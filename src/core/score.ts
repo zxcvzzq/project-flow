@@ -6,6 +6,9 @@
  *   本文件不硬编码任何阈值或维度条数。
  * - v1.1 语义：N/A 只剔除条目分母，维度有可计分条目就保留（不再按 1/3 判 unrated）；
  *   未验证/受阻条目按 0 计入分母，并给出 coverage / provisional / unverified 清单。
+ * - 覆盖率只认“有 score 且 evidence 非空”的条目；有分数无证据指针仍按填报值计分，
+ *   但不计入 coverage，并计入 evidenceMissing / provisional。
+ * - 证据 standard.version 与标准文件版本不一致是正式阻断（EvidenceError → exit 1），不再只警告。
  * - 总分按未舍入的维度分计算；等级按未取整的原始总分判，展示值统一保留 1 位小数；
  *   封顶后按封顶值判级。同一证据 + 同一标准必然同分。
  */
@@ -31,6 +34,8 @@ export interface ParsedEvidenceItem {
   dimension: DimensionId;
   /** 0—4 整数；未验证/受阻条目没有分数（按 0 计）。 */
   score?: number;
+  /** 证据指针（可选，仅 score 条目）：指向实际证据的非空字符串。 */
+  evidence?: string;
   na: boolean;
   unverified: boolean;
   reason?: string;
@@ -86,6 +91,10 @@ export interface UnverifiedItem {
 /** `--json` 的输出形状；也是人类可读输出的唯一数据源。 */
 export interface ScoreReport {
   standardVersion: string;
+  /** 标准 Markdown 原文的 sha256 全量十六进制（64 位小写）。 */
+  standardHash: string;
+  /** 审计清单 Markdown 原文的 sha256 全量十六进制（64 位小写）。 */
+  checklistHash: string;
   /** 展示用总分：保留 1 位小数；命中封顶时等于封顶值。 */
   total: number;
   /** 按未取整原始总分（封顶后按封顶值）判出的等级。 */
@@ -94,12 +103,14 @@ export interface ScoreReport {
   capValue: number;
   hitGates: string[];
   /**
-   * 已提供且非 N/A 且非 unverified 的条目数 / (清单条数 − 条目 N/A)（0—1，保留 3 位小数）。
+   * 有 score 且 evidence 非空的条目数 / (清单条数 − 条目 N/A)（0—1，保留 3 位小数）。
    * 整维 N/A 的维度不进入分母。
    */
   coverage: number;
-  /** 存在缺条目或显式 unverified → 结论暂定。 */
+  /** 存在缺条目、显式 unverified 或有分数无证据指针 → 结论暂定。 */
   provisional: boolean;
+  /** 有 score 但没有非空 evidence 指针的条目数（总分仍按填报值计算）。 */
+  evidenceMissing: number;
   unverified: UnverifiedItem[];
   dimensions: ScoreDimensionRow[];
   warnings: string[];
@@ -156,10 +167,24 @@ function parseItem(key: string, raw: unknown): ParsedEvidenceItem {
         path,
       );
     }
-    return { id: key, dimension, score, na: false, unverified: false };
+    const item: ParsedEvidenceItem = { id: key, dimension, score, na: false, unverified: false };
+    if (Object.hasOwn(raw, 'evidence')) {
+      const evidence = raw.evidence;
+      if (typeof evidence !== 'string' || evidence.trim() === '') {
+        throw new EvidenceError(
+          `${path}.evidence 必须是非空字符串（证据指针，如 permission.middleware.ts:11）`,
+          path,
+        );
+      }
+      item.evidence = evidence;
+    }
+    return item;
   }
 
   if (hasNa) {
+    if (Object.hasOwn(raw, 'evidence')) {
+      throw new EvidenceError(`${path}.evidence 只用于 score 条目；na 不接受证据指针`, path);
+    }
     if (raw.na !== true) {
       throw new EvidenceError(`${path}.na 只能为 true（表示不适用）`, path);
     }
@@ -172,6 +197,12 @@ function parseItem(key: string, raw: unknown): ParsedEvidenceItem {
     };
   }
 
+  if (Object.hasOwn(raw, 'evidence')) {
+    throw new EvidenceError(
+      `${path}.evidence 只用于 score 条目；unverified 不接受证据指针`,
+      path,
+    );
+  }
   if (raw.unverified !== true) {
     throw new EvidenceError(`${path}.unverified 只能为 true（表示未验证/受阻）`, path);
   }
@@ -327,6 +358,12 @@ function normalizeVersion(version: string): string {
   return version.trim().toLowerCase();
 }
 
+/** 报告要绑定的标准/清单原文哈希；由命令层读取文件后传入。 */
+export interface ScoreContentHashes {
+  standardHash: string;
+  checklistHash: string;
+}
+
 /**
  * 计算 16 维得分、加权分、总分、等级、封顶与覆盖率。
  *
@@ -336,8 +373,9 @@ function normalizeVersion(version: string): string {
  * - 条目 N/A 只从分母剔除，不再按“超过 1/3”整维 unrated；只有整维 N/A 才剔除权重；
  *   某维清单条目全部 N/A 且没有整维声明 → `EvidenceError`（exit 1）；
  * - 总分 = Σ(维度分 × 权重) / Σ(参与权重)，保留 1 位小数用于展示；
- * - `coverage` = 已提供且非 N/A 且非 unverified 的条目 / (清单条数 − 条目 N/A)；
- *   有缺条目或显式未验证条目时 `provisional=true`；
+ * - `coverage` = 有 score 且 evidence 非空的条目 / (清单条数 − 条目 N/A)；
+ *   有缺条目、显式未验证条目或有分数无证据指针时 `provisional=true`；
+ * - 标准版本不一致直接抛 `EvidenceError`（exit 1），不再降级为 warning；
  * - 任一 gate hit → 总分封顶到标准的 capValue（支持小数），等级按封顶值查表；
  * - 未封顶时按**未取整**原始总分判级，避免 94.96 展示成 95.0 后误判 A+。
  *
@@ -348,14 +386,17 @@ export function computeScore(
   standard: QualityStandard,
   evidence: ParsedEvidence,
   checklist: Checklist,
+  hashes: ScoreContentHashes,
 ): ScoreReport {
   const warnings: string[] = [];
   if (
     evidence.standardVersion !== undefined &&
     normalizeVersion(evidence.standardVersion) !== normalizeVersion(standard.version)
   ) {
-    warnings.push(
-      `证据标准版本 ${evidence.standardVersion} 与标准文件版本 ${standard.version} 不一致（按标准文件 ${standard.version} 计算）。`,
+    throw new EvidenceError(
+      `证据标准版本 ${evidence.standardVersion} 与标准文件版本 ${standard.version} 不兼容（版本不一致）；` +
+        '请用匹配版本的标准/证据重跑，不要按不匹配的版本计算。',
+      'standard.version',
     );
   }
 
@@ -398,6 +439,7 @@ export function computeScore(
   let applicable = 0;
   let verified = 0;
   let missingTotal = 0;
+  let evidenceMissingTotal = 0;
 
   for (const dimension of standard.dimensions) {
     const checklistItemIds = checklistItemsByDimension.get(dimension.id) ?? [];
@@ -449,7 +491,13 @@ export function computeScore(
     weightedSum += weighted;
     applicable += items - na;
     missingTotal += missing;
-    verified += scoredItems.filter((item) => item.score !== undefined).length;
+    // 只有“有 score 且 evidence 非空”的条目才算覆盖；na/unverified 本来就不在覆盖里。
+    verified += scoredItems.filter(
+      (item) => item.score !== undefined && item.evidence !== undefined,
+    ).length;
+    evidenceMissingTotal += scoredItems.filter(
+      (item) => item.score !== undefined && item.evidence === undefined,
+    ).length;
     dimensions.push({
       id: dimension.id,
       weight: dimension.weight,
@@ -484,13 +532,16 @@ export function computeScore(
 
   return {
     standardVersion: standard.version,
+    standardHash: hashes.standardHash,
+    checklistHash: hashes.checklistHash,
     total,
     grade: gradeFor(standard, gradeBasis),
     capped,
     capValue: standard.capValue,
     hitGates,
     coverage,
-    provisional: unverified.length > 0 || missingTotal > 0,
+    provisional: unverified.length > 0 || missingTotal > 0 || evidenceMissingTotal > 0,
+    evidenceMissing: evidenceMissingTotal,
     unverified,
     dimensions,
     warnings,

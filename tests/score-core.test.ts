@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DIMENSION_IDS, parseStandard } from '../src/core/standard.ts';
 import type { QualityStandard } from '../src/core/standard.ts';
 import { EvidenceError, computeScore, parseEvidence } from '../src/core/score.ts';
-import type { ParsedEvidence, ScoreReport } from '../src/core/score.ts';
+import type { ParsedEvidence, ScoreContentHashes, ScoreReport } from '../src/core/score.ts';
 import { parseChecklist } from '../src/core/checklist.ts';
 import type { Checklist } from '../src/core/checklist.ts';
 
@@ -29,8 +30,22 @@ function checklist(name = 'checklist.md'): Checklist {
   return parseChecklist(readFileSync(join(FIXTURES, name), 'utf8'));
 }
 
+function sha256(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+function contentHashes(
+  standardName = 'standard.md',
+  checklistName = 'checklist.md',
+): ScoreContentHashes {
+  return {
+    standardHash: sha256(readFileSync(join(FIXTURES, standardName), 'utf8')),
+    checklistHash: sha256(readFileSync(join(FIXTURES, checklistName), 'utf8')),
+  };
+}
+
 function compute(name: string): ScoreReport {
-  return computeScore(standard(), evidence(name), checklist());
+  return computeScore(standard(), evidence(name), checklist(), contentHashes());
 }
 
 /** 每维恰好 1 条的清单：用于验证“整维全 N/A 但无声明”的旧错误仍成立。 */
@@ -84,6 +99,11 @@ test('C1 正常 16 维：总分 89.5 / A，逐维权重、条目、维度分与�
   assert.deepEqual(report.warnings, []);
   assert.equal(report.coverage, 1);
   assert.equal(report.provisional, false);
+  assert.equal(report.evidenceMissing, 0);
+  assert.equal(report.standardHash, contentHashes().standardHash);
+  assert.equal(report.checklistHash, contentHashes().checklistHash);
+  assert.match(report.standardHash, /^[0-9a-f]{64}$/);
+  assert.match(report.checklistHash, /^[0-9a-f]{64}$/);
   assert.deepEqual(report.unverified, []);
 
   assert.equal(report.dimensions.length, 16);
@@ -207,20 +227,34 @@ test('C4 gate 命中但原分低于封顶：保留原分，capped=false，仍列
   for (const item of Object.values(items)) item.score = 0;
   raw.gates = [{ id: 'R1', hit: true }];
 
-  const report = computeScore(standard(), parseEvidence(raw), checklist());
+  const report = computeScore(standard(), parseEvidence(raw), checklist(), contentHashes());
 
   assert.equal(report.total, 0);
   assert.equal(report.capped, false);
   assert.deepEqual(report.hitGates, ['R1']);
 });
 
-test('C5 标准版本不一致：只产生 warning，不影响计算', () => {
-  const report = compute('evidence-version.json');
+test('C5 标准版本不一致：正式阻断（EvidenceError），不再只警告', () => {
+  const parsed = evidence('evidence-version.json');
 
-  assert.equal(report.total, 89.5);
-  assert.equal(report.warnings.length, 1);
-  assert.match(report.warnings[0] ?? '', /v1\.1/);
-  assert.match(report.warnings[0] ?? '', /v1\.0/);
+  assert.throws(
+    () => computeScore(standard(), parsed, checklist(), contentHashes()),
+    (error: unknown) => {
+      if (!(error instanceof EvidenceError)) return false;
+      assert.match(error.message, /v1\.0/);
+      assert.match(error.message, /v1\.1/);
+      assert.match(error.message, /匹配版本/);
+      assert.equal(error.path, 'standard.version');
+      return true;
+    },
+  );
+
+  // v1.0 证据 + v1.0 标准仍可算，且不再产生版本警告。
+  const v10 = parseStandard(readFileSync(join(FIXTURES, 'standard-v1.0.md'), 'utf8'));
+  const matched = computeScore(v10, parsed, checklist(), contentHashes('standard-v1.0.md'));
+  assert.equal(matched.total, 89.5);
+  assert.equal(matched.coverage, 1);
+  assert.deepEqual(matched.warnings, []);
 });
 
 test('C6 未验证条目：按 0 计入分母，coverage/provisional/清单正确', () => {
@@ -257,6 +291,7 @@ test('C6 未验证条目：按 0 计入分母，coverage/provisional/清单正�
   // 35 条适用、33 条已取证 → 0.942857… → 0.943。
   assert.equal(report.coverage, 0.943);
   assert.equal(report.provisional, true);
+  assert.equal(report.evidenceMissing, 0);
   assert.deepEqual(report.unverified, [
     { id: 'A2', dimension: 'A', reason: '证据未归档', next: '补归档后复核' },
     {
@@ -273,6 +308,7 @@ test('C7 全覆盖：coverage=1、provisional=false、unverified 为空', () => 
 
   assert.equal(report.coverage, 1);
   assert.equal(report.provisional, false);
+  assert.equal(report.evidenceMissing, 0);
   assert.deepEqual(report.unverified, []);
 });
 
@@ -297,16 +333,22 @@ test('C8 判级用未取整总分：94.96 → A，展示值 95', () => {
       id: `A${index}`,
       dimension: 'A',
       score: index <= 6 ? 4 : 0,
+      evidence: `fixture:A${index}`,
       na: false,
       unverified: false,
     });
   }
-  items.push({ id: 'B1', dimension: 'B', score: 4, na: false, unverified: false });
-  items.push({ id: 'C1', dimension: 'C', score: 2, na: false, unverified: false });
-  items.push({ id: 'D1', dimension: 'D', score: 4, na: false, unverified: false });
+  items.push({ id: 'B1', dimension: 'B', score: 4, evidence: 'fixture:B1', na: false, unverified: false });
+  items.push({ id: 'C1', dimension: 'C', score: 2, evidence: 'fixture:C1', na: false, unverified: false });
+  items.push({ id: 'D1', dimension: 'D', score: 4, evidence: 'fixture:D1', na: false, unverified: false });
   const manual: ParsedEvidence = { items, dimensionNa: {}, gates: [] };
 
-  const report = computeScore(custom, manual, customChecklist());
+  const report = computeScore(
+    custom,
+    manual,
+    customChecklist(),
+    { standardHash: sha256('custom-standard'), checklistHash: sha256('custom-checklist') },
+  );
 
   assert.equal(report.grade, 'A');
   assert.equal(report.total, 95, '展示值四舍五入到 1 位后是 95.0');
@@ -377,7 +419,7 @@ test('C10 全部维度条目都是 N/A 且无整维声明：拒绝计算总分�
   for (const id of DIMENSION_IDS) items[`${id}1`] = { na: true, reason: '无此维度' };
 
   assert.throws(
-    () => computeScore(standard(), parseEvidence({ items }), oneItemChecklist()),
+    () => computeScore(standard(), parseEvidence({ items }), oneItemChecklist(), contentHashes()),
     (error: unknown) => {
       if (!(error instanceof EvidenceError)) return false;
       assert.match(error.message, /整维 N\/A|全部/);
@@ -391,7 +433,7 @@ test('C11 清单外证据 ID：EvidenceError 点名 ID 并给出该维可用范�
   (raw.items as Record<string, unknown>).G5 = { score: 4 };
 
   assert.throws(
-    () => computeScore(standard(), parseEvidence(raw), checklist()),
+    () => computeScore(standard(), parseEvidence(raw), checklist(), contentHashes()),
     (error: unknown) => {
       if (!(error instanceof EvidenceError)) return false;
       assert.match(error.message, /G5/);
@@ -408,6 +450,7 @@ test('C12 稀疏清单：缺条目按 0 计入分母，分数显著下降、miss
     standard(),
     evidence('evidence-full.json'),
     checklist('checklist-sparse.md'),
+    contentHashes('standard.md', 'checklist-sparse.md'),
   );
 
   // 同一 35 条证据，分母变为 51 条：加权和 62.916… → 62.9，D。
@@ -415,6 +458,7 @@ test('C12 稀疏清单：缺条目按 0 计入分母，分数显著下降、miss
   assert.equal(report.grade, 'D');
   assert.equal(report.coverage, 0.686);
   assert.equal(report.provisional, true);
+  assert.equal(report.evidenceMissing, 0);
   assert.deepEqual(report.unverified, []);
   assert.equal(
     report.dimensions.reduce((sum, dimension) => sum + dimension.missing, 0),
@@ -448,7 +492,7 @@ test('C12 稀疏清单：缺条目按 0 计入分母，分数显著下降、miss
 });
 
 test('C13 整维 N/A：清单分母剔除该维、不产生 missing、权重归一', () => {
-  const report = computeScore(standard(), evidence('evidence-dim-na.json'), checklist());
+  const report = computeScore(standard(), evidence('evidence-dim-na.json'), checklist(), contentHashes());
 
   assert.deepEqual(row(report, 'K'), {
     id: 'K',
@@ -466,6 +510,7 @@ test('C13 整维 N/A：清单分母剔除该维、不产生 missing、权重归�
   assert.equal(report.grade, 'A');
   assert.equal(report.coverage, 1);
   assert.equal(report.provisional, false);
+  assert.equal(report.evidenceMissing, 0);
   assert.equal(
     report.dimensions.reduce((sum, dimension) => sum + dimension.missing, 0),
     0,
@@ -473,7 +518,7 @@ test('C13 整维 N/A：清单分母剔除该维、不产生 missing、权重归�
 });
 
 test('C14 条目 N/A：分母 = 清单条数 − N/A，缺条目仍按清单固定', () => {
-  const report = computeScore(standard(), evidence('evidence-na.json'), checklist());
+  const report = computeScore(standard(), evidence('evidence-na.json'), checklist(), contentHashes());
 
   assert.deepEqual(row(report, 'G'), {
     id: 'G',
@@ -502,4 +547,48 @@ test('C14 条目 N/A：分母 = 清单条数 − N/A，缺条目仍按清单固�
   assert.equal(report.total, 89.5);
   assert.equal(report.coverage, 1);
   assert.equal(report.provisional, false);
+  assert.equal(report.evidenceMissing, 0);
+});
+
+test('O1 证据指针计入覆盖：全量 evidence → coverage=1、provisional=false、evidenceMissing=0', () => {
+  const report = compute('evidence-full.json');
+
+  assert.equal(report.coverage, 1);
+  assert.equal(report.provisional, false);
+  assert.equal(report.evidenceMissing, 0);
+  assert.deepEqual(report.unverified, []);
+  assert.equal(report.total, 89.5);
+});
+
+test('O2 有分数无证据：coverage 下降、provisional、evidenceMissing、总分不变', () => {
+  const report = compute('evidence-no-pointer.json');
+
+  // A2、G4、P2 有分数但没有证据指针：32 / 35 → 0.914。
+  assert.equal(report.coverage, 0.914);
+  assert.equal(report.provisional, true);
+  assert.equal(report.evidenceMissing, 3);
+  assert.deepEqual(report.unverified, []);
+  // 总分/维度分不变：没有 evidence 的 score 仍按填报值计分。
+  assert.equal(report.total, 89.5);
+  assert.equal(report.grade, 'A');
+  assert.equal(row(report, 'A').gained, 4);
+  assert.equal(row(report, 'G').gained, 16);
+  assert.equal(row(report, 'P').gained, 4);
+});
+
+test('O3 坏 evidence 类型 / na、unverified 带 evidence：EvidenceError 点名条目', () => {
+  const cases: Array<[unknown, RegExp]> = [
+    [{ items: { A1: { score: 2, evidence: 42 } } }, /A1[\s\S]*evidence|evidence[\s\S]*A1/],
+    [{ items: { A1: { score: 2, evidence: '' } } }, /A1[\s\S]*evidence|evidence[\s\S]*A1/],
+    [{ items: { A1: { score: 2, evidence: '   ' } } }, /A1[\s\S]*evidence|evidence[\s\S]*A1/],
+    [
+      { items: { A1: { na: true, reason: '无此能力', evidence: 'x' } } },
+      /A1[\s\S]*evidence|evidence[\s\S]*A1/,
+    ],
+    [
+      { items: { A1: { unverified: true, reason: '缺证', evidence: 'x' } } },
+      /A1[\s\S]*evidence|evidence[\s\S]*A1/,
+    ],
+  ];
+  for (const [value, pattern] of cases) expectEvidenceError(value, pattern);
 });

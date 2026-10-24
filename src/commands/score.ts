@@ -7,6 +7,7 @@
  * 不写文件、不打印堆栈、不回落默认权重。
  */
 
+import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { ConfigError, loadFlowConfig } from '../core/config.ts';
@@ -68,6 +69,11 @@ function resolveFrom(cwd: string, filePath: string): string {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+/** 报告绑定的原文哈希：sha256 全量十六进制（64 位小写）。 */
+function sha256Text(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
 function readRequiredFile(absolutePath: string, label: string, hint: string): string {
@@ -145,8 +151,8 @@ function wrapEvidenceError(error: EvidenceError, evidencePath: string): Evidence
 /**
  * 读证据与标准、解析、计算，返回报告与人类可读表要用的维度名。
  *
- * 先读两个文件（任一读不到 → exit 2），再解析标准（失败 → exit 2），最后校验证据
- * （失败 → exit 1）并计算。证据文件本身不会被修改。
+ * 先读三个文件（任一读不到 → exit 2），再解析标准/清单（失败 → exit 2），最后校验证据
+ * （失败 → exit 1）并计算。证据文件本身不会被修改；标准/清单原文的 sha256 随报告返回。
  */
 export function score(options: ScoreOptions): ScoreResult {
   const evidencePath = resolveFrom(options.cwd, options.evidencePath);
@@ -162,6 +168,9 @@ export function score(options: ScoreOptions): ScoreResult {
   const evidenceText = readRequiredFile(evidencePath, '证据文件', EVIDENCE_HINT);
   const standardText = readRequiredFile(standardPath, '标准文件', STANDARD_HINT);
   const checklistText = readRequiredFile(checklistPath, '审计清单文件', CHECKLIST_HINT);
+  // 哈希绑定的是命令层实际读到的原文（含原始换行），不是解析后的结构。
+  const standardHash = sha256Text(standardText);
+  const checklistHash = sha256Text(checklistText);
 
   let standard: QualityStandard;
   try {
@@ -204,7 +213,7 @@ export function score(options: ScoreOptions): ScoreResult {
 
   let report: ScoreReport;
   try {
-    report = computeScore(standard, evidence, checklist);
+    report = computeScore(standard, evidence, checklist, { standardHash, checklistHash });
   } catch (error) {
     if (error instanceof EvidenceError) throw wrapEvidenceError(error, evidencePath);
     throw error;
@@ -220,7 +229,7 @@ function format1(value: number): string {
   return value.toFixed(1);
 }
 
-/** 人类可读输出：16 行表 + 总分/等级/封顶/命中 gate/覆盖率/暂定/未验证清单/警告。 */
+/** 人类可读输出：16 行表 + 总分/等级/封顶/gate/覆盖率/证据缺失/哈希/暂定/未验证/警告。 */
 export function renderScore(
   report: ScoreReport,
   dimensionNames: Record<string, string>,
@@ -263,14 +272,25 @@ export function renderScore(
     0,
   );
   const missing = report.dimensions.reduce((sum, dimension) => sum + dimension.missing, 0);
-  const verified = applicable - missing - report.unverified.length;
+  // 已验证 = 适用条目 − 缺条目 − 显式未验证 − 有分数无证据指针；与 core 的 coverage 同源。
+  const verified =
+    applicable - missing - report.unverified.length - report.evidenceMissing;
   lines.push(`覆盖率：${format1(report.coverage * 100)}%（${verified}/${applicable}）`);
   lines.push(`缺条目：${missing}`);
   lines.push(
+    report.evidenceMissing === 0
+      ? '证据缺失：无'
+      : `证据缺失：${report.evidenceMissing} 条（有分数但无证据指针）`,
+  );
+  lines.push(`标准哈希：${report.standardHash.slice(0, 12)}`);
+  lines.push(`清单哈希：${report.checklistHash.slice(0, 12)}`);
+  lines.push(
     report.provisional
-      ? missing > 0
-        ? `暂定：是（缺条目 ${missing} 条、显式未验证 ${report.unverified.length} 条，结论仅供参考）`
-        : `暂定：是（未验证 ${report.unverified.length} 条，结论仅供参考）`
+      ? report.evidenceMissing > 0
+        ? `暂定：是（缺条目 ${missing} 条、显式未验证 ${report.unverified.length} 条、证据缺失 ${report.evidenceMissing} 条，结论仅供参考）`
+        : missing > 0
+          ? `暂定：是（缺条目 ${missing} 条、显式未验证 ${report.unverified.length} 条，结论仅供参考）`
+          : `暂定：是（未验证 ${report.unverified.length} 条，结论仅供参考）`
       : '暂定：否',
   );
   if (report.unverified.length === 0) {

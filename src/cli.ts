@@ -117,7 +117,10 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             --standard 缺省时按 .flow.json 的 kit.path 找 07-基准/基准-软件工程质量标准-v1.0.md。
             --checklist 缺省时按 .flow.json 的 kit.path 找 07-基准/基准-软件工程审计清单-v1.0.md。
             分母固定为清单条数：证据只能给清单内 ID；清单有、证据没给的条目记缺条目（0 分、计入分母）。
-            --json 时 stdout 只输出一个 JSON 对象；退出 0（算完）/1（证据非法或含清单外 ID）/
+            覆盖率只计“有 score 且 evidence 非空”的条目；有分数无证据指针记证据缺失并标暂定。
+            证据 standard.version 与标准文件版本不一致 → exit 1（不再只警告）。
+            报告含标准/清单原文 sha256：--json 为完整 64 位，人类输出显示前 12 位。
+            --json 时 stdout 只输出一个 JSON 对象；退出 0（算完）/1（证据非法、含清单外 ID 或版本不兼容）/
             2（用法、读取、标准或清单解析失败）。
   lesson    把交付记录的「## 本次发现」收进项目经验台账，并生成启动包晋级提案（不写启动包）。
             add 从 --from 回执收六字段；内容为无/无新增/无新增经验时退出 0 不写；重复内容哈希退出 1。
@@ -458,7 +461,7 @@ function reportEvidenceError(error: EvidenceError): number {
   console.error(`score：证据非法：${error.message}`);
   if (error.path !== undefined) console.error(`条目：${error.path}`);
   console.error(
-    '修法：按证据 JSON 契约修正：items 非空且键首字母 A—P；每项三选一——score（0—4 整数）、na:true + 非空 reason、unverified:true + 非空 reason（next 可选）；每个维度至少一个条目或 dimensions.<X>.na=true + 非空 reason；gates[].hit 为布尔。',
+    '修法：按证据 JSON 契约修正：items 非空且键首字母 A—P；每项三选一——score（0—4 整数，可选非空 evidence 指针）、na:true + 非空 reason、unverified:true + 非空 reason（next 可选，na/unverified 不接受 evidence）；每个维度至少一个条目或 dimensions.<X>.na=true + 非空 reason；gates[].hit 为布尔；standard.version 必须与标准文件版本一致（不一致请用匹配版本的标准/证据重跑）。',
   );
   return 1;
 }
