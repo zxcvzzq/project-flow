@@ -1,0 +1,8 @@
+{
+  "id": "P0C-02-NOEXP",
+  "title": "无经验候选",
+  "role": "auditor",
+  "objective": "验证空候选时输出“无命中”",
+  "criteria": [{ "id": "A1", "statement": "输出包含无命中", "evidence": "stdout" }],
+  "experience": { "candidates": [] }
+}

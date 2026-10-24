@@ -1,8 +1,15 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { assertKit, defaultKitPath } from './kit.ts';
+import { ConfigError } from './core/config.ts';
 import { scaffold } from './commands/scaffold.ts';
 import { syncIndex } from './commands/index.ts';
+import {
+  DoctorInputError,
+  doctor,
+  renderDoctor,
+  type DoctorReport,
+} from './commands/doctor.ts';
 import {
   CheckReturnInputError,
   checkReturn,
@@ -10,6 +17,21 @@ import {
   describeInputError,
   renderCheckReturn,
 } from './commands/check-return.ts';
+import { BriefInputError, generateBrief } from './commands/brief.ts';
+import { EvidenceError } from './core/score.ts';
+import {
+  ScoreInputError,
+  renderScore,
+  score,
+  type ScoreResult,
+} from './commands/score.ts';
+import {
+  LessonInputError,
+  addLesson,
+  listLessons,
+  promoteLesson,
+} from './commands/lesson.ts';
+import { LessonContentError } from './core/lesson.ts';
 
 const VERSION = '0.0.1';
 
@@ -19,6 +41,19 @@ const INDEX_USAGE =
   '用法：flow index <目录> [--out=<输出文件>] [--write] [--check] [--exclude=<文件名或逗号分隔列表>]';
 const CHECK_RETURN_USAGE =
   '用法：flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--json]';
+const BRIEF_USAGE =
+  '用法：flow brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]';
+const DOCTOR_USAGE =
+  '用法：flow doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]';
+const SCORE_USAGE =
+  '用法：flow score --evidence=<证据.json> [--standard=<标准.md>] [--json]';
+const LESSON_ADD_USAGE =
+  '用法：flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>]';
+const LESSON_LIST_USAGE =
+  '用法：flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--json]';
+const LESSON_PROMOTE_USAGE =
+  '用法：flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]';
+const LESSON_USAGE = `${LESSON_ADD_USAGE}\n${LESSON_LIST_USAGE}\n${LESSON_PROMOTE_USAGE}`;
 
 const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的命令行
 
@@ -26,6 +61,12 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow scaffold <目标目录> [--name=<项目名>] [--kit=<启动包路径>] [--force]
   flow index <目录> [--out=<输出文件>] [--write] [--check] [--exclude=<文件名或逗号分隔列表>]
   flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--json]
+  flow brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
+  flow doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]
+  flow score --evidence=<证据.json> [--standard=<标准.md>] [--json]
+  flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>]
+  flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--json]
+  flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]
   flow help | version
 
 说明：
@@ -35,6 +76,21 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   check-return  按任务契约校验交付记录（只查形式），退出 0/1/2。
             --json 时 stdout 只输出一个 JSON 对象；--repo 为 file:line 的解析根（默认当前目录）。
             CR-03（证据分级）、CR-10（建议与结论分离）不在 v0.1，留给人抽样。
+  brief     按任务包 JSON 生成可复现的 Markdown 任务书，注入角色卡与经验 top-3。
+            --role-card 缺省时按 role 到启动包 08-角色卡/ 查找，读不到只警告“无角色卡”。
+            --out 写文件（已存在需 --force），否则写 stdout；同一输入两次输出逐字一致。
+  doctor    检查 .flow.json、启动包路径与版本、工程目录，可选校验索引漂移。
+            --fix 只创建 docs/engineering/{tasks,evidence,ledger} 空目录；版本不一致只警告。
+            --json 时 stdout 只输出一个 JSON 对象；退出 0（无 fail）/1（有 fail）/2（用法或读取错误）。
+  score     读证据 JSON，按启动包标准算 16 维加权分、总分、等级与封顶；只算数，不给人打分。
+            --standard 缺省时按 .flow.json 的 kit.path 找 07-基准/基准-软件工程质量标准-v1.0.md。
+            --json 时 stdout 只输出一个 JSON 对象；退出 0（算完）/1（证据非法）/2（用法、读取或标准解析失败）。
+  lesson    把交付记录的「## 本次发现」收进项目经验台账，并生成启动包晋级提案（不写启动包）。
+            add 从 --from 回执收六字段；内容为无/无新增/无新增经验时退出 0 不写；重复内容哈希退出 1。
+            list 按 ID 升序输出；--json 输出 [{id,status,conclusion,source,date,hash}]。
+            promote 生成 E1_EVIDENCED / GLOBAL / PROPOSED 提案；--out 已存在需 --force。
+            台账默认 <--dir>/docs/engineering/ledger/经验台账.md；--from/--ledger/--out 相对当前目录。
+            退出 0（成功/无新增）/1（缺节、缺字段、重复、ID 不存在）/2（用法、读取、坏台账）。
 
 参数：
   --kit 支持 --kit=路径 与 --kit 路径 两种写法；--exclude 可重复。
@@ -205,6 +261,373 @@ function runCheckReturn(argv: string[]): number {
   return data.ok ? 0 : 1;
 }
 
+function reportBriefInputError(error: BriefInputError): number {
+  console.error(`brief：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function countTextLines(text: string): number {
+  if (text === '') return 0;
+  return text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
+}
+
+function runBrief(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      task: { type: 'string' },
+      'role-card': { type: 'string' },
+      out: { type: 'string' },
+      force: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  const taskPath = values.task;
+  if (taskPath === undefined) fail('缺少 --task（任务包 JSON 路径）。', BRIEF_USAGE);
+  if (taskPath === '') fail('--task 需要一个非空路径。', BRIEF_USAGE);
+
+  const roleCardPath = values['role-card'];
+  if (roleCardPath === '') fail('--role-card 需要一个非空路径。', BRIEF_USAGE);
+  const outPath = values.out;
+  if (outPath === '') fail('--out 需要一个非空文件路径。', BRIEF_USAGE);
+  if (values.force === true && outPath === undefined) {
+    fail('--force 只能配合 --out 使用：没有 --out 时不会写文件。', BRIEF_USAGE);
+  }
+
+  try {
+    const result = generateBrief({
+      taskPath,
+      ...(roleCardPath !== undefined ? { roleCardPath } : {}),
+      ...(outPath !== undefined ? { outPath } : {}),
+      force: values.force === true,
+      cwd: process.cwd(),
+    });
+
+    for (const warning of result.warnings) console.error(warning);
+    if (result.outPath === undefined) {
+      process.stdout.write(result.markdown);
+    } else {
+      console.log(
+        `已写入 ${result.outPath}（任务书 · ${result.taskId}，${countTextLines(result.markdown)} 行）。`,
+      );
+    }
+    return 0;
+  } catch (error) {
+    if (error instanceof BriefInputError) return reportBriefInputError(error);
+    // 兜底：未预期异常也不打印堆栈。
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`brief：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；本次未修改已有文件。');
+    return 2;
+  }
+}
+
+function reportConfigError(error: ConfigError): number {
+  console.error(`doctor：配置不可用：${error.message}`);
+  console.error(`路径：${error.path}`);
+  console.error(
+    '修法：按 .flow.json 契约补齐 project、kit.path、kit.version（非空字符串），或运行 flow scaffold 重新生成；doctor 不回落默认值。',
+  );
+  return 2;
+}
+
+function reportDoctorInputError(error: DoctorInputError): number {
+  console.error(`doctor：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function runDoctor(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string' },
+      'check-index': { type: 'string' },
+      fix: { type: 'boolean' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', DOCTOR_USAGE);
+
+  let checkIndex: { dir: string; file: string } | undefined;
+  const rawCheckIndex = values['check-index'];
+  if (rawCheckIndex !== undefined) {
+    if (rawCheckIndex === '') {
+      fail('--check-index 需要 <目录>:<文件> 组合。', DOCTOR_USAGE);
+    }
+    // 按最后一处冒号切分，兼容目录/文件名里本身带冒号的场景。
+    const separator = rawCheckIndex.lastIndexOf(':');
+    if (separator <= 0 || separator === rawCheckIndex.length - 1) {
+      fail('--check-index 需要 <目录>:<文件> 组合，且两侧都不能为空。', DOCTOR_USAGE);
+    }
+    checkIndex = {
+      dir: rawCheckIndex.slice(0, separator),
+      file: rawCheckIndex.slice(separator + 1),
+    };
+  }
+
+  let report: DoctorReport;
+  try {
+    report = doctor({
+      dir: values.dir ?? process.cwd(),
+      fix: values.fix === true,
+      checkIndex,
+    });
+  } catch (error) {
+    if (error instanceof ConfigError) return reportConfigError(error);
+    if (error instanceof DoctorInputError) return reportDoctorInputError(error);
+    // 兜底：未预期异常也不打印堆栈，避免把内部细节甩给用户。
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`doctor：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；doctor 不修改文件（--fix 只创建目录）。');
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(report)}\n`);
+  } else {
+    for (const line of renderDoctor(report)) console.log(line);
+  }
+  return report.ok ? 0 : 1;
+}
+
+function reportScoreInputError(error: ScoreInputError): number {
+  console.error(`score：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function reportEvidenceError(error: EvidenceError): number {
+  console.error(`score：证据非法：${error.message}`);
+  if (error.path !== undefined) console.error(`条目：${error.path}`);
+  console.error(
+    '修法：按证据 JSON 契约修正：items 非空且键首字母 A—P；每项三选一——score（0—4 整数）、na:true + 非空 reason、unverified:true + 非空 reason（next 可选）；每个维度至少一个条目或 dimensions.<X>.na=true + 非空 reason；gates[].hit 为布尔。',
+  );
+  return 1;
+}
+
+function runScore(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      evidence: { type: 'string' },
+      standard: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  const evidencePath = values.evidence;
+  if (evidencePath === undefined) fail('缺少 --evidence（证据 JSON 路径）。', SCORE_USAGE);
+  if (evidencePath === '') fail('--evidence 需要一个非空路径。', SCORE_USAGE);
+
+  const standardPath = values.standard;
+  if (standardPath === '') fail('--standard 需要一个非空文件路径。', SCORE_USAGE);
+
+  let result: ScoreResult;
+  try {
+    result = score({
+      evidencePath,
+      ...(standardPath !== undefined ? { standardPath } : {}),
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof EvidenceError) return reportEvidenceError(error);
+    if (error instanceof ScoreInputError) return reportScoreInputError(error);
+    // 兜底：未预期异常也不打印堆栈。
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`score：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；score 不修改任何文件。');
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(result.report)}\n`);
+  } else {
+    for (const line of renderScore(result.report, result.dimensionNames)) console.log(line);
+  }
+  return 0;
+}
+
+function reportLessonContentError(error: LessonContentError): number {
+  console.error(`lesson：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 1;
+}
+
+function reportLessonInputError(error: LessonInputError): number {
+  console.error(`lesson：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function reportLessonInternalError(error: unknown): number {
+  // 兜底：未预期异常也不打印堆栈，避免把内部细节甩给用户。
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`lesson：内部错误：${message}`);
+  console.error('修法：请把这段输出反馈给维护者；本次 add 未写入半条，promote 未覆盖已有文件。');
+  return 2;
+}
+
+function runLessonAdd(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      from: { type: 'string' },
+      ledger: { type: 'string' },
+      dir: { type: 'string' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  const fromPath = values.from;
+  if (fromPath === undefined) fail('缺少 --from（交付记录 Markdown 路径）。', LESSON_ADD_USAGE);
+  if (fromPath === '') fail('--from 需要一个非空路径。', LESSON_ADD_USAGE);
+  if (values.ledger === '') fail('--ledger 需要一个非空路径。', LESSON_ADD_USAGE);
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', LESSON_ADD_USAGE);
+
+  try {
+    const result = addLesson({
+      fromPath,
+      ...(values.ledger !== undefined ? { ledgerPath: values.ledger } : {}),
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      cwd: process.cwd(),
+    });
+
+    if (result.kind === 'none') {
+      console.log('无新增，不收录');
+      return 0;
+    }
+    console.log(`已收录 ${result.id}：${result.conclusion}`);
+    return 0;
+  } catch (error) {
+    if (error instanceof LessonContentError) return reportLessonContentError(error);
+    if (error instanceof LessonInputError) return reportLessonInputError(error);
+    return reportLessonInternalError(error);
+  }
+}
+
+function runLessonList(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      ledger: { type: 'string' },
+      dir: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.ledger === '') fail('--ledger 需要一个非空路径。', LESSON_LIST_USAGE);
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', LESSON_LIST_USAGE);
+
+  let result: ReturnType<typeof listLessons>;
+  try {
+    result = listLessons({
+      ...(values.ledger !== undefined ? { ledgerPath: values.ledger } : {}),
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof LessonContentError) return reportLessonContentError(error);
+    if (error instanceof LessonInputError) return reportLessonInputError(error);
+    return reportLessonInternalError(error);
+  }
+
+  // --json 优先：台账不存在时也必须输出合法 JSON（[]），不混人类文案。
+  if (values.json === true) {
+    process.stdout.write(`${result.json}\n`);
+    return 0;
+  }
+  if (!result.exists) {
+    console.log(`台账为空（${result.ledgerPath} 不存在）`);
+    return 0;
+  }
+  for (const line of result.lines) console.log(line);
+  return 0;
+}
+
+function runLessonPromote(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      id: { type: 'string' },
+      ledger: { type: 'string' },
+      dir: { type: 'string' },
+      out: { type: 'string' },
+      force: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  const id = values.id;
+  if (id === undefined) fail('缺少 --id（台账条目 ID，如 L-001）。', LESSON_PROMOTE_USAGE);
+  if (id === '') fail('--id 需要一个非空 ID，如 L-001。', LESSON_PROMOTE_USAGE);
+  if (values.ledger === '') fail('--ledger 需要一个非空路径。', LESSON_PROMOTE_USAGE);
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', LESSON_PROMOTE_USAGE);
+  if (values.out === '') fail('--out 需要一个非空文件路径。', LESSON_PROMOTE_USAGE);
+  if (values.force === true && values.out === undefined) {
+    fail('--force 只能配合 --out 使用：没有 --out 时提案写 stdout。', LESSON_PROMOTE_USAGE);
+  }
+
+  let result: ReturnType<typeof promoteLesson>;
+  try {
+    result = promoteLesson({
+      id,
+      ...(values.ledger !== undefined ? { ledgerPath: values.ledger } : {}),
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(values.out !== undefined ? { outPath: values.out } : {}),
+      force: values.force === true,
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof LessonContentError) return reportLessonContentError(error);
+    if (error instanceof LessonInputError) return reportLessonInputError(error);
+    return reportLessonInternalError(error);
+  }
+
+  if (result.outPath === undefined) {
+    process.stdout.write(result.markdown);
+  } else {
+    console.log(`已写入 ${result.outPath}（提案 · ${result.id}，未修改台账与启动包）。`);
+  }
+  return 0;
+}
+
+function runLesson(argv: string[]): number {
+  const [subcommand, ...rest] = argv;
+  switch (subcommand) {
+    case 'add':
+      return runLessonAdd(rest);
+    case 'list':
+      return runLessonList(rest);
+    case 'promote':
+      return runLessonPromote(rest);
+    case undefined:
+      fail('缺少 lesson 子命令（add / list / promote）。', LESSON_USAGE);
+      break;
+    default:
+      fail(`未知 lesson 子命令：${subcommand}`, LESSON_USAGE);
+      break;
+  }
+  return 2;
+}
+
 function main(): number {
   const [command, ...rest] = process.argv.slice(2);
   try {
@@ -215,6 +638,14 @@ function main(): number {
         return runIndex(rest);
       case 'check-return':
         return runCheckReturn(rest);
+      case 'brief':
+        return runBrief(rest);
+      case 'doctor':
+        return runDoctor(rest);
+      case 'score':
+        return runScore(rest);
+      case 'lesson':
+        return runLesson(rest);
       case 'version':
       case '--version':
         console.log(VERSION);
@@ -237,7 +668,21 @@ function main(): number {
           ? INDEX_USAGE
           : command === 'check-return'
             ? CHECK_RETURN_USAGE
-            : USAGE;
+            : command === 'brief'
+              ? BRIEF_USAGE
+              : command === 'doctor'
+                ? DOCTOR_USAGE
+                : command === 'score'
+                  ? SCORE_USAGE
+                  : command === 'lesson'
+                    ? rest[0] === 'add'
+                      ? LESSON_ADD_USAGE
+                      : rest[0] === 'list'
+                        ? LESSON_LIST_USAGE
+                        : rest[0] === 'promote'
+                          ? LESSON_PROMOTE_USAGE
+                          : LESSON_USAGE
+                    : USAGE;
     fail(error.message, usage);
   }
 }

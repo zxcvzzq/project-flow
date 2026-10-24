@@ -1,0 +1,247 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { BriefPackageError, parseBriefTask, renderBrief } from '../src/core/brief.ts';
+import type { BriefTaskPackage } from '../src/core/brief.ts';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const FIXTURES = join(ROOT, 'tests/fixtures/brief');
+
+function fixture(name: string): string {
+  return readFileSync(join(FIXTURES, name), 'utf8');
+}
+
+function validTask(): Record<string, unknown> {
+  return JSON.parse(fixture('valid.json')) as Record<string, unknown>;
+}
+
+function parseValid(): BriefTaskPackage {
+  return parseBriefTask(fixture('valid.json'));
+}
+
+function expectParseError(taskOrText: Record<string, unknown> | string, pattern: RegExp): void {
+  const text = typeof taskOrText === 'string' ? taskOrText : JSON.stringify(taskOrText);
+  assert.throws(
+    () => parseBriefTask(text),
+    (error: unknown) => {
+      if (!(error instanceof BriefPackageError)) return false;
+      assert.match(error.message, pattern);
+      return true;
+    },
+  );
+}
+
+const FIXED_SECTIONS = [
+  '基本信息',
+  '目标与非目标',
+  '工作项',
+  '验收判据',
+  '施工自检',
+  '经验',
+  '红线自检',
+  '输出 schema',
+  '验证计划',
+  '交付方式',
+] as const;
+
+test('B0 parse：合法任务包解析出必填与可选字段', () => {
+  const task = parseValid();
+
+  assert.equal(task.id, 'P0C-02');
+  assert.equal(task.title, 'brief 任务书生成');
+  assert.equal(task.role, 'builder');
+  assert.equal(task.objective, '从任务包生成可复现的 Markdown 任务书');
+  assert.deepEqual(task.nonGoals, ['不拆任务', '不决定派给谁']);
+  assert.deepEqual(task.repo, { path: '/repo/project-flow', head: 'f807d5d' });
+  assert.equal(task.access?.readOnly, false);
+  assert.deepEqual(task.access?.allowedPaths, ['src/core/brief.ts', 'tests/**']);
+  assert.deepEqual(task.access?.forbiddenPaths, ['package.json', 'src/commands/scaffold.ts']);
+  assert.deepEqual(task.requiredReading?.[0], {
+    path: '07-基准/基准-软件工程质量标准-v1.0.md',
+    section: '§1.1 打分锚点',
+  });
+  assert.equal(task.risk, 'L2');
+  assert.equal(task.criteria.length, 2);
+  assert.equal(task.criteria[1]?.statement, '同输入同输出 | 逐字一致');
+  assert.deepEqual(task.redLines, ['R1', 'R6']);
+  assert.deepEqual(task.outputSchema?.columns, ['判据', '结论', '证据']);
+  assert.equal(task.outputSchema?.maxWords, 1500);
+  assert.deepEqual(task.review, { reviewer: '主会话', level: 'L2' });
+  assert.equal(task.experience?.candidates?.length, 1);
+  assert.equal(task.planVersion, 1);
+});
+
+test('B0 render：front matter 与 10 个固定节按顺序出现', () => {
+  const output = renderBrief(parseValid());
+
+  assert.match(output, /^---\ntitle: 任务单 · P0C-02\ndoc_type: task\nstatus: READY\n/);
+  assert.match(output, /^owner: 待分配$/m);
+  assert.match(output, /^reviewer: 主会话$/m);
+  assert.match(output, /^verified_against: f807d5d$/m);
+  assert.match(output, /^risk: L2$/m);
+  assert.match(output, /^# 任务单 · P0C-02 brief 任务书生成$/m);
+  assert.match(output, /角色：builder/);
+  assert.match(output, /仓库：\/repo\/project-flow/);
+  assert.match(output, /禁止路径：package\.json、src\/commands\/scaffold\.ts/);
+
+  let previous = -1;
+  for (const section of FIXED_SECTIONS) {
+    const index = output.indexOf(`## ${section}`);
+    assert.ok(index > previous, `节「${section}」应存在且顺序正确`);
+    previous = index;
+  }
+  assert.equal(output.match(/^## /gm)?.length, FIXED_SECTIONS.length);
+});
+
+test('B0 render：同输入两次逐字一致，且不写时间戳', () => {
+  const first = renderBrief(parseValid());
+  const second = renderBrief(parseValid());
+
+  assert.equal(first, second);
+  assert.doesNotMatch(first, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/);
+  assert.doesNotMatch(first, /^last_verified:/m);
+  assert.doesNotMatch(first, /^created_at:|^date:/m);
+  assert.ok(first.endsWith('\n'));
+});
+
+test('B0 经验：候选超过 3 条时只注入前 3 条', () => {
+  const output = renderBrief(parseBriefTask(fixture('four-candidates.json')));
+
+  assert.match(output, /规则一/);
+  assert.match(output, /规则二/);
+  assert.match(output, /规则三/);
+  assert.doesNotMatch(output, /规则四/);
+  assert.doesNotMatch(output, /L-004/);
+  assert.equal(output.match(/^### L-00\d（命中：/gm)?.length, 3);
+});
+
+test('B0 经验：候选为空输出“无命中”，缺省 experience 同样输出“无命中”', () => {
+  const empty = renderBrief(parseBriefTask(fixture('no-experience.json')));
+  assert.match(empty, /^## 经验\n\n无命中$/m);
+
+  const minimal: BriefTaskPackage = {
+    id: 'T-1',
+    role: 'auditor',
+    objective: '无需经验的抽查',
+    criteria: [{ id: 'A1' }],
+  };
+  const omitted = renderBrief(minimal);
+  assert.match(omitted, /^## 经验\n\n无命中$/m);
+});
+
+test('B0 经验：rejected / added 有内容时列出', () => {
+  const output = renderBrief(parseValid());
+
+  assert.match(output, /静默回落等于事故/);
+  assert.match(output, /- 规则：静默回落等于事故/);
+  assert.match(output, /- 为什么：两次参数 bug 都源于静默/);
+  assert.match(output, /- 证据：DESIGN §10\.1/);
+  assert.match(output, /### 未采用[\s\S]*L-007：误命中/);
+  assert.match(output, /### 本次新增[\s\S]*L-020：机器未覆盖/);
+});
+
+test('B0 角色卡：整段原样引用，标题带路径', () => {
+  const task = parseValid();
+  const card = fixture('role-card.md');
+  const output = renderBrief(task, { path: '/tmp/role-card.md', content: card });
+
+  assert.match(output, /^## 角色卡（\/tmp\/role-card\.md）$/m);
+  assert.ok(output.includes(card.trimEnd()), '角色卡正文应逐字出现');
+  // 角色卡插在「经验」与「红线自检」之间。
+  const roleIndex = output.indexOf('## 角色卡');
+  assert.ok(output.indexOf('## 经验') < roleIndex);
+  assert.ok(roleIndex < output.indexOf('## 红线自检'));
+});
+
+test('B0 角色卡：未提供时没有角色卡节', () => {
+  const output = renderBrief(parseValid());
+
+  assert.doesNotMatch(output, /## 角色卡/);
+  assert.equal(output.match(/^## /gm)?.length, 10);
+});
+
+test('B0 判据表：竖线转义，工作项逐条展开', () => {
+  const output = renderBrief(parseValid());
+
+  assert.match(output, /^\| ID \| 可观察结果 \| 证据 \|$/m);
+  assert.match(output, /\| E2 \| 同输入同输出 \\\| 逐字一致 \|/);
+  assert.match(output, /### E1\. 合法任务包生成完整任务书/);
+  assert.match(output, /### E2\. 同输入同输出 \| 逐字一致/);
+  assert.match(output, /- 证据：`node src\/cli\.ts brief --task=tests\/fixtures\/brief\/valid\.json`/);
+});
+
+test('B0 兜底：缺省字段写待填/待指定，verified_against 只认 repo.head', () => {
+  const minimal = parseBriefTask(
+    JSON.stringify({
+      id: 'T-2',
+      role: 'auditor',
+      objective: '最小任务',
+      criteria: [{ id: 'A1' }],
+    }),
+  );
+  const output = renderBrief(minimal);
+
+  assert.match(output, /^reviewer: 待指定$/m);
+  assert.match(output, /^verified_against: 待填$/m);
+  assert.match(output, /^risk: 待填$/m);
+  assert.doesNotMatch(output, /## 角色卡/);
+  assert.match(output, /### A1\. 待填/);
+  assert.match(output, /- 证据：待填/);
+  assert.match(output, /- 允许路径：待填/);
+  assert.match(output, /- 禁止路径：待填/);
+  assert.match(output, /### 非目标\n\n- 待填/);
+  assert.match(output, /### 必读片段\n\n- 待填/);
+  assert.match(output, /- \[ \] 待填/);
+});
+
+test('B0 parse：坏 JSON / 缺必填 / criteria 空 / criterion 缺 id 均指出字段', () => {
+  expectParseError(fixture('bad.json'), /JSON/);
+
+  const noId = validTask();
+  delete noId.id;
+  expectParseError(noId, /\bid\b/);
+
+  const noRole = validTask();
+  delete noRole.role;
+  expectParseError(noRole, /\brole\b/);
+
+  const noObjective = validTask();
+  delete noObjective.objective;
+  expectParseError(noObjective, /objective/);
+
+  const noCriteria = validTask();
+  delete noCriteria.criteria;
+  expectParseError(noCriteria, /criteria/);
+
+  const emptyCriteria = validTask();
+  emptyCriteria.criteria = [];
+  expectParseError(emptyCriteria, /criteria/);
+
+  const noCriterionId = validTask();
+  noCriterionId.criteria = [{ statement: '缺 id' }];
+  expectParseError(noCriterionId, /criteria\[0\]\.id/);
+});
+
+test('B0 parse：role 非法与可选字段类型错都指出字段', () => {
+  const badRole = validTask();
+  badRole.role = 'manager';
+  expectParseError(badRole, /role.*auditor.*builder.*reviewer.*ops/);
+
+  const badNonGoals = validTask();
+  badNonGoals.non_goals = '不是数组';
+  expectParseError(badNonGoals, /non_goals/);
+
+  const badRepo = validTask();
+  badRepo.repo = { head: 42 };
+  expectParseError(badRepo, /repo\.head/);
+
+  const badCriteria = validTask();
+  badCriteria.criteria = [{ id: 'A1', evidence: 7 }];
+  expectParseError(badCriteria, /criteria\[0\]\.evidence/);
+
+  const badCandidates = validTask();
+  badCandidates.experience = { candidates: 'nope' };
+  expectParseError(badCandidates, /experience\.candidates/);
+});

@@ -27,6 +27,20 @@ node src/cli.ts index <目录> --out=index.md --check  # 不一致退出 1
 
 # 校验交付记录（只查形式；--json 给机器读）
 node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> [--repo=<目录>] [--json]
+
+# 自检配置 / 启动包 / 目录（--fix 只建目录）
+node src/cli.ts doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]
+
+# 生成任务书（经验 top-3；角色卡可选）
+node src/cli.ts brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
+
+# 复算 16 维加权与封顶（度量基准 v1.1）
+node src/cli.ts score --evidence=<证据.json> [--standard=<标准.md>] [--json]
+
+# 经验反馈与收录
+node src/cli.ts lesson add --from=<交付.md> [--dir=<项目目录>]
+node src/cli.ts lesson list [--dir=<项目目录>] [--json]
+node src/cli.ts lesson promote --id=<L-001> [--out=<提案.md>]
 ```
 
 技术栈：Node **≥24** 直接跑 `.ts`，**零运行时依赖**，无构建；测试用 `node:test`。
@@ -34,10 +48,15 @@ node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> [--re
 
 ## 状态
 
-- ✅ `scaffold`、`index`、`check-return` v0.1（52 条测试）
-- ✅ P0-a 地基（2026-10-24）：类型检查（`tsc --noEmit`）、CLI 参数解析、两个静默 bug、CLI 命令级测试
-- ✅ P0-b `check-return` v0.1（2026-10-24）：8 条形式检查；CR-03/CR-10 留人抽样
-- ⏳ 下一步：`brief`（前置启动包 V4.5 角色卡）/ `doctor` / `score`
+- ✅ 七个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准）、`lesson`（197 条测试）
+- ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
+- ✅ P0-b `check-return` v0.1：8 条形式检查；CR-03/CR-10 留人抽样
+- ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
+- ⏳ 下一步：启动包 V4.5（角色卡/回执模板两栏）、CR-11、`handoff`/`gate`/`evidence`
+
+## 经验闭环
+
+现场发现（交付记录 `## 本次发现`）→ `lesson add` 收进项目台账 → `lesson promote` 生成启动包晋级提案（不自动写启动包）→ 下一次任务的 `brief` 注入候选（由主会话做增删）。
 
 ## 已修复（2026-10-24）
 

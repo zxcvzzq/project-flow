@@ -1,0 +1,5 @@
+{
+  "role": "builder",
+  "objective": "这份任务包故意缺少 id",
+  "criteria": [{ "id": "A1", "statement": "占位" }]
+}

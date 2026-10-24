@@ -1,0 +1,39 @@
+{
+  "id": "P0C-02-TOP3",
+  "title": "四条候选只取前三",
+  "role": "reviewer",
+  "objective": "验证经验候选截断到 top-3",
+  "criteria": [{ "id": "T1", "statement": "只出现前三条候选", "evidence": "stdout" }],
+  "experience": {
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "role=reviewer",
+        "rule": "规则一",
+        "why": "原因一",
+        "evidence": "证据一"
+      },
+      {
+        "id": "L-002",
+        "hit": "role=reviewer",
+        "rule": "规则二",
+        "why": "原因二",
+        "evidence": "证据二"
+      },
+      {
+        "id": "L-003",
+        "hit": "role=reviewer",
+        "rule": "规则三",
+        "why": "原因三",
+        "evidence": "证据三"
+      },
+      {
+        "id": "L-004",
+        "hit": "role=reviewer",
+        "rule": "规则四",
+        "why": "原因四",
+        "evidence": "证据四"
+      }
+    ]
+  }
+}

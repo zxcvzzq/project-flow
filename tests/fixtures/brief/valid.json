@@ -1,0 +1,51 @@
+{
+  "id": "P0C-02",
+  "title": "brief 任务书生成",
+  "role": "builder",
+  "objective": "从任务包生成可复现的 Markdown 任务书",
+  "non_goals": ["不拆任务", "不决定派给谁"],
+  "repo": { "path": "/repo/project-flow", "head": "f807d5d" },
+  "access": {
+    "read_only": false,
+    "allowed_paths": ["src/core/brief.ts", "tests/**"],
+    "forbidden_paths": ["package.json", "src/commands/scaffold.ts"]
+  },
+  "required_reading": [
+    { "path": "07-基准/基准-软件工程质量标准-v1.0.md", "section": "§1.1 打分锚点" },
+    { "path": "00-核心规范/工程质量与风险分级.md", "section": "R1—R6" }
+  ],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "E1",
+      "statement": "合法任务包生成完整任务书",
+      "evidence": "node src/cli.ts brief --task=tests/fixtures/brief/valid.json"
+    },
+    {
+      "id": "E2",
+      "statement": "同输入同输出 | 逐字一致",
+      "evidence": "diff before.md after.md"
+    }
+  ],
+  "red_lines": ["R1", "R6"],
+  "output_schema": {
+    "columns": ["判据", "结论", "证据"],
+    "sections": ["改动文件", "验证证据", "未验证", "经验系统交付检查"],
+    "max_words": 1500
+  },
+  "review": { "reviewer": "主会话", "level": "L2" },
+  "experience": {
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "role=builder",
+        "rule": "静默回落等于事故",
+        "why": "两次参数 bug 都源于静默",
+        "evidence": "DESIGN §10.1"
+      }
+    ],
+    "rejected": [{ "id": "L-007", "reason": "误命中" }],
+    "added": [{ "id": "L-020", "reason": "机器未覆盖" }]
+  },
+  "plan_version": 1
+}

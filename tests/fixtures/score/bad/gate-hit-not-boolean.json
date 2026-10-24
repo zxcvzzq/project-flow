@@ -1,0 +1,23 @@
+{
+  "items": {
+    "A1": { "score": 4 },
+    "B1": { "score": 4 },
+    "C1": { "score": 4 },
+    "D1": { "score": 4 },
+    "E1": { "score": 4 },
+    "F1": { "score": 4 },
+    "G1": { "score": 4 },
+    "H1": { "score": 4 },
+    "I1": { "score": 4 },
+    "J1": { "score": 4 },
+    "K1": { "score": 4 },
+    "L1": { "score": 4 },
+    "M1": { "score": 4 },
+    "N1": { "score": 4 },
+    "O1": { "score": 4 },
+    "P1": { "score": 4 }
+  },
+  "gates": [
+    { "id": "R1", "hit": "yes" }
+  ]
+}

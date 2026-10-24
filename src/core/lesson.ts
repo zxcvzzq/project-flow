@@ -1,0 +1,383 @@
+/**
+ * 经验反馈与收录（lesson）的纯函数：回执「本次发现」解析、台账解析与渲染、
+ * 内容哈希、晋级提案渲染。不读文件、不打印、不退出；错误用 LessonContentError 表达。
+ *
+ * 退出码由命令层/CLI 映射：内容不合规 → 1；读取/解析/用法 → 2。
+ */
+
+import { createHash } from 'node:crypto';
+import { parseFrontMatter } from './frontmatter.ts';
+import { findSection, splitSections } from './sections.ts';
+
+/** 回执「## 本次发现」要求的六个字段，顺序即报错时的列举顺序。 */
+export const LESSON_FIELDS = [
+  '触发信号',
+  '一句话结论',
+  '证据',
+  '适用范围',
+  '失效条件',
+  '复核日期',
+] as const;
+
+export type LessonField = (typeof LESSON_FIELDS)[number];
+
+export interface LessonFinding {
+  trigger: string;
+  conclusion: string;
+  evidence: string;
+  scope: string;
+  invalidation: string;
+  reviewDate: string;
+}
+
+/**
+ * 内容不合规（缺节、缺字段、缺收录日期、重复收录、ID 不存在）。
+ * 命令层映射退出码 1；`path` 由命令层补上，供 stderr 展示。
+ */
+export class LessonContentError extends Error {
+  readonly hint: string;
+  readonly path: string | undefined;
+
+  constructor(message: string, hint: string, path?: string) {
+    super(message);
+    this.name = 'LessonContentError';
+    this.hint = hint;
+    this.path = path;
+  }
+}
+
+/** 六字段名 → 结构化字段名。 */
+const FINDING_KEYS: Record<LessonField, keyof LessonFinding> = {
+  触发信号: 'trigger',
+  一句话结论: 'conclusion',
+  证据: 'evidence',
+  适用范围: 'scope',
+  失效条件: 'invalidation',
+  复核日期: 'reviewDate',
+};
+
+/** 行首允许 `-` / `*` / `+` / 空白；字段名后允许中英文冒号。 */
+const FIELD_LINE = /^\s*(?:[-*+]\s*)?([^：:\n]+?)\s*[：:]\s*(.*)$/;
+
+/** 台账条目标题只认 `## L-数字`；`###`、`## L-abc`、`## L-001x` 都不算。 */
+const ENTRY_HEADING = /^##[ \t]+L-(\d+)(?:[ \t]+(.*))?[ \t]*$/;
+
+const NO_UPDATE_TEXTS = new Set(['无', '无新增', '无新增经验']);
+
+export interface ReceiptFindingNone {
+  kind: 'none';
+}
+
+export interface ReceiptFinding {
+  kind: 'finding';
+  finding: LessonFinding;
+  lastVerified: string;
+  verifiedAgainst?: string;
+}
+
+export type LessonReceipt = ReceiptFindingNone | ReceiptFinding;
+
+/** 去掉列表符号、标题与句末标点后仍有内容的行。 */
+function meaningfulLines(content: string): string[] {
+  const lines: string[] = [];
+  for (const raw of content.split(/\r?\n/)) {
+    let line = raw.trim();
+    if (line === '') continue;
+    if (/^#{1,6}\s/.test(line)) continue;
+    line = line.replace(/^[-*+]\s+/, '').trim();
+    line = line.replace(/[。．.;；!！]+$/, '').trim();
+    if (line !== '') lines.push(line);
+  }
+  return lines;
+}
+
+/**
+ * 解析回执的「## 本次发现」（标题按包含匹配）。
+ *
+ * front matter 缺失/未闭合抛 FrontMatterError（命令层转退出码 2）；
+ * 缺节、缺字段、缺 last_verified 抛 LessonContentError（退出码 1）。
+ * 节内容去空白后为 `无` / `无新增` / `无新增经验` 时返回 kind=none。
+ */
+export function parseLessonReceipt(text: string): LessonReceipt {
+  const frontMatter = parseFrontMatter(text);
+  const sections = splitSections(frontMatter.body, frontMatter.bodyStartLine);
+  const section = findSection(sections, '本次发现');
+
+  if (section === undefined) {
+    throw new LessonContentError(
+      '交付记录缺 ## 本次发现。',
+      '在回执正文补「## 本次发现」，并按六个字段各写一行「- 字段：值」。',
+    );
+  }
+
+  const contentLines = meaningfulLines(section.content);
+  if (contentLines.length === 1) {
+    const single = contentLines[0] ?? '';
+    // 单行「无新增…」是最常见的空占位；仍只限单行，避免吞掉六字段正文。
+    if (NO_UPDATE_TEXTS.has(single) || single.startsWith('无新增')) {
+      return { kind: 'none' };
+    }
+  }
+
+  const values: Partial<Record<LessonField, string>> = {};
+  for (const line of section.lines) {
+    const match = FIELD_LINE.exec(line);
+    if (match === null) continue;
+    const label = (match[1] ?? '').trim() as LessonField;
+    if (!LESSON_FIELDS.includes(label)) continue;
+    const value = (match[2] ?? '').trim();
+    // 同一字段写多次时取第一处非空值；空值仍算缺字段。
+    if (value !== '' && values[label] === undefined) values[label] = value;
+  }
+
+  const missing = LESSON_FIELDS.filter((field) => values[field] === undefined);
+  if (missing.length > 0) {
+    throw new LessonContentError(
+      `本次发现缺字段：${missing.join('、')}。`,
+      '按「- 字段：值」补齐六个字段；每个值都不能为空。',
+    );
+  }
+
+  // 收录日期只取回执 front matter，不用当前时间；缺失要求回执补。
+  const lastVerified = (frontMatter.fields['last_verified'] ?? '').trim();
+  if (lastVerified === '') {
+    throw new LessonContentError(
+      '交付记录缺 front matter 的 last_verified。',
+      '在回执 front matter 补 last_verified；收录日期只取回执日期，不取当前时间。',
+    );
+  }
+
+  const finding: LessonFinding = {
+    trigger: values['触发信号'] ?? '',
+    conclusion: values['一句话结论'] ?? '',
+    evidence: values['证据'] ?? '',
+    scope: values['适用范围'] ?? '',
+    invalidation: values['失效条件'] ?? '',
+    reviewDate: values['复核日期'] ?? '',
+  };
+  const verifiedAgainst = (frontMatter.fields['verified_against'] ?? '').trim();
+
+  return {
+    kind: 'finding',
+    finding,
+    lastVerified,
+    ...(verifiedAgainst !== '' ? { verifiedAgainst } : {}),
+  };
+}
+
+/** 内容哈希：触发信号 + 一句话结论 + 证据（各去首尾空白，换行拼接）的 sha256 前 12 位。 */
+export function contentHash(
+  finding: Pick<LessonFinding, 'trigger' | 'conclusion' | 'evidence'>,
+): string {
+  const material = [finding.trigger, finding.conclusion, finding.evidence]
+    .map((part) => part.trim())
+    .join('\n');
+  return createHash('sha256').update(material, 'utf8').digest('hex').slice(0, 12);
+}
+
+export interface LessonEntry {
+  /** 三位补零的台账 ID，如 L-001。 */
+  id: string;
+  /** 数字部分，用于排序与递增。 */
+  number: number;
+  status: string;
+  conclusion: string;
+  source: string;
+  date: string;
+  hash: string;
+  trigger: string;
+  evidence: string;
+  scope: string;
+  invalidation: string;
+  reviewDate: string;
+}
+
+const ENTRY_KEYS: Record<string, keyof LessonEntry> = {
+  状态: 'status',
+  来源: 'source',
+  收录日期: 'date',
+  触发信号: 'trigger',
+  一句话结论: 'conclusion',
+  证据: 'evidence',
+  适用范围: 'scope',
+  失效条件: 'invalidation',
+  复核日期: 'reviewDate',
+  内容哈希: 'hash',
+};
+
+/**
+ * 解析台账里的 `## L-数字` 块。只认 `## L-数字` 标题；
+ * 块内只认 `- 字段：值`，未知字段忽略。标题里的结论作缺省值。
+ */
+export function parseLedger(text: string): LessonEntry[] {
+  const entries: LessonEntry[] = [];
+  let current:
+    | { number: number; title: string; values: Partial<Record<keyof LessonEntry, string>> }
+    | undefined;
+
+  const flush = (): void => {
+    if (current === undefined) return;
+    const value = (key: keyof LessonEntry): string => current?.values[key] ?? '';
+    const number = current.number;
+    entries.push({
+      id: `L-${String(number).padStart(3, '0')}`,
+      number,
+      status: value('status') || 'CANDIDATE',
+      conclusion: value('conclusion') || current.title,
+      source: value('source'),
+      date: value('date'),
+      hash: value('hash'),
+      trigger: value('trigger'),
+      evidence: value('evidence'),
+      scope: value('scope'),
+      invalidation: value('invalidation'),
+      reviewDate: value('reviewDate'),
+    });
+    current = undefined;
+  };
+
+  for (const line of text.split(/\r?\n/)) {
+    const heading = ENTRY_HEADING.exec(line);
+    if (heading !== null) {
+      flush();
+      const number = Number(heading[1]);
+      if (!Number.isSafeInteger(number)) continue;
+      const title = (heading[2] ?? '').trim().replace(/^[·•・:：—–-]\s*/, '').trim();
+      current = { number, title, values: {} };
+      continue;
+    }
+    // 非条目 `##` 标题是块边界：后面的内容不得算进上一条目。
+    if (/^##[ \t]/.test(line)) {
+      flush();
+      continue;
+    }
+    if (current === undefined) continue;
+    const match = FIELD_LINE.exec(line);
+    if (match === null) continue;
+    const key = ENTRY_KEYS[(match[1] ?? '').trim()];
+    if (key === undefined) continue;
+    const value = (match[2] ?? '').trim();
+    if (value !== '' && current.values[key] === undefined) current.values[key] = value;
+  }
+  flush();
+
+  return entries;
+}
+
+/** 按数字 ID 升序排序（不改原数组）。 */
+export function sortLedgerEntries(entries: readonly LessonEntry[]): LessonEntry[] {
+  return [...entries].sort((left, right) => left.number - right.number);
+}
+
+/** 下一个 ID：已有最大值 + 1，三位补零。 */
+export function nextLessonId(entries: readonly Pick<LessonEntry, 'number'>[]): string {
+  let max = 0;
+  for (const entry of entries) {
+    if (Number.isSafeInteger(entry.number) && entry.number > max) max = entry.number;
+  }
+  return `L-${String(max + 1).padStart(3, '0')}`;
+}
+
+export const LEDGER_HEADER =
+  '# 项目经验台账\n\n> 本文件由 `flow lesson add` 追加；每条状态默认 CANDIDATE，晋级后由人改状态。';
+
+export interface LessonEntryInput {
+  id: string;
+  finding: LessonFinding;
+  /** 回执路径，按调用方给的原文记录，不改成绝对路径。 */
+  source: string;
+  verifiedAgainst?: string;
+  /** 收录日期，只来自回执 last_verified。 */
+  date: string;
+  hash: string;
+}
+
+/** 渲染一条台账条目；同一输入逐字一致，不写当前时间。 */
+export function renderLessonEntry(input: LessonEntryInput): string {
+  const verifiedAgainst = (input.verifiedAgainst ?? '').trim() || '未标注';
+  return [
+    `## ${input.id} · ${input.finding.conclusion}`,
+    '- 状态：CANDIDATE',
+    `- 来源：${input.source} @ ${verifiedAgainst}`,
+    `- 收录日期：${input.date}`,
+    `- 触发信号：${input.finding.trigger}`,
+    `- 一句话结论：${input.finding.conclusion}`,
+    `- 证据：${input.finding.evidence}`,
+    `- 适用范围：${input.finding.scope}`,
+    `- 失效条件：${input.finding.invalidation}`,
+    `- 复核日期：${input.finding.reviewDate}`,
+    `- 内容哈希：${input.hash}`,
+  ].join('\n');
+}
+
+/**
+ * 台账追加：保留已有全文，只在末尾补空行与条目；不存在/空文件时先写头部。
+ * 只做字符串拼接，由命令层一次写入，避免留下半条。
+ */
+export function appendLessonEntry(existing: string | undefined, entryText: string): string {
+  const block = `${entryText.trimEnd()}\n`;
+  if (existing === undefined || existing.trim() === '') {
+    return `${LEDGER_HEADER}\n\n${block}`;
+  }
+  let text = existing;
+  if (!text.endsWith('\n')) text += '\n';
+  if (!text.endsWith('\n\n')) text += '\n';
+  return `${text}${block}`;
+}
+
+/** `lesson list` 的人类可读一行：`L-001  CANDIDATE  一句话结论`。 */
+export function renderLedgerLine(entry: LessonEntry): string {
+  return `${entry.id}  ${entry.status}  ${entry.conclusion}`;
+}
+
+export interface LedgerJsonEntry {
+  id: string;
+  status: string;
+  conclusion: string;
+  source: string;
+  date: string;
+  hash: string;
+}
+
+/** `lesson list --json` 的固定字段；不额外输出解析中间态。 */
+export function ledgerJson(entries: readonly LessonEntry[]): LedgerJsonEntry[] {
+  return entries.map((entry) => ({
+    id: entry.id,
+    status: entry.status,
+    conclusion: entry.conclusion,
+    source: entry.source,
+    date: entry.date,
+    hash: entry.hash,
+  }));
+}
+
+/**
+ * 启动包晋级提案（只生成 Markdown，不写启动包、不改台账状态）。
+ * 成熟度固定 E1_EVIDENCED（单项目证据）、作用域 GLOBAL、状态 PROPOSED。
+ */
+export function renderPromotionProposal(entry: LessonEntry): string {
+  return [
+    `# 启动包改进提案：${entry.conclusion}`,
+    '',
+    '## 候选条目',
+    '',
+    `- ID：${entry.id}`,
+    '- 成熟度：E1_EVIDENCED',
+    '- 作用域：GLOBAL',
+    '- 状态：PROPOSED',
+    `- 来源：${entry.source}`,
+    `- 触发信号：${entry.trigger}`,
+    `- 一句话结论：${entry.conclusion}`,
+    `- 证据：${entry.evidence}`,
+    `- 适用范围：${entry.scope}`,
+    `- 失效条件：${entry.invalidation}`,
+    `- 复核日期：${entry.reviewDate}`,
+    '',
+    '## 边界',
+    '',
+    '- 单项目证据：仅来自单个项目，未做跨项目复现；成熟度停在 E1_EVIDENCED。',
+    '- 未跨项目验证：不得当作强制规则或直接写入启动包，采用前需在本项目重新核验。',
+    '- 需评审：写入启动包前由启动包维护者评审；本提案不自动修改启动包，也不改台账状态。',
+    '',
+  ].join('\n');
+}
