@@ -24,6 +24,9 @@ node src/cli.ts scaffold <目标目录> --name=<项目名> [--kit <启动包路�
 node src/cli.ts index <目录>                       # 打印
 node src/cli.ts index <目录> --out=index.md --write  # 写回
 node src/cli.ts index <目录> --out=index.md --check  # 不一致退出 1
+
+# 校验交付记录（只查形式；--json 给机器读）
+node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> [--repo=<目录>] [--json]
 ```
 
 技术栈：Node **≥24** 直接跑 `.ts`，**零运行时依赖**，无构建；测试用 `node:test`。
@@ -31,10 +34,10 @@ node src/cli.ts index <目录> --out=index.md --check  # 不一致退出 1
 
 ## 状态
 
-- ✅ `scaffold`、`index`（12 条测试）
+- ✅ `scaffold`、`index`、`check-return` v0.1（52 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查（`tsc --noEmit`）、CLI 参数解析、两个静默 bug、CLI 命令级测试
-- ⏳ 下一步（顺序待拍板）：`check-return` / `brief`
-- 顺序与待拍板项见设计文档 §12
+- ✅ P0-b `check-return` v0.1（2026-10-24）：8 条形式检查；CR-03/CR-10 留人抽样
+- ⏳ 下一步：`brief`（前置启动包 V4.5 角色卡）/ `doctor` / `score`
 
 ## 已修复（2026-10-24）
 

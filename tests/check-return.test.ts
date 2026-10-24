@@ -1,0 +1,383 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const CLI = join(ROOT, 'src/cli.ts');
+const FIXTURES = 'tests/fixtures/check-return';
+
+interface RunResult {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+/** 以子进程方式跑真实 CLI：断言退出码与两个输出流，不做任何 mock。 */
+function run(args: string[]): RunResult {
+  const result = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', cwd: ROOT });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+function fixtureArgs(name: string, extra: string[] = []): string[] {
+  return [
+    'check-return',
+    `--task=${FIXTURES}/${name}/task.json`,
+    `--receipt=${FIXTURES}/${name}/receipt.md`,
+    ...extra,
+  ];
+}
+
+/** 退出 2 的错误不允许把堆栈甩给用户（DESIGN §4.4）。 */
+function stackLines(text: string): string[] {
+  return text.split('\n').filter((line) => /^\s+at\s+/.test(line));
+}
+
+const IMPLEMENTED_RULES = ['CR-01', 'CR-02', 'CR-04', 'CR-05', 'CR-06', 'CR-07', 'CR-08', 'CR-09'];
+
+const BAD_CASES: Array<{ dir: string; rule: string; token: string }> = [
+  { dir: 'bad-01', rule: 'CR-01', token: 'status' },
+  { dir: 'bad-02', rule: 'CR-02', token: 'A2' },
+  { dir: 'bad-03', rule: 'CR-04', token: 'src/commands/scaffold.ts' },
+  { dir: 'bad-04', rule: 'CR-05', token: '999999' },
+  { dir: 'bad-05', rule: 'CR-06', token: '先红' },
+  { dir: 'bad-06', rule: 'CR-07', token: 'DONE' },
+  { dir: 'bad-07', rule: 'CR-08', token: '施工子 Agent C' },
+  { dir: 'bad-08', rule: 'CR-09', token: '经验系统交付检查' },
+];
+
+test('B1 好夹具：退出 0，errors=0，无 [error] 行', () => {
+  const result = run(fixtureArgs('good'));
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /errors=0/);
+  assert.match(result.stdout, /warnings=0/);
+  assert.doesNotMatch(result.stdout, /\[error\]/);
+});
+
+for (const { dir, rule, token } of BAD_CASES) {
+  test(`B2—B9 ${dir}：退出 1，只命中 ${rule}`, () => {
+    const result = run(fixtureArgs(dir));
+
+    assert.equal(result.status, 1, `stderr：${result.stderr}`);
+    assert.match(result.stdout, new RegExp(rule));
+    assert.match(result.stdout, new RegExp(token));
+    assert.match(result.stdout, /errors=1/);
+    assert.match(result.stdout, /warnings=0/);
+
+    // L-003：每个反例只破坏一条规则，不能靠别的规则“顺带”变红。
+    for (const other of IMPLEMENTED_RULES) {
+      if (other === rule) continue;
+      assert.doesNotMatch(result.stdout, new RegExp(other), `${dir} 不应命中 ${other}`);
+    }
+  });
+}
+
+test('B10 --json 好夹具：stdout 只有一个可解析 JSON 对象，字段齐全', () => {
+  const result = run(fixtureArgs('good', ['--json']));
+
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout.trim().startsWith('{'), true);
+  assert.equal(result.stdout.trim().endsWith('}'), true);
+
+  const data = JSON.parse(result.stdout) as {
+    ok: boolean;
+    summary: { errors: number; warnings: number };
+    findings: unknown[];
+  };
+  assert.deepEqual(Object.keys(data).sort(), ['findings', 'ok', 'summary']);
+  assert.deepEqual(Object.keys(data.summary).sort(), ['errors', 'warnings']);
+  assert.equal(data.ok, true);
+  assert.equal(data.summary.errors, 0);
+  assert.equal(data.summary.warnings, 0);
+  assert.deepEqual(data.findings, []);
+});
+
+test('B10 --json 坏夹具：ok=false，findings 带 rule/severity/message/hint', () => {
+  const result = run(fixtureArgs('bad-04', ['--json']));
+
+  assert.equal(result.status, 1);
+  const data = JSON.parse(result.stdout) as {
+    ok: boolean;
+    summary: { errors: number; warnings: number };
+    findings: Array<{ rule: string; severity: string; message: string; hint: string }>;
+  };
+  assert.equal(data.ok, false);
+  assert.equal(data.summary.errors, 1);
+  assert.equal(data.findings.length, 1);
+  assert.equal(data.findings[0]?.rule, 'CR-05');
+  assert.equal(data.findings[0]?.severity, 'error');
+  assert.match(data.findings[0]?.message ?? '', /999999/);
+  assert.ok((data.findings[0]?.hint ?? '').length > 0);
+});
+
+test('B11 缺 --task：退出 2，stderr 有 --task、修法，无堆栈', () => {
+  const result = run(['check-return', `--receipt=${FIXTURES}/good/receipt.md`]);
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--task/);
+  assert.match(result.stderr, /修法/);
+  assert.deepEqual(stackLines(result.stderr), []);
+  assert.equal(result.stdout.trim(), '');
+});
+
+test('B11 缺 --receipt：退出 2，stderr 有 --receipt 与修法', () => {
+  const result = run(['check-return', `--task=${FIXTURES}/good/task.json`]);
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--receipt/);
+  assert.match(result.stderr, /修法/);
+  assert.deepEqual(stackLines(result.stderr), []);
+});
+
+test('B11 任务包 JSON 损坏：退出 2，stderr 有路径、原因、修法，无堆栈', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-json-'));
+  const task = join(dir, 'task.json');
+  writeFileSync(task, '{ not json', 'utf8');
+
+  const result = run([
+    'check-return',
+    `--task=${task}`,
+    `--receipt=${FIXTURES}/good/receipt.md`,
+  ]);
+
+  assert.equal(result.status, 2);
+  assert.ok(result.stderr.includes(task));
+  assert.match(result.stderr, /JSON/);
+  assert.match(result.stderr, /修法/);
+  assert.deepEqual(stackLines(result.stderr), []);
+});
+
+test('B11 回执不存在：退出 2，stderr 有路径与修法，无堆栈', () => {
+  const missing = `${FIXTURES}/good/nope.md`;
+  const result = run([
+    'check-return',
+    `--task=${FIXTURES}/good/task.json`,
+    `--receipt=${missing}`,
+  ]);
+
+  assert.equal(result.status, 2);
+  assert.ok(result.stderr.includes(missing));
+  assert.match(result.stderr, /修法/);
+  assert.deepEqual(stackLines(result.stderr), []);
+});
+
+test('B11 回执没有 front matter：退出 2（解析失败），不是 exit 1', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-nofm-'));
+  const receipt = join(dir, 'receipt.md');
+  writeFileSync(receipt, '# 没有 front matter\n\n## 变更文件\n\n无。\n', 'utf8');
+
+  const result = run([
+    'check-return',
+    `--task=${FIXTURES}/good/task.json`,
+    `--receipt=${receipt}`,
+  ]);
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /front matter/);
+  assert.match(result.stderr, /修法/);
+  assert.deepEqual(stackLines(result.stderr), []);
+});
+
+test('B11 未知标志 / 空值：退出 2，无堆栈', () => {
+  const unknown = run(['check-return', '--nope']);
+  assert.equal(unknown.status, 2);
+  assert.match(unknown.stderr, /--nope/);
+  assert.deepEqual(stackLines(unknown.stderr), []);
+
+  const empty = run(['check-return', '--task=', `--receipt=${FIXTURES}/good/receipt.md`]);
+  assert.equal(empty.status, 2);
+  assert.match(empty.stderr, /--task/);
+  assert.deepEqual(stackLines(empty.stderr), []);
+});
+
+test('B11 --repo 不存在：退出 2，stderr 有路径与修法', () => {
+  const result = run(fixtureArgs('good', ['--repo=/nope/definitely-not-here']));
+
+  assert.equal(result.status, 2);
+  assert.ok(result.stderr.includes('/nope/definitely-not-here'));
+  assert.match(result.stderr, /修法/);
+  assert.deepEqual(stackLines(result.stderr), []);
+});
+
+test('B11 任务包字段非法：退出 2，stderr 指出字段名', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-task-'));
+  const task = join(dir, 'task.json');
+  writeFileSync(task, JSON.stringify({ id: 'T', criteria: [] }), 'utf8');
+
+  const result = run([
+    'check-return',
+    `--task=${task}`,
+    `--receipt=${FIXTURES}/good/receipt.md`,
+  ]);
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /criteria/);
+  assert.match(result.stderr, /修法/);
+  assert.deepEqual(stackLines(result.stderr), []);
+});
+
+
+/** 临时仓库 + 最小任务包/回执；供符号链接边界用例复用。 */
+function linkFixture(
+  repo: string,
+  options: { changed: string; evidence: string },
+): { task: string; receipt: string } {
+  const task = join(repo, 'task.json');
+  writeFileSync(
+    task,
+    JSON.stringify({
+      id: 'T-LINK',
+      criteria: [{ id: 'K1' }],
+      allowed_paths: [options.changed],
+      forbidden_paths: [],
+      reviewer: '审查人',
+    }),
+    'utf8',
+  );
+  const receipt = join(repo, 'receipt.md');
+  writeFileSync(
+    receipt,
+    `---
+title: 交付记录 · T-LINK
+doc_type: record
+status: READY_FOR_REVIEW
+owner: 实现者
+last_verified: 2026-10-24
+verified_against: d1a0b98
+---
+
+# 交付记录：T-LINK
+
+## 变更文件
+
+- \`${options.changed}\`
+
+## 验证证据
+
+先红：\`exit 1\`；后绿：\`exit 0\`。判据 K1 通过。证据：${options.evidence}。
+
+## 未验证
+
+无。
+
+## 经验系统交付检查
+
+无新增经验/知识/规则。
+`,
+    'utf8',
+  );
+  return { task, receipt };
+}
+
+test('B12 CR-05 的 file:line 相对 --repo 解析：行号在范围内通过，超行报 CR-05', () => {
+  const repo = mkdtempSync(join(tmpdir(), 'flow-cr-repo-'));
+  writeFileSync(join(repo, 'a.md'), 'line one\nline two\n', 'utf8');
+
+  const task = join(repo, 'task.json');
+  writeFileSync(
+    task,
+    JSON.stringify({
+      id: 'T-REPO',
+      criteria: [{ id: 'K1' }],
+      allowed_paths: ['a.md'],
+      forbidden_paths: [],
+      reviewer: '审查人',
+    }),
+    'utf8',
+  );
+
+  const receiptBody = (refLine: number): string => `---
+title: 交付记录 · T-REPO
+doc_type: record
+status: READY_FOR_REVIEW
+owner: 实现者
+last_verified: 2026-10-24
+verified_against: d1a0b98
+---
+
+# 交付记录：T-REPO
+
+## 变更文件
+
+- \`a.md\`
+
+## 验证证据
+
+先红：\`exit 1\`；后绿：\`exit 0\`。判据 K1 通过。
+证据：\`a.md:${refLine}\`。
+
+## 未验证
+
+无。
+
+## 经验系统交付检查
+
+无新增经验/知识/规则。
+`;
+
+  const okReceipt = join(repo, 'ok.md');
+  writeFileSync(okReceipt, receiptBody(2), 'utf8');
+  const ok = run(['check-return', `--task=${task}`, `--receipt=${okReceipt}`, `--repo=${repo}`]);
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+
+  const badReceipt = join(repo, 'bad.md');
+  writeFileSync(badReceipt, receiptBody(3), 'utf8');
+  const bad = run(['check-return', `--task=${task}`, `--receipt=${badReceipt}`, `--repo=${repo}`]);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /CR-05/);
+  assert.match(bad.stdout, /a\.md:3/);
+});
+
+
+test('F2 符号链接逃逸：仓库内链接指向仓库外 → CR-05，且不读取越界文件', () => {
+  const repo = mkdtempSync(join(tmpdir(), 'flow-cr-link-out-'));
+  const outside = mkdtempSync(join(tmpdir(), 'flow-cr-outside-'));
+  const secret = join(outside, 'secret.txt');
+  writeFileSync(secret, 'top secret\n', 'utf8');
+  // 越界文件设为不可读：若实现先去读再判断，会报“无法读取”而不是“越出仓库”。
+  chmodSync(secret, 0o000);
+  symlinkSync(secret, join(repo, 'leak.txt'));
+
+  const { task, receipt } = linkFixture(repo, {
+    changed: 'leak.txt',
+    evidence: '`leak.txt:1`',
+  });
+  const result = run(['check-return', `--task=${task}`, `--receipt=${receipt}`, `--repo=${repo}`]);
+
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /CR-05/);
+  assert.match(result.stdout, /越出仓库/);
+  assert.doesNotMatch(result.stdout, /无法读取/);
+  for (const other of IMPLEMENTED_RULES) {
+    if (other === 'CR-05') continue;
+    assert.doesNotMatch(result.stdout, new RegExp(other), `符号链接越界不应命中 ${other}`);
+  }
+});
+
+test('F2 符号链接放行：仓库内链接指向仓库内文件 → 通过', () => {
+  const repo = mkdtempSync(join(tmpdir(), 'flow-cr-link-in-'));
+  writeFileSync(join(repo, 'real.md'), 'line one\nline two\n', 'utf8');
+  symlinkSync('real.md', join(repo, 'link.md'));
+
+  const { task, receipt } = linkFixture(repo, {
+    changed: 'link.md',
+    evidence: '`link.md:2`',
+  });
+  const result = run(['check-return', `--task=${task}`, `--receipt=${receipt}`, `--repo=${repo}`]);
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('帮助文本列出 check-return，并注明 CR-03/CR-10 留给人抽样', () => {
+  const result = run(['help']);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /check-return/);
+  assert.match(result.stdout, /CR-03/);
+  assert.match(result.stdout, /CR-10/);
+  assert.match(result.stdout, /留给人抽样/);
+});

@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.4 · 2026-10-24 · 状态：**当前唯一设计入口**
+> 版本：v0.5 · 2026-10-24 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,9 +13,9 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | `scaffold` ✅ `index` ✅，12 条测试；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（基线 `4abe660`） |
-| **下一步** | `check-return` / `brief`（顺序待拍板，见 §12-Q1） |
-| **三个风险** | 启动包契约还没定、两个新命令未写、`bin`/`npm ci` 未做安装态验证 |
+| **现在到哪** | `scaffold` ✅ `index` ✅ `check-return` ✅（v0.1），52 条测试；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（基线 `4abe660`） |
+| **下一步** | `brief`（前置启动包 V4.5 角色卡）/ `doctor` / `score` |
+| **三个风险** | 启动包契约还没定、`brief` 被 V4.5 卡住、`bin`/`npm ci` 未做安装态验证 |
 
 ---
 
@@ -67,14 +67,17 @@ DSH 插件（交付形态，未开始）
 
 | 文件 | 行数 | 作用 |
 |---|---|---|
-| `src/cli.ts` | 166 | 参数解析（`node:util.parseArgs`）、命令分发、退出码 |
+| `src/cli.ts` | 245 | 参数解析（`node:util.parseArgs`）、命令分发、退出码 |
 | `src/commands/scaffold.ts` | 105 | 铺目录、写 `.flow.json`、生成 README |
 | `src/commands/index.ts` | 62 | 扫一级目录、生成两列索引表、`--check`/`--write` |
+| `src/commands/check-return.ts` | 241 | 读任务包/回执、注入文件事实、输出与退出码 |
+| `src/core/*.ts` | 946 | 纯函数：front matter、节、glob、task、receipt、rules、findings |
 | `src/kit.ts` | 28 | 启动包路径、版本读取 |
-| `tests/cli.test.ts` | 107 | 7 条 CLI 级子进程用例（退出码、stdout/stderr、副作用） |
+| `tests/check-return*.test.ts` | 650 | 23 条 CLI + 17 条核心规则用例 |
+| `tests/cli.test.ts` | 107 | 7 条 CLI 级子进程用例 |
 | `tests/{index,scaffold}.test.ts` | 97 | 5 条函数级用例 |
 
-### 2.2 测试覆盖（12 条）
+### 2.2 测试覆盖（52 条）
 
 函数级（5 条）：
 
@@ -94,15 +97,23 @@ DSH 插件（交付形态，未开始）
 - C6 有效 `--kit=<路径>` → 0，目录创建；
 - C7 `--write` 后 `--check` → 0。
 
-**仍没有覆盖**：`--json`、配置读取、`doctor`/`score`（尚未实现）。
+check-return（40 条：23 CLI + 17 核心规则）：
+
+- 8 条规则各一个负向夹具，且 bad 夹具只命中对应规则；
+- 三条绕过回归：绿前红后 → CR-06、`DONE（…）` → CR-07、仓库外符号链接 → CR-05；
+- glob 边界（`*` 不跨 `/`、`**` 跨目录、`?` 单字符）；
+- 输入错误（缺参、坏 JSON、无 front matter、坏 `--repo`、多余位置参数）→ 退出 2 且无堆栈；
+- `--json` 形状与退出码。
+
+**仍没有覆盖**：CR-03/CR-10（留人抽样）、git diff 模式、配置读取、`doctor`/`score`。
 
 ### 2.3 工程事实
 
 - Node **v24.14.1**，`process.features.typescript === 'strip'`（原生跑 `.ts`），`engines >=24`；
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
-- **Git 仓库**（`master`），基线提交 `4abe660`，尚无 remote；
+- **Git 仓库**（`main`），基线提交 `4abe660`，remote `origin` = `git@github.com:zxcvzzq/project-flow.git`，首推 `d1a0b98`；
 - `.flow.json` 由 `scaffold` 铺出，**目前没有任何命令读它**；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 12/12 全绿；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 52/52 全绿；
 - `docs/kit/`：启动包**只读快照**（v4.4 / `7ddbbda`，76 个文件，带 `SNAPSHOT.sha256` 与 `SNAPSHOT.md`）；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -125,7 +136,7 @@ DSH 插件（交付形态，未开始）
 
 **① `engines`：最终定为 `">=24"`。** 类型剥离 v22.18 起默认开启，但为与 `@types/node@24` 及本机 Node 24 对齐，选择 24（设计原本允许的另一选项）。代价：Node 22.18—23 不再声明支持。
 
-**② 类型检查已接入。** 开发依赖 `typescript@7.0.2` + `@types/node@24.19.2`（运行时仍零依赖），脚本 `typecheck` / `check`；`tsconfig` 加 `"erasableSyntaxOnly": true` 与 `"types": ["node"]`（TS7 起 `types` 默认 `[]`，`@types` 不再自动包含）。`npm run check` 当前 12/12 全绿。
+**② 类型检查已接入。** 开发依赖 `typescript@7.0.2` + `@types/node@24.19.2`（运行时仍零依赖），脚本 `typecheck` / `check`；`tsconfig` 加 `"erasableSyntaxOnly": true` 与 `"types": ["node"]`（TS7 起 `types` 默认 `[]`，`@types` 不再自动包含）。`npm run check` 当前 52/52 全绿。
 
 **③ `bin` 已加。** `"bin": { "flow": "src/cli.ts" }`，`src/cli.ts` 已 `chmod +x`；安装态（`npm link` / `npm pack` / `npm ci`）未验证。
 
@@ -210,7 +221,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 |---|---|---|---|
 | `scaffold` | ✅ | 铺项目骨架，记录启动包版本 | 0 / 2 |
 | `index` | ✅ | 生成“文件 + 标题”索引，可校验漂移 | 0 / 1 / 2 |
-| `check-return` | 设计 | 按回执规范校验交付 | 0 / 1 / 2 |
+| `check-return` | ✅ v0.1 | 按任务契约校验交付记录（只查形式） | 0 / 1 / 2 |
 | `brief` | 设计 | 按角色卡生成任务书 | 0 / 2 |
 | `doctor` | 待做 | 配置、版本、目录约定自检 | 0 / 1 / 2 |
 | `score` | 待做 | 只算 16 维加权与封顶 | 0 / 1 / 2 |
@@ -225,21 +236,22 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 判据：重复执行不覆盖（`--force` 才覆盖）；启动包无效 → 退出 2 且不写文件。
 - 不做：不建 Git 仓库、不装依赖、不复制规则正文。
 
-### 5.2 `index`（已实现，有已知 bug）
+### 5.2 `index`（已实现）
 
 - 输入：目录、`--out`、`--write`、`--check`、`--exclude`。
 - 输出：两列 Markdown 表；标题取第一个 H1，缺失回落文件名，`|` 转义。
 - 判据：`--check` 与目标文件不一致 → 退出 1。
-- **已知 bug**：`index <dir> --check` 不带 `--out` 时，静默打印表格并退出 0（见 §10.1）。
+- 旧 bug 已修：`--check` 缺 `--out` 现在退出 2（见 §10.1）。
 - 不做：不解析 front matter、不递归、不编造摘要。
 
-### 5.3 `check-return`（设计）
+### 5.3 `check-return`（v0.1 已实现）
 
-- 输入：任务包（JSON）+ 回执（Markdown）+ 仓库事实。
-- 事实来源两种模式：
-  - **git 模式**：`git diff --name-only <base>`；
-  - **声明模式**：项目不是 Git 仓库时，回执自己列改动文件，工具只校验文件存在与路径合法（scaffold 不建 Git 仓库，所以必须有这一档）。
-- 输出：通过，或 findings 列表（人类可读 / `--json`）。
+- 输入：`--task=<任务包.json>` + `--receipt=<交付.md>` + 可选 `--repo`（file:line 的解析根，默认 cwd）+ `--json`。
+- 检查：CR-01/02/04/05/06/07/08/09（见 §7）；CR-03/CR-10 留人抽样。
+- 事实来源：**声明模式**——回执 `## 变更文件` 的反引号路径；git diff 模式未实现。
+- 输出：人类可读一行一条 + 汇总；`--json` 输出 `{ok, summary, findings}`。
+- 退出码：0 无 error / 1 有 error / 2 用法、读取、JSON 或 front matter 解析失败。
+- 安全边界：`file:line` 以 `--repo` 的 realpath 为界，越界不读文件；符号链接不能逃逸。
 - 不做：不判断结论是否成立；只查**形式**。
 
 ### 5.4 `brief`（设计）
@@ -359,6 +371,8 @@ verified_against: 3a07dbe
 
 “半”= 结构可查、内容需人抽样。**机器先拦形式，主审只查结论成立不成立。**
 
+**v0.1 实现状态**：CR-01/02/04/05/06/07/08/09 已实现（`src/core/rules.ts`）；CR-03/CR-10 未实现，留人抽样。CR-06 只验证“先红后绿/exit 1 在 exit 0 之前”的形式，不证明红是真的；CR-07 只按 status 首个 token 判断。
+
 ---
 
 ## 8. `brief` 生成规则
@@ -423,16 +437,16 @@ verified_against: 3a07dbe
 ### 10.2 四个结构性缺口的现状
 
 1. **类型检查**：✅ 已接入（§3.2），`npm run check` 全绿；
-2. **CLI 骨架**：✅ `parseArgs` + 标志校验 + 命令级测试已接入；仍缺 `FlowError` 与 `--json` 输出契约；
+2. **CLI 骨架**：✅ `parseArgs` + 标志校验 + `--json` + 命令级测试已接入；仍缺统一的 `FlowError`（当前用命令层错误类代替）；
 3. **配置与启动包契约**：❌ 仍缺——`.flow.json` 只写不读、路径硬编码、版本靠 Markdown 标题猜；
-4. **命令级测试**：✅ 已补 7 条（`tests/cli.test.ts`）。
+4. **命令级测试**：✅ 已补（总计 52 条，含 check-return 的 23 条 CLI + 17 条规则）。
 
 ### 10.3 修复顺序
 
 | 时机 | 动作 | 成本 |
 |---|---|---|
 | ~~现在~~ | ✅ 已完成（2026-10-24）：tsc + engines + bin + 两个 bug + 命令级测试 | 1—2 小时 |
-| 写 `check-return` 前 | `FlowError` + `--json` + `core/` 分层（`parseArgs` 已完成） | 约 1 天 |
+| ~~写 `check-return` 前~~ | ✅ 已完成：`core/` 分层 + `--json` + 声明模式（`FlowError` 用命令层错误类代替） | 约 1 天 |
 | 写 `brief` 前 | 启动包路径收口、角色卡读取、经验检索 | 约半天 |
 | ~~随时~~ | ✅ 已建 Git 仓库（基线 `4abe660`） | 10 分钟 |
 | 写 `score` 前 | 定权重来源（散文解析 vs 数字附件） | 需拍板 |
@@ -444,7 +458,7 @@ verified_against: 3a07dbe
 | 阶段 | 内容 | 前置 |
 |---|---|---|
 | **P0-a 地基** | ✅ 2026-10-24 完成：类型检查、engines、bin、两个静默 bug、命令级测试 | 无 |
-| **P0-b `check-return`** | 规则清单 → findings → `--json`；黄金样本 T11 | CLI 骨架、回执规范（可先从 15 份复核反推） |
+| **P0-b `check-return`** | ✅ 2026-10-24 完成：8 条规则 + `--json` + 52 条测试；CR-03/CR-10 留人抽样 | — |
 | **P0-c `brief`** | 读角色卡 + 基准 + 经验，生成任务书；黄金样本 T12/T13 | 启动包 V4.5（角色卡） |
 | **P1** | `doctor`、`score` | 权重来源定案 |
 | **P2** | `handoff`、`gate`、`evidence` | 门禁脚本格式 |
@@ -458,13 +472,13 @@ verified_against: 3a07dbe
 
 | # | 问题 | 选项 | 倾向 |
 |---|---|---|---|
-| Q1 | `brief` 与 `check-return` 谁先 | A `check-return` 先；B 按 D4 `brief` 先；C 并行 | **A**：12 份审计回执被主审改了 4 处，任务书本身没错；且 `brief` 被角色卡卡住 |
+| Q1 | ~~`brief` 与 `check-return` 谁先~~ | 已定：`check-return` 先，2026-10-24 v0.1 完成 | — |
 | Q2 | 权重/阈值从哪读 | A 解析 Markdown 表格；B 启动包加数字附件 + 一致性检查；C 抄进工具 | **B**（散文仍权威，机器读附件） |
 | Q3 | 谁跑这两个命令 | A 主会话；B 子 agent 自己跑 | **A**（防止自批、防止改回执骗检查） |
 | Q4 | ~~是否现在建 Git 仓库~~ | 已定：2026-10-24 建仓库，基线 `4abe660` | — |
 | Q5 | V4.5 写在哪 | A 另开启动包工作区；B 授权本会话写外部目录 | 需你定（本会话沙箱只覆盖 project-flow） |
 | Q6 | 任务包格式/字段 | JSON + Markdown，14 字段（§6.2） | 待确认 |
-| Q7 | `check-return` 在非 Git 项目怎么取 diff | A 只支持 git；B 回执声明 + 文件存在性校验 | **B**（`scaffold` 不建 Git 仓库） |
+| Q7 | ~~`check-return` 在非 Git 项目怎么取 diff~~ | 已定：v0.1 用声明模式（`## 变更文件`）；git 模式未实现 | — |
 | Q8 | 任务包存放位置 | `docs/engineering/tasks/<id>.task.json`，与现有 md 任务单并存 | 待确认 |
 
 ---
@@ -507,3 +521,4 @@ verified_against: 3a07dbe
 | 2026-10-24 | v0.2 | 合并为本文；补技术评估（两个静默 bug、类型检查、CLI/契约缺口）、路线图、开放问题；旧文档删除 |
 | 2026-10-24 | v0.3 | 落 `docs/kit/` 只读快照（v4.4 / `7ddbbda`，76 文件 + 校验清单）；本项目自举 `docs/engineering/` 与 `.flow.json`；新增 D10 |
 | 2026-10-24 | v0.4 | P0-a 完成：`typescript@7.0.2` + `@types/node@24`，`engines >=24`，`parseArgs` + 命令级测试，两个静默 bug 修复；Git 基线 `4abe660`；审查记录入库 |
+| 2026-10-24 | v0.5 | P0-b 完成：`check-return` v0.1（8 条形式规则 + `--json` + 52 条测试）；复核堵住 3 个绕过（顺序、符号链接、`DONE（…）`）；首推 `d1a0b98` |

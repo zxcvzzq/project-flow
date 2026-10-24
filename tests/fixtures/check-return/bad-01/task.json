@@ -1,0 +1,24 @@
+{
+  "id": "P0B-FIXTURE-01",
+  "title": "check-return 黄金夹具",
+  "criteria": [
+    { "id": "A1", "statement": "命令可运行并通过好回执" },
+    { "id": "A2", "statement": "每条坏回执命中对应规则" },
+    { "id": "A3", "statement": "退出码符合 0/1/2 契约" }
+  ],
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/core/**",
+    "src/commands/check-return.ts",
+    "tests/**",
+    "docs/engineering/**",
+    "package.json"
+  ],
+  "forbidden_paths": [
+    "src/commands/scaffold.ts",
+    "src/commands/index.ts",
+    "src/kit.ts",
+    "docs/kit/**"
+  ],
+  "reviewer": "主会话"
+}

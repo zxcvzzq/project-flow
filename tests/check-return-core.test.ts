@@ -1,0 +1,267 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { FrontMatterError, parseFrontMatter } from '../src/core/frontmatter.ts';
+import { matchGlob, normalizePath } from '../src/core/glob.ts';
+import { parseReceipt } from '../src/core/receipt.ts';
+import { TaskPackageError, parseTaskPackage } from '../src/core/task.ts';
+import { checkAll } from '../src/core/rules.ts';
+import type { FileFact } from '../src/core/rules.ts';
+import type { TaskPackage } from '../src/core/task.ts';
+import type { Finding } from '../src/core/findings.ts';
+
+const TASK: TaskPackage = parseTaskPackage(
+  JSON.stringify({
+    id: 'T-UNIT',
+    criteria: [{ id: 'K1' }],
+    allowed_paths: ['a.md', 'src/**'],
+    forbidden_paths: ['secret/**'],
+    reviewer: '审查人',
+  }),
+);
+
+interface ReceiptParts {
+  status?: string;
+  owner?: string;
+  changedFiles?: string;
+  evidence?: string;
+  unverified?: string | null;
+  experience?: string | null;
+}
+
+/** 组装一份最小合格回执；用 null 表示“整节缺失”。 */
+function receiptText(parts: ReceiptParts = {}): string {
+  const {
+    status = 'READY_FOR_REVIEW',
+    owner = '实现者',
+    changedFiles = '- `a.md`\n',
+    evidence = '先红：`exit 1`；后绿：`exit 0`。判据 K1 通过。\n',
+    unverified = '无。\n',
+    experience = '无新增经验/知识/规则。\n',
+  } = parts;
+
+  const blocks = [
+    `## 变更文件\n\n${changedFiles}`,
+    `## 验证证据\n\n${evidence}`,
+    unverified === null ? '' : `## 未验证\n\n${unverified}`,
+    experience === null ? '' : `## 经验系统交付检查\n\n${experience}`,
+  ].filter((block) => block !== '');
+
+  return `---
+title: 示例回执
+doc_type: record
+status: ${status}
+owner: ${owner}
+last_verified: 2026-10-24
+verified_against: d1a0b98
+---
+
+# 示例回执
+
+${blocks.join('\n')}`;
+}
+
+function runChecks(
+  text: string,
+  task: TaskPackage = TASK,
+  fileFact: (path: string) => FileFact = () => ({ state: 'ok', lineCount: 2 }),
+): Finding[] {
+  return checkAll({
+    task,
+    receipt: parseReceipt(text),
+    receiptPath: 'receipt.md',
+    fileFact,
+  });
+}
+
+function rules(findings: Finding[]): string[] {
+  return findings.map((finding) => finding.rule);
+}
+
+test('合格回执：8 条规则零 finding', () => {
+  assert.deepEqual(runChecks(receiptText()), []);
+});
+
+test('front matter：CRLF 可解析，字段与正文起始行正确', () => {
+  const text = '---\r\ntitle: 示例\r\nstatus: DONE\r\n---\r\n\r\n## 未验证\r\n\r\n无。\r\n';
+  const frontMatter = parseFrontMatter(text);
+
+  assert.equal(frontMatter.fields.title, '示例');
+  assert.equal(frontMatter.fields.status, 'DONE');
+  assert.match(frontMatter.body, /## 未验证/);
+  assert.equal(frontMatter.bodyStartLine, 5);
+  assert.equal(frontMatter.fieldLines.status, 3);
+});
+
+test('front matter：缺失或未闭合时抛出 FrontMatterError（命令层转 exit 2）', () => {
+  assert.throws(() => parseFrontMatter('# 没有 front matter\n'), FrontMatterError);
+  assert.throws(() => parseFrontMatter('---\ntitle: 示例\n'), FrontMatterError);
+});
+
+test('glob 边界：* 不跨 /，** 跨目录，? 单字符，精确路径精确匹配', () => {
+  assert.equal(matchGlob('src/*.ts', 'src/cli.ts'), true);
+  assert.equal(matchGlob('src/*.ts', 'src/core/x.ts'), false);
+  assert.equal(matchGlob('src/**', 'src/core/x.ts'), true);
+  assert.equal(matchGlob('tests/**/x.ts', 'tests/x.ts'), true);
+  assert.equal(matchGlob('tests/**/x.ts', 'tests/a/b/x.ts'), true);
+  assert.equal(matchGlob('src/?.ts', 'src/a.ts'), true);
+  assert.equal(matchGlob('src/?.ts', 'src/ab.ts'), false);
+  assert.equal(matchGlob('package.json', 'package.json'), true);
+  assert.equal(matchGlob('package.json', 'sub/package.json'), false);
+  assert.equal(normalizePath('./src/../src/cli.ts'), 'src/cli.ts');
+});
+
+test('任务包校验：JSON 损坏、缺 id、criteria 为空、判据缺 id、类型不对都抛错', () => {
+  assert.throws(() => parseTaskPackage('{'), TaskPackageError);
+  assert.throws(() => parseTaskPackage('{"criteria":[{"id":"A1"}]}'), /字段 id/);
+  assert.throws(() => parseTaskPackage('{"id":"T","criteria":[]}'), /criteria/);
+  assert.throws(() => parseTaskPackage('{"id":"T","criteria":[{"statement":"x"}]}'), /criteria\[0\]\.id/);
+  assert.throws(
+    () => parseTaskPackage('{"id":"T","criteria":[{"id":"A1"}],"allowed_paths":"src/**"}'),
+    /allowed_paths/,
+  );
+  const valid = parseTaskPackage(
+    '{"id":"T","criteria":[{"id":"A1"}],"allowed_paths":["src/**"],"forbidden_paths":[],"reviewer":"R"}',
+  );
+  assert.equal(valid.criteria[0]?.id, 'A1');
+  assert.deepEqual(valid.allowedPaths, ['src/**']);
+});
+
+test('CR-01：front matter 缺必填字段报 error', () => {
+  const text = receiptText().replace('verified_against: d1a0b98\n', '');
+  assert.deepEqual(rules(runChecks(text)), ['CR-01']);
+});
+
+test('CR-02：判据 ID 按词边界匹配，K1 不能被 K10 顶替', () => {
+  const missing = runChecks(receiptText({ evidence: '先红：`exit 1`；后绿：`exit 0`。判据 K10 未覆盖。\n' }));
+  assert.deepEqual(rules(missing), ['CR-02']);
+  assert.match(missing[0]?.message ?? '', /K1/);
+
+  const covered = runChecks(receiptText({ evidence: '先红：`exit 1`；后绿：`exit 0`。判据 K1 通过。\n' }));
+  assert.deepEqual(covered, []);
+});
+
+test('CR-04：路径越界 / 命中禁止路径报错，./ 前缀可归一化；缺节或空节也报错', () => {
+  const forbidden = runChecks(receiptText({ changedFiles: '- `secret/x.md`\n' }));
+  assert.deepEqual(rules(forbidden), ['CR-04']);
+  assert.match(forbidden[0]?.message ?? '', /secret\/x\.md/);
+
+  const outside = runChecks(receiptText({ changedFiles: '- `README.md`\n' }));
+  assert.deepEqual(rules(outside), ['CR-04']);
+
+  const normalized = runChecks(receiptText({ changedFiles: '- `./a.md`\n' }));
+  assert.deepEqual(normalized, []);
+
+  const missingSection = runChecks(receiptText().replace(/## 变更文件\n\n- `a.md`\n\n/, ''));
+  assert.deepEqual(rules(missingSection), ['CR-04']);
+
+  const emptySection = runChecks(receiptText({ changedFiles: '' }));
+  assert.deepEqual(rules(emptySection), ['CR-04']);
+});
+
+test('CR-05：file:line 必须存在且行号在文件行数内', () => {
+  const ok = runChecks(receiptText({ evidence: '先红：`exit 1`。后绿：`exit 0`。判据 K1 通过。证据 `a.md:2`。\n' }));
+  assert.deepEqual(ok, []);
+
+  const overLine = runChecks(
+    receiptText({ evidence: '先红：`exit 1`。后绿：`exit 0`。判据 K1 通过。证据 `a.md:3`。\n' }),
+  );
+  assert.deepEqual(rules(overLine), ['CR-05']);
+  assert.match(overLine[0]?.message ?? '', /a\.md:3/);
+
+  const missing = runChecks(
+    receiptText({ evidence: '先红：`exit 1`。后绿：`exit 0`。判据 K1 通过。证据 `a.md:1`。\n' }),
+    TASK,
+    () => ({ state: 'missing' }),
+  );
+  assert.deepEqual(rules(missing), ['CR-05']);
+});
+
+test('CR-05：代码块里的失败输出不当作引用，坏行号不会被误报', () => {
+  const fenced = runChecks(
+    receiptText({
+      evidence:
+        '先红：`exit 1`；后绿：`exit 0`。判据 K1 通过。\n\n```console\n$ node x --receipt=bad.md:999\n```\n',
+    }),
+  );
+  assert.deepEqual(fenced, []);
+
+  const inline = runChecks(
+    receiptText({ evidence: '先红：`exit 1`；后绿：`exit 0`。判据 K1 通过。证据 `a.md:3`。\n' }),
+  );
+  assert.deepEqual(rules(inline), ['CR-05']);
+});
+
+test('CR-06：需要先红+后绿，或 exit 1+exit 0；只有一半也报错', () => {
+  assert.deepEqual(rules(runChecks(receiptText({ evidence: '判据 K1 通过。全部通过。\n' }))), ['CR-06']);
+  assert.deepEqual(rules(runChecks(receiptText({ evidence: '判据 K1 通过。先红：失败。后绿：通过。\n' }))), []);
+  assert.deepEqual(
+    rules(runChecks(receiptText({ evidence: '判据 K1 通过。改前 `exit 1`，改后 `exit 0`。\n' }))),
+    [],
+  );
+});
+
+test('CR-06：绿在前、红在后不算先红后绿（exit 码同理）', () => {
+  const reversedText = runChecks(
+    receiptText({ evidence: '判据 K1 通过。后绿：通过。先红：失败。\n' }),
+  );
+  assert.deepEqual(rules(reversedText), ['CR-06']);
+
+  const reversedExit = runChecks(
+    receiptText({ evidence: '判据 K1 通过。改后 `exit 0`，改前 `exit 1`。\n' }),
+  );
+  assert.deepEqual(rules(reversedExit), ['CR-06']);
+});
+
+test('CR-06：红在前、绿在后通过', () => {
+  assert.deepEqual(
+    runChecks(receiptText({ evidence: '判据 K1 通过。先红：失败。后绿：通过。\n' })),
+    [],
+  );
+});
+
+test('CR-07：缺未验证节报错；有实质内容且 status=DONE 报错；空/“无”不算内容', () => {
+  assert.deepEqual(rules(runChecks(receiptText({ unverified: null }))), ['CR-07']);
+
+  const done = runChecks(receiptText({ status: 'DONE', unverified: '- 并发场景未实测。\n' }));
+  assert.deepEqual(rules(done), ['CR-07']);
+  assert.match(done[0]?.message ?? '', /DONE/);
+
+  assert.deepEqual(
+    runChecks(receiptText({ status: 'DONE_WITH_UNVERIFIED', unverified: '- 并发场景未实测。\n' })),
+    [],
+  );
+  assert.deepEqual(runChecks(receiptText({ status: 'DONE', unverified: '无。\n' })), []);
+});
+
+test('CR-07：status 取第一个 token，DONE（…）仍按 DONE 处理', () => {
+  const bracketed = runChecks(
+    receiptText({ status: 'DONE（文档交付；未验）', unverified: '- 并发场景未实测。\n' }),
+  );
+  assert.deepEqual(rules(bracketed), ['CR-07']);
+
+  const comma = runChecks(
+    receiptText({ status: 'DONE，ACCEPTED', unverified: '- 并发场景未实测。\n' }),
+  );
+  assert.deepEqual(rules(comma), ['CR-07']);
+
+  assert.deepEqual(
+    runChecks(receiptText({ status: 'DONE_WITH_UNVERIFIED', unverified: '- 并发场景未实测。\n' })),
+    [],
+  );
+});
+
+test('CR-08：审查人等于实现者报错；任务包缺 reviewer 也报错', () => {
+  const same = runChecks(receiptText({ owner: '审查人' }));
+  assert.deepEqual(rules(same), ['CR-08']);
+
+  const noReviewer = parseTaskPackage(
+    JSON.stringify({ id: 'T', criteria: [{ id: 'K1' }], allowed_paths: ['a.md'] }),
+  );
+  assert.deepEqual(rules(runChecks(receiptText(), noReviewer)), ['CR-08']);
+});
+
+test('CR-09：经验节缺失或为空报错，“无新增”算非空', () => {
+  assert.deepEqual(rules(runChecks(receiptText({ experience: null }))), ['CR-09']);
+  assert.deepEqual(rules(runChecks(receiptText({ experience: '\n' }))), ['CR-09']);
+  assert.deepEqual(runChecks(receiptText({ experience: '无新增经验/知识/规则。\n' })), []);
+});

@@ -3,6 +3,13 @@ import { parseArgs } from 'node:util';
 import { assertKit, defaultKitPath } from './kit.ts';
 import { scaffold } from './commands/scaffold.ts';
 import { syncIndex } from './commands/index.ts';
+import {
+  CheckReturnInputError,
+  checkReturn,
+  type CheckReturnData,
+  describeInputError,
+  renderCheckReturn,
+} from './commands/check-return.ts';
 
 const VERSION = '0.0.1';
 
@@ -10,18 +17,24 @@ const SCAFFOLD_USAGE =
   '用法：flow scaffold <目标目录> [--name=<项目名>] [--kit=<启动包路径>] [--force]';
 const INDEX_USAGE =
   '用法：flow index <目录> [--out=<输出文件>] [--write] [--check] [--exclude=<文件名或逗号分隔列表>]';
+const CHECK_RETURN_USAGE =
+  '用法：flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--json]';
 
 const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的命令行
 
 用法：
   flow scaffold <目标目录> [--name=<项目名>] [--kit=<启动包路径>] [--force]
   flow index <目录> [--out=<输出文件>] [--write] [--check] [--exclude=<文件名或逗号分隔列表>]
+  flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--json]
   flow help | version
 
 说明：
   scaffold  铺目录、写 .flow.json（记录启动包路径与版本）、生成 README；不复制规则正文。
   index     扫一级目录的 Markdown，生成「文件 + 标题」索引表。
             --write 写回 --out；--check 发现不一致时退出 1（给门禁用）。
+  check-return  按任务契约校验交付记录（只查形式），退出 0/1/2。
+            --json 时 stdout 只输出一个 JSON 对象；--repo 为 file:line 的解析根（默认当前目录）。
+            CR-03（证据分级）、CR-10（建议与结论分离）不在 v0.1，留给人抽样。
 
 参数：
   --kit 支持 --kit=路径 与 --kit 路径 两种写法；--exclude 可重复。
@@ -135,6 +148,63 @@ function runIndex(argv: string[]): number {
   return 0;
 }
 
+function reportCheckReturnError(error: CheckReturnInputError): number {
+  const report = describeInputError(error);
+  console.error(`check-return：${report.message}`);
+  if (report.path !== undefined) console.error(`路径：${report.path}`);
+  console.error(`修法：${report.hint}`);
+  return 2;
+}
+
+function runCheckReturn(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      task: { type: 'string' },
+      receipt: { type: 'string' },
+      repo: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  const taskPath = values.task;
+  if (taskPath === undefined) fail('缺少 --task（任务包 JSON 路径）。', CHECK_RETURN_USAGE);
+  if (taskPath === '') fail('--task 需要一个非空路径。', CHECK_RETURN_USAGE);
+
+  const receiptPath = values.receipt;
+  if (receiptPath === undefined) fail('缺少 --receipt（交付记录 Markdown 路径）。', CHECK_RETURN_USAGE);
+  if (receiptPath === '') fail('--receipt 需要一个非空路径。', CHECK_RETURN_USAGE);
+
+  const repo = values.repo;
+  if (repo === '') fail('--repo 需要一个非空目录路径。', CHECK_RETURN_USAGE);
+
+  let data: CheckReturnData;
+  try {
+    data = checkReturn({
+      taskPath,
+      receiptPath,
+      repo: repo ?? process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof CheckReturnInputError) return reportCheckReturnError(error);
+    // 兜底：任何未预期异常都不打印堆栈，避免把内部细节甩给用户。
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`check-return：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；本次未产生任何文件修改。');
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(data)}\n`);
+  } else {
+    for (const line of renderCheckReturn(data)) console.log(line);
+  }
+
+  return data.ok ? 0 : 1;
+}
+
 function main(): number {
   const [command, ...rest] = process.argv.slice(2);
   try {
@@ -143,6 +213,8 @@ function main(): number {
         return runScaffold(rest);
       case 'index':
         return runIndex(rest);
+      case 'check-return':
+        return runCheckReturn(rest);
       case 'version':
       case '--version':
         console.log(VERSION);
@@ -158,7 +230,14 @@ function main(): number {
     }
   } catch (error) {
     if (!isParseArgsError(error)) throw error;
-    const usage = command === 'scaffold' ? SCAFFOLD_USAGE : command === 'index' ? INDEX_USAGE : USAGE;
+    const usage =
+      command === 'scaffold'
+        ? SCAFFOLD_USAGE
+        : command === 'index'
+          ? INDEX_USAGE
+          : command === 'check-return'
+            ? CHECK_RETURN_USAGE
+            : USAGE;
     fail(error.message, usage);
   }
 }
