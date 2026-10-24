@@ -1,0 +1,13 @@
+{
+  "format_version": 1,
+  "project": "项目名称",
+  "allow_empty_managed_docs": false,
+  "managed_docs": [
+    "README.md",
+    "current/README.md",
+    "design/README.md",
+    "operations/README.md",
+    "knowledge/README.md"
+  ],
+  "description": "由 Agent 维护的标准文档清单。按阶段逐步加入路径；检查器默认只检查此列表。空清单默认报错，只有 allow_empty_managed_docs=true 才允许并提示。"
+}

@@ -1,0 +1,12 @@
+# 复制到项目仓库根目录，命名为 .agent-checks。
+# 仅放入可信且已审查的命令；此配置会被执行。
+# 每行一条命令；串联使用 &&，不要用裸分号掩盖前序失败。
+# 数据库相关检查先准备独立测试数据库，再运行测试与结构校验。
+# 将下列命令替换为项目中真实存在的命令。
+
+# npm run lint
+# npm run type-check
+# npm test
+# npm run test:integration
+# npm run build
+# npm run docs:check

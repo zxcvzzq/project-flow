@@ -1,0 +1,11 @@
+{
+  "name": "project-flow",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "flow": "node src/cli.ts",
+    "test": "node --test tests/*.test.ts"
+  }
+}

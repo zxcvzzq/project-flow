@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent Knowledge Record",
+  "type": "object",
+  "required": ["id", "kind", "title", "status", "scope", "created_at", "created_by", "summary", "evidence"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^(ISSUE|LESSON|KNOWLEDGE|RULE|ATTEMPT)-[A-Za-z0-9._-]+$"},
+    "kind": {"enum": ["issue", "lesson", "knowledge", "rule", "attempt"]},
+    "title": {"type": "string", "minLength": 5},
+    "status": {"type": "string", "minLength": 2},
+    "maturity": {"enum": ["E0_CANDIDATE", "E1_EVIDENCED", "E2_VALIDATED", "E3_APPROVED_RULE"]},
+    "scope": {"enum": ["TASK", "MODULE", "PROJECT", "ORG", "GLOBAL"]},
+    "created_at": {"type": "string", "format": "date"},
+    "created_by": {"type": "string", "minLength": 1},
+    "source_task": {"type": "string"},
+    "source_version": {"type": "string"},
+    "summary": {"type": "string", "minLength": 5},
+    "facts": {"type": "array", "items": {"type": "string"}},
+    "hypotheses": {"type": "array", "items": {"type": "string"}},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "verification": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "related_ids": {"type": "array", "items": {"type": "string"}},
+    "owner": {"type": "string"},
+    "last_reviewed": {"type": "string", "format": "date"},
+    "review_trigger": {"type": "string"},
+    "supersedes": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

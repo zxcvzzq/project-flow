@@ -1,0 +1,22 @@
+{
+  "id": "LESSON-EXAMPLE-001",
+  "kind": "lesson",
+  "title": "示例：对有副作用的外部操作进行状态核实后再重试",
+  "status": "ACTIVE",
+  "maturity": "E2_VALIDATED",
+  "scope": "PROJECT",
+  "created_at": "2026-01-01",
+  "created_by": "EXAMPLE_ONLY",
+  "source_task": "TASK-EXAMPLE",
+  "source_version": "example-commit",
+  "summary": "外部操作超时不代表操作未执行；重试前应查询状态或进行对账，避免重复副作用。",
+  "facts": ["这是格式示例，不是真实项目事实。"],
+  "hypotheses": [],
+  "evidence": ["示例证据占位符；接入项目时必须替换为真实证据。"],
+  "verification": ["示例验证占位符；不得把本条作为实际验证结果。"],
+  "limitations": ["仅为示例，禁止直接作为项目级规则。"],
+  "related_ids": [],
+  "owner": "EXAMPLE_ONLY",
+  "last_reviewed": "2026-01-01",
+  "review_trigger": "任何外部服务语义或幂等机制变化时复核"
+}
