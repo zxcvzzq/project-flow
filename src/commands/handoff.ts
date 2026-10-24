@@ -20,7 +20,11 @@ import {
 import type { Stats } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { loadFlowConfig } from '../core/config.ts';
-import { DEFAULT_GATE_REPORT_RELATIVE } from '../core/gate.ts';
+import {
+  DEFAULT_GATE_REPORT_RELATIVE,
+  toPosixRelative,
+  worktreeSnapshot,
+} from '../core/gate.ts';
 import {
   CONFIG_UNKNOWN,
   parseGateReportFact,
@@ -29,6 +33,7 @@ import {
 } from '../core/handoff.ts';
 import type {
   HandoffFacts,
+  HandoffGateComparison,
   HandoffGateFact,
   HandoffUnverifiedItem,
 } from '../core/handoff.ts';
@@ -53,7 +58,7 @@ type GitResult =
   | { ok: true; stdout: string }
   | { ok: false; stderr: string };
 
-function git(dir: string, args: readonly string[]): GitResult {
+function gitOutput(dir: string, args: readonly string[]): GitResult {
   const result = spawnSync('git', args, {
     cwd: dir,
     encoding: 'utf8',
@@ -61,11 +66,16 @@ function git(dir: string, args: readonly string[]): GitResult {
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
   });
   if (result.error !== undefined) return { ok: false, stderr: result.error.message };
-  const stdout = (result.stdout ?? '').trim();
   if (result.status !== 0) {
     return { ok: false, stderr: (result.stderr ?? '').trim() };
   }
-  return { ok: true, stdout };
+  return { ok: true, stdout: result.stdout ?? '' };
+}
+
+function git(dir: string, args: readonly string[]): GitResult {
+  const result = gitOutput(dir, args);
+  if (!result.ok) return result;
+  return { ok: true, stdout: result.stdout.trim() };
 }
 
 function requireGit(dir: string, args: readonly string[], message: string, hint: string): string {
@@ -96,7 +106,7 @@ function resolveProjectDir(cwd: string, dir: string | undefined): string {
   return absolute;
 }
 
-function readGateFact(path: string): HandoffGateFact {
+function readGateFact(path: string, current: HandoffGateComparison): HandoffGateFact {
   let text: string;
   try {
     text = readFileSync(path, 'utf8');
@@ -105,7 +115,7 @@ function readGateFact(path: string): HandoffGateFact {
     if (code === 'ENOENT' || code === 'ENOTDIR') return { path, status: 'missing' };
     return { path, status: 'unreadable' };
   }
-  return parseGateReportFact(text, path);
+  return parseGateReportFact(text, path, current);
 }
 
 function scanUnverifiedItems(dir: string): HandoffUnverifiedItem[] {
@@ -264,6 +274,12 @@ export function generateHandoff(options: HandoffOptions): HandoffResult {
     '无法读取 HEAD。',
     '确认仓库至少有一次提交，且 git 可正常读取 HEAD。',
   );
+  const headFull = requireGit(
+    dir,
+    ['rev-parse', 'HEAD'],
+    '无法读取 HEAD。',
+    '确认仓库至少有一次提交，且 git 可正常读取 HEAD。',
+  );
   const lastCommit = requireGit(
     dir,
     ['log', '-1', '--format=%h %s'],
@@ -317,7 +333,23 @@ export function generateHandoff(options: HandoffOptions): HandoffResult {
     options.gateReportPath !== undefined
       ? resolveFrom(options.cwd, options.gateReportPath)
       : join(dir, DEFAULT_GATE_REPORT_RELATIVE);
-  const gate = readGateFact(gateReportPath);
+  // 当前工作区哈希与 gate 使用同一口径：porcelain 原文、排除报告文件自身。
+  const statusForHash = gitOutput(dir, ['status', '--porcelain', '-uall']);
+  if (!statusForHash.ok) {
+    throw new HandoffInputError(
+      '无法读取工作区状态。',
+      '确认 git 可正常读取索引与工作区后重试。',
+      dir,
+    );
+  }
+  const currentWorktree = worktreeSnapshot(
+    statusForHash.stdout,
+    toPosixRelative(dir, gateReportPath),
+  );
+  const gate = readGateFact(gateReportPath, {
+    head: headFull,
+    worktreeHash: currentWorktree.hash,
+  });
   const unverified = scanUnverifiedItems(dir);
 
   const facts: HandoffFacts = {

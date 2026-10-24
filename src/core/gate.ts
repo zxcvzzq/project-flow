@@ -1,11 +1,12 @@
 /**
- * 门禁编排（gate）的纯函数：配置解析、报告类型、人类可读渲染、输出尾部截断。
+ * 门禁编排（gate）的纯函数：配置解析、报告类型、工作区哈希、人类可读渲染、输出尾部截断。
  * 不读文件、不执行命令、不打印、不退出；执行与 IO 在命令层。
  *
  * 门禁不实现具体检查：命令全部来自本地 `gate.json`，按顺序执行、失败即停。
  */
 
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { join, relative, sep } from 'node:path';
 
 /** 闸门报告默认位置（相对项目根）；handoff 也读这里。 */
 export const DEFAULT_GATE_REPORT_RELATIVE = join(
@@ -47,8 +48,118 @@ export interface GateStepReport {
 }
 
 export interface GateReport {
+  /** 完整 commit SHA；非 git / 读取失败为 null。 */
+  head: string | null;
+  /** 排除报告文件后的 `git status --porcelain` 原文 sha256；非 git / 读取失败为 null。 */
+  worktreeHash: string | null;
+  /** 排除报告文件后工作区是否有改动；非 git / 读取失败为 false。 */
+  worktreeDirty: boolean;
+  /** gate.json 原文的 sha256（不是格式化后的对象）。 */
+  configHash: string;
+  /** 配对标准文档标题里的版本（如 v1.1）；不可读为 null。 */
+  standardVersion: string | null;
+  /** `.flow.json` 的 kit.version（启动包版本）；读取失败为 null。 */
+  kitVersion: string | null;
+  /** 本次执行开始时间，ISO-8601。 */
+  ranAt: string;
   ok: boolean;
   steps: GateStepReport[];
+}
+
+/** sha256 全量十六进制（小写）；空串也照常计算。 */
+export function sha256Text(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+/** 绝对路径 → 相对 `fromDir` 的 POSIX 路径；用于把报告路径与 porcelain 行对齐。 */
+export function toPosixRelative(fromDir: string, targetPath: string): string {
+  return relative(fromDir, targetPath).split(sep).join('/');
+}
+
+/**
+ * git 默认 `core.quotePath=true` 时的路径引号形式（非 ASCII 按 UTF-8 字节写成八进制）。
+ * 只在比对报告文件行时使用；不追求解析任意 porcelain 输出。
+ */
+function quoteGitPath(path: string): string {
+  let quoted = '"';
+  for (const byte of Buffer.from(path, 'utf8')) {
+    switch (byte) {
+      case 0x07:
+        quoted += '\\a';
+        break;
+      case 0x08:
+        quoted += '\\b';
+        break;
+      case 0x09:
+        quoted += '\\t';
+        break;
+      case 0x0a:
+        quoted += '\\n';
+        break;
+      case 0x0b:
+        quoted += '\\v';
+        break;
+      case 0x0c:
+        quoted += '\\f';
+        break;
+      case 0x0d:
+        quoted += '\\r';
+        break;
+      case 0x22:
+        quoted += '\\"';
+        break;
+      case 0x5c:
+        quoted += '\\\\';
+        break;
+      default:
+        quoted +=
+          byte < 0x20 || byte >= 0x7f
+            ? `\\${byte.toString(8).padStart(3, '0')}`
+            : String.fromCharCode(byte);
+    }
+  }
+  return `${quoted}"`;
+}
+
+/** porcelain 行是否指向 `rel`（含重命名两侧；兼容 git 的引号形式）。 */
+function porcelainLineMatches(line: string, rel: string): boolean {
+  if (rel === '' || line.length < 4) return false;
+  const body = line.slice(3);
+  const paths = body.includes(' -> ') ? body.split(' -> ') : [body];
+  const quoted = quoteGitPath(rel);
+  return paths.some((entry) => entry === rel || entry === quoted);
+}
+
+/**
+ * 从 `git status --porcelain` 原文中剔除报告文件自身的行（保留其余字节与换行）。
+ * 报告文件是门禁的产物，不能让它把自己的报告判成“工作区已变化”。
+ * 报告不在仓库内时 `reportRelativePath` 以 `..` 开头，不会匹配任何 porcelain 行。
+ */
+export function excludeWorktreePath(
+  statusText: string,
+  reportRelativePath: string | null,
+): string {
+  if (reportRelativePath === null || reportRelativePath === '') return statusText;
+  return statusText
+    .split('\n')
+    .filter((line) => !porcelainLineMatches(line, reportRelativePath))
+    .join('\n');
+}
+
+export interface WorktreeSnapshot {
+  /** 排除报告文件后的 porcelain 原文。 */
+  status: string;
+  hash: string;
+  dirty: boolean;
+}
+
+/** 由 porcelain 原文得到可用于比较的工作区快照。 */
+export function worktreeSnapshot(
+  statusText: string,
+  reportRelativePath: string | null,
+): WorktreeSnapshot {
+  const status = excludeWorktreePath(statusText, reportRelativePath);
+  return { status, hash: sha256Text(status), dirty: status.trim() !== '' };
 }
 
 /** 配置格式错误；命令层补上配置文件路径后映射为退出码 2。 */

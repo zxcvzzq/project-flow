@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），255 条测试；`score` 已适配度量基准 **v1.1**（分母来自审计清单）；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `0b20adf`） |
+| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），263 条测试；`score` 分母来自审计清单；`gate` 报告绑定 HEAD；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `3a46c49`） |
 | **下一步** | **P0 评审修复三项**（任务包单一模型 / score 分母来自标准 / gate 报告绑定 HEAD）→ P1 评审项 → P2（`ledger`/多项目/DSH 插件）、启动包 V4.5（角色卡/回执模板）、`docs/kit` 快照重同步 |
 | **三个风险** | ① 任务包有两套模型，`brief` 与 `check-return` 不能贯通；② `score` 分母自证，少填条目可放大分数；③ 规则版本只有警告、无内容哈希，旧标准可能套新语义 |
 
@@ -75,14 +75,14 @@ DSH 插件（交付形态，未开始）
 | `src/commands/brief.ts` | 275 | 任务包/角色卡读取、`--out` |
 | `src/commands/score.ts` | 296 | 证据/标准/清单读取、默认路径 |
 | `src/commands/lesson.ts` | 382 | add/list/promote 编排 |
-| `src/commands/handoff.ts` | 341 | git/项目事实、`--out` |
-| `src/commands/gate.ts` | 265 | 配置执行、失败即停、报告 |
+| `src/commands/handoff.ts` | 373 | git/项目事实、`--out` |
+| `src/commands/gate.ts` | 356 | 配置执行、失败即停、报告绑定 |
 | `src/commands/evidence.ts` | 331 | 复制、sha256、索引 |
-| `src/core/*.ts` | 3777 | 纯函数：config/task-package/checklist/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
+| `src/core/*.ts` | 3973 | 纯函数：config/task-package/checklist/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
 | `src/kit.ts` | 28 | 启动包路径、版本读取 |
-| `tests/*.test.ts` | 8151 | 255 条用例 |
+| `tests/*.test.ts` | 8463 | 263 条用例 |
 
-### 2.2 测试覆盖（255 条）
+### 2.2 测试覆盖（263 条）
 
 函数级（5 条）：
 
@@ -119,6 +119,7 @@ P0C（130 条）：
 - **lesson 30**：「本次发现」六字段、去重/ID、`list --json`、`promote`、`--out`。
 - **P1 27**：handoff 9（事实/未验证/非 git/`--out`/`--json`）、gate 9（全过/失败即停/配置错误/报告）、evidence 9（add/同名/force/日期/索引损坏）。
 - **P0-1 12**：共享任务包解析 6（扁平/旧嵌套/冲突/类型错误）、命令级 6（同一 task.json 跑 brief + check-return）。
+- **P0-3 8**：报告绑定 HEAD/工作区哈希/配置哈希/版本/时间；handoff current/stale/unknown；自指排除。
 
 **仍没有覆盖**：CR-03/CR-10（留人抽样）、git diff 模式、安装态（`npm link`/`pack`）、Windows/Linux、并发写台账。
 
@@ -128,7 +129,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），已推送 `f807d5d`；当前待推单笔含 P0C 批次与 v1.1 适配；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 255/255 全绿；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 263/263 全绿；
 - `docs/kit/`：启动包**只读快照**仍是 **v1.0**（`7ddbbda`，76 个文件，带 `SNAPSHOT.sha256`）；活启动包已到 **度量基准 v1.1**（未提交），快照待启动包提交后整体重同步；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -312,7 +313,8 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 ### 5.8 `handoff`（v0.1 已实现）
 
 - 输入：`--dir`（默认 cwd）、`--out`（已存在需 `--force`）、`--gate-report`（默认 `<dir>/docs/engineering/evidence/gate-latest.json`）、`--json`。
-- 事实：分支/HEAD/最近提交、origin 与 ahead/behind、工作区改动数、`.flow.json` 的 project/kit 版本、最近闸门（passed/failed/步骤数/失败步骤）、未验证项（扫 `交付-*.md` 的 `## 未验证`，实质内容才列）。
+- 事实：分支/HEAD/最近提交、origin 与 ahead/behind、工作区改动数、`.flow.json` 的 project/kit 版本、最近闸门（passed/failed/步骤数/失败步骤 + **报告 HEAD/适用性**）、未验证项（扫 `交付-*.md` 的 `## 未验证`，实质内容才列）。
+- 适用性：报告 `head` + `worktreeHash` 与当前一致 → `current`；任一不同 → `stale`；旧报告缺字段 → `unknown`。过期报告不能当“当前通过”。
 - 输出：Markdown 事实各节 + `## 判断（留空）` + `## 下一步（留空）`；**不写建议**。
 - 非 git / git 读取失败 → exit 2；坏闸门报告只记 unreadable/invalid，不阻断。
 
@@ -321,7 +323,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 输入：`--config`（默认 `<dir>/gate.json`）、`--dir`、`--report`（默认 `docs/engineering/evidence/gate-latest.json`）、`--json`。
 - 配置：`steps[]`，每步 `id/name/command` 必填，`timeoutMs` 可选（默认 120s）。
 - 执行：按顺序 `spawnSync`（shell，cwd=项目根），捕获 stdout/stderr 尾部，失败即停，后续 `skipped`。
-- 报告：`{ok, steps:[{id,name,command,status,exitCode,durationMs,stdoutTail,stderrTail}]}`。
+- 报告：`{head, worktreeHash, worktreeDirty, configHash, standardVersion, kitVersion, ranAt, ok, steps:[{id,name,command,status,exitCode,durationMs,stdoutTail,stderrTail}]}`；`head`/`worktreeHash` 非 git 为 null；`worktreeHash` 排除报告文件自身。
 - 退出码：0 全过 / 1 有失败 / 2 配置或读写错误。
 - 安全：命令来自本地配置，视为可信；不联网、不重试、不自动修。
 
@@ -476,6 +478,13 @@ verified_against: 3a07dbe
 
 ```jsonc
 {
+  "head": "完整 commit SHA 或 null",
+  "worktreeHash": "git status --porcelain（排除报告文件）的 sha256 或 null",
+  "worktreeDirty": true,
+  "configHash": "gate.json 原文 sha256",
+  "standardVersion": "v1.1",        // 配对标准文档标题版本；不可读 null
+  "kitVersion": "v4.4",             // .flow.json kit.version；不可读 null
+  "ranAt": "ISO-8601",
   "ok": false,
   "steps": [
     { "id": "check", "name": "类型检查 + 全部测试", "command": "npm run check",
@@ -486,7 +495,10 @@ verified_against: 3a07dbe
 ```
 
 - `status`：`passed` / `failed` / `skipped`；`exitCode` 被信号/超时终止时为 `null`。
+- `worktreeHash` 排除报告文件自身，避免“写报告导致自己过期”；已跟踪脏文件的内容变化不改变 porcelain 哈希（已知限制）。
+- `handoff` 用 `head` + `worktreeHash` 判 `current` / `stale` / `unknown`；旧报告缺字段 → `unknown`。
 - stdout/stderr 只留尾部（4000 字符）；`handoff` 读这份报告作为“最近闸门”。
+- **不提交到 Git**：`gate-latest.json` 是本地生成的绑定快照（含 HEAD/工作区哈希/时间），已加入 `.gitignore`；提交它会在下次 commit 后立刻过期。
 
 ### 6.8 证据索引（`evidence` 输出）
 
@@ -630,7 +642,7 @@ verified_against: 3a07dbe
 | **P0-a 地基** | ✅ 2026-10-24：类型检查、engines、bin、两个静默 bug、命令级测试 | — |
 | **P0-b `check-return`** | ✅ 2026-10-24：9 条规则（含 CR-11）；CR-03/CR-10 留人抽样 | — |
 | **P0-c 工具链** | ✅ 2026-10-24：`doctor`/`brief`/`score`/`lesson`；`score` 适配度量基准 v1.1 | — |
-| **P0-d 评审修复** | 🔄 **P0-1 ✅ 任务包单一模型**、**P0-2 ✅ 评分分母来自清单**；**P0-3 门禁报告绑定 HEAD** 进行中 | — |
+| **P0-d 评审修复** | ✅ **P0-1 任务包单一模型**、**P0-2 评分分母来自清单**、**P0-3 门禁报告绑定 HEAD** 全部完成 | — |
 | **P1 评审项** | RV-04 证据覆盖率、RV-05 版本/内容哈希、RV-06 模板同步（外部）、RV-08 gate 说明、RV-09 原子写、RV-10 git diff 对照、RV-16 路径/安装、RV-17 真实全流程案例 | P0-d |
 | **P2 评审项** | RV-11 机器可读规则、RV-13 抽样、RV-14 经验检索、RV-15 JSON 契约、RV-18 指标；`ledger`/多项目/DSH 插件 | P1 |
 

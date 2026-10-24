@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
@@ -108,6 +109,40 @@ function makeRepo(): string {
   writeFileSync(join(dir, 'a.txt'), '内容\n', 'utf8');
   commitAll(dir, '初始提交');
   return dir;
+}
+
+const GATE_REPORT_RELATIVE = join('docs', 'engineering', 'evidence', 'gate-latest.json');
+
+function sha256(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+interface GateReportFixture {
+  head: string | null;
+  worktreeHash: string | null;
+  worktreeDirty: boolean;
+  configHash: string;
+  standardVersion: string | null;
+  ranAt: string;
+}
+
+/** 在一个干净 git 仓库里提交 gate 配置与一行源码，并跑一次 gate。 */
+function makeRepoWithGate(): { dir: string; report: GateReportFixture } {
+  const dir = makeRepo();
+  mkdirSync(join(dir, 'src'), { recursive: true });
+  writeFileSync(join(dir, 'src', 'app.ts'), 'export const value = 1;\n', 'utf8');
+  writeFileSync(
+    join(dir, 'gate.json'),
+    JSON.stringify({
+      steps: [{ id: 'ok', name: '通过', command: 'node -e "process.exit(0)"' }],
+    }),
+    'utf8',
+  );
+  commitAll(dir, '门禁配置');
+  const result = run(['gate', '--dir', dir]);
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(readFileSync(join(dir, GATE_REPORT_RELATIVE), 'utf8')) as GateReportFixture;
+  return { dir, report };
 }
 
 function stackLines(text: string): string[] {
@@ -426,6 +461,149 @@ test('最近闸门：存在时读 ok/步骤数/失败步骤；缺省路径与 --
   writeFileSync(join(evidence, 'gate-latest.json'), JSON.stringify({ ok: false, steps: '坏' }), 'utf8');
   const badShape = handoff(['--dir', dir, '--json']);
   assert.equal((JSON.parse(badShape.stdout) as { gate: { status: string } }).gate.status, 'invalid');
+});
+
+test('P0H-4 连续 gate → handoff：applicability=current，报告自身不导致 stale（N1）', () => {
+  const { dir, report } = makeRepoWithGate();
+  const headFull = git(dir, ['rev-parse', 'HEAD']);
+  assert.equal(report.head, headFull);
+  assert.equal(report.worktreeHash, sha256(''));
+
+  const json = handoff(['--dir', dir, '--json']);
+  assert.equal(json.status, 0);
+  assert.equal(json.stderr, '');
+  const facts = JSON.parse(json.stdout) as {
+    gate: {
+      status: string;
+      ok: boolean;
+      stepCount: number;
+      applicability: string;
+      reportHead: string | null;
+      reportWorktreeHash: string | null;
+      ranAt: string | null;
+    };
+  };
+  assert.equal(facts.gate.status, 'present');
+  assert.equal(facts.gate.ok, true);
+  assert.equal(facts.gate.stepCount, 1);
+  assert.equal(facts.gate.applicability, 'current');
+  assert.equal(facts.gate.reportHead, headFull);
+  assert.equal(facts.gate.reportWorktreeHash, report.worktreeHash);
+  assert.equal(facts.gate.ranAt, report.ranAt);
+
+  const human = handoff(['--dir', dir]);
+  assert.equal(human.status, 0);
+  assert.match(human.stdout, new RegExp(`- 报告 HEAD：${headFull.slice(0, 7)}`));
+  assert.match(human.stdout, /- 适用性：当前/);
+  assert.match(human.stdout, /结果：passed/);
+  assert.match(human.stdout, /步骤数：1/);
+});
+
+test('P0H-5 改工作区 → handoff：applicability=stale（N2）', () => {
+  const { dir, report } = makeRepoWithGate();
+  writeFileSync(join(dir, 'src', 'app.ts'), 'export const value = 2;\n', 'utf8');
+
+  const json = handoff(['--dir', dir, '--json']);
+  assert.equal(json.status, 0);
+  const facts = JSON.parse(json.stdout) as {
+    gate: { applicability: string; reportHead: string | null; reportWorktreeHash: string | null };
+  };
+  assert.equal(facts.gate.applicability, 'stale');
+  assert.equal(facts.gate.reportHead, report.head);
+  assert.equal(facts.gate.reportWorktreeHash, report.worktreeHash);
+
+  const human = handoff(['--dir', dir]);
+  assert.match(human.stdout, new RegExp(`- 报告 HEAD：${(report.head ?? '').slice(0, 7)}`));
+  assert.match(human.stdout, /- 适用性：过期（工作区已变化）/);
+});
+
+test('P0H-6 新 commit → handoff：stale，显示报告与当前短 SHA（N3）', () => {
+  const { dir, report } = makeRepoWithGate();
+  const oldShort = (report.head ?? '').slice(0, 7);
+  writeFileSync(join(dir, 'b.txt'), '新文件\n', 'utf8');
+  git(dir, ['add', 'b.txt']);
+  git(dir, ['commit', '-m', '新提交']);
+  const newShort = git(dir, ['rev-parse', '--short', 'HEAD']);
+
+  const json = handoff(['--dir', dir, '--json']);
+  assert.equal(json.status, 0);
+  const facts = JSON.parse(json.stdout) as {
+    gate: { applicability: string; reportHead: string | null };
+  };
+  assert.equal(facts.gate.applicability, 'stale');
+  assert.equal(facts.gate.reportHead, report.head);
+
+  const human = handoff(['--dir', dir]);
+  assert.ok(
+    human.stdout.includes(
+      `- 适用性：过期（报告 HEAD ${oldShort}，当前 ${newShort}；工作区未变化）`,
+    ),
+    human.stdout,
+  );
+});
+
+test('P0H-7 旧报告缺绑定字段 → applicability=unknown，不崩溃（N4）', () => {
+  const dir = makeRepo();
+  const evidence = join(dir, 'docs/engineering/evidence');
+  mkdirSync(evidence, { recursive: true });
+  writeFileSync(
+    join(evidence, 'gate-latest.json'),
+    JSON.stringify({
+      ok: true,
+      steps: [{ id: 'a', name: '甲', status: 'passed', exitCode: 0 }],
+    }),
+    'utf8',
+  );
+
+  const json = handoff(['--dir', dir, '--json']);
+  assert.equal(json.status, 0);
+  const facts = JSON.parse(json.stdout) as {
+    gate: {
+      status: string;
+      ok: boolean;
+      applicability: string;
+      reportHead: string | null;
+      reportWorktreeHash: string | null;
+      ranAt: string | null;
+    };
+  };
+  assert.equal(facts.gate.status, 'present');
+  assert.equal(facts.gate.ok, true);
+  assert.equal(facts.gate.applicability, 'unknown');
+  assert.equal(facts.gate.reportHead, null);
+  assert.equal(facts.gate.reportWorktreeHash, null);
+  assert.equal(facts.gate.ranAt, null);
+
+  const human = handoff(['--dir', dir]);
+  assert.equal(human.status, 0);
+  assert.match(human.stdout, /- 报告 HEAD：未记录/);
+  assert.match(human.stdout, /- 适用性：无法判断（旧报告未绑定 HEAD）/);
+  assert.match(human.stdout, /结果：passed/);
+});
+
+test('P0H-8 自定义 --report/--gate-report：同一路径仍判 current（报告自身不算脏）', () => {
+  const dir = makeRepo();
+  writeFileSync(
+    join(dir, 'gate.json'),
+    JSON.stringify({
+      steps: [{ id: 'ok', name: '通过', command: 'node -e "process.exit(0)"' }],
+    }),
+    'utf8',
+  );
+  commitAll(dir, '门禁配置');
+  const customReport = join(dir, 'reports', 'custom-gate.json');
+
+  const gateResult = run(['gate', '--dir', dir, '--report', customReport]);
+  assert.equal(gateResult.status, 0, gateResult.stderr);
+  const report = JSON.parse(readText(customReport)) as GateReportFixture;
+  assert.equal(report.worktreeDirty, false);
+  assert.equal(report.worktreeHash, sha256(''), '自定义报告路径也应被排除');
+
+  const json = handoff(['--dir', dir, '--gate-report', customReport, '--json']);
+  assert.equal(json.status, 0);
+  const facts = JSON.parse(json.stdout) as { gate: { applicability: string; path: string } };
+  assert.equal(facts.gate.path, customReport);
+  assert.equal(facts.gate.applicability, 'current');
 });
 
 test('帮助文本包含 handoff 用法', () => {

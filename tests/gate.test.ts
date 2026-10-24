@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
@@ -34,8 +35,70 @@ interface ReportStep {
 }
 
 interface Report {
+  head?: string | null;
+  worktreeHash?: string | null;
+  worktreeDirty?: boolean;
+  configHash?: string;
+  standardVersion?: string | null;
+  kitVersion?: string | null;
+  ranAt?: string;
   ok: boolean;
   steps: ReportStep[];
+}
+
+function sha256(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+function git(dir: string, args: string[]): string {
+  const result = spawnSync('git', args, {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  });
+  assert.equal(result.status, 0, `git ${args.join(' ')} 失败：${result.stderr}`);
+  return result.stdout.trim();
+}
+
+function configureRepo(dir: string): void {
+  git(dir, ['config', 'user.name', '夹具作者']);
+  git(dir, ['config', 'user.email', 'fixture@example.com']);
+  git(dir, ['config', 'commit.gpgsign', 'false']);
+}
+
+function commitAll(dir: string, message: string): void {
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-m', message]);
+}
+
+function initRepo(): string {
+  const dir = tempDir();
+  git(dir, ['init', '-b', 'main']);
+  configureRepo(dir);
+  return dir;
+}
+
+function makeGateRepo(): { dir: string; configText: string; head: string } {
+  const dir = initRepo();
+  writeConfig(dir, {
+    steps: [{ id: 'ok', name: '通过', command: 'node -e "process.exit(0)"' }],
+  });
+  const configText = readFileSync(join(dir, 'gate.json'), 'utf8');
+  const kitDir = join(dir, 'kit');
+  mkdirSync(join(kitDir, '07-基准'), { recursive: true });
+  writeFileSync(
+    join(kitDir, '07-基准', '基准-软件工程质量标准-v1.0.md'),
+    '# 测试质量标准 v1.1\n',
+    'utf8',
+  );
+  writeFileSync(
+    join(dir, '.flow.json'),
+    JSON.stringify({ project: '演示项目', kit: { path: kitDir, version: 'v4.4' } }),
+    'utf8',
+  );
+  writeFileSync(join(dir, 'a.txt'), '第一版\n', 'utf8');
+  commitAll(dir, '初始提交');
+  return { dir, configText, head: git(dir, ['rev-parse', 'HEAD']) };
 }
 
 function run(args: string[], cwd = ROOT): RunResult {
@@ -347,6 +410,83 @@ test('报告写入失败：exit 2、无堆栈，路径指向 --report', () => {
   assert.match(result.stderr, /报告/);
   assert.match(result.stderr, new RegExp(reportAsDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assertNoStack(result);
+});
+
+test('P0H-1 报告绑定：head/worktreeHash/configHash/standardVersion/ranAt（N1）', () => {
+  const { dir, configText, head } = makeGateRepo();
+
+  const result = gate(['--dir', dir]);
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, '');
+
+  const report = readJson<Report>(join(dir, DEFAULT_REPORT));
+  assert.equal(report.ok, true);
+  assert.equal(report.head, head);
+  assert.equal(report.head?.length, 40, 'head 应是完整 SHA');
+  assert.equal(report.worktreeHash, sha256(''), '报告自身不应让工作区变脏');
+  assert.equal(report.worktreeDirty, false);
+  assert.equal(report.configHash, sha256(configText));
+  assert.equal(report.standardVersion, 'v1.1');
+  assert.equal(report.kitVersion, 'v4.4');
+  assert.equal(typeof report.ranAt, 'string');
+  assert.match(report.ranAt ?? '', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+
+  const viaJson = gate(['--dir', dir, '--json']);
+  assert.equal(viaJson.status, 0);
+  const fromStdout = JSON.parse(viaJson.stdout) as Report;
+  assert.equal(fromStdout.head, report.head);
+  assert.equal(fromStdout.worktreeHash, report.worktreeHash);
+  assert.equal(fromStdout.worktreeDirty, report.worktreeDirty);
+  assert.equal(fromStdout.configHash, report.configHash);
+  assert.equal(fromStdout.standardVersion, report.standardVersion);
+  assert.equal(fromStdout.kitVersion, report.kitVersion);
+  assert.match(fromStdout.ranAt ?? '', /^\d{4}-\d{2}-\d{2}T/);
+});
+
+test('P0H-2 改工作区：worktreeDirty=true 且 worktreeHash 变化（N2）', () => {
+  const { dir } = makeGateRepo();
+  assert.equal(gate(['--dir', dir]).status, 0);
+  const clean = readJson<Report>(join(dir, DEFAULT_REPORT));
+
+  writeFileSync(join(dir, 'a.txt'), '第二版\n', 'utf8');
+  assert.equal(gate(['--dir', dir]).status, 0);
+  const dirty = readJson<Report>(join(dir, DEFAULT_REPORT));
+
+  assert.equal(dirty.worktreeDirty, true);
+  assert.notEqual(dirty.worktreeHash, clean.worktreeHash);
+  // 只排除报告文件；a.txt 的修改仍计入哈希（porcelain 原文含末尾换行）。
+  assert.equal(dirty.worktreeHash, sha256(' M a.txt\n'));
+  assert.equal(dirty.configHash, clean.configHash, '配置未改，哈希应稳定');
+  assert.equal(dirty.head, clean.head);
+});
+
+test('P0H-3 非 git：head/worktreeHash=null，gate 仍可跑，configHash 随原文变化（N5）', () => {
+  const dir = tempDir();
+  const config = {
+    steps: [{ id: 'ok', name: '通过', command: 'node -e "process.exit(0)"' }],
+  };
+  writeFileSync(join(dir, 'gate.json'), JSON.stringify(config), 'utf8');
+  const firstText = readFileSync(join(dir, 'gate.json'), 'utf8');
+  writeFileSync(join(dir, '.flow.json'), '{ 坏 JSON', 'utf8');
+
+  const first = gate(['--dir', dir]);
+  assert.equal(first.status, 0);
+  assert.equal(first.stderr, '');
+  const firstReport = readJson<Report>(join(dir, DEFAULT_REPORT));
+  assert.equal(firstReport.head, null);
+  assert.equal(firstReport.worktreeHash, null);
+  assert.equal(firstReport.worktreeDirty, false);
+  assert.equal(firstReport.configHash, sha256(firstText));
+  assert.equal(firstReport.standardVersion, null, '.flow.json 坏掉不阻断 gate');
+  assert.equal(firstReport.kitVersion, null, '.flow.json 坏掉不阻断 gate');
+  assert.match(firstReport.ranAt ?? '', /^\d{4}-\d{2}-\d{2}T/);
+
+  writeFileSync(join(dir, 'gate.json'), JSON.stringify(config, null, 4), 'utf8');
+  const secondText = readFileSync(join(dir, 'gate.json'), 'utf8');
+  assert.equal(gate(['--dir', dir]).status, 0);
+  const secondReport = readJson<Report>(join(dir, DEFAULT_REPORT));
+  assert.equal(secondReport.configHash, sha256(secondText));
+  assert.notEqual(secondReport.configHash, firstReport.configHash);
 });
 
 test('帮助文本包含 gate 用法', () => {

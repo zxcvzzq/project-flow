@@ -24,8 +24,12 @@ import {
   GateConfigError,
   isGateOk,
   parseGateConfig,
+  sha256Text,
   tailText,
+  toPosixRelative,
+  worktreeSnapshot,
 } from '../core/gate.ts';
+import { STANDARD_RELATIVE_PATH } from '../core/standard.ts';
 import type {
   GateConfig,
   GateConfigStep,
@@ -72,6 +76,78 @@ function resolveProjectDir(cwd: string, dir: string | undefined): string {
   return absolute;
 }
 
+/** 执行 git 并返回未裁剪的 stdout；git 缺失/失败 → null（调用方降级为未知，不阻断 gate）。 */
+function gitText(dir: string, args: readonly string[]): string | null {
+  const result = spawnSync('git', args, {
+    cwd: dir,
+    encoding: 'utf8',
+    maxBuffer: 10 * 1024 * 1024,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  });
+  if (result.error !== undefined) return null;
+  if (result.status !== 0) return null;
+  return result.stdout ?? '';
+}
+
+interface GitBinding {
+  head: string | null;
+  worktreeHash: string | null;
+  worktreeDirty: boolean;
+}
+
+/**
+ * 执行前取代码状态：完整 HEAD + `git status --porcelain`（逐个文件列出未跟踪项）。
+ * 报告文件自身从工作区哈希中排除，否则“写报告”会让下一次 handoff 永远判过期。
+ * 非 git / 读取失败：head、hash 为 null，dirty 为 false，gate 照常执行。
+ */
+function readGitBinding(dir: string, reportPath: string): GitBinding {
+  const headText = gitText(dir, ['rev-parse', 'HEAD']);
+  const head = headText === null ? null : headText.trim() === '' ? null : headText.trim();
+  const statusText = gitText(dir, ['status', '--porcelain', '-uall']);
+  if (statusText === null) return { head, worktreeHash: null, worktreeDirty: false };
+
+  const reportRelativePath = toPosixRelative(dir, reportPath);
+  const snapshot = worktreeSnapshot(statusText, reportRelativePath);
+  return { head, worktreeHash: snapshot.hash, worktreeDirty: snapshot.dirty };
+}
+
+/**
+ * 读 `.flow.json` 的 kit 版本与标准文件版本；缺文件、坏 JSON、字段不对一律 null，不阻断 gate。
+ * `standardVersion` 取配对标准文档标题里的 `vX.Y`（如 v1.1），不是 kit 版本。
+ */
+function readVersions(dir: string): { kitVersion: string | null; standardVersion: string | null } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(join(dir, '.flow.json'), 'utf8'));
+  } catch {
+    return { kitVersion: null, standardVersion: null };
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { kitVersion: null, standardVersion: null };
+  }
+  const kit = (parsed as Record<string, unknown>).kit;
+  if (kit === null || typeof kit !== 'object' || Array.isArray(kit)) {
+    return { kitVersion: null, standardVersion: null };
+  }
+  const version = (kit as Record<string, unknown>).version;
+  const kitVersion = typeof version === 'string' && version.trim() !== '' ? version : null;
+
+  let standardVersion: string | null = null;
+  const kitPath = (kit as Record<string, unknown>).path;
+  if (typeof kitPath === 'string' && kitPath.trim() !== '') {
+    const kitDir = isAbsolute(kitPath) ? kitPath : resolve(dir, kitPath);
+    try {
+      const text = readFileSync(join(kitDir, STANDARD_RELATIVE_PATH), 'utf8');
+      const match = /^#\s+.*?\bv(\d+\.\d+)\b/m.exec(text);
+      if (match !== null) standardVersion = `v${match[1]}`;
+    } catch {
+      // 标准文件不可读不影响门禁；报告里保持 null。
+    }
+  }
+
+  return { kitVersion, standardVersion };
+}
+
 function readConfigText(configPath: string): string {
   let stats: Stats;
   try {
@@ -106,10 +182,10 @@ function readConfigText(configPath: string): string {
   }
 }
 
-function loadConfig(configPath: string): GateConfig {
+function loadConfig(configPath: string): { config: GateConfig; text: string } {
   const text = readConfigText(configPath);
   try {
-    return parseGateConfig(text);
+    return { config: parseGateConfig(text), text };
   } catch (error) {
     if (error instanceof GateConfigError) {
       throw new GateInputError(error.message, error.hint, configPath);
@@ -167,7 +243,7 @@ function executeStep(step: GateConfigStep, dir: string): GateStepReport {
   };
 }
 
-function executeGate(config: GateConfig, dir: string): GateReport {
+function executeGate(config: GateConfig, dir: string): Pick<GateReport, 'ok' | 'steps'> {
   const steps: GateStepReport[] = [];
   let stopped = false;
   for (const step of config.steps) {
@@ -251,14 +327,29 @@ export function runGate(options: GateOptions): GateRunResult {
     options.configPath !== undefined
       ? resolveFrom(options.cwd, options.configPath)
       : join(dir, 'gate.json');
-  const config = loadConfig(configPath);
-
-  const report = executeGate(config, dir);
-
+  const { config, text: configText } = loadConfig(configPath);
   const reportPath =
     options.reportPath !== undefined
       ? resolveFrom(options.cwd, options.reportPath)
       : join(dir, DEFAULT_GATE_REPORT_RELATIVE);
+
+  // 执行前取绑定信息：报告写盘发生在之后，记录的是“跑门禁时代码/配置的状态”。
+  const ranAt = new Date().toISOString();
+  const binding = readGitBinding(dir, reportPath);
+  const versions = readVersions(dir);
+  const executed = executeGate(config, dir);
+
+  const report: GateReport = {
+    head: binding.head,
+    worktreeHash: binding.worktreeHash,
+    worktreeDirty: binding.worktreeDirty,
+    configHash: sha256Text(configText),
+    standardVersion: versions.standardVersion,
+    kitVersion: versions.kitVersion,
+    ranAt,
+    ok: executed.ok,
+    steps: executed.steps,
+  };
   writeReport(reportPath, report);
 
   return { report, configPath, reportPath };
