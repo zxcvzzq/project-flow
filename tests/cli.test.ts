@@ -1,0 +1,107 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+
+interface RunResult {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+/** 以子进程方式调用 CLI，测试的就是真实退出码与两个输出流。 */
+function run(args: string[]): RunResult {
+  const result = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+function tempDir(): string {
+  return mkdtempSync(join(tmpdir(), 'flow-cli-'));
+}
+
+/** 最小有效启动包：只要「版本说明.md」里有 ## V4.4 即可。 */
+function fakeKit(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cli-kit-'));
+  writeFileSync(join(dir, '版本说明.md'), '# 启动包版本说明\n\n## V4.4 测试启动包\n', 'utf8');
+  return dir;
+}
+
+test('C1 index --check 缺 --out：退出 2，stderr 指出 --out，不打印索引表', () => {
+  const dir = tempDir();
+  writeFileSync(join(dir, 'a.md'), '# Alpha 标题\n', 'utf8');
+
+  const result = run(['index', dir, '--check']);
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--out/);
+  assert.doesNotMatch(result.stdout, /\| 文件 \| 标题 \|/);
+});
+
+test('C2 scaffold --kit 空格形式指向不存在路径：退出 2，目标目录不被创建', () => {
+  const base = tempDir();
+  const target = join(base, 'new');
+
+  const result = run(['scaffold', target, '--kit', '/nope']);
+
+  assert.equal(result.status, 2);
+  assert.equal(existsSync(target), false);
+});
+
+test('C3 index 未知标志：退出 2，stderr 含 --nope', () => {
+  const dir = tempDir();
+  writeFileSync(join(dir, 'a.md'), '# Alpha 标题\n', 'utf8');
+
+  const result = run(['index', dir, '--nope']);
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--nope/);
+});
+
+test('C4 index --write 与 --check 互斥：退出 2', () => {
+  const dir = tempDir();
+  writeFileSync(join(dir, 'a.md'), '# Alpha 标题\n', 'utf8');
+  const out = join(dir, 'index.md');
+
+  const result = run(['index', dir, `--out=${out}`, '--write', '--check']);
+
+  assert.equal(result.status, 2);
+});
+
+test('C5 version：退出 0 并打印版本号', () => {
+  const result = run(['version']);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout.trim(), /^\d+\.\d+\.\d+$/);
+});
+
+test('C6 scaffold --kit=<有效启动包>：退出 0，目录被创建', () => {
+  const base = tempDir();
+  const kit = fakeKit();
+  const target = join(base, 'ok');
+
+  const result = run(['scaffold', target, `--kit=${kit}`]);
+
+  assert.equal(result.status, 0);
+  assert.ok(existsSync(join(target, '.flow.json')));
+});
+
+test('C7 index --out 先 --write 再 --check：均退出 0', () => {
+  const base = tempDir();
+  const dir = join(base, 'docs');
+  mkdirSync(dir);
+  writeFileSync(join(dir, 'a.md'), '# Alpha 标题\n', 'utf8');
+  // 输出文件放在被扫描目录之外，避免索引把自身当成新条目。
+  const out = join(base, 'index.md');
+
+  const write = run(['index', dir, `--out=${out}`, '--write']);
+  assert.equal(write.status, 0);
+
+  const check = run(['index', dir, `--out=${out}`, '--check']);
+  assert.equal(check.status, 0);
+  assert.match(check.stdout, /一致/);
+});
