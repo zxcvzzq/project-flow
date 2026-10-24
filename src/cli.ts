@@ -53,7 +53,7 @@ const SCAFFOLD_USAGE =
 const INDEX_USAGE =
   '用法：flow index <目录> [--out=<输出文件>] [--write] [--check] [--exclude=<文件名或逗号分隔列表>]';
 const CHECK_RETURN_USAGE =
-  '用法：flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--json]';
+  '用法：flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--base=<ref>] [--json]';
 const BRIEF_USAGE =
   '用法：flow brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]';
 const DOCTOR_USAGE =
@@ -81,7 +81,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
 用法：
   flow scaffold <目标目录> [--name=<项目名>] [--kit=<启动包路径>] [--force]
   flow index <目录> [--out=<输出文件>] [--write] [--check] [--exclude=<文件名或逗号分隔列表>]
-  flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--json]
+  flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--base=<ref>] [--json]
   flow brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
   flow doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]
   flow score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]
@@ -100,10 +100,14 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             不再内置个人路径；已有 .flow.json 的项目不受影响。
   index     扫一级目录的 Markdown，生成「文件 + 标题」索引表。
             --write 写回 --out；--check 发现不一致时退出 1（给门禁用）。
-  check-return  按任务契约校验交付记录（只查形式），共 9 条规则，退出 0/1/2。
+  check-return  按任务契约校验交付记录（只查形式），共 10 条规则，退出 0/1/2。
             --json 时 stdout 只输出一个 JSON 对象；--repo 为 file:line 的解析根（默认当前目录）。
+            --base=<ref> 时用 git diff <ref>...HEAD + git status --porcelain 对照实际改动，
+            要求实际改动 ⊆ 回执 ## 变更文件 声明（CR-12）；声明多余只 warning。
+            未提供 --base 时只按声明检查，stderr 提示范围受限；--base 非法或非 git 仓库退出 2。
             CR-03（证据分级）、CR-10（建议与结论分离）不在 v0.1，留给人抽样。
             CR-11 已加入：要求回执写 ## 本次发现（没有发现就写“无”）。
+            CR-12 已加入：--base 时核对实际改动，漏报实际改动退出 1（仅 CR-12）。
   brief     按任务包 JSON 生成可复现的 Markdown 任务书，注入角色卡与经验 top-3。
             --role-card 缺省时按 role 到启动包 08-角色卡/ 查找，读不到只警告“无角色卡”。
             --out 写文件（已存在需 --force），否则写 stdout；同一输入两次输出逐字一致。
@@ -275,6 +279,7 @@ function runCheckReturn(argv: string[]): number {
       task: { type: 'string' },
       receipt: { type: 'string' },
       repo: { type: 'string' },
+      base: { type: 'string' },
       json: { type: 'boolean' },
     },
     strict: true,
@@ -292,12 +297,16 @@ function runCheckReturn(argv: string[]): number {
   const repo = values.repo;
   if (repo === '') fail('--repo 需要一个非空目录路径。', CHECK_RETURN_USAGE);
 
+  const base = values.base;
+  if (base === '') fail('--base 需要一个非空 git 引用。', CHECK_RETURN_USAGE);
+
   let result: CheckReturnResult;
   try {
     result = checkReturn({
       taskPath,
       receiptPath,
       repo: repo ?? process.cwd(),
+      ...(base !== undefined ? { base } : {}),
     });
   } catch (error) {
     if (error instanceof CheckReturnInputError) return reportCheckReturnError(error);

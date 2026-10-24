@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），289 条测试；`score` 分母来自审计清单、覆盖率要求证据指针；`gate` 报告绑定 HEAD；写盘原子化；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `efe3f58`） |
+| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），296 条测试；`check-return` 支持实际 diff 对照；`score` 分母来自审计清单、覆盖率要求证据指针；`gate` 报告绑定 HEAD；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `812bc79`） |
 | **下一步** | **P0 评审修复三项**（任务包单一模型 / score 分母来自标准 / gate 报告绑定 HEAD）→ P1 评审项 → P2（`ledger`/多项目/DSH 插件）、启动包 V4.5（角色卡/回执模板）、`docs/kit` 快照重同步 |
 | **三个风险** | ① 任务包有两套模型，`brief` 与 `check-return` 不能贯通；② `score` 分母自证，少填条目可放大分数；③ 规则版本只有警告、无内容哈希，旧标准可能套新语义 |
 
@@ -67,10 +67,10 @@ DSH 插件（交付形态，未开始）
 
 | 文件 | 行数 | 作用 |
 |---|---|---|
-| `src/cli.ts` | 1010 | 参数解析、命令分发、退出码 |
+| `src/cli.ts` | 1019 | 参数解析、命令分发、退出码 |
 | `src/commands/scaffold.ts` | 105 | 铺目录、写 `.flow.json`、生成 README |
 | `src/commands/index.ts` | 62 | 扫一级目录、生成两列索引表 |
-| `src/commands/check-return.ts` | 253 | 读任务包/回执、注入文件事实 |
+| `src/commands/check-return.ts` | 426 | 读任务包/回执、实际 diff、注入文件事实 |
 | `src/commands/doctor.ts` | 367 | 配置/启动包/目录/索引自检 |
 | `src/commands/brief.ts` | 275 | 任务包/角色卡读取、`--out` |
 | `src/commands/score.ts` | 316 | 证据/标准/清单读取、哈希、默认路径 |
@@ -78,11 +78,11 @@ DSH 插件（交付形态，未开始）
 | `src/commands/handoff.ts` | 373 | git/项目事实、`--out` |
 | `src/commands/gate.ts` | 356 | 配置执行、失败即停、报告绑定 |
 | `src/commands/evidence.ts` | 354 | 复制、sha256、索引原子写 |
-| `src/core/*.ts` | 4075 | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
+| `src/core/*.ts` | 4171 | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
 | `src/kit.ts` | 32 | 启动包路径（FLOW_KIT）、版本读取 |
-| `tests/*.test.ts` | 9067 | 289 条用例 |
+| `tests/*.test.ts` | 9353 | 296 条用例 |
 
-### 2.2 测试覆盖（289 条）
+### 2.2 测试覆盖（296 条）
 
 函数级（5 条）：
 
@@ -102,11 +102,12 @@ DSH 插件（交付形态，未开始）
 - C6 有效 `--kit=<路径>` → 0，目录创建；
 - C7 `--write` 后 `--check` → 0。
 
-check-return（43 条：26 CLI + 17 核心规则）：
+check-return（50 条：33 CLI + 17 核心规则）：
 
-- 9 条规则各一个负向夹具，且 bad 夹具只命中对应规则；
+- 10 条规则各一个负向夹具，且 bad 夹具只命中对应规则；
 - 三条绕过回归：绿前红后 → CR-06、`DONE（…）` → CR-07、仓库外符号链接 → CR-05；
 - CR-11：缺 `## 本次发现` / 空节 → error，“无/无新增…” → 通过；
+- CR-12（`--base`）：实际改动 ⊆ 声明；漏报 → error，声明多余 → warning；
 - glob 边界（`*` 不跨 `/`、`**` 跨目录、`?` 单字符）；
 - 输入错误（缺参、坏 JSON、无 front matter、坏 `--repo`、多余位置参数）→ 退出 2 且无堆栈；
 - `--json` 形状与退出码。
@@ -130,7 +131,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），已推送 `f807d5d`；当前待推单笔含 P0C 批次与 v1.1 适配；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 289/289 全绿；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 296/296 全绿；
 - `docs/kit/`：启动包**只读快照**仍是 **v1.0**（`7ddbbda`，76 个文件，带 `SNAPSHOT.sha256`）；活启动包已到 **度量基准 v1.1**（未提交），快照待启动包提交后整体重同步；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -264,9 +265,10 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 
 ### 5.3 `check-return`（v0.1 已实现）
 
-- 输入：`--task=<任务包.json>` + `--receipt=<交付.md>` + 可选 `--repo`（file:line 的解析根，默认 cwd）+ `--json`。
+- 输入：`--task=<任务包.json>` + `--receipt=<交付.md>` + 可选 `--repo`（file:line 的解析根，默认 cwd）+ 可选 `--base=<ref>`（实际 diff 对照）+ `--json`。
 - 任务包：**顶层扁平模型**（见 §6.2）；旧 `access`/`review` 仍可读，但 stderr 给迁移警告，顶层优先。
-- 检查：CR-01/02/04/05/06/07/08/09/11（见 §7）；CR-03/CR-10 留人抽样。
+- 检查：CR-01/02/04/05/06/07/08/09/11（见 §7）；`--base` 时加 CR-12；CR-03/CR-10 留人抽样。
+- 不做 diff 时（无 `--base`）stderr 明确警告“范围受限”，不假装已核对实际改动。
 - 事实来源：**声明模式**——回执 `## 变更文件` 的反引号路径；git diff 模式未实现。
 - 输出：人类可读一行一条 + 汇总；`--json` 输出 `{ok, summary, findings}`。
 - 退出码：0 无 error / 1 有 error / 2 用法、读取、JSON 或 front matter 解析失败。
@@ -536,10 +538,11 @@ verified_against: 3a07dbe
 | CR-09 | 「适用经验」非空，“无命中”也算填了 | D8 | ✅ | 空栏 |
 | CR-10 | 建议与结论分开 | D3 | 半 | 建议写进结论列 |
 | CR-11 | 回执必须写「本次发现」；没有就写“无” | D8 | ✅ | 缺节/空节 |
+| CR-12 | 实际改动 ⊆ 回执 `## 变更文件` 声明（`--base` 时） | RV-10 | ✅ | 实际多改未声明 |
 
 “半”= 结构可查、内容需人抽样。**机器先拦形式，主审只查结论成立不成立。**
 
-**v0.1 实现状态**：CR-01/02/04/05/06/07/08/09/11 已实现（`src/core/rules.ts`）；CR-03/CR-10 未实现，留人抽样。CR-06 只验证“先红后绿/exit 1 在 exit 0 之前”的形式，不证明红是真的；CR-07 只按 status 首个 token 判断；CR-11 只要求非空，“无”也算回答。
+**v0.1 实现状态**：CR-01/02/04/05/06/07/08/09/11/12 已实现（`src/core/rules.ts`）；CR-03/CR-10 未实现，留人抽样。CR-06 只验证“先红后绿/exit 1 在 exit 0 之前”的形式，不证明红是真的；CR-07 只按 status 首个 token 判断；CR-11 只要求非空，“无”也算回答；CR-12 只在提供 `--base` 时执行，无 `--base` 明确警告范围受限。
 
 ---
 
@@ -648,7 +651,7 @@ verified_against: 3a07dbe
 | **P0-b `check-return`** | ✅ 2026-10-24：9 条规则（含 CR-11）；CR-03/CR-10 留人抽样 | — |
 | **P0-c 工具链** | ✅ 2026-10-24：`doctor`/`brief`/`score`/`lesson`；`score` 适配度量基准 v1.1 | — |
 | **P0-d 评审修复** | ✅ **P0-1 任务包单一模型**、**P0-2 评分分母来自清单**、**P0-3 门禁报告绑定 HEAD** 全部完成 | — |
-| **P1 评审项** | 进行中：RV-04 证据覆盖率 ✅、RV-05 版本/内容哈希 ✅、RV-09 原子写/锁 ✅、RV-16 路径/安装 ✅；待做 RV-06 模板同步（外部）、RV-08 gate 说明、RV-10 git diff 对照、RV-17 真实全流程案例 | P0-d |
+| **P1 评审项** | 进行中：RV-04 证据覆盖率 ✅、RV-05 版本/内容哈希 ✅、RV-09 原子写/锁 ✅、RV-10 git diff 对照 ✅、RV-16 路径/安装 ✅、RV-17 真实全流程 ✅；待做 RV-06 模板同步（外部）、RV-08 gate 说明收口 | P0-d |
 | **P2 评审项** | RV-11 机器可读规则、RV-13 抽样、RV-14 经验检索、RV-15 JSON 契约、RV-18 指标；`ledger`/多项目/DSH 插件 | P1 |
 
 **关键依赖**：
@@ -776,3 +779,4 @@ verified_against: 3a07dbe
 | 2026-10-25 | v0.9 | P1 完成：`handoff`（交接事实）、`gate`（门禁编排 + 报告）、`evidence`（归位 + sha256 + 索引）；227 条测试；项目 `gate.json` 已跑通 |
 | 2026-10-25 | v0.10 | 采纳外部设计评审 19 条（新增 §15）：P0 三项（任务包单一模型 / score 分母来自标准 / gate 报告绑定 HEAD）、P1 八项、P2 五项；§0 风险与下一步同步更新 |
 | 2026-10-25 | v0.11 | P0 三项完成；P1 RV-04 覆盖率/证据指针、RV-05 版本哈希、RV-09 原子写/锁、RV-16 显式启动包路径完成；289 条测试 |
+| 2026-10-25 | v0.12 | P1 RV-10 实际 diff 对照（CR-12）与 RV-17 全流程案例完成；296 条测试 |

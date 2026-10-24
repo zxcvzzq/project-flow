@@ -46,6 +46,7 @@ const IMPLEMENTED_RULES = [
   'CR-08',
   'CR-09',
   'CR-11',
+  'CR-12',
 ];
 
 const BAD_CASES: Array<{ dir: string; rule: string; token: string }> = [
@@ -392,13 +393,14 @@ test('F2 符号链接放行：仓库内链接指向仓库内文件 → 通过', 
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-test('帮助文本列出 check-return，注明 9 条规则、CR-11，以及 CR-03/CR-10 留给人抽样', () => {
+test('帮助文本列出 check-return，注明 10 条规则、CR-11/CR-12，以及 CR-03/CR-10 留给人抽样', () => {
   const result = run(['help']);
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /check-return/);
-  assert.match(result.stdout, /9 条/);
+  assert.match(result.stdout, /10 条/);
   assert.match(result.stdout, /CR-11/);
+  assert.match(result.stdout, /CR-12/);
   assert.match(result.stdout, /CR-03/);
   assert.match(result.stdout, /CR-10/);
   assert.match(result.stdout, /留给人抽样/);

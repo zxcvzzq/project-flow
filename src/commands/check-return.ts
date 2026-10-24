@@ -5,7 +5,8 @@
 
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import type { Stats } from 'node:fs';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { NOT_IMPLEMENTED_NOTE, formatFindingLine, formatSummaryLine, summarize } from '../core/findings.ts';
 import type { Finding, FindingsSummary } from '../core/findings.ts';
 import { FrontMatterError } from '../core/frontmatter.ts';
@@ -22,6 +23,8 @@ export interface CheckReturnOptions {
   receiptPath: string;
   /** `--repo`，默认由 CLI 传当前目录。 */
   repo: string;
+  /** `--base=<ref>`；提供时用实际 git 改动执行 CR-12。 */
+  base?: string;
 }
 
 export interface CheckReturnData {
@@ -165,8 +168,170 @@ function assertRepo(repoInput: string): string {
   }
 }
 
+const GIT_MAX_BUFFER = 10 * 1024 * 1024;
+
+type GitTextResult = { ok: true; stdout: string } | { ok: false; reason: string };
+
+/** 在指定目录跑 git；失败返回原因而不是打印/抛错（调用方决定 exit 2 的文案）。 */
+function gitText(cwd: string, args: readonly string[]): GitTextResult {
+  try {
+    const stdout = execFileSync('git', args, {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: GIT_MAX_BUFFER,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    });
+    return { ok: true, stdout };
+  } catch (error) {
+    const stderr = (error as { stderr?: unknown }).stderr;
+    const reason =
+      typeof stderr === 'string' && stderr.trim() !== ''
+        ? stderr.trim()
+        : ((error as NodeJS.ErrnoException).code ??
+          (error instanceof Error ? error.message : String(error)));
+    return { ok: false, reason };
+  }
+}
+
+/** 只取错误首行：git 的 usage 提示可能有多行，不整段甩给用户。 */
+function firstLine(text: string): string {
+  return text.split(/\r?\n/)[0]?.trim() ?? '';
+}
+
+/** git 仓库根：git 返回的路径在 macOS 上常是 /private/var 规范路径，先 realpath 再比较。 */
+function gitRootOf(repo: string): string | undefined {
+  const result = gitText(repo, ['rev-parse', '--show-toplevel']);
+  if (!result.ok) return undefined;
+  const raw = result.stdout.trim();
+  if (raw === '') return undefined;
+  try {
+    return realpathSync(raw);
+  } catch {
+    return resolve(raw);
+  }
+}
+
+/** git 路径（相对仓库根）→ 相对 `--repo` 的 posix 路径；越出 --repo 或非法路径返回 undefined。 */
+function toRepoRelativePath(repo: string, gitRoot: string, gitPath: string): string | undefined {
+  const normalized = normalizePath(gitPath);
+  if (
+    normalized === '' ||
+    normalized.startsWith('/') ||
+    normalized === '..' ||
+    normalized.startsWith('../')
+  ) {
+    return undefined;
+  }
+  const absolute = resolve(gitRoot, normalized);
+  const fromRepo = relative(repo, absolute);
+  if (
+    fromRepo === '' ||
+    fromRepo === '..' ||
+    fromRepo.startsWith(`..${sep}`) ||
+    isAbsolute(fromRepo)
+  ) {
+    return undefined;
+  }
+  return normalizePath(fromRepo.split(sep).join('/'));
+}
+
 /**
- * 读取任务包与回执、执行 9 条检查。
+ * 解析 `git status --porcelain -z` 的记录：`XY path`；改名/复制记录后面还跟一个旧路径。
+ * 用 -z 是为了拿到未转义的原始路径（中文/空格），仍属 porcelain 输出。
+ */
+function parsePorcelainPaths(output: string): string[] {
+  const tokens = output.split('\0');
+  const paths: string[] = [];
+  for (let index = 0; index < tokens.length; index += 1) {
+    const record = tokens[index] ?? '';
+    if (record.length < 4) continue;
+    const status = record.slice(0, 2);
+    paths.push(record.slice(3));
+    if (status.includes('R') || status.includes('C')) index += 1;
+  }
+  return paths;
+}
+
+/** 回执在 `--repo` 内的相对路径；在仓库外或无法解析时返回 undefined。 */
+function receiptRelativePath(repo: string, receiptPath: string): string | undefined {
+  let absolute: string;
+  try {
+    absolute = realpathSync(resolve(receiptPath));
+  } catch {
+    absolute = resolve(receiptPath);
+  }
+  const fromRepo = relative(repo, absolute);
+  if (
+    fromRepo === '' ||
+    fromRepo === '..' ||
+    fromRepo.startsWith(`..${sep}`) ||
+    isAbsolute(fromRepo)
+  ) {
+    return undefined;
+  }
+  return normalizePath(fromRepo.split(sep).join('/'));
+}
+
+/**
+ * 实际改动 = `git diff --name-only <base>...HEAD` ∪ `git status --porcelain`
+ * （`-uall` 展开未跟踪目录里的文件，`-z` 避免路径被转义）——含未跟踪。
+ * 归一为相对 --repo 的 posix 路径并排序；排除回执自身与 .git。
+ * 任何 git 读取失败都抛 CheckReturnInputError（CLI 映射 exit 2）。
+ */
+function readActualChangedPaths(repo: string, base: string, receiptPath: string): string[] {
+  const gitRoot = gitRootOf(repo);
+  if (gitRoot === undefined) {
+    throw new CheckReturnInputError(
+      '无法在 --repo 读取 git 仓库；--base 只能在 git 仓库内使用。',
+      '在 git 仓库内运行，或用 --repo 指向 git 仓库目录；确认已安装 git 且仓库可读。',
+      repo,
+    );
+  }
+
+  const baseRevision = gitText(repo, ['rev-parse', '--verify', '--quiet', `${base}^{commit}`]);
+  if (!baseRevision.ok) {
+    throw new CheckReturnInputError(
+      `--base 不是有效的 git 引用：${base}`,
+      '用仓库里确实存在的提交、分支或标签，例如 --base=HEAD~1 或 --base=main。',
+    );
+  }
+
+  const diff = gitText(repo, ['diff', '--name-only', '-z', `${base}...HEAD`]);
+  if (!diff.ok) {
+    const detail = firstLine(diff.reason);
+    throw new CheckReturnInputError(
+      `读取 git diff 失败，无法对照实际改动${detail === '' ? '' : `（${detail}）`}。`,
+      '确认 --base 与 HEAD 有共同祖先，且 git 能正常读取仓库后重试。',
+      repo,
+    );
+  }
+  const status = gitText(repo, ['status', '--porcelain', '-uall', '-z']);
+  if (!status.ok) {
+    const detail = firstLine(status.reason);
+    throw new CheckReturnInputError(
+      `读取 git status 失败，无法对照实际改动${detail === '' ? '' : `（${detail}）`}。`,
+      '确认 git 能正常读取索引与工作区后重试。',
+      repo,
+    );
+  }
+
+  const paths = new Set<string>();
+  const collect = (gitPath: string): void => {
+    const relativePath = toRepoRelativePath(repo, gitRoot, gitPath);
+    if (relativePath !== undefined) paths.add(relativePath);
+  };
+  for (const gitPath of diff.stdout.split('\0')) collect(gitPath);
+  for (const gitPath of parsePorcelainPaths(status.stdout)) collect(gitPath);
+
+  const receipt = receiptRelativePath(repo, receiptPath);
+  return [...paths]
+    .filter((path) => path !== receipt && path !== '.git' && !path.startsWith('.git/'))
+    .sort();
+}
+
+/**
+ * 读取任务包与回执、执行 10 条检查。
  * 退出码映射留给 CLI：0 无 error / 1 有 error / 2 输入问题（本函数抛错）。
  */
 export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
@@ -213,11 +378,19 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
     throw error;
   }
 
+  let actualChangedPaths: string[] | undefined;
+  if (options.base === undefined) {
+    warnings.push('警告：未提供 --base，越界检查仅基于回执声明；实际改动可能漏报（范围受限）。');
+  } else {
+    actualChangedPaths = readActualChangedPaths(repo, options.base, options.receiptPath);
+  }
+
   const findings = checkAll({
     task,
     receipt,
     receiptPath: options.receiptPath,
     fileFact: createFileFact(repo),
+    ...(actualChangedPaths !== undefined ? { actualChangedPaths } : {}),
   });
   const summary = summarize(findings);
   return {

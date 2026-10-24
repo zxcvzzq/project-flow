@@ -77,7 +77,8 @@ test('F1 同一份扁平 task.json：brief 与 check-return 都成功，字段�
   const checked = run(checkArgs('flat'), cwd);
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   assert.match(checked.stdout, /errors=0/);
-  assert.equal(checked.stderr, '');
+  assert.match(checked.stderr, /范围受限/);
+  assert.doesNotMatch(checked.stderr, /迁移/);
 });
 
 test('F2 旧嵌套 task.json：两个命令都可用，stderr 有迁移警告', () => {
@@ -99,7 +100,9 @@ test('F2 旧嵌套 task.json：两个命令都可用，stderr 有迁移警告', 
   assert.match(checked.stdout, /errors=0/);
   assert.match(checked.stderr, /迁移/);
   assert.doesNotMatch(checked.stdout, /^警告：/m);
-  assert.equal(warningLines(checked.stderr).length, 5);
+  // 5 条迁移 + 1 条“未提供 --base，范围受限”；后者不是迁移警告。
+  assert.equal(warningLines(checked.stderr).filter((line) => line.includes('迁移')).length, 5);
+  assert.equal(warningLines(checked.stderr).filter((line) => line.includes('范围受限')).length, 1);
 });
 
 test('F3 顶层与嵌套冲突：顶层生效，stderr 提示冲突', () => {
@@ -120,10 +123,10 @@ test('F3 顶层与嵌套冲突：顶层生效，stderr 提示冲突', () => {
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   assert.match(checked.stdout, /errors=0/);
   assert.match(checked.stderr, /冲突/);
-  assert.equal(warningLines(checked.stderr).length, 5);
-  for (const line of warningLines(checked.stderr)) {
-    assert.match(line, /顶层优先/);
-  }
+  // 5 条冲突 + 1 条“未提供 --base，范围受限”；只有前者应带“顶层优先”。
+  assert.equal(warningLines(checked.stderr).filter((line) => line.includes('顶层优先')).length, 5);
+  assert.equal(warningLines(checked.stderr).length, 6);
+  assert.match(checked.stderr, /范围受限/);
 });
 
 test('F4 类型错误：两个命令都 exit 2、点名字段、无堆栈', () => {

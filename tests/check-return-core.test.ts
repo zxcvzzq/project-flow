@@ -80,7 +80,7 @@ function rules(findings: Finding[]): string[] {
   return findings.map((finding) => finding.rule);
 }
 
-test('合格回执：9 条规则零 finding', () => {
+test('合格回执：10 条规则零 finding（未提供 actualChangedPaths 时 CR-12 不跑）', () => {
   assert.deepEqual(runChecks(receiptText()), []);
 });
 

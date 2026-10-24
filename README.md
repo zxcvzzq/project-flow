@@ -27,7 +27,7 @@ node src/cli.ts index <目录> --out=index.md --write  # 写回
 node src/cli.ts index <目录> --out=index.md --check  # 不一致退出 1
 
 # 校验交付记录（只查形式；--json 给机器读）
-node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> [--repo=<目录>] [--json]
+node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> [--repo=<目录>] [--base=<ref>] [--json]
 
 # 自检配置 / 启动包 / 目录（--fix 只建目录）
 node src/cli.ts doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]
@@ -59,13 +59,13 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`、`handoff`、`gate`（报告绑定 HEAD）、`evidence`（289 条测试）
+- ✅ 十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`、`handoff`、`gate`（报告绑定 HEAD）、`evidence`（296 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
-- ✅ P0-b `check-return` v0.1：9 条形式检查（CR-11 要求写「本次发现」）；CR-03/CR-10 留人抽样
+- ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
 - ✅ P1（2026-10-25）：交接事实、门禁编排、证据归位；项目自己的 `gate.json` 已跑通
 - ✅ P0-d 评审修复：任务包单一模型、评分分母来自清单、门禁报告绑定 HEAD
-- 🔄 P1 评审项：证据覆盖率/版本哈希/原子写/显式启动包路径已完成；git diff 对照、真实全流程案例待做
+- 🔄 P1 评审项：证据覆盖率/版本哈希/原子写/显式启动包路径/git diff 对照/真实全流程已完成；剩模板同步（等启动包）与 gate 说明收口
 - ⏳ 下一步：启动包 V4.5（角色卡/回执模板两栏）、快照重同步、P2（ledger/多项目/插件）
 
 ## 经验闭环

@@ -1,7 +1,7 @@
 /**
- * check-return v0.1 的 9 条形式检查（CR-01/02/04/05/06/07/08/09/11）。
+ * check-return v0.1 的 10 条形式检查（CR-01/02/04/05/06/07/08/09/11/12）。
  * 每条都是 `(context) => Finding[]` 的纯函数：不读文件、不打印、不退出；
- * 文件事实由命令层通过 `fileFact` 注入。
+ * 文件事实与实际 diff 由命令层通过 `fileFact` / `actualChangedPaths` 注入。
  */
 
 import { makeFinding } from './findings.ts';
@@ -25,6 +25,11 @@ export interface CheckContext {
   receiptPath: string;
   /** 相对 `--repo` 的路径 → 文件事实（命令层注入 IO）。 */
   fileFact: (repoRelativePath: string) => FileFact;
+  /**
+   * `--base` 时由命令层注入的“实际改动”仓库相对 posix 路径（回执自身已排除）。
+   * `undefined` 表示没有做实际 diff 对照（范围受限），CR-12 不执行。
+   */
+  actualChangedPaths?: readonly string[];
 }
 
 export const REQUIRED_FRONT_MATTER_FIELDS = [
@@ -46,6 +51,7 @@ export const IMPLEMENTED_RULE_IDS = [
   'CR-08',
   'CR-09',
   'CR-11',
+  'CR-12',
 ] as const;
 
 const DONE_LIKE_STATUSES = new Set(['DONE', 'ACCEPTED', 'MERGED']);
@@ -408,6 +414,61 @@ export function checkDiscoverySection(context: CheckContext): Finding[] {
   return [];
 }
 
+/**
+ * CR-12：实际改动 ⊆ 回执 `## 变更文件` 声明（只在命令层提供 `actualChangedPaths` 时执行）。
+ * 有未声明路径 → error 并点名；声明了但实际没改 → 只 warning，不阻断。
+ * 声明路径沿用 CR-04 的 glob 语义（`matchesAny`），避免 `src/**` 这类声明被误报。
+ */
+export function checkActualDiff(context: CheckContext): Finding[] {
+  const actual = context.actualChangedPaths;
+  if (actual === undefined) return [];
+
+  const actualPaths = [
+    ...new Set(
+      actual
+        .map((path) => normalizePath(path))
+        .filter((path) => path !== ''),
+    ),
+  ];
+
+  const declarations: Array<{ path: string; raw: string; line: number }> = [];
+  const seen = new Set<string>();
+  for (const declaration of extractChangedPaths(context.receipt)) {
+    const normalized = normalizePath(declaration.path);
+    if (normalized === '' || seen.has(normalized)) continue;
+    seen.add(normalized);
+    declarations.push({ path: normalized, raw: declaration.raw, line: declaration.line });
+  }
+  const declaredPaths = declarations.map((declaration) => declaration.path);
+
+  const findings: Finding[] = [];
+  for (const path of actualPaths) {
+    if (matchesAny(declaredPaths, path)) continue;
+    findings.push(
+      error(
+        context,
+        'CR-12',
+        `实际改动未在 ## 变更文件 声明：\`${path}\``,
+        '在回执 ## 变更文件 补上该路径，或撤销该改动；确认 --base 与实际改动范围一致',
+      ),
+    );
+  }
+
+  for (const declaration of declarations) {
+    if (matchesAny(actualPaths, declaration.path)) continue;
+    findings.push(
+      makeFinding(
+        'CR-12',
+        'warning',
+        `## 变更文件 声明了但实际未改动：\`${declaration.raw}\``,
+        '从 ## 变更文件 移除该路径，或确认 --base 指向的基线是否应为预期改动起点',
+        { path: context.receiptPath, line: declaration.line },
+      ),
+    );
+  }
+  return findings;
+}
+
 /** 按规则编号顺序执行；输出稳定，便于 diff。 */
 export function checkAll(context: CheckContext): Finding[] {
   return [
@@ -420,5 +481,6 @@ export function checkAll(context: CheckContext): Finding[] {
     ...checkReviewerIndependence(context),
     ...checkExperienceSection(context),
     ...checkDiscoverySection(context),
+    ...checkActualDiff(context),
   ];
 }
