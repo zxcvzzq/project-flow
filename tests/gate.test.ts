@@ -1,0 +1,357 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const CLI = join(ROOT, 'src/cli.ts');
+const DEFAULT_REPORT = join('docs', 'engineering', 'evidence', 'gate-latest.json');
+
+interface RunResult {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+interface ReportStep {
+  id: string;
+  name: string;
+  command: string;
+  status: 'passed' | 'failed' | 'skipped';
+  exitCode: number | null;
+  durationMs: number;
+  stdoutTail: string;
+  stderrTail: string;
+}
+
+interface Report {
+  ok: boolean;
+  steps: ReportStep[];
+}
+
+function run(args: string[], cwd = ROOT): RunResult {
+  const result = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', cwd });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+function gate(args: string[], cwd = ROOT): RunResult {
+  return run(['gate', ...args], cwd);
+}
+
+function tempDir(prefix = 'flow-gate-'): string {
+  return mkdtempSync(join(tmpdir(), prefix));
+}
+
+function writeJson(path: string, value: unknown): void {
+  writeFileSync(path, JSON.stringify(value), 'utf8');
+}
+
+function writeConfig(dir: string, config: unknown, name = 'gate.json'): string {
+  const path = join(dir, name);
+  writeJson(path, config);
+  return path;
+}
+
+function readJson<T>(path: string): T {
+  return JSON.parse(readFileSync(path, 'utf8')) as T;
+}
+
+function stackLines(text: string): string[] {
+  return text.split('\n').filter((line) => /^\s+at\s+/.test(line));
+}
+
+function assertNoStack(result: RunResult): void {
+  assert.deepEqual(stackLines(result.stderr), [], 'stderr 不应出现堆栈');
+}
+
+test('J5 gate 全过：按顺序两步、exit 0、默认报告结构正确', () => {
+  const dir = tempDir();
+  writeConfig(dir, {
+    steps: [
+      {
+        id: 'first',
+        name: '第一步',
+        command: `node -e "require('node:fs').appendFileSync('trace.txt', '1')"`,
+      },
+      {
+        id: 'second',
+        name: '第二步',
+        command: `node -e "require('node:fs').appendFileSync('trace.txt', '2')"`,
+      },
+    ],
+  });
+
+  const result = gate(['--dir', dir]);
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, '');
+  assert.ok(readFileSync(join(dir, 'trace.txt'), 'utf8') === '12', '步骤应按配置顺序执行');
+  assert.match(result.stdout, /\[passed\] first 第一步 \(exit=0\)/);
+  assert.match(result.stdout, /\[passed\] second 第二步 \(exit=0\)/);
+  assert.ok(
+    result.stdout.indexOf('[passed] first') < result.stdout.indexOf('[passed] second'),
+    '输出顺序应与配置顺序一致',
+  );
+  assert.match(result.stdout, /共 2 步：passed 2、failed 0、skipped 0/);
+  assert.match(result.stdout, /门禁通过/);
+
+  const reportPath = join(dir, DEFAULT_REPORT);
+  assert.ok(existsSync(reportPath));
+  const report = readJson<Report>(reportPath);
+  assert.equal(report.ok, true);
+  assert.deepEqual(
+    report.steps.map((step) => step.status),
+    ['passed', 'passed'],
+  );
+  assert.deepEqual(
+    report.steps.map((step) => step.id),
+    ['first', 'second'],
+  );
+  for (const step of report.steps) {
+    assert.equal(step.exitCode, 0);
+    assert.equal(typeof step.durationMs, 'number');
+    assert.ok(step.durationMs >= 0);
+    assert.equal(step.stdoutTail, '');
+    assert.equal(step.stderrTail, '');
+  }
+  assert.equal(report.steps[0]?.name, '第一步');
+  assert.equal(report.steps[0]?.command, `node -e "require('node:fs').appendFileSync('trace.txt', '1')"`);
+});
+
+test('J6 gate 失败即停：exit 1，后续 skipped 不执行，报告含 exitCode 与输出尾部', () => {
+  const dir = tempDir();
+  writeConfig(dir, {
+    steps: [
+      {
+        id: 'first',
+        name: '第一步',
+        command: `node -e "require('node:fs').appendFileSync('trace.txt', '1')"`,
+      },
+      {
+        id: 'second',
+        name: '第二步',
+        command: `node -e "require('node:fs').appendFileSync('trace.txt', '2'); process.stdout.write('OUT'); process.stderr.write('ERR'); process.exit(1)"`,
+      },
+      {
+        id: 'third',
+        name: '第三步',
+        command: `node -e "require('node:fs').appendFileSync('trace.txt', '3')"`,
+      },
+    ],
+  });
+
+  const result = gate(['--dir', dir]);
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr, '', '门禁失败不是用法错误，不应写 stderr');
+  assert.equal(readFileSync(join(dir, 'trace.txt'), 'utf8'), '12', '失败后的步骤不得执行');
+  assert.match(result.stdout, /\[passed\] first 第一步 \(exit=0\)/);
+  assert.match(result.stdout, /\[failed\] second 第二步 \(exit=1\)/);
+  assert.match(result.stdout, /\[skipped\] third 第三步 \(exit=-\)/);
+  assert.match(result.stdout, /共 3 步：passed 1、failed 1、skipped 1/);
+  assert.match(result.stdout, /门禁失败/);
+
+  const report = readJson<Report>(join(dir, DEFAULT_REPORT));
+  assert.equal(report.ok, false);
+  assert.deepEqual(
+    report.steps.map((step) => step.status),
+    ['passed', 'failed', 'skipped'],
+  );
+  const failed = report.steps[1];
+  assert.equal(failed?.id, 'second');
+  assert.equal(failed?.exitCode, 1);
+  assert.match(failed?.stdoutTail ?? '', /OUT/);
+  assert.match(failed?.stderrTail ?? '', /ERR/);
+  const skipped = report.steps[2];
+  assert.equal(skipped?.exitCode, null);
+  assert.equal(skipped?.durationMs, 0);
+  assert.equal(skipped?.stdoutTail, '');
+  assert.equal(skipped?.stderrTail, '');
+});
+
+test('J7 配置错误：缺文件/坏 JSON/空 steps/坏字段 → exit 2，无堆栈', () => {
+  const missingDir = tempDir();
+  const missing = gate(['--dir', missingDir]);
+  assert.equal(missing.status, 2);
+  assert.equal(missing.stdout, '');
+  assert.match(missing.stderr, /gate\.json/);
+  assert.match(missing.stderr, /修法/);
+  assertNoStack(missing);
+
+  const badJsonDir = tempDir();
+  writeFileSync(join(badJsonDir, 'gate.json'), '{ 坏 JSON', 'utf8');
+  const badJson = gate(['--dir', badJsonDir]);
+  assert.equal(badJson.status, 2);
+  assert.match(badJson.stderr, /JSON/);
+  assertNoStack(badJson);
+
+  const emptyDir = tempDir();
+  writeConfig(emptyDir, { steps: [] });
+  const empty = gate(['--dir', emptyDir]);
+  assert.equal(empty.status, 2);
+  assert.match(empty.stderr, /steps/);
+  assertNoStack(empty);
+
+  const badCases: unknown[] = [
+    {},
+    { steps: '不是数组' },
+    { steps: [{ id: 'a', name: '甲' }] },
+    { steps: [{ id: '', name: '甲', command: 'node -e "process.exit(0)"' }] },
+    { steps: [{ id: 'a', name: '', command: 'node -e "process.exit(0)"' }] },
+    { steps: [{ id: 'a', name: '甲', command: '   ' }] },
+    { steps: [{ id: 'a', name: '甲', command: 'node -e "process.exit(0)"', timeoutMs: 0 }] },
+    { steps: [{ id: 'a', name: '甲', command: 'node -e "process.exit(0)"', timeoutMs: '100' }] },
+    { steps: [{ id: 'a', name: '甲', command: 'node -e "process.exit(0)"', timeoutMs: 1.5 }] },
+  ];
+  for (const config of badCases) {
+    const dir = tempDir();
+    writeConfig(dir, config);
+    const result = gate(['--dir', dir]);
+    assert.equal(result.status, 2, `配置 ${JSON.stringify(config)} 应退出 2`);
+    assert.notEqual(result.stderr, '');
+    assertNoStack(result);
+  }
+
+  const configAsDir = tempDir();
+  mkdirSync(join(configAsDir, 'gate.json'));
+  const asDir = gate(['--dir', configAsDir]);
+  assert.equal(asDir.status, 2);
+  assert.match(asDir.stderr, /目录|文件/);
+  assertNoStack(asDir);
+
+  const usageDir = tempDir();
+  for (const args of [
+    ['--dir', join(usageDir, '不存在')],
+    ['--dir=', '--json'],
+    ['--config=', '--json'],
+    ['--report=', '--json'],
+    ['--nope'],
+    ['多余'],
+  ]) {
+    const result = gate(args);
+    assert.equal(result.status, 2, `参数 ${JSON.stringify(args)} 应退出 2`);
+    assert.notEqual(result.stderr, '');
+    assertNoStack(result);
+  }
+});
+
+test('自定义 --config 与 --report：报告写到指定文件（父目录按需创建）', () => {
+  const base = tempDir();
+  const project = join(base, 'project');
+  mkdirSync(join(project, 'docs/engineering'), { recursive: true });
+  const config = join(base, 'custom-gate.json');
+  writeJson(config, {
+    steps: [{ id: 'ok', name: '通过', command: 'node -e "process.exit(0)"' }],
+  });
+  const report = join(base, 'reports', 'nested', 'gate.json');
+
+  const result = gate(['--dir', project, '--config', config, '--report', report]);
+  assert.equal(result.status, 0);
+  assert.ok(existsSync(report));
+  const parsed = readJson<Report>(report);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.steps[0]?.id, 'ok');
+  assert.equal(existsSync(join(project, DEFAULT_REPORT)), false, '自定义 --report 不应再写默认位置');
+});
+
+test('--json：stdout 只输出一个报告 JSON，失败时也写报告并退出 1', () => {
+  const dir = tempDir();
+  writeConfig(dir, {
+    steps: [
+      { id: 'pass', name: '通过', command: 'node -e "process.exit(0)"' },
+      { id: 'fail', name: '失败', command: 'node -e "process.exit(3)"' },
+    ],
+  });
+
+  const result = gate(['--dir', dir, '--json']);
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr, '');
+  assert.doesNotThrow(() => JSON.parse(result.stdout));
+  assert.equal(result.stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一行');
+  const parsed = JSON.parse(result.stdout) as Report;
+  assert.equal(parsed.ok, false);
+  assert.deepEqual(
+    parsed.steps.map((step) => step.id),
+    ['pass', 'fail'],
+  );
+  assert.deepEqual(
+    parsed.steps.map((step) => step.status),
+    ['passed', 'failed'],
+  );
+  assert.equal(readJson<Report>(join(dir, DEFAULT_REPORT)).ok, false);
+});
+
+test('stdout/stderr 尾部截断到各 4000 字符', () => {
+  const dir = tempDir();
+  writeConfig(dir, {
+    steps: [
+      {
+        id: 'noisy',
+        name: '长输出',
+        command: `node -e "process.stdout.write('A'.repeat(5000) + 'END'); process.stderr.write('B'.repeat(5000) + 'ERR')"`,
+      },
+    ],
+  });
+
+  const result = gate(['--dir', dir, '--json']);
+  assert.equal(result.status, 0);
+  const report = JSON.parse(result.stdout) as Report;
+  const step = report.steps[0];
+  assert.equal(step?.stdoutTail.length, 4000);
+  assert.ok(step?.stdoutTail.endsWith('END'));
+  assert.equal(step?.stderrTail.length, 4000);
+  assert.ok(step?.stderrTail.endsWith('ERR'));
+});
+
+test('步骤超时：按 timeoutMs 终止并计为失败，后续 skipped', () => {
+  const dir = tempDir();
+  writeConfig(dir, {
+    steps: [
+      {
+        id: 'slow',
+        name: '慢命令',
+        command: 'node -e "setTimeout(() => {}, 5000)"',
+        timeoutMs: 200,
+      },
+      { id: 'never', name: '不会执行', command: 'node -e "process.exit(0)"' },
+    ],
+  });
+
+  const result = gate(['--dir', dir, '--json']);
+  assert.equal(result.status, 1);
+  const report = JSON.parse(result.stdout) as Report;
+  assert.equal(report.ok, false);
+  assert.equal(report.steps[0]?.status, 'failed');
+  assert.equal(report.steps[0]?.exitCode, null);
+  assert.equal(report.steps[1]?.status, 'skipped');
+  assert.match(report.steps[0]?.stderrTail ?? '', /超时|timed out/i);
+});
+
+test('报告写入失败：exit 2、无堆栈，路径指向 --report', () => {
+  const dir = tempDir();
+  writeConfig(dir, {
+    steps: [{ id: 'ok', name: '通过', command: 'node -e "process.exit(0)"' }],
+  });
+  const reportAsDir = join(dir, 'report-as-dir');
+  mkdirSync(reportAsDir);
+
+  const result = gate(['--dir', dir, '--report', reportAsDir]);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /报告/);
+  assert.match(result.stderr, new RegExp(reportAsDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assertNoStack(result);
+});
+
+test('帮助文本包含 gate 用法', () => {
+  const result = run(['help']);
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /flow gate \[--config=<gate\.json>\]/);
+  assert.match(result.stdout, /门禁/);
+});

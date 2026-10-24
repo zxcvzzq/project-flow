@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.8 · 2026-10-25 · 状态：**当前唯一设计入口**
+> 版本：v0.9 · 2026-10-25 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,9 +13,9 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 七个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson），200 条测试；`score` 已适配启动包度量基准 **v1.1**（等级/封顶/N/A/覆盖率）；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `360f1f5`） |
-| **下一步** | 启动包 V4.5（角色卡/回执模板）、快照升级到 v1.1、CR-11、`handoff`/`gate`/`evidence` |
-| **三个风险** | 仓库快照仍 v1.0（活启动包 v1.1 未提交）、角色卡/模板仍在 V4.5 backlog、`bin`/`npm ci` 未做安装态验证 |
+| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），227 条测试；`score` 已适配度量基准 **v1.1**；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `3edc9e8`） |
+| **下一步** | P2（`ledger` ID/多项目/DSH 插件）、启动包 V4.5（角色卡/回执模板）、`docs/kit` 快照重同步 |
+| **三个风险** | 快照仍 v1.0、角色卡/模板仍在 V4.5 backlog、`gate` 的 shell/超时与 `evidence` 索引写非原子 |
 
 ---
 
@@ -67,7 +67,7 @@ DSH 插件（交付形态，未开始）
 
 | 文件 | 行数 | 作用 |
 |---|---|---|
-| `src/cli.ts` | 690 | 参数解析、命令分发、退出码 |
+| `src/cli.ts` | 981 | 参数解析、命令分发、退出码 |
 | `src/commands/scaffold.ts` | 105 | 铺目录、写 `.flow.json`、生成 README |
 | `src/commands/index.ts` | 62 | 扫一级目录、生成两列索引表 |
 | `src/commands/check-return.ts` | 241 | 读任务包/回执、注入文件事实 |
@@ -75,11 +75,14 @@ DSH 插件（交付形态，未开始）
 | `src/commands/brief.ts` | 273 | 任务包/角色卡读取、`--out` |
 | `src/commands/score.ts` | 236 | 证据/标准读取、默认标准路径 |
 | `src/commands/lesson.ts` | 382 | add/list/promote 编排 |
-| `src/core/*.ts` | 2903 | 纯函数：config/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson |
+| `src/commands/handoff.ts` | 341 | git/项目事实、`--out` |
+| `src/commands/gate.ts` | 265 | 配置执行、失败即停、报告 |
+| `src/commands/evidence.ts` | 331 | 复制、sha256、索引 |
+| `src/core/*.ts` | 3470 | 纯函数：config/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
 | `src/kit.ts` | 28 | 启动包路径、版本读取 |
-| `tests/*.test.ts` | 3875 | 200 条用例 |
+| `tests/*.test.ts` | 7557 | 227 条用例 |
 
-### 2.2 测试覆盖（200 条）
+### 2.2 测试覆盖（227 条）
 
 函数级（5 条）：
 
@@ -114,6 +117,7 @@ P0C（130 条）：
 - **brief 29**：任务包解析/渲染、确定性、经验 top-3、角色卡、`--out`/`--force`；
 - **score 57**：标准解析（v1.1 四种等级写法、区间连续、小数封顶；v1.0 兼容）、16 维计算、N/A 与未验证/覆盖率、封顶、等级边界、坏证据；
 - **lesson 30**：「本次发现」六字段、去重/ID、`list --json`、`promote`、`--out`。
+- **P1 27**：handoff 9（事实/未验证/非 git/`--out`/`--json`）、gate 9（全过/失败即停/配置错误/报告）、evidence 9（add/同名/force/日期/索引损坏）。
 
 **仍没有覆盖**：CR-03/CR-10（留人抽样）、git diff 模式、安装态（`npm link`/`pack`）、Windows/Linux、并发写台账。
 
@@ -123,7 +127,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），已推送 `f807d5d`；当前待推单笔含 P0C 批次与 v1.1 适配；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 200/200 全绿；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 227/227 全绿；
 - `docs/kit/`：启动包**只读快照**仍是 **v1.0**（`7ddbbda`，76 个文件，带 `SNAPSHOT.sha256`）；活启动包已到 **度量基准 v1.1**（未提交），快照待启动包提交后整体重同步；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -236,9 +240,9 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 | `doctor` | ✅ v0.1 | 配置、启动包版本、目录约定、索引自检 | 0 / 1 / 2 |
 | `score` | ✅ v0.1 | 只算 16 维加权与封顶 | 0 / 1 / 2 |
 | `lesson` | ✅ v0.1 | 经验反馈、收录与晋级提案 | 0 / 1 / 2 |
-| `handoff` | P1 | 交接文件的事实部分 | 0 / 2 |
-| `gate` | P1 | 门禁编排（不实现检查） | 透传 |
-| `evidence` | P1 | 证据归位、登记 sha256 | 0 / 2 |
+| `handoff` | ✅ v0.1 | 交接文件的事实部分 | 0 / 2 |
+| `gate` | ✅ v0.1 | 门禁编排（不实现检查） | 0 / 1 / 2 |
+| `evidence` | ✅ v0.1 | 证据归位、登记 sha256 | 0 / 1 / 2 |
 
 ### 5.1 `scaffold`（已实现）
 
@@ -300,11 +304,33 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 台账：`docs/engineering/ledger/经验台账.md`；ID `L-001` 递增；内容哈希 = 触发信号+结论+证据 的 sha256 前 12 位；收录日期只取回执 `last_verified`。
 - 不做：不自动晋级、不合并同主题、不并发加锁。
 
-### 5.8 其余命令（P1/P2 概要）
+### 5.8 `handoff`（v0.1 已实现）
 
-- `handoff`：取分支、HEAD、领先/落后、未推笔数、最近闸门结果、未验证项；**不写“下一步做什么”**。
-- `gate`：按项目配置执行步骤，前置条件、顺序、失败即停、每步留输出与退出码；不实现具体检查。
-- `evidence`：建目录、命名（`<主题>-<日期>.<ext>`）、登记 sha256 与来源命令。
+- 输入：`--dir`（默认 cwd）、`--out`（已存在需 `--force`）、`--gate-report`（默认 `<dir>/docs/engineering/evidence/gate-latest.json`）、`--json`。
+- 事实：分支/HEAD/最近提交、origin 与 ahead/behind、工作区改动数、`.flow.json` 的 project/kit 版本、最近闸门（passed/failed/步骤数/失败步骤）、未验证项（扫 `交付-*.md` 的 `## 未验证`，实质内容才列）。
+- 输出：Markdown 事实各节 + `## 判断（留空）` + `## 下一步（留空）`；**不写建议**。
+- 非 git / git 读取失败 → exit 2；坏闸门报告只记 unreadable/invalid，不阻断。
+
+### 5.9 `gate`（v0.1 已实现）
+
+- 输入：`--config`（默认 `<dir>/gate.json`）、`--dir`、`--report`（默认 `docs/engineering/evidence/gate-latest.json`）、`--json`。
+- 配置：`steps[]`，每步 `id/name/command` 必填，`timeoutMs` 可选（默认 120s）。
+- 执行：按顺序 `spawnSync`（shell，cwd=项目根），捕获 stdout/stderr 尾部，失败即停，后续 `skipped`。
+- 报告：`{ok, steps:[{id,name,command,status,exitCode,durationMs,stdoutTail,stderrTail}]}`。
+- 退出码：0 全过 / 1 有失败 / 2 配置或读写错误。
+- 安全：命令来自本地配置，视为可信；不联网、不重试、不自动修。
+
+### 5.10 `evidence`（v0.1 已实现）
+
+- `evidence add --from --topic [--date] [--command] [--dir] [--force] [--json]`：复制源文件到 `docs/engineering/evidence/<topic>-<date>.<ext>`，计算 sha256/size，更新 `index.json`。
+- `evidence list [--dir] [--json]`：按 name 升序输出。
+- 同名默认 exit 1（`--force` 覆盖并替换索引条目）；日期严格 `YYYY-MM-DD`；无扩展名源 → 2。
+- 索引：数组 `{name,sha256,size,source,command?,date}`；损坏 → exit 2。
+
+### 5.11 其余（P2 概要）
+
+- `ledger`：缺陷/风险 ID 分配与状态机校验。
+- 多项目索引、DSH 插件（复用命令，不重写逻辑）。
 
 ---
 
@@ -437,6 +463,38 @@ verified_against: 3a07dbe
 
 见 §4.3。规则 ID 形如 `CR-01`，与 §7 一一对应。
 
+### 6.7 门禁报告（`gate` 输出）
+
+默认 `docs/engineering/evidence/gate-latest.json`：
+
+```jsonc
+{
+  "ok": false,
+  "steps": [
+    { "id": "check", "name": "类型检查 + 全部测试", "command": "npm run check",
+      "status": "failed", "exitCode": 1, "durationMs": 1234,
+      "stdoutTail": "…", "stderrTail": "…" }
+  ]
+}
+```
+
+- `status`：`passed` / `failed` / `skipped`；`exitCode` 被信号/超时终止时为 `null`。
+- stdout/stderr 只留尾部（4000 字符）；`handoff` 读这份报告作为“最近闸门”。
+
+### 6.8 证据索引（`evidence` 输出）
+
+`docs/engineering/evidence/index.json` 是数组，按 `name` 升序：
+
+```jsonc
+[
+  { "name": "生产日志-2026-10-25.log", "sha256": "…64 位…", "size": 12345,
+    "source": "/tmp/prod.log", "command": "journalctl -u api", "date": "2026-10-25" }
+]
+```
+
+- 同名证据默认拒绝；`--force` 覆盖文件并替换同 name 条目（不产生重复）。
+- 索引损坏 → exit 2，不回落空数组。
+
 ---
 
 ## 7. `check-return` 规则清单
@@ -550,6 +608,9 @@ verified_against: 3a07dbe
 3. `brief` 不校验启动包版本；角色卡仍缺，真实运行只告警。
 4. 回执模板与 `check-return` 不同步：P0A 旧记录缺 `## 变更文件` / `## 本次发现`，新格式尚未进启动包模板。
 5. `docs/kit` 快照仍是 v1.0，活启动包已到度量基准 v1.1（未提交）；快照要等启动包提交后整体重同步，期间 `brief`/`doctor` 读到的版本信息仍是 v4.4。
+6. `gate` 用 `shell: true` 执行配置命令，超时只保证主进程被终止，子进程树可能残留；命令来自本地配置，视为可信。
+7. `evidence` 的复制与索引写不是原子操作：复制成功而索引写失败会留下文件；并发 add 可能后写覆盖。
+8. `handoff` 未覆盖 detached HEAD、worktree/submodule、空仓库等 git 边界，失败时按 exit 2 处理。
 
 ---
 
@@ -560,7 +621,7 @@ verified_against: 3a07dbe
 | **P0-a 地基** | ✅ 2026-10-24 完成：类型检查、engines、bin、两个静默 bug、命令级测试 | 无 |
 | **P0-b `check-return`** | ✅ 2026-10-24 完成：8 条规则 + `--json`（完成时 52 条测试）；2026-10-25 增 CR-11 → 9 条；CR-03/CR-10 留人抽样 | — |
 | **P0-c 工具链** | ✅ 2026-10-24 完成：`doctor`、`brief`、`score`、`lesson`；`score` 已适配度量基准 v1.1（200 条测试） | — |
-| **P1** | `handoff`、`gate`、`evidence` | 门禁脚本格式、V4.5 模板 |
+| **P1** | ✅ 2026-10-25 完成：`handoff`、`gate`、`evidence`（227 条测试）；项目自己的 `gate.json` 已跑通 | — |
 | **P2** | `ledger`（ID 分配）、多项目、DSH 插件 | P1 稳定 |
 
 **关键依赖**：启动包 V4.5（`08-角色卡/` + `00-核心规范/回执与证据规范.md` + 模板两栏）仍不存在。工具侧已支持外部角色卡与经验候选；没有 V4.5 时 `brief` 只告警、不阻断。CR-11 与模板升级需等 V4.5。
@@ -626,3 +687,4 @@ verified_against: 3a07dbe
 | 2026-10-24 | v0.6 | P0-c 完成：`doctor`/`brief`/`score`/`lesson`（182 条测试）；score 等级区间校验、lesson 经验闭环；批次审查记录入库 |
 | 2026-10-25 | v0.7 | 适配启动包度量基准 v1.1：等级表四种写法、封顶 67.9（D）、未取整判级、N/A 不再 1/3 整维不评、未验证/覆盖率/暂定（197 条测试）；快照仍 v1.0 待重同步 |
 | 2026-10-25 | v0.8 | `check-return` 增加 CR-11（回执必须写“本次发现”，没有写“无”）；规则 9 条，200 条测试 |
+| 2026-10-25 | v0.9 | P1 完成：`handoff`（交接事实）、`gate`（门禁编排 + 报告）、`evidence`（归位 + sha256 + 索引）；227 条测试；项目 `gate.json` 已跑通 |

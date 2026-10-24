@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {
+      "id": "check",
+      "name": "类型检查 + 全部测试",
+      "command": "npm run check",
+      "timeoutMs": 180000
+    }
+  ]
+}

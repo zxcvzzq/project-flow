@@ -32,6 +32,19 @@ import {
   promoteLesson,
 } from './commands/lesson.ts';
 import { LessonContentError } from './core/lesson.ts';
+import {
+  HandoffInputError,
+  generateHandoff,
+} from './commands/handoff.ts';
+import { GateInputError, runGate } from './commands/gate.ts';
+import { renderGateHuman } from './core/gate.ts';
+import {
+  EvidenceConflictError,
+  EvidenceInputError,
+  addEvidence,
+  listEvidence,
+} from './commands/evidence.ts';
+import { renderEvidenceLine } from './core/evidence.ts';
 
 const VERSION = '0.0.1';
 
@@ -54,6 +67,14 @@ const LESSON_LIST_USAGE =
 const LESSON_PROMOTE_USAGE =
   '用法：flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]';
 const LESSON_USAGE = `${LESSON_ADD_USAGE}\n${LESSON_LIST_USAGE}\n${LESSON_PROMOTE_USAGE}`;
+const HANDOFF_USAGE =
+  '用法：flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]';
+const GATE_USAGE =
+  '用法：flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]';
+const EVIDENCE_ADD_USAGE =
+  '用法：flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]';
+const EVIDENCE_LIST_USAGE = '用法：flow evidence list [--dir=<项目目录>] [--json]';
+const EVIDENCE_USAGE = `${EVIDENCE_ADD_USAGE}\n${EVIDENCE_LIST_USAGE}`;
 
 const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的命令行
 
@@ -67,6 +88,10 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>]
   flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--json]
   flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]
+  flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]
+  flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]
+  flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
+  flow evidence list [--dir=<项目目录>] [--json]
   flow help | version
 
 说明：
@@ -92,6 +117,16 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             promote 生成 E1_EVIDENCED / GLOBAL / PROPOSED 提案；--out 已存在需 --force。
             台账默认 <--dir>/docs/engineering/ledger/经验台账.md；--from/--ledger/--out 相对当前目录。
             退出 0（成功/无新增）/1（缺节、缺字段、重复、ID 不存在）/2（用法、读取、坏台账）。
+  handoff   从 git 与项目文件取交接事实，生成 Markdown；判断与下一步只留标题、不写建议。
+            --dir 默认当前目录；--out 写文件（已存在需 --force），否则写 stdout。
+            --gate-report 默认 <--dir>/docs/engineering/evidence/gate-latest.json。
+            --json 只输出事实对象；非 git 仓库或 git 读取失败退出 2。
+  gate      读 gate.json，按顺序执行本地命令；失败即停，后续记 skipped，并写报告。
+            --config 默认 <--dir>/gate.json；--report 默认 <--dir>/docs/engineering/evidence/gate-latest.json。
+            --json 只输出报告 JSON；退出 0（全过）/1（有失败）/2（配置、读取或写入错误）。
+  evidence  把证据文件复制到 docs/engineering/evidence/，按 <主题>-<日期>.<ext> 命名并登记 sha256。
+            add 同名已存在退出 1（--force 覆盖并更新索引）；list 按 name 升序输出。
+            日期缺省本机当天；主题中的空白与斜杠替换为 -；--json 时 stdout 只输出 JSON。
 
 参数：
   --kit 支持 --kit=路径 与 --kit 路径 两种写法；--exclude 可重复。
@@ -629,6 +664,245 @@ function runLesson(argv: string[]): number {
   return 2;
 }
 
+function reportHandoffInputError(error: HandoffInputError): number {
+  console.error(`handoff：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function runHandoff(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string' },
+      out: { type: 'string' },
+      force: { type: 'boolean' },
+      'gate-report': { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', HANDOFF_USAGE);
+  if (values.out === '') fail('--out 需要一个非空文件路径。', HANDOFF_USAGE);
+  if (values['gate-report'] === '') {
+    fail('--gate-report 需要一个非空文件路径。', HANDOFF_USAGE);
+  }
+  if (values.force === true && values.out === undefined) {
+    fail('--force 只能配合 --out 使用：没有 --out 时交接内容写 stdout。', HANDOFF_USAGE);
+  }
+
+  let result: ReturnType<typeof generateHandoff>;
+  try {
+    result = generateHandoff({
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(values.out !== undefined ? { outPath: values.out } : {}),
+      ...(values['gate-report'] !== undefined ? { gateReportPath: values['gate-report'] } : {}),
+      force: values.force === true,
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof HandoffInputError) return reportHandoffInputError(error);
+    // 兜底：未预期异常也不打印堆栈。
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`handoff：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；handoff 只读 git 与项目文件，只在 --out 时写文件。');
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(result.facts)}\n`);
+  } else if (result.outPath !== undefined) {
+    console.log(
+      `已写入 ${result.outPath}（交接事实：未验证 ${result.facts.unverified.length} 项；判断与下一步留空）。`,
+    );
+  } else {
+    process.stdout.write(result.markdown);
+  }
+  return 0;
+}
+
+function reportGateInputError(error: GateInputError): number {
+  console.error(`gate：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function runGateCommand(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      config: { type: 'string' },
+      dir: { type: 'string' },
+      report: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.config === '') fail('--config 需要一个非空文件路径。', GATE_USAGE);
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', GATE_USAGE);
+  if (values.report === '') fail('--report 需要一个非空文件路径。', GATE_USAGE);
+
+  let result: ReturnType<typeof runGate>;
+  try {
+    result = runGate({
+      ...(values.config !== undefined ? { configPath: values.config } : {}),
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(values.report !== undefined ? { reportPath: values.report } : {}),
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof GateInputError) return reportGateInputError(error);
+    // 兜底：未预期异常也不打印堆栈。
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`gate：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；gate 不自动修、不重试。');
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(result.report)}\n`);
+  } else {
+    for (const line of renderGateHuman(result.report)) console.log(line);
+  }
+  return result.report.ok ? 0 : 1;
+}
+
+function reportEvidenceInputError(error: EvidenceInputError): number {
+  console.error(`evidence：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function reportEvidenceConflictError(error: EvidenceConflictError): number {
+  console.error(`evidence：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 1;
+}
+
+function reportEvidenceInternalError(error: unknown): number {
+  // 兜底：未预期异常也不打印堆栈。
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`evidence：内部错误：${message}`);
+  console.error('修法：请把这段输出反馈给维护者；add 失败时索引不会更新。');
+  return 2;
+}
+
+function runEvidenceAdd(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      from: { type: 'string' },
+      topic: { type: 'string' },
+      date: { type: 'string' },
+      command: { type: 'string' },
+      dir: { type: 'string' },
+      force: { type: 'boolean' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  const fromPath = values.from;
+  if (fromPath === undefined) fail('缺少 --from（证据源文件路径）。', EVIDENCE_ADD_USAGE);
+  if (fromPath === '') fail('--from 需要一个非空路径。', EVIDENCE_ADD_USAGE);
+
+  const topic = values.topic;
+  if (topic === undefined) fail('缺少 --topic（证据主题）。', EVIDENCE_ADD_USAGE);
+  if (topic === '') fail('--topic 需要一个非空主题。', EVIDENCE_ADD_USAGE);
+
+  if (values.date === '') fail('--date 需要 YYYY-MM-DD；不传则取本机当天。', EVIDENCE_ADD_USAGE);
+  if (values.command === '') {
+    fail('--command 需要一个非空命令说明；不传则不登记命令。', EVIDENCE_ADD_USAGE);
+  }
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', EVIDENCE_ADD_USAGE);
+
+  let result: ReturnType<typeof addEvidence>;
+  try {
+    result = addEvidence({
+      fromPath,
+      topic,
+      ...(values.date !== undefined ? { date: values.date } : {}),
+      ...(values.command !== undefined ? { command: values.command } : {}),
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      force: values.force === true,
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof EvidenceConflictError) return reportEvidenceConflictError(error);
+    if (error instanceof EvidenceInputError) return reportEvidenceInputError(error);
+    return reportEvidenceInternalError(error);
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(result.entry)}\n`);
+  } else {
+    console.log(
+      `已登记 ${result.entry.name}（sha256 ${result.entry.sha256.slice(0, 8)}…，${result.entry.size} 字节）`,
+    );
+  }
+  return 0;
+}
+
+function runEvidenceList(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', EVIDENCE_LIST_USAGE);
+
+  let result: ReturnType<typeof listEvidence>;
+  try {
+    result = listEvidence({
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof EvidenceInputError) return reportEvidenceInputError(error);
+    return reportEvidenceInternalError(error);
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(result.entries)}\n`);
+  } else if (result.entries.length === 0) {
+    console.log('证据为空');
+  } else {
+    for (const entry of result.entries) console.log(renderEvidenceLine(entry));
+  }
+  return 0;
+}
+
+function runEvidence(argv: string[]): number {
+  const [subcommand, ...rest] = argv;
+  switch (subcommand) {
+    case 'add':
+      return runEvidenceAdd(rest);
+    case 'list':
+      return runEvidenceList(rest);
+    case undefined:
+      fail('缺少 evidence 子命令（add / list）。', EVIDENCE_USAGE);
+      break;
+    default:
+      fail(`未知 evidence 子命令：${subcommand}`, EVIDENCE_USAGE);
+      break;
+  }
+  return 2;
+}
+
 function main(): number {
   const [command, ...rest] = process.argv.slice(2);
   try {
@@ -647,6 +921,12 @@ function main(): number {
         return runScore(rest);
       case 'lesson':
         return runLesson(rest);
+      case 'handoff':
+        return runHandoff(rest);
+      case 'gate':
+        return runGateCommand(rest);
+      case 'evidence':
+        return runEvidence(rest);
       case 'version':
       case '--version':
         console.log(VERSION);
@@ -683,7 +963,17 @@ function main(): number {
                         : rest[0] === 'promote'
                           ? LESSON_PROMOTE_USAGE
                           : LESSON_USAGE
-                    : USAGE;
+                    : command === 'handoff'
+                      ? HANDOFF_USAGE
+                      : command === 'gate'
+                        ? GATE_USAGE
+                        : command === 'evidence'
+                          ? rest[0] === 'add'
+                            ? EVIDENCE_ADD_USAGE
+                            : rest[0] === 'list'
+                              ? EVIDENCE_LIST_USAGE
+                              : EVIDENCE_USAGE
+                          : USAGE;
     fail(error.message, usage);
   }
 }

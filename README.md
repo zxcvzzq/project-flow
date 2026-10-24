@@ -41,6 +41,16 @@ node src/cli.ts score --evidence=<证据.json> [--standard=<标准.md>] [--json]
 node src/cli.ts lesson add --from=<交付.md> [--dir=<项目目录>]
 node src/cli.ts lesson list [--dir=<项目目录>] [--json]
 node src/cli.ts lesson promote --id=<L-001> [--out=<提案.md>]
+
+# 交接事实（判断与下一步留空）
+node src/cli.ts handoff [--dir=<项目目录>] [--out=<文件>] [--gate-report=<文件>] [--json]
+
+# 门禁编排（读 gate.json；失败即停，写报告）
+node src/cli.ts gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]
+
+# 证据归位（复制 + sha256 + 索引）与列表
+node src/cli.ts evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="…"] [--json]
+node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 ```
 
 技术栈：Node **≥24** 直接跑 `.ts`，**零运行时依赖**，无构建；测试用 `node:test`。
@@ -48,11 +58,12 @@ node src/cli.ts lesson promote --id=<L-001> [--out=<提案.md>]
 
 ## 状态
 
-- ✅ 七个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准）、`lesson`（200 条测试）
+- ✅ 十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准）、`lesson`、`handoff`、`gate`、`evidence`（227 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：9 条形式检查（CR-11 要求写「本次发现」）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
-- ⏳ 下一步：启动包 V4.5（角色卡/回执模板两栏）、CR-11、`handoff`/`gate`/`evidence`
+- ✅ P1（2026-10-25）：交接事实、门禁编排、证据归位；项目自己的 `gate.json` 已跑通
+- ⏳ 下一步：启动包 V4.5（角色卡/回执模板两栏）、快照重同步、P2（ledger/多项目/插件）
 
 ## 经验闭环
 
