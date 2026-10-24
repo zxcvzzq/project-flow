@@ -81,18 +81,19 @@ test('S1b v1.1 等级表：表头“总分（未取整）”被跳过，四种�
   );
 });
 
-test('S1c 启动包 docs/kit 快照（v1.0）仍可解析：真实文档结构兼容', () => {
+test('S1c 启动包 docs/kit 快照（v1.1）仍可解析：真实文档结构兼容', () => {
   const path = join(ROOT, 'docs/kit/07-基准/基准-软件工程质量标准-v1.0.md');
   const standard = parseStandard(readFileSync(path, 'utf8'));
 
-  assert.equal(standard.version, 'v1.0');
-  assert.equal(standard.capValue, 69);
+  assert.equal(standard.version, 'v1.1');
+  assert.equal(standard.capValue, 67.9);
   assert.equal(standard.dimensions.length, 16);
   assert.equal(
     standard.dimensions.reduce((sum, dimension) => sum + dimension.weight, 0),
     100,
   );
   assert.equal(gradeFor(standard, 95), 'A+');
+  assert.equal(gradeFor(standard, 67.9), 'D');
 });
 
 test('S2 v1.0 旧格式回归：95—100 / < 68 / **A+ 满分档** / 整数封顶 69 仍可解析', () => {

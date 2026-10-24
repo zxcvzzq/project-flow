@@ -6,11 +6,11 @@
 | | |
 |---|---|
 | 源 | `/Applications/My_everything/dsh/多Agent动态并行工程启动包` |
-| 版本 | v4.4（见 `版本说明.md`） |
-| git | `7ddbbda`（`git describe`：`v4.4-2026-10-24-4-g7ddbbda`），复制时工作区干净 |
-| 复制时间 | 2026-10-24 21:19 CST |
-| 文件数 | 76 |
-| 体积 | 452 KB |
+| 版本 | v4.4（内容含**度量基准 v1.1**；见 `版本说明.md`、`07-基准/修订记录-v1.1-2026-10-24.md`） |
+| git | `6840c51`（`git describe`：`v4.4-2026-10-24-5-g6840c51`），复制时工作区干净 |
+| 复制时间 | 2026-10-25 07:22 CST |
+| 文件数 | 77 |
+| 体积 | 484 KB |
 | 未复制 | `.git/`、`.DS_Store`、`__pycache__/`、`*.pyc`、`node_modules/`、`.codegraph/` |
 | 校验 | 在本目录执行 `shasum -a 256 -c SNAPSHOT.sha256` |
 
