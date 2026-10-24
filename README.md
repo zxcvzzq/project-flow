@@ -18,7 +18,7 @@
 
 ```bash
 # 铺项目骨架（记录启动包版本；不覆盖已有文件）
-node src/cli.ts scaffold <目标目录> --name=<项目名> [--kit=<启动包路径>] [--force]
+node src/cli.ts scaffold <目标目录> --name=<项目名> [--kit <启动包路径>] [--force]
 
 # 生成「文件 + 标题」索引
 node src/cli.ts index <目录>                       # 打印
@@ -26,22 +26,25 @@ node src/cli.ts index <目录> --out=index.md --write  # 写回
 node src/cli.ts index <目录> --out=index.md --check  # 不一致退出 1
 ```
 
-技术栈：Node 24 直接跑 `.ts`，**零运行时依赖**，无构建；测试用 `node:test`。
+技术栈：Node **≥24** 直接跑 `.ts`，**零运行时依赖**，无构建；测试用 `node:test`。
+开发依赖只有 `typescript` 与 `@types/node`。`npm run check` = 类型检查 + 全部测试。
 
 ## 状态
 
-- ✅ `scaffold`、`index`（5 条测试）
-- ⏳ 下一步（顺序待拍板）：补地基（类型检查、CLI 契约）→ `check-return` / `brief`
+- ✅ `scaffold`、`index`（12 条测试）
+- ✅ P0-a 地基（2026-10-24）：类型检查（`tsc --noEmit`）、CLI 参数解析、两个静默 bug、CLI 命令级测试
+- ⏳ 下一步（顺序待拍板）：`check-return` / `brief`
 - 顺序与待拍板项见设计文档 §12
 
-## 已知问题（待修）
+## 已修复（2026-10-24）
 
-- `index <目录> --check` 不带 `--out` 时**静默通过**（退出 0）；
-- `--kit <路径>` 的空格写法会被忽略（目前只认 `--kit=<路径>`），工具会静默回落默认启动包；
-- 没有类型检查、没有 Git 仓库。
+- `index <目录> --check` 不带 `--out` 不再静默通过——退出 2 并指出缺什么；
+- `--kit <路径>` 的空格写法生效；非法路径不再静默回落默认启动包；
+- 已接入 `tsc --noEmit`，CLI 非法参数统一退出 2 且不打印堆栈。
 
 ## 测试
 
 ```bash
-node --test tests/*.test.ts
+npm run check                    # 类型检查 + 全部测试
+node --test tests/*.test.ts      # 只跑测试
 ```
