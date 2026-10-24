@@ -73,9 +73,10 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   scaffold  铺目录、写 .flow.json（记录启动包路径与版本）、生成 README；不复制规则正文。
   index     扫一级目录的 Markdown，生成「文件 + 标题」索引表。
             --write 写回 --out；--check 发现不一致时退出 1（给门禁用）。
-  check-return  按任务契约校验交付记录（只查形式），退出 0/1/2。
+  check-return  按任务契约校验交付记录（只查形式），共 9 条规则，退出 0/1/2。
             --json 时 stdout 只输出一个 JSON 对象；--repo 为 file:line 的解析根（默认当前目录）。
             CR-03（证据分级）、CR-10（建议与结论分离）不在 v0.1，留给人抽样。
+            CR-11 已加入：要求回执写 ## 本次发现（没有发现就写“无”）。
   brief     按任务包 JSON 生成可复现的 Markdown 任务书，注入角色卡与经验 top-3。
             --role-card 缺省时按 role 到启动包 08-角色卡/ 查找，读不到只警告“无角色卡”。
             --out 写文件（已存在需 --force），否则写 stdout；同一输入两次输出逐字一致。

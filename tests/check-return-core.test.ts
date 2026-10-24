@@ -25,6 +25,7 @@ interface ReceiptParts {
   changedFiles?: string;
   evidence?: string;
   unverified?: string | null;
+  discovery?: string | null;
   experience?: string | null;
 }
 
@@ -36,6 +37,7 @@ function receiptText(parts: ReceiptParts = {}): string {
     changedFiles = '- `a.md`\n',
     evidence = '先红：`exit 1`；后绿：`exit 0`。判据 K1 通过。\n',
     unverified = '无。\n',
+    discovery = '无。\n',
     experience = '无新增经验/知识/规则。\n',
   } = parts;
 
@@ -43,6 +45,7 @@ function receiptText(parts: ReceiptParts = {}): string {
     `## 变更文件\n\n${changedFiles}`,
     `## 验证证据\n\n${evidence}`,
     unverified === null ? '' : `## 未验证\n\n${unverified}`,
+    discovery === null ? '' : `## 本次发现\n\n${discovery}`,
     experience === null ? '' : `## 经验系统交付检查\n\n${experience}`,
   ].filter((block) => block !== '');
 
@@ -77,7 +80,7 @@ function rules(findings: Finding[]): string[] {
   return findings.map((finding) => finding.rule);
 }
 
-test('合格回执：8 条规则零 finding', () => {
+test('合格回执：9 条规则零 finding', () => {
   assert.deepEqual(runChecks(receiptText()), []);
 });
 
@@ -264,4 +267,29 @@ test('CR-09：经验节缺失或为空报错，“无新增”算非空', () => 
   assert.deepEqual(rules(runChecks(receiptText({ experience: null }))), ['CR-09']);
   assert.deepEqual(rules(runChecks(receiptText({ experience: '\n' }))), ['CR-09']);
   assert.deepEqual(runChecks(receiptText({ experience: '无新增经验/知识/规则。\n' })), []);
+});
+
+test('CR-11：缺节/空节报错；“无”“无新增…”与正常发现通过', () => {
+  const missing = runChecks(receiptText({ discovery: null }));
+  assert.deepEqual(rules(missing), ['CR-11']);
+  assert.match(missing[0]?.message ?? '', /缺少 ## 本次发现 节/);
+
+  const empty = runChecks(receiptText({ discovery: '' }));
+  assert.deepEqual(rules(empty), ['CR-11']);
+  assert.match(empty[0]?.message ?? '', /## 本次发现 节为空/);
+
+  assert.deepEqual(rules(runChecks(receiptText({ discovery: '  \n\n' }))), ['CR-11']);
+
+  // “无”也是显式回答，不能当成空节。
+  assert.deepEqual(runChecks(receiptText({ discovery: '无\n' })), []);
+  assert.deepEqual(runChecks(receiptText({ discovery: '无新增\n' })), []);
+  assert.deepEqual(runChecks(receiptText({ discovery: '无新增经验/知识/规则。\n' })), []);
+  assert.deepEqual(
+    runChecks(receiptText({ discovery: '- 触发信号：缺节不会被发现。\n- 结论：新增 CR-11。\n' })),
+    [],
+  );
+
+  // 标题按包含匹配：带后缀的“本次发现”也算该节。
+  const suffixed = receiptText().replace('## 本次发现\n', '## 本次发现与建议\n');
+  assert.deepEqual(runChecks(suffixed), []);
 });

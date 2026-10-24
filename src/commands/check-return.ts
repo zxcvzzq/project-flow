@@ -160,7 +160,7 @@ function assertRepo(repoInput: string): string {
 }
 
 /**
- * 读取任务包与回执、执行 8 条检查。
+ * 读取任务包与回执、执行 9 条检查。
  * 退出码映射留给 CLI：0 无 error / 1 有 error / 2 输入问题（本函数抛错）。
  */
 export function checkReturn(options: CheckReturnOptions): CheckReturnData {

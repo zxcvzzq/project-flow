@@ -48,9 +48,9 @@ node src/cli.ts lesson promote --id=<L-001> [--out=<提案.md>]
 
 ## 状态
 
-- ✅ 七个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准）、`lesson`（197 条测试）
+- ✅ 七个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准）、`lesson`（200 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
-- ✅ P0-b `check-return` v0.1：8 条形式检查；CR-03/CR-10 留人抽样
+- ✅ P0-b `check-return` v0.1：9 条形式检查（CR-11 要求写「本次发现」）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
 - ⏳ 下一步：启动包 V4.5（角色卡/回执模板两栏）、CR-11、`handoff`/`gate`/`evidence`
 

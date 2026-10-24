@@ -36,7 +36,17 @@ function stackLines(text: string): string[] {
   return text.split('\n').filter((line) => /^\s+at\s+/.test(line));
 }
 
-const IMPLEMENTED_RULES = ['CR-01', 'CR-02', 'CR-04', 'CR-05', 'CR-06', 'CR-07', 'CR-08', 'CR-09'];
+const IMPLEMENTED_RULES = [
+  'CR-01',
+  'CR-02',
+  'CR-04',
+  'CR-05',
+  'CR-06',
+  'CR-07',
+  'CR-08',
+  'CR-09',
+  'CR-11',
+];
 
 const BAD_CASES: Array<{ dir: string; rule: string; token: string }> = [
   { dir: 'bad-01', rule: 'CR-01', token: 'status' },
@@ -47,6 +57,8 @@ const BAD_CASES: Array<{ dir: string; rule: string; token: string }> = [
   { dir: 'bad-06', rule: 'CR-07', token: 'DONE' },
   { dir: 'bad-07', rule: 'CR-08', token: '施工子 Agent C' },
   { dir: 'bad-08', rule: 'CR-09', token: '经验系统交付检查' },
+  { dir: 'bad-09', rule: 'CR-11', token: '本次发现' },
+  { dir: 'bad-10', rule: 'CR-11', token: '为空' },
 ];
 
 test('B1 好夹具：退出 0，errors=0，无 [error] 行', () => {
@@ -59,7 +71,7 @@ test('B1 好夹具：退出 0，errors=0，无 [error] 行', () => {
 });
 
 for (const { dir, rule, token } of BAD_CASES) {
-  test(`B2—B9 ${dir}：退出 1，只命中 ${rule}`, () => {
+  test(`B2—B11 ${dir}：退出 1，只命中 ${rule}`, () => {
     const result = run(fixtureArgs(dir));
 
     assert.equal(result.status, 1, `stderr：${result.stderr}`);
@@ -264,6 +276,10 @@ verified_against: d1a0b98
 
 无。
 
+## 本次发现
+
+无。
+
 ## 经验系统交付检查
 
 无新增经验/知识/规则。
@@ -311,6 +327,10 @@ verified_against: d1a0b98
 证据：\`a.md:${refLine}\`。
 
 ## 未验证
+
+无。
+
+## 本次发现
 
 无。
 
@@ -372,11 +392,13 @@ test('F2 符号链接放行：仓库内链接指向仓库内文件 → 通过', 
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-test('帮助文本列出 check-return，并注明 CR-03/CR-10 留给人抽样', () => {
+test('帮助文本列出 check-return，注明 9 条规则、CR-11，以及 CR-03/CR-10 留给人抽样', () => {
   const result = run(['help']);
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /check-return/);
+  assert.match(result.stdout, /9 条/);
+  assert.match(result.stdout, /CR-11/);
   assert.match(result.stdout, /CR-03/);
   assert.match(result.stdout, /CR-10/);
   assert.match(result.stdout, /留给人抽样/);

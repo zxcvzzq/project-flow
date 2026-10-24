@@ -1,5 +1,5 @@
 /**
- * check-return v0.1 的 8 条形式检查（CR-01/02/04/05/06/07/08/09）。
+ * check-return v0.1 的 9 条形式检查（CR-01/02/04/05/06/07/08/09/11）。
  * 每条都是 `(context) => Finding[]` 的纯函数：不读文件、不打印、不退出；
  * 文件事实由命令层通过 `fileFact` 注入。
  */
@@ -45,6 +45,7 @@ export const IMPLEMENTED_RULE_IDS = [
   'CR-07',
   'CR-08',
   'CR-09',
+  'CR-11',
 ] as const;
 
 const DONE_LIKE_STATUSES = new Set(['DONE', 'ACCEPTED', 'MERGED']);
@@ -375,6 +376,38 @@ export function checkExperienceSection(context: CheckContext): Finding[] {
   ];
 }
 
+/**
+ * CR-11：`## 本次发现` 节存在且非空；没有发现就显式写“无”。
+ * “无”/“无新增…”与正常发现一样都是非空回答，所以这里只拦缺节与空节。
+ */
+export function checkDiscoverySection(context: CheckContext): Finding[] {
+  const section = findReceiptSection(context.receipt, '本次发现');
+  if (section === undefined) {
+    return [
+      error(
+        context,
+        'CR-11',
+        '缺少 ## 本次发现 节',
+        '补 ## 本次发现 节；没有发现就写“无”',
+      ),
+    ];
+  }
+
+  if (section.content.trim() === '') {
+    return [
+      error(
+        context,
+        'CR-11',
+        '## 本次发现 节为空',
+        '在节内写本次发现；没有发现就写“无”',
+        section.startLine,
+      ),
+    ];
+  }
+
+  return [];
+}
+
 /** 按规则编号顺序执行；输出稳定，便于 diff。 */
 export function checkAll(context: CheckContext): Finding[] {
   return [
@@ -386,5 +419,6 @@ export function checkAll(context: CheckContext): Finding[] {
     ...checkUnverifiedStatus(context),
     ...checkReviewerIndependence(context),
     ...checkExperienceSection(context),
+    ...checkDiscoverySection(context),
   ];
 }

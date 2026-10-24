@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.7 · 2026-10-25 · 状态：**当前唯一设计入口**
+> 版本：v0.8 · 2026-10-25 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 七个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson），197 条测试；`score` 已适配启动包度量基准 **v1.1**（等级/封顶/N/A/覆盖率）；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `f807d5d`） |
+| **现在到哪** | 七个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson），200 条测试；`score` 已适配启动包度量基准 **v1.1**（等级/封顶/N/A/覆盖率）；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `360f1f5`） |
 | **下一步** | 启动包 V4.5（角色卡/回执模板）、快照升级到 v1.1、CR-11、`handoff`/`gate`/`evidence` |
 | **三个风险** | 仓库快照仍 v1.0（活启动包 v1.1 未提交）、角色卡/模板仍在 V4.5 backlog、`bin`/`npm ci` 未做安装态验证 |
 
@@ -77,9 +77,9 @@ DSH 插件（交付形态，未开始）
 | `src/commands/lesson.ts` | 382 | add/list/promote 编排 |
 | `src/core/*.ts` | 2903 | 纯函数：config/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson |
 | `src/kit.ts` | 28 | 启动包路径、版本读取 |
-| `tests/*.test.ts` | 3825 | 197 条用例 |
+| `tests/*.test.ts` | 3875 | 200 条用例 |
 
-### 2.2 测试覆盖（197 条）
+### 2.2 测试覆盖（200 条）
 
 函数级（5 条）：
 
@@ -99,10 +99,11 @@ DSH 插件（交付形态，未开始）
 - C6 有效 `--kit=<路径>` → 0，目录创建；
 - C7 `--write` 后 `--check` → 0。
 
-check-return（40 条：23 CLI + 17 核心规则）：
+check-return（43 条：26 CLI + 17 核心规则）：
 
-- 8 条规则各一个负向夹具，且 bad 夹具只命中对应规则；
+- 9 条规则各一个负向夹具，且 bad 夹具只命中对应规则；
 - 三条绕过回归：绿前红后 → CR-06、`DONE（…）` → CR-07、仓库外符号链接 → CR-05；
+- CR-11：缺 `## 本次发现` / 空节 → error，“无/无新增…” → 通过；
 - glob 边界（`*` 不跨 `/`、`**` 跨目录、`?` 单字符）；
 - 输入错误（缺参、坏 JSON、无 front matter、坏 `--repo`、多余位置参数）→ 退出 2 且无堆栈；
 - `--json` 形状与退出码。
@@ -122,7 +123,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），已推送 `f807d5d`；当前待推单笔含 P0C 批次与 v1.1 适配；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 197/197 全绿；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 200/200 全绿；
 - `docs/kit/`：启动包**只读快照**仍是 **v1.0**（`7ddbbda`，76 个文件，带 `SNAPSHOT.sha256`）；活启动包已到 **度量基准 v1.1**（未提交），快照待启动包提交后整体重同步；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -257,7 +258,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 ### 5.3 `check-return`（v0.1 已实现）
 
 - 输入：`--task=<任务包.json>` + `--receipt=<交付.md>` + 可选 `--repo`（file:line 的解析根，默认 cwd）+ `--json`。
-- 检查：CR-01/02/04/05/06/07/08/09（见 §7）；CR-03/CR-10 留人抽样。
+- 检查：CR-01/02/04/05/06/07/08/09/11（见 §7）；CR-03/CR-10 留人抽样。
 - 事实来源：**声明模式**——回执 `## 变更文件` 的反引号路径；git diff 模式未实现。
 - 输出：人类可读一行一条 + 汇总；`--json` 输出 `{ok, summary, findings}`。
 - 退出码：0 无 error / 1 有 error / 2 用法、读取、JSON 或 front matter 解析失败。
@@ -452,10 +453,11 @@ verified_against: 3a07dbe
 | CR-08 | `reviewer ≠ implementer`（L3） | 独立审查 | ✅ | 同一子 agent 自查 |
 | CR-09 | 「适用经验」非空，“无命中”也算填了 | D8 | ✅ | 空栏 |
 | CR-10 | 建议与结论分开 | D3 | 半 | 建议写进结论列 |
+| CR-11 | 回执必须写「本次发现」；没有就写“无” | D8 | ✅ | 缺节/空节 |
 
 “半”= 结构可查、内容需人抽样。**机器先拦形式，主审只查结论成立不成立。**
 
-**v0.1 实现状态**：CR-01/02/04/05/06/07/08/09 已实现（`src/core/rules.ts`）；CR-03/CR-10 未实现，留人抽样。CR-06 只验证“先红后绿/exit 1 在 exit 0 之前”的形式，不证明红是真的；CR-07 只按 status 首个 token 判断。
+**v0.1 实现状态**：CR-01/02/04/05/06/07/08/09/11 已实现（`src/core/rules.ts`）；CR-03/CR-10 未实现，留人抽样。CR-06 只验证“先红后绿/exit 1 在 exit 0 之前”的形式，不证明红是真的；CR-07 只按 status 首个 token 判断；CR-11 只要求非空，“无”也算回答。
 
 ---
 
@@ -529,7 +531,7 @@ verified_against: 3a07dbe
 1. **类型检查**：✅ 已接入（§3.2），`npm run check` 全绿；
 2. **CLI 骨架**：✅ `parseArgs` + 标志校验 + `--json` + 命令级测试已接入；仍缺统一的 `FlowError`（当前用命令层错误类代替）；
 3. **配置与启动包契约**：✅ `.flow.json` 已由 `doctor`/`brief`/`score` 读取；❌ 启动包路径仍硬编码、版本仍解析 Markdown 标题，`kit.json` 清单未做；
-4. **命令级测试**：✅ 总计 182 条（含 CLI、规则、标准解析与命令层）。
+4. **命令级测试**：✅ 总计 200 条（含 CLI、规则、标准解析与命令层）。
 
 ### 10.3 修复顺序
 
@@ -556,8 +558,8 @@ verified_against: 3a07dbe
 | 阶段 | 内容 | 前置 |
 |---|---|---|
 | **P0-a 地基** | ✅ 2026-10-24 完成：类型检查、engines、bin、两个静默 bug、命令级测试 | 无 |
-| **P0-b `check-return`** | ✅ 2026-10-24 完成：8 条规则 + `--json`（完成时 52 条测试）；CR-03/CR-10 留人抽样 | — |
-| **P0-c 工具链** | ✅ 2026-10-24 完成：`doctor`、`brief`、`score`、`lesson`；`score` 已适配度量基准 v1.1（197 条测试） | — |
+| **P0-b `check-return`** | ✅ 2026-10-24 完成：8 条规则 + `--json`（完成时 52 条测试）；2026-10-25 增 CR-11 → 9 条；CR-03/CR-10 留人抽样 | — |
+| **P0-c 工具链** | ✅ 2026-10-24 完成：`doctor`、`brief`、`score`、`lesson`；`score` 已适配度量基准 v1.1（200 条测试） | — |
 | **P1** | `handoff`、`gate`、`evidence` | 门禁脚本格式、V4.5 模板 |
 | **P2** | `ledger`（ID 分配）、多项目、DSH 插件 | P1 稳定 |
 
@@ -577,7 +579,7 @@ verified_against: 3a07dbe
 | Q6 | 任务包格式/字段 | 已定：JSON + Markdown（`brief`/`check-return` 已实现，字段见 §6.2） | — |
 | Q7 | ~~`check-return` 在非 Git 项目怎么取 diff~~ | 已定：v0.1 用声明模式（`## 变更文件`）；git 模式未实现 | — |
 | Q8 | 任务包存放位置 | `docs/engineering/tasks/<id>.task.json`，与现有 md 任务单并存 | 待确认 |
-| Q9 | 是否加 CR-11（回执必须写“本次发现”） | 加：会改全部 check-return 夹具；不加：靠 `lesson add` 把门 | 建议下一批加 |
+| Q9 | ~~是否加 CR-11（回执必须写“本次发现”）~~ | 已定：2026-10-25 加，check-return 9 条规则 | — |
 | Q10 | ~~标准封顶 69 的等级~~ | 已由 v1.1 解决：封顶 67.9（D）；`score` 按 v1.1 输出 | — |
 
 ---
@@ -623,3 +625,4 @@ verified_against: 3a07dbe
 | 2026-10-24 | v0.5 | P0-b 完成：`check-return` v0.1（8 条形式规则 + `--json` + 52 条测试）；复核堵住 3 个绕过（顺序、符号链接、`DONE（…）`）；首推 `d1a0b98` |
 | 2026-10-24 | v0.6 | P0-c 完成：`doctor`/`brief`/`score`/`lesson`（182 条测试）；score 等级区间校验、lesson 经验闭环；批次审查记录入库 |
 | 2026-10-25 | v0.7 | 适配启动包度量基准 v1.1：等级表四种写法、封顶 67.9（D）、未取整判级、N/A 不再 1/3 整维不评、未验证/覆盖率/暂定（197 条测试）；快照仍 v1.0 待重同步 |
+| 2026-10-25 | v0.8 | `check-return` 增加 CR-11（回执必须写“本次发现”，没有写“无”）；规则 9 条，200 条测试 |
