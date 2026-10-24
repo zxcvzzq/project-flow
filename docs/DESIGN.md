@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.10 · 2026-10-25 · 状态：**当前唯一设计入口**
+> 版本：v0.14 · 2026-10-25 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -14,7 +14,7 @@
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
 | **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），310 条测试；`check-return` 支持实际 diff；`score` 分母来自审计清单；`lesson suggest` 可按角色/路径/标签检索候选；`gate` 报告绑定 HEAD；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `21b1798`） |
-| **下一步** | **P0 评审修复三项**（任务包单一模型 / score 分母来自标准 / gate 报告绑定 HEAD）→ P1 评审项 → P2（`ledger`/多项目/DSH 插件）、启动包 V4.5（角色卡/回执模板）、`docs/kit` 快照重同步 |
+| **下一步** | P2 契约收口（RV-11/13/15/18 已写入 §17；插件前冻结 JSON/错误契约）、启动包 V4.5（角色卡/回执模板）、`docs/kit` 快照重同步；`ledger`/多项目/插件暂缓 |
 | **三个风险** | ① 任务包有两套模型，`brief` 与 `check-return` 不能贯通；② `score` 分母自证，少填条目可放大分数；③ 规则版本只有警告、无内容哈希，旧标准可能套新语义 |
 
 ---
@@ -655,7 +655,7 @@ verified_against: 3a07dbe
 | **P0-c 工具链** | ✅ 2026-10-24：`doctor`/`brief`/`score`/`lesson`；`score` 适配度量基准 v1.1 | — |
 | **P0-d 评审修复** | ✅ **P0-1 任务包单一模型**、**P0-2 评分分母来自清单**、**P0-3 门禁报告绑定 HEAD** 全部完成 | — |
 | **P1 评审项** | 进行中：RV-04 证据覆盖率 ✅、RV-05 版本/内容哈希 ✅、RV-09 原子写/锁 ✅、RV-10 git diff 对照 ✅、RV-16 路径/安装 ✅、RV-17 真实全流程 ✅；待做 RV-06 模板同步（外部）、RV-08 gate 说明收口 | P0-d |
-| **P2 评审项** | 进行中：RV-14 经验检索 ✅（lesson suggest）；待做 RV-11 机器可读规则、RV-13 抽样、RV-15 JSON 契约、RV-18 指标；`ledger`/多项目/DSH 插件 | P1 |
+| **P2 评审项** | ✅ RV-14 经验检索（lesson suggest）；RV-11/13/15/18 契约与流程已写入 §17；`ledger`/多项目/DSH 插件暂缓（见 §17.5） | P1 |
 
 **关键依赖**：
 - 启动包 v1.1 仍是**未提交工作区**（`7ddbbda` + v1.1 改动）；`docs/kit` 快照仍 v1.0。P0-2 的分母来源（审计清单 v1.1 共 187 条）在活启动包里已就绪，快照待重同步。
@@ -784,3 +784,50 @@ verified_against: 3a07dbe
 | 2026-10-25 | v0.11 | P0 三项完成；P1 RV-04 覆盖率/证据指针、RV-05 版本哈希、RV-09 原子写/锁、RV-16 显式启动包路径完成；289 条测试 |
 | 2026-10-25 | v0.12 | P1 RV-10 实际 diff 对照（CR-12）与 RV-17 全流程案例完成；296 条测试 |
 | 2026-10-25 | v0.13 | P2 RV-14 经验检索完成（lesson suggest：角色/路径/标签 + 命中原因）；310 条测试 |
+| 2026-10-25 | v0.14 | P2 RV-11/13/15/18 契约与流程写入 §17；ledger/多项目/插件明确暂缓；10 条命令、310 条测试 |
+
+---
+
+## 17. P2 契约与流程（2026-10-25）
+
+> P2 的代码项已做 RV-14；RV-11/13/15/18 是契约/流程，先写死口径，避免插件开发前再漂移；`ledger`/多项目/插件暂不无 spec 开工。
+
+### 17.1 RV-11 规则单一来源
+
+- 当前规则实现集中在 `src/core/rules.ts`；`IMPLEMENTED_RULE_IDS` 是工具**声明**的支持范围（CR-01/02/04/05/06/07/08/09/11/12）。
+- 规划：启动包提供机器可读 `rules.json`（规则 ID、标题、依据、版本）；工具只声明「支持 project-flow.rules/v1」，不把规则正文抄进代码。
+- 在清单就绪前，`doctor` 不校验规则清单；`check-return` 帮助里的规则数以 `IMPLEMENTED_RULE_IDS` 为准。
+
+### 17.2 RV-13 人工复核抽样
+
+| 风险/级别 | 最低人工复核 | 说明 |
+|---|---|---|
+| L1 | 每批 1 条 | 可由主会话抽 |
+| L2 | 每批至少 2 条或 20% | 取较大者 |
+| L3 / R1 / R6 / S1 / S2 | **必审，不得只靠机器** | 高风险结论必须有人签字 |
+| CR-03 / CR-10 | 必审 | 机器只判结构 |
+
+抽样记录至少写：审查人、证据、适用代码版本（`verified_against` 或 HEAD）、结论、日期。未记录 = 未复核。
+
+### 17.3 RV-15 JSON 输出/错误契约（冻结前状态）
+
+- 现状：所有 `--json` 成功时 stdout 只输出一个 JSON 对象/数组；错误写 stderr + 退出码，不混入 stdout。
+- 已冻结的部分：
+  - 退出码：0 成功 / 1 校验失败 / 2 用法、读取、解析失败；
+  - `check-return --json`：`{ok, summary, findings}`；
+  - `score --json`：`ScoreReport`（含 `standardHash`/`checklistHash`/`coverage`/`provisional`/`unverified`）；
+  - `gate --json`：`GateReport`（含 `head`/`worktreeHash`/`configHash`/`standardVersion`/`kitVersion`/`ranAt`）；
+  - `handoff --json`：事实对象（含 gate `applicability`）；
+  - `lesson list/suggest --json`、`evidence list --json`：数组/带 `entries` 的对象。
+- **未冻结**：`schemaVersion` 字段、错误 JSON（当前错误只走 stderr）、各命令 `--json` 的向后兼容策略。插件开发前必须补这三项；在此之前不承诺跨版本兼容。
+
+### 17.4 RV-18 成效指标
+
+- 固定计时起止：从「主会话收到任务」到「任务书可开工」= 开工耗时；从「子 agent 交付」到「主会话验收结论」= 验收耗时。
+- 每次记录：人工耗时、返工次数、漏检数（验收后发现的）、被工具拦下的问题数。
+- 基线未采集；连续 3 个项目后再谈“≤10 分钟”是否成立。禁止只报测试数量当成效。
+
+### 17.5 暂不启动
+
+- `ledger`（缺陷/风险 ID 与状态机）：字段、ID 前缀、状态图未定；等有真实使用场景再定。
+- 多项目索引、DSH 插件：按 RV-01 建议，先验证单项目闭环；插件前先完成 17.3 的契约冻结。
