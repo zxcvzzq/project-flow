@@ -42,6 +42,7 @@ node src/cli.ts score --evidence=<证据.json> [--standard=<标准.md>] [--check
 node src/cli.ts lesson add --from=<交付.md> [--dir=<项目目录>]
 node src/cli.ts lesson list [--dir=<项目目录>] [--json]
 node src/cli.ts lesson promote --id=<L-001> [--out=<提案.md>]
+node src/cli.ts lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--json]
 
 # 交接事实（判断与下一步留空）
 node src/cli.ts handoff [--dir=<项目目录>] [--out=<文件>] [--gate-report=<文件>] [--json]
@@ -59,18 +60,19 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`、`handoff`、`gate`（报告绑定 HEAD）、`evidence`（296 条测试）
+- ✅ 十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索）、`handoff`、`gate`（报告绑定 HEAD）、`evidence`（310 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
 - ✅ P1（2026-10-25）：交接事实、门禁编排、证据归位；项目自己的 `gate.json` 已跑通
 - ✅ P0-d 评审修复：任务包单一模型、评分分母来自清单、门禁报告绑定 HEAD
-- 🔄 P1 评审项：证据覆盖率/版本哈希/原子写/显式启动包路径/git diff 对照/真实全流程已完成；剩模板同步（等启动包）与 gate 说明收口
+- ✅ P1 工具侧：证据覆盖率/版本哈希/原子写/显式启动包路径/git diff 对照/真实全流程
+- 🔄 P2：经验检索（lesson suggest）已完成；剩机器可读规则、抽样、JSON 契约、指标、ledger/多项目/插件
 - ⏳ 下一步：启动包 V4.5（角色卡/回执模板两栏）、快照重同步、P2（ledger/多项目/插件）
 
 ## 经验闭环
 
-现场发现（交付记录 `## 本次发现`）→ `lesson add` 收进项目台账 → `lesson promote` 生成启动包晋级提案（不自动写启动包）→ 下一次任务的 `brief` 注入候选（由主会话做增删）。
+现场发现（交付记录 `## 本次发现`）→ `lesson add` 收进项目台账 → `lesson suggest` 按角色/路径/标签给候选 → `lesson promote` 生成启动包晋级提案（不自动写启动包）→ 下一次任务的 `brief` 注入候选（由主会话做增删）。
 
 ## 已修复（2026-10-24）
 

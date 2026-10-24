@@ -30,8 +30,9 @@ import {
   addLesson,
   listLessons,
   promoteLesson,
+  suggestLessons,
 } from './commands/lesson.ts';
-import { LessonContentError } from './core/lesson.ts';
+import { LessonContentError, suggestQueryWords } from './core/lesson.ts';
 import {
   HandoffInputError,
   generateHandoff,
@@ -66,7 +67,9 @@ const LESSON_LIST_USAGE =
   '用法：flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--json]';
 const LESSON_PROMOTE_USAGE =
   '用法：flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]';
-const LESSON_USAGE = `${LESSON_ADD_USAGE}\n${LESSON_LIST_USAGE}\n${LESSON_PROMOTE_USAGE}`;
+const LESSON_SUGGEST_USAGE =
+  '用法：flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--dir=<项目目录>] [--json]（--role/--path/--tag 至少一个）';
+const LESSON_USAGE = `${LESSON_ADD_USAGE}\n${LESSON_LIST_USAGE}\n${LESSON_PROMOTE_USAGE}\n${LESSON_SUGGEST_USAGE}`;
 const HANDOFF_USAGE =
   '用法：flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]';
 const GATE_USAGE =
@@ -88,6 +91,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>]
   flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--json]
   flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]
+  flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--dir=<项目目录>] [--json]
   flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]
   flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]
   flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
@@ -132,8 +136,11 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             add 从 --from 回执收六字段；内容为无/无新增/无新增经验时退出 0 不写；重复内容哈希退出 1。
             list 按 ID 升序输出；--json 输出 [{id,status,conclusion,source,date,hash}]。
             promote 生成 E1_EVIDENCED / GLOBAL / PROPOSED 提案；--out 已存在需 --force。
+            suggest 按 role/path/tag 检索候选并输出命中原因；只读，不自动采用、不改台账与启动包。
+            --role/--path/--tag 至少一个；--limit 默认 3（正整数）；无命中退出 0 输出“无命中”。
+            --json 输出 {entries:[{id,conclusion,scope,hit,score}],limit}；台账缺失视为空。
             台账默认 <--dir>/docs/engineering/ledger/经验台账.md；--from/--ledger/--out 相对当前目录。
-            退出 0（成功/无新增）/1（缺节、缺字段、重复、ID 不存在）/2（用法、读取、坏台账）。
+            退出 0（成功/无新增/无命中）/1（缺节、缺字段、重复、ID 不存在）/2（用法、读取、坏台账）。
   handoff   从 git 与项目文件取交接事实，生成 Markdown；判断与下一步只留标题、不写建议。
             --dir 默认当前目录；--out 写文件（已存在需 --force），否则写 stdout。
             --gate-report 默认 <--dir>/docs/engineering/evidence/gate-latest.json。
@@ -683,6 +690,87 @@ function runLessonPromote(argv: string[]): number {
   return 0;
 }
 
+/** `--limit`：缺省 3；只接受十进制正整数（0、负数、小数、非数字都退出 2）。 */
+function parseSuggestLimit(raw: string | undefined): number {
+  if (raw === undefined) return 3;
+  if (!/^\d+$/.test(raw)) {
+    fail('--limit 必须是正整数（默认 3）；小数或非数字不接受。', LESSON_SUGGEST_USAGE);
+  }
+  const limit = Number(raw);
+  if (!Number.isSafeInteger(limit) || limit <= 0) {
+    fail('--limit 必须是正整数（默认 3）；0 与负数不接受。', LESSON_SUGGEST_USAGE);
+  }
+  return limit;
+}
+
+function runLessonSuggest(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      role: { type: 'string' },
+      path: { type: 'string' },
+      tag: { type: 'string' },
+      limit: { type: 'string' },
+      dir: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.role === '') fail('--role 需要一个非空角色，如 builder。', LESSON_SUGGEST_USAGE);
+  if (values.path === '') fail('--path 需要一个非空路径。', LESSON_SUGGEST_USAGE);
+  if (values.tag === '') fail('--tag 需要一个非空文本。', LESSON_SUGGEST_USAGE);
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', LESSON_SUGGEST_USAGE);
+  if (values.role === undefined && values.path === undefined && values.tag === undefined) {
+    fail('缺少检索条件：--role、--path、--tag 至少给一个。', LESSON_SUGGEST_USAGE);
+  }
+
+  const limit = parseSuggestLimit(values.limit);
+  const query = {
+    ...(values.role !== undefined ? { role: values.role } : {}),
+    ...(values.path !== undefined ? { path: values.path } : {}),
+    ...(values.tag !== undefined ? { tag: values.tag } : {}),
+  };
+  const words = suggestQueryWords(query);
+  if (words.role.length + words.path.length + words.tag.length === 0) {
+    fail(
+      '检索条件为空：--role/--path/--tag 至少给出一个非空检索词。',
+      LESSON_SUGGEST_USAGE,
+    );
+  }
+
+  let result: ReturnType<typeof suggestLessons>;
+  try {
+    result = suggestLessons({
+      query,
+      limit,
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof LessonContentError) return reportLessonContentError(error);
+    if (error instanceof LessonInputError) return reportLessonInputError(error);
+    return reportLessonInternalError(error);
+  }
+
+  // --json 优先：台账缺失/无命中都必须只输出合法 JSON，不混人类文案。
+  if (values.json === true) {
+    process.stdout.write(`${result.json}\n`);
+    return 0;
+  }
+  if (!result.exists) {
+    console.log(`台账为空（${result.ledgerPath} 不存在）`);
+    return 0;
+  }
+  if (result.lines.length === 0) {
+    console.log('无命中');
+    return 0;
+  }
+  for (const line of result.lines) console.log(line);
+  return 0;
+}
+
 function runLesson(argv: string[]): number {
   const [subcommand, ...rest] = argv;
   switch (subcommand) {
@@ -692,8 +780,10 @@ function runLesson(argv: string[]): number {
       return runLessonList(rest);
     case 'promote':
       return runLessonPromote(rest);
+    case 'suggest':
+      return runLessonSuggest(rest);
     case undefined:
-      fail('缺少 lesson 子命令（add / list / promote）。', LESSON_USAGE);
+      fail('缺少 lesson 子命令（add / list / promote / suggest）。', LESSON_USAGE);
       break;
     default:
       fail(`未知 lesson 子命令：${subcommand}`, LESSON_USAGE);
@@ -1000,7 +1090,9 @@ function main(): number {
                         ? LESSON_LIST_USAGE
                         : rest[0] === 'promote'
                           ? LESSON_PROMOTE_USAGE
-                          : LESSON_USAGE
+                          : rest[0] === 'suggest'
+                            ? LESSON_SUGGEST_USAGE
+                            : LESSON_USAGE
                     : command === 'handoff'
                       ? HANDOFF_USAGE
                       : command === 'gate'

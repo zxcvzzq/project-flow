@@ -381,3 +381,183 @@ export function renderPromotionProposal(entry: LessonEntry): string {
     '',
   ].join('\n');
 }
+
+/** `lesson suggest` 的检索条件；至少给一个非空项，由 CLI 校验。 */
+export interface LessonSuggestQuery {
+  role?: string;
+  path?: string;
+  tag?: string;
+}
+
+/** 检索条件拆出的查询词：均已小写、组内去重且保序。 */
+export interface LessonSuggestWords {
+  role: string[];
+  path: string[];
+  tag: string[];
+}
+
+/** 一条经验候选；字段与 `--json` 的 entries 元素逐字一致。 */
+export interface LessonSuggestion {
+  id: string;
+  conclusion: string;
+  scope: string;
+  /** 命中原因，如“路径 src、core；角色 builder”。 */
+  hit: string;
+  score: number;
+}
+
+export interface LessonSuggestJson {
+  entries: LessonSuggestion[];
+  limit: number;
+}
+
+function pushQueryWord(words: string[], raw: string): void {
+  const word = raw.trim().toLowerCase();
+  if (word !== '' && !words.includes(word)) words.push(word);
+}
+
+/**
+ * 查询词（v0.1，简单可解释）：
+ * - role：原词；
+ * - path：按 `/`、`\`、`.` 切分出的非空片段；
+ * - tag：原文 + 按空白/逗号切分；
+ * 全部小写；组内去重保序，组间不去重（同一词计分只算一次）。
+ */
+export function suggestQueryWords(query: LessonSuggestQuery): LessonSuggestWords {
+  const role: string[] = [];
+  if (query.role !== undefined) pushQueryWord(role, query.role);
+
+  const path: string[] = [];
+  for (const part of (query.path ?? '').split(/[\\/.]/)) pushQueryWord(path, part);
+
+  const tag: string[] = [];
+  const rawTag = (query.tag ?? '').trim().toLowerCase();
+  if (rawTag !== '') tag.push(rawTag);
+  for (const part of (query.tag ?? '').split(/[\s,，]+/)) pushQueryWord(tag, part);
+
+  return { role, path, tag };
+}
+
+/** 命中原因分组顺序固定为 路径 → 角色 → 标签（与任务书输出示例一致）。 */
+const SUGGEST_GROUP_LABELS = {
+  path: '路径',
+  role: '角色',
+  tag: '标签',
+} as const;
+
+interface ScoredSuggestion {
+  entry: LessonEntry;
+  score: number;
+  hit: string;
+}
+
+function matchSuggestion(
+  entry: LessonEntry,
+  words: LessonSuggestWords,
+): ScoredSuggestion | undefined {
+  // 只检索已有字段 trigger/scope/conclusion；不把证据、来源、状态算进去。
+  const text = [entry.trigger, entry.scope, entry.conclusion].join('\n').toLowerCase();
+  const matched: LessonSuggestWords = { role: [], path: [], tag: [] };
+  const counted = new Set<string>();
+  let score = 0;
+
+  for (const group of ['path', 'role', 'tag'] as const) {
+    for (const word of words[group]) {
+      if (!text.includes(word)) continue;
+      matched[group].push(word);
+      // 同一个词即使出现在多个分组里，也只给 1 分。
+      if (!counted.has(word)) {
+        counted.add(word);
+        score += 1;
+      }
+    }
+  }
+
+  if (score === 0) return undefined;
+
+  const parts: string[] = [];
+  for (const group of ['path', 'role', 'tag'] as const) {
+    const hits = matched[group];
+    if (hits.length > 0) {
+      parts.push(`${SUGGEST_GROUP_LABELS[group]} ${hits.join('、')}`);
+    }
+  }
+  return { entry, score, hit: parts.join('；') };
+}
+
+/**
+ * 台账 → 候选经验：词出现即 1 分，同词只记一次。
+ * 按 score 降序、数字 ID 升序；取前 limit（只读，不采用、不改台账）。
+ */
+export function rankLessonSuggestions(
+  entries: readonly LessonEntry[],
+  query: LessonSuggestQuery,
+  limit: number,
+): LessonSuggestion[] {
+  const words = suggestQueryWords(query);
+  const scored: ScoredSuggestion[] = [];
+  for (const entry of entries) {
+    const match = matchSuggestion(entry, words);
+    if (match !== undefined) scored.push(match);
+  }
+  scored.sort((left, right) => right.score - left.score || left.entry.number - right.entry.number);
+  return scored.slice(0, Math.max(0, limit)).map(({ entry, score, hit }) => ({
+    id: entry.id,
+    conclusion: entry.conclusion,
+    scope: entry.scope,
+    hit,
+    score,
+  }));
+}
+
+/** 人类可读两行：`L-002  分数 3  结论` + `  命中：…`。 */
+export function renderLessonSuggestionLines(suggestion: LessonSuggestion): string[] {
+  return [
+    `${suggestion.id}  分数 ${suggestion.score}  ${suggestion.conclusion}`,
+    `  命中：${suggestion.hit}`,
+  ];
+}
+
+/** `lesson suggest --json` 的固定对象：entries 与 limit。 */
+export function lessonSuggestJson(
+  suggestions: readonly LessonSuggestion[],
+  limit: number,
+): LessonSuggestJson {
+  return {
+    entries: suggestions.map((suggestion) => ({
+      id: suggestion.id,
+      conclusion: suggestion.conclusion,
+      scope: suggestion.scope,
+      hit: suggestion.hit,
+      score: suggestion.score,
+    })),
+    limit,
+  };
+}
+
+/** 台账标题行；手写台账只要还有合法条目，也允许没有标准标题。 */
+const LEDGER_TITLE_LINE = /^#[ \t]+项目经验台账/m;
+
+/**
+ * 只读检索前的台账可用性检查：返回“损坏”原因，正常时 undefined。
+ *
+ * 只拦明显无法解释的台账（垃圾文本、重复 ID、NUL/替换字符）；
+ * 字段级宽松与 list/promote 保持一致，不因缺字段判损坏。
+ */
+export function findLedgerDefect(text: string): string | undefined {
+  const content = text.startsWith('\uFEFF') ? text.slice(1) : text;
+  if (content.includes('\u0000')) return '内容含 NUL 字节，不是文本台账。';
+  if (content.includes('\uFFFD')) return '内容含无法解码的替换字符（编码损坏）。';
+
+  const entries = parseLedger(content);
+  const seen = new Set<number>();
+  for (const entry of entries) {
+    if (seen.has(entry.number)) return `条目 ID 重复：${entry.id}。`;
+    seen.add(entry.number);
+  }
+
+  if (content.trim() !== '' && entries.length === 0 && !LEDGER_TITLE_LINE.test(content)) {
+    return '找不到台账标题「# 项目经验台账」，也没有任何「## L-数字」条目。';
+  }
+  return undefined;
+}

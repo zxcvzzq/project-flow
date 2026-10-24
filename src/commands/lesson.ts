@@ -27,16 +27,24 @@ import {
   LessonContentError,
   appendLessonEntry,
   contentHash,
+  findLedgerDefect,
   ledgerJson,
+  lessonSuggestJson,
   nextLessonId,
   parseLedger,
   parseLessonReceipt,
+  rankLessonSuggestions,
   renderLedgerLine,
   renderLessonEntry,
+  renderLessonSuggestionLines,
   renderPromotionProposal,
   sortLedgerEntries,
 } from '../core/lesson.ts';
-import type { LessonEntry } from '../core/lesson.ts';
+import type {
+  LessonEntry,
+  LessonSuggestQuery,
+  LessonSuggestion,
+} from '../core/lesson.ts';
 
 export class LessonInputError extends Error {
   readonly hint: string;
@@ -130,6 +138,54 @@ function readLedgerText(absolutePath: string): string | undefined {
     throw new LessonInputError(
       `读取台账失败${code === undefined ? '' : `（${code}）`}。`,
       '确认台账可读后重试；本次未写入任何内容。',
+      absolutePath,
+    );
+  }
+}
+
+/**
+ * `suggest` 专用只读读取：严格 UTF-8 解码，坏字节算台账损坏（退出 2），
+ * 不把替换字符当成可检索文本。不存在仍返回 undefined（由调用方输出“台账为空”）。
+ */
+function readLedgerTextStrict(absolutePath: string): string | undefined {
+  let stats: Stats;
+  try {
+    stats = statSync(absolutePath);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return undefined;
+    throw new LessonInputError(
+      '台账无法读取。',
+      '确认台账路径与权限后重试；suggest 只读，不改台账。',
+      absolutePath,
+    );
+  }
+  if (!stats.isFile()) {
+    throw new LessonInputError(
+      '台账不是普通文件。',
+      '台账应是 docs/engineering/ledger/经验台账.md 文件；suggest 只读，不创建或改写任何文件。',
+      absolutePath,
+    );
+  }
+
+  let bytes: Buffer;
+  try {
+    bytes = readFileSync(absolutePath);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    throw new LessonInputError(
+      `读取台账失败${code === undefined ? '' : `（${code}）`}。`,
+      '确认台账可读后重试；suggest 只读，不改台账。',
+      absolutePath,
+    );
+  }
+
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    throw new LessonInputError(
+      '台账损坏：不是有效的 UTF-8 文本。',
+      '用 UTF-8 重新保存台账后重试；suggest 只读，不改台账。',
       absolutePath,
     );
   }
@@ -328,6 +384,64 @@ export function listLessons(options: ListLessonsOptions): ListLessonsResult {
     entries,
     lines: entries.map((entry) => renderLedgerLine(entry)),
     json: JSON.stringify(ledgerJson(entries)),
+  };
+}
+
+export interface SuggestLessonsOptions extends LedgerOptions {
+  /** 至少一个非空检索条件；由 CLI 校验。 */
+  query: LessonSuggestQuery;
+  /** 正整数，由 CLI 校验。 */
+  limit: number;
+}
+
+export interface SuggestLessonsResult {
+  ledgerPath: string;
+  /** 台账文件是否存在；不存在时 suggestions 为空、CLI 输出“台账为空”。 */
+  exists: boolean;
+  suggestions: LessonSuggestion[];
+  /** 人类可读行（每条两行），按分数降序、ID 升序。 */
+  lines: string[];
+  /** `--json` 的 JSON 文本（单行，无缩进）。 */
+  json: string;
+  limit: number;
+}
+
+/**
+ * 只读检索：读台账 → 检查损坏 → 按条件排名 → 取前 limit。
+ * 不采用经验、不改台账、不写启动包；台账缺失不是错误（exit 0）。
+ */
+export function suggestLessons(options: SuggestLessonsOptions): SuggestLessonsResult {
+  const ledgerAbsolute = resolveLedgerPath(options);
+  const existing = readLedgerTextStrict(ledgerAbsolute);
+  if (existing === undefined) {
+    const suggestions: LessonSuggestion[] = [];
+    return {
+      ledgerPath: ledgerAbsolute,
+      exists: false,
+      suggestions,
+      lines: [],
+      json: JSON.stringify(lessonSuggestJson(suggestions, options.limit)),
+      limit: options.limit,
+    };
+  }
+
+  const defect = findLedgerDefect(existing);
+  if (defect !== undefined) {
+    throw new LessonInputError(
+      `台账损坏：${defect}`,
+      '人工修复台账后重试；suggest 只读，不改台账。',
+      ledgerAbsolute,
+    );
+  }
+
+  const suggestions = rankLessonSuggestions(parseLedger(existing), options.query, options.limit);
+  return {
+    ledgerPath: ledgerAbsolute,
+    exists: true,
+    suggestions,
+    lines: suggestions.flatMap((suggestion) => renderLessonSuggestionLines(suggestion)),
+    json: JSON.stringify(lessonSuggestJson(suggestions, options.limit)),
+    limit: options.limit,
   };
 }
 
