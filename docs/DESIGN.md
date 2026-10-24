@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），239 条测试；`score` 已适配度量基准 **v1.1**；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `db175f1`） |
+| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），255 条测试；`score` 已适配度量基准 **v1.1**（分母来自审计清单）；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `0b20adf`） |
 | **下一步** | **P0 评审修复三项**（任务包单一模型 / score 分母来自标准 / gate 报告绑定 HEAD）→ P1 评审项 → P2（`ledger`/多项目/DSH 插件）、启动包 V4.5（角色卡/回执模板）、`docs/kit` 快照重同步 |
 | **三个风险** | ① 任务包有两套模型，`brief` 与 `check-return` 不能贯通；② `score` 分母自证，少填条目可放大分数；③ 规则版本只有警告、无内容哈希，旧标准可能套新语义 |
 
@@ -67,22 +67,22 @@ DSH 插件（交付形态，未开始）
 
 | 文件 | 行数 | 作用 |
 |---|---|---|
-| `src/cli.ts` | 990 | 参数解析、命令分发、退出码 |
+| `src/cli.ts` | 998 | 参数解析、命令分发、退出码 |
 | `src/commands/scaffold.ts` | 105 | 铺目录、写 `.flow.json`、生成 README |
 | `src/commands/index.ts` | 62 | 扫一级目录、生成两列索引表 |
 | `src/commands/check-return.ts` | 253 | 读任务包/回执、注入文件事实 |
 | `src/commands/doctor.ts` | 367 | 配置/启动包/目录/索引自检 |
 | `src/commands/brief.ts` | 275 | 任务包/角色卡读取、`--out` |
-| `src/commands/score.ts` | 236 | 证据/标准读取、默认标准路径 |
+| `src/commands/score.ts` | 296 | 证据/标准/清单读取、默认路径 |
 | `src/commands/lesson.ts` | 382 | add/list/promote 编排 |
 | `src/commands/handoff.ts` | 341 | git/项目事实、`--out` |
 | `src/commands/gate.ts` | 265 | 配置执行、失败即停、报告 |
 | `src/commands/evidence.ts` | 331 | 复制、sha256、索引 |
-| `src/core/*.ts` | 3609 | 纯函数：config/task-package/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
+| `src/core/*.ts` | 3777 | 纯函数：config/task-package/checklist/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
 | `src/kit.ts` | 28 | 启动包路径、版本读取 |
-| `tests/*.test.ts` | 7793 | 239 条用例 |
+| `tests/*.test.ts` | 8151 | 255 条用例 |
 
-### 2.2 测试覆盖（239 条）
+### 2.2 测试覆盖（255 条）
 
 函数级（5 条）：
 
@@ -115,7 +115,7 @@ P0C（130 条）：
 
 - **doctor 29**：`config` 契约 + D1—D6、`--fix`、`--json`、退出码；
 - **brief 29**：任务包解析/渲染、确定性、经验 top-3、角色卡、`--out`/`--force`；
-- **score 57**：标准解析（v1.1 四种等级写法、区间连续、小数封顶；v1.0 兼容）、16 维计算、N/A 与未验证/覆盖率、封顶、等级边界、坏证据；
+- **score 73**：标准解析（v1.1 四种等级写法、区间连续、小数封顶；v1.0 兼容）、清单解析/分母固定、清单外 ID、缺条目、N/A、未验证/覆盖率、封顶、等级边界、坏证据；
 - **lesson 30**：「本次发现」六字段、去重/ID、`list --json`、`promote`、`--out`。
 - **P1 27**：handoff 9（事实/未验证/非 git/`--out`/`--json`）、gate 9（全过/失败即停/配置错误/报告）、evidence 9（add/同名/force/日期/索引损坏）。
 - **P0-1 12**：共享任务包解析 6（扁平/旧嵌套/冲突/类型错误）、命令级 6（同一 task.json 跑 brief + check-return）。
@@ -128,7 +128,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），已推送 `f807d5d`；当前待推单笔含 P0C 批次与 v1.1 适配；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 239/239 全绿；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 255/255 全绿；
 - `docs/kit/`：启动包**只读快照**仍是 **v1.0**（`7ddbbda`，76 个文件，带 `SNAPSHOT.sha256`）；活启动包已到 **度量基准 v1.1**（未提交），快照待启动包提交后整体重同步；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -288,15 +288,17 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 退出码：0 无 fail / 1 有 fail / 2 用法、配置解析、读取错误。
 - 不做：不自动修版本、不自动生成索引。
 
-### 5.6 `score`（v1.1 已适配）
+### 5.6 `score`（v1.1 已适配，分母来自清单）
 
-- 输入：`--evidence=<证据.json>`；`--standard` 可选（默认 `.flow.json` 的 kit 标准）；`--json`。
+- 输入：`--evidence=<证据.json>`；`--standard` 可选（默认 `.flow.json` 的 kit 标准）；`--checklist` 可选（默认 kit 的 `07-基准/基准-软件工程审计清单-v1.0.md`）；`--json`。
 - 标准：从 Markdown 解析版本、16 维权重（和=100）、等级表（v1.1 的 `95 ≤ 分数 ≤ 100` / `88 ≤ 分数 < 95` / `分数 < 68`，必须连续覆盖 0—100）、封顶值（支持小数，如 67.9）；失败 → exit 2，不回落默认。
-- 计算：维度分 = 实得 ÷ (适用条目−N/A) ÷ 4 × 100；N/A 只从分母剔除，**不再按 1/3 自动不评**；只有整维 N/A 才剔除权重；未验证条目按 0 计入分母。
-- 覆盖：`coverage` = 有效证据条目 / 适用条目；有未验证条目 → `provisional=true`，输出清单（条目/原因/补证条件）。
+- 清单：配对审计清单解析 16 维条目 ID 与条数（v1.1 共 187 条）；缺失/坏清单 → exit 2，**不回落证据条数**。
+- 计算：分母 = 清单条数 − 条目 N/A；证据没给的清单条目记 `missing`（0 分、计入分母）；维度分 = 实得 ÷ ((清单条数 − N/A) × 4) × 100；N/A 只从分母剔除；只有整维 N/A 才剔除权重。
+- 证据 ID：必须在清单内；清单外 ID → exit 1。缺条目/显式未验证 → `provisional=true`。
+- 覆盖：`coverage` = 已提供且非 N/A 且非 unverified 的条目 / (清单条数 − 条目 N/A)。
 - 判级：按**未取整**原始总分（封顶后按封顶值）；展示保留 1 位小数。命中 gate → 封顶（v1.1 为 67.9，D）。
-- 退出码：0 成功 / 1 证据非法 / 2 用法、读取、标准解析失败。
-- 兼容：可读 v1.0 旧格式（`95—100`、`< 68`、整数封顶 69），但 N/A 语义统一按 v1.1。
+- 退出码：0 成功 / 1 证据非法（含清单外条目）/ 2 用法、读取、标准/清单解析失败。
+- 兼容：可读 v1.0 旧标准格式与对应清单（`95—100`、`< 68`、整数封顶 69）；N/A 语义统一按 v1.1。
 - 不做：不给条目打分、不判断 gate 是否真的命中。
 
 ### 5.7 `lesson`（v0.1 已实现）
@@ -437,8 +439,10 @@ verified_against: 3a07dbe
 ```
 
 - 每个维度 A—P 必须有至少一个条目，或 `dimensions.<X>.na=true` + 非空理由；两者同时出现 → 非法。
+- 条目键必须是审计清单里存在的 ID（如 `G1`）；清单外 ID → exit 1。
 - 每项三选一：`score`（0—4 整数）、`na:true` + 非空 `reason`、`unverified:true` + 非空 `reason`（`next` 可选）。
-- 未验证条目按 0 分计入分母；`coverage` = 有效证据条目 / 适用条目，`provisional` 标记结论暂定，并输出未验证清单。
+- 清单有、证据没给 → `missing`（0 分、计入分母）；有缺条目或显式未验证 → `provisional=true`。
+- `coverage` = 已提供且非 N/A 且非 unverified / (清单条数 − N/A)；分母固定，不随证据条数缩小。
 - 任一 `gates[].hit=true` → 总分封顶到标准里的值（v1.1 为 67.9，D）；`hitGates` 始终保留。
 
 ### 6.5 经验台账（`lesson` 输出）
@@ -626,7 +630,7 @@ verified_against: 3a07dbe
 | **P0-a 地基** | ✅ 2026-10-24：类型检查、engines、bin、两个静默 bug、命令级测试 | — |
 | **P0-b `check-return`** | ✅ 2026-10-24：9 条规则（含 CR-11）；CR-03/CR-10 留人抽样 | — |
 | **P0-c 工具链** | ✅ 2026-10-24：`doctor`/`brief`/`score`/`lesson`；`score` 适配度量基准 v1.1 | — |
-| **P0-d 评审修复** | 🔄 进行中：**P0-1 任务包单一模型**、**P0-2 评分分母来自标准/清单**、**P0-3 门禁报告绑定 HEAD** | — |
+| **P0-d 评审修复** | 🔄 **P0-1 ✅ 任务包单一模型**、**P0-2 ✅ 评分分母来自清单**；**P0-3 门禁报告绑定 HEAD** 进行中 | — |
 | **P1 评审项** | RV-04 证据覆盖率、RV-05 版本/内容哈希、RV-06 模板同步（外部）、RV-08 gate 说明、RV-09 原子写、RV-10 git diff 对照、RV-16 路径/安装、RV-17 真实全流程案例 | P0-d |
 | **P2 评审项** | RV-11 机器可读规则、RV-13 抽样、RV-14 经验检索、RV-15 JSON 契约、RV-18 指标；`ledger`/多项目/DSH 插件 | P1 |
 
@@ -723,7 +727,8 @@ verified_against: 3a07dbe
 **P0-2 评分分母来自标准**
 - 从标准文档解析每维条目数（标准缺条目数则报错，不回落默认值）；
 - 证据 JSON 缺条目 → 记“未验证”并计入分母；**分母不得由输入决定**；
-- 反例：只填 3 条高分的证据，分数必须显著低于填满 167 条的同一份证据质量。
+- 反例：只填 3 条高分的证据，分数必须显著低于填满 187 条的同一份证据质量。
+- **实现口径（2026-10-25）**：质量标准本身只给权重/等级/封顶，每维条数在配对的《审计清单 v1.1》（187 条）；`score` 默认读 `<kit>/07-基准/基准-软件工程审计清单-v1.0.md`，`--checklist` 可覆盖；缺清单/坏清单 exit 2。
 
 **P0-3 门禁报告可溯源**
 - 报告含 `head`、`worktreeHash`（或 dirty 标记）、`configHash`、`standardVersion`、`ranAt`；

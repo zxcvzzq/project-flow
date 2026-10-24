@@ -59,7 +59,7 @@ const BRIEF_USAGE =
 const DOCTOR_USAGE =
   '用法：flow doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]';
 const SCORE_USAGE =
-  '用法：flow score --evidence=<证据.json> [--standard=<标准.md>] [--json]';
+  '用法：flow score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]';
 const LESSON_ADD_USAGE =
   '用法：flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>]';
 const LESSON_LIST_USAGE =
@@ -84,7 +84,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--json]
   flow brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
   flow doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]
-  flow score --evidence=<证据.json> [--standard=<标准.md>] [--json]
+  flow score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]
   flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>]
   flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--json]
   flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]
@@ -113,9 +113,12 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   doctor    检查 .flow.json、启动包路径与版本、工程目录，可选校验索引漂移。
             --fix 只创建 docs/engineering/{tasks,evidence,ledger} 空目录；版本不一致只警告。
             --json 时 stdout 只输出一个 JSON 对象；退出 0（无 fail）/1（有 fail）/2（用法或读取错误）。
-  score     读证据 JSON，按启动包标准算 16 维加权分、总分、等级与封顶；只算数，不给人打分。
+  score     读证据 JSON，按启动包标准与配对审计清单算 16 维加权分、总分、等级与封顶；只算数，不给人打分。
             --standard 缺省时按 .flow.json 的 kit.path 找 07-基准/基准-软件工程质量标准-v1.0.md。
-            --json 时 stdout 只输出一个 JSON 对象；退出 0（算完）/1（证据非法）/2（用法、读取或标准解析失败）。
+            --checklist 缺省时按 .flow.json 的 kit.path 找 07-基准/基准-软件工程审计清单-v1.0.md。
+            分母固定为清单条数：证据只能给清单内 ID；清单有、证据没给的条目记缺条目（0 分、计入分母）。
+            --json 时 stdout 只输出一个 JSON 对象；退出 0（算完）/1（证据非法或含清单外 ID）/
+            2（用法、读取、标准或清单解析失败）。
   lesson    把交付记录的「## 本次发现」收进项目经验台账，并生成启动包晋级提案（不写启动包）。
             add 从 --from 回执收六字段；内容为无/无新增/无新增经验时退出 0 不写；重复内容哈希退出 1。
             list 按 ID 升序输出；--json 输出 [{id,status,conclusion,source,date,hash}]。
@@ -466,6 +469,7 @@ function runScore(argv: string[]): number {
     options: {
       evidence: { type: 'string' },
       standard: { type: 'string' },
+      checklist: { type: 'string' },
       json: { type: 'boolean' },
     },
     strict: true,
@@ -479,11 +483,15 @@ function runScore(argv: string[]): number {
   const standardPath = values.standard;
   if (standardPath === '') fail('--standard 需要一个非空文件路径。', SCORE_USAGE);
 
+  const checklistPath = values.checklist;
+  if (checklistPath === '') fail('--checklist 需要一个非空文件路径。', SCORE_USAGE);
+
   let result: ScoreResult;
   try {
     result = score({
       evidencePath,
       ...(standardPath !== undefined ? { standardPath } : {}),
+      ...(checklistPath !== undefined ? { checklistPath } : {}),
       cwd: process.cwd(),
     });
   } catch (error) {

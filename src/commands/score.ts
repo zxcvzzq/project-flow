@@ -1,8 +1,8 @@
 /**
- * `score` 命令层：只做文件 IO 与编排；标准解析与计算在 `src/core/`。
+ * `score` 命令层：只做文件 IO 与编排；标准/清单解析与计算在 `src/core/`。
  *
  * 错误映射：
- * - 用法/读取/标准解析失败 → `ScoreInputError`（CLI 转 exit 2）；
+ * - 用法/读取/标准解析/清单解析失败 → `ScoreInputError`（CLI 转 exit 2）；
  * - 证据 JSON 非法（含坏 JSON、条目/维度/gate 不合约）→ `EvidenceError`（CLI 转 exit 1）。
  * 不写文件、不打印堆栈、不回落默认权重。
  */
@@ -12,6 +12,12 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { ConfigError, loadFlowConfig } from '../core/config.ts';
 import { EvidenceError, computeScore, parseEvidence } from '../core/score.ts';
 import type { ParsedEvidence, ScoreReport } from '../core/score.ts';
+import {
+  CHECKLIST_RELATIVE_PATH,
+  ChecklistParseError,
+  parseChecklist,
+} from '../core/checklist.ts';
+import type { Checklist } from '../core/checklist.ts';
 import {
   STANDARD_RELATIVE_PATH,
   StandardParseError,
@@ -36,6 +42,8 @@ export interface ScoreOptions {
   evidencePath: string;
   /** `--standard`；缺省时从 cwd 的 `.flow.json` 定位启动包标准。 */
   standardPath?: string;
+  /** `--checklist`；缺省时从 cwd 的 `.flow.json` 定位启动包审计清单。 */
+  checklistPath?: string;
   /** 解析相对路径与 `.flow.json` 的根，由 CLI 传当前目录。 */
   cwd: string;
 }
@@ -48,8 +56,11 @@ export interface ScoreResult {
 
 const EVIDENCE_HINT = '用 --evidence 指向存在的证据 JSON；确认路径拼写。';
 const STANDARD_HINT = `用 --standard 显式指定标准 Markdown，或检查 .flow.json 的 kit.path 下是否存在 ${STANDARD_RELATIVE_PATH}。`;
+const CHECKLIST_HINT = `用 --checklist 显式指定审计清单 Markdown，或检查 .flow.json 的 kit.path 下是否存在 ${CHECKLIST_RELATIVE_PATH}。`;
 const PARSE_HINT =
   '按标准 Markdown 修正：首个一级标题含 vX.Y、### 1.3 权重表含 A—P 16 维且和为 100、### 1.4 等级表连续覆盖 0—100（跳过表头“总分（未取整）”，不空洞/不重叠，最高段含 100）、正文含“总分封顶 67.9”。';
+const CHECKLIST_PARSE_HINT =
+  '按审计清单 Markdown 修正：只认 ## A. — ## P. 共 16 节，每节至少一条 `- **<维度><数字> …` 条目；ID 全局不重复，且前缀必须与所在节一致。';
 
 function resolveFrom(cwd: string, filePath: string): string {
   return isAbsolute(filePath) ? filePath : resolve(cwd, filePath);
@@ -108,6 +119,25 @@ function defaultStandardPath(cwd: string): string {
   return join(kitDir, STANDARD_RELATIVE_PATH);
 }
 
+/** 默认清单：`.flow.json` 的 `kit.path` + `07-基准/基准-软件工程审计清单-v1.0.md`。 */
+function defaultChecklistPath(cwd: string): string {
+  let config;
+  try {
+    config = loadFlowConfig(cwd);
+  } catch (error) {
+    if (error instanceof ConfigError) {
+      throw new ScoreInputError(
+        `无法读取 .flow.json，不能定位默认清单（${error.message}）。`,
+        '用 --checklist 显式指定审计清单，或修正 .flow.json 后重试。',
+        error.path,
+      );
+    }
+    throw error;
+  }
+  const kitDir = isAbsolute(config.kit.path) ? config.kit.path : resolve(cwd, config.kit.path);
+  return join(kitDir, CHECKLIST_RELATIVE_PATH);
+}
+
 function wrapEvidenceError(error: EvidenceError, evidencePath: string): EvidenceError {
   return new EvidenceError(`${evidencePath}：${error.message}`, error.path);
 }
@@ -124,9 +154,14 @@ export function score(options: ScoreOptions): ScoreResult {
     options.standardPath !== undefined
       ? resolveFrom(options.cwd, options.standardPath)
       : defaultStandardPath(options.cwd);
+  const checklistPath =
+    options.checklistPath !== undefined
+      ? resolveFrom(options.cwd, options.checklistPath)
+      : defaultChecklistPath(options.cwd);
 
   const evidenceText = readRequiredFile(evidencePath, '证据文件', EVIDENCE_HINT);
   const standardText = readRequiredFile(standardPath, '标准文件', STANDARD_HINT);
+  const checklistText = readRequiredFile(checklistPath, '审计清单文件', CHECKLIST_HINT);
 
   let standard: QualityStandard;
   try {
@@ -134,6 +169,20 @@ export function score(options: ScoreOptions): ScoreResult {
   } catch (error) {
     if (error instanceof StandardParseError) {
       throw new ScoreInputError(`标准解析失败：${error.message}`, PARSE_HINT, standardPath);
+    }
+    throw error;
+  }
+
+  let checklist: Checklist;
+  try {
+    checklist = parseChecklist(checklistText);
+  } catch (error) {
+    if (error instanceof ChecklistParseError) {
+      throw new ScoreInputError(
+        `清单解析失败：${error.message}`,
+        CHECKLIST_PARSE_HINT,
+        checklistPath,
+      );
     }
     throw error;
   }
@@ -153,7 +202,13 @@ export function score(options: ScoreOptions): ScoreResult {
     throw error;
   }
 
-  const report = computeScore(standard, evidence);
+  let report: ScoreReport;
+  try {
+    report = computeScore(standard, evidence, checklist);
+  } catch (error) {
+    if (error instanceof EvidenceError) throw wrapEvidenceError(error, evidencePath);
+    throw error;
+  }
   const dimensionNames: Record<string, string> = {};
   for (const dimension of standard.dimensions) {
     dimensionNames[dimension.id] = dimension.name;
@@ -203,14 +258,19 @@ export function renderScore(
   }
 
   const applicable = report.dimensions.reduce(
-    (sum, dimension) => sum + dimension.items - dimension.na,
+    (sum, dimension) =>
+      sum + (dimension.status === 'scored' ? dimension.items - dimension.na : 0),
     0,
   );
-  const verified = applicable - report.unverified.length;
+  const missing = report.dimensions.reduce((sum, dimension) => sum + dimension.missing, 0);
+  const verified = applicable - missing - report.unverified.length;
   lines.push(`覆盖率：${format1(report.coverage * 100)}%（${verified}/${applicable}）`);
+  lines.push(`缺条目：${missing}`);
   lines.push(
     report.provisional
-      ? `暂定：是（未验证 ${report.unverified.length} 条，结论仅供参考）`
+      ? missing > 0
+        ? `暂定：是（缺条目 ${missing} 条、显式未验证 ${report.unverified.length} 条，结论仅供参考）`
+        : `暂定：是（未验证 ${report.unverified.length} 条，结论仅供参考）`
       : '暂定：否',
   );
   if (report.unverified.length === 0) {

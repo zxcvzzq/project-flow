@@ -2,7 +2,8 @@
  * 证据 JSON 解析与 16 维计分（纯函数）。
  *
  * - 输入证据的合法性在这里一次校验完；任何一条不满足抛 `EvidenceError`，由命令层转 exit 1。
- * - 权重、等级、封顶全部来自 `QualityStandard`，本文件不硬编码任何阈值。
+ * - 权重、等级、封顶全部来自 `QualityStandard`，分母条数来自配对的 `Checklist`；
+ *   本文件不硬编码任何阈值或维度条数。
  * - v1.1 语义：N/A 只剔除条目分母，维度有可计分条目就保留（不再按 1/3 判 unrated）；
  *   未验证/受阻条目按 0 计入分母，并给出 coverage / provisional / unverified 清单。
  * - 总分按未舍入的维度分计算；等级按未取整的原始总分判，展示值统一保留 1 位小数；
@@ -11,6 +12,7 @@
 
 import { DIMENSION_IDS, gradeFor } from './standard.ts';
 import type { DimensionId, QualityStandard } from './standard.ts';
+import type { Checklist } from './checklist.ts';
 
 /** 证据 JSON 不符合契约；`path` 指向具体条目，如 `items.G1`。 */
 export class EvidenceError extends Error {
@@ -55,10 +57,14 @@ export type DimensionStatus = 'scored' | 'na';
 export interface ScoreDimensionRow {
   id: DimensionId;
   weight: number;
-  /** 该维版本条目总数。 */
+  /** 该维清单条目总数（评分分母上限，不再由证据条数决定）。 */
   items: number;
-  /** 条目级 N/A 数。 */
+  /** 条目级 N/A 数；整维 N/A 时等于该维清单条数。 */
   na: number;
+  /** 证据实际提供的该维条目数（含 score / na / unverified）。 */
+  provided: number;
+  /** 清单有、证据没给的条目数；按未验证记 0 分并计入分母。 */
+  missing: number;
   /** 参与计分条目的得分和。 */
   gained: number;
   /** 维度分（0—100）；不评/整维 N/A 时为 null。 */
@@ -87,9 +93,12 @@ export interface ScoreReport {
   capped: boolean;
   capValue: number;
   hitGates: string[];
-  /** 有效证据条目 / 适用条目（0—1，保留 3 位小数）。 */
+  /**
+   * 已提供且非 N/A 且非 unverified 的条目数 / (清单条数 − 条目 N/A)（0—1，保留 3 位小数）。
+   * 整维 N/A 的维度不进入分母。
+   */
   coverage: number;
-  /** 存在未验证条目 → 结论暂定。 */
+  /** 存在缺条目或显式 unverified → 结论暂定。 */
   provisional: boolean;
   unverified: UnverifiedItem[];
   dimensions: ScoreDimensionRow[];
@@ -321,11 +330,14 @@ function normalizeVersion(version: string): string {
 /**
  * 计算 16 维得分、加权分、总分、等级、封顶与覆盖率。
  *
- * - 维度分 = sum(score) / (非 N/A 条目数 × 4) × 100；未验证条目按 0 计但仍进分母；
+ * - 分母来自清单：维度分 = sum(score) / ((清单条数 − 条目 N/A) × 4) × 100；
+ *   证据没给的清单条目记 missing（0 分、计入分母），不再按证据条数缩小分母；
+ * - 证据条目必须都在清单内；清单外 ID → `EvidenceError`（exit 1）；
  * - 条目 N/A 只从分母剔除，不再按“超过 1/3”整维 unrated；只有整维 N/A 才剔除权重；
- *   某维全部条目都是 N/A 且没有整维声明 → `EvidenceError`（exit 1）；
+ *   某维清单条目全部 N/A 且没有整维声明 → `EvidenceError`（exit 1）；
  * - 总分 = Σ(维度分 × 权重) / Σ(参与权重)，保留 1 位小数用于展示；
- * - `coverage` = 有效证据条目 / 适用条目；有未验证条目时 `provisional=true`；
+ * - `coverage` = 已提供且非 N/A 且非 unverified 的条目 / (清单条数 − 条目 N/A)；
+ *   有缺条目或显式未验证条目时 `provisional=true`；
  * - 任一 gate hit → 总分封顶到标准的 capValue（支持小数），等级按封顶值查表；
  * - 未封顶时按**未取整**原始总分判级，避免 94.96 展示成 95.0 后误判 A+。
  *
@@ -335,6 +347,7 @@ function normalizeVersion(version: string): string {
 export function computeScore(
   standard: QualityStandard,
   evidence: ParsedEvidence,
+  checklist: Checklist,
 ): ScoreReport {
   const warnings: string[] = [];
   if (
@@ -346,12 +359,23 @@ export function computeScore(
     );
   }
 
-  const applicableItems = evidence.items.filter((item) => !item.na);
-  const verifiedItems = applicableItems.filter((item) => item.score !== undefined);
-  const coverage =
-    applicableItems.length === 0
-      ? 0
-      : round3(verifiedItems.length / applicableItems.length);
+  // 证据只能给清单里的条目；清单外 ID 直接 exit 1，并给出该维可用范围。
+  const checklistItemsByDimension = new Map<DimensionId, string[]>();
+  for (const dimension of checklist.dimensions) {
+    checklistItemsByDimension.set(dimension.id, dimension.itemIds);
+  }
+  const checklistIds = new Set(checklist.itemIds);
+  for (const item of evidence.items) {
+    if (checklistIds.has(item.id)) continue;
+    const available = checklistItemsByDimension.get(item.dimension) ?? [];
+    throw new EvidenceError(
+      `items.${item.id} 不在审计清单中（${item.dimension} 维可用 ID：${
+        available.length > 0 ? available.join('、') : '无'
+      }；清单共 ${checklist.totalItems} 条）`,
+      `items.${item.id}`,
+    );
+  }
+
   const unverified: UnverifiedItem[] = evidence.items
     .filter((item) => item.unverified)
     .map((item) => {
@@ -371,21 +395,38 @@ export function computeScore(
   const dimensions: ScoreDimensionRow[] = [];
   let participatingWeight = 0;
   let weightedSum = 0;
+  let applicable = 0;
+  let verified = 0;
+  let missingTotal = 0;
 
   for (const dimension of standard.dimensions) {
-    const items = itemsByDimension.get(dimension.id) ?? [];
-    const na = items.filter((item) => item.na).length;
+    const checklistItemIds = checklistItemsByDimension.get(dimension.id) ?? [];
+    if (checklistItemIds.length === 0) {
+      throw new EvidenceError(
+        `审计清单缺少维度 ${dimension.id} 的条目，无法计算分母`,
+        `dimensions.${dimension.id}`,
+      );
+    }
+    const items = checklistItemIds.length;
+    const dimensionItems = itemsByDimension.get(dimension.id) ?? [];
+    const provided = dimensionItems.length;
+    const na = dimensionItems.filter((item) => item.na).length;
+    // 清单有、证据没给：按未验证记 0 分，并留在分母里。
+    const missing = items - provided;
     // 未验证条目不是 N/A：按 0 分进分母，维度仍然计分。
-    const scoredItems = items.filter((item) => !item.na);
+    const scoredItems = dimensionItems.filter((item) => !item.na);
     const gained = scoredItems.reduce((sum, item) => sum + (item.score ?? 0), 0);
 
     if (evidence.dimensionNa[dimension.id] !== undefined) {
+      // 整维 N/A：该维清单条目全部视为 N/A，不参与权重、不产生 missing。
       dimensions.push({
         id: dimension.id,
         weight: dimension.weight,
-        items: items.length,
-        na,
-        gained,
+        items,
+        na: items,
+        provided: 0,
+        missing: 0,
+        gained: 0,
         score: null,
         weighted: null,
         status: 'na',
@@ -393,35 +434,37 @@ export function computeScore(
       continue;
     }
 
-    if (scoredItems.length === 0) {
-      if (items.length > 0) {
-        throw new EvidenceError(
-          `维度 ${dimension.id} 的全部 ${items.length} 条都是 N/A，但没有 dimensions.${dimension.id}.na=true 整维 N/A 声明；` +
-            'N/A 只用于审计范围内不存在的能力，请改用整维 N/A 并写清 reason',
-          `dimensions.${dimension.id}`,
-        );
-      }
+    if (items === na) {
       throw new EvidenceError(
-        `维度 ${dimension.id} 没有可计分条目`,
+        `维度 ${dimension.id} 的清单 ${items} 条全部标记为 N/A，但没有 dimensions.${dimension.id}.na=true 整维 N/A 声明；` +
+          'N/A 只用于审计范围内不存在的能力，请改用整维 N/A 并写清 reason',
         `dimensions.${dimension.id}`,
       );
     }
 
-    const rawScore = (gained / (scoredItems.length * 4)) * 100;
+    // 分母固定为 (清单条数 − 条目 N/A)：缺条目与未验证条目都按 0 分计入分母。
+    const rawScore = (gained / ((items - na) * 4)) * 100;
     const weighted = (rawScore * dimension.weight) / 100;
     participatingWeight += dimension.weight;
     weightedSum += weighted;
+    applicable += items - na;
+    missingTotal += missing;
+    verified += scoredItems.filter((item) => item.score !== undefined).length;
     dimensions.push({
       id: dimension.id,
       weight: dimension.weight,
-      items: items.length,
+      items,
       na,
+      provided,
+      missing,
       gained,
       score: round1(rawScore),
       weighted: round1(weighted),
       status: 'scored',
     });
   }
+
+  const coverage = applicable === 0 ? 0 : round3(verified / applicable);
 
   if (participatingWeight === 0) {
     throw new EvidenceError(
@@ -447,7 +490,7 @@ export function computeScore(
     capValue: standard.capValue,
     hitGates,
     coverage,
-    provisional: unverified.length > 0,
+    provisional: unverified.length > 0 || missingTotal > 0,
     unverified,
     dimensions,
     warnings,

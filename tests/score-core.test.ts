@@ -7,6 +7,8 @@ import { DIMENSION_IDS, parseStandard } from '../src/core/standard.ts';
 import type { QualityStandard } from '../src/core/standard.ts';
 import { EvidenceError, computeScore, parseEvidence } from '../src/core/score.ts';
 import type { ParsedEvidence, ScoreReport } from '../src/core/score.ts';
+import { parseChecklist } from '../src/core/checklist.ts';
+import type { Checklist } from '../src/core/checklist.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const FIXTURES = join(ROOT, 'tests/fixtures/score');
@@ -23,8 +25,34 @@ function evidence(name: string): ParsedEvidence {
   return parseEvidence(rawEvidence(name));
 }
 
+function checklist(name = 'checklist.md'): Checklist {
+  return parseChecklist(readFileSync(join(FIXTURES, name), 'utf8'));
+}
+
 function compute(name: string): ScoreReport {
-  return computeScore(standard(), evidence(name));
+  return computeScore(standard(), evidence(name), checklist());
+}
+
+/** 每维恰好 1 条的清单：用于验证“整维全 N/A 但无声明”的旧错误仍成立。 */
+function oneItemChecklist(): Checklist {
+  const lines = ['# 单条清单'];
+  for (const dimension of DIMENSION_IDS) {
+    lines.push(`## ${dimension}. 维度`, `- **${dimension}1 条目** 判据。`);
+  }
+  return parseChecklist(lines.join('\n'));
+}
+
+/** C8 自定义标准的清单：A 25 条，B/C/D 各 1 条，其余维度各 1 条。 */
+function customChecklist(): Checklist {
+  const lines: string[] = ['# 自定义清单'];
+  for (const dimension of DIMENSION_IDS) {
+    lines.push(`## ${dimension}. 维度`);
+    const count = dimension === 'A' ? 25 : 1;
+    for (let index = 1; index <= count; index += 1) {
+      lines.push(`- **${dimension}${index} 条目** 判据。`);
+    }
+  }
+  return parseChecklist(lines.join('\n'));
 }
 
 function row(report: ScoreReport, id: string) {
@@ -68,6 +96,8 @@ test('C1 正常 16 维：总分 89.5 / A，逐维权重、条目、维度分与�
     weight: 4,
     items: 2,
     na: 0,
+    provided: 2,
+    missing: 0,
     gained: 4,
     score: 50,
     weighted: 2,
@@ -78,6 +108,8 @@ test('C1 正常 16 维：总分 89.5 / A，逐维权重、条目、维度分与�
     weight: 20,
     items: 4,
     na: 0,
+    provided: 4,
+    missing: 0,
     gained: 16,
     score: 100,
     weighted: 20,
@@ -88,6 +120,8 @@ test('C1 正常 16 维：总分 89.5 / A，逐维权重、条目、维度分与�
     weight: 7,
     items: 3,
     na: 0,
+    provided: 3,
+    missing: 0,
     gained: 12,
     score: 100,
     weighted: 7,
@@ -108,6 +142,8 @@ test('C2 条目 N/A：超过 1/3 仍保留计分（不再 unrated），权重不
     weight: 7,
     items: 3,
     na: 1,
+    provided: 3,
+    missing: 0,
     gained: 8,
     score: 100,
     weighted: 7,
@@ -120,6 +156,8 @@ test('C2 条目 N/A：超过 1/3 仍保留计分（不再 unrated），权重不
     weight: 20,
     items: 4,
     na: 2,
+    provided: 4,
+    missing: 0,
     gained: 8,
     score: 100,
     weighted: 20,
@@ -139,8 +177,10 @@ test('C3 整维 N/A：K 不参与，剩余权重归一', () => {
   assert.deepEqual(row(report, 'K'), {
     id: 'K',
     weight: 2,
-    items: 0,
-    na: 0,
+    items: 2,
+    na: 2,
+    provided: 0,
+    missing: 0,
     gained: 0,
     score: null,
     weighted: null,
@@ -167,7 +207,7 @@ test('C4 gate 命中但原分低于封顶：保留原分，capped=false，仍列
   for (const item of Object.values(items)) item.score = 0;
   raw.gates = [{ id: 'R1', hit: true }];
 
-  const report = computeScore(standard(), parseEvidence(raw));
+  const report = computeScore(standard(), parseEvidence(raw), checklist());
 
   assert.equal(report.total, 0);
   assert.equal(report.capped, false);
@@ -192,6 +232,8 @@ test('C6 未验证条目：按 0 计入分母，coverage/provisional/清单正�
     weight: 4,
     items: 2,
     na: 0,
+    provided: 2,
+    missing: 0,
     gained: 2,
     score: 25,
     weighted: 1,
@@ -202,6 +244,8 @@ test('C6 未验证条目：按 0 计入分母，coverage/provisional/清单正�
     weight: 20,
     items: 4,
     na: 0,
+    provided: 4,
+    missing: 0,
     gained: 12,
     score: 75,
     weighted: 15,
@@ -262,7 +306,7 @@ test('C8 判级用未取整总分：94.96 → A，展示值 95', () => {
   items.push({ id: 'D1', dimension: 'D', score: 4, na: false, unverified: false });
   const manual: ParsedEvidence = { items, dimensionNa: {}, gates: [] };
 
-  const report = computeScore(custom, manual);
+  const report = computeScore(custom, manual, customChecklist());
 
   assert.equal(report.grade, 'A');
   assert.equal(report.total, 95, '展示值四舍五入到 1 位后是 95.0');
@@ -333,11 +377,129 @@ test('C10 全部维度条目都是 N/A 且无整维声明：拒绝计算总分�
   for (const id of DIMENSION_IDS) items[`${id}1`] = { na: true, reason: '无此维度' };
 
   assert.throws(
-    () => computeScore(standard(), parseEvidence({ items })),
+    () => computeScore(standard(), parseEvidence({ items }), oneItemChecklist()),
     (error: unknown) => {
       if (!(error instanceof EvidenceError)) return false;
       assert.match(error.message, /整维 N\/A|全部/);
       return true;
     },
   );
+});
+
+test('C11 清单外证据 ID：EvidenceError 点名 ID 并给出该维可用范围', () => {
+  const raw = rawEvidence('evidence-full.json');
+  (raw.items as Record<string, unknown>).G5 = { score: 4 };
+
+  assert.throws(
+    () => computeScore(standard(), parseEvidence(raw), checklist()),
+    (error: unknown) => {
+      if (!(error instanceof EvidenceError)) return false;
+      assert.match(error.message, /G5/);
+      assert.match(error.message, /清单/);
+      assert.match(error.message, /G1/);
+      assert.match(error.message, /G4/);
+      return true;
+    },
+  );
+});
+
+test('C12 稀疏清单：缺条目按 0 计入分母，分数显著下降、missing 与暂定正确', () => {
+  const report = computeScore(
+    standard(),
+    evidence('evidence-full.json'),
+    checklist('checklist-sparse.md'),
+  );
+
+  // 同一 35 条证据，分母变为 51 条：加权和 62.916… → 62.9，D。
+  assert.equal(report.total, 62.9);
+  assert.equal(report.grade, 'D');
+  assert.equal(report.coverage, 0.686);
+  assert.equal(report.provisional, true);
+  assert.deepEqual(report.unverified, []);
+  assert.equal(
+    report.dimensions.reduce((sum, dimension) => sum + dimension.missing, 0),
+    16,
+  );
+
+  assert.deepEqual(row(report, 'A'), {
+    id: 'A',
+    weight: 4,
+    items: 3,
+    na: 0,
+    provided: 2,
+    missing: 1,
+    gained: 4,
+    score: 33.3,
+    weighted: 1.3,
+    status: 'scored',
+  });
+  assert.deepEqual(row(report, 'G'), {
+    id: 'G',
+    weight: 20,
+    items: 5,
+    na: 0,
+    provided: 4,
+    missing: 1,
+    gained: 16,
+    score: 80,
+    weighted: 16,
+    status: 'scored',
+  });
+});
+
+test('C13 整维 N/A：清单分母剔除该维、不产生 missing、权重归一', () => {
+  const report = computeScore(standard(), evidence('evidence-dim-na.json'), checklist());
+
+  assert.deepEqual(row(report, 'K'), {
+    id: 'K',
+    weight: 2,
+    items: 2,
+    na: 2,
+    provided: 0,
+    missing: 0,
+    gained: 0,
+    score: null,
+    weighted: null,
+    status: 'na',
+  });
+  assert.equal(report.total, 89.3);
+  assert.equal(report.grade, 'A');
+  assert.equal(report.coverage, 1);
+  assert.equal(report.provisional, false);
+  assert.equal(
+    report.dimensions.reduce((sum, dimension) => sum + dimension.missing, 0),
+    0,
+  );
+});
+
+test('C14 条目 N/A：分母 = 清单条数 − N/A，缺条目仍按清单固定', () => {
+  const report = computeScore(standard(), evidence('evidence-na.json'), checklist());
+
+  assert.deepEqual(row(report, 'G'), {
+    id: 'G',
+    weight: 20,
+    items: 4,
+    na: 2,
+    provided: 4,
+    missing: 0,
+    gained: 8,
+    score: 100,
+    weighted: 20,
+    status: 'scored',
+  });
+  assert.deepEqual(row(report, 'I'), {
+    id: 'I',
+    weight: 7,
+    items: 3,
+    na: 1,
+    provided: 3,
+    missing: 0,
+    gained: 8,
+    score: 100,
+    weighted: 7,
+    status: 'scored',
+  });
+  assert.equal(report.total, 89.5);
+  assert.equal(report.coverage, 1);
+  assert.equal(report.provisional, false);
 });
