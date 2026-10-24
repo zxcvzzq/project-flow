@@ -7,10 +7,12 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -411,6 +413,60 @@ test('台账不存在：list 退出 0 并说明；promote 退出 1', () => {
   const promoted = lesson(['promote', '--id=L-001', `--dir=${dir}`]);
   assert.equal(promoted.status, 1);
   assert.match(promoted.stderr, /L-001/);
+});
+
+test('P1 原子写：add 成功后台账目录无 .tmp-* 残留，锁已删除', () => {
+  const dir = tempDir();
+  const result = lesson(['add', `--from=${NORMAL}`, `--dir=${dir}`]);
+  assert.equal(result.status, 0);
+
+  const ledgerDir = dirname(ledgerIn(dir));
+  assert.deepEqual(
+    readdirSync(ledgerDir).filter((name) => name.includes('.tmp-')),
+    [],
+  );
+  assert.equal(existsSync(`${ledgerIn(dir)}.lock`), false, '成功后锁应被删除');
+});
+
+test('P2 lesson 锁：已存在 <ledger>.lock 时 add 退出 2、台账不变；删锁后可 add', () => {
+  const dir = tempDir();
+  assert.equal(lesson(['add', `--from=${NORMAL}`, `--dir=${dir}`]).status, 0);
+  const before = readText(ledgerIn(dir));
+  const lockPath = `${ledgerIn(dir)}.lock`;
+  writeFileSync(lockPath, '999999\n', 'utf8');
+
+  const blocked = lesson(['add', `--from=${STAR_BULLETS}`, `--dir=${dir}`]);
+  assert.equal(blocked.status, 2);
+  assert.match(blocked.stderr, /锁|另一个 add/);
+  assertNoStack(blocked);
+  assert.equal(readText(ledgerIn(dir)), before, '被锁时台账不得改动');
+  assert.equal(existsSync(lockPath), true, '他人持有的锁不应被本次调用删除');
+
+  // 被锁时也不应留下半条临时文件。
+  assert.deepEqual(
+    readdirSync(dirname(lockPath)).filter((name) => name.includes('.tmp-')),
+    [],
+  );
+
+  unlinkSync(lockPath);
+  const after = lesson(['add', `--from=${STAR_BULLETS}`, `--dir=${dir}`]);
+  assert.equal(after.status, 0);
+  assert.match(after.stdout, /已收录 L-002/);
+  assert.equal(existsSync(lockPath), false, '成功 add 后锁应被删除');
+});
+
+test('P2 lesson 锁：内容不合规/重复收录时也释放锁', () => {
+  const dir = tempDir();
+  const lockPath = `${ledgerIn(dir)}.lock`;
+
+  const invalid = lesson(['add', `--from=${NO_SECTION}`, `--dir=${dir}`]);
+  assert.equal(invalid.status, 1);
+  assert.equal(existsSync(lockPath), false);
+
+  assert.equal(lesson(['add', `--from=${NORMAL}`, `--dir=${dir}`]).status, 0);
+  const duplicate = lesson(['add', `--from=${NORMAL}`, `--dir=${dir}`]);
+  assert.equal(duplicate.status, 1);
+  assert.equal(existsSync(lockPath), false);
 });
 
 test('帮助文本包含 lesson 三个子命令', () => {

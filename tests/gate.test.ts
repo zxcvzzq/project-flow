@@ -7,6 +7,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -487,6 +488,27 @@ test('P0H-3 非 git：head/worktreeHash=null，gate 仍可跑，configHash 随�
   const secondReport = readJson<Report>(join(dir, DEFAULT_REPORT));
   assert.equal(secondReport.configHash, sha256(secondText));
   assert.notEqual(secondReport.configHash, firstReport.configHash);
+});
+
+test('P1 原子写：重复写报告后目录无 .tmp-* 残留，旧报告被替换', () => {
+  const dir = tempDir();
+  writeConfig(dir, {
+    steps: [{ id: 'ok', name: '通过', command: 'node -e "process.exit(0)"' }],
+  });
+
+  assert.equal(gate(['--dir', dir]).status, 0);
+  const reportPath = join(dir, DEFAULT_REPORT);
+  const first = readJson<Report>(reportPath);
+
+  assert.equal(gate(['--dir', dir]).status, 0);
+  const second = readJson<Report>(reportPath);
+  assert.notEqual(second.ranAt, first.ranAt, '第二次应替换旧报告');
+
+  const evidenceDir = join(dir, 'docs/engineering/evidence');
+  assert.deepEqual(
+    readdirSync(evidenceDir).filter((name) => name.includes('.tmp-')),
+    [],
+  );
 });
 
 test('帮助文本包含 gate 用法', () => {

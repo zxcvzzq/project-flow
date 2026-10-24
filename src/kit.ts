@@ -1,9 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** 启动包的默认位置；可用 FLOW_KIT 环境变量或 --kit 覆盖。 */
-export function defaultKitPath(): string {
-  return process.env.FLOW_KIT ?? '/Applications/My_everything/dsh/多Agent动态并行工程启动包';
+/**
+ * 启动包的默认位置：只读 `FLOW_KIT` 环境变量；未设置或空白返回 undefined。
+ * 不再内置任何个人路径——scaffold 必须显式用 `--kit` 或 `FLOW_KIT` 指定。
+ */
+export function defaultKitPath(): string | undefined {
+  const value = process.env.FLOW_KIT;
+  return value === undefined || value.trim() === '' ? undefined : value;
 }
 
 /**

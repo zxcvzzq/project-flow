@@ -15,10 +15,10 @@ import {
   mkdirSync,
   readFileSync,
   statSync,
-  writeFileSync,
 } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { writeFileAtomic } from '../core/atomic.ts';
 import {
   DEFAULT_GATE_REPORT_RELATIVE,
   GateConfigError,
@@ -289,7 +289,7 @@ function writeReport(reportPath: string, report: GateReport): void {
     );
   }
   try {
-    writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+    writeFileAtomic(reportPath, `${JSON.stringify(report, null, 2)}\n`, { force: true });
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new GateInputError(

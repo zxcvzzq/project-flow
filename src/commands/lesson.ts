@@ -5,12 +5,23 @@
  * - 0：成功收录 / 无新增 / 列表 / 生成提案；
  * - 1：内容不合规（缺节、缺字段、缺 last_verified、重复收录、ID 不存在）；
  * - 2：用法、读取、解析（含无 front matter）或写入错误。
- * 不打印堆栈；`add` 一次写入台账（读全文 + 追加），失败不留下半条。
+ * 不打印堆栈；`add` 在台账旁用 `<台账>.lock` 做重叠互斥，读全文 + 追加后原子写，
+ * 失败不留下半条；`finally` 释放锁。
  */
 
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import type { Stats } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { writeFileAtomic } from '../core/atomic.ts';
 import { FrontMatterError } from '../core/frontmatter.ts';
 import {
   LessonContentError,
@@ -136,7 +147,7 @@ function writeLedgerText(absolutePath: string, text: string): void {
     );
   }
   try {
-    writeFileSync(absolutePath, text, 'utf8');
+    writeFileAtomic(absolutePath, text, { force: true });
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new LessonInputError(
@@ -145,6 +156,60 @@ function writeLedgerText(absolutePath: string, text: string): void {
       absolutePath,
     );
   }
+}
+
+/**
+ * 台账旁 `<台账>.lock` 的简易互斥：`openSync(..., 'wx')` 原子创建。
+ * 锁只防重叠，不跨进程超时；已存在即 exit 2，由人确认后删锁。
+ */
+function acquireLedgerLock(absolutePath: string): () => void {
+  const lockPath = `${absolutePath}.lock`;
+  try {
+    mkdirSync(dirname(absolutePath), { recursive: true });
+  } catch {
+    throw new LessonInputError(
+      '台账目录创建失败。',
+      '确认上级目录可写后重试；本次未写入。',
+      absolutePath,
+    );
+  }
+
+  let fd: number;
+  try {
+    fd = openSync(lockPath, 'wx');
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === 'EEXIST') {
+      throw new LessonInputError(
+        '台账被锁定：可能另一个 lesson add 正在写。',
+        `确认没有其他 add 在跑后删除锁文件：${lockPath}；本次未写入。`,
+        lockPath,
+      );
+    }
+    throw new LessonInputError(
+      `创建台账锁失败${code === undefined ? '' : `（${code}）`}。`,
+      '确认台账目录可写后重试；本次未写入。',
+      lockPath,
+    );
+  }
+  try {
+    writeFileSync(fd, `${process.pid}\n`);
+  } catch {
+    // 锁文件内容只用于排查；写 PID 失败不改变“文件存在即已加锁”的语义。
+  }
+  try {
+    closeSync(fd);
+  } catch {
+    // 锁已通过文件存在表达；关闭失败不影响后续删除。
+  }
+
+  return () => {
+    try {
+      unlinkSync(lockPath);
+    } catch {
+      // best effort：残留锁会让下一位用户收到 exit 2 与删除提示，不静默忽略写入。
+    }
+  };
 }
 
 function withContentPath(error: LessonContentError, path: string): LessonContentError {
@@ -190,38 +255,44 @@ export function addLesson(options: AddLessonOptions): AddLessonResult {
   if (parsed.kind === 'none') return { kind: 'none' };
 
   const ledgerAbsolute = resolveLedgerPath(options);
-  const existing = readLedgerText(ledgerAbsolute);
-  const entries = existing === undefined ? [] : parseLedger(existing);
+  // 锁的范围覆盖“读台账—判重—写台账”，避免两个 add 同时读到同一份旧台账后互相覆盖。
+  const releaseLock = acquireLedgerLock(ledgerAbsolute);
+  try {
+    const existing = readLedgerText(ledgerAbsolute);
+    const entries = existing === undefined ? [] : parseLedger(existing);
 
-  const hash = contentHash(parsed.finding);
-  const duplicate = entries.find((entry) => entry.hash === hash);
-  if (duplicate !== undefined) {
-    throw new LessonContentError(
-      `已收录：内容哈希 ${hash} 已在台账中（${duplicate.id}）。`,
-      '同一发现不重复追加；要改内容请人工编辑台账。',
-      ledgerAbsolute,
-    );
+    const hash = contentHash(parsed.finding);
+    const duplicate = entries.find((entry) => entry.hash === hash);
+    if (duplicate !== undefined) {
+      throw new LessonContentError(
+        `已收录：内容哈希 ${hash} 已在台账中（${duplicate.id}）。`,
+        '同一发现不重复追加；要改内容请人工编辑台账。',
+        ledgerAbsolute,
+      );
+    }
+
+    const id = nextLessonId(entries);
+    const entryText = renderLessonEntry({
+      id,
+      finding: parsed.finding,
+      source: options.fromPath,
+      ...(parsed.verifiedAgainst !== undefined
+        ? { verifiedAgainst: parsed.verifiedAgainst }
+        : {}),
+      date: parsed.lastVerified,
+      hash,
+    });
+
+    writeLedgerText(ledgerAbsolute, appendLessonEntry(existing, entryText));
+    return {
+      kind: 'added',
+      id,
+      conclusion: parsed.finding.conclusion,
+      ledgerPath: ledgerAbsolute,
+    };
+  } finally {
+    releaseLock();
   }
-
-  const id = nextLessonId(entries);
-  const entryText = renderLessonEntry({
-    id,
-    finding: parsed.finding,
-    source: options.fromPath,
-    ...(parsed.verifiedAgainst !== undefined
-      ? { verifiedAgainst: parsed.verifiedAgainst }
-      : {}),
-    date: parsed.lastVerified,
-    hash,
-  });
-
-  writeLedgerText(ledgerAbsolute, appendLessonEntry(existing, entryText));
-  return {
-    kind: 'added',
-    id,
-    conclusion: parsed.finding.conclusion,
-    ledgerPath: ledgerAbsolute,
-  };
 }
 
 export interface ListLessonsOptions extends LedgerOptions {}

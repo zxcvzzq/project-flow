@@ -49,7 +49,7 @@ import { renderEvidenceLine } from './core/evidence.ts';
 const VERSION = '0.0.1';
 
 const SCAFFOLD_USAGE =
-  '用法：flow scaffold <目标目录> [--name=<项目名>] [--kit=<启动包路径>] [--force]';
+  '用法：flow scaffold <目标目录> [--name=<项目名>] [--kit=<启动包路径>] [--force]\n  启动包用 --kit 或环境变量 FLOW_KIT 指定；两者都没有时退出 2，不创建目标目录（不再内置个人路径）。';
 const INDEX_USAGE =
   '用法：flow index <目录> [--out=<输出文件>] [--write] [--check] [--exclude=<文件名或逗号分隔列表>]';
 const CHECK_RETURN_USAGE =
@@ -96,6 +96,8 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
 
 说明：
   scaffold  铺目录、写 .flow.json（记录启动包路径与版本）、生成 README；不复制规则正文。
+            启动包用 --kit=<路径> 或环境变量 FLOW_KIT 指定；两者都没有时退出 2，不创建目标目录。
+            不再内置个人路径；已有 .flow.json 的项目不受影响。
   index     扫一级目录的 Markdown，生成「文件 + 标题」索引表。
             --write 写回 --out；--check 发现不一致时退出 1（给门禁用）。
   check-return  按任务契约校验交付记录（只查形式），共 9 条规则，退出 0/1/2。
@@ -141,6 +143,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
 
 参数：
   --kit 支持 --kit=路径 与 --kit 路径 两种写法；--exclude 可重复。
+  启动包也可用环境变量 FLOW_KIT 指定；显式 --kit 优先于 FLOW_KIT。
   未知标志、缺值、非法组合一律退出 2，打印用法，不回落默认行为。
 `;
 
@@ -176,6 +179,12 @@ function runScaffold(argv: string[]): number {
   if (values.kit === '') fail('--kit 需要一个非空路径。', SCAFFOLD_USAGE);
 
   const kitDir = values.kit ?? defaultKitPath();
+  if (kitDir === undefined) {
+    fail(
+      '未指定启动包：用 --kit 或 FLOW_KIT 指定启动包；不再内置个人路径。',
+      SCAFFOLD_USAGE,
+    );
+  }
   try {
     assertKit(kitDir);
   } catch (error) {

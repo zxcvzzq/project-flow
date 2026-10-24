@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），271 条测试；`score` 分母来自审计清单、覆盖率要求证据指针；`gate` 报告绑定 HEAD；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `3743258`） |
+| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），289 条测试；`score` 分母来自审计清单、覆盖率要求证据指针；`gate` 报告绑定 HEAD；写盘原子化；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `efe3f58`） |
 | **下一步** | **P0 评审修复三项**（任务包单一模型 / score 分母来自标准 / gate 报告绑定 HEAD）→ P1 评审项 → P2（`ledger`/多项目/DSH 插件）、启动包 V4.5（角色卡/回执模板）、`docs/kit` 快照重同步 |
 | **三个风险** | ① 任务包有两套模型，`brief` 与 `check-return` 不能贯通；② `score` 分母自证，少填条目可放大分数；③ 规则版本只有警告、无内容哈希，旧标准可能套新语义 |
 
@@ -67,22 +67,22 @@ DSH 插件（交付形态，未开始）
 
 | 文件 | 行数 | 作用 |
 |---|---|---|
-| `src/cli.ts` | 1001 | 参数解析、命令分发、退出码 |
+| `src/cli.ts` | 1010 | 参数解析、命令分发、退出码 |
 | `src/commands/scaffold.ts` | 105 | 铺目录、写 `.flow.json`、生成 README |
 | `src/commands/index.ts` | 62 | 扫一级目录、生成两列索引表 |
 | `src/commands/check-return.ts` | 253 | 读任务包/回执、注入文件事实 |
 | `src/commands/doctor.ts` | 367 | 配置/启动包/目录/索引自检 |
 | `src/commands/brief.ts` | 275 | 任务包/角色卡读取、`--out` |
 | `src/commands/score.ts` | 316 | 证据/标准/清单读取、哈希、默认路径 |
-| `src/commands/lesson.ts` | 382 | add/list/promote 编排 |
+| `src/commands/lesson.ts` | 453 | add/list/promote 编排、锁、原子写 |
 | `src/commands/handoff.ts` | 373 | git/项目事实、`--out` |
 | `src/commands/gate.ts` | 356 | 配置执行、失败即停、报告绑定 |
-| `src/commands/evidence.ts` | 331 | 复制、sha256、索引 |
-| `src/core/*.ts` | 4024 | 纯函数：config/task-package/checklist/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
-| `src/kit.ts` | 28 | 启动包路径、版本读取 |
-| `tests/*.test.ts` | 8315 | 271 条用例 |
+| `src/commands/evidence.ts` | 354 | 复制、sha256、索引原子写 |
+| `src/core/*.ts` | 4075 | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
+| `src/kit.ts` | 32 | 启动包路径（FLOW_KIT）、版本读取 |
+| `tests/*.test.ts` | 9067 | 289 条用例 |
 
-### 2.2 测试覆盖（271 条）
+### 2.2 测试覆盖（289 条）
 
 函数级（5 条）：
 
@@ -120,6 +120,7 @@ P0C（130 条）：
 - **P1 27**：handoff 9（事实/未验证/非 git/`--out`/`--json`）、gate 9（全过/失败即停/配置错误/报告）、evidence 9（add/同名/force/日期/索引损坏）。
 - **P0-1 12**：共享任务包解析 6（扁平/旧嵌套/冲突/类型错误）、命令级 6（同一 task.json 跑 brief + check-return）。
 - **P0-3 8**：报告绑定 HEAD/工作区哈希/配置哈希/版本/时间；handoff current/stale/unknown；自指排除。
+- **P1B 18**：原子写/锁/无 kit 不建目录/env 与 flag 优先级。
 
 **仍没有覆盖**：CR-03/CR-10（留人抽样）、git diff 模式、安装态（`npm link`/`pack`）、Windows/Linux、并发写台账。
 
@@ -129,7 +130,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），已推送 `f807d5d`；当前待推单笔含 P0C 批次与 v1.1 适配；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 271/271 全绿；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 289/289 全绿；
 - `docs/kit/`：启动包**只读快照**仍是 **v1.0**（`7ddbbda`，76 个文件，带 `SNAPSHOT.sha256`）；活启动包已到 **度量基准 v1.1**（未提交），快照待启动包提交后整体重同步；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -248,9 +249,9 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 
 ### 5.1 `scaffold`（已实现）
 
-- 输入：目标目录、`--name`、`--kit`、`--force`。
+- 输入：目标目录、`--name`、`--kit` 或 `FLOW_KIT`（二选一，**没有内置个人路径**）、`--force`。
 - 产出：`README.md`、`.flow.json`、`docs/engineering/{tasks,evidence,ledger}/`。
-- 判据：重复执行不覆盖（`--force` 才覆盖）；启动包无效 → 退出 2 且不写文件。
+- 判据：重复执行不覆盖（`--force` 才覆盖）；启动包无效/未指定 → 退出 2 且不创建目标目录。
 - 不做：不建 Git 仓库、不装依赖、不复制规则正文。
 
 ### 5.2 `index`（已实现）
@@ -310,7 +311,8 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - `lesson list [--json]`：按 ID 升序；缺台账人类模式提示、`--json` 输出 `[]`。
 - `lesson promote --id=<L-001> [--out] [--force]`：生成启动包晋级提案（E1/GLOBAL/PROPOSED），**不写启动包、不改台账**。
 - 台账：`docs/engineering/ledger/经验台账.md`；ID `L-001` 递增；内容哈希 = 触发信号+结论+证据 的 sha256 前 12 位；收录日期只取回执 `last_verified`。
-- 不做：不自动晋级、不合并同主题、不并发加锁。
+- 写盘：台账原子写；`add` 用 `<ledger>.lock` 加简易锁（已存在 → exit 2，提示确认后删锁），锁覆盖“读台账—判重—写”。
+- 不做：不自动晋级、不合并同主题。
 
 ### 5.8 `handoff`（v0.1 已实现）
 
@@ -334,7 +336,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - `evidence add --from --topic [--date] [--command] [--dir] [--force] [--json]`：复制源文件到 `docs/engineering/evidence/<topic>-<date>.<ext>`，计算 sha256/size，更新 `index.json`。
 - `evidence list [--dir] [--json]`：按 name 升序输出。
 - 同名默认 exit 1（`--force` 覆盖并替换索引条目）；日期严格 `YYYY-MM-DD`；无扩展名源 → 2。
-- 索引：数组 `{name,sha256,size,source,command?,date}`；损坏 → exit 2。
+- 索引：数组 `{name,sha256,size,source,command?,date}`；损坏 → exit 2；索引用临时文件 + rename 原子写。
 
 ### 5.11 其余（P2 概要）
 
@@ -430,7 +432,7 @@ verified_against: 3a07dbe
 
 ```jsonc
 {
-  "standard": { "version": "v1.1" },          // 可选；与标准文件不一致只警告
+  "standard": { "version": "v1.1" },          // 必须与标准文件版本一致，否则 exit 1
   "items": {
     "G1": { "score": 3, "evidence": "permission.middleware.ts:11" },
     "G2": { "score": 4 },
@@ -585,7 +587,7 @@ verified_against: 3a07dbe
 | D9 | 启动包 backlog | 角色卡 ×4、回执规范、模板两栏、交付记录经验栏、升 V4.5（**包侧仍未执行；工具侧已支持**） |
 | D10 | 仓库内只读快照（2026-10-24） | `docs/kit/` 放启动包逐字节快照（commit + `SNAPSHOT.sha256`）；只读、不就地改；权威仍是源仓库 |
 
-**实现状态**：D6 的“现场 → 项目”由 `lesson add` 落地，“项目 → 通用”由 `lesson promote` 生成提案；D7/D8 由 `brief` 渲染任务包里的经验候选（自动检索未做）；CR-11（强制回执写“本次发现”）未实现。
+**实现状态**：D6 的“现场 → 项目”由 `lesson add` 落地，“项目 → 通用”由 `lesson promote` 生成提案；D7/D8 由 `brief` 渲染任务包里的经验候选（自动检索未做）；CR-11 已实现（回执强制写“本次发现”）。
 
 ---
 
@@ -610,8 +612,8 @@ verified_against: 3a07dbe
 
 1. **类型检查**：✅ 已接入（§3.2），`npm run check` 全绿；
 2. **CLI 骨架**：✅ `parseArgs` + 标志校验 + `--json` + 命令级测试已接入；仍缺统一的 `FlowError`（当前用命令层错误类代替）；
-3. **配置与启动包契约**：✅ `.flow.json` 已由 `doctor`/`brief`/`score` 读取；❌ 启动包路径仍硬编码、版本仍解析 Markdown 标题，`kit.json` 清单未做；
-4. **命令级测试**：✅ 总计 200 条（含 CLI、规则、标准解析与命令层）。
+3. **配置与启动包契约**：✅ `.flow.json` 已由 `doctor`/`brief`/`score` 读取；✅ 启动包路径改为 `--kit`/`FLOW_KIT` 显式指定（无个人默认）；❌ 版本仍解析 Markdown 标题，`kit.json` 清单未做；
+4. **命令级测试**：✅ 总计 289 条（含 CLI、规则、标准解析、清单、原子写与命令层）。
 
 ### 10.3 修复顺序
 
@@ -626,12 +628,12 @@ verified_against: 3a07dbe
 ### 10.4 P0C 后的新风险
 
 1. `score` 依赖标准 Markdown 表格格式；v1.1 的等级写法/封顶/覆盖率已适配，但表结构再变仍会 exit 2（有意，需要稳定的“数字附件”备选）。
-2. `lesson` 的台账写是“读全文 + 一次写”，无锁；并发 add 可能后写覆盖。
+2. `lesson` 的台账写已加锁 + 原子写；崩溃残留的 `.lock` 需要人工确认后删除（没有超时自动清理）。
 3. `brief` 不校验启动包版本；角色卡仍缺，真实运行只告警。
 4. 回执模板与 `check-return` 不同步：P0A 旧记录缺 `## 变更文件` / `## 本次发现`，新格式尚未进启动包模板。
 5. `docs/kit` 快照仍是 v1.0，活启动包已到度量基准 v1.1（未提交）；快照要等启动包提交后整体重同步，期间 `brief`/`doctor` 读到的版本信息仍是 v4.4。
 6. `gate` 用 `shell: true` 执行配置命令，超时只保证主进程被终止，子进程树可能残留；命令来自本地配置，视为可信。
-7. `evidence` 的复制与索引写不是原子操作：复制成功而索引写失败会留下文件；并发 add 可能后写覆盖。
+7. `evidence` 的索引已原子写；`--force` 覆盖旧文件时若索引写失败无法恢复旧内容，只能提示重建索引；并发 add 仍可能后写覆盖。
 8. `handoff` 未覆盖 detached HEAD、worktree/submodule、空仓库等 git 边界，失败时按 exit 2 处理。
 
 ---
@@ -646,7 +648,7 @@ verified_against: 3a07dbe
 | **P0-b `check-return`** | ✅ 2026-10-24：9 条规则（含 CR-11）；CR-03/CR-10 留人抽样 | — |
 | **P0-c 工具链** | ✅ 2026-10-24：`doctor`/`brief`/`score`/`lesson`；`score` 适配度量基准 v1.1 | — |
 | **P0-d 评审修复** | ✅ **P0-1 任务包单一模型**、**P0-2 评分分母来自清单**、**P0-3 门禁报告绑定 HEAD** 全部完成 | — |
-| **P1 评审项** | 进行中：RV-04 证据覆盖率 ✅、RV-05 版本/内容哈希 ✅；待做 RV-06 模板同步（外部）、RV-08 gate 说明、RV-09 原子写、RV-10 git diff 对照、RV-16 路径/安装、RV-17 真实全流程案例 | P0-d |
+| **P1 评审项** | 进行中：RV-04 证据覆盖率 ✅、RV-05 版本/内容哈希 ✅、RV-09 原子写/锁 ✅、RV-16 路径/安装 ✅；待做 RV-06 模板同步（外部）、RV-08 gate 说明、RV-10 git diff 对照、RV-17 真实全流程案例 | P0-d |
 | **P2 评审项** | RV-11 机器可读规则、RV-13 抽样、RV-14 经验检索、RV-15 JSON 契约、RV-18 指标；`ledger`/多项目/DSH 插件 | P1 |
 
 **关键依赖**：
@@ -773,3 +775,4 @@ verified_against: 3a07dbe
 | 2026-10-25 | v0.8 | `check-return` 增加 CR-11（回执必须写“本次发现”，没有写“无”）；规则 9 条，200 条测试 |
 | 2026-10-25 | v0.9 | P1 完成：`handoff`（交接事实）、`gate`（门禁编排 + 报告）、`evidence`（归位 + sha256 + 索引）；227 条测试；项目 `gate.json` 已跑通 |
 | 2026-10-25 | v0.10 | 采纳外部设计评审 19 条（新增 §15）：P0 三项（任务包单一模型 / score 分母来自标准 / gate 报告绑定 HEAD）、P1 八项、P2 五项；§0 风险与下一步同步更新 |
+| 2026-10-25 | v0.11 | P0 三项完成；P1 RV-04 覆盖率/证据指针、RV-05 版本哈希、RV-09 原子写/锁、RV-16 显式启动包路径完成；289 条测试 |

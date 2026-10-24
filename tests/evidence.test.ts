@@ -82,6 +82,11 @@ function assertNoStack(result: RunResult): void {
   assert.deepEqual(stackLines(result.stderr), [], 'stderr 不应出现堆栈');
 }
 
+function tempFilesIn(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((name) => name.includes('.tmp-'));
+}
+
 function makeSource(dir: string, name = 'source.txt', content = '证据内容\n'): string {
   const path = join(dir, name);
   writeFileSync(path, content, 'utf8');
@@ -392,6 +397,108 @@ test('用法错误：缺参/空值/未知标志/未知子命令 → 退出 2，�
     assert.equal(result.status, 2, `参数 ${JSON.stringify(args)} 应退出 2`);
     assert.notEqual(result.stderr, '');
     assertNoStack(result);
+  }
+});
+
+test('P1 原子写：add 成功后证据目录无 .tmp-* 残留', () => {
+  const dir = tempDir();
+  const source = makeSource(dir);
+  const result = evidence([
+    'add',
+    `--from=${source}`,
+    '--topic=原子写',
+    '--date=2026-10-25',
+    `--dir=${dir}`,
+  ]);
+
+  assert.equal(result.status, 0);
+  assert.deepEqual(tempFilesIn(evidenceDir(dir)), []);
+  assert.equal(existsSync(indexPath(dir)), true);
+});
+
+test('P3 索引写失败（新建目标）：删除本次新复制的文件，索引不变、无临时残留', (t) => {
+  if (process.platform !== 'darwin') {
+    t.skip('用 chflags 模拟索引 rename 失败仅支持 macOS');
+    return;
+  }
+  const dir = tempDir();
+  const firstSource = makeSource(dir, 'first.txt', '第一份\n');
+  const baseline = evidence([
+    'add',
+    `--from=${firstSource}`,
+    '--topic=基线',
+    '--date=2026-10-25',
+    `--dir=${dir}`,
+  ]);
+  assert.equal(baseline.status, 0);
+  const indexBefore = readFileSync(indexPath(dir), 'utf8');
+
+  const secondSource = makeSource(dir, 'second.txt', '第二份\n');
+  const lock = spawnSync('chflags', ['uchg', indexPath(dir)], { encoding: 'utf8' });
+  if (lock.status !== 0) {
+    t.skip('当前环境不允许设置用户不可变标志');
+    return;
+  }
+  try {
+    const result = evidence([
+      'add',
+      `--from=${secondSource}`,
+      '--topic=第二份',
+      '--date=2026-10-25',
+      `--dir=${dir}`,
+    ]);
+
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /写证据索引失败/);
+    assert.match(result.stderr, /删除/);
+    assertNoStack(result);
+    assert.equal(
+      existsSync(join(evidenceDir(dir), '第二份-2026-10-25.txt')),
+      false,
+      '新建目标文件应在索引写失败时被删除',
+    );
+    assert.equal(readFileSync(indexPath(dir), 'utf8'), indexBefore, '索引不得被改动');
+    assert.deepEqual(tempFilesIn(evidenceDir(dir)), [], '失败后不应残留 .tmp-*');
+  } finally {
+    spawnSync('chflags', ['nouchg', indexPath(dir)], { encoding: 'utf8' });
+  }
+});
+
+test('P3 索引写失败（--force 覆盖）：保留已覆盖文件并提示重建索引', (t) => {
+  if (process.platform !== 'darwin') {
+    t.skip('用 chflags 模拟索引 rename 失败仅支持 macOS');
+    return;
+  }
+  const dir = tempDir();
+  const source = makeSource(dir, 'note.txt', '第一版\n');
+  const args = [
+    'add',
+    `--from=${source}`,
+    '--topic=覆盖',
+    '--date=2026-10-25',
+    `--dir=${dir}`,
+  ];
+  assert.equal(evidence(args).status, 0);
+  const indexBefore = readFileSync(indexPath(dir), 'utf8');
+  const target = join(evidenceDir(dir), '覆盖-2026-10-25.txt');
+
+  writeFileSync(source, '第二版\n', 'utf8');
+  const lock = spawnSync('chflags', ['uchg', indexPath(dir)], { encoding: 'utf8' });
+  if (lock.status !== 0) {
+    t.skip('当前环境不允许设置用户不可变标志');
+    return;
+  }
+  try {
+    const result = evidence([...args, '--force']);
+
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /写证据索引失败/);
+    assert.match(result.stderr, /无法恢复|重建索引/);
+    assert.equal(readFileSync(target, 'utf8'), '第二版\n', '--force 已覆盖的文件无法回滚，应保留');
+    assert.equal(readFileSync(indexPath(dir), 'utf8'), indexBefore, '索引不得被改动');
+    assert.deepEqual(tempFilesIn(evidenceDir(dir)), []);
+  } finally {
+    spawnSync('chflags', ['nouchg', indexPath(dir)], { encoding: 'utf8' });
   }
 });
 

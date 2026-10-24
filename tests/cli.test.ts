@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,10 +14,30 @@ interface RunResult {
   stderr: string;
 }
 
+interface RunOptions {
+  env?: NodeJS.ProcessEnv;
+}
+
 /** 以子进程方式调用 CLI，测试的就是真实退出码与两个输出流。 */
-function run(args: string[]): RunResult {
-  const result = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+function run(args: string[], options: RunOptions = {}): RunResult {
+  const result = spawnSync(process.execPath, [CLI, ...args], {
+    encoding: 'utf8',
+    ...(options.env !== undefined ? { env: options.env } : {}),
+  });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+/** 显式清掉 FLOW_KIT，避免开发机环境变量让“无启动包”用例失真。 */
+function envWithoutKit(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  delete env.FLOW_KIT;
+  return env;
+}
+
+function readFlowConfig(target: string): { kit: { path: string; version: string } } {
+  return JSON.parse(readFileSync(join(target, '.flow.json'), 'utf8')) as {
+    kit: { path: string; version: string };
+  };
 }
 
 function tempDir(): string {
@@ -104,4 +124,54 @@ test('C7 index --out 先 --write 再 --check：均退出 0', () => {
   const check = run(['index', dir, `--out=${out}`, '--check']);
   assert.equal(check.status, 0);
   assert.match(check.stdout, /一致/);
+});
+
+test('C8 scaffold 无 --kit 且无 FLOW_KIT：退出 2，提示指定启动包，目标目录不创建', () => {
+  const base = tempDir();
+  const target = join(base, 'no-kit');
+
+  const result = run(['scaffold', target], { env: envWithoutKit() });
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--kit/);
+  assert.match(result.stderr, /FLOW_KIT/);
+  assert.match(result.stderr, /不再内置个人路径/);
+  assert.equal(existsSync(target), false, '未指定启动包时不得创建目标目录');
+  assert.deepEqual(readdirSync(base), [], 'base 下不应出现任何目标目录内容');
+});
+
+test('C8 scaffold FLOW_KIT 为空串：视为未指定，退出 2 且不建目录', () => {
+  const base = tempDir();
+  const target = join(base, 'empty-kit');
+  const env = { ...envWithoutKit(), FLOW_KIT: '' };
+
+  const result = run(['scaffold', target], { env });
+
+  assert.equal(result.status, 2);
+  assert.equal(existsSync(target), false);
+});
+
+test('C9 FLOW_KIT / --kit：两者都成功，显式 --kit 优先于 FLOW_KIT', () => {
+  const base = tempDir();
+  const envKit = fakeKit();
+  const flagKit = fakeKit();
+  const env = { ...envWithoutKit(), FLOW_KIT: envKit };
+
+  const viaEnv = join(base, 'via-env');
+  assert.equal(run(['scaffold', viaEnv], { env }).status, 0);
+  assert.equal(readFlowConfig(viaEnv).kit.path, envKit);
+
+  const viaFlag = join(base, 'via-flag');
+  const flagResult = run(['scaffold', viaFlag, `--kit=${flagKit}`], { env });
+  assert.equal(flagResult.status, 0);
+  assert.equal(readFlowConfig(viaFlag).kit.path, flagKit);
+});
+
+test('C10 help 说明 scaffold 的 --kit / FLOW_KIT，不再内置个人路径', () => {
+  const result = run(['help']);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /FLOW_KIT/);
+  assert.match(result.stdout, /不再内置个人路径/);
+  assert.match(result.stdout, /flow scaffold <目标目录>/);
 });

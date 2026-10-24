@@ -6,7 +6,8 @@
  * - 1：同名证据已存在且未加 --force；
  * - 2：用法、源文件缺失/不是文件、日期非法、主题为空、索引损坏、读写失败。
  *
- * 只写 `<dir>/docs/engineering/evidence/`；add 复制源文件（不移动），一次写索引。
+ * 只写 `<dir>/docs/engineering/evidence/`；add 复制源文件（不移动），索引用
+ * `<index>.tmp-*` + rename 原子写；索引写失败且本次是新建目标文件时删除它。
  * 不打印堆栈。
  */
 
@@ -15,11 +16,12 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  rmSync,
   statSync,
-  writeFileSync,
 } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { dirname, extname, isAbsolute, join, resolve } from 'node:path';
+import { writeFileAtomic } from '../core/atomic.ts';
 import {
   EvidenceIndexError,
   buildEvidenceName,
@@ -139,12 +141,12 @@ function writeIndex(evidenceDir: string, entries: readonly EvidenceEntry[]): str
     );
   }
   try {
-    writeFileSync(indexPath, `${JSON.stringify(entries, null, 2)}\n`, 'utf8');
+    writeFileAtomic(indexPath, `${JSON.stringify(entries, null, 2)}\n`, { force: true });
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new EvidenceInputError(
       `写证据索引失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认证据目录可写后重试；索引未更新，已复制的文件可能留在证据目录。',
+      '确认证据目录可写后重试；索引未更新。',
       indexPath,
     );
   }
@@ -301,7 +303,28 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
     date,
   };
   const updated = upsertEvidenceEntry(entries, entry);
-  const indexPath = writeIndex(evidenceDir, updated);
+  let indexPath: string;
+  try {
+    indexPath = writeIndex(evidenceDir, updated);
+  } catch (error) {
+    // 索引没写成功：新建的目标文件要删掉，避免“有文件无索引”；--force 覆盖的旧文件已无法恢复。
+    if (!replaced) {
+      try {
+        rmSync(targetPath, { force: true });
+      } catch {
+        // best effort：删不掉时在下面按实际状态提示人工清理。
+      }
+    }
+    if (error instanceof EvidenceInputError) {
+      const hint = replaced
+        ? '索引未更新；同名证据已被覆盖且无法恢复，请按实际文件手工重建索引（或修复后重试）。'
+        : existsSync(targetPath)
+          ? '索引未更新；本次新复制的文件未能删除，请手工删除后再重试。'
+          : '索引未更新；本次新复制的证据文件已删除，修复证据目录权限后重试。';
+      throw new EvidenceInputError(error.message, hint, error.path);
+    }
+    throw error;
+  }
 
   return { entry, targetPath, indexPath, replaced };
 }
