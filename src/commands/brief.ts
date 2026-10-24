@@ -12,7 +12,7 @@ import { ConfigError, loadFlowConfig } from '../core/config.ts';
 import {
   BriefPackageError,
   MAX_EXPERIENCE_CANDIDATES,
-  parseBriefTask,
+  parseBriefTaskPackage,
   renderBrief,
 } from '../core/brief.ts';
 import type { BriefRole, BriefRoleCard, BriefTaskPackage } from '../core/brief.ts';
@@ -231,20 +231,22 @@ export function generateBrief(options: BriefOptions): BriefResult {
   );
 
   let task: BriefTaskPackage;
+  let warnings: string[];
   try {
-    task = parseBriefTask(taskText);
+    const parsed = parseBriefTaskPackage(taskText);
+    task = parsed.task;
+    warnings = parsed.warnings;
   } catch (error) {
     if (error instanceof BriefPackageError) {
       throw new BriefInputError(
         `任务包格式错误：${error.message}`,
-        '按任务包 v0.1 修正 --task 文件：id、role、objective、criteria 必填，criteria 非空且每条有 id。',
+        '按任务包顶层扁平模型修正 --task 文件：id、role、objective、criteria 必填，criteria 非空且每条有 id；旧 access.*/review.* 仍可读但会提示迁移。',
         options.taskPath,
       );
     }
     throw error;
   }
 
-  const warnings: string[] = [];
   let roleCard: BriefRoleCard | undefined;
   if (options.roleCardPath !== undefined) {
     roleCard = readRoleCard(options.cwd, options.roleCardPath);

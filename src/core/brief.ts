@@ -6,6 +6,9 @@
  * 同一输入两次输出逐字一致。
  */
 
+import { TaskPackageError, parseTaskPackageJson } from './task-package.ts';
+import type { TaskPackageParseResult } from './task-package.ts';
+
 /** 经验注入预算：只取候选前 3 条。 */
 export const MAX_EXPERIENCE_CANDIDATES = 3;
 
@@ -86,6 +89,12 @@ export interface BriefTaskPackage {
   review?: BriefReview;
   experience?: BriefExperience;
   planVersion?: number;
+}
+
+export interface BriefParseResult {
+  task: BriefTaskPackage;
+  /** 共享解析器返回的迁移/冲突警告；命令层原样写 stderr。 */
+  warnings: string[];
 }
 
 /** 任务包解析/校验失败；消息必须点名出问题的字段。 */
@@ -170,28 +179,6 @@ function optionalStringListField(
   return stringListField(record[key], field);
 }
 
-function parseCriteria(value: unknown): BriefCriterion[] {
-  if (!Array.isArray(value)) {
-    throw new BriefPackageError('任务包字段 criteria 必须是数组。');
-  }
-  if (value.length === 0) {
-    throw new BriefPackageError('任务包字段 criteria 不得为空。');
-  }
-  return value.map((item, index) => {
-    const record = requireObject(item, `criteria[${index}]`);
-    const criterion: BriefCriterion = {
-      id: nonEmptyStringField(record.id, `criteria[${index}].id`),
-    };
-    if (has(record, 'statement')) {
-      criterion.statement = stringField(record.statement, `criteria[${index}].statement`);
-    }
-    if (has(record, 'evidence')) {
-      criterion.evidence = stringField(record.evidence, `criteria[${index}].evidence`);
-    }
-    return criterion;
-  });
-}
-
 function parseRepo(value: unknown): BriefRepo {
   const record = requireObject(value, 'repo');
   const repo: BriefRepo = {};
@@ -200,26 +187,6 @@ function parseRepo(value: unknown): BriefRepo {
   if (path !== undefined) repo.path = path;
   if (head !== undefined) repo.head = head;
   return repo;
-}
-
-function parseAccess(value: unknown): BriefAccess {
-  const record = requireObject(value, 'access');
-  const access: BriefAccess = {};
-  if (has(record, 'read_only')) {
-    if (typeof record.read_only !== 'boolean') {
-      throw new BriefPackageError('任务包字段 access.read_only 必须是布尔值。');
-    }
-    access.readOnly = record.read_only;
-  }
-  const allowedPaths = optionalStringListField(record, 'allowed_paths', 'access.allowed_paths');
-  const forbiddenPaths = optionalStringListField(
-    record,
-    'forbidden_paths',
-    'access.forbidden_paths',
-  );
-  if (allowedPaths !== undefined) access.allowedPaths = allowedPaths;
-  if (forbiddenPaths !== undefined) access.forbiddenPaths = forbiddenPaths;
-  return access;
 }
 
 function parseRequiredReading(value: unknown): BriefReading[] {
@@ -252,16 +219,6 @@ function parseOutputSchema(value: unknown): BriefOutputSchema {
     schema.maxWords = maxWords;
   }
   return schema;
-}
-
-function parseReview(value: unknown): BriefReview {
-  const record = requireObject(value, 'review');
-  const review: BriefReview = {};
-  const reviewer = optionalNonEmptyStringField(record, 'reviewer', 'review.reviewer');
-  const level = optionalNonEmptyStringField(record, 'level', 'review.level');
-  if (reviewer !== undefined) review.reviewer = reviewer;
-  if (level !== undefined) review.level = level;
-  return review;
 }
 
 function parseCandidate(value: unknown, field: string): BriefExperienceCandidate {
@@ -328,23 +285,24 @@ function parseExperience(value: unknown): BriefExperience {
 /**
  * 解析任务包 v0.1。
  *
+ * 共享解析器负责 `id`/`criteria`/`access`/`review` 归一（顶层扁平优先，
+ * 旧嵌套可读并返回迁移/冲突警告）；这里只解析 brief 专有字段。
  * 必填：`id`、`role`、`objective`、`criteria`（非空，每条有 `id`）。
  * 类型不对、必填缺失、role 不在枚举内都抛 `BriefPackageError`，消息点名字段；
  * 未知字段忽略，不猜测意图、不回落默认值。
  */
-export function parseBriefTask(text: string): BriefTaskPackage {
-  let raw: unknown;
+export function parseBriefTaskPackage(text: string): BriefParseResult {
+  let parsed: TaskPackageParseResult;
   try {
-    raw = JSON.parse(text);
+    parsed = parseTaskPackageJson(text);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new BriefPackageError(`任务包 JSON 解析失败：${reason}`);
+    if (error instanceof TaskPackageError) {
+      throw new BriefPackageError(error.message);
+    }
+    throw error;
   }
-  if (!isObject(raw)) {
-    throw new BriefPackageError('任务包必须是 JSON 对象。');
-  }
+  const { raw, task: common, warnings } = parsed;
 
-  const id = nonEmptyStringField(raw.id, 'id');
   const roleText = nonEmptyStringField(raw.role, 'role');
   if (!(ROLE_VALUES as readonly string[]).includes(roleText)) {
     throw new BriefPackageError(
@@ -353,18 +311,25 @@ export function parseBriefTask(text: string): BriefTaskPackage {
   }
   const role = roleText as BriefRole;
   const objective = nonEmptyStringField(raw.objective, 'objective');
-  const criteria = parseCriteria(raw.criteria);
 
-  const task: BriefTaskPackage = { id, role, objective, criteria };
+  const task: BriefTaskPackage = {
+    id: common.id,
+    role,
+    objective,
+    criteria: common.criteria,
+  };
 
-  const title = optionalNonEmptyStringField(raw, 'title', 'title');
-  if (title !== undefined) task.title = title;
+  if (common.title !== undefined) {
+    if (common.title === '') {
+      throw new BriefPackageError('任务包字段 title 必须是非空字符串。');
+    }
+    task.title = common.title;
+  }
 
   const nonGoals = optionalStringListField(raw, 'non_goals', 'non_goals');
   if (nonGoals !== undefined) task.nonGoals = nonGoals;
 
   if (has(raw, 'repo')) task.repo = parseRepo(raw.repo);
-  if (has(raw, 'access')) task.access = parseAccess(raw.access);
   if (has(raw, 'required_reading')) {
     task.requiredReading = parseRequiredReading(raw.required_reading);
   }
@@ -376,7 +341,19 @@ export function parseBriefTask(text: string): BriefTaskPackage {
   if (redLines !== undefined) task.redLines = redLines;
 
   if (has(raw, 'output_schema')) task.outputSchema = parseOutputSchema(raw.output_schema);
-  if (has(raw, 'review')) task.review = parseReview(raw.review);
+
+  // 渲染层继续用 access/review 内部结构；输入已在共享解析器归一，不存在第二套路径。
+  const access: BriefAccess = {};
+  if (common.readOnly !== undefined) access.readOnly = common.readOnly;
+  if (common.allowedPaths !== undefined) access.allowedPaths = common.allowedPaths;
+  if (common.forbiddenPaths !== undefined) access.forbiddenPaths = common.forbiddenPaths;
+  if (Object.keys(access).length > 0 || has(raw, 'access')) task.access = access;
+
+  const review: BriefReview = {};
+  if (common.reviewer !== undefined) review.reviewer = common.reviewer;
+  if (common.reviewLevel !== undefined) review.level = common.reviewLevel;
+  if (Object.keys(review).length > 0 || has(raw, 'review')) task.review = review;
+
   if (has(raw, 'experience')) task.experience = parseExperience(raw.experience);
 
   if (has(raw, 'plan_version')) {
@@ -387,7 +364,12 @@ export function parseBriefTask(text: string): BriefTaskPackage {
     task.planVersion = planVersion;
   }
 
-  return task;
+  return { task, warnings };
+}
+
+/** 兼容入口：只返回任务包；需要迁移警告时用 parseBriefTaskPackage。 */
+export function parseBriefTask(text: string): BriefTaskPackage {
+  return parseBriefTaskPackage(text).task;
 }
 
 const PLACEHOLDER = '待填';

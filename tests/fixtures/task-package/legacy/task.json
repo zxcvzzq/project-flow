@@ -1,0 +1,19 @@
+{
+  "id": "P0F-LEGACY",
+  "title": "旧嵌套任务包",
+  "role": "builder",
+  "objective": "旧 access/review 嵌套仍可读，但两个命令都必须给出迁移警告",
+  "access": {
+    "read_only": false,
+    "allowed_paths": ["src/**"],
+    "forbidden_paths": ["package.json"]
+  },
+  "review": { "reviewer": "主会话", "level": "L2" },
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "两个命令都能读旧嵌套格式",
+      "evidence": "stderr 出现迁移警告"
+    }
+  ]
+}

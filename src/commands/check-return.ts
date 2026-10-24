@@ -14,8 +14,8 @@ import { parseReceipt } from '../core/receipt.ts';
 import type { Receipt } from '../core/receipt.ts';
 import { checkAll } from '../core/rules.ts';
 import type { FileFact } from '../core/rules.ts';
-import { TaskPackageError, parseTaskPackage } from '../core/task.ts';
-import type { TaskPackage } from '../core/task.ts';
+import { TaskPackageError, parseTaskPackageCommon } from '../core/task-package.ts';
+import type { TaskPackageCommon } from '../core/task-package.ts';
 
 export interface CheckReturnOptions {
   taskPath: string;
@@ -28,6 +28,12 @@ export interface CheckReturnData {
   ok: boolean;
   summary: FindingsSummary;
   findings: Finding[];
+}
+
+export interface CheckReturnResult {
+  /** `--json` 只输出这个对象；警告不混进 stdout。 */
+  data: CheckReturnData;
+  warnings: string[];
 }
 
 export class CheckReturnInputError extends Error {
@@ -163,7 +169,7 @@ function assertRepo(repoInput: string): string {
  * 读取任务包与回执、执行 9 条检查。
  * 退出码映射留给 CLI：0 无 error / 1 有 error / 2 输入问题（本函数抛错）。
  */
-export function checkReturn(options: CheckReturnOptions): CheckReturnData {
+export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
   const repo = assertRepo(options.repo);
 
   if (!/\.(md|markdown)$/i.test(options.receiptPath)) {
@@ -175,14 +181,17 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnData {
   }
 
   const taskText = readTextFile(options.taskPath, '任务包');
-  let task: TaskPackage;
+  let task: TaskPackageCommon;
+  let warnings: string[];
   try {
-    task = parseTaskPackage(taskText);
+    const parsed = parseTaskPackageCommon(taskText);
+    task = parsed.task;
+    warnings = parsed.warnings;
   } catch (error) {
     if (error instanceof TaskPackageError) {
       throw new CheckReturnInputError(
         `任务包格式错误：${error.message}`,
-        '按任务包 v0.1 修正 --task 文件：id、criteria[].id 必填，criteria 不得为空。',
+        '按任务包顶层扁平模型修正 --task 文件：id、criteria[].id 必填，criteria 不得为空；旧 access.*/review.* 仍可读但会提示迁移。',
         options.taskPath,
       );
     }
@@ -211,7 +220,10 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnData {
     fileFact: createFileFact(repo),
   });
   const summary = summarize(findings);
-  return { ok: summary.errors === 0, summary, findings };
+  return {
+    data: { ok: summary.errors === 0, summary, findings },
+    warnings,
+  };
 }
 
 export interface CheckReturnInputErrorReport {

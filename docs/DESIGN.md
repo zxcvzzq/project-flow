@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），227 条测试；`score` 已适配度量基准 **v1.1**；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `28d0837`） |
+| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），239 条测试；`score` 已适配度量基准 **v1.1**；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `db175f1`） |
 | **下一步** | **P0 评审修复三项**（任务包单一模型 / score 分母来自标准 / gate 报告绑定 HEAD）→ P1 评审项 → P2（`ledger`/多项目/DSH 插件）、启动包 V4.5（角色卡/回执模板）、`docs/kit` 快照重同步 |
 | **三个风险** | ① 任务包有两套模型，`brief` 与 `check-return` 不能贯通；② `score` 分母自证，少填条目可放大分数；③ 规则版本只有警告、无内容哈希，旧标准可能套新语义 |
 
@@ -67,22 +67,22 @@ DSH 插件（交付形态，未开始）
 
 | 文件 | 行数 | 作用 |
 |---|---|---|
-| `src/cli.ts` | 981 | 参数解析、命令分发、退出码 |
+| `src/cli.ts` | 990 | 参数解析、命令分发、退出码 |
 | `src/commands/scaffold.ts` | 105 | 铺目录、写 `.flow.json`、生成 README |
 | `src/commands/index.ts` | 62 | 扫一级目录、生成两列索引表 |
-| `src/commands/check-return.ts` | 241 | 读任务包/回执、注入文件事实 |
+| `src/commands/check-return.ts` | 253 | 读任务包/回执、注入文件事实 |
 | `src/commands/doctor.ts` | 367 | 配置/启动包/目录/索引自检 |
-| `src/commands/brief.ts` | 273 | 任务包/角色卡读取、`--out` |
+| `src/commands/brief.ts` | 275 | 任务包/角色卡读取、`--out` |
 | `src/commands/score.ts` | 236 | 证据/标准读取、默认标准路径 |
 | `src/commands/lesson.ts` | 382 | add/list/promote 编排 |
 | `src/commands/handoff.ts` | 341 | git/项目事实、`--out` |
 | `src/commands/gate.ts` | 265 | 配置执行、失败即停、报告 |
 | `src/commands/evidence.ts` | 331 | 复制、sha256、索引 |
-| `src/core/*.ts` | 3470 | 纯函数：config/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
+| `src/core/*.ts` | 3609 | 纯函数：config/task-package/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
 | `src/kit.ts` | 28 | 启动包路径、版本读取 |
-| `tests/*.test.ts` | 7557 | 227 条用例 |
+| `tests/*.test.ts` | 7793 | 239 条用例 |
 
-### 2.2 测试覆盖（227 条）
+### 2.2 测试覆盖（239 条）
 
 函数级（5 条）：
 
@@ -118,6 +118,7 @@ P0C（130 条）：
 - **score 57**：标准解析（v1.1 四种等级写法、区间连续、小数封顶；v1.0 兼容）、16 维计算、N/A 与未验证/覆盖率、封顶、等级边界、坏证据；
 - **lesson 30**：「本次发现」六字段、去重/ID、`list --json`、`promote`、`--out`。
 - **P1 27**：handoff 9（事实/未验证/非 git/`--out`/`--json`）、gate 9（全过/失败即停/配置错误/报告）、evidence 9（add/同名/force/日期/索引损坏）。
+- **P0-1 12**：共享任务包解析 6（扁平/旧嵌套/冲突/类型错误）、命令级 6（同一 task.json 跑 brief + check-return）。
 
 **仍没有覆盖**：CR-03/CR-10（留人抽样）、git diff 模式、安装态（`npm link`/`pack`）、Windows/Linux、并发写台账。
 
@@ -127,7 +128,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），已推送 `f807d5d`；当前待推单笔含 P0C 批次与 v1.1 适配；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 227/227 全绿；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 239/239 全绿；
 - `docs/kit/`：启动包**只读快照**仍是 **v1.0**（`7ddbbda`，76 个文件，带 `SNAPSHOT.sha256`）；活启动包已到 **度量基准 v1.1**（未提交），快照待启动包提交后整体重同步；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -262,6 +263,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 ### 5.3 `check-return`（v0.1 已实现）
 
 - 输入：`--task=<任务包.json>` + `--receipt=<交付.md>` + 可选 `--repo`（file:line 的解析根，默认 cwd）+ `--json`。
+- 任务包：**顶层扁平模型**（见 §6.2）；旧 `access`/`review` 仍可读，但 stderr 给迁移警告，顶层优先。
 - 检查：CR-01/02/04/05/06/07/08/09/11（见 §7）；CR-03/CR-10 留人抽样。
 - 事实来源：**声明模式**——回执 `## 变更文件` 的反引号路径；git diff 模式未实现。
 - 输出：人类可读一行一条 + 汇总；`--json` 输出 `{ok, summary, findings}`。
@@ -272,6 +274,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 ### 5.4 `brief`（v0.1 已实现）
 
 - 输入：`--task=<任务包.json>`；`--role-card` 可选（缺省按 `role` 找 `<kit>/08-角色卡/<role>.md`，找不到只警告）；`--out`（已存在需 `--force`）。
+- 任务包：与 `check-return` 共用顶层扁平模型（§6.2）；旧嵌套给迁移警告，不转换。
 - 输出：Markdown 任务书，固定顺序（front matter → 基本信息 → 目标/非目标 → 工作项 → 验收判据 → 施工自检 → 经验 → 角色卡 → 红线 → 输出 schema → 验证计划 → 交付方式）。
 - 经验：任务包给候选，最多 3 条（超出截断并警告），每条“规则/为什么/证据”；空则写“无命中”。
 - 判据：同输入逐字同输出；不写当前时间；`verified_against` 只来自任务包。
@@ -350,24 +353,23 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 
 `schemaVersion` 拟新增（现有 `.flow.json` 没有），方便以后迁移；`kit.path` 用绝对路径，换机器时由 `doctor` 报出。
 
-### 6.2 任务包（v1 草案）
+### 6.2 任务包（v1，顶层扁平）
 
-**格式**：JSON 存结构化字段 + Markdown 正文；front matter 只放扁平元数据（不写完整 YAML 解析器）。
+**格式**：JSON 存结构化字段；**顶层扁平是唯一规范模型**，`brief` 与 `check-return` 共用同一解析器，同一份 `task.json` 全程不转换。
 
-**字段（15 → 14：`read_only`/`allowed_paths`/`forbidden_paths` 合并为 `access`，`reviewer` 并入 `review`）**：
+**旧格式迁移**：旧 `access.*` / `review.*` 仍可读，但 stderr 会给逐字段迁移警告；顶层与嵌套冲突时**顶层优先**并告警。新任务包不要再写嵌套。
 
 ```jsonc
 {
   "id": "AUD24-T12",
+  "title": "R1 P2 残余读路径与聚合收口",
   "role": "builder",                  // auditor | builder | reviewer | ops
   "objective": "R1 P2 残余读路径与聚合收口",
   "non_goals": ["不改幂等/迁移", "不碰生产"],
   "repo": { "path": "/abs/repo", "head": "3a07dbe" },
-  "access": {
-    "read_only": false,
-    "allowed_paths": ["src/services/analytics.service.ts", "tests/**"],
-    "forbidden_paths": ["package*.json", "docs/audit/evidence/**"]
-  },
+  "read_only": false,
+  "allowed_paths": ["src/services/analytics.service.ts", "tests/**"],
+  "forbidden_paths": ["package*.json", "docs/audit/evidence/**"],
   "required_reading": [
     { "path": "07-基准/基准-软件工程质量标准-v1.0.md", "section": "§1.1 打分锚点" },
     { "path": "00-核心规范/工程质量与风险分级.md", "section": "R1—R6" }
@@ -389,7 +391,8 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
     "sections": ["改动文件", "验证记录", "未验证", "建议"],
     "max_words": 1500
   },
-  "review": { "reviewer": "main", "level": "L3" },
+  "reviewer": "main",
+  "review_level": "L3",
   "plan_version": 1
 }
 ```

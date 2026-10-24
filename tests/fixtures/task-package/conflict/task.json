@@ -1,0 +1,24 @@
+{
+  "id": "P0F-CONFLICT",
+  "title": "顶层与旧嵌套冲突",
+  "role": "builder",
+  "objective": "顶层与旧嵌套同时存在时顶层优先，并给出冲突警告",
+  "read_only": false,
+  "allowed_paths": ["src/core/**"],
+  "forbidden_paths": ["package.json"],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "access": {
+    "read_only": true,
+    "allowed_paths": ["legacy/**"],
+    "forbidden_paths": ["docs/**"]
+  },
+  "review": { "reviewer": "旧审查人", "level": "L3" },
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "顶层字段生效",
+      "evidence": "check-return 的 CR-04 / CR-08 按顶层字段通过"
+    }
+  ]
+}

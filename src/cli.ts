@@ -13,7 +13,7 @@ import {
 import {
   CheckReturnInputError,
   checkReturn,
-  type CheckReturnData,
+  type CheckReturnResult,
   describeInputError,
   renderCheckReturn,
 } from './commands/check-return.ts';
@@ -105,6 +105,11 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   brief     按任务包 JSON 生成可复现的 Markdown 任务书，注入角色卡与经验 top-3。
             --role-card 缺省时按 role 到启动包 08-角色卡/ 查找，读不到只警告“无角色卡”。
             --out 写文件（已存在需 --force），否则写 stdout；同一输入两次输出逐字一致。
+  任务包    顶层扁平模型是唯一规范：id、criteria、role、objective、allowed_paths、
+            forbidden_paths、reviewer、read_only、review_level 等都在同一层。
+            brief 与 check-return 共用同一解析器；旧 access.{read_only,allowed_paths,
+            forbidden_paths} 与 review.{reviewer,level} 仍可读，但 stderr 会打印迁移警告。
+            顶层与旧嵌套同时存在时顶层优先并打印冲突警告；新任务包请直接用顶层字段。
   doctor    检查 .flow.json、启动包路径与版本、工程目录，可选校验索引漂移。
             --fix 只创建 docs/engineering/{tasks,evidence,ledger} 空目录；版本不一致只警告。
             --json 时 stdout 只输出一个 JSON 对象；退出 0（无 fail）/1（有 fail）/2（用法或读取错误）。
@@ -272,9 +277,9 @@ function runCheckReturn(argv: string[]): number {
   const repo = values.repo;
   if (repo === '') fail('--repo 需要一个非空目录路径。', CHECK_RETURN_USAGE);
 
-  let data: CheckReturnData;
+  let result: CheckReturnResult;
   try {
-    data = checkReturn({
+    result = checkReturn({
       taskPath,
       receiptPath,
       repo: repo ?? process.cwd(),
@@ -287,6 +292,10 @@ function runCheckReturn(argv: string[]): number {
     console.error('修法：请把这段输出反馈给维护者；本次未产生任何文件修改。');
     return 2;
   }
+
+  // 迁移/冲突警告只走 stderr，--json 的 stdout 仍只有一个 JSON 对象。
+  for (const warning of result.warnings) console.error(warning);
+  const data = result.data;
 
   if (values.json === true) {
     process.stdout.write(`${JSON.stringify(data)}\n`);

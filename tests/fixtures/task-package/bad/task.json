@@ -1,0 +1,7 @@
+{
+  "id": "P0F-BAD",
+  "role": "builder",
+  "objective": "allowed_paths 类型错误必须报错",
+  "criteria": [{ "id": "A1", "statement": "两个命令都点名字段" }],
+  "allowed_paths": "src/**"
+}

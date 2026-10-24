@@ -142,7 +142,10 @@ test('B5 显式角色卡：整段出现在输出，标题带路径', () => {
   assert.equal(result.status, 0);
   assert.match(result.stdout, new RegExp(`^## 角色卡（${ROLE_CARD.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}）$`, 'm'));
   assert.ok(result.stdout.includes(card.trimEnd()));
-  assert.equal(result.stderr, '');
+  // valid.json 仍是旧嵌套夹具：现在必须出现迁移警告，但不应有“无角色卡”。
+  assert.match(result.stderr, /迁移/);
+  assert.doesNotMatch(result.stderr, /无角色卡/);
+  assert.equal(countStackLines(result.stderr), 0);
 });
 
 test('B6 显式角色卡不存在：exit 2，给出路径与修法，不打印堆栈', () => {
@@ -167,7 +170,10 @@ test('B7 缺省角色卡：kit 的 08-角色卡/<role>.md 存在则自动引用'
   assert.equal(result.status, 0);
   assert.match(result.stdout, /## 角色卡（.*08-角色卡\/builder\.md）/);
   assert.match(result.stdout, /先读任务书。/);
-  assert.equal(result.stderr, '');
+  // valid.json 仍是旧嵌套夹具：只剩迁移警告，不再有“无角色卡”。
+  assert.match(result.stderr, /迁移/);
+  assert.doesNotMatch(result.stderr, /无角色卡/);
+  assert.equal(countStackLines(result.stderr), 0);
 });
 
 test('B7b 缺省角色卡缺失：exit 0，只警告“无角色卡”，输出无角色卡节', () => {

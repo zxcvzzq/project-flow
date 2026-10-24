@@ -1,0 +1,23 @@
+{
+  "id": "P0F-FLAT",
+  "title": "扁平任务包贯通",
+  "role": "builder",
+  "objective": "同一份顶层扁平 task.json 同时驱动 brief 与 check-return，不做格式转换",
+  "non_goals": ["不新增 flag"],
+  "repo": { "path": "/repo/project-flow", "head": "db175f1" },
+  "read_only": false,
+  "allowed_paths": ["src/**", "tests/**"],
+  "forbidden_paths": ["package.json"],
+  "required_reading": [{ "path": "docs/DESIGN.md", "section": "§15.2 P0-1" }],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "brief 与 check-return 读取同一份任务包且字段生效",
+      "evidence": "两个命令均 exit 0"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "plan_version": 1
+}

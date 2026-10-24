@@ -1,106 +1,21 @@
 /**
- * 任务包 v0.1（输入 A）解析与校验。纯函数：不读文件、不打印、不退出。
+ * 任务包 v0.1（输入 A）解析与校验的兼容出口。
+ *
+ * 统一模型与旧嵌套归一都搬到 `src/core/task-package.ts`；这里保留
+ * `TaskPackage` / `TaskPackageError` / `parseTaskPackage` 导出名，避免
+ * `check-return` 与既有调用点的行为漂移。
  */
 
-export interface Criterion {
-  id: string;
-  statement?: string;
-}
+import { parseTaskPackageCommon } from './task-package.ts';
+import type { TaskPackageCommon, TaskPackageCriterion } from './task-package.ts';
 
-export interface TaskPackage {
-  id: string;
-  title?: string;
-  criteria: Criterion[];
-  allowedPaths?: string[];
-  forbiddenPaths?: string[];
-  reviewer?: string;
-}
+export { TaskPackageError } from './task-package.ts';
 
-export class TaskPackageError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'TaskPackageError';
-  }
-}
+export type Criterion = TaskPackageCriterion;
 
-function requireNonEmptyString(value: unknown, field: string): string {
-  if (typeof value !== 'string' || value.trim() === '') {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是非空字符串。`);
-  }
-  return value.trim();
-}
+export type TaskPackage = TaskPackageCommon;
 
-function optionalString(value: unknown, field: string): string | undefined {
-  if (value === undefined) return undefined;
-  if (typeof value !== 'string') {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是字符串。`);
-  }
-  return value.trim();
-}
-
-function optionalStringArray(value: unknown, field: string): string[] | undefined {
-  if (value === undefined) return undefined;
-  if (!Array.isArray(value)) {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是字符串数组。`);
-  }
-  return value.map((item, index) => {
-    if (typeof item !== 'string' || item.trim() === '') {
-      throw new TaskPackageError(`任务包字段 ${field}[${index}] 必须是非空字符串。`);
-    }
-    return item.trim();
-  });
-}
-
+/** 保留旧入口：返回归一后的任务包；迁移警告由共享解析器另行提供。 */
 export function parseTaskPackage(text: string): TaskPackage {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new TaskPackageError(`任务包 JSON 解析失败：${reason}`);
-  }
-
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    throw new TaskPackageError('任务包必须是 JSON 对象。');
-  }
-  const record = raw as Record<string, unknown>;
-
-  const id = requireNonEmptyString(record.id, 'id');
-
-  if (!Array.isArray(record.criteria)) {
-    throw new TaskPackageError('任务包字段 criteria 必须是数组。');
-  }
-  if (record.criteria.length === 0) {
-    throw new TaskPackageError('任务包字段 criteria 不得为空。');
-  }
-  const criteria = record.criteria.map((item, index) => {
-    if (typeof item !== 'object' || item === null || Array.isArray(item)) {
-      throw new TaskPackageError(`任务包字段 criteria[${index}] 必须是对象。`);
-    }
-    const criterion = item as Record<string, unknown>;
-    const criterionId = requireNonEmptyString(criterion.id, `criteria[${index}].id`);
-    if (criterion.statement !== undefined && typeof criterion.statement !== 'string') {
-      throw new TaskPackageError(`任务包字段 criteria[${index}].statement 必须是字符串。`);
-    }
-    return criterion.statement === undefined
-      ? { id: criterionId }
-      : { id: criterionId, statement: criterion.statement.trim() };
-  });
-
-  const task: TaskPackage = { id, criteria };
-
-  const title = optionalString(record.title, 'title');
-  if (title !== undefined) task.title = title;
-
-  const allowedPaths = optionalStringArray(record.allowed_paths, 'allowed_paths');
-  if (allowedPaths !== undefined) task.allowedPaths = allowedPaths;
-
-  const forbiddenPaths = optionalStringArray(record.forbidden_paths, 'forbidden_paths');
-  if (forbiddenPaths !== undefined) task.forbiddenPaths = forbiddenPaths;
-
-  if (record.reviewer !== undefined) {
-    task.reviewer = requireNonEmptyString(record.reviewer, 'reviewer');
-  }
-
-  return task;
+  return parseTaskPackageCommon(text).task;
 }
