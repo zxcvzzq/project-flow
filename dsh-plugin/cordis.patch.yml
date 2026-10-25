@@ -1,3 +1,6 @@
-# 本 bundle 不插入自己的行：插件行由 profile 的 cordis.patch.yml 提供，
-# 这样当前会话热加载与重启装载不会出现重复 id。本文件只作为合法的空 patch。
-[]
+# dsh-project-flow bundle：插入自己的插件行。
+- insert:
+    - id: project-flow
+      name: dsh-project-flow
+      config:
+        projectPath: /Applications/My_everything/dsh/project-flow

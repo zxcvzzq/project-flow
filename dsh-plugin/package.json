@@ -22,7 +22,10 @@
     },
     "client": {
       "platform": "web",
-      "inject": []
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   },
   "files": [

@@ -199,8 +199,37 @@ window.__ModuleLoader__.load({
       ])
     }
 
+    function ProjectFlowDock() {
+      const [open, setOpen] = React.useState(false)
+      return jsxs('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, width: '100%' } }, [
+        jsxs('div', {
+          style: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '6px 8px',
+            border: `0.5px solid ${COLORS.stroke}`,
+            borderRadius: 10,
+            background: COLORS.card,
+          },
+        }, [
+          jsx('button', { style: button, onClick: () => setOpen((value) => !value) }, open ? '收起 Project Flow' : 'Project Flow'),
+          jsx('span', { style: { color: COLORS.faint, fontSize: 11 } }, '自检 / 门禁 / 交接'),
+        ]),
+        open
+          ? jsx('div', { style: { ...panel, maxHeight: 560, overflow: 'auto' } }, jsx(ProjectFlowPage))
+          : null,
+      ])
+    }
+
     exports.inject = ['slots']
     exports.apply = (ctx) => {
+      ctx.slots.inject('conversation.composer.dock', () =>
+        ctx.slots.register(
+          { name: 'conversation.composer.dock', id: 'project-flow', order: 5 },
+          ProjectFlowDock,
+        ),
+      )
       ctx.slots.inject('settings.kit.item', () =>
         ctx.slots.register(
           { name: 'settings.kit.item', id: 'project-flow', order: 70, label: () => 'Project Flow' },
