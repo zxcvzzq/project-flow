@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.21 · 2026-10-25 · 状态：**当前唯一设计入口**
+> 版本：v0.22 · 2026-10-26 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,9 +13,9 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），329 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；**DSH 只读 MCP 插件 + Project Flow 页面已落地**；Node ≥24 直跑 TS；**Git 仓库**（`main`，已推送 `0ed143b`） |
-| **下一步** | `ledger`/多项目/插件的真实场景；当前不无 spec 硬造。跨平台与真实大仓库 dogfood 仍待做 |
-| **三个风险** | ① 跨平台/真实大仓库未验证；② `ledger`/多项目/插件无真实场景，暂缓；③ V4.5 角色卡与模板刚落地，需实战校准 |
+| **现在到哪** | 十一个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/auto），333 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH 只读 MCP 工具可用，**页面插件试装后因 `ui-conversation` boot 失败已移除**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
+| **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto` 只做到 status/next，`run` 未做 |
 
 ---
 
@@ -78,11 +78,12 @@ DSH 插件（交付形态，未开始）
 | `src/commands/handoff.ts` | 373 | git/项目事实、`--out` |
 | `src/commands/gate.ts` | 356 | 配置执行、失败即停、报告绑定 |
 | `src/commands/evidence.ts` | 354 | 复制、sha256、索引原子写 |
+| `src/commands/auto.ts` | 516 | 状态机：config/task/brief/receipt/check-return/gate/evidence/handoff |
 | `src/core/*.ts` | 4373 | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
 | `src/kit.ts` | 32 | 启动包路径（FLOW_KIT）、版本读取 |
-| `tests/*.test.ts` | 8571 | 329 条用例 |
+| `tests/*.test.ts` | 9337 | 333 条用例 |
 
-### 2.2 测试覆盖（329 条）
+### 2.2 测试覆盖（333 条）
 
 函数级（5 条）：
 
@@ -125,6 +126,7 @@ P0C（130 条）：
 - **P2A 14**：lesson suggest 查询词拆分/命中原因/limit/无命中/台账损坏/只读。
 - **P2C 16**：JSON 成功 schemaVersion/数组与单条包装/失败错误信封/人类模式回归。
 - **DOGFOOD 1**：`version --json` 成功形状；真实七步案例见 `docs/engineering/tasks/DOGFOOD-01.task.json` 与交付记录。
+- **AUTO 4**：status 发现任务/brief 待办；next 生成任务书后转等回执；缺回执停下不编造；非法任务包错误信封。
 - **PLUGIN 2**：MCP 协议 initialize/tools/list（只读工具集）；tools/call flow_version。
 
 **仍没有覆盖**：CR-03/CR-10（留人抽样）、Windows/Linux、并发写台账、真实大仓库 dogfood。
@@ -796,6 +798,7 @@ verified_against: 3a07dbe
 | 2026-10-25 | v0.19 | 启动包打 `v4.5-2026-10-25` tag；发布包 `prepack` 编译 `dist/`（Node 24 禁止 node_modules 内剥 TS），`npm pack`+临时安装验证 `flow version --json` 通过 |
 | 2026-10-25 | v0.20 | DSH 只读 MCP 插件落地：7 工具、零依赖 stdio server、DSH 热加载并在本会话实测；329 条测试 |
 | 2026-10-25 | v0.21 | DSH Project Flow 页面：host API + settings 槽位页（版本/doctor/gate/HEAD/交接）；装入 desktop profile，需重启载入 bundle |
+| 2026-10-26 | v0.22 | 新增 `flow auto status/next` 状态机 + `AGENTS.md`；DSH 页面插件因 `ui-conversation` boot 失败移除；333 条测试 |
 
 ---
 
@@ -885,16 +888,65 @@ verified_against: 3a07dbe
 - 验证：官方 SDK 客户端 initialize/listTools/callTool 通过；当前 DSH 会话实测 `mcp__project_flow__flow_version`/`flow_doctor`/`flow_brief`/`flow_score`/`flow_handoff`/`flow_lesson_suggest` 可用。
 - 限制：单次 CLI 120s；`flow_brief` 只输出不写文件；未做工具级权限确认（因为全是只读）。
 
-### 18.2 Web 页面
+### 18.2 Web 页面（已停止）
 
-`dsh-plugin/` 是本地 DSH bundle：
+`dsh-plugin/` 是本地 DSH bundle 的尝试，**不作为交付**：
 
-- host：注册 `/api/project-flow/status`（version+doctor+handoff）与 `/api/project-flow/handoff`（Markdown）；只读，限 loopback。
-- client：注册当前 DSH Next 真实存在的槽位：`plugins.bundle.config`（插件详情「说明」下方）、`plugins.row.config`（插件行「>」子页）、`settings.plugin.item`（设置 → 插件）、`conversation.composer.dock/bar`（聊天输入框上方）。`dsh.client.immediately: true`，启动即加载；`settings.kit.item` 在 0.2.1 线不存在，不要挂。
-- 安装：`dsh-plugin` 复制到 desktop profile 的 `node_modules/dsh-project-flow`，`dsh.profile.bundles` 加 `dsh-project-flow`，行由 bundle 自己的 `cordis.patch.yml` 插入；重启 DSH 后生效（bundle 列表只在启动读取）。
-- 页面只读：不执行 gate/evidence/lesson add，不写文件。
-- 限制：页面需要重启 DSH 载入；首次仅注册设置槽位时页面未出现，已加 composer dock + `immediately` 后待重启目视确认；没有工具级权限确认；写操作仍走终端/agent。
+- host：`/api/project-flow/status` 与 `/handoff` 曾正常加载（日志 `routes ready`）。
+- client：`client-ready` 也执行了；但注册后 DSH web boot 报 `@deepseek-ai/dsh-client-ui-conversation: failed`，其余 12 个 UI 全部 pending，聊天界面起不来。
+- 处理：已从 desktop profile 移除依赖、bundle、目录；DSH 恢复正常启动。
+- 结论：当前 DSH Next 0.2.1 线上，这个页面的客户端注册与 `ui-conversation` 不兼容；**不要再安装 `dsh-project-flow`**。
+- MCP 只读工具不受影响（§18.1）。
 
 ### 18.3 下一步
 
-按需加 `flow_gate`/`flow_evidence_add`/`flow_lesson_add`（每个都要显式确认），再把页面按钮接上；`ledger`/多项目等有真实场景再定。
+不做 DSH 页面；写操作走 `auto` 与 CLI。MCP 只读工具保留。
+
+---
+
+## 19. `flow auto`（状态机，2026-10-26）
+
+`flow auto` 把现有命令按启动包顺序串起来，模型只调一个入口：
+
+```text
+config → task → brief → receipt → check-return → gate → evidence → handoff
+```
+
+### 19.1 两个动作
+
+| 动作 | 行为 |
+|---|---|
+| `auto status` | 只读列出每一步 `done/todo/blocked/warn/ready`，给出下一步 |
+| `auto next` | 只推进一个安全步骤；遇到人工步骤停下 |
+
+`next` 可自动做：
+
+- 生成任务书（`brief`，写 `任务书-<ID>.md`）；
+- 跑 `check-return`（只读；有 `--base` 时对照实际 diff）；
+- 生成交接（`handoff`，只输出）。
+
+`next` 停下：
+
+- 缺交付记录 → `receipt` blocked，不编造；
+- `check-return` 不通过 → 返回 findings，等修；
+- `gate` → 需 `--yes`（会执行 `gate.json` 命令）；
+- 证据 → 需 `evidence add`，不猜主题；
+- config/task 缺失 → blocked。
+
+### 19.2 参数
+
+```bash
+flow auto status [--task=<json>] [--dir=<项目>] [--base=<ref>] [--json]
+flow auto next   [--task=<json>] [--dir=<项目>] [--base=<ref>] [--yes] [--json]
+```
+
+- 缺省任务包取 `docs/engineering/tasks/` 下最新的 `*.task.json`；
+- 缺省目录为当前目录；
+- `--json` 成功顶层 `schemaVersion:1`，输入错误走错误信封。
+
+### 19.3 边界
+
+- 不改代码、不写回执/证据、不 commit/push；
+- `gate` 必须显式 `--yes`；
+- 结果仍由现有 `check-return`/`gate` 规则判定，`auto` 不另造一套；
+- `run`（一条龙）尚未实现。

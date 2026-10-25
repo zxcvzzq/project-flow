@@ -50,6 +50,12 @@ import {
   listEvidence,
 } from './commands/evidence.ts';
 import { renderEvidenceLine } from './core/evidence.ts';
+import {
+  AutoInputError,
+  buildAutoStatus,
+  renderAutoStatus,
+  runAutoNext,
+} from './commands/auto.ts';
 
 const VERSION = '0.0.1';
 
@@ -125,6 +131,8 @@ const EVIDENCE_ADD_USAGE =
   '用法：flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]';
 const EVIDENCE_LIST_USAGE = '用法：flow evidence list [--dir=<项目目录>] [--json]';
 const EVIDENCE_USAGE = `${EVIDENCE_ADD_USAGE}\n${EVIDENCE_LIST_USAGE}`;
+const AUTO_USAGE =
+  '用法：flow auto <status|next> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--json]\n  status 只读列出步骤；next 只推进一个安全步骤；gate 需 --yes；不自动写回执/证据。';
 
 const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的命令行
 
@@ -143,6 +151,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]
   flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
   flow evidence list [--dir=<项目目录>] [--json]
+  flow auto <status|next> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--json]
   flow help | version [--json]
 
 说明：
@@ -202,6 +211,13 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             add 同名已存在退出 1（--force 覆盖并更新索引）；list 按 name 升序输出。
             日期缺省本机当天；主题中的空白与斜杠替换为 -。
             --json 时 stdout 只输出 JSON：add 为 {schemaVersion:1,entry}，list 为 {schemaVersion:1,entries}。
+
+  auto      按启动包顺序把现有命令串成状态机：config → task → brief → receipt → check-return → gate → evidence → handoff。
+            status 只读：列出每一步 done/todo/blocked 与下一步；next 只推进一个安全步骤。
+            next 可自动生成任务书、跑 check-return；gate 会执行 gate.json 命令，必须 --yes。
+            不自动改代码、不自动写回执/证据、不自动 commit/push。
+            --task 缺省取 docs/engineering/tasks 下最新的 *.task.json；--dir 默认当前目录。
+            --json 输出带 schemaVersion=1 的状态/推进对象；输入错误走错误信封。
 
 JSON 契约（--json）：
   成功：stdout 恰好一个对象，顶层 schemaVersion=1；对象型在原字段上增加 schemaVersion，
@@ -1184,6 +1200,79 @@ function runEvidence(argv: string[]): number {
   return 2;
 }
 
+function reportAutoError(error: AutoInputError): number {
+  if (JSON_MODE) {
+    return emitJsonError('input', error.message, 2, error.hint, error.path);
+  }
+  console.error(`auto：${error.message}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function runAuto(argv: string[]): number {
+  const [subcommand, ...rest] = argv;
+  if (subcommand === undefined) fail('缺少 auto 子命令（status / next）。', AUTO_USAGE);
+  if (subcommand !== 'status' && subcommand !== 'next') {
+    fail(`未知 auto 子命令：${subcommand}`, AUTO_USAGE);
+  }
+
+  const { values } = parseArgs({
+    args: rest,
+    options: {
+      task: { type: 'string' },
+      dir: { type: 'string' },
+      base: { type: 'string' },
+      yes: { type: 'boolean' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.task === '') fail('--task 需要一个非空路径。', AUTO_USAGE);
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', AUTO_USAGE);
+  if (values.base === '') fail('--base 需要一个非空 git 引用。', AUTO_USAGE);
+
+  const options = {
+    cwd: process.cwd(),
+    yes: values.yes === true,
+    ...(values.task !== undefined ? { taskPath: values.task } : {}),
+    ...(values.dir !== undefined ? { dir: values.dir } : {}),
+    ...(values.base !== undefined ? { base: values.base } : {}),
+  };
+
+  try {
+    if (subcommand === 'status') {
+      const status = buildAutoStatus(options);
+      if (JSON_MODE) {
+        process.stdout.write(`${JSON.stringify(withSchema(status))}\n`);
+      } else {
+        for (const line of renderAutoStatus(status)) console.log(line);
+      }
+      return 0;
+    }
+
+    const result = runAutoNext(options);
+    if (JSON_MODE) {
+      process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+    } else {
+      console.log(`auto：${result.message}`);
+      if (result.output !== undefined && result.output !== '') console.log(result.output);
+      if (result.status.next !== null && result.status.next.id !== result.action) {
+        console.log(`下一步：${result.status.next.label} — ${result.status.next.detail}`);
+      }
+    }
+    return 0;
+  } catch (error) {
+    if (error instanceof AutoInputError) return reportAutoError(error);
+    if (JSON_MODE) {
+      const message = error instanceof Error ? error.message : String(error);
+      return emitJsonError('internal', message, 2, '请把这段输出反馈给维护者；本次未产生新的写入。');
+    }
+    throw error;
+  }
+}
+
 function main(): number {
   const [command, ...rest] = process.argv.slice(2);
   try {
@@ -1208,6 +1297,8 @@ function main(): number {
         return runGateCommand(rest);
       case 'evidence':
         return runEvidence(rest);
+      case 'auto':
+        return runAuto(rest);
       case 'version':
       case '--version': {
         const { values } = parseArgs({
@@ -1280,7 +1371,9 @@ function main(): number {
                             : rest[0] === 'list'
                               ? EVIDENCE_LIST_USAGE
                               : EVIDENCE_USAGE
-                          : USAGE;
+                          : command === 'auto'
+                            ? AUTO_USAGE
+                            : USAGE;
     fail(error.message, usage);
   }
 }

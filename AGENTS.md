@@ -1,0 +1,61 @@
+# AGENTS.md — project-flow 协作规则
+
+本仓库是 project-flow 命令行工具本身。进入本仓库工作时，按下面规则执行。
+
+## 先看状态
+
+```bash
+node src/cli.ts auto status --json
+```
+
+它按启动包顺序列出：config → task → brief → receipt → check-return → gate → evidence → handoff，并给出下一步。
+
+- 有任务包时默认取 `docs/engineering/tasks/` 下最新的 `*.task.json`；也可 `--task=<文件>` 指定。
+- 需要对照实际 diff 时加 `--base=HEAD`（或目标分支）。
+
+## 自动推进的边界
+
+```bash
+node src/cli.ts auto next --json
+```
+
+- **自动**：生成任务书、跑 check-return、生成交接事实。
+- **需要确认**：`gate` 会执行 `gate.json` 里的命令，必须加 `--yes`。
+- **不自动**：改代码、写交付记录、归证据、commit、push、动生产、改任务包。
+- `auto` 不编造回执/证据；缺回执或证据时它会停下并说明。
+
+## 交付流程
+
+1. 任务包用顶层扁平模型；`criteria` 非空，每条有 `id`。
+2. `auto next` 生成任务书（含角色卡与经验 top-3）。
+3. 施工：只改 `allowed_paths`，不碰 `forbidden_paths`。
+4. 写 `交付-<任务ID>.md`，至少包含：
+   - 一句话结果
+   - 变更文件
+   - 逐条判据结论
+   - 验证证据（命令 + 退出码 + 关键输出）
+   - 未验证
+   - 本次发现（没有写“无”）
+5. `auto next` 跑 `check-return`；CR-12 有实际 diff 时加 `--base`。
+6. 回执通过后跑 `gate`（人工确认）；失败先修，不跳过。
+7. 证据用 `evidence add` 归位；不猜主题。
+8. 交接用 `handoff`；判断与下一步留给人。
+
+## 硬规则
+
+- 不打印堆栈；CLI 错误走 `{schemaVersion:1,ok:false,error}` 或人类可读提示。
+- 写文件先检查冲突；`--force` 只在明确覆盖时用。
+- 不把“没发现”写成“已排除”；未验证项如实列。
+- 不自动 commit/push；提交前跑 `npm run check`。
+- 不装 DSH 页面插件：`dsh-project-flow` 曾导致 `ui-conversation` web boot 失败，已移除；MCP 只读工具仍可用。
+
+## 常用命令
+
+```bash
+npm run check
+node src/cli.ts auto status --json
+node src/cli.ts auto next --json
+node src/cli.ts auto next --json --yes   # 仅当已确认要跑 gate
+```
+
+配置与约定见 `.flow.json`、`gate.json`、`docs/DESIGN.md`。

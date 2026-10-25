@@ -1,0 +1,125 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+
+interface RunResult {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+function run(args: string[]): RunResult {
+  const result = spawnSync(process.execPath, [CLI, ...args], {
+    encoding: 'utf8',
+    env: { ...process.env },
+  });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+function tempProject(): { dir: string; task: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-auto-'));
+  const kit = join(dir, 'kit');
+  mkdirSync(join(kit, '08-角色卡'), { recursive: true });
+  writeFileSync(
+    join(kit, '08-角色卡', 'builder.md'),
+    '---\ntitle: 角色卡 · 施工员\ndoc_type: role_card\n---\n\n# 施工员\n\n按任务包实现。\n',
+    'utf8',
+  );
+  writeFileSync(
+    join(dir, '.flow.json'),
+    `${JSON.stringify({ project: 'auto-demo', kit: { path: kit, version: 'v4.5' } }, null, 2)}\n`,
+    'utf8',
+  );
+
+  const tasks = join(dir, 'docs/engineering/tasks');
+  mkdirSync(tasks, { recursive: true });
+  const task = join(tasks, 'AUTO-01.task.json');
+  writeFileSync(
+    task,
+    `${JSON.stringify(
+      {
+        id: 'AUTO-01',
+        title: 'auto 测试任务',
+        role: 'builder',
+        objective: '验证 auto 状态机',
+        read_only: false,
+        allowed_paths: ['src/'],
+        forbidden_paths: [],
+        criteria: [{ id: 'C1', statement: 'auto status 可用' }],
+        reviewer: '主会话',
+        review_level: 'L2',
+      },
+      null,
+      2,
+    )}\n`,
+    'utf8',
+  );
+  return { dir, task };
+}
+
+test('AUTO-01 status：发现任务、brief 待办、下一跳 brief', () => {
+  const { dir } = tempProject();
+  const result = run(['auto', 'status', '--dir', dir, '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+
+  const data = JSON.parse(result.stdout) as {
+    schemaVersion: number;
+    task: { id: string };
+    steps: Array<{ id: string; status: string }>;
+    next: { id: string } | null;
+  };
+  assert.equal(data.schemaVersion, 1);
+  assert.equal(data.task.id, 'AUTO-01');
+  assert.equal(data.steps.find((step) => step.id === 'brief')?.status, 'todo');
+  assert.equal(data.next?.id, 'brief');
+});
+
+test('AUTO-02 next：生成任务书后，下一跳变成等回执', () => {
+  const { dir } = tempProject();
+  const next = run(['auto', 'next', '--dir', dir, '--json']);
+  assert.equal(next.status, 0, next.stderr);
+  const nextData = JSON.parse(next.stdout) as { action: string; performed: boolean; complete: boolean };
+  assert.equal(nextData.action, 'brief');
+  assert.equal(nextData.performed, true);
+  assert.equal(nextData.complete, false);
+  assert.equal(existsSync(join(dir, 'docs/engineering/tasks', '任务书-AUTO-01.md')), true);
+
+  const status = run(['auto', 'status', '--dir', dir, '--json']);
+  const data = JSON.parse(status.stdout) as {
+    steps: Array<{ id: string; status: string }>;
+    next: { id: string } | null;
+  };
+  assert.equal(data.steps.find((step) => step.id === 'brief')?.status, 'done');
+  assert.equal(data.steps.find((step) => step.id === 'receipt')?.status, 'blocked');
+  assert.equal(data.next?.id, 'receipt');
+});
+
+test('AUTO-03 next：缺回执时停下，不编造交付记录', () => {
+  const { dir } = tempProject();
+  run(['auto', 'next', '--dir', dir, '--json']);
+  const result = run(['auto', 'next', '--dir', dir, '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  const data = JSON.parse(result.stdout) as { action: string; performed: boolean; message: string };
+  assert.equal(data.action, 'receipt');
+  assert.equal(data.performed, false);
+  assert.match(data.message, /交付记录/);
+  assert.equal(existsSync(join(dir, 'docs/engineering/tasks', '交付-AUTO-01.md')), false);
+});
+
+test('AUTO-04 非法任务包：JSON 错误信封，stderr 为空，退出 2', () => {
+  const { dir, task } = tempProject();
+  const result = run(['auto', 'status', '--dir', dir, '--task', join(task, '..', 'missing.task.json'), '--json']);
+  assert.equal(result.status, 2);
+  assert.equal(result.stderr, '');
+  const data = JSON.parse(result.stdout) as { schemaVersion: number; ok: boolean; error: { code: string } };
+  assert.equal(data.schemaVersion, 1);
+  assert.equal(data.ok, false);
+  assert.equal(data.error.code, 'input');
+});

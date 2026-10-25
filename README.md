@@ -35,6 +35,10 @@ node src/cli.ts doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] 
 # 生成任务书（经验 top-3；角色卡可选）
 node src/cli.ts brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
 
+# 按启动包顺序看状态 / 只推进一步（gate 需 --yes）
+node src/cli.ts auto status [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--json]
+node src/cli.ts auto next [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--json]
+
 # 复算 16 维加权与封顶（度量基准 v1.1；分母来自审计清单）
 node src/cli.ts score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]
 
@@ -63,7 +67,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索）、`handoff`、`gate`（报告绑定 HEAD）、`evidence`（329 条测试）
+- ✅ 十一个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索）、`handoff`、`gate`（报告绑定 HEAD）、`evidence`、`auto`（status/next 状态机）（333 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
@@ -74,8 +78,8 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 - ✅ 启动包 V4.5：角色卡 ×4、回执与证据规范、模板两栏；`docs/kit` 已同步到 `9c7d0d5`（82 文件，校验清单已重生成）；已打 `v4.5-2026-10-25` tag
 - ✅ 安装态：`npm pack` + 临时项目 `npm install` 后 `flow version --json` 可运行（Node 24 不允许在 node_modules 剥离 TS，发布包走 `dist/`）
 - ✅ DSH 插件（只读）：`plugin/mcp-server.mjs` 提供 7 个 MCP 工具，已在本会话跑通；配置见 `plugin/README.md`
-- ✅ DSH 页面：`dsh-plugin/` 在聊天输入框上方挂「Project Flow」条（点开为状态页），同时注册设置页；已装入 desktop profile 的 bundle，需完全退出并重开 DSH 载入
-- ⏳ 下一步：按需加写工具（gate/evidence/lesson）——页面仍只读；`ledger`/多项目等真实场景
+- ⚠️ DSH 页面：`dsh-plugin/` 曾试装，但会导致 `ui-conversation` web boot 失败（聊天 UI 起不来）；已从 profile 移除，不再建议安装
+- ⏳ 下一步：`auto run`（完整一条龙）；写操作仍由 agent/终端确认；`ledger`/多项目等真实场景
 
 ## 构建与安装
 
