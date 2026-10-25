@@ -55,6 +55,8 @@ export interface AuditEvidence {
   scope?: string;
   items: Record<string, AuditEvidenceItem>;
   gates?: string[];
+  /** 整维 N/A；与 score 语义一致，不计入分母。 */
+  dimensions?: Record<string, { na: boolean; reason?: string }>;
 }
 
 export interface AuditValidation {
@@ -156,13 +158,58 @@ export function buildEvidenceSkeleton(plan: AuditPlan): AuditEvidence {
  */
 export function validateAuditEvidence(plan: AuditPlan, evidence: unknown): AuditValidation {
   const errors: string[] = [];
-  const expected = new Set(plan.dimensions.flatMap((dimension) => dimension.items.map((item) => item.id)));
-  const total = plan.totalItems;
-
   if (evidence === null || typeof evidence !== 'object' || Array.isArray(evidence)) {
-    return { ok: false, total, provided: 0, missing: [...expected], coverage: 0, errors: ['证据 JSON 顶层必须是对象'] };
+    return { ok: false, total: plan.totalItems, provided: 0, missing: plan.dimensions.flatMap((dimension) => dimension.items.map((item) => item.id)), coverage: 0, errors: ['证据 JSON 顶层必须是对象'] };
   }
   const record = evidence as Record<string, unknown>;
+
+  const naDimensions = new Set<string>();
+  const rawDimensions = record.dimensions;
+  if (rawDimensions !== undefined) {
+    if (rawDimensions === null || typeof rawDimensions !== 'object' || Array.isArray(rawDimensions)) {
+      errors.push('证据 dimensions 必须是对象');
+    } else {
+      for (const [dimension, raw] of Object.entries(rawDimensions as Record<string, unknown>)) {
+        if (!/^[A-P]$/.test(dimension)) {
+          errors.push(`整维 N/A 的维度非法：${dimension}`);
+          continue;
+        }
+        if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+          errors.push(`维度 ${dimension} 的 N/A 必须是对象`);
+          continue;
+        }
+        const entry = raw as Record<string, unknown>;
+        if (entry.na === true) {
+          if (typeof entry.reason !== 'string' || entry.reason.trim() === '') {
+            errors.push(`维度 ${dimension} 的 N/A 必须写 reason`);
+          }
+          naDimensions.add(dimension);
+        }
+      }
+    }
+  }
+
+  const itemNa = new Set<string>();
+  const rawItemsForNa = record.items;
+  if (rawItemsForNa !== null && typeof rawItemsForNa === 'object' && !Array.isArray(rawItemsForNa)) {
+    for (const [id, raw] of Object.entries(rawItemsForNa as Record<string, unknown>)) {
+      if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) continue;
+      const entry = raw as Record<string, unknown>;
+      if (entry.na === true) {
+        if (typeof entry.reason !== 'string' || entry.reason.trim() === '') {
+          errors.push(`条目 ${id} 的 na 必须写 reason`);
+        }
+        itemNa.add(id);
+      }
+    }
+  }
+  const expected = new Set(
+    plan.dimensions
+      .filter((dimension) => !naDimensions.has(dimension.id))
+      .flatMap((dimension) => dimension.items.map((item) => item.id))
+      .filter((id) => !itemNa.has(id)),
+  );
+  const total = expected.size;
   const standard = record.standard;
   if (standard === null || typeof standard !== 'object' || Array.isArray(standard)) {
     errors.push('证据缺少 standard.version');
@@ -183,6 +230,11 @@ export function validateAuditEvidence(plan: AuditPlan, evidence: unknown): Audit
 
   const providedIds = new Set<string>();
   for (const [id, value] of Object.entries(items as Record<string, unknown>)) {
+    if (naDimensions.has(id[0] ?? '')) {
+      errors.push(`维度 ${id[0]} 已整维 N/A，不能再有条目 ${id}`);
+      continue;
+    }
+    if (itemNa.has(id)) continue;
     if (!expected.has(id)) {
       errors.push(`未知条目 ID：${id}`);
       continue;
