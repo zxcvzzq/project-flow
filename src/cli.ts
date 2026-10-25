@@ -143,7 +143,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]
   flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
   flow evidence list [--dir=<项目目录>] [--json]
-  flow help | version
+  flow help | version [--json]
 
 说明：
   scaffold  铺目录、写 .flow.json（记录启动包路径与版本）、生成 README；不复制规则正文。
@@ -1209,9 +1209,26 @@ function main(): number {
       case 'evidence':
         return runEvidence(rest);
       case 'version':
-      case '--version':
-        console.log(VERSION);
+      case '--version': {
+        const { values } = parseArgs({
+          args: rest,
+          options: { json: { type: 'boolean' } },
+          strict: true,
+          allowPositionals: false,
+        });
+        if (values.json === true) {
+          process.stdout.write(
+            `${JSON.stringify({
+              schemaVersion: JSON_SCHEMA_VERSION,
+              name: 'project-flow',
+              version: VERSION,
+            })}\n`,
+          );
+        } else {
+          console.log(VERSION);
+        }
         return 0;
+      }
       case undefined:
       case 'help':
       case '--help':

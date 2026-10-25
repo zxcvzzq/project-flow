@@ -44,6 +44,9 @@ node src/cli.ts lesson list [--dir=<项目目录>] [--json]
 node src/cli.ts lesson promote --id=<L-001> [--out=<提案.md>]
 node src/cli.ts lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--json]
 
+# 版本（--json 带 schemaVersion）
+node src/cli.ts version [--json]
+
 # 交接事实（判断与下一步留空）
 node src/cli.ts handoff [--dir=<项目目录>] [--out=<文件>] [--gate-report=<文件>] [--json]
 
@@ -60,7 +63,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索）、`handoff`、`gate`（报告绑定 HEAD）、`evidence`（326 条测试）
+- ✅ 十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索）、`handoff`、`gate`（报告绑定 HEAD）、`evidence`（327 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录

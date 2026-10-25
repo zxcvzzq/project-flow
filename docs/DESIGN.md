@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.17 · 2026-10-25 · 状态：**当前唯一设计入口**
+> 版本：v0.18 · 2026-10-25 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,8 +13,8 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），326 条测试；V4.5 角色卡/回执规范/模板已落地；`--json` 契约 v1（schemaVersion/错误信封）已冻结；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `63392e1`） |
-| **下一步** | P2 契约收口（RV-11/13/15/18 已写入 §17；插件前冻结 JSON/错误契约）、启动包 V4.5（角色卡/回执模板）、`docs/kit` 快照重同步；`ledger`/多项目/插件暂缓 |
+| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），327 条测试；V4.5 角色卡/回执规范/模板已落地；`--json` 契约 v1 已冻结；真实 dogfood（version --json）走通七步；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `d84a967`） |
+| **下一步** | 真实项目 dogfood（已用 `version --json` 走通七步）、启动包 v4.5 tag、安装态验证；`ledger`/多项目/插件暂缓 |
 | **三个风险** | ① 任务包有两套模型，`brief` 与 `check-return` 不能贯通；② `score` 分母自证，少填条目可放大分数；③ 规则版本只有警告、无内容哈希，旧标准可能套新语义 |
 
 ---
@@ -67,7 +67,7 @@ DSH 插件（交付形态，未开始）
 
 | 文件 | 行数 | 作用 |
 |---|---|---|
-| `src/cli.ts` | 1271 | 参数解析、命令分发、JSON 契约、退出码 |
+| `src/cli.ts` | 1288 | 参数解析、命令分发、JSON 契约、退出码 |
 | `src/commands/scaffold.ts` | 105 | 铺目录、写 `.flow.json`、生成 README |
 | `src/commands/index.ts` | 62 | 扫一级目录、生成两列索引表 |
 | `src/commands/check-return.ts` | 426 | 读任务包/回执、实际 diff、注入文件事实 |
@@ -80,9 +80,9 @@ DSH 插件（交付形态，未开始）
 | `src/commands/evidence.ts` | 354 | 复制、sha256、索引原子写 |
 | `src/core/*.ts` | 4373 | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
 | `src/kit.ts` | 32 | 启动包路径（FLOW_KIT）、版本读取 |
-| `tests/*.test.ts` | 10890 | 326 条用例 |
+| `tests/*.test.ts` | 9961 | 327 条用例 |
 
-### 2.2 测试覆盖（326 条）
+### 2.2 测试覆盖（327 条）
 
 函数级（5 条）：
 
@@ -124,6 +124,7 @@ P0C（130 条）：
 - **P1B 18**：原子写/锁/无 kit 不建目录/env 与 flag 优先级。
 - **P2A 14**：lesson suggest 查询词拆分/命中原因/limit/无命中/台账损坏/只读。
 - **P2C 16**：JSON 成功 schemaVersion/数组与单条包装/失败错误信封/人类模式回归。
+- **DOGFOOD 1**：`version --json` 成功形状；真实七步案例见 `docs/engineering/tasks/DOGFOOD-01.task.json` 与交付记录。
 
 **仍没有覆盖**：CR-03/CR-10（留人抽样）、git diff 模式、安装态（`npm link`/`pack`）、Windows/Linux、并发写台账。
 
@@ -133,7 +134,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），已推送 `f807d5d`；当前待推单笔含 P0C 批次与 v1.1 适配；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 326/326 全绿；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 327/327 全绿；
 - `docs/kit/`：启动包**只读快照**已重同步到 `9c7d0d5`（v4.5：角色卡 ×4、回执与证据规范、模板两栏；内容含度量基准 v1.1；82 个文件，`SNAPSHOT.sha256` 已重生成）；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -707,7 +708,8 @@ verified_against: 3a07dbe
 2. **反向**：每条规则/标志一个反例，且反例先红后绿；
 3. **确定性**：同输入两次输出逐字相同；
 4. **不静默**：错误必带路径与修法，绝不回落默认值；
-5. **文档同步**：README 的能力与退出码和实现一致。
+5. **文档同步**：README 的能力与退出码和实现一致；
+6. **真实案例**：至少一个真实改动走通 `brief → 实现 → check-return --base → evidence → gate → handoff`；2026-10-25 的 `version --json` 为第一例（`DOGFOOD-01`，证据与回执已入库）。
 
 ---
 
@@ -789,6 +791,7 @@ verified_against: 3a07dbe
 | 2026-10-25 | v0.15 | 启动包 v1.1 在包侧提交为 `6840c51`；`docs/kit` 快照整体重同步（77 文件、v1.1 基准），`SNAPSHOT.sha256` 重生成 |
 | 2026-10-25 | v0.16 | 启动包 V4.5 落地并推送：角色卡 ×4、回执与证据规范、任务单/交付记录模板两栏；`.flow.json` 升 v4.5，`docs/kit` 快照同步到 `9c7d0d5`（82 文件） |
 | 2026-10-25 | v0.17 | RV-15 JSON 契约 v1 冻结：成功 schemaVersion/数组与单条包装、失败错误信封（usage/input/config/evidence/conflict/internal）、兼容策略；326 条测试 |
+| 2026-10-25 | v0.18 | 真实 dogfood：`flow version --json` 一个真实改动走通 brief→check-return --base→evidence→gate→handoff；327 条测试；任务包/回执/证据入库 |
 
 ---
 
@@ -815,7 +818,7 @@ verified_against: 3a07dbe
 
 ### 17.3 RV-15 JSON 输出/错误契约（v1，已冻结）
 
-**适用范围**：所有声明了 `--json` 的命令（check-return、doctor、score、lesson list/suggest、handoff、gate、evidence add/list）。`scaffold/index/brief/lesson add/promote` 暂未声明 `--json`；传了会按未知参数走 `usage` 错误信封（exit 2）。
+**适用范围**：所有声明了 `--json` 的命令（check-return、doctor、score、lesson list/suggest、handoff、gate、evidence add/list、version）。`scaffold/index/brief/lesson add/promote` 暂未声明 `--json`；传了会按未知参数走 `usage` 错误信封（exit 2）。
 
 **成功**：stdout 恰好一个 JSON 对象，顶层 `schemaVersion: 1`。
 

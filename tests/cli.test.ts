@@ -99,6 +99,21 @@ test('C5 version：退出 0 并打印版本号', () => {
   assert.match(result.stdout.trim(), /^\d+\.\d+\.\d+$/);
 });
 
+test('C5b version --json：schemaVersion 1 + name/version', () => {
+  const result = run(['version', '--json']);
+
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, '');
+  const data = JSON.parse(result.stdout) as {
+    schemaVersion: number;
+    name: string;
+    version: string;
+  };
+  assert.equal(data.schemaVersion, 1);
+  assert.equal(data.name, 'project-flow');
+  assert.match(data.version, /^\d+\.\d+\.\d+$/);
+});
+
 test('C6 scaffold --kit=<有效启动包>：退出 0，目录被创建', () => {
   const base = tempDir();
   const kit = fakeKit();

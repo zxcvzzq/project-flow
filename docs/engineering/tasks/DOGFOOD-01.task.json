@@ -1,0 +1,22 @@
+{
+  "id": "DOGFOOD-01",
+  "title": "flow version --json",
+  "role": "builder",
+  "objective": "给 flow version 增加 --json 输出，返回 schemaVersion/name/version",
+  "non_goals": ["不改 version 人类输出", "不改 --version 行为"],
+  "read_only": false,
+  "allowed_paths": ["src/cli.ts", "tests/cli.test.ts"],
+  "forbidden_paths": [],
+  "risk": "L2",
+  "criteria": [
+    { "id": "VJ1", "statement": "flow version --json 输出 schemaVersion=1、name、version" },
+    { "id": "VJ2", "statement": "flow version 人类输出保持 0.0.1" },
+    { "id": "VJ3", "statement": "全量测试通过" }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "red_lines": [],
+  "required_reading": [],
+  "output_schema": { "columns": ["判据", "结论", "证据"], "sections": ["一句话结果", "变更文件", "验证证据"], "max_words": 1200 },
+  "plan_version": 1
+}

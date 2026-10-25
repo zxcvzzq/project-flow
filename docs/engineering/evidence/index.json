@@ -1,0 +1,10 @@
+[
+  {
+    "name": "dogfood-version-json-2026-10-25.log",
+    "sha256": "6840a82dc5198b6ae9cf604feef4c5f57727a67c98ed2c633986b4ad1e74cf14",
+    "size": 30326,
+    "source": "/tmp/dogfood.JdESCX/evidence.log",
+    "command": "npm run check",
+    "date": "2026-10-25"
+  }
+]
