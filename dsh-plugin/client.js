@@ -224,12 +224,14 @@ window.__ModuleLoader__.load({
 
     exports.inject = ['slots']
     exports.apply = (ctx) => {
-      ctx.slots.inject('conversation.composer.dock', () =>
-        ctx.slots.register(
-          { name: 'conversation.composer.dock', id: 'project-flow', order: 5 },
-          ProjectFlowDock,
-        ),
-      )
+      // 客户端装载回执：host 日志出现 client-ready 即说明本文件已执行。
+      try {
+        fetch('/api/project-flow/client-ready', { cache: 'no-store' }).catch(() => {})
+      } catch {
+        /* 忽略：诊断用，不影响页面 */
+      }
+
+      // 先注册已知稳定的设置槽位，避免某个可选槽位缺失导致整个 apply 中断。
       ctx.slots.inject('settings.kit.item', () =>
         ctx.slots.register(
           { name: 'settings.kit.item', id: 'project-flow', order: 70, label: () => 'Project Flow' },
@@ -242,6 +244,23 @@ window.__ModuleLoader__.load({
           ProjectFlowPage,
         ),
       )
+      ctx.slots.inject('plugins.bundle.config', () =>
+        ctx.slots.register(
+          { name: 'plugins.bundle.config', key: 'dsh-project-flow' },
+          ProjectFlowPage,
+        ),
+      )
+      // composer dock 是可选的：DSH Next 上若没有该槽位，不影响设置页。
+      try {
+        ctx.slots.inject('conversation.composer.dock', () =>
+          ctx.slots.register(
+            { name: 'conversation.composer.dock', id: 'project-flow', order: 5 },
+            ProjectFlowDock,
+          ),
+        )
+      } catch {
+        /* 可选槽位缺失 */
+      }
     }
 
     return exports

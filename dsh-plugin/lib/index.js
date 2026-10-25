@@ -113,6 +113,18 @@ function makeRoutes(projectPath) {
     },
     {
       kind: 'exact',
+      path: '/api/project-flow/client-ready',
+      handler: (req, res) => {
+        if (!isLoopback(req)) {
+          writeJson(res, 403, { error: '只允许本机访问' });
+          return;
+        }
+        console.log('[dsh-project-flow] client-ready: 客户端 apply 已执行');
+        writeJson(res, 200, { ok: true });
+      },
+    },
+    {
+      kind: 'exact',
       path: '/api/project-flow/handoff',
       handler: (req, res) => {
         if (!isLoopback(req)) {
