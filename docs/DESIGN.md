@@ -890,7 +890,7 @@ verified_against: 3a07dbe
 `dsh-plugin/` 是本地 DSH bundle：
 
 - host：注册 `/api/project-flow/status`（version+doctor+handoff）与 `/api/project-flow/handoff`（Markdown）；只读，限 loopback。
-- client：在 `conversation.composer.dock` 注册「Project Flow」条（聊天输入框上方），点开显示同一页；同时注册 `settings.kit.item` / `settings.plugin.item` 设置页。`dsh.client.immediately: true`，启动即加载。
+- client：注册当前 DSH Next 真实存在的槽位：`plugins.bundle.config`（插件详情「说明」下方）、`plugins.row.config`（插件行「>」子页）、`settings.plugin.item`（设置 → 插件）、`conversation.composer.dock/bar`（聊天输入框上方）。`dsh.client.immediately: true`，启动即加载；`settings.kit.item` 在 0.2.1 线不存在，不要挂。
 - 安装：`dsh-plugin` 复制到 desktop profile 的 `node_modules/dsh-project-flow`，`dsh.profile.bundles` 加 `dsh-project-flow`，行由 bundle 自己的 `cordis.patch.yml` 插入；重启 DSH 后生效（bundle 列表只在启动读取）。
 - 页面只读：不执行 gate/evidence/lesson add，不写文件。
 - 限制：页面需要重启 DSH 载入；首次仅注册设置槽位时页面未出现，已加 composer dock + `immediately` 后待重启目视确认；没有工具级权限确认；写操作仍走终端/agent。

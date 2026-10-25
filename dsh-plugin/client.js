@@ -223,44 +223,54 @@ window.__ModuleLoader__.load({
     }
 
     exports.inject = ['slots']
+    function markSlot(slot) {
+      try {
+        fetch(`/api/project-flow/client-ready?slot=${encodeURIComponent(slot)}`, { cache: 'no-store' }).catch(() => {})
+      } catch {
+        /* 诊断用 */
+      }
+    }
+
     exports.apply = (ctx) => {
       // 客户端装载回执：host 日志出现 client-ready 即说明本文件已执行。
-      try {
-        fetch('/api/project-flow/client-ready', { cache: 'no-store' }).catch(() => {})
-      } catch {
-        /* 忽略：诊断用，不影响页面 */
-      }
+      markSlot('apply')
 
-      // 先注册已知稳定的设置槽位，避免某个可选槽位缺失导致整个 apply 中断。
-      ctx.slots.inject('settings.kit.item', () =>
-        ctx.slots.register(
-          { name: 'settings.kit.item', id: 'project-flow', order: 70, label: () => 'Project Flow' },
-          ProjectFlowPage,
-        ),
-      )
-      ctx.slots.inject('settings.plugin.item', () =>
-        ctx.slots.register(
-          { name: 'settings.plugin.item', key: 'project-flow', order: 105 },
-          ProjectFlowPage,
-        ),
-      )
-      ctx.slots.inject('plugins.bundle.config', () =>
-        ctx.slots.register(
+      // 当前 DSH Next 真实存在的槽位。settings.kit.item 在 0.2.1 线不存在，移除。
+      ctx.slots.inject('plugins.bundle.config', () => {
+        markSlot('plugins.bundle.config')
+        return ctx.slots.register(
           { name: 'plugins.bundle.config', key: 'dsh-project-flow' },
           ProjectFlowPage,
-        ),
-      )
-      // composer dock 是可选的：DSH Next 上若没有该槽位，不影响设置页。
-      try {
-        ctx.slots.inject('conversation.composer.dock', () =>
-          ctx.slots.register(
-            { name: 'conversation.composer.dock', id: 'project-flow', order: 5 },
-            ProjectFlowDock,
-          ),
         )
-      } catch {
-        /* 可选槽位缺失 */
-      }
+      })
+      ctx.slots.inject('plugins.row.config', () => {
+        markSlot('plugins.row.config')
+        return ctx.slots.register(
+          { name: 'plugins.row.config', key: 'dsh-project-flow#project-flow' },
+          ProjectFlowPage,
+        )
+      })
+      ctx.slots.inject('settings.plugin.item', () => {
+        markSlot('settings.plugin.item')
+        return ctx.slots.register(
+          { name: 'settings.plugin.item', key: 'project-flow', order: 105 },
+          ProjectFlowPage,
+        )
+      })
+      ctx.slots.inject('conversation.composer.dock', () => {
+        markSlot('conversation.composer.dock')
+        return ctx.slots.register(
+          { name: 'conversation.composer.dock', id: 'project-flow', order: 5 },
+          ProjectFlowDock,
+        )
+      })
+      ctx.slots.inject('conversation.composer.bar', () => {
+        markSlot('conversation.composer.bar')
+        return ctx.slots.register(
+          { name: 'conversation.composer.bar', id: 'project-flow', order: 5 },
+          ProjectFlowDock,
+        )
+      })
     }
 
     return exports

@@ -1,6 +1,13 @@
 # dsh-project-flow（本地 DSH 页面插件）
 
-设置 → 插件配置 里的「Project Flow」页：版本、doctor 检查、gate 适用性、HEAD/工作区、交接 Markdown。
+DSH Next 里的「Project Flow」页：版本、doctor 检查、gate 适用性、HEAD/工作区、交接 Markdown。
+
+入口（当前 DSH 0.2.1 线真实槽位）：
+
+- 插件详情页「说明」下方（`plugins.bundle.config`）
+- 插件行「>」子页（`plugins.row.config`）
+- 设置 → 插件 → Project Flow（`settings.plugin.item`）
+- 聊天输入框上方（`conversation.composer.dock/bar`）
 
 ## 组成
 
