@@ -1,0 +1,6 @@
+# dsh-project-flow bundle：插入自己的插件行。
+- insert:
+    - id: project-flow
+      name: dsh-project-flow
+      config:
+        projectPath: /Applications/My_everything/dsh/project-flow
