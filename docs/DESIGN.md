@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.19 · 2026-10-25 · 状态：**当前唯一设计入口**
+> 版本：v0.20 · 2026-10-25 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），327 条测试；V4.5 角色卡/回执规范/模板已落地并打 tag；`--json` 契约 v1 已冻结；真实 dogfood 走通七步；开发态无构建，发布包 prepack 编译 `dist/` 且安装态已验证；Node ≥24 直跑 TS，零运行时依赖；**Git 仓库**（`main`，已推送 `24ca18d`） |
+| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），329 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack 编译 dist 且安装态已验证；**DSH MCP 只读插件已在本会话跑通**（7 工具）；Node ≥24 直跑 TS；**Git 仓库**（`main`，已推送 `24ca18d`） |
 | **下一步** | `ledger`/多项目/插件的真实场景；当前不无 spec 硬造。跨平台与真实大仓库 dogfood 仍待做 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② `ledger`/多项目/插件无真实场景，暂缓；③ V4.5 角色卡与模板刚落地，需实战校准 |
 
@@ -80,9 +80,9 @@ DSH 插件（交付形态，未开始）
 | `src/commands/evidence.ts` | 354 | 复制、sha256、索引原子写 |
 | `src/core/*.ts` | 4373 | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
 | `src/kit.ts` | 32 | 启动包路径（FLOW_KIT）、版本读取 |
-| `tests/*.test.ts` | 9961 | 327 条用例 |
+| `tests/*.test.ts` | 8571 | 329 条用例 |
 
-### 2.2 测试覆盖（327 条）
+### 2.2 测试覆盖（329 条）
 
 函数级（5 条）：
 
@@ -125,6 +125,7 @@ P0C（130 条）：
 - **P2A 14**：lesson suggest 查询词拆分/命中原因/limit/无命中/台账损坏/只读。
 - **P2C 16**：JSON 成功 schemaVersion/数组与单条包装/失败错误信封/人类模式回归。
 - **DOGFOOD 1**：`version --json` 成功形状；真实七步案例见 `docs/engineering/tasks/DOGFOOD-01.task.json` 与交付记录。
+- **PLUGIN 2**：MCP 协议 initialize/tools/list（只读工具集）；tools/call flow_version。
 
 **仍没有覆盖**：CR-03/CR-10（留人抽样）、Windows/Linux、并发写台账、真实大仓库 dogfood。
 
@@ -793,6 +794,7 @@ verified_against: 3a07dbe
 | 2026-10-25 | v0.17 | RV-15 JSON 契约 v1 冻结：成功 schemaVersion/数组与单条包装、失败错误信封（usage/input/config/evidence/conflict/internal）、兼容策略；326 条测试 |
 | 2026-10-25 | v0.18 | 真实 dogfood：`flow version --json` 一个真实改动走通 brief→check-return --base→evidence→gate→handoff；327 条测试；任务包/回执/证据入库 |
 | 2026-10-25 | v0.19 | 启动包打 `v4.5-2026-10-25` tag；发布包 `prepack` 编译 `dist/`（Node 24 禁止 node_modules 内剥 TS），`npm pack`+临时安装验证 `flow version --json` 通过 |
+| 2026-10-25 | v0.20 | DSH 只读 MCP 插件落地：7 工具、零依赖 stdio server、DSH 热加载并在本会话实测；329 条测试 |
 
 ---
 
@@ -856,4 +858,27 @@ verified_against: 3a07dbe
 ### 17.5 暂不启动
 
 - `ledger`（缺陷/风险 ID 与状态机）：字段、ID 前缀、状态图未定；等有真实使用场景再定。
-- 多项目索引、DSH 插件：按 RV-01 建议，先验证单项目闭环；插件前先完成 17.3 的契约冻结。
+- 多项目索引：先验证单项目闭环。
+- DSH 插件的**写工具与 Web 卡片**：只读 MCP 工具已先跑通（§18）；写操作要确认/权限，卡片等工具稳定后再做。
+
+---
+
+## 18. DSH 插件（MCP 只读，2026-10-25）
+
+`plugin/mcp-server.mjs` 是零依赖 MCP stdio server，把 7 个只读命令暴露为 DSH 工具：
+
+| 工具 | 对应命令 |
+|---|---|
+| `flow_version` | `version --json` |
+| `flow_doctor` | `doctor --json` |
+| `flow_brief` | `brief`（不带 `--out`） |
+| `flow_check_return` | `check-return --json [--base]` |
+| `flow_score` | `score --json` |
+| `flow_handoff` | `handoff --json` |
+| `flow_lesson_suggest` | `lesson suggest --json` |
+
+- **不暴露**：`gate`、`evidence add`、`lesson add`、`scaffold`、`index` 等写/执行操作。
+- DSH 装载：`~/.dsh/cordis.patch.yml` 加一行 `@deepseek-ai/dsh-mcp-client`（`serverName: project_flow`，stdio，`node plugin/mcp-server.mjs`，cwd 项目根）；配置样例与直接运行方法见 `plugin/README.md`。
+- 验证：官方 SDK 客户端 initialize/listTools/callTool 通过；当前 DSH 会话实测 `mcp__project_flow__flow_version`/`flow_doctor`/`flow_brief`/`flow_score`/`flow_handoff`/`flow_lesson_suggest` 可用。
+- 限制：单次 CLI 120s；`flow_brief` 只输出不写文件；无 Web 卡片；未做工具级权限确认（因为全是只读）。
+- 下一步：按需加 `flow_gate`/`flow_evidence_add`/`flow_lesson_add`（要确认），再做 Web 卡片。
