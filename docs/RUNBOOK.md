@@ -97,7 +97,7 @@ node src/cli.ts log prune --keep=500
 ## 7. 测试与覆盖率
 
 ```bash
-npm run test:coverage   # Node 原生覆盖率；阈值 行 88 / 分支 70 / 函数 94
+npm run test:coverage   # Node 原生覆盖率；阈值 行 88 / 分支 68 / 函数 94（CI 跳过 macOS 用例，留余量）
 npm run docs:check      # 启动包版本、package/version.ts 一致
 npm run deps:check      # npm audit（high/critical 阻断）+ outdated 报告
 ```

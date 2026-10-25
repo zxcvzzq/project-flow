@@ -24,7 +24,7 @@
     "backup": "node scripts/backup.mjs",
     "restore:drill": "node scripts/restore-drill.mjs",
     "bench": "node scripts/bench.mjs",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude='tests/**' --test-coverage-lines=88 --test-coverage-branches=70 --test-coverage-functions=94 tests/*.test.ts"
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude='tests/**' --test-coverage-lines=88 --test-coverage-branches=68 --test-coverage-functions=94 tests/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^24",

@@ -153,7 +153,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），HEAD `1461d9a`；工作区含审计改进 P0/P1 未提交改动；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 367/367 全绿；`npm run test:coverage` 阈值 88/70/94；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 367/367 全绿；`npm run test:coverage` 阈值 88/68/94（CI Linux 会跳过 2 条 macOS 用例，分支阈值留 2pt 余量）；
 - `docs/kit/`：启动包**只读快照**已重同步到 `9c7d0d5`（v4.5：角色卡 ×4、回执与证据规范、模板两栏；内容含度量基准 v1.1；82 个文件，`SNAPSHOT.sha256` 已重生成）；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
