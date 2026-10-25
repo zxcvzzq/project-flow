@@ -55,6 +55,7 @@ import {
   buildAutoStatus,
   renderAutoStatus,
   runAutoNext,
+  runAutoRun,
 } from './commands/auto.ts';
 
 const VERSION = '0.0.1';
@@ -132,7 +133,7 @@ const EVIDENCE_ADD_USAGE =
 const EVIDENCE_LIST_USAGE = '用法：flow evidence list [--dir=<项目目录>] [--json]';
 const EVIDENCE_USAGE = `${EVIDENCE_ADD_USAGE}\n${EVIDENCE_LIST_USAGE}`;
 const AUTO_USAGE =
-  '用法：flow auto <status|next> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--json]\n  status 只读列出步骤；next 只推进一个安全步骤；gate 需 --yes；不自动写回执/证据。';
+  '用法：flow auto <status|next|run> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n  status 只读列出步骤；next 只推进一个安全步骤；run 连续推进到人工步骤；gate 需 --yes；不自动写回执/证据。';
 
 const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的命令行
 
@@ -151,7 +152,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]
   flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
   flow evidence list [--dir=<项目目录>] [--json]
-  flow auto <status|next> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--json]
+  flow auto <status|next|run> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--max-steps=10] [--json]
   flow help | version [--json]
 
 说明：
@@ -213,7 +214,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             --json 时 stdout 只输出 JSON：add 为 {schemaVersion:1,entry}，list 为 {schemaVersion:1,entries}。
 
   auto      按启动包顺序把现有命令串成状态机：config → task → brief → receipt → check-return → gate → evidence → handoff。
-            status 只读：列出每一步 done/todo/blocked 与下一步；next 只推进一个安全步骤。
+            status 只读：列出每一步 done/todo/blocked 与下一步；next 只推进一步；run 连续推进到人工步骤。
             next 可自动生成任务书、跑 check-return；gate 会执行 gate.json 命令，必须 --yes。
             不自动改代码、不自动写回执/证据、不自动 commit/push。
             --task 缺省取 docs/engineering/tasks 下最新的 *.task.json；--dir 默认当前目录。
@@ -1212,7 +1213,7 @@ function reportAutoError(error: AutoInputError): number {
 function runAuto(argv: string[]): number {
   const [subcommand, ...rest] = argv;
   if (subcommand === undefined) fail('缺少 auto 子命令（status / next）。', AUTO_USAGE);
-  if (subcommand !== 'status' && subcommand !== 'next') {
+  if (subcommand !== 'status' && subcommand !== 'next' && subcommand !== 'run') {
     fail(`未知 auto 子命令：${subcommand}`, AUTO_USAGE);
   }
 
@@ -1223,6 +1224,7 @@ function runAuto(argv: string[]): number {
       dir: { type: 'string' },
       base: { type: 'string' },
       yes: { type: 'boolean' },
+      'max-steps': { type: 'string' },
       json: { type: 'boolean' },
     },
     strict: true,
@@ -1232,6 +1234,12 @@ function runAuto(argv: string[]): number {
   if (values.task === '') fail('--task 需要一个非空路径。', AUTO_USAGE);
   if (values.dir === '') fail('--dir 需要一个非空目录路径。', AUTO_USAGE);
   if (values.base === '') fail('--base 需要一个非空 git 引用。', AUTO_USAGE);
+  const maxStepsText = values['max-steps'];
+  if (maxStepsText === '') fail('--max-steps 需要一个正整数。', AUTO_USAGE);
+  const maxSteps = maxStepsText === undefined ? 10 : Number(maxStepsText);
+  if (!Number.isInteger(maxSteps) || maxSteps < 1) {
+    fail('--max-steps 必须是正整数。', AUTO_USAGE);
+  }
 
   const options = {
     cwd: process.cwd(),
@@ -1248,6 +1256,27 @@ function runAuto(argv: string[]): number {
         process.stdout.write(`${JSON.stringify(withSchema(status))}\n`);
       } else {
         for (const line of renderAutoStatus(status)) console.log(line);
+      }
+      return 0;
+    }
+
+    if (subcommand === 'run') {
+      const result = runAutoRun(options, maxSteps);
+      if (JSON_MODE) {
+        process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+      } else {
+        for (const item of result.steps) console.log(`auto：${item.message}`);
+        console.log(
+          result.complete
+            ? 'auto：已完成。'
+            : result.needsApproval
+              ? 'auto：停在需要确认的步骤（门禁加 --yes 后重试）。'
+              : `auto：停在 ${result.stoppedBecause}。`,
+        );
+        if (result.output !== undefined && result.output !== '') console.log(result.output);
+        if (result.status.next !== null) {
+          console.log(`下一步：${result.status.next.label} — ${result.status.next.detail}`);
+        }
       }
       return 0;
     }

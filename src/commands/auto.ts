@@ -485,6 +485,72 @@ export function runAutoNext(options: AutoOptions): AutoNextResult {
   }
 }
 
+export interface AutoRunStep {
+  action: string | null;
+  performed: boolean;
+  needsApproval: boolean;
+  message: string;
+}
+
+export interface AutoRunResult {
+  steps: AutoRunStep[];
+  status: AutoStatus;
+  complete: boolean;
+  needsApproval: boolean;
+  stoppedBecause: 'complete' | 'needs-approval' | 'blocked' | 'check-failed' | 'gate-failed' | 'max-steps';
+  output?: string;
+}
+
+/**
+ * 连续推进安全步骤，遇到人工步骤/失败就停。
+ * 不是“无脑全自动”：gate 仍要 --yes，回执/证据缺失仍会停。
+ */
+export function runAutoRun(options: AutoOptions, maxSteps = 10): AutoRunResult {
+  if (!Number.isInteger(maxSteps) || maxSteps < 1) {
+    throw new AutoInputError('--max-steps 必须是正整数。', '用 --max-steps=10 这类正整数。');
+  }
+
+  const steps: AutoRunStep[] = [];
+  let status = buildAutoStatus(options);
+  let output: string | undefined;
+  let stoppedBecause: AutoRunResult['stoppedBecause'] = 'max-steps';
+
+  for (let index = 0; index < maxSteps; index += 1) {
+    const result = runAutoNext(options);
+    steps.push({
+      action: result.action,
+      performed: result.performed,
+      needsApproval: result.needsApproval,
+      message: result.message,
+    });
+    status = result.status;
+    if (result.output !== undefined && result.output !== '') output = result.output;
+
+    if (result.complete) {
+      stoppedBecause = 'complete';
+      return { steps, status, complete: true, needsApproval: false, stoppedBecause, ...(output !== undefined ? { output } : {}) };
+    }
+    if (result.needsApproval) {
+      stoppedBecause = 'needs-approval';
+      return { steps, status, complete: false, needsApproval: true, stoppedBecause };
+    }
+    if (!result.performed) {
+      stoppedBecause = 'blocked';
+      return { steps, status, complete: false, needsApproval: false, stoppedBecause };
+    }
+    if (result.action === 'check-return' && status.checkReturn.ok !== true) {
+      stoppedBecause = 'check-failed';
+      return { steps, status, complete: false, needsApproval: false, stoppedBecause };
+    }
+    if (result.action === 'gate' && status.gate.ok !== true) {
+      stoppedBecause = 'gate-failed';
+      return { steps, status, complete: false, needsApproval: false, stoppedBecause };
+    }
+  }
+
+  return { steps, status, complete: false, needsApproval: false, stoppedBecause, ...(output !== undefined ? { output } : {}) };
+}
+
 export function renderAutoStatus(status: AutoStatus): string[] {
   const lines = [`项目：${status.dir}`];
   lines.push(

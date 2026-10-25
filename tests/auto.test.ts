@@ -123,3 +123,23 @@ test('AUTO-04 非法任务包：JSON 错误信封，stderr 为空，退出 2', (
   assert.equal(data.ok, false);
   assert.equal(data.error.code, 'input');
 });
+
+test('AUTO-05 run：连续生成任务书，遇缺回执停下', () => {
+  const { dir } = tempProject();
+  const result = run(['auto', 'run', '--dir', dir, '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  const data = JSON.parse(result.stdout) as {
+    steps: Array<{ action: string; performed: boolean }>;
+    complete: boolean;
+    needsApproval: boolean;
+    stoppedBecause: string;
+  };
+  assert.equal(data.complete, false);
+  assert.equal(data.needsApproval, false);
+  assert.equal(data.stoppedBecause, 'blocked');
+  assert.deepEqual(
+    data.steps.map((step) => step.action),
+    ['brief', 'receipt'],
+  );
+  assert.equal(existsSync(join(dir, 'docs/engineering/tasks', '任务书-AUTO-01.md')), true);
+});

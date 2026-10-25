@@ -17,6 +17,7 @@ node src/cli.ts auto status --json
 
 ```bash
 node src/cli.ts auto next --json
+node src/cli.ts auto run --json
 ```
 
 - **自动**：生成任务书、跑 check-return、生成交接事实。
@@ -56,6 +57,7 @@ npm run check
 node src/cli.ts auto status --json
 node src/cli.ts auto next --json
 node src/cli.ts auto next --json --yes   # 仅当已确认要跑 gate
+node src/cli.ts auto run --json --yes --max-steps=10
 ```
 
 配置与约定见 `.flow.json`、`gate.json`、`docs/DESIGN.md`。

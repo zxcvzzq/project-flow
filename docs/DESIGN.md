@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.22 · 2026-10-26 · 状态：**当前唯一设计入口**
+> 版本：v0.23 · 2026-10-26 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十一个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/auto），333 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH 只读 MCP 工具可用，**页面插件试装后因 `ui-conversation` boot 失败已移除**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十一个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/auto），334 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH 只读 MCP 工具可用，**页面插件试装后因 `ui-conversation` boot 失败已移除**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto` 只做到 status/next，`run` 未做 |
 
@@ -78,12 +78,12 @@ DSH 插件（交付形态，未开始）
 | `src/commands/handoff.ts` | 373 | git/项目事实、`--out` |
 | `src/commands/gate.ts` | 356 | 配置执行、失败即停、报告绑定 |
 | `src/commands/evidence.ts` | 354 | 复制、sha256、索引原子写 |
-| `src/commands/auto.ts` | 516 | 状态机：config/task/brief/receipt/check-return/gate/evidence/handoff |
+| `src/commands/auto.ts` | 582 | 状态机：config/task/brief/receipt/check-return/gate/evidence/handoff |
 | `src/core/*.ts` | 4373 | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
 | `src/kit.ts` | 32 | 启动包路径（FLOW_KIT）、版本读取 |
-| `tests/*.test.ts` | 9337 | 333 条用例 |
+| `tests/*.test.ts` | 9443 | 334 条用例 |
 
-### 2.2 测试覆盖（333 条）
+### 2.2 测试覆盖（334 条）
 
 函数级（5 条）：
 
@@ -126,7 +126,7 @@ P0C（130 条）：
 - **P2A 14**：lesson suggest 查询词拆分/命中原因/limit/无命中/台账损坏/只读。
 - **P2C 16**：JSON 成功 schemaVersion/数组与单条包装/失败错误信封/人类模式回归。
 - **DOGFOOD 1**：`version --json` 成功形状；真实七步案例见 `docs/engineering/tasks/DOGFOOD-01.task.json` 与交付记录。
-- **AUTO 4**：status 发现任务/brief 待办；next 生成任务书后转等回执；缺回执停下不编造；非法任务包错误信封。
+- **AUTO 5**：status 发现任务/brief 待办；next 生成任务书后转等回执；缺回执停下不编造；非法任务包错误信封；run 连续推进到缺回执停下。
 - **PLUGIN 2**：MCP 协议 initialize/tools/list（只读工具集）；tools/call flow_version。
 
 **仍没有覆盖**：CR-03/CR-10（留人抽样）、Windows/Linux、并发写台账、真实大仓库 dogfood。
@@ -799,6 +799,7 @@ verified_against: 3a07dbe
 | 2026-10-25 | v0.20 | DSH 只读 MCP 插件落地：7 工具、零依赖 stdio server、DSH 热加载并在本会话实测；329 条测试 |
 | 2026-10-25 | v0.21 | DSH Project Flow 页面：host API + settings 槽位页（版本/doctor/gate/HEAD/交接）；装入 desktop profile，需重启载入 bundle |
 | 2026-10-26 | v0.22 | 新增 `flow auto status/next` 状态机 + `AGENTS.md`；DSH 页面插件因 `ui-conversation` boot 失败移除；333 条测试 |
+| 2026-10-26 | v0.23 | 新增 `flow auto run`（连续推进到人工步骤）；334 条测试 |
 
 ---
 
@@ -918,6 +919,7 @@ config → task → brief → receipt → check-return → gate → evidence →
 |---|---|
 | `auto status` | 只读列出每一步 `done/todo/blocked/warn/ready`，给出下一步 |
 | `auto next` | 只推进一个安全步骤；遇到人工步骤停下 |
+| `auto run` | 连续执行安全步骤，直到完成/需确认/失败；默认最多 10 步 |
 
 `next` 可自动做：
 
@@ -938,6 +940,7 @@ config → task → brief → receipt → check-return → gate → evidence →
 ```bash
 flow auto status [--task=<json>] [--dir=<项目>] [--base=<ref>] [--json]
 flow auto next   [--task=<json>] [--dir=<项目>] [--base=<ref>] [--yes] [--json]
+flow auto run    [--task=<json>] [--dir=<项目>] [--base=<ref>] [--yes] [--max-steps=10] [--json]
 ```
 
 - 缺省任务包取 `docs/engineering/tasks/` 下最新的 `*.task.json`；
@@ -949,4 +952,4 @@ flow auto next   [--task=<json>] [--dir=<项目>] [--base=<ref>] [--yes] [--json
 - 不改代码、不写回执/证据、不 commit/push；
 - `gate` 必须显式 `--yes`；
 - 结果仍由现有 `check-return`/`gate` 规则判定，`auto` 不另造一套；
-- `run`（一条龙）尚未实现。
+- `run` 只做安全步骤的连续执行；遇到 gate 仍需 `--yes`，回执/证据缺失仍停。
