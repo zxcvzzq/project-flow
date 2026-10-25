@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.18 · 2026-10-25 · 状态：**当前唯一设计入口**
+> 版本：v0.19 · 2026-10-25 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,9 +13,9 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），327 条测试；V4.5 角色卡/回执规范/模板已落地；`--json` 契约 v1 已冻结；真实 dogfood（version --json）走通七步；Node ≥24 直跑 TS，零运行时依赖，无构建；**Git 仓库**（`main`，已推送 `d84a967`） |
-| **下一步** | 真实项目 dogfood（已用 `version --json` 走通七步）、启动包 v4.5 tag、安装态验证；`ledger`/多项目/插件暂缓 |
-| **三个风险** | ① 任务包有两套模型，`brief` 与 `check-return` 不能贯通；② `score` 分母自证，少填条目可放大分数；③ 规则版本只有警告、无内容哈希，旧标准可能套新语义 |
+| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），327 条测试；V4.5 角色卡/回执规范/模板已落地并打 tag；`--json` 契约 v1 已冻结；真实 dogfood 走通七步；开发态无构建，发布包 prepack 编译 `dist/` 且安装态已验证；Node ≥24 直跑 TS，零运行时依赖；**Git 仓库**（`main`，已推送 `24ca18d`） |
+| **下一步** | `ledger`/多项目/插件的真实场景；当前不无 spec 硬造。跨平台与真实大仓库 dogfood 仍待做 |
+| **三个风险** | ① 跨平台/真实大仓库未验证；② `ledger`/多项目/插件无真实场景，暂缓；③ V4.5 角色卡与模板刚落地，需实战校准 |
 
 ---
 
@@ -126,7 +126,7 @@ P0C（130 条）：
 - **P2C 16**：JSON 成功 schemaVersion/数组与单条包装/失败错误信封/人类模式回归。
 - **DOGFOOD 1**：`version --json` 成功形状；真实七步案例见 `docs/engineering/tasks/DOGFOOD-01.task.json` 与交付记录。
 
-**仍没有覆盖**：CR-03/CR-10（留人抽样）、git diff 模式、安装态（`npm link`/`pack`）、Windows/Linux、并发写台账。
+**仍没有覆盖**：CR-03/CR-10（留人抽样）、Windows/Linux、并发写台账、真实大仓库 dogfood。
 
 ### 2.3 工程事实
 
@@ -159,7 +159,7 @@ P0C（130 条）：
 
 **② 类型检查已接入。** 开发依赖 `typescript@7.0.2` + `@types/node@24.19.2`（运行时仍零依赖），脚本 `typecheck` / `check`；`tsconfig` 加 `"erasableSyntaxOnly": true` 与 `"types": ["node"]`（TS7 起 `types` 默认 `[]`，`@types` 不再自动包含）。`npm run check` 当前 182/182 全绿。
 
-**③ `bin` 已加。** `"bin": { "flow": "src/cli.ts" }`，`src/cli.ts` 已 `chmod +x`；安装态（`npm link` / `npm pack` / `npm ci`）未验证。
+**③ `bin` 已加并验证。** 开发态 `"flow": "src/cli.ts"`；发布包 `"bin": { "flow": "dist/cli.js" }`，`prepack` 用 `tsc -p tsconfig.build.json` 编译（`rewriteRelativeImportExtensions`），`files` 只含 `dist`。`npm pack` + 临时项目 `npm install` 后 `flow version --json` 已验证；Node 24 不允许在 `node_modules` 直接剥离 `.ts`，这是发布包必须走 `dist/` 的原因。
 
 ### 3.3 明确不引入
 
@@ -792,6 +792,7 @@ verified_against: 3a07dbe
 | 2026-10-25 | v0.16 | 启动包 V4.5 落地并推送：角色卡 ×4、回执与证据规范、任务单/交付记录模板两栏；`.flow.json` 升 v4.5，`docs/kit` 快照同步到 `9c7d0d5`（82 文件） |
 | 2026-10-25 | v0.17 | RV-15 JSON 契约 v1 冻结：成功 schemaVersion/数组与单条包装、失败错误信封（usage/input/config/evidence/conflict/internal）、兼容策略；326 条测试 |
 | 2026-10-25 | v0.18 | 真实 dogfood：`flow version --json` 一个真实改动走通 brief→check-return --base→evidence→gate→handoff；327 条测试；任务包/回执/证据入库 |
+| 2026-10-25 | v0.19 | 启动包打 `v4.5-2026-10-25` tag；发布包 `prepack` 编译 `dist/`（Node 24 禁止 node_modules 内剥 TS），`npm pack`+临时安装验证 `flow version --json` 通过 |
 
 ---
 

@@ -58,7 +58,7 @@ node src/cli.ts evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD
 node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 ```
 
-技术栈：Node **≥24** 直接跑 `.ts`，**零运行时依赖**，无构建；测试用 `node:test`。
+技术栈：Node **≥24** 直接跑 `.ts`，**零运行时依赖**；开发态无构建，发布包由 `prepack` 编译到 `dist/`；测试用 `node:test`。
 开发依赖只有 `typescript` 与 `@types/node`。`npm run check` = 类型检查 + 全部测试。
 
 ## 状态
@@ -71,8 +71,19 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 - ✅ P0-d 评审修复：任务包单一模型、评分分母来自清单、门禁报告绑定 HEAD
 - ✅ P1 工具侧：证据覆盖率/版本哈希/原子写/显式启动包路径/git diff 对照/真实全流程
 - ✅ P2（部分）：经验检索（lesson suggest）；RV-11/13/18 契约与流程写入 DESIGN §17；**RV-15 JSON 契约 v1 已冻结**（schemaVersion/错误信封）；ledger/多项目/插件暂缓
-- ✅ 启动包 V4.5：角色卡 ×4、回执与证据规范、模板两栏；`docs/kit` 已同步到 `9c7d0d5`（82 文件，校验清单已重生成）
-- ⏳ 下一步：真实项目 dogfood、启动包 v4.5 tag、安装态验证
+- ✅ 启动包 V4.5：角色卡 ×4、回执与证据规范、模板两栏；`docs/kit` 已同步到 `9c7d0d5`（82 文件，校验清单已重生成）；已打 `v4.5-2026-10-25` tag
+- ✅ 安装态：`npm pack` + 临时项目 `npm install` 后 `flow version --json` 可运行（Node 24 不允许在 node_modules 剥离 TS，发布包走 `dist/`）
+- ⏳ 下一步：`ledger`/多项目/插件的真实场景；当前不无 spec 硬造
+
+## 构建与安装
+
+```bash
+npm run check        # 开发态：类型检查 + 源码直跑测试
+npm run build        # 发布包：tsc 编译到 dist/
+npm pack             # prepack 自动 build，产物只含 dist/
+```
+
+开发态仍直接 `node src/cli.ts`；安装态 bin 指向 `dist/cli.js`。
 
 ## 经验闭环
 
