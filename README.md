@@ -74,7 +74,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十二个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索）、`handoff`、`gate`（报告绑定 HEAD）、`evidence`、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（339 条测试）
+- ✅ 十三个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索与列表上限）、`handoff`、`gate`（报告绑定 HEAD + 运行台账）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（367 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录

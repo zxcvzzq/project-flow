@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { assertKit, defaultKitPath } from './kit.ts';
+import { VERSION } from './version.ts';
+import { createRunId, computeRunStats, filterRunRecords, takeRecentRunRecords } from './core/run-log.ts';
 import { ConfigError } from './core/config.ts';
 import { scaffold } from './commands/scaffold.ts';
 import { syncIndex } from './commands/index.ts';
@@ -48,6 +52,7 @@ import {
   EvidenceInputError,
   addEvidence,
   listEvidence,
+  verifyEvidence,
 } from './commands/evidence.ts';
 import { renderEvidenceLine } from './core/evidence.ts';
 import {
@@ -55,7 +60,9 @@ import {
   auditBrief,
   auditCheck,
   auditInit,
+  auditMark,
   auditScore,
+  auditStatus,
   renderAuditResult,
 } from './commands/audit.ts';
 import {
@@ -65,8 +72,12 @@ import {
   runAutoNext,
   runAutoRun,
 } from './commands/auto.ts';
-
-const VERSION = '0.0.1';
+import {
+  RunLogInputError,
+  pruneRunRecordsFile,
+  readRunRecords,
+  resolveProjectDir as resolveLogProjectDir,
+} from './commands/run-log.ts';
 
 /** 成功 JSON 的冻结版本：只增字段，不删不改既有字段（数组包装是新形状）。 */
 const JSON_SCHEMA_VERSION = 1;
@@ -76,6 +87,10 @@ const JSON_SCHEMA_VERSION = 1;
  * 保证用法错误（parseArgs 抛错前）也能走 JSON 错误出口。
  */
 const JSON_MODE = process.argv.includes('--json');
+
+/** 本次调用的短 runId；与 gate 报告/运行台账共用（gate 读同一个环境变量）。 */
+const RUN_ID = process.env.FLOW_RUN_ID ?? createRunId();
+process.env.FLOW_RUN_ID = RUN_ID;
 
 type JsonErrorCode = 'usage' | 'input' | 'config' | 'evidence' | 'conflict' | 'internal';
 
@@ -95,6 +110,25 @@ function withSchema<T extends object>(value: T): T & { schemaVersion: number } {
  * `--json` 失败出口：stdout 恰好一个错误信封，stderr 保持空，退出码由调用方给。
  * hint/path 无值时不输出，避免出现 `"hint":""` 之类的假字段。
  */
+/** 读构建信息（dist/build-info.json）；从 src 或安装态 dist 都可能运行。 */
+function readBuildInfo(): Record<string, unknown> | null {
+  const candidates = [
+    new URL('./build-info.json', import.meta.url),
+    new URL('../dist/build-info.json', import.meta.url),
+  ];
+  for (const url of candidates) {
+    try {
+      const parsed: unknown = JSON.parse(readFileSync(fileURLToPath(url), 'utf8'));
+      if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
+      }
+    } catch {
+      // 没构建过 / 安装态没有 build-info：不报错，version 仍可用。
+    }
+  }
+  return null;
+}
+
 function emitJsonError(
   code: JsonErrorCode,
   message: string,
@@ -106,7 +140,7 @@ function emitJsonError(
   if (hint !== undefined) error.hint = hint;
   if (path !== undefined) error.path = path;
   process.stdout.write(
-    `${JSON.stringify({ schemaVersion: JSON_SCHEMA_VERSION, ok: false, error })}\n`,
+    `${JSON.stringify({ schemaVersion: JSON_SCHEMA_VERSION, ok: false, runId: RUN_ID, error })}\n`,
   );
   return exitCode;
 }
@@ -124,9 +158,9 @@ const DOCTOR_USAGE =
 const SCORE_USAGE =
   '用法：flow score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]';
 const LESSON_ADD_USAGE =
-  '用法：flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>]';
+  '用法：flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>] [--break-lock] [--no-wait]';
 const LESSON_LIST_USAGE =
-  '用法：flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--json]';
+  '用法：flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--limit=100] [--all] [--json]';
 const LESSON_PROMOTE_USAGE =
   '用法：flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]';
 const LESSON_SUGGEST_USAGE =
@@ -137,11 +171,16 @@ const HANDOFF_USAGE =
 const GATE_USAGE =
   '用法：flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]';
 const EVIDENCE_ADD_USAGE =
-  '用法：flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]';
-const EVIDENCE_LIST_USAGE = '用法：flow evidence list [--dir=<项目目录>] [--json]';
-const EVIDENCE_USAGE = `${EVIDENCE_ADD_USAGE}\n${EVIDENCE_LIST_USAGE}`;
+  '用法：flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--break-lock] [--no-wait] [--json]';
+const EVIDENCE_LIST_USAGE =
+  '用法：flow evidence list [--dir=<项目目录>] [--limit=100] [--all] [--json]';
+const EVIDENCE_VERIFY_USAGE =
+  '用法：flow evidence verify [--dir=<项目目录>] [--fix] [--break-lock] [--json]';
+const EVIDENCE_USAGE = `${EVIDENCE_ADD_USAGE}\n${EVIDENCE_LIST_USAGE}\n${EVIDENCE_VERIFY_USAGE}`;
+const LOG_USAGE =
+  '用法：flow log [--dir=<项目目录>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<人>] [--command=<命令>] [--stats] [--json]\n       flow log prune [--keep=500] [--dir=<项目目录>] [--json]';
 const AUDIT_USAGE =
-  '用法：flow audit <init|brief|check|score> [--dir=<项目目录>] [...] [--json]\n  init 生成 187 条计划；brief --dimension=A—P 出该维任务书；check 校验证据；score 复用现有评分。';
+  '用法：flow audit <init|brief|check|score|mark|status> [--dir=<项目目录>] [...] [--json]\n  init 生成 187 条计划；brief --dimension=A—P 出该维任务书，--missing 出补证清单；\n  check 校验证据；score 复用现有评分；mark 写单条 na/unverified/score；status 看报告漂移。';
 const AUTO_USAGE =
   '用法：flow auto <status|next|run> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n  status 只读列出步骤；next 只推进一个安全步骤；run 连续推进到人工步骤；gate 需 --yes；不自动写回执/证据。';
 
@@ -162,8 +201,11 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]
   flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
   flow evidence list [--dir=<项目目录>] [--json]
+  flow evidence verify [--dir=<项目目录>] [--fix] [--break-lock] [--json]
+  flow log [--dir=<项目目录>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<人>] [--command=<命令>] [--stats] [--json]
+  flow log prune [--keep=500] [--dir=<项目目录>] [--json]
   flow auto <status|next|run> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--max-steps=10] [--json]
-  flow audit <init|brief|check|score> [--dir=<项目目录>] [--dimension=A—P] [--out=<文件>] [--strict] [--force] [--json]
+  flow audit <init|brief|check|score|mark|status> [--dir=<项目目录>] [--dimension=A—P] [--missing] [--out=<文件>] [--strict] [--force] [--json]
   flow help | version [--json]
 
 说明：
@@ -224,6 +266,11 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             日期缺省本机当天；主题中的空白与斜杠替换为 -。
             --json 时 stdout 只输出 JSON：add 为 {schemaVersion:1,entry}，list 为 {schemaVersion:1,entries}。
 
+  evidence  verify 校验索引 ↔ 文件：缺失、大小/哈希不一致、孤儿文件；--fix 只做可逆修复（丢缺失项、补登可解析孤儿），不删文件。
+            锁被占用默认等待 2s；确认无进程后加 --break-lock 删除陈旧锁。
+  log       读运行台账 docs/engineering/evidence/runs.jsonl；默认最近 20 条。
+            --stats 按命令统计次数/成功率/P50/P95/最近失败；--since/--actor/--command 过滤。
+            prune 保留最近 N 条（默认 500），坏行丢弃、好行保留。
   audit     按启动包审计清单/质量标准做审计自动化：init 生成 187 条计划与证据骨架；
             brief --dimension=<A—P> 出该维任务书；check 校验证据（未知 ID/分数/有分无证据）；
             score 复用现有 score。判断与取证仍由人/模型完成，工具不编造分数。
@@ -721,6 +768,8 @@ function runLessonAdd(argv: string[]): number {
       from: { type: 'string' },
       ledger: { type: 'string' },
       dir: { type: 'string' },
+      'break-lock': { type: 'boolean' },
+      'no-wait': { type: 'boolean' },
     },
     strict: true,
     allowPositionals: false,
@@ -737,6 +786,8 @@ function runLessonAdd(argv: string[]): number {
       fromPath,
       ...(values.ledger !== undefined ? { ledgerPath: values.ledger } : {}),
       ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(values['break-lock'] === true ? { breakLock: true } : {}),
+      ...(values['no-wait'] === true ? { noWait: true } : {}),
       cwd: process.cwd(),
     });
 
@@ -759,6 +810,8 @@ function runLessonList(argv: string[]): number {
     options: {
       ledger: { type: 'string' },
       dir: { type: 'string' },
+      limit: { type: 'string' },
+      all: { type: 'boolean' },
       json: { type: 'boolean' },
     },
     strict: true,
@@ -767,12 +820,16 @@ function runLessonList(argv: string[]): number {
 
   if (values.ledger === '') fail('--ledger 需要一个非空路径。', LESSON_LIST_USAGE);
   if (values.dir === '') fail('--dir 需要一个非空目录路径。', LESSON_LIST_USAGE);
+  if (values.limit === '') fail('--limit 需要一个正整数。', LESSON_LIST_USAGE);
+  const limit = values.limit === undefined ? undefined : parseCount(values.limit, '--limit', LESSON_LIST_USAGE);
 
   let result: ReturnType<typeof listLessons>;
   try {
     result = listLessons({
       ...(values.ledger !== undefined ? { ledgerPath: values.ledger } : {}),
       ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(limit !== undefined ? { limit } : {}),
+      ...(values.all === true ? { all: true } : {}),
       cwd: process.cwd(),
     });
   } catch (error) {
@@ -791,6 +848,7 @@ function runLessonList(argv: string[]): number {
     return 0;
   }
   for (const line of result.lines) console.log(line);
+  if (result.truncated) console.log(`另有 ${result.total - result.entries.length} 条；用 --all 查看。`);
   return 0;
 }
 
@@ -1113,6 +1171,8 @@ function runEvidenceAdd(argv: string[]): number {
       command: { type: 'string' },
       dir: { type: 'string' },
       force: { type: 'boolean' },
+      'break-lock': { type: 'boolean' },
+      'no-wait': { type: 'boolean' },
       json: { type: 'boolean' },
     },
     strict: true,
@@ -1142,6 +1202,8 @@ function runEvidenceAdd(argv: string[]): number {
       ...(values.command !== undefined ? { command: values.command } : {}),
       ...(values.dir !== undefined ? { dir: values.dir } : {}),
       force: values.force === true,
+      ...(values['break-lock'] === true ? { breakLock: true } : {}),
+      ...(values['no-wait'] === true ? { noWait: true } : {}),
       cwd: process.cwd(),
     });
   } catch (error) {
@@ -1167,6 +1229,8 @@ function runEvidenceList(argv: string[]): number {
     args: argv,
     options: {
       dir: { type: 'string' },
+      limit: { type: 'string' },
+      all: { type: 'boolean' },
       json: { type: 'boolean' },
     },
     strict: true,
@@ -1174,11 +1238,15 @@ function runEvidenceList(argv: string[]): number {
   });
 
   if (values.dir === '') fail('--dir 需要一个非空目录路径。', EVIDENCE_LIST_USAGE);
+  if (values.limit === '') fail('--limit 需要一个正整数。', EVIDENCE_LIST_USAGE);
+  const limit = values.limit === undefined ? undefined : parseCount(values.limit, '--limit', EVIDENCE_LIST_USAGE);
 
   let result: ReturnType<typeof listEvidence>;
   try {
     result = listEvidence({
       ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(limit !== undefined ? { limit } : {}),
+      ...(values.all === true ? { all: true } : {}),
       cwd: process.cwd(),
     });
   } catch (error) {
@@ -1188,14 +1256,213 @@ function runEvidenceList(argv: string[]): number {
 
   if (values.json === true) {
     process.stdout.write(
-      `${JSON.stringify({ schemaVersion: JSON_SCHEMA_VERSION, entries: result.entries })}\n`,
+      `${JSON.stringify({
+        schemaVersion: JSON_SCHEMA_VERSION,
+        entries: result.entries,
+        total: result.total,
+        truncated: result.truncated,
+      })}\n`,
     );
   } else if (result.entries.length === 0) {
     console.log('证据为空');
   } else {
     for (const entry of result.entries) console.log(renderEvidenceLine(entry));
+    if (result.truncated) console.log(`另有 ${result.total - result.entries.length} 条；用 --all 查看。`);
   }
   return 0;
+}
+
+
+function reportRunLogError(error: RunLogInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
+  console.error(`log：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function parseCount(text: string, option: string, usage: string, allowZero = false): number {
+  if (!/^\d+$/.test(text)) {
+    fail(`${option} 必须是${allowZero ? '非负' : '正'}整数。`, usage);
+  }
+  const value = Number(text);
+  if (!Number.isSafeInteger(value) || (!allowZero && value <= 0)) {
+    fail(`${option} 必须是${allowZero ? '非负' : '正'}整数。`, usage);
+  }
+  return value;
+}
+
+function runLogPrune(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string' },
+      keep: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', LOG_USAGE);
+  if (values.keep === '') fail('--keep 需要一个非负整数。', LOG_USAGE);
+  const keep = values.keep === undefined ? 500 : parseCount(values.keep, '--keep', LOG_USAGE, true);
+
+  let result: ReturnType<typeof pruneRunRecordsFile>;
+  try {
+    const projectDir = resolveLogProjectDir(process.cwd(), values.dir);
+    result = pruneRunRecordsFile(projectDir, keep);
+  } catch (error) {
+    if (error instanceof RunLogInputError) return reportRunLogError(error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError('internal', message, 2, '请把这段输出反馈给维护者；本次未替换台账。');
+    }
+    console.error(`log：内部错误：${message}`);
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+  } else {
+    console.log(`运行台账：${result.before} 条 → ${result.after} 条（保留 ${keep} 条）`);
+    if (result.invalid > 0) console.error(`警告：丢弃 ${result.invalid} 行无法解析的记录。`);
+  }
+  return 0;
+}
+
+function runLogList(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string' },
+      limit: { type: 'string' },
+      all: { type: 'boolean' },
+      since: { type: 'string' },
+      actor: { type: 'string' },
+      command: { type: 'string' },
+      stats: { type: 'boolean' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', LOG_USAGE);
+  if (values.limit === '') fail('--limit 需要一个正整数。', LOG_USAGE);
+  if (values.since === '') fail('--since 需要 YYYY-MM-DD 或 ISO 时间。', LOG_USAGE);
+  if (values.actor === '') fail('--actor 需要非空值。', LOG_USAGE);
+  if (values.command === '') fail('--command 需要非空值。', LOG_USAGE);
+  const limit = values.limit === undefined ? 20 : parseCount(values.limit, '--limit', LOG_USAGE);
+
+  let result: ReturnType<typeof readRunRecords>;
+  try {
+    const projectDir = resolveLogProjectDir(process.cwd(), values.dir);
+    result = readRunRecords(projectDir);
+  } catch (error) {
+    if (error instanceof RunLogInputError) return reportRunLogError(error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError('internal', message, 2, '请把这段输出反馈给维护者。');
+    }
+    console.error(`log：内部错误：${message}`);
+    return 2;
+  }
+
+  const filtered = filterRunRecords(result.records, {
+    ...(values.since !== undefined ? { since: values.since } : {}),
+    ...(values.actor !== undefined ? { actor: values.actor } : {}),
+    ...(values.command !== undefined ? { command: values.command } : {}),
+  });
+
+  if (values.stats === true) {
+    const stats = computeRunStats(filtered);
+    if (values.json === true) {
+      process.stdout.write(
+        `${JSON.stringify(withSchema({ stats, total: filtered.length, invalid: result.invalid }))}\n`,
+      );
+    } else if (filtered.length === 0) {
+      console.log('运行台账为空或没有匹配记录');
+    } else {
+      for (const item of stats) {
+        console.log(
+          `${item.command}  n=${item.total}  ok=${item.ok}  ${item.successRate}%  p50=${item.p50Ms}ms  p95=${item.p95Ms}ms  lastFail=${item.lastFailureAt ?? '-'}`,
+        );
+      }
+      if (result.invalid > 0) console.error(`警告：台账有 ${result.invalid} 行无法解析，已跳过。`);
+    }
+    return 0;
+  }
+
+  const effective = values.all === true ? filtered.length : limit;
+  const entries = takeRecentRunRecords(filtered, effective);
+  const truncated = entries.length < filtered.length;
+
+  if (values.json === true) {
+    process.stdout.write(
+      `${JSON.stringify(withSchema({ entries, total: filtered.length, truncated, invalid: result.invalid }))}\n`,
+    );
+  } else if (entries.length === 0) {
+    console.log('运行台账为空或没有匹配记录');
+  } else {
+    for (const entry of entries) {
+      console.log(
+        `${entry.ts}  ${entry.runId}  ${entry.ok ? 'ok' : 'FAIL'}  ${entry.command}  ${entry.durationMs}ms  ${entry.actor}${entry.ci ? ' (CI)' : ''}`,
+      );
+    }
+    if (truncated) console.log(`另有 ${filtered.length - entries.length} 条；用 --all 查看。`);
+    if (result.invalid > 0) console.error(`警告：台账有 ${result.invalid} 行无法解析，已跳过。`);
+  }
+  return 0;
+}
+
+function runLog(argv: string[]): number {
+  const [subcommand, ...rest] = argv;
+  if (subcommand === 'prune') return runLogPrune(rest);
+  if (subcommand !== undefined && subcommand !== '' && !subcommand.startsWith('-')) {
+    fail(`未知 log 子命令：${subcommand}（可用 prune）`, LOG_USAGE);
+  }
+  return runLogList(argv);
+}
+
+function runEvidenceVerify(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string' },
+      fix: { type: 'boolean' },
+      'break-lock': { type: 'boolean' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', EVIDENCE_VERIFY_USAGE);
+
+  let result: ReturnType<typeof verifyEvidence>;
+  try {
+    result = verifyEvidence({
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(values.fix === true ? { fix: true } : {}),
+      ...(values['break-lock'] === true ? { breakLock: true } : {}),
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof EvidenceInputError) return reportEvidenceInputError(error);
+    return reportEvidenceInternalError(error);
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+  } else if (result.issues.length === 0) {
+    console.log(`证据一致：${result.entries} 条`);
+    if (result.fixed) console.log(`已修复 ${result.fixedCount} 项`);
+  } else {
+    console.log(`证据问题：${result.issues.length} 项`);
+    for (const issue of result.issues) {
+      console.log(`[${issue.kind}] ${issue.name}：${issue.detail}`);
+    }
+    if (result.fixed) console.log(`已修复 ${result.fixedCount} 项；剩余问题需人工处理。`);
+  }
+  return result.issues.length === 0 ? 0 : 1;
 }
 
 function runEvidence(argv: string[]): number {
@@ -1205,8 +1472,10 @@ function runEvidence(argv: string[]): number {
       return runEvidenceAdd(rest);
     case 'list':
       return runEvidenceList(rest);
+    case 'verify':
+      return runEvidenceVerify(rest);
     case undefined:
-      fail('缺少 evidence 子命令（add / list）。', EVIDENCE_USAGE);
+      fail('缺少 evidence 子命令（add / list / verify）。', EVIDENCE_USAGE);
       break;
     default:
       fail(`未知 evidence 子命令：${subcommand}`, EVIDENCE_USAGE);
@@ -1327,8 +1596,10 @@ function reportAuditError(error: AuditInputError): number {
 
 function runAudit(argv: string[]): number {
   const [subcommand, ...rest] = argv;
-  if (subcommand === undefined) fail('缺少 audit 子命令（init / brief / check / score）。', AUDIT_USAGE);
-  if (!['init', 'brief', 'check', 'score'].includes(subcommand)) {
+  if (subcommand === undefined) {
+    fail('缺少 audit 子命令（init / brief / check / score / mark / status）。', AUDIT_USAGE);
+  }
+  if (!['init', 'brief', 'check', 'score', 'mark', 'status'].includes(subcommand)) {
     fail(`未知 audit 子命令：${subcommand}`, AUDIT_USAGE);
   }
 
@@ -1338,9 +1609,16 @@ function runAudit(argv: string[]): number {
       dir: { type: 'string' },
       scope: { type: 'string' },
       dimension: { type: 'string' },
+      missing: { type: 'boolean' },
       out: { type: 'string' },
       force: { type: 'boolean' },
       strict: { type: 'boolean' },
+      id: { type: 'string' },
+      na: { type: 'string' },
+      unverified: { type: 'string' },
+      score: { type: 'string' },
+      evidence: { type: 'string' },
+      'review-by': { type: 'string' },
       json: { type: 'boolean' },
     },
     strict: true,
@@ -1350,6 +1628,12 @@ function runAudit(argv: string[]): number {
   if (values.dir === '') fail('--dir 需要一个非空目录路径。', AUDIT_USAGE);
   if (values.scope === '') fail('--scope 需要一个非空描述。', AUDIT_USAGE);
   if (values.out === '') fail('--out 需要一个非空文件路径。', AUDIT_USAGE);
+  if (values.id === '') fail('--id 需要一个非空条目 ID。', AUDIT_USAGE);
+  if (values.na === '') fail('--na 需要一个非空理由。', AUDIT_USAGE);
+  if (values.unverified === '') fail('--unverified 需要一个非空原因。', AUDIT_USAGE);
+  if (values.evidence === '') fail('--evidence 不能是空字符串；score=0 时可省略。', AUDIT_USAGE);
+  if (values.score === '') fail('--score 需要 0—4 的整数。', AUDIT_USAGE);
+  if (values['review-by'] === '') fail('--review-by 需要 YYYY-MM-DD。', AUDIT_USAGE);
 
   const cwd = process.cwd();
   const dir = values.dir;
@@ -1372,11 +1656,14 @@ function runAudit(argv: string[]): number {
     }
 
     if (subcommand === 'brief') {
-      if (values.dimension === undefined) fail('缺少 --dimension（A—P）。', AUDIT_USAGE);
+      if (values.missing !== true && values.dimension === undefined) {
+        fail('缺少 --dimension（A—P）；或加 --missing 生成补证清单。', AUDIT_USAGE);
+      }
       const result = auditBrief({
         cwd,
         ...(dir !== undefined ? { dir } : {}),
-        dimension: values.dimension,
+        ...(values.dimension !== undefined ? { dimension: values.dimension } : {}),
+        ...(values.missing === true ? { missing: true } : {}),
         ...(values.out !== undefined ? { outPath: values.out } : {}),
         force: values.force === true,
       });
@@ -1400,6 +1687,47 @@ function runAudit(argv: string[]): number {
       if (!result.validation.ok) return 1;
       if (result.strict && result.validation.missing.length > 0) return 1;
       return 0;
+    }
+
+    if (subcommand === 'mark') {
+      if (values.id === undefined) fail('缺少 --id（条目 ID，如 G1）。', AUDIT_USAGE);
+      let score: number | undefined;
+      if (values.score !== undefined) {
+        if (!/^\d+$/.test(values.score)) fail('--score 需要 0—4 的整数。', AUDIT_USAGE);
+        score = Number(values.score);
+      }
+      const result = auditMark({
+        cwd,
+        ...(dir !== undefined ? { dir } : {}),
+        id: values.id,
+        ...(values.na !== undefined ? { na: values.na } : {}),
+        ...(values.unverified !== undefined ? { unverified: values.unverified } : {}),
+        ...(score !== undefined ? { score } : {}),
+        ...(values.evidence !== undefined ? { evidence: values.evidence } : {}),
+        ...(values['review-by'] !== undefined ? { reviewBy: values['review-by'] } : {}),
+      });
+      if (JSON_MODE) {
+        process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+      } else {
+        console.log(`已写入 ${result.id}：${JSON.stringify(result.entry)}`);
+        console.log(`证据：${result.evidencePath}`);
+      }
+      return 0;
+    }
+
+    if (subcommand === 'status') {
+      const result = auditStatus({ cwd, ...(dir !== undefined ? { dir } : {}) });
+      if (JSON_MODE) {
+        process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+      } else if (result.reportPath === null) {
+        console.log('审计状态：还没有报告');
+      } else {
+        console.log(`报告：${result.reportPath}`);
+        console.log(`报告 HEAD：${result.reportHead ?? '未知'}  当前 HEAD：${result.currentHead ?? '未知'}`);
+        console.log(`漂移：${result.drift === null ? '无法判断' : result.drift ? '是' : '否'}`);
+        console.log(`上次复核：${result.lastVerified ?? '未填'}  建议复核：${result.nextReview ?? '未填'}`);
+      }
+      return result.ok ? 0 : 1;
     }
 
     const result = auditScore({ cwd, ...(dir !== undefined ? { dir } : {}) });
@@ -1442,6 +1770,8 @@ function main(): number {
         return runGateCommand(rest);
       case 'evidence':
         return runEvidence(rest);
+      case 'log':
+        return runLog(rest);
       case 'auto':
         return runAuto(rest);
       case 'audit':
@@ -1455,11 +1785,13 @@ function main(): number {
           allowPositionals: false,
         });
         if (values.json === true) {
+          const build = readBuildInfo();
           process.stdout.write(
             `${JSON.stringify({
               schemaVersion: JSON_SCHEMA_VERSION,
               name: 'project-flow',
               version: VERSION,
+              ...(build !== null ? { build } : {}),
             })}\n`,
           );
         } else {
@@ -1518,8 +1850,10 @@ function main(): number {
                             : rest[0] === 'list'
                               ? EVIDENCE_LIST_USAGE
                               : EVIDENCE_USAGE
-                          : command === 'auto'
-                            ? AUTO_USAGE
+                          : command === 'log'
+                            ? LOG_USAGE
+                            : command === 'auto'
+                              ? AUTO_USAGE
                             : command === 'audit'
                               ? AUDIT_USAGE
                               : USAGE;

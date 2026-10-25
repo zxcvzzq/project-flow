@@ -13,9 +13,9 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十二个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/auto/audit），339 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH 只读 MCP 工具可用，**页面插件试装后因 `ui-conversation` boot 失败已移除**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），367 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH 只读 MCP 工具可用，**页面插件试装后因 `ui-conversation` boot 失败已移除**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
-| **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto` 只做到 status/next，`run` 未做 |
+| **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto run` 已能在本机连续推进，但无人值守/失败恢复仍未验证 |
 
 ---
 
@@ -65,27 +65,40 @@ DSH 插件（交付形态，未开始）
 
 ### 2.1 代码
 
-| 文件 | 行数 | 作用 |
-|---|---|---|
-| `src/cli.ts` | 1288 | 参数解析、命令分发、JSON 契约、退出码 |
-| `src/commands/scaffold.ts` | 105 | 铺目录、写 `.flow.json`、生成 README |
-| `src/commands/index.ts` | 62 | 扫一级目录、生成两列索引表 |
-| `src/commands/check-return.ts` | 426 | 读任务包/回执、实际 diff、注入文件事实 |
-| `src/commands/doctor.ts` | 367 | 配置/启动包/目录/索引自检 |
-| `src/commands/brief.ts` | 275 | 任务包/角色卡读取、`--out` |
-| `src/commands/score.ts` | 316 | 证据/标准/清单读取、哈希、默认路径 |
-| `src/commands/lesson.ts` | 568 | add/list/suggest/promote、锁、原子写 |
-| `src/commands/handoff.ts` | 373 | git/项目事实、`--out` |
-| `src/commands/gate.ts` | 356 | 配置执行、失败即停、报告绑定 |
-| `src/commands/evidence.ts` | 354 | 复制、sha256、索引原子写 |
-| `src/commands/auto.ts` | 582 |
-| `src/core/audit.ts` | 275 | 清单条目、187 条计划、证据校验、任务书 |
-| `src/commands/audit.ts` | 288 | init/brief/check/score 的 IO 与编排 | 状态机：config/task/brief/receipt/check-return/gate/evidence/handoff |
-| `src/core/*.ts` | 4373 | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
-| `src/kit.ts` | 32 | 启动包路径（FLOW_KIT）、版本读取 |
-| `tests/*.test.ts` | 9515 | 339 条用例 |
+> 行数以源码为准：不在文档里抄行数（曾因 `cli.ts` 从 1288 涨到 1530 而失真）。`npm run docs:check` 校验版本等稳定不变式。
 
-### 2.2 测试覆盖（339 条）
+| 文件 | 作用 |
+|---|---|
+| `src/cli.ts` | 参数解析、命令分发、JSON 契约、退出码 |
+| `src/version.ts` | 工具版本单一来源（与 `package.json` 同步） |
+| `src/commands/scaffold.ts` | 铺目录、写 `.flow.json`、生成 README |
+| `src/commands/index.ts` | 扫一级目录、生成两列索引表 |
+| `src/commands/check-return.ts` | 读任务包/回执、实际 diff、注入文件事实 |
+| `src/commands/doctor.ts` | 配置/启动包/目录/索引自检 |
+| `src/commands/brief.ts` | 任务包/角色卡读取、`--out` |
+| `src/commands/score.ts` | 证据/标准/清单读取、哈希、默认路径 |
+| `src/commands/lesson.ts` | add/list/suggest/promote、锁、原子写 |
+| `src/commands/handoff.ts` | git/项目事实、`--out` |
+| `src/commands/gate.ts` | 配置执行、失败即停、报告与运行台账绑定 |
+| `src/commands/evidence.ts` | add/list/verify、sha256、索引原子写、覆盖回滚 |
+| `src/commands/run-log.ts` | 运行台账 IO：追加、读取、裁剪 |
+| `src/commands/auto.ts` | 状态机：config/task/brief/receipt/check-return/gate/evidence/handoff |
+| `src/core/audit.ts` | 清单条目、187 条计划、证据校验、任务书 |
+| `src/commands/audit.ts` | init/brief/check/score 的 IO 与编排 |
+| `src/core/lock.ts` | 通用文件锁：等待、陈旧检测、token 释放 |
+| `src/core/run-log.ts` | 运行记录、解析、过滤、统计、裁剪（纯函数） |
+| `src/core/*.ts` | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence/lock/run-log |
+| `src/kit.ts` | 启动包路径（FLOW_KIT）、版本读取 |
+| `scripts/*.mjs` | 文档校验、依赖检查、备份、恢复演练 |
+| `tests/*.test.ts` | 单元 + CLI + e2e；`npm run test:coverage` 看覆盖率 |
+
+### 2.2 时间与构建口径
+
+- 时间：`ranAt` / 运行台账 `ts` 用 ISO-8601 UTC；证据文件名的 `date` 是本机时区 `YYYY-MM-DD`，只用于命名，不用于跨节点排序。
+- 版本：`src/version.ts` 是唯一来源，`package.json` 必须一致（`npm run docs:check` 校验）；`npm run build` 写 `dist/build-info.json`，`version --json` 在存在时返回 `build`。
+- 台账：`docs/engineering/evidence/runs.jsonl` append-only，默认保留 500 条；`flow log prune` 手动裁剪。
+
+### 2.3 测试覆盖（以 `npm test` 为准）
 
 函数级（5 条）：
 
@@ -132,15 +145,15 @@ P0C（130 条）：
 - **AUDIT 5**：init 187 条/16 维与未取证骨架；brief G 维；check 未知 ID/非法分数/有分无证据；strict 缺失退出 1；score 复用现有评分。
 - **PLUGIN 2**：MCP 协议 initialize/tools/list（只读工具集）；tools/call flow_version。
 
-**仍没有覆盖**：CR-03/CR-10（留人抽样）、Windows/Linux、并发写台账、真实大仓库 dogfood。
+**仍没有覆盖**：CR-03/CR-10（留人抽样）、Windows/Linux、真实大仓库 dogfood、长期并发压测。
 
-### 2.3 工程事实
+### 2.4 工程事实
 
 - Node **v24.14.1**，`process.features.typescript === 'strip'`（原生跑 `.ts`），`engines >=24`；
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
-- **Git 仓库**（`main`），已推送 `f807d5d`；当前待推单笔含 P0C 批次与 v1.1 适配；
+- **Git 仓库**（`main`），HEAD `1461d9a`；工作区含审计改进 P0/P1 未提交改动；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 327/327 全绿；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 367/367 全绿；`npm run test:coverage` 阈值 88/70/94；
 - `docs/kit/`：启动包**只读快照**已重同步到 `9c7d0d5`（v4.5：角色卡 ×4、回执与证据规范、模板两栏；内容含度量基准 v1.1；82 个文件，`SNAPSHOT.sha256` 已重生成）；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -804,6 +817,8 @@ verified_against: 3a07dbe
 | 2026-10-26 | v0.22 | 新增 `flow auto status/next` 状态机 + `AGENTS.md`；DSH 页面插件因 `ui-conversation` boot 失败移除；333 条测试 |
 | 2026-10-26 | v0.23 | 新增 `flow auto run`（连续推进到人工步骤）；334 条测试 |
 | 2026-10-26 | v0.24 | 新增 `flow audit init/brief/check/score`：187 条计划、维度任务书、证据校验、复用 score；339 条测试 |
+| 2026-10-26 | v0.25 | 审计改进 P0/P1：运行台账/`flow log`、通用锁、`evidence verify`、备份恢复演练、CI、覆盖率阈值、列表上限、RUNBOOK、0.1.0 + build-info、doctor D7；364 条测试 |
+| 2026-10-26 | v0.26 | 审计改进 P2：`audit mark/brief --missing/status`、20 条 N/A 改判 + 4 条补证、治理台账与复盘、删除 task.ts 兼容层；重审 71.2/C，367 条测试 |
 
 ---
 
@@ -847,8 +862,11 @@ verified_against: 3a07dbe
 **失败**：`--json` 下 stdout 恰好一个错误信封，stderr 为空，退出码 1/2 不变。
 
 ```json
-{"schemaVersion":1,"ok":false,"error":{"code":"input","message":"…","hint":"…","path":"…"}}
+{"schemaVersion":1,"ok":false,"runId":"a1b2c3d4","error":{"code":"input","message":"…","hint":"…","path":"…"}}
 ```
+
+- v1 增量字段：`runId`（8 位十六进制）只加在错误信封与 `gate` 报告；旧客户端可忽略。
+- `flow log --json` 为 `{schemaVersion:1,entries:[...],total,truncated,invalid}`；`--stats` 为 `{schemaVersion:1,stats:[...],total,invalid}`。
 
 `code`：`usage` / `input` / `config` / `evidence` / `conflict` / `internal`；`hint`/`path` 无值不输出。
 

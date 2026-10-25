@@ -58,10 +58,6 @@ function readIndex(dir: string): IndexEntry[] {
   return JSON.parse(readFileSync(indexPath(dir), 'utf8')) as IndexEntry[];
 }
 
-function writeIndex(dir: string, value: unknown): void {
-  mkdirSync(evidenceDir(dir), { recursive: true });
-  writeFileSync(indexPath(dir), JSON.stringify(value), 'utf8');
-}
 
 function sha256Of(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
@@ -300,7 +296,7 @@ test('list：无 index 输出“证据为空”/[]；有 index 按 name 升序�
   assert.equal(emptyHuman.stdout.trim(), '证据为空');
   const emptyJson = evidence(['list', `--dir=${emptyDir}`, '--json']);
   assert.equal(emptyJson.status, 0);
-  assert.deepEqual(JSON.parse(emptyJson.stdout), { schemaVersion: 1, entries: [] });
+  assert.deepEqual(JSON.parse(emptyJson.stdout), { schemaVersion: 1, entries: [], total: 0, truncated: false });
   assert.equal(emptyJson.stdout.trim().split('\n').length, 1);
 
   const dir = tempDir();
@@ -467,7 +463,7 @@ test('P3 索引写失败（新建目标）：删除本次新复制的文件，�
   }
 });
 
-test('P3 索引写失败（--force 覆盖）：保留已覆盖文件并提示重建索引', (t) => {
+test('P3 索引写失败（--force 覆盖）：恢复旧文件并保持索引不变', (t) => {
   if (process.platform !== 'darwin') {
     t.skip('用 chflags 模拟索引 rename 失败仅支持 macOS');
     return;
@@ -496,8 +492,8 @@ test('P3 索引写失败（--force 覆盖）：保留已覆盖文件并提示重
 
     assert.equal(result.status, 2);
     assert.match(result.stderr, /写证据索引失败/);
-    assert.match(result.stderr, /无法恢复|重建索引/);
-    assert.equal(readFileSync(target, 'utf8'), '第二版\n', '--force 已覆盖的文件无法回滚，应保留');
+    assert.match(result.stderr, /恢复/);
+    assert.equal(readFileSync(target, 'utf8'), '第一版\n', '--force 覆盖失败时应恢复旧文件');
     assert.equal(readFileSync(indexPath(dir), 'utf8'), indexBefore, '索引不得被改动');
     assert.deepEqual(tempFilesIn(evidenceDir(dir)), []);
   } finally {

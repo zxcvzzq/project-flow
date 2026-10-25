@@ -1,0 +1,26 @@
+{
+  "measuredAt": "2026-10-25T17:05:09.136Z",
+  "node": "v24.14.1",
+  "platform": "darwin-arm64",
+  "samples": 15,
+  "budgets": {
+    "doctor": 1500,
+    "auto-status": 1000
+  },
+  "results": {
+    "doctor": {
+      "samples": 15,
+      "p50Ms": 134,
+      "p95Ms": 147,
+      "budgetMs": 1500,
+      "ok": true
+    },
+    "auto-status": {
+      "samples": 15,
+      "p50Ms": 202,
+      "p95Ms": 235,
+      "budgetMs": 1000,
+      "ok": true
+    }
+  }
+}

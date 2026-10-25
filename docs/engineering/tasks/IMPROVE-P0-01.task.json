@@ -1,0 +1,87 @@
+{
+  "id": "IMPROVE-P0-01",
+  "title": "审计改进 P0：运行留痕、并发一致性与 CI",
+  "role": "builder",
+  "objective": "按审计改进方案 P0 批次，补运行台账与 runId、通用文件锁、证据一致性校验、备份/恢复演练、最小 CI 与文档止血；不改变既有 JSON 契约的语义。",
+  "non_goals": [
+    "不做 P1/P2 的性能基线、覆盖率、audit mark 等",
+    "不引入运行时依赖",
+    "不 push、不改启动包正文",
+    "不做服务型监控/告警/登录"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/**",
+    "tests/**",
+    "scripts/**",
+    ".github/**",
+    ".nvmrc",
+    ".gitignore",
+    "package.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/engineering/**"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**"
+  ],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "IP0-1",
+      "statement": "gate 每次运行追加 docs/engineering/evidence/runs.jsonl，含 runId/时间/actor/HEAD/工作区哈希/命令/退出码/耗时；flow log 可读并可 --stats"
+    },
+    {
+      "id": "IP0-2",
+      "statement": "lesson 与 evidence 共用文件锁，支持等待、陈旧锁检测与 --break-lock；并发 evidence add 不丢条目"
+    },
+    {
+      "id": "IP0-3",
+      "statement": "evidence add --force 覆盖前备份旧文件、索引失败可回滚；flow evidence verify 能报告缺失/孤儿/哈希不一致"
+    },
+    {
+      "id": "IP0-4",
+      "statement": "npm run backup 产出 git bundle + 未跟踪文件包 + manifest；npm run restore:drill 在临时目录恢复并跑 doctor/audit check，实际演练一次"
+    },
+    {
+      "id": "IP0-5",
+      "statement": ".github/workflows/ci.yml 与 .nvmrc 就位；npm run deps:check 可用；CI 不跑 gate、不注入密钥"
+    },
+    {
+      "id": "IP0-6",
+      "statement": "DESIGN/README 文档漂移修正；npm run docs:check 校验 kit 版本一致性"
+    },
+    {
+      "id": "IP0-7",
+      "statement": "npm run check 全绿，既有 339 条测试不回归；新增测试覆盖运行台账、锁、证据 verify"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "docs/DESIGN.md"
+    },
+    {
+      "path": "docs/engineering/audit/改进方案-project-flow-2026-10-26.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/回执与证据规范.md"
+    }
+  ],
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "验证证据"
+    ],
+    "max_words": 1600
+  },
+  "plan_version": 1
+}

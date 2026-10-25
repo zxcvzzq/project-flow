@@ -57,16 +57,6 @@ export class LessonConflictError extends LessonContentError {
   }
 }
 
-/** 六字段名 → 结构化字段名。 */
-const FINDING_KEYS: Record<LessonField, keyof LessonFinding> = {
-  触发信号: 'trigger',
-  一句话结论: 'conclusion',
-  证据: 'evidence',
-  适用范围: 'scope',
-  失效条件: 'invalidation',
-  复核日期: 'reviewDate',
-};
-
 /** 行首允许 `-` / `*` / `+` / 空白；字段名后允许中英文冒号。 */
 const FIELD_LINE = /^\s*(?:[-*+]\s*)?([^：:\n]+?)\s*[：:]\s*(.*)$/;
 

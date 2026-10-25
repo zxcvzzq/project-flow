@@ -1,6 +1,6 @@
 # 工程文档
 
-规则与模板全部在启动包 `v4.4`：`/Applications/My_everything/dsh/多Agent动态并行工程启动包`。这里只放**本项目事实**。
+规则与模板全部在启动包（版本与路径见 `.flow.json` 的 `kit.version` / `kit.path`）：`/Applications/My_everything/dsh/多Agent动态并行工程启动包`。这里只放**本项目事实**。
 
 > 仓库内 `docs/kit/` 是同版本只读快照，离线阅读用；权威仍是上面的源路径（见 `docs/kit/SNAPSHOT.md`）。
 

@@ -29,12 +29,12 @@
       "evidence": "tests/json-contract.test.ts；docs/DESIGN.md §17.3 schemaVersion 冻结"
     },
     "A7": {
-      "score": 2,
-      "evidence": "src/commands/evidence.ts list 按 name 排序；无分页（本地小数据）"
+      "score": 3,
+      "evidence": "evidence/lesson list 有 --limit/--all + total/truncated；默认 100"
     },
     "A8": {
-      "score": 2,
-      "evidence": "src/commands/gate.ts ranAt ISO；无业务时间字段约定"
+      "score": 3,
+      "evidence": "DESIGN §2.2：ranAt UTC ISO、date 本地命名；跨节点以 UTC 为准"
     },
     "A9": {
       "score": 3,
@@ -61,8 +61,9 @@
       "reason": "无 DB/事务，不存在事务内外部调用"
     },
     "B5": {
-      "score": 2,
-      "evidence": "本地 CLI，无服务依赖；gate 是唯一外部命令执行点"
+      "na": true,
+      "reason": "无 DB/缓存/队列/对象存储/第三方服务依赖；gate 只是本地命令执行点",
+      "reviewBy": "2027-04-26"
     },
     "B6": {
       "score": 3,
@@ -97,8 +98,8 @@
       "evidence": "src/core/atomic.ts:27 原子写；证据/台账/门禁报告"
     },
     "C4": {
-      "score": 2,
-      "evidence": "src/commands/lesson.ts:219 lock；evidence 无同等锁"
+      "score": 3,
+      "evidence": "evidence index 与 lesson 均走文件锁；并发 add 用例通过"
     },
     "C5": {
       "na": true,
@@ -121,8 +122,8 @@
       "evidence": "src/core/task-package.ts 单一模型；tests/json-contract.test.ts"
     },
     "C10": {
-      "score": 2,
-      "evidence": "git 仓库有历史；无自动备份/恢复演练脚本"
+      "score": 3,
+      "evidence": "npm run backup：git bundle + 工作区 tar + sha256 manifest；每月/发布前"
     },
     "C11": {
       "na": true,
@@ -133,8 +134,8 @@
       "reason": "无数据生命周期/保留策略"
     },
     "C13": {
-      "score": 2,
-      "evidence": "src/commands/evidence.ts formatLocalDate 本机时区；无时区策略文档"
+      "score": 3,
+      "evidence": "ranAt/ts 用 UTC；date 仅本地命名；DESIGN §2.2 写策略"
     },
     "C14": {
       "na": true,
@@ -145,8 +146,8 @@
       "reason": "无附件/外部 URL 托管"
     },
     "C16": {
-      "score": 1,
-      "evidence": "无生产恢复链/演练；仅 git 历史"
+      "score": 3,
+      "evidence": "npm run restore:drill：临时目录恢复 + doctor/audit check + HEAD 校验，已 PASS"
     },
     "D1": {
       "score": 4,
@@ -169,16 +170,16 @@
       "evidence": "共享 core/task-package、core/atomic；少量 CLI 包装重复"
     },
     "D6": {
-      "score": 2,
-      "evidence": "src/core/task.ts 兼容 re-export；无静态死代码扫描"
+      "score": 3,
+      "evidence": "开启 noUnusedLocals/Parameters；删除 src/core/task.ts 兼容层"
     },
     "D7": {
       "score": 3,
       "evidence": "src/core/* 常量；package.json scripts；gate.json"
     },
     "D8": {
-      "score": 1,
-      "evidence": "仅 CLI stdout/stderr；无结构化日志/关联 id"
+      "score": 3,
+      "evidence": "运行台账结构化记录 runId/命令/耗时/步骤；可选 FLOW_LOG 未做，但字段齐全"
     },
     "D9": {
       "score": 4,
@@ -237,12 +238,13 @@
       "reason": "无第三方依赖降级路径"
     },
     "E10": {
-      "score": 2,
-      "evidence": "无时间窗口/顺序队列；本地 CLI"
+      "na": true,
+      "reason": "无回调/队列/乱序投递；不按系统时钟排事件",
+      "reviewBy": "2027-04-26"
     },
     "E11": {
-      "score": 2,
-      "evidence": "src/commands/lesson.ts:219 锁；无锁超时/陈旧锁自动清理"
+      "score": 3,
+      "evidence": "锁等待 2s + 陈旧 10min + --break-lock；锁等待/失败写入运行台账"
     },
     "E12": {
       "na": true,
@@ -253,76 +255,82 @@
       "reason": "无并发入口/背压"
     },
     "F1": {
-      "score": 1,
-      "evidence": "无独立探针/健康检查；CLI 无服务"
+      "score": 3,
+      "evidence": "src/commands/doctor.ts 只读自检：--json、非 0 退出；tests/doctor.test.ts"
     },
     "F2": {
       "score": 2,
       "evidence": "CLI 自然退出；无长驻进程"
     },
     "F3": {
-      "score": 0,
-      "evidence": "无 metrics；仓库无指标代码"
+      "score": 3,
+      "evidence": "runs.jsonl + flow log --stats：次数/成功率/P50/P95；队列/池对本地 CLI 不适用"
     },
     "F4": {
-      "score": 2,
-      "evidence": "错误有 path/hint；无 trace id"
+      "score": 3,
+      "evidence": "错误信封/gate 报告/runs.jsonl 共用 runId；错误带 path/hint"
     },
     "F5": {
-      "score": 0,
-      "evidence": "无告警配置"
+      "score": 2,
+      "evidence": "CI 必跑 + gate 失败 stderr 提示；分支保护未开启（需 GitHub 设置），无值班升级链"
     },
     "F6": {
-      "score": 2,
-      "evidence": "README/AGENTS.md 有运行与协作说明"
+      "score": 3,
+      "evidence": "docs/RUNBOOK.md + AGENTS.md：门禁/锁/恢复/审计均有操作说明"
     },
     "F7": {
-      "score": 0,
-      "evidence": "无 SLO/SLI"
+      "score": 2,
+      "evidence": "scripts/bench.mjs 预算：doctor p95≤1500ms、auto status p95≤1000ms；无违约流程"
     },
     "F8": {
       "score": 0,
       "evidence": "无容量规划"
     },
     "F9": {
-      "score": 2,
-      "evidence": "gate-latest.json 报告；docs/engineering/evidence/"
+      "score": 3,
+      "evidence": "gate-latest 快照 + runs.jsonl 历史；flow log 可查最近 N 次"
     },
     "F10": {
-      "score": 1,
-      "evidence": "无依赖健康巡检/audit 脚本"
+      "score": 3,
+      "evidence": "npm run deps:check（audit + outdated）并进 CI；本地 0 漏洞"
     },
     "F11": {
-      "score": 1,
-      "evidence": "门禁报告绑定 HEAD/哈希；无观测链"
+      "score": 3,
+      "evidence": "gate 报告绑定 HEAD/configHash + 运行台账 + doctor D7 一致性检查"
     },
     "G1": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "本地单用户 CLI，无登录、无网络入口",
+      "reviewBy": "2027-04-26"
     },
     "G2": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无多用户/角色/资源授权模型",
+      "reviewBy": "2027-04-26"
     },
     "G3": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无会话/令牌，故无权限时效",
+      "reviewBy": "2027-04-26"
     },
     "G4": {
       "score": 3,
       "evidence": "src/commands/gate.ts:212 shell 执行配置命令；输入来自本地 gate.json"
     },
     "G5": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无 HTML/前端渲染；输出为终端与 Markdown",
+      "reviewBy": "2027-04-26"
     },
     "G6": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无 HTTP 服务、无 Cookie/Session",
+      "reviewBy": "2027-04-26"
     },
     "G7": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无上传、无出站请求；gate 只执行本地命令",
+      "reviewBy": "2027-04-26"
     },
     "G8": {
       "score": 2,
@@ -337,120 +345,133 @@
       "evidence": "证据是文件路径/哈希；无 PII 字段"
     },
     "G11": {
-      "score": 2,
-      "evidence": "package-lock.json 有锁定；无 npm audit/供应链扫描"
+      "score": 3,
+      "evidence": "lockfile + npm audit --audit-level=high 进 CI；本地 0 漏洞"
     },
     "G12": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无网络入口/租户；本地边界由 OS 权限决定",
+      "reviewBy": "2027-04-26"
     },
     "G13": {
       "score": 4,
       "evidence": "无网络监听/HTTP 接口；纯本地 CLI"
     },
     "G14": {
-      "score": 0,
-      "evidence": "无审计日志/操作留痕"
+      "score": 3,
+      "evidence": "runs.jsonl append-only：actor/时间/命令/结果/保留 500 条；可 --since/--actor 查"
     },
     "G15": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无越权面；越权用例无处落地",
+      "reviewBy": "2027-04-26"
     },
     "G16": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "score": 3,
+      "evidence": "handoff/brief 导出 Markdown；证据名去斜杠；--force 先备份后回滚（tests/evidence.test.ts）"
     },
     "H1": {
-      "score": 1,
-      "evidence": "无性能基线/基准脚本"
+      "score": 3,
+      "evidence": "scripts/bench.mjs 冷启动 P50/P95 基线，已登记 perf-baseline 证据"
     },
     "H2": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无 SQL/远程查询；文件读取单次 O(n)",
+      "reviewBy": "2027-04-26"
     },
     "H3": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无数据库/查询计划",
+      "reviewBy": "2027-04-26"
     },
     "H4": {
-      "score": 1,
-      "evidence": "evidence list 无分页；本地小数据但无上限"
+      "score": 3,
+      "evidence": "evidence/lesson list 默认 100、--limit/--all；JSON total/truncated"
     },
     "H5": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无缓存层；每次读文件",
+      "reviewBy": "2027-04-26"
     },
     "H6": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无批量作业/队列；命令逐条处理",
+      "reviewBy": "2027-04-26"
     },
     "H7": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无前端（J 维整维 N/A）",
+      "reviewBy": "2027-04-26"
     },
     "H8": {
-      "score": 2,
-      "evidence": "CLI 启动快；无冷启动测量"
+      "score": 3,
+      "evidence": "bench 测 doctor/auto status 冷启动；p95 147/235ms 在预算内"
     },
     "H9": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无连接池/网络连接",
+      "reviewBy": "2027-04-26"
     },
     "H10": {
-      "score": 0,
-      "evidence": "无性能优化闭环"
+      "score": 2,
+      "evidence": "基线 + 预算 + TECH-DEBT 慢点/复核日；尚无一次真实优化前后记录"
     },
     "H11": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无长驻服务/持续负载",
+      "reviewBy": "2027-04-26"
     },
     "I1": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "score": 3,
+      "evidence": "auto 状态由 buildAutoStatus 纯函数派生，无持久状态；tests/auto.test.ts 覆盖缺回执/非法任务包"
     },
     "I2": {
-      "score": 2,
-      "evidence": "src/core/atomic.ts 原子写；锁只在 lesson"
+      "score": 3,
+      "evidence": "src/core/lock.ts：等待/陈旧检测/token 释放；evidence 与 lesson 共用"
     },
     "I3": {
-      "score": 2,
-      "evidence": "evidence/lesson 先读后写有冲突检查；无统一事务"
+      "score": 3,
+      "evidence": "锁内先查后写 + 原子 upsert；并发 evidence add 测试不丢条目"
     },
     "I4": {
       "score": 3,
       "evidence": "src/commands/evidence.ts 同名冲突；lesson 重复哈希"
     },
     "I5": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无消息队列/投递语义",
+      "reviewBy": "2027-04-26"
     },
     "I6": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "score": 3,
+      "evidence": "evidence 文件+索引双写；verify 查缺失/孤儿/sha256；--force 索引失败恢复旧文件；tests/evidence-verify.test.ts"
     },
     "I7": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无缓存统计；分数每次从证据重算",
+      "reviewBy": "2027-04-26"
     },
     "I8": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无定时任务；CI 由平台调度",
+      "reviewBy": "2027-04-26"
     },
     "I9": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无服务/跨服务事务",
+      "reviewBy": "2027-04-26"
     },
     "I10": {
       "score": 2,
       "evidence": "ranAt/date 用系统时钟；无时钟同步策略"
     },
     "I11": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "score": 2,
+      "evidence": "gate 步骤有 timeoutMs（默认 120000）；运行台账记录发起者；超时由 spawnSync 终止"
     },
     "L1": {
-      "score": 1,
-      "evidence": "无生产部署；本地开发环境"
+      "score": 2,
+      "evidence": ".nvmrc=24、CI 固定 Node 24、engines>=24；本机无生产环境"
     },
     "L2": {
       "score": 3,
@@ -489,12 +510,12 @@
       "evidence": "git 提交历史/任务回执；无正式变更审批"
     },
     "L11": {
-      "score": 0,
-      "evidence": "无 CI 配置/.github"
+      "score": 3,
+      "evidence": "GitHub Actions CI：npm ci/typecheck/coverage/docs/deps/build；只读权限、不跑 gate"
     },
     "L12": {
-      "score": 1,
-      "evidence": "package.json 版本 0.0.1；dist 构建产物未做发布追溯"
+      "score": 3,
+      "evidence": "版本 0.1.0；build 写 dist/build-info.json（commit/dirty）；version --json 可查"
     },
     "L13": {
       "na": true,
@@ -529,8 +550,8 @@
       "evidence": "tests 用 mkdtemp；无共享数据库"
     },
     "M8": {
-      "score": 1,
-      "evidence": "无性能/安全专项测试"
+      "score": 2,
+      "evidence": "tests/security.test.ts + tests/perf.test.ts：注入/配置类型/大索引/2s 粗测"
     },
     "M9": {
       "score": 4,
@@ -549,8 +570,8 @@
       "evidence": "tests 使用 mkdtempSync 隔离"
     },
     "M13": {
-      "score": 1,
-      "evidence": "无覆盖率工具/阈值"
+      "score": 3,
+      "evidence": "npm run test:coverage：行 89.41/分支 71.04/函数 95.71，阈值 88/70/94"
     },
     "N1": {
       "score": 4,
@@ -561,8 +582,8 @@
       "evidence": "docs/DESIGN.md 决策与变更记录"
     },
     "N3": {
-      "score": 1,
-      "evidence": "无运维手册（无生产服务）"
+      "score": 3,
+      "evidence": "docs/RUNBOOK.md：安装/升级/回滚、锁、索引、gate、恢复、台账、审计"
     },
     "N4": {
       "score": 3,
@@ -581,12 +602,13 @@
       "evidence": "关键知识集中在 DESIGN/README；单人维护"
     },
     "N8": {
-      "unverified": true,
-      "reason": "本次代码级审计未覆盖；补证条件：按该条清单要求做专项检查"
+      "na": true,
+      "reason": "无凭证；git grep 证明无 .env/key/token",
+      "reviewBy": "2027-04-26"
     },
     "N9": {
-      "score": 3,
-      "evidence": "DESIGN v0.24 与实现同步；tests 339"
+      "score": 4,
+      "evidence": "DESIGN 去掉行数表并修 run 段落；README 引用 .flow.json；npm run docs:check 校验版本"
     },
     "P1": {
       "score": 3,
@@ -601,24 +623,24 @@
       "evidence": "main + origin；无长期分支混乱"
     },
     "P4": {
-      "score": 1,
-      "evidence": "无 issue/缺陷跟踪系统"
+      "score": 3,
+      "evidence": ".github/ISSUE_TEMPLATE/bug.yml + 用 issue 记录缺陷"
     },
     "P5": {
-      "score": 0,
-      "evidence": "无事故复盘记录"
+      "score": 2,
+      "evidence": "复盘模板 + 一篇真实复盘（审计证据与文档漂移）；未发生生产事故"
     },
     "P6": {
-      "score": 2,
-      "evidence": "docs/DESIGN.md 风险/下一步；无技术债台账"
+      "score": 3,
+      "evidence": "docs/TECH-DEBT.md：7 条接受不修项，含来源与复核日"
     },
     "P7": {
-      "score": 1,
-      "evidence": "无风险例外登记"
+      "score": 3,
+      "evidence": "docs/engineering/risk-exceptions.md：3 条风险例外，含补偿/到期/复核人"
     },
     "P8": {
-      "score": 2,
-      "evidence": "本次新增 audit；无定期审计闭环"
+      "score": 3,
+      "evidence": "flow audit status 报 HEAD 漂移与建议复核日；AGENTS 写审计节奏"
     }
   },
   "gates": [],

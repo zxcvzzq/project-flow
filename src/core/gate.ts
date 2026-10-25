@@ -48,6 +48,8 @@ export interface GateStepReport {
 }
 
 export interface GateReport {
+  /** 本次运行短 ID；与运行台账、错误信封共用。旧报告可能没有该字段。 */
+  runId?: string;
   /** 完整 commit SHA；非 git / 读取失败为 null。 */
   head: string | null;
   /** 排除报告文件后的 `git status --porcelain` 原文 sha256；非 git / 读取失败为 null。 */
@@ -138,11 +140,15 @@ function porcelainLineMatches(line: string, rel: string): boolean {
 export function excludeWorktreePath(
   statusText: string,
   reportRelativePath: string | null,
+  extraRelativePath: string | null = null,
 ): string {
-  if (reportRelativePath === null || reportRelativePath === '') return statusText;
+  const excluded = [reportRelativePath, extraRelativePath].filter(
+    (item): item is string => item !== null && item !== '',
+  );
+  if (excluded.length === 0) return statusText;
   return statusText
     .split('\n')
-    .filter((line) => !porcelainLineMatches(line, reportRelativePath))
+    .filter((line) => !excluded.some((path) => porcelainLineMatches(line, path)))
     .join('\n');
 }
 
@@ -157,8 +163,9 @@ export interface WorktreeSnapshot {
 export function worktreeSnapshot(
   statusText: string,
   reportRelativePath: string | null,
+  extraRelativePath: string | null = null,
 ): WorktreeSnapshot {
-  const status = excludeWorktreePath(statusText, reportRelativePath);
+  const status = excludeWorktreePath(statusText, reportRelativePath, extraRelativePath);
   return { status, hash: sha256Text(status), dirty: status.trim() !== '' };
 }
 

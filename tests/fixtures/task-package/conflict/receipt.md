@@ -11,7 +11,7 @@ verified_against: db175f1
 
 ## 变更文件
 
-- `src/core/task.ts`
+- `src/core/task-package.ts`
 
 ## 验证证据
 

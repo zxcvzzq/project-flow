@@ -1,0 +1,92 @@
+{
+  "id": "IMPROVE-P2-01",
+  "title": "审计改进 P2：审计工具、适用性复核与治理台账",
+  "role": "builder",
+  "objective": "按审计改进方案 P2 批次，补 flow audit mark/brief --missing/status，完成 20 条未验证改判与 4 条补证、B5/E10 口径修正、F1/N9 证据修正，建立风险/债务/issue/复盘台账，清理无用符号并重审审计报告。",
+  "non_goals": [
+    "不伪造审计结论；分数以 audit score 重算为准",
+    "不改启动包正文（docs/kit/**）",
+    "不 push、不做生产部署",
+    "不做 ledger 命令/状态机（DESIGN §17.5 暂缓）"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/**",
+    "tests/**",
+    "package.json",
+    "tsconfig.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "docs/engineering/**",
+    ".github/**",
+    "scripts/**",
+    "docs/**",
+    ".gitignore",
+    ".nvmrc",
+    "package-lock.json",
+    "CHANGELOG.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**"
+  ],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "IP2-1",
+      "statement": "flow audit mark 可按 id 写 na/unverified/score，校验 id/reason/分值/有分有据，并原子更新 evidence.json"
+    },
+    {
+      "id": "IP2-2",
+      "statement": "flow audit brief --missing 输出缺失/未验证条目清单，含清单原文与原因"
+    },
+    {
+      "id": "IP2-3",
+      "statement": "flow audit status 报告最近审计报告的 HEAD/工作区漂移、上次复核日与建议复核日"
+    },
+    {
+      "id": "IP2-4",
+      "statement": "按 §3 改判 20 条结构性 N/A、补证 G16/I1/I6/I11，并修正 B5/E10/F1/N9 口径；audit check --strict 0 缺失"
+    },
+    {
+      "id": "IP2-5",
+      "statement": "建立风险例外、技术债、issue 模板、复盘模板与一篇真实复盘；不含虚构事故"
+    },
+    {
+      "id": "IP2-6",
+      "statement": "开启 noUnusedLocals/Parameters 并删除 src/core/task.ts 兼容层，更新引用与测试"
+    },
+    {
+      "id": "IP2-7",
+      "statement": "npm run check 全绿；audit score 重算并更新审计报告 verified_against/状态；docs:check 通过"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "docs/engineering/audit/改进方案-project-flow-2026-10-26.md"
+    },
+    {
+      "path": "docs/engineering/audit/evidence.json"
+    },
+    {
+      "path": "docs/kit/00-核心规范/回执与证据规范.md"
+    }
+  ],
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "验证证据"
+    ],
+    "max_words": 1800
+  },
+  "plan_version": 1
+}

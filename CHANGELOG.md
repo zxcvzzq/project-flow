@@ -1,0 +1,15 @@
+# 变更记录
+
+## 0.1.0 — 2026-10-26
+
+审计改进 P0/P1（基于 2026-10-26 审计报告）：
+
+- **运行留痕**：gate 追加 `docs/engineering/evidence/runs.jsonl`，新增 `flow log`（列表/`--stats`/`prune`）；错误信封与 gate 报告带 `runId`。
+- **并发与一致性**：抽出通用文件锁（等待、陈旧检测、`--break-lock`），lesson/evidence 共用；`evidence add --force` 先备份旧文件、索引失败回滚；新增 `flow evidence verify [--fix]`。
+- **恢复**：`npm run backup`（bundle + 工作区 tar + manifest）与 `npm run restore:drill`（临时目录恢复 + doctor/audit check），已实际演练。
+- **发布与流程**：CI（typecheck/test:coverage/docs/deps/build）、`.nvmrc`、`deps:check`、`docs:check`；版本升到 0.1.0，build 写 `dist/build-info.json`。
+- **测试与文档**：新增锁/台账/证据校验/安全/性能/D7 用例（367 条）；DESIGN 去掉易漂行数；新增 `docs/RUNBOOK.md`；doctor D7 检查最近门禁是否对应当前代码。
+
+## 0.0.1 — 2026-10-24
+
+首个可运行版本：scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/auto/audit。

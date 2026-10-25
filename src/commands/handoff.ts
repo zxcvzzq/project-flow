@@ -25,6 +25,7 @@ import {
   toPosixRelative,
   worktreeSnapshot,
 } from '../core/gate.ts';
+import { RUN_LOG_RELATIVE } from '../core/run-log.ts';
 import {
   CONFIG_UNKNOWN,
   parseGateReportFact,
@@ -345,6 +346,7 @@ export function generateHandoff(options: HandoffOptions): HandoffResult {
   const currentWorktree = worktreeSnapshot(
     statusForHash.stdout,
     toPosixRelative(dir, gateReportPath),
+    toPosixRelative(dir, join(dir, RUN_LOG_RELATIVE)),
   );
   const gate = readGateFact(gateReportPath, {
     head: headFull,

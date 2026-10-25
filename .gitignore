@@ -2,3 +2,6 @@ node_modules/
 dist/
 .DS_Store
 docs/engineering/evidence/gate-latest.json
+.scratch/
+.backups/
+docs/engineering/evidence/runs.jsonl

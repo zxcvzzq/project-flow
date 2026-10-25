@@ -1,0 +1,91 @@
+{
+  "id": "IMPROVE-P1-01",
+  "title": "审计改进 P1：基线、上限、手册与发布追溯",
+  "role": "builder",
+  "objective": "按审计改进方案 P1 批次，补性能基线、覆盖率阈值、安全/性能测试、列表上限、RUNBOOK、0.1.0 版本与 build-info、doctor D7 与时间字段策略；不引入运行时依赖。",
+  "non_goals": [
+    "不做 P2 的 audit mark/status 与适用性改判",
+    "不引入 prometheus/OTel/UI",
+    "不 push、不改启动包正文",
+    "不拆 cli.ts、不做自动重试"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/**",
+    "tests/**",
+    "scripts/**",
+    ".github/**",
+    "package.json",
+    "package-lock.json",
+    "CHANGELOG.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "docs/engineering/**",
+    ".gitignore",
+    ".nvmrc",
+    "README.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**"
+  ],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "IP1-1",
+      "statement": "npm run bench 测量 doctor / auto status 冷启动 P50/P95，写入证据目录并给出预算判定"
+    },
+    {
+      "id": "IP1-2",
+      "statement": "npm run test:coverage 使用 Node 24 原生覆盖率与阈值（88/70/94），CI 跑该命令"
+    },
+    {
+      "id": "IP1-3",
+      "statement": "tests/security.test.ts 与 tests/perf.test.ts 覆盖路径/主题注入、gate 配置类型、2000 条索引列表上限"
+    },
+    {
+      "id": "IP1-4",
+      "statement": "evidence list / lesson list 支持 --limit/--all，JSON 带 total/truncated，默认 100 条"
+    },
+    {
+      "id": "IP1-5",
+      "statement": "docs/RUNBOOK.md 覆盖安装升级回滚、锁、索引损坏、gate 超时、备份恢复、审计重跑"
+    },
+    {
+      "id": "IP1-6",
+      "statement": "版本升到 0.1.0；build 写 dist/build-info.json；version --json 带 build；新增 CHANGELOG"
+    },
+    {
+      "id": "IP1-7",
+      "statement": "doctor 新增 D7：最近 gate 报告与当前 HEAD/工作区不一致时 warn；DESIGN 写时间字段/UTC 策略"
+    },
+    {
+      "id": "IP1-8",
+      "statement": "npm run check 全绿，既有测试不回归；docs:check 通过"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "docs/engineering/audit/改进方案-project-flow-2026-10-26.md"
+    },
+    {
+      "path": "docs/DESIGN.md"
+    }
+  ],
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "验证证据"
+    ],
+    "max_words": 1600
+  },
+  "plan_version": 1
+}

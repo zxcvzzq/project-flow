@@ -1,5 +1,9 @@
-import { existsSync, mkdirSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
+import { DEFAULT_GATE_REPORT_RELATIVE, toPosixRelative, worktreeSnapshot } from '../core/gate.ts';
+import { parseGateReportFact } from '../core/handoff.ts';
+import { RUN_LOG_RELATIVE } from '../core/run-log.ts';
 import { readKitVersion } from '../kit.ts';
 import { loadFlowConfig, type FlowConfig } from '../core/config.ts';
 import { syncIndex } from './index.ts';
@@ -314,6 +318,93 @@ function checkIndexDrift(root: string, spec: DoctorCheckIndex): DoctorCheck {
   };
 }
 
+function gitText(root: string, args: readonly string[]): string | null {
+  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  if (result.error !== undefined || result.status !== 0) return null;
+  return result.stdout ?? '';
+}
+
+/**
+ * D7：最近一次 gate 报告是否仍对应当前 HEAD/工作区。
+ * 只有存在 gate-latest.json 时才检查；没有报告不算失败（新项目还没跑过门禁）。
+ */
+function checkGateFreshness(root: string): DoctorCheck | null {
+  const reportPath = join(root, DEFAULT_GATE_REPORT_RELATIVE);
+  if (!existsSync(reportPath)) return null;
+
+  let text: string;
+  try {
+    text = readFileSync(reportPath, 'utf8');
+  } catch {
+    return { id: 'D7', status: 'warn', message: '门禁报告存在但无法读取', path: reportPath };
+  }
+
+  const headText = gitText(root, ['rev-parse', 'HEAD']);
+  const statusText = gitText(root, ['status', '--porcelain', '-uall']);
+  if (headText === null || statusText === null) {
+    return {
+      id: 'D7',
+      status: 'warn',
+      message: '无法读取 git 状态，不能判断门禁报告是否适用',
+      path: reportPath,
+    };
+  }
+  const head = headText.trim();
+  if (head === '') {
+    return { id: 'D7', status: 'warn', message: 'HEAD 为空，不能判断门禁报告是否适用', path: reportPath };
+  }
+
+  const runLogRelative = toPosixRelative(root, join(root, RUN_LOG_RELATIVE));
+  const snapshot = worktreeSnapshot(
+    statusText,
+    toPosixRelative(root, reportPath),
+    runLogRelative,
+  );
+  const fact = parseGateReportFact(text, reportPath, {
+    head,
+    worktreeHash: snapshot.hash,
+  });
+
+  if (fact.status !== 'present') {
+    return {
+      id: 'D7',
+      status: 'warn',
+      message: '门禁报告无法解析或不可读，无法判断是否适用',
+      path: reportPath,
+    };
+  }
+  if (fact.applicability === 'stale') {
+    return {
+      id: 'D7',
+      status: 'warn',
+      message: '最近一次门禁已过期（报告 HEAD/工作区与当前不一致）',
+      path: reportPath,
+    };
+  }
+  if (fact.ok !== true) {
+    return {
+      id: 'D7',
+      status: 'warn',
+      message: '最近一次门禁未通过',
+      path: reportPath,
+    };
+  }
+  if (fact.applicability !== 'current') {
+    return {
+      id: 'D7',
+      status: 'warn',
+      message: '无法判断门禁报告是否对应当前代码',
+      path: reportPath,
+    };
+  }
+  return {
+    id: 'D7',
+    status: 'ok',
+    message: '最近一次门禁与当前代码一致',
+    path: reportPath,
+  };
+}
+
 function summarize(checks: DoctorCheck[]): DoctorSummary {
   const summary: DoctorSummary = { ok: 0, warn: 0, fail: 0 };
   for (const check of checks) summary[check.status] += 1;
@@ -347,6 +438,8 @@ export function doctor(options: DoctorOptions): DoctorReport {
     checkRequiredDirs(root, options.fix === true),
     checkReviewDir(root),
   ];
+  const gateFreshness = checkGateFreshness(root);
+  if (gateFreshness !== null) checks.push(gateFreshness);
   if (options.checkIndex !== undefined) {
     checks.push(checkIndexDrift(root, options.checkIndex));
   }

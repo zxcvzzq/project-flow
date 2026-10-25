@@ -16,12 +16,16 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
+  renameSync,
   rmSync,
   statSync,
 } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { dirname, extname, isAbsolute, join, resolve } from 'node:path';
 import { writeFileAtomic } from '../core/atomic.ts';
+import { withLock, LockError } from '../core/lock.ts';
+import { createRunId } from '../core/run-log.ts';
 import {
   EvidenceIndexError,
   buildEvidenceName,
@@ -31,6 +35,7 @@ import {
   parseEvidenceIndex,
   renderEvidenceLine,
   sha256Content,
+  sortEvidenceEntries,
   upsertEvidenceEntry,
 } from '../core/evidence.ts';
 import type { EvidenceEntry } from '../core/evidence.ts';
@@ -191,6 +196,10 @@ export interface EvidenceAddOptions {
   dir?: string;
   /** `--force`：允许覆盖同名证据并更新索引。 */
   force: boolean;
+  /** `--break-lock`：删除陈旧锁后再写；默认 false。 */
+  breakLock?: boolean;
+  /** `--no-wait`：锁被占用时立即失败；默认等待 2s。 */
+  noWait?: boolean;
   /** 解析相对路径的根，由 CLI 传当前目录。 */
   cwd: string;
 }
@@ -206,6 +215,10 @@ export interface EvidenceAddResult {
 /**
  * 复制源文件到 `<dir>/docs/engineering/evidence/<topic>-<date>.<ext>`，
  * 计算 sha256/size，更新 index.json（按 name 升序、同 name 替换）。
+ *
+ * 并发：整个“读索引—判冲突—复制—写索引”在 `<index>.lock` 内，避免两个 add
+ * 同时读到旧索引后互相覆盖。`--force` 覆盖前先把旧文件 rename 成 `.bak-<runId>`，
+ * 索引写成功后再删；索引失败则恢复旧文件，避免“覆盖后不可恢复”。
  */
 export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
   const sourceAbsolute = resolveFrom(options.cwd, options.fromPath);
@@ -249,18 +262,20 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
 
   const dir = resolveProjectDir(options.cwd, options.dir);
   const evidenceDir = join(dir, EVIDENCE_RELATIVE);
-  const entries = readIndex(evidenceDir);
+  try {
+    mkdirSync(evidenceDir, { recursive: true });
+  } catch {
+    throw new EvidenceInputError(
+      '证据目录创建失败。',
+      '确认 <项目>/docs/engineering/evidence 可写后重试。',
+      evidenceDir,
+    );
+  }
 
   const name = buildEvidenceName(normalizedTopic, date, sourceAbsolute);
   const targetPath = join(evidenceDir, name);
-  const replaced = existsSync(targetPath);
-  if (replaced && !options.force) {
-    throw new EvidenceConflictError(
-      '同名证据已存在。',
-      '加 --force 覆盖并更新索引，或换一个 --topic/--date。',
-      targetPath,
-    );
-  }
+  const lockPath = join(evidenceDir, 'index.json.lock');
+  const runId = createRunId();
 
   let content: Buffer;
   try {
@@ -275,72 +290,293 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
   }
 
   try {
-    mkdirSync(evidenceDir, { recursive: true });
-  } catch {
-    throw new EvidenceInputError(
-      '证据目录创建失败。',
-      '确认 <项目>/docs/engineering/evidence 可写后重试。',
-      evidenceDir,
-    );
-  }
-  try {
-    copyFileSync(sourceAbsolute, targetPath);
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    throw new EvidenceInputError(
-      `复制证据失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认证据目录可写后重试；索引未更新。',
-      targetPath,
-    );
-  }
+    return withLock(
+      lockPath,
+      () => {
+        const entries = readIndex(evidenceDir);
+        const replaced = existsSync(targetPath);
+        if (replaced && !options.force) {
+          throw new EvidenceConflictError(
+            '同名证据已存在。',
+            '加 --force 覆盖并更新索引，或换一个 --topic/--date。',
+            targetPath,
+          );
+        }
 
-  const entry: EvidenceEntry = {
-    name,
-    sha256: sha256Content(content),
-    size: content.byteLength,
-    source: options.fromPath,
-    ...(command !== undefined ? { command } : {}),
-    date,
-  };
-  const updated = upsertEvidenceEntry(entries, entry);
-  let indexPath: string;
-  try {
-    indexPath = writeIndex(evidenceDir, updated);
+        let backupPath: string | undefined;
+        if (replaced) {
+          backupPath = `${targetPath}.bak-${runId}`;
+          try {
+            renameSync(targetPath, backupPath);
+          } catch (error) {
+            const code = (error as NodeJS.ErrnoException).code;
+            throw new EvidenceInputError(
+              `备份同名证据失败${code === undefined ? '' : `（${code}）`}。`,
+              '确认证据目录可写后重试；未覆盖旧文件。',
+              targetPath,
+            );
+          }
+        }
+
+        try {
+          copyFileSync(sourceAbsolute, targetPath);
+        } catch (error) {
+          if (backupPath !== undefined) {
+            try {
+              renameSync(backupPath, targetPath);
+            } catch {
+              // best effort：下面按实际状态提示。
+            }
+          }
+          const code = (error as NodeJS.ErrnoException).code;
+          throw new EvidenceInputError(
+            `复制证据失败${code === undefined ? '' : `（${code}）`}。`,
+            '确认证据目录可写后重试；索引未更新。',
+            targetPath,
+          );
+        }
+
+        const entry: EvidenceEntry = {
+          name,
+          sha256: sha256Content(content),
+          size: content.byteLength,
+          source: options.fromPath,
+          ...(command !== undefined ? { command } : {}),
+          date,
+        };
+        const updated = upsertEvidenceEntry(entries, entry);
+        try {
+          const indexPath = writeIndex(evidenceDir, updated);
+          if (backupPath !== undefined) {
+            try {
+              rmSync(backupPath, { force: true });
+            } catch {
+              // best effort：残留 .bak 不影响索引，verify 会把它当普通文件忽略。
+            }
+          }
+          return { entry, targetPath, indexPath, replaced };
+        } catch (error) {
+          if (backupPath !== undefined) {
+            try {
+              rmSync(targetPath, { force: true });
+              renameSync(backupPath, targetPath);
+            } catch {
+              // best effort：下面按实际状态提示。
+            }
+          } else if (!replaced) {
+            try {
+              rmSync(targetPath, { force: true });
+            } catch {
+              // best effort：删不掉时在下面按实际状态提示人工清理。
+            }
+          }
+          if (error instanceof EvidenceInputError) {
+            const hint = replaced
+              ? '索引未更新；已尝试恢复同名旧证据，请核对文件与索引后再重试。'
+              : existsSync(targetPath)
+                ? '索引未更新；本次新复制的文件未能删除，请手工删除后再重试。'
+                : '索引未更新；本次新复制的证据文件已删除，修复证据目录权限后重试。';
+            throw new EvidenceInputError(error.message, hint, error.path);
+          }
+          throw error;
+        }
+      },
+      { waitMs: options.noWait === true ? 0 : 2_000, breakStale: options.breakLock === true, command: 'evidence:add' },
+    );
   } catch (error) {
-    // 索引没写成功：新建的目标文件要删掉，避免“有文件无索引”；--force 覆盖的旧文件已无法恢复。
-    if (!replaced) {
-      try {
-        rmSync(targetPath, { force: true });
-      } catch {
-        // best effort：删不掉时在下面按实际状态提示人工清理。
-      }
-    }
-    if (error instanceof EvidenceInputError) {
-      const hint = replaced
-        ? '索引未更新；同名证据已被覆盖且无法恢复，请按实际文件手工重建索引（或修复后重试）。'
-        : existsSync(targetPath)
-          ? '索引未更新；本次新复制的文件未能删除，请手工删除后再重试。'
-          : '索引未更新；本次新复制的证据文件已删除，修复证据目录权限后重试。';
-      throw new EvidenceInputError(error.message, hint, error.path);
+    if (error instanceof LockError) {
+      throw new EvidenceInputError(error.message, error.hint, error.path);
     }
     throw error;
   }
-
-  return { entry, targetPath, indexPath, replaced };
 }
+
+export type EvidenceIssueKind = 'missing' | 'size' | 'sha256' | 'orphan';
+
+export interface EvidenceIssue {
+  kind: EvidenceIssueKind;
+  name: string;
+  detail: string;
+}
+
+export interface EvidenceVerifyOptions {
+  dir?: string;
+  cwd: string;
+  /** `--fix`：删掉缺失条目的索引项、把可解析的孤儿文件补进索引；不删文件。 */
+  fix?: boolean;
+  /** 仅 `--fix` 生效：是否需要清理陈旧锁。 */
+  breakLock?: boolean;
+}
+
+export interface EvidenceVerifyResult {
+  indexPath: string;
+  entries: number;
+  issues: EvidenceIssue[];
+  fixed: boolean;
+  /** 本次修复动作数（丢弃缺失项 + 补登孤儿）；未 --fix 时为 0。 */
+  fixedCount: number;
+}
+
+function specialEvidenceFile(name: string): boolean {
+  return (
+    name === 'index.json' ||
+    name === 'gate-latest.json' ||
+    name === 'runs.jsonl' ||
+    name.endsWith('.lock') ||
+    name.startsWith('index.json.tmp-') ||
+    name.includes('.bak-')
+  );
+}
+
+function collectEvidenceIssues(
+  evidenceDir: string,
+  entries: readonly EvidenceEntry[],
+): { issues: EvidenceIssue[]; files: Set<string> } {
+  const issues: EvidenceIssue[] = [];
+  const files = new Set<string>();
+  try {
+    for (const item of readdirSync(evidenceDir, { withFileTypes: true })) {
+      if (item.isFile()) files.add(item.name);
+    }
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    throw new EvidenceInputError(
+      `读取证据目录失败${code === undefined ? '' : `（${code}）`}。`,
+      '确认目录可读后重试。',
+      evidenceDir,
+    );
+  }
+
+  for (const entry of entries) {
+    if (!files.has(entry.name)) {
+      issues.push({ kind: 'missing', name: entry.name, detail: '索引有条目，文件不存在' });
+      continue;
+    }
+    let content: Buffer;
+    try {
+      content = readFileSync(join(evidenceDir, entry.name));
+    } catch {
+      issues.push({ kind: 'missing', name: entry.name, detail: '索引有条目，文件不可读' });
+      continue;
+    }
+    if (content.byteLength !== entry.size) {
+      issues.push({
+        kind: 'size',
+        name: entry.name,
+        detail: `文件 ${content.byteLength} 字节，索引 ${entry.size} 字节`,
+      });
+      continue;
+    }
+    if (sha256Content(content) !== entry.sha256) {
+      issues.push({ kind: 'sha256', name: entry.name, detail: '文件 sha256 与索引不一致' });
+    }
+  }
+
+  const known = new Set(entries.map((entry) => entry.name));
+  for (const name of [...files].sort()) {
+    if (specialEvidenceFile(name) || known.has(name)) continue;
+    issues.push({ kind: 'orphan', name, detail: '文件存在但未登记索引' });
+  }
+  return { issues, files };
+}
+
+/**
+ * 校验索引 ↔ 文件一致性；`--fix` 只做可逆修复：丢弃缺失条目的索引项、
+ * 把 `<topic>-<date>.<ext>` 的孤儿文件补登（source 记 `(recovered)`）。
+ * 哈希/大小不一致不自动“洗白”，保留条目并继续报错，交人判断。
+ */
+export function verifyEvidence(options: EvidenceVerifyOptions): EvidenceVerifyResult {
+  const dir = resolveProjectDir(options.cwd, options.dir);
+  const evidenceDir = join(dir, EVIDENCE_RELATIVE);
+  const indexPath = join(evidenceDir, 'index.json');
+
+  if (options.fix !== true) {
+    const entries = readIndex(evidenceDir);
+    const { issues } = collectEvidenceIssues(evidenceDir, entries);
+    return { indexPath, entries: entries.length, issues, fixed: false, fixedCount: 0 };
+  }
+
+  try {
+    return withLock(
+      `${indexPath}.lock`,
+      () => {
+        const entries = readIndex(evidenceDir);
+        const { issues, files } = collectEvidenceIssues(evidenceDir, entries);
+        const kept = entries.filter((entry) => files.has(entry.name));
+        const existing = new Set(kept.map((entry) => entry.name));
+        let fixedCount = entries.length - kept.length;
+
+        for (const issue of issues) {
+          if (issue.kind !== 'orphan') continue;
+          const match = /^(.*)-(\d{4}-\d{2}-\d{2})(\.[^.]+)$/.exec(issue.name);
+          if (match === null) continue;
+          const date = match[2];
+          if (date === undefined) continue;
+          try {
+            const content = readFileSync(join(evidenceDir, issue.name));
+            kept.push({
+              name: issue.name,
+              sha256: sha256Content(content),
+              size: content.byteLength,
+              source: '(recovered)',
+              date,
+            });
+            existing.add(issue.name);
+            fixedCount += 1;
+          } catch {
+            // 读不到就保留 orphan 问题，不猜内容。
+          }
+        }
+
+        // 仍存在的问题：哈希/大小不一致、无法解析的孤儿、读取失败的孤儿。
+        const remaining = issues.filter((issue) => {
+          if (issue.kind === 'missing') return false;
+          if (issue.kind === 'orphan') return !existing.has(issue.name);
+          return true;
+        });
+
+        writeIndex(evidenceDir, sortEvidenceEntries(kept));
+        return {
+          indexPath,
+          entries: kept.length,
+          issues: remaining,
+          fixed: true,
+          fixedCount,
+        };
+      },
+      { waitMs: 2_000, breakStale: options.breakLock === true, command: 'evidence:verify' },
+    );
+  } catch (error) {
+    if (error instanceof LockError) {
+      throw new EvidenceInputError(error.message, error.hint, error.path);
+    }
+    throw error;
+  }
+}
+
+export const DEFAULT_EVIDENCE_LIST_LIMIT = 100;
 
 export interface EvidenceListOptions {
   /** `--dir`；默认当前目录。 */
   dir?: string;
+  /** 最多返回条数；缺省 100。 */
+  limit?: number;
+  /** `--all`：不截断；与 limit 同时出现时 all 优先。 */
+  all?: boolean;
   /** 解析相对路径的根，由 CLI 传当前目录。 */
   cwd: string;
 }
 
 export interface EvidenceListResult {
+  /** 截断后的条目（按 name 升序）。 */
   entries: EvidenceEntry[];
   indexPath: string;
   /** 索引文件是否存在；不存在时 entries 为空。 */
   exists: boolean;
+  /** 截断前总数。 */
+  total: number;
+  /** 是否因 limit/默认上限截断。 */
+  truncated: boolean;
 }
 
 export function listEvidence(options: EvidenceListOptions): EvidenceListResult {
@@ -348,7 +584,16 @@ export function listEvidence(options: EvidenceListOptions): EvidenceListResult {
   const evidenceDir = join(dir, EVIDENCE_RELATIVE);
   const indexPath = join(evidenceDir, 'index.json');
   const exists = existsSync(indexPath);
-  return { entries: readIndex(evidenceDir), indexPath, exists };
+  const all = readIndex(evidenceDir);
+  const limit = options.all === true ? all.length : (options.limit ?? DEFAULT_EVIDENCE_LIST_LIMIT);
+  const entries = all.slice(0, Math.max(0, limit));
+  return {
+    entries,
+    indexPath,
+    exists,
+    total: all.length,
+    truncated: entries.length < all.length,
+  };
 }
 
 export { renderEvidenceLine };

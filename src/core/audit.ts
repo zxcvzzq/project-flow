@@ -47,6 +47,8 @@ export interface AuditEvidenceItem {
   /** 整条不适用：必须写理由，不能用来跳过未完成工作。 */
   na?: boolean;
   reason?: string;
+  /** N/A/未验证的复核日期（YYYY-MM-DD），用于防止 N/A 永久化。 */
+  reviewBy?: string;
   note?: string;
 }
 
@@ -307,6 +309,51 @@ export function renderAuditBrief(input: {
     lines.push('  - 结论：待填');
     lines.push('  - 分数：待填（0—4）');
     lines.push('  - 证据：待填');
+  }
+  lines.push('');
+  return `${lines.join('\n')}\n`;
+}
+
+export interface AuditMissingItem {
+  id: string;
+  title: string;
+  dimension: string;
+  dimensionTitle: string;
+  /** 清单原文，含判据与常见坑。 */
+  line: string;
+  reason: string;
+}
+
+/** 生成“补证清单”：只列缺失/未验证条目，不替人给结论。 */
+export function renderAuditMissingBrief(input: {
+  plan: AuditPlan;
+  scope: string;
+  items: readonly AuditMissingItem[];
+}): string {
+  const lines: string[] = [
+    `# 审计补证清单 · ${input.scope}`,
+    '',
+    `- 项目：${input.plan.dir}`,
+    `- 标准：${input.plan.standardVersion}（sha256 ${input.plan.standardHash.slice(0, 12)}）`,
+    `- 清单：${input.plan.totalItems} 条（sha256 ${input.plan.checklistHash.slice(0, 12)}）`,
+    `- 待处理：${input.items.length} 条（缺失 + 显式未验证，不含 N/A）`,
+    '',
+    '## 处理要求',
+    '',
+    '- 每条先判断“适用 / 不适用 / 需要补证”，不要为了填满而编造证据。',
+    '- 不适用必须写理由与复核日期；补证要给出命令、退出码与关键输出。',
+    '- 处理完用 `flow audit check --strict` 核对缺失，再跑 `flow audit score`。',
+    '',
+    '## 待处理条目',
+    '',
+  ];
+  if (input.items.length === 0) {
+    lines.push('- 无缺失/未验证条目。');
+  }
+  for (const item of input.items) {
+    lines.push(`- [ ] **${item.id} ${item.title}**（${item.dimension} ${item.dimensionTitle}）`);
+    lines.push(`  - 清单原文：${item.line}`);
+    lines.push(`  - 原因：${item.reason}`);
   }
   lines.push('');
   return `${lines.join('\n')}\n`;

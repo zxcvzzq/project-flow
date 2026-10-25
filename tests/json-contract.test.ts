@@ -36,6 +36,8 @@ interface RunResult {
 interface ErrorEnvelope {
   schemaVersion: number;
   ok: boolean;
+  /** v1 增量字段：本次调用短 ID；旧客户端可忽略。 */
+  runId?: string;
   error: { code: string; message: string; hint?: string; path?: string };
 }
 
@@ -60,7 +62,12 @@ function assertErrorEnvelope(result: RunResult, code: string, exitCode: number):
   assert.equal(result.status, exitCode);
   assert.equal(result.stderr, '', 'JSON 错误时 stderr 必须为空');
   const data = parseStdout(result.stdout) as ErrorEnvelope;
-  assert.deepEqual(Object.keys(data).sort(), ['error', 'ok', 'schemaVersion']);
+  const topKeys = Object.keys(data).sort();
+  assert.deepEqual(
+    topKeys.filter((key) => key !== 'runId'),
+    ['error', 'ok', 'schemaVersion'],
+  );
+  if (data.runId !== undefined) assert.match(data.runId, /^[0-9a-f]{8}$/);
   assert.equal(data.schemaVersion, 1);
   assert.equal(data.ok, false);
   assert.equal(data.error.code, code);
@@ -141,9 +148,13 @@ test('成功契约 · lesson list 包装为 {schemaVersion,entries}', () => {
   const data = parseStdout(result.stdout) as {
     schemaVersion: number;
     entries: Array<{ id: string; conclusion: string }>;
+    total: number;
+    truncated: boolean;
   };
-  assert.deepEqual(Object.keys(data).sort(), ['entries', 'schemaVersion']);
+  assert.deepEqual(Object.keys(data).sort(), ['entries', 'schemaVersion', 'total', 'truncated']);
   assert.equal(data.schemaVersion, 1);
+  assert.equal(data.total, 2);
+  assert.equal(data.truncated, false);
   assert.deepEqual(
     data.entries.map((entry) => entry.id),
     ['L-001', 'L-002'],
@@ -205,9 +216,13 @@ test('成功契约 · evidence add 包装为 {schemaVersion,entry}，list 包装
     const listData = parseStdout(listed.stdout) as {
       schemaVersion: number;
       entries: Array<{ name: string }>;
+      total: number;
+      truncated: boolean;
     };
-    assert.deepEqual(Object.keys(listData).sort(), ['entries', 'schemaVersion']);
+    assert.deepEqual(Object.keys(listData).sort(), ['entries', 'schemaVersion', 'total', 'truncated']);
     assert.equal(listData.schemaVersion, 1);
+    assert.equal(listData.total, 1);
+    assert.equal(listData.truncated, false);
     assert.deepEqual(
       listData.entries.map((entry) => entry.name),
       ['构建日志-2026-10-25.log'],
@@ -308,7 +323,12 @@ test('错误契约 · internal：读不到当前目录时仍是错误 JSON', () 
   assert.equal(result.status, 2);
   assert.equal(result.stderr, '');
   const data = parseStdout(result.stdout) as ErrorEnvelope;
-  assert.deepEqual(Object.keys(data).sort(), ['error', 'ok', 'schemaVersion']);
+  const topKeys = Object.keys(data).sort();
+  assert.deepEqual(
+    topKeys.filter((key) => key !== 'runId'),
+    ['error', 'ok', 'schemaVersion'],
+  );
+  if (data.runId !== undefined) assert.match(data.runId, /^[0-9a-f]{8}$/);
   assert.equal(data.schemaVersion, 1);
   assert.equal(data.ok, false);
   assert.equal(data.error.code, 'internal');

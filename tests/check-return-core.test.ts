@@ -3,10 +3,16 @@ import assert from 'node:assert/strict';
 import { FrontMatterError, parseFrontMatter } from '../src/core/frontmatter.ts';
 import { matchGlob, normalizePath } from '../src/core/glob.ts';
 import { parseReceipt } from '../src/core/receipt.ts';
-import { TaskPackageError, parseTaskPackage } from '../src/core/task.ts';
+import { TaskPackageError, parseTaskPackageCommon } from '../src/core/task-package.ts';
 import { checkAll } from '../src/core/rules.ts';
 import type { FileFact } from '../src/core/rules.ts';
-import type { TaskPackage } from '../src/core/task.ts';
+import type { TaskPackageCommon } from '../src/core/task-package.ts';
+
+type TaskPackage = TaskPackageCommon;
+
+function parseTaskPackage(text: string): TaskPackage {
+  return parseTaskPackageCommon(text).task;
+}
 import type { Finding } from '../src/core/findings.ts';
 
 const TASK: TaskPackage = parseTaskPackage(

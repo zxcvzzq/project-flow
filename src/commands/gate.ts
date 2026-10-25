@@ -30,6 +30,9 @@ import {
   worktreeSnapshot,
 } from '../core/gate.ts';
 import { STANDARD_RELATIVE_PATH } from '../core/standard.ts';
+import { RUN_LOG_RELATIVE, createRunId, detectActor } from '../core/run-log.ts';
+import { appendRunRecord, RunLogInputError } from './run-log.ts';
+import { VERSION } from '../version.ts';
 import type {
   GateConfig,
   GateConfigStep,
@@ -107,7 +110,8 @@ function readGitBinding(dir: string, reportPath: string): GitBinding {
   if (statusText === null) return { head, worktreeHash: null, worktreeDirty: false };
 
   const reportRelativePath = toPosixRelative(dir, reportPath);
-  const snapshot = worktreeSnapshot(statusText, reportRelativePath);
+  const runLogRelativePath = toPosixRelative(dir, join(dir, RUN_LOG_RELATIVE));
+  const snapshot = worktreeSnapshot(statusText, reportRelativePath, runLogRelativePath);
   return { head, worktreeHash: snapshot.hash, worktreeDirty: snapshot.dirty };
 }
 
@@ -334,12 +338,15 @@ export function runGate(options: GateOptions): GateRunResult {
       : join(dir, DEFAULT_GATE_REPORT_RELATIVE);
 
   // 执行前取绑定信息：报告写盘发生在之后，记录的是“跑门禁时代码/配置的状态”。
-  const ranAt = new Date().toISOString();
+  const startedMs = Date.now();
+  const ranAt = new Date(startedMs).toISOString();
+  const runId = process.env.FLOW_RUN_ID ?? createRunId();
   const binding = readGitBinding(dir, reportPath);
   const versions = readVersions(dir);
   const executed = executeGate(config, dir);
 
   const report: GateReport = {
+    runId,
     head: binding.head,
     worktreeHash: binding.worktreeHash,
     worktreeDirty: binding.worktreeDirty,
@@ -351,6 +358,39 @@ export function runGate(options: GateOptions): GateRunResult {
     steps: executed.steps,
   };
   writeReport(reportPath, report);
+
+  // 报告是“最新快照”，台账是“历史”；两者都写成功才算一次可信的门禁运行。
+  try {
+    appendRunRecord(dir, {
+      schemaVersion: 1,
+      runId,
+      ts: ranAt,
+      command: 'gate',
+      argv: process.argv.slice(2),
+      cwd: process.cwd(),
+      actor: detectActor().actor,
+      ci: detectActor().ci,
+      head: report.head,
+      worktreeHash: report.worktreeHash,
+      worktreeDirty: report.worktreeDirty,
+      configHash: report.configHash,
+      ok: report.ok,
+      durationMs: Math.max(0, Date.now() - startedMs),
+      steps: report.steps.map((step) => ({
+        id: step.id,
+        name: step.name,
+        status: step.status,
+        exitCode: step.exitCode,
+        durationMs: step.durationMs,
+      })),
+      toolVersion: VERSION,
+    });
+  } catch (error) {
+    if (error instanceof RunLogInputError) {
+      throw new GateInputError(error.message, error.hint, error.path);
+    }
+    throw error;
+  }
 
   return { report, configPath, reportPath };
 }

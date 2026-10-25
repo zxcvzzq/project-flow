@@ -1,0 +1,44 @@
+name: Bug 报告
+description: 记录一个可复现的问题（不用于提需求）
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先跑 `node src/cli.ts doctor --json` 和 `node src/cli.ts log --limit=5`，把关键输出贴进来。
+        不要贴密钥、客户数据或完整 home 路径。
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望
+      description: 你期望发生什么
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际
+      description: 实际发生了什么；命令 + 退出码 + 关键输出
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: `node src/cli.ts version --json` 的 version 与 build.commit
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 证据
+      description: 相关日志、runs.jsonl 行、gate 报告片段（去敏后）
+    validations:
+      required: false

@@ -1,6 +1,6 @@
 {
   "name": "project-flow",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,11 +14,17 @@
   ],
   "scripts": {
     "flow": "node src/cli.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-info.mjs",
     "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test",
-    "test": "node --test tests/*.test.ts"
+    "test": "node --test tests/*.test.ts",
+    "docs:check": "node scripts/check-docs.mjs",
+    "deps:check": "node scripts/deps-check.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore:drill": "node scripts/restore-drill.mjs",
+    "bench": "node scripts/bench.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude='tests/**' --test-coverage-lines=88 --test-coverage-branches=70 --test-coverage-functions=94 tests/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^24",

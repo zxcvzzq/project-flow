@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TaskPackageError, parseTaskPackageCommon } from '../src/core/task-package.ts';
-import { parseTaskPackage } from '../src/core/task.ts';
+const parseTaskPackage = (text: string) => parseTaskPackageCommon(text).task;
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const FIXTURES = join(ROOT, 'tests/fixtures/task-package');
@@ -95,7 +95,7 @@ test('F0 同一个解析器可重复：同输入两次结果一致', () => {
   assert.deepEqual(first, second);
 });
 
-test('F0 兼容导出：parseTaskPackage 也能读扁平与旧嵌套', () => {
+test('F0 扁平解析：parseTaskPackageCommon 也能读扁平与旧嵌套', () => {
   const flat = parseTaskPackage(taskText('flat'));
   assert.deepEqual(flat.allowedPaths, ['src/**', 'tests/**']);
   assert.equal(flat.reviewer, '主会话');

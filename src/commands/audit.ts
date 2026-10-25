@@ -4,12 +4,14 @@
  * 只做 IO 与编排；判断与取证仍由人/模型完成。证据 JSON 与 score 的格式一致。
  */
 
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { writeFileAtomic } from '../core/atomic.ts';
 import { CHECKLIST_RELATIVE_PATH, parseChecklist, type Checklist } from '../core/checklist.ts';
 import { STANDARD_RELATIVE_PATH, parseStandard, type QualityStandard } from '../core/standard.ts';
 import { loadFlowConfig } from '../core/config.ts';
+import { parseFrontMatter } from '../core/frontmatter.ts';
 import { score, type ScoreResult } from './score.ts';
 import {
   buildAuditPlan,
@@ -18,8 +20,12 @@ import {
   parseAuditItems,
   renderAuditBrief,
   renderAuditCheck,
+  renderAuditMissingBrief,
   validateAuditEvidence,
   type AuditDimension,
+  type AuditEvidence,
+  type AuditEvidenceItem,
+  type AuditMissingItem,
   type AuditPlan,
   type AuditValidation,
 } from '../core/audit.ts';
@@ -56,13 +62,17 @@ export interface AuditInitResult {
 export interface AuditBriefOptions {
   cwd: string;
   dir?: string;
-  dimension: string;
+  /** 维度任务书必填；--missing 时可省略（或用来过滤单维）。 */
+  dimension?: string;
+  /** 只输出缺失/未验证条目的补证清单。 */
+  missing?: boolean;
   outPath?: string;
   force: boolean;
 }
 
 export interface AuditBriefResult {
   dimension: string;
+  kind: 'dimension' | 'missing';
   markdown: string;
   outPath?: string;
 }
@@ -223,18 +233,81 @@ function readEvidence(dir: string): { path: string; value: unknown } {
 
 export function auditBrief(options: AuditBriefOptions): AuditBriefResult {
   const dir = resolveDir(options.cwd, options.dir);
-  const dimensionId = options.dimension.trim().toUpperCase();
-  if (!/^[A-P]$/.test(dimensionId)) {
-    throw new AuditInputError('维度必须是 A—P 的单个字母。', '例如 --dimension=G。');
-  }
   const plan = readPlan(dir);
   const loaded = loadBenchmarks(dir);
-  const dimension = loaded.dimensions.find((item) => item.id === dimensionId);
+
+  const dimensionRaw = options.dimension?.trim().toUpperCase();
+  if (dimensionRaw !== undefined && !/^[A-P]$/.test(dimensionRaw)) {
+    throw new AuditInputError('维度必须是 A—P 的单个字母。', '例如 --dimension=G。');
+  }
+
+  if (options.missing === true) {
+    const evidence = readEvidence(dir);
+    const validation = validateAuditEvidence(plan, evidence.value);
+    if (!validation.ok) {
+      throw new AuditInputError(
+        `证据 JSON 不合法，先修正再生成补证清单：${validation.errors[0] ?? '未知错误'}`,
+        '用 flow audit check 查看全部错误；不要带着坏证据继续。',
+        evidence.path,
+      );
+    }
+    const record = evidence.value as AuditEvidence;
+    const dimNa = new Set(
+      Object.entries(record.dimensions ?? {})
+        .filter(([, value]) => value.na === true)
+        .map(([id]) => id),
+    );
+    const items: AuditMissingItem[] = [];
+    for (const dimension of loaded.dimensions) {
+      if (dimNa.has(dimension.id)) continue;
+      if (dimensionRaw !== undefined && dimension.id !== dimensionRaw) continue;
+      for (const item of dimension.items) {
+        const entry = record.items[item.id];
+        if (entry?.na === true) continue;
+        if (entry !== undefined && entry.unverified !== true && typeof entry.score === 'number') continue;
+        const reason =
+          entry?.reason !== undefined && entry.reason.trim() !== ''
+            ? entry.reason.trim()
+            : entry === undefined
+              ? '证据 JSON 未提供该条目'
+              : '未验证（未给原因）';
+        items.push({
+          id: item.id,
+          title: item.title,
+          dimension: dimension.id,
+          dimensionTitle: dimension.title,
+          line: item.line,
+          reason,
+        });
+      }
+    }
+    const markdown = renderAuditMissingBrief({ plan, scope: plan.scope, items });
+    const result: AuditBriefResult = {
+      dimension: dimensionRaw ?? 'ALL',
+      kind: 'missing',
+      markdown,
+    };
+    if (options.outPath !== undefined) {
+      const outPath = resolveFrom(options.cwd, options.outPath);
+      if (existsSync(outPath) && !options.force) {
+        throw new AuditInputError('任务书已存在。', '加 --force 覆盖，或换 --out。', outPath);
+      }
+      mkdirSync(dirname(outPath), { recursive: true });
+      writeFileAtomic(outPath, markdown);
+      result.outPath = outPath;
+    }
+    return result;
+  }
+
+  if (dimensionRaw === undefined) {
+    throw new AuditInputError('缺少 --dimension（A—P）。', '用 --dimension=G，或加 --missing 生成补证清单。');
+  }
+  const dimension = loaded.dimensions.find((item) => item.id === dimensionRaw);
   if (dimension === undefined) {
-    throw new AuditInputError(`清单里没有维度 ${dimensionId}。`, '用 A—P 的现有维度。');
+    throw new AuditInputError(`清单里没有维度 ${dimensionRaw}。`, '用 A—P 的现有维度。');
   }
   const markdown = renderAuditBrief({ plan, dimension, scope: plan.scope });
-  const result: AuditBriefResult = { dimension: dimensionId, markdown };
+  const result: AuditBriefResult = { dimension: dimensionRaw, kind: 'dimension', markdown };
   if (options.outPath !== undefined) {
     const outPath = resolveFrom(options.cwd, options.outPath);
     if (existsSync(outPath) && !options.force) {
@@ -285,4 +358,204 @@ export function auditScore(options: { cwd: string; dir?: string }): AuditScoreRe
     checklistPath: loaded.checklistPath,
   });
   return { score: result, validation, evidencePath: evidence.path };
+}
+
+export interface AuditMarkOptions {
+  cwd: string;
+  dir?: string;
+  id: string;
+  /** 不适用理由；与 unverified/score 三选一。 */
+  na?: string;
+  /** 未验证原因；与 na/score 三选一。 */
+  unverified?: string;
+  /** 0—4 整数；与 na/unverified 三选一。 */
+  score?: number;
+  /** 分数对应的证据指针；score>0 时必填。 */
+  evidence?: string;
+  /** N/A/未验证的复核日期。 */
+  reviewBy?: string;
+}
+
+export interface AuditMarkResult {
+  id: string;
+  entry: AuditEvidenceItem;
+  evidencePath: string;
+}
+
+function assertReviewDate(reviewBy: string | undefined): void {
+  if (reviewBy === undefined) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(reviewBy)) {
+    throw new AuditInputError('--review-by 必须是 YYYY-MM-DD。', '例如 --review-by=2027-04-26。');
+  }
+}
+
+function auditPlanIds(plan: AuditPlan): Set<string> {
+  return new Set(plan.dimensions.flatMap((dimension) => dimension.items.map((item) => item.id)));
+}
+
+/**
+ * 写单条审计证据：na / unverified / score 三选一；写完先按同一校验器自检，
+ * 再原子落盘。判断仍由人给，命令只保证格式与可复核性。
+ */
+export function auditMark(options: AuditMarkOptions): AuditMarkResult {
+  const dir = resolveDir(options.cwd, options.dir);
+  const plan = readPlan(dir);
+  const id = options.id.trim().toUpperCase();
+  if (id === '') throw new AuditInputError('--id 不能为空。', '例如 --id=G1。');
+  if (!auditPlanIds(plan).has(id)) {
+    throw new AuditInputError(`计划里没有条目 ${id}。`, '用 plan.json 里的条目 ID（如 G1）。');
+  }
+
+  const modes = [
+    options.na !== undefined ? 'na' : null,
+    options.unverified !== undefined ? 'unverified' : null,
+    options.score !== undefined ? 'score' : null,
+  ].filter((item): item is string => item !== null);
+  if (modes.length !== 1) {
+    throw new AuditInputError(
+      '--na / --unverified / --score 必须三选一。',
+      '例如 --na="无登录面" 或 --score=3 --evidence="命令+退出码"。',
+    );
+  }
+  assertReviewDate(options.reviewBy);
+
+  const evidence = readEvidence(dir);
+  const validation = validateAuditEvidence(plan, evidence.value);
+  if (!validation.ok) {
+    throw new AuditInputError(
+      `现有证据 JSON 不合法：${validation.errors[0] ?? '未知错误'}`,
+      '先修正 evidence.json（或重新 init），再用 audit mark。',
+      evidence.path,
+    );
+  }
+  const record = evidence.value as AuditEvidence;
+  const dimension = id[0] ?? '';
+  if (record.dimensions?.[dimension]?.na === true) {
+    throw new AuditInputError(
+      `维度 ${dimension} 已整维 N/A，不能再写条目 ${id}。`,
+      '要按条处理就先把整维 N/A 去掉；不要同时声明两种。',
+    );
+  }
+
+  let entry: AuditEvidenceItem;
+  if (options.na !== undefined) {
+    const reason = options.na.trim();
+    if (reason === '') throw new AuditInputError('--na 需要非空理由。', '写“为什么该能力不存在”。');
+    entry = { na: true, reason, ...(options.reviewBy !== undefined ? { reviewBy: options.reviewBy } : {}) };
+  } else if (options.unverified !== undefined) {
+    const reason = options.unverified.trim();
+    if (reason === '') throw new AuditInputError('--unverified 需要非空原因。', '写“缺什么证据/补证条件”。');
+    entry = {
+      unverified: true,
+      reason,
+      ...(options.reviewBy !== undefined ? { reviewBy: options.reviewBy } : {}),
+    };
+  } else {
+    const score = options.score;
+    if (score === undefined || !Number.isInteger(score) || score < 0 || score > 4) {
+      throw new AuditInputError('--score 必须是 0—4 的整数。', '例如 --score=3。');
+    }
+    const text = (options.evidence ?? '').trim();
+    if (score > 0 && text === '') {
+      throw new AuditInputError('--score>0 必须同时给 --evidence。', '写命令+退出码或 file:line。');
+    }
+    entry = { score, evidence: text };
+  }
+
+  const updated = structuredClone(record);
+  updated.items = { ...updated.items, [id]: entry };
+  const recheck = validateAuditEvidence(plan, updated);
+  if (!recheck.ok) {
+    throw new AuditInputError(
+      `写入后校验失败：${recheck.errors[0] ?? '未知错误'}`,
+      '检查 ID/分值/证据；本次未写入。',
+      evidence.path,
+    );
+  }
+  writeFileAtomic(evidence.path, `${JSON.stringify(updated, null, 2)}\n`, { force: true });
+  return { id, entry, evidencePath: evidence.path };
+}
+
+export interface AuditStatusOptions {
+  cwd: string;
+  dir?: string;
+}
+
+export interface AuditStatusResult {
+  ok: boolean;
+  reportPath: string | null;
+  reportHead: string | null;
+  currentHead: string | null;
+  drift: boolean | null;
+  lastVerified: string | null;
+  nextReview: string | null;
+}
+
+function gitHead(dir: string): string | null {
+  const result = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' });
+  if (result.error !== undefined || result.status !== 0) return null;
+  const head = (result.stdout ?? '').trim();
+  return head === '' ? null : head;
+}
+
+function plusDays(date: string, days: number): string | null {
+  const parsed = Date.parse(`${date}T00:00:00Z`);
+  if (!Number.isFinite(parsed)) return null;
+  return new Date(parsed + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+/** 读最近一篇审计报告，比较报告 HEAD 与当前 HEAD；不做判断替代，只报漂移。 */
+export function auditStatus(options: AuditStatusOptions): AuditStatusResult {
+  const dir = resolveDir(options.cwd, options.dir);
+  const auditDir = join(dir, AUDIT_DIR_RELATIVE);
+  let names: string[] = [];
+  try {
+    names = readdirSync(auditDir)
+      .filter((name) => /^报告-.*\.md$/.test(name))
+      .sort();
+  } catch {
+    names = [];
+  }
+  const currentHead = gitHead(dir);
+  if (names.length === 0) {
+    return {
+      ok: false,
+      reportPath: null,
+      reportHead: null,
+      currentHead,
+      drift: null,
+      lastVerified: null,
+      nextReview: null,
+    };
+  }
+
+  const reportPath = join(auditDir, names[names.length - 1] as string);
+  const text = readText(reportPath, '审计报告', '先跑一次审计并生成报告。');
+  let fields: Record<string, string>;
+  try {
+    fields = parseFrontMatter(text).fields;
+  } catch (error) {
+    throw new AuditInputError(
+      `审计报告 front matter 解析失败：${error instanceof Error ? error.message : String(error)}`,
+      '补 title/doc_type/status/last_verified/verified_against 等字段。',
+      reportPath,
+    );
+  }
+  const verified = fields.verified_against ?? '';
+  const match = /([0-9a-f]{7,40})/i.exec(verified);
+  const reportHead = match?.[1] ?? null;
+  const lastVerified = fields.last_verified ?? null;
+  const drift =
+    reportHead === null || currentHead === null
+      ? null
+      : !(currentHead.startsWith(reportHead) || reportHead.startsWith(currentHead));
+  return {
+    ok: drift === false,
+    reportPath,
+    reportHead,
+    currentHead,
+    drift,
+    lastVerified,
+    nextReview: lastVerified === null ? null : plusDays(lastVerified, 180),
+  };
 }

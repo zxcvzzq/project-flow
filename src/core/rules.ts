@@ -10,7 +10,7 @@ import { matchesAny, normalizePath } from './glob.ts';
 import { extractChangedPaths, extractFileLineRefs, findReceiptSection } from './receipt.ts';
 import type { Receipt } from './receipt.ts';
 import { hasSubstantiveContent } from './sections.ts';
-import type { TaskPackage } from './task.ts';
+import type { TaskPackageCommon } from './task-package.ts';
 
 export type FileFact =
   | { state: 'ok'; lineCount: number }
@@ -19,7 +19,7 @@ export type FileFact =
   | { state: 'unreadable'; reason: string };
 
 export interface CheckContext {
-  task: TaskPackage;
+  task: TaskPackageCommon;
   receipt: Receipt;
   /** 用户传入的回执路径，用于 finding 的 path。 */
   receiptPath: string;

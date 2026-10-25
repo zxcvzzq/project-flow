@@ -116,3 +116,98 @@ test('AUD-05 score：复用现有 score，未取证骨架可算出 0 分与 0 �
   assert.equal(report.grade, 'D');
   assert.equal(existsSync(join(dir, 'docs/engineering/audit/evidence.json')), true);
 });
+
+test('P2 audit mark：写 N/A 与分数，非法 id/分值/双模式被拒', () => {
+  const dir = tempProject();
+  run(['audit', 'init', '--dir', dir, '--json']);
+
+  const na = run([
+    'audit',
+    'mark',
+    '--dir',
+    dir,
+    '--id=G1',
+    '--na=本地 CLI 无登录/网络入口',
+    '--review-by=2027-04-26',
+    '--json',
+  ]);
+  assert.equal(na.status, 0, na.stderr);
+  const naData = JSON.parse(na.stdout) as { entry: { na?: boolean; reason?: string; reviewBy?: string } };
+  assert.equal(naData.entry.na, true);
+  assert.equal(naData.entry.reason, '本地 CLI 无登录/网络入口');
+  assert.equal(naData.entry.reviewBy, '2027-04-26');
+
+  const scored = run([
+    'audit',
+    'mark',
+    '--dir',
+    dir,
+    '--id=G16',
+    '--score=3',
+    '--evidence=导出 Markdown 不含密钥；--force 备份回滚',
+    '--json',
+  ]);
+  assert.equal(scored.status, 0, scored.stderr);
+
+  const unknown = run(['audit', 'mark', '--dir', dir, '--id=Z99', '--na=无', '--json']);
+  assert.equal(unknown.status, 2);
+  const badScore = run(['audit', 'mark', '--dir', dir, '--id=G1', '--score=5', '--evidence=x', '--json']);
+  assert.equal(badScore.status, 2);
+  const both = run(['audit', 'mark', '--dir', dir, '--id=G1', '--na=无', '--score=3', '--json']);
+  assert.equal(both.status, 2);
+  const noEvidence = run(['audit', 'mark', '--dir', dir, '--id=G2', '--score=3', '--json']);
+  assert.equal(noEvidence.status, 2);
+});
+
+test('P2 audit brief --missing：只列缺失/未验证，N/A 与已评分不出现', () => {
+  const dir = tempProject();
+  run(['audit', 'init', '--dir', dir, '--json']);
+  run(['audit', 'mark', '--dir', dir, '--id=G1', '--na=无登录面', '--json']);
+  run(['audit', 'mark', '--dir', dir, '--id=G16', '--score=3', '--evidence=已检查导出', '--json']);
+
+  const result = run(['audit', 'brief', '--dir', dir, '--missing', '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  const data = JSON.parse(result.stdout) as { kind: string; dimension: string; markdown: string };
+  assert.equal(data.kind, 'missing');
+  assert.match(data.markdown, /审计补证清单/);
+  assert.doesNotMatch(data.markdown, /G1 认证/);
+  assert.doesNotMatch(data.markdown, /G16 导出与内容安全/);
+  assert.match(data.markdown, /G2 授权/);
+  assert.match(data.markdown, /未验证|待取证/);
+});
+
+test('P2 audit status：无报告 exit 1；有报告解析 HEAD/复核日；非 git 时 drift=null', () => {
+  const dir = tempProject();
+  run(['audit', 'init', '--dir', dir, '--json']);
+
+  const missing = run(['audit', 'status', '--dir', dir, '--json']);
+  assert.equal(missing.status, 1);
+  const missingData = JSON.parse(missing.stdout) as { reportPath: string | null; drift: null };
+  assert.equal(missingData.reportPath, null);
+  assert.equal(missingData.drift, null);
+
+  const report = `---
+title: 审计报告 · demo
+doc_type: audit_report
+status: PROVISIONAL
+owner: 主会话
+last_verified: 2026-10-26
+verified_against: 1789409 + 证据
+---
+
+# 报告
+`;
+  writeFileSync(join(dir, 'docs/engineering/audit/报告-demo-2026-10-26.md'), report, 'utf8');
+  const withReport = run(['audit', 'status', '--dir', dir, '--json']);
+  assert.equal(withReport.status, 1);
+  const data = JSON.parse(withReport.stdout) as {
+    reportHead: string | null;
+    currentHead: string | null;
+    drift: boolean | null;
+    nextReview: string | null;
+  };
+  assert.equal(data.reportHead, '1789409');
+  assert.equal(data.currentHead, null);
+  assert.equal(data.drift, null);
+  assert.equal(data.nextReview, '2027-04-24');
+});

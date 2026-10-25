@@ -222,6 +222,8 @@ test('G7 list / --json：按 ID 升序，字段与格式正确', () => {
         hash: '222222222222',
       },
     ],
+    total: 2,
+    truncated: false,
   });
 
   // 默认台账：--dir 下的 docs/engineering/ledger/经验台账.md
@@ -240,7 +242,7 @@ test('F14 list --json 缺台账：输出空 entries（一行）退出 0，不输
 
   assert.equal(result.status, 0);
   assert.equal(result.stderr, '');
-  assert.deepEqual(JSON.parse(result.stdout), { schemaVersion: 1, entries: [] });
+  assert.deepEqual(JSON.parse(result.stdout), { schemaVersion: 1, entries: [], total: 0, truncated: false });
   assert.equal(result.stdout.trim().split('\n').length, 1);
   // 人类可读模式保持原提示。
   const human = lesson(['list', `--dir=${dir}`]);
