@@ -1,0 +1,75 @@
+{
+  "id": "AUDIT-01",
+  "title": "审计自动化 MVP（依据审计清单与质量标准）",
+  "role": "builder",
+  "objective": "基于启动包的审计清单与质量标准，增加 flow audit init/brief/check/score，让模型能按维度准备证据、CLI 强制 187 条分母与证据完整性，并复用现有 score。",
+  "non_goals": [
+    "不自动替人做 187 条判断",
+    "不联网取证",
+    "不改启动包标准/清单正文"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/audit.ts",
+    "src/core/audit.ts",
+    "tests/audit.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "AGENTS.md",
+    "docs/engineering/tasks/AUDIT-01.task.json",
+    "docs/engineering/tasks/任务书-AUDIT-01.md",
+    "docs/engineering/tasks/交付-AUDIT-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**"
+  ],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "AU1",
+      "statement": "flow audit init 生成 plan.json 与 evidence.json，计划含 187 条、16 维、标准/清单哈希"
+    },
+    {
+      "id": "AU2",
+      "statement": "flow audit brief --dimension=G 输出该维逐条审计任务书"
+    },
+    {
+      "id": "AU3",
+      "statement": "flow audit check 拒绝未知 ID、非法分数、有分无证据，并报告覆盖率"
+    },
+    {
+      "id": "AU4",
+      "statement": "flow audit score 复用现有 score，输出标准分与覆盖率"
+    },
+    {
+      "id": "AU5",
+      "statement": "全量测试通过，JSON 契约保持 schemaVersion=1"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "docs/kit/07-基准/基准-软件工程审计清单-v1.0.md"
+    },
+    {
+      "path": "docs/kit/07-基准/基准-软件工程质量标准-v1.0.md"
+    }
+  ],
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "验证证据"
+    ],
+    "max_words": 1200
+  },
+  "plan_version": 1
+}

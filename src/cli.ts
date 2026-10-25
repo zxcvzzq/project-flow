@@ -51,6 +51,14 @@ import {
 } from './commands/evidence.ts';
 import { renderEvidenceLine } from './core/evidence.ts';
 import {
+  AuditInputError,
+  auditBrief,
+  auditCheck,
+  auditInit,
+  auditScore,
+  renderAuditResult,
+} from './commands/audit.ts';
+import {
   AutoInputError,
   buildAutoStatus,
   renderAutoStatus,
@@ -132,6 +140,8 @@ const EVIDENCE_ADD_USAGE =
   '用法：flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]';
 const EVIDENCE_LIST_USAGE = '用法：flow evidence list [--dir=<项目目录>] [--json]';
 const EVIDENCE_USAGE = `${EVIDENCE_ADD_USAGE}\n${EVIDENCE_LIST_USAGE}`;
+const AUDIT_USAGE =
+  '用法：flow audit <init|brief|check|score> [--dir=<项目目录>] [...] [--json]\n  init 生成 187 条计划；brief --dimension=A—P 出该维任务书；check 校验证据；score 复用现有评分。';
 const AUTO_USAGE =
   '用法：flow auto <status|next|run> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n  status 只读列出步骤；next 只推进一个安全步骤；run 连续推进到人工步骤；gate 需 --yes；不自动写回执/证据。';
 
@@ -153,6 +163,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
   flow evidence list [--dir=<项目目录>] [--json]
   flow auto <status|next|run> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--max-steps=10] [--json]
+  flow audit <init|brief|check|score> [--dir=<项目目录>] [--dimension=A—P] [--out=<文件>] [--strict] [--force] [--json]
   flow help | version [--json]
 
 说明：
@@ -213,6 +224,9 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             日期缺省本机当天；主题中的空白与斜杠替换为 -。
             --json 时 stdout 只输出 JSON：add 为 {schemaVersion:1,entry}，list 为 {schemaVersion:1,entries}。
 
+  audit     按启动包审计清单/质量标准做审计自动化：init 生成 187 条计划与证据骨架；
+            brief --dimension=<A—P> 出该维任务书；check 校验证据（未知 ID/分数/有分无证据）；
+            score 复用现有 score。判断与取证仍由人/模型完成，工具不编造分数。
   auto      按启动包顺序把现有命令串成状态机：config → task → brief → receipt → check-return → gate → evidence → handoff。
             status 只读：列出每一步 done/todo/blocked 与下一步；next 只推进一步；run 连续推进到人工步骤。
             next 可自动生成任务书、跑 check-return；gate 会执行 gate.json 命令，必须 --yes。
@@ -1302,6 +1316,108 @@ function runAuto(argv: string[]): number {
   }
 }
 
+function reportAuditError(error: AuditInputError): number {
+  if (JSON_MODE) {
+    return emitJsonError('input', error.message, 2, error.hint, error.path);
+  }
+  console.error(`audit：${error.message}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function runAudit(argv: string[]): number {
+  const [subcommand, ...rest] = argv;
+  if (subcommand === undefined) fail('缺少 audit 子命令（init / brief / check / score）。', AUDIT_USAGE);
+  if (!['init', 'brief', 'check', 'score'].includes(subcommand)) {
+    fail(`未知 audit 子命令：${subcommand}`, AUDIT_USAGE);
+  }
+
+  const { values } = parseArgs({
+    args: rest,
+    options: {
+      dir: { type: 'string' },
+      scope: { type: 'string' },
+      dimension: { type: 'string' },
+      out: { type: 'string' },
+      force: { type: 'boolean' },
+      strict: { type: 'boolean' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', AUDIT_USAGE);
+  if (values.scope === '') fail('--scope 需要一个非空描述。', AUDIT_USAGE);
+  if (values.out === '') fail('--out 需要一个非空文件路径。', AUDIT_USAGE);
+
+  const cwd = process.cwd();
+  const dir = values.dir;
+  try {
+    if (subcommand === 'init') {
+      const result = auditInit({
+        cwd,
+        ...(dir !== undefined ? { dir } : {}),
+        ...(values.scope !== undefined ? { scope: values.scope } : {}),
+        force: values.force === true,
+      });
+      if (JSON_MODE) {
+        process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+      } else {
+        console.log(`审计计划：${result.planPath}`);
+        console.log(`证据骨架：${result.evidencePath}`);
+        console.log(`条目：${result.plan.totalItems} 条 / ${result.plan.dimensions.length} 维`);
+      }
+      return 0;
+    }
+
+    if (subcommand === 'brief') {
+      if (values.dimension === undefined) fail('缺少 --dimension（A—P）。', AUDIT_USAGE);
+      const result = auditBrief({
+        cwd,
+        ...(dir !== undefined ? { dir } : {}),
+        dimension: values.dimension,
+        ...(values.out !== undefined ? { outPath: values.out } : {}),
+        force: values.force === true,
+      });
+      if (JSON_MODE) {
+        process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+      } else if (result.outPath !== undefined) {
+        console.log(`审计任务书：${result.outPath}`);
+      } else {
+        process.stdout.write(result.markdown);
+      }
+      return 0;
+    }
+
+    if (subcommand === 'check') {
+      const result = auditCheck({ cwd, ...(dir !== undefined ? { dir } : {}), strict: values.strict === true });
+      if (JSON_MODE) {
+        process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+      } else {
+        for (const line of renderAuditResult(result)) console.log(line);
+      }
+      if (!result.validation.ok) return 1;
+      if (result.strict && result.validation.missing.length > 0) return 1;
+      return 0;
+    }
+
+    const result = auditScore({ cwd, ...(dir !== undefined ? { dir } : {}) });
+    if (JSON_MODE) {
+      process.stdout.write(`${JSON.stringify(withSchema(result.score.report))}\n`);
+    } else {
+      for (const line of renderScore(result.score.report, result.score.dimensionNames)) console.log(line);
+    }
+    return 0;
+  } catch (error) {
+    if (error instanceof AuditInputError) return reportAuditError(error);
+    if (error instanceof ConfigError) return reportConfigError(error);
+    if (error instanceof EvidenceError) return reportEvidenceError(error);
+    if (error instanceof ScoreInputError) return reportScoreInputError(error);
+    throw error;
+  }
+}
+
 function main(): number {
   const [command, ...rest] = process.argv.slice(2);
   try {
@@ -1328,6 +1444,8 @@ function main(): number {
         return runEvidence(rest);
       case 'auto':
         return runAuto(rest);
+      case 'audit':
+        return runAudit(rest);
       case 'version':
       case '--version': {
         const { values } = parseArgs({
@@ -1402,7 +1520,9 @@ function main(): number {
                               : EVIDENCE_USAGE
                           : command === 'auto'
                             ? AUTO_USAGE
-                            : USAGE;
+                            : command === 'audit'
+                              ? AUDIT_USAGE
+                              : USAGE;
     fail(error.message, usage);
   }
 }

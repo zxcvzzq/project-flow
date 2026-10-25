@@ -35,6 +35,12 @@ node src/cli.ts doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] 
 # 生成任务书（经验 top-3；角色卡可选）
 node src/cli.ts brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
 
+# 审计自动化（依据启动包审计清单与质量标准）
+node src/cli.ts audit init --dir=<项目目录> [--scope=<范围>] [--force] [--json]
+node src/cli.ts audit brief --dimension=G [--out=<文件>] [--force] [--json]
+node src/cli.ts audit check [--strict] [--json]
+node src/cli.ts audit score [--json]
+
 # 按启动包顺序看状态 / 只推进一步（gate 需 --yes）
 node src/cli.ts auto status [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--json]
 node src/cli.ts auto next [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--json]
@@ -68,7 +74,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十一个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索）、`handoff`、`gate`（报告绑定 HEAD）、`evidence`、`auto`（status/next/run 状态机）（334 条测试）
+- ✅ 十二个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索）、`handoff`、`gate`（报告绑定 HEAD）、`evidence`、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（339 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录

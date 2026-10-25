@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.23 · 2026-10-26 · 状态：**当前唯一设计入口**
+> 版本：v0.24 · 2026-10-26 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十一个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/auto），334 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH 只读 MCP 工具可用，**页面插件试装后因 `ui-conversation` boot 失败已移除**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十二个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/auto/audit），339 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH 只读 MCP 工具可用，**页面插件试装后因 `ui-conversation` boot 失败已移除**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto` 只做到 status/next，`run` 未做 |
 
@@ -78,12 +78,14 @@ DSH 插件（交付形态，未开始）
 | `src/commands/handoff.ts` | 373 | git/项目事实、`--out` |
 | `src/commands/gate.ts` | 356 | 配置执行、失败即停、报告绑定 |
 | `src/commands/evidence.ts` | 354 | 复制、sha256、索引原子写 |
-| `src/commands/auto.ts` | 582 | 状态机：config/task/brief/receipt/check-return/gate/evidence/handoff |
+| `src/commands/auto.ts` | 582 |
+| `src/core/audit.ts` | 275 | 清单条目、187 条计划、证据校验、任务书 |
+| `src/commands/audit.ts` | 288 | init/brief/check/score 的 IO 与编排 | 状态机：config/task/brief/receipt/check-return/gate/evidence/handoff |
 | `src/core/*.ts` | 4373 | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence |
 | `src/kit.ts` | 32 | 启动包路径（FLOW_KIT）、版本读取 |
-| `tests/*.test.ts` | 9443 | 334 条用例 |
+| `tests/*.test.ts` | 9515 | 339 条用例 |
 
-### 2.2 测试覆盖（334 条）
+### 2.2 测试覆盖（339 条）
 
 函数级（5 条）：
 
@@ -127,6 +129,7 @@ P0C（130 条）：
 - **P2C 16**：JSON 成功 schemaVersion/数组与单条包装/失败错误信封/人类模式回归。
 - **DOGFOOD 1**：`version --json` 成功形状；真实七步案例见 `docs/engineering/tasks/DOGFOOD-01.task.json` 与交付记录。
 - **AUTO 5**：status 发现任务/brief 待办；next 生成任务书后转等回执；缺回执停下不编造；非法任务包错误信封；run 连续推进到缺回执停下。
+- **AUDIT 5**：init 187 条/16 维与未取证骨架；brief G 维；check 未知 ID/非法分数/有分无证据；strict 缺失退出 1；score 复用现有评分。
 - **PLUGIN 2**：MCP 协议 initialize/tools/list（只读工具集）；tools/call flow_version。
 
 **仍没有覆盖**：CR-03/CR-10（留人抽样）、Windows/Linux、并发写台账、真实大仓库 dogfood。
@@ -800,6 +803,7 @@ verified_against: 3a07dbe
 | 2026-10-25 | v0.21 | DSH Project Flow 页面：host API + settings 槽位页（版本/doctor/gate/HEAD/交接）；装入 desktop profile，需重启载入 bundle |
 | 2026-10-26 | v0.22 | 新增 `flow auto status/next` 状态机 + `AGENTS.md`；DSH 页面插件因 `ui-conversation` boot 失败移除；333 条测试 |
 | 2026-10-26 | v0.23 | 新增 `flow auto run`（连续推进到人工步骤）；334 条测试 |
+| 2026-10-26 | v0.24 | 新增 `flow audit init/brief/check/score`：187 条计划、维度任务书、证据校验、复用 score；339 条测试 |
 
 ---
 
@@ -953,3 +957,32 @@ flow auto run    [--task=<json>] [--dir=<项目>] [--base=<ref>] [--yes] [--max-
 - `gate` 必须显式 `--yes`；
 - 结果仍由现有 `check-return`/`gate` 规则判定，`auto` 不另造一套；
 - `run` 只做安全步骤的连续执行；遇到 gate 仍需 `--yes`，回执/证据缺失仍停。
+
+---
+
+## 20. `flow audit`（审计自动化，2026-10-26）
+
+依据启动包的两份基准：
+
+- `07-基准/基准-软件工程审计清单-v1.0.md`（内容 v1.1，16 维 187 条）；
+- `07-基准/基准-软件工程质量标准-v1.0.md`（内容 v1.1，权重/等级/封顶）。
+
+### 20.1 命令
+
+| 命令 | 作用 |
+|---|---|
+| `audit init` | 读取 `.flow.json` 的 kit，生成 `docs/engineering/audit/plan.json`（187 条、16 维、标准/清单哈希）与 `evidence.json`（187 条 `unverified` 骨架） |
+| `audit brief --dimension=G` | 输出该维逐条任务书（带清单原文、取证要求、187 分母） |
+| `audit check [--strict]` | 校验证据：未知 ID、分数越界、有分无证据；报告覆盖率；`--strict` 缺失退出 1 |
+| `audit score` | 复用现有 `score`，用同一标准/清单/证据算分 |
+
+### 20.2 边界
+
+- 不替人做 187 条判断；不联网取证；不改启动包正文。
+- `evidence.json` 初始全部 `unverified`，不能把“未取证”算成通过。
+- `audit score` 对未取证骨架给 0 分/0 覆盖率，不伪造分数。
+- 机械探针尚未实现；当前自动化的是“分母、任务书、证据校验、评分”。
+
+### 20.3 下一步
+
+可按维度生成审计任务包子 agent 并行审，或增加只读探针（密钥扫描、依赖审计、CI 检查）；结论仍需人复核。

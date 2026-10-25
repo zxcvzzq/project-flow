@@ -25,6 +25,17 @@ node src/cli.ts auto run --json
 - **不自动**：改代码、写交付记录、归证据、commit、push、动生产、改任务包。
 - `auto` 不编造回执/证据；缺回执或证据时它会停下并说明。
 
+## 审计
+
+```bash
+node src/cli.ts audit init --dir=<项目> --scope=<范围>
+node src/cli.ts audit brief --dimension=G --out=docs/engineering/audit/审计任务书-G.md
+node src/cli.ts audit check --strict
+node src/cli.ts audit score
+```
+
+审计判断与取证由模型/人完成；`audit` 只固定 187 条分母、证据格式与评分，不编造分数。
+
 ## 交付流程
 
 1. 任务包用顶层扁平模型；`criteria` 非空，每条有 `id`。
