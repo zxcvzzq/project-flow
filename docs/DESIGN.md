@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.20 · 2026-10-25 · 状态：**当前唯一设计入口**
+> 版本：v0.21 · 2026-10-25 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），329 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack 编译 dist 且安装态已验证；**DSH MCP 只读插件已在本会话跑通**（7 工具）；Node ≥24 直跑 TS；**Git 仓库**（`main`，已推送 `24ca18d`） |
+| **现在到哪** | 十个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence），329 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；**DSH 只读 MCP 插件 + Project Flow 页面已落地**；Node ≥24 直跑 TS；**Git 仓库**（`main`，已推送 `0ed143b`） |
 | **下一步** | `ledger`/多项目/插件的真实场景；当前不无 spec 硬造。跨平台与真实大仓库 dogfood 仍待做 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② `ledger`/多项目/插件无真实场景，暂缓；③ V4.5 角色卡与模板刚落地，需实战校准 |
 
@@ -795,6 +795,7 @@ verified_against: 3a07dbe
 | 2026-10-25 | v0.18 | 真实 dogfood：`flow version --json` 一个真实改动走通 brief→check-return --base→evidence→gate→handoff；327 条测试；任务包/回执/证据入库 |
 | 2026-10-25 | v0.19 | 启动包打 `v4.5-2026-10-25` tag；发布包 `prepack` 编译 `dist/`（Node 24 禁止 node_modules 内剥 TS），`npm pack`+临时安装验证 `flow version --json` 通过 |
 | 2026-10-25 | v0.20 | DSH 只读 MCP 插件落地：7 工具、零依赖 stdio server、DSH 热加载并在本会话实测；329 条测试 |
+| 2026-10-25 | v0.21 | DSH Project Flow 页面：host API + settings 槽位页（版本/doctor/gate/HEAD/交接）；装入 desktop profile，需重启载入 bundle |
 
 ---
 
@@ -863,7 +864,9 @@ verified_against: 3a07dbe
 
 ---
 
-## 18. DSH 插件（MCP 只读，2026-10-25）
+## 18. DSH 插件（MCP + 页面，只读，2026-10-25）
+
+### 18.1 MCP 工具
 
 `plugin/mcp-server.mjs` 是零依赖 MCP stdio server，把 7 个只读命令暴露为 DSH 工具：
 
@@ -880,5 +883,18 @@ verified_against: 3a07dbe
 - **不暴露**：`gate`、`evidence add`、`lesson add`、`scaffold`、`index` 等写/执行操作。
 - DSH 装载：`~/.dsh/cordis.patch.yml` 加一行 `@deepseek-ai/dsh-mcp-client`（`serverName: project_flow`，stdio，`node plugin/mcp-server.mjs`，cwd 项目根）；配置样例与直接运行方法见 `plugin/README.md`。
 - 验证：官方 SDK 客户端 initialize/listTools/callTool 通过；当前 DSH 会话实测 `mcp__project_flow__flow_version`/`flow_doctor`/`flow_brief`/`flow_score`/`flow_handoff`/`flow_lesson_suggest` 可用。
-- 限制：单次 CLI 120s；`flow_brief` 只输出不写文件；无 Web 卡片；未做工具级权限确认（因为全是只读）。
-- 下一步：按需加 `flow_gate`/`flow_evidence_add`/`flow_lesson_add`（要确认），再做 Web 卡片。
+- 限制：单次 CLI 120s；`flow_brief` 只输出不写文件；未做工具级权限确认（因为全是只读）。
+
+### 18.2 Web 页面
+
+`dsh-plugin/` 是本地 DSH bundle：
+
+- host：注册 `/api/project-flow/status`（version+doctor+handoff）与 `/api/project-flow/handoff`（Markdown）；只读，限 loopback。
+- client：在 `settings.kit.item` / `settings.plugin.item` 槽位注册「Project Flow」页，显示启动包版本、doctor 检查、gate 适用性、HEAD/工作区、未验证数，并可生成交接。
+- 安装：复制 `dsh-plugin` 到 desktop profile 的 `node_modules/dsh-project-flow`，`dsh.profile.bundles` 加 `dsh-project-flow`，profile `cordis.patch.yml` 插 `id: project-flow` 行；重启 DSH 后生效（bundle 列表只在启动读取）。
+- 页面只读：不执行 gate/evidence/lesson add，不写文件。
+- 限制：页面需要重启 DSH 载入；没有工具级权限确认；写操作仍走终端/agent。
+
+### 18.3 下一步
+
+按需加 `flow_gate`/`flow_evidence_add`/`flow_lesson_add`（每个都要显式确认），再把页面按钮接上；`ledger`/多项目等有真实场景再定。

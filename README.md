@@ -74,7 +74,8 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 - ✅ 启动包 V4.5：角色卡 ×4、回执与证据规范、模板两栏；`docs/kit` 已同步到 `9c7d0d5`（82 文件，校验清单已重生成）；已打 `v4.5-2026-10-25` tag
 - ✅ 安装态：`npm pack` + 临时项目 `npm install` 后 `flow version --json` 可运行（Node 24 不允许在 node_modules 剥离 TS，发布包走 `dist/`）
 - ✅ DSH 插件（只读）：`plugin/mcp-server.mjs` 提供 7 个 MCP 工具，已在本会话跑通；配置见 `plugin/README.md`
-- ⏳ 下一步：按需加写工具（gate/evidence/lesson）与 Web 卡片；`ledger`/多项目等真实场景
+- ✅ DSH 页面：`dsh-plugin/` 在「设置 → 插件配置」挂「Project Flow」页（版本/doctor/gate/HEAD/交接）；已装入 desktop profile，需重启 DSH 载入 bundle
+- ⏳ 下一步：按需加写工具（gate/evidence/lesson）——页面仍只读；`ledger`/多项目等真实场景
 
 ## 构建与安装
 
