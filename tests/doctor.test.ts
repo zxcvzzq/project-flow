@@ -112,6 +112,7 @@ function listFiles(dir: string, prefix = ''): string[] {
 }
 
 interface DoctorJson {
+  schemaVersion: number;
   ok: boolean;
   checks: Array<{ id: string; status: string; message: string; path?: string }>;
   summary: { ok: number; warn: number; fail: number };
@@ -119,7 +120,9 @@ interface DoctorJson {
 
 function parseJson(stdout: string): DoctorJson {
   assert.equal(stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一个 JSON 对象');
-  return JSON.parse(stdout) as DoctorJson;
+  const data = JSON.parse(stdout) as DoctorJson;
+  assert.equal(data.schemaVersion, 1, '对象型 --json 必须带顶层 schemaVersion=1');
+  return data;
 }
 
 test('C1 合法项目：exit 0，D1—D5 全 ok，无 fail', () => {
@@ -316,7 +319,7 @@ test('C9 --json 合法项目：可解析，形状与 summary 计数一致', () =
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const data = parseJson(result.stdout);
-  assert.deepEqual(Object.keys(data).sort(), ['checks', 'ok', 'summary']);
+  assert.deepEqual(Object.keys(data).sort(), ['checks', 'ok', 'schemaVersion', 'summary']);
   assert.deepEqual(Object.keys(data.summary).sort(), ['fail', 'ok', 'warn']);
   assert.equal(data.ok, true);
   assert.equal(data.checks.length, 5);

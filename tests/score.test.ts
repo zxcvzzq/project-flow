@@ -62,6 +62,7 @@ interface UnverifiedJson {
 }
 
 interface ScoreJson {
+  schemaVersion: number;
   standardVersion: string;
   standardHash: string;
   checklistHash: string;
@@ -91,7 +92,9 @@ interface ScoreJson {
 
 function parseJson(stdout: string): ScoreJson {
   assert.equal(stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一个 JSON 对象');
-  return JSON.parse(stdout) as ScoreJson;
+  const data = JSON.parse(stdout) as ScoreJson;
+  assert.equal(data.schemaVersion, 1, '对象型 --json 必须带顶层 schemaVersion=1');
+  return data;
 }
 
 function dimensionRows(stdout: string): string[] {
@@ -313,6 +316,7 @@ test('F10 --json 正常：单个对象，形状与数值固定', () => {
     'grade',
     'hitGates',
     'provisional',
+    'schemaVersion',
     'standardHash',
     'standardVersion',
     'total',
@@ -397,11 +401,19 @@ test('F10 --json 封顶 / N/A / 版本阻断：字段保留原始信号', () => 
     '--json',
   ]);
   assert.equal(version.status, 1, version.stderr);
-  assert.match(version.stderr, /v1\.0/);
-  assert.match(version.stderr, /v1\.1/);
-  assert.match(version.stderr, /不兼容|不一致/);
+  assert.equal(version.stderr, '');
+  const versionError = JSON.parse(version.stdout) as {
+    schemaVersion: number;
+    ok: boolean;
+    error: { code: string; message: string; hint?: string; path?: string };
+  };
+  assert.equal(versionError.schemaVersion, 1);
+  assert.equal(versionError.ok, false);
+  assert.equal(versionError.error.code, 'evidence');
+  assert.match(versionError.error.message, /v1\.0/);
+  assert.match(versionError.error.message, /v1\.1/);
+  assert.match(versionError.error.message, /不兼容|不一致/);
   assert.deepEqual(stackLines(version.stderr), []);
-  assert.equal(version.stdout.trim(), '');
 });
 
 test('F11 未验证条目：按 0 计分、覆盖率与暂定，人类输出列出清单', () => {

@@ -201,10 +201,12 @@ test('Q2 实际多改一个未声明文件：exit 1，仅 CR-12，点名路径',
   const json = run(checkReturnArgs(fixture, repo, [`--base=${base}`, '--json']), repo);
   assert.equal(json.status, 1);
   const data = JSON.parse(json.stdout) as {
+    schemaVersion: number;
     ok: boolean;
     summary: { errors: number; warnings: number };
     findings: Array<{ rule: string; severity: string; message: string }>;
   };
+  assert.equal(data.schemaVersion, 1);
   assert.equal(data.ok, false);
   assert.equal(data.summary.errors, 1);
   assert.equal(data.findings.length, 1);
@@ -230,10 +232,12 @@ test('Q3 声明了但实际没改：exit 0 + 只 warning，不阻断', (t) => {
   const json = run(checkReturnArgs(fixture, repo, [`--base=${base}`, '--json']), repo);
   assert.equal(json.status, 0);
   const data = JSON.parse(json.stdout) as {
+    schemaVersion: number;
     ok: boolean;
     summary: { errors: number; warnings: number };
     findings: Array<{ rule: string; severity: string; message: string }>;
   };
+  assert.equal(data.schemaVersion, 1);
   assert.equal(data.ok, true);
   assert.deepEqual(data.summary, { errors: 0, warnings: 1 });
   assert.equal(data.findings.length, 1);

@@ -202,24 +202,27 @@ test('G7 list / --json：按 ID 升序，字段与格式正确', () => {
   const json = lesson(['list', `--ledger=${path}`, '--json']);
   assert.equal(json.status, 0);
   assert.equal(json.stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一行');
-  assert.deepEqual(JSON.parse(json.stdout), [
-    {
-      id: 'L-001',
-      status: 'CANDIDATE',
-      conclusion: '结论一',
-      source: 'docs/engineering/tasks/交付-A.md @ f807d5d',
-      date: '2026-10-20',
-      hash: '111111111111',
-    },
-    {
-      id: 'L-002',
-      status: 'CANDIDATE',
-      conclusion: '结论二',
-      source: 'docs/engineering/tasks/交付-B.md @ abc1234',
-      date: '2026-10-21',
-      hash: '222222222222',
-    },
-  ]);
+  assert.deepEqual(JSON.parse(json.stdout), {
+    schemaVersion: 1,
+    entries: [
+      {
+        id: 'L-001',
+        status: 'CANDIDATE',
+        conclusion: '结论一',
+        source: 'docs/engineering/tasks/交付-A.md @ f807d5d',
+        date: '2026-10-20',
+        hash: '111111111111',
+      },
+      {
+        id: 'L-002',
+        status: 'CANDIDATE',
+        conclusion: '结论二',
+        source: 'docs/engineering/tasks/交付-B.md @ abc1234',
+        date: '2026-10-21',
+        hash: '222222222222',
+      },
+    ],
+  });
 
   // 默认台账：--dir 下的 docs/engineering/ledger/经验台账.md
   const dir = tempDir();
@@ -231,13 +234,13 @@ test('G7 list / --json：按 ID 升序，字段与格式正确', () => {
   ]);
 });
 
-test('F14 list --json 缺台账：输出 []（一行）退出 0，不输出人类文案', () => {
+test('F14 list --json 缺台账：输出空 entries（一行）退出 0，不输出人类文案', () => {
   const dir = tempDir();
   const result = lesson(['list', `--dir=${dir}`, '--json']);
 
   assert.equal(result.status, 0);
   assert.equal(result.stderr, '');
-  assert.equal(result.stdout.trim(), '[]');
+  assert.deepEqual(JSON.parse(result.stdout), { schemaVersion: 1, entries: [] });
   assert.equal(result.stdout.trim().split('\n').length, 1);
   // 人类可读模式保持原提示。
   const human = lesson(['list', `--dir=${dir}`]);
@@ -343,7 +346,20 @@ test('G11 非法参数/坏台账：退出 2，无堆栈', () => {
   for (const args of badCases) {
     const result = lesson(args);
     assert.equal(result.status, 2, `参数 ${JSON.stringify(args)} 应退出 2`);
-    assert.notEqual(result.stderr, '', `参数 ${JSON.stringify(args)} 应给出错误说明`);
+    if (args.includes('--json')) {
+      // JSON 模式：错误只走 stdout 信封，stderr 必须为空。
+      assert.equal(result.stderr, '', `参数 ${JSON.stringify(args)} 的 stderr 应为空`);
+      const envelope = JSON.parse(result.stdout) as {
+        schemaVersion: number;
+        ok: boolean;
+        error: { code: string; message: string };
+      };
+      assert.equal(envelope.schemaVersion, 1);
+      assert.equal(envelope.ok, false);
+      assert.equal(envelope.error.code, 'usage');
+    } else {
+      assert.notEqual(result.stderr, '', `参数 ${JSON.stringify(args)} 应给出错误说明`);
+    }
     assertNoStack(result);
   }
 

@@ -24,6 +24,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { writeFileAtomic } from '../core/atomic.ts';
 import { FrontMatterError } from '../core/frontmatter.ts';
 import {
+  LessonConflictError,
   LessonContentError,
   appendLessonEntry,
   contentHash,
@@ -320,7 +321,7 @@ export function addLesson(options: AddLessonOptions): AddLessonResult {
     const hash = contentHash(parsed.finding);
     const duplicate = entries.find((entry) => entry.hash === hash);
     if (duplicate !== undefined) {
-      throw new LessonContentError(
+      throw new LessonConflictError(
         `已收录：内容哈希 ${hash} 已在台账中（${duplicate.id}）。`,
         '同一发现不重复追加；要改内容请人工编辑台账。',
         ledgerAbsolute,
@@ -373,7 +374,7 @@ export function listLessons(options: ListLessonsOptions): ListLessonsResult {
       exists: false,
       entries: [],
       lines: [],
-      json: '[]',
+      json: JSON.stringify(ledgerJson([])),
     };
   }
 

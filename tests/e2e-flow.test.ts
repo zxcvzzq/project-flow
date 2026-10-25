@@ -248,13 +248,18 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
     project,
   );
   assert.equal(added.status, 0, added.stdout + added.stderr);
-  const entry = JSON.parse(added.stdout) as {
-    name: string;
-    sha256: string;
-    size: number;
-    source: string;
-    date: string;
+  const addedJson = JSON.parse(added.stdout) as {
+    schemaVersion: number;
+    entry: {
+      name: string;
+      sha256: string;
+      size: number;
+      source: string;
+      date: string;
+    };
   };
+  assert.equal(addedJson.schemaVersion, 1);
+  const entry = addedJson.entry;
   assert.equal(entry.name, 'e2e-2026-10-25.txt');
   assert.match(entry.sha256, /^[0-9a-f]{64}$/);
   assert.equal(entry.date, '2026-10-25');
@@ -269,6 +274,7 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
   const handoffJson = run(['handoff', '--json'], project);
   assert.equal(handoffJson.status, 0, handoffJson.stdout + handoffJson.stderr);
   const facts = JSON.parse(handoffJson.stdout) as {
+    schemaVersion: number;
     head: string;
     config: { project: string; kitVersion: string };
     gate: {
@@ -279,6 +285,7 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
       reportHead: string | null;
     };
   };
+  assert.equal(facts.schemaVersion, 1);
   assert.equal(facts.head, baseCommit.slice(0, 7));
   assert.equal(facts.config.project, '演示项目');
   assert.equal(facts.config.kitVersion, KIT_VERSION);

@@ -236,26 +236,29 @@ test('L-C8 渲染条目/追加：字段齐全、同输入同输出、追加不�
   );
 });
 
-test('L-C9 台账 JSON：字段固定为 id/status/conclusion/source/date/hash', () => {
+test('L-C9 台账 JSON：schemaVersion=1，entries 字段固定为 id/status/conclusion/source/date/hash', () => {
   const entries = parseLedger(readFixture('ledger-two.md'));
-  assert.deepEqual(ledgerJson(entries), [
-    {
-      id: 'L-002',
-      status: 'CANDIDATE',
-      conclusion: '结论二',
-      source: 'docs/engineering/tasks/交付-B.md @ abc1234',
-      date: '2026-10-21',
-      hash: '222222222222',
-    },
-    {
-      id: 'L-001',
-      status: 'CANDIDATE',
-      conclusion: '结论一',
-      source: 'docs/engineering/tasks/交付-A.md @ f807d5d',
-      date: '2026-10-20',
-      hash: '111111111111',
-    },
-  ]);
+  assert.deepEqual(ledgerJson(entries), {
+    schemaVersion: 1,
+    entries: [
+      {
+        id: 'L-002',
+        status: 'CANDIDATE',
+        conclusion: '结论二',
+        source: 'docs/engineering/tasks/交付-B.md @ abc1234',
+        date: '2026-10-21',
+        hash: '222222222222',
+      },
+      {
+        id: 'L-001',
+        status: 'CANDIDATE',
+        conclusion: '结论一',
+        source: 'docs/engineering/tasks/交付-A.md @ f807d5d',
+        date: '2026-10-20',
+        hash: '111111111111',
+      },
+    ],
+  });
 });
 
 test('L-C10 标题按包含匹配：## 本次发现与建议 也能解析', () => {

@@ -32,7 +32,11 @@ import {
   promoteLesson,
   suggestLessons,
 } from './commands/lesson.ts';
-import { LessonContentError, suggestQueryWords } from './core/lesson.ts';
+import {
+  LessonConflictError,
+  LessonContentError,
+  suggestQueryWords,
+} from './core/lesson.ts';
 import {
   HandoffInputError,
   generateHandoff,
@@ -48,6 +52,49 @@ import {
 import { renderEvidenceLine } from './core/evidence.ts';
 
 const VERSION = '0.0.1';
+
+/** 成功 JSON 的冻结版本：只增字段，不删不改既有字段（数组包装是新形状）。 */
+const JSON_SCHEMA_VERSION = 1;
+
+/**
+ * `--json` 是无值旗标，可能出现在 argv 任意位置；用裸 argv 判断，
+ * 保证用法错误（parseArgs 抛错前）也能走 JSON 错误出口。
+ */
+const JSON_MODE = process.argv.includes('--json');
+
+type JsonErrorCode = 'usage' | 'input' | 'config' | 'evidence' | 'conflict' | 'internal';
+
+interface JsonErrorBody {
+  code: JsonErrorCode;
+  message: string;
+  hint?: string;
+  path?: string;
+}
+
+/** 对象型成功输出：原对象字段不变，顶层只增 schemaVersion。 */
+function withSchema<T extends object>(value: T): T & { schemaVersion: number } {
+  return { schemaVersion: JSON_SCHEMA_VERSION, ...value };
+}
+
+/**
+ * `--json` 失败出口：stdout 恰好一个错误信封，stderr 保持空，退出码由调用方给。
+ * hint/path 无值时不输出，避免出现 `"hint":""` 之类的假字段。
+ */
+function emitJsonError(
+  code: JsonErrorCode,
+  message: string,
+  exitCode: number,
+  hint?: string,
+  path?: string,
+): number {
+  const error: JsonErrorBody = { code, message };
+  if (hint !== undefined) error.hint = hint;
+  if (path !== undefined) error.path = path;
+  process.stdout.write(
+    `${JSON.stringify({ schemaVersion: JSON_SCHEMA_VERSION, ok: false, error })}\n`,
+  );
+  return exitCode;
+}
 
 const SCAFFOLD_USAGE =
   '用法：flow scaffold <目标目录> [--name=<项目名>] [--kit=<启动包路径>] [--force]\n  启动包用 --kit 或环境变量 FLOW_KIT 指定；两者都没有时退出 2，不创建目标目录（不再内置个人路径）。';
@@ -105,7 +152,8 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   index     扫一级目录的 Markdown，生成「文件 + 标题」索引表。
             --write 写回 --out；--check 发现不一致时退出 1（给门禁用）。
   check-return  按任务契约校验交付记录（只查形式），共 10 条规则，退出 0/1/2。
-            --json 时 stdout 只输出一个 JSON 对象；--repo 为 file:line 的解析根（默认当前目录）。
+            --json 成功时 stdout 只输出一个带 schemaVersion=1 的报告对象；检查跑完但有 findings 仍是报告。
+            --repo 为 file:line 的解析根（默认当前目录）。
             --base=<ref> 时用 git diff <ref>...HEAD + git status --porcelain 对照实际改动，
             要求实际改动 ⊆ 回执 ## 变更文件 声明（CR-12）；声明多余只 warning。
             未提供 --base 时只按声明检查，stderr 提示范围受限；--base 非法或非 git 仓库退出 2。
@@ -122,7 +170,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             顶层与旧嵌套同时存在时顶层优先并打印冲突警告；新任务包请直接用顶层字段。
   doctor    检查 .flow.json、启动包路径与版本、工程目录，可选校验索引漂移。
             --fix 只创建 docs/engineering/{tasks,evidence,ledger} 空目录；版本不一致只警告。
-            --json 时 stdout 只输出一个 JSON 对象；退出 0（无 fail）/1（有 fail）/2（用法或读取错误）。
+            --json 输出带 schemaVersion=1 的报告对象；退出 0（无 fail）/1（有 fail）/2（用法或读取错误）。
   score     读证据 JSON，按启动包标准与配对审计清单算 16 维加权分、总分、等级与封顶；只算数，不给人打分。
             --standard 缺省时按 .flow.json 的 kit.path 找 07-基准/基准-软件工程质量标准-v1.0.md。
             --checklist 缺省时按 .flow.json 的 kit.path 找 07-基准/基准-软件工程审计清单-v1.0.md。
@@ -130,27 +178,39 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             覆盖率只计“有 score 且 evidence 非空”的条目；有分数无证据指针记证据缺失并标暂定。
             证据 standard.version 与标准文件版本不一致 → exit 1（不再只警告）。
             报告含标准/清单原文 sha256：--json 为完整 64 位，人类输出显示前 12 位。
-            --json 时 stdout 只输出一个 JSON 对象；退出 0（算完）/1（证据非法、含清单外 ID 或版本不兼容）/
-            2（用法、读取、标准或清单解析失败）。
+            --json 成功时 stdout 只输出一个带 schemaVersion=1 的报告对象；
+            退出 0（算完）/1（证据非法、含清单外 ID 或版本不兼容）/2（用法、读取、标准或清单解析失败）。
+            证据非法时 --json 输出错误信封（code=evidence），不输出报告对象。
   lesson    把交付记录的「## 本次发现」收进项目经验台账，并生成启动包晋级提案（不写启动包）。
             add 从 --from 回执收六字段；内容为无/无新增/无新增经验时退出 0 不写；重复内容哈希退出 1。
-            list 按 ID 升序输出；--json 输出 [{id,status,conclusion,source,date,hash}]。
+            list 按 ID 升序输出；--json 输出 {schemaVersion:1,entries:[{id,status,conclusion,source,date,hash}]}。
             promote 生成 E1_EVIDENCED / GLOBAL / PROPOSED 提案；--out 已存在需 --force。
             suggest 按 role/path/tag 检索候选并输出命中原因；只读，不自动采用、不改台账与启动包。
             --role/--path/--tag 至少一个；--limit 默认 3（正整数）；无命中退出 0 输出“无命中”。
-            --json 输出 {entries:[{id,conclusion,scope,hit,score}],limit}；台账缺失视为空。
+            --json 输出 {schemaVersion:1,entries:[{id,conclusion,scope,hit,score}],limit}；台账缺失视为空。
             台账默认 <--dir>/docs/engineering/ledger/经验台账.md；--from/--ledger/--out 相对当前目录。
             退出 0（成功/无新增/无命中）/1（缺节、缺字段、重复、ID 不存在）/2（用法、读取、坏台账）。
   handoff   从 git 与项目文件取交接事实，生成 Markdown；判断与下一步只留标题、不写建议。
             --dir 默认当前目录；--out 写文件（已存在需 --force），否则写 stdout。
             --gate-report 默认 <--dir>/docs/engineering/evidence/gate-latest.json。
-            --json 只输出事实对象；非 git 仓库或 git 读取失败退出 2。
+            --json 只输出带 schemaVersion=1 的事实对象；非 git 仓库或 git 读取失败退出 2（JSON 模式为错误信封）。
   gate      读 gate.json，按顺序执行本地命令；失败即停，后续记 skipped，并写报告。
             --config 默认 <--dir>/gate.json；--report 默认 <--dir>/docs/engineering/evidence/gate-latest.json。
-            --json 只输出报告 JSON；退出 0（全过）/1（有失败）/2（配置、读取或写入错误）。
+            --json 只输出带 schemaVersion=1 的报告对象；退出 0（全过）/1（有失败）/2（配置、读取或写入错误）。
+            有失败步骤时仍是报告对象（ok:false），不是错误信封。
   evidence  把证据文件复制到 docs/engineering/evidence/，按 <主题>-<日期>.<ext> 命名并登记 sha256。
             add 同名已存在退出 1（--force 覆盖并更新索引）；list 按 name 升序输出。
-            日期缺省本机当天；主题中的空白与斜杠替换为 -；--json 时 stdout 只输出 JSON。
+            日期缺省本机当天；主题中的空白与斜杠替换为 -。
+            --json 时 stdout 只输出 JSON：add 为 {schemaVersion:1,entry}，list 为 {schemaVersion:1,entries}。
+
+JSON 契约（--json）：
+  成功：stdout 恰好一个对象，顶层 schemaVersion=1；对象型在原字段上增加 schemaVersion，
+        数组型为 {schemaVersion,entries}，单条型为 {schemaVersion,entry}。
+  失败：stdout 只输出 {schemaVersion:1,ok:false,error:{code,message,hint?,path?}}，
+        stderr 为空，退出码仍为 1/2；code 取 usage/input/config/evidence/conflict/internal；
+        hint/path 无值时不输出。
+  报告不是错误：check-return 有 findings、doctor 有 fail、gate 有失败步骤时仍是报告对象（ok:false）；
+        只有输入/读取/解析失败、score 证据非法、lesson 内容不合规才走错误信封。
 
 参数：
   --kit 支持 --kit=路径 与 --kit 路径 两种写法；--exclude 可重复。
@@ -158,8 +218,16 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   未知标志、缺值、非法组合一律退出 2，打印用法，不回落默认行为。
 `;
 
-/** 统一失败出口：只写 stderr、带用法与修法，不打印堆栈。 */
+/**
+ * 统一失败出口：人类模式只写 stderr（用法 + 修法），`--json` 模式只写
+ * stdout 的错误信封（stderr 为空），两种模式都不打印堆栈。
+ */
 function fail(message: string, usage: string, code = 2): never {
+  if (JSON_MODE) {
+    process.exit(
+      emitJsonError('usage', message, code, '修正参数后重试；运行 flow help 查看完整用法。'),
+    );
+  }
   console.error(message);
   console.error('');
   console.error(usage);
@@ -273,6 +341,7 @@ function runIndex(argv: string[]): number {
 
 function reportCheckReturnError(error: CheckReturnInputError): number {
   const report = describeInputError(error);
+  if (JSON_MODE) return emitJsonError('input', report.message, 2, report.hint, report.path);
   console.error(`check-return：${report.message}`);
   if (report.path !== undefined) console.error(`路径：${report.path}`);
   console.error(`修法：${report.hint}`);
@@ -319,6 +388,14 @@ function runCheckReturn(argv: string[]): number {
     if (error instanceof CheckReturnInputError) return reportCheckReturnError(error);
     // 兜底：任何未预期异常都不打印堆栈，避免把内部细节甩给用户。
     const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError(
+        'internal',
+        message,
+        2,
+        '请把这段输出反馈给维护者；本次未产生任何文件修改。',
+      );
+    }
     console.error(`check-return：内部错误：${message}`);
     console.error('修法：请把这段输出反馈给维护者；本次未产生任何文件修改。');
     return 2;
@@ -329,7 +406,7 @@ function runCheckReturn(argv: string[]): number {
   const data = result.data;
 
   if (values.json === true) {
-    process.stdout.write(`${JSON.stringify(data)}\n`);
+    process.stdout.write(`${JSON.stringify(withSchema(data))}\n`);
   } else {
     for (const line of renderCheckReturn(data)) console.log(line);
   }
@@ -338,6 +415,7 @@ function runCheckReturn(argv: string[]): number {
 }
 
 function reportBriefInputError(error: BriefInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
   console.error(`brief：${error.message}`);
   if (error.path !== undefined) console.error(`路径：${error.path}`);
   console.error(`修法：${error.hint}`);
@@ -396,22 +474,33 @@ function runBrief(argv: string[]): number {
     if (error instanceof BriefInputError) return reportBriefInputError(error);
     // 兜底：未预期异常也不打印堆栈。
     const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError(
+        'internal',
+        message,
+        2,
+        '请把这段输出反馈给维护者；本次未修改已有文件。',
+      );
+    }
     console.error(`brief：内部错误：${message}`);
     console.error('修法：请把这段输出反馈给维护者；本次未修改已有文件。');
     return 2;
   }
 }
 
+const CONFIG_HINT =
+  '按 .flow.json 契约补齐 project、kit.path、kit.version（非空字符串），或运行 flow scaffold 重新生成；doctor 不回落默认值。';
+
 function reportConfigError(error: ConfigError): number {
+  if (JSON_MODE) return emitJsonError('config', error.message, 2, CONFIG_HINT, error.path);
   console.error(`doctor：配置不可用：${error.message}`);
   console.error(`路径：${error.path}`);
-  console.error(
-    '修法：按 .flow.json 契约补齐 project、kit.path、kit.version（非空字符串），或运行 flow scaffold 重新生成；doctor 不回落默认值。',
-  );
+  console.error(`修法：${CONFIG_HINT}`);
   return 2;
 }
 
 function reportDoctorInputError(error: DoctorInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
   console.error(`doctor：${error.message}`);
   if (error.path !== undefined) console.error(`路径：${error.path}`);
   console.error(`修法：${error.hint}`);
@@ -462,13 +551,21 @@ function runDoctor(argv: string[]): number {
     if (error instanceof DoctorInputError) return reportDoctorInputError(error);
     // 兜底：未预期异常也不打印堆栈，避免把内部细节甩给用户。
     const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError(
+        'internal',
+        message,
+        2,
+        '请把这段输出反馈给维护者；doctor 不修改文件（--fix 只创建目录）。',
+      );
+    }
     console.error(`doctor：内部错误：${message}`);
     console.error('修法：请把这段输出反馈给维护者；doctor 不修改文件（--fix 只创建目录）。');
     return 2;
   }
 
   if (values.json === true) {
-    process.stdout.write(`${JSON.stringify(report)}\n`);
+    process.stdout.write(`${JSON.stringify(withSchema(report))}\n`);
   } else {
     for (const line of renderDoctor(report)) console.log(line);
   }
@@ -476,18 +573,21 @@ function runDoctor(argv: string[]): number {
 }
 
 function reportScoreInputError(error: ScoreInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
   console.error(`score：${error.message}`);
   if (error.path !== undefined) console.error(`路径：${error.path}`);
   console.error(`修法：${error.hint}`);
   return 2;
 }
 
+const EVIDENCE_INPUT_HINT =
+  '按证据 JSON 契约修正：items 非空且键首字母 A—P；每项三选一——score（0—4 整数，可选非空 evidence 指针）、na:true + 非空 reason、unverified:true + 非空 reason（next 可选，na/unverified 不接受 evidence）；每个维度至少一个条目或 dimensions.<X>.na=true + 非空 reason；gates[].hit 为布尔；standard.version 必须与标准文件版本一致（不一致请用匹配版本的标准/证据重跑）。';
+
 function reportEvidenceError(error: EvidenceError): number {
+  if (JSON_MODE) return emitJsonError('evidence', error.message, 1, EVIDENCE_INPUT_HINT, error.path);
   console.error(`score：证据非法：${error.message}`);
   if (error.path !== undefined) console.error(`条目：${error.path}`);
-  console.error(
-    '修法：按证据 JSON 契约修正：items 非空且键首字母 A—P；每项三选一——score（0—4 整数，可选非空 evidence 指针）、na:true + 非空 reason、unverified:true + 非空 reason（next 可选，na/unverified 不接受 evidence）；每个维度至少一个条目或 dimensions.<X>.na=true + 非空 reason；gates[].hit 为布尔；standard.version 必须与标准文件版本一致（不一致请用匹配版本的标准/证据重跑）。',
-  );
+  console.error(`修法：${EVIDENCE_INPUT_HINT}`);
   return 1;
 }
 
@@ -527,13 +627,21 @@ function runScore(argv: string[]): number {
     if (error instanceof ScoreInputError) return reportScoreInputError(error);
     // 兜底：未预期异常也不打印堆栈。
     const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError(
+        'internal',
+        message,
+        2,
+        '请把这段输出反馈给维护者；score 不修改任何文件。',
+      );
+    }
     console.error(`score：内部错误：${message}`);
     console.error('修法：请把这段输出反馈给维护者；score 不修改任何文件。');
     return 2;
   }
 
   if (values.json === true) {
-    process.stdout.write(`${JSON.stringify(result.report)}\n`);
+    process.stdout.write(`${JSON.stringify(withSchema(result.report))}\n`);
   } else {
     for (const line of renderScore(result.report, result.dimensionNames)) console.log(line);
   }
@@ -541,6 +649,10 @@ function runScore(argv: string[]): number {
 }
 
 function reportLessonContentError(error: LessonContentError): number {
+  if (JSON_MODE) {
+    const code = error instanceof LessonConflictError ? 'conflict' : 'input';
+    return emitJsonError(code, error.message, 1, error.hint, error.path);
+  }
   console.error(`lesson：${error.message}`);
   if (error.path !== undefined) console.error(`路径：${error.path}`);
   console.error(`修法：${error.hint}`);
@@ -548,6 +660,7 @@ function reportLessonContentError(error: LessonContentError): number {
 }
 
 function reportLessonInputError(error: LessonInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
   console.error(`lesson：${error.message}`);
   if (error.path !== undefined) console.error(`路径：${error.path}`);
   console.error(`修法：${error.hint}`);
@@ -557,6 +670,14 @@ function reportLessonInputError(error: LessonInputError): number {
 function reportLessonInternalError(error: unknown): number {
   // 兜底：未预期异常也不打印堆栈，避免把内部细节甩给用户。
   const message = error instanceof Error ? error.message : String(error);
+  if (JSON_MODE) {
+    return emitJsonError(
+      'internal',
+      message,
+      2,
+      '请把这段输出反馈给维护者；本次 add 未写入半条，promote 未覆盖已有文件。',
+    );
+  }
   console.error(`lesson：内部错误：${message}`);
   console.error('修法：请把这段输出反馈给维护者；本次 add 未写入半条，promote 未覆盖已有文件。');
   return 2;
@@ -793,6 +914,7 @@ function runLesson(argv: string[]): number {
 }
 
 function reportHandoffInputError(error: HandoffInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
   console.error(`handoff：${error.message}`);
   if (error.path !== undefined) console.error(`路径：${error.path}`);
   console.error(`修法：${error.hint}`);
@@ -835,13 +957,21 @@ function runHandoff(argv: string[]): number {
     if (error instanceof HandoffInputError) return reportHandoffInputError(error);
     // 兜底：未预期异常也不打印堆栈。
     const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError(
+        'internal',
+        message,
+        2,
+        '请把这段输出反馈给维护者；handoff 只读 git 与项目文件，只在 --out 时写文件。',
+      );
+    }
     console.error(`handoff：内部错误：${message}`);
     console.error('修法：请把这段输出反馈给维护者；handoff 只读 git 与项目文件，只在 --out 时写文件。');
     return 2;
   }
 
   if (values.json === true) {
-    process.stdout.write(`${JSON.stringify(result.facts)}\n`);
+    process.stdout.write(`${JSON.stringify(withSchema(result.facts))}\n`);
   } else if (result.outPath !== undefined) {
     console.log(
       `已写入 ${result.outPath}（交接事实：未验证 ${result.facts.unverified.length} 项；判断与下一步留空）。`,
@@ -853,6 +983,7 @@ function runHandoff(argv: string[]): number {
 }
 
 function reportGateInputError(error: GateInputError): number {
+  if (JSON_MODE) return emitJsonError('config', error.message, 2, error.hint, error.path);
   console.error(`gate：${error.message}`);
   if (error.path !== undefined) console.error(`路径：${error.path}`);
   console.error(`修法：${error.hint}`);
@@ -888,13 +1019,21 @@ function runGateCommand(argv: string[]): number {
     if (error instanceof GateInputError) return reportGateInputError(error);
     // 兜底：未预期异常也不打印堆栈。
     const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError(
+        'internal',
+        message,
+        2,
+        '请把这段输出反馈给维护者；gate 不自动修、不重试。',
+      );
+    }
     console.error(`gate：内部错误：${message}`);
     console.error('修法：请把这段输出反馈给维护者；gate 不自动修、不重试。');
     return 2;
   }
 
   if (values.json === true) {
-    process.stdout.write(`${JSON.stringify(result.report)}\n`);
+    process.stdout.write(`${JSON.stringify(withSchema(result.report))}\n`);
   } else {
     for (const line of renderGateHuman(result.report)) console.log(line);
   }
@@ -902,6 +1041,7 @@ function runGateCommand(argv: string[]): number {
 }
 
 function reportEvidenceInputError(error: EvidenceInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
   console.error(`evidence：${error.message}`);
   if (error.path !== undefined) console.error(`路径：${error.path}`);
   console.error(`修法：${error.hint}`);
@@ -909,6 +1049,7 @@ function reportEvidenceInputError(error: EvidenceInputError): number {
 }
 
 function reportEvidenceConflictError(error: EvidenceConflictError): number {
+  if (JSON_MODE) return emitJsonError('conflict', error.message, 1, error.hint, error.path);
   console.error(`evidence：${error.message}`);
   if (error.path !== undefined) console.error(`路径：${error.path}`);
   console.error(`修法：${error.hint}`);
@@ -918,6 +1059,14 @@ function reportEvidenceConflictError(error: EvidenceConflictError): number {
 function reportEvidenceInternalError(error: unknown): number {
   // 兜底：未预期异常也不打印堆栈。
   const message = error instanceof Error ? error.message : String(error);
+  if (JSON_MODE) {
+    return emitJsonError(
+      'internal',
+      message,
+      2,
+      '请把这段输出反馈给维护者；add 失败时索引不会更新。',
+    );
+  }
   console.error(`evidence：内部错误：${message}`);
   console.error('修法：请把这段输出反馈给维护者；add 失败时索引不会更新。');
   return 2;
@@ -971,7 +1120,9 @@ function runEvidenceAdd(argv: string[]): number {
   }
 
   if (values.json === true) {
-    process.stdout.write(`${JSON.stringify(result.entry)}\n`);
+    process.stdout.write(
+      `${JSON.stringify({ schemaVersion: JSON_SCHEMA_VERSION, entry: result.entry })}\n`,
+    );
   } else {
     console.log(
       `已登记 ${result.entry.name}（sha256 ${result.entry.sha256.slice(0, 8)}…，${result.entry.size} 字节）`,
@@ -1005,7 +1156,9 @@ function runEvidenceList(argv: string[]): number {
   }
 
   if (values.json === true) {
-    process.stdout.write(`${JSON.stringify(result.entries)}\n`);
+    process.stdout.write(
+      `${JSON.stringify({ schemaVersion: JSON_SCHEMA_VERSION, entries: result.entries })}\n`,
+    );
   } else if (result.entries.length === 0) {
     console.log('证据为空');
   } else {
@@ -1069,7 +1222,14 @@ function main(): number {
         fail(`未知命令：${command}`, USAGE);
     }
   } catch (error) {
-    if (!isParseArgsError(error)) throw error;
+    if (!isParseArgsError(error)) {
+      // 兜底：JSON 模式下未预期异常也必须是错误信封，不把堆栈甩到 stdout。
+      if (JSON_MODE) {
+        const message = error instanceof Error ? error.message : String(error);
+        process.exit(emitJsonError('internal', message, 2, '请把这段输出反馈给维护者。'));
+      }
+      throw error;
+    }
     const usage =
       command === 'scaffold'
         ? SCAFFOLD_USAGE

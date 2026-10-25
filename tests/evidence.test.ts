@@ -117,7 +117,7 @@ test('J8 add：复制源文件、算 sha256/size、追加索引（--json 输出�
     source,
     date: '2026-10-25',
   };
-  assert.deepEqual(JSON.parse(result.stdout), expected);
+  assert.deepEqual(JSON.parse(result.stdout), { schemaVersion: 1, entry: expected });
   assert.deepEqual(readIndex(dir), [expected]);
   assert.equal(
     readFileSync(join(evidenceDir(dir), '构建日志-2026-10-25.log'), 'utf8'),
@@ -300,7 +300,7 @@ test('list：无 index 输出“证据为空”/[]；有 index 按 name 升序�
   assert.equal(emptyHuman.stdout.trim(), '证据为空');
   const emptyJson = evidence(['list', `--dir=${emptyDir}`, '--json']);
   assert.equal(emptyJson.status, 0);
-  assert.equal(emptyJson.stdout.trim(), '[]');
+  assert.deepEqual(JSON.parse(emptyJson.stdout), { schemaVersion: 1, entries: [] });
   assert.equal(emptyJson.stdout.trim().split('\n').length, 1);
 
   const dir = tempDir();
@@ -334,9 +334,10 @@ test('list：无 index 输出“证据为空”/[]；有 index 按 name 升序�
   const json = evidence(['list', `--dir=${dir}`, '--json']);
   assert.equal(json.status, 0);
   assert.equal(json.stdout.trim().split('\n').length, 1);
-  const parsed = JSON.parse(json.stdout) as IndexEntry[];
+  const parsed = JSON.parse(json.stdout) as { schemaVersion: number; entries: IndexEntry[] };
+  assert.equal(parsed.schemaVersion, 1);
   assert.deepEqual(
-    parsed.map((entry) => entry.name),
+    parsed.entries.map((entry) => entry.name),
     ['alpha-2026-01-02.txt', 'zeta-2026-01-03.txt'],
   );
 });
@@ -354,7 +355,9 @@ test('--command 可选：提供了就登记，未提供不写该字段', () => {
     '--json',
   ]);
   assert.equal(withCommand.status, 0);
-  const entry = JSON.parse(withCommand.stdout) as IndexEntry;
+  const added = JSON.parse(withCommand.stdout) as { schemaVersion: number; entry: IndexEntry };
+  assert.equal(added.schemaVersion, 1);
+  const entry = added.entry;
   assert.equal(entry.command, 'npm test');
   assert.equal(readIndex(dir)[0]?.command, 'npm test');
 

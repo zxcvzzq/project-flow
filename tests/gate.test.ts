@@ -35,6 +35,10 @@ interface ReportStep {
   stderrTail: string;
 }
 
+interface ReportJson extends Report {
+  schemaVersion: number;
+}
+
 interface Report {
   head?: string | null;
   worktreeHash?: string | null;
@@ -301,7 +305,20 @@ test('J7 配置错误：缺文件/坏 JSON/空 steps/坏字段 → exit 2，无�
   ]) {
     const result = gate(args);
     assert.equal(result.status, 2, `参数 ${JSON.stringify(args)} 应退出 2`);
-    assert.notEqual(result.stderr, '');
+    if (args.includes('--json')) {
+      // JSON 模式：错误只走 stdout 信封，stderr 必须为空。
+      assert.equal(result.stderr, '');
+      const envelope = JSON.parse(result.stdout) as {
+        schemaVersion: number;
+        ok: boolean;
+        error: { code: string };
+      };
+      assert.equal(envelope.schemaVersion, 1);
+      assert.equal(envelope.ok, false);
+      assert.equal(envelope.error.code, 'usage');
+    } else {
+      assert.notEqual(result.stderr, '');
+    }
     assertNoStack(result);
   }
 });
@@ -339,7 +356,8 @@ test('--json：stdout 只输出一个报告 JSON，失败时也写报告并退�
   assert.equal(result.stderr, '');
   assert.doesNotThrow(() => JSON.parse(result.stdout));
   assert.equal(result.stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一行');
-  const parsed = JSON.parse(result.stdout) as Report;
+  const parsed = JSON.parse(result.stdout) as ReportJson;
+  assert.equal(parsed.schemaVersion, 1);
   assert.equal(parsed.ok, false);
   assert.deepEqual(
     parsed.steps.map((step) => step.id),
@@ -366,7 +384,8 @@ test('stdout/stderr 尾部截断到各 4000 字符', () => {
 
   const result = gate(['--dir', dir, '--json']);
   assert.equal(result.status, 0);
-  const report = JSON.parse(result.stdout) as Report;
+  const report = JSON.parse(result.stdout) as ReportJson;
+  assert.equal(report.schemaVersion, 1);
   const step = report.steps[0];
   assert.equal(step?.stdoutTail.length, 4000);
   assert.ok(step?.stdoutTail.endsWith('END'));
@@ -390,7 +409,8 @@ test('步骤超时：按 timeoutMs 终止并计为失败，后续 skipped', () =
 
   const result = gate(['--dir', dir, '--json']);
   assert.equal(result.status, 1);
-  const report = JSON.parse(result.stdout) as Report;
+  const report = JSON.parse(result.stdout) as ReportJson;
+  assert.equal(report.schemaVersion, 1);
   assert.equal(report.ok, false);
   assert.equal(report.steps[0]?.status, 'failed');
   assert.equal(report.steps[0]?.exitCode, null);
@@ -434,7 +454,8 @@ test('P0H-1 报告绑定：head/worktreeHash/configHash/standardVersion/ranAt（
 
   const viaJson = gate(['--dir', dir, '--json']);
   assert.equal(viaJson.status, 0);
-  const fromStdout = JSON.parse(viaJson.stdout) as Report;
+  const fromStdout = JSON.parse(viaJson.stdout) as ReportJson;
+  assert.equal(fromStdout.schemaVersion, 1);
   assert.equal(fromStdout.head, report.head);
   assert.equal(fromStdout.worktreeHash, report.worktreeHash);
   assert.equal(fromStdout.worktreeDirty, report.worktreeDirty);

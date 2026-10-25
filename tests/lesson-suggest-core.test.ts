@@ -167,10 +167,11 @@ test('S-C5 JSON 与人类可读行形状固定', () => {
     '  命中：路径 src、core；角色 builder',
   ]);
   assert.deepEqual(lessonSuggestJson([suggestion], 3), {
+    schemaVersion: 1,
     entries: [suggestion],
     limit: 3,
   });
-  assert.deepEqual(lessonSuggestJson([], 1), { entries: [], limit: 1 });
+  assert.deepEqual(lessonSuggestJson([], 1), { schemaVersion: 1, entries: [], limit: 1 });
 });
 
 test('S-C6 台账可用性：正常/仅标题/空白可用；垃圾文本/重复 ID/NUL 判损坏', () => {

@@ -156,11 +156,13 @@ test('F5 --json：迁移警告只走 stderr，stdout 仍是原 JSON', () => {
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const data = JSON.parse(result.stdout) as {
+    schemaVersion: number;
     ok: boolean;
     summary: { errors: number; warnings: number };
     findings: unknown[];
   };
-  assert.deepEqual(Object.keys(data).sort(), ['findings', 'ok', 'summary']);
+  assert.deepEqual(Object.keys(data).sort(), ['findings', 'ok', 'schemaVersion', 'summary']);
+  assert.equal(data.schemaVersion, 1);
   assert.equal(data.ok, true);
   assert.equal(data.summary.errors, 0);
   assert.match(result.stderr, /迁移/);

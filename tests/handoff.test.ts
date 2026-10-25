@@ -167,6 +167,7 @@ test('J1 事实正确：分支/HEAD/ahead/behind/dirty/最近提交', () => {
   assert.equal(json.status, 0);
   assert.equal(json.stderr, '');
   const facts = JSON.parse(json.stdout) as {
+    schemaVersion: number;
     dir: string;
     branch: string;
     head: string;
@@ -177,6 +178,7 @@ test('J1 事实正确：分支/HEAD/ahead/behind/dirty/最近提交', () => {
     gate: { status: string };
     unverified: unknown[];
   };
+  assert.equal(facts.schemaVersion, 1);
   assert.equal(facts.dir, work);
   assert.equal(facts.branch, 'main');
   assert.equal(facts.head, head);
@@ -343,7 +345,20 @@ test('J4 负向：--out 父目录缺失/指向目录、未知标志、多余位�
   ]) {
     const result = handoff(args);
     assert.equal(result.status, 2, `参数 ${JSON.stringify(args)} 应退出 2`);
-    assert.notEqual(result.stderr, '');
+    if (args.includes('--json')) {
+      // JSON 模式：错误只走 stdout 信封，stderr 必须为空。
+      assert.equal(result.stderr, '');
+      const envelope = JSON.parse(result.stdout) as {
+        schemaVersion: number;
+        ok: boolean;
+        error: { code: string };
+      };
+      assert.equal(envelope.schemaVersion, 1);
+      assert.equal(envelope.ok, false);
+      assert.equal(envelope.error.code, 'usage');
+    } else {
+      assert.notEqual(result.stderr, '');
+    }
     assertNoStack(result);
   }
 });

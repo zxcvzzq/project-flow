@@ -46,6 +46,17 @@ export class LessonContentError extends Error {
   }
 }
 
+/**
+ * 内容冲突（同一发现重复收录）：仍是 `LessonContentError`（退出码 1），
+ * 但 CLI 的 `--json` 错误码记为 `conflict`，与普通缺字段/缺节区分。
+ */
+export class LessonConflictError extends LessonContentError {
+  constructor(message: string, hint: string, path?: string) {
+    super(message, hint, path);
+    this.name = 'LessonConflictError';
+  }
+}
+
 /** 六字段名 → 结构化字段名。 */
 const FINDING_KEYS: Record<LessonField, keyof LessonFinding> = {
   触发信号: 'trigger',
@@ -339,16 +350,25 @@ export interface LedgerJsonEntry {
   hash: string;
 }
 
+/** `lesson list --json` 的成功契约：数组统一包进 `entries`，顶层冻结 `schemaVersion: 1`。 */
+export interface LedgerJson {
+  schemaVersion: 1;
+  entries: LedgerJsonEntry[];
+}
+
 /** `lesson list --json` 的固定字段；不额外输出解析中间态。 */
-export function ledgerJson(entries: readonly LessonEntry[]): LedgerJsonEntry[] {
-  return entries.map((entry) => ({
-    id: entry.id,
-    status: entry.status,
-    conclusion: entry.conclusion,
-    source: entry.source,
-    date: entry.date,
-    hash: entry.hash,
-  }));
+export function ledgerJson(entries: readonly LessonEntry[]): LedgerJson {
+  return {
+    schemaVersion: 1,
+    entries: entries.map((entry) => ({
+      id: entry.id,
+      status: entry.status,
+      conclusion: entry.conclusion,
+      source: entry.source,
+      date: entry.date,
+      hash: entry.hash,
+    })),
+  };
 }
 
 /**
@@ -407,6 +427,7 @@ export interface LessonSuggestion {
 }
 
 export interface LessonSuggestJson {
+  schemaVersion: 1;
   entries: LessonSuggestion[];
   limit: number;
 }
@@ -518,12 +539,13 @@ export function renderLessonSuggestionLines(suggestion: LessonSuggestion): strin
   ];
 }
 
-/** `lesson suggest --json` 的固定对象：entries 与 limit。 */
+/** `lesson suggest --json` 的固定对象：schemaVersion、entries 与 limit。 */
 export function lessonSuggestJson(
   suggestions: readonly LessonSuggestion[],
   limit: number,
 ): LessonSuggestJson {
   return {
+    schemaVersion: 1,
     entries: suggestions.map((suggestion) => ({
       id: suggestion.id,
       conclusion: suggestion.conclusion,

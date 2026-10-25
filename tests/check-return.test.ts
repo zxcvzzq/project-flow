@@ -97,11 +97,13 @@ test('B10 --json 好夹具：stdout 只有一个可解析 JSON 对象，字段�
   assert.equal(result.stdout.trim().endsWith('}'), true);
 
   const data = JSON.parse(result.stdout) as {
+    schemaVersion: number;
     ok: boolean;
     summary: { errors: number; warnings: number };
     findings: unknown[];
   };
-  assert.deepEqual(Object.keys(data).sort(), ['findings', 'ok', 'summary']);
+  assert.deepEqual(Object.keys(data).sort(), ['findings', 'ok', 'schemaVersion', 'summary']);
+  assert.equal(data.schemaVersion, 1);
   assert.deepEqual(Object.keys(data.summary).sort(), ['errors', 'warnings']);
   assert.equal(data.ok, true);
   assert.equal(data.summary.errors, 0);
@@ -114,10 +116,12 @@ test('B10 --json 坏夹具：ok=false，findings 带 rule/severity/message/hint'
 
   assert.equal(result.status, 1);
   const data = JSON.parse(result.stdout) as {
+    schemaVersion: number;
     ok: boolean;
     summary: { errors: number; warnings: number };
     findings: Array<{ rule: string; severity: string; message: string; hint: string }>;
   };
+  assert.equal(data.schemaVersion, 1);
   assert.equal(data.ok, false);
   assert.equal(data.summary.errors, 1);
   assert.equal(data.findings.length, 1);

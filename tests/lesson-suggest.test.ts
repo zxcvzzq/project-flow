@@ -131,6 +131,7 @@ test('R1 路径命中：src/core/score.ts 命中 L-002，hit 含 src/core，scor
   const json = suggest(['--path=src/core/score.ts', `--dir=${dir}`, '--json']);
   assert.equal(json.status, 0);
   assert.deepEqual(jsonLines(json), {
+    schemaVersion: 1,
     entries: [
       {
         id: 'L-002',
@@ -166,7 +167,7 @@ test('R3 无命中：人类输出「无命中」；--json 输出空 entries 与 
   const json = suggest(['--tag=量子引力波', `--dir=${dir}`, '--json']);
   assert.equal(json.status, 0);
   assert.equal(json.stderr, '');
-  assert.deepEqual(jsonLines(json), { entries: [], limit: 3 });
+  assert.deepEqual(jsonLines(json), { schemaVersion: 1, entries: [], limit: 3 });
 
   const emptyLedger = projectWithLedger('');
   const emptyHuman = suggest(['--role=builder', `--dir=${emptyLedger.dir}`]);
@@ -221,6 +222,7 @@ test('R4 limit：默认 3、1/3 生效；坏 limit/无检索条件/未知参数�
 
   const jsonLimit = suggest(['--tag=失败', '--limit=1', `--dir=${dir}`, '--json']);
   assert.deepEqual(jsonLines(jsonLimit), {
+    schemaVersion: 1,
     entries: [
       {
         id: 'L-001',
@@ -267,7 +269,7 @@ test('R5 台账缺失：退出 0 提示；缺失 JSON 为空 entries', () => {
 
   const json = suggest(['--role=builder', `--dir=${dir}`, '--json']);
   assert.equal(json.status, 0);
-  assert.deepEqual(jsonLines(json), { entries: [], limit: 3 });
+  assert.deepEqual(jsonLines(json), { schemaVersion: 1, entries: [], limit: 3 });
 });
 
 test('R5 台账损坏：垃圾文本/坏编码/重复 ID/路径是目录均退出 2，无堆栈', () => {

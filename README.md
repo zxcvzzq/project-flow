@@ -60,16 +60,16 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索）、`handoff`、`gate`（报告绑定 HEAD）、`evidence`（310 条测试）
+- ✅ 十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索）、`handoff`、`gate`（报告绑定 HEAD）、`evidence`（326 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
 - ✅ P1（2026-10-25）：交接事实、门禁编排、证据归位；项目自己的 `gate.json` 已跑通
 - ✅ P0-d 评审修复：任务包单一模型、评分分母来自清单、门禁报告绑定 HEAD
 - ✅ P1 工具侧：证据覆盖率/版本哈希/原子写/显式启动包路径/git diff 对照/真实全流程
-- ✅ P2（部分）：经验检索（lesson suggest）；RV-11/13/15/18 契约与流程写入 DESIGN §17；ledger/多项目/插件暂缓
+- ✅ P2（部分）：经验检索（lesson suggest）；RV-11/13/18 契约与流程写入 DESIGN §17；**RV-15 JSON 契约 v1 已冻结**（schemaVersion/错误信封）；ledger/多项目/插件暂缓
 - ✅ 启动包 V4.5：角色卡 ×4、回执与证据规范、模板两栏；`docs/kit` 已同步到 `9c7d0d5`（82 文件，校验清单已重生成）
-- ⏳ 下一步：插件前冻结 JSON/错误契约（schemaVersion/错误 JSON/兼容策略）
+- ⏳ 下一步：真实项目 dogfood、启动包 v4.5 tag、安装态验证
 
 ## 经验闭环
 
