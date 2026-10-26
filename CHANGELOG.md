@@ -9,7 +9,7 @@
 - **恢复**：`npm run backup`（bundle + 工作区 tar + manifest）与 `npm run restore:drill`（临时目录恢复 + doctor/audit check），已实际演练。
 - **发布与流程**：CI（typecheck/test:coverage/docs/deps/build）、`.nvmrc`、`deps:check`、`docs:check`；版本升到 0.1.0，build 写 `dist/build-info.json`。
 - **测试与文档**：新增锁/台账/证据校验/安全/性能/D7 用例（371 条）；DESIGN 去掉易漂行数；新增 `docs/RUNBOOK.md`；doctor D7 检查最近门禁是否对应当前代码。
-- **DSH 集成**：MCP 14 个只读工具 + 4 个安全写工具（写操作先预览、`confirm` 后执行）；`skills/project-flow/SKILL.md` 流程说明上线；删除已停止的 `dsh-plugin/` 页面插件死代码。
+- **DSH 集成**：MCP 14 个只读工具 + 4 个安全写工具（写操作先预览、`confirm` 后执行）；`skills/project-flow/SKILL.md` 流程说明上线；删除已停止的 `dsh-plugin/` 页面插件死代码；skill 增加角色判定与独立复核规则：主会话只做 reviewer/orchestrator、不实现，所有实现派给子会话。
 
 ## 0.0.1 — 2026-10-24
 

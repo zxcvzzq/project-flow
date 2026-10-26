@@ -39,7 +39,7 @@
 
 ## Skill
 
-`skills/project-flow/SKILL.md` 告诉模型什么时候用这些工具、完整流程与安全边界。把 skill 目录接到 DSH 的 `dsh-skill-filesystem`：
+`skills/project-flow/SKILL.md` 告诉模型什么时候用这些工具、完整流程、角色边界（主会话只做 reviewer/orchestrator、不实现，实现交给子会话 builder/auditor/ops）与安全规则。把 skill 目录接到 DSH 的 `dsh-skill-filesystem`：
 
 ```yaml
 # ~/.dsh/cordis.patch.yml
