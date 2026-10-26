@@ -164,7 +164,7 @@ const LESSON_LIST_USAGE =
 const LESSON_PROMOTE_USAGE =
   '用法：flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]';
 const LESSON_SUGGEST_USAGE =
-  '用法：flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--dir=<项目目录>] [--json]（--role/--path/--tag 至少一个）';
+  '用法：flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--include-kit] [--dir=<项目目录>] [--json]（--role/--path/--tag 至少一个）';
 const LESSON_USAGE = `${LESSON_ADD_USAGE}\n${LESSON_LIST_USAGE}\n${LESSON_PROMOTE_USAGE}\n${LESSON_SUGGEST_USAGE}`;
 const HANDOFF_USAGE =
   '用法：flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]';
@@ -196,7 +196,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>]
   flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--json]
   flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]
-  flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--dir=<项目目录>] [--json]
+  flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--include-kit] [--dir=<项目目录>] [--json]
   flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]
   flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--dry-run] [--json]
   flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
@@ -249,8 +249,11 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             list 按 ID 升序输出；--json 输出 {schemaVersion:1,entries:[{id,status,conclusion,source,date,hash}]}。
             promote 生成 E1_EVIDENCED / GLOBAL / PROPOSED 提案；--out 已存在需 --force。
             suggest 按 role/path/tag 检索候选并输出命中原因；只读，不自动采用、不改台账与启动包。
+            --include-kit 同时检索 .flow.json 的 kit.path/06-通用经验/README.md 条目表，两库合并后统一 limit；
+            条目带 source=project|kit；通用库不可用时 stderr 警告且 JSON 带 kit 状态，不静默当无命中。
             --role/--path/--tag 至少一个；--limit 默认 3（正整数）；无命中退出 0 输出“无命中”。
-            --json 输出 {schemaVersion:1,entries:[{id,conclusion,scope,hit,score}],limit}；台账缺失视为空。
+            --json 默认输出 {schemaVersion:1,entries:[{id,conclusion,scope,hit,score}],limit}；台账缺失视为空。
+            --include-kit 时额外输出 includeKit、kit、warnings，entries 增加 source 字段（既有字段不变）。
             台账默认 <--dir>/docs/engineering/ledger/经验台账.md；--from/--ledger/--out 相对当前目录。
             退出 0（成功/无新增/无命中）/1（缺节、缺字段、重复、ID 不存在）/2（用法、读取、坏台账）。
   handoff   从 git 与项目文件取交接事实，生成 Markdown；判断与下一步只留标题、不写建议。
@@ -924,6 +927,7 @@ function runLessonSuggest(argv: string[]): number {
       path: { type: 'string' },
       tag: { type: 'string' },
       limit: { type: 'string' },
+      'include-kit': { type: 'boolean' },
       dir: { type: 'string' },
       json: { type: 'boolean' },
     },
@@ -953,11 +957,13 @@ function runLessonSuggest(argv: string[]): number {
     );
   }
 
+  const includeKit = values['include-kit'] === true;
   let result: ReturnType<typeof suggestLessons>;
   try {
     result = suggestLessons({
       query,
       limit,
+      ...(includeKit ? { includeKit: true } : {}),
       ...(values.dir !== undefined ? { dir: values.dir } : {}),
       cwd: process.cwd(),
     });
@@ -967,12 +973,16 @@ function runLessonSuggest(argv: string[]): number {
     return reportLessonInternalError(error);
   }
 
+  // 通用库不可用/未解析到条目等非致命状态只走 stderr，不污染 JSON stdout。
+  for (const warning of result.warnings) console.error(warning);
+
   // --json 优先：台账缺失/无命中都必须只输出合法 JSON，不混人类文案。
   if (values.json === true) {
     process.stdout.write(`${result.json}\n`);
     return 0;
   }
-  if (!result.exists) {
+  // 默认模式保持旧输出；--include-kit 时即使项目台账缺失也可能有通用条目。
+  if (!includeKit && !result.exists) {
     console.log(`台账为空（${result.ledgerPath} 不存在）`);
     return 0;
   }

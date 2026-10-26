@@ -142,6 +142,78 @@ test('B0 经验：rejected / added 有内容时列出', () => {
   assert.match(output, /### 本次新增[\s\S]*L-020：机器未覆盖/);
 });
 
+function taskWithExperience(experience: unknown): string {
+  const task = validTask();
+  task.experience = experience;
+  return JSON.stringify(task);
+}
+
+test('B0 经验：note 解析为检索记录，渲染在候选之前', () => {
+  const parsed = parseBriefTask(
+    taskWithExperience({ note: '项目库 lesson suggest 无命中；通用库命中 LESSON-GEN-013。' }),
+  );
+  assert.equal(parsed.experience?.note, '项目库 lesson suggest 无命中；通用库命中 LESSON-GEN-013。');
+  assert.equal(parsed.experience?.candidates, undefined);
+
+  const output = renderBrief(
+    parseBriefTask(
+      taskWithExperience({
+        note: '项目库 lesson suggest 无命中；通用库命中 LESSON-GEN-013。',
+        candidates: [
+          {
+            id: 'LESSON-GEN-013',
+            hit: 'kit/06-通用经验：门禁/CI',
+            rule: '守卫/门禁自身要能证明会红',
+            why: '缺失警告必须先证明能触发',
+            evidence: 'SRC-013',
+          },
+        ],
+      }),
+    ),
+  );
+
+  assert.match(output, /^### 检索记录$/m);
+  assert.ok(
+    output.indexOf('项目库 lesson suggest 无命中') < output.indexOf('### LESSON-GEN-013'),
+    '检索记录应先于候选出现',
+  );
+  assert.match(output, /- 规则：守卫\/门禁自身要能证明会红/);
+});
+
+test('B0 经验：只有 note 没有 candidates 时显示检索记录与“未注入候选”，不写“无命中”', () => {
+  const output = renderBrief(
+    parseBriefTask(taskWithExperience({ note: '项目库无命中；通用库无命中。', candidates: [] })),
+  );
+
+  assert.match(output, /^### 检索记录$/m);
+  assert.match(output, /项目库无命中；通用库无命中。/);
+  assert.match(output, /未注入候选/);
+  assert.doesNotMatch(output, /^无命中$/m);
+});
+
+test('B0 经验：note 为空/空白等同未提供，仍写“无命中”', () => {
+  for (const note of ['', '   ', '\n']) {
+    const output = renderBrief(
+      parseBriefTask(taskWithExperience({ note, candidates: [] })),
+    );
+    assert.match(output, /^## 经验\n\n无命中$/m, `note=${JSON.stringify(note)}`);
+    assert.doesNotMatch(output, /检索记录/);
+  }
+
+  const minimal: BriefTaskPackage = {
+    id: 'T-1',
+    role: 'auditor',
+    objective: '无经验',
+    criteria: [{ id: 'A1' }],
+  };
+  assert.match(renderBrief(minimal), /^## 经验\n\n无命中$/m);
+});
+
+test('B0 经验：note 类型不对时点名字段', () => {
+  expectParseError({ ...validTask(), experience: { note: 1 } }, /experience\.note/);
+  expectParseError({ ...validTask(), experience: { note: ['x'] } }, /experience\.note/);
+});
+
 test('B0 角色卡：整段原样引用，标题带路径', () => {
   const task = parseValid();
   const card = fixture('role-card.md');

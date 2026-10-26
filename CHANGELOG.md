@@ -3,6 +3,11 @@
 ## 未发布
 
 - **`gate --dry-run`**：`flow gate --dry-run` 只读 `gate.json` 并预览将执行的步骤（id/name/command/timeoutMs），不执行命令、不写 `gate-latest.json`、不追加 `runs.jsonl`；`--dry-run --json` 输出 `{schemaVersion:1, dryRun:true, configPath, reportPath, steps:[{id,name,command,timeoutMs}]}`；非法配置仍退出 2（与正常执行共用解析路径），不带 `--dry-run` 的行为不变。README / DESIGN / RUNBOOK / skill 同步。
+- **经验回路工具化**：
+  - `lesson suggest --include-kit` 同时检索项目台账与 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=project|kit`，两库候选按分数合并（同分项目优先）、按 `source:id` 去重、`--limit` 合并后生效；通用库未配置/目录/README 缺失/解析不到条目时 stderr 警告、`--json` 追加 `includeKit/kit/warnings`（默认模式与既有 JSON 字段不变）。
+  - 任务包 `experience` 新增可选 `note` 记录“项目库/通用库检索结论”；`brief` 在 `## 经验` 先渲染 `### 检索记录` 再列候选，无 candidates 但有 note 时写“未注入候选”而不是“无命中”。
+  - `check-return` 在任务包 `experience` 记录为空（`candidates`/`rejected`/`added` 都缺失或空数组、`note` 缺失或空白）时，于 stderr 末尾追加一条 warning；任一字段非空即算查过库（候选全被 rejected 也算），不是 error、不改 findings/summary、退出码不变。
+  - 测试 392 条；README / DESIGN / RUNBOOK / SKILL / AGENTS 同步。
 
 ## 0.1.0 — 2026-10-26
 
@@ -13,7 +18,7 @@
 - **恢复**：`npm run backup`（bundle + 工作区 tar + manifest）与 `npm run restore:drill`（临时目录恢复 + doctor/audit check），已实际演练。
 - **发布与流程**：CI（typecheck/test:coverage/docs/deps/build）、`.nvmrc`、`deps:check`、`docs:check`；版本升到 0.1.0，build 写 `dist/build-info.json`。
 - **测试与文档**：新增锁/台账/证据校验/安全/性能/D7 用例（371 条）；DESIGN 去掉易漂行数；新增 `docs/RUNBOOK.md`；doctor D7 检查最近门禁是否对应当前代码。
-- **DSH 集成**：MCP 14 个只读工具 + 4 个安全写工具（写操作先预览、`confirm` 后执行）；`skills/project-flow/SKILL.md` 流程说明上线；删除已停止的 `dsh-plugin/` 页面插件死代码；skill 增加角色判定与独立复核规则：主会话只做 reviewer/orchestrator、不实现，所有实现派给子会话。
+- **DSH 集成**：MCP 14 个只读工具 + 4 个安全写工具（写操作先预览、`confirm` 后执行）；`skills/project-flow/SKILL.md` 流程说明上线；删除已停止的 `dsh-plugin/` 页面插件死代码；skill 增加角色判定与独立复核规则：主会话只做 reviewer/orchestrator、不实现，所有实现派给子会话；补四步经验回路（主会话给候选、子会话采用/提出、主会话复核记录）。
 
 ## 0.0.1 — 2026-10-24
 

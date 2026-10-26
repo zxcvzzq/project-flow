@@ -3,11 +3,15 @@ import assert from 'node:assert/strict';
 import {
   findLedgerDefect,
   lessonSuggestJson,
+  mergeLessonSuggestions,
+  parseKitExperienceTable,
   parseLedger,
+  rankKitSuggestions,
   rankLessonSuggestions,
   renderLessonSuggestionLines,
   suggestQueryWords,
 } from '../src/core/lesson.ts';
+import type { LessonSuggestion } from '../src/core/lesson.ts';
 
 function ledgerText(blocks: readonly string[]): string {
   return ['# 项目经验台账', '', ...blocks].join('\n');
@@ -195,4 +199,155 @@ test('S-C6 台账可用性：正常/仅标题/空白可用；垃圾文本/重复
   assert.match(findLedgerDefect(duplicate) ?? '', /重复/);
 
   assert.match(findLedgerDefect('# 项目经验台账\n\n\0\n') ?? '', /NUL/);
+});
+
+const KIT_TABLE = [
+  '# 启动包通用经验',
+  '',
+  '说明文字不参与解析。',
+  '',
+  '| ID | 主题 | 使用时机 | 成熟度 / 作用域 |',
+  '|---|---|---|---|',
+  '| LESSON-GEN-001 | 测试先证明命中目标，再验证正反路径 | 路由、配置、协议、权限和边界测试 | E1 / GLOBAL |',
+  '| LESSON-GEN-006 | 派生文档与生成物要从单一来源确定性刷新 | Schema、覆盖率、权限/API 清单等变化 | E1 / GLOBAL |',
+  '| bad-id | 坏行应忽略 | 无关 | E1 / GLOBAL |',
+  '| LESSON-GEN-013 | 无使用时机 | | E1 / GLOBAL |',
+  '| LESSON-GEN-006 | 重复 ID 只留第一行 | 重复 | E1 / GLOBAL |',
+  '| not-a-row |',
+  '',
+].join('\n');
+
+test('S-C7 kit 条目表：只认 LESSON-GEN 行；表头/坏行/重复 ID 忽略；去空白', () => {
+  const entries = parseKitExperienceTable(KIT_TABLE);
+
+  assert.deepEqual(
+    entries.map((entry) => [entry.id, entry.order]),
+    [
+      ['LESSON-GEN-001', 1],
+      ['LESSON-GEN-006', 2],
+      ['LESSON-GEN-013', 3],
+    ],
+  );
+  assert.equal(entries[1]?.topic, '派生文档与生成物要从单一来源确定性刷新');
+  assert.equal(entries[1]?.timing, 'Schema、覆盖率、权限/API 清单等变化');
+  assert.equal(entries[1]?.maturity, 'E1 / GLOBAL');
+  assert.equal(entries[2]?.timing, '');
+  assert.deepEqual(parseKitExperienceTable(''), []);
+  assert.deepEqual(parseKitExperienceTable('# 空 README\n\n无条目。\n'), []);
+});
+
+test('S-C8 kit 检索：主题/使用时机/作用域/ID 都可命中；hit 标来源；同分按行序', () => {
+  const entries = parseKitExperienceTable(KIT_TABLE);
+
+  const byId = rankKitSuggestions(entries, { tag: 'LESSON-GEN-006' }, 3);
+  assert.deepEqual(
+    [byId[0]?.id, byId[0]?.score, byId[0]?.source],
+    ['LESSON-GEN-006', 1, 'kit'],
+  );
+  assert.equal(byId[0]?.hit, 'kit/06-通用经验；标签 lesson-gen-006');
+  assert.equal(byId[0]?.conclusion, '派生文档与生成物要从单一来源确定性刷新');
+  assert.match(byId[0]?.scope ?? '', /E1 \/ GLOBAL；使用时机：Schema/);
+
+  const tag = rankKitSuggestions(entries, { tag: '文档 单一来源' }, 3);
+  assert.deepEqual(
+    tag.map((item) => [item.id, item.score]),
+    [['LESSON-GEN-006', 2]],
+    '同词只计 1 分，两个不同词计 2 分',
+  );
+  assert.equal(tag[0]?.hit, 'kit/06-通用经验；标签 文档、单一来源');
+
+  const role = rankKitSuggestions(entries, { role: 'GLOBAL' }, 3);
+  assert.equal(role.length, 3, '作用域字段参与检索');
+  assert.equal(rankKitSuggestions(entries, { tag: '量子引力波' }, 3).length, 0);
+});
+
+test('S-C9 合并：分数降序、同分项目优先、按 source:id 去重、统一 limit', () => {
+  const project = rankLessonSuggestions(
+    parseLedger(
+      ledgerText([
+        entryBlock('L-001', '文档单源', {
+          trigger: '文档生成',
+          conclusion: '文档只维护一个权威输入',
+          scope: '文档',
+        }),
+        entryBlock('L-002', '另一条', { trigger: '无关', conclusion: '无关', scope: '无关' }),
+      ]),
+    ),
+    { tag: '文档' },
+    3,
+  );
+  const kit = rankKitSuggestions(
+    parseKitExperienceTable(KIT_TABLE),
+    { tag: '文档 单一来源' },
+    3,
+  );
+
+  const merged = mergeLessonSuggestions(project, kit, 3);
+  assert.deepEqual(
+    merged.map((item) => [item.id, item.source, item.score]),
+    [
+      ['LESSON-GEN-006', 'kit', 2],
+      ['L-001', 'project', 1],
+    ],
+  );
+
+  // 同分（都只命中“文档”）时项目优先。
+  const tieKit = rankKitSuggestions(parseKitExperienceTable(KIT_TABLE), { tag: '文档' }, 3);
+  const tie = mergeLessonSuggestions(project, tieKit, 3);
+  assert.deepEqual(tie.map((item) => item.source), ['project', 'kit']);
+
+  // limit 在合并后统一生效。
+  assert.equal(mergeLessonSuggestions(project, kit, 1).length, 1);
+
+  // source:id 去重：同一来源重复出现只留一条；项目/通用同号不算重复。
+  const duplicate: LessonSuggestion = { id: 'L-001', conclusion: 'x', scope: 'x', hit: 'x', score: 1 };
+  const deduped = mergeLessonSuggestions([duplicate, duplicate], [], 5);
+  assert.equal(deduped.length, 1);
+  const crossSource = mergeLessonSuggestions(
+    [duplicate],
+    [{ ...duplicate, source: 'kit' }],
+    5,
+  );
+  assert.deepEqual(crossSource.map((item) => item.source), ['project', 'kit']);
+});
+
+test('S-C10 JSON 契约：默认模式字段不变；include-kit 只增字段', () => {
+  const projectSuggestion: LessonSuggestion = {
+    id: 'L-001',
+    conclusion: '文档单源',
+    scope: '文档',
+    hit: '标签 文档',
+    score: 1,
+  };
+  const kitSuggestion: LessonSuggestion = {
+    id: 'LESSON-GEN-006',
+    conclusion: '派生文档单一来源',
+    scope: 'E1 / GLOBAL',
+    hit: 'kit/06-通用经验；标签 文档',
+    score: 1,
+    source: 'kit',
+  };
+
+  assert.deepEqual(lessonSuggestJson([projectSuggestion], 3), {
+    schemaVersion: 1,
+    entries: [projectSuggestion],
+    limit: 3,
+  });
+
+  const merged = mergeLessonSuggestions([projectSuggestion], [kitSuggestion], 3);
+  const withMeta = lessonSuggestJson(merged, 3, {
+    kit: { state: 'ok', path: '/kit/06-通用经验', readme: '/kit/06-通用经验/README.md', entries: 1 },
+    warnings: ['警告：示例'],
+  });
+  assert.equal(withMeta.includeKit, true);
+  assert.equal(withMeta.kit?.state, 'ok');
+  assert.deepEqual(withMeta.warnings, ['警告：示例']);
+  assert.deepEqual(merged.map((item) => item.source), ['project', 'kit']);
+  assert.equal(withMeta.entries[1]?.source, 'kit');
+
+  const withoutWarnings = lessonSuggestJson([], 1, {
+    kit: { state: 'unavailable', entries: 0, reason: '未配置' },
+  });
+  assert.equal(withoutWarnings.warnings, undefined);
+  assert.equal(withoutWarnings.kit?.state, 'unavailable');
 });

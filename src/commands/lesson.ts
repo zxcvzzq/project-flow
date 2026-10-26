@@ -9,17 +9,12 @@
  * 失败不留下半条；`finally` 释放锁。
  */
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { writeFileAtomic } from '../core/atomic.ts';
 import { withLock, LockError } from '../core/lock.ts';
+import { ConfigError, loadFlowConfig } from '../core/config.ts';
 import { FrontMatterError } from '../core/frontmatter.ts';
 import {
   LessonConflictError,
@@ -29,9 +24,12 @@ import {
   findLedgerDefect,
   ledgerJson,
   lessonSuggestJson,
+  mergeLessonSuggestions,
   nextLessonId,
+  parseKitExperienceTable,
   parseLedger,
   parseLessonReceipt,
+  rankKitSuggestions,
   rankLessonSuggestions,
   renderLedgerLine,
   renderLessonEntry,
@@ -40,7 +38,9 @@ import {
   sortLedgerEntries,
 } from '../core/lesson.ts';
 import type {
+  KitLessonEntry,
   LessonEntry,
+  LessonSuggestKitStatus,
   LessonSuggestQuery,
   LessonSuggestion,
 } from '../core/lesson.ts';
@@ -371,6 +371,8 @@ export interface SuggestLessonsOptions extends LedgerOptions {
   query: LessonSuggestQuery;
   /** 正整数，由 CLI 校验。 */
   limit: number;
+  /** `--include-kit`：同时检索 `.flow.json` 的 `kit.path/06-通用经验`；默认 false。 */
+  includeKit?: boolean;
 }
 
 export interface SuggestLessonsResult {
@@ -383,44 +385,154 @@ export interface SuggestLessonsResult {
   /** `--json` 的 JSON 文本（单行，无缩进）。 */
   json: string;
   limit: number;
+  /** 非致命警告（含 `--include-kit` 时的通用库状态）；由 CLI 写 stderr。 */
+  warnings: string[];
+  /** 仅 `--include-kit` 时存在。 */
+  kit?: LessonSuggestKitStatus;
+}
+
+interface KitExperienceRead {
+  status: LessonSuggestKitStatus;
+  entries: KitLessonEntry[];
+}
+
+function unavailableKit(reason: string): KitExperienceRead {
+  return { status: { state: 'unavailable', entries: 0, reason }, entries: [] };
+}
+
+/**
+ * 只读读取启动包通用经验：`.flow.json` → `kit.path/06-通用经验/README.md`。
+ *
+ * 配置缺失/不可读、目录或 README 缺失都返回 `state=unavailable` 与原因，
+ * 由调用方转成可见警告；不抛错、不创建文件、不写启动包。
+ */
+function readKitExperience(projectDir: string): KitExperienceRead {
+  const configPath = join(projectDir, '.flow.json');
+  let kitPath: string;
+  try {
+    kitPath = loadFlowConfig(projectDir).kit.path;
+  } catch (error) {
+    const reason = error instanceof ConfigError ? error.message : String(error);
+    return unavailableKit(`无法读取 ${configPath}：${reason}`);
+  }
+
+  const kitRoot = isAbsolute(kitPath) ? kitPath : resolve(projectDir, kitPath);
+  const kitDir = join(kitRoot, '06-通用经验');
+  const readme = join(kitDir, 'README.md');
+
+  let dirStats: Stats;
+  try {
+    dirStats = statSync(kitDir);
+  } catch {
+    return unavailableKit(`启动包通用经验目录不存在：${kitDir}`);
+  }
+  if (!dirStats.isDirectory()) {
+    return unavailableKit(`启动包通用经验路径不是目录：${kitDir}`);
+  }
+
+  let readmeStats: Stats;
+  try {
+    readmeStats = statSync(readme);
+  } catch {
+    return unavailableKit(`启动包通用经验 README 不存在：${readme}`);
+  }
+  if (!readmeStats.isFile()) {
+    return unavailableKit(`启动包通用经验 README 不是普通文件：${readme}`);
+  }
+
+  let text: string;
+  try {
+    text = readFileSync(readme, 'utf8');
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return unavailableKit(`读取启动包通用经验 README 失败${code === undefined ? '' : `（${code}）`}：${readme}`);
+  }
+
+  const entries = parseKitExperienceTable(text);
+  return {
+    status: { state: 'ok', path: kitDir, readme, entries: entries.length },
+    entries,
+  };
 }
 
 /**
  * 只读检索：读台账 → 检查损坏 → 按条件排名 → 取前 limit。
- * 不采用经验、不改台账、不写启动包；台账缺失不是错误（exit 0）。
+ * `--include-kit` 时再读启动包 `06-通用经验`，两库合并后统一按 limit 截断。
+ * 不采用经验、不改台账、不写启动包；台账/通用库缺失不是错误（exit 0），
+ * 但通用库不可用必须给可见警告，不能静默当“无命中”。
  */
 export function suggestLessons(options: SuggestLessonsOptions): SuggestLessonsResult {
   const ledgerAbsolute = resolveLedgerPath(options);
   const existing = readLedgerTextStrict(ledgerAbsolute);
-  if (existing === undefined) {
-    const suggestions: LessonSuggestion[] = [];
+
+  let projectEntries: LessonEntry[] = [];
+  if (existing !== undefined) {
+    const defect = findLedgerDefect(existing);
+    if (defect !== undefined) {
+      throw new LessonInputError(
+        `台账损坏：${defect}`,
+        '人工修复台账后重试；suggest 只读，不改台账。',
+        ledgerAbsolute,
+      );
+    }
+    projectEntries = parseLedger(existing);
+  }
+
+  const projectSuggestions = rankLessonSuggestions(
+    projectEntries,
+    options.query,
+    options.limit,
+  );
+
+  if (options.includeKit !== true) {
     return {
       ledgerPath: ledgerAbsolute,
-      exists: false,
-      suggestions,
-      lines: [],
-      json: JSON.stringify(lessonSuggestJson(suggestions, options.limit)),
+      exists: existing !== undefined,
+      suggestions: projectSuggestions,
+      lines: projectSuggestions.flatMap((suggestion) => renderLessonSuggestionLines(suggestion)),
+      json: JSON.stringify(lessonSuggestJson(projectSuggestions, options.limit)),
       limit: options.limit,
+      warnings: [],
     };
   }
 
-  const defect = findLedgerDefect(existing);
-  if (defect !== undefined) {
-    throw new LessonInputError(
-      `台账损坏：${defect}`,
-      '人工修复台账后重试；suggest 只读，不改台账。',
-      ledgerAbsolute,
+  const warnings: string[] = [];
+  if (existing === undefined) {
+    warnings.push(`警告：项目台账不存在（${ledgerAbsolute}）；本次只检索启动包通用经验。`);
+  }
+
+  const projectDir = resolveFrom(options.cwd, options.dir ?? '.');
+  const kit = readKitExperience(projectDir);
+  if (kit.status.state === 'unavailable') {
+    warnings.push(
+      `警告：未检索启动包通用经验（${kit.status.reason ?? '原因未知'}）；项目台账结果仍返回。`,
+    );
+  } else if (kit.entries.length === 0) {
+    warnings.push(
+      `警告：启动包 06-通用经验/README.md 未解析到条目（${kit.status.readme ?? ''}）；项目台账结果仍返回。`,
     );
   }
 
-  const suggestions = rankLessonSuggestions(parseLedger(existing), options.query, options.limit);
+  const kitSuggestions = rankKitSuggestions(kit.entries, options.query, options.limit);
+  const suggestions = mergeLessonSuggestions(
+    projectSuggestions,
+    kitSuggestions,
+    options.limit,
+  );
   return {
     ledgerPath: ledgerAbsolute,
-    exists: true,
+    exists: existing !== undefined,
     suggestions,
     lines: suggestions.flatMap((suggestion) => renderLessonSuggestionLines(suggestion)),
-    json: JSON.stringify(lessonSuggestJson(suggestions, options.limit)),
+    json: JSON.stringify(
+      lessonSuggestJson(suggestions, options.limit, {
+        kit: kit.status,
+        warnings,
+      }),
+    ),
     limit: options.limit,
+    warnings,
+    kit: kit.status,
   };
 }
 

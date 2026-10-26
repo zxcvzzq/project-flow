@@ -68,6 +68,8 @@ export interface BriefExperienceAddition {
 }
 
 export interface BriefExperience {
+  /** 项目库/通用库检索结论；有 note 时任务书先展示检索记录，再展示候选。 */
+  note?: string;
   candidates?: BriefExperienceCandidate[];
   rejected?: BriefExperienceRejection[];
   added?: BriefExperienceAddition[];
@@ -254,6 +256,9 @@ function parseAddition(value: unknown, field: string): BriefExperienceAddition {
 function parseExperience(value: unknown): BriefExperience {
   const record = requireObject(value, 'experience');
   const experience: BriefExperience = {};
+
+  const note = optionalStringField(record, 'note', 'experience.note');
+  if (note !== undefined) experience.note = note;
 
   if (has(record, 'candidates')) {
     if (!Array.isArray(record.candidates)) {
@@ -508,14 +513,25 @@ function renderSelfCheck(): string {
 }
 
 function renderExperience(task: BriefTaskPackage): string {
+  const note = definedText(task.experience?.note);
   const candidates = task.experience?.candidates ?? [];
   const rejected = task.experience?.rejected ?? [];
   const added = task.experience?.added ?? [];
   const lines = ['## 经验', ''];
 
+  // 检索记录在前：先说明查过哪些库、结论是什么，再列候选/未采用。
+  if (note !== undefined) {
+    lines.push('### 检索记录', '', note);
+  }
+
   if (candidates.length === 0) {
-    lines.push('无命中');
+    if (note === undefined) {
+      lines.push('无命中');
+    } else {
+      lines.push('', '未注入候选。');
+    }
   } else {
+    if (note !== undefined) lines.push('');
     candidates.slice(0, MAX_EXPERIENCE_CANDIDATES).forEach((candidate, index) => {
       if (index > 0) lines.push('');
       const id = definedText(candidate.id) ?? `候选 ${index + 1}`;

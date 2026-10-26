@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -408,4 +408,96 @@ test('帮助文本列出 check-return，注明 10 条规则、CR-11/CR-12，以�
   assert.match(result.stdout, /CR-03/);
   assert.match(result.stdout, /CR-10/);
   assert.match(result.stdout, /留给人抽样/);
+});
+
+const GOOD_RECEIPT = join(FIXTURES, 'good', 'receipt.md');
+
+/** 以好夹具任务包为底，覆盖 experience 后写临时 task.json。 */
+function tempTask(overrides: Record<string, unknown> = {}): string {
+  const base = JSON.parse(
+    readFileSync(join(FIXTURES, 'good', 'task.json'), 'utf8'),
+  ) as Record<string, unknown>;
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-exp-'));
+  const task = join(dir, 'task.json');
+  writeFileSync(task, JSON.stringify({ ...base, ...overrides }), 'utf8');
+  return task;
+}
+
+test('E3 任务包没有 experience 记录：stderr 追加 warning，退出码与 findings/summary 不变', () => {
+  const task = tempTask();
+
+  const human = run(['check-return', `--task=${task}`, `--receipt=${GOOD_RECEIPT}`]);
+  assert.equal(human.status, 0, human.stdout + human.stderr);
+  assert.match(human.stderr, /警告：任务包没有 experience 记录/);
+  assert.match(human.stderr, /candidates\/rejected\/added\/note/);
+  assert.match(human.stderr, /lesson suggest/);
+  assert.match(human.stdout, /errors=0 warnings=0/);
+  assert.deepEqual(
+    human.stdout
+      .split('\n')
+      .filter((line) => /^\[(error|warning)\]/.test(line)),
+    [],
+    'warning 不混进 findings 行，findings/summary 语义不变',
+  );
+
+  const json = run(['check-return', `--task=${task}`, `--receipt=${GOOD_RECEIPT}`, '--json']);
+  assert.equal(json.status, 0, json.stdout + json.stderr);
+  assert.match(json.stderr, /警告：任务包没有 experience 记录/);
+  const data = JSON.parse(json.stdout) as {
+    ok: boolean;
+    summary: { errors: number; warnings: number };
+    findings: unknown[];
+  };
+  assert.equal(data.ok, true);
+  assert.deepEqual(data.summary, { errors: 0, warnings: 0 });
+  assert.deepEqual(data.findings, []);
+});
+
+test('E3 有任意记录（candidates/rejected/added/note）时不 warning；空数组/空白 note 视为缺失', () => {
+  const cases: Array<{ name: string; overrides: Record<string, unknown>; warn: boolean }> = [
+    { name: '有 candidates', overrides: { experience: { candidates: [{ id: 'L-001' }] } }, warn: false },
+    {
+      name: 'candidates 非空 + note',
+      overrides: { experience: { candidates: [{ id: 'L-001' }], note: '项目库无命中' } },
+      warn: false,
+    },
+    { name: '只有 note', overrides: { experience: { note: '项目库无命中；通用库无命中' } }, warn: false },
+    {
+      name: '只有 rejected（候选全部被否也算查过库）',
+      overrides: { experience: { rejected: [{ id: 'L-007', reason: '误命中' }] } },
+      warn: false,
+    },
+    {
+      name: '只有 added',
+      overrides: { experience: { added: [{ id: 'L-020', reason: '机器未覆盖' }] } },
+      warn: false,
+    },
+    { name: 'candidates 空数组', overrides: { experience: { candidates: [] } }, warn: true },
+    {
+      name: 'candidates 空数组 + 空白 note',
+      overrides: { experience: { candidates: [], note: '   ' } },
+      warn: true,
+    },
+    {
+      name: 'rejected/added 为空数组 + 空白 note',
+      overrides: { experience: { rejected: [], added: [], note: '' } },
+      warn: true,
+    },
+    { name: 'experience 不是对象', overrides: { experience: [] }, warn: true },
+  ];
+
+  for (const item of cases) {
+    const result = run([
+      'check-return',
+      `--task=${tempTask(item.overrides)}`,
+      `--receipt=${GOOD_RECEIPT}`,
+    ]);
+    assert.equal(result.status, 0, `${item.name}：${result.stderr}`);
+    if (item.warn) {
+      assert.match(result.stderr, /警告：任务包没有 experience 记录/, item.name);
+      assert.match(result.stderr, /candidates\/rejected\/added\/note/, item.name);
+    } else {
+      assert.doesNotMatch(result.stderr, /任务包没有 experience 记录/, item.name);
+    }
+  }
 });

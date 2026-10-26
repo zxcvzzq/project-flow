@@ -352,4 +352,213 @@ test('帮助文本：包含 lesson suggest 用法', () => {
   assert.equal(result.status, 0);
   assert.match(result.stdout, /flow lesson suggest \[--role=/);
   assert.match(result.stdout, /--role\/--path\/--tag 至少一个/);
+  assert.match(result.stdout, /--include-kit/);
+});
+
+/** 通用库夹具：README 条目表（ID/主题/使用时机/成熟度/作用域）。 */
+const KIT_README = [
+  '# 启动包通用经验',
+  '',
+  '## 条目',
+  '',
+  '| ID | 主题 | 使用时机 | 成熟度 / 作用域 |',
+  '|---|---|---|---|',
+  '| LESSON-GEN-001 | 测试先证明命中目标，再验证正反路径 | 路由、配置、协议、权限和边界测试 | E1 / GLOBAL |',
+  '| LESSON-GEN-006 | 派生文档与生成物要从单一来源确定性刷新 | Schema、覆盖率、权限/API 清单等变化 | E1 / GLOBAL |',
+  '| LESSON-GEN-013 | 守卫/门禁自身要能证明会红，并防缓存假绿 | 新增 CI 步骤、静态守卫、类型检查 | E1 / GLOBAL |',
+  '',
+].join('\n');
+
+const KIT_PROJECT_LEDGER = [
+  '# 项目经验台账',
+  '',
+  '## L-001 · 派生文档只维护一个权威输入',
+  '- 状态：CANDIDATE',
+  '- 来源：docs/engineering/tasks/交付-A.md @ f807d5d',
+  '- 收录日期：2026-10-20',
+  '- 触发信号：文档生成与刷新',
+  '- 一句话结论：派生文档只维护一个权威输入，不双写两套结论',
+  '- 证据：docs/DESIGN.md',
+  '- 适用范围：文档生成',
+  '- 失效条件：文档不再由脚本生成',
+  '- 复核日期：2026-10-20',
+  '- 内容哈希：aaaaaaaaaaaa',
+  '',
+].join('\n');
+
+function writeLedger(dir: string, text: string): void {
+  const path = join(dir, DEFAULT_LEDGER);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text, 'utf8');
+}
+
+function writeFlowConfig(dir: string, kitPath: string): void {
+  writeFileSync(
+    join(dir, '.flow.json'),
+    JSON.stringify({ project: 'suggest-test', kit: { path: kitPath, version: 'v4.5' } }),
+    'utf8',
+  );
+}
+
+/** 临时项目 + 临时启动包：项目台账一条，通用库三条。 */
+function kitProject(): { dir: string; kitRoot: string; readme: string } {
+  const dir = tempDir('flow-suggest-two-');
+  writeLedger(dir, KIT_PROJECT_LEDGER);
+
+  const kitRoot = tempDir('flow-suggest-kit-');
+  const kitDir = join(kitRoot, '06-通用经验');
+  mkdirSync(kitDir, { recursive: true });
+  const readme = join(kitDir, 'README.md');
+  writeFileSync(readme, KIT_README, 'utf8');
+  writeFlowConfig(dir, kitRoot);
+  return { dir, kitRoot, readme };
+}
+
+interface SuggestEntryJson {
+  id: string;
+  conclusion: string;
+  scope: string;
+  hit: string;
+  score: number;
+  source?: string;
+}
+
+interface SuggestJson {
+  schemaVersion: number;
+  entries: SuggestEntryJson[];
+  limit: number;
+  includeKit?: boolean;
+  kit?: { state: string; entries: number; path?: string; readme?: string; reason?: string };
+  warnings?: string[];
+}
+
+test('E1 --include-kit：两库合并、source 区分、limit 合并后生效', () => {
+  const { dir, kitRoot, readme } = kitProject();
+
+  const tagged = suggest(['--tag=文档', '--include-kit', `--dir=${dir}`, '--json']);
+  assert.equal(tagged.status, 0);
+  assert.equal(tagged.stderr, '', 'kit 可用时不应有警告');
+  const data = jsonLines(tagged) as SuggestJson;
+  assert.equal(data.schemaVersion, 1);
+  assert.equal(data.limit, 3);
+  assert.equal(data.includeKit, true);
+  assert.deepEqual(data.entries.map((entry) => [entry.id, entry.source]), [
+    ['L-001', 'project'],
+    ['LESSON-GEN-006', 'kit'],
+  ]);
+  assert.equal(data.kit?.state, 'ok');
+  assert.equal(data.kit?.entries, 3);
+  assert.equal(data.kit?.path, join(kitRoot, '06-通用经验'));
+  assert.equal(data.kit?.readme, readme);
+  assert.match(
+    data.entries[1]?.hit ?? '',
+    /^kit\/06-通用经验；标签 文档$/,
+    '通用经验命中原因必须标出来源与查询词',
+  );
+
+  // 分数优先：通用条命中两个词，项目条只命中一个；limit=1 时只留通用条。
+  const limited = suggest([
+    '--tag=文档 单一来源',
+    '--include-kit',
+    '--limit=1',
+    `--dir=${dir}`,
+    '--json',
+  ]);
+  assert.equal(limited.status, 0);
+  const limitedData = jsonLines(limited) as SuggestJson;
+  assert.equal(limitedData.entries.length, 1);
+  assert.deepEqual(
+    [limitedData.entries[0]?.id, limitedData.entries[0]?.source, limitedData.entries[0]?.score],
+    ['LESSON-GEN-006', 'kit', 2],
+  );
+
+  // 同分时项目条在前，保证确定性。
+  const tie = jsonLines(suggest(['--tag=文档', '--include-kit', `--dir=${dir}`, '--json'])) as SuggestJson;
+  assert.deepEqual(tie.entries.map((entry) => entry.id), ['L-001', 'LESSON-GEN-006']);
+});
+
+test('E1 --include-kit 人类输出：命中原因标出来源，默认行为不变', () => {
+  const { dir } = kitProject();
+
+  const kitOnly = suggest(['--tag=文档 单一来源', '--include-kit', '--limit=1', `--dir=${dir}`]);
+  assert.equal(kitOnly.status, 0);
+  assert.equal(kitOnly.stderr, '');
+  assert.deepEqual(kitOnly.stdout.trimEnd().split('\n'), [
+    'LESSON-GEN-006  分数 2  派生文档与生成物要从单一来源确定性刷新',
+    '  命中：kit/06-通用经验；标签 文档、单一来源',
+  ]);
+
+  // 不带 --include-kit：只查项目库，输出与旧契约逐字一致（无 source 字段）。
+  const legacy = suggest(['--tag=文档', `--dir=${dir}`, '--json']);
+  assert.equal(legacy.status, 0);
+  const legacyData = jsonLines(legacy) as SuggestJson;
+  assert.deepEqual(Object.keys(legacyData).sort(), ['entries', 'limit', 'schemaVersion']);
+  assert.deepEqual(Object.keys(legacyData.entries[0] ?? {}).sort(), [
+    'conclusion',
+    'hit',
+    'id',
+    'scope',
+    'score',
+  ]);
+});
+
+test('E1 kit 未配置/目录/README 缺失：警告可见，项目结果仍返回且 exit 0', () => {
+  const noConfig = projectWithLedger();
+  const noConfigResult = suggest(['--tag=静默', '--include-kit', `--dir=${noConfig.dir}`]);
+  assert.equal(noConfigResult.status, 0);
+  assert.match(noConfigResult.stdout, /L-002/);
+  assert.match(noConfigResult.stderr, /警告：.*\.flow\.json/);
+  const noConfigJson = suggest(['--tag=静默', '--include-kit', `--dir=${noConfig.dir}`, '--json']);
+  const noConfigData = jsonLines(noConfigJson) as SuggestJson;
+  assert.equal(noConfigData.kit?.state, 'unavailable');
+  assert.match(noConfigData.kit?.reason ?? '', /\.flow\.json/);
+  assert.match((noConfigData.warnings ?? []).join('\n'), /通用经验/);
+
+  const noDir = projectWithLedger();
+  writeFlowConfig(noDir.dir, join(noDir.dir, 'no-such-kit'));
+  const noDirResult = suggest(['--tag=静默', '--include-kit', `--dir=${noDir.dir}`]);
+  assert.equal(noDirResult.status, 0);
+  assert.match(noDirResult.stdout, /L-002/);
+  assert.match(noDirResult.stderr, /通用经验目录不存在/);
+
+  const noReadme = projectWithLedger();
+  const kitRoot = tempDir('flow-suggest-kit-');
+  mkdirSync(join(kitRoot, '06-通用经验'), { recursive: true });
+  writeFlowConfig(noReadme.dir, kitRoot);
+  const noReadmeResult = suggest(['--tag=静默', '--include-kit', `--dir=${noReadme.dir}`]);
+  assert.equal(noReadmeResult.status, 0);
+  assert.match(noReadmeResult.stdout, /L-002/);
+  assert.match(noReadmeResult.stderr, /README 不存在/);
+
+  const emptyTable = projectWithLedger();
+  const emptyKit = tempDir('flow-suggest-kit-');
+  const emptyDir = join(emptyKit, '06-通用经验');
+  mkdirSync(emptyDir, { recursive: true });
+  writeFileSync(join(emptyDir, 'README.md'), '# 启动包通用经验\n\n## 条目\n', 'utf8');
+  writeFlowConfig(emptyTable.dir, emptyKit);
+  const emptyResult = suggest(['--tag=静默', '--include-kit', `--dir=${emptyTable.dir}`]);
+  assert.equal(emptyResult.status, 0);
+  assert.match(emptyResult.stdout, /L-002/);
+  assert.match(emptyResult.stderr, /未解析到条目/);
+  const emptyJson = jsonLines(
+    suggest(['--tag=静默', '--include-kit', `--dir=${emptyTable.dir}`, '--json']),
+  ) as SuggestJson;
+  assert.equal(emptyJson.kit?.state, 'ok');
+  assert.equal(emptyJson.kit?.entries, 0);
+});
+
+test('E1 kit 有命中但项目台账缺失：仍返回通用经验结果，不静默当无命中', () => {
+  const kitRoot = tempDir('flow-suggest-kit-');
+  const kitDir = join(kitRoot, '06-通用经验');
+  mkdirSync(kitDir, { recursive: true });
+  writeFileSync(join(kitDir, 'README.md'), KIT_README, 'utf8');
+  const dir = tempDir('flow-suggest-empty-ledger-');
+  writeFlowConfig(dir, kitRoot);
+
+  const result = suggest(['--tag=单一来源', '--include-kit', `--dir=${dir}`]);
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /LESSON-GEN-006/);
+  assert.doesNotMatch(result.stdout, /台账为空/);
+  assert.match(result.stderr, /项目台账不存在/);
+  assert.doesNotMatch(result.stderr, /^无命中$/m);
 });

@@ -134,6 +134,53 @@ test('B4 无经验：exit 0，stdout 写“无命中”', () => {
   assert.match(result.stdout, /^无命中$/m);
 });
 
+test('B4b experience.note：检索结论进入任务书；无候选时不写“无命中”', () => {
+  const project = makeProject();
+  const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
+  task.experience = { note: '项目库 lesson suggest 无命中；通用库 06-通用经验 命中 LESSON-GEN-013。' };
+  const taskPath = join(project, 'note-task.json');
+  writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+
+  const result = run(['brief', `--task=${taskPath}`], project);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /^### 检索记录$/m);
+  assert.match(result.stdout, /项目库 lesson suggest 无命中；通用库 06-通用经验 命中 LESSON-GEN-013。/);
+  assert.match(result.stdout, /未注入候选/);
+  assert.doesNotMatch(result.stdout, /^无命中$/m);
+  // 同输入同输出：连跑两次 stdout 一致。
+  const again = run(['brief', `--task=${taskPath}`], project);
+  assert.equal(again.stdout, result.stdout);
+});
+
+test('B4c experience.note 与 candidates 并存：检索记录在前，候选在后', () => {
+  const project = makeProject();
+  const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
+  task.experience = {
+    note: '项目库 lesson suggest 命中 L-002；通用库无命中。',
+    candidates: [
+      {
+        id: 'L-002',
+        hit: 'role=builder',
+        rule: '静默失败必须显式报错',
+        why: '两次参数 bug 都源于静默',
+        evidence: 'docs/DESIGN.md',
+      },
+    ],
+  };
+  const taskPath = join(project, 'note-and-candidates.json');
+  writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+
+  const result = run(['brief', `--task=${taskPath}`], project);
+
+  assert.equal(result.status, 0);
+  assert.ok(
+    result.stdout.indexOf('项目库 lesson suggest 命中 L-002') <
+      result.stdout.indexOf('### L-002'),
+    '检索记录应先于候选',
+  );
+});
+
 test('B5 显式角色卡：整段出现在输出，标题带路径', () => {
   const project = makeProject();
   const card = readFileSync(ROLE_CARD, 'utf8');

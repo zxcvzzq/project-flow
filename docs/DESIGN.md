@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），374 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），392 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto run` 已能在本机连续推进，但无人值守/失败恢复仍未验证 |
 
@@ -290,6 +290,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 输入：`--task=<任务包.json>` + `--receipt=<交付.md>` + 可选 `--repo`（file:line 的解析根，默认 cwd）+ 可选 `--base=<ref>`（实际 diff 对照）+ `--json`。
 - 任务包：**顶层扁平模型**（见 §6.2）；旧 `access`/`review` 仍可读，但 stderr 给迁移警告，顶层优先。
 - 检查：CR-01/02/04/05/06/07/08/09/11（见 §7）；`--base` 时加 CR-12；CR-03/CR-10 留人抽样。
+- 经验检索记录：任务包的 `experience` 记录为空——`candidates`/`rejected`/`added` 都缺失或空数组、`note` 缺失或空白——时，stderr 追加一条 warning；任一字段非空即算查过库（候选全被 rejected 也算），不警告。它不是 CR 规则，不改 findings/summary、不改退出码。
 - 不做 diff 时（无 `--base`）stderr 明确警告“范围受限”，不假装已核对实际改动。
 - 事实来源：**声明模式**——回执 `## 变更文件` 的反引号路径；git diff 模式未实现。
 - 输出：人类可读一行一条 + 汇总；`--json` 输出 `{ok, summary, findings}`。
@@ -302,9 +303,9 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 输入：`--task=<任务包.json>`；`--role-card` 可选（缺省按 `role` 找 `<kit>/08-角色卡/<role>.md`，找不到只警告）；`--out`（已存在需 `--force`）。
 - 任务包：与 `check-return` 共用顶层扁平模型（§6.2）；旧嵌套给迁移警告，不转换。
 - 输出：Markdown 任务书，固定顺序（front matter → 基本信息 → 目标/非目标 → 工作项 → 验收判据 → 施工自检 → 经验 → 角色卡 → 红线 → 输出 schema → 验证计划 → 交付方式）。
-- 经验：任务包给候选，最多 3 条（超出截断并警告），每条“规则/为什么/证据”；空则写“无命中”。
+- 经验：任务包给 `experience.note` 检索记录与候选，最多 3 条（超出截断并警告）；有 note 时先渲染 `### 检索记录`，再列候选；没有候选但有 note 时写“未注入候选。”，只有两者都没有时才写“无命中”。
 - 判据：同输入逐字同输出；不写当前时间；`verified_against` 只来自任务包。
-- 不做：不拆任务、不决定派给谁、不自动检索经验库；启动包版本不符的 exit 2 由 `doctor` 负责，本命令未做。
+- 不做：不拆任务、不决定派给谁、不自动检索经验库（检索由主会话跑 `lesson suggest`）；启动包版本不符的 exit 2 由 `doctor` 负责，本命令未做。
 
 ### 5.5 `doctor`（v0.1 已实现）
 
@@ -333,7 +334,10 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 
 - `lesson add --from=<交付.md> [--ledger] [--dir]`：读 `## 本次发现` 六字段，追加到项目台账；`无/无新增…` 不收录；缺节/缺字段/重复哈希 → 1；读/写 → 2。
 - `lesson list [--json]`：按 ID 升序；缺台账人类模式提示、`--json` 输出 `[]`。
-- `lesson suggest [--role] [--path] [--tag] [--limit] [--json]`：只读检索候选；词命中 1 分，按分降序、ID 升序；输出命中原因；不改台账、不自动采用。
+- `lesson suggest [--role] [--path] [--tag] [--limit] [--include-kit] [--json]`：只读检索候选；词命中 1 分，按分降序、ID 升序；输出命中原因；不改台账、不自动采用。
+  - `--include-kit`：读 `<--dir>/.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表（ID/主题/使用时机/成熟度/作用域），与项目台账各取候选后按分数合并（同分项目优先）、按 `source:id` 去重、最后统一 `limit`；条目带 `source=project|kit`，通用条 `hit` 以 `kit/06-通用经验` 开头。
+  - 通用库未配置/目录/README 缺失或 README 解析不到条目：stderr 给可见警告，`--json` 追加 `includeKit`、`kit{state,path,readme,entries,reason}` 与 `warnings`；既有字段与默认模式不变。
+  - 只读：不改项目台账、不写启动包、不把项目信息写进通用库。
 - `lesson promote --id=<L-001> [--out] [--force]`：生成启动包晋级提案（E1/GLOBAL/PROPOSED），**不写启动包、不改台账**。
 - 台账：`docs/engineering/ledger/经验台账.md`；ID `L-001` 递增；内容哈希 = 触发信号+结论+证据 的 sha256 前 12 位；收录日期只取回执 `last_verified`。
 - 写盘：台账原子写；`add` 用 `<ledger>.lock` 加简易锁（已存在 → exit 2，提示确认后删锁），锁覆盖“读台账—判重—写”。
@@ -413,6 +417,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
     { "id": "A1", "statement": "组合键只取 analytics.view 范围", "evidence": "test" }
   ],
   "experience": {
+    "note": "项目库 lesson suggest 无命中；通用库 06-通用经验 命中 LESSON-GEN-013。",
     "candidates": [
       { "id": "L-002", "hit": "role=builder", "rule": "静默回落等于事故", "why": "两次参数 bug 都源于静默", "evidence": "DESIGN §10.1" }
     ],
@@ -569,6 +574,8 @@ verified_against: 3a07dbe
 
 **v0.1 实现状态**：CR-01/02/04/05/06/07/08/09/11/12 已实现（`src/core/rules.ts`）；CR-03/CR-10 未实现，留人抽样。CR-06 只验证“先红后绿/exit 1 在 exit 0 之前”的形式，不证明红是真的；CR-07 只按 status 首个 token 判断；CR-11 只要求非空，“无”也算回答；CR-12 只在提供 `--base` 时执行，无 `--base` 明确警告范围受限。
 
+**经验检索记录 warning（非 CR 规则）**：任务包 `experience` 的 `candidates`、`rejected`、`added` 都缺失或空数组，且 `note` 缺失或空白时，`check-return` 在 stderr 末尾追加一条 warning，提示先跑 `lesson suggest` 与读启动包 `06-通用经验`。任一字段非空即算查过库（候选全被 rejected 也算），不出现 warning。它不进 `findings`、不改 `summary`、不改退出码；旧嵌套任务包已同时有迁移警告，仍按同一规则追加。
+
 ---
 
 ## 8. `brief` 生成规则
@@ -588,8 +595,12 @@ verified_against: 3a07dbe
 - **预算**：top-3，约 150 token；
 - **根本原则**：能变成检查的，不靠注入。
 
-**v0.1 现状**：候选由主会话写进任务包 `experience.candidates`，`brief` 只渲染前 3 条并对截断警告；自动检索（glob/标签/关键词）未实现。
+**v0.1 现状**：候选由主会话写进任务包 `experience.candidates`，`brief` 只渲染前 3 条并对截断警告；检索由 `lesson suggest` 提供，`brief` 仍不自动检索、不自动注入。
 **2026-10-25 补充**：新增 `lesson suggest --role/--path/--tag` 做机器候选检索（命中原因可见）；主会话仍负责挑选与写入任务包，不自动注入 `brief`。
+
+**2026-10-26 补充**：四步经验回路写入 `AGENTS.md` 与 `project-flow` skill：主会话 `lesson suggest` 选候选写任务包 `experience` → 子会话在回执写采用/未采用/新增 → 所有新经验进 `## 本次发现` 六字段，通用经验再另写 `docs/engineering/experience/GEN-<任务ID>.md` 提案（**重写脱敏，不复制项目原文**）→ 主会话复核并 `lesson add` / `lesson promote`；`promote` 输出含项目来源，不能直接当通用条目。派单前必须强制查项目库与启动包 `06-通用经验` 两库，检索结果写进任务包 `experience`；派单 prompt 必须显式提醒子会话交经验；项目台账与启动包 `06-通用经验` 分库，项目侧不改 `docs/kit`。工具仍不自动注入或晋级。
+
+**2026-10-26 工具化补充**：① `lesson suggest --include-kit` 把“两库检索”落成一条命令，合并后仍受 `--limit` 约束，来源状态显式（见 §5.7）；② 任务包 `experience.note` 记录检索结论，`brief` 先渲染 `### 检索记录` 再列候选（见 §5.4）；③ `check-return` 在任务包既无 candidates 又无 note 时于 stderr 追加 warning，不进 findings/退出码（见 §5.3/§7）。自动晋级与自动注入仍未做。
 
 ### 8.3 主会话是编辑，不是作者（D8）
 
@@ -759,7 +770,7 @@ verified_against: 3a07dbe
 | RV-11 | 规则单一来源：部分检查逻辑/标准路径固化在代码 | P2 | 采信 | 启动包提供机器可读清单；工具声明支持的规则版本 |
 | RV-12 | 路线图与优先级：基础缺口未闭合就收 P1 | 管理 | — | 本文 §11 按 P0→P1 重排（见下） |
 | RV-13 | 人工复核闭环未定抽样比例与必审条件 | P2 | 采信 | 按风险定抽样；高风险必审并记录审查人/证据/代码版本 |
-| RV-14 | 经验候选仍由主会话手写，与“只做编辑”目标有差距 | P2 | 采信 | 明示“人工选取阶段”；后续按路径/角色/标签检索并验收误命中 |
+| RV-14 | 经验候选仍由主会话手写，与“只做编辑”目标有差距 | P2 | 已实现 | 2026-10-25 `lesson suggest` 按角色/路径/标签检索；2026-10-26 `--include-kit` 合并启动包通用库，任务包 `experience.note` 留检索记录；仍由主会话人工选取 |
 | RV-15 | JSON 输出形态不一，插件前需冻结输出与错误契约 | P2 | 采信 | 插件开发前冻结各命令输出+错误模型+版本字段 |
 | RV-18 | 成效指标缺基线采集与复测方式 | P2 | 采信 | 固定计时起止；记录人工耗时/返工/漏检 |
 | RV-19 | 规划文档一致性（旧描述混排） | 管理 | — | 用 §16 变更记录与“已验收/开发中/待规划”三态维护 |
@@ -822,6 +833,7 @@ verified_against: 3a07dbe
 | 2026-10-26 | v0.25 | 审计改进 P0/P1：运行台账/`flow log`、通用锁、`evidence verify`、备份恢复演练、CI、覆盖率阈值、列表上限、RUNBOOK、0.1.0 + build-info、doctor D7；364 条测试 |
 | 2026-10-26 | v0.26 | 审计改进 P2：`audit mark/brief --missing/status`、20 条 N/A 改判 + 4 条补证、治理台账与复盘、删除 task.ts 兼容层；重审 71.2/C，367 条测试 |
 | 2026-10-26 | v0.27 | DSH 集成：MCP 14 只读 + 4 安全写（预览/confirm），`project-flow` skill 上线；371 条测试 |
+| 2026-10-26 | v0.28 | 经验回路工具化：`lesson suggest --include-kit` 两库合并检索（source/limit/kit 状态）、任务包 `experience.note` 与 brief 检索记录、`check-return` 缺失检索记录 warning；392 条测试 |
 
 ---
 
@@ -857,11 +869,11 @@ verified_against: 3a07dbe
 | 对象型 | check-return / doctor / score / handoff / gate | 原字段 + `schemaVersion:1` |
 | 数组型 | lesson list、evidence list | `{schemaVersion:1, entries:[...]}` |
 | 单条型 | evidence add | `{schemaVersion:1, entry:{...}}` |
-| 检索型 | lesson suggest | `{schemaVersion:1, entries:[...], limit}` |
+| 检索型 | lesson suggest | `{schemaVersion:1, entries:[...], limit}`；`--include-kit` 时追加 `includeKit/kit/warnings`，entries 可带 `source` |
 
 - `gate --dry-run --json` 也是对象型：`{schemaVersion:1, dryRun:true, configPath, reportPath, steps:[{id,name,command,timeoutMs}]}`；预览不写报告与台账，退出 0。
 - 成功但 `ok:false` 的报告（check-return findings、doctor fail、gate failed）仍是报告对象，**不是**错误信封；退出码 1。
-- 成功时 stderr 仍可能有迁移/范围受限警告（JSON 只保证 stdout 单对象）。
+- 成功时 stderr 仍可能有迁移/范围受限/经验检索记录 warning（JSON 只保证 stdout 单对象；check-return 的 warning 不计入 `summary.warnings`）。
 
 **失败**：`--json` 下 stdout 恰好一个错误信封，stderr 为空，退出码 1/2 不变。
 

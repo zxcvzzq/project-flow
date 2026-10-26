@@ -414,12 +414,36 @@ export interface LessonSuggestion {
   /** 命中原因，如“路径 src、core；角色 builder”。 */
   hit: string;
   score: number;
+  /** 来源：项目台账 / 启动包通用经验；只在 `--include-kit` 合并检索时出现。 */
+  source?: 'project' | 'kit';
+}
+
+/** `--include-kit` 的启动包通用经验状态；异常必须是可见状态，不能静默当“无命中”。 */
+export interface LessonSuggestKitStatus {
+  state: 'ok' | 'unavailable';
+  /** 启动包 `06-通用经验` 目录（绝对路径）；未配置时可能缺省。 */
+  path?: string;
+  /** README.md 路径；目录/配置不可用时可能缺省。 */
+  readme?: string;
+  /** README 条目表里解析出的条数。 */
+  entries: number;
+  /** state=unavailable 时的原因；可直接拼进警告。 */
+  reason?: string;
+}
+
+/** `--include-kit` 时附加到 `--json` 的来源状态与警告（默认模式不出现）。 */
+export interface LessonSuggestMeta {
+  kit: LessonSuggestKitStatus;
+  warnings?: readonly string[];
 }
 
 export interface LessonSuggestJson {
   schemaVersion: 1;
   entries: LessonSuggestion[];
   limit: number;
+  includeKit?: true;
+  kit?: LessonSuggestKitStatus;
+  warnings?: string[];
 }
 
 function pushQueryWord(words: string[], raw: string): void {
@@ -456,25 +480,21 @@ const SUGGEST_GROUP_LABELS = {
   tag: '标签',
 } as const;
 
-interface ScoredSuggestion {
-  entry: LessonEntry;
+interface ScoredText {
   score: number;
   hit: string;
 }
 
-function matchSuggestion(
-  entry: LessonEntry,
-  words: LessonSuggestWords,
-): ScoredSuggestion | undefined {
-  // 只检索已有字段 trigger/scope/conclusion；不把证据、来源、状态算进去。
-  const text = [entry.trigger, entry.scope, entry.conclusion].join('\n').toLowerCase();
+/** 查询词在文本里的命中：同一个词跨分组只计 1 分；分组顺序固定为 路径 → 角色 → 标签。 */
+function scoreText(text: string, words: LessonSuggestWords): ScoredText | undefined {
+  const lowered = text.toLowerCase();
   const matched: LessonSuggestWords = { role: [], path: [], tag: [] };
   const counted = new Set<string>();
   let score = 0;
 
   for (const group of ['path', 'role', 'tag'] as const) {
     for (const word of words[group]) {
-      if (!text.includes(word)) continue;
+      if (!lowered.includes(word)) continue;
       matched[group].push(word);
       // 同一个词即使出现在多个分组里，也只给 1 分。
       if (!counted.has(word)) {
@@ -493,7 +513,18 @@ function matchSuggestion(
       parts.push(`${SUGGEST_GROUP_LABELS[group]} ${hits.join('、')}`);
     }
   }
-  return { entry, score, hit: parts.join('；') };
+  return { score, hit: parts.join('；') };
+}
+
+function matchSuggestion(
+  entry: LessonEntry,
+  words: LessonSuggestWords,
+): { entry: LessonEntry; score: number; hit: string } | undefined {
+  // 只检索已有字段 trigger/scope/conclusion；不把证据、来源、状态算进去。
+  const text = [entry.trigger, entry.scope, entry.conclusion].join('\n');
+  const scored = scoreText(text, words);
+  if (scored === undefined) return undefined;
+  return { entry, score: scored.score, hit: scored.hit };
 }
 
 /**
@@ -506,7 +537,7 @@ export function rankLessonSuggestions(
   limit: number,
 ): LessonSuggestion[] {
   const words = suggestQueryWords(query);
-  const scored: ScoredSuggestion[] = [];
+  const scored: Array<{ entry: LessonEntry; score: number; hit: string }> = [];
   for (const entry of entries) {
     const match = matchSuggestion(entry, words);
     if (match !== undefined) scored.push(match);
@@ -521,6 +552,131 @@ export function rankLessonSuggestions(
   }));
 }
 
+/** 启动包 `06-通用经验/README.md` 条目表的一行（已去空白）。 */
+export interface KitLessonEntry {
+  id: string;
+  topic: string;
+  timing: string;
+  maturity: string;
+  /** README 中的行序（1 起），用于同分稳定排序。 */
+  order: number;
+}
+
+const KIT_ENTRY_ID = /^LESSON-GEN-\d+$/;
+
+/**
+ * 解析启动包通用经验 README 的条目表。
+ *
+ * 只认含 `| LESSON-GEN-数字 | 主题 | 使用时机 | 成熟度/作用域 |` 的表格行；
+ * 表头、分隔行、说明文字与非条目行忽略。重复 ID 只留第一行。
+ * 纯函数：不读文件，坏行不抛错（由调用方用“解析出的条数”给可见状态）。
+ */
+export function parseKitExperienceTable(text: string): KitLessonEntry[] {
+  const entries: KitLessonEntry[] = [];
+  const seen = new Set<string>();
+
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line.startsWith('|')) continue;
+
+    const trimmed = line.replace(/^\|/, '').replace(/\|$/, '');
+    const cells = trimmed.split('|').map((cell) => cell.trim());
+    if (cells.length < 4) continue;
+
+    const id = cells[0] ?? '';
+    if (!KIT_ENTRY_ID.test(id) || seen.has(id)) continue;
+    const topic = cells[1] ?? '';
+    if (topic === '') continue;
+    seen.add(id);
+    entries.push({
+      id,
+      topic,
+      timing: cells[2] ?? '',
+      maturity: cells[3] ?? '',
+      order: entries.length + 1,
+    });
+  }
+
+  return entries;
+}
+
+/** 通用库条目 → 候选经验；hit 固定以 `kit/06-通用经验` 开头标明来源。 */
+export function rankKitSuggestions(
+  entries: readonly KitLessonEntry[],
+  query: LessonSuggestQuery,
+  limit: number,
+): LessonSuggestion[] {
+  const words = suggestQueryWords(query);
+  const scored: Array<{ entry: KitLessonEntry; score: number; hit: string }> = [];
+  for (const entry of entries) {
+    // 检索 主题/使用时机/成熟度/作用域/ID；id 也参与，便于按 LESSON-GEN-xxx 直接查。
+    const text = [entry.topic, entry.timing, entry.maturity, entry.id].join('\n');
+    const matched = scoreText(text, words);
+    if (matched === undefined) continue;
+    scored.push({
+      entry,
+      score: matched.score,
+      hit: `kit/06-通用经验；${matched.hit}`,
+    });
+  }
+  scored.sort((left, right) => right.score - left.score || left.entry.order - right.entry.order);
+  return scored.slice(0, Math.max(0, limit)).map(({ entry, score, hit }) => ({
+    id: entry.id,
+    conclusion: entry.topic,
+    scope:
+      entry.maturity === ''
+        ? entry.timing
+        : entry.timing === ''
+          ? entry.maturity
+          : `${entry.maturity}；使用时机：${entry.timing}`,
+    hit,
+    score,
+    source: 'kit',
+  }));
+}
+
+function sourceRank(suggestion: LessonSuggestion): number {
+  return suggestion.source === 'kit' ? 1 : 0;
+}
+
+/** 从 `L-002` / `LESSON-GEN-013` 取数字部分；解析不到时排在后面。 */
+function suggestionNumber(id: string): number {
+  const match = /(\d+)$/.exec(id);
+  if (match === null) return Number.MAX_SAFE_INTEGER;
+  const value = Number(match[1]);
+  return Number.isSafeInteger(value) ? value : Number.MAX_SAFE_INTEGER;
+}
+
+/**
+ * 合并项目库与通用库候选：按分数降序；同分项目库优先，再按数字 ID 升序。
+ * 以 `source:id` 去重（各库内部重复由解析层先挡掉），最后统一截断 limit。
+ */
+export function mergeLessonSuggestions(
+  project: readonly LessonSuggestion[],
+  kit: readonly LessonSuggestion[],
+  limit: number,
+): LessonSuggestion[] {
+  const merged: LessonSuggestion[] = [];
+  const seen = new Set<string>();
+  const add = (suggestion: LessonSuggestion, source: 'project' | 'kit'): void => {
+    const key = `${source}:${suggestion.id}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push({ ...suggestion, source });
+  };
+  for (const suggestion of project) add(suggestion, 'project');
+  for (const suggestion of kit) add(suggestion, 'kit');
+
+  merged.sort(
+    (left, right) =>
+      right.score - left.score ||
+      sourceRank(left) - sourceRank(right) ||
+      suggestionNumber(left.id) - suggestionNumber(right.id) ||
+      (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
+  );
+  return merged.slice(0, Math.max(0, limit));
+}
+
 /** 人类可读两行：`L-002  分数 3  结论` + `  命中：…`。 */
 export function renderLessonSuggestionLines(suggestion: LessonSuggestion): string[] {
   return [
@@ -529,12 +685,18 @@ export function renderLessonSuggestionLines(suggestion: LessonSuggestion): strin
   ];
 }
 
-/** `lesson suggest --json` 的固定对象：schemaVersion、entries 与 limit。 */
+/**
+ * `lesson suggest --json` 的固定对象：schemaVersion、entries 与 limit。
+ *
+ * 默认模式不传 `meta`，字段与旧契约逐字一致；`--include-kit` 时追加
+ * `includeKit`、`kit` 与（有警告时的）`warnings`，既有字段不变。
+ */
 export function lessonSuggestJson(
   suggestions: readonly LessonSuggestion[],
   limit: number,
+  meta?: LessonSuggestMeta,
 ): LessonSuggestJson {
-  return {
+  const json: LessonSuggestJson = {
     schemaVersion: 1,
     entries: suggestions.map((suggestion) => ({
       id: suggestion.id,
@@ -542,9 +704,18 @@ export function lessonSuggestJson(
       scope: suggestion.scope,
       hit: suggestion.hit,
       score: suggestion.score,
+      ...(suggestion.source !== undefined ? { source: suggestion.source } : {}),
     })),
     limit,
   };
+  if (meta !== undefined) {
+    json.includeKit = true;
+    json.kit = meta.kit;
+    if (meta.warnings !== undefined && meta.warnings.length > 0) {
+      json.warnings = [...meta.warnings];
+    }
+  }
+  return json;
 }
 
 /** 台账标题行；手写台账只要还有合法条目，也允许没有标准标题。 */

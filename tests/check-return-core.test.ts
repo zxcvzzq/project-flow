@@ -1,5 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { FrontMatterError, parseFrontMatter } from '../src/core/frontmatter.ts';
 import { matchGlob, normalizePath } from '../src/core/glob.ts';
 import { parseReceipt } from '../src/core/receipt.ts';
@@ -7,6 +11,9 @@ import { TaskPackageError, parseTaskPackageCommon } from '../src/core/task-packa
 import { checkAll } from '../src/core/rules.ts';
 import type { FileFact } from '../src/core/rules.ts';
 import type { TaskPackageCommon } from '../src/core/task-package.ts';
+import { checkReturn } from '../src/commands/check-return.ts';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 type TaskPackage = TaskPackageCommon;
 
@@ -298,4 +305,62 @@ test('CR-11：缺节/空节报错；“无”“无新增…”与正常发现�
   // 标题按包含匹配：带后缀的“本次发现”也算该节。
   const suffixed = receiptText().replace('## 本次发现\n', '## 本次发现与建议\n');
   assert.deepEqual(runChecks(suffixed), []);
+});
+
+const EXPERIENCE_WARNING = '任务包没有 experience 记录';
+
+function goodTaskPath(experience?: unknown): string {
+  const base = JSON.parse(
+    readFileSync(join(ROOT, 'tests/fixtures/check-return/good/task.json'), 'utf8'),
+  ) as Record<string, unknown>;
+  if (experience !== undefined) base.experience = experience;
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-core-exp-'));
+  const task = join(dir, 'task.json');
+  writeFileSync(task, JSON.stringify(base), 'utf8');
+  return task;
+}
+
+function runCommand(experience?: unknown): ReturnType<typeof checkReturn> {
+  return checkReturn({
+    taskPath: goodTaskPath(experience),
+    receiptPath: join(ROOT, 'tests/fixtures/check-return/good/receipt.md'),
+    repo: ROOT,
+  });
+}
+
+test('EXPERIENCE 命令层：缺检索记录只进 warnings，findings/summary 不变', () => {
+  const result = runCommand();
+
+  assert.equal(result.data.ok, true);
+  assert.deepEqual(result.data.summary, { errors: 0, warnings: 0 });
+  assert.deepEqual(result.data.findings, []);
+  assert.equal(
+    result.warnings.filter((warning) => warning.includes(EXPERIENCE_WARNING)).length,
+    1,
+    '恰好一条检索记录 warning',
+  );
+  assert.match(
+    result.warnings.find((warning) => warning.includes(EXPERIENCE_WARNING)) ?? '',
+    /candidates\/rejected\/added\/note/,
+  );
+});
+
+test('EXPERIENCE 命令层：四个等价字段任一非空即不警告；空数组/空白 note 仍警告', () => {
+  const cases: Array<{ name: string; experience: unknown; warn: boolean }> = [
+    { name: 'candidates 非空', experience: { candidates: [{ id: 'L-001' }] }, warn: false },
+    { name: 'rejected 非空', experience: { rejected: [{ id: 'L-007' }] }, warn: false },
+    { name: 'added 非空', experience: { added: [{ id: 'L-020' }] }, warn: false },
+    { name: 'note 非空', experience: { note: '项目库无命中；通用库无命中' }, warn: false },
+    { name: 'candidates 空数组', experience: { candidates: [] }, warn: true },
+    { name: 'rejected/added 空数组', experience: { rejected: [], added: [] }, warn: true },
+    { name: 'note 空白', experience: { note: '  \n' }, warn: true },
+    { name: 'experience 类型错', experience: ['x'], warn: true },
+  ];
+
+  for (const item of cases) {
+    const result = runCommand(item.experience);
+    const warned = result.warnings.some((warning) => warning.includes(EXPERIENCE_WARNING));
+    assert.equal(warned, item.warn, item.name);
+    assert.deepEqual(result.data.summary, { errors: 0, warnings: 0 }, item.name);
+  }
 });

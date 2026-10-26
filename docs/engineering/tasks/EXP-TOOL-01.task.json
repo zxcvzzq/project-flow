@@ -1,0 +1,131 @@
+{
+  "id": "EXP-TOOL-01",
+  "title": "经验回路工具化：两库检索、检索记录、缺失警告",
+  "role": "builder",
+  "objective": "把经验回路从流程约定补成可用的工具：1) lesson suggest 支持 --include-kit，同时检索项目台账与启动包 06-通用经验；2) 任务包 experience 增加 note/检索记录，brief 渲染；3) check-return 在任务包没有 experience.candidates/note 时给 warning（不是 error）。",
+  "non_goals": [
+    "不自动晋级通用经验、不写 docs/kit/**",
+    "不改 lesson add/promote 的收录/提案语义",
+    "不做 UI；不 commit/push",
+    "不引入网络依赖"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/lesson.ts",
+    "src/core/lesson.ts",
+    "src/core/config.ts",
+    "src/core/brief.ts",
+    "src/commands/brief.ts",
+    "src/commands/check-return.ts",
+    "src/core/task-package.ts",
+    "tests/lesson.test.ts",
+    "tests/lesson-core.test.ts",
+    "tests/lesson-suggest.test.ts",
+    "tests/lesson-suggest-core.test.ts",
+    "tests/brief.test.ts",
+    "tests/brief-core.test.ts",
+    "tests/check-return.test.ts",
+    "tests/check-return-core.test.ts",
+    "tests/cli.test.ts",
+    "tests/task-package.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "CHANGELOG.md",
+    "skills/project-flow/SKILL.md",
+    "AGENTS.md",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/EXP-TOOL-01.task.json",
+    "docs/engineering/tasks/任务书-EXP-TOOL-01.md",
+    "docs/engineering/tasks/交付-EXP-TOOL-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "plugin/**",
+    "dsh-plugin/**"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "ET1",
+      "statement": "lesson suggest --include-kit 同时检索项目台账和 .flow.json kit.path/06-通用经验；返回条目能区分 source=project|kit（或等价字段），limit 合并后仍生效；kit 缺失时给出可见警告/状态，不静默当空"
+    },
+    {
+      "id": "ET2",
+      "statement": "任务包 experience 支持 note/检索记录；brief 的 ## 经验 节渲染该记录；无 candidates 但有 note 时显示已检索，而不是只显示无命中"
+    },
+    {
+      "id": "ET3",
+      "statement": "check-return 在任务包没有 experience.candidates 且没有 experience.note 时追加 warning（退出码不变、不是 error）；有任意 candidates 或 note 时不警告；测试覆盖先红后绿"
+    },
+    {
+      "id": "ET4",
+      "statement": "README/DESIGN/RUNBOOK/CHANGELOG/skill/AGENTS 同步；npm run check 全绿；新增测试覆盖 ET1—ET3；未 commit/push"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "src/commands/lesson.ts"
+    },
+    {
+      "path": "src/core/lesson.ts"
+    },
+    {
+      "path": "src/core/brief.ts"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "docs/RUNBOOK.md"
+    }
+  ],
+  "experience": {
+    "note": "项目库 lesson suggest 无命中；通用库 06-通用经验 命中 001/006/013",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-001",
+        "hit": "kit/06-通用经验:测试有效性/负向测试",
+        "rule": "先证明测试命中目标，再验证正反路径",
+        "why": "避免路径拼错、接口不存在也因 404 预期变绿",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-001-测试目标与独立判据.md"
+      },
+      {
+        "id": "LESSON-GEN-006",
+        "hit": "kit/06-通用经验:文档一致性/生成物",
+        "rule": "可机械推导的文档只维护一个权威输入",
+        "why": "brief 的经验节和 note 是派生渲染，不能双写两套结论",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-006-派生文档单一来源.md"
+      },
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "kit/06-通用经验:门禁/CI",
+        "rule": "守卫/门禁自身要能证明会红",
+        "why": "check-return 的缺失警告必须先证明能触发，再谈通过",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-013-门禁自身可信度.md"
+      }
+    ],
+    "rejected": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "验证证据",
+      "未验证",
+      "本次发现",
+      "经验系统交付检查"
+    ],
+    "max_words": 1200
+  },
+  "plan_version": 1
+}

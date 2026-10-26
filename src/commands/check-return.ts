@@ -15,7 +15,7 @@ import { parseReceipt } from '../core/receipt.ts';
 import type { Receipt } from '../core/receipt.ts';
 import { checkAll } from '../core/rules.ts';
 import type { FileFact } from '../core/rules.ts';
-import { TaskPackageError, parseTaskPackageCommon } from '../core/task-package.ts';
+import { TaskPackageError, parseTaskPackageJson } from '../core/task-package.ts';
 import type { TaskPackageCommon } from '../core/task-package.ts';
 
 export interface CheckReturnOptions {
@@ -331,6 +331,30 @@ function readActualChangedPaths(repo: string, base: string, receiptPath: string)
 }
 
 /**
+ * 任务包是否留下“经验两库检索记录”。
+ *
+ * 只读原始 JSON：`experience` 的 `candidates` / `rejected` / `added` 任一非空数组，
+ * 或 `note` 为非空字符串，即算已检索（候选全被否也说明查过库）。
+ * 类型不对/空数组/空白 note 都按缺失处理，但只给 warning，不改 findings。
+ */
+function hasExperienceRecord(raw: Record<string, unknown>): boolean {
+  const experience = raw.experience;
+  if (experience === null || typeof experience !== 'object' || Array.isArray(experience)) {
+    return false;
+  }
+  const record = experience as Record<string, unknown>;
+  for (const key of ['candidates', 'rejected', 'added'] as const) {
+    const value = record[key];
+    if (Array.isArray(value) && value.length > 0) return true;
+  }
+  const note = record.note;
+  return typeof note === 'string' && note.trim() !== '';
+}
+
+const EXPERIENCE_RECORD_WARNING =
+  '警告：任务包没有 experience 记录（candidates/rejected/added/note 都为空或缺失）（缺少项目库/通用库经验检索记录）；派单前先用 lesson suggest 与启动包 06-通用经验 检索，把结论写进任务包。';
+
+/**
  * 读取任务包与回执、执行 10 条检查。
  * 退出码映射留给 CLI：0 无 error / 1 有 error / 2 输入问题（本函数抛错）。
  */
@@ -348,10 +372,12 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
   const taskText = readTextFile(options.taskPath, '任务包');
   let task: TaskPackageCommon;
   let warnings: string[];
+  let raw: Record<string, unknown>;
   try {
-    const parsed = parseTaskPackageCommon(taskText);
+    const parsed = parseTaskPackageJson(taskText);
     task = parsed.task;
     warnings = parsed.warnings;
+    raw = parsed.raw;
   } catch (error) {
     if (error instanceof TaskPackageError) {
       throw new CheckReturnInputError(
@@ -384,6 +410,10 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
   } else {
     actualChangedPaths = readActualChangedPaths(repo, options.base, options.receiptPath);
   }
+
+  // 经验检索记录缺失只走 warning（stderr），不改变 findings/summary 与退出码；
+  // 放在迁移/范围受限警告之后，保持“最后一条是本次新增的检索记录提醒”。
+  if (!hasExperienceRecord(raw)) warnings.push(EXPERIENCE_RECORD_WARNING);
 
   const findings = checkAll({
     task,

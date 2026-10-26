@@ -1,9 +1,9 @@
 ---
 name: project-flow
-description: "Use when a repository has .flow.json or docs/engineering/ and the user asks about task packages, task books, delivery receipts, check-return, gate, evidence, lesson ledger, audit scoring/status, or handoff. The main session is a review-only orchestrator: it splits and assigns tasks, reviews, audits, and reports to the user, and never implements changes itself; all implementation goes to delegated builder subagents."
+description: "Use when a repository has .flow.json or docs/engineering/ and the user asks about task packages, task books, delivery receipts, check-return, gate, evidence, lesson ledger, audit scoring/status, or handoff. The main session is a review-only orchestrator: it splits and assigns tasks, injects and reviews experience, audits, and reports to the user, and never implements changes itself; all implementation goes to delegated builder subagents. It closes the four-step experience loop: main injects candidates, builder adopts/rejects and proposes, main reviews and records."
 license: MIT
 metadata:
-  version: "0.4.1"
+  version: "0.5.0"
 ---
 
 # project-flow
@@ -43,6 +43,7 @@ reviewer 的输出只用 `ACCEPTED / CHANGES_REQUESTED / BLOCKED`；发现红线
 - CR-08 只比较回执 `owner` 与任务包 `reviewer` 字符串，**不是身份认证**；不要拿它证明“我是独立 reviewer”。
 - 需要独立复核时，明确说明“需要另一个会话/人复核”，或请求用户指定另一位复核者。
 - 主会话如果发现“必须自己改”，先停下派单，不要用 self-review 绕过“只分派不实现”的规则。
+- 派单不提醒经验上交 = 主会话漏项；复核缺经验节/缺 GEN 文件，退回子会话补，不能自己补。
 
 ## 路径规则
 
@@ -56,7 +57,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 | `flow_doctor` | `doctor --json` | 配置/启动包/目录/D7 |
 | `flow_auto_status` | `auto status --json` | 任务走到哪一步 |
 | `flow_brief` | `brief` | 任务包 → 任务书（不写文件） |
-| `flow_check_return` | `check-return --json [--base]` | 回执 CR-01—CR-12 |
+| `flow_check_return` | `check-return --json [--base]` | 回执 CR-01—CR-12；缺经验检索记录时 stderr 警告 |
 | `flow_score` | `score --json` | 16 维加权/封顶/覆盖率 |
 | `flow_audit_check` | `audit check --json [--strict]` | 证据格式/缺失 |
 | `flow_audit_score` | `audit score --json` | 审计总分 |
@@ -98,12 +99,114 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 
 1. **看状态**：`flow_doctor` → `flow_auto_status`（有审计再 `flow_audit_status`）。
 2. **任务**：任务包 JSON → `flow_brief`；施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
-3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。
+3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 stderr 会多一条 warning；rejected/added 非空也算查过库，补检索记录后再复核。
 4. **门禁**：先跑 `gate --dry-run` 预览并告知用户；用户明确同意后，终端跑 `gate`；失败停止并修。
 5. **证据**：先 `flow_evidence_verify` 看现状；`flow_evidence_add` 预览 → 用户同意 → confirm；再 verify。
 6. **经验**：`flow_lesson_add`（预览/确认）；没有新发现就不要硬写。
 7. **审计**：`flow_audit_check` → `flow_audit_brief --missing` → `flow_audit_mark` 逐条；N/A 必须有理由和 `review_by`；`flow_audit_score` 重算；最后 `flow_audit_status` 看漂移。
 8. **交接**：`flow_handoff`；判断与下一步留给人。
+
+## 经验回路（四步，必须闭环）
+
+经验不是“有就写”，而是四步闭环；主会话是编辑，不是作者。
+
+### 0. 派单前强制查两库（主会话）
+
+**每次创建子会话前都必须查，不能凭记忆、不能跳过。** 查两个库：
+
+1. **项目库**：`flow_lesson_suggest`（MCP）或 `flow lesson suggest --role=<角色> --path=<路径> --tag=<标签> --json`。
+2. **通用库**：`flow lesson suggest ... --include-kit --json`（CLI；MCP 暂未包该旗标）同时读项目台账与 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表。条目带 `source=project|kit`，两库候选按分数合并（同分项目优先）、`--limit` 在合并后生效；通用库未配置/目录/README 缺失或解析不到条目时 stderr 警告、JSON 带 `kit.state/reason`——**不能静默当“无命中”**。`.flow.json` 的 `kit.path` 指向源包；`docs/kit` 只是只读快照，权威在源包。
+
+结果写进任务包 `experience`：
+
+- 先写 `experience.note` 记录检索结论（如“项目库无命中；通用库命中 LESSON-GEN-001/013”），再写候选。
+- 项目候选：`L-xxx`；通用候选：`LESSON-GEN-xxx`，`hit` 写 `kit/06-通用经验:<主题>`。
+- 没采用的写 `experience.rejected` + 理由。
+- **两个库都无命中**，也要在派单 prompt 写“项目库无命中；通用库无命中”，不能静默跳过。
+
+没有检索记录不要派单（`check-return` 会 warn）；`experience` 的 candidates/rejected/added/note 任一非空即算有记录，候选全被 rejected 也算查过库。复核时看任务书 `## 经验` 和派单 prompt。
+
+### 0. 派单时必须提醒（主会话）
+
+创建子会话时，派单 prompt 必须**原样带上**下面这段；不提醒，子会话默认不会交经验。
+
+```text
+【经验上交】
+- 任务书「## 经验」必读；逐条写采用 / 不采用（理由）。
+- 回执「## 经验系统交付检查」必须写：采用 / 未采用（理由）/ 新增。
+- 所有新经验（项目/通用）先写回执「## 本次发现」六字段（触发信号/一句话结论/证据/适用范围/失效条件/复核日期）。
+- 通用经验再另写 docs/engineering/experience/GEN-<任务ID>.md；**通用版是重写，不是复制项目回执原文**；按启动包 06-通用经验 的条目格式；只提案，不改 docs/kit。
+- 没有新增就写「无新增经验/知识/规则」。
+```
+
+- 任务包 `allowed_paths` 要包含 `docs/engineering/experience/**`（可能产生通用经验提案时）。
+- 派单 prompt 还要写清本次检索结论：项目库命中/无命中、通用库命中/无命中。
+- 复核时缺「## 经验系统交付检查」或缺 GEN 文件 → `CHANGES_REQUESTED`；没提醒是主会话漏项，不是子会话的错；没有检索记录同样退回。
+
+### 1. 主会话给出经验（派单前）
+
+- 用 `flow_lesson_suggest`（MCP）或 `flow lesson suggest --role=<角色> --path=<路径> --tag=<标签> --json` 取项目候选；两库一起查用 CLI `flow lesson suggest ... --include-kit --json`。
+- suggest 只返回 id / conclusion / scope / hit / score（`--include-kit` 时还有 source）；`rule` 取一句话结论、`why` 取适用范围 + 命中原因、`evidence` 从台账对应条目补（补不齐就不要注入，不要编）。
+- 只选 **0—3 条**写进任务包 `experience.candidates`；没选的写 `experience.rejected` + 一句理由；无命中也写清楚，并把检索结论写进 `experience.note`。
+- `flow_brief` 会把 `experience` 渲染成任务书的 `## 经验` 节：先 `### 检索记录`（note），再候选/未采用/本次新增；无 candidates 但有 note 时写“未注入候选”，不会只写“无命中”。
+
+任务包示例：
+
+```json
+"experience": {
+  "note": "项目库 lesson suggest 无命中；通用库 06-通用经验 命中 LESSON-GEN-001/013。",
+  "candidates": [
+    {
+      "id": "L-002",
+      "hit": "role=builder + path=src/commands/gate.ts",
+      "rule": "静默回落等于事故",
+      "why": "两次参数 bug 都源于静默",
+      "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+    }
+  ],
+  "rejected": [{ "id": "L-007", "reason": "误命中：与本任务路径无关" }]
+}
+```
+
+### 2. 子会话采用经验
+
+- 任务书 `## 经验` 必读；逐条判断“采用 / 不采用”，不能跳过。
+- 回执 `## 经验系统交付检查` 必须写三段：
+
+```markdown
+- 采用：L-002（用于 ...）；L-005（用于 ...）
+- 未采用：L-007（理由：...）
+- 新增：见 ## 本次发现 第 1 条 / 无新增
+```
+
+- 采用要有落点：改了哪段、加了哪条测试、避开了哪个坑；不能只写“已阅读”。
+
+### 3. 子会话提出经验
+
+- **所有新经验**：先放回执 `## 本次发现`，六字段齐全：触发信号 / 一句话结论 / 证据 / 适用范围 / 失效条件 / 复核日期。
+- **通用经验**：再另写 `docs/engineering/experience/GEN-<任务ID>.md`。**通用版要重写成技术语言，不能把项目回执那段复制过去**；按启动包 `06-通用经验` 的条目格式；只提案，不改 `docs/kit`。
+  - 删掉：项目/客户/产品/系统名；仓库名、绝对/相对路径；主机、IP、端口；库/表/接口路径；工单号、提交号；业务专有名词和真实数据。
+  - 保留：技术触发条件、做法、适用边界、反例、抽象证据、复核条件。
+  - **标题、一句话结论、六字段、来源指针都要按通用版重写**；来源用 `SRC-xxx` 或“内部项目（已脱敏）”，不在条目里写项目名。
+  - 自检：把 GEN 给另一个项目的人看，他不知道来源项目也能用；做不到就还不算通用经验。
+- 不写“下次注意”；没有证据、没有适用边界、不可复用的，不提议。
+- 没有新增就明确写“无新增经验/知识/规则”，不硬凑。
+
+### 4. 主会话复核并记录
+
+- 核对采用/未采用理由是否与实际 diff、测试、证据一致；该用没用 → `CHANGES_REQUESTED`。
+- 先用 `flow lesson add --from=交付-<任务ID>.md` 收录回执里的项目/通用候选（CANDIDATE；重复内容会 exit 1）。
+- 项目经验留在项目台账；通用候选再看 `docs/engineering/experience/GEN-<任务ID>.md` 是否已脱敏，再 `flow lesson promote --id=L-xxx --out=通用经验提案-YYYY-MM-DD.md`。
+- **`lesson promote` 的输出会带项目来源/路径，不能直接当 `06-通用经验` 条目**；主会话要另写通用摘要，或对 promote 输出逐句脱敏。项目台账保留项目原版，通用版只留方法。
+- 由启动包 owner 决定是否写进 `06-通用经验`，**项目侧不直接改 `docs/kit`**。
+- 把“采用/拒绝/新增/晋级提案”的决定写进审查记录或回执；向用户汇报。
+
+### 硬规则
+
+- 候选只能来自 `lesson suggest` 或人；主会话不编造经验。
+- 子会话不能静默忽略候选；每条都要有采用或拒绝理由。
+- 没有新增就写“无新增”，不以数量考核。
+- 经验的作用域默认 TASK/MODULE；跨项目/组织级必须走 promote，由人批准。
 
 ## 硬规则
 
@@ -117,7 +220,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 ## 快速例子
 
 - “看下这个项目状态” → `flow_doctor {dir}`，再 `flow_auto_status {dir}`。
-- “给 AUDIT-01 出任务书” → `flow_brief {task: ".../AUDIT-01.task.json"}`。
+- “给 AUDIT-01 出任务书” → `flow_brief {task: ".../AUDIT-01.task.json"}`。派单前先 `flow_lesson_suggest`，把候选写进任务包 `experience`。
 - “把这份日志登记成证据” → `flow_evidence_add {from, topic, dir, confirm:false}` → 用户同意 → `confirm:true`。
 - “这条确实不适用” → `flow_audit_mark {id, na, review_by, confirm:false}` → 同意 → confirm。
 - “跑门禁” → 先跑 `node src/cli.ts gate --dry-run --json` 把步骤给用户看（只读预览），同意后再用 bash 跑 `node src/cli.ts gate --json`。

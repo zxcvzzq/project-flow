@@ -60,6 +60,18 @@ node src/cli.ts audit score
 - 主会话即使被要求“你改一下”，也应改为派单；没有子会话能力时停下说明，请用户决定。
 - 任务拆分、派发对象、验收/审计结论要汇报给用户，不能只留在子会话里。
 
+## 经验回路
+
+0. **派单前强制查两库**：一条命令 `lesson suggest --include-kit`（项目台账 + `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=project|kit`，两库合并后仍受 `--limit` 约束，同分项目优先）。通用库未配置/目录/README 缺失时 stderr 警告 + JSON `kit` 状态，不能当“无命中”。检索结论写进任务包 `experience.note`，候选写 `experience.candidates`（通用 ID 用 `LESSON-GEN-xxx`，`hit` 标 `kit/06-通用经验`），未选写 `rejected` + 理由；两个库都无命中也要在派单 prompt 写“项目库无命中；通用库无命中”。没有检索记录不派单（`experience` 的 candidates/rejected/added/note 任一非空即算有记录；`check-return` 对全空记录给 warning，不是 error）。
+1. **主会话给出经验**：把上面选中的 0—3 条写进任务包 `experience.candidates`；`brief` 渲染到任务书 `## 经验`（有 `note` 时先 `### 检索记录`，无 candidates 但有 note 时写“未注入候选”）。
+2. **主会话派单时提醒**：创建子会话的 prompt 必须带“经验上交”要求（采用/未采用/新增；所有新经验六字段；通用经验另写 `docs/engineering/experience/GEN-<任务ID>.md`，且必须脱敏；无新增写“无新增”；不改 `docs/kit`）。没提醒 = 主会话漏项。
+3. **子会话采用/提出**：任务书 `## 经验` 必读；回执 `## 经验系统交付检查` 写“采用 / 未采用（理由）/ 新增”；所有新经验写 `## 本次发现` 六字段；通用经验再另写 `docs/engineering/experience/GEN-<任务ID>.md`，**重写成通用摘要、不是复制项目原文**，只提案，不改 `docs/kit`；没有就写“无新增”。
+4. **主会话复核并记录**：核对采用/拒绝理由与 diff/测试；先用 `lesson add --from=交付-<任务ID>.md` 收录候选；项目经验留在项目台账，通用候选再 `lesson promote`，由启动包 owner 决定，不自动晋级；决定写进审查记录并汇报用户。
+
+主会话是编辑不是作者；候选只能来自 `lesson suggest` 或人，不编造；没有新增不硬凑。
+
+**通用经验脱敏**：标题、一句话结论、六字段、来源指针都要重写；删项目/客户/产品/系统名、仓库名、路径、主机/IP/端口、库表/接口、工单/提交号、业务专有名词和真实数据；只留技术触发条件、做法、边界、反例、抽象证据。来源用 `SRC-xxx` 或“内部项目（已脱敏）”。自检标准：另一个项目的人不知道来源项目也能用。
+
 ## 硬规则
 
 - 不打印堆栈；CLI 错误走 `{schemaVersion:1,ok:false,error}` 或人类可读提示。

@@ -123,9 +123,15 @@ test('F3 顶层与嵌套冲突：顶层生效，stderr 提示冲突', () => {
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   assert.match(checked.stdout, /errors=0/);
   assert.match(checked.stderr, /冲突/);
-  // 5 条冲突 + 1 条“未提供 --base，范围受限”；只有前者应带“顶层优先”。
-  assert.equal(warningLines(checked.stderr).filter((line) => line.includes('顶层优先')).length, 5);
-  assert.equal(warningLines(checked.stderr).length, 6);
+  // 5 条冲突 + 1 条“未提供 --base，范围受限” + 1 条“经验检索记录缺失”；前者仍带“顶层优先”。
+  const warningLinesAfterCheck = warningLines(checked.stderr);
+  assert.equal(warningLinesAfterCheck.filter((line) => line.includes('顶层优先')).length, 5);
+  assert.equal(warningLinesAfterCheck.filter((line) => line.includes('范围受限')).length, 1);
+  assert.equal(warningLinesAfterCheck.length, 7);
+  const experienceWarning = warningLinesAfterCheck[6] ?? '';
+  assert.match(experienceWarning, /没有 experience 记录/);
+  assert.match(experienceWarning, /candidates\/rejected\/added\/note/);
+  assert.match(experienceWarning, /经验检索记录/);
   assert.match(checked.stderr, /范围受限/);
 });
 
