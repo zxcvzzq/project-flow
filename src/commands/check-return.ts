@@ -9,9 +9,14 @@ import { execFileSync } from 'node:child_process';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { NOT_IMPLEMENTED_NOTE, formatFindingLine, formatSummaryLine, summarize } from '../core/findings.ts';
 import type { Finding, FindingsSummary } from '../core/findings.ts';
+import {
+  hasExperienceRecord,
+  isNoDiscoveryContent,
+  missingDiscoveryFields,
+} from '../core/experience.ts';
 import { FrontMatterError } from '../core/frontmatter.ts';
 import { normalizePath } from '../core/glob.ts';
-import { parseReceipt } from '../core/receipt.ts';
+import { findReceiptSection, parseReceipt } from '../core/receipt.ts';
 import type { Receipt } from '../core/receipt.ts';
 import { checkAll } from '../core/rules.ts';
 import type { FileFact } from '../core/rules.ts';
@@ -331,28 +336,18 @@ function readActualChangedPaths(repo: string, base: string, receiptPath: string)
 }
 
 /**
- * 任务包是否留下“经验两库检索记录”。
- *
- * 只读原始 JSON：`experience` 的 `candidates` / `rejected` / `added` 任一非空数组，
- * 或 `note` 为非空字符串，即算已检索（候选全被否也说明查过库）。
- * 类型不对/空数组/空白 note 都按缺失处理，但只给 warning，不改 findings。
+ * 任务包是否留下“经验两库检索记录”：判据统一在 `src/core/experience.ts`。
+ * 这里只负责把原始 JSON 的 `experience` 值传给共享纯函数；只给 warning，不改 findings。
  */
-function hasExperienceRecord(raw: Record<string, unknown>): boolean {
-  const experience = raw.experience;
-  if (experience === null || typeof experience !== 'object' || Array.isArray(experience)) {
-    return false;
-  }
-  const record = experience as Record<string, unknown>;
-  for (const key of ['candidates', 'rejected', 'added'] as const) {
-    const value = record[key];
-    if (Array.isArray(value) && value.length > 0) return true;
-  }
-  const note = record.note;
-  return typeof note === 'string' && note.trim() !== '';
-}
-
 const EXPERIENCE_RECORD_WARNING =
   '警告：任务包没有 experience 记录（candidates/rejected/added/note 都为空或缺失）（缺少项目库/通用库经验检索记录）；派单前先用 lesson suggest 与启动包 06-通用经验 检索，把结论写进任务包。';
+
+/**
+ * `## 本次发现` 不是 `lesson add` 可收录的六字段格式时提醒。
+ * 与规则不同：只走 stderr warning，不进 findings、不改 summary/退出码。
+ */
+const DISCOVERY_FORMAT_WARNING =
+  '警告：## 本次发现 不是六字段经验格式（触发信号/一句话结论/证据/适用范围/失效条件/复核日期）；lesson add 会失败。按「- 字段：值」每个字段一行改写；没有新增写“无新增”。';
 
 /**
  * 读取任务包与回执、执行 10 条检查。
@@ -411,9 +406,19 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
     actualChangedPaths = readActualChangedPaths(repo, options.base, options.receiptPath);
   }
 
-  // 经验检索记录缺失只走 warning（stderr），不改变 findings/summary 与退出码；
-  // 放在迁移/范围受限警告之后，保持“最后一条是本次新增的检索记录提醒”。
-  if (!hasExperienceRecord(raw)) warnings.push(EXPERIENCE_RECORD_WARNING);
+  // 两条经验相关提醒都只走 warning（stderr），不改变 findings/summary 与退出码；
+  // 放在迁移/范围受限警告之后，保持“先报输入/范围，再报经验格式”的顺序。
+  if (!hasExperienceRecord(raw.experience)) warnings.push(EXPERIENCE_RECORD_WARNING);
+
+  // 六字段 warning 与 `lesson add` 的收录格式对齐：不是 finding，不改退出码。
+  const discovery = findReceiptSection(receipt, '本次发现');
+  if (
+    discovery !== undefined &&
+    !isNoDiscoveryContent(discovery.content) &&
+    missingDiscoveryFields(discovery.content).length > 0
+  ) {
+    warnings.push(DISCOVERY_FORMAT_WARNING);
+  }
 
   const findings = checkAll({
     task,

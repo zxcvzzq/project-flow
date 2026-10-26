@@ -9,6 +9,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { ConfigError, loadFlowConfig } from '../core/config.ts';
+import { hasExperienceRecord } from '../core/experience.ts';
 import {
   BriefPackageError,
   MAX_EXPERIENCE_CANDIDATES,
@@ -219,19 +220,9 @@ function writeOutput(
 /**
  * 任务包是否留下“经验两库检索记录”。
  *
- * 与 `check-return` 的判据一致：`candidates` / `rejected` / `added` 任一非空数组，
- * 或 `note` 是非空白字符串，即算查过库（候选全被否也算）。解析器已 trim 文本字段，
- * 这里仍防御性再 trim 一次，避免空白 note 被当成记录。
+ * 判据统一在 `src/core/experience.ts`：`candidates` / `rejected` / `added` 任一非空数组，
+ * 或 `note` 是非空白字符串，即算查过库（候选全被否也算）。
  */
-function hasExperienceRecord(task: BriefTaskPackage): boolean {
-  const experience = task.experience;
-  if (experience === undefined) return false;
-  if ((experience.candidates?.length ?? 0) > 0) return true;
-  if ((experience.rejected?.length ?? 0) > 0) return true;
-  if ((experience.added?.length ?? 0) > 0) return true;
-  return (experience.note ?? '').trim() !== '';
-}
-
 const MISSING_EXPERIENCE_WARNING =
   '警告：任务包没有 experience 记录（candidates/rejected/added/note 都为空或缺失）；派单前先查项目库（lesson suggest）与启动包 06-通用经验，把检索结论写进任务包。任务书已生成，不阻断。';
 
@@ -280,7 +271,7 @@ export function generateBrief(options: BriefOptions): BriefResult {
     );
   }
 
-  if (!hasExperienceRecord(task)) {
+  if (!hasExperienceRecord(task.experience)) {
     warnings.push(MISSING_EXPERIENCE_WARNING);
   }
 

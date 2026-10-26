@@ -106,19 +106,23 @@ node src/cli.ts lesson suggest --role=builder --path=src/commands/gate.ts --json
 node src/cli.ts lesson suggest --role=builder --path=src/commands/gate.ts --include-kit --json
 # MCP 等价入口：flow_lesson_suggest {include_kit:true, ...}（JSON 第一个 content 块带 includeKit/kit/source）
 node src/cli.ts lesson add --from=docs/engineering/tasks/交付-<任务ID>.md --json
+# lesson add 只收以 `-` 开头的六字段行（触发信号/一句话结论/证据/适用范围/失效条件/复核日期）；
+# 编号列表、缺字段、空值会失败；没有新增写“无新增”
 node src/cli.ts lesson promote --id=L-002 --out=提案.md
 # 派单前：experience 记录为空（candidates/rejected/added 都空、note 空白）时 brief 在 stderr 提醒，
 # 退出码仍 0、任务书照常输出；rejected/added 非空也算查过库
 node src/cli.ts brief --task=<任务包.json>
 # MCP flow_brief：第一块是任务书 Markdown；stderr 有 warning 时第二块是 warning 原文
-# 回执校验同样会对全空记录给 warning（退出码不变）
+# 回执校验同样会对全空记录给 warning（退出码不变）；
+# `## 本次发现` 非“无/无新增”且不是六字段 `- 字段：值` 时再追加格式 warning（提示 lesson add 会失败）
 node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> --base=HEAD
 # MCP flow_check_return：第一个 content 块是 stdout JSON；stderr 有 warning 时第二个块是 warning 原文
 ```
 
 - **主会话每次派单前强制查两库**：项目库 `lesson suggest`；通用库用 `lesson suggest --include-kit`（MCP：`flow_lesson_suggest {include_kit:true}`）查 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表。`--include-kit` 的条目带 `source=project|kit`，两库各取候选后按分数合并（同分项目优先）、`--limit` 在合并后生效；通用库未配置/目录/README 缺失或解析不到条目时 stderr 警告、`--json` 带 `kit.state/reason`，不能静默当“无命中”。默认不带 `--include-kit` 时只看项目库，行为不变。
-- **检索记录写进任务包 `experience.note`**：写明“项目库命中/无命中；通用库命中/无命中”，未选候选写 `experience.rejected` + 理由；两库都无命中也要在派单 prompt 写明。没有检索记录不派单：`brief` 在派单前就会在 stderr 提醒（MCP `flow_brief` 放在第二个 content 块，第一块仍是任务书），`check-return` 在复核时再提醒一次；都是 warning 不是 error。
+- **检索记录写进任务包 `experience.note`**：写明“项目库命中/无命中；通用库命中/无命中”，未选候选写 `experience.rejected` + 理由；两库都无命中也要在派单 prompt 写明。没有检索记录不派单：`brief` 在派单前就会在 stderr 提醒（MCP `flow_brief` 放在第二个 content 块，第一块仍是任务书），`check-return` 在复核时再提醒一次；都是 warning 不是 error。判据由 `src/core/experience.ts` 的 `hasExperienceRecord` 统一提供，两个入口共用同一份，不各写一套。
 - **派单 prompt 必须提醒子会话交经验**：回执写采用/未采用/新增；所有新经验进 `## 本次发现` 六字段；通用经验再另写 `docs/engineering/experience/GEN-<任务ID>.md`，不改 `docs/kit`；无新增写“无新增”。
+- **回执 `## 本次发现` 六字段**：六个字段各占一行且以 `-` 开头（`- 字段：值`，中英文冒号均可，值不能为空）；编号列表、缺字段或空值会让 `lesson add` 收录失败。`check-return` 复核时对不合格式的内容只在 stderr 给 warning（提示 `lesson add` 会失败），不改 findings/summary、不改退出码；没有新增写“无新增”，不要空着。
 - `brief` 先渲染 `experience.note` 为 `### 检索记录`，再列 candidates/rejected；没有 candidates 但有 note 时写“未注入候选”，不再只显示“无命中”。
 - 主会话复核后 `lesson add` 收录候选；项目经验留项目台账，通用候选走 `lesson promote` 提案，由启动包 owner 决定写入 `06-通用经验`。
 - **通用经验必须重写脱敏**：标题、一句话结论、六字段、来源指针都重写；删项目/客户/产品/系统名、仓库/路径/主机/IP/库表/接口、工单/提交号、业务专有名词和真实数据；只留方法、技术触发条件、边界、抽象证据。来源用 `SRC-xxx` 或“内部项目（已脱敏）”。`lesson promote` 的输出带项目来源，不能直接当通用条目。

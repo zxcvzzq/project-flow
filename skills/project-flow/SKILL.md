@@ -68,7 +68,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 | `flow_handoff` | `handoff --json` | 交接事实 |
 | `flow_lesson_suggest` | `lesson suggest --json [--include-kit]` | 经验候选；`include_kit:true` 查两库 |
 
-`flow_check_return` 与 `flow_brief` 的结果含一个或两个 content 块：第一块始终是 CLI stdout 原文（前者是 JSON 报告，可直接 `JSON.parse`；后者是任务书 Markdown），第二块（仅当 CLI stderr 有 warning 时）是 warning 原文；只解析/读取第一块，别把第二块当报告或任务书。`flow_lesson_suggest` 传 `include_kit:true` 等价 CLI `--include-kit`，第一个 content 块才带 `includeKit/kit` 与 `source`。
+`flow_check_return` 与 `flow_brief` 的结果含一个或两个 content 块：第一块始终是 CLI stdout 原文（前者是 JSON 报告，可直接 `JSON.parse`；后者是任务书 Markdown），第二块（仅当 CLI stderr 有 warning 时）是 warning 原文（迁移/范围受限/缺经验检索记录/本次发现非六字段等）；只解析/读取第一块，别把第二块当报告或任务书。`flow_lesson_suggest` 传 `include_kit:true` 等价 CLI `--include-kit`，第一个 content 块才带 `includeKit/kit` 与 `source`。
 
 另外，**门禁预览是只读 CLI**（不新增 MCP 工具）：`node src/cli.ts gate --dry-run [--json]` 只列出将执行的步骤/命令/超时，不执行、不写报告/台账，可以直接用来替代“手工读 `gate.json`”。
 
@@ -101,10 +101,10 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 
 1. **看状态**：`flow_doctor` → `flow_auto_status`（有审计再 `flow_audit_status`）。
 2. **任务**：任务包 JSON → `flow_brief`；派单前先确认 `experience` 有检索记录——记录为空时 CLI `brief` stderr（MCP 第二个 content 块）会给 warning，任务书仍生成，但先查两库补记录再派单。施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
-3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 CLI stderr 会多一条 warning，MCP 放在第二个 content 块；rejected/added 非空也算查过库，补检索记录后再复核。
+3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 CLI stderr 会多一条 warning，MCP 放在第二个 content 块；rejected/added 非空也算查过库，补检索记录后再复核。`## 本次发现` 内容不是“无/无新增”且不是六字段 `- 字段：值` 时，stderr 还会多一条 warning（提示 `lesson add` 会失败）；两类 warning 都不是 error、不改 findings/summary/退出码，但先把记录与格式补齐再复核。
 4. **门禁**：先跑 `gate --dry-run` 预览并告知用户；用户明确同意后，终端跑 `gate`；失败停止并修。
 5. **证据**：先 `flow_evidence_verify` 看现状；`flow_evidence_add` 预览 → 用户同意 → confirm；再 verify。
-6. **经验**：`flow_lesson_add`（预览/确认）；没有新发现就不要硬写。
+6. **经验**：`flow_lesson_add`（预览/确认）；收录前先看 `flow_check_return` 的第二个 content 块——`## 本次发现` 非六字段会 warning，`lesson add` 会失败；没有新发现就不要硬写。
 7. **审计**：`flow_audit_check` → `flow_audit_brief --missing` → `flow_audit_mark` 逐条；N/A 必须有理由和 `review_by`；`flow_audit_score` 重算；最后 `flow_audit_status` 看漂移。
 8. **交接**：`flow_handoff`；判断与下一步留给人。
 
@@ -185,7 +185,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 
 ### 3. 子会话提出经验
 
-- **所有新经验**：先放回执 `## 本次发现`，六字段齐全：触发信号 / 一句话结论 / 证据 / 适用范围 / 失效条件 / 复核日期。
+- **所有新经验**：先放回执 `## 本次发现`，六字段齐全：触发信号 / 一句话结论 / 证据 / 适用范围 / 失效条件 / 复核日期。每字段一行、以 `-` 开头（`- 字段：值`，中英文冒号均可，值不能为空）；编号列表、缺字段或空值会让 `lesson add` 收录失败，`check-return` 会提前在 stderr 给 warning。没有新增就写“无新增”。
 - **通用经验**：再另写 `docs/engineering/experience/GEN-<任务ID>.md`。**通用版要重写成技术语言，不能把项目回执那段复制过去**；按启动包 `06-通用经验` 的条目格式；只提案，不改 `docs/kit`。
   - 删掉：项目/客户/产品/系统名；仓库名、绝对/相对路径；主机、IP、端口；库/表/接口路径；工单号、提交号；业务专有名词和真实数据。
   - 保留：技术触发条件、做法、适用边界、反例、抽象证据、复核条件。

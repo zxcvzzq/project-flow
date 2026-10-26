@@ -501,3 +501,116 @@ test('E3 有任意记录（candidates/rejected/added/note）时不 warning；空
     }
   }
 });
+
+const GOOD_RECEIPT_TEXT = readFileSync(GOOD_RECEIPT, 'utf8');
+
+/** 用好夹具回执替换 `## 本次发现` 正文；保留其余节与 front matter。 */
+function receiptWithDiscovery(discovery: string): string {
+  const heading = '## 本次发现';
+  const nextHeading = '## 经验系统交付检查';
+  const start = GOOD_RECEIPT_TEXT.indexOf(heading);
+  const end = GOOD_RECEIPT_TEXT.indexOf(nextHeading);
+  assert.ok(start >= 0 && end > start, '好夹具回执必须同时包含本次发现与经验系统交付检查');
+  return `${GOOD_RECEIPT_TEXT.slice(0, start)}${heading}\n\n${discovery}\n\n${GOOD_RECEIPT_TEXT.slice(end)}`;
+}
+
+/** 用带检索记录的临时任务包 + 指定本次发现回执跑真实 CLI。 */
+function runWithDiscovery(discovery: string, extra: string[] = []): RunResult {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-discovery-'));
+  const receipt = join(dir, 'receipt.md');
+  writeFileSync(receipt, receiptWithDiscovery(discovery), 'utf8');
+  const task = tempTask({ experience: { note: '项目库无命中；通用库无命中（夹具）' } });
+  return run(['check-return', `--task=${task}`, `--receipt=${receipt}`, ...extra]);
+}
+
+const SIX_FIELD_DISCOVERY = [
+  '- 触发信号：两个入口各写一份经验判据。',
+  '- 一句话结论：判据收敛到 src/core/experience.ts 的共享纯函数。',
+  '- 证据：`tests/experience.test.ts:1`。',
+  '- 适用范围：brief 与 check-return 的经验记录判定。',
+  '- 失效条件：两个入口不再共用同一判据时重新评估。',
+  '- 复核日期：2026-11-26。',
+].join('\n');
+
+test('E4 本次发现是编号列表：stderr 追加六字段 warning，退出码与 findings/summary 不变', () => {
+  const numbered = [
+    '1. 触发信号：两个入口各写一份经验判据。',
+    '2. 一句话结论：判据收敛到共享纯函数。',
+    '3. 证据：先红后绿。',
+    '4. 适用范围：brief 与 check-return。',
+    '5. 失效条件：两个入口不再共用判据。',
+    '6. 复核日期：2026-11-26。',
+  ].join('\n');
+
+  const human = runWithDiscovery(numbered);
+  assert.equal(human.status, 0, human.stdout + human.stderr);
+  assert.match(human.stderr, /## 本次发现/);
+  assert.match(human.stderr, /六字段/);
+  assert.match(human.stderr, /lesson add 会失败/);
+  assert.match(human.stderr, /- 字段：值/);
+  assert.match(human.stderr, /没有新增写“无新增”/);
+  // warning 不是 finding：stdout 的 summary/findings 行不变。
+  assert.match(human.stdout, /errors=0 warnings=0/);
+  assert.deepEqual(
+    human.stdout.split('\n').filter((line) => /^\[(error|warning)\]/.test(line)),
+    [],
+  );
+  // 没有 --base 时仍有“范围受限”提示；新 warning 追加在其后，不是 error 行。
+  assert.match(human.stderr, /范围受限/);
+
+  const json = runWithDiscovery(numbered, ['--json']);
+  assert.equal(json.status, 0, json.stdout + json.stderr);
+  assert.match(json.stderr, /lesson add 会失败/);
+  const data = JSON.parse(json.stdout) as {
+    schemaVersion: number;
+    ok: boolean;
+    summary: { errors: number; warnings: number };
+    findings: unknown[];
+  };
+  assert.equal(data.schemaVersion, 1);
+  assert.equal(data.ok, true);
+  assert.deepEqual(data.summary, { errors: 0, warnings: 0 });
+  assert.deepEqual(data.findings, []);
+});
+
+test('E5 本次发现：缺字段/空值 warning；六字段齐全/无新增不 warning', () => {
+  const cases: Array<{ name: string; discovery: string; warn: boolean }> = [
+    {
+      name: '缺复核日期',
+      discovery: SIX_FIELD_DISCOVERY.split('\n')
+        .filter((line) => !line.startsWith('- 复核日期'))
+        .join('\n'),
+      warn: true,
+    },
+    {
+      name: '证据值为空',
+      discovery: SIX_FIELD_DISCOVERY.replace('- 证据：`tests/experience.test.ts:1`。', '- 证据： '),
+      warn: true,
+    },
+    { name: '六字段齐全', discovery: SIX_FIELD_DISCOVERY, warn: false },
+    {
+      name: '六字段用英文冒号',
+      discovery: SIX_FIELD_DISCOVERY.replace(/：/g, ':'),
+      warn: false,
+    },
+    { name: '无', discovery: '无。', warn: false },
+    { name: '无新增', discovery: '无新增。', warn: false },
+    { name: '无新增经验', discovery: '无新增经验。', warn: false },
+  ];
+
+  for (const item of cases) {
+    const result = runWithDiscovery(item.discovery);
+    assert.equal(result.status, 0, `${item.name}：${result.stdout}${result.stderr}`);
+    if (item.warn) {
+      assert.match(result.stderr, /六字段/, item.name);
+      assert.match(result.stderr, /lesson add 会失败/, item.name);
+      assert.match(result.stderr, /- 字段：值/, item.name);
+    } else {
+      assert.doesNotMatch(result.stderr, /lesson add 会失败/, item.name);
+      assert.doesNotMatch(result.stderr, /本次发现.*六字段/, item.name);
+    }
+    // 无论 warning 与否，findings/summary 与退出码都不变。
+    assert.match(result.stdout, /errors=0 warnings=0/, item.name);
+    assert.doesNotMatch(result.stdout, /^\[(error|warning)\]/m, item.name);
+  }
+});

@@ -1,0 +1,109 @@
+{
+  "id": "POLISH-EXP-01",
+  "title": "经验判据抽共享纯函数 + 本次发现六字段 warning",
+  "role": "builder",
+  "objective": "收掉 PILOT 留下的毛边：1) brief 与 check-return 的 experience 判据抽成 src/core/experience.ts 的共享纯函数，两处复用；2) check-return 在 ## 本次发现 非“无/无新增”但不是六字段 - 行格式时，于 stderr 追加 warning（不是 error），提示 lesson add 会失败；3) 补测试与文档。",
+  "non_goals": [
+    "不改 check-return 的 CR 规则/退出码/finding 语义",
+    "不改任务包 schema/criteria",
+    "不改 docs/kit/**、不 commit/push"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/core/experience.ts",
+    "src/commands/brief.ts",
+    "src/commands/check-return.ts",
+    "tests/experience.test.ts",
+    "tests/brief.test.ts",
+    "tests/check-return.test.ts",
+    "tests/check-return-core.test.ts",
+    "tests/task-package.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "CHANGELOG.md",
+    "skills/project-flow/SKILL.md",
+    "AGENTS.md",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/POLISH-EXP-01.task.json",
+    "docs/engineering/tasks/任务书-POLISH-EXP-01.md",
+    "docs/engineering/tasks/交付-POLISH-EXP-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "PE1",
+      "statement": "experience 记录判据抽成共享纯函数（candidates/rejected/added 任一非空或 note 非空白即算），brief 与 check-return 都调用它；两处行为不变；测试覆盖共享函数"
+    },
+    {
+      "id": "PE2",
+      "statement": "check-return 在 ## 本次发现 非“无/无新增”且不是六字段 - 行时，stderr 追加 warning（exit 0/1 不变、不是 finding），提示 lesson add 会失败；无/无新增或六字段齐全时不 warning；测试先红后绿"
+    },
+    {
+      "id": "PE3",
+      "statement": "README/DESIGN/RUNBOOK/CHANGELOG/skill/AGENTS 同步；npm run check 全绿；docs:check；未 commit/push"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "src/commands/brief.ts"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "tests/check-return.test.ts"
+    }
+  ],
+  "experience": {
+    "note": "项目库 lesson suggest 命中 L-001；通用库 06-通用经验 选 LESSON-GEN-006/013",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "路径 check-return：跨入口判定重复",
+        "rule": "跨入口复用判定时，先加同一份输入的一致性测试，再抽共享纯函数",
+        "why": "brief 与 check-return 的判据要收敛到 src/core/experience.ts",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      },
+      {
+        "id": "LESSON-GEN-006",
+        "hit": "人工选择：kit/06-通用经验:单一权威输入",
+        "rule": "可机械推导的文档/判据只维护一个权威输入",
+        "why": "共享纯函数成为 experience 判据的单一来源",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-006-派生文档单一来源.md"
+      },
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "人工选择：kit/06-通用经验:门禁/CI",
+        "rule": "守卫自身要能证明会红",
+        "why": "六字段 warning 必须先证明会触发，再验证无/六字段齐全不触发",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-013-门禁自身可信度.md"
+      }
+    ],
+    "rejected": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "验证证据",
+      "未验证",
+      "本次发现",
+      "经验系统交付检查"
+    ],
+    "max_words": 1000
+  },
+  "plan_version": 1
+}

@@ -26,7 +26,7 @@ node src/cli.ts index <目录>                       # 打印
 node src/cli.ts index <目录> --out=index.md --write  # 写回
 node src/cli.ts index <目录> --out=index.md --check  # 不一致退出 1
 
-# 校验交付记录（只查形式；--json 给机器读）
+# 校验交付记录（只查形式；--json 给机器读；缺检索记录/本次发现非六字段只警告 stderr）
 node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> [--repo=<目录>] [--base=<ref>] [--json]
 
 # 自检配置 / 启动包 / 目录（--fix 只建目录）
@@ -78,9 +78,9 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十三个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 两库检索与列表上限）、`handoff`、`gate`（报告绑定 HEAD + 运行台账；`--dry-run` 只预览不执行）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（400 条测试）
+- ✅ 十三个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 两库检索与列表上限）、`handoff`、`gate`（报告绑定 HEAD + 运行台账；`--dry-run` 只预览不执行）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（410 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
-- ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；任务包缺 `experience.candidates`/`note` 时 stderr 追加检索记录 warning（不是 error，findings/summary 不变）；CR-03/CR-10 留人抽样
+- ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；任务包缺 `experience.candidates`/`note` 时 stderr 追加检索记录 warning；`## 本次发现` 非“无/无新增”且不是六字段 `- 字段：值` 时 stderr 追加格式 warning（提示 `lesson add` 会失败）；两类 warning 都不是 error、findings/summary/退出码不变；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
 - ✅ P1（2026-10-25）：交接事实、门禁编排、证据归位；项目自己的 `gate.json` 已跑通
 - ✅ P0-d 评审修复：任务包单一模型、评分分母来自清单、门禁报告绑定 HEAD
@@ -104,11 +104,12 @@ npm pack             # prepack 自动 build，产物只含 dist/
 
 ## 经验闭环
 
-现场发现（交付记录 `## 本次发现`）→ `lesson add` 收进项目台账 → `lesson suggest` 按角色/路径/标签给候选 → `lesson promote` 生成启动包晋级提案（不自动写启动包）→ 下一次任务的 `brief` 注入候选（由主会话做增删）。
+现场发现（交付记录 `## 本次发现`，六字段 `- 字段：值`）→ `lesson add` 收进项目台账 → `lesson suggest` 按角色/路径/标签给候选 → `lesson promote` 生成启动包晋级提案（不自动写启动包）→ 下一次任务的 `brief` 注入候选（由主会话做增删）。
 
 - **两库检索**：`lesson suggest --include-kit` 同时查项目台账与 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=project|kit`，两库候选按分数合并（同分项目优先）、`--limit` 在合并后生效。通用库未配置/目录/README 缺失或解析不到条目时，stderr 给警告、`--json` 带 `kit.state/reason`，不静默当“无命中”；默认（不带 `--include-kit`）行为与 JSON 字段不变。
 - **检索记录**：任务包 `experience` 可加 `note` 记录两库检索结论；`brief` 在 `## 经验` 里先渲染 `### 检索记录`，再列 candidates/rejected。没有 candidates 但有 `note` 时写“未注入候选”，不会只显示“无命中”。
-- **缺失提醒**：任务包的 `experience` 记录为空（`candidates`/`rejected`/`added` 都缺失或空数组、`note` 缺失或空白）时，`brief` 在派单前、`check-return` 在回执时都会在 stderr 追加一条 warning；`brief` 仍 exit 0 且任务书照常输出，warning 不写进 Markdown；任一字段非空即算查过库（候选全被 rejected 也算），退出码、findings 与 summary 不变。
+- **共享判据**：任务包 `experience` 是否有记录（`candidates`/`rejected`/`added` 任一非空数组，或 `note` 非空白）统一由 `src/core/experience.ts` 的 `hasExperienceRecord` 判定；`brief` 传解析后对象、`check-return` 传原始 JSON，判据只有一份。`brief` 在派单前、`check-return` 在回执时对全空记录各追加一条 stderr warning；仍 exit 0 且任务书照常输出，warning 不写进 Markdown；退出码、findings 与 summary 不变。
+- **本次发现六字段**：`check-return` 对 `## 本次发现` 再做格式提醒——内容不是“无/无新增”且不是六字段 `- 字段：值`（触发信号/一句话结论/证据/适用范围/失效条件/复核日期，每字段一行、中英文冒号均可）时，stderr 追加 warning 并提示 `lesson add` 会失败；仍不改 findings/summary/退出码。`lesson add` 只收录六字段行；编号列表、缺字段或空值都会 exit 1。
 - **MCP 等价入口**：`flow_lesson_suggest` 传 `include_kit:true` 等价 CLI `--include-kit`（JSON 第一个 content 块带 `includeKit/kit` 与 `source`）；`flow_check_return` 的 CLI stderr warning 在第二个 content 块，第一块始终是 JSON 报告；`flow_brief` 同理，第一块是任务书 Markdown，第二块是 warning 原文。
 
 ## 已修复（2026-10-24）

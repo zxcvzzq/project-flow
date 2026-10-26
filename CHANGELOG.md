@@ -2,6 +2,11 @@
 
 ## 未发布
 
+- **经验判据共享 + “本次发现”六字段提醒**：
+  - `brief` 与 `check-return` 的“任务包是否有 experience 检索记录”判据抽到 `src/core/experience.ts` 的 `hasExperienceRecord`，两个入口共用同一份；输入可以是解析后的对象（brief）或任务包原始 JSON（check-return），行为不变——`candidates`/`rejected`/`added` 任一非空数组，或 `note` 非空白即算有记录。
+  - `check-return` 新增一条 stderr warning（不是 finding、不改 summary/退出码）：`## 本次发现` 内容不是“无/无新增…”且不是六字段 `- 字段：值`（触发信号/一句话结论/证据/适用范围/失效条件/复核日期；每字段一行、中英文冒号均可）时，提示 `lesson add` 会失败，并要求没有新增写“无新增”。
+  - `lesson add` 的格式要求写进 README / DESIGN / RUNBOOK / SKILL / AGENTS：六字段每字段一行、以 `-` 开头、值非空；编号列表、缺字段或空值会收录失败。
+  - 测试 410 条（新增 experience 单测 8 条 + check-return 集成 2 条）；未新增依赖、未新增/删 MCP 工具。
 - **brief 派单前经验提醒与 MCP 透传**：
   - CLI `brief` 在任务包 `experience` 记录为空（`candidates`/`rejected`/`added` 都缺失或空数组、`note` 缺失或空白）时，于 stderr 追加一条 warning；退出码仍 0、任务书照常输出、warning 不写进 Markdown。任一字段非空即算查过库（候选全被 rejected 也算）。
   - MCP `flow_brief` 在 CLI exit 0 且 stdout、stderr 均非空时返回两个 content 块：第一块是任务书 Markdown，第二块是 warning 原文；无 warning 仍一块；工具数仍 18，其他工具返回不变。
