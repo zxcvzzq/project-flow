@@ -289,10 +289,10 @@ function textResult(text, isError = false) {
 /**
  * 把 CLI 子进程结果摊成 MCP content。
  *
- * `flow_check_return` 的报告路径（exit 0/1）stdout 是 JSON 报告、stderr 是
- * 迁移/范围受限/经验检索记录等 warning；此时追加第二个文本块透传 warning，
- * 第一个块仍是 CLI stdout（保持可 JSON.parse）。exit 2 是输入错误信封，
- * 维持单块 + isError，避免把错误文本混进报告块。
+ * `flow_check_return` 与 `flow_brief` 的产物在 stdout、warning 在 stderr：
+ * 前者是 JSON 报告、后者是 Markdown 任务书；此时追加第二个文本块透传 warning，
+ * 第一个块仍是 CLI stdout 原文（JSON 可 `JSON.parse`，Markdown 可直接读）。
+ * exit 2 是输入错误信封，维持单块 + isError，避免把错误文本混进产物块。
  * 其他工具仍只返回单块，行为不变。
  */
 function flowResult(result, appendStderrWarning = false) {
@@ -576,7 +576,7 @@ function callTool(name, args) {
   }
 
   const result = runFlow(argv);
-  return flowResult(result, name === 'flow_check_return');
+  return flowResult(result, name === 'flow_check_return' || name === 'flow_brief');
 }
 
 function handle(message) {

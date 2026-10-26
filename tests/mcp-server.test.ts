@@ -11,6 +11,9 @@ const SERVER = join(ROOT, 'plugin/mcp-server.mjs');
 const CLI = join(ROOT, 'src/cli.ts');
 const KIT = join(ROOT, 'docs/kit');
 const FIXTURES = join(ROOT, 'tests/fixtures/check-return');
+const BRIEF_FIXTURES = join(ROOT, 'tests/fixtures/brief');
+const BRIEF_ROLE_CARD = join(BRIEF_FIXTURES, 'role-card.md');
+const BRIEF_NO_EXPERIENCE = join(BRIEF_FIXTURES, 'no-experience.json');
 
 function rpc(messages: unknown[]): Record<string, any>[] {
   const input = `${messages.map((message) => JSON.stringify(message)).join('\n')}\n`;
@@ -403,6 +406,101 @@ test('MCP flow_check_return：stderr warning 作为第二个 content 块，第�
   assert.equal(errorCall?.content?.length, 1);
   const envelope = JSON.parse(errorCall?.content?.[0]?.text) as { ok: boolean };
   assert.equal(envelope.ok, false);
+});
+
+test('MCP flow_brief：无 experience 记录时 warning 透传为第二个 content 块，第一块仍是任务书', () => {
+  const responses = rpc([
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    {
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'tools/call',
+      params: {
+        name: 'flow_brief',
+        arguments: { task: BRIEF_NO_EXPERIENCE, role_card: BRIEF_ROLE_CARD },
+      },
+    },
+  ]);
+
+  const call = responses[1]?.result;
+  assert.equal(call?.isError, undefined, 'warning 不改退出码');
+  assert.equal(call?.content?.length, 2, 'stderr 有 warning 时必须追加第二个文本块');
+  const markdown = call?.content?.[0]?.text ?? '';
+  assert.match(markdown, /^# 任务单 · P0C-02-NOEXP 无经验候选$/m, '第一块仍是任务书 Markdown');
+  assert.match(markdown, /^## 经验$/m);
+  assert.doesNotMatch(markdown, /没有 experience 记录/, 'warning 不得混进任务书块');
+
+  const warning = call?.content?.[1];
+  assert.equal(warning?.type, 'text');
+  assert.match(warning?.text ?? '', /没有 experience 记录/);
+  assert.match(warning?.text ?? '', /经验/);
+  assert.match(warning?.text ?? '', /检索/);
+  assert.match(warning?.text ?? '', /06-通用经验/);
+
+  // 输入错误路径不变：单块 JSON 错误信封 + isError。
+  const errorResponses = rpc([
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    {
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'tools/call',
+      params: {
+        name: 'flow_brief',
+        arguments: { task: join(tmpdir(), 'no-such-brief-task.json'), role_card: BRIEF_ROLE_CARD },
+      },
+    },
+  ]);
+  const errorCall = errorResponses[1]?.result;
+  assert.equal(errorCall?.isError, true);
+  assert.equal(errorCall?.content?.length, 1);
+});
+
+test('MCP flow_brief：有 experience.note 时仍只有一块（默认/旧调用不变）', () => {
+  const base = mkdtempSync(join(tmpdir(), 'flow-mcp-brief-'));
+  try {
+    const taskPath = join(base, 'task.json');
+    writeFileSync(
+      taskPath,
+      `${JSON.stringify(
+        {
+          id: 'MCP-BRIEF-FIXTURE',
+          title: '有检索记录',
+          role: 'builder',
+          objective: '验证有 experience.note 时 flow_brief 不追加 warning 块',
+          criteria: [{ id: 'B1', statement: '只返回一个 content 块' }],
+          experience: { note: '项目库无命中；通用库无命中（夹具）' },
+        },
+        null,
+        2,
+      )}\n`,
+      'utf8',
+    );
+
+    const responses = rpc([
+      { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
+      { jsonrpc: '2.0', method: 'notifications/initialized' },
+      {
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: {
+          name: 'flow_brief',
+          arguments: { task: taskPath, role_card: BRIEF_ROLE_CARD },
+        },
+      },
+    ]);
+
+    const call = responses[1]?.result;
+    assert.equal(call?.isError, undefined);
+    assert.equal(call?.content?.length, 1, '无 warning 时不得追加第二个块');
+    const markdown = call?.content?.[0]?.text ?? '';
+    assert.match(markdown, /^# 任务单 · MCP-BRIEF-FIXTURE 有检索记录$/m);
+    assert.match(markdown, /### 检索记录/);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });
 
 function git(repo: string, args: string[]): void {

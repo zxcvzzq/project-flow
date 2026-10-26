@@ -56,7 +56,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 | `flow_version` | `version --json` | 版本 + build commit |
 | `flow_doctor` | `doctor --json` | 配置/启动包/目录/D7 |
 | `flow_auto_status` | `auto status --json` | 任务走到哪一步 |
-| `flow_brief` | `brief` | 任务包 → 任务书（不写文件） |
+| `flow_brief` | `brief` | 任务包 → 任务书（不写文件）；stderr 的 warning 在第二个 content 块 |
 | `flow_check_return` | `check-return --json [--base]` | 回执 CR-01—CR-12；stderr 的 warning 在第二个 content 块 |
 | `flow_score` | `score --json` | 16 维加权/封顶/覆盖率 |
 | `flow_audit_check` | `audit check --json [--strict]` | 证据格式/缺失 |
@@ -68,7 +68,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 | `flow_handoff` | `handoff --json` | 交接事实 |
 | `flow_lesson_suggest` | `lesson suggest --json [--include-kit]` | 经验候选；`include_kit:true` 查两库 |
 
-`flow_check_return` 的结果含一个或两个 content 块：第一块始终是 CLI stdout 的 JSON 报告（可直接 `JSON.parse`），第二块（仅当 CLI stderr 有 warning 时）是 warning 原文；只解析第一块，别把第二块当报告。`flow_lesson_suggest` 传 `include_kit:true` 等价 CLI `--include-kit`，第一个 content 块才带 `includeKit/kit` 与 `source`。
+`flow_check_return` 与 `flow_brief` 的结果含一个或两个 content 块：第一块始终是 CLI stdout 原文（前者是 JSON 报告，可直接 `JSON.parse`；后者是任务书 Markdown），第二块（仅当 CLI stderr 有 warning 时）是 warning 原文；只解析/读取第一块，别把第二块当报告或任务书。`flow_lesson_suggest` 传 `include_kit:true` 等价 CLI `--include-kit`，第一个 content 块才带 `includeKit/kit` 与 `source`。
 
 另外，**门禁预览是只读 CLI**（不新增 MCP 工具）：`node src/cli.ts gate --dry-run [--json]` 只列出将执行的步骤/命令/超时，不执行、不写报告/台账，可以直接用来替代“手工读 `gate.json`”。
 
@@ -100,7 +100,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 ## 标准流程
 
 1. **看状态**：`flow_doctor` → `flow_auto_status`（有审计再 `flow_audit_status`）。
-2. **任务**：任务包 JSON → `flow_brief`；施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
+2. **任务**：任务包 JSON → `flow_brief`；派单前先确认 `experience` 有检索记录——记录为空时 CLI `brief` stderr（MCP 第二个 content 块）会给 warning，任务书仍生成，但先查两库补记录再派单。施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
 3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 CLI stderr 会多一条 warning，MCP 放在第二个 content 块；rejected/added 非空也算查过库，补检索记录后再复核。
 4. **门禁**：先跑 `gate --dry-run` 预览并告知用户；用户明确同意后，终端跑 `gate`；失败停止并修。
 5. **证据**：先 `flow_evidence_verify` 看现状；`flow_evidence_add` 预览 → 用户同意 → confirm；再 verify。
@@ -126,7 +126,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 - 没采用的写 `experience.rejected` + 理由。
 - **两个库都无命中**，也要在派单 prompt 写“项目库无命中；通用库无命中”，不能静默跳过。
 
-没有检索记录不要派单（`check-return` 会 warn）；`experience` 的 candidates/rejected/added/note 任一非空即算有记录，候选全被 rejected 也算查过库。复核时看任务书 `## 经验` 和派单 prompt。
+没有检索记录不要派单：`brief` 在派单前就会在 stderr 提醒（MCP `flow_brief` 放第二个 content 块），`check-return` 复核时再提醒一次；`experience` 的 candidates/rejected/added/note 任一非空即算有记录，候选全被 rejected 也算查过库。复核时看任务书 `## 经验` 和派单 prompt。
 
 ### 0. 派单时必须提醒（主会话）
 
@@ -222,7 +222,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 ## 快速例子
 
 - “看下这个项目状态” → `flow_doctor {dir}`，再 `flow_auto_status {dir}`。
-- “给 AUDIT-01 出任务书” → `flow_brief {task: ".../AUDIT-01.task.json"}`。派单前先 `flow_lesson_suggest`，把候选写进任务包 `experience`。
+- “给 AUDIT-01 出任务书” → `flow_brief {task: ".../AUDIT-01.task.json"}`。派单前先 `flow_lesson_suggest`，把候选写进任务包 `experience`；若 `flow_brief` 返回第二个 warning 块，说明任务包缺检索记录，先补再派单。
 - “把这份日志登记成证据” → `flow_evidence_add {from, topic, dir, confirm:false}` → 用户同意 → `confirm:true`。
 - “这条确实不适用” → `flow_audit_mark {id, na, review_by, confirm:false}` → 同意 → confirm。
 - “跑门禁” → 先跑 `node src/cli.ts gate --dry-run --json` 把步骤给用户看（只读预览），同意后再用 bash 跑 `node src/cli.ts gate --json`。

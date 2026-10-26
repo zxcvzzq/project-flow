@@ -181,6 +181,170 @@ test('B4c experience.note 与 candidates 并存：检索记录在前，候选在
   );
 });
 
+test('B4d 无 experience / 全空数组 / 空白 note：exit 0，stderr 一条 warning，任务书照常输出', () => {
+  const project = makeProject();
+  const base = JSON.parse(readFileSync(NO_EXPERIENCE, 'utf8')) as Record<string, unknown>;
+  const cases: Array<{ name: string; experience?: unknown }> = [
+    { name: 'missing' },
+    { name: 'empty-arrays', experience: { candidates: [], rejected: [], added: [] } },
+    { name: 'blank-note', experience: { note: '   ' } },
+  ];
+
+  for (const item of cases) {
+    const task = { ...base };
+    if (item.experience === undefined) delete task.experience;
+    else task.experience = item.experience;
+    const taskPath = join(project, `no-experience-${item.name}.json`);
+    writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+
+    const result = run(['brief', `--task=${taskPath}`, `--role-card=${ROLE_CARD}`], project);
+
+    assert.equal(result.status, 0, item.name);
+    assert.match(result.stdout, /^# 任务单 · P0C-02-NOEXP 无经验候选$/m, item.name);
+    assert.match(result.stdout, /^无命中$/m, item.name);
+    // 角色卡自身也带 `## 输出 schema`，这里只抽查任务书固定节仍完整输出。
+    assert.match(result.stdout, /^## 验收判据$/m, item.name);
+    assert.match(result.stdout, /^## 交付方式$/m, item.name);
+    // stderr 只有这一条 warning：显式角色卡且任务包合法，没有迁移/角色卡噪声。
+    assert.equal(result.stderr.trim().split('\n').length, 1, `${item.name}：stderr 应只有一条 warning`);
+    assert.match(result.stderr, /没有 experience 记录/, item.name);
+    assert.match(result.stderr, /candidates\/rejected\/added\/note/, item.name);
+    assert.match(result.stderr, /06-通用经验/, item.name);
+    assert.match(result.stderr, /检索/, item.name);
+    // warning 只走 stderr，不写进 Markdown 任务书正文。
+    assert.doesNotMatch(result.stdout, /没有 experience 记录/, item.name);
+    assert.equal(countStackLines(result.stderr), 0, item.name);
+  }
+});
+
+test('B4e experience 的 candidates/note/rejected/added 任一非空：不 warning', () => {
+  const project = makeProject();
+  const base = JSON.parse(readFileSync(NO_EXPERIENCE, 'utf8')) as Record<string, unknown>;
+  const cases: Array<{ name: string; experience: unknown; expected: RegExp }> = [
+    {
+      name: 'candidates',
+      experience: { candidates: [{ id: 'L-002', rule: '静默失败必须显式报错' }] },
+      expected: /### L-002/,
+    },
+    {
+      name: 'note',
+      experience: { note: '项目库无命中；通用库无命中。' },
+      expected: /### 检索记录/,
+    },
+    {
+      name: 'rejected',
+      experience: { rejected: [{ id: 'L-007', reason: '误命中：与路径无关' }] },
+      expected: /### 未采用/,
+    },
+    {
+      name: 'added',
+      experience: { added: [{ id: 'L-020', reason: '机器未覆盖' }] },
+      expected: /### 本次新增/,
+    },
+  ];
+
+  for (const item of cases) {
+    const task = { ...base, experience: item.experience };
+    const taskPath = join(project, `has-experience-${item.name}.json`);
+    writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+
+    const result = run(['brief', `--task=${taskPath}`, `--role-card=${ROLE_CARD}`], project);
+
+    assert.equal(result.status, 0, item.name);
+    assert.match(result.stdout, item.expected, item.name);
+    assert.equal(result.stderr, '', `${item.name}：有检索记录时不得出现 warning`);
+  }
+});
+
+test('B4f 同一任务包：brief 与 check-return 对缺 experience 记录给出一致 warning', () => {
+  const project = makeProject();
+  const taskPath = join(project, 'consistent-task.json');
+  const receiptPath = join(project, 'consistent-receipt.md');
+  writeFileSync(
+    taskPath,
+    `${JSON.stringify(
+      {
+        id: 'PB1-CONSIST',
+        title: '跨入口经验记录判据',
+        role: 'builder',
+        objective: '同一任务包在 brief 与 check-return 都提示缺检索记录',
+        criteria: [{ id: 'X1', statement: '两个入口都 warning', evidence: 'stderr' }],
+        allowed_paths: ['src/**'],
+        reviewer: '主会话',
+      },
+      null,
+      2,
+    )}\n`,
+    'utf8',
+  );
+  writeFileSync(
+    receiptPath,
+    `---
+title: 交付记录 · PB1-CONSIST
+doc_type: record
+status: READY_FOR_REVIEW
+owner: 施工子会话
+last_verified: 2026-10-26
+verified_against: HEAD
+---
+
+# 交付记录：PB1-CONSIST
+
+## 一句话结果
+
+夹具：跨入口 warning 一致性。
+
+## 变更文件
+
+- \`src/app.ts\`
+
+## 逐条判据结论
+
+| 判据 | 结论 | 证据 |
+|---|---|---|
+| X1 | 通过 | stderr |
+
+## 验证证据
+
+先红：夹具缺失；后绿：夹具通过。
+
+## 未验证
+
+无。
+
+## 本次发现
+
+无。
+
+## 经验系统交付检查
+
+- 采用：无。
+- 未采用：无。
+- 新增：无新增经验/知识/规则。
+`,
+    'utf8',
+  );
+
+  const briefResult = run(['brief', `--task=${taskPath}`, `--role-card=${ROLE_CARD}`], project);
+  assert.equal(briefResult.status, 0);
+  assert.match(briefResult.stderr, /没有 experience 记录/);
+
+  const checkResult = run(
+    ['check-return', `--task=${taskPath}`, `--receipt=${receiptPath}`, '--json'],
+    project,
+  );
+  assert.equal(checkResult.status, 0);
+  const report = JSON.parse(checkResult.stdout) as { ok: boolean };
+  assert.equal(report.ok, true);
+  assert.match(checkResult.stderr, /没有 experience 记录/);
+
+  // 两个入口的 warning 都点名字段与通用库，避免判定条件各写一份后悄悄漂移。
+  for (const stderr of [briefResult.stderr, checkResult.stderr]) {
+    assert.match(stderr, /candidates\/rejected\/added\/note/);
+    assert.match(stderr, /06-通用经验/);
+  }
+});
+
 test('B5 显式角色卡：整段出现在输出，标题带路径', () => {
   const project = makeProject();
   const card = readFileSync(ROLE_CARD, 'utf8');

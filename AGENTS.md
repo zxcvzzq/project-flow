@@ -62,7 +62,7 @@ node src/cli.ts audit score
 
 ## 经验回路
 
-0. **派单前强制查两库**：一条命令 `lesson suggest --include-kit`（项目台账 + `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=project|kit`，两库合并后仍受 `--limit` 约束，同分项目优先）。通用库未配置/目录/README 缺失时 stderr 警告 + JSON `kit` 状态，不能当“无命中”。检索结论写进任务包 `experience.note`，候选写 `experience.candidates`（通用 ID 用 `LESSON-GEN-xxx`，`hit` 标 `kit/06-通用经验`），未选写 `rejected` + 理由；两个库都无命中也要在派单 prompt 写“项目库无命中；通用库无命中”。没有检索记录不派单（`experience` 的 candidates/rejected/added/note 任一非空即算有记录；`check-return` 对全空记录给 warning，不是 error）。
+0. **派单前强制查两库**：一条命令 `lesson suggest --include-kit`（项目台账 + `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=project|kit`，两库合并后仍受 `--limit` 约束，同分项目优先）。通用库未配置/目录/README 缺失时 stderr 警告 + JSON `kit` 状态，不能当“无命中”。检索结论写进任务包 `experience.note`，候选写 `experience.candidates`（通用 ID 用 `LESSON-GEN-xxx`，`hit` 标 `kit/06-通用经验`），未选写 `rejected` + 理由；两个库都无命中也要在派单 prompt 写“项目库无命中；通用库无命中”。没有检索记录不派单（`experience` 的 candidates/rejected/added/note 任一非空即算有记录；`brief` 在派单前、`check-return` 在回执时对全空记录给 warning，不是 error；MCP `flow_brief` 把该 warning 放在第二个 content 块）。
 1. **主会话给出经验**：把上面选中的 0—3 条写进任务包 `experience.candidates`；`brief` 渲染到任务书 `## 经验`（有 `note` 时先 `### 检索记录`，无 candidates 但有 note 时写“未注入候选”）。
 2. **主会话派单时提醒**：创建子会话的 prompt 必须带“经验上交”要求（采用/未采用/新增；所有新经验六字段；通用经验另写 `docs/engineering/experience/GEN-<任务ID>.md`，且必须脱敏；无新增写“无新增”；不改 `docs/kit`）。没提醒 = 主会话漏项。
 3. **子会话采用/提出**：任务书 `## 经验` 必读；回执 `## 经验系统交付检查` 写“采用 / 未采用（理由）/ 新增”；所有新经验写 `## 本次发现` 六字段；通用经验再另写 `docs/engineering/experience/GEN-<任务ID>.md`，**重写成通用摘要、不是复制项目原文**，只提案，不改 `docs/kit`；没有就写“无新增”。

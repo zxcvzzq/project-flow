@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），395 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写；`flow_lesson_suggest` 支持 `include_kit`、`flow_check_return` 透传 warning）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），400 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写；`flow_lesson_suggest` 支持 `include_kit`、`flow_check_return`/`flow_brief` 透传 warning）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto run` 已能在本机连续推进，但无人值守/失败恢复仍未验证 |
 
@@ -303,7 +303,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 输入：`--task=<任务包.json>`；`--role-card` 可选（缺省按 `role` 找 `<kit>/08-角色卡/<role>.md`，找不到只警告）；`--out`（已存在需 `--force`）。
 - 任务包：与 `check-return` 共用顶层扁平模型（§6.2）；旧嵌套给迁移警告，不转换。
 - 输出：Markdown 任务书，固定顺序（front matter → 基本信息 → 目标/非目标 → 工作项 → 验收判据 → 施工自检 → 经验 → 角色卡 → 红线 → 输出 schema → 验证计划 → 交付方式）。
-- 经验：任务包给 `experience.note` 检索记录与候选，最多 3 条（超出截断并警告）；有 note 时先渲染 `### 检索记录`，再列候选；没有候选但有 note 时写“未注入候选。”，只有两者都没有时才写“无命中”。
+- 经验：任务包给 `experience.note` 检索记录与候选，最多 3 条（超出截断并警告）；有 note 时先渲染 `### 检索记录`，再列候选；没有候选但有 note 时写“未注入候选。”，只有两者都没有时才写“无命中”。`experience` 的 `candidates`/`rejected`/`added` 都为空数组、`note` 缺失或空白时，stderr 追加一条“缺检索记录”warning（派单前提醒）；仍 exit 0、任务书照常生成，warning 不写进 Markdown。
 - 判据：同输入逐字同输出；不写当前时间；`verified_against` 只来自任务包。
 - 不做：不拆任务、不决定派给谁、不自动检索经验库（检索由主会话跑 `lesson suggest`）；启动包版本不符的 exit 2 由 `doctor` 负责，本命令未做。
 
@@ -601,7 +601,7 @@ verified_against: 3a07dbe
 
 **2026-10-26 补充**：四步经验回路写入 `AGENTS.md` 与 `project-flow` skill：主会话 `lesson suggest` 选候选写任务包 `experience` → 子会话在回执写采用/未采用/新增 → 所有新经验进 `## 本次发现` 六字段，通用经验再另写 `docs/engineering/experience/GEN-<任务ID>.md` 提案（**重写脱敏，不复制项目原文**）→ 主会话复核并 `lesson add` / `lesson promote`；`promote` 输出含项目来源，不能直接当通用条目。派单前必须强制查项目库与启动包 `06-通用经验` 两库，检索结果写进任务包 `experience`；派单 prompt 必须显式提醒子会话交经验；项目台账与启动包 `06-通用经验` 分库，项目侧不改 `docs/kit`。工具仍不自动注入或晋级。
 
-**2026-10-26 工具化补充**：① `lesson suggest --include-kit` 把“两库检索”落成一条命令，合并后仍受 `--limit` 约束，来源状态显式（见 §5.7）；② 任务包 `experience.note` 记录检索结论，`brief` 先渲染 `### 检索记录` 再列候选（见 §5.4）；③ `check-return` 在任务包既无 candidates 又无 note 时于 stderr 追加 warning，不进 findings/退出码（见 §5.3/§7）；④ DSH MCP 等价入口：`flow_lesson_suggest` 的 `include_kit` 透传 CLI `--include-kit`，`flow_check_return` 把 stderr warning 作为第二个 content 块（第一块仍是可解析 JSON），工具数仍 18（见 §18.1）。自动晋级与自动注入仍未做。
+**2026-10-26 工具化补充**：① `lesson suggest --include-kit` 把“两库检索”落成一条命令，合并后仍受 `--limit` 约束，来源状态显式（见 §5.7）；② 任务包 `experience.note` 记录检索结论，`brief` 先渲染 `### 检索记录` 再列候选（见 §5.4）；③ `brief` 在派单前、`check-return` 在回执时对全空 experience 记录在 stderr 追加 warning，不进 findings/退出码（见 §5.3/§5.4/§7）；④ DSH MCP 等价入口：`flow_lesson_suggest` 的 `include_kit` 透传 CLI `--include-kit`，`flow_check_return`/`flow_brief` 把 stderr warning 作为第二个 content 块（第一块分别是可解析 JSON/任务书 Markdown），工具数仍 18（见 §18.1）。自动晋级与自动注入仍未做。
 
 ### 8.3 主会话是编辑，不是作者（D8）
 
@@ -920,7 +920,7 @@ verified_against: 3a07dbe
 
 - **不暴露**：`gate`（执行任意 gate.json 命令）、`auto run`、`scaffold`、`audit init`、`index --write`、`brief --out`、`lesson promote --out`；这些用终端 CLI，且需用户明确同意。执行前可先用只读的 `gate --dry-run [--json]` 预览步骤（不执行、不写报告/台账），本轮不为它新增 MCP 工具。
 - **两库检索（MCP）**：`flow_lesson_suggest` 的 `include_kit`（boolean，默认 false）为 true 时 argv 追加 `--include-kit`；JSON 第一个 content 块带 `includeKit`、`kit` 状态与 `source=project|kit` 条目。默认调用与旧输出一致；工具总数不变（18）。
-- **warning 透传（MCP）**：`flow_check_return` 的第一个 content 块始终是 CLI stdout JSON（可 `JSON.parse`）；CLI stderr 非空（迁移/范围受限/缺经验检索记录等 warning）时追加第二个 `{type:'text', text: stderr}` 块。无 warning 仍只有一块；exit 2 输入错误维持单块 + `isError`，退出码语义与 CLI 一致。不改 CLI。只读第一个 content 块的客户端仍能拿到完整报告，warning 被忽略但不影响解析。
+- **warning 透传（MCP）**：`flow_check_return`/`flow_brief` 的第一个 content 块始终是 CLI stdout 原文（前者是 JSON 报告、可 `JSON.parse`；后者是任务书 Markdown）。CLI stderr 非空（迁移/范围受限/缺经验检索记录等 warning）时追加第二个 `{type:'text', text: stderr}` 块。无 warning 仍只有一块；exit 2 输入错误维持单块 + `isError`，退出码语义与 CLI 一致。不改 CLI。只读第一个 content 块的客户端仍能拿到完整产物，warning 被忽略但不影响解析。
 - **skill**：`skills/project-flow/SKILL.md` 说明何时用、完整流程、读写工具映射与安全边界；用 `@deepseek-ai/dsh-skill-filesystem` 的 `bundledSkillDir` 挂到 DSH。
 - DSH 装载：`~/.dsh/cordis.patch.yml` 里 `@deepseek-ai/dsh-mcp-client`（`serverName: project_flow`，stdio，cwd 项目根）与 `dsh-skill-filesystem`（skill 目录）；样例见 `plugin/README.md`。
 - 默认 cwd 是 project-flow；处理其他项目时每个工具都要传 `dir` 或绝对路径。

@@ -2,6 +2,10 @@
 
 ## 未发布
 
+- **brief 派单前经验提醒与 MCP 透传**：
+  - CLI `brief` 在任务包 `experience` 记录为空（`candidates`/`rejected`/`added` 都缺失或空数组、`note` 缺失或空白）时，于 stderr 追加一条 warning；退出码仍 0、任务书照常输出、warning 不写进 Markdown。任一字段非空即算查过库（候选全被 rejected 也算）。
+  - MCP `flow_brief` 在 CLI exit 0 且 stdout、stderr 均非空时返回两个 content 块：第一块是任务书 Markdown，第二块是 warning 原文；无 warning 仍一块；工具数仍 18，其他工具返回不变。
+  - 测试 400 条（brief 3 条 + MCP 2 条，含 brief/check-return 跨入口 warning 一致性）；README / DESIGN / RUNBOOK / SKILL / AGENTS 同步；未新增依赖。
 - **MCP 经验两库检索与 warning 透传**：
   - `flow_lesson_suggest` inputSchema 新增 `include_kit`（boolean，默认 false）；true 时 argv 追加 `--include-kit`，第一个 content 块的 JSON 带 `includeKit:true`、`kit` 状态与 `source=project|kit` 条目；默认调用与旧行为一致，工具数仍 18。
   - `flow_check_return` 在 CLI stderr 有 warning（迁移/范围受限/任务包缺经验检索记录等）时，result.content 追加第二个 `{type:'text', text: stderr}` 块；第一块始终是 CLI stdout JSON（可 `JSON.parse`），无 warning 仍只有一块，exit 2 错误路径与退出码语义不变。CLI 不改。

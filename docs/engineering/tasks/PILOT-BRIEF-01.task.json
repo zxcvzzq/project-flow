@@ -1,0 +1,90 @@
+{
+  "id": "PILOT-BRIEF-01",
+  "title": "派单前经验提醒：brief 缺检索记录 warning",
+  "role": "builder",
+  "objective": "把经验两库检查从事后 check-return 前移到 brief：任务包没有 experience 记录（candidates/rejected/added/note 全空）时，CLI brief 在 stderr 给 warning（exit 0 不变）；任务书仍生成。MCP flow_brief 把该 warning 作为第二个 content 块返回，第一块仍是任务书 Markdown。",
+  "non_goals": [
+    "不阻断 brief（exit 仍 0），不改 check-return 语义",
+    "不改任务包 schema/criteria",
+    "不改 docs/kit/**、不 commit/push"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/commands/brief.ts",
+    "plugin/mcp-server.mjs",
+    "tests/brief.test.ts",
+    "tests/brief-core.test.ts",
+    "tests/mcp-server.test.ts",
+    "tests/task-package.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "CHANGELOG.md",
+    "skills/project-flow/SKILL.md",
+    "AGENTS.md",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/PILOT-BRIEF-01.task.json",
+    "docs/engineering/tasks/任务书-PILOT-BRIEF-01.md",
+    "docs/engineering/tasks/交付-PILOT-BRIEF-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "PB1",
+      "statement": "CLI brief 在任务包 experience 的 candidates/rejected/added/note 全空时，stderr 追加 warning（exit 0，任务书照常输出）；任一非空时不 warning；测试覆盖先红后绿"
+    },
+    {
+      "id": "PB2",
+      "statement": "MCP flow_brief 在 CLI stderr 有 warning 时返回两个 content 块：第一块仍是任务书 Markdown，第二块是 warning；无 warning 仍一块；不改变工具数"
+    },
+    {
+      "id": "PB3",
+      "statement": "README/DESIGN/RUNBOOK/CHANGELOG/skill/AGENTS 同步；npm run check 全绿（395+）；npm run docs:check；未 commit/push"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    { "path": "src/commands/brief.ts" },
+    { "path": "plugin/mcp-server.mjs" },
+    { "path": "tests/brief.test.ts" }
+  ],
+  "experience": {
+    "note": "项目库 lesson suggest --tag=brief 无命中；通用库 06-通用经验 人工复核选 LESSON-GEN-001/006/013",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-001",
+        "hit": "人工选择：kit/06-通用经验:测试有效性",
+        "rule": "先证明测试命中目标，再验证正反路径",
+        "why": "brief warning 要证明任务书仍生成且 stderr 真的多一行",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-001-测试目标与独立判据.md"
+      },
+      {
+        "id": "LESSON-GEN-006",
+        "hit": "人工选择：kit/06-通用经验:文档一致性",
+        "rule": "派生文档只维护一个权威输入",
+        "why": "brief 的 warning 与任务书经验节都从同一 experience 字段派生",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-006-派生文档单一来源.md"
+      },
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "人工选择：kit/06-通用经验:门禁/CI",
+        "rule": "守卫/门禁自身要能证明会红",
+        "why": "先证明缺记录时 warning 会出现，再验证有记录时不出",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-013-门禁自身可信度.md"
+      }
+    ],
+    "rejected": []
+  },
+  "output_schema": {
+    "columns": ["判据", "结论", "证据"],
+    "sections": ["一句话结果", "变更文件", "验证证据", "未验证", "本次发现", "经验系统交付检查"],
+    "max_words": 1000
+  },
+  "plan_version": 1
+}
