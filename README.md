@@ -74,7 +74,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十三个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索与列表上限）、`handoff`、`gate`（报告绑定 HEAD + 运行台账）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（367 条测试）
+- ✅ 十三个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索与列表上限）、`handoff`、`gate`（报告绑定 HEAD + 运行台账）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（371 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
@@ -84,7 +84,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 - ✅ P2（部分）：经验检索（lesson suggest）；RV-11/13/18 契约与流程写入 DESIGN §17；**RV-15 JSON 契约 v1 已冻结**（schemaVersion/错误信封）；ledger/多项目/插件暂缓
 - ✅ 启动包 V4.5：角色卡 ×4、回执与证据规范、模板两栏；`docs/kit` 已同步到 `9c7d0d5`（82 文件，校验清单已重生成）；已打 `v4.5-2026-10-25` tag
 - ✅ 安装态：`npm pack` + 临时项目 `npm install` 后 `flow version --json` 可运行（Node 24 不允许在 node_modules 剥离 TS，发布包走 `dist/`）
-- ✅ DSH 插件（只读）：`plugin/mcp-server.mjs` 提供 7 个 MCP 工具，已在本会话跑通；配置见 `plugin/README.md`
+- ✅ DSH 集成：`plugin/mcp-server.mjs` 提供 14 个只读 + 4 个安全写 MCP 工具（写操作先预览、`confirm` 后执行）；`skills/project-flow/SKILL.md` 提供流程说明。配置见 `plugin/README.md`
 - ⚠️ DSH 页面：`dsh-plugin/` 曾试装，但会导致 `ui-conversation` web boot 失败（聊天 UI 起不来）；已从 profile 移除，不再建议安装
 - ⏳ 下一步：`auto run`（完整一条龙）；写操作仍由 agent/终端确认；`ledger`/多项目等真实场景
 

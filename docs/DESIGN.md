@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），367 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH 只读 MCP 工具可用，**页面插件试装后因 `ui-conversation` boot 失败已移除**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），371 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto run` 已能在本机连续推进，但无人值守/失败恢复仍未验证 |
 
@@ -153,7 +153,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），HEAD `1461d9a`；工作区含审计改进 P0/P1 未提交改动；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 367/367 全绿；`npm run test:coverage` 阈值 88/68/94（CI Linux 会跳过 2 条 macOS 用例，分支阈值留 2pt 余量）；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 371/371 全绿；`npm run test:coverage` 阈值 88/68/94（CI Linux 会跳过 2 条 macOS 用例，分支阈值留 2pt 余量）；
 - `docs/kit/`：启动包**只读快照**已重同步到 `9c7d0d5`（v4.5：角色卡 ×4、回执与证据规范、模板两栏；内容含度量基准 v1.1；82 个文件，`SNAPSHOT.sha256` 已重生成）；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -819,6 +819,7 @@ verified_against: 3a07dbe
 | 2026-10-26 | v0.24 | 新增 `flow audit init/brief/check/score`：187 条计划、维度任务书、证据校验、复用 score；339 条测试 |
 | 2026-10-26 | v0.25 | 审计改进 P0/P1：运行台账/`flow log`、通用锁、`evidence verify`、备份恢复演练、CI、覆盖率阈值、列表上限、RUNBOOK、0.1.0 + build-info、doctor D7；364 条测试 |
 | 2026-10-26 | v0.26 | 审计改进 P2：`audit mark/brief --missing/status`、20 条 N/A 改判 + 4 条补证、治理台账与复盘、删除 task.ts 兼容层；重审 71.2/C，367 条测试 |
+| 2026-10-26 | v0.27 | DSH 集成：MCP 14 只读 + 4 安全写（预览/confirm），`project-flow` skill 上线；371 条测试 |
 
 ---
 
@@ -886,30 +887,26 @@ verified_against: 3a07dbe
 
 - `ledger`（缺陷/风险 ID 与状态机）：字段、ID 前缀、状态图未定；等有真实使用场景再定。
 - 多项目索引：先验证单项目闭环。
-- DSH 插件的**写工具与 Web 卡片**：只读 MCP 工具已先跑通（§18）；写操作要确认/权限，卡片等工具稳定后再做。
+- DSH 的 **Web 卡片**：页面插件仍停止（§18.2）；写操作已用“预览 + confirm”放到 MCP（§18.1），gate/auto run 仍只在终端。
 
 ---
 
-## 18. DSH 插件（MCP + 页面，只读，2026-10-25）
+## 18. DSH 集成（MCP + skill，2026-10-26）
 
-### 18.1 MCP 工具
+### 18.1 MCP 工具（14 只读 + 4 安全写）
 
-`plugin/mcp-server.mjs` 是零依赖 MCP stdio server，把 7 个只读命令暴露为 DSH 工具：
+`plugin/mcp-server.mjs` 是零依赖 MCP stdio server。只读工具直接调用；写工具走“预览 → confirm”两步，`confirm:false` 只返回 `wouldRun`，不执行。
 
-| 工具 | 对应命令 |
+| 类别 | 工具 |
 |---|---|
-| `flow_version` | `version --json` |
-| `flow_doctor` | `doctor --json` |
-| `flow_brief` | `brief`（不带 `--out`） |
-| `flow_check_return` | `check-return --json [--base]` |
-| `flow_score` | `score --json` |
-| `flow_handoff` | `handoff --json` |
-| `flow_lesson_suggest` | `lesson suggest --json` |
+| 只读 | `flow_version`、`flow_doctor`、`flow_auto_status`、`flow_brief`、`flow_check_return`、`flow_score`、`flow_audit_check`、`flow_audit_score`、`flow_audit_status`、`flow_audit_brief`、`flow_log`、`flow_evidence_verify`、`flow_handoff`、`flow_lesson_suggest` |
+| 安全写（confirm） | `flow_evidence_add`、`flow_lesson_add`、`flow_audit_mark`、`flow_evidence_repair` |
 
-- **不暴露**：`gate`、`evidence add`、`lesson add`、`scaffold`、`index` 等写/执行操作。
-- DSH 装载：`~/.dsh/cordis.patch.yml` 加一行 `@deepseek-ai/dsh-mcp-client`（`serverName: project_flow`，stdio，`node plugin/mcp-server.mjs`，cwd 项目根）；配置样例与直接运行方法见 `plugin/README.md`。
-- 验证：官方 SDK 客户端 initialize/listTools/callTool 通过；当前 DSH 会话实测 `mcp__project_flow__flow_version`/`flow_doctor`/`flow_brief`/`flow_score`/`flow_handoff`/`flow_lesson_suggest` 可用。
-- 限制：单次 CLI 120s；`flow_brief` 只输出不写文件；未做工具级权限确认（因为全是只读）。
+- **不暴露**：`gate`（执行任意 gate.json 命令）、`auto run`、`scaffold`、`audit init`、`index --write`、`brief --out`、`lesson promote --out`；这些用终端 CLI，且需用户明确同意。
+- **skill**：`skills/project-flow/SKILL.md` 说明何时用、完整流程、读写工具映射与安全边界；用 `@deepseek-ai/dsh-skill-filesystem` 的 `bundledSkillDir` 挂到 DSH。
+- DSH 装载：`~/.dsh/cordis.patch.yml` 里 `@deepseek-ai/dsh-mcp-client`（`serverName: project_flow`，stdio，cwd 项目根）与 `dsh-skill-filesystem`（skill 目录）；样例见 `plugin/README.md`。
+- 默认 cwd 是 project-flow；处理其他项目时每个工具都要传 `dir` 或绝对路径。
+- 限制：单次 CLI 120s；`flow_brief` 只输出不写文件；MCP 写工具的 `confirm` 是流程约束，最终判断仍在人。
 
 ### 18.2 Web 页面（已停止）
 
@@ -923,7 +920,7 @@ verified_against: 3a07dbe
 
 ### 18.3 下一步
 
-不做 DSH 页面；写操作走 `auto` 与 CLI。MCP 只读工具保留。
+不做 DSH 页面；MCP 保留只读工具，安全写只走“预览 + confirm”。gate/auto run 等执行类操作继续在终端，由人确认后跑。
 
 ---
 

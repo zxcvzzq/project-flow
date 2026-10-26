@@ -1,0 +1,70 @@
+{
+  "id": "DSH-INT-01",
+  "title": "DSH 集成：MCP 读写工具 + project-flow skill",
+  "role": "builder",
+  "objective": "把 project-flow 在 DSH 里的接入从 7 个只读工具扩成 14 只读 + 4 安全写（预览/confirm），新增 skills/project-flow/SKILL.md 说明完整流程与安全边界，并挂到 DSH 的 skill-filesystem；gate/auto run 等执行类操作仍只在终端。",
+  "non_goals": [
+    "不恢复 dsh-project-flow 页面插件",
+    "不把 gate/auto run 暴露成 MCP 工具",
+    "不做 UI 卡片/写审批系统",
+    "不 push（由用户确认后统一推送）"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "plugin/**",
+    "skills/**",
+    "tests/**",
+    "README.md",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "docs/DESIGN.md",
+    "docs/engineering/**"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "DSH1",
+      "statement": "MCP server 暴露 14 个只读 + 4 个安全写工具；写工具 confirm=false 只预览、confirm=true 才执行；gate/auto run 不暴露"
+    },
+    {
+      "id": "DSH2",
+      "statement": "skills/project-flow/SKILL.md 覆盖读写工具映射、标准流程、gate/CLI-only 规则与安全边界；DSH 技能目录可见 project-flow"
+    },
+    {
+      "id": "DSH3",
+      "statement": "npm run check 371/371；npm run test:coverage 过 88/68/94；plugin/README、DESIGN、README、AGENTS 同步"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "plugin/README.md"
+    },
+    {
+      "path": "skills/project-flow/SKILL.md"
+    },
+    {
+      "path": "docs/DESIGN.md"
+    }
+  ],
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "验证证据"
+    ],
+    "max_words": 1200
+  },
+  "plan_version": 1
+}

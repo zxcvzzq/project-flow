@@ -59,7 +59,7 @@ node src/cli.ts audit score
 - 写文件先检查冲突；`--force` 只在明确覆盖时用。
 - 不把“没发现”写成“已排除”；未验证项如实列。
 - 不自动 commit/push；提交前跑 `npm run check`。
-- 不装 DSH 页面插件：`dsh-project-flow` 曾导致 `ui-conversation` web boot 失败，已移除；MCP 只读工具仍可用。
+- DSH 集成走 MCP + skill：`plugin/mcp-server.mjs` 提供 14 只读 + 4 安全写（写操作先预览、`confirm` 后执行）工具；`skills/project-flow/SKILL.md` 提供流程说明。**不要装 DSH 页面插件**：`dsh-project-flow` 曾导致 `ui-conversation` web boot 失败，已移除。
 
 ## 常用命令
 

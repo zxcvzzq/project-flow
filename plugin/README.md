@@ -1,22 +1,60 @@
-# project-flow MCP 插件（只读）
+# project-flow MCP 插件（14 只读 + 4 安全写）
 
-把 project-flow 的六个只读命令暴露成 DSH MCP 工具。零依赖，Node ≥24。
+把 project-flow 的日常命令暴露成 DSH MCP 工具。零依赖，Node ≥24。
 
-## 工具
+## 只读工具（可直接调用）
 
 | 工具 | 对应命令 | 说明 |
 |---|---|---|
-| `flow_version` | `flow version --json` | 版本 + JSON schemaVersion |
-| `flow_doctor` | `flow doctor --json` | 配置/启动包/目录自检 |
-| `flow_brief` | `flow brief` | 生成任务书；不写文件 |
-| `flow_check_return` | `flow check-return --json [--base]` | 回执形式检查；可对照实际 diff |
+| `flow_version` | `flow version --json` | 版本 + build commit |
+| `flow_doctor` | `flow doctor --json` | 配置/启动包/目录/D7 |
+| `flow_auto_status` | `flow auto status --json` | 任务流程走到哪一步 |
+| `flow_brief` | `flow brief` | 任务书；不写文件 |
+| `flow_check_return` | `flow check-return --json [--base]` | 回执 CR-01—CR-12 |
 | `flow_score` | `flow score --json` | 16 维加权/封顶/覆盖率 |
-| `flow_handoff` | `flow handoff --json` | 交接事实 + gate 适用性 |
-| `flow_lesson_suggest` | `flow lesson suggest --json` | 经验候选检索 |
+| `flow_audit_check` | `flow audit check --json [--strict]` | 审计证据格式/缺失 |
+| `flow_audit_score` | `flow audit score --json` | 审计总分/维度分 |
+| `flow_audit_status` | `flow audit status --json` | 报告 HEAD 漂移/复核日 |
+| `flow_audit_brief` | `flow audit brief --json [--missing]` | 维度任务书/补证清单 |
+| `flow_log` | `flow log --json [--stats]` | 运行台账/统计 |
+| `flow_evidence_verify` | `flow evidence verify --json` | 索引↔文件一致性 |
+| `flow_handoff` | `flow handoff --json` | 交接事实 |
+| `flow_lesson_suggest` | `flow lesson suggest --json` | 经验候选 |
 
-**不暴露写操作**：`gate`（执行命令）、`evidence add`、`lesson add`、`scaffold`、`index` 仍需在终端显式运行。
+## 写工具（预览 → 确认）
 
-## DSH 配置
+写工具都要求 `confirm`：
+
+- `confirm:false`（或省略）：只返回 `{dryRun:true, wouldRun:[...]}`，**不执行**；
+- 用户明确同意后，再传 `confirm:true` 执行。
+
+| 工具 | 作用 | 关键参数 |
+|---|---|---|
+| `flow_evidence_add` | 复制文件进证据目录并登记 sha256 | `from`、`topic`、`dir`、`force`、`confirm` |
+| `flow_lesson_add` | 把交付记录「本次发现」收进经验台账 | `from`、`ledger`、`dir`、`confirm` |
+| `flow_audit_mark` | 写单条审计证据（na/unverified/score 三选一） | `id`、`na`/`unverified`/`score`、`evidence`、`review_by`、`confirm` |
+| `flow_evidence_repair` | `evidence verify --fix`：丢缺失索引项、补登孤儿，不删文件 | `dir`、`confirm` |
+
+**不暴露**：`gate`（执行 gate.json 任意命令）、`auto run`、`scaffold`、`audit init`、`index --write`、`brief --out`、`lesson promote --out`。这些用终端 CLI，且需用户明确同意。
+
+## Skill
+
+`skills/project-flow/SKILL.md` 告诉模型什么时候用这些工具、完整流程与安全边界。把 skill 目录接到 DSH 的 `dsh-skill-filesystem`：
+
+```yaml
+# ~/.dsh/cordis.patch.yml
+- insert:
+    - id: project-flow-skill
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: project-flow
+        includeDefaultRoots: false
+        bundledSkillDir: /Applications/My_everything/dsh/project-flow/skills
+```
+
+新开一个会话（或重启 DSH）后在技能列表里选 `project-flow`。临时也可以直接读 `skills/project-flow/SKILL.md`。
+
+## DSH 配置（MCP）
 
 在 `~/.dsh/cordis.patch.yml` 追加（路径改成你的仓库绝对路径）：
 
@@ -35,8 +73,7 @@
 # --- end project-flow mcp managed ---
 ```
 
-编辑前先备份 `cordis.patch.yml`。DSH profile 是 `patchReload: live` 时会热加载；否则重启 DSH。
-加载成功后工具名是 `mcp__project_flow__flow_version` 等。
+编辑前先备份 `cordis.patch.yml`。加载成功后工具名是 `mcp__project_flow__flow_*`。
 
 ## 直接跑（不经 DSH）
 
@@ -47,11 +84,11 @@ printf '%s\n' \
   | node plugin/mcp-server.mjs
 ```
 
-用官方 SDK 客户端连接也可（见 `tests/mcp-server.test.ts` 的原始 JSON-RPC 方式）。
-
 ## 安全边界
 
-- 只读：`brief` 不带 `--out`；不调用 `gate/evidence/lesson add`。
-- 工作目录：MCP server 的 `cwd` 是项目根；工具参数可给绝对路径。
-- 输出：成功 JSON 带 `schemaVersion=1`；失败文本为 CLI 的错误信封。
-- 超时：单次 CLI 120s；大仓库的 `score`/`check-return` 可能更久，后续可配置。
+- MCP 默认 cwd 是 project-flow；处理其他项目时每个工具都要传 `dir` 或绝对路径。
+- 写工具默认只预览；`confirm:true` 才执行。skill 要求先向用户说明目标与影响。
+- `flow_evidence_add` 的 `force` 会覆盖同名证据（CLI 会先备份旧文件，索引失败可回滚）。
+- `flow_evidence_repair` 会改索引，不删任何证据文件；哈希/大小不一致不会被“洗白”。
+- gate/auto run 仍只在终端，先看 `gate.json`、经用户明确同意再跑。
+- 单次 CLI 超时 120s；大仓库的 score/check-return 可能更久，后续可配置。

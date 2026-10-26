@@ -571,7 +571,7 @@
     },
     "M13": {
       "score": 3,
-      "evidence": "npm run test:coverage：行 89.37/分支 70.09/函数 95.98；阈值 88/68/94（CI Linux 跳过 2 条 macOS 用例，分支 70.00 触顶）"
+      "evidence": "npm run test:coverage：371/371，行 89.18/分支 69.94/函数 96.35；阈值 88/68/94（CI Linux 跳过 2 条 macOS 用例）"
     },
     "N1": {
       "score": 4,

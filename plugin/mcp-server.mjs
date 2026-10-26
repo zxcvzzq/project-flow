@@ -18,25 +18,41 @@ import { fileURLToPath } from 'node:url';
 const CLI = process.env.PROJECT_FLOW_CLI ?? fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 const PROTOCOL_VERSION = '2025-06-18';
 const SERVER_NAME = 'project-flow';
-const SERVER_VERSION = '0.1.0';
+const SERVER_VERSION = '0.2.0';
+
+const READ_ONLY = { readOnlyHint: true };
+const WRITE = { readOnlyHint: false, destructiveHint: false, idempotentHint: false };
+const REPAIR = { readOnlyHint: false, destructiveHint: true, idempotentHint: false };
 
 const TOOLS = [
   {
     name: 'flow_version',
-    description: '返回 project-flow 版本与 JSON 契约 schemaVersion。',
+    description: '返回 project-flow 版本与 build 信息（commit/dirty）。',
+    annotations: READ_ONLY,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
     name: 'flow_doctor',
-    description: '检查项目配置、启动包版本、工程目录与可选索引漂移；只读。',
+    description: '检查项目配置、启动包版本、工程目录、gate 新鲜度（D7）；只读。',
+    annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
       properties: {
         dir: { type: 'string', description: '项目目录，默认 server cwd' },
-        check_index: {
-          type: 'string',
-          description: '可选 <目录>:<文件>，校验索引漂移',
-        },
+        check_index: { type: 'string', description: '可选 <目录>:<文件>，校验索引漂移' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_auto_status',
+    description: '查看任务流程状态（config→task→brief→receipt→check-return→gate→evidence→handoff）；只读。',
+    annotations: READ_ONLY,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dir: { type: 'string', description: '项目目录，默认 server cwd' },
+        task: { type: 'string', description: '可选任务包 JSON 路径；缺省最新 *.task.json' },
       },
       additionalProperties: false,
     },
@@ -44,6 +60,7 @@ const TOOLS = [
   {
     name: 'flow_brief',
     description: '按任务包 JSON 生成 Markdown 任务书；默认只输出到结果，不写文件。',
+    annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
       properties: {
@@ -56,8 +73,8 @@ const TOOLS = [
   },
   {
     name: 'flow_check_return',
-    description:
-      '校验交付记录形式（CR-01—CR-12）；提供 base 时用真实 git diff 对照声明。只读。',
+    description: '校验交付记录形式（CR-01—CR-12）；提供 base 时用真实 git diff 对照声明。只读。',
+    annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
       properties: {
@@ -73,6 +90,7 @@ const TOOLS = [
   {
     name: 'flow_score',
     description: '按标准与审计清单复算 16 维加权分、封顶、覆盖率；只读。',
+    annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
       properties: {
@@ -85,8 +103,84 @@ const TOOLS = [
     },
   },
   {
+    name: 'flow_audit_check',
+    description: '校验审计证据 JSON（未知 ID/分数/有分无据/缺失）；strict 时缺失即 exit 1。只读。',
+    annotations: READ_ONLY,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dir: { type: 'string', description: '项目目录，默认 server cwd' },
+        strict: { type: 'boolean', description: '有缺失时返回错误（exit 1）' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_audit_score',
+    description: '按标准/清单重算审计总分、维度分、覆盖率、封顶；只读。',
+    annotations: READ_ONLY,
+    inputSchema: {
+      type: 'object',
+      properties: { dir: { type: 'string', description: '项目目录，默认 server cwd' } },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_audit_status',
+    description: '看最近审计报告与当前 HEAD 的漂移、上次复核日与建议复核日；只读。',
+    annotations: READ_ONLY,
+    inputSchema: {
+      type: 'object',
+      properties: { dir: { type: 'string', description: '项目目录，默认 server cwd' } },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_audit_brief',
+    description: '生成某维度审计任务书，或只列缺失/未验证条目的补证清单；不写文件。',
+    annotations: READ_ONLY,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dir: { type: 'string', description: '项目目录，默认 server cwd' },
+        dimension: { type: 'string', description: '可选 A—P；缺省配合 missing' },
+        missing: { type: 'boolean', description: '只列缺失/未验证条目' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_log',
+    description: '读运行台账：最近 N 次、按人/命令/日期过滤，或 --stats 聚合；只读。',
+    annotations: READ_ONLY,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dir: { type: 'string', description: '项目目录，默认 server cwd' },
+        limit: { type: 'integer', minimum: 1, maximum: 200, description: '默认 20' },
+        all: { type: 'boolean', description: '不截断（与 limit 二选一）' },
+        since: { type: 'string', description: 'YYYY-MM-DD 或 ISO' },
+        actor: { type: 'string', description: '按 actor 过滤' },
+        command: { type: 'string', description: '按命令过滤，如 gate' },
+        stats: { type: 'boolean', description: '输出按命令的成功率/P50/P95' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_evidence_verify',
+    description: '校验证据索引与文件（缺失/孤儿/sha256），只读；修复请用 flow_evidence_repair。',
+    annotations: READ_ONLY,
+    inputSchema: {
+      type: 'object',
+      properties: { dir: { type: 'string', description: '项目目录，默认 server cwd' } },
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'flow_handoff',
     description: '生成交接事实 Markdown（判断/下一步留空），并读取最近 gate 报告适用性。只读。',
+    annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
       properties: {
@@ -99,6 +193,7 @@ const TOOLS = [
   {
     name: 'flow_lesson_suggest',
     description: '按角色/路径/标签从项目经验台账检索候选，给命中原因；只读。',
+    annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
       properties: {
@@ -108,6 +203,75 @@ const TOOLS = [
         limit: { type: 'integer', minimum: 1, maximum: 20, description: '条数，默认 3' },
         dir: { type: 'string', description: '项目目录，默认 server cwd' },
       },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_evidence_add',
+    description: '写操作（预览/确认两步）：把文件复制进 docs/engineering/evidence 并登记 sha256。confirm=false 只返回将执行的命令。',
+    annotations: WRITE,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        from: { type: 'string', description: '源文件绝对路径或相对 dir 的路径' },
+        topic: { type: 'string', description: '证据主题' },
+        date: { type: 'string', description: '可选 YYYY-MM-DD；缺省本机当天' },
+        command: { type: 'string', description: '可选产生证据的命令' },
+        dir: { type: 'string', description: '项目目录，默认 server cwd' },
+        force: { type: 'boolean', description: '覆盖同名证据（会先备份旧文件）' },
+        confirm: { type: 'boolean', description: '必须显式 true 才执行；false/省略只预览' },
+      },
+      required: ['from', 'topic', 'confirm'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_lesson_add',
+    description: '写操作（预览/确认两步）：把交付记录「本次发现」收进经验台账；重复内容 exit 1。confirm=false 只预览。',
+    annotations: WRITE,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        from: { type: 'string', description: '交付记录 Markdown 路径' },
+        ledger: { type: 'string', description: '可选台账路径；缺省 docs/engineering/ledger/经验台账.md' },
+        dir: { type: 'string', description: '项目目录，默认 server cwd' },
+        confirm: { type: 'boolean', description: '必须显式 true 才执行；false/省略只预览' },
+      },
+      required: ['from', 'confirm'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_audit_mark',
+    description: '写操作（预览/确认两步）：写单条审计证据（na/unverified/score 三选一）；N/A 必须有理由。confirm=false 只预览。',
+    annotations: WRITE,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: '条目 ID，如 G1' },
+        na: { type: 'string', description: '不适用理由；与 unverified/score 三选一' },
+        unverified: { type: 'string', description: '未验证原因；与 na/score 三选一' },
+        score: { type: 'integer', minimum: 0, maximum: 4, description: '0—4；与 na/unverified 三选一' },
+        evidence: { type: 'string', description: '分数对应证据；score>0 必填' },
+        review_by: { type: 'string', description: 'N/A/未验证复核日 YYYY-MM-DD' },
+        dir: { type: 'string', description: '项目目录，默认 server cwd' },
+        confirm: { type: 'boolean', description: '必须显式 true 才执行；false/省略只预览' },
+      },
+      required: ['id', 'confirm'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_evidence_repair',
+    description: '写操作（预览/确认两步）：evidence verify --fix，丢弃缺失索引项、补登可解析孤儿；不删文件。confirm=false 只预览。',
+    annotations: REPAIR,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dir: { type: 'string', description: '项目目录，默认 server cwd' },
+        confirm: { type: 'boolean', description: '必须显式 true 才执行；false/省略只预览' },
+      },
+      required: ['confirm'],
       additionalProperties: false,
     },
   },
@@ -157,6 +321,28 @@ function optionalString(args, key) {
   return value;
 }
 
+function previewResult(tool, argv, note) {
+  return textResult(
+    JSON.stringify(
+      {
+        schemaVersion: 1,
+        dryRun: true,
+        tool,
+        wouldRun: argv,
+        note: note ?? '未执行；先向用户说明目标并取得确认，再用 confirm=true 调用。',
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+function assertBoolean(value, key) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'boolean') throw new Error(`参数 ${key} 必须是布尔值`);
+  return value;
+}
+
 function callTool(name, args) {
   const argv = [];
   switch (name) {
@@ -169,6 +355,14 @@ function callTool(name, args) {
       if (dir !== undefined) argv.push(`--dir=${dir}`);
       const checkIndex = optionalString(args, 'check_index');
       if (checkIndex !== undefined) argv.push(`--check-index=${checkIndex}`);
+      break;
+    }
+    case 'flow_auto_status': {
+      argv.push('auto', 'status', '--json');
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      const task = optionalString(args, 'task');
+      if (task !== undefined) argv.push(`--task=${task}`);
       break;
     }
     case 'flow_brief': {
@@ -198,6 +392,63 @@ function callTool(name, args) {
       if (checklist !== undefined) argv.push(`--checklist=${checklist}`);
       break;
     }
+    case 'flow_audit_check': {
+      argv.push('audit', 'check', '--json');
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      if (assertBoolean(args.strict, 'strict') === true) argv.push('--strict');
+      break;
+    }
+    case 'flow_audit_score': {
+      argv.push('audit', 'score', '--json');
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      break;
+    }
+    case 'flow_audit_status': {
+      argv.push('audit', 'status', '--json');
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      break;
+    }
+    case 'flow_audit_brief': {
+      argv.push('audit', 'brief', '--json');
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      const dimension = optionalString(args, 'dimension');
+      if (dimension !== undefined) argv.push(`--dimension=${dimension}`);
+      if (assertBoolean(args.missing, 'missing') === true) argv.push('--missing');
+      if (dimension === undefined && args.missing !== true) {
+        throw new Error('参数 dimension 与 missing 至少给一个');
+      }
+      break;
+    }
+    case 'flow_log': {
+      argv.push('log', '--json');
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      if (args.limit !== undefined) {
+        if (!Number.isInteger(args.limit) || args.limit < 1 || args.limit > 200) {
+          throw new Error('参数 limit 必须是 1—200 的整数');
+        }
+        argv.push(`--limit=${args.limit}`);
+      }
+      if (assertBoolean(args.all, 'all') === true) argv.push('--all');
+      const since = optionalString(args, 'since');
+      if (since !== undefined) argv.push(`--since=${since}`);
+      const actor = optionalString(args, 'actor');
+      if (actor !== undefined) argv.push(`--actor=${actor}`);
+      const command = optionalString(args, 'command');
+      if (command !== undefined) argv.push(`--command=${command}`);
+      if (assertBoolean(args.stats, 'stats') === true) argv.push('--stats');
+      break;
+    }
+    case 'flow_evidence_verify': {
+      argv.push('evidence', 'verify', '--json');
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      break;
+    }
     case 'flow_handoff': {
       argv.push('handoff', '--json');
       const dir = optionalString(args, 'dir');
@@ -222,6 +473,65 @@ function callTool(name, args) {
       }
       const dir = optionalString(args, 'dir');
       if (dir !== undefined) argv.push(`--dir=${dir}`);
+      break;
+    }
+    case 'flow_evidence_add': {
+      argv.push(
+        'evidence',
+        'add',
+        `--from=${requireString(args, 'from')}`,
+        `--topic=${requireString(args, 'topic')}`,
+        '--json',
+      );
+      const date = optionalString(args, 'date');
+      if (date !== undefined) argv.push(`--date=${date}`);
+      const command = optionalString(args, 'command');
+      if (command !== undefined) argv.push(`--command=${command}`);
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      if (assertBoolean(args.force, 'force') === true) argv.push('--force');
+      if (assertBoolean(args.confirm, 'confirm') !== true) return previewResult(name, argv);
+      break;
+    }
+    case 'flow_lesson_add': {
+      argv.push('lesson', 'add', `--from=${requireString(args, 'from')}`);
+      const ledger = optionalString(args, 'ledger');
+      if (ledger !== undefined) argv.push(`--ledger=${ledger}`);
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      if (assertBoolean(args.confirm, 'confirm') !== true) return previewResult(name, argv);
+      break;
+    }
+    case 'flow_audit_mark': {
+      const modes = [args.na, args.unverified, args.score].filter((value) => value !== undefined);
+      if (modes.length !== 1) {
+        throw new Error('参数 na / unverified / score 必须三选一');
+      }
+      argv.push('audit', 'mark', `--id=${requireString(args, 'id')}`, '--json');
+      const na = optionalString(args, 'na');
+      if (na !== undefined) argv.push(`--na=${na}`);
+      const unverified = optionalString(args, 'unverified');
+      if (unverified !== undefined) argv.push(`--unverified=${unverified}`);
+      if (args.score !== undefined) {
+        if (!Number.isInteger(args.score) || args.score < 0 || args.score > 4) {
+          throw new Error('参数 score 必须是 0—4 的整数');
+        }
+        argv.push(`--score=${args.score}`);
+      }
+      const evidence = optionalString(args, 'evidence');
+      if (evidence !== undefined) argv.push(`--evidence=${evidence}`);
+      const reviewBy = optionalString(args, 'review_by');
+      if (reviewBy !== undefined) argv.push(`--review-by=${reviewBy}`);
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      if (assertBoolean(args.confirm, 'confirm') !== true) return previewResult(name, argv);
+      break;
+    }
+    case 'flow_evidence_repair': {
+      argv.push('evidence', 'verify', '--fix', '--json');
+      const dir = optionalString(args, 'dir');
+      if (dir !== undefined) argv.push(`--dir=${dir}`);
+      if (assertBoolean(args.confirm, 'confirm') !== true) return previewResult(name, argv);
       break;
     }
     default:
