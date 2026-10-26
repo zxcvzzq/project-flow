@@ -87,6 +87,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 - ✅ P1 工具侧：证据覆盖率/版本哈希/原子写/显式启动包路径/git diff 对照/真实全流程
 - ✅ P2（部分）：经验检索（lesson suggest）；RV-11/13/18 契约与流程写入 DESIGN §17；**RV-15 JSON 契约 v1 已冻结**（schemaVersion/错误信封）；ledger/多项目/插件暂缓
 - ✅ 启动包 V4.5：角色卡 ×4、回执与证据规范、模板两栏；`docs/kit` 已同步到 `9c7d0d5`（82 文件，校验清单已重生成）；已打 `v4.5-2026-10-25` tag
+- ✅ 启动包 V4.6：通用经验 015—017 升 ACTIVE；`docs/kit` 快照同步到 `6b8c008`（86 文件），项目配置升 v4.6
 - ✅ 安装态：`npm pack` + 临时项目 `npm install` 后 `flow version --json` 可运行（Node 24 不允许在 node_modules 剥离 TS，发布包走 `dist/`）
 - ✅ DSH 集成：`plugin/mcp-server.mjs` 提供 14 个只读 + 4 个安全写 MCP 工具（写操作先预览、`confirm` 后执行）；`flow_lesson_suggest` 支持 `include_kit`（等价 CLI `--include-kit`，两库检索），`flow_check_return` / `flow_brief` 把 CLI stderr 的 warning 作为第二个 content 块透传（第一块仍是可 `JSON.parse` 的报告 / 任务书 Markdown）；`skills/project-flow/SKILL.md` 提供流程说明。配置见 `plugin/README.md`
 - ⚠️ DSH 页面：`dsh-plugin/` 页面插件代码已于 2026-10-26 删除（曾导致 `ui-conversation` web boot 失败）；不要重新引入，DSH 集成只走 MCP + skill

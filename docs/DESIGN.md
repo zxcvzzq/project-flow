@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），400 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写；`flow_lesson_suggest` 支持 `include_kit`、`flow_check_return`/`flow_brief` 透传 warning）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），410 条测试；V4.5 已打 tag，V4.6 快照已同步；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写；`flow_lesson_suggest` 支持 `include_kit`、`flow_check_return`/`flow_brief` 透传 warning）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto run` 已能在本机连续推进，但无人值守/失败恢复仍未验证 |
 
@@ -154,7 +154,7 @@ P0C（130 条）：
 - **Git 仓库**（`main`），HEAD `1461d9a`；工作区含审计改进 P0/P1 未提交改动；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
 - `npm run check` = `tsc --noEmit` + `node --test`，当前 374/374 全绿；`npm run test:coverage` 阈值 88/68/94（CI Linux 会跳过 2 条 macOS 用例，分支阈值留 2pt 余量）；
-- `docs/kit/`：启动包**只读快照**已重同步到 `9c7d0d5`（v4.5：角色卡 ×4、回执与证据规范、模板两栏；内容含度量基准 v1.1；82 个文件，`SNAPSHOT.sha256` 已重生成）；
+- `docs/kit/`：启动包**只读快照**已重同步到 `6b8c008`（v4.6：通用经验 015—017、第三批提案；内容含度量基准 v1.1；86 个文件，`SNAPSHOT.sha256` 已重生成）；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
 
@@ -385,7 +385,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 {
   "schemaVersion": 1,
   "project": "项目名",
-  "kit": { "path": "/绝对路径", "version": "v4.5" },
+  "kit": { "path": "/绝对路径", "version": "v4.6" },
   "generator": "project-flow 0.0.1",
   "createdAt": "ISO-8601"
 }
@@ -521,7 +521,7 @@ verified_against: 3a07dbe
   "worktreeDirty": true,
   "configHash": "gate.json 原文 sha256",
   "standardVersion": "v1.1",        // 配对标准文档标题版本；不可读 null
-  "kitVersion": "v4.5",             // .flow.json kit.version；不可读 null
+  "kitVersion": "v4.6",             // .flow.json kit.version；不可读 null
   "ranAt": "ISO-8601",
   "ok": false,
   "steps": [
@@ -675,7 +675,7 @@ verified_against: 3a07dbe
 2. `lesson` 的台账写已加锁 + 原子写；崩溃残留的 `.lock` 需要人工确认后删除（没有超时自动清理）。
 3. `brief` 不校验启动包版本；角色卡已随 V4.5 建立（`08-角色卡/` 四张），但缺卡仍只告警。
 4. 回执模板与 `check-return` 不同步：P0A 旧记录缺 `## 变更文件` / `## 本次发现`，新格式尚未进启动包模板。
-5. `docs/kit` 快照已重同步到启动包 `9c7d0d5`（v4.5）；启动包 V4.5 已推远端，`brief`/`doctor` 读到的版本信息为 v4.5。
+5. `docs/kit` 快照已重同步到启动包 `6b8c008`（v4.6）；启动包 V4.5 已推远端，V4.6 快照待推，`brief`/`doctor` 读到的版本信息为 v4.6。
 6. `gate` 用 `shell: true` 执行配置命令，超时只保证主进程被终止，子进程树可能残留；命令来自本地配置，视为可信。
 7. `evidence` 的索引已原子写；`--force` 覆盖旧文件时若索引写失败无法恢复旧内容，只能提示重建索引；并发 add 仍可能后写覆盖。
 8. `handoff` 未覆盖 detached HEAD、worktree/submodule、空仓库等 git 边界，失败时按 exit 2 处理。
@@ -839,6 +839,7 @@ verified_against: 3a07dbe
 | 2026-10-26 | v0.27 | DSH 集成：MCP 14 只读 + 4 安全写（预览/confirm），`project-flow` skill 上线；371 条测试 |
 | 2026-10-26 | v0.28 | 经验回路工具化：`lesson suggest --include-kit` 两库合并检索（source/limit/kit 状态）、任务包 `experience.note` 与 brief 检索记录、`check-return` 缺失检索记录 warning；392 条测试 |
 | 2026-10-26 | v0.29 | 经验判据抽到 `src/core/experience.ts` 纯函数（`brief`/`check-return` 共用同一份）；`check-return` 对 `## 本次发现` 非“无/无新增”且非六字段时追加 warning（提示 `lesson add` 会失败，不改 findings/summary/退出码）；410 条测试 |
+| 2026-10-26 | v0.30 | 启动包 V4.6：通用经验 015—017 升 ACTIVE、第三批提案 ACCEPTED；`docs/kit` 快照同步到 `6b8c008`（86 文件）；`.flow.json` 升 v4.6 |
 
 ---
 
