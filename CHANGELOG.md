@@ -1,5 +1,9 @@
 # 变更记录
 
+## 未发布
+
+- **`gate --dry-run`**：`flow gate --dry-run` 只读 `gate.json` 并预览将执行的步骤（id/name/command/timeoutMs），不执行命令、不写 `gate-latest.json`、不追加 `runs.jsonl`；`--dry-run --json` 输出 `{schemaVersion:1, dryRun:true, configPath, reportPath, steps:[{id,name,command,timeoutMs}]}`；非法配置仍退出 2（与正常执行共用解析路径），不带 `--dry-run` 的行为不变。README / DESIGN / RUNBOOK / skill 同步。
+
 ## 0.1.0 — 2026-10-26
 
 审计改进 P0/P1（基于 2026-10-26 审计报告）：

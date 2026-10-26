@@ -67,6 +67,8 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 | `flow_handoff` | `handoff --json` | 交接事实 |
 | `flow_lesson_suggest` | `lesson suggest --json` | 经验候选 |
 
+另外，**门禁预览是只读 CLI**（不新增 MCP 工具）：`node src/cli.ts gate --dry-run [--json]` 只列出将执行的步骤/命令/超时，不执行、不写报告/台账，可以直接用来替代“手工读 `gate.json`”。
+
 ## 写工具（两步：先预览，再确认）
 
 规则：**先调 `confirm:false`（或省略）拿预览，把目标/命令/影响告诉用户；用户明确同意后，才用 `confirm:true` 执行。** 不要把 `confirm:true` 当成默认值。
@@ -84,20 +86,20 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 
 这些没有暴露成 MCP 写工具，因为会执行/覆盖更危险；需要用户明确要求，并先展示将执行的命令：
 
-- `node src/cli.ts gate --json`：执行 `gate.json` 里的命令；失败即停，后续 skipped。
+- `node src/cli.ts gate --json`：执行 `gate.json` 里的命令；失败即停，后续 skipped。执行前先跑 `node src/cli.ts gate --dry-run --json` 预览（只读，不执行、不写报告/台账）。
 - `node src/cli.ts auto next|run`：会推进流程；`run` 可能触发 gate，需 `--yes`。
 - `node src/cli.ts scaffold`、`index --write`、`audit init`：创建/覆盖项目文件。
 - `node src/cli.ts brief --out`、`lesson promote --out`：写文件。
 - `node src/cli.ts audit mark` 也可在终端跑；MCP 工具只是包了一层预览/确认。
 
-**gate 永不自动跑**：先读 `gate.json`，把步骤/命令/超时告诉用户；用户说“跑门禁”后才执行。失败先看 `stderrTail`，不要归因“偶发”。
+**gate 永不自动跑**：先跑 `node src/cli.ts gate --dry-run --json` 预览将执行的步骤/命令/超时（只读，不执行），把结果告诉用户；用户说“跑门禁”后才执行。失败先看 `stderrTail`，不要归因“偶发”。
 
 ## 标准流程
 
 1. **看状态**：`flow_doctor` → `flow_auto_status`（有审计再 `flow_audit_status`）。
 2. **任务**：任务包 JSON → `flow_brief`；施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
 3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。
-4. **门禁**：用户明确同意后，终端跑 `gate`；失败停止并修。
+4. **门禁**：先跑 `gate --dry-run` 预览并告知用户；用户明确同意后，终端跑 `gate`；失败停止并修。
 5. **证据**：先 `flow_evidence_verify` 看现状；`flow_evidence_add` 预览 → 用户同意 → confirm；再 verify。
 6. **经验**：`flow_lesson_add`（预览/确认）；没有新发现就不要硬写。
 7. **审计**：`flow_audit_check` → `flow_audit_brief --missing` → `flow_audit_mark` 逐条；N/A 必须有理由和 `review_by`；`flow_audit_score` 重算；最后 `flow_audit_status` 看漂移。
@@ -118,4 +120,4 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 - “给 AUDIT-01 出任务书” → `flow_brief {task: ".../AUDIT-01.task.json"}`。
 - “把这份日志登记成证据” → `flow_evidence_add {from, topic, dir, confirm:false}` → 用户同意 → `confirm:true`。
 - “这条确实不适用” → `flow_audit_mark {id, na, review_by, confirm:false}` → 同意 → confirm。
-- “跑门禁” → 先读 `gate.json` 给用户看，再用 bash 跑 `node src/cli.ts gate --json`。
+- “跑门禁” → 先跑 `node src/cli.ts gate --dry-run --json` 把步骤给用户看（只读预览），同意后再用 bash 跑 `node src/cli.ts gate --json`。

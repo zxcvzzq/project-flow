@@ -9,6 +9,7 @@
 node src/cli.ts doctor --json          # 配置/启动包/目录/gate 新鲜度（D7）
 node src/cli.ts auto status --json     # 当前任务走到哪一步
 node src/cli.ts log --limit=5          # 最近 5 次运行（gate 等）
+node src/cli.ts gate --dry-run         # 只预览门禁步骤：不执行、不写报告/台账
 ```
 
 - `doctor` 退出 0 = 无 fail；1 = 有 fail；2 = 用法/读取错误。
@@ -31,10 +32,13 @@ node src/cli.ts version --json   # 版本 + build（commit/dirty/builtAt/node）
 ## 2. gate 失败 / 超时 / 过期
 
 ```bash
-node src/cli.ts gate --json
+node src/cli.ts gate --dry-run          # 先预览将执行的步骤/命令/超时（只读，不执行）
+node src/cli.ts gate --dry-run --json   # 机器读：dryRun=true + configPath/reportPath/steps
+node src/cli.ts gate --json             # 人工确认后再执行（会写报告 + runs.jsonl）
 node -e 'const r=require("./docs/engineering/evidence/gate-latest.json"); for (const s of r.steps) console.log(s.id, s.status, s.exitCode, s.stderrTail)'
 ```
 
+- `--dry-run` 只预览：不执行命令、不写 `gate-latest.json`、不追加 `runs.jsonl`；非法配置同样退出 2，不因预览放宽。退出 0 只表示“预览成功”，不是门禁通过。
 - 失败即停，后续步骤记 `skipped`；先看 `stderrTail` 的具体错误，不要先归因“偶发”。
 - 单步超时由 `gate.json` 的 `timeoutMs` 控制（默认 120000ms）；超时会终止子进程并记 failed。
 - 报告是“最新快照”，历史在 `runs.jsonl`；`doctor` D7 会在报告与当前 HEAD/工作区不一致时 warn。

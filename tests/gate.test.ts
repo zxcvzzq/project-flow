@@ -51,6 +51,21 @@ interface Report {
   steps: ReportStep[];
 }
 
+interface DryRunStep {
+  id: string;
+  name: string;
+  command: string;
+  timeoutMs: number;
+}
+
+interface DryRunJson {
+  schemaVersion: number;
+  dryRun: true;
+  configPath: string;
+  reportPath: string;
+  steps: DryRunStep[];
+}
+
 function sha256(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }
@@ -532,9 +547,116 @@ test('P1 原子写：重复写报告后目录无 .tmp-* 残留，旧报告被替
   );
 });
 
-test('帮助文本包含 gate 用法', () => {
+test('GD1 --dry-run 只预览：不执行命令、不写报告/台账，exit 0', () => {
+  const dir = tempDir();
+  writeConfig(dir, {
+    steps: [
+      {
+        id: 'first',
+        name: '第一步',
+        command: `node -e "require('node:fs').writeFileSync('marker.txt', 'ran')"`,
+      },
+      {
+        id: 'second',
+        name: '第二步',
+        command: 'node -e "process.exit(1)"',
+        timeoutMs: 5000,
+      },
+    ],
+  });
+  const reportPath = join(dir, DEFAULT_REPORT);
+  const runLogPath = join(dir, 'docs/engineering/evidence/runs.jsonl');
+
+  const result = gate(['--dir', dir, '--dry-run']);
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, '');
+  assert.equal(existsSync(join(dir, 'marker.txt')), false, 'dry-run 不得执行步骤命令');
+  assert.equal(existsSync(reportPath), false, 'dry-run 不得写 gate-latest.json');
+  assert.equal(existsSync(runLogPath), false, 'dry-run 不得追加 runs.jsonl');
+  assert.match(result.stdout, /dry-run/);
+  assert.match(result.stdout, /不执行/);
+  assert.match(result.stdout, /first 第一步/);
+  assert.match(result.stdout, /timeout=120000ms/);
+  assert.match(result.stdout, /second 第二步/);
+  assert.match(result.stdout, /timeout=5000ms/);
+  assert.match(result.stdout, /process\.exit\(1\)/);
+  assert.doesNotMatch(result.stdout, /\[passed\]/);
+  assert.doesNotMatch(result.stdout, /门禁通过/);
+});
+
+test('GD2 --dry-run --json：dryRun=true、configPath、steps 形状正确，且仍无副作用', () => {
+  const dir = tempDir();
+  writeConfig(dir, {
+    steps: [
+      {
+        id: 'check',
+        name: '类型检查 + 全部测试',
+        command: 'npm run check',
+        timeoutMs: 180000,
+      },
+      { id: 'default', name: '默认超时', command: `node -e "process.exit(0)"` },
+    ],
+  });
+
+  const result = gate(['--dir', dir, '--dry-run', '--json']);
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, '');
+  assert.equal(result.stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一行');
+  const parsed = JSON.parse(result.stdout) as DryRunJson;
+  assert.equal(parsed.schemaVersion, 1);
+  assert.equal(parsed.dryRun, true);
+  assert.equal(parsed.configPath, join(dir, 'gate.json'));
+  assert.equal(parsed.reportPath, join(dir, DEFAULT_REPORT));
+  assert.deepEqual(parsed.steps, [
+    {
+      id: 'check',
+      name: '类型检查 + 全部测试',
+      command: 'npm run check',
+      timeoutMs: 180000,
+    },
+    { id: 'default', name: '默认超时', command: `node -e "process.exit(0)"`, timeoutMs: 120000 },
+  ]);
+  assert.equal(existsSync(join(dir, DEFAULT_REPORT)), false);
+  assert.equal(existsSync(join(dir, 'docs/engineering/evidence/runs.jsonl')), false);
+});
+
+test('GD2 --dry-run 非法配置仍 exit 2（不因 dry-run 变宽松）', () => {
+  const missingDir = tempDir();
+  const missing = gate(['--dir', missingDir, '--dry-run']);
+  assert.equal(missing.status, 2);
+  assert.match(missing.stderr, /gate\.json/);
+  assertNoStack(missing);
+
+  const badCases: unknown[] = [
+    { steps: [] },
+    { steps: '不是数组' },
+    { steps: [{ id: 'a', name: '甲' }] },
+    { steps: [{ id: 'a', name: '甲', command: '   ' }] },
+  ];
+  for (const config of badCases) {
+    const dir = tempDir();
+    writeConfig(dir, config);
+    const result = gate(['--dir', dir, '--dry-run', '--json']);
+    assert.equal(result.status, 2, `配置 ${JSON.stringify(config)} 应退出 2`);
+    assert.equal(result.stderr, '');
+    assertNoStack(result);
+    const envelope = JSON.parse(result.stdout) as {
+      schemaVersion: number;
+      ok: boolean;
+      error: { code: string };
+    };
+    assert.equal(envelope.schemaVersion, 1);
+    assert.equal(envelope.ok, false);
+    assert.equal(envelope.error.code, 'config');
+    assert.equal(existsSync(join(dir, DEFAULT_REPORT)), false);
+  }
+});
+
+test('帮助文本包含 gate 用法（含 --dry-run）', () => {
   const result = run(['help']);
   assert.equal(result.status, 0);
   assert.match(result.stdout, /flow gate \[--config=<gate\.json>\]/);
   assert.match(result.stdout, /门禁/);
+  assert.match(result.stdout, /--dry-run/);
+  assert.match(result.stdout, /不执行/);
 });

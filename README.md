@@ -64,6 +64,9 @@ node src/cli.ts handoff [--dir=<项目目录>] [--out=<文件>] [--gate-report=<
 # 门禁编排（读 gate.json；失败即停，写报告）
 node src/cli.ts gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]
 
+# 安全预览门禁步骤（只读：不执行命令、不写报告/台账；--json 给机器读）
+node src/cli.ts gate --dry-run [--config=<gate.json>] [--dir=<项目目录>] [--json]
+
 # 证据归位（复制 + sha256 + 索引）与列表
 node src/cli.ts evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="…"] [--json]
 node src/cli.ts evidence list [--dir=<项目目录>] [--json]
@@ -74,7 +77,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十三个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索与列表上限）、`handoff`、`gate`（报告绑定 HEAD + 运行台账）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（371 条测试）
+- ✅ 十三个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 检索与列表上限）、`handoff`、`gate`（报告绑定 HEAD + 运行台账；`--dry-run` 只预览不执行）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（374 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录

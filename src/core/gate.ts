@@ -33,6 +33,22 @@ export interface GateConfig {
   steps: GateConfigStep[];
 }
 
+/** `--dry-run` 的预览步骤：与配置步骤同形，不含执行结果。 */
+export type GateDryRunStep = GateConfigStep;
+
+/**
+ * `--dry-run` 的预览对象；`dryRun` 固定 true，避免被误读成执行报告。
+ * 不含 head/ok/ranAt 等执行态字段：预览没有执行，也就没有结论。
+ */
+export interface GateDryRunPlan {
+  dryRun: true;
+  /** 实际读取的配置文件（绝对路径）。 */
+  configPath: string;
+  /** 正常执行时报告将写入的位置；dry-run 不写。 */
+  reportPath: string;
+  steps: GateDryRunStep[];
+}
+
 export type GateStepStatus = 'passed' | 'failed' | 'skipped';
 
 export interface GateStepReport {
@@ -297,5 +313,24 @@ export function renderGateHuman(report: GateReport): string[] {
         : `门禁失败：首个失败步骤 ${firstFailed.id}（${firstFailed.name}）。`,
     );
   }
+  return lines;
+}
+
+/**
+ * 人类可读：`--dry-run` 预览。
+ * 首行与末行都明确“不执行”，避免把预览输出误读成门禁结果。
+ */
+export function renderGateDryRunHuman(plan: GateDryRunPlan): string[] {
+  const lines = [
+    'dry-run：只预览，不执行任何步骤，不写 gate-latest.json，也不追加 runs.jsonl。',
+    `配置：${plan.configPath}`,
+    `报告（不会写入）：${plan.reportPath}`,
+    `将执行 ${plan.steps.length} 步：`,
+  ];
+  for (const step of plan.steps) {
+    lines.push(`  [dry-run] ${step.id} ${step.name} (timeout=${step.timeoutMs}ms)`);
+    lines.push(`    command: ${step.command}`);
+  }
+  lines.push('以上只是预览；去掉 --dry-run 才会真正执行门禁。');
   return lines;
 }

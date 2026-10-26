@@ -1,0 +1,78 @@
+{
+  "id": "GATE-DRY-01",
+  "title": "gate --dry-run：只预览命令，不执行",
+  "role": "builder",
+  "objective": "为 flow gate 增加 --dry-run：读取 gate.json，输出将执行的步骤（id/name/command/timeoutMs），不执行命令、不写 gate 报告、不写运行台账；正常 gate 行为不变。",
+  "non_goals": [
+    "不改 gate 的执行/失败即停语义",
+    "不把 gate 暴露成 MCP 执行工具",
+    "不做 UI/审批；不提交、不 push"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/gate.ts",
+    "src/core/gate.ts",
+    "tests/gate.test.ts",
+    "tests/cli.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "CHANGELOG.md",
+    "skills/project-flow/SKILL.md",
+    "docs/engineering/tasks/GATE-DRY-01.task.json",
+    "docs/engineering/tasks/任务书-GATE-DRY-01.md",
+    "docs/engineering/tasks/交付-GATE-DRY-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "plugin/**",
+    "dsh-plugin/**"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "GD1",
+      "statement": "flow gate --dry-run 输出将执行的步骤（含 command/timeoutMs），退出 0；不执行命令、不写 gate-latest.json、不追加 runs.jsonl"
+    },
+    {
+      "id": "GD2",
+      "statement": "flow gate --dry-run --json 输出可解析对象（dryRun=true、steps、configPath）；非法配置仍 exit 2；正常 gate 行为不变"
+    },
+    {
+      "id": "GD3",
+      "statement": "新增测试覆盖 dry-run 不执行/不写报告/JSON 形状；npm run check 全绿；README/RUNBOOK/DESIGN/CHANGELOG/skill 说明同步"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "src/commands/gate.ts"
+    },
+    {
+      "path": "src/core/gate.ts"
+    },
+    {
+      "path": "tests/gate.test.ts"
+    },
+    {
+      "path": "docs/RUNBOOK.md"
+    }
+  ],
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "验证证据"
+    ],
+    "max_words": 1000
+  },
+  "plan_version": 1
+}

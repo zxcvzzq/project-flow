@@ -36,6 +36,7 @@ import { VERSION } from '../version.ts';
 import type {
   GateConfig,
   GateConfigStep,
+  GateDryRunPlan,
   GateReport,
   GateStepReport,
   GateStepStatus,
@@ -321,21 +322,51 @@ export interface GateRunResult {
   reportPath: string;
 }
 
+interface GateTargets {
+  dir: string;
+  configPath: string;
+  reportPath: string;
+}
+
 /**
- * 跑门禁：读配置 → 顺序执行 → 写报告。报告写失败也退出 2（视为没留下证据）。
- * 报告默认写到 `<dir>/docs/engineering/evidence/gate-latest.json`。
+ * 解析项目目录、配置文件与报告路径；执行与预览共用。
+ * 两边走同一条解析路径，预览才不会对非法配置更宽松或指向别的文件。
  */
-export function runGate(options: GateOptions): GateRunResult {
+function resolveGateTargets(options: GateOptions): GateTargets {
   const dir = resolveProjectDir(options.cwd, options.dir);
   const configPath =
     options.configPath !== undefined
       ? resolveFrom(options.cwd, options.configPath)
       : join(dir, 'gate.json');
-  const { config, text: configText } = loadConfig(configPath);
   const reportPath =
     options.reportPath !== undefined
       ? resolveFrom(options.cwd, options.reportPath)
       : join(dir, DEFAULT_GATE_REPORT_RELATIVE);
+  return { dir, configPath, reportPath };
+}
+
+/**
+ * 预览门禁：读配置并返回将执行的步骤；不执行命令、不写报告、不追加运行台账。
+ * 配置错误与正常 gate 共用 `loadConfig`，同样映射为退出码 2，不因预览放宽校验。
+ */
+export function runGateDryRun(options: GateOptions): GateDryRunPlan {
+  const { configPath, reportPath } = resolveGateTargets(options);
+  const { config } = loadConfig(configPath);
+  return {
+    dryRun: true,
+    configPath,
+    reportPath,
+    steps: config.steps.map((step) => ({ ...step })),
+  };
+}
+
+/**
+ * 跑门禁：读配置 → 顺序执行 → 写报告。报告写失败也退出 2（视为没留下证据）。
+ * 报告默认写到 `<dir>/docs/engineering/evidence/gate-latest.json`。
+ */
+export function runGate(options: GateOptions): GateRunResult {
+  const { dir, configPath, reportPath } = resolveGateTargets(options);
+  const { config, text: configText } = loadConfig(configPath);
 
   // 执行前取绑定信息：报告写盘发生在之后，记录的是“跑门禁时代码/配置的状态”。
   const startedMs = Date.now();

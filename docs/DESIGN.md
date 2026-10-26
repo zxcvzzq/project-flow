@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），371 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），374 条测试；V4.5 已打 tag；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto run` 已能在本机连续推进，但无人值守/失败恢复仍未验证 |
 
@@ -153,7 +153,7 @@ P0C（130 条）：
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
 - **Git 仓库**（`main`），HEAD `1461d9a`；工作区含审计改进 P0/P1 未提交改动；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 371/371 全绿；`npm run test:coverage` 阈值 88/68/94（CI Linux 会跳过 2 条 macOS 用例，分支阈值留 2pt 余量）；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 374/374 全绿；`npm run test:coverage` 阈值 88/68/94（CI Linux 会跳过 2 条 macOS 用例，分支阈值留 2pt 余量）；
 - `docs/kit/`：启动包**只读快照**已重同步到 `9c7d0d5`（v4.5：角色卡 ×4、回执与证据规范、模板两栏；内容含度量基准 v1.1；82 个文件，`SNAPSHOT.sha256` 已重生成）；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -349,10 +349,11 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 
 ### 5.9 `gate`（v0.1 已实现）
 
-- 输入：`--config`（默认 `<dir>/gate.json`）、`--dir`、`--report`（默认 `docs/engineering/evidence/gate-latest.json`）、`--json`。
+- 输入：`--config`（默认 `<dir>/gate.json`）、`--dir`、`--report`（默认 `docs/engineering/evidence/gate-latest.json`）、`--dry-run`、`--json`。
 - 配置：`steps[]`，每步 `id/name/command` 必填，`timeoutMs` 可选（默认 120s）。
 - 执行：按顺序 `spawnSync`（shell，cwd=项目根），捕获 stdout/stderr 尾部，失败即停，后续 `skipped`。
 - 报告：`{head, worktreeHash, worktreeDirty, configHash, standardVersion, kitVersion, ranAt, ok, steps:[{id,name,command,status,exitCode,durationMs,stdoutTail,stderrTail}]}`；`head`/`worktreeHash` 非 git 为 null；`worktreeHash` 排除报告文件自身。
+- 预览（`--dry-run`）：只读配置并输出 `{dryRun:true, configPath, reportPath, steps:[{id,name,command,timeoutMs}]}`；**不执行命令、不写报告、不追加运行台账**；配置错误仍 exit 2（与正常执行共用解析路径，不因预览放宽）；人类输出首尾都标明“只是预览”。不带该旗标时行为完全不变。
 - 退出码：0 全过 / 1 有失败 / 2 配置或读写错误。
 - 安全：命令来自本地配置，视为可信；不联网、不重试、不自动修。
 
@@ -529,6 +530,7 @@ verified_against: 3a07dbe
 - `handoff` 用 `head` + `worktreeHash` 判 `current` / `stale` / `unknown`；旧报告缺字段 → `unknown`。
 - stdout/stderr 只留尾部（4000 字符）；`handoff` 读这份报告作为“最近闸门”。
 - **不提交到 Git**：`gate-latest.json` 是本地生成的绑定快照（含 HEAD/工作区哈希/时间），已加入 `.gitignore`；提交它会在下次 commit 后立刻过期。
+- `--dry-run` **不写这份报告**、不追加 `runs.jsonl`；它只输出预览对象（见 §5.9 / §17.3），不是门禁报告。
 
 ### 6.8 证据索引（`evidence` 输出）
 
@@ -857,6 +859,7 @@ verified_against: 3a07dbe
 | 单条型 | evidence add | `{schemaVersion:1, entry:{...}}` |
 | 检索型 | lesson suggest | `{schemaVersion:1, entries:[...], limit}` |
 
+- `gate --dry-run --json` 也是对象型：`{schemaVersion:1, dryRun:true, configPath, reportPath, steps:[{id,name,command,timeoutMs}]}`；预览不写报告与台账，退出 0。
 - 成功但 `ok:false` 的报告（check-return findings、doctor fail、gate failed）仍是报告对象，**不是**错误信封；退出码 1。
 - 成功时 stderr 仍可能有迁移/范围受限警告（JSON 只保证 stdout 单对象）。
 
@@ -887,7 +890,7 @@ verified_against: 3a07dbe
 
 - `ledger`（缺陷/风险 ID 与状态机）：字段、ID 前缀、状态图未定；等有真实使用场景再定。
 - 多项目索引：先验证单项目闭环。
-- DSH 的 **Web 卡片**：页面插件仍停止（§18.2）；写操作已用“预览 + confirm”放到 MCP（§18.1），gate/auto run 仍只在终端。
+- DSH 的 **Web 卡片**：页面插件仍停止（§18.2）；写操作已用“预览 + confirm”放到 MCP（§18.1），gate/auto run 仍只在终端（`gate --dry-run` 可只读预览，见 §5.9）。
 
 ---
 
@@ -902,7 +905,7 @@ verified_against: 3a07dbe
 | 只读 | `flow_version`、`flow_doctor`、`flow_auto_status`、`flow_brief`、`flow_check_return`、`flow_score`、`flow_audit_check`、`flow_audit_score`、`flow_audit_status`、`flow_audit_brief`、`flow_log`、`flow_evidence_verify`、`flow_handoff`、`flow_lesson_suggest` |
 | 安全写（confirm） | `flow_evidence_add`、`flow_lesson_add`、`flow_audit_mark`、`flow_evidence_repair` |
 
-- **不暴露**：`gate`（执行任意 gate.json 命令）、`auto run`、`scaffold`、`audit init`、`index --write`、`brief --out`、`lesson promote --out`；这些用终端 CLI，且需用户明确同意。
+- **不暴露**：`gate`（执行任意 gate.json 命令）、`auto run`、`scaffold`、`audit init`、`index --write`、`brief --out`、`lesson promote --out`；这些用终端 CLI，且需用户明确同意。执行前可先用只读的 `gate --dry-run [--json]` 预览步骤（不执行、不写报告/台账），本轮不为它新增 MCP 工具。
 - **skill**：`skills/project-flow/SKILL.md` 说明何时用、完整流程、读写工具映射与安全边界；用 `@deepseek-ai/dsh-skill-filesystem` 的 `bundledSkillDir` 挂到 DSH。
 - DSH 装载：`~/.dsh/cordis.patch.yml` 里 `@deepseek-ai/dsh-mcp-client`（`serverName: project_flow`，stdio，cwd 项目根）与 `dsh-skill-filesystem`（skill 目录）；样例见 `plugin/README.md`。
 - 默认 cwd 是 project-flow；处理其他项目时每个工具都要传 `dir` 或绝对路径。
@@ -920,7 +923,7 @@ verified_against: 3a07dbe
 
 ### 18.3 下一步
 
-不做 DSH 页面；MCP 保留只读工具，安全写只走“预览 + confirm”。gate/auto run 等执行类操作继续在终端，由人确认后跑。
+不做 DSH 页面；MCP 保留只读工具，安全写只走“预览 + confirm”。gate/auto run 等执行类操作继续在终端，由人确认后跑；执行前可用只读的 `gate --dry-run` 预览步骤（不执行、不写报告/台账）。
 
 ---
 
@@ -950,7 +953,7 @@ config → task → brief → receipt → check-return → gate → evidence →
 
 - 缺交付记录 → `receipt` blocked，不编造；
 - `check-return` 不通过 → 返回 findings，等修；
-- `gate` → 需 `--yes`（会执行 `gate.json` 命令）；
+- `gate` → 需 `--yes`（会执行 `gate.json` 命令；正式执行前可先跑 `gate --dry-run` 只读预览）；
 - 证据 → 需 `evidence add`，不猜主题；
 - config/task 缺失 → blocked。
 
@@ -969,7 +972,7 @@ flow auto run    [--task=<json>] [--dir=<项目>] [--base=<ref>] [--yes] [--max-
 ### 19.3 边界
 
 - 不改代码、不写回执/证据、不 commit/push；
-- `gate` 必须显式 `--yes`；
+- `gate` 必须显式 `--yes`（`gate --dry-run` 只读预览，不需要 `--yes`）；
 - 结果仍由现有 `check-return`/`gate` 规则判定，`auto` 不另造一套；
 - `run` 只做安全步骤的连续执行；遇到 gate 仍需 `--yes`，回执/证据缺失仍停。
 

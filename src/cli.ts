@@ -45,8 +45,8 @@ import {
   HandoffInputError,
   generateHandoff,
 } from './commands/handoff.ts';
-import { GateInputError, runGate } from './commands/gate.ts';
-import { renderGateHuman } from './core/gate.ts';
+import { GateInputError, runGate, runGateDryRun } from './commands/gate.ts';
+import { renderGateDryRunHuman, renderGateHuman } from './core/gate.ts';
 import {
   EvidenceConflictError,
   EvidenceInputError,
@@ -169,7 +169,7 @@ const LESSON_USAGE = `${LESSON_ADD_USAGE}\n${LESSON_LIST_USAGE}\n${LESSON_PROMOT
 const HANDOFF_USAGE =
   '用法：flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]';
 const GATE_USAGE =
-  '用法：flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]';
+  '用法：flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--dry-run] [--json]\n  --dry-run 只预览将执行的步骤，不执行命令、不写报告/台账；非法配置仍退出 2。';
 const EVIDENCE_ADD_USAGE =
   '用法：flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--break-lock] [--no-wait] [--json]';
 const EVIDENCE_LIST_USAGE =
@@ -198,7 +198,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]
   flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--dir=<项目目录>] [--json]
   flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]
-  flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]
+  flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--dry-run] [--json]
   flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
   flow evidence list [--dir=<项目目录>] [--json]
   flow evidence verify [--dir=<项目目录>] [--fix] [--break-lock] [--json]
@@ -259,7 +259,10 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             --json 只输出带 schemaVersion=1 的事实对象；非 git 仓库或 git 读取失败退出 2（JSON 模式为错误信封）。
   gate      读 gate.json，按顺序执行本地命令；失败即停，后续记 skipped，并写报告。
             --config 默认 <--dir>/gate.json；--report 默认 <--dir>/docs/engineering/evidence/gate-latest.json。
-            --json 只输出带 schemaVersion=1 的报告对象；退出 0（全过）/1（有失败）/2（配置、读取或写入错误）。
+            --dry-run 只预览将执行的步骤（id/name/command/timeoutMs），不执行命令、不写报告、不追加 runs.jsonl；
+            非法配置仍退出 2；不带 --dry-run 时行为不变。
+            --json 只输出带 schemaVersion=1 的报告对象（--dry-run 时是 {dryRun:true,configPath,reportPath,steps}）；
+            退出 0（全过/预览）/1（有失败）/2（配置、读取或写入错误）。
             有失败步骤时仍是报告对象（ok:false），不是错误信封。
   evidence  把证据文件复制到 docs/engineering/evidence/，按 <主题>-<日期>.<ext> 命名并登记 sha256。
             add 同名已存在退出 1（--force 覆盖并更新索引）；list 按 name 升序输出。
@@ -1086,6 +1089,7 @@ function runGateCommand(argv: string[]): number {
       config: { type: 'string' },
       dir: { type: 'string' },
       report: { type: 'string' },
+      'dry-run': { type: 'boolean' },
       json: { type: 'boolean' },
     },
     strict: true,
@@ -1096,14 +1100,31 @@ function runGateCommand(argv: string[]): number {
   if (values.dir === '') fail('--dir 需要一个非空目录路径。', GATE_USAGE);
   if (values.report === '') fail('--report 需要一个非空文件路径。', GATE_USAGE);
 
-  let result: ReturnType<typeof runGate>;
+  const options = {
+    ...(values.config !== undefined ? { configPath: values.config } : {}),
+    ...(values.dir !== undefined ? { dir: values.dir } : {}),
+    ...(values.report !== undefined ? { reportPath: values.report } : {}),
+    cwd: process.cwd(),
+  };
+
   try {
-    result = runGate({
-      ...(values.config !== undefined ? { configPath: values.config } : {}),
-      ...(values.dir !== undefined ? { dir: values.dir } : {}),
-      ...(values.report !== undefined ? { reportPath: values.report } : {}),
-      cwd: process.cwd(),
-    });
+    if (values['dry-run'] === true) {
+      const plan = runGateDryRun(options);
+      if (values.json === true) {
+        process.stdout.write(`${JSON.stringify(withSchema(plan))}\n`);
+      } else {
+        for (const line of renderGateDryRunHuman(plan)) console.log(line);
+      }
+      return 0;
+    }
+
+    const result = runGate(options);
+    if (values.json === true) {
+      process.stdout.write(`${JSON.stringify(withSchema(result.report))}\n`);
+    } else {
+      for (const line of renderGateHuman(result.report)) console.log(line);
+    }
+    return result.report.ok ? 0 : 1;
   } catch (error) {
     if (error instanceof GateInputError) return reportGateInputError(error);
     // 兜底：未预期异常也不打印堆栈。
@@ -1120,13 +1141,6 @@ function runGateCommand(argv: string[]): number {
     console.error('修法：请把这段输出反馈给维护者；gate 不自动修、不重试。');
     return 2;
   }
-
-  if (values.json === true) {
-    process.stdout.write(`${JSON.stringify(withSchema(result.report))}\n`);
-  } else {
-    for (const line of renderGateHuman(result.report)) console.log(line);
-  }
-  return result.report.ok ? 0 : 1;
 }
 
 function reportEvidenceInputError(error: EvidenceInputError): number {
