@@ -192,7 +192,8 @@ const TOOLS = [
   },
   {
     name: 'flow_lesson_suggest',
-    description: '按角色/路径/标签从项目经验台账检索候选，给命中原因；只读。',
+    description:
+      '按角色/路径/标签从经验台账检索候选，给命中原因；include_kit=true 时同时查启动包通用库（等同 CLI --include-kit）；只读。',
     annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
@@ -201,6 +202,10 @@ const TOOLS = [
         path: { type: 'string', description: '代码路径，如 src/core/score.ts' },
         tag: { type: 'string', description: '自由标签/关键词' },
         limit: { type: 'integer', minimum: 1, maximum: 20, description: '条数，默认 3' },
+        include_kit: {
+          type: 'boolean',
+          description: 'true 时加 --include-kit：同时检索 .flow.json 的 kit.path/06-通用经验；默认 false',
+        },
         dir: { type: 'string', description: '项目目录，默认 server cwd' },
       },
       additionalProperties: false,
@@ -279,6 +284,37 @@ const TOOLS = [
 
 function textResult(text, isError = false) {
   return { content: [{ type: 'text', text }], ...(isError ? { isError: true } : {}) };
+}
+
+/**
+ * 把 CLI 子进程结果摊成 MCP content。
+ *
+ * `flow_check_return` 的报告路径（exit 0/1）stdout 是 JSON 报告、stderr 是
+ * 迁移/范围受限/经验检索记录等 warning；此时追加第二个文本块透传 warning，
+ * 第一个块仍是 CLI stdout（保持可 JSON.parse）。exit 2 是输入错误信封，
+ * 维持单块 + isError，避免把错误文本混进报告块。
+ * 其他工具仍只返回单块，行为不变。
+ */
+function flowResult(result, appendStderrWarning = false) {
+  const stdout = result.stdout.trim();
+  const stderr = result.stderr.trim();
+  if (
+    appendStderrWarning &&
+    stdout !== '' &&
+    stderr !== '' &&
+    (result.status === 0 || result.status === 1)
+  ) {
+    return {
+      content: [
+        { type: 'text', text: stdout },
+        { type: 'text', text: stderr },
+      ],
+      ...(result.status === 0 ? {} : { isError: true }),
+    };
+  }
+  const text = stdout || stderr || `exit ${result.status}`;
+  if (result.status === 0) return textResult(text);
+  return textResult(text, true);
 }
 
 function runFlow(args) {
@@ -471,6 +507,7 @@ function callTool(name, args) {
         }
         argv.push(`--limit=${args.limit}`);
       }
+      if (assertBoolean(args.include_kit, 'include_kit') === true) argv.push('--include-kit');
       const dir = optionalString(args, 'dir');
       if (dir !== undefined) argv.push(`--dir=${dir}`);
       break;
@@ -539,9 +576,7 @@ function callTool(name, args) {
   }
 
   const result = runFlow(argv);
-  const text = result.stdout.trim() || result.stderr.trim() || `exit ${result.status}`;
-  if (result.status === 0) return textResult(text);
-  return textResult(text, true);
+  return flowResult(result, name === 'flow_check_return');
 }
 
 function handle(message) {

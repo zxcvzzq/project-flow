@@ -2,6 +2,10 @@
 
 ## 未发布
 
+- **MCP 经验两库检索与 warning 透传**：
+  - `flow_lesson_suggest` inputSchema 新增 `include_kit`（boolean，默认 false）；true 时 argv 追加 `--include-kit`，第一个 content 块的 JSON 带 `includeKit:true`、`kit` 状态与 `source=project|kit` 条目；默认调用与旧行为一致，工具数仍 18。
+  - `flow_check_return` 在 CLI stderr 有 warning（迁移/范围受限/任务包缺经验检索记录等）时，result.content 追加第二个 `{type:'text', text: stderr}` 块；第一块始终是 CLI stdout JSON（可 `JSON.parse`），无 warning 仍只有一块，exit 2 错误路径与退出码语义不变。CLI 不改。
+  - 测试 395 条（新增 3 条 MCP 用例）；plugin/README、README、DESIGN、RUNBOOK、SKILL 同步；通用经验提案 `docs/engineering/experience/GEN-EXP-MCP-01.md`（已脱敏，来源 SRC-002）。
 - **`gate --dry-run`**：`flow gate --dry-run` 只读 `gate.json` 并预览将执行的步骤（id/name/command/timeoutMs），不执行命令、不写 `gate-latest.json`、不追加 `runs.jsonl`；`--dry-run --json` 输出 `{schemaVersion:1, dryRun:true, configPath, reportPath, steps:[{id,name,command,timeoutMs}]}`；非法配置仍退出 2（与正常执行共用解析路径），不带 `--dry-run` 的行为不变。README / DESIGN / RUNBOOK / skill 同步。
 - **经验回路工具化**：
   - `lesson suggest --include-kit` 同时检索项目台账与 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=project|kit`，两库候选按分数合并（同分项目优先）、按 `source:id` 去重、`--limit` 合并后生效；通用库未配置/目录/README 缺失/解析不到条目时 stderr 警告、`--json` 追加 `includeKit/kit/warnings`（默认模式与既有 JSON 字段不变）。

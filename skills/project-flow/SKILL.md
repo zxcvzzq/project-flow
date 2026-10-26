@@ -57,7 +57,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 | `flow_doctor` | `doctor --json` | 配置/启动包/目录/D7 |
 | `flow_auto_status` | `auto status --json` | 任务走到哪一步 |
 | `flow_brief` | `brief` | 任务包 → 任务书（不写文件） |
-| `flow_check_return` | `check-return --json [--base]` | 回执 CR-01—CR-12；缺经验检索记录时 stderr 警告 |
+| `flow_check_return` | `check-return --json [--base]` | 回执 CR-01—CR-12；stderr 的 warning 在第二个 content 块 |
 | `flow_score` | `score --json` | 16 维加权/封顶/覆盖率 |
 | `flow_audit_check` | `audit check --json [--strict]` | 证据格式/缺失 |
 | `flow_audit_score` | `audit score --json` | 审计总分 |
@@ -66,7 +66,9 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 | `flow_log` | `log --json [--stats]` | 运行台账 |
 | `flow_evidence_verify` | `evidence verify --json` | 索引↔文件一致性 |
 | `flow_handoff` | `handoff --json` | 交接事实 |
-| `flow_lesson_suggest` | `lesson suggest --json` | 经验候选 |
+| `flow_lesson_suggest` | `lesson suggest --json [--include-kit]` | 经验候选；`include_kit:true` 查两库 |
+
+`flow_check_return` 的结果含一个或两个 content 块：第一块始终是 CLI stdout 的 JSON 报告（可直接 `JSON.parse`），第二块（仅当 CLI stderr 有 warning 时）是 warning 原文；只解析第一块，别把第二块当报告。`flow_lesson_suggest` 传 `include_kit:true` 等价 CLI `--include-kit`，第一个 content 块才带 `includeKit/kit` 与 `source`。
 
 另外，**门禁预览是只读 CLI**（不新增 MCP 工具）：`node src/cli.ts gate --dry-run [--json]` 只列出将执行的步骤/命令/超时，不执行、不写报告/台账，可以直接用来替代“手工读 `gate.json`”。
 
@@ -99,7 +101,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 
 1. **看状态**：`flow_doctor` → `flow_auto_status`（有审计再 `flow_audit_status`）。
 2. **任务**：任务包 JSON → `flow_brief`；施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
-3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 stderr 会多一条 warning；rejected/added 非空也算查过库，补检索记录后再复核。
+3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 CLI stderr 会多一条 warning，MCP 放在第二个 content 块；rejected/added 非空也算查过库，补检索记录后再复核。
 4. **门禁**：先跑 `gate --dry-run` 预览并告知用户；用户明确同意后，终端跑 `gate`；失败停止并修。
 5. **证据**：先 `flow_evidence_verify` 看现状；`flow_evidence_add` 预览 → 用户同意 → confirm；再 verify。
 6. **经验**：`flow_lesson_add`（预览/确认）；没有新发现就不要硬写。
@@ -115,7 +117,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 **每次创建子会话前都必须查，不能凭记忆、不能跳过。** 查两个库：
 
 1. **项目库**：`flow_lesson_suggest`（MCP）或 `flow lesson suggest --role=<角色> --path=<路径> --tag=<标签> --json`。
-2. **通用库**：`flow lesson suggest ... --include-kit --json`（CLI；MCP 暂未包该旗标）同时读项目台账与 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表。条目带 `source=project|kit`，两库候选按分数合并（同分项目优先）、`--limit` 在合并后生效；通用库未配置/目录/README 缺失或解析不到条目时 stderr 警告、JSON 带 `kit.state/reason`——**不能静默当“无命中”**。`.flow.json` 的 `kit.path` 指向源包；`docs/kit` 只是只读快照，权威在源包。
+2. **通用库**：`flow_lesson_suggest` 传 `include_kit:true`（MCP）或 `flow lesson suggest ... --include-kit --json`（CLI）同时读项目台账与 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表。条目带 `source=project|kit`，两库候选按分数合并（同分项目优先）、`--limit` 在合并后生效；通用库未配置/目录/README 缺失或解析不到条目时 stderr 警告、JSON 带 `kit.state/reason`——**不能静默当“无命中”**。`.flow.json` 的 `kit.path` 指向源包；`docs/kit` 只是只读快照，权威在源包。
 
 结果写进任务包 `experience`：
 
@@ -145,7 +147,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 
 ### 1. 主会话给出经验（派单前）
 
-- 用 `flow_lesson_suggest`（MCP）或 `flow lesson suggest --role=<角色> --path=<路径> --tag=<标签> --json` 取项目候选；两库一起查用 CLI `flow lesson suggest ... --include-kit --json`。
+- 用 `flow_lesson_suggest`（MCP；两库一起查传 `include_kit:true`）或 `flow lesson suggest --role=<角色> --path=<路径> --tag=<标签> --json`（CLI）取项目候选；两库一起查也可用 CLI `flow lesson suggest ... --include-kit --json`。
 - suggest 只返回 id / conclusion / scope / hit / score（`--include-kit` 时还有 source）；`rule` 取一句话结论、`why` 取适用范围 + 命中原因、`evidence` 从台账对应条目补（补不齐就不要注入，不要编）。
 - 只选 **0—3 条**写进任务包 `experience.candidates`；没选的写 `experience.rejected` + 一句理由；无命中也写清楚，并把检索结论写进 `experience.note`。
 - `flow_brief` 会把 `experience` 渲染成任务书的 `## 经验` 节：先 `### 检索记录`（note），再候选/未采用/本次新增；无 candidates 但有 note 时写“未注入候选”，不会只写“无命中”。

@@ -1,0 +1,103 @@
+{
+  "id": "EXP-MCP-01",
+  "title": "MCP 经验两库检索与 warning 透传",
+  "role": "builder",
+  "objective": "把经验两库检索接到 MCP：flow_lesson_suggest 支持 include_kit 并透传 --include-kit；flow_check_return 把 CLI 的 stderr warning（如缺少经验检索记录）作为第二个 content 文本块返回，不破坏第一个 JSON 块；补测试和文档。",
+  "non_goals": [
+    "不新增/删除 MCP 工具数量（仍 18 个）",
+    "不改 CLI 业务语义",
+    "不改 docs/kit/**、不提交/推送"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "plugin/mcp-server.mjs",
+    "plugin/README.md",
+    "tests/mcp-server.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "CHANGELOG.md",
+    "skills/project-flow/SKILL.md",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/EXP-MCP-01.task.json",
+    "docs/engineering/tasks/任务书-EXP-MCP-01.md",
+    "docs/engineering/tasks/交付-EXP-MCP-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "EM1",
+      "statement": "flow_lesson_suggest inputSchema 增加 include_kit（boolean）；true 时 CLI 收到 --include-kit；默认行为不变；用临时项目+kit 验证 JSON 里 source=kit 与 includeKit/kit 状态可见"
+    },
+    {
+      "id": "EM2",
+      "statement": "flow_check_return 当 CLI stderr 有 warning 时，MCP result.content 第一个块仍是 CLI JSON（可解析），另有一个文本块包含 warning；无 warning 时仍只有一块"
+    },
+    {
+      "id": "EM3",
+      "statement": "plugin/README、README、DESIGN、RUNBOOK、CHANGELOG、skill 同步；npm run check 全绿；新增测试覆盖 EM1/EM2；未 commit/push"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "plugin/mcp-server.mjs"
+    },
+    {
+      "path": "tests/mcp-server.test.ts"
+    },
+    {
+      "path": "plugin/README.md"
+    }
+  ],
+  "experience": {
+    "note": "项目库 lesson suggest --tag=MCP / --path=plugin/mcp-server.mjs 无命中；通用库 06-通用经验 人工复核选 001/006/013",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-001",
+        "hit": "人工选择：kit/06-通用经验:测试有效性",
+        "rule": "先证明测试命中目标，再验证正反路径",
+        "why": "MCP 参数映射测试要证明 CLI 真的收到 --include-kit",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-001-测试目标与独立判据.md"
+      },
+      {
+        "id": "LESSON-GEN-006",
+        "hit": "人工选择：kit/06-通用经验:文档一致性",
+        "rule": "派生文档只维护一个权威输入",
+        "why": "工具 schema、README 与 skill 的 include_kit 说明要同源",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-006-派生文档单一来源.md"
+      },
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "人工选择：kit/06-通用经验:门禁/CI",
+        "rule": "守卫/门禁自身要能证明会红",
+        "why": "warning 透传测试要先有 warning 再验证第二块，无 warning 时只有一块",
+        "evidence": "启动包 06-通用经验/LESSON-GEN-013-门禁自身可信度.md"
+      }
+    ],
+    "rejected": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "验证证据",
+      "未验证",
+      "本次发现",
+      "经验系统交付检查"
+    ],
+    "max_words": 1000
+  },
+  "plan_version": 1
+}

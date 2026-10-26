@@ -10,7 +10,7 @@
 | `flow_doctor` | `flow doctor --json` | 配置/启动包/目录/D7 |
 | `flow_auto_status` | `flow auto status --json` | 任务流程走到哪一步 |
 | `flow_brief` | `flow brief` | 任务书；不写文件 |
-| `flow_check_return` | `flow check-return --json [--base]` | 回执 CR-01—CR-12 |
+| `flow_check_return` | `flow check-return --json [--base]` | 回执 CR-01—CR-12；stderr 的 warning 作为追加 content 块 |
 | `flow_score` | `flow score --json` | 16 维加权/封顶/覆盖率 |
 | `flow_audit_check` | `flow audit check --json [--strict]` | 审计证据格式/缺失 |
 | `flow_audit_score` | `flow audit score --json` | 审计总分/维度分 |
@@ -19,7 +19,10 @@
 | `flow_log` | `flow log --json [--stats]` | 运行台账/统计 |
 | `flow_evidence_verify` | `flow evidence verify --json` | 索引↔文件一致性 |
 | `flow_handoff` | `flow handoff --json` | 交接事实 |
-| `flow_lesson_suggest` | `flow lesson suggest --json` | 经验候选 |
+| `flow_lesson_suggest` | `flow lesson suggest --json [--include-kit]` | 经验候选；`include_kit:true` 查两库 |
+
+- `flow_check_return`：第一个 `content` 块始终是 CLI stdout 的 JSON 报告（可直接 `JSON.parse`）；CLI stderr 有 warning（迁移、范围受限、任务包缺经验检索记录等）时追加第二个 `{type:'text'}` 块，内容为 stderr 原文。无 warning 时只有一块；exit 2 输入错误仍是单块 + `isError`，退出码语义不变。只读第一个 `content` 块的客户端仍能拿到完整报告，warning 透传是附加信息；不要原地拼接两块再 `JSON.parse`。
+- `flow_lesson_suggest`：`include_kit: true` 时 argv 追加 `--include-kit`，CLI 同时检索 `.flow.json` 的 `kit.path/06-通用经验`；JSON 追加 `includeKit`、`kit` 状态，`entries` 可带 `source=project|kit`。默认（不传或 false）与旧行为一致。
 
 ## 写工具（预览 → 确认）
 
