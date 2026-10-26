@@ -85,7 +85,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 - ✅ 启动包 V4.5：角色卡 ×4、回执与证据规范、模板两栏；`docs/kit` 已同步到 `9c7d0d5`（82 文件，校验清单已重生成）；已打 `v4.5-2026-10-25` tag
 - ✅ 安装态：`npm pack` + 临时项目 `npm install` 后 `flow version --json` 可运行（Node 24 不允许在 node_modules 剥离 TS，发布包走 `dist/`）
 - ✅ DSH 集成：`plugin/mcp-server.mjs` 提供 14 个只读 + 4 个安全写 MCP 工具（写操作先预览、`confirm` 后执行）；`skills/project-flow/SKILL.md` 提供流程说明。配置见 `plugin/README.md`
-- ⚠️ DSH 页面：`dsh-plugin/` 曾试装，但会导致 `ui-conversation` web boot 失败（聊天 UI 起不来）；已从 profile 移除，不再建议安装
+- ⚠️ DSH 页面：`dsh-plugin/` 页面插件代码已于 2026-10-26 删除（曾导致 `ui-conversation` web boot 失败）；不要重新引入，DSH 集成只走 MCP + skill
 - ⏳ 下一步：`auto run`（完整一条龙）；写操作仍由 agent/终端确认；`ledger`/多项目等真实场景
 
 ## 构建与安装

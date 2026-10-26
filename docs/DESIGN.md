@@ -908,14 +908,14 @@ verified_against: 3a07dbe
 - 默认 cwd 是 project-flow；处理其他项目时每个工具都要传 `dir` 或绝对路径。
 - 限制：单次 CLI 120s；`flow_brief` 只输出不写文件；MCP 写工具的 `confirm` 是流程约束，最终判断仍在人。
 
-### 18.2 Web 页面（已停止）
+### 18.2 Web 页面（已停止并删除）
 
-`dsh-plugin/` 是本地 DSH bundle 的尝试，**不作为交付**：
+`dsh-plugin/` 是本地 DSH bundle 的尝试，**不作为交付，源码已于 2026-10-26 删除**（git 历史仍可查）：
 
 - host：`/api/project-flow/status` 与 `/handoff` 曾正常加载（日志 `routes ready`）。
 - client：`client-ready` 也执行了；但注册后 DSH web boot 报 `@deepseek-ai/dsh-client-ui-conversation: failed`，其余 12 个 UI 全部 pending，聊天界面起不来。
 - 处理：已从 desktop profile 移除依赖、bundle、目录；DSH 恢复正常启动。
-- 结论：当前 DSH Next 0.2.1 线上，这个页面的客户端注册与 `ui-conversation` 不兼容；**不要再安装 `dsh-project-flow`**。
+- 结论：当前 DSH Next 0.2.1 线上，这个页面的客户端注册与 `ui-conversation` 不兼容；**代码已删除，不要恢复 `dsh-project-flow`**。MCP + skill 是唯一接入方式。
 - MCP 只读工具不受影响（§18.1）。
 
 ### 18.3 下一步

@@ -1,0 +1,62 @@
+{
+  "id": "CLEAN-PLUGIN-01",
+  "title": "删除已停止的 dsh-plugin 页面插件死代码",
+  "role": "builder",
+  "objective": "DSH 集成已改为 MCP + skill；dsh-plugin/ 页面插件从未安装且会导致 ui-conversation boot 失败，删除其代码并同步文档，保留 plugin/（MCP server）与 skills/。",
+  "non_goals": [
+    "不删 plugin/mcp-server.mjs（当前 MCP 接入）",
+    "不删 skills/project-flow/SKILL.md",
+    "不改 DSH profile 的 MCP/skill 配置",
+    "不重写历史审查/交付记录"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "dsh-plugin/**",
+    "README.md",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "docs/DESIGN.md",
+    "docs/engineering/**"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "plugin/**",
+    "skills/**"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "CP1",
+      "statement": "删除 dsh-plugin/ 下 5 个文件；README/AGENTS/DESIGN/CHANGELOG 说明页面插件已删除、MCP+skill 保留"
+    },
+    {
+      "id": "CP2",
+      "statement": "npm run check 371/371；npm run docs:check 通过；gate 通过；仓库内无对 dsh-plugin 的活引用（历史记录除外）"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "docs/DESIGN.md"
+    },
+    {
+      "path": "AGENTS.md"
+    }
+  ],
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "验证证据"
+    ],
+    "max_words": 800
+  },
+  "plan_version": 1
+}
