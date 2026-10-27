@@ -3,7 +3,7 @@ name: project-flow
 description: "Use when a repository has .flow.json or docs/engineering/ and the user asks about task packages, task books, delivery receipts, check-return, gate, evidence, lesson ledger, audit scoring/status, or handoff. The main session is a review-only orchestrator: it splits and assigns tasks, injects and reviews experience, audits, and reports to the user, and never implements changes itself; all implementation goes to delegated builder subagents. It closes the four-step experience loop: main injects candidates, builder adopts/rejects and proposes, main reviews and records."
 license: MIT
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # project-flow
@@ -49,6 +49,24 @@ reviewer 的输出只用 `ACCEPTED / CHANGES_REQUESTED / BLOCKED`；发现红线
 
 MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时，每个工具都要显式传 `dir`，或传绝对路径的 `task`/`receipt`/`evidence`。** 不要假设 cwd 就是用户当前项目。
 
+## 启动包兼容映射（V4.6）
+
+本 skill **只覆盖流程证据、经验和审计执行链**，不替代整个启动包。按下面映射使用，不要假设 project-flow 会生成/检查全部启动包文件。
+
+| 启动包 | project-flow 对应 | 说明 |
+|---|---|---|
+| `01-模板/任务单.md`「适用经验（开工填）」 | 任务包 `experience`（`note`/`candidates`/`rejected`/`added`） | 派单前写检索记录；`brief` 渲染到 `## 经验` |
+| `01-模板/交付记录.md`「经验系统交付检查」「本次发现」 | 回执同节 + `check-return` CR-09/CR-11 | CR-09 的「适用经验」指任务单侧；回执侧统一叫「经验系统交付检查」 |
+| `02-工程模板/工程经验库目录模板.md`（`engineering-knowledge/lessons`） | `docs/engineering/ledger/经验台账.md` | 项目经验用 Markdown 台账；`03-脚本/knowledge-record.*` 的 JSON 格式不在 project-flow 范围 |
+| `06-通用经验/` | `lesson suggest --include-kit` + `docs/engineering/experience/GEN-*.md` | 通用候选只提案，不直接改 `docs/kit`；由启动包 owner 定版 |
+| `00-核心规范/动态调度与并行策略.md`、`02-工程模板/目标分解施工计划模板.md` | 主会话手动拆任务/派子会话 | **没有自动 DAG/调度器**；并行只派文件不重叠、契约已冻结的任务，同一文件单一写者 |
+| `00-核心规范/工程质量与风险分级.md` R1—R6 | 任务包 `risk` + reviewer 手工红线自检 | gate/check-return 不自动判定 R1—R6；命中即停工，不得标 N/A |
+| `03-脚本/check-package.py`、`check-doc-system.py`、`check-template-sync.py` | 项目自己的门禁 / `npm run docs:check` | 这些是启动包/目标项目工具；project-flow 的 `docs:check` 只校验启动包快照与工具版本 |
+| `01-模板/ADR`、`事故复盘`、`接口契约`、`失败尝试`、`问题记录`、`项目知识条目` | 项目自行维护 | project-flow 不生成这些模板；需要时按启动包模板手写 |
+| `目标输入.md` / 只给目标的自动分解 | 无自动实现 | 目前仍需主会话把目标拆成任务包；不要声称 `auto` 会做目标分解 |
+
+**边界**：`02-工程模板/工程经验库目录模板.md` 的 `engineering-knowledge/` 是建议目录，不是硬约束；本项目映射到 `docs/engineering/`。`00-核心规范/回执与证据规范.md` 的 CR-01—CR-12 中，project-flow 机器实现 10 条，CR-03/CR-10 留人。
+
 ## 只读工具（可直接用）
 
 | MCP 工具 | 对应 CLI | 用途 |
@@ -57,7 +75,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 | `flow_doctor` | `doctor --json` | 配置/启动包/目录/D7 |
 | `flow_auto_status` | `auto status --json` | 任务走到哪一步 |
 | `flow_brief` | `brief` | 任务包 → 任务书（不写文件）；stderr 的 warning 在第二个 content 块 |
-| `flow_check_return` | `check-return --json [--base]` | 回执 CR-01—CR-12；stderr 的 warning 在第二个 content 块 |
+| `flow_check_return` | `check-return --json [--base]` | 回执 10 条机器检查（CR-03/CR-10 人工）；stderr 的 warning 在第二个 content 块 |
 | `flow_score` | `score --json` | 16 维加权/封顶/覆盖率 |
 | `flow_audit_check` | `audit check --json [--strict]` | 证据格式/缺失 |
 | `flow_audit_score` | `audit score --json` | 审计总分 |
@@ -217,6 +235,8 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 - N/A 只用于“能力确实不存在”，要写理由；不要拿 N/A 跳过没做的活。
 - 不改 `docs/kit/**`（启动包只读快照）。
 - 不自动 commit / push；用户明确要求才提交，消息用 `-F` 文件。
+- 不把 R1—R6 红线标 N/A 或“未验证=通过”；命中即停工。
+- 没有自动 DAG/调度器：并行任务必须文件不重叠、契约已冻结、同一文件单一写者；否则串行。
 - 写完/失败都留可复核的命令、退出码与关键输出。
 
 ## 快速例子

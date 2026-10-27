@@ -72,6 +72,16 @@ node src/cli.ts audit score
 
 **通用经验脱敏**：标题、一句话结论、六字段、来源指针都要重写；删项目/客户/产品/系统名、仓库名、路径、主机/IP/端口、库表/接口、工单/提交号、业务专有名词和真实数据；只留技术触发条件、做法、边界、反例、抽象证据。来源用 `SRC-xxx` 或“内部项目（已脱敏）”。自检标准：另一个项目的人不知道来源项目也能用。
 
+## 启动包兼容
+
+- 任务单「适用经验」= 任务包 `experience`；交付记录「经验系统交付检查」= 回执同节。CR-09 的「适用经验」指任务单侧，不要和回执节名混用。
+- 项目经验库映射到 `docs/engineering/ledger/经验台账.md`；`engineering-knowledge/` 与 JSON `knowledge-record.*` 不是本仓库的硬约束。
+- 启动包的动态调度/目标分解模板没有自动实现；并行只派文件不重叠、契约已冻结的任务，同一文件单一写者。
+- R1—R6 红线由 reviewer 手工自检，gate/check-return 不自动判定；命中即停工。
+- `check-package.py`/`check-doc-system.py`/`check-template-sync.py` 是启动包/目标项目工具；本项目 `docs:check` 只校验快照与版本。
+- ADR、事故复盘、接口契约、失败尝试、问题记录、项目知识条目由项目自行维护，project-flow 不生成。
+- 只给目标的自动分解未实现；仍需主会话拆任务包。
+
 ## 硬规则
 
 - 不打印堆栈；CLI 错误走 `{schemaVersion:1,ok:false,error}` 或人类可读提示。

@@ -154,7 +154,7 @@ P0C（130 条）：
 - **Git 仓库**（`main`），HEAD `1461d9a`；工作区含审计改进 P0/P1 未提交改动；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
 - `npm run check` = `tsc --noEmit` + `node --test`，当前 374/374 全绿；`npm run test:coverage` 阈值 88/68/94（CI Linux 会跳过 2 条 macOS 用例，分支阈值留 2pt 余量）；
-- `docs/kit/`：启动包**只读快照**已重同步到 `6b8c008`（v4.6：通用经验 015—017、第三批提案；内容含度量基准 v1.1；86 个文件，`SNAPSHOT.sha256` 已重生成）；
+- `docs/kit/`：启动包**只读快照**已重同步到 `2f9877b`（v4.6：通用经验 015—017、第三批提案；内容含度量基准 v1.1；86 个文件，`SNAPSHOT.sha256` 已重生成）；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
 
@@ -567,7 +567,7 @@ verified_against: 3a07dbe
 | CR-06 | 声称修复必须有“先红”记录 | 先红后绿 | 半 | 只有绿，没有红 |
 | CR-07 | 有未验证项时状态不得是 DONE | 失败处理 | 半 | 未验证写成“通过” |
 | CR-08 | `reviewer ≠ implementer`（L3） | 独立审查 | ✅ | 同一子 agent 自查 |
-| CR-09 | 「适用经验」非空，“无命中”也算填了 | D8 | ✅ | 空栏 |
+| CR-09 | 任务单「适用经验」/交付记录「经验系统交付检查」非空，“无命中/无新增”也算填了 | D8 | ✅ | 空栏 |
 | CR-10 | 建议与结论分开 | D3 | 半 | 建议写进结论列 |
 | CR-11 | 回执必须写「本次发现」；没有就写“无” | D8 | ✅ | 缺节/空节 |
 | CR-12 | 实际改动 ⊆ 回执 `## 变更文件` 声明（`--base` 时） | RV-10 | ✅ | 实际多改未声明 |
@@ -675,7 +675,7 @@ verified_against: 3a07dbe
 2. `lesson` 的台账写已加锁 + 原子写；崩溃残留的 `.lock` 需要人工确认后删除（没有超时自动清理）。
 3. `brief` 不校验启动包版本；角色卡已随 V4.5 建立（`08-角色卡/` 四张），但缺卡仍只告警。
 4. 回执模板与 `check-return` 不同步：P0A 旧记录缺 `## 变更文件` / `## 本次发现`，新格式尚未进启动包模板。
-5. `docs/kit` 快照已重同步到启动包 `6b8c008`（v4.6）；启动包 V4.5 已推远端，V4.6 快照待推，`brief`/`doctor` 读到的版本信息为 v4.6。
+5. `docs/kit` 快照已重同步到启动包 `2f9877b`（v4.6）；启动包 V4.5 已推远端，V4.6 快照待推，`brief`/`doctor` 读到的版本信息为 v4.6。
 6. `gate` 用 `shell: true` 执行配置命令，超时只保证主进程被终止，子进程树可能残留；命令来自本地配置，视为可信。
 7. `evidence` 的索引已原子写；`--force` 覆盖旧文件时若索引写失败无法恢复旧内容，只能提示重建索引；并发 add 仍可能后写覆盖。
 8. `handoff` 未覆盖 detached HEAD、worktree/submodule、空仓库等 git 边界，失败时按 exit 2 处理。
@@ -839,7 +839,7 @@ verified_against: 3a07dbe
 | 2026-10-26 | v0.27 | DSH 集成：MCP 14 只读 + 4 安全写（预览/confirm），`project-flow` skill 上线；371 条测试 |
 | 2026-10-26 | v0.28 | 经验回路工具化：`lesson suggest --include-kit` 两库合并检索（source/limit/kit 状态）、任务包 `experience.note` 与 brief 检索记录、`check-return` 缺失检索记录 warning；392 条测试 |
 | 2026-10-26 | v0.29 | 经验判据抽到 `src/core/experience.ts` 纯函数（`brief`/`check-return` 共用同一份）；`check-return` 对 `## 本次发现` 非“无/无新增”且非六字段时追加 warning（提示 `lesson add` 会失败，不改 findings/summary/退出码）；410 条测试 |
-| 2026-10-26 | v0.30 | 启动包 V4.6：通用经验 015—017 升 ACTIVE、第三批提案 ACCEPTED；`docs/kit` 快照同步到 `6b8c008`（86 文件）；`.flow.json` 升 v4.6 |
+| 2026-10-26 | v0.30 | 启动包 V4.6：通用经验 015—017 升 ACTIVE、第三批提案 ACCEPTED；`docs/kit` 快照同步到 `2f9877b`（86 文件）；`.flow.json` 升 v4.6；CR-09 澄清任务单「适用经验」/交付记录「经验系统交付检查」 |
 
 ---
 

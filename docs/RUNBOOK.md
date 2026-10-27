@@ -128,6 +128,15 @@ node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> --bas
 - **通用经验必须重写脱敏**：标题、一句话结论、六字段、来源指针都重写；删项目/客户/产品/系统名、仓库/路径/主机/IP/库表/接口、工单/提交号、业务专有名词和真实数据；只留方法、技术触发条件、边界、抽象证据。来源用 `SRC-xxx` 或“内部项目（已脱敏）”。`lesson promote` 的输出带项目来源，不能直接当通用条目。
 - 没有新增写“无新增经验/知识/规则”，不硬凑。
 
+## 6.6 启动包兼容边界
+
+- 任务单「适用经验」对应任务包 `experience`；交付记录「经验系统交付检查」对应回执同节；CR-09 的「适用经验」指任务单侧。
+- 项目经验默认放 `docs/engineering/ledger/经验台账.md`；启动包 `engineering-knowledge/` 与 JSON `knowledge-record.*` 是建议/可选格式，不是本仓库硬约束。
+- 动态调度、目标分解、DAG 没有自动实现；并行任务必须文件不重叠、契约冻结、同一文件单一写者。
+- R1—R6 由 reviewer 手工自检；`gate`/`check-return` 不自动判定红线。
+- `check-package.py`/`check-doc-system.py`/`check-template-sync.py` 是启动包/目标项目工具；本仓库 `npm run docs:check` 只校验快照与版本。
+- ADR、事故复盘、接口契约、失败尝试、问题记录、项目知识条目由项目自行维护。
+
 ## 7. 测试与覆盖率
 
 ```bash
