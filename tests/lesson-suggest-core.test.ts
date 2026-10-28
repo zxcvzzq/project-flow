@@ -4,6 +4,8 @@ import {
   findLedgerDefect,
   lessonSuggestJson,
   mergeLessonSuggestions,
+  mergeSuggestionGroups,
+  nextLessonId,
   parseKitExperienceTable,
   parseLedger,
   rankKitSuggestions,
@@ -350,4 +352,107 @@ test('S-C10 JSON 契约：默认模式字段不变；include-kit 只增字段', 
   });
   assert.equal(withoutWarnings.warnings, undefined);
   assert.equal(withoutWarnings.kit?.state, 'unavailable');
+});
+
+test('S-C11 操作者前缀：parseLedger 区分 L-/OP-，nextLessonId 按前缀递增', () => {
+  const text = ledgerText([
+    entryBlock('OP-002', '操作者二', { trigger: '跨项目' }),
+    entryBlock('L-003', '项目三', { trigger: '项目' }),
+    entryBlock('OP-001', '操作者一', { trigger: '跨项目' }),
+  ]);
+  const entries = parseLedger(text);
+  assert.deepEqual(
+    entries.map((entry) => [entry.id, entry.prefix]),
+    [
+      ['OP-002', 'OP'],
+      ['L-003', 'L'],
+      ['OP-001', 'OP'],
+    ],
+  );
+  assert.equal(nextLessonId(entries, 'OP'), 'OP-003');
+  assert.equal(nextLessonId(entries, 'L'), 'L-004');
+  assert.equal(nextLessonId(entries), 'L-004');
+});
+
+test('S-C12 带 source 的检索：条目带经验域，hit 以 operator/project 开头', () => {
+  const entries = parseLedger(
+    ledgerText([
+      entryBlock('OP-001', '跨项目静默失败', {
+        trigger: 'builder 修改 src/core/score.ts 时静默失败',
+        conclusion: '静默失败必须显式报错',
+        scope: 'src/core 目录',
+      }),
+    ]),
+  );
+
+  const operator = rankLessonSuggestions(entries, { path: 'src/core/score.ts' }, 3, 'operator');
+  assert.equal(operator[0]?.source, 'operator');
+  assert.equal(operator[0]?.hit, 'operator；路径 src、core、score、ts');
+
+  const project = rankLessonSuggestions(entries, { path: 'src/core/score.ts' }, 3, 'project');
+  assert.equal(project[0]?.source, 'project');
+  assert.equal(project[0]?.hit, 'project；路径 src、core、score、ts');
+});
+
+test('S-C13 三源合并：operator → project → kit 同分顺序，limit 最后生效', () => {
+  const operator: LessonSuggestion = {
+    id: 'OP-001',
+    conclusion: '操作者',
+    scope: '全局',
+    hit: 'operator；标签 文档',
+    score: 1,
+  };
+  const project: LessonSuggestion = {
+    id: 'L-001',
+    conclusion: '项目',
+    scope: '项目',
+    hit: 'project；标签 文档',
+    score: 1,
+  };
+  const kit: LessonSuggestion = {
+    id: 'LESSON-GEN-006',
+    conclusion: '通用',
+    scope: 'GLOBAL',
+    hit: 'kit/06-通用经验；标签 文档',
+    score: 1,
+  };
+  const merged = mergeSuggestionGroups(
+    [
+      { source: 'operator', suggestions: [operator] },
+      { source: 'project', suggestions: [project] },
+      { source: 'kit', suggestions: [kit] },
+    ],
+    3,
+  );
+  assert.deepEqual(
+    merged.map((item) => [item.source, item.id]),
+    [
+      ['operator', 'OP-001'],
+      ['project', 'L-001'],
+      ['kit', 'LESSON-GEN-006'],
+    ],
+  );
+  assert.equal(mergeSuggestionGroups([{ source: 'operator', suggestions: [operator] }], 0).length, 0);
+});
+
+test('S-C14 JSON 契约：operator 状态单独出现，不冒充 include-kit', () => {
+  const json = lessonSuggestJson([], 3, {
+    operator: { state: 'missing', path: '/home/u/.project-flow/experience/ledger.md', entries: 0 },
+  });
+  assert.deepEqual(json, {
+    schemaVersion: 1,
+    entries: [],
+    limit: 3,
+    operator: { state: 'missing', path: '/home/u/.project-flow/experience/ledger.md', entries: 0 },
+  });
+  assert.equal(json.includeKit, undefined);
+  assert.equal(json.kit, undefined);
+
+  const withKit = lessonSuggestJson([], 3, {
+    operator: { state: 'ok', path: '/op/ledger.md', entries: 2 },
+    kit: { state: 'unavailable', entries: 0, reason: '未配置' },
+  });
+  assert.equal(withKit.includeKit, true);
+  assert.equal(withKit.operator?.entries, 2);
+  assert.equal(withKit.kit?.state, 'unavailable');
 });

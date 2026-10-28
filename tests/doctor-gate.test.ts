@@ -9,6 +9,7 @@ import { sha256Text } from '../src/core/gate.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src', 'cli.ts');
+const TEST_HOME = join(mkdtempSync(join(tmpdir(), 'flow-d7-home-')), 'home');
 
 function tempDir(prefix: string): string {
   return mkdtempSync(join(tmpdir(), prefix));
@@ -68,7 +69,7 @@ function runDoctor(root: string): {
   const result = execFileSync(
     process.execPath,
     [CLI, 'doctor', '--json', `--dir=${root}`],
-    { cwd: root, encoding: 'utf8' },
+    { cwd: root, encoding: 'utf8', env: { ...process.env, FLOW_HOME: TEST_HOME } },
   );
   return { status: 0, data: JSON.parse(result) as { checks: Array<{ id: string; status: string; message: string }> } };
 }

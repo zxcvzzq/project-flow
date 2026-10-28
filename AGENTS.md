@@ -62,11 +62,11 @@ node src/cli.ts audit score
 
 ## 经验回路
 
-0. **派单前强制查两库**：一条命令 `lesson suggest --include-kit`（项目台账 + `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=project|kit`，两库合并后仍受 `--limit` 约束，同分项目优先）。通用库未配置/目录/README 缺失时 stderr 警告 + JSON `kit` 状态，不能当“无命中”。检索结论写进任务包 `experience.note`，候选写 `experience.candidates`（通用 ID 用 `LESSON-GEN-xxx`，`hit` 标 `kit/06-通用经验`），未选写 `rejected` + 理由；两个库都无命中也要在派单 prompt 写“项目库无命中；通用库无命中”。没有检索记录不派单（`experience` 的 candidates/rejected/added/note 任一非空即算有记录，判据统一在 `src/core/experience.ts` 的 `hasExperienceRecord`，`brief`/`check-return` 共用；`brief` 在派单前、`check-return` 在回执时对全空记录给 warning，不是 error；MCP `flow_brief` 把该 warning 放在第二个 content 块）。`check-return` 还会对 `## 本次发现` 非“无/无新增”且非六字段 `- 字段：值` 给 warning（提示 `lesson add` 会失败，不改 findings/退出码）。
+0. **派单前强制查三源**：一条命令 `lesson suggest --include-kit`（操作者库 `$FLOW_HOME/experience/ledger.md` + 项目台账 + `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=operator|project|kit`，三源合并后仍受 `--limit` 约束，同分 operator → project → kit）。操作者库缺失不是错误（JSON `operator` 状态可见）；通用库未配置/目录/README 缺失时 stderr 警告 + JSON `kit` 状态，不能当“无命中”。检索结论写进任务包 `experience.note`，候选写 `experience.candidates`（通用 ID 用 `LESSON-GEN-xxx`，`hit` 标 `kit/06-通用经验`；操作者 ID 用 `OP-xxx`），未选写 `rejected` + 理由；三源都无命中也要在派单 prompt 写“操作者库无命中；项目库无命中；通用库无命中”。操作者收录默认写 `$FLOW_HOME/experience/ledger.md`（`OP-xxx`），并做脱敏扫描；项目经验用 `--to=project`。没有检索记录不派单（`experience` 的 candidates/rejected/added/note 任一非空即算有记录，判据统一在 `src/core/experience.ts` 的 `hasExperienceRecord`，`brief`/`check-return` 共用；`brief` 在派单前、`check-return` 在回执时对全空记录给 warning，不是 error；MCP `flow_brief` 把该 warning 放在第二个 content 块）。`check-return` 还会对 `## 本次发现` 非“无/无新增”且非六字段 `- 字段：值` 给 warning（提示 `lesson add` 会失败，不改 findings/退出码）。
 1. **主会话给出经验**：把上面选中的 0—3 条写进任务包 `experience.candidates`；`brief` 渲染到任务书 `## 经验`（有 `note` 时先 `### 检索记录`，无 candidates 但有 note 时写“未注入候选”）。
 2. **主会话派单时提醒**：创建子会话的 prompt 必须带“经验上交”要求（采用/未采用/新增；所有新经验六字段；通用经验另写 `docs/engineering/experience/GEN-<任务ID>.md`，且必须脱敏；无新增写“无新增”；不改 `docs/kit`）。没提醒 = 主会话漏项。
 3. **子会话采用/提出**：任务书 `## 经验` 必读；回执 `## 经验系统交付检查` 写“采用 / 未采用（理由）/ 新增”；所有新经验写 `## 本次发现` 六字段（触发信号/一句话结论/证据/适用范围/失效条件/复核日期），每字段一行、以 `-` 开头（`- 字段：值`，中英文冒号均可，值不能为空；编号列表/缺字段/空值会让 `lesson add` 失败）；通用经验再另写 `docs/engineering/experience/GEN-<任务ID>.md`，**重写成通用摘要、不是复制项目原文**，只提案，不改 `docs/kit`；没有就写“无新增”。
-4. **主会话复核并记录**：核对采用/拒绝理由与 diff/测试；先用 `lesson add --from=交付-<任务ID>.md` 收录候选（只收六字段 `- 字段：值` 行；`check-return` 的格式 warning 就是提前提示这一步会失败）；项目经验留在项目台账，通用候选再 `lesson promote`，由启动包 owner 决定，不自动晋级；决定写进审查记录并汇报用户。
+4. **主会话复核并记录**：核对采用/拒绝理由与 diff/测试；先用 `lesson add --from=交付-<任务ID>.md` 收录候选（默认写操作者库，只收六字段 `- 字段：值` 行；`check-return` 的格式 warning 就是提前提示这一步会失败）。跨项目经验留操作者库（`OP-xxx`）；单项目经验用 `--to=project` 留项目台账（`L-xxx`）；通用候选再 `lesson promote --id=OP-xxx|L-xxx`，由启动包 owner 决定，不自动晋级；决定写进审查记录并汇报用户。
 
 主会话是编辑不是作者；候选只能来自 `lesson suggest` 或人，不编造；没有新增不硬凑。
 
@@ -75,7 +75,7 @@ node src/cli.ts audit score
 ## 启动包兼容
 
 - 任务单「适用经验」= 任务包 `experience`；交付记录「经验系统交付检查」= 回执同节。CR-09 的「适用经验」指任务单侧，不要和回执节名混用。
-- 项目经验库映射到 `docs/engineering/ledger/经验台账.md`；`engineering-knowledge/` 与 JSON `knowledge-record.*` 不是本仓库的硬约束。
+- 项目经验库映射到 `docs/engineering/ledger/经验台账.md`；跨项目操作者经验库在仓库外 `$FLOW_HOME/experience/ledger.md`（缺省 `~/.project-flow`，不随项目备份）；`engineering-knowledge/` 与 JSON `knowledge-record.*` 不是本仓库的硬约束。
 - 启动包的动态调度/目标分解模板没有自动实现；并行只派文件不重叠、契约已冻结的任务，同一文件单一写者。
 - R1—R6 红线由 reviewer 手工自检，gate/check-return 不自动判定；命中即停工。
 - `check-package.py`/`check-doc-system.py`/`check-template-sync.py` 是启动包/目标项目工具；本项目 `docs:check` 只校验快照与版本。

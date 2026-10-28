@@ -60,8 +60,13 @@ export class LessonConflictError extends LessonContentError {
 /** 行首允许 `-` / `*` / `+` / 空白；字段名后允许中英文冒号。 */
 const FIELD_LINE = /^\s*(?:[-*+]\s*)?([^：:\n]+?)\s*[：:]\s*(.*)$/;
 
-/** 台账条目标题只认 `## L-数字`；`###`、`## L-abc`、`## L-001x` 都不算。 */
-const ENTRY_HEADING = /^##[ \t]+L-(\d+)(?:[ \t]+(.*))?[ \t]*$/;
+/** 台账条目标题只认 `## L-数字` 或 `## OP-数字`；`###`、`## L-abc`、`## L-001x` 都不算。 */
+const ENTRY_HEADING = /^##[ \t]+(L|OP)-(\d+)(?:[ \t]+(.*))?[ \t]*$/;
+
+/** 台账条目前缀：项目库 `L-`，操作者库 `OP-`。 */
+export type LessonIdPrefix = 'L' | 'OP';
+
+export type LessonEntrySource = 'operator' | 'project';
 
 const NO_UPDATE_TEXTS = new Set(['无', '无新增', '无新增经验']);
 
@@ -177,8 +182,10 @@ export function contentHash(
 }
 
 export interface LessonEntry {
-  /** 三位补零的台账 ID，如 L-001。 */
+  /** 三位补零的台账 ID，如 L-001 / OP-001。 */
   id: string;
+  /** ID 前缀：项目库 L，操作者库 OP。 */
+  prefix: LessonIdPrefix;
   /** 数字部分，用于排序与递增。 */
   number: number;
   status: string;
@@ -213,15 +220,21 @@ const ENTRY_KEYS: Record<string, keyof LessonEntry> = {
 export function parseLedger(text: string): LessonEntry[] {
   const entries: LessonEntry[] = [];
   let current:
-    | { number: number; title: string; values: Partial<Record<keyof LessonEntry, string>> }
+    | {
+        prefix: LessonIdPrefix;
+        number: number;
+        title: string;
+        values: Partial<Record<keyof LessonEntry, string>>;
+      }
     | undefined;
 
   const flush = (): void => {
     if (current === undefined) return;
     const value = (key: keyof LessonEntry): string => current?.values[key] ?? '';
-    const number = current.number;
+    const { number, prefix } = current;
     entries.push({
-      id: `L-${String(number).padStart(3, '0')}`,
+      id: `${prefix}-${String(number).padStart(3, '0')}`,
+      prefix,
       number,
       status: value('status') || 'CANDIDATE',
       conclusion: value('conclusion') || current.title,
@@ -241,10 +254,11 @@ export function parseLedger(text: string): LessonEntry[] {
     const heading = ENTRY_HEADING.exec(line);
     if (heading !== null) {
       flush();
-      const number = Number(heading[1]);
+      const prefix = heading[1] as LessonIdPrefix;
+      const number = Number(heading[2]);
       if (!Number.isSafeInteger(number)) continue;
-      const title = (heading[2] ?? '').trim().replace(/^[·•・:：—–-]\s*/, '').trim();
-      current = { number, title, values: {} };
+      const title = (heading[3] ?? '').trim().replace(/^[·•・:：—–-]\s*/, '').trim();
+      current = { prefix, number, title, values: {} };
       continue;
     }
     // 非条目 `##` 标题是块边界：后面的内容不得算进上一条目。
@@ -265,22 +279,37 @@ export function parseLedger(text: string): LessonEntry[] {
   return entries;
 }
 
-/** 按数字 ID 升序排序（不改原数组）。 */
-export function sortLedgerEntries(entries: readonly LessonEntry[]): LessonEntry[] {
-  return [...entries].sort((left, right) => left.number - right.number);
+/** 按 ID 升序排序（不改原数组）：操作者库 OP- 在前，项目库 L- 在后，各自按数字。 */
+export function sortLedgerEntries<T extends LessonEntry>(entries: readonly T[]): T[] {
+  const prefixRank = (entry: LessonEntry): number => (entry.prefix === 'OP' ? 0 : 1);
+  return [...entries].sort(
+    (left, right) =>
+      prefixRank(left) - prefixRank(right) ||
+      left.number - right.number ||
+      (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
+  );
 }
 
-/** 下一个 ID：已有最大值 + 1，三位补零。 */
-export function nextLessonId(entries: readonly Pick<LessonEntry, 'number'>[]): string {
+/** 下一个 ID：同一前缀的已有最大值 + 1，三位补零；缺省前缀 L 保持旧行为。 */
+export function nextLessonId(
+  entries: readonly Pick<LessonEntry, 'number'>[],
+  prefix: LessonIdPrefix = 'L',
+): string {
   let max = 0;
   for (const entry of entries) {
+    const entryPrefix =
+      'prefix' in entry && typeof entry.prefix === 'string' ? entry.prefix : 'L';
+    if (entryPrefix !== prefix) continue;
     if (Number.isSafeInteger(entry.number) && entry.number > max) max = entry.number;
   }
-  return `L-${String(max + 1).padStart(3, '0')}`;
+  return `${prefix}-${String(max + 1).padStart(3, '0')}`;
 }
 
 export const LEDGER_HEADER =
   '# 项目经验台账\n\n> 本文件由 `flow lesson add` 追加；每条状态默认 CANDIDATE，晋级后由人改状态。';
+
+export const OPERATOR_LEDGER_HEADER =
+  '# 操作者经验台账\n\n> 跨项目经验库，位于 `$FLOW_HOME/experience/ledger.md`；由 `flow lesson add`（默认 `--to=operator`）追加，状态默认 CANDIDATE。';
 
 export interface LessonEntryInput {
   id: string;
@@ -314,11 +343,16 @@ export function renderLessonEntry(input: LessonEntryInput): string {
 /**
  * 台账追加：保留已有全文，只在末尾补空行与条目；不存在/空文件时先写头部。
  * 只做字符串拼接，由命令层一次写入，避免留下半条。
+ * `header` 缺省为项目台账表头；操作者库传 `OPERATOR_LEDGER_HEADER`。
  */
-export function appendLessonEntry(existing: string | undefined, entryText: string): string {
+export function appendLessonEntry(
+  existing: string | undefined,
+  entryText: string,
+  header: string = LEDGER_HEADER,
+): string {
   const block = `${entryText.trimEnd()}\n`;
   if (existing === undefined || existing.trim() === '') {
-    return `${LEDGER_HEADER}\n\n${block}`;
+    return `${header}\n\n${block}`;
   }
   let text = existing;
   if (!text.endsWith('\n')) text += '\n';
@@ -326,9 +360,13 @@ export function appendLessonEntry(existing: string | undefined, entryText: strin
   return `${text}${block}`;
 }
 
-/** `lesson list` 的人类可读一行：`L-001  CANDIDATE  一句话结论`。 */
-export function renderLedgerLine(entry: LessonEntry): string {
-  return `${entry.id}  ${entry.status}  ${entry.conclusion}`;
+/** `lesson list` 的人类可读一行：`L-001  CANDIDATE  一句话结论`；带来源时加 `[operator] ` 前缀。 */
+export function renderLedgerLine(
+  entry: LessonEntry,
+  source?: LessonEntrySource,
+): string {
+  const prefix = source === undefined ? '' : `[${source}] `;
+  return `${prefix}${entry.id}  ${entry.status}  ${entry.conclusion}`;
 }
 
 export interface LedgerJsonEntry {
@@ -338,6 +376,8 @@ export interface LedgerJsonEntry {
   source: string;
   date: string;
   hash: string;
+  /** 条目所在经验域；只在合并列表（默认 all / merge）时出现。 */
+  sourceDomain?: LessonEntrySource;
 }
 
 /** `lesson list --json` 的成功契约：数组统一包进 `entries`，顶层冻结 `schemaVersion: 1`。 */
@@ -346,8 +386,13 @@ export interface LedgerJson {
   entries: LedgerJsonEntry[];
 }
 
-/** `lesson list --json` 的固定字段；不额外输出解析中间态。 */
-export function ledgerJson(entries: readonly LessonEntry[]): LedgerJson {
+/**
+ * `lesson list --json` 的固定字段；不额外输出解析中间态。
+ * 传入的条目带 `sourceDomain` 时逐条输出（`--source=all`），否则保持旧字段。
+ */
+export function ledgerJson(
+  entries: readonly (LessonEntry & { sourceDomain?: LessonEntrySource })[],
+): LedgerJson {
   return {
     schemaVersion: 1,
     entries: entries.map((entry) => ({
@@ -357,21 +402,28 @@ export function ledgerJson(entries: readonly LessonEntry[]): LedgerJson {
       source: entry.source,
       date: entry.date,
       hash: entry.hash,
+      ...(entry.sourceDomain !== undefined ? { sourceDomain: entry.sourceDomain } : {}),
     })),
   };
 }
 
 /**
  * 启动包晋级提案（只生成 Markdown，不写启动包、不改台账状态）。
- * 成熟度固定 E1_EVIDENCED（单项目证据）、作用域 GLOBAL、状态 PROPOSED。
+ * 项目库条目固定 E1_EVIDENCED（单项目证据）；操作者库条目标注「操作者经验库/跨项目证据」。
+ * 作用域固定 GLOBAL、状态 PROPOSED。
  */
-export function renderPromotionProposal(entry: LessonEntry): string {
+export function renderPromotionProposal(
+  entry: LessonEntry,
+  source: LessonEntrySource = 'project',
+): string {
+  const operator = source === 'operator';
   return [
     `# 启动包改进提案：${entry.conclusion}`,
     '',
     '## 候选条目',
     '',
     `- ID：${entry.id}`,
+    ...(operator ? ['- 经验库：操作者经验库/跨项目证据'] : []),
     '- 成熟度：E1_EVIDENCED',
     '- 作用域：GLOBAL',
     '- 状态：PROPOSED',
@@ -385,9 +437,16 @@ export function renderPromotionProposal(entry: LessonEntry): string {
     '',
     '## 边界',
     '',
-    '- 单项目证据：仅来自单个项目，未做跨项目复现；成熟度停在 E1_EVIDENCED。',
-    '- 未跨项目验证：不得当作强制规则或直接写入启动包，采用前需在本项目重新核验。',
-    '- 需评审：写入启动包前由启动包维护者评审；本提案不自动修改启动包，也不改台账状态。',
+    ...(operator
+      ? [
+          '- 跨项目证据：来自操作者经验库，可能横跨多个项目，但仍不等于已批准规则。',
+          '- 需评审：写入启动包前由启动包维护者评审；本提案不自动修改启动包，也不改台账状态。',
+        ]
+      : [
+          '- 单项目证据：仅来自单个项目，未做跨项目复现；成熟度停在 E1_EVIDENCED。',
+          '- 未跨项目验证：不得当作强制规则或直接写入启动包，采用前需在本项目重新核验。',
+          '- 需评审：写入启动包前由启动包维护者评审；本提案不自动修改启动包，也不改台账状态。',
+        ]),
     '',
   ].join('\n');
 }
@@ -414,8 +473,17 @@ export interface LessonSuggestion {
   /** 命中原因，如“路径 src、core；角色 builder”。 */
   hit: string;
   score: number;
-  /** 来源：项目台账 / 启动包通用经验；只在 `--include-kit` 合并检索时出现。 */
-  source?: 'project' | 'kit';
+  /** 经验域：操作者库 / 项目台账 / 启动包通用经验。 */
+  source?: 'operator' | 'project' | 'kit';
+}
+
+/** `lesson suggest` 的操作者库状态；缺失不是错误，但必须是可见状态。 */
+export interface LessonSuggestOperatorStatus {
+  state: 'ok' | 'missing';
+  /** 操作者台账路径（`$FLOW_HOME/experience/ledger.md`）。 */
+  path: string;
+  /** 解析出的条目数；缺失时为 0。 */
+  entries: number;
 }
 
 /** `--include-kit` 的启动包通用经验状态；异常必须是可见状态，不能静默当“无命中”。 */
@@ -433,7 +501,9 @@ export interface LessonSuggestKitStatus {
 
 /** `--include-kit` 时附加到 `--json` 的来源状态与警告（默认模式不出现）。 */
 export interface LessonSuggestMeta {
-  kit: LessonSuggestKitStatus;
+  kit?: LessonSuggestKitStatus;
+  /** 操作者库状态；默认两源合并时总是给出（缺失也要可见）。 */
+  operator?: LessonSuggestOperatorStatus;
   warnings?: readonly string[];
 }
 
@@ -441,6 +511,7 @@ export interface LessonSuggestJson {
   schemaVersion: 1;
   entries: LessonSuggestion[];
   limit: number;
+  operator?: LessonSuggestOperatorStatus;
   includeKit?: true;
   kit?: LessonSuggestKitStatus;
   warnings?: string[];
@@ -519,27 +590,31 @@ function scoreText(text: string, words: LessonSuggestWords): ScoredText | undefi
 function matchSuggestion(
   entry: LessonEntry,
   words: LessonSuggestWords,
+  source?: LessonEntrySource,
 ): { entry: LessonEntry; score: number; hit: string } | undefined {
   // 只检索已有字段 trigger/scope/conclusion；不把证据、来源、状态算进去。
   const text = [entry.trigger, entry.scope, entry.conclusion].join('\n');
   const scored = scoreText(text, words);
   if (scored === undefined) return undefined;
-  return { entry, score: scored.score, hit: scored.hit };
+  const hit = source === undefined ? scored.hit : `${source}；${scored.hit}`;
+  return { entry, score: scored.score, hit };
 }
 
 /**
  * 台账 → 候选经验：词出现即 1 分，同词只记一次。
  * 按 score 降序、数字 ID 升序；取前 limit（只读，不采用、不改台账）。
+ * 传 `source` 时每条带经验域，hit 以 `operator` / `project` 开头标明来源。
  */
 export function rankLessonSuggestions(
   entries: readonly LessonEntry[],
   query: LessonSuggestQuery,
   limit: number,
+  source?: LessonEntrySource,
 ): LessonSuggestion[] {
   const words = suggestQueryWords(query);
   const scored: Array<{ entry: LessonEntry; score: number; hit: string }> = [];
   for (const entry of entries) {
-    const match = matchSuggestion(entry, words);
+    const match = matchSuggestion(entry, words, source);
     if (match !== undefined) scored.push(match);
   }
   scored.sort((left, right) => right.score - left.score || left.entry.number - right.entry.number);
@@ -549,6 +624,7 @@ export function rankLessonSuggestions(
     scope: entry.scope,
     hit,
     score,
+    ...(source !== undefined ? { source } : {}),
   }));
 }
 
@@ -636,10 +712,12 @@ export function rankKitSuggestions(
 }
 
 function sourceRank(suggestion: LessonSuggestion): number {
-  return suggestion.source === 'kit' ? 1 : 0;
+  if (suggestion.source === 'operator') return 0;
+  if (suggestion.source === 'kit') return 2;
+  return 1;
 }
 
-/** 从 `L-002` / `LESSON-GEN-013` 取数字部分；解析不到时排在后面。 */
+/** 从 `L-002` / `OP-001` / `LESSON-GEN-013` 取数字部分；解析不到时排在后面。 */
 function suggestionNumber(id: string): number {
   const match = /(\d+)$/.exec(id);
   if (match === null) return Number.MAX_SAFE_INTEGER;
@@ -647,25 +725,30 @@ function suggestionNumber(id: string): number {
   return Number.isSafeInteger(value) ? value : Number.MAX_SAFE_INTEGER;
 }
 
+/** 一个经验域的候选集合；用于三源合并。 */
+export interface LessonSuggestionGroup {
+  source: 'operator' | 'project' | 'kit';
+  suggestions: readonly LessonSuggestion[];
+}
+
 /**
- * 合并项目库与通用库候选：按分数降序；同分项目库优先，再按数字 ID 升序。
+ * 合并任意经验域候选：按分数降序；同分 operator → project → kit，再按数字 ID 升序。
  * 以 `source:id` 去重（各库内部重复由解析层先挡掉），最后统一截断 limit。
  */
-export function mergeLessonSuggestions(
-  project: readonly LessonSuggestion[],
-  kit: readonly LessonSuggestion[],
+export function mergeSuggestionGroups(
+  groups: readonly LessonSuggestionGroup[],
   limit: number,
 ): LessonSuggestion[] {
   const merged: LessonSuggestion[] = [];
   const seen = new Set<string>();
-  const add = (suggestion: LessonSuggestion, source: 'project' | 'kit'): void => {
-    const key = `${source}:${suggestion.id}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    merged.push({ ...suggestion, source });
-  };
-  for (const suggestion of project) add(suggestion, 'project');
-  for (const suggestion of kit) add(suggestion, 'kit');
+  for (const group of groups) {
+    for (const suggestion of group.suggestions) {
+      const key = `${group.source}:${suggestion.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push({ ...suggestion, source: group.source });
+    }
+  }
 
   merged.sort(
     (left, right) =>
@@ -675,6 +758,24 @@ export function mergeLessonSuggestions(
       (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
   );
   return merged.slice(0, Math.max(0, limit));
+}
+
+/**
+ * 合并项目库与通用库候选（旧签名，语义不变）：按分数降序；
+ * 同分项目库优先，再按数字 ID 升序；`source:id` 去重，统一截断 limit。
+ */
+export function mergeLessonSuggestions(
+  project: readonly LessonSuggestion[],
+  kit: readonly LessonSuggestion[],
+  limit: number,
+): LessonSuggestion[] {
+  return mergeSuggestionGroups(
+    [
+      { source: 'project', suggestions: project },
+      { source: 'kit', suggestions: kit },
+    ],
+    limit,
+  );
 }
 
 /** 人类可读两行：`L-002  分数 3  结论` + `  命中：…`。 */
@@ -688,8 +789,9 @@ export function renderLessonSuggestionLines(suggestion: LessonSuggestion): strin
 /**
  * `lesson suggest --json` 的固定对象：schemaVersion、entries 与 limit。
  *
- * 默认模式不传 `meta`，字段与旧契约逐字一致；`--include-kit` 时追加
- * `includeKit`、`kit` 与（有警告时的）`warnings`，既有字段不变。
+ * `meta.operator` 存在时追加操作者库状态（默认两源合并必须可见，缺失也不是错误）；
+ * `meta.kit` 存在时才追加 `includeKit`/`kit`，并在有警告时追加 `warnings`。
+ * 既有字段不变，只增不删。
  */
 export function lessonSuggestJson(
   suggestions: readonly LessonSuggestion[],
@@ -708,18 +810,19 @@ export function lessonSuggestJson(
     })),
     limit,
   };
-  if (meta !== undefined) {
+  if (meta?.operator !== undefined) json.operator = meta.operator;
+  if (meta?.kit !== undefined) {
     json.includeKit = true;
     json.kit = meta.kit;
-    if (meta.warnings !== undefined && meta.warnings.length > 0) {
-      json.warnings = [...meta.warnings];
-    }
+  }
+  if (meta?.warnings !== undefined && meta.warnings.length > 0) {
+    json.warnings = [...meta.warnings];
   }
   return json;
 }
 
-/** 台账标题行；手写台账只要还有合法条目，也允许没有标准标题。 */
-const LEDGER_TITLE_LINE = /^#[ \t]+项目经验台账/m;
+/** 台账标题行：项目库与操作者库都接受；手写台账只要还有合法条目，也允许没有标准标题。 */
+const LEDGER_TITLE_LINE = /^#[ \t]+(?:项目|操作者)?经验台账/m;
 
 /**
  * 只读检索前的台账可用性检查：返回“损坏”原因，正常时 undefined。
@@ -733,14 +836,14 @@ export function findLedgerDefect(text: string): string | undefined {
   if (content.includes('\uFFFD')) return '内容含无法解码的替换字符（编码损坏）。';
 
   const entries = parseLedger(content);
-  const seen = new Set<number>();
+  const seen = new Set<string>();
   for (const entry of entries) {
-    if (seen.has(entry.number)) return `条目 ID 重复：${entry.id}。`;
-    seen.add(entry.number);
+    if (seen.has(entry.id)) return `条目 ID 重复：${entry.id}。`;
+    seen.add(entry.id);
   }
 
   if (content.trim() !== '' && entries.length === 0 && !LEDGER_TITLE_LINE.test(content)) {
-    return '找不到台账标题「# 项目经验台账」，也没有任何「## L-数字」条目。';
+    return '找不到台账标题「# 项目经验台账 / # 操作者经验台账」，也没有任何「## L-数字 / ## OP-数字」条目。';
   }
   return undefined;
 }

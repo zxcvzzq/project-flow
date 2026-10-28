@@ -2,6 +2,17 @@
 
 ## 未发布
 
+- **操作者 home 与三源经验库（OPHOME-01）**：
+  - 新增 `FLOW_HOME` 解析（`src/core/home.ts`，纯函数、可注入 env/homedir）：显式 `FLOW_HOME` 优先并支持开头 `~` 展开；未设置时用 `~/.project-flow`；空值/相对路径退出 2 并点名变量；解析阶段不建目录、不写文件。
+  - 新增操作者经验库 `$FLOW_HOME/experience/ledger.md`（`OP-001` 起），由 `lesson add` 首次收录时创建目录与表头；沿用现有文件锁与原子写，重复内容哈希退出 1。
+  - **行为变化**：`lesson add` 默认写操作者库；`--to=project` 写项目台账（旧行为，`L-xxx`），`--to` 非法退出 2；显式 `--ledger` 且未给 `--to` 时按项目台账处理（保留旧用法），只有 `--to=operator` 与 `--ledger` 同时出现才退出 2。
+  - 操作者收录前新增脱敏扫描（`src/core/sanitize.ts`：绝对路径、Windows 盘符路径、IPv4（127.0.0.1 除外）、邮箱、非 localhost URL、16 位以上 hex/UUID）；命中逐条列出并退出 1，`--allow-unsafe` 显式覆盖并打印「未脱敏，待复核」；项目收录不扫描。
+  - `lesson suggest` 默认合并操作者 + 项目，`--include-kit` 再加启动包通用经验；条目带 `source=operator|project|kit`，同分顺序 operator → project → kit，`--limit` 在合并后生效；操作者库缺失不是错误（JSON 增加 `operator{state,path,entries}`），操作者库损坏/不可读按读取/解析错误退出 2（与项目台账一致）；命中原因带来源。
+  - `lesson list` 新增 `--source=operator|project|all`（缺省 all），逐条带 `[operator]`/`[project]`；JSON 条目增加 `sourceDomain`（`source` 仍是回执来源，不改变旧字段语义）。
+  - `lesson promote` 支持 `--id=OP-001`：读操作者库，提案标明「操作者经验库/跨项目证据」；`--id=L-001` 仍读项目台账；ID 不存在退出 1。
+  - `doctor` 新增 D8 操作者 home 检查（home 路径、experience 目录是否存在、已收录条数；库缺失只 warn，不创建目录）；`--json` 增加顶层 `home` 字段；`FLOW_HOME` 非法退出 2 并给修法；`schemaVersion` 仍为 1。
+  - README / DESIGN §5.5/§5.7/§6.5/§21 / RUNBOOK 备份与经验回路 / AGENTS / SKILL / CHANGELOG 同步；测试 450 条；未新增运行时依赖，未改 `docs/kit`、`.flow.json`、`package.json`。
+
 - **经验判据共享 + “本次发现”六字段提醒**：
   - `brief` 与 `check-return` 的“任务包是否有 experience 检索记录”判据抽到 `src/core/experience.ts` 的 `hasExperienceRecord`，两个入口共用同一份；输入可以是解析后的对象（brief）或任务包原始 JSON（check-return），行为不变——`candidates`/`rejected`/`added` 任一非空数组，或 `note` 非空白即算有记录。
   - `check-return` 新增一条 stderr warning（不是 finding、不改 summary/退出码）：`## 本次发现` 内容不是“无/无新增…”且不是六字段 `- 字段：值`（触发信号/一句话结论/证据/适用范围/失效条件/复核日期；每字段一行、中英文冒号均可）时，提示 `lesson add` 会失败，并要求没有新增写“无新增”。

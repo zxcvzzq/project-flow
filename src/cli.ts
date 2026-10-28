@@ -158,11 +158,11 @@ const DOCTOR_USAGE =
 const SCORE_USAGE =
   '用法：flow score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]';
 const LESSON_ADD_USAGE =
-  '用法：flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>] [--break-lock] [--no-wait]';
+  '用法：flow lesson add --from=<交付记录.md> [--to=operator|project] [--allow-unsafe] [--ledger=<台账.md>] [--dir=<项目目录>] [--break-lock] [--no-wait]（默认写操作者库）';
 const LESSON_LIST_USAGE =
-  '用法：flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--limit=100] [--all] [--json]';
+  '用法：flow lesson list [--source=operator|project|all] [--ledger=<台账.md>] [--dir=<项目目录>] [--limit=100] [--all] [--json]';
 const LESSON_PROMOTE_USAGE =
-  '用法：flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]';
+  '用法：flow lesson promote --id=<OP-001|L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]';
 const LESSON_SUGGEST_USAGE =
   '用法：flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--include-kit] [--dir=<项目目录>] [--json]（--role/--path/--tag 至少一个）';
 const LESSON_USAGE = `${LESSON_ADD_USAGE}\n${LESSON_LIST_USAGE}\n${LESSON_PROMOTE_USAGE}\n${LESSON_SUGGEST_USAGE}`;
@@ -193,9 +193,9 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
   flow doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]
   flow score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]
-  flow lesson add --from=<交付记录.md> [--ledger=<台账.md>] [--dir=<项目目录>]
-  flow lesson list [--ledger=<台账.md>] [--dir=<项目目录>] [--json]
-  flow lesson promote --id=<L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]
+  flow lesson add --from=<交付记录.md> [--to=operator|project] [--allow-unsafe] [--ledger=<台账.md>] [--dir=<项目目录>]
+  flow lesson list [--source=operator|project|all] [--ledger=<台账.md>] [--dir=<项目目录>] [--json]
+  flow lesson promote --id=<OP-001|L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]
   flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--include-kit] [--dir=<项目目录>] [--json]
   flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]
   flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--dry-run] [--json]
@@ -244,18 +244,22 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             --json 成功时 stdout 只输出一个带 schemaVersion=1 的报告对象；
             退出 0（算完）/1（证据非法、含清单外 ID 或版本不兼容）/2（用法、读取、标准或清单解析失败）。
             证据非法时 --json 输出错误信封（code=evidence），不输出报告对象。
-  lesson    把交付记录的「## 本次发现」收进项目经验台账，并生成启动包晋级提案（不写启动包）。
-            add 从 --from 回执收六字段；内容为无/无新增/无新增经验时退出 0 不写；重复内容哈希退出 1。
-            list 按 ID 升序输出；--json 输出 {schemaVersion:1,entries:[{id,status,conclusion,source,date,hash}]}。
-            promote 生成 E1_EVIDENCED / GLOBAL / PROPOSED 提案；--out 已存在需 --force。
+  lesson    把交付记录的「## 本次发现」收进经验库，并生成启动包晋级提案（不写启动包）。
+            add 默认写操作者库 $FLOW_HOME/experience/ledger.md（OP-xxx）；--to=project 写项目台账（L-xxx）。
+            显式 --ledger 且未给 --to 时按 project 处理（保留旧用法）；--to=operator 与 --ledger 同时出现退出 2。
+            操作者收录前做脱敏扫描（绝对路径/Windows 路径/IPv4/邮箱/非本地 URL/长 hex）；
+            命中逐条列出并退出 1；--allow-unsafe 显式覆盖并打印「未脱敏，待复核」；项目收录不扫描。
+            内容为无/无新增/无新增经验时退出 0 不写；重复内容哈希退出 1。
+            list 默认合并操作者库 + 项目台账，逐条带 [operator]/[project]；--source 可只列一源。
+            --json 输出 {schemaVersion:1,entries:[{id,status,conclusion,source,date,hash,sourceDomain?}]}。
+            promote 生成 E1_EVIDENCED / GLOBAL / PROPOSED 提案；OP-xxx 读操作者库并标「操作者经验库/跨项目证据」。
             suggest 按 role/path/tag 检索候选并输出命中原因；只读，不自动采用、不改台账与启动包。
-            --include-kit 同时检索 .flow.json 的 kit.path/06-通用经验/README.md 条目表，两库合并后统一 limit；
-            条目带 source=project|kit；通用库不可用时 stderr 警告且 JSON 带 kit 状态，不静默当无命中。
+            默认合并操作者库 + 项目台账；--include-kit 再加启动包通用经验，三源合并后统一 limit；
+            条目带 source=operator|project|kit；操作者库缺失不是错误（JSON 带 operator 状态）。
             --role/--path/--tag 至少一个；--limit 默认 3（正整数）；无命中退出 0 输出“无命中”。
-            --json 默认输出 {schemaVersion:1,entries:[{id,conclusion,scope,hit,score}],limit}；台账缺失视为空。
-            --include-kit 时额外输出 includeKit、kit、warnings，entries 增加 source 字段（既有字段不变）。
+            --json 默认输出 {schemaVersion:1,entries:[...],limit,operator}；--include-kit 时额外输出 includeKit、kit、warnings。
             台账默认 <--dir>/docs/engineering/ledger/经验台账.md；--from/--ledger/--out 相对当前目录。
-            退出 0（成功/无新增/无命中）/1（缺节、缺字段、重复、ID 不存在）/2（用法、读取、坏台账）。
+            退出 0（成功/无新增/无命中）/1（缺节、缺字段、重复、ID 不存在）/2（用法、读取、坏台账（含操作者库）、FLOW_HOME 非法）。
   handoff   从 git 与项目文件取交接事实，生成 Markdown；判断与下一步只留标题、不写建议。
             --dir 默认当前目录；--out 写文件（已存在需 --force），否则写 stdout。
             --gate-report 默认 <--dir>/docs/engineering/evidence/gate-latest.json。
@@ -772,6 +776,8 @@ function runLessonAdd(argv: string[]): number {
     args: argv,
     options: {
       from: { type: 'string' },
+      to: { type: 'string' },
+      'allow-unsafe': { type: 'boolean' },
       ledger: { type: 'string' },
       dir: { type: 'string' },
       'break-lock': { type: 'boolean' },
@@ -784,12 +790,18 @@ function runLessonAdd(argv: string[]): number {
   const fromPath = values.from;
   if (fromPath === undefined) fail('缺少 --from（交付记录 Markdown 路径）。', LESSON_ADD_USAGE);
   if (fromPath === '') fail('--from 需要一个非空路径。', LESSON_ADD_USAGE);
+  if (values.to === '') fail('--to 需要 operator 或 project。', LESSON_ADD_USAGE);
+  if (values.to !== undefined && values.to !== 'operator' && values.to !== 'project') {
+    fail(`--to 非法：${values.to}（只接受 operator / project）。`, LESSON_ADD_USAGE);
+  }
   if (values.ledger === '') fail('--ledger 需要一个非空路径。', LESSON_ADD_USAGE);
   if (values.dir === '') fail('--dir 需要一个非空目录路径。', LESSON_ADD_USAGE);
 
   try {
     const result = addLesson({
       fromPath,
+      ...(values.to !== undefined ? { to: values.to } : {}),
+      ...(values['allow-unsafe'] === true ? { allowUnsafe: true } : {}),
       ...(values.ledger !== undefined ? { ledgerPath: values.ledger } : {}),
       ...(values.dir !== undefined ? { dir: values.dir } : {}),
       ...(values['break-lock'] === true ? { breakLock: true } : {}),
@@ -801,6 +813,7 @@ function runLessonAdd(argv: string[]): number {
       console.log('无新增，不收录');
       return 0;
     }
+    for (const warning of result.warnings ?? []) console.error(warning);
     console.log(`已收录 ${result.id}：${result.conclusion}`);
     return 0;
   } catch (error) {
@@ -816,6 +829,7 @@ function runLessonList(argv: string[]): number {
     options: {
       ledger: { type: 'string' },
       dir: { type: 'string' },
+      source: { type: 'string' },
       limit: { type: 'string' },
       all: { type: 'boolean' },
       json: { type: 'boolean' },
@@ -826,6 +840,15 @@ function runLessonList(argv: string[]): number {
 
   if (values.ledger === '') fail('--ledger 需要一个非空路径。', LESSON_LIST_USAGE);
   if (values.dir === '') fail('--dir 需要一个非空目录路径。', LESSON_LIST_USAGE);
+  if (values.source === '') fail('--source 需要 operator、project 或 all。', LESSON_LIST_USAGE);
+  if (
+    values.source !== undefined &&
+    values.source !== 'operator' &&
+    values.source !== 'project' &&
+    values.source !== 'all'
+  ) {
+    fail(`--source 非法：${values.source}（只接受 operator / project / all）。`, LESSON_LIST_USAGE);
+  }
   if (values.limit === '') fail('--limit 需要一个正整数。', LESSON_LIST_USAGE);
   const limit = values.limit === undefined ? undefined : parseCount(values.limit, '--limit', LESSON_LIST_USAGE);
 
@@ -834,6 +857,9 @@ function runLessonList(argv: string[]): number {
     result = listLessons({
       ...(values.ledger !== undefined ? { ledgerPath: values.ledger } : {}),
       ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(values.source !== undefined
+        ? { source: values.source as 'operator' | 'project' | 'all' }
+        : {}),
       ...(limit !== undefined ? { limit } : {}),
       ...(values.all === true ? { all: true } : {}),
       cwd: process.cwd(),
@@ -849,8 +875,31 @@ function runLessonList(argv: string[]): number {
     process.stdout.write(`${result.json}\n`);
     return 0;
   }
-  if (!result.exists) {
-    console.log(`台账为空（${result.ledgerPath} 不存在）`);
+  if (result.entries.length === 0 && result.total === 0) {
+    const source = values.source ?? 'all';
+    if (source === 'operator') {
+      console.log(
+        result.operator.exists
+          ? '操作者经验库为空'
+          : `操作者经验库为空（${result.operator.path} 不存在）`,
+      );
+      return 0;
+    }
+    if (source === 'project') {
+      console.log(
+        result.project.exists
+          ? '台账为空'
+          : `台账为空（${result.project.path} 不存在）`,
+      );
+      return 0;
+    }
+    if (!result.operator.exists && !result.project.exists) {
+      console.log(
+        `台账为空（操作者库 ${result.operator.path} 不存在；项目台账 ${result.project.path} 不存在）`,
+      );
+    } else {
+      console.log('台账为空');
+    }
     return 0;
   }
   for (const line of result.lines) console.log(line);
@@ -873,8 +922,8 @@ function runLessonPromote(argv: string[]): number {
   });
 
   const id = values.id;
-  if (id === undefined) fail('缺少 --id（台账条目 ID，如 L-001）。', LESSON_PROMOTE_USAGE);
-  if (id === '') fail('--id 需要一个非空 ID，如 L-001。', LESSON_PROMOTE_USAGE);
+  if (id === undefined) fail('缺少 --id（经验条目 ID，如 OP-001 / L-001）。', LESSON_PROMOTE_USAGE);
+  if (id === '') fail('--id 需要一个非空 ID，如 OP-001 / L-001。', LESSON_PROMOTE_USAGE);
   if (values.ledger === '') fail('--ledger 需要一个非空路径。', LESSON_PROMOTE_USAGE);
   if (values.dir === '') fail('--dir 需要一个非空目录路径。', LESSON_PROMOTE_USAGE);
   if (values.out === '') fail('--out 需要一个非空文件路径。', LESSON_PROMOTE_USAGE);
@@ -981,13 +1030,15 @@ function runLessonSuggest(argv: string[]): number {
     process.stdout.write(`${result.json}\n`);
     return 0;
   }
-  // 默认模式保持旧输出；--include-kit 时即使项目台账缺失也可能有通用条目。
-  if (!includeKit && !result.exists) {
-    console.log(`台账为空（${result.ledgerPath} 不存在）`);
-    return 0;
-  }
+  // 默认模式合并操作者 + 项目两源；--include-kit 时再加通用库。
   if (result.lines.length === 0) {
-    console.log('无命中');
+    if (!result.exists && result.operator.state === 'missing') {
+      console.log(
+        `台账为空（操作者库 ${result.operator.path} 不存在；项目台账 ${result.ledgerPath} 不存在）`,
+      );
+    } else {
+      console.log('无命中');
+    }
     return 0;
   }
   for (const line of result.lines) console.log(line);

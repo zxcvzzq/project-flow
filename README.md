@@ -49,12 +49,12 @@ node src/cli.ts auto run  [--task=<任务包.json>] [--dir=<项目目录>] [--ba
 # 复算 16 维加权与封顶（度量基准 v1.1；分母来自审计清单）
 node src/cli.ts score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]
 
-# 经验反馈与收录
-node src/cli.ts lesson add --from=<交付.md> [--dir=<项目目录>]
-node src/cli.ts lesson list [--dir=<项目目录>] [--json]
-node src/cli.ts lesson promote --id=<L-001> [--out=<提案.md>]
+# 经验反馈与收录（默认写操作者库 $FLOW_HOME/experience/ledger.md；--to=project 或显式 --ledger 写项目台账）
+node src/cli.ts lesson add --from=<交付.md> [--to=operator|project] [--allow-unsafe] [--dir=<项目目录>]
+node src/cli.ts lesson list [--source=operator|project|all] [--dir=<项目目录>] [--json]
+node src/cli.ts lesson promote --id=<OP-001|L-001> [--out=<提案.md>]
 node src/cli.ts lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--include-kit] [--json]
-node src/cli.ts lesson suggest --role=builder --include-kit --json   # 项目台账 + 启动包 06-通用经验
+node src/cli.ts lesson suggest --role=builder --include-kit --json   # 操作者库 + 项目台账 + 启动包 06-通用经验
 
 # 版本（--json 带 schemaVersion）
 node src/cli.ts version [--json]
@@ -78,7 +78,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十三个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（含 suggest 两库检索与列表上限）、`handoff`、`gate`（报告绑定 HEAD + 运行台账；`--dry-run` 只预览不执行）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（410 条测试）
+- ✅ 十三个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（操作者 home + 三源检索、脱敏、列表来源过滤、OP 晋级）、`handoff`、`gate`（报告绑定 HEAD + 运行台账；`--dry-run` 只预览不执行）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（450 条测试）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；任务包缺 `experience.candidates`/`note` 时 stderr 追加检索记录 warning；`## 本次发现` 非“无/无新增”且不是六字段 `- 字段：值` 时 stderr 追加格式 warning（提示 `lesson add` 会失败）；两类 warning 都不是 error、findings/summary/退出码不变；CR-03/CR-10 留人抽样
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
@@ -89,7 +89,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 - ✅ 启动包 V4.5：角色卡 ×4、回执与证据规范、模板两栏；`docs/kit` 已同步到 `9c7d0d5`（82 文件，校验清单已重生成）；已打 `v4.5-2026-10-25` tag
 - ✅ 启动包 V4.6：通用经验 015—017 升 ACTIVE；`docs/kit` 快照同步到 `2f9877b`（86 文件），项目配置升 v4.6
 - ✅ 安装态：`npm pack` + 临时项目 `npm install` 后 `flow version --json` 可运行（Node 24 不允许在 node_modules 剥离 TS，发布包走 `dist/`）
-- ✅ DSH 集成：`plugin/mcp-server.mjs` 提供 14 个只读 + 4 个安全写 MCP 工具（写操作先预览、`confirm` 后执行）；`flow_lesson_suggest` 支持 `include_kit`（等价 CLI `--include-kit`，两库检索），`flow_check_return` / `flow_brief` 把 CLI stderr 的 warning 作为第二个 content 块透传（第一块仍是可 `JSON.parse` 的报告 / 任务书 Markdown）；`skills/project-flow/SKILL.md` 提供流程说明。配置见 `plugin/README.md`
+- ✅ DSH 集成：`plugin/mcp-server.mjs` 提供 14 个只读 + 4 个安全写 MCP 工具（写操作先预览、`confirm` 后执行）；`flow_lesson_suggest` 默认合并操作者 + 项目，`include_kit`（等价 CLI `--include-kit`）再加通用库，`flow_check_return` / `flow_brief` 把 CLI stderr 的 warning 作为第二个 content 块透传（第一块仍是可 `JSON.parse` 的报告 / 任务书 Markdown）；`skills/project-flow/SKILL.md` 提供流程说明。配置见 `plugin/README.md`
 - ⚠️ DSH 页面：`dsh-plugin/` 页面插件代码已于 2026-10-26 删除（曾导致 `ui-conversation` web boot 失败）；不要重新引入，DSH 集成只走 MCP + skill
 - ⏳ 下一步：`auto run`（完整一条龙）；写操作仍由 agent/终端确认；`ledger`/多项目等真实场景
 
@@ -105,10 +105,13 @@ npm pack             # prepack 自动 build，产物只含 dist/
 
 ## 经验闭环
 
-现场发现（交付记录 `## 本次发现`，六字段 `- 字段：值`）→ `lesson add` 收进项目台账 → `lesson suggest` 按角色/路径/标签给候选 → `lesson promote` 生成启动包晋级提案（不自动写启动包）→ 下一次任务的 `brief` 注入候选（由主会话做增删）。
+现场发现（交付记录 `## 本次发现`，六字段 `- 字段：值`）→ `lesson add` 收进经验库 → `lesson suggest` 按角色/路径/标签给候选 → `lesson promote` 生成启动包晋级提案（不自动写启动包）→ 下一次任务的 `brief` 注入候选（由主会话做增删）。
 
-- **两库检索**：`lesson suggest --include-kit` 同时查项目台账与 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=project|kit`，两库候选按分数合并（同分项目优先）、`--limit` 在合并后生效。通用库未配置/目录/README 缺失或解析不到条目时，stderr 给警告、`--json` 带 `kit.state/reason`，不静默当“无命中”；默认（不带 `--include-kit`）行为与 JSON 字段不变。
-- **检索记录**：任务包 `experience` 可加 `note` 记录两库检索结论；`brief` 在 `## 经验` 里先渲染 `### 检索记录`，再列 candidates/rejected。没有 candidates 但有 `note` 时写“未注入候选”，不会只显示“无命中”。
+- **操作者 home**：`FLOW_HOME` 显式优先（支持开头 `~` 展开），未设置时用 `~/.project-flow`；必须是绝对路径，空值/相对路径退出 2 并点名变量。操作者经验库固定 `$FLOW_HOME/experience/ledger.md`，ID `OP-001` 起；`lesson add` 默认写这里，首次收录才建目录与表头。
+- **三源经验域**：`operator`（跨项目操作者库）、`project`（项目台账 `L-xxx`）、`kit`（启动包 `06-通用经验`）。`lesson suggest` 默认合并操作者 + 项目，`--include-kit` 再加启动包；条目带 `source=operator|project|kit`，按分数合并（同分 operator → project → kit）、`--limit` 在合并后生效，操作者库缺失不是错误（JSON 带 `operator` 状态）；操作者库损坏/不可读按读取错误退出 2（与项目台账一致）。`lesson list --source=operator|project|all`（缺省 all）逐条标来源；`lesson promote --id=OP-001` 提案标“操作者经验库/跨项目证据”，`--id=L-001` 仍读项目台账。
+- **操作者收录脱敏**：默认写操作者库前扫描回执六字段中的绝对路径、Windows 盘符路径、IPv4（127.0.0.1 除外）、邮箱、非 localhost URL、16 位以上 hex/UUID；命中逐条列出并退出 1，`--allow-unsafe` 显式覆盖并打印「未脱敏，待复核」。`--to=project` 保持旧行为、不做扫描。
+- **通用库检索**：`lesson suggest --include-kit` 同时查 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=kit`，三源候选按分数合并。通用库未配置/目录/README 缺失或解析不到条目时，stderr 给警告、`--json` 带 `kit.state/reason`，不静默当“无命中”。
+- **检索记录**：任务包 `experience` 可加 `note` 记录三源检索结论；`brief` 在 `## 经验` 里先渲染 `### 检索记录`，再列 candidates/rejected。没有 candidates 但有 `note` 时写“未注入候选”，不会只显示“无命中”。
 - **共享判据**：任务包 `experience` 是否有记录（`candidates`/`rejected`/`added` 任一非空数组，或 `note` 非空白）统一由 `src/core/experience.ts` 的 `hasExperienceRecord` 判定；`brief` 传解析后对象、`check-return` 传原始 JSON，判据只有一份。`brief` 在派单前、`check-return` 在回执时对全空记录各追加一条 stderr warning；仍 exit 0 且任务书照常输出，warning 不写进 Markdown；退出码、findings 与 summary 不变。
 - **本次发现六字段**：`check-return` 对 `## 本次发现` 再做格式提醒——内容不是“无/无新增”且不是六字段 `- 字段：值`（触发信号/一句话结论/证据/适用范围/失效条件/复核日期，每字段一行、中英文冒号均可）时，stderr 追加 warning 并提示 `lesson add` 会失败；仍不改 findings/summary/退出码。`lesson add` 只收录六字段行；编号列表、缺字段或空值都会 exit 1。
 - **MCP 等价入口**：`flow_lesson_suggest` 传 `include_kit:true` 等价 CLI `--include-kit`（JSON 第一个 content 块带 `includeKit/kit` 与 `source`）；`flow_check_return` 的 CLI stderr warning 在第二个 content 块，第一块始终是 JSON 报告；`flow_brief` 同理，第一块是任务书 Markdown，第二块是 warning 原文。

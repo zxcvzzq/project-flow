@@ -1,0 +1,131 @@
+{
+  "id": "OPHOME-01",
+  "title": "操作者 home 与跨项目经验库（FLOW_HOME + lesson 三源）",
+  "role": "builder",
+  "objective": "新增 FLOW_HOME 解析与操作者经验台账（$FLOW_HOME/experience/ledger.md，条目 OP-xxx），让 lesson 的收录/检索/列表/晋级支持「操作者 / 项目 / 启动包」三源：lesson add 默认写操作者库并在写前做脱敏检查，lesson suggest 默认合并操作者 + 项目（--include-kit 再加启动包），source 用 operator/project/kit 区分，lesson promote 支持 OP-xxx，doctor 展示操作者 home 与库状态。项目台账 L-xxx 与 --to=project 行为保留。",
+  "non_goals": [
+    "不改任务包/任务书/回执格式（doc_impact 单独任务）",
+    "不做多机同步、并发协议或 Mnemon/外部服务适配",
+    "不把现有 L-xxx 自动迁移到操作者库",
+    "不新增 MCP 工具（MCP 继续透传 CLI JSON）",
+    "不改启动包与 docs/kit 快照",
+    "不做 UI、不联网"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/lesson.ts",
+    "src/commands/doctor.ts",
+    "src/core/home.ts",
+    "src/core/sanitize.ts",
+    "src/core/lesson.ts",
+    "tests/lesson.test.ts",
+    "tests/lesson-core.test.ts",
+    "tests/lesson-suggest.test.ts",
+    "tests/lesson-suggest-core.test.ts",
+    "tests/home.test.ts",
+    "tests/sanitize.test.ts",
+    "tests/doctor.test.ts",
+    "tests/doctor-gate.test.ts",
+    "tests/cli.test.ts",
+    "tests/mcp-server.test.ts",
+    "tests/json-contract.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "skills/project-flow/SKILL.md",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/OPHOME-01.task.json",
+    "docs/engineering/tasks/任务书-OPHOME-01.md",
+    "docs/engineering/tasks/交付-OPHOME-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "package.json",
+    ".flow.json",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/**"
+  ],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "H1",
+      "statement": "FLOW_HOME 解析为纯函数：显式 FLOW_HOME（支持开头 ~ 展开）优先；未设置时用 os.homedir()/.project-flow；FLOW_HOME 为空或相对路径退出 2 并点名变量；解析阶段不创建目录、不写文件。"
+    },
+    {
+      "id": "H2",
+      "statement": "操作者台账固定为 $FLOW_HOME/experience/ledger.md：首次 add 才创建目录与表头（原子写，不留半条）；条目标题 ## OP-001 起递增，沿用状态/来源/收录日期/六字段/内容哈希；解析器按前缀区分 L- 与 OP-，现有 L- 解析行为不变。"
+    },
+    {
+      "id": "H3",
+      "statement": "lesson add 默认 --to=operator 写操作者库；--to=project 写项目台账（与现行为一致）；显式 --ledger 且未给 --to 时按 project 处理（保留旧用法，不静默忽略 --ledger）；只有 --to=operator 与 --ledger 同时出现才算冲突并退出 2；--to 非法退出 2；同一内容哈希重复收录退出 1（conflict）；复用现有文件锁，写入失败不留下半条。"
+    },
+    {
+      "id": "H4",
+      "statement": "操作者收录前对六个字段做脱敏扫描：绝对路径（/Users、/home、/private、/var、/opt、/srv、/Volumes）、Windows 盘符路径、IPv4（127.0.0.1 除外）、邮箱、非 localhost 的 http(s) URL、16 位以上连续 hex/UUID；命中逐条列出并退出 1，--allow-unsafe 显式覆盖并打印「未脱敏，待复核」；项目收录不扫描（保持现行为）；正常中文与技术词不被误伤。"
+    },
+    {
+      "id": "H5",
+      "statement": "lesson suggest 默认合并操作者 + 项目两源；--include-kit 再加启动包；每条 source 取 operator|project|kit；去重、按分排序、--limit 在合并后生效；操作者库缺失不是错误（JSON 有明确状态/空 entries）；库损坏按读取/解析错误退出 2（与项目台账一致）；hit 文案含来源。"
+    },
+    {
+      "id": "H6",
+      "statement": "lesson list 支持 --source=operator|project|all（缺省 all，逐条带 source 与 ID 前缀）；lesson promote --id=OP-001 读操作者库，提案标明「操作者经验库/跨项目证据」，--id=L-001 仍读项目库；ID 不存在退出 1；JSON 仍 schemaVersion=1。"
+    },
+    {
+      "id": "H7",
+      "statement": "doctor 增加 home 检查：输出 home 路径、experience 目录是否存在、已收录条数；库缺失只提示不失败；FLOW_HOME 非法时失败并给出修法；--json 增加对应字段且保持 schemaVersion=1。"
+    },
+    {
+      "id": "H8",
+      "statement": "README / DESIGN / RUNBOOK / AGENTS / skill / CHANGELOG 同步三源经验回路与 FLOW_HOME；npm run check 全绿；不新增运行时依赖；JSON 契约变化（source、list 默认 all、doctor 字段）在 CHANGELOG 写明。"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "red_lines": [],
+  "required_reading": [
+    { "path": "src/core/lesson.ts" },
+    { "path": "src/commands/lesson.ts" },
+    { "path": "src/commands/doctor.ts" },
+    { "path": "src/core/lock.ts" },
+    { "path": "src/core/atomic.ts" },
+    { "path": "docs/kit/00-核心规范/工程经验系统.md" },
+    { "path": "docs/kit/06-通用经验/README.md" },
+    { "path": "AGENTS.md", "section": "经验回路" }
+  ],
+  "output_schema": {
+    "columns": ["判据", "结论", "证据"],
+    "sections": ["一句话结果", "变更文件", "逐条判据", "验证证据", "未验证", "经验系统交付检查", "本次发现"],
+    "max_words": 1500
+  },
+  "experience": {
+    "note": "项目库命中 L-002（tag=经验库、path=src/commands/lesson.ts）；通用库命中 LESSON-GEN-001、LESSON-GEN-010（同一次检索）。",
+    "candidates": [
+      {
+        "id": "L-002",
+        "hit": "role=builder + path=src/commands/lesson.ts + tag=经验库",
+        "rule": "跨入口共享判据要收敛为同一个纯函数，并用正反用例同时锁住会红/不会红",
+        "why": "这次 parseLedger/nextLessonId/suggest 要同时服务 L- 与 OP- 两个库，前缀判据必须只有一份",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      },
+      {
+        "id": "LESSON-GEN-001",
+        "hit": "kit/06-通用经验；path=src/commands/lesson.ts",
+        "rule": "测试先证明命中目标，再验证正反路径",
+        "why": "FLOW_HOME 解析、库缺失、脱敏拦截都要先写一个会红的用例，避免新路径是空转",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-001-测试目标与独立判据.md"
+      },
+      {
+        "id": "LESSON-GEN-010",
+        "hit": "kit/06-通用经验；tag=存储",
+        "rule": "外部依赖接入要提供零副作用自检命令",
+        "why": "操作者库在仓库外；read 路径不得顺手建目录或静默回落默认值，doctor 要能只读地报告真实状态",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-010-外部依赖零副作用自检.md"
+      }
+    ]
+  },
+  "plan_version": 1
+}

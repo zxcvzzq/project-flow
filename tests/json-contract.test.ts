@@ -21,6 +21,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
+/** 每个测试文件用独立 FLOW_HOME，避免读写开发机真实 ~/.project-flow。 */
+const TEST_HOME = join(mkdtempSync(join(tmpdir(), 'flow-json-home-')), 'home');
 const FIXTURES = join(ROOT, 'tests', 'fixtures');
 const CHECK_RETURN_FIXTURES = join(FIXTURES, 'check-return');
 const LESSON_LEDGER = join(FIXTURES, 'lesson', 'ledger-two.md');
@@ -41,8 +43,16 @@ interface ErrorEnvelope {
   error: { code: string; message: string; hint?: string; path?: string };
 }
 
-function run(args: string[], cwd = ROOT): RunResult {
-  const result = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', cwd });
+function run(
+  args: string[],
+  cwd = ROOT,
+  env: NodeJS.ProcessEnv = { FLOW_HOME: TEST_HOME },
+): RunResult {
+  const result = spawnSync(process.execPath, [CLI, ...args], {
+    encoding: 'utf8',
+    cwd,
+    env: { ...process.env, ...env },
+  });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
@@ -172,13 +182,21 @@ test('成功契约 · lesson suggest 在 {entries,limit} 上加 schemaVersion', 
     assert.equal(result.status, 0, result.stdout + result.stderr);
     const data = parseStdout(result.stdout) as {
       schemaVersion: number;
-      entries: Array<{ id: string }>;
+      entries: Array<{ id: string; source?: string }>;
       limit: number;
+      operator: { state: string; entries: number };
     };
-    assert.deepEqual(Object.keys(data).sort(), ['entries', 'limit', 'schemaVersion']);
+    assert.deepEqual(Object.keys(data).sort(), [
+      'entries',
+      'limit',
+      'operator',
+      'schemaVersion',
+    ]);
     assert.equal(data.schemaVersion, 1);
     assert.equal(data.limit, 3);
     assert.ok(data.entries.length > 0);
+    assert.equal(data.operator.state, 'missing');
+    assert.ok(data.entries.every((entry) => entry.source === 'project'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

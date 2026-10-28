@@ -311,7 +311,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 ### 5.5 `doctor`（v0.1 已实现）
 
 - 输入：`--dir`（默认 cwd）、`--check-index=<目录>:<文件>`（可选）、`--fix`、`--json`。
-- 检查：D1 配置可读；D2 启动包目录/版本说明可读；D3 版本一致（**只警告**）；D4 三个工程目录；D5 review 目录（warn）；D6 索引一致（可选）。
+- 检查：D1 配置可读；D2 启动包目录/版本说明可读；D3 版本一致（**只警告**）；D4 三个工程目录；D5 review 目录（warn）；D6 索引一致（可选）；D8 操作者 home/经验库（库缺失只 warn，不创建目录）。
 - `--fix`：只创建 `docs/engineering/{tasks,evidence,ledger}`，不写文件、不建 review。
 - 退出码：0 无 fail / 1 有 fail / 2 用法、配置解析、读取错误。
 - 不做：不自动修版本、不自动生成索引。
@@ -333,17 +333,20 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 
 ### 5.7 `lesson`（v0.1 已实现）
 
-- `lesson add --from=<交付.md> [--ledger] [--dir]`：读 `## 本次发现` 六字段，追加到项目台账；六个字段必须每个一行、以 `-` 开头（中英文冒号均可）、值非空，否则收录失败（缺字段/编号列表/空值 → 1）；`无/无新增…` 不收录；缺节/缺字段/重复哈希 → 1；读/写 → 2。`check-return` 会按同一格式提前给 warning（见 §5.3/§7）。
-- `lesson list [--json]`：按 ID 升序；缺台账人类模式提示、`--json` 输出 `[]`。
+- `lesson add --from=<交付.md> [--to=operator|project] [--allow-unsafe] [--ledger] [--dir]`：读 `## 本次发现` 六字段，默认追加到操作者库 `$FLOW_HOME/experience/ledger.md`（`OP-xxx`）；`--to=project` 写项目台账（`L-xxx`）。六个字段必须每个一行、以 `-` 开头（中英文冒号均可）、值非空，否则收录失败（缺字段/编号列表/空值 → 1）；`无/无新增…` 不收录；缺节/缺字段/重复哈希 → 1；读/写 → 2。
+  - 操作者收录前扫描六字段中的绝对路径、Windows 盘符路径、IPv4（127.0.0.1 除外）、邮箱、非 localhost URL、16 位以上 hex/UUID；命中逐条列出并退出 1，`--allow-unsafe` 覆盖并打印「未脱敏，待复核」；`--to=project` 不扫描。
+  - 显式 `--ledger` 且未给 `--to` 时按项目台账处理（保留旧用法）；`--to=operator` 与 `--ledger` 同时出现退出 2。`FLOW_HOME` 为空/相对路径退出 2 并点名变量。`check-return` 会按同一格式提前给 warning（见 §5.3/§7）。
+- `lesson list [--source=operator|project|all] [--json]`：缺省 all，合并操作者库与项目台账，逐条带 `[operator]`/`[project]`；`--json` 条目带 `sourceDomain`。缺库人类模式提示，`--json` 输出空 `entries`。
 - `lesson suggest [--role] [--path] [--tag] [--limit] [--include-kit] [--json]`：只读检索候选；词命中 1 分，按分降序、ID 升序；输出命中原因；不改台账、不自动采用。
-  - `--include-kit`：读 `<--dir>/.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表（ID/主题/使用时机/成熟度/作用域），与项目台账各取候选后按分数合并（同分项目优先）、按 `source:id` 去重、最后统一 `limit`；条目带 `source=project|kit`，通用条 `hit` 以 `kit/06-通用经验` 开头。
-  - 通用库未配置/目录/README 缺失或 README 解析不到条目：stderr 给可见警告，`--json` 追加 `includeKit`、`kit{state,path,readme,entries,reason}` 与 `warnings`；既有字段与默认模式不变。
-  - 只读：不改项目台账、不写启动包、不把项目信息写进通用库。
-  - MCP `flow_lesson_suggest` 传 `include_kit:true` 等价本旗标（见 §18.1）；默认不传时行为与旧契约一致。
-- `lesson promote --id=<L-001> [--out] [--force]`：生成启动包晋级提案（E1/GLOBAL/PROPOSED），**不写启动包、不改台账**。
-- 台账：`docs/engineering/ledger/经验台账.md`；ID `L-001` 递增；内容哈希 = 触发信号+结论+证据 的 sha256 前 12 位；收录日期只取回执 `last_verified`。
+  - 默认合并操作者 + 项目两源；条目带 `source=operator|project`，hit 以经验域开头。操作者库缺失不是错误：`--json` 带 `operator{state,path,entries}`，不静默当命中；操作者库损坏/不可读按读取/解析错误 → 2（与项目台账一致）。
+  - `--include-kit`：再读 `<--dir>/.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表（ID/主题/使用时机/成熟度/作用域），三源候选按分数合并（同分 operator → project → kit）、按 `source:id` 去重、最后统一 `limit`；条目带 `source=operator|project|kit`，通用条 `hit` 以 `kit/06-通用经验` 开头。
+  - 通用库未配置/目录/README 缺失或 README 解析不到条目：stderr 给可见警告，`--json` 追加 `includeKit`、`kit{state,path,readme,entries,reason}` 与 `warnings`；项目台账/操作者库结果仍返回。
+  - 只读：不改项目台账/操作者库、不写启动包、不把项目信息写进通用库。
+  - MCP `flow_lesson_suggest` 传 `include_kit:true` 等价本旗标（见 §18.1）；默认不传时同样合并操作者 + 项目两源。
+- `lesson promote --id=<OP-001|L-001> [--out] [--force]`：生成启动包晋级提案（E1/GLOBAL/PROPOSED），**不写启动包、不改台账**；`OP-` 读操作者库并标「操作者经验库/跨项目证据」，`L-` 读项目台账。
+- 台账：项目 `docs/engineering/ledger/经验台账.md`（`L-001` 递增）；操作者 `$FLOW_HOME/experience/ledger.md`（`OP-001` 递增，首次 add 才建目录与表头）。内容哈希 = 触发信号+结论+证据 的 sha256 前 12 位；收录日期只取回执 `last_verified`；解析器按 `L-`/`OP-` 前缀区分，共享同一份解析/递增/检索纯函数。
 - 写盘：台账原子写；`add` 用 `<ledger>.lock` 加简易锁（已存在 → exit 2，提示确认后删锁），锁覆盖“读台账—判重—写”。
-- 不做：不自动晋级、不合并同主题。
+- 不做：不自动晋级、不合并同主题、不把现有 L-xxx 自动迁移到操作者库。
 
 ### 5.8 `handoff`（v0.1 已实现）
 
@@ -487,7 +490,7 @@ verified_against: 3a07dbe
 
 ### 6.5 经验台账（`lesson` 输出）
 
-默认路径 `docs/engineering/ledger/经验台账.md`，由 `lesson add` 追加：
+项目台账默认路径 `docs/engineering/ledger/经验台账.md`，由 `lesson add --to=project` 追加；操作者库固定 `$FLOW_HOME/experience/ledger.md`，由默认 `lesson add` 追加，表头为 `# 操作者经验台账`、ID 为 `OP-xxx`。
 
 ```markdown
 ## L-001 · <一句话结论>
@@ -602,9 +605,9 @@ verified_against: 3a07dbe
 **v0.1 现状**：候选由主会话写进任务包 `experience.candidates`，`brief` 只渲染前 3 条并对截断警告；检索由 `lesson suggest` 提供，`brief` 仍不自动检索、不自动注入。
 **2026-10-25 补充**：新增 `lesson suggest --role/--path/--tag` 做机器候选检索（命中原因可见）；主会话仍负责挑选与写入任务包，不自动注入 `brief`。
 
-**2026-10-26 补充**：四步经验回路写入 `AGENTS.md` 与 `project-flow` skill：主会话 `lesson suggest` 选候选写任务包 `experience` → 子会话在回执写采用/未采用/新增 → 所有新经验进 `## 本次发现` 六字段，通用经验再另写 `docs/engineering/experience/GEN-<任务ID>.md` 提案（**重写脱敏，不复制项目原文**）→ 主会话复核并 `lesson add` / `lesson promote`；`promote` 输出含项目来源，不能直接当通用条目。派单前必须强制查项目库与启动包 `06-通用经验` 两库，检索结果写进任务包 `experience`；派单 prompt 必须显式提醒子会话交经验；项目台账与启动包 `06-通用经验` 分库，项目侧不改 `docs/kit`。工具仍不自动注入或晋级。
+**2026-10-26 补充**：四步经验回路写入 `AGENTS.md` 与 `project-flow` skill：主会话 `lesson suggest` 选候选写任务包 `experience` → 子会话在回执写采用/未采用/新增 → 所有新经验进 `## 本次发现` 六字段，通用经验再另写 `docs/engineering/experience/GEN-<任务ID>.md` 提案（**重写脱敏，不复制项目原文**）→ 主会话复核并 `lesson add` / `lesson promote`；`promote` 输出含项目来源，不能直接当通用条目。派单前必须强制查操作者库、项目库与启动包 `06-通用经验` 三源（见 §21），检索结果写进任务包 `experience`；派单 prompt 必须显式提醒子会话交经验；操作者库、项目台账与启动包 `06-通用经验` 分域，项目侧不改 `docs/kit`。工具仍不自动注入或晋级。
 
-**2026-10-26 工具化补充**：① `lesson suggest --include-kit` 把“两库检索”落成一条命令，合并后仍受 `--limit` 约束，来源状态显式（见 §5.7）；② 任务包 `experience.note` 记录检索结论，`brief` 先渲染 `### 检索记录` 再列候选（见 §5.4）；③ `brief` 在派单前、`check-return` 在回执时对全空 experience 记录在 stderr 追加 warning，不进 findings/退出码（见 §5.3/§5.4/§7）；④ DSH MCP 等价入口：`flow_lesson_suggest` 的 `include_kit` 透传 CLI `--include-kit`，`flow_check_return`/`flow_brief` 把 stderr warning 作为第二个 content 块（第一块分别是可解析 JSON/任务书 Markdown），工具数仍 18（见 §18.1）；⑤ 经验判据收敛到 `src/core/experience.ts` 的纯函数，`check-return` 另对 `## 本次发现` 非“无/无新增”且非六字段时追加 warning（提示 `lesson add` 会失败，不改 findings/退出码）。自动晋级与自动注入仍未做。
+**2026-10-26 工具化补充**：① `lesson suggest --include-kit` 把“多源检索”落成一条命令（当时为两库），合并后仍受 `--limit` 约束，来源状态显式（见 §5.7）；② 任务包 `experience.note` 记录检索结论，`brief` 先渲染 `### 检索记录` 再列候选（见 §5.4）；③ `brief` 在派单前、`check-return` 在回执时对全空 experience 记录在 stderr 追加 warning，不进 findings/退出码（见 §5.3/§5.4/§7）；④ DSH MCP 等价入口：`flow_lesson_suggest` 的 `include_kit` 透传 CLI `--include-kit`，`flow_check_return`/`flow_brief` 把 stderr warning 作为第二个 content 块（第一块分别是可解析 JSON/任务书 Markdown），工具数仍 18（见 §18.1）；⑤ 经验判据收敛到 `src/core/experience.ts` 的纯函数，`check-return` 另对 `## 本次发现` 非“无/无新增”且非六字段时追加 warning（提示 `lesson add` 会失败，不改 findings/退出码）。自动晋级与自动注入仍未做。
 
 ### 8.3 主会话是编辑，不是作者（D8）
 
@@ -924,7 +927,7 @@ verified_against: 3a07dbe
 | 安全写（confirm） | `flow_evidence_add`、`flow_lesson_add`、`flow_audit_mark`、`flow_evidence_repair` |
 
 - **不暴露**：`gate`（执行任意 gate.json 命令）、`auto run`、`scaffold`、`audit init`、`index --write`、`brief --out`、`lesson promote --out`；这些用终端 CLI，且需用户明确同意。执行前可先用只读的 `gate --dry-run [--json]` 预览步骤（不执行、不写报告/台账），本轮不为它新增 MCP 工具。
-- **两库检索（MCP）**：`flow_lesson_suggest` 的 `include_kit`（boolean，默认 false）为 true 时 argv 追加 `--include-kit`；JSON 第一个 content 块带 `includeKit`、`kit` 状态与 `source=project|kit` 条目。默认调用与旧输出一致；工具总数不变（18）。
+- **三源检索（MCP）**：`flow_lesson_suggest` 默认透传普通 `suggest`（操作者 + 项目）；`include_kit`（boolean，默认 false）为 true 时 argv 追加 `--include-kit`，JSON 第一个 content 块带 `includeKit`、`kit` 状态与 `source=operator|project|kit` 条目。工具总数不变（18）。
 - **warning 透传（MCP）**：`flow_check_return`/`flow_brief` 的第一个 content 块始终是 CLI stdout 原文（前者是 JSON 报告、可 `JSON.parse`；后者是任务书 Markdown）。CLI stderr 非空（迁移/范围受限/缺经验检索记录等 warning）时追加第二个 `{type:'text', text: stderr}` 块。无 warning 仍只有一块；exit 2 输入错误维持单块 + `isError`，退出码语义与 CLI 一致。不改 CLI。只读第一个 content 块的客户端仍能拿到完整产物，warning 被忽略但不影响解析。
 - **skill**：`skills/project-flow/SKILL.md` 说明何时用、完整流程、读写工具映射与安全边界；用 `@deepseek-ai/dsh-skill-filesystem` 的 `bundledSkillDir` 挂到 DSH。
 - DSH 装载：`~/.dsh/cordis.patch.yml` 里 `@deepseek-ai/dsh-mcp-client`（`serverName: project_flow`，stdio，cwd 项目根）与 `dsh-skill-filesystem`（skill 目录）；样例见 `plugin/README.md`。
@@ -1024,3 +1027,35 @@ flow auto run    [--task=<json>] [--dir=<项目>] [--base=<ref>] [--yes] [--max-
 ### 20.3 下一步
 
 可按维度生成审计任务包子 agent 并行审，或增加只读探针（密钥扫描、依赖审计、CI 检查）；结论仍需人复核。
+
+---
+
+## 21. 操作者 home 与三源经验库（2026-10-28）
+
+### 21.1 操作者 home
+
+- `FLOW_HOME` 显式优先，支持开头 `~/` 展开；未设置时用 `os.homedir()/.project-flow`。
+- 解析是纯函数（`src/core/home.ts`）：只算路径，不建目录、不读文件、不写文件。
+- `FLOW_HOME` 为空、相对路径或无法展开的 `~user` → 命令层退出 2 并点名变量；doctor 同样退出 2 并给修法，不回落默认值。
+- 操作者经验库固定 `$FLOW_HOME/experience/ledger.md`，动作目录由 `lesson add` 首次收录时按需创建；读路径与 doctor 只读。
+
+### 21.2 三源经验域
+
+| 来源 | 位置 | ID | 写入方式 | 用途 |
+|---|---|---|---|---|
+| `operator` | `$FLOW_HOME/experience/ledger.md` | `OP-xxx` | `lesson add`（默认） | 跨项目复用的操作者经验 |
+| `project` | `<项目>/docs/engineering/ledger/经验台账.md` | `L-xxx` | `lesson add --to=project` | 单项目证据 |
+| `kit` | `.flow.json` 的 `kit.path/06-通用经验/README.md` | `LESSON-GEN-xxx` | 只读检索；晋级提案由启动包 owner 评审 | 启动包通用经验 |
+
+- `lesson suggest` 默认合并 `operator + project`；`--include-kit` 再加 `kit`。每条候选带 `source`；同分顺序 `operator → project → kit`，`--limit` 在合并后生效。
+- `lesson list` 缺省 `--source=all`，逐条带经验域；`--source=operator|project` 只读单源。
+- `lesson promote --id=OP-xxx` 生成的提案标明「操作者经验库/跨项目证据」；`--id=L-xxx` 仍按项目证据处理。
+- 操作者库缺失不是错误：`lesson suggest --json` 的 `operator` 字段给出 `state/path/entries`；库损坏/不可读按读取/解析错误退出 2（与项目台账一致）。
+
+### 21.3 边界
+
+- 项目经验与操作者经验的收录判据、哈希、六字段格式、锁与原子写共用同一套纯函数；两者只有存储位置和 ID 前缀不同。
+- 操作者库在仓库外，不随项目备份；备份/恢复项目时不会自动带走 `~/.project-flow`。确需迁移时人工复制并复核。
+- 操作者收录默认做脱敏扫描（绝对路径、Windows 盘符路径、IPv4、邮箱、非本地 URL、长 hex/UUID）；命中退出 1，`--allow-unsafe` 只做显式覆盖，不改内容、不代表已脱敏。
+- 启动包 `docs/kit` 仍是只读快照；`promote` 只出提案，不写 `docs/kit`、不改台账状态。
+- 不把现有 `L-xxx` 自动迁移到操作者库，也不做多机同步/并发协议。

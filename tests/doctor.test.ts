@@ -11,12 +11,14 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { syncIndex } from '../src/commands/index.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
+/** 每个测试文件用独立 FLOW_HOME，避免读写开发机真实 ~/.project-flow。 */
+const TEST_HOME = join(mkdtempSync(join(tmpdir(), 'flow-doctor-home-')), 'home');
 
 const REQUIRED_DIRS = [
   'docs/engineering/tasks',
@@ -32,13 +34,25 @@ interface RunResult {
   stderr: string;
 }
 
-function run(args: string[], cwd = ROOT): RunResult {
-  const result = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', cwd });
+function run(
+  args: string[],
+  cwd = ROOT,
+  env: NodeJS.ProcessEnv = { FLOW_HOME: TEST_HOME },
+): RunResult {
+  const result = spawnSync(process.execPath, [CLI, ...args], {
+    encoding: 'utf8',
+    cwd,
+    env: { ...process.env, ...env },
+  });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-function runDoctor(args: string[], cwd = ROOT): RunResult {
-  return run(['doctor', ...args], cwd);
+function runDoctor(
+  args: string[],
+  cwd = ROOT,
+  env?: NodeJS.ProcessEnv,
+): RunResult {
+  return run(['doctor', ...args], cwd, env);
 }
 
 function tempDir(prefix = 'flow-doctor-'): string {
@@ -111,11 +125,21 @@ function listFiles(dir: string, prefix = ''): string[] {
   return files.sort();
 }
 
+interface DoctorHomeJson {
+  path: string;
+  experienceDir: string;
+  experienceDirExists: boolean;
+  ledger: string;
+  ledgerExists: boolean;
+  entries: number;
+}
+
 interface DoctorJson {
   schemaVersion: number;
   ok: boolean;
   checks: Array<{ id: string; status: string; message: string; path?: string }>;
   summary: { ok: number; warn: number; fail: number };
+  home: DoctorHomeJson;
 }
 
 function parseJson(stdout: string): DoctorJson {
@@ -135,8 +159,8 @@ test('C1 合法项目：exit 0，D1—D5 全 ok，无 fail', () => {
     assert.match(result.stdout, new RegExp(`\\[ok\\] ${id} `), `缺少 ${id} 的 ok 行`);
   }
   assert.doesNotMatch(result.stdout, /\[fail\]/);
-  assert.doesNotMatch(result.stdout, /\[warn\]/);
-  assert.deepEqual(summaryOf(result.stdout), { ok: 5, warn: 0, fail: 0 });
+  assert.match(result.stdout, /\[warn\] D8 /);
+  assert.deepEqual(summaryOf(result.stdout), { ok: 5, warn: 1, fail: 0 });
 });
 
 test('C1 --dir 省略时以当前目录为项目根', () => {
@@ -319,11 +343,17 @@ test('C9 --json 合法项目：可解析，形状与 summary 计数一致', () =
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const data = parseJson(result.stdout);
-  assert.deepEqual(Object.keys(data).sort(), ['checks', 'ok', 'schemaVersion', 'summary']);
+  assert.deepEqual(Object.keys(data).sort(), [
+    'checks',
+    'home',
+    'ok',
+    'schemaVersion',
+    'summary',
+  ]);
   assert.deepEqual(Object.keys(data.summary).sort(), ['fail', 'ok', 'warn']);
   assert.equal(data.ok, true);
-  assert.equal(data.checks.length, 5);
-  assert.deepEqual(data.checks.map((check) => check.id), ['D1', 'D2', 'D3', 'D4', 'D5']);
+  assert.equal(data.checks.length, 6);
+  assert.deepEqual(data.checks.map((check) => check.id), ['D1', 'D2', 'D3', 'D4', 'D5', 'D8']);
   assert.equal(data.summary.ok, data.checks.filter((check) => check.status === 'ok').length);
   assert.equal(data.summary.warn, data.checks.filter((check) => check.status === 'warn').length);
   assert.equal(data.summary.fail, data.checks.filter((check) => check.status === 'fail').length);
@@ -404,4 +434,108 @@ test('帮助文本列出 doctor、--check-index 与 --fix', () => {
   assert.match(result.stdout, /--check-index/);
   assert.match(result.stdout, /--fix/);
   assert.match(result.stdout, /--json/);
+});
+
+function operatorHome(): { home: string; ledger: string; env: NodeJS.ProcessEnv } {
+  const home = join(tempDir('flow-doctor-operator-'), 'home');
+  return {
+    home,
+    ledger: join(home, 'experience', 'ledger.md'),
+    env: { FLOW_HOME: home },
+  };
+}
+
+test('C11 D8 操作者库缺失：只 warn 不 fail，不创建目录；JSON 给出 home/ledger/entries', () => {
+  const { home, env } = operatorHome();
+  const root = makeProject();
+
+  const result = runDoctor([`--dir=${root}`], ROOT, env);
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[warn\] D8 操作者经验库未创建/);
+  assert.doesNotMatch(result.stdout, /\[fail\] D8/);
+  assert.equal(existsSync(join(home, 'experience')), false, 'doctor 不得创建操作者目录');
+
+  const json = runDoctor([`--dir=${root}`, '--json'], ROOT, env);
+  const data = parseJson(json.stdout);
+  assert.equal(data.home.path, home);
+  assert.equal(data.home.ledger, join(home, 'experience', 'ledger.md'));
+  assert.equal(data.home.experienceDirExists, false);
+  assert.equal(data.home.ledgerExists, false);
+  assert.equal(data.home.entries, 0);
+});
+
+test('C11 D8 操作者库存在：ok 并报告条数；库损坏只 warn 不 fail', () => {
+  const { home, ledger, env } = operatorHome();
+  mkdirSync(dirname(ledger), { recursive: true });
+  writeFileSync(
+    ledger,
+    [
+      '# 操作者经验台账',
+      '',
+      '## OP-001 · 结论一',
+      '- 触发信号：触发一',
+      '',
+      '## OP-002 · 结论二',
+      '- 触发信号：触发二',
+      '',
+    ].join('\n'),
+    'utf8',
+  );
+  const root = makeProject();
+
+  const result = runDoctor([`--dir=${root}`], ROOT, env);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[ok\] D8 操作者经验库存在（2 条）/);
+
+  const json = runDoctor([`--dir=${root}`, '--json'], ROOT, env);
+  const data = parseJson(json.stdout);
+  assert.equal(data.home.path, home);
+  assert.equal(data.home.experienceDirExists, true);
+  assert.equal(data.home.ledgerExists, true);
+  assert.equal(data.home.entries, 2);
+
+  writeFileSync(ledger, '这不是台账，只是一段损坏文本。\n', 'utf8');
+  const corrupt = runDoctor([`--dir=${root}`], ROOT, env);
+  assert.equal(corrupt.status, 0, corrupt.stdout + corrupt.stderr);
+  assert.match(corrupt.stdout, /\[warn\] D8 操作者经验库可能损坏/);
+  assert.doesNotMatch(corrupt.stdout, /\[fail\] D8/);
+});
+
+test('C11 FLOW_HOME 非法：doctor 退出 2、点名变量并给修法；JSON 是错误信封', () => {
+  const root = makeProject();
+  for (const value of ['', 'relative/path']) {
+    const result = runDoctor([`--dir=${root}`], ROOT, { FLOW_HOME: value });
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, /FLOW_HOME/);
+    assert.match(result.stderr, /修法/);
+    assert.deepEqual(stackLines(result.stderr), []);
+    assert.equal(result.stdout.trim(), '');
+
+    const json = runDoctor([`--dir=${root}`, '--json'], ROOT, { FLOW_HOME: value });
+    assert.equal(json.status, 2);
+    assert.equal(json.stderr, '');
+    const envelope = JSON.parse(json.stdout) as {
+      schemaVersion: number;
+      ok: boolean;
+      error: { code: string; message: string; hint?: string };
+    };
+    assert.equal(envelope.schemaVersion, 1);
+    assert.equal(envelope.ok, false);
+    assert.equal(envelope.error.code, 'input');
+    assert.match(envelope.error.message, /FLOW_HOME/);
+    assert.match(envelope.error.hint ?? '', /绝对路径/);
+  }
+});
+
+test('C11 --fix 不创建操作者 home/experience；只建项目工程目录', () => {
+  const { home, env } = operatorHome();
+  const root = makeProject({ dirs: [] });
+
+  const result = runDoctor([`--dir=${root}`, '--fix'], ROOT, env);
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[ok\] D4 /);
+  assert.equal(existsSync(join(home, 'experience')), false);
+  assert.equal(existsSync(home), false);
 });

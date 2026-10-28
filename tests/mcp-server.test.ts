@@ -14,6 +14,8 @@ const FIXTURES = join(ROOT, 'tests/fixtures/check-return');
 const BRIEF_FIXTURES = join(ROOT, 'tests/fixtures/brief');
 const BRIEF_ROLE_CARD = join(BRIEF_FIXTURES, 'role-card.md');
 const BRIEF_NO_EXPERIENCE = join(BRIEF_FIXTURES, 'no-experience.json');
+/** 每个测试文件用独立 FLOW_HOME，避免读写开发机真实 ~/.project-flow。 */
+const TEST_HOME = join(mkdtempSync(join(tmpdir(), 'flow-mcp-home-')), 'home');
 
 function rpc(messages: unknown[]): Record<string, any>[] {
   const input = `${messages.map((message) => JSON.stringify(message)).join('\n')}\n`;
@@ -22,7 +24,7 @@ function rpc(messages: unknown[]): Record<string, any>[] {
     input,
     encoding: 'utf8',
     timeout: 60_000,
-    env: { ...process.env, PROJECT_FLOW_CLI: CLI },
+    env: { ...process.env, PROJECT_FLOW_CLI: CLI, FLOW_HOME: TEST_HOME },
   });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout
@@ -289,7 +291,7 @@ function kitProject(): { base: string; dir: string } {
   return { base, dir };
 }
 
-test('MCP flow_lesson_suggest：include_kit 透传 --include-kit，默认行为不变', () => {
+test('MCP flow_lesson_suggest：include_kit 透传 --include-kit，默认合并操作者 + 项目', () => {
   const { base, dir } = kitProject();
   try {
     const responses = rpc([
@@ -338,14 +340,17 @@ test('MCP flow_lesson_suggest：include_kit 透传 --include-kit，默认行为�
     const legacyData = JSON.parse(legacy?.content?.[0]?.text) as {
       includeKit?: unknown;
       kit?: unknown;
+      operator?: { state: string; entries: number };
       entries: Array<{ id: string; source?: string }>;
     };
     assert.equal(legacyData.includeKit, undefined, '默认调用不得出现 includeKit');
     assert.equal(legacyData.kit, undefined, '默认调用不得出现 kit');
+    assert.equal(legacyData.operator?.state, 'missing', '操作者库缺失必须可见');
+    assert.equal(legacyData.operator?.entries, 0);
     assert.ok(legacyData.entries.length > 0);
     assert.ok(
-      legacyData.entries.every((entry) => entry.source === undefined),
-      '默认调用 entries 不带 source（旧契约不变）',
+      legacyData.entries.every((entry) => entry.source === 'project'),
+      '默认两源合并：项目条带 source=project',
     );
 
     assert.equal(responses[3]?.error?.code, -32602, 'include_kit 非布尔必须是参数错误');

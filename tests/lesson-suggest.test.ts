@@ -17,6 +17,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
 const DEFAULT_LEDGER = 'docs/engineering/ledger/经验台账.md';
+/** 每个测试文件用独立 FLOW_HOME，避免读写开发机真实 ~/.project-flow。 */
+const TEST_HOME = join(mkdtempSync(join(tmpdir(), 'flow-suggest-home-')), 'home');
+const OPERATOR_LEDGER = join(TEST_HOME, 'experience', 'ledger.md');
 
 const LEDGER = [
   '# 项目经验台账',
@@ -79,13 +82,25 @@ interface RunResult {
   stderr: string;
 }
 
-function run(args: string[], cwd = ROOT): RunResult {
-  const result = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', cwd });
+function run(
+  args: string[],
+  cwd = ROOT,
+  env: NodeJS.ProcessEnv = { FLOW_HOME: TEST_HOME },
+): RunResult {
+  const result = spawnSync(process.execPath, [CLI, ...args], {
+    encoding: 'utf8',
+    cwd,
+    env: { ...process.env, ...env },
+  });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-function suggest(args: string[], cwd = ROOT): RunResult {
-  return run(['lesson', 'suggest', ...args], cwd);
+function suggest(
+  args: string[],
+  cwd = ROOT,
+  env?: NodeJS.ProcessEnv,
+): RunResult {
+  return run(['lesson', 'suggest', ...args], cwd, env);
 }
 
 function tempDir(prefix = 'flow-lesson-suggest-'): string {
@@ -125,7 +140,7 @@ test('R1 路径命中：src/core/score.ts 命中 L-002，hit 含 src/core，scor
   assert.equal(result.stderr, '');
   assert.deepEqual(result.stdout.trimEnd().split('\n'), [
     'L-002  分数 4  静默失败必须显式报错，不能吞异常',
-    '  命中：路径 src、core、score、ts',
+    '  命中：project；路径 src、core、score、ts',
   ]);
 
   const json = suggest(['--path=src/core/score.ts', `--dir=${dir}`, '--json']);
@@ -137,11 +152,13 @@ test('R1 路径命中：src/core/score.ts 命中 L-002，hit 含 src/core，scor
         id: 'L-002',
         conclusion: '静默失败必须显式报错，不能吞异常',
         scope: 'src/core 目录与 builder 角色',
-        hit: '路径 src、core、score、ts',
+        hit: 'project；路径 src、core、score、ts',
         score: 4,
+        source: 'project',
       },
     ],
     limit: 3,
+    operator: { state: 'missing', path: OPERATOR_LEDGER, entries: 0 },
   });
 });
 
@@ -152,7 +169,7 @@ test('R2 角色+标签命中：原因合并为「角色 builder；标签 静默�
   assert.equal(result.status, 0);
   assert.deepEqual(result.stdout.trimEnd().split('\n'), [
     'L-002  分数 2  静默失败必须显式报错，不能吞异常',
-    '  命中：角色 builder；标签 静默',
+    '  命中：project；角色 builder；标签 静默',
   ]);
 });
 
@@ -167,7 +184,12 @@ test('R3 无命中：人类输出「无命中」；--json 输出空 entries 与 
   const json = suggest(['--tag=量子引力波', `--dir=${dir}`, '--json']);
   assert.equal(json.status, 0);
   assert.equal(json.stderr, '');
-  assert.deepEqual(jsonLines(json), { schemaVersion: 1, entries: [], limit: 3 });
+  assert.deepEqual(jsonLines(json), {
+    schemaVersion: 1,
+    entries: [],
+    limit: 3,
+    operator: { state: 'missing', path: OPERATOR_LEDGER, entries: 0 },
+  });
 
   const emptyLedger = projectWithLedger('');
   const emptyHuman = suggest(['--role=builder', `--dir=${emptyLedger.dir}`]);
@@ -182,7 +204,7 @@ test('R4 limit：默认 3、1/3 生效；坏 limit/无检索条件/未知参数�
   assert.equal(one.status, 0);
   assert.deepEqual(one.stdout.trimEnd().split('\n'), [
     'L-001  分数 1  非法参数必须显式失败，不能回落默认值',
-    '  命中：标签 失败',
+    '  命中：project；标签 失败',
   ]);
 
   const three = suggest(['--tag=失败', '--limit=3', `--dir=${dir}`]);
@@ -228,11 +250,13 @@ test('R4 limit：默认 3、1/3 生效；坏 limit/无检索条件/未知参数�
         id: 'L-001',
         conclusion: '非法参数必须显式失败，不能回落默认值',
         scope: '所有 CLI 命令',
-        hit: '标签 失败',
+        hit: 'project；标签 失败',
         score: 1,
+        source: 'project',
       },
     ],
     limit: 1,
+    operator: { state: 'missing', path: OPERATOR_LEDGER, entries: 0 },
   });
 
   for (const args of [
@@ -264,12 +288,20 @@ test('R5 台账缺失：退出 0 提示；缺失 JSON 为空 entries', () => {
   const human = suggest(['--role=builder', `--dir=${dir}`]);
   assert.equal(human.status, 0);
   assert.equal(human.stderr, '');
-  assert.equal(human.stdout, `台账为空（${ledgerPath} 不存在）\n`);
+  assert.equal(
+    human.stdout,
+    `台账为空（操作者库 ${OPERATOR_LEDGER} 不存在；项目台账 ${ledgerPath} 不存在）\n`,
+  );
   assert.equal(existsSync(join(dir, 'docs')), false, 'suggest 不得创建目录');
 
   const json = suggest(['--role=builder', `--dir=${dir}`, '--json']);
   assert.equal(json.status, 0);
-  assert.deepEqual(jsonLines(json), { schemaVersion: 1, entries: [], limit: 3 });
+  assert.deepEqual(jsonLines(json), {
+    schemaVersion: 1,
+    entries: [],
+    limit: 3,
+    operator: { state: 'missing', path: OPERATOR_LEDGER, entries: 0 },
+  });
 });
 
 test('R5 台账损坏：垃圾文本/坏编码/重复 ID/路径是目录均退出 2，无堆栈', () => {
@@ -345,6 +377,141 @@ test('R6 只读：成功/无命中/坏台账前后，台账 sha256 不变且无�
   assert.equal(failed.status, 2);
   assert.equal(sha256(corrupt.ledgerPath), corruptBefore, '损坏台账也不得被改写');
   assert.equal(existsSync(`${corrupt.ledgerPath}.lock`), false);
+});
+
+
+const OPERATOR_LEDGER_TEXT = [
+  '# 操作者经验台账',
+  '',
+  '## OP-001 · 操作者跨项目：静默失败',
+  '- 状态：CANDIDATE',
+  '- 来源：docs/engineering/tasks/交付-OP.md @ 0123456',
+  '- 收录日期：2026-10-28',
+  '- 触发信号：builder 修改 src/core/score.ts 时静默失败',
+  '- 一句话结论：静默失败必须显式报错，不能吞异常',
+  '- 证据：跨项目复现记录',
+  '- 适用范围：src/core 目录与 builder 角色',
+  '- 失效条件：错误被上层统一捕获',
+  '- 复核日期：2026-10-28',
+  '- 内容哈希：aaaaaaaaaaaa',
+  '',
+  '## OP-002 · 操作者跨项目：文档单一来源',
+  '- 状态：CANDIDATE',
+  '- 来源：docs/engineering/tasks/交付-OP2.md @ 0123456',
+  '- 收录日期：2026-10-28',
+  '- 触发信号：文档生成与刷新',
+  '- 一句话结论：派生文档只维护一个权威输入',
+  '- 证据：跨项目复现记录',
+  '- 适用范围：文档生成',
+  '- 失效条件：文档不再由脚本生成',
+  '- 复核日期：2026-10-28',
+  '- 内容哈希：bbbbbbbbbbbb',
+  '',
+].join('\n');
+
+function operatorHomeWithLedger(
+  text: string = OPERATOR_LEDGER_TEXT,
+): { home: string; ledger: string; env: NodeJS.ProcessEnv } {
+  const home = join(tempDir('flow-suggest-operator-'), 'home');
+  const ledger = join(home, 'experience', 'ledger.md');
+  mkdirSync(dirname(ledger), { recursive: true });
+  writeFileSync(ledger, text, 'utf8');
+  return { home, ledger, env: { FLOW_HOME: home } };
+}
+
+test('S-OP1 默认合并操作者 + 项目：source=operator|project，同分操作者优先', () => {
+  const { ledger, env } = operatorHomeWithLedger();
+  const { dir } = projectWithLedger();
+
+  const result = suggest(['--path=src/core/score.ts', `--dir=${dir}`, '--json'], ROOT, env);
+  assert.equal(result.status, 0, result.stderr);
+
+  const data = jsonLines(result) as SuggestJson & {
+    operator?: { state: string; path: string; entries: number };
+  };
+  assert.deepEqual(data.operator, { state: 'ok', path: ledger, entries: 2 });
+  assert.deepEqual(
+    data.entries.map((entry) => [entry.id, entry.source, entry.score]),
+    [
+      ['OP-001', 'operator', 4],
+      ['L-002', 'project', 4],
+    ],
+  );
+  assert.match(data.entries[0]?.hit ?? '', /^operator；路径 src、core、score、ts$/);
+  assert.match(data.entries[1]?.hit ?? '', /^project；路径 src、core、score、ts$/);
+});
+
+test('S-OP2 --limit 在合并后生效：操作者占满前 N 条，项目条不重复计入', () => {
+  const { env } = operatorHomeWithLedger();
+  const { dir } = projectWithLedger();
+
+  const limited = suggest(
+    ['--tag=文档 单一来源', '--limit=1', `--dir=${dir}`, '--json'],
+    ROOT,
+    env,
+  );
+  assert.equal(limited.status, 0, limited.stderr);
+  const data = jsonLines(limited) as SuggestJson;
+  assert.equal(data.entries.length, 1);
+  assert.deepEqual([data.entries[0]?.id, data.entries[0]?.source], ['OP-002', 'operator']);
+
+  const two = suggest(['--path=src/core/score.ts', '--limit=2', `--dir=${dir}`, '--json'], ROOT, env);
+  const twoData = jsonLines(two) as SuggestJson;
+  assert.deepEqual(
+    twoData.entries.map((entry) => entry.id),
+    ['OP-001', 'L-002'],
+  );
+});
+
+test('S-OP3 操作者库损坏/不可读与项目一致退出 2；缺失不是错误；FLOW_HOME 非法退出 2', () => {
+  const corrupt = operatorHomeWithLedger('这不是台账，只是一段损坏文本。\n');
+  const broken = suggest(['--role=builder', `--dir=${projectWithLedger().dir}`], ROOT, corrupt.env);
+  assert.equal(broken.status, 2, broken.stderr);
+  assert.match(broken.stderr, /操作者经验库损坏/);
+  assert.equal(broken.stdout, '');
+  assertNoStack(broken);
+
+  const brokenJson = suggest(
+    ['--role=builder', `--dir=${projectWithLedger().dir}`, '--json'],
+    ROOT,
+    corrupt.env,
+  );
+  assert.equal(brokenJson.status, 2);
+  assert.equal(brokenJson.stderr, '');
+  const envelope = JSON.parse(brokenJson.stdout) as {
+    schemaVersion: number;
+    ok: boolean;
+    error: { code: string; message: string };
+  };
+  assert.equal(envelope.schemaVersion, 1);
+  assert.equal(envelope.ok, false);
+  assert.equal(envelope.error.code, 'input');
+  assert.match(envelope.error.message, /操作者经验库损坏/);
+
+  // 读取错误（台账路径是目录）同样按读取错误退出 2。
+  const unreadableHome = join(tempDir(), 'home');
+  mkdirSync(join(unreadableHome, 'experience', 'ledger.md'), { recursive: true });
+  const unreadable = suggest(
+    ['--role=builder', `--dir=${projectWithLedger().dir}`],
+    ROOT,
+    { FLOW_HOME: unreadableHome },
+  );
+  assert.equal(unreadable.status, 2, unreadable.stderr);
+  assert.match(unreadable.stderr, /操作者经验库不可读/);
+  assertNoStack(unreadable);
+
+  const missing = suggest(['--role=builder'], ROOT, { FLOW_HOME: join(tempDir(), 'empty-home') });
+  assert.equal(missing.status, 0);
+  const missingJson = jsonLines(suggest(['--role=builder', '--json'], ROOT, { FLOW_HOME: join(tempDir(), 'empty-home') })) as SuggestJson;
+  assert.equal(missingJson.operator?.state, 'missing');
+  assert.equal(missingJson.operator?.entries, 0);
+
+  for (const value of ['', 'relative/path']) {
+    const invalid = suggest(['--role=builder'], ROOT, { FLOW_HOME: value });
+    assert.equal(invalid.status, 2);
+    assert.match(invalid.stderr, /FLOW_HOME/);
+    assertNoStack(invalid);
+  }
 });
 
 test('帮助文本：包含 lesson suggest 用法', () => {
@@ -427,6 +594,7 @@ interface SuggestJson {
   schemaVersion: number;
   entries: SuggestEntryJson[];
   limit: number;
+  operator?: { state: string; path: string; entries: number };
   includeKit?: boolean;
   kit?: { state: string; entries: number; path?: string; readme?: string; reason?: string };
   warnings?: string[];
@@ -477,7 +645,7 @@ test('E1 --include-kit：两库合并、source 区分、limit 合并后生效', 
   assert.deepEqual(tie.entries.map((entry) => entry.id), ['L-001', 'LESSON-GEN-006']);
 });
 
-test('E1 --include-kit 人类输出：命中原因标出来源，默认行为不变', () => {
+test('E1 --include-kit 人类输出：命中原因标出来源；默认合并操作者 + 项目', () => {
   const { dir } = kitProject();
 
   const kitOnly = suggest(['--tag=文档 单一来源', '--include-kit', '--limit=1', `--dir=${dir}`]);
@@ -488,18 +656,26 @@ test('E1 --include-kit 人类输出：命中原因标出来源，默认行为不
     '  命中：kit/06-通用经验；标签 文档、单一来源',
   ]);
 
-  // 不带 --include-kit：只查项目库，输出与旧契约逐字一致（无 source 字段）。
+  // 不带 --include-kit：合并操作者 + 项目两源；项目条目带 source=project。
   const legacy = suggest(['--tag=文档', `--dir=${dir}`, '--json']);
   assert.equal(legacy.status, 0);
   const legacyData = jsonLines(legacy) as SuggestJson;
-  assert.deepEqual(Object.keys(legacyData).sort(), ['entries', 'limit', 'schemaVersion']);
+  assert.deepEqual(Object.keys(legacyData).sort(), [
+    'entries',
+    'limit',
+    'operator',
+    'schemaVersion',
+  ]);
+  assert.equal(legacyData.operator?.state, 'missing');
   assert.deepEqual(Object.keys(legacyData.entries[0] ?? {}).sort(), [
     'conclusion',
     'hit',
     'id',
     'scope',
     'score',
+    'source',
   ]);
+  assert.equal(legacyData.entries[0]?.source, 'project');
 });
 
 test('E1 kit 未配置/目录/README 缺失：警告可见，项目结果仍返回且 exit 0', () => {

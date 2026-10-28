@@ -6,9 +6,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   LEDGER_HEADER,
+  OPERATOR_LEDGER_HEADER,
   LessonContentError,
   appendLessonEntry,
   contentHash,
+  findLedgerDefect,
   ledgerJson,
   nextLessonId,
   parseLedger,
@@ -312,4 +314,94 @@ test('L-C11 晋级提案：含标题、六字段、E1/GLOBAL/PROPOSED 与边界�
     assert.ok(markdown.includes(expected), `提案缺少：${expected}`);
   }
   assert.equal(renderPromotionProposal(entry), markdown);
+});
+
+test('L-C13 操作者台账：OP- 前缀解析、表头、人类行与 JSON 的来源域', () => {
+  const entry = renderLessonEntry({
+    id: 'OP-001',
+    finding: FINDING,
+    source: 'docs/engineering/tasks/交付-OP.md',
+    date: '2026-10-28',
+    hash: '0123456789ab',
+  });
+  const created = appendLessonEntry(undefined, entry, OPERATOR_LEDGER_HEADER);
+  assert.ok(created.startsWith(OPERATOR_LEDGER_HEADER));
+  assert.ok(created.includes('## OP-001 · 非法参数必须显式失败，不能回落默认值'));
+
+  const entries = parseLedger(created);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0]?.id, 'OP-001');
+  assert.equal(entries[0]?.prefix, 'OP');
+  assert.equal(nextLessonId(entries, 'OP'), 'OP-002');
+  assert.equal(nextLessonId(entries), 'L-001');
+  assert.equal(
+    renderLedgerLine(entries[0]!, 'operator'),
+    '[operator] OP-001  CANDIDATE  非法参数必须显式失败，不能回落默认值',
+  );
+  assert.equal(
+    renderLedgerLine(entries[0]!),
+    'OP-001  CANDIDATE  非法参数必须显式失败，不能回落默认值',
+  );
+
+  const json = ledgerJson(entries.map((item) => ({ ...item, sourceDomain: 'operator' as const })));
+  assert.deepEqual(json.entries[0]?.sourceDomain, 'operator');
+  assert.equal(json.entries[0]?.id, 'OP-001');
+});
+
+test('L-C14 操作者提案：标明操作者经验库/跨项目证据，不改六字段与确定性', () => {
+  const entries = parseLedger(
+    [
+      '## OP-001 · 跨项目结论',
+      '- 状态：CANDIDATE',
+      '- 来源：docs/engineering/tasks/交付-OP.md @ 0123456',
+      '- 触发信号：跨项目触发',
+      '- 一句话结论：跨项目结论',
+      '- 证据：跨项目证据',
+      '- 适用范围：全项目',
+      '- 失效条件：边界变化',
+      '- 复核日期：2026-10-28',
+      '- 内容哈希：aaaaaaaaaaaa',
+    ].join('\n'),
+  );
+  const entry = entries[0]!;
+  const markdown = renderPromotionProposal(entry, 'operator');
+  assert.match(markdown, /操作者经验库\/跨项目证据/);
+  assert.match(markdown, /跨项目证据：来自操作者经验库/);
+  assert.doesNotMatch(markdown, /单项目证据/);
+  assert.equal(markdown, renderPromotionProposal(entry, 'operator'));
+});
+
+test('L-C15 台账损坏判据：操作者标题可接受，混合前缀同 ID 才算重复', () => {
+  const operatorNormal = [
+    '# 操作者经验台账',
+    '',
+    '## OP-001 · 结论一',
+    '- 触发信号：触发一',
+    '',
+  ].join('\n');
+  assert.equal(findLedgerDefect(operatorNormal), undefined);
+
+  const mixed = [
+    '# 操作者经验台账',
+    '',
+    '## OP-001 · 结论一',
+    '- 触发信号：触发一',
+    '',
+    '## L-001 · 结论二',
+    '- 触发信号：触发二',
+    '',
+  ].join('\n');
+  assert.equal(findLedgerDefect(mixed), undefined, 'L-001 与 OP-001 不是重复 ID');
+
+  const duplicate = [
+    '# 操作者经验台账',
+    '',
+    '## OP-001 · 结论一',
+    '- 触发信号：触发一',
+    '',
+    '## OP-001 · 结论二',
+    '- 触发信号：触发二',
+    '',
+  ].join('\n');
+  assert.match(findLedgerDefect(duplicate) ?? '', /重复/);
 });

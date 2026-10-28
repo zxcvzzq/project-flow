@@ -81,6 +81,7 @@ npm run restore:drill   # 临时目录恢复 + doctor + audit check
 ```
 
 - 备份包含：所有 refs 的 bundle、已修改/未跟踪文件、`runs.jsonl`；不修改工作区。
+- **操作者经验库不在仓库内**：`~/.project-flow/experience/ledger.md`（或 `$FLOW_HOME/experience/ledger.md`）不随 `npm run backup` 打包，也不随项目 git 走。需要保留跨项目经验时，另行复制该目录到安全位置并在恢复后人工核对；不要把它放进项目仓库。
 - 恢复演练会验证 HEAD 与 manifest 一致，并跑 `doctor --fix`（补 git 不跟踪的空目录）、`doctor`、`audit check`。
 - 演练日志在 `docs/engineering/evidence/restore-drill-*.log`。
 - 口径：**备份恢复不回来 = 没有备份**；至少每月/每次发布前演练一次，记录耗时（RTO）。
@@ -101,14 +102,24 @@ node src/cli.ts log prune --keep=500
 ## 6.5 经验回路
 
 ```bash
+# 默认合并操作者库 + 项目台账；--include-kit 再加启动包 06-通用经验
 node src/cli.ts lesson suggest --role=builder --path=src/commands/gate.ts --json
-# 两库一起查：项目台账 + .flow.json 的 kit.path/06-通用经验/README.md
 node src/cli.ts lesson suggest --role=builder --path=src/commands/gate.ts --include-kit --json
 # MCP 等价入口：flow_lesson_suggest {include_kit:true, ...}（JSON 第一个 content 块带 includeKit/kit/source）
-node src/cli.ts lesson add --from=docs/engineering/tasks/交付-<任务ID>.md --json
-# lesson add 只收以 `-` 开头的六字段行（触发信号/一句话结论/证据/适用范围/失效条件/复核日期）；
-# 编号列表、缺字段、空值会失败；没有新增写“无新增”
-node src/cli.ts lesson promote --id=L-002 --out=提案.md
+node src/cli.ts lesson add --from=docs/engineering/tasks/交付-<任务ID>.md
+# 默认写操作者库 $FLOW_HOME/experience/ledger.md（OP-xxx）；首次收录才建目录与表头。
+# 操作者收录前扫描绝对路径/Windows 路径/IPv4/邮箱/非本地 URL/长 hex；命中退出 1，
+# 确认内容可公开才加 --allow-unsafe（打印「未脱敏，待复核」）。
+# 只收以 `-` 开头的六字段行（触发信号/一句话结论/证据/适用范围/失效条件/复核日期）；
+# 编号列表、缺字段、空值会失败；没有新增写“无新增”。
+node src/cli.ts lesson add --to=project --from=docs/engineering/tasks/交付-<任务ID>.md
+# 项目经验写项目台账（L-xxx），保持旧行为、不做脱敏扫描
+node src/cli.ts lesson list --source=all --json
+node src/cli.ts lesson promote --id=OP-001 --out=提案.md
+# OP-xxx 读操作者库并标「操作者经验库/跨项目证据」；L-xxx 仍读项目台账
+# FLOW_HOME 必须是绝对路径；为空/相对路径时 lesson/doctor 退出 2 并点名变量。
+# 显式 --ledger 且未给 --to 时按项目台账处理；--to=operator 与 --ledger 同时出现退出 2。
+# 项目台账/操作者库损坏或不可读均按读取/解析错误退出 2；操作者库缺失不是错误（suggest JSON 带 operator 状态）。
 # 派单前：experience 记录为空（candidates/rejected/added 都空、note 空白）时 brief 在 stderr 提醒，
 # 退出码仍 0、任务书照常输出；rejected/added 非空也算查过库
 node src/cli.ts brief --task=<任务包.json>
@@ -119,8 +130,8 @@ node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> --bas
 # MCP flow_check_return：第一个 content 块是 stdout JSON；stderr 有 warning 时第二个块是 warning 原文
 ```
 
-- **主会话每次派单前强制查两库**：项目库 `lesson suggest`；通用库用 `lesson suggest --include-kit`（MCP：`flow_lesson_suggest {include_kit:true}`）查 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表。`--include-kit` 的条目带 `source=project|kit`，两库各取候选后按分数合并（同分项目优先）、`--limit` 在合并后生效；通用库未配置/目录/README 缺失或解析不到条目时 stderr 警告、`--json` 带 `kit.state/reason`，不能静默当“无命中”。默认不带 `--include-kit` 时只看项目库，行为不变。
-- **检索记录写进任务包 `experience.note`**：写明“项目库命中/无命中；通用库命中/无命中”，未选候选写 `experience.rejected` + 理由；两库都无命中也要在派单 prompt 写明。没有检索记录不派单：`brief` 在派单前就会在 stderr 提醒（MCP `flow_brief` 放在第二个 content 块，第一块仍是任务书），`check-return` 在复核时再提醒一次；都是 warning 不是 error。判据由 `src/core/experience.ts` 的 `hasExperienceRecord` 统一提供，两个入口共用同一份，不各写一套。
+- **主会话每次派单前强制查三源**：默认 `lesson suggest` 合并操作者库（`$FLOW_HOME/experience/ledger.md`）与项目台账；加 `--include-kit`（MCP：`flow_lesson_suggest {include_kit:true}`）再查 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表。条目带 `source=operator|project|kit`，三源候选按分数合并（同分 operator → project → kit）、`--limit` 在合并后生效；操作者库缺失不是错误（JSON `operator` 状态），通用库未配置/目录/README 缺失或解析不到条目时 stderr 警告、`--json` 带 `kit.state/reason`，不能静默当“无命中”。默认不带 `--include-kit` 时是操作者 + 项目两源，不是只看项目库。
+- **检索记录写进任务包 `experience.note`**：写明“操作者库命中/无命中；项目库命中/无命中；通用库命中/无命中”，未选候选写 `experience.rejected` + 理由；三源都无命中也要在派单 prompt 写明。没有检索记录不派单：`brief` 在派单前就会在 stderr 提醒（MCP `flow_brief` 放在第二个 content 块，第一块仍是任务书），`check-return` 在复核时再提醒一次；都是 warning 不是 error。判据由 `src/core/experience.ts` 的 `hasExperienceRecord` 统一提供，两个入口共用同一份，不各写一套。
 - **派单 prompt 必须提醒子会话交经验**：回执写采用/未采用/新增；所有新经验进 `## 本次发现` 六字段；通用经验再另写 `docs/engineering/experience/GEN-<任务ID>.md`，不改 `docs/kit`；无新增写“无新增”。
 - **回执 `## 本次发现` 六字段**：六个字段各占一行且以 `-` 开头（`- 字段：值`，中英文冒号均可，值不能为空）；编号列表、缺字段或空值会让 `lesson add` 收录失败。`check-return` 复核时对不合格式的内容只在 stderr 给 warning（提示 `lesson add` 会失败），不改 findings/summary、不改退出码；没有新增写“无新增”，不要空着。
 - `brief` 先渲染 `experience.note` 为 `### 检索记录`，再列 candidates/rejected；没有 candidates 但有 note 时写“未注入候选”，不再只显示“无命中”。

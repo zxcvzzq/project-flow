@@ -6,6 +6,13 @@ import { parseGateReportFact } from '../core/handoff.ts';
 import { RUN_LOG_RELATIVE } from '../core/run-log.ts';
 import { readKitVersion } from '../kit.ts';
 import { loadFlowConfig, type FlowConfig } from '../core/config.ts';
+import {
+  FlowHomeError,
+  operatorExperienceDir,
+  operatorLedgerPath,
+  resolveFlowHome,
+} from '../core/home.ts';
+import { findLedgerDefect, parseLedger } from '../core/lesson.ts';
 import { syncIndex } from './index.ts';
 
 export type DoctorStatus = 'ok' | 'warn' | 'fail';
@@ -23,10 +30,25 @@ export interface DoctorSummary {
   fail: number;
 }
 
+/** 操作者 home / 经验库的只读状态；`--json` 顶层字段。 */
+export interface DoctorHomeStatus {
+  /** FLOW_HOME 解析出的绝对路径。 */
+  path: string;
+  /** `$FLOW_HOME/experience`。 */
+  experienceDir: string;
+  experienceDirExists: boolean;
+  /** `$FLOW_HOME/experience/ledger.md`。 */
+  ledger: string;
+  ledgerExists: boolean;
+  /** 已收录条数；台账缺失时为 0。 */
+  entries: number;
+}
+
 export interface DoctorReport {
   ok: boolean;
   checks: DoctorCheck[];
   summary: DoctorSummary;
+  home: DoctorHomeStatus;
 }
 
 export interface DoctorCheckIndex {
@@ -260,6 +282,104 @@ function checkReviewDir(root: string): DoctorCheck {
   };
 }
 
+/**
+ * D8：操作者 home 与跨项目经验库（只读；库缺失只 warn，不创建目录、不写文件）。
+ * FLOW_HOME 非法由调用方转 DoctorInputError（退出码 2），并给出修法。
+ */
+function checkHome(): { home: DoctorHomeStatus; check: DoctorCheck } {
+  const homePath = resolveFlowHome();
+  const experienceDir = operatorExperienceDir(homePath);
+  const ledger = operatorLedgerPath(homePath);
+  const experienceDirExists = isDirectory(experienceDir);
+
+  let ledgerExists = false;
+  let entries = 0;
+  let check: DoctorCheck;
+
+  if (!existsSync(ledger)) {
+    check = {
+      id: 'D8',
+      status: 'warn',
+      message: experienceDirExists
+        ? '操作者经验目录存在，但经验库未创建（首次 lesson add 时创建）'
+        : '操作者经验库未创建（首次 lesson add 时创建）',
+      path: ledger,
+    };
+  } else if (!isDirectory(ledger)) {
+    try {
+      if (!statSync(ledger).isFile()) {
+        check = {
+          id: 'D8',
+          status: 'warn',
+          message: '操作者经验库不是普通文件',
+          path: ledger,
+        };
+        return {
+          home: { path: homePath, experienceDir, experienceDirExists, ledger, ledgerExists, entries },
+          check,
+        };
+      }
+    } catch {
+      check = {
+        id: 'D8',
+        status: 'warn',
+        message: '操作者经验库存在但无法读取',
+        path: ledger,
+      };
+      return {
+        home: { path: homePath, experienceDir, experienceDirExists, ledger, ledgerExists, entries },
+        check,
+      };
+    }
+
+    ledgerExists = true;
+    let text: string;
+    try {
+      text = readFileSync(ledger, 'utf8');
+    } catch {
+      check = {
+        id: 'D8',
+        status: 'warn',
+        message: '操作者经验库存在但无法读取',
+        path: ledger,
+      };
+      return {
+        home: { path: homePath, experienceDir, experienceDirExists, ledger, ledgerExists, entries },
+        check,
+      };
+    }
+
+    entries = parseLedger(text).length;
+    const defect = findLedgerDefect(text);
+    check =
+      defect === undefined
+        ? {
+            id: 'D8',
+            status: 'ok',
+            message: `操作者经验库存在（${entries} 条）`,
+            path: ledger,
+          }
+        : {
+            id: 'D8',
+            status: 'warn',
+            message: `操作者经验库可能损坏：${defect}（按可解析条目计 ${entries} 条）`,
+            path: ledger,
+          };
+  } else {
+    check = {
+      id: 'D8',
+      status: 'warn',
+      message: '操作者经验库路径是目录，不是文件',
+      path: ledger,
+    };
+  }
+
+  return {
+    home: { path: homePath, experienceDir, experienceDirExists, ledger, ledgerExists, entries },
+    check,
+  };
+}
+
 function checkIndexDrift(root: string, spec: DoctorCheckIndex): DoctorCheck {
   const indexDir = resolve(root, spec.dir);
   const filePath = resolve(root, spec.file);
@@ -432,11 +552,23 @@ export function doctor(options: DoctorOptions): DoctorReport {
 
   const { config, check: configCheck } = checkConfig(root);
   const configPath = join(root, '.flow.json');
+  let homeCheck: ReturnType<typeof checkHome>;
+  try {
+    homeCheck = checkHome();
+  } catch (error) {
+    if (error instanceof FlowHomeError) {
+      throw new DoctorInputError(`FLOW_HOME 不可用：${error.message}`, {
+        hint: error.hint,
+      });
+    }
+    throw error;
+  }
   const checks: DoctorCheck[] = [
     configCheck,
     ...checkKit(config, root, configPath),
     checkRequiredDirs(root, options.fix === true),
     checkReviewDir(root),
+    homeCheck.check,
   ];
   const gateFreshness = checkGateFreshness(root);
   if (gateFreshness !== null) checks.push(gateFreshness);
@@ -445,7 +577,7 @@ export function doctor(options: DoctorOptions): DoctorReport {
   }
 
   const summary = summarize(checks);
-  return { ok: summary.fail === 0, checks, summary };
+  return { ok: summary.fail === 0, checks, summary, home: homeCheck.home };
 }
 
 /** 人类可读输出；与 `--json` 使用同一份 checks/summary。 */
