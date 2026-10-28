@@ -47,11 +47,24 @@ node src/cli.ts audit score
    - 逐条判据结论
    - 验证证据（命令 + 退出码 + 关键输出）
    - 未验证
+   - `## 自决记录`（子会话中途的自主判断）与 `## 需要人工复核`（需要人拍板的点）：自由文本，没有内容写“无/无新增”；缺节或空节时 `check-return` 只给 stderr warning，旧回执仍可用
    - 本次发现（没有写“无”；有新增按六字段 `- 字段：值` 写，否则 `lesson add` 收录失败）
 5. `auto next` 跑 `check-return`；CR-12 有实际 diff 时加 `--base`。
 6. 回执通过后跑 `gate`（人工确认）；失败先修，不跳过。
 7. 证据用 `evidence add` 归位；不猜主题。
-8. 交接用 `handoff`；判断与下一步留给人。
+8. 交接用 `handoff`；Markdown 汇总「交付记录自决与待复核」（只展开至少一节有内容的记录，旧记录只在节尾汇总条数）；判断与下一步留给人。
+
+## 变更批次复核包
+
+```bash
+node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]
+```
+
+- 读 `<dir>/docs/engineering/tasks/<ID>.task.json` 与 `交付-<ID>.md`，聚合成人读的复核包：批次信息（`as_of` = git HEAD 或 `unknown`）、逐任务「一句话结果 / 自决记录 / 需要人工复核 / 未验证」、最近闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 `current|stale|unknown`），最后只留 `## 建议下一步（待人工判断）` 标题。
+- **不编造判断**：复核包不写“通过/不通过”、不给下一步建议、不写当前时间；同输入逐字一致。是否接受任务、下一步做什么仍由人决定。
+- 缺任务包或回执、ID 非法（只允许字母/数字/下划线/短横线）→ 退出 2 并点名；默认只写 stdout，`--out` 才写文件（覆盖需 `--force`）；`--json` 契约见 `flow help`。
+- gate 事实的“过期/无法判断”不能当成当前通过；先重跑 gate 再看复核包。
+- v1 只在终端跑（不新增 MCP 工具）；**阶段/phase 状态机、push guard、autonomy 都未实现**，不要声称已有。
 
 ## 角色
 
@@ -96,6 +109,7 @@ node src/cli.ts audit score
 npm run check
 node src/cli.ts auto status --json
 node src/cli.ts auto next --json
+node src/cli.ts review --tasks=<ID[,ID]> --json   # 变更批次复核包（只读；建议下一步留白）
 node src/cli.ts auto next --json --yes   # 仅当已确认要跑 gate
 node src/cli.ts auto run --json --yes --max-steps=10
 ```

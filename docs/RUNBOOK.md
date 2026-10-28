@@ -148,6 +148,23 @@ node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> --bas
 - `check-package.py`/`check-doc-system.py`/`check-template-sync.py` 是启动包/目标项目工具；本仓库 `npm run docs:check` 只校验快照与版本。
 - ADR、事故复盘、接口契约、失败尝试、问题记录、项目知识条目由项目自行维护。
 
+## 6.7 变更批次复核包
+
+```bash
+# 一批任务（逗号分隔）：读 docs/engineering/tasks/<ID>.task.json 与 交付-<ID>.md
+node src/cli.ts review --tasks=OPHOME-01,EXP-MCP-01
+node src/cli.ts review --tasks=OPHOME-01 --out=复核包.md            # 写文件；已存在需 --force
+node src/cli.ts review --tasks=OPHOME-01,EXP-MCP-01 --json         # 机器读
+node src/cli.ts review --tasks=OPHOME-01 --json --out=复核包.md    # JSON 走 stdout、Markdown 写文件
+```
+
+- 输出固定：批次信息（`as_of` = 当前 git HEAD 短 SHA 或 `unknown`）→ 逐任务「一句话结果 / 自决记录 / 需要人工复核 / 未验证」→ 闸门事实（`ok/head/ranAt`，以及对当前 HEAD 的 `current|stale|unknown`）→ `## 建议下一步（待人工判断）` 留白。
+- 复核包只陈述事实：不写“通过/不通过”、不给下一步建议、不写当前时间（同输入逐字一致）。
+- 闸门事实可能是“当前 / 过期 / 无法判断”；**过期报告不能当当前通过**，先重跑 gate 再看。
+- 缺任务包或回执、ID 非法（只允许字母/数字/下划线/短横线，防路径穿越）→ 退出 2 并点名路径；不要靠 `--force` 掩盖读不到的输入。
+- 回执两节：`## 自决记录` 写子会话中途的自主判断，`## 需要人工复核` 写需要人拍板的点；没有内容写“无/无新增”。`check-return` 对缺节/空节只给 stderr warning；`handoff` 的 Markdown 会追加「交付记录自决与待复核」：只展开至少一节有内容的交付记录（缺节写“未提供”），两节都缺/空的旧记录只在节尾汇总「另有 N 份…已省略」；`--json` 契约不变。
+- 复核包是给人看的输入，不是审查结论：审查结论仍按 `ACCEPTED / CHANGES_REQUESTED / BLOCKED` 另写。
+
 ## 7. 测试与覆盖率
 
 ```bash

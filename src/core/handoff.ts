@@ -6,6 +6,8 @@
  */
 
 import { parseFrontMatter } from './frontmatter.ts';
+import { firstSubstantiveLine } from './receipt.ts';
+import type { ReviewSectionFact } from './receipt.ts';
 import { findSection, hasSubstantiveContent, splitSections } from './sections.ts';
 
 /** `.flow.json` 读不到时两处都写这个值；不失败、不猜。 */
@@ -65,6 +67,27 @@ export interface HandoffUnverifiedItem {
   firstLine: string;
 }
 
+/** 交付记录里「## 自决记录」「## 需要人工复核」两节的事实（只进 Markdown，不进 JSON）。 */
+export interface HandoffReviewFileFact {
+  file: string;
+  selfDecisions: ReviewSectionFact;
+  reviewItems: ReviewSectionFact;
+}
+
+/**
+ * 交接 Markdown 用的两节汇总：只保留至少一节为 present 的交付记录；
+ * 两节都缺失/为空的旧记录计入 `skipped`，在节尾一行汇总，避免把旧回执全铺开。
+ */
+export interface HandoffReviewSummary {
+  files: readonly HandoffReviewFileFact[];
+  skipped: number;
+}
+
+/** 至少一节写了实质内容（或显式“无”）才值得在交接里展开。 */
+export function hasReviewSectionContent(item: HandoffReviewFileFact): boolean {
+  return item.selfDecisions.state === 'present' || item.reviewItems.state === 'present';
+}
+
 export interface HandoffFacts {
   /** 项目根绝对路径。 */
   dir: string;
@@ -76,20 +99,6 @@ export interface HandoffFacts {
   config: HandoffConfigFact;
   gate: HandoffGateFact;
   unverified: HandoffUnverifiedItem[];
-}
-
-function firstSubstantiveLine(content: string): string | undefined {
-  for (const raw of content.split(/\r?\n/)) {
-    let line = raw.trim();
-    if (line === '') continue;
-    if (/^#{1,6}\s/.test(line)) continue;
-    line = line.replace(/^[-*+]\s+/, '').trim();
-    line = line.replace(/^\d+[.)]\s+/, '').trim();
-    if (line === '') continue;
-    // 复用 sections 的占位判定：单行交给 hasSubstantiveContent，避免两套“无”清单。
-    if (hasSubstantiveContent(line)) return line;
-  }
-  return undefined;
 }
 
 /**
@@ -260,11 +269,40 @@ function renderUnverifiedLines(items: readonly HandoffUnverifiedItem[]): string[
   return items.map((item) => `- ${item.file}：${item.firstLine}`);
 }
 
+/** 两节之一：有内容逐条列出，显式“无”写“无”，空节/缺节如实写。 */
+function renderReviewFactLines(label: string, fact: ReviewSectionFact): string[] {
+  if (fact.state === 'missing') return [`  - ${label}：未提供`];
+  if (fact.noChange) return [`  - ${label}：无`];
+  if (fact.items.length === 0) return [`  - ${label}：（空）`];
+  return [`  - ${label}：`, ...fact.items.map((item) => `    - ${item}`)];
+}
+
+/** `## 交付记录自决与待复核` 的正文；不编造，缺节写“未提供”。 */
+function renderReviewSectionLines(review: HandoffReviewSummary): string[] {
+  const lines: string[] = [];
+  for (const item of review.files) {
+    lines.push(`- ${item.file}`);
+    lines.push(...renderReviewFactLines('自决记录', item.selfDecisions));
+    lines.push(...renderReviewFactLines('需要人工复核', item.reviewItems));
+  }
+  if (lines.length === 0 && review.skipped === 0) return ['- 无交付记录'];
+  if (review.skipped > 0) {
+    lines.push(`- 另有 ${review.skipped} 份旧交付记录未提供两节，已省略`);
+  }
+  return lines;
+}
+
 /**
  * 渲染交接 Markdown：front matter + 事实各节 + 两个留空标题。
  * 固定格式、不含当前时间；同一事实输入逐字一致。
+ *
+ * `review` 只影响 Markdown（`## 交付记录自决与待复核`），不进入 `HandoffFacts`，
+ * 因此 `handoff --json` 的契约与退出码保持不变。
  */
-export function renderHandoffMarkdown(facts: HandoffFacts): string {
+export function renderHandoffMarkdown(
+  facts: HandoffFacts,
+  review: HandoffReviewSummary = { files: [], skipped: 0 },
+): string {
   const lines = [
     '---',
     'title: 任务交接',
@@ -296,6 +334,10 @@ export function renderHandoffMarkdown(facts: HandoffFacts): string {
     '## 未验证项',
     '',
     ...renderUnverifiedLines(facts.unverified),
+    '',
+    '## 交付记录自决与待复核',
+    '',
+    ...renderReviewSectionLines(review),
     '',
     '## 判断（留空）',
     '',

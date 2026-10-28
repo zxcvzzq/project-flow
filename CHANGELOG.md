@@ -2,6 +2,14 @@
 
 ## 未发布
 
+- **变更批次复核包与回执自决/人工复核节（REVIEW-01）**：
+  - 回执新增固定两节 `## 自决记录` / `## 需要人工复核`：`check-return` 对缺节或空节各追加一条 stderr warning（内容“无/无新增…”算已回答，不警告）；warning 不是 finding，不改 `findings`/`summary`/退出码，旧回执继续可用。
+  - 两节解析收敛在 `src/core/receipt.ts`（`extractReviewSections` / `parseReviewSections`：`missing/empty/present` 三态 + 节原文 + 实质条目，“无/无新增”复用既有“显式无”判据）；`check-return`、`handoff`、`review` 三个入口共用同一份，不各写一套。顺手把“节内第一条实质行”也收敛到同一模块（handoff 原先私有实现删除）。
+  - 新增 `flow review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]`「变更批次复核包」：批次信息（`as_of` = 当前 git HEAD 或 `unknown`）、逐任务「一句话结果 / 自决记录 / 需要人工复核 / 未验证」、聚合闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 `current|stale|unknown`，复用 `parseGateReportFact` 与同一工作区哈希口径）、最后只留 `## 建议下一步（待人工判断）`。缺任务包/回执或 ID 非法（只允许字母/数字/下划线/短横线，防路径穿越）→ 退出 2 并点名；默认只写 stdout，`--out` 才写文件（覆盖需 `--force`）；`--json` 与 `--out` 可同用（JSON 走 stdout、Markdown 写文件）；不编造判断、不写当前时间（同输入逐字一致）。
+  - `handoff` 的 Markdown 输出追加「交付记录自决与待复核」：扫 `交付-*.md` 两节，只展开至少一节为 present 的交付记录（有节逐条列出、显式“无”写“无”、空节写“（空）”、缺节写“未提供”）；两节都缺/空的旧记录不展开，节尾汇总「另有 N 份旧交付记录未提供两节，已省略」；没有交付记录写“无交付记录”。`--json` 契约、现有字段与退出码不变。
+  - 文档同步 README / DESIGN §5.3/§5.8/§5.11/§6.3 / RUNBOOK §6.7 / AGENTS / SKILL 0.7.0 / CHANGELOG；**未实现** phase 状态机、push guard、autonomy、阶段总结，不要声称已有。
+  - 测试 465 条（新增 review 聚合/确定性/JSON 契约/输入错误、check-return 两节 warning 正反例、handoff 追加、help 用例；MCP/e2e/任务包夹具补齐两节）；未新增运行时依赖，未改 `docs/kit`、`.flow.json`、`package.json`、gate/auto/lesson 命令。
+
 - **操作者 home 与三源经验库（OPHOME-01）**：
   - 新增 `FLOW_HOME` 解析（`src/core/home.ts`，纯函数、可注入 env/homedir）：显式 `FLOW_HOME` 优先并支持开头 `~` 展开；未设置时用 `~/.project-flow`；空值/相对路径退出 2 并点名变量；解析阶段不建目录、不写文件。
   - 新增操作者经验库 `$FLOW_HOME/experience/ledger.md`（`OP-001` 起），由 `lesson add` 首次收录时创建目录与表头；沿用现有文件锁与原子写，重复内容哈希退出 1。

@@ -1,0 +1,163 @@
+{
+  "id": "REVIEW-01",
+  "title": "变更批次复核包与自决/人工复核节",
+  "role": "builder",
+  "objective": "给回执增加固定的「## 自决记录」「## 需要人工复核」两节；check-return 对缺失/空节给非阻断 warning；新增 flow review --tasks=<id,...>，把一批任务的回执聚合成人读的「变更批次复核包」（自决、待人工决定、未验证、当前 gate 事实、建议下一步留白）；handoff 追加本任务的自决与待复核。不引入 phase 状态机、不做推送/AUTO/文档系统。",
+  "non_goals": [
+    "不实现 phase/phases.json/阶段关闭/ready 集合",
+    "不实现 push guard、autonomy、检查策略引擎",
+    "不改 docs/kit/**、package.json、.flow.json",
+    "不新增 MCP 工具（v1 由主会话在终端跑 flow review）",
+    "不生成阶段总结（等稳定阶段边界）",
+    "不把缺失节升级为 check-return error（旧回执必须继续可用）"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/review.ts",
+    "src/core/review.ts",
+    "src/commands/check-return.ts",
+    "src/core/receipt.ts",
+    "src/commands/handoff.ts",
+    "src/core/handoff.ts",
+    "tests/review.test.ts",
+    "tests/check-return.test.ts",
+    "tests/check-return-core.test.ts",
+    "tests/handoff.test.ts",
+    "tests/json-contract.test.ts",
+    "tests/cli.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "AGENTS.md",
+    "skills/project-flow/SKILL.md",
+    "CHANGELOG.md",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/REVIEW-01.task.json",
+    "docs/engineering/tasks/任务书-REVIEW-01.md",
+    "docs/engineering/tasks/交付-REVIEW-01.md",
+    "tests/mcp-server.test.ts",
+    "tests/check-return-diff.test.ts",
+    "tests/e2e-flow.test.ts",
+    "tests/experience.test.ts",
+    "tests/task-package.test.ts",
+    "tests/brief.test.ts",
+    "tests/fixtures/**"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "package.json",
+    ".flow.json",
+    "src/commands/gate.ts",
+    "src/commands/auto.ts",
+    "src/commands/lesson.ts",
+    "docs/engineering/plan/**",
+    "docs/design/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/**"
+  ],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "R1",
+      "statement": "check-return 对回执缺 ## 自决记录 或 ## 需要人工复核 给 stderr warning（空节也给 warning）；内容为“无/无新增…”时通过；warning 不改变 findings/summary/退出码；旧回执仍然 exit 0/1 语义不变，并在测试里锁住正反例。"
+    },
+    {
+      "id": "R2",
+      "statement": "回执解析能取出两节原文（复用现有 section 解析），单个任务的结果包含 id、receiptPath、selfDecisions、reviewItems、unverified；两节按自由文本处理，不强制表格；缺节与空节状态可区分。"
+    },
+    {
+      "id": "R3",
+      "statement": "flow review --tasks=<ID[,ID]> [--dir] [--out] [--force] [--json] 读取 <dir>/docs/engineering/tasks/<ID>.task.json 与 交付-<ID>.md：输出批次信息（as_of=当前 HEAD 或 unknown）、逐任务的自决/待复核/未验证/一句话结果、聚合 gate 事实（ok/head/ranAt 与对当前 HEAD 的 current|stale|unknown），以及“建议下一步（待人工判断）”；不编造判断，不写文件除非 --out；相同输入逐字一致（不写当前时间）；缺任务包/回执 exit 2 并点名。"
+    },
+    {
+      "id": "R4",
+      "statement": "flow review --json 契约：schemaVersion=1、ok、asOf、tasks[]（上述字段）、gate{state,head,ranAt,ok}；--out 覆盖需 --force；--json 与 --out 可同时用（JSON 走 stdout，Markdown 写文件）；退出码 0 成功 / 2 输入读取错误。"
+    },
+    {
+      "id": "R5",
+      "statement": "handoff 的 Markdown 输出追加「交付记录自决与待复核」：只展开至少一节有内容的交付记录，两节都缺/空的旧记录跳过并在节尾汇总条数；单条记录一节有内容、另一节缺失时仍写“未提供”；handoff 的 --json 契约、现有字段与退出码保持不变。"
+    },
+    {
+      "id": "R6",
+      "statement": "文档同步：AGENTS/skill 写清回执两节与“变更批次复核包”的用法；RUNBOOK 给出 flow review 示例；README 命令表、DESIGN §5/§6、CHANGELOG 未发布同步；不声称 stage/phase 已实现。"
+    },
+    {
+      "id": "R7",
+      "statement": "测试覆盖：缺节/空节 warning、无/无新增通过、旧回执回归、两任务聚合、缺回执 exit 2、gate current/stale/unknown、确定性输出、JSON 契约、handoff 追加；npm run check 全绿；不新增依赖、不改 docs/kit。"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "docs/design/协作模型-v1-2026-10-28.md",
+      "section": "v0.3 决策更新"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "src/core/receipt.ts"
+    },
+    {
+      "path": "src/commands/handoff.ts"
+    },
+    {
+      "path": "src/core/handoff.ts"
+    },
+    {
+      "path": "src/core/gate.ts"
+    },
+    {
+      "path": "docs/kit/01-模板/交付记录.md"
+    }
+  ],
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "max_words": 1800
+  },
+  "experience": {
+    "note": "操作者库 1 条（OP-001）但本任务无命中；项目库命中 L-001、L-002；通用库命中 LESSON-GEN-003。",
+    "candidates": [
+      {
+        "id": "L-002",
+        "hit": "project；path=src/commands/check-return.ts；tag=回执",
+        "rule": "跨入口共享判据收敛为同一纯函数，非阻断 warning 与下游格式提醒复用同一口径，并用正反用例锁住会红/不会红",
+        "why": "两节缺失 warning 与 flow review 的“缺节/空节”判定必须一致，不能各写一份",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      },
+      {
+        "id": "L-001",
+        "hit": "project；path=src/commands/check-return.ts",
+        "rule": "跨入口复用判定时先加同一输入跑多个入口的一致性测试，再抽共享纯函数",
+        "why": "check-return、handoff、flow review 都会读两节，三处结果必须一致",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      },
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "kit/06-通用经验；tag=复核",
+        "rule": "验证结果要独立复核，不能只信成功输出",
+        "why": "复核包的 gate 事实必须标 current/stale/unknown，不能把一次通过写成当前通过",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ]
+  },
+  "plan_version": 1
+}

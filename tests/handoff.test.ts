@@ -269,8 +269,13 @@ test('J2 未验证项：只列有实质内容的交付记录，写“无”的�
   assert.match(human.stdout, /## 未验证项/);
   assert.ok(human.stdout.includes('- 交付-A.md：其他环境未验证：仅 macOS。'));
   assert.ok(human.stdout.includes('- 交付-D.md：无 front matter 也扫描。'));
+  // 只断言“未验证项”节的内容；新追加的「交付记录自决与待复核」会列文件名，不是未验证项。
+  const unverifiedSection = human.stdout.slice(
+    human.stdout.indexOf('## 未验证项'),
+    human.stdout.indexOf('## 交付记录自决与待复核'),
+  );
   for (const absent of ['交付-B', '交付-C', '交付-空', '笔记']) {
-    assert.equal(human.stdout.includes(absent), false, `不应列出 ${absent}`);
+    assert.equal(unverifiedSection.includes(absent), false, `不应在未验证项里列出 ${absent}`);
   }
 });
 
@@ -625,4 +630,109 @@ test('帮助文本包含 handoff 用法', () => {
   assert.equal(result.status, 0);
   assert.match(result.stdout, /flow handoff \[--dir=<项目目录>\]/);
   assert.match(result.stdout, /交接/);
+});
+
+test('P0H-9 追加交付记录自决与待复核：有节逐条列出，缺节/空节如实写，--json 不变', () => {
+  const dir = makeRepo();
+  writeTask(
+    dir,
+    '交付-A.md',
+    [
+      '---',
+      'title: 交付 A',
+      'doc_type: record',
+      'status: READY_FOR_REVIEW',
+      '---',
+      '',
+      '# 交付 A',
+      '',
+      '## 一句话结果',
+      '',
+      '一句话 A。',
+      '',
+      '## 自决记录',
+      '',
+      '- 自决：先按契约做完，中途不提问。',
+      '- 自决：测试缺夹具时自建临时目录。',
+      '',
+      '## 未验证',
+      '',
+      '无。',
+      '',
+    ].join('\n'),
+  );
+  // 缺「需要人工复核」节；「自决记录」只有子标题 → 空节。至少一节 present，所以仍列出。
+  writeTask(
+    dir,
+    '交付-B.md',
+    [
+      '---',
+      'title: 交付 B',
+      '---',
+      '',
+      '# 交付 B',
+      '',
+      '## 自决记录',
+      '',
+      '### 说明',
+      '',
+      '## 需要人工复核',
+      '',
+      '无。',
+      '',
+    ].join('\n'),
+  );
+
+  // 两节都缺失的旧交付记录：不在正文展开，只在节尾汇总条数。
+  writeTask(
+    dir,
+    '交付-C.md',
+    ['---', 'title: 交付 C（旧格式）', '---', '', '# 交付 C', '', '## 未验证', '', '无。', ''].join('\n'),
+  );
+
+  const human = handoff(['--dir', dir]);
+  assert.equal(human.status, 0);
+  assert.match(human.stdout, /## 交付记录自决与待复核/);
+  assert.doesNotMatch(human.stdout, /## 本任务自决与待复核/);
+  assert.ok(human.stdout.includes('- 交付-A.md'));
+  assert.ok(human.stdout.includes('  - 自决记录：'));
+  assert.ok(human.stdout.includes('    - 自决：先按契约做完，中途不提问。'));
+  assert.ok(human.stdout.includes('  - 需要人工复核：未提供'));
+  assert.ok(human.stdout.includes('- 交付-B.md'));
+  assert.ok(human.stdout.includes('  - 自决记录：（空）'));
+  assert.ok(human.stdout.includes('  - 需要人工复核：无'));
+  // 两节都缺失的旧记录不展开，只留一行汇总。
+  assert.equal(human.stdout.includes('交付-C'), false, '两节都缺失的旧交付记录不应展开');
+  assert.ok(human.stdout.includes('- 另有 1 份旧交付记录未提供两节，已省略'));
+  // 仍不写判断与下一步：两个标题在节尾留空。
+  assert.match(human.stdout, /## 判断（留空）\n\n## 下一步（留空）\n$/);
+
+  // --json 契约不变：没有新增字段，两节事实只进 Markdown。
+  const json = handoff(['--dir', dir, '--json']);
+  assert.equal(json.status, 0);
+  const facts = JSON.parse(json.stdout) as Record<string, unknown>;
+  assert.deepEqual(
+    Object.keys(facts).sort(),
+    [
+      'branch',
+      'config',
+      'dir',
+      'dirtyCount',
+      'gate',
+      'head',
+      'lastCommit',
+      'origin',
+      'schemaVersion',
+      'unverified',
+    ],
+  );
+  assert.equal(facts.schemaVersion, 1);
+});
+
+test('P0H-10 无交付记录：交付记录自决与待复核写“无交付记录”，不编造', () => {
+  const dir = makeRepo();
+  const human = handoff(['--dir', dir]);
+  assert.equal(human.status, 0);
+  assert.match(human.stdout, /## 交付记录自决与待复核\n\n- 无交付记录\n/);
+  assert.match(human.stdout, /## 判断（留空）/);
 });

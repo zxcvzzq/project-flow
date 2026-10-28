@@ -16,8 +16,14 @@ import {
 } from '../core/experience.ts';
 import { FrontMatterError } from '../core/frontmatter.ts';
 import { normalizePath } from '../core/glob.ts';
-import { findReceiptSection, parseReceipt } from '../core/receipt.ts';
-import type { Receipt } from '../core/receipt.ts';
+import {
+  REVIEW_ITEM_KEYWORD,
+  SELF_DECISION_KEYWORD,
+  extractReviewSections,
+  findReceiptSection,
+  parseReceipt,
+} from '../core/receipt.ts';
+import type { Receipt, ReviewSectionFact } from '../core/receipt.ts';
 import { checkAll } from '../core/rules.ts';
 import type { FileFact } from '../core/rules.ts';
 import { TaskPackageError, parseTaskPackageJson } from '../core/task-package.ts';
@@ -350,6 +356,26 @@ const DISCOVERY_FORMAT_WARNING =
   '警告：## 本次发现 不是六字段经验格式（触发信号/一句话结论/证据/适用范围/失效条件/复核日期）；lesson add 会失败。按「- 字段：值」每个字段一行改写；没有新增写“无新增”。';
 
 /**
+ * 回执缺「## 自决记录」/「## 需要人工复核」或该节为空时提醒。
+ *
+ * 判据在 `src/core/receipt.ts` 的 `extractReviewSections` 收敛，`review` / `handoff`
+ * 共用同一份；“无/无新增…”算已回答（present），不警告。旧回执仍然可用：
+ * 这里只追加 stderr warning，不改 findings/summary 与退出码，也不新增 CR 规则。
+ */
+function reviewSectionWarning(fact: ReviewSectionFact, keyword: string): string | undefined {
+  if (fact.state === 'present') return undefined;
+  const detail =
+    fact.state === 'missing'
+      ? `缺少「## ${keyword}」节（缺节）`
+      : `「## ${keyword}」节为空（空节）`;
+  const hint =
+    keyword === SELF_DECISION_KEYWORD
+      ? '子会话把中途的自主判断写进该节'
+      : '把需要人拍板的点写进该节';
+  return `警告：回执${detail}；${hint}，没有内容就写“无/无新增”。只是提示，不算 finding、不改 findings/summary/退出码。`;
+}
+
+/**
  * 读取任务包与回执、执行 10 条检查。
  * 退出码映射留给 CLI：0 无 error / 1 有 error / 2 输入问题（本函数抛错）。
  */
@@ -418,6 +444,16 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
     missingDiscoveryFields(discovery.content).length > 0
   ) {
     warnings.push(DISCOVERY_FORMAT_WARNING);
+  }
+
+  // 回执两节（自决记录 / 需要人工复核）缺失或为空：只给 warning，旧回执继续可用。
+  const review = extractReviewSections(receipt.sections);
+  for (const [fact, keyword] of [
+    [review.selfDecisions, SELF_DECISION_KEYWORD],
+    [review.reviewItems, REVIEW_ITEM_KEYWORD],
+  ] as const) {
+    const warning = reviewSectionWarning(fact, keyword);
+    if (warning !== undefined) warnings.push(warning);
   }
 
   const findings = checkAll({

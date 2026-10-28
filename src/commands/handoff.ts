@@ -28,6 +28,7 @@ import {
 import { RUN_LOG_RELATIVE } from '../core/run-log.ts';
 import {
   CONFIG_UNKNOWN,
+  hasReviewSectionContent,
   parseGateReportFact,
   renderHandoffMarkdown,
   scanUnverifiedText,
@@ -36,8 +37,10 @@ import type {
   HandoffFacts,
   HandoffGateComparison,
   HandoffGateFact,
+  HandoffReviewFileFact,
   HandoffUnverifiedItem,
 } from '../core/handoff.ts';
+import { parseReviewSections } from '../core/receipt.ts';
 
 export class HandoffInputError extends Error {
   readonly hint: string;
@@ -119,14 +122,21 @@ function readGateFact(path: string, current: HandoffGateComparison): HandoffGate
   return parseGateReportFact(text, path, current);
 }
 
-function scanUnverifiedItems(dir: string): HandoffUnverifiedItem[] {
+interface DeliveryRecordScan {
+  unverified: HandoffUnverifiedItem[];
+  /** 两节事实只用于 Markdown（`## 交付记录自决与待复核`），不进 JSON。 */
+  reviews: HandoffReviewFileFact[];
+}
+
+/** 扫一遍 `交付-*.md`：未验证项与回执两节各取所需，文件只读一次。 */
+function scanDeliveryRecords(dir: string): DeliveryRecordScan {
   const tasksDir = join(dir, 'docs', 'engineering', 'tasks');
   let names: string[];
   try {
     names = readdirSync(tasksDir);
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
-    if (code === 'ENOENT' || code === 'ENOTDIR') return [];
+    if (code === 'ENOENT' || code === 'ENOTDIR') return { unverified: [], reviews: [] };
     throw new HandoffInputError(
       '无法读取任务目录。',
       '确认 <项目>/docs/engineering/tasks 可读后重试。',
@@ -134,7 +144,8 @@ function scanUnverifiedItems(dir: string): HandoffUnverifiedItem[] {
     );
   }
 
-  const items: HandoffUnverifiedItem[] = [];
+  const unverified: HandoffUnverifiedItem[] = [];
+  const reviews: HandoffReviewFileFact[] = [];
   for (const file of names.filter((name) => /^交付-.*\.md$/.test(name)).sort()) {
     const fullPath = join(tasksDir, file);
     let stats: Stats;
@@ -160,9 +171,15 @@ function scanUnverifiedItems(dir: string): HandoffUnverifiedItem[] {
       );
     }
     const scanned = scanUnverifiedText(text);
-    if (scanned !== undefined) items.push({ file, firstLine: scanned.firstLine });
+    if (scanned !== undefined) unverified.push({ file, firstLine: scanned.firstLine });
+    const sections = parseReviewSections(text);
+    reviews.push({
+      file,
+      selfDecisions: sections.selfDecisions,
+      reviewItems: sections.reviewItems,
+    });
   }
-  return items;
+  return { unverified, reviews };
 }
 
 function writeHandoffFile(absolutePath: string, markdown: string, force: boolean): void {
@@ -352,7 +369,7 @@ export function generateHandoff(options: HandoffOptions): HandoffResult {
     head: headFull,
     worktreeHash: currentWorktree.hash,
   });
-  const unverified = scanUnverifiedItems(dir);
+  const delivery = scanDeliveryRecords(dir);
 
   const facts: HandoffFacts = {
     dir,
@@ -363,9 +380,13 @@ export function generateHandoff(options: HandoffOptions): HandoffResult {
     origin: { present: originPresent, upstream, ahead, behind },
     config: { project, kitVersion },
     gate,
-    unverified,
+    unverified: delivery.unverified,
   };
-  const markdown = renderHandoffMarkdown(facts);
+  const reviewFiles = delivery.reviews.filter(hasReviewSectionContent);
+  const markdown = renderHandoffMarkdown(facts, {
+    files: reviewFiles,
+    skipped: delivery.reviews.length - reviewFiles.length,
+  });
 
   if (options.outPath === undefined) return { facts, markdown };
 

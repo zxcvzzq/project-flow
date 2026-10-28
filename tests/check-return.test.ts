@@ -614,3 +614,96 @@ test('E5 本次发现：缺字段/空值 warning；六字段齐全/无新增不 
     assert.doesNotMatch(result.stdout, /^\[(error|warning)\]/m, item.name);
   }
 });
+
+/** 用好夹具回执替换「自决记录 / 需要人工复核」两节；null = 整节缺失，'' = 空节。 */
+function receiptWithReview(self: string | null, review: string | null): string {
+  const start = GOOD_RECEIPT_TEXT.indexOf('## 自决记录');
+  const end = GOOD_RECEIPT_TEXT.indexOf('## 本次发现');
+  assert.ok(start >= 0 && end > start, '好夹具回执必须同时包含自决记录与本次发现');
+  const block = [
+    self === null ? '' : `## 自决记录\n\n${self}\n\n`,
+    review === null ? '' : `## 需要人工复核\n\n${review}\n\n`,
+  ].join('');
+  return `${GOOD_RECEIPT_TEXT.slice(0, start)}${block}${GOOD_RECEIPT_TEXT.slice(end)}`;
+}
+
+/** 带检索记录的临时任务包 + 指定两节的回执；隔离其他 warning 的影响。 */
+function runWithReview(
+  self: string | null,
+  review: string | null,
+  extra: string[] = [],
+): RunResult {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-review-'));
+  const receipt = join(dir, 'receipt.md');
+  writeFileSync(receipt, receiptWithReview(self, review), 'utf8');
+  const task = tempTask({ experience: { note: '项目库无命中；通用库无命中（夹具）' } });
+  return run(['check-return', `--task=${task}`, `--receipt=${receipt}`, ...extra]);
+}
+
+test('E6 回执缺两节/空节：stderr warning，退出码与 findings/summary 不变', () => {
+  const bothMissing = runWithReview(null, null);
+  assert.equal(bothMissing.status, 0, bothMissing.stdout + bothMissing.stderr);
+  assert.match(bothMissing.stderr, /缺少「## 自决记录」节（缺节）/);
+  assert.match(bothMissing.stderr, /缺少「## 需要人工复核」节（缺节）/);
+  assert.doesNotMatch(bothMissing.stderr, /为空（空节）/);
+  // warning 不是 finding：stdout 的汇总与明细都不变。
+  assert.match(bothMissing.stdout, /errors=0 warnings=0/);
+  assert.doesNotMatch(bothMissing.stdout, /^\[(error|warning)\]/m);
+
+  // 空节：有标题但没内容（子标题不算内容）。
+  const empty = runWithReview('', '### 只有子标题\n');
+  assert.equal(empty.status, 0, empty.stdout + empty.stderr);
+  assert.match(empty.stderr, /「## 自决记录」节为空（空节）/);
+  assert.match(empty.stderr, /「## 需要人工复核」节为空（空节）/);
+
+  // 只缺一节：只警告缺的那节；另一节写“无新增”算已回答。
+  const partial = runWithReview(null, '无新增。');
+  assert.equal(partial.status, 0);
+  assert.match(partial.stderr, /缺少「## 自决记录」/);
+  assert.doesNotMatch(partial.stderr, /## 需要人工复核/);
+
+  // 旧回执仍然可用：exit 1 语义不变（bad-04 只命中 CR-05），只多一条 warning。
+  const legacyBad = run(fixtureArgs('bad-04'));
+  assert.equal(legacyBad.status, 1);
+  assert.match(legacyBad.stdout, /CR-05/);
+  assert.match(legacyBad.stdout, /errors=1/);
+  assert.match(legacyBad.stderr, /缺少「## 自决记录」节（缺节）/);
+  assert.match(legacyBad.stderr, /缺少「## 需要人工复核」节（缺节）/);
+});
+
+test('E7 两节“无/无新增”或自由文本通过；不强制表格', () => {
+  const noChange = runWithReview('无。', '无新增。');
+  assert.equal(noChange.status, 0, noChange.stdout + noChange.stderr);
+  assert.doesNotMatch(noChange.stderr, /自决记录|需要人工复核/);
+  assert.match(noChange.stdout, /errors=0 warnings=0/);
+
+  const freeText = runWithReview(
+    '- 自决 1：先按任务包契约做，不中途提问。\n- 自决 2：测试缺夹具时自建临时目录。\n\n补充段落：不强制表格。',
+    '| 项 | 说明 |\n|---|---|\n| 命名 | 需要人确认 |',
+  );
+  assert.equal(freeText.status, 0, freeText.stdout + freeText.stderr);
+  assert.doesNotMatch(freeText.stderr, /自决记录|需要人工复核/);
+  assert.doesNotMatch(freeText.stdout, /^\[(error|warning)\]/m);
+});
+
+test('E8 两节 warning 只在 stderr：--json 的 findings/summary 与顶层字段不变', () => {
+  const missing = runWithReview(null, null, ['--json']);
+  assert.equal(missing.status, 0, missing.stdout + missing.stderr);
+  const data = JSON.parse(missing.stdout) as {
+    schemaVersion: number;
+    ok: boolean;
+    summary: { errors: number; warnings: number };
+    findings: unknown[];
+  };
+  assert.deepEqual(Object.keys(data).sort(), ['findings', 'ok', 'schemaVersion', 'summary']);
+  assert.equal(data.schemaVersion, 1);
+  assert.equal(data.ok, true);
+  assert.deepEqual(data.summary, { errors: 0, warnings: 0 });
+  assert.deepEqual(data.findings, []);
+  assert.match(missing.stderr, /缺少「## 自决记录」节（缺节）/);
+  assert.equal(missing.stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一个对象');
+
+  const noChange = runWithReview('无。', '无。', ['--json']);
+  assert.equal(noChange.status, 0);
+  assert.doesNotMatch(noChange.stderr, /自决记录|需要人工复核/);
+});

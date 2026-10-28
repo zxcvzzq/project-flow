@@ -45,6 +45,11 @@ import {
   HandoffInputError,
   generateHandoff,
 } from './commands/handoff.ts';
+import {
+  ReviewInputError,
+  generateReview,
+  parseTaskIds,
+} from './commands/review.ts';
 import { GateInputError, runGate, runGateDryRun } from './commands/gate.ts';
 import { renderGateDryRunHuman, renderGateHuman } from './core/gate.ts';
 import {
@@ -168,6 +173,8 @@ const LESSON_SUGGEST_USAGE =
 const LESSON_USAGE = `${LESSON_ADD_USAGE}\n${LESSON_LIST_USAGE}\n${LESSON_PROMOTE_USAGE}\n${LESSON_SUGGEST_USAGE}`;
 const HANDOFF_USAGE =
   '用法：flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]';
+const REVIEW_USAGE =
+  '用法：flow review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]\n  读 docs/engineering/tasks/<ID>.task.json 与 交付-<ID>.md，聚合成人读的「变更批次复核包」；不编造判断、不写当前时间。';
 const GATE_USAGE =
   '用法：flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--dry-run] [--json]\n  --dry-run 只预览将执行的步骤，不执行命令、不写报告/台账；非法配置仍退出 2。';
 const EVIDENCE_ADD_USAGE =
@@ -198,6 +205,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow lesson promote --id=<OP-001|L-001> [--ledger=<台账.md>] [--dir=<项目目录>] [--out=<提案.md>] [--force]
   flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--include-kit] [--dir=<项目目录>] [--json]
   flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]
+  flow review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]
   flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--dry-run] [--json]
   flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
   flow evidence list [--dir=<项目目录>] [--json]
@@ -263,7 +271,18 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   handoff   从 git 与项目文件取交接事实，生成 Markdown；判断与下一步只留标题、不写建议。
             --dir 默认当前目录；--out 写文件（已存在需 --force），否则写 stdout。
             --gate-report 默认 <--dir>/docs/engineering/evidence/gate-latest.json。
-            --json 只输出带 schemaVersion=1 的事实对象；非 git 仓库或 git 读取失败退出 2（JSON 模式为错误信封）。
+            Markdown 追加「交付记录自决与待复核」：只展开至少一节有内容的交付记录，
+            缺节写“未提供”；两节都缺/空的旧记录省略并在节尾汇总条数；
+            --json 仍只输出带 schemaVersion=1 的事实对象（字段不变）。
+            非 git 仓库或 git 读取失败退出 2（JSON 模式为错误信封）。
+  review    把一批任务的回执聚合成人读的「变更批次复核包」：批次信息（as_of=HEAD 或 unknown）、
+            逐任务的一句话结果/自决记录/需要人工复核/未验证、最近闸门事实（ok/head/ranAt
+            与对当前 HEAD 的 current|stale|unknown），最后留白「建议下一步（待人工判断）」。
+            读 <--dir>/docs/engineering/tasks/<ID>.task.json 与 交付-<ID>.md，缺任一个退出 2 并点名；
+            ID 只允许字母、数字、下划线、短横线。不编造判断、不写当前时间（同输入逐字一致）。
+            默认只写 stdout；--out 写文件（已存在需 --force）。--json 输出
+            {schemaVersion:1, ok, asOf, tasks[], gate{state,head,ranAt,ok}}；与 --out 同用时时
+            JSON 走 stdout、Markdown 写文件。退出 0 成功 / 2 输入读取或 --out 冲突。
   gate      读 gate.json，按顺序执行本地命令；失败即停，后续记 skipped，并写报告。
             --config 默认 <--dir>/gate.json；--report 默认 <--dir>/docs/engineering/evidence/gate-latest.json。
             --dry-run 只预览将执行的步骤（id/name/command/timeoutMs），不执行命令、不写报告、不追加 runs.jsonl；
@@ -1135,6 +1154,91 @@ function runHandoff(argv: string[]): number {
   return 0;
 }
 
+function reportReviewInputError(error: ReviewInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
+  console.error(`review：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function runReview(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      tasks: { type: 'string' },
+      dir: { type: 'string' },
+      out: { type: 'string' },
+      force: { type: 'boolean' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  const tasksRaw = values.tasks;
+  if (tasksRaw === undefined) {
+    fail('缺少 --tasks（逗号分隔的任务 ID，如 REVIEW-01,TASK-02）。', REVIEW_USAGE);
+  }
+  if (tasksRaw === '') fail('--tasks 需要至少一个任务 ID。', REVIEW_USAGE);
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', REVIEW_USAGE);
+  if (values.out === '') fail('--out 需要一个非空文件路径。', REVIEW_USAGE);
+  if (values.force === true && values.out === undefined) {
+    fail('--force 只能配合 --out 使用：没有 --out 时复核包写 stdout。', REVIEW_USAGE);
+  }
+
+  const parsedTasks = parseTaskIds(tasksRaw);
+  if (parsedTasks.invalid !== undefined) {
+    fail(
+      `任务 ID 非法：${parsedTasks.invalid}（只允许字母、数字、下划线、短横线）。`,
+      REVIEW_USAGE,
+    );
+  }
+
+  let result: ReturnType<typeof generateReview>;
+  try {
+    result = generateReview({
+      taskIds: parsedTasks.ids,
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(values.out !== undefined ? { outPath: values.out } : {}),
+      force: values.force === true,
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof ReviewInputError) return reportReviewInputError(error);
+    // 兜底：未预期异常也不打印堆栈。
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError(
+        'internal',
+        message,
+        2,
+        '请把这段输出反馈给维护者；review 只读任务包/回执/闸门报告，只在 --out 时写文件。',
+      );
+    }
+    console.error(`review：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；review 只读任务包/回执/闸门报告，只在 --out 时写文件。');
+    return 2;
+  }
+
+  if (values.json === true) {
+    const data = {
+      ok: true,
+      asOf: result.pack.asOf,
+      tasks: result.pack.tasks,
+      gate: result.pack.gate,
+    };
+    process.stdout.write(`${JSON.stringify(withSchema(data))}\n`);
+  } else if (result.outPath !== undefined) {
+    console.log(
+      `已写入 ${result.outPath}（变更批次复核包：${result.pack.tasks.length} 个任务；建议下一步留白）。`,
+    );
+  } else {
+    process.stdout.write(result.markdown);
+  }
+  return 0;
+}
+
 function reportGateInputError(error: GateInputError): number {
   if (JSON_MODE) return emitJsonError('config', error.message, 2, error.hint, error.path);
   console.error(`gate：${error.message}`);
@@ -1841,6 +1945,8 @@ function main(): number {
         return runLesson(rest);
       case 'handoff':
         return runHandoff(rest);
+      case 'review':
+        return runReview(rest);
       case 'gate':
         return runGateCommand(rest);
       case 'evidence':
@@ -1917,6 +2023,8 @@ function main(): number {
                             : LESSON_USAGE
                     : command === 'handoff'
                       ? HANDOFF_USAGE
+                      : command === 'review'
+                        ? REVIEW_USAGE
                       : command === 'gate'
                         ? GATE_USAGE
                         : command === 'evidence'

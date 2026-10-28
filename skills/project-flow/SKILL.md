@@ -1,9 +1,9 @@
 ---
 name: project-flow
-description: "Use when a repository has .flow.json or docs/engineering/ and the user asks about task packages, task books, delivery receipts, check-return, gate, evidence, lesson ledger, audit scoring/status, or handoff. The main session is a review-only orchestrator: it splits and assigns tasks, injects and reviews experience, audits, and reports to the user, and never implements changes itself; all implementation goes to delegated builder subagents. It closes the four-step experience loop: main injects candidates, builder adopts/rejects and proposes, main reviews and records."
+description: "Use when a repository has .flow.json or docs/engineering/ and the user asks about task packages, task books, delivery receipts, check-return, gate, evidence, lesson ledger, audit scoring/status, handoff, or a change-batch review pack (flow review). The main session is a review-only orchestrator: it splits and assigns tasks, injects and reviews experience, audits, and reports to the user, and never implements changes itself; all implementation goes to delegated builder subagents. It closes the four-step experience loop: main injects candidates, builder adopts/rejects and proposes, main reviews and records."
 license: MIT
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # project-flow
@@ -88,7 +88,10 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 
 `flow_check_return` 与 `flow_brief` 的结果含一个或两个 content 块：第一块始终是 CLI stdout 原文（前者是 JSON 报告，可直接 `JSON.parse`；后者是任务书 Markdown），第二块（仅当 CLI stderr 有 warning 时）是 warning 原文（迁移/范围受限/缺经验检索记录/本次发现非六字段等）；只解析/读取第一块，别把第二块当报告或任务书。`flow_lesson_suggest` 默认合并操作者 + 项目；传 `include_kit:true` 等价 CLI `--include-kit`，第一个 content 块才带 `includeKit/kit`，条目始终带 `source=operator|project`（加通用库时还有 `kit`）。
 
-另外，**门禁预览是只读 CLI**（不新增 MCP 工具）：`node src/cli.ts gate --dry-run [--json]` 只列出将执行的步骤/命令/超时，不执行、不写报告/台账，可以直接用来替代“手工读 `gate.json`”。
+另外，**门禁预览与变更批次复核包都是只读 CLI**（不新增 MCP 工具）：
+
+- `node src/cli.ts gate --dry-run [--json]`：只列出将执行的步骤/命令/超时，不执行、不写报告/台账，可以直接用来替代“手工读 `gate.json`”。
+- `node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]`：读 `docs/engineering/tasks/<ID>.task.json` 与 `交付-<ID>.md`，聚合成人读的「变更批次复核包」。固定内容：批次信息（`as_of` = git HEAD 或 `unknown`）、逐任务「一句话结果 / 自决记录 / 需要人工复核 / 未验证」、最近闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 `current|stale|unknown`），最后只留 `## 建议下一步（待人工判断）`。缺任务包/回执或 ID 非法 → 退出 2 并点名；默认写 stdout，`--out` 才写文件。**复核包不写通过/不通过、不给下一步建议、不写当前时间**；阶段/phase、push guard、autonomy 都未实现，不要声称已有。
 
 ## 写工具（两步：先预览，再确认）
 
@@ -119,12 +122,13 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 
 1. **看状态**：`flow_doctor` → `flow_auto_status`（有审计再 `flow_audit_status`）。
 2. **任务**：任务包 JSON → `flow_brief`；派单前先确认 `experience` 有检索记录——记录为空时 CLI `brief` stderr（MCP 第二个 content 块）会给 warning，任务书仍生成，但先查三源补记录再派单。施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
-3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 CLI stderr 会多一条 warning，MCP 放在第二个 content 块；rejected/added 非空也算查过库，补检索记录后再复核。`## 本次发现` 内容不是“无/无新增”且不是六字段 `- 字段：值` 时，stderr 还会多一条 warning（提示 `lesson add` 会失败）；两类 warning 都不是 error、不改 findings/summary/退出码，但先把记录与格式补齐再复核。
+3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。回执固定两节 `## 自决记录`（子会话中途的自主判断）与 `## 需要人工复核`（需要人拍板的点），自由文本，没有内容写“无/无新增”；缺节或空节时 CLI stderr 会多一条 warning（MCP 放在第二个 content 块）。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 CLI stderr 会多一条 warning，MCP 放在第二个 content 块；rejected/added 非空也算查过库，补检索记录后再复核。`## 本次发现` 内容不是“无/无新增”且不是六字段 `- 字段：值` 时，stderr 还会多一条 warning（提示 `lesson add` 会失败）；这些 warning 都不是 error、不改 findings/summary/退出码，但先把记录与格式补齐再复核。
 4. **门禁**：先跑 `gate --dry-run` 预览并告知用户；用户明确同意后，终端跑 `gate`；失败停止并修。
 5. **证据**：先 `flow_evidence_verify` 看现状；`flow_evidence_add` 预览 → 用户同意 → confirm；再 verify。
 6. **经验**：`flow_lesson_add`（预览/确认）；收录前先看 `flow_check_return` 的第二个 content 块——`## 本次发现` 非六字段会 warning，`lesson add` 会失败；没有新发现就不要硬写。
 7. **审计**：`flow_audit_check` → `flow_audit_brief --missing` → `flow_audit_mark` 逐条；N/A 必须有理由和 `review_by`；`flow_audit_score` 重算；最后 `flow_audit_status` 看漂移。
-8. **交接**：`flow_handoff`；判断与下一步留给人。
+8. **交接**：`flow_handoff`；Markdown 会追加「交付记录自决与待复核」（扫 `交付-*.md` 两节：只展开至少一节有内容的记录，缺节写“未提供”，两节都空的旧记录只在节尾汇总条数；`--json` 契约不变）；判断与下一步留给人。
+9. **复核包**：一批任务结束时，终端跑 `node src/cli.ts review --tasks=<ID[,ID]> --json`（或 `--out=复核包.md`），把人要看的自决/待复核/未验证/闸门事实集中到一页；gate 显示“过期/无法判断”时先重跑 gate，不要当当前通过。
 
 ## 经验回路（四步，必须闭环）
 
@@ -246,3 +250,4 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 - “把这份日志登记成证据” → `flow_evidence_add {from, topic, dir, confirm:false}` → 用户同意 → `confirm:true`。
 - “这条确实不适用” → `flow_audit_mark {id, na, review_by, confirm:false}` → 同意 → confirm。
 - “跑门禁” → 先跑 `node src/cli.ts gate --dry-run --json` 把步骤给用户看（只读预览），同意后再用 bash 跑 `node src/cli.ts gate --json`。
+- “这一批任务复核一下” → `node src/cli.ts review --tasks=ID1,ID2 --json`；逐条看 `selfDecisions`/`reviewItems`/`gate.state`，判断与下一步仍由用户决定。

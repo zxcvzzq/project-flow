@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.24 · 2026-10-26 · 状态：**当前唯一设计入口**
+> 版本：v0.31 · 2026-10-28 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十三个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/gate/evidence/log/auto/audit），410 条测试；V4.5 已打 tag，V4.6 快照已同步；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写；`flow_lesson_suggest` 支持 `include_kit`、`flow_check_return`/`flow_brief` 透传 warning）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十四个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/gate/evidence/log/auto/audit），全量测试通过（`npm run check`）；V4.5 已打 tag，V4.6 快照已同步；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写；`flow_lesson_suggest` 支持 `include_kit`、`flow_check_return`/`flow_brief` 透传 warning）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto run` 已能在本机连续推进，但无人值守/失败恢复仍未验证 |
 
@@ -78,7 +78,8 @@ DSH 插件（交付形态，未开始）
 | `src/commands/brief.ts` | 任务包/角色卡读取、`--out` |
 | `src/commands/score.ts` | 证据/标准/清单读取、哈希、默认路径 |
 | `src/commands/lesson.ts` | add/list/suggest/promote、锁、原子写 |
-| `src/commands/handoff.ts` | git/项目事实、`--out` |
+| `src/commands/handoff.ts` | git/项目事实、`--out`；扫交付记录两节（只进 Markdown） |
+| `src/commands/review.ts` | 读任务包/回执、聚合闸门事实、`--out` |
 | `src/commands/gate.ts` | 配置执行、失败即停、报告与运行台账绑定 |
 | `src/commands/evidence.ts` | add/list/verify、sha256、索引原子写、覆盖回滚 |
 | `src/commands/run-log.ts` | 运行台账 IO：追加、读取、裁剪 |
@@ -87,7 +88,7 @@ DSH 插件（交付形态，未开始）
 | `src/commands/audit.ts` | init/brief/check/score 的 IO 与编排 |
 | `src/core/lock.ts` | 通用文件锁：等待、陈旧检测、token 释放 |
 | `src/core/run-log.ts` | 运行记录、解析、过滤、统计、裁剪（纯函数） |
-| `src/core/*.ts` | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/gate/evidence/lock/run-log |
+| `src/core/*.ts` | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/review/gate/evidence/lock/run-log |
 | `src/kit.ts` | 启动包路径（FLOW_KIT）、版本读取 |
 | `scripts/*.mjs` | 文档校验、依赖检查、备份、恢复演练 |
 | `tests/*.test.ts` | 单元 + CLI + e2e；`npm run test:coverage` 看覆盖率 |
@@ -266,7 +267,8 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 | `doctor` | ✅ v0.1 | 配置、启动包版本、目录约定、索引自检 | 0 / 1 / 2 |
 | `score` | ✅ v0.1 | 只算 16 维加权与封顶 | 0 / 1 / 2 |
 | `lesson` | ✅ v0.1 | 经验反馈、收录与晋级提案 | 0 / 1 / 2 |
-| `handoff` | ✅ v0.1 | 交接文件的事实部分 | 0 / 2 |
+| `handoff` | ✅ v0.1 | 交接文件的事实部分（Markdown 追加回执两节） | 0 / 2 |
+| `review` | ✅ 新增 | 变更批次复核包：一批任务的回执 + 闸门事实聚合 | 0 / 2 |
 | `gate` | ✅ v0.1 | 门禁编排（不实现检查） | 0 / 1 / 2 |
 | `evidence` | ✅ v0.1 | 证据归位、登记 sha256 | 0 / 1 / 2 |
 
@@ -292,6 +294,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 检查：CR-01/02/04/05/06/07/08/09/11（见 §7）；`--base` 时加 CR-12；CR-03/CR-10 留人抽样。
 - 经验检索记录：任务包的 `experience` 记录为空——`candidates`/`rejected`/`added` 都缺失或空数组、`note` 缺失或空白——时，stderr 追加一条 warning；任一字段非空即算查过库（候选全被 rejected 也算），不警告。判据只在 `src/core/experience.ts` 的 `hasExperienceRecord` 维护：`brief` 传解析后对象、`check-return` 传原始 JSON，两个入口共用同一份判断。它不是 CR 规则，不改 findings/summary、不改退出码。
 - 本次发现格式：`## 本次发现` 内容不是“无/无新增…”且不满足六字段 `- 字段：值`（触发信号/一句话结论/证据/适用范围/失效条件/复核日期；每字段一行、中英文冒号均可）时，stderr 追加一条 warning，提示 `lesson add` 会失败，并给出“没有新增写无新增”的出口。该提醒同样不进 `findings`、不改 `summary` 与退出码，与 CR-11（只查节存在且非空）互补。
+- 自查两节：回执缺 `## 自决记录` / `## 需要人工复核`，或该节为空（只有空行/子标题/占位符）时，各追加一条 stderr warning；内容是“无/无新增…”算已回答，不警告。判据收敛在 `src/core/receipt.ts` 的 `extractReviewSections`，`review` 与 `handoff` 共用同一份；旧回执不因此变成 error，`findings`/`summary`/退出码不变。
 - 不做 diff 时（无 `--base`）stderr 明确警告“范围受限”，不假装已核对实际改动。
 - 事实来源：**声明模式**——回执 `## 变更文件` 的反引号路径；git diff 模式未实现。
 - 输出：人类可读一行一条 + 汇总；`--json` 输出 `{ok, summary, findings}`。
@@ -353,7 +356,8 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 输入：`--dir`（默认 cwd）、`--out`（已存在需 `--force`）、`--gate-report`（默认 `<dir>/docs/engineering/evidence/gate-latest.json`）、`--json`。
 - 事实：分支/HEAD/最近提交、origin 与 ahead/behind、工作区改动数、`.flow.json` 的 project/kit 版本、最近闸门（passed/failed/步骤数/失败步骤 + **报告 HEAD/适用性**）、未验证项（扫 `交付-*.md` 的 `## 未验证`，实质内容才列）。
 - 适用性：报告 `head` + `worktreeHash` 与当前一致 → `current`；任一不同 → `stale`；旧报告缺字段 → `unknown`。过期报告不能当“当前通过”。
-- 输出：Markdown 事实各节 + `## 判断（留空）` + `## 下一步（留空）`；**不写建议**。
+- 输出：Markdown 事实各节 + `## 交付记录自决与待复核` + `## 判断（留空）` + `## 下一步（留空）`；**不写建议**。
+- 自决与待复核：扫 `交付-*.md` 的 `## 自决记录` / `## 需要人工复核`，只展开至少一节为 present 的交付记录（有节逐条列出、显式“无”写“无”、空节写“（空）”、缺节写“未提供”）；两节都缺/空的旧记录不展开，节尾汇总「另有 N 份旧交付记录未提供两节，已省略」。只进 Markdown，`--json` 的事实对象不新增字段。
 - 非 git / git 读取失败 → exit 2；坏闸门报告只记 unreadable/invalid，不阻断。
 
 ### 5.9 `gate`（v0.1 已实现）
@@ -373,7 +377,17 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 同名默认 exit 1（`--force` 覆盖并替换索引条目）；日期严格 `YYYY-MM-DD`；无扩展名源 → 2。
 - 索引：数组 `{name,sha256,size,source,command?,date}`；损坏 → exit 2；索引用临时文件 + rename 原子写。
 
-### 5.11 其余（P2 概要）
+### 5.11 `review`（新增：变更批次复核包）
+
+- 输入：`--tasks=<ID[,ID]>`（必填；ID 只允许字母/数字/下划线/短横线，挡住 `../` 路径穿越）、`--dir`（默认 cwd）、`--out`（已存在需 `--force`）、`--json`。
+- 读取：`<dir>/docs/engineering/tasks/<ID>.task.json` 与 `交付-<ID>.md`；缺任一个、任务包坏 JSON、回执 front matter 坏 → 退出 2 并点名路径。任务包没写 `title` 时显示“（任务包未写 title）”，不编造。
+- 输出（Markdown）：批次信息（`as_of` = 当前 git HEAD 短 SHA 或 `unknown`；任务数 + 任务列表）→ 逐任务（一句话结果 / 自决记录 / 需要人工复核 / 未验证）→ 闸门事实 → `## 建议下一步（待人工判断）`（留白）。
+- 闸门事实：读 `<dir>/docs/engineering/evidence/gate-latest.json`，给 `ok/head/ranAt` 与对当前 HEAD 的 `current|stale|unknown`；判定直接复用 `src/core/handoff.ts` 的 `parseGateReportFact`（报告 HEAD + 工作区哈希口径一致），不另造一套。缺报告/坏报告只记 `unknown`，不让复核包失败。
+- `--json`：`{schemaVersion:1, ok, asOf, tasks[], gate{state,head,ranAt,ok}}`；`tasks[]` 带 `id/title/taskPath/receiptPath/oneLineResult/selfDecisions/reviewItems/unverified`，两节与未验证是 `{title,state,content,noChange,items}`（`state` 区分 `missing/empty/present`）。与 `--out` 同用时 JSON 走 stdout、Markdown 写文件。
+- 判据：不编造判断、不写当前时间（同输入逐字一致）；默认只写 stdout，`--out` 才写文件；退出 0 成功 / 2 输入读取或 `--out` 冲突。
+- 不做：不判断回执结论是否成立、不替人决定“下一步”、不写审查结论、不引入阶段/phase 状态机（阶段总结等边界稳定后再说）。
+
+### 5.12 其余（P2 概要）
 
 - `ledger`：缺陷/风险 ID 分配与状态机校验。
 - 多项目索引、DSH 插件（复用命令，不重写逻辑）。
@@ -458,9 +472,10 @@ verified_against: 3a07dbe
 ---
 ```
 
-正文固定节：`一句话结果 / 变更文件 / 逐条判据结论 / 验证证据（先红后绿）/ 未验证 / 本次发现 / 建议（单列）/ 经验系统交付检查`。
+正文固定节：`一句话结果 / 变更文件 / 逐条判据结论 / 验证证据（先红后绿）/ 未验证 / 自决记录 / 需要人工复核 / 本次发现 / 建议（单列）/ 经验系统交付检查`。
 
 - `## 变更文件`：用反引号逐条列出改动路径（CR-04 的声明模式依据）。
+- `## 自决记录` / `## 需要人工复核`：自由文本（列表或表格均可）。没有内容就写“无/无新增…”；缺节或空节时 `check-return` 只给 stderr warning（旧回执仍可用）；`review` 与 `handoff` 用同一判据把两节聚合给人读。
 - `## 本次发现`：六个字段——触发信号 / 一句话结论 / 证据 / 适用范围 / 失效条件 / 复核日期；没有就写“无新增…”。`lesson add` 从这里收录。
 - P0A 的旧交付记录没有这两节，按新格式会被 CR-04、`lesson add` 拦下；属格式升级，不是回归。
 
@@ -843,6 +858,7 @@ verified_against: 3a07dbe
 | 2026-10-26 | v0.28 | 经验回路工具化：`lesson suggest --include-kit` 两库合并检索（source/limit/kit 状态）、任务包 `experience.note` 与 brief 检索记录、`check-return` 缺失检索记录 warning；392 条测试 |
 | 2026-10-26 | v0.29 | 经验判据抽到 `src/core/experience.ts` 纯函数（`brief`/`check-return` 共用同一份）；`check-return` 对 `## 本次发现` 非“无/无新增”且非六字段时追加 warning（提示 `lesson add` 会失败，不改 findings/summary/退出码）；410 条测试 |
 | 2026-10-26 | v0.30 | 启动包 V4.6：通用经验 015—017 升 ACTIVE、第三批提案 ACCEPTED；`docs/kit` 快照同步到 `2f9877b`（86 文件）；`.flow.json` 升 v4.6；CR-09 澄清任务单「适用经验」/交付记录「经验系统交付检查」 |
+| 2026-10-28 | v0.31 | 回执新增「## 自决记录」「## 需要人工复核」两节：`check-return` 对缺节/空节只给 stderr warning（“无/无新增”算已回答，旧回执仍可用），判据收敛在 `src/core/receipt.ts`；新增 `flow review --tasks`「变更批次复核包」（逐任务两节/未验证/一句话结果 + 闸门 current/stale/unknown + 建议下一步留白，不写当前时间）；`handoff` Markdown 追加「交付记录自决与待复核」（只展开有内容的记录、旧记录汇总条数；`--json` 不变）。阶段/phase 状态机与 push guard 仍未实现 |
 
 ---
 

@@ -190,3 +190,15 @@ test('C10 help 说明 scaffold 的 --kit / FLOW_KIT，不再内置个人路径',
   assert.match(result.stdout, /不再内置个人路径/);
   assert.match(result.stdout, /flow scaffold <目标目录>/);
 });
+
+test('C11 help 列出 review 的变更批次复核包，且不声称 stage/phase 已实现', () => {
+  const result = run(['help']);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /flow review --tasks=<ID\[,ID\]>/);
+  assert.match(result.stdout, /变更批次复核包/);
+  assert.match(result.stdout, /建议下一步（待人工判断）/);
+  assert.match(result.stdout, /自决记录/);
+  assert.match(result.stdout, /需要人工复核/);
+  assert.doesNotMatch(result.stdout, /phases\.json|阶段关闭|stage close/);
+});

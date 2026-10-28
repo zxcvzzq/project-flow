@@ -436,3 +436,96 @@ test('人类模式不变 · 同样缺 --task 时仍只写 stderr、stdout 为空
   assert.match(result.stderr, /用法/);
   assert.doesNotMatch(result.stderr, /schemaVersion/);
 });
+
+// E / review：新增命令的 JSON 契约
+
+/** 非 git 临时项目：两个任务包 + 交付记录，够跑 review（asOf=unknown 是合法事实）。 */
+function reviewProject(): string {
+  const dir = tempDir();
+  const tasks = join(dir, 'docs', 'engineering', 'tasks');
+  mkdirSync(tasks, { recursive: true });
+  for (const id of ['JC-A', 'JC-B']) {
+    writeFileSync(
+      join(tasks, `${id}.task.json`),
+      `${JSON.stringify({ id, title: `契约任务 ${id}`, criteria: [{ id: 'C1', statement: '契约' }] })}\n`,
+      'utf8',
+    );
+    writeFileSync(
+      join(tasks, `交付-${id}.md`),
+      [
+        '---',
+        `title: 交付记录 · ${id}`,
+        'doc_type: record',
+        'status: READY_FOR_REVIEW',
+        '---',
+        '',
+        `# 交付记录：${id}`,
+        '',
+        '## 一句话结果',
+        '',
+        '契约夹具。',
+        '',
+        '## 自决记录',
+        '',
+        '无。',
+        '',
+        '## 需要人工复核',
+        '',
+        '无。',
+        '',
+      ].join('\n'),
+      'utf8',
+    );
+  }
+  return dir;
+}
+
+test('成功契约 · review 对象：schemaVersion=1、ok、asOf、tasks[]、gate{state,head,ranAt,ok}', () => {
+  const dir = reviewProject();
+  try {
+    const result = run(['review', '--tasks=JC-A,JC-B', `--dir=${dir}`, '--json']);
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, '', 'review 成功时不应写 stderr');
+    const data = parseStdout(result.stdout) as {
+      schemaVersion: number;
+      ok: boolean;
+      asOf: string;
+      tasks: Array<Record<string, unknown>>;
+      gate: Record<string, unknown>;
+    };
+    assert.deepEqual(Object.keys(data).sort(), ['asOf', 'gate', 'ok', 'schemaVersion', 'tasks']);
+    assert.equal(data.schemaVersion, 1);
+    assert.equal(data.ok, true);
+    assert.equal(data.asOf, 'unknown', '非 git 目录 as_of 写 unknown，不猜');
+    assert.equal(data.tasks.length, 2);
+    assert.deepEqual(
+      Object.keys(data.tasks[0] ?? {}).sort(),
+      [
+        'id',
+        'oneLineResult',
+        'receiptPath',
+        'reviewItems',
+        'selfDecisions',
+        'taskPath',
+        'title',
+        'unverified',
+      ],
+    );
+    assert.deepEqual(Object.keys(data.gate).sort(), ['head', 'ok', 'ranAt', 'state']);
+    assert.equal(data.gate.state, 'unknown');
+    assert.equal(data.gate.head, null);
+    assert.equal(data.gate.ranAt, null);
+    assert.equal(data.gate.ok, null);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('错误契约 · usage：review 任务 ID 含路径穿越', () => {
+  const result = run(['review', '--tasks=../etc/passwd', '--json']);
+
+  const data = assertErrorEnvelope(result, 'usage', 2);
+  assert.match(data.error.message, /任务 ID 非法/);
+  assert.match(data.error.hint ?? '', /flow help/);
+});
