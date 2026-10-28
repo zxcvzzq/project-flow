@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.31 · 2026-10-28 · 状态：**当前唯一设计入口**
+> 版本：v0.32 · 2026-10-28 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,7 +13,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十四个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/gate/evidence/log/auto/audit），全量测试通过（`npm run check`）；V4.5 已打 tag，V4.6 快照已同步；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写；`flow_lesson_suggest` 支持 `include_kit`、`flow_check_return`/`flow_brief` 透传 warning）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十六个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/guard/push/gate/evidence/log/auto/audit），全量测试通过（`npm run check`）；V4.5 已打 tag，V4.6 快照已同步；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写；`flow_lesson_suggest` 支持 `include_kit`、`flow_check_return`/`flow_brief` 透传 warning）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto run` 已能在本机连续推进，但无人值守/失败恢复仍未验证 |
 
@@ -269,6 +269,8 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 | `lesson` | ✅ v0.1 | 经验反馈、收录与晋级提案 | 0 / 1 / 2 |
 | `handoff` | ✅ v0.1 | 交接文件的事实部分（Markdown 追加回执两节） | 0 / 2 |
 | `review` | ✅ 新增 | 变更批次复核包：一批任务的回执 + 闸门事实聚合 | 0 / 2 |
+| `guard` | ✅ 新增 | 安装/检查本地 pre-push 默认护栏（不是硬保证） | 0 / 1 / 2 |
+| `push` | ✅ 新增 | 默认护栏下的推送：干净工作区 + gate 适用 + review/`--now` 留痕 | 0 / 1 / 2 / git 退出码 |
 | `gate` | ✅ v0.1 | 门禁编排（不实现检查） | 0 / 1 / 2 |
 | `evidence` | ✅ v0.1 | 证据归位、登记 sha256 | 0 / 1 / 2 |
 
@@ -387,7 +389,39 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 判据：不编造判断、不写当前时间（同输入逐字一致）；默认只写 stdout，`--out` 才写文件；退出 0 成功 / 2 输入读取或 `--out` 冲突。
 - 不做：不判断回执结论是否成立、不替人决定“下一步”、不写审查结论、不引入阶段/phase 状态机（阶段总结等边界稳定后再说）。
 
-### 5.12 其余（P2 概要）
+### 5.12 `guard`（新增：默认推送护栏）
+
+- `guard install [--force] [--dir] [--json]`：把内置 **POSIX sh** pre-push hook 写到 git **实际读取**的 hooks 目录，权限 0755。普通仓库是 `<absolute-git-dir>/hooks/pre-push`；linked worktree 里 git 读 common hooks（`git rev-parse --git-path hooks`），所以不能用某个 worktree 的 git-dir 拼路径——那里写了 git 不会执行。
+  - 幂等：内容与内置一致时不重写、不备份，只补 0755；
+  - 冲突：已有不同 hook 且没 `--force` → 退出 1，不动旧文件；`--force` 先把旧内容写到同目录 `pre-push.bak` 再覆盖；
+  - 非 git 仓库 → 退出 2；读/写失败 → 退出 2。
+- `guard status [--dir] [--json]`：`installed`（内容与内置一致）/ `outdated`（存在但不同或不可读）/ `missing` / `not-git`；`--json` 为 `{schemaVersion:1, status, gitDir, hookPath, executable}`。状态本身是报告，missing/outdated 仍退出 0；用法/读取错误才退出 2。
+- hook 契约：读 `<git-dir>/flow-push-token`（一行 `<HEAD> <epoch>`）；当前 HEAD 完全一致且未过期 → 放行；缺失/不可读/格式非法/HEAD 不匹配/过期 → 退出 1，并提示“默认护栏，可被 `--no-verify` 绕过”。hook 不依赖 Node，不读 stdin、不区分远端。
+- **不是硬保证**：`--no-verify`、未安装 hook、`core.hooksPath`、其他工作树、远端无保护都能绕开；硬保证只能来自远端保护或人工审批。
+- 不做：不自动安装（安装由人或流程显式执行）、不改 `core.hooksPath`、不配置远端保护、不模拟 `--no-verify`。
+
+### 5.13 `push`（新增：默认护栏下的推送）
+
+- 输入：`--review=<复核包.md>` 或 `--now --reason="理由"`（二选一）；`--dry-run`、`--dir`、`--json`；`--` 之后的参数原样传给 `git push`。
+- 校验顺序与退出码（顺序固定，环境先于参数）：
+  1. 非 git / 读不到 HEAD / 读不到工作区状态 → 2；
+  2. 工作区不干净 → 1（与 gate 同口径排除本地产物 `gate-latest.json`、`runs.jsonl` 后再判）；
+  3. 最近闸门报告（`docs/engineering/evidence/gate-latest.json`）缺失/不可读/无法解析/未通过/对当前 HEAD + 工作区哈希不是 `current` → 1，并提示先重跑 gate；
+  4. `--review` 与 `--now` 同给 → 2；
+  5. 两者都没给 → 1；
+  6. `--now` 的 `--reason` 为空（或 `--reason` 没配 `--now`）→ 2；
+  7. `--review` 文件不存在/不可读 → 2；没有 `- as_of：` 行、或 as_of 不是当前 HEAD 的完整 SHA/前缀 → 1。
+- 闸门判定复用 `parseGateReportFact` + `worktreeSnapshot`（handoff/review 同一口径），不另写一套；旧报告缺绑定字段按 `unknown` 拒绝。
+- 复核包 `as_of` 由 `flow review` 写成短 SHA，按前缀匹配；**复核包建议写到 `.scratch/` 等被 `.gitignore` 忽略的路径**——提交它会改变 HEAD，让 as_of 立即过期。
+- 执行：写 `<git-dir>/flow-push-token`（0600，`<HEAD> <epoch>`，TTL 300s）→ `git push`（`--` 之后原样透传）→ 无论成败 finally 删令牌；git 退出码原样返回。令牌在 git-dir 内且按 worktree 分开，linked worktree 各用各的。
+- `--dry-run`：只做全部校验并打印将执行的 `git push` 命令（含 cwd），不写令牌、不推送、不追加运行台账；退出 0。
+- 真实推送（不带 `--dry-run`）成功后追加一条 `runs.jsonl`：`command=push`，含 `runId/ts/argv/head/worktreeHash/ok/durationMs`；`--now --reason` 的理由原样进 `argv`，可用 `flow log --command=push` 读到。不写命令输出正文。台账写失败只警告，不改变 git 退出码。
+- 调用 git 时设 `GIT_TERMINAL_PROMPT=0`（非交互：缺凭证直接失败，不卡在提示符）；`--dir` 应是仓库根——与 gate 一样，指向子目录时 `git status` 的路径可能与排除项对不上。
+- `--json`：成功/失败都是单对象（`ok` 反映 git 是否成功，非 0 时退出码仍是 git 的），字段 `{schemaVersion, ok, dryRun, mode, head, gitDir, tokenPath, token, argv, command, cwd, runId, durationMs, gitExitCode, runLog, reviewAsOf?, reason?, stdoutTail?, stderrTail?}`；校验拒绝走错误信封，退出 1/2。
+- **不是硬保证**：`--no-verify` 可绕过 hook；本命令只做默认护栏，不宣称“不可能推错”。
+- 不做：不自动 commit、不自动 push、不配置远端保护、不实现 phase/autonomy/doc check。
+
+### 5.14 其余（P2 概要）
 
 - `ledger`：缺陷/风险 ID 分配与状态机校验。
 - 多项目索引、DSH 插件（复用命令，不重写逻辑）。
@@ -570,6 +604,20 @@ verified_against: 3a07dbe
 
 - 同名证据默认拒绝；`--force` 覆盖文件并替换同 name 条目（不产生重复）。
 - 索引损坏 → exit 2，不回落空数组。
+
+### 6.9 推送令牌（`flow-push-token`）
+
+`flow push` 在真实推送前写到 `<absolute-git-dir>/flow-push-token`，纯文本一行：
+
+```text
+<完整 HEAD> <过期 epoch 秒>
+```
+
+- 权限 0600；默认 TTL 300s；`flow push` 在 finally 中删除（成功、失败、git 被信号终止都删）。
+- 只给 pre-push hook 读；不进入工作区、不提交、不同步。
+- 按 worktree 分开（各 worktree 的 git-dir 不同），hook 是 common hooks 里同一份。
+- 遗留情形：进程被 SIGKILL 时令牌可能留到过期（最多 300s），期间手动 push 也会被放行——这是“默认护栏不是硬保证”的一部分。
+- 运行台账只记录 `command=push` 的元数据与 argv，不记录令牌内容与命令输出正文。
 
 ---
 
@@ -859,6 +907,7 @@ verified_against: 3a07dbe
 | 2026-10-26 | v0.29 | 经验判据抽到 `src/core/experience.ts` 纯函数（`brief`/`check-return` 共用同一份）；`check-return` 对 `## 本次发现` 非“无/无新增”且非六字段时追加 warning（提示 `lesson add` 会失败，不改 findings/summary/退出码）；410 条测试 |
 | 2026-10-26 | v0.30 | 启动包 V4.6：通用经验 015—017 升 ACTIVE、第三批提案 ACCEPTED；`docs/kit` 快照同步到 `2f9877b`（86 文件）；`.flow.json` 升 v4.6；CR-09 澄清任务单「适用经验」/交付记录「经验系统交付检查」 |
 | 2026-10-28 | v0.31 | 回执新增「## 自决记录」「## 需要人工复核」两节：`check-return` 对缺节/空节只给 stderr warning（“无/无新增”算已回答，旧回执仍可用），判据收敛在 `src/core/receipt.ts`；新增 `flow review --tasks`「变更批次复核包」（逐任务两节/未验证/一句话结果 + 闸门 current/stale/unknown + 建议下一步留白，不写当前时间）；`handoff` Markdown 追加「交付记录自决与待复核」（只展开有内容的记录、旧记录汇总条数；`--json` 不变）。阶段/phase 状态机与 push guard 仍未实现 |
+| 2026-10-28 | v0.32 | 新增默认推送护栏：`flow guard install/status`（POSIX sh pre-push、0755、幂等、`--force` 备份、worktree 装到 common hooks）与 `flow push`（干净工作区 + gate 对当前 HEAD 有效 + `--review` as_of 匹配或 `--now --reason` 留痕；写 TTL 300s 的 0600 令牌后调用 git push，成败都清令牌，追加 `command=push` 运行台账；`--dry-run` 只校验）。默认护栏不是硬保证，`--no-verify` 可绕开；phase/autonomy/doc check 仍未实现 |
 
 ---
 

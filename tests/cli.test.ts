@@ -202,3 +202,17 @@ test('C11 help 列出 review 的变更批次复核包，且不声称 stage/phase
   assert.match(result.stdout, /需要人工复核/);
   assert.doesNotMatch(result.stdout, /phases\.json|阶段关闭|stage close/);
 });
+
+test('C12 help 列出 guard/push，并写明默认护栏不是硬保证', () => {
+  const result = run(['help']);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /flow guard install/);
+  assert.match(result.stdout, /flow guard status/);
+  assert.match(result.stdout, /flow push/);
+  assert.match(result.stdout, /--now --reason/);
+  assert.match(result.stdout, /默认护栏/);
+  assert.match(result.stdout, /不是硬保证/);
+  assert.match(result.stdout, /--no-verify/);
+  assert.doesNotMatch(result.stdout, /phases\.json|阶段关闭|stage close/);
+});

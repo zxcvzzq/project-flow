@@ -3,7 +3,7 @@ name: project-flow
 description: "Use when a repository has .flow.json or docs/engineering/ and the user asks about task packages, task books, delivery receipts, check-return, gate, evidence, lesson ledger, audit scoring/status, handoff, or a change-batch review pack (flow review). The main session is a review-only orchestrator: it splits and assigns tasks, injects and reviews experience, audits, and reports to the user, and never implements changes itself; all implementation goes to delegated builder subagents. It closes the four-step experience loop: main injects candidates, builder adopts/rejects and proposes, main reviews and records."
 license: MIT
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # project-flow
@@ -91,7 +91,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 另外，**门禁预览与变更批次复核包都是只读 CLI**（不新增 MCP 工具）：
 
 - `node src/cli.ts gate --dry-run [--json]`：只列出将执行的步骤/命令/超时，不执行、不写报告/台账，可以直接用来替代“手工读 `gate.json`”。
-- `node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]`：读 `docs/engineering/tasks/<ID>.task.json` 与 `交付-<ID>.md`，聚合成人读的「变更批次复核包」。固定内容：批次信息（`as_of` = git HEAD 或 `unknown`）、逐任务「一句话结果 / 自决记录 / 需要人工复核 / 未验证」、最近闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 `current|stale|unknown`），最后只留 `## 建议下一步（待人工判断）`。缺任务包/回执或 ID 非法 → 退出 2 并点名；默认写 stdout，`--out` 才写文件。**复核包不写通过/不通过、不给下一步建议、不写当前时间**；阶段/phase、push guard、autonomy 都未实现，不要声称已有。
+- `node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]`：读 `docs/engineering/tasks/<ID>.task.json` 与 `交付-<ID>.md`，聚合成人读的「变更批次复核包」。固定内容：批次信息（`as_of` = git HEAD 或 `unknown`）、逐任务「一句话结果 / 自决记录 / 需要人工复核 / 未验证」、最近闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 `current|stale|unknown`），最后只留 `## 建议下一步（待人工判断）`。缺任务包/回执或 ID 非法 → 退出 2 并点名；默认写 stdout，`--out` 才写文件。**复核包不写通过/不通过、不给下一步建议、不写当前时间**；阶段/phase、autonomy、doc check 仍未实现，不要声称已有。
 
 ## 写工具（两步：先预览，再确认）
 
@@ -111,6 +111,8 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 这些没有暴露成 MCP 写工具，因为会执行/覆盖更危险；需要用户明确要求，并先展示将执行的命令：
 
 - `node src/cli.ts gate --json`：执行 `gate.json` 里的命令；失败即停，后续 skipped。执行前先跑 `node src/cli.ts gate --dry-run --json` 预览（只读，不执行、不写报告/台账）。
+- `node src/cli.ts guard install`：往 git hooks 目录写 `pre-push`（已有不同 hook 需 `--force`，会先备份 `pre-push.bak`）。装之前先 `guard status --json` 看现状；**不要自动安装**，由用户决定。
+- `node src/cli.ts push`：默认推送护栏下的真实推送。先 `push --dry-run ...` 预览校验结果与将执行的命令，用户明确同意后才去掉 `--dry-run`。**永不自动 push**；`--no-verify` 绕过 hook 必须由用户显式要求。
 - `node src/cli.ts auto next|run`：会推进流程；`run` 可能触发 gate，需 `--yes`。
 - `node src/cli.ts scaffold`、`index --write`、`audit init`：创建/覆盖项目文件。
 - `node src/cli.ts brief --out`、`lesson promote --out`：写文件。
@@ -129,6 +131,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 7. **审计**：`flow_audit_check` → `flow_audit_brief --missing` → `flow_audit_mark` 逐条；N/A 必须有理由和 `review_by`；`flow_audit_score` 重算；最后 `flow_audit_status` 看漂移。
 8. **交接**：`flow_handoff`；Markdown 会追加「交付记录自决与待复核」（扫 `交付-*.md` 两节：只展开至少一节有内容的记录，缺节写“未提供”，两节都空的旧记录只在节尾汇总条数；`--json` 契约不变）；判断与下一步留给人。
 9. **复核包**：一批任务结束时，终端跑 `node src/cli.ts review --tasks=<ID[,ID]> --json`（或 `--out=复核包.md`），把人要看的自决/待复核/未验证/闸门事实集中到一页；gate 显示“过期/无法判断”时先重跑 gate，不要当当前通过。
+10. **推送（默认护栏）**：gate 通过后再推送。有复核包时写 `node src/cli.ts push --review=.scratch/复核包.md -- origin main`；复核包放在被 `.gitignore` 忽略的路径（如 `.scratch/`），`as_of` 必须是当前 HEAD 的完整 SHA 或前缀——提交复核包会让它立刻过期。没有复核包时用 `--now --reason="理由"` 显式跳过并留痕（理由进 `runs.jsonl`，`flow log --command=push` 可查）。先 `--dry-run` 把校验结果与将执行命令给用户看。**默认护栏不是硬保证**：`--no-verify`、未安装 hook、`core.hooksPath`、其他工作树都能绕开；本仓库不自动安装 hook。
 
 ## 经验回路（四步，必须闭环）
 
@@ -238,7 +241,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 - 不把“没发现”写成“已排除”。
 - N/A 只用于“能力确实不存在”，要写理由；不要拿 N/A 跳过没做的活。
 - 不改 `docs/kit/**`（启动包只读快照）。
-- 不自动 commit / push；用户明确要求才提交，消息用 `-F` 文件。
+- 不自动 commit / push；用户明确要求才提交，消息用 `-F` 文件；推送走 `flow push`（gate + 复核包，或 `--now --reason` 留痕），不直接 `git push`。
 - 不把 R1—R6 红线标 N/A 或“未验证=通过”；命中即停工。
 - 没有自动 DAG/调度器：并行任务必须文件不重叠、契约已冻结、同一文件单一写者；否则串行。
 - 写完/失败都留可复核的命令、退出码与关键输出。

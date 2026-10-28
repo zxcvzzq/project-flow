@@ -10,6 +10,7 @@ node src/cli.ts doctor --json          # 配置/启动包/目录/gate 新鲜度�
 node src/cli.ts auto status --json     # 当前任务走到哪一步
 node src/cli.ts log --limit=5          # 最近 5 次运行（gate 等）
 node src/cli.ts gate --dry-run         # 只预览门禁步骤：不执行、不写报告/台账
+node src/cli.ts guard status --json    # 默认推送护栏（pre-push）是否安装/过期
 ```
 
 - `doctor` 退出 0 = 无 fail；1 = 有 fail；2 = 用法/读取错误。
@@ -164,6 +165,38 @@ node src/cli.ts review --tasks=OPHOME-01 --json --out=复核包.md    # JSON 走
 - 缺任务包或回执、ID 非法（只允许字母/数字/下划线/短横线，防路径穿越）→ 退出 2 并点名路径；不要靠 `--force` 掩盖读不到的输入。
 - 回执两节：`## 自决记录` 写子会话中途的自主判断，`## 需要人工复核` 写需要人拍板的点；没有内容写“无/无新增”。`check-return` 对缺节/空节只给 stderr warning；`handoff` 的 Markdown 会追加「交付记录自决与待复核」：只展开至少一节有内容的交付记录（缺节写“未提供”），两节都缺/空的旧记录只在节尾汇总「另有 N 份…已省略」；`--json` 契约不变。
 - 复核包是给人看的输入，不是审查结论：审查结论仍按 `ACCEPTED / CHANGES_REQUESTED / BLOCKED` 另写。
+
+## 6.8 推送护栏（install / 日常 / 例外 / 绕开）
+
+```bash
+# 安装（每个 clone 一次；linked worktree 共享 common hooks，不需要在每个 worktree 重复装）
+node src/cli.ts guard install [--force]
+node src/cli.ts guard status [--json]     # installed / outdated / missing / not-git
+
+# 日常：先过 gate，再带复核包推送；-- 之后是原样的 git push 参数
+node src/cli.ts gate --dry-run            # 先看要跑什么（只读）
+node src/cli.ts gate                      # 人工确认后跑，写 gate-latest.json + runs.jsonl
+node src/cli.ts review --tasks=<ID[,ID]> --out=.scratch/复核包.md
+node src/cli.ts push --review=.scratch/复核包.md -- origin main
+node src/cli.ts push --dry-run --review=.scratch/复核包.md   # 只校验，不写令牌/不推送
+
+# 例外：没有复核包时显式跳过，但必须写理由（理由进 runs.jsonl 的 argv）
+node src/cli.ts push --now --reason="reviewer 已口头确认，本次只推文档" -- origin main
+
+# 查看推送留痕
+node src/cli.ts log --command=push --limit=10
+```
+
+- **前置**：`gate` 报告必须存在、通过，且其 `head` + `worktreeHash` 对当前代码仍是 `current`；工作区有改动（`gate-latest.json`、`runs.jsonl` 两个本地产物除外）时 `flow push` 直接拒绝。改完代码/提交后要重跑 gate。
+- **复核包路径**：写到 `.scratch/` 等被 `.gitignore` 忽略的路径。复核包里的 `as_of` 是生成时的 HEAD；**提交复核包会让 HEAD 前进，as_of 立即过期**，只能重新生成。as_of 支持完整 SHA 或前缀（`flow review` 写的是短 SHA）。
+- **令牌**：真实推送前 `flow push` 写 `<git-dir>/flow-push-token`（0600，一行 `<HEAD> <epoch>`，默认 300s），pre-push hook 只认这张令牌；成功、失败、git 被信号终止都会在 finally 删令牌。linked worktree 的令牌放在各自 git-dir，不会互相串。
+- **hook 位置**：`guard install` 写 git **实际读取**的 hooks 目录（普通仓库 `<absolute-git-dir>/hooks`；worktree 是 common hooks）。不要在 worktree 的 git-dir 里手写 hook，git 不会执行它。
+- **冲突与覆盖**：已有不同 hook 且没 `--force` → 退出 1，不改旧文件；`--force` 先备份为 `pre-push.bak` 再覆盖。`guard status` 的 missing/outdated 仍退出 0（它是报告）；非 git 目录 `install` 退出 2，`status` 报 `not-git`。
+- **绕开（显式负责）**：`git push --no-verify` 跳过 hook；也可以不安装 hook、设置 `core.hooksPath` 指向别处，或从另一个没装 hook 的工作树推送。这些都会绕过默认护栏，属于知情选择，不是“护栏失效 bug”。
+- **默认护栏不是硬保证**：它只防手滑、让“未经 gate/复核的推送”需要多一步显式动作；真正的硬保证来自远端分支保护、CI 校验或人工审批。hook 也不处理远端鉴权与网络。
+- **非交互**：`flow push` 调 git 时设 `GIT_TERMINAL_PROMPT=0`，缺凭证/需要交互输入会直接失败（不会卡住）。凭证要先在本地配好；`--dir` 应是仓库根，和 gate 的路径口径一致。
+- **台账**：每次真实 `flow push` 追加 `command=push`（runId/ts/argv/head/worktreeHash/ok/duration），不写命令输出正文；`--dry-run` 不记。台账写失败只在 stderr 警告，不改变 git 退出码。
+- **退出码**：`push` 的校验失败是 1（护栏拒绝）或 2（用法/读取/环境）；真正 `git push` 的退出码原样返回（成功/失败都先清理令牌）。`--json` 时 stdout 只有一个对象，git 输出放在 `stdoutTail/stderrTail`。
 
 ## 7. 测试与覆盖率
 

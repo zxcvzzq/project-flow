@@ -64,7 +64,23 @@ node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>]
 - **不编造判断**：复核包不写“通过/不通过”、不给下一步建议、不写当前时间；同输入逐字一致。是否接受任务、下一步做什么仍由人决定。
 - 缺任务包或回执、ID 非法（只允许字母/数字/下划线/短横线）→ 退出 2 并点名；默认只写 stdout，`--out` 才写文件（覆盖需 `--force`）；`--json` 契约见 `flow help`。
 - gate 事实的“过期/无法判断”不能当成当前通过；先重跑 gate 再看复核包。
-- v1 只在终端跑（不新增 MCP 工具）；**阶段/phase 状态机、push guard、autonomy 都未实现**，不要声称已有。
+- v1 只在终端跑（不新增 MCP 工具）；推送默认护栏已实现（`flow guard` / `flow push`），但**阶段/phase 状态机、autonomy、doc check 仍未实现**，不要声称已有。
+
+## 推送护栏
+
+```bash
+node src/cli.ts guard status [--json]     # installed / outdated / missing / not-git
+node src/cli.ts guard install [--force]   # 装/覆盖 pre-push；已有不同 hook 需 --force（先备份）
+node src/cli.ts push --review=.scratch/复核包.md [--dry-run] -- origin main
+node src/cli.ts push --now --reason="理由" [--dry-run] -- origin main
+```
+
+- **默认走 `flow push`，不直接 `git push`、不自动 push**。`flow push` 顺序校验：非 git→2；工作区脏→1；gate 报告缺失/未通过/不适用当前 HEAD 与工作区→1；`--review` 与 `--now` 同给→2；两者都无→1；`--now` 空理由→2；复核包 `as_of` 不匹配 HEAD→1。先重跑 `gate`，再看复核包。
+- **复核包写到 `.scratch/` 等被 `.gitignore` 忽略的路径**：提交复核包会让 HEAD 前进，`as_of` 立即过期。`as_of` 必须是当前 HEAD 的完整 SHA 或前缀。
+- **`--now --reason` 留痕**：只有确实跳过复核时才用，理由原样进 `runs.jsonl` 的 argv，`flow log --command=push` 可查。`--now` 不能替代 gate。
+- **令牌与 hook**：真实推送前写 `<git-dir>/flow-push-token`（0600、`<HEAD> <epoch>`、TTL 300s），成败都清理；`guard install` 把 POSIX sh hook 写到 git 实际读取的 hooks 目录（worktree 用 common hooks）。本仓库默认**不自动安装** hook，需要时由人显式执行。
+- **默认护栏不是硬保证**：`--no-verify`、未安装 hook、`core.hooksPath`、其他工作树都能绕开；硬保证来自远端保护或人工审批。`guard status` 报 missing/outdated 不阻断任何命令，只是事实。
+- 只用临时目录里的本地 bare 仓库测试推送；不向任何真实远端 push、不改远端保护。
 
 ## 角色
 
@@ -100,7 +116,7 @@ node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>]
 - 不打印堆栈；CLI 错误走 `{schemaVersion:1,ok:false,error}` 或人类可读提示。
 - 写文件先检查冲突；`--force` 只在明确覆盖时用。
 - 不把“没发现”写成“已排除”；未验证项如实列。
-- 不自动 commit/push；提交前跑 `npm run check`。
+- 不自动 commit/push；提交前跑 `npm run check`；确需推送时走 `flow push`（默认要求 gate 与复核包，或 `--now --reason` 留痕）。
 - DSH 集成只走 MCP + skill：`plugin/mcp-server.mjs` 提供 14 只读 + 4 安全写（写操作先预览、`confirm` 后执行）工具；`skills/project-flow/SKILL.md` 提供流程说明。**不要恢复 DSH 页面插件**：`dsh-plugin/` 已于 2026-10-26 删除，旧 `dsh-project-flow` 曾导致 `ui-conversation` web boot 失败。
 
 ## 常用命令
@@ -110,6 +126,8 @@ npm run check
 node src/cli.ts auto status --json
 node src/cli.ts auto next --json
 node src/cli.ts review --tasks=<ID[,ID]> --json   # 变更批次复核包（只读；建议下一步留白）
+node src/cli.ts guard status --json      # 推送默认护栏状态
+node src/cli.ts push --dry-run --review=.scratch/复核包.md   # 只校验推送前置，不推送
 node src/cli.ts auto next --json --yes   # 仅当已确认要跑 gate
 node src/cli.ts auto run --json --yes --max-steps=10
 ```

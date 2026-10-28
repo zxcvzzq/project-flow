@@ -50,6 +50,18 @@ import {
   generateReview,
   parseTaskIds,
 } from './commands/review.ts';
+import {
+  GuardConflictError,
+  GuardInputError,
+  guardStatus,
+  installGuard,
+} from './commands/guard.ts';
+import {
+  PushInputError,
+  push,
+  renderPushDryRun,
+  renderPushResult,
+} from './commands/push.ts';
 import { GateInputError, runGate, runGateDryRun } from './commands/gate.ts';
 import { renderGateDryRunHuman, renderGateHuman } from './core/gate.ts';
 import {
@@ -175,6 +187,13 @@ const HANDOFF_USAGE =
   '用法：flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]';
 const REVIEW_USAGE =
   '用法：flow review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]\n  读 docs/engineering/tasks/<ID>.task.json 与 交付-<ID>.md，聚合成人读的「变更批次复核包」；不编造判断、不写当前时间。';
+const GUARD_INSTALL_USAGE =
+  '用法：flow guard install [--force] [--dir=<项目目录>] [--json]';
+const GUARD_STATUS_USAGE =
+  '用法：flow guard status [--dir=<项目目录>] [--json]';
+const GUARD_USAGE = `${GUARD_INSTALL_USAGE}\n${GUARD_STATUS_USAGE}`;
+const PUSH_USAGE =
+  '用法：flow push (<--review=<复核包.md> | --now --reason="理由">) [--dry-run] [--dir=<项目目录>] [--json] [-- <git push 参数...>]';
 const GATE_USAGE =
   '用法：flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--dry-run] [--json]\n  --dry-run 只预览将执行的步骤，不执行命令、不写报告/台账；非法配置仍退出 2。';
 const EVIDENCE_ADD_USAGE =
@@ -206,6 +225,9 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--include-kit] [--dir=<项目目录>] [--json]
   flow handoff [--dir=<项目目录>] [--out=<文件>] [--force] [--gate-report=<文件>] [--json]
   flow review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]
+  flow guard install [--force] [--dir=<项目目录>] [--json]
+  flow guard status [--dir=<项目目录>] [--json]
+  flow push (<--review=<复核包.md> | --now --reason="理由">) [--dry-run] [--dir=<项目目录>] [--json] [-- <git push 参数...>]
   flow gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--dry-run] [--json]
   flow evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="命令"] [--dir=<项目目录>] [--force] [--json]
   flow evidence list [--dir=<项目目录>] [--json]
@@ -283,6 +305,19 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             默认只写 stdout；--out 写文件（已存在需 --force）。--json 输出
             {schemaVersion:1, ok, asOf, tasks[], gate{state,head,ranAt,ok}}；与 --out 同用时时
             JSON 走 stdout、Markdown 写文件。退出 0 成功 / 2 输入读取或 --out 冲突。
+  guard     管理本地默认推送护栏（pre-push hook）：install 写入 git 实际读取的 hooks 目录
+            （0755，幂等；已有不同 hook 需 --force，先备份 pre-push.bak；非 git 退出 2），
+            status 报 installed/outdated/missing/not-git（--json 带 schemaVersion=1）。
+            hook 是 POSIX sh、不依赖 Node：只放行 \`flow push\` 写出的一次性令牌
+            （<git-dir>/flow-push-token，一行 <HEAD> <epoch>，TTL 300s）。
+            默认护栏不是硬保证：--no-verify、未安装 hook、其他工作树都能绕开。
+  push      推送前做默认校验并调用 git push：工作区要干净、gate 报告要通过且适用当前
+            HEAD 与工作区哈希；推送依据二选一——--review=<复核包.md>（as_of 必须是当前
+            HEAD 的完整 SHA 或前缀）或 --now --reason="理由"（跳过复核并留痕）。
+            \`--\` 之后的参数原样传给 git push，git 退出码原样返回；真实推送前写 0600
+            一次性令牌、结束后（成败都）删除，并追加 runs.jsonl（command=push，含 argv 理由）。
+            --dry-run 只校验并打印将执行的命令，不写令牌、不推送、不记台账。
+            护栏可被 --no-verify 绕过；硬保证应来自远端保护或人工审批。
   gate      读 gate.json，按顺序执行本地命令；失败即停，后续记 skipped，并写报告。
             --config 默认 <--dir>/gate.json；--report 默认 <--dir>/docs/engineering/evidence/gate-latest.json。
             --dry-run 只预览将执行的步骤（id/name/command/timeoutMs），不执行命令、不写报告、不追加 runs.jsonl；
@@ -1239,6 +1274,225 @@ function runReview(argv: string[]): number {
   return 0;
 }
 
+function reportGuardInputError(error: GuardInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
+  console.error(`guard：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function reportGuardConflictError(error: GuardConflictError): number {
+  if (JSON_MODE) return emitJsonError('conflict', error.message, 1, error.hint, error.path);
+  console.error(`guard：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 1;
+}
+
+function runGuardInstall(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      force: { type: 'boolean' },
+      dir: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', GUARD_INSTALL_USAGE);
+
+  let result: ReturnType<typeof installGuard>;
+  try {
+    result = installGuard({
+      cwd: process.cwd(),
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      force: values.force === true,
+    });
+  } catch (error) {
+    if (error instanceof GuardConflictError) return reportGuardConflictError(error);
+    if (error instanceof GuardInputError) return reportGuardInputError(error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError(
+        'internal',
+        message,
+        2,
+        '请把这段输出反馈给维护者；guard install 只写 hooks 目录与备份文件。',
+      );
+    }
+    console.error(`guard：内部错误：${message}`);
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+  } else if (result.action === 'unchanged') {
+    console.log(`pre-push：已是最新（幂等），${result.hookPath}`);
+  } else if (result.action === 'overwritten') {
+    console.log(
+      `pre-push：已覆盖 ${result.hookPath}（旧 hook 备份：${result.backupPath ?? '无'}）`,
+    );
+  } else {
+    console.log(`pre-push：已安装 ${result.hookPath}（0755）`);
+  }
+  return 0;
+}
+
+function runGuardStatus(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', GUARD_STATUS_USAGE);
+
+  let result: ReturnType<typeof guardStatus>;
+  try {
+    result = guardStatus({
+      cwd: process.cwd(),
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+    });
+  } catch (error) {
+    if (error instanceof GuardInputError) return reportGuardInputError(error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError('internal', message, 2, '请把这段输出反馈给维护者。');
+    }
+    console.error(`guard：内部错误：${message}`);
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+    return 0;
+  }
+  if (result.status === 'not-git') {
+    console.log('pre-push：not-git（不是 git 仓库，无法检查/安装）');
+  } else if (result.status === 'missing') {
+    console.log('pre-push：missing（未安装；运行 flow guard install）');
+  } else if (result.status === 'outdated') {
+    console.log(
+      `pre-push：outdated（与内置 hook 不同；flow guard install --force 会先备份再覆盖）：${result.hookPath ?? ''}`,
+    );
+  } else {
+    console.log(`pre-push：installed（${result.executable ? '0755' : '不可执行'}）：${result.hookPath ?? ''}`);
+  }
+  return 0;
+}
+
+function runGuard(argv: string[]): number {
+  const [subcommand, ...rest] = argv;
+  if (subcommand === 'install') return runGuardInstall(rest);
+  if (subcommand === 'status') return runGuardStatus(rest);
+  if (subcommand === undefined) fail('缺少 guard 子命令（install / status）。', GUARD_USAGE);
+  fail(`未知 guard 子命令：${subcommand}（可用 install / status）`, GUARD_USAGE);
+}
+
+function reportPushInputError(error: PushInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, error.exitCode, error.hint, error.path);
+  console.error(`push：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return error.exitCode;
+}
+
+function runPush(argv: string[]): number {
+  // `--` 之后是 git push 参数：先切出来，避免被本命令的选项解析器吞掉。
+  const separator = argv.indexOf('--');
+  const optionArgs = separator === -1 ? argv : argv.slice(0, separator);
+  const passThrough = separator === -1 ? [] : argv.slice(separator + 1);
+
+  const { values } = parseArgs({
+    args: optionArgs,
+    options: {
+      review: { type: 'string' },
+      now: { type: 'boolean' },
+      reason: { type: 'string' },
+      'dry-run': { type: 'boolean' },
+      dir: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.review === '') fail('--review 需要一个非空文件路径。', PUSH_USAGE);
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', PUSH_USAGE);
+
+  let result: ReturnType<typeof push>;
+  try {
+    result = push({
+      cwd: process.cwd(),
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(values.review !== undefined ? { reviewPath: values.review } : {}),
+      now: values.now === true,
+      ...(values.reason !== undefined ? { reason: values.reason } : {}),
+      dryRun: values['dry-run'] === true,
+      passThrough,
+      captureGitOutput: values.json === true,
+    });
+  } catch (error) {
+    if (error instanceof PushInputError) return reportPushInputError(error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError(
+        'internal',
+        message,
+        2,
+        '请把这段输出反馈给维护者；本次未推送或已清理令牌。',
+      );
+    }
+    console.error(`push：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；本次未推送或已清理令牌。');
+    return 2;
+  }
+
+  if (values.json === true) {
+    const { ok, dryRun, mode, head, gitDir, tokenPath, token, argv: recorded, command, cwd, runId, durationMs, gitExitCode, runLog, reviewAsOf, reason, stdoutTail, stderrTail } = result;
+    process.stdout.write(
+      `${JSON.stringify(
+        withSchema({
+          ok,
+          dryRun,
+          mode,
+          head,
+          gitDir,
+          tokenPath,
+          token,
+          argv: recorded,
+          command,
+          cwd,
+          runId,
+          durationMs,
+          gitExitCode,
+          runLog,
+          ...(reviewAsOf === undefined ? {} : { reviewAsOf }),
+          ...(reason === undefined ? {} : { reason }),
+          ...(stdoutTail === undefined ? {} : { stdoutTail }),
+          ...(stderrTail === undefined ? {} : { stderrTail }),
+        }),
+      )}\n`,
+    );
+  } else if (result.dryRun) {
+    for (const line of renderPushDryRun(result)) console.log(line);
+  } else if (result.ok) {
+    console.log(renderPushResult(result));
+  } else {
+    console.error(renderPushResult(result));
+  }
+
+  if (result.runLog.warning !== undefined) {
+    console.error(`push：警告：运行台账未写入（${result.runLog.warning}）；推送结果不受影响。`);
+  }
+  return result.dryRun ? 0 : (result.gitExitCode ?? 1);
+}
+
 function reportGateInputError(error: GateInputError): number {
   if (JSON_MODE) return emitJsonError('config', error.message, 2, error.hint, error.path);
   console.error(`gate：${error.message}`);
@@ -1947,6 +2201,10 @@ function main(): number {
         return runHandoff(rest);
       case 'review':
         return runReview(rest);
+      case 'guard':
+        return runGuard(rest);
+      case 'push':
+        return runPush(rest);
       case 'gate':
         return runGateCommand(rest);
       case 'evidence':
@@ -2025,6 +2283,10 @@ function main(): number {
                       ? HANDOFF_USAGE
                       : command === 'review'
                         ? REVIEW_USAGE
+                      : command === 'guard'
+                        ? GUARD_USAGE
+                      : command === 'push'
+                        ? PUSH_USAGE
                       : command === 'gate'
                         ? GATE_USAGE
                         : command === 'evidence'

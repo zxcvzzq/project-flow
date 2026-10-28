@@ -2,6 +2,14 @@
 
 ## 未发布
 
+- **默认推送护栏与 `flow push`（PUSH-01）**：
+  - 新增 `flow guard install [--force] [--dir=<项目目录>] [--json]`：把内置 **POSIX sh** pre-push hook 写到 git **实际读取**的 hooks 目录（普通仓库 `<absolute-git-dir>/hooks`；linked worktree 为 common hooks，写 worktree git-dir 不会被 git 执行），权限 0755；重复安装幂等；已有不同 hook 且无 `--force` → 退出 1 并提示，`--force` 先备份 `pre-push.bak` 再覆盖；非 git 退出 2。
+  - 新增 `flow guard status [--dir] [--json]`：报 `installed` / `outdated` / `missing` / `not-git`，JSON `schemaVersion=1`；missing/outdated 是报告，仍退出 0（用法/读取错误才 2）。
+  - hook 读 `<git-dir>/flow-push-token`（一行 `<HEAD> <epoch>`）：HEAD 一致且未过期 → 放行；缺失/过期/HEAD 不匹配/格式非法 → 退出 1，并打印“默认护栏；确需推送用 flow push，或 `--no-verify` 显式绕过”。hook 不依赖 Node。
+  - 新增 `flow push (<--review=<复核包.md> | --now --reason="理由">) [--dry-run] [--dir] [--json] [-- <git push 参数...>]`：校验顺序为 非 git→2、工作区脏→1、gate 报告缺失/坏/未通过/不适用当前 HEAD 与工作区→1、`--review` 与 `--now` 同给→2、两者都无→1、`--now` 空理由→2、复核包不存在→2、无 `- as_of：` 或 as_of 不匹配 HEAD（完整或前缀）→1；闸门判定复用 `parseGateReportFact` + `worktreeSnapshot`，不另写一套。
+  - 真实推送前写 `<git-dir>/flow-push-token`（0600，`<HEAD> <epoch>`，TTL 300s），`--` 之后参数原样传给 `git push`，git 退出码原样返回，finally 删令牌；`--dry-run` 只校验并打印将执行命令，不写令牌、不推送、不记台账。每次真实推送追加 `runs.jsonl`（`command=push`，含 `runId/ts/argv/head/worktreeHash/ok/durationMs`），`--now --reason` 的理由进 argv，`flow log --command=push` 可读；不写命令输出正文。
+  - 文档同步 README / DESIGN §5.12—§5.14、§6.9、§16 / RUNBOOK §6.8 / AGENTS / SKILL 0.8.0 / CHANGELOG；明确“默认护栏不是硬保证”（`--no-verify`、未安装 hook、`core.hooksPath`、其他工作树都能绕开），phase/autonomy/doc check 仍未实现。
+  - 测试 490 条（新增 guard 10、push 14、help 1）；不新增运行时依赖，未改 `docs/kit`、`.flow.json`、`package.json`、gate/auto/lesson 命令；未在本仓库安装 hook、未向任何真实远端 push。
 - **变更批次复核包与回执自决/人工复核节（REVIEW-01）**：
   - 回执新增固定两节 `## 自决记录` / `## 需要人工复核`：`check-return` 对缺节或空节各追加一条 stderr warning（内容“无/无新增…”算已回答，不警告）；warning 不是 finding，不改 `findings`/`summary`/退出码，旧回执继续可用。
   - 两节解析收敛在 `src/core/receipt.ts`（`extractReviewSections` / `parseReviewSections`：`missing/empty/present` 三态 + 节原文 + 实质条目，“无/无新增”复用既有“显式无”判据）；`check-return`、`handoff`、`review` 三个入口共用同一份，不各写一套。顺手把“节内第一条实质行”也收敛到同一模块（handoff 原先私有实现删除）。
