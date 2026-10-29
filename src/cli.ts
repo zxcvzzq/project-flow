@@ -421,6 +421,7 @@ function runScaffold(argv: string[]): number {
 
   console.log(`已铺到：${result.root}（启动包 ${result.kitVersion}）`);
   for (const file of result.created) console.log(`  新建  ${file}`);
+  for (const file of result.appended) console.log(`  追加 ${file}（managed 块）`);
   for (const file of result.skipped) console.log(`  跳过  ${file}（已存在，--force 可覆盖）`);
   return 0;
 }

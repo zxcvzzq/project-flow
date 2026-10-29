@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { readKitVersion } from '../kit.ts';
 
@@ -13,11 +13,78 @@ export interface ScaffoldOptions {
 export interface ScaffoldResult {
   root: string;
   kitVersion: string;
+  /** 本次新建的文件（含新建的 `.gitignore`）。 */
   created: string[];
+  /** 本次往已有文件里追加了内容的文件（目前只有 `.gitignore` 的 managed 块）。 */
+  appended: string[];
+  /** 已存在且本次未改动的文件；`--force` 可覆盖的那些才会进这里，`.gitignore` 不在其中。 */
   skipped: string[];
 }
 
 const DIRS = ['docs/engineering/tasks', 'docs/engineering/evidence', 'docs/engineering/ledger'];
+
+/**
+ * managed `.gitignore` 块：只放 project-flow 自己的门禁本地产物。
+ * 不放 `.scratch/`、`dist/` 这类项目特定路径——那些由项目在块外自己决定。
+ */
+const MANAGED_IGNORE_ENTRIES = [
+  'docs/engineering/evidence/gate-latest.json',
+  'docs/engineering/evidence/runs.jsonl',
+] as const;
+
+const MANAGED_IGNORE_MARKER =
+  '# project-flow：门禁本地产物（managed 块，块内勿手改；项目自己的忽略项写在块外）';
+
+function managedIgnoreBlock(entries: readonly string[], eol: string, withMarker: boolean): string {
+  const lines = withMarker ? [MANAGED_IGNORE_MARKER, ...entries] : [...entries];
+  return `${lines.join(eol)}${eol}`;
+}
+
+function detectEol(content: string): string {
+  return content.includes('\r\n') ? '\r\n' : '\n';
+}
+
+/**
+ * 把缺失的忽略项接在原文之后：原内容逐字保留、不重排，已有条目不重复写。
+ * 只追加缺失行（不追加已有条目的副本）；已有注释标记时不再重复标记。
+ */
+function appendManagedIgnore(
+  content: string,
+  missing: readonly string[],
+  withMarker: boolean,
+): string {
+  const eol = detectEol(content);
+  let separator = '';
+  if (content !== '') {
+    if (!content.endsWith('\n')) separator = `${eol}${eol}`;
+    else if (!content.endsWith(`${eol}${eol}`)) separator = eol;
+  }
+  return `${content}${separator}${managedIgnoreBlock(missing, eol, withMarker)}`;
+}
+
+/**
+ * `.gitignore` 是 append-only：新建时写 managed 块；已有文件只补缺失项；
+ * 两条都在时一个字节都不改。`--force` 对它无效——项目自己的规则不能被覆盖掉。
+ */
+function ensureGitignore(root: string, created: string[], appended: string[]): void {
+  const path = join(root, '.gitignore');
+  if (!existsSync(path)) {
+    writeFileSync(path, managedIgnoreBlock(MANAGED_IGNORE_ENTRIES, '\n', true), 'utf8');
+    created.push('.gitignore');
+    return;
+  }
+
+  const content = readFileSync(path, 'utf8');
+  const lines = content.split(/\r?\n/).map((line) => line.trim());
+  const present = new Set(lines);
+  const missing = MANAGED_IGNORE_ENTRIES.filter((entry) => !present.has(entry));
+  if (missing.length === 0) return;
+
+  // 标记已在就别再加一行；只补条目，保持块少而干净。
+  const withMarker = !lines.includes(MANAGED_IGNORE_MARKER);
+  writeFileSync(path, appendManagedIgnore(content, missing, withMarker), 'utf8');
+  appended.push('.gitignore');
+}
 
 function readme(name: string, kitVersion: string, kitPath: string): string {
   return `# ${name}
@@ -54,12 +121,18 @@ function engineeringReadme(kitVersion: string, kitPath: string): string {
 | 审计基准（尺子） | 启动包 \`07-基准\` |
 
 约定：证据放 \`evidence/\`，文件名带日期；结论与判定写进任务单或交付记录，不写在证据里。
+
+## 派单前 / 收口
+
+- **先提交 baseline**：\`.flow.json\`、\`docs/engineering/\`、任务包与任务书先做成一个 setup 提交，\`check-return\` 用它作 \`--base\`；setup 未提交时不要用 \`--base=HEAD\`，否则编排产物会被算成实现改动。
+- **复核包写到被忽略目录或仓库外**：提交复核包会让 \`as_of\` 过期；写进仓库就不要提交。
+- **不要靠删除 gate 产物凑干净工作区**：\`gate-latest.json\`、\`runs.jsonl\` 已由 \`.gitignore\` 的 managed 块排除。
 `;
 }
 
 /**
  * 铺一个项目骨架。**不复制启动包正文**——只记录路径与版本（单一来源原则）。
- * 已存在的文件默认跳过，不覆盖（要覆盖加 --force）。
+ * 已存在的文件默认跳过，不覆盖（要覆盖加 --force）；`.gitignore` 例外：始终 append-only。
  */
 export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   const root = resolve(options.target);
@@ -73,6 +146,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
 
   const name = options.name?.trim() || basename(root);
   const created: string[] = [];
+  const appended: string[] = [];
   const skipped: string[] = [];
 
   const write = (relative: string, content: string): void => {
@@ -100,6 +174,7 @@ export function scaffold(options: ScaffoldOptions): ScaffoldResult {
       2,
     )}\n`,
   );
+  ensureGitignore(root, created, appended);
 
-  return { root, kitVersion, created, skipped };
+  return { root, kitVersion, created, appended, skipped };
 }

@@ -1,6 +1,6 @@
 # project-flow 设计文档
 
-> 版本：v0.32 · 2026-10-28 · 状态：**当前唯一设计入口**
+> 版本：v0.33 · 2026-10-29 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -71,7 +71,7 @@ DSH 插件（交付形态，未开始）
 |---|---|
 | `src/cli.ts` | 参数解析、命令分发、JSON 契约、退出码 |
 | `src/version.ts` | 工具版本单一来源（与 `package.json` 同步） |
-| `src/commands/scaffold.ts` | 铺目录、写 `.flow.json`、生成 README |
+| `src/commands/scaffold.ts` | 铺目录、写 `.flow.json`、生成 README、追加 managed `.gitignore` 块 |
 | `src/commands/index.ts` | 扫一级目录、生成两列索引表 |
 | `src/commands/check-return.ts` | 读任务包/回执、实际 diff、注入文件事实 |
 | `src/commands/doctor.ts` | 配置/启动包/目录/索引自检 |
@@ -101,15 +101,22 @@ DSH 插件（交付形态，未开始）
 
 ### 2.3 测试覆盖（以 `npm test` 为准）
 
-函数级（5 条）：
+函数级（12 条）：
 
 1. scaffold 铺目录、记录版本、不复制规则正文；
 2. scaffold 幂等（跳过已存在、`--force` 覆盖）；
-3. index 扫描：排除 README、按文件名排序、缺 H1 回落文件名；
-4. index 渲染：两列、竖线转义；
-5. index `--check` 发现不一致、`--write` 后一致。
+3. scaffold 目标没有 `.gitignore`：新建 managed 块，恰两条门禁产物；
+4. scaffold 已有 `.gitignore`：只追加缺失项，原内容逐字保留在最前；
+5. scaffold 已有标记块但缺一条：只补缺的那条，不重复已有项与标记；
+6. scaffold 两条都在（无标记）：原文件逐字不变；
+7. scaffold 连续两次：第二次不再改动 `.gitignore`；
+8. scaffold `--force`：`.gitignore` 仍 append-only，README 照旧覆盖；
+9. scaffold 生成的工程 README 含“派单前 / 收口”三条提示；
+10. index 扫描：排除 README、按文件名排序、缺 H1 回落文件名；
+11. index 渲染：两列、竖线转义；
+12. index `--check` 发现不一致、`--write` 后一致。
 
-命令级（7 条，`tests/cli.test.ts`）：
+命令级（8 条，`tests/cli.test.ts`）：
 
 - C1 `index --check` 缺 `--out` → 退出 2，stderr 指出 `--out`；
 - C2 `scaffold --kit <不存在>`（空格形式）→ 退出 2，目标目录不创建；
@@ -117,7 +124,8 @@ DSH 插件（交付形态，未开始）
 - C4 `--write` 与 `--check` 互斥 → 退出 2；
 - C5 `version` → 0；
 - C6 有效 `--kit=<路径>` → 0，目录创建；
-- C7 `--write` 后 `--check` → 0。
+- C7 `--write` 后 `--check` → 0；
+- C13 `scaffold` 往已有 `.gitignore` 追加：打印“追加 .gitignore（managed 块）”；幂等时不打印；新建时不误报追加。
 
 check-return（50 条：33 CLI + 17 核心规则）：
 
@@ -277,9 +285,13 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 ### 5.1 `scaffold`（已实现）
 
 - 输入：目标目录、`--name`、`--kit` 或 `FLOW_KIT`（二选一，**没有内置个人路径**）、`--force`。
-- 产出：`README.md`、`.flow.json`、`docs/engineering/{tasks,evidence,ledger}/`。
-- 判据：重复执行不覆盖（`--force` 才覆盖）；启动包无效/未指定 → 退出 2 且不创建目标目录。
-- 不做：不建 Git 仓库、不装依赖、不复制规则正文。
+- 产出：`README.md`、`docs/engineering/README.md`、`.flow.json`、`docs/engineering/{tasks,evidence,ledger}/`、`.gitignore` 的 managed 块。
+- `.gitignore`（**append-only，`--force` 不覆盖**）：没有文件时新建一个 managed 块（注释标记 + 恰好两条 `docs/engineering/evidence/gate-latest.json`、`docs/engineering/evidence/runs.jsonl`；不写 `.scratch/`、`dist/` 等项目特定路径）；已有文件时只追加缺失项，不覆盖、不重排原内容；两条都已存在（无论是否带标记）时一个字节都不改；只缺一条时只追加缺的那条，不重复已有项，已有注释标记时也不再重复标记。连续两次 scaffold，第二次不再改动 `.gitignore`。
+- 返回：`created`（本次新建，含新建的 `.gitignore`）、`appended`（本次追加过缺失项的 `.gitignore`）、`skipped`（已存在未改动；`.gitignore` 不进这里，因为它不受 `--force` 影响）。
+- 人类输出：新建打印“新建 <文件>”；往已有 `.gitignore` 追加 managed 块时打印一行“追加 .gitignore（managed 块）”；两条已在、未改动时不打印追加行（`src/cli.ts` 只加这一行）。
+- 生成的 `docs/engineering/README.md` 带“派单前 / 收口”三条提示：先提交 baseline（`.flow.json` + `docs/engineering/` + 任务包/任务书），`check-return` 用它作 `--base`（setup 未提交时不要用 `--base=HEAD`）；复核包写到被忽略目录或仓库外（提交会让 `as_of` 过期）；gate 产物已由 `.gitignore` managed 块排除，不要靠删除产物凑干净工作区。
+- 判据：重复执行不覆盖（`--force` 才覆盖；`.gitignore` 例外，永远 append-only）；启动包无效/未指定 → 退出 2 且不创建目标目录。
+- 不做：不建 Git 仓库、不装依赖、不复制规则正文、不改 gate 报告/运行台账的默认路径。
 
 ### 5.2 `index`（已实现）
 
@@ -908,6 +920,7 @@ verified_against: 3a07dbe
 | 2026-10-26 | v0.30 | 启动包 V4.6：通用经验 015—017 升 ACTIVE、第三批提案 ACCEPTED；`docs/kit` 快照同步到 `2f9877b`（86 文件）；`.flow.json` 升 v4.6；CR-09 澄清任务单「适用经验」/交付记录「经验系统交付检查」 |
 | 2026-10-28 | v0.31 | 回执新增「## 自决记录」「## 需要人工复核」两节：`check-return` 对缺节/空节只给 stderr warning（“无/无新增”算已回答，旧回执仍可用），判据收敛在 `src/core/receipt.ts`；新增 `flow review --tasks`「变更批次复核包」（逐任务两节/未验证/一句话结果 + 闸门 current/stale/unknown + 建议下一步留白，不写当前时间）；`handoff` Markdown 追加「交付记录自决与待复核」（只展开有内容的记录、旧记录汇总条数；`--json` 不变）。阶段/phase 状态机与 push guard 仍未实现 |
 | 2026-10-28 | v0.32 | 新增默认推送护栏：`flow guard install/status`（POSIX sh pre-push、0755、幂等、`--force` 备份、worktree 装到 common hooks）与 `flow push`（干净工作区 + gate 对当前 HEAD 有效 + `--review` as_of 匹配或 `--now --reason` 留痕；写 TTL 300s 的 0600 令牌后调用 git push，成败都清令牌，追加 `command=push` 运行台账；`--dry-run` 只校验）。默认护栏不是硬保证，`--no-verify` 可绕开；phase/autonomy/doc check 仍未实现 |
+| 2026-10-29 | v0.33 | scaffold 在目标项目追加幂等 managed `.gitignore` 块（只含 `docs/engineering/evidence/gate-latest.json`、`runs.jsonl`；无文件新建、有内容只补缺失项、两条都在不改、连续两次幂等、`--force` 也不覆盖，append-only）；返回新增 `appended`，人类输出在追加时打印“追加 .gitignore（managed 块）”（新建仍由“新建 .gitignore”覆盖、幂等无追加行）；生成的工程 README 增加“派单前 / 收口”三条提示（先提交 baseline 再 `--base`、复核包放忽略目录或仓库外、不靠删除 gate 产物凑干净工作区）；498 条测试 |
 
 ---
 

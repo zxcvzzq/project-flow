@@ -17,7 +17,8 @@
 ## 现在能跑
 
 ```bash
-# 铺项目骨架（记录启动包版本；不覆盖已有文件）
+# 铺项目骨架（记录启动包版本；已有文件不覆盖，--force 才覆盖）
+# .gitignore 例外：append-only 维护一个 managed 块（只含两条门禁本地产物），--force 也不覆盖
 # 启动包必须显式指定：--kit 或 FLOW_KIT（不再内置个人路径）
 node src/cli.ts scaffold <目标目录> --name=<项目名> (--kit <启动包路径> | FLOW_KIT=<启动包路径>) [--force]
 
@@ -93,6 +94,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；任务包缺 `experience.candidates`/`note` 时 stderr 追加检索记录 warning；`## 本次发现` 非“无/无新增”且不是六字段 `- 字段：值` 时 stderr 追加格式 warning（提示 `lesson add` 会失败）；回执缺 `## 自决记录` / `## 需要人工复核` 或该节为空时 stderr 追加 warning（写“无/无新增”算已回答）；三类 warning 都不是 error、findings/summary/退出码不变，旧回执继续可用；CR-03/CR-10 留人抽样
 - ✅ 变更批次复核包：`flow review --tasks=<ID[,ID]>` 聚合一批任务的回执（一句话结果/自决记录/需要人工复核/未验证）与最近闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 current / stale / unknown），最后只留「建议下一步（待人工判断）」标题；缺任务包/回执退出 2 并点名，不编造判断、不写当前时间（同输入逐字一致）。`flow handoff` 的 Markdown 追加「交付记录自决与待复核」（只列至少一节有内容的交付记录，两节都缺/空的旧记录省略并汇总条数；`--json` 契约不变）
+- ✅ scaffold 忽略本地产物 + 首任务基线提示（SCAFFOLD-02）：`flow scaffold` 在目标项目维护一个 append-only 的 managed `.gitignore` 块——没有 `.gitignore` 时新建（注释标记 + 恰两条 `docs/engineering/evidence/gate-latest.json`、`docs/engineering/evidence/runs.jsonl`，不写 `.scratch/`、`dist/` 等项目特定路径），已有文件时只追加缺失项、不覆盖不重排，两条都在（无论有无标记）时一个字节都不改；结果分别进返回的 `created` / `appended`，人类输出在追加时多一行“追加 .gitignore（managed 块）”（新建仍由“新建 .gitignore”覆盖，幂等时无追加行），连续两次 scaffold 第二次不再改 `.gitignore`；`--force` 对它无效，README.md/`.flow.json` 的 force 语义不变。生成的 `docs/engineering/README.md` 增加“派单前 / 收口”三条提示：先提交 baseline（`.flow.json` + `docs/engineering/` + 任务包/任务书）再让 `check-return` 用它作 `--base`；复核包写到被忽略目录或仓库外（提交会让 `as_of` 过期）；gate 产物已由 managed 块排除，不靠删除产物凑干净工作区。不改 gate 报告/运行台账默认路径，不自动提交
 - ✅ 默认推送护栏（PUSH-01）：`flow guard install` 把内置 POSIX sh hook 写到 git 实际读取的 hooks 目录（0755、幂等；已有不同 hook 需 `--force`，先备份 `pre-push.bak`；非 git 退出 2），`flow guard status --json` 报 installed/outdated/missing/not-git（schemaVersion=1）；`flow push` 校验顺序为 非 git→2、工作区脏→1、gate 缺失/未通过/不适用→1、`--review` 与 `--now` 同给→2、两者都无→1、`--now` 空理由→2、复核包 as_of 不匹配 HEAD→1。真实推送前写 0600 令牌（`<HEAD> <epoch>`，TTL 300s），`git push` 成败都清理令牌并追加 `command=push` 运行台账。**默认护栏不是硬保证**：`--no-verify`、未安装 hook、`core.hooksPath`、其他工作树都能绕开；硬保证要来自远端保护或人工审批
 - ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
 - ✅ P1（2026-10-25）：交接事实、门禁编排、证据归位；项目自己的 `gate.json` 已跑通

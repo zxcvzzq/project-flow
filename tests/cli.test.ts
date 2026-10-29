@@ -125,6 +125,32 @@ test('C6 scaffold --kit=<有效启动包>：退出 0，目录被创建', () => {
   assert.ok(existsSync(join(target, '.flow.json')));
 });
 
+test('C13 scaffold 追加 managed 块有输出、幂等无输出、新建不误报追加', () => {
+  const base = tempDir();
+  const kit = fakeKit();
+
+  // 新建：由“新建 .gitignore”覆盖，不应出现追加行。
+  const fresh = join(base, 'fresh');
+  const created = run(['scaffold', fresh, `--kit=${kit}`]);
+  assert.equal(created.status, 0, created.stdout + created.stderr);
+  assert.match(created.stdout, /新建\s+\.gitignore/);
+  assert.doesNotMatch(created.stdout, /追加\s+\.gitignore/);
+
+  // 已有 .gitignore 且缺条目：打印追加行。
+  const target = join(base, 'append');
+  mkdirSync(target, { recursive: true });
+  writeFileSync(join(target, '.gitignore'), 'node_modules/\n', 'utf8');
+  const appended = run(['scaffold', target, `--kit=${kit}`]);
+  assert.equal(appended.status, 0, appended.stdout + appended.stderr);
+  assert.match(appended.stdout, /追加 \.gitignore（managed 块）/);
+  assert.doesNotMatch(appended.stdout, /新建\s+\.gitignore/);
+
+  // 幂等：两条已在，第二次没有追加行。
+  const again = run(['scaffold', target, `--kit=${kit}`]);
+  assert.equal(again.status, 0, again.stdout + again.stderr);
+  assert.doesNotMatch(again.stdout, /追加 \.gitignore（managed 块）/);
+});
+
 test('C7 index --out 先 --write 再 --check：均退出 0', () => {
   const base = tempDir();
   const dir = join(base, 'docs');

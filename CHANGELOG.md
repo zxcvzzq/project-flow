@@ -2,6 +2,13 @@
 
 ## 未发布
 
+- **scaffold 忽略本地产物 + 首任务基线提示（SCAFFOLD-02）**：
+  - `flow scaffold` 在目标项目维护一个 managed `.gitignore` 块：目标没有 `.gitignore` 时新建（注释标记 + 恰好两条 `docs/engineering/evidence/gate-latest.json`、`docs/engineering/evidence/runs.jsonl`；不写 `.scratch/`、`dist/` 等项目特定路径），结果进返回的 `created`。
+  - 已有 `.gitignore` 时只追加缺失项，不覆盖、不重排原内容，结果进返回的新字段 `appended`；两条都已存在（无论是否带标记）时一个字节都不改；只缺一条时只补缺的那条，不重复已有项与注释标记（标记已在就不再追加标记）；连续两次 scaffold，第二次不再改动 `.gitignore`。
+  - 人类输出：往已有 `.gitignore` 追加 managed 块时打印一行“追加 .gitignore（managed 块）”；新建仍由“新建 .gitignore”覆盖；幂等无输出。`src/cli.ts` 只加这一行，其它命令输出不变。
+  - `.gitignore` 是 **append-only**：`--force` 也不覆盖；`README.md` / `.flow.json` 的既有 `--force` 覆盖语义不变。不改 gate 报告与运行台账的默认路径。
+  - 生成的 `docs/engineering/README.md` 增加“派单前 / 收口”三条提示：先提交 baseline（`.flow.json` + `docs/engineering/` + 任务包/任务书）后 `check-return` 用它作 `--base`；复核包写到被忽略目录或仓库外（提交会让 `as_of` 过期）；gate 产物已由 `.gitignore` managed 块排除，不要靠删除产物凑干净工作区。
+  - 文档同步 README / DESIGN §2.1、§2.3、§5.1、§16 / CHANGELOG；测试 498 条（scaffold 新增 7 条、`tests/cli.test.ts` 新增 1 条，原有 scaffold 用例保留）；不新增运行时依赖，未改 `docs/kit`、`.flow.json`、`package.json`、gate/push/guard 命令，也未改本仓库自己的 `.gitignore`。
 - **默认推送护栏与 `flow push`（PUSH-01）**：
   - 新增 `flow guard install [--force] [--dir=<项目目录>] [--json]`：把内置 **POSIX sh** pre-push hook 写到 git **实际读取**的 hooks 目录（普通仓库 `<absolute-git-dir>/hooks`；linked worktree 为 common hooks，写 worktree git-dir 不会被 git 执行），权限 0755；重复安装幂等；已有不同 hook 且无 `--force` → 退出 1 并提示，`--force` 先备份 `pre-push.bak` 再覆盖；非 git 退出 2。
   - 新增 `flow guard status [--dir] [--json]`：报 `installed` / `outdated` / `missing` / `not-git`，JSON `schemaVersion=1`；missing/outdated 是报告，仍退出 0（用法/读取错误才 2）。
