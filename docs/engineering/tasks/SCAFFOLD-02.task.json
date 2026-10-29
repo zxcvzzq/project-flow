@@ -1,0 +1,128 @@
+{
+  "id": "SCAFFOLD-02",
+  "title": "scaffold 忽略本地产物 + 首任务基线提示",
+  "role": "builder",
+  "objective": "让 scaffold 在目标项目追加一个幂等的 managed .gitignore 块（只含 docs/engineering/evidence/gate-latest.json 与 runs.jsonl），不覆盖原 .gitignore、不重复追加；并在生成的 docs/engineering/README.md 里写清“先提交 baseline 再派单”“复核包放忽略目录或仓库外”“gate 产物已由 ignore 块排除”。不改 gate/run-log 的产物路径，不自动提交。",
+  "non_goals": [
+    "不把 .scratch/ 或 dist/ 加进 managed 块（项目自行决定）",
+    "不改 gate 报告/运行台账的默认路径",
+    "不自动 commit / 不自动 push / 不装 hook",
+    "不加 doctor 的 baseline 检查（流程规则另写文档）",
+    "不实现 phase/autonomy/doc check"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/commands/scaffold.ts",
+    "tests/scaffold.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "CHANGELOG.md",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/SCAFFOLD-02.task.json",
+    "docs/engineering/tasks/任务书-SCAFFOLD-02.md",
+    "docs/engineering/tasks/交付-SCAFFOLD-02.md",
+    "src/cli.ts",
+    "tests/cli.test.ts"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "package.json",
+    ".flow.json",
+    "src/commands/gate.ts",
+    "src/commands/push.ts",
+    "src/commands/guard.ts",
+    "docs/engineering/plan/**",
+    "docs/design/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/**",
+    ".gitignore"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "S1",
+      "statement": "目标目录没有 .gitignore 时，scaffold 创建一个，含注释标记与正好两条忽略项：docs/engineering/evidence/gate-latest.json、docs/engineering/evidence/runs.jsonl；不写 .scratch/、dist/ 或其它项目特定路径；创建结果出现在返回的 created 列表中。"
+    },
+    {
+      "id": "S2",
+      "statement": "目标目录已有 .gitignore 时只追加缺失项，不覆盖、不重排原内容；两条都已存在（无论是否带标记）时不重复追加；已有标记块但缺一条时只补缺的那条或整块幂等处理，二选一但测试锁住；同一目标连续 scaffold 两次，第二次不再改动 .gitignore。"
+    },
+    {
+      "id": "S3",
+      "statement": "--force 仍不覆盖 .gitignore（append-only），而 README.md/.flow.json 的既有 --force 覆盖语义不变；scaffold 对已存在 README 仍按原逻辑跳过或覆盖。"
+    },
+    {
+      "id": "S4",
+      "statement": "生成的 docs/engineering/README.md 增加“派单前 / 收口”提示：先提交 baseline（.flow.json + docs/engineering + 任务包/任务书），check-return 用该提交作 --base；复核包写到被忽略目录或仓库外（提交会让 as_of 过期）；gate 产物已由 .gitignore 管理块排除，不要靠删除产物凑干净工作区。文案简洁，不复制启动包正文。"
+    },
+    {
+      "id": "S5",
+      "statement": "测试覆盖：无 .gitignore 新建、有内容追加、已包含两条不重复、连续两次幂等、--force 不覆盖、README 生成内容含三条提示；原有 scaffold 测试（目录/版本/跳过/force）全绿。"
+    },
+    {
+      "id": "S6",
+      "statement": "README、DESIGN §5.1（scaffold 契约）、CHANGELOG 未发布同步；不新增运行时依赖、不改 docs/kit、不改 gate 产物路径；npm run check 与 npm run docs:check 全绿。"
+    },
+    {
+      "id": "S7",
+      "statement": "scaffold 的人类输出必须显示追加动作：本次往已有 .gitignore 追加 managed 块时打印一行“追加 .gitignore（managed 块）”；新建时仍由“新建 .gitignore”覆盖；两条已在、未改动时不打印追加行。src/cli.ts 只加这一行输出，不改其它命令行为；tests/cli.test.ts 覆盖“追加有输出 / 幂等无输出”。"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "src/commands/scaffold.ts"
+    },
+    {
+      "path": "tests/scaffold.test.ts"
+    },
+    {
+      "path": "docs/design/协作模型-v1-2026-10-28.md",
+      "section": "v0.3 决策更新"
+    }
+  ],
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "max_words": 1200
+  },
+  "experience": {
+    "note": "操作者库 3 条（OP-001—003）本任务无命中；项目库无命中；通用库按 tag=测试 命中 LESSON-GEN-001，按 tag=脚手架/忽略 无命中。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-001",
+        "hit": "kit/06-通用经验；标签 测试",
+        "rule": "测试先证明命中目标，再验证正反路径",
+        "why": "scaffold 的 ignore 追加要同时锁住“没有文件时创建”“已有内容时追加”“已有两条时不重复”“连续两次幂等”四种路径",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-001-测试目标与独立判据.md"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "误命中：讲 git hooks 路径，与本任务无关"
+      },
+      {
+        "id": "L-001",
+        "reason": "误命中：讲跨入口判定一致性，本任务只有 scaffold 一个入口"
+      }
+    ]
+  },
+  "plan_version": 1
+}

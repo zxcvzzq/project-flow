@@ -122,6 +122,8 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 
 ## 标准流程
 
+> **批次基线（首次接入/每批派单前）**：先把 `scaffold`/`brief` 生成的 `.flow.json`、`docs/engineering/`、任务包与任务书提交成一个 setup 提交；`check-return` 用这个提交作 `--base`，不要在 setup 未提交时用 `--base=HEAD`。收口顺序：代码 + 台账 + 审查记录提交完 → 生成复核包（被忽略目录或仓库外）→ 再 push。一个批次一份验收记录，不强制每任务一份。
+
 1. **看状态**：`flow_doctor` → `flow_auto_status`（有审计再 `flow_audit_status`）。
 2. **任务**：任务包 JSON → `flow_brief`；派单前先确认 `experience` 有检索记录——记录为空时 CLI `brief` stderr（MCP 第二个 content 块）会给 warning，任务书仍生成，但先查三源补记录再派单。施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
 3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。回执固定两节 `## 自决记录`（子会话中途的自主判断）与 `## 需要人工复核`（需要人拍板的点），自由文本，没有内容写“无/无新增”；缺节或空节时 CLI stderr 会多一条 warning（MCP 放在第二个 content 块）。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 CLI stderr 会多一条 warning，MCP 放在第二个 content 块；rejected/added 非空也算查过库，补检索记录后再复核。`## 本次发现` 内容不是“无/无新增”且不是六字段 `- 字段：值` 时，stderr 还会多一条 warning（提示 `lesson add` 会失败）；这些 warning 都不是 error、不改 findings/summary/退出码，但先把记录与格式补齐再复核。
@@ -130,7 +132,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 6. **经验**：`flow_lesson_add`（预览/确认）；收录前先看 `flow_check_return` 的第二个 content 块——`## 本次发现` 非六字段会 warning，`lesson add` 会失败；没有新发现就不要硬写。
 7. **审计**：`flow_audit_check` → `flow_audit_brief --missing` → `flow_audit_mark` 逐条；N/A 必须有理由和 `review_by`；`flow_audit_score` 重算；最后 `flow_audit_status` 看漂移。
 8. **交接**：`flow_handoff`；Markdown 会追加「交付记录自决与待复核」（扫 `交付-*.md` 两节：只展开至少一节有内容的记录，缺节写“未提供”，两节都空的旧记录只在节尾汇总条数；`--json` 契约不变）；判断与下一步留给人。
-9. **复核包**：一批任务结束时，终端跑 `node src/cli.ts review --tasks=<ID[,ID]> --json`（或 `--out=复核包.md`），把人要看的自决/待复核/未验证/闸门事实集中到一页；gate 显示“过期/无法判断”时先重跑 gate，不要当当前通过。
+9. **复核包**：一批任务结束时，先把代码 + 台账 + 审查记录提交完，再在最终 HEAD 上跑 `node src/cli.ts review --tasks=<ID[,ID]> --json`（或 `--out=复核包.md`），把人要看的自决/待复核/未验证/闸门事实集中到一页；复核包是快照，HEAD 一动就重生成，提交它会让 `as_of` 过期。一个批次一份验收记录（结论 + 复核包路径 + 例外）即可，不强制每任务一份。gate 显示“过期/无法判断”时先重跑 gate，不要当当前通过。
 10. **推送（默认护栏）**：gate 通过后再推送。有复核包时写 `node src/cli.ts push --review=.scratch/复核包.md -- origin main`；复核包放在被 `.gitignore` 忽略的路径（如 `.scratch/`），`as_of` 必须是当前 HEAD 的完整 SHA 或前缀——提交复核包会让它立刻过期。没有复核包时用 `--now --reason="理由"` 显式跳过并留痕（理由进 `runs.jsonl`，`flow log --command=push` 可查）。先 `--dry-run` 把校验结果与将执行命令给用户看。**默认护栏不是硬保证**：`--no-verify`、未安装 hook、`core.hooksPath`、其他工作树都能绕开；本仓库不自动安装 hook。
 
 ## 经验回路（四步，必须闭环）
