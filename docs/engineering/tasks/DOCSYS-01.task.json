@@ -1,0 +1,134 @@
+{
+  "id": "DOCSYS-01",
+  "title": "文档系统最小版：doc init + doc check",
+  "role": "builder",
+  "objective": "新增 flow doc init / flow doc check：以 docs/.doc-system.json 为唯一纳管清单；init 幂等创建 docs/README.md、docs/summaries/README.md、docs/design/ 与配置；check 校验纳管文档的 9 项 front matter、枚举/日期、active current-state/contract 的 verified_against、deprecated replaced_by、本地链接；不检查 doc_type 必需章节（v1）。支持 --json 与退出码 0/1/2；把本仓库 DESIGN/RUNBOOK/TECH-DEBT/design memo/summaries 纳入并补 front matter；gate.json 增加 doc check 步骤。",
+  "non_goals": [
+    "不实现 doc_type 必需章节、generated 三节、legacy LESSON 例外（留给完整启动包检查器）",
+    "不做与启动包 check-doc-system.py 的一致性测试",
+    "不做 doc_impact / 任务包 / check-return 流程闭环（DOCSYS-02）",
+    "不新增 MCP 工具、不做 summaries 生成、不做外部发布",
+    "不改 docs/engineering 流程文档（只触任务/回执/经验）",
+    "不改 docs/kit、package.json、.flow.json"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/doc.ts",
+    "src/core/doc-system.ts",
+    "tests/doc-system.test.ts",
+    "tests/cli.test.ts",
+    "docs/README.md",
+    "docs/summaries/README.md",
+    "docs/.doc-system.json",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "docs/TECH-DEBT.md",
+    "docs/design/协作模型-v1-2026-10-28.md",
+    "gate.json",
+    "README.md",
+    "CHANGELOG.md",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/DOCSYS-01.task.json",
+    "docs/engineering/tasks/任务书-DOCSYS-01.md",
+    "docs/engineering/tasks/交付-DOCSYS-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "package.json",
+    ".flow.json",
+    "src/commands/gate.ts",
+    "src/commands/push.ts",
+    "src/commands/guard.ts",
+    "src/commands/lesson.ts",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/review/**",
+    "docs/engineering/plan/**"
+  ],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "D1",
+      "statement": "配置固定为 docs/.doc-system.json：missing → exit 2 并提示 flow doc init；非法 JSON/字段类型/managed_docs 非字符串数组 → 2；managed_docs 为空且 allow_empty_managed_docs 不为 true → 2；路径必须是 docs 内存在的 .md，越界/缺失/非 .md → error。"
+    },
+    {
+      "id": "D2",
+      "statement": "flow doc init [--dir]：幂等创建 docs/README.md、docs/summaries/README.md、docs/design/ 与 .doc-system.json（managed 只含新建的两个 README）；已存在文件跳过、不覆盖；不自动把已存在的 DESIGN 等塞进清单；人类输出列出新建/跳过。"
+    },
+    {
+      "id": "D3",
+      "statement": "doc check 元数据：9 个必需字段缺失/空、doc_type/maintenance_mode/status 非法、last_verified 非 YYYY-MM-DD、active current-state/contract 的 verified_against 为 not-version-bound/unknown/pending/tbd、deprecated 缺 replaced_by 或替代目标不存在 → error；不检查 doc_type 必需章节（v1 明确写在文档里）。"
+    },
+    {
+      "id": "D4",
+      "statement": "doc check 链接：正文本地 Markdown 链接必须可达；忽略 http(s)/mailto/#/data 与 fenced code/行内代码里的示例；相对路径按文件所在目录解析；断链逐条点名。"
+    },
+    {
+      "id": "D5",
+      "statement": "doc check --json 契约：schemaVersion=1、ok、docsDir、checked、errors[{path,message}]；人类输出逐条列出并给 checked/errors 汇总；同输入两次逐字一致；退出码 0 无 error / 1 有 error / 2 输入或配置错误；不打印堆栈。"
+    },
+    {
+      "id": "D6",
+      "statement": "本仓库狗粮：给 DESIGN（design）、RUNBOOK（guide）、TECH-DEBT（record）、docs/README 与 docs/summaries/README（index）补 front matter，design memo 已有；.doc-system.json 纳管这 6 篇；node src/cli.ts doc check --dir=. exit 0；断链若有则修（只在 allowed_paths 内）。"
+    },
+    {
+      "id": "D7",
+      "statement": "gate.json 增加 doc-check 步骤（node src/cli.ts doc check --json，timeout 30000）；gate --dry-run 列出两步；gate 跑通；改动不改变 gate 既有失败即停/报告绑定语义。"
+    },
+    {
+      "id": "D8",
+      "statement": "文档与测试：README 命令表（17 个命令）、DESIGN 命令契约、RUNBOOK 用法、CHANGELOG 未发布同步；明确 v1 只查元数据/链接，不查章节，完整规则仍以启动包检查器为准。测试覆盖 D1—D6 正反例、init 幂等、JSON 契约、dogfood；npm run check / docs:check 全绿；不新增依赖、不改 docs/kit。"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "red_lines": [],
+  "required_reading": [
+    { "path": "docs/design/协作模型-v1-2026-10-28.md", "section": "v0.3 决策更新" },
+    { "path": "docs/kit/00-核心规范/文档组织与更新规范.md" },
+    { "path": "docs/kit/03-脚本/check-doc-system.py" },
+    { "path": "docs/kit/02-工程模板/文档系统配置模板.json" },
+    { "path": "src/cli.ts" },
+    { "path": "src/core/frontmatter.ts" }
+  ],
+  "output_schema": {
+    "columns": ["判据", "结论", "证据"],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "max_words": 1600
+  },
+  "experience": {
+    "note": "操作者库 4 条（OP-001—004）：tag=校验 命中 OP-002 但不采用；项目库无命中；通用库命中 LESSON-GEN-006（tag=文档）与 LESSON-GEN-013（tag=门禁）。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-006",
+        "hit": "kit/06-通用经验；标签 文档",
+        "rule": "派生文档与生成物要从单一来源确定性刷新",
+        "why": "纳管清单只能从 docs/.doc-system.json 读，不能在 init/check/gate 各维护一份",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-006-派生文档单一来源.md"
+      },
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "kit/06-通用经验；标签 门禁",
+        "rule": "守卫/门禁自身要能证明会红，并防缓存假绿",
+        "why": "doc check 先写会红的反例（缺字段/坏链接/空清单），再进 gate；不能只测干净样本",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-013-门禁自身可信度.md"
+      }
+    ],
+    "rejected": [
+      { "id": "OP-002", "reason": "本任务以 error 为主，没有非阻断 warning 的 stderr 透传消费者；不相关" }
+    ]
+  },
+  "plan_version": 1
+}
