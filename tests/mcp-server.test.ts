@@ -476,6 +476,7 @@ test('MCP flow_brief：有 experience.note 时仍只有一块（默认/旧调用
           objective: '验证有 experience.note 时 flow_brief 不追加 warning 块',
           criteria: [{ id: 'B1', statement: '只返回一个 content 块' }],
           experience: { note: '项目库无命中；通用库无命中（夹具）' },
+          doc_impact: { note: '本夹具不涉及文档更新' },
         },
         null,
         2,
@@ -526,6 +527,7 @@ const NO_WARNING_TASK = {
   forbidden_paths: [],
   reviewer: '主会话',
   experience: { note: '项目库无命中；通用库无命中（夹具）' },
+  doc_impact: { note: '本夹具不涉及文档更新' },
 };
 
 const NO_WARNING_RECEIPT = `---

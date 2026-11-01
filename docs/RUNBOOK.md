@@ -1,3 +1,15 @@
+---
+title: RUNBOOK · project-flow
+doc_type: guide
+maintenance_mode: manual
+status: active
+owner: 维护者
+audience: 操作者 + agent
+source_of_truth: 本文件（操作步骤）；实现以 src/ 与测试为准
+last_verified: 2026-11-01
+verified_against: not-version-bound
+---
+
 # RUNBOOK · project-flow
 
 > 适用：本仓库的本地 CLI（Node ≥ 24）。不是生产服务，没有常驻进程、账号、数据库。
@@ -10,6 +22,7 @@ node src/cli.ts doctor --json          # 配置/启动包/目录/gate 新鲜度�
 node src/cli.ts auto status --json     # 当前任务走到哪一步
 node src/cli.ts log --limit=5          # 最近 5 次运行（gate 等）
 node src/cli.ts gate --dry-run         # 只预览门禁步骤：不执行、不写报告/台账
+node src/cli.ts doc check --dir=. --json  # 文档元数据/链接（gate 第二步；0/1/2）
 node src/cli.ts guard status --json    # 默认推送护栏（pre-push）是否安装/过期
 ```
 
@@ -40,6 +53,7 @@ node -e 'const r=require("./docs/engineering/evidence/gate-latest.json"); for (c
 ```
 
 - `--dry-run` 只预览：不执行命令、不写 `gate-latest.json`、不追加 `runs.jsonl`；非法配置同样退出 2，不因预览放宽。退出 0 只表示“预览成功”，不是门禁通过。
+- 当前 `gate.json` 两步：`check`（`npm run check`，180s）与 `doc-check`（`node src/cli.ts doc check --json`，30s）；第二步失败同样失败即停。
 - 失败即停，后续步骤记 `skipped`；先看 `stderrTail` 的具体错误，不要先归因“偶发”。
 - 单步超时由 `gate.json` 的 `timeoutMs` 控制（默认 120000ms）；超时会终止子进程并记 failed。
 - 报告是“最新快照”，历史在 `runs.jsonl`；`doctor` D7 会在报告与当前 HEAD/工作区不一致时 warn。
@@ -123,10 +137,12 @@ node src/cli.ts lesson promote --id=OP-001 --out=提案.md
 # 项目台账/操作者库损坏或不可读均按读取/解析错误退出 2；操作者库缺失不是错误（suggest JSON 带 operator 状态）。
 # 派单前：experience 记录为空（candidates/rejected/added 都空、note 空白）时 brief 在 stderr 提醒，
 # 退出码仍 0、任务书照常输出；rejected/added 非空也算查过库
+# 任务包没写 doc_impact 时 brief/check-return 也会在 stderr 提醒（exit 0；DOC-01 无清单可查）
 node src/cli.ts brief --task=<任务包.json>
 # MCP flow_brief：第一块是任务书 Markdown；stderr 有 warning 时第二块是 warning 原文
 # 回执校验同样会对全空记录给 warning（退出码不变）；
 # `## 本次发现` 非“无/无新增”且不是六字段 `- 字段：值` 时再追加格式 warning（提示 lesson add 会失败）
+# DOC-01：任务包 doc_impact.update 的文档必须出现在回执 ## 变更文件（缺失 exit 1，逐条点名）
 node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> --base=HEAD
 # MCP flow_check_return：第一个 content 块是 stdout JSON；stderr 有 warning 时第二个块是 warning 原文
 ```
@@ -251,4 +267,47 @@ npm ci && npm run typecheck && npm run test:coverage && npm run docs:check && np
 - [ ] `npm run build` 且 `version --json` 有 commit
 - [ ] `npm run backup` + `npm run restore:drill` PASS
 - [ ] `doctor --json` D7 为 ok 或无过期警告
+- [ ] `node src/cli.ts doc check --dir=.` 为 0（gate 的 `doc-check` 步骤同一条）
 - [ ] 失败时保留日志与临时目录路径，写进任务回执“未验证/本次发现”
+
+## 12. 文档检查（doc）
+
+```bash
+node src/cli.ts doc init [--dir=<项目目录>] [--json]     # 幂等铺 docs 骨架与配置
+node src/cli.ts doc check [--dir=<项目目录>] [--json]    # 校验纳管文档；0/1/2
+node src/cli.ts doc check --dir=. --json                 # gate 的第二步同款命令
+```
+
+- 配置文件固定为 `<项目目录>/docs/.doc-system.json`，是纳管清单的**唯一来源**；`init`、`check`、gate 不各自维护一份。
+- 配置字段：`format_version`（只支持 1）、`project`（非空字符串）、`allow_empty_managed_docs`（布尔）、`managed_docs`（相对 `docs/` 的字符串数组）。缺失/坏 JSON/类型错/空清单（未显式 allow）→ 退出 2；`check` 会提示 `flow doc init`。
+- `doc init` 只创建不存在的东西：`docs/README.md`、`docs/summaries/README.md`、`docs/design/`、`docs/.doc-system.json`；已存在文件跳过、不覆盖，**不会**把已有的 DESIGN/RUNBOOK 等自动塞进 `managed_docs`。重新运行是幂等的。
+- `doc check` 对每个纳管项校验：
+  - 9 项 front matter（`title`/`doc_type`/`maintenance_mode`/`status`/`owner`/`audience`/`source_of_truth`/`last_verified`/`verified_against`）缺失或为空；
+  - `doc_type` 9 类、`maintenance_mode` 3 类、`status` 4 类枚举；`last_verified` 为 `YYYY-MM-DD`；
+  - `status: active` 的 `current-state`/`contract` 的 `verified_against` 不能是 `not-version-bound`/`unknown`/`pending`/`tbd`；
+  - `status: deprecated` 必须有 `replaced_by`，且本地目标存在（http(s) 允许）；
+  - 正文里的本地 Markdown 链接（含图片）必须可达；忽略 http(s)/mailto/#/data 与 fenced code、行内代码示例；相对路径按文档所在目录解析；
+  - 纳管项必须是 `docs/` 内存在的 `.md`；越界/缺失/非 `.md` 记为 error。
+- **v1 明确不查**：doc_type 必需章节、`generated` 三节、legacy LESSON 例外、外部链接、reference-style 链接。完整规则仍以启动包 `check-doc-system.py` 为准，不要拿 `doc check` 的绿灯当“文档内容正确”。
+- 输出与退出码：人类模式逐条 `[error] <相对路径>：<消息>` + `checked=N errors=M`；`--json` 固定 `{schemaVersion:1,ok,docsDir,checked,errors:[{path,message}]}`，同输入两次逐字一致；0 无 error / 1 有 error / 2 输入或配置错误，不打印堆栈。
+- 常见处理：
+  - 配置缺失 → `flow doc init`；已有项目只想纳管部分文档 → 手改 `managed_docs`，不跑 `init` 覆盖；
+  - 断链 → 修链接或移走目标文件；`deprecated` → 补 `replaced_by` 并确认目标存在；
+  - 新增文档后把它加入 `managed_docs`，再把 `docs/README.md` 的导航补上。
+- gate 第二步 `doc-check` 失败时先本地重跑 `node src/cli.ts doc check --dir=.` 看逐条错误；不要删除 `docs/.doc-system.json` 或清空清单来“修绿”。
+
+
+## 12.1 文档影响（doc_impact）
+
+```bash
+# 任务包可选字段；update 与 note 至少一个
+# { "doc_impact": { "update": ["docs/DESIGN.md"], "note": "不更新时的说明" } }
+node src/cli.ts brief --task=docs/engineering/tasks/<任务>.task.json
+node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> --base=HEAD
+```
+
+- 任务包 `doc_impact.update` 条目必须是**仓库相对路径**（posix；`./` 归一化；拒绝绝对路径、Windows 盘符/UNC 与 `..` 段），`note` 非空字符串，两者至少一个；字段存在但为空/类型错 → 退出 2 并点名字段。不写该字段的旧任务包行为不变。
+- `brief` 固定渲染 `## 文档影响`：update 逐条列、note 显示说明；没写时正文写“未声明”并在 stderr 提醒（exit 0，任务书照常生成）。
+- `check-return` 的 DOC-01：update 每个路径必须出现在回执 `## 变更文件`（posix 归一化后精确比较；声明 `docs/**` 不能顶替具体文档），缺失逐条 error 并点名、退出 1；note-only 不产生 finding；没写 `doc_impact` 只给 stderr warning，不改 findings/summary/退出码。
+- 修复顺序：先看 DOC-01 点名的路径 → 在回执 `## 变更文件` 补真实改动；确实不更新就从任务包 `doc_impact.update` 移除并写 `note` 说明理由。不要为了过检查把没改的文档写进回执（`--base` 时 CR-12 会核对实际 diff）。
+- 边界：DOC-01 只查“声明要更新的文档是否出现在回执”，不判断文档内容/章节是否真的更新；`doc_impact` 尚未接入 `handoff`/`auto`，也不反向生成回执段落。

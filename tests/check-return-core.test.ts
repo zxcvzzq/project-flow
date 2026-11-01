@@ -364,3 +364,64 @@ test('EXPERIENCE 命令层：四个等价字段任一非空即不警告；空数
     assert.deepEqual(result.data.summary, { errors: 0, warnings: 0 }, item.name);
   }
 });
+
+function docTask(docImpact: unknown): TaskPackage {
+  return {
+    id: 'T-DOC-01',
+    criteria: [{ id: 'K1' }],
+    allowedPaths: ['a.md', 'docs/**'],
+    reviewer: '审查人',
+    docImpact: docImpact as TaskPackage['docImpact'],
+  };
+}
+
+test('DOC-01：声明要更新的文档没出现在 ## 变更文件 → error 点名该路径', () => {
+  const findings = runChecks(
+    receiptText({ changedFiles: '- `a.md`\n' }),
+    docTask({ update: ['a.md', 'docs/DESIGN.md'] }),
+  );
+
+  assert.deepEqual(rules(findings), ['DOC-01']);
+  const finding = findings[0];
+  assert.equal(finding?.severity, 'error');
+  assert.match(finding?.message ?? '', /docs\/DESIGN\.md/);
+  assert.doesNotMatch(finding?.message ?? '', /a\.md/);
+});
+
+test('DOC-01：逐条报缺失路径；posix 归一化后都在则通过', () => {
+  const missing = runChecks(
+    receiptText({ changedFiles: '- `a.md`\n' }),
+    docTask({ update: ['docs/DESIGN.md', 'docs/RUNBOOK.md'] }),
+  );
+  assert.deepEqual(rules(missing), ['DOC-01', 'DOC-01']);
+  assert.match(missing[0]?.message ?? '', /docs\/DESIGN\.md/);
+  assert.match(missing[1]?.message ?? '', /docs\/RUNBOOK\.md/);
+
+  const normalized = runChecks(
+    receiptText({ changedFiles: '- `./a.md`\n- `.\/docs\/\/DESIGN.md`\n- `docs//RUNBOOK.md`\n' }),
+    docTask({ update: ['docs/DESIGN.md', 'docs/RUNBOOK.md'] }),
+  );
+  assert.deepEqual(normalized, []);
+});
+
+test('DOC-01：note-only 与旧任务包（没写 doc_impact）都不产生 finding', () => {
+  assert.deepEqual(runChecks(receiptText(), docTask({ note: '本次无需更新文档。' })), []);
+  assert.deepEqual(runChecks(receiptText()), []);
+});
+
+test('DOC-01：声明用 glob 不能顶替具体文档（精确匹配）', () => {
+  const findings = runChecks(
+    receiptText({ changedFiles: '- `a.md`\n- `docs/**`\n' }),
+    docTask({ update: ['docs/DESIGN.md'] }),
+  );
+  assert.deepEqual(rules(findings), ['DOC-01']);
+  assert.match(findings[0]?.message ?? '', /docs\/DESIGN\.md/);
+});
+
+test('DOC-01：重复声明同一路径只报一次', () => {
+  const findings = runChecks(
+    receiptText({ changedFiles: '- `a.md`\n' }),
+    docTask({ update: ['docs/DESIGN.md', 'docs/DESIGN.md'] }),
+  );
+  assert.deepEqual(rules(findings), ['DOC-01']);
+});

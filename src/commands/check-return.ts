@@ -26,7 +26,11 @@ import {
 import type { Receipt, ReviewSectionFact } from '../core/receipt.ts';
 import { checkAll } from '../core/rules.ts';
 import type { FileFact } from '../core/rules.ts';
-import { TaskPackageError, parseTaskPackageJson } from '../core/task-package.ts';
+import {
+  TaskPackageError,
+  hasDocImpactDeclaration,
+  parseTaskPackageJson,
+} from '../core/task-package.ts';
 import type { TaskPackageCommon } from '../core/task-package.ts';
 
 export interface CheckReturnOptions {
@@ -349,6 +353,13 @@ const EXPERIENCE_RECORD_WARNING =
   '警告：任务包没有 experience 记录（candidates/rejected/added/note 都为空或缺失）（缺少项目库/通用库经验检索记录）；派单前先用 lesson suggest 与启动包 06-通用经验 检索，把结论写进任务包。';
 
 /**
+ * 任务包没写 `doc_impact`：DOC-01 没有可核对的清单，只在 stderr 提醒。
+ * 只走 warning：不改 findings/summary 与退出码；判据与 `brief` 共用同一个纯函数。
+ */
+const MISSING_DOC_IMPACT_WARNING =
+  '警告：任务包没有 doc_impact（update/note 都缺失）；无法核对“声明要更新的文档是否出现在回执 ## 变更文件”（DOC-01 未执行）。该提醒不阻断、不改 findings/summary、不改退出码。';
+
+/**
  * `## 本次发现` 不是 `lesson add` 可收录的六字段格式时提醒。
  * 与规则不同：只走 stderr warning，不进 findings、不改 summary/退出码。
  */
@@ -376,7 +387,7 @@ function reviewSectionWarning(fact: ReviewSectionFact, keyword: string): string 
 }
 
 /**
- * 读取任务包与回执、执行 10 条检查。
+ * 读取任务包与回执、执行 11 条检查（10 条 CR + DOC-01）。
  * 退出码映射留给 CLI：0 无 error / 1 有 error / 2 输入问题（本函数抛错）。
  */
 export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
@@ -435,6 +446,9 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
   // 两条经验相关提醒都只走 warning（stderr），不改变 findings/summary 与退出码；
   // 放在迁移/范围受限警告之后，保持“先报输入/范围，再报经验格式”的顺序。
   if (!hasExperienceRecord(raw.experience)) warnings.push(EXPERIENCE_RECORD_WARNING);
+
+  // 缺 doc_impact 时 DOC-01 无清单可查；与经验提醒一样只走 warning。
+  if (!hasDocImpactDeclaration(task.docImpact)) warnings.push(MISSING_DOC_IMPACT_WARNING);
 
   // 六字段 warning 与 `lesson add` 的收录格式对齐：不是 finding，不改退出码。
   const discovery = findReceiptSection(receipt, '本次发现');

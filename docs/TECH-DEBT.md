@@ -1,3 +1,15 @@
+---
+title: 技术债台账
+doc_type: record
+maintenance_mode: manual
+status: active
+owner: 维护者
+audience: 开发者 + reviewer
+source_of_truth: 本文件（技术债台账）；到期复核日逐条确认
+last_verified: 2026-11-01
+verified_against: not-version-bound
+---
+
 # 技术债台账
 
 > 只登记“知道、暂时不修、有理由、有复核日”的项；来源优先写审计条目或任务 ID。

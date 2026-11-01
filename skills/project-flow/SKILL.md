@@ -3,7 +3,7 @@ name: project-flow
 description: "Use when a repository has .flow.json or docs/engineering/ and the user asks about task packages, task books, delivery receipts, check-return, gate, evidence, lesson ledger, audit scoring/status, handoff, or a change-batch review pack (flow review). The main session is a review-only orchestrator: it splits and assigns tasks, injects and reviews experience, audits, and reports to the user, and never implements changes itself; all implementation goes to delegated builder subagents. It closes the four-step experience loop: main injects candidates, builder adopts/rejects and proposes, main reviews and records."
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
 ---
 
 # project-flow
@@ -65,7 +65,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 | `01-模板/ADR`、`事故复盘`、`接口契约`、`失败尝试`、`问题记录`、`项目知识条目` | 项目自行维护 | project-flow 不生成这些模板；需要时按启动包模板手写 |
 | `目标输入.md` / 只给目标的自动分解 | 无自动实现 | 目前仍需主会话把目标拆成任务包；不要声称 `auto` 会做目标分解 |
 
-**边界**：`02-工程模板/工程经验库目录模板.md` 的 `engineering-knowledge/` 是建议目录，不是硬约束；本项目映射到 `docs/engineering/`。`00-核心规范/回执与证据规范.md` 的 CR-01—CR-12 中，project-flow 机器实现 10 条，CR-03/CR-10 留人。
+**边界**：`02-工程模板/工程经验库目录模板.md` 的 `engineering-knowledge/` 是建议目录，不是硬约束；本项目映射到 `docs/engineering/`。`00-核心规范/回执与证据规范.md` 的 CR-01—CR-12 中，project-flow 机器实现 10 条，CR-03/CR-10 留人；另有 DOC-01（`doc_impact` 文档影响，不是 CR 编号）已实现。
 
 ## 只读工具（可直接用）
 
@@ -75,7 +75,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 | `flow_doctor` | `doctor --json` | 配置/启动包/目录/D7 |
 | `flow_auto_status` | `auto status --json` | 任务走到哪一步 |
 | `flow_brief` | `brief` | 任务包 → 任务书（不写文件）；stderr 的 warning 在第二个 content 块 |
-| `flow_check_return` | `check-return --json [--base]` | 回执 10 条机器检查（CR-03/CR-10 人工）；stderr 的 warning 在第二个 content 块 |
+| `flow_check_return` | `check-return --json [--base]` | 回执 10 条 CR + DOC-01 机器检查（CR-03/CR-10 人工）；stderr 的 warning 在第二个 content 块 |
 | `flow_score` | `score --json` | 16 维加权/封顶/覆盖率 |
 | `flow_audit_check` | `audit check --json [--strict]` | 证据格式/缺失 |
 | `flow_audit_score` | `audit score --json` | 审计总分 |
@@ -91,7 +91,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 另外，**门禁预览与变更批次复核包都是只读 CLI**（不新增 MCP 工具）：
 
 - `node src/cli.ts gate --dry-run [--json]`：只列出将执行的步骤/命令/超时，不执行、不写报告/台账，可以直接用来替代“手工读 `gate.json`”。
-- `node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]`：读 `docs/engineering/tasks/<ID>.task.json` 与 `交付-<ID>.md`，聚合成人读的「变更批次复核包」。固定内容：批次信息（`as_of` = git HEAD 或 `unknown`）、逐任务「一句话结果 / 自决记录 / 需要人工复核 / 未验证」、最近闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 `current|stale|unknown`），最后只留 `## 建议下一步（待人工判断）`。缺任务包/回执或 ID 非法 → 退出 2 并点名；默认写 stdout，`--out` 才写文件。**复核包不写通过/不通过、不给下一步建议、不写当前时间**；阶段/phase、autonomy、doc check 仍未实现，不要声称已有。
+- `node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]`：读 `docs/engineering/tasks/<ID>.task.json` 与 `交付-<ID>.md`，聚合成人读的「变更批次复核包」。固定内容：批次信息（`as_of` = git HEAD 或 `unknown`）、逐任务「一句话结果 / 自决记录 / 需要人工复核 / 未验证」、最近闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 `current|stale|unknown`），最后只留 `## 建议下一步（待人工判断）`。缺任务包/回执或 ID 非法 → 退出 2 并点名；默认写 stdout，`--out` 才写文件。**复核包不写通过/不通过、不给下一步建议、不写当前时间**；阶段/phase、autonomy 仍未实现；`doc check` 是独立命令（元数据/链接，不查章节）；`doc_impact` 任务包闭环已实现（brief 固定渲染 `## 文档影响`，check-return 用 DOC-01 核对 update 是否出现在回执 `## 变更文件`），但**不查文档章节内容、未接入 handoff/auto**，不要扩大表述。
 
 ## 写工具（两步：先预览，再确认）
 
@@ -125,7 +125,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 > **批次基线（首次接入/每批派单前）**：先把 `scaffold`/`brief` 生成的 `.flow.json`、`docs/engineering/`、任务包与任务书提交成一个 setup 提交；`check-return` 用这个提交作 `--base`，不要在 setup 未提交时用 `--base=HEAD`。收口顺序：代码 + 台账 + 审查记录提交完 → 生成复核包（被忽略目录或仓库外）→ 再 push。一个批次一份验收记录，不强制每任务一份。
 
 1. **看状态**：`flow_doctor` → `flow_auto_status`（有审计再 `flow_audit_status`）。
-2. **任务**：任务包 JSON → `flow_brief`；派单前先确认 `experience` 有检索记录——记录为空时 CLI `brief` stderr（MCP 第二个 content 块）会给 warning，任务书仍生成，但先查三源补记录再派单。施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
+2. **任务**：任务包 JSON → `flow_brief`；派单前先确认 `experience` 有检索记录——记录为空时 CLI `brief` stderr（MCP 第二个 content 块）会给 warning，任务书仍生成，但先查三源补记录再派单。任务包可选 `doc_impact`（`update` 仓库相对路径数组 / `note` 说明，至少一个；空/类型错/绝对路径/`..` 段 → 解析 exit 2）：声明要同步的文档；`flow_brief` 固定渲染 `## 文档影响`，未声明写“未声明”并给 warning。施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
 3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。回执固定两节 `## 自决记录`（子会话中途的自主判断）与 `## 需要人工复核`（需要人拍板的点），自由文本，没有内容写“无/无新增”；缺节或空节时 CLI stderr 会多一条 warning（MCP 放在第二个 content 块）。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 CLI stderr 会多一条 warning，MCP 放在第二个 content 块；rejected/added 非空也算查过库，补检索记录后再复核。`## 本次发现` 内容不是“无/无新增”且不是六字段 `- 字段：值` 时，stderr 还会多一条 warning（提示 `lesson add` 会失败）；这些 warning 都不是 error、不改 findings/summary/退出码，但先把记录与格式补齐再复核。
 4. **门禁**：先跑 `gate --dry-run` 预览并告知用户；用户明确同意后，终端跑 `gate`；失败停止并修。
 5. **证据**：先 `flow_evidence_verify` 看现状；`flow_evidence_add` 预览 → 用户同意 → confirm；再 verify。
@@ -251,7 +251,7 @@ MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时
 ## 快速例子
 
 - “看下这个项目状态” → `flow_doctor {dir}`，再 `flow_auto_status {dir}`。
-- “给 AUDIT-01 出任务书” → `flow_brief {task: ".../AUDIT-01.task.json"}`。派单前先 `flow_lesson_suggest`，把候选写进任务包 `experience`；若 `flow_brief` 返回第二个 warning 块，说明任务包缺检索记录，先补再派单。
+- “给 AUDIT-01 出任务书” → `flow_brief {task: ".../AUDIT-01.task.json"}`。派单前先 `flow_lesson_suggest`，把候选写进任务包 `experience`；若 `flow_brief` 返回第二个 warning 块，先看是缺检索记录还是缺 `doc_impact`（任务书正文的 `## 文档影响` 会写“未声明”），补齐再派单。
 - “把这份日志登记成证据” → `flow_evidence_add {from, topic, dir, confirm:false}` → 用户同意 → `confirm:true`。
 - “这条确实不适用” → `flow_audit_mark {id, na, review_by, confirm:false}` → 同意 → confirm。
 - “跑门禁” → 先跑 `node src/cli.ts gate --dry-run --json` 把步骤给用户看（只读预览），同意后再用 bash 跑 `node src/cli.ts gate --json`。

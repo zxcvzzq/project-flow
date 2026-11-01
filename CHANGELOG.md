@@ -2,6 +2,21 @@
 
 ## 未发布
 
+- **文档影响闭环（DOCSYS-02）**：
+  - 任务包新增可选 `doc_impact`，形状 `{update?: string[], note?: string}`：`update` 是非空数组，条目 trim 后归一为仓库相对 posix 路径（`./`、反斜杠、重复 `/` 折叠），绝对路径、Windows 盘符/UNC 与任何 `..` 段直接报错；`note` 是非空字符串；两者至少一个。字段存在但为空（`{}`、`update: []`、空白 `note`）或类型错 → 任务包解析退出 2 并点名字段；**不写该字段的旧任务包行为不变**。
+  - `brief` 固定渲染 `## 文档影响`（位置在 `## 经验` 之后、角色卡之前）：`update` 逐条 ``- 需更新：`path` ``，`note` 渲染 `- 说明：…`；未声明时正文写“未声明”，并在 stderr 追加一条非阻断 warning（任务书照常生成、exit 0、同输入逐字一致；warning 不写进 Markdown）。
+  - `check-return` 新增 DOC-01：任务包 `doc_impact.update` 的每个路径必须出现在回执 `## 变更文件`（两边 posix 归一化后精确比较，声明 `docs/**` 不能顶替具体文档）；缺失逐条 `rule=DOC-01` error 并点名路径，退出 1；note-only 不产生 finding；任务包没写 `doc_impact` 只给 stderr warning（DOC-01 无清单可查），不改 findings/summary/退出码；现有 10 条 CR 规则不变，`--json` 报告形状不变（规则总数 11 = 10 CR + DOC-01）。
+  - 解析/类型校验只在 `src/core/task-package.ts` 一处，`brief` 与 `check-return` 共用同一份 `TaskPackageCommon.docImpact`；“未声明”判据共用 `hasDocImpactDeclaration`，不各写一份（L-002 / LESSON-GEN-017）。
+  - 测试 558 条（新增 22 条：`doc_impact` 合法/空/坏类型/绝对路径/`..`、brief 渲染与缺省 warning、DOC-01 正反例/note-only/旧任务包/posix 归一化、跨入口同一 task.json、坏字段 exit 2）；MCP 两个“无其它 warning”夹具补 `doc_impact.note`，MCP 实现与单块/双块语义未改。
+  - 文档同步 README / DESIGN §5.3、§5.4、§6.2、§7、§8.5、§16 / RUNBOOK §6.5、§12.1 / AGENTS / SKILL 0.9.0 / CHANGELOG；任务书已用实现后 CLI 重新生成（dogfood 出现 `## 文档影响`）；不新增依赖、不改 `docs/kit`、不新增 MCP 工具；**不查文档章节内容，未接入 handoff/auto**。本批次与 DOCSYS-01 的未提交改动一起由 reviewer 最后一次性提交。
+- **文档系统最小版（DOCSYS-01）**：
+  - 新增 `flow doc init [--dir=<项目目录>] [--json]`：幂等创建 `docs/README.md`、`docs/summaries/README.md`、`docs/design/` 与 `docs/.doc-system.json`；已存在文件跳过、不覆盖；`managed_docs` 只含生成的 `README.md` 与 `summaries/README.md`，不会自动纳管已有 DESIGN 等文档；人类输出列“新建/跳过”，`--json` 返回 `{schemaVersion,ok,docsDir,created,skipped}`。
+  - 新增 `flow doc check [--dir=<项目目录>] [--json]`：以 `docs/.doc-system.json` 为唯一纳管清单。配置缺失/非法 JSON/字段类型错/空清单（未显式 `allow_empty_managed_docs`）→ 退出 2 并提示 `flow doc init`；纳管项越界/缺失/非 `.md` 是 error（退出 1）。
+  - `doc check` 校验 9 项 front matter（缺失/空）、`doc_type`/`maintenance_mode`/`status` 枚举、`last_verified` 的 `YYYY-MM-DD`、`active` 的 `current-state`/`contract` 的 `verified_against` 占位值、`deprecated` 的 `replaced_by` 与本地替代目标、正文本地 Markdown 链接（含图片；忽略 http(s)/mailto/#/data 与 fenced/inline code 里的示例；相对路径按文件所在目录解析）。
+  - **v1 明确不查**：doc_type 必需章节、`generated` 三节、legacy LESSON 例外、外部链接与 reference-style 链接；完整规则仍以启动包 `check-doc-system.py` 为准，不声称 `doc check` 能判断文档内容正确。
+  - 输出：人类模式逐条 `[error] <相对路径>：<消息>` + `checked=N errors=M`；`--json` 固定 `{schemaVersion:1,ok,docsDir,checked,errors:[{path,message}]}`，同输入两次逐字一致；退出 0（无 error）/1（有 error）/2（输入或配置错误），不打印堆栈。
+  - 本仓库狗粮：给 `docs/DESIGN.md`（design）、`docs/RUNBOOK.md`（guide）、`docs/TECH-DEBT.md`（record）、新建的 `docs/README.md` 与 `docs/summaries/README.md`（index）补 front matter，`.doc-system.json` 纳管 6 篇（含已有 design memo）；`gate.json` 增加第二步 `doc-check`（`node src/cli.ts doc check --json`，timeout 30000），失败即停/报告绑定语义不变。
+  - 文档同步 README / DESIGN §2.1、§2.3、§5.15、§16 / RUNBOOK §0、§2、§11、§12 / CHANGELOG；测试新增 `tests/doc-system.test.ts` 38 条（先写会红的反例）；不新增运行时依赖、不改 `docs/kit`、`.flow.json`、`package.json`，不实现 `doc_impact`/任务包闭环，不新增 MCP 工具。
 - **scaffold 忽略本地产物 + 首任务基线提示（SCAFFOLD-02）**：
   - `flow scaffold` 在目标项目维护一个 managed `.gitignore` 块：目标没有 `.gitignore` 时新建（注释标记 + 恰好两条 `docs/engineering/evidence/gate-latest.json`、`docs/engineering/evidence/runs.jsonl`；不写 `.scratch/`、`dist/` 等项目特定路径），结果进返回的 `created`。
   - 已有 `.gitignore` 时只追加缺失项，不覆盖、不重排原内容，结果进返回的新字段 `appended`；两条都已存在（无论是否带标记）时一个字节都不改；只缺一条时只补缺的那条，不重复已有项与注释标记（标记已在就不再追加标记）；连续两次 scaffold，第二次不再改动 `.gitignore`。

@@ -5,6 +5,12 @@
       "name": "类型检查 + 全部测试",
       "command": "npm run check",
       "timeoutMs": 180000
+    },
+    {
+      "id": "doc-check",
+      "name": "文档元数据与本地链接",
+      "command": "node src/cli.ts doc check --json",
+      "timeoutMs": 30000
     }
   ]
 }

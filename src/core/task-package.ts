@@ -4,13 +4,27 @@
  *
  * 纯函数：不读文件、不打印、不退出。旧格式仍可用（不硬失败），但会返回
  * 以 `警告：` 开头的迁移/冲突文案，由命令层原样写 stderr，绝不静默按空处理。
+ *
+ * `doc_impact` 的解析/类型校验只在这里做一处（L-002 / LESSON-GEN-017）：
+ * `brief` 渲染与 `check-return` 的 DOC-01 都读同一个 `TaskPackageCommon.docImpact`。
  */
+
+import { normalizePath } from './glob.ts';
 
 export interface TaskPackageCriterion {
   id: string;
   statement?: string;
   /** `brief` 使用的证据指针；`check-return` 不读，但同一解析器统一校验类型。 */
   evidence?: string;
+}
+
+/**
+ * 任务包声明的文档影响：`update` 是仓库相对路径，`note` 是不更新时的说明。
+ * 未写该字段 = 未声明；两个子字段至少有一个（由解析器保证非空）。
+ */
+export interface TaskPackageDocImpact {
+  update?: string[];
+  note?: string;
 }
 
 export interface TaskPackageCommon {
@@ -22,6 +36,7 @@ export interface TaskPackageCommon {
   reviewer?: string;
   readOnly?: boolean;
   reviewLevel?: string;
+  docImpact?: TaskPackageDocImpact;
 }
 
 export interface TaskPackageParseResult {
@@ -90,6 +105,56 @@ function requireStringArray(value: unknown, field: string): string[] {
     }
     return item.trim();
   });
+}
+
+/** `doc_impact.update` 条目：非空、仓库相对 posix 路径；拒绝绝对路径与 `..` 段。 */
+function requireRepoRelativePath(value: unknown, field: string): string {
+  const text = requireNonEmptyString(value, field);
+  const unix = text.replace(/\\/g, '/');
+  if (unix.startsWith('/') || /^[A-Za-z]:\//.test(unix)) {
+    throw new TaskPackageError(`任务包字段 ${field} 必须是仓库相对路径，不能是绝对路径。`);
+  }
+  if (unix.split('/').includes('..')) {
+    throw new TaskPackageError(`任务包字段 ${field} 不能包含 .. 段。`);
+  }
+  const normalized = normalizePath(unix);
+  if (normalized === '') {
+    throw new TaskPackageError(`任务包字段 ${field} 必须是非空字符串。`);
+  }
+  return normalized;
+}
+
+/**
+ * 解析可选 `doc_impact`：对象；`update` 非空数组（仓库相对路径），`note` 非空字符串；
+ * 两者至少一个。字段存在但为空/类型错都抛 TaskPackageError（命令层映射 exit 2）。
+ */
+function parseDocImpact(value: unknown): TaskPackageDocImpact {
+  const record = requireObject(value, 'doc_impact');
+  const docImpact: TaskPackageDocImpact = {};
+  let declared = false;
+
+  if (has(record, 'update')) {
+    if (!Array.isArray(record.update)) {
+      throw new TaskPackageError('任务包字段 doc_impact.update 必须是字符串数组。');
+    }
+    if (record.update.length === 0) {
+      throw new TaskPackageError('任务包字段 doc_impact.update 不得为空；不需要更新时改用 note。');
+    }
+    docImpact.update = record.update.map((item, index) =>
+      requireRepoRelativePath(item, `doc_impact.update[${index}]`),
+    );
+    declared = true;
+  }
+
+  if (has(record, 'note')) {
+    docImpact.note = requireNonEmptyString(record.note, 'doc_impact.note');
+    declared = true;
+  }
+
+  if (!declared) {
+    throw new TaskPackageError('任务包字段 doc_impact 至少需要 update 或 note 之一（且非空）。');
+  }
+  return docImpact;
 }
 
 function parseCriteria(value: unknown): TaskPackageCriterion[] {
@@ -232,7 +297,19 @@ export function parseTaskPackageJson(text: string): TaskPackageParseResult {
   );
   if (reviewLevel !== undefined) task.reviewLevel = reviewLevel;
 
+  if (has(raw, 'doc_impact')) task.docImpact = parseDocImpact(raw.doc_impact);
+
   return { task, warnings, raw };
+}
+
+/**
+ * `brief` 与 `check-return` 共用的“任务包是否声明了 doc_impact”判据。
+ *
+ * 解析器已保证“声明了就一定非空”；这里只判断字段是否存在，两个入口都调用它，
+ * 避免一个入口把空对象当声明、另一个当未声明（L-002 / LESSON-GEN-017）。
+ */
+export function hasDocImpactDeclaration(docImpact: TaskPackageDocImpact | undefined): boolean {
+  return docImpact !== undefined;
 }
 
 /** 两个命令共用的最小解析入口；警告文案可直接逐行写 stderr。 */

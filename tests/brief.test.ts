@@ -67,6 +67,7 @@ const FIXED_SECTIONS = [
   '验收判据',
   '施工自检',
   '经验',
+  '文档影响',
   '红线自检',
   '输出 schema',
   '验证计划',
@@ -205,12 +206,13 @@ test('B4d 无 experience / 全空数组 / 空白 note：exit 0，stderr 一条 w
     // 角色卡自身也带 `## 输出 schema`，这里只抽查任务书固定节仍完整输出。
     assert.match(result.stdout, /^## 验收判据$/m, item.name);
     assert.match(result.stdout, /^## 交付方式$/m, item.name);
-    // stderr 只有这一条 warning：显式角色卡且任务包合法，没有迁移/角色卡噪声。
-    assert.equal(result.stderr.trim().split('\n').length, 1, `${item.name}：stderr 应只有一条 warning`);
+    // 两条 warning：缺 experience 记录 + 缺 doc_impact；显式角色卡且任务包合法，没有迁移/角色卡噪声。
+    assert.equal(result.stderr.trim().split('\n').length, 2, `${item.name}：stderr 应有两条 warning`);
     assert.match(result.stderr, /没有 experience 记录/, item.name);
     assert.match(result.stderr, /candidates\/rejected\/added\/note/, item.name);
     assert.match(result.stderr, /06-通用经验/, item.name);
     assert.match(result.stderr, /检索/, item.name);
+    assert.match(result.stderr, /任务包没有 doc_impact/, item.name);
     // warning 只走 stderr，不写进 Markdown 任务书正文。
     assert.doesNotMatch(result.stdout, /没有 experience 记录/, item.name);
     assert.equal(countStackLines(result.stderr), 0, item.name);
@@ -244,7 +246,7 @@ test('B4e experience 的 candidates/note/rejected/added 任一非空：不 warni
   ];
 
   for (const item of cases) {
-    const task = { ...base, experience: item.experience };
+    const task = { ...base, experience: item.experience, doc_impact: { note: '本用例不涉及文档更新' } };
     const taskPath = join(project, `has-experience-${item.name}.json`);
     writeFileSync(taskPath, JSON.stringify(task), 'utf8');
 
@@ -538,4 +540,62 @@ test('B13 输出不含当前时间：同一任务两次 --out --force 内容一�
 
   assert.equal(readFileSync(out, 'utf8'), firstContent);
   assert.doesNotMatch(firstContent, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/);
+});
+
+test('B5 doc_impact：任务书 ## 文档影响 逐条列 update 与 note，stderr 无 doc warning', () => {
+  const project = makeProject();
+  const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
+  task.doc_impact = {
+    update: ['docs/DESIGN.md', 'docs/RUNBOOK.md'],
+    note: '同步设计 §5.3/§6.2 与运行手册。',
+  };
+  const taskPath = join(project, 'doc-impact.json');
+  writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+
+  const result = run(['brief', `--task=${taskPath}`, `--role-card=${ROLE_CARD}`], project);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^## 文档影响\n\n- 需更新：`docs\/DESIGN\.md`\n- 需更新：`docs\/RUNBOOK\.md`\n- 说明：同步设计 §5\.3\/§6\.2 与运行手册。$/m);
+  assert.doesNotMatch(result.stderr, /任务包没有 doc_impact/);
+  assert.equal(countStackLines(result.stderr), 0);
+});
+
+test('B5 未声明 doc_impact：任务书写“未声明”，stderr 一条非阻断 warning，exit 0', () => {
+  const project = makeProject();
+  const result = run(['brief', `--task=${VALID}`, `--role-card=${ROLE_CARD}`], project);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^## 文档影响\n\n未声明$/m);
+  assert.match(result.stderr, /警告：任务包没有 doc_impact/);
+  assert.match(result.stderr, /update\/note/);
+  assert.match(result.stderr, /未声明/);
+  assert.doesNotMatch(result.stdout, /任务包没有 doc_impact|警告：/);
+  // 只在 stderr；输出仍可复现。
+  const again = run(['brief', `--task=${VALID}`, `--role-card=${ROLE_CARD}`], project);
+  assert.equal(again.stdout, result.stdout);
+  assert.equal(countStackLines(result.stderr), 0);
+});
+
+test('B5 坏 doc_impact：空对象/绝对路径/.. 段 → exit 2，stderr 点名字段，无堆栈', () => {
+  const project = makeProject();
+  const cases: Array<{ name: string; docImpact: unknown }> = [
+    { name: 'empty', docImpact: {} },
+    { name: 'empty-update', docImpact: { update: [] } },
+    { name: 'absolute', docImpact: { update: ['/abs/DESIGN.md'] } },
+    { name: 'dotdot', docImpact: { update: ['../DESIGN.md'] } },
+    { name: 'bad-note', docImpact: { note: 7 } },
+  ];
+  for (const item of cases) {
+    const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
+    task.doc_impact = item.docImpact;
+    const taskPath = join(project, `bad-doc-impact-${item.name}.json`);
+    writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+
+    const result = run(['brief', `--task=${taskPath}`], project);
+    assert.equal(result.status, 2, item.name);
+    assert.equal(result.stdout, '', item.name);
+    assert.match(result.stderr, /doc_impact/, item.name);
+    assert.match(result.stderr, /修法/, item.name);
+    assert.equal(countStackLines(result.stderr), 0, item.name);
+  }
 });

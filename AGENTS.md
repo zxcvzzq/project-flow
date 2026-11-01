@@ -38,8 +38,8 @@ node src/cli.ts audit score
 
 ## 交付流程
 
-1. 任务包用顶层扁平模型；`criteria` 非空，每条有 `id`。
-2. `auto next` 生成任务书（含角色卡与经验 top-3）。
+1. 任务包用顶层扁平模型；`criteria` 非空，每条有 `id`。可选 `doc_impact`（`update` 仓库相对路径数组 / `note` 说明，至少一个；空/类型错/绝对路径/`..` 段 → 解析退出 2）：声明这次要同步的文档，没有就写 `note` 说明不更新的理由。
+2. `auto next` 生成任务书（含角色卡与经验 top-3；固定渲染 `## 文档影响`：update 逐条列、note 显示；未声明写“未声明”并在 stderr 提醒，不改退出码）。
 3. 施工：只改 `allowed_paths`，不碰 `forbidden_paths`。
 4. 写 `交付-<任务ID>.md`，至少包含：
    - 一句话结果
@@ -49,7 +49,7 @@ node src/cli.ts audit score
    - 未验证
    - `## 自决记录`（子会话中途的自主判断）与 `## 需要人工复核`（需要人拍板的点）：自由文本，没有内容写“无/无新增”；缺节或空节时 `check-return` 只给 stderr warning，旧回执仍可用
    - 本次发现（没有写“无”；有新增按六字段 `- 字段：值` 写，否则 `lesson add` 收录失败）
-5. `auto next` 跑 `check-return`；CR-12 有实际 diff 时加 `--base`。
+5. `auto next` 跑 `check-return`；CR-12 有实际 diff 时加 `--base`。`doc_impact.update` 的每个路径必须出现在回执 `## 变更文件`（DOC-01，posix 归一化精确比较，缺失逐条 error、退出 1）；确实不更新就改任务包，不要漏报。
 6. 回执通过后跑 `gate`（人工确认）；失败先修，不跳过。
 7. 证据用 `evidence add` 归位；不猜主题。
 8. 交接用 `handoff`；Markdown 汇总「交付记录自决与待复核」（只展开至少一节有内容的记录，旧记录只在节尾汇总条数）；判断与下一步留给人。
@@ -71,7 +71,7 @@ node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>]
 - **不编造判断**：复核包不写“通过/不通过”、不给下一步建议、不写当前时间；同输入逐字一致。是否接受任务、下一步做什么仍由人决定。
 - 缺任务包或回执、ID 非法（只允许字母/数字/下划线/短横线）→ 退出 2 并点名；默认只写 stdout，`--out` 才写文件（覆盖需 `--force`）；`--json` 契约见 `flow help`。
 - gate 事实的“过期/无法判断”不能当成当前通过；先重跑 gate 再看复核包。
-- v1 只在终端跑（不新增 MCP 工具）；推送默认护栏已实现（`flow guard` / `flow push`），但**阶段/phase 状态机、autonomy、doc check 仍未实现**，不要声称已有。
+- v1 只在终端跑（不新增 MCP 工具）；推送默认护栏已实现（`flow guard` / `flow push`）；文档系统 v1（`flow doc init/check`，元数据/链接，不查章节）与 `doc_impact` 任务包闭环（brief `## 文档影响` + check-return DOC-01）已实现；**阶段/phase 状态机、autonomy 仍未实现**，不要声称已有；`doc_impact` 不检查文档章节内容，也未接入 `handoff`/`auto`。
 
 ## 推送护栏
 

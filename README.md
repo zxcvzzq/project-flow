@@ -27,13 +27,16 @@ node src/cli.ts index <目录>                       # 打印
 node src/cli.ts index <目录> --out=index.md --write  # 写回
 node src/cli.ts index <目录> --out=index.md --check  # 不一致退出 1
 
-# 校验交付记录（只查形式；--json 给机器读；缺检索记录/本次发现非六字段/缺自决与待复核两节只警告 stderr）
+# 校验交付记录（只查形式；--json 给机器读；缺检索记录/doc_impact/本次发现非六字段/缺自决与待复核两节只警告 stderr）
+# 任务包 doc_impact.update 声明的文档必须出现在回执 ## 变更文件（DOC-01），缺失 exit 1
 node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> [--repo=<目录>] [--base=<ref>] [--json]
 
 # 自检配置 / 启动包 / 目录（--fix 只建目录）
 node src/cli.ts doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]
 
-# 生成任务书（经验 top-3；角色卡可选；缺 experience 检索记录时 stderr 提醒，任务书照常输出）
+# 生成任务书（经验 top-3；角色卡可选；缺 experience 检索记录/doc_impact 时 stderr 提醒，任务书照常输出）
+# 任务包可选 doc_impact：{"update":["docs/DESIGN.md"],"note":"无需更新时的说明"}（两者至少一个）
+# brief 固定渲染 ## 文档影响：update 逐条列出、note 显示；未声明写“未声明”
 node src/cli.ts brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
 
 # 审计自动化（依据启动包审计清单与质量标准）
@@ -80,6 +83,10 @@ node src/cli.ts gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<�
 # 安全预览门禁步骤（只读：不执行命令、不写报告/台账；--json 给机器读）
 node src/cli.ts gate --dry-run [--config=<gate.json>] [--dir=<项目目录>] [--json]
 
+# 文档系统最小版：init 幂等铺 docs 骨架；check 校验纳管清单里的元数据/替代目标/本地链接（v1 不查章节）
+node src/cli.ts doc init [--dir=<项目目录>] [--json]
+node src/cli.ts doc check [--dir=<项目目录>] [--json]
+
 # 证据归位（复制 + sha256 + 索引）与列表
 node src/cli.ts evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="…"] [--json]
 node src/cli.ts evidence list [--dir=<项目目录>] [--json]
@@ -90,9 +97,10 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十六个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（操作者 home + 三源检索、脱敏、列表来源过滤、OP 晋级）、`handoff`、`review`（变更批次复核包）、`guard`（默认推送护栏 pre-push 的安装/检查）、`push`（干净工作区 + gate 适用 + 复核包/`--now` 留痕，令牌与运行台账）、`gate`（报告绑定 HEAD + 运行台账；`--dry-run` 只预览不执行）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）（全量测试通过 `npm run check`）
+- ✅ 十七个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（操作者 home + 三源检索、脱敏、列表来源过滤、OP 晋级）、`handoff`、`review`（变更批次复核包）、`guard`（默认推送护栏 pre-push 的安装/检查）、`push`（干净工作区 + gate 适用 + 复核包/`--now` 留痕，令牌与运行台账）、`gate`（报告绑定 HEAD + 运行台账；`--dry-run` 只预览不执行）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）、`doc`（文档系统 v1：`doc init` / `doc check`；9 项元数据、`deprecated` 替代、本地 Markdown 链接；**不查章节**，完整规则仍以启动包检查器为准）（全量测试通过 `npm run check`）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
-- ✅ P0-b `check-return` v0.1：10 条形式检查（CR-11 本次发现、CR-12 实际 diff）；任务包缺 `experience.candidates`/`note` 时 stderr 追加检索记录 warning；`## 本次发现` 非“无/无新增”且不是六字段 `- 字段：值` 时 stderr 追加格式 warning（提示 `lesson add` 会失败）；回执缺 `## 自决记录` / `## 需要人工复核` 或该节为空时 stderr 追加 warning（写“无/无新增”算已回答）；三类 warning 都不是 error、findings/summary/退出码不变，旧回执继续可用；CR-03/CR-10 留人抽样
+- ✅ P0-b `check-return` v0.1：10 条 CR 形式检查（CR-11 本次发现、CR-12 实际 diff）+ DOC-01 文档影响；任务包缺 `experience.candidates`/`note` / `doc_impact` 时 stderr 追加检索记录/文档影响 warning；`## 本次发现` 非“无/无新增”且不是六字段 `- 字段：值` 时 stderr 追加格式 warning（提示 `lesson add` 会失败）；回执缺 `## 自决记录` / `## 需要人工复核` 或该节为空时 stderr 追加 warning（写“无/无新增”算已回答）；四类 warning 都不是 error、findings/summary/退出码不变，旧回执继续可用；CR-03/CR-10 留人抽样
+- ✅ 文档影响闭环（DOCSYS-02）：任务包新增可选 `doc_impact`，形状 `{update?: string[], note?: string}`——`update` 条目必须是非空仓库相对路径（拒绝绝对路径与 `..` 段），`note` 非空字符串，两者至少一个；字段存在但为空/类型错 → 任务包解析退出 2，未写该字段的旧任务包行为不变。`brief` 固定渲染 `## 文档影响`（update 逐条列出、note 显示为说明；未声明写“未声明”并在 stderr 提醒，退出码不变、同输入逐字一致）。`check-return` 新增 DOC-01：`doc_impact.update` 的每个路径必须出现在回执 `## 变更文件`（posix 归一化后精确比较），缺失逐条 error 并点名路径、退出 1；note-only 不产生 finding；未声明 `doc_impact` 只给 stderr warning（不改 findings/summary/退出码），现有 CR 规则不变。解析/类型校验只在 `src/core/task-package.ts` 一处，`brief` 与 `check-return` 共用同一结果；**不查章节、不做 handoff 汇总、不新增 MCP 工具**
 - ✅ 变更批次复核包：`flow review --tasks=<ID[,ID]>` 聚合一批任务的回执（一句话结果/自决记录/需要人工复核/未验证）与最近闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 current / stale / unknown），最后只留「建议下一步（待人工判断）」标题；缺任务包/回执退出 2 并点名，不编造判断、不写当前时间（同输入逐字一致）。`flow handoff` 的 Markdown 追加「交付记录自决与待复核」（只列至少一节有内容的交付记录，两节都缺/空的旧记录省略并汇总条数；`--json` 契约不变）
 - ✅ scaffold 忽略本地产物 + 首任务基线提示（SCAFFOLD-02）：`flow scaffold` 在目标项目维护一个 append-only 的 managed `.gitignore` 块——没有 `.gitignore` 时新建（注释标记 + 恰两条 `docs/engineering/evidence/gate-latest.json`、`docs/engineering/evidence/runs.jsonl`，不写 `.scratch/`、`dist/` 等项目特定路径），已有文件时只追加缺失项、不覆盖不重排，两条都在（无论有无标记）时一个字节都不改；结果分别进返回的 `created` / `appended`，人类输出在追加时多一行“追加 .gitignore（managed 块）”（新建仍由“新建 .gitignore”覆盖，幂等时无追加行），连续两次 scaffold 第二次不再改 `.gitignore`；`--force` 对它无效，README.md/`.flow.json` 的 force 语义不变。生成的 `docs/engineering/README.md` 增加“派单前 / 收口”三条提示：先提交 baseline（`.flow.json` + `docs/engineering/` + 任务包/任务书）再让 `check-return` 用它作 `--base`；复核包写到被忽略目录或仓库外（提交会让 `as_of` 过期）；gate 产物已由 managed 块排除，不靠删除产物凑干净工作区。不改 gate 报告/运行台账默认路径，不自动提交
 - ✅ 默认推送护栏（PUSH-01）：`flow guard install` 把内置 POSIX sh hook 写到 git 实际读取的 hooks 目录（0755、幂等；已有不同 hook 需 `--force`，先备份 `pre-push.bak`；非 git 退出 2），`flow guard status --json` 报 installed/outdated/missing/not-git（schemaVersion=1）；`flow push` 校验顺序为 非 git→2、工作区脏→1、gate 缺失/未通过/不适用→1、`--review` 与 `--now` 同给→2、两者都无→1、`--now` 空理由→2、复核包 as_of 不匹配 HEAD→1。真实推送前写 0600 令牌（`<HEAD> <epoch>`，TTL 300s），`git push` 成败都清理令牌并追加 `command=push` 运行台账。**默认护栏不是硬保证**：`--no-verify`、未安装 hook、`core.hooksPath`、其他工作树都能绕开；硬保证要来自远端保护或人工审批

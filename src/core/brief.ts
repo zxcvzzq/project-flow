@@ -7,7 +7,7 @@
  */
 
 import { TaskPackageError, parseTaskPackageJson } from './task-package.ts';
-import type { TaskPackageParseResult } from './task-package.ts';
+import type { TaskPackageDocImpact, TaskPackageParseResult } from './task-package.ts';
 
 /** 经验注入预算：只取候选前 3 条。 */
 export const MAX_EXPERIENCE_CANDIDATES = 3;
@@ -90,6 +90,8 @@ export interface BriefTaskPackage {
   outputSchema?: BriefOutputSchema;
   review?: BriefReview;
   experience?: BriefExperience;
+  /** 任务包 `doc_impact`：只由共享解析器产出，渲染不重新校验。 */
+  docImpact?: TaskPackageDocImpact;
   planVersion?: number;
 }
 
@@ -361,6 +363,8 @@ export function parseBriefTaskPackage(text: string): BriefParseResult {
 
   if (has(raw, 'experience')) task.experience = parseExperience(raw.experience);
 
+  if (common.docImpact !== undefined) task.docImpact = common.docImpact;
+
   if (has(raw, 'plan_version')) {
     const planVersion = raw.plan_version;
     if (typeof planVersion !== 'number' || !Number.isFinite(planVersion)) {
@@ -559,6 +563,27 @@ function renderExperience(task: BriefTaskPackage): string {
   return lines.join('\n');
 }
 
+/**
+ * `## 文档影响`：有 update 逐条列出，有 note 显示说明；未声明写“未声明”。
+ *
+ * 未声明的 stderr warning 在命令层，不写进任务书正文；渲染只依赖任务包，确定性。
+ */
+function renderDocImpact(task: BriefTaskPackage): string {
+  const update = task.docImpact?.update ?? [];
+  const note = definedText(task.docImpact?.note);
+  if (update.length === 0 && note === undefined) {
+    return ['## 文档影响', '', '未声明'].join('\n');
+  }
+  const lines = ['## 文档影响', ''];
+  for (const path of update) {
+    lines.push(`- 需更新：\`${inline(path)}\``);
+  }
+  if (note !== undefined) {
+    lines.push(`- 说明：${inline(note)}`);
+  }
+  return lines.join('\n');
+}
+
 function renderRoleCard(roleCard: BriefRoleCard): string {
   // 只去掉末尾换行，便于确定性拼节；正文其余字符（含行尾空格）原样保留。
   return [`## 角色卡（${roleCard.path}）`, '', roleCard.content.replace(/\n+$/, '')].join('\n');
@@ -612,7 +637,8 @@ function renderDelivery(task: BriefTaskPackage): string {
 
 /**
  * 渲染任务书。固定顺序：front matter → 标题 → 基本信息 → 目标与非目标 → 工作项
- * → 验收判据 → 施工自检 → 经验 →（角色卡）→ 红线自检 → 输出 schema → 验证计划 → 交付方式。
+ * → 验收判据 → 施工自检 → 经验 → 文档影响 →（角色卡）→ 红线自检 → 输出 schema
+ * → 验证计划 → 交付方式。
  *
  * 角色卡是唯一可选的整节；不传时没有 `## 角色卡`，也不留空节。
  */
@@ -627,6 +653,7 @@ export function renderBrief(task: BriefTaskPackage, roleCard?: BriefRoleCard): s
     renderCriteria(task),
     renderSelfCheck(),
     renderExperience(task),
+    renderDocImpact(task),
   ];
   if (roleCard !== undefined) {
     parts.push(renderRoleCard(roleCard));

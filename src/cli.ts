@@ -82,6 +82,7 @@ import {
   auditStatus,
   renderAuditResult,
 } from './commands/audit.ts';
+import { DocInputError, docCheck, docInit } from './commands/doc.ts';
 import {
   AutoInputError,
   buildAutoStatus,
@@ -209,6 +210,11 @@ const AUDIT_USAGE =
   '用法：flow audit <init|brief|check|score|mark|status> [--dir=<项目目录>] [...] [--json]\n  init 生成 187 条计划；brief --dimension=A—P 出该维任务书，--missing 出补证清单；\n  check 校验证据；score 复用现有评分；mark 写单条 na/unverified/score；status 看报告漂移。';
 const AUTO_USAGE =
   '用法：flow auto <status|next|run> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n  status 只读列出步骤；next 只推进一个安全步骤；run 连续推进到人工步骤；gate 需 --yes；不自动写回执/证据。';
+const DOC_INIT_USAGE =
+  '用法：flow doc init [--dir=<项目目录>] [--json]\n  幂等创建 docs/README.md、docs/summaries/README.md、docs/design/ 与 docs/.doc-system.json；已存在文件跳过、不覆盖，不自动纳管已有文档。';
+const DOC_CHECK_USAGE =
+  '用法：flow doc check [--dir=<项目目录>] [--json]\n  以 <--dir>/docs/.doc-system.json 为唯一纳管清单，校验 9 项元数据、枚举/日期、deprecated replaced_by 与本地 Markdown 链接；v1 不检查章节。';
+const DOC_USAGE = `${DOC_INIT_USAGE}\n${DOC_CHECK_USAGE}`;
 
 const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的命令行
 
@@ -236,6 +242,8 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow log prune [--keep=500] [--dir=<项目目录>] [--json]
   flow auto <status|next|run> [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--max-steps=10] [--json]
   flow audit <init|brief|check|score|mark|status> [--dir=<项目目录>] [--dimension=A—P] [--missing] [--out=<文件>] [--strict] [--force] [--json]
+  flow doc init [--dir=<项目目录>] [--json]
+  flow doc check [--dir=<项目目录>] [--json]
   flow help | version [--json]
 
 说明：
@@ -244,7 +252,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             不再内置个人路径；已有 .flow.json 的项目不受影响。
   index     扫一级目录的 Markdown，生成「文件 + 标题」索引表。
             --write 写回 --out；--check 发现不一致时退出 1（给门禁用）。
-  check-return  按任务契约校验交付记录（只查形式），共 10 条规则，退出 0/1/2。
+  check-return  按任务契约校验交付记录（只查形式），共 11 条规则（10 条 CR + DOC-01），退出 0/1/2。
             --json 成功时 stdout 只输出一个带 schemaVersion=1 的报告对象；检查跑完但有 findings 仍是报告。
             --repo 为 file:line 的解析根（默认当前目录）。
             --base=<ref> 时用 git diff <ref>...HEAD + git status --porcelain 对照实际改动，
@@ -253,11 +261,19 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             CR-03（证据分级）、CR-10（建议与结论分离）不在 v0.1，留给人抽样。
             CR-11 已加入：要求回执写 ## 本次发现（没有发现就写“无”）。
             CR-12 已加入：--base 时核对实际改动，漏报实际改动退出 1（仅 CR-12）。
+            DOC-01：任务包 doc_impact.update 的每个路径必须出现在回执 ## 变更文件
+            （posix 归一化后精确比较），缺失逐条报 error、退出 1；note-only 不产生 finding；
+            任务包没写 doc_impact 只在 stderr 提醒（不改 findings/summary/退出码）。
   brief     按任务包 JSON 生成可复现的 Markdown 任务书，注入角色卡与经验 top-3。
+            任务书固定包含 ## 文档影响：doc_impact.update 逐条列出、note 显示为说明；
+            没写 doc_impact 时正文写“未声明”，并在 stderr 提醒（不改退出码）。
             --role-card 缺省时按 role 到启动包 08-角色卡/ 查找，读不到只警告“无角色卡”。
             --out 写文件（已存在需 --force），否则写 stdout；同一输入两次输出逐字一致。
   任务包    顶层扁平模型是唯一规范：id、criteria、role、objective、allowed_paths、
-            forbidden_paths、reviewer、read_only、review_level 等都在同一层。
+            forbidden_paths、reviewer、read_only、review_level、doc_impact 等都在同一层。
+            doc_impact 可选，形状 {update?: string[], note?: string}：update 是非空数组，
+            条目必须是仓库相对路径（拒绝绝对路径与 .. 段）；note 非空字符串；两者至少一个；
+            字段存在但为空/类型错 → 任务包解析退出 2；不写该字段的旧任务包行为不变。
             brief 与 check-return 共用同一解析器；旧 access.{read_only,allowed_paths,
             forbidden_paths} 与 review.{reviewer,level} 仍可读，但 stderr 会打印迁移警告。
             顶层与旧嵌套同时存在时顶层优先并打印冲突警告；新任务包请直接用顶层字段。
@@ -344,6 +360,12 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             不自动改代码、不自动写回执/证据、不自动 commit/push。
             --task 缺省取 docs/engineering/tasks 下最新的 *.task.json；--dir 默认当前目录。
             --json 输出带 schemaVersion=1 的状态/推进对象；输入错误走错误信封。
+  doc       文档系统最小版：init 幂等铺 docs 骨架与纳管清单（已存在跳过、不覆盖、不扫描已有文档）；
+            check 校验纳管文档的 9 项 front matter、枚举/日期、active current-state/contract 的
+            verified_against、deprecated replaced_by 与本地 Markdown 链接（忽略外部/锚点/代码块示例）。
+            v1 不检查 doc_type 必需章节、generated 三节、legacy LESSON 例外；完整规则以启动包
+            check-doc-system.py 为准。--json 输出 {schemaVersion:1,ok,docsDir,checked,errors[]}；
+            有 error 时仍是报告对象（ok:false）；退出 0（无 error）/1（有 error）/2（输入或配置错误）。
 
 JSON 契约（--json）：
   成功：stdout 恰好一个对象，顶层 schemaVersion=1；对象型在原字段上增加 schemaVersion，
@@ -351,8 +373,9 @@ JSON 契约（--json）：
   失败：stdout 只输出 {schemaVersion:1,ok:false,error:{code,message,hint?,path?}}，
         stderr 为空，退出码仍为 1/2；code 取 usage/input/config/evidence/conflict/internal；
         hint/path 无值时不输出。
-  报告不是错误：check-return 有 findings、doctor 有 fail、gate 有失败步骤时仍是报告对象（ok:false）；
-        只有输入/读取/解析失败、score 证据非法、lesson 内容不合规才走错误信封。
+  报告不是错误：check-return 有 findings、doctor 有 fail、gate 有失败步骤、doc check 有 error
+        时仍是报告对象（ok:false）；只有输入/读取/解析失败、score 证据非法、lesson 内容不合规
+        才走错误信封。
 
 参数：
   --kit 支持 --kit=路径 与 --kit 路径 两种写法；--exclude 可重复。
@@ -2180,6 +2203,113 @@ function runAudit(argv: string[]): number {
   }
 }
 
+function reportDocError(error: DocInputError): number {
+  if (JSON_MODE) return emitJsonError(error.code, error.message, 2, error.hint, error.path);
+  console.error(`doc：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function reportDocInternalError(error: unknown, action: string): number {
+  const message = error instanceof Error ? error.message : String(error);
+  if (JSON_MODE) {
+    return emitJsonError('internal', message, 2, '请把这段输出反馈给维护者；doc 只读写 docs/ 下的文件。');
+  }
+  console.error(`doc：内部错误：${message}`);
+  console.error(`修法：请把这段输出反馈给维护者；${action}`);
+  return 2;
+}
+
+function runDocInit(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', DOC_INIT_USAGE);
+
+  let result: ReturnType<typeof docInit>;
+  try {
+    result = docInit({
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof DocInputError) return reportDocError(error);
+    return reportDocInternalError(error, 'doc init 不覆盖已存在文件。');
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+  } else {
+    for (const created of result.created) console.log(`新建 ${created}`);
+    for (const skipped of result.skipped) console.log(`跳过 ${skipped}`);
+    console.log(
+      `doc init 完成：新建 ${result.created.length} 项，跳过 ${result.skipped.length} 项。`,
+    );
+  }
+  return 0;
+}
+
+function runDocCheck(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', DOC_CHECK_USAGE);
+
+  let report: ReturnType<typeof docCheck>;
+  try {
+    report = docCheck({
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof DocInputError) return reportDocError(error);
+    return reportDocInternalError(error, 'doc check 只读文件、不改文档。');
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(withSchema(report))}\n`);
+  } else {
+    for (const issue of report.errors) {
+      console.log(`[error] ${issue.path}：${issue.message}`);
+    }
+    console.log(`checked=${report.checked} errors=${report.errors.length}`);
+    if (report.checked === 0 && report.errors.length === 0) {
+      console.log('纳管清单为空（allow_empty_managed_docs=true）。');
+    }
+  }
+  return report.errors.length === 0 ? 0 : 1;
+}
+
+function runDoc(argv: string[]): number {
+  const [subcommand, ...rest] = argv;
+  switch (subcommand) {
+    case 'init':
+      return runDocInit(rest);
+    case 'check':
+      return runDocCheck(rest);
+    case undefined:
+      fail('缺少 doc 子命令（init / check）。', DOC_USAGE);
+      break;
+    default:
+      fail(`未知 doc 子命令：${subcommand}`, DOC_USAGE);
+      break;
+  }
+  return 2;
+}
+
 function main(): number {
   const [command, ...rest] = process.argv.slice(2);
   try {
@@ -2216,6 +2346,8 @@ function main(): number {
         return runAuto(rest);
       case 'audit':
         return runAudit(rest);
+      case 'doc':
+        return runDoc(rest);
       case 'version':
       case '--version': {
         const { values } = parseArgs({
@@ -2302,7 +2434,9 @@ function main(): number {
                               ? AUTO_USAGE
                             : command === 'audit'
                               ? AUDIT_USAGE
-                              : USAGE;
+                              : command === 'doc'
+                                ? DOC_USAGE
+                                : USAGE;
     fail(error.message, usage);
   }
 }

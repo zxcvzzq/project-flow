@@ -129,3 +129,63 @@ test('F0 类型错误：点名字段且不静默按空处理', () => {
   );
   expectError(JSON.stringify({ id: 'T', criteria: [] }), /criteria/);
 });
+
+function docImpactTask(docImpact?: unknown): string {
+  const task: Record<string, unknown> = { id: 'T-DOC', criteria: [{ id: 'A1' }] };
+  if (docImpact !== undefined) task.doc_impact = docImpact;
+  return JSON.stringify(task);
+}
+
+test('DOC-IMPACT 解析：update 归一为 posix，note 去首尾空白；旧任务包没有该字段', () => {
+  const { task, warnings } = parseTaskPackageCommon(
+    docImpactTask({ update: ['./docs/DESIGN.md', 'docs\\RUNBOOK.md'], note: '  同步文档  ' }),
+  );
+
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(task.docImpact, {
+    update: ['docs/DESIGN.md', 'docs/RUNBOOK.md'],
+    note: '同步文档',
+  });
+
+  const legacy = parseTaskPackageCommon(docImpactTask()).task;
+  assert.equal(legacy.docImpact, undefined);
+});
+
+test('DOC-IMPACT 解析：update-only 与 note-only 都合法，至少一个即可', () => {
+  const updateOnly = parseTaskPackage(docImpactTask({ update: ['docs/DESIGN.md'] }));
+  assert.deepEqual(updateOnly.docImpact, { update: ['docs/DESIGN.md'] });
+
+  const noteOnly = parseTaskPackage(docImpactTask({ note: '本次无需更新文档' }));
+  assert.deepEqual(noteOnly.docImpact, { note: '本次无需更新文档' });
+});
+
+test('DOC-IMPACT 校验：空对象/空数组/坏类型/空白项逐个点名', () => {
+  expectError(docImpactTask({}), /doc_impact.*update.*note/);
+  expectError(docImpactTask({ update: [] }), /doc_impact\.update.*为空/);
+  expectError(docImpactTask({ update: 'docs/DESIGN.md' }), /doc_impact\.update.*字符串数组/);
+  expectError(docImpactTask({ update: [42] }), /doc_impact\.update\[0\]/);
+  expectError(docImpactTask({ update: ['   '] }), /doc_impact\.update\[0\].*非空/);
+  expectError(docImpactTask({ note: 42 }), /doc_impact\.note.*字符串/);
+  expectError(docImpactTask({ note: '   ' }), /doc_impact\.note.*非空/);
+  expectError(docImpactTask(null), /doc_impact.*对象/);
+  expectError(docImpactTask(['docs/DESIGN.md']), /doc_impact.*对象/);
+});
+
+test('DOC-IMPACT 校验：绝对路径与 .. 段被拒绝', () => {
+  for (const path of [
+    '/docs/DESIGN.md',
+    'C:\\docs\\DESIGN.md',
+    'C:/docs/DESIGN.md',
+    '\\\\server\\share\\DESIGN.md',
+  ]) {
+    expectError(docImpactTask({ update: [path] }), /doc_impact\.update\[0\].*绝对路径/);
+  }
+  for (const path of ['..', '../docs/DESIGN.md', 'docs/../DESIGN.md', 'docs/..']) {
+    expectError(docImpactTask({ update: [path] }), /doc_impact\.update\[0\].*\.\./);
+  }
+});
+
+test('DOC-IMPACT 解析确定性：同输入两次结果逐字相同', () => {
+  const text = docImpactTask({ update: ['docs/DESIGN.md'], note: '同步' });
+  assert.deepEqual(parseTaskPackageCommon(text), parseTaskPackageCommon(text));
+});

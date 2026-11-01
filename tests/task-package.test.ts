@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -123,15 +123,18 @@ test('F3 顶层与嵌套冲突：顶层生效，stderr 提示冲突', () => {
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   assert.match(checked.stdout, /errors=0/);
   assert.match(checked.stderr, /冲突/);
-  // 5 条冲突 + 1 条“未提供 --base，范围受限” + 1 条“经验检索记录缺失”；前者仍带“顶层优先”。
+  // 5 条冲突 + 1 条“未提供 --base，范围受限” + 1 条“经验检索记录缺失” + 1 条“doc_impact 缺失”。
   const warningLinesAfterCheck = warningLines(checked.stderr);
   assert.equal(warningLinesAfterCheck.filter((line) => line.includes('顶层优先')).length, 5);
   assert.equal(warningLinesAfterCheck.filter((line) => line.includes('范围受限')).length, 1);
-  assert.equal(warningLinesAfterCheck.length, 7);
+  assert.equal(warningLinesAfterCheck.length, 8);
   const experienceWarning = warningLinesAfterCheck[6] ?? '';
   assert.match(experienceWarning, /没有 experience 记录/);
   assert.match(experienceWarning, /candidates\/rejected\/added\/note/);
   assert.match(experienceWarning, /经验检索记录/);
+  const docImpactWarning = warningLinesAfterCheck[7] ?? '';
+  assert.match(docImpactWarning, /没有 doc_impact/);
+  assert.match(docImpactWarning, /DOC-01/);
   assert.match(checked.stderr, /范围受限/);
 });
 
@@ -183,4 +186,35 @@ test('F6 帮助文本：说明顶层扁平模型与旧嵌套迁移', () => {
   assert.match(result.stdout, /迁移/);
   assert.match(result.stdout, /access/);
   assert.match(result.stdout, /review/);
+});
+
+test('F7 同一 task.json 的 doc_impact：brief 渲染与 check-return DOC-01 共用同一解析结果', () => {
+  const cwd = project();
+  const base = JSON.parse(readFileSync(taskPath('flat'), 'utf8')) as Record<string, unknown>;
+  const task = { ...base, doc_impact: { update: ['src/core/task-package.ts', 'tests/doc-01-missing.md'] } };
+  const taskFile = join(cwd, 'doc-impact.task.json');
+  writeFileSync(taskFile, `${JSON.stringify(task, null, 2)}\n`, 'utf8');
+
+  const brief = run(['brief', `--task=${taskFile}`, '--role-card=tests/fixtures/brief/role-card.md'], ROOT);
+  assert.equal(brief.status, 0, brief.stderr);
+  assert.match(brief.stdout, /^## 文档影响\n\n- 需更新：`src\/core\/task-package\.ts`\n- 需更新：`tests\/doc-01-missing\.md`$/m);
+  assert.doesNotMatch(brief.stderr, /任务包没有 doc_impact/);
+
+  const missing = run(
+    ['check-return', `--task=${taskFile}`, `--receipt=${receiptPath('flat')}`],
+    cwd,
+  );
+  assert.equal(missing.status, 1, missing.stdout + missing.stderr);
+  assert.match(missing.stdout, /DOC-01/);
+  assert.match(missing.stdout, /tests\/doc-01-missing\.md/);
+
+  const declared = { ...task, doc_impact: { update: ['src/core/task-package.ts'] } };
+  const declaredPath = join(cwd, 'doc-impact-declared.task.json');
+  writeFileSync(declaredPath, `${JSON.stringify(declared, null, 2)}\n`, 'utf8');
+  const ok = run(
+    ['check-return', `--task=${declaredPath}`, `--receipt=${receiptPath('flat')}`],
+    cwd,
+  );
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.doesNotMatch(ok.stdout, /DOC-01/);
 });

@@ -40,6 +40,7 @@ const FIXED_SECTIONS = [
   '验收判据',
   '施工自检',
   '经验',
+  '文档影响',
   '红线自检',
   '输出 schema',
   '验证计划',
@@ -73,7 +74,7 @@ test('B0 parse：合法任务包解析出必填与可选字段', () => {
   assert.equal(task.planVersion, 1);
 });
 
-test('B0 render：front matter 与 10 个固定节按顺序出现', () => {
+test('B0 render：front matter 与 11 个固定节按顺序出现', () => {
   const output = renderBrief(parseValid());
 
   assert.match(output, /^---\ntitle: 任务单 · P0C-02\ndoc_type: task\nstatus: READY\n/);
@@ -221,9 +222,9 @@ test('B0 角色卡：整段原样引用，标题带路径', () => {
 
   assert.match(output, /^## 角色卡（\/tmp\/role-card\.md）$/m);
   assert.ok(output.includes(card.trimEnd()), '角色卡正文应逐字出现');
-  // 角色卡插在「经验」与「红线自检」之间。
+  // 角色卡插在「文档影响」与「红线自检」之间。
   const roleIndex = output.indexOf('## 角色卡');
-  assert.ok(output.indexOf('## 经验') < roleIndex);
+  assert.ok(output.indexOf('## 文档影响') < roleIndex);
   assert.ok(roleIndex < output.indexOf('## 红线自检'));
 });
 
@@ -231,7 +232,7 @@ test('B0 角色卡：未提供时没有角色卡节', () => {
   const output = renderBrief(parseValid());
 
   assert.doesNotMatch(output, /## 角色卡/);
-  assert.equal(output.match(/^## /gm)?.length, 10);
+  assert.equal(output.match(/^## /gm)?.length, FIXED_SECTIONS.length);
 });
 
 test('B0 判据表：竖线转义，工作项逐条展开', () => {
@@ -316,4 +317,49 @@ test('B0 parse：role 非法与可选字段类型错都指出字段', () => {
   const badCandidates = validTask();
   badCandidates.experience = { candidates: 'nope' };
   expectParseError(badCandidates, /experience\.candidates/);
+});
+
+function taskWithDocImpact(docImpact: unknown): string {
+  const task = validTask();
+  task.doc_impact = docImpact;
+  return JSON.stringify(task);
+}
+
+test('B0 文档影响：update 逐条列出、note 显示，渲染确定', () => {
+  const parsed = parseBriefTask(
+    taskWithDocImpact({
+      update: ['./docs/DESIGN.md', 'docs\\RUNBOOK.md'],
+      note: '同步 §5.3/§6.2 与运行手册。',
+    }),
+  );
+  assert.deepEqual(parsed.docImpact, {
+    update: ['docs/DESIGN.md', 'docs/RUNBOOK.md'],
+    note: '同步 §5.3/§6.2 与运行手册。',
+  });
+
+  const output = renderBrief(parsed);
+  assert.match(
+    output,
+    /^## 文档影响\n\n- 需更新：`docs\/DESIGN\.md`\n- 需更新：`docs\/RUNBOOK\.md`\n- 说明：同步 §5\.3\/§6\.2 与运行手册。$/m,
+  );
+  assert.equal(output, renderBrief(parseBriefTask(taskWithDocImpact({
+    update: ['./docs/DESIGN.md', 'docs\\RUNBOOK.md'],
+    note: '同步 §5.3/§6.2 与运行手册。',
+  }))));
+});
+
+test('B0 文档影响：note-only 只显示说明；未声明时写“未声明”', () => {
+  const noteOnly = renderBrief(parseBriefTask(taskWithDocImpact({ note: '本次不改文档。' })));
+  assert.match(noteOnly, /^## 文档影响\n\n- 说明：本次不改文档。$/m);
+  assert.doesNotMatch(noteOnly, /需更新/);
+
+  const omitted = renderBrief(parseValid());
+  assert.match(omitted, /^## 文档影响\n\n未声明$/m);
+});
+
+test('B0 文档影响：坏 doc_impact 由共享解析器点名字段（brief exit 2 的来源）', () => {
+  expectParseError(taskWithDocImpact({}), /doc_impact/);
+  expectParseError(taskWithDocImpact({ update: ['/abs/DESIGN.md'] }), /doc_impact\.update\[0\]/);
+  expectParseError(taskWithDocImpact({ update: ['../DESIGN.md'] }), /doc_impact\.update\[0\]/);
+  expectParseError(taskWithDocImpact({ note: '  ' }), /doc_impact\.note/);
 });

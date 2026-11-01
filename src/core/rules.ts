@@ -1,5 +1,6 @@
 /**
- * check-return v0.1 的 10 条形式检查（CR-01/02/04/05/06/07/08/09/11/12）。
+ * check-return 的 11 条形式检查：10 条 CR（CR-01/02/04/05/06/07/08/09/11/12）
+ * + DOC-01（doc_impact 声明的文档必须出现在回执 `## 变更文件`）。
  * 每条都是 `(context) => Finding[]` 的纯函数：不读文件、不打印、不退出；
  * 文件事实与实际 diff 由命令层通过 `fileFact` / `actualChangedPaths` 注入。
  */
@@ -469,6 +470,34 @@ export function checkActualDiff(context: CheckContext): Finding[] {
   return findings;
 }
 
+/**
+ * DOC-01：任务包 `doc_impact.update` 的每个路径都必须出现在回执 `## 变更文件`。
+ *
+ * 两边都做 posix 归一化后**精确**比较（声明写 `docs/**` 不能顶替具体文档）；
+ * 缺失逐条报 error 并点名路径；note-only / 未声明 doc_impact 不产生 finding。
+ * 只读 `task.docImpact`（共享解析器结果），不在这里重新解析任务包。
+ */
+export function checkDocImpact(context: CheckContext): Finding[] {
+  const update = [...new Set((context.task.docImpact?.update ?? []).map((path) => normalizePath(path)))].filter(
+    (path) => path !== '',
+  );
+  if (update.length === 0) return [];
+
+  const declared = new Set(
+    extractChangedPaths(context.receipt).map((declaration) => normalizePath(declaration.path)),
+  );
+  return update
+    .filter((path) => !declared.has(path))
+    .map((path) =>
+      error(
+        context,
+        'DOC-01',
+        `doc_impact 声明要更新的文档未在 ## 变更文件 出现：\`${path}\``,
+        '在回执 ## 变更文件 补上该文档；确实不更新就从任务包 doc_impact.update 移除并说明理由',
+      ),
+    );
+}
+
 /** 按规则编号顺序执行；输出稳定，便于 diff。 */
 export function checkAll(context: CheckContext): Finding[] {
   return [
@@ -482,5 +511,6 @@ export function checkAll(context: CheckContext): Finding[] {
     ...checkExperienceSection(context),
     ...checkDiscoverySection(context),
     ...checkActualDiff(context),
+    ...checkDocImpact(context),
   ];
 }

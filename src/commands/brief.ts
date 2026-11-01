@@ -16,6 +16,7 @@ import {
   parseBriefTaskPackage,
   renderBrief,
 } from '../core/brief.ts';
+import { hasDocImpactDeclaration } from '../core/task-package.ts';
 import type { BriefRole, BriefRoleCard, BriefTaskPackage } from '../core/brief.ts';
 
 export class BriefInputError extends Error {
@@ -227,6 +228,13 @@ const MISSING_EXPERIENCE_WARNING =
   '警告：任务包没有 experience 记录（candidates/rejected/added/note 都为空或缺失）；派单前先查项目库（lesson suggest）与启动包 06-通用经验，把检索结论写进任务包。任务书已生成，不阻断。';
 
 /**
+ * 任务包没写 `doc_impact`：任务书照常生成（正文写“未声明”），只在 stderr 提醒。
+ * 判据在 `src/core/task-package.ts` 的 `hasDocImpactDeclaration`，`check-return` 共用。
+ */
+const MISSING_DOC_IMPACT_WARNING =
+  '警告：任务包没有 doc_impact（update/note 都缺失）；任务书「## 文档影响」写“未声明”。派单前确认本次改动是否需要更新文档；该提醒不阻断、不改退出码。';
+
+/**
  * 读任务包、解析、决定角色卡、渲染，按需写 `--out`。
  *
  * 纯输入问题（坏 JSON、必填缺失、角色卡不存在、`--out` 已存在）抛 BriefInputError；
@@ -273,6 +281,10 @@ export function generateBrief(options: BriefOptions): BriefResult {
 
   if (!hasExperienceRecord(task.experience)) {
     warnings.push(MISSING_EXPERIENCE_WARNING);
+  }
+
+  if (!hasDocImpactDeclaration(task.docImpact)) {
+    warnings.push(MISSING_DOC_IMPACT_WARNING);
   }
 
   const markdown = renderBrief(task, roleCard);

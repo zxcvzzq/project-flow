@@ -1,0 +1,14 @@
+{
+  "format_version": 1,
+  "project": "project-flow",
+  "allow_empty_managed_docs": false,
+  "managed_docs": [
+    "README.md",
+    "summaries/README.md",
+    "DESIGN.md",
+    "RUNBOOK.md",
+    "TECH-DEBT.md",
+    "design/协作模型-v1-2026-10-28.md"
+  ],
+  "description": "由 `flow doc init` 生成；managed_docs 是相对 docs 目录的纳管清单，按项目逐步加入。空清单默认报错，只有 allow_empty_managed_docs=true 才允许。"
+}

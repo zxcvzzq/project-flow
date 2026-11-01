@@ -1,0 +1,180 @@
+{
+  "id": "DOCSYS-02",
+  "title": "任务包 doc_impact 与文档影响闭环（批次）",
+  "role": "builder",
+  "objective": "任务包新增可选 doc_impact（update 列表 / note 说明），brief 渲染「## 文档影响」，check-return 对「声明要更新的文档未在回执 ## 变更文件 出现」给 DOC-01 error，对未声明 doc_impact 给非阻断 warning；把 DOCSYS-01 的未提交实现作为同一批次的前置改动一并声明、最后一次性提交。不查章节、不做 handoff 汇总、不新增 MCP。",
+  "non_goals": [
+    "不实现 doc_type 章节检查、generated 三节、legacy LESSON 例外",
+    "不把 doc_impact 接入 handoff/auto（留后续）",
+    "不新增 MCP 工具、不改 docs/kit",
+    "不修改 DOCSYS-01 的实现与文档（只作为批次前置声明）",
+    "不推送、不提交（由 reviewer 最后一次性提交）"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/core/task-package.ts",
+    "src/core/brief.ts",
+    "src/core/rules.ts",
+    "src/commands/brief.ts",
+    "src/commands/check-return.ts",
+    "tests/task-package-core.test.ts",
+    "tests/task-package.test.ts",
+    "tests/brief-core.test.ts",
+    "tests/brief.test.ts",
+    "tests/check-return-core.test.ts",
+    "tests/check-return.test.ts",
+    "tests/json-contract.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "AGENTS.md",
+    "skills/project-flow/SKILL.md",
+    "CHANGELOG.md",
+    "src/cli.ts",
+    "src/commands/doc.ts",
+    "src/core/doc-system.ts",
+    "tests/doc-system.test.ts",
+    "docs/.doc-system.json",
+    "docs/README.md",
+    "docs/summaries/README.md",
+    "docs/TECH-DEBT.md",
+    "docs/design/协作模型-v1-2026-10-28.md",
+    "gate.json",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/DOCSYS-01.task.json",
+    "docs/engineering/tasks/任务书-DOCSYS-01.md",
+    "docs/engineering/tasks/交付-DOCSYS-01.md",
+    "docs/engineering/review/审查-DOCSYS-01-2026-11-01.md",
+    "docs/engineering/tasks/DOCSYS-02.task.json",
+    "docs/engineering/tasks/任务书-DOCSYS-02.md",
+    "docs/engineering/tasks/交付-DOCSYS-02.md",
+    "tests/mcp-server.test.ts"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "package.json",
+    ".flow.json",
+    "src/commands/gate.ts",
+    "src/commands/push.ts",
+    "src/commands/guard.ts",
+    "src/commands/lesson.ts",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/plan/**"
+  ],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "T1",
+      "statement": "任务包 doc_impact 可选，形状 {update?: string[], note?: string}：update 条目必须是非空、仓库相对路径（拒绝绝对路径与 .. 段）；note 非空字符串；update 与 note 至少一个；字段存在但为空/类型错 → 任务包解析退出 2；未写该字段的旧任务包解析行为不变。"
+    },
+    {
+      "id": "T2",
+      "statement": "brief 渲染 ## 文档影响：有 update 逐条列出，有 note 显示 note；未声明时显示“未声明”，并在 stderr 给非阻断 warning（不改任务书输出/退出码）；同输入逐字一致；现有章节顺序与内容不变。"
+    },
+    {
+      "id": "T3",
+      "statement": "check-return：doc_impact.update 的每个路径必须出现在回执 ## 变更文件（posix 归一化后比较）；缺失 → finding rule=DOC-01 error（点名校验路径），退出 1；两者都在 → 通过；note-only 不产生 finding；任务包未写 doc_impact → stderr 非阻断 warning（不改 findings/summary/退出码）。"
+    },
+    {
+      "id": "T4",
+      "statement": "doc_impact 的解析/类型校验只在 src/core/task-package.ts 一处；brief 与 check-return 共用同一类型与解析结果，不各写一份（L-002/GEN-017）。"
+    },
+    {
+      "id": "T5",
+      "statement": "测试覆盖：doc_impact 合法/空/坏类型/绝对路径/..；brief 渲染与缺省 warning；check-return DOC-01 正反例、note-only、旧任务包；JSON 契约与退出码不变；先红后绿。"
+    },
+    {
+      "id": "T6",
+      "statement": "本批次：DOCSYS-02 任务包自身写 doc_impact.update（至少 docs/DESIGN.md、docs/RUNBOOK.md、README.md、AGENTS.md、skills/project-flow/SKILL.md、CHANGELOG.md）；回执 ## 变更文件 列出自 HEAD（a4df2c2）以来的**全部**改动：DOCSYS-01 前置改动（实现/文档/回执/审查记录/GEN）+ DOCSYS-02 改动，分组注明“DOCSYS-01 批次前置，未修改”；check-return --base=HEAD 必须 0 error 0 warning（DOC-01 通过）。"
+    },
+    {
+      "id": "T7",
+      "statement": "文档与门禁：README/DESIGN §5.3/§6.2、RUNBOOK、AGENTS、skill、CHANGELOG 写清 doc_impact 字段、brief 的文档影响、DOC-01；npm run check / docs:check / gate 全绿；不新增依赖、不改 docs/kit、不声称章节检查或 handoff 汇总已实现。"
+    }
+  ],
+  "reviewer": "主会话",
+  "review_level": "L2",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "src/core/task-package.ts"
+    },
+    {
+      "path": "src/core/brief.ts"
+    },
+    {
+      "path": "src/commands/brief.ts"
+    },
+    {
+      "path": "src/core/rules.ts"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-DOCSYS-01.md"
+    },
+    {
+      "path": "docs/design/协作模型-v1-2026-10-28.md",
+      "section": "v0.6 文档系统 v1"
+    }
+  ],
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "max_words": 1800
+  },
+  "experience": {
+    "note": "操作者库 4 条（OP-001—004）本任务无命中；项目库命中 L-002；通用库命中 LESSON-GEN-017、LESSON-GEN-006（后者不采用）。",
+    "candidates": [
+      {
+        "id": "L-002",
+        "hit": "project；tag=判据/回执",
+        "rule": "跨入口共享判据 + 非阻断格式 warning 复用同一口径，并用正反用例锁住会红/不会红",
+        "why": "doc_impact 解析与“未声明”warning 会同时出现在 brief 与 check-return，不能各写一份",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      },
+      {
+        "id": "LESSON-GEN-017",
+        "hit": "kit/06-通用经验；tag=判据",
+        "rule": "跨入口判据收敛为共享纯函数，并按下游格式做非阻断提醒",
+        "why": "brief 的“未声明”提醒与 check-return 的 DOC-01 必须共用同一个 doc_impact 解析结果",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-017-共享判据与下游格式提醒.md"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "LESSON-GEN-006",
+        "reason": "误命中：本任务不生成派生文档/清单，只是任务包字段与校验"
+      }
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md",
+      "docs/RUNBOOK.md",
+      "README.md",
+      "AGENTS.md",
+      "skills/project-flow/SKILL.md",
+      "CHANGELOG.md"
+    ],
+    "note": "本任务同时把 DOCSYS-01 的未提交批次作为前置改动一并声明；DOCSYS-01 的文件不由本任务修改。"
+  },
+  "plan_version": 1
+}

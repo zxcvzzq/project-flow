@@ -1,6 +1,18 @@
+---
+title: project-flow 设计文档
+doc_type: design
+maintenance_mode: manual
+status: active
+owner: 维护者
+audience: 开发者 + agent
+source_of_truth: 本文件（设计与决议）；实现以 src/ 与测试为准
+last_verified: 2026-11-01
+verified_against: not-version-bound
+---
+
 # project-flow 设计文档
 
-> 版本：v0.33 · 2026-10-29 · 状态：**当前唯一设计入口**
+> 版本：v0.35 · 2026-11-01 · 状态：**当前唯一设计入口**
 > 本文合并并取代 v0.1 的六份草稿（MRD / PRD / CAPABILITIES / DECISIONS / TASK-SCHEMA-DRAFT / REUSE-harden-scan）。
 > 旧决议 D1—D10 保留在 §9；原文备份在 `/tmp/project-flow-docs-20261024-2114/`（临时目录，系统可能清理）。
 
@@ -13,7 +25,7 @@
 | **是什么** | 把启动包的规则落到具体项目里的命令行工具；管**流程证据**，不管业务代码 |
 | **不是什么** | 不写规则、不做判断、不做界面/模型/服务 |
 | **三层** | 启动包（政策）→ 本工具（执法）→ DSH 插件（交付） |
-| **现在到哪** | 十六个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/guard/push/gate/evidence/log/auto/audit），全量测试通过（`npm run check`）；V4.5 已打 tag，V4.6 快照已同步；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写；`flow_lesson_suggest` 支持 `include_kit`、`flow_check_return`/`flow_brief` 透传 warning）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
+| **现在到哪** | 十七个命令 ✅（scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/guard/push/gate/evidence/log/auto/audit/doc），全量测试通过（`npm run check`）；V4.5 已打 tag，V4.6 快照已同步；JSON 契约 v1 已冻结；真实 dogfood 走通；发布包 prepack dist 且安装态已验证；DSH MCP（14 只读 + 4 安全写；`flow_lesson_suggest` 支持 `include_kit`、`flow_check_return`/`flow_brief` 透传 warning）与 `project-flow` skill 可用，**页面插件仍停止**；Node ≥24 直跑 TS；**Git 仓库**（`main`） |
 | **下一步** | `auto run`（一条龙）与写工具确认；`ledger`/多项目/页面插件等有真实场景再定 |
 | **三个风险** | ① 跨平台/真实大仓库未验证；② DSH 页面插件与当前 `ui-conversation` 不兼容，已停止；③ `auto run` 已能在本机连续推进，但无人值守/失败恢复仍未验证 |
 
@@ -80,6 +92,8 @@ DSH 插件（交付形态，未开始）
 | `src/commands/lesson.ts` | add/list/suggest/promote、锁、原子写 |
 | `src/commands/handoff.ts` | git/项目事实、`--out`；扫交付记录两节（只进 Markdown） |
 | `src/commands/review.ts` | 读任务包/回执、聚合闸门事实、`--out` |
+| `src/commands/doc.ts` | `doc init` 幂等铺骨架；`doc check` 读纳管清单并校验元数据/替代/链接 |
+| `src/core/doc-system.ts` | 文档系统纯函数：配置解析、front matter、9 项元数据、本地链接提取 |
 | `src/commands/gate.ts` | 配置执行、失败即停、报告与运行台账绑定 |
 | `src/commands/evidence.ts` | add/list/verify、sha256、索引原子写、覆盖回滚 |
 | `src/commands/run-log.ts` | 运行台账 IO：追加、读取、裁剪 |
@@ -88,7 +102,7 @@ DSH 插件（交付形态，未开始）
 | `src/commands/audit.ts` | init/brief/check/score 的 IO 与编排 |
 | `src/core/lock.ts` | 通用文件锁：等待、陈旧检测、token 释放 |
 | `src/core/run-log.ts` | 运行记录、解析、过滤、统计、裁剪（纯函数） |
-| `src/core/*.ts` | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/review/gate/evidence/lock/run-log |
+| `src/core/*.ts` | 纯函数：config/task-package/checklist/atomic/frontmatter/sections/glob/task/receipt/rules/findings/brief/standard/score/lesson/handoff/review/gate/evidence/lock/run-log/doc-system |
 | `src/kit.ts` | 启动包路径（FLOW_KIT）、版本读取 |
 | `scripts/*.mjs` | 文档校验、依赖检查、备份、恢复演练 |
 | `tests/*.test.ts` | 单元 + CLI + e2e；`npm run test:coverage` 看覆盖率 |
@@ -127,9 +141,9 @@ DSH 插件（交付形态，未开始）
 - C7 `--write` 后 `--check` → 0；
 - C13 `scaffold` 往已有 `.gitignore` 追加：打印“追加 .gitignore（managed 块）”；幂等时不打印；新建时不误报追加。
 
-check-return（50 条：33 CLI + 17 核心规则）：
+check-return（CLI + 核心规则）：
 
-- 10 条规则各一个负向夹具，且 bad 夹具只命中对应规则；
+- 10 条 CR 各一个负向夹具，且 bad 夹具只命中对应规则；DOC-01 另有缺失/归一化/note-only/旧任务包/glob 反例；
 - 三条绕过回归：绿前红后 → CR-06、`DONE（…）` → CR-07、仓库外符号链接 → CR-05；
 - CR-11：缺 `## 本次发现` / 空节 → error，“无/无新增…” → 通过；
 - CR-12（`--base`）：实际改动 ⊆ 声明；漏报 → error，声明多余 → warning；
@@ -154,15 +168,18 @@ P0C（130 条）：
 - **AUDIT 5**：init 187 条/16 维与未取证骨架；brief G 维；check 未知 ID/非法分数/有分无证据；strict 缺失退出 1；score 复用现有评分。
 - **PLUGIN 2**：MCP 协议 initialize/tools/list（只读工具集）；tools/call flow_version。
 
+- **DOCSYS 38**：配置缺失/非法/空清单/越界/缺失/非 `.md`；9 项元数据缺失与空值、三组枚举、日期、active current-state/contract 占位、deprecated 替代目标；fenced/inline code 与外部链接忽略、相对路径按文件目录解析、空目标与图片；`--json` 形状/退出码/同输入逐字一致；`init` 幂等/跳过/不纳管已有文档；本仓库 6 篇狗粮；`gate --dry-run` 两步。
+- **DOCSYS-02 22**：`doc_impact` 合法（update/note/两者）、旧任务包不变、空对象/空数组/坏类型/空白项、绝对路径/盘符/UNC/`..` 段、解析确定性；`brief` 渲染 update/note、note-only、未声明与缺省 warning、同输入逐字一致、坏字段 exit 2；DOC-01 缺失逐条点名、posix 归一化、note-only、旧任务包、glob 不顶替；`--json` 形状/summary/退出码不变；brief 与 check-return 共用同一 task.json 的跨入口用例。
+
 **仍没有覆盖**：CR-03/CR-10（留人抽样）、Windows/Linux、真实大仓库 dogfood、长期并发压测。
 
 ### 2.4 工程事实
 
 - Node **v24.14.1**，`process.features.typescript === 'strip'`（原生跑 `.ts`），`engines >=24`；
 - 开发依赖：`typescript@7.0.2`、`@types/node@24.19.2`；`dependencies` 为空；无 lint / 格式化工具；
-- **Git 仓库**（`main`），HEAD `1461d9a`；工作区含审计改进 P0/P1 未提交改动；
+- **Git 仓库**（`main`），HEAD `a4df2c2`；工作区含 DOCSYS-01 + DOCSYS-02 未提交批次改动；
 - `.flow.json` 由 `scaffold` 铺出；`doctor`（必读）、`brief`（找角色卡）、`score`（找标准）会读它；
-- `npm run check` = `tsc --noEmit` + `node --test`，当前 374/374 全绿；`npm run test:coverage` 阈值 88/68/94（CI Linux 会跳过 2 条 macOS 用例，分支阈值留 2pt 余量）；
+- `npm run check` = `tsc --noEmit` + `node --test`，当前 558/558 全绿；`npm run test:coverage` 阈值 88/68/94（CI Linux 会跳过 2 条 macOS 用例，分支阈值留 2pt 余量）；
 - `docs/kit/`：启动包**只读快照**已重同步到 `2f9877b`（v4.6：通用经验 015—017、第三批提案；内容含度量基准 v1.1；86 个文件，`SNAPSHOT.sha256` 已重生成）；
 - `docs/engineering/`：本项目自己的工程文档（tasks/evidence/ledger/review）；
 - 启动包默认路径硬编码在 `src/kit.ts`，版本靠解析 `版本说明.md` 的 `## V4.x` 标题。
@@ -281,6 +298,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 | `push` | ✅ 新增 | 默认护栏下的推送：干净工作区 + gate 适用 + review/`--now` 留痕 | 0 / 1 / 2 / git 退出码 |
 | `gate` | ✅ v0.1 | 门禁编排（不实现检查） | 0 / 1 / 2 |
 | `evidence` | ✅ v0.1 | 证据归位、登记 sha256 | 0 / 1 / 2 |
+| `doc` | ✅ 新增 v1 | 文档系统最小版：`init` 铺骨架；`check` 校验 9 项元数据、替代目标与本地链接（不查章节） | 0 / 1 / 2 |
 
 ### 5.1 `scaffold`（已实现）
 
@@ -305,7 +323,8 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 
 - 输入：`--task=<任务包.json>` + `--receipt=<交付.md>` + 可选 `--repo`（file:line 的解析根，默认 cwd）+ 可选 `--base=<ref>`（实际 diff 对照）+ `--json`。
 - 任务包：**顶层扁平模型**（见 §6.2）；旧 `access`/`review` 仍可读，但 stderr 给迁移警告，顶层优先。
-- 检查：CR-01/02/04/05/06/07/08/09/11（见 §7）；`--base` 时加 CR-12；CR-03/CR-10 留人抽样。
+- 检查：CR-01/02/04/05/06/07/08/09/11（见 §7）；`--base` 时加 CR-12；另加 DOC-01（`doc_impact` 文档影响）；CR-03/CR-10 留人抽样。
+- 文档影响（DOC-01）：任务包 `doc_impact.update` 的每个路径必须出现在回执 `## 变更文件`，两边都做 posix 归一化后**精确**比较（声明写 `docs/**` 不能顶替具体文档）；缺失逐条报 `rule=DOC-01` error 并点名路径，退出 1；`note-only` 与未写 `doc_impact` 不产生 finding（后者另给一条 stderr warning：DOC-01 没有清单可核对）。`doc_impact` 的解析/类型校验只在 `src/core/task-package.ts`（见 §6.2），`brief` 与 `check-return` 共用同一解析结果，不各写一份。
 - 经验检索记录：任务包的 `experience` 记录为空——`candidates`/`rejected`/`added` 都缺失或空数组、`note` 缺失或空白——时，stderr 追加一条 warning；任一字段非空即算查过库（候选全被 rejected 也算），不警告。判据只在 `src/core/experience.ts` 的 `hasExperienceRecord` 维护：`brief` 传解析后对象、`check-return` 传原始 JSON，两个入口共用同一份判断。它不是 CR 规则，不改 findings/summary、不改退出码。
 - 本次发现格式：`## 本次发现` 内容不是“无/无新增…”且不满足六字段 `- 字段：值`（触发信号/一句话结论/证据/适用范围/失效条件/复核日期；每字段一行、中英文冒号均可）时，stderr 追加一条 warning，提示 `lesson add` 会失败，并给出“没有新增写无新增”的出口。该提醒同样不进 `findings`、不改 `summary` 与退出码，与 CR-11（只查节存在且非空）互补。
 - 自查两节：回执缺 `## 自决记录` / `## 需要人工复核`，或该节为空（只有空行/子标题/占位符）时，各追加一条 stderr warning；内容是“无/无新增…”算已回答，不警告。判据收敛在 `src/core/receipt.ts` 的 `extractReviewSections`，`review` 与 `handoff` 共用同一份；旧回执不因此变成 error，`findings`/`summary`/退出码不变。
@@ -320,7 +339,8 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 
 - 输入：`--task=<任务包.json>`；`--role-card` 可选（缺省按 `role` 找 `<kit>/08-角色卡/<role>.md`，找不到只警告）；`--out`（已存在需 `--force`）。
 - 任务包：与 `check-return` 共用顶层扁平模型（§6.2）；旧嵌套给迁移警告，不转换。
-- 输出：Markdown 任务书，固定顺序（front matter → 基本信息 → 目标/非目标 → 工作项 → 验收判据 → 施工自检 → 经验 → 角色卡 → 红线 → 输出 schema → 验证计划 → 交付方式）。
+- 输出：Markdown 任务书，固定顺序（front matter → 基本信息 → 目标/非目标 → 工作项 → 验收判据 → 施工自检 → 经验 → 文档影响 → 角色卡 → 红线 → 输出 schema → 验证计划 → 交付方式）。
+- 文档影响：任务包 `doc_impact` 有 `update` 时逐条渲染 ``- 需更新：`path` ``，有 `note` 时渲染 `- 说明：…`；未声明时正文写 `未声明`，并在 stderr 追加一条 warning（任务书照常生成、exit 0、同输入逐字一致；warning 不写进 Markdown）。它和 `check-return` 的 DOC-01 共用 `src/core/task-package.ts` 的解析结果。
 - 经验：任务包给 `experience.note` 检索记录与候选，最多 3 条（超出截断并警告）；有 note 时先渲染 `### 检索记录`，再列候选；没有候选但有 note 时写“未注入候选。”，只有两者都没有时才写“无命中”。`experience` 的 `candidates`/`rejected`/`added` 都为空数组、`note` 缺失或空白时，stderr 追加一条“缺检索记录”warning（派单前提醒）；仍 exit 0、任务书照常生成，warning 不写进 Markdown。
 - 判据：同输入逐字同输出；不写当前时间；`verified_against` 只来自任务包。
 - 不做：不拆任务、不决定派给谁、不自动检索经验库（检索由主会话跑 `lesson suggest`）；启动包版本不符的 exit 2 由 `doctor` 负责，本命令未做。
@@ -431,12 +451,38 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 调用 git 时设 `GIT_TERMINAL_PROMPT=0`（非交互：缺凭证直接失败，不卡在提示符）；`--dir` 应是仓库根——与 gate 一样，指向子目录时 `git status` 的路径可能与排除项对不上。
 - `--json`：成功/失败都是单对象（`ok` 反映 git 是否成功，非 0 时退出码仍是 git 的），字段 `{schemaVersion, ok, dryRun, mode, head, gitDir, tokenPath, token, argv, command, cwd, runId, durationMs, gitExitCode, runLog, reviewAsOf?, reason?, stdoutTail?, stderrTail?}`；校验拒绝走错误信封，退出 1/2。
 - **不是硬保证**：`--no-verify` 可绕过 hook；本命令只做默认护栏，不宣称“不可能推错”。
-- 不做：不自动 commit、不自动 push、不配置远端保护、不实现 phase/autonomy/doc check。
+- 不做：不自动 commit、不自动 push、不配置远端保护、不实现 phase/autonomy；`doc check` 是独立命令（见 §5.15），不在 push 里内联。
 
 ### 5.14 其余（P2 概要）
 
 - `ledger`：缺陷/风险 ID 分配与状态机校验。
 - 多项目索引、DSH 插件（复用命令，不重写逻辑）。
+
+### 5.15 `doc`（新增 v1：文档系统最小版）
+
+- 输入：`doc init [--dir] [--json]`、`doc check [--dir] [--json]`；`--dir` 是项目根目录，配置文件固定在 `<dir>/docs/.doc-system.json`。
+- 配置契约（沿用启动包模板字段，未知字段忽略）：
+  - `format_version` 必须为 `1`；`project` 非空字符串；
+  - `allow_empty_managed_docs` 布尔（缺省 false）；
+  - `managed_docs` 是相对 `docs/` 的字符串数组；空数组且未显式 `allow_empty_managed_docs: true` → 退出 2；
+  - 缺配置/坏 JSON/字段类型错 → 退出 2，提示 `flow doc init`。
+- 配置是**唯一纳管来源**：`init`、`check`、gate 不各自维护清单；`init` 不会把已存在的 DESIGN 等自动塞进 `managed_docs`。`init` 的 `project` 取目标目录 basename，不读 `.flow.json`（初始化不依赖流程配置）。
+- `doc init`：幂等创建 `docs/README.md`、`docs/summaries/README.md`、`docs/design/` 与 `.doc-system.json`；已存在文件跳过、不覆盖；`managed_docs` 只含生成的 `README.md` 与 `summaries/README.md`；人类输出逐项列“新建/跳过”，`--json` 返回 `{schemaVersion,ok,docsDir,created,skipped}`。
+- `doc check`（v1 子集，**不检查**章节结构）：
+  - 9 项必需元数据缺失/空：`title`、`doc_type`、`maintenance_mode`、`status`、`owner`、`audience`、`source_of_truth`、`last_verified`、`verified_against`；
+  - 枚举：`doc_type` 9 类、`maintenance_mode` 3 类、`status` 4 类；`last_verified` 必须是 `YYYY-MM-DD`；
+  - `status: active` 的 `current-state`/`contract`：`verified_against` 不得是 `not-version-bound`/`unknown`/`pending`/`tbd`（大小写不敏感）；
+  - `status: deprecated`：`replaced_by` 非空，本地目标必须存在（http(s) 允许；多个目标用逗号/分号/空白分隔）；
+  - 正文本地 Markdown 链接（含图片）必须可达：忽略 http(s)/mailto/#/data，忽略 fenced code 与行内代码示例；相对路径按文件所在目录解析；空目标报错；
+  - 纳管项必须是 docs 内存在的 `.md`；越界/缺失/非 `.md` 记为 error（退出 1），不是输入错误；
+  - **明确不检查**：doc_type 必需章节、`generated` 三节、legacy LESSON 例外、外部链接可达、reference-style 链接；完整规则仍以启动包 `check-doc-system.py` 为准。
+- 输出：
+  - 人类模式逐条列出 `[error] <path>：<message>`，末尾 `checked=N errors=M`；
+  - `--json` 固定 `{schemaVersion:1, ok, docsDir, checked, errors:[{path,message}]}`；`docsDir` 是绝对路径，`errors[].path` 相对项目根（`--dir`）；同输入两次逐字一致；有 error 仍是报告对象（`ok:false`），不是错误信封；
+  - 退出码：0 无 error / 1 有 error / 2 输入或配置错误；不打印堆栈。
+- 本仓库狗粮：`.doc-system.json` 纳管 6 篇（`docs/README.md`、`summaries/README.md`、`DESIGN.md`、`RUNBOOK.md`、`TECH-DEBT.md`、`design/协作模型-v1-2026-10-28.md`）；`gate.json` 的第二步 `doc-check` 跑 `node src/cli.ts doc check --json`（timeout 30000），失败即停语义不变。
+- `docs/engineering/` 与 `docs/kit/` 不纳入 v1 清单：前者由任务/回执的 CR 规则管，后者是启动包只读快照；`doc_impact` 只核对任务包声明，不改变纳管清单。
+- 不做：不实现 doc_type 章节检查、`generated` 三节、legacy LESSON 例外、不生成摘要、不新增 MCP 工具、不做与启动包检查器的一致性测试；`doc_impact` 闭环见 §5.3/§5.4/§6.2/§7（DOCSYS-02）。
 
 ---
 
@@ -489,6 +535,10 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
     "rejected": [{ "id": "L-007", "reason": "误命中" }],
     "added": [{ "id": "L-020", "reason": "机器未覆盖" }]
   },
+  "doc_impact": {
+    "update": ["docs/DESIGN.md", "README.md"],   // 仓库相对路径；拒绝绝对路径与 .. 段
+    "note": "不需要更新文档时写说明；update 与 note 至少一个"
+  },
   "red_lines": ["R1", "R6"],
   "output_schema": {
     "columns": ["条目", "结论", "证据", "缺什么"],
@@ -502,6 +552,8 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 ```
 
 没有纳入：估算、关键路径、DAG、契约冻结状态（原草案列出的施工类字段；当前单人单批次用不上，等施工任务多了再加）。
+
+**`doc_impact`（可选，DOCSYS-02）**：`update` 是非空字符串数组，每条被 trim 并归一为仓库相对 posix 路径（`./`、反斜杠、重复 `/` 折叠；绝对路径、Windows 盘符/UNC 与任何 `..` 段直接报错）；`note` 是非空字符串；两者至少要有一个。字段存在但为空（`{}`、`update: []`、空白 `note`）或类型错 → 任务包解析失败、命令层退出 2 并点名字段；**不写该字段的旧任务包行为不变**。解析/类型校验只在 `src/core/task-package.ts` 一处，`brief` 渲染 `## 文档影响` 与 `check-return` 的 DOC-01 读同一份 `TaskPackageCommon.docImpact`；两个入口对“未声明”的判断共用 `hasDocImpactDeclaration`，不各写一份。
 
 ### 6.3 回执（交付记录）
 
@@ -649,10 +701,13 @@ verified_against: 3a07dbe
 | CR-10 | 建议与结论分开 | D3 | 半 | 建议写进结论列 |
 | CR-11 | 回执必须写「本次发现」；没有就写“无” | D8 | ✅ | 缺节/空节 |
 | CR-12 | 实际改动 ⊆ 回执 `## 变更文件` 声明（`--base` 时） | RV-10 | ✅ | 实际多改未声明 |
+| DOC-01 | 任务包 `doc_impact.update` 的文档必须出现在回执 `## 变更文件`（posix 归一化、精确匹配） | DOCSYS-02 | ✅ | 声明更新 `docs/DESIGN.md` 但回执没列 |
 
 “半”= 结构可查、内容需人抽样。**机器先拦形式，主审只查结论成立不成立。**
 
-**v0.1 实现状态**：CR-01/02/04/05/06/07/08/09/11/12 已实现（`src/core/rules.ts`）；CR-03/CR-10 未实现，留人抽样。CR-06 只验证“先红后绿/exit 1 在 exit 0 之前”的形式，不证明红是真的；CR-07 只按 status 首个 token 判断；CR-11 只要求非空，“无”也算回答；CR-12 只在提供 `--base` 时执行，无 `--base` 明确警告范围受限。
+**当前实现状态**：CR-01/02/04/05/06/07/08/09/11/12 与 DOC-01 已实现（`src/core/rules.ts`）；CR-03/CR-10 未实现，留人抽样。CR-06 只验证“先红后绿/exit 1 在 exit 0 之前”的形式，不证明红是真的；CR-07 只按 status 首个 token 判断；CR-11 只要求非空，“无”也算回答；CR-12 只在提供 `--base` 时执行，无 `--base` 明确警告范围受限；DOC-01 只比对“声明要更新的文档是否出现在回执”，不判断文档内容是否真的更新（那要人抽样）。
+
+**文档影响 warning（非 CR 规则）**：任务包没有 `doc_impact` 时，`check-return` 在 stderr 追加一条 warning（DOC-01 没有清单可核对），`brief` 也在 stderr 提醒且任务书正文写“未声明”。判据共用 `src/core/task-package.ts` 的 `hasDocImpactDeclaration`；warning 不进 `findings`、不改 `summary`、不改退出码，旧任务包继续可用。
 
 **经验检索记录 warning（非 CR 规则）**：任务包 `experience` 的 `candidates`、`rejected`、`added` 都缺失或空数组，且 `note` 缺失或空白时，`check-return` 在 stderr 追加一条 warning，提示先跑 `lesson suggest` 与读启动包 `06-通用经验`。任一字段非空即算查过库（候选全被 rejected 也算），不出现 warning。判据由 `src/core/experience.ts` 的 `hasExperienceRecord` 统一提供，`brief` 共用同一份判断。它不进 `findings`、不改 `summary`、不改退出码；旧嵌套任务包已同时有迁移警告，仍按同一规则追加。
 
@@ -691,6 +746,10 @@ verified_against: 3a07dbe
 ### 8.4 确定性
 
 同一输入两次输出必须逐字相同（可 diff）；不写时间戳、不随机排序、不依赖文件系统遍历顺序。
+
+### 8.5 文档影响（DOCSYS-02）
+
+任务包可选 `doc_impact`（见 §6.2），`brief` 在 `## 经验` 之后固定渲染 `## 文档影响`：`update` 逐条 ``- 需更新：`path` ``，`note` 渲染 `- 说明：…`；未声明时只写 `未声明`。`check-return` 用同一份解析结果执行 DOC-01（见 §5.3/§7）。渲染只依赖任务包，同输入逐字一致；warning 只走 stderr，不改变任务书正文/退出码。**没有做的**：不检查文档章节内容、不把 `doc_impact` 接入 `handoff`/`auto`、不反向生成回执的文档段落。
 
 ---
 
@@ -921,6 +980,8 @@ verified_against: 3a07dbe
 | 2026-10-28 | v0.31 | 回执新增「## 自决记录」「## 需要人工复核」两节：`check-return` 对缺节/空节只给 stderr warning（“无/无新增”算已回答，旧回执仍可用），判据收敛在 `src/core/receipt.ts`；新增 `flow review --tasks`「变更批次复核包」（逐任务两节/未验证/一句话结果 + 闸门 current/stale/unknown + 建议下一步留白，不写当前时间）；`handoff` Markdown 追加「交付记录自决与待复核」（只展开有内容的记录、旧记录汇总条数；`--json` 不变）。阶段/phase 状态机与 push guard 仍未实现 |
 | 2026-10-28 | v0.32 | 新增默认推送护栏：`flow guard install/status`（POSIX sh pre-push、0755、幂等、`--force` 备份、worktree 装到 common hooks）与 `flow push`（干净工作区 + gate 对当前 HEAD 有效 + `--review` as_of 匹配或 `--now --reason` 留痕；写 TTL 300s 的 0600 令牌后调用 git push，成败都清令牌，追加 `command=push` 运行台账；`--dry-run` 只校验）。默认护栏不是硬保证，`--no-verify` 可绕开；phase/autonomy/doc check 仍未实现 |
 | 2026-10-29 | v0.33 | scaffold 在目标项目追加幂等 managed `.gitignore` 块（只含 `docs/engineering/evidence/gate-latest.json`、`runs.jsonl`；无文件新建、有内容只补缺失项、两条都在不改、连续两次幂等、`--force` 也不覆盖，append-only）；返回新增 `appended`，人类输出在追加时打印“追加 .gitignore（managed 块）”（新建仍由“新建 .gitignore”覆盖、幂等无追加行）；生成的工程 README 增加“派单前 / 收口”三条提示（先提交 baseline 再 `--base`、复核包放忽略目录或仓库外、不靠删除 gate 产物凑干净工作区）；498 条测试 |
+| 2026-11-01 | v0.34 | 文档系统最小版（DOCSYS-01）：新增 `flow doc init`（幂等创建 `docs/README.md`、`docs/summaries/README.md`、`docs/design/` 与 `docs/.doc-system.json`；已存在跳过、不覆盖、不扫描已有文档）与 `flow doc check`（配置缺失/非法/空清单 → 2；9 项元数据、枚举/日期、active current-state/contract 的 `verified_against`、deprecated `replaced_by`、本地 Markdown 链接 → error；**不查章节**、不查 generated 三节、不做 legacy LESSON 例外）；`--json` 为 `{schemaVersion,ok,docsDir,checked,errors}`，退出 0/1/2；本仓库 6 篇狗粮文档接入，`gate.json` 增加 `doc-check` 步骤（timeout 30000）；38 条 doc-system 测试 |
+| 2026-11-01 | v0.35 | 文档影响闭环（DOCSYS-02）：任务包新增可选 `doc_impact`（`update` 仓库相对路径数组 / `note` 说明，至少一个；空/类型错/绝对路径/`..` 段 → 解析 exit 2，旧任务包行为不变）；`brief` 固定渲染 `## 文档影响`（未声明写“未声明”并 stderr 提醒，同输入逐字一致）；`check-return` 新增 DOC-01（`doc_impact.update` 必须出现在回执 `## 变更文件`，posix 归一化精确比较，缺失逐条 error 并点名、退出 1；note-only 无 finding；未声明只 warning），现有 CR 规则与 `--json` 契约不变；解析/校验只在 `src/core/task-package.ts` 一处，两个入口共用；测试覆盖合法/空/坏类型/绝对路径/`..`、渲染与缺省 warning、DOC-01 正反例/note-only/旧任务包 |
 
 ---
 
@@ -932,7 +993,7 @@ verified_against: 3a07dbe
 
 - 当前规则实现集中在 `src/core/rules.ts`；`IMPLEMENTED_RULE_IDS` 是工具**声明**的支持范围（CR-01/02/04/05/06/07/08/09/11/12）。
 - 规划：启动包提供机器可读 `rules.json`（规则 ID、标题、依据、版本）；工具只声明「支持 project-flow.rules/v1」，不把规则正文抄进代码。
-- 在清单就绪前，`doctor` 不校验规则清单；`check-return` 帮助里的规则数以 `IMPLEMENTED_RULE_IDS` 为准。
+- 在清单就绪前，`doctor` 不校验规则清单；`check-return` 帮助里的 CR 规则数以 `IMPLEMENTED_RULE_IDS` 为准（另有独立文档影响规则 DOC-01，不在 CR 编号内）。
 
 ### 17.2 RV-13 人工复核抽样
 

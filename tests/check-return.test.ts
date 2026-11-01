@@ -397,12 +397,13 @@ test('F2 符号链接放行：仓库内链接指向仓库内文件 → 通过', 
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-test('帮助文本列出 check-return，注明 10 条规则、CR-11/CR-12，以及 CR-03/CR-10 留给人抽样', () => {
+test('帮助文本列出 check-return，注明 11 条规则、DOC-01、CR-11/CR-12，以及 CR-03/CR-10 留给人抽样', () => {
   const result = run(['help']);
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /check-return/);
-  assert.match(result.stdout, /10 条/);
+  assert.match(result.stdout, /11 条/);
+  assert.match(result.stdout, /DOC-01/);
   assert.match(result.stdout, /CR-11/);
   assert.match(result.stdout, /CR-12/);
   assert.match(result.stdout, /CR-03/);
@@ -706,4 +707,200 @@ test('E8 两节 warning 只在 stderr：--json 的 findings/summary 与顶层字
   const noChange = runWithReview('无。', '无。', ['--json']);
   assert.equal(noChange.status, 0);
   assert.doesNotMatch(noChange.stderr, /自决记录|需要人工复核/);
+});
+
+/** DOC-01 用最小任务包 + 回执：只替换 doc_impact 与 ## 变更文件。 */
+function docImpactFixture(
+  docImpact: unknown | undefined,
+  changedFiles: string[],
+): { task: string; receipt: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-doc-'));
+  const task: Record<string, unknown> = {
+    id: 'T-DOC-01',
+    criteria: [{ id: 'K1', statement: '文档影响闭环' }],
+    allowed_paths: ['docs/**'],
+    forbidden_paths: [],
+    reviewer: '主会话',
+  };
+  if (docImpact !== undefined) task.doc_impact = docImpact;
+  const taskPath = join(dir, 'task.json');
+  writeFileSync(taskPath, `${JSON.stringify(task, null, 2)}\n`, 'utf8');
+
+  const receiptPath = join(dir, 'receipt.md');
+  writeFileSync(
+    receiptPath,
+    `---
+title: 交付记录 · T-DOC-01
+doc_type: record
+status: READY_FOR_REVIEW
+owner: 实现者
+last_verified: 2026-11-01
+verified_against: HEAD
+---
+
+# 交付记录：T-DOC-01
+
+## 变更文件
+
+${changedFiles.map((path) => `- \`${path}\``).join('\n')}
+
+## 验证证据
+
+先红：\`exit 1\`；后绿：\`exit 0\`。判据 K1 通过。
+
+## 未验证
+
+无。
+
+## 自决记录
+
+无。
+
+## 需要人工复核
+
+无。
+
+## 本次发现
+
+无。
+
+## 经验系统交付检查
+
+无新增经验/知识/规则。
+`,
+    'utf8',
+  );
+  return { task: taskPath, receipt: receiptPath };
+}
+
+function runDocFixture(
+  docImpact: unknown | undefined,
+  changedFiles: string[],
+  extra: string[] = [],
+): RunResult {
+  const fixture = docImpactFixture(docImpact, changedFiles);
+  return run([
+    'check-return',
+    `--task=${fixture.task}`,
+    `--receipt=${fixture.receipt}`,
+    ...extra,
+  ]);
+}
+
+test('DOC-01：update 声明的文档缺失 → exit 1，finding 点名路径，其它 CR 不变', () => {
+  const result = runDocFixture(
+    { update: ['docs/DESIGN.md', 'docs/RUNBOOK.md'] },
+    ['docs/DESIGN.md'],
+  );
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /DOC-01/);
+  assert.match(result.stdout, /docs\/RUNBOOK\.md/);
+  assert.doesNotMatch(result.stdout, /docs\/DESIGN\.md/);
+  assert.match(result.stdout, /errors=1 warnings=0/);
+  assert.doesNotMatch(result.stderr, /任务包没有 doc_impact/);
+});
+
+test('DOC-01：update 都在（posix 归一化）→ exit 0；note-only → exit 0 且无 finding', () => {
+  const ok = runDocFixture(
+    { update: ['docs/DESIGN.md', 'docs/RUNBOOK.md'] },
+    ['./docs/DESIGN.md', 'docs//RUNBOOK.md'],
+  );
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.doesNotMatch(ok.stdout, /DOC-01/);
+  assert.match(ok.stdout, /errors=0 warnings=0/);
+
+  const noteOnly = runDocFixture({ note: '本次只改代码，不需更新文档。' }, ['docs/DESIGN.md']);
+  assert.equal(noteOnly.status, 0, noteOnly.stdout + noteOnly.stderr);
+  assert.doesNotMatch(noteOnly.stdout, /DOC-01/);
+  assert.doesNotMatch(noteOnly.stderr, /任务包没有 doc_impact/);
+});
+
+test('DOC-01：任务包没写 doc_impact → stderr 非阻断 warning，findings/summary/退出码不变', () => {
+  const human = runDocFixture(undefined, ['docs/DESIGN.md']);
+  assert.equal(human.status, 0, human.stdout + human.stderr);
+  assert.match(human.stderr, /警告：任务包没有 doc_impact/);
+  assert.match(human.stderr, /## 变更文件/);
+  assert.match(human.stderr, /DOC-01/);
+  assert.match(human.stdout, /errors=0 warnings=0/);
+  assert.deepEqual(
+    human.stdout.split('\n').filter((line) => /^\[(error|warning)\]/.test(line)),
+    [],
+  );
+
+  const json = runDocFixture(undefined, ['docs/DESIGN.md'], ['--json']);
+  assert.equal(json.status, 0, json.stdout + json.stderr);
+  assert.match(json.stderr, /警告：任务包没有 doc_impact/);
+  const data = JSON.parse(json.stdout) as {
+    schemaVersion: number;
+    ok: boolean;
+    summary: { errors: number; warnings: number };
+    findings: unknown[];
+  };
+  assert.deepEqual(Object.keys(data).sort(), ['findings', 'ok', 'schemaVersion', 'summary']);
+  assert.equal(data.ok, true);
+  assert.deepEqual(data.summary, { errors: 0, warnings: 0 });
+  assert.deepEqual(data.findings, []);
+});
+
+test('DOC-01：有 update 时不再给“未声明”warning；JSON 报告仍是原形状', () => {
+  const json = runDocFixture(
+    { update: ['docs/DESIGN.md'] },
+    ['docs/DESIGN.md'],
+    ['--json'],
+  );
+  assert.equal(json.status, 0, json.stdout + json.stderr);
+  assert.doesNotMatch(json.stderr, /任务包没有 doc_impact/);
+  const data = JSON.parse(json.stdout) as {
+    ok: boolean;
+    findings: Array<{ rule: string }>;
+  };
+  assert.equal(data.ok, true);
+  assert.deepEqual(data.findings, []);
+
+  const missing = runDocFixture(
+    { update: ['docs/DESIGN.md'] },
+    ['docs/RUNBOOK.md'],
+    ['--json'],
+  );
+  assert.equal(missing.status, 1, missing.stdout + missing.stderr);
+  const report = JSON.parse(missing.stdout) as {
+    ok: boolean;
+    summary: { errors: number; warnings: number };
+    findings: Array<{ rule: string; severity: string; message: string }>;
+  };
+  assert.equal(report.ok, false);
+  assert.deepEqual(report.summary, { errors: 1, warnings: 0 });
+  assert.equal(report.findings[0]?.rule, 'DOC-01');
+  assert.equal(report.findings[0]?.severity, 'error');
+  assert.match(report.findings[0]?.message ?? '', /docs\/DESIGN\.md/);
+});
+
+test('DOC-01：坏 doc_impact 在 check-return 也 exit 2、点名字段、无堆栈', () => {
+  for (const bad of [
+    {},
+    { update: [] },
+    { update: ['/abs/DESIGN.md'] },
+    { update: ['../DESIGN.md'] },
+    { note: 42 },
+  ]) {
+    const result = runDocFixture(bad, ['docs/DESIGN.md']);
+    assert.equal(result.status, 2, JSON.stringify(bad));
+    assert.match(result.stderr, /doc_impact/, JSON.stringify(bad));
+    assert.match(result.stderr, /修法/, JSON.stringify(bad));
+    assert.deepEqual(stackLines(result.stderr), [], JSON.stringify(bad));
+  }
+
+  const json = runDocFixture({ update: ['/abs/DESIGN.md'] }, ['docs/DESIGN.md'], ['--json']);
+  assert.equal(json.status, 2);
+  assert.equal(json.stderr, '', 'JSON 错误信封时 stderr 必须为空');
+  const envelope = JSON.parse(json.stdout) as {
+    schemaVersion: number;
+    ok: boolean;
+    error: { code: string; message: string };
+  };
+  assert.equal(envelope.schemaVersion, 1);
+  assert.equal(envelope.ok, false);
+  assert.equal(envelope.error.code, 'input');
+  assert.match(envelope.error.message, /doc_impact\.update\[0\]/);
 });
