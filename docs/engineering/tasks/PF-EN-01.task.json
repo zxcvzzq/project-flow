@@ -1,0 +1,104 @@
+{
+  "id": "PF-EN-01",
+  "title": "English product surface",
+  "role": "builder",
+  "objective": "Translate the project-flow product surface from Chinese to concise English: CLI help/usage/output/errors, source comments and developer strings, test names/comments/assertions, top-level docs and skills. Preserve behaviour, JSON shapes, exit codes, command names, protocol section headings and historical engineering records. Use the plan docs/engineering/plans/PF-EN-01-english-product-surface.md as the style and scope contract.",
+  "non_goals": [
+    "Do not translate docs/engineering/** historical plans, task packages, receipts, reviews, evidence or gate records",
+    "Do not translate tests/fixtures/** Chinese data; they exercise legacy Chinese inputs",
+    "Do not rename commands, JSON keys, exit codes, package name, task ids, paths or commit hashes",
+    "Do not change parsing rules, state transitions, scoring logic or output ordering",
+    "Do not commit or push; the lead commits after review"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/**",
+    "tests/**",
+    "README.md",
+    "AGENTS.md",
+    "docs/DESIGN.md",
+    "docs/RUNBOOK.md",
+    "CHANGELOG.md",
+    "skills/**",
+    "docs/engineering/plans/PF-EN-01*",
+    "docs/engineering/tasks/PF-EN-01*",
+    "docs/engineering/tasks/交付-PF-EN-01*",
+    "docs/engineering/review/*PF-EN-01*",
+    "docs/engineering/evidence/agent-runs.jsonl"
+  ],
+  "forbidden_paths": [
+    "docs/engineering/plans/0*",
+    "docs/engineering/plans/1*",
+    "docs/engineering/plans/2*",
+    "docs/engineering/plans/3*",
+    "docs/engineering/plans/4*",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*",
+    "docs/engineering/tasks/交付-*",
+    "docs/engineering/review/*",
+    "docs/engineering/evidence/*",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    ".git/**"
+  ],
+  "risk": "L2",
+  "criteria": [
+    {
+      "id": "EN1",
+      "statement": "flow help, every command usage string and every CLI error message are English; command names, flags, paths, JSON keys and exit codes are unchanged."
+    },
+    {
+      "id": "EN2",
+      "statement": "Human-readable command output and JSON error envelopes are English except protocol section headings and documented placeholders."
+    },
+    {
+      "id": "EN3",
+      "statement": "README.md, AGENTS.md, docs/DESIGN.md, docs/RUNBOOK.md, CHANGELOG.md and the three project-flow skills are English and match the final command surface."
+    },
+    {
+      "id": "EN4",
+      "statement": "Source comments and test names/comments are English. Chinese remains only in the documented allowlist: docs/engineering/**, tests/fixtures/**, protocol section keywords and placeholder words."
+    },
+    {
+      "id": "EN5",
+      "statement": "Behaviour is unchanged: npm run typecheck passes, targeted tests pass, and the final npm run check passes."
+    },
+    {
+      "id": "EN6",
+      "statement": "No historical engineering record is edited; git diff for docs/engineering is limited to PF-EN-01 plan, task, receipt and review files."
+    }
+  ],
+  "reviewer": "independent auditor",
+  "review_level": "L2",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-EN-01-english-product-surface.md"
+    },
+    {
+      "path": "src/cli.ts"
+    },
+    {
+      "path": "src/core/sections.ts"
+    },
+    {
+      "path": "src/core/receipt.ts"
+    }
+  ],
+  "doc_impact": {
+    "update": [
+      "README.md",
+      "AGENTS.md",
+      "docs/DESIGN.md",
+      "docs/RUNBOOK.md",
+      "CHANGELOG.md",
+      "skills/project-flow/SKILL.md",
+      "skills/project-flow-builder/SKILL.md",
+      "skills/project-flow-auditor/SKILL.md"
+    ],
+    "note": "The product surface is the deliverable; docs and skills must match the translated CLI."
+  },
+  "experience": {
+    "note": "PF-RUNS-01 showed that help-text assertions are spread across tests. Keep src/cli.ts and cross-cutting help tests in one final slice (F), after command slices A-E, to avoid assertion drift. Keep Chinese fixtures as legacy compatibility tests."
+  }
+}
