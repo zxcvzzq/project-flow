@@ -1,0 +1,76 @@
+{
+  "id": "PF-RUNS-01",
+  "title": "只读查询 agent-runs 派单台账",
+  "role": "builder",
+  "objective": "新增只读命令 flow runs，查询 docs/engineering/evidence/agent-runs.jsonl，支持按任务 ID、角色和条数过滤；缺失台账按空结果处理，坏行计数但不阻断；输出人读列表与 --json 结构，供主会话与 auditor 判断谁执行、谁审核、是否同一模型。",
+  "non_goals": [
+    "不新增写台账路径，不改 flow run 的落盘逻辑",
+    "不做跨项目聚合、不做 Web/UI、不做常驻查询服务",
+    "不改 agent-runs.jsonl 的字段定义",
+    "不 commit/push，不改 docs/kit/**"
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/agent-runs.ts",
+    "tests/agent-runs.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "AGENTS.md",
+    "docs/engineering/tasks/PF-RUNS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUNS-01.md",
+    "docs/engineering/tasks/交付-PF-RUNS-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "PR1",
+      "statement": "flow runs 读取 docs/engineering/evidence/agent-runs.jsonl，默认按时间倒序（同时间保持文件顺序反转），支持 --task、--role、--limit；--limit 必须为正整数，非法值 exit 2 并给用法；台账缺失时返回空结果并 exit 0，stderr 说明未找到台账。"
+    },
+    {
+      "id": "PR2",
+      "statement": "坏行（非 JSON、缺 schemaVersion、字段类型不符）不导致崩溃，计入 invalid 并在 stderr 提示；有效记录按 AgentRunEntry 投影，不把坏行静默当有效。"
+    },
+    {
+      "id": "PR3",
+      "statement": "人读输出包含 runId、taskId、role、profile、model、executor、attempt、exitCode、failure（有则显示）；--json 输出 {schemaVersion:1,ok:true,path,total,invalid,records}，records 字段与 AgentRunEntry 一致；退出码 0/2。"
+    },
+    {
+      "id": "PR4",
+      "statement": "测试覆盖：无台账、正常读取、按 task/role 过滤、limit、坏行、非法 limit、--json 契约、CLI 退出码；先红后绿。"
+    },
+    {
+      "id": "PR5",
+      "statement": "README、docs/DESIGN、AGENTS 与 CLI help 同步；npm run check 全绿；未 commit/push。"
+    }
+  ],
+  "reviewer": "lead",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "src/core/run-log.ts"
+    },
+    {
+      "path": "src/commands/run.ts"
+    },
+    {
+      "path": "src/cli.ts"
+    }
+  ],
+  "doc_impact": {
+    "update": [
+      "README.md",
+      "docs/DESIGN.md",
+      "AGENTS.md"
+    ],
+    "note": "新增只读命令，需要同步命令表、设计说明与团队派单段。"
+  },
+  "experience": {
+    "note": "项目库 lesson suggest --tag=dispatch 无命中；通用库无命中。按现有 run-log/命令风格实现，保持只读、不引入依赖。"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "PF-RUNS-01-AUDIT",
+  "title": "独立审核 PF-RUNS-01 只读查询命令",
+  "role": "auditor",
+  "objective": "以只读方式独立审核 PF-RUNS-01 的交付：核对任务包判据 PR1–PR5、交付回执、实际 diff、测试与 CLI 行为，给出 ACCEPTED / CHANGES_REQUESTED / BLOCKED 结论。不得修改实现代码、不得补测试、不得改 builder 回执。",
+  "non_goals": [
+    "不实现或修复 flow runs",
+    "不改任务包、不改 builder 回执",
+    "不 commit/push",
+    "不把未验证项写成已通过"
+  ],
+  "read_only": true,
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-RUNS-01-AUDIT.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/kit/**",
+    "dsh-plugin/**"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "核对 PF-RUNS-01 任务包、任务书与交付回执：front matter 六字段完整；回执含变更文件、逐条判据结论、验证证据、未验证、自决记录、需要人工复核、本次发现；结论与证据一致，不以声明代替证据。"
+    },
+    {
+      "id": "A2",
+      "statement": "独立复跑 flow runs 的关键行为：无台账、正常读取、--task/--role/--limit 过滤、坏行、非法 limit、--json 契约；记录实际命令、退出码与关键输出。"
+    },
+    {
+      "id": "A3",
+      "statement": "核对测试是否先红后绿、是否覆盖 PR4 所列场景；独立跑 npm run check（或至少 typecheck + 相关测试 + 全量测试），记录结果。"
+    },
+    {
+      "id": "A4",
+      "statement": "核对 README、docs/DESIGN、AGENTS 与 CLI help 是否同步；核对 diff 未超出 allowed_paths，未 commit/push，未改 docs/kit。"
+    },
+    {
+      "id": "A5",
+      "statement": "检查实现是否只读：flow runs 不写台账、不写其他文件；坏行不会被静默当有效；缺失台账不会崩溃。"
+    },
+    {
+      "id": "A6",
+      "statement": "回执给出逐条判据的 PASS/FAIL/未验证，发现项带 ID、严重度 P0–P2、文件:行、事实、影响、建议；最终结论只能是 ACCEPTED / CHANGES_REQUESTED / BLOCKED。"
+    }
+  ],
+  "reviewer": "lead",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/PF-RUNS-01.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUNS-01.md"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUNS-01.md"
+    }
+  ],
+  "doc_impact": {
+    "note": "审核任务本身不改产品文档；审核发现若要求补文档，写入回执的发现与建议。"
+  },
+  "experience": {
+    "note": "项目库 lesson suggest --tag=dispatch 无命中；通用库无命中。按审核者规程只读取证，结论以可复跑命令与文件:行为依据。"
+  }
+}
