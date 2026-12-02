@@ -96,6 +96,17 @@ node src/cli.ts push --now --reason="理由" [--dry-run] -- origin main
 - 主会话即使被要求“你改一下”，也应改为派单；没有子会话能力时停下说明，请用户决定。
 - 任务拆分、派发对象、验收/审计结论要汇报给用户，不能只留在子会话里。
 
+## 多模型团队派单
+
+- **任务包 `role` 决定执行位**：`builder` / `ops` 可写；`auditor` / `reviewer` 只读。主会话不靠口头约定记角色，`dispatch` / `run` 会把它写进 prompt 和台账。
+- **先出 prompt，再决定是否真跑**：`flow dispatch --task=...` 只生成可粘贴的派单 prompt；确定要让执行器自己跑时再用 `flow run --task=...`。`run` 的 `--profile` 可省略，按 `models.json` 的 `roles[role]` 或同名 profile 解析。
+- **审核位独立**：`auditor` / `reviewer` 必须用只读执行器（如 codex `-s read-only`），由 `dispatch` 加载 `skills/project-flow-auditor/SKILL.md`（不是执行者规程），不得修改仓库；回执仍写 `docs/engineering/tasks/交付-<任务ID>.md`，正文按审计格式写，结论落在 `ACCEPTED` / `CHANGES_REQUESTED` / `BLOCKED`。只读位可让执行器加 `-o {receipt}`，把“最后一条消息”落成回执（模型不碰仓库）；因此审核 prompt 要求完整回执作为最后消息，不能只回摘要。实施者不能改审核结论；主会话只裁决。
+- **派单台账是证据**：每次真实尝试写 `docs/engineering/evidence/agent-runs.jsonl`（runId/taskId/role/reviewer/profile/model/executor/attempt/exitCode/failure/receiptPath）。审核角色据它判断“谁执行、谁审核、是否同一模型”；不要靠回忆。
+- **失败处理**：额度信号（429/限额等）才换下一个候选；登录/密钥问题立即停，先修登录；其它失败直接停。`run` 不主动探测额度，也不自动切回。
+- **权限边界**：执行器权限由 `models.json` 的命令决定，`run` 不额外提权、不自动 commit/push/gate。copilot 需先登录（`/login` 或 `GH_TOKEN`），未登录会按 auth 失败停下；不要把未登录的 copilot 当可用执行位。
+- **并行**：`run` 一次只跑一个任务；并行仍由主会话按文件不重叠手工编组，本项目不内置调度器/自动 DAG。
+- **DSH subagent**：用 `flow dispatch --out=<文件>` 生成 prompt，再交给 `subagent` 工具执行；回执仍统一写 `docs/engineering/tasks/交付-<任务ID>.md`，角色边界与角色规程不变。`agent-runs.jsonl` 只记 `flow run` 启动的外部执行器；subagent 的模型与会话信息写进回执或批次审查记录，不要伪造台账行。
+
 ## 经验回路
 
 0. **派单前强制查三源**：一条命令 `lesson suggest --include-kit`（操作者库 `$FLOW_HOME/experience/ledger.md` + 项目台账 + `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=operator|project|kit`，三源合并后仍受 `--limit` 约束，同分 operator → project → kit）。操作者库缺失不是错误（JSON `operator` 状态可见）；通用库未配置/目录/README 缺失时 stderr 警告 + JSON `kit` 状态，不能当“无命中”。检索结论写进任务包 `experience.note`，候选写 `experience.candidates`（通用 ID 用 `LESSON-GEN-xxx`，`hit` 标 `kit/06-通用经验`；操作者 ID 用 `OP-xxx`），未选写 `rejected` + 理由；三源都无命中也要在派单 prompt 写“操作者库无命中；项目库无命中；通用库无命中”。操作者收录默认写 `$FLOW_HOME/experience/ledger.md`（`OP-xxx`），并做脱敏扫描；项目经验用 `--to=project`。没有检索记录不派单（`experience` 的 candidates/rejected/added/note 任一非空即算有记录，判据统一在 `src/core/experience.ts` 的 `hasExperienceRecord`，`brief`/`check-return` 共用；`brief` 在派单前、`check-return` 在回执时对全空记录给 warning，不是 error；MCP `flow_brief` 把该 warning 放在第二个 content 块）。`check-return` 还会对 `## 本次发现` 非“无/无新增”且非六字段 `- 字段：值` 给 warning（提示 `lesson add` 会失败，不改 findings/退出码）。

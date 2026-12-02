@@ -10,7 +10,8 @@
     "flow": "dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "scripts": {
     "flow": "node src/cli.ts",

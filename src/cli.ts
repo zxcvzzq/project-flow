@@ -22,6 +22,13 @@ import {
   renderCheckReturn,
 } from './commands/check-return.ts';
 import { BriefInputError, generateBrief } from './commands/brief.ts';
+import { DispatchInputError, buildDispatchPrompt } from './commands/dispatch.ts';
+import {
+  RunInputError,
+  renderRunReport,
+  runTask,
+  serializeRunResult,
+} from './commands/run.ts';
 import { EvidenceError } from './core/score.ts';
 import {
   ScoreInputError,
@@ -171,6 +178,10 @@ const CHECK_RETURN_USAGE =
   '用法：flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--base=<ref>] [--json]';
 const BRIEF_USAGE =
   '用法：flow brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]';
+const DISPATCH_USAGE =
+  '用法：flow dispatch --task=<任务包.json> [--role-card=<角色卡.md>] [--executor=<名字>] [--out=<文件>] [--force]\n  把任务书 + 角色边界 + 角色规程拼成可直接交给 codex/mimo/copilot/人工的 prompt；审核角色加载审核者规程；不派单、不写回执。';
+const RUN_USAGE =
+  '用法：flow run --task=<任务包.json> [--profile=<模型组>] [--models=<文件>] [--dir=<目录>] [--role-card=<角色卡.md>] [--dry-run] [--json]\n  按任务包 role 选 profile（roles 映射或同名 profile；--profile 可覆盖），生成派单 prompt、调用执行器；额度失败换下一个候选，登录问题立即停。';
 const DOCTOR_USAGE =
   '用法：flow doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]';
 const SCORE_USAGE =
@@ -223,6 +234,8 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow index <目录> [--out=<输出文件>] [--write] [--check] [--exclude=<文件名或逗号分隔列表>]
   flow check-return --task=<任务包.json> --receipt=<交付记录.md> [--repo=<目录>] [--base=<ref>] [--json]
   flow brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
+  flow dispatch --task=<任务包.json> [--role-card=<角色卡.md>] [--executor=<名字>] [--out=<文件>] [--force]
+  flow run --task=<任务包.json> [--profile=<模型组>] [--models=<文件>] [--dir=<目录>] [--dry-run] [--json]
   flow doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]
   flow score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]
   flow lesson add --from=<交付记录.md> [--to=operator|project] [--allow-unsafe] [--ledger=<台账.md>] [--dir=<项目目录>]
@@ -277,6 +290,24 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             brief 与 check-return 共用同一解析器；旧 access.{read_only,allowed_paths,
             forbidden_paths} 与 review.{reviewer,level} 仍可读，但 stderr 会打印迁移警告。
             顶层与旧嵌套同时存在时顶层优先并打印冲突警告；新任务包请直接用顶层字段。
+  dispatch  把任务书、角色边界与角色规程拼成一段 prompt，
+            可直接粘给 codex / mimo / copilot / 人工执行者；只读，不派单、不起进程、不写回执。
+            prompt 内含：审核角色的只读边界、角色规程（审核位用审核者规程）、flow brief 生成的任务书、
+            回执六字段与判据 ID 清单、allowed/forbidden 边界、check-return 自检命令。
+            所有角色的回执路径统一为 docs/engineering/tasks/交付-<任务ID>.md；
+            角色只影响 prompt 边界与权限，不影响回执位置。
+            --out 写文件（已存在需 --force）。--executor 只是抬头标签，不做能力校验。
+  run       按任务包 role 选 profile、生成派单 prompt、调用执行器并失败降级。
+            --task 任务包；--profile 可省略，缺省用 models.json 的 roles[role]，
+            没有映射时用与角色同名的 profile；--models 默认 ./models.json；
+            --dir 执行器工作目录（默认当前目录）。
+            每次尝试写 quota.jsonl（失败原因）与 agent-runs.jsonl（谁在哪个任务上做了什么），
+            均在 <--dir>/docs/engineering/evidence/ 下。
+            逐个候选启动子进程（prompt 走 stdin 或显式 {prompt} 参数）；
+            输出命中额度模式 → 换下一个候选；命中登录/密钥模式 → 立即停并提示先修登录；
+            其它失败 → 停。最多尝试 retry.maxAttempts 个。
+            --dry-run 只打印将执行的命令与候选顺序，不起进程、不写台账。
+            不主动探测额度，也不自动切回：额度恢复后重跑同一命令即可。
   doctor    检查 .flow.json、启动包路径与版本、工程目录，可选校验索引漂移。
             --fix 只创建 docs/engineering/{tasks,evidence,ledger} 空目录；版本不一致只警告。
             --json 输出带 schemaVersion=1 的报告对象；退出 0（无 fail）/1（有 fail）/2（用法或读取错误）。
@@ -652,6 +683,145 @@ function runBrief(argv: string[]): number {
     console.error('修法：请把这段输出反馈给维护者；本次未修改已有文件。');
     return 2;
   }
+}
+
+function reportDispatchInputError(error: DispatchInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
+  console.error(`dispatch：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function runDispatch(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      task: { type: 'string' },
+      'role-card': { type: 'string' },
+      executor: { type: 'string' },
+      out: { type: 'string' },
+      force: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  const taskPath = values.task;
+  if (taskPath === undefined) fail('缺少 --task（任务包 JSON 路径）。', DISPATCH_USAGE);
+  if (taskPath === '') fail('--task 需要一个非空路径。', DISPATCH_USAGE);
+
+  const roleCardPath = values['role-card'];
+  if (roleCardPath === '') fail('--role-card 需要一个非空路径。', DISPATCH_USAGE);
+  const executor = values.executor;
+  if (executor === '') fail('--executor 需要一个非空名字。', DISPATCH_USAGE);
+  const outPath = values.out;
+  if (outPath === '') fail('--out 需要一个非空文件路径。', DISPATCH_USAGE);
+  if (values.force === true && outPath === undefined) {
+    fail('--force 只能配合 --out 使用：没有 --out 时不会写文件。', DISPATCH_USAGE);
+  }
+
+  try {
+    const result = buildDispatchPrompt({
+      taskPath,
+      ...(roleCardPath !== undefined ? { roleCardPath } : {}),
+      ...(executor !== undefined ? { executor } : {}),
+      ...(outPath !== undefined ? { outPath } : {}),
+      force: values.force === true,
+      cwd: process.cwd(),
+    });
+
+    for (const warning of result.warnings) console.error(warning);
+    if (result.outPath === undefined) {
+      process.stdout.write(result.prompt);
+    } else {
+      console.log(
+        `已写入 ${result.outPath}（派单 prompt · ${result.taskId} · ${result.executor}，${countTextLines(result.prompt)} 行）。`,
+      );
+    }
+    return 0;
+  } catch (error) {
+    if (error instanceof DispatchInputError) return reportDispatchInputError(error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError(
+        'internal',
+        message,
+        2,
+        '请把这段输出反馈给维护者；本次未修改已有文件。',
+      );
+    }
+    console.error(`dispatch：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；本次未修改已有文件。');
+    return 2;
+  }
+}
+
+function reportRunInputError(error: RunInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
+  console.error(`run：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function runRun(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      task: { type: 'string' },
+      profile: { type: 'string' },
+      models: { type: 'string' },
+      dir: { type: 'string' },
+      'role-card': { type: 'string' },
+      'dry-run': { type: 'boolean' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  const taskPath = values.task;
+  if (taskPath === undefined) fail('缺少 --task（任务包 JSON 路径）。', RUN_USAGE);
+  if (taskPath === '') fail('--task 需要一个非空路径。', RUN_USAGE);
+  const profile = values.profile;
+  if (profile === '') fail('--profile 需要一个非空名字。', RUN_USAGE);
+  for (const [flag, value] of [
+    ['--models', values.models],
+    ['--dir', values.dir],
+    ['--role-card', values['role-card']],
+  ] as const) {
+    if (value === '') fail(`${flag} 需要一个非空路径。`, RUN_USAGE);
+  }
+
+  let result;
+  try {
+    result = runTask({
+      taskPath,
+      ...(profile !== undefined ? { profile } : {}),
+      ...(values.models !== undefined ? { modelsPath: values.models } : {}),
+      dir: values.dir ?? '.',
+      ...(values['role-card'] !== undefined ? { roleCardPath: values['role-card'] } : {}),
+      dryRun: values['dry-run'] === true,
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof RunInputError) return reportRunInputError(error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError('internal', message, 2, '请把这段输出反馈给维护者；本次未启动执行器。');
+    }
+    console.error(`run：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；本次未启动执行器。');
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${serializeRunResult(result)}\n`);
+  } else {
+    process.stdout.write(renderRunReport(result, values.dir ?? '.', values['dry-run'] === true));
+  }
+  return result.ok ? 0 : 1;
 }
 
 const CONFIG_HINT =
@@ -2322,6 +2492,10 @@ function main(): number {
         return runCheckReturn(rest);
       case 'brief':
         return runBrief(rest);
+      case 'dispatch':
+        return runDispatch(rest);
+      case 'run':
+        return runRun(rest);
       case 'doctor':
         return runDoctor(rest);
       case 'score':
@@ -2434,6 +2608,8 @@ function main(): number {
                               ? AUTO_USAGE
                             : command === 'audit'
                               ? AUDIT_USAGE
+                              : command === 'run'
+                                ? RUN_USAGE
                               : command === 'doc'
                                 ? DOC_USAGE
                                 : USAGE;

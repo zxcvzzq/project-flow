@@ -299,6 +299,8 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 | `gate` | ✅ v0.1 | 门禁编排（不实现检查） | 0 / 1 / 2 |
 | `evidence` | ✅ v0.1 | 证据归位、登记 sha256 | 0 / 1 / 2 |
 | `doc` | ✅ 新增 v1 | 文档系统最小版：`init` 铺骨架；`check` 校验 9 项元数据、替代目标与本地链接（不查章节） | 0 / 1 / 2 |
+| `dispatch` | ✅ 新增 | 任务书 + 角色边界 + 执行者规程拼成可粘贴的派单 prompt | 0 / 2 |
+| `run` | ✅ 新增 | 按任务 `role` 选 profile 调用执行器；额度失败降级，写 quota/agent-runs 台账 | 0 / 1 / 2 |
 
 ### 5.1 `scaffold`（已实现）
 
@@ -483,6 +485,31 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 本仓库狗粮：`.doc-system.json` 纳管 6 篇（`docs/README.md`、`summaries/README.md`、`DESIGN.md`、`RUNBOOK.md`、`TECH-DEBT.md`、`design/协作模型-v1-2026-10-28.md`）；`gate.json` 的第二步 `doc-check` 跑 `node src/cli.ts doc check --json`（timeout 30000），失败即停语义不变。
 - `docs/engineering/` 与 `docs/kit/` 不纳入 v1 清单：前者由任务/回执的 CR 规则管，后者是启动包只读快照；`doc_impact` 只核对任务包声明，不改变纳管清单。
 - 不做：不实现 doc_type 章节检查、`generated` 三节、legacy LESSON 例外、不生成摘要、不新增 MCP 工具、不做与启动包检查器的一致性测试；`doc_impact` 闭环见 §5.3/§5.4/§6.2/§7（DOCSYS-02）。
+
+### 5.16 `dispatch`（新增：角色感知的派单 prompt）
+
+- 输入：`--task=<任务包.json>`、可选 `--role-card`、`--executor`（抬头标签）、`--out`（已存在需 `--force`）。只读：不派单、不起进程、不写回执；唯一写操作是 `--out`。
+- 角色：任务包 `role` 必填（`auditor` / `builder` / `reviewer` / `ops`）。`auditor`/`reviewer` 的 prompt 在角色规程前插入 `## 零、角色边界（优先于角色规程）`：独立审核者、不是实现者；本任务只读；与角色规程冲突以本节为准；结论必须是 `ACCEPTED` / `CHANGES_REQUESTED` / `BLOCKED` 并给可复核证据；不替主会话写 gate 结论、不改任务包。
+- 回执路径统一为 `docs/engineering/tasks/交付-<任务ID>.md`：角色只影响 prompt 边界与权限，不影响回执位置。`check-return` / `review` / `auto` / `handoff` 都按这一处路径读回执，避免审核角色写到 `review/` 后链路找不到。调用方必须把同一路径传给 `check-return --receipt`。
+- prompt 组成：抬头（执行器/任务 ID/任务包/回执/角色）→ 审核角色边界（仅审核角色）→ 角色规程（builder/ops 用 `skills/project-flow-builder/SKILL.md`；auditor/reviewer 用 `skills/project-flow-auditor/SKILL.md`；均去 front matter）→ `flow brief` 任务书 → 交付前硬性检查（front matter 六字段、判据 ID、变更文件、未验证、经验交付检查、自决/复核两节、check-return 自检）→ 边界（允许/禁止路径、只读、不 push/不 gate/不改任务包）→ 结束语。
+- 审核角色的 `read_only` 在 prompt 中强制为真；任务包没写 `allowed_paths` 且不是只读时仍给 warning（不阻断）。
+- 判据：同输入同输出；不写当前时间；`--out` 原子/冲突保护与 `brief` 一致；任务包坏、规程缺失、输出不可写 → 退出 2 并点名。
+- 不做：不自动检索经验、不判断任务该派给谁、不校验 `--executor` 是否真的可用、不拆任务、不启动调度器。
+
+### 5.17 `run`（新增：按角色派单并调用执行器）
+
+- 输入：`--task`（必填）、可选 `--profile`、`--models`（默认 `./models.json`）、`--dir`（执行器工作目录与台账根，默认当前目录）、`--role-card`、`--dry-run`、`--json`。
+- 角色到 profile：显式 `--profile` 优先；否则读 `models.json` 的 `roles[role]`；再否则用与 `role` 同名的 profile；都没有 → 退出 2，错误点名 role、已声明 roles 与 profiles。
+- 候选：`profiles.<profile>.prefer` 的顺序；最多尝试 `retry.maxAttempts` 个。每个候选用 `executors.<executor>.command` 拼 argv（占位符 `{dir}`/`{model}`/`{effort}`/`{prompt}`/`{receipt}`；prompt 默认 stdin，`promptVia=arg` 或显式 `{prompt}` 才进参数；`{receipt}` 解析为本次回执的绝对路径，命令用到但没有回执路径时退出 2）。
+- 失败分类：只看执行器输出（stdout + stderr + spawn error）。先匹配 `quotaPatterns` → `quota`，换下一个候选；再匹配 `authPatterns` → `auth`，立即停并提示先修登录；其余 → `other`，停。额度不主动探测，也不自动切回。
+- 台账（均在 `<--dir>/docs/engineering/evidence/`）：
+  - `quota.jsonl`：每次尝试一行，保留既有字段并增加 `runId/taskId/role/profile/receiptPath`；记录 `failure/signal/durationMs`。
+  - `agent-runs.jsonl`：每次尝试一行，`{schemaVersion:1, at, runId, taskId, role, reviewer?, profile, model, executor, attempt, exitCode, failure, signal, durationMs, receiptPath}`；同一 run 的多次尝试共享 `runId`。用于回答“谁在哪个任务上、用什么模型/执行器做了什么”，也是独立审计判断独立性的旁路证据。
+  - 台账写失败静默，不阻断派单；`--dry-run` 不启动进程、不写台账。
+- 结果：`ok` 表示至少一次非 dry-run 尝试成功；`exhausted` 表示全部候选失败；`authBlocked` 表示因登录问题停止。人类输出列候选顺序、失败原因与回执路径；`--json` 单对象（`schemaVersion:1` + `RunResult`）。
+- 退出码：0 成功 / 1 全部候选失败或登录阻断 / 2 用法、任务包、models 配置、profile 解析错误。
+- 安全边界：执行器权限由 models.json 的命令决定；审核角色应使用只读命令（如 codex `-s read-only`），并配 `-o {receipt}` 让 CLI 在宿主侧把最后消息写进回执，模型本身不改仓库；审核 prompt 的结束语要求“完整回执作为最后一条消息”，否则 `-o` 只会拿到三句摘要。`run` 不自动 commit/push/gate，不修改任务包，不替执行者写回执。
+- 不做：不做常驻调度器/自动 DAG、不做文件锁或并行安全调度、不做主动额度探测、不自动切回、不校验回执内容（另由 `check-return` 做）。
 
 ---
 
@@ -982,6 +1009,7 @@ verified_against: 3a07dbe
 | 2026-10-29 | v0.33 | scaffold 在目标项目追加幂等 managed `.gitignore` 块（只含 `docs/engineering/evidence/gate-latest.json`、`runs.jsonl`；无文件新建、有内容只补缺失项、两条都在不改、连续两次幂等、`--force` 也不覆盖，append-only）；返回新增 `appended`，人类输出在追加时打印“追加 .gitignore（managed 块）”（新建仍由“新建 .gitignore”覆盖、幂等无追加行）；生成的工程 README 增加“派单前 / 收口”三条提示（先提交 baseline 再 `--base`、复核包放忽略目录或仓库外、不靠删除 gate 产物凑干净工作区）；498 条测试 |
 | 2026-11-01 | v0.34 | 文档系统最小版（DOCSYS-01）：新增 `flow doc init`（幂等创建 `docs/README.md`、`docs/summaries/README.md`、`docs/design/` 与 `docs/.doc-system.json`；已存在跳过、不覆盖、不扫描已有文档）与 `flow doc check`（配置缺失/非法/空清单 → 2；9 项元数据、枚举/日期、active current-state/contract 的 `verified_against`、deprecated `replaced_by`、本地 Markdown 链接 → error；**不查章节**、不查 generated 三节、不做 legacy LESSON 例外）；`--json` 为 `{schemaVersion,ok,docsDir,checked,errors}`，退出 0/1/2；本仓库 6 篇狗粮文档接入，`gate.json` 增加 `doc-check` 步骤（timeout 30000）；38 条 doc-system 测试 |
 | 2026-11-01 | v0.35 | 文档影响闭环（DOCSYS-02）：任务包新增可选 `doc_impact`（`update` 仓库相对路径数组 / `note` 说明，至少一个；空/类型错/绝对路径/`..` 段 → 解析 exit 2，旧任务包行为不变）；`brief` 固定渲染 `## 文档影响`（未声明写“未声明”并 stderr 提醒，同输入逐字一致）；`check-return` 新增 DOC-01（`doc_impact.update` 必须出现在回执 `## 变更文件`，posix 归一化精确比较，缺失逐条 error 并点名、退出 1；note-only 无 finding；未声明只 warning），现有 CR 规则与 `--json` 契约不变；解析/校验只在 `src/core/task-package.ts` 一处，两个入口共用；测试覆盖合法/空/坏类型/绝对路径/`..`、渲染与缺省 warning、DOC-01 正反例/note-only/旧任务包 |
+| 2026-12-02 | v0.36 | 团队化派单：新增 `flow dispatch`（角色感知 prompt；auditor/reviewer 前置只读边界并加载 `skills/project-flow-auditor/SKILL.md`，builder/ops 加载 `skills/project-flow-builder/SKILL.md`；所有角色回执统一写 `docs/engineering/tasks/交付-<任务ID>.md`）与 `flow run`（`--profile` 可省略，按 `models.json` 的 `roles[role]` 或同名 profile 解析；每次尝试写 `quota.jsonl` 与 `agent-runs.jsonl`，记录 runId/taskId/role/reviewer/profile/model/executor/attempt/failure/receiptPath）；`models.json` 新增可选 `roles` 映射、`codex-ro`/`copilot` 执行器与 `{receipt}` 占位符（只读审核位用 `-o {receipt}` 落回执，要求完整回执作为最后消息）；审核角色不得改仓库，实施者不得自批 |
 
 ---
 

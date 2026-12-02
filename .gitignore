@@ -5,3 +5,5 @@ docs/engineering/evidence/gate-latest.json
 .scratch/
 .backups/
 docs/engineering/evidence/runs.jsonl
+# 本机模型/执行器配置（含绝对路径），照 models.example.json 复制
+models.json
