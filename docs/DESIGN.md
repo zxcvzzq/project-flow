@@ -97,6 +97,7 @@ DSH 插件（交付形态，未开始）
 | `src/commands/gate.ts` | 配置执行、失败即停、报告与运行台账绑定 |
 | `src/commands/evidence.ts` | add/list/verify、sha256、索引原子写、覆盖回滚 |
 | `src/commands/run-log.ts` | 运行台账 IO：追加、读取、裁剪 |
+| `src/commands/agent-runs.ts` | 派单台账只读查询：解析/投影、坏行计数、过滤、倒序、人读渲染 |
 | `src/commands/auto.ts` | 状态机：config/task/brief/receipt/check-return/gate/evidence/handoff |
 | `src/core/audit.ts` | 清单条目、187 条计划、证据校验、任务书 |
 | `src/commands/audit.ts` | init/brief/check/score 的 IO 与编排 |
@@ -301,6 +302,7 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 | `doc` | ✅ 新增 v1 | 文档系统最小版：`init` 铺骨架；`check` 校验 9 项元数据、替代目标与本地链接（不查章节） | 0 / 1 / 2 |
 | `dispatch` | ✅ 新增 | 任务书 + 角色边界 + 执行者规程拼成可粘贴的派单 prompt | 0 / 2 |
 | `run` | ✅ 新增 | 按任务 `role` 选 profile 调用执行器；额度失败降级，写 quota/agent-runs 台账 | 0 / 1 / 2 |
+| `runs` | ✅ 新增 | 只读查询派单台账 `agent-runs.jsonl`：过滤、坏行计数、人读/JSON | 0 / 2 |
 
 ### 5.1 `scaffold`（已实现）
 
@@ -510,6 +512,16 @@ argv → parseArgs → 命令表 → loadConfig(.flow.json) → execute(core)
 - 退出码：0 成功 / 1 全部候选失败或登录阻断 / 2 用法、任务包、models 配置、profile 解析错误。
 - 安全边界：执行器权限由 models.json 的命令决定；审核角色应使用只读命令（如 codex `-s read-only`），并配 `-o {receipt}` 让 CLI 在宿主侧把最后消息写进回执，模型本身不改仓库；审核 prompt 的结束语要求“完整回执作为最后一条消息”，否则 `-o` 只会拿到三句摘要。`run` 不自动 commit/push/gate，不修改任务包，不替执行者写回执。
 - 不做：不做常驻调度器/自动 DAG、不做文件锁或并行安全调度、不做主动额度探测、不自动切回、不校验回执内容（另由 `check-return` 做）。
+
+### 5.18 `runs`（新增：只读查询派单台账）
+
+- 输入：可选 `--task=<任务ID>`、`--role=<角色>`、`--limit=<正整数>`（默认 20）、`--dir=<项目目录>`（默认当前目录）、`--json`。`--task` / `--role` 为空值、`--limit` 非正整数 → 退出 2 并给 `flow runs` 用法。
+- 读取：`<--dir>/docs/engineering/evidence/agent-runs.jsonl`（路径复用 `AGENT_RUN_LOG_RELATIVE`）。台账不存在时返回空结果、退出 0，stderr 说明“未找到派单台账”并给路径；目录不存在或不可读 → 退出 2。空行跳过；非 JSON、缺 `schemaVersion`、字段类型不符计入 `invalid` 并在 stderr 提示，不阻断有效记录。
+- 投影：有效行只保留 `AgentRunEntry` 字段（`schemaVersion/at/runId/taskId/role/reviewer?/profile/model/executor/attempt/exitCode/failure/signal/durationMs/receiptPath`），额外字段丢弃；`reviewer` 仅在存在时带出。不把坏行静默当有效。
+- 排序与过滤：先按 `at` 降序；同一 `at` 保持文件顺序反转。`--task` / `--role` 精确匹配、可组合；未命中同样退出 0。
+- 输出：人读每行含 `runId/taskId/role/profile/model/executor/attempt/exitCode`，`failure` 非 `none` 与 `reviewer` 存在时一并显示；超过 `--limit` 时提示“另有 N 条”。`--json` 为单对象 `{schemaVersion:1,ok:true,path,total,invalid,records}`：`total` 是过滤后命中数（截断前），`records` 是截断后的投影。
+- 退出码：0（读到或空结果）/ 2（用法、目录或读取错误）。
+- 不做：不写台账、不启动执行器、不改任务包、不做跨项目聚合、不改 `agent-runs.jsonl` 字段定义。
 
 ---
 
@@ -1009,6 +1021,7 @@ verified_against: 3a07dbe
 | 2026-10-29 | v0.33 | scaffold 在目标项目追加幂等 managed `.gitignore` 块（只含 `docs/engineering/evidence/gate-latest.json`、`runs.jsonl`；无文件新建、有内容只补缺失项、两条都在不改、连续两次幂等、`--force` 也不覆盖，append-only）；返回新增 `appended`，人类输出在追加时打印“追加 .gitignore（managed 块）”（新建仍由“新建 .gitignore”覆盖、幂等无追加行）；生成的工程 README 增加“派单前 / 收口”三条提示（先提交 baseline 再 `--base`、复核包放忽略目录或仓库外、不靠删除 gate 产物凑干净工作区）；498 条测试 |
 | 2026-11-01 | v0.34 | 文档系统最小版（DOCSYS-01）：新增 `flow doc init`（幂等创建 `docs/README.md`、`docs/summaries/README.md`、`docs/design/` 与 `docs/.doc-system.json`；已存在跳过、不覆盖、不扫描已有文档）与 `flow doc check`（配置缺失/非法/空清单 → 2；9 项元数据、枚举/日期、active current-state/contract 的 `verified_against`、deprecated `replaced_by`、本地 Markdown 链接 → error；**不查章节**、不查 generated 三节、不做 legacy LESSON 例外）；`--json` 为 `{schemaVersion,ok,docsDir,checked,errors}`，退出 0/1/2；本仓库 6 篇狗粮文档接入，`gate.json` 增加 `doc-check` 步骤（timeout 30000）；38 条 doc-system 测试 |
 | 2026-11-01 | v0.35 | 文档影响闭环（DOCSYS-02）：任务包新增可选 `doc_impact`（`update` 仓库相对路径数组 / `note` 说明，至少一个；空/类型错/绝对路径/`..` 段 → 解析 exit 2，旧任务包行为不变）；`brief` 固定渲染 `## 文档影响`（未声明写“未声明”并 stderr 提醒，同输入逐字一致）；`check-return` 新增 DOC-01（`doc_impact.update` 必须出现在回执 `## 变更文件`，posix 归一化精确比较，缺失逐条 error 并点名、退出 1；note-only 无 finding；未声明只 warning），现有 CR 规则与 `--json` 契约不变；解析/校验只在 `src/core/task-package.ts` 一处，两个入口共用；测试覆盖合法/空/坏类型/绝对路径/`..`、渲染与缺省 warning、DOC-01 正反例/note-only/旧任务包 |
+| 2026-12-02 | v0.37 | 新增只读 `flow runs`：查询 `docs/engineering/evidence/agent-runs.jsonl`，默认按 `at` 倒序（同一时间反转文件顺序）、`--limit` 默认 20，`--task`/`--role` 精确过滤；台账缺失按空结果 exit 0，坏行（非 JSON/缺 schemaVersion/字段类型不符）计入 `invalid` 并 stderr 提示、不阻断；有效行按 `AgentRunEntry` 投影；`--json` 为 `{schemaVersion:1,ok:true,path,total,invalid,records}`，退出 0/2；不写台账、不启动执行器、不改字段定义 |
 | 2026-12-02 | v0.36 | 团队化派单：新增 `flow dispatch`（角色感知 prompt；auditor/reviewer 前置只读边界并加载 `skills/project-flow-auditor/SKILL.md`，builder/ops 加载 `skills/project-flow-builder/SKILL.md`；所有角色回执统一写 `docs/engineering/tasks/交付-<任务ID>.md`）与 `flow run`（`--profile` 可省略，按 `models.json` 的 `roles[role]` 或同名 profile 解析；每次尝试写 `quota.jsonl` 与 `agent-runs.jsonl`，记录 runId/taskId/role/reviewer/profile/model/executor/attempt/failure/receiptPath）；`models.json` 新增可选 `roles` 映射、`codex-ro`/`copilot` 执行器与 `{receipt}` 占位符（只读审核位用 `-o {receipt}` 落回执，要求完整回执作为最后消息）；审核角色不得改仓库，实施者不得自批 |
 
 ---
@@ -1036,13 +1049,13 @@ verified_against: 3a07dbe
 
 ### 17.3 RV-15 JSON 输出/错误契约（v1，已冻结）
 
-**适用范围**：所有声明了 `--json` 的命令（check-return、doctor、score、lesson list/suggest、handoff、gate、evidence add/list、version）。`scaffold/index/brief/lesson add/promote` 暂未声明 `--json`；传了会按未知参数走 `usage` 错误信封（exit 2）。
+**适用范围**：所有声明了 `--json` 的命令（check-return、doctor、score、lesson list/suggest、handoff、gate、evidence add/list、runs、version）。`scaffold/index/brief/lesson add/promote` 暂未声明 `--json`；传了会按未知参数走 `usage` 错误信封（exit 2）。
 
 **成功**：stdout 恰好一个 JSON 对象，顶层 `schemaVersion: 1`。
 
 | 形态 | 命令 | 形状 |
 |---|---|---|
-| 对象型 | check-return / doctor / score / handoff / gate | 原字段 + `schemaVersion:1` |
+| 对象型 | check-return / doctor / score / handoff / gate / runs | 原字段 + `schemaVersion:1` |
 | 数组型 | lesson list、evidence list | `{schemaVersion:1, entries:[...]}` |
 | 单条型 | evidence add | `{schemaVersion:1, entry:{...}}` |
 | 检索型 | lesson suggest | `{schemaVersion:1, entries:[...], limit}`；`--include-kit` 时追加 `includeKit/kit/warnings`，entries 可带 `source` |
@@ -1059,6 +1072,7 @@ verified_against: 3a07dbe
 
 - v1 增量字段：`runId`（8 位十六进制）只加在错误信封与 `gate` 报告；旧客户端可忽略。
 - `flow log --json` 为 `{schemaVersion:1,entries:[...],total,truncated,invalid}`；`--stats` 为 `{schemaVersion:1,stats:[...],total,invalid}`。
+- `flow runs --json` 为 `{schemaVersion:1,ok:true,path,total,invalid,records}`；`total` 是过滤后命中数（截断前），`records` 是 `--limit` 截断后的 `AgentRunEntry` 投影。
 
 `code`：`usage` / `input` / `config` / `evidence` / `conflict` / `internal`；`hint`/`path` 无值不输出。
 

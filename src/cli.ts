@@ -29,6 +29,15 @@ import {
   runTask,
   serializeRunResult,
 } from './commands/run.ts';
+import {
+  AgentRunsInputError,
+  DEFAULT_AGENT_RUNS_LIMIT,
+  filterAgentRunRecords,
+  orderAgentRunRecordsNewestFirst,
+  readAgentRunRecords,
+  renderAgentRunLine,
+  takeAgentRunRecords,
+} from './commands/agent-runs.ts';
 import { EvidenceError } from './core/score.ts';
 import {
   ScoreInputError,
@@ -182,6 +191,8 @@ const DISPATCH_USAGE =
   '用法：flow dispatch --task=<任务包.json> [--role-card=<角色卡.md>] [--executor=<名字>] [--out=<文件>] [--force]\n  把任务书 + 角色边界 + 角色规程拼成可直接交给 codex/mimo/copilot/人工的 prompt；审核角色加载审核者规程；不派单、不写回执。';
 const RUN_USAGE =
   '用法：flow run --task=<任务包.json> [--profile=<模型组>] [--models=<文件>] [--dir=<目录>] [--role-card=<角色卡.md>] [--dry-run] [--json]\n  按任务包 role 选 profile（roles 映射或同名 profile；--profile 可覆盖），生成派单 prompt、调用执行器；额度失败换下一个候选，登录问题立即停。';
+const RUNS_USAGE =
+  '用法：flow runs [--dir=<项目目录>] [--task=<任务ID>] [--role=<角色>] [--limit=20] [--json]\n  只读查询 docs/engineering/evidence/agent-runs.jsonl；默认按 at 倒序（同一时间按文件顺序反转），最多 20 条；--task/--role 精确过滤。台账缺失按空结果 exit 0，坏行计入 invalid 并提示，不阻断。';
 const DOCTOR_USAGE =
   '用法：flow doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]';
 const SCORE_USAGE =
@@ -236,6 +247,7 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
   flow brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
   flow dispatch --task=<任务包.json> [--role-card=<角色卡.md>] [--executor=<名字>] [--out=<文件>] [--force]
   flow run --task=<任务包.json> [--profile=<模型组>] [--models=<文件>] [--dir=<目录>] [--dry-run] [--json]
+  flow runs [--dir=<项目目录>] [--task=<任务ID>] [--role=<角色>] [--limit=20] [--json]
   flow doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]
   flow score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]
   flow lesson add --from=<交付记录.md> [--to=operator|project] [--allow-unsafe] [--ledger=<台账.md>] [--dir=<项目目录>]
@@ -308,6 +320,16 @@ const USAGE = `project-flow ${VERSION} — 把启动包规则落到项目里的�
             其它失败 → 停。最多尝试 retry.maxAttempts 个。
             --dry-run 只打印将执行的命令与候选顺序，不起进程、不写台账。
             不主动探测额度，也不自动切回：额度恢复后重跑同一命令即可。
+  runs      只读查询派单台账 docs/engineering/evidence/agent-runs.jsonl，供主会话/auditor
+            判断谁执行、谁审核、是否同一模型；不写台账、不启动执行器、不改任务包。
+            默认按 at 倒序（同一时间反转文件顺序），--limit 默认 20（正整数）；
+            --task/--role 精确过滤；台账缺失按空结果 exit 0 并在 stderr 说明；
+            非 JSON/缺 schemaVersion/字段类型不符计入 invalid，stderr 提示但不阻断。
+            人读每行含 runId/taskId/role/profile/model/executor/attempt/exitCode，
+            failure 非 none 与 reviewer 存在时一并显示。
+            --json 输出 {schemaVersion:1,ok:true,path,total,invalid,records}：
+            total 是过滤后命中数（截断前），records 是截断后的 AgentRunEntry 投影。
+            退出 0（读到/空结果）/2（用法或读取错误）。
   doctor    检查 .flow.json、启动包路径与版本、工程目录，可选校验索引漂移。
             --fix 只创建 docs/engineering/{tasks,evidence,ledger} 空目录；版本不一致只警告。
             --json 输出带 schemaVersion=1 的报告对象；退出 0（无 fail）/1（有 fail）/2（用法或读取错误）。
@@ -822,6 +844,90 @@ function runRun(argv: string[]): number {
     process.stdout.write(renderRunReport(result, values.dir ?? '.', values['dry-run'] === true));
   }
   return result.ok ? 0 : 1;
+}
+
+function reportRunsInputError(error: AgentRunsInputError | RunLogInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
+  console.error(`runs：${error.message}`);
+  if (error.path !== undefined) console.error(`路径：${error.path}`);
+  console.error(`修法：${error.hint}`);
+  return 2;
+}
+
+function runRuns(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string' },
+      task: { type: 'string' },
+      role: { type: 'string' },
+      limit: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  if (values.dir === '') fail('--dir 需要一个非空目录路径。', RUNS_USAGE);
+  if (values.task === '') fail('--task 需要一个非空任务 ID。', RUNS_USAGE);
+  if (values.role === '') fail('--role 需要一个非空角色。', RUNS_USAGE);
+  if (values.limit === '') fail('--limit 需要一个正整数。', RUNS_USAGE);
+  const limit =
+    values.limit === undefined ? DEFAULT_AGENT_RUNS_LIMIT : parseCount(values.limit, '--limit', RUNS_USAGE);
+
+  let result: ReturnType<typeof readAgentRunRecords>;
+  try {
+    const projectDir = resolveLogProjectDir(process.cwd(), values.dir);
+    result = readAgentRunRecords(projectDir);
+  } catch (error) {
+    if (error instanceof AgentRunsInputError || error instanceof RunLogInputError) {
+      return reportRunsInputError(error);
+    }
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError('internal', message, 2, '请把这段输出反馈给维护者；本次未写台账。');
+    }
+    console.error(`runs：内部错误：${message}`);
+    console.error('修法：请把这段输出反馈给维护者；本次未写台账。');
+    return 2;
+  }
+
+  if (!result.exists) {
+    console.error(`未找到派单台账：${result.path}（先跑 flow run 生成台账，或检查 --dir）。`);
+  } else if (result.invalid > 0) {
+    console.error(`警告：派单台账有 ${result.invalid} 行无法解析，已跳过。`);
+  }
+
+  const filtered = filterAgentRunRecords(result.records, {
+    ...(values.task !== undefined ? { taskId: values.task } : {}),
+    ...(values.role !== undefined ? { role: values.role } : {}),
+  });
+  const ordered = orderAgentRunRecordsNewestFirst(filtered);
+  const records = takeAgentRunRecords(ordered, limit);
+
+  if (values.json === true) {
+    process.stdout.write(
+      `${JSON.stringify(
+        withSchema({
+          ok: true,
+          path: result.path,
+          total: filtered.length,
+          invalid: result.invalid,
+          records,
+        }),
+      )}\n`,
+    );
+    return 0;
+  }
+
+  if (records.length === 0) {
+    console.log('派单台账为空或没有匹配记录');
+  } else {
+    for (const record of records) console.log(renderAgentRunLine(record));
+    if (records.length < filtered.length) {
+      console.log(`另有 ${filtered.length - records.length} 条；加大 --limit 查看。`);
+    }
+  }
+  return 0;
 }
 
 const CONFIG_HINT =
@@ -2496,6 +2602,8 @@ function main(): number {
         return runDispatch(rest);
       case 'run':
         return runRun(rest);
+      case 'runs':
+        return runRuns(rest);
       case 'doctor':
         return runDoctor(rest);
       case 'score':
@@ -2610,6 +2718,8 @@ function main(): number {
                               ? AUDIT_USAGE
                               : command === 'run'
                                 ? RUN_USAGE
+                              : command === 'runs'
+                                ? RUNS_USAGE
                               : command === 'doc'
                                 ? DOC_USAGE
                                 : USAGE;

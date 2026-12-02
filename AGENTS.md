@@ -101,7 +101,7 @@ node src/cli.ts push --now --reason="理由" [--dry-run] -- origin main
 - **任务包 `role` 决定执行位**：`builder` / `ops` 可写；`auditor` / `reviewer` 只读。主会话不靠口头约定记角色，`dispatch` / `run` 会把它写进 prompt 和台账。
 - **先出 prompt，再决定是否真跑**：`flow dispatch --task=...` 只生成可粘贴的派单 prompt；确定要让执行器自己跑时再用 `flow run --task=...`。`run` 的 `--profile` 可省略，按 `models.json` 的 `roles[role]` 或同名 profile 解析。
 - **审核位独立**：`auditor` / `reviewer` 必须用只读执行器（如 codex `-s read-only`），由 `dispatch` 加载 `skills/project-flow-auditor/SKILL.md`（不是执行者规程），不得修改仓库；回执仍写 `docs/engineering/tasks/交付-<任务ID>.md`，正文按审计格式写，结论落在 `ACCEPTED` / `CHANGES_REQUESTED` / `BLOCKED`。只读位可让执行器加 `-o {receipt}`，把“最后一条消息”落成回执（模型不碰仓库）；因此审核 prompt 要求完整回执作为最后消息，不能只回摘要。实施者不能改审核结论；主会话只裁决。
-- **派单台账是证据**：每次真实尝试写 `docs/engineering/evidence/agent-runs.jsonl`（runId/taskId/role/reviewer/profile/model/executor/attempt/exitCode/failure/receiptPath）。审核角色据它判断“谁执行、谁审核、是否同一模型”；不要靠回忆。
+- **派单台账是证据**：每次真实尝试写 `docs/engineering/evidence/agent-runs.jsonl`（runId/taskId/role/reviewer/profile/model/executor/attempt/exitCode/failure/receiptPath）。审核角色据它判断“谁执行、谁审核、是否同一模型”；不要靠回忆。日常用 `flow runs --task=<ID> --role=<角色> --json` 只读查询（台账缺失按空结果 exit 0、坏行计入 `invalid` 并提示），不要手工翻 JSONL，也不要伪造台账行。
 - **失败处理**：额度信号（429/限额等）才换下一个候选；登录/密钥问题立即停，先修登录；其它失败直接停。`run` 不主动探测额度，也不自动切回。
 - **权限边界**：执行器权限由 `models.json` 的命令决定，`run` 不额外提权、不自动 commit/push/gate。copilot 需先登录（`/login` 或 `GH_TOKEN`），未登录会按 auth 失败停下；不要把未登录的 copilot 当可用执行位。
 - **并行**：`run` 一次只跑一个任务；并行仍由主会话按文件不重叠手工编组，本项目不内置调度器/自动 DAG。
@@ -144,6 +144,7 @@ npm run check
 node src/cli.ts auto status --json
 node src/cli.ts auto next --json
 node src/cli.ts review --tasks=<ID[,ID]> --json   # 变更批次复核包（只读；建议下一步留白）
+node src/cli.ts runs --task=<ID> --json  # 只读查询派单台账（默认倒序 20 条；坏行计入 invalid）
 node src/cli.ts guard status --json      # 推送默认护栏状态
 node src/cli.ts push --dry-run --review=.scratch/复核包.md   # 只校验推送前置，不推送
 node src/cli.ts auto next --json --yes   # 仅当已确认要跑 gate

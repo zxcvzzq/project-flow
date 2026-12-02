@@ -51,6 +51,10 @@ node src/cli.ts dispatch --task=<任务包.json> [--role-card=<角色卡.md>] [-
 # 不主动探测额度、也不自动切回：额度恢复后重跑同一命令即可。--dry-run 只列命令、不起进程。
 node src/cli.ts run --task=<任务包.json> [--profile=<模型组>] [--models=<文件>] [--dir=<目录>] [--dry-run] [--json]
 
+# 只读查询派单台账：谁执行、谁审核、是否同一模型（默认倒序 20 条；--task/--role 过滤）
+# 台账缺失按空结果 exit 0；坏行计入 invalid 并提示，不阻断。不写台账、不起进程。
+node src/cli.ts runs [--dir=<项目目录>] [--task=<任务ID>] [--role=<角色>] [--limit=20] [--json]
+
 # 审计自动化（依据启动包审计清单与质量标准）
 node src/cli.ts audit init --dir=<项目目录> [--scope=<范围>] [--force] [--json]
 node src/cli.ts audit brief --dimension=G [--out=<文件>] [--force] [--json]
@@ -116,7 +120,7 @@ node src/cli.ts evidence list [--dir=<项目目录>] [--json]
 
 ## 状态
 
-- ✅ 十九个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（操作者 home + 三源检索、脱敏、列表来源过滤、OP 晋级）、`handoff`、`review`（变更批次复核包）、`guard`（默认推送护栏 pre-push 的安装/检查）、`push`（干净工作区 + gate 适用 + 复核包/`--now` 留痕，令牌与运行台账）、`gate`（报告绑定 HEAD + 运行台账；`--dry-run` 只预览不执行）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）、`doc`（文档系统 v1：`doc init` / `doc check`；9 项元数据、`deprecated` 替代、本地 Markdown 链接；**不查章节**，完整规则仍以启动包检查器为准）、`dispatch`（任务书 + 角色边界 + 角色规程拼成派单 prompt；审核角色用审核者规程）、`run`（按任务包 role 选 profile 派单，额度失败自动降级，写 quota 与 agent-runs 两条台账）（全量测试通过 `npm run check`）
+- ✅ 二十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（操作者 home + 三源检索、脱敏、列表来源过滤、OP 晋级）、`handoff`、`review`（变更批次复核包）、`guard`（默认推送护栏 pre-push 的安装/检查）、`push`（干净工作区 + gate 适用 + 复核包/`--now` 留痕，令牌与运行台账）、`gate`（报告绑定 HEAD + 运行台账；`--dry-run` 只预览不执行）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）、`doc`（文档系统 v1：`doc init` / `doc check`；9 项元数据、`deprecated` 替代、本地 Markdown 链接；**不查章节**，完整规则仍以启动包检查器为准）、`dispatch`（任务书 + 角色边界 + 角色规程拼成派单 prompt；审核角色用审核者规程）、`run`（按任务包 role 选 profile 派单，额度失败自动降级，写 quota 与 agent-runs 两条台账）、`runs`（只读查询 agent-runs 派单台账：按任务/角色过滤、坏行计数、人读与 `--json` 输出，不写台账）（全量测试通过 `npm run check`）
 - ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
 - ✅ P0-b `check-return` v0.1：10 条 CR 形式检查（CR-11 本次发现、CR-12 实际 diff）+ DOC-01 文档影响；任务包缺 `experience.candidates`/`note` / `doc_impact` 时 stderr 追加检索记录/文档影响 warning；`## 本次发现` 非“无/无新增”且不是六字段 `- 字段：值` 时 stderr 追加格式 warning（提示 `lesson add` 会失败）；回执缺 `## 自决记录` / `## 需要人工复核` 或该节为空时 stderr 追加 warning（写“无/无新增”算已回答）；四类 warning 都不是 error、findings/summary/退出码不变，旧回执继续可用；CR-03/CR-10 留人抽样
 - ✅ 文档影响闭环（DOCSYS-02）：任务包新增可选 `doc_impact`，形状 `{update?: string[], note?: string}`——`update` 条目必须是非空仓库相对路径（拒绝绝对路径与 `..` 段），`note` 非空字符串，两者至少一个；字段存在但为空/类型错 → 任务包解析退出 2，未写该字段的旧任务包行为不变。`brief` 固定渲染 `## 文档影响`（update 逐条列出、note 显示为说明；未声明写“未声明”并在 stderr 提醒，退出码不变、同输入逐字一致）。`check-return` 新增 DOC-01：`doc_impact.update` 的每个路径必须出现在回执 `## 变更文件`（posix 归一化后精确比较），缺失逐条 error 并点名路径、退出 1；note-only 不产生 finding；未声明 `doc_impact` 只给 stderr warning（不改 findings/summary/退出码），现有 CR 规则不变。解析/类型校验只在 `src/core/task-package.ts` 一处，`brief` 与 `check-return` 共用同一结果；**不查章节、不做 handoff 汇总、不新增 MCP 工具**
