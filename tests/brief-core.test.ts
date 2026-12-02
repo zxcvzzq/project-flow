@@ -34,20 +34,20 @@ function expectParseError(taskOrText: Record<string, unknown> | string, pattern:
 }
 
 const FIXED_SECTIONS = [
-  '基本信息',
-  '目标与非目标',
-  '工作项',
-  '验收判据',
-  '施工自检',
-  '经验',
-  '文档影响',
-  '红线自检',
-  '输出 schema',
-  '验证计划',
-  '交付方式',
+  'Basic info',
+  'Goals and non-goals',
+  'Work items',
+  'Acceptance criteria',
+  'Pre-work self-check',
+  'Experience',
+  'Document impact',
+  'Red lines',
+  'Output schema',
+  'Verification plan',
+  'Delivery',
 ] as const;
 
-test('B0 parse：合法任务包解析出必填与可选字段', () => {
+test('B0 parse: a valid task package yields required and optional fields', () => {
   const task = parseValid();
 
   assert.equal(task.id, 'P0C-02');
@@ -74,29 +74,29 @@ test('B0 parse：合法任务包解析出必填与可选字段', () => {
   assert.equal(task.planVersion, 1);
 });
 
-test('B0 render：front matter 与 11 个固定节按顺序出现', () => {
+test('B0 render: front matter and the 11 fixed sections appear in order', () => {
   const output = renderBrief(parseValid());
 
-  assert.match(output, /^---\ntitle: 任务单 · P0C-02\ndoc_type: task\nstatus: READY\n/);
-  assert.match(output, /^owner: 待分配$/m);
+  assert.match(output, /^---\ntitle: Task book · P0C-02\ndoc_type: task\nstatus: READY\n/);
+  assert.match(output, /^owner: unassigned$/m);
   assert.match(output, /^reviewer: 主会话$/m);
   assert.match(output, /^verified_against: f807d5d$/m);
   assert.match(output, /^risk: L2$/m);
-  assert.match(output, /^# 任务单 · P0C-02 brief 任务书生成$/m);
-  assert.match(output, /角色：builder/);
-  assert.match(output, /仓库：\/repo\/project-flow/);
-  assert.match(output, /禁止路径：package\.json、src\/commands\/scaffold\.ts/);
+  assert.match(output, /^# Task book · P0C-02 brief 任务书生成$/m);
+  assert.match(output, /- Role: builder/);
+  assert.match(output, /- Repository: \/repo\/project-flow/);
+  assert.match(output, /- Forbidden paths: package\.json, src\/commands\/scaffold\.ts/);
 
   let previous = -1;
   for (const section of FIXED_SECTIONS) {
     const index = output.indexOf(`## ${section}`);
-    assert.ok(index > previous, `节「${section}」应存在且顺序正确`);
+    assert.ok(index > previous, `section "${section}" must exist in the right order`);
     previous = index;
   }
   assert.equal(output.match(/^## /gm)?.length, FIXED_SECTIONS.length);
 });
 
-test('B0 render：同输入两次逐字一致，且不写时间戳', () => {
+test('B0 render: identical input renders identically, with no timestamp', () => {
   const first = renderBrief(parseValid());
   const second = renderBrief(parseValid());
 
@@ -107,7 +107,7 @@ test('B0 render：同输入两次逐字一致，且不写时间戳', () => {
   assert.ok(first.endsWith('\n'));
 });
 
-test('B0 经验：候选超过 3 条时只注入前 3 条', () => {
+test('B0 experience: inject at most the first 3 candidates', () => {
   const output = renderBrief(parseBriefTask(fixture('four-candidates.json')));
 
   assert.match(output, /规则一/);
@@ -115,32 +115,32 @@ test('B0 经验：候选超过 3 条时只注入前 3 条', () => {
   assert.match(output, /规则三/);
   assert.doesNotMatch(output, /规则四/);
   assert.doesNotMatch(output, /L-004/);
-  assert.equal(output.match(/^### L-00\d（命中：/gm)?.length, 3);
+  assert.equal(output.match(/^### L-00\d \(hit: /gm)?.length, 3);
 });
 
-test('B0 经验：候选为空输出“无命中”，缺省 experience 同样输出“无命中”', () => {
+test('B0 experience: empty candidates or a missing experience block renders "No hits"', () => {
   const empty = renderBrief(parseBriefTask(fixture('no-experience.json')));
-  assert.match(empty, /^## 经验\n\n无命中$/m);
+  assert.match(empty, /^## Experience\n\nNo hits$/m);
 
   const minimal: BriefTaskPackage = {
     id: 'T-1',
     role: 'auditor',
-    objective: '无需经验的抽查',
+    objective: 'spot check that needs no experience',
     criteria: [{ id: 'A1' }],
   };
   const omitted = renderBrief(minimal);
-  assert.match(omitted, /^## 经验\n\n无命中$/m);
+  assert.match(omitted, /^## Experience\n\nNo hits$/m);
 });
 
-test('B0 经验：rejected / added 有内容时列出', () => {
+test('B0 experience: list rejected and added entries when present', () => {
   const output = renderBrief(parseValid());
 
   assert.match(output, /静默回落等于事故/);
-  assert.match(output, /- 规则：静默回落等于事故/);
-  assert.match(output, /- 为什么：两次参数 bug 都源于静默/);
-  assert.match(output, /- 证据：DESIGN §10\.1/);
-  assert.match(output, /### 未采用[\s\S]*L-007：误命中/);
-  assert.match(output, /### 本次新增[\s\S]*L-020：机器未覆盖/);
+  assert.match(output, /- Rule: 静默回落等于事故/);
+  assert.match(output, /- Why: 两次参数 bug 都源于静默/);
+  assert.match(output, /- Evidence: DESIGN §10\.1/);
+  assert.match(output, /### Rejected[\s\S]*L-007: 误命中/);
+  assert.match(output, /### Added[\s\S]*L-020: 机器未覆盖/);
 });
 
 function taskWithExperience(experience: unknown): string {
@@ -149,7 +149,7 @@ function taskWithExperience(experience: unknown): string {
   return JSON.stringify(task);
 }
 
-test('B0 经验：note 解析为检索记录，渲染在候选之前', () => {
+test('B0 experience: note becomes the search record, rendered before candidates', () => {
   const parsed = parseBriefTask(
     taskWithExperience({ note: '项目库 lesson suggest 无命中；通用库命中 LESSON-GEN-013。' }),
   );
@@ -173,103 +173,103 @@ test('B0 经验：note 解析为检索记录，渲染在候选之前', () => {
     ),
   );
 
-  assert.match(output, /^### 检索记录$/m);
+  assert.match(output, /^### Search record$/m);
   assert.ok(
     output.indexOf('项目库 lesson suggest 无命中') < output.indexOf('### LESSON-GEN-013'),
-    '检索记录应先于候选出现',
+    'the search record must come before candidates',
   );
-  assert.match(output, /- 规则：守卫\/门禁自身要能证明会红/);
+  assert.match(output, /- Rule: 守卫\/门禁自身要能证明会红/);
 });
 
-test('B0 经验：只有 note 没有 candidates 时显示检索记录与“未注入候选”，不写“无命中”', () => {
+test('B0 experience: note without candidates shows the search record and "No candidates injected.", not "No hits"', () => {
   const output = renderBrief(
     parseBriefTask(taskWithExperience({ note: '项目库无命中；通用库无命中。', candidates: [] })),
   );
 
-  assert.match(output, /^### 检索记录$/m);
+  assert.match(output, /^### Search record$/m);
   assert.match(output, /项目库无命中；通用库无命中。/);
-  assert.match(output, /未注入候选/);
-  assert.doesNotMatch(output, /^无命中$/m);
+  assert.match(output, /No candidates injected\./);
+  assert.doesNotMatch(output, /^No hits$/m);
 });
 
-test('B0 经验：note 为空/空白等同未提供，仍写“无命中”', () => {
+test('B0 experience: an empty or whitespace-only note counts as absent and still renders "No hits"', () => {
   for (const note of ['', '   ', '\n']) {
     const output = renderBrief(
       parseBriefTask(taskWithExperience({ note, candidates: [] })),
     );
-    assert.match(output, /^## 经验\n\n无命中$/m, `note=${JSON.stringify(note)}`);
-    assert.doesNotMatch(output, /检索记录/);
+    assert.match(output, /^## Experience\n\nNo hits$/m, `note=${JSON.stringify(note)}`);
+    assert.doesNotMatch(output, /Search record/);
   }
 
   const minimal: BriefTaskPackage = {
     id: 'T-1',
     role: 'auditor',
-    objective: '无经验',
+    objective: 'no experience',
     criteria: [{ id: 'A1' }],
   };
-  assert.match(renderBrief(minimal), /^## 经验\n\n无命中$/m);
+  assert.match(renderBrief(minimal), /^## Experience\n\nNo hits$/m);
 });
 
-test('B0 经验：note 类型不对时点名字段', () => {
+test('B0 experience: a wrongly typed note names the field', () => {
   expectParseError({ ...validTask(), experience: { note: 1 } }, /experience\.note/);
   expectParseError({ ...validTask(), experience: { note: ['x'] } }, /experience\.note/);
 });
 
-test('B0 角色卡：整段原样引用，标题带路径', () => {
+test('B0 role card: quoted verbatim, heading carries the path', () => {
   const task = parseValid();
   const card = fixture('role-card.md');
   const output = renderBrief(task, { path: '/tmp/role-card.md', content: card });
 
-  assert.match(output, /^## 角色卡（\/tmp\/role-card\.md）$/m);
-  assert.ok(output.includes(card.trimEnd()), '角色卡正文应逐字出现');
-  // 角色卡插在「文档影响」与「红线自检」之间。
-  const roleIndex = output.indexOf('## 角色卡');
-  assert.ok(output.indexOf('## 文档影响') < roleIndex);
-  assert.ok(roleIndex < output.indexOf('## 红线自检'));
+  assert.match(output, /^## Role card \(\/tmp\/role-card\.md\)$/m);
+  assert.ok(output.includes(card.trimEnd()), 'the role card body must appear verbatim');
+  // The role card sits between Document impact and Red lines.
+  const roleIndex = output.indexOf('## Role card');
+  assert.ok(output.indexOf('## Document impact') < roleIndex);
+  assert.ok(roleIndex < output.indexOf('## Red lines'));
 });
 
-test('B0 角色卡：未提供时没有角色卡节', () => {
+test('B0 role card: no section when not provided', () => {
   const output = renderBrief(parseValid());
 
-  assert.doesNotMatch(output, /## 角色卡/);
+  assert.doesNotMatch(output, /## Role card/);
   assert.equal(output.match(/^## /gm)?.length, FIXED_SECTIONS.length);
 });
 
-test('B0 判据表：竖线转义，工作项逐条展开', () => {
+test('B0 criteria table: escape pipes and expand each work item', () => {
   const output = renderBrief(parseValid());
 
-  assert.match(output, /^\| ID \| 可观察结果 \| 证据 \|$/m);
+  assert.match(output, /^\| ID \| Observable outcome \| Evidence \|$/m);
   assert.match(output, /\| E2 \| 同输入同输出 \\\| 逐字一致 \|/);
   assert.match(output, /### E1\. 合法任务包生成完整任务书/);
   assert.match(output, /### E2\. 同输入同输出 \| 逐字一致/);
-  assert.match(output, /- 证据：`node src\/cli\.ts brief --task=tests\/fixtures\/brief\/valid\.json`/);
+  assert.match(output, /- Evidence: `node src\/cli\.ts brief --task=tests\/fixtures\/brief\/valid\.json`/);
 });
 
-test('B0 兜底：缺省字段写待填/待指定，verified_against 只认 repo.head', () => {
+test('B0 fallbacks: missing fields render TODO/TBD and verified_against only reads repo.head', () => {
   const minimal = parseBriefTask(
     JSON.stringify({
       id: 'T-2',
       role: 'auditor',
-      objective: '最小任务',
+      objective: 'minimal task',
       criteria: [{ id: 'A1' }],
     }),
   );
   const output = renderBrief(minimal);
 
-  assert.match(output, /^reviewer: 待指定$/m);
-  assert.match(output, /^verified_against: 待填$/m);
-  assert.match(output, /^risk: 待填$/m);
-  assert.doesNotMatch(output, /## 角色卡/);
-  assert.match(output, /### A1\. 待填/);
-  assert.match(output, /- 证据：待填/);
-  assert.match(output, /- 允许路径：待填/);
-  assert.match(output, /- 禁止路径：待填/);
-  assert.match(output, /### 非目标\n\n- 待填/);
-  assert.match(output, /### 必读片段\n\n- 待填/);
-  assert.match(output, /- \[ \] 待填/);
+  assert.match(output, /^reviewer: TBD$/m);
+  assert.match(output, /^verified_against: TODO$/m);
+  assert.match(output, /^risk: TODO$/m);
+  assert.doesNotMatch(output, /## Role card/);
+  assert.match(output, /### A1\. TODO/);
+  assert.match(output, /- Evidence: TODO/);
+  assert.match(output, /- Allowed paths: TODO/);
+  assert.match(output, /- Forbidden paths: TODO/);
+  assert.match(output, /### Non-goals\n\n- TODO/);
+  assert.match(output, /### Required reading\n\n- TODO/);
+  assert.match(output, /- \[ \] TODO/);
 });
 
-test('B0 parse：坏 JSON / 缺必填 / criteria 空 / criterion 缺 id 均指出字段', () => {
+test('B0 parse: bad JSON, missing required fields and empty criteria all name the field', () => {
   expectParseError(fixture('bad.json'), /JSON/);
 
   const noId = validTask();
@@ -293,17 +293,17 @@ test('B0 parse：坏 JSON / 缺必填 / criteria 空 / criterion 缺 id 均指�
   expectParseError(emptyCriteria, /criteria/);
 
   const noCriterionId = validTask();
-  noCriterionId.criteria = [{ statement: '缺 id' }];
+  noCriterionId.criteria = [{ statement: 'missing id' }];
   expectParseError(noCriterionId, /criteria\[0\]\.id/);
 });
 
-test('B0 parse：role 非法与可选字段类型错都指出字段', () => {
+test('B0 parse: invalid role and wrongly typed optional fields name the field', () => {
   const badRole = validTask();
   badRole.role = 'manager';
   expectParseError(badRole, /role.*auditor.*builder.*reviewer.*ops/);
 
   const badNonGoals = validTask();
-  badNonGoals.non_goals = '不是数组';
+  badNonGoals.non_goals = 'not an array';
   expectParseError(badNonGoals, /non_goals/);
 
   const badRepo = validTask();
@@ -325,7 +325,7 @@ function taskWithDocImpact(docImpact: unknown): string {
   return JSON.stringify(task);
 }
 
-test('B0 文档影响：update 逐条列出、note 显示，渲染确定', () => {
+test('B0 document impact: list each update, show the note, render deterministically', () => {
   const parsed = parseBriefTask(
     taskWithDocImpact({
       update: ['./docs/DESIGN.md', 'docs\\RUNBOOK.md'],
@@ -340,7 +340,7 @@ test('B0 文档影响：update 逐条列出、note 显示，渲染确定', () =>
   const output = renderBrief(parsed);
   assert.match(
     output,
-    /^## 文档影响\n\n- 需更新：`docs\/DESIGN\.md`\n- 需更新：`docs\/RUNBOOK\.md`\n- 说明：同步 §5\.3\/§6\.2 与运行手册。$/m,
+    /^## Document impact\n\n- Needs update: `docs\/DESIGN\.md`\n- Needs update: `docs\/RUNBOOK\.md`\n- Note: 同步 §5\.3\/§6\.2 与运行手册。$/m,
   );
   assert.equal(output, renderBrief(parseBriefTask(taskWithDocImpact({
     update: ['./docs/DESIGN.md', 'docs\\RUNBOOK.md'],
@@ -348,16 +348,16 @@ test('B0 文档影响：update 逐条列出、note 显示，渲染确定', () =>
   }))));
 });
 
-test('B0 文档影响：note-only 只显示说明；未声明时写“未声明”', () => {
+test('B0 document impact: note-only shows just the note; undeclared renders "not declared"', () => {
   const noteOnly = renderBrief(parseBriefTask(taskWithDocImpact({ note: '本次不改文档。' })));
-  assert.match(noteOnly, /^## 文档影响\n\n- 说明：本次不改文档。$/m);
-  assert.doesNotMatch(noteOnly, /需更新/);
+  assert.match(noteOnly, /^## Document impact\n\n- Note: 本次不改文档。$/m);
+  assert.doesNotMatch(noteOnly, /Needs update/);
 
   const omitted = renderBrief(parseValid());
-  assert.match(omitted, /^## 文档影响\n\n未声明$/m);
+  assert.match(omitted, /^## Document impact\n\nnot declared$/m);
 });
 
-test('B0 文档影响：坏 doc_impact 由共享解析器点名字段（brief exit 2 的来源）', () => {
+test('B0 document impact: the shared parser names bad doc_impact fields (source of brief exit 2)', () => {
   expectParseError(taskWithDocImpact({}), /doc_impact/);
   expectParseError(taskWithDocImpact({ update: ['/abs/DESIGN.md'] }), /doc_impact\.update\[0\]/);
   expectParseError(taskWithDocImpact({ update: ['../DESIGN.md'] }), /doc_impact\.update\[0\]/);

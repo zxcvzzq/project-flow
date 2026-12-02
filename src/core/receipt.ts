@@ -1,9 +1,9 @@
 /**
- * 回执（输入 B）解析：front matter + 二级标题节 + 两类路径引用提取。纯函数。
+ * Receipt (input B) parsing: front matter + level-2 sections + path reference extraction. Pure functions.
  *
- * 回执新增的两节「## 自决记录」「## 需要人工复核」也在本模块收敛成一份判据，
- * `check-return`（warning）、`handoff`（Markdown 追加）、`review`（批次复核包）
- * 三个入口共用，避免各写一份“缺节/空节/无”的判定后悄悄漂移。
+ * The receipt sections `## 自决记录` and `## 需要人工复核` are judged in one place here,
+ * shared by `check-return` (warning), `handoff` (Markdown append) and `review` (batch review pack),
+ * so missing/empty/none judgements cannot drift between entry points.
  */
 
 import { isNoDiscoveryContent } from './experience.ts';
@@ -12,7 +12,7 @@ import { findSection, hasSubstantiveContent, splitSections } from './sections.ts
 import type { Section } from './sections.ts';
 
 export interface Receipt {
-  /** front matter 之后的正文。 */
+  /** Body after the front matter. */
   body: string;
   bodyStartLine: number;
   frontMatter: Record<string, string>;
@@ -21,26 +21,26 @@ export interface Receipt {
 }
 
 export interface PathDeclaration {
-  /** 反引号里的原文（可能带 `:line` 后缀）。 */
+  /** Raw backtick content (may carry a `:line` suffix). */
   raw: string;
-  /** 去掉 `:line` 后缀后的路径，供 glob 比对。 */
+  /** Path without the `:line` suffix, used for glob matching. */
   path: string;
-  /** 在回执中的 1-based 行号。 */
+  /** 1-based line number in the receipt. */
   line: number;
 }
 
 export interface FileLineRef {
-  /** 反引号里的原文，如 `src/cli.ts:42`。 */
+  /** Raw backtick content, e.g. `src/cli.ts:42`. */
   raw: string;
   path: string;
   line: number;
-  /** 该引用在回执中的 1-based 行号。 */
+  /** 1-based line number of this reference in the receipt. */
   receiptLine: number;
 }
 
 /**
- * 解析回执；front matter 缺失/未闭合时抛 FrontMatterError，
- * 由命令层转成退出码 2。
+ * Parse a receipt; missing or unclosed front matter throws FrontMatterError,
+ * which the command layer maps to exit code 2.
  */
 export function parseReceipt(text: string): Receipt {
   const frontMatter = parseFrontMatter(text);
@@ -64,12 +64,12 @@ function stripLineSuffix(raw: string): string {
 
 const BACKTICK = /`([^`\n]+)`/g;
 
-/** 代码围栏里的内容是示例/输出，不是正文内联引用。 */
+/** Fenced code blocks hold examples/output, not inline references. */
 function isFenceDelimiter(line: string): boolean {
   return /^\s{0,3}(?:```|~~~)/.test(line);
 }
 
-/** 从 `## 变更文件` 节提取反引号路径；节不存在时返回空数组。 */
+/** Extract backtick paths from the `## 变更文件` section; empty when the section is absent. */
 export function extractChangedPaths(receipt: Receipt): PathDeclaration[] {
   const section = findReceiptSection(receipt, '变更文件');
   if (section === undefined) return [];
@@ -97,8 +97,8 @@ export function extractChangedPaths(receipt: Receipt): PathDeclaration[] {
 }
 
 /**
- * 识别反引号里的 `path:line`（可选 `:col`）。
- * 要求路径含 `.` 或 `/`，避免把 `12:30` 之类的文本误判成引用。
+ * Detect `path:line` (optionally `:col`) inside backticks.
+ * The path must contain `.` or `/` so text like `12:30` is not mistaken for a reference.
  */
 function parseFileLineRef(raw: string): { path: string; line: number } | undefined {
   const match = /^(.+?):(\d+)(?::\d+)?$/.exec(raw);
@@ -112,27 +112,27 @@ function parseFileLineRef(raw: string): { path: string; line: number } | undefin
   return { path, line };
 }
 
-/** 回执两节的标题关键字；按包含匹配，`## 自决记录（续）` 之类也算同一节。 */
+/** Heading keywords for the two receipt sections; substring matched, so `## 自决记录（续）` counts too. */
 export const SELF_DECISION_KEYWORD = '自决记录';
 export const REVIEW_ITEM_KEYWORD = '需要人工复核';
 
 /**
- * 复核节的三种状态：
- * - `missing`：回执里没有该节；
- * - `empty`：有节，但只有空行/子标题/占位符（没写“无”，也没写内容）；
- * - `present`：有实质条目，或显式写了“无/无新增…”。
+ * Three states for a review section:
+ * - `missing`: the receipt has no such section;
+ * - `empty`: the section exists but holds only blank lines/subheadings/placeholders (no 无, no content);
+ * - `present`: substantive items, or an explicit 无/无新增….
  */
 export type ReviewSectionState = 'missing' | 'empty' | 'present';
 
 export interface ReviewSectionFact {
-  /** 命中节的标题原文；缺节时为 null。 */
+  /** Heading text of the matched section; null when missing. */
   title: string | null;
   state: ReviewSectionState;
-  /** 节内原文（自由文本，可以是表格/列表）；缺节时为空串。 */
+  /** Section body (free text, may be a table or list); empty when missing. */
   content: string;
-  /** 显式写“无/无新增…”（算已回答，不警告）。 */
+  /** Explicit 无/无新增… (counts as answered, no warning). */
   noChange: boolean;
-  /** 去掉标题/列表符号后的实质行；`无` 之类占位不计入。 */
+  /** Substantive lines after stripping headings and list markers; placeholders like `无` do not count. */
   items: string[];
 }
 
@@ -141,7 +141,7 @@ export interface ReceiptReviewSections {
   reviewItems: ReviewSectionFact;
 }
 
-/** 单行是否算实质内容：复用 sections 的占位清单，空行/子标题/“无”都不算。 */
+/** Whether one line is substantive: reuses the sections placeholder list, so blanks/subheadings/无 do not count. */
 function substantiveLine(line: string): string | undefined {
   let text = line.trim();
   if (text === '') return undefined;
@@ -152,7 +152,7 @@ function substantiveLine(line: string): string | undefined {
   return hasSubstantiveContent(text) ? text : undefined;
 }
 
-/** 节内逐条实质行（自由文本按行）；显式“无/无新增”不产生条目。 */
+/** Substantive lines in a section (free text, one per line); an explicit 无/无新增 yields no items. */
 function reviewItemsOf(content: string): string[] {
   const items: string[] = [];
   for (const line of content.split(/\r?\n/)) {
@@ -167,7 +167,7 @@ export function extractSectionFact(sections: readonly Section[], keyword: string
   if (section === undefined) {
     return { title: null, state: 'missing', content: '', noChange: false, items: [] };
   }
-  // “无/无新增…”是可接受的显式回答：有节、无实质条目，但不算空节。
+  // 无/无新增… is an acceptable explicit answer: the section exists and is not empty.
   const noChange = isNoDiscoveryContent(section.content);
   const items = noChange ? [] : reviewItemsOf(section.content);
   return {
@@ -179,7 +179,7 @@ export function extractSectionFact(sections: readonly Section[], keyword: string
   };
 }
 
-/** 从已解析的回执切节里取两节；check-return 与 review 共用。 */
+/** Take the two review sections from parsed receipt sections; shared by check-return and review. */
 export function extractReviewSections(sections: readonly Section[]): ReceiptReviewSections {
   return {
     selfDecisions: extractSectionFact(sections, SELF_DECISION_KEYWORD),
@@ -188,8 +188,8 @@ export function extractReviewSections(sections: readonly Section[]): ReceiptRevi
 }
 
 /**
- * 从 Markdown 原文取两节；handoff 扫 `交付-*.md` 时用。
- * front matter 缺失/损坏不失败，退化为扫描全文（与 `未验证` 扫描同口径）。
+ * Take the two sections from raw Markdown; used by handoff when scanning `交付-*.md`.
+ * Missing or broken front matter does not fail; fall back to scanning the whole body (same as `未验证`).
  */
 export function parseReviewSections(text: string): ReceiptReviewSections {
   let body = text;
@@ -199,12 +199,12 @@ export function parseReviewSections(text: string): ReceiptReviewSections {
     body = frontMatter.body;
     bodyStartLine = frontMatter.bodyStartLine;
   } catch {
-    // 交付记录可能没有 front matter；不因格式问题漏掉事实。
+    // Receipts may lack front matter; do not drop facts over a format issue.
   }
   return extractReviewSections(splitSections(body, bodyStartLine));
 }
 
-/** 节内第一条实质行（跳过空行、子标题、列表符号与“无”之类占位）。 */
+/** First substantive line in a section (skips blanks, subheadings, list markers and 无-like placeholders). */
 export function firstSubstantiveLine(content: string): string | undefined {
   for (const line of content.split(/\r?\n/)) {
     const item = substantiveLine(line);
@@ -213,7 +213,7 @@ export function firstSubstantiveLine(content: string): string | undefined {
   return undefined;
 }
 
-/** 扫描整个正文，提取 `file:line` 引用（跳过代码围栏，去重）。 */
+/** Scan the whole body for `file:line` references (skips code fences, deduplicates). */
 export function extractFileLineRefs(receipt: Receipt): FileLineRef[] {
   const lines = receipt.body.split(/\r?\n/);
   const refs: FileLineRef[] = [];

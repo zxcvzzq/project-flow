@@ -1,12 +1,14 @@
 /**
- * `gate` 命令层：读配置、按顺序用 spawnSync 执行、失败即停、写报告。
+ * `gate` command layer: read config, run steps in order with spawnSync, stop on
+ * the first failure, write the report.
  *
- * 退出码由 CLI 映射：
- * - 0：所有步骤 passed；
- * - 1：有步骤 failed（后续 skipped）；
- * - 2：配置/目录/报告读取或写入错误、用法错误。
+ * The CLI maps exit codes:
+ * - 0: every step passed;
+ * - 1: a step failed (later steps are skipped);
+ * - 2: config/directory/report read or write error, or usage error.
  *
- * 命令来自本地配置，视为可信；不联网、不重试、不自动修。
+ * Commands come from local config and are treated as trusted; no network, no
+ * retries, no auto-repair.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -67,20 +69,28 @@ function resolveProjectDir(cwd: string, dir: string | undefined): string {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new GateInputError(
-        '项目目录不存在。',
-        '用 --dir 指向存在的项目目录；相对路径按当前目录解析。',
+        'Project directory does not exist.',
+        '--dir must point to an existing project directory; relative paths resolve from the current directory.',
         absolute,
       );
     }
-    throw new GateInputError('无法读取项目目录。', '确认目录权限后重试。', absolute);
+    throw new GateInputError(
+      'Cannot read the project directory.',
+      'Check directory permissions, then retry.',
+      absolute,
+    );
   }
   if (!stats.isDirectory()) {
-    throw new GateInputError('项目路径不是目录。', '--dir 指向项目目录，不是文件。', absolute);
+    throw new GateInputError(
+      'Project path is not a directory.',
+      '--dir must point to a project directory, not a file.',
+      absolute,
+    );
   }
   return absolute;
 }
 
-/** 执行 git 并返回未裁剪的 stdout；git 缺失/失败 → null（调用方降级为未知，不阻断 gate）。 */
+/** Run git and return untrimmed stdout; missing/failed git -> null (callers degrade to unknown, never block the gate). */
 function gitText(dir: string, args: readonly string[]): string | null {
   const result = spawnSync('git', args, {
     cwd: dir,
@@ -100,9 +110,11 @@ interface GitBinding {
 }
 
 /**
- * 执行前取代码状态：完整 HEAD + `git status --porcelain`（逐个文件列出未跟踪项）。
- * 报告文件自身从工作区哈希中排除，否则“写报告”会让下一次 handoff 永远判过期。
- * 非 git / 读取失败：head、hash 为 null，dirty 为 false，gate 照常执行。
+ * Capture code state before running: full HEAD + `git status --porcelain` (untracked
+ * files listed one by one). The report file itself is excluded from the worktree
+ * hash; otherwise writing the report would keep handoffs permanently stale.
+ * Not a git repo / read failed: head and hash are null, dirty is false, and the
+ * gate still runs.
  */
 function readGitBinding(dir: string, reportPath: string): GitBinding {
   const headText = gitText(dir, ['rev-parse', 'HEAD']);
@@ -117,8 +129,10 @@ function readGitBinding(dir: string, reportPath: string): GitBinding {
 }
 
 /**
- * 读 `.flow.json` 的 kit 版本与标准文件版本；缺文件、坏 JSON、字段不对一律 null，不阻断 gate。
- * `standardVersion` 取配对标准文档标题里的 `vX.Y`（如 v1.1），不是 kit 版本。
+ * Read the kit version and standard version from `.flow.json`; a missing file, bad
+ * JSON or wrong shape yields null and never blocks the gate. `standardVersion` is
+ * the `vX.Y` from the paired standard document title (for example v1.1), not the kit
+ * version.
  */
 function readVersions(dir: string): { kitVersion: string | null; standardVersion: string | null } {
   let parsed: unknown;
@@ -146,7 +160,7 @@ function readVersions(dir: string): { kitVersion: string | null; standardVersion
       const match = /^#\s+.*?\bv(\d+\.\d+)\b/m.exec(text);
       if (match !== null) standardVersion = `v${match[1]}`;
     } catch {
-      // 标准文件不可读不影响门禁；报告里保持 null。
+      // An unreadable standard file does not affect the gate; the report keeps null.
     }
   }
 
@@ -161,17 +175,21 @@ function readConfigText(configPath: string): string {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new GateInputError(
-        'gate 配置不存在。',
-        '在 <项目>/gate.json 写配置，或用 --config 指向配置文件；相对路径按当前目录解析。',
+        'gate config does not exist.',
+        'Write the config at <project>/gate.json, or point --config at a config file; relative paths resolve from the current directory.',
         configPath,
       );
     }
-    throw new GateInputError('无法读取 gate 配置。', '确认配置路径与权限后重试。', configPath);
+    throw new GateInputError(
+      'Cannot read the gate config.',
+      'Check the config path and permissions, then retry.',
+      configPath,
+    );
   }
   if (!stats.isFile()) {
     throw new GateInputError(
-      'gate 配置不是普通文件。',
-      '--config 指向 JSON 文件，不是目录。',
+      'gate config is not a regular file.',
+      '--config must point to a JSON file, not a directory.',
       configPath,
     );
   }
@@ -180,8 +198,8 @@ function readConfigText(configPath: string): string {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new GateInputError(
-      `读取 gate 配置失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认配置文件可读后重试。',
+      `Failed to read the gate config${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the config file is readable, then retry.',
       configPath,
     );
   }
@@ -230,8 +248,8 @@ function executeStep(step: GateConfigStep, dir: string): GateStepReport {
     const code = (result.error as NodeJS.ErrnoException).code;
     const reason =
       code === 'ETIMEDOUT'
-        ? `命令超时（> ${step.timeoutMs}ms），已终止。`
-        : `命令执行失败：${result.error.message}`;
+        ? `Command timed out (> ${step.timeoutMs}ms); it was terminated.`
+        : `Command failed to run: ${result.error.message}`;
     stderr = stderr === '' ? `[flow gate] ${reason}` : `${stderr}\n[flow gate] ${reason}`;
   }
   if (result.status !== 0) status = 'failed';
@@ -270,15 +288,15 @@ function writeReport(reportPath: string, report: GateReport): void {
       stats = statSync(reportPath);
     } catch {
       throw new GateInputError(
-        '无法检查报告路径。',
-        '确认 --report 及上级目录可读后重试。',
+        'Cannot check the report path.',
+        'Check that --report and its parent directory are readable, then retry.',
         reportPath,
       );
     }
     if (stats.isDirectory()) {
       throw new GateInputError(
-        '报告路径是目录，不是文件。',
-        '--report 指向文件路径（含文件名）。',
+        'Report path is a directory, not a file.',
+        '--report must point to a file path (including the file name).',
         reportPath,
       );
     }
@@ -288,8 +306,8 @@ function writeReport(reportPath: string, report: GateReport): void {
     mkdirSync(dirname(reportPath), { recursive: true });
   } catch {
     throw new GateInputError(
-      '报告目录创建失败。',
-      '确认报告上级目录可写后重试。',
+      'Failed to create the report directory.',
+      'Check that the report parent directory is writable, then retry.',
       reportPath,
     );
   }
@@ -298,21 +316,21 @@ function writeReport(reportPath: string, report: GateReport): void {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new GateInputError(
-      `写门禁报告失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认报告路径可写后重试。',
+      `Failed to write the gate report${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the report path is writable, then retry.',
       reportPath,
     );
   }
 }
 
 export interface GateOptions {
-  /** `--config`；缺省 `<dir>/gate.json`。 */
+  /** `--config`; defaults to `<dir>/gate.json`. */
   configPath?: string;
-  /** `--dir`；默认当前目录。 */
+  /** `--dir`; defaults to the current directory. */
   dir?: string;
-  /** `--report`；缺省 `<dir>/docs/engineering/evidence/gate-latest.json`。 */
+  /** `--report`; defaults to `<dir>/docs/engineering/evidence/gate-latest.json`. */
   reportPath?: string;
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for resolving relative paths; the CLI passes the current directory. */
   cwd: string;
 }
 
@@ -329,8 +347,9 @@ interface GateTargets {
 }
 
 /**
- * 解析项目目录、配置文件与报告路径；执行与预览共用。
- * 两边走同一条解析路径，预览才不会对非法配置更宽松或指向别的文件。
+ * Resolve the project directory, config file and report path; shared by run and
+ * preview. One resolution path keeps the preview from being laxer about invalid
+ * config or pointing at different files.
  */
 function resolveGateTargets(options: GateOptions): GateTargets {
   const dir = resolveProjectDir(options.cwd, options.dir);
@@ -346,8 +365,9 @@ function resolveGateTargets(options: GateOptions): GateTargets {
 }
 
 /**
- * 预览门禁：读配置并返回将执行的步骤；不执行命令、不写报告、不追加运行台账。
- * 配置错误与正常 gate 共用 `loadConfig`，同样映射为退出码 2，不因预览放宽校验。
+ * Preview the gate: read config and return the steps that would run; no command
+ * runs, no report is written, no run-log entry is appended. Preview shares
+ * `loadConfig` with a real run and maps config errors to exit code 2 as well.
  */
 export function runGateDryRun(options: GateOptions): GateDryRunPlan {
   const { configPath, reportPath } = resolveGateTargets(options);
@@ -361,14 +381,15 @@ export function runGateDryRun(options: GateOptions): GateDryRunPlan {
 }
 
 /**
- * 跑门禁：读配置 → 顺序执行 → 写报告。报告写失败也退出 2（视为没留下证据）。
- * 报告默认写到 `<dir>/docs/engineering/evidence/gate-latest.json`。
+ * Run the gate: read config -> run in order -> write the report. A failed report
+ * write also exits 2 (treated as no evidence retained). The report defaults to
+ * `<dir>/docs/engineering/evidence/gate-latest.json`.
  */
 export function runGate(options: GateOptions): GateRunResult {
   const { dir, configPath, reportPath } = resolveGateTargets(options);
   const { config, text: configText } = loadConfig(configPath);
 
-  // 执行前取绑定信息：报告写盘发生在之后，记录的是“跑门禁时代码/配置的状态”。
+  // Capture binding info before running: the report is written afterwards, so it records the code/config state at run time.
   const startedMs = Date.now();
   const ranAt = new Date(startedMs).toISOString();
   const runId = process.env.FLOW_RUN_ID ?? createRunId();
@@ -390,7 +411,7 @@ export function runGate(options: GateOptions): GateRunResult {
   };
   writeReport(reportPath, report);
 
-  // 报告是“最新快照”，台账是“历史”；两者都写成功才算一次可信的门禁运行。
+  // The report is the latest snapshot and the run log is history; only when both are written is the run trustworthy.
   try {
     appendRunRecord(dir, {
       schemaVersion: 1,

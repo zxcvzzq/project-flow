@@ -1,21 +1,25 @@
 /**
- * `flow push` 的纯逻辑：复核包 `as_of` 解析与 HEAD 匹配、人类可读摘要。
+ * Pure logic for `flow push`: review-pack `as_of` parsing, HEAD matching and the
+ * human-readable summary.
  *
- * 不读盘、不跑 git、不打印；校验顺序、退出码与 IO 在 `src/commands/push.ts`。
+ * No disk reads, no git, no printing; validation order, exit codes and IO live in
+ * `src/commands/push.ts`.
  *
- * 复核包由 `flow review` 生成，`as_of` 是生成时的 git HEAD（短 SHA 或 `unknown`）。
- * 推送前拿它与当前 HEAD 比对：完整 SHA 或前缀匹配才放行。
+ * The review pack is produced by `flow review`; `as_of` is the git HEAD at
+ * generation time (short SHA or `unknown`). Before pushing we compare it with the
+ * current HEAD: only a full SHA or a prefix match is allowed.
  */
 
-/** 复核包里的 `- as_of：<sha|unknown>` 行；中英文冒号都接受。 */
+/** The `- as_of: <sha|unknown>` line in a review pack; accepts ASCII and full-width colons. */
 const REVIEW_AS_OF_PATTERN = /^[ \t]*[-*][ \t]+as_of[ \t]*[：:][ \t]*(\S.*?)[ \t]*$/m;
 
-/** 合法 SHA 前缀只允许小写十六进制（对比时统一转小写）。 */
+/** A valid SHA prefix is lowercase hex only (normalize to lowercase when comparing). */
 const SHA_PREFIX_PATTERN = /^[0-9a-f]+$/;
 
 /**
- * 从复核包 Markdown 中取第一条 `- as_of：` 行的值；没有该行返回 null。
- * 不校验值是否像 SHA——那由 `reviewAsOfMatches` 判断，便于给出不同提示。
+ * Read the value of the first `- as_of:` line in a review-pack Markdown file;
+ * return null when the line is absent. The value is not validated as a SHA --
+ * that is `reviewAsOfMatches`'s job, so the two can report different hints.
  */
 export function parseReviewAsOf(text: string): string | null {
   const match = REVIEW_AS_OF_PATTERN.exec(text);
@@ -25,8 +29,8 @@ export function parseReviewAsOf(text: string): string | null {
 }
 
 /**
- * `asOf` 是否对应当前 HEAD：完整 SHA 或其前缀（大小写不敏感）。
- * `unknown`、非十六进制、为空、比 HEAD 更长 → false。
+ * Whether `asOf` corresponds to the current HEAD: the full SHA or a prefix
+ * (case-insensitive). `unknown`, non-hex, empty, or longer than HEAD -> false.
  */
 export function reviewAsOfMatches(head: string, asOf: string): boolean {
   const normalizedHead = head.trim().toLowerCase();
@@ -37,7 +41,7 @@ export function reviewAsOfMatches(head: string, asOf: string): boolean {
   return normalizedHead.startsWith(normalizedAsOf);
 }
 
-/** 人类可读的短 SHA（与 handoff/review 一致取前 7 位）。 */
+/** Human-readable short SHA (first 7 characters, consistent with handoff/review). */
 export function shortSha(sha: string): string {
   return sha.slice(0, 7);
 }

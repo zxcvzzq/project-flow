@@ -1,14 +1,17 @@
 /**
- * 门禁编排（gate）的纯函数：配置解析、报告类型、工作区哈希、人类可读渲染、输出尾部截断。
- * 不读文件、不执行命令、不打印、不退出；执行与 IO 在命令层。
+ * Pure functions for gate orchestration: config parsing, report types, worktree
+ * hashing, human-readable rendering and output tail truncation.
+ * No file reads, no command execution, no printing, no exits; execution and IO
+ * live in the command layer.
  *
- * 门禁不实现具体检查：命令全部来自本地 `gate.json`，按顺序执行、失败即停。
+ * The gate implements no checks itself: every command comes from the local
+ * `gate.json`, runs in order and stops at the first failure.
  */
 
 import { createHash } from 'node:crypto';
 import { join, relative, sep } from 'node:path';
 
-/** 闸门报告默认位置（相对项目根）；handoff 也读这里。 */
+/** Default gate report location (relative to the project root); handoff reads it too. */
 export const DEFAULT_GATE_REPORT_RELATIVE = join(
   'docs',
   'engineering',
@@ -16,10 +19,10 @@ export const DEFAULT_GATE_REPORT_RELATIVE = join(
   'gate-latest.json',
 );
 
-/** `timeoutMs` 缺省值；配置可覆盖。 */
+/** Default `timeoutMs`; config may override it. */
 export const DEFAULT_STEP_TIMEOUT_MS = 120_000;
 
-/** stdout/stderr 只留尾部，避免报告被长日志撑爆。 */
+/** Keep only the tail of stdout/stderr so long logs cannot blow up the report. */
 export const GATE_TAIL_LIMIT = 4000;
 
 export interface GateConfigStep {
@@ -33,18 +36,19 @@ export interface GateConfig {
   steps: GateConfigStep[];
 }
 
-/** `--dry-run` 的预览步骤：与配置步骤同形，不含执行结果。 */
+/** A `--dry-run` preview step: same shape as a config step, without execution results. */
 export type GateDryRunStep = GateConfigStep;
 
 /**
- * `--dry-run` 的预览对象；`dryRun` 固定 true，避免被误读成执行报告。
- * 不含 head/ok/ranAt 等执行态字段：预览没有执行，也就没有结论。
+ * The `--dry-run` preview object; `dryRun` is always true so it cannot be
+ * mistaken for an execution report. It has no head/ok/ranAt execution fields:
+ * a preview runs nothing and reaches no conclusion.
  */
 export interface GateDryRunPlan {
   dryRun: true;
-  /** 实际读取的配置文件（绝对路径）。 */
+  /** The config file actually read (absolute path). */
   configPath: string;
-  /** 正常执行时报告将写入的位置；dry-run 不写。 */
+  /** Where the report would be written on a normal run; dry-run writes nothing. */
   reportPath: string;
   steps: GateDryRunStep[];
 }
@@ -56,7 +60,7 @@ export interface GateStepReport {
   name: string;
   command: string;
   status: GateStepStatus;
-  /** 被跳过/超时/被信号终止时为 null。 */
+  /** null when skipped, timed out, or killed by a signal. */
   exitCode: number | null;
   durationMs: number;
   stdoutTail: string;
@@ -64,39 +68,40 @@ export interface GateStepReport {
 }
 
 export interface GateReport {
-  /** 本次运行短 ID；与运行台账、错误信封共用。旧报告可能没有该字段。 */
+  /** Short run ID shared with the run log and error envelope. Older reports may omit it. */
   runId?: string;
-  /** 完整 commit SHA；非 git / 读取失败为 null。 */
+  /** Full commit SHA; null when not a git repo or the read fails. */
   head: string | null;
-  /** 排除报告文件后的 `git status --porcelain` 原文 sha256；非 git / 读取失败为 null。 */
+  /** sha256 of raw `git status --porcelain` with report files excluded; null when not a git repo or the read fails. */
   worktreeHash: string | null;
-  /** 排除报告文件后工作区是否有改动；非 git / 读取失败为 false。 */
+  /** Whether the worktree changed after excluding report files; false when not a git repo or the read fails. */
   worktreeDirty: boolean;
-  /** gate.json 原文的 sha256（不是格式化后的对象）。 */
+  /** sha256 of the raw gate.json text (not the formatted object). */
   configHash: string;
-  /** 配对标准文档标题里的版本（如 v1.1）；不可读为 null。 */
+  /** Version from the paired standard document title (such as v1.1); null when unreadable. */
   standardVersion: string | null;
-  /** `.flow.json` 的 kit.version（启动包版本）；读取失败为 null。 */
+  /** kit.version from `.flow.json` (the kit version); null when the read fails. */
   kitVersion: string | null;
-  /** 本次执行开始时间，ISO-8601。 */
+  /** Execution start time, ISO-8601. */
   ranAt: string;
   ok: boolean;
   steps: GateStepReport[];
 }
 
-/** sha256 全量十六进制（小写）；空串也照常计算。 */
+/** Full sha256 hex (lowercase); an empty string is hashed as usual. */
 export function sha256Text(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
-/** 绝对路径 → 相对 `fromDir` 的 POSIX 路径；用于把报告路径与 porcelain 行对齐。 */
+/** Absolute path -> POSIX path relative to `fromDir`; aligns report paths with porcelain lines. */
 export function toPosixRelative(fromDir: string, targetPath: string): string {
   return relative(fromDir, targetPath).split(sep).join('/');
 }
 
 /**
- * git 默认 `core.quotePath=true` 时的路径引号形式（非 ASCII 按 UTF-8 字节写成八进制）。
- * 只在比对报告文件行时使用；不追求解析任意 porcelain 输出。
+ * Path quoting as git produces with the default `core.quotePath=true` (non-ASCII
+ * bytes written as octal UTF-8). Used only to compare report-file lines; this is
+ * not a general porcelain parser.
  */
 function quoteGitPath(path: string): string {
   let quoted = '"';
@@ -139,7 +144,7 @@ function quoteGitPath(path: string): string {
   return `${quoted}"`;
 }
 
-/** porcelain 行是否指向 `rel`（含重命名两侧；兼容 git 的引号形式）。 */
+/** Whether a porcelain line points at `rel` (both sides of a rename; accepts git's quoted form). */
 function porcelainLineMatches(line: string, rel: string): boolean {
   if (rel === '' || line.length < 4) return false;
   const body = line.slice(3);
@@ -149,9 +154,10 @@ function porcelainLineMatches(line: string, rel: string): boolean {
 }
 
 /**
- * 从 `git status --porcelain` 原文中剔除报告文件自身的行（保留其余字节与换行）。
- * 报告文件是门禁的产物，不能让它把自己的报告判成“工作区已变化”。
- * 报告不在仓库内时 `reportRelativePath` 以 `..` 开头，不会匹配任何 porcelain 行。
+ * Remove the report file's own lines from raw `git status --porcelain` (all other
+ * bytes and newlines are preserved). The report is a gate artifact; it must not
+ * make the gate judge its own output as "worktree changed". When the report is
+ * outside the repo, `reportRelativePath` starts with `..` and matches no porcelain line.
  */
 export function excludeWorktreePath(
   statusText: string,
@@ -169,13 +175,13 @@ export function excludeWorktreePath(
 }
 
 export interface WorktreeSnapshot {
-  /** 排除报告文件后的 porcelain 原文。 */
+  /** Raw porcelain text with report files excluded. */
   status: string;
   hash: string;
   dirty: boolean;
 }
 
-/** 由 porcelain 原文得到可用于比较的工作区快照。 */
+/** Build a comparable worktree snapshot from raw porcelain text. */
 export function worktreeSnapshot(
   statusText: string,
   reportRelativePath: string | null,
@@ -185,7 +191,7 @@ export function worktreeSnapshot(
   return { status, hash: sha256Text(status), dirty: status.trim() !== '' };
 }
 
-/** 配置格式错误；命令层补上配置文件路径后映射为退出码 2。 */
+/** Config format error; the command layer adds the config path and maps it to exit code 2. */
 export class GateConfigError extends Error {
   readonly hint: string;
 
@@ -207,14 +213,15 @@ function requireNonEmptyString(
 ): string {
   const value = record[key];
   if (typeof value !== 'string' || value.trim() === '') {
-    return fail(`步骤字段 ${label} 必须是非空字符串。`, `为每一步补 ${label}；不要留空值。`);
+    return fail(`Step field ${label} must be a non-empty string.`, `Set ${label} on every step; do not leave it empty.`);
   }
   return value;
 }
 
 /**
- * 解析 `gate.json`：非空 `steps` 数组；每步 id/name/command 非空字符串，
- * timeoutMs 可选（正整数，缺省 120000）。未知字段忽略。
+ * Parse `gate.json`: a non-empty `steps` array; each step's id/name/command is a
+ * non-empty string; timeoutMs is optional (positive integer, default 120000).
+ * Unknown fields are ignored.
  */
 export function parseGateConfig(text: string): GateConfig {
   let parsed: unknown;
@@ -223,20 +230,20 @@ export function parseGateConfig(text: string): GateConfig {
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     return fail(
-      `gate 配置不是合法 JSON：${reason}`,
-      '检查 gate.json 的引号、逗号与括号；配置里不能写注释。',
+      `gate config is not valid JSON: ${reason}`,
+      'Check the quotes, commas and brackets in gate.json; comments are not allowed.',
     );
   }
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return fail('gate 配置顶层必须是对象。', '顶层写成 {"steps": [...]} 形式。');
+    return fail('gate config top level must be an object.', 'Write the top level as {"steps": [...]}.');
   }
 
   const record = parsed as Record<string, unknown>;
   if (!Array.isArray(record.steps)) {
-    return fail('gate 配置缺少 steps 数组。', '顶层补 steps 数组；每步至少含 id、name、command。');
+    return fail('gate config is missing the steps array.', 'Add a steps array at the top level; each step needs id, name and command.');
   }
   if (record.steps.length === 0) {
-    return fail('gate 配置的 steps 不能为空。', '至少写一个步骤，否则门禁没有可执行内容。');
+    return fail('gate config steps must not be empty.', 'Add at least one step; otherwise the gate has nothing to run.');
   }
 
   const steps: GateConfigStep[] = [];
@@ -244,8 +251,8 @@ export function parseGateConfig(text: string): GateConfig {
     const rawStep: unknown = record.steps[index];
     if (rawStep === null || typeof rawStep !== 'object' || Array.isArray(rawStep)) {
       return fail(
-        `gate 配置第 ${index + 1} 步必须是对象。`,
-        '每步写成 {"id","name","command"} 对象。',
+        `gate config step ${index + 1} must be an object.`,
+        'Write each step as a {"id","name","command"} object.',
       );
     }
     const step = rawStep as Record<string, unknown>;
@@ -262,8 +269,8 @@ export function parseGateConfig(text: string): GateConfig {
         value <= 0
       ) {
         return fail(
-          `gate 配置第 ${index + 1} 步（${id}）的 timeoutMs 必须是正整数。`,
-          'timeoutMs 单位毫秒，例如 120000；不写则默认 120000。',
+          `gate config step ${index + 1} (${id}) timeoutMs must be a positive integer.`,
+          'timeoutMs is in milliseconds, for example 120000; omit it to default to 120000.',
         );
       }
       timeoutMs = value;
@@ -275,18 +282,18 @@ export function parseGateConfig(text: string): GateConfig {
   return { steps };
 }
 
-/** 只保留文本尾部；长度不超过 limit 时原样返回。 */
+/** Keep only the tail of the text; return it unchanged when its length is within the limit. */
 export function tailText(text: string, limit = GATE_TAIL_LIMIT): string {
   if (text.length <= limit) return text;
   return text.slice(-limit);
 }
 
-/** 由已完成的步骤构造报告结论：全 passed 才算 ok。 */
+/** Derive the report verdict from completed steps: ok only when all passed. */
 export function isGateOk(steps: readonly GateStepReport[]): boolean {
   return steps.every((step) => step.status === 'passed');
 }
 
-/** 人类可读：每步一行 + 汇总；跳过的步骤没有退出码，显示 `-`。 */
+/** Human-readable: one line per step plus a summary; skipped steps have no exit code and show `-`. */
 export function renderGateHuman(report: GateReport): string[] {
   const lines = report.steps.map((step) => {
     const exit = step.exitCode === null ? '-' : String(step.exitCode);
@@ -301,36 +308,39 @@ export function renderGateHuman(report: GateReport): string[] {
     else if (step.status === 'failed') failed += 1;
     else skipped += 1;
   }
-  lines.push(`共 ${report.steps.length} 步：passed ${passed}、failed ${failed}、skipped ${skipped}`);
+  lines.push(
+    `Steps: ${report.steps.length} (passed ${passed}, failed ${failed}, skipped ${skipped})`,
+  );
 
   if (report.ok) {
-    lines.push('门禁通过。');
+    lines.push('Gate passed.');
   } else {
     const firstFailed = report.steps.find((step) => step.status === 'failed');
     lines.push(
       firstFailed === undefined
-        ? '门禁失败。'
-        : `门禁失败：首个失败步骤 ${firstFailed.id}（${firstFailed.name}）。`,
+        ? 'Gate failed.'
+        : `Gate failed: first failing step ${firstFailed.id} (${firstFailed.name}).`,
     );
   }
   return lines;
 }
 
 /**
- * 人类可读：`--dry-run` 预览。
- * 首行与末行都明确“不执行”，避免把预览输出误读成门禁结果。
+ * Human-readable `--dry-run` preview.
+ * The first and last lines both say nothing runs, so preview output is not
+ * mistaken for a gate result.
  */
 export function renderGateDryRunHuman(plan: GateDryRunPlan): string[] {
   const lines = [
-    'dry-run：只预览，不执行任何步骤，不写 gate-latest.json，也不追加 runs.jsonl。',
-    `配置：${plan.configPath}`,
-    `报告（不会写入）：${plan.reportPath}`,
-    `将执行 ${plan.steps.length} 步：`,
+    'dry-run: preview only; no step runs, gate-latest.json is not written, and runs.jsonl is not appended.',
+    `config: ${plan.configPath}`,
+    `report (not written): ${plan.reportPath}`,
+    `Steps that would run (${plan.steps.length}):`,
   ];
   for (const step of plan.steps) {
     lines.push(`  [dry-run] ${step.id} ${step.name} (timeout=${step.timeoutMs}ms)`);
     lines.push(`    command: ${step.command}`);
   }
-  lines.push('以上只是预览；去掉 --dry-run 才会真正执行门禁。');
+  lines.push('This is only a preview; remove --dry-run to run the gate.');
   return lines;
 }

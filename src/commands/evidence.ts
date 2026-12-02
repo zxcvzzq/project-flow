@@ -1,14 +1,16 @@
 /**
- * `evidence` 命令层：证据复制、sha256/size 计算、索引读写。
+ * `evidence` command layer: copy evidence, compute sha256/size, read/write the index.
  *
- * 退出码由 CLI 映射：
- * - 0：登记 / 列出（含空索引）；
- * - 1：同名证据已存在且未加 --force；
- * - 2：用法、源文件缺失/不是文件、日期非法、主题为空、索引损坏、读写失败。
+ * Exit codes are mapped by the CLI:
+ * - 0: registered / listed (including an empty index);
+ * - 1: an evidence file with the same name exists and --force was not passed;
+ * - 2: usage, missing source / source not a file, invalid date, empty topic,
+ *   corrupt index, read/write failure.
  *
- * 只写 `<dir>/docs/engineering/evidence/`；add 复制源文件（不移动），索引用
- * `<index>.tmp-*` + rename 原子写；索引写失败且本次是新建目标文件时删除它。
- * 不打印堆栈。
+ * Writes only under `<dir>/docs/engineering/evidence/`; add copies the source
+ * file (never moves it) and writes the index atomically via `<index>.tmp-*` plus
+ * rename; if the index write fails after this run created the target file, that
+ * file is removed. No stack traces.
  */
 
 import {
@@ -54,7 +56,7 @@ export class EvidenceInputError extends Error {
   }
 }
 
-/** 同名证据冲突（退出码 1，不是输入错误）。 */
+/** Same-name evidence conflict (exit code 1, not an input error). */
 export class EvidenceConflictError extends Error {
   readonly hint: string;
   readonly path: string | undefined;
@@ -80,20 +82,20 @@ function resolveProjectDir(cwd: string, dir: string | undefined): string {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new EvidenceInputError(
-        '项目目录不存在。',
-        '用 --dir 指向存在的项目目录；相对路径按当前目录解析。',
+        'Project directory not found.',
+        'Pass --dir with an existing project directory; relative paths resolve from the current directory.',
         absolute,
       );
     }
-    throw new EvidenceInputError('无法读取项目目录。', '确认目录权限后重试。', absolute);
+    throw new EvidenceInputError('Cannot read the project directory.', 'Check directory permissions and retry.', absolute);
   }
   if (!stats.isDirectory()) {
-    throw new EvidenceInputError('项目路径不是目录。', '--dir 指向项目目录，不是文件。', absolute);
+    throw new EvidenceInputError('Project path is not a directory.', '--dir must point at the project directory, not a file.', absolute);
   }
   return absolute;
 }
 
-/** 读索引；不存在返回空数组（list 的“证据为空”、add 的首次登记）。 */
+/** Read the index; a missing file means an empty array (list's "no evidence", add's first registration). */
 function readIndex(evidenceDir: string): EvidenceEntry[] {
   const indexPath = join(evidenceDir, 'index.json');
   let stats: Stats;
@@ -102,12 +104,12 @@ function readIndex(evidenceDir: string): EvidenceEntry[] {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') return [];
-    throw new EvidenceInputError('无法读取证据索引。', '确认索引路径与权限后重试。', indexPath);
+    throw new EvidenceInputError('Cannot read the evidence index.', 'Check the index path and permissions, then retry.', indexPath);
   }
   if (!stats.isFile()) {
     throw new EvidenceInputError(
-      '证据索引不是普通文件。',
-      'index.json 应是数组；当前路径不是文件。',
+      'Evidence index is not a regular file.',
+      'index.json must be an array; the current path is not a file.',
       indexPath,
     );
   }
@@ -118,8 +120,8 @@ function readIndex(evidenceDir: string): EvidenceEntry[] {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new EvidenceInputError(
-      `读取证据索引失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认索引可读后重试。',
+      `Failed to read the evidence index${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the index is readable, then retry.',
       indexPath,
     );
   }
@@ -140,8 +142,8 @@ function writeIndex(evidenceDir: string, entries: readonly EvidenceEntry[]): str
     mkdirSync(dirname(indexPath), { recursive: true });
   } catch {
     throw new EvidenceInputError(
-      '证据目录创建失败。',
-      '确认 <项目>/docs/engineering/evidence 可写后重试。',
+      'Failed to create the evidence directory.',
+      'Check that <project>/docs/engineering/evidence is writable, then retry.',
       indexPath,
     );
   }
@@ -150,8 +152,8 @@ function writeIndex(evidenceDir: string, entries: readonly EvidenceEntry[]): str
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new EvidenceInputError(
-      `写证据索引失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认证据目录可写后重试；索引未更新。',
+      `Failed to write the evidence index${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the evidence directory is writable; the index was not updated.',
       indexPath,
     );
   }
@@ -166,17 +168,17 @@ function assertSourceFile(sourceAbsolute: string): Stats {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new EvidenceInputError(
-        '源文件不存在。',
-        '用 --from 指向存在的证据文件；相对路径按当前目录解析。',
+        'Source file not found.',
+        'Pass --from with an existing evidence file; relative paths resolve from the current directory.',
         sourceAbsolute,
       );
     }
-    throw new EvidenceInputError('无法读取源文件。', '确认文件权限后重试。', sourceAbsolute);
+    throw new EvidenceInputError('Cannot read the source file.', 'Check file permissions and retry.', sourceAbsolute);
   }
   if (!stats.isFile()) {
     throw new EvidenceInputError(
-      '源文件不是普通文件。',
-      '--from 指向文件，不是目录。',
+      'Source file is not a regular file.',
+      '--from must point at a file, not a directory.',
       sourceAbsolute,
     );
   }
@@ -184,23 +186,23 @@ function assertSourceFile(sourceAbsolute: string): Stats {
 }
 
 export interface EvidenceAddOptions {
-  /** `--from` 源文件。 */
+  /** `--from` source file. */
   fromPath: string;
-  /** `--topic` 主题。 */
+  /** `--topic` topic. */
   topic: string;
-  /** `--date=YYYY-MM-DD`；缺省本机当天。 */
+  /** `--date=YYYY-MM-DD`; defaults to today on the local machine. */
   date?: string;
-  /** `--command` 可选来源命令。 */
+  /** `--command` optional source command. */
   command?: string;
-  /** `--dir`；默认当前目录。 */
+  /** `--dir`; defaults to the current directory. */
   dir?: string;
-  /** `--force`：允许覆盖同名证据并更新索引。 */
+  /** `--force`: allow overwriting same-name evidence and updating the index. */
   force: boolean;
-  /** `--break-lock`：删除陈旧锁后再写；默认 false。 */
+  /** `--break-lock`: remove a stale lock before writing; defaults to false. */
   breakLock?: boolean;
-  /** `--no-wait`：锁被占用时立即失败；默认等待 2s。 */
+  /** `--no-wait`: fail immediately when the lock is held; defaults to a 2s wait. */
   noWait?: boolean;
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for resolving relative paths; the CLI passes the current directory. */
   cwd: string;
 }
 
@@ -208,17 +210,19 @@ export interface EvidenceAddResult {
   entry: EvidenceEntry;
   targetPath: string;
   indexPath: string;
-  /** 是否覆盖了已存在的同名证据。 */
+  /** Whether an existing same-name evidence file was replaced. */
   replaced: boolean;
 }
 
 /**
- * 复制源文件到 `<dir>/docs/engineering/evidence/<topic>-<date>.<ext>`，
- * 计算 sha256/size，更新 index.json（按 name 升序、同 name 替换）。
+ * Copy the source file to `<dir>/docs/engineering/evidence/<topic>-<date>.<ext>`,
+ * compute sha256/size and update index.json (sorted by name, same-name replaced).
  *
- * 并发：整个“读索引—判冲突—复制—写索引”在 `<index>.lock` 内，避免两个 add
- * 同时读到旧索引后互相覆盖。`--force` 覆盖前先把旧文件 rename 成 `.bak-<runId>`，
- * 索引写成功后再删；索引失败则恢复旧文件，避免“覆盖后不可恢复”。
+ * Concurrency: the whole "read index - detect conflict - copy - write index" runs
+ * inside `<index>.lock`, so two adds cannot read the old index and overwrite each
+ * other. With `--force`, the old file is renamed to `.bak-<runId>` before copying
+ * and removed after the index write succeeds; if the index write fails, the old
+ * file is restored, so an overwrite is never unrecoverable.
  */
 export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
   const sourceAbsolute = resolveFrom(options.cwd, options.fromPath);
@@ -227,24 +231,24 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
   const date = options.date ?? formatLocalDate(new Date());
   if (!isValidDateString(date)) {
     throw new EvidenceInputError(
-      `日期不是合法的 YYYY-MM-DD：${date}。`,
-      '用 --date=YYYY-MM-DD 传真实存在的日期（如 2026-10-25），不传则取本机当天。',
+      `Date is not a valid YYYY-MM-DD: ${date}.`,
+      'Pass --date=YYYY-MM-DD with a real date (e.g. 2026-10-25), or omit it to use today on the local machine.',
     );
   }
 
   const normalizedTopic = normalizeTopic(options.topic);
   if (normalizedTopic === '') {
     throw new EvidenceInputError(
-      '主题规范化后为空。',
-      '--topic 至少包含一个非空白、非斜杠字符；空白与斜杠会被替换为 -。',
+      'Topic is empty after normalization.',
+      '--topic must contain at least one non-whitespace, non-slash character; whitespace and slashes become -.',
     );
   }
 
   const extension = extname(sourceAbsolute);
   if (extension === '') {
     throw new EvidenceInputError(
-      '源文件没有扩展名，无法按 <topic>-<date>.<ext> 命名。',
-      '换一个有扩展名的源文件，或先把源文件保存成带扩展名的文件。',
+      'Source file has no extension; cannot name it <topic>-<date>.<ext>.',
+      'Use a source file with an extension, or save the source with one first.',
       sourceAbsolute,
     );
   }
@@ -254,8 +258,8 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
     command = options.command.trim();
     if (command === '') {
       throw new EvidenceInputError(
-        '--command 不能为空字符串。',
-        '去掉 --command，或写产生该证据的命令。',
+        '--command must not be an empty string.',
+        'Remove --command, or write the command that produced this evidence.',
       );
     }
   }
@@ -266,8 +270,8 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
     mkdirSync(evidenceDir, { recursive: true });
   } catch {
     throw new EvidenceInputError(
-      '证据目录创建失败。',
-      '确认 <项目>/docs/engineering/evidence 可写后重试。',
+      'Failed to create the evidence directory.',
+      'Check that <project>/docs/engineering/evidence is writable, then retry.',
       evidenceDir,
     );
   }
@@ -283,8 +287,8 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new EvidenceInputError(
-      `读取源文件失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认源文件可读后重试。',
+      `Failed to read the source file${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the source file is readable, then retry.',
       sourceAbsolute,
     );
   }
@@ -297,8 +301,8 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
         const replaced = existsSync(targetPath);
         if (replaced && !options.force) {
           throw new EvidenceConflictError(
-            '同名证据已存在。',
-            '加 --force 覆盖并更新索引，或换一个 --topic/--date。',
+            'Evidence with the same name already exists.',
+            'Add --force to overwrite and update the index, or choose another --topic/--date.',
             targetPath,
           );
         }
@@ -311,8 +315,8 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
           } catch (error) {
             const code = (error as NodeJS.ErrnoException).code;
             throw new EvidenceInputError(
-              `备份同名证据失败${code === undefined ? '' : `（${code}）`}。`,
-              '确认证据目录可写后重试；未覆盖旧文件。',
+              `Failed to back up the same-name evidence${code === undefined ? '' : ` (${code})`}.`,
+              'Check that the evidence directory is writable; the old file was not overwritten.',
               targetPath,
             );
           }
@@ -325,13 +329,13 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
             try {
               renameSync(backupPath, targetPath);
             } catch {
-              // best effort：下面按实际状态提示。
+              // best effort: the hint below reflects the actual state.
             }
           }
           const code = (error as NodeJS.ErrnoException).code;
           throw new EvidenceInputError(
-            `复制证据失败${code === undefined ? '' : `（${code}）`}。`,
-            '确认证据目录可写后重试；索引未更新。',
+            `Failed to copy the evidence${code === undefined ? '' : ` (${code})`}.`,
+            'Check that the evidence directory is writable; the index was not updated.',
             targetPath,
           );
         }
@@ -351,7 +355,7 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
             try {
               rmSync(backupPath, { force: true });
             } catch {
-              // best effort：残留 .bak 不影响索引，verify 会把它当普通文件忽略。
+              // best effort: a leftover .bak does not affect the index; verify ignores it as a regular file.
             }
           }
           return { entry, targetPath, indexPath, replaced };
@@ -361,21 +365,21 @@ export function addEvidence(options: EvidenceAddOptions): EvidenceAddResult {
               rmSync(targetPath, { force: true });
               renameSync(backupPath, targetPath);
             } catch {
-              // best effort：下面按实际状态提示。
+              // best effort: the hint below reflects the actual state.
             }
           } else if (!replaced) {
             try {
               rmSync(targetPath, { force: true });
             } catch {
-              // best effort：删不掉时在下面按实际状态提示人工清理。
+              // best effort: if it cannot be removed, the hint below asks for manual cleanup.
             }
           }
           if (error instanceof EvidenceInputError) {
             const hint = replaced
-              ? '索引未更新；已尝试恢复同名旧证据，请核对文件与索引后再重试。'
+              ? 'The index was not updated; attempted to restore the previous same-name evidence. Check the file and index before retrying.'
               : existsSync(targetPath)
-                ? '索引未更新；本次新复制的文件未能删除，请手工删除后再重试。'
-                : '索引未更新；本次新复制的证据文件已删除，修复证据目录权限后重试。';
+                ? 'The index was not updated; the file copied by this run could not be removed. Delete it manually and retry.'
+                : 'The index was not updated; the evidence file copied by this run was removed. Fix the evidence directory permissions and retry.';
             throw new EvidenceInputError(error.message, hint, error.path);
           }
           throw error;
@@ -402,9 +406,9 @@ export interface EvidenceIssue {
 export interface EvidenceVerifyOptions {
   dir?: string;
   cwd: string;
-  /** `--fix`：删掉缺失条目的索引项、把可解析的孤儿文件补进索引；不删文件。 */
+  /** `--fix`: drop index entries whose files are missing and re-register parseable orphans; never deletes files. */
   fix?: boolean;
-  /** 仅 `--fix` 生效：是否需要清理陈旧锁。 */
+  /** `--fix` only: whether to clear a stale lock. */
   breakLock?: boolean;
 }
 
@@ -413,7 +417,7 @@ export interface EvidenceVerifyResult {
   entries: number;
   issues: EvidenceIssue[];
   fixed: boolean;
-  /** 本次修复动作数（丢弃缺失项 + 补登孤儿）；未 --fix 时为 0。 */
+  /** Number of repairs in this run (dropped missing entries + re-registered orphans); 0 without --fix. */
   fixedCount: number;
 }
 
@@ -441,49 +445,51 @@ function collectEvidenceIssues(
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new EvidenceInputError(
-      `读取证据目录失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认目录可读后重试。',
+      `Failed to read the evidence directory${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the directory is readable, then retry.',
       evidenceDir,
     );
   }
 
   for (const entry of entries) {
     if (!files.has(entry.name)) {
-      issues.push({ kind: 'missing', name: entry.name, detail: '索引有条目，文件不存在' });
+      issues.push({ kind: 'missing', name: entry.name, detail: 'Index entry exists, file is missing' });
       continue;
     }
     let content: Buffer;
     try {
       content = readFileSync(join(evidenceDir, entry.name));
     } catch {
-      issues.push({ kind: 'missing', name: entry.name, detail: '索引有条目，文件不可读' });
+      issues.push({ kind: 'missing', name: entry.name, detail: 'Index entry exists, file is unreadable' });
       continue;
     }
     if (content.byteLength !== entry.size) {
       issues.push({
         kind: 'size',
         name: entry.name,
-        detail: `文件 ${content.byteLength} 字节，索引 ${entry.size} 字节`,
+        detail: `File is ${content.byteLength} bytes, index says ${entry.size} bytes`,
       });
       continue;
     }
     if (sha256Content(content) !== entry.sha256) {
-      issues.push({ kind: 'sha256', name: entry.name, detail: '文件 sha256 与索引不一致' });
+      issues.push({ kind: 'sha256', name: entry.name, detail: 'File sha256 does not match the index' });
     }
   }
 
   const known = new Set(entries.map((entry) => entry.name));
   for (const name of [...files].sort()) {
     if (specialEvidenceFile(name) || known.has(name)) continue;
-    issues.push({ kind: 'orphan', name, detail: '文件存在但未登记索引' });
+    issues.push({ kind: 'orphan', name, detail: 'File exists but is not in the index' });
   }
   return { issues, files };
 }
 
 /**
- * 校验索引 ↔ 文件一致性；`--fix` 只做可逆修复：丢弃缺失条目的索引项、
- * 把 `<topic>-<date>.<ext>` 的孤儿文件补登（source 记 `(recovered)`）。
- * 哈希/大小不一致不自动“洗白”，保留条目并继续报错，交人判断。
+ * Check index <-> file consistency; `--fix` performs only reversible repairs:
+ * drop index entries whose files are missing and re-register
+ * `<topic>-<date>.<ext>` orphans (source is recorded as `(recovered)`).
+ * Hash/size mismatches are never silently "fixed": the entry stays and the
+ * issue is still reported for a human to judge.
  */
 export function verifyEvidence(options: EvidenceVerifyOptions): EvidenceVerifyResult {
   const dir = resolveProjectDir(options.cwd, options.dir);
@@ -524,11 +530,11 @@ export function verifyEvidence(options: EvidenceVerifyOptions): EvidenceVerifyRe
             existing.add(issue.name);
             fixedCount += 1;
           } catch {
-            // 读不到就保留 orphan 问题，不猜内容。
+            // Unreadable: keep the orphan issue; do not guess the content.
           }
         }
 
-        // 仍存在的问题：哈希/大小不一致、无法解析的孤儿、读取失败的孤儿。
+        // Remaining issues: hash/size mismatches, unparseable orphans, unreadable orphans.
         const remaining = issues.filter((issue) => {
           if (issue.kind === 'missing') return false;
           if (issue.kind === 'orphan') return !existing.has(issue.name);
@@ -557,25 +563,25 @@ export function verifyEvidence(options: EvidenceVerifyOptions): EvidenceVerifyRe
 export const DEFAULT_EVIDENCE_LIST_LIMIT = 100;
 
 export interface EvidenceListOptions {
-  /** `--dir`；默认当前目录。 */
+  /** `--dir`; defaults to the current directory. */
   dir?: string;
-  /** 最多返回条数；缺省 100。 */
+  /** Maximum entries to return; defaults to 100. */
   limit?: number;
-  /** `--all`：不截断；与 limit 同时出现时 all 优先。 */
+  /** `--all`: no truncation; wins over limit when both are given. */
   all?: boolean;
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for resolving relative paths; the CLI passes the current directory. */
   cwd: string;
 }
 
 export interface EvidenceListResult {
-  /** 截断后的条目（按 name 升序）。 */
+  /** Entries after truncation (sorted by name ascending). */
   entries: EvidenceEntry[];
   indexPath: string;
-  /** 索引文件是否存在；不存在时 entries 为空。 */
+  /** Whether the index file exists; entries is empty when it does not. */
   exists: boolean;
-  /** 截断前总数。 */
+  /** Total before truncation. */
   total: number;
-  /** 是否因 limit/默认上限截断。 */
+  /** Whether the result was truncated by limit/the default cap. */
   truncated: boolean;
 }
 

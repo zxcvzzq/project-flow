@@ -1,12 +1,15 @@
 /**
- * `handoff` 命令层：只做 git 读取、项目文件读取与 `--out` 写入；事实渲染在 core。
+ * `handoff` command layer: git reads, project file reads and `--out` writes;
+ * fact rendering lives in core.
  *
- * 退出码由 CLI 映射：
- * - 0：生成交接事实（stdout / 文件）；
- * - 2：非 git 目录、git 命令失败、目录/交付记录/报告读取失败、`--out` 冲突或写入失败。
+ * Exit codes are mapped by the CLI:
+ * - 0: handoff facts generated (stdout / file);
+ * - 2: non-git directory, git command failure, read failure for the directory /
+ *   delivery records / report, `--out` conflict or write failure.
  *
- * `.flow.json` 读不到只写“未配置”，不让命令失败；闸门报告格式坏只记“无法解析”。
- * 不打印堆栈，不写判断与下一步。
+ * An unreadable `.flow.json` records "not configured" without failing the
+ * command; a malformed gate report only records "cannot parse". No stack traces,
+ * no judgements and no next steps.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -97,15 +100,15 @@ function resolveProjectDir(cwd: string, dir: string | undefined): string {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new HandoffInputError(
-        '项目目录不存在。',
-        '用 --dir 指向存在的项目目录；相对路径按当前目录解析。',
+        'Project directory does not exist.',
+        'Point --dir at an existing project directory; relative paths resolve from the current directory.',
         absolute,
       );
     }
-    throw new HandoffInputError('无法读取项目目录。', '确认目录权限后重试。', absolute);
+    throw new HandoffInputError('Cannot read the project directory.', 'Check directory permissions and retry.', absolute);
   }
   if (!stats.isDirectory()) {
-    throw new HandoffInputError('项目路径不是目录。', '--dir 指向项目目录，不是文件。', absolute);
+    throw new HandoffInputError('Project path is not a directory.', '--dir points at a project directory, not a file.', absolute);
   }
   return absolute;
 }
@@ -124,11 +127,11 @@ function readGateFact(path: string, current: HandoffGateComparison): HandoffGate
 
 interface DeliveryRecordScan {
   unverified: HandoffUnverifiedItem[];
-  /** 两节事实只用于 Markdown（`## 交付记录自决与待复核`），不进 JSON。 */
+  /** Two-section facts feed Markdown only (`## Delivery self-decisions and review items`), never JSON. */
   reviews: HandoffReviewFileFact[];
 }
 
-/** 扫一遍 `交付-*.md`：未验证项与回执两节各取所需，文件只读一次。 */
+/** Scan `交付-*.md` once and collect both unverified items and the two receipt sections. */
 function scanDeliveryRecords(dir: string): DeliveryRecordScan {
   const tasksDir = join(dir, 'docs', 'engineering', 'tasks');
   let names: string[];
@@ -138,8 +141,8 @@ function scanDeliveryRecords(dir: string): DeliveryRecordScan {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') return { unverified: [], reviews: [] };
     throw new HandoffInputError(
-      '无法读取任务目录。',
-      '确认 <项目>/docs/engineering/tasks 可读后重试。',
+      'Cannot read the tasks directory.',
+      'Confirm <project>/docs/engineering/tasks is readable and retry.',
       tasksDir,
     );
   }
@@ -153,8 +156,8 @@ function scanDeliveryRecords(dir: string): DeliveryRecordScan {
       stats = statSync(fullPath);
     } catch {
       throw new HandoffInputError(
-        '无法读取交付记录。',
-        '确认交付记录存在且可读后重试。',
+        'Cannot read the delivery record.',
+        'Confirm the delivery record exists and is readable, then retry.',
         fullPath,
       );
     }
@@ -165,8 +168,8 @@ function scanDeliveryRecords(dir: string): DeliveryRecordScan {
       text = readFileSync(fullPath, 'utf8');
     } catch {
       throw new HandoffInputError(
-        '无法读取交付记录。',
-        '确认交付记录可读后重试。',
+        'Cannot read the delivery record.',
+        'Confirm the delivery record is readable and retry.',
         fullPath,
       );
     }
@@ -189,22 +192,22 @@ function writeHandoffFile(absolutePath: string, markdown: string, force: boolean
       stats = statSync(absolutePath);
     } catch {
       throw new HandoffInputError(
-        '无法检查输出路径。',
-        '确认 --out 及上级目录可读后重试。',
+        'Cannot inspect the output path.',
+        'Confirm --out and its parent directory are readable and retry.',
         absolutePath,
       );
     }
     if (stats.isDirectory()) {
       throw new HandoffInputError(
-        '输出路径是目录，不是文件。',
-        '--out 指向文件路径（含文件名）。',
+        'Output path is a directory, not a file.',
+        '--out must be a file path, including the file name.',
         absolutePath,
       );
     }
     if (!force) {
       throw new HandoffInputError(
-        '输出文件已存在。',
-        '加 --force 覆盖，或换一个 --out 路径。',
+        'Output file already exists.',
+        'Add --force to overwrite, or choose another --out path.',
         absolutePath,
       );
     }
@@ -216,13 +219,13 @@ function writeHandoffFile(absolutePath: string, markdown: string, force: boolean
     parentStats = statSync(parent);
   } catch {
     throw new HandoffInputError(
-      '输出目录不存在。',
-      '先创建输出目录，或换一个 --out 路径。',
+      'Output directory does not exist.',
+      'Create the output directory first, or choose another --out path.',
       absolutePath,
     );
   }
   if (!parentStats.isDirectory()) {
-    throw new HandoffInputError('输出目录不是目录。', '换一个 --out 路径。', absolutePath);
+    throw new HandoffInputError('Output directory is not a directory.', 'Choose another --out path.', absolutePath);
   }
 
   try {
@@ -231,42 +234,43 @@ function writeHandoffFile(absolutePath: string, markdown: string, force: boolean
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'EEXIST') {
       throw new HandoffInputError(
-        '输出文件已存在。',
-        '加 --force 覆盖，或换一个 --out 路径。',
+        'Output file already exists.',
+        'Add --force to overwrite, or choose another --out path.',
         absolutePath,
       );
     }
     throw new HandoffInputError(
-      `写入交接文件失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认输出路径可写后重试；本次未修改已有文件。',
+      `Failed to write the handoff file${code === undefined ? '' : ` (${code})`}.`,
+      'Confirm the output path is writable and retry; existing files were not modified.',
       absolutePath,
     );
   }
 }
 
 export interface HandoffOptions {
-  /** `--dir`；默认当前目录。 */
+  /** `--dir`; defaults to the current directory. */
   dir?: string;
-  /** `--out`；给出时写文件，否则只返回 Markdown。 */
+  /** `--out`; write a file when given, otherwise return Markdown only. */
   outPath?: string;
-  /** `--force`：允许覆盖已存在的 `--out`。 */
+  /** `--force`: allow overwriting an existing `--out`. */
   force: boolean;
-  /** `--gate-report`；缺省 `<dir>/docs/engineering/evidence/gate-latest.json`。 */
+  /** `--gate-report`; defaults to `<dir>/docs/engineering/evidence/gate-latest.json`. */
   gateReportPath?: string;
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for relative paths, passed by the CLI as the current directory. */
   cwd: string;
 }
 
 export interface HandoffResult {
   facts: HandoffFacts;
   markdown: string;
-  /** 仅 `--out` 成功写入时存在，绝对路径。 */
+  /** Present only after a successful `--out` write; absolute path. */
   outPath?: string;
 }
 
 /**
- * 取交接事实并渲染 Markdown。只读 git 与项目文件；只有 `--out` 会写一个文件。
- * 非 git / git 命令失败 → HandoffInputError（退出码 2）。
+ * Collect handoff facts and render Markdown. Reads git and project files only;
+ * just `--out` writes a file. Non-git / git command failures →
+ * HandoffInputError (exit 2).
  */
 export function generateHandoff(options: HandoffOptions): HandoffResult {
   const dir = resolveProjectDir(options.cwd, options.dir);
@@ -274,8 +278,8 @@ export function generateHandoff(options: HandoffOptions): HandoffResult {
   const probe = git(dir, ['rev-parse', '--git-dir']);
   if (!probe.ok) {
     throw new HandoffInputError(
-      '不是 git 仓库，或无法读取 git 信息。',
-      '在 Git 仓库内运行，或用 --dir 指向仓库根目录；确认已安装 git 且仓库可读。',
+      'Not a git repository, or git information cannot be read.',
+      'Run inside a Git repository, or point --dir at the repository root; confirm git is installed and the repository is readable.',
       dir,
     );
   }
@@ -283,32 +287,32 @@ export function generateHandoff(options: HandoffOptions): HandoffResult {
   const branch = requireGit(
     dir,
     ['rev-parse', '--abbrev-ref', 'HEAD'],
-    '无法读取当前分支。',
-    '确认仓库至少有一次提交，且 git 可正常读取 HEAD。',
+    'Cannot read the current branch.',
+    'Confirm the repository has at least one commit and git can read HEAD.',
   );
   const head = requireGit(
     dir,
     ['rev-parse', '--short', 'HEAD'],
-    '无法读取 HEAD。',
-    '确认仓库至少有一次提交，且 git 可正常读取 HEAD。',
+    'Cannot read HEAD.',
+    'Confirm the repository has at least one commit and git can read HEAD.',
   );
   const headFull = requireGit(
     dir,
     ['rev-parse', 'HEAD'],
-    '无法读取 HEAD。',
-    '确认仓库至少有一次提交，且 git 可正常读取 HEAD。',
+    'Cannot read HEAD.',
+    'Confirm the repository has at least one commit and git can read HEAD.',
   );
   const lastCommit = requireGit(
     dir,
     ['log', '-1', '--format=%h %s'],
-    '无法读取最近一次提交。',
-    '确认仓库至少有一次提交，且 git 可正常读取提交历史。',
+    'Cannot read the latest commit.',
+    'Confirm the repository has at least one commit and git can read its history.',
   );
   const status = requireGit(
     dir,
     ['status', '--porcelain'],
-    '无法读取工作区状态。',
-    '确认 git 可正常读取索引与工作区后重试。',
+    'Cannot read worktree status.',
+    'Confirm git can read the index and worktree, then retry.',
   );
   const dirtyCount = status === '' ? 0 : status.split('\n').filter((line) => line.trim() !== '').length;
 
@@ -344,19 +348,19 @@ export function generateHandoff(options: HandoffOptions): HandoffResult {
     project = config.project;
     kitVersion = config.kit.version;
   } catch {
-    // `.flow.json` 读不到只是事实缺失：写“未配置”，不失败。
+    // An unreadable `.flow.json` only means a missing fact: record "not configured", never fail.
   }
 
   const gateReportPath =
     options.gateReportPath !== undefined
       ? resolveFrom(options.cwd, options.gateReportPath)
       : join(dir, DEFAULT_GATE_REPORT_RELATIVE);
-  // 当前工作区哈希与 gate 使用同一口径：porcelain 原文、排除报告文件自身。
+  // The current worktree hash uses the gate's rule: raw porcelain output, report file excluded.
   const statusForHash = gitOutput(dir, ['status', '--porcelain', '-uall']);
   if (!statusForHash.ok) {
     throw new HandoffInputError(
-      '无法读取工作区状态。',
-      '确认 git 可正常读取索引与工作区后重试。',
+      'Cannot read worktree status.',
+      'Confirm git can read the index and worktree, then retry.',
       dir,
     );
   }

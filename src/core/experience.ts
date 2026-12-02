@@ -1,9 +1,10 @@
 /**
- * 经验相关共享判据。纯函数：不读文件、不打印、不退出。
+ * Shared predicates for experience records. Pure functions: no file IO, no
+ * printing, no exits.
  *
- * 两个入口共用同一份判定，避免各写一份后悄悄漂移：
- * - `brief` 传解析后的 `experience` 对象；
- * - `check-return` 传任务包原始 JSON 里的 `experience` 值。
+ * Both entry points share one decision so two copies cannot drift:
+ * - `brief` passes the parsed `experience` object;
+ * - `check-return` passes the raw `experience` value from the task package.
  */
 
 import { LESSON_FIELDS } from './lesson.ts';
@@ -14,11 +15,12 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * 任务包是否留下“经验两库检索记录”。
+ * Whether the task package records a two-ledger experience search.
  *
- * `candidates` / `rejected` / `added` 任一非空数组，或 `note` 为非空白字符串，
- * 即算查过库（候选全被 rejected 也算）。`experience` 不是对象、数组、空数组、
- * 空白 note 都按缺失处理；只给 warning，不改 findings。
+ * Any non-empty `candidates` / `rejected` / `added` array, or a non-blank
+ * `note` string, counts as searched (even when every candidate was rejected).
+ * A non-object, array, empty array or blank note counts as missing; this only
+ * produces a warning and never changes findings.
  */
 export function hasExperienceRecord(experience: unknown): boolean {
   if (!isObject(experience)) return false;
@@ -30,7 +32,7 @@ export function hasExperienceRecord(experience: unknown): boolean {
   return typeof note === 'string' && note.trim() !== '';
 }
 
-/** 去掉列表符号、标题与句末标点后仍有内容的行（与 `lesson add` 的“无更新”口径一致）。 */
+/** Lines with content after stripping list markers, headings and trailing punctuation (same "no update" rule as `lesson add`). */
 function meaningfulLines(content: string): string[] {
   const lines: string[] = [];
   for (const raw of content.split(/\r?\n/)) {
@@ -47,10 +49,11 @@ function meaningfulLines(content: string): string[] {
 const NO_UPDATE_TEXTS = new Set(['无', '无新增', '无新增经验']);
 
 /**
- * `## 本次发现` 是否是显式的“没有新增”。
+ * Whether `## 本次发现` explicitly says there is nothing new.
  *
- * 与 `lesson add` 一致：去掉空白/列表符号/句末标点后只有一行，且该行是
- * `无` / `无新增` / `无新增经验` 或以 `无新增` 开头（如“无新增经验/知识/规则”）。
+ * Same rule as `lesson add`: after stripping whitespace, list markers and
+ * trailing punctuation exactly one line remains, and it is `无` / `无新增` /
+ * `无新增经验` or starts with `无新增`.
  */
 export function isNoDiscoveryContent(content: string): boolean {
   const lines = meaningfulLines(content);
@@ -59,14 +62,16 @@ export function isNoDiscoveryContent(content: string): boolean {
   return NO_UPDATE_TEXTS.has(line) || line.startsWith('无新增');
 }
 
-/** 六字段行：必须 `-` 开头，字段名后允许中英文冒号，值非空。 */
+/** Six-field line: must start with `-`, allow a full-width or ASCII colon after the label, and carry a non-empty value. */
 const DISCOVERY_FIELD_LINE = /^\s*-\s+([^：:\n]+?)\s*[：:]\s*(.*)$/;
 
 /**
- * 按 `lesson add` 的六字段格式检查 `## 本次发现`，返回缺失字段（按 `LESSON_FIELDS` 顺序）。
+ * Check `## 本次发现` against the `lesson add` six-field format and return the
+ * missing fields in `LESSON_FIELDS` order.
  *
- * 只认每个字段一行、以 `-` 开头的 `- 字段：值` / `- 字段: 值`；编号列表、无列表符号
- * 或值留空都按缺失处理。同一字段出现多次时取第一处非空值，与 `lesson add` 一致。
+ * Only one `-`-prefixed `- field: value` line per field counts; numbered
+ * lists, missing list markers and empty values all count as missing. A repeated
+ * field keeps its first non-empty value, same as `lesson add`.
  */
 export function missingDiscoveryFields(content: string): LessonField[] {
   const seen = new Set<LessonField>();

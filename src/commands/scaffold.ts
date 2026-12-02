@@ -5,7 +5,7 @@ import { readKitVersion } from '../kit.ts';
 export interface ScaffoldOptions {
   target: string;
   name?: string;
-  /** 启动包目录（已由 CLI 解析成绝对路径） */
+  /** Kit directory (already resolved to an absolute path by the CLI). */
   kitDir: string;
   force?: boolean;
 }
@@ -13,19 +13,19 @@ export interface ScaffoldOptions {
 export interface ScaffoldResult {
   root: string;
   kitVersion: string;
-  /** 本次新建的文件（含新建的 `.gitignore`）。 */
+  /** Files created in this run (including a newly created `.gitignore`). */
   created: string[];
-  /** 本次往已有文件里追加了内容的文件（目前只有 `.gitignore` 的 managed 块）。 */
+  /** Files appended to in this run (currently only the managed block in `.gitignore`). */
   appended: string[];
-  /** 已存在且本次未改动的文件；`--force` 可覆盖的那些才会进这里，`.gitignore` 不在其中。 */
+  /** Files that already existed and were not changed; only files `--force` may overwrite land here, and `.gitignore` is not one. */
   skipped: string[];
 }
 
 const DIRS = ['docs/engineering/tasks', 'docs/engineering/evidence', 'docs/engineering/ledger'];
 
 /**
- * managed `.gitignore` 块：只放 project-flow 自己的门禁本地产物。
- * 不放 `.scratch/`、`dist/` 这类项目特定路径——那些由项目在块外自己决定。
+ * managed `.gitignore` block: only project-flow's own gate local artifacts.
+ * Project-specific paths such as `.scratch/` or `dist/` stay outside the block.
  */
 const MANAGED_IGNORE_ENTRIES = [
   'docs/engineering/evidence/gate-latest.json',
@@ -33,7 +33,7 @@ const MANAGED_IGNORE_ENTRIES = [
 ] as const;
 
 const MANAGED_IGNORE_MARKER =
-  '# project-flow：门禁本地产物（managed 块，块内勿手改；项目自己的忽略项写在块外）';
+  '# project-flow: gate local artifacts (managed block; do not edit inside; put project-specific ignores outside)';
 
 function managedIgnoreBlock(entries: readonly string[], eol: string, withMarker: boolean): string {
   const lines = withMarker ? [MANAGED_IGNORE_MARKER, ...entries] : [...entries];
@@ -45,8 +45,9 @@ function detectEol(content: string): string {
 }
 
 /**
- * 把缺失的忽略项接在原文之后：原内容逐字保留、不重排，已有条目不重复写。
- * 只追加缺失行（不追加已有条目的副本）；已有注释标记时不再重复标记。
+ * Append missing ignore entries after the original text: existing content is kept byte for byte
+ * and not reordered, and existing entries are not duplicated. Only missing lines are added; an
+ * existing marker comment is not repeated.
  */
 function appendManagedIgnore(
   content: string,
@@ -63,8 +64,9 @@ function appendManagedIgnore(
 }
 
 /**
- * `.gitignore` 是 append-only：新建时写 managed 块；已有文件只补缺失项；
- * 两条都在时一个字节都不改。`--force` 对它无效——项目自己的规则不能被覆盖掉。
+ * `.gitignore` is append-only: a new file gets the managed block; an existing file only gains
+ * missing entries; when both are present, nothing changes. `--force` does not apply: project
+ * rules must not be overwritten.
  */
 function ensureGitignore(root: string, created: string[], appended: string[]): void {
   const path = join(root, '.gitignore');
@@ -80,7 +82,7 @@ function ensureGitignore(root: string, created: string[], appended: string[]): v
   const missing = MANAGED_IGNORE_ENTRIES.filter((entry) => !present.has(entry));
   if (missing.length === 0) return;
 
-  // 标记已在就别再加一行；只补条目，保持块少而干净。
+  // Skip the marker when it is already there; add only entries, keeping the block small.
   const withMarker = !lines.includes(MANAGED_IGNORE_MARKER);
   writeFileSync(path, appendManagedIgnore(content, missing, withMarker), 'utf8');
   appended.push('.gitignore');
@@ -89,57 +91,58 @@ function ensureGitignore(root: string, created: string[], appended: string[]): v
 function readme(name: string, kitVersion: string, kitPath: string): string {
   return `# ${name}
 
-> 本项目的**规则不写在这里**：见启动包 \`${kitVersion}\`（\`${kitPath}\`）。
-> 任务单、交付记录、评审必达项、红线都在启动包里；本项目只放事实与证据。
+> This project's **rules are not written here**: see kit \`${kitVersion}\` (\`${kitPath}\`).
+> Task orders, delivery records, review must-haves and red lines live in the kit; this project holds facts and evidence only.
 
-## 目录
+## Directories
 
-- \`docs/engineering/tasks/\`：任务单与交付记录（从启动包模板复制后填写）
-- \`docs/engineering/evidence/\`：证据（命令输出、截图、日志，文件名带日期）
-- \`docs/engineering/ledger/\`：缺陷与风险台账
-- \`.flow.json\`：流程配置（启动包路径与版本）
+- \`docs/engineering/tasks/\`: task orders and delivery records (copy the kit template, then fill it in)
+- \`docs/engineering/evidence/\`: evidence (command output, screenshots, logs; date in the filename)
+- \`docs/engineering/ledger/\`: defect and risk ledger
+- \`.flow.json\`: flow config (kit path and version)
 
-## 下一步
+## Next steps
 
-- [ ] 写第一条需求：编号 + 可观察的验收判据
-- [ ] 复制启动包的「任务单」模板，先填**施工自检 5 行**
-- [ ] 把本项目接入门禁（启动包 \`03-脚本\`），红灯不许提交
-- [ ] 第一次提交前，按「项目基线清单」补全仓库/需求/工程质量三节
+- [ ] Write the first requirement: an id plus observable acceptance criteria
+- [ ] Copy the kit's "task order" template and fill in the **5-line builder self-check** first
+- [ ] Wire this project into the gate (kit \`03-脚本\`); red means no commit
+- [ ] Before the first commit, complete the repository / requirements / engineering-quality sections per the "project baseline checklist"
 `;
 }
 
 function engineeringReadme(kitVersion: string, kitPath: string): string {
-  return `# 工程文档
+  return `# Engineering docs
 
-规则与模板全部在启动包 \`${kitVersion}\`：\`${kitPath}\`。这里只放**本项目事实**。
+All rules and templates live in kit \`${kitVersion}\`: \`${kitPath}\`. This directory holds **this project's facts** only.
 
-| 要什么 | 去哪 |
+| What | Where |
 |---|---|
-| 任务单 / 交付记录 / 评审清单 | 启动包 \`01-模板\` |
-| 项目基线 / 指标模板 | 启动包 \`02-工程模板\` |
-| 红线与门禁 | 启动包 \`00-核心规范\` |
-| 审计基准（尺子） | 启动包 \`07-基准\` |
+| Task orders / delivery records / review checklist | kit \`01-模板\` |
+| Project baseline / metrics templates | kit \`02-工程模板\` |
+| Red lines and gate | kit \`00-核心规范\` |
+| Audit baseline (the ruler) | kit \`07-基准\` |
 
-约定：证据放 \`evidence/\`，文件名带日期；结论与判定写进任务单或交付记录，不写在证据里。
+Convention: evidence goes in \`evidence/\` with the date in the filename; conclusions and verdicts go in the task order or delivery record, not in evidence.
 
-## 派单前 / 收口
+## Before dispatch / close-out
 
-- **先提交 baseline**：\`.flow.json\`、\`docs/engineering/\`、任务包与任务书先做成一个 setup 提交，\`check-return\` 用它作 \`--base\`；setup 未提交时不要用 \`--base=HEAD\`，否则编排产物会被算成实现改动。
-- **复核包写到被忽略目录或仓库外**：提交复核包会让 \`as_of\` 过期；写进仓库就不要提交。
-- **不要靠删除 gate 产物凑干净工作区**：\`gate-latest.json\`、\`runs.jsonl\` 已由 \`.gitignore\` 的 managed 块排除。
+- **Commit the baseline first**: commit \`.flow.json\`, \`docs/engineering/\`, the task package and the task book as one setup commit; \`check-return\` uses it as \`--base\`. Do not use \`--base=HEAD\` before that setup commit, or orchestration artifacts are counted as implementation changes.
+- **Write the review package to an ignored directory or outside the repository**: committing it invalidates \`as_of\`; if it is inside the repository, do not commit it.
+- **Do not delete gate artifacts just to get a clean worktree**: \`gate-latest.json\` and \`runs.jsonl\` are already excluded by the \`.gitignore\` managed block.
 `;
 }
 
 /**
- * 铺一个项目骨架。**不复制启动包正文**——只记录路径与版本（单一来源原则）。
- * 已存在的文件默认跳过，不覆盖（要覆盖加 --force）；`.gitignore` 例外：始终 append-only。
+ * Lay out a project skeleton. **Does not copy kit content**: only the path and version are
+ * recorded (single source of truth). Existing files are skipped by default and not overwritten
+ * (use --force). `.gitignore` is the exception: always append-only.
  */
 export function scaffold(options: ScaffoldOptions): ScaffoldResult {
   const root = resolve(options.target);
   const kitDir = resolve(options.kitDir);
   const kitVersion = readKitVersion(kitDir);
   if (!kitVersion) {
-    throw new Error(`启动包里读不到版本号：${kitDir}/版本说明.md`);
+    throw new Error(`Cannot read the kit version: ${kitDir}/版本说明.md`);
   }
 
   for (const dir of DIRS) mkdirSync(join(root, dir), { recursive: true });

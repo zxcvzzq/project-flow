@@ -1,9 +1,12 @@
 /**
- * `run` 命令层：按 profile 选模型、生成派单 prompt、调用执行器 CLI、
- * 失败分类（额度/登录/其它）并自动降级到下一个候选模型。
+ * `run` command layer: pick models by profile, build the dispatch prompt, call
+ * the executor CLI, classify failures (quota/auth/other) and fall back to the
+ * next candidate model.
  *
- * 只认「调用失败」这一个额度信号：不做主动探测，也不猜测剩余额度。
- * 每次尝试都追加到 `docs/engineering/evidence/quota.jsonl`，供人看「为什么切了模型」。
+ * Quota is only inferred from a failed call: never probe proactively or guess
+ * remaining quota. Every attempt is appended to
+ * `docs/engineering/evidence/quota.jsonl` so a human can see why the model
+ * changed.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -40,14 +43,14 @@ export class RunInputError extends Error {
 
 export interface RunOptions {
   taskPath: string;
-  /** 模型 profile 名；缺省时按任务包 role 解析（roles 映射或同名 profile）。 */
+  /** Model profile name; when omitted, resolve it from the task package role (roles mapping or same-name profile). */
   profile?: string;
-  /** `--models`；缺省为 cwd 下的 models.json。 */
+  /** `--models`; defaults to models.json under cwd. */
   modelsPath?: string;
-  /** `--dir`：执行器工作目录，也是台账与回执的根。 */
+  /** `--dir`: executor working directory, also the root for ledgers and receipts. */
   dir: string;
   roleCardPath?: string;
-  /** `--dry-run`：只打印将要执行的命令与候选顺序，不启动进程、不写台账。 */
+  /** `--dry-run`: print the commands and candidate order only; start no process and write no ledger. */
   dryRun: boolean;
   cwd: string;
 }
@@ -60,7 +63,7 @@ export interface RunAttempt {
   failure: FailureKind | 'none';
   signal: string;
   durationMs: number;
-  /** 干跑时只有这些字段有意义。 */
+  /** In a dry run only these fields are meaningful. */
   command?: string[];
   dryRun?: boolean;
 }
@@ -70,15 +73,15 @@ export interface RunResult {
   runId: string;
   taskId: string;
   role: string;
-  /** 任务包 review.reviewer；未声明时不存在。 */
+  /** Task package review.reviewer; absent when not declared. */
   reviewer?: string;
-  /** 实际使用的 profile（显式 --profile 或按 role 解析）。 */
+  /** Profile actually used (explicit --profile or resolved from role). */
   profile: string;
-  /** 按角色约定的回执路径。 */
+  /** Receipt path agreed for the role. */
   receiptPath: string;
   model?: string;
   attempts: RunAttempt[];
-  /** 全部候选都失败时为 true；登录问题也会停在这里。 */
+  /** True when every candidate failed; an auth problem also stops here. */
   exhausted: boolean;
   authBlocked: boolean;
 }
@@ -94,14 +97,14 @@ function readModelsConfig(cwd: string, modelsPath: string | undefined): ModelsCo
     text = readFileSync(absolute, 'utf8');
   } catch {
     throw new ModelsConfigError(
-      '找不到 models.json；先在仓库根建一份（可参考 models.example.json）。',
+      'Cannot find models.json; create one at the repository root (see models.example.json).',
       absolute,
     );
   }
   return parseModelsConfig(text, absolute);
 }
 
-/** 一次尝试的台账行；append-only，失败也要留下原因。 */
+/** One ledger row per attempt; append-only, and failures keep their reason. */
 export interface QuotaLogEntry {
   schemaVersion: 1;
   at: string;
@@ -118,7 +121,7 @@ export interface QuotaLogEntry {
   receiptPath: string;
 }
 
-/** 一次 agent 派单的台账行：谁（role/model/executor）在哪个任务上做了什么。 */
+/** One ledger row per agent dispatch: who (role/model/executor) did what on which task. */
 export interface AgentRunEntry {
   schemaVersion: 1;
   at: string;
@@ -143,7 +146,7 @@ function appendLedger(dir: string, entry: QuotaLogEntry): void {
     mkdirSync(dirname(path), { recursive: true });
     appendFileSync(path, `${JSON.stringify(entry)}\n`, 'utf8');
   } catch {
-    // 台账写不进去不影响派单结果；人看输出里的尝试列表即可。
+    // A failed ledger write does not change the dispatch result; the attempt list in the output is enough.
   }
 }
 
@@ -153,24 +156,25 @@ function appendAgentRun(dir: string, entry: AgentRunEntry): void {
     mkdirSync(dirname(path), { recursive: true });
     appendFileSync(path, `${JSON.stringify(entry)}\n`, 'utf8');
   } catch {
-    // 同上：派单记录是旁路证据，不阻断执行。
+    // Same as above: the dispatch record is side evidence and never blocks execution.
   }
 }
 
 function shellQuote(argv: string[]): string {
   return argv
     .map((part) => {
-      // 内联 prompt 可能有几千字，干跑只显示长度，别把整段任务书糊到终端。
-      if (part.length > 120) return `<参数 ${part.length} 字符>`;
+      // An inlined prompt can be thousands of characters; show only its length in a dry run.
+      if (part.length > 120) return `<argument: ${part.length} chars>`;
       return /^[\w./:=@+-]+$/.test(part) ? part : `'${part.replaceAll("'", `'\\''`)}'`;
     })
     .join(' ');
 }
 
 /**
- * 执行一次「任务 → 候选模型 → 调用 → 失败降级」的完整循环。
+ * Run one complete "task -> candidate models -> call -> fallback" loop.
  *
- * 输入问题抛 RunInputError（CLI 映射退出 2）；调用失败本身不抛，写进 attempts。
+ * Input problems throw RunInputError (the CLI maps them to exit 2); call
+ * failures are recorded in attempts, not thrown.
  */
 export function runTask(options: RunOptions): RunResult {
   const dir = resolveFrom(options.cwd, options.dir);
@@ -181,7 +185,7 @@ export function runTask(options: RunOptions): RunResult {
     if (error instanceof ModelsConfigError) {
       throw new RunInputError(
         error.message,
-        '把 models.example.json 复制成 models.json，按本机实际执行器与模型改写。',
+        'Copy models.example.json to models.json and fill in the executors and models available on this machine.',
         error.path,
       );
     }
@@ -219,7 +223,7 @@ export function runTask(options: RunOptions): RunResult {
     if (error instanceof ModelsConfigError) {
       throw new RunInputError(
         error.message,
-        '在 models.json 的 roles 里把角色映射到 profile，或声明与角色同名的 profile；也可显式传 --profile。',
+        'Map the role to a profile in models.json roles, declare a profile with the same name as the role, or pass --profile explicitly.',
         error.path,
       );
     }
@@ -231,7 +235,7 @@ export function runTask(options: RunOptions): RunResult {
     candidates = resolveProfile(config, profile);
   } catch (error) {
     if (error instanceof ModelsConfigError) {
-      throw new RunInputError(error.message, '在 models.json 的 profiles 里声明该 profile。', error.path);
+      throw new RunInputError(error.message, 'Declare that profile under profiles in models.json.', error.path);
     }
     throw error;
   }
@@ -262,7 +266,7 @@ export function runTask(options: RunOptions): RunResult {
       });
     } catch (error) {
       if (error instanceof ModelsConfigError) {
-        throw new RunInputError(error.message, '检查 models.json 的 models/executors 段。', error.path);
+        throw new RunInputError(error.message, 'Check the models/executors sections in models.json.', error.path);
       }
       throw error;
     }
@@ -385,11 +389,11 @@ export function runTask(options: RunOptions): RunResult {
   };
 }
 
-/** 人读输出；`--json` 时由 CLI 走 serializeRunResult。 */
+/** Human-readable output; with `--json` the CLI uses serializeRunResult. */
 export function renderRunReport(result: RunResult, dir: string, dryRun: boolean): string {
   const lines: string[] = [];
   lines.push(
-    `派单 ${result.taskId}（role=${result.role}，profile=${result.profile}${dryRun ? '，干跑' : ''}）`,
+    `Dispatch ${result.taskId} (role=${result.role}, profile=${result.profile}${dryRun ? ', dry-run' : ''})`,
   );
   for (const attempt of result.attempts) {
     const head = `  ${attempt.index}. ${attempt.executor} / ${attempt.model}`;
@@ -398,20 +402,20 @@ export function renderRunReport(result: RunResult, dir: string, dryRun: boolean)
       continue;
     }
     if (attempt.failure === 'none') {
-      lines.push(`${head} → 成功（${(attempt.durationMs / 1000).toFixed(1)}s）`);
+      lines.push(`${head} → ok (${(attempt.durationMs / 1000).toFixed(1)}s)`);
       continue;
     }
-    const reason = attempt.signal === '' ? `退出码 ${attempt.exitCode}` : attempt.signal;
-    if (attempt.failure === 'quota') lines.push(`${head} → 额度不足：${reason}`);
-    else if (attempt.failure === 'auth') lines.push(`${head} → 登录/密钥问题：${reason}`);
-    else lines.push(`${head} → 失败：${reason}`);
+    const reason = attempt.signal === '' ? `exit code ${attempt.exitCode}` : attempt.signal;
+    if (attempt.failure === 'quota') lines.push(`${head} → quota exhausted: ${reason}`);
+    else if (attempt.failure === 'auth') lines.push(`${head} → authentication/key problem: ${reason}`);
+    else lines.push(`${head} → failed: ${reason}`);
   }
   if (result.authBlocked) {
-    lines.push('停在登录问题上：先修好该执行器的登录，再重派；不要靠换模型绕过。');
+    lines.push('Stopped on an authentication problem: fix that executor login, then dispatch again; do not work around it by switching models.');
   } else if (result.exhausted) {
-    lines.push(`候选模型全部失败：看 ${join(dir, QUOTA_LOG_RELATIVE)}，必要时补新的候选或等额度恢复。`);
+    lines.push(`All candidate models failed: see ${join(dir, QUOTA_LOG_RELATIVE)}; add candidates or wait for quota to recover.`);
   } else if (!dryRun) {
-    lines.push(`回执应为 ${result.receiptPath}；跑 flow check-return --receipt 自检。`);
+    lines.push(`Receipt expected at ${result.receiptPath}; run flow check-return --receipt to self-check.`);
   }
   return `${lines.join('\n')}\n`;
 }

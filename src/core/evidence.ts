@@ -1,9 +1,9 @@
 /**
- * 证据归位（evidence）的纯函数：主题规范化、日期校验、命名、sha256、
- * 索引解析/排序/渲染。不读文件、不写文件、不打印、不退出。
+ * Evidence filing (evidence) pure functions: topic normalization, date validation, naming,
+ * sha256, and index parsing/sorting/rendering. No file IO, printing, or process exit.
  *
- * 索引契约：`docs/engineering/evidence/index.json` 是数组，按 name 升序；
- * 每项 `{name, sha256, size, source, command?, date}`。
+ * Index contract: `docs/engineering/evidence/index.json` is an array sorted by name ascending;
+ * each entry is `{name, sha256, size, source, command?, date}`.
  */
 
 import { createHash } from 'node:crypto';
@@ -12,16 +12,16 @@ import { extname } from 'node:path';
 export interface EvidenceEntry {
   name: string;
   sha256: string;
-  /** 字节数。 */
+  /** Size in bytes. */
   size: number;
-  /** 调用方给出的源路径原文（相对路径保持相对）。 */
+  /** The source path exactly as the caller supplied it (relative stays relative). */
   source: string;
-  /** 可选：产生该证据的命令。 */
+  /** Optional: the command that produced this evidence. */
   command?: string;
   date: string;
 }
 
-/** 索引损坏/格式不合契约；命令层补路径后映射为退出码 2。 */
+/** The index is corrupt or violates the contract; the command layer adds the path and maps it to exit 2. */
 export class EvidenceIndexError extends Error {
   readonly hint: string;
 
@@ -33,13 +33,13 @@ export class EvidenceIndexError extends Error {
 }
 
 const INDEX_HINT =
-  '修复或重建 index.json：顶层必须是数组，每项含非空 name/sha256/source/date、非负整数 size；command 可选。';
+  'Fix or rebuild index.json: the top level must be an array; each entry needs a non-empty name/sha256/source/date and a non-negative integer size; command is optional.';
 
 function fail(message: string): never {
   throw new EvidenceIndexError(message, INDEX_HINT);
 }
 
-/** topic 里的空白与斜杠替换为 `-`，合并连续 `-`，去掉首尾 `-`。 */
+/** Replace whitespace and slashes in topic with `-`, collapse runs of `-`, and trim leading/trailing `-`. */
 export function normalizeTopic(topic: string): string {
   return topic
     .trim()
@@ -52,7 +52,7 @@ function pad2(value: number): string {
   return String(value).padStart(2, '0');
 }
 
-/** 本机当天（本地时区）的 YYYY-MM-DD；测试显式传 --date 以保持可复现。 */
+/** YYYY-MM-DD for today in the local time zone; tests pass --date explicitly to stay reproducible. */
 export function formatLocalDate(date: Date): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
@@ -63,7 +63,7 @@ function isLeapYear(year: number): boolean {
 
 const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
 
-/** 严格 YYYY-MM-DD，且必须是真实存在的日期（含闰年）。 */
+/** Strict YYYY-MM-DD that must be a real calendar date (leap years included). */
 export function isValidDateString(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (match === null) return false;
@@ -75,12 +75,12 @@ export function isValidDateString(value: string): boolean {
   return day <= maxDay;
 }
 
-/** 文件名 `<topic>-<date>.<ext>`；调用方保证 topic 已规范化且 ext 非空。 */
+/** File name `<topic>-<date>.<ext>`; caller guarantees a normalized topic and a non-empty ext. */
 export function buildEvidenceName(topic: string, date: string, sourcePath: string): string {
   return `${topic}-${date}${extname(sourcePath)}`;
 }
 
-/** sha256 全量十六进制（64 位小写）。 */
+/** Full sha256 in lowercase hex (64 characters). */
 export function sha256Content(content: Buffer | string): string {
   return createHash('sha256').update(content).digest('hex');
 }
@@ -93,14 +93,14 @@ function requireString(
 ): string {
   const value = record[key];
   if (typeof value !== 'string' || (!allowEmpty && value.trim() === '')) {
-    return fail(`证据索引第 ${index + 1} 条的 ${key} 必须是非空字符串。`);
+    return fail(`Evidence index entry ${index + 1}: ${key} must be a non-empty string.`);
   }
   return value;
 }
 
 /**
- * 解析并校验索引。错误一律抛 EvidenceIndexError（不回落空数组）。
- * 未知字段忽略；command 只在存在且合法时保留。
+ * Parse and validate the index. Always throw EvidenceIndexError on error (never fall back to an empty array).
+ * Unknown fields are ignored; command is kept only when present and valid.
  */
 export function parseEvidenceIndex(text: string): EvidenceEntry[] {
   let parsed: unknown;
@@ -108,15 +108,15 @@ export function parseEvidenceIndex(text: string): EvidenceEntry[] {
     parsed = JSON.parse(text);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    return fail(`证据索引不是合法 JSON：${reason}`);
+    return fail(`Evidence index is not valid JSON: ${reason}`);
   }
-  if (!Array.isArray(parsed)) return fail('证据索引顶层必须是数组。');
+  if (!Array.isArray(parsed)) return fail('Evidence index must be an array at the top level.');
 
   const entries: EvidenceEntry[] = [];
   for (let index = 0; index < parsed.length; index += 1) {
     const raw: unknown = parsed[index];
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
-      return fail(`证据索引第 ${index + 1} 条必须是对象。`);
+      return fail(`Evidence index entry ${index + 1} must be an object.`);
     }
     const record = raw as Record<string, unknown>;
     const name = requireString(record, 'name', index);
@@ -124,11 +124,11 @@ export function parseEvidenceIndex(text: string): EvidenceEntry[] {
     const source = requireString(record, 'source', index);
     const date = requireString(record, 'date', index);
     if (!isValidDateString(date)) {
-      return fail(`证据索引第 ${index + 1} 条的 date 不是合法的 YYYY-MM-DD。`);
+      return fail(`Evidence index entry ${index + 1}: date must be a valid YYYY-MM-DD.`);
     }
     const size = record.size;
     if (typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0) {
-      return fail(`证据索引第 ${index + 1} 条的 size 必须是非负整数。`);
+      return fail(`Evidence index entry ${index + 1}: size must be a non-negative integer.`);
     }
 
     const entry: EvidenceEntry = { name, sha256, size, source, date };
@@ -141,7 +141,7 @@ export function parseEvidenceIndex(text: string): EvidenceEntry[] {
   return sortEvidenceEntries(entries);
 }
 
-/** name 升序（按码元比较，不依赖运行环境 locale）。 */
+/** Name ascending (code-unit comparison, independent of the runtime locale). */
 export function sortEvidenceEntries(entries: readonly EvidenceEntry[]): EvidenceEntry[] {
   return [...entries].sort((left, right) => {
     if (left.name < right.name) return -1;
@@ -150,7 +150,7 @@ export function sortEvidenceEntries(entries: readonly EvidenceEntry[]): Evidence
   });
 }
 
-/** 同 name 替换后按 name 排序：--force 覆盖不会产生重复条目。 */
+/** Replace the entry with the same name, then sort by name: --force overwrite never duplicates entries. */
 export function upsertEvidenceEntry(
   entries: readonly EvidenceEntry[],
   entry: EvidenceEntry,
@@ -158,7 +158,7 @@ export function upsertEvidenceEntry(
   return sortEvidenceEntries([...entries.filter((item) => item.name !== entry.name), entry]);
 }
 
-/** 人类可读一行：`name  sha256前8  size`。 */
+/** One human-readable line: `name  first8-of-sha256  size`. */
 export function renderEvidenceLine(entry: EvidenceEntry): string {
   return `${entry.name}  ${entry.sha256.slice(0, 8)}  ${entry.size}`;
 }

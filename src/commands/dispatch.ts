@@ -1,9 +1,12 @@
 /**
- * `dispatch` 命令层：把任务包、任务书与执行者规程拼成一段可直接交给
- * 外部执行器（codex / mimo / antigravity / 人工）的 prompt。
+ * `dispatch` command layer: compose the task package, task brief and executor
+ * playbook into one prompt that can be handed directly to an external executor
+ * (codex / mimo / antigravity / a human).
  *
- * 只读：不派单、不起进程、不写 git、不写回执。唯一的写操作是 `--out`。
- * 退出码由 CLI 映射：成功 0；任务包/规程/输出文件问题抛 DispatchInputError → 2。
+ * Read-only: it does not dispatch, start processes, write git or write a
+ * receipt. The only write is `--out`.
+ * The CLI maps exit codes: 0 on success; task package / playbook / output file
+ * problems throw DispatchInputError -> 2.
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -26,36 +29,36 @@ export class DispatchInputError extends Error {
 }
 
 export interface DispatchOptions {
-  /** `--task` 任务包 JSON。 */
+  /** `--task` task package JSON. */
   taskPath: string;
-  /** `--role-card`；透传给 brief。 */
+  /** `--role-card`; passed through to brief. */
   roleCardPath?: string;
-  /** `--out`；给出时把 prompt 写文件，否则只返回。 */
+  /** `--out`; write the prompt to a file when given, otherwise only return it. */
   outPath?: string;
-  /** `--force`：允许覆盖已存在的 `--out`。 */
+  /** `--force`: allow overwriting an existing `--out`. */
   force: boolean;
-  /** `--executor`：执行器名字标签，只用于 prompt 抬头，不做能力校验。 */
+  /** `--executor`: executor name label used only in the prompt header; no capability check. */
   executor?: string;
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for resolving relative paths; the CLI passes the current directory. */
   cwd: string;
 }
 
 export interface DispatchResult {
   prompt: string;
-  /** brief 的非致命警告 + dispatch 自己的警告，由 CLI 写 stderr。 */
+  /** Non-fatal brief warnings plus dispatch warnings; the CLI writes them to stderr. */
   warnings: string[];
   taskId: string;
   role: BriefTaskPackage['role'];
-  /** 任务包 review.reviewer；未声明时不存在。 */
+  /** Task package review.reviewer; absent when not declared. */
   reviewer?: string;
-  /** 回执路径；所有角色统一在 tasks，角色只影响 prompt 边界与权限。 */
+  /** Receipt path; every role writes under tasks, and the role only changes prompt boundaries and permissions. */
   receiptPath: string;
   executor: string;
-  /** 仅 `--out` 成功写入时存在，绝对路径。 */
+  /** Present only after a successful `--out` write; absolute path. */
   outPath?: string;
 }
 
-/** 角色规程随仓库发布（package.json files 含 skills）。 */
+/** Role playbooks ship with the repository (package.json files includes skills). */
 const BUILDER_SKILL_PATH = fileURLToPath(
   new URL('../../skills/project-flow-builder/SKILL.md', import.meta.url),
 );
@@ -78,7 +81,7 @@ function resolveFrom(cwd: string, filePath: string): string {
   return isAbsolute(filePath) ? filePath : resolve(cwd, filePath);
 }
 
-/** 去掉 SKILL.md 的 YAML front matter：它是给技能加载器看的，喂给执行器是噪音。 */
+/** Strip SKILL.md YAML front matter: it is for the skill loader and is noise for an executor. */
 function stripFrontMatter(text: string): string {
   if (!text.startsWith('---\n')) return text;
   const end = text.indexOf('\n---\n', 4);
@@ -92,15 +95,15 @@ function readSkill(skillPath: string, label: string): string {
     stats = statSync(skillPath);
   } catch {
     throw new DispatchInputError(
-      `找不到${label}。`,
-      '确认 project-flow 仓库完整；该文件随 npm 包发布（package.json files 含 skills）。',
+      `Cannot find ${label}.`,
+      'Make sure the project-flow repository is complete; the file ships in the npm package (package.json files includes skills).',
       skillPath,
     );
   }
   if (!stats.isFile()) {
     throw new DispatchInputError(
-      `${label}路径不是普通文件。`,
-      '确认 skills 下的规程文件未被替换成目录。',
+      `${label} path is not a regular file.`,
+      'Make sure the playbook files under skills were not replaced by directories.',
       skillPath,
     );
   }
@@ -108,18 +111,18 @@ function readSkill(skillPath: string, label: string): string {
     return stripFrontMatter(readFileSync(skillPath, 'utf8')).trimEnd();
   } catch {
     throw new DispatchInputError(
-      `读取${label}失败。`,
-      '确认文件可读后重试。',
+      `Cannot read ${label}.`,
+      'Make sure the file is readable, then retry.',
       skillPath,
     );
   }
 }
 
-/** 审核角色读审核者规程，builder/ops 读执行者规程；两份内容不能互相冒充。 */
+/** Auditor roles read the auditor playbook; builder/ops read the builder playbook. The two must not impersonate each other. */
 function readRoleSkill(role: BriefTaskPackage['role']): string {
   return isReviewRole(role)
-    ? readSkill(AUDITOR_SKILL_PATH, '审核者规程 skills/project-flow-auditor/SKILL.md')
-    : readSkill(BUILDER_SKILL_PATH, '执行者规程 skills/project-flow-builder/SKILL.md');
+    ? readSkill(AUDITOR_SKILL_PATH, 'auditor playbook skills/project-flow-auditor/SKILL.md')
+    : readSkill(BUILDER_SKILL_PATH, 'builder playbook skills/project-flow-builder/SKILL.md');
 }
 
 function readTaskText(cwd: string, taskPath: string): string {
@@ -128,14 +131,14 @@ function readTaskText(cwd: string, taskPath: string): string {
     return readFileSync(absolute, 'utf8');
   } catch {
     throw new DispatchInputError(
-      '任务包不存在或不可读。',
-      '用 --task 指向存在的任务包 JSON；确认路径拼写。',
+      'Task package is missing or unreadable.',
+      'Point --task at an existing task package JSON; check the path spelling.',
       taskPath,
     );
   }
 }
 
-function listOrNone(items: readonly string[] | undefined, empty = '未声明'): string {
+function listOrNone(items: readonly string[] | undefined, empty = 'not declared'): string {
   if (items === undefined || items.length === 0) return empty;
   return items.map((item) => `  - \`${item}\``).join('\n');
 }
@@ -150,10 +153,12 @@ function isReviewRole(role: BriefTaskPackage['role']): boolean {
 }
 
 /**
- * 回执路径统一为 docs/engineering/tasks/交付-<任务ID>.md。
- * 角色只影响 prompt 边界与权限，不影响回执位置：check-return / review / auto / handoff
- * 都按这一处路径读回执，避免审核角色把回执写到 review 目录后链路找不到。
- * role 参数保留给调用方兼容；调用方必须把同一路径传给 `check-return --receipt`。
+ * Receipt paths are always docs/engineering/tasks/交付-<task-id>.md.
+ * The role only changes prompt boundaries and permissions, not the receipt
+ * location: check-return / review / auto / handoff all read receipts from this
+ * one path, so an auditor cannot write to the review directory and break the
+ * chain. The role parameter stays for caller compatibility; callers must pass
+ * the same path to `check-return --receipt`.
  */
 export function receiptPathFor(taskId: string, role?: BriefTaskPackage['role']): string {
   void role;
@@ -172,15 +177,15 @@ function writeOutput(
     try {
       isDir = statSync(absolute).isDirectory();
     } catch {
-      throw new DispatchInputError('无法检查输出路径。', '确认 --out 及上级目录可读后重试。', outPath);
+      throw new DispatchInputError('Cannot inspect the output path.', 'Make sure --out and its parent directory are readable, then retry.', outPath);
     }
     if (isDir) {
-      throw new DispatchInputError('输出路径是目录，不是文件。', '--out 指向文件路径（含文件名）。', outPath);
+      throw new DispatchInputError('Output path is a directory, not a file.', 'Point --out at a file path (including the file name).', outPath);
     }
     if (!force) {
       throw new DispatchInputError(
-        '输出文件已存在。',
-        '加 --force 覆盖，或换一个 --out 路径。',
+        'Output file already exists.',
+        'Add --force to overwrite, or choose another --out path.',
         outPath,
       );
     }
@@ -189,18 +194,18 @@ function writeOutput(
   try {
     if (!statSync(parent).isDirectory()) throw new Error('not a directory');
   } catch {
-    throw new DispatchInputError('输出目录不存在。', '先创建输出目录，或换一个 --out 路径。', parent);
+    throw new DispatchInputError('Output directory does not exist.', 'Create the output directory first, or choose another --out path.', parent);
   }
   try {
     writeFileSync(absolute, text, { encoding: 'utf8', flag: force ? 'w' : 'wx' });
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'EEXIST') {
-      throw new DispatchInputError('输出文件已存在。', '加 --force 覆盖，或换一个 --out 路径。', outPath);
+      throw new DispatchInputError('Output file already exists.', 'Add --force to overwrite, or choose another --out path.', outPath);
     }
     throw new DispatchInputError(
-      `写入输出文件失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认输出路径可写后重试；本次未修改已有文件。',
+      `Cannot write the output file${code === undefined ? '' : ` (${code})`}.`,
+      'Make sure the output path is writable, then retry; no existing file was modified.',
       outPath,
     );
   }
@@ -211,18 +216,18 @@ function criteriaIds(task: BriefTaskPackage): string[] {
   return task.criteria.map((criterion) => criterion.id);
 }
 
-/** 审核角色的边界先于角色规程：只读与三选一结论不能被后文冲淡。 */
+/** Auditor boundaries come before the role playbook: read-only and the three-way conclusion must not be diluted later. */
 function renderRoleBoundary(task: BriefTaskPackage): string[] {
   if (!isReviewRole(task.role)) return [];
   return [
-    '## 零、角色边界（优先于角色规程）',
+    '## 0. Role boundary (takes precedence over the role playbook)',
     '',
-    `- 你的角色是 ${task.role}：独立审核者，不是实现者。`,
-    '- 本任务只读：不要修改任何仓库文件；需要跑测试时只跑，不改测试迁就结论。',
-    '- 角色规程中与本节冲突的表述，以本节为准。',
-    '- 结论必须落在 ACCEPTED / CHANGES_REQUESTED / BLOCKED 之一，并给出可复核的证据。',
-    '- 回执仍写 docs/engineering/tasks/交付-<任务ID>.md；不要把回执写到 review 目录。',
-    '- 不要替主会话写 gate 结论或改任务包；发现问题写进回执的「未验证」「需要人工复核」。',
+    `- Your role is ${task.role}: an independent auditor, not an implementer.`,
+    '- This task is read-only: do not modify any repository file. Run tests when needed; do not change tests to fit your conclusion.',
+    '- If the role playbook conflicts with this section, this section wins.',
+    '- The conclusion must be exactly one of ACCEPTED / CHANGES_REQUESTED / BLOCKED, with reproducible evidence.',
+    '- The receipt still goes to docs/engineering/tasks/交付-<task-id>.md; do not write it under the review directory.',
+    '- Do not write gate conclusions for the main session or edit the task package; record problems under the receipt sections "未验证" and "需要人工复核".',
     '',
   ];
 }
@@ -241,57 +246,58 @@ function renderPrompt(
   const title = task.title ?? task.id;
 
   return [
-    `# 派单：${title}`,
+    `# Dispatch: ${title}`,
     '',
-    `- 执行器：${executor}`,
-    `- 任务 ID：${task.id}`,
-    `- 任务包：${taskPath}`,
-    `- 回执路径：${receipt}`,
-    `- 角色：${task.role}`,
+    `- Executor: ${executor}`,
+    `- Task ID: ${task.id}`,
+    `- Task package: ${taskPath}`,
+    `- Receipt path: ${receipt}`,
+    `- Role: ${task.role}`,
     '',
     ...renderRoleBoundary(task),
-    '## 一、角色规程（必读，逐条遵守）',
+    '## 1. Role playbook (read first, follow every item)',
     '',
     skill,
     '',
-    '## 二、任务书（由 flow brief 生成，逐字照此执行）',
+    '## 2. Task brief (generated by flow brief; follow it verbatim)',
     '',
     briefMarkdown.trimEnd(),
     '',
-    '## 三、交付前硬性检查',
+    '## 3. Pre-delivery hard checks',
     '',
-    `1. 写回执 \`${receipt}\`，front matter 六个字段缺一不可：${FRONT_MATTER_FIELDS.join(' / ')}。`,
-    `2. 逐条覆盖判据 ID（正文点名）：${criteriaIds(task).join('、') || '无'}。`,
-    '3. `## 变更文件` 每行一个反引号包裹的仓库相对路径，且必须落在下面「允许路径」内。',
-    '4. `## 未验证` 必须存在；有实质未验证项时 `status` 不能写 DONE / ACCEPTED / MERGED。',
-    '5. `## 经验系统交付检查` 必须存在且非空；无新增写「无新增」。',
-    '6. `## 自决记录` 与 `## 需要人工复核` 各写一节，没有内容写「无」。',
-    `7. 自检：\`flow check-return --task ${taskPath} --receipt ${receipt} --base <批次基线提交>\`，红了自己改，不要改判据。`,
+    `1. Write the receipt \`${receipt}\`; the front matter must contain all six fields: ${FRONT_MATTER_FIELDS.join(' / ')}.`,
+    `2. Cover every criterion ID explicitly in the body: ${criteriaIds(task).join(', ') || 'none'}.`,
+    '3. `## 变更文件` lists one backticked repository-relative path per line; every path must be inside the allowed paths below.',
+    '4. `## 未验证` must exist; when it has real unverified items, `status` must not be DONE / ACCEPTED / MERGED.',
+    '5. `## 经验系统交付检查` must exist and be non-empty; write "无新增" when nothing is new.',
+    '6. Write one section each for `## 自决记录` and `## 需要人工复核`; write "无" when there is nothing to report.',
+    `7. Self-check: \`flow check-return --task ${taskPath} --receipt ${receipt} --base <batch-baseline>\`; fix your own failures, do not change criteria.`,
     '',
-    '## 四、边界',
+    '## 4. Boundaries',
     '',
-    readOnly ? '- 本任务只读：不要修改任何仓库文件。' : '- 只改允许路径，不动禁止路径。',
-    '- 允许路径：',
+    readOnly ? '- This task is read-only: do not modify any repository file.' : '- Change only the allowed paths; never touch the forbidden paths.',
+    '- Allowed paths:',
     listOrNone(allowed),
-    '- 禁止路径：',
-    listOrNone(forbidden, '无'),
-    '- 不要 `git push`；不要跑 `gate`；不要改任务包、判据或 `allowed_paths`。',
-    '- 跑不通要留现场：在 `## 未验证` 写清命令与输出，不要用改文档、写 TODO 来收尾。',
+    '- Forbidden paths:',
+    listOrNone(forbidden, 'none'),
+    '- Do not run `git push`; do not run `gate`; do not edit the task package, criteria or `allowed_paths`.',
+    '- Leave evidence when something fails: record the command and output under `## 未验证`; do not close out by editing docs or filing a TODO.',
     '',
-    '## 五、结束语',
+    '## 5. Closing',
     '',
     isReviewRole(task.role)
-      ? '把完整回执（含 front matter 与各节）作为最后一条消息输出，不要只回摘要；执行器若用 -o 一类选项捕获最后消息，落盘的必须是回执正文。'
-      : '只回三句话：回执路径、改了哪些文件、还有什么没验证。',
+      ? 'Output the complete receipt (front matter and all sections) as your final message; do not reply with a summary only. If the executor captures the last message with an option such as -o, the saved file must contain the receipt body.'
+      : 'Reply with three sentences only: the receipt path, which files changed, and what remains unverified.',
     '',
   ].join('\n');
 }
 
 /**
- * 读任务包 → 生成任务书 → 拼执行者规程与硬性检查 → 按需写 `--out`。
+ * Read the task package -> generate the brief -> combine the role playbook and
+ * hard checks -> write `--out` when requested.
  *
- * 任务包坏、规程缺失、`--out` 已存在都抛 DispatchInputError（退出 2）；
- * 其余异常交给 CLI 兜底。
+ * A bad task package, a missing playbook or an existing `--out` throws
+ * DispatchInputError (exit 2); other errors fall through to the CLI.
  */
 export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
   const executor = executorLabel(options.executor);
@@ -317,8 +323,8 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
   } catch (error) {
     if (error instanceof BriefPackageError) {
       throw new DispatchInputError(
-        `任务包格式错误：${error.message}`,
-        '按任务包顶层扁平模型修正 --task 文件：id、role、objective、criteria 必填。',
+        `Invalid task package: ${error.message}`,
+        'Fix the --task file to the flat top-level task package model: id, role, objective and criteria are required.',
         options.taskPath,
       );
     }
@@ -330,7 +336,7 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
 
   const warnings = [...brief.warnings];
   if (task.access?.readOnly !== true && (task.access?.allowedPaths?.length ?? 0) === 0) {
-    warnings.push('警告：任务包没有 allowed_paths；派单 prompt 已写「未声明」，执行者可能改到范围外文件。');
+    warnings.push('Warning: the task package has no allowed_paths; the dispatch prompt says "not declared", so the executor may change files outside the intended scope.');
   }
 
   const reviewer = task.review?.reviewer;

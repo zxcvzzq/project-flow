@@ -19,7 +19,7 @@ function tempNames(dir: string): string[] {
   return readdirSync(dir).filter((name) => name.includes('.tmp-'));
 }
 
-test('原子写：新建文件写入完整内容，目录里只剩目标文件', () => {
+test('atomic write: new file gets the full content, only the target file remains', () => {
   const dir = tempDir();
   const target = join(dir, 'index.json');
 
@@ -29,38 +29,38 @@ test('原子写：新建文件写入完整内容，目录里只剩目标文件',
   assert.deepEqual(readdirSync(dir), ['index.json']);
 });
 
-test('原子写：默认拒绝覆盖已存在文件（EEXIST），原文件不变、无临时残留', () => {
+test('atomic write: refuses to overwrite an existing file (EEXIST), original intact, no temp leftovers', () => {
   const dir = tempDir();
   const target = join(dir, 'index.json');
-  writeFileSync(target, '旧内容\n', 'utf8');
+  writeFileSync(target, 'old content\n', 'utf8');
 
   assert.throws(
-    () => writeFileAtomic(target, '新内容\n'),
+    () => writeFileAtomic(target, 'new content\n'),
     (error: unknown) => (error as NodeJS.ErrnoException).code === 'EEXIST',
   );
-  assert.equal(readFileSync(target, 'utf8'), '旧内容\n');
-  assert.deepEqual(tempNames(dir), [], '拒绝覆盖时不应残留临时文件');
+  assert.equal(readFileSync(target, 'utf8'), 'old content\n');
+  assert.deepEqual(tempNames(dir), [], 'refusing to overwrite must leave no temp files');
 });
 
-test('原子写：force 覆盖旧文件，内容完整且无临时残留', () => {
+test('atomic write: force overwrites the old file completely with no temp leftovers', () => {
   const dir = tempDir();
   const target = join(dir, 'index.json');
-  writeFileSync(target, '旧内容\n', 'utf8');
+  writeFileSync(target, 'old content\n', 'utf8');
 
-  writeFileAtomic(target, '新内容\n', { force: true });
+  writeFileAtomic(target, 'new content\n', { force: true });
 
-  assert.equal(readFileSync(target, 'utf8'), '新内容\n');
+  assert.equal(readFileSync(target, 'utf8'), 'new content\n');
   assert.deepEqual(tempNames(dir), []);
 });
 
-test('原子写：rename 失败时清理临时文件，不碰目标', () => {
+test('atomic write: rename failure cleans up temp files and leaves the target alone', () => {
   const dir = tempDir();
   const target = join(dir, 'target');
   mkdirSync(target);
 
   assert.throws(() => writeFileAtomic(target, 'x\n', { force: true }));
 
-  assert.deepEqual(readdirSync(dir), ['target'], '失败后只应剩原目标');
-  assert.deepEqual(readdirSync(target), [], '目标目录内容不变');
-  assert.deepEqual(tempNames(dir), [], '失败后不应残留临时文件');
+  assert.deepEqual(readdirSync(dir), ['target'], 'only the original target may remain after a failure');
+  assert.deepEqual(readdirSync(target), [], 'the target directory content is unchanged');
+  assert.deepEqual(tempNames(dir), [], 'a failure must leave no temp files');
 });

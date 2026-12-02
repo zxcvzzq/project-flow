@@ -44,7 +44,7 @@ function git(cwd: string, args: string[]): string {
     encoding: 'utf8',
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
   });
-  assert.equal(result.status, 0, `git ${args.join(' ')} 失败：${result.stderr}`);
+  assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);
   return result.stdout.trim();
 }
 
@@ -65,7 +65,7 @@ interface RemoteFixture {
   remote: string;
 }
 
-/** 工作区：main 跟 origin/main 分叉（本地 1 笔未推、远端 1 笔未拉），外加 2 处未提交改动。 */
+/** Worktree: main diverges from origin/main (1 local commit unpushed, 1 remote commit unpulled) plus 2 uncommitted changes. */
 function makeDivergedRepo(): RemoteFixture {
   const base = tempDir();
   const remote = join(base, 'remote.git');
@@ -81,11 +81,11 @@ function makeDivergedRepo(): RemoteFixture {
   git(work, ['remote', 'add', 'origin', remote]);
   git(work, ['push', '-u', 'origin', 'main']);
 
-  // 本地领先 1 笔（未推送）。
+  // 1 local commit ahead (unpushed).
   writeFileSync(join(work, 'local.txt'), '本地改动\n', 'utf8');
   commitAll(work, '本地提交');
 
-  // 远端落后 1 笔（另一个克隆推送后只 fetch）。
+  // 1 remote commit behind (another clone pushed and we only fetched).
   const other = join(base, 'other');
   git(base, ['clone', remote, other]);
   configureRepo(other);
@@ -94,7 +94,7 @@ function makeDivergedRepo(): RemoteFixture {
   git(other, ['push', 'origin', 'main']);
   git(work, ['fetch', 'origin']);
 
-  // 2 处未提交改动：1 个已跟踪修改 + 1 个未跟踪文件。
+  // 2 uncommitted changes: 1 tracked modification plus 1 untracked file.
   writeFileSync(join(work, 'a.txt'), '已修改\n', 'utf8');
   writeFileSync(join(work, 'dirty.txt'), '未跟踪\n', 'utf8');
 
@@ -125,7 +125,7 @@ interface GateReportFixture {
   ranAt: string;
 }
 
-/** 在一个干净 git 仓库里提交 gate 配置与一行源码，并跑一次 gate。 */
+/** Commit gate config and one source file into a clean git repository, then run gate once. */
 function makeRepoWithGate(): { dir: string; report: GateReportFixture } {
   const dir = makeRepo();
   mkdirSync(join(dir, 'src'), { recursive: true });
@@ -149,7 +149,7 @@ function stackLines(text: string): string[] {
 }
 
 function assertNoStack(result: RunResult): void {
-  assert.deepEqual(stackLines(result.stderr), [], 'stderr 不应出现堆栈');
+  assert.deepEqual(stackLines(result.stderr), [], 'stderr must not contain a stack trace');
 }
 
 function writeTask(dir: string, name: string, text: string): void {
@@ -158,7 +158,7 @@ function writeTask(dir: string, name: string, text: string): void {
   writeFileSync(join(tasks, name), text, 'utf8');
 }
 
-test('J1 事实正确：分支/HEAD/ahead/behind/dirty/最近提交', () => {
+test('J1 facts: branch/HEAD/ahead/behind/dirty/last commit', () => {
   const { work } = makeDivergedRepo();
   const head = git(work, ['rev-parse', '--short', 'HEAD']);
 
@@ -187,27 +187,27 @@ test('J1 事实正确：分支/HEAD/ahead/behind/dirty/最近提交', () => {
   assert.equal(facts.origin.upstream, 'origin/main');
   assert.equal(facts.origin.ahead, 1);
   assert.equal(facts.origin.behind, 1);
-  assert.equal(facts.config.project, '未配置');
-  assert.equal(facts.config.kitVersion, '未配置');
+  assert.equal(facts.config.project, 'not configured');
+  assert.equal(facts.config.kitVersion, 'not configured');
   assert.equal(facts.gate.status, 'missing');
   assert.deepEqual(facts.unverified, []);
-  assert.equal(json.stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一行');
+  assert.equal(json.stdout.trim().split('\n').length, 1, '--json stdout must be a single line');
 
   const human = handoff(['--dir', work]);
   assert.equal(human.status, 0);
   assert.equal(human.stderr, '');
-  assert.match(human.stdout, /^---\ntitle: 任务交接\ndoc_type: handoff\nstatus: DRAFT\n---/);
-  assert.match(human.stdout, /## 仓库事实/);
-  assert.match(human.stdout, /分支：main/);
-  assert.match(human.stdout, new RegExp(`HEAD：${head}`));
-  assert.match(human.stdout, new RegExp(`最近提交：${head} 本地提交`));
-  assert.match(human.stdout, /领先\/落后：ahead 1、behind 1（origin\/main）/);
-  assert.match(human.stdout, /工作区改动：2 项/);
-  assert.match(human.stdout, /## 判断（留空）/);
-  assert.match(human.stdout, /## 下一步（留空）/);
+  assert.match(human.stdout, /^---\ntitle: Handoff\ndoc_type: handoff\nstatus: DRAFT\n---/);
+  assert.match(human.stdout, /## Repository facts/);
+  assert.match(human.stdout, /- branch: main/);
+  assert.match(human.stdout, new RegExp(`- HEAD: ${head}`));
+  assert.match(human.stdout, new RegExp(`- last commit: ${head} 本地提交`));
+  assert.match(human.stdout, /- ahead\/behind: ahead 1, behind 1 \(origin\/main\)/);
+  assert.match(human.stdout, /- worktree changes: 2 file\(s\)/);
+  assert.match(human.stdout, /## Judgement \(leave blank\)/);
+  assert.match(human.stdout, /## Next steps \(leave blank\)/);
 });
 
-test('J2 未验证项：只列有实质内容的交付记录，写“无”的不列', () => {
+test('J2 unverified items: list only delivery records with substance; skip explicit none', () => {
   const dir = makeRepo();
   writeTask(
     dir,
@@ -266,37 +266,37 @@ test('J2 未验证项：只列有实质内容的交付记录，写“无”的�
 
   const human = handoff(['--dir', dir]);
   assert.equal(human.status, 0);
-  assert.match(human.stdout, /## 未验证项/);
-  assert.ok(human.stdout.includes('- 交付-A.md：其他环境未验证：仅 macOS。'));
-  assert.ok(human.stdout.includes('- 交付-D.md：无 front matter 也扫描。'));
-  // 只断言“未验证项”节的内容；新追加的「交付记录自决与待复核」会列文件名，不是未验证项。
+  assert.match(human.stdout, /## Unverified items/);
+  assert.ok(human.stdout.includes('- 交付-A.md: 其他环境未验证：仅 macOS。'));
+  assert.ok(human.stdout.includes('- 交付-D.md: 无 front matter 也扫描。'));
+  // Only assert the unverified-items section; the appended delivery self-decisions section lists file names, not unverified items.
   const unverifiedSection = human.stdout.slice(
-    human.stdout.indexOf('## 未验证项'),
-    human.stdout.indexOf('## 交付记录自决与待复核'),
+    human.stdout.indexOf('## Unverified items'),
+    human.stdout.indexOf('## Delivery self-decisions and review items'),
   );
   for (const absent of ['交付-B', '交付-C', '交付-空', '笔记']) {
-    assert.equal(unverifiedSection.includes(absent), false, `不应在未验证项里列出 ${absent}`);
+    assert.equal(unverifiedSection.includes(absent), false, `should not list ${absent} under unverified items`);
   }
 });
 
-test('J3 非 git 目录：退出 2，提示 git，无堆栈', () => {
+test('J3 non-git directory: exit 2, mentions git, no stack trace', () => {
   const dir = tempDir();
 
   const result = handoff(['--dir', dir]);
   assert.equal(result.status, 2);
   assert.equal(result.stdout, '');
-  assert.match(result.stderr, /git|仓库/);
+  assert.match(result.stderr, /git|repository/);
   assertNoStack(result);
 
   const missing = handoff(['--dir', join(dir, '不存在')]);
   assert.equal(missing.status, 2);
-  assert.match(missing.stderr, /目录|路径/);
+  assert.match(missing.stderr, /directory|path/);
   assertNoStack(missing);
 });
 
-test('J4 --out/--json：文件内容等于 stdout；已存在需 --force', () => {
+test('J4 --out/--json: file content equals stdout; an existing file needs --force', () => {
   const dir = makeRepo();
-  // 写到仓库外：--out 若落在仓库内会新增未跟踪文件，下一次交接的 dirty 事实会变。
+  // Write outside the repository: an --out inside would add an untracked file and change the next handoff dirty fact.
   const out = join(tempDir('flow-handoff-out-'), '交接.md');
 
   const before = handoff(['--dir', dir]);
@@ -304,11 +304,11 @@ test('J4 --out/--json：文件内容等于 stdout；已存在需 --force', () =>
 
   const written = handoff(['--dir', dir, '--out', out]);
   assert.equal(written.status, 0);
-  assert.equal(readText(out), before.stdout, '--out 文件内容应等于不带 --out 的 stdout');
+  assert.equal(readText(out), before.stdout, '--out content should equal stdout without --out');
 
   const blocked = handoff(['--dir', dir, '--out', out]);
   assert.equal(blocked.status, 2);
-  assert.match(blocked.stderr, /已存在/);
+  assert.match(blocked.stderr, /already exists/);
   assert.equal(readText(out), before.stdout);
 
   const forced = handoff(['--dir', dir, '--out', out, '--force']);
@@ -319,24 +319,24 @@ test('J4 --out/--json：文件内容等于 stdout；已存在需 --force', () =>
   assert.equal(withJson.status, 0);
   assert.doesNotThrow(() => JSON.parse(withJson.stdout));
   assert.equal(withJson.stdout.trim().split('\n').length, 1);
-  assert.equal(readText(out), before.stdout, '--json 不应改变写入内容');
+  assert.equal(readText(out), before.stdout, '--json must not change written content');
 
   const again = handoff(['--dir', dir]);
-  assert.equal(again.stdout, before.stdout, '同输入两次输出应逐字一致');
+  assert.equal(again.stdout, before.stdout, 'same input must produce byte-identical output twice');
 });
 
-test('J4 负向：--out 父目录缺失/指向目录、未知标志、多余位置参数 → 退出 2', () => {
+test('J4 negative: missing --out parent, target is a directory, unknown flags, extra positional args → exit 2', () => {
   const dir = makeRepo();
   const badParent = handoff(['--dir', dir, '--out', join(dir, 'missing', '交接.md')]);
   assert.equal(badParent.status, 2);
-  assert.match(badParent.stderr, /目录/);
+  assert.match(badParent.stderr, /directory/);
   assertNoStack(badParent);
 
   const asDir = join(dir, 'out-as-dir');
   mkdirSync(asDir);
   const dirTarget = handoff(['--dir', dir, '--out', asDir]);
   assert.equal(dirTarget.status, 2);
-  assert.match(dirTarget.stderr, /目录/);
+  assert.match(dirTarget.stderr, /directory/);
   assertNoStack(dirTarget);
 
   for (const args of [
@@ -348,9 +348,9 @@ test('J4 负向：--out 父目录缺失/指向目录、未知标志、多余位�
     ['--dir', dir, '--force'],
   ]) {
     const result = handoff(args);
-    assert.equal(result.status, 2, `参数 ${JSON.stringify(args)} 应退出 2`);
+    assert.equal(result.status, 2, `args ${JSON.stringify(args)} should exit 2`);
     if (args.includes('--json')) {
-      // JSON 模式：错误只走 stdout 信封，stderr 必须为空。
+      // JSON mode: errors go only in the stdout envelope; stderr must be empty.
       assert.equal(result.stderr, '');
       const envelope = JSON.parse(result.stdout) as {
         schemaVersion: number;
@@ -367,7 +367,7 @@ test('J4 负向：--out 父目录缺失/指向目录、未知标志、多余位�
   }
 });
 
-test('配置：读 .flow.json 的 project 与 kit 版本；坏配置只写“未配置”不失败', () => {
+test('config: read project and kit version from .flow.json; a broken config only records "not configured" and does not fail', () => {
   const dir = makeRepo();
   writeFileSync(
     join(dir, '.flow.json'),
@@ -382,15 +382,15 @@ test('配置：读 .flow.json 的 project 与 kit 版本；坏配置只写“未
 
   writeFileSync(join(dir, '.flow.json'), '{ 坏 JSON', 'utf8');
   const broken = handoff(['--dir', dir, '--json']);
-  assert.equal(broken.status, 0, '配置坏不应让 handoff 失败');
+  assert.equal(broken.status, 0, 'a broken config must not fail handoff');
   const brokenFacts = JSON.parse(broken.stdout) as {
     config: { project: string; kitVersion: string };
   };
-  assert.equal(brokenFacts.config.project, '未配置');
-  assert.equal(brokenFacts.config.kitVersion, '未配置');
+  assert.equal(brokenFacts.config.project, 'not configured');
+  assert.equal(brokenFacts.config.kitVersion, 'not configured');
 });
 
-test('无 origin / 无上游：origin 事实如实写，ahead/behind 写无法计算', () => {
+test('no origin / no upstream: origin fact is written as-is; ahead/behind is written as unavailable', () => {
   const noOrigin = makeRepo();
   const first = handoff(['--dir', noOrigin, '--json']);
   assert.equal(first.status, 0);
@@ -403,7 +403,7 @@ test('无 origin / 无上游：origin 事实如实写，ahead/behind 写无法�
     ahead: null,
     behind: null,
   });
-  assert.match(handoff(['--dir', noOrigin]).stdout, /领先\/落后：无法计算（无 origin）/);
+  assert.match(handoff(['--dir', noOrigin]).stdout, /- ahead\/behind: unavailable \(no origin\)/);
 
   const noUpstream = makeRepo();
   const remote = join(noUpstream, 'remote.git');
@@ -419,11 +419,11 @@ test('无 origin / 无上游：origin 事实如实写，ahead/behind 写无法�
   assert.equal(secondFacts.origin.behind, null);
   assert.match(
     handoff(['--dir', noUpstream]).stdout,
-    /领先\/落后：无法计算（当前分支没有上游）/,
+    /- ahead\/behind: unavailable \(branch has no upstream\)/,
   );
 });
 
-test('最近闸门：存在时读 ok/步骤数/失败步骤；缺省路径与 --gate-report 都生效', () => {
+test('latest gate: read ok/step count/failed steps when present; both the default path and --gate-report work', () => {
   const dir = makeRepo();
   const evidence = join(dir, 'docs/engineering/evidence');
   mkdirSync(evidence, { recursive: true });
@@ -455,9 +455,9 @@ test('最近闸门：存在时读 ok/步骤数/失败步骤；缺省路径与 --
   assert.deepEqual(facts.gate.failedSteps, [{ id: 'test', name: '测试' }]);
 
   const human = handoff(['--dir', dir]);
-  assert.match(human.stdout, /结果：failed/);
-  assert.match(human.stdout, /步骤数：3/);
-  assert.match(human.stdout, /失败步骤：test（测试）/);
+  assert.match(human.stdout, /- result: failed/);
+  assert.match(human.stdout, /- steps: 3/);
+  assert.match(human.stdout, /- failed steps: test \(测试\)/);
 
   const custom = join(dir, 'custom-gate.json');
   writeFileSync(custom, JSON.stringify({ ok: true, steps: [{ id: 'a', name: '甲', status: 'passed' }] }), 'utf8');
@@ -475,14 +475,14 @@ test('最近闸门：存在时读 ok/步骤数/失败步骤；缺省路径与 --
   const broken = handoff(['--dir', dir, '--json']);
   const brokenFacts = JSON.parse(broken.stdout) as { gate: { status: string } };
   assert.equal(brokenFacts.gate.status, 'invalid');
-  assert.match(handoff(['--dir', dir]).stdout, /无记录（.*无法解析）/);
+  assert.match(handoff(['--dir', dir]).stdout, /- no record \(cannot parse .*\)/);
 
   writeFileSync(join(evidence, 'gate-latest.json'), JSON.stringify({ ok: false, steps: '坏' }), 'utf8');
   const badShape = handoff(['--dir', dir, '--json']);
   assert.equal((JSON.parse(badShape.stdout) as { gate: { status: string } }).gate.status, 'invalid');
 });
 
-test('P0H-4 连续 gate → handoff：applicability=current，报告自身不导致 stale（N1）', () => {
+test('P0H-4 gate then handoff: applicability=current; the report itself does not cause stale (N1)', () => {
   const { dir, report } = makeRepoWithGate();
   const headFull = git(dir, ['rev-parse', 'HEAD']);
   assert.equal(report.head, headFull);
@@ -512,13 +512,13 @@ test('P0H-4 连续 gate → handoff：applicability=current，报告自身不导
 
   const human = handoff(['--dir', dir]);
   assert.equal(human.status, 0);
-  assert.match(human.stdout, new RegExp(`- 报告 HEAD：${headFull.slice(0, 7)}`));
-  assert.match(human.stdout, /- 适用性：当前/);
-  assert.match(human.stdout, /结果：passed/);
-  assert.match(human.stdout, /步骤数：1/);
+  assert.match(human.stdout, new RegExp(`- report HEAD: ${headFull.slice(0, 7)}`));
+  assert.match(human.stdout, /- applicability: current/);
+  assert.match(human.stdout, /- result: passed/);
+  assert.match(human.stdout, /- steps: 1/);
 });
 
-test('P0H-5 改工作区 → handoff：applicability=stale（N2）', () => {
+test('P0H-5 worktree change then handoff: applicability=stale (N2)', () => {
   const { dir, report } = makeRepoWithGate();
   writeFileSync(join(dir, 'src', 'app.ts'), 'export const value = 2;\n', 'utf8');
 
@@ -532,11 +532,11 @@ test('P0H-5 改工作区 → handoff：applicability=stale（N2）', () => {
   assert.equal(facts.gate.reportWorktreeHash, report.worktreeHash);
 
   const human = handoff(['--dir', dir]);
-  assert.match(human.stdout, new RegExp(`- 报告 HEAD：${(report.head ?? '').slice(0, 7)}`));
-  assert.match(human.stdout, /- 适用性：过期（工作区已变化）/);
+  assert.match(human.stdout, new RegExp(`- report HEAD: ${(report.head ?? '').slice(0, 7)}`));
+  assert.match(human.stdout, /- applicability: stale \(worktree changed\)/);
 });
 
-test('P0H-6 新 commit → handoff：stale，显示报告与当前短 SHA（N3）', () => {
+test('P0H-6 new commit then handoff: stale; shows report and current short SHA (N3)', () => {
   const { dir, report } = makeRepoWithGate();
   const oldShort = (report.head ?? '').slice(0, 7);
   writeFileSync(join(dir, 'b.txt'), '新文件\n', 'utf8');
@@ -555,13 +555,13 @@ test('P0H-6 新 commit → handoff：stale，显示报告与当前短 SHA（N3�
   const human = handoff(['--dir', dir]);
   assert.ok(
     human.stdout.includes(
-      `- 适用性：过期（报告 HEAD ${oldShort}，当前 ${newShort}；工作区未变化）`,
+      `- applicability: stale (report HEAD ${oldShort}, current ${newShort}; worktree unchanged)`,
     ),
     human.stdout,
   );
 });
 
-test('P0H-7 旧报告缺绑定字段 → applicability=unknown，不崩溃（N4）', () => {
+test('P0H-7 legacy report without binding fields: applicability=unknown, no crash (N4)', () => {
   const dir = makeRepo();
   const evidence = join(dir, 'docs/engineering/evidence');
   mkdirSync(evidence, { recursive: true });
@@ -595,12 +595,12 @@ test('P0H-7 旧报告缺绑定字段 → applicability=unknown，不崩溃（N4�
 
   const human = handoff(['--dir', dir]);
   assert.equal(human.status, 0);
-  assert.match(human.stdout, /- 报告 HEAD：未记录/);
-  assert.match(human.stdout, /- 适用性：无法判断（旧报告未绑定 HEAD）/);
-  assert.match(human.stdout, /结果：passed/);
+  assert.match(human.stdout, /- report HEAD: not recorded/);
+  assert.match(human.stdout, /- applicability: unknown \(legacy report is not bound to HEAD\)/);
+  assert.match(human.stdout, /- result: passed/);
 });
 
-test('P0H-8 自定义 --report/--gate-report：同一路径仍判 current（报告自身不算脏）', () => {
+test('P0H-8 custom --report/--gate-report: same path still current (the report itself is not dirty)', () => {
   const dir = makeRepo();
   writeFileSync(
     join(dir, 'gate.json'),
@@ -616,7 +616,7 @@ test('P0H-8 自定义 --report/--gate-report：同一路径仍判 current（报�
   assert.equal(gateResult.status, 0, gateResult.stderr);
   const report = JSON.parse(readText(customReport)) as GateReportFixture;
   assert.equal(report.worktreeDirty, false);
-  assert.equal(report.worktreeHash, sha256(''), '自定义报告路径也应被排除');
+  assert.equal(report.worktreeHash, sha256(''), 'a custom report path must also be excluded');
 
   const json = handoff(['--dir', dir, '--gate-report', customReport, '--json']);
   assert.equal(json.status, 0);
@@ -625,14 +625,14 @@ test('P0H-8 自定义 --report/--gate-report：同一路径仍判 current（报�
   assert.equal(facts.gate.applicability, 'current');
 });
 
-test('帮助文本包含 handoff 用法', () => {
+test('help text includes handoff usage', () => {
   const result = run(['help']);
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /flow handoff \[--dir=<项目目录>\]/);
-  assert.match(result.stdout, /交接/);
+  assert.match(result.stdout, /flow handoff \[--dir=<project-dir>\]/);
+  assert.match(result.stdout, /handoff/);
 });
 
-test('P0H-9 追加交付记录自决与待复核：有节逐条列出，缺节/空节如实写，--json 不变', () => {
+test('P0H-9 append delivery self-decisions and review items: list sections item by item, write missing/empty sections honestly, --json unchanged', () => {
   const dir = makeRepo();
   writeTask(
     dir,
@@ -661,7 +661,7 @@ test('P0H-9 追加交付记录自决与待复核：有节逐条列出，缺节/�
       '',
     ].join('\n'),
   );
-  // 缺「需要人工复核」节；「自决记录」只有子标题 → 空节。至少一节 present，所以仍列出。
+  // Missing the needs-human-review section; the self-decisions section has only a subheading -> empty section. At least one section is present, so it is still listed.
   writeTask(
     dir,
     '交付-B.md',
@@ -683,7 +683,7 @@ test('P0H-9 追加交付记录自决与待复核：有节逐条列出，缺节/�
     ].join('\n'),
   );
 
-  // 两节都缺失的旧交付记录：不在正文展开，只在节尾汇总条数。
+  // Legacy delivery record with both sections missing: do not expand it; count it in one closing line.
   writeTask(
     dir,
     '交付-C.md',
@@ -692,22 +692,22 @@ test('P0H-9 追加交付记录自决与待复核：有节逐条列出，缺节/�
 
   const human = handoff(['--dir', dir]);
   assert.equal(human.status, 0);
-  assert.match(human.stdout, /## 交付记录自决与待复核/);
-  assert.doesNotMatch(human.stdout, /## 本任务自决与待复核/);
+  assert.match(human.stdout, /## Delivery self-decisions and review items/);
+  assert.doesNotMatch(human.stdout, /## Task self-decisions and review items/);
   assert.ok(human.stdout.includes('- 交付-A.md'));
-  assert.ok(human.stdout.includes('  - 自决记录：'));
+  assert.ok(human.stdout.includes('  - Self-decisions:'));
   assert.ok(human.stdout.includes('    - 自决：先按契约做完，中途不提问。'));
-  assert.ok(human.stdout.includes('  - 需要人工复核：未提供'));
+  assert.ok(human.stdout.includes('  - Needs human review: not provided'));
   assert.ok(human.stdout.includes('- 交付-B.md'));
-  assert.ok(human.stdout.includes('  - 自决记录：（空）'));
-  assert.ok(human.stdout.includes('  - 需要人工复核：无'));
-  // 两节都缺失的旧记录不展开，只留一行汇总。
-  assert.equal(human.stdout.includes('交付-C'), false, '两节都缺失的旧交付记录不应展开');
-  assert.ok(human.stdout.includes('- 另有 1 份旧交付记录未提供两节，已省略'));
-  // 仍不写判断与下一步：两个标题在节尾留空。
-  assert.match(human.stdout, /## 判断（留空）\n\n## 下一步（留空）\n$/);
+  assert.ok(human.stdout.includes('  - Self-decisions: (empty)'));
+  assert.ok(human.stdout.includes('  - Needs human review: none'));
+  // Do not expand a legacy record with both sections missing; keep one summary line.
+  assert.equal(human.stdout.includes('交付-C'), false, 'a legacy delivery record with both sections missing must not be expanded');
+  assert.ok(human.stdout.includes('- 1 older delivery record(s) omitted: neither section provided'));
+  // Still no judgement or next steps: both headings stay blank at the end.
+  assert.match(human.stdout, /## Judgement \(leave blank\)\n\n## Next steps \(leave blank\)\n$/);
 
-  // --json 契约不变：没有新增字段，两节事实只进 Markdown。
+  // --json contract unchanged: no new fields; both section facts go to Markdown only.
   const json = handoff(['--dir', dir, '--json']);
   assert.equal(json.status, 0);
   const facts = JSON.parse(json.stdout) as Record<string, unknown>;
@@ -729,10 +729,10 @@ test('P0H-9 追加交付记录自决与待复核：有节逐条列出，缺节/�
   assert.equal(facts.schemaVersion, 1);
 });
 
-test('P0H-10 无交付记录：交付记录自决与待复核写“无交付记录”，不编造', () => {
+test('P0H-10 no delivery records: write "no delivery records", never invent', () => {
   const dir = makeRepo();
   const human = handoff(['--dir', dir]);
   assert.equal(human.status, 0);
-  assert.match(human.stdout, /## 交付记录自决与待复核\n\n- 无交付记录\n/);
-  assert.match(human.stdout, /## 判断（留空）/);
+  assert.match(human.stdout, /## Delivery self-decisions and review items\n\n- no delivery records\n/);
+  assert.match(human.stdout, /## Judgement \(leave blank\)/);
 });

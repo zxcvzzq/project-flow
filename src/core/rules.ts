@@ -1,8 +1,8 @@
 /**
- * check-return 的 11 条形式检查：10 条 CR（CR-01/02/04/05/06/07/08/09/11/12）
- * + DOC-01（doc_impact 声明的文档必须出现在回执 `## 变更文件`）。
- * 每条都是 `(context) => Finding[]` 的纯函数：不读文件、不打印、不退出；
- * 文件事实与实际 diff 由命令层通过 `fileFact` / `actualChangedPaths` 注入。
+ * The 11 structural checks behind check-return: 10 CRs (CR-01/02/04/05/06/07/08/09/11/12)
+ * plus DOC-01 (documents declared in doc_impact must appear in the receipt's `## 变更文件`).
+ * Each rule is a pure `(context) => Finding[]` function: no file reads, no printing, no exits;
+ * the command layer injects file facts and the real diff through `fileFact` / `actualChangedPaths`.
  */
 
 import { makeFinding } from './findings.ts';
@@ -22,13 +22,13 @@ export type FileFact =
 export interface CheckContext {
   task: TaskPackageCommon;
   receipt: Receipt;
-  /** 用户传入的回执路径，用于 finding 的 path。 */
+  /** Receipt path as passed by the user, used as the finding path. */
   receiptPath: string;
-  /** 相对 `--repo` 的路径 → 文件事实（命令层注入 IO）。 */
+  /** Repo-relative path -> file facts (the command layer injects IO). */
   fileFact: (repoRelativePath: string) => FileFact;
   /**
-   * `--base` 时由命令层注入的“实际改动”仓库相对 posix 路径（回执自身已排除）。
-   * `undefined` 表示没有做实际 diff 对照（范围受限），CR-12 不执行。
+   * Actual changed repo-relative posix paths injected when `--base` is set (the receipt itself excluded).
+   * `undefined` means no real diff comparison was made (limited scope), so CR-12 is skipped.
    */
   actualChangedPaths?: readonly string[];
 }
@@ -71,7 +71,7 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** 词边界匹配：判据 A1 不能被 A10 顶替。 */
+/** Word-boundary match: criterion A1 must not be satisfied by A10. */
 function containsToken(text: string, token: string): boolean {
   const pattern = new RegExp(`(?:^|[^A-Za-z0-9_-])${escapeRegExp(token)}(?![A-Za-z0-9_-])`, 'm');
   return pattern.test(text);
@@ -81,7 +81,7 @@ function normalizePerson(value: string): string {
   return value.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-/** CR-01：front matter 六个必填字段齐全且非空。 */
+/** CR-01: all six required front matter fields are present and non-empty. */
 export function checkFrontMatter(context: CheckContext): Finding[] {
   const findings: Finding[] = [];
   for (const field of REQUIRED_FRONT_MATTER_FIELDS) {
@@ -91,8 +91,8 @@ export function checkFrontMatter(context: CheckContext): Finding[] {
         error(
           context,
           'CR-01',
-          `front matter 缺少必填字段 ${field}`,
-          `在回执开头的 front matter 补 ${field}（非空）`,
+          `front matter is missing required field ${field}`,
+          `Add ${field} (non-empty) to the receipt front matter`,
           context.receipt.frontMatterLines[field],
         ),
       );
@@ -101,7 +101,7 @@ export function checkFrontMatter(context: CheckContext): Finding[] {
   return findings;
 }
 
-/** CR-02：任务包每条判据 ID 在回执正文出现。 */
+/** CR-02: every task package criterion id appears in the receipt body. */
 export function checkCriteriaCoverage(context: CheckContext): Finding[] {
   const findings: Finding[] = [];
   const seen = new Set<string>();
@@ -114,8 +114,8 @@ export function checkCriteriaCoverage(context: CheckContext): Finding[] {
         error(
           context,
           'CR-02',
-          `判据 ${criterion.id} 未在回执正文出现`,
-          `在回执里写明判据 ${criterion.id} 的结论与证据`,
+          `criterion ${criterion.id} does not appear in the receipt body`,
+          `State the conclusion and evidence for criterion ${criterion.id} in the receipt`,
         ),
       );
     }
@@ -123,7 +123,7 @@ export function checkCriteriaCoverage(context: CheckContext): Finding[] {
   return findings;
 }
 
-/** CR-04：`## 变更文件` 的反引号路径 ⊆ allowed_paths，且不命中 forbidden_paths。 */
+/** CR-04: backtick paths in `## 变更文件` stay within allowed_paths and avoid forbidden_paths. */
 export function checkChangedPaths(context: CheckContext): Finding[] {
   const section = findReceiptSection(context.receipt, '变更文件');
   if (section === undefined) {
@@ -131,8 +131,8 @@ export function checkChangedPaths(context: CheckContext): Finding[] {
       error(
         context,
         'CR-04',
-        '缺少 ## 变更文件 节，无法核对改动路径',
-        '补 ## 变更文件 节，用反引号逐个列出改动路径',
+        'Missing ## 变更文件 section; cannot check changed paths',
+        'Add a ## 变更文件 section listing each changed path in backticks',
       ),
     ];
   }
@@ -143,8 +143,8 @@ export function checkChangedPaths(context: CheckContext): Finding[] {
       error(
         context,
         'CR-04',
-        '## 变更文件 节里没有用反引号声明的路径',
-        '在节内用 `path` 形式列出每个改动文件',
+        '## 变更文件 section declares no backtick paths',
+        'List each changed file inside the section as `path`',
         section.startLine,
       ),
     ];
@@ -156,8 +156,8 @@ export function checkChangedPaths(context: CheckContext): Finding[] {
       error(
         context,
         'CR-04',
-        '任务包缺少 allowed_paths，无法核对路径是否越界',
-        '在 --task 的 JSON 里补 allowed_paths 数组',
+        'Task package has no allowed_paths; cannot check path scope',
+        'Add an allowed_paths array to the --task JSON',
       ),
     ];
   }
@@ -172,8 +172,8 @@ export function checkChangedPaths(context: CheckContext): Finding[] {
         error(
           context,
           'CR-04',
-          `路径越界：\`${declaration.raw}\` 命中 forbidden_paths`,
-          '从 ## 变更文件 移除该路径，或解除任务包的禁止声明',
+          `path out of scope: \`${declaration.raw}\` matches forbidden_paths`,
+          'Remove that path from ## 变更文件, or drop the forbidden declaration from the task package',
           declaration.line,
         ),
       );
@@ -184,8 +184,8 @@ export function checkChangedPaths(context: CheckContext): Finding[] {
         error(
           context,
           'CR-04',
-          `路径越界：\`${declaration.raw}\` 不在 allowed_paths 内`,
-          '从 ## 变更文件 移除该路径，或在任务包 allowed_paths 里声明它',
+          `path out of scope: \`${declaration.raw}\` is not in allowed_paths`,
+          'Remove that path from ## 变更文件, or declare it in the task package allowed_paths',
           declaration.line,
         ),
       );
@@ -194,7 +194,7 @@ export function checkChangedPaths(context: CheckContext): Finding[] {
   return findings;
 }
 
-/** CR-05：每个 `file:line` 的文件存在、行号在文件行数内。 */
+/** CR-05: every `file:line` reference points at an existing file and a line within it. */
 export function checkFileLineRefs(context: CheckContext): Finding[] {
   const findings: Finding[] = [];
 
@@ -205,8 +205,8 @@ export function checkFileLineRefs(context: CheckContext): Finding[] {
         error(
           context,
           'CR-05',
-          `file:line 引用越出仓库：\`${ref.raw}\``,
-          '引用必须相对 --repo，且不能指向仓库外',
+          `file:line reference escapes the repository: \`${ref.raw}\``,
+          'References must be relative to --repo and stay inside it',
           ref.receiptLine,
         ),
       );
@@ -217,8 +217,8 @@ export function checkFileLineRefs(context: CheckContext): Finding[] {
         error(
           context,
           'CR-05',
-          `file:line 引用的文件不存在：\`${ref.raw}\``,
-          '修正引用路径，或删除无法复现的证据',
+          `file:line file does not exist: \`${ref.raw}\``,
+          'Fix the reference path, or drop evidence that cannot be reproduced',
           ref.receiptLine,
         ),
       );
@@ -229,8 +229,8 @@ export function checkFileLineRefs(context: CheckContext): Finding[] {
         error(
           context,
           'CR-05',
-          `file:line 引用的文件无法读取：\`${ref.raw}\`（${fact.reason}）`,
-          '确认文件权限，或改引可读取的证据文件',
+          `cannot read the file:line target: \`${ref.raw}\` (${fact.reason})`,
+          'Check file permissions, or cite a readable evidence file',
           ref.receiptLine,
         ),
       );
@@ -242,8 +242,8 @@ export function checkFileLineRefs(context: CheckContext): Finding[] {
         error(
           context,
           'CR-05',
-          `file:line 行号无效：\`${ref.raw}\`（行号必须 ≥ 1）`,
-          '改成文件内真实存在的行号',
+          `invalid line number: \`${ref.raw}\` (must be >= 1)`,
+          'Use a line that exists in the file',
           ref.receiptLine,
         ),
       );
@@ -252,8 +252,8 @@ export function checkFileLineRefs(context: CheckContext): Finding[] {
         error(
           context,
           'CR-05',
-          `file:line 行号超出文件行数：\`${ref.raw}\`（文件共 ${fact.lineCount} 行）`,
-          '改成文件内真实存在的行号，或更新证据',
+          `line number beyond end of file: \`${ref.raw}\` (file has ${fact.lineCount} lines)`,
+          'Use a line that exists in the file, or update the evidence',
           ref.receiptLine,
         ),
       );
@@ -262,7 +262,7 @@ export function checkFileLineRefs(context: CheckContext): Finding[] {
   return findings;
 }
 
-/** CR-06：正文有“先红后绿”，或 exit 1 与 exit 0 各至少一次；红必须在绿之前。 */
+/** CR-06: the body shows red-before-green (先红 then 后绿), or exit 1 and exit 0 with red first. */
 export function checkFirstRedThenGreen(context: CheckContext): Finding[] {
   const body = context.receipt.body;
 
@@ -280,13 +280,13 @@ export function checkFirstRedThenGreen(context: CheckContext): Finding[] {
     error(
       context,
       'CR-06',
-      '没有“先红后绿”记录：需要“先红”在前且“后绿”在后，或 exit 1 在前且 exit 0 在后',
-      '在 ## 验证证据 先写改实现前的失败输出（exit 1），再写改实现后的通过输出（exit 0）',
+      'No red-before-green record: need "先红" before "后绿", or exit 1 before exit 0',
+      'In ## 验证证据 write the failing output before the fix (exit 1), then the passing output after it (exit 0)',
     ),
   ];
 }
 
-/** status 只取第一个 token：`DONE（文档交付；未验）` 按 `DONE` 判断。 */
+/** status uses only the first token: `DONE (docs only; unverified)` is judged as `DONE`. */
 function firstStatusToken(raw: string): string {
   const token = raw
     .trim()
@@ -296,7 +296,7 @@ function firstStatusToken(raw: string): string {
   return token ?? '';
 }
 
-/** CR-07：`## 未验证` 节必须存在；有实质内容时 status 不得是 DONE/ACCEPTED/MERGED。 */
+/** CR-07: `## 未验证` must exist; with real content, status must not be DONE/ACCEPTED/MERGED. */
 export function checkUnverifiedStatus(context: CheckContext): Finding[] {
   const section = findReceiptSection(context.receipt, '未验证');
   if (section === undefined) {
@@ -304,8 +304,8 @@ export function checkUnverifiedStatus(context: CheckContext): Finding[] {
       error(
         context,
         'CR-07',
-        '缺少 ## 未验证 节：未声明是否存在未验证项',
-        '补 ## 未验证 节；没有未验证项就写“无”',
+        'Missing ## 未验证 section: whether anything is unverified is undeclared',
+        'Add a ## 未验证 section; write "无" when nothing is unverified',
       ),
     ];
   }
@@ -319,14 +319,14 @@ export function checkUnverifiedStatus(context: CheckContext): Finding[] {
     error(
       context,
       'CR-07',
-      `未验证节有实质内容，但 status=${status}`,
-      '把 status 改为 DONE_WITH_UNVERIFIED / BLOCKED，或清空未验证项',
+      `the 未验证 section has content but status=${status}`,
+      'Set status to DONE_WITH_UNVERIFIED / BLOCKED, or clear the unverified items',
       section.startLine,
     ),
   ];
 }
 
-/** CR-08：reviewer ≠ 回执 front matter 的 owner（实现者）。 */
+/** CR-08: reviewer differs from the receipt front matter owner (the implementer). */
 export function checkReviewerIndependence(context: CheckContext): Finding[] {
   const reviewer = context.task.reviewer?.trim();
   if (reviewer === undefined || reviewer === '') {
@@ -334,14 +334,14 @@ export function checkReviewerIndependence(context: CheckContext): Finding[] {
       error(
         context,
         'CR-08',
-        '任务包缺少 reviewer，无法核对审查独立性',
-        '在 --task 的 JSON 里补 reviewer（非实现者）',
+        'Task package has no reviewer; cannot check review independence',
+        'Add a reviewer (not the implementer) to the --task JSON',
       ),
     ];
   }
 
   const owner = (context.receipt.frontMatter.owner ?? '').trim();
-  if (owner === '') return []; // 缺 owner 由 CR-01 报，避免重复
+  if (owner === '') return []; // missing owner is reported by CR-01; avoid duplicates
 
   if (normalizePerson(reviewer) !== normalizePerson(owner)) return [];
 
@@ -349,14 +349,14 @@ export function checkReviewerIndependence(context: CheckContext): Finding[] {
     error(
       context,
       'CR-08',
-      `审查人与实现者相同：${owner}`,
-      '让非实现者审查，并更新任务包 reviewer 或回执 owner',
+      `reviewer is the implementer: ${owner}`,
+      'Have someone other than the implementer review; update the task package reviewer or receipt owner',
       context.receipt.frontMatterLines.owner,
     ),
   ];
 }
 
-/** CR-09：`## 经验系统交付检查` 节存在且非空（“无新增”算非空）。 */
+/** CR-09: `## 经验系统交付检查` exists and is non-empty ("无新增经验/知识/规则" counts). */
 export function checkExperienceSection(context: CheckContext): Finding[] {
   const section = findReceiptSection(context.receipt, '经验系统交付检查');
   if (section === undefined) {
@@ -364,8 +364,8 @@ export function checkExperienceSection(context: CheckContext): Finding[] {
       error(
         context,
         'CR-09',
-        '缺少 ## 经验系统交付检查 节',
-        '补该节；没有新增就写“无新增经验/知识/规则”',
+        'Missing ## 经验系统交付检查 section',
+        'Add the section; write "无新增经验/知识/规则" when nothing was added',
       ),
     ];
   }
@@ -376,16 +376,16 @@ export function checkExperienceSection(context: CheckContext): Finding[] {
     error(
       context,
       'CR-09',
-      '## 经验系统交付检查 节为空',
-      '写检索到的经验与采用理由；没有新增写“无新增经验/知识/规则”',
+      '## 经验系统交付检查 section is empty',
+      'Record the experience found and why it was adopted; write "无新增经验/知识/规则" when nothing was added',
       section.startLine,
     ),
   ];
 }
 
 /**
- * CR-11：`## 本次发现` 节存在且非空；没有发现就显式写“无”。
- * “无”/“无新增…”与正常发现一样都是非空回答，所以这里只拦缺节与空节。
+ * CR-11: `## 本次发现` exists and is non-empty; write an explicit "无" or "无新增" when there is nothing.
+ * "无"/"无新增..." answers count as non-empty like real findings, so only a missing or empty section is caught.
  */
 export function checkDiscoverySection(context: CheckContext): Finding[] {
   const section = findReceiptSection(context.receipt, '本次发现');
@@ -394,8 +394,8 @@ export function checkDiscoverySection(context: CheckContext): Finding[] {
       error(
         context,
         'CR-11',
-        '缺少 ## 本次发现 节',
-        '补 ## 本次发现 节；没有发现就写“无”',
+        'Missing ## 本次发现 section',
+        'Add the ## 本次发现 section; write "无" or "无新增" when there is nothing',
       ),
     ];
   }
@@ -405,8 +405,8 @@ export function checkDiscoverySection(context: CheckContext): Finding[] {
       error(
         context,
         'CR-11',
-        '## 本次发现 节为空',
-        '在节内写本次发现；没有发现就写“无”',
+        '## 本次发现 section is empty',
+        'Record findings inside the section; write "无" or "无新增" when there are none',
         section.startLine,
       ),
     ];
@@ -416,9 +416,9 @@ export function checkDiscoverySection(context: CheckContext): Finding[] {
 }
 
 /**
- * CR-12：实际改动 ⊆ 回执 `## 变更文件` 声明（只在命令层提供 `actualChangedPaths` 时执行）。
- * 有未声明路径 → error 并点名；声明了但实际没改 → 只 warning，不阻断。
- * 声明路径沿用 CR-04 的 glob 语义（`matchesAny`），避免 `src/**` 这类声明被误报。
+ * CR-12: actual changes are a subset of the receipt's `## 变更文件` declarations (runs only when `actualChangedPaths` is supplied).
+ * An undeclared path -> error naming it; a declared path with no actual change -> warning only, not blocking.
+ * Declared paths use CR-04 glob semantics (`matchesAny`) so declarations like `src/**` are not false positives.
  */
 export function checkActualDiff(context: CheckContext): Finding[] {
   const actual = context.actualChangedPaths;
@@ -449,8 +449,8 @@ export function checkActualDiff(context: CheckContext): Finding[] {
       error(
         context,
         'CR-12',
-        `实际改动未在 ## 变更文件 声明：\`${path}\``,
-        '在回执 ## 变更文件 补上该路径，或撤销该改动；确认 --base 与实际改动范围一致',
+        `actual change not declared in ## 变更文件: \`${path}\``,
+        'Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope',
       ),
     );
   }
@@ -461,8 +461,8 @@ export function checkActualDiff(context: CheckContext): Finding[] {
       makeFinding(
         'CR-12',
         'warning',
-        `## 变更文件 声明了但实际未改动：\`${declaration.raw}\``,
-        '从 ## 变更文件 移除该路径，或确认 --base 指向的基线是否应为预期改动起点',
+        `declared in ## 变更文件 but not actually changed: \`${declaration.raw}\``,
+        'Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point',
         { path: context.receiptPath, line: declaration.line },
       ),
     );
@@ -471,11 +471,11 @@ export function checkActualDiff(context: CheckContext): Finding[] {
 }
 
 /**
- * DOC-01：任务包 `doc_impact.update` 的每个路径都必须出现在回执 `## 变更文件`。
+ * DOC-01: every task package `doc_impact.update` path must appear in the receipt's `## 变更文件`.
  *
- * 两边都做 posix 归一化后**精确**比较（声明写 `docs/**` 不能顶替具体文档）；
- * 缺失逐条报 error 并点名路径；note-only / 未声明 doc_impact 不产生 finding。
- * 只读 `task.docImpact`（共享解析器结果），不在这里重新解析任务包。
+ * Both sides are posix-normalized and compared **exactly** (a `docs/**` declaration does not cover a specific document);
+ * Each missing path is an error naming it; note-only or undeclared doc_impact produces no finding.
+ * Only reads `task.docImpact` (shared parser output); the task package is not re-parsed here.
  */
 export function checkDocImpact(context: CheckContext): Finding[] {
   const update = [...new Set((context.task.docImpact?.update ?? []).map((path) => normalizePath(path)))].filter(
@@ -492,13 +492,13 @@ export function checkDocImpact(context: CheckContext): Finding[] {
       error(
         context,
         'DOC-01',
-        `doc_impact 声明要更新的文档未在 ## 变更文件 出现：\`${path}\``,
-        '在回执 ## 变更文件 补上该文档；确实不更新就从任务包 doc_impact.update 移除并说明理由',
+        `doc_impact update path does not appear in ## 变更文件: \`${path}\``,
+        'Add that document to ## 变更文件; if it is really not updated, remove it from doc_impact.update and explain why',
       ),
     );
 }
 
-/** 按规则编号顺序执行；输出稳定，便于 diff。 */
+/** Runs in rule-id order; output is stable for diffs. */
 export function checkAll(context: CheckContext): Finding[] {
   return [
     ...checkFrontMatter(context),

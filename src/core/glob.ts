@@ -1,9 +1,9 @@
 /**
- * 最小 glob：`*` 不跨 `/`，`**` 跨目录，`?` 单字符；精确路径按精确匹配。
- * 纯函数，不做文件系统访问。
+ * Minimal glob: `*` does not cross `/`, `**` crosses directories, `?` is one
+ * character; exact paths match exactly. Pure functions, no filesystem access.
  */
 
-/** 归一化声明路径：去掉 `./`、折叠空段、按字面解析 `.` / `..`。 */
+/** Normalize a declared path: strip `./`, fold empty segments, resolve `.` / `..` literally. */
 export function normalizePath(input: string): string {
   const trimmed = input.trim();
   if (trimmed === '') return '';

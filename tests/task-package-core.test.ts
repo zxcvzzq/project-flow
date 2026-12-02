@@ -24,7 +24,7 @@ function expectError(text: string, pattern: RegExp): void {
   );
 }
 
-test('F0 扁平任务包：共享解析器读到全部顶层字段，无警告', () => {
+test('F0 flat task package: the shared parser reads every top-level field and reports no warnings', () => {
   const { task, warnings } = parseTaskPackageCommon(taskText('flat'));
 
   assert.deepEqual(warnings, []);
@@ -41,7 +41,7 @@ test('F0 扁平任务包：共享解析器读到全部顶层字段，无警告',
   assert.equal(task.criteria[0]?.evidence, '两个命令均 exit 0');
 });
 
-test('F0 旧嵌套：归一为顶层字段，并逐字段给出可见迁移警告', () => {
+test('F0 legacy nesting: normalized to top-level fields with a visible migration warning per field', () => {
   const { task, warnings } = parseTaskPackageCommon(taskText('legacy'));
 
   assert.equal(task.readOnly, false);
@@ -52,9 +52,9 @@ test('F0 旧嵌套：归一为顶层字段，并逐字段给出可见迁移警�
 
   assert.equal(warnings.length, 5);
   for (const warning of warnings) {
-    assert.match(warning, /^警告：/);
-    assert.match(warning, /迁移/);
-    assert.match(warning, /旧嵌套/);
+    assert.match(warning, /^Warning: /);
+    assert.match(warning, /Migrate|migrat/i);
+    assert.match(warning, /legacy nested/i);
   }
   const joined = warnings.join('\n');
   for (const field of [
@@ -64,11 +64,11 @@ test('F0 旧嵌套：归一为顶层字段，并逐字段给出可见迁移警�
     'review.reviewer',
     'review.level',
   ]) {
-    assert.ok(joined.includes(field), `迁移警告应点名字段 ${field}`);
+    assert.ok(joined.includes(field), `migration warning should name field ${field}`);
   }
 });
 
-test('F0 冲突：顶层优先，嵌套值被忽略且每条都给冲突警告', () => {
+test('F0 conflicts: top level wins, nested values are ignored, and each one gets a conflict warning', () => {
   const { task, warnings } = parseTaskPackageCommon(taskText('conflict'));
 
   assert.equal(task.readOnly, false);
@@ -80,22 +80,22 @@ test('F0 冲突：顶层优先，嵌套值被忽略且每条都给冲突警告',
   assert.equal(warnings.length, 5);
   const joined = warnings.join('\n');
   for (const warning of warnings) {
-    assert.match(warning, /^警告：/);
-    assert.match(warning, /冲突/);
-    assert.match(warning, /顶层优先/);
+    assert.match(warning, /^Warning: /);
+    assert.match(warning, /conflict/i);
+    assert.match(warning, /top-level wins/i);
   }
   assert.ok(joined.includes('access.allowed_paths'));
   assert.ok(joined.includes('review.level'));
 });
 
-test('F0 同一个解析器可重复：同输入两次结果一致', () => {
+test('F0 parser is repeatable: same input twice gives the same result', () => {
   const first = parseTaskPackageCommon(taskText('legacy'));
   const second = parseTaskPackageCommon(taskText('legacy'));
 
   assert.deepEqual(first, second);
 });
 
-test('F0 扁平解析：parseTaskPackageCommon 也能读扁平与旧嵌套', () => {
+test('F0 flat parsing: parseTaskPackageCommon reads both flat and legacy packages', () => {
   const flat = parseTaskPackage(taskText('flat'));
   assert.deepEqual(flat.allowedPaths, ['src/**', 'tests/**']);
   assert.equal(flat.reviewer, '主会话');
@@ -106,14 +106,14 @@ test('F0 扁平解析：parseTaskPackageCommon 也能读扁平与旧嵌套', () 
   assert.equal(legacy.reviewLevel, 'L2');
 });
 
-test('F0 类型错误：点名字段且不静默按空处理', () => {
+test('F0 type errors: name the field and do not silently treat it as empty', () => {
   expectError(
     JSON.stringify({ id: 'T', criteria: [{ id: 'A1' }], allowed_paths: 'src/**' }),
-    /allowed_paths.*字符串数组/,
+    /allowed_paths.*array of strings/,
   );
   expectError(
     JSON.stringify({ id: 'T', criteria: [{ id: 'A1' }], read_only: 'false' }),
-    /read_only.*布尔值/,
+    /read_only.*boolean/,
   );
   expectError(
     JSON.stringify({
@@ -125,7 +125,7 @@ test('F0 类型错误：点名字段且不静默按空处理', () => {
   );
   expectError(
     JSON.stringify({ id: 'T', criteria: [{ id: 'A1' }], review: [] }),
-    /review.*必须是对象/,
+    /review must be an object/,
   );
   expectError(JSON.stringify({ id: 'T', criteria: [] }), /criteria/);
 });
@@ -136,56 +136,56 @@ function docImpactTask(docImpact?: unknown): string {
   return JSON.stringify(task);
 }
 
-test('DOC-IMPACT 解析：update 归一为 posix，note 去首尾空白；旧任务包没有该字段', () => {
+test('DOC-IMPACT parsing: update is posix-normalized, note is trimmed; legacy packages have no field', () => {
   const { task, warnings } = parseTaskPackageCommon(
-    docImpactTask({ update: ['./docs/DESIGN.md', 'docs\\RUNBOOK.md'], note: '  同步文档  ' }),
+    docImpactTask({ update: ['./docs/DESIGN.md', 'docs\\RUNBOOK.md'], note: '  sync docs  ' }),
   );
 
   assert.deepEqual(warnings, []);
   assert.deepEqual(task.docImpact, {
     update: ['docs/DESIGN.md', 'docs/RUNBOOK.md'],
-    note: '同步文档',
+    note: 'sync docs',
   });
 
   const legacy = parseTaskPackageCommon(docImpactTask()).task;
   assert.equal(legacy.docImpact, undefined);
 });
 
-test('DOC-IMPACT 解析：update-only 与 note-only 都合法，至少一个即可', () => {
+test('DOC-IMPACT parsing: update-only and note-only are both valid; at least one is required', () => {
   const updateOnly = parseTaskPackage(docImpactTask({ update: ['docs/DESIGN.md'] }));
   assert.deepEqual(updateOnly.docImpact, { update: ['docs/DESIGN.md'] });
 
-  const noteOnly = parseTaskPackage(docImpactTask({ note: '本次无需更新文档' }));
-  assert.deepEqual(noteOnly.docImpact, { note: '本次无需更新文档' });
+  const noteOnly = parseTaskPackage(docImpactTask({ note: 'no doc updates needed' }));
+  assert.deepEqual(noteOnly.docImpact, { note: 'no doc updates needed' });
 });
 
-test('DOC-IMPACT 校验：空对象/空数组/坏类型/空白项逐个点名', () => {
+test('DOC-IMPACT validation: empty object/empty array/bad types/blank items are each named', () => {
   expectError(docImpactTask({}), /doc_impact.*update.*note/);
-  expectError(docImpactTask({ update: [] }), /doc_impact\.update.*为空/);
-  expectError(docImpactTask({ update: 'docs/DESIGN.md' }), /doc_impact\.update.*字符串数组/);
+  expectError(docImpactTask({ update: [] }), /doc_impact\.update must not be empty/);
+  expectError(docImpactTask({ update: 'docs/DESIGN.md' }), /doc_impact\.update.*array of strings/);
   expectError(docImpactTask({ update: [42] }), /doc_impact\.update\[0\]/);
-  expectError(docImpactTask({ update: ['   '] }), /doc_impact\.update\[0\].*非空/);
-  expectError(docImpactTask({ note: 42 }), /doc_impact\.note.*字符串/);
-  expectError(docImpactTask({ note: '   ' }), /doc_impact\.note.*非空/);
-  expectError(docImpactTask(null), /doc_impact.*对象/);
-  expectError(docImpactTask(['docs/DESIGN.md']), /doc_impact.*对象/);
+  expectError(docImpactTask({ update: ['   '] }), /doc_impact\.update\[0\].*non-empty/);
+  expectError(docImpactTask({ note: 42 }), /doc_impact\.note.*string/);
+  expectError(docImpactTask({ note: '   ' }), /doc_impact\.note.*non-empty/);
+  expectError(docImpactTask(null), /doc_impact.*must be an object/);
+  expectError(docImpactTask(['docs/DESIGN.md']), /doc_impact.*must be an object/);
 });
 
-test('DOC-IMPACT 校验：绝对路径与 .. 段被拒绝', () => {
+test('DOC-IMPACT validation: absolute paths and .. segments are rejected', () => {
   for (const path of [
     '/docs/DESIGN.md',
     'C:\\docs\\DESIGN.md',
     'C:/docs/DESIGN.md',
     '\\\\server\\share\\DESIGN.md',
   ]) {
-    expectError(docImpactTask({ update: [path] }), /doc_impact\.update\[0\].*绝对路径/);
+    expectError(docImpactTask({ update: [path] }), /doc_impact\.update\[0\].*absolute path/);
   }
   for (const path of ['..', '../docs/DESIGN.md', 'docs/../DESIGN.md', 'docs/..']) {
     expectError(docImpactTask({ update: [path] }), /doc_impact\.update\[0\].*\.\./);
   }
 });
 
-test('DOC-IMPACT 解析确定性：同输入两次结果逐字相同', () => {
-  const text = docImpactTask({ update: ['docs/DESIGN.md'], note: '同步' });
+test('DOC-IMPACT parsing is deterministic: same input twice is byte-identical', () => {
+  const text = docImpactTask({ update: ['docs/DESIGN.md'], note: 'sync' });
   assert.deepEqual(parseTaskPackageCommon(text), parseTaskPackageCommon(text));
 });

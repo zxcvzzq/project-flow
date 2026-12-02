@@ -20,7 +20,7 @@ function makeKit(version: string): string {
   const bare = version.replace(/^v/, '');
   writeFileSync(
     join(dir, '版本说明.md'),
-    `# 启动包版本说明\n\n## V${bare} 测试启动包\n\n正文。\n`,
+    `# Kit version notes\n\n## V${bare} test kit\n\nBody.\n`,
     'utf8',
   );
   return dir;
@@ -74,7 +74,7 @@ function runDoctor(root: string): {
   return { status: 0, data: JSON.parse(result) as { checks: Array<{ id: string; status: string; message: string }> } };
 }
 
-test('P1 doctor D7：门禁报告与当前 HEAD/工作区一致时 ok', () => {
+test('P1 doctor D7: gate report matches the current HEAD/worktree -> ok', () => {
   const root = makeGitProject();
   try {
     const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
@@ -94,13 +94,13 @@ test('P1 doctor D7：门禁报告与当前 HEAD/工作区一致时 ok', () => {
     const { data } = runDoctor(root);
     const d7 = data.checks.find((check) => check.id === 'D7');
     assert.equal(d7?.status, 'ok');
-    assert.match(d7?.message ?? '', /一致/);
+    assert.match(d7?.message ?? '', /matches/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('P1 doctor D7：工作区变化后 warn 过期，但不 fail', () => {
+test('P1 doctor D7: changed worktree warns stale without failing', () => {
   const root = makeGitProject();
   try {
     const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
@@ -121,7 +121,7 @@ test('P1 doctor D7：工作区变化后 warn 过期，但不 fail', () => {
     const { data } = runDoctor(root);
     const d7 = data.checks.find((check) => check.id === 'D7');
     assert.equal(d7?.status, 'warn');
-    assert.match(d7?.message ?? '', /过期/);
+    assert.match(d7?.message ?? '', /stale/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

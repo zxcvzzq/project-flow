@@ -28,7 +28,7 @@ function expectParseError(text: string, pattern: RegExp): void {
   );
 }
 
-/** 统一后的等级区间：min 含、max 按 maxInclusive 决定是否含。 */
+/** Normalized grade ranges: min is inclusive; max depends on maxInclusive. */
 function normalizedGrades(name: string): Array<[string, number, number, boolean]> {
   return parseStandard(standardText(name)).grades.map((grade) => [
     grade.grade,
@@ -46,7 +46,7 @@ const V11_GRADES: Array<[string, number, number, boolean]> = [
   ['D', 0, 68, false],
 ];
 
-test('S1 解析 v1.1 标准：版本、16 维权重、等级表、封顶 67.9', () => {
+test('S1 parses the v1.1 standard: version, 16-dimension weights, grade table, cap 67.9', () => {
   const standard = parseStandard(standardText());
 
   assert.equal(standard.version, 'v1.1');
@@ -67,13 +67,13 @@ test('S1 解析 v1.1 标准：版本、16 维权重、等级表、封顶 67.9', 
   );
 });
 
-test('S1b v1.1 等级表：表头“总分（未取整）”被跳过，四种写法归一为连续区间', () => {
+test('S1b v1.1 grade table: the total-score header row is skipped and four notations normalize to contiguous ranges', () => {
   const standard = parseStandard(standardText('standard-v1.1.md'));
 
-  assert.equal(standard.grades.length, 5, '表头不能当作等级行');
+  assert.equal(standard.grades.length, 5, 'the header row must not become a grade row');
   assert.ok(
     !standard.grades.some((grade) => grade.grade.includes('总分')),
-    '不能把“总分（未取整）”解析成等级',
+    'the total-score header must not parse as a grade',
   );
   assert.deepEqual(
     standard.grades.map((grade) => [grade.grade, grade.min, grade.max, grade.maxInclusive]),
@@ -81,7 +81,7 @@ test('S1b v1.1 等级表：表头“总分（未取整）”被跳过，四种�
   );
 });
 
-test('S1c 启动包 docs/kit 快照（v1.1）仍可解析：真实文档结构兼容', () => {
+test('S1c starter-kit docs/kit snapshot (v1.1) still parses: the real document structure is compatible', () => {
   const path = join(ROOT, 'docs/kit/07-基准/基准-软件工程质量标准-v1.0.md');
   const standard = parseStandard(readFileSync(path, 'utf8'));
 
@@ -96,7 +96,7 @@ test('S1c 启动包 docs/kit 快照（v1.1）仍可解析：真实文档结构�
   assert.equal(gradeFor(standard, 67.9), 'D');
 });
 
-test('S2 v1.0 旧格式回归：95—100 / < 68 / **A+ 满分档** / 整数封顶 69 仍可解析', () => {
+test('S2 v1.0 legacy format regression: 95—100 / < 68 / bold full-score band / integer cap 69 still parse', () => {
   const standard = parseStandard(standardText('standard-v1.0.md'));
 
   assert.equal(standard.version, 'v1.0');
@@ -106,17 +106,17 @@ test('S2 v1.0 旧格式回归：95—100 / < 68 / **A+ 满分档** / 整数封�
     standard.grades.map((grade) => [grade.grade, grade.min, grade.max, grade.maxInclusive]),
     V11_GRADES,
   );
-  // 旧报告的 69 分封顶按 v1.0 表仍判 C；v1.1 才改为 67.9（D）。
+  // In the v1.0 table the old 69-point cap still grades C; only v1.1 changed it to 67.9 (D).
   assert.equal(gradeFor(standard, 69), 'C');
   assert.equal(gradeFor(standard, 67.9), 'D');
 });
 
-test('S2b 四种等级写法（≤…≤ / ≤…< / 分数 < / — & <）归一后完全一致', () => {
+test('S2b four grade notations (≤…≤ / ≤…< / score < / — & <) normalize to identical ranges', () => {
   assert.deepEqual(normalizedGrades('standard-v1.1.md'), V11_GRADES);
   assert.deepEqual(normalizedGrades('standard-v1.0.md'), V11_GRADES);
 });
 
-test('S3 v1.1 等级边界：95 / 88 / 78 / 68 及以下，含未取整小数', () => {
+test('S3 v1.1 grade boundaries: 95 / 88 / 78 / 68 and below, including unrounded decimals', () => {
   const standard = parseStandard(standardText());
 
   assert.equal(gradeFor(standard, 100), 'A+');
@@ -135,7 +135,7 @@ test('S3 v1.1 等级边界：95 / 88 / 78 / 68 及以下，含未取整小数', 
   assert.equal(gradeFor(standard, 0), 'D');
 });
 
-test('F13 正常等级表：min/max/maxInclusive 保存且连续覆盖 0—100', () => {
+test('F13 normal grade table: min/max/maxInclusive are preserved and continuously cover 0—100', () => {
   const standard = parseStandard(standardText());
 
   assert.deepEqual(
@@ -144,75 +144,75 @@ test('F13 正常等级表：min/max/maxInclusive 保存且连续覆盖 0—100',
   );
 });
 
-test('F13 等级区间空洞（88 ≤ 分数 < 90）：解析失败，不静默出分', () => {
+test('F13 grade-range gap (88 ≤ score < 90): parsing fails instead of silently producing a score', () => {
   const text = standardText().replace('| 88 ≤ 分数 < 95 | A |', '| 90 ≤ 分数 < 95 | A |');
-  expectParseError(text, /空洞/);
+  expectParseError(text, /gap/);
 });
 
-test('F13 等级区间重叠（A 覆盖到 96）：解析失败', () => {
+test('F13 overlapping grade ranges (A extends to 96): parsing fails', () => {
   const text = standardText().replace('| 88 ≤ 分数 < 95 | A |', '| 88 ≤ 分数 < 96 | A |');
-  expectParseError(text, /重叠/);
+  expectParseError(text, /overlap/);
 });
 
-test('F13 缺头（没有 95 ≤ 分数 ≤ 100）：最高段不到 100，解析失败', () => {
+test('F13 missing top range (no 95 ≤ score ≤ 100): the highest range stops below 100, parsing fails', () => {
   const text = standardText()
     .split('\n')
     .filter((line) => !line.startsWith('| 95 ≤ 分数 ≤ 100 |'))
     .join('\n');
-  expectParseError(text, /最高段|100/);
+  expectParseError(text, /highest|100/);
 });
 
-test('F13 缺尾（没有 分数 < 68）：最低段不从 0 开始，解析失败', () => {
+test('F13 missing bottom range (no score < 68): the lowest range does not start at 0, parsing fails', () => {
   const text = standardText()
     .split('\n')
     .filter((line) => !line.startsWith('| 分数 < 68 |'))
     .join('\n');
-  expectParseError(text, /最低段|0 分/);
+  expectParseError(text, /lowest|0/);
 });
 
-test('F13 非最高段写成闭区间（88 ≤ 分数 ≤ 94）：解析失败，避免 94—95 空洞', () => {
+test('F13 non-top range written as closed (88 ≤ score ≤ 94): parsing fails, avoiding a 94—95 gap', () => {
   const text = standardText().replace('| 88 ≤ 分数 < 95 | A |', '| 88 ≤ 分数 ≤ 94 | A |');
-  expectParseError(text, /上界|最高段|连续/);
+  expectParseError(text, /upper bound|highest|continuous/);
 });
 
-test('S9 权重和不是 100：解析失败并报实际和', () => {
+test('S9 weights do not sum to 100: parsing fails and reports the actual sum', () => {
   expectParseError(standardText('bad/standard-weight-sum.md'), /99/);
 });
 
-test('S9 缺少维度（只有 15 行）：解析失败并点名缺失维度', () => {
+test('S9 missing dimension (only 15 rows): parsing fails naming the missing dimension', () => {
   expectParseError(standardText('bad/standard-missing-dimension.md'), /P/);
 });
 
-test('S9 维度重复：解析失败并点名重复维度', () => {
+test('S9 duplicate dimension: parsing fails naming the duplicate', () => {
   const text = standardText().replace('| D 代码质量 | 3 |', '| A 代码质量 | 3 |');
-  expectParseError(text, /重复/);
+  expectParseError(text, /duplicated/);
 });
 
-test('S9 缺少 1.3 权重表：解析失败', () => {
+test('S9 missing the 1.3 weight table: parsing fails', () => {
   const text = standardText().replace('### 1.3 权重（合计 100）', '### 1.3 占比');
-  expectParseError(text, /1\.3|权重表/);
+  expectParseError(text, /1\.3|weight table/);
 });
 
-test('S9 缺少 1.4 等级表：解析失败', () => {
+test('S9 missing the 1.4 grade table: parsing fails', () => {
   const text = standardText().replace('### 1.4 等级', '### 1.4 分级');
-  expectParseError(text, /1\.4|等级/);
+  expectParseError(text, /1\.4|grade/);
 });
 
-test('S9 缺少封顶：解析失败', () => {
-  expectParseError(standardText('bad/standard-no-cap.md'), /封顶/);
+test('S9 missing the cap: parsing fails', () => {
+  expectParseError(standardText('bad/standard-no-cap.md'), /cap/i);
 });
 
-test('S9 标题里没有 vX.Y：解析失败', () => {
+test('S9 heading has no vX.Y: parsing fails', () => {
   const text = standardText().replace('# 测试质量标准 v1.1', '# 测试质量标准');
-  expectParseError(text, /版本/);
+  expectParseError(text, /version/);
 });
 
-test('S9 权重不是整数：解析失败', () => {
+test('S9 weight is not an integer: parsing fails', () => {
   const text = standardText().replace('| G 安全 | 20 |', '| G 安全 | 二十 |');
-  expectParseError(text, /权重/);
+  expectParseError(text, /weight/);
 });
 
-test('S9 封顶值越界：解析失败', () => {
+test('S9 cap value out of range: parsing fails', () => {
   const text = standardText().replace('总分封顶 67.9', '总分封顶 167.9');
-  expectParseError(text, /封顶值/);
+  expectParseError(text, /Cap value/);
 });

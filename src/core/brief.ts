@@ -1,18 +1,18 @@
 /**
- * `brief` 的纯核心：任务包 v0.1（输入）解析 + 确定性 Markdown 渲染。
+ * Pure core for `brief`: task package v0.1 (input) parsing + deterministic Markdown rendering.
  *
- * 这里不读文件、不打印、不退出；IO 与退出码都在 `src/commands/brief.ts`。
- * 渲染只依赖任务包与可选角色卡正文：不写当前时间、不依赖文件系统遍历顺序，
- * 同一输入两次输出逐字一致。
+ * No file reads, printing or exits here; IO and exit codes live in `src/commands/brief.ts`.
+ * Rendering depends only on the task package and optional role card: no timestamps, no filesystem order,
+ * and the same input renders byte-identically.
  */
 
 import { TaskPackageError, parseTaskPackageJson } from './task-package.ts';
 import type { TaskPackageDocImpact, TaskPackageParseResult } from './task-package.ts';
 
-/** 经验注入预算：只取候选前 3 条。 */
+/** Experience budget: inject at most the first 3 candidates. */
 export const MAX_EXPERIENCE_CANDIDATES = 3;
 
-/** 任务包 v0.1 允许的角色（DESIGN §6.2）。 */
+/** Roles allowed in task package v0.1 (DESIGN §6.2). */
 export const ROLE_VALUES = ['auditor', 'builder', 'reviewer', 'ops'] as const;
 export type BriefRole = (typeof ROLE_VALUES)[number];
 
@@ -68,7 +68,7 @@ export interface BriefExperienceAddition {
 }
 
 export interface BriefExperience {
-  /** 项目库/通用库检索结论；有 note 时任务书先展示检索记录，再展示候选。 */
+  /** Project/kit library search conclusion; when set the task book shows the search record before candidates. */
   note?: string;
   candidates?: BriefExperienceCandidate[];
   rejected?: BriefExperienceRejection[];
@@ -90,18 +90,18 @@ export interface BriefTaskPackage {
   outputSchema?: BriefOutputSchema;
   review?: BriefReview;
   experience?: BriefExperience;
-  /** 任务包 `doc_impact`：只由共享解析器产出，渲染不重新校验。 */
+  /** Task package `doc_impact`: produced by the shared parser, rendering never re-validates. */
   docImpact?: TaskPackageDocImpact;
   planVersion?: number;
 }
 
 export interface BriefParseResult {
   task: BriefTaskPackage;
-  /** 共享解析器返回的迁移/冲突警告；命令层原样写 stderr。 */
+  /** Migration/conflict warnings from the shared parser; the command layer writes them to stderr verbatim. */
   warnings: string[];
 }
 
-/** 任务包解析/校验失败；消息必须点名出问题的字段。 */
+/** Task package parse/validation failure; the message must name the offending field. */
 export class BriefPackageError extends Error {
   constructor(message: string) {
     super(message);
@@ -110,9 +110,9 @@ export class BriefPackageError extends Error {
 }
 
 export interface BriefRoleCard {
-  /** 展示在 `## 角色卡（<path>）` 标题里的路径（显式参数原样，缺省时为绝对路径）。 */
+  /** Path shown in the `## Role card (<path>)` heading (verbatim argument, absolute by default). */
   path: string;
-  /** 角色卡正文，逐字引用（渲染时只去掉末尾换行，便于确定性地拼节）。 */
+  /** Role card body quoted verbatim (rendering only trims trailing newlines for stable section joins). */
   content: string;
 }
 
@@ -124,7 +124,7 @@ function isObject(value: unknown): value is JsonObject {
 
 function requireObject(value: unknown, field: string): JsonObject {
   if (!isObject(value)) {
-    throw new BriefPackageError(`任务包字段 ${field} 必须是对象。`);
+    throw new BriefPackageError(`Task package field ${field} must be an object.`);
   }
   return value;
 }
@@ -135,7 +135,7 @@ function has(record: JsonObject, key: string): boolean {
 
 function stringField(value: unknown, field: string): string {
   if (typeof value !== 'string') {
-    throw new BriefPackageError(`任务包字段 ${field} 必须是字符串。`);
+    throw new BriefPackageError(`Task package field ${field} must be a string.`);
   }
   return value.trim();
 }
@@ -143,7 +143,7 @@ function stringField(value: unknown, field: string): string {
 function nonEmptyStringField(value: unknown, field: string): string {
   const text = stringField(value, field);
   if (text === '') {
-    throw new BriefPackageError(`任务包字段 ${field} 必须是非空字符串。`);
+    throw new BriefPackageError(`Task package field ${field} must be a non-empty string.`);
   }
   return text;
 }
@@ -164,11 +164,11 @@ function optionalNonEmptyStringField(
 
 function stringListField(value: unknown, field: string): string[] {
   if (!Array.isArray(value)) {
-    throw new BriefPackageError(`任务包字段 ${field} 必须是字符串数组。`);
+    throw new BriefPackageError(`Task package field ${field} must be an array of strings.`);
   }
   return value.map((item, index) => {
     if (typeof item !== 'string' || item.trim() === '') {
-      throw new BriefPackageError(`任务包字段 ${field}[${index}] 必须是非空字符串。`);
+      throw new BriefPackageError(`Task package field ${field}[${index}] must be a non-empty string.`);
     }
     return item.trim();
   });
@@ -195,7 +195,7 @@ function parseRepo(value: unknown): BriefRepo {
 
 function parseRequiredReading(value: unknown): BriefReading[] {
   if (!Array.isArray(value)) {
-    throw new BriefPackageError('任务包字段 required_reading 必须是数组。');
+    throw new BriefPackageError('Task package field required_reading must be an array.');
   }
   return value.map((item, index) => {
     const record = requireObject(item, `required_reading[${index}]`);
@@ -218,7 +218,7 @@ function parseOutputSchema(value: unknown): BriefOutputSchema {
   if (has(record, 'max_words')) {
     const maxWords = record.max_words;
     if (typeof maxWords !== 'number' || !Number.isInteger(maxWords) || maxWords <= 0) {
-      throw new BriefPackageError('任务包字段 output_schema.max_words 必须是正整数。');
+      throw new BriefPackageError('Task package field output_schema.max_words must be a positive integer.');
     }
     schema.maxWords = maxWords;
   }
@@ -264,7 +264,7 @@ function parseExperience(value: unknown): BriefExperience {
 
   if (has(record, 'candidates')) {
     if (!Array.isArray(record.candidates)) {
-      throw new BriefPackageError('任务包字段 experience.candidates 必须是数组。');
+      throw new BriefPackageError('Task package field experience.candidates must be an array.');
     }
     experience.candidates = record.candidates.map((item, index) =>
       parseCandidate(item, `experience.candidates[${index}]`),
@@ -272,7 +272,7 @@ function parseExperience(value: unknown): BriefExperience {
   }
   if (has(record, 'rejected')) {
     if (!Array.isArray(record.rejected)) {
-      throw new BriefPackageError('任务包字段 experience.rejected 必须是数组。');
+      throw new BriefPackageError('Task package field experience.rejected must be an array.');
     }
     experience.rejected = record.rejected.map((item, index) =>
       parseRejection(item, `experience.rejected[${index}]`),
@@ -280,7 +280,7 @@ function parseExperience(value: unknown): BriefExperience {
   }
   if (has(record, 'added')) {
     if (!Array.isArray(record.added)) {
-      throw new BriefPackageError('任务包字段 experience.added 必须是数组。');
+      throw new BriefPackageError('Task package field experience.added must be an array.');
     }
     experience.added = record.added.map((item, index) =>
       parseAddition(item, `experience.added[${index}]`),
@@ -290,13 +290,13 @@ function parseExperience(value: unknown): BriefExperience {
 }
 
 /**
- * 解析任务包 v0.1。
+ * Parse task package v0.1.
  *
- * 共享解析器负责 `id`/`criteria`/`access`/`review` 归一（顶层扁平优先，
- * 旧嵌套可读并返回迁移/冲突警告）；这里只解析 brief 专有字段。
- * 必填：`id`、`role`、`objective`、`criteria`（非空，每条有 `id`）。
- * 类型不对、必填缺失、role 不在枚举内都抛 `BriefPackageError`，消息点名字段；
- * 未知字段忽略，不猜测意图、不回落默认值。
+ * The shared parser normalizes `id`/`criteria`/`access`/`review` (flat top level wins,
+ * legacy nesting stays readable with migration/conflict warnings); this parses brief-specific fields.
+ * Required: `id`, `role`, `objective`, `criteria` (non-empty, each with an `id`).
+ * Wrong types, missing required fields and out-of-enum roles throw `BriefPackageError` naming the field;
+ * unknown fields are ignored, never guessed or defaulted.
  */
 export function parseBriefTaskPackage(text: string): BriefParseResult {
   let parsed: TaskPackageParseResult;
@@ -313,7 +313,7 @@ export function parseBriefTaskPackage(text: string): BriefParseResult {
   const roleText = nonEmptyStringField(raw.role, 'role');
   if (!(ROLE_VALUES as readonly string[]).includes(roleText)) {
     throw new BriefPackageError(
-      `任务包字段 role 必须是 ${ROLE_VALUES.join('、')} 之一。`,
+      `Task package field role must be one of: ${ROLE_VALUES.join(', ')}.`,
     );
   }
   const role = roleText as BriefRole;
@@ -328,7 +328,7 @@ export function parseBriefTaskPackage(text: string): BriefParseResult {
 
   if (common.title !== undefined) {
     if (common.title === '') {
-      throw new BriefPackageError('任务包字段 title 必须是非空字符串。');
+      throw new BriefPackageError('Task package field title must be a non-empty string.');
     }
     task.title = common.title;
   }
@@ -349,7 +349,7 @@ export function parseBriefTaskPackage(text: string): BriefParseResult {
 
   if (has(raw, 'output_schema')) task.outputSchema = parseOutputSchema(raw.output_schema);
 
-  // 渲染层继续用 access/review 内部结构；输入已在共享解析器归一，不存在第二套路径。
+  // Rendering keeps the access/review shape; the shared parser already normalized input, so there is no second path.
   const access: BriefAccess = {};
   if (common.readOnly !== undefined) access.readOnly = common.readOnly;
   if (common.allowedPaths !== undefined) access.allowedPaths = common.allowedPaths;
@@ -368,7 +368,7 @@ export function parseBriefTaskPackage(text: string): BriefParseResult {
   if (has(raw, 'plan_version')) {
     const planVersion = raw.plan_version;
     if (typeof planVersion !== 'number' || !Number.isFinite(planVersion)) {
-      throw new BriefPackageError('任务包字段 plan_version 必须是数字。');
+      throw new BriefPackageError('Task package field plan_version must be a number.');
     }
     task.planVersion = planVersion;
   }
@@ -376,32 +376,32 @@ export function parseBriefTaskPackage(text: string): BriefParseResult {
   return { task, warnings };
 }
 
-/** 兼容入口：只返回任务包；需要迁移警告时用 parseBriefTaskPackage。 */
+/** Compatibility entry: returns the task only; use parseBriefTaskPackage when you need migration warnings. */
 export function parseBriefTask(text: string): BriefTaskPackage {
   return parseBriefTaskPackage(text).task;
 }
 
-const PLACEHOLDER = '待填';
-const REVIEWER_PLACEHOLDER = '待指定';
+const PLACEHOLDER = 'TODO';
+const REVIEWER_PLACEHOLDER = 'TBD';
 
 function definedText(value: string | undefined): string | undefined {
   const text = value?.trim();
   return text === undefined || text === '' ? undefined : text;
 }
 
-/** 单行文本兜底：缺省/空白写“待填”，换行压成空格。 */
+/** Single-line fallback: missing/blank becomes the placeholder and newlines collapse to spaces. */
 function inline(value: string | undefined): string {
   return (definedText(value) ?? PLACEHOLDER).replace(/\r?\n/g, ' ');
 }
 
-/** Markdown 表格单元格：压平换行并转义竖线。 */
+/** Markdown table cell: flatten newlines and escape pipes. */
 function tableCell(value: string | undefined): string {
   return inline(value).replace(/\|/g, '\\|');
 }
 
 function joinItems(values: string[] | undefined): string {
   const items = (values ?? []).map((item) => item.trim()).filter(Boolean);
-  return items.length === 0 ? PLACEHOLDER : items.join('、');
+  return items.length === 0 ? PLACEHOLDER : items.join(', ');
 }
 
 function listOrPlaceholder(values: string[] | undefined): string[] {
@@ -409,7 +409,7 @@ function listOrPlaceholder(values: string[] | undefined): string[] {
   return items.length === 0 ? [`- ${PLACEHOLDER}`] : items.map((item) => `- ${item}`);
 }
 
-/** front matter 标量：只在可能破坏 YAML 时加双引号。 */
+/** Front matter scalar: quote only when YAML could break. */
 function yamlScalar(value: string): string {
   if (value === '') return '""';
   if (/[:#\[\]{}&*!|>'"%@`]/.test(value) || /^\s|\s$/.test(value)) {
@@ -421,10 +421,10 @@ function yamlScalar(value: string): string {
 function renderFrontMatter(task: BriefTaskPackage): string {
   return [
     '---',
-    `title: ${yamlScalar(`任务单 · ${task.id}`)}`,
+    `title: ${yamlScalar(`Task book · ${task.id}`)}`,
     'doc_type: task',
     'status: READY',
-    'owner: 待分配',
+    'owner: unassigned',
     `reviewer: ${yamlScalar(definedText(task.review?.reviewer) ?? REVIEWER_PLACEHOLDER)}`,
     `verified_against: ${yamlScalar(definedText(task.repo?.head) ?? PLACEHOLDER)}`,
     `risk: ${yamlScalar(definedText(task.risk) ?? PLACEHOLDER)}`,
@@ -435,65 +435,65 @@ function renderFrontMatter(task: BriefTaskPackage): string {
 function renderBasicInfo(task: BriefTaskPackage): string {
   const readings = task.requiredReading ?? [];
   return [
-    '## 基本信息',
+    '## Basic info',
     '',
-    `- 角色：${definedText(task.role) ?? PLACEHOLDER}`,
-    `- 审查人：${definedText(task.review?.reviewer) ?? REVIEWER_PLACEHOLDER}`,
-    `- 审查等级：${definedText(task.review?.level) ?? PLACEHOLDER}`,
-    `- 仓库：${definedText(task.repo?.path) ?? PLACEHOLDER}`,
-    `- HEAD：${definedText(task.repo?.head) ?? PLACEHOLDER}`,
-    `- 只读：${renderReadOnly(task.access?.readOnly)}`,
-    `- 允许路径：${joinItems(task.access?.allowedPaths)}`,
-    `- 禁止路径：${joinItems(task.access?.forbiddenPaths)}`,
-    `- 风险：${definedText(task.risk) ?? PLACEHOLDER}`,
+    `- Role: ${definedText(task.role) ?? PLACEHOLDER}`,
+    `- Reviewer: ${definedText(task.review?.reviewer) ?? REVIEWER_PLACEHOLDER}`,
+    `- Review level: ${definedText(task.review?.level) ?? PLACEHOLDER}`,
+    `- Repository: ${definedText(task.repo?.path) ?? PLACEHOLDER}`,
+    `- HEAD: ${definedText(task.repo?.head) ?? PLACEHOLDER}`,
+    `- Read-only: ${renderReadOnly(task.access?.readOnly)}`,
+    `- Allowed paths: ${joinItems(task.access?.allowedPaths)}`,
+    `- Forbidden paths: ${joinItems(task.access?.forbiddenPaths)}`,
+    `- Risk: ${definedText(task.risk) ?? PLACEHOLDER}`,
     '',
-    '### 必读片段',
+    '### Required reading',
     '',
     ...(readings.length === 0
       ? [`- ${PLACEHOLDER}`]
       : readings.map(
           (reading) =>
-            `- ${inline(reading.path)}${definedText(reading.section) === undefined ? '' : `（${inline(reading.section)}）`}`,
+            `- ${inline(reading.path)}${definedText(reading.section) === undefined ? '' : ` (${inline(reading.section)})`}`,
         )),
   ].join('\n');
 }
 
 function renderReadOnly(value: boolean | undefined): string {
   if (value === undefined) return PLACEHOLDER;
-  return value ? '是' : '否';
+  return value ? 'yes' : 'no';
 }
 
 function renderGoals(task: BriefTaskPackage): string {
   return [
-    '## 目标与非目标',
+    '## Goals and non-goals',
     '',
-    '### 目标',
+    '### Goal',
     '',
     inline(task.objective),
     '',
-    '### 非目标',
+    '### Non-goals',
     '',
     ...listOrPlaceholder(task.nonGoals),
   ].join('\n');
 }
 
 function renderWorkItems(task: BriefTaskPackage): string {
-  const lines = ['## 工作项', ''];
+  const lines = ['## Work items', ''];
   task.criteria.forEach((criterion, index) => {
     if (index > 0) lines.push('');
     lines.push(`### ${inline(criterion.id)}. ${inline(criterion.statement)}`);
     lines.push('');
     const evidence = definedText(criterion.evidence);
-    lines.push(`- 证据：${evidence === undefined ? PLACEHOLDER : `\`${inline(evidence)}\``}`);
+    lines.push(`- Evidence: ${evidence === undefined ? PLACEHOLDER : `\`${inline(evidence)}\``}`);
   });
   return lines.join('\n');
 }
 
 function renderCriteria(task: BriefTaskPackage): string {
   return [
-    '## 验收判据',
+    '## Acceptance criteria',
     '',
-    '| ID | 可观察结果 | 证据 |',
+    '| ID | Observable outcome | Evidence |',
     '|---|---|---|',
     ...task.criteria.map(
       (criterion) =>
@@ -504,15 +504,15 @@ function renderCriteria(task: BriefTaskPackage): string {
 
 function renderSelfCheck(): string {
   return [
-    '## 施工自检',
+    '## Pre-work self-check',
     '',
-    '开工前逐条作答，不得留空：',
+    'Answer every item before starting; do not leave blanks:',
     '',
-    '- 权限与范围：待填',
-    '- 事务与副作用：待填',
-    '- 幂等与并发：待填',
-    '- 拒绝路径：待填',
-    '- 红线自检：待填',
+    '- Scope and permissions: TODO',
+    '- Transactions and side effects: TODO',
+    '- Idempotency and concurrency: TODO',
+    '- Rejection paths: TODO',
+    '- Red lines: TODO',
   ].join('\n');
 }
 
@@ -521,81 +521,81 @@ function renderExperience(task: BriefTaskPackage): string {
   const candidates = task.experience?.candidates ?? [];
   const rejected = task.experience?.rejected ?? [];
   const added = task.experience?.added ?? [];
-  const lines = ['## 经验', ''];
+  const lines = ['## Experience', ''];
 
-  // 检索记录在前：先说明查过哪些库、结论是什么，再列候选/未采用。
+  // Search record first: which libraries were searched and the conclusion, then candidates/rejected.
   if (note !== undefined) {
-    lines.push('### 检索记录', '', note);
+    lines.push('### Search record', '', note);
   }
 
   if (candidates.length === 0) {
     if (note === undefined) {
-      lines.push('无命中');
+      lines.push('No hits');
     } else {
-      lines.push('', '未注入候选。');
+      lines.push('', 'No candidates injected.');
     }
   } else {
     if (note !== undefined) lines.push('');
     candidates.slice(0, MAX_EXPERIENCE_CANDIDATES).forEach((candidate, index) => {
       if (index > 0) lines.push('');
-      const id = definedText(candidate.id) ?? `候选 ${index + 1}`;
+      const id = definedText(candidate.id) ?? `candidate ${index + 1}`;
       const hit = definedText(candidate.hit);
-      lines.push(`### ${inline(id)}${hit === undefined ? '' : `（命中：${inline(hit)}）`}`);
+      lines.push(`### ${inline(id)}${hit === undefined ? '' : ` (hit: ${inline(hit)})`}`);
       lines.push('');
-      lines.push(`- 规则：${inline(candidate.rule)}`);
-      lines.push(`- 为什么：${inline(candidate.why)}`);
-      lines.push(`- 证据：${inline(candidate.evidence)}`);
+      lines.push(`- Rule: ${inline(candidate.rule)}`);
+      lines.push(`- Why: ${inline(candidate.why)}`);
+      lines.push(`- Evidence: ${inline(candidate.evidence)}`);
     });
   }
 
   if (rejected.length > 0) {
-    lines.push('', '### 未采用', '');
+    lines.push('', '### Rejected', '');
     for (const item of rejected) {
-      lines.push(`- ${inline(item.id)}：${inline(item.reason)}`);
+      lines.push(`- ${inline(item.id)}: ${inline(item.reason)}`);
     }
   }
   if (added.length > 0) {
-    lines.push('', '### 本次新增', '');
+    lines.push('', '### Added', '');
     for (const item of added) {
-      lines.push(`- ${inline(item.id)}：${inline(item.reason)}`);
+      lines.push(`- ${inline(item.id)}: ${inline(item.reason)}`);
     }
   }
   return lines.join('\n');
 }
 
 /**
- * `## 文档影响`：有 update 逐条列出，有 note 显示说明；未声明写“未声明”。
+ * `## Document impact`: list each update path, show the note, or write "not declared".
  *
- * 未声明的 stderr warning 在命令层，不写进任务书正文；渲染只依赖任务包，确定性。
+ * The undeclared stderr warning belongs to the command layer; rendering depends only on the task package.
  */
 function renderDocImpact(task: BriefTaskPackage): string {
   const update = task.docImpact?.update ?? [];
   const note = definedText(task.docImpact?.note);
   if (update.length === 0 && note === undefined) {
-    return ['## 文档影响', '', '未声明'].join('\n');
+    return ['## Document impact', '', 'not declared'].join('\n');
   }
-  const lines = ['## 文档影响', ''];
+  const lines = ['## Document impact', ''];
   for (const path of update) {
-    lines.push(`- 需更新：\`${inline(path)}\``);
+    lines.push(`- Needs update: \`${inline(path)}\``);
   }
   if (note !== undefined) {
-    lines.push(`- 说明：${inline(note)}`);
+    lines.push(`- Note: ${inline(note)}`);
   }
   return lines.join('\n');
 }
 
 function renderRoleCard(roleCard: BriefRoleCard): string {
-  // 只去掉末尾换行，便于确定性拼节；正文其余字符（含行尾空格）原样保留。
-  return [`## 角色卡（${roleCard.path}）`, '', roleCard.content.replace(/\n+$/, '')].join('\n');
+  // Trim only trailing newlines for stable section joins; keep every other character.
+  return [`## Role card (${roleCard.path})`, '', roleCard.content.replace(/\n+$/, '')].join('\n');
 }
 
 function renderRedLines(task: BriefTaskPackage): string {
   const redLines = (task.redLines ?? []).map((item) => item.trim()).filter(Boolean);
   const items = redLines.length === 0 ? [`- [ ] ${PLACEHOLDER}`] : redLines.map((item) => `- [ ] ${item}`);
   return [
-    '## 红线自检',
+    '## Red lines',
     '',
-    '逐条确认未触碰；命中任一条即停止并上报：',
+    'Confirm each line is untouched; stop and report on any hit:',
     '',
     ...items,
   ].join('\n');
@@ -606,44 +606,44 @@ function renderOutputSchema(task: BriefTaskPackage): string {
   const sections = (task.outputSchema?.sections ?? []).map((item) => item.trim()).filter(Boolean);
   const maxWords = task.outputSchema?.maxWords;
   return [
-    '## 输出 schema',
+    '## Output schema',
     '',
-    `- 表格列：${columns.length === 0 ? '判据 | 结论 | 证据' : columns.join(' | ')}`,
-    `- 固定节：${sections.length === 0 ? '改动文件、验证证据、未验证、经验系统交付检查' : sections.join('、')}`,
-    `- 字数上限：${maxWords === undefined ? PLACEHOLDER : String(maxWords)}`,
+    `- Table columns: ${columns.length === 0 ? 'Criterion | Verdict | Evidence' : columns.join(' | ')}`,
+    `- Fixed sections: ${sections.length === 0 ? '改动文件、验证证据、未验证、经验系统交付检查' : sections.join(', ')}`,
+    `- Word limit: ${maxWords === undefined ? PLACEHOLDER : String(maxWords)}`,
   ].join('\n');
 }
 
 function renderVerificationPlan(): string {
   return [
-    '## 验证计划',
+    '## Verification plan',
     '',
-    '- 静态检查：按仓库既有命令执行（待填）',
-    '- 单元/集成：逐条判据给出命令与退出码（待填）',
-    '- 负向用例：非法输入应 exit 2 且不打印堆栈（待填）',
-    '- 未验证：列出未覆盖的环境与场景（待填）',
+    '- Static checks: run the existing repository commands (TODO)',
+    '- Unit/integration: give a command and exit code per criterion (TODO)',
+    '- Negative cases: invalid input must exit 2 without a stack trace (TODO)',
+    '- Unverified: list uncovered environments and scenarios (TODO)',
   ].join('\n');
 }
 
 function renderDelivery(task: BriefTaskPackage): string {
   return [
-    '## 交付方式',
+    '## Delivery',
     '',
-    `- 交付记录：docs/engineering/tasks/交付-${inline(task.id)}.md`,
-    '- 交审查人复核；不要 git add / commit / push',
-    '- 报回：改动文件、命令与退出码、未验证项、偏离',
+    `- Receipt: docs/engineering/tasks/交付-${inline(task.id)}.md`,
+    '- Hand off to the reviewer; do not git add / commit / push',
+    '- Report back: changed files, commands and exit codes, unverified items, deviations',
   ].join('\n');
 }
 
 /**
- * 渲染任务书。固定顺序：front matter → 标题 → 基本信息 → 目标与非目标 → 工作项
- * → 验收判据 → 施工自检 → 经验 → 文档影响 →（角色卡）→ 红线自检 → 输出 schema
- * → 验证计划 → 交付方式。
+ * Render the task book. Fixed order: front matter -> title -> basic info -> goals and non-goals -> work items
+ * -> acceptance criteria -> pre-work self-check -> experience -> document impact -> (role card) -> red lines -> output schema
+ * -> verification plan -> delivery.
  *
- * 角色卡是唯一可选的整节；不传时没有 `## 角色卡`，也不留空节。
+ * The role card is the only optional whole section; without it there is no `## Role card` and no empty section.
  */
 export function renderBrief(task: BriefTaskPackage, roleCard?: BriefRoleCard): string {
-  const heading = `# 任务单 · ${inline(task.id)}${definedText(task.title) === undefined ? '' : ` ${inline(task.title)}`}`;
+  const heading = `# Task book · ${inline(task.id)}${definedText(task.title) === undefined ? '' : ` ${inline(task.title)}`}`;
   const parts = [
     renderFrontMatter(task),
     heading,

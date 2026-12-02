@@ -75,7 +75,7 @@ function stackLines(text: string): string[] {
 }
 
 function assertNoStack(result: RunResult): void {
-  assert.deepEqual(stackLines(result.stderr), [], 'stderr 不应出现堆栈');
+  assert.deepEqual(stackLines(result.stderr), [], 'stderr must not contain a stack trace');
 }
 
 function tempFilesIn(dir: string): string[] {
@@ -89,7 +89,7 @@ function makeSource(dir: string, name = 'source.txt', content = '证据内容\n'
   return path;
 }
 
-test('J8 add：复制源文件、算 sha256/size、追加索引（--json 输出条目）', () => {
+test('J8 add: copies the source, computes sha256/size and appends to the index (--json returns the entry)', () => {
   const dir = tempDir();
   const content = '构建日志内容\n第二行\n';
   const source = makeSource(dir, 'build.log', content);
@@ -104,7 +104,7 @@ test('J8 add：复制源文件、算 sha256/size、追加索引（--json 输出�
   ]);
   assert.equal(result.status, 0);
   assert.equal(result.stderr, '');
-  assert.equal(result.stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一行');
+  assert.equal(result.stdout.trim().split('\n').length, 1, '--json stdout must be a single line');
 
   const expected: IndexEntry = {
     name: '构建日志-2026-10-25.log',
@@ -119,7 +119,7 @@ test('J8 add：复制源文件、算 sha256/size、追加索引（--json 输出�
     readFileSync(join(evidenceDir(dir), '构建日志-2026-10-25.log'), 'utf8'),
     content,
   );
-  assert.equal(existsSync(source), true, 'add 只复制，不移动源文件');
+  assert.equal(existsSync(source), true, 'add copies, never moves, the source file');
 
   const secondSource = makeSource(dir, 'second.md', '# 第二份\n');
   const human = evidence([
@@ -130,11 +130,11 @@ test('J8 add：复制源文件、算 sha256/size、追加索引（--json 输出�
     `--dir=${dir}`,
   ]);
   assert.equal(human.status, 0);
-  assert.match(human.stdout, /已登记 第二份-2026-10-25\.md/);
+  assert.match(human.stdout, /Registered 第二份-2026-10-25\.md/);
   assert.equal(readIndex(dir).length, 2);
 });
 
-test('主题规范化：空白与斜杠替换为 -；日期缺省取本机当天', () => {
+test('Topic normalization: whitespace and slashes become -; date defaults to the local today', () => {
   const dir = tempDir();
   const source = makeSource(dir, 'raw.log', '原始\n');
 
@@ -158,10 +158,10 @@ test('主题规范化：空白与斜杠替换为 -；日期缺省取本机当天
   assert.ok(todayEntry !== undefined);
   const date = /^默认日期-(\d{4}-\d{2}-\d{2})\.txt$/.exec(todayEntry.name)?.[1];
   assert.ok(date !== undefined);
-  assert.ok([before, after].includes(date), `日期 ${date} 应为本机当天`);
+  assert.ok([before, after].includes(date), `date ${date} should be the local today`);
 });
 
-test('J9 同名：默认退出 1 且索引不变；--force 覆盖并更新索引不重复', () => {
+test('J9 same name: default exits 1 with the index unchanged; --force overwrites and updates the index without duplicates', () => {
   const dir = tempDir();
   const source = makeSource(dir, 'note.txt', '第一版\n');
   const args = [
@@ -181,20 +181,20 @@ test('J9 同名：默认退出 1 且索引不变；--force 覆盖并更新索引
   writeFileSync(source, '第二版更长的内容\n', 'utf8');
   const blocked = evidence(args);
   assert.equal(blocked.status, 1);
-  assert.match(blocked.stderr, /已存在/);
-  assert.equal(readFileSync(target, 'utf8'), '第一版\n', '同名失败不得覆盖文件');
-  assert.equal(readFileSync(indexPath(dir), 'utf8'), indexBefore, '同名失败不得改索引');
+  assert.match(blocked.stderr, /already exists/);
+  assert.equal(readFileSync(target, 'utf8'), '第一版\n', 'a same-name failure must not overwrite the file');
+  assert.equal(readFileSync(indexPath(dir), 'utf8'), indexBefore, 'a same-name failure must not change the index');
 
   const forced = evidence([...args, '--force']);
   assert.equal(forced.status, 0);
   assert.equal(readFileSync(target, 'utf8'), '第二版更长的内容\n');
   const index = readIndex(dir);
-  assert.equal(index.length, 1, '--force 覆盖后索引不得重复');
+  assert.equal(index.length, 1, 'a --force overwrite must not duplicate the index entry');
   assert.equal(index[0]?.sha256, sha256Of('第二版更长的内容\n'));
   assert.equal(index[0]?.size, Buffer.byteLength('第二版更长的内容\n', 'utf8'));
 });
 
-test('J10 日期非法/主题为空/源缺失/无扩展名 → 退出 2，不落盘', () => {
+test('J10 invalid date/empty topic/missing source/no extension → exit 2 without writing', () => {
   const dir = tempDir();
   const source = makeSource(dir);
 
@@ -206,11 +206,11 @@ test('J10 日期非法/主题为空/源缺失/无扩展名 → 退出 2，不落
       `--date=${date}`,
       `--dir=${dir}`,
     ]);
-    assert.equal(result.status, 2, `日期 ${date} 应退出 2`);
-    assert.match(result.stderr, /日期/);
+    assert.equal(result.status, 2, `date ${date} should exit 2`);
+    assert.match(result.stderr, /Date/);
     assertNoStack(result);
   }
-  assert.equal(existsSync(evidenceDir(dir)), false, '失败时不应创建证据目录');
+  assert.equal(existsSync(evidenceDir(dir)), false, 'a failure must not create the evidence directory');
 
   const blankTopic = evidence([
     'add',
@@ -220,7 +220,7 @@ test('J10 日期非法/主题为空/源缺失/无扩展名 → 退出 2，不落
     `--dir=${dir}`,
   ]);
   assert.equal(blankTopic.status, 2);
-  assert.match(blankTopic.stderr, /主题/);
+  assert.match(blankTopic.stderr, /Topic/);
   assertNoStack(blankTopic);
 
   const missingSource = evidence([
@@ -231,7 +231,7 @@ test('J10 日期非法/主题为空/源缺失/无扩展名 → 退出 2，不落
     `--dir=${dir}`,
   ]);
   assert.equal(missingSource.status, 2);
-  assert.match(missingSource.stderr, /源文件|不存在/);
+  assert.match(missingSource.stderr, /Source file|not found/);
   assertNoStack(missingSource);
 
   const dirSource = evidence([
@@ -254,12 +254,12 @@ test('J10 日期非法/主题为空/源缺失/无扩展名 → 退出 2，不落
     `--dir=${noExtDir}`,
   ]);
   assert.equal(noExtension.status, 2);
-  assert.match(noExtension.stderr, /扩展名/);
+  assert.match(noExtension.stderr, /extension/);
   assertNoStack(noExtension);
   assert.equal(existsSync(evidenceDir(noExtDir)), false);
 });
 
-test('J10 损坏 index：add 退出 2 且不复制；list 退出 2', () => {
+test('J10 corrupt index: add exits 2 without copying; list exits 2', () => {
   const dir = tempDir();
   const source = makeSource(dir);
   mkdirSync(evidenceDir(dir), { recursive: true });
@@ -273,13 +273,13 @@ test('J10 损坏 index：add 退出 2 且不复制；list 退出 2', () => {
     `--dir=${dir}`,
   ]);
   assert.equal(add.status, 2);
-  assert.match(add.stderr, /index|索引/i);
+  assert.match(add.stderr, /index/i);
   assertNoStack(add);
   assert.equal(existsSync(join(evidenceDir(dir), '坏索引-2026-10-25.txt')), false);
 
   const list = evidence(['list', `--dir=${dir}`]);
   assert.equal(list.status, 2);
-  assert.match(list.stderr, /index|索引/i);
+  assert.match(list.stderr, /index/i);
   assertNoStack(list);
 
   writeFileSync(indexPath(dir), JSON.stringify({ not: 'array' }), 'utf8');
@@ -288,12 +288,12 @@ test('J10 损坏 index：add 退出 2 且不复制；list 退出 2', () => {
   assert.equal(evidence(['list', `--dir=${dir}`]).status, 2);
 });
 
-test('list：无 index 输出“证据为空”/[]；有 index 按 name 升序且格式正确', () => {
+test('list: no index prints the empty message / []; with an index, entries sort by name ascending and the format is correct', () => {
   const emptyDir = tempDir();
   const emptyHuman = evidence(['list', `--dir=${emptyDir}`]);
   assert.equal(emptyHuman.status, 0);
   assert.equal(emptyHuman.stderr, '');
-  assert.equal(emptyHuman.stdout.trim(), '证据为空');
+  assert.equal(emptyHuman.stdout.trim(), 'No evidence entries.');
   const emptyJson = evidence(['list', `--dir=${emptyDir}`, '--json']);
   assert.equal(emptyJson.status, 0);
   assert.deepEqual(JSON.parse(emptyJson.stdout), { schemaVersion: 1, entries: [], total: 0, truncated: false });
@@ -338,7 +338,7 @@ test('list：无 index 输出“证据为空”/[]；有 index 按 name 升序�
   );
 });
 
-test('--command 可选：提供了就登记，未提供不写该字段', () => {
+test('--command optional: recorded when provided, omitted otherwise', () => {
   const dir = tempDir();
   const source = makeSource(dir);
   const withCommand = evidence([
@@ -371,7 +371,7 @@ test('--command 可选：提供了就登记，未提供不写该字段', () => {
   assert.equal(Object.hasOwn(plain, 'command'), false);
 });
 
-test('用法错误：缺参/空值/未知标志/未知子命令 → 退出 2，无堆栈', () => {
+test('Usage errors: missing args / empty values / unknown flags / unknown subcommands → exit 2 without a stack', () => {
   const dir = tempDir();
   const source = makeSource(dir);
   const cases: string[][] = [
@@ -393,13 +393,13 @@ test('用法错误：缺参/空值/未知标志/未知子命令 → 退出 2，�
   ];
   for (const args of cases) {
     const result = evidence(args);
-    assert.equal(result.status, 2, `参数 ${JSON.stringify(args)} 应退出 2`);
+    assert.equal(result.status, 2, `args ${JSON.stringify(args)} should exit 2`);
     assert.notEqual(result.stderr, '');
     assertNoStack(result);
   }
 });
 
-test('P1 原子写：add 成功后证据目录无 .tmp-* 残留', () => {
+test('P1 atomic write: no .tmp-* remains in the evidence directory after a successful add', () => {
   const dir = tempDir();
   const source = makeSource(dir);
   const result = evidence([
@@ -415,9 +415,9 @@ test('P1 原子写：add 成功后证据目录无 .tmp-* 残留', () => {
   assert.equal(existsSync(indexPath(dir)), true);
 });
 
-test('P3 索引写失败（新建目标）：删除本次新复制的文件，索引不变、无临时残留', (t) => {
+test('P3 index write failure (new target): removes the file copied by this run, index unchanged, no temp leftovers', (t) => {
   if (process.platform !== 'darwin') {
-    t.skip('用 chflags 模拟索引 rename 失败仅支持 macOS');
+    t.skip('simulating an index rename failure with chflags is macOS-only');
     return;
   }
   const dir = tempDir();
@@ -435,7 +435,7 @@ test('P3 索引写失败（新建目标）：删除本次新复制的文件，�
   const secondSource = makeSource(dir, 'second.txt', '第二份\n');
   const lock = spawnSync('chflags', ['uchg', indexPath(dir)], { encoding: 'utf8' });
   if (lock.status !== 0) {
-    t.skip('当前环境不允许设置用户不可变标志');
+    t.skip('this environment does not allow setting the user-immutable flag');
     return;
   }
   try {
@@ -448,22 +448,22 @@ test('P3 索引写失败（新建目标）：删除本次新复制的文件，�
     ]);
 
     assert.equal(result.status, 2);
-    assert.match(result.stderr, /写证据索引失败/);
-    assert.match(result.stderr, /删除/);
+    assert.match(result.stderr, /Failed to write the evidence index/);
+    assert.match(result.stderr, /removed/);
     assertNoStack(result);
     assert.equal(
       existsSync(join(evidenceDir(dir), '第二份-2026-10-25.txt')),
       false,
-      '新建目标文件应在索引写失败时被删除',
+      'the new target file must be removed when the index write fails',
     );
-    assert.equal(readFileSync(indexPath(dir), 'utf8'), indexBefore, '索引不得被改动');
-    assert.deepEqual(tempFilesIn(evidenceDir(dir)), [], '失败后不应残留 .tmp-*');
+    assert.equal(readFileSync(indexPath(dir), 'utf8'), indexBefore, 'the index must not change');
+    assert.deepEqual(tempFilesIn(evidenceDir(dir)), [], 'no .tmp-* may remain after a failure');
   } finally {
     spawnSync('chflags', ['nouchg', indexPath(dir)], { encoding: 'utf8' });
   }
 });
 
-test('P3 索引写失败（--force 覆盖）：恢复旧文件并保持索引不变', (t) => {
+test('P3 index write failure (--force overwrite): restores the old file and leaves the index unchanged', (t) => {
   if (process.platform !== 'darwin') {
     t.skip('用 chflags 模拟索引 rename 失败仅支持 macOS');
     return;
@@ -491,9 +491,9 @@ test('P3 索引写失败（--force 覆盖）：恢复旧文件并保持索引不
     const result = evidence([...args, '--force']);
 
     assert.equal(result.status, 2);
-    assert.match(result.stderr, /写证据索引失败/);
-    assert.match(result.stderr, /恢复/);
-    assert.equal(readFileSync(target, 'utf8'), '第一版\n', '--force 覆盖失败时应恢复旧文件');
+    assert.match(result.stderr, /Failed to write the evidence index/);
+    assert.match(result.stderr, /restore/);
+    assert.equal(readFileSync(target, 'utf8'), '第一版\n', 'a failed --force overwrite must restore the old file');
     assert.equal(readFileSync(indexPath(dir), 'utf8'), indexBefore, '索引不得被改动');
     assert.deepEqual(tempFilesIn(evidenceDir(dir)), []);
   } finally {
@@ -501,10 +501,10 @@ test('P3 索引写失败（--force 覆盖）：恢复旧文件并保持索引不
   }
 });
 
-test('帮助文本包含 evidence add/list 用法', () => {
+test('Help text includes the evidence add/list usage', () => {
   const result = run(['help']);
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /flow evidence add --from=<文件> --topic=<主题>/);
-  assert.match(result.stdout, /flow evidence list \[--dir=<项目目录>\] \[--json\]/);
-  assert.match(result.stdout, /证据/);
+  assert.match(result.stdout, /flow evidence add --from=<file> --topic=<topic>/);
+  assert.match(result.stdout, /flow evidence list \[--dir=<project-dir>\] \[--json\]/);
+  assert.match(result.stdout, /evidence/);
 });

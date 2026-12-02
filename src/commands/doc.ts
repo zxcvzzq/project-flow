@@ -1,13 +1,16 @@
 /**
- * `doc` 命令层：`doc init` 幂等铺文档骨架；`doc check` 按 `docs/.doc-system.json` 校验纳管文档。
+ * `doc` command layer: `doc init` lays out the doc scaffold idempotently;
+ * `doc check` validates managed documents against `docs/.doc-system.json`.
  *
- * 退出码由 CLI 映射：
- * - 0：check 无 error / init 成功；
- * - 1：check 有 error（元数据、枚举、替代目标、断链、越界/缺失/非 .md 纳管项）；
- * - 2：用法、项目目录/配置读取、配置非法、纳管文件读不到。
+ * The CLI maps exit codes:
+ * - 0: check found no errors / init succeeded;
+ * - 1: check found errors (metadata, enums, replacement targets, broken links,
+ *   escaped/missing/non-.md managed entries);
+ * - 2: usage, project directory/config read, invalid config, unreadable managed file.
  *
- * v1 只查元数据与本地链接；不查 doc_type 必需章节、generated 三节、legacy LESSON 例外。
- * 完整规则仍以启动包 `check-doc-system.py` 为准。
+ * v1 checks metadata and local links only; it does not check required doc_type
+ * sections, the three generated sections, or the legacy LESSON exception. The kit
+ * `check-doc-system.py` remains the full rule set.
  */
 
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -42,14 +45,14 @@ export class DocInputError extends Error {
 }
 
 export interface DocCommandOptions {
-  /** `--dir`：项目根目录（docs 在其下）。缺省当前目录。 */
+  /** `--dir`: project root (docs lives under it). Defaults to the current directory. */
   dir?: string;
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for resolving relative paths; the CLI passes the current directory. */
   cwd: string;
 }
 
 export interface DocIssue {
-  /** 相对项目根目录的 POSIX 路径（确定性、可读）。 */
+  /** POSIX path relative to the project root (deterministic and readable). */
   path: string;
   message: string;
 }
@@ -64,7 +67,7 @@ export interface DocCheckReport {
 export interface DocInitResult {
   ok: true;
   docsDir: string;
-  /** 相对项目根目录的 POSIX 路径；目录带尾斜杠。 */
+  /** POSIX path relative to the project root; directories end with a slash. */
   created: string[];
   skipped: string[];
 }
@@ -79,22 +82,22 @@ function resolveProjectDir(cwd: string, dir: string | undefined): string {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new DocInputError(
-        '项目目录不存在。',
-        '用 --dir 指向存在的项目目录；相对路径按当前目录解析。',
+        'Project directory does not exist.',
+        '--dir must point to an existing project directory; relative paths resolve from the current directory.',
         { path: absolute },
       );
     }
-    throw new DocInputError('无法读取项目目录。', '确认目录权限后重试。', { path: absolute });
+    throw new DocInputError('Cannot read the project directory.', 'Check directory permissions, then retry.', { path: absolute });
   }
   if (!stats.isDirectory()) {
-    throw new DocInputError('项目路径不是目录。', '--dir 指向项目目录，不是文件。', {
+    throw new DocInputError('Project path is not a directory.', '--dir must point to a project directory, not a file.', {
       path: absolute,
     });
   }
   return absolute;
 }
 
-/** 相对项目根目录的 POSIX 路径；越界时保留 `../`，保证确定性。 */
+/** POSIX path relative to the project root; keeps `../` when outside it, for determinism. */
 function displayPath(projectDir: string, absolutePath: string): string {
   const rel = relative(projectDir, absolutePath);
   if (rel === '') return '.';
@@ -108,7 +111,7 @@ function docsDirOf(projectDir: string): string {
 function ensureDirectory(path: string): boolean {
   if (existsSync(path)) {
     if (!statSync(path).isDirectory()) {
-      throw new DocInputError('目标路径已存在且不是目录。', '移走同名文件后重试。', {
+      throw new DocInputError('Target path already exists and is not a directory.', 'Move the file with the same name aside, then retry.', {
         path,
       });
     }
@@ -124,8 +127,8 @@ function readTextFile(path: string, label: string): string {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new DocInputError(
-      `无法读取${label}${code === undefined ? '' : `（${code}）`}。`,
-      '确认文件存在且可读后重试。',
+      `Cannot read ${label}${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the file exists and is readable, then retry.',
       { path },
     );
   }
@@ -135,7 +138,7 @@ function isInside(root: string, target: string): boolean {
   return target === root || target.startsWith(`${root}${sep}`);
 }
 
-/** 与启动包检查器同口径：http(s) 允许；其余按文档所在目录解析。 */
+/** Same rule as the kit checker: http(s) is allowed; everything else resolves from the document directory. */
 function replacementTargetExists(filePath: string, target: string): boolean {
   const local = target.split('#')[0]?.split('?')[0] ?? '';
   if (local === '') return true;
@@ -148,7 +151,7 @@ function replacementTargetExists(filePath: string, target: string): boolean {
   return existsSync(resolve(dirname(filePath), decoded));
 }
 
-/** 本地 Markdown 链接：相对文档所在目录解析；fragment/query 不算路径。 */
+/** Local Markdown link: resolves from the document directory; fragment/query are not part of the path. */
 function linkExists(filePath: string, target: string): boolean {
   return existsSync(resolve(dirname(filePath), target));
 }
@@ -160,8 +163,8 @@ export function docCheck(options: DocCommandOptions): DocCheckReport {
 
   if (existsSync(docsDir) && !statSync(docsDir).isDirectory()) {
     throw new DocInputError(
-      'docs 路径不是目录。',
-      '把 docs 恢复为目录，或换一个项目目录。',
+      'docs path is not a directory.',
+      'Restore docs as a directory, or choose another project directory.',
       { path: docsDir, code: 'config' },
     );
   }
@@ -173,12 +176,12 @@ export function docCheck(options: DocCommandOptions): DocCheckReport {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new DocInputError(
-        `${DOC_SYSTEM_FILE} 不存在。`,
-        '运行 flow doc init 创建 docs/.doc-system.json（或手写该文件）。',
+        `${DOC_SYSTEM_FILE} does not exist.`,
+        'Run flow doc init to create docs/.doc-system.json (or write the file by hand).',
         { path: configPath, code: 'config' },
       );
     }
-    throw new DocInputError('无法读取文档系统配置。', '确认文件权限后重试。', {
+    throw new DocInputError('Cannot read the doc-system config.', 'Check file permissions, then retry.', {
       path: configPath,
       code: 'config',
     });
@@ -187,8 +190,8 @@ export function docCheck(options: DocCommandOptions): DocCheckReport {
   const parsedConfig = parseDocSystemConfig(configText);
   if (!parsedConfig.ok) {
     throw new DocInputError(
-      `文档系统配置非法：${parsedConfig.message}`,
-      '按 docs/.doc-system.json 契约修正 format_version/project/managed_docs 后重试；或运行 flow doc init 重新生成。',
+      `Invalid doc-system config: ${parsedConfig.message}`,
+      'Fix format_version/project/managed_docs per the docs/.doc-system.json contract, then retry; or run flow doc init to regenerate it.',
       { path: configPath, code: 'config' },
     );
   }
@@ -204,7 +207,7 @@ export function docCheck(options: DocCommandOptions): DocCheckReport {
     if (isAbsolute(entry) || !isInside(docsDir, absolute)) {
       errors.push({
         path: display,
-        message: `纳管路径越界（必须是 docs 目录内的相对路径）：'${entry}'`,
+        message: `managed path escapes docs (must be a relative path inside docs): '${entry}'`,
       });
       continue;
     }
@@ -213,19 +216,19 @@ export function docCheck(options: DocCommandOptions): DocCheckReport {
     try {
       stats = statSync(absolute);
     } catch {
-      errors.push({ path: display, message: `纳管文件不存在：'${entry}'` });
+      errors.push({ path: display, message: `managed file does not exist: '${entry}'` });
       continue;
     }
     if (!stats.isFile()) {
-      errors.push({ path: display, message: `纳管路径不是文件：'${entry}'` });
+      errors.push({ path: display, message: `managed path is not a file: '${entry}'` });
       continue;
     }
     if (!entry.toLowerCase().endsWith('.md')) {
-      errors.push({ path: display, message: `纳管文件必须是 .md：'${entry}'` });
+      errors.push({ path: display, message: `managed file must be .md: '${entry}'` });
       continue;
     }
 
-    const text = readTextFile(absolute, '纳管文档');
+    const text = readTextFile(absolute, 'managed document');
     checked += 1;
 
     const parsed = parseDocFrontMatter(text);
@@ -245,7 +248,7 @@ export function docCheck(options: DocCommandOptions): DocCheckReport {
         for (const target of splitReplacedBy(replacedBy)) {
           if (target.startsWith('http://') || target.startsWith('https://')) continue;
           if (!replacementTargetExists(absolute, target)) {
-            errors.push({ path: display, message: `replaced_by 目标不存在：'${target}'` });
+            errors.push({ path: display, message: `replaced_by target does not exist: '${target}'` });
           }
         }
       }
@@ -253,11 +256,11 @@ export function docCheck(options: DocCommandOptions): DocCheckReport {
 
     for (const link of findLocalLinks(body)) {
       if (link.path === '') {
-        errors.push({ path: display, message: '链接目标为空' });
+        errors.push({ path: display, message: 'link target is empty' });
         continue;
       }
       if (!linkExists(absolute, link.path)) {
-        errors.push({ path: display, message: `本地链接不可达：'${link.target}'` });
+        errors.push({ path: display, message: `local link is unreachable: '${link.target}'` });
       }
     }
   }
@@ -279,8 +282,8 @@ function indexFrontMatter(title: string, sourceOfTruth: string): string {
     'doc_type: index',
     'maintenance_mode: manual',
     'status: active',
-    'owner: 待填写',
-    'audience: 新成员 + agent',
+    'owner: TODO',
+    'audience: new contributors + agents',
     `source_of_truth: ${sourceOfTruth}`,
     `last_verified: ${todayLocal()}`,
     'verified_against: not-version-bound',
@@ -291,60 +294,60 @@ function indexFrontMatter(title: string, sourceOfTruth: string): string {
 }
 
 function readmeTemplate(project: string): string {
-  return `${indexFrontMatter(`${project} 文档入口`, '本文件（文档入口）；权威内容以各链接文档为准')}# ${project} 文档入口
+  return `${indexFrontMatter(`${project} documentation entry`, 'this file (documentation entry); authoritative content is in the linked documents')}# ${project} documentation entry
 
-> 由 \`flow doc init\` 生成。补全内容后把 \`last_verified\` 改成实际核验日期。
+> Generated by \`flow doc init\`. After filling in the content, set \`last_verified\` to the actual verification date.
 
-## 适用范围
+## Scope
 
-本文件是项目的唯一文档入口：说明先读什么、当前状态在哪、权威来源是什么。
+This file is the project's single documentation entry: what to read first, where the current state lives, and what is authoritative.
 
-## 快速导航
+## Quick navigation
 
-- 摘要层：[summaries/README.md](summaries/README.md)
-- 设计文档：待补充（放在 \`docs/design/\`）
+- Summaries: [summaries/README.md](summaries/README.md)
+- Design docs: to be added (put them in \`docs/design/\`)
 
-## 当前状态
+## Current state
 
-待补充。
+To be added.
 
-## 权威来源
+## Authoritative sources
 
-- 运行手册：\`docs/RUNBOOK.md\`（待创建）
-- 技术债：\`docs/TECH-DEBT.md\`（待创建）
+- Runbook: \`docs/RUNBOOK.md\` (to be created)
+- Tech debt: \`docs/TECH-DEBT.md\` (to be created)
 
-## 文档检查
+## Documentation check
 
 \`\`\`bash
 node src/cli.ts doc check --dir=.
 \`\`\`
 
-\`docs/.doc-system.json\` 是唯一纳管清单；v1 只检查元数据与本地链接，不检查章节。
+\`docs/.doc-system.json\` is the only managed-docs list; v1 checks metadata and local links only, not sections.
 `;
 }
 
 function summariesReadmeTemplate(project: string): string {
-  return `${indexFrontMatter(`${project} 摘要层`, '摘要只做导航；事实以对应源文档为准。')}# ${project} 摘要层
+  return `${indexFrontMatter(`${project} summaries`, 'summaries are navigation only; facts come from the corresponding source documents.')}# ${project} summaries
 
-> 由 \`flow doc init\` 生成；当前没有摘要文档。
+> Generated by \`flow doc init\`; there are no summary documents yet.
 
-## 适用范围
+## Scope
 
-给人读的短摘要：每个主题一页，结论先行，细节链接到权威文档。
+Short summaries for human readers: one page per topic, conclusion first, details linked to authoritative documents.
 
-## 快速导航
+## Quick navigation
 
-- 项目入口：[../README.md](../README.md)
+- Project entry: [../README.md](../README.md)
 
-## 当前状态
+## Current state
 
-还没有摘要。等真实读者需要时再添加；不生成空摘要。
+No summaries yet. Add them when a real reader needs them; do not generate empty summaries.
 
-## 权威来源
+## Authoritative sources
 
-摘要只做导航，事实以对应源文档为准。
+Summaries are navigation only; facts come from the corresponding source documents.
 
-## 文档检查
+## Documentation check
 
 \`\`\`bash
 node src/cli.ts doc check --dir=.
@@ -359,7 +362,7 @@ function configTemplate(project: string): string {
     allow_empty_managed_docs: false,
     managed_docs: ['README.md', 'summaries/README.md'],
     description:
-      '由 `flow doc init` 生成；managed_docs 是相对 docs 目录的纳管清单，按项目逐步加入。空清单默认报错，只有 allow_empty_managed_docs=true 才允许。',
+      'Generated by `flow doc init`; managed_docs lists documents relative to the docs directory; add them as the project grows. An empty list is rejected unless allow_empty_managed_docs=true.',
   };
   return `${JSON.stringify(config, null, 2)}\n`;
 }
@@ -368,7 +371,7 @@ function writeNewFile(path: string, content: string, created: string[], skipped:
   const display = label;
   if (existsSync(path)) {
     if (!statSync(path).isFile()) {
-      throw new DocInputError('目标路径已存在且不是文件。', '移走同名目录后重试。', { path });
+      throw new DocInputError('Target path already exists and is not a file.', 'Move the directory with the same name aside, then retry.', { path });
     }
     skipped.push(display);
     return;
@@ -381,7 +384,7 @@ function writeNewFile(path: string, content: string, created: string[], skipped:
 export function docInit(options: DocCommandOptions): DocInitResult {
   const projectDir = resolveProjectDir(options.cwd, options.dir);
   const docsDir = docsDirOf(projectDir);
-  const project = basename(projectDir) === '' ? '本项目' : basename(projectDir);
+  const project = basename(projectDir) === '' ? 'this project' : basename(projectDir);
 
   const created: string[] = [];
   const skipped: string[] = [];

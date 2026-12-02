@@ -1,12 +1,13 @@
 /**
- * `flow guard` 命令层：安装/检查 `<git hooks 目录>/pre-push` 默认护栏。
+ * `flow guard` command layer: install/check the default `<git hooks dir>/pre-push` guard.
  *
- * 退出码由 CLI 映射：
- * - 0：安装成功 / 幂等 / status 输出；
- * - 1：已有不同的 pre-push 且没给 `--force`（冲突，不改旧文件）；
- * - 2：目录不存在、不是 git 仓库、hook 路径异常、读写失败。
+ * The CLI maps exit codes:
+ * - 0: install succeeded / already current / status output;
+ * - 1: a different pre-push exists and `--force` was not given (conflict; the old file is untouched);
+ * - 2: directory missing, not a git repository, abnormal hook path, read/write failure.
  *
- * 定位是默认安全护栏，不是硬保证：本命令只写本地 hook 与状态，不配置远端保护。
+ * This is a default safety guard, not a hard guarantee: it writes a local hook and
+ * reports status only; it does not configure remote protection.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -34,7 +35,7 @@ export class GuardInputError extends Error {
   }
 }
 
-/** 已有不同的 hook 且没给 `--force`：退出 1，不是输入错误，也不改文件。 */
+/** A different hook exists and `--force` was not given: exit 1, not an input error, and no file changes. */
 export class GuardConflictError extends Error {
   readonly hint: string;
   readonly path: string | undefined;
@@ -48,11 +49,11 @@ export class GuardConflictError extends Error {
 }
 
 export interface GuardOptions {
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for resolving relative paths; the CLI passes the current directory. */
   cwd: string;
-  /** `--dir`；默认当前目录。 */
+  /** `--dir`; defaults to the current directory. */
   dir?: string;
-  /** `--force`：覆盖不同 hook 前先备份为 pre-push.bak。 */
+  /** `--force`: back up a different hook as pre-push.bak before overwriting. */
   force: boolean;
 }
 
@@ -74,20 +75,20 @@ function resolveProjectDir(cwd: string, dir: string | undefined): string {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new GuardInputError(
-        '项目目录不存在。',
-        '用 --dir 指向存在的项目目录；相对路径按当前目录解析。',
+        'Project directory does not exist.',
+        '--dir must point to an existing project directory; relative paths resolve from the current directory.',
         absolute,
       );
     }
-    throw new GuardInputError('无法读取项目目录。', '确认目录权限后重试。', absolute);
+    throw new GuardInputError('Cannot read the project directory.', 'Check directory permissions, then retry.', absolute);
   }
   if (!stats.isDirectory()) {
-    throw new GuardInputError('项目路径不是目录。', '--dir 指向项目目录，不是文件。', absolute);
+    throw new GuardInputError('Project path is not a directory.', '--dir must point to a project directory, not a file.', absolute);
   }
   return absolute;
 }
 
-/** git 读取失败返回 null；不区分 “不是仓库” 与 “git 不可用”，由调用方统一提示。 */
+/** git read returns null on failure; it does not distinguish "not a repository" from "git unavailable"; callers give one message. */
 function gitText(dir: string, args: readonly string[]): string | null {
   const result = spawnSync('git', args, {
     cwd: dir,
@@ -101,11 +102,12 @@ function gitText(dir: string, args: readonly string[]): string | null {
 }
 
 /**
- * 解析 git 目录与实际 hooks 目录。
+ * Resolve the git directory and the hooks directory git actually reads.
  *
- * hook 装在 git **实际读取**的 hooks 目录：普通仓库是 `<absolute-git-dir>/hooks`；
- * linked worktree 里 git 读 common hooks（`git rev-parse --git-path hooks`），
- * 因此不能用 `<worktree git-dir>/hooks`——那里写了也不会被 git 执行。
+ * The hook goes where git **actually reads** hooks: a normal repository uses
+ * `<absolute-git-dir>/hooks`; in a linked worktree git reads the common hooks
+ * (`git rev-parse --git-path hooks`), so `<worktree git-dir>/hooks` would be written
+ * but never executed.
  */
 function resolveGitTargets(dir: string): GitTargets | null {
   const gitDir = gitText(dir, ['rev-parse', '--absolute-git-dir']);
@@ -136,8 +138,8 @@ function requireGitTargets(dir: string): GitTargets {
   const targets = resolveGitTargets(dir);
   if (targets === null) {
     throw new GuardInputError(
-      '当前目录不是 git 仓库，无法安装 pre-push hook。',
-      '在 git 仓库根运行，或用 --dir 指向仓库；worktree 也支持。',
+      'The current directory is not a git repository; cannot install the pre-push hook.',
+      'Run from the git repository root, or point --dir at the repository; worktrees are supported.',
       dir,
     );
   }
@@ -164,10 +166,10 @@ export interface GuardInstallResult {
 }
 
 /**
- * 安装内置 hook：
- * - 内容相同 → 幂等（只补 0755），不产生备份；
- * - 内容不同且 `--force` → 先把旧内容写到 `pre-push.bak`，再覆盖；
- * - 内容不同且没 `--force` → GuardConflictError（退出 1，不动旧文件）。
+ * Install the built-in hook:
+ * - same content -> no-op (only fix 0755), no backup;
+ * - different content with `--force` -> write the old content to `pre-push.bak`, then overwrite;
+ * - different content without `--force` -> GuardConflictError (exit 1, old file untouched).
  */
 export function installGuard(options: GuardOptions): GuardInstallResult {
   const dir = resolveProjectDir(options.cwd, options.dir);
@@ -181,15 +183,15 @@ export function installGuard(options: GuardOptions): GuardInstallResult {
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       throw new GuardInputError(
-        `无法读取已有的 pre-push${code === undefined ? '' : `（${code}）`}。`,
-        '确认 hooks 目录可读后重试；本次未修改任何文件。',
+        `Cannot read the existing pre-push${code === undefined ? '' : ` (${code})`}.`,
+        'Check that the hooks directory is readable, then retry; no files were changed.',
         targets.hookPath,
       );
     }
     if (!stats.isFile()) {
       throw new GuardInputError(
-        'pre-push 路径不是普通文件，拒绝覆盖。',
-        '先人工处理该路径（例如目录或符号链接），再重新安装。',
+        'The pre-push path is not a regular file; refusing to overwrite.',
+        'Resolve that path manually (for example a directory or symlink), then install again.',
         targets.hookPath,
       );
     }
@@ -198,8 +200,8 @@ export function installGuard(options: GuardOptions): GuardInstallResult {
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       throw new GuardInputError(
-        `读取已有 pre-push 失败${code === undefined ? '' : `（${code}）`}。`,
-        '确认文件可读后重试；本次未修改任何文件。',
+        `Failed to read the existing pre-push${code === undefined ? '' : ` (${code})`}.`,
+        'Check that the file is readable, then retry; no files were changed.',
         targets.hookPath,
       );
     }
@@ -212,8 +214,8 @@ export function installGuard(options: GuardOptions): GuardInstallResult {
       } catch (error) {
         const code = (error as NodeJS.ErrnoException).code;
         throw new GuardInputError(
-          `修正 pre-push 权限失败${code === undefined ? '' : `（${code}）`}。`,
-          '确认文件权限或文件系统可写后重试。',
+          `Failed to fix pre-push permissions${code === undefined ? '' : ` (${code})`}.`,
+          'Check file permissions or that the filesystem is writable, then retry.',
           targets.hookPath,
         );
       }
@@ -230,8 +232,8 @@ export function installGuard(options: GuardOptions): GuardInstallResult {
   if (existing !== null) {
     if (!options.force) {
       throw new GuardConflictError(
-        '已存在不同的 pre-push hook，未覆盖。',
-        '确认要换成内置护栏时加 --force；旧 hook 会先备份为 pre-push.bak。',
+        'A different pre-push hook already exists; not overwritten.',
+        'Add --force to replace it with the built-in guard; the old hook is backed up as pre-push.bak first.',
         targets.hookPath,
       );
     }
@@ -240,8 +242,8 @@ export function installGuard(options: GuardOptions): GuardInstallResult {
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       throw new GuardInputError(
-        `备份旧 hook 失败${code === undefined ? '' : `（${code}）`}。`,
-        '确认 hooks 目录可写后重试；本次未覆盖 pre-push。',
+        `Failed to back up the old hook${code === undefined ? '' : ` (${code})`}.`,
+        'Check that the hooks directory is writable, then retry; pre-push was not overwritten.',
         backupPath,
       );
     }
@@ -254,8 +256,8 @@ export function installGuard(options: GuardOptions): GuardInstallResult {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new GuardInputError(
-      `安装 pre-push hook 失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认 hooks 目录可写、没有被同名目录占用后重试。',
+      `Failed to install the pre-push hook${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the hooks directory is writable and not occupied by a directory of the same name, then retry.',
       targets.hookPath,
     );
   }
@@ -277,13 +279,13 @@ export interface GuardStatusResult {
 }
 
 /**
- * 检查默认护栏状态：
- * - not-git：解析不到 git-dir；
- * - missing：hooks 目录里没有 pre-push；
- * - installed：内容与内置一致；
- * - outdated：存在但内容不同/不可读（需要 `install --force` 才会覆盖）。
+ * Check the default guard status:
+ * - not-git: no git-dir could be resolved;
+ * - missing: no pre-push in the hooks directory;
+ * - installed: content matches the built-in hook;
+ * - outdated: present but different/unreadable (`install --force` is needed to replace it).
  *
- * `status` 本身是报告，不因 missing/outdated 返回非 0；用法/读取错误才退出 2。
+ * `status` is a report: missing/outdated do not make it non-zero; only usage/read errors exit 2.
  */
 export function guardStatus(options: { cwd: string; dir?: string }): GuardStatusResult {
   const dir = resolveProjectDir(options.cwd, options.dir);
@@ -308,7 +310,8 @@ export function guardStatus(options: { cwd: string; dir?: string }): GuardStatus
   }
 
   return {
-    // 文件存在但读不出来（权限/不是普通文件）按 outdated 提示覆盖，不伪装成“没装”。
+    // The file exists but cannot be read (permissions / not a regular file): report outdated so
+    // the user knows to replace it, never pretend it is not installed.
     status: text === null ? 'outdated' : guardStatusFromHookText(text),
     gitDir: targets.gitDir,
     hookPath: targets.hookPath,

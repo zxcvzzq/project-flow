@@ -28,18 +28,18 @@ function tempDir(): string {
 }
 
 interface FakeModelsOptions {
-  /** 每个候选的 [stdout, stderr, 退出码]；用 `process.execPath -e` 伪装成执行器。 */
+  /** Per-candidate [stdout, stderr, exit code]; `process.execPath -e` pretends to be the executor. */
   beads: Array<{ stdout?: string; stderr?: string; code?: number }>;
   maxAttempts?: number;
-  /** 生成的 profile 名，默认 probe。 */
+  /** Generated profile name; defaults to probe. */
   profile?: string;
-  /** 可选 roles 映射。 */
+  /** Optional roles mapping. */
   roles?: Record<string, string>;
-  /** 命令末尾附加 `-o {receipt}`，用于验证回执绝对路径注入。 */
+  /** Append `-o {receipt}` to verify absolute receipt path injection. */
   receipt?: boolean;
 }
 
-/** 写一份用 node 伪装执行器的 models.json，返回路径。 */
+/** Write a models.json whose executors are node one-liners; return its path. */
 function writeModels(dir: string, options: FakeModelsOptions): string {
   const executors: Record<string, unknown> = {};
   const models: Record<string, unknown> = {};
@@ -96,7 +96,7 @@ function run(options: Partial<Parameters<typeof runTask>[0]> & { dir: string; mo
   } as Parameters<typeof runTask>[0]);
 }
 
-test('干跑只列命令：不启动进程、不写台账、退出 0', () => {
+test('dry run only lists commands: no process, no ledger, exit 0', () => {
   const dir = tempDir();
   const models = writeModels(dir, { beads: [{}, {}], receipt: true });
   const result = cli(['run', `--task=${TASK}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--dry-run', '--json'], dir);
@@ -113,10 +113,10 @@ test('干跑只列命令：不启动进程、不写台账、退出 0', () => {
     '-o',
     join(dir, 'docs/engineering/tasks/交付-P0C-02.md'),
   ]);
-  assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false, '干跑不应写台账');
+  assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false, 'a dry run must not write the ledger');
 });
 
-test('额度失败自动换下一个候选，成功后写两条台账', () => {
+test('quota failure falls back to the next candidate and writes two ledger rows on success', () => {
   const dir = tempDir();
   const models = writeModels(dir, {
     beads: [{ stderr: 'Error: 429 Too Many Requests\n', code: 1 }, { stdout: 'done\n' }],
@@ -153,7 +153,7 @@ test('额度失败自动换下一个候选，成功后写两条台账', () => {
   assert.equal(runs[0]?.runId, runs[1]?.runId);
 });
 
-test('登录问题立即停，不换模型，也不算额度耗尽', () => {
+test('an auth problem stops immediately, does not switch models and is not quota exhaustion', () => {
   const dir = tempDir();
   const models = writeModels(dir, {
     beads: [{ stderr: '401 unauthorized: not logged in\n', code: 1 }, { stdout: 'should not run\n' }],
@@ -167,7 +167,7 @@ test('登录问题立即停，不换模型，也不算额度耗尽', () => {
   assert.equal(result.attempts[0]?.failure, 'auth');
 });
 
-test('其它失败直接停，不降级', () => {
+test('other failures stop without fallback', () => {
   const dir = tempDir();
   const models = writeModels(dir, {
     beads: [{ stderr: 'command not found\n', code: 2 }, { stdout: 'should not run\n' }],
@@ -179,7 +179,7 @@ test('其它失败直接停，不降级', () => {
   assert.equal(result.attempts[0]?.failure, 'other');
 });
 
-test('全部候选都额度不足 → exhausted，CLI 退出 1', () => {
+test('all candidates out of quota -> exhausted, CLI exits 1', () => {
   const dir = tempDir();
   const models = writeModels(dir, {
     beads: [{ stderr: 'usage limit reached\n', code: 1 }, { stderr: 'quota exceeded\n', code: 1 }],
@@ -195,7 +195,7 @@ test('全部候选都额度不足 → exhausted，CLI 退出 1', () => {
   assert.equal(cliResult.status, 1);
 });
 
-test('maxAttempts 限制尝试次数，候选多于上限时只试前 N 个', () => {
+test('maxAttempts limits tries; with more candidates only the first N run', () => {
   const dir = tempDir();
   const models = writeModels(dir, {
     beads: [{ stderr: '429\n', code: 1 }, { stderr: '429\n', code: 1 }, { stdout: 'ok\n' }],
@@ -206,26 +206,26 @@ test('maxAttempts 限制尝试次数，候选多于上限时只试前 N 个', ()
   assert.equal(result.exhausted, true);
 });
 
-test('models.json 缺失时退出 2 并点名', () => {
+test('missing models.json exits 2 and names the problem', () => {
   const dir = tempDir();
   const result = cli(['run', `--task=${TASK}`, '--profile=probe', `--models=${join(dir, 'nope.json')}`, `--dir=${dir}`], dir);
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /找不到 models\.json/);
+  assert.match(result.stderr, /Cannot find models\.json/);
 });
 
-test('profile 不存在时退出 2 并列出已声明项', () => {
+test('unknown profile exits 2 and lists declared profiles', () => {
   const dir = tempDir();
   const models = writeModels(dir, { beads: [{}] });
   const result = cli(['run', `--task=${TASK}`, '--profile=ghost', `--models=${models}`, `--dir=${dir}`], dir);
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /没有名为 "ghost" 的 profile；已声明：probe/);
+  assert.match(result.stderr, /No profile named "ghost"; declared profiles: probe/);
 });
 
-test('缺 --task 时退出 2；--profile 可省略并按 role 解析', () => {
+test('missing --task exits 2; --profile is optional and resolved from role', () => {
   const dir = tempDir();
   const missingTask = cli(['run', '--profile=probe'], dir);
   assert.equal(missingTask.status, 2);
-  assert.match(missingTask.stderr, /缺少 --task/);
+  assert.match(missingTask.stderr, /Missing --task/);
 
   const models = writeModels(dir, { beads: [{ stdout: 'done\n' }], profile: 'builder' });
   const noProfile = cli(
@@ -239,7 +239,7 @@ test('缺 --task 时退出 2；--profile 可省略并按 role 解析', () => {
   assert.equal(payload.receiptPath, 'docs/engineering/tasks/交付-P0C-02.md');
 });
 
-test('roles 映射把任务角色指到别的 profile', () => {
+test('roles mapping points a task role at another profile', () => {
   const dir = tempDir();
   const models = writeModels(dir, {
     beads: [{ stdout: 'done\n' }],
@@ -256,7 +256,7 @@ test('roles 映射把任务角色指到别的 profile', () => {
   assert.equal(payload.role, 'builder');
 });
 
-test('角色没有映射也没有同名 profile 时退出 2 并点名', () => {
+test('a role with no mapping and no same-name profile exits 2 and names both lists', () => {
   const dir = tempDir();
   const models = writeModels(dir, { beads: [{}], profile: 'probe' });
   const result = cli(
@@ -264,11 +264,11 @@ test('角色没有映射也没有同名 profile 时退出 2 并点名', () => {
     dir,
   );
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /角色 "builder" 没有对应的 profile/);
+  assert.match(result.stderr, /Role "builder" has no matching profile/);
   assert.match(result.stderr, /--profile/);
 });
 
-test('runTask 直接调用也能报 RunInputError（不是裸异常）', () => {
+test('a direct runTask call throws RunInputError (not a raw exception)', () => {
   const dir = tempDir();
   assert.throws(() => run({ dir, modelsPath: join(dir, 'missing.json') }), RunInputError);
 });

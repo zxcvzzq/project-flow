@@ -24,7 +24,7 @@ function tempDir(prefix = 'flow-sec-'): string {
   return mkdtempSync(join(tmpdir(), prefix));
 }
 
-function addEvidence(dir: string, topic: string, content = '证据\n'): RunResult {
+function addEvidence(dir: string, topic: string, content = 'evidence\n'): RunResult {
   const source = join(dir, 'source.txt');
   writeFileSync(source, content, 'utf8');
   return run([
@@ -38,7 +38,7 @@ function addEvidence(dir: string, topic: string, content = '证据\n'): RunResul
   ]);
 }
 
-test('P1 安全：主题里的路径分隔与 .. 不会逃出证据目录', () => {
+test('P1 security: path separators and .. in a topic cannot escape the evidence directory', () => {
   const dir = tempDir();
   try {
     const result = addEvidence(dir, '../../etc/passwd');
@@ -58,7 +58,7 @@ test('P1 安全：主题里的路径分隔与 .. 不会逃出证据目录', () =
   }
 });
 
-test('P1 安全：主题里的引号/换行仍输出单行 JSON，文件留在证据目录', () => {
+test('P1 security: quotes/newlines in a topic still emit one-line JSON, files stay in the evidence directory', () => {
   const dir = tempDir();
   try {
     const result = addEvidence(dir, 'a"b\nc');
@@ -72,7 +72,7 @@ test('P1 安全：主题里的引号/换行仍输出单行 JSON，文件留在�
   }
 });
 
-test('P1 安全：gate 配置类型错误/空 steps 走 input 错误信封，不执行命令', () => {
+test('P1 security: gate config type errors/empty steps use the input error envelope and run no commands', () => {
   const dir = tempDir();
   try {
     writeFileSync(join(dir, 'gate.json'), JSON.stringify({ steps: [{ id: 'x', name: 'x', command: 123 }] }), 'utf8');
@@ -92,7 +92,7 @@ test('P1 安全：gate 配置类型错误/空 steps 走 input 错误信封，不
   }
 });
 
-test('P1 安全：--dir 指向文件时 exit 2，不写证据', () => {
+test('P1 security: --dir pointing at a file exits 2 and writes no evidence', () => {
   const dir = tempDir();
   try {
     const file = join(dir, 'not-a-dir.txt');

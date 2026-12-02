@@ -1,56 +1,62 @@
 /**
- * 模型与执行器的声明式配置（`models.json`）与派单命令拼装。
+ * Declarative configuration for models and executors (`models.json`) and
+ * dispatch command rendering.
  *
- * 纯函数，无 IO：解析、校验、按 profile 解析候选顺序、把 prompt 拼成 CLI 命令、
- * 把失败输出分类成 quota / auth / other。写入与进程启动在 `src/commands/run.ts`。
+ * Pure functions, no IO: parse, validate, resolve candidate order per profile,
+ * render the prompt into a CLI command and classify failure output as
+ * quota / auth / other. Writing and process spawning live in
+ * `src/commands/run.ts`.
  *
- * 设计取舍：额度没有统一可查接口（codex 无用量命令、mimo 只有本地花费统计），
- * 所以额度只会通过「调用失败」暴露；这里的分类器只认输出里的信号，不做主动探测。
+ * Design tradeoff: quota has no uniform query API (codex has no usage command,
+ * mimo only keeps local spend stats), so quota only shows up as a failed call;
+ * this classifier reads output signals only and never probes proactively.
  */
 
 export const MODELS_FILE = 'models.json';
 
-/** 能力档位：决策/规划用 high，常规实现用 standard，快而便宜用 fast。 */
+/** Capability tier: high for decisions/planning, standard for regular implementation, fast for cheap and quick work. */
 export const MODEL_TIERS = ['high', 'standard', 'fast'] as const;
 export type ModelTier = (typeof MODEL_TIERS)[number];
 
 export interface ModelEntry {
-  /** 执行器 id，必须在 executors 里存在。 */
+  /** Executor id; must exist in executors. */
   executor: string;
-  /** 传给执行器 CLI 的模型名（如 gpt-6.2-astra）。 */
+  /** Model name passed to the executor CLI (for example gpt-6.2-astra). */
   model: string;
-  /** 推理档位，部分 CLI 支持（codex --config model_reasoning_effort / agy --effort）。 */
+  /** Reasoning effort; supported by some CLIs (codex --config model_reasoning_effort / agy --effort). */
   effort?: string;
   tier?: ModelTier;
-  /** 自由说明，只给人看。 */
+  /** Free-form note for humans. */
   note?: string;
 }
 
 export interface ExecutorEntry {
   /**
-   * argv 前缀。支持占位符：{dir} 仓库目录、{model} 模型名、{effort} 档位、
-   * {prompt} 把 prompt 作为单个参数内联、{receipt} 回执绝对路径（只读审核位
-   * 用执行器的 -o 一类选项把最后消息落盘，模型本身不写仓库）。
+   * argv prefix. Supports placeholders: {dir} repository directory, {model}
+   * model name, {effort} effort tier, {prompt} the prompt inlined as one
+   * argument, {receipt} absolute receipt path (read-only auditor roles use an
+   * executor option such as -o to capture the final message; the model itself
+   * does not write to the repository).
    */
   command: string[];
-  /** prompt 投递方式：stdin（默认）或 arg（追加为最后一个参数）。 */
+  /** How the prompt is delivered: stdin (default) or arg (appended as the last argument). */
   promptVia?: 'stdin' | 'arg';
-  /** 单次调用超时，默认 30 分钟。 */
+  /** Per-call timeout; defaults to 30 minutes. */
   timeoutMs?: number;
 }
 
 export interface ModelProfile {
-  /** 候选顺序；第一个可用就派它，失败按记录降级。 */
+  /** Candidate order; dispatch to the first usable model and fall back in order on failure. */
   prefer: string[];
   note?: string;
 }
 
 export interface RetryPolicy {
-  /** 一次派单最多尝试几个模型，默认 3。 */
+  /** Maximum models tried per dispatch; defaults to 3. */
   maxAttempts: number;
-  /** 命中即视为「额度不足」，换下一个模型。 */
+  /** A match means quota exhausted; switch to the next model. */
   quotaPatterns: string[];
-  /** 命中即视为「登录/密钥问题」，立即停，不换模型。 */
+  /** A match means an authentication/key problem; stop immediately without switching models. */
   authPatterns: string[];
 }
 
@@ -60,7 +66,7 @@ export interface ModelsConfig {
   profiles: Record<string, ModelProfile>;
   executors: Record<string, ExecutorEntry>;
   retry: RetryPolicy;
-  /** 可选：任务角色到 profile 的显式映射；缺省时 profile 名与角色同名。 */
+  /** Optional: explicit task-role to profile mapping; when absent the profile name equals the role name. */
   roles?: Record<string, string>;
 }
 
@@ -74,6 +80,10 @@ export class ModelsConfigError extends Error {
   }
 }
 
+/**
+ * Defaults include Chinese phrases because executors may emit Chinese errors;
+ * they are compatibility patterns, not product copy. Keep them unchanged.
+ */
 export const DEFAULT_QUOTA_PATTERNS = [
   '429',
   'rate limit',
@@ -116,26 +126,26 @@ function isNonEmptyString(value: unknown): value is string {
 
 function stringList(value: unknown, field: string): string[] {
   if (!Array.isArray(value) || value.length === 0) {
-    throw new ModelsConfigError(`${field} 必须是非空字符串数组。`);
+    throw new ModelsConfigError(`${field} must be a non-empty array of strings.`);
   }
   return value.map((item, index) => {
     if (!isNonEmptyString(item)) {
-      throw new ModelsConfigError(`${field}[${index}] 必须是非空字符串。`);
+      throw new ModelsConfigError(`${field}[${index}] must be a non-empty string.`);
     }
     return item.trim();
   });
 }
 
 function parseExecutor(id: string, raw: unknown): ExecutorEntry {
-  if (!isRecord(raw)) throw new ModelsConfigError(`executors.${id} 必须是对象。`);
+  if (!isRecord(raw)) throw new ModelsConfigError(`executors.${id} must be an object.`);
   const command = stringList(raw.command, `executors.${id}.command`);
   const promptVia = raw.promptVia;
   if (promptVia !== undefined && promptVia !== 'stdin' && promptVia !== 'arg') {
-    throw new ModelsConfigError(`executors.${id}.promptVia 只能是 stdin 或 arg。`);
+    throw new ModelsConfigError(`executors.${id}.promptVia must be stdin or arg.`);
   }
   const timeoutMs = raw.timeoutMs;
   if (timeoutMs !== undefined && (typeof timeoutMs !== 'number' || timeoutMs <= 0)) {
-    throw new ModelsConfigError(`executors.${id}.timeoutMs 必须是正数。`);
+    throw new ModelsConfigError(`executors.${id}.timeoutMs must be a positive number.`);
   }
   const executor: ExecutorEntry = { command };
   if (promptVia !== undefined) executor.promptVia = promptVia;
@@ -144,22 +154,22 @@ function parseExecutor(id: string, raw: unknown): ExecutorEntry {
 }
 
 function parseModel(id: string, raw: unknown, executors: Record<string, ExecutorEntry>): ModelEntry {
-  if (!isRecord(raw)) throw new ModelsConfigError(`models.${id} 必须是对象。`);
+  if (!isRecord(raw)) throw new ModelsConfigError(`models.${id} must be an object.`);
   if (!isNonEmptyString(raw.executor)) {
-    throw new ModelsConfigError(`models.${id}.executor 必须是非空字符串。`);
+    throw new ModelsConfigError(`models.${id}.executor must be a non-empty string.`);
   }
   if (!Object.hasOwn(executors, raw.executor)) {
     throw new ModelsConfigError(
-      `models.${id}.executor 指向未声明的执行器 "${raw.executor}"；先在 executors 里定义。`,
+      `models.${id}.executor references undeclared executor "${raw.executor}"; define it in executors first.`,
     );
   }
   if (!isNonEmptyString(raw.model)) {
-    throw new ModelsConfigError(`models.${id}.model 必须是非空字符串。`);
+    throw new ModelsConfigError(`models.${id}.model must be a non-empty string.`);
   }
   const tier = raw.tier;
   if (tier !== undefined && !MODEL_TIERS.includes(tier as ModelTier)) {
     throw new ModelsConfigError(
-      `models.${id}.tier 只能是 ${MODEL_TIERS.join(' / ')}。`,
+      `models.${id}.tier must be one of ${MODEL_TIERS.join(' / ')}.`,
     );
   }
   const entry: ModelEntry = { executor: raw.executor, model: raw.model.trim() };
@@ -174,12 +184,12 @@ function parseProfile(
   raw: unknown,
   models: Record<string, ModelEntry>,
 ): ModelProfile {
-  if (!isRecord(raw)) throw new ModelsConfigError(`profiles.${id} 必须是对象。`);
+  if (!isRecord(raw)) throw new ModelsConfigError(`profiles.${id} must be an object.`);
   const prefer = stringList(raw.prefer, `profiles.${id}.prefer`);
   for (const modelId of prefer) {
     if (!Object.hasOwn(models, modelId)) {
       throw new ModelsConfigError(
-        `profiles.${id}.prefer 引用了未声明的模型 "${modelId}"；先在 models 里定义。`,
+        `profiles.${id}.prefer references undeclared model "${modelId}"; define it in models first.`,
       );
     }
   }
@@ -195,12 +205,12 @@ function parseRetry(raw: unknown): RetryPolicy {
     authPatterns: [...DEFAULT_AUTH_PATTERNS],
   };
   if (raw === undefined) return retry;
-  if (!isRecord(raw)) throw new ModelsConfigError('retry 必须是对象。');
+  if (!isRecord(raw)) throw new ModelsConfigError('retry must be an object.');
 
   const maxAttempts = raw.maxAttempts;
   if (maxAttempts !== undefined) {
     if (typeof maxAttempts !== 'number' || !Number.isInteger(maxAttempts) || maxAttempts < 1) {
-      throw new ModelsConfigError('retry.maxAttempts 必须是 ≥1 的整数。');
+      throw new ModelsConfigError('retry.maxAttempts must be an integer >= 1.');
     }
     retry.maxAttempts = maxAttempts;
   }
@@ -222,20 +232,20 @@ function parseRoles(
   profiles: Record<string, ModelProfile>,
 ): Record<string, string> | undefined {
   if (raw === undefined) return undefined;
-  if (!isRecord(raw)) throw new ModelsConfigError('roles 必须是对象。');
+  if (!isRecord(raw)) throw new ModelsConfigError('roles must be an object.');
   const entries = Object.entries(raw);
-  if (entries.length === 0) throw new ModelsConfigError('roles 必须是非空对象。');
+  if (entries.length === 0) throw new ModelsConfigError('roles must be a non-empty object.');
   const roles: Record<string, string> = {};
   for (const [role, value] of entries) {
     if (!isNonEmptyString(role)) {
-      throw new ModelsConfigError('roles 的角色名必须是非空字符串。');
+      throw new ModelsConfigError('roles keys must be non-empty strings.');
     }
     if (!isNonEmptyString(value)) {
-      throw new ModelsConfigError(`roles.${role} 必须是非空 profile 名。`);
+      throw new ModelsConfigError(`roles.${role} must be a non-empty profile name.`);
     }
     if (!Object.hasOwn(profiles, value)) {
       throw new ModelsConfigError(
-        `roles.${role} 引用了未声明的 profile "${value}"；先在 profiles 里定义。`,
+        `roles.${role} references undeclared profile "${value}"; define it in profiles first.`,
       );
     }
     roles[role] = value;
@@ -243,29 +253,29 @@ function parseRoles(
   return roles;
 }
 
-/** 解析并校验 `models.json`；任何结构问题抛 ModelsConfigError 并点名字段。 */
+/** Parse and validate `models.json`; any structural problem throws ModelsConfigError and names the field. */
 export function parseModelsConfig(text: string, sourcePath?: string): ModelsConfig {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch (error) {
     throw new ModelsConfigError(
-      `配置不是合法 JSON：${error instanceof Error ? error.message : String(error)}`,
+      `Configuration is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
       sourcePath,
     );
   }
-  if (!isRecord(raw)) throw new ModelsConfigError('配置顶层必须是对象。', sourcePath);
+  if (!isRecord(raw)) throw new ModelsConfigError('Configuration top level must be an object.', sourcePath);
   if (raw.schemaVersion !== 1) {
-    throw new ModelsConfigError('schemaVersion 必须是 1。', sourcePath);
+    throw new ModelsConfigError('schemaVersion must be 1.', sourcePath);
   }
   if (!isRecord(raw.executors) || Object.keys(raw.executors).length === 0) {
-    throw new ModelsConfigError('executors 必须是非空对象。', sourcePath);
+    throw new ModelsConfigError('executors must be a non-empty object.', sourcePath);
   }
   if (!isRecord(raw.models) || Object.keys(raw.models).length === 0) {
-    throw new ModelsConfigError('models 必须是非空对象。', sourcePath);
+    throw new ModelsConfigError('models must be a non-empty object.', sourcePath);
   }
   if (!isRecord(raw.profiles) || Object.keys(raw.profiles).length === 0) {
-    throw new ModelsConfigError('profiles 必须是非空对象。', sourcePath);
+    throw new ModelsConfigError('profiles must be a non-empty object.', sourcePath);
   }
 
   const executors: Record<string, ExecutorEntry> = {};
@@ -320,8 +330,9 @@ export function parseModelsConfig(text: string, sourcePath?: string): ModelsConf
 }
 
 /**
- * 把任务角色解析成 profile 名：显式 roles 映射优先，否则角色名即 profile 名。
- * 两者都没有时抛错，并同时列出已声明的 roles 与 profiles，便于修配置。
+ * Resolve a task role to a profile name: an explicit roles mapping wins,
+ * otherwise the role name is the profile name. When neither exists, throw and
+ * list the declared roles and profiles so the config is easy to fix.
  */
 export function resolveRoleProfile(config: ModelsConfig, role: string): string {
   const mapped = config.roles?.[role];
@@ -330,31 +341,33 @@ export function resolveRoleProfile(config: ModelsConfig, role: string): string {
   const roles = config.roles === undefined ? '' : Object.keys(config.roles).join(' / ');
   const profiles = Object.keys(config.profiles).join(' / ');
   throw new ModelsConfigError(
-    `角色 "${role}" 没有对应的 profile：roles 里没有映射，profiles 里也没有同名项。roles：${roles || '未声明'}；profiles：${profiles}。`,
+    `Role "${role}" has no matching profile: roles has no mapping and profiles has no profile with that name. roles: ${roles || 'not declared'}; profiles: ${profiles}.`,
   );
 }
 
-/** 按 profile 解析候选模型顺序；profile 不存在时点名可用 profile。 */
+/** Resolve candidate model order for a profile; name the known profiles when it is missing. */
 export function resolveProfile(config: ModelsConfig, profile: string): string[] {
   const entry = config.profiles[profile];
   if (entry === undefined) {
     const known = Object.keys(config.profiles).join(' / ');
-    throw new ModelsConfigError(`没有名为 "${profile}" 的 profile；已声明：${known}。`);
+    throw new ModelsConfigError(`No profile named "${profile}"; declared profiles: ${known}.`);
   }
   return [...entry.prefer];
 }
 
 export interface RenderedCommand {
   argv: string[];
-  /** 投递到子进程 stdin 的文本；promptVia=arg 时为空串。 */
+  /** Text delivered to the subprocess stdin; empty when promptVia=arg. */
   stdin: string;
   executor: string;
   timeoutMs: number;
 }
 
 /**
- * 把 prompt 拼成一次调用。占位符缺失不影响：{dir}/{model}/{effort} 未出现就忽略，
- * prompt 默认走 stdin（换行安全），promptVia=arg 或显式 {prompt} 才进参数。
+ * Render the prompt into one invocation. Missing placeholders are fine:
+ * {dir}/{model}/{effort} are ignored when absent. The prompt goes to stdin by
+ * default (newline safe); only promptVia=arg or an explicit {prompt} puts it in
+ * argv.
  */
 export function renderCommand(
   config: ModelsConfig,
@@ -363,23 +376,23 @@ export function renderCommand(
   options: { dir: string; receipt?: string },
 ): RenderedCommand {
   const model = config.models[modelId];
-  if (model === undefined) throw new ModelsConfigError(`没有名为 "${modelId}" 的模型。`);
+  if (model === undefined) throw new ModelsConfigError(`No model named "${modelId}".`);
   const executor = config.executors[model.executor];
   if (executor === undefined) {
-    throw new ModelsConfigError(`模型 "${modelId}" 引用了未声明的执行器 "${model.executor}"。`);
+    throw new ModelsConfigError(`Model "${modelId}" references undeclared executor "${model.executor}".`);
   }
 
   const needsEffort = executor.command.some((part) => part.includes('{effort}'));
   if (needsEffort && model.effort === undefined) {
     throw new ModelsConfigError(
-      `模型 "${modelId}" 未声明 effort，但执行器 "${model.executor}" 的命令用到了 {effort}；补上 effort 或去掉该占位符。`,
+      `Model "${modelId}" has no effort, but executor "${model.executor}" uses {effort}; add effort or remove the placeholder.`,
     );
   }
 
   const needsReceipt = executor.command.some((part) => part.includes('{receipt}'));
   if (needsReceipt && options.receipt === undefined) {
     throw new ModelsConfigError(
-      `模型 "${modelId}" 的执行器 "${model.executor}" 用到了 {receipt}，但本次派单没有回执路径；只读审核位需要在任务包层能解析出 receiptPath。`,
+      `Model "${modelId}" executor "${model.executor}" uses {receipt}, but this dispatch has no receipt path; a read-only auditor role needs a resolvable receiptPath in the task package.`,
     );
   }
 
@@ -417,7 +430,7 @@ export function renderCommand(
 
 export type FailureKind = 'quota' | 'auth' | 'other';
 
-/** 只看输出文本：额度信号优先于登录信号（额度问题通常也带 401/403 字样）。 */
+/** Read output text only: quota signals beat auth signals (quota failures often also contain 401/403). */
 export function classifyFailure(text: string, retry: RetryPolicy): FailureKind {
   const haystack = text.toLowerCase();
   for (const pattern of retry.quotaPatterns) {
@@ -429,7 +442,7 @@ export function classifyFailure(text: string, retry: RetryPolicy): FailureKind {
   return 'other';
 }
 
-/** 取第一行命中的信号，便于台账里写「为什么判成额度不足」。 */
+/** Return the first matching signal line so the ledger can record why a failure was classified as quota. */
 export function firstMatchingLine(text: string, retry: RetryPolicy, kind: FailureKind): string {
   const patterns = kind === 'quota' ? retry.quotaPatterns : kind === 'auth' ? retry.authPatterns : [];
   const lines = text.split('\n');

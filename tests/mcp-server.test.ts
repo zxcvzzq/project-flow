@@ -14,7 +14,7 @@ const FIXTURES = join(ROOT, 'tests/fixtures/check-return');
 const BRIEF_FIXTURES = join(ROOT, 'tests/fixtures/brief');
 const BRIEF_ROLE_CARD = join(BRIEF_FIXTURES, 'role-card.md');
 const BRIEF_NO_EXPERIENCE = join(BRIEF_FIXTURES, 'no-experience.json');
-/** 每个测试文件用独立 FLOW_HOME，避免读写开发机真实 ~/.project-flow。 */
+/** Each test file gets its own FLOW_HOME so the real ~/.project-flow is never touched. */
 const TEST_HOME = join(mkdtempSync(join(tmpdir(), 'flow-mcp-home-')), 'home');
 
 function rpc(messages: unknown[]): Record<string, any>[] {
@@ -34,7 +34,7 @@ function rpc(messages: unknown[]): Record<string, any>[] {
     .map((line) => JSON.parse(line) as Record<string, any>);
 }
 
-test('MCP initialize/tools/list：协议与只读工具集', () => {
+test('MCP initialize/tools/list: protocol and read-only tool set', () => {
   const responses = rpc([
     {
       jsonrpc: '2.0',
@@ -82,14 +82,14 @@ test('MCP initialize/tools/list：协议与只读工具集', () => {
       'flow_version',
     ],
   );
-  assert.ok(!tools.some((tool) => tool.name === 'flow_gate'), '不暴露 gate（执行任意配置命令）');
+  assert.ok(!tools.some((tool) => tool.name === 'flow_gate'), 'gate is not exposed (it runs arbitrary configured commands)');
   for (const name of ['flow_evidence_add', 'flow_lesson_add', 'flow_audit_mark', 'flow_evidence_repair']) {
-    assert.equal(tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint, false, `${name} 应标记为写`);
+    assert.equal(tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint, false, `${name} must be marked as a write tool`);
   }
   assert.equal(tools.find((tool) => tool.name === 'flow_doctor')?.annotations?.readOnlyHint, true);
 });
 
-test('MCP tools/call flow_version：返回 schemaVersion JSON', () => {
+test('MCP tools/call flow_version: returns schemaVersion JSON', () => {
   const responses = rpc([
     {
       jsonrpc: '2.0',
@@ -115,7 +115,7 @@ test('MCP tools/call flow_version：返回 schemaVersion JSON', () => {
   assert.match(data.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('MCP tools/call 只读：audit status 与 log 可查', () => {
+test('MCP tools/call read-only: audit status and log are queryable', () => {
   const responses = rpc([
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
     { jsonrpc: '2.0', method: 'notifications/initialized' },
@@ -123,7 +123,7 @@ test('MCP tools/call 只读：audit status 与 log 可查', () => {
     { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'flow_log', arguments: { stats: true, limit: 3 } } },
   ]);
   const status = responses[1]?.result;
-  // 报告 HEAD 落后时 audit status 会 exit 1（drift），但仍是可解析的 JSON；isError 只表示退出码非 0。
+  // When the report is behind HEAD, audit status exits 1 (drift) but still returns parseable JSON; isError only means a non-zero exit code.
   const statusText = JSON.parse(status?.content?.[0]?.text) as { reportPath: string; drift: boolean };
   assert.equal(typeof statusText.reportPath, 'string');
   assert.equal(typeof statusText.drift, 'boolean');
@@ -134,7 +134,7 @@ test('MCP tools/call 只读：audit status 与 log 可查', () => {
   assert.ok(Array.isArray(logText.stats));
 });
 
-test('MCP 写工具：confirm=false 只预览，不执行', () => {
+test('MCP write tools: confirm=false previews only, executes nothing', () => {
   const responses = rpc([
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
     { jsonrpc: '2.0', method: 'notifications/initialized' },
@@ -171,7 +171,7 @@ test('MCP 写工具：confirm=false 只预览，不执行', () => {
   }
 });
 
-test('MCP 写工具：audit mark confirm=true 真正写入（临时项目）', () => {
+test('MCP write tools: audit mark confirm=true really writes (temp project)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'flow-mcp-write-'));
   try {
     writeFileSync(
@@ -209,7 +209,7 @@ test('MCP 写工具：audit mark confirm=true 真正写入（临时项目）', (
   }
 });
 
-test('MCP 写工具：evidence add confirm=true 真正登记（临时项目）', () => {
+test('MCP write tools: evidence add confirm=true really registers (temp project)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'flow-mcp-evidence-'));
   try {
     const source = join(dir, 'note.txt');
@@ -241,7 +241,7 @@ test('MCP 写工具：evidence add confirm=true 真正登记（临时项目）',
   }
 });
 
-/** 通用库夹具：README 条目表（ID/主题/使用时机/成熟度/作用域）。 */
+/** Generic-library fixture: README entry table (ID/topic/when to use/maturity/scope). */
 const KIT_README = [
   '# 启动包通用经验',
   '',
@@ -272,7 +272,7 @@ const PROJECT_LEDGER = [
   '',
 ].join('\n');
 
-/** 临时项目 + 临时启动包：项目台账与 06-通用经验/README.md 各就位。 */
+/** Temp project + temp kit: project ledger and the starter-kit general-lessons README in place. */
 function kitProject(): { base: string; dir: string } {
   const base = mkdtempSync(join(tmpdir(), 'flow-mcp-kit-'));
   const dir = join(base, 'project');
@@ -291,7 +291,7 @@ function kitProject(): { base: string; dir: string } {
   return { base, dir };
 }
 
-test('MCP flow_lesson_suggest：include_kit 透传 --include-kit，默认合并操作者 + 项目', () => {
+test('MCP flow_lesson_suggest: include_kit passes --include-kit, default merges operator + project', () => {
   const { base, dir } = kitProject();
   try {
     const responses = rpc([
@@ -327,12 +327,12 @@ test('MCP flow_lesson_suggest：include_kit 透传 --include-kit，默认合并�
       kit?: { state: string; entries: number };
       entries: Array<{ id: string; source?: string }>;
     };
-    assert.equal(kitData.includeKit, true, 'include_kit 必须透传 --include-kit（JSON 才会带 includeKit）');
+    assert.equal(kitData.includeKit, true, 'include_kit must pass --include-kit through (only then does the JSON carry includeKit)');
     assert.equal(kitData.kit?.state, 'ok');
     assert.ok(kitData.entries.some((entry) => entry.id === 'L-001' && entry.source === 'project'));
     assert.ok(
       kitData.entries.some((entry) => entry.id === 'LESSON-GEN-006' && entry.source === 'kit'),
-      'kit 条目必须带 source=kit',
+      'kit entries must carry source=kit',
     );
 
     const legacy = responses[2]?.result;
@@ -343,24 +343,24 @@ test('MCP flow_lesson_suggest：include_kit 透传 --include-kit，默认合并�
       operator?: { state: string; entries: number };
       entries: Array<{ id: string; source?: string }>;
     };
-    assert.equal(legacyData.includeKit, undefined, '默认调用不得出现 includeKit');
-    assert.equal(legacyData.kit, undefined, '默认调用不得出现 kit');
-    assert.equal(legacyData.operator?.state, 'missing', '操作者库缺失必须可见');
+    assert.equal(legacyData.includeKit, undefined, 'default calls must not include includeKit');
+    assert.equal(legacyData.kit, undefined, 'default calls must not include kit');
+    assert.equal(legacyData.operator?.state, 'missing', 'a missing operator ledger must be visible');
     assert.equal(legacyData.operator?.entries, 0);
     assert.ok(legacyData.entries.length > 0);
     assert.ok(
       legacyData.entries.every((entry) => entry.source === 'project'),
-      '默认两源合并：项目条带 source=project',
+      'default two-source merge: project entries carry source=project',
     );
 
-    assert.equal(responses[3]?.error?.code, -32602, 'include_kit 非布尔必须是参数错误');
+    assert.equal(responses[3]?.error?.code, -32602, 'a non-boolean include_kit must be an argument error');
     assert.match(responses[3]?.error?.message ?? '', /include_kit/);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
 });
 
-test('MCP flow_check_return：stderr warning 作为第二个 content 块，第一块仍是可解析 JSON', () => {
+test('MCP flow_check_return: stderr warning becomes the second content block, first block stays parseable JSON', () => {
   const responses = rpc([
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
     { jsonrpc: '2.0', method: 'notifications/initialized' },
@@ -370,7 +370,7 @@ test('MCP flow_check_return：stderr warning 作为第二个 content 块，第�
       method: 'tools/call',
       params: {
         name: 'flow_check_return',
-        // good 夹具的任务包没有 experience 记录；不带 --base 也会有一条范围受限 warning。
+        // The good fixture task has no experience record; omitting --base also adds a limited-scope warning.
         arguments: {
           task: join(FIXTURES, 'good/task.json'),
           receipt: join(FIXTURES, 'good/receipt.md'),
@@ -380,19 +380,19 @@ test('MCP flow_check_return：stderr warning 作为第二个 content 块，第�
   ]);
 
   const call = responses[1]?.result;
-  assert.equal(call?.isError, undefined, '好夹具无 findings，warning 不改退出码');
-  assert.equal(call?.content?.length, 2, 'stderr 有 warning 时必须追加第二个文本块');
+  assert.equal(call?.isError, undefined, 'the good fixture has no findings; a warning does not change the exit code');
+  assert.equal(call?.content?.length, 2, 'a stderr warning must append a second text block');
   const data = JSON.parse(call?.content?.[0]?.text) as { schemaVersion: number; findings: unknown[] };
   assert.equal(data.schemaVersion, 1);
   assert.ok(Array.isArray(data.findings));
-  assert.doesNotMatch(call?.content?.[0]?.text ?? '', /警告：/, '第一个块只能是 CLI stdout');
+  assert.doesNotMatch(call?.content?.[0]?.text ?? '', /Warning:/, 'the first block is CLI stdout only');
 
   const warning = call?.content?.[1];
   assert.equal(warning?.type, 'text');
-  assert.match(warning?.text ?? '', /经验/);
-  assert.match(warning?.text ?? '', /检索/);
+  assert.match(warning?.text ?? '', /experience record/);
+  assert.match(warning?.text ?? '', /lesson suggest/);
 
-  // 错误路径语义不变：exit 2 仍是单个 JSON 错误信封 + isError。
+  // Error path unchanged: exit 2 is still a single JSON error envelope + isError.
   const errorResponses = rpc([
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
     { jsonrpc: '2.0', method: 'notifications/initialized' },
@@ -413,7 +413,7 @@ test('MCP flow_check_return：stderr warning 作为第二个 content 块，第�
   assert.equal(envelope.ok, false);
 });
 
-test('MCP flow_brief：无 experience 记录时 warning 透传为第二个 content 块，第一块仍是任务书', () => {
+test('MCP flow_brief: no experience record passes the warning through as a second content block, first block stays the task book', () => {
   const responses = rpc([
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
     { jsonrpc: '2.0', method: 'notifications/initialized' },
@@ -429,21 +429,21 @@ test('MCP flow_brief：无 experience 记录时 warning 透传为第二个 conte
   ]);
 
   const call = responses[1]?.result;
-  assert.equal(call?.isError, undefined, 'warning 不改退出码');
-  assert.equal(call?.content?.length, 2, 'stderr 有 warning 时必须追加第二个文本块');
+  assert.equal(call?.isError, undefined, 'a warning does not change the exit code');
+  assert.equal(call?.content?.length, 2, 'a stderr warning must append a second text block');
   const markdown = call?.content?.[0]?.text ?? '';
-  assert.match(markdown, /^# 任务单 · P0C-02-NOEXP 无经验候选$/m, '第一块仍是任务书 Markdown');
-  assert.match(markdown, /^## 经验$/m);
-  assert.doesNotMatch(markdown, /没有 experience 记录/, 'warning 不得混进任务书块');
+  assert.match(markdown, /^# Task book · P0C-02-NOEXP 无经验候选$/m, 'the first block is still the task book Markdown');
+  assert.match(markdown, /^## Experience$/m);
+  assert.doesNotMatch(markdown, /no experience record/, 'the warning must not leak into the task-book block');
 
   const warning = call?.content?.[1];
   assert.equal(warning?.type, 'text');
-  assert.match(warning?.text ?? '', /没有 experience 记录/);
-  assert.match(warning?.text ?? '', /经验/);
-  assert.match(warning?.text ?? '', /检索/);
+  assert.match(warning?.text ?? '', /no experience record/);
+  assert.match(warning?.text ?? '', /experience record/);
+  assert.match(warning?.text ?? '', /lesson suggest/);
   assert.match(warning?.text ?? '', /06-通用经验/);
 
-  // 输入错误路径不变：单块 JSON 错误信封 + isError。
+  // Input error path unchanged: a single-block JSON error envelope + isError.
   const errorResponses = rpc([
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
     { jsonrpc: '2.0', method: 'notifications/initialized' },
@@ -462,7 +462,7 @@ test('MCP flow_brief：无 experience 记录时 warning 透传为第二个 conte
   assert.equal(errorCall?.content?.length, 1);
 });
 
-test('MCP flow_brief：有 experience.note 时仍只有一块（默认/旧调用不变）', () => {
+test('MCP flow_brief: with experience.note there is still one block (default/legacy calls unchanged)', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-mcp-brief-'));
   try {
     const taskPath = join(base, 'task.json');
@@ -500,10 +500,10 @@ test('MCP flow_brief：有 experience.note 时仍只有一块（默认/旧调用
 
     const call = responses[1]?.result;
     assert.equal(call?.isError, undefined);
-    assert.equal(call?.content?.length, 1, '无 warning 时不得追加第二个块');
+    assert.equal(call?.content?.length, 1, 'without warnings no second block may be appended');
     const markdown = call?.content?.[0]?.text ?? '';
-    assert.match(markdown, /^# 任务单 · MCP-BRIEF-FIXTURE 有检索记录$/m);
-    assert.match(markdown, /### 检索记录/);
+    assert.match(markdown, /^# Task book · MCP-BRIEF-FIXTURE 有检索记录$/m);
+    assert.match(markdown, /### Search record/);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
@@ -515,7 +515,7 @@ function git(repo: string, args: string[]): void {
     encoding: 'utf8',
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
   });
-  assert.equal(result.status, 0, `git ${args.join(' ')} 失败：${result.stderr}`);
+  assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);
 }
 
 const NO_WARNING_TASK = {
@@ -582,7 +582,7 @@ verified_against: HEAD
 - 新增：无新增经验/知识/规则。
 `;
 
-test('MCP flow_check_return：无 warning 时只有第一个 content 块（experience.note + base）', () => {
+test('MCP flow_check_return: without warnings only the first content block (experience.note + base)', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-mcp-cr-'));
   const repo = join(base, 'repo');
   const fixtureDir = join(base, 'fixture');
@@ -590,12 +590,12 @@ test('MCP flow_check_return：无 warning 时只有第一个 content 块（exper
     mkdirSync(join(repo, 'src'), { recursive: true });
     writeFileSync(join(repo, 'src/app.ts'), 'export const value = 1;\n', 'utf8');
     git(repo, ['init', '-q', '-b', 'main']);
-    git(repo, ['config', 'user.name', 'MCP 夹具']);
+    git(repo, ['config', 'user.name', 'MCP fixture']);
     git(repo, ['config', 'user.email', 'mcp-fixture@example.com']);
     git(repo, ['config', 'commit.gpgsign', 'false']);
     git(repo, ['add', '-A']);
-    git(repo, ['commit', '-q', '-m', '基线']);
-    // 工作区改动：--base=HEAD 时实际改动 = src/app.ts，与回执声明一致。
+    git(repo, ['commit', '-q', '-m', 'baseline']);
+    // Worktree change: with --base=HEAD the actual change is src/app.ts, matching the receipt declaration.
     writeFileSync(join(repo, 'src/app.ts'), 'export const value = 2;\n', 'utf8');
 
     mkdirSync(fixtureDir, { recursive: true });
@@ -620,7 +620,7 @@ test('MCP flow_check_return：无 warning 时只有第一个 content 块（exper
 
     const call = responses[1]?.result;
     assert.equal(call?.isError, undefined);
-    assert.equal(call?.content?.length, 1, '无 warning 时不得追加第二个块');
+    assert.equal(call?.content?.length, 1, 'without warnings no second block may be appended');
     const data = JSON.parse(call?.content?.[0]?.text) as { schemaVersion: number; ok: boolean };
     assert.equal(data.schemaVersion, 1);
     assert.equal(data.ok, true);

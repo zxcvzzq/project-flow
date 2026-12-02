@@ -20,7 +20,7 @@ function lockInfo(overrides: Record<string, unknown> = {}): string {
   });
 }
 
-test('P0 锁：加锁期间文件存在，释放后删除并返回结果', () => {
+test('P0 lock: file exists while held, removed on release, result returned', () => {
   const dir = tempDir();
   const lockPath = join(dir, 'a.lock');
   try {
@@ -42,7 +42,7 @@ test('P0 锁：加锁期间文件存在，释放后删除并返回结果', () =>
   }
 });
 
-test('P0 锁：被活进程占用时等待后失败，不删除他人锁', () => {
+test('P0 lock: held by a live process, fails after waiting, never removes another lock', () => {
   const dir = tempDir();
   const lockPath = join(dir, 'a.lock');
   writeFileSync(lockPath, lockInfo(), 'utf8');
@@ -51,16 +51,16 @@ test('P0 锁：被活进程占用时等待后失败，不删除他人锁', () =>
       () => withLock(lockPath, () => 'never', { waitMs: 30 }),
       (error: unknown) =>
         error instanceof LockError &&
-        /另一个 flow 进程/.test(error.message) &&
+        /Another flow process/.test(error.message) &&
         error.path === lockPath,
     );
-    assert.equal(existsSync(lockPath), true, '他人持有的锁不应被删除');
+    assert.equal(existsSync(lockPath), true, 'a lock held by another must not be removed');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('P0 锁：陈旧锁默认不删除，--break-lock 等价开关可删除后加锁', () => {
+test('P0 lock: stale lock is kept by default; --break-lock removes and re-acquires it', () => {
   const dir = tempDir();
   const lockPath = join(dir, 'a.lock');
   writeFileSync(
@@ -73,7 +73,7 @@ test('P0 锁：陈旧锁默认不删除，--break-lock 等价开关可删除后�
       () => withLock(lockPath, () => 'never', { waitMs: 0 }),
       (error: unknown) => error instanceof LockError,
     );
-    assert.equal(existsSync(lockPath), true, '默认不删陈旧锁');
+    assert.equal(existsSync(lockPath), true, 'a stale lock is not removed by default');
     const result = withLock(lockPath, () => 'broken', { waitMs: 0, breakStale: true });
     assert.equal(result, 'broken');
     assert.equal(existsSync(lockPath), false);
@@ -82,7 +82,7 @@ test('P0 锁：陈旧锁默认不删除，--break-lock 等价开关可删除后�
   }
 });
 
-test('P0 锁：旧版纯 PID 锁按 mtime 判陈旧，break-lock 可恢复', () => {
+test('P0 lock: legacy PID-only lock is stale by mtime; break-lock recovers', () => {
   const dir = tempDir();
   const lockPath = join(dir, 'a.lock');
   writeFileSync(lockPath, '999999\n', 'utf8');

@@ -36,10 +36,10 @@ function countStackLines(text: string): number {
   return text.split('\n').filter((line) => /^\s+at\s/.test(line)).length;
 }
 
-/** 最小有效启动包：版本说明.md 里有 ## V4.5，可带 08-角色卡/<role>.md。 */
+/** Minimal valid kit: the version file has a ## V4.5 heading and may carry a role card. */
 function makeKit(roleCards: Record<string, string> = {}): string {
   const dir = tempDir('flow-brief-kit-');
-  writeFileSync(join(dir, '版本说明.md'), '# 启动包版本说明\n\n## V4.5 测试启动包\n', 'utf8');
+  writeFileSync(join(dir, '版本说明.md'), '# Kit release notes\n\n## V4.5 test kit\n', 'utf8');
   const roles = Object.keys(roleCards);
   if (roles.length > 0) {
     mkdirSync(join(dir, '08-角色卡'), { recursive: true });
@@ -61,48 +61,48 @@ function flowConfig(kitDir: string): Record<string, unknown> {
 }
 
 const FIXED_SECTIONS = [
-  '基本信息',
-  '目标与非目标',
-  '工作项',
-  '验收判据',
-  '施工自检',
-  '经验',
-  '文档影响',
-  '红线自检',
-  '输出 schema',
-  '验证计划',
-  '交付方式',
+  'Basic info',
+  'Goals and non-goals',
+  'Work items',
+  'Acceptance criteria',
+  'Pre-work self-check',
+  'Experience',
+  'Document impact',
+  'Red lines',
+  'Output schema',
+  'Verification plan',
+  'Delivery',
 ] as const;
 
 function assertFixedSections(stdout: string): void {
   let previous = -1;
   for (const section of FIXED_SECTIONS) {
     const index = stdout.indexOf(`## ${section}`);
-    assert.ok(index > previous, `节「${section}」应存在且顺序正确`);
+    assert.ok(index > previous, `section "${section}" must exist in the right order`);
     previous = index;
   }
 }
 
-test('B1 合法任务包：exit 0，stdout 是完整任务书，警告只走 stderr', () => {
+test('B1 valid task package: exit 0, stdout is the full task book, warnings go to stderr only', () => {
   const project = makeProject();
   const result = run(['brief', `--task=${VALID}`], project);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /^---\ntitle: 任务单 · P0C-02\n/);
-  assert.match(result.stdout, /^# 任务单 · P0C-02 brief 任务书生成$/m);
-  assert.match(result.stdout, /^owner: 待分配$/m);
+  assert.match(result.stdout, /^---\ntitle: Task book · P0C-02\n/);
+  assert.match(result.stdout, /^# Task book · P0C-02 brief 任务书生成$/m);
+  assert.match(result.stdout, /^owner: unassigned$/m);
   assert.match(result.stdout, /^reviewer: 主会话$/m);
   assert.match(result.stdout, /^verified_against: f807d5d$/m);
   assert.match(result.stdout, /^risk: L2$/m);
   assertFixedSections(result.stdout);
   assert.match(result.stdout, /静默回落等于事故/);
-  assert.doesNotMatch(result.stdout, /## 角色卡/);
-  // 没有 .flow.json 时按契约只警告“无角色卡”，不失败。
-  assert.match(result.stderr, /无角色卡/);
+  assert.doesNotMatch(result.stdout, /## Role card/);
+  // Without .flow.json the contract is a "no role card" warning, not a failure.
+  assert.match(result.stderr, /no role card/);
   assert.doesNotMatch(result.stderr, /^\s+at\s/m);
 });
 
-test('B2 同输入同输出：连跑两次 stdout/stderr 逐字一致', () => {
+test('B2 same input, same output: two runs produce identical stdout/stderr', () => {
   const project = makeProject();
   const first = run(['brief', `--task=${VALID}`], project);
   const second = run(['brief', `--task=${VALID}`], project);
@@ -114,7 +114,7 @@ test('B2 同输入同输出：连跑两次 stdout/stderr 逐字一致', () => {
   assert.doesNotMatch(first.stdout, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/);
 });
 
-test('B3 经验 top-3：4 条候选只出前 3 条，并警告截断', () => {
+test('B3 experience top-3: 4 candidates render the first 3 and a truncation warning', () => {
   const project = makeProject();
   const result = run(['brief', `--task=${FOUR_CANDIDATES}`], project);
 
@@ -124,18 +124,18 @@ test('B3 经验 top-3：4 条候选只出前 3 条，并警告截断', () => {
   assert.match(result.stdout, /规则三/);
   assert.doesNotMatch(result.stdout, /规则四/);
   assert.doesNotMatch(result.stdout, /L-004/);
-  assert.match(result.stderr, /截断到 top-3/);
+  assert.match(result.stderr, /truncated to top-3/);
 });
 
-test('B4 无经验：exit 0，stdout 写“无命中”', () => {
+test('B4 no experience: exit 0 and stdout says "No hits"', () => {
   const project = makeProject();
   const result = run(['brief', `--task=${NO_EXPERIENCE}`], project);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /^无命中$/m);
+  assert.match(result.stdout, /^No hits$/m);
 });
 
-test('B4b experience.note：检索结论进入任务书；无候选时不写“无命中”', () => {
+test('B4b experience.note: the search conclusion lands in the task book; with no candidates do not write "No hits"', () => {
   const project = makeProject();
   const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
   task.experience = { note: '项目库 lesson suggest 无命中；通用库 06-通用经验 命中 LESSON-GEN-013。' };
@@ -145,16 +145,16 @@ test('B4b experience.note：检索结论进入任务书；无候选时不写“�
   const result = run(['brief', `--task=${taskPath}`], project);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /^### 检索记录$/m);
+  assert.match(result.stdout, /^### Search record$/m);
   assert.match(result.stdout, /项目库 lesson suggest 无命中；通用库 06-通用经验 命中 LESSON-GEN-013。/);
-  assert.match(result.stdout, /未注入候选/);
-  assert.doesNotMatch(result.stdout, /^无命中$/m);
-  // 同输入同输出：连跑两次 stdout 一致。
+  assert.match(result.stdout, /No candidates injected\./);
+  assert.doesNotMatch(result.stdout, /^No hits$/m);
+  // Same input, same output: two runs agree on stdout.
   const again = run(['brief', `--task=${taskPath}`], project);
   assert.equal(again.stdout, result.stdout);
 });
 
-test('B4c experience.note 与 candidates 并存：检索记录在前，候选在后', () => {
+test('B4c experience.note with candidates: the search record comes first, then the candidates', () => {
   const project = makeProject();
   const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
   task.experience = {
@@ -178,11 +178,11 @@ test('B4c experience.note 与 candidates 并存：检索记录在前，候选在
   assert.ok(
     result.stdout.indexOf('项目库 lesson suggest 命中 L-002') <
       result.stdout.indexOf('### L-002'),
-    '检索记录应先于候选',
+    'the search record must come before candidates',
   );
 });
 
-test('B4d 无 experience / 全空数组 / 空白 note：exit 0，stderr 一条 warning，任务书照常输出', () => {
+test('B4d no experience / empty arrays / blank note: exit 0, one warning on stderr, task book still rendered', () => {
   const project = makeProject();
   const base = JSON.parse(readFileSync(NO_EXPERIENCE, 'utf8')) as Record<string, unknown>;
   const cases: Array<{ name: string; experience?: unknown }> = [
@@ -201,25 +201,25 @@ test('B4d 无 experience / 全空数组 / 空白 note：exit 0，stderr 一条 w
     const result = run(['brief', `--task=${taskPath}`, `--role-card=${ROLE_CARD}`], project);
 
     assert.equal(result.status, 0, item.name);
-    assert.match(result.stdout, /^# 任务单 · P0C-02-NOEXP 无经验候选$/m, item.name);
-    assert.match(result.stdout, /^无命中$/m, item.name);
-    // 角色卡自身也带 `## 输出 schema`，这里只抽查任务书固定节仍完整输出。
-    assert.match(result.stdout, /^## 验收判据$/m, item.name);
-    assert.match(result.stdout, /^## 交付方式$/m, item.name);
-    // 两条 warning：缺 experience 记录 + 缺 doc_impact；显式角色卡且任务包合法，没有迁移/角色卡噪声。
-    assert.equal(result.stderr.trim().split('\n').length, 2, `${item.name}：stderr 应有两条 warning`);
-    assert.match(result.stderr, /没有 experience 记录/, item.name);
+    assert.match(result.stdout, /^# Task book · P0C-02-NOEXP 无经验候选$/m, item.name);
+    assert.match(result.stdout, /^No hits$/m, item.name);
+    // The role card itself carries its output schema; only spot-check that the fixed task-book sections still render.
+    assert.match(result.stdout, /^## Acceptance criteria$/m, item.name);
+    assert.match(result.stdout, /^## Delivery$/m, item.name);
+    // Two warnings: missing experience record plus missing doc_impact; the role card is explicit and the task package is valid, so no migration/role-card noise.
+    assert.equal(result.stderr.trim().split('\n').length, 2, `${item.name}: stderr should carry two warnings`);
+    assert.match(result.stderr, /no experience record/, item.name);
     assert.match(result.stderr, /candidates\/rejected\/added\/note/, item.name);
     assert.match(result.stderr, /06-通用经验/, item.name);
-    assert.match(result.stderr, /检索/, item.name);
-    assert.match(result.stderr, /任务包没有 doc_impact/, item.name);
-    // warning 只走 stderr，不写进 Markdown 任务书正文。
-    assert.doesNotMatch(result.stdout, /没有 experience 记录/, item.name);
+    assert.match(result.stderr, /search/, item.name);
+    assert.match(result.stderr, /task package has no doc_impact/, item.name);
+    // Warnings go to stderr only, never into the Markdown task book.
+    assert.doesNotMatch(result.stdout, /no experience record/, item.name);
     assert.equal(countStackLines(result.stderr), 0, item.name);
   }
 });
 
-test('B4e experience 的 candidates/note/rejected/added 任一非空：不 warning', () => {
+test('B4e any non-empty candidates/note/rejected/added suppresses the warning', () => {
   const project = makeProject();
   const base = JSON.parse(readFileSync(NO_EXPERIENCE, 'utf8')) as Record<string, unknown>;
   const cases: Array<{ name: string; experience: unknown; expected: RegExp }> = [
@@ -231,22 +231,22 @@ test('B4e experience 的 candidates/note/rejected/added 任一非空：不 warni
     {
       name: 'note',
       experience: { note: '项目库无命中；通用库无命中。' },
-      expected: /### 检索记录/,
+      expected: /### Search record/,
     },
     {
       name: 'rejected',
-      experience: { rejected: [{ id: 'L-007', reason: '误命中：与路径无关' }] },
-      expected: /### 未采用/,
+      experience: { rejected: [{ id: 'L-007', reason: 'false hit: unrelated to paths' }] },
+      expected: /### Rejected/,
     },
     {
       name: 'added',
-      experience: { added: [{ id: 'L-020', reason: '机器未覆盖' }] },
-      expected: /### 本次新增/,
+      experience: { added: [{ id: 'L-020', reason: 'not covered by automation' }] },
+      expected: /### Added/,
     },
   ];
 
   for (const item of cases) {
-    const task = { ...base, experience: item.experience, doc_impact: { note: '本用例不涉及文档更新' } };
+    const task = { ...base, experience: item.experience, doc_impact: { note: 'this case does not touch docs' } };
     const taskPath = join(project, `has-experience-${item.name}.json`);
     writeFileSync(taskPath, JSON.stringify(task), 'utf8');
 
@@ -254,11 +254,11 @@ test('B4e experience 的 candidates/note/rejected/added 任一非空：不 warni
 
     assert.equal(result.status, 0, item.name);
     assert.match(result.stdout, item.expected, item.name);
-    assert.equal(result.stderr, '', `${item.name}：有检索记录时不得出现 warning`);
+    assert.equal(result.stderr, '', `${item.name}: no warning when a search record exists`);
   }
 });
 
-test('B4f 同一任务包：brief 与 check-return 对缺 experience 记录给出一致 warning', () => {
+test('B4f same task package: brief and check-return warn identically about a missing experience record', () => {
   const project = makeProject();
   const taskPath = join(project, 'consistent-task.json');
   const receiptPath = join(project, 'consistent-receipt.md');
@@ -267,10 +267,10 @@ test('B4f 同一任务包：brief 与 check-return 对缺 experience 记录给�
     `${JSON.stringify(
       {
         id: 'PB1-CONSIST',
-        title: '跨入口经验记录判据',
+        title: 'cross-entry experience record criterion',
         role: 'builder',
-        objective: '同一任务包在 brief 与 check-return 都提示缺检索记录',
-        criteria: [{ id: 'X1', statement: '两个入口都 warning', evidence: 'stderr' }],
+        objective: 'the same task package warns about a missing search record in both brief and check-return',
+        criteria: [{ id: 'X1', statement: 'both entries warn', evidence: 'stderr' }],
         allowed_paths: ['src/**'],
         reviewer: '主会话',
       },
@@ -329,7 +329,7 @@ verified_against: HEAD
 
   const briefResult = run(['brief', `--task=${taskPath}`, `--role-card=${ROLE_CARD}`], project);
   assert.equal(briefResult.status, 0);
-  assert.match(briefResult.stderr, /没有 experience 记录/);
+  assert.match(briefResult.stderr, /no experience record/);
 
   const checkResult = run(
     ['check-return', `--task=${taskPath}`, `--receipt=${receiptPath}`, '--json'],
@@ -338,81 +338,81 @@ verified_against: HEAD
   assert.equal(checkResult.status, 0);
   const report = JSON.parse(checkResult.stdout) as { ok: boolean };
   assert.equal(report.ok, true);
-  assert.match(checkResult.stderr, /没有 experience 记录/);
+  assert.match(checkResult.stderr, /no experience record/);
 
-  // 两个入口的 warning 都点名字段与通用库，避免判定条件各写一份后悄悄漂移。
+  // Both warnings name the fields and the kit library, so duplicated criteria cannot drift silently.
   for (const stderr of [briefResult.stderr, checkResult.stderr]) {
     assert.match(stderr, /candidates\/rejected\/added\/note/);
     assert.match(stderr, /06-通用经验/);
   }
 });
 
-test('B5 显式角色卡：整段出现在输出，标题带路径', () => {
+test('B5 explicit role card: the whole body appears and the heading carries the path', () => {
   const project = makeProject();
   const card = readFileSync(ROLE_CARD, 'utf8');
   const result = run(['brief', `--task=${VALID}`, `--role-card=${ROLE_CARD}`], project);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, new RegExp(`^## 角色卡（${ROLE_CARD.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}）$`, 'm'));
+  assert.match(result.stdout, new RegExp(`^## Role card \\(${ROLE_CARD.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)$`, 'm'));
   assert.ok(result.stdout.includes(card.trimEnd()));
-  // valid.json 仍是旧嵌套夹具：现在必须出现迁移警告，但不应有“无角色卡”。
-  assert.match(result.stderr, /迁移/);
-  assert.doesNotMatch(result.stderr, /无角色卡/);
+  // valid.json is still a legacy nested fixture: a migration warning must appear, but no "no role card" warning.
+  assert.match(result.stderr, /migrat/i);
+  assert.doesNotMatch(result.stderr, /no role card/);
   assert.equal(countStackLines(result.stderr), 0);
 });
 
-test('B6 显式角色卡不存在：exit 2，给出路径与修法，不打印堆栈', () => {
+test('B6 explicit role card missing: exit 2, names the path and the fix, no stack trace', () => {
   const project = makeProject();
   const missing = join(project, 'no-such-role-card.md');
   const result = run(['brief', `--task=${VALID}`, `--role-card=${missing}`], project);
 
   assert.equal(result.status, 2);
   assert.equal(result.stdout, '');
-  assert.match(result.stderr, /角色卡不存在/);
+  assert.match(result.stderr, /role card not found/);
   assert.ok(result.stderr.includes(missing));
   assert.match(result.stderr, /--role-card/);
-  assert.match(result.stderr, /修法/);
+  assert.match(result.stderr, /Point --role-card at an existing role card file/);
   assert.equal(countStackLines(result.stderr), 0);
 });
 
-test('B7 缺省角色卡：kit 的 08-角色卡/<role>.md 存在则自动引用', () => {
+test('B7 default role card: auto-reference the kit role-card directory when present', () => {
   const kit = makeKit({ builder: '# 角色卡构建员\n\n- 先读任务书。\n' });
   const project = makeProject(flowConfig(kit));
   const result = run(['brief', `--task=${VALID}`], project);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /## 角色卡（.*08-角色卡\/builder\.md）/);
+  assert.match(result.stdout, /## Role card \(.*08-角色卡\/builder\.md\)/);
   assert.match(result.stdout, /先读任务书。/);
-  // valid.json 仍是旧嵌套夹具：只剩迁移警告，不再有“无角色卡”。
-  assert.match(result.stderr, /迁移/);
-  assert.doesNotMatch(result.stderr, /无角色卡/);
+  // valid.json is still a legacy nested fixture: only the migration warning remains, no "no role card".
+  assert.match(result.stderr, /migrat/i);
+  assert.doesNotMatch(result.stderr, /no role card/);
   assert.equal(countStackLines(result.stderr), 0);
 });
 
-test('B7b 缺省角色卡缺失：exit 0，只警告“无角色卡”，输出无角色卡节', () => {
+test('B7b default role card missing: exit 0, only a "no role card" warning, no role card section', () => {
   const kit = makeKit();
   const project = makeProject(flowConfig(kit));
   const result = run(['brief', `--task=${VALID}`], project);
 
   assert.equal(result.status, 0);
-  assert.match(result.stderr, /无角色卡/);
-  assert.doesNotMatch(result.stdout, /## 角色卡/);
+  assert.match(result.stderr, /no role card/);
+  assert.doesNotMatch(result.stdout, /## Role card/);
 });
 
-test('B7c 无 .flow.json / 配置损坏：仍 exit 0，只警告“无角色卡”', () => {
+test('B7c no .flow.json / broken config: still exit 0, only a "no role card" warning', () => {
   const noConfig = run(['brief', `--task=${VALID}`], makeProject());
   assert.equal(noConfig.status, 0);
-  assert.match(noConfig.stderr, /无角色卡/);
+  assert.match(noConfig.stderr, /no role card/);
 
   const brokenProject = makeProject();
   writeFileSync(join(brokenProject, '.flow.json'), '{ not json', 'utf8');
   const broken = run(['brief', `--task=${VALID}`], brokenProject);
   assert.equal(broken.status, 0);
-  assert.match(broken.stderr, /无角色卡/);
-  assert.doesNotMatch(broken.stdout, /## 角色卡/);
+  assert.match(broken.stderr, /no role card/);
+  assert.doesNotMatch(broken.stdout, /## Role card/);
 });
 
-test('B8 --out 写新文件：exit 0，文件内容 = stdout，stdout 打印摘要', () => {
+test('B8 --out writes a new file: exit 0, file content equals stdout, stdout prints a summary', () => {
   const project = makeProject();
   const expected = run(['brief', `--task=${VALID}`], project);
   assert.equal(expected.status, 0);
@@ -423,12 +423,12 @@ test('B8 --out 写新文件：exit 0，文件内容 = stdout，stdout 打印摘�
   assert.equal(result.status, 0);
   assert.equal(readFileSync(out, 'utf8'), expected.stdout);
   assert.notEqual(result.stdout, expected.stdout);
-  assert.match(result.stdout, /已写入/);
+  assert.match(result.stdout, /P0C-02/);
   assert.ok(result.stdout.includes(out));
-  assert.match(result.stderr, /无角色卡/);
+  assert.match(result.stderr, /no role card/);
 });
 
-test('B9 --out 已存在无 --force：exit 2，原文件不变；有 --force 才覆盖', () => {
+test('B9 --out exists without --force: exit 2, file unchanged; --force overwrites', () => {
   const project = makeProject();
   const out = join(project, 'brief.md');
   const expected = run(['brief', `--task=${VALID}`], project).stdout;
@@ -446,7 +446,7 @@ test('B9 --out 已存在无 --force：exit 2，原文件不变；有 --force 才
   assert.equal(readFileSync(out, 'utf8'), expected);
 });
 
-test('B10 非法任务包：坏 JSON / 缺 criteria / 缺 id 均 exit 2 且无堆栈', () => {
+test('B10 invalid task packages: bad JSON, missing criteria, missing id all exit 2 with no stack trace', () => {
   const project = makeProject();
   const cases: Array<{ path: string; pattern: RegExp }> = [
     { path: BAD_JSON, pattern: /JSON/ },
@@ -463,24 +463,24 @@ test('B10 非法任务包：坏 JSON / 缺 criteria / 缺 id 均 exit 2 且无�
   }
 });
 
-test('B10b --task 不存在 / 不是文件：exit 2，带路径与修法', () => {
+test('B10b --task missing or not a file: exit 2 with the path and the fix', () => {
   const project = makeProject();
 
   const missing = run(['brief', `--task=${join(project, 'no-such-task.json')}`], project);
   assert.equal(missing.status, 2);
-  assert.match(missing.stderr, /任务包不存在/);
-  assert.match(missing.stderr, /修法/);
+  assert.match(missing.stderr, /task package not found/);
+  assert.match(missing.stderr, /Point --task at an existing task package JSON/);
 
   const dirAsTask = run(['brief', `--task=${project}`], project);
   assert.equal(dirAsTask.status, 2);
-  assert.match(dirAsTask.stderr, /不是普通文件/);
+  assert.match(dirAsTask.stderr, /is not a regular file/);
 });
 
-test('B11 用法错误：未知标志 / 位置参数 / 缺 --task / 空值 / 缺父目录', () => {
+test('B11 usage errors: unknown flag, positional argument, missing --task, empty value, missing parent', () => {
   const project = makeProject();
   const cases: Array<{ args: string[]; pattern: RegExp }> = [
     { args: ['brief', `--task=${VALID}`, '--nope'], pattern: /--nope/ },
-    { args: ['brief', `--task=${VALID}`, 'extra'], pattern: /用法：flow brief/ },
+    { args: ['brief', `--task=${VALID}`, 'extra'], pattern: /flow brief/ },
     { args: ['brief'], pattern: /--task/ },
     { args: ['brief', '--task='], pattern: /--task/ },
     { args: ['brief', `--task=${VALID}`, '--out='], pattern: /--out/ },
@@ -493,42 +493,42 @@ test('B11 用法错误：未知标志 / 位置参数 / 缺 --task / 空值 / 缺
     assert.equal(result.status, 2, item.args.join(' '));
     assert.equal(result.stdout, '', item.args.join(' '));
     assert.match(result.stderr, item.pattern);
-    assert.match(result.stderr, /用法：flow brief/);
+    assert.match(result.stderr, /flow brief/);
     assert.equal(countStackLines(result.stderr), 0, item.args.join(' '));
   }
 
-  // 输出目录不存在是运行期输入问题：带路径与修法，但不打印用法。
+  // A missing output directory is a runtime input error: name the path and the fix, no usage line.
   const noParent = run(
     ['brief', `--task=${VALID}`, `--out=${join(project, 'no-such-dir', 'x.md')}`],
     project,
   );
   assert.equal(noParent.status, 2);
-  assert.match(noParent.stderr, /输出目录/);
-  assert.match(noParent.stderr, /修法/);
+  assert.match(noParent.stderr, /Output directory does not exist/);
+  assert.match(noParent.stderr, /Create the output directory first/);
   assert.equal(countStackLines(noParent.stderr), 0);
 });
 
-test('B11b --role-card 指向目录：exit 2，无堆栈', () => {
+test('B11b --role-card points at a directory: exit 2, no stack trace', () => {
   const project = makeProject();
   const dir = join(project, 'role-dir');
   mkdirSync(dir);
   const result = run(['brief', `--task=${VALID}`, `--role-card=${dir}`], project);
 
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /不是普通文件/);
+  assert.match(result.stderr, /is not a regular file/);
   assert.equal(countStackLines(result.stderr), 0);
 });
 
-test('B12 帮助文本列出 brief、--role-card 与 --out', () => {
+test('B12 help text lists brief, --role-card and --out', () => {
   const result = run(['help']);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /flow brief --task=<任务包\.json>/);
+  assert.match(result.stdout, /flow brief/);
   assert.match(result.stdout, /--role-card/);
   assert.match(result.stdout, /--out/);
 });
 
-test('B13 输出不含当前时间：同一任务两次 --out --force 内容一致', () => {
+test('B13 output has no current time: two --out --force runs agree', () => {
   const project = makeProject();
   const out = join(project, 'brief.md');
 
@@ -542,12 +542,12 @@ test('B13 输出不含当前时间：同一任务两次 --out --force 内容一�
   assert.doesNotMatch(firstContent, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/);
 });
 
-test('B5 doc_impact：任务书 ## 文档影响 逐条列 update 与 note，stderr 无 doc warning', () => {
+test('B5 doc_impact: Document impact lists each update and the note, with no doc warning on stderr', () => {
   const project = makeProject();
   const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
   task.doc_impact = {
     update: ['docs/DESIGN.md', 'docs/RUNBOOK.md'],
-    note: '同步设计 §5.3/§6.2 与运行手册。',
+    note: 'sync DESIGN §5.3/§6.2 and the runbook',
   };
   const taskPath = join(project, 'doc-impact.json');
   writeFileSync(taskPath, JSON.stringify(task), 'utf8');
@@ -555,28 +555,28 @@ test('B5 doc_impact：任务书 ## 文档影响 逐条列 update 与 note，stde
   const result = run(['brief', `--task=${taskPath}`, `--role-card=${ROLE_CARD}`], project);
 
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /^## 文档影响\n\n- 需更新：`docs\/DESIGN\.md`\n- 需更新：`docs\/RUNBOOK\.md`\n- 说明：同步设计 §5\.3\/§6\.2 与运行手册。$/m);
-  assert.doesNotMatch(result.stderr, /任务包没有 doc_impact/);
+  assert.match(result.stdout, /^## Document impact\n\n- Needs update: `docs\/DESIGN\.md`\n- Needs update: `docs\/RUNBOOK\.md`\n- Note: sync DESIGN §5\.3\/§6\.2 and the runbook$/m);
+  assert.doesNotMatch(result.stderr, /task package has no doc_impact/);
   assert.equal(countStackLines(result.stderr), 0);
 });
 
-test('B5 未声明 doc_impact：任务书写“未声明”，stderr 一条非阻断 warning，exit 0', () => {
+test('B5 undeclared doc_impact: task book says "not declared", one non-blocking warning on stderr, exit 0', () => {
   const project = makeProject();
   const result = run(['brief', `--task=${VALID}`, `--role-card=${ROLE_CARD}`], project);
 
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /^## 文档影响\n\n未声明$/m);
-  assert.match(result.stderr, /警告：任务包没有 doc_impact/);
+  assert.match(result.stdout, /^## Document impact\n\nnot declared$/m);
+  assert.match(result.stderr, /Warning: task package has no doc_impact/);
   assert.match(result.stderr, /update\/note/);
-  assert.match(result.stderr, /未声明/);
-  assert.doesNotMatch(result.stdout, /任务包没有 doc_impact|警告：/);
-  // 只在 stderr；输出仍可复现。
+  assert.match(result.stderr, /not declared/);
+  assert.doesNotMatch(result.stdout, /task package has no doc_impact|Warning: /);
+  // Stderr only; stdout stays reproducible.
   const again = run(['brief', `--task=${VALID}`, `--role-card=${ROLE_CARD}`], project);
   assert.equal(again.stdout, result.stdout);
   assert.equal(countStackLines(result.stderr), 0);
 });
 
-test('B5 坏 doc_impact：空对象/绝对路径/.. 段 → exit 2，stderr 点名字段，无堆栈', () => {
+test('B5 bad doc_impact: empty object, absolute path or .. segment exits 2, names the field, no stack trace', () => {
   const project = makeProject();
   const cases: Array<{ name: string; docImpact: unknown }> = [
     { name: 'empty', docImpact: {} },
@@ -595,7 +595,7 @@ test('B5 坏 doc_impact：空对象/绝对路径/.. 段 → exit 2，stderr 点�
     assert.equal(result.status, 2, item.name);
     assert.equal(result.stdout, '', item.name);
     assert.match(result.stderr, /doc_impact/, item.name);
-    assert.match(result.stderr, /修法/, item.name);
+    assert.match(result.stderr, /Invalid task package:/, item.name);
     assert.equal(countStackLines(result.stderr), 0, item.name);
   }
 });

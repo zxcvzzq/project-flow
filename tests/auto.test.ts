@@ -28,7 +28,7 @@ function tempProject(): { dir: string; task: string } {
   mkdirSync(join(kit, '08-角色卡'), { recursive: true });
   writeFileSync(
     join(kit, '08-角色卡', 'builder.md'),
-    '---\ntitle: 角色卡 · 施工员\ndoc_type: role_card\n---\n\n# 施工员\n\n按任务包实现。\n',
+    '---\ntitle: Role card - builder\ndoc_type: role_card\n---\n\n# Builder\n\nImplement per the task package.\n',
     'utf8',
   );
   writeFileSync(
@@ -45,14 +45,14 @@ function tempProject(): { dir: string; task: string } {
     `${JSON.stringify(
       {
         id: 'AUTO-01',
-        title: 'auto 测试任务',
+        title: 'auto test task',
         role: 'builder',
-        objective: '验证 auto 状态机',
+        objective: 'verify the auto state machine',
         read_only: false,
         allowed_paths: ['src/'],
         forbidden_paths: [],
-        criteria: [{ id: 'C1', statement: 'auto status 可用' }],
-        reviewer: '主会话',
+        criteria: [{ id: 'C1', statement: 'auto status works' }],
+        reviewer: 'main session',
         review_level: 'L2',
       },
       null,
@@ -63,7 +63,7 @@ function tempProject(): { dir: string; task: string } {
   return { dir, task };
 }
 
-test('AUTO-01 status：发现任务、brief 待办、下一跳 brief', () => {
+test('AUTO-01 status: finds the task, brief is todo, next is brief', () => {
   const { dir } = tempProject();
   const result = run(['auto', 'status', '--dir', dir, '--json']);
   assert.equal(result.status, 0, result.stderr);
@@ -81,7 +81,7 @@ test('AUTO-01 status：发现任务、brief 待办、下一跳 brief', () => {
   assert.equal(data.next?.id, 'brief');
 });
 
-test('AUTO-02 next：生成任务书后，下一跳变成等回执', () => {
+test('AUTO-02 next: after the task book is generated, next becomes waiting for the receipt', () => {
   const { dir } = tempProject();
   const next = run(['auto', 'next', '--dir', dir, '--json']);
   assert.equal(next.status, 0, next.stderr);
@@ -101,7 +101,7 @@ test('AUTO-02 next：生成任务书后，下一跳变成等回执', () => {
   assert.equal(data.next?.id, 'receipt');
 });
 
-test('AUTO-03 next：缺回执时停下，不编造交付记录', () => {
+test('AUTO-03 next: stops when the receipt is missing and never invents a delivery record', () => {
   const { dir } = tempProject();
   run(['auto', 'next', '--dir', dir, '--json']);
   const result = run(['auto', 'next', '--dir', dir, '--json']);
@@ -109,11 +109,11 @@ test('AUTO-03 next：缺回执时停下，不编造交付记录', () => {
   const data = JSON.parse(result.stdout) as { action: string; performed: boolean; message: string };
   assert.equal(data.action, 'receipt');
   assert.equal(data.performed, false);
-  assert.match(data.message, /交付记录/);
+  assert.match(data.message, /delivery record|receipt/i);
   assert.equal(existsSync(join(dir, 'docs/engineering/tasks', '交付-AUTO-01.md')), false);
 });
 
-test('AUTO-04 非法任务包：JSON 错误信封，stderr 为空，退出 2', () => {
+test('AUTO-04 invalid task package: JSON error envelope, empty stderr, exit 2', () => {
   const { dir, task } = tempProject();
   const result = run(['auto', 'status', '--dir', dir, '--task', join(task, '..', 'missing.task.json'), '--json']);
   assert.equal(result.status, 2);
@@ -124,7 +124,7 @@ test('AUTO-04 非法任务包：JSON 错误信封，stderr 为空，退出 2', (
   assert.equal(data.error.code, 'input');
 });
 
-test('AUTO-05 run：连续生成任务书，遇缺回执停下', () => {
+test('AUTO-05 run: generates task books in a row and stops at the missing receipt', () => {
   const { dir } = tempProject();
   const result = run(['auto', 'run', '--dir', dir, '--json']);
   assert.equal(result.status, 0, result.stderr);

@@ -43,7 +43,7 @@ function expectParseError(text: string, pattern: RegExp): void {
   );
 }
 
-test('CL1 解析标准清单：16 维顺序、每维 ID 列表/条数与总条数', () => {
+test('CL1 parses the standard checklist: 16 dimensions in order, per-dimension ID lists/counts and the total', () => {
   const checklist = parseFixture('checklist.md');
 
   assert.equal(CHECKLIST_RELATIVE_PATH, '07-基准/基准-软件工程审计清单-v1.0.md');
@@ -77,7 +77,7 @@ test('CL1 解析标准清单：16 维顺序、每维 ID 列表/条数与总条�
   }
 });
 
-test('CL2 只认 A—P 十六节：其它章节/附录里的加粗行不计入，兼容 CRLF', () => {
+test('CL2 recognizes only the 16 A—P sections: bold lines in other sections or the appendix are ignored, CRLF compatible', () => {
   const checklist = parseChecklist(singleItemChecklist());
 
   assert.equal(checklist.dimensions.length, 16);
@@ -86,26 +86,26 @@ test('CL2 只认 A—P 十六节：其它章节/附录里的加粗行不计入�
   assert.deepEqual(checklist.dimensions[0]?.itemIds, ['A1']);
 });
 
-test('CL3 坏清单：缺维 → ChecklistParseError 且点名维度/16 维', () => {
+test('CL3 bad checklist: missing dimension → ChecklistParseError naming the dimension and 16 dimensions', () => {
   expectParseError(fixture('checklist-bad/missing-dimension.md'), /P|16/);
 });
 
-test('CL3 坏清单：重复 ID / 前缀与所在节不一致 / 空维 / 无法解析的条目行', () => {
-  expectParseError(fixture('checklist-bad/duplicate.md'), /重复/);
-  expectParseError(fixture('checklist-bad/prefix-wrong.md'), /前缀|维度|B3/);
-  expectParseError(fixture('checklist-bad/empty-dimension.md'), /P|至少|条/);
-  expectParseError(fixture('checklist-bad/malformed-item.md'), /行|解析|条目/);
+test('CL3 bad checklist: duplicate ID / prefix that does not match its section / empty dimension / unparsable item line', () => {
+  expectParseError(fixture('checklist-bad/duplicate.md'), /duplicate/);
+  expectParseError(fixture('checklist-bad/prefix-wrong.md'), /prefix|dimension|B3/);
+  expectParseError(fixture('checklist-bad/empty-dimension.md'), /at least|item/);
+  expectParseError(fixture('checklist-bad/malformed-item.md'), /line|cannot parse|item/);
 });
 
-test('CL3 坏清单：完全没有 A—P 节 → ChecklistParseError', () => {
-  expectParseError('# 空清单\n\n没有条目。\n', /16|缺少/);
+test('CL3 bad checklist: no A—P sections at all → ChecklistParseError', () => {
+  expectParseError('# 空清单\n\n没有条目。\n', /16|missing/);
 });
 
-test('CL4 纯函数：同一输入两次解析结果深相等', () => {
+test('CL4 pure function: parsing the same input twice gives deeply equal results', () => {
   assert.deepEqual(parseFixture('checklist.md'), parseFixture('checklist.md'));
 });
 
-test('CL4 每维条数独立：稀疏夹具每维恰好多一条', () => {
+test('CL4 per-dimension counts are independent: the sparse fixture has exactly one extra item per dimension', () => {
   const base = parseFixture('checklist.md');
   const sparse = parseFixture('checklist-sparse.md');
 
@@ -114,7 +114,7 @@ test('CL4 每维条数独立：稀疏夹具每维恰好多一条', () => {
     assert.ok(baseDimension);
     assert.equal(dimension.itemIds.length, baseDimension.itemIds.length + 1);
     for (const id of baseDimension.itemIds) {
-      assert.ok(dimension.itemIds.includes(id), `${dimension.id} 缺少 ${id}`);
+      assert.ok(dimension.itemIds.includes(id), `${dimension.id} is missing ${id}`);
     }
   }
   assert.equal(sparse.totalItems, 51);

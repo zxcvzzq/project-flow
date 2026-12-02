@@ -1,9 +1,9 @@
 /**
- * 「变更批次复核包」（`flow review`）的纯函数：任务事实 → Markdown / JSON 数据。
+ * Pure functions for the change-batch review pack (`flow review`): task facts to Markdown / JSON data.
  *
- * 不读文件、不跑 git、不打印、不退出、不写当前时间；同一输入逐字一致。
- * 关闸事实的 current/stale/unknown 判定沿用 `parseGateReportFact`
- * （`src/core/handoff.ts`），这里只做事实搬运与渲染，不另造一套判据。
+ * No file reads, git calls, printing, exits or current timestamps; the same input renders byte-identically.
+ * Gate facts reuse `parseGateReportFact` for current/stale/unknown;
+ * this module only carries and renders facts, it does not invent its own criteria.
  */
 
 import {
@@ -14,45 +14,45 @@ import {
 import type { Receipt, ReviewSectionFact } from './receipt.ts';
 import { findSection } from './sections.ts';
 
-/** 报告与当前代码状态的比较结论；与 handoff 的适用性同义。 */
+/** Report applicability against the current HEAD; same meaning as handoff. */
 export type ReviewGateState = 'current' | 'stale' | 'unknown';
 
-/** 聚合闸门事实；缺报告/坏报告时 ok/head/ranAt 为 null、state 为 unknown。 */
+/** Aggregated gate facts; a missing or broken report yields null ok/head/ranAt and unknown state. */
 export interface ReviewGateFact {
   state: ReviewGateState;
-  /** 报告记录的完整 HEAD；没有报告或旧报告为 null。 */
+  /** Full HEAD recorded by the report; null without a report or with a stale one. */
   head: string | null;
-  /** 报告生成时间；没有报告或旧报告为 null。 */
+  /** Report generation time; null without a report or with a stale one. */
   ranAt: string | null;
-  /** 报告结论；没有报告/无法解析为 null。 */
+  /** Report verdict; null without a report or when unparsable. */
   ok: boolean | null;
 }
 
 export interface ReviewTaskFact {
   id: string;
-  /** 任务包 title；没写为 null（不编造）。 */
+  /** Task package title; null when absent (never invented). */
   title: string | null;
-  /** 任务包路径（相对项目目录的 posix 路径）。 */
+  /** Task package path (posix, relative to the project directory). */
   taskPath: string;
-  /** 交付记录路径（相对项目目录的 posix 路径）。 */
+  /** Receipt path (posix, relative to the project directory). */
   receiptPath: string;
-  /** 回执 `## 一句话结果` 的第一条实质行；缺节/空节为 null。 */
+  /** First substantive line of `## 一句话结果`; null when the section is missing or empty. */
   oneLineResult: string | null;
-  /** 回执两节：与 check-return / handoff 共用同一份判定。 */
+  /** The two receipt sections; shared criteria with check-return / handoff. */
   selfDecisions: ReviewSectionFact;
   reviewItems: ReviewSectionFact;
-  /** 回执 `## 未验证` 节的事实（缺节/空节/显式“无”可区分）。 */
+  /** `## 未验证` section fact (missing, empty and an explicit 无 are distinct). */
   unverified: ReviewSectionFact;
 }
 
 export interface ReviewPack {
-  /** 当前 git HEAD（完整 SHA）；非 git 或读取失败为 `unknown`。 */
+  /** Current git HEAD (full SHA); `unknown` outside git or when unreadable. */
   asOf: string;
   tasks: ReviewTaskFact[];
   gate: ReviewGateFact;
 }
 
-/** 两节以外的节（一句话结果 / 未验证）取第一条实质行。 */
+/** First substantive line of a section outside the two review sections (一句话结果 / 未验证). */
 function sectionFirstLine(receipt: Receipt, keyword: string): string | null {
   const section = findSection(receipt.sections, keyword);
   if (section === undefined) return null;
@@ -60,8 +60,8 @@ function sectionFirstLine(receipt: Receipt, keyword: string): string | null {
 }
 
 /**
- * 单个任务的结果事实。`receipt` 由命令层用 `parseReceipt` 解析后传入，
- * 两节与未验证节走 `src/core/receipt.ts` 的同一批判据。
+ * Result facts for one task. The command layer parses `receipt` with `parseReceipt`;
+ * the two review sections and 未验证 all use the shared criteria in `src/core/receipt.ts`.
  */
 export function buildReviewTaskFact(input: {
   id: string;
@@ -88,73 +88,73 @@ function shortSha(sha: string): string {
 }
 
 function renderFactLines(label: string, fact: ReviewSectionFact): string[] {
-  if (fact.state === 'missing') return [`- ${label}：未提供`];
-  if (fact.noChange) return [`- ${label}：无`];
-  if (fact.items.length === 0) return [`- ${label}：（空）`];
-  return [`- ${label}：`, ...fact.items.map((item) => `  - ${item}`)];
+  if (fact.state === 'missing') return [`- ${label}: not provided`];
+  if (fact.noChange) return [`- ${label}: none`];
+  if (fact.items.length === 0) return [`- ${label}: (empty)`];
+  return [`- ${label}:`, ...fact.items.map((item) => `  - ${item}`)];
 }
 
 function gateResultText(gate: ReviewGateFact): string {
-  if (gate.ok === null) return '无记录';
+  if (gate.ok === null) return 'no record';
   return gate.ok ? 'passed' : 'failed';
 }
 
 function gateStateText(state: ReviewGateState): string {
   switch (state) {
     case 'current':
-      return '当前';
+      return 'current';
     case 'stale':
-      return '过期';
+      return 'stale';
     default:
-      return '无法判断';
+      return 'cannot determine';
   }
 }
 
 /**
- * 渲染人读的复核包 Markdown：批次信息 → 逐任务事实 → 闸门事实 → 建议下一步（留空）。
+ * Render the human-readable review pack: batch info -> per-task facts -> gate facts -> suggested next step.
  *
- * 不写“通过/不通过”的判断，也不写当前时间；`as_of` 只陈述 HEAD 或 unknown，
- * gate 只陈述报告事实与对当前 HEAD 的适用性。
+ * No pass/fail verdicts and no current timestamp; `as_of` states HEAD or unknown,
+ * and gate only states report facts and their applicability to the current HEAD.
  */
 export function renderReviewMarkdown(pack: ReviewPack): string {
   const asOfText = pack.asOf === 'unknown' ? 'unknown' : shortSha(pack.asOf);
   const lines: string[] = [
-    '# 变更批次复核包',
+    '# Change batch review pack',
     '',
-    '## 批次信息',
+    '## Batch info',
     '',
-    `- as_of：${asOfText}`,
-    `- 任务数：${pack.tasks.length}`,
-    '- 任务列表：',
+    `- as_of: ${asOfText}`,
+    `- Tasks: ${pack.tasks.length}`,
+    '- Task list:',
     ...pack.tasks.map(
-      (task) => `  - ${task.id}：${task.title === null ? '（任务包未写 title）' : task.title}`,
+      (task) => `  - ${task.id}: ${task.title === null ? '(task package has no title)' : task.title}`,
     ),
     '',
   ];
 
   for (const task of pack.tasks) {
     lines.push(
-      `## 任务：${task.id}${task.title === null ? '' : ` ${task.title}`}`,
+      `## Task: ${task.id}${task.title === null ? '' : ` ${task.title}`}`,
       '',
-      `- 任务包：${task.taskPath}`,
-      `- 交付记录：${task.receiptPath}`,
-      `- 一句话结果：${task.oneLineResult ?? '未提供'}`,
-      ...renderFactLines('自决记录', task.selfDecisions),
-      ...renderFactLines('需要人工复核', task.reviewItems),
-      ...renderFactLines('未验证', task.unverified),
+      `- Task package: ${task.taskPath}`,
+      `- Receipt: ${task.receiptPath}`,
+      `- One-line result: ${task.oneLineResult ?? 'not provided'}`,
+      ...renderFactLines('Self-decisions', task.selfDecisions),
+      ...renderFactLines('Needs human review', task.reviewItems),
+      ...renderFactLines('Unverified', task.unverified),
       '',
     );
   }
 
   lines.push(
-    '## 闸门事实',
+    '## Gate facts',
     '',
-    `- 结果：${gateResultText(pack.gate)}`,
-    `- 报告 HEAD：${pack.gate.head === null ? '未记录' : shortSha(pack.gate.head)}`,
-    `- 生成时间：${pack.gate.ranAt ?? '未记录'}`,
-    `- 对当前 HEAD：${gateStateText(pack.gate.state)}`,
+    `- Result: ${gateResultText(pack.gate)}`,
+    `- Report HEAD: ${pack.gate.head === null ? 'not recorded' : shortSha(pack.gate.head)}`,
+    `- Generated at: ${pack.gate.ranAt ?? 'not recorded'}`,
+    `- Against current HEAD: ${gateStateText(pack.gate.state)}`,
     '',
-    '## 建议下一步（待人工判断）',
+    '## Suggested next step (human judgement)',
   );
 
   return `${lines.join('\n')}\n`;

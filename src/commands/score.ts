@@ -1,10 +1,12 @@
 /**
- * `score` 命令层：只做文件 IO 与编排；标准/清单解析与计算在 `src/core/`。
+ * `score` command layer: file IO and orchestration only; standard/checklist
+ * parsing and computation live in `src/core/`.
  *
- * 错误映射：
- * - 用法/读取/标准解析/清单解析失败 → `ScoreInputError`（CLI 转 exit 2）；
- * - 证据 JSON 非法（含坏 JSON、条目/维度/gate 不合约）→ `EvidenceError`（CLI 转 exit 1）。
- * 不写文件、不打印堆栈、不回落默认权重。
+ * Error mapping:
+ * - Usage/read/standard-parse/checklist-parse failures -> `ScoreInputError` (CLI exits 2).
+ * - Invalid evidence JSON (bad JSON, item/dimension/gate contract violations) ->
+ *   `EvidenceError` (CLI exits 1).
+ * Writes no files, prints no stack traces, and never falls back to default weights.
  */
 
 import { createHash } from 'node:crypto';
@@ -39,29 +41,29 @@ export class ScoreInputError extends Error {
 }
 
 export interface ScoreOptions {
-  /** `--evidence` 证据 JSON。 */
+  /** `--evidence` evidence JSON. */
   evidencePath: string;
-  /** `--standard`；缺省时从 cwd 的 `.flow.json` 定位启动包标准。 */
+  /** `--standard`; when omitted, locate the kit standard via `.flow.json` in cwd. */
   standardPath?: string;
-  /** `--checklist`；缺省时从 cwd 的 `.flow.json` 定位启动包审计清单。 */
+  /** `--checklist`; when omitted, locate the kit checklist via `.flow.json` in cwd. */
   checklistPath?: string;
-  /** 解析相对路径与 `.flow.json` 的根，由 CLI 传当前目录。 */
+  /** Root for relative paths and `.flow.json`; the CLI passes the current directory. */
   cwd: string;
 }
 
 export interface ScoreResult {
   report: ScoreReport;
-  /** 维度名（如 G → 安全），只用于人类可读表，不进入 `--json`。 */
+  /** Dimension names (e.g. G -> Security); used only by the human-readable table, not `--json`. */
   dimensionNames: Record<string, string>;
 }
 
-const EVIDENCE_HINT = '用 --evidence 指向存在的证据 JSON；确认路径拼写。';
-const STANDARD_HINT = `用 --standard 显式指定标准 Markdown，或检查 .flow.json 的 kit.path 下是否存在 ${STANDARD_RELATIVE_PATH}。`;
-const CHECKLIST_HINT = `用 --checklist 显式指定审计清单 Markdown，或检查 .flow.json 的 kit.path 下是否存在 ${CHECKLIST_RELATIVE_PATH}。`;
+const EVIDENCE_HINT = 'Point --evidence at an existing evidence JSON file; check the path spelling.';
+const STANDARD_HINT = `Pass --standard to name the standard Markdown explicitly, or check that kit.path in .flow.json contains ${STANDARD_RELATIVE_PATH}.`;
+const CHECKLIST_HINT = `Pass --checklist to name the checklist Markdown explicitly, or check that kit.path in .flow.json contains ${CHECKLIST_RELATIVE_PATH}.`;
 const PARSE_HINT =
-  '按标准 Markdown 修正：首个一级标题含 vX.Y、### 1.3 权重表含 A—P 16 维且和为 100、### 1.4 等级表连续覆盖 0—100（跳过表头“总分（未取整）”，不空洞/不重叠，最高段含 100）、正文含“总分封顶 67.9”。';
+  'Fix the standard Markdown: the first level-1 heading must contain vX.Y; the ### 1.3 weight table must list all 16 dimensions A—P and sum to 100; the ### 1.4 grade table must cover 0—100 continuously (skip the "总分（未取整）" header row; no gaps or overlaps; the highest range includes 100); the body must contain "总分封顶 67.9".';
 const CHECKLIST_PARSE_HINT =
-  '按审计清单 Markdown 修正：只认 ## A. — ## P. 共 16 节，每节至少一条 `- **<维度><数字> …` 条目；ID 全局不重复，且前缀必须与所在节一致。';
+  'Fix the checklist Markdown: only the 16 sections ## A. — ## P. are recognized, each with at least one `- **<dimension><number> …` item; IDs must be globally unique and the prefix must match the section.';
 
 function resolveFrom(cwd: string, filePath: string): string {
   return isAbsolute(filePath) ? filePath : resolve(cwd, filePath);
@@ -71,7 +73,7 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** 报告绑定的原文哈希：sha256 全量十六进制（64 位小写）。 */
+/** Hash of the source text the report binds to: full sha256 hex (64 lowercase chars). */
 function sha256Text(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }
@@ -83,30 +85,30 @@ function readRequiredFile(absolutePath: string, label: string, hint: string): st
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
-      throw new ScoreInputError(`${label}不存在。`, hint, absolutePath);
+      throw new ScoreInputError(`${label} was not found.`, hint, absolutePath);
     }
     throw new ScoreInputError(
-      `${label}无法读取${code === undefined ? '' : `（${code}）`}。`,
+      `${label} cannot be read${code === undefined ? '' : ` (${code})`}.`,
       hint,
       absolutePath,
     );
   }
   if (!stats.isFile()) {
-    throw new ScoreInputError(`${label}不是普通文件。`, hint, absolutePath);
+    throw new ScoreInputError(`${label} is not a regular file.`, hint, absolutePath);
   }
   try {
     return readFileSync(absolutePath, 'utf8');
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new ScoreInputError(
-      `${label}读取失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认文件权限后重试；本次未修改任何文件。',
+      `Failed to read ${label}${code === undefined ? '' : ` (${code})`}.`,
+      'Check file permissions and retry; no files were modified.',
       absolutePath,
     );
   }
 }
 
-/** 默认标准：`.flow.json` 的 `kit.path` + `07-基准/基准-软件工程质量标准-v1.0.md`。 */
+/** Default standard: `kit.path` from `.flow.json` plus `07-基准/基准-软件工程质量标准-v1.0.md`. */
 function defaultStandardPath(cwd: string): string {
   let config;
   try {
@@ -114,8 +116,8 @@ function defaultStandardPath(cwd: string): string {
   } catch (error) {
     if (error instanceof ConfigError) {
       throw new ScoreInputError(
-        `无法读取 .flow.json，不能定位默认标准（${error.message}）。`,
-        '用 --standard 显式指定标准文件，或修正 .flow.json 后重试。',
+        `Cannot read .flow.json to locate the default standard (${error.message}).`,
+        'Pass --standard to name the standard file, or fix .flow.json and retry.',
         error.path,
       );
     }
@@ -125,7 +127,7 @@ function defaultStandardPath(cwd: string): string {
   return join(kitDir, STANDARD_RELATIVE_PATH);
 }
 
-/** 默认清单：`.flow.json` 的 `kit.path` + `07-基准/基准-软件工程审计清单-v1.0.md`。 */
+/** Default checklist: `kit.path` from `.flow.json` plus `07-基准/基准-软件工程审计清单-v1.0.md`. */
 function defaultChecklistPath(cwd: string): string {
   let config;
   try {
@@ -133,8 +135,8 @@ function defaultChecklistPath(cwd: string): string {
   } catch (error) {
     if (error instanceof ConfigError) {
       throw new ScoreInputError(
-        `无法读取 .flow.json，不能定位默认清单（${error.message}）。`,
-        '用 --checklist 显式指定审计清单，或修正 .flow.json 后重试。',
+        `Cannot read .flow.json to locate the default checklist (${error.message}).`,
+        'Pass --checklist to name the checklist, or fix .flow.json and retry.',
         error.path,
       );
     }
@@ -145,14 +147,17 @@ function defaultChecklistPath(cwd: string): string {
 }
 
 function wrapEvidenceError(error: EvidenceError, evidencePath: string): EvidenceError {
-  return new EvidenceError(`${evidencePath}：${error.message}`, error.path);
+  return new EvidenceError(`${evidencePath}: ${error.message}`, error.path);
 }
 
 /**
- * 读证据与标准、解析、计算，返回报告与人类可读表要用的维度名。
+ * Read the evidence, standard and checklist, parse them, compute the report, and
+ * return the dimension names used by the human-readable table.
  *
- * 先读三个文件（任一读不到 → exit 2），再解析标准/清单（失败 → exit 2），最后校验证据
- * （失败 → exit 1）并计算。证据文件本身不会被修改；标准/清单原文的 sha256 随报告返回。
+ * Read all three files first (any failure -> exit 2), then parse the standard and
+ * checklist (failure -> exit 2), then validate the evidence (failure -> exit 1)
+ * and compute. The evidence file is never modified; the report carries the sha256
+ * of the standard/checklist source text.
  */
 export function score(options: ScoreOptions): ScoreResult {
   const evidencePath = resolveFrom(options.cwd, options.evidencePath);
@@ -165,10 +170,10 @@ export function score(options: ScoreOptions): ScoreResult {
       ? resolveFrom(options.cwd, options.checklistPath)
       : defaultChecklistPath(options.cwd);
 
-  const evidenceText = readRequiredFile(evidencePath, '证据文件', EVIDENCE_HINT);
-  const standardText = readRequiredFile(standardPath, '标准文件', STANDARD_HINT);
-  const checklistText = readRequiredFile(checklistPath, '审计清单文件', CHECKLIST_HINT);
-  // 哈希绑定的是命令层实际读到的原文（含原始换行），不是解析后的结构。
+  const evidenceText = readRequiredFile(evidencePath, 'Evidence file', EVIDENCE_HINT);
+  const standardText = readRequiredFile(standardPath, 'Standard file', STANDARD_HINT);
+  const checklistText = readRequiredFile(checklistPath, 'Checklist file', CHECKLIST_HINT);
+  // Hashes bind the source text the command layer actually read (including original newlines), not the parsed structure.
   const standardHash = sha256Text(standardText);
   const checklistHash = sha256Text(checklistText);
 
@@ -177,7 +182,7 @@ export function score(options: ScoreOptions): ScoreResult {
     standard = parseStandard(standardText);
   } catch (error) {
     if (error instanceof StandardParseError) {
-      throw new ScoreInputError(`标准解析失败：${error.message}`, PARSE_HINT, standardPath);
+      throw new ScoreInputError(`Failed to parse the standard: ${error.message}`, PARSE_HINT, standardPath);
     }
     throw error;
   }
@@ -188,7 +193,7 @@ export function score(options: ScoreOptions): ScoreResult {
   } catch (error) {
     if (error instanceof ChecklistParseError) {
       throw new ScoreInputError(
-        `清单解析失败：${error.message}`,
+        `Failed to parse the checklist: ${error.message}`,
         CHECKLIST_PARSE_HINT,
         checklistPath,
       );
@@ -200,7 +205,7 @@ export function score(options: ScoreOptions): ScoreResult {
   try {
     parsed = JSON.parse(evidenceText);
   } catch (error) {
-    throw new EvidenceError(`证据文件不是合法 JSON：${errorMessage(error)}`, evidencePath);
+    throw new EvidenceError(`Evidence file is not valid JSON: ${errorMessage(error)}`, evidencePath);
   }
 
   let evidence: ParsedEvidence;
@@ -229,13 +234,13 @@ function format1(value: number): string {
   return value.toFixed(1);
 }
 
-/** 人类可读输出：16 行表 + 总分/等级/封顶/gate/覆盖率/证据缺失/哈希/暂定/未验证/警告。 */
+/** Human-readable output: a 16-row table plus total/grade/cap/gates/coverage/missing evidence/hashes/provisional/unverified/warnings. */
 export function renderScore(
   report: ScoreReport,
   dimensionNames: Record<string, string>,
 ): string[] {
   const lines: string[] = [
-    '| 维度 | 权重 | 条目 | N/A | 实得 | 维度分 | 加权分 | 状态 |',
+    '| Dimension | Weight | Items | N/A | Gained | Score | Weighted | Status |',
     '|---|---|---|---|---|---|---|---|',
   ];
 
@@ -250,20 +255,20 @@ export function renderScore(
   }
 
   lines.push('');
-  lines.push(`总分：${format1(report.total)}`);
-  lines.push(`等级：${report.grade}`);
+  lines.push(`Total: ${format1(report.total)}`);
+  lines.push(`Grade: ${report.grade}`);
 
   if (report.hitGates.length === 0) {
-    lines.push(`封顶：未命中（封顶值 ${report.capValue}）`);
-    lines.push('命中 gate：无');
+    lines.push(`Cap: not hit (cap value ${report.capValue})`);
+    lines.push('Gates hit: none');
   } else {
-    const gates = report.hitGates.join('、');
+    const gates = report.hitGates.join(', ');
     lines.push(
       report.capped
-        ? `封顶：命中 ${gates}，总分封顶 ${report.capValue}`
-        : `封顶：命中 ${gates}，封顶值 ${report.capValue}（总分未超过封顶）`,
+        ? `Cap: ${gates} hit, total capped at ${report.capValue}`
+        : `Cap: ${gates} hit, cap value ${report.capValue} (total did not exceed the cap)`,
     );
-    lines.push(`命中 gate：${gates}`);
+    lines.push(`Gates hit: ${gates}`);
   }
 
   const applicable = report.dimensions.reduce(
@@ -272,45 +277,45 @@ export function renderScore(
     0,
   );
   const missing = report.dimensions.reduce((sum, dimension) => sum + dimension.missing, 0);
-  // 已验证 = 适用条目 − 缺条目 − 显式未验证 − 有分数无证据指针；与 core 的 coverage 同源。
+  // Verified = applicable items - missing - explicitly unverified - scored without an evidence pointer; same source as core coverage.
   const verified =
     applicable - missing - report.unverified.length - report.evidenceMissing;
-  lines.push(`覆盖率：${format1(report.coverage * 100)}%（${verified}/${applicable}）`);
-  lines.push(`缺条目：${missing}`);
+  lines.push(`Coverage: ${format1(report.coverage * 100)}% (${verified}/${applicable})`);
+  lines.push(`Missing items: ${missing}`);
   lines.push(
     report.evidenceMissing === 0
-      ? '证据缺失：无'
-      : `证据缺失：${report.evidenceMissing} 条（有分数但无证据指针）`,
+      ? 'Evidence missing: none'
+      : `Evidence missing: ${report.evidenceMissing} items (scored without an evidence pointer)`,
   );
-  lines.push(`标准哈希：${report.standardHash.slice(0, 12)}`);
-  lines.push(`清单哈希：${report.checklistHash.slice(0, 12)}`);
+  lines.push(`Standard hash: ${report.standardHash.slice(0, 12)}`);
+  lines.push(`Checklist hash: ${report.checklistHash.slice(0, 12)}`);
   lines.push(
     report.provisional
       ? report.evidenceMissing > 0
-        ? `暂定：是（缺条目 ${missing} 条、显式未验证 ${report.unverified.length} 条、证据缺失 ${report.evidenceMissing} 条，结论仅供参考）`
+        ? `Provisional: yes (${missing} missing items, ${report.unverified.length} explicitly unverified, ${report.evidenceMissing} missing evidence pointers; treat the result as provisional)`
         : missing > 0
-          ? `暂定：是（缺条目 ${missing} 条、显式未验证 ${report.unverified.length} 条，结论仅供参考）`
-          : `暂定：是（未验证 ${report.unverified.length} 条，结论仅供参考）`
-      : '暂定：否',
+          ? `Provisional: yes (${missing} missing items, ${report.unverified.length} explicitly unverified; treat the result as provisional)`
+          : `Provisional: yes (${report.unverified.length} unverified items; treat the result as provisional)`
+      : 'Provisional: no',
   );
   if (report.unverified.length === 0) {
-    lines.push('未验证：无');
+    lines.push('Unverified: none');
   } else {
     for (const item of report.unverified) {
       const name = dimensionNames[item.dimension];
       const label =
         name === undefined || name === '' ? item.dimension : `${item.dimension} ${name}`;
       lines.push(
-        `未验证：${item.id}（${label}）：${item.reason}` +
-          (item.next === undefined ? '' : `；补证：${item.next}`),
+        `Unverified: ${item.id} (${label}): ${item.reason}` +
+          (item.next === undefined ? '' : `; next evidence: ${item.next}`),
       );
     }
   }
 
   if (report.warnings.length === 0) {
-    lines.push('警告：无');
+    lines.push('Warnings: none');
   } else {
-    for (const warning of report.warnings) lines.push(`警告：${warning}`);
+    for (const warning of report.warnings) lines.push(`Warning: ${warning}`);
   }
   return lines;
 }

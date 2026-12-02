@@ -1,8 +1,8 @@
 /**
- * DOCSYS-01：文档系统最小版（doc init + doc check）。
+ * DOCSYS-01: minimal doc system (doc init + doc check).
  *
- * 先写会红的反例（缺字段/坏链接/空清单/越界），再实现；覆盖 D1—D7。
- * 全部真子进程调用 CLI；只写系统临时目录；狗粮用例只读本仓库。
+ * Failing cases first (missing fields, broken links, empty list, escaping paths), then the implementation; covers D1-D7.
+ * Every case runs the real CLI in a subprocess; writes only to the system temp directory; dogfood cases only read this repository.
  */
 
 import { test } from 'node:test';
@@ -38,13 +38,13 @@ function tempProject(): string {
 }
 
 const VALID_META: Record<string, string> = {
-  title: '示例文档',
+  title: 'sample document',
   doc_type: 'design',
   maintenance_mode: 'manual',
   status: 'active',
-  owner: '维护者',
-  audience: '开发者',
-  source_of_truth: '本文件',
+  owner: 'maintainer',
+  audience: 'developer',
+  source_of_truth: 'this file',
   last_verified: '2026-11-01',
   verified_against: 'not-version-bound',
 };
@@ -101,8 +101,8 @@ function check(project: string, ...extra: string[]): RunResult {
 
 function parseStdoutJson(result: RunResult): Record<string, unknown> {
   const trimmed = result.stdout.trim();
-  assert.notEqual(trimmed, '', 'stdout 不应为空');
-  assert.equal(trimmed.split('\n').length, 1, 'stdout 必须只有一个 JSON 对象');
+  assert.notEqual(trimmed, '', 'stdout must not be empty');
+  assert.equal(trimmed.split('\n').length, 1, 'stdout must hold exactly one JSON object');
   return JSON.parse(trimmed) as Record<string, unknown>;
 }
 
@@ -114,7 +114,7 @@ interface JsonError {
 
 function assertErrorEnvelope(result: RunResult, code: string, exitCode: number): JsonError {
   assert.equal(result.status, exitCode);
-  assert.equal(result.stderr, '', 'JSON 错误时 stderr 必须为空');
+  assert.equal(result.stderr, '', 'stderr must be empty for a JSON error');
   const data = result.stdout.trim().length === 0
     ? null
     : (JSON.parse(result.stdout) as JsonError);
@@ -128,10 +128,10 @@ function assertErrorEnvelope(result: RunResult, code: string, exitCode: number):
 }
 
 // ---------------------------------------------------------------------------
-// 核心：配置解析
+// Core: config parsing
 // ---------------------------------------------------------------------------
 
-test('核心 D1：合法配置解析 managed_docs 与 allow_empty', () => {
+test('Core D1: a valid config parses managed_docs and allow_empty', () => {
   const result = parseDocSystemConfig(JSON.stringify(baseConfig(['README.md', 'design/a.md'])));
   assert.equal(result.ok, true);
   if (!result.ok) return;
@@ -140,18 +140,18 @@ test('核心 D1：合法配置解析 managed_docs 与 allow_empty', () => {
   assert.equal(result.config.formatVersion, 1);
 });
 
-test('核心 D1：非法 JSON / 顶层非对象 / 字段类型错都拒绝', () => {
+test('Core D1: rejects invalid JSON, a non-object top level and wrong field types', () => {
   const cases: Array<[string, string]> = [
-    ['非法 JSON', '{'],
-    ['顶层数组', '[]'],
-    ['format_version 缺失', JSON.stringify({ project: 'x', managed_docs: ['a.md'] })],
-    ['format_version 非法', JSON.stringify(baseConfig(['a.md'], { format_version: 2 }))],
-    ['project 缺失', JSON.stringify({ format_version: 1, managed_docs: ['a.md'] })],
-    ['project 非字符串', JSON.stringify(baseConfig(['a.md'], { project: 1 }))],
-    ['allow_empty 非布尔', JSON.stringify(baseConfig(['a.md'], { allow_empty_managed_docs: 'true' }))],
-    ['managed_docs 非数组', JSON.stringify(baseConfig([] as string[], { managed_docs: 'a.md' }))],
-    ['managed_docs 含非字符串', JSON.stringify(baseConfig([] as string[], { managed_docs: ['a.md', 2] }))],
-    ['managed_docs 含空串', JSON.stringify(baseConfig(['']))],
+    ['invalid JSON', '{'],
+    ['top-level array', '[]'],
+    ['format_version missing', JSON.stringify({ project: 'x', managed_docs: ['a.md'] })],
+    ['format_version invalid', JSON.stringify(baseConfig(['a.md'], { format_version: 2 }))],
+    ['project missing', JSON.stringify({ format_version: 1, managed_docs: ['a.md'] })],
+    ['project is not a string', JSON.stringify(baseConfig(['a.md'], { project: 1 }))],
+    ['allow_empty is not a boolean', JSON.stringify(baseConfig(['a.md'], { allow_empty_managed_docs: 'true' }))],
+    ['managed_docs is not an array', JSON.stringify(baseConfig([] as string[], { managed_docs: 'a.md' }))],
+    ['managed_docs contains a non-string', JSON.stringify(baseConfig([] as string[], { managed_docs: ['a.md', 2] }))],
+    ['managed_docs contains an empty string', JSON.stringify(baseConfig(['']))],
   ];
   for (const [name, text] of cases) {
     const result = parseDocSystemConfig(text);
@@ -161,7 +161,7 @@ test('核心 D1：非法 JSON / 顶层非对象 / 字段类型错都拒绝', () 
   }
 });
 
-test('核心 D1：空清单默认拒绝，显式 allow 才接受', () => {
+test('Core D1: an empty list is rejected unless allow is explicit', () => {
   const rejected = parseDocSystemConfig(JSON.stringify(baseConfig([])));
   assert.equal(rejected.ok, false);
   if (!rejected.ok) assert.match(rejected.message, /allow_empty_managed_docs/);
@@ -173,53 +173,53 @@ test('核心 D1：空清单默认拒绝，显式 allow 才接受', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 核心：front matter 与元数据
+// Core: front matter and metadata
 // ---------------------------------------------------------------------------
 
-test('核心 D3：front matter 缺失/未闭合/坏行都报错', () => {
-  const missing = parseDocFrontMatter('# 只有正文\n');
+test('Core D3: missing, unclosed and malformed front matter all fail', () => {
+  const missing = parseDocFrontMatter('# body only\n');
   assert.equal(missing.ok, false);
   if (!missing.ok) assert.match(missing.message, /front matter/);
 
   const unterminated = parseDocFrontMatter('---\ntitle: x\n');
   assert.equal(unterminated.ok, false);
 
-  const badLine = parseDocFrontMatter('---\ntitle: x\n不是键值\n---\n');
+  const badLine = parseDocFrontMatter('---\ntitle: x\nnot a key-value\n---\n');
   assert.equal(badLine.ok, false);
 
   const duplicate = parseDocFrontMatter('---\ntitle: x\ntitle: y\n---\n');
   assert.equal(duplicate.ok, false);
 });
 
-test('核心 D3：合法 front matter 去掉分隔行、支持引号', () => {
-  const parsed = parseDocFrontMatter('---\ntitle: "带引号"\nowner: \'甲\'\n---\n正文\n');
+test('Core D3: valid front matter drops the delimiters and supports quotes', () => {
+  const parsed = parseDocFrontMatter('---\ntitle: "quoted"\nowner: \'jia\'\n---\nbody\n');
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
-  assert.equal(parsed.frontMatter.fields.title, '带引号');
-  assert.equal(parsed.frontMatter.fields.owner, '甲');
-  assert.match(parsed.frontMatter.body, /正文/);
+  assert.equal(parsed.frontMatter.fields.title, 'quoted');
+  assert.equal(parsed.frontMatter.fields.owner, 'jia');
+  assert.match(parsed.frontMatter.body, /body/);
 });
 
-test('核心 D3：9 个必需字段缺失/空都报错', () => {
+test('Core D3: each of the 9 required fields fails when missing or empty', () => {
   for (const field of Object.keys(VALID_META)) {
     const missing = { ...VALID_META } as Record<string, string | undefined>;
     delete missing[field];
     const issues = validateDocMetadata(missing as Record<string, string>);
     assert.ok(
       issues.some((issue) => issue.includes(field)),
-      `缺 ${field} 应报错`,
+      `missing ${field} must be reported`,
     );
 
     const empty = { ...VALID_META, [field]: '' };
     const emptyIssues = validateDocMetadata(empty);
     assert.ok(
       emptyIssues.some((issue) => issue.includes(field)),
-      `空 ${field} 应报错`,
+      `empty ${field} must be reported`,
     );
   }
 });
 
-test('核心 D3：枚举与日期校验', () => {
+test('Core D3: enum and date validation', () => {
   const invalidType = validateDocMetadata({ ...VALID_META, doc_type: 'proposal' });
   assert.ok(invalidType.some((issue) => issue.includes('doc_type')));
 
@@ -233,7 +233,7 @@ test('核心 D3：枚举与日期校验', () => {
   assert.ok(invalidDate.some((issue) => issue.includes('last_verified')));
 });
 
-test('核心 D3：active current-state/contract 不得用占位 verified_against', () => {
+test('Core D3: active current-state/contract must not use a placeholder verified_against', () => {
   for (const placeholder of ['not-version-bound', 'unknown', 'pending', 'tbd', 'TBD']) {
     const issues = validateDocMetadata({
       ...VALID_META,
@@ -243,7 +243,7 @@ test('核心 D3：active current-state/contract 不得用占位 verified_against
     });
     assert.ok(
       issues.some((issue) => issue.includes('verified_against')),
-      `active current-state 的 ${placeholder} 应报错`,
+      `active current-state with ${placeholder} must be reported`,
     );
 
     const contract = validateDocMetadata({
@@ -275,7 +275,7 @@ test('核心 D3：active current-state/contract 不得用占位 verified_against
   assert.deepEqual(activeBound, []);
 });
 
-test('核心 D3：deprecated 必须有 replaced_by', () => {
+test('Core D3: deprecated documents must set replaced_by', () => {
   const issues = validateDocMetadata({ ...VALID_META, status: 'deprecated' });
   assert.ok(issues.some((issue) => issue.includes('replaced_by')));
 
@@ -288,10 +288,10 @@ test('核心 D3：deprecated 必须有 replaced_by', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 核心：链接提取
+// Core: link extraction
 // ---------------------------------------------------------------------------
 
-test('核心 D4：只取本地链接，忽略外部与代码块/行内代码', () => {
+test('Core D4: only local links are collected; external ones and code blocks/inline code are ignored', () => {
   const body = [
     '[a](a.md)',
     '[b](https://example.com)',
@@ -304,7 +304,7 @@ test('核心 D4：只取本地链接，忽略外部与代码块/行内代码', (
     '[also-bad](nope2.md)',
     '```',
     '![img](img.png)',
-    '[title](c.md "标题")',
+    '[title](c.md "title")',
     '[frag](d.md#sec)',
   ].join('\n');
   const links = findLocalLinks(body);
@@ -319,10 +319,10 @@ test('核心 D4：只取本地链接，忽略外部与代码块/行内代码', (
 });
 
 // ---------------------------------------------------------------------------
-// D1：配置缺失/非法/空清单/路径越界
+// D1: config missing, invalid, empty list and escaping paths
 // ---------------------------------------------------------------------------
 
-test('D1：配置缺失 exit 2 并提示 flow doc init（人类 + JSON）', () => {
+test('D1: a missing config exits 2 and points at flow doc init (human + JSON)', () => {
   const project = tempProject();
 
   const human = check(project);
@@ -336,7 +336,7 @@ test('D1：配置缺失 exit 2 并提示 flow doc init（人类 + JSON）', () =
   assert.match(envelope.error.path ?? '', /\.doc-system\.json/);
 });
 
-test('D1：非法 JSON / 类型错误 / 非字符串数组 exit 2', () => {
+test('D1: invalid JSON, wrong types and non-string arrays exit 2', () => {
   const project = tempProject();
   writeConfig(project, { format_version: 1 });
   assert.equal(check(project).status, 2);
@@ -354,7 +354,7 @@ test('D1：非法 JSON / 类型错误 / 非字符串数组 exit 2', () => {
   assert.equal(check(project).status, 2);
 });
 
-test('D1：空清单未显式 allow exit 2；显式 allow 时 checked 0', () => {
+test('D1: an empty list without explicit allow exits 2; with allow the check reports checked=0', () => {
   const project = tempProject();
   writeConfig(project, baseConfig([]));
 
@@ -366,10 +366,10 @@ test('D1：空清单未显式 allow exit 2；显式 allow 时 checked 0', () => 
   const allowed = check(project);
   assert.equal(allowed.status, 0);
   assert.match(allowed.stdout, /checked=0/);
-  assert.match(allowed.stdout, /纳管清单为空/);
+  assert.match(allowed.stdout, /Managed document list is empty/);
 });
 
-test('D1：越界/缺失/非 .md 是 error（exit 1），不是输入错误', () => {
+test('D1: escaping, missing and non-.md entries are check errors (exit 1), not input errors', () => {
   const project = tempProject();
   writeFile(project, 'outside.md');
   writeDoc(project, 'ok.md');
@@ -385,25 +385,25 @@ test('D1：越界/缺失/非 .md 是 error（exit 1），不是输入错误', ()
   assert.match(messages, /checked=1 errors=3/);
 });
 
-test('D1：--dir 指向不存在目录 exit 2', () => {
+test('D1: --dir pointing at a missing directory exits 2', () => {
   const missing = join(tempProject(), 'nope');
   const result = check(missing);
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /项目目录不存在/);
+  assert.match(result.stderr, /Project directory does not exist/);
 });
 
 // ---------------------------------------------------------------------------
-// D2：doc init
+// D2: doc init
 // ---------------------------------------------------------------------------
 
-test('D2：init 新建两个 README、design 目录与配置，managed 只含两个 README', () => {
+test('D2: init creates two READMEs, the design directory and the config; managed lists only the two READMEs', () => {
   const project = tempProject();
   const result = run(['doc', 'init', `--dir=${project}`]);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /新建\s+docs\/README\.md/);
-  assert.match(result.stdout, /新建\s+docs\/summaries\/README\.md/);
-  assert.match(result.stdout, /新建\s+docs\/design\//);
-  assert.match(result.stdout, /新建\s+docs\/\.doc-system\.json/);
+  assert.match(result.stdout, /created\s+docs\/README\.md/);
+  assert.match(result.stdout, /created\s+docs\/summaries\/README\.md/);
+  assert.match(result.stdout, /created\s+docs\/design\//);
+  assert.match(result.stdout, /created\s+docs\/\.doc-system\.json/);
 
   assert.ok(existsSync(join(project, 'docs', 'README.md')));
   assert.ok(existsSync(join(project, 'docs', 'summaries', 'README.md')));
@@ -417,21 +417,21 @@ test('D2：init 新建两个 README、design 目录与配置，managed 只含两
   assert.deepEqual(config.managed_docs, ['README.md', 'summaries/README.md']);
   assert.equal(config.allow_empty_managed_docs, false);
 
-  // init 的产物自身必须通过 check（否则新项目一 init 就红）。
+  // The init output itself must pass check; otherwise a fresh project starts red.
   const checked = check(project);
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   assert.match(checked.stdout, /checked=2 errors=0/);
 });
 
-test('D2：init 幂等：已存在文件跳过、不覆盖、不自动纳管已有 DESIGN', () => {
+test('D2: init is idempotent: existing files are skipped, not overwritten, and an existing DESIGN is not managed automatically', () => {
   const project = tempProject();
   writeDoc(project, 'DESIGN.md', { doc_type: 'design' });
-  const readme = writeFile(project, 'docs/README.md', '# 手写入口\n');
+  const readme = writeFile(project, 'docs/README.md', '# hand-written entry\n');
   const first = run(['doc', 'init', `--dir=${project}`]);
   assert.equal(first.status, 0, first.stderr);
-  assert.match(first.stdout, /跳过\s+docs\/README\.md/);
-  assert.match(first.stdout, /新建\s+docs\/summaries\/README\.md/);
-  assert.equal(readFileSync(readme, 'utf8'), '# 手写入口\n', 'init 不得覆盖已存在的 README');
+  assert.match(first.stdout, /skipped\s+docs\/README\.md/);
+  assert.match(first.stdout, /created\s+docs\/summaries\/README\.md/);
+  assert.equal(readFileSync(readme, 'utf8'), '# hand-written entry\n', 'init must not overwrite an existing README');
 
   const configText = readFileSync(join(project, 'docs', '.doc-system.json'), 'utf8');
   const config = JSON.parse(configText) as { managed_docs: string[] };
@@ -441,14 +441,14 @@ test('D2：init 幂等：已存在文件跳过、不覆盖、不自动纳管已�
   const before = readFileSync(join(project, 'docs', 'summaries', 'README.md'), 'utf8');
   const second = run(['doc', 'init', `--dir=${project}`]);
   assert.equal(second.status, 0, second.stderr);
-  assert.doesNotMatch(second.stdout, /新建\s+docs\//);
-  assert.match(second.stdout, /跳过\s+docs\/README\.md/);
-  assert.match(second.stdout, /跳过\s+docs\/\.doc-system\.json/);
+  assert.doesNotMatch(second.stdout, /created\s+docs\//);
+  assert.match(second.stdout, /skipped\s+docs\/README\.md/);
+  assert.match(second.stdout, /skipped\s+docs\/\.doc-system\.json/);
   assert.equal(readFileSync(join(project, 'docs', 'summaries', 'README.md'), 'utf8'), before);
   assert.equal(readFileSync(join(project, 'docs', '.doc-system.json'), 'utf8'), configText);
 });
 
-test('D2：init --json 返回 created/skipped，且不打印人类文案', () => {
+test('D2: init --json returns created/skipped and prints no human text', () => {
   const project = tempProject();
   const first = run(['doc', 'init', `--dir=${project}`, '--json']);
   assert.equal(first.status, 0, first.stderr);
@@ -465,18 +465,18 @@ test('D2：init --json 返回 created/skipped，且不打印人类文案', () =>
   assert.ok((again.skipped as string[]).includes('docs/.doc-system.json'));
 });
 
-test('D2：init --dir 不存在 exit 2', () => {
+test('D2: init --dir with a missing directory exits 2', () => {
   const project = join(tempProject(), 'nope');
   const result = run(['doc', 'init', `--dir=${project}`]);
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /项目目录不存在/);
+  assert.match(result.stderr, /Project directory does not exist/);
 });
 
 // ---------------------------------------------------------------------------
-// D3：元数据（命令层）
+// D3: metadata (command layer)
 // ---------------------------------------------------------------------------
 
-test('D3：缺字段/空字段/非法枚举/坏日期逐条报错并点名文件', () => {
+test('D3: missing fields, empty fields, invalid enums and bad dates are each reported with the file name', () => {
   const project = tempProject();
   writeDoc(project, 'missing.md', { title: undefined });
   writeDoc(project, 'empty.md', { owner: '' });
@@ -494,13 +494,13 @@ test('D3：缺字段/空字段/非法枚举/坏日期逐条报错并点名文件
   assert.equal(data.ok, false);
   assert.equal(data.checked, 4);
   const joined = data.errors.map((error) => `${error.path} ${error.message}`).join('\n');
-  assert.match(joined, /docs\/missing\.md 缺少元数据字段 'title'/);
-  assert.match(joined, /docs\/empty\.md 元数据字段 'owner' 为空/);
-  assert.match(joined, /docs\/badtype\.md 非法 doc_type 'proposal'/);
-  assert.match(joined, /docs\/baddate\.md last_verified 必须使用 YYYY-MM-DD/);
+  assert.match(joined, /docs\/missing\.md missing metadata field 'title'/);
+  assert.match(joined, /docs\/empty\.md metadata field 'owner' is empty/);
+  assert.match(joined, /docs\/badtype\.md invalid doc_type 'proposal'/);
+  assert.match(joined, /docs\/baddate\.md last_verified must use YYYY-MM-DD/);
 });
 
-test('D3：active current-state 占位 verified_against 报错，needs-verification 放行', () => {
+test('D3: active current-state with a placeholder verified_against fails while needs-verification passes', () => {
   const project = tempProject();
   writeDoc(project, 'current.md', { doc_type: 'current-state', verified_against: 'unknown' });
   writeDoc(project, 'pending.md', {
@@ -517,7 +517,7 @@ test('D3：active current-state 占位 verified_against 报错，needs-verificat
   assert.doesNotMatch(result.stdout, /pending\.md/);
 });
 
-test('D3：deprecated 缺 replaced_by 或本地目标不存在报错，http 放行', () => {
+test('D3: deprecated without replaced_by or with a missing local target fails; an http target passes', () => {
   const project = tempProject();
   writeDoc(project, 'a.md', { status: 'deprecated' });
   writeDoc(project, 'b.md', { status: 'deprecated', replaced_by: 'nope.md' });
@@ -536,19 +536,19 @@ test('D3：deprecated 缺 replaced_by 或本地目标不存在报错，http 放�
   assert.doesNotMatch(result.stdout, /d\.md/);
 });
 
-test('D3：v1 不检查章节、generated 三节与 legacy LESSON', () => {
+test('D3: v1 checks no sections, generated three-section blocks or legacy LESSON files', () => {
   const project = tempProject();
-  // design 类型正文为空：v1 不做章节检查，应通过。
+  // design doc with an empty body: v1 checks no sections, so it passes.
   writeDoc(project, 'empty-body.md', { doc_type: 'design' });
-  // generated 文档没有 生成来源/生成命令/更新方式：v1 不检查。
+  // generated doc without source/command/update sections: v1 does not check them.
   writeDoc(project, 'generated.md', {
     doc_type: 'current-state',
     maintenance_mode: 'generated',
     status: 'needs-verification',
     verified_against: 'unknown',
   });
-  // 文件名像 legacy LESSON 的普通文档：不走例外，按普通元数据校验。
-  writeDoc(project, '06-通用经验/LESSON-001.md', { title: '经验' });
+  // an ordinary document whose name looks like a legacy LESSON gets no exemption: it is validated as normal metadata.
+  writeDoc(project, '06-通用经验/LESSON-001.md', { title: 'experience' });
   writeConfig(
     project,
     baseConfig(['empty-body.md', 'generated.md', '06-通用经验/LESSON-001.md']),
@@ -559,9 +559,9 @@ test('D3：v1 不检查章节、generated 三节与 legacy LESSON', () => {
   assert.match(result.stdout, /checked=3 errors=0/);
 });
 
-test('D3：完全没有 front matter / 未闭合逐条报错', () => {
+test('D3: no front matter and unclosed front matter are reported separately', () => {
   const project = tempProject();
-  writeFile(project, 'docs/no-front.md', '# 只有正文\n');
+  writeFile(project, 'docs/no-front.md', '# body only\n');
   writeFile(project, 'docs/unclosed.md', '---\ntitle: x\n');
   writeConfig(project, baseConfig(['no-front.md', 'unclosed.md']));
 
@@ -570,14 +570,14 @@ test('D3：完全没有 front matter / 未闭合逐条报错', () => {
   const data = parseStdoutJson(result) as { errors: Array<{ path: string; message: string }> };
   const messages = data.errors.map((error) => `${error.path} ${error.message}`).join('\n');
   assert.match(messages, /no-front\.md.*front matter/);
-  assert.match(messages, /unclosed\.md.*未闭合/);
+  assert.match(messages, /unclosed\.md.*not closed/);
 });
 
 // ---------------------------------------------------------------------------
-// D4：链接
+// D4: links
 // ---------------------------------------------------------------------------
 
-test('D4：断链逐条点名，按文件所在目录解析相对路径', () => {
+test('D4: each broken link is named; relative paths resolve from the containing directory', () => {
   const project = tempProject();
   writeFile(project, 'docs/RUNBOOK.md');
   writeDoc(
@@ -596,7 +596,7 @@ test('D4：断链逐条点名，按文件所在目录解析相对路径', () => 
   assert.match(data.errors[0]?.message ?? '', /missing\.md/);
 });
 
-test('D4：外部链接、锚点、行内代码/围栏代码里的链接都忽略', () => {
+test('D4: external links, anchors and links inside inline or fenced code are ignored', () => {
   const project = tempProject();
   const body = [
     '[a](https://example.com) [b](mailto:x@y.z) [c](#top) [d](data:text/plain,x)',
@@ -616,7 +616,7 @@ test('D4：外部链接、锚点、行内代码/围栏代码里的链接都忽�
   assert.match(result.stdout, /checked=1 errors=0/);
 });
 
-test('D4：空目标、图片路径与标题/查询串都按链接处理', () => {
+test('D4: empty targets, image paths and title/query suffixes are all handled as links', () => {
   const project = tempProject();
   writeFile(project, 'docs/pic.png');
   writeFile(project, 'docs/target.md');
@@ -626,7 +626,7 @@ test('D4：空目标、图片路径与标题/查询串都按链接处理', () =>
     {},
     [
       '![pic](pic.png)',
-      '[t](target.md "标题")',
+      '[t](target.md "title")',
       '[q](target.md?x=1)',
       '[f](target.md#sec)',
       '[empty]()',
@@ -636,12 +636,12 @@ test('D4：空目标、图片路径与标题/查询串都按链接处理', () =>
 
   const result = check(project);
   assert.equal(result.status, 1);
-  assert.match(result.stdout, /链接目标为空/);
+  assert.match(result.stdout, /link target is empty/);
   assert.doesNotMatch(result.stdout, /pic\.png/);
   assert.doesNotMatch(result.stdout, /target\.md/);
 });
 
-test('D4：百分号编码的本地路径按解码后路径解析', () => {
+test('D4: percent-encoded local paths resolve to the decoded path', () => {
   const project = tempProject();
   writeFile(project, 'docs/带 空格.md');
   writeDoc(project, 'links.md', {}, '[a](%E5%B8%A6%20%E7%A9%BA%E6%A0%BC.md)');
@@ -652,10 +652,10 @@ test('D4：百分号编码的本地路径按解码后路径解析', () => {
 });
 
 // ---------------------------------------------------------------------------
-// D5：JSON 契约与退出码
+// D5: JSON contract and exit codes
 // ---------------------------------------------------------------------------
 
-test('D5：--json 成功契约：恰好 schemaVersion/ok/docsDir/checked/errors', () => {
+test('D5: --json success contract: exactly schemaVersion/ok/docsDir/checked/errors', () => {
   const project = tempProject();
   writeDoc(project, 'a.md');
   writeConfig(project, baseConfig(['a.md']));
@@ -678,7 +678,7 @@ test('D5：--json 成功契约：恰好 schemaVersion/ok/docsDir/checked/errors'
   assert.ok(String(data.docsDir).endsWith(join('docs')));
 });
 
-test('D5：--json 有 error 时仍是报告对象（ok=false、退出 1），stderr 为空', () => {
+test('D5: --json with errors is still a report object (ok=false, exit 1) and stderr stays empty', () => {
   const project = tempProject();
   writeDoc(project, 'a.md', { status: 'deprecated' });
   writeConfig(project, baseConfig(['a.md']));
@@ -695,7 +695,7 @@ test('D5：--json 有 error 时仍是报告对象（ok=false、退出 1），std
   assert.deepEqual(Object.keys(data.errors[0] ?? {}).sort(), ['message', 'path']);
 });
 
-test('D5：同一输入两次输出逐字一致', () => {
+test('D5: the same input produces byte-identical output twice', () => {
   const project = tempProject();
   writeDoc(project, 'a.md', { owner: '' });
   writeDoc(project, 'b.md', { doc_type: 'bad' });
@@ -707,7 +707,7 @@ test('D5：同一输入两次输出逐字一致', () => {
   assert.equal(first.status, second.status);
 });
 
-test('D5：人类输出逐条列出 + checked/errors 汇总，不打印堆栈', () => {
+test('D5: human output lists each error plus a checked/errors summary, with no stack trace', () => {
   const project = tempProject();
   writeDoc(project, 'a.md', { owner: '' });
   writeConfig(project, baseConfig(['a.md']));
@@ -720,7 +720,7 @@ test('D5：人类输出逐条列出 + checked/errors 汇总，不打印堆栈', 
   assert.doesNotMatch(result.stderr, /\n\s+at /);
 });
 
-test('D5：用法错误（未知子命令/未知标志）exit 2', () => {
+test('D5: usage errors (unknown subcommand or flag) exit 2', () => {
   const unknownSub = run(['doc', 'nope']);
   assert.equal(unknownSub.status, 2);
   assert.match(unknownSub.stderr, /doc/);
@@ -738,10 +738,10 @@ test('D5：用法错误（未知子命令/未知标志）exit 2', () => {
 });
 
 // ---------------------------------------------------------------------------
-// D6：本仓库狗粮 + D7：gate dry-run
+// D6: dogfood this repository + D7: gate dry-run
 // ---------------------------------------------------------------------------
 
-test('D6：本仓库 doc check --dir=. 通过，且纳管 6 篇', () => {
+test('D6: doc check --dir=. passes on this repository and manages 6 documents', () => {
   const result = run(['doc', 'check', '--dir=.', '--json'], ROOT);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const data = parseStdoutJson(result) as { ok: boolean; checked: number; errors: unknown[] };
@@ -750,7 +750,7 @@ test('D6：本仓库 doc check --dir=. 通过，且纳管 6 篇', () => {
   assert.deepEqual(data.errors, []);
 });
 
-test('D6：本仓库 .doc-system.json 纳管清单与 front matter 齐备', () => {
+test('D6: this repository .doc-system.json lists managed docs and all have front matter', () => {
   const config = JSON.parse(
     readFileSync(join(ROOT, 'docs', '.doc-system.json'), 'utf8'),
   ) as { managed_docs: string[] };
@@ -764,11 +764,11 @@ test('D6：本仓库 .doc-system.json 纳管清单与 front matter 齐备', () =
   ]);
   for (const relativePath of config.managed_docs) {
     const text = readFileSync(join(ROOT, 'docs', relativePath), 'utf8');
-    assert.match(text, /^---\r?\n/, `${relativePath} 缺 front matter`);
+    assert.match(text, /^---\r?\n/, `${relativePath} lacks front matter`);
   }
 });
 
-test('D7：gate --dry-run --json 列出 check 与 doc-check 两步', () => {
+test('D7: gate --dry-run --json lists the check and doc-check steps', () => {
   const result = run(['gate', '--dry-run', '--dir=.', '--json'], ROOT);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const data = parseStdoutJson(result) as {
@@ -784,7 +784,7 @@ test('D7：gate --dry-run --json 列出 check 与 doc-check 两步', () => {
   assert.equal(docStep?.timeoutMs, 30000);
 });
 
-test('D7：gate.json 仍是合法两步配置，失败即停语义未改（配置形状）', () => {
+test('D7: gate.json is still a valid two-step config; stop-on-failure semantics are unchanged (config shape)', () => {
   const config = JSON.parse(readFileSync(join(ROOT, 'gate.json'), 'utf8')) as {
     steps: Array<{ id: string; command: string; timeoutMs: number }>;
   };
@@ -794,7 +794,7 @@ test('D7：gate.json 仍是合法两步配置，失败即停语义未改（配�
   assert.equal(config.steps[1]?.timeoutMs, 30000);
 });
 
-test('帮助文本包含 doc init / doc check 用法', () => {
+test('help text covers doc init and doc check usage', () => {
   const result = run(['help']);
   assert.equal(result.status, 0);
   assert.match(result.stdout, /flow doc init/);

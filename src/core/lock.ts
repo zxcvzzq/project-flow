@@ -1,13 +1,18 @@
 /**
- * 通用文件锁：`<file>.lock` 的跨进程互斥。
+ * Generic file lock: cross-process mutual exclusion via `<file>.lock`.
  *
- * 设计取舍：
- * - 锁文件内容是 JSON（pid/host/startedAt/command/token），便于人看与陈旧判断；
- * - 默认等待 2s，减少“两个 agent 同时写”时的无谓失败；`--no-wait` 可回到立即失败；
- * - 陈旧锁（同机进程已不在 / 超过 staleMs）需显式 `--break-lock` 才删除，避免误删活锁；
- * - 释放时校验 token，避免把别人刚重建的锁删掉；释放失败不掩盖原始异常。
+ * Design tradeoffs:
+ * - the lock file content is JSON (pid/host/startedAt/command/token) so humans can
+ *   read it and staleness can be judged;
+ * - the default wait is 2s, reducing needless failures when two agents write at
+ *   once; `--no-wait` restores immediate failure;
+ * - a stale lock (same-host process gone / older than staleMs) is deleted only with
+ *   an explicit `--break-lock`, so a live lock is never removed by mistake;
+ * - release checks the token so it cannot delete a lock someone else just rebuilt;
+ *   a failed release never masks the original exception.
  *
- * 同步等待用 Atomics.wait（Node 主线程可用），不引入依赖，也不阻塞事件循环之外的东西。
+ * Synchronous waiting uses Atomics.wait (available on the Node main thread), adds
+ * no dependency, and blocks nothing outside the event loop.
  */
 
 import {
@@ -27,13 +32,13 @@ export const DEFAULT_LOCK_WAIT_MS = 2_000;
 export const DEFAULT_LOCK_STALE_MS = 10 * 60 * 1000;
 
 export interface LockOptions {
-  /** 等锁上限；0 表示只尝试一次。 */
+  /** Upper bound on waiting; 0 means try once. */
   waitMs?: number;
-  /** 超过该时长视为陈旧锁。 */
+  /** Locks older than this are considered stale. */
   staleMs?: number;
-  /** 允许删除陈旧锁；默认 false。 */
+  /** Allow deleting a stale lock; defaults to false. */
   breakStale?: boolean;
-  /** 写入锁文件的命令说明，便于排查。 */
+  /** Command description written into the lock file for troubleshooting. */
   command?: string;
 }
 
@@ -66,7 +71,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** 读锁文件；内容不是我们的 JSON（例如旧版只写 PID）时返回 null。 */
+/** Read the lock file; return null when the content is not our JSON (for example an older version that wrote only a PID). */
 function readLockInfo(lockPath: string): LockInfo | null {
   let text: string;
   try {
@@ -114,7 +119,7 @@ function pidAlive(pid: number): boolean {
     return true;
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
-    // EPERM 说明进程存在但无权发信号，仍按活着处理。
+    // EPERM means the process exists but cannot be signalled; treat it as alive.
     return code === 'EPERM';
   }
 }
@@ -126,25 +131,26 @@ function staleReason(
   now: number,
 ): string | null {
   const age = lockAgeMs(lockPath, info, now);
-  if (age !== null && age >= staleMs) return `锁已超过 ${staleMs}ms`;
+  if (age !== null && age >= staleMs) return `lock is older than ${staleMs}ms`;
   if (info !== null && info.host === hostname() && !pidAlive(info.pid)) {
-    return `锁持有进程 ${info.pid} 已不在`;
+    return `lock-holding process ${info.pid} is gone`;
   }
   return null;
 }
 
 function occupiedError(lockPath: string, extra?: string): LockError {
-  const detail = extra === undefined ? '' : `（${extra}）`;
+  const detail = extra === undefined ? '' : ` (${extra})`;
   return new LockError(
-    `另一个 flow 进程正在写${detail}，本次未写入。`,
-    `确认没有其他进程在跑后加 --break-lock 删除陈旧锁：${lockPath}；或稍后重试。`,
+    `Another flow process is writing${detail}; nothing was written.`,
+    `Confirm no other process is running, then add --break-lock to remove the stale lock: ${lockPath}; or retry later.`,
     lockPath,
   );
 }
 
 /**
- * 在锁内执行 `fn`；成功/异常都尝试释放锁。
- * 锁路径的父目录会按需创建；陈旧锁只在 `breakStale: true` 时删除。
+ * Run `fn` under the lock; try to release on success and on throw.
+ * The lock path's parent directory is created on demand; a stale lock is deleted
+ * only when `breakStale: true`.
  */
 export function withLock<T>(lockPath: string, fn: () => T, options: LockOptions = {}): T {
   const waitMs = options.waitMs ?? DEFAULT_LOCK_WAIT_MS;
@@ -156,8 +162,8 @@ export function withLock<T>(lockPath: string, fn: () => T, options: LockOptions 
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new LockError(
-      `创建锁目录失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认目录可写后重试；本次未写入。',
+      `Failed to create the lock directory${code === undefined ? '' : ` (${code})`}.`,
+      'Confirm the directory is writable and retry; nothing was written.',
       lockPath,
     );
   }
@@ -174,8 +180,8 @@ export function withLock<T>(lockPath: string, fn: () => T, options: LockOptions 
       const code = (error as NodeJS.ErrnoException).code;
       if (code !== 'EEXIST') {
         throw new LockError(
-          `创建锁文件失败${code === undefined ? '' : `（${code}）`}。`,
-          '确认目录可写后重试；本次未写入。',
+          `Failed to create the lock file${code === undefined ? '' : ` (${code})`}.`,
+          'Confirm the directory is writable and retry; nothing was written.',
           lockPath,
         );
       }
@@ -195,7 +201,7 @@ export function withLock<T>(lockPath: string, fn: () => T, options: LockOptions 
         try {
           closeSync(fd);
         } catch {
-          // 锁已通过文件存在表达；关闭失败不改变语义。
+          // The lock is represented by the file's existence; a close failure does not change semantics.
         }
       }
 
@@ -207,7 +213,7 @@ export function withLock<T>(lockPath: string, fn: () => T, options: LockOptions 
           try {
             unlinkSync(lockPath);
           } catch {
-            // best effort：残留锁会让下一位收到明确提示。
+            // Best effort: a leftover lock gives the next writer a clear message.
           }
         }
       }
@@ -219,7 +225,7 @@ export function withLock<T>(lockPath: string, fn: () => T, options: LockOptions 
       try {
         unlinkSync(lockPath);
       } catch {
-        // 可能被别人先删；继续按等待处理。
+        // Another process may have removed it first; keep waiting.
       }
       continue;
     }

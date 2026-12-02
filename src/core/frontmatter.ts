@@ -1,15 +1,15 @@
 /**
- * front matter 只解析扁平 `key: value`，不引入 YAML 库。
- * 纯函数：不读文件、不打印、不退出。
+ * Front matter: parse flat `key: value` only, no YAML library.
+ * Pure functions: no file reads, no printing, no exits.
  */
 
 export interface FrontMatter {
   fields: Record<string, string>;
-  /** 1-based 行号，供 finding 定位。 */
+  /** 1-based line number, for finding locations. */
   fieldLines: Record<string, number>;
-  /** front matter 之后的正文（去掉了分隔行）。 */
+  /** Body after the front matter (delimiter lines removed). */
   body: string;
-  /** 正文第一行在原文中的 1-based 行号。 */
+  /** 1-based line number of the body's first line in the original text. */
   bodyStartLine: number;
 }
 
@@ -30,10 +30,11 @@ function isDelimiter(line: string | undefined): boolean {
 }
 
 /**
- * 解析以 `---` 包裹的 front matter。
+ * Parse front matter delimited by `---`.
  *
- * 允许 CRLF 与开头的空白行；首个非空行必须是 `---`，否则视为“无法解析”，
- * 由命令层转成退出码 2（不是 CR-01）。
+ * CRLF and leading blank lines are allowed; the first non-empty line must be
+ * `---`, otherwise it is "cannot parse" and the command layer maps it to exit
+ * code 2 (not CR-01).
  */
 export function parseFrontMatter(text: string): FrontMatter {
   const normalized = text.replace(/^\uFEFF/, '');
@@ -44,8 +45,8 @@ export function parseFrontMatter(text: string): FrontMatter {
 
   if (!isDelimiter(lines[open])) {
     throw new FrontMatterError(
-      '回执缺少 front matter：首个非空行不是 ---。',
-      '在文件开头补 --- 包裹的 title/doc_type/status/owner/last_verified/verified_against。',
+      'Receipt is missing front matter: the first non-empty line is not ---.',
+      'Add a --- delimited block at the top of the file with title/doc_type/status/owner/last_verified/verified_against.',
     );
   }
 
@@ -58,8 +59,8 @@ export function parseFrontMatter(text: string): FrontMatter {
   }
   if (close === -1) {
     throw new FrontMatterError(
-      '回执 front matter 未闭合：找不到结束的 --- 行。',
-      '补上结束的 --- 行；front matter 里只写扁平的 key: value。',
+      'Receipt front matter is not closed: no closing --- line found.',
+      'Add the closing --- line; front matter holds flat key: value pairs only.',
     );
   }
 

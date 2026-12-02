@@ -36,7 +36,7 @@ function parse(value: unknown): ModelsConfig {
   return parseModelsConfig(JSON.stringify(value));
 }
 
-test('parseModelsConfig 接受合法配置并补默认 retry', () => {
+test('parseModelsConfig accepts a valid config and fills in the default retry policy', () => {
   const config = parse(clone());
   assert.equal(config.schemaVersion, 1);
   assert.deepEqual(config.retry.quotaPatterns, DEFAULT_QUOTA_PATTERNS);
@@ -45,42 +45,42 @@ test('parseModelsConfig 接受合法配置并补默认 retry', () => {
   assert.deepEqual(resolveProfile(config, 'planner'), ['strong', 'weak']);
 });
 
-test('parseModelsConfig 拒绝未声明的执行器并点名', () => {
+test('parseModelsConfig rejects an undeclared executor and names the field', () => {
   const raw = clone();
   raw.models.strong = { executor: 'nope', model: 'm' } as never;
-  assert.throws(() => parse(raw), /models\.strong\.executor 指向未声明的执行器 "nope"/);
+  assert.throws(() => parse(raw), /models\.strong\.executor references undeclared executor "nope"/);
 });
 
-test('parseModelsConfig 拒绝 profile 引用未声明模型', () => {
+test('parseModelsConfig rejects a profile that references an undeclared model', () => {
   const raw = clone();
   (raw.profiles.planner as { prefer: string[] }).prefer = ['ghost'];
-  assert.throws(() => parse(raw), /profiles\.planner\.prefer 引用了未声明的模型 "ghost"/);
+  assert.throws(() => parse(raw), /profiles\.planner\.prefer references undeclared model "ghost"/);
 });
 
-test('parseModelsConfig 拒绝非法 tier', () => {
+test('parseModelsConfig rejects an invalid tier', () => {
   const raw = clone();
   (raw.models.weak as { tier?: string }).tier = 'ultra';
-  assert.throws(() => parse(raw), /models\.weak\.tier 只能是 high \/ standard \/ fast/);
+  assert.throws(() => parse(raw), /models\.weak\.tier must be one of high \/ standard \/ fast/);
 });
 
-test('parseModelsConfig 拒绝非法 promptVia 与 timeoutMs', () => {
+test('parseModelsConfig rejects an invalid promptVia and timeoutMs', () => {
   const raw = clone();
   (raw.executors.stdout as { promptVia?: string }).promptVia = 'file';
-  assert.throws(() => parse(raw), /executors\.stdout\.promptVia 只能是 stdin 或 arg/);
+  assert.throws(() => parse(raw), /executors\.stdout\.promptVia must be stdin or arg/);
 
   const raw2 = clone();
   (raw2.executors.fake as { timeoutMs?: number }).timeoutMs = 0;
-  assert.throws(() => parse(raw2), /executors\.fake\.timeoutMs 必须是正数/);
+  assert.throws(() => parse(raw2), /executors\.fake\.timeoutMs must be a positive number/);
 });
 
-test('parseModelsConfig 拒绝非 1 的 schemaVersion 与坏 JSON', () => {
+test('parseModelsConfig rejects a schemaVersion other than 1 and invalid JSON', () => {
   const raw = clone() as { schemaVersion: number };
   raw.schemaVersion = 2;
-  assert.throws(() => parse(raw), /schemaVersion 必须是 1/);
+  assert.throws(() => parse(raw), /schemaVersion must be 1/);
   assert.throws(() => parseModelsConfig('{'), ModelsConfigError);
 });
 
-test('renderCommand 默认把 prompt 投到 stdin 并替换占位符', () => {
+test('renderCommand delivers the prompt on stdin by default and fills placeholders', () => {
   const raw = clone();
   raw.executors.fake = {
     command: ['node', '--dir={dir}', '--model={model}', '-c', 'effort={effort}'],
@@ -92,7 +92,7 @@ test('renderCommand 默认把 prompt 投到 stdin 并替换占位符', () => {
   assert.equal(rendered.executor, 'fake');
 });
 
-test('renderCommand 支持 promptVia=arg 与显式 {prompt}', () => {
+test('renderCommand supports promptVia=arg and an explicit {prompt}', () => {
   const rawArg = clone();
   rawArg.models.weak = { executor: 'stdout', model: 'model-weak', tier: 'fast' };
   const byArg = renderCommand(parse(rawArg), 'weak', 'hello', { dir: '/repo' });
@@ -106,17 +106,17 @@ test('renderCommand 支持 promptVia=arg 与显式 {prompt}', () => {
   assert.equal(inline.stdin, '');
 });
 
-test('renderCommand 在命令用到 {effort} 而模型没声明时点名报错', () => {
+test('renderCommand names the error when the command uses {effort} but the model has no effort', () => {
   const raw = clone();
   raw.executors.fake = { command: ['node', '--effort={effort}'] };
   const config = parse(raw);
   assert.throws(
     () => renderCommand(config, 'weak', 'x', { dir: '/repo' }),
-    /模型 "weak" 未声明 effort.*\{effort\}/,
+    /Model "weak" has no effort.*\{effort\}/,
   );
 });
 
-test('renderCommand 替换 {receipt} 并在缺路径时点名报错', () => {
+test('renderCommand fills {receipt} and names the error when the path is missing', () => {
   const raw = clone();
   raw.executors.fake = { command: ['node', '-o', '{receipt}'] };
   const config = parse(raw);
@@ -125,22 +125,24 @@ test('renderCommand 替换 {receipt} 并在缺路径时点名报错', () => {
   assert.deepEqual(rendered.argv, ['node', '-o', receipt]);
   assert.throws(
     () => renderCommand(config, 'weak', 'x', { dir: '/repo' }),
-    /\{receipt\}.*回执路径/,
+    /\{receipt\}.*receipt path/,
   );
 });
 
-test('classifyFailure 区分额度、登录与其它，额度优先', () => {
+test('classifyFailure distinguishes quota, auth and other; quota wins', () => {
   const config = parse(clone());
   assert.equal(classifyFailure('HTTP 429 Too Many Requests', config.retry), 'quota');
   assert.equal(classifyFailure('usage limit reached for today', config.retry), 'quota');
   assert.equal(classifyFailure('401 unauthorized: not logged in', config.retry), 'auth');
-  assert.equal(classifyFailure('命令不存在：command not found', config.retry), 'other');
-  // 同时出现两类信号时按额度处理（换模型能解决的那类）。
+  assert.equal(classifyFailure('executor crashed: command not found', config.retry), 'other');
+  // When both signals appear, classify as quota (the one a model switch can fix).
   assert.equal(classifyFailure('429 too many requests / not logged in', config.retry), 'quota');
 });
 
-test('classifyFailure 使用自定义模式替换默认值', () => {
+test('classifyFailure uses custom patterns instead of the defaults', () => {
   const raw = clone() as Record<string, unknown>;
+  // Custom patterns may be Chinese because executors can emit Chinese errors;
+  // keep this CJK case as compatibility coverage.
   raw.retry = { maxAttempts: 2, quotaPatterns: ['余额'], authPatterns: ['过期'] };
   const config = parse(raw);
   assert.equal(classifyFailure('您的余额不足', config.retry), 'quota');
@@ -148,7 +150,7 @@ test('classifyFailure 使用自定义模式替换默认值', () => {
   assert.equal(config.retry.maxAttempts, 2);
 });
 
-test('roles 映射把角色指到 profile；缺省时角色名即 profile 名', () => {
+test('a roles mapping points a role at a profile; without one the role name is the profile name', () => {
   const raw = clone() as Record<string, unknown>;
   raw.roles = { builder: 'planner' };
   const config = parse(raw);
@@ -158,29 +160,29 @@ test('roles 映射把角色指到 profile；缺省时角色名即 profile 名', 
   assert.equal(resolveRoleProfile(noRoles, 'planner'), 'planner');
 });
 
-test('parseModelsConfig 拒绝 roles 引用未声明 profile 与空/坏形状', () => {
+test('parseModelsConfig rejects roles that reference an undeclared profile and empty/bad shapes', () => {
   const unknown = clone() as Record<string, unknown>;
   unknown.roles = { builder: 'ghost' };
-  assert.throws(() => parse(unknown), /roles\.builder 引用了未声明的 profile "ghost"/);
+  assert.throws(() => parse(unknown), /roles\.builder references undeclared profile "ghost"/);
 
   const empty = clone() as Record<string, unknown>;
   empty.roles = {};
-  assert.throws(() => parse(empty), /roles 必须是非空对象/);
+  assert.throws(() => parse(empty), /roles must be a non-empty object/);
 
   const bad = clone() as Record<string, unknown>;
   bad.roles = ['builder'];
-  assert.throws(() => parse(bad), /roles 必须是对象/);
+  assert.throws(() => parse(bad), /roles must be an object/);
 });
 
-test('resolveRoleProfile 在无映射且无同名 profile 时点名两边清单', () => {
+test('resolveRoleProfile names both lists when there is no mapping and no same-name profile', () => {
   const config = parse(clone());
   assert.throws(
     () => resolveRoleProfile(config, 'auditor'),
-    /角色 "auditor" 没有对应的 profile.*roles：未声明.*profiles：planner/,
+    /Role "auditor" has no matching profile.*roles: not declared.*profiles: planner/,
   );
 });
 
-test('firstMatchingLine 返回命中那条并截断到 200 字符', () => {
+test('firstMatchingLine returns the matching line and caps it at 200 characters', () => {
   const config = parse(clone());
   const text = 'noise\n429 too many requests\n' + 'x'.repeat(300);
   assert.equal(firstMatchingLine(text, config.retry, 'quota'), '429 too many requests');

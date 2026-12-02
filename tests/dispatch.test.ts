@@ -31,19 +31,19 @@ function tempDir(): string {
 
 const TASK = {
   id: 'D-01',
-  title: '派单 prompt 生成',
+  title: 'Dispatch prompt generation',
   role: 'builder',
-  objective: '把任务书和执行者规程拼成可交给外部执行器的 prompt',
+  objective: 'Compose the brief and the builder playbook into a prompt for an external executor',
   access: {
     read_only: false,
     allowed_paths: ['src/commands/dispatch.ts', 'tests/**'],
     forbidden_paths: ['.flow.json'],
   },
   criteria: [
-    { id: 'C1', statement: '输出包含执行者规程' },
-    { id: 'C2', statement: '输出包含回执六字段提醒' },
+    { id: 'C1', statement: 'output contains the builder playbook' },
+    { id: 'C2', statement: 'output reminds the executor of the six receipt fields' },
   ],
-  experience: { note: '项目库无命中；通用库无命中' },
+  experience: { note: 'no hit in the project ledger; no hit in the shared ledger' },
 };
 
 function writeTask(dir: string, task: unknown = TASK): string {
@@ -52,16 +52,16 @@ function writeTask(dir: string, task: unknown = TASK): string {
   return path;
 }
 
-test('prompt 含规程、任务书、回执路径与判据 ID', () => {
+test('prompt contains the playbook, brief, receipt path and criterion IDs', () => {
   const dir = tempDir();
   const taskPath = writeTask(dir);
   const result = buildDispatchPrompt({ taskPath, force: false, cwd: dir });
 
   assert.equal(result.taskId, 'D-01');
   assert.equal(result.executor, 'external-executor');
-  assert.match(result.prompt, /## 一、角色规程/);
+  assert.match(result.prompt, /## 1\. Role playbook/);
   assert.match(result.prompt, /check-return/);
-  assert.match(result.prompt, /## 二、任务书/);
+  assert.match(result.prompt, /## 2\. Task brief/);
   assert.match(result.prompt, /docs\/engineering\/tasks\/交付-D-01\.md/);
   assert.ok(result.prompt.includes('C1') && result.prompt.includes('C2'));
   assert.ok(result.prompt.includes('`src/commands/dispatch.ts`'));
@@ -69,15 +69,15 @@ test('prompt 含规程、任务书、回执路径与判据 ID', () => {
   assert.ok(result.prompt.includes('## 经验系统交付检查'));
 });
 
-test('prompt 不带 SKILL.md 的 front matter', () => {
+test('prompt omits the SKILL.md front matter', () => {
   const dir = tempDir();
   const taskPath = writeTask(dir);
   const { prompt } = buildDispatchPrompt({ taskPath, force: false, cwd: dir });
   assert.ok(!prompt.includes('name: project-flow-builder'));
-  assert.match(prompt, /project-flow 执行者规程/);
+  assert.match(prompt, /project-flow executor playbook/);
 });
 
-test('--executor 只改抬头标签', () => {
+test('--executor only changes the header label', () => {
   const dir = tempDir();
   const taskPath = writeTask(dir);
   const { prompt, executor } = buildDispatchPrompt({
@@ -87,10 +87,10 @@ test('--executor 只改抬头标签', () => {
     cwd: dir,
   });
   assert.equal(executor, 'codex');
-  assert.match(prompt, /- 执行器：codex/);
+  assert.match(prompt, /- Executor: codex/);
 });
 
-test('缺 allowed_paths 给 warning，不阻断', () => {
+test('missing allowed_paths warns without blocking', () => {
   const dir = tempDir();
   const task = { ...TASK, access: { read_only: false } };
   const taskPath = writeTask(dir, task);
@@ -98,7 +98,7 @@ test('缺 allowed_paths 给 warning，不阻断', () => {
   assert.ok(result.warnings.some((warning) => warning.includes('allowed_paths')));
 });
 
-test('任务包不存在抛 DispatchInputError', () => {
+test('missing task package throws DispatchInputError', () => {
   const dir = tempDir();
   assert.throws(
     () => buildDispatchPrompt({ taskPath: join(dir, 'nope.json'), force: false, cwd: dir }),
@@ -106,7 +106,7 @@ test('任务包不存在抛 DispatchInputError', () => {
   );
 });
 
-test('--out 写入并按 force 保护', () => {
+test('--out writes and is guarded by force', () => {
   const dir = tempDir();
   const taskPath = writeTask(dir);
   const outPath = join(dir, 'prompt.md');
@@ -123,14 +123,14 @@ test('--out 写入并按 force 保护', () => {
   assert.equal(buildDispatchPrompt({ taskPath, outPath, force: true, cwd: dir }).outPath, outPath);
 });
 
-test('receiptPathFor 与 check-return 约定一致', () => {
+test('receiptPathFor matches the check-return convention', () => {
   assert.equal(receiptPathFor('X-9'), 'docs/engineering/tasks/交付-X-9.md');
   assert.equal(receiptPathFor('X-9', 'ops'), 'docs/engineering/tasks/交付-X-9.md');
   assert.equal(receiptPathFor('X-9', 'auditor'), 'docs/engineering/tasks/交付-X-9.md');
   assert.equal(receiptPathFor('X-9', 'reviewer'), 'docs/engineering/tasks/交付-X-9.md');
 });
 
-test('auditor 任务带只读角色边界，回执仍走 tasks 目录', () => {
+test('auditor task gets the read-only role boundary; the receipt still goes under tasks', () => {
   const dir = tempDir();
   const task = { ...TASK, id: 'A-01', role: 'auditor' };
   const taskPath = writeTask(dir, task);
@@ -138,38 +138,50 @@ test('auditor 任务带只读角色边界，回执仍走 tasks 目录', () => {
 
   assert.equal(result.role, 'auditor');
   assert.equal(result.receiptPath, 'docs/engineering/tasks/交付-A-01.md');
-  assert.match(result.prompt, /## 零、角色边界/);
-  assert.match(result.prompt, /独立审核者，不是实现者/);
-  assert.match(result.prompt, /本任务只读/);
+  assert.match(result.prompt, /## 0\. Role boundary/);
+  assert.match(result.prompt, /independent auditor, not an implementer/);
+  assert.match(result.prompt, /This task is read-only/);
   assert.match(result.prompt, /docs\/engineering\/tasks\/交付-A-01\.md/);
-  assert.match(result.prompt, /不要把回执写到 review 目录/);
-  assert.match(result.prompt, /project-flow 审核者规程/);
-  assert.doesNotMatch(result.prompt, /你是\*\*执行者\*\*，不是审核者/);
-  assert.match(result.prompt, /把完整回执.*最后一条消息/);
-  assert.doesNotMatch(result.prompt, /只回三句话/);
+  assert.match(result.prompt, /do not write it under the review directory/);
+  assert.match(result.prompt, /project-flow auditor playbook/);
+  assert.doesNotMatch(result.prompt, /You are the \*\*executor\*\*, not the reviewer/);
+  assert.match(result.prompt, /Output the complete receipt.*final message/);
+  assert.doesNotMatch(result.prompt, /Reply with three sentences only/);
   assert.doesNotMatch(result.prompt, /docs\/engineering\/review\/审计-A-01\.md/);
 });
 
-test('CLI：成功写 stdout，退出 0', () => {
+test('CLI: success writes stdout and exits 0', () => {
   const dir = tempDir();
   const taskPath = writeTask(dir);
   const result = run(['dispatch', `--task=${taskPath}`, '--executor=mimo'], dir);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /- 执行器：mimo/);
-  assert.match(result.stdout, /## 五、结束语/);
+  assert.match(result.stdout, /- Executor: mimo/);
+  assert.match(result.stdout, /## 5\. Closing/);
 });
 
-test('CLI：缺 --task 退出 2 并给用法', () => {
+test('CLI: missing --task exits 2 with usage', () => {
   const result = run(['dispatch']);
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /缺少 --task/);
+  assert.match(result.stderr, /Missing --task/);
   assert.match(result.stderr, /flow dispatch/);
 });
 
-test('CLI：--force 无 --out 退出 2，不写文件', () => {
+test('CLI: missing task package prints the message, path and fix once each', () => {
+  const missing = join(tmpdir(), 'no-such-task-pf-en-01.json');
+  const result = run(['dispatch', `--task=${missing}`]);
+
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr.split('task package not found.').length - 1, 1, result.stderr);
+  assert.ok(result.stderr.includes(`Path: ${missing}`), result.stderr);
+  assert.equal(result.stderr.split('Fix:').length - 1, 1, result.stderr);
+  assert.match(result.stderr, /Fix: Point --task at an existing task package JSON; check the path spelling\./);
+});
+
+test('CLI: --force without --out exits 2 and writes no file', () => {
   const dir = tempDir();
   const taskPath = writeTask(dir);
   const result = run(['dispatch', `--task=${taskPath}`, '--force'], dir);
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /--force 只能配合 --out/);
+  assert.match(result.stderr, /--force requires --out/);
 });

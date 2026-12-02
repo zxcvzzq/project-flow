@@ -42,7 +42,7 @@ function entryBlock(
   ].join('\n');
 }
 
-test('S-C1 查询词：role 原词；path 按 / \\ . 切分去重；tag 原文+空白/逗号切分；全部小写', () => {
+test('S-C1 query words: role as-is; path split on / \\ . and deduped; tag raw plus whitespace/comma parts; all lowercased', () => {
   assert.deepEqual(suggestQueryWords({ role: 'BUILDER' }), {
     role: ['builder'],
     path: [],
@@ -67,7 +67,7 @@ test('S-C1 查询词：role 原词；path 按 / \\ . 切分去重；tag 原文+�
   assert.deepEqual(suggestQueryWords({}), { role: [], path: [], tag: [] });
 });
 
-test('S-C2 文本只取 trigger/scope/conclusion；出现多次仍记 1 分；大小写不敏感', () => {
+test('S-C2 text uses trigger/scope/conclusion only; repeats score once; case-insensitive', () => {
   const text = ledgerText([
     [
       '## L-001 · alpha alpha',
@@ -92,17 +92,17 @@ test('S-C2 文本只取 trigger/scope/conclusion；出现多次仍记 1 分；�
   const alpha = rankLessonSuggestions(entries, { tag: 'alpha' }, 3);
   assert.equal(alpha.length, 1);
   assert.equal(alpha[0]?.id, 'L-001');
-  assert.equal(alpha[0]?.score, 1, '同一词出现多次也只记 1 分');
-  assert.equal(alpha[0]?.hit, '标签 alpha');
+  assert.equal(alpha[0]?.score, 1, 'a repeated word still scores once');
+  assert.equal(alpha[0]?.hit, 'tag alpha');
 
   assert.deepEqual(
     rankLessonSuggestions(entries, { tag: 'beta' }, 3),
     [],
-    '证据字段不参与检索',
+    'the evidence field never participates in search',
   );
 });
 
-test('S-C3 命中原因：按 路径 → 角色 → 标签 分组，组内保持查询词顺序，score 去重', () => {
+test('S-C3 hit reasons: groups path -> role -> tag, query order inside a group, score deduped', () => {
   const entries = parseLedger(
     ledgerText([
       entryBlock('L-002', '静默失败', {
@@ -119,15 +119,15 @@ test('S-C3 命中原因：按 路径 → 角色 → 标签 分组，组内保持
     3,
   );
   assert.equal(all[0]?.score, 6);
-  assert.equal(all[0]?.hit, '路径 src、core、score、ts；角色 builder；标签 静默');
+  assert.equal(all[0]?.hit, 'path src, core, score, ts; role builder; tag 静默');
 
-  // 同一词同时出现在 path 与 tag：分组各展示一次，但 score 只记一次。
+  // One word in both path and tag shows in each group but scores once.
   const overlap = rankLessonSuggestions(entries, { path: 'src/core', tag: 'src' }, 3);
   assert.equal(overlap[0]?.score, 2);
-  assert.equal(overlap[0]?.hit, '路径 src、core；标签 src');
+  assert.equal(overlap[0]?.hit, 'path src, core; tag src');
 });
 
-test('S-C4 排序：score 降序，同分按数字 ID 升序；limit 截断', () => {
+test('S-C4 ordering: score desc, ties by numeric ID asc, limit truncates', () => {
   const text = ledgerText([
     entryBlock('L-010', '两个词', { trigger: 'src core' }),
     entryBlock('L-002', '一个词', { trigger: 'src' }),
@@ -149,7 +149,7 @@ test('S-C4 排序：score 降序，同分按数字 ID 升序；limit 截断', ()
     ['L-010', 'L-002'],
   );
 
-  // 同分时按数字 ID：L-002 应排在 L-010 前（按字符串排序会反过来）。
+  // Ties use numeric ID: L-002 comes before L-010 (string order would reverse them).
   const tieText = ledgerText([
     entryBlock('L-010', 'delta', { trigger: 'delta' }),
     entryBlock('L-002', 'delta', { trigger: 'delta' }),
@@ -160,17 +160,17 @@ test('S-C4 排序：score 降序，同分按数字 ID 升序；limit 截断', ()
   );
 });
 
-test('S-C5 JSON 与人类可读行形状固定', () => {
+test('S-C5 JSON and human-readable line shapes are fixed', () => {
   const suggestion = {
     id: 'L-002',
     conclusion: '静默失败必须显式报错',
     scope: 'src/core',
-    hit: '路径 src、core；角色 builder',
+    hit: 'path src, core; role builder',
     score: 3,
   };
   assert.deepEqual(renderLessonSuggestionLines(suggestion), [
-    'L-002  分数 3  静默失败必须显式报错',
-    '  命中：路径 src、core；角色 builder',
+    'L-002  score 3  静默失败必须显式报错',
+    '  hits: path src, core; role builder',
   ]);
   assert.deepEqual(lessonSuggestJson([suggestion], 3), {
     schemaVersion: 1,
@@ -180,7 +180,7 @@ test('S-C5 JSON 与人类可读行形状固定', () => {
   assert.deepEqual(lessonSuggestJson([], 1), { schemaVersion: 1, entries: [], limit: 1 });
 });
 
-test('S-C6 台账可用性：正常/仅标题/空白可用；垃圾文本/重复 ID/NUL 判损坏', () => {
+test('S-C6 ledger usability: normal/title-only/blank usable; junk text/duplicate ID/NUL corrupt', () => {
   const normal = ledgerText([entryBlock('L-001', '结论一', { trigger: '触发一' })]);
   assert.equal(findLedgerDefect(normal), undefined);
   assert.equal(findLedgerDefect(''), undefined);
@@ -189,16 +189,16 @@ test('S-C6 台账可用性：正常/仅标题/空白可用；垃圾文本/重复
   assert.equal(
     findLedgerDefect('\uFEFF# 项目经验台账\n\n## L-001 · 结论一\n- 触发信号：触发一\n'),
     undefined,
-    'BOM 不算损坏',
+    'a BOM is not corruption',
   );
 
-  assert.match(findLedgerDefect('这不是台账，只是一段损坏文本。') ?? '', /台账标题/);
+  assert.match(findLedgerDefect('这不是台账，只是一段损坏文本。') ?? '', /ledger title/);
 
   const duplicate = ledgerText([
     entryBlock('L-001', '结论一', { trigger: '触发一' }),
     entryBlock('L-001', '结论二', { trigger: '触发二' }),
   ]);
-  assert.match(findLedgerDefect(duplicate) ?? '', /重复/);
+  assert.match(findLedgerDefect(duplicate) ?? '', /Duplicate/);
 
   assert.match(findLedgerDefect('# 项目经验台账\n\n\0\n') ?? '', /NUL/);
 });
@@ -219,7 +219,7 @@ const KIT_TABLE = [
   '',
 ].join('\n');
 
-test('S-C7 kit 条目表：只认 LESSON-GEN 行；表头/坏行/重复 ID 忽略；去空白', () => {
+test('S-C7 kit entry table: only LESSON-GEN rows; headers/bad rows/duplicate IDs ignored; trimmed', () => {
   const entries = parseKitExperienceTable(KIT_TABLE);
 
   assert.deepEqual(
@@ -238,7 +238,7 @@ test('S-C7 kit 条目表：只认 LESSON-GEN 行；表头/坏行/重复 ID 忽�
   assert.deepEqual(parseKitExperienceTable('# 空 README\n\n无条目。\n'), []);
 });
 
-test('S-C8 kit 检索：主题/使用时机/作用域/ID 都可命中；hit 标来源；同分按行序', () => {
+test('S-C8 kit search: topic/timing/scope/ID all match; hits name the source; ties by row order', () => {
   const entries = parseKitExperienceTable(KIT_TABLE);
 
   const byId = rankKitSuggestions(entries, { tag: 'LESSON-GEN-006' }, 3);
@@ -246,24 +246,24 @@ test('S-C8 kit 检索：主题/使用时机/作用域/ID 都可命中；hit 标�
     [byId[0]?.id, byId[0]?.score, byId[0]?.source],
     ['LESSON-GEN-006', 1, 'kit'],
   );
-  assert.equal(byId[0]?.hit, 'kit/06-通用经验；标签 lesson-gen-006');
+  assert.equal(byId[0]?.hit, 'kit/06-通用经验; tag lesson-gen-006');
   assert.equal(byId[0]?.conclusion, '派生文档与生成物要从单一来源确定性刷新');
-  assert.match(byId[0]?.scope ?? '', /E1 \/ GLOBAL；使用时机：Schema/);
+  assert.match(byId[0]?.scope ?? '', /E1 \/ GLOBAL; timing: Schema/);
 
   const tag = rankKitSuggestions(entries, { tag: '文档 单一来源' }, 3);
   assert.deepEqual(
     tag.map((item) => [item.id, item.score]),
     [['LESSON-GEN-006', 2]],
-    '同词只计 1 分，两个不同词计 2 分',
+    'one repeated word scores 1; two distinct words score 2',
   );
-  assert.equal(tag[0]?.hit, 'kit/06-通用经验；标签 文档、单一来源');
+  assert.equal(tag[0]?.hit, 'kit/06-通用经验; tag 文档, 单一来源');
 
   const role = rankKitSuggestions(entries, { role: 'GLOBAL' }, 3);
-  assert.equal(role.length, 3, '作用域字段参与检索');
+  assert.equal(role.length, 3, 'the scope field participates in search');
   assert.equal(rankKitSuggestions(entries, { tag: '量子引力波' }, 3).length, 0);
 });
 
-test('S-C9 合并：分数降序、同分项目优先、按 source:id 去重、统一 limit', () => {
+test('S-C9 merge: score desc, project first on ties, dedupe by source:id, limit applied last', () => {
   const project = rankLessonSuggestions(
     parseLedger(
       ledgerText([
@@ -293,15 +293,15 @@ test('S-C9 合并：分数降序、同分项目优先、按 source:id 去重、�
     ],
   );
 
-  // 同分（都只命中“文档”）时项目优先。
+  // On a tie (both match only the document tag) project comes first.
   const tieKit = rankKitSuggestions(parseKitExperienceTable(KIT_TABLE), { tag: '文档' }, 3);
   const tie = mergeLessonSuggestions(project, tieKit, 3);
   assert.deepEqual(tie.map((item) => item.source), ['project', 'kit']);
 
-  // limit 在合并后统一生效。
+  // The limit applies once after merging.
   assert.equal(mergeLessonSuggestions(project, kit, 1).length, 1);
 
-  // source:id 去重：同一来源重复出现只留一条；项目/通用同号不算重复。
+  // source:id dedupe: the same source appears once; project/kit with the same ID are not duplicates.
   const duplicate: LessonSuggestion = { id: 'L-001', conclusion: 'x', scope: 'x', hit: 'x', score: 1 };
   const deduped = mergeLessonSuggestions([duplicate, duplicate], [], 5);
   assert.equal(deduped.length, 1);
@@ -313,7 +313,7 @@ test('S-C9 合并：分数降序、同分项目优先、按 source:id 去重、�
   assert.deepEqual(crossSource.map((item) => item.source), ['project', 'kit']);
 });
 
-test('S-C10 JSON 契约：默认模式字段不变；include-kit 只增字段', () => {
+test('S-C10 JSON contract: default fields unchanged; include-kit only adds fields', () => {
   const projectSuggestion: LessonSuggestion = {
     id: 'L-001',
     conclusion: '文档单源',
@@ -354,7 +354,7 @@ test('S-C10 JSON 契约：默认模式字段不变；include-kit 只增字段', 
   assert.equal(withoutWarnings.kit?.state, 'unavailable');
 });
 
-test('S-C11 操作者前缀：parseLedger 区分 L-/OP-，nextLessonId 按前缀递增', () => {
+test('S-C11 operator prefix: parseLedger distinguishes L-/OP-, nextLessonId increments per prefix', () => {
   const text = ledgerText([
     entryBlock('OP-002', '操作者二', { trigger: '跨项目' }),
     entryBlock('L-003', '项目三', { trigger: '项目' }),
@@ -374,7 +374,7 @@ test('S-C11 操作者前缀：parseLedger 区分 L-/OP-，nextLessonId 按前缀
   assert.equal(nextLessonId(entries), 'L-004');
 });
 
-test('S-C12 带 source 的检索：条目带经验域，hit 以 operator/project 开头', () => {
+test('S-C12 search with source: entries carry their domain and hits start with operator/project', () => {
   const entries = parseLedger(
     ledgerText([
       entryBlock('OP-001', '跨项目静默失败', {
@@ -387,14 +387,14 @@ test('S-C12 带 source 的检索：条目带经验域，hit 以 operator/project
 
   const operator = rankLessonSuggestions(entries, { path: 'src/core/score.ts' }, 3, 'operator');
   assert.equal(operator[0]?.source, 'operator');
-  assert.equal(operator[0]?.hit, 'operator；路径 src、core、score、ts');
+  assert.equal(operator[0]?.hit, 'operator; path src, core, score, ts');
 
   const project = rankLessonSuggestions(entries, { path: 'src/core/score.ts' }, 3, 'project');
   assert.equal(project[0]?.source, 'project');
-  assert.equal(project[0]?.hit, 'project；路径 src、core、score、ts');
+  assert.equal(project[0]?.hit, 'project; path src, core, score, ts');
 });
 
-test('S-C13 三源合并：operator → project → kit 同分顺序，limit 最后生效', () => {
+test('S-C13 three-source merge: operator -> project -> kit tie order, limit applied last', () => {
   const operator: LessonSuggestion = {
     id: 'OP-001',
     conclusion: '操作者',
@@ -435,7 +435,7 @@ test('S-C13 三源合并：operator → project → kit 同分顺序，limit 最
   assert.equal(mergeSuggestionGroups([{ source: 'operator', suggestions: [operator] }], 0).length, 0);
 });
 
-test('S-C14 JSON 契约：operator 状态单独出现，不冒充 include-kit', () => {
+test('S-C14 JSON contract: operator state stands alone and never implies include-kit', () => {
   const json = lessonSuggestJson([], 3, {
     operator: { state: 'missing', path: '/home/u/.project-flow/experience/ledger.md', entries: 0 },
   });

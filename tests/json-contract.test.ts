@@ -1,14 +1,14 @@
 /**
- * P2C-01 / RV-15：`--json` 成功/错误契约（冻结 v1）。
+ * P2C-01 / RV-15: `--json` success/error contract (frozen v1).
  *
- * 覆盖任务书验收 S1—S5 的跨命令代表用例：
- * - 成功：对象型加顶层 schemaVersion=1；数组型 {schemaVersion,entries}；
- *   单条型 {schemaVersion,entry}；lesson suggest 加 schemaVersion。
- * - 错误：stdout 只有一个 {schemaVersion:1,ok:false,error:{code,message,hint?,path?}}，
- *   stderr 为空，退出码保持 1/2；code 覆盖 usage/input/config/evidence/conflict/internal。
- * - check-return findings 与 gate 失败仍是报告对象（ok:false），不是错误信封。
+ * Representative cross-command cases for task-book acceptance S1-S5:
+ * - Success: object shapes get top-level schemaVersion=1; array shapes {schemaVersion,entries};
+ *   single-entry shapes {schemaVersion,entry}; lesson suggest adds schemaVersion.
+ * - Errors: stdout holds exactly one {schemaVersion:1,ok:false,error:{code,message,hint?,path?}},
+ *   stderr is empty and the exit code stays 1/2; code covers usage/input/config/evidence/conflict/internal.
+ * - check-return findings and failed gates remain report objects (ok:false), not error envelopes.
  *
- * 全部真子进程调用 CLI；只写系统临时目录。
+ * Every case invokes the real CLI in a child process and writes only to system temp dirs.
  */
 
 import { test } from 'node:test';
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
-/** 每个测试文件用独立 FLOW_HOME，避免读写开发机真实 ~/.project-flow。 */
+/** Each test file gets its own FLOW_HOME so the real ~/.project-flow is never touched. */
 const TEST_HOME = join(mkdtempSync(join(tmpdir(), 'flow-json-home-')), 'home');
 const FIXTURES = join(ROOT, 'tests', 'fixtures');
 const CHECK_RETURN_FIXTURES = join(FIXTURES, 'check-return');
@@ -38,7 +38,7 @@ interface RunResult {
 interface ErrorEnvelope {
   schemaVersion: number;
   ok: boolean;
-  /** v1 增量字段：本次调用短 ID；旧客户端可忽略。 */
+  /** v1 additive field: short ID for this invocation; old clients may ignore it. */
   runId?: string;
   error: { code: string; message: string; hint?: string; path?: string };
 }
@@ -60,17 +60,17 @@ function tempDir(): string {
   return mkdtempSync(join(tmpdir(), 'flow-json-'));
 }
 
-/** stdout 必须恰好一行、可解析、无人类文案。 */
+/** stdout must be exactly one parseable line with no human text. */
 function parseStdout(stdout: string): unknown {
   const trimmed = stdout.trim();
-  assert.notEqual(trimmed, '', 'stdout 不应为空');
-  assert.equal(trimmed.split('\n').length, 1, 'stdout 必须只有一个 JSON 对象');
+  assert.notEqual(trimmed, '', 'stdout must not be empty');
+  assert.equal(trimmed.split('\n').length, 1, 'stdout must hold exactly one JSON object');
   return JSON.parse(trimmed);
 }
 
 function assertErrorEnvelope(result: RunResult, code: string, exitCode: number): ErrorEnvelope {
   assert.equal(result.status, exitCode);
-  assert.equal(result.stderr, '', 'JSON 错误时 stderr 必须为空');
+  assert.equal(result.stderr, '', 'stderr must be empty on JSON errors');
   const data = parseStdout(result.stdout) as ErrorEnvelope;
   const topKeys = Object.keys(data).sort();
   assert.deepEqual(
@@ -82,17 +82,17 @@ function assertErrorEnvelope(result: RunResult, code: string, exitCode: number):
   assert.equal(data.ok, false);
   assert.equal(data.error.code, code);
   assert.equal(typeof data.error.message, 'string');
-  assert.ok(data.error.message.length > 0, 'error.message 不能为空');
+  assert.ok(data.error.message.length > 0, 'error.message must not be empty');
   assert.deepEqual(
     Object.keys(data.error).filter(
       (key) => !['code', 'message', 'hint', 'path'].includes(key),
     ),
     [],
-    'error 只允许 code/message/hint/path',
+    'error allows only code/message/hint/path',
   );
   for (const key of ['hint', 'path'] as const) {
     const value = data.error[key];
-    if (value !== undefined) assert.equal(typeof value, 'string', `error.${key} 必须是字符串`);
+    if (value !== undefined) assert.equal(typeof value, 'string', `error.${key} must be a string`);
   }
   return data;
 }
@@ -105,14 +105,14 @@ function checkReturnArgs(fixture: string): string[] {
   ];
 }
 
-// A / S1：对象型成功输出
+// A / S1: object-shaped success output
 
-test('成功契约 · check-return 对象加顶层 schemaVersion，原字段不变', () => {
+test('success contract · check-return object gets top-level schemaVersion, fields unchanged', () => {
   const result = run([...checkReturnArgs('good'), '--json']);
 
   assert.equal(result.status, 0);
-  // 未提供 --base 的范围受限提示仍走 stderr（成功输出不混入 stdout）。
-  assert.match(result.stderr, /范围受限/);
+  // The limited-scope hint for a missing --base still goes to stderr (stdout stays clean).
+  assert.match(result.stderr, /limited scope/);
   const data = parseStdout(result.stdout) as {
     schemaVersion: number;
     ok: boolean;
@@ -127,7 +127,7 @@ test('成功契约 · check-return 对象加顶层 schemaVersion，原字段不�
   assert.deepEqual(data.findings, []);
 });
 
-test('成功契约 · score 对象加顶层 schemaVersion，报告字段保留', () => {
+test('success contract · score object gets top-level schemaVersion, report fields kept', () => {
   const result = run([
     'score',
     `--evidence=${join(FIXTURES, 'score', 'evidence-full.json')}`,
@@ -149,9 +149,9 @@ test('成功契约 · score 对象加顶层 schemaVersion，报告字段保留',
   assert.equal(data.dimensions.length, 16);
 });
 
-// A / S2：数组型、单条型、检索型
+// A / S2: array, single-entry and search shapes
 
-test('成功契约 · lesson list 包装为 {schemaVersion,entries}', () => {
+test('success contract · lesson list wraps as {schemaVersion,entries}', () => {
   const result = run(['lesson', 'list', `--ledger=${LESSON_LEDGER}`, '--json']);
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -171,7 +171,7 @@ test('成功契约 · lesson list 包装为 {schemaVersion,entries}', () => {
   );
 });
 
-test('成功契约 · lesson suggest 在 {entries,limit} 上加 schemaVersion', () => {
+test('success contract · lesson suggest adds schemaVersion to {entries,limit}', () => {
   const dir = tempDir();
   try {
     const ledgerDir = join(dir, 'docs', 'engineering', 'ledger');
@@ -202,7 +202,7 @@ test('成功契约 · lesson suggest 在 {entries,limit} 上加 schemaVersion', 
   }
 });
 
-test('成功契约 · evidence add 包装为 {schemaVersion,entry}，list 包装为 {schemaVersion,entries}', () => {
+test('success contract · evidence add wraps as {schemaVersion,entry}, list as {schemaVersion,entries}', () => {
   const dir = tempDir();
   try {
     const source = join(dir, 'build.log');
@@ -250,9 +250,9 @@ test('成功契约 · evidence add 包装为 {schemaVersion,entry}，list 包装
   }
 });
 
-// B / S3：错误 JSON（usage/input/config/evidence/conflict/internal）
+// B / S3: error JSON (usage/input/config/evidence/conflict/internal)
 
-test('错误契约 · usage：check-return 缺 --task', () => {
+test('error contract · usage: check-return missing --task', () => {
   const result = run(['check-return', '--json']);
 
   const data = assertErrorEnvelope(result, 'usage', 2);
@@ -260,14 +260,14 @@ test('错误契约 · usage：check-return 缺 --task', () => {
   assert.match(data.error.hint ?? '', /flow help/);
 });
 
-test('错误契约 · usage：未知选项也不落回人类文案', () => {
+test('error contract · usage: unknown option never falls back to human text', () => {
   const result = run(['lesson', 'list', '--json', '--nope']);
 
   const data = assertErrorEnvelope(result, 'usage', 2);
   assert.match(data.error.message, /--nope/);
 });
 
-test('错误契约 · input：check-return 任务包不存在（带 path 与 hint）', () => {
+test('error contract · input: check-return task package not found (with path and hint)', () => {
   const result = run([
     'check-return',
     `--task=${join(ROOT, 'no-such-task.json')}`,
@@ -276,12 +276,12 @@ test('错误契约 · input：check-return 任务包不存在（带 path 与 hin
   ]);
 
   const data = assertErrorEnvelope(result, 'input', 2);
-  assert.match(data.error.message, /不存在/);
+  assert.match(data.error.message, /not found/);
   assert.match(data.error.path ?? '', /no-such-task\.json$/);
   assert.match(data.error.hint ?? '', /.+/);
 });
 
-test('错误契约 · config：doctor 读到坏 .flow.json', () => {
+test('error contract · config: doctor reads a corrupt .flow.json', () => {
   const dir = tempDir();
   try {
     writeFileSync(join(dir, '.flow.json'), '{ 坏 JSON', 'utf8');
@@ -295,7 +295,7 @@ test('错误契约 · config：doctor 读到坏 .flow.json', () => {
   }
 });
 
-test('错误契约 · evidence：score 证据非法（exit 1，不是报告）', () => {
+test('error contract · evidence: invalid score evidence (exit 1, not a report)', () => {
   const result = run([
     'score',
     `--evidence=${join(FIXTURES, 'score', 'bad', 'evidence-not-string.json')}`,
@@ -308,7 +308,7 @@ test('错误契约 · evidence：score 证据非法（exit 1，不是报告）',
   assert.match(data.error.message, /A1/);
 });
 
-test('错误契约 · conflict：evidence add 同名已存在（exit 1）', () => {
+test('error contract · conflict: evidence add with an existing name (exit 1)', () => {
   const dir = tempDir();
   try {
     const source = join(dir, 'source.txt');
@@ -332,9 +332,9 @@ test('错误契约 · conflict：evidence add 同名已存在（exit 1）', () =
   }
 });
 
-test('错误契约 · internal：读不到当前目录时仍是错误 JSON', () => {
+test('error contract · internal: unreadable current directory still yields error JSON', () => {
   const dir = tempDir();
-  // 子进程在已删除的 cwd 里启动 → process.cwd() 抛非业务异常 → internal。
+  // Start the child in a deleted cwd -> process.cwd() throws a non-domain error -> internal.
   const script = `cd "${dir}" && rmdir "${dir}" && exec "${process.execPath}" "${CLI}" doctor --json`;
   const result = spawnSync('/bin/sh', ['-c', script], { encoding: 'utf8' });
 
@@ -351,17 +351,17 @@ test('错误契约 · internal：读不到当前目录时仍是错误 JSON', () 
   assert.equal(data.ok, false);
   assert.equal(data.error.code, 'internal');
   assert.ok(data.error.message.length > 0);
-  assert.match(data.error.hint ?? '', /反馈给维护者/);
+  assert.match(data.error.hint ?? '', /Report this output to the maintainer/);
 });
 
-// C / S5：成功但 ok=false 的报告仍是报告对象
+// C / S5: reports with ok=false are still report objects
 
-test('报告契约 · check-return findings：报告对象加 schemaVersion，不是错误信封', () => {
+test('report contract · check-return findings: report object gets schemaVersion, not an error envelope', () => {
   const result = run([...checkReturnArgs('bad-04'), '--json']);
 
   assert.equal(result.status, 1);
-  // 检查跑完但 findings 不是错误：stdout 仍是报告，stderr 只有范围受限提示。
-  assert.match(result.stderr, /范围受限/);
+  // The check completed with findings, which are not errors: stdout stays a report, stderr has only the limited-scope hint.
+  assert.match(result.stderr, /limited scope/);
   const data = parseStdout(result.stdout) as {
     schemaVersion: number;
     ok: boolean;
@@ -373,10 +373,10 @@ test('报告契约 · check-return findings：报告对象加 schemaVersion，�
   assert.equal(data.ok, false);
   assert.equal(data.summary.errors, 1);
   assert.equal(data.findings[0]?.rule, 'CR-05');
-  assert.equal(data.error, undefined, '报告对象不应出现错误信封字段');
+  assert.equal(data.error, undefined, 'a report object must not carry error-envelope fields');
 });
 
-test('报告契约 · gate failed：报告对象加 schemaVersion，不是错误信封', () => {
+test('report contract · gate failed: report object gets schemaVersion, not an error envelope', () => {
   const dir = tempDir();
   try {
     writeFileSync(
@@ -409,37 +409,37 @@ test('报告契约 · gate failed：报告对象加 schemaVersion，不是错误
       data.steps.map((step) => step.status),
       ['passed', 'failed'],
     );
-    assert.equal(data.error, undefined, '报告对象不应出现错误信封字段');
+    assert.equal(data.error, undefined, 'a report object must not carry error-envelope fields');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-// D / S4：帮助与人类模式
+// D / S4: help and human mode
 
-test('帮助契约 · 说明 schemaVersion=1 与错误 JSON', () => {
+test('help contract · documents schemaVersion=1 and error JSON', () => {
   const result = run(['help']);
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /schemaVersion/);
   assert.match(result.stdout, /ok:false/);
   assert.match(result.stdout, /usage\/input\/config\/evidence\/conflict\/internal/);
-  assert.match(result.stdout, /stderr 为空/);
+  assert.match(result.stdout, /stderr is empty/);
 });
 
-test('人类模式不变 · 同样缺 --task 时仍只写 stderr、stdout 为空', () => {
+test('human mode unchanged · missing --task still writes stderr only, stdout empty', () => {
   const result = run(['check-return']);
 
   assert.equal(result.status, 2);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /--task/);
-  assert.match(result.stderr, /用法/);
+  assert.match(result.stderr, /Usage/);
   assert.doesNotMatch(result.stderr, /schemaVersion/);
 });
 
-// E / review：新增命令的 JSON 契约
+// E / review: JSON contract of the new command
 
-/** 非 git 临时项目：两个任务包 + 交付记录，够跑 review（asOf=unknown 是合法事实）。 */
+/** Non-git temp project: two task packages plus receipts, enough to run review (asOf=unknown is a valid fact). */
 function reviewProject(): string {
   const dir = tempDir();
   const tasks = join(dir, 'docs', 'engineering', 'tasks');
@@ -480,13 +480,13 @@ function reviewProject(): string {
   return dir;
 }
 
-test('成功契约 · review 对象：schemaVersion=1、ok、asOf、tasks[]、gate{state,head,ranAt,ok}', () => {
+test('success contract · review object: schemaVersion=1, ok, asOf, tasks[], gate{state,head,ranAt,ok}', () => {
   const dir = reviewProject();
   try {
     const result = run(['review', '--tasks=JC-A,JC-B', `--dir=${dir}`, '--json']);
 
     assert.equal(result.status, 0);
-    assert.equal(result.stderr, '', 'review 成功时不应写 stderr');
+    assert.equal(result.stderr, '', 'review success must not write stderr');
     const data = parseStdout(result.stdout) as {
       schemaVersion: number;
       ok: boolean;
@@ -497,7 +497,7 @@ test('成功契约 · review 对象：schemaVersion=1、ok、asOf、tasks[]、ga
     assert.deepEqual(Object.keys(data).sort(), ['asOf', 'gate', 'ok', 'schemaVersion', 'tasks']);
     assert.equal(data.schemaVersion, 1);
     assert.equal(data.ok, true);
-    assert.equal(data.asOf, 'unknown', '非 git 目录 as_of 写 unknown，不猜');
+    assert.equal(data.asOf, 'unknown', 'a non-git directory must report as_of unknown, never a guess');
     assert.equal(data.tasks.length, 2);
     assert.deepEqual(
       Object.keys(data.tasks[0] ?? {}).sort(),
@@ -522,10 +522,10 @@ test('成功契约 · review 对象：schemaVersion=1、ok、asOf、tasks[]、ga
   }
 });
 
-test('错误契约 · usage：review 任务 ID 含路径穿越', () => {
+test('error contract · usage: review task ID contains path traversal', () => {
   const result = run(['review', '--tasks=../etc/passwd', '--json']);
 
   const data = assertErrorEnvelope(result, 'usage', 2);
-  assert.match(data.error.message, /任务 ID 非法/);
+  assert.match(data.error.message, /Invalid task ID/);
   assert.match(data.error.hint ?? '', /flow help/);
 });

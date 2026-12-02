@@ -1,176 +1,194 @@
 # project-flow
 
-把**启动包**的规则落到**具体项目**里的命令行工具。
+A command-line tool that lands the **starter kit**'s rules in a **concrete project**.
 
-- **启动包**（`../多Agent动态并行工程启动包`）：政策与基准——红线、模板、审计清单、质量标准。
-- **本工具**：执行层——铺骨架、生成索引、校验回执、算分、编排门禁。
-- **未来插件**：交付形态——把同一批命令暴露成 DSH 工具/卡片。
+- **Starter kit** (`../多Agent动态并行工程启动包`): policy and standards — red lines, templates, audit checklist, quality standard.
+- **This tool**: the enforcement layer — scaffolds a project, generates indexes, checks receipts, computes scores, orchestrates gates.
+- **Future plugin**: the delivery form — exposes the same commands as DSH tools/cards.
 
-一句话：**政策在启动包，执法在这里，交付在插件。**
+In one line: **policy lives in the starter kit, enforcement lives here, delivery lives in the plugin.**
 
-> 规则源：启动包仓库（`.flow.json` 记路径与版本）；仓库内 [`docs/kit/`](docs/kit/SNAPSHOT.md) 是**只读快照**，改规则去源仓库。
-> 本项目自己的工程文档：`docs/engineering/`（任务单、证据、台账）。
+> Rule source: the starter kit repository (`.flow.json` records its path and version); the in-repo [`docs/kit/`](docs/kit/SNAPSHOT.md) is a **read-only snapshot** — change rules in the source repository.
+> This project's own engineering documents: `docs/engineering/` (task books, evidence, ledgers).
 
-> 当前设计与全部决议：[`docs/DESIGN.md`](docs/DESIGN.md)（唯一设计入口）。
-> 旧草稿（MRD/PRD/CAPABILITIES/DECISIONS/SCHEMA/REUSE）已于 2026-10-24 合并进该文档。
+> Current design and all decisions: [`docs/DESIGN.md`](docs/DESIGN.md) (the single design entry point).
+> The old drafts (MRD/PRD/CAPABILITIES/DECISIONS/SCHEMA/REUSE) were merged into that document on 2026-10-24.
 
-## 现在能跑
+## What runs today
 
 ```bash
-# 铺项目骨架（记录启动包版本；已有文件不覆盖，--force 才覆盖）
-# .gitignore 例外：append-only 维护一个 managed 块（只含两条门禁本地产物），--force 也不覆盖
-# 启动包必须显式指定：--kit 或 FLOW_KIT（不再内置个人路径）
-node src/cli.ts scaffold <目标目录> --name=<项目名> (--kit <启动包路径> | FLOW_KIT=<启动包路径>) [--force]
+# Scaffold a project (records the starter kit version; existing files are not overwritten, only --force overwrites)
+# .gitignore exception: maintain one append-only managed block (only the two local gate artifacts);
+# --force does not overwrite it either
+# The starter kit must be explicit: --kit or FLOW_KIT (no built-in personal path)
+node src/cli.ts scaffold <target dir> --name=<project name> (--kit <starter kit path> | FLOW_KIT=<starter kit path>) [--force]
 
-# 生成「文件 + 标题」索引
-node src/cli.ts index <目录>                       # 打印
-node src/cli.ts index <目录> --out=index.md --write  # 写回
-node src/cli.ts index <目录> --out=index.md --check  # 不一致退出 1
+# Generate a "file + title" index
+node src/cli.ts index <dir>                       # print
+node src/cli.ts index <dir> --out=index.md --write  # write back
+node src/cli.ts index <dir> --out=index.md --check  # exit 1 on mismatch
 
-# 校验交付记录（只查形式；--json 给机器读；缺检索记录/doc_impact/本次发现非六字段/缺自决与待复核两节只警告 stderr）
-# 任务包 doc_impact.update 声明的文档必须出现在回执 ## 变更文件（DOC-01），缺失 exit 1
-node src/cli.ts check-return --task=<任务包.json> --receipt=<交付.md> [--repo=<目录>] [--base=<ref>] [--json]
+# Check a delivery receipt (form only; --json for machines; a missing search record/doc_impact,
+# non-six-field findings, or missing self-decision and needs-human-review sections only warn on stderr)
+# Documents declared in task package doc_impact.update must appear in the receipt's ## 变更文件 (DOC-01);
+# missing -> exit 1
+node src/cli.ts check-return --task=<task package.json> --receipt=<delivery.md> [--repo=<dir>] [--base=<ref>] [--json]
 
-# 自检配置 / 启动包 / 目录（--fix 只建目录）
-node src/cli.ts doctor [--dir=<项目目录>] [--check-index=<目录>:<文件>] [--fix] [--json]
+# Self-check config / starter kit / directories (--fix only creates directories)
+node src/cli.ts doctor [--dir=<project dir>] [--check-index=<dir>:<file>] [--fix] [--json]
 
-# 生成任务书（经验 top-3；角色卡可选；缺 experience 检索记录/doc_impact 时 stderr 提醒，任务书照常输出）
-# 任务包可选 doc_impact：{"update":["docs/DESIGN.md"],"note":"无需更新时的说明"}（两者至少一个）
-# brief 固定渲染 ## 文档影响：update 逐条列出、note 显示；未声明写“未声明”
-node src/cli.ts brief --task=<任务包.json> [--role-card=<角色卡.md>] [--out=<文件>] [--force]
+# Generate a task book (top-3 lessons; role card optional; a missing experience search record/doc_impact
+# warns on stderr and the task book is still emitted)
+# Task package optional doc_impact: {"update":["docs/DESIGN.md"],"note":"explanation when no update is needed"}
+# (at least one of the two)
+# brief always renders ## Document impact: update lists each path, note is shown; undeclared prints "not declared"
+node src/cli.ts brief --task=<task package.json> [--role-card=<role card.md>] [--out=<file>] [--force]
 
-# 派单 prompt：任务书 + 角色边界 + 角色规程 + 回执硬性检查，可直接粘给 codex / mimo /
-# copilot / 人工执行者。只读：不派单、不起进程、不写回执。auditor/reviewer 自动带只读边界
-# 并加载审核者规程（不是执行者规程）；回执路径不按角色分叉，所有角色都写
-# docs/engineering/tasks/交付-<任务ID>.md。
-node src/cli.ts dispatch --task=<任务包.json> [--role-card=<角色卡.md>] [--executor=<名字>] [--out=<文件>] [--force]
+# Dispatch prompt: task book + role boundary + role procedure + receipt hard checks, ready to paste into
+# codex / mimo / copilot / a human executor. Read-only: does not dispatch, does not start processes,
+# does not write receipts. auditor/reviewer automatically get the read-only boundary and load the auditor
+# procedure (not the builder procedure); the receipt path does not fork by role — every role writes
+# docs/engineering/tasks/交付-<task ID>.md.
+node src/cli.ts dispatch --task=<task package.json> [--role-card=<role card.md>] [--executor=<name>] [--out=<file>] [--force]
 
-# 按任务包 role 派单：读 models.json 的 roles 映射（缺省用与角色同名的 profile）选模型并调用
-# 执行器；--profile 可显式覆盖。输出命中额度信号就换下一个候选，命中登录/密钥信号立即停。
-# 每次尝试追加 docs/engineering/evidence/quota.jsonl 与 agent-runs.jsonl（谁在哪个任务上做了什么）。
-# 不主动探测额度、也不自动切回：额度恢复后重跑同一命令即可。--dry-run 只列命令、不起进程。
-node src/cli.ts run --task=<任务包.json> [--profile=<模型组>] [--models=<文件>] [--dir=<目录>] [--dry-run] [--json]
+# Dispatch by task package role: read models.json roles mapping (default: a profile with the same name
+# as the role) to pick a model and call the executor; --profile overrides explicitly. On a quota signal
+# switch to the next candidate; on a login/key signal stop immediately.
+# Every attempt appends docs/engineering/evidence/quota.jsonl and agent-runs.jsonl (who did what on which task).
+# Does not probe quota and does not switch back automatically: rerun the same command after quota recovers.
+# --dry-run only lists commands and starts no process.
+node src/cli.ts run --task=<task package.json> [--profile=<model group>] [--models=<file>] [--dir=<dir>] [--dry-run] [--json]
 
-# 只读查询派单台账：谁执行、谁审核、是否同一模型（默认倒序 20 条；--task/--role 过滤）
-# 台账缺失按空结果 exit 0；坏行计入 invalid 并提示，不阻断。不写台账、不起进程。
-node src/cli.ts runs [--dir=<项目目录>] [--task=<任务ID>] [--role=<角色>] [--limit=20] [--json]
+# Read-only query of the dispatch ledger: who executed, who reviewed, whether it was the same model
+# (default reverse chronological, 20; filter with --task/--role)
+# A missing ledger is an empty result with exit 0; bad lines count as invalid and warn without blocking.
+# Writes no ledger, starts no process.
+node src/cli.ts runs [--dir=<project dir>] [--task=<task ID>] [--role=<role>] [--limit=20] [--json]
 
-# 审计自动化（依据启动包审计清单与质量标准）
-node src/cli.ts audit init --dir=<项目目录> [--scope=<范围>] [--force] [--json]
-node src/cli.ts audit brief --dimension=G [--out=<文件>] [--force] [--json]
+# Audit automation (based on the starter kit audit checklist and quality standard)
+node src/cli.ts audit init --dir=<project dir> [--scope=<scope>] [--force] [--json]
+node src/cli.ts audit brief --dimension=G [--out=<file>] [--force] [--json]
 node src/cli.ts audit check [--strict] [--json]
 node src/cli.ts audit score [--json]
 
-# 按启动包顺序看状态 / 只推进一步（gate 需 --yes）
-node src/cli.ts auto status [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--json]
-node src/cli.ts auto next [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--json]
-node src/cli.ts auto run  [--task=<任务包.json>] [--dir=<项目目录>] [--base=<ref>] [--yes] [--max-steps=10] [--json]
+# Follow the starter kit order to see status / advance one step (gate needs --yes)
+node src/cli.ts auto status [--task=<task package.json>] [--dir=<project dir>] [--base=<ref>] [--json]
+node src/cli.ts auto next [--task=<task package.json>] [--dir=<project dir>] [--base=<ref>] [--yes] [--json]
+node src/cli.ts auto run  [--task=<task package.json>] [--dir=<project dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]
 
-# 复算 16 维加权与封顶（度量基准 v1.1；分母来自审计清单）
-node src/cli.ts score --evidence=<证据.json> [--standard=<标准.md>] [--checklist=<清单.md>] [--json]
+# Recompute the 16-dimension weighted score and cap (metric standard v1.1; the denominator comes from the audit checklist)
+node src/cli.ts score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]
 
-# 经验反馈与收录（默认写操作者库 $FLOW_HOME/experience/ledger.md；--to=project 或显式 --ledger 写项目台账）
-node src/cli.ts lesson add --from=<交付.md> [--to=operator|project] [--allow-unsafe] [--dir=<项目目录>]
-node src/cli.ts lesson list [--source=operator|project|all] [--dir=<项目目录>] [--json]
-node src/cli.ts lesson promote --id=<OP-001|L-001> [--out=<提案.md>]
-node src/cli.ts lesson suggest [--role=<角色>] [--path=<路径>] [--tag=<文本>] [--limit=3] [--include-kit] [--json]
-node src/cli.ts lesson suggest --role=builder --include-kit --json   # 操作者库 + 项目台账 + 启动包 06-通用经验
+# Lesson feedback and capture (default: operator ledger $FLOW_HOME/experience/ledger.md; --to=project or an explicit --ledger writes the project ledger)
+node src/cli.ts lesson add --from=<delivery.md> [--to=operator|project] [--allow-unsafe] [--dir=<project dir>]
+node src/cli.ts lesson list [--source=operator|project|all] [--dir=<project dir>] [--json]
+node src/cli.ts lesson promote --id=<OP-001|L-001> [--out=<proposal.md>]
+node src/cli.ts lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--json]
+node src/cli.ts lesson suggest --role=builder --include-kit --json   # operator ledger + project ledger + starter kit 06-通用经验
 
-# 版本（--json 带 schemaVersion）
+# Version (--json carries schemaVersion)
 node src/cli.ts version [--json]
 
-# 交接事实（判断与下一步留空；Markdown 追加“交付记录自决与待复核”，旧记录只汇总条数）
-node src/cli.ts handoff [--dir=<项目目录>] [--out=<文件>] [--gate-report=<文件>] [--json]
+# Handoff facts (judgement and next steps left blank; Markdown appends the delivery-record self-decisions and
+# needs-human-review section; old records only sum counts)
+node src/cli.ts handoff [--dir=<project dir>] [--out=<file>] [--gate-report=<file>] [--json]
 
-# 变更批次复核包（一批任务的回执聚合：自决/待人工复核/未验证/闸门事实；建议下一步留白）
-node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]
+# Change-batch review pack (receipts of a batch of tasks aggregated: self-decisions / needs human review / unverified / gate facts; next steps left blank)
+node src/cli.ts review --tasks=<ID[,ID]> [--dir=<project dir>] [--out=<file>] [--force] [--json]
 
-# 默认推送护栏：安装/检查 pre-push（幂等；已有不同 hook 需 --force 并先备份）。不会自动安装。
-node src/cli.ts guard install [--force] [--dir=<项目目录>] [--json]
-node src/cli.ts guard status [--dir=<项目目录>] [--json]
+# Default push guardrail: install/check pre-push (idempotent; an existing different hook needs --force and a backup first). Never installs automatically.
+node src/cli.ts guard install [--force] [--dir=<project dir>] [--json]
+node src/cli.ts guard status [--dir=<project dir>] [--json]
 
-# 默认护栏下的推送：干净工作区 + gate 适用当前 HEAD + 复核包 as_of（或 --now --reason 留痕）。
-# -- 之后的参数原样传给 git push；git 退出码原样返回；--dry-run 只校验、不写令牌、不推送。
-node src/cli.ts push (--review=<复核包.md> | --now --reason="理由") [--dry-run] [--dir=<项目目录>] [--json] [-- <git push 参数...>]
+# Push under the default guardrail: clean worktree + gate applicable to current HEAD + review pack as_of
+# (or --now --reason recorded). Arguments after -- are passed to git push unchanged; git's exit code is
+# returned unchanged; --dry-run only validates, writes no token, does not push.
+node src/cli.ts push (--review=<review pack.md> | --now --reason="reason") [--dry-run] [--dir=<project dir>] [--json] [-- <git push args...>]
 
-# 门禁编排（读 gate.json；失败即停，写报告）
-node src/cli.ts gate [--config=<gate.json>] [--dir=<项目目录>] [--report=<文件>] [--json]
+# Gate orchestration (reads gate.json; stops on first failure, writes a report)
+node src/cli.ts gate [--config=<gate.json>] [--dir=<project dir>] [--report=<file>] [--json]
 
-# 安全预览门禁步骤（只读：不执行命令、不写报告/台账；--json 给机器读）
-node src/cli.ts gate --dry-run [--config=<gate.json>] [--dir=<项目目录>] [--json]
+# Safely preview gate steps (read-only: runs no command, writes no report/ledger; --json for machines)
+node src/cli.ts gate --dry-run [--config=<gate.json>] [--dir=<project dir>] [--json]
 
-# 文档系统最小版：init 幂等铺 docs 骨架；check 校验纳管清单里的元数据/替代目标/本地链接（v1 不查章节）
-node src/cli.ts doc init [--dir=<项目目录>] [--json]
-node src/cli.ts doc check [--dir=<项目目录>] [--json]
+# Document system minimal version: init idempotently scaffolds the docs skeleton; check validates metadata/replacement
+# targets/local links in the managed list (v1 does not check sections)
+node src/cli.ts doc init [--dir=<project dir>] [--json]
+node src/cli.ts doc check [--dir=<project dir>] [--json]
 
-# 证据归位（复制 + sha256 + 索引）与列表
-node src/cli.ts evidence add --from=<文件> --topic=<主题> [--date=YYYY-MM-DD] [--command="…"] [--json]
-node src/cli.ts evidence list [--dir=<项目目录>] [--json]
+# Evidence capture (copy + sha256 + index) and listing
+node src/cli.ts evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="…"] [--json]
+node src/cli.ts evidence list [--dir=<project dir>] [--json]
 ```
 
-> `models.json` 是本机配置（执行器路径、模型名、额度降级顺序），**不进版本库**；照
-> [`models.example.json`](models.example.json) 复制一份改成本机实际值。`profiles` 决定「哪档模型干什么活」，
-> `roles` 把任务包角色（builder / auditor / reviewer / ops）映射到 profile；不写 `roles` 时用同名 profile。
-> auditor/reviewer 建议配只读执行器（如 `codex -s read-only`），builder/ops 用可写执行器；只读位可加 `-o {receipt}`，让 CLI 把“最后一条消息”写进回执，模型不碰仓库。`retry.maxAttempts` 限制一次派单最多试几个模型。
-> 测试链路请用 `models.example.json` 里的 `smoke` profile（只含最便宜的 `xiaomi/mimo-v2.6-flash`）。
-> copilot 执行器需要先登录（`copilot` 内 `/login` 或配置 `GH_TOKEN`），当前未登录会按 auth 失败停下，不换模型。
+> `models.json` is local machine config (executor paths, model names, quota fallback order) and **is not
+> committed**; copy [`models.example.json`](models.example.json) and set your local values. `profiles` decides
+> "which model tier does what work"; `roles` maps task-package roles (builder / auditor / reviewer / ops) to
+> profiles; when `roles` is absent, a profile with the same name is used.
+> auditor/reviewer should use a read-only executor (e.g. `codex -s read-only`), builder/ops a writable executor;
+> a read-only slot can add `-o {receipt}` so the CLI writes the "last message" into the receipt without the model
+> touching the repository. `retry.maxAttempts` limits how many models one dispatch tries.
+> For test runs use the `smoke` profile in `models.example.json` (only the cheapest `xiaomi/mimo-v2.6-flash`).
+> The copilot executor must be logged in first (`/login` inside `copilot` or configure `GH_TOKEN`); when it is not
+> logged in it stops as an auth failure instead of switching models.
 
-技术栈：Node **≥24** 直接跑 `.ts`，**零运行时依赖**；开发态无构建，发布包由 `prepack` 编译到 `dist/`；测试用 `node:test`。
-开发依赖只有 `typescript` 与 `@types/node`。`npm run check` = 类型检查 + 全部测试。
+Tech stack: Node **≥24** runs `.ts` directly, **zero runtime dependencies**; no build in development, the release
+package is compiled to `dist/` by `prepack`; tests use `node:test`.
+Dev dependencies are only `typescript` and `@types/node`. `npm run check` = typecheck + all tests.
 
-## 状态
+## Status
 
-- ✅ 二十个命令：`scaffold`、`index`、`check-return` v0.1、`doctor`（含 D7 门禁新鲜度）、`brief`、`score`（v1.1 标准、清单分母、证据覆盖率）、`lesson`（操作者 home + 三源检索、脱敏、列表来源过滤、OP 晋级）、`handoff`、`review`（变更批次复核包）、`guard`（默认推送护栏 pre-push 的安装/检查）、`push`（干净工作区 + gate 适用 + 复核包/`--now` 留痕，令牌与运行台账）、`gate`（报告绑定 HEAD + 运行台账；`--dry-run` 只预览不执行）、`evidence`（add/list/verify）、`log`（运行台账/统计）、`auto`（status/next/run 状态机）、`audit`（187 条计划/维度任务书/证据校验）、`doc`（文档系统 v1：`doc init` / `doc check`；9 项元数据、`deprecated` 替代、本地 Markdown 链接；**不查章节**，完整规则仍以启动包检查器为准）、`dispatch`（任务书 + 角色边界 + 角色规程拼成派单 prompt；审核角色用审核者规程）、`run`（按任务包 role 选 profile 派单，额度失败自动降级，写 quota 与 agent-runs 两条台账）、`runs`（只读查询 agent-runs 派单台账：按任务/角色过滤、坏行计数、人读与 `--json` 输出，不写台账）（全量测试通过 `npm run check`）
-- ✅ P0-a 地基（2026-10-24）：类型检查、CLI 参数解析、两个静默 bug、命令级测试
-- ✅ P0-b `check-return` v0.1：10 条 CR 形式检查（CR-11 本次发现、CR-12 实际 diff）+ DOC-01 文档影响；任务包缺 `experience.candidates`/`note` / `doc_impact` 时 stderr 追加检索记录/文档影响 warning；`## 本次发现` 非“无/无新增”且不是六字段 `- 字段：值` 时 stderr 追加格式 warning（提示 `lesson add` 会失败）；回执缺 `## 自决记录` / `## 需要人工复核` 或该节为空时 stderr 追加 warning（写“无/无新增”算已回答）；四类 warning 都不是 error、findings/summary/退出码不变，旧回执继续可用；CR-03/CR-10 留人抽样
-- ✅ 文档影响闭环（DOCSYS-02）：任务包新增可选 `doc_impact`，形状 `{update?: string[], note?: string}`——`update` 条目必须是非空仓库相对路径（拒绝绝对路径与 `..` 段），`note` 非空字符串，两者至少一个；字段存在但为空/类型错 → 任务包解析退出 2，未写该字段的旧任务包行为不变。`brief` 固定渲染 `## 文档影响`（update 逐条列出、note 显示为说明；未声明写“未声明”并在 stderr 提醒，退出码不变、同输入逐字一致）。`check-return` 新增 DOC-01：`doc_impact.update` 的每个路径必须出现在回执 `## 变更文件`（posix 归一化后精确比较），缺失逐条 error 并点名路径、退出 1；note-only 不产生 finding；未声明 `doc_impact` 只给 stderr warning（不改 findings/summary/退出码），现有 CR 规则不变。解析/类型校验只在 `src/core/task-package.ts` 一处，`brief` 与 `check-return` 共用同一结果；**不查章节、不做 handoff 汇总、不新增 MCP 工具**
-- ✅ 变更批次复核包：`flow review --tasks=<ID[,ID]>` 聚合一批任务的回执（一句话结果/自决记录/需要人工复核/未验证）与最近闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 current / stale / unknown），最后只留「建议下一步（待人工判断）」标题；缺任务包/回执退出 2 并点名，不编造判断、不写当前时间（同输入逐字一致）。`flow handoff` 的 Markdown 追加「交付记录自决与待复核」（只列至少一节有内容的交付记录，两节都缺/空的旧记录省略并汇总条数；`--json` 契约不变）
-- ✅ scaffold 忽略本地产物 + 首任务基线提示（SCAFFOLD-02）：`flow scaffold` 在目标项目维护一个 append-only 的 managed `.gitignore` 块——没有 `.gitignore` 时新建（注释标记 + 恰两条 `docs/engineering/evidence/gate-latest.json`、`docs/engineering/evidence/runs.jsonl`，不写 `.scratch/`、`dist/` 等项目特定路径），已有文件时只追加缺失项、不覆盖不重排，两条都在（无论有无标记）时一个字节都不改；结果分别进返回的 `created` / `appended`，人类输出在追加时多一行“追加 .gitignore（managed 块）”（新建仍由“新建 .gitignore”覆盖，幂等时无追加行），连续两次 scaffold 第二次不再改 `.gitignore`；`--force` 对它无效，README.md/`.flow.json` 的 force 语义不变。生成的 `docs/engineering/README.md` 增加“派单前 / 收口”三条提示：先提交 baseline（`.flow.json` + `docs/engineering/` + 任务包/任务书）再让 `check-return` 用它作 `--base`；复核包写到被忽略目录或仓库外（提交会让 `as_of` 过期）；gate 产物已由 managed 块排除，不靠删除产物凑干净工作区。不改 gate 报告/运行台账默认路径，不自动提交
-- ✅ 默认推送护栏（PUSH-01）：`flow guard install` 把内置 POSIX sh hook 写到 git 实际读取的 hooks 目录（0755、幂等；已有不同 hook 需 `--force`，先备份 `pre-push.bak`；非 git 退出 2），`flow guard status --json` 报 installed/outdated/missing/not-git（schemaVersion=1）；`flow push` 校验顺序为 非 git→2、工作区脏→1、gate 缺失/未通过/不适用→1、`--review` 与 `--now` 同给→2、两者都无→1、`--now` 空理由→2、复核包 as_of 不匹配 HEAD→1。真实推送前写 0600 令牌（`<HEAD> <epoch>`，TTL 300s），`git push` 成败都清理令牌并追加 `command=push` 运行台账。**默认护栏不是硬保证**：`--no-verify`、未安装 hook、`core.hooksPath`、其他工作树都能绕开；硬保证要来自远端保护或人工审批
-- ✅ P0-c（2026-10-24）：配置自检、任务书生成、16 维打分、经验反馈与收录
-- ✅ P1（2026-10-25）：交接事实、门禁编排、证据归位；项目自己的 `gate.json` 已跑通
-- ✅ P0-d 评审修复：任务包单一模型、评分分母来自清单、门禁报告绑定 HEAD
-- ✅ P1 工具侧：证据覆盖率/版本哈希/原子写/显式启动包路径/git diff 对照/真实全流程
-- ✅ P2（部分）：经验检索（lesson suggest）；RV-11/13/18 契约与流程写入 DESIGN §17；**RV-15 JSON 契约 v1 已冻结**（schemaVersion/错误信封）；ledger/多项目/插件暂缓
-- ✅ 启动包 V4.5：角色卡 ×4、回执与证据规范、模板两栏；`docs/kit` 已同步到 `9c7d0d5`（82 文件，校验清单已重生成）；已打 `v4.5-2026-10-25` tag
-- ✅ 启动包 V4.6：通用经验 015—017 升 ACTIVE；`docs/kit` 快照同步到 `2f9877b`（86 文件），项目配置升 v4.6
-- ✅ 安装态：`npm pack` + 临时项目 `npm install` 后 `flow version --json` 可运行（Node 24 不允许在 node_modules 剥离 TS，发布包走 `dist/`）
-- ✅ DSH 集成：`plugin/mcp-server.mjs` 提供 14 个只读 + 4 个安全写 MCP 工具（写操作先预览、`confirm` 后执行）；`flow_lesson_suggest` 默认合并操作者 + 项目，`include_kit`（等价 CLI `--include-kit`）再加通用库，`flow_check_return` / `flow_brief` 把 CLI stderr 的 warning 作为第二个 content 块透传（第一块仍是可 `JSON.parse` 的报告 / 任务书 Markdown）；`skills/project-flow/SKILL.md` 提供流程说明。配置见 `plugin/README.md`
-- ⚠️ DSH 页面：`dsh-plugin/` 页面插件代码已于 2026-10-26 删除（曾导致 `ui-conversation` web boot 失败）；不要重新引入，DSH 集成只走 MCP + skill
-- ⏳ 下一步：`auto run`（完整一条龙）；写操作仍由 agent/终端确认；`ledger`/多项目等真实场景
+- ✅ Twenty commands: `scaffold`, `index`, `check-return` v0.1, `doctor` (including D7 gate freshness), `brief`, `score` (v1.1 standard, checklist denominator, evidence coverage), `lesson` (operator home + three-source search, sanitization, list source filter, OP promotion), `handoff`, `review` (change-batch review pack), `guard` (install/check the default pre-push push guardrail), `push` (clean worktree + applicable gate + review pack/`--now` trail, token and run log), `gate` (report bound to HEAD + run log; `--dry-run` previews without executing), `evidence` (add/list/verify), `log` (run log/statistics), `auto` (status/next/run state machine), `audit` (187-item plan/dimension task book/evidence check), `doc` (document system v1: `doc init` / `doc check`; 9 metadata items, `deprecated` replacement, local Markdown links; **does not check sections**, full rules still follow the starter kit checker), `dispatch` (task book + role boundary + role procedure composed into a dispatch prompt; auditor roles use the auditor procedure), `run` (dispatch by task-package role profile, automatic fallback on quota failure, writes both the quota and agent-runs ledgers), `runs` (read-only query of the agent-runs dispatch ledger: task/role filtering, invalid-line count, human and `--json` output, writes no ledger) (full suite passes `npm run check`)
+- ✅ P0-a foundation (2026-10-24): typecheck, CLI argument parsing, two silent bugs, command-level tests
+- ✅ P0-b `check-return` v0.1: 10 CR form checks (CR-11 findings, CR-12 actual diff) + DOC-01 doc impact; when a task package lacks `experience.candidates`/`note` / `doc_impact`, stderr appends a search-record/doc-impact warning; when `## 本次发现` is not `无`/`无新增`/`无新增经验` and not the six-field `- field: value` format, stderr appends a format warning (hinting that `lesson add` will fail); when a receipt lacks `## 自决记录` / `## 需要人工复核` or those sections are empty, stderr appends a warning (writing `无` counts as answered; `none` is also treated as empty); none of the four warnings is an error, findings/summary/exit codes are unchanged, old receipts keep working; CR-03/CR-10 remain for human sampling
+- ✅ Doc-impact loop (DOCSYS-02): the task package gained an optional `doc_impact`, shape `{update?: string[], note?: string}` — `update` entries must be non-empty repository-relative paths (absolute paths and `..` segments are rejected), `note` is a non-empty string, at least one of the two is required; the field exists but is empty/wrong type -> task package parsing exits 2, and old task packages without the field behave the same. `brief` always renders `## Document impact` (update listed one by one, note shown as an explanation; undeclared prints "not declared" and warns on stderr, exit code unchanged, byte-identical for the same input). `check-return` adds DOC-01: every path in `doc_impact.update` must appear in the receipt's `## 变更文件` (exact comparison after posix normalization); a missing one is an error naming the path, exit 1; note-only produces no finding; an undeclared `doc_impact` only gives a stderr warning (does not change findings/summary/exit code), and existing CR rules are unchanged. Parsing/type validation lives in one place, `src/core/task-package.ts`, and `brief` and `check-return` share the same result; **does not check sections, does no handoff aggregation, adds no MCP tool**
+- ✅ Change-batch review pack: `flow review --tasks=<ID[,ID]>` aggregates the receipts of a batch of tasks (one-line result/self-decisions/needs human review/unverified) and the latest gate facts (`ok/head/ranAt` + current / stale / unknown against HEAD), and ends with only the "suggested next step (needs human judgement)" heading; a missing task package/receipt exits 2 and names it, does not fabricate judgement, writes no current time (byte-identical for the same input). `flow handoff`'s Markdown appends "delivery-record self-decisions and needs human review" (only lists delivery records with at least one non-empty section; old records missing both are omitted and counted at the end; the `--json` contract is unchanged)
+- ✅ scaffold ignores local artifacts + first-task baseline hint (SCAFFOLD-02): `flow scaffold` maintains an append-only managed `.gitignore` block in the target project — with no `.gitignore` it creates one (comment marker + exactly two entries `docs/engineering/evidence/gate-latest.json`, `docs/engineering/evidence/runs.jsonl`; no `.scratch/`, `dist/` or other project-specific paths), and with an existing file it only appends missing entries without overwriting or reordering; when both entries are present (with or without the marker) it changes not a byte; results go into the returned `created` / `appended`, and human output adds one line "append .gitignore (managed block)" when appending (creation is still covered by "create .gitignore", and idempotent runs add no line); running scaffold twice leaves `.gitignore` untouched the second time; `--force` has no effect on it, and the force semantics of README.md/`.flow.json` are unchanged. The generated `docs/engineering/README.md` gains three "before dispatch / close-out" hints: commit the baseline first (`.flow.json` + `docs/engineering/` + task packages/task books) and then let `check-return` use it as `--base`; write the review pack to an ignored directory or outside the repository (committing it makes `as_of` expire); gate artifacts are already excluded by the managed block, so do not delete artifacts to get a clean worktree. Does not change the default gate report/run-log paths and does not commit automatically
+- ✅ Default push guardrail (PUSH-01): `flow guard install` writes the built-in POSIX sh hook into the hooks directory git actually reads (0755, idempotent; an existing different hook needs `--force`, backing up `pre-push.bak` first; non-git exits 2), `flow guard status --json` reports installed/outdated/missing/not-git (schemaVersion=1); `flow push` validation order is non-git->2, dirty worktree->1, gate missing/failed/not applicable->1, `--review` and `--now` given together->2, neither->1, `--now` with an empty reason->2, review pack as_of not matching HEAD->1. Before a real push it writes a 0600 token (`<HEAD> <epoch>`, TTL 300s), and after success or failure it removes the token and appends a `command=push` run-log entry. **The default guardrail is not a hard guarantee**: `--no-verify`, an uninstalled hook, `core.hooksPath` and other worktrees can all bypass it; a hard guarantee must come from remote protection or human approval
+- ✅ P0-c (2026-10-24): config self-check, task book generation, 16-dimension scoring, lesson feedback and capture
+- ✅ P1 (2026-10-25): handoff facts, gate orchestration, evidence capture; the project's own `gate.json` runs end to end
+- ✅ P0-d review fixes: single task-package model, score denominator from the checklist, gate report bound to HEAD
+- ✅ P1 tool side: evidence coverage/version hash/atomic write/explicit starter kit path/git diff comparison/a real end-to-end run
+- ✅ P2 (partial): experience retrieval (`lesson suggest`); RV-11/13/18 contracts and process written into DESIGN §17; **RV-15 JSON contract v1 is frozen** (schemaVersion/error envelope); ledger/multi-project/plugin postponed
+- ✅ Starter kit V4.5: role cards ×4, receipt and evidence standard, two-column templates; `docs/kit` synced to `9c7d0d5` (82 files, the checksum list was regenerated); tag `v4.5-2026-10-25` created
+- ✅ Starter kit V4.6: generic lessons 015—017 promoted to ACTIVE; `docs/kit` snapshot synced to `2f9877b` (86 files), project config upgraded to v4.6
+- ✅ Install mode: after `npm pack` + `npm install` into a temporary project, `flow version --json` runs (Node 24 does not allow stripping TS inside node_modules, so the release package goes through `dist/`)
+- ✅ DSH integration: `plugin/mcp-server.mjs` provides 14 read-only + 4 safe-write MCP tools (writes preview first, then execute after `confirm`); `flow_lesson_suggest` merges operator + project by default, `include_kit` (equivalent to CLI `--include-kit`) also searches the generic library, and `flow_check_return` / `flow_brief` pass CLI stderr warnings through as a second content block (the first block is still the parseable JSON report / task book Markdown); `skills/project-flow/SKILL.md` documents the process. Configuration in `plugin/README.md`
+- ⚠️ DSH page: the `dsh-plugin/` page plugin code was deleted on 2026-10-26 (it once broke `ui-conversation` web boot); do not reintroduce it — DSH integration goes only through MCP + skill
+- ⏳ Next: `auto run` (full one-shot flow); write operations still confirmed by an agent/terminal; real scenarios for `ledger`/multi-project
 
-## 构建与安装
+## Build and install
 
 ```bash
-npm run check        # 开发态：类型检查 + 源码直跑测试
-npm run build        # 发布包：tsc 编译到 dist/
-npm pack             # prepack 自动 build，产物只含 dist/
+npm run check        # development: typecheck + tests running from source
+npm run build        # release package: tsc compiles to dist/
+npm pack             # prepack builds automatically; the artifact contains only dist/
 ```
 
-开发态仍直接 `node src/cli.ts`；安装态 bin 指向 `dist/cli.js`。
+Development still runs `node src/cli.ts` directly; in install mode the bin points to `dist/cli.js`.
 
-## 经验闭环
+## Experience loop
 
-现场发现（交付记录 `## 本次发现`，六字段 `- 字段：值`）→ `lesson add` 收进经验库 → `lesson suggest` 按角色/路径/标签给候选 → `lesson promote` 生成启动包晋级提案（不自动写启动包）→ 下一次任务的 `brief` 注入候选（由主会话做增删）。
+Field discovery (delivery record `## 本次发现`, six fields `- field: value`) -> `lesson add` captures it into the experience ledger -> `lesson suggest` offers candidates by role/path/tag -> `lesson promote` generates a starter kit promotion proposal (does not write the starter kit) -> the next task's `brief` injects candidates (the main session adds/removes them).
 
-- **操作者 home**：`FLOW_HOME` 显式优先（支持开头 `~` 展开），未设置时用 `~/.project-flow`；必须是绝对路径，空值/相对路径退出 2 并点名变量。操作者经验库固定 `$FLOW_HOME/experience/ledger.md`，ID `OP-001` 起；`lesson add` 默认写这里，首次收录才建目录与表头。
-- **三源经验域**：`operator`（跨项目操作者库）、`project`（项目台账 `L-xxx`）、`kit`（启动包 `06-通用经验`）。`lesson suggest` 默认合并操作者 + 项目，`--include-kit` 再加启动包；条目带 `source=operator|project|kit`，按分数合并（同分 operator → project → kit）、`--limit` 在合并后生效，操作者库缺失不是错误（JSON 带 `operator` 状态）；操作者库损坏/不可读按读取错误退出 2（与项目台账一致）。`lesson list --source=operator|project|all`（缺省 all）逐条标来源；`lesson promote --id=OP-001` 提案标“操作者经验库/跨项目证据”，`--id=L-001` 仍读项目台账。
-- **操作者收录脱敏**：默认写操作者库前扫描回执六字段中的绝对路径、Windows 盘符路径、IPv4（127.0.0.1 除外）、邮箱、非 localhost URL、16 位以上 hex/UUID；命中逐条列出并退出 1，`--allow-unsafe` 显式覆盖并打印「未脱敏，待复核」。`--to=project` 保持旧行为、不做扫描。
-- **通用库检索**：`lesson suggest --include-kit` 同时查 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表；条目带 `source=kit`，三源候选按分数合并。通用库未配置/目录/README 缺失或解析不到条目时，stderr 给警告、`--json` 带 `kit.state/reason`，不静默当“无命中”。
-- **检索记录**：任务包 `experience` 可加 `note` 记录三源检索结论；`brief` 在 `## 经验` 里先渲染 `### 检索记录`，再列 candidates/rejected。没有 candidates 但有 `note` 时写“未注入候选”，不会只显示“无命中”。
-- **共享判据**：任务包 `experience` 是否有记录（`candidates`/`rejected`/`added` 任一非空数组，或 `note` 非空白）统一由 `src/core/experience.ts` 的 `hasExperienceRecord` 判定；`brief` 传解析后对象、`check-return` 传原始 JSON，判据只有一份。`brief` 在派单前、`check-return` 在回执时对全空记录各追加一条 stderr warning；仍 exit 0 且任务书照常输出，warning 不写进 Markdown；退出码、findings 与 summary 不变。
-- **本次发现六字段**：`check-return` 对 `## 本次发现` 再做格式提醒——内容不是“无/无新增”且不是六字段 `- 字段：值`（触发信号/一句话结论/证据/适用范围/失效条件/复核日期，每字段一行、中英文冒号均可）时，stderr 追加 warning 并提示 `lesson add` 会失败；仍不改 findings/summary/退出码。`lesson add` 只收录六字段行；编号列表、缺字段或空值都会 exit 1。
-- **MCP 等价入口**：`flow_lesson_suggest` 传 `include_kit:true` 等价 CLI `--include-kit`（JSON 第一个 content 块带 `includeKit/kit` 与 `source`）；`flow_check_return` 的 CLI stderr warning 在第二个 content 块，第一块始终是 JSON 报告；`flow_brief` 同理，第一块是任务书 Markdown，第二块是 warning 原文。
+- **Operator home**: `FLOW_HOME` takes precedence explicitly (leading `~` is expanded); when unset, `~/.project-flow` is used; it must be an absolute path — an empty value/relative path exits 2 and names the variable. The operator experience ledger is fixed at `$FLOW_HOME/experience/ledger.md`, IDs start at `OP-001`; `lesson add` writes there by default, and the directory and header are created on first capture.
+- **Three-source experience domain**: `operator` (cross-project operator ledger), `project` (project ledger `L-xxx`), `kit` (starter kit `06-通用经验`). `lesson suggest` merges operator + project by default, and `--include-kit` adds the starter kit; entries carry `source=operator|project|kit`, merged by score (ties: operator -> project -> kit), `--limit` applies after merging, and a missing operator ledger is not an error (JSON carries `operator` status); a corrupt/unreadable operator ledger exits 2 as a read error (same as the project ledger). `lesson list --source=operator|project|all` (default all) labels each entry's source; `lesson promote --id=OP-001` marks the proposal "operator experience ledger/cross-project evidence", and `--id=L-001` still reads the project ledger.
+- **Operator capture sanitization**: before writing to the operator ledger by default, scan the six receipt fields for absolute paths, Windows drive-letter paths, IPv4 (except 127.0.0.1), emails, non-localhost URLs, and 16+ character hex/UUID; hits are listed one by one and exit 1, and `--allow-unsafe` overrides explicitly and prints "unsanitized, needs review". `--to=project` keeps the old behavior and does no scan.
+- **Generic library retrieval**: `lesson suggest --include-kit` also searches the `.flow.json` `kit.path/06-通用经验/README.md` entry table; entries carry `source=kit`, and three-source candidates merge by score. When the generic library is unconfigured/the directory/README is missing or no entry parses, stderr warns and `--json` carries `kit.state/reason`, never silently "no matches".
+- **Search record**: the task package `experience` may add `note` to record the three-source search conclusion; `brief` first renders `### Search record` under `## Experience`, then lists candidates/rejected. With no candidates but a `note`, it writes "no candidates injected" rather than only "no matches".
+- **Shared criterion**: whether the task package `experience` has a record (`candidates`/`rejected`/`added` any non-empty array, or `note` non-blank) is decided by `hasExperienceRecord` in `src/core/experience.ts`; `brief` passes the parsed object and `check-return` the raw JSON, and there is only one criterion. `brief` before dispatch and `check-return` at receipt time each append a stderr warning for a wholly empty record; still exit 0 and the task book is emitted as usual, and the warning is not written into the Markdown; exit codes, findings and summary are unchanged.
+- **Findings six fields**: `check-return` adds a format hint for `## 本次发现` — when the content is not `无`/`无新增`/`无新增经验` and not the six fields `- field: value` (`触发信号` / `一句话结论` / `证据` / `适用范围` / `失效条件` / `复核日期`, one per line, either colon accepted), stderr appends a warning hinting that `lesson add` will fail; findings/summary/exit codes are still unchanged. `lesson add` only captures six-field lines; a numbered list, a missing field or an empty value exits 1.
+- **MCP equivalents**: `flow_lesson_suggest` with `include_kit:true` equals CLI `--include-kit` (the first JSON content block carries `includeKit/kit` and `source`); the CLI stderr warning from `flow_check_return` is in the second content block while the first is always the JSON report; likewise for `flow_brief`, whose first block is the task book Markdown and second block the raw warning.
 
-## 已修复（2026-10-24）
+## Fixed (2026-10-24)
 
-- `index <目录> --check` 不带 `--out` 不再静默通过——退出 2 并指出缺什么；
-- `--kit <路径>` 的空格写法生效；非法路径不再静默回落默认启动包；
-- 已接入 `tsc --noEmit`，CLI 非法参数统一退出 2 且不打印堆栈。
+- `index <dir> --check` without `--out` no longer passes silently — it exits 2 and names what is missing;
+- the space-separated form `--kit <path>` now works; an invalid path no longer silently falls back to the default starter kit;
+- `tsc --noEmit` is wired in, and illegal CLI arguments uniformly exit 2 without printing a stack trace.
 
-## 测试
+## Tests
 
 ```bash
-npm run check                    # 类型检查 + 全部测试
-node --test tests/*.test.ts      # 只跑测试
+npm run check                    # typecheck + all tests
+node --test tests/*.test.ts      # tests only
 ```

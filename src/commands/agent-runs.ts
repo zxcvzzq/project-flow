@@ -1,12 +1,15 @@
 /**
- * 派单台账的只读查询层：读取
- * `<项目>/docs/engineering/evidence/agent-runs.jsonl`，按 AgentRunEntry 投影、
- * 过滤、按时间倒序排列。不写台账、不改任务包、不启动执行器。
+ * Read-only query layer for the dispatch ledger: reads
+ * `<project>/docs/engineering/evidence/agent-runs.jsonl`, projects it onto
+ * AgentRunEntry, filters it and orders it newest first. It never writes the
+ * ledger, edits task packages or starts executors.
  *
- * - 台账不存在不是错误：返回 exists=false，由命令层按空结果处理；
- * - 坏行（非 JSON / 缺 schemaVersion / 字段类型不符）只计数，不阻断；
- * - 额外字段丢弃，避免把台账里的非契约字段透传给命令行使用者；
- * - 不打印堆栈；读取错误由 CLI 映射为错误信封。
+ * - A missing ledger is not an error: returns exists=false and the command
+ *   layer treats it as an empty result;
+ * - Bad lines (not JSON / missing schemaVersion / wrong field type) are only
+ *   counted, never fatal;
+ * - Extra fields are dropped so non-contract fields never leak to callers;
+ * - No stack traces; the CLI maps read errors to the error envelope.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -57,7 +60,7 @@ function isFailureKind(value: unknown): value is AgentRunEntry['failure'] {
   return value === 'quota' || value === 'auth' || value === 'other' || value === 'none';
 }
 
-/** 校验一条记录并按 AgentRunEntry 投影；不合格返回 null。 */
+/** Validate one record and project it onto AgentRunEntry; null when invalid. */
 function projectAgentRunEntry(value: Record<string, unknown>): AgentRunEntry | null {
   if (value.schemaVersion !== 1) return null;
 
@@ -113,7 +116,7 @@ function projectAgentRunEntry(value: Record<string, unknown>): AgentRunEntry | n
   return projected;
 }
 
-/** 解析台账文本：空行跳过且不计 invalid；坏行只计数。 */
+/** Parse ledger text: skip blank lines without counting them; only count bad lines. */
 export function parseAgentRunEntries(text: string): AgentRunParseResult {
   const records: AgentRunEntry[] = [];
   let invalid = 0;
@@ -144,7 +147,7 @@ export function agentRunsPath(projectDir: string): string {
   return join(projectDir, AGENT_RUN_LOG_RELATIVE);
 }
 
-/** 读取台账；缺失返回空结果。读取失败抛 AgentRunsInputError。 */
+/** Read the ledger; return an empty result when missing. Throws AgentRunsInputError on read failure. */
 export function readAgentRunRecords(projectDir: string): ReadAgentRunRecordsResult {
   const path = agentRunsPath(projectDir);
   if (!existsSync(path)) return { path, exists: false, records: [], invalid: 0 };
@@ -155,8 +158,8 @@ export function readAgentRunRecords(projectDir: string): ReadAgentRunRecordsResu
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new AgentRunsInputError(
-      `读取派单台账失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认台账可读后重试。',
+      `Cannot read the dispatch ledger${code === undefined ? '' : ` (${code})`}.`,
+      'Make sure the ledger is readable, then retry.',
       path,
     );
   }
@@ -164,7 +167,7 @@ export function readAgentRunRecords(projectDir: string): ReadAgentRunRecordsResu
   return { path, exists: true, records: parsed.records, invalid: parsed.invalid };
 }
 
-/** --task/--role 都是精确匹配；未提供的维度不过滤。 */
+/** --task/--role are exact matches; an omitted dimension is not filtered. */
 export function filterAgentRunRecords(
   records: readonly AgentRunEntry[],
   filter: AgentRunsFilter,
@@ -176,7 +179,7 @@ export function filterAgentRunRecords(
   );
 }
 
-/** 按 at 倒序；同一时间保持文件顺序反转（后写入的在前）。 */
+/** Order by at descending; for equal timestamps reverse file order (latest write first). */
 export function orderAgentRunRecordsNewestFirst(records: readonly AgentRunEntry[]): AgentRunEntry[] {
   return records
     .map((record, index) => ({ record, index }))
@@ -191,7 +194,7 @@ export function takeAgentRunRecords(records: readonly AgentRunEntry[], limit: nu
   return records.slice(0, limit);
 }
 
-/** 人读一行：必须字段全列；failure 仅非 none、reviewer 仅有值时显示。 */
+/** One human-readable line: all required fields; failure only when not none, reviewer only when present. */
 export function renderAgentRunLine(record: AgentRunEntry): string {
   const parts = [
     record.at,

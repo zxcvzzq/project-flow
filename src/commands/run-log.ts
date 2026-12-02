@@ -1,11 +1,11 @@
 /**
- * 运行台账的 IO 层：追加、读取、裁剪。只写
- * `<项目>/docs/engineering/evidence/runs.jsonl`，不做业务判断。
+ * Run-log IO layer: append, read, prune. Writes only
+ * `<project>/docs/engineering/evidence/runs.jsonl` and makes no business decisions.
  *
- * - 追加/裁剪都走 `<台账>.lock`，避免 gate 与 prune 同时写；
- * - 追加用 appendFileSync（O_APPEND），裁剪用临时文件 + rename；
- * - 坏行不阻断读取：返回 invalid 计数，由命令层提示；
- * - 不打印堆栈；错误由 CLI 映射为错误信封。
+ * - Append and prune both take `<log>.lock` so gate and prune never write at once;
+ * - append uses appendFileSync (O_APPEND); prune uses a temp file + rename;
+ * - bad lines do not block reads: an invalid count is returned and the command layer reports it;
+ * - no stack traces; the CLI maps errors to error envelopes.
  */
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
@@ -40,12 +40,12 @@ export function resolveProjectDir(cwd: string, dir: string | undefined): string 
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
-      throw new RunLogInputError('项目目录不存在。', '用 --dir 指向存在的项目目录。', absolute);
+      throw new RunLogInputError('Project directory does not exist.', 'Point --dir at an existing project directory.', absolute);
     }
-    throw new RunLogInputError('无法读取项目目录。', '确认目录权限后重试。', absolute);
+    throw new RunLogInputError('Cannot read the project directory.', 'Check directory permissions, then retry.', absolute);
   }
   if (!stats.isDirectory()) {
-    throw new RunLogInputError('项目路径不是目录。', '--dir 指向项目目录，不是文件。', absolute);
+    throw new RunLogInputError('Project path is not a directory.', '--dir must point to a project directory, not a file.', absolute);
   }
   return absolute;
 }
@@ -55,8 +55,9 @@ export function runLogPath(projectDir: string): string {
 }
 
 /**
- * 追加一条记录。成功返回台账路径；锁冲突/写失败抛 RunLogInputError。
- * 追加不判断重复：同一 runId 重试会留下两条，属可接受的审计冗余。
+ * Append one record. Returns the run-log path on success; a lock conflict or write failure
+ * throws RunLogInputError. Append does not deduplicate: retrying the same runId leaves two
+ * records, acceptable audit redundancy.
  */
 export function appendRunRecord(projectDir: string, record: RunLogRecord): string {
   const path = runLogPath(projectDir);
@@ -75,8 +76,8 @@ export function appendRunRecord(projectDir: string, record: RunLogRecord): strin
     }
     const code = (error as NodeJS.ErrnoException).code;
     throw new RunLogInputError(
-      `写入运行台账失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认 docs/engineering/evidence 可写后重试；门禁报告已写，台账未写。',
+      `Failed to write the run log${code === undefined ? '' : ` (${code})`}.`,
+      'Check that docs/engineering/evidence is writable, then retry; the gate report was written, the run log was not.',
       path,
     );
   }
@@ -99,8 +100,8 @@ export function readRunRecords(projectDir: string): ReadRunRecordsResult {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new RunLogInputError(
-      `读取运行台账失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认台账可读后重试。',
+      `Failed to read the run log${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the run log is readable, then retry.',
       path,
     );
   }
@@ -115,7 +116,7 @@ export interface PruneRunRecordsResult {
   invalid: number;
 }
 
-/** 保留最近 `keep` 条；坏行会被丢弃（好行保留）。失败不改原文件。 */
+/** Keep the most recent `keep` records; bad lines are dropped (good lines are kept). A failure leaves the original file untouched. */
 export function pruneRunRecordsFile(projectDir: string, keep: number): PruneRunRecordsResult {
   const path = runLogPath(projectDir);
   try {
@@ -145,8 +146,8 @@ export function pruneRunRecordsFile(projectDir: string, keep: number): PruneRunR
     }
     const code = (error as NodeJS.ErrnoException).code;
     throw new RunLogInputError(
-      `裁剪运行台账失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认台账可写后重试；原台账未被替换。',
+      `Failed to prune the run log${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the run log is writable, then retry; the original run log was not replaced.',
       path,
     );
   }

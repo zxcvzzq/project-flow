@@ -1,8 +1,8 @@
 /**
- * PUSH-01 / P1—P4、P6：`flow push` 的校验顺序、复核包 as_of、令牌生命周期与运行台账。
+ * PUSH-01 / P1-P4, P6: `flow push` check order, review package as_of, token lifecycle and run log.
  *
- * 全部在系统临时目录里的本地 bare 仓库上跑；不连网络、不碰真实远端。
- * 先写用例（实现未接线时应红），再实现。
+ * Everything runs on local bare repositories inside the system temp directory; no network, no real remote.
+ * Tests were written first (they should be red before the implementation is wired up), then implemented.
  */
 
 import { test } from 'node:test';
@@ -48,7 +48,7 @@ function gitResult(cwd: string, args: string[]): RunResult {
 
 function git(cwd: string, args: string[]): string {
   const result = gitResult(cwd, args);
-  assert.equal(result.status, 0, `git ${args.join(' ')} 失败：${result.stderr}`);
+  assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);
   return result.stdout;
 }
 
@@ -57,7 +57,7 @@ function tempDir(prefix = 'flow-push-'): string {
 }
 
 function configureRepo(dir: string): void {
-  git(dir, ['config', 'user.name', '夹具作者']);
+  git(dir, ['config', 'user.name', 'fixture author']);
   git(dir, ['config', 'user.email', 'fixture@example.com']);
   git(dir, ['config', 'commit.gpgsign', 'false']);
 }
@@ -77,7 +77,7 @@ interface Repo {
   remote: string;
 }
 
-/** 本地 bare 远端 + 已推送初始提交的工作区；返回当前 HEAD。 */
+/** Local bare remote + a worktree whose initial commit is already pushed; returns the current HEAD. */
 function makeRepoWithRemote(): Repo & { head: string } {
   const base = tempDir();
   const remote = join(base, 'remote.git');
@@ -88,8 +88,8 @@ function makeRepoWithRemote(): Repo & { head: string } {
   mkdirSync(work);
   git(work, ['init', '-b', 'main']);
   configureRepo(work);
-  writeFileSync(join(work, 'a.txt'), '第一版\n', 'utf8');
-  commitAll(work, '初始提交');
+  writeFileSync(join(work, 'a.txt'), 'first version\n', 'utf8');
+  commitAll(work, 'initial commit');
   git(work, ['remote', 'add', 'origin', remote]);
   git(work, ['push', '-u', 'origin', 'main']);
   return { base, work, remote, head: git(work, ['rev-parse', 'HEAD']) };
@@ -124,22 +124,22 @@ function writeGateReport(dir: string, head: string, ok = true): void {
   );
 }
 
-/** 干净工作区 + 当前 HEAD 的通过报告：所有“非校验”用例的基线。 */
+/** Clean worktree + a passing report for the current HEAD: baseline for every non-validation case. */
 function readyRepo(): Repo & { head: string } {
   const repo = makeRepoWithRemote();
   installGuard(repo.work);
-  writeFileSync(join(repo.work, 'b.txt'), '待推送\n', 'utf8');
-  commitAll(repo.work, '待推送提交');
+  writeFileSync(join(repo.work, 'b.txt'), 'pending push\n', 'utf8');
+  commitAll(repo.work, 'pending push commit');
   const head = git(repo.work, ['rev-parse', 'HEAD']);
   writeGateReport(repo.work, head);
   return { ...repo, head };
 }
 
 function reviewFile(base: string, asOf: string): string {
-  const path = join(base, '复核包.md');
+  const path = join(base, 'review-package.md');
   writeFileSync(
     path,
-    ['# 变更批次复核包', '', '- as_of：' + asOf, '', '## 建议下一步（待人工判断）', ''].join('\n'),
+    ['# Change batch review pack', '', '- as_of：' + asOf, '', '## Suggested next steps (awaiting human judgment)', ''].join('\n'),
     'utf8',
   );
   return path;
@@ -157,68 +157,68 @@ function readRuns(dir: string): Array<Record<string, unknown>> {
 function assertSingleJsonObject(result: RunResult): Record<string, unknown> {
   assert.equal(result.stderr, '');
   const lines = result.stdout.trim().split('\n');
-  assert.equal(lines.length, 1, '--json 的 stdout 只能有一个对象');
+  assert.equal(lines.length, 1, '--json stdout must be one single object');
   return JSON.parse(lines[0] ?? '') as Record<string, unknown>;
 }
 
-// ---- P1：校验顺序与退出码 ----
+// ---- P1: check order and exit codes ----
 
-test('P1a 非 git 目录 → exit 2', () => {
+test('P1a non-git directory -> exit 2', () => {
   const dir = tempDir();
-  const result = run(['push', '--now', '--reason=测试', '--dir', dir]);
+  const result = run(['push', '--now', '--reason=test', '--dir', dir]);
   assert.equal(result.status, 2);
   assert.match(result.stderr, /git/i);
 
-  const json = run(['push', '--now', '--reason=测试', '--dir', dir, '--json']);
+  const json = run(['push', '--now', '--reason=test', '--dir', dir, '--json']);
   const envelope = assertSingleJsonObject(json);
   assert.equal(json.status, 2);
   assert.equal(envelope.schemaVersion, 1);
   assert.equal((envelope.error as { code: string }).code, 'input');
 });
 
-test('P1b 工作区脏 → exit 1，且先于“--review/--now 同给”判断（顺序）', () => {
+test('P1b dirty worktree -> exit 1, checked before the combined --review/--now rejection (order)', () => {
   const repo = readyRepo();
-  writeFileSync(join(repo.work, 'dirty.txt'), '未跟踪改动\n', 'utf8');
+  writeFileSync(join(repo.work, 'dirty.txt'), 'untracked change\n', 'utf8');
 
-  const dirty = run(['push', '--now', '--reason=测试', '--dir', repo.work]);
+  const dirty = run(['push', '--now', '--reason=test', '--dir', repo.work]);
   assert.equal(dirty.status, 1);
-  assert.match(dirty.stderr, /工作区/);
+  assert.match(dirty.stderr, /dirty/i);
 
-  // 同给 --review/--now 正常是 2；脏工作区必须先报 1，证明校验顺序。
+  // Combining --review/--now normally exits 2; a dirty worktree must report 1 first, proving the order.
   const both = run([
     'push',
-    '--review=/nope/复核包.md',
+    '--review=/nope/missing.md',
     '--now',
-    '--reason=测试',
+    '--reason=test',
     '--dir',
     repo.work,
   ]);
   assert.equal(both.status, 1);
 });
 
-test('P1c gate 报告缺失/坏 JSON/非 current/未通过 → exit 1 并提示重跑 gate', () => {
+test('P1c gate report missing/bad JSON/not current/failed -> exit 1 and asks to re-run gate', () => {
   const repo = readyRepo();
   const reportPath = join(repo.work, GATE_REPORT_RELATIVE);
 
   const cases: Array<{ name: string; text: string | null; patch?: (value: Record<string, unknown>) => void }> = [
-    { name: '缺失', text: null },
-    { name: '坏 JSON', text: '{ 不是 JSON' },
+    { name: 'missing', text: null },
+    { name: 'bad JSON', text: '{ not JSON' },
     {
-      name: 'HEAD 过期',
+      name: 'stale HEAD',
       text: '',
       patch: (value) => {
         value.head = '0'.repeat(40);
       },
     },
     {
-      name: '工作区哈希过期',
+      name: 'stale worktree hash',
       text: '',
       patch: (value) => {
-        value.worktreeHash = sha256('别的状态');
+        value.worktreeHash = sha256('another state');
       },
     },
     {
-      name: '未通过',
+      name: 'failed',
       text: '',
       patch: (value) => {
         value.ok = false;
@@ -245,19 +245,19 @@ test('P1c gate 报告缺失/坏 JSON/非 current/未通过 → exit 1 并提示�
     }
 
     const result = run(
-      ['push', '--now', '--reason=测试', '--dir', repo.work, '--', 'origin', 'main'],
+      ['push', '--now', '--reason=test', '--dir', repo.work, '--', 'origin', 'main'],
       repo.work,
     );
-    assert.equal(result.status, 1, `${item.name} 应被拒绝`);
-    assert.match(result.stderr, /gate|闸门/, `${item.name} 应提示 gate`);
+    assert.equal(result.status, 1, `${item.name} must be rejected`);
+    assert.match(result.stderr, /gate/i, `${item.name} must mention gate`);
   }
 });
 
-test('P1d --review 与 --now 同给 → 2；两者都无 → 1；--now 无理由 → 2', () => {
+test('P1d --review with --now -> 2; neither -> 1; --now without a reason -> 2', () => {
   const repo = readyRepo();
 
   const both = run(
-    ['push', '--review=/nope/复核包.md', '--now', '--reason=测试', '--dir', repo.work],
+    ['push', '--review=/nope/missing.md', '--now', '--reason=test', '--dir', repo.work],
     repo.work,
   );
   assert.equal(both.status, 2);
@@ -273,37 +273,37 @@ test('P1d --review 与 --now 同给 → 2；两者都无 → 1；--now 无理由
   assert.equal(missingReason.status, 2);
 });
 
-test('P1e gate 校验先于 --review/--now 冲突判断（顺序）', () => {
+test('P1e gate validation runs before the --review/--now conflict check (order)', () => {
   const repo = makeRepoWithRemote();
   installGuard(repo.work);
-  writeFileSync(join(repo.work, 'b.txt'), '待推送\n', 'utf8');
-  commitAll(repo.work, '待推送提交');
-  // 不写 gate 报告：gate 缺失必须优先于“--review 与 --now 同给”的 2。
+  writeFileSync(join(repo.work, 'b.txt'), 'pending push\n', 'utf8');
+  commitAll(repo.work, 'pending push commit');
+  // No gate report: the missing gate must win over the combined --review/--now exit 2.
   const result = run(
-    ['push', '--review=/nope/复核包.md', '--now', '--reason=测试', '--dir', repo.work],
+    ['push', '--review=/nope/missing.md', '--now', '--reason=test', '--dir', repo.work],
     repo.work,
   );
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /gate|闸门/);
+  assert.match(result.stderr, /gate/i);
 });
 
-// ---- P2：复核包 as_of ----
+// ---- P2: review package as_of ----
 
-test('P2a --review 文件不存在/不可读 → exit 2', () => {
+test('P2a --review file missing/unreadable -> exit 2', () => {
   const repo = readyRepo();
   const result = run(
-    ['push', `--review=${join(repo.base, '不存在.md')}`, '--dir', repo.work],
+    ['push', `--review=${join(repo.base, 'missing.md')}`, '--dir', repo.work],
     repo.work,
   );
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /复核包|不存在|读取/);
+  assert.match(result.stderr, /review package|does not exist|cannot be read/i);
 });
 
-test('P2b 没有 as_of 行 / as_of 不匹配 HEAD → exit 1；完整或前缀匹配通过（dry-run）', () => {
+test('P2b no as_of line / as_of does not match HEAD -> exit 1; full or prefix match passes (dry-run)', () => {
   const repo = readyRepo();
 
-  const noAsOf = join(repo.base, '无-as-of.md');
-  writeFileSync(noAsOf, '# 复核包\n\n没有 as_of。\n', 'utf8');
+  const noAsOf = join(repo.base, 'no-as-of.md');
+  writeFileSync(noAsOf, '# Review pack\n\nNo as_of.\n', 'utf8');
   const missing = run(['push', `--review=${noAsOf}`, '--dir', repo.work], repo.work);
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /as_of/);
@@ -335,25 +335,25 @@ test('P2b 没有 as_of 行 / as_of 不匹配 HEAD → exit 1；完整或前缀�
   assert.equal(prefixRun.status, 0, prefixRun.stderr);
 });
 
-// ---- P3：令牌与执行 ----
+// ---- P3: token and execution ----
 
-test('P3a --dry-run 只校验：不写令牌、不推送、不记台账', () => {
+test('P3a --dry-run only validates: no token, no push, no run log', () => {
   const repo = readyRepo();
   const before = git(repo.remote, ['rev-parse', 'main']);
 
   const result = run(
-    ['push', '--now', '--reason=预演', '--dir', repo.work, '--dry-run', '--', 'origin', 'main'],
+    ['push', '--now', '--reason=dry run', '--dir', repo.work, '--dry-run', '--', 'origin', 'main'],
     repo.work,
   );
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /dry-run/);
   assert.match(result.stdout, /git push origin main/);
-  assert.equal(existsSync(tokenPath(repo.work)), false, 'dry-run 不写令牌');
-  assert.equal(git(repo.remote, ['rev-parse', 'main']), before, 'dry-run 不推送');
-  assert.deepEqual(readRuns(repo.work), [], 'dry-run 不记运行台账');
+  assert.equal(existsSync(tokenPath(repo.work)), false, 'dry-run writes no token');
+  assert.equal(git(repo.remote, ['rev-parse', 'main']), before, 'dry-run pushes nothing');
+  assert.deepEqual(readRuns(repo.work), [], 'dry-run writes no run log');
 
   const json = run(
-    ['push', '--now', '--reason=预演', '--dir', repo.work, '--dry-run', '--json', '--', 'origin', 'main'],
+    ['push', '--now', '--reason=dry run', '--dir', repo.work, '--dry-run', '--json', '--', 'origin', 'main'],
     repo.work,
   );
   const data = assertSingleJsonObject(json);
@@ -364,18 +364,18 @@ test('P3a --dry-run 只校验：不写令牌、不推送、不记台账', () => 
   assert.deepEqual(data.command, ['git', 'push', 'origin', 'main']);
 });
 
-test('P3b 真实推送：远端 ref 更新、令牌清理、参数原样透传、台账 ok=true', () => {
+test('P3b real push: remote ref updates, token is cleaned up, arguments pass through, run log ok=true', () => {
   const repo = readyRepo();
   const remoteHeadBefore = git(repo.remote, ['rev-parse', 'main']);
 
   const result = run(
-    ['push', '--now', '--reason=集成测试推送', '--dir', repo.work, '--', 'origin', 'main'],
+    ['push', '--now', '--reason=integration test push', '--dir', repo.work, '--', 'origin', 'main'],
     repo.work,
   );
   assert.equal(result.status, 0, result.stderr);
   assert.equal(git(repo.remote, ['rev-parse', 'main']), repo.head);
   assert.notEqual(repo.head, remoteHeadBefore);
-  assert.equal(existsSync(tokenPath(repo.work)), false, '成功推送后令牌必须清理');
+  assert.equal(existsSync(tokenPath(repo.work)), false, 'token must be cleaned up after a successful push');
 
   const runs = readRuns(repo.work);
   assert.equal(runs.length, 1);
@@ -389,54 +389,54 @@ test('P3b 真实推送：远端 ref 更新、令牌清理、参数原样透传�
   assert.match(String(record.runId), /^[0-9a-f]{8}$/);
   assert.ok(Array.isArray(record.argv));
   assert.ok(
-    (record.argv as string[]).includes('--reason=集成测试推送'),
-    '理由必须进入 argv 留痕',
+    (record.argv as string[]).includes('--reason=integration test push'),
+    'the reason must be recorded in argv',
   );
 });
 
-test('P3c git push 失败：退出码原样返回、令牌仍被清理、台账 ok=false', () => {
+test('P3c git push fails: exit code passes through, token is still cleaned up, run log ok=false', () => {
   const bareNoRemote = tempDir('flow-push-noremote-');
   const plain = join(bareNoRemote, 'plain');
   mkdirSync(plain);
   git(plain, ['init', '-b', 'main']);
   configureRepo(plain);
-  writeFileSync(join(plain, 'a.txt'), '内容\n', 'utf8');
-  commitAll(plain, '初始提交');
+  writeFileSync(join(plain, 'a.txt'), 'content\n', 'utf8');
+  commitAll(plain, 'initial commit');
   installGuard(plain);
-  writeFileSync(join(plain, 'b.txt'), '待推送\n', 'utf8');
-  commitAll(plain, '待推送提交');
+  writeFileSync(join(plain, 'b.txt'), 'pending push\n', 'utf8');
+  commitAll(plain, 'pending push commit');
   const head = git(plain, ['rev-parse', 'HEAD']);
   writeGateReport(plain, head);
 
   const result = run(
-    ['push', '--now', '--reason=失败路径', '--dir', plain, '--', 'origin', 'main'],
+    ['push', '--now', '--reason=failure path', '--dir', plain, '--', 'origin', 'main'],
     plain,
   );
-  assert.notEqual(result.status, 0, '没有 remote 时 git push 必须失败');
-  assert.equal(existsSync(tokenPath(plain)), false, '失败后令牌也必须清理');
+  assert.notEqual(result.status, 0, 'git push must fail when there is no remote');
+  assert.equal(existsSync(tokenPath(plain)), false, 'the token must be cleaned up after a failure too');
   const runs = readRuns(plain);
   assert.equal(runs.length, 1);
   assert.equal((runs[0] ?? {}).ok, false);
   assert.equal((runs[0] ?? {}).command, 'push');
 });
 
-test('P3d 参数透传：-- 之后的旗标原样到 git push（--tags 推标签）', () => {
+test('P3d argument passthrough: flags after -- reach git push unchanged (--tags pushes tags)', () => {
   const repo = readyRepo();
   git(repo.work, ['tag', 'v-test']);
   const result = run(
-    ['push', '--now', '--reason=带标签', '--dir', repo.work, '--', '--tags', 'origin', 'main'],
+    ['push', '--now', '--reason=with tags', '--dir', repo.work, '--', '--tags', 'origin', 'main'],
     repo.work,
   );
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(git(repo.remote, ['rev-parse', 'v-test']), repo.head, '远端必须有同名标签');
+  assert.equal(git(repo.remote, ['rev-parse', 'v-test']), repo.head, 'the remote must have the same tag');
   const runs = readRuns(repo.work);
   assert.ok((runs[0]?.argv as string[]).includes('--tags'));
 });
 
-test('P3e --json 真实推送：stdout 只有一个 schemaVersion=1 的对象，stderr 为空', () => {
+test('P3e --json real push: stdout is one schemaVersion=1 object, stderr is empty', () => {
   const repo = readyRepo();
   const result = run(
-    ['push', '--now', '--reason=JSON 推送', '--dir', repo.work, '--json', '--', 'origin', 'main'],
+    ['push', '--now', '--reason=JSON push', '--dir', repo.work, '--json', '--', 'origin', 'main'],
     repo.work,
   );
   assert.equal(result.status, 0, result.stderr);
@@ -450,21 +450,21 @@ test('P3e --json 真实推送：stdout 只有一个 schemaVersion=1 的对象，
   assert.equal((data.runLog as { written: boolean }).written, true);
 });
 
-test('P3f --json 推送失败：仍是报告对象（ok=false），退出码为 git 的退出码', () => {
+test('P3f --json push failure: still a report object (ok=false), exit code is git\'s exit code', () => {
   const base = tempDir('flow-push-jsonfail-');
   const plain = join(base, 'plain');
   mkdirSync(plain);
   git(plain, ['init', '-b', 'main']);
   configureRepo(plain);
-  writeFileSync(join(plain, 'a.txt'), '内容\n', 'utf8');
-  commitAll(plain, '初始提交');
+  writeFileSync(join(plain, 'a.txt'), 'content\n', 'utf8');
+  commitAll(plain, 'initial commit');
   installGuard(plain);
-  writeFileSync(join(plain, 'b.txt'), '待推送\n', 'utf8');
-  commitAll(plain, '待推送提交');
+  writeFileSync(join(plain, 'b.txt'), 'pending push\n', 'utf8');
+  commitAll(plain, 'pending push commit');
   writeGateReport(plain, git(plain, ['rev-parse', 'HEAD']));
 
   const result = run(
-    ['push', '--now', '--reason=JSON 失败', '--dir', plain, '--json', '--', 'origin', 'main'],
+    ['push', '--now', '--reason=JSON failure', '--dir', plain, '--json', '--', 'origin', 'main'],
     plain,
   );
   assert.notEqual(result.status, 0);
@@ -477,12 +477,12 @@ test('P3f --json 推送失败：仍是报告对象（ok=false），退出码为 
   assert.equal(data.token, 'removed');
 });
 
-// ---- P4：运行台账 ----
+// ---- P4: run log ----
 
-test('P4 flow log --command=push 能读到本次推送与理由', () => {
+test('P4 flow log --command=push reads this push and its reason', () => {
   const repo = readyRepo();
   const push = run(
-    ['push', '--now', '--reason=留痕理由', '--dir', repo.work, '--', 'origin', 'main'],
+    ['push', '--now', '--reason=recorded reason', '--dir', repo.work, '--', 'origin', 'main'],
     repo.work,
   );
   assert.equal(push.status, 0, push.stderr);
@@ -499,5 +499,5 @@ test('P4 flow log --command=push 能读到本次推送与理由', () => {
   assert.equal(entry?.command, 'push');
   assert.equal(entry?.ok, true);
   assert.equal(entry?.head, repo.head);
-  assert.ok(entry?.argv.includes('--reason=留痕理由'));
+  assert.ok(entry?.argv.includes('--reason=recorded reason'));
 });

@@ -1,21 +1,21 @@
 /**
- * Markdown 二级标题切节与“空/占位内容”判定。纯函数。
+ * Split Markdown by level-2 headings and detect empty/placeholder content. Pure functions.
  */
 
 export interface Section {
   title: string;
-  /** 标题行在原文中的 1-based 行号。 */
+  /** 1-based line number of the heading line in the source. */
   startLine: number;
-  /** 本节最后一行在原文中的 1-based 行号。 */
+  /** 1-based line number of the last line in this section. */
   endLine: number;
-  /** 标题之后、下一个二级标题之前的原始行。 */
+  /** Raw lines after the heading and before the next level-2 heading. */
   lines: string[];
   content: string;
 }
 
 const HEADING = /^##[ \t]+(.+?)[ \t]*$/;
 
-/** 只按 `^## ` 切节；`###` 属于节内内容。 */
+/** Split only on `^## `; `###` stays inside a section. */
 export function splitSections(body: string, bodyStartLine: number): Section[] {
   const lines = body.split(/\r?\n/);
   const sections: Section[] = [];
@@ -52,7 +52,7 @@ export function splitSections(body: string, bodyStartLine: number): Section[] {
   return sections;
 }
 
-/** 标题按“包含”匹配：`未验证项与风险` 也能命中 `未验证`。 */
+/** Match headings by substring: `未验证项与风险` also matches `未验证`. */
 export function findSection(sections: readonly Section[], keyword: string): Section | undefined {
   return sections.find((section) => section.title.includes(keyword));
 }
@@ -84,7 +84,7 @@ function meaningfulLine(line: string): boolean {
   return !PLACEHOLDERS.has(text.toLowerCase());
 }
 
-/** 空行、子标题、`无` 之类的占位都不算实质内容。 */
+/** Blank lines, subheadings and placeholders like `无` are not substantive content. */
 export function hasSubstantiveContent(content: string): boolean {
   return content.split(/\r?\n/).some(meaningfulLine);
 }

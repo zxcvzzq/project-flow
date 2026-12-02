@@ -1,12 +1,12 @@
 /**
- * 任务包单一模型：顶层扁平字段是唯一规范模型，旧 `access.*` / `review.*`
- * 嵌套只作为迁移输入。`brief` 与 `check-return` 都从这里归一。
+ * One task package model: flat top-level fields are canonical; legacy `access.*` / `review.*`
+ * nesting is migration input only. `brief` and `check-return` both normalize here.
  *
- * 纯函数：不读文件、不打印、不退出。旧格式仍可用（不硬失败），但会返回
- * 以 `警告：` 开头的迁移/冲突文案，由命令层原样写 stderr，绝不静默按空处理。
+ * Pure functions: no file reads, printing or exits. Legacy input still works (no hard failure) but returns
+ * `Warning:` migration/conflict text that the command layer writes to stderr verbatim, never silently ignored.
  *
- * `doc_impact` 的解析/类型校验只在这里做一处（L-002 / LESSON-GEN-017）：
- * `brief` 渲染与 `check-return` 的 DOC-01 都读同一个 `TaskPackageCommon.docImpact`。
+ * `doc_impact` parsing and type checking live only here (L-002 / LESSON-GEN-017):
+ * `brief` rendering and DOC-01 in `check-return` read the same `TaskPackageCommon.docImpact`.
  */
 
 import { normalizePath } from './glob.ts';
@@ -14,13 +14,13 @@ import { normalizePath } from './glob.ts';
 export interface TaskPackageCriterion {
   id: string;
   statement?: string;
-  /** `brief` 使用的证据指针；`check-return` 不读，但同一解析器统一校验类型。 */
+  /** Evidence pointer used by `brief`; `check-return` ignores it, but the shared parser still type-checks it. */
   evidence?: string;
 }
 
 /**
- * 任务包声明的文档影响：`update` 是仓库相对路径，`note` 是不更新时的说明。
- * 未写该字段 = 未声明；两个子字段至少有一个（由解析器保证非空）。
+ * Document impact declared by the task package: `update` holds repo-relative paths, `note` explains a no-update.
+ * Absent means undeclared; at least one subfield is non-empty (guaranteed by the parser).
  */
 export interface TaskPackageDocImpact {
   update?: string[];
@@ -42,7 +42,7 @@ export interface TaskPackageCommon {
 export interface TaskPackageParseResult {
   task: TaskPackageCommon;
   warnings: string[];
-  /** 原始 JSON 对象；供 `brief` 解析自身字段时复用同一次 JSON.parse。 */
+  /** Raw JSON object; lets `brief` parse its own fields from the same JSON.parse. */
   raw: Record<string, unknown>;
 }
 
@@ -65,17 +65,17 @@ function has(record: JsonObject, key: string): boolean {
 
 function requireObject(value: unknown, field: string): JsonObject {
   if (!isObject(value)) {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是对象。`);
+    throw new TaskPackageError(`Task package field ${field} must be an object.`);
   }
   return value;
 }
 
 function requireNonEmptyString(value: unknown, field: string): string {
   if (typeof value !== 'string') {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是字符串。`);
+    throw new TaskPackageError(`Task package field ${field} must be a string.`);
   }
   if (value.trim() === '') {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是非空字符串。`);
+    throw new TaskPackageError(`Task package field ${field} must be a non-empty string.`);
   }
   return value.trim();
 }
@@ -83,50 +83,50 @@ function requireNonEmptyString(value: unknown, field: string): string {
 function optionalString(value: unknown, field: string): string | undefined {
   if (value === undefined) return undefined;
   if (typeof value !== 'string') {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是字符串。`);
+    throw new TaskPackageError(`Task package field ${field} must be a string.`);
   }
   return value.trim();
 }
 
 function requireBoolean(value: unknown, field: string): boolean {
   if (typeof value !== 'boolean') {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是布尔值。`);
+    throw new TaskPackageError(`Task package field ${field} must be a boolean.`);
   }
   return value;
 }
 
 function requireStringArray(value: unknown, field: string): string[] {
   if (!Array.isArray(value)) {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是字符串数组。`);
+    throw new TaskPackageError(`Task package field ${field} must be an array of strings.`);
   }
   return value.map((item, index) => {
     if (typeof item !== 'string' || item.trim() === '') {
-      throw new TaskPackageError(`任务包字段 ${field}[${index}] 必须是非空字符串。`);
+      throw new TaskPackageError(`Task package field ${field}[${index}] must be a non-empty string.`);
     }
     return item.trim();
   });
 }
 
-/** `doc_impact.update` 条目：非空、仓库相对 posix 路径；拒绝绝对路径与 `..` 段。 */
+/** `doc_impact.update` entry: non-empty repo-relative posix path; rejects absolute paths and `..` segments. */
 function requireRepoRelativePath(value: unknown, field: string): string {
   const text = requireNonEmptyString(value, field);
   const unix = text.replace(/\\/g, '/');
   if (unix.startsWith('/') || /^[A-Za-z]:\//.test(unix)) {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是仓库相对路径，不能是绝对路径。`);
+    throw new TaskPackageError(`Task package field ${field} must be a repo-relative path, not an absolute path.`);
   }
   if (unix.split('/').includes('..')) {
-    throw new TaskPackageError(`任务包字段 ${field} 不能包含 .. 段。`);
+    throw new TaskPackageError(`Task package field ${field} must not contain .. segments.`);
   }
   const normalized = normalizePath(unix);
   if (normalized === '') {
-    throw new TaskPackageError(`任务包字段 ${field} 必须是非空字符串。`);
+    throw new TaskPackageError(`Task package field ${field} must be a non-empty string.`);
   }
   return normalized;
 }
 
 /**
- * 解析可选 `doc_impact`：对象；`update` 非空数组（仓库相对路径），`note` 非空字符串；
- * 两者至少一个。字段存在但为空/类型错都抛 TaskPackageError（命令层映射 exit 2）。
+ * Parse optional `doc_impact`: an object with `update` (non-empty repo-relative path array) and/or `note`
+ * (non-empty string); at least one. Present but empty/wrong-typed throws TaskPackageError (exit 2).
  */
 function parseDocImpact(value: unknown): TaskPackageDocImpact {
   const record = requireObject(value, 'doc_impact');
@@ -135,10 +135,10 @@ function parseDocImpact(value: unknown): TaskPackageDocImpact {
 
   if (has(record, 'update')) {
     if (!Array.isArray(record.update)) {
-      throw new TaskPackageError('任务包字段 doc_impact.update 必须是字符串数组。');
+      throw new TaskPackageError('Task package field doc_impact.update must be an array of strings.');
     }
     if (record.update.length === 0) {
-      throw new TaskPackageError('任务包字段 doc_impact.update 不得为空；不需要更新时改用 note。');
+      throw new TaskPackageError('Task package field doc_impact.update must not be empty; use note when no update is needed.');
     }
     docImpact.update = record.update.map((item, index) =>
       requireRepoRelativePath(item, `doc_impact.update[${index}]`),
@@ -152,21 +152,21 @@ function parseDocImpact(value: unknown): TaskPackageDocImpact {
   }
 
   if (!declared) {
-    throw new TaskPackageError('任务包字段 doc_impact 至少需要 update 或 note 之一（且非空）。');
+    throw new TaskPackageError('Task package field doc_impact needs at least one non-empty update or note.');
   }
   return docImpact;
 }
 
 function parseCriteria(value: unknown): TaskPackageCriterion[] {
   if (!Array.isArray(value)) {
-    throw new TaskPackageError('任务包字段 criteria 必须是数组。');
+    throw new TaskPackageError('Task package field criteria must be an array.');
   }
   if (value.length === 0) {
-    throw new TaskPackageError('任务包字段 criteria 不得为空。');
+    throw new TaskPackageError('Task package field criteria must not be empty.');
   }
   return value.map((item, index) => {
     if (!isObject(item)) {
-      throw new TaskPackageError(`任务包字段 criteria[${index}] 必须是对象。`);
+      throw new TaskPackageError(`Task package field criteria[${index}] must be an object.`);
     }
     const criterion: TaskPackageCriterion = {
       id: requireNonEmptyString(item.id, `criteria[${index}].id`),
@@ -180,16 +180,16 @@ function parseCriteria(value: unknown): TaskPackageCriterion[] {
 }
 
 function migrationWarning(legacyField: string, flatField: string): string {
-  return `警告：任务包使用了旧嵌套字段 ${legacyField}，已归一为顶层 ${flatField}；请把任务包迁移到顶层扁平模型（flow help 查看字段）。`;
+  return `Warning: task package uses legacy nested field ${legacyField}; normalized to top-level ${flatField}. Migrate the task package to the flat top-level model (see flow help for fields).`;
 }
 
 function conflictWarning(flatField: string, legacyField: string): string {
-  return `警告：任务包字段冲突：同时提供顶层 ${flatField} 与旧嵌套 ${legacyField}；顶层优先，已忽略 ${legacyField}；请删除旧嵌套字段。`;
+  return `Warning: task package field conflict: top-level ${flatField} and legacy nested ${legacyField} are both set; top-level wins and ${legacyField} is ignored. Remove the legacy nested field.`;
 }
 
 /**
- * 解析一个可迁移字段：顶层存在时只读顶层；否则回落到旧嵌套并给迁移警告。
- * 顶层与嵌套同时存在时顶层优先，并给冲突警告；被忽略的嵌套值不做类型校验。
+ * Parse one migratable field: read the top level when present; otherwise fall back to legacy nesting with a warning.
+ * When both exist the top level wins with a conflict warning; the ignored nested value is not type-checked.
  */
 function resolveField<T>(
   raw: JsonObject,
@@ -216,17 +216,17 @@ function resolveField<T>(
   return undefined;
 }
 
-/** 解析 JSON 并归一共享字段；`raw` 供调用方继续解析各自扩展字段。 */
+/** Parse JSON and normalize shared fields; `raw` lets callers parse their own extensions. */
 export function parseTaskPackageJson(text: string): TaskPackageParseResult {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    throw new TaskPackageError(`任务包 JSON 解析失败：${reason}`);
+    throw new TaskPackageError(`Failed to parse task package JSON: ${reason}`);
   }
   if (!isObject(raw)) {
-    throw new TaskPackageError('任务包必须是 JSON 对象。');
+    throw new TaskPackageError('Task package must be a JSON object.');
   }
 
   const warnings: string[] = [];
@@ -238,7 +238,7 @@ export function parseTaskPackageJson(text: string): TaskPackageParseResult {
   const title = optionalString(raw.title, 'title');
   if (title !== undefined) task.title = title;
 
-  // 旧容器本身格式错误仍是硬错误；字段是否采用由顶层优先规则决定。
+  // A malformed legacy container is still a hard error; adoption is decided by the top-level-wins rule.
   const access = has(raw, 'access') ? requireObject(raw.access, 'access') : undefined;
   const review = has(raw, 'review') ? requireObject(raw.review, 'review') : undefined;
 
@@ -303,16 +303,16 @@ export function parseTaskPackageJson(text: string): TaskPackageParseResult {
 }
 
 /**
- * `brief` 与 `check-return` 共用的“任务包是否声明了 doc_impact”判据。
+ * Shared `brief` / `check-return` test for whether a task package declares doc_impact.
  *
- * 解析器已保证“声明了就一定非空”；这里只判断字段是否存在，两个入口都调用它，
- * 避免一个入口把空对象当声明、另一个当未声明（L-002 / LESSON-GEN-017）。
+ * The parser guarantees a declaration is non-empty; this only checks presence, and both entry points call it
+ * so an empty object cannot count as declared in one entry point and undeclared in the other (L-002 / LESSON-GEN-017).
  */
 export function hasDocImpactDeclaration(docImpact: TaskPackageDocImpact | undefined): boolean {
   return docImpact !== undefined;
 }
 
-/** 两个命令共用的最小解析入口；警告文案可直接逐行写 stderr。 */
+/** Minimal shared parse entry for both commands; warning text can be written to stderr line by line. */
 export function parseTaskPackageCommon(text: string): {
   task: TaskPackageCommon;
   warnings: string[];

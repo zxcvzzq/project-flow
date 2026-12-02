@@ -1,13 +1,13 @@
 /**
- * P1C-01 B / RV-17：全流程真实案例。
+ * P1C-01 B / RV-17: real end-to-end flow case.
  *
- * 在临时目录构造最小启动包与临时项目，串起
- * scaffold → 扁平 task.json + 回执 → brief → check-return → gate → evidence add → handoff。
- * 全部七步 exit 0；gate 报告可读，handoff 读到的报告适用性为 current。
+ * Build a minimal kit and a temp project in a temp directory, chaining
+ * scaffold -> flat task.json + receipt -> brief -> check-return -> gate -> evidence add -> handoff.
+ * All seven steps exit 0; the gate report is readable and handoff sees applicability current.
  *
- * 隔离：只写系统临时目录，不读活启动包、不碰本仓库工作区。
- * 证据目录在临时项目里被 .gitignore 忽略：gate 之后再 evidence add 不应把报告判成过期
- * （gate 报告与证据都是生成物，不属于代码状态）。
+ * Isolation: writes only to system temp dirs, never reads a live kit or touches this repository's worktree.
+ * The evidence directory is gitignored in the temp project: evidence add after gate must not mark the report stale
+ * (gate reports and evidence are generated artifacts, not code state).
  */
 
 import { test } from 'node:test';
@@ -54,7 +54,7 @@ function git(cwd: string, args: string[]): string {
     encoding: 'utf8',
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
   });
-  assert.equal(result.status, 0, `git ${args.join(' ')} 失败：${result.stderr}`);
+  assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);
   return result.stdout.trim();
 }
 
@@ -69,13 +69,13 @@ function write(projectDir: string, relative: string, content: string): string {
   return path;
 }
 
-/** 最小启动包：版本说明 + 标准 + 清单 + 角色卡（brief/score/gate 共用的路径约定）。 */
+/** Minimal kit: version file + standard + checklist + role card (paths shared by brief/score/gate). */
 function makeKit(kitDir: string): void {
   const files: Record<string, string> = {
     '版本说明.md': `# 启动包版本说明\n\n## V4.4 临时测试启动包\n\n只用于 E2E 测试。\n`,
     '07-基准/基准-软件工程质量标准-v1.0.md': `# 测试质量标准 ${STANDARD_VERSION}\n\n## 16 维\n\nE2E 用最小标准。\n`,
     '07-基准/基准-软件工程审计清单-v1.0.md': `# 测试审计清单 ${STANDARD_VERSION}\n\n- [ ] E2E 用最小清单\n`,
-    '08-角色卡/builder.md': `# 角色卡：builder\n\n- 只写任务允许的路径。\n- 先红后绿，证据可复现。\n`,
+    '08-角色卡/builder.md': `# Role card：builder\n\n- 只写任务允许的路径。\n- 先红后绿，证据可复现。\n`,
   };
   for (const [relative, content] of Object.entries(files)) {
     const path = join(kitDir, relative);
@@ -139,7 +139,7 @@ verified_against: HEAD
 无新增经验/知识/规则。
 `;
 
-test('Q6 全流程：scaffold → brief → check-return → gate → evidence → handoff，七步全 0', (t) => {
+test('Q6 full flow: scaffold -> brief -> check-return -> gate -> evidence -> handoff, all seven steps exit 0', (t) => {
   const base = mkdtempSync(join(tmpdir(), 'flow-e2e-'));
   t.after(() => rmSync(base, { recursive: true, force: true }));
 
@@ -149,7 +149,7 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
   mkdirSync(project, { recursive: true });
   makeKit(kit);
   for (const heading of HEADINGS) {
-    assert.equal(existsSync(join(kit, heading)), true, `启动包缺少 ${heading}`);
+    assert.equal(existsSync(join(kit, heading)), true, `kit is missing ${heading}`);
   }
 
   git(project, ['init', '-q', '-b', 'main']);
@@ -157,12 +157,12 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
   git(project, ['config', 'user.email', 'e2e@example.com']);
   git(project, ['config', 'commit.gpgsign', 'false']);
 
-  // 1. scaffold：显式 --kit 指向临时最小启动包
+  // 1. scaffold: explicit --kit points at the temp minimal kit
   const scaffolded = run(['scaffold', project, `--kit=${kit}`, '--name=演示项目'], base);
   assert.equal(scaffolded.status, 0, scaffolded.stdout + scaffolded.stderr);
   assert.equal(existsSync(join(project, '.flow.json')), true);
 
-  // 2. 扁平 task.json + 回执；gate 配置；证据目录作为生成物忽略
+  // 2. Flat task.json + receipt; gate config; the evidence directory is ignored as a generated artifact
   write(project, '.gitignore', 'docs/engineering/evidence/\n');
   write(project, 'docs/engineering/tasks/T-E2E.json', `${JSON.stringify(TASK_JSON, null, 2)}\n`);
   write(project, 'docs/engineering/tasks/交付-E2E.md', RECEIPT);
@@ -178,7 +178,7 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
     )}\n`,
   );
 
-  // 3. brief：按 .flow.json 的 kit 路径自动找到 08-角色卡/builder.md
+  // 3. brief: resolves the role card from the kit path in .flow.json
   const brief = run(
     [
       'brief',
@@ -188,21 +188,21 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
     project,
   );
   assert.equal(brief.status, 0, brief.stdout + brief.stderr);
-  assert.doesNotMatch(brief.stderr, /无角色卡/);
+  assert.doesNotMatch(brief.stderr, /no role card/);
   const briefPath = join(project, 'docs/engineering/tasks/任务书-E2E.md');
   assert.equal(existsSync(briefPath), true);
   const briefText = readFileSync(briefPath, 'utf8');
   assert.match(briefText, /T-E2E/);
   assert.match(briefText, /E1/);
-  assert.match(briefText, /角色卡/);
+  assert.match(briefText, /Role card/);
 
-  // 基线提交：任务包、回执、任务书、gate 配置都进基线，之后只有真实源码改动。
+  // Baseline commit: task package, receipt, task book and gate config go in, so only real source changes remain.
   git(project, ['add', '-A']);
   git(project, ['commit', '-m', '基线：启动包脚手架与任务书']);
   const baseCommit = git(project, ['rev-parse', 'HEAD']);
   write(project, 'src/app.ts', 'export const value = 1;\n');
 
-  // 4. check-return：--base 对照实际改动（src/app.ts），回执声明一致
+  // 4. check-return: --base compares actual changes (src/app.ts), matching the receipt declaration
   const checked = run(
     [
       'check-return',
@@ -215,12 +215,12 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   assert.match(checked.stdout, /errors=0/);
   assert.doesNotMatch(checked.stdout, /CR-12/);
-  assert.doesNotMatch(checked.stderr, /范围受限/);
+  assert.doesNotMatch(checked.stderr, /limited scope/);
 
-  // 5. gate：跑一步 node -e "process.exit(0)"，报告落盘
+  // 5. gate: run one node -e "process.exit(0)" step and write the report
   const gated = run(['gate'], project);
   assert.equal(gated.status, 0, gated.stdout + gated.stderr);
-  assert.match(gated.stdout, /门禁通过/);
+  assert.match(gated.stdout, /Gate passed/);
   const reportPath = join(project, 'docs/engineering/evidence/gate-latest.json');
   assert.equal(existsSync(reportPath), true);
   const report = JSON.parse(readFileSync(reportPath, 'utf8')) as {
@@ -241,7 +241,7 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
   assert.equal(report.steps[0]?.status, 'passed');
   assert.equal(report.steps[0]?.exitCode, 0);
 
-  // 6. evidence add：登记临时文件，索引条目正确
+  // 6. evidence add: register a temp file and get a correct index entry
   const evidenceSource = join(base, 'evidence-source.txt');
   writeFileSync(evidenceSource, 'E2E gate output\n', 'utf8');
   const added = run(
@@ -278,7 +278,7 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
   assert.equal(evidenceIndex.length, 1);
   assert.equal(evidenceIndex[0]?.name, entry.name);
 
-  // 7. handoff：读 gate 报告，报告与当前代码状态一致
+  // 7. handoff: read the gate report; it matches the current code state
   const handoffJson = run(['handoff', '--json'], project);
   assert.equal(handoffJson.status, 0, handoffJson.stdout + handoffJson.stderr);
   const facts = JSON.parse(handoffJson.stdout) as {
@@ -305,8 +305,8 @@ test('Q6 全流程：scaffold → brief → check-return → gate → evidence �
 
   const handoffHuman = run(['handoff'], project);
   assert.equal(handoffHuman.status, 0, handoffHuman.stdout + handoffHuman.stderr);
-  assert.match(handoffHuman.stdout, /- 结果：passed/);
-  assert.match(handoffHuman.stdout, /- 步骤数：1/);
-  assert.match(handoffHuman.stdout, /- 适用性：当前/);
+  assert.match(handoffHuman.stdout, /- result: passed/);
+  assert.match(handoffHuman.stdout, /- steps: 1/);
+  assert.match(handoffHuman.stdout, /- applicability: current/);
   assert.deepEqual(stackLines(handoffHuman.stderr), []);
 });

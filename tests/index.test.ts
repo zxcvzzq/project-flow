@@ -7,32 +7,32 @@ import { renderIndex, scanEntries, syncIndex } from '../src/commands/index.ts';
 
 function fixture(): string {
   const dir = mkdtempSync(join(tmpdir(), 'flow-index-'));
-  writeFileSync(join(dir, 'b.md'), '# Beta 标题\n\n正文\n', 'utf8');
-  writeFileSync(join(dir, 'a.md'), '# Alpha 标题\n\n正文\n', 'utf8');
-  writeFileSync(join(dir, 'no-heading.md'), '没有标题的文档\n', 'utf8');
-  writeFileSync(join(dir, 'README.md'), '# 索引自己\n', 'utf8');
+  writeFileSync(join(dir, 'b.md'), '# Beta title\n\nBody\n', 'utf8');
+  writeFileSync(join(dir, 'a.md'), '# Alpha title\n\nBody\n', 'utf8');
+  writeFileSync(join(dir, 'no-heading.md'), 'document without a heading\n', 'utf8');
+  writeFileSync(join(dir, 'README.md'), '# the index itself\n', 'utf8');
   return dir;
 }
 
-test('扫描：排除 README、按文件名排序、缺 H1 时回落文件名', () => {
+test('scan: excludes README, sorts by filename and falls back to the filename when H1 is missing', () => {
   const dir = fixture();
   const entries = scanEntries(dir);
   assert.deepEqual(entries.map((entry) => entry.file), ['a.md', 'b.md', 'no-heading.md']);
-  assert.equal(entries[0]?.title, 'Alpha 标题');
+  assert.equal(entries[0]?.title, 'Alpha title');
   assert.equal(entries[2]?.title, 'no-heading');
 });
 
-test('渲染：只出文件与标题两列，标题里的竖线转义', () => {
+test('render: only file and title columns, pipes in titles are escaped', () => {
   const text = renderIndex([{ file: 'a.md', title: 'A | B' }]);
-  assert.match(text, /^\| 文件 \| 标题 \|/);
+  assert.match(text, /^\| File \| Title \|/);
   assert.match(text, /\[a\.md\]\(<a\.md>\)/);
   assert.match(text, /A \\\| B/);
 });
 
-test('syncIndex：--check 能发现不一致，--write 后一致', () => {
+test('syncIndex: --check detects a mismatch, --write makes it match', () => {
   const dir = fixture();
   const out = join(dir, 'index.md');
-  writeFileSync(out, '旧内容\n', 'utf8');
+  writeFileSync(out, 'stale content\n', 'utf8');
 
   const check = syncIndex(dir, out, {});
   assert.equal(check.changed, true);

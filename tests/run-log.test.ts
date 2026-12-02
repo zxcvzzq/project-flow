@@ -42,7 +42,7 @@ function record(overrides: Partial<RunLogRecord> = {}): RunLogRecord {
   };
 }
 
-test('P0 运行台账：runId 8 位十六进制，actor 识别 CI 与本地用户', () => {
+test('P0 run log: runId is 8 hex chars, actor distinguishes CI from a local user', () => {
   assert.equal(createRunId(() => Buffer.from('deadbeef', 'hex')), 'deadbeef');
   assert.deepEqual(
     detectActor({ USER: 'alice', CI: 'false' } as NodeJS.ProcessEnv),
@@ -55,7 +55,7 @@ test('P0 运行台账：runId 8 位十六进制，actor 识别 CI 与本地用�
   assert.deepEqual(detectActor({} as NodeJS.ProcessEnv), { actor: 'unknown', ci: false });
 });
 
-test('P0 运行台账：序列化/解析往返，坏行只计数不抛错', () => {
+test('P0 run log: serialize/parse round-trip, bad lines are counted without throwing', () => {
   const first = record();
   const second = record({ runId: 'cafebabe', command: 'score', ok: false, ts: '2026-10-26T01:00:00.000Z' });
   const parsed = parseRunLog(`${serializeRunLog(first)}not-json\n${serializeRunLog(second)}\n`);
@@ -64,7 +64,7 @@ test('P0 运行台账：序列化/解析往返，坏行只计数不抛错', () =
   assert.equal(parsed.records[1]?.command, 'score');
 });
 
-test('P0 运行台账：过滤、取最近、统计与裁剪', () => {
+test('P0 run log: filter, take recent, stats and prune', () => {
   const records = [
     record({ runId: '00000001', ts: '2026-10-25T00:00:00.000Z', durationMs: 10, ok: true }),
     record({ runId: '00000002', ts: '2026-10-26T00:00:00.000Z', durationMs: 20, ok: true }),
@@ -93,7 +93,7 @@ test('P0 运行台账：过滤、取最近、统计与裁剪', () => {
   assert.equal(stat?.lastFailureAt, '2026-10-26T01:00:00.000Z');
 });
 
-test('P0 运行台账 IO：追加、读取、裁剪', () => {
+test('P0 run log IO: append, read, prune', () => {
   const dir = mkdtempSync(join(tmpdir(), 'flow-runlog-'));
   try {
     appendRunRecord(dir, record({ runId: '00000001' }));
@@ -115,7 +115,7 @@ test('P0 运行台账 IO：追加、读取、裁剪', () => {
   }
 });
 
-test('P0 gate 接入运行台账：log 能按 runId 找到同一跑，--stats 可读', () => {
+test('P0 gate writes the run log: log finds the same run by runId, --stats is readable', () => {
   const dir = mkdtempSync(join(tmpdir(), 'flow-gate-log-'));
   try {
     writeFileSync(
@@ -179,7 +179,7 @@ test('P0 gate 接入运行台账：log 能按 runId 找到同一跑，--stats �
   }
 });
 
-test('P0 运行台账：prune 保留最近 N 条，空台账也能读', () => {
+test('P0 run log: prune keeps the latest N entries, an empty log still reads', () => {
   const dir = mkdtempSync(join(tmpdir(), 'flow-log-prune-'));
   try {
     mkdirSync(join(dir, 'docs', 'engineering', 'evidence'), { recursive: true });

@@ -1,12 +1,15 @@
 /**
- * `lesson` 命令层：只做文件 IO 与编排；回执/台账解析、渲染在 `src/core/lesson.ts`。
+ * `lesson` command layer: file IO and orchestration only; receipt/ledger
+ * parsing and rendering live in `src/core/lesson.ts`.
  *
- * 退出码由 CLI 映射：
- * - 0：成功收录 / 无新增 / 列表 / 生成提案；
- * - 1：内容不合规（缺节、缺字段、缺 last_verified、重复收录、ID 不存在）；
- * - 2：用法、读取、解析（含无 front matter）或写入错误。
- * 不打印堆栈；`add` 在台账旁用 `<台账>.lock` 做重叠互斥，读全文 + 追加后原子写，
- * 失败不留下半条；`finally` 释放锁。
+ * Exit codes are mapped by the CLI:
+ * - 0: recorded / nothing new / listed / proposal generated;
+ * - 1: content violation (missing section, missing fields, missing
+ *   last_verified, duplicate capture, unknown ID);
+ * - 2: usage, read, parse (including missing front matter) or write error.
+ * No stack traces; `add` uses `<ledger>.lock` beside the ledger for mutual
+ * exclusion, reads the full text then atomically appends, and leaves no partial
+ * entry on failure; `finally` releases the lock.
  */
 
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -51,11 +54,11 @@ import type {
   LessonSuggestion,
 } from '../core/lesson.ts';
 
-/** `lesson add` / `list` 的经验域；缺省 add 写操作者库，list 读全部。 */
+/** Lesson source for `lesson add` / `list`; add defaults to the operator library, list reads all. */
 export type LessonTarget = 'operator' | 'project';
 export type LessonListSource = LessonTarget | 'all';
 
-/** 操作者经验含疑似敏感信息：仍是内容错误（退出码 1），但不写台账。 */
+/** Operator lesson contains suspected sensitive data: still a content error (exit 1), but nothing is written. */
 export class LessonUnsafeError extends LessonContentError {
   constructor(message: string, hint: string, path?: string) {
     super(message, hint, path);
@@ -75,7 +78,7 @@ export class LessonInputError extends Error {
   }
 }
 
-/** 台账默认位置：`<--dir>/docs/engineering/ledger/经验台账.md`。 */
+/** Default ledger location: `<--dir>/docs/engineering/ledger/经验台账.md`. */
 export const DEFAULT_LEDGER_RELATIVE = join('docs', 'engineering', 'ledger', '经验台账.md');
 
 function resolveFrom(cwd: string, filePath: string): string {
@@ -83,11 +86,11 @@ function resolveFrom(cwd: string, filePath: string): string {
 }
 
 interface LedgerOptions {
-  /** `--ledger`；缺省时用 `<--dir>/docs/engineering/ledger/经验台账.md`。 */
+  /** `--ledger`; defaults to `<--dir>/docs/engineering/ledger/经验台账.md`. */
   ledgerPath?: string;
-  /** `--dir`；默认当前目录。 */
+  /** `--dir`; defaults to the current directory. */
   dir?: string;
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for relative paths, passed by the CLI as the current directory. */
   cwd: string;
 }
 
@@ -98,8 +101,9 @@ function resolveLedgerPath(options: LedgerOptions): string {
 }
 
 /**
- * 操作者台账路径：`$FLOW_HOME/experience/ledger.md`。
- * FLOW_HOME 非法时转成 LessonInputError（退出码 2），不回落默认值、不建目录。
+ * Operator ledger path: `$FLOW_HOME/experience/ledger.md`.
+ * An invalid FLOW_HOME becomes LessonInputError (exit 2); never falls back and
+ * never creates directories.
  */
 function resolveOperatorLedgerPath(): string {
   try {
@@ -112,14 +116,14 @@ function resolveOperatorLedgerPath(): string {
   }
 }
 
-/** 操作者库的只读严格读取：缺失返回 undefined；坏编码/读取错误按读取错误（退出码 2）。 */
+/** Strict read-only operator-library read: missing returns undefined; bad encoding/read errors exit 2. */
 function readOperatorLedgerStrict(absolutePath: string): string | undefined {
   try {
     return readLedgerTextStrict(absolutePath);
   } catch (error) {
     if (error instanceof LessonInputError) {
       throw new LessonInputError(
-        `操作者经验库不可读：${error.message}`,
+        `Operator lesson library cannot be read: ${error.message}`,
         error.hint,
         absolutePath,
       );
@@ -128,7 +132,7 @@ function readOperatorLedgerStrict(absolutePath: string): string | undefined {
   }
 }
 
-/** 操作者库的普通读取（add/promote 用）：缺失 undefined，读取错误退出码 2。 */
+/** Plain operator-library read (add/promote): missing returns undefined; read errors exit 2. */
 function readOperatorLedgerText(absolutePath: string): string | undefined {
   return readLedgerText(absolutePath);
 }
@@ -141,17 +145,17 @@ function readReceiptText(absolutePath: string): string {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new LessonInputError(
-        '交付记录不存在。',
-        '用 --from 指向存在的交付记录 Markdown；相对路径按当前目录解析。',
+        'Delivery record not found.',
+        'Point --from at an existing delivery-record Markdown; relative paths resolve from the current directory.',
         absolutePath,
       );
     }
-    throw new LessonInputError('交付记录无法读取。', '确认文件权限后重试。', absolutePath);
+    throw new LessonInputError('Delivery record cannot be read.', 'Check file permissions and retry.', absolutePath);
   }
   if (!stats.isFile()) {
     throw new LessonInputError(
-      '交付记录不是普通文件。',
-      '--from 指向 Markdown 文件，不是目录。',
+      'Delivery record is not a regular file.',
+      '--from points at a Markdown file, not a directory.',
       absolutePath,
     );
   }
@@ -160,14 +164,14 @@ function readReceiptText(absolutePath: string): string {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new LessonInputError(
-      `读取交付记录失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认文件可读后重试。',
+      `Failed to read delivery record${code === undefined ? '' : ` (${code})`}.`,
+      'Confirm the file is readable and retry.',
       absolutePath,
     );
   }
 }
 
-/** 读台账；不存在返回 undefined（调用方决定“无台账”的语义）。 */
+/** Read the ledger; missing returns undefined (the caller decides what "no ledger" means). */
 function readLedgerText(absolutePath: string): string | undefined {
   let stats: Stats;
   try {
@@ -175,12 +179,12 @@ function readLedgerText(absolutePath: string): string | undefined {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') return undefined;
-    throw new LessonInputError('台账无法读取。', '确认台账路径与权限后重试。', absolutePath);
+    throw new LessonInputError('Ledger cannot be read.', 'Check the ledger path and permissions, then retry.', absolutePath);
   }
   if (!stats.isFile()) {
     throw new LessonInputError(
-      '台账不是普通文件。',
-      '--ledger 指向 Markdown 文件；默认台账是 docs/engineering/ledger/经验台账.md。',
+      'Ledger is not a regular file.',
+      '--ledger points at a Markdown file; the default ledger is docs/engineering/ledger/经验台账.md.',
       absolutePath,
     );
   }
@@ -189,16 +193,17 @@ function readLedgerText(absolutePath: string): string | undefined {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new LessonInputError(
-      `读取台账失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认台账可读后重试；本次未写入任何内容。',
+      `Failed to read ledger${code === undefined ? '' : ` (${code})`}.`,
+      'Confirm the ledger is readable and retry; nothing was written.',
       absolutePath,
     );
   }
 }
 
 /**
- * `suggest` 专用只读读取：严格 UTF-8 解码，坏字节算台账损坏（退出 2），
- * 不把替换字符当成可检索文本。不存在仍返回 undefined（由调用方输出“台账为空”）。
+ * Read-only read for `suggest`: strict UTF-8 decoding; bad bytes mean a
+ * corrupted ledger (exit 2) and replacement characters are never searchable.
+ * Missing still returns undefined (the caller reports an empty ledger).
  */
 function readLedgerTextStrict(absolutePath: string): string | undefined {
   let stats: Stats;
@@ -208,15 +213,15 @@ function readLedgerTextStrict(absolutePath: string): string | undefined {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') return undefined;
     throw new LessonInputError(
-      '台账无法读取。',
-      '确认台账路径与权限后重试；suggest 只读，不改台账。',
+      'Ledger cannot be read.',
+      'Check the ledger path and permissions, then retry; suggest is read-only and never changes the ledger.',
       absolutePath,
     );
   }
   if (!stats.isFile()) {
     throw new LessonInputError(
-      '台账不是普通文件。',
-      '台账应是 docs/engineering/ledger/经验台账.md 文件；suggest 只读，不创建或改写任何文件。',
+      'Ledger is not a regular file.',
+      'The ledger must be docs/engineering/ledger/经验台账.md; suggest is read-only and never creates or rewrites files.',
       absolutePath,
     );
   }
@@ -227,8 +232,8 @@ function readLedgerTextStrict(absolutePath: string): string | undefined {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new LessonInputError(
-      `读取台账失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认台账可读后重试；suggest 只读，不改台账。',
+      `Failed to read ledger${code === undefined ? '' : ` (${code})`}.`,
+      'Confirm the ledger is readable and retry; suggest is read-only and never changes the ledger.',
       absolutePath,
     );
   }
@@ -237,21 +242,21 @@ function readLedgerTextStrict(absolutePath: string): string | undefined {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
     throw new LessonInputError(
-      '台账损坏：不是有效的 UTF-8 文本。',
-      '用 UTF-8 重新保存台账后重试；suggest 只读，不改台账。',
+      'Ledger is corrupted: not valid UTF-8 text.',
+      'Re-save the ledger as UTF-8 and retry; suggest is read-only and never changes the ledger.',
       absolutePath,
     );
   }
 }
 
-/** 读全文 + 追加 + 一次写入；目录按需创建，失败时不留下半条。 */
+/** Read + append + single write; directories are created on demand and failures leave no partial entry. */
 function writeLedgerText(absolutePath: string, text: string): void {
   try {
     mkdirSync(dirname(absolutePath), { recursive: true });
   } catch {
     throw new LessonInputError(
-      '台账目录创建失败。',
-      '确认上级目录可写后重试；本次未写入。',
+      'Failed to create the ledger directory.',
+      'Confirm the parent directory is writable and retry; nothing was written.',
       absolutePath,
     );
   }
@@ -260,8 +265,8 @@ function writeLedgerText(absolutePath: string, text: string): void {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new LessonInputError(
-      `写台账失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认目录可写后重试；本次未写入半条。',
+      `Failed to write the ledger${code === undefined ? '' : ` (${code})`}.`,
+      'Confirm the directory is writable and retry; no partial entry was written.',
       absolutePath,
     );
   }
@@ -273,15 +278,15 @@ function withContentPath(error: LessonContentError, path: string): LessonContent
 }
 
 export interface AddLessonOptions extends LedgerOptions {
-  /** `--from` 交付记录 Markdown。 */
+  /** `--from` delivery-record Markdown. */
   fromPath: string;
-  /** `--to`：缺省 operator；project 保持旧行为。 */
+  /** `--to`: defaults to operator; project keeps legacy behaviour. */
   to?: LessonTarget;
-  /** `--allow-unsafe`：操作者收录即使脱敏扫描命中仍继续写。 */
+  /** `--allow-unsafe`: write the operator entry even when the redaction scan hits. */
   allowUnsafe?: boolean;
-  /** `--break-lock`：删除陈旧锁后再写；默认 false。 */
+  /** `--break-lock`: remove a stale lock before writing; defaults to false. */
   breakLock?: boolean;
-  /** `--no-wait`：锁被占用时立即失败；默认等待 2s。 */
+  /** `--no-wait`: fail at once when the lock is held; defaults to waiting 2s. */
   noWait?: boolean;
 }
 
@@ -293,19 +298,21 @@ export type AddLessonResult =
       conclusion: string;
       ledgerPath: string;
       source: LessonTarget;
-      /** 非致命警告（`--allow-unsafe` 时提示“未脱敏，待复核”）；由 CLI 写 stderr。 */
+      /** Non-fatal warnings (e.g. "not redacted, needs review" with `--allow-unsafe`); the CLI writes them to stderr. */
       warnings?: string[];
     };
 
 /**
- * 从回执收「本次发现」进经验库。
+ * Capture the receipt's "## 本次发现" into a lesson library.
  *
- * - 默认写操作者库 `$FLOW_HOME/experience/ledger.md`（OP-xxx）；
- * - `--to=project` 写项目台账（L-xxx，保持旧行为）；
- * - 操作者收录前先做脱敏扫描，命中且无 `--allow-unsafe` → exit 1，不建目录/不写文件；
- * - 节内容为「无 / 无新增 / 无新增经验」→ kind=none，不创建台账；
- * - 缺节/缺字段/缺 last_verified/同内容哈希已存在 → LessonContentError（退出码 1）；
- * - 读取/front matter 解析失败 → LessonInputError（退出码 2）。
+ * - By default writes the operator library `$FLOW_HOME/experience/ledger.md` (OP-xxx);
+ * - `--to=project` writes the project ledger (L-xxx, legacy behaviour);
+ * - Operator capture runs the redaction scan first; a hit without
+ *   `--allow-unsafe` exits 1 and creates/writes nothing;
+ * - A section reduced to "无 / 无新增 / 无新增经验" → kind=none, no ledger created;
+ * - Missing section/fields/last_verified or an existing content hash →
+ *   LessonContentError (exit 1);
+ * - Read or front matter parse failures → LessonInputError (exit 2).
  */
 export function addLesson(options: AddLessonOptions): AddLessonResult {
   const receiptAbsolute = resolveFrom(options.cwd, options.fromPath);
@@ -317,7 +324,7 @@ export function addLesson(options: AddLessonOptions): AddLessonResult {
   } catch (error) {
     if (error instanceof FrontMatterError) {
       throw new LessonInputError(
-        `交付记录格式错误：${error.message}`,
+        `Delivery record format error: ${error.message}`,
         error.hint,
         receiptAbsolute,
       );
@@ -328,14 +335,14 @@ export function addLesson(options: AddLessonOptions): AddLessonResult {
 
   if (parsed.kind === 'none') return { kind: 'none' };
 
-  // 显式 --ledger 且未给 --to 时按项目台账处理，保留旧用法；只有
-  // --to=operator 与 --ledger 同时出现才冲突（不静默忽略 --ledger）。
+  // An explicit --ledger without --to means the project ledger (legacy use);
+  // only --to=operator with --ledger conflicts (never silently ignore --ledger).
   const to: LessonTarget =
     options.to ?? (options.ledgerPath !== undefined ? 'project' : 'operator');
   if (options.to === 'operator' && options.ledgerPath !== undefined) {
     throw new LessonInputError(
-      '--ledger 只用于项目经验库，不能与 --to=operator 同时使用。',
-      '写操作者库时不要给 --ledger；要写指定项目台账请加 --to=project。',
+      '--ledger is for the project lesson ledger only and cannot be combined with --to=operator.',
+      'Omit --ledger when writing the operator library; add --to=project to write a specific project ledger.',
     );
   }
 
@@ -349,19 +356,19 @@ export function addLesson(options: AddLessonOptions): AddLessonResult {
       const lines = formatSensitiveHits(hits);
       if (options.allowUnsafe !== true) {
         throw new LessonUnsafeError(
-          [`操作者经验含疑似敏感信息（${hits.length} 处），未收录：`, ...lines].join('\n'),
-          '逐条脱敏后重试；确认内容可公开时加 --allow-unsafe（会打印「未脱敏，待复核」）。',
+          [`Operator lesson contains suspected sensitive data (${hits.length} hit(s)); not recorded:`, ...lines].join('\n'),
+          'Redact each hit and retry; if the content is safe to publish, add --allow-unsafe (it prints "not redacted, needs review").',
           ledgerAbsolute,
         );
       }
-      warnings = [`警告：未脱敏，待复核（${hits.length} 处）；已按 --allow-unsafe 继续收录。`, ...lines];
+      warnings = [`Warning: not redacted, needs review (${hits.length} hit(s)); recorded anyway because --allow-unsafe was given.`, ...lines];
     }
   }
 
   const prefix: LessonIdPrefix = to === 'operator' ? 'OP' : 'L';
   const header = to === 'operator' ? OPERATOR_LEDGER_HEADER : undefined;
 
-  // 锁的范围覆盖“读台账—判重—写台账”，避免两个 add 同时读到同一份旧台账后互相覆盖。
+  // The lock covers read-check-write so two concurrent adds cannot overwrite each other.
   try {
     return withLock(
       `${ledgerAbsolute}.lock`,
@@ -373,8 +380,8 @@ export function addLesson(options: AddLessonOptions): AddLessonResult {
         const duplicate = entries.find((entry) => entry.hash === hash);
         if (duplicate !== undefined) {
           throw new LessonConflictError(
-            `已收录：内容哈希 ${hash} 已在台账中（${duplicate.id}）。`,
-            '同一发现不重复追加；要改内容请人工编辑台账。',
+            `Already recorded: content hash ${hash} is already in the ledger (${duplicate.id}).`,
+            'The same finding is never appended twice; edit the ledger by hand to change content.',
             ledgerAbsolute,
           );
         }
@@ -417,40 +424,40 @@ export function addLesson(options: AddLessonOptions): AddLessonResult {
 export const DEFAULT_LESSON_LIST_LIMIT = 100;
 
 export interface ListLessonsOptions extends LedgerOptions {
-  /** 最多返回条数；缺省 100。 */
+  /** Maximum entries returned; defaults to 100. */
   limit?: number;
-  /** `--all`：不截断；与 limit 同时出现时 all 优先。 */
+  /** `--all`: no truncation; wins over limit when both are given. */
   all?: boolean;
-  /** `--source`：operator / project / all；缺省 all。 */
+  /** `--source`: operator / project / all; defaults to all. */
   source?: LessonListSource;
 }
 
-/** 某个经验域的读取状态；缺失不是错误。 */
+/** Read status of one lesson source; missing is not an error. */
 export interface LessonSourceStatus {
   path: string;
   exists: boolean;
   entries: number;
 }
 
-/** 列表条目附带经验域，人类输出加 `[operator]` / `[project]` 前缀。 */
+/** Listed entry with its source; human output prefixes `[operator]` / `[project]`. */
 export interface ListedLessonEntry extends LessonEntry {
   sourceDomain: LessonEntrySource;
 }
 
 export interface ListLessonsResult {
-  /** 项目台账路径（兼容旧字段）；`--source=operator` 时仍给出默认项目路径。 */
+  /** Project ledger path (legacy field); still the default project path with `--source=operator`. */
   ledgerPath: string;
-  /** 项目台账是否存在（兼容旧字段）。 */
+  /** Whether the project ledger exists (legacy field). */
   exists: boolean;
-  /** 截断后的条目（操作者 OP- 在前，项目 L- 在后）。 */
+  /** Entries after truncation (operator OP- first, project L- after). */
   entries: ListedLessonEntry[];
-  /** 人类可读行，已按 ID 升序，带 `[source]` 前缀。 */
+  /** Human-readable lines, sorted by ID ascending, with a `[source]` prefix. */
   lines: string[];
-  /** `--json` 的 JSON 文本（单行，无缩进），已按 ID 升序。 */
+  /** `--json` text (single line, no indentation), sorted by ID ascending. */
   json: string;
-  /** 截断前总数。 */
+  /** Total before truncation. */
   total: number;
-  /** 是否因 limit/默认上限截断。 */
+  /** Whether limit or the default cap truncated the list. */
   truncated: boolean;
   operator: LessonSourceStatus;
   project: LessonSourceStatus;
@@ -503,30 +510,30 @@ export function listLessons(options: ListLessonsOptions): ListLessonsResult {
 }
 
 export interface SuggestLessonsOptions extends LedgerOptions {
-  /** 至少一个非空检索条件；由 CLI 校验。 */
+  /** At least one non-empty search criterion; enforced by the CLI. */
   query: LessonSuggestQuery;
-  /** 正整数，由 CLI 校验。 */
+  /** Positive integer, enforced by the CLI. */
   limit: number;
-  /** `--include-kit`：同时检索 `.flow.json` 的 `kit.path/06-通用经验`；默认 false。 */
+  /** `--include-kit`: also search `.flow.json`'s `kit.path/06-通用经验`; defaults to false. */
   includeKit?: boolean;
 }
 
 export interface SuggestLessonsResult {
-  /** 项目台账路径。 */
+  /** Project ledger path. */
   ledgerPath: string;
-  /** 项目台账文件是否存在；不存在时 suggestions 可能仍来自操作者库。 */
+  /** Whether the project ledger exists; suggestions may still come from the operator library when it does not. */
   exists: boolean;
   suggestions: LessonSuggestion[];
-  /** 人类可读行（每条两行），按分数降序、ID 升序。 */
+  /** Human-readable lines (two per suggestion), sorted by score desc then ID asc. */
   lines: string[];
-  /** `--json` 的 JSON 文本（单行，无缩进）。 */
+  /** `--json` text (single line, no indentation). */
   json: string;
   limit: number;
-  /** 非致命警告（含 `--include-kit` 时的通用库状态）；由 CLI 写 stderr。 */
+  /** Non-fatal warnings (including kit status with `--include-kit`); the CLI writes them to stderr. */
   warnings: string[];
-  /** 操作者库状态；缺失是可见状态，不是错误。 */
+  /** Operator-library status; missing is visible state, not an error. */
   operator: LessonSuggestOperatorStatus;
-  /** 仅 `--include-kit` 时存在。 */
+  /** Present only with `--include-kit`. */
   kit?: LessonSuggestKitStatus;
 }
 
@@ -540,10 +547,11 @@ function unavailableKit(reason: string): KitExperienceRead {
 }
 
 /**
- * 只读读取启动包通用经验：`.flow.json` → `kit.path/06-通用经验/README.md`。
+ * Read starter-kit general lessons: `.flow.json` → `kit.path/06-通用经验/README.md`.
  *
- * 配置缺失/不可读、目录或 README 缺失都返回 `state=unavailable` 与原因，
- * 由调用方转成可见警告；不抛错、不创建文件、不写启动包。
+ * Missing/unreadable config, directory or README all return `state=unavailable`
+ * with a reason that the caller turns into a visible warning; never throws,
+ * creates files or writes the starter kit.
  */
 function readKitExperience(projectDir: string): KitExperienceRead {
   const configPath = join(projectDir, '.flow.json');
@@ -552,7 +560,7 @@ function readKitExperience(projectDir: string): KitExperienceRead {
     kitPath = loadFlowConfig(projectDir).kit.path;
   } catch (error) {
     const reason = error instanceof ConfigError ? error.message : String(error);
-    return unavailableKit(`无法读取 ${configPath}：${reason}`);
+    return unavailableKit(`Cannot read ${configPath}: ${reason}`);
   }
 
   const kitRoot = isAbsolute(kitPath) ? kitPath : resolve(projectDir, kitPath);
@@ -563,20 +571,20 @@ function readKitExperience(projectDir: string): KitExperienceRead {
   try {
     dirStats = statSync(kitDir);
   } catch {
-    return unavailableKit(`启动包通用经验目录不存在：${kitDir}`);
+    return unavailableKit(`Starter-kit general-lesson directory does not exist: ${kitDir}`);
   }
   if (!dirStats.isDirectory()) {
-    return unavailableKit(`启动包通用经验路径不是目录：${kitDir}`);
+    return unavailableKit(`Starter-kit general-lesson path is not a directory: ${kitDir}`);
   }
 
   let readmeStats: Stats;
   try {
     readmeStats = statSync(readme);
   } catch {
-    return unavailableKit(`启动包通用经验 README 不存在：${readme}`);
+    return unavailableKit(`Starter-kit general-lesson README does not exist: ${readme}`);
   }
   if (!readmeStats.isFile()) {
-    return unavailableKit(`启动包通用经验 README 不是普通文件：${readme}`);
+    return unavailableKit(`Starter-kit general-lesson README is not a regular file: ${readme}`);
   }
 
   let text: string;
@@ -584,7 +592,7 @@ function readKitExperience(projectDir: string): KitExperienceRead {
     text = readFileSync(readme, 'utf8');
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
-    return unavailableKit(`读取启动包通用经验 README 失败${code === undefined ? '' : `（${code}）`}：${readme}`);
+    return unavailableKit(`Failed to read starter-kit general-lesson README${code === undefined ? '' : ` (${code})`}: ${readme}`);
   }
 
   const entries = parseKitExperienceTable(text);
@@ -595,10 +603,11 @@ function readKitExperience(projectDir: string): KitExperienceRead {
 }
 
 /**
- * 只读检索：读台账 → 检查损坏 → 按条件排名 → 取前 limit。
- * `--include-kit` 时再读启动包 `06-通用经验`，两库合并后统一按 limit 截断。
- * 不采用经验、不改台账、不写启动包；台账/通用库缺失不是错误（exit 0），
- * 但通用库不可用必须给可见警告，不能静默当“无命中”。
+ * Read-only search: read ledgers → check corruption → rank by criteria → top limit.
+ * With `--include-kit`, also read the starter-kit `06-通用经验`; sources merge
+ * before the limit applies. Never adopts a lesson, edits a ledger or writes the
+ * kit; a missing ledger/kit is not an error (exit 0), but an unavailable kit must
+ * produce a visible warning, never a silent "no hits".
  */
 export function suggestLessons(options: SuggestLessonsOptions): SuggestLessonsResult {
   const ledgerAbsolute = resolveLedgerPath(options);
@@ -611,8 +620,8 @@ export function suggestLessons(options: SuggestLessonsOptions): SuggestLessonsRe
     const defect = findLedgerDefect(existing);
     if (defect !== undefined) {
       throw new LessonInputError(
-        `台账损坏：${defect}`,
-        '人工修复台账后重试；suggest 只读，不改台账。',
+        `Ledger is corrupted: ${defect}`,
+        'Fix the ledger by hand and retry; suggest is read-only and never changes the ledger.',
         ledgerAbsolute,
       );
     }
@@ -624,8 +633,8 @@ export function suggestLessons(options: SuggestLessonsOptions): SuggestLessonsRe
     const defect = findLedgerDefect(operatorText);
     if (defect !== undefined) {
       throw new LessonInputError(
-        `操作者经验库损坏：${defect}`,
-        '人工修复或删除操作者经验库后重试；suggest 只读，不改文件。',
+        `Operator lesson library is corrupted: ${defect}`,
+        'Fix or remove the operator lesson library and retry; suggest is read-only and never changes files.',
         operatorLedgerAbsolute,
       );
     }
@@ -673,18 +682,18 @@ export function suggestLessons(options: SuggestLessonsOptions): SuggestLessonsRe
 
   const warnings: string[] = [];
   if (existing === undefined) {
-    warnings.push(`警告：项目台账不存在（${ledgerAbsolute}）；本次检索操作者库与启动包通用经验。`);
+    warnings.push(`Warning: project ledger does not exist (${ledgerAbsolute}); this search covered the operator library and starter-kit general lessons.`);
   }
 
   const projectDir = resolveFrom(options.cwd, options.dir ?? '.');
   const kit = readKitExperience(projectDir);
   if (kit.status.state === 'unavailable') {
     warnings.push(
-      `警告：未检索启动包通用经验（${kit.status.reason ?? '原因未知'}）；其他来源结果仍返回。`,
+      `Warning: starter-kit general lessons were not searched (${kit.status.reason ?? 'reason unknown'}); results from other sources are still returned.`,
     );
   } else if (kit.entries.length === 0) {
     warnings.push(
-      `警告：启动包 06-通用经验/README.md 未解析到条目（${kit.status.readme ?? ''}）；其他来源结果仍返回。`,
+      `Warning: no entries parsed from starter-kit 06-通用经验/README.md (${kit.status.readme ?? ''}); results from other sources are still returned.`,
     );
   }
 
@@ -717,28 +726,28 @@ export function suggestLessons(options: SuggestLessonsOptions): SuggestLessonsRe
 }
 
 export interface PromoteLessonOptions extends LedgerOptions {
-  /** `--id`，如 L-001 / OP-001；必须与对应经验库里的 ID 逐字一致。 */
+  /** `--id`, e.g. L-001 / OP-001; must match the ID in that library exactly. */
   id: string;
-  /** `--out`；给出时写文件，否则只返回 Markdown。 */
+  /** `--out`; write a file when given, otherwise return Markdown only. */
   outPath?: string;
-  /** `--force`：允许覆盖已存在的 `--out`。 */
+  /** `--force`: allow overwriting an existing `--out`. */
   force: boolean;
 }
 
 export interface PromoteLessonResult {
   id: string;
-  /** 提案来源经验域。 */
+  /** Source library of the proposal. */
   source: LessonEntrySource;
   markdown: string;
-  /** 仅 `--out` 成功写入时存在，绝对路径。 */
+  /** Present only after a successful `--out` write; absolute path. */
   outPath?: string;
 }
 
 function formatAvailableIds(entries: readonly LessonEntry[]): string {
-  if (entries.length === 0) return '无';
+  if (entries.length === 0) return 'none';
   return sortLedgerEntries(entries)
     .map((entry) => entry.id)
-    .join('、');
+    .join(', ');
 }
 
 function writeProposalFile(absolutePath: string, markdown: string, force: boolean): void {
@@ -748,22 +757,22 @@ function writeProposalFile(absolutePath: string, markdown: string, force: boolea
       stats = statSync(absolutePath);
     } catch {
       throw new LessonInputError(
-        '无法检查输出路径。',
-        '确认 --out 及上级目录可读后重试。',
+        'Cannot inspect the output path.',
+        'Confirm --out and its parent directory are readable and retry.',
         absolutePath,
       );
     }
     if (stats.isDirectory()) {
       throw new LessonInputError(
-        '输出路径是目录，不是文件。',
-        '--out 指向文件路径（含文件名）。',
+        'Output path is a directory, not a file.',
+        '--out must be a file path, including the file name.',
         absolutePath,
       );
     }
     if (!force) {
       throw new LessonInputError(
-        '输出文件已存在。',
-        '加 --force 覆盖，或换一个 --out 路径。',
+        'Output file already exists.',
+        'Add --force to overwrite, or choose another --out path.',
         absolutePath,
       );
     }
@@ -775,45 +784,46 @@ function writeProposalFile(absolutePath: string, markdown: string, force: boolea
     parentStats = statSync(parent);
   } catch {
     throw new LessonInputError(
-      '输出目录不存在。',
-      '先创建输出目录，或换一个 --out 路径。',
+      'Output directory does not exist.',
+      'Create the output directory first, or choose another --out path.',
       absolutePath,
     );
   }
   if (!parentStats.isDirectory()) {
-    throw new LessonInputError('输出目录不是目录。', '换一个 --out 路径。', absolutePath);
+    throw new LessonInputError('Output directory is not a directory.', 'Choose another --out path.', absolutePath);
   }
 
   try {
-    // 不带 --force 时用 'wx'：即使检查后被并行创建，也不会静默覆盖。
+    // Without --force use 'wx': a concurrent creation after the check is never silently overwritten.
     writeFileSync(absolutePath, markdown, { encoding: 'utf8', flag: force ? 'w' : 'wx' });
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'EEXIST') {
       throw new LessonInputError(
-        '输出文件已存在。',
-        '加 --force 覆盖，或换一个 --out 路径。',
+        'Output file already exists.',
+        'Add --force to overwrite, or choose another --out path.',
         absolutePath,
       );
     }
     throw new LessonInputError(
-      `写入提案失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认输出路径可写后重试；本次未修改已有文件。',
+      `Failed to write the proposal${code === undefined ? '' : ` (${code})`}.`,
+      'Confirm the output path is writable and retry; existing files were not modified.',
       absolutePath,
     );
   }
 }
 
 /**
- * 生成启动包晋级提案：读台账找 ID，渲染 Markdown，按需写 `--out`。
- * 不写启动包、不改台账状态；ID 不存在 → LessonContentError（退出码 1）。
+ * Generate a starter-kit promotion proposal: read the ledger, find the ID,
+ * render Markdown and optionally write `--out`. Never writes the starter kit or
+ * changes ledger status; an unknown ID → LessonContentError (exit 1).
  */
 export function promoteLesson(options: PromoteLessonOptions): PromoteLessonResult {
   const operator = /^OP-\d+$/.test(options.id);
   if (operator && options.ledgerPath !== undefined) {
     throw new LessonInputError(
-      '--ledger 只用于项目经验库；OP-xxx 固定读操作者经验库。',
-      '去掉 --ledger，或把 --id 改成项目台账里的 L-xxx。',
+      '--ledger is for the project lesson ledger only; OP-xxx always reads the operator lesson library.',
+      'Remove --ledger, or change --id to an L-xxx from the project ledger.',
     );
   }
 
@@ -823,12 +833,12 @@ export function promoteLesson(options: PromoteLessonOptions): PromoteLessonResul
     ? readOperatorLedgerText(ledgerAbsolute)
     : readLedgerText(ledgerAbsolute);
   if (existing === undefined) {
-    const label = operator ? '操作者经验库' : '台账';
+    const label = operator ? 'operator lesson library' : 'ledger';
     throw new LessonContentError(
-      `${label}里没有 ${options.id}：${ledgerAbsolute} 不存在。`,
+      `${label} has no ${options.id}: ${ledgerAbsolute} does not exist.`,
       operator
-        ? '先在操作者库收录该条目（默认 flow lesson add 写操作者库）。'
-        : '先运行 flow lesson add --to=project 收录，或用 --ledger 指向正确的台账。',
+        ? 'Record the entry in the operator library first (plain flow lesson add writes there).'
+        : 'Run flow lesson add --to=project first, or point --ledger at the right ledger.',
       ledgerAbsolute,
     );
   }
@@ -836,12 +846,12 @@ export function promoteLesson(options: PromoteLessonOptions): PromoteLessonResul
   const entries = parseLedger(existing);
   const entry = entries.find((item) => item.id === options.id);
   if (entry === undefined) {
-    const label = operator ? '操作者经验库' : '台账';
+    const label = operator ? 'operator lesson library' : 'ledger';
     throw new LessonContentError(
-      `${label}里没有 ${options.id}（现有：${formatAvailableIds(entries)}）。`,
+      `${label} has no ${options.id} (available: ${formatAvailableIds(entries)}).`,
       operator
-        ? '用 flow lesson list --source=operator 查看可用 ID；OP-xxx 需逐字一致。'
-        : '用 flow lesson list --source=project 查看可用 ID；--id 需与台账逐字一致，如 L-001。',
+        ? 'Run flow lesson list --source=operator to see available IDs; OP-xxx must match exactly.'
+        : 'Run flow lesson list --source=project to see available IDs; --id must match the ledger exactly, e.g. L-001.',
       ledgerAbsolute,
     );
   }

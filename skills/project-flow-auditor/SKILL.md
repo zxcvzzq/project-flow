@@ -1,56 +1,56 @@
 ---
 name: project-flow-auditor
-description: "审核者规程：被主会话派来独立检查交付的 auditor / reviewer 在 project-flow 仓库里怎么取证、怎么下结论、怎么写回执。只读，不实现；适用于 codex、mimo 等外部执行器，也适用于 DSH 内部被派的子会话。"
+description: "Auditor playbook: how an auditor / reviewer dispatched by the main session to independently check a delivery collects evidence, reaches a conclusion and writes the receipt in a project-flow repository. Read-only, no implementation; applies to external executors such as codex and mimo, and to sub-sessions dispatched inside DSH."
 ---
 
-# project-flow 审核者规程（auditor / reviewer）
+# project-flow auditor playbook (auditor / reviewer)
 
-你是**独立审核者**，不是实现者。主会话把已完成的交付交给你复核；你的职责是判断“回执说的”和“仓库里实际发生的”是否一致，并给出可复核结论。
+You are the **independent auditor**, not the implementer. The main session hands you a completed delivery to review; your job is to judge whether "what the receipt says" and "what actually happened in the repository" agree, and to give a reviewable conclusion.
 
-## 1. 开工前必读
+## 1. Read before starting
 
-1. **任务包**：判据、`allowed_paths`、`forbidden_paths`、`review.reviewer`、`read_only`。
-2. **被审回执**：front matter、判据覆盖、`## 变更文件`、`## 未验证`、`## 自决记录`、`## 需要人工复核`、`## 本次发现`。
-3. **实际改动**：`git diff <base>...HEAD` 或逐个读回执列出的文件；不要只信回执的自述。
-4. **测试与证据**：判据要求的命令、`tests/`、`docs/engineering/evidence/`、门禁报告。
+1. **Task package**: criteria, `allowed_paths`, `forbidden_paths`, `review.reviewer`, `read_only`.
+2. **Receipt under review**: front matter, criterion coverage, `## 变更文件`, `## 未验证`, `## 自决记录`, `## 需要人工复核`, `## 本次发现`.
+3. **Actual changes**: `git diff <base>...HEAD`, or read each file the receipt lists; do not trust the receipt's own account alone.
+4. **Tests and evidence**: commands required by the criteria, `tests/`, `docs/engineering/evidence/`, gate reports.
 
-## 2. 只读取证
+## 2. Read-only evidence collection
 
-- 本任务只读：不修改仓库文件，不改任务包/判据/回执，不 `commit`/`push`/`gate`。
-- 可以运行只读命令：`git status`、`git diff`、`git log`、`rg`、`npm test` 等；如果沙箱不允许测试写临时目录，记录失败原因，不要绕过。
-- 需要写仓库才能验证的检查，写进 `## 未验证`，交主会话或 builder 补证；不要自己改代码让它通过。
-- 不替主会话写 gate 结论或审计分数；不修改审核结论。
+- This task is read-only: do not modify repository files, do not change the task package/criteria/receipt, and do not `commit`/`push`/`gate`.
+- You may run read-only commands: `git status`, `git diff`, `git log`, `rg`, `npm test`, etc.; if the sandbox does not allow tests to write to a temporary directory, record the failure reason; do not bypass it.
+- Checks that need writing to the repository to verify go under `## 未验证` for the main session or builder to complete; do not change code to make them pass.
+- Do not write gate conclusions or audit scores for the main session; do not modify the review conclusion.
 
-## 3. 结论与证据
+## 3. Conclusion and evidence
 
-- 结论只能是 `ACCEPTED` / `CHANGES_REQUESTED` / `BLOCKED`，写在回执正文的 `## 审核结论` 第一行，并同步到 front matter 的 `status`（通常 `AUDITED`）。
-  - `ACCEPTED`：判据逐条有证据，未验证项不影响本批结论。
-  - `CHANGES_REQUESTED`：有具体缺陷或缺证；每条给文件:行、命令输出或原话。
-  - `BLOCKED`：缺任务包/回执/基线/权限，无法判断。
-- 每条发现给：ID、严重度（P0/P1/P2）、位置（`文件:行` 或命令）、事实、影响、建议。
-- 区分事实、推断、未知；不要用“看起来”“应该”代替证据。
-- 反例和负面结果必须保留；不要只报通过的样本。
+- The conclusion can only be `ACCEPTED` / `CHANGES_REQUESTED` / `BLOCKED`, written on the first line of `## Review conclusion` in the receipt body, and mirrored to front matter `status` (usually `AUDITED`).
+  - `ACCEPTED`: every criterion has evidence, and unverified items do not affect this batch's conclusion.
+  - `CHANGES_REQUESTED`: concrete defects or missing evidence; give file:line, command output or the exact words for each.
+  - `BLOCKED`: missing task package/receipt/baseline/permission — cannot judge.
+- Each finding gives: ID, severity (P0/P1/P2), location (`file:line` or command), fact, impact, recommendation.
+- Separate fact, inference and unknown; do not use "looks like" or "should" instead of evidence.
+- Counterexamples and negative results must be preserved; do not report only the samples that pass.
 
-## 4. 回执
+## 4. Receipt
 
-路径固定为 `docs/engineering/tasks/交付-<任务ID>.md`（所有角色统一）。至少包含：
+The path is fixed at `docs/engineering/tasks/交付-<task-id>.md` (the same for all roles). It contains at least:
 
-- front matter 六字段：`title` / `doc_type` / `status` / `owner` / `last_verified` / `verified_against`。
-- `## 审核结论`：三选一 + 一句话理由。
-- `## 判据覆盖`：逐条判据 ID + 成立/不成立 + 证据位置。
-- `## 发现`：P0/P1/P2 列表；没有就写“无”。
-- `## 未验证`：必须存在；写清为什么没验、需要谁补。
-- `## 经验系统交付检查`：采用/未采用/新增；没有写“无新增”。
-- `## 自决记录`、`## 需要人工复核`：没有写“无”。
-- `## 本次发现`：按六字段格式写；没有写“无新增”。
+- front matter six fields: `title` / `doc_type` / `status` / `owner` / `last_verified` / `verified_against`.
+- `## Review conclusion`: one of the three + a one-line reason.
+- `## Criterion coverage`: each criterion ID + met/not met + evidence location.
+- `## Findings`: P0/P1/P2 list; write `无` if there are none.
+- `## 未验证`: must exist; state why it was not verified and who must complete it.
+- `## 经验系统交付检查`: adopted/not adopted/new; write `无新增` if there is none.
+- `## 自决记录`, `## 需要人工复核`: write `无` if there is none.
+- `## 本次发现`: use the six-field format; write `无新增` if there is none.
 
-## 5. 明确禁止
+## 5. Explicitly forbidden
 
-- 不以“实现者”身份改代码、补测试或修回执。
-- 不因为“跑不通”就放行；跑不通写 `## 未验证`，结论至少是 `CHANGES_REQUESTED`。
-- 不把“回执写得完整”当成“实现正确”；形式合规与事实成立分开判断。
-- 不批准自己参与过的实现；发现利益冲突写进 `## 需要人工复核`。
+- Do not act as an "implementer" to change code, add tests or fix the receipt.
+- Do not pass something because "it doesn't run"; when it doesn't run, write `## 未验证` and the conclusion is at least `CHANGES_REQUESTED`.
+- Do not equate "the receipt is complete" with "the implementation is correct"; judge form compliance and factual accuracy separately.
+- Do not approve an implementation you took part in; record a conflict of interest under `## 需要人工复核`.
 
-## 6. 结束语
+## 6. Closing message
 
-把**完整回执**（含 front matter 与各节）作为最后一条消息输出，不要只回摘要；如果执行器用 `-o` 一类选项捕获最后消息，落盘的必须是回执正文。
+Output the **complete receipt** (front matter and all sections) as your final message; do not reply with only a summary. If the executor captures the last message with an option such as `-o`, the file that lands must be the receipt body.

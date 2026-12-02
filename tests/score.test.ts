@@ -91,9 +91,9 @@ interface ScoreJson {
 }
 
 function parseJson(stdout: string): ScoreJson {
-  assert.equal(stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一个 JSON 对象');
+  assert.equal(stdout.trim().split('\n').length, 1, '--json stdout must be one JSON object');
   const data = JSON.parse(stdout) as ScoreJson;
-  assert.equal(data.schemaVersion, 1, '对象型 --json 必须带顶层 schemaVersion=1');
+  assert.equal(data.schemaVersion, 1, 'object --json must carry top-level schemaVersion=1');
   return data;
 }
 
@@ -101,7 +101,7 @@ function dimensionRows(stdout: string): string[] {
   return stdout.split('\n').filter((line) => /^\| [A-P] /.test(line));
 }
 
-/** 临时项目：证据 + .flow.json + 假启动包里的标准文件；用于验证默认标准路径。 */
+/** Temp project: evidence + .flow.json + standard files in a fake starter kit; exercises default standard paths. */
 function makeProject(): { root: string; kit: string; evidence: string } {
   const root = tempDir();
   const kit = tempDir('flow-score-kit-');
@@ -123,8 +123,8 @@ function makeProject(): { root: string; kit: string; evidence: string } {
 }
 
 /**
- * 16 维各 10 条，G 得 30/40、N 得 38/40、其余满分：
- * Σ(实得×权重) = 3798 → 3798 / 40 = 94.95（展示 95.0），等级必须按 94.95 判 A。
+ * 16 dimensions x 10 items each; G scores 30/40, N scores 38/40, all others full marks:
+ * Sum(gained x weight) = 3798 -> 3798 / 40 = 94.95 (displayed 95.0); the grade must be judged on 94.95 (A).
  */
 function boundaryEvidence(): Record<string, unknown> {
   const targets = new Map<string, number>(DIMENSION_IDS.map((id) => [id, 40]));
@@ -146,7 +146,7 @@ function boundaryEvidence(): Record<string, unknown> {
   return { standard: { version: 'v1.1' }, items, gates: [] };
 }
 
-test('F1 正常 16 维：exit 0，人类可读表 16 行 + 总分/等级', () => {
+test('F1 happy path, 16 dimensions: exit 0, 16-row human table plus total/grade', () => {
   const result = score([
     `--evidence=${join(FIXTURES, 'evidence-full.json')}`,
     `--standard=${STANDARD}`,
@@ -163,22 +163,22 @@ test('F1 正常 16 维：exit 0，人类可读表 16 行 + 总分/等级', () =>
     result.stdout.includes('| G 安全 | 20 | 4 | 0 | 16 | 100.0 | 20.0 | scored |'),
     result.stdout,
   );
-  assert.match(result.stdout, /^总分：89\.5$/m);
-  assert.match(result.stdout, /^等级：A$/m);
-  assert.match(result.stdout, /^封顶：未命中（封顶值 67\.9）$/m);
-  assert.match(result.stdout, /^命中 gate：无$/m);
-  assert.match(result.stdout, /^覆盖率：100\.0%（35\/35）$/m);
-  assert.match(result.stdout, /^缺条目：0$/m);
-  assert.match(result.stdout, /^证据缺失：无$/m);
-  assert.match(result.stdout, /^标准哈希：[0-9a-f]{12}$/m);
-  assert.match(result.stdout, /^清单哈希：[0-9a-f]{12}$/m);
-  assert.match(result.stdout, /^暂定：否$/m);
-  assert.match(result.stdout, /^未验证：无$/m);
-  assert.match(result.stdout, /^警告：无$/m);
+  assert.match(result.stdout, /^Total: 89\.5$/m);
+  assert.match(result.stdout, /^Grade: A$/m);
+  assert.match(result.stdout, /^Cap: not hit \(cap value 67\.9\)$/m);
+  assert.match(result.stdout, /^Gates hit: none$/m);
+  assert.match(result.stdout, /^Coverage: 100\.0% \(35\/35\)$/m);
+  assert.match(result.stdout, /^Missing items: 0$/m);
+  assert.match(result.stdout, /^Evidence missing: none$/m);
+  assert.match(result.stdout, /^Standard hash: [0-9a-f]{12}$/m);
+  assert.match(result.stdout, /^Checklist hash: [0-9a-f]{12}$/m);
+  assert.match(result.stdout, /^Provisional: no$/m);
+  assert.match(result.stdout, /^Unverified: none$/m);
+  assert.match(result.stdout, /^Warnings: none$/m);
   assert.equal(result.stderr.trim(), '');
 });
 
-test('F1b 显式 v1.1 夹具 standard-v1.1.md：同证据同结论', () => {
+test('F1b explicit v1.1 fixture standard-v1.1.md: same evidence, same result', () => {
   const result = score([
     `--evidence=${join(FIXTURES, 'evidence-full.json')}`,
     `--standard=${STANDARD_V11}`,
@@ -186,12 +186,12 @@ test('F1b 显式 v1.1 夹具 standard-v1.1.md：同证据同结论', () => {
   ]);
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /^总分：89\.5$/m);
-  assert.match(result.stdout, /^等级：A$/m);
-  assert.match(result.stdout, /^封顶：未命中（封顶值 67\.9）$/m);
+  assert.match(result.stdout, /^Total: 89\.5$/m);
+  assert.match(result.stdout, /^Grade: A$/m);
+  assert.match(result.stdout, /^Cap: not hit \(cap value 67\.9\)$/m);
 });
 
-test('F2 条目 N/A 超过 1/3：仍保留该维并计分，权重不剔除', () => {
+test('F2 more than 1/3 of items N/A: the dimension still counts and keeps its weight', () => {
   const result = score([
     `--evidence=${join(FIXTURES, 'evidence-na.json')}`,
     `--standard=${STANDARD}`,
@@ -207,11 +207,11 @@ test('F2 条目 N/A 超过 1/3：仍保留该维并计分，权重不剔除', ()
     result.stdout.includes('| G 安全 | 20 | 4 | 2 | 8 | 100.0 | 20.0 | scored |'),
     result.stdout,
   );
-  assert.match(result.stdout, /^总分：89\.5$/m);
-  assert.match(result.stdout, /^等级：A$/m);
+  assert.match(result.stdout, /^Total: 89\.5$/m);
+  assert.match(result.stdout, /^Grade: A$/m);
 });
 
-test('F3 整维 N/A：K 不参与，权重归一', () => {
+test('F3 whole-dimension N/A: K is excluded and weights renormalize', () => {
   const result = score([
     `--evidence=${join(FIXTURES, 'evidence-dim-na.json')}`,
     `--standard=${STANDARD}`,
@@ -223,14 +223,14 @@ test('F3 整维 N/A：K 不参与，权重归一', () => {
     result.stdout.includes('| K 多端 | 2 | 2 | 2 | 0 | — | — | na |'),
     result.stdout,
   );
-  assert.match(result.stdout, /^总分：89\.3$/m);
-  assert.match(result.stdout, /^等级：A$/m);
-  assert.match(result.stdout, /^覆盖率：100\.0%（33\/33）$/m);
-  assert.match(result.stdout, /^缺条目：0$/m);
-  assert.match(result.stdout, /^暂定：否$/m);
+  assert.match(result.stdout, /^Total: 89\.3$/m);
+  assert.match(result.stdout, /^Grade: A$/m);
+  assert.match(result.stdout, /^Coverage: 100\.0% \(33\/33\)$/m);
+  assert.match(result.stdout, /^Missing items: 0$/m);
+  assert.match(result.stdout, /^Provisional: no$/m);
 });
 
-test('F4 N/A 无理由：exit 1，stderr 指出条目，stdout 为空，无堆栈', () => {
+test('F4 N/A without a reason: exit 1, stderr names the item, empty stdout, no stack', () => {
   const result = score([
     `--evidence=${join(FIXTURES, 'bad/na-no-reason.json')}`,
     `--standard=${STANDARD}`,
@@ -240,31 +240,31 @@ test('F4 N/A 无理由：exit 1，stderr 指出条目，stdout 为空，无堆�
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /K1/);
   assert.match(result.stderr, /reason/);
-  assert.match(result.stderr, /修法/);
+  assert.match(result.stderr, /Fix/);
   assert.deepEqual(stackLines(result.stderr), []);
   assert.equal(result.stdout.trim(), '');
 });
 
-test('F5 分数越界 / 非整数：exit 1，指出条目', () => {
+test('F5 score out of range / non-integer: exit 1, names the item', () => {
   for (const fixture of ['bad/score-out-of-range.json', 'bad/score-not-integer.json']) {
     const result = score([
       `--evidence=${join(FIXTURES, fixture)}`,
       `--standard=${STANDARD}`,
       `--checklist=${CHECKLIST}`,
     ]);
-    assert.equal(result.status, 1, `${fixture} 应 exit 1：${result.stderr}`);
+    assert.equal(result.status, 1, `${fixture} should exit 1: ${result.stderr}`);
     assert.match(result.stderr, /A1/);
-    assert.match(result.stderr, /修法/);
+    assert.match(result.stderr, /Fix/);
     assert.deepEqual(stackLines(result.stderr), []);
     assert.equal(result.stdout.trim(), '');
   }
 });
 
-test('F6 未知维度 / 缺维度 / 条目同时给 score 与 na：exit 1', () => {
+test('F6 unknown dimension / missing dimension / item with both score and na: exit 1', () => {
   const cases: Array<[string, RegExp]> = [
     ['bad/unknown-dimension.json', /Z1/],
-    ['bad/missing-dimension.json', /缺少维度 B/],
-    ['bad/both-score-and-na.json', /同时|三选一/],
+    ['bad/missing-dimension.json', /Missing items for dimension B/],
+    ['bad/both-score-and-na.json', /at the same time/],
     ['bad/empty-items.json', /items/],
     ['bad/gate-hit-not-boolean.json', /hit/],
   ];
@@ -274,15 +274,15 @@ test('F6 未知维度 / 缺维度 / 条目同时给 score 与 na：exit 1', () =
       `--standard=${STANDARD}`,
       `--checklist=${CHECKLIST}`,
     ]);
-    assert.equal(result.status, 1, `${fixture} 应 exit 1：${result.stderr}`);
+    assert.equal(result.status, 1, `${fixture} should exit 1: ${result.stderr}`);
     assert.match(result.stderr, pattern);
-    assert.match(result.stderr, /修法/);
+    assert.match(result.stderr, /Fix/);
     assert.deepEqual(stackLines(result.stderr), []);
     assert.equal(result.stdout.trim(), '');
   }
 });
 
-test('F7 封顶：gates 命中 → 总分 67.9，列出 gate ID，等级按封顶值判 D', () => {
+test('F7 cap applied: a gate hits -> total 67.9, gate ID listed, grade D comes from the capped total', () => {
   const result = score([
     `--evidence=${join(FIXTURES, 'evidence-cap.json')}`,
     `--standard=${STANDARD}`,
@@ -290,13 +290,13 @@ test('F7 封顶：gates 命中 → 总分 67.9，列出 gate ID，等级按封�
   ]);
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /^总分：67\.9$/m);
-  assert.match(result.stdout, /^等级：D$/m);
-  assert.match(result.stdout, /^封顶：命中 R1，总分封顶 67\.9$/m);
-  assert.match(result.stdout, /^命中 gate：R1$/m);
+  assert.match(result.stdout, /^Total: 67\.9$/m);
+  assert.match(result.stdout, /^Grade: D$/m);
+  assert.match(result.stdout, /^Cap: R1 hit, total capped at 67\.9$/m);
+  assert.match(result.stdout, /^Gates hit: R1$/m);
 });
 
-test('F10 --json 正常：单个对象，形状与数值固定', () => {
+test('F10 --json happy path: one object with a fixed shape and values', () => {
   const result = score([
     `--evidence=${join(FIXTURES, 'evidence-full.json')}`,
     `--standard=${STANDARD}`,
@@ -356,7 +356,7 @@ test('F10 --json 正常：单个对象，形状与数值固定', () => {
   ]);
 });
 
-test('F10 --json 封顶 / N/A / 版本阻断：字段保留原始信号', () => {
+test('F10 --json cap / N/A / version block: fields keep the raw signal', () => {
   const capped = parseJson(
     score([
       `--evidence=${join(FIXTURES, 'evidence-cap.json')}`,
@@ -412,11 +412,11 @@ test('F10 --json 封顶 / N/A / 版本阻断：字段保留原始信号', () => 
   assert.equal(versionError.error.code, 'evidence');
   assert.match(versionError.error.message, /v1\.0/);
   assert.match(versionError.error.message, /v1\.1/);
-  assert.match(versionError.error.message, /不兼容|不一致/);
+  assert.match(versionError.error.message, /mismatch/);
   assert.deepEqual(stackLines(version.stderr), []);
 });
 
-test('F11 未验证条目：按 0 计分、覆盖率与暂定，人类输出列出清单', () => {
+test('F11 unverified items: scored as 0, coverage and provisional flag, human output lists them', () => {
   const human = score([
     `--evidence=${join(FIXTURES, 'evidence-unverified.json')}`,
     `--standard=${STANDARD}`,
@@ -424,19 +424,19 @@ test('F11 未验证条目：按 0 计分、覆盖率与暂定，人类输出列�
   ]);
 
   assert.equal(human.status, 0, human.stdout + human.stderr);
-  assert.match(human.stdout, /^总分：83\.5$/m);
-  assert.match(human.stdout, /^等级：B$/m);
-  assert.match(human.stdout, /^覆盖率：94\.3%（33\/35）$/m);
-  assert.match(human.stdout, /^缺条目：0$/m);
-  assert.match(human.stdout, /^证据缺失：无$/m);
-  assert.match(human.stdout, /^暂定：是（未验证 2 条，结论仅供参考）$/m);
+  assert.match(human.stdout, /^Total: 83\.5$/m);
+  assert.match(human.stdout, /^Grade: B$/m);
+  assert.match(human.stdout, /^Coverage: 94\.3% \(33\/35\)$/m);
+  assert.match(human.stdout, /^Missing items: 0$/m);
+  assert.match(human.stdout, /^Evidence missing: none$/m);
+  assert.match(human.stdout, /^Provisional: yes \(2 unverified items; treat the result as provisional\)$/m);
   assert.match(
     human.stdout,
-    /^未验证：A2（A 需求与契约）：证据未归档；补证：补归档后复核$/m,
+    /^Unverified: A2 \(A 需求与契约\): 证据未归档; next evidence: 补归档后复核$/m,
   );
   assert.match(
     human.stdout,
-    /^未验证：G3（G 安全）：缺少最近一次渗透测试记录；补证：补录 2026-10 渗透测试报告$/m,
+    /^Unverified: G3 \(G 安全\): 缺少最近一次渗透测试记录; next evidence: 补录 2026-10 渗透测试报告$/m,
   );
 
   const json = parseJson(
@@ -463,7 +463,7 @@ test('F11 未验证条目：按 0 计分、覆盖率与暂定，人类输出列�
   ]);
 });
 
-test('F12 某维度全部条目 N/A 且无整维声明：exit 1，提示改用整维 N/A', () => {
+test('F12 every item in a dimension is N/A without a whole-dimension declaration: exit 1, suggests whole-dimension N/A', () => {
   const result = score([
     `--evidence=${join(FIXTURES, 'bad/all-na-dimension.json')}`,
     `--standard=${STANDARD}`,
@@ -471,15 +471,15 @@ test('F12 某维度全部条目 N/A 且无整维声明：exit 1，提示改用�
   ]);
 
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /全部/);
-  assert.match(result.stderr, /整维 N\/A/);
+  assert.match(result.stderr, /All .*N\/A/);
+  assert.match(result.stderr, /whole-dimension N\/A/);
   assert.match(result.stderr, /E/);
-  assert.match(result.stderr, /修法/);
+  assert.match(result.stderr, /Fix/);
   assert.deepEqual(stackLines(result.stderr), []);
   assert.equal(result.stdout.trim(), '');
 });
 
-test('H3 判级用未取整总分：94.95 展示 95.0，等级 A（不是 A+）', () => {
+test('H3 grade uses the unrounded total: 94.95 displays as 95.0 and grades A (not A+)', () => {
   const root = tempDir();
   const evidence = join(root, 'boundary.json');
   writeFileSync(evidence, `${JSON.stringify(boundaryEvidence(), null, 2)}\n`, 'utf8');
@@ -490,10 +490,10 @@ test('H3 判级用未取整总分：94.95 展示 95.0，等级 A（不是 A+）'
     `--checklist=${CHECKLIST_TEN}`,
   ]);
   assert.equal(human.status, 0, human.stdout + human.stderr);
-  assert.match(human.stdout, /^总分：95\.0$/m);
-  assert.match(human.stdout, /^等级：A$/m);
-  assert.match(human.stdout, /^覆盖率：100\.0%（160\/160）$/m);
-  assert.match(human.stdout, /^证据缺失：无$/m);
+  assert.match(human.stdout, /^Total: 95\.0$/m);
+  assert.match(human.stdout, /^Grade: A$/m);
+  assert.match(human.stdout, /^Coverage: 100\.0% \(160\/160\)$/m);
+  assert.match(human.stdout, /^Evidence missing: none$/m);
 
   const json = parseJson(
     score([
@@ -507,15 +507,15 @@ test('H3 判级用未取整总分：94.95 展示 95.0，等级 A（不是 A+）'
   assert.equal(json.grade, 'A');
 });
 
-test('F9 标准解析失败：exit 2，指出原因，stdout 为空，无堆栈', () => {
+test('F9 standard parse failure: exit 2, names the cause, empty stdout, no stack', () => {
   const cases: Array<[string, RegExp]> = [
     ['bad/standard-weight-sum.md', /99|100/],
     ['bad/standard-missing-dimension.md', /P|16/],
-    ['bad/standard-no-cap.md', /封顶/],
-    ['bad/standard-grade-gap.md', /空洞/],
-    ['bad/standard-grade-overlap.md', /重叠/],
-    ['bad/standard-grade-no-head.md', /最高段|100/],
-    ['bad/standard-grade-no-tail.md', /最低段|0 分/],
+    ['bad/standard-no-cap.md', /cap/i],
+    ['bad/standard-grade-gap.md', /gap/],
+    ['bad/standard-grade-overlap.md', /overlap/],
+    ['bad/standard-grade-no-head.md', /highest|100/],
+    ['bad/standard-grade-no-tail.md', /lowest|0/],
   ];
   for (const [fixture, pattern] of cases) {
     const result = score([
@@ -523,16 +523,16 @@ test('F9 标准解析失败：exit 2，指出原因，stdout 为空，无堆栈'
       `--standard=${join(FIXTURES, fixture)}`,
       `--checklist=${CHECKLIST}`,
     ]);
-    assert.equal(result.status, 2, `${fixture} 应 exit 2：${result.stderr}`);
+    assert.equal(result.status, 2, `${fixture} should exit 2: ${result.stderr}`);
     assert.match(result.stderr, pattern);
-    assert.ok(result.stderr.includes(join(FIXTURES, fixture)), '应给出标准路径');
-    assert.match(result.stderr, /修法/);
+    assert.ok(result.stderr.includes(join(FIXTURES, fixture)), 'should print the standard path');
+    assert.match(result.stderr, /Fix/);
     assert.deepEqual(stackLines(result.stderr), []);
     assert.equal(result.stdout.trim(), '');
   }
 });
 
-test('F9 v1.0 旧标准回归：同一证据按整数封顶 69 复算，结果不回归', () => {
+test('F9 v1.0 regression: same evidence recomputed with integer cap 69, result does not regress', () => {
   const result = score([
     `--evidence=${join(FIXTURES, 'evidence-version.json')}`,
     `--standard=${STANDARD_V10}`,
@@ -540,30 +540,30 @@ test('F9 v1.0 旧标准回归：同一证据按整数封顶 69 复算，结果�
   ]);
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /^总分：89\.5$/m);
-  assert.match(result.stdout, /^等级：A$/m);
-  assert.match(result.stdout, /^封顶：未命中（封顶值 69）$/m);
-  assert.match(result.stdout, /^证据缺失：无$/m);
-  assert.match(result.stdout, /^警告：无$/m);
+  assert.match(result.stdout, /^Total: 89\.5$/m);
+  assert.match(result.stdout, /^Grade: A$/m);
+  assert.match(result.stdout, /^Cap: not hit \(cap value 69\)$/m);
+  assert.match(result.stdout, /^Evidence missing: none$/m);
+  assert.match(result.stdout, /^Warnings: none$/m);
 });
 
-test('默认标准路径：从 .flow.json 的 kit.path + 07-基准/… 读取', () => {
+test('default standard path: resolved from .flow.json kit.path + audit-baseline directory', () => {
   const project = makeProject();
 
   const ok = score(['--evidence=evidence.json'], project.root);
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
-  assert.match(ok.stdout, /^总分：89\.5$/m);
+  assert.match(ok.stdout, /^Total: 89\.5$/m);
 
   const expected = join(project.kit, STANDARD_REL);
   rmSync(expected);
   const missing = score(['--evidence=evidence.json'], project.root);
   assert.equal(missing.status, 2, missing.stderr);
-  assert.ok(missing.stderr.includes(expected), '应给出默认标准路径');
+  assert.ok(missing.stderr.includes(expected), 'should print the default standard path');
   assert.match(missing.stderr, /--standard/);
   assert.deepEqual(stackLines(missing.stderr), []);
 });
 
-test('默认标准路径：缺 .flow.json → exit 2，可用 --standard 覆盖', () => {
+test('default standard path: missing .flow.json -> exit 2; --standard overrides', () => {
   const root = tempDir();
   const evidence = join(root, 'evidence.json');
   copyFileSync(join(FIXTURES, 'evidence-full.json'), evidence);
@@ -575,7 +575,7 @@ test('默认标准路径：缺 .flow.json → exit 2，可用 --standard 覆盖'
 
   const onlyStandard = score([`--evidence=${evidence}`, `--standard=${STANDARD}`], root);
   assert.equal(onlyStandard.status, 2, onlyStandard.stderr);
-  assert.match(onlyStandard.stderr, /清单/);
+  assert.match(onlyStandard.stderr, /checklist/);
   assert.match(onlyStandard.stderr, /--checklist/);
   assert.deepEqual(stackLines(onlyStandard.stderr), []);
 
@@ -584,18 +584,18 @@ test('默认标准路径：缺 .flow.json → exit 2，可用 --standard 覆盖'
     root,
   );
   assert.equal(override.status, 0, override.stdout + override.stderr);
-  assert.match(override.stdout, /^总分：89\.5$/m);
+  assert.match(override.stdout, /^Total: 89\.5$/m);
 });
 
-test('证据读取失败：文件不存在 / 是目录 → exit 2；坏 JSON → exit 1', () => {
+test('evidence read failure: missing file / directory -> exit 2; malformed JSON -> exit 1', () => {
   const missing = score([
     `--evidence=${join(FIXTURES, 'no-such-evidence.json')}`,
     `--standard=${STANDARD}`,
     `--checklist=${CHECKLIST}`,
   ]);
   assert.equal(missing.status, 2, missing.stderr);
-  assert.match(missing.stderr, /证据/);
-  assert.match(missing.stderr, /修法/);
+  assert.match(missing.stderr, /Evidence/);
+  assert.match(missing.stderr, /Fix/);
   assert.deepEqual(stackLines(missing.stderr), []);
 
   const directory = score([
@@ -604,7 +604,7 @@ test('证据读取失败：文件不存在 / 是目录 → exit 2；坏 JSON →
     `--checklist=${CHECKLIST}`,
   ]);
   assert.equal(directory.status, 2, directory.stderr);
-  assert.match(directory.stderr, /普通文件|目录/);
+  assert.match(directory.stderr, /regular file|directory/);
   assert.deepEqual(stackLines(directory.stderr), []);
 
   const malformed = score([
@@ -614,12 +614,12 @@ test('证据读取失败：文件不存在 / 是目录 → exit 2；坏 JSON →
   ]);
   assert.equal(malformed.status, 1, malformed.stderr);
   assert.match(malformed.stderr, /JSON/);
-  assert.match(malformed.stderr, /修法/);
+  assert.match(malformed.stderr, /Fix/);
   assert.deepEqual(stackLines(malformed.stderr), []);
   assert.equal(malformed.stdout.trim(), '');
 });
 
-test('用法错误：缺 --evidence / 空值 / 未知标志 / 位置参数 → exit 2', () => {
+test('usage errors: missing --evidence / empty value / unknown flag / positional argument -> exit 2', () => {
   const evidence = join(FIXTURES, 'evidence-full.json');
   for (const args of [
     [],
@@ -630,15 +630,15 @@ test('用法错误：缺 --evidence / 空值 / 未知标志 / 位置参数 → e
     [`--evidence=${evidence}`, 'extra'],
   ]) {
     const result = score(args);
-    assert.equal(result.status, 2, `${args.join(' ')} 应 exit 2：${result.stderr}`);
-    assert.match(result.stderr, /用法/);
-    assert.match(result.stderr, /修法/);
+    assert.equal(result.status, 2, `${args.join(' ')} should exit 2: ${result.stderr}`);
+    assert.match(result.stderr, /Usage/);
+    assert.match(result.stderr, /Fix/);
     assert.deepEqual(stackLines(result.stderr), []);
     assert.equal(result.stdout.trim(), '');
   }
 });
 
-test('帮助文本列出 score、--evidence、--standard、--checklist 与 --json', () => {
+test('help lists score, --evidence, --standard, --checklist and --json', () => {
   const result = run(['help']);
 
   assert.equal(result.status, 0);
@@ -649,7 +649,7 @@ test('帮助文本列出 score、--evidence、--standard、--checklist 与 --jso
   assert.match(result.stdout, /审计清单/);
 });
 
-test('证据文件不被修改：计算前后字节一致', () => {
+test('evidence file is not modified: bytes are identical before and after', () => {
   const path = join(FIXTURES, 'evidence-full.json');
   const before = readFileSync(path, 'utf8');
   const result = score([
@@ -661,13 +661,13 @@ test('证据文件不被修改：计算前后字节一致', () => {
   assert.equal(readFileSync(path, 'utf8'), before);
 });
 
-test('M1 坏清单：exit 2，点名原因与路径，stdout 为空、无堆栈', () => {
+test('M1 bad checklist: exit 2, names the cause and path, empty stdout, no stack', () => {
   const cases: Array<[string, RegExp]> = [
     ['checklist-bad/missing-dimension.md', /P|16/],
-    ['checklist-bad/duplicate.md', /重复/],
-    ['checklist-bad/prefix-wrong.md', /前缀|维度|B3/],
-    ['checklist-bad/empty-dimension.md', /P|至少|条/],
-    ['checklist-bad/malformed-item.md', /行|解析|条目/],
+    ['checklist-bad/duplicate.md', /duplicate/],
+    ['checklist-bad/prefix-wrong.md', /prefix|dimension|B3/],
+    ['checklist-bad/empty-dimension.md', /at least|item/],
+    ['checklist-bad/malformed-item.md', /line|cannot parse|item/],
   ];
   for (const [fixture, pattern] of cases) {
     const path = join(FIXTURES, fixture);
@@ -676,16 +676,16 @@ test('M1 坏清单：exit 2，点名原因与路径，stdout 为空、无堆栈'
       `--standard=${STANDARD}`,
       `--checklist=${path}`,
     ]);
-    assert.equal(result.status, 2, `${fixture} 应 exit 2：${result.stderr}`);
+    assert.equal(result.status, 2, `${fixture} should exit 2: ${result.stderr}`);
     assert.match(result.stderr, pattern);
-    assert.ok(result.stderr.includes(path), '应给出清单路径');
-    assert.match(result.stderr, /修法/);
+    assert.ok(result.stderr.includes(path), 'should print the checklist path');
+    assert.match(result.stderr, /Fix/);
     assert.deepEqual(stackLines(result.stderr), []);
     assert.equal(result.stdout.trim(), '');
   }
 });
 
-test('M1 清单读取失败：不存在 → exit 2，提示 --checklist', () => {
+test('M1 checklist read failure: missing -> exit 2, suggests --checklist', () => {
   const missingPath = join(FIXTURES, 'no-such-checklist.md');
   const result = score([
     `--evidence=${join(FIXTURES, 'evidence-full.json')}`,
@@ -694,15 +694,15 @@ test('M1 清单读取失败：不存在 → exit 2，提示 --checklist', () => 
   ]);
 
   assert.equal(result.status, 2, result.stderr);
-  assert.ok(result.stderr.includes(missingPath), '应给出清单路径');
-  assert.match(result.stderr, /清单/);
+  assert.ok(result.stderr.includes(missingPath), 'should print the checklist path');
+  assert.match(result.stderr, /checklist/);
   assert.match(result.stderr, /--checklist/);
-  assert.match(result.stderr, /修法/);
+  assert.match(result.stderr, /Fix/);
   assert.deepEqual(stackLines(result.stderr), []);
   assert.equal(result.stdout.trim(), '');
 });
 
-test('M2 清单外条目：exit 1，点名 ID 并给出该维可用范围', () => {
+test('M2 item outside the checklist: exit 1, names the ID and lists available IDs', () => {
   const root = tempDir();
   const raw = JSON.parse(readFileSync(join(FIXTURES, 'evidence-full.json'), 'utf8')) as {
     items: Record<string, unknown>;
@@ -719,15 +719,15 @@ test('M2 清单外条目：exit 1，点名 ID 并给出该维可用范围', () =
 
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /G5/);
-  assert.match(result.stderr, /清单/);
+  assert.match(result.stderr, /checklist/);
   assert.match(result.stderr, /G1/);
   assert.match(result.stderr, /G4/);
-  assert.match(result.stderr, /修法/);
+  assert.match(result.stderr, /Fix/);
   assert.deepEqual(stackLines(result.stderr), []);
   assert.equal(result.stdout.trim(), '');
 });
 
-test('M3 稀疏清单：分母来自清单，缺条目按 0 计入分母、覆盖率与暂定正确', () => {
+test('M3 sparse checklist: the denominator comes from the checklist; missing items count as 0 and coverage/provisional are correct', () => {
   const args = [
     `--evidence=${join(FIXTURES, 'evidence-full.json')}`,
     `--standard=${STANDARD}`,
@@ -736,14 +736,14 @@ test('M3 稀疏清单：分母来自清单，缺条目按 0 计入分母、覆�
   const human = score(args);
 
   assert.equal(human.status, 0, human.stdout + human.stderr);
-  assert.match(human.stdout, /^总分：62\.9$/m);
-  assert.match(human.stdout, /^等级：D$/m);
-  assert.match(human.stdout, /^覆盖率：68\.6%（35\/51）$/m);
-  assert.match(human.stdout, /^缺条目：16$/m);
-  assert.match(human.stdout, /^证据缺失：无$/m);
+  assert.match(human.stdout, /^Total: 62\.9$/m);
+  assert.match(human.stdout, /^Grade: D$/m);
+  assert.match(human.stdout, /^Coverage: 68\.6% \(35\/51\)$/m);
+  assert.match(human.stdout, /^Missing items: 16$/m);
+  assert.match(human.stdout, /^Evidence missing: none$/m);
   assert.match(
     human.stdout,
-    /^暂定：是（缺条目 16 条、显式未验证 0 条，结论仅供参考）$/m,
+    /^Provisional: yes \(16 missing items, 0 explicitly unverified; treat the result as provisional\)$/m,
   );
 
   const json = parseJson(score([...args, '--json']).stdout);
@@ -772,20 +772,20 @@ test('M3 稀疏清单：分母来自清单，缺条目按 0 计入分母、覆�
   assert.equal(g?.weighted, 16);
 });
 
-test('默认清单路径：从 .flow.json 的 kit.path + 07-基准/…清单 读取；缺清单 exit 2，可用 --checklist 覆盖', () => {
+test('default checklist path: resolved from .flow.json kit.path + audit-baseline checklist; missing -> exit 2, --checklist overrides', () => {
   const project = makeProject();
   const expected = join(project.kit, CHECKLIST_REL);
 
   const ok = score(['--evidence=evidence.json'], project.root);
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
-  assert.match(ok.stdout, /^总分：89\.5$/m);
-  assert.match(ok.stdout, /^缺条目：0$/m);
+  assert.match(ok.stdout, /^Total: 89\.5$/m);
+  assert.match(ok.stdout, /^Missing items: 0$/m);
 
   rmSync(expected);
   const missing = score(['--evidence=evidence.json'], project.root);
   assert.equal(missing.status, 2, missing.stderr);
-  assert.ok(missing.stderr.includes(expected), '应给出默认清单路径');
-  assert.match(missing.stderr, /清单/);
+  assert.ok(missing.stderr.includes(expected), 'should print the default checklist path');
+  assert.match(missing.stderr, /Checklist/);
   assert.match(missing.stderr, /--checklist/);
   assert.deepEqual(stackLines(missing.stderr), []);
 
@@ -794,19 +794,19 @@ test('默认清单路径：从 .flow.json 的 kit.path + 07-基准/…清单 读
     project.root,
   );
   assert.equal(override.status, 0, override.stdout + override.stderr);
-  assert.match(override.stdout, /^总分：89\.5$/m);
+  assert.match(override.stdout, /^Total: 89\.5$/m);
 });
 
-test('O1 CLI 全量证据：coverage=1、provisional=false、证据缺失：无', () => {
+test('O1 CLI full evidence: coverage=1, provisional=false, no missing evidence', () => {
   const human = score([
     `--evidence=${join(FIXTURES, 'evidence-full.json')}`,
     `--standard=${STANDARD}`,
     `--checklist=${CHECKLIST}`,
   ]);
   assert.equal(human.status, 0, human.stdout + human.stderr);
-  assert.match(human.stdout, /^覆盖率：100\.0%（35\/35）$/m);
-  assert.match(human.stdout, /^证据缺失：无$/m);
-  assert.match(human.stdout, /^暂定：否$/m);
+  assert.match(human.stdout, /^Coverage: 100\.0% \(35\/35\)$/m);
+  assert.match(human.stdout, /^Evidence missing: none$/m);
+  assert.match(human.stdout, /^Provisional: no$/m);
 
   const json = parseJson(
     score([
@@ -821,7 +821,7 @@ test('O1 CLI 全量证据：coverage=1、provisional=false、证据缺失：无'
   assert.equal(json.evidenceMissing, 0);
 });
 
-test('O2 CLI 有分数无证据：coverage 下降、provisional、证据缺失行、总分不变', () => {
+test('O2 CLI scores without evidence pointers: coverage drops, provisional set, missing-evidence line, total unchanged', () => {
   const args = [
     `--evidence=${join(FIXTURES, 'evidence-no-pointer.json')}`,
     `--standard=${STANDARD}`,
@@ -829,12 +829,12 @@ test('O2 CLI 有分数无证据：coverage 下降、provisional、证据缺失�
   ];
   const human = score(args);
   assert.equal(human.status, 0, human.stdout + human.stderr);
-  assert.match(human.stdout, /^总分：89\.5$/m);
-  assert.match(human.stdout, /^覆盖率：91\.4%（32\/35）$/m);
-  assert.match(human.stdout, /^证据缺失：3 条（有分数但无证据指针）$/m);
+  assert.match(human.stdout, /^Total: 89\.5$/m);
+  assert.match(human.stdout, /^Coverage: 91\.4% \(32\/35\)$/m);
+  assert.match(human.stdout, /^Evidence missing: 3 items \(scored without an evidence pointer\)$/m);
   assert.match(
     human.stdout,
-    /^暂定：是（缺条目 0 条、显式未验证 0 条、证据缺失 3 条，结论仅供参考）$/m,
+    /^Provisional: yes \(0 missing items, 0 explicitly unverified, 3 missing evidence pointers; treat the result as provisional\)$/m,
   );
 
   const json = parseJson(score([...args, '--json']).stdout);
@@ -845,23 +845,23 @@ test('O2 CLI 有分数无证据：coverage 下降、provisional、证据缺失�
   assert.equal(json.evidenceMissing, 3);
 });
 
-test('O3 CLI 坏 evidence 类型 / 空串：exit 1，点名条目，无堆栈', () => {
+test('O3 CLI bad evidence type / empty string: exit 1, names the item, no stack', () => {
   for (const fixture of ['bad/evidence-not-string.json', 'bad/evidence-empty.json']) {
     const result = score([
       `--evidence=${join(FIXTURES, fixture)}`,
       `--standard=${STANDARD}`,
       `--checklist=${CHECKLIST}`,
     ]);
-    assert.equal(result.status, 1, `${fixture} 应 exit 1：${result.stderr}`);
+    assert.equal(result.status, 1, `${fixture} should exit 1: ${result.stderr}`);
     assert.match(result.stderr, /A1/);
     assert.match(result.stderr, /evidence/);
-    assert.match(result.stderr, /修法/);
+    assert.match(result.stderr, /Fix/);
     assert.deepEqual(stackLines(result.stderr), []);
     assert.equal(result.stdout.trim(), '');
   }
 });
 
-test('O4 版本不一致：v1.0 证据 + v1.1 标准 exit 1；匹配版本仍可算', () => {
+test('O4 version mismatch: v1.0 evidence + v1.1 standard exits 1; matching versions still score', () => {
   const blocked = score([
     `--evidence=${join(FIXTURES, 'evidence-version.json')}`,
     `--standard=${STANDARD}`,
@@ -870,8 +870,8 @@ test('O4 版本不一致：v1.0 证据 + v1.1 标准 exit 1；匹配版本仍可
   assert.equal(blocked.status, 1, blocked.stderr);
   assert.match(blocked.stderr, /v1\.0/);
   assert.match(blocked.stderr, /v1\.1/);
-  assert.match(blocked.stderr, /匹配版本/);
-  assert.match(blocked.stderr, /重跑/);
+  assert.match(blocked.stderr, /mismatch/);
+  assert.match(blocked.stderr, /rerun/);
   assert.deepEqual(stackLines(blocked.stderr), []);
   assert.equal(blocked.stdout.trim(), '');
 
@@ -890,11 +890,11 @@ test('O4 版本不一致：v1.0 证据 + v1.1 标准 exit 1；匹配版本仍可
     `--checklist=${CHECKLIST}`,
   ]);
   assert.equal(matched.status, 0, matched.stdout + matched.stderr);
-  assert.match(matched.stdout, /^总分：89\.5$/m);
-  assert.match(matched.stdout, /^警告：无$/m);
+  assert.match(matched.stdout, /^Total: 89\.5$/m);
+  assert.match(matched.stdout, /^Warnings: none$/m);
 });
 
-test('O5 --json 哈希：64 位、稳定、换标准/清单内容后变化', () => {
+test('O5 --json hashes: 64 hex chars, stable, change when standard/checklist content changes', () => {
   const args = [
     `--evidence=${join(FIXTURES, 'evidence-full.json')}`,
     `--standard=${STANDARD}`,

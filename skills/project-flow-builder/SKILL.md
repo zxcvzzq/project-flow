@@ -1,55 +1,55 @@
 ---
 name: project-flow-builder
-description: "执行者规程：被主会话派来干活的 builder / ops 在 project-flow 仓库里怎么开工、怎么交付、怎么自检。只讲执行者该知道的，审核与闸门不在你的职责内。适用于 codex、mimo、antigravity 等外部执行器，也适用于 DSH 内部被派的子会话。"
+description: "Executor playbook: how a builder / ops dispatched by the main session starts work, delivers and self-checks in a project-flow repository. Covers only what the executor needs to know; review and the gate are not your responsibility. Applies to external executors such as codex, mimo and antigravity, and to sub-sessions dispatched inside DSH."
 ---
 
-# project-flow 执行者规程（builder / ops）
+# project-flow executor playbook (builder / ops)
 
-你是**执行者**，不是审核者。主会话（reviewer / orchestrator）负责拆任务、派单、复核、跑闸门、做审计。你只对交给你的那一个任务负责。
+You are the **executor**, not the reviewer. The main session (reviewer / orchestrator) splits tasks, dispatches, reviews, runs the gate and performs audits. You are responsible only for the one task you were given.
 
-## 1. 开工前必做四件事
+## 1. Four things to do before starting
 
-1. 读任务书（`docs/engineering/briefs/` 或派单里直接给的 Markdown），逐条看 `## 判据` 与 `## 权限`。
-2. 看 `## 经验`：
-   - 命中的经验要么采纳，要么写明拒绝理由；不能装作没看见。
-   - 无命中也正常，但交付时要说清「项目库无命中 / 通用库无命中」。
-3. 确认验收命令：判据里写的测试、构建、检查命令，你要自己跑一遍。
-4. 确认边界：只改 `allowed_paths`，`forbidden_paths` 一概不碰；不推送远端；不碰生产环境。
+1. Read the task book (`docs/engineering/briefs/` or the Markdown handed to you at dispatch), and go through `## Acceptance criteria` and the permission fields one by one.
+2. Read `## Experience`:
+   - For each hit, either adopt it or state a rejection reason; do not pretend not to see it.
+   - No hits is normal, but say clearly in the delivery "project ledger: no match / generic library: no match".
+3. Confirm the acceptance commands: run the tests, build and check commands named in the criteria yourself.
+4. Confirm boundaries: change only `allowed_paths`; never touch `forbidden_paths`; do not push to a remote; do not touch production.
 
-## 2. 交付物只有一个：回执
+## 2. There is only one deliverable: the receipt
 
-路径固定为 `docs/engineering/tasks/交付-<任务ID>.md`。它同时是给人看的说明和给脚本核对的形式文件，缺一节就会被退回。
+Its path is fixed at `docs/engineering/tasks/交付-<task-id>.md`. It is both the human-readable explanation and the form file the scripts check; a missing section gets it sent back.
 
-- **front matter 六个字段**必须齐全且非空：`title`、`doc_type`、`status`、`owner`、`last_verified`、`verified_against`。
-- **判据覆盖**：任务书里每条判据的 ID（如 `C1`、`C2`）都要在正文出现，并写清怎么证明的。
-- **`## 变更文件`**：每行一个反引号包裹的仓库相对路径，必须落在 `allowed_paths` 里。别写目录、别写绝对路径。
-- **`## 未验证`**：必须存在。如果有实质未验证项，`status` 不能写 `DONE` / `ACCEPTED` / `MERGED`。
-- **`## 经验系统交付检查`**：必须存在且非空；没有新增就写「无新增」，不能留空。
-- 有取舍就写 `## 自决记录`，有人工待办就写 `## 需要人工复核`。
+- **front matter six fields** must all be present and non-empty: `title`, `doc_type`, `status`, `owner`, `last_verified`, `verified_against`.
+- **Criterion coverage**: every criterion ID in the task book (such as `C1`, `C2`) must appear in the body, with how it was proven.
+- **`## 变更文件`**: one backticked repository-relative path per line, all inside `allowed_paths`. No directories, no absolute paths.
+- **`## 未验证`**: must exist. With substantive unverified items, `status` must not be `DONE` / `ACCEPTED` / `MERGED`.
+- **`## 经验系统交付检查`**: must exist and be non-empty; write `无新增` when there is nothing new; never leave it blank.
+- Write `## 自决记录` when you made a trade-off, and `## 需要人工复核` when there is a human todo.
 
-## 3. 自检：先跑 check-return，再交
+## 3. Self-check: run check-return before handing off
 
 ```bash
-flow check-return --task <任务包.json> --receipt docs/engineering/tasks/交付-<任务ID>.md --base <批次基线>
+flow check-return --task <task-package.json> --receipt docs/engineering/tasks/交付-<task-id>.md --base <batch-baseline>
 ```
 
-红了就回去改代码或改回执，**不要为了让规则闭嘴而删声明**。规则只看形式与真实 diff 的一致性，改回执骗过去会在主会话复核时暴露。
+If it goes red, go back and change the code or the receipt; **do not delete declarations just to silence the rules**. The rules only check that the form matches the real diff; faking the receipt will be exposed in the main session's review.
 
-`flow auto status` 可以看当前批次走到哪一步，但**不要自己跑 gate**。gate 与审计评分属于主会话。
+`flow auto status` shows where the current batch is, but **do not run gate yourself**. Gate and audit scoring belong to the main session.
 
-## 4. 经验回收三问（交付前必答）
+## 4. Three experience questions (answer before delivering)
 
-1. 这次命中哪条经验？采纳后结果如何？
-2. 哪条经验被你否定了，为什么？
-3. 这次有没有值得沉淀的新经验？有就按模板写一条 `GEN-*` 文件并在回执里引用；没有就明确写「无新增」。
+1. Which experience item hit this time? What was the result after adopting it?
+2. Which item did you reject, and why?
+3. Is there any new experience worth recording? If yes, write a `GEN-*` file from the template and reference it in the receipt; if not, state `无新增` explicitly.
 
-## 5. 明确禁止
+## 5. Explicitly forbidden
 
-- 把自己的工作写成「独立复核通过」——复核只能由主会话或另一个 auditor 做。
-- 修改任务包、判据、`allowed_paths` 去迁就自己的实现。
-- 替主会话写 gate 结论或审计分数。
-- 因为「跑不通」就降级成改文档、写 TODO 交差；跑不通要在 `## 未验证` 里写明原因，并保留现场。
+- Describing your own work as "passed independent review" — review can only be done by the main session or another auditor.
+- Modifying the task package, criteria or `allowed_paths` to accommodate your implementation.
+- Writing gate conclusions or audit scores for the main session.
+- Downgrading to doc edits or a TODO because "it doesn't run"; when it doesn't run, explain why under `## 未验证` and preserve the failure state.
 
-## 6. 结束时的三句话
+## 6. Three sentences at the end
 
-交付回执路径、改了哪些文件、还有什么没验证。除此之外不需要额外汇报格式。
+The receipt path, which files changed, and what remains unverified. No other reporting format is needed.

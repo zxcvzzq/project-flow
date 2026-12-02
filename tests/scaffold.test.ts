@@ -12,11 +12,11 @@ const MANAGED_ENTRIES = [
 
 function fakeKit(): string {
   const dir = mkdtempSync(join(tmpdir(), 'flow-kit-'));
-  writeFileSync(join(dir, '版本说明.md'), '# 启动包版本说明\n\n## V4.3 旧\n\n## V4.4 新\n', 'utf8');
+  writeFileSync(join(dir, '版本说明.md'), '# Kit version notes\n\n## V4.3 old\n\n## V4.4 new\n', 'utf8');
   return dir;
 }
 
-/** 忽略项 = 非空且非注释行；顺序原样返回，便于断言“没重排”。 */
+/** Ignore entries = non-empty, non-comment lines; order is preserved so tests can prove nothing was reordered. */
 function ignoreEntries(content: string): string[] {
   return content
     .split(/\r?\n/)
@@ -28,12 +28,12 @@ function countOccurrences(text: string, needle: string): number {
   return text.split(needle).length - 1;
 }
 
-test('scaffold 铺目录、记录启动包版本、不复制规则正文', () => {
+test('scaffold creates directories, records the kit version and copies no rule text', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
   const kit = fakeKit();
   const target = join(base, 'demo');
 
-  const result = scaffold({ target, name: '演示项目', kitDir: kit });
+  const result = scaffold({ target, name: 'demo project', kitDir: kit });
 
   assert.equal(result.kitVersion, 'v4.4');
   assert.ok(existsSync(join(target, 'docs/engineering/tasks')));
@@ -41,32 +41,32 @@ test('scaffold 铺目录、记录启动包版本、不复制规则正文', () =>
   assert.ok(existsSync(join(target, 'docs/engineering/ledger')));
 
   const config = JSON.parse(readFileSync(join(target, '.flow.json'), 'utf8'));
-  assert.equal(config.project, '演示项目');
+  assert.equal(config.project, 'demo project');
   assert.equal(config.kit.version, 'v4.4');
   assert.equal(config.kit.path, kit);
 
   const readme = readFileSync(join(target, 'README.md'), 'utf8');
-  assert.match(readme, /规则不写在这里/);
+  assert.match(readme, /rules are not written here|not written here/i);
   assert.match(readme, /v4\.4/);
 });
 
-test('scaffold 幂等：已存在的文件跳过，--force 覆盖', () => {
+test('scaffold is idempotent: existing files are skipped, --force overwrites', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
   const kit = fakeKit();
   const target = join(base, 'demo');
   mkdirSync(target, { recursive: true });
-  writeFileSync(join(target, 'README.md'), '我写过的内容', 'utf8');
+  writeFileSync(join(target, 'README.md'), 'content I wrote', 'utf8');
 
   const first = scaffold({ target, kitDir: kit });
   assert.ok(first.skipped.includes('README.md'));
-  assert.equal(readFileSync(join(target, 'README.md'), 'utf8'), '我写过的内容');
+  assert.equal(readFileSync(join(target, 'README.md'), 'utf8'), 'content I wrote');
 
   const second = scaffold({ target, kitDir: kit, force: true });
   assert.ok(second.created.includes('README.md'));
-  assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /规则不写在这里/);
+  assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /rules are not written here|not written here/i);
 });
 
-test('S1 目标没有 .gitignore：新建 managed 块，恰两条忽略项', () => {
+test('S1 target has no .gitignore: creates the managed block with exactly two entries', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
   const kit = fakeKit();
   const target = join(base, 'demo');
@@ -84,7 +84,7 @@ test('S1 目标没有 .gitignore：新建 managed 块，恰两条忽略项', () 
   assert.doesNotMatch(content, /\.scratch\/|^dist\//m);
 });
 
-test('S2 已有 .gitignore：只追加缺失项，原内容逐字保留在最前', () => {
+test('S2 existing .gitignore: appends only missing entries, original content stays first byte for byte', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
   const kit = fakeKit();
   const target = join(base, 'demo');
@@ -102,12 +102,12 @@ test('S2 已有 .gitignore：只追加缺失项，原内容逐字保留在最前
   for (const entry of MANAGED_ENTRIES) assert.equal(countOccurrences(content, entry), 1);
 });
 
-test('S2 已有标记块但缺一条：只补缺的那条，不重复已有项与标记', () => {
+test('S2 marker block present but one entry missing: adds only that entry, no duplicated entries or marker', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
   const kit = fakeKit();
   const target = join(base, 'demo');
   mkdirSync(target, { recursive: true });
-  const original = `node_modules/\n# project-flow：门禁本地产物（managed 块，块内勿手改；项目自己的忽略项写在块外）\n${MANAGED_ENTRIES[0]}\n`;
+  const original = `node_modules/\n# project-flow: gate local artifacts (managed block; do not edit inside; put project-specific ignores outside)\n${MANAGED_ENTRIES[0]}\n`;
   writeFileSync(join(target, '.gitignore'), original, 'utf8');
 
   const result = scaffold({ target, kitDir: kit });
@@ -116,15 +116,15 @@ test('S2 已有标记块但缺一条：只补缺的那条，不重复已有项�
   assert.ok(content.startsWith(original));
   assert.ok(result.appended.includes('.gitignore'));
   for (const entry of MANAGED_ENTRIES) assert.equal(countOccurrences(content, entry), 1);
-  assert.equal(countOccurrences(content, 'managed 块'), 1);
+  assert.equal(countOccurrences(content, 'managed block'), 1);
 });
 
-test('S2 两条都在（无标记）：不重复追加，原文件逐字不变', () => {
+test('S2 both entries present (no marker): nothing is appended, the file stays byte for byte', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
   const kit = fakeKit();
   const target = join(base, 'demo');
   mkdirSync(target, { recursive: true });
-  const original = `${MANAGED_ENTRIES[1]}\n自定义/\n${MANAGED_ENTRIES[0]}\n`;
+  const original = `${MANAGED_ENTRIES[1]}\ncustom/\n${MANAGED_ENTRIES[0]}\n`;
   writeFileSync(join(target, '.gitignore'), original, 'utf8');
 
   const result = scaffold({ target, kitDir: kit });
@@ -134,7 +134,7 @@ test('S2 两条都在（无标记）：不重复追加，原文件逐字不变',
   assert.equal(result.created.includes('.gitignore'), false);
 });
 
-test('S2 连续两次 scaffold：第二次不再改动 .gitignore', () => {
+test('S2 two scaffolds in a row: the second does not touch .gitignore', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
   const kit = fakeKit();
   const target = join(base, 'demo');
@@ -149,14 +149,14 @@ test('S2 连续两次 scaffold：第二次不再改动 .gitignore', () => {
   assert.equal(second.created.includes('.gitignore'), false);
 });
 
-test('S3 --force 不覆盖 .gitignore（append-only），README 仍按 --force 覆盖', () => {
+test('S3 --force does not overwrite .gitignore (append-only) but still overwrites README', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
   const kit = fakeKit();
   const target = join(base, 'demo');
   mkdirSync(target, { recursive: true });
-  const original = '我的规则/\n';
+  const original = 'my rules/\n';
   writeFileSync(join(target, '.gitignore'), original, 'utf8');
-  writeFileSync(join(target, 'README.md'), '手写 README', 'utf8');
+  writeFileSync(join(target, 'README.md'), 'hand-written README', 'utf8');
 
   const result = scaffold({ target, kitDir: kit, force: true });
 
@@ -165,10 +165,10 @@ test('S3 --force 不覆盖 .gitignore（append-only），README 仍按 --force �
   assert.equal(result.created.includes('.gitignore'), false);
   for (const entry of MANAGED_ENTRIES) assert.equal(countOccurrences(content, entry), 1);
   assert.ok(result.created.includes('README.md'));
-  assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /规则不写在这里/);
+  assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /rules are not written here|not written here/i);
 });
 
-test('S4 生成的 docs/engineering/README.md 含“派单前 / 收口”三条提示', () => {
+test('S4 generated docs/engineering/README.md carries the three before-dispatch / close-out tips', () => {
   const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
   const kit = fakeKit();
   const target = join(base, 'demo');
@@ -176,12 +176,12 @@ test('S4 生成的 docs/engineering/README.md 含“派单前 / 收口”三条�
   scaffold({ target, kitDir: kit });
 
   const readme = readFileSync(join(target, 'docs/engineering/README.md'), 'utf8');
-  assert.match(readme, /## 派单前 \/ 收口/);
+  assert.match(readme, /## Before dispatch \/ close-out/);
   assert.match(readme, /baseline/);
   assert.match(readme, /`--base`/);
   assert.match(readme, /as_of/);
-  assert.match(readme, /复核包/);
+  assert.match(readme, /review package/);
   assert.match(readme, /gate-latest\.json/);
   assert.match(readme, /\.gitignore/);
-  assert.match(readme, /不要靠删除/);
+  assert.match(readme, /Do not delete gate artifacts/);
 });

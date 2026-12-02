@@ -65,7 +65,7 @@ function writeSource(dir: string, name: string, content: string): string {
   return path;
 }
 
-test('P0 evidence verify：一致的证据 exit 0，issues 为空', () => {
+test('P0 evidence verify: consistent evidence exits 0 with empty issues', () => {
   const dir = tempDir();
   try {
     const source = writeSource(dir, 'a.txt', '第一份\n');
@@ -88,7 +88,7 @@ test('P0 evidence verify：一致的证据 exit 0，issues 为空', () => {
   }
 });
 
-test('P0 evidence verify：文件缺失报错，--fix 丢弃缺失条目且不删文件', () => {
+test('P0 evidence verify: a missing file fails; --fix drops the entry and never deletes files', () => {
   const dir = tempDir();
   try {
     const source = writeSource(dir, 'a.txt', '第一份\n');
@@ -112,7 +112,7 @@ test('P0 evidence verify：文件缺失报错，--fix 丢弃缺失条目且不�
   }
 });
 
-test('P0 evidence verify：孤儿文件报错，--fix 补登为 (recovered)，再验通过', () => {
+test('P0 evidence verify: an orphan file fails; --fix re-registers it as (recovered) and the next verify passes', () => {
   const dir = tempDir();
   try {
     const source = writeSource(dir, 'a.txt', '第一份\n');
@@ -136,7 +136,7 @@ test('P0 evidence verify：孤儿文件报错，--fix 补登为 (recovered)，�
   }
 });
 
-test('P0 evidence verify：同长度改内容报 sha256 不一致，--fix 不洗白', () => {
+test('P0 evidence verify: a same-length content change reports a sha256 mismatch; --fix does not whitewash it', () => {
   const dir = tempDir();
   try {
     const source = writeSource(dir, 'a.txt', '第一份\n');
@@ -150,7 +150,7 @@ test('P0 evidence verify：同长度改内容报 sha256 不一致，--fix 不洗
     assert.equal(parsed.issues[0]?.kind, 'sha256');
 
     const fixed = run(['evidence', 'verify', `--dir=${dir}`, '--fix', '--json']);
-    assert.equal(fixed.status, 1, '哈希不一致不应被 --fix 洗白');
+    assert.equal(fixed.status, 1, 'a hash mismatch must not be whitewashed by --fix');
     const fixedJson = JSON.parse(fixed.stdout) as { issues: Array<{ kind: string }> };
     assert.equal(fixedJson.issues[0]?.kind, 'sha256');
     assert.equal(indexEntries(dir).length, 1);
@@ -159,7 +159,7 @@ test('P0 evidence verify：同长度改内容报 sha256 不一致，--fix 不洗
   }
 });
 
-test('P0 evidence add --force：成功后不留 .bak，内容为新版', () => {
+test('P0 evidence add --force: no .bak remains after success and the content is the new version', () => {
   const dir = tempDir();
   try {
     const source = writeSource(dir, 'a.txt', '第一版\n');
@@ -179,7 +179,7 @@ test('P0 evidence add --force：成功后不留 .bak，内容为新版', () => {
   }
 });
 
-test('P0 evidence 锁：被陈旧锁挡住时 --no-wait exit 2，--break-lock 可继续', () => {
+test('P0 evidence lock: a stale lock blocks --no-wait with exit 2; --break-lock proceeds', () => {
   const dir = tempDir();
   try {
     const source = writeSource(dir, 'a.txt', '第一份\n');
@@ -207,7 +207,7 @@ test('P0 evidence 锁：被陈旧锁挡住时 --no-wait exit 2，--break-lock �
       '--no-wait',
     ]);
     assert.equal(blocked.status, 2);
-    assert.match(blocked.stderr, /锁|另一个 flow/);
+    assert.match(blocked.stderr, /Another flow process|lock/);
     assert.equal(run(['evidence', 'verify', `--dir=${dir}`]).status, 0);
 
     const broken = run([
@@ -226,7 +226,7 @@ test('P0 evidence 锁：被陈旧锁挡住时 --no-wait exit 2，--break-lock �
   }
 });
 
-test('P0 evidence 并发：两个 add 同时写不丢条目', async () => {
+test('P0 evidence concurrency: two concurrent adds lose no entries', async () => {
   const dir = tempDir();
   try {
     const sourceA = writeSource(dir, 'a.txt', 'A\n');

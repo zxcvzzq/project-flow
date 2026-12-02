@@ -1,8 +1,9 @@
 /**
- * 交接事实（handoff）的纯函数：未验证项扫描、闸门报告事实提取、Markdown 渲染。
- * 不读文件、不跑 git、不打印、不退出；所有事实由命令层传入。
+ * Pure handoff functions: unverified-item scanning, gate-report fact extraction
+ * and Markdown rendering. No file IO, git, printing or exits; the command layer
+ * supplies every fact.
  *
- * 约束：`handoff` 只写事实，不写判断，也不给“下一步做什么”的建议。
+ * Constraint: `handoff` writes facts only, never judgements or next-step advice.
  */
 
 import { parseFrontMatter } from './frontmatter.ts';
@@ -10,8 +11,8 @@ import { firstSubstantiveLine } from './receipt.ts';
 import type { ReviewSectionFact } from './receipt.ts';
 import { findSection, hasSubstantiveContent, splitSections } from './sections.ts';
 
-/** `.flow.json` 读不到时两处都写这个值；不失败、不猜。 */
-export const CONFIG_UNKNOWN = '未配置';
+/** Written for both config values when `.flow.json` cannot be read; never fails, never guesses. */
+export const CONFIG_UNKNOWN = 'not configured';
 
 export interface HandoffGateFailure {
   id: string;
@@ -20,31 +21,31 @@ export interface HandoffGateFailure {
 
 export type HandoffGateStatus = 'present' | 'missing' | 'unreadable' | 'invalid';
 
-/** 报告与当前代码状态的比较结论；旧报告缺绑定字段时为 unknown。 */
+/** Comparison of a report with the current code state; legacy reports without binding fields are unknown. */
 export type HandoffGateApplicability = 'current' | 'stale' | 'unknown';
 
 export interface HandoffGateFact {
   path: string;
   status: HandoffGateStatus;
-  /** 仅 status=present 时存在。 */
+  /** Present only when status=present. */
   ok?: boolean;
   stepCount?: number;
   failedSteps?: HandoffGateFailure[];
-  /** 仅 status=present：current / stale / unknown。 */
+  /** status=present only: current / stale / unknown. */
   applicability?: HandoffGateApplicability;
-  /** 报告记录的完整 HEAD；旧报告或非 git 生成的报告为 null。 */
+  /** Full HEAD recorded in the report; null for legacy or non-git reports. */
   reportHead?: string | null;
-  /** 报告记录的（排除报告文件后的）工作区哈希；旧报告或非 git 生成时为 null。 */
+  /** Worktree hash recorded in the report (excluding the report file); null for legacy or non-git reports. */
   reportWorktreeHash?: string | null;
-  /** 报告生成时间；旧报告为 null。 */
+  /** Report generation time; null for legacy reports. */
   ranAt?: string | null;
-  /** 仅可比较时：当前完整 HEAD，供展示“当前”短 SHA。 */
+  /** Only when comparable: current full HEAD, for showing the short current SHA. */
   currentHead?: string | null;
-  /** 仅可比较时：报告工作区哈希与当前是否不同。 */
+  /** Only when comparable: whether the worktree hash differs from the current one. */
   worktreeChanged?: boolean;
 }
 
-/** 命令层取到的当前代码状态；缺一不可比较。 */
+/** Current code state from the command layer; both fields are required to compare. */
 export interface HandoffGateComparison {
   head: string;
   worktreeHash: string;
@@ -67,7 +68,7 @@ export interface HandoffUnverifiedItem {
   firstLine: string;
 }
 
-/** 交付记录里「## 自决记录」「## 需要人工复核」两节的事实（只进 Markdown，不进 JSON）。 */
+/** Facts from the `## 自决记录` and `## 需要人工复核` sections of delivery records (Markdown only, never JSON). */
 export interface HandoffReviewFileFact {
   file: string;
   selfDecisions: ReviewSectionFact;
@@ -75,21 +76,22 @@ export interface HandoffReviewFileFact {
 }
 
 /**
- * 交接 Markdown 用的两节汇总：只保留至少一节为 present 的交付记录；
- * 两节都缺失/为空的旧记录计入 `skipped`，在节尾一行汇总，避免把旧回执全铺开。
+ * Two-section summary for handoff Markdown: keep delivery records with at least
+ * one present section; records with both sections missing/empty are counted in
+ * `skipped` and reported in one closing line instead of being expanded.
  */
 export interface HandoffReviewSummary {
   files: readonly HandoffReviewFileFact[];
   skipped: number;
 }
 
-/** 至少一节写了实质内容（或显式“无”）才值得在交接里展开。 */
+/** Expand a record only when at least one section has substantive content (or an explicit "无"/"无新增" answer). */
 export function hasReviewSectionContent(item: HandoffReviewFileFact): boolean {
   return item.selfDecisions.state === 'present' || item.reviewItems.state === 'present';
 }
 
 export interface HandoffFacts {
-  /** 项目根绝对路径。 */
+  /** Absolute project root. */
   dir: string;
   branch: string;
   head: string;
@@ -102,8 +104,10 @@ export interface HandoffFacts {
 }
 
 /**
- * 扫描一份 Markdown 的“未验证”节（标题按包含匹配）。
- * 没有该节、或节内只有空行/子标题/“无”之类占位 → undefined。
+ * Scan a Markdown file's unverified section (heading matched by containment).
+ * Only the Chinese `未验证` protocol keyword is accepted; English aliases wait
+ * for a separate protocol migration.
+ * Missing section, or only blank lines/subheadings/placeholders → undefined.
  */
 export function scanUnverifiedText(text: string): { firstLine: string } | undefined {
   let body = text;
@@ -113,7 +117,7 @@ export function scanUnverifiedText(text: string): { firstLine: string } | undefi
     body = frontMatter.body;
     bodyStartLine = frontMatter.bodyStartLine;
   } catch {
-    // 交付记录可能没有 front matter；退化为扫描全文，不因格式问题漏掉事实。
+    // Delivery records may have no front matter; fall back to the whole text so format issues never hide facts.
   }
 
   const section = findSection(splitSections(body, bodyStartLine), '未验证');
@@ -124,11 +128,12 @@ export function scanUnverifiedText(text: string): { firstLine: string } | undefi
 }
 
 /**
- * 解析闸门报告（`gate-latest.json`）中 handoff 需要的事实。
- * 格式不对只返回 invalid，不让交接命令失败；读取失败由命令层传 unreadable。
+ * Parse the facts handoff needs from a gate report (`gate-latest.json`).
+ * Bad format returns invalid instead of failing the command; the command layer
+ * passes unreadable for read failures.
  *
- * 旧报告（v1.0，无 head/worktreeHash 等字段）仍按 present 读取，
- * 但 applicability 为 unknown——不能把未绑定的旧结果当成当前通过。
+ * Legacy reports (v1.0, no head/worktreeHash) still parse as present but have
+ * applicability unknown: an unbound old result is never "currently passing".
  */
 export function parseGateReportFact(
   text: string,
@@ -186,37 +191,37 @@ export function parseGateReportFact(
   return fact;
 }
 
-/** 报告可选绑定字段：非空字符串才算存在；旧报告缺失时为 null。 */
+/** Optional report binding field: present only as a non-empty string; null when legacy reports omit it. */
 function presentString(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value : null;
 }
 
 function renderOriginLine(origin: HandoffOriginFact): string {
-  if (!origin.present) return '- origin：无';
-  return '- origin：有';
+  if (!origin.present) return '- origin: none';
+  return '- origin: present';
 }
 
 function renderAheadBehind(origin: HandoffOriginFact): string {
-  if (!origin.present) return '- 领先/落后：无法计算（无 origin）';
+  if (!origin.present) return '- ahead/behind: unavailable (no origin)';
   if (
     origin.upstream === null ||
     origin.ahead === null ||
     origin.behind === null
   ) {
-    return '- 领先/落后：无法计算（当前分支没有上游）';
+    return '- ahead/behind: unavailable (branch has no upstream)';
   }
-  return `- 领先/落后：ahead ${origin.ahead}、behind ${origin.behind}（${origin.upstream}）`;
+  return `- ahead/behind: ahead ${origin.ahead}, behind ${origin.behind} (${origin.upstream})`;
 }
 
 function shortSha(sha: string): string {
   return sha.slice(0, 7);
 }
 
-/** 适用性只陈述比较结果，不替读者下“能否放行”的判断。 */
+/** Applicability states the comparison only; it never tells the reader whether to ship. */
 function renderApplicabilityLine(gate: HandoffGateFact): string {
   switch (gate.applicability) {
     case 'current':
-      return '- 适用性：当前';
+      return '- applicability: current';
     case 'stale': {
       const reportHead = gate.reportHead ?? null;
       const currentHead = gate.currentHead ?? null;
@@ -224,38 +229,38 @@ function renderApplicabilityLine(gate: HandoffGateFact): string {
         reportHead !== null && currentHead !== null && reportHead !== currentHead;
       const reasons: string[] = [];
       if (headChanged) {
-        reasons.push(`报告 HEAD ${shortSha(reportHead)}，当前 ${shortSha(currentHead)}`);
+        reasons.push(`report HEAD ${shortSha(reportHead)}, current ${shortSha(currentHead)}`);
       }
-      if (gate.worktreeChanged === true) reasons.push('工作区已变化');
-      else if (headChanged) reasons.push('工作区未变化');
-      return `- 适用性：过期（${reasons.join('；')}）`;
+      if (gate.worktreeChanged === true) reasons.push('worktree changed');
+      else if (headChanged) reasons.push('worktree unchanged');
+      return `- applicability: stale (${reasons.join('; ')})`;
     }
     default:
       return gate.reportHead === null || gate.reportHead === undefined
-        ? '- 适用性：无法判断（旧报告未绑定 HEAD）'
-        : '- 适用性：无法判断（报告未绑定完整代码状态）';
+        ? '- applicability: unknown (legacy report is not bound to HEAD)'
+        : '- applicability: unknown (report is not bound to a full code state)';
   }
 }
 
 function renderGateLines(gate: HandoffGateFact): string[] {
   switch (gate.status) {
     case 'missing':
-      return ['- 无记录'];
+      return ['- no record'];
     case 'unreadable':
-      return [`- 无记录（${gate.path} 无法读取）`];
+      return [`- no record (cannot read ${gate.path})`];
     case 'invalid':
-      return [`- 无记录（${gate.path} 无法解析）`];
+      return [`- no record (cannot parse ${gate.path})`];
     case 'present': {
       const failed = gate.failedSteps ?? [];
       const failedText =
-        failed.length === 0 ? '无' : failed.map((step) => `${step.id}（${step.name}）`).join('、');
+        failed.length === 0 ? 'none' : failed.map((step) => `${step.id} (${step.name})`).join(', ');
       return [
-        `- 结果：${gate.ok === true ? 'passed' : 'failed'}`,
-        `- 步骤数：${gate.stepCount ?? 0}`,
-        `- 失败步骤：${failedText}`,
-        `- 报告 HEAD：${
+        `- result: ${gate.ok === true ? 'passed' : 'failed'}`,
+        `- steps: ${gate.stepCount ?? 0}`,
+        `- failed steps: ${failedText}`,
+        `- report HEAD: ${
           gate.reportHead === null || gate.reportHead === undefined
-            ? '未记录'
+            ? 'not recorded'
             : shortSha(gate.reportHead)
         }`,
         renderApplicabilityLine(gate),
@@ -265,39 +270,39 @@ function renderGateLines(gate: HandoffGateFact): string[] {
 }
 
 function renderUnverifiedLines(items: readonly HandoffUnverifiedItem[]): string[] {
-  if (items.length === 0) return ['- 无'];
-  return items.map((item) => `- ${item.file}：${item.firstLine}`);
+  if (items.length === 0) return ['- none'];
+  return items.map((item) => `- ${item.file}: ${item.firstLine}`);
 }
 
-/** 两节之一：有内容逐条列出，显式“无”写“无”，空节/缺节如实写。 */
+/** One section: list items, render "none" for an explicit no-op answer, and state empty/missing honestly. */
 function renderReviewFactLines(label: string, fact: ReviewSectionFact): string[] {
-  if (fact.state === 'missing') return [`  - ${label}：未提供`];
-  if (fact.noChange) return [`  - ${label}：无`];
-  if (fact.items.length === 0) return [`  - ${label}：（空）`];
-  return [`  - ${label}：`, ...fact.items.map((item) => `    - ${item}`)];
+  if (fact.state === 'missing') return [`  - ${label}: not provided`];
+  if (fact.noChange) return [`  - ${label}: none`];
+  if (fact.items.length === 0) return [`  - ${label}: (empty)`];
+  return [`  - ${label}:`, ...fact.items.map((item) => `    - ${item}`)];
 }
 
-/** `## 交付记录自决与待复核` 的正文；不编造，缺节写“未提供”。 */
+/** Body of `## Delivery self-decisions and review items`; never invents, missing sections read "not provided". */
 function renderReviewSectionLines(review: HandoffReviewSummary): string[] {
   const lines: string[] = [];
   for (const item of review.files) {
     lines.push(`- ${item.file}`);
-    lines.push(...renderReviewFactLines('自决记录', item.selfDecisions));
-    lines.push(...renderReviewFactLines('需要人工复核', item.reviewItems));
+    lines.push(...renderReviewFactLines('Self-decisions', item.selfDecisions));
+    lines.push(...renderReviewFactLines('Needs human review', item.reviewItems));
   }
-  if (lines.length === 0 && review.skipped === 0) return ['- 无交付记录'];
+  if (lines.length === 0 && review.skipped === 0) return ['- no delivery records'];
   if (review.skipped > 0) {
-    lines.push(`- 另有 ${review.skipped} 份旧交付记录未提供两节，已省略`);
+    lines.push(`- ${review.skipped} older delivery record(s) omitted: neither section provided`);
   }
   return lines;
 }
 
 /**
- * 渲染交接 Markdown：front matter + 事实各节 + 两个留空标题。
- * 固定格式、不含当前时间；同一事实输入逐字一致。
+ * Render handoff Markdown: front matter + fact sections + two blank headings.
+ * Fixed format, no clock time; identical facts render byte-identically.
  *
- * `review` 只影响 Markdown（`## 交付记录自决与待复核`），不进入 `HandoffFacts`，
- * 因此 `handoff --json` 的契约与退出码保持不变。
+ * `review` affects Markdown only (`## Delivery self-decisions and review items`)
+ * and never enters `HandoffFacts`, so `handoff --json` and exit codes are unchanged.
  */
 export function renderHandoffMarkdown(
   facts: HandoffFacts,
@@ -305,43 +310,43 @@ export function renderHandoffMarkdown(
 ): string {
   const lines = [
     '---',
-    'title: 任务交接',
+    'title: Handoff',
     'doc_type: handoff',
     'status: DRAFT',
     '---',
     '',
-    '# 任务交接',
+    '# Handoff',
     '',
-    '## 仓库事实',
+    '## Repository facts',
     '',
-    `- 目录：${facts.dir}`,
-    `- 分支：${facts.branch}`,
-    `- HEAD：${facts.head}`,
-    `- 最近提交：${facts.lastCommit}`,
+    `- directory: ${facts.dir}`,
+    `- branch: ${facts.branch}`,
+    `- HEAD: ${facts.head}`,
+    `- last commit: ${facts.lastCommit}`,
     renderOriginLine(facts.origin),
     renderAheadBehind(facts.origin),
-    `- 工作区改动：${facts.dirtyCount} 项`,
+    `- worktree changes: ${facts.dirtyCount} file(s)`,
     '',
-    '## 配置',
+    '## Configuration',
     '',
-    `- 项目：${facts.config.project}`,
-    `- 启动包版本：${facts.config.kitVersion}`,
+    `- project: ${facts.config.project}`,
+    `- starter-kit version: ${facts.config.kitVersion}`,
     '',
-    '## 最近闸门',
+    '## Latest gate',
     '',
     ...renderGateLines(facts.gate),
     '',
-    '## 未验证项',
+    '## Unverified items',
     '',
     ...renderUnverifiedLines(facts.unverified),
     '',
-    '## 交付记录自决与待复核',
+    '## Delivery self-decisions and review items',
     '',
     ...renderReviewSectionLines(review),
     '',
-    '## 判断（留空）',
+    '## Judgement (leave blank)',
     '',
-    '## 下一步（留空）',
+    '## Next steps (leave blank)',
   ];
   return `${lines.join('\n')}\n`;
 }

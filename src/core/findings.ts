@@ -1,4 +1,4 @@
-/** finding 的严重级别：v0.1 只产生 error；warning 为后续规则预留。 */
+/** Finding severities: v0.1 only produces errors; warnings are reserved for later rules. */
 export type Severity = 'error' | 'warning';
 
 export interface Finding {
@@ -20,7 +20,7 @@ export interface FindingLocation {
   line?: number;
 }
 
-/** 构造 finding；path/line 只在有值时出现，避免 JSON 里出现 undefined 字段。 */
+/** Build a finding; path/line appear only when set, so JSON never carries undefined fields. */
 export function makeFinding(
   rule: string,
   severity: Severity,
@@ -44,22 +44,22 @@ export function summarize(findings: readonly Finding[]): FindingsSummary {
   return { errors, warnings };
 }
 
-/** 人类可读的一行：规则、结论、位置（若有）、修法。 */
+/** Human-readable line: rule, message, location (when present) and fix. */
 export function formatFindingLine(finding: Finding): string {
   const location =
     finding.path !== undefined
       ? `${finding.path}${finding.line !== undefined ? `:${finding.line}` : ''}`
       : finding.line !== undefined
-        ? `第 ${finding.line} 行`
+        ? `line ${finding.line}`
         : '';
-  const where = location === '' ? '' : `（${location}）`;
-  return `[${finding.severity}] ${finding.rule} ${finding.message}${where}（修法：${finding.hint}）`;
+  const where = location === '' ? '' : ` (${location})`;
+  return `[${finding.severity}] ${finding.rule} ${finding.message}${where} (fix: ${finding.hint})`;
 }
 
 export function formatSummaryLine(summary: FindingsSummary): string {
   return `errors=${summary.errors} warnings=${summary.warnings}`;
 }
 
-/** CR-03 与 CR-10 不在 v0.1；帮助文本与人类可读摘要都要如实说明。 */
+/** CR-03 and CR-10 are not in v0.1; help text and human summaries must say so plainly. */
 export const NOT_IMPLEMENTED_NOTE =
-  'CR-03（证据分级）、CR-10（建议与结论分离）不在 v0.1，留给人抽样。';
+  'CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.';

@@ -30,9 +30,9 @@ export interface DoctorSummary {
   fail: number;
 }
 
-/** 操作者 home / 经验库的只读状态；`--json` 顶层字段。 */
+/** Read-only operator home / experience ledger status; a top-level `--json` field. */
 export interface DoctorHomeStatus {
-  /** FLOW_HOME 解析出的绝对路径。 */
+  /** Absolute path resolved from FLOW_HOME. */
   path: string;
   /** `$FLOW_HOME/experience`。 */
   experienceDir: string;
@@ -40,7 +40,7 @@ export interface DoctorHomeStatus {
   /** `$FLOW_HOME/experience/ledger.md`。 */
   ledger: string;
   ledgerExists: boolean;
-  /** 已收录条数；台账缺失时为 0。 */
+  /** Number of entries; 0 when the ledger is missing. */
   entries: number;
 }
 
@@ -52,9 +52,9 @@ export interface DoctorReport {
 }
 
 export interface DoctorCheckIndex {
-  /** 相对 --dir 的索引目录 */
+  /** Index directory relative to --dir. */
   dir: string;
-  /** 相对 --dir 的目标文件 */
+  /** Target file relative to --dir. */
   file: string;
 }
 
@@ -64,7 +64,7 @@ export interface DoctorOptions {
   checkIndex?: DoctorCheckIndex;
 }
 
-/** 用法/读取前置错误：由命令层转成 exit 2，不打印堆栈。 */
+/** Usage/read precondition error: the command layer maps it to exit 2 without a stack trace. */
 export class DoctorInputError extends Error {
   readonly path?: string;
   readonly hint: string;
@@ -112,14 +112,14 @@ function checkConfig(root: string): { config: FlowConfig | null; check: DoctorCh
       check: {
         id: 'D1',
         status: 'fail',
-        message: '缺少 .flow.json（运行 flow scaffold 生成）',
+        message: 'missing .flow.json (run flow scaffold to create it)',
         path,
       },
     };
   }
-  // 坏 JSON / 缺字段 / 类型错抛 ConfigError，由命令层转 exit 2。
+  // Bad JSON, missing fields or wrong types throw ConfigError; the command layer maps them to exit 2.
   const config = loadFlowConfig(root);
-  return { config, check: { id: 'D1', status: 'ok', message: '配置可读', path } };
+  return { config, check: { id: 'D1', status: 'ok', message: 'config is readable', path } };
 }
 
 function checkKit(
@@ -129,8 +129,8 @@ function checkKit(
 ): DoctorCheck[] {
   if (config === null) {
     return [
-      { id: 'D2', status: 'fail', message: '无法检查启动包：缺少 .flow.json' },
-      { id: 'D3', status: 'warn', message: '无法比对启动包版本：缺少 .flow.json' },
+      { id: 'D2', status: 'fail', message: 'cannot check the kit: .flow.json is missing' },
+      { id: 'D3', status: 'warn', message: 'cannot compare kit versions: .flow.json is missing' },
     ];
   }
 
@@ -140,20 +140,20 @@ function checkKit(
 
   if (!existsSync(kitDir)) {
     return [
-      { id: 'D2', status: 'fail', message: '启动包目录不存在', path: kitDir },
-      { id: 'D3', status: 'warn', message: '无法比对启动包版本：启动包目录不存在', path: kitDir },
+      { id: 'D2', status: 'fail', message: 'kit directory does not exist', path: kitDir },
+      { id: 'D3', status: 'warn', message: 'cannot compare kit versions: kit directory does not exist', path: kitDir },
     ];
   }
   if (!isDirectory(kitDir)) {
     return [
-      { id: 'D2', status: 'fail', message: '启动包路径不是目录', path: kitDir },
-      { id: 'D3', status: 'warn', message: '无法比对启动包版本：启动包路径不是目录', path: kitDir },
+      { id: 'D2', status: 'fail', message: 'kit path is not a directory', path: kitDir },
+      { id: 'D3', status: 'warn', message: 'cannot compare kit versions: kit path is not a directory', path: kitDir },
     ];
   }
   if (!existsSync(versionFile)) {
     return [
-      { id: 'D2', status: 'fail', message: '启动包缺少 版本说明.md', path: versionFile },
-      { id: 'D3', status: 'warn', message: '无法比对启动包版本：缺少 版本说明.md', path: versionFile },
+      { id: 'D2', status: 'fail', message: 'kit is missing 版本说明.md', path: versionFile },
+      { id: 'D3', status: 'warn', message: 'cannot compare kit versions: 版本说明.md is missing', path: versionFile },
     ];
   }
 
@@ -166,13 +166,13 @@ function checkKit(
       {
         id: 'D2',
         status: 'fail',
-        message: `版本说明.md 不可读：${reason}`,
+        message: `版本说明.md is not readable: ${reason}`,
         path: versionFile,
       },
       {
         id: 'D3',
         status: 'warn',
-        message: `无法比对启动包版本：版本说明.md 不可读（${reason}）`,
+        message: `cannot compare kit versions: 版本说明.md is not readable (${reason})`,
         path: versionFile,
       },
     ];
@@ -182,13 +182,13 @@ function checkKit(
       {
         id: 'D2',
         status: 'fail',
-        message: '版本说明.md 里找不到 ## Vx.y 版本标题',
+        message: '版本说明.md has no ## Vx.y version heading',
         path: versionFile,
       },
       {
         id: 'D3',
         status: 'warn',
-        message: '无法比对启动包版本：版本说明.md 里没有版本标题',
+        message: 'cannot compare kit versions: 版本说明.md has no version heading',
         path: versionFile,
       },
     ];
@@ -197,7 +197,7 @@ function checkKit(
   const d2: DoctorCheck = {
     id: 'D2',
     status: 'ok',
-    message: `启动包目录存在，版本说明可读（${version}）`,
+    message: `kit directory exists; 版本说明.md is readable (${version})`,
     path: kitDir,
   };
   const recorded = config.kit.version;
@@ -206,13 +206,13 @@ function checkKit(
       ? {
           id: 'D3',
           status: 'ok',
-          message: `启动包版本一致（${version}）`,
+          message: `kit version matches (${version})`,
           path: configPath,
         }
       : {
           id: 'D3',
           status: 'warn',
-          message: `启动包版本不一致：配置记录 ${recorded}，启动包为 ${version}（只警告，不自动改）`,
+          message: `kit version mismatch: config records ${recorded}, kit has ${version} (warning only; not changed automatically)`,
           path: configPath,
         };
   return [d2, d3];
@@ -224,7 +224,7 @@ function checkRequiredDirs(root: string, fix: boolean): DoctorCheck {
     return {
       id: 'D4',
       status: 'ok',
-      message: `工程目录齐全（${REQUIRED_DIRS.length}/${REQUIRED_DIRS.length}）`,
+      message: `engineering directories present (${REQUIRED_DIRS.length}/${REQUIRED_DIRS.length})`,
     };
   }
 
@@ -233,7 +233,7 @@ function checkRequiredDirs(root: string, fix: boolean): DoctorCheck {
     return {
       id: 'D4',
       status: 'fail',
-      message: `缺少工程目录：${missing.join('、')}（可加 --fix 创建空目录）`,
+      message: `missing engineering directories: ${missing.join(', ')} (add --fix to create empty directories)`,
       path: firstMissing,
     };
   }
@@ -244,47 +244,48 @@ function checkRequiredDirs(root: string, fix: boolean): DoctorCheck {
     try {
       mkdirSync(join(root, rel), { recursive: true });
       if (isDirectory(join(root, rel))) created.push(rel);
-      else failed.push(`${rel}（创建后仍不是目录）`);
+      else failed.push(`${rel} (still not a directory after creation)`);
     } catch (error) {
-      failed.push(`${rel}（${errorMessage(error)}）`);
+      failed.push(`${rel} (${errorMessage(error)})`);
     }
   }
 
   if (failed.length > 0) {
-    const createdText = created.length > 0 ? created.join('、') : '无';
+    const createdText = created.length > 0 ? created.join(', ') : 'none';
     return {
       id: 'D4',
       status: 'fail',
-      message: `创建工程目录失败：${failed.join('、')}；已创建：${createdText}`,
+      message: `failed to create engineering directories: ${failed.join(', ')}; created: ${createdText}`,
       path: firstMissing,
     };
   }
   return {
     id: 'D4',
     status: 'ok',
-    message: `已创建缺失目录：${created.join('、')}`,
+    message: `created missing directories: ${created.join(', ')}`,
   };
 }
 
 function checkReviewDir(root: string): DoctorCheck {
   const review = join(root, REVIEW_DIR);
   if (isDirectory(review)) {
-    return { id: 'D5', status: 'ok', message: '审查目录存在', path: review };
+    return { id: 'D5', status: 'ok', message: 'review directory exists', path: review };
   }
   if (existsSync(review)) {
-    return { id: 'D5', status: 'warn', message: '审查目录存在但不是目录', path: review };
+    return { id: 'D5', status: 'warn', message: 'review directory exists but is not a directory', path: review };
   }
   return {
     id: 'D5',
     status: 'warn',
-    message: '审查目录不存在（可选；--fix 不创建）',
+    message: 'review directory is missing (optional; --fix does not create it)',
     path: review,
   };
 }
 
 /**
- * D8：操作者 home 与跨项目经验库（只读；库缺失只 warn，不创建目录、不写文件）。
- * FLOW_HOME 非法由调用方转 DoctorInputError（退出码 2），并给出修法。
+ * D8: operator home and cross-project experience ledger (read-only; a missing
+ * ledger is only a warning — no directories are created, no files written).
+ * The caller maps an invalid FLOW_HOME to DoctorInputError (exit code 2) with a hint.
  */
 function checkHome(): { home: DoctorHomeStatus; check: DoctorCheck } {
   const homePath = resolveFlowHome();
@@ -301,8 +302,8 @@ function checkHome(): { home: DoctorHomeStatus; check: DoctorCheck } {
       id: 'D8',
       status: 'warn',
       message: experienceDirExists
-        ? '操作者经验目录存在，但经验库未创建（首次 lesson add 时创建）'
-        : '操作者经验库未创建（首次 lesson add 时创建）',
+        ? 'operator experience directory exists, but the experience ledger is not created yet (created on the first lesson add)'
+        : 'operator experience ledger is not created yet (created on the first lesson add)',
       path: ledger,
     };
   } else if (!isDirectory(ledger)) {
@@ -311,7 +312,7 @@ function checkHome(): { home: DoctorHomeStatus; check: DoctorCheck } {
         check = {
           id: 'D8',
           status: 'warn',
-          message: '操作者经验库不是普通文件',
+          message: 'operator experience ledger is not a regular file',
           path: ledger,
         };
         return {
@@ -323,7 +324,7 @@ function checkHome(): { home: DoctorHomeStatus; check: DoctorCheck } {
       check = {
         id: 'D8',
         status: 'warn',
-        message: '操作者经验库存在但无法读取',
+        message: 'operator experience ledger exists but cannot be read',
         path: ledger,
       };
       return {
@@ -340,7 +341,7 @@ function checkHome(): { home: DoctorHomeStatus; check: DoctorCheck } {
       check = {
         id: 'D8',
         status: 'warn',
-        message: '操作者经验库存在但无法读取',
+        message: 'operator experience ledger exists but cannot be read',
         path: ledger,
       };
       return {
@@ -356,20 +357,20 @@ function checkHome(): { home: DoctorHomeStatus; check: DoctorCheck } {
         ? {
             id: 'D8',
             status: 'ok',
-            message: `操作者经验库存在（${entries} 条）`,
+            message: `operator experience ledger exists (${entries} entries)`,
             path: ledger,
           }
         : {
             id: 'D8',
             status: 'warn',
-            message: `操作者经验库可能损坏：${defect}（按可解析条目计 ${entries} 条）`,
+            message: `operator experience ledger may be corrupted: ${defect} (${entries} parseable entries)`,
             path: ledger,
           };
   } else {
     check = {
       id: 'D8',
       status: 'warn',
-      message: '操作者经验库路径是目录，不是文件',
+      message: 'operator experience ledger path is a directory, not a file',
       path: ledger,
     };
   }
@@ -388,7 +389,7 @@ function checkIndexDrift(root: string, spec: DoctorCheckIndex): DoctorCheck {
     return {
       id: 'D6',
       status: 'fail',
-      message: '索引目录不存在或不是目录',
+      message: 'index directory does not exist or is not a directory',
       path: indexDir,
     };
   }
@@ -396,7 +397,7 @@ function checkIndexDrift(root: string, spec: DoctorCheckIndex): DoctorCheck {
     return {
       id: 'D6',
       status: 'fail',
-      message: '索引目标路径是目录，不是文件',
+      message: 'index target path is a directory, not a file',
       path: filePath,
     };
   }
@@ -408,7 +409,7 @@ function checkIndexDrift(root: string, spec: DoctorCheckIndex): DoctorCheck {
     return {
       id: 'D6',
       status: 'fail',
-      message: `无法比对索引：${errorMessage(error)}`,
+      message: `cannot compare the index: ${errorMessage(error)}`,
       path: filePath,
     };
   }
@@ -418,7 +419,7 @@ function checkIndexDrift(root: string, spec: DoctorCheckIndex): DoctorCheck {
     return {
       id: 'D6',
       status: 'fail',
-      message: `索引目标文件不存在（应为 ${rows} 条）；用 flow index --write 生成`,
+      message: `index target file does not exist (expected ${rows} rows); run flow index --write to create it`,
       path: filePath,
     };
   }
@@ -426,14 +427,14 @@ function checkIndexDrift(root: string, spec: DoctorCheckIndex): DoctorCheck {
     return {
       id: 'D6',
       status: 'fail',
-      message: `索引与目标文件不一致（应为 ${rows} 条）；用 flow index --write 更新`,
+      message: `index does not match the target file (expected ${rows} rows); run flow index --write to update it`,
       path: filePath,
     };
   }
   return {
     id: 'D6',
     status: 'ok',
-    message: `索引与目标文件一致（${rows} 条）`,
+    message: `index matches the target file (${rows} rows)`,
     path: filePath,
   };
 }
@@ -445,8 +446,9 @@ function gitText(root: string, args: readonly string[]): string | null {
 }
 
 /**
- * D7：最近一次 gate 报告是否仍对应当前 HEAD/工作区。
- * 只有存在 gate-latest.json 时才检查；没有报告不算失败（新项目还没跑过门禁）。
+ * D7: whether the latest gate report still matches the current HEAD/worktree.
+ * Checked only when gate-latest.json exists; no report is not a failure (a new
+ * project may not have run the gate yet).
  */
 function checkGateFreshness(root: string): DoctorCheck | null {
   const reportPath = join(root, DEFAULT_GATE_REPORT_RELATIVE);
@@ -456,7 +458,7 @@ function checkGateFreshness(root: string): DoctorCheck | null {
   try {
     text = readFileSync(reportPath, 'utf8');
   } catch {
-    return { id: 'D7', status: 'warn', message: '门禁报告存在但无法读取', path: reportPath };
+    return { id: 'D7', status: 'warn', message: 'gate report exists but cannot be read', path: reportPath };
   }
 
   const headText = gitText(root, ['rev-parse', 'HEAD']);
@@ -465,13 +467,13 @@ function checkGateFreshness(root: string): DoctorCheck | null {
     return {
       id: 'D7',
       status: 'warn',
-      message: '无法读取 git 状态，不能判断门禁报告是否适用',
+      message: 'cannot read git status; cannot tell whether the gate report applies',
       path: reportPath,
     };
   }
   const head = headText.trim();
   if (head === '') {
-    return { id: 'D7', status: 'warn', message: 'HEAD 为空，不能判断门禁报告是否适用', path: reportPath };
+    return { id: 'D7', status: 'warn', message: 'HEAD is empty; cannot tell whether the gate report applies', path: reportPath };
   }
 
   const runLogRelative = toPosixRelative(root, join(root, RUN_LOG_RELATIVE));
@@ -489,7 +491,7 @@ function checkGateFreshness(root: string): DoctorCheck | null {
     return {
       id: 'D7',
       status: 'warn',
-      message: '门禁报告无法解析或不可读，无法判断是否适用',
+      message: 'gate report cannot be parsed or read; cannot tell whether it applies',
       path: reportPath,
     };
   }
@@ -497,7 +499,7 @@ function checkGateFreshness(root: string): DoctorCheck | null {
     return {
       id: 'D7',
       status: 'warn',
-      message: '最近一次门禁已过期（报告 HEAD/工作区与当前不一致）',
+      message: 'the latest gate run is stale (report HEAD/worktree does not match the current state)',
       path: reportPath,
     };
   }
@@ -505,7 +507,7 @@ function checkGateFreshness(root: string): DoctorCheck | null {
     return {
       id: 'D7',
       status: 'warn',
-      message: '最近一次门禁未通过',
+      message: 'the latest gate run did not pass',
       path: reportPath,
     };
   }
@@ -513,14 +515,14 @@ function checkGateFreshness(root: string): DoctorCheck | null {
     return {
       id: 'D7',
       status: 'warn',
-      message: '无法判断门禁报告是否对应当前代码',
+      message: 'cannot tell whether the gate report matches the current code',
       path: reportPath,
     };
   }
   return {
     id: 'D7',
     status: 'ok',
-    message: '最近一次门禁与当前代码一致',
+    message: 'the latest gate run matches the current code',
     path: reportPath,
   };
 }
@@ -532,21 +534,23 @@ function summarize(checks: DoctorCheck[]): DoctorSummary {
 }
 
 /**
- * 只读自检：配置、启动包路径/版本、目录约定、可选索引漂移。
- * `--fix` 只创建缺失的三个工程目录，不写文件、不建 review、不修版本。
+ * Read-only self-check: config, kit path/version, directory conventions, and
+ * optional index drift. `--fix` creates only the three missing engineering
+ * directories; it writes no files, does not create review, and does not change
+ * versions.
  */
 export function doctor(options: DoctorOptions): DoctorReport {
   const root = resolve(options.dir);
   if (!existsSync(root)) {
-    throw new DoctorInputError(`项目目录不存在：${root}`, {
+    throw new DoctorInputError(`project directory does not exist: ${root}`, {
       path: root,
-      hint: '用 --dir 指向存在的项目目录，或省略 --dir 使用当前目录。',
+      hint: 'Point --dir at an existing project directory, or omit --dir to use the current directory.',
     });
   }
   if (!isDirectory(root)) {
-    throw new DoctorInputError(`--dir 不是目录：${root}`, {
+    throw new DoctorInputError(`--dir is not a directory: ${root}`, {
       path: root,
-      hint: '用 --dir 指向项目目录，而不是文件。',
+      hint: 'Point --dir at a project directory, not a file.',
     });
   }
 
@@ -557,7 +561,7 @@ export function doctor(options: DoctorOptions): DoctorReport {
     homeCheck = checkHome();
   } catch (error) {
     if (error instanceof FlowHomeError) {
-      throw new DoctorInputError(`FLOW_HOME 不可用：${error.message}`, {
+      throw new DoctorInputError(`FLOW_HOME is unusable: ${error.message}`, {
         hint: error.hint,
       });
     }
@@ -580,10 +584,10 @@ export function doctor(options: DoctorOptions): DoctorReport {
   return { ok: summary.fail === 0, checks, summary, home: homeCheck.home };
 }
 
-/** 人类可读输出；与 `--json` 使用同一份 checks/summary。 */
+/** Human-readable output; uses the same checks/summary as `--json`. */
 export function renderDoctor(report: DoctorReport): string[] {
   const lines = report.checks.map((check) => {
-    const location = check.path === undefined ? '' : `（${check.path}）`;
+    const location = check.path === undefined ? '' : ` (${check.path})`;
     return `[${check.status}] ${check.id} ${check.message}${location}`;
   });
   const { ok, warn, fail } = report.summary;

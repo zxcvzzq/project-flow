@@ -16,13 +16,13 @@ function withEnv(value: string | undefined, run: () => void): void {
   }
 }
 
-test('defaultKitPath：不设 FLOW_KIT 时返回 undefined，不回落个人路径', () => {
+test('defaultKitPath: FLOW_KIT unset returns undefined, never a personal fallback path', () => {
   withEnv(undefined, () => {
     assert.equal(defaultKitPath(), undefined);
   });
 });
 
-test('defaultKitPath：只读 FLOW_KIT；空值视为未设置', () => {
+test('defaultKitPath: reads only FLOW_KIT; an empty value counts as unset', () => {
   withEnv('/tmp/我的启动包', () => {
     assert.equal(defaultKitPath(), '/tmp/我的启动包');
   });
@@ -34,7 +34,7 @@ test('defaultKitPath：只读 FLOW_KIT；空值视为未设置', () => {
   });
 });
 
-test('defaultKitPath：源码不再硬编码个人启动包路径', () => {
+test('defaultKitPath: the source no longer hardcodes a personal kit path', () => {
   withEnv(undefined, () => {
     assert.notEqual(defaultKitPath(), HARDCODED);
   });

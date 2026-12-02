@@ -27,7 +27,7 @@ function makeLargeIndex(dir: string, count: number): void {
   writeFileSync(join(evidenceDir, 'index.json'), `${JSON.stringify(entries, null, 2)}\n`, 'utf8');
 }
 
-test('P1 性能：2000 条证据默认截断到 100，--all 全出，--limit 可控', () => {
+test('P1 perf: 2000 evidence entries truncate to 100 by default, --all shows all, --limit is honored', () => {
   const dir = mkdtempSync(join(tmpdir(), 'flow-perf-'));
   try {
     makeLargeIndex(dir, 2000);
@@ -59,7 +59,7 @@ test('P1 性能：2000 条证据默认截断到 100，--all 全出，--limit 可
   }
 });
 
-test('P1 性能：大索引 list 在 2 秒内完成（本机粗测，不做严格基准）', () => {
+test('P1 perf: listing a large index finishes within 2s (rough local check, not a benchmark)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'flow-perf-time-'));
   try {
     makeLargeIndex(dir, 5000);
@@ -67,7 +67,7 @@ test('P1 性能：大索引 list 在 2 秒内完成（本机粗测，不做严�
     const result = run(['evidence', 'list', `--dir=${dir}`, '--json']);
     const elapsed = Date.now() - started;
     assert.equal(result.status, 0, result.stderr);
-    assert.ok(elapsed < 2_000, `list 耗时 ${elapsed}ms，超过 2s 粗测上限`);
+    assert.ok(elapsed < 2_000, `list took ${elapsed}ms, over the rough 2s ceiling`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

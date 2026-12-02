@@ -48,7 +48,7 @@ function compute(name: string): ScoreReport {
   return computeScore(standard(), evidence(name), checklist(), contentHashes());
 }
 
-/** 每维恰好 1 条的清单：用于验证“整维全 N/A 但无声明”的旧错误仍成立。 */
+/** Checklist with exactly one item per dimension: verifies the "whole dimension all N/A without a declaration" error still holds. */
 function oneItemChecklist(): Checklist {
   const lines = ['# 单条清单'];
   for (const dimension of DIMENSION_IDS) {
@@ -57,7 +57,7 @@ function oneItemChecklist(): Checklist {
   return parseChecklist(lines.join('\n'));
 }
 
-/** C8 自定义标准的清单：A 25 条，B/C/D 各 1 条，其余维度各 1 条。 */
+/** Checklist for the C8 custom standard: 25 A items, 1 each for B/C/D, and 1 for every other dimension. */
 function customChecklist(): Checklist {
   const lines: string[] = ['# 自定义清单'];
   for (const dimension of DIMENSION_IDS) {
@@ -72,7 +72,7 @@ function customChecklist(): Checklist {
 
 function row(report: ScoreReport, id: string) {
   const found = report.dimensions.find((dimension) => dimension.id === id);
-  assert.ok(found, `缺少维度 ${id}`);
+  assert.ok(found, `missing dimension ${id}`);
   return found;
 }
 
@@ -87,7 +87,7 @@ function expectEvidenceError(value: unknown, pattern: RegExp): void {
   );
 }
 
-test('C1 正常 16 维：总分 89.5 / A，逐维权重、条目、维度分与加权分', () => {
+test('C1 normal 16 dimensions: total 89.5 / A; per-dimension weight, items, score and weighted score', () => {
   const report = compute('evidence-full.json');
 
   assert.equal(report.standardVersion, 'v1.1');
@@ -153,10 +153,10 @@ test('C1 正常 16 维：总分 89.5 / A，逐维权重、条目、维度分与�
   );
 });
 
-test('C2 条目 N/A：超过 1/3 仍保留计分（不再 unrated），权重不剔除', () => {
+test('C2 item N/A: more than 1/3 still scores (no longer unrated); weight is not removed', () => {
   const report = compute('evidence-na.json');
 
-  // I：3 条中 1 条 N/A，仍参与：8 / (2 × 4) = 100。
+  // I: 1 of 3 items is N/A and still participates: 8 / (2 × 4) = 100.
   assert.deepEqual(row(report, 'I'), {
     id: 'I',
     weight: 7,
@@ -170,7 +170,7 @@ test('C2 条目 N/A：超过 1/3 仍保留计分（不再 unrated），权重不
     status: 'scored',
   });
 
-  // G：4 条中 2 条 N/A（> 1/3），v1.1 仍保留并计分：8 / (2 × 4) = 100。
+  // G: 2 of 4 items are N/A (> 1/3); v1.1 still keeps and scores it: 8 / (2 × 4) = 100.
   assert.deepEqual(row(report, 'G'), {
     id: 'G',
     weight: 20,
@@ -184,14 +184,14 @@ test('C2 条目 N/A：超过 1/3 仍保留计分（不再 unrated），权重不
     status: 'scored',
   });
 
-  // 加权分之和 89.5，参与权重 100 → 89.5。
+  // Weighted sum 89.5 over participating weight 100 → 89.5.
   assert.equal(report.total, 89.5);
   assert.equal(report.grade, 'A');
   assert.equal(report.coverage, 1);
   assert.equal(report.provisional, false);
 });
 
-test('C3 整维 N/A：K 不参与，剩余权重归一', () => {
+test('C3 whole-dimension N/A: K does not participate and remaining weights normalize', () => {
   const report = compute('evidence-dim-na.json');
 
   assert.deepEqual(row(report, 'K'), {
@@ -206,12 +206,12 @@ test('C3 整维 N/A：K 不参与，剩余权重归一', () => {
     weighted: null,
     status: 'na',
   });
-  // 其余加权分 87.5，参与权重 98 → 87.5 / 98 × 100 = 89.2857… → 89.3。
+  // Remaining weighted score 87.5 over participating weight 98 → 87.5 / 98 × 100 = 89.2857… → 89.3.
   assert.equal(report.total, 89.3);
   assert.equal(report.grade, 'A');
 });
 
-test('C4 封顶：任一 gate 命中 → min(原分, 67.9)，等级按封顶值判 D', () => {
+test('C4 cap: any hit gate → min(raw, 67.9); the grade uses the capped value (D)', () => {
   const report = compute('evidence-cap.json');
 
   assert.equal(report.capped, true);
@@ -221,7 +221,7 @@ test('C4 封顶：任一 gate 命中 → min(原分, 67.9)，等级按封顶值�
   assert.deepEqual(report.hitGates, ['R1']);
 });
 
-test('C4 gate 命中但原分低于封顶：保留原分，capped=false，仍列出 gate', () => {
+test('C4 gate hit but raw score below the cap: raw score kept, capped=false, gate still listed', () => {
   const raw = rawEvidence('evidence-full.json');
   const items = raw.items as Record<string, { score: number }>;
   for (const item of Object.values(items)) item.score = 0;
@@ -234,7 +234,7 @@ test('C4 gate 命中但原分低于封顶：保留原分，capped=false，仍列
   assert.deepEqual(report.hitGates, ['R1']);
 });
 
-test('C5 标准版本不一致：正式阻断（EvidenceError），不再只警告', () => {
+test('C5 standard version mismatch: hard block (EvidenceError), not just a warning', () => {
   const parsed = evidence('evidence-version.json');
 
   assert.throws(
@@ -243,13 +243,13 @@ test('C5 标准版本不一致：正式阻断（EvidenceError），不再只警�
       if (!(error instanceof EvidenceError)) return false;
       assert.match(error.message, /v1\.0/);
       assert.match(error.message, /v1\.1/);
-      assert.match(error.message, /匹配版本/);
+      assert.match(error.message, /mismatch/);
       assert.equal(error.path, 'standard.version');
       return true;
     },
   );
 
-  // v1.0 证据 + v1.0 标准仍可算，且不再产生版本警告。
+  // v1.0 evidence plus a v1.0 standard still computes, with no version warning.
   const v10 = parseStandard(readFileSync(join(FIXTURES, 'standard-v1.0.md'), 'utf8'));
   const matched = computeScore(v10, parsed, checklist(), contentHashes('standard-v1.0.md'));
   assert.equal(matched.total, 89.5);
@@ -257,10 +257,10 @@ test('C5 标准版本不一致：正式阻断（EvidenceError），不再只警�
   assert.deepEqual(matched.warnings, []);
 });
 
-test('C6 未验证条目：按 0 计入分母，coverage/provisional/清单正确', () => {
+test('C6 unverified items: count as 0 in the denominator; coverage/provisional/list are correct', () => {
   const report = compute('evidence-unverified.json');
 
-  // A2、G3 未验证：A 2 / 8 → 25，G 12 / 16 → 75。
+  // A2 and G3 are unverified: A 2 / 8 → 25, G 12 / 16 → 75.
   assert.deepEqual(row(report, 'A'), {
     id: 'A',
     weight: 4,
@@ -285,10 +285,10 @@ test('C6 未验证条目：按 0 计入分母，coverage/provisional/清单正�
     weighted: 15,
     status: 'scored',
   });
-  // 89.5 − (20−15) − (2−1) = 83.5。
+  // 89.5 − (20−15) − (2−1) = 83.5.
   assert.equal(report.total, 83.5);
   assert.equal(report.grade, 'B');
-  // 35 条适用、33 条已取证 → 0.942857… → 0.943。
+  // 35 applicable items, 33 evidenced → 0.942857… → 0.943.
   assert.equal(report.coverage, 0.943);
   assert.equal(report.provisional, true);
   assert.equal(report.evidenceMissing, 0);
@@ -303,7 +303,7 @@ test('C6 未验证条目：按 0 计入分母，coverage/provisional/清单正�
   ]);
 });
 
-test('C7 全覆盖：coverage=1、provisional=false、unverified 为空', () => {
+test('C7 full coverage: coverage=1, provisional=false, unverified empty', () => {
   const report = compute('evidence-full.json');
 
   assert.equal(report.coverage, 1);
@@ -312,7 +312,7 @@ test('C7 全覆盖：coverage=1、provisional=false、unverified 为空', () => 
   assert.deepEqual(report.unverified, []);
 });
 
-test('C8 判级用未取整总分：94.96 → A，展示值 95', () => {
+test('C8 grading uses the unrounded total: 94.96 → A, displayed value 95', () => {
   const base = standard();
   const custom: QualityStandard = {
     version: base.version,
@@ -325,8 +325,8 @@ test('C8 判级用未取整总分：94.96 → A，展示值 95', () => {
     grades: base.grades,
     capValue: base.capValue,
   };
-  // A：25 条得 24 分 → 24 分；B：100；C：50；D：100。
-  // 加权和 = 0.96 + 4 + 2 + 88 = 94.96，展示 95.0，但等级必须按 94.96 判 A。
+  // A: 25 items, 24 points gained; B: 100; C: 50; D: 100.
+  // Weighted sum = 0.96 + 4 + 2 + 88 = 94.96, displayed as 95.0, but the grade must use 94.96 → A.
   const items: ParsedEvidence['items'] = [];
   for (let index = 1; index <= 25; index += 1) {
     items.push({
@@ -351,54 +351,54 @@ test('C8 判级用未取整总分：94.96 → A，展示值 95', () => {
   );
 
   assert.equal(report.grade, 'A');
-  assert.equal(report.total, 95, '展示值四舍五入到 1 位后是 95.0');
+  assert.equal(report.total, 95, 'the displayed value rounds to 95.0 at one decimal');
   assert.equal(report.capped, false);
   assert.equal(report.coverage, 1);
 });
 
-test('C9 某维度全部条目 N/A 且没有整维 N/A 声明：拒绝计算，提示整维 N/A', () => {
+test('C9 every item in a dimension is N/A with no whole-dimension N/A declaration: refuse to compute and point to whole-dimension N/A', () => {
   assert.throws(
     () => compute('bad/all-na-dimension.json'),
     (error: unknown) => {
       if (!(error instanceof EvidenceError)) return false;
-      assert.match(error.message, /全部/);
-      assert.match(error.message, /整维 N\/A/);
+      assert.match(error.message, /All .*N\/A/);
+      assert.match(error.message, /whole-dimension N\/A/);
       assert.match(error.message, /E/);
       return true;
     },
   );
 });
 
-test('C1 同输入同输出：两次计算深相等', () => {
+test('C1 same input same output: two computations are deeply equal', () => {
   assert.deepEqual(compute('evidence-full.json'), compute('evidence-full.json'));
 });
 
-test('C10 证据校验：空 items / 未知维度 / 缺维度 / N/A 无理由 / 越界 / 非整数 / 同时给', () => {
+test('C10 evidence validation: empty items / unknown dimension / missing dimension / N/A without a reason / out of range / non-integer / multiple modes at once', () => {
   expectEvidenceError({ items: {} }, /items/);
   expectEvidenceError({ items: { Z1: { score: 3 } } }, /Z1/);
-  expectEvidenceError({ items: { A1: { score: 3 } } }, /缺少维度 B/);
+  expectEvidenceError({ items: { A1: { score: 3 } } }, /Missing items for dimension B/);
   expectEvidenceError({ items: { K1: { na: true } } }, /K1[\s\S]*reason|reason[\s\S]*K1/);
-  expectEvidenceError({ items: { A1: { score: 5 } } }, /A1[\s\S]*0—4|0—4[\s\S]*A1/);
-  expectEvidenceError({ items: { A1: { score: 2.5 } } }, /整数/);
-  expectEvidenceError({ items: { A1: { score: 3, na: true, reason: 'x' } } }, /三选一|同时/);
-  expectEvidenceError({ items: { A1: { score: 3, unverified: true, reason: 'x' } } }, /三选一|同时/);
+  expectEvidenceError({ items: { A1: { score: 5 } } }, /A1[\s\S]*0 to 4|0 to 4[\s\S]*A1/);
+  expectEvidenceError({ items: { A1: { score: 2.5 } } }, /integer/);
+  expectEvidenceError({ items: { A1: { score: 3, na: true, reason: 'x' } } }, /at the same time/);
+  expectEvidenceError({ items: { A1: { score: 3, unverified: true, reason: 'x' } } }, /at the same time/);
   expectEvidenceError({ items: { A1: { na: false, reason: 'x' } } }, /na/);
 });
 
-test('C10 证据校验：unverified 必须有理由、next 必须是非空字符串', () => {
+test('C10 evidence validation: unverified requires a reason; next must be a non-empty string', () => {
   expectEvidenceError({ items: { A1: { unverified: true } } }, /reason/);
   expectEvidenceError({ items: { A1: { unverified: true, reason: '   ' } } }, /reason/);
   expectEvidenceError({ items: { A1: { unverified: 'yes' } } }, /unverified/);
   expectEvidenceError({ items: { A1: { unverified: true, reason: '缺证', next: 3 } } }, /next/);
   expectEvidenceError({ items: { A1: { unverified: true, reason: '缺证', next: '' } } }, /next/);
-  expectEvidenceError({ items: { A1: { unverified: true, reason: '缺证', na: true } } }, /三选一|同时/);
+  expectEvidenceError({ items: { A1: { unverified: true, reason: '缺证', na: true } } }, /at the same time/);
 });
 
-test('C10 证据校验：整维 N/A 与条目互斥、整维 N/A 必须有理由、gate.hit 必须是布尔', () => {
+test('C10 evidence validation: whole-dimension N/A and items are mutually exclusive; whole-dimension N/A requires a reason; gate.hit must be a boolean', () => {
   const full = rawEvidence('evidence-full.json');
 
   full.dimensions = { K: { na: true, reason: '无多端' } };
-  expectEvidenceError(full, /K[\s\S]*同时|同时[\s\S]*K/);
+  expectEvidenceError(full, /K[\s\S]*both|both[\s\S]*K/);
 
   const noReason = rawEvidence('evidence-dim-na.json');
   noReason.dimensions = { K: { na: true } };
@@ -411,10 +411,10 @@ test('C10 证据校验：整维 N/A 与条目互斥、整维 N/A 必须有理由
   version.standard = { version: 10 };
   expectEvidenceError(version, /standard\.version/);
 
-  expectEvidenceError(null, /对象/);
+  expectEvidenceError(null, /object/);
 });
 
-test('C10 全部维度条目都是 N/A 且无整维声明：拒绝计算总分，不静默给 0', () => {
+test('C10 all dimension items are N/A with no whole-dimension declaration: refuse a total instead of silently returning 0', () => {
   const items: Record<string, { na: boolean; reason: string }> = {};
   for (const id of DIMENSION_IDS) items[`${id}1`] = { na: true, reason: '无此维度' };
 
@@ -422,13 +422,13 @@ test('C10 全部维度条目都是 N/A 且无整维声明：拒绝计算总分�
     () => computeScore(standard(), parseEvidence({ items }), oneItemChecklist(), contentHashes()),
     (error: unknown) => {
       if (!(error instanceof EvidenceError)) return false;
-      assert.match(error.message, /整维 N\/A|全部/);
+      assert.match(error.message, /whole-dimension N\/A|all are/);
       return true;
     },
   );
 });
 
-test('C11 清单外证据 ID：EvidenceError 点名 ID 并给出该维可用范围', () => {
+test('C11 evidence ID outside the checklist: EvidenceError names the ID and the available range for that dimension', () => {
   const raw = rawEvidence('evidence-full.json');
   (raw.items as Record<string, unknown>).G5 = { score: 4 };
 
@@ -437,7 +437,7 @@ test('C11 清单外证据 ID：EvidenceError 点名 ID 并给出该维可用范�
     (error: unknown) => {
       if (!(error instanceof EvidenceError)) return false;
       assert.match(error.message, /G5/);
-      assert.match(error.message, /清单/);
+      assert.match(error.message, /checklist/);
       assert.match(error.message, /G1/);
       assert.match(error.message, /G4/);
       return true;
@@ -445,7 +445,7 @@ test('C11 清单外证据 ID：EvidenceError 点名 ID 并给出该维可用范�
   );
 });
 
-test('C12 稀疏清单：缺条目按 0 计入分母，分数显著下降、missing 与暂定正确', () => {
+test('C12 sparse checklist: missing items count as 0 in the denominator; score drops and missing/provisional are correct', () => {
   const report = computeScore(
     standard(),
     evidence('evidence-full.json'),
@@ -453,7 +453,7 @@ test('C12 稀疏清单：缺条目按 0 计入分母，分数显著下降、miss
     contentHashes('standard.md', 'checklist-sparse.md'),
   );
 
-  // 同一 35 条证据，分母变为 51 条：加权和 62.916… → 62.9，D。
+  // Same 35 evidence items, denominator 51: weighted sum 62.916… → 62.9, D.
   assert.equal(report.total, 62.9);
   assert.equal(report.grade, 'D');
   assert.equal(report.coverage, 0.686);
@@ -491,7 +491,7 @@ test('C12 稀疏清单：缺条目按 0 计入分母，分数显著下降、miss
   });
 });
 
-test('C13 整维 N/A：清单分母剔除该维、不产生 missing、权重归一', () => {
+test('C13 whole-dimension N/A: the checklist denominator excludes the dimension, no missing is produced, weights normalize', () => {
   const report = computeScore(standard(), evidence('evidence-dim-na.json'), checklist(), contentHashes());
 
   assert.deepEqual(row(report, 'K'), {
@@ -517,7 +517,7 @@ test('C13 整维 N/A：清单分母剔除该维、不产生 missing、权重归�
   );
 });
 
-test('C14 条目 N/A：分母 = 清单条数 − N/A，缺条目仍按清单固定', () => {
+test('C14 item N/A: denominator = checklist items − N/A; missing items still follow the checklist', () => {
   const report = computeScore(standard(), evidence('evidence-na.json'), checklist(), contentHashes());
 
   assert.deepEqual(row(report, 'G'), {
@@ -550,7 +550,7 @@ test('C14 条目 N/A：分母 = 清单条数 − N/A，缺条目仍按清单固�
   assert.equal(report.evidenceMissing, 0);
 });
 
-test('O1 证据指针计入覆盖：全量 evidence → coverage=1、provisional=false、evidenceMissing=0', () => {
+test('O1 evidence pointers count toward coverage: full evidence → coverage=1, provisional=false, evidenceMissing=0', () => {
   const report = compute('evidence-full.json');
 
   assert.equal(report.coverage, 1);
@@ -560,15 +560,15 @@ test('O1 证据指针计入覆盖：全量 evidence → coverage=1、provisional
   assert.equal(report.total, 89.5);
 });
 
-test('O2 有分数无证据：coverage 下降、provisional、evidenceMissing、总分不变', () => {
+test('O2 scored without evidence: coverage drops, provisional, evidenceMissing, total unchanged', () => {
   const report = compute('evidence-no-pointer.json');
 
-  // A2、G4、P2 有分数但没有证据指针：32 / 35 → 0.914。
+  // A2, G4 and P2 have scores but no evidence pointers: 32 / 35 → 0.914.
   assert.equal(report.coverage, 0.914);
   assert.equal(report.provisional, true);
   assert.equal(report.evidenceMissing, 3);
   assert.deepEqual(report.unverified, []);
-  // 总分/维度分不变：没有 evidence 的 score 仍按填报值计分。
+  // Total and dimension scores stay: a score without evidence still counts at its reported value.
   assert.equal(report.total, 89.5);
   assert.equal(report.grade, 'A');
   assert.equal(row(report, 'A').gained, 4);
@@ -576,7 +576,7 @@ test('O2 有分数无证据：coverage 下降、provisional、evidenceMissing、
   assert.equal(row(report, 'P').gained, 4);
 });
 
-test('O3 坏 evidence 类型 / na、unverified 带 evidence：EvidenceError 点名条目', () => {
+test('O3 bad evidence type / na or unverified with evidence: EvidenceError names the item', () => {
   const cases: Array<[unknown, RegExp]> = [
     [{ items: { A1: { score: 2, evidence: 42 } } }, /A1[\s\S]*evidence|evidence[\s\S]*A1/],
     [{ items: { A1: { score: 2, evidence: '' } } }, /A1[\s\S]*evidence|evidence[\s\S]*A1/],

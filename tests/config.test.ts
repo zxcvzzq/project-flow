@@ -19,23 +19,23 @@ function dirWithConfig(config: unknown): string {
   return dirWithText(JSON.stringify(config, null, 2));
 }
 
-/** 只断言异常类型、消息关键词与路径，避免把实现文案写死。 */
+/** Assert only the error type, message keywords and path, never exact wording. */
 function expectConfigError(fn: () => unknown, pattern: RegExp): ConfigError {
   try {
     fn();
   } catch (error) {
-    assert.ok(error instanceof ConfigError, `应抛 ConfigError，实际为：${String(error)}`);
+    assert.ok(error instanceof ConfigError, `expected ConfigError, got: ${String(error)}`);
     assert.match(error.message, pattern);
-    assert.ok(error.path.endsWith('.flow.json'), `path 应指向 .flow.json，实际为：${error.path}`);
-    assert.ok(error.path.startsWith('/'), 'path 应为绝对路径');
+    assert.ok(error.path.endsWith('.flow.json'), `path must point at .flow.json, got: ${error.path}`);
+    assert.ok(error.path.startsWith('/'), 'path must be absolute');
     return error;
   }
-  assert.fail('应当抛 ConfigError，但没有抛');
+  assert.fail('expected ConfigError, but nothing was thrown');
 }
 
 const VALID_KIT = { path: '/tmp/kit-v4.4', version: 'v4.4' };
 
-test('配置合法：返回 project、kit 与可选字段，忽略未知字段', () => {
+test('valid config: returns project, kit and optional fields, ignores unknown fields', () => {
   const dir = dirWithConfig({
     project: 'demo',
     kit: VALID_KIT,
@@ -55,7 +55,7 @@ test('配置合法：返回 project、kit 与可选字段，忽略未知字段',
   });
 });
 
-test('配置合法：可选字段缺失时不补默认值', () => {
+test('valid config: missing optional fields are not defaulted', () => {
   const dir = dirWithConfig({ project: 'demo', kit: VALID_KIT });
 
   const config = loadFlowConfig(dir);
@@ -65,30 +65,30 @@ test('配置合法：可选字段缺失时不补默认值', () => {
   assert.equal(config.createdAt, undefined);
 });
 
-test('缺 .flow.json：抛 ConfigError，带绝对路径', () => {
+test('missing .flow.json: throws ConfigError with an absolute path', () => {
   const dir = tempDir();
-  const error = expectConfigError(() => loadFlowConfig(dir), /读取|不存在|ENOENT/);
+  const error = expectConfigError(() => loadFlowConfig(dir), /read|missing|ENOENT/i);
   assert.equal(error.path, join(dir, '.flow.json'));
 });
 
-test('JSON 损坏：抛 ConfigError，消息指出 JSON 与路径', () => {
+test('corrupt JSON: throws ConfigError naming JSON and the path', () => {
   const dir = dirWithText('{ not json');
   expectConfigError(() => loadFlowConfig(dir), /JSON/);
 });
 
-test('顶层不是对象（数组 / null / 字符串）：抛 ConfigError', () => {
+test('top level is not an object (array / null / string): throws ConfigError', () => {
   for (const raw of ['[]', 'null', '"text"', '42']) {
     const dir = dirWithText(raw);
-    expectConfigError(() => loadFlowConfig(dir), /对象|object/i);
+    expectConfigError(() => loadFlowConfig(dir), /object/i);
   }
 });
 
-test('缺 project：抛 ConfigError，消息指出 project', () => {
+test('missing project: throws ConfigError naming project', () => {
   const dir = dirWithConfig({ kit: VALID_KIT });
   expectConfigError(() => loadFlowConfig(dir), /project/);
 });
 
-test('缺 kit / kit 不是对象：抛 ConfigError，消息指出 kit', () => {
+test('missing kit / kit is not an object: throws ConfigError naming kit', () => {
   expectConfigError(() => loadFlowConfig(dirWithConfig({ project: 'demo' })), /kit/);
 
   for (const kit of [null, 'v4.4', [], 42]) {
@@ -97,7 +97,7 @@ test('缺 kit / kit 不是对象：抛 ConfigError，消息指出 kit', () => {
   }
 });
 
-test('缺 kit.path / kit.version：抛 ConfigError，消息指出字段名', () => {
+test('missing kit.path / kit.version: throws ConfigError naming the field', () => {
   const noPath = dirWithConfig({ project: 'demo', kit: { version: 'v4.4' } });
   expectConfigError(() => loadFlowConfig(noPath), /kit\.path/);
 
@@ -105,7 +105,7 @@ test('缺 kit.path / kit.version：抛 ConfigError，消息指出字段名', () 
   expectConfigError(() => loadFlowConfig(noVersion), /kit\.version/);
 });
 
-test('必填字段类型不对或为空：抛 ConfigError', () => {
+test('required field has the wrong type or is empty: throws ConfigError', () => {
   const badProject = dirWithConfig({ project: 42, kit: VALID_KIT });
   expectConfigError(() => loadFlowConfig(badProject), /project/);
 
@@ -119,7 +119,7 @@ test('必填字段类型不对或为空：抛 ConfigError', () => {
   expectConfigError(() => loadFlowConfig(emptyVersion), /kit\.version/);
 });
 
-test('可选字段存在但类型不对：抛 ConfigError（不静默）', () => {
+test('optional field present with the wrong type: throws ConfigError (never silent)', () => {
   const badGenerator = dirWithConfig({ project: 'demo', kit: VALID_KIT, generator: 1 });
   expectConfigError(() => loadFlowConfig(badGenerator), /generator/);
 
@@ -127,7 +127,7 @@ test('可选字段存在但类型不对：抛 ConfigError（不静默）', () =>
   expectConfigError(() => loadFlowConfig(badCreatedAt), /createdAt/);
 });
 
-test('子目录也能作为 dir 传入：按 dir/.flow.json 定位', () => {
+test('a subdirectory works as dir: resolves dir/.flow.json', () => {
   const root = tempDir();
   const nested = join(root, 'nested');
   mkdirSync(nested);

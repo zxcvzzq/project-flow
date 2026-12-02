@@ -1,16 +1,18 @@
 /**
- * 操作者经验库的脱敏扫描：纯函数，只检查文本，不读文件、不改内容。
+ * Sanitizing scan for the operator experience library: pure functions that only
+ * inspect text; no file reads and no content changes.
  *
- * 规则（任务判据 H4）：
- * - 绝对路径：`/Users`、`/home`、`/private`、`/var`、`/opt`、`/srv`、`/Volumes`；
- * - Windows 盘符路径；
- * - IPv4（`127.0.0.1` 除外）；
- * - 邮箱；
- * - 非 localhost 的 http(s) URL（`localhost` / `127.0.0.1` / `[::1]` 视为本地）；
- * - 16 位以上连续 hex / UUID。
+ * Rules (task criterion H4):
+ * - absolute paths: `/Users`, `/home`, `/private`, `/var`, `/opt`, `/srv`, `/Volumes`;
+ * - Windows drive paths;
+ * - IPv4 (except `127.0.0.1`);
+ * - email addresses;
+ * - http(s) URLs whose host is not localhost (`localhost` / `127.0.0.1` / `[::1]` count as local);
+ * - hex runs of 16+ characters / UUIDs.
  *
- * 正常中文、代码路径（如 `src/core/score.ts`）与技术词不应命中；命中逐条返回，
- * 由命令层列出并退出 1，`--allow-unsafe` 显式覆盖。
+ * Ordinary prose, code paths (such as `src/core/score.ts`) and technical terms
+ * should not match; hits are returned one by one, listed by the command layer
+ * before exiting 1 unless `--allow-unsafe` overrides.
  */
 
 import type { LessonField, LessonFinding } from './lesson.ts';
@@ -26,19 +28,19 @@ export type SensitiveKind =
 export interface SensitiveHit {
   field: LessonField;
   kind: SensitiveKind;
-  /** 人类可读类型名，如「绝对路径」。 */
+  /** Human-readable kind name, such as "absolute path". */
   label: string;
-  /** 命中的原文（已去掉两端空白与常见标点）。 */
+  /** Matched text (leading/trailing whitespace and common punctuation removed). */
   match: string;
 }
 
 export const SENSITIVE_KIND_LABELS: Record<SensitiveKind, string> = {
-  'absolute-path': '绝对路径',
-  'windows-path': 'Windows 盘符路径',
-  ipv4: 'IPv4 地址',
-  email: '邮箱',
-  url: '非本地 URL',
-  hex: '长十六进制串/UUID',
+  'absolute-path': 'absolute path',
+  'windows-path': 'Windows drive path',
+  ipv4: 'IPv4 address',
+  email: 'email address',
+  url: 'non-local URL',
+  hex: 'long hex string/UUID',
 };
 
 const FIELD_VALUES: readonly LessonField[] = [
@@ -82,7 +84,7 @@ function isLocalUrl(value: string): boolean {
     const host = new URL(value).hostname.toLowerCase();
     return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1';
   } catch {
-    // 解析不了就按非本地处理，宁可多提示一次。
+    // If it cannot be parsed, treat it as non-local; a false positive is better than a miss.
     return false;
   }
 }
@@ -93,18 +95,18 @@ interface PatternSpec {
   accept?: (value: string) => boolean;
 }
 
-/** 每次扫描新建正则，避免 `g` 正则的 lastIndex 状态串场。 */
+/** Build fresh regexes per scan so `g` regex lastIndex state cannot leak between calls. */
 function patterns(): PatternSpec[] {
   return [
     {
       kind: 'absolute-path',
       pattern:
-        /(?<![\w.-])\/(?:Users|home|private|var|opt|srv|Volumes)(?![A-Za-z0-9_-])(?:\/[^\s，。；、,;:：)）"'`\]】」』]*)*/g,
+        /(?<![\w.-])\/(?:Users|home|private|var|opt|srv|Volumes)(?![A-Za-z0-9_-])(?:\/[^\s，。；、,;:：)）"'\`\]】」』]*)*/g,
     },
     {
       kind: 'windows-path',
       pattern:
-        /(?<![A-Za-z0-9_])[A-Za-z]:[\\/][^\s，。；、,;:：)）"'`\]】」』]*/g,
+        /(?<![A-Za-z0-9_])[A-Za-z]:[\\/][^\s，。；、,;:：)）"'\`\]】」』]*/g,
     },
     {
       kind: 'ipv4',
@@ -117,7 +119,7 @@ function patterns(): PatternSpec[] {
     },
     {
       kind: 'url',
-      pattern: /https?:\/\/[^\s，。；、,;:：)）"'`\]】」』]+/gi,
+      pattern: /https?:\/\/[^\s，。；、,;:：)）"'\`\]】」』]+/gi,
       accept: (value) => !isLocalUrl(value),
     },
     {
@@ -128,7 +130,7 @@ function patterns(): PatternSpec[] {
   ];
 }
 
-/** 扫描一个字段；按出现位置排序，同一类型同一原文只留一条。 */
+/** Scan one field; sort by position and keep one hit per kind and text. */
 export function scanSensitiveText(field: LessonField, text: string): SensitiveHit[] {
   interface Positioned {
     index: number;
@@ -169,7 +171,7 @@ export function scanSensitiveText(field: LessonField, text: string): SensitiveHi
   return hits;
 }
 
-/** 扫描「本次发现」六字段；顺序固定为回执字段顺序。 */
+/** Scan the six fields of "this discovery"; order follows the receipt field order. */
 export function scanSensitiveFinding(finding: LessonFinding): SensitiveHit[] {
   const hits: SensitiveHit[] = [];
   for (const field of FIELD_VALUES) {
@@ -178,9 +180,9 @@ export function scanSensitiveFinding(finding: LessonFinding): SensitiveHit[] {
   return hits;
 }
 
-/** 人类可读命中行：`- 字段「证据」类型「绝对路径」：/Users/...`。 */
+/** Human-readable hit line: `- field "evidence" type "absolute path": /Users/...`. */
 export function formatSensitiveHit(hit: SensitiveHit): string {
-  return `- 字段「${hit.field}」类型「${hit.label}」：${hit.match}`;
+  return `- field "${hit.field}" type "${hit.label}": ${hit.match}`;
 }
 
 export function formatSensitiveHits(hits: readonly SensitiveHit[]): string[] {

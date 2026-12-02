@@ -1,8 +1,8 @@
 /**
- * P1C-01 A：`check-return --base` 实际 diff 对照（CR-12）。
+ * P1C-01 A: `check-return --base` actual-diff comparison (CR-12).
  *
- * 全部用临时 git 仓库 + 临时任务包/回执；不读启动包、不改工作区仓库。
- * 退出码断言的是真实 CLI 子进程（不是核心函数），与 Q1—Q5 的验证方法一致。
+ * Every case uses a temporary git repository plus a temporary task package/receipt; the kit is never read and the workspace repo is never modified.
+ * Exit codes are asserted on a real CLI subprocess (not the core function), matching the Q1-Q5 verification method.
  */
 
 import { test } from 'node:test';
@@ -47,7 +47,7 @@ function git(repo: string, args: string[]): string {
     encoding: 'utf8',
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
   });
-  assert.equal(result.status, 0, `git ${args.join(' ')} 失败：${result.stderr}`);
+  assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);
   return result.stdout.trim();
 }
 
@@ -58,12 +58,12 @@ function tempDir(t: TestContext, prefix: string): string {
 }
 
 function configureRepo(repo: string): void {
-  git(repo, ['config', 'user.name', '夹具作者']);
+  git(repo, ['config', 'user.name', 'Fixture Author']);
   git(repo, ['config', 'user.email', 'fixture@example.com']);
   git(repo, ['config', 'commit.gpgsign', 'false']);
 }
 
-/** 临时 git 仓库：基线提交里有 src/app.ts 与 src/other.ts，返回基线 commit。 */
+/** Temp git repo whose baseline commit has src/app.ts and src/other.ts; returns the baseline commit. */
 function makeRepo(t: TestContext): { repo: string; base: string } {
   const repo = tempDir(t, 'flow-cr12-repo-');
   git(repo, ['init', '-q', '-b', 'main']);
@@ -72,7 +72,7 @@ function makeRepo(t: TestContext): { repo: string; base: string } {
   writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 1;\n', 'utf8');
   writeFileSync(join(repo, 'src', 'other.ts'), 'export const other = 1;\n', 'utf8');
   git(repo, ['add', '-A']);
-  git(repo, ['commit', '-m', '基线']);
+  git(repo, ['commit', '-m', 'baseline']);
   return { repo, base: git(repo, ['rev-parse', 'HEAD']) };
 }
 
@@ -114,8 +114,8 @@ ${entries.map((entry) => `- \`${entry}\``).join('\n')}
 `;
 
 /**
- * 任务包与回执默认放进仓库外的临时目录：`--base` 会把仓库内未跟踪文件算进实际改动，
- * 这里只让被测源码路径参与 CR-12。需要验证“回执自身排除”的用例再单独把回执搬进仓库。
+ * The task package and receipt live in a temp directory outside the repo by default: `--base` counts untracked files inside the repo as actual changes,
+ * so only the source paths under test participate in CR-12. The "exclude the receipt itself" case moves the receipt into the repo separately.
  */
 function makeFixture(t: TestContext, declared: string[]): Fixture {
   const dir = tempDir(t, 'flow-cr12-fixture-');
@@ -124,9 +124,9 @@ function makeFixture(t: TestContext, declared: string[]): Fixture {
     task,
     JSON.stringify({
       id: 'T-DIFF',
-      title: '实际 diff 对照',
+      title: 'Actual-diff comparison',
       role: 'builder',
-      objective: '验证 CR-12',
+      objective: 'Verify CR-12',
       criteria: [{ id: 'E1' }, { id: 'E2' }],
       allowed_paths: ['src/app.ts', 'src/other.ts'],
       forbidden_paths: [],
@@ -149,37 +149,37 @@ function checkReturnArgs(fixture: Fixture, repo: string, extra: string[] = []): 
   ];
 }
 
-/** 断言某个 finding 规则之外没有别的 [error] 行（“仅 CR-12”）。 */
+/** Assert there is no [error] line from any rule other than the given one ("CR-12 only"). */
 function assertOnlyRuleInErrors(stdout: string, rule: string): void {
   const errorLines = stdout.split('\n').filter((line) => line.startsWith('[error]'));
-  assert.ok(errorLines.length > 0, `没有 [error] 行：${stdout}`);
+  assert.ok(errorLines.length > 0, `no [error] line: ${stdout}`);
   for (const line of errorLines) {
-    assert.match(line, new RegExp(`\\[error\\] ${rule} `), `不应命中其他规则：${line}`);
+    assert.match(line, new RegExp(`\\[error\\] ${rule} `), `must not fire another rule: ${line}`);
   }
 }
 
-test('Q1 实际改动与声明一致：exit 0，无 CR-12；提交后的 diff 同样通过', (t) => {
+test('Q1 actual changes match the declaration: exit 0, no CR-12; the committed diff passes too', (t) => {
   const { repo, base } = makeRepo(t);
   const fixture = makeFixture(t, ['src/app.ts']);
 
-  // 工作区改动（git status 路径）
+  // Working-tree change (git status path)
   writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 2;\n', 'utf8');
   const working = run(checkReturnArgs(fixture, repo, [`--base=${base}`]), repo);
   assert.equal(working.status, 0, working.stdout + working.stderr);
   assert.doesNotMatch(working.stdout, /CR-12/);
   assert.doesNotMatch(working.stdout, /\[error\]/);
-  assert.doesNotMatch(working.stderr, /范围受限/);
+  assert.doesNotMatch(working.stderr, /limited scope/);
 
-  // 提交后的改动（git diff --name-only 路径）
+  // Committed change (git diff --name-only path)
   git(repo, ['add', '-A']);
-  git(repo, ['commit', '-m', '实现']);
+  git(repo, ['commit', '-m', 'implement']);
   const committed = run(checkReturnArgs(fixture, repo, [`--base=${base}`]), repo);
   assert.equal(committed.status, 0, committed.stdout + committed.stderr);
   assert.doesNotMatch(committed.stdout, /CR-12/);
   assert.match(committed.stdout, /errors=0/);
 });
 
-test('Q2 实际多改一个未声明文件：exit 1，仅 CR-12，点名路径', (t) => {
+test('Q2 one extra undeclared file actually changed: exit 1, CR-12 only, names the path', (t) => {
   const { repo, base } = makeRepo(t);
   const fixture = makeFixture(t, ['src/app.ts']);
   writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 2;\n', 'utf8');
@@ -190,12 +190,12 @@ test('Q2 实际多改一个未声明文件：exit 1，仅 CR-12，点名路径',
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stdout, /CR-12/);
   assert.match(result.stdout, /src\/extra\.ts/);
-  assert.match(result.stdout, /未.*声明/);
+  assert.match(result.stdout, /not declared/);
   assert.match(result.stdout, /errors=1/);
   assertOnlyRuleInErrors(result.stdout, 'CR-12');
   for (const other of IMPLEMENTED_RULES) {
     if (other === 'CR-12') continue;
-    assert.doesNotMatch(result.stdout, new RegExp(other), `不应命中 ${other}`);
+    assert.doesNotMatch(result.stdout, new RegExp(other), `must not fire ${other}`);
   }
 
   const json = run(checkReturnArgs(fixture, repo, [`--base=${base}`, '--json']), repo);
@@ -215,7 +215,7 @@ test('Q2 实际多改一个未声明文件：exit 1，仅 CR-12，点名路径',
   assert.match(data.findings[0]?.message ?? '', /src\/extra\.ts/);
 });
 
-test('Q3 声明了但实际没改：exit 0 + 只 warning，不阻断', (t) => {
+test('Q3 declared but not actually changed: exit 0 plus a warning only, not blocking', (t) => {
   const { repo, base } = makeRepo(t);
   const fixture = makeFixture(t, ['src/app.ts', 'src/other.ts']);
   writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 2;\n', 'utf8');
@@ -246,14 +246,14 @@ test('Q3 声明了但实际没改：exit 0 + 只 warning，不阻断', (t) => {
   assert.match(data.findings[0]?.message ?? '', /src\/other\.ts/);
 });
 
-test('Q5 --base 非法 / 非 git 仓库 / --base 空值：exit 2，无堆栈', (t) => {
+test('Q5 invalid --base / non-git repo / empty --base: exit 2, no stack trace', (t) => {
   const { repo } = makeRepo(t);
   const fixture = makeFixture(t, ['src/app.ts']);
 
   const invalid = run(checkReturnArgs(fixture, repo, ['--base=does-not-exist']), repo);
   assert.equal(invalid.status, 2, invalid.stdout + invalid.stderr);
   assert.match(invalid.stderr, /--base/);
-  assert.match(invalid.stderr, /修法/);
+  assert.match(invalid.stderr, /Use a commit, branch or tag/);
   assert.equal(invalid.stdout.trim(), '');
   assert.deepEqual(invalid.stderr.split('\n').filter((line) => /^\s+at\s+/.test(line)), []);
 
@@ -261,7 +261,7 @@ test('Q5 --base 非法 / 非 git 仓库 / --base 空值：exit 2，无堆栈', (
   const nonGit = run(checkReturnArgs(fixture, plain, ['--base=HEAD']), plain);
   assert.equal(nonGit.status, 2, nonGit.stdout + nonGit.stderr);
   assert.match(nonGit.stderr, /--base/);
-  assert.match(nonGit.stderr, /修法/);
+  assert.match(nonGit.stderr, /Run inside a git repository/);
   assert.deepEqual(nonGit.stderr.split('\n').filter((line) => /^\s+at\s+/.test(line)), []);
 
   const empty = run(
@@ -272,14 +272,14 @@ test('Q5 --base 非法 / 非 git 仓库 / --base 空值：exit 2，无堆栈', (
   assert.match(empty.stderr, /--base/);
 });
 
-test('Q4 不带 --base：原行为 exit 0，stderr 有范围受限 warning；非 git 同理', (t) => {
+test('Q4 without --base: original exit 0 behaviour, stderr carries the limited-scope warning; same outside git', (t) => {
   const { repo } = makeRepo(t);
   const fixture = makeFixture(t, ['src/app.ts']);
   writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 2;\n', 'utf8');
 
   const gitRepo = run(checkReturnArgs(fixture, repo), repo);
   assert.equal(gitRepo.status, 0, gitRepo.stdout + gitRepo.stderr);
-  assert.match(gitRepo.stderr, /范围受限/);
+  assert.match(gitRepo.stderr, /limited scope/);
   assert.match(gitRepo.stderr, /--base/);
   assert.doesNotMatch(gitRepo.stdout, /CR-12/);
   assert.match(gitRepo.stdout, /errors=0/);
@@ -287,13 +287,13 @@ test('Q4 不带 --base：原行为 exit 0，stderr 有范围受限 warning；非
   const plain = tempDir(t, 'flow-cr12-nongit-ok-');
   const nonGit = run(checkReturnArgs(fixture, plain), plain);
   assert.equal(nonGit.status, 0, nonGit.stdout + nonGit.stderr);
-  assert.match(nonGit.stderr, /范围受限/);
+  assert.match(nonGit.stderr, /limited scope/);
   assert.doesNotMatch(nonGit.stdout, /CR-12/);
 });
 
-test('回执文件在仓库内时被排除，不把回执自身算成未声明改动', (t) => {
+test('a receipt inside the repo is excluded, never counted as an undeclared change', (t) => {
   const { repo, base } = makeRepo(t);
-  // 任务包留在仓库外；回执放进仓库内且未跟踪，文件名带中文（plain porcelain 会转义）。
+  // The task package stays outside the repo; the receipt goes inside untracked with a Chinese filename (plain porcelain would escape it).
   const outside = makeFixture(t, ['src/app.ts']);
   const tasksDir = join(repo, 'docs', 'engineering', 'tasks');
   mkdirSync(tasksDir, { recursive: true });

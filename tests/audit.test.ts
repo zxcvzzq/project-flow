@@ -34,7 +34,7 @@ function auditPaths(dir: string): { plan: string; evidence: string } {
   };
 }
 
-test('AUD-01 init：生成 187 条/16 维计划与未取证骨架', () => {
+test('AUD-01 init: creates a 187-item/16-dimension plan and an evidence skeleton', () => {
   const dir = tempProject();
   const result = run(['audit', 'init', '--dir', dir, '--scope', 'smoke', '--json']);
   assert.equal(result.status, 0, result.stderr);
@@ -53,10 +53,10 @@ test('AUD-01 init：生成 187 条/16 维计划与未取证骨架', () => {
     items: Record<string, unknown>;
   };
   assert.equal(Object.keys(evidence.items).length, 187);
-  assert.deepEqual(evidence.items.A1, { unverified: true, reason: '待取证' });
+  assert.deepEqual(evidence.items.A1, { unverified: true, reason: 'Pending evidence' });
 });
 
-test('AUD-02 brief：G 维任务书包含该维条目与 187 分母', () => {
+test('AUD-02 brief: the G-dimension brief includes its items and the 187 denominator', () => {
   const dir = tempProject();
   run(['audit', 'init', '--dir', dir, '--json']);
   const result = run(['audit', 'brief', '--dir', dir, '--dimension=G', '--json']);
@@ -64,11 +64,11 @@ test('AUD-02 brief：G 维任务书包含该维条目与 187 分母', () => {
   const data = JSON.parse(result.stdout) as { markdown: string; dimension: string };
   assert.equal(data.dimension, 'G');
   assert.match(data.markdown, /G1 认证/);
-  assert.match(data.markdown, /187 条/);
+  assert.match(data.markdown, /187 items/);
   assert.match(data.markdown, /安全/);
 });
 
-test('AUD-03 check：未取证骨架通过格式校验，strict 因缺失退出 1', () => {
+test('AUD-03 check: the evidence skeleton passes format validation; --strict exits 1 for missing items', () => {
   const dir = tempProject();
   run(['audit', 'init', '--dir', dir, '--json']);
   const result = run(['audit', 'check', '--dir', dir, '--json']);
@@ -83,7 +83,7 @@ test('AUD-03 check：未取证骨架通过格式校验，strict 因缺失退出 
   assert.equal(strict.status, 1);
 });
 
-test('AUD-04 check：未知 ID / 非法分数 / 有分无证据都拒绝', () => {
+test('AUD-04 check: rejects unknown IDs, invalid scores and scores without evidence', () => {
   const dir = tempProject();
   run(['audit', 'init', '--dir', dir, '--json']);
   const paths = auditPaths(dir);
@@ -104,7 +104,7 @@ test('AUD-04 check：未知 ID / 非法分数 / 有分无证据都拒绝', () =>
   assert.match(data.validation.errors.join('\n'), /A2/);
 });
 
-test('AUD-05 score：复用现有 score，未取证骨架可算出 0 分与 0 覆盖率', () => {
+test('AUD-05 score: reuses score; the evidence skeleton yields 0 points and 0 coverage', () => {
   const dir = tempProject();
   run(['audit', 'init', '--dir', dir, '--json']);
   const result = run(['audit', 'score', '--dir', dir, '--json']);
@@ -117,7 +117,7 @@ test('AUD-05 score：复用现有 score，未取证骨架可算出 0 分与 0 �
   assert.equal(existsSync(join(dir, 'docs/engineering/audit/evidence.json')), true);
 });
 
-test('P2 audit mark：写 N/A 与分数，非法 id/分值/双模式被拒', () => {
+test('P2 audit mark: writes N/A and scores; invalid ids, scores and dual modes are rejected', () => {
   const dir = tempProject();
   run(['audit', 'init', '--dir', dir, '--json']);
 
@@ -159,7 +159,7 @@ test('P2 audit mark：写 N/A 与分数，非法 id/分值/双模式被拒', () 
   assert.equal(noEvidence.status, 2);
 });
 
-test('P2 audit brief --missing：只列缺失/未验证，N/A 与已评分不出现', () => {
+test('P2 audit brief --missing: lists only missing/unverified items; N/A and scored items do not appear', () => {
   const dir = tempProject();
   run(['audit', 'init', '--dir', dir, '--json']);
   run(['audit', 'mark', '--dir', dir, '--id=G1', '--na=无登录面', '--json']);
@@ -169,14 +169,14 @@ test('P2 audit brief --missing：只列缺失/未验证，N/A 与已评分不出
   assert.equal(result.status, 0, result.stderr);
   const data = JSON.parse(result.stdout) as { kind: string; dimension: string; markdown: string };
   assert.equal(data.kind, 'missing');
-  assert.match(data.markdown, /审计补证清单/);
+  assert.match(data.markdown, /Audit missing-evidence list/);
   assert.doesNotMatch(data.markdown, /G1 认证/);
   assert.doesNotMatch(data.markdown, /G16 导出与内容安全/);
   assert.match(data.markdown, /G2 授权/);
-  assert.match(data.markdown, /未验证|待取证/);
+  assert.match(data.markdown, /Unverified|Pending evidence/);
 });
 
-test('P2 audit status：无报告 exit 1；有报告解析 HEAD/复核日；非 git 时 drift=null', () => {
+test('P2 audit status: no report → exit 1; a report resolves HEAD/review date; non-git drift=null', () => {
   const dir = tempProject();
   run(['audit', 'init', '--dir', dir, '--json']);
 

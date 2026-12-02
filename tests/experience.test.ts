@@ -1,9 +1,10 @@
 /**
- * PE1/PE2 共享经验判据的单元测试。
+ * Unit tests for the PE1/PE2 shared experience criteria.
  *
- * 只测纯函数：`hasExperienceRecord` 收敛 brief/check-return 的“是否查过库”判据；
- * `isNoDiscoveryContent` / `missingDiscoveryFields` 收敛 check-return warning
- * 与 `lesson add` 六字段收录格式的判据。
+ * Pure functions only: `hasExperienceRecord` converges the brief/check-return
+ * "was the library searched" criterion; `isNoDiscoveryContent` /
+ * `missingDiscoveryFields` converge the check-return warning and the six-field
+ * `lesson add` intake format.
  */
 
 import { test } from 'node:test';
@@ -23,7 +24,7 @@ const SIX_FIELDS = [
   '复核日期',
 ] as const;
 
-/** 生成一份六字段 `- 字段：值` 文本；可覆盖单个字段的值。 */
+/** Build a six-field "- field: value" text; a single field value can be overridden. */
 function sixFieldLines(
   overrides: Partial<Record<(typeof SIX_FIELDS)[number], string>> = {},
 ): string {
@@ -39,21 +40,21 @@ function sixFieldLines(
   return SIX_FIELDS.map((field) => `- ${field}：${values[field]}`).join('\n');
 }
 
-test('hasExperienceRecord：缺失、非对象、空数组、空白 note 都算没有记录', () => {
+test('hasExperienceRecord: missing, non-object, empty arrays and blank note all count as no record', () => {
   const cases: Array<{ name: string; value: unknown }> = [
     { name: 'undefined', value: undefined },
     { name: 'null', value: null },
-    { name: '字符串', value: 'candidates: L-001' },
-    { name: '数字', value: 0 },
-    { name: '布尔', value: false },
-    { name: '数组', value: [{ id: 'L-001' }] },
-    { name: '空对象', value: {} },
-    { name: '三个空数组', value: { candidates: [], rejected: [], added: [] } },
-    { name: '空 note', value: { note: '' } },
-    { name: '空白 note', value: { note: ' \n\t ' } },
-    { name: 'note 非字符串', value: { note: 123 } },
-    { name: 'candidates 非数组', value: { candidates: { id: 'L-001' } } },
-    { name: '空数组 + 空 note', value: { candidates: [], note: '' } },
+    { name: 'string', value: 'candidates: L-001' },
+    { name: 'number', value: 0 },
+    { name: 'boolean', value: false },
+    { name: 'array', value: [{ id: 'L-001' }] },
+    { name: 'empty object', value: {} },
+    { name: 'three empty arrays', value: { candidates: [], rejected: [], added: [] } },
+    { name: 'empty note', value: { note: '' } },
+    { name: 'blank note', value: { note: ' \n\t ' } },
+    { name: 'note is not a string', value: { note: 123 } },
+    { name: 'candidates is not an array', value: { candidates: { id: 'L-001' } } },
+    { name: 'empty arrays + empty note', value: { candidates: [], note: '' } },
   ];
 
   for (const item of cases) {
@@ -61,19 +62,19 @@ test('hasExperienceRecord：缺失、非对象、空数组、空白 note 都算�
   }
 });
 
-test('hasExperienceRecord：candidates/rejected/added 任一非空或 note 非空白即算有记录', () => {
+test('hasExperienceRecord: any non-empty candidates/rejected/added or non-blank note counts as a record', () => {
   const cases: Array<{ name: string; value: unknown }> = [
     { name: 'candidates', value: { candidates: [{ id: 'L-001' }] } },
     { name: 'rejected', value: { rejected: [{ id: 'L-007', reason: '误命中' }] } },
     { name: 'added', value: { added: [{ id: 'L-020', reason: '新增' }] } },
     { name: 'note', value: { note: '项目库无命中；通用库无命中。' } },
-    { name: 'note 前后有空白', value: { note: '  检索结论  ' } },
+    { name: 'note with surrounding whitespace', value: { note: '  检索结论  ' } },
     {
-      name: 'candidates 空但 rejected 非空',
+      name: 'candidates empty but rejected non-empty',
       value: { candidates: [], rejected: [{}], added: [] },
     },
     {
-      name: 'note 空但 added 非空',
+      name: 'note empty but added non-empty',
       value: { note: '', added: [{ id: 'L-020' }] },
     },
   ];
@@ -83,7 +84,7 @@ test('hasExperienceRecord：candidates/rejected/added 任一非空或 note 非�
   }
 });
 
-test('hasExperienceRecord：brief 解析结果与 check-return 原始 JSON 用同一判据', () => {
+test('hasExperienceRecord: brief parse output and check-return raw JSON share one criterion', () => {
   const raw = JSON.parse(
     JSON.stringify({
       note: '项目库命中 L-001；通用库无命中。',
@@ -92,7 +93,7 @@ test('hasExperienceRecord：brief 解析结果与 check-return 原始 JSON 用�
       added: [],
     }),
   ) as unknown;
-  // brief 解析后的对象结构相同（字段已 trim），这里显式给一份等价输入，证明两条入口可共用。
+  // The brief-parsed object has the same shape (fields trimmed); pass an equivalent input explicitly to prove both entry points can share one criterion.
   const parsedByBrief = {
     note: '项目库命中 L-001；通用库无命中。',
     candidates: [{ id: 'L-001' }],
@@ -108,7 +109,7 @@ test('hasExperienceRecord：brief 解析结果与 check-return 原始 JSON 用�
   assert.equal(hasExperienceRecord({ candidates: [], note: '   ' }), false);
 });
 
-test('isNoDiscoveryContent：无/无新增/无新增经验（含标点与列表符号）算“无新增”', () => {
+test('isNoDiscoveryContent: Chinese no-op placeholders (bare/suffixed forms, with punctuation and list markers) count as "no new discovery"', () => {
   const cases = [
     '无',
     '无。',
@@ -127,7 +128,13 @@ test('isNoDiscoveryContent：无/无新增/无新增经验（含标点与列表�
   }
 });
 
-test('isNoDiscoveryContent：六字段、编号列表、多行与空内容都不算“无新增”', () => {
+test('isNoDiscoveryContent: English none/no new/no additions are not the documented no-op tokens', () => {
+  for (const content of ['none', 'no new', 'no additions']) {
+    assert.equal(isNoDiscoveryContent(content), false, JSON.stringify(content));
+  }
+});
+
+test('isNoDiscoveryContent: six fields, numbered lists, multiple lines and empty content do not count as "no new discovery"', () => {
   const cases = [
     sixFieldLines(),
     ['1. 触发信号：x', '2. 一句话结论：y'].join('\n'),
@@ -141,7 +148,7 @@ test('isNoDiscoveryContent：六字段、编号列表、多行与空内容都不
   }
 });
 
-test('missingDiscoveryFields：六字段齐全（英文冒号/乱序/重复字段取首个非空）返回空数组', () => {
+test('missingDiscoveryFields: all six fields present (English colon/reordered/duplicate field takes the first non-empty) returns an empty array', () => {
   assert.deepEqual(missingDiscoveryFields(sixFieldLines()), []);
 
   const englishColons = sixFieldLines().replace(/：/g, ':');
@@ -155,7 +162,7 @@ test('missingDiscoveryFields：六字段齐全（英文冒号/乱序/重复字�
   assert.deepEqual(missingDiscoveryFields(duplicateFirstBlank), []);
 });
 
-test('missingDiscoveryFields：缺字段或空值按固定顺序返回缺失字段', () => {
+test('missingDiscoveryFields: missing fields or empty values are returned in fixed order', () => {
   const withoutReviewDate = sixFieldLines()
     .split('\n')
     .filter((line) => !line.startsWith('- 复核日期'))
@@ -171,7 +178,7 @@ test('missingDiscoveryFields：缺字段或空值按固定顺序返回缺失字�
   assert.deepEqual(missingDiscoveryFields(withoutLastTwo), ['失效条件', '复核日期']);
 });
 
-test('missingDiscoveryFields：编号列表、无列表符号、非六字段行都不算 - 字段格式', () => {
+test('missingDiscoveryFields: numbered lists, no list marker and non-six-field lines are not "- field" format', () => {
   const numbered = SIX_FIELDS.map((field, index) => `${index + 1}. ${field}：值`).join('\n');
   assert.deepEqual(missingDiscoveryFields(numbered), [...SIX_FIELDS]);
 

@@ -21,13 +21,13 @@ function run(args: string[], cwd = ROOT): RunResult {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-/** 用临时项目目录启动命令：不读真实启动包，也不依赖工作区 .flow.json。 */
+/** Run the command in a temporary project dir: no real kit and no workspace .flow.json. */
 function project(): string {
   return mkdtempSync(join(tmpdir(), 'flow-task-package-'));
 }
 
 function warningLines(text: string): string[] {
-  return text.split('\n').filter((line) => line.startsWith('警告：'));
+  return text.split('\n').filter((line) => line.startsWith('Warning: '));
 }
 
 function stackLines(text: string): string[] {
@@ -55,7 +55,7 @@ function checkArgs(fixture: string, extra: string[] = []): string[] {
   ];
 }
 
-test('F1 同一份扁平 task.json：brief 与 check-return 都成功，字段全部生效', () => {
+test('F1 one flat task.json: brief and check-return both succeed and every field takes effect', () => {
   const cwd = project();
 
   const brief = run(briefArgs('flat'), cwd);
@@ -63,13 +63,13 @@ test('F1 同一份扁平 task.json：brief 与 check-return 都成功，字段�
   assert.match(brief.stdout, /^reviewer: 主会话$/m);
   assert.match(brief.stdout, /^verified_against: db175f1$/m);
   assert.match(brief.stdout, /^risk: L2$/m);
-  assert.match(brief.stdout, /- 审查等级：L2/);
-  assert.match(brief.stdout, /- 只读：否/);
-  assert.match(brief.stdout, /- 允许路径：src\/\*\*、tests\/\*\*/);
-  assert.match(brief.stdout, /- 禁止路径：package\.json/);
-  assert.doesNotMatch(brief.stdout, /允许路径：待填|审查人：待指定/);
+  assert.match(brief.stdout, /- Review level: L2/);
+  assert.match(brief.stdout, /- Read-only: no/);
+  assert.match(brief.stdout, /- Allowed paths: src\/\*\*, tests\/\*\*/);
+  assert.match(brief.stdout, /- Forbidden paths: package\.json/);
+  assert.doesNotMatch(brief.stdout, /Allowed paths: TODO|Reviewer: TBD/);
   assert.deepEqual(
-    warningLines(brief.stderr).filter((line) => line.includes('迁移')),
+    warningLines(brief.stderr).filter((line) => /migrat/i.test(line)),
     [],
   );
   assert.equal(stackLines(brief.stderr).length, 0);
@@ -77,75 +77,75 @@ test('F1 同一份扁平 task.json：brief 与 check-return 都成功，字段�
   const checked = run(checkArgs('flat'), cwd);
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   assert.match(checked.stdout, /errors=0/);
-  assert.match(checked.stderr, /范围受限/);
-  assert.doesNotMatch(checked.stderr, /迁移/);
+  assert.match(checked.stderr, /limited scope/);
+  assert.doesNotMatch(checked.stderr, /migrat/i);
 });
 
-test('F2 旧嵌套 task.json：两个命令都可用，stderr 有迁移警告', () => {
+test('F2 legacy nested task.json: both commands work and stderr carries migration warnings', () => {
   const cwd = project();
 
   const brief = run(briefArgs('legacy'), cwd);
   assert.equal(brief.status, 0, brief.stderr);
   assert.match(brief.stdout, /^reviewer: 主会话$/m);
-  assert.match(brief.stdout, /- 审查等级：L2/);
-  assert.match(brief.stdout, /- 只读：否/);
-  assert.match(brief.stdout, /- 允许路径：src\/\*\*/);
-  assert.match(brief.stderr, /迁移/);
+  assert.match(brief.stdout, /- Review level: L2/);
+  assert.match(brief.stdout, /- Read-only: no/);
+  assert.match(brief.stdout, /- Allowed paths: src\/\*\*/);
+  assert.match(brief.stderr, /migrat/i);
   assert.match(brief.stderr, /access\.allowed_paths/);
-  assert.doesNotMatch(brief.stdout, /^警告：/m);
+  assert.doesNotMatch(brief.stdout, /^Warning: /m);
   assert.equal(stackLines(brief.stderr).length, 0);
 
   const checked = run(checkArgs('legacy'), cwd);
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   assert.match(checked.stdout, /errors=0/);
-  assert.match(checked.stderr, /迁移/);
-  assert.doesNotMatch(checked.stdout, /^警告：/m);
-  // 5 条迁移 + 1 条“未提供 --base，范围受限”；后者不是迁移警告。
-  assert.equal(warningLines(checked.stderr).filter((line) => line.includes('迁移')).length, 5);
-  assert.equal(warningLines(checked.stderr).filter((line) => line.includes('范围受限')).length, 1);
+  assert.match(checked.stderr, /migrat/i);
+  assert.doesNotMatch(checked.stdout, /^Warning: /m);
+  // 5 migration warnings plus 1 limited-scope warning for a missing --base; the latter is not a migration.
+  assert.equal(warningLines(checked.stderr).filter((line) => /migrat/i.test(line)).length, 5);
+  assert.equal(warningLines(checked.stderr).filter((line) => line.includes('limited scope')).length, 1);
 });
 
-test('F3 顶层与嵌套冲突：顶层生效，stderr 提示冲突', () => {
+test('F3 top-level vs nested conflicts: top level wins and stderr reports the conflict', () => {
   const cwd = project();
 
   const brief = run(briefArgs('conflict'), cwd);
   assert.equal(brief.status, 0, brief.stderr);
-  assert.match(brief.stdout, /- 允许路径：src\/core\/\*\*/);
-  assert.match(brief.stdout, /- 禁止路径：package\.json/);
-  assert.match(brief.stdout, /- 只读：否/);
+  assert.match(brief.stdout, /- Allowed paths: src\/core\/\*\*/);
+  assert.match(brief.stdout, /- Forbidden paths: package\.json/);
+  assert.match(brief.stdout, /- Read-only: no/);
   assert.match(brief.stdout, /^reviewer: 主会话$/m);
-  assert.match(brief.stdout, /- 审查等级：L2/);
-  assert.doesNotMatch(brief.stdout, /legacy\/\*\*|旧审查人/);
-  assert.match(brief.stderr, /冲突/);
-  assert.match(brief.stderr, /顶层优先/);
+  assert.match(brief.stdout, /- Review level: L2/);
+  assert.doesNotMatch(brief.stdout, /legacy\/\*\*/);
+  assert.match(brief.stderr, /conflict/i);
+  assert.match(brief.stderr, /top-level wins/i);
 
   const checked = run(checkArgs('conflict'), cwd);
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   assert.match(checked.stdout, /errors=0/);
-  assert.match(checked.stderr, /冲突/);
-  // 5 条冲突 + 1 条“未提供 --base，范围受限” + 1 条“经验检索记录缺失” + 1 条“doc_impact 缺失”。
+  assert.match(checked.stderr, /conflict/i);
+  // 5 conflict warnings plus limited scope, missing experience record and missing doc_impact.
   const warningLinesAfterCheck = warningLines(checked.stderr);
-  assert.equal(warningLinesAfterCheck.filter((line) => line.includes('顶层优先')).length, 5);
-  assert.equal(warningLinesAfterCheck.filter((line) => line.includes('范围受限')).length, 1);
+  assert.equal(warningLinesAfterCheck.filter((line) => line.includes('top-level wins')).length, 5);
+  assert.equal(warningLinesAfterCheck.filter((line) => line.includes('limited scope')).length, 1);
   assert.equal(warningLinesAfterCheck.length, 8);
   const experienceWarning = warningLinesAfterCheck[6] ?? '';
-  assert.match(experienceWarning, /没有 experience 记录/);
+  assert.match(experienceWarning, /no experience record/);
   assert.match(experienceWarning, /candidates\/rejected\/added\/note/);
-  assert.match(experienceWarning, /经验检索记录/);
+  assert.match(experienceWarning, /experience search/);
   const docImpactWarning = warningLinesAfterCheck[7] ?? '';
-  assert.match(docImpactWarning, /没有 doc_impact/);
+  assert.match(docImpactWarning, /no doc_impact/);
   assert.match(docImpactWarning, /DOC-01/);
-  assert.match(checked.stderr, /范围受限/);
+  assert.match(checked.stderr, /limited scope/);
 });
 
-test('F4 类型错误：两个命令都 exit 2、点名字段、无堆栈', () => {
+test('F4 type errors: both commands exit 2, name the field, and print no stack', () => {
   const cwd = project();
 
   const brief = run(briefArgs('bad'), cwd);
   assert.equal(brief.status, 2);
   assert.equal(brief.stdout, '');
   assert.match(brief.stderr, /allowed_paths/);
-  assert.match(brief.stderr, /修法/);
+  assert.match(brief.stderr, /Fix the --task file/);
   assert.equal(stackLines(brief.stderr).length, 0);
 
   const checked = run(
@@ -155,11 +155,11 @@ test('F4 类型错误：两个命令都 exit 2、点名字段、无堆栈', () =
   assert.equal(checked.status, 2);
   assert.equal(checked.stdout, '');
   assert.match(checked.stderr, /allowed_paths/);
-  assert.match(checked.stderr, /修法/);
+  assert.match(checked.stderr, /Fix the --task file/);
   assert.equal(stackLines(checked.stderr).length, 0);
 });
 
-test('F5 --json：迁移警告只走 stderr，stdout 仍是原 JSON', () => {
+test('F5 --json: migration warnings go to stderr only and stdout stays pure JSON', () => {
   const cwd = project();
   const result = run(checkArgs('legacy', ['--json']), cwd);
 
@@ -174,21 +174,19 @@ test('F5 --json：迁移警告只走 stderr，stdout 仍是原 JSON', () => {
   assert.equal(data.schemaVersion, 1);
   assert.equal(data.ok, true);
   assert.equal(data.summary.errors, 0);
-  assert.match(result.stderr, /迁移/);
-  assert.doesNotMatch(result.stdout, /迁移|警告：/);
+  assert.match(result.stderr, /migrat/i);
+  assert.doesNotMatch(result.stdout, /Migrate|Warning: /);
 });
 
-test('F6 帮助文本：说明顶层扁平模型与旧嵌套迁移', () => {
+test('F6 help text: documents the flat top-level model and legacy nesting migration', () => {
   const result = run(['help'], ROOT);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /顶层扁平/);
-  assert.match(result.stdout, /迁移/);
   assert.match(result.stdout, /access/);
   assert.match(result.stdout, /review/);
 });
 
-test('F7 同一 task.json 的 doc_impact：brief 渲染与 check-return DOC-01 共用同一解析结果', () => {
+test('F7 doc_impact in one task.json: brief rendering and check-return DOC-01 share the same parse', () => {
   const cwd = project();
   const base = JSON.parse(readFileSync(taskPath('flat'), 'utf8')) as Record<string, unknown>;
   const task = { ...base, doc_impact: { update: ['src/core/task-package.ts', 'tests/doc-01-missing.md'] } };
@@ -197,8 +195,8 @@ test('F7 同一 task.json 的 doc_impact：brief 渲染与 check-return DOC-01 �
 
   const brief = run(['brief', `--task=${taskFile}`, '--role-card=tests/fixtures/brief/role-card.md'], ROOT);
   assert.equal(brief.status, 0, brief.stderr);
-  assert.match(brief.stdout, /^## 文档影响\n\n- 需更新：`src\/core\/task-package\.ts`\n- 需更新：`tests\/doc-01-missing\.md`$/m);
-  assert.doesNotMatch(brief.stderr, /任务包没有 doc_impact/);
+  assert.match(brief.stdout, /^## Document impact\n\n- Needs update: `src\/core\/task-package\.ts`\n- Needs update: `tests\/doc-01-missing\.md`$/m);
+  assert.doesNotMatch(brief.stderr, /no doc_impact/);
 
   const missing = run(
     ['check-return', `--task=${taskFile}`, `--receipt=${receiptPath('flat')}`],

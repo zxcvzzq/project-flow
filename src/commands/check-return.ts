@@ -1,6 +1,6 @@
 /**
- * `check-return` 命令层：只做 IO 与编排；检查规则全在 `src/core/rules.ts`。
- * 输入问题抛 CheckReturnInputError，由 CLI 转成退出码 2（不打印堆栈）。
+ * `check-return` command layer: IO and orchestration only; the checks live in `src/core/rules.ts`.
+ * Input problems throw CheckReturnInputError, which the CLI maps to exit code 2 (no stack traces).
  */
 
 import { readFileSync, realpathSync, statSync } from 'node:fs';
@@ -36,9 +36,9 @@ import type { TaskPackageCommon } from '../core/task-package.ts';
 export interface CheckReturnOptions {
   taskPath: string;
   receiptPath: string;
-  /** `--repo`，默认由 CLI 传当前目录。 */
+  /** `--repo`; the CLI passes the current directory by default. */
   repo: string;
-  /** `--base=<ref>`；提供时用实际 git 改动执行 CR-12。 */
+  /** `--base=<ref>`; when set, CR-12 runs against the real git changes. */
   base?: string;
 }
 
@@ -49,7 +49,7 @@ export interface CheckReturnData {
 }
 
 export interface CheckReturnResult {
-  /** `--json` 只输出这个对象；警告不混进 stdout。 */
+  /** `--json` prints only this object; warnings never mix into stdout. */
   data: CheckReturnData;
   warnings: string[];
 }
@@ -74,24 +74,24 @@ function readTextFile(filePath: string, label: string): string {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
-      throw new CheckReturnInputError(`${label}不存在。`, `用对应参数指向存在的文件；确认路径拼写。`, filePath);
+      throw new CheckReturnInputError(`${label} not found.`, `Point the matching argument at an existing file; check the path spelling.`, filePath);
     }
     throw new CheckReturnInputError(
-      `无法读取${label}。`,
-      '确认文件权限后重试；不要指向不可读的路径。',
+      `cannot read ${label}.`,
+      'Check file permissions and retry; do not point at an unreadable path.',
       filePath,
     );
   }
   if (!stats.isFile()) {
-    throw new CheckReturnInputError(`${label}不是普通文件。`, `把参数指向文件而不是目录。`, filePath);
+    throw new CheckReturnInputError(`${label} is not a regular file.`, `Point the argument at a file, not a directory.`, filePath);
   }
   try {
     return readFileSync(absolute, 'utf8');
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new CheckReturnInputError(
-      `读取${label}失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认文件可读后重试。',
+      `failed to read ${label}${code === undefined ? '' : ` (${code})`}.`,
+      'Check the file is readable and retry.',
       filePath,
     );
   }
@@ -104,9 +104,9 @@ function countLines(text: string): number {
 }
 
 /**
- * 把相对 --repo 的引用解析为文件事实。
- * 以 --repo 的 realpath 为边界：先 realpathSync，再判是否仍在仓库内；
- * 越界直接返回 outside，不 stat、不读文件（符号链接不能成为逃逸通道）。
+ * Resolve a reference relative to --repo into file facts.
+ * The --repo realpath is the boundary: realpathSync first, then check the target is still inside the repo;
+ * outside returns immediately without stat or read (symlinks must not become an escape route).
  */
 function createFileFact(repoRealPath: string): (declaredPath: string) => FileFact {
   return (declaredPath: string): FileFact => {
@@ -160,15 +160,15 @@ function assertRepo(repoInput: string): string {
     stats = statSync(repo);
   } catch {
     throw new CheckReturnInputError(
-      '仓库目录不存在。',
-      '用 --repo 指向存在且可读的目录（默认当前目录）。',
+      'Repository directory does not exist.',
+      'Point --repo at an existing readable directory (the current directory by default).',
       repoInput,
     );
   }
   if (!stats.isDirectory()) {
     throw new CheckReturnInputError(
-      '仓库路径不是目录。',
-      '用 --repo 指向目录（默认当前目录）。',
+      'Repository path is not a directory.',
+      'Point --repo at a directory (the current directory by default).',
       repoInput,
     );
   }
@@ -176,8 +176,8 @@ function assertRepo(repoInput: string): string {
     return realpathSync(repo);
   } catch {
     throw new CheckReturnInputError(
-      '仓库目录无法解析真实路径。',
-      '确认 --repo 及其上级目录可读、可执行后重试。',
+      'Cannot resolve the repository real path.',
+      'Check that --repo and its parent directories are readable and executable, then retry.',
       repoInput,
     );
   }
@@ -187,7 +187,7 @@ const GIT_MAX_BUFFER = 10 * 1024 * 1024;
 
 type GitTextResult = { ok: true; stdout: string } | { ok: false; reason: string };
 
-/** 在指定目录跑 git；失败返回原因而不是打印/抛错（调用方决定 exit 2 的文案）。 */
+/** Run git in the given directory; failures return a reason instead of printing/throwing (the caller owns the exit 2 message). */
 function gitText(cwd: string, args: readonly string[]): GitTextResult {
   try {
     const stdout = execFileSync('git', args, {
@@ -209,12 +209,12 @@ function gitText(cwd: string, args: readonly string[]): GitTextResult {
   }
 }
 
-/** 只取错误首行：git 的 usage 提示可能有多行，不整段甩给用户。 */
+/** Keep only the first error line: git usage messages can span lines and the user should not get all of them. */
 function firstLine(text: string): string {
   return text.split(/\r?\n/)[0]?.trim() ?? '';
 }
 
-/** git 仓库根：git 返回的路径在 macOS 上常是 /private/var 规范路径，先 realpath 再比较。 */
+/** Git repository root: git often returns canonical /private/var paths on macOS, so realpath before comparing. */
 function gitRootOf(repo: string): string | undefined {
   const result = gitText(repo, ['rev-parse', '--show-toplevel']);
   if (!result.ok) return undefined;
@@ -227,7 +227,7 @@ function gitRootOf(repo: string): string | undefined {
   }
 }
 
-/** git 路径（相对仓库根）→ 相对 `--repo` 的 posix 路径；越出 --repo 或非法路径返回 undefined。 */
+/** Git path (relative to the repo root) -> posix path relative to `--repo`; undefined outside --repo or for invalid paths. */
 function toRepoRelativePath(repo: string, gitRoot: string, gitPath: string): string | undefined {
   const normalized = normalizePath(gitPath);
   if (
@@ -252,8 +252,8 @@ function toRepoRelativePath(repo: string, gitRoot: string, gitPath: string): str
 }
 
 /**
- * 解析 `git status --porcelain -z` 的记录：`XY path`；改名/复制记录后面还跟一个旧路径。
- * 用 -z 是为了拿到未转义的原始路径（中文/空格），仍属 porcelain 输出。
+ * Parse `git status --porcelain -z` records: `XY path`; renames/copies carry an extra old path.
+ * -z preserves raw unescaped paths (non-ASCII/space) and is still porcelain output.
  */
 function parsePorcelainPaths(output: string): string[] {
   const tokens = output.split('\0');
@@ -268,7 +268,7 @@ function parsePorcelainPaths(output: string): string[] {
   return paths;
 }
 
-/** 回执在 `--repo` 内的相对路径；在仓库外或无法解析时返回 undefined。 */
+/** Receipt path relative to `--repo`; undefined outside the repo or when it cannot be resolved. */
 function receiptRelativePath(repo: string, receiptPath: string): string | undefined {
   let absolute: string;
   try {
@@ -289,17 +289,17 @@ function receiptRelativePath(repo: string, receiptPath: string): string | undefi
 }
 
 /**
- * 实际改动 = `git diff --name-only <base>...HEAD` ∪ `git status --porcelain`
- * （`-uall` 展开未跟踪目录里的文件，`-z` 避免路径被转义）——含未跟踪。
- * 归一为相对 --repo 的 posix 路径并排序；排除回执自身与 .git。
- * 任何 git 读取失败都抛 CheckReturnInputError（CLI 映射 exit 2）。
+ * Actual changes = `git diff --name-only <base>...HEAD` union `git status --porcelain`
+ * (`-uall` expands files in untracked directories, `-z` keeps paths unescaped) - untracked files included.
+ * Normalized to posix paths relative to --repo and sorted; the receipt itself and .git are excluded.
+ * Any git read failure throws CheckReturnInputError (the CLI maps it to exit 2).
  */
 function readActualChangedPaths(repo: string, base: string, receiptPath: string): string[] {
   const gitRoot = gitRootOf(repo);
   if (gitRoot === undefined) {
     throw new CheckReturnInputError(
-      '无法在 --repo 读取 git 仓库；--base 只能在 git 仓库内使用。',
-      '在 git 仓库内运行，或用 --repo 指向 git 仓库目录；确认已安装 git 且仓库可读。',
+      'Cannot read a git repository at --repo; --base only works inside a git repository.',
+      'Run inside a git repository, or point --repo at one; confirm git is installed and the repository is readable.',
       repo,
     );
   }
@@ -307,8 +307,8 @@ function readActualChangedPaths(repo: string, base: string, receiptPath: string)
   const baseRevision = gitText(repo, ['rev-parse', '--verify', '--quiet', `${base}^{commit}`]);
   if (!baseRevision.ok) {
     throw new CheckReturnInputError(
-      `--base 不是有效的 git 引用：${base}`,
-      '用仓库里确实存在的提交、分支或标签，例如 --base=HEAD~1 或 --base=main。',
+      `--base is not a valid git reference: ${base}`,
+      'Use a commit, branch or tag that exists in the repository, e.g. --base=HEAD~1 or --base=main.',
     );
   }
 
@@ -316,8 +316,8 @@ function readActualChangedPaths(repo: string, base: string, receiptPath: string)
   if (!diff.ok) {
     const detail = firstLine(diff.reason);
     throw new CheckReturnInputError(
-      `读取 git diff 失败，无法对照实际改动${detail === '' ? '' : `（${detail}）`}。`,
-      '确认 --base 与 HEAD 有共同祖先，且 git 能正常读取仓库后重试。',
+      `failed to read git diff; cannot compare actual changes${detail === '' ? '' : ` (${detail})`}.`,
+      'Check that --base and HEAD share a common ancestor and that git can read the repository, then retry.',
       repo,
     );
   }
@@ -325,8 +325,8 @@ function readActualChangedPaths(repo: string, base: string, receiptPath: string)
   if (!status.ok) {
     const detail = firstLine(status.reason);
     throw new CheckReturnInputError(
-      `读取 git status 失败，无法对照实际改动${detail === '' ? '' : `（${detail}）`}。`,
-      '确认 git 能正常读取索引与工作区后重试。',
+      `failed to read git status; cannot compare actual changes${detail === '' ? '' : ` (${detail})`}.`,
+      'Check that git can read the index and worktree, then retry.',
       repo,
     );
   }
@@ -346,62 +346,62 @@ function readActualChangedPaths(repo: string, base: string, receiptPath: string)
 }
 
 /**
- * 任务包是否留下“经验两库检索记录”：判据统一在 `src/core/experience.ts`。
- * 这里只负责把原始 JSON 的 `experience` 值传给共享纯函数；只给 warning，不改 findings。
+ * Whether the task package records an experience search: the criterion lives in `src/core/experience.ts`.
+ * This layer only passes the raw `experience` value to the shared pure function and warns; findings are untouched.
  */
 const EXPERIENCE_RECORD_WARNING =
-  '警告：任务包没有 experience 记录（candidates/rejected/added/note 都为空或缺失）（缺少项目库/通用库经验检索记录）；派单前先用 lesson suggest 与启动包 06-通用经验 检索，把结论写进任务包。';
+  'Warning: task package has no experience record (candidates/rejected/added/note are all empty or missing) (no project-library or kit experience search); before assigning, search with lesson suggest and the kit 06-通用经验, then record the conclusion in the task package.';
 
 /**
- * 任务包没写 `doc_impact`：DOC-01 没有可核对的清单，只在 stderr 提醒。
- * 只走 warning：不改 findings/summary 与退出码；判据与 `brief` 共用同一个纯函数。
+ * Task package has no `doc_impact`: DOC-01 has no list to check, so stderr carries a warning.
+ * Warning only: findings/summary and the exit code stay unchanged; the criterion is the same pure function as `brief`.
  */
 const MISSING_DOC_IMPACT_WARNING =
-  '警告：任务包没有 doc_impact（update/note 都缺失）；无法核对“声明要更新的文档是否出现在回执 ## 变更文件”（DOC-01 未执行）。该提醒不阻断、不改 findings/summary、不改退出码。';
+  'Warning: task package has no doc_impact (update/note both missing); cannot verify that documents declared for update appear in the receipt ## 变更文件 (DOC-01 skipped). Not blocking: findings/summary and the exit code are unchanged.';
 
 /**
- * `## 本次发现` 不是 `lesson add` 可收录的六字段格式时提醒。
- * 与规则不同：只走 stderr warning，不进 findings、不改 summary/退出码。
+ * Warn when `## 本次发现` is not in the six-field format `lesson add` can ingest.
+ * Unlike a rule this is stderr-only: no finding, no summary/exit-code change.
  */
 const DISCOVERY_FORMAT_WARNING =
-  '警告：## 本次发现 不是六字段经验格式（触发信号/一句话结论/证据/适用范围/失效条件/复核日期）；lesson add 会失败。按「- 字段：值」每个字段一行改写；没有新增写“无新增”。';
+  'Warning: ## 本次发现 is not the six-field experience format (trigger signal/one-line conclusion/evidence/scope/expiry condition/review date); lesson add will fail. Rewrite it as one "- field: value" line per field; write "无新增" when there is nothing new.';
 
 /**
- * 回执缺「## 自决记录」/「## 需要人工复核」或该节为空时提醒。
+ * Warn when the receipt lacks `## 自决记录` or `## 需要人工复核`, or that section is empty.
  *
- * 判据在 `src/core/receipt.ts` 的 `extractReviewSections` 收敛，`review` / `handoff`
- * 共用同一份；“无/无新增…”算已回答（present），不警告。旧回执仍然可用：
- * 这里只追加 stderr warning，不改 findings/summary 与退出码，也不新增 CR 规则。
+ * The criterion lives in `extractReviewSections` in `src/core/receipt.ts`, shared by `review` / `handoff`
+ * (one implementation); "无"/"无新增" counts as answered (present) and is not warned about. Legacy receipts still work:
+ * this only appends a stderr warning; findings/summary, the exit code and the CR rule set are unchanged.
  */
 function reviewSectionWarning(fact: ReviewSectionFact, keyword: string): string | undefined {
   if (fact.state === 'present') return undefined;
   const detail =
     fact.state === 'missing'
-      ? `缺少「## ${keyword}」节（缺节）`
-      : `「## ${keyword}」节为空（空节）`;
+      ? `missing the "## ${keyword}" section`
+      : `the "## ${keyword}" section is empty`;
   const hint =
     keyword === SELF_DECISION_KEYWORD
-      ? '子会话把中途的自主判断写进该节'
-      : '把需要人拍板的点写进该节';
-  return `警告：回执${detail}；${hint}，没有内容就写“无/无新增”。只是提示，不算 finding、不改 findings/summary/退出码。`;
+      ? 'have the subagent record its mid-task judgement calls in that section'
+      : 'record the points that need a human decision in that section';
+  return `Warning: receipt ${detail}; ${hint}, and write "无" (or "无新增") when there is no content. Hint only: not a finding, findings/summary and exit code unchanged.`;
 }
 
 /**
- * 读取任务包与回执、执行 11 条检查（10 条 CR + DOC-01）。
- * 退出码映射留给 CLI：0 无 error / 1 有 error / 2 输入问题（本函数抛错）。
+ * Read the task package and receipt and run the 11 checks (10 CRs plus DOC-01).
+ * The CLI owns exit code mapping: 0 no error / 1 error findings / 2 input problem (this function throws).
  */
 export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
   const repo = assertRepo(options.repo);
 
   if (!/\.(md|markdown)$/i.test(options.receiptPath)) {
     throw new CheckReturnInputError(
-      '回执不是 Markdown 文件。',
-      '--receipt 需指向 .md 或 .markdown 文件。',
+      'Receipt is not a Markdown file.',
+      '--receipt must point at a .md or .markdown file.',
       options.receiptPath,
     );
   }
 
-  const taskText = readTextFile(options.taskPath, '任务包');
+  const taskText = readTextFile(options.taskPath, 'task package');
   let task: TaskPackageCommon;
   let warnings: string[];
   let raw: Record<string, unknown>;
@@ -413,22 +413,22 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
   } catch (error) {
     if (error instanceof TaskPackageError) {
       throw new CheckReturnInputError(
-        `任务包格式错误：${error.message}`,
-        '按任务包顶层扁平模型修正 --task 文件：id、criteria[].id 必填，criteria 不得为空；旧 access.*/review.* 仍可读但会提示迁移。',
+        `Invalid task package: ${error.message}`,
+        'Fix the --task file to follow the flat top-level task package model: id and criteria[].id are required and criteria must not be empty; legacy access.*/review.* still parses with a migration warning.',
         options.taskPath,
       );
     }
     throw error;
   }
 
-  const receiptText = readTextFile(options.receiptPath, '回执');
+  const receiptText = readTextFile(options.receiptPath, 'receipt');
   let receipt: Receipt;
   try {
     receipt = parseReceipt(receiptText);
   } catch (error) {
     if (error instanceof FrontMatterError) {
       throw new CheckReturnInputError(
-        `回执 front matter 无法解析：${error.message}`,
+        `cannot parse receipt front matter: ${error.message}`,
         error.hint,
         options.receiptPath,
       );
@@ -438,19 +438,19 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
 
   let actualChangedPaths: string[] | undefined;
   if (options.base === undefined) {
-    warnings.push('警告：未提供 --base，越界检查仅基于回执声明；实际改动可能漏报（范围受限）。');
+    warnings.push('Warning: --base was not provided; scope checks rely on receipt declarations only and real changes may be missed (limited scope).');
   } else {
     actualChangedPaths = readActualChangedPaths(repo, options.base, options.receiptPath);
   }
 
-  // 两条经验相关提醒都只走 warning（stderr），不改变 findings/summary 与退出码；
-  // 放在迁移/范围受限警告之后，保持“先报输入/范围，再报经验格式”的顺序。
+  // Both experience warnings are stderr-only and never change findings/summary or the exit code;
+  // they come after the migration/limited-scope warnings to keep the order input/scope first, experience format second.
   if (!hasExperienceRecord(raw.experience)) warnings.push(EXPERIENCE_RECORD_WARNING);
 
-  // 缺 doc_impact 时 DOC-01 无清单可查；与经验提醒一样只走 warning。
+  // Without doc_impact, DOC-01 has no list to check; like the experience warning this stays a warning.
   if (!hasDocImpactDeclaration(task.docImpact)) warnings.push(MISSING_DOC_IMPACT_WARNING);
 
-  // 六字段 warning 与 `lesson add` 的收录格式对齐：不是 finding，不改退出码。
+  // The six-field warning matches the format `lesson add` ingests: not a finding and never changes the exit code.
   const discovery = findReceiptSection(receipt, '本次发现');
   if (
     discovery !== undefined &&
@@ -460,7 +460,7 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
     warnings.push(DISCOVERY_FORMAT_WARNING);
   }
 
-  // 回执两节（自决记录 / 需要人工复核）缺失或为空：只给 warning，旧回执继续可用。
+  // Missing or empty receipt sections (自决记录 / 需要人工复核) only warn; legacy receipts keep working.
   const review = extractReviewSections(receipt.sections);
   for (const [fact, keyword] of [
     [review.selfDecisions, SELF_DECISION_KEYWORD],
@@ -490,7 +490,7 @@ export interface CheckReturnInputErrorReport {
   hint: string;
 }
 
-/** 把输入错误摊平成可打印的三段（原因 / 路径 / 修法）。 */
+/** Flatten an input error into three printable parts (reason / path / fix). */
 export function describeInputError(error: CheckReturnInputError): CheckReturnInputErrorReport {
   const report: CheckReturnInputErrorReport = {
     message: error.message,
@@ -500,10 +500,10 @@ export function describeInputError(error: CheckReturnInputError): CheckReturnInp
   return report;
 }
 
-/** 人类可读输出行；`--json` 时不使用。 */
+/** Human-readable output lines; unused with `--json`. */
 export function renderCheckReturn(data: CheckReturnData): string[] {
   const lines: string[] = [];
-  if (data.findings.length === 0) lines.push('check-return：通过（未发现形式问题）。');
+  if (data.findings.length === 0) lines.push('check-return: passed (no formal issues).');
   for (const finding of data.findings) lines.push(formatFindingLine(finding));
   lines.push(formatSummaryLine(data.summary));
   lines.push(NOT_IMPLEMENTED_NOTE);

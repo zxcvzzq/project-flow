@@ -1,20 +1,22 @@
 /**
- * `flow push` 命令层：默认推送护栏的校验、一次性令牌、调用 git push、写运行台账。
+ * `flow push` command layer: default push-guard checks, the one-shot token, the
+ * git push call, and the run-log record.
  *
- * 校验顺序（与任务包 P1 一致，先环境后参数）：
- * 1. 不是 git 仓库 / 读不到 HEAD / 读不到工作区状态 → 2；
- * 2. 工作区不干净 → 1；
- * 3. 最近闸门缺失/无法解析/未通过/不适用当前 HEAD 与工作区 → 1；
- * 4. `--review` 与 `--now` 同给 → 2；
- * 5. 两者都没给 → 1；
- * 6. `--now` 的 `--reason` 为空（或 `--reason` 没配 `--now`）→ 2；
- * 7. `--review` 文件不存在/不可读 → 2；没有 `- as_of：` 或 as_of 不匹配 HEAD → 1。
+ * Check order (matches task package P1; environment before arguments):
+ * 1. not a git repository / cannot read HEAD / cannot read worktree status -> 2;
+ * 2. worktree is dirty -> 1;
+ * 3. latest gate missing/unparseable/failed/not applicable to the current HEAD and worktree -> 1;
+ * 4. both `--review` and `--now` given -> 2;
+ * 5. neither given -> 1;
+ * 6. `--now` with an empty `--reason` (or `--reason` without `--now`) -> 2;
+ * 7. `--review` file missing/unreadable -> 2; no `- as_of:` line or as_of mismatch -> 1.
  *
- * 执行：写 `<git-dir>/flow-push-token`（0600，`<HEAD> <epoch>`，TTL 300s）→ `git push`
- * （`--` 之后参数原样透传）→ 无论成败 finally 删令牌。`--dry-run` 只校验并打印命令。
+ * Execution: write `<git-dir>/flow-push-token` (0600, `<HEAD> <epoch>`, TTL 300s) -> `git push`
+ * (arguments after `--` pass through unchanged) -> delete the token in `finally` either way.
+ * `--dry-run` only validates and prints the command.
  *
- * 定位是**默认安全护栏，不是硬保证**：`--no-verify`、未安装 hook、其他工作树、
- * `core.hooksPath`、远端无保护都能绕开。
+ * This is a **default safety guard, not a hard guarantee**: `--no-verify`, a missing hook,
+ * other worktrees, `core.hooksPath`, or an unprotected remote can all bypass it.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -40,7 +42,7 @@ import type { RunLogRecord } from '../core/run-log.ts';
 import { VERSION } from '../version.ts';
 import { RunLogInputError, appendRunRecord } from './run-log.ts';
 
-/** `flow push` 的所有拒绝/错误：`exitCode` 决定 1（护栏拒绝）或 2（用法/读取/环境）。 */
+/** Every `flow push` refusal/error: `exitCode` is 1 (guard refusal) or 2 (usage/read/environment). */
 export class PushInputError extends Error {
   readonly hint: string;
   readonly path: string | undefined;
@@ -56,21 +58,21 @@ export class PushInputError extends Error {
 }
 
 export interface PushOptions {
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for resolving relative paths; the CLI passes the current directory. */
   cwd: string;
-  /** `--dir`；默认当前目录（应是仓库根，至少是仓库内目录）。 */
+  /** `--dir`; defaults to the current directory (should be the repository root, or at least inside it). */
   dir?: string;
-  /** `--review=<文件>`；与 `now` 二选一。 */
+  /** `--review=<file>`; mutually exclusive with `now`. */
   reviewPath?: string;
-  /** `--now`：显式跳过复核，但必须给 `--reason`。 */
+  /** `--now`: explicitly skip the review; requires `--reason`. */
   now: boolean;
-  /** `--now` 的理由，会进运行台账 argv 留痕。 */
+  /** Reason for `--now`; recorded in the run-log argv. */
   reason?: string;
-  /** `--dry-run`：只校验并打印将执行的命令。 */
+  /** `--dry-run`: validate only and print the command that would run. */
   dryRun: boolean;
-  /** `--` 之后的 git push 参数，原样透传。 */
+  /** git push arguments after `--`, passed through unchanged. */
   passThrough: readonly string[];
-  /** `--json` 时捕获 git 输出，避免污染 stdout 的单对象契约。 */
+  /** With `--json`, capture git output so stdout stays a single JSON object. */
   captureGitOutput: boolean;
 }
 
@@ -93,12 +95,12 @@ export interface PushResult {
   cwd: string;
   runId: string;
   durationMs: number;
-  /** dry-run 为 null；否则为 git 的退出码（被信号终止时按 1 处理）。 */
+  /** null on dry-run; otherwise git's exit code (1 when terminated by a signal). */
   gitExitCode: number | null;
   runLog: PushRunLogResult;
-  /** `--review` 时复核包里的 as_of；`--now` 时不出现。 */
+  /** as_of from the review package with `--review`; absent with `--now`. */
   reviewAsOf?: string;
-  /** `--now` 的理由（原样进 argv，同时在结果里回显）。 */
+  /** `--now` reason (goes into argv and is echoed in the result). */
   reason?: string;
   stdoutTail?: string;
   stderrTail?: string;
@@ -114,21 +116,21 @@ function resolveProjectDir(cwd: string, dir: string | undefined): string {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new PushInputError(
-        '项目目录不存在。',
-        '用 --dir 指向存在的项目目录；相对路径按当前目录解析。',
+        'Project directory does not exist.',
+        '--dir must point to an existing project directory; relative paths resolve from the current directory.',
         2,
         absolute,
       );
     }
-    throw new PushInputError('无法读取项目目录。', '确认目录权限后重试。', 2, absolute);
+    throw new PushInputError('Cannot read the project directory.', 'Check directory permissions, then retry.', 2, absolute);
   }
   if (!stats.isDirectory()) {
-    throw new PushInputError('项目路径不是目录。', '--dir 指向项目目录，不是文件。', 2, absolute);
+    throw new PushInputError('Project path is not a directory.', '--dir must point to a project directory, not a file.', 2, absolute);
   }
   return absolute;
 }
 
-/** git 读取：失败返回 null；成功返回原文（可能为空串）。 */
+/** git read: null on failure; otherwise the raw output (possibly empty). */
 function gitOutput(dir: string, args: readonly string[]): string | null {
   const result = spawnSync('git', args, {
     cwd: dir,
@@ -147,7 +149,7 @@ function gitLine(dir: string, args: readonly string[]): string | null {
   return trimmed === '' ? null : trimmed;
 }
 
-/** 读最近闸门报告并转成事实；缺报告/坏报告不抛异常，由调用方决定退出码。 */
+/** Read the latest gate report as a fact; missing/broken reports do not throw; the caller decides the exit code. */
 function readGateFact(path: string, current: HandoffGateComparison): HandoffGateFact {
   let text: string;
   try {
@@ -160,28 +162,28 @@ function readGateFact(path: string, current: HandoffGateComparison): HandoffGate
   return parseGateReportFact(text, path, current);
 }
 
-/** 闸门必须“通过且对当前 HEAD + 工作区哈希适用”，否则拒绝推送。 */
+/** The gate must pass and apply to the current HEAD + worktree hash; otherwise refuse the push. */
 function requireCurrentGate(dir: string, current: HandoffGateComparison): void {
   const reportPath = join(dir, DEFAULT_GATE_REPORT_RELATIVE);
   const fact = readGateFact(reportPath, current);
   const hint =
-    '先跑 flow gate（人工确认）再推送；--now 只跳过复核，不能替代 gate 通过。';
+    'Run flow gate (with human review) before pushing; --now skips only the review step and does not replace a passing gate.';
   switch (fact.status) {
     case 'missing':
       throw new PushInputError(
-        '最近闸门报告不存在。',
-        `${hint}报告路径：${reportPath}`,
+        'The latest gate report does not exist.',
+        `${hint}Report path: ${reportPath}`,
         1,
         reportPath,
       );
     case 'unreadable':
-      throw new PushInputError('最近闸门报告无法读取。', hint, 1, reportPath);
+      throw new PushInputError('The latest gate report cannot be read.', hint, 1, reportPath);
     case 'invalid':
-      throw new PushInputError('最近闸门报告无法解析。', hint, 1, reportPath);
+      throw new PushInputError('The latest gate report cannot be parsed.', hint, 1, reportPath);
     case 'present': {
       if (fact.ok !== true) {
         throw new PushInputError(
-          `最近闸门未通过（${fact.stepCount ?? 0} 步，失败 ${fact.failedSteps?.length ?? 0} 步）。`,
+          `The latest gate did not pass (${fact.stepCount ?? 0} steps, ${fact.failedSteps?.length ?? 0} failed).`,
           hint,
           1,
           reportPath,
@@ -190,12 +192,12 @@ function requireCurrentGate(dir: string, current: HandoffGateComparison): void {
       if (fact.applicability !== 'current') {
         const detail =
           fact.applicability === 'stale'
-            ? `报告 HEAD ${shortSha(fact.reportHead ?? '')}、当前 ${shortSha(current.head)}` +
-              (fact.worktreeChanged === true ? '，工作区也已变化' : '')
-            : '旧报告未绑定 HEAD/工作区哈希，无法判断适用性';
+            ? `report HEAD ${shortSha(fact.reportHead ?? '')}, current ${shortSha(current.head)}` +
+              (fact.worktreeChanged === true ? ', and the worktree has changed too' : '')
+            : 'the old report is not bound to HEAD/worktree hashes, so applicability is unknown';
         throw new PushInputError(
-          `最近闸门已不适用于当前代码（${detail}）。`,
-          `重跑 gate 后再推送；${hint}`,
+          `The latest gate no longer applies to the current code (${detail}).`,
+          `Re-run gate before pushing; ${hint}`,
           1,
           reportPath,
         );
@@ -205,7 +207,7 @@ function requireCurrentGate(dir: string, current: HandoffGateComparison): void {
   }
 }
 
-/** 读复核包里的 `as_of` 并校验它匹配当前 HEAD（完整或前缀）。 */
+/** Read `as_of` from the review package and check that it matches the current HEAD (full or prefix). */
 function requireReviewAsOf(cwd: string, reviewPath: string, head: string): string {
   const absolute = isAbsolute(reviewPath) ? reviewPath : resolve(cwd, reviewPath);
   let stats: Stats;
@@ -214,12 +216,12 @@ function requireReviewAsOf(cwd: string, reviewPath: string, head: string): strin
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
-      throw new PushInputError('复核包不存在。', '确认 --review 路径；用 flow review --out 生成复核包。', 2, absolute);
+      throw new PushInputError('Review package does not exist.', 'Check the --review path; generate a review package with flow review --out.', 2, absolute);
     }
-    throw new PushInputError('无法读取复核包。', '确认文件权限后重试。', 2, absolute);
+    throw new PushInputError('Cannot read the review package.', 'Check file permissions, then retry.', 2, absolute);
   }
   if (!stats.isFile()) {
-    throw new PushInputError('复核包不是普通文件。', '--review 指向文件，不是目录。', 2, absolute);
+    throw new PushInputError('Review package is not a regular file.', '--review must point to a file, not a directory.', 2, absolute);
   }
 
   let text: string;
@@ -228,8 +230,8 @@ function requireReviewAsOf(cwd: string, reviewPath: string, head: string): strin
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new PushInputError(
-      `读取复核包失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认文件可读后重试。',
+      `Failed to read the review package${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the file is readable, then retry.',
       2,
       absolute,
     );
@@ -238,16 +240,16 @@ function requireReviewAsOf(cwd: string, reviewPath: string, head: string): strin
   const asOf = parseReviewAsOf(text);
   if (asOf === null) {
     throw new PushInputError(
-      '复核包里没有 `- as_of：` 行。',
-      '用 flow review --out=<文件> 生成复核包；手写时补一行 `- as_of：<HEAD>`。',
+      'The review package has no "- as_of:" line.',
+      'Generate one with flow review --out=<file>; when writing by hand, add a "- as_of: <HEAD>" line.',
       1,
       absolute,
     );
   }
   if (!reviewAsOfMatches(head, asOf)) {
     throw new PushInputError(
-      `复核包的 as_of（${asOf}）与当前 HEAD（${shortSha(head)}）不一致。`,
-      '重新生成复核包再推送；复核包建议写到 .scratch/ 等被 .gitignore 忽略的路径——提交它会改变 HEAD，让 as_of 立刻过期。',
+      `Review package as_of (${asOf}) does not match the current HEAD (${shortSha(head)}).`,
+      'Regenerate the review package, then push; write it under an ignored path such as .scratch/ -- committing it changes HEAD and immediately invalidates as_of.',
       1,
       absolute,
     );
@@ -256,16 +258,16 @@ function requireReviewAsOf(cwd: string, reviewPath: string, head: string): strin
 }
 
 /**
- * 执行 `flow push`；所有校验通过才写令牌并调用 git。
- * `--dry-run` 不写令牌、不推送、不写运行台账。
+ * Run `flow push`; the token is written and git is called only after every check passes.
+ * `--dry-run` writes no token, pushes nothing, and appends no run-log record.
  */
 export function push(options: PushOptions): PushResult {
   const dir = resolveProjectDir(options.cwd, options.dir);
   const gitDir = gitLine(dir, ['rev-parse', '--absolute-git-dir']);
   if (gitDir === null) {
     throw new PushInputError(
-      '当前目录不是 git 仓库，无法推送。',
-      '在 git 仓库根运行，或用 --dir 指向仓库；worktree 也支持。',
+      'The current directory is not a git repository; cannot push.',
+      'Run from the git repository root, or point --dir at the repository; worktrees are supported.',
       2,
       dir,
     );
@@ -273,8 +275,8 @@ export function push(options: PushOptions): PushResult {
   const head = gitLine(dir, ['rev-parse', 'HEAD']);
   if (head === null) {
     throw new PushInputError(
-      '无法读取当前 HEAD（仓库可能还没有提交）。',
-      '先做第一次提交，再跑 gate 与 flow push。',
+      'Cannot read the current HEAD (the repository may have no commits yet).',
+      'Make the first commit, then run gate and flow push.',
       2,
       dir,
     );
@@ -282,14 +284,14 @@ export function push(options: PushOptions): PushResult {
   const statusText = gitOutput(dir, ['status', '--porcelain', '-uall']);
   if (statusText === null) {
     throw new PushInputError(
-      '无法读取工作区状态。',
-      '确认 git status 可用后重试。',
+      'Cannot read the worktree status.',
+      'Check that git status works, then retry.',
       2,
       dir,
     );
   }
 
-  // 与 gate 同一口径：排除本地产物（闸门报告、运行台账）后判“是否干净”。
+  // Same rule as gate: exclude local artifacts (gate report, run log) before judging cleanliness.
   const snapshot = worktreeSnapshot(
     statusText,
     toPosixRelative(dir, join(dir, DEFAULT_GATE_REPORT_RELATIVE)),
@@ -298,8 +300,8 @@ export function push(options: PushOptions): PushResult {
   if (snapshot.dirty) {
     const count = snapshot.status.split('\n').filter((line) => line.trim() !== '').length;
     throw new PushInputError(
-      `工作区不干净（${count} 项改动），拒绝推送。`,
-      '先提交或撤销改动；gate-latest.json 与 runs.jsonl 属于本地产物，已按 gate 同一口径排除。',
+      `Worktree is dirty (${count} changes); refusing to push.`,
+      'Commit or discard the changes first; gate-latest.json and runs.jsonl are local artifacts, excluded on the same basis as gate.',
       1,
       dir,
     );
@@ -310,30 +312,30 @@ export function push(options: PushOptions): PushResult {
 
   if (options.reviewPath !== undefined && options.now) {
     throw new PushInputError(
-      '--review 与 --now 不能同时使用。',
-      '要么给复核包（--review=<文件>），要么显式 --now --reason="理由" 留痕。',
+      '--review and --now cannot be used together.',
+      'Pass either a review package (--review=<file>) or an explicit --now --reason="why" for the record.',
       2,
     );
   }
   if (options.reviewPath === undefined && !options.now) {
     throw new PushInputError(
-      '缺少推送依据：--review=<复核包> 或 --now --reason="理由"。',
-      '默认要求复核包；确实跳过时用 --now --reason 说明，理由会写进运行台账。',
+      'Missing push justification: --review=<package> or --now --reason="why".',
+      'A review package is required by default; to skip it, explain why with --now --reason; the reason is written to the run log.',
       1,
     );
   }
   if (options.now) {
     if ((options.reason ?? '').trim() === '') {
       throw new PushInputError(
-        '--now 需要非空 --reason 说明为什么跳过复核。',
-        '例如 --now --reason="reviewer 已口头确认，本次只推文档"。',
+        '--now needs a non-empty --reason explaining why the review is skipped.',
+        'For example --now --reason="reviewer approved verbally; docs-only push".',
         2,
       );
     }
   } else if (options.reason !== undefined) {
     throw new PushInputError(
-      '--reason 只能和 --now 一起使用。',
-      '走 --review 时不需要理由；确需跳过复核请用 --now --reason。',
+      '--reason can only be used with --now.',
+      'With --review no reason is needed; to skip the review, use --now --reason.',
       2,
     );
   }
@@ -377,8 +379,8 @@ export function push(options: PushOptions): PushResult {
     const code = (error as NodeJS.ErrnoException).code;
     rmSync(tokenPath, { force: true });
     throw new PushInputError(
-      `写入推送令牌失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认 git 目录可写后重试；本次未调用 git push。',
+      `Failed to write the push token${code === undefined ? '' : ` (${code})`}.`,
+      'Check that the git directory is writable, then retry; git push was not called.',
       2,
       tokenPath,
     );
@@ -415,15 +417,15 @@ export function push(options: PushOptions): PushResult {
       else gitExitCode = result.status;
     }
   } finally {
-    // 成功/失败/信号终止都清令牌；最坏情况是进程被 SIGKILL（令牌最多留 TTL 300s）。
+    // Always clear the token: success, failure, or signal. Worst case is SIGKILL (the token lives at most TTL 300s).
     rmSync(tokenPath, { force: true });
   }
 
   const durationMs = Math.max(0, Date.now() - startedMs);
   if (spawnError !== undefined) {
     throw new PushInputError(
-      `无法执行 git push：${spawnError.message}`,
-      '确认 git 可用后重试；令牌已清理，本次未推送。',
+      `Cannot run git push: ${spawnError.message}`,
+      'Check that git is available, then retry; the token was cleaned up and nothing was pushed.',
       2,
       dir,
     );
@@ -464,7 +466,7 @@ export function push(options: PushOptions): PushResult {
   };
 }
 
-/** 追加 command=push 的运行记录；写失败只警告，不改变 git 的退出码语义。 */
+/** Append a command=push run record; a write failure only warns and does not change git's exit code. */
 function appendPushRunRecord(
   dir: string,
   fact: {
@@ -510,25 +512,25 @@ function appendPushRunRecord(
   }
 }
 
-/** 人类可读的 dry-run 预览行。 */
+/** Human-readable dry-run preview lines. */
 export function renderPushDryRun(result: PushResult): string[] {
   const modeText =
     result.mode === 'now'
-      ? `--now（跳过复核${result.reason === undefined ? '' : `：${result.reason}`}）`
-      : `--review（复核包 as_of=${result.reviewAsOf ?? '?'} 匹配当前 HEAD）`;
+      ? `--now (review skipped${result.reason === undefined ? '' : `: ${result.reason}`})`
+      : `--review (package as_of=${result.reviewAsOf ?? '?'} matches the current HEAD)`;
   return [
-    'dry-run：只校验，不写令牌、不推送、不追加 runs.jsonl。',
-    `模式：${modeText}`,
-    `HEAD：${result.head}`,
-    `令牌（不会写入）：${result.tokenPath}（TTL ${PUSH_TOKEN_TTL_SECONDS}s）`,
-    `将执行：${result.command.join(' ')}（cwd：${result.cwd}）`,
+    'dry-run: validation only; no token is written, nothing is pushed, and runs.jsonl is not appended.',
+    `Mode: ${modeText}`,
+    `HEAD: ${result.head}`,
+    `Token (not written): ${result.tokenPath} (TTL ${PUSH_TOKEN_TTL_SECONDS}s)`,
+    `Would run: ${result.command.join(' ')} (cwd: ${result.cwd})`,
   ];
 }
 
-/** 人类可读的推送结果摘要；git 自身输出已直接透传到终端。 */
+/** Human-readable push result summary; git's own output already goes straight to the terminal. */
 export function renderPushResult(result: PushResult): string {
   if (result.ok) {
-    return `push：git push 成功（exit 0，${result.durationMs}ms）；令牌已清理。`;
+    return `push: git push succeeded (exit 0, ${result.durationMs}ms); token cleaned up.`;
   }
-  return `push：git push 失败（exit ${result.gitExitCode ?? '未知'}）；令牌已清理，退出码原样返回。`;
+  return `push: git push failed (exit ${result.gitExitCode ?? 'unknown'}); token cleaned up; exit code passed through unchanged.`;
 }

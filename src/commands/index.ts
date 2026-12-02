@@ -7,11 +7,11 @@ export interface IndexEntry {
 }
 
 export interface ScanOptions {
-  /** 不参与索引的文件（默认 README.md，避免索引引用自己） */
+  /** Files left out of the index (README.md by default, so the index does not reference itself). */
   exclude?: string[];
 }
 
-/** 只读一级目录下的 Markdown：取第一个 H1 当标题，取不到就用文件名。 */
+/** Read Markdown files at one directory level: the first H1 becomes the title; fall back to the filename. */
 export function scanEntries(dir: string, options: ScanOptions = {}): IndexEntry[] {
   const exclude = new Set(options.exclude ?? ['README.md']);
   const entries = readdirSync(dir, { withFileTypes: true })
@@ -29,9 +29,9 @@ function escapeCell(value: string): string {
   return value.replaceAll('|', '\\|');
 }
 
-/** 生成一张索引表：只写"文件 + 标题"，不编造摘要。 */
+/** Render an index table: file + title only; never invent summaries. */
 export function renderIndex(entries: IndexEntry[]): string {
-  const lines = ['| 文件 | 标题 |', '|---|---|'];
+  const lines = ['| File | Title |', '|---|---|'];
   for (const entry of entries) {
     lines.push(`| [${escapeCell(entry.file)}](<${entry.file}>) | ${escapeCell(entry.title)} |`);
   }
@@ -45,8 +45,8 @@ export interface SyncResult {
 }
 
 /**
- * 生成索引并（可选）写回。--check 场景只看 changed，不写文件。
- * 写回是"整段替换"：调用方负责把结果放在文档的约定位置。
+ * Generate the index and optionally write it back. With --check, only `changed` matters and no
+ * file is written. Writing back replaces the whole block; the caller places it where the doc says.
  */
 export function syncIndex(
   dir: string,

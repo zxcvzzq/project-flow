@@ -1,6 +1,6 @@
 ---
 name: project-flow
-description: "Use when a repository has .flow.json or docs/engineering/ and the user asks about task packages, task books, delivery receipts, check-return, gate, evidence, lesson ledger, audit scoring/status, handoff, or a change-batch review pack (flow review). The main session is a review-only orchestrator: it splits and assigns tasks, injects and reviews experience, audits, and reports to the user, and never implements changes itself; all implementation goes to delegated builder subagents. It closes the four-step experience loop: main injects candidates, builder adopts/rejects and proposes, main reviews and records."
+description: "Use when a repository has .flow.json or docs/engineering/ and the user asks about task packages, task books, delivery receipts, check-return, gate, evidence, the experience ledger, audit scoring/status, handoff, or a change-batch review pack (flow review). The main session is a review-only orchestrator: it splits and assigns tasks, injects and reviews experience, audits, and reports to the user, and never implements changes itself; all implementation goes to delegated builder subagents. It closes the four-step experience loop: the main session injects candidates, the builder adopts/rejects and proposes, and the main session reviews and records."
 license: MIT
 metadata:
   version: "0.9.0"
@@ -8,251 +8,251 @@ metadata:
 
 # project-flow
 
-project-flow 管的是**流程证据**，不是业务代码。它把启动包的规则落到项目里：任务包 → 任务书 → 实现 → 交付记录 → check-return → gate → 证据 → 交接；审计走 187 条清单与 0—4 分证据。
+project-flow manages **process evidence**, not business code. It applies the starter kit's rules inside a project: task package → task book → implementation → delivery receipt → check-return → gate → evidence → handoff; audits use the 187-item checklist and 0–4 evidence scoring.
 
-## 先判断适用
+## Check applicability first
 
-- 项目根有 `.flow.json`，或 `docs/engineering/{tasks,evidence,audit}/`：适用。
-- 没有这些目录、用户只是普通写代码：不要主动引入 project-flow。
-- 不确定先跑 `flow_doctor`（只读）。
+- The repository root has `.flow.json`, or `docs/engineering/{tasks,evidence,audit}/`: applicable.
+- No such directories, and the user is just writing ordinary code: do not introduce project-flow on your own.
+- If unsure, run `flow_doctor` (read-only) first.
 
-## 角色判定（默认：主会话 = reviewer / orchestrator，只分派不实现）
+## Role decision (default: main session = reviewer / orchestrator, assigns but does not implement)
 
-**用户直接对话的这个会话是主会话，默认身份是 reviewer / orchestrator。主会话只做编排、复核、审计与汇报，不能直接动手实现代码。**
+**The session the user talks to directly is the main session, whose default identity is reviewer / orchestrator. The main session only orchestrates, reviews, audits and reports; it must not implement code directly.**
 
-- **主会话（reviewer / orchestrator）**：拆任务、写任务包、派给子会话、复核交付记录与证据、跑 gate、做审计、向用户汇报。可以写任务包/任务书/审查记录/审计报告；**不改实现代码、不替子会话写回执结论、不替实现者补证据**。
-- **被委派的子会话**：按任务包 `role` 工作（builder / auditor / ops），实现和取证都由子会话完成。
-- **角色在会话内固定**：主会话加载本 skill 后，身份固定为 reviewer / orchestrator，不因某一次“帮我改一下”切换成 builder；需要实现就开/派子会话。要换角色请新开会话并明确指定。
-- **主会话不得以“用户让我改”为由自己实现**；即使当前没有可用的子会话能力，也应停下说明，请用户决定换会话/补能力，不要降级成 builder。
-- **用户可见性**：任务拆分、派发对象、验收/审计结论必须回到主会话并汇报给用户；不要把关键过程只留在子会话里。
+- **Main session (reviewer / orchestrator)**: splits tasks, writes task packages, dispatches to sub-sessions, reviews delivery receipts and evidence, runs gate, performs audits, reports to the user. It may write task packages/task books/review records/audit reports; it **does not change implementation code, does not write receipt conclusions for a sub-session, and does not supplement evidence for the implementer**.
+- **Delegated sub-sessions**: work by the task package `role` (builder / auditor / ops); implementation and evidence collection are done by the sub-session.
+- **The role is fixed within a session**: once the main session loads this skill its identity is reviewer / orchestrator, and it does not switch to builder because of one "please change this" request; if implementation is needed, open/dispatch a sub-session. To change roles, open a new session and specify the role explicitly.
+- **The main session must not implement on the grounds that "the user told me to change it"**; even if no sub-session capability is available, stop and explain, and let the user decide whether to switch sessions/add capability — do not downgrade to builder.
+- **User visibility**: task breakdown, dispatch targets and acceptance/audit conclusions must return to the main session and be reported to the user; do not leave the key process only in a sub-session.
 
-### 各角色的边界
+### Role boundaries
 
-| 角色 | 可以做 | 不可以做 |
+| Role | May do | Must not do |
 |---|---|---|
-| reviewer / 主会话 | 拆任务、派任务、只读检查、重跑测试、抽查证据、要求补证、写审查/审计文档 | 改实现代码、替子会话写回执、补造证据/分数 |
-| builder / 子会话 | 在 allowed_paths 内改代码、写交付记录、跑测试/证据 | 把自审写成独立复核；改 forbidden_paths |
-| auditor / 子会话 | 按 187 条取证/评分、写审计证据/报告 | 编造分数/证据；把 N/A 当跳过 |
-| ops / 子会话 | 备份/恢复/部署/回滚、记录 RTO | 改业务代码；跳过用户确认 |
+| reviewer / main session | Split tasks, dispatch tasks, read-only checks, rerun tests, spot-check evidence, request more evidence, write review/audit documents | Change implementation code, write receipts for a sub-session, fabricate evidence/scores |
+| builder / sub-session | Change code inside allowed_paths, write delivery receipts, run tests/collect evidence | Describe self-review as independent review; change forbidden_paths |
+| auditor / sub-session | Collect evidence/score against the 187 items, write audit evidence/reports | Fabricate scores/evidence; treat N/A as a skip |
+| ops / sub-session | Backup/restore/deploy/rollback, record RTO | Change business code; skip user confirmation |
 
-reviewer 的输出只用 `ACCEPTED / CHANGES_REQUESTED / BLOCKED`；发现红线或证据造假 → `BLOCKED`。
+reviewer output uses only `ACCEPTED / CHANGES_REQUESTED / BLOCKED`; a red-line hit or fabricated evidence → `BLOCKED`.
 
-### 独立复核的硬规则
+### Hard rules for independent review
 
-- 主会话默认独立于子会话的实现，所以它可以做 reviewer；但主会话一旦参与实现，就不再是独立复核（按规则不应发生）。
-- CR-08 只比较回执 `owner` 与任务包 `reviewer` 字符串，**不是身份认证**；不要拿它证明“我是独立 reviewer”。
-- 需要独立复核时，明确说明“需要另一个会话/人复核”，或请求用户指定另一位复核者。
-- 主会话如果发现“必须自己改”，先停下派单，不要用 self-review 绕过“只分派不实现”的规则。
-- 派单不提醒经验上交 = 主会话漏项；复核缺经验节/缺 GEN 文件，退回子会话补，不能自己补。
+- The main session is independent of the sub-session's implementation by default, so it can act as reviewer; once the main session takes part in implementation, it is no longer an independent review (which should not happen by rule).
+- CR-08 only compares the receipt `owner` with the task package `reviewer` string; it is **not identity authentication**; do not use it to prove "I am an independent reviewer".
+- When independent review is needed, say explicitly "another session/person must review this", or ask the user to appoint another reviewer.
+- If the main session finds that "I have to change it myself", stop and dispatch first; do not bypass the "assign, don't implement" rule with self-review.
+- Not reminding about experience hand-in at dispatch = the main session missed an item; if a review finds the experience section or GEN file missing, send it back to the sub-session — do not fill it in yourself.
 
-## 路径规则
+## Path rules
 
-MCP server 的默认 cwd 是 project-flow 仓库本身。**处理其他项目时，每个工具都要显式传 `dir`，或传绝对路径的 `task`/`receipt`/`evidence`。** 不要假设 cwd 就是用户当前项目。
+The MCP server's default cwd is the project-flow repository itself. **When working on another project, pass `dir` explicitly to every tool, or pass absolute paths for `task`/`receipt`/`evidence`.** Do not assume cwd is the user's current project.
 
-## 启动包兼容映射（V4.6）
+## Starter kit compatibility mapping (V4.6)
 
-本 skill **只覆盖流程证据、经验和审计执行链**，不替代整个启动包。按下面映射使用，不要假设 project-flow 会生成/检查全部启动包文件。
+This skill **covers only the process-evidence, experience and audit execution chain**; it does not replace the whole starter kit. Use the mapping below and do not assume project-flow generates/checks every starter kit file.
 
-| 启动包 | project-flow 对应 | 说明 |
+| Starter kit | project-flow equivalent | Notes |
 |---|---|---|
-| `01-模板/任务单.md`「适用经验（开工填）」 | 任务包 `experience`（`note`/`candidates`/`rejected`/`added`） | 派单前写检索记录；`brief` 渲染到 `## 经验` |
-| `01-模板/交付记录.md`「经验系统交付检查」「本次发现」 | 回执同节 + `check-return` CR-09/CR-11 | CR-09 的「适用经验」指任务单侧；回执侧统一叫「经验系统交付检查」 |
-| `02-工程模板/工程经验库目录模板.md`（`engineering-knowledge/lessons`） | `docs/engineering/ledger/经验台账.md`；跨项目经验在 `$FLOW_HOME/experience/ledger.md` | 项目经验用 Markdown 台账（`L-xxx`）；操作者经验在仓库外（`OP-xxx`，缺省 `~/.project-flow`）；`03-脚本/knowledge-record.*` 的 JSON 格式不在 project-flow 范围 |
-| `06-通用经验/` | `lesson suggest --include-kit` + `docs/engineering/experience/GEN-*.md` | 通用候选只提案，不直接改 `docs/kit`；由启动包 owner 定版 |
-| `00-核心规范/动态调度与并行策略.md`、`02-工程模板/目标分解施工计划模板.md` | 主会话手动拆任务/派子会话 | **没有自动 DAG/调度器**；并行只派文件不重叠、契约已冻结的任务，同一文件单一写者 |
-| `00-核心规范/工程质量与风险分级.md` R1—R6 | 任务包 `risk` + reviewer 手工红线自检 | gate/check-return 不自动判定 R1—R6；命中即停工，不得标 N/A |
-| `03-脚本/check-package.py`、`check-doc-system.py`、`check-template-sync.py` | 项目自己的门禁 / `npm run docs:check` | 这些是启动包/目标项目工具；project-flow 的 `docs:check` 只校验启动包快照与工具版本 |
-| `01-模板/ADR`、`事故复盘`、`接口契约`、`失败尝试`、`问题记录`、`项目知识条目` | 项目自行维护 | project-flow 不生成这些模板；需要时按启动包模板手写 |
-| `目标输入.md` / 只给目标的自动分解 | 无自动实现 | 目前仍需主会话把目标拆成任务包；不要声称 `auto` 会做目标分解 |
+| `01-模板/任务单.md`「适用经验（开工填）」 | Task package `experience` (`note`/`candidates`/`rejected`/`added`) | Write the search record before dispatch; `brief` renders it into `## Experience` |
+| `01-模板/交付记录.md`「经验系统交付检查」「本次发现」 | The same receipt sections + `check-return` CR-09/CR-11 | CR-09's「适用经验」refers to the task sheet side; the receipt side is always called「经验系统交付检查」 |
+| `02-工程模板/工程经验库目录模板.md` (`engineering-knowledge/lessons`) | `docs/engineering/ledger/经验台账.md`; cross-project experience lives in `$FLOW_HOME/experience/ledger.md` | Project experience uses the Markdown experience ledger (`L-xxx`); operator experience lives outside the repository (`OP-xxx`, default `~/.project-flow`); the JSON format of `03-脚本/knowledge-record.*` is outside project-flow's scope |
+| `06-通用经验/` | `lesson suggest --include-kit` + `docs/engineering/experience/GEN-*.md` | Generic candidates are proposals only; never edit `docs/kit` directly; the starter kit owner sets the final version |
+| `00-核心规范/动态调度与并行策略.md` and `02-工程模板/目标分解施工计划模板.md` | The main session splits tasks and dispatches sub-sessions manually | **No automatic DAG/scheduler**; parallel work only dispatches tasks with non-overlapping files and frozen contracts; one writer per file |
+| `00-核心规范/工程质量与风险分级.md` R1—R6 | Task package `risk` + reviewer manual red-line self-check | gate/check-return do not judge R1—R6 automatically; a hit stops work and must not be marked N/A |
+| `03-脚本/check-package.py`, `check-doc-system.py`, `check-template-sync.py` | The project's own gate / `npm run docs:check` | These are starter kit/target project tools; project-flow's `docs:check` only verifies the starter kit snapshot and tool version |
+| `01-模板/ADR`, `事故复盘`, `接口契约`, `失败尝试`, `问题记录`, `项目知识条目` | Maintained by the project itself | project-flow does not generate these templates; write them from the starter kit template when needed |
+| `目标输入.md` / automatic decomposition from a goal alone | No automatic implementation | The main session still has to break the goal into task packages; do not claim `auto` performs goal decomposition |
 
-**边界**：`02-工程模板/工程经验库目录模板.md` 的 `engineering-knowledge/` 是建议目录，不是硬约束；本项目映射到 `docs/engineering/`。`00-核心规范/回执与证据规范.md` 的 CR-01—CR-12 中，project-flow 机器实现 10 条，CR-03/CR-10 留人；另有 DOC-01（`doc_impact` 文档影响，不是 CR 编号）已实现。
+**Boundary**: `engineering-knowledge/` in `02-工程模板/工程经验库目录模板.md` is a suggested directory, not a hard constraint; this project maps it to `docs/engineering/`. Of CR-01—CR-12 in `00-核心规范/回执与证据规范.md`, project-flow implements 10 by machine and leaves CR-03/CR-10 to humans; DOC-01 (`doc_impact` document impact, not a CR number) is also implemented.
 
-## 只读工具（可直接用）
+## Read-only tools (use directly)
 
-| MCP 工具 | 对应 CLI | 用途 |
+| MCP tool | CLI equivalent | Purpose |
 |---|---|---|
-| `flow_version` | `version --json` | 版本 + build commit |
-| `flow_doctor` | `doctor --json` | 配置/启动包/目录/D7 |
-| `flow_auto_status` | `auto status --json` | 任务走到哪一步 |
-| `flow_brief` | `brief` | 任务包 → 任务书（不写文件）；stderr 的 warning 在第二个 content 块 |
-| `flow_check_return` | `check-return --json [--base]` | 回执 10 条 CR + DOC-01 机器检查（CR-03/CR-10 人工）；stderr 的 warning 在第二个 content 块 |
-| `flow_score` | `score --json` | 16 维加权/封顶/覆盖率 |
-| `flow_audit_check` | `audit check --json [--strict]` | 证据格式/缺失 |
-| `flow_audit_score` | `audit score --json` | 审计总分 |
-| `flow_audit_status` | `audit status --json` | 报告 HEAD 漂移/复核日 |
-| `flow_audit_brief` | `audit brief --json [--missing]` | 维度任务书/补证清单 |
-| `flow_log` | `log --json [--stats]` | 运行台账 |
-| `flow_evidence_verify` | `evidence verify --json` | 索引↔文件一致性 |
-| `flow_handoff` | `handoff --json` | 交接事实 |
-| `flow_lesson_suggest` | `lesson suggest --json [--include-kit]` | 经验候选；默认合并操作者 + 项目，`include_kit:true` 再加通用库 |
+| `flow_version` | `version --json` | Version + build commit |
+| `flow_doctor` | `doctor --json` | Config/starter kit/directories/D7 |
+| `flow_auto_status` | `auto status --json` | Which step the task has reached |
+| `flow_brief` | `brief` | Task package → task book (writes no file); stderr warnings appear in the second content block |
+| `flow_check_return` | `check-return --json [--base]` | Machine checks for the 10 receipt CRs + DOC-01 (CR-03/CR-10 stay manual); stderr warnings in the second content block |
+| `flow_score` | `score --json` | 16-dimension weighting/cap/coverage |
+| `flow_audit_check` | `audit check --json [--strict]` | Evidence format/missing items |
+| `flow_audit_score` | `audit score --json` | Audit total score |
+| `flow_audit_status` | `audit status --json` | Report HEAD drift/review date |
+| `flow_audit_brief` | `audit brief --json [--missing]` | Dimension task book/evidence gap list |
+| `flow_log` | `log --json [--stats]` | Run ledger |
+| `flow_evidence_verify` | `evidence verify --json` | Index↔file consistency |
+| `flow_handoff` | `handoff --json` | Handoff facts |
+| `flow_lesson_suggest` | `lesson suggest --json [--include-kit]` | Experience candidates; merges operator + project by default, `include_kit:true` adds the generic library |
 
-`flow_check_return` 与 `flow_brief` 的结果含一个或两个 content 块：第一块始终是 CLI stdout 原文（前者是 JSON 报告，可直接 `JSON.parse`；后者是任务书 Markdown），第二块（仅当 CLI stderr 有 warning 时）是 warning 原文（迁移/范围受限/缺经验检索记录/本次发现非六字段等）；只解析/读取第一块，别把第二块当报告或任务书。`flow_lesson_suggest` 默认合并操作者 + 项目；传 `include_kit:true` 等价 CLI `--include-kit`，第一个 content 块才带 `includeKit/kit`，条目始终带 `source=operator|project`（加通用库时还有 `kit`）。
+`flow_check_return` and `flow_brief` return one or two content blocks: the first is always the raw CLI stdout (the former is a JSON report you can `JSON.parse` directly; the latter is task book Markdown); the second (only when CLI stderr has warnings) is the raw warnings (migration/limited scope/missing experience search record/findings not in six-field form, etc.); parse/read only the first block, do not treat the second as the report or task book. `flow_lesson_suggest` merges operator + project by default; pass `include_kit:true` to match CLI `--include-kit`; only the first content block then carries `includeKit/kit`, and entries always carry `source=operator|project` (plus `kit` when the generic library is included).
 
-另外，**门禁预览与变更批次复核包都是只读 CLI**（不新增 MCP 工具）：
+Also, **the gate preview and the change-batch review pack are read-only CLI operations** (no new MCP tools):
 
-- `node src/cli.ts gate --dry-run [--json]`：只列出将执行的步骤/命令/超时，不执行、不写报告/台账，可以直接用来替代“手工读 `gate.json`”。
-- `node src/cli.ts review --tasks=<ID[,ID]> [--dir=<项目目录>] [--out=<文件>] [--force] [--json]`：读 `docs/engineering/tasks/<ID>.task.json` 与 `交付-<ID>.md`，聚合成人读的「变更批次复核包」。固定内容：批次信息（`as_of` = git HEAD 或 `unknown`）、逐任务「一句话结果 / 自决记录 / 需要人工复核 / 未验证」、最近闸门事实（`ok/head/ranAt` + 对当前 HEAD 的 `current|stale|unknown`），最后只留 `## 建议下一步（待人工判断）`。缺任务包/回执或 ID 非法 → 退出 2 并点名；默认写 stdout，`--out` 才写文件。**复核包不写通过/不通过、不给下一步建议、不写当前时间**；阶段/phase、autonomy 仍未实现；`doc check` 是独立命令（元数据/链接，不查章节）；`doc_impact` 任务包闭环已实现（brief 固定渲染 `## 文档影响`，check-return 用 DOC-01 核对 update 是否出现在回执 `## 变更文件`），但**不查文档章节内容、未接入 handoff/auto**，不要扩大表述。
+- `node src/cli.ts gate --dry-run [--json]`: only lists the steps/commands/timeouts that would run; it does not execute, does not write reports/ledger, and can directly replace "reading `gate.json` by hand".
+- `node src/cli.ts review --tasks=<ID[,ID]> [--dir=<project dir>] [--out=<file>] [--force] [--json]`: reads `docs/engineering/tasks/<ID>.task.json` and `交付-<ID>.md` and aggregates them into a human-readable "change batch review pack". Fixed content: batch information (`as_of` = git HEAD or `unknown`), per-task "one-line result / self-decisions / needs human review / unverified", and latest gate facts (`ok/head/ranAt` + `current|stale|unknown` against the current HEAD), ending with only `## Suggested next step (human judgement)`. Missing task package/receipt or invalid ID → exit 2 and name it; writes stdout by default, `--out` writes a file. **The review pack does not say pass/fail, gives no next-step advice, and writes no current time**; phase/autonomy are still unimplemented; `doc check` is a separate command (metadata/links, no section checks); the `doc_impact` task-package loop is implemented (brief always renders `## Document impact`, check-return uses DOC-01 to verify update paths appear in the receipt `## 变更文件`), but it **does not check document section content and is not wired into handoff/auto** — do not overstate it.
 
-## 写工具（两步：先预览，再确认）
+## Write tools (two steps: preview, then confirm)
 
-规则：**先调 `confirm:false`（或省略）拿预览，把目标/命令/影响告诉用户；用户明确同意后，才用 `confirm:true` 执行。** 不要把 `confirm:true` 当成默认值。
+Rule: **first call `confirm:false` (or omit it) to get a preview, and tell the user the target/command/impact; only after the user explicitly agrees, call `confirm:true` to execute.** Do not treat `confirm:true` as the default.
 
-| MCP 工具 | 作用 | 关键参数 |
+| MCP tool | Purpose | Key parameters |
 |---|---|---|
-| `flow_evidence_add` | 复制文件进 `docs/engineering/evidence` 并登记 sha256 | `from`、`topic`、`dir`、`confirm`；`force` 会覆盖（先备份） |
-| `flow_lesson_add` | 把交付记录「本次发现」收进经验台账 | `from`、`dir`、`confirm` |
-| `flow_audit_mark` | 写单条审计证据：`na` / `unverified` / `score` 三选一 | `id`、`reason`（na/unverified 用对应字段）、`score`+`evidence`、`review_by`、`confirm` |
-| `flow_evidence_repair` | `evidence verify --fix`：丢缺失索引项、补登可解析孤儿，不删文件 | `dir`、`confirm` |
+| `flow_evidence_add` | Copy files into `docs/engineering/evidence` and register sha256 | `from`, `topic`, `dir`, `confirm`; `force` overwrites (backup first) |
+| `flow_lesson_add` | Capture the delivery receipt's「本次发现」into the experience ledger | `from`, `dir`, `confirm` |
+| `flow_audit_mark` | Write one audit evidence item: `na` / `unverified` / `score`, one of three | `id`, `reason` (use the matching field for na/unverified), `score`+`evidence`, `review_by`, `confirm` |
+| `flow_evidence_repair` | `evidence verify --fix`: drop missing index entries, register parseable orphans, delete no files | `dir`, `confirm` |
 
-预览返回 `{dryRun:true, wouldRun:[...]}`；确认后返回 CLI 的 JSON 或错误文本。写失败时不要重试到“看起来成功”，先读错误。
+A preview returns `{dryRun:true, wouldRun:[...]}`; after confirmation it returns the CLI's JSON or error text. If a write fails, do not retry until it "looks successful"; read the error first.
 
-## 只能在终端跑的写操作
+## Write operations that run only in the terminal
 
-这些没有暴露成 MCP 写工具，因为会执行/覆盖更危险；需要用户明确要求，并先展示将执行的命令：
+These are not exposed as MCP write tools because they execute/overwrite more dangerously; they need an explicit user request, and you must first show the command that would run:
 
-- `node src/cli.ts gate --json`：执行 `gate.json` 里的命令；失败即停，后续 skipped。执行前先跑 `node src/cli.ts gate --dry-run --json` 预览（只读，不执行、不写报告/台账）。
-- `node src/cli.ts guard install`：往 git hooks 目录写 `pre-push`（已有不同 hook 需 `--force`，会先备份 `pre-push.bak`）。装之前先 `guard status --json` 看现状；**不要自动安装**，由用户决定。
-- `node src/cli.ts push`：默认推送护栏下的真实推送。先 `push --dry-run ...` 预览校验结果与将执行的命令，用户明确同意后才去掉 `--dry-run`。**永不自动 push**；`--no-verify` 绕过 hook 必须由用户显式要求。
-- `node src/cli.ts auto next|run`：会推进流程；`run` 可能触发 gate，需 `--yes`。
-- `node src/cli.ts scaffold`、`index --write`、`audit init`：创建/覆盖项目文件。
-- `node src/cli.ts brief --out`、`lesson promote --out`：写文件。
-- `node src/cli.ts audit mark` 也可在终端跑；MCP 工具只是包了一层预览/确认。
+- `node src/cli.ts gate --json`: executes the commands in `gate.json`; stops on failure, later steps are skipped. Before running, preview with `node src/cli.ts gate --dry-run --json` (read-only; no execution, no report/ledger writes).
+- `node src/cli.ts guard install`: writes `pre-push` into the git hooks directory (an existing different hook needs `--force`, which backs up `pre-push.bak` first). Check the current state with `guard status --json` first; **do not install automatically** — the user decides.
+- `node src/cli.ts push`: a real push under the default push guardrail. First preview with `push --dry-run ...` to see the validation result and the command that would run; remove `--dry-run` only after the user explicitly agrees. **Never push automatically**; bypassing the hook with `--no-verify` must be explicitly requested by the user.
+- `node src/cli.ts auto next|run`: advances the flow; `run` may trigger gate and needs `--yes`.
+- `node src/cli.ts scaffold`, `index --write`, `audit init`: create/overwrite project files.
+- `node src/cli.ts brief --out`, `lesson promote --out`: write files.
+- `node src/cli.ts audit mark` can also run in the terminal; the MCP tool only wraps preview/confirmation.
 
-**gate 永不自动跑**：先跑 `node src/cli.ts gate --dry-run --json` 预览将执行的步骤/命令/超时（只读，不执行），把结果告诉用户；用户说“跑门禁”后才执行。失败先看 `stderrTail`，不要归因“偶发”。
+**gate never runs automatically**: first run `node src/cli.ts gate --dry-run --json` to preview the steps/commands/timeouts (read-only, no execution) and tell the user; execute only after the user says "run the gate". On failure, read `stderrTail` first; do not attribute it to a "flaky" run.
 
-## 标准流程
+## Standard flow
 
-> **批次基线（首次接入/每批派单前）**：先把 `scaffold`/`brief` 生成的 `.flow.json`、`docs/engineering/`、任务包与任务书提交成一个 setup 提交；`check-return` 用这个提交作 `--base`，不要在 setup 未提交时用 `--base=HEAD`。收口顺序：代码 + 台账 + 审查记录提交完 → 生成复核包（被忽略目录或仓库外）→ 再 push。一个批次一份验收记录，不强制每任务一份。
+> **Batch baseline (first onboarding / before each batch dispatch)**: first commit the `.flow.json`, `docs/engineering/`, task packages and task books generated by `scaffold`/`brief` as one setup commit; `check-return` uses that commit as `--base`; do not use `--base=HEAD` while the setup is uncommitted. Close-out order: commit code + ledger + review records → generate the review pack (ignored directory or outside the repository) → then push. One acceptance record per batch, not necessarily one per task.
 
-1. **看状态**：`flow_doctor` → `flow_auto_status`（有审计再 `flow_audit_status`）。
-2. **任务**：任务包 JSON → `flow_brief`；派单前先确认 `experience` 有检索记录——记录为空时 CLI `brief` stderr（MCP 第二个 content 块）会给 warning，任务书仍生成，但先查三源补记录再派单。任务包可选 `doc_impact`（`update` 仓库相对路径数组 / `note` 说明，至少一个；空/类型错/绝对路径/`..` 段 → 解析 exit 2）：声明要同步的文档；`flow_brief` 固定渲染 `## 文档影响`，未声明写“未声明”并给 warning。施工只改 `allowed_paths`，不碰 `forbidden_paths`；写 `交付-<任务ID>.md`。
-3. **回执**：`flow_check_return`（有真实 diff 时加 `base`）；CR 有 error 先修，不要跳过。回执固定两节 `## 自决记录`（子会话中途的自主判断）与 `## 需要人工复核`（需要人拍板的点），自由文本，没有内容写“无/无新增”；缺节或空节时 CLI stderr 会多一条 warning（MCP 放在第二个 content 块）。任务包 `experience` 记录为空（candidates/rejected/added 都空、note 空白）时 CLI stderr 会多一条 warning，MCP 放在第二个 content 块；rejected/added 非空也算查过库，补检索记录后再复核。`## 本次发现` 内容不是“无/无新增”且不是六字段 `- 字段：值` 时，stderr 还会多一条 warning（提示 `lesson add` 会失败）；这些 warning 都不是 error、不改 findings/summary/退出码，但先把记录与格式补齐再复核。
-4. **门禁**：先跑 `gate --dry-run` 预览并告知用户；用户明确同意后，终端跑 `gate`；失败停止并修。
-5. **证据**：先 `flow_evidence_verify` 看现状；`flow_evidence_add` 预览 → 用户同意 → confirm；再 verify。
-6. **经验**：`flow_lesson_add`（预览/确认）；收录前先看 `flow_check_return` 的第二个 content 块——`## 本次发现` 非六字段会 warning，`lesson add` 会失败；没有新发现就不要硬写。
-7. **审计**：`flow_audit_check` → `flow_audit_brief --missing` → `flow_audit_mark` 逐条；N/A 必须有理由和 `review_by`；`flow_audit_score` 重算；最后 `flow_audit_status` 看漂移。
-8. **交接**：`flow_handoff`；Markdown 会追加「交付记录自决与待复核」（扫 `交付-*.md` 两节：只展开至少一节有内容的记录，缺节写“未提供”，两节都空的旧记录只在节尾汇总条数；`--json` 契约不变）；判断与下一步留给人。
-9. **复核包**：一批任务结束时，先把代码 + 台账 + 审查记录提交完，再在最终 HEAD 上跑 `node src/cli.ts review --tasks=<ID[,ID]> --json`（或 `--out=复核包.md`），把人要看的自决/待复核/未验证/闸门事实集中到一页；复核包是快照，HEAD 一动就重生成，提交它会让 `as_of` 过期。一个批次一份验收记录（结论 + 复核包路径 + 例外）即可，不强制每任务一份。gate 显示“过期/无法判断”时先重跑 gate，不要当当前通过。
-10. **推送（默认护栏）**：gate 通过后再推送。有复核包时写 `node src/cli.ts push --review=.scratch/复核包.md -- origin main`；复核包放在被 `.gitignore` 忽略的路径（如 `.scratch/`），`as_of` 必须是当前 HEAD 的完整 SHA 或前缀——提交复核包会让它立刻过期。没有复核包时用 `--now --reason="理由"` 显式跳过并留痕（理由进 `runs.jsonl`，`flow log --command=push` 可查）。先 `--dry-run` 把校验结果与将执行命令给用户看。**默认护栏不是硬保证**：`--no-verify`、未安装 hook、`core.hooksPath`、其他工作树都能绕开；本仓库不自动安装 hook。
+1. **Check status**: `flow_doctor` → `flow_auto_status` (and `flow_audit_status` when auditing).
+2. **Task**: task package JSON → `flow_brief`; before dispatch, confirm `experience` has a search record — when the record is empty, CLI `brief` warns on stderr (MCP second content block) and still generates the task book, so check the three sources and complete the record before dispatching. The task package may declare `doc_impact` (`update` array of repository-relative paths / `note` explanation, at least one; empty/wrong type/absolute path/`..` segment → parse exit 2): declare the documents to sync; `flow_brief` always renders `## Document impact` (one `- Needs update: <path>` line per update path, one `- Note: <text>` line for a note, or `not declared`) and warns when undeclared. During construction change only `allowed_paths`; never touch `forbidden_paths`; write `交付-<task-id>.md`.
+3. **Receipt**: `flow_check_return` (add `base` when there is a real diff); fix CR errors first; do not skip them. The receipt has two fixed sections, `## 自决记录` (autonomous decisions made mid-task by the sub-session) and `## 需要人工复核` (points a human must decide): free text; write `无` / `无新增` when empty; when a section is missing or empty the CLI adds a stderr warning (MCP puts it in the second content block). When the task package `experience` record is empty (candidates/rejected/added all empty and note blank) the CLI adds a stderr warning, placed in the second MCP content block; non-empty rejected/added also count as a lookup — complete the search record before reviewing. When `## 本次发现` is not "无/无新增" and not the six-field `- field: value` form, stderr adds another warning (hinting that `lesson add` will fail); these warnings are not errors and do not change findings/summary/exit code, but complete the record and format before review.
+4. **Gate**: run `gate --dry-run` first to preview and tell the user; after explicit consent, run `gate` in the terminal; stop on failure and fix.
+5. **Evidence**: `flow_evidence_verify` first; `flow_evidence_add` preview → user consent → confirm; verify again.
+6. **Experience**: `flow_lesson_add` (preview/confirm); before capture, read the second `flow_check_return` content block — `## 本次发现` not in six-field form warns and `lesson add` will fail; if there is no new finding, do not force one.
+7. **Audit**: `flow_audit_check` → `flow_audit_brief --missing` → `flow_audit_mark` one item at a time; N/A needs a reason and `review_by`; recompute with `flow_audit_score`; finally `flow_audit_status` for drift.
+8. **Handoff**: `flow_handoff`; the Markdown appends `## Delivery self-decisions and review items` (scans the two sections of `交付-*.md`: expands only records with at least one non-empty section, writes "not provided" for a missing section, and old records with both sections empty only sum counts at the end; the `--json` contract is unchanged); judgement and next steps stay with a human.
+9. **Review pack**: at the end of a batch, first commit code + ledger + review records, then run `node src/cli.ts review --tasks=<ID[,ID]> --json` (or `--out=review-pack.md`) on the final HEAD, putting the self-decisions/review items/unverified items/gate facts a human needs on one page; the review pack is a snapshot — once HEAD moves, regenerate it; committing it makes `as_of` expire. One acceptance record per batch (conclusion + review pack path + exceptions) is enough, not necessarily one per task. When gate shows "stale/unknown", rerun gate first; do not treat it as a current pass.
+10. **Push (default guardrail)**: push only after gate passes. With a review pack, run `node src/cli.ts push --review=.scratch/review-pack.md -- origin main`; place the review pack on a `.gitignore`-ignored path (such as `.scratch/`); `as_of` must be the full SHA of the current HEAD or a prefix — committing the review pack expires it immediately. Without a review pack, use `--now --reason="reason"` to skip explicitly and leave a trail (the reason goes into `runs.jsonl` and can be read with `flow log --command=push`). Preview with `--dry-run` and show the validation result and command to the user. **The default guardrail is not a hard guarantee**: `--no-verify`, an uninstalled hook, `core.hooksPath` and other worktrees can bypass it; this repository does not install the hook automatically.
 
-## 经验回路（四步，必须闭环）
+## Experience loop (four steps, must close)
 
-经验不是“有就写”，而是四步闭环；主会话是编辑，不是作者。
+Experience is not "write it if you have it" but a four-step closed loop; the main session is an editor, not an author.
 
-### 0. 派单前强制查三源（主会话）
+### 0. Mandatory three-source lookup before dispatch (main session)
 
-**每次创建子会话前都必须查，不能凭记忆、不能跳过。** 查三个经验域：
+**Look up before creating any sub-session; do not rely on memory and do not skip.** Check three experience domains:
 
-1. **操作者库 + 项目库**：`flow_lesson_suggest`（MCP）或 `flow lesson suggest --role=<角色> --path=<路径> --tag=<标签> --json`。默认合并两源；条目带 `source=operator|project`，操作者库缺失时 JSON 给 `operator` 状态（不是错误）。
-2. **通用库**：同一命令加 `include_kit:true`（MCP）或 `--include-kit`（CLI），再读 `.flow.json` 的 `kit.path/06-通用经验/README.md` 条目表。条目带 `source=operator|project|kit`，三源候选按分数合并（同分 operator → project → kit）、`--limit` 在合并后生效；通用库未配置/目录/README 缺失或解析不到条目时 stderr 警告、JSON 带 `kit.state/reason`——**不能静默当“无命中”**。`.flow.json` 的 `kit.path` 指向源包；`docs/kit` 只是只读快照，权威在源包。
+1. **Operator ledger + project ledger**: `flow_lesson_suggest` (MCP) or `flow lesson suggest --role=<role> --path=<path> --tag=<tag> --json`. Merges both sources by default; entries carry `source=operator|project`; when the operator ledger is missing the JSON reports an `operator` status (not an error).
+2. **Generic library**: the same command with `include_kit:true` (MCP) or `--include-kit` (CLI), then read the entry table in `.flow.json`'s `kit.path/06-通用经验/README.md`. Entries carry `source=operator|project|kit`; the three sources merge by score (ties operator → project → kit) and `--limit` applies after the merge; when the generic library is unconfigured, its directory/README is missing, or no entries parse, stderr warns and the JSON carries `kit.state/reason` — **do not silently treat that as "no match"**. `.flow.json`'s `kit.path` points to the source package; `docs/kit` is only a read-only snapshot, the source package is authoritative.
 
-结果写进任务包 `experience`：
+Results go into the task package `experience`:
 
-- 先写 `experience.note` 记录检索结论（如“项目库无命中；通用库命中 LESSON-GEN-001/013”），再写候选。
-- 项目候选：`L-xxx`；通用候选：`LESSON-GEN-xxx`，`hit` 写 `kit/06-通用经验:<主题>`。
-- 没采用的写 `experience.rejected` + 理由。
-- **两个库都无命中**，也要在派单 prompt 写“项目库无命中；通用库无命中”，不能静默跳过。
+- First write `experience.note` with the lookup conclusion (e.g. "project ledger: no match; generic library: hit LESSON-GEN-001/013"), then the candidates.
+- Project candidates: `L-xxx`; generic candidates: `LESSON-GEN-xxx`, with `hit` written as `kit/06-通用经验:<topic>`.
+- For ones not adopted, write `experience.rejected` + reason.
+- **When both libraries have no match**, still write "project ledger: no match; generic library: no match" in the dispatch prompt; never skip silently.
 
-没有检索记录不要派单：`brief` 在派单前就会在 stderr 提醒（MCP `flow_brief` 放第二个 content 块），`check-return` 复核时再提醒一次；`experience` 的 candidates/rejected/added/note 任一非空即算有记录，候选全被 rejected 也算查过库。复核时看任务书 `## 经验` 和派单 prompt。
+No search record, no dispatch: `brief` warns on stderr before dispatch (MCP `flow_brief` puts it in the second content block), and `check-return` warns again at review; any non-empty candidates/rejected/added/note in `experience` counts as a record — even if every candidate was rejected, the lookup happened. At review, check the task book `## Experience` and the dispatch prompt.
 
-### 0. 派单时必须提醒（主会话）
+### 0. Remind at dispatch (main session)
 
-创建子会话时，派单 prompt 必须**原样带上**下面这段；不提醒，子会话默认不会交经验。
+When creating a sub-session, the dispatch prompt must include the following block **verbatim**; without the reminder, the sub-session will not hand in experience by default.
 
 ```text
-【经验上交】
-- 任务书「## 经验」必读；逐条写采用 / 不采用（理由）。
-- 回执「## 经验系统交付检查」必须写：采用 / 未采用（理由）/ 新增。
-- 所有新经验（项目/通用）先写回执「## 本次发现」六字段（触发信号/一句话结论/证据/适用范围/失效条件/复核日期）。
-- 通用经验再另写 docs/engineering/experience/GEN-<任务ID>.md；**通用版是重写，不是复制项目回执原文**；按启动包 06-通用经验 的条目格式；只提案，不改 docs/kit。
-- 没有新增就写「无新增经验/知识/规则」。
+[Experience hand-in]
+- Read the task book section `## Experience`; for each item write adopted / not adopted (reason).
+- In the receipt section `## 经验系统交付检查` write: adopted / not adopted (reason) / new.
+- For all new experience (project/generic), first write the six fields under `## 本次发现` (触发信号/一句话结论/证据/适用范围/失效条件/复核日期).
+- Generic experience also goes to docs/engineering/experience/GEN-<task-id>.md; **the generic version is a rewrite, not a copy of the project receipt text**; follow the 06-通用经验 entry format; proposal only, do not change docs/kit.
+- If there is nothing new, write "无新增经验/知识/规则".
 ```
 
-- 任务包 `allowed_paths` 要包含 `docs/engineering/experience/**`（可能产生通用经验提案时）。
-- 派单 prompt 还要写清本次检索结论：项目库命中/无命中、通用库命中/无命中。
-- 复核时缺「## 经验系统交付检查」或缺 GEN 文件 → `CHANGES_REQUESTED`；没提醒是主会话漏项，不是子会话的错；没有检索记录同样退回。
+- The task package `allowed_paths` must include `docs/engineering/experience/**` (when a generic experience proposal may be produced).
+- The dispatch prompt must also state this lookup's conclusion: project ledger hit/no-hit, generic library hit/no-hit.
+- At review, a missing `## 经验系统交付检查` or a missing GEN file → `CHANGES_REQUESTED`; failing to remind is the main session's omission, not the sub-session's fault; a missing search record is also sent back.
 
-### 1. 主会话给出经验（派单前）
+### 1. Main session supplies experience (before dispatch)
 
-- 用 `flow_lesson_suggest`（MCP；三源一起查传 `include_kit:true`）或 `flow lesson suggest --role=<角色> --path=<路径> --tag=<标签> --json`（CLI）取操作者 + 项目候选；再加通用库用 CLI `flow lesson suggest ... --include-kit --json`。
-- suggest 只返回 id / conclusion / scope / hit / score（`--include-kit` 时还有 source）；`rule` 取一句话结论、`why` 取适用范围 + 命中原因、`evidence` 从台账对应条目补（补不齐就不要注入，不要编）。
-- 只选 **0—3 条**写进任务包 `experience.candidates`；没选的写 `experience.rejected` + 一句理由；无命中也写清楚，并把检索结论写进 `experience.note`。
-- `flow_brief` 会把 `experience` 渲染成任务书的 `## 经验` 节：先 `### 检索记录`（note），再候选/未采用/本次新增；无 candidates 但有 note 时写“未注入候选”，不会只写“无命中”。
+- Use `flow_lesson_suggest` (MCP; pass `include_kit:true` to query all three sources) or `flow lesson suggest --role=<role> --path=<path> --tag=<tag> --json` (CLI) to get operator + project candidates; add the generic library with CLI `flow lesson suggest ... --include-kit --json`.
+- suggest returns only id / conclusion / scope / hit / score (plus source with `--include-kit`); `rule` takes the one-line conclusion, `why` takes the scope + hit reason, `evidence` is filled from the corresponding ledger entry (if it cannot be completed, do not inject it — never invent).
+- Pick only **0–3 items** for the task package `experience.candidates`; write unselected ones to `experience.rejected` + a one-line reason; write a clear note when there are no hits, and put the lookup conclusion in `experience.note`.
+- `flow_brief` renders `experience` into the task book's `## Experience` section: first `### Search record` (note), then candidates/not adopted/new this time; with no candidates but a note it writes "no candidates injected", not merely "no match".
 
-任务包示例：
+Task package example:
 
 ```json
 "experience": {
-  "note": "操作者库命中 OP-002；项目库无命中；通用库 06-通用经验 命中 LESSON-GEN-001/013。",
+  "note": "Operator ledger hit OP-002; project ledger no match; generic library 06-通用经验 hits LESSON-GEN-001/013.",
   "candidates": [
     {
       "id": "L-002",
       "hit": "role=builder + path=src/commands/gate.ts",
-      "rule": "静默回落等于事故",
-      "why": "两次参数 bug 都源于静默",
+      "rule": "Silent fallback is an incident",
+      "why": "Both parameter bugs came from silence",
       "evidence": "docs/engineering/ledger/经验台账.md#L-002"
     }
   ],
-  "rejected": [{ "id": "L-007", "reason": "误命中：与本任务路径无关" }]
+  "rejected": [{ "id": "L-007", "reason": "Wrong hit: unrelated to this task's paths" }]
 }
 ```
 
-### 2. 子会话采用经验
+### 2. Sub-session adopts experience
 
-- 任务书 `## 经验` 必读；逐条判断“采用 / 不采用”，不能跳过。
-- 回执 `## 经验系统交付检查` 必须写三段：
+- The task book `## Experience` is required reading; decide "adopted / not adopted" for each item; do not skip.
+- The receipt `## 经验系统交付检查` must have three lines:
 
 ```markdown
-- 采用：L-002（用于 ...）；L-005（用于 ...）
-- 未采用：L-007（理由：...）
-- 新增：见 ## 本次发现 第 1 条 / 无新增
+- Adopted: L-002 (used for ...); L-005 (used for ...)
+- Not adopted: L-007 (reason: ...)
+- New: see item 1 under ## 本次发现 / 无新增
 ```
 
-- 采用要有落点：改了哪段、加了哪条测试、避开了哪个坑；不能只写“已阅读”。
+- Adoption must land somewhere: which code changed, which test was added, which pitfall was avoided; do not just write "read".
 
-### 3. 子会话提出经验
+### 3. Sub-session proposes experience
 
-- **所有新经验**：先放回执 `## 本次发现`，六字段齐全：触发信号 / 一句话结论 / 证据 / 适用范围 / 失效条件 / 复核日期。每字段一行、以 `-` 开头（`- 字段：值`，中英文冒号均可，值不能为空）；编号列表、缺字段或空值会让 `lesson add` 收录失败，`check-return` 会提前在 stderr 给 warning。没有新增就写“无新增”。
-- **通用经验**：再另写 `docs/engineering/experience/GEN-<任务ID>.md`。**通用版要重写成技术语言，不能把项目回执那段复制过去**；按启动包 `06-通用经验` 的条目格式；只提案，不改 `docs/kit`。
-  - 删掉：项目/客户/产品/系统名；仓库名、绝对/相对路径；主机、IP、端口；库/表/接口路径；工单号、提交号；业务专有名词和真实数据。
-  - 保留：技术触发条件、做法、适用边界、反例、抽象证据、复核条件。
-  - **标题、一句话结论、六字段、来源指针都要按通用版重写**；来源用 `SRC-xxx` 或“内部项目（已脱敏）”，不在条目里写项目名。
-  - 自检：把 GEN 给另一个项目的人看，他不知道来源项目也能用；做不到就还不算通用经验。
-- 不写“下次注意”；没有证据、没有适用边界、不可复用的，不提议。
-- 没有新增就明确写“无新增经验/知识/规则”，不硬凑。
+- **All new experience**: first put it under the receipt `## 本次发现` with all six fields: 触发信号 / 一句话结论 / 证据 / 适用范围 / 失效条件 / 复核日期. One field per line starting with `-` (`- field: value`; Chinese or English colon both work; values must not be empty); a numbered list, a missing field or an empty value makes `lesson add` fail and `check-return` warns on stderr in advance. When nothing is new, write `无新增`.
+- **Generic experience**: additionally write `docs/engineering/experience/GEN-<task-id>.md`. **The generic version must be rewritten in technical language, not copied from the project receipt**; follow the starter kit `06-通用经验` entry format; proposal only, do not change `docs/kit`.
+  - Remove: project/client/product/system names; repository names, absolute/relative paths; hosts, IPs, ports; database/table/interface paths; ticket numbers, commit numbers; business-specific terms and real data.
+  - Keep: technical trigger conditions, practice, applicable boundaries, counterexamples, abstract evidence, review conditions.
+  - **Title, one-line conclusion, six fields and source pointer must all be rewritten for the generic version**; use `SRC-xxx` or "internal project (sanitized)" as the source; do not name the project in the entry.
+  - Self-check: show the GEN to someone from another project; if they can use it without knowing the source project, it is generic enough; otherwise it is not yet generic experience.
+- Do not write "be careful next time"; do not propose anything without evidence, applicable boundaries or reuse value.
+- When nothing is new, state 无新增经验/知识/规则 explicitly; do not force it.
 
-### 4. 主会话复核并记录
+### 4. Main session reviews and records
 
-- 核对采用/未采用理由是否与实际 diff、测试、证据一致；该用没用 → `CHANGES_REQUESTED`。
-- 先用 `flow lesson add --from=交付-<任务ID>.md` 收录回执候选（默认写操作者库 `OP-xxx`，写入前做脱敏扫描；命中会 exit 1，确认可公开才加 `--allow-unsafe`；重复内容会 exit 1）。单项目经验用 `--to=project` 写项目台账。
-- 跨项目经验留操作者库；项目/操作者候选再看 `docs/engineering/experience/GEN-<任务ID>.md` 是否已脱敏，再 `flow lesson promote --id=OP-xxx|L-xxx --out=通用经验提案-YYYY-MM-DD.md`。
-- **`lesson promote` 的输出会带项目来源/路径，不能直接当 `06-通用经验` 条目**；主会话要另写通用摘要，或对 promote 输出逐句脱敏。项目台账保留项目原版，通用版只留方法。
-- 由启动包 owner 决定是否写进 `06-通用经验`，**项目侧不直接改 `docs/kit`**。
-- 把“采用/拒绝/新增/晋级提案”的决定写进审查记录或回执；向用户汇报。
+- Check whether the adopt/not-adopt reasons match the actual diff, tests and evidence; if something should have been used but was not → `CHANGES_REQUESTED`.
+- First capture receipt candidates with `flow lesson add --from=交付-<task-id>.md` (writes the operator ledger `OP-xxx` by default; a sanitization scan runs before writing; a hit exits 1, add `--allow-unsafe` only when you confirm it is public; duplicate content exits 1). Use `--to=project` for single-project experience, writing the project ledger.
+- Cross-project experience stays in the operator ledger; for project/operator candidates, check whether `docs/engineering/experience/GEN-<task-id>.md` is sanitized, then run `flow lesson promote --id=OP-xxx|L-xxx --out=generic-lesson-proposal-YYYY-MM-DD.md`.
+- **`lesson promote` output carries project sources/paths and cannot be used directly as a `06-通用经验` entry**; the main session must write a separate generic summary, or sanitize the promote output sentence by sentence. The project ledger keeps the project original; the generic version keeps only the method.
+- The starter kit owner decides whether it goes into `06-通用经验`; **the project side never edits `docs/kit` directly**.
+- Write the "adopt/reject/new/promotion proposal" decision into the review record or receipt; report to the user.
 
-### 硬规则
+### Hard rules
 
-- 候选只能来自 `lesson suggest` 或人；主会话不编造经验。
-- 子会话不能静默忽略候选；每条都要有采用或拒绝理由。
-- 没有新增就写“无新增”，不以数量考核。
-- 经验的作用域默认 TASK/MODULE；跨项目/组织级必须走 promote，由人批准。
+- Candidates can only come from `lesson suggest` or a human; the main session does not fabricate experience.
+- A sub-session must not silently ignore a candidate; every item needs an adopt or reject reason.
+- Write `无新增` when nothing is new; do not score by quantity.
+- Experience scope defaults to TASK/MODULE; cross-project/organizational scope must go through promote and be approved by a human.
 
-## 硬规则
+## Hard rules
 
-- 不编造证据、分数、通过结论；拿不到证据就写“未验证 + 补证条件”。
-- 不把“没发现”写成“已排除”。
-- N/A 只用于“能力确实不存在”，要写理由；不要拿 N/A 跳过没做的活。
-- 不改 `docs/kit/**`（启动包只读快照）。
-- 不自动 commit / push；用户明确要求才提交，消息用 `-F` 文件；推送走 `flow push`（gate + 复核包，或 `--now --reason` 留痕），不直接 `git push`。
-- 不把 R1—R6 红线标 N/A 或“未验证=通过”；命中即停工。
-- 没有自动 DAG/调度器：并行任务必须文件不重叠、契约已冻结、同一文件单一写者；否则串行。
-- 写完/失败都留可复核的命令、退出码与关键输出。
+- Do not fabricate evidence, scores or pass conclusions; when evidence is unavailable write `## 未验证` plus the conditions for collecting evidence.
+- Do not write "not found" as "ruled out".
+- Use N/A only when the capability truly does not exist, and give a reason; do not use N/A to skip work that was not done.
+- Do not change `docs/kit/**` (the starter kit is a read-only snapshot).
+- Do not auto commit/push; commit only when the user explicitly asks, using `-F` for the message file; push through `flow push` (gate + review pack, or `--now --reason` with a trail), never `git push` directly.
+- Do not mark R1—R6 red lines N/A or treat "unverified = passed"; a hit stops work.
+- No automatic DAG/scheduler: parallel tasks must have non-overlapping files, frozen contracts and a single writer per file; otherwise serialize.
+- Whether the work succeeds or fails, leave reviewable commands, exit codes and key output.
 
-## 快速例子
+## Quick examples
 
-- “看下这个项目状态” → `flow_doctor {dir}`，再 `flow_auto_status {dir}`。
-- “给 AUDIT-01 出任务书” → `flow_brief {task: ".../AUDIT-01.task.json"}`。派单前先 `flow_lesson_suggest`，把候选写进任务包 `experience`；若 `flow_brief` 返回第二个 warning 块，先看是缺检索记录还是缺 `doc_impact`（任务书正文的 `## 文档影响` 会写“未声明”），补齐再派单。
-- “把这份日志登记成证据” → `flow_evidence_add {from, topic, dir, confirm:false}` → 用户同意 → `confirm:true`。
-- “这条确实不适用” → `flow_audit_mark {id, na, review_by, confirm:false}` → 同意 → confirm。
-- “跑门禁” → 先跑 `node src/cli.ts gate --dry-run --json` 把步骤给用户看（只读预览），同意后再用 bash 跑 `node src/cli.ts gate --json`。
-- “这一批任务复核一下” → `node src/cli.ts review --tasks=ID1,ID2 --json`；逐条看 `selfDecisions`/`reviewItems`/`gate.state`，判断与下一步仍由用户决定。
+- "Check this project's status" → `flow_doctor {dir}`, then `flow_auto_status {dir}`.
+- "Write a task book for AUDIT-01" → `flow_brief {task: ".../AUDIT-01.task.json"}`. Before dispatch run `flow_lesson_suggest` and put candidates into the task package `experience`; if `flow_brief` returns a second warning block, first check whether the search record or `doc_impact` is missing (the task book's `## Document impact` will say "not declared"), complete it, then dispatch.
+- "Register this log as evidence" → `flow_evidence_add {from, topic, dir, confirm:false}` → user agrees → `confirm:true`.
+- "This one really does not apply" → `flow_audit_mark {id, na, review_by, confirm:false}` → agree → confirm.
+- "Run the gate" → first run `node src/cli.ts gate --dry-run --json` and show the steps to the user (read-only preview); after consent, run `node src/cli.ts gate --json` in bash.
+- "Review this batch of tasks" → `node src/cli.ts review --tasks=ID1,ID2 --json`; inspect `selfDecisions`/`reviewItems`/`gate.state` one by one; judgement and next steps still belong to the user.

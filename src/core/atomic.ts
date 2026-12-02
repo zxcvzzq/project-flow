@@ -1,24 +1,25 @@
 /**
- * 原子写辅助：先写目标同目录的临时文件，再 rename 覆盖目标。
+ * Atomic-write helper: write a temp file beside the target, then rename over it.
  *
- * 目的：进程在写盘中途失败时，目标文件要么保持旧内容、要么是新内容，不会留下半截。
- * 只做 IO，不做业务判断——调用方仍负责“存在则拒绝 / --force”等规则。
+ * Goal: if the process dies mid-write, the target keeps either the old content or
+ * the new content, never a partial file. This does IO only, no policy -- callers
+ * still own rules such as "refuse if present / --force".
  *
- * - 临时文件名：`<basename>.tmp-<pid>-<随机>`，与目标同目录（保证 rename 不跨设备）；
- * - `force` 默认 false：目标已存在时抛 EEXIST，不覆盖；true 才允许替换；
- * - 任一步失败：best effort 删除临时文件，并把原始错误抛给调用方。
+ * - temp name: `<basename>.tmp-<pid>-<random>`, in the target directory (so rename never crosses devices);
+ * - `force` defaults to false: an existing target raises EEXIST instead of being overwritten; true allows replacement;
+ * - any failure: best-effort remove the temp file and rethrow the original error to the caller.
  */
 
 import { existsSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
 export interface WriteFileAtomicOptions {
-  /** 允许替换已存在的目标文件；默认 false（已存在则抛 EEXIST）。 */
+  /** Allow replacing an existing target file; default false (an existing target raises EEXIST). */
   force?: boolean;
 }
 
 function existsError(path: string): NodeJS.ErrnoException {
-  const error: NodeJS.ErrnoException = new Error(`目标已存在，未覆盖：${path}`);
+  const error: NodeJS.ErrnoException = new Error(`Target already exists; not overwritten: ${path}`);
   error.code = 'EEXIST';
   error.path = path;
   return error;
@@ -44,7 +45,7 @@ export function writeFileAtomic(
     try {
       rmSync(tempPath, { force: true });
     } catch {
-      // 清理是 best effort：保留原始错误更有信息量。
+      // Cleanup is best effort: preserving the original error is more informative.
     }
     throw error;
   }

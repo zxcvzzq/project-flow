@@ -1,9 +1,9 @@
 /**
- * `review` 命令层：读任务包与交付记录、聚合闸门事实，渲染「变更批次复核包」。
+ * `review` command layer: read task packages and delivery receipts, aggregate gate facts, render the change batch review pack.
  *
- * 退出码由 CLI 映射：0 生成成功 / 2 任务包或回执缺失/坏、git 读取失败、`--out` 冲突。
- * 只读输入；只有 `--out` 会写一个文件（已存在需 `--force`）。
- * 不编造判断、不写当前时间：`as_of` 取当前 git HEAD（不是 git 仓库写 `unknown`）。
+ * The CLI maps exit codes: 0 rendered / 2 missing or bad task package or receipt, git read failure, `--out` conflict.
+ * Inputs are read-only; only `--out` writes a file (an existing file needs `--force`).
+ * No invented judgement and no wall-clock time: `as_of` is the current git HEAD (`unknown` outside a git repository).
  */
 
 import { spawnSync } from 'node:child_process';
@@ -19,7 +19,7 @@ import { buildReviewTaskFact, renderReviewMarkdown } from '../core/review.ts';
 import type { ReviewGateFact, ReviewPack, ReviewTaskFact } from '../core/review.ts';
 import { RUN_LOG_RELATIVE } from '../core/run-log.ts';
 
-/** 任务 ID 只允许文件名安全字符：挡住 `../` 等路径穿越。 */
+/** Task ids allow only filename-safe characters, blocking traversal such as `../`. */
 const TASK_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 const TASKS_RELATIVE = join('docs', 'engineering', 'tasks');
@@ -37,26 +37,26 @@ export class ReviewInputError extends Error {
 }
 
 export interface ReviewOptions {
-  /** `--tasks` 拆分后的任务 ID（已去重、已校验）。 */
+  /** `--tasks` split into task ids (deduplicated and validated). */
   taskIds: readonly string[];
-  /** `--dir`；默认当前目录。 */
+  /** `--dir`; defaults to the current directory. */
   dir?: string;
-  /** `--out`；给出时写文件，否则只返回 Markdown。 */
+  /** `--out`; write a file when given, otherwise return Markdown only. */
   outPath?: string;
-  /** `--force`：允许覆盖已存在的 `--out`。 */
+  /** `--force`: allow overwriting an existing `--out`. */
   force: boolean;
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for relative paths; the CLI passes the current directory. */
   cwd: string;
 }
 
 export interface ReviewResult {
   pack: ReviewPack;
   markdown: string;
-  /** 仅 `--out` 成功写入时存在，绝对路径。 */
+  /** Absolute path, present only after `--out` wrote successfully. */
   outPath?: string;
 }
 
-/** 拆分并校验 `--tasks`；非法 ID 返回原串，由 CLI 转成用法错误。 */
+/** Split and validate `--tasks`; an invalid id returns the raw string so the CLI turns it into a usage error. */
 export function parseTaskIds(raw: string): { ids: string[]; invalid?: string } {
   const ids: string[] = [];
   for (const part of raw.split(',')) {
@@ -77,15 +77,15 @@ function resolveProjectDir(cwd: string, dir: string | undefined): string {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new ReviewInputError(
-        '项目目录不存在。',
-        '用 --dir 指向存在的项目目录；相对路径按当前目录解析。',
+        'Project directory does not exist.',
+        'Point --dir at an existing project directory; relative paths resolve from the current directory.',
         absolute,
       );
     }
-    throw new ReviewInputError('无法读取项目目录。', '确认目录权限后重试。', absolute);
+    throw new ReviewInputError('cannot read the project directory.', 'Check directory permissions and retry.', absolute);
   }
   if (!stats.isDirectory()) {
-    throw new ReviewInputError('项目路径不是目录。', '--dir 指向项目目录，不是文件。', absolute);
+    throw new ReviewInputError('Project path is not a directory.', 'Point --dir at a project directory, not a file.', absolute);
   }
   return absolute;
 }
@@ -98,23 +98,23 @@ function readTextFile(absolutePath: string, label: string): string {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new ReviewInputError(
-        `${label}不存在。`,
-        '确认 docs/engineering/tasks 下的文件名与任务 ID 一致后重试。',
+        `${label} not found.`,
+        'Check that files under docs/engineering/tasks match their task ids, then retry.',
         absolutePath,
       );
     }
-    throw new ReviewInputError(`无法读取${label}。`, '确认文件权限后重试。', absolutePath);
+    throw new ReviewInputError(`cannot read ${label}.`, 'Check file permissions and retry.', absolutePath);
   }
   if (!stats.isFile()) {
-    throw new ReviewInputError(`${label}不是普通文件。`, '把路径指向文件而不是目录。', absolutePath);
+    throw new ReviewInputError(`${label} is not a regular file.`, 'Point the path at a file, not a directory.', absolutePath);
   }
   try {
     return readFileSync(absolutePath, 'utf8');
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new ReviewInputError(
-      `读取${label}失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认文件可读后重试。',
+      `failed to read ${label}${code === undefined ? '' : ` (${code})`}.`,
+      'Check the file is readable and retry.',
       absolutePath,
     );
   }
@@ -125,21 +125,21 @@ interface TaskFileFact {
 }
 
 function readTaskFile(absolutePath: string, id: string): TaskFileFact {
-  const text = readTextFile(absolutePath, `任务包（${id}）`);
+  const text = readTextFile(absolutePath, `task package (${id})`);
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
     throw new ReviewInputError(
-      `任务包不是合法 JSON（${id}）。`,
-      '按任务包顶层扁平模型修正该文件后重试。',
+      `Task package is not valid JSON (${id}).`,
+      'Fix the file to follow the flat top-level task package model, then retry.',
       absolutePath,
     );
   }
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new ReviewInputError(
-      `任务包不是 JSON 对象（${id}）。`,
-      '按任务包顶层扁平模型修正该文件后重试。',
+      `Task package is not a JSON object (${id}).`,
+      'Fix the file to follow the flat top-level task package model, then retry.',
       absolutePath,
     );
   }
@@ -166,8 +166,8 @@ function gitOutput(dir: string, args: readonly string[]): string | undefined {
 }
 
 /**
- * 当前代码状态：HEAD + 工作区哈希（与 gate/handoff 同口径：排除报告自身与运行台账）。
- * 非 git 仓库或读取失败返回 undefined → `as_of=unknown`，不猜测。
+ * Current code state: HEAD plus a worktree hash (same basis as gate/handoff: the report itself and the run ledger excluded).
+ * Outside a git repository or on read failure returns undefined -> `as_of=unknown`; nothing is guessed.
  */
 function readGitState(dir: string, reportPath: string): GitState | undefined {
   const head = gitOutput(dir, ['rev-parse', 'HEAD'])?.trim();
@@ -182,7 +182,7 @@ function readGitState(dir: string, reportPath: string): GitState | undefined {
   return { head, worktreeHash: snapshot.hash };
 }
 
-/** 聚合闸门事实；缺报告/坏报告只记 unknown，不让复核包失败。 */
+/** Aggregate gate facts; a missing or broken report records unknown and never fails the pack. */
 function readGateFact(dir: string, current: GitState | undefined): ReviewGateFact {
   const reportPath = join(dir, DEFAULT_GATE_REPORT_RELATIVE);
   let text: string;
@@ -211,19 +211,19 @@ function writeReviewFile(cwd: string, outPath: string, markdown: string, force: 
     try {
       stats = statSync(absolute);
     } catch {
-      throw new ReviewInputError('无法检查输出路径。', '确认 --out 及上级目录可读后重试。', absolute);
+      throw new ReviewInputError('cannot inspect the output path.', 'Check that --out and its parent directory are readable, then retry.', absolute);
     }
     if (stats.isDirectory()) {
       throw new ReviewInputError(
-        '输出路径是目录，不是文件。',
-        '--out 指向文件路径（含文件名）。',
+        'Output path is a directory, not a file.',
+        'Point --out at a file path (including the file name).',
         absolute,
       );
     }
     if (!force) {
       throw new ReviewInputError(
-        '输出文件已存在。',
-        '加 --force 覆盖，或换一个 --out 路径。',
+        'Output file already exists.',
+        'Add --force to overwrite, or choose another --out path.',
         absolute,
       );
     }
@@ -234,27 +234,27 @@ function writeReviewFile(cwd: string, outPath: string, markdown: string, force: 
   try {
     parentStats = statSync(parent);
   } catch {
-    throw new ReviewInputError('输出目录不存在。', '先创建输出目录，或换一个 --out 路径。', absolute);
+    throw new ReviewInputError('Output directory does not exist.', 'Create the output directory first, or choose another --out path.', absolute);
   }
   if (!parentStats.isDirectory()) {
-    throw new ReviewInputError('输出目录不是目录。', '换一个 --out 路径。', absolute);
+    throw new ReviewInputError('Output parent path is not a directory.', 'Choose another --out path.', absolute);
   }
 
   try {
-    // 不带 --force 时用 'wx'：检查后被并行创建也不静默覆盖。
+    // Without --force use 'wx' so a concurrent create after the check cannot be silently overwritten.
     writeFileSync(absolute, markdown, { encoding: 'utf8', flag: force ? 'w' : 'wx' });
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'EEXIST') {
       throw new ReviewInputError(
-        '输出文件已存在。',
-        '加 --force 覆盖，或换一个 --out 路径。',
+        'Output file already exists.',
+        'Add --force to overwrite, or choose another --out path.',
         absolute,
       );
     }
     throw new ReviewInputError(
-      `写入复核包失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认输出路径可写后重试；本次未修改已有文件。',
+      `failed to write the review pack${code === undefined ? '' : ` (${code})`}.`,
+      'Check the output path is writable and retry; existing files were not modified.',
       absolute,
     );
   }
@@ -262,9 +262,9 @@ function writeReviewFile(cwd: string, outPath: string, markdown: string, force: 
 }
 
 /**
- * 生成复核包：逐任务读任务包 + 回执，聚合当前 gate 事实。
+ * Render the review pack: read each task package plus receipt, aggregate current gate facts.
  *
- * 缺任务包/回执、坏 JSON/front matter → ReviewInputError（退出码 2）并点名路径。
+ * Missing task package/receipt or bad JSON/front matter -> ReviewInputError (exit code 2) naming the path.
  */
 export function generateReview(options: ReviewOptions): ReviewResult {
   const dir = resolveProjectDir(options.cwd, options.dir);
@@ -276,14 +276,14 @@ export function generateReview(options: ReviewOptions): ReviewResult {
     const receiptAbsolute = join(tasksDir, `交付-${id}.md`);
 
     const taskFact = readTaskFile(taskAbsolute, id);
-    const receiptText = readTextFile(receiptAbsolute, `交付记录（${id}）`);
+    const receiptText = readTextFile(receiptAbsolute, `delivery receipt (${id})`);
     let receipt: Receipt;
     try {
       receipt = parseReceipt(receiptText);
     } catch (error) {
       if (error instanceof FrontMatterError) {
         throw new ReviewInputError(
-          `交付记录 front matter 无法解析（${id}）：${error.message}`,
+          `cannot parse delivery receipt front matter (${id}): ${error.message}`,
           error.hint,
           receiptAbsolute,
         );

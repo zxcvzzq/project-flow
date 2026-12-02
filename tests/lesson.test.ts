@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
 const FIXTURES = join(ROOT, 'tests/fixtures/lesson');
-/** 每个测试文件用独立 FLOW_HOME，避免读写开发机真实 ~/.project-flow。 */
+/** Each test file uses its own FLOW_HOME so the real ~/.project-flow is never touched. */
 const TEST_HOME = join(mkdtempSync(join(tmpdir(), 'flow-lesson-home-')), 'home');
 const NORMAL = join(FIXTURES, 'receipt-normal.md');
 const NORMAL_COPY = join(FIXTURES, 'receipt-normal-copy.md');
@@ -74,7 +74,7 @@ function readText(path: string): string {
   return readFileSync(path, 'utf8');
 }
 
-function copyLedger(fixture: string, name = '台账.md'): { dir: string; path: string } {
+function copyLedger(fixture: string, name = 'ledger.md'): { dir: string; path: string } {
   const dir = tempDir();
   const path = join(dir, name);
   copyFileSync(fixture, path);
@@ -86,79 +86,94 @@ function stackLines(text: string): string[] {
 }
 
 function assertNoStack(result: RunResult): void {
-  assert.deepEqual(stackLines(result.stderr), [], 'stderr 不应出现堆栈');
+  assert.deepEqual(stackLines(result.stderr), [], 'stderr must not contain a stack trace');
 }
 
-test('G1 正常收录：退出 0，写入默认台账 L-001 与六字段', () => {
+test('G1 normal capture: exit 0, writes default ledger entry L-001 with six fields', () => {
   const dir = tempDir();
   const result = lesson(['add', '--to=project', `--from=${NORMAL}`, `--dir=${dir}`]);
 
   assert.equal(result.status, 0);
   assert.equal(result.stderr, '');
-  assert.match(result.stdout, /已收录 L-001：非法参数必须显式失败，不能回落默认值/);
+  assert.match(result.stdout, /Recorded L-001: 非法参数必须显式失败，不能回落默认值/);
 
   const ledger = readText(ledgerIn(dir));
   for (const expected of [
-    '# 项目经验台账',
-    '> 本文件由 `flow lesson add` 追加；每条状态默认 CANDIDATE，晋级后由人改状态。',
+    '# Project lesson ledger',
+    '> Appended by `flow lesson add`; every entry starts as CANDIDATE and a human changes the status on promotion.',
     '## L-001 · 非法参数必须显式失败，不能回落默认值',
-    '- 状态：CANDIDATE',
-    `- 来源：${NORMAL} @ f807d5d`,
-    '- 收录日期：2026-10-24',
-    '- 触发信号：改 CLI 参数解析',
-    '- 一句话结论：非法参数必须显式失败，不能回落默认值',
-    '- 证据：DESIGN §10.1；tests/cli.test.ts',
-    '- 适用范围：所有 CLI 命令',
-    '- 失效条件：参数解析换成库且库自身抛错',
-    '- 复核日期：2026-10-24',
+    '- status: CANDIDATE',
+    `- source: ${NORMAL} @ f807d5d`,
+    '- recorded: 2026-10-24',
+    '- trigger: 改 CLI 参数解析',
+    '- conclusion: 非法参数必须显式失败，不能回落默认值',
+    '- evidence: DESIGN §10.1；tests/cli.test.ts',
+    '- scope: 所有 CLI 命令',
+    '- invalidation: 参数解析换成库且库自身抛错',
+    '- review: 2026-10-24',
   ]) {
-    assert.ok(ledger.includes(`${expected}\n`), `台账缺少：${expected}`);
+    assert.ok(ledger.includes(`${expected}\n`), `ledger is missing: ${expected}`);
   }
-  assert.match(ledger, /^- 内容哈希：[0-9a-f]{12}$/m);
+  assert.match(ledger, /^- content hash: [0-9a-f]{12}$/m);
 });
 
-test('G2 缺 ## 本次发现：退出 1 并点名缺节，台账不创建', () => {
+test('G2 missing findings section: exit 1 naming the missing section, no ledger created', () => {
   const dir = tempDir();
   const result = lesson(['add', '--to=project', `--from=${NO_SECTION}`, `--dir=${dir}`]);
 
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /交付记录缺 ## 本次发现/);
+  assert.match(result.stderr, /Receipt is missing the "## 本次发现"/);
   assert.equal(existsSync(ledgerIn(dir)), false);
   assert.equal(existsSync(join(dir, 'docs')), false);
 });
 
-test('G3 内容为无/无新增：退出 0、不写台账、不建目录', () => {
+test('G3 content is a Chinese no-op (bare/suffixed forms): exit 0, no ledger and no directory', () => {
   for (const fixture of [NONE, NONE_VARIANT, NONE_SLASH]) {
     const dir = tempDir();
     const result = lesson(['add', '--to=project', `--from=${fixture}`, `--dir=${dir}`]);
 
-    assert.equal(result.status, 0, `${fixture} 应退出 0`);
-    assert.match(result.stdout, /无新增，不收录/);
+    assert.equal(result.status, 0, `${fixture} should exit 0`);
+    assert.match(result.stdout, /No new entries; nothing recorded./);
     assert.equal(existsSync(ledgerIn(dir)), false);
     assert.equal(existsSync(join(dir, 'docs')), false);
   }
 });
 
-test('G4 缺字段/空值：退出 1，逐个列出缺哪个', () => {
+test('G3b English none/no new/no additions are not no-op placeholders: exit 1, no ledger', () => {
+  for (const content of ['none', 'no new', 'no additions']) {
+    const dir = tempDir();
+    const path = join(dir, 'receipt.md');
+    const text = readText(NONE).replace(/## 本次发现\n\n无\n?$/, `## 本次发现\n\n${content}\n`);
+    assert.ok(text.includes(content), 'fixture rewrite failed');
+    writeFileSync(path, text, 'utf8');
+
+    const result = lesson(['add', '--to=project', `--from=${path}`, `--dir=${dir}`]);
+    assert.equal(result.status, 1, `${content}: ${result.stdout}${result.stderr}`);
+    assert.match(result.stderr, /## 本次发现 is missing fields/);
+    assert.equal(existsSync(ledgerIn(dir)), false);
+  }
+});
+
+test('G4 missing fields/empty values: exit 1 listing each missing field', () => {
   const dir = tempDir();
   const missing = lesson(['add', '--to=project', `--from=${MISSING_FIELDS}`, `--dir=${dir}`]);
 
   assert.equal(missing.status, 1);
-  assert.match(missing.stderr, /本次发现缺字段/);
-  for (const field of ['证据', '适用范围', '失效条件', '复核日期']) {
+  assert.match(missing.stderr, /## 本次发现 is missing fields/);
+  for (const field of ['evidence', 'scope', 'invalidation', 'review date']) {
     assert.match(missing.stderr, new RegExp(field));
   }
-  assert.doesNotMatch(missing.stderr, /缺字段：.*(触发信号|一句话结论)/);
+  assert.doesNotMatch(missing.stderr, /missing fields:.*(trigger|conclusion)/);
   assert.equal(existsSync(ledgerIn(dir)), false);
 
   const emptyDir = tempDir();
   const empty = lesson(['add', '--to=project', `--from=${EMPTY_FIELD}`, `--dir=${emptyDir}`]);
   assert.equal(empty.status, 1);
-  assert.match(empty.stderr, /缺字段：证据/);
+  assert.match(empty.stderr, /missing fields: evidence/);
   assert.equal(existsSync(ledgerIn(emptyDir)), false);
 });
 
-test('G5 重复收录：第二次退出 1「已收录」，台账逐字不变', () => {
+test('G5 duplicate capture: second run exits 1 with "already recorded", ledger byte-identical', () => {
   const dir = tempDir();
   const first = lesson(['add', '--to=project', `--from=${NORMAL}`, `--dir=${dir}`]);
   assert.equal(first.status, 0);
@@ -166,36 +181,36 @@ test('G5 重复收录：第二次退出 1「已收录」，台账逐字不变', 
 
   const second = lesson(['add', '--to=project', `--from=${NORMAL}`, `--dir=${dir}`]);
   assert.equal(second.status, 1);
-  assert.match(second.stderr, /已收录/);
+  assert.match(second.stderr, /Already recorded/);
   assert.equal(readText(ledgerIn(dir)), before);
 
-  // 同一内容哈希、不同回执路径/日期，也必须判重。
+  // The same content hash from a different receipt path/date must also be rejected.
   const copy = lesson(['add', '--to=project', `--from=${NORMAL_COPY}`, `--dir=${dir}`]);
   assert.equal(copy.status, 1);
-  assert.match(copy.stderr, /已收录/);
+  assert.match(copy.stderr, /Already recorded/);
   assert.equal(readText(ledgerIn(dir)), before);
 });
 
-test('连续收录：L-001/L-002 递增，头部只出现一次，两条哈希都在', () => {
+test('consecutive captures: L-001/L-002 increment, header appears once, both hashes present', () => {
   const dir = tempDir();
   assert.equal(lesson(['add', '--to=project', `--from=${NORMAL}`, `--dir=${dir}`]).status, 0);
   const second = lesson(['add', '--to=project', `--from=${STAR_BULLETS}`, `--dir=${dir}`]);
 
   assert.equal(second.status, 0);
-  assert.match(second.stdout, /已收录 L-002：/);
+  assert.match(second.stdout, /Recorded L-002:/);
   const ledger = readText(ledgerIn(dir));
-  assert.equal((ledger.match(/^# 项目经验台账$/gm) ?? []).length, 1);
+  assert.equal((ledger.match(/^# Project lesson ledger$/gm) ?? []).length, 1);
   assert.ok(ledger.includes('## L-001 · 非法参数必须显式失败，不能回落默认值'));
   assert.ok(ledger.includes('## L-002 · 中文宽度必须按显示宽度算，不按字符数'));
-  assert.equal((ledger.match(/^- 内容哈希：/gm) ?? []).length, 2);
+  assert.equal((ledger.match(/^- content hash:/gm) ?? []).length, 2);
 });
 
-test('G6 ID 递增：已有 L-003 时新条目为 L-004，旧条目保留', () => {
+test('G6 ID increment: with L-003 present the new entry is L-004 and old entries survive', () => {
   const { path } = copyLedger(LEDGER_THREE);
   const result = lesson(['add', '--to=project', `--from=${NORMAL}`, `--ledger=${path}`]);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /已收录 L-004：/);
+  assert.match(result.stdout, /Recorded L-004:/);
   const ledger = readText(path);
   assert.ok(ledger.includes('## L-001 · 结论一'));
   assert.ok(ledger.includes('## L-003 · 结论三'));
@@ -203,7 +218,7 @@ test('G6 ID 递增：已有 L-003 时新条目为 L-004，旧条目保留', () =
   assert.ok(ledger.indexOf('## L-003') < ledger.indexOf('## L-004'));
 });
 
-test('G7 list / --json：按 ID 升序，字段与格式正确', () => {
+test('G7 list / --json: ascending by ID with correct fields and format', () => {
   const { path } = copyLedger(LEDGER_TWO);
   const human = lesson(['list', `--ledger=${path}`]);
 
@@ -215,7 +230,7 @@ test('G7 list / --json：按 ID 升序，字段与格式正确', () => {
 
   const json = lesson(['list', `--ledger=${path}`, '--json']);
   assert.equal(json.status, 0);
-  assert.equal(json.stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一行');
+  assert.equal(json.stdout.trim().split('\n').length, 1, '--json stdout must be a single line');
   assert.deepEqual(JSON.parse(json.stdout), {
     schemaVersion: 1,
     entries: [
@@ -242,7 +257,7 @@ test('G7 list / --json：按 ID 升序，字段与格式正确', () => {
     truncated: false,
   });
 
-  // 默认台账：--dir 下的 docs/engineering/ledger/经验台账.md
+  // Default ledger: the project lesson ledger under --dir
   const dir = tempDir();
   assert.equal(lesson(['add', '--to=project', `--from=${NORMAL}`, `--dir=${dir}`]).status, 0);
   const viaDir = lesson(['list', `--dir=${dir}`]);
@@ -252,7 +267,7 @@ test('G7 list / --json：按 ID 升序，字段与格式正确', () => {
   ]);
 });
 
-test('F14 list --json 缺台账：输出空 entries（一行）退出 0，不输出人类文案', () => {
+test('F14 list --json without a ledger: empty entries (one line), exit 0, no human text', () => {
   const dir = tempDir();
   const result = lesson(['list', `--dir=${dir}`, '--json']);
 
@@ -260,16 +275,16 @@ test('F14 list --json 缺台账：输出空 entries（一行）退出 0，不输
   assert.equal(result.stderr, '');
   assert.deepEqual(JSON.parse(result.stdout), { schemaVersion: 1, entries: [], total: 0, truncated: false });
   assert.equal(result.stdout.trim().split('\n').length, 1);
-  // 人类可读模式保持原提示。
+  // Human-readable mode keeps its original hint.
   const human = lesson(['list', `--dir=${dir}`]);
   assert.equal(human.status, 0);
   assert.equal(
     human.stdout.trim(),
-    `台账为空（操作者库 ${join(TEST_HOME, 'experience/ledger.md')} 不存在；项目台账 ${ledgerIn(dir)} 不存在）`,
+    `Ledger is empty (operator ledger ${join(TEST_HOME, 'experience/ledger.md')} does not exist; project ledger ${ledgerIn(dir)} does not exist)`,
   );
 });
 
-test('G8 promote：生成提案含六字段与 E1/GLOBAL/PROPOSED，不写台账', () => {
+test('G8 promote: proposal has six fields plus E1/GLOBAL/PROPOSED and never writes the ledger', () => {
   const { path } = copyLedger(LEDGER_TWO);
   const before = readText(path);
   const result = lesson(['promote', '--id=L-001', `--ledger=${path}`]);
@@ -277,34 +292,34 @@ test('G8 promote：生成提案含六字段与 E1/GLOBAL/PROPOSED，不写台账
   assert.equal(result.status, 0);
   assert.equal(result.stderr, '');
   for (const expected of [
-    '# 启动包改进提案：结论一',
-    '## 候选条目',
-    '- ID：L-001',
-    '- 成熟度：E1_EVIDENCED',
-    '- 作用域：GLOBAL',
-    '- 状态：PROPOSED',
-    '- 来源：docs/engineering/tasks/交付-A.md @ f807d5d',
-    '- 触发信号：触发一',
-    '- 一句话结论：结论一',
-    '- 证据：证据一；DESIGN §9',
-    '- 适用范围：范围一',
-    '- 失效条件：失效一',
-    '- 复核日期：2026-10-20',
-    '## 边界',
-    '单项目证据',
-    '未跨项目验证',
-    '需评审',
+    '# Starter-kit improvement proposal: 结论一',
+    '## Candidate entry',
+    '- ID: L-001',
+    '- Maturity: E1_EVIDENCED',
+    '- Scope: GLOBAL',
+    '- Status: PROPOSED',
+    '- Source: docs/engineering/tasks/交付-A.md @ f807d5d',
+    '- Trigger: 触发一',
+    '- Conclusion: 结论一',
+    '- Evidence: 证据一；DESIGN §9',
+    '- Applies to: 范围一',
+    '- Invalidation: 失效一',
+    '- Review: 2026-10-20',
+    '## Boundary',
+    'Single-project evidence',
+    'Not cross-project verified',
+    'Needs review',
   ]) {
-    assert.ok(result.stdout.includes(expected), `提案缺少：${expected}`);
+    assert.ok(result.stdout.includes(expected), `proposal is missing: ${expected}`);
   }
-  assert.equal(readText(path), before, 'promote 不得修改台账');
+  assert.equal(readText(path), before, 'promote must not modify the ledger');
 
   const again = lesson(['promote', '--id=L-001', `--ledger=${path}`]);
   assert.equal(again.status, 0);
-  assert.equal(again.stdout, result.stdout, '同输入两次输出必须逐字一致');
+  assert.equal(again.stdout, result.stdout, 'the same input must produce byte-identical output');
 });
 
-test('G9 promote --id 不存在：退出 1，stdout 为空', () => {
+test('G9 promote unknown --id: exit 1, empty stdout', () => {
   const { path } = copyLedger(LEDGER_TWO);
   const before = readText(path);
   const result = lesson(['promote', '--id=L-009', `--ledger=${path}`]);
@@ -315,16 +330,16 @@ test('G9 promote --id 不存在：退出 1，stdout 为空', () => {
   assert.equal(readText(path), before);
 });
 
-test('G10 --out 已存在且无 --force：退出 2，原文件不变；--force 覆盖', () => {
+test('G10 --out exists without --force: exit 2 and original intact; --force overwrites', () => {
   const { dir, path } = copyLedger(LEDGER_TWO);
   const out = join(dir, '提案.md');
-  writeFileSync(out, '原文件\n', 'utf8');
+  writeFileSync(out, 'original\n', 'utf8');
 
   const blocked = lesson(['promote', '--id=L-001', `--ledger=${path}`, `--out=${out}`]);
   assert.equal(blocked.status, 2);
-  assert.match(blocked.stderr, /已存在/);
+  assert.match(blocked.stderr, /Output file already exists/);
   assert.equal(blocked.stdout, '');
-  assert.equal(readText(out), '原文件\n');
+  assert.equal(readText(out), 'original\n');
 
   const forced = lesson([
     'promote',
@@ -334,8 +349,8 @@ test('G10 --out 已存在且无 --force：退出 2，原文件不变；--force �
     '--force',
   ]);
   assert.equal(forced.status, 0);
-  assert.match(forced.stdout, /已写入/);
-  assert.match(readText(out), /^# 启动包改进提案：结论一/);
+  assert.match(forced.stdout, /Wrote /);
+  assert.match(readText(out), /^# Starter-kit improvement proposal: 结论一/);
 
   const noParent = lesson([
     'promote',
@@ -344,10 +359,10 @@ test('G10 --out 已存在且无 --force：退出 2，原文件不变；--force �
     `--out=${join(dir, 'missing-dir', '提案.md')}`,
   ]);
   assert.equal(noParent.status, 2);
-  assert.match(noParent.stderr, /输出目录不存在/);
+  assert.match(noParent.stderr, /Output directory does not exist/);
 });
 
-test('G11 非法参数/坏台账：退出 2，无堆栈', () => {
+test('G11 bad arguments/corrupt ledger: exit 2, no stack trace', () => {
   const dir = tempDir();
   const badLedger = join(dir, 'ledger-as-dir');
   mkdirSync(badLedger);
@@ -366,10 +381,10 @@ test('G11 非法参数/坏台账：退出 2，无堆栈', () => {
   ];
   for (const args of badCases) {
     const result = lesson(args);
-    assert.equal(result.status, 2, `参数 ${JSON.stringify(args)} 应退出 2`);
+    assert.equal(result.status, 2, `args ${JSON.stringify(args)} should exit 2`);
     if (args.includes('--json')) {
-      // JSON 模式：错误只走 stdout 信封，stderr 必须为空。
-      assert.equal(result.stderr, '', `参数 ${JSON.stringify(args)} 的 stderr 应为空`);
+      // JSON mode: errors go only through the stdout envelope, so stderr must be empty.
+      assert.equal(result.stderr, '', `stderr should be empty for args ${JSON.stringify(args)}`);
       const envelope = JSON.parse(result.stdout) as {
         schemaVersion: number;
         ok: boolean;
@@ -379,7 +394,7 @@ test('G11 非法参数/坏台账：退出 2，无堆栈', () => {
       assert.equal(envelope.ok, false);
       assert.equal(envelope.error.code, 'usage');
     } else {
-      assert.notEqual(result.stderr, '', `参数 ${JSON.stringify(args)} 应给出错误说明`);
+      assert.notEqual(result.stderr, '', `args ${JSON.stringify(args)} should explain the error`);
     }
     assertNoStack(result);
   }
@@ -388,7 +403,7 @@ test('G11 非法参数/坏台账：退出 2，无堆栈', () => {
   assert.equal(promoteForceNoOut.status, 2);
   assertNoStack(promoteForceNoOut);
 
-  // 写台账失败（台账父路径是文件）：退出 2，且不留半条。
+  // Ledger write failure (the ledger parent is a file): exit 2 and no partial entry.
   const fileAsDir = join(dir, 'not-a-dir');
   writeFileSync(fileAsDir, 'x', 'utf8');
   const writeFail = lesson([
@@ -402,12 +417,12 @@ test('G11 非法参数/坏台账：退出 2，无堆栈', () => {
   assert.equal(existsSync(join(fileAsDir, '台账.md')), false);
 });
 
-test('读取错误：回执不存在/不是文件 → 退出 2；无 front matter → 退出 2', () => {
+test('read errors: missing receipt/not a file -> exit 2; no front matter -> exit 2', () => {
   const dir = tempDir();
 
   const missing = lesson(['add', '--to=project', `--from=${join(dir, '不存在.md')}`, `--dir=${dir}`]);
   assert.equal(missing.status, 2);
-  assert.match(missing.stderr, /不存在/);
+  assert.match(missing.stderr, /Delivery record not found/);
   assert.equal(missing.stdout, '');
 
   const dirAsReceipt = lesson(['add', '--to=project', `--from=${dir}`, `--dir=${dir}`]);
@@ -421,7 +436,7 @@ test('读取错误：回执不存在/不是文件 → 退出 2；无 front matte
   assert.equal(existsSync(ledgerIn(dir)), false);
 });
 
-test('缺 last_verified：退出 1，不落盘', () => {
+test('missing last_verified: exit 1, nothing written', () => {
   const dir = tempDir();
   const result = lesson(['add', '--to=project', `--from=${NO_LAST_VERIFIED}`, `--dir=${dir}`]);
 
@@ -430,25 +445,25 @@ test('缺 last_verified：退出 1，不落盘', () => {
   assert.equal(existsSync(ledgerIn(dir)), false);
 });
 
-test('行首 * 与缩进：字段仍能解析，收录日期取回执 last_verified', () => {
+test('leading * and indentation: fields still parse and the date comes from receipt last_verified', () => {
   const dir = tempDir();
   const result = lesson(['add', '--to=project', `--from=${STAR_BULLETS}`, `--dir=${dir}`]);
 
   assert.equal(result.status, 0);
   const ledger = readText(ledgerIn(dir));
-  assert.ok(ledger.includes('- 触发信号：表格列宽计算'));
-  assert.ok(ledger.includes('- 一句话结论：中文宽度必须按显示宽度算，不按字符数'));
-  assert.ok(ledger.includes('- 收录日期：2026-10-21'));
-  assert.ok(ledger.includes(`- 来源：${STAR_BULLETS} @ abc1234`));
+  assert.ok(ledger.includes('- trigger: 表格列宽计算'));
+  assert.ok(ledger.includes('- conclusion: 中文宽度必须按显示宽度算，不按字符数'));
+  assert.ok(ledger.includes('- recorded: 2026-10-21'));
+  assert.ok(ledger.includes(`- source: ${STAR_BULLETS} @ abc1234`));
 });
 
-test('台账不存在：list 退出 0 并说明；promote 退出 1', () => {
+test('missing ledger: list exits 0 with a message; promote exits 1', () => {
   const dir = tempDir();
   const listed = lesson(['list', `--dir=${dir}`]);
   assert.equal(listed.status, 0);
   assert.equal(
     listed.stdout.trim(),
-    `台账为空（操作者库 ${join(TEST_HOME, 'experience/ledger.md')} 不存在；项目台账 ${ledgerIn(dir)} 不存在）`,
+    `Ledger is empty (operator ledger ${join(TEST_HOME, 'experience/ledger.md')} does not exist; project ledger ${ledgerIn(dir)} does not exist)`,
   );
 
   const promoted = lesson(['promote', '--id=L-001', `--dir=${dir}`]);
@@ -456,7 +471,7 @@ test('台账不存在：list 退出 0 并说明；promote 退出 1', () => {
   assert.match(promoted.stderr, /L-001/);
 });
 
-test('P1 原子写：add 成功后台账目录无 .tmp-* 残留，锁已删除', () => {
+test('P1 atomic write: no .tmp-* leftovers after add, lock removed', () => {
   const dir = tempDir();
   const result = lesson(['add', '--to=project', `--from=${NORMAL}`, `--dir=${dir}`]);
   assert.equal(result.status, 0);
@@ -466,10 +481,10 @@ test('P1 原子写：add 成功后台账目录无 .tmp-* 残留，锁已删除',
     readdirSync(ledgerDir).filter((name) => name.includes('.tmp-')),
     [],
   );
-  assert.equal(existsSync(`${ledgerIn(dir)}.lock`), false, '成功后锁应被删除');
+  assert.equal(existsSync(`${ledgerIn(dir)}.lock`), false, 'the lock should be removed after success');
 });
 
-test('P2 lesson 锁：已存在 <ledger>.lock 时 add 退出 2、台账不变；删锁后可 add', () => {
+test('P2 lesson lock: an existing <ledger>.lock makes add exit 2 with the ledger unchanged; add works after removal', () => {
   const dir = tempDir();
   assert.equal(lesson(['add', '--to=project', `--from=${NORMAL}`, `--dir=${dir}`]).status, 0);
   const before = readText(ledgerIn(dir));
@@ -478,12 +493,12 @@ test('P2 lesson 锁：已存在 <ledger>.lock 时 add 退出 2、台账不变；
 
   const blocked = lesson(['add', '--to=project', `--from=${STAR_BULLETS}`, `--dir=${dir}`]);
   assert.equal(blocked.status, 2);
-  assert.match(blocked.stderr, /锁|另一个 add/);
+  assert.match(blocked.stderr, /Another flow process/);
   assertNoStack(blocked);
-  assert.equal(readText(ledgerIn(dir)), before, '被锁时台账不得改动');
-  assert.equal(existsSync(lockPath), true, '他人持有的锁不应被本次调用删除');
+  assert.equal(readText(ledgerIn(dir)), before, 'the ledger must not change while locked');
+  assert.equal(existsSync(lockPath), true, 'a lock held by another process must not be removed here');
 
-  // 被锁时也不应留下半条临时文件。
+  // A locked run must not leave partial temporary files either.
   assert.deepEqual(
     readdirSync(dirname(lockPath)).filter((name) => name.includes('.tmp-')),
     [],
@@ -492,11 +507,11 @@ test('P2 lesson 锁：已存在 <ledger>.lock 时 add 退出 2、台账不变；
   unlinkSync(lockPath);
   const after = lesson(['add', '--to=project', `--from=${STAR_BULLETS}`, `--dir=${dir}`]);
   assert.equal(after.status, 0);
-  assert.match(after.stdout, /已收录 L-002/);
-  assert.equal(existsSync(lockPath), false, '成功 add 后锁应被删除');
+  assert.match(after.stdout, /Recorded L-002/);
+  assert.equal(existsSync(lockPath), false, 'the lock should be removed after a successful add');
 });
 
-test('P2 lesson 锁：内容不合规/重复收录时也释放锁', () => {
+test('P2 lesson lock: an invalid or duplicate capture also releases the lock', () => {
   const dir = tempDir();
   const lockPath = `${ledgerIn(dir)}.lock`;
 
@@ -511,7 +526,7 @@ test('P2 lesson 锁：内容不合规/重复收录时也释放锁', () => {
 });
 
 
-/** 操作者 home 夹具：每个用例独立目录，避免互相影响。 */
+/** Operator home fixture: an isolated directory per case so cases cannot interfere. */
 function operatorHome(): { home: string; ledger: string; env: NodeJS.ProcessEnv } {
   const home = join(tempDir('flow-lesson-operator-'), 'home');
   return {
@@ -569,18 +584,18 @@ const UNSAFE_FINDING: FindingFixture = {
   reviewDate: '2026-10-28',
 };
 
-test('OP1 默认收录写操作者库：$FLOW_HOME/experience/ledger.md，OP-001 起，首次才建目录', () => {
+test('OP1 capture defaults to the operator library: $FLOW_HOME/experience/ledger.md, OP-001 first, directory created on first use', () => {
   const { home, ledger, env } = operatorHome();
   const result = lesson(['add', `--from=${NORMAL}`], ROOT, env);
 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, '');
-  assert.match(result.stdout, /已收录 OP-001：/);
+  assert.match(result.stdout, /Recorded OP-001:/);
   assert.equal(existsSync(ledger), true);
   const text = readText(ledger);
-  assert.ok(text.startsWith('# 操作者经验台账\n'));
+  assert.ok(text.startsWith('# Operator lesson ledger\n'));
   assert.ok(text.includes('## OP-001 · 非法参数必须显式失败，不能回落默认值'));
-  assert.ok(text.includes('- 收录日期：2026-10-24'));
+  assert.ok(text.includes('- recorded: 2026-10-24'));
   assert.equal(existsSync(`${ledger}.lock`), false);
   assert.deepEqual(
     readdirSync(dirname(ledger)).filter((name) => name.includes('.tmp-')),
@@ -589,14 +604,14 @@ test('OP1 默认收录写操作者库：$FLOW_HOME/experience/ledger.md，OP-001
 
   const second = lesson(['add', `--from=${STAR_BULLETS}`], ROOT, env);
   assert.equal(second.status, 0, second.stderr);
-  assert.match(second.stdout, /已收录 OP-002：/);
+  assert.match(second.stdout, /Recorded OP-002:/);
   const after = readText(ledger);
-  assert.equal((after.match(/^# 操作者经验台账$/gm) ?? []).length, 1);
+  assert.equal((after.match(/^# Operator lesson ledger$/gm) ?? []).length, 1);
   assert.ok(after.indexOf('## OP-001') < after.indexOf('## OP-002'));
   assert.equal(existsSync(join(home, 'experience')), true);
 });
 
-test('OP2 重复收录到操作者库：内容哈希冲突退出 1，台账逐字不变', () => {
+test('OP2 duplicate operator capture: content hash conflict exits 1 with the ledger byte-identical', () => {
   const { ledger, env } = operatorHome();
   const first = lesson(['add', `--from=${NORMAL}`], ROOT, env);
   assert.equal(first.status, 0, first.stderr);
@@ -604,25 +619,25 @@ test('OP2 重复收录到操作者库：内容哈希冲突退出 1，台账逐�
 
   const second = lesson(['add', `--from=${NORMAL_COPY}`], ROOT, env);
   assert.equal(second.status, 1);
-  assert.match(second.stderr, /已收录/);
+  assert.match(second.stderr, /Already recorded/);
   assert.equal(readText(ledger), before);
   assert.equal(existsSync(`${ledger}.lock`), false);
 });
 
-test('OP3 --to 非法退出 2；--ledger 未给 --to 按 project；--to=operator + --ledger 冲突', () => {
+test('OP3 invalid --to exits 2; --ledger without --to means project; --to=operator plus --ledger conflicts', () => {
   const dir = tempDir();
   const bad = lesson(['add', `--from=${NORMAL}`, '--to=frobnicate']);
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /--to/);
   assertNoStack(bad);
 
-  // 旧用法：显式 --ledger 且未给 --to，仍写项目台账（L-001），不静默改投操作者库。
+  // Legacy use: an explicit --ledger without --to still writes the project ledger (L-001) and never silently switches to the operator library.
   const inferredLedger = join(dir, '旧用法台账.md');
   const inferred = lesson(['add', `--from=${NORMAL}`, `--ledger=${inferredLedger}`]);
   assert.equal(inferred.status, 0, inferred.stderr);
-  assert.match(inferred.stdout, /已收录 L-001/);
+  assert.match(inferred.stdout, /Recorded L-001/);
   const inferredText = readText(inferredLedger);
-  assert.ok(inferredText.startsWith('# 项目经验台账'));
+  assert.ok(inferredText.startsWith('# Project lesson ledger'));
   assert.ok(inferredText.includes('## L-001'));
 
   const conflictLedger = join(dir, '冲突台账.md');
@@ -638,14 +653,14 @@ test('OP3 --to 非法退出 2；--ledger 未给 --to 按 project；--to=operator
   assert.equal(existsSync(conflictLedger), false);
 });
 
-test('OP4 操作者收录前脱敏扫描：命中逐条列出退出 1，不建目录不写文件', () => {
+test('OP4 operator capture redaction scan: each hit listed, exit 1, no directory or file created', () => {
   const { home, ledger, env } = operatorHome();
   const receipt = writeReceipt(tempDir(), 'unsafe.md', UNSAFE_FINDING);
 
   const result = lesson(['add', `--from=${receipt}`], ROOT, env);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /疑似敏感信息/);
-  for (const expected of ['绝对路径', '/Users/alice/work/project', '邮箱', 'alice@example.com', 'IPv4', '10.1.2.3', '非本地 URL', 'http://example.com/issue', 'UUID']) {
+  assert.match(result.stderr, /suspected sensitive data/);
+  for (const expected of ['absolute path', '/Users/alice/work/project', 'email address', 'alice@example.com', 'IPv4 address', '10.1.2.3', 'non-local URL', 'http://example.com/issue', 'long hex string/UUID']) {
     assert.match(result.stderr, new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   }
   assert.equal(existsSync(join(home, 'experience')), false);
@@ -653,20 +668,20 @@ test('OP4 操作者收录前脱敏扫描：命中逐条列出退出 1，不建�
   assertNoStack(result);
 });
 
-test('OP5 --allow-unsafe 显式覆盖：打印「未脱敏，待复核」并收录', () => {
+test('OP5 explicit --allow-unsafe override: prints "not redacted, needs review" and records', () => {
   const { ledger, env } = operatorHome();
   const receipt = writeReceipt(tempDir(), 'unsafe.md', UNSAFE_FINDING);
 
   const result = lesson(['add', `--from=${receipt}`, '--allow-unsafe'], ROOT, env);
 
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stderr, /未脱敏，待复核/);
-  assert.match(result.stderr, /字段「触发信号」/);
-  assert.match(result.stdout, /已收录 OP-001/);
+  assert.match(result.stderr, /not redacted, needs review/);
+  assert.match(result.stderr, /field "触发信号"/);
+  assert.match(result.stdout, /Recorded OP-001/);
   assert.ok(readText(ledger).includes('/Users/alice/work/project'));
 });
 
-test('OP6 项目收录不扫描：同一未脱敏回执 --to=project 直接成功', () => {
+test('OP6 project capture is not scanned: the same unredacted receipt succeeds with --to=project', () => {
   const dir = tempDir();
   const receipt = writeReceipt(tempDir(), 'unsafe.md', UNSAFE_FINDING);
 
@@ -679,7 +694,7 @@ test('OP6 项目收录不扫描：同一未脱敏回执 --to=project 直接成�
   assert.ok(text.includes('## L-001'));
 });
 
-test('OP7 list --source：默认 all，逐条带 [operator]/[project]；可只列单源', () => {
+test('OP7 list --source: defaults to all with [operator]/[project] per row; single sources selectable', () => {
   const { env } = operatorHome();
   const projectDir = tempDir();
   assert.equal(lesson(['add', `--from=${NORMAL}`], ROOT, env).status, 0);
@@ -726,16 +741,16 @@ test('OP7 list --source：默认 all，逐条带 [operator]/[project]；可只�
   assert.match(bad.stderr, /--source/);
 });
 
-test('OP8 promote --id=OP-001 读操作者库并标明跨项目证据；缺失退出 1', () => {
+test('OP8 promote --id=OP-001 reads the operator library and marks cross-project evidence; missing exits 1', () => {
   const { env } = operatorHome();
   assert.equal(lesson(['add', `--from=${NORMAL}`], ROOT, env).status, 0);
 
   const promoted = lesson(['promote', '--id=OP-001'], ROOT, env);
   assert.equal(promoted.status, 0, promoted.stderr);
-  assert.match(promoted.stdout, /^- ID：OP-001$/m);
-  assert.match(promoted.stdout, /操作者经验库\/跨项目证据/);
-  assert.match(promoted.stdout, /跨项目证据：来自操作者经验库/);
-  assert.doesNotMatch(promoted.stdout, /单项目证据/);
+  assert.match(promoted.stdout, /^- ID: OP-001$/m);
+  assert.match(promoted.stdout, /operator ledger \/ cross-project evidence/);
+  assert.match(promoted.stdout, /Cross-project evidence: from the operator ledger/);
+  assert.doesNotMatch(promoted.stdout, /Single-project evidence/);
 
   const missing = lesson(['promote', '--id=OP-009'], ROOT, env);
   assert.equal(missing.status, 1);
@@ -743,7 +758,7 @@ test('OP8 promote --id=OP-001 读操作者库并标明跨项目证据；缺失�
   assert.equal(missing.stdout, '');
 });
 
-test('OP9 FLOW_HOME 为空/相对路径：add/list/suggest 退出 2 并点名变量，不建目录', () => {
+test('OP9 empty/relative FLOW_HOME: add/list/suggest exit 2 naming the variable, no directory created', () => {
   for (const value of ['', 'relative/path']) {
     const env = { FLOW_HOME: value };
     for (const args of [
@@ -752,7 +767,7 @@ test('OP9 FLOW_HOME 为空/相对路径：add/list/suggest 退出 2 并点名变
       ['suggest', '--role=builder'],
     ]) {
       const result = lesson(args, ROOT, env);
-      assert.equal(result.status, 2, `${args.join(' ')}（FLOW_HOME=${JSON.stringify(value)}）应退出 2`);
+      assert.equal(result.status, 2, `${args.join(' ')} (FLOW_HOME=${JSON.stringify(value)}) should exit 2`);
       assert.match(result.stderr, /FLOW_HOME/);
       assertNoStack(result);
     }
@@ -760,7 +775,7 @@ test('OP9 FLOW_HOME 为空/相对路径：add/list/suggest 退出 2 并点名变
 });
 
 
-test('OP10 项目路径与 FLOW_HOME 解耦：FLOW_HOME 非法时 --to=project/list --source=project 仍可用', () => {
+test('OP10 project paths are decoupled from FLOW_HOME: with an invalid FLOW_HOME, --to=project and list --source=project still work', () => {
   const dir = tempDir();
   const env = { FLOW_HOME: 'relative/path' };
 
@@ -779,14 +794,14 @@ test('OP10 项目路径与 FLOW_HOME 解耦：FLOW_HOME 非法时 --to=project/l
   );
 });
 
-test('OP11 操作者台账写入失败：退出 2，不留半条/临时文件/锁', () => {
+test('OP11 operator ledger write failure: exit 2 with no partial entry, temporary file or lock', () => {
   const { home, env } = operatorHome();
   mkdirSync(join(home, 'experience', 'ledger.md'), { recursive: true });
 
   const result = lesson(['add', `--from=${NORMAL}`], ROOT, env);
 
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /台账/);
+  assert.match(result.stderr, /Ledger is not a regular file/);
   assertNoStack(result);
   assert.equal(existsSync(join(home, 'experience', 'ledger.md.lock')), false);
   assert.deepEqual(
@@ -796,10 +811,10 @@ test('OP11 操作者台账写入失败：退出 2，不留半条/临时文件/�
   assert.equal(readdirSync(join(home, 'experience')).includes('ledger.md'), true);
 });
 
-test('帮助文本包含 lesson 三个子命令', () => {
+test('help text lists the three lesson subcommands', () => {
   const result = run(['help']);
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /flow lesson add --from=<交付记录\.md>/);
+  assert.match(result.stdout, /flow lesson add --from=<delivery-record\.md>/);
   assert.match(result.stdout, /flow lesson list \[--source=/);
   assert.match(result.stdout, /flow lesson promote --id=<OP-001\|L-001>/);
 });

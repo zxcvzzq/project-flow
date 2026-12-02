@@ -1,6 +1,6 @@
 # PF-EN-01 — English product surface
 
-Status: planned (2026-12-02)
+Status: delivered (2026-12-02), independently ACCEPTED (2026-12-03), gate pending
 Owner: lead
 Scope owner: lead
 Review: independent auditor after integration

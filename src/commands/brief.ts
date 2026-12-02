@@ -1,8 +1,8 @@
 /**
- * `brief` 命令层：只做文件 IO 与编排；解析/渲染全在 `src/core/brief.ts`。
+ * `brief` command layer: file IO and orchestration only; parsing/rendering live in `src/core/brief.ts`.
  *
- * 退出码由 CLI 映射：成功 0；任务包/角色卡/输出文件问题抛 BriefInputError → 2。
- * 所有错误不打印堆栈；写文件只发生在 `--out`，且已存在时必须有 `--force`。
+ * The CLI maps exit codes: 0 on success; task package/role card/output problems throw BriefInputError -> 2.
+ * Errors never print stack traces; files are written only for `--out`, and an existing file needs `--force`.
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -32,24 +32,24 @@ export class BriefInputError extends Error {
 }
 
 export interface BriefOptions {
-  /** `--task` 任务包 JSON。 */
+  /** `--task` task package JSON. */
   taskPath: string;
-  /** `--role-card`；给出时必须存在，缺省时按角色到启动包 `08-角色卡/` 找。 */
+  /** `--role-card`; must exist when given, otherwise looked up by role under the kit's `08-角色卡/`. */
   roleCardPath?: string;
-  /** `--out`；给出时写文件，否则只返回 Markdown。 */
+  /** `--out`; write a file when given, otherwise return Markdown only. */
   outPath?: string;
-  /** `--force`：允许覆盖已存在的 `--out`。 */
+  /** `--force`: allow overwriting an existing `--out`. */
   force: boolean;
-  /** 解析相对路径与 `.flow.json` 的根，由 CLI 传当前目录。 */
+  /** Root for relative paths and `.flow.json`; the CLI passes the current directory. */
   cwd: string;
 }
 
 export interface BriefResult {
   markdown: string;
-  /** 非致命警告（无角色卡、经验候选截断、无经验检索记录），由 CLI 写 stderr。 */
+  /** Non-fatal warnings (no role card, truncated candidates, no experience record) written to stderr by the CLI. */
   warnings: string[];
   taskId: string;
-  /** 仅 `--out` 成功写入时存在，绝对路径。 */
+  /** Absolute path, present only after `--out` wrote successfully. */
   outPath?: string;
 }
 
@@ -69,23 +69,23 @@ function readTextFile(
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT' || code === 'ENOTDIR') {
       throw new BriefInputError(
-        `${label}不存在。`,
+        `${label} not found.`,
         missingHint,
         absolutePath,
       );
     }
-    throw new BriefInputError(`${label}无法读取。`, '确认文件权限后重试。', absolutePath);
+    throw new BriefInputError(`cannot read ${label}.`, 'Check file permissions and retry.', absolutePath);
   }
   if (!stats.isFile()) {
-    throw new BriefInputError(`${label}不是普通文件。`, missingHint, absolutePath);
+    throw new BriefInputError(`${label} is not a regular file.`, missingHint, absolutePath);
   }
   try {
     return readFileSync(absolutePath, 'utf8');
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     throw new BriefInputError(
-      `读取${label}失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认文件可读后重试。',
+      `failed to read ${label}${code === undefined ? '' : ` (${code})`}.`,
+      'Check the file is readable and retry.',
       absolutePath,
     );
   }
@@ -97,17 +97,17 @@ function readRoleCard(cwd: string, roleCardPath: string): BriefRoleCard {
     path: roleCardPath,
     content: readTextFile(
       absolute,
-      '角色卡',
-      '用 --role-card 指向存在的角色卡文件，或省略 --role-card 让 brief 按角色自动查找。',
+      'role card',
+      'Point --role-card at an existing role card file, or omit --role-card to let brief find one by role.',
     ),
   };
 }
 
 function warnNoRoleCard(warnings: string[], detail: string): void {
-  warnings.push(`警告：无角色卡（${detail}）；任务书已生成，不带角色卡。`);
+  warnings.push(`Warning: no role card (${detail}); the task book was generated without one.`);
 }
 
-/** 缺省角色卡：从 cwd 的 `.flow.json` 取 kit.path，尝试 `<kit>/08-角色卡/<role>.md`。 */
+/** Default role card: read kit.path from `.flow.json` in cwd and try `<kit>/08-角色卡/<role>.md`. */
 function findDefaultRoleCard(
   cwd: string,
   role: BriefRole,
@@ -119,9 +119,9 @@ function findDefaultRoleCard(
   } catch (error) {
     const reason =
       error instanceof ConfigError
-        ? `${join(resolve(cwd), '.flow.json')}：${error.message}`
+        ? `${join(resolve(cwd), '.flow.json')}: ${error.message}`
         : String(error);
-    warnNoRoleCard(warnings, `读取 .flow.json 失败（${reason}）`);
+    warnNoRoleCard(warnings, `failed to read .flow.json (${reason})`);
     return undefined;
   }
 
@@ -132,11 +132,11 @@ function findDefaultRoleCard(
   try {
     stats = statSync(cardPath);
   } catch {
-    warnNoRoleCard(warnings, `未找到 ${cardPath}`);
+    warnNoRoleCard(warnings, `${cardPath} not found`);
     return undefined;
   }
   if (!stats.isFile()) {
-    warnNoRoleCard(warnings, `${cardPath} 不是普通文件`);
+    warnNoRoleCard(warnings, `${cardPath} is not a regular file`);
     return undefined;
   }
   try {
@@ -145,7 +145,7 @@ function findDefaultRoleCard(
     const code = (error as NodeJS.ErrnoException).code;
     warnNoRoleCard(
       warnings,
-      `读取 ${cardPath} 失败${code === undefined ? '' : `（${code}）`}`,
+      `failed to read ${cardPath}${code === undefined ? '' : ` (${code})`}`,
     );
     return undefined;
   }
@@ -164,19 +164,19 @@ function writeOutput(
     try {
       stats = statSync(absolute);
     } catch {
-      throw new BriefInputError('无法检查输出路径。', '确认 --out 及上级目录可读后重试。', outPath);
+      throw new BriefInputError('cannot inspect the output path.', 'Check that --out and its parent directory are readable, then retry.', outPath);
     }
     if (stats.isDirectory()) {
       throw new BriefInputError(
-        '输出路径是目录，不是文件。',
-        '--out 指向文件路径（含文件名）。',
+        'Output path is a directory, not a file.',
+        'Point --out at a file path (including the file name).',
         outPath,
       );
     }
     if (!force) {
       throw new BriefInputError(
-        '输出文件已存在。',
-        '加 --force 覆盖，或换一个 --out 路径。',
+        'Output file already exists.',
+        'Add --force to overwrite, or choose another --out path.',
         outPath,
       );
     }
@@ -188,30 +188,30 @@ function writeOutput(
     parentStats = statSync(parent);
   } catch {
     throw new BriefInputError(
-      '输出目录不存在。',
-      '先创建输出目录，或换一个 --out 路径。',
+      'Output directory does not exist.',
+      'Create the output directory first, or choose another --out path.',
       parent,
     );
   }
   if (!parentStats.isDirectory()) {
-    throw new BriefInputError('输出目录不是目录。', '换一个 --out 路径。', parent);
+    throw new BriefInputError('Output parent path is not a directory.', 'Choose another --out path.', parent);
   }
 
   try {
-    // 不带 --force 时用 'wx'：即使检查后被并行创建，也不会静默覆盖（E8）。
+    // Without --force use 'wx' so a concurrent create after the check cannot be silently overwritten (E8).
     writeFileSync(absolute, markdown, { encoding: 'utf8', flag: force ? 'w' : 'wx' });
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'EEXIST') {
       throw new BriefInputError(
-        '输出文件已存在。',
-        '加 --force 覆盖，或换一个 --out 路径。',
+        'Output file already exists.',
+        'Add --force to overwrite, or choose another --out path.',
         outPath,
       );
     }
     throw new BriefInputError(
-      `写入输出文件失败${code === undefined ? '' : `（${code}）`}。`,
-      '确认输出路径可写后重试；本次未修改已有文件。',
+      `failed to write the output file${code === undefined ? '' : ` (${code})`}.`,
+      'Check the output path is writable and retry; existing files were not modified.',
       outPath,
     );
   }
@@ -219,33 +219,33 @@ function writeOutput(
 }
 
 /**
- * 任务包是否留下“经验两库检索记录”。
+ * Whether the task package records an experience search.
  *
- * 判据统一在 `src/core/experience.ts`：`candidates` / `rejected` / `added` 任一非空数组，
- * 或 `note` 是非空白字符串，即算查过库（候选全被否也算）。
+ * The criterion lives in `src/core/experience.ts`: any non-empty array among `candidates` / `rejected` / `added`,
+ * or a non-blank `note`, counts as searched (even when every candidate was rejected).
  */
 const MISSING_EXPERIENCE_WARNING =
-  '警告：任务包没有 experience 记录（candidates/rejected/added/note 都为空或缺失）；派单前先查项目库（lesson suggest）与启动包 06-通用经验，把检索结论写进任务包。任务书已生成，不阻断。';
+  'Warning: task package has no experience record (candidates/rejected/added/note are all empty or missing); before assigning, search the project library (lesson suggest) and the kit 06-通用经验, then record the conclusion in the task package. The task book was generated; this is not blocking.';
 
 /**
- * 任务包没写 `doc_impact`：任务书照常生成（正文写“未声明”），只在 stderr 提醒。
- * 判据在 `src/core/task-package.ts` 的 `hasDocImpactDeclaration`，`check-return` 共用。
+ * Task package has no `doc_impact`: the task book still renders ("not declared") and stderr carries a warning.
+ * The criterion is `hasDocImpactDeclaration` in `src/core/task-package.ts`, shared with `check-return`.
  */
 const MISSING_DOC_IMPACT_WARNING =
-  '警告：任务包没有 doc_impact（update/note 都缺失）；任务书「## 文档影响」写“未声明”。派单前确认本次改动是否需要更新文档；该提醒不阻断、不改退出码。';
+  'Warning: task package has no doc_impact (update/note both missing); the task book writes "not declared" under "## Document impact". Confirm whether this change needs documentation updates before assigning; not blocking, exit code unchanged.';
 
 /**
- * 读任务包、解析、决定角色卡、渲染，按需写 `--out`。
+ * Read the task package, parse it, pick the role card, render, and write `--out` when asked.
  *
- * 纯输入问题（坏 JSON、必填缺失、角色卡不存在、`--out` 已存在）抛 BriefInputError；
- * 其余异常交给 CLI 兜底，均不打印堆栈。
+ * Pure input problems (bad JSON, missing required fields, absent role card, existing `--out`) throw BriefInputError;
+ * anything else is left to the CLI; no stack traces either way.
  */
 export function generateBrief(options: BriefOptions): BriefResult {
   const taskAbsolute = resolveFrom(options.cwd, options.taskPath);
   const taskText = readTextFile(
     taskAbsolute,
-    '任务包',
-    '用 --task 指向存在的任务包 JSON；确认路径拼写。',
+    'task package',
+    'Point --task at an existing task package JSON; check the path spelling.',
   );
 
   let task: BriefTaskPackage;
@@ -257,8 +257,8 @@ export function generateBrief(options: BriefOptions): BriefResult {
   } catch (error) {
     if (error instanceof BriefPackageError) {
       throw new BriefInputError(
-        `任务包格式错误：${error.message}`,
-        '按任务包顶层扁平模型修正 --task 文件：id、role、objective、criteria 必填，criteria 非空且每条有 id；旧 access.*/review.* 仍可读但会提示迁移。',
+        `Invalid task package: ${error.message}`,
+        'Fix the --task file to follow the flat top-level task package model: id, role, objective and criteria are required; criteria must be non-empty and each entry needs an id; legacy access.*/review.* still parses with a migration warning.',
         options.taskPath,
       );
     }
@@ -275,7 +275,7 @@ export function generateBrief(options: BriefOptions): BriefResult {
   const candidateCount = task.experience?.candidates?.length ?? 0;
   if (candidateCount > MAX_EXPERIENCE_CANDIDATES) {
     warnings.push(
-      `警告：经验候选 ${candidateCount} 条，截断到 top-3（只注入前 ${MAX_EXPERIENCE_CANDIDATES} 条）。`,
+      `Warning: ${candidateCount} experience candidates; truncated to top-${MAX_EXPERIENCE_CANDIDATES}.`,
     );
   }
 

@@ -35,12 +35,12 @@ function git(cwd: string, args: string[]): string {
     encoding: 'utf8',
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
   });
-  assert.equal(result.status, 0, `git ${args.join(' ')} 失败：${result.stderr}`);
+  assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);
   return result.stdout.trim();
 }
 
 function configureRepo(dir: string): void {
-  git(dir, ['config', 'user.name', '夹具作者']);
+  git(dir, ['config', 'user.name', 'Fixture Author']);
   git(dir, ['config', 'user.email', 'fixture@example.com']);
   git(dir, ['config', 'commit.gpgsign', 'false']);
 }
@@ -58,8 +58,8 @@ function makeProject(): string {
   const dir = tempDir();
   git(dir, ['init', '-q', '-b', 'main']);
   configureRepo(dir);
-  writeFileSync(join(dir, 'app.txt'), '基线\n', 'utf8');
-  commitAll(dir, '基线');
+  writeFileSync(join(dir, 'app.txt'), 'baseline\n', 'utf8');
+  commitAll(dir, 'baseline');
   mkdirSync(join(dir, 'docs/engineering/tasks'), { recursive: true });
   return dir;
 }
@@ -69,9 +69,9 @@ const TASKS_RELATIVE = join('docs', 'engineering', 'tasks');
 function writeTaskFile(dir: string, id: string, title?: string): void {
   const task: Record<string, unknown> = {
     id,
-    criteria: [{ id: 'C1', statement: '复核包可读' }],
+    criteria: [{ id: 'C1', statement: 'Review pack is readable' }],
     allowed_paths: ['src/**'],
-    reviewer: '主会话',
+    reviewer: 'main session',
   };
   if (title !== undefined) task.title = title;
   writeFileSync(join(dir, TASKS_RELATIVE, `${id}.task.json`), `${JSON.stringify(task, null, 2)}\n`, 'utf8');
@@ -79,7 +79,7 @@ function writeTaskFile(dir: string, id: string, title?: string): void {
 
 interface ReceiptParts {
   oneLine: string;
-  /** null = 整节缺失；'' = 空节。 */
+  /** null = whole section missing; '' = empty section. */
   self?: string | null;
   review?: string | null;
   unverified?: string | null;
@@ -93,7 +93,7 @@ function receiptMarkdown(id: string, parts: ReceiptParts): string {
     `title: 交付记录 · ${id}`,
     'doc_type: record',
     'status: READY_FOR_REVIEW',
-    'owner: 实现者',
+    'owner: implementer',
     'last_verified: 2026-10-25',
     'verified_against: HEAD',
     '---',
@@ -155,23 +155,23 @@ function stackLines(text: string): string[] {
   return text.split('\n').filter((line) => /^\s+at\s+/.test(line));
 }
 
-test('RV-01 两任务聚合：批次信息、逐任务事实、闸门 current、建议下一步留白', () => {
+test('RV-01 two tasks aggregate: batch info, per-task facts, current gate, blank next step', () => {
   const dir = makeProject();
-  writeTaskFile(dir, 'RV-A', '任务 A');
-  writeTaskFile(dir, 'RV-B', '任务 B');
+  writeTaskFile(dir, 'RV-A', 'Task A');
+  writeTaskFile(dir, 'RV-B', 'Task B');
   writeReceiptFile(dir, 'RV-A', {
-    oneLine: 'A 完成：新增复核包。',
-    self: '- 自决：先写测试再实现。\n- 自决：字段名按任务包契约。',
-    review: '- 需要人确认：命名是否合适。',
-    unverified: '- 未在 Windows 验证。',
+    oneLine: 'A done: added the review pack.',
+    self: '- Decision: write tests first.\n- Decision: field names follow the task package contract.',
+    review: '- Human decision: is the naming right?',
+    unverified: '- Not verified on Windows.',
   });
   writeReceiptFile(dir, 'RV-B', {
-    oneLine: 'B 完成：补文档。',
+    oneLine: 'B done: updated the docs.',
     self: '无。',
     review: '无新增。',
     unverified: '无。',
   });
-  commitAll(dir, '任务与回执');
+  commitAll(dir, 'tasks and receipts');
   const head = git(dir, ['rev-parse', 'HEAD']);
   writeGateReport(dir, { ok: true, head, worktreeHash: sha256('') });
 
@@ -179,75 +179,75 @@ test('RV-01 两任务聚合：批次信息、逐任务事实、闸门 current、
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, '');
 
-  assert.match(result.stdout, /^# 变更批次复核包\n/);
-  assert.match(result.stdout, /## 批次信息/);
-  assert.match(result.stdout, new RegExp(`- as_of：${head.slice(0, 7)}`));
-  assert.match(result.stdout, /- 任务数：2/);
-  assert.ok(result.stdout.includes('  - RV-A：任务 A'));
-  assert.ok(result.stdout.includes('  - RV-B：任务 B'));
+  assert.match(result.stdout, /^# Change batch review pack\n/);
+  assert.match(result.stdout, /## Batch info/);
+  assert.match(result.stdout, new RegExp(`- as_of: ${head.slice(0, 7)}`));
+  assert.match(result.stdout, /- Tasks: 2/);
+  assert.ok(result.stdout.includes('  - RV-A: Task A'));
+  assert.ok(result.stdout.includes('  - RV-B: Task B'));
 
-  assert.match(result.stdout, /## 任务：RV-A 任务 A/);
-  assert.ok(result.stdout.includes('- 任务包：docs/engineering/tasks/RV-A.task.json'));
-  assert.ok(result.stdout.includes('- 交付记录：docs/engineering/tasks/交付-RV-A.md'));
-  assert.ok(result.stdout.includes('- 一句话结果：A 完成：新增复核包。'));
+  assert.match(result.stdout, /## Task: RV-A Task A/);
+  assert.ok(result.stdout.includes('- Task package: docs/engineering/tasks/RV-A.task.json'));
+  assert.ok(result.stdout.includes('- Receipt: docs/engineering/tasks/交付-RV-A.md'));
+  assert.ok(result.stdout.includes('- One-line result: A done: added the review pack.'));
   assert.ok(
-    result.stdout.includes('- 自决记录：\n  - 自决：先写测试再实现。\n  - 自决：字段名按任务包契约。'),
+    result.stdout.includes('- Self-decisions:\n  - Decision: write tests first.\n  - Decision: field names follow the task package contract.'),
   );
-  assert.ok(result.stdout.includes('- 需要人工复核：\n  - 需要人确认：命名是否合适。'));
-  assert.ok(result.stdout.includes('- 未验证：\n  - 未在 Windows 验证。'));
+  assert.ok(result.stdout.includes('- Needs human review:\n  - Human decision: is the naming right?'));
+  assert.ok(result.stdout.includes('- Unverified:\n  - Not verified on Windows.'));
 
-  assert.match(result.stdout, /## 任务：RV-B 任务 B/);
-  assert.ok(result.stdout.includes('- 自决记录：无'));
-  assert.ok(result.stdout.includes('- 需要人工复核：无'));
-  assert.ok(result.stdout.includes('- 未验证：无'));
+  assert.match(result.stdout, /## Task: RV-B Task B/);
+  assert.ok(result.stdout.includes('- Self-decisions: none'));
+  assert.ok(result.stdout.includes('- Needs human review: none'));
+  assert.ok(result.stdout.includes('- Unverified: none'));
 
-  assert.match(result.stdout, /## 闸门事实/);
-  assert.match(result.stdout, /- 结果：passed/);
-  assert.match(result.stdout, new RegExp(`- 报告 HEAD：${head.slice(0, 7)}`));
-  assert.match(result.stdout, /- 生成时间：2026-10-28T00:00:00\.000Z/);
-  assert.match(result.stdout, /- 对当前 HEAD：当前/);
-  // 建议下一步只留标题，不写建议。
-  assert.match(result.stdout, /## 建议下一步（待人工判断）\n$/);
+  assert.match(result.stdout, /## Gate facts/);
+  assert.match(result.stdout, /- Result: passed/);
+  assert.match(result.stdout, new RegExp(`- Report HEAD: ${head.slice(0, 7)}`));
+  assert.match(result.stdout, /- Generated at: 2026-10-28T00:00:00\.000Z/);
+  assert.match(result.stdout, /- Against current HEAD: current/);
+  // The suggested next step keeps its heading with no recommendation text.
+  assert.match(result.stdout, /## Suggested next step \(human judgement\)\n$/);
 });
 
-test('RV-02 缺节/空节/没写 title：如实显示，不编造', () => {
+test('RV-02 missing or empty sections and no title: shown as-is, never invented', () => {
   const dir = makeProject();
-  writeTaskFile(dir, 'RV-MISSING', '缺节任务');
+  writeTaskFile(dir, 'RV-MISSING', 'Missing sections task');
   writeTaskFile(dir, 'RV-EMPTY');
   writeReceiptFile(dir, 'RV-MISSING', {
-    oneLine: '只写了一句话结果。',
+    oneLine: 'Only a one-line result was written.',
     self: null,
     review: null,
   });
   writeReceiptFile(dir, 'RV-EMPTY', {
-    oneLine: '两节都只有子标题。',
-    self: '### 说明\n',
-    review: '### 说明\n',
+    oneLine: 'Both sections have only subheadings.',
+    self: '### Note\n',
+    review: '### Note\n',
   });
 
   const result = review(['--tasks=RV-MISSING,RV-EMPTY', '--dir', dir]);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /## 任务：RV-MISSING 缺节任务/);
-  assert.ok(result.stdout.includes('- 一句话结果：只写了一句话结果。'));
-  assert.ok(result.stdout.includes('- 自决记录：未提供'));
-  assert.ok(result.stdout.includes('- 需要人工复核：未提供'));
-  // 没写 title 的任务包不编造标题。
-  assert.match(result.stdout, /## 任务：RV-EMPTY/);
-  assert.ok(result.stdout.includes('  - RV-EMPTY：（任务包未写 title）'));
-  assert.ok(result.stdout.includes('- 自决记录：（空）'));
-  assert.ok(result.stdout.includes('- 需要人工复核：（空）'));
+  assert.match(result.stdout, /## Task: RV-MISSING Missing sections task/);
+  assert.ok(result.stdout.includes('- One-line result: Only a one-line result was written.'));
+  assert.ok(result.stdout.includes('- Self-decisions: not provided'));
+  assert.ok(result.stdout.includes('- Needs human review: not provided'));
+  // A task package without a title never gets an invented one.
+  assert.match(result.stdout, /## Task: RV-EMPTY/);
+  assert.ok(result.stdout.includes('  - RV-EMPTY: (task package has no title)'));
+  assert.ok(result.stdout.includes('- Self-decisions: (empty)'));
+  assert.ok(result.stdout.includes('- Needs human review: (empty)'));
 });
 
-test('RV-03 --json 契约固定；与 --out 同用：JSON 走 stdout、Markdown 写文件', () => {
+test('RV-03 fixed --json contract; with --out JSON goes to stdout and Markdown to the file', () => {
   const dir = makeProject();
-  writeTaskFile(dir, 'RV-A', '任务 A');
+  writeTaskFile(dir, 'RV-A', 'Task A');
   writeReceiptFile(dir, 'RV-A', {
-    oneLine: 'A 完成。',
-    self: '- 自决：先红后绿。',
+    oneLine: 'A done.',
+    self: '- Decision: red before green.',
     review: '无。',
     unverified: '无。',
   });
-  commitAll(dir, '任务');
+  commitAll(dir, 'tasks');
   const head = git(dir, ['rev-parse', 'HEAD']);
   writeGateReport(dir, { ok: false, head, worktreeHash: sha256(''), failed: true, ranAt: '2026-10-27T01:02:03.000Z' });
 
@@ -257,7 +257,7 @@ test('RV-03 --json 契约固定；与 --out 同用：JSON 走 stdout、Markdown 
   const json = review(['--tasks=RV-A', '--dir', dir, '--json']);
   assert.equal(json.status, 0, json.stderr);
   assert.equal(json.stderr, '');
-  assert.equal(json.stdout.trim().split('\n').length, 1, '--json 的 stdout 只能有一行');
+  assert.equal(json.stdout.trim().split('\n').length, 1, '--json stdout carries exactly one line');
   const data = JSON.parse(json.stdout) as {
     schemaVersion: number;
     ok: boolean;
@@ -282,9 +282,9 @@ test('RV-03 --json 契约固定；与 --out 同用：JSON 走 stdout、Markdown 
     'unverified',
   ]);
   assert.equal(taskFact.id, 'RV-A');
-  assert.equal(taskFact.title, '任务 A');
+  assert.equal(taskFact.title, 'Task A');
   assert.equal(taskFact.receiptPath, 'docs/engineering/tasks/交付-RV-A.md');
-  assert.equal(taskFact.oneLineResult, 'A 完成。');
+  assert.equal(taskFact.oneLineResult, 'A done.');
   const selfDecisions = taskFact.selfDecisions as Record<string, unknown>;
   assert.deepEqual(Object.keys(selfDecisions).sort(), [
     'content',
@@ -294,81 +294,81 @@ test('RV-03 --json 契约固定；与 --out 同用：JSON 走 stdout、Markdown 
     'title',
   ]);
   assert.equal(selfDecisions.state, 'present');
-  assert.deepEqual(selfDecisions.items, ['自决：先红后绿。']);
+  assert.deepEqual(selfDecisions.items, ['Decision: red before green.']);
   assert.deepEqual(Object.keys(data.gate).sort(), ['head', 'ok', 'ranAt', 'state']);
   assert.equal(data.gate.state, 'current');
   assert.equal(data.gate.head, head);
   assert.equal(data.gate.ok, false);
   assert.equal(data.gate.ranAt, '2026-10-27T01:02:03.000Z');
 
-  // --json + --out：JSON 仍走 stdout，Markdown 写文件，内容等于人类模式 stdout。
-  const out = join(tempDir('flow-review-out-'), '复核包.md');
+  // --json + --out: JSON still goes to stdout, Markdown to the file, equal to human-mode stdout.
+  const out = join(tempDir('flow-review-out-'), 'review-pack.md');
   const combined = review(['--tasks=RV-A', '--dir', dir, '--json', '--out', out]);
   assert.equal(combined.status, 0, combined.stderr);
   assert.equal(combined.stdout.trim().split('\n').length, 1);
   assert.doesNotThrow(() => JSON.parse(combined.stdout));
   assert.equal(readFileSync(out, 'utf8'), human.stdout);
 
-  // 已存在需 --force；--force 只能配合 --out。
+  // An existing file needs --force; --force is only valid with --out.
   const blocked = review(['--tasks=RV-A', '--dir', dir, '--out', out]);
   assert.equal(blocked.status, 2);
-  assert.match(blocked.stderr, /已存在/);
+  assert.match(blocked.stderr, /Output file already exists/);
   assert.equal(readFileSync(out, 'utf8'), human.stdout);
   const forced = review(['--tasks=RV-A', '--dir', dir, '--out', out, '--force']);
   assert.equal(forced.status, 0, forced.stderr);
-  assert.match(forced.stdout, /已写入/);
+  assert.equal(readFileSync(out, 'utf8'), human.stdout);
   const forceOnly = review(['--tasks=RV-A', '--dir', dir, '--force']);
   assert.equal(forceOnly.status, 2);
-  assert.match(forceOnly.stderr, /--force 只能配合 --out/);
+  assert.match(forceOnly.stderr, /--force/);
 
-  // 人类模式 --out 不把 Markdown 打到 stdout。
-  assert.equal(human.stdout.startsWith('# 变更批次复核包'), true);
+  // Human mode with --out does not dump Markdown to stdout.
+  assert.equal(human.stdout.startsWith('# Change batch review pack'), true);
 });
 
-test('RV-04 输入错误：缺任务包/缺回执/坏 JSON/坏 front matter/非法 ID → exit 2 并点名', () => {
+test('RV-04 input errors: missing task package/receipt, bad JSON, bad front matter, invalid ID all exit 2 and name the cause', () => {
   const dir = makeProject();
-  writeTaskFile(dir, 'RV-OK', '正常任务');
-  writeReceiptFile(dir, 'RV-OK', { oneLine: '正常。' });
+  writeTaskFile(dir, 'RV-OK', 'Normal task');
+  writeReceiptFile(dir, 'RV-OK', { oneLine: 'Normal.' });
 
   const missingTask = review(['--tasks=RV-NOPE', '--dir', dir]);
   assert.equal(missingTask.status, 2);
   assert.equal(missingTask.stdout, '');
-  assert.match(missingTask.stderr, /任务包（RV-NOPE）不存在/);
+  assert.match(missingTask.stderr, /task package \(RV-NOPE\) not found/);
   assert.match(missingTask.stderr, /RV-NOPE\.task\.json/);
   assert.deepEqual(stackLines(missingTask.stderr), []);
 
-  writeTaskFile(dir, 'RV-NORECEIPT', '缺回执');
+  writeTaskFile(dir, 'RV-NORECEIPT', 'Missing receipt');
   const missingReceipt = review(['--tasks=RV-NORECEIPT', '--dir', dir]);
   assert.equal(missingReceipt.status, 2);
-  assert.match(missingReceipt.stderr, /交付记录（RV-NORECEIPT）不存在/);
+  assert.match(missingReceipt.stderr, /delivery receipt \(RV-NORECEIPT\) not found/);
   assert.match(missingReceipt.stderr, /交付-RV-NORECEIPT\.md/);
   assert.deepEqual(stackLines(missingReceipt.stderr), []);
 
-  writeFileSync(join(dir, TASKS_RELATIVE, 'RV-BADJSON.task.json'), '{ 坏 JSON', 'utf8');
-  writeReceiptFile(dir, 'RV-BADJSON', { oneLine: '坏任务包。' });
+  writeFileSync(join(dir, TASKS_RELATIVE, 'RV-BADJSON.task.json'), '{ bad JSON', 'utf8');
+  writeReceiptFile(dir, 'RV-BADJSON', { oneLine: 'Bad task package.' });
   const badJson = review(['--tasks=RV-BADJSON', '--dir', dir]);
   assert.equal(badJson.status, 2);
   assert.match(badJson.stderr, /RV-BADJSON/);
   assert.match(badJson.stderr, /JSON/);
 
-  writeTaskFile(dir, 'RV-NOFM', '坏回执');
-  writeFileSync(join(dir, TASKS_RELATIVE, '交付-RV-NOFM.md'), '# 没有 front matter\n', 'utf8');
+  writeTaskFile(dir, 'RV-NOFM', 'Bad receipt');
+  writeFileSync(join(dir, TASKS_RELATIVE, '交付-RV-NOFM.md'), '# no front matter\n', 'utf8');
   const badFrontMatter = review(['--tasks=RV-NOFM', '--dir', dir]);
   assert.equal(badFrontMatter.status, 2);
   assert.match(badFrontMatter.stderr, /front matter/);
 
   for (const badId of ['../etc/passwd', 'A/B', 'A.B', '']) {
     const result = review([`--tasks=${badId}`, '--dir', dir]);
-    assert.equal(result.status, 2, `非法 ID ${JSON.stringify(badId)} 应退出 2`);
-    assert.match(result.stderr, /任务 ID 非法|--tasks/);
+    assert.equal(result.status, 2, `invalid ID ${JSON.stringify(badId)} must exit 2`);
+    assert.match(result.stderr, /--tasks/);
     assert.deepEqual(stackLines(result.stderr), []);
   }
 
-  const missingDir = review(['--tasks=RV-OK', '--dir', join(dir, '不存在')]);
+  const missingDir = review(['--tasks=RV-OK', '--dir', join(dir, 'missing')]);
   assert.equal(missingDir.status, 2);
-  assert.match(missingDir.stderr, /项目目录不存在/);
+  assert.match(missingDir.stderr, /Project directory does not exist/);
 
-  // JSON 模式的用法错误走错误信封，stderr 为空。
+  // A JSON-mode usage error uses the error envelope with empty stderr.
   const jsonUsage = review(['--tasks=../x', '--dir', dir, '--json']);
   assert.equal(jsonUsage.status, 2);
   assert.equal(jsonUsage.stderr, '');
@@ -382,59 +382,59 @@ test('RV-04 输入错误：缺任务包/缺回执/坏 JSON/坏 front matter/非�
   assert.equal(envelope.error.code, 'usage');
 });
 
-test('RV-05 闸门事实 current / stale / unknown / 缺报告', () => {
-  // current：报告绑定当前 HEAD 与干净工作区。
+test('RV-05 gate facts current / stale / unknown / missing report', () => {
+  // current: the report is bound to the current HEAD and a clean worktree.
   const currentDir = makeProject();
-  writeTaskFile(currentDir, 'RV-G', '闸门任务');
-  writeReceiptFile(currentDir, 'RV-G', { oneLine: '闸门。' });
-  commitAll(currentDir, '任务');
+  writeTaskFile(currentDir, 'RV-G', 'Gate task');
+  writeReceiptFile(currentDir, 'RV-G', { oneLine: 'Gate.' });
+  commitAll(currentDir, 'tasks');
   const head = git(currentDir, ['rev-parse', 'HEAD']);
   writeGateReport(currentDir, { ok: true, head, worktreeHash: sha256('') });
   const current = review(['--tasks=RV-G', '--dir', currentDir]);
   assert.equal(current.status, 0, current.stderr);
-  assert.match(current.stdout, /- 结果：passed/);
-  assert.match(current.stdout, /- 对当前 HEAD：当前/);
+  assert.match(current.stdout, /- Result: passed/);
+  assert.match(current.stdout, /- Against current HEAD: current/);
 
-  // stale：报告之后又有新提交。
+  // stale: a new commit landed after the report.
   const staleDir = currentDir;
-  writeFileSync(join(staleDir, 'b.txt'), '新提交\n', 'utf8');
-  commitAll(staleDir, '新提交');
+  writeFileSync(join(staleDir, 'b.txt'), 'new commit\n', 'utf8');
+  commitAll(staleDir, 'new commit');
   const stale = review(['--tasks=RV-G', '--dir', staleDir]);
   assert.equal(stale.status, 0, stale.stderr);
-  assert.match(stale.stdout, /- 对当前 HEAD：过期/);
+  assert.match(stale.stdout, /- Against current HEAD: stale/);
   const staleJson = JSON.parse(
     review(['--tasks=RV-G', '--dir', staleDir, '--json']).stdout,
   ) as { gate: { state: string; head: string | null } };
   assert.equal(staleJson.gate.state, 'stale');
   assert.equal(staleJson.gate.head, head);
 
-  // unknown：旧报告没有绑定 HEAD/工作区哈希。
+  // unknown: an old report bound neither HEAD nor a worktree hash.
   const unknownDir = tempDir();
   mkdirSync(join(unknownDir, TASKS_RELATIVE), { recursive: true });
-  writeTaskFile(unknownDir, 'RV-G', '旧报告');
-  writeReceiptFile(unknownDir, 'RV-G', { oneLine: '旧报告。' });
+  writeTaskFile(unknownDir, 'RV-G', 'Old report');
+  writeReceiptFile(unknownDir, 'RV-G', { oneLine: 'Old report.' });
   writeGateReport(unknownDir, { ok: true });
   const unknownResult = review(['--tasks=RV-G', '--dir', unknownDir]);
   assert.equal(unknownResult.status, 0, unknownResult.stderr);
-  assert.match(unknownResult.stdout, /- 对当前 HEAD：无法判断/);
-  assert.match(unknownResult.stdout, /- 报告 HEAD：未记录/);
+  assert.match(unknownResult.stdout, /- Against current HEAD: cannot determine/);
+  assert.match(unknownResult.stdout, /- Report HEAD: not recorded/);
   const unknownJson = JSON.parse(
     review(['--tasks=RV-G', '--dir', unknownDir, '--json']).stdout,
   ) as { asOf: string; gate: { state: string; head: string | null; ranAt: string | null } };
-  assert.equal(unknownJson.asOf, 'unknown', '非 git 目录 as_of 必须是 unknown');
+  assert.equal(unknownJson.asOf, 'unknown', 'as_of must be unknown outside a git directory');
   assert.equal(unknownJson.gate.state, 'unknown');
   assert.equal(unknownJson.gate.head, null);
 
-  // 缺报告：结果无记录，状态 unknown，ok 为 null。
+  // Missing report: no result record, state unknown, ok is null.
   const missingDir = makeProject();
-  writeTaskFile(missingDir, 'RV-G', '无报告');
-  writeReceiptFile(missingDir, 'RV-G', { oneLine: '无报告。' });
-  commitAll(missingDir, '任务');
+  writeTaskFile(missingDir, 'RV-G', 'No report');
+  writeReceiptFile(missingDir, 'RV-G', { oneLine: 'No report.' });
+  commitAll(missingDir, 'tasks');
   const missing = review(['--tasks=RV-G', '--dir', missingDir]);
   assert.equal(missing.status, 0, missing.stderr);
-  assert.match(missing.stdout, /- 结果：无记录/);
-  assert.match(missing.stdout, /- 生成时间：未记录/);
-  assert.match(missing.stdout, /- 对当前 HEAD：无法判断/);
+  assert.match(missing.stdout, /- Result: no record/);
+  assert.match(missing.stdout, /- Generated at: not recorded/);
+  assert.match(missing.stdout, /- Against current HEAD: cannot determine/);
   const missingJson = JSON.parse(
     review(['--tasks=RV-G', '--dir', missingDir, '--json']).stdout,
   ) as { gate: { state: string; ok: boolean | null } };
@@ -442,54 +442,54 @@ test('RV-05 闸门事实 current / stale / unknown / 缺报告', () => {
   assert.equal(missingJson.gate.ok, null);
 });
 
-test('RV-06 确定性：同输入两次逐字一致，不写当前时间', () => {
+test('RV-06 determinism: the same input renders byte-identically twice, with no wall-clock time', () => {
   const dir = makeProject();
-  writeTaskFile(dir, 'RV-A', '任务 A');
+  writeTaskFile(dir, 'RV-A', 'Task A');
   writeReceiptFile(dir, 'RV-A', {
-    oneLine: 'A 完成。',
+    oneLine: 'A done.',
     self: '无。',
-    review: '- 待定：是否保留旧字段。',
-    unverified: '- 未在 Linux 验证。',
+    review: '- TBD: keep the old field?',
+    unverified: '- Not verified on Linux.',
   });
-  commitAll(dir, '任务');
+  commitAll(dir, 'tasks');
 
   const first = review(['--tasks=RV-A', '--dir', dir]);
   const second = review(['--tasks=RV-A', '--dir', dir]);
   assert.equal(first.status, 0, first.stderr);
-  assert.equal(first.stdout, second.stdout, '同输入两次输出必须逐字一致');
-  // 不写“当前时间”：没有本机时钟生成的时间戳（报告里的 ranAt 只在有报告时出现）。
+  assert.equal(first.stdout, second.stdout, 'the same input must render byte-identically twice');
+  // No wall-clock timestamp: nothing is generated from the local clock (ranAt only appears when a report exists).
   assert.doesNotMatch(first.stdout, /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
-  assert.match(first.stdout, /- as_of：[0-9a-f]{7}/);
+  assert.match(first.stdout, /- as_of: [0-9a-f]{7}/);
 });
 
-test('RV-07 默认 --dir 取当前目录；--out 父目录缺失/指向目录 → exit 2', () => {
+test('RV-07 --dir defaults to the current directory; a missing or directory --out parent exits 2', () => {
   const dir = makeProject();
-  writeTaskFile(dir, 'RV-A', '任务 A');
-  writeReceiptFile(dir, 'RV-A', { oneLine: 'A 完成。' });
-  commitAll(dir, '任务');
+  writeTaskFile(dir, 'RV-A', 'Task A');
+  writeReceiptFile(dir, 'RV-A', { oneLine: 'A done.' });
+  commitAll(dir, 'tasks');
 
   const cwdDefault = review(['--tasks=RV-A'], dir);
   assert.equal(cwdDefault.status, 0, cwdDefault.stderr);
-  assert.match(cwdDefault.stdout, /## 任务：RV-A 任务 A/);
+  assert.match(cwdDefault.stdout, /## Task: RV-A Task A/);
 
-  const badParent = review(['--tasks=RV-A', '--dir', dir, '--out', join(dir, 'missing', '包.md')]);
+  const badParent = review(['--tasks=RV-A', '--dir', dir, '--out', join(dir, 'missing', 'pack.md')]);
   assert.equal(badParent.status, 2);
-  assert.match(badParent.stderr, /输出目录不存在/);
+  assert.match(badParent.stderr, /Output directory does not exist/);
 
   const asDir = join(dir, 'out-as-dir');
   mkdirSync(asDir);
   const dirTarget = review(['--tasks=RV-A', '--dir', dir, '--out', asDir]);
   assert.equal(dirTarget.status, 2);
-  assert.match(dirTarget.stderr, /输出路径是目录/);
+  assert.match(dirTarget.stderr, /Output path is a directory, not a file/);
 
-  // 未知标志 / 多余位置参数 → 退出 2，不打印堆栈。
+  // Unknown flag / extra positional argument exit 2 without a stack trace.
   for (const args of [
     ['--tasks=RV-A', '--nope'],
-    ['--tasks=RV-A', '多余'],
+    ['--tasks=RV-A', 'extra'],
     ['--tasks=', '--dir', dir],
   ]) {
     const result = review(args);
-    assert.equal(result.status, 2, `参数 ${JSON.stringify(args)} 应退出 2`);
+    assert.equal(result.status, 2, `args ${JSON.stringify(args)} must exit 2`);
     assert.deepEqual(stackLines(result.stderr), []);
   }
 });

@@ -1,15 +1,15 @@
 /**
- * PUSH-01 / G1、G2：pre-push 默认护栏。
+ * PUSH-01 / G1, G2: the default pre-push guard.
  *
- * 覆盖：
- * - `flow guard install/status`：0755、幂等、不同 hook 冲突（exit 1）、--force 备份 `.bak`、
- *   非 git exit 2、status 的 installed/outdated/missing/not-git 与 JSON schemaVersion=1；
- * - hook 是 POSIX sh（不依赖 Node），直接跑 hook 验证放行与四类拒绝；
- * - linked worktree：hook 装到 git 实际读取的 hooks 目录，令牌在 worktree 自己的 git-dir，
- *   直接 push 被拦、`flow push` 放行；
- * - 临时仓库里直接 `git push` 会被拦（证明护栏真的会红）。
+ * Covers:
+ * - `flow guard install/status`: 0755, idempotent, conflicting hook (exit 1), --force backup to `.bak`,
+ *   non-git exit 2, status installed/outdated/missing/not-git and JSON schemaVersion=1;
+ * - the hook is POSIX sh (no Node dependency); run it directly to check pass-through and four rejection kinds;
+ * - linked worktree: the hook goes where git actually reads hooks, the token lives in the worktree's own git-dir,
+ *   a direct push is blocked and `flow push` passes;
+ * - a direct `git push` in a temp repository is blocked (proof the guard really goes red).
  *
- * 只写系统临时目录；不触碰本仓库 `.git/hooks`，不连任何真实远端。
+ * Writes only to the system temp directory; never touches this repo's `.git/hooks` and never contacts a real remote.
  */
 
 import { test } from 'node:test';
@@ -56,7 +56,7 @@ function gitResult(cwd: string, args: string[]): RunResult {
 
 function git(cwd: string, args: string[]): string {
   const result = gitResult(cwd, args);
-  assert.equal(result.status, 0, `git ${args.join(' ')} 失败：${result.stderr}`);
+  assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);
   return result.stdout;
 }
 
@@ -65,7 +65,7 @@ function tempDir(prefix = 'flow-guard-'): string {
 }
 
 function configureRepo(dir: string): void {
-  git(dir, ['config', 'user.name', '夹具作者']);
+  git(dir, ['config', 'user.name', 'fixture author']);
   git(dir, ['config', 'user.email', 'fixture@example.com']);
   git(dir, ['config', 'commit.gpgsign', 'false']);
 }
@@ -79,8 +79,8 @@ function makeRepo(): string {
   const dir = tempDir();
   git(dir, ['init', '-b', 'main']);
   configureRepo(dir);
-  writeFileSync(join(dir, 'a.txt'), '内容\n', 'utf8');
-  commitAll(dir, '初始提交');
+  writeFileSync(join(dir, 'a.txt'), 'content\n', 'utf8');
+  commitAll(dir, 'initial commit');
   return dir;
 }
 
@@ -118,8 +118,8 @@ function makeRepoWithRemote(): {
   mkdirSync(work);
   git(work, ['init', '-b', 'main']);
   configureRepo(work);
-  writeFileSync(join(work, 'a.txt'), '第一版\n', 'utf8');
-  commitAll(work, '初始提交');
+  writeFileSync(join(work, 'a.txt'), 'first version\n', 'utf8');
+  commitAll(work, 'initial commit');
   git(work, ['remote', 'add', 'origin', remote]);
   git(work, ['push', '-u', 'origin', 'main']);
   return { base, work, remote, head: git(work, ['rev-parse', 'HEAD']) };
@@ -141,7 +141,7 @@ function writeGateReport(dir: string, head: string, ok = true): void {
   );
 }
 
-/** 直接跑 hook（POSIX sh）；cwd 决定 git 仓库。 */
+/** Run the hook directly (POSIX sh); cwd decides the git repository. */
 function runHook(repo: string): RunResult {
   const result = spawnSync('sh', [hookPath(repo)], { cwd: repo, encoding: 'utf8' });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
@@ -151,15 +151,15 @@ function writeToken(repo: string, content: string): void {
   writeFileSync(tokenPath(repo), content, { encoding: 'utf8', mode: 0o600 });
 }
 
-test('G1a install：写 0755 的内置 hook，status --json 报 installed 且 schemaVersion=1', () => {
+test('G1a install: writes the built-in hook as 0755; status --json reports installed and schemaVersion=1', () => {
   const dir = makeRepo();
 
   const install = run(['guard', 'install'], dir);
   assert.equal(install.status, 0, install.stderr);
-  assert.match(install.stdout, /已安装/);
+  assert.match(install.stdout, /installed/i);
 
   const hook = hookPath(dir);
-  assert.ok(existsSync(hook), 'hook 应写到 git hooks 目录');
+  assert.ok(existsSync(hook), 'the hook must be written to the git hooks directory');
   assert.equal(statSync(hook).mode & 0o777, 0o755);
   assert.equal(readFileSync(hook, 'utf8'), PRE_PUSH_HOOK_SH);
 
@@ -180,14 +180,14 @@ test('G1a install：写 0755 的内置 hook，status --json 报 installed 且 sc
   assert.equal(data.executable, true);
 });
 
-test('G1b install 幂等：重复安装不备份、不失败', () => {
+test('G1b install is idempotent: re-installing makes no backup and does not fail', () => {
   const dir = makeRepo();
   assert.equal(run(['guard', 'install'], dir).status, 0);
 
   const again = run(['guard', 'install'], dir);
   assert.equal(again.status, 0, again.stderr);
-  assert.match(again.stdout, /已是最新|已安装/);
-  assert.equal(existsSync(`${hookPath(dir)}.bak`), false, '内容相同不应产生备份');
+  assert.match(again.stdout, /up to date|installed|unchanged/i);
+  assert.equal(existsSync(`${hookPath(dir)}.bak`), false, 'identical content must not produce a backup');
   assert.equal(readFileSync(hookPath(dir), 'utf8'), PRE_PUSH_HOOK_SH);
 
   const jsonAgain = run(['guard', 'install', '--json'], dir);
@@ -202,11 +202,11 @@ test('G1b install 幂等：重复安装不备份、不失败', () => {
   assert.equal(data.hookPath, hookPath(dir));
 });
 
-test('G1c install：已有不同 hook 无 --force → exit 1；--force 先备份再覆盖', () => {
+test('G1c install: a different hook without --force -> exit 1; --force backs up then overwrites', () => {
   const dir = makeRepo();
   const hook = hookPath(dir);
   mkdirSync(join(dir, '.git', 'hooks'), { recursive: true });
-  writeFileSync(hook, '#!/bin/sh\necho 旧 hook\n', { encoding: 'utf8', mode: 0o755 });
+  writeFileSync(hook, '#!/bin/sh\necho old hook\n', { encoding: 'utf8', mode: 0o755 });
 
   const refused = run(['guard', 'install', '--json'], dir);
   assert.equal(refused.status, 1);
@@ -220,17 +220,17 @@ test('G1c install：已有不同 hook 无 --force → exit 1；--force 先备份
   assert.equal(envelope.ok, false);
   assert.equal(envelope.error.code, 'conflict');
   assert.match(envelope.error.message, /pre-push/);
-  assert.equal(readFileSync(hook, 'utf8'), '#!/bin/sh\necho 旧 hook\n', '未 --force 时不得改旧 hook');
+  assert.equal(readFileSync(hook, 'utf8'), '#!/bin/sh\necho old hook\n', 'without --force the old hook must not change');
 
   const forced = run(['guard', 'install', '--force'], dir);
   assert.equal(forced.status, 0, forced.stderr);
-  assert.match(forced.stdout, /备份/);
-  assert.equal(readFileSync(`${hook}.bak`, 'utf8'), '#!/bin/sh\necho 旧 hook\n');
+  assert.match(forced.stdout, /备份|backup/i);
+  assert.equal(readFileSync(`${hook}.bak`, 'utf8'), '#!/bin/sh\necho old hook\n');
   assert.equal(readFileSync(hook, 'utf8'), PRE_PUSH_HOOK_SH);
   assert.equal(statSync(hook).mode & 0o777, 0o755);
 });
 
-test('G1d status：missing / outdated；非 git 目录 install exit 2、status 报 not-git', () => {
+test('G1d status: missing / outdated; a non-git directory makes install exit 2 and status report not-git', () => {
   const dir = makeRepo();
 
   const missing = run(['guard', 'status', '--json'], dir);
@@ -264,14 +264,14 @@ test('G1d status：missing / outdated；非 git 目录 install exit 2、status �
   assert.equal(data.hookPath, null);
 });
 
-test('G2a0 令牌格式：<HEAD> <now+TTL>，TTL 默认 300s', () => {
+test('G2a0 token format: <HEAD> <now+TTL>, TTL defaults to 300s', () => {
   const head = 'a'.repeat(40);
   assert.equal(buildPushToken(head, 1_000_000), `${head} 1300\n`);
   assert.equal(PUSH_TOKEN_TTL_SECONDS, 300);
   assert.equal(buildPushToken(head, 1_000_500, 10), `${head} 1010\n`);
 });
 
-test('G2a hook 是 POSIX sh：不依赖 Node，不含 bash 专属语法', () => {
+test('G2a hook is POSIX sh: no Node dependency, no bash-only syntax', () => {
   assert.match(PRE_PUSH_HOOK_SH, /^#!\/bin\/sh\n/);
   assert.doesNotMatch(PRE_PUSH_HOOK_SH, /\bnode(?:js)?\b/);
   assert.doesNotMatch(PRE_PUSH_HOOK_SH, /\[\[|function\s+\w+\(\)\{|<<</);
@@ -279,7 +279,7 @@ test('G2a hook 是 POSIX sh：不依赖 Node，不含 bash 专属语法', () => 
   assert.match(PRE_PUSH_HOOK_SH, /--no-verify/);
 });
 
-test('G2b hook 放行：HEAD 匹配且在有效期内 exit 0', () => {
+test('G2b hook passes: matching HEAD within the expiry exits 0', () => {
   const dir = makeRepo();
   run(['guard', 'install'], dir);
   const head = git(dir, ['rev-parse', 'HEAD']);
@@ -290,20 +290,20 @@ test('G2b hook 放行：HEAD 匹配且在有效期内 exit 0', () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
-test('G2c hook 拒绝：缺失/过期/HEAD 不匹配/格式非法 → exit 1 且说明默认护栏与 --no-verify', () => {
+test('G2c hook rejects: missing/expired/HEAD mismatch/malformed -> exit 1 and explains the default guard and --no-verify', () => {
   const dir = makeRepo();
   run(['guard', 'install'], dir);
   const head = git(dir, ['rev-parse', 'HEAD']);
   const now = Math.floor(Date.now() / 1000);
 
   const cases: Array<{ name: string; content: string | null }> = [
-    { name: '缺失', content: null },
-    { name: '过期', content: `${head} ${now - 10}\n` },
-    { name: 'HEAD 不匹配', content: `${'0'.repeat(40)} ${now + 300}\n` },
-    { name: '格式非法（单字段）', content: `${head}\n` },
-    { name: '格式非法（多余字段）', content: `${head} ${now + 300} extra\n` },
-    { name: '格式非法（非十六进制 HEAD）', content: `zzzz ${now + 300}\n` },
-    { name: '格式非法（过期时间非整数）', content: `${head} soon\n` },
+    { name: 'missing', content: null },
+    { name: 'expired', content: `${head} ${now - 10}\n` },
+    { name: 'HEAD mismatch', content: `${'0'.repeat(40)} ${now + 300}\n` },
+    { name: 'malformed (single field)', content: `${head}\n` },
+    { name: 'malformed (extra field)', content: `${head} ${now + 300} extra\n` },
+    { name: 'malformed (non-hex HEAD)', content: `zzzz ${now + 300}\n` },
+    { name: 'malformed (non-integer expiry)', content: `${head} soon\n` },
   ];
 
   for (const item of cases) {
@@ -313,35 +313,35 @@ test('G2c hook 拒绝：缺失/过期/HEAD 不匹配/格式非法 → exit 1 且
       writeToken(dir, item.content);
     }
     const result = runHook(dir);
-    assert.equal(result.status, 1, `${item.name} 应被拦截`);
-    assert.match(result.stderr, /默认护栏/, `${item.name} 应说明默认护栏`);
-    assert.match(result.stderr, /--no-verify/, `${item.name} 应说明绕过方式`);
+    assert.equal(result.status, 1, `${item.name} must be blocked`);
+    assert.match(result.stderr, /default guard/i, `${item.name} must explain the default guard`);
+    assert.match(result.stderr, /--no-verify/, `${item.name} must explain the bypass`);
   }
 });
 
-test('G2d 临时仓库里直接 git push 被拦（护栏会红）；flow push 放行后 ref 更新', () => {
+test('G2d a direct git push in a temp repository is blocked (the guard goes red); flow push passes and updates the ref', () => {
   const { work, remote, head: oldHead } = makeRepoWithRemote();
   run(['guard', 'install'], work);
 
-  writeFileSync(join(work, 'b.txt'), '新提交\n', 'utf8');
-  commitAll(work, '待推送提交');
+  writeFileSync(join(work, 'b.txt'), 'new commit\n', 'utf8');
+  commitAll(work, 'pending push commit');
   const head = git(work, ['rev-parse', 'HEAD']);
   const direct = gitResult(work, ['push', 'origin', 'main']);
-  assert.notEqual(direct.status, 0, '未走 flow push 的直接推送必须被拦');
-  assert.match(direct.stderr, /默认护栏/);
-  assert.equal(git(remote, ['rev-parse', 'main']), oldHead, '被拦时远端不得更新');
+  assert.notEqual(direct.status, 0, 'a direct push that skips flow push must be blocked');
+  assert.match(direct.stderr, /default guard/i);
+  assert.equal(git(remote, ['rev-parse', 'main']), oldHead, 'the remote must not update when the push is blocked');
 
   writeGateReport(work, head);
   const pushed = run(
-    ['push', '--now', '--reason=本地校验后推送', '--dir', work, '--', 'origin', 'main'],
+    ['push', '--now', '--reason=push after local checks', '--dir', work, '--', 'origin', 'main'],
     work,
   );
   assert.equal(pushed.status, 0, pushed.stderr);
   assert.equal(git(remote, ['rev-parse', 'main']), head);
-  assert.equal(existsSync(tokenPath(work)), false, '推送后必须清理令牌');
+  assert.equal(existsSync(tokenPath(work)), false, 'the token must be cleaned up after the push');
 });
 
-test('G2e linked worktree：hook 装到 git 实际读取的 hooks，令牌在 worktree git-dir，直推被拦、flow push 放行', () => {
+test('G2e linked worktree: hook goes where git reads hooks, token lives in the worktree git-dir, direct push is blocked, flow push passes', () => {
   const { base, work, remote, head: mainHead } = makeRepoWithRemote();
   const wt = join(base, 'wt');
   git(work, ['worktree', 'add', '-b', 'side', wt]);
@@ -355,24 +355,24 @@ test('G2e linked worktree：hook 装到 git 实际读取的 hooks，令牌在 wo
   assert.equal(
     (JSON.parse(statusFromMain.stdout) as { status: string }).status,
     'installed',
-    'worktree 安装的 hook 在主工作树也应可见（git 读 common hooks）',
+    'a hook installed from the worktree must also be visible in the main worktree (git reads common hooks)',
   );
 
-  writeFileSync(join(wt, 'c.txt'), 'worktree 提交\n', 'utf8');
-  commitAll(wt, 'worktree 提交');
+  writeFileSync(join(wt, 'c.txt'), 'worktree commit\n', 'utf8');
+  commitAll(wt, 'worktree commit');
   const sideHead = git(wt, ['rev-parse', 'HEAD']);
 
   const direct = gitResult(wt, ['push', '-u', 'origin', 'side']);
-  assert.notEqual(direct.status, 0, 'worktree 里的直接推送也必须被拦');
-  assert.match(direct.stderr, /默认护栏/);
+  assert.notEqual(direct.status, 0, 'a direct push from the worktree must also be blocked');
+  assert.match(direct.stderr, /default guard/i);
 
   writeGateReport(wt, sideHead);
   const pushed = run(
-    ['push', '--now', '--reason=worktree 推送', '--dir', wt, '--', '-u', 'origin', 'side'],
+    ['push', '--now', '--reason=worktree push', '--dir', wt, '--', '-u', 'origin', 'side'],
     wt,
   );
   assert.equal(pushed.status, 0, pushed.stderr);
   assert.equal(git(remote, ['rev-parse', 'side']), sideHead);
   assert.equal(existsSync(tokenPath(wt)), false);
-  assert.equal(git(remote, ['rev-parse', 'main']), mainHead, '不得误更新 main');
+  assert.equal(git(remote, ['rev-parse', 'main']), mainHead, 'must not update main by mistake');
 });

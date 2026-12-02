@@ -1,11 +1,14 @@
 /**
- * `auto` 命令层：把现有命令按启动包顺序串成一个最小状态机。
+ * `auto` command layer: strings the existing commands into a minimal state machine
+ * in kit order.
  *
- * 只做状态判断与安全推进，不重写 brief / check-return / gate / handoff 的规则：
- * - status：只读，列出每一步 done/todo/blocked，并给出下一步；
- * - next：执行一个安全步骤（生成任务书、跑只读校验），遇到人工步骤就停。
+ * It only judges state and advances safely; it does not rewrite the brief /
+ * check-return / gate / handoff rules:
+ * - status: read-only; lists each step as done/todo/blocked and names the next step;
+ * - next: runs one safe step (generate a task book, run a read-only check), and stops
+ *   at any step that needs a human.
  *
- * 边界：不自动改代码、不自动写回执/证据、不自动 commit/push；gate 需 --yes。
+ * Boundaries: it never edits code, writes receipts/evidence, commits or pushes; gate needs --yes.
  */
 
 import {
@@ -25,15 +28,15 @@ import type { CheckReturnData } from './check-return.ts';
 import type { HandoffFacts } from '../core/handoff.ts';
 
 export interface AutoOptions {
-  /** 项目根；默认 cwd。 */
+  /** Project root; defaults to cwd. */
   dir?: string;
-  /** 显式任务包；缺省取 tasks 目录下最新的 *.task.json。 */
+  /** Explicit task package; defaults to the newest *.task.json under the tasks directory. */
   taskPath?: string;
-  /** 只读校验的 git 基线；不传则 check-return 只做形式检查。 */
+  /** git base for the read-only check; without it check-return runs a shape check only. */
   base?: string;
-  /** 允许执行 gate（会跑 gate.json 里的命令）。 */
+  /** Allow the gate to run (it executes the commands in gate.json). */
   yes: boolean;
-  /** 解析相对路径的根，由 CLI 传当前目录。 */
+  /** Root for resolving relative paths; the CLI passes the current directory. */
   cwd: string;
 }
 
@@ -56,7 +59,7 @@ export interface AutoStep {
   label: string;
   status: AutoStepStatus;
   detail: string;
-  /** 是否需要人工批准才能执行。 */
+  /** Whether execution needs human approval. */
   needsApproval?: boolean;
 }
 
@@ -105,13 +108,13 @@ function resolveDir(cwd: string, dir: string | undefined): string {
     stats = statSync(absolute);
   } catch {
     throw new AutoInputError(
-      '项目目录不存在。',
-      '用 --dir 指向存在的项目目录；相对路径按当前目录解析。',
+      'Project directory does not exist.',
+      '--dir must point to an existing project directory; relative paths resolve from the current directory.',
       absolute,
     );
   }
   if (!stats.isDirectory()) {
-    throw new AutoInputError('项目路径不是目录。', '--dir 指向目录，不是文件。', absolute);
+    throw new AutoInputError('Project path is not a directory.', '--dir must point to a directory, not a file.', absolute);
   }
   return absolute;
 }
@@ -237,13 +240,13 @@ export function buildAutoStatus(options: AutoOptions): AutoStatus {
   if (options.taskPath !== undefined) {
     const taskPath = resolveFrom(options.cwd, options.taskPath);
     if (!existsSync(taskPath)) {
-      throw new AutoInputError('任务包不存在。', '用 --task 指向存在的任务包 JSON。', taskPath);
+      throw new AutoInputError('Task package does not exist.', 'Point --task at an existing task package JSON file.', taskPath);
     }
     task = readTaskInfo(taskPath);
     if (task === null) {
       throw new AutoInputError(
-        '任务包无法解析。',
-        '按任务包顶层扁平模型修正：id、role、objective、criteria 必填。',
+        'Task package cannot be parsed.',
+        'Fix it to the flat top-level model: id, role, objective and criteria are required.',
         taskPath,
       );
     }
@@ -269,78 +272,78 @@ export function buildAutoStatus(options: AutoOptions): AutoStatus {
   steps.push(
     step(
       'config',
-      '项目配置',
+      'Project config',
       config.ok ? 'done' : 'blocked',
-      config.ok ? `${config.project ?? '未命名'} · ${config.kitVersion ?? '未标版本'}` : config.error ?? '.flow.json 不可用',
+      config.ok ? `${config.project ?? 'unnamed'} · ${config.kitVersion ?? 'no version'}` : config.error ?? '.flow.json is unusable',
     ),
   );
 
   if (task === null) {
-    steps.push(step('task', '任务包', 'blocked', '未找到任务包；先用 brief 需要的 *.task.json'));
+    steps.push(step('task', 'Task package', 'blocked', 'No task package found; add the *.task.json that brief needs first'));
   } else {
-    steps.push(step('task', '任务包', 'done', `${task.id}${task.title ? ` · ${task.title}` : ''}`));
+    steps.push(step('task', 'Task package', 'done', `${task.id}${task.title ? ` · ${task.title}` : ''}`));
     steps.push(
       step(
         'brief',
-        '任务书',
+        'Task book',
         taskbookExists ? 'done' : 'todo',
-        taskbookExists ? taskbookPath ?? '' : '缺任务书，next 可生成',
+        taskbookExists ? taskbookPath ?? '' : 'Task book missing; next can generate it',
       ),
     );
     steps.push(
       step(
         'receipt',
-        '交付记录',
+        'Delivery record',
         receiptExists ? 'done' : 'blocked',
-        receiptExists ? receiptPath ?? '' : '需要施工方写回执，不能自动生成',
+        receiptExists ? receiptPath ?? '' : 'The builder must write the receipt; auto cannot generate it',
       ),
     );
     if (!receiptExists) {
-      steps.push(step('check-return', '回执校验', 'blocked', '等交付记录'));
+      steps.push(step('check-return', 'Receipt check', 'blocked', 'Waiting for the delivery record'));
     } else if (!check.attempted) {
-      steps.push(step('check-return', '回执校验', 'blocked', check.error ?? '未执行'));
+      steps.push(step('check-return', 'Receipt check', 'blocked', check.error ?? 'not run'));
     } else if (check.ok) {
-      steps.push(step('check-return', '回执校验', 'done', '通过'));
+      steps.push(step('check-return', 'Receipt check', 'done', 'passed'));
     } else {
       steps.push(
         step(
           'check-return',
-          '回执校验',
+          'Receipt check',
           'todo',
-          check.error ?? `${check.summary?.errors ?? 0} 个错误、${check.summary?.warnings ?? 0} 个警告`,
+          check.error ?? `${check.summary?.errors ?? 0} errors, ${check.summary?.warnings ?? 0} warnings`,
         ),
       );
     }
 
     if (check.ok) {
       if (gate.status === 'present' && gate.ok === true && gate.applicability === 'current') {
-        steps.push(step('gate', '门禁', 'done', `通过 · ${gate.stepCount ?? 0} 步`));
+        steps.push(step('gate', 'Gate', 'done', `passed · ${gate.stepCount ?? 0} steps`));
       } else if (gate.status === 'present' && gate.ok === false) {
-        steps.push(step('gate', '门禁', 'blocked', '最近报告 failed；修好后重跑'));
+        steps.push(step('gate', 'Gate', 'blocked', 'The latest report failed; fix it and re-run'));
       } else {
         steps.push(
           step(
             'gate',
-            '门禁',
+            'Gate',
             'todo',
-            gate.status === 'present' ? `报告 ${gate.applicability ?? 'unknown'}，需重跑` : '未跑门禁',
+            gate.status === 'present' ? `report is ${gate.applicability ?? 'unknown'}; re-run needed` : 'gate has not run',
             true,
           ),
         );
       }
     } else {
-      steps.push(step('gate', '门禁', 'blocked', '等回执校验通过'));
+      steps.push(step('gate', 'Gate', 'blocked', 'Waiting for the receipt check to pass'));
     }
 
     steps.push(
       step(
         'evidence',
-        '证据归位',
+        'Evidence filing',
         evidenceCount > 0 ? 'done' : 'blocked',
-        evidenceCount > 0 ? `${evidenceCount} 条（未按任务过滤）` : '未归证据；用 evidence add 人工归位',
+        evidenceCount > 0 ? `${evidenceCount} entries (not filtered by task)` : 'No evidence filed; file it manually with evidence add',
       ),
     );
-    steps.push(step('handoff', '交接事实', 'ready', '随时可生成（只读）'));
+    steps.push(step('handoff', 'Handoff facts', 'ready', 'Can be generated at any time (read-only)'));
   }
 
   const next =
@@ -382,7 +385,7 @@ export function runAutoNext(options: AutoOptions): AutoNextResult {
       performed: false,
       needsApproval: false,
       complete: true,
-      message: '没有待办步骤。',
+      message: 'No pending steps.',
       status,
     };
   }
@@ -398,7 +401,7 @@ export function runAutoNext(options: AutoOptions): AutoNextResult {
 
   switch (next.id) {
     case 'brief': {
-      if (status.task === null || status.taskbookPath === null) return base('没有可生成的任务书。');
+      if (status.task === null || status.taskbookPath === null) return base('No task book to generate.');
       try {
         const result = generateBrief({
           taskPath: status.task.path,
@@ -411,17 +414,17 @@ export function runAutoNext(options: AutoOptions): AutoNextResult {
           performed: true,
           needsApproval: false,
           complete: false,
-          message: `已生成任务书：${result.outPath ?? status.taskbookPath}`,
+          message: `Generated task book: ${result.outPath ?? status.taskbookPath}`,
           status: buildAutoStatus(options),
           output: result.markdown,
         };
       } catch (error) {
-        if (error instanceof BriefInputError) return base(`生成任务书失败：${error.message}`);
+        if (error instanceof BriefInputError) return base(`Failed to generate the task book: ${error.message}`);
         throw error;
       }
     }
     case 'check-return': {
-      if (status.task === null || status.receiptPath === null) return base('缺少任务包或交付记录。');
+      if (status.task === null || status.receiptPath === null) return base('Missing task package or delivery record.');
       const check = runCheck(status.dir, status.task.path, status.receiptPath, options.base);
       const summary = check.summary;
       return {
@@ -430,14 +433,14 @@ export function runAutoNext(options: AutoOptions): AutoNextResult {
         needsApproval: false,
         complete: false,
         message: check.ok
-          ? `回执校验通过（${summary?.errors ?? 0} 错误 / ${summary?.warnings ?? 0} 警告）`
-          : `回执校验未通过：${check.error ?? `${summary?.errors ?? 0} 错误 / ${summary?.warnings ?? 0} 警告`}`,
+          ? `Receipt check passed (${summary?.errors ?? 0} errors / ${summary?.warnings ?? 0} warnings)`
+          : `Receipt check failed: ${check.error ?? `${summary?.errors ?? 0} errors / ${summary?.warnings ?? 0} warnings`}`,
         status: buildAutoStatus(options),
       };
     }
     case 'gate': {
       if (!options.yes) {
-        return base('门禁会执行 gate.json 里的命令；确认后加 --yes。');
+        return base('The gate runs the commands in gate.json; review them, then add --yes.');
       }
       try {
         const result = runGate({ cwd: status.dir, dir: status.dir });
@@ -447,11 +450,11 @@ export function runAutoNext(options: AutoOptions): AutoNextResult {
           performed: true,
           needsApproval: false,
           complete: false,
-          message: ok ? `门禁通过（${result.report.steps.length} 步）` : '门禁未通过；看报告里的失败步骤。',
+          message: ok ? `Gate passed (${result.report.steps.length} steps)` : 'Gate failed; see the failing steps in the report.',
           status: buildAutoStatus(options),
         };
       } catch (error) {
-        if (error instanceof GateInputError) return base(`门禁配置/执行失败：${error.message}`);
+        if (error instanceof GateInputError) return base(`Gate config/run failed: ${error.message}`);
         throw error;
       }
     }
@@ -463,25 +466,25 @@ export function runAutoNext(options: AutoOptions): AutoNextResult {
           performed: true,
           needsApproval: false,
           complete: true,
-          message: '已生成交接事实。',
+          message: 'Generated handoff facts.',
           status,
           output: result.markdown,
         };
       } catch (error) {
-        if (error instanceof HandoffInputError) return base(`生成交接失败：${error.message}`);
+        if (error instanceof HandoffInputError) return base(`Failed to generate the handoff: ${error.message}`);
         throw error;
       }
     }
     case 'receipt':
-      return base('需要施工方写交付记录；auto 不自动编造回执。');
+      return base('The builder must write the delivery record; auto does not invent receipts.');
     case 'evidence':
-      return base('需要人工/agent 用 evidence add 归位证据；auto 不猜主题。');
+      return base('A human or agent must file evidence with evidence add; auto does not guess topics.');
     case 'config':
-      return base('先修 .flow.json；auto 不自动改配置。');
+      return base('Fix .flow.json first; auto does not change config.');
     case 'task':
-      return base('先提供任务包 JSON；auto 不自动编任务。');
+      return base('Provide a task package JSON first; auto does not invent tasks.');
     default:
-      return base(`未知步骤：${next.id}`);
+      return base(`Unknown step: ${next.id}`);
   }
 }
 
@@ -502,12 +505,12 @@ export interface AutoRunResult {
 }
 
 /**
- * 连续推进安全步骤，遇到人工步骤/失败就停。
- * 不是“无脑全自动”：gate 仍要 --yes，回执/证据缺失仍会停。
+ * Advance safe steps in sequence; stop at a step that needs a human or at a failure.
+ * Not "fully automatic": gate still needs --yes, and a missing receipt/evidence still stops it.
  */
 export function runAutoRun(options: AutoOptions, maxSteps = 10): AutoRunResult {
   if (!Number.isInteger(maxSteps) || maxSteps < 1) {
-    throw new AutoInputError('--max-steps 必须是正整数。', '用 --max-steps=10 这类正整数。');
+    throw new AutoInputError('--max-steps must be a positive integer.', 'Use a positive integer such as --max-steps=10.');
   }
 
   const steps: AutoRunStep[] = [];
@@ -552,14 +555,14 @@ export function runAutoRun(options: AutoOptions, maxSteps = 10): AutoRunResult {
 }
 
 export function renderAutoStatus(status: AutoStatus): string[] {
-  const lines = [`项目：${status.dir}`];
+  const lines = [`Project: ${status.dir}`];
   lines.push(
     status.config.ok
-      ? `配置：${status.config.project ?? '未命名'} · ${status.config.kitVersion ?? '未标版本'}`
-      : `配置：失败（${status.config.error ?? '未知'}）`,
+      ? `Config: ${status.config.project ?? 'unnamed'} · ${status.config.kitVersion ?? 'no version'}`
+      : `Config: failed (${status.config.error ?? 'unknown'})`,
   );
-  lines.push(status.task === null ? '任务：未找到' : `任务：${status.task.id}${status.task.title ? ` · ${status.task.title}` : ''}`);
-  lines.push('步骤：');
+  lines.push(status.task === null ? 'Task: not found' : `Task: ${status.task.id}${status.task.title ? ` · ${status.task.title}` : ''}`);
+  lines.push('Steps:');
   for (const item of status.steps) {
     const mark =
       item.status === 'done'
@@ -571,12 +574,12 @@ export function renderAutoStatus(status: AutoStatus): string[] {
             : item.status === 'warn'
               ? '[warn]'
               : '[ready]';
-    lines.push(`  ${mark} ${item.label}：${item.detail}`);
+    lines.push(`  ${mark} ${item.label}: ${item.detail}`);
   }
   lines.push(
     status.next === null
-      ? '下一步：无'
-      : `下一步：${status.next.label}${status.next.needsApproval === true ? '（需 --yes）' : ''} — ${status.next.detail}`,
+      ? 'Next: none'
+      : `Next: ${status.next.label}${status.next.needsApproval === true ? ' (needs --yes)' : ''} — ${status.next.detail}`,
   );
   return lines;
 }

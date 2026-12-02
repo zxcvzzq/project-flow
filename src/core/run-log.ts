@@ -1,15 +1,18 @@
 /**
- * 运行台账（runs.jsonl）的纯函数：记录类型、runId、actor、解析、过滤、统计与裁剪。
+ * Pure functions for the run log (runs.jsonl): record type, runId, actor, parse,
+ * filter, stats and pruning.
  *
- * 台账是 append-only 的一行一 JSON；一次运行一条记录。只记录“这次跑了什么、
- * 谁跑的、代码/配置是什么状态、结果如何”，不记录环境变量与命令输出正文。
- * IO 在 `src/commands/run-log.ts`；这里不读文件、不打印、不退出。
+ * The log is append-only, one JSON per line, one record per run. It records only
+ * "what ran, who ran it, what state the code/config was in, and how it ended"; it
+ * does not record environment variables or command output. IO lives in
+ * `src/commands/run-log.ts`; this module reads no files, prints nothing and exits
+ * nowhere.
  */
 
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
-/** 默认台账位置（相对项目根）；与 gate-latest.json 同目录，便于一起归档。 */
+/** Default log location (relative to the project root); same directory as gate-latest.json so they archive together. */
 export const RUN_LOG_RELATIVE = join('docs', 'engineering', 'evidence', 'runs.jsonl');
 
 export const RUN_LOG_SCHEMA_VERSION = 1;
@@ -25,14 +28,14 @@ export interface RunLogStep {
 
 export interface RunLogRecord {
   schemaVersion: 1;
-  /** 本次运行短 ID（8 位十六进制），与 gate 报告/错误信封共用。 */
+  /** Short run ID (8 hex chars) shared with the gate report and error envelope. */
   runId: string;
-  /** 运行开始时间，ISO-8601 UTC。 */
+  /** Run start time, ISO-8601 UTC. */
   ts: string;
   command: string;
   argv: string[];
   cwd: string;
-  /** 本地 OS 用户或 CI actor。 */
+  /** Local OS user or CI actor. */
   actor: string;
   ci: boolean;
   head: string | null;
@@ -49,7 +52,7 @@ export interface RunLogStat {
   command: string;
   total: number;
   ok: number;
-  /** 成功率（百分比，保留 1 位小数）。 */
+  /** Success rate (percentage, one decimal place). */
   successRate: number;
   p50Ms: number;
   p95Ms: number;
@@ -57,18 +60,18 @@ export interface RunLogStat {
 }
 
 export interface RunLogFilter {
-  /** `YYYY-MM-DD` 或完整 ISO；按 ts 前缀比较。 */
+  /** `YYYY-MM-DD` or a full ISO timestamp; compared against the ts prefix. */
   since?: string;
   actor?: string;
   command?: string;
 }
 
-/** 8 位十六进制；默认 4 字节随机。测试可注入确定性字节。 */
+/** 8 hex chars; 4 random bytes by default. Tests may inject deterministic bytes. */
 export function createRunId(random: (size: number) => Buffer = randomBytes): string {
   return random(4).toString('hex');
 }
 
-/** 本地用户 / CI actor；CI 环境优先 GitHub Actions 的 actor。 */
+/** Local user / CI actor; in CI, prefer GitHub Actions' actor. */
 export function detectActor(env: NodeJS.ProcessEnv = process.env): {
   actor: string;
   ci: boolean;
@@ -129,11 +132,11 @@ function isRunLogRecord(value: unknown): value is RunLogRecord {
 
 export interface ParseRunLogResult {
   records: RunLogRecord[];
-  /** 无法解析/字段不全的行数；不阻断读取，由命令层提示。 */
+  /** Lines that cannot be parsed or are incomplete; reading continues and the command layer reports this count. */
   invalid: number;
 }
 
-/** 读文本 → 记录；空行跳过，坏行只计数，不抛异常（台账要能“带着坏行继续用”）。 */
+/** Text -> records; skip blank lines, count bad lines, never throw (the log must remain usable with bad lines). */
 export function parseRunLog(text: string): ParseRunLogResult {
   const records: RunLogRecord[] = [];
   let invalid = 0;
@@ -168,7 +171,7 @@ export function filterRunRecords(
   });
 }
 
-/** 最近 `limit` 条，保持时间顺序（旧 → 新）；limit 非正时返回空。 */
+/** The most recent `limit` records, keeping time order (old -> new); a non-positive limit returns empty. */
 export function takeRecentRunRecords(
   records: readonly RunLogRecord[],
   limit: number,
@@ -183,7 +186,7 @@ function percentile(sorted: readonly number[], ratio: number): number {
   return Math.round(sorted[index] ?? 0);
 }
 
-/** 按命令聚合：次数、成功率、P50/P95、最近失败时间；按命令名升序。 */
+/** Group by command: count, success rate, P50/P95 and latest failure time; sorted by command name ascending. */
 export function computeRunStats(records: readonly RunLogRecord[]): RunLogStat[] {
   const groups = new Map<string, RunLogRecord[]>();
   for (const record of records) {
@@ -212,7 +215,7 @@ export function computeRunStats(records: readonly RunLogRecord[]): RunLogStat[] 
   return stats;
 }
 
-/** 保留最近 `keep` 条；keep 非正时清空。 */
+/** Keep the most recent `keep` records; a non-positive keep clears the log. */
 export function pruneRunRecords(
   records: readonly RunLogRecord[],
   keep: number,

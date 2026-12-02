@@ -1,2 +1,2 @@
-/** 工具版本单一来源；package.json 的 version 必须与这里一致（npm run docs:check 会校验）。 */
+/** Single source of truth for the tool version; package.json "version" must match it (npm run docs:check verifies this). */
 export const VERSION = '0.1.0';

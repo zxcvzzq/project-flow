@@ -1,21 +1,26 @@
 /**
- * 文档系统核心：解析 `docs/.doc-system.json`、校验纳管文档的 front matter 与本地链接。
+ * Documentation-system core: parse `docs/.doc-system.json`, validate the front
+ * matter and local links of managed documents.
  *
- * 纯函数：不读文件、不打印、不退出；文件系统访问留给 `src/commands/doc.ts`。
+ * Pure functions: no file reads, no printing, no exits; filesystem access lives
+ * in `src/commands/doc.ts`.
  *
- * v1 范围（有意收窄，完整规则仍以启动包 `check-doc-system.py` 为准）：
- * - 只查 9 项元数据、枚举/日期、active current-state/contract 的 verified_against、
- *   deprecated 的 replaced_by 与本地 Markdown 链接；
- * - **不查** doc_type 必需章节、generated 三节、legacy LESSON 例外。
+ * v1 scope (intentionally narrow; the kit's `check-doc-system.py` remains the
+ * full rule set):
+ * - only the 9 metadata fields, enums/dates, verified_against for active
+ *   current-state/contract docs, replaced_by for deprecated docs, and local
+ *   Markdown links;
+ * - **does not check** required doc_type sections, the three generated sections,
+ *   or the legacy LESSON exception.
  */
 
-/** 固定配置文件：相对 `docs/` 目录。 */
+/** Fixed config file: relative to the `docs/` directory. */
 export const DOC_SYSTEM_FILE = '.doc-system.json';
 
-/** 唯一支持的配置格式版本。 */
+/** The only supported config format version. */
 export const DOC_FORMAT_VERSION = 1;
 
-/** 9 个必需元数据字段（按报告顺序固定，保证输出可复现）。 */
+/** The 9 required metadata fields (fixed report order for reproducible output). */
 export const REQUIRED_META_FIELDS = [
   'title',
   'doc_type',
@@ -46,7 +51,7 @@ export const DOC_MAINTENANCE_MODES = ['manual', 'generated', 'evidence'] as cons
 
 export const DOC_STATUSES = ['active', 'needs-verification', 'deprecated', 'archived'] as const;
 
-/** active 的 current-state/contract 不允许用这些占位值冒充“当前已验证”。 */
+/** Active current-state/contract docs may not use these placeholders to fake "currently verified". */
 export const PLACEHOLDER_VERIFIED_AGAINST = ['not-version-bound', 'unknown', 'pending', 'tbd'];
 
 const LAST_VERIFIED_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -56,7 +61,7 @@ export interface DocSystemConfig {
   formatVersion: number;
   project: string;
   allowEmptyManagedDocs: boolean;
-  /** 相对 `docs/` 目录的纳管路径（已去首尾空白，保持配置顺序）。 */
+  /** Managed paths relative to the `docs/` directory (trimmed, config order preserved). */
   managedDocs: string[];
 }
 
@@ -66,7 +71,7 @@ export type DocConfigResult =
 
 export interface DocFrontMatter {
   fields: Record<string, string>;
-  /** front matter 之后的正文。 */
+  /** Body after the front matter. */
   body: string;
 }
 
@@ -75,9 +80,9 @@ export type DocFrontMatterResult =
   | { ok: false; message: string };
 
 export interface LocalLink {
-  /** 原样目标（已去首尾空白与可选 < >），用于报错点名。 */
+  /** Original target (trimmed, optional < > removed), used to name the failing link. */
   target: string;
-  /** 解码并去掉 #fragment / ?query 后的本地路径；空串表示目标为空。 */
+  /** Decoded local path with #fragment / ?query removed; an empty string means an empty target. */
   path: string;
 }
 
@@ -86,60 +91,61 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * 解析配置文件文本。缺字段、类型不对、空清单（未显式 allow）都在这里拒绝。
- * 调用方负责把 `message` 包进带路径的错误里。
+ * Parse the config file text. Missing fields, wrong types and an empty list
+ * (without an explicit allow) are rejected here. Callers wrap `message` in an
+ * error that includes the path.
  */
 export function parseDocSystemConfig(text: string): DocConfigResult {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
-    return { ok: false, message: '不是合法 JSON。' };
+    return { ok: false, message: 'Not valid JSON.' };
   }
   if (!isPlainObject(parsed)) {
-    return { ok: false, message: '顶层必须是对象。' };
+    return { ok: false, message: 'Top level must be an object.' };
   }
 
   if (!Object.hasOwn(parsed, 'format_version')) {
-    return { ok: false, message: '缺少 format_version（当前只支持 1）。' };
+    return { ok: false, message: 'Missing format_version (only 1 is supported).' };
   }
   if (parsed.format_version !== DOC_FORMAT_VERSION) {
-    return { ok: false, message: 'format_version 只支持 1。' };
+    return { ok: false, message: 'format_version only supports 1.' };
   }
 
   if (!Object.hasOwn(parsed, 'project')) {
-    return { ok: false, message: '缺少 project（非空字符串）。' };
+    return { ok: false, message: 'Missing project (non-empty string).' };
   }
   if (typeof parsed.project !== 'string' || parsed.project.trim() === '') {
-    return { ok: false, message: 'project 必须是非空字符串。' };
+    return { ok: false, message: 'project must be a non-empty string.' };
   }
 
   let allowEmpty = false;
   if (Object.hasOwn(parsed, 'allow_empty_managed_docs')) {
     if (typeof parsed.allow_empty_managed_docs !== 'boolean') {
-      return { ok: false, message: 'allow_empty_managed_docs 必须是布尔值。' };
+      return { ok: false, message: 'allow_empty_managed_docs must be a boolean.' };
     }
     allowEmpty = parsed.allow_empty_managed_docs;
   }
 
   if (!Object.hasOwn(parsed, 'managed_docs')) {
-    return { ok: false, message: '缺少 managed_docs（相对 docs 目录的字符串数组）。' };
+    return { ok: false, message: 'Missing managed_docs (array of strings relative to the docs directory).' };
   }
   const rawManaged = parsed.managed_docs;
   if (!Array.isArray(rawManaged)) {
-    return { ok: false, message: 'managed_docs 必须是字符串数组。' };
+    return { ok: false, message: 'managed_docs must be an array of strings.' };
   }
   const managedDocs: string[] = [];
   for (const item of rawManaged) {
     if (typeof item !== 'string' || item.trim() === '') {
-      return { ok: false, message: 'managed_docs 条目必须是非空字符串。' };
+      return { ok: false, message: 'managed_docs entries must be non-empty strings.' };
     }
     managedDocs.push(item.trim());
   }
   if (managedDocs.length === 0 && !allowEmpty) {
     return {
       ok: false,
-      message: 'managed_docs 为空；确属有意请设置 allow_empty_managed_docs=true。',
+      message: 'managed_docs is empty; set allow_empty_managed_docs=true if this is intentional.',
     };
   }
 
@@ -155,10 +161,12 @@ export function parseDocSystemConfig(text: string): DocConfigResult {
 }
 
 /**
- * 解析文档 front matter（扁平 `key: value`，与回执解析器同形，但不复用其回执措辞）。
+ * Parse document front matter (flat `key: value`, same shape as the receipt
+ * parser but with its own wording).
  *
- * 与启动包检查器一致：拒绝空键、重复键与不是 `key: value` 的行；
- * 引号包裹的值去掉一层引号。只解析，不做字段语义校验。
+ * Matches the kit checker: reject empty keys, duplicate keys and lines that are
+ * not `key: value`; strip one layer of surrounding quotes. Parse only, no field
+ * semantics.
  */
 export function parseDocFrontMatter(text: string): DocFrontMatterResult {
   const normalized = text.replace(/^\uFEFF/, '');
@@ -167,7 +175,7 @@ export function parseDocFrontMatter(text: string): DocFrontMatterResult {
   let open = 0;
   while (open < lines.length && (lines[open] ?? '').trim() === '') open += 1;
   if ((lines[open] ?? '').trim() !== '---') {
-    return { ok: false, message: '缺少 YAML front matter（首个非空行必须是 ---）。' };
+    return { ok: false, message: 'Missing YAML front matter (the first non-empty line must be ---).' };
   }
 
   let close = -1;
@@ -178,7 +186,7 @@ export function parseDocFrontMatter(text: string): DocFrontMatterResult {
     }
   }
   if (close === -1) {
-    return { ok: false, message: 'front matter 未闭合（缺少结束的 --- 行）。' };
+    return { ok: false, message: 'front matter is not closed (missing closing --- line).' };
   }
 
   const fields: Record<string, string> = {};
@@ -187,15 +195,15 @@ export function parseDocFrontMatter(text: string): DocFrontMatterResult {
     if (line === '' || line.startsWith('#')) continue;
     const colon = line.indexOf(':');
     if (colon <= 0) {
-      return { ok: false, message: `front matter 第 ${index + 1} 行不是 key: value。` };
+      return { ok: false, message: `front matter line ${index + 1} is not key: value.` };
     }
     const key = line.slice(0, colon).trim();
     let value = line.slice(colon + 1).trim();
     if (key === '') {
-      return { ok: false, message: `front matter 第 ${index + 1} 行键为空。` };
+      return { ok: false, message: `front matter line ${index + 1} has an empty key.` };
     }
     if (Object.hasOwn(fields, key)) {
-      return { ok: false, message: `front matter 第 ${index + 1} 行键重复：'${key}'。` };
+      return { ok: false, message: `front matter line ${index + 1} repeats key '${key}'.` };
     }
     if (value.length >= 2) {
       const first = value[0];
@@ -219,23 +227,24 @@ function hasValue(fields: Record<string, string>, key: string): boolean {
 }
 
 /**
- * 校验 9 项元数据与状态相关规则；返回人类可读的错误消息（空数组 = 通过）。
- * 只做语义校验；`deprecated` 的 replaced_by 目标是否存在由命令层查文件系统。
+ * Validate the 9 metadata fields and status rules; return human-readable error
+ * messages (an empty array means pass). Semantic validation only; whether a
+ * `deprecated` doc's replaced_by target exists is checked by the command layer.
  */
 export function validateDocMetadata(fields: Record<string, string>): string[] {
   const messages: string[] = [];
 
   for (const field of REQUIRED_META_FIELDS) {
     if (!Object.hasOwn(fields, field)) {
-      messages.push(`缺少元数据字段 '${field}'`);
+      messages.push(`missing metadata field '${field}'`);
     } else if ((fields[field] ?? '').trim() === '') {
-      messages.push(`元数据字段 '${field}' 为空`);
+      messages.push(`metadata field '${field}' is empty`);
     }
   }
 
   const docType = fields.doc_type;
   if (hasValue(fields, 'doc_type') && !DOC_TYPES.includes(docType as (typeof DOC_TYPES)[number])) {
-    messages.push(`非法 doc_type '${docType}'`);
+    messages.push(`invalid doc_type '${docType}'`);
   }
 
   const mode = fields.maintenance_mode;
@@ -243,17 +252,17 @@ export function validateDocMetadata(fields: Record<string, string>): string[] {
     hasValue(fields, 'maintenance_mode') &&
     !DOC_MAINTENANCE_MODES.includes(mode as (typeof DOC_MAINTENANCE_MODES)[number])
   ) {
-    messages.push(`非法 maintenance_mode '${mode}'`);
+    messages.push(`invalid maintenance_mode '${mode}'`);
   }
 
   const status = fields.status;
   if (hasValue(fields, 'status') && !DOC_STATUSES.includes(status as (typeof DOC_STATUSES)[number])) {
-    messages.push(`非法 status '${status}'`);
+    messages.push(`invalid status '${status}'`);
   }
 
   if (hasValue(fields, 'last_verified')) {
     if (!LAST_VERIFIED_PATTERN.test(fields.last_verified ?? '')) {
-      messages.push('last_verified 必须使用 YYYY-MM-DD');
+      messages.push('last_verified must use YYYY-MM-DD');
     }
   }
 
@@ -265,18 +274,18 @@ export function validateDocMetadata(fields: Record<string, string>): string[] {
     PLACEHOLDER_VERIFIED_AGAINST.includes(verifiedAgainst.toLowerCase())
   ) {
     messages.push(
-      `active ${fields.doc_type} 的 verified_against 必须绑定 commit/tag/schema 版本，不能是占位值 '${verifiedAgainst}'`,
+      `active ${fields.doc_type} verified_against must bind a commit/tag/schema version, not the placeholder '${verifiedAgainst}'`,
     );
   }
 
   if (fields.status === 'deprecated' && (fields.replaced_by ?? '').trim() === '') {
-    messages.push('deprecated 文档必须设置 replaced_by（本地路径或 http(s) URL）');
+    messages.push('deprecated documents must set replaced_by (local path or http(s) URL)');
   }
 
   return messages;
 }
 
-/** 去掉 fenced code block（``` / ~~~）内容，保留行数。 */
+/** Remove fenced code block (``` / ~~~) content while preserving line count. */
 function stripFencedCode(text: string): string {
   const out: string[] = [];
   let fence: string | null = null;
@@ -333,12 +342,13 @@ function localPath(target: string): string {
 }
 
 /**
- * 提取正文中需要检查的本地 Markdown 链接（含图片）。
+ * Extract local Markdown links (including images) that need checking.
  *
- * - 先去掉 fenced code 与行内代码，避免示例被当成真链接；
- * - 忽略 http(s)/mailto/#/data；
- * - 保留空目标（`[]()`），由命令层报“链接目标为空”；
- * - 返回的 `path` 已解码并去掉 fragment/query，但相对路径由调用方按文件所在目录解析。
+ * - Strip fenced code and inline code first so examples are not treated as real links;
+ * - ignore http(s)/mailto/#/data;
+ * - keep empty targets (`[]()`); the command layer reports "empty link target";
+ * - the returned `path` is decoded and has fragment/query removed; callers
+ *   resolve relative paths against the document's directory.
  */
 export function findLocalLinks(body: string): LocalLink[] {
   const text = stripInlineCode(stripFencedCode(body));
@@ -356,7 +366,7 @@ export function findLocalLinks(body: string): LocalLink[] {
   return links;
 }
 
-/** `replaced_by` 支持逗号/分号/空白分隔多个目标。 */
+/** `replaced_by` accepts multiple targets separated by commas, semicolons or whitespace. */
 export function splitReplacedBy(value: string): string[] {
   return value
     .split(/[,;]\s*|\s+/)
