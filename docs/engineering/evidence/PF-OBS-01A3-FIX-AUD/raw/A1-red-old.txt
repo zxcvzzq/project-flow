@@ -1,0 +1,17 @@
+core.quotepath local exit=1 (1 = unset, git default true)
+CHECK A1 clean committed non-ASCII receipt stays current: PASS (current|)
+CHECK A1 clean committed ASCII plan stays current: PASS (current|)
+--- raw git status --porcelain -uall (default quotepath) ---
+M "docs/engineering/tasks/\344\272\244\344\273\230-AUD9.md"
+?? docs/engineering/plans/CTRL-UNTRACKED.md
+?? "docs/engineering/plans/\350\256\241\345\210\222-\346\234\252\350\267\237\350\270\252\345\256\241\350\256\241.md"
+--- raw -z records (JSON-escaped, field order visible) ---
+[" M docs/engineering/tasks/交付-AUD9.md","?? docs/engineering/plans/CTRL-UNTRACKED.md","?? docs/engineering/plans/计划-未跟踪审计.md",""]
+CHECK A1 non-ASCII tracked-dirty receipt -> unknown: FAIL (current|)
+CHECK A1 dirty reason contains uncommitted: FAIL (current|)
+CHECK A1 fully-CJK untracked plan -> unknown: FAIL (current|)
+CHECK A1 untracked reason contains uncommitted: FAIL (current|)
+CHECK A1 ASCII untracked control -> unknown (no regression): PASS (unknown|uncommitted change affects the judgment; the evaluated version is not the committed one)
+CHECK A1 clean ASCII plan not over-flagged: PASS (current|)
+SUMMARY phase=a1 cli=/tmp/aud-a3fix-old-637/src/cli.ts checks=8 pass=4 fail=4
+A1-old-exit=1

@@ -1,0 +1,30 @@
+3d33f0e1c805f9e3f0cb47843345e6f7af3e9ca3 fix(pf-obs): parse git status porcelain with -z + core.quotepath=off (PF-OBS-01A3-FIX)
+
+src/commands/project-status.ts
+tests/project-status.test.ts
+----
+8153702a0cd5552d5bb6573f0891dc745cb3a78f docs(pf-obs): deliver PF-OBS-01A3-FIX receipt and evidence
+
+docs/engineering/evidence/PF-OBS-01A3-FIX/F1.md
+docs/engineering/evidence/PF-OBS-01A3-FIX/F2.md
+docs/engineering/evidence/PF-OBS-01A3-FIX/F3.md
+docs/engineering/evidence/PF-OBS-01A3-FIX/F4.md
+docs/engineering/evidence/PF-OBS-01A3-FIX/F5.md
+docs/engineering/evidence/PF-OBS-01A3-FIX/raw/check-full.txt
+docs/engineering/evidence/PF-OBS-01A3-FIX/raw/check-return.txt
+docs/engineering/evidence/PF-OBS-01A3-FIX/raw/docs-check.txt
+docs/engineering/evidence/PF-OBS-01A3-FIX/raw/e2e-untracked.txt
+docs/engineering/evidence/PF-OBS-01A3-FIX/raw/green-focused.txt
+docs/engineering/evidence/PF-OBS-01A3-FIX/raw/npm-check.txt
+docs/engineering/evidence/PF-OBS-01A3-FIX/raw/quotepath-demo.txt
+docs/engineering/evidence/PF-OBS-01A3-FIX/raw/red-focused.txt
+docs/engineering/evidence/PF-OBS-01A3-FIX/raw/typecheck.txt
+docs/engineering/experience/GEN-PF-OBS-01A3-FIX.md
+"docs/engineering/tasks/\344\272\244\344\273\230-PF-OBS-01A3-FIX.md"
+----
+agent-runs/quota in f59aa1b..8153702:
+0
+remote branches containing D2:
+       0
+gate-latest.json:
+ls: docs/engineering/evidence/gate-latest.json: No such file or directory

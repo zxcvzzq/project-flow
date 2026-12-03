@@ -1,0 +1,30 @@
+core.quotepath local exit=1 (1 = unset, git default true)
+--- raw git status --porcelain -uall (default quotepath, line form) ---
+R  "docs/engineering/tasks/\344\272\244\344\273\230-RENOLD.md" -> "docs/engineering/tasks/\344\272\244\344\273\230-RENNEW.md"
+?? "docs/engineering/plans/ARROW -> PHANTOM.md"
+?? "docs/engineering/plans/\347\256\255\345\244\264 -> \345\271\273\345\275\261.md"
+--- raw -z records (JSON-escaped: rename target/source field order) ---
+["R  docs/engineering/tasks/交付-RENNEW.md","docs/engineering/tasks/交付-RENOLD.md","?? docs/engineering/plans/ARROW -> PHANTOM.md","?? docs/engineering/plans/箭头 -> 幻影.md",""]
+--- od -c of the same -z output (NUL bytes visible) ---
+0000000    R           d   o   c   s   /   e   n   g   i   n   e   e   r
+0000020    i   n   g   /   t   a   s   k   s   /  交  **  **  付  **  **
+0000040    -   R   E   N   N   E   W   .   m   d  \0   d   o   c   s   /
+0000060    e   n   g   i   n   e   e   r   i   n   g   /   t   a   s   k
+0000100    s   /  交  **  **  付  **  **   -   R   E   N   O   L   D   .
+0000120    m   d  \0   ?   ?       d   o   c   s   /   e   n   g   i   n
+0000140    e   e   r   i   n   g   /   p   l   a   n   s   /   A   R   R
+0000160    O   W       -   >       P   H   A   N   T   O   M   .   m   d
+0000200   \0   ?   ?       d   o   c   s   /   e   n   g   i   n   e   e
+0000220    r   i   n   g   /   p   l   a   n   s   /  箭  **  **  头  **
+0000240   **       -   >      幻  **  **  影  **  **   .   m   d  \0    
+0000257
+
+CHECK A2 staged rename target -> unknown: FAIL (current|)
+CHECK A2 rename reason contains uncommitted: FAIL (current|)
+CHECK A2 renamed-away source not projected: PASS (ABSENT)
+CHECK A2 CJK name with literal " -> " keeps full path -> unknown: FAIL (current|)
+CHECK A2 ASCII name with literal " -> " -> unknown (old parser arrow-splits and misses it): FAIL (current|)
+CHECK A2 no phantom arrow-suffix doc (幻影.md): PASS (absent)
+CHECK A2 no phantom arrow-suffix doc (PHANTOM.md): PASS (absent)
+SUMMARY phase=a2 cli=/tmp/aud-a3fix-old-637/src/cli.ts checks=7 pass=3 fail=4
+A2-old-exit=1
