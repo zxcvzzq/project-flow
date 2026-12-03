@@ -1,0 +1,10 @@
+PASS F2.1 exit 0 without --as-of (config drives) :: status=0 
+PASS F2.2 envelope.asOf normalized to canonical Z :: asOf=2026-12-04T00:00:00Z
+PASS F2.3 envelope.window.from/to canonical Z :: {"from":"2026-11-04T00:00:00Z","to":"2026-12-04T00:00:00Z"}
+PASS F2.4 coverage.tasksObserved==2 attemptsObserved==2 (at==from in; both edges out) :: {"tasksObserved":2,"attemptsObserved":2}
+PASS F2.5 card delivery denominator==2 numerator==2 (T-IN1,T-IN2) :: {"num":2,"den":2}
+PASS F2.6 coverage.tasksObserved == card denominator (envelope self-consistent) :: coverage=2 card=2
+PASS F2.7 out_of_window discloses exactly the two edge runs :: ["r-edge1","r-edge2"]
+PASS F2.8 offset config and canonical-Z twin give identical envelopes (snapshotId excepted: raw bytes differ) :: twin status=0
+PASS F2.9 negative: unparseable config.asOf rejected exit 2, ok:false, names asOf, no stack :: status=2 msg=asOf is not a parseable timestamp: "not-a-timestamp"
+SUMMARY[F2]: 9 checks, PASS 9, FAIL 0

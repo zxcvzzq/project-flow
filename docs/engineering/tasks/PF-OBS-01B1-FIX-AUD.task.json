@@ -1,0 +1,153 @@
+{
+  "id": "PF-OBS-01B1-FIX-AUD",
+  "title": "PF-OBS-01B1-FIX 独立复验",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-b1-fix-aud",
+    "head": "130e9ef"
+  },
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-01B1-FIX"
+  ],
+  "dispatch_profile": "auditor-strong",
+  "objective": "独立复验 scorecard.v1 三项 P2 修复：多项目游标快照序、偏移 config 归一、非规范 cost kind 降级。",
+  "non_goals": [
+    "不改产品代码、测试、冻结夹具、任务包或真实台账。"
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-OBS-01B1-FIX-AUD.md",
+    "docs/engineering/evidence/PF-OBS-01B1-FIX-AUD/**",
+    "docs/engineering/experience/GEN-PF-OBS-01B1-FIX-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "plugin/**",
+    "skills/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    ".env*",
+    "gate.json"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01B1-AUD.md"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01B1-FIX.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-OBS-02S-scorecard-v1.md"
+    },
+    {
+      "path": "docs/engineering/plans/56-PF下一阶段并行施工计划.md"
+    },
+    {
+      "path": "tests/fixtures/scorecard/events.json"
+    },
+    {
+      "path": "tests/fixtures/scorecard/expected.json"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "F1 独立复验：多根根-id 序 a,b 与 projectId 序 proj-aaa(b),proj-zzz(a)、PAGE=1 时，第 2 页不再报 cursor expired；游标绑定值与信封 snapshotId 同源；单根 snapshotId 仍 e07ac72b6dfc16cd。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01B1-FIX-AUD/A1.md"
+    },
+    {
+      "id": "A2",
+      "statement": "F2 独立复验：+08:00 config 的 asOf/windowFrom/windowTo 被归一为规范 Z；envelope.asOf/window 规范；coverage.tasksObserved 与卡分母/诊断一致；单根与金本无回归。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01B1-FIX-AUD/A2.md"
+    },
+    {
+      "id": "A3",
+      "statement": "F3 独立复验：cost.kind 为 Estimated/ESTIMATED/带空白/越枚举且带金额或凭据时均降级 unknown、amount=null、priceCredential=false 并出诊断；actual 保留；规范 estimated 只出 estimated_cost_not_aggregated；金本逐字节不变。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01B1-FIX-AUD/A3.md"
+    },
+    {
+      "id": "A4",
+      "statement": "修复真实先红后绿：父提交 0a4a6e7 上审计自建探针/定向测试失败，D1 941a99d 绿；定向 20/20、全量 npm run check 不低于 841 且 0 失败、docs:check 0。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01B1-FIX-AUD/A4.md"
+    },
+    {
+      "id": "A5",
+      "statement": "边界与质量：D1 仅 src/core/scorecard.ts、src/commands/scorecard.ts、tests/scorecard-entries.test.ts，D2 仅证据/回执/GEN；冻结夹具/契约/台账零改动；check-return 对 AUD setup 0 errors；未 push、未跑正式 gate；未验证项如实。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01B1-FIX-AUD/A5.md"
+    }
+  ],
+  "red_lines": [
+    "只读审计；不得修改 src/tests/plugin/skills/任务包/冻结夹具/真实台账。",
+    "审计模型必须与 builder 不同；首选 cc-qwen4-max-ro，替补 grok-47-ro。",
+    "禁止访问 8787/8812、云端、生产、真实供应商；不 push、不跑正式 gate。",
+    "问题只记「需要决定」的 needs/blocking/question/options/recommendation/consequence；最终裁决属 lead。"
+  ],
+  "estimate": {
+    "minutes": 30,
+    "extensionMinutes": 15,
+    "confidence": "medium",
+    "basis": "三项 P2 修复的独立反例复验与质量门。",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude-ro",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-OBS-01B1-FIX-AUD.md"
+    ],
+    "note": "回执按 A1–A5 给独立证据与结论。"
+  },
+  "experience": {
+    "note": "按 auditor 三源检索。",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入和版本",
+      "预期",
+      "实际",
+      "命令/退出码",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  }
+}

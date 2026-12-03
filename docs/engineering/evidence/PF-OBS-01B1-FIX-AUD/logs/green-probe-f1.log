@@ -1,0 +1,11 @@
+PASS F1.1 page1 exit 0 :: status=0 
+PASS F1.2 envelope projects ordered by projectId :: ["proj-aaa","proj-zzz"]
+PASS F1.3 envelope.snapshotId == independent projectId-order sha256(bytesA+bytesB)[0:16] :: envelope=b3b00f76595b8b06 independent=b3b00f76595b8b06
+PASS F1.4 nextCursor binds the envelope snapshotId, offset 1 :: {"v":1,"snapshotId":"b3b00f76595b8b06","offset":1}
+PASS F1.5 pagination walk: pages 2..4 exit 0, no false cursor-expired :: pages=4
+PASS F1.6 walk covers all 4 evidence rows exactly once; final nextCursor null :: seen=["E-run-r-aa1","E-run-r-aa2","E-run-r-aa3","E-run-r-zz1"] cursor=null
+PASS F1.7 control: root-id order == projectId order, page2 exit 0 :: s1=0 s2=0
+PASS F1.8 negative control: genuinely changed material still expires the old cursor (exit 2, reason, no stack) :: status=2 msg=cursor expired: it is bound to snapshot b3b00f76595b8b06, the current snapshot is f4f55bbb74717052
+PASS F1.9 single-root gold snapshotId still e07ac72b6dfc16cd == independent sha256(events bytes)[0:16] :: status=0 snapshot=e07ac72b6dfc16cd sha=e07ac72b6dfc16cd
+PASS F1.10 gold envelope deep-equals frozen expected.json
+SUMMARY[F1]: 10 checks, PASS 10, FAIL 0

@@ -1,0 +1,14 @@
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+const repo = process.argv[2]; const out = process.argv[3];
+const dir = mkdtempSync(join(tmpdir(), 'aud-gold-'));
+mkdirSync(join(dir, 'docs/engineering/scorecard'), { recursive: true });
+writeFileSync(join(dir, '.flow.json'), JSON.stringify({ project: 'aud-probe', kit: { path: 'kit', version: 'v1' } }));
+writeFileSync(join(dir, 'docs/engineering/scorecard/events.json'), readFileSync(join(repo, 'tests/fixtures/scorecard/events.json')));
+const home = mkdtempSync(join(tmpdir(), 'aud-gold-home-'));
+const r = spawnSync(process.execPath, [join(repo, 'src/cli.ts'), 'scorecard', '--root=g', '--as-of=2026-12-04T00:00:00Z', '--json'], { cwd: repo, encoding: 'utf8', env: { ...process.env, FLOW_HOME: home, FLOW_SCORECARD_ROOTS: `g=${dir}` } });
+writeFileSync(out, r.stdout);
+console.log(`GOLD_CAPTURE_EXIT=${r.status} bytes=${r.stdout.length}`);
+process.exit(r.status ?? 2);

@@ -1,0 +1,10 @@
+PASS F3.1 exit 0 :: status=0 
+FAIL F3.2 USD actual total == 2.5 (no case/whitespace/out-of-enum variant leaks in) :: value=152.5 state=partial
+PASS F3.3 USD state partial (unknown class present, never summed as 0) :: state=partial
+FAIL F3.4 unknownSampleRefs == the 8 downgraded/price-less rows; length == nUnknown :: ["r-clean","r-cred","r-noamt"]
+FAIL F3.5 trimmed-canonical estimated disclosed: refs [r-ws, r-ws2] :: ["r-noamt"]
+FAIL F3.6 case/out-of-enum variants disclosed: refs [r-cap, r-cred, r-enum, r-mix]
+FAIL F3.7 clean unknown / price-less estimated rows are not re-disclosed :: [["r-noamt"],[]]
+PASS F3.8 gold envelope deep-equals frozen expected.json :: status=0
+PASS F3.9 gold diagnostics unchanged (no estimated/non_actual cost notes on gold) :: ["cross_tree_duplicate","multi_currency_not_aggregated","out_of_window"]
+SUMMARY[F3]: 9 checks, PASS 4, FAIL 5
