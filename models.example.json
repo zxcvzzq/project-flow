@@ -502,21 +502,21 @@
     },
     "auditor": {
       "prefer": [
-        "codebuddy-hy4-ro",
-        "cc-qwen38-flash-ro",
+        "cc-qwen4-max-ro",
         "grok-47-ro",
-        "dsh-deepseek-ro"
+        "codebuddy-hy4-ro",
+        "cc-qwen38-flash-ro"
       ],
-      "note": "独立审计：非 Codex 只读池；已移除 Copilot/Qoder；CodeBuddy 首发，Claude qwen3.8 只读候补。"
+      "note": "独立审计：L2 默认 Claude Code Qwen4-Max 只读；Grok 4.7 内核只读为第二选择；qwen3.8-flash 仅用于低成本/简单审计。"
     },
     "reviewer": {
       "prefer": [
-        "cc-qwen38-flash-ro",
-        "codebuddy-hy4-ro",
+        "cc-qwen4-max-ro",
         "grok-47-ro",
-        "dsh-deepseek-ro"
+        "codebuddy-hy4-ro",
+        "cc-qwen38-flash-ro"
       ],
-      "note": "独立复核：与 auditor 不同首发；已移除 Copilot/Qoder/qwen4-max 高价位。"
+      "note": "独立复核：L2 与审计同档，优先 Qwen4-Max；简单复核可用 qwen3.8-flash。"
     },
     "ops": {
       "adaptive": true,
@@ -549,6 +549,13 @@
         "agy-hydrogen-high-ro"
       ],
       "note": "Antigravity 只读位只能读文档，不能运行测试；不进入默认审计池。"
+    },
+    "auditor-strong": {
+      "prefer": [
+        "cc-qwen4-max-ro",
+        "grok-47-ro"
+      ],
+      "note": "高保证独立审计：优先 Qwen4-Max；Grok 4.7 read-only 沙箱为备选。"
     }
   },
   "roles": {
