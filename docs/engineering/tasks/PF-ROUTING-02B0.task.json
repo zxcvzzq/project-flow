@@ -1,0 +1,163 @@
+{
+  "id": "PF-ROUTING-02B0",
+  "title": "受管 job 的状态、交接与 ACK 契约",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-ROUTING-02A"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-routing-02b0",
+    "head": "72bf928d7d0bafecd482a0ebe68460436fb10c22"
+  },
+  "plan_version": 1,
+  "objective": "交付规范、可重放的合成事件轨迹及分离的期望投影，供 PF 生命周期和 DSH 接收端分别实现。 前件：02A 交付判定已接收。使用冻结的 02A 事实，与 02C0 并行；本包为后续 JOB/ACK 两包提供接口。",
+  "non_goals": [
+    "不实现 supervisor、定时器、通知端、CLI 或真实台账写入；不以夹具宣称真实 DSH ACK 成功。"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02.md"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-ROUTING-02A-2026-12-03.md"
+    },
+    {
+      "path": "src/core/delivery.ts"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/plans/PF-ROUTING-02B0/contract.md",
+    "docs/engineering/plans/PF-ROUTING-02B0/events.json",
+    "docs/engineering/plans/PF-ROUTING-02B0/expected.json",
+    "docs/engineering/evidence/PF-ROUTING-02B0/**",
+    "docs/engineering/tasks/交付-PF-ROUTING-02B0.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "sql/**",
+    "apps/**",
+    "packages/**",
+    "services/**",
+    "scripts/**",
+    "plugin/**",
+    "dsh-plugin/**",
+    "skills/**",
+    "config/**",
+    "models*.json",
+    ".flow.json",
+    "gate.json",
+    "**/.env*",
+    "**/.local/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md"
+  ],
+  "criteria": [
+    {
+      "id": "M1",
+      "statement": "定义逻辑 run/attempt、接单、running、extended、handoff、needs_assignment、交付/失败及通知/ACK 状态，逐条列触发、守卫与唯一副作用；exit 0 缺回执和仅受理均不能成功交付。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0/M1.md"
+    },
+    {
+      "id": "M2",
+      "statement": "用固定时间线列提前结束、软截止有/无进度、退出与截止同时、二次到点及恢复。逐步手算检查次数、截止与预算；整张工单最多延期一次，换人或 resume 不重置。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0/M2.md"
+    },
+    {
+      "id": "M3",
+      "statement": "冻结旧写权先撤销再交接、base/head/差异与哈希、未跟踪产物、已验/未验及剩余责任。覆盖迟到旧回执、接管不安全、quota 换人、auth 停止，核对启动次数与归属。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0/M3.md"
+    },
+    {
+      "id": "M4",
+      "statement": "冻结跨 worktree 的逻辑项目台账键、版本、事件幂等与原子终态/待投递关系。用重复/丢失/重连 ACK 夹具逐步核对 eventId、重投与不重跑；记录 PF/DSH 两端 owner、拟用接收入口，实际未确认事项上升。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0/M4.md"
+    },
+    {
+      "id": "M5",
+      "statement": "向 lead 交回 contract.md、events.json、expected.json 与 M1–M5 证据；解析所有 JSON，列输入/输出 SHA、重做步骤、实际值和未验项；核对 setup→D1→D2 只含白名单产物，check-return 对固定 setup 为 0 errors，warnings 逐项记录。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0/M5.md"
+    }
+  ],
+  "red_lines": [
+    "前件：02A 交付判定已接收。使用冻结的 02A 事实，与 02C0 并行；本包为后续 JOB/ACK 两包提供接口。",
+    "文件按白名单单写者。禁止 8787/8812、云端/生产、凭据、真实供应商和正式 gate；禁止 push、修改配置/台账及其他工作树。只用合成样例或包内指定的脱敏历史资料。",
+    "在独立 setup 的 HEAD 启动；PF 在启动时解析 delivery.base。留存固定 setup 全 SHA，D1 仅 docs/engineering/plans/PF-ROUTING-02B0/contract.md、docs/engineering/plans/PF-ROUTING-02B0/events.json、docs/engineering/plans/PF-ROUTING-02B0/expected.json；D2 仅本包证据与回执。交付后由 auditor-strong（cc-qwen4-max-ro → grok-47-ro）独立复算，lead 封存终态校验输出。",
+    "证据逐项列输入、所用 SHA、复核步骤/命令、预期、实际、退出码、产物引用。禁止用本包回执证明自身最终提交哈希；最终校验由 lead 在封包后按固定 SHA 记录。",
+    "回滚点：撤回新契约与夹具，沿用 02A 交付判定，JOB/ACK 不消费撤回版本。",
+    "超时按整单最多一次延期；阻塞记入「需要决定」六字段，由 lead 原样转交 user/astra。"
+  ],
+  "estimate": {
+    "minutes": 35,
+    "extensionMinutes": 15,
+    "confidence": "medium",
+    "basis": "交付规范、可重放的合成事件轨迹及分离的期望投影，供 PF 生命周期和 DSH 接收端分别实现。",
+    "source": "package",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "codex-sol"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-ROUTING-02B0/contract.md",
+      "docs/engineering/plans/PF-ROUTING-02B0/events.json",
+      "docs/engineering/plans/PF-ROUTING-02B0/expected.json"
+    ],
+    "note": "新建专属交付文件；结论只适用于本包冻结范围。"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入与版本",
+      "期望",
+      "实际",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  },
+  "experience": {
+    "note": "按固定对象重开证据；记录采纳或拒绝的理由及新增发现。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "独立复核实际结果",
+        "rule": "从原始输入独立复算并保留实际结果。",
+        "why": "改变事件次序，分别复算竞态、两次截止、丢 ACK 后重投、迟到回执；比较最终状态和副作用次数。",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}
