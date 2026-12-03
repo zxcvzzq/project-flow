@@ -1,0 +1,7 @@
+Warning: Detected unsettled top-level await at file:///private/tmp/pf02b1-aud/sup-demo.mjs:91
+await scenario('M3 no-progress soft deadline: revoke -> REAL group reap (ESRCH) -> freeze 11 keys -> new worktree -> late quarantine', async () => {
+^
+
+
+
+EXIT=13

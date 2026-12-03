@@ -1,0 +1,4 @@
+MISMATCH count=2
+  - S0.counts.launches expected 1 got 0
+  - S11.delivery.delivered expected true got false
+EXIT=1
