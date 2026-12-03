@@ -1,0 +1,6 @@
+{
+  "id": "T-C",
+  "title": "golden task C (legacy estimate)",
+  "role": "builder",
+  "criteria": [{ "id": "C1" }]
+}

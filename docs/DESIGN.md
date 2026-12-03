@@ -307,6 +307,7 @@ Each `check-return` rule is written as `(context) => Finding[]`, does not read f
 | `run` | ✅ new | Pick a profile by task `role` and call the executor; fall back on quota failure, writing the quota/agent-runs ledgers | 0 / 1 / 2 |
 | `runs` | ✅ new | Read-only query of the `agent-runs.jsonl` dispatch ledger: filter, invalid-line count, human/JSON | 0 / 2 |
 | `model-feedback` | ✅ new | Record one reviewed outcome for a successful dispatch | 0 / 2 |
+| `project-status` | ✅ new (PF-OBS-01A1) | Read-only PF observation `project-status.v1`: discover `.flow.json` projects in explicit authorized roots, project stages/batches/runs/budget/blockers/receipts/verdicts as fact values | 0 / 2 |
 
 ### 5.1 `scaffold` (implemented)
 
@@ -588,6 +589,48 @@ single-model planner and read-only review profiles.
 - Exit 0 yields `{schemaVersion:1,ok:true,created,path,record,invalidLedgerRows}` with `--json`.
   Exit 2 yields the usual usage/input error envelope. Model selection reads the feedback for the
   sampled attempt under the same project directory when calculating the next dispatch.
+
+### 5.20 `project-status` (new: PF observation, batch PF-OBS-01A1)
+
+- Input: `flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]`.
+  Roots come only from repeated `--root` or the comma-separated `FLOW_PROJECT_STATUS_ROOTS` env; the
+  command never defaults to the current directory. A missing/empty/non-directory root exits 2.
+- Envelope (`--json`): `{schemaVersion:1, ok:true, schema:"project-status.v1", asOf, snapshotId,
+  projects[], evidence[], diagnostics[], nextCursor, scan{roots,truncated,caps}}`. `asOf` is the UTC scan
+  moment; `snapshotId` is a content hash that excludes wall-clock fields (asOf, per-worktree observedAt), so
+  the same inputs keep the same id. Each `evidence` item is `{id,projectId,worktreeId,kind,docId,revision,
+  locator,runId,attempt}` and every fact references ids; `locator` points at the file (plus `#sec=`/`:line`
+  for receipt sections and verdict tokens) with `revision` = sha256 blob.
+- Discovery and isolation: bounded BFS (caps in `STATUS_SCAN_CAPS`: depth 4, 25 projects, 2000 entries,
+  200 docs/kind, 1 MiB/file). A directory counts as a project iff it holds a plain-file `.flow.json`;
+  discovered projects own their subtree. Hidden dirs and `node_modules/dist/build/...` are skipped; symlinked
+  entries (including a symlinked `.flow.json`) are skipped and never followed; unreadable dirs yield
+  `scan-permission` diagnostics with `scan.truncated=true`. Two same-named projects get distinct
+  `prj-<hash>` ids derived from (root index, root-relative path). Worktrees sharing the realpath of
+  `git --no-optional-locks rev-parse --git-common-dir` merge into one project keeping per-tree HEAD/ref;
+  identical task/receipt/ledger blobs across worktrees are counted once; differing copies of one receipt are
+  projected as a `conflict` fact (value null) with both versions kept.
+- Read allowlist: only `.flow.json`, `docs/engineering/tasks/*.task.json`, `docs/engineering/tasks/交付-*.md`
+  and `docs/engineering/evidence/agent-runs.jsonl` are opened (plus `lstat`/`readdir` and read-only
+  `git rev-parse`; ledger-declared `receiptPath` values are stat-ed only inside the tasks dir, out-of-scope
+  paths are reported, never touched). `.env*`, `.local`, credential-looking paths are never in the allowlist.
+  The command writes nothing (files, git index, caches).
+- Facts (`{value,state,reason,evidenceIds}`, state=`known/unknown/partial/conflict`): unknown/conflict carry
+  `value=null`; only a fully enumerated empty collection is `known []`. A missing ledger is `runs: unknown`
+  (never 0 runs); invalid ledger lines make runs `partial` with counts in diagnostics; exit 0 without a
+  `delivered` field is `delivered: unknown` even if the receipt file is missing; legacy ledger lines project
+  their real fields and mark absent identity/delivery fields unknown. Verdicts are scanned in receipts
+  (line-leading `ACCEPTED|CHANGES_REQUESTED|BLOCKED` first, then inline 结论/conclusion; code fences ignored),
+  and receipts/verdicts bind their own `verified_against` — the two versions are listed separately.
+  `running` is never asserted (v1 has no managed-job/open-event source; `runningCoverage` is unknown).
+  Current batches come only from explicit `batch_id` in task packages; nothing is picked by numbering,
+  file order or mtime.
+- Pagination: `--limit` pages projects (positive integer); `nextCursor` is base64url binding
+  `{snapshotId, offset}`. A malformed cursor or a cursor bound to another snapshot exits 2 whole (nothing is
+  half-applied); rerun without `--cursor` to refresh.
+- Non-JSON mode prints the same facts as a human summary; unknowns render as `unknown (reason)`.
+- Not in this batch (A2+): document freshness, the `flow_project_status` MCP tool, GenUI cards, the standalone
+  detail page. Quota/cost sources are not read; `cost`/`tokens` actuals are unknown by contract here.
 
 ---
 

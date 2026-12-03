@@ -1,0 +1,1336 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "schema": "project-status.v1",
+  "asOf": "2026-12-01T00:00:00.000Z",
+  "snapshotId": "9a89436d5cea3394",
+  "projects": [
+    {
+      "projectId": "prj-golden0001",
+      "name": "golden-proj",
+      "path": "/fixture/workspace",
+      "worktrees": [
+        {
+          "worktreeId": "wt-golden",
+          "path": "/fixture/workspace",
+          "relPath": "workspace",
+          "head": {
+            "value": "5cb766c0000000000000000000000000000000ab",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-git-head-wt-golden"
+            ]
+          },
+          "ref": {
+            "value": "main",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-git-head-wt-golden"
+            ]
+          },
+          "observedAt": "2026-12-01T00:00:00.000Z",
+          "evidenceIds": [
+            "ev-prj-golden0001-git-head-wt-golden"
+          ]
+        }
+      ],
+      "currentBatchIds": {
+        "value": [
+          "A",
+          "B"
+        ],
+        "state": "known",
+        "reason": null,
+        "evidenceIds": [
+          "ev-prj-golden0001-task-T-A",
+          "ev-prj-golden0001-task-T-B"
+        ]
+      },
+      "stages": [
+        {
+          "id": "A",
+          "plannedCount": {
+            "value": 1,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-A"
+            ]
+          },
+          "deliveredCount": {
+            "value": 1,
+            "state": "partial",
+            "reason": "receipt coverage incomplete (unparsed/missing receipts: T-C)",
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-A"
+            ]
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "partial",
+            "reason": "no verdict token found for: T-A; counted 0 there without claiming unadjudicated",
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-A"
+            ]
+          },
+          "evidenceIds": [
+            "ev-prj-golden0001-task-T-A"
+          ]
+        },
+        {
+          "id": "B",
+          "plannedCount": {
+            "value": 1,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-B"
+            ]
+          },
+          "deliveredCount": {
+            "value": 0,
+            "state": "partial",
+            "reason": "receipt coverage incomplete (unparsed/missing receipts: T-C)",
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-B"
+            ]
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "partial",
+            "reason": "no verdict token found for: T-B; counted 0 there without claiming unadjudicated",
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-B"
+            ]
+          },
+          "evidenceIds": [
+            "ev-prj-golden0001-task-T-B"
+          ]
+        },
+        {
+          "id": "unassigned",
+          "plannedCount": {
+            "value": 1,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-C"
+            ]
+          },
+          "deliveredCount": {
+            "value": 0,
+            "state": "partial",
+            "reason": "receipt coverage incomplete (unparsed/missing receipts: T-C)",
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-C"
+            ]
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "partial",
+            "reason": "no verdict token found for: T-C; counted 0 there without claiming unadjudicated",
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-C"
+            ]
+          },
+          "evidenceIds": [
+            "ev-prj-golden0001-task-T-C"
+          ]
+        }
+      ],
+      "batches": {
+        "value": [
+          {
+            "batchId": "A",
+            "taskIds": [
+              "T-A"
+            ],
+            "roleCounts": {
+              "builder": 1
+            },
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-A"
+            ]
+          },
+          {
+            "batchId": "B",
+            "taskIds": [
+              "T-B"
+            ],
+            "roleCounts": {
+              "builder": 1
+            },
+            "evidenceIds": [
+              "ev-prj-golden0001-task-T-B"
+            ]
+          }
+        ],
+        "state": "known",
+        "reason": null,
+        "evidenceIds": [
+          "ev-prj-golden0001-task-T-A",
+          "ev-prj-golden0001-task-T-B"
+        ]
+      },
+      "runs": {
+        "value": [
+          {
+            "taskId": "T-A",
+            "runId": "r-0001",
+            "attempt": 1,
+            "role": "builder",
+            "profile": "cc-build",
+            "modelAlias": "alias-build",
+            "requestedModel": {
+              "value": "gold-model",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "servedModel": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no observable served-model source",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "agent": {
+              "value": "claude",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "plannedAgent": {
+              "value": "claude",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-A"
+              ]
+            },
+            "effort": {
+              "value": "high",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "executor": "node fake",
+            "exitCode": 0,
+            "signal": "",
+            "failure": "none",
+            "startedAt": {
+              "value": "2026-11-29T08:00:00.000Z",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "endedAt": {
+              "value": "2026-11-29T08:30:30.000Z",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "observedMinutes": {
+              "value": 30.5,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "delivered": {
+              "value": true,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "ok": {
+              "value": true,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "deliveryFailure": {
+              "value": null,
+              "state": "unknown",
+              "reason": "no deliveryFailure recorded on this line",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "receiptPresence": {
+              "value": "present",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-T-A-d802ee6"
+              ]
+            },
+            "runningCoverage": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "worktreeId": "wt-golden",
+            "evidenceIds": [
+              "ev-prj-golden0001-run-r-0001-1"
+            ]
+          },
+          {
+            "taskId": "T-B",
+            "runId": "r-0002",
+            "attempt": 1,
+            "role": "builder",
+            "profile": "cc-build",
+            "modelAlias": "alias-build",
+            "requestedModel": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line records only the local alias; requested model unknown",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "servedModel": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no observable served-model source",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "agent": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line has no agent field",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "plannedAgent": {
+              "value": null,
+              "state": "unknown",
+              "reason": "task package declares no planned agent",
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-B"
+              ]
+            },
+            "effort": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line has no effort field",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "executor": "node fake",
+            "exitCode": 0,
+            "signal": "",
+            "failure": "none",
+            "startedAt": {
+              "value": "2026-11-29T09:00:00.000Z",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "endedAt": {
+              "value": "2026-11-29T09:10:00.000Z",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "observedMinutes": {
+              "value": 10,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "delivered": {
+              "value": null,
+              "state": "unknown",
+              "reason": "exit 0 without a delivered field and no receipt at the declared path; exit alone cannot confirm delivery",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "ok": {
+              "value": null,
+              "state": "unknown",
+              "reason": "ledger line has no ok field (legacy format); checkReturn verdict not observable",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "deliveryFailure": {
+              "value": null,
+              "state": "unknown",
+              "reason": "no deliveryFailure recorded on this line",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "receiptPresence": {
+              "value": "missing",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": []
+            },
+            "runningCoverage": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "worktreeId": "wt-golden",
+            "evidenceIds": [
+              "ev-prj-golden0001-run-r-0002-1"
+            ]
+          },
+          {
+            "taskId": "T-B",
+            "runId": "r-0004",
+            "attempt": 1,
+            "role": "auditor",
+            "profile": "aud",
+            "modelAlias": "alias-aud",
+            "requestedModel": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line records only the local alias; requested model unknown",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "servedModel": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no observable served-model source",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "agent": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line has no agent field",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "plannedAgent": {
+              "value": null,
+              "state": "unknown",
+              "reason": "task package declares no planned agent",
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-B"
+              ]
+            },
+            "effort": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line has no effort field",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "executor": "node fake",
+            "exitCode": 0,
+            "signal": "",
+            "failure": "none",
+            "startedAt": {
+              "value": null,
+              "state": "unknown",
+              "reason": "ledger at is not a parseable time",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "endedAt": {
+              "value": null,
+              "state": "unknown",
+              "reason": "no parseable end: at unparseable (durationMs present but start unknown)",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "observedMinutes": {
+              "value": 2,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "delivered": {
+              "value": null,
+              "state": "unknown",
+              "reason": "exit 0 without a delivered field and no receipt at the declared path; exit alone cannot confirm delivery",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "ok": {
+              "value": null,
+              "state": "unknown",
+              "reason": "ledger line has no ok field (legacy format); checkReturn verdict not observable",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "deliveryFailure": {
+              "value": null,
+              "state": "unknown",
+              "reason": "no deliveryFailure recorded on this line",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "receiptPresence": {
+              "value": "missing",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": []
+            },
+            "runningCoverage": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "worktreeId": "wt-golden",
+            "evidenceIds": [
+              "ev-prj-golden0001-run-r-0004-1"
+            ]
+          },
+          {
+            "taskId": "T-C",
+            "runId": "r-0003",
+            "attempt": 1,
+            "role": "builder",
+            "profile": "cc-old",
+            "modelAlias": "old-alias",
+            "requestedModel": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line records only the local alias; requested model unknown",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "servedModel": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no observable served-model source",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "agent": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line has no agent field",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "plannedAgent": {
+              "value": null,
+              "state": "unknown",
+              "reason": "task package declares no planned agent",
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-C"
+              ]
+            },
+            "effort": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line has no effort field",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "executor": "node fake",
+            "exitCode": 1,
+            "signal": "",
+            "failure": "quota",
+            "startedAt": {
+              "value": "2026-11-29T10:00:00.000Z",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "endedAt": {
+              "value": "2026-11-29T10:05:00.000Z",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "observedMinutes": {
+              "value": 5,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "delivered": {
+              "value": null,
+              "state": "unknown",
+              "reason": "failed process without a delivered field; delivery not recorded",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "ok": {
+              "value": null,
+              "state": "unknown",
+              "reason": "ledger line has no ok field (legacy format); checkReturn verdict not observable",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "deliveryFailure": {
+              "value": null,
+              "state": "unknown",
+              "reason": "no deliveryFailure recorded on this line",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "receiptPresence": {
+              "value": "present",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": []
+            },
+            "runningCoverage": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "worktreeId": "wt-golden",
+            "evidenceIds": [
+              "ev-prj-golden0001-run-r-0003-1"
+            ]
+          },
+          {
+            "taskId": "T-C",
+            "runId": "r-0003",
+            "attempt": 2,
+            "role": "builder",
+            "profile": "mimo-old",
+            "modelAlias": "fallback-alias",
+            "requestedModel": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line records only the local alias; requested model unknown",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "servedModel": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no observable served-model source",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "agent": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line has no agent field",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "plannedAgent": {
+              "value": null,
+              "state": "unknown",
+              "reason": "task package declares no planned agent",
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-C"
+              ]
+            },
+            "effort": {
+              "value": null,
+              "state": "unknown",
+              "reason": "legacy line has no effort field",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "executor": "node fake",
+            "exitCode": 0,
+            "signal": "",
+            "failure": "none",
+            "startedAt": {
+              "value": "2026-11-29T11:00:00.000Z",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "endedAt": {
+              "value": "2026-11-29T11:07:00.000Z",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "observedMinutes": {
+              "value": 7,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "delivered": {
+              "value": false,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "ok": {
+              "value": null,
+              "state": "unknown",
+              "reason": "ledger line has no ok field (legacy format); checkReturn verdict not observable",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "deliveryFailure": {
+              "value": null,
+              "state": "unknown",
+              "reason": "no deliveryFailure recorded on this line",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "receiptPresence": {
+              "value": "present",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": []
+            },
+            "runningCoverage": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "worktreeId": "wt-golden",
+            "evidenceIds": [
+              "ev-prj-golden0001-run-r-0003-2"
+            ]
+          }
+        ],
+        "state": "partial",
+        "reason": "2 invalid ledger line(s) not projected",
+        "evidenceIds": [
+          "ev-prj-golden0001-run-r-0001-1",
+          "ev-prj-golden0001-run-r-0002-1",
+          "ev-prj-golden0001-run-r-0004-1",
+          "ev-prj-golden0001-run-r-0003-1",
+          "ev-prj-golden0001-run-r-0003-2"
+        ]
+      },
+      "budget": {
+        "value": [
+          {
+            "scope": {
+              "taskId": "T-A",
+              "batchId": "A"
+            },
+            "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+            "softMinutes": {
+              "value": 40,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-A"
+              ]
+            },
+            "hardMinutes": {
+              "value": 60,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-A"
+              ]
+            },
+            "actualMinutes": {
+              "value": 30.5,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "callsPlanned": {
+              "value": null,
+              "state": "unknown",
+              "reason": "task package declares no calls cap",
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-A"
+              ]
+            },
+            "tokensPlanned": {
+              "value": null,
+              "state": "unknown",
+              "reason": "task package declares no token cap",
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-A"
+              ]
+            },
+            "cost": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no observed cost source (no provider billing input is read)",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "wallClockMinutes": {
+              "value": null,
+              "state": "unknown",
+              "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "source": "package"
+          },
+          {
+            "scope": {
+              "taskId": "T-B",
+              "batchId": "B"
+            },
+            "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+            "softMinutes": {
+              "value": 30,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-B"
+              ]
+            },
+            "hardMinutes": {
+              "value": 45,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-B"
+              ]
+            },
+            "actualMinutes": {
+              "value": 12,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1",
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "callsPlanned": {
+              "value": null,
+              "state": "unknown",
+              "reason": "task package declares no calls cap",
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-B"
+              ]
+            },
+            "tokensPlanned": {
+              "value": null,
+              "state": "unknown",
+              "reason": "task package declares no token cap",
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-B"
+              ]
+            },
+            "cost": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no observed cost source (no provider billing input is read)",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1",
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "wallClockMinutes": {
+              "value": null,
+              "state": "unknown",
+              "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1",
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "source": "default"
+          },
+          {
+            "scope": {
+              "taskId": "T-C",
+              "batchId": null
+            },
+            "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+            "softMinutes": {
+              "value": 30,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-C"
+              ]
+            },
+            "hardMinutes": {
+              "value": 45,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-C"
+              ]
+            },
+            "actualMinutes": {
+              "value": 12,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1",
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "callsPlanned": {
+              "value": null,
+              "state": "unknown",
+              "reason": "task package declares no calls cap",
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-C"
+              ]
+            },
+            "tokensPlanned": {
+              "value": null,
+              "state": "unknown",
+              "reason": "task package declares no token cap",
+              "evidenceIds": [
+                "ev-prj-golden0001-task-T-C"
+              ]
+            },
+            "cost": {
+              "value": null,
+              "state": "unknown",
+              "reason": "v1 has no observed cost source (no provider billing input is read)",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1",
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "wallClockMinutes": {
+              "value": null,
+              "state": "unknown",
+              "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1",
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "source": "default"
+          }
+        ],
+        "state": "known",
+        "reason": null,
+        "evidenceIds": [
+          "ev-prj-golden0001-task-T-A",
+          "ev-prj-golden0001-run-r-0001-1",
+          "ev-prj-golden0001-task-T-B",
+          "ev-prj-golden0001-run-r-0002-1",
+          "ev-prj-golden0001-run-r-0004-1",
+          "ev-prj-golden0001-task-T-C",
+          "ev-prj-golden0001-run-r-0003-1",
+          "ev-prj-golden0001-run-r-0003-2"
+        ]
+      },
+      "blockers": {
+        "value": [
+          {
+            "taskId": "T-A",
+            "source": "review",
+            "needs": null,
+            "blocking": {
+              "value": null,
+              "state": "unknown",
+              "reason": "receipt section 需要人工复核 carries no explicit blocking flag",
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-T-A-d802ee6"
+              ]
+            },
+            "items": [
+              "确认预算口径是否按批聚合。"
+            ],
+            "locator": "docs/engineering/tasks/交付-T-A.md#sec=需要人工复核",
+            "evidenceIds": [
+              "ev-prj-golden0001-receipt-T-A-d802ee6"
+            ]
+          }
+        ],
+        "state": "partial",
+        "reason": "blockers for 2 task(s) not fully enumerable (T-B, T-C); empty does not mean none",
+        "evidenceIds": [
+          "ev-prj-golden0001-receipt-T-A-d802ee6"
+        ]
+      },
+      "latestReceipts": {
+        "value": [
+          {
+            "taskId": "AUDIT-TA",
+            "status": {
+              "value": "AUDITED",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
+              ]
+            },
+            "verifiedAgainst": {
+              "value": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
+              ]
+            },
+            "lastVerified": {
+              "value": "2026-11-30",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
+              ]
+            },
+            "path": "docs/engineering/tasks/交付-AUDIT-TA.md",
+            "sha256": "20bd3266809643ab45d5491d41de8cfdf58dfa727eca2c4d506cb49d7287eaf7",
+            "worktreeIds": [
+              "wt-golden"
+            ],
+            "conflictWith": [],
+            "evidenceIds": [
+              "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
+            ]
+          },
+          {
+            "taskId": "T-A",
+            "status": {
+              "value": "DONE_WITH_UNVERIFIED",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-T-A-d802ee6"
+              ]
+            },
+            "verifiedAgainst": {
+              "value": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-T-A-d802ee6"
+              ]
+            },
+            "lastVerified": {
+              "value": "2026-11-29",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-T-A-d802ee6"
+              ]
+            },
+            "path": "docs/engineering/tasks/交付-T-A.md",
+            "sha256": "d802ee6e18a6dd7a991c038cf09251b2ab88a9eb64b1f075c4eb65bf7035e966",
+            "worktreeIds": [
+              "wt-golden"
+            ],
+            "conflictWith": [],
+            "evidenceIds": [
+              "ev-prj-golden0001-receipt-T-A-d802ee6"
+            ]
+          }
+        ],
+        "state": "partial",
+        "reason": "receipt enumeration incomplete (unparsed or oversized receipts)",
+        "evidenceIds": [
+          "ev-prj-golden0001-receipt-AUDIT-TA-20bd326",
+          "ev-prj-golden0001-receipt-T-A-d802ee6"
+        ]
+      },
+      "latestDecisions": {
+        "value": [
+          {
+            "taskId": "AUDIT-TA",
+            "outcome": {
+              "value": "ACCEPTED",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
+              ]
+            },
+            "verifiedAgainst": {
+              "value": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
+              ]
+            },
+            "eventTime": {
+              "value": "2026-11-30",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
+              ]
+            },
+            "path": "docs/engineering/tasks/交付-AUDIT-TA.md:12",
+            "sha256": "20bd3266809643ab45d5491d41de8cfdf58dfa727eca2c4d506cb49d7287eaf7",
+            "evidenceIds": [
+              "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
+            ]
+          }
+        ],
+        "state": "partial",
+        "reason": "decision enumeration incomplete (unparsed/missing receipts)",
+        "evidenceIds": [
+          "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
+        ]
+      },
+      "evidenceIds": [
+        "ev-prj-golden0001-flow-config"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-prj-golden0001-flow-config",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "flow-config",
+      "docId": ".flow.json",
+      "revision": "181c337847ea13d63b307bf45d42fa55fd3464bf06189f14b48043446def7764",
+      "locator": ".flow.json",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-git-head-wt-golden",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "git-head",
+      "docId": null,
+      "revision": "5cb766c0000000000000000000000000000000ab",
+      "locator": null,
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-ledger-wt-golden",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "agent-run-ledger",
+      "docId": null,
+      "revision": "df015306515e1526a17ab15a35b852ce675932ecab28fbe19680d903c1144214",
+      "locator": "docs/engineering/evidence/agent-runs.jsonl",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-receipt-AUDIT-TA-20bd326",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "receipt",
+      "docId": "AUDIT-TA",
+      "revision": "20bd3266809643ab45d5491d41de8cfdf58dfa727eca2c4d506cb49d7287eaf7",
+      "locator": "docs/engineering/tasks/交付-AUDIT-TA.md",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-receipt-T-A-d802ee6",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "receipt",
+      "docId": "T-A",
+      "revision": "d802ee6e18a6dd7a991c038cf09251b2ab88a9eb64b1f075c4eb65bf7035e966",
+      "locator": "docs/engineering/tasks/交付-T-A.md",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-run-r-0001-1",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "agent-run",
+      "docId": "T-A",
+      "revision": null,
+      "locator": "docs/engineering/evidence/agent-runs.jsonl:1",
+      "runId": "r-0001",
+      "attempt": 1
+    },
+    {
+      "id": "ev-prj-golden0001-run-r-0002-1",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "agent-run",
+      "docId": "T-B",
+      "revision": null,
+      "locator": "docs/engineering/evidence/agent-runs.jsonl:3",
+      "runId": "r-0002",
+      "attempt": 1
+    },
+    {
+      "id": "ev-prj-golden0001-run-r-0003-1",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "agent-run",
+      "docId": "T-C",
+      "revision": null,
+      "locator": "docs/engineering/evidence/agent-runs.jsonl:4",
+      "runId": "r-0003",
+      "attempt": 1
+    },
+    {
+      "id": "ev-prj-golden0001-run-r-0003-2",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "agent-run",
+      "docId": "T-C",
+      "revision": null,
+      "locator": "docs/engineering/evidence/agent-runs.jsonl:5",
+      "runId": "r-0003",
+      "attempt": 2
+    },
+    {
+      "id": "ev-prj-golden0001-run-r-0004-1",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "agent-run",
+      "docId": "T-B",
+      "revision": null,
+      "locator": "docs/engineering/evidence/agent-runs.jsonl:6",
+      "runId": "r-0004",
+      "attempt": 1
+    },
+    {
+      "id": "ev-prj-golden0001-task-T-A",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "task-package",
+      "docId": "T-A",
+      "revision": "2262813eb80187b726cb54b66f5bc4731e72a3c00130ff563cdb6d6cafdd2769",
+      "locator": "docs/engineering/tasks/T-A.task.json",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-task-T-B",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "task-package",
+      "docId": "T-B",
+      "revision": "37da2c1d99d0ba1ea7d1f02cc91c421abc92157667b0ba5f48b3c35320241b21",
+      "locator": "docs/engineering/tasks/T-B.task.json",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-task-T-C",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "task-package",
+      "docId": "T-C",
+      "revision": "81c02c2d81aafc91e80922ac80cea632505140f3f13935f8edbddbe90dc31740",
+      "locator": "docs/engineering/tasks/T-C.task.json",
+      "runId": null,
+      "attempt": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "projectId": "prj-golden0001",
+      "code": "ledger-invalid-lines",
+      "count": 2,
+      "reason": "2 ledger line(s) failed validation and were not projected",
+      "path": "docs/engineering/evidence/agent-runs.jsonl"
+    },
+    {
+      "projectId": "prj-golden0001",
+      "code": "receipt-invalid",
+      "count": 1,
+      "reason": "receipt front matter failed to parse: Receipt is missing front matter: the first non-empty line is not ---.",
+      "path": "docs/engineering/tasks/交付-T-C.md"
+    },
+    {
+      "projectId": "prj-golden0001",
+      "code": "run-duplicate-dropped",
+      "count": 1,
+      "reason": "identical ledger records across worktrees/lines collapsed to one run key",
+      "path": null
+    }
+  ],
+  "nextCursor": null,
+  "scan": {
+    "roots": [
+      "/tmp/workspace"
+    ],
+    "truncated": false,
+    "caps": {
+      "maxDepth": 4,
+      "maxProjects": 25,
+      "maxEntries": 2000,
+      "maxDocsPerKind": 200,
+      "maxFileBytes": 1048576,
+      "defaultProjectLimit": 20
+    }
+  }
+}

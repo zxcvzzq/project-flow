@@ -167,6 +167,14 @@ function parseAgentRunEntries(text: string, includeModelIdentity: boolean): Agen
   return { records, invalid };
 }
 
+/**
+ * Parse ledger text with the same rules as `readAgentRunRecords` (blank lines skipped, bad lines counted).
+ * Entry point for readers that already hold the text (project-status projection); no fs access.
+ */
+export function parseAgentRunLedgerText(text: string, includeModelIdentity = true): AgentRunParseResult {
+  return parseAgentRunEntries(text, includeModelIdentity);
+}
+
 function agentRunsPath(projectDir: string): string {
   return join(projectDir, AGENT_RUN_LOG_RELATIVE);
 }
