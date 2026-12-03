@@ -152,7 +152,7 @@
         "text"
       ],
       "promptVia": "stdin",
-      "timeoutMs": 3600000,
+      "timeoutMs": 5400000,
       "agent": "claude"
     },
     "claude-ro": {
@@ -171,7 +171,7 @@
         "text"
       ],
       "promptVia": "stdin",
-      "timeoutMs": 3600000,
+      "timeoutMs": 5400000,
       "agent": "claude",
       "receiptVia": "stdout",
       "readOnly": true
