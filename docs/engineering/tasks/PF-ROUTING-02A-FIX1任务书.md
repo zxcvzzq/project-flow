@@ -4,7 +4,7 @@ doc_type: task
 status: READY
 owner: unassigned
 reviewer: lead
-verified_against: dd79429
+verified_against: ac8d772
 risk: L1
 ---
 
@@ -16,7 +16,7 @@ risk: L1
 - Reviewer: lead
 - Review level: L1
 - Repository: /Applications/My_everything/dsh/project-flow
-- HEAD: dd79429
+- HEAD: ac8d772
 - Read-only: no
 - Allowed paths: src/core/task-package.ts, src/core/brief.ts, src/core/agent-runs.ts, src/core/delivery.ts, src/core/receipt.ts, src/core/rules.ts, src/commands/run.ts, src/commands/brief.ts, src/commands/check-return.ts, src/commands/dispatch.ts, src/cli.ts, tests/task-package.test.ts, tests/task-package-core.test.ts, tests/brief.test.ts, tests/brief-core.test.ts, tests/run.test.ts, tests/dispatch.test.ts, tests/check-return.test.ts, tests/agent-runs.test.ts, tests/delivery.test.ts, README.md, docs/DESIGN.md, skills/project-flow-builder/SKILL.md, skills/project-flow/SKILL.md, docs/engineering/tasks/交付-PF-ROUTING-02A-FIX1.md, docs/engineering/experience/**
 - Forbidden paths: docs/kit/**, dsh-plugin/**, models.json, .flow.json, docs/engineering/tasks/PF-ROUTING-02A.task.json, docs/engineering/tasks/PF-ROUTING-02A任务书.md, docs/engineering/tasks/PF-ROUTING-02A-FIX1.task.json, docs/engineering/tasks/PF-ROUTING-02A-FIX1任务书.md, docs/engineering/plans/PF-ROUTING-02.md, docs/engineering/tasks/交付-PF-ROUTING-02A.md
@@ -192,9 +192,9 @@ Confirm each line is untouched; stop and report on any hit:
 - Source: package
 - Confidence: medium
 - Basis: Takeover of a dirty tail, reconciliation of two committed rounds, A6 negative-case closure, full checks, commit and receipt.
-- Primary: qoder-qwen38-max
-- Fallback identities: codebuddy-hy4, dsh-deepseek
-- Agent / model / effort: qoder / Qwen3.8-Max / null
+- Primary: cc-qwen4-max
+- Fallback identities: cc-qwen38-flash
+- Agent / model / effort: claude / qwen4-max / null
 - Calls / tokens: unknown / unknown
 - requireCommit: true
 - checkReturn: true
