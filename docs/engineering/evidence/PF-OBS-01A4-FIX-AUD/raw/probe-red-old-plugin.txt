@@ -1,0 +1,11 @@
+FAIL X1 evidence-current fallback :: expect exit=1 ok=false code=evidence_metadata_only leaked=false lines=1 stack=false :: got exit=0 ok=true code=- leaked=true lines=1 stack=false
+FAIL X2 evidence-historical fallback :: expect exit=1 ok=false code=evidence_metadata_only leaked=false lines=1 stack=false :: got exit=0 ok=true code=- leaked=true lines=1 stack=false
+FAIL X3 sensitive-historical fallback :: expect exit=1 ok=false code=sensitive_path leaked=false lines=1 stack=false :: got exit=0 ok=true code=- leaked=true lines=1 stack=false
+FAIL X3b sensitive-historical :3 locator suffix :: expect exit=1 ok=false code=sensitive_path leaked=false lines=1 stack=false :: got exit=0 ok=true code=- leaked=true lines=1 stack=false
+OK   X4 admitted-historical control :: expect exit=0 ok=true source=git category=tasks bodyExact=true :: got exit=0 ok=true source=git category=tasks bodyExact=true
+OK   N1 evidence indexed hit :: expect exit=1 code=evidence_metadata_only :: got exit=1 code=evidence_metadata_only
+OK   N2 sensitive indexed hit :: expect exit=1 code=sensitive_path :: got exit=1 code=sensitive_path
+OK   N3 ghost revision :: expect exit=1 code=revision_unlocatable :: got exit=1 code=revision_unlocatable
+OK   N4 tampered docId :: expect exit=1 code=docid_mismatch :: got exit=1 code=docid_mismatch
+RESULT: 4 expectation(s) violated
+red-exit=1

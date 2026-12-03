@@ -1,0 +1,48 @@
+{
+ "schemaVersion": 1,
+ "ok": true,
+ "schema": "observatory-detail.v1",
+ "snapshotId": "cf780b8507edc71d",
+ "snapshotStale": false,
+ "retained": {
+  "projectId": "prj-76973b441d",
+  "batch": null,
+  "snapshotIdRequested": null,
+  "locator": "docs/DESIGN.md"
+ },
+ "document": {
+  "docId": "doc-015221fec2",
+  "projectId": "prj-76973b441d",
+  "projectName": "project-flow",
+  "category": "architecture",
+  "relPath": "docs/DESIGN.md",
+  "title": null,
+  "taskId": null,
+  "batchId": null,
+  "revision": "fd09f700547668f83106684da79a287e724da4afda77cbe5beb2f249b24cc2a5",
+  "indexedRevision": null,
+  "revisionDrift": false,
+  "locator": "docs/DESIGN.md",
+  "freshness": "unknown",
+  "freshnessReason": "historical version served from git; freshness of the old revision is not re-judged here",
+  "docCommit": null,
+  "docBlob": null,
+  "targetHead": null
+ },
+ "source": {
+  "kind": "git",
+  "commit": "6c27189b23ea9cc4979287a6f0a4af571376f92a"
+ },
+ "section": null,
+ "activeContent": {
+  "htmlActiveElements": false,
+  "externalLinks": 0,
+  "remoteImages": 0,
+  "renderHint": "inert"
+ },
+ "limits": {
+  "maxBodyBytes": 1048576,
+  "gitHistoryProbes": 25
+ },
+ "bodyBytes": 146451
+}
