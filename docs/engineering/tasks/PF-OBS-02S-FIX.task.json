@@ -1,0 +1,181 @@
+{
+  "id": "PF-OBS-02S-FIX",
+  "title": "PF 观测台 S · scorecard.v1 审计修复",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-02S"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-s-fix",
+    "head": "fc78d1e"
+  },
+  "plan_version": 1,
+  "objective": "修复 PF-OBS-02S 独立审计的 4 项 P1（F1–F4）与 4 项 P2（F5–F8），使契约、expected、recompute、README 与手算证据一致；不改变 scorecard 的只读/不排名边界，不实现 CLI/MCP。",
+  "non_goals": [
+    "不实现 flow scorecard、MCP 工具、UI 或任何产品代码；不修改 src/、plugin/、tests/*.test.ts、models.json。",
+    "不改变评分/路由实现，不读取真实 agent-runs/quota、真实供应商或凭据，不访问网络。"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-OBS-02S-scorecard-v1.md"
+    },
+    {
+      "path": "tests/fixtures/scorecard/README.md"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-02S-AUD.md",
+      "section": "P1/P2 findings and unverified"
+    },
+    {
+      "path": "docs/engineering/plans/PF-OBS-01.md",
+      "section": "二、scorecard.v1"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02.md",
+      "section": "六、02C 评分公式（边界区分）"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/plans/PF-OBS-02S-scorecard-v1.md",
+    "tests/fixtures/scorecard/**",
+    "docs/engineering/evidence/PF-OBS-02S/**",
+    "docs/engineering/tasks/交付-PF-OBS-02S.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "plugin/**",
+    "tests/*.test.ts",
+    "tests/mcp-server.test.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**"
+  ],
+  "criteria": [
+    {
+      "id": "F1",
+      "statement": "终态性与 T-B11：契约 §五显式定义「全部 attempt 终态失败、无 deliveryFailure、无裁决」的终态归属与分母规则；expected/recompute/M3 同步，消除 den=10 与字面 11 的歧义；T-B11 若留 unknown 必须有 sampleRefs 可钻取；running 等非 unknown 不得列入 excludedByReason；若改变已冻结口径，按 §一升版本或发可追溯勘误并同步 README。",
+      "evidence": "M1.md"
+    },
+    {
+      "id": "F2",
+      "statement": "未决项：pendingDecisions 只按 decidedAt:null 且 materialReadyAt 有值纳入，DEC-6/DEC-7 均可见并带 waiting_at_asOf_minutes；receiptRecord:missing 的语义限定为升级接收，不得隐藏未决；契约、recompute、expected、README 一致。",
+      "evidence": "M2.md"
+    },
+    {
+      "id": "F3",
+      "statement": "modelFitReviews 每个固定字段完整投影，至少补 requiresPreDispatchConstraints；FIT-A1/B1 为 true，FIT-A2 按契约；expected 与契约字段集一致。",
+      "evidence": "M3.md"
+    },
+    {
+      "id": "F4",
+      "statement": "evidence[] 至少 adjudication/run 类携带 projectId 与 worktreeId；跨树 ADJ-B07-1/DUP 两条 worktreeId 均保留，跨树去重可独立复核；B3 钻取链不断。",
+      "evidence": "M4.md"
+    },
+    {
+      "id": "F5",
+      "statement": "coverage/卡级字段名与契约一致（adjudicated/windowsChecked 等）；补 priced/pricedCurrencyCounts；lead 行有 coverage，卡级有 window。",
+      "evidence": "M5.md"
+    },
+    {
+      "id": "F6",
+      "statement": "卡排序统一为契约规定的卡键字典序，auto 先于 synth-a；recompute 与 README §4 不再互相矛盾。",
+      "evidence": "M6.md"
+    },
+    {
+      "id": "F7",
+      "statement": "diagnostics 每条带 projectId，多项目可定位；reason/count/refs 保留。",
+      "evidence": "M7.md"
+    },
+    {
+      "id": "F8",
+      "statement": "删除「无环境依赖」的不实声明，或改为真实使用并记录；cross_tree_duplicate 等诊断由输入数据派生，不硬编码；证据工具确定性声明与实际一致。",
+      "evidence": "M8.md"
+    },
+    {
+      "id": "F9",
+      "statement": "质量门：recompute 两次逐字节一致且与 expected 完全一致；npm run typecheck 0；npm run check ≥691；npm run docs:check 0；check-return 以本批 setup 为 base exit 0 errors=0；D1/D2 全在 allowed；回执 verified_against 与最终交付口径一致并在文中说明 D2。",
+      "evidence": "M9.md"
+    }
+  ],
+  "red_lines": [
+    "F1–F8 全部闭合，不得只修 P1 或只改文字而让 expected/recompute 继续矛盾；每项给修复前后对照与复算命令。",
+    "scorecard 仍是只读描述统计：不给总分、不做综合排名、不改变路由；未知不得当 0，N<10 不排名。",
+    "夹具全部合成脱敏，不读取或改写真实 agent-runs/quota、真实供应商数据或凭据；不访问网络。",
+    "D1 只含契约/夹具/README；D2 只含回执/证据/GEN；stage and commit，不 push，不跑正式 gate。",
+    "本包 delivery.requireCommit=true；必须 stage/commit D1/D2。通用 playbook 的 no-commit 句不适用于本包，以本包红线和 delivery 为准。"
+  ],
+  "estimate": {
+    "minutes": 40,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "Close audit P1/P2 across contract, expected fixture, recompute script and README without implementing product code.",
+    "source": "package",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "codex-sol",
+      "codebuddy-hy4"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-OBS-02S-scorecard-v1.md",
+      "tests/fixtures/scorecard/README.md"
+    ],
+    "note": "契约语义修订与夹具同步；结论只适用于本包冻结范围。"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入与版本",
+      "期望",
+      "实际",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "修复清单",
+      "逐条判据",
+      "复算与对照",
+      "未验证",
+      "需要决定",
+      "建议",
+      "本次发现"
+    ]
+  },
+  "experience": {
+    "note": "复用独立复核经验；记录采纳或拒绝的理由及新增发现。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "独立复核实际结果",
+        "rule": "从原始输入独立复算并保留实际结果。",
+        "why": "修复后仍先复算再读 expected。",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}
