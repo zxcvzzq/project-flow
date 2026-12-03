@@ -1,0 +1,9 @@
+run1 exit=0
+run2 exit=0
+cmp run1 run2 exit=0
+cmp run1 expected exit=0
+839b295bf0422d6b82ec8dd6d6ce84e417677d87f0c71999985ad598f8392c31  /tmp/aud-run1.json
+839b295bf0422d6b82ec8dd6d6ce84e417677d87f0c71999985ad598f8392c31  /tmp/aud-run2.json
+839b295bf0422d6b82ec8dd6d6ce84e417677d87f0c71999985ad598f8392c31  tests/fixtures/scorecard/expected.json
+env-relocation exit=0
+cmp env expected exit=0

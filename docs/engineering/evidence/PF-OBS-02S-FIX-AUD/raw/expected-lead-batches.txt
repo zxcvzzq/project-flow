@@ -1,0 +1,42 @@
+===== OB-2S-ALPHA leadId: L-1 keys: batchId,leadId,nBatchTasks,metrics,pendingDecisions,modelFitReviews,coverage
+coverage: {"tasksObserved":20,"attemptsObserved":23,"adjudicated":14,"priced":2,"pricedCurrencyCounts":{"CNY":1,"USD":1},"ledgerInvalid":0,"windowsChecked":true}
+  batch_rework_rate = 0.2143 ( known ) num: 3 den: 14 nK: 14 nE: 14 nU: 6 reason: null
+    excl: [{"reason":"cross_tree_duplicate","count":1,"sampleRefs":["ADJ-B07-1DUP"]}] unkRefs: ["T-B04","T-B05","T-B06","T-B09","T-B11","T-P05"] sampleRefs: ["T-B02","T-B12","T-P03"]
+  decision_latency_median = 60 ( known ) num: null den: null nK: 2 nE: 3 nU: 1 reason: median over 2 decided items; open items are listed separately, not averaged in
+    excl: [{"reason":"still_pending_at_asOf","count":1,"sampleRefs":["DEC-3"]}] unkRefs: ["DEC-4"] sampleRefs: ["DEC-1","DEC-2"]
+  escalation_latency_median = 30 ( known ) num: null den: null nK: 1 nE: 1 nU: 0 reason: median over 1 escalated items (transfer-received -> decision; user wait listed separately)
+    excl: [] unkRefs: [] sampleRefs: ["DEC-2"]
+  estimate_abs_deviation_median = 0.1 ( known ) num: null den: null nK: 6 nE: 6 nU: 1 reason: median over 6 same-scope pairs; even N averages the two middle values
+    excl: [{"reason":"planned_not_positive","count":1,"sampleRefs":["T-B12"]}] unkRefs: ["T-B06"] sampleRefs: ["T-B01","T-B02","T-B03","T-B04","T-B05","T-B14"]
+  estimate_signed_deviation_median = 0 ( known ) num: null den: null nK: 6 nE: 6 nU: 1 reason: median over 6 same-scope pairs; even N averages the two middle values
+    excl: [{"reason":"planned_not_positive","count":1,"sampleRefs":["T-B12"]}] unkRefs: ["T-B06"] sampleRefs: ["T-B01","T-B02","T-B03","T-B04","T-B05","T-B14"]
+ pendingDecisions: [{"decisionId":"DEC-3","waiting_at_asOf_minutes":12420,"needs":"user"}]
+ modelFitReviews: [{"fitId":"FIT-A1","taskId":"T-B05","fit":"fit","requiresPreDispatchConstraints":true,"independentlyReviewed":true,"excludedByReason":null,"evidenceIds":["E-fit-FIT-A1"]},{"fitId":"FIT-A2","taskId":"T-B10","fit":"unknown","requiresPreDispatchConstraints":false,"independentlyReviewed":false,"excludedByReason":"self_report_only","evidenceIds":["E-fit-FIT-A2"]}]
+===== OB-2S-BETA leadId: L-2 keys: batchId,leadId,nBatchTasks,metrics,pendingDecisions,modelFitReviews,coverage
+coverage: {"tasksObserved":10,"attemptsObserved":11,"adjudicated":9,"priced":0,"pricedCurrencyCounts":{},"ledgerInvalid":0,"windowsChecked":true}
+  batch_rework_rate = 0.2222 ( known ) num: 2 den: 9 nK: 9 nE: 9 nU: 1 reason: null
+    excl: [] unkRefs: ["T-C08"] sampleRefs: ["T-C07","TA-4"]
+  decision_latency_median = 45 ( known ) num: null den: null nK: 1 nE: 1 nU: 0 reason: median over 1 decided items; open items are listed separately, not averaged in
+    excl: [{"reason":"still_pending_at_asOf","count":1,"sampleRefs":["DEC-6"]}] unkRefs: [] sampleRefs: ["DEC-5"]
+  escalation_latency_median = null ( unknown ) num: null den: null nK: 0 nE: 1 nU: 1 reason: no verified escalation receipt
+    excl: [] unkRefs: ["DEC-6"] sampleRefs: []
+  estimate_abs_deviation_median = 0.3 ( known ) num: null den: null nK: 2 nE: 2 nU: 0 reason: median over 2 same-scope pairs; even N averages the two middle values
+    excl: [] unkRefs: [] sampleRefs: ["T-C07","T-C08"]
+  estimate_signed_deviation_median = 0.1 ( known ) num: null den: null nK: 2 nE: 2 nU: 0 reason: median over 2 same-scope pairs; even N averages the two middle values
+    excl: [] unkRefs: [] sampleRefs: ["T-C07","T-C08"]
+ pendingDecisions: [{"decisionId":"DEC-6","waiting_at_asOf_minutes":9480,"needs":"lead"}]
+ modelFitReviews: [{"fitId":"FIT-B1","taskId":"T-C07","fit":"not_fit","requiresPreDispatchConstraints":true,"independentlyReviewed":true,"excludedByReason":null,"evidenceIds":["E-fit-FIT-B1"]}]
+===== OB-2S-GAMMA leadId: null keys: batchId,leadId,nBatchTasks,metrics,pendingDecisions,modelFitReviews,coverage
+coverage: {"tasksObserved":3,"attemptsObserved":3,"adjudicated":3,"priced":0,"pricedCurrencyCounts":{},"ledgerInvalid":0,"windowsChecked":true}
+  batch_rework_rate = null ( unknown ) num: null den: null nK: 0 nE: 0 nU: 0 reason: lead takeover identity/time not verifiable for OB-2S-GAMMA; not attributed to the current lead (3 samples in batch excluded as lead_unattributed)
+    excl: [{"reason":"lead_unattributed","count":3,"sampleRefs":["T-D01","T-R01","T-R02"]}] unkRefs: [] sampleRefs: []
+  decision_latency_median = null ( unknown ) num: null den: null nK: 0 nE: 0 nU: 0 reason: lead takeover identity/time not verifiable for OB-2S-GAMMA; not attributed to the current lead (3 samples in batch excluded as lead_unattributed)
+    excl: [{"reason":"lead_unattributed","count":3,"sampleRefs":["T-D01","T-R01","T-R02"]}] unkRefs: [] sampleRefs: []
+  estimate_abs_deviation_median = null ( unknown ) num: null den: null nK: 0 nE: 0 nU: 0 reason: lead takeover identity/time not verifiable for OB-2S-GAMMA; not attributed to the current lead (3 samples in batch excluded as lead_unattributed)
+    excl: [{"reason":"lead_unattributed","count":3,"sampleRefs":["T-D01","T-R01","T-R02"]}] unkRefs: [] sampleRefs: []
+  estimate_signed_deviation_median = null ( unknown ) num: null den: null nK: 0 nE: 0 nU: 0 reason: lead takeover identity/time not verifiable for OB-2S-GAMMA; not attributed to the current lead (3 samples in batch excluded as lead_unattributed)
+    excl: [{"reason":"lead_unattributed","count":3,"sampleRefs":["T-D01","T-R01","T-R02"]}] unkRefs: [] sampleRefs: []
+  escalation_latency_median = null ( unknown ) num: null den: null nK: 0 nE: 0 nU: 0 reason: lead takeover identity/time not verifiable for OB-2S-GAMMA; not attributed to the current lead (3 samples in batch excluded as lead_unattributed)
+    excl: [{"reason":"lead_unattributed","count":3,"sampleRefs":["T-D01","T-R01","T-R02"]}] unkRefs: [] sampleRefs: []
+ pendingDecisions: [{"decisionId":"DEC-7","waiting_at_asOf_minutes":8040,"needs":"user"}]
+ modelFitReviews: []

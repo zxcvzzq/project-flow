@@ -1,0 +1,91 @@
+MC-B1 top keys: cardId,identity,observedServedModels,nObservedTasks,nObservedAttempts,window,sampleInsufficient,rankingEligible,metrics,cost,coverage
+nObservedTasks: 13 nObservedAttempts: 15 sampleInsufficient: false window: {"from":"2026-11-04T00:00:00Z","to":"2026-12-04T00:00:00Z"}
+coverage: {"tasksObserved":13,"attemptsObserved":15,"adjudicated":7,"priced":2,"pricedCurrencyCounts":{"CNY":1,"USD":1},"ledgerInvalid":0,"windowsChecked":true}
+observedServedModels: []
+--- confirmed_findings_p0 unit: count value: 1 state: known reason: counted after full enumeration and dedup by (againstCommit, rootCauseId, criterionId)
+   num: null den: null nKnown: 13 nEligible: 13 nUnknown: 0 rankingEligible: false
+   excluded: [{"reason":"duplicate_root_cause","count":1,"sampleRefs":["F-P2B"]},{"reason":"retracted","count":1,"sampleRefs":["F-P2C"]},{"reason":"dismissed_false_positive","count":1,"sampleRefs":["F-P2D"]}]
+   unknownRefs: []
+   sampleRefs: ["T-B02"]
+--- confirmed_findings_p1 unit: count value: 2 state: known reason: counted after full enumeration and dedup by (againstCommit, rootCauseId, criterionId)
+   num: null den: null nKnown: 13 nEligible: 13 nUnknown: 0 rankingEligible: false
+   excluded: [{"reason":"duplicate_root_cause","count":1,"sampleRefs":["F-P2B"]},{"reason":"retracted","count":1,"sampleRefs":["F-P2C"]},{"reason":"dismissed_false_positive","count":1,"sampleRefs":["F-P2D"]}]
+   unknownRefs: []
+   sampleRefs: ["T-B02","T-B12"]
+--- confirmed_findings_p2 unit: count value: 1 state: known reason: counted after full enumeration and dedup by (againstCommit, rootCauseId, criterionId)
+   num: null den: null nKnown: 13 nEligible: 13 nUnknown: 0 rankingEligible: false
+   excluded: [{"reason":"duplicate_root_cause","count":1,"sampleRefs":["F-P2B"]},{"reason":"retracted","count":1,"sampleRefs":["F-P2C"]},{"reason":"dismissed_false_positive","count":1,"sampleRefs":["F-P2D"]}]
+   unknownRefs: []
+   sampleRefs: ["T-B12"]
+--- delivery_rate unit: ratio value: 0.9 state: known reason: null
+   num: 9 den: 10 nKnown: 10 nEligible: 10 nUnknown: 2 rankingEligible: true
+   excluded: [{"reason":"reassigned_quota","count":1,"sampleRefs":["T-B10"]}]
+   unknownRefs: ["T-B09","T-B11"]
+   sampleRefs: ["T-B01","T-B02","T-B03","T-B05","T-B06","T-B07","T-B08","T-B12","T-B14"]
+--- first_pass_rate unit: ratio value: 0.7143 state: known reason: null
+   num: 5 den: 7 nKnown: 7 nEligible: 7 nUnknown: 5 rankingEligible: false
+   excluded: [{"reason":"reassigned_quota","count":1,"sampleRefs":["T-B10"]},{"reason":"cross_tree_duplicate","count":1,"sampleRefs":["ADJ-B07-1DUP"]}]
+   unknownRefs: ["T-B04","T-B05","T-B06","T-B09","T-B11"]
+   sampleRefs: ["T-B01","T-B03","T-B07","T-B08","T-B14"]
+--- quota_rate unit: ratio value: 0.0667 state: known reason: null
+   num: 1 den: 15 nKnown: 15 nEligible: 15 nUnknown: 0 rankingEligible: false
+   excluded: []
+   unknownRefs: []
+   sampleRefs: ["r-b10a1"]
+--- rework_rounds unit: count value: 3 state: known reason: audit_sendback rounds after full enumeration; excluded kinds do not count as rework
+   num: null den: null nKnown: 3 nEligible: 13 nUnknown: 0 rankingEligible: false
+   excluded: [{"reason":"manual_resume","count":1,"sampleRefs":["RW-B08-RES"]},{"reason":"quota_substitute","count":1,"sampleRefs":["RW-B10-Q"]}]
+   unknownRefs: []
+   sampleRefs: ["T-B02","T-B12","T-B12"]
+--- timeout_rate unit: ratio value: 0.0667 state: known reason: null
+   num: 1 den: 15 nKnown: 15 nEligible: 15 nUnknown: 0 rankingEligible: false
+   excluded: []
+   unknownRefs: []
+   sampleRefs: ["r-b11a1"]
+cost: [
+ {
+  "currency": "CNY",
+  "kind": "actual",
+  "value": 8.5,
+  "state": "known",
+  "reason": null,
+  "numerator": null,
+  "denominator": null,
+  "nKnown": 1,
+  "nEligible": 1,
+  "nUnknown": 0,
+  "excludedByReason": [],
+  "unknownSampleRefs": [],
+  "evidenceIds": [
+   "E-run-r-b07"
+  ],
+  "sampleRefs": [
+   "T-B07"
+  ],
+  "rankingEligible": false
+ },
+ {
+  "currency": "USD",
+  "kind": "actual",
+  "value": 1.2,
+  "state": "partial",
+  "reason": "2 USD usage samples, only 1 with pricing credential; unknown is not summed in",
+  "numerator": null,
+  "denominator": null,
+  "nKnown": 1,
+  "nEligible": 2,
+  "nUnknown": 1,
+  "excludedByReason": [],
+  "unknownSampleRefs": [
+   "r-b14"
+  ],
+  "evidenceIds": [
+   "E-run-r-b05",
+   "E-run-r-b14"
+  ],
+  "sampleRefs": [
+   "T-B05"
+  ],
+  "rankingEligible": false
+ }
+]
