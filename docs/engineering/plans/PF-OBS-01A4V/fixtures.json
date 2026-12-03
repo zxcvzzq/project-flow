@@ -1,0 +1,3441 @@
+{
+  "kind": "pf-obs-01a4v.static-preview-fixtures",
+  "contract": "project-status.v1",
+  "source": {
+    "repo": "/Applications/My_everything/dsh/project-flow-obs-a4v",
+    "planBaseHead": "72bf928d7d0bafecd482a0ebe68460436fb10c22",
+    "setupHead": "12094138c46acd3b71aec7fdf3b571eb14906e8b",
+    "contractCommit": "eae3c412d25885aa37cfc66925abc7a01e5d67f1",
+    "contractFile": "src/core/project-status.ts",
+    "contractFileSha256": "8f2392076963846b7ccb410604fc8fca84cc50dcdb8f0f3a94b91997094ccf14",
+    "goldenFixture": "tests/fixtures/project-status/golden.json",
+    "goldenFixtureSha256": "b8b713e67cd3055b7cee7d841fe1485c27b805ec459f3355beaaaf4dccfd4128",
+    "scanCaps": {
+      "maxDepth": 4,
+      "maxProjects": 25,
+      "maxEntries": 2000,
+      "maxDocsPerKind": 200,
+      "maxFileBytes": 1048576,
+      "defaultProjectLimit": 20
+    }
+  },
+  "generator": "docs/engineering/evidence/PF-OBS-01A4V/generate-fixtures.mjs",
+  "generatedAtNote": "内容哈希 snapshotId 与 asOf 均为固定合成值；同一输入重跑本脚本输出逐字节相同。",
+  "a3Placeholder": {
+    "note": "A3（文档有效性 documents[]/freshness）在本包范围外未实现；预览页“文档有效性”卡片固定渲染以下未知事实占位，不得显示为 0 或“当前有效”。",
+    "fact": {
+      "value": null,
+      "state": "unknown",
+      "reason": "A3 未实现：project-status.v1 尚无 documents/freshness 字段（本包 non-goal）",
+      "evidenceIds": []
+    }
+  },
+  "scenarios": [
+    {
+      "id": "normal",
+      "title": "正常全景（批次/进度/run/预算/阻塞/回执/裁决）",
+      "covers": "M2",
+      "payload": {
+        "schemaVersion": 1,
+        "ok": true,
+        "schema": "project-status.v1",
+        "asOf": "2026-12-02T12:00:00.000Z",
+        "snapshotId": "3d6dd6778a685fe8",
+        "projects": [
+          {
+            "projectId": "prj-a4v00001",
+            "name": "demo-alpha",
+            "path": "/fixture/workspace/demo-alpha",
+            "worktrees": [
+              {
+                "worktreeId": "wt-a4v1",
+                "path": "/fixture/workspace/demo-alpha",
+                "relPath": "demo-alpha",
+                "head": {
+                  "value": "1111a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-git-head-wt-a4v1"
+                  ]
+                },
+                "ref": {
+                  "value": "obs-demo",
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-git-head-wt-a4v1"
+                  ]
+                },
+                "observedAt": "2026-12-02T12:00:00.000Z",
+                "evidenceIds": [
+                  "ev-prj-a4v00001-git-head-wt-a4v1"
+                ]
+              }
+            ],
+            "currentBatchIds": {
+              "value": [
+                "B1",
+                "B2"
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00001-task-T1",
+                "ev-prj-a4v00001-task-T2",
+                "ev-prj-a4v00001-task-T3",
+                "ev-prj-a4v00001-task-T4"
+              ]
+            },
+            "stages": [
+              {
+                "id": "B1",
+                "plannedCount": {
+                  "value": 2,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-task-T1",
+                    "ev-prj-a4v00001-task-T2"
+                  ]
+                },
+                "deliveredCount": {
+                  "value": 2,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-task-T1",
+                    "ev-prj-a4v00001-task-T2"
+                  ]
+                },
+                "acceptedCount": {
+                  "value": 0,
+                  "state": "partial",
+                  "reason": "no verdict token found for: T1, T2; counted 0 there without claiming unadjudicated",
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-task-T1",
+                    "ev-prj-a4v00001-task-T2"
+                  ]
+                },
+                "evidenceIds": [
+                  "ev-prj-a4v00001-task-T1",
+                  "ev-prj-a4v00001-task-T2"
+                ]
+              },
+              {
+                "id": "B2",
+                "plannedCount": {
+                  "value": 2,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-task-T3",
+                    "ev-prj-a4v00001-task-T4"
+                  ]
+                },
+                "deliveredCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-task-T3",
+                    "ev-prj-a4v00001-task-T4"
+                  ]
+                },
+                "acceptedCount": {
+                  "value": 0,
+                  "state": "partial",
+                  "reason": "no verdict token found for: T3, T4; counted 0 there without claiming unadjudicated",
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-task-T3",
+                    "ev-prj-a4v00001-task-T4"
+                  ]
+                },
+                "evidenceIds": [
+                  "ev-prj-a4v00001-task-T3",
+                  "ev-prj-a4v00001-task-T4"
+                ]
+              },
+              {
+                "id": "unassigned",
+                "plannedCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "deliveredCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "acceptedCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "evidenceIds": []
+              }
+            ],
+            "batches": {
+              "value": [
+                {
+                  "batchId": "B1",
+                  "taskIds": [
+                    "T1",
+                    "T2"
+                  ],
+                  "roleCounts": {
+                    "builder": 2
+                  },
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-task-T1",
+                    "ev-prj-a4v00001-task-T2"
+                  ]
+                },
+                {
+                  "batchId": "B2",
+                  "taskIds": [
+                    "T3",
+                    "T4"
+                  ],
+                  "roleCounts": {
+                    "builder": 1,
+                    "auditor": 1
+                  },
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-task-T3",
+                    "ev-prj-a4v00001-task-T4"
+                  ]
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00001-task-T1",
+                "ev-prj-a4v00001-task-T2",
+                "ev-prj-a4v00001-task-T3",
+                "ev-prj-a4v00001-task-T4"
+              ]
+            },
+            "runs": {
+              "value": [
+                {
+                  "taskId": "T1",
+                  "runId": "r-101",
+                  "attempt": 1,
+                  "role": "builder",
+                  "profile": "cc-build",
+                  "modelAlias": "alias-build",
+                  "requestedModel": {
+                    "value": "synthetic-model-a",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "servedModel": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observable served-model source",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "agent": {
+                    "value": "claude",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "plannedAgent": {
+                    "value": "claude",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T1"
+                    ]
+                  },
+                  "effort": {
+                    "value": "high",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "executor": "node fake",
+                  "exitCode": 0,
+                  "signal": "",
+                  "failure": "none",
+                  "startedAt": {
+                    "value": "2026-12-02T08:00:00Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "endedAt": {
+                    "value": "2026-12-02T08:30:30.000Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "observedMinutes": {
+                    "value": 30.5,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "delivered": {
+                    "value": true,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "ok": {
+                    "value": true,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "deliveryFailure": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no deliveryFailure recorded on this line",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "receiptPresence": {
+                    "value": "present",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T1-31e6d00"
+                    ]
+                  },
+                  "runningCoverage": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "worktreeId": "wt-a4v1",
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-run-r-101-1"
+                  ]
+                },
+                {
+                  "taskId": "T2",
+                  "runId": "r-102",
+                  "attempt": 1,
+                  "role": "builder",
+                  "profile": "cc-build",
+                  "modelAlias": "alias-build",
+                  "requestedModel": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line records only the local alias; requested model unknown",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "servedModel": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observable served-model source",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "agent": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line has no agent field",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "plannedAgent": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no planned agent",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T2"
+                    ]
+                  },
+                  "effort": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line has no effort field",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "executor": "node fake",
+                  "exitCode": 1,
+                  "signal": "",
+                  "failure": "quota",
+                  "startedAt": {
+                    "value": "2026-12-02T09:00:00Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "endedAt": {
+                    "value": "2026-12-02T09:05:00.000Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "observedMinutes": {
+                    "value": 5,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "delivered": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "failed process without a delivered field; delivery not recorded",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "ok": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "ledger line has no ok field (legacy format); checkReturn verdict not observable",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "deliveryFailure": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no deliveryFailure recorded on this line",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "receiptPresence": {
+                    "value": "present",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T2-5b96ed8"
+                    ]
+                  },
+                  "runningCoverage": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1"
+                    ]
+                  },
+                  "worktreeId": "wt-a4v1",
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-run-r-102-1"
+                  ]
+                },
+                {
+                  "taskId": "T2",
+                  "runId": "r-102",
+                  "attempt": 2,
+                  "role": "builder",
+                  "profile": "codex-build",
+                  "modelAlias": "alias-alt",
+                  "requestedModel": {
+                    "value": "synthetic-model-b",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "servedModel": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observable served-model source",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "agent": {
+                    "value": "codex",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "plannedAgent": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no planned agent",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T2"
+                    ]
+                  },
+                  "effort": {
+                    "value": "medium",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "executor": "node fake",
+                  "exitCode": 0,
+                  "signal": "",
+                  "failure": "none",
+                  "startedAt": {
+                    "value": "2026-12-02T09:20:00Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "endedAt": {
+                    "value": "2026-12-02T09:27:30.000Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "observedMinutes": {
+                    "value": 7.5,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "delivered": {
+                    "value": true,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "ok": {
+                    "value": true,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "deliveryFailure": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no deliveryFailure recorded on this line",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "receiptPresence": {
+                    "value": "present",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T2-5b96ed8"
+                    ]
+                  },
+                  "runningCoverage": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "worktreeId": "wt-a4v1",
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-run-r-102-2"
+                  ]
+                },
+                {
+                  "taskId": "T3",
+                  "runId": "r-103",
+                  "attempt": 1,
+                  "role": "builder",
+                  "profile": "cc-build",
+                  "modelAlias": "alias-build",
+                  "requestedModel": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line records only the local alias; requested model unknown",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "servedModel": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observable served-model source",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "agent": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line has no agent field",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "plannedAgent": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no planned agent",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T3"
+                    ]
+                  },
+                  "effort": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line has no effort field",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "executor": "node fake",
+                  "exitCode": 0,
+                  "signal": "",
+                  "failure": "none",
+                  "startedAt": {
+                    "value": "2026-12-02T10:00:00Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "endedAt": {
+                    "value": "2026-12-02T10:03:00.000Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "observedMinutes": {
+                    "value": 3,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "delivered": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "exit 0 without a delivered field and no receipt at the declared path; exit alone cannot confirm delivery",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "ok": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "ledger line has no ok field (legacy format); checkReturn verdict not observable",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "deliveryFailure": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no deliveryFailure recorded on this line",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "receiptPresence": {
+                    "value": "missing",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": []
+                  },
+                  "runningCoverage": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "worktreeId": "wt-a4v1",
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-run-r-103-1"
+                  ]
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00001-run-r-101-1",
+                "ev-prj-a4v00001-run-r-102-1",
+                "ev-prj-a4v00001-run-r-102-2",
+                "ev-prj-a4v00001-run-r-103-1"
+              ]
+            },
+            "budget": {
+              "value": [
+                {
+                  "scope": {
+                    "taskId": "T1",
+                    "batchId": "B1"
+                  },
+                  "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+                  "softMinutes": {
+                    "value": 40,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T1"
+                    ]
+                  },
+                  "hardMinutes": {
+                    "value": 60,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T1"
+                    ]
+                  },
+                  "actualMinutes": {
+                    "value": 30.5,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "callsPlanned": {
+                    "value": 1,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T1"
+                    ]
+                  },
+                  "tokensPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no token cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T1"
+                    ]
+                  },
+                  "cost": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observed cost source (no provider billing input is read)",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "wallClockMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-101-1"
+                    ]
+                  },
+                  "source": "package"
+                },
+                {
+                  "scope": {
+                    "taskId": "T2",
+                    "batchId": "B1"
+                  },
+                  "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+                  "softMinutes": {
+                    "value": 30,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T2"
+                    ]
+                  },
+                  "hardMinutes": {
+                    "value": 45,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T2"
+                    ]
+                  },
+                  "actualMinutes": {
+                    "value": 12.5,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1",
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "callsPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no calls cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T2"
+                    ]
+                  },
+                  "tokensPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no token cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T2"
+                    ]
+                  },
+                  "cost": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observed cost source (no provider billing input is read)",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1",
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "wallClockMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-102-1",
+                      "ev-prj-a4v00001-run-r-102-2"
+                    ]
+                  },
+                  "source": "default"
+                },
+                {
+                  "scope": {
+                    "taskId": "T3",
+                    "batchId": "B2"
+                  },
+                  "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+                  "softMinutes": {
+                    "value": 25,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T3"
+                    ]
+                  },
+                  "hardMinutes": {
+                    "value": 35,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T3"
+                    ]
+                  },
+                  "actualMinutes": {
+                    "value": 3,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "callsPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no calls cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T3"
+                    ]
+                  },
+                  "tokensPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no token cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T3"
+                    ]
+                  },
+                  "cost": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observed cost source (no provider billing input is read)",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "wallClockMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-run-r-103-1"
+                    ]
+                  },
+                  "source": "package"
+                },
+                {
+                  "scope": {
+                    "taskId": "T4",
+                    "batchId": "B2"
+                  },
+                  "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+                  "softMinutes": {
+                    "value": 30,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T4"
+                    ]
+                  },
+                  "hardMinutes": {
+                    "value": 45,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T4"
+                    ]
+                  },
+                  "actualMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no run recorded for this task yet",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T4"
+                    ]
+                  },
+                  "callsPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no calls cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T4"
+                    ]
+                  },
+                  "tokensPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no token cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-task-T4"
+                    ]
+                  },
+                  "cost": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observed cost source (no provider billing input is read)",
+                    "evidenceIds": []
+                  },
+                  "wallClockMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+                    "evidenceIds": []
+                  },
+                  "source": "default"
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00001-task-T1",
+                "ev-prj-a4v00001-run-r-101-1",
+                "ev-prj-a4v00001-task-T2",
+                "ev-prj-a4v00001-run-r-102-1",
+                "ev-prj-a4v00001-run-r-102-2",
+                "ev-prj-a4v00001-task-T3",
+                "ev-prj-a4v00001-run-r-103-1",
+                "ev-prj-a4v00001-task-T4",
+                "ev-prj-a4v00001-task-T4"
+              ]
+            },
+            "blockers": {
+              "value": [
+                {
+                  "taskId": "T1",
+                  "source": "review",
+                  "needs": null,
+                  "blocking": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "receipt section 需要人工复核 carries no explicit blocking flag",
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T1-31e6d00"
+                    ]
+                  },
+                  "items": [
+                    "确认预算口径是否按批聚合（合成示例）。"
+                  ],
+                  "locator": "docs/engineering/tasks/交付-T1.md#sec=需要人工复核",
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-receipt-T1-31e6d00"
+                  ]
+                },
+                {
+                  "taskId": "T1",
+                  "source": "decision",
+                  "needs": "lead",
+                  "blocking": {
+                    "value": false,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T1-31e6d00"
+                    ]
+                  },
+                  "items": [
+                    "合成示例问题一"
+                  ],
+                  "locator": "docs/engineering/tasks/交付-T1.md#sec=需要决定",
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-receipt-T1-31e6d00"
+                  ]
+                }
+              ],
+              "state": "partial",
+              "reason": "blockers for 2 task(s) not fully enumerable (T3, T4); empty does not mean none",
+              "evidenceIds": [
+                "ev-prj-a4v00001-receipt-T1-31e6d00",
+                "ev-prj-a4v00001-receipt-T1-31e6d00"
+              ]
+            },
+            "latestReceipts": {
+              "value": [
+                {
+                  "taskId": "AUDIT-T1",
+                  "status": {
+                    "value": "AUDITED",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c"
+                    ]
+                  },
+                  "verifiedAgainst": {
+                    "value": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c"
+                    ]
+                  },
+                  "lastVerified": {
+                    "value": "2026-12-02T10:00:00Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c"
+                    ]
+                  },
+                  "path": "docs/engineering/tasks/交付-AUDIT-T1.md",
+                  "sha256": "4223d9c458bca896d791afce663e30fa24319ef262fc7fbb2eb20b3daabd6705",
+                  "worktreeIds": [
+                    "wt-a4v1"
+                  ],
+                  "conflictWith": [],
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c"
+                  ]
+                },
+                {
+                  "taskId": "T1",
+                  "status": {
+                    "value": "DONE_WITH_UNVERIFIED",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T1-31e6d00"
+                    ]
+                  },
+                  "verifiedAgainst": {
+                    "value": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T1-31e6d00"
+                    ]
+                  },
+                  "lastVerified": {
+                    "value": "2026-12-02",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T1-31e6d00"
+                    ]
+                  },
+                  "path": "docs/engineering/tasks/交付-T1.md",
+                  "sha256": "31e6d006616aaa2c1777c1487e70a23b8b50ae29a84f9924c1681ed82da54a7c",
+                  "worktreeIds": [
+                    "wt-a4v1"
+                  ],
+                  "conflictWith": [],
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-receipt-T1-31e6d00"
+                  ]
+                },
+                {
+                  "taskId": "T2",
+                  "status": {
+                    "value": "DONE_WITH_UNVERIFIED",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T2-5b96ed8"
+                    ]
+                  },
+                  "verifiedAgainst": {
+                    "value": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T2-5b96ed8"
+                    ]
+                  },
+                  "lastVerified": {
+                    "value": "2026-12-02",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-T2-5b96ed8"
+                    ]
+                  },
+                  "path": "docs/engineering/tasks/交付-T2.md",
+                  "sha256": "5b96ed8d66157d7aaa13c3c5682ee37d5cd2ec14f948d6ee6c1546a1652605b7",
+                  "worktreeIds": [
+                    "wt-a4v1"
+                  ],
+                  "conflictWith": [],
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-receipt-T2-5b96ed8"
+                  ]
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c",
+                "ev-prj-a4v00001-receipt-T1-31e6d00",
+                "ev-prj-a4v00001-receipt-T2-5b96ed8"
+              ]
+            },
+            "latestDecisions": {
+              "value": [
+                {
+                  "taskId": "AUDIT-T1",
+                  "outcome": {
+                    "value": "ACCEPTED",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c"
+                    ]
+                  },
+                  "verifiedAgainst": {
+                    "value": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c"
+                    ]
+                  },
+                  "eventTime": {
+                    "value": "2026-12-02T10:00:00Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c"
+                    ]
+                  },
+                  "path": "docs/engineering/tasks/交付-AUDIT-T1.md:20",
+                  "sha256": "4223d9c458bca896d791afce663e30fa24319ef262fc7fbb2eb20b3daabd6705",
+                  "evidenceIds": [
+                    "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c"
+                  ]
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c"
+              ]
+            },
+            "evidenceIds": [
+              "ev-prj-a4v00001-flow-config"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "ev-prj-a4v00001-flow-config",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "flow-config",
+            "docId": ".flow.json",
+            "revision": "6cb4da5bece4e3563d7fafa12f78a9e5146a9ea770e31d013c44a221fc2572fb",
+            "locator": ".flow.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00001-git-head-wt-a4v1",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "git-head",
+            "docId": null,
+            "revision": "1111a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "locator": null,
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00001-ledger-wt-a4v1",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "agent-run-ledger",
+            "docId": null,
+            "revision": "3199e9d2f512c50fc71d0515e132a762a54ed2beb7fd6a6a498975202a58df8d",
+            "locator": "docs/engineering/evidence/agent-runs.jsonl",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "receipt",
+            "docId": "AUDIT-T1",
+            "revision": "4223d9c458bca896d791afce663e30fa24319ef262fc7fbb2eb20b3daabd6705",
+            "locator": "docs/engineering/tasks/交付-AUDIT-T1.md",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00001-receipt-T1-31e6d00",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "receipt",
+            "docId": "T1",
+            "revision": "31e6d006616aaa2c1777c1487e70a23b8b50ae29a84f9924c1681ed82da54a7c",
+            "locator": "docs/engineering/tasks/交付-T1.md",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00001-receipt-T2-5b96ed8",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "receipt",
+            "docId": "T2",
+            "revision": "5b96ed8d66157d7aaa13c3c5682ee37d5cd2ec14f948d6ee6c1546a1652605b7",
+            "locator": "docs/engineering/tasks/交付-T2.md",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00001-run-r-101-1",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "agent-run",
+            "docId": "T1",
+            "revision": null,
+            "locator": "docs/engineering/evidence/agent-runs.jsonl:1",
+            "runId": "r-101",
+            "attempt": 1
+          },
+          {
+            "id": "ev-prj-a4v00001-run-r-102-1",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "agent-run",
+            "docId": "T2",
+            "revision": null,
+            "locator": "docs/engineering/evidence/agent-runs.jsonl:2",
+            "runId": "r-102",
+            "attempt": 1
+          },
+          {
+            "id": "ev-prj-a4v00001-run-r-102-2",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "agent-run",
+            "docId": "T2",
+            "revision": null,
+            "locator": "docs/engineering/evidence/agent-runs.jsonl:3",
+            "runId": "r-102",
+            "attempt": 2
+          },
+          {
+            "id": "ev-prj-a4v00001-run-r-103-1",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "agent-run",
+            "docId": "T3",
+            "revision": null,
+            "locator": "docs/engineering/evidence/agent-runs.jsonl:4",
+            "runId": "r-103",
+            "attempt": 1
+          },
+          {
+            "id": "ev-prj-a4v00001-task-T1",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "task-package",
+            "docId": "T1",
+            "revision": "1464b60adf1dc19fe256cada173f07539326652d494d163fe5678c9a74cac5ea",
+            "locator": "docs/engineering/tasks/T1.task.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00001-task-T2",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "task-package",
+            "docId": "T2",
+            "revision": "cbd6c92e74bb71bdcacc691960b6eb9d019ac38cd015b4a954c0baef64a9f5b8",
+            "locator": "docs/engineering/tasks/T2.task.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00001-task-T3",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "task-package",
+            "docId": "T3",
+            "revision": "839f6d941bf05c201eb177356f2d36f25120d369370c601456e11ae5cddcbb57",
+            "locator": "docs/engineering/tasks/T3.task.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00001-task-T4",
+            "projectId": "prj-a4v00001",
+            "worktreeId": "wt-a4v1",
+            "kind": "task-package",
+            "docId": "T4",
+            "revision": "48ef14a29697158d95a96c4683751051747cd34b877860e9d52888781ecb783d",
+            "locator": "docs/engineering/tasks/T4.task.json",
+            "runId": null,
+            "attempt": null
+          }
+        ],
+        "diagnostics": [],
+        "nextCursor": null,
+        "scan": {
+          "roots": [
+            "/fixture/roots/demo"
+          ],
+          "truncated": false,
+          "caps": {
+            "maxDepth": 4,
+            "maxProjects": 25,
+            "maxEntries": 2000,
+            "maxDocsPerKind": 200,
+            "maxFileBytes": 1048576,
+            "defaultProjectLimit": 20
+          }
+        }
+      },
+      "inputDigest": {
+        "payloadSha256": "29d75216668e3efdd86fa8b68de14fbfc5f6bb975b137ab7acd3ece907e57d3f",
+        "asOf": "2026-12-02T12:00:00.000Z",
+        "snapshotId": "3d6dd6778a685fe8"
+      },
+      "evidenceSamples": {
+        "ev-prj-a4v00001-receipt-AUDIT-T1-4223d9c": {
+          "label": "receipt · AUDIT-T1",
+          "snippet": "（合成样例摘录）\n- needs: …\n- blocking: …\n（完整正文只存在于本包，详情页不外链真实仓库文件）"
+        },
+        "ev-prj-a4v00001-receipt-T1-31e6d00": {
+          "label": "receipt · T1",
+          "snippet": "（合成样例摘录）\n- needs: …\n- blocking: …\n（完整正文只存在于本包，详情页不外链真实仓库文件）"
+        },
+        "ev-prj-a4v00001-receipt-T2-5b96ed8": {
+          "label": "receipt · T2",
+          "snippet": "（合成样例摘录）\n- needs: …\n- blocking: …\n（完整正文只存在于本包，详情页不外链真实仓库文件）"
+        },
+        "ev-prj-a4v00001-run-r-101-1": {
+          "label": "agent-run · T1",
+          "snippet": "（合成台账行）runId=r-101 attempt=1，loc=docs/engineering/evidence/agent-runs.jsonl:1"
+        },
+        "ev-prj-a4v00001-run-r-102-1": {
+          "label": "agent-run · T2",
+          "snippet": "（合成台账行）runId=r-102 attempt=1，loc=docs/engineering/evidence/agent-runs.jsonl:2"
+        },
+        "ev-prj-a4v00001-run-r-102-2": {
+          "label": "agent-run · T2",
+          "snippet": "（合成台账行）runId=r-102 attempt=2，loc=docs/engineering/evidence/agent-runs.jsonl:3"
+        },
+        "ev-prj-a4v00001-run-r-103-1": {
+          "label": "agent-run · T3",
+          "snippet": "（合成台账行）runId=r-103 attempt=1，loc=docs/engineering/evidence/agent-runs.jsonl:4"
+        },
+        "ev-prj-a4v00001-task-T1": {
+          "label": "task-package · T1",
+          "snippet": "（合成样例）id=T1，判据 1 条，仅用于展示。"
+        },
+        "ev-prj-a4v00001-task-T2": {
+          "label": "task-package · T2",
+          "snippet": "（合成样例）id=T2，判据 1 条，仅用于展示。"
+        },
+        "ev-prj-a4v00001-task-T3": {
+          "label": "task-package · T3",
+          "snippet": "（合成样例）id=T3，判据 1 条，仅用于展示。"
+        },
+        "ev-prj-a4v00001-task-T4": {
+          "label": "task-package · T4",
+          "snippet": "（合成样例）id=T4，判据 1 条，仅用于展示。"
+        }
+      }
+    },
+    {
+      "id": "known-zero",
+      "title": "已知为零（枚举完整的 0，必须与未知区分）",
+      "covers": "M3",
+      "payload": {
+        "schemaVersion": 1,
+        "ok": true,
+        "schema": "project-status.v1",
+        "asOf": "2026-11-28T12:00:00.000Z",
+        "snapshotId": "85f238dac6941e3b",
+        "projects": [
+          {
+            "projectId": "prj-a4v00002",
+            "name": "zero-proj",
+            "path": "/fixture/workspace/zero-proj",
+            "worktrees": [
+              {
+                "worktreeId": "wt-a4v2",
+                "path": "/fixture/workspace/zero-proj",
+                "relPath": "zero-proj",
+                "head": {
+                  "value": "2222b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-git-head-wt-a4v2"
+                  ]
+                },
+                "ref": {
+                  "value": "main",
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-git-head-wt-a4v2"
+                  ]
+                },
+                "observedAt": "2026-11-28T12:00:00.000Z",
+                "evidenceIds": [
+                  "ev-prj-a4v00002-git-head-wt-a4v2"
+                ]
+              }
+            ],
+            "currentBatchIds": {
+              "value": [
+                "K1"
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00002-task-KA",
+                "ev-prj-a4v00002-task-KB"
+              ]
+            },
+            "stages": [
+              {
+                "id": "K1",
+                "plannedCount": {
+                  "value": 2,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-task-KA",
+                    "ev-prj-a4v00002-task-KB"
+                  ]
+                },
+                "deliveredCount": {
+                  "value": 2,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-task-KA",
+                    "ev-prj-a4v00002-task-KB"
+                  ]
+                },
+                "acceptedCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-task-KA",
+                    "ev-prj-a4v00002-task-KB"
+                  ]
+                },
+                "evidenceIds": [
+                  "ev-prj-a4v00002-task-KA",
+                  "ev-prj-a4v00002-task-KB"
+                ]
+              },
+              {
+                "id": "unassigned",
+                "plannedCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "deliveredCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "acceptedCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "evidenceIds": []
+              }
+            ],
+            "batches": {
+              "value": [
+                {
+                  "batchId": "K1",
+                  "taskIds": [
+                    "KA",
+                    "KB"
+                  ],
+                  "roleCounts": {
+                    "builder": 2
+                  },
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-task-KA",
+                    "ev-prj-a4v00002-task-KB"
+                  ]
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00002-task-KA",
+                "ev-prj-a4v00002-task-KB"
+              ]
+            },
+            "runs": {
+              "value": [
+                {
+                  "taskId": "KA",
+                  "runId": "r-201",
+                  "attempt": 1,
+                  "role": "builder",
+                  "profile": "cc-build",
+                  "modelAlias": "alias-build",
+                  "requestedModel": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line records only the local alias; requested model unknown",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "servedModel": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observable served-model source",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "agent": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line has no agent field",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "plannedAgent": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no planned agent",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-task-KA"
+                    ]
+                  },
+                  "effort": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line has no effort field",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "executor": "node fake",
+                  "exitCode": 1,
+                  "signal": "",
+                  "failure": "other",
+                  "startedAt": {
+                    "value": "2026-11-28T08:00:00Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "endedAt": {
+                    "value": "2026-11-28T08:04:00.000Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "observedMinutes": {
+                    "value": 4,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "delivered": {
+                    "value": true,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "ok": {
+                    "value": false,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "deliveryFailure": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no deliveryFailure recorded on this line",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "receiptPresence": {
+                    "value": "present",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KA-82012de"
+                    ]
+                  },
+                  "runningCoverage": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "worktreeId": "wt-a4v2",
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-run-r-201-1"
+                  ]
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00002-run-r-201-1"
+              ]
+            },
+            "budget": {
+              "value": [
+                {
+                  "scope": {
+                    "taskId": "KA",
+                    "batchId": "K1"
+                  },
+                  "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+                  "softMinutes": {
+                    "value": 30,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-task-KA"
+                    ]
+                  },
+                  "hardMinutes": {
+                    "value": 45,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-task-KA"
+                    ]
+                  },
+                  "actualMinutes": {
+                    "value": 4,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "callsPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no calls cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-task-KA"
+                    ]
+                  },
+                  "tokensPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no token cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-task-KA"
+                    ]
+                  },
+                  "cost": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observed cost source (no provider billing input is read)",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "wallClockMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-run-r-201-1"
+                    ]
+                  },
+                  "source": "default"
+                },
+                {
+                  "scope": {
+                    "taskId": "KB",
+                    "batchId": "K1"
+                  },
+                  "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+                  "softMinutes": {
+                    "value": 30,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-task-KB"
+                    ]
+                  },
+                  "hardMinutes": {
+                    "value": 45,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-task-KB"
+                    ]
+                  },
+                  "actualMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no run recorded for this task yet",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-task-KB"
+                    ]
+                  },
+                  "callsPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no calls cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-task-KB"
+                    ]
+                  },
+                  "tokensPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no token cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-task-KB"
+                    ]
+                  },
+                  "cost": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observed cost source (no provider billing input is read)",
+                    "evidenceIds": []
+                  },
+                  "wallClockMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+                    "evidenceIds": []
+                  },
+                  "source": "default"
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00002-task-KA",
+                "ev-prj-a4v00002-run-r-201-1",
+                "ev-prj-a4v00002-task-KB",
+                "ev-prj-a4v00002-task-KB"
+              ]
+            },
+            "blockers": {
+              "value": [],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": []
+            },
+            "latestReceipts": {
+              "value": [
+                {
+                  "taskId": "KA",
+                  "status": {
+                    "value": "DONE_WITH_UNVERIFIED",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KA-82012de"
+                    ]
+                  },
+                  "verifiedAgainst": {
+                    "value": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KA-82012de"
+                    ]
+                  },
+                  "lastVerified": {
+                    "value": "2026-11-28",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KA-82012de"
+                    ]
+                  },
+                  "path": "docs/engineering/tasks/交付-KA.md",
+                  "sha256": "82012de3d7b0e7e7c1e5ea83346c22d9a71be301c7105fc64efc2e340ebd7056",
+                  "worktreeIds": [
+                    "wt-a4v2"
+                  ],
+                  "conflictWith": [],
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-receipt-KA-82012de"
+                  ]
+                },
+                {
+                  "taskId": "KB",
+                  "status": {
+                    "value": "BLOCKED",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KB-537fb68"
+                    ]
+                  },
+                  "verifiedAgainst": {
+                    "value": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KB-537fb68"
+                    ]
+                  },
+                  "lastVerified": {
+                    "value": "2026-11-28",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KB-537fb68"
+                    ]
+                  },
+                  "path": "docs/engineering/tasks/交付-KB.md",
+                  "sha256": "537fb689ce2f40540b5a356f9de131033d316ab893df277409e0d71e997234e7",
+                  "worktreeIds": [
+                    "wt-a4v2"
+                  ],
+                  "conflictWith": [],
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-receipt-KB-537fb68"
+                  ]
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00002-receipt-KA-82012de",
+                "ev-prj-a4v00002-receipt-KB-537fb68"
+              ]
+            },
+            "latestDecisions": {
+              "value": [
+                {
+                  "taskId": "KA",
+                  "outcome": {
+                    "value": "CHANGES_REQUESTED",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KA-82012de"
+                    ]
+                  },
+                  "verifiedAgainst": {
+                    "value": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KA-82012de"
+                    ]
+                  },
+                  "eventTime": {
+                    "value": "2026-11-28",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KA-82012de"
+                    ]
+                  },
+                  "path": "docs/engineering/tasks/交付-KA.md:20",
+                  "sha256": "82012de3d7b0e7e7c1e5ea83346c22d9a71be301c7105fc64efc2e340ebd7056",
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-receipt-KA-82012de"
+                  ]
+                },
+                {
+                  "taskId": "KB",
+                  "outcome": {
+                    "value": "BLOCKED",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KB-537fb68"
+                    ]
+                  },
+                  "verifiedAgainst": {
+                    "value": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KB-537fb68"
+                    ]
+                  },
+                  "eventTime": {
+                    "value": "2026-11-28",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00002-receipt-KB-537fb68"
+                    ]
+                  },
+                  "path": "docs/engineering/tasks/交付-KB.md:20",
+                  "sha256": "537fb689ce2f40540b5a356f9de131033d316ab893df277409e0d71e997234e7",
+                  "evidenceIds": [
+                    "ev-prj-a4v00002-receipt-KB-537fb68"
+                  ]
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00002-receipt-KA-82012de",
+                "ev-prj-a4v00002-receipt-KB-537fb68"
+              ]
+            },
+            "evidenceIds": [
+              "ev-prj-a4v00002-flow-config"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "ev-prj-a4v00002-flow-config",
+            "projectId": "prj-a4v00002",
+            "worktreeId": "wt-a4v2",
+            "kind": "flow-config",
+            "docId": ".flow.json",
+            "revision": "d0f2ce0ee68e070c3cf32ed3df458fe29a38d2c65059fd04bd9fe45848b81271",
+            "locator": ".flow.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00002-git-head-wt-a4v2",
+            "projectId": "prj-a4v00002",
+            "worktreeId": "wt-a4v2",
+            "kind": "git-head",
+            "docId": null,
+            "revision": "2222b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "locator": null,
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00002-ledger-wt-a4v2",
+            "projectId": "prj-a4v00002",
+            "worktreeId": "wt-a4v2",
+            "kind": "agent-run-ledger",
+            "docId": null,
+            "revision": "a1989bf2aa40bccdf5e90ce1756c98999738819cc3be10d117596ba61cbdb2a4",
+            "locator": "docs/engineering/evidence/agent-runs.jsonl",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00002-receipt-KA-82012de",
+            "projectId": "prj-a4v00002",
+            "worktreeId": "wt-a4v2",
+            "kind": "receipt",
+            "docId": "KA",
+            "revision": "82012de3d7b0e7e7c1e5ea83346c22d9a71be301c7105fc64efc2e340ebd7056",
+            "locator": "docs/engineering/tasks/交付-KA.md",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00002-receipt-KB-537fb68",
+            "projectId": "prj-a4v00002",
+            "worktreeId": "wt-a4v2",
+            "kind": "receipt",
+            "docId": "KB",
+            "revision": "537fb689ce2f40540b5a356f9de131033d316ab893df277409e0d71e997234e7",
+            "locator": "docs/engineering/tasks/交付-KB.md",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00002-run-r-201-1",
+            "projectId": "prj-a4v00002",
+            "worktreeId": "wt-a4v2",
+            "kind": "agent-run",
+            "docId": "KA",
+            "revision": null,
+            "locator": "docs/engineering/evidence/agent-runs.jsonl:1",
+            "runId": "r-201",
+            "attempt": 1
+          },
+          {
+            "id": "ev-prj-a4v00002-task-KA",
+            "projectId": "prj-a4v00002",
+            "worktreeId": "wt-a4v2",
+            "kind": "task-package",
+            "docId": "KA",
+            "revision": "744443ce11e495499e72466ec02f548a40a1235f0f6d9160782a4c24b26657aa",
+            "locator": "docs/engineering/tasks/KA.task.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00002-task-KB",
+            "projectId": "prj-a4v00002",
+            "worktreeId": "wt-a4v2",
+            "kind": "task-package",
+            "docId": "KB",
+            "revision": "6eeb6e0c42fd8f1596d0a9275fcdfafc57737e20ab7c75fb0fed05a5bad627ff",
+            "locator": "docs/engineering/tasks/KB.task.json",
+            "runId": null,
+            "attempt": null
+          }
+        ],
+        "diagnostics": [],
+        "nextCursor": null,
+        "scan": {
+          "roots": [
+            "/fixture/roots/zero"
+          ],
+          "truncated": false,
+          "caps": {
+            "maxDepth": 4,
+            "maxProjects": 25,
+            "maxEntries": 2000,
+            "maxDocsPerKind": 200,
+            "maxFileBytes": 1048576,
+            "defaultProjectLimit": 20
+          }
+        }
+      },
+      "inputDigest": {
+        "payloadSha256": "04e6c5b1e889974dd1114c0d883ac90b452b7a8aedcdadf04d2ea36e7316de2c",
+        "asOf": "2026-11-28T12:00:00.000Z",
+        "snapshotId": "85f238dac6941e3b"
+      },
+      "evidenceSamples": {
+        "ev-prj-a4v00002-receipt-KA-82012de": {
+          "label": "receipt · KA",
+          "snippet": "（合成样例摘录）\n- needs: …\n- blocking: …\n（完整正文只存在于本包，详情页不外链真实仓库文件）"
+        },
+        "ev-prj-a4v00002-receipt-KB-537fb68": {
+          "label": "receipt · KB",
+          "snippet": "（合成样例摘录）\n- needs: …\n- blocking: …\n（完整正文只存在于本包，详情页不外链真实仓库文件）"
+        },
+        "ev-prj-a4v00002-run-r-201-1": {
+          "label": "agent-run · KA",
+          "snippet": "（合成台账行）runId=r-201 attempt=1，loc=docs/engineering/evidence/agent-runs.jsonl:1"
+        },
+        "ev-prj-a4v00002-task-KA": {
+          "label": "task-package · KA",
+          "snippet": "（合成样例）id=KA，判据 1 条，仅用于展示。"
+        },
+        "ev-prj-a4v00002-task-KB": {
+          "label": "task-package · KB",
+          "snippet": "（合成样例）id=KB，判据 1 条，仅用于展示。"
+        }
+      }
+    },
+    {
+      "id": "unknown",
+      "title": "未知（缺台账/缺配置/HEAD 不可读 → unknown，绝不换算成 0）",
+      "covers": "M3",
+      "payload": {
+        "schemaVersion": 1,
+        "ok": true,
+        "schema": "project-status.v1",
+        "asOf": "2026-11-30T00:00:00.000Z",
+        "snapshotId": "47678773f0c822d8",
+        "projects": [
+          {
+            "projectId": "prj-a4v00003",
+            "name": "silent-proj",
+            "path": "/fixture/workspace/silent-proj",
+            "worktrees": [
+              {
+                "worktreeId": "wt-a4v3",
+                "path": "/fixture/workspace/silent-proj",
+                "relPath": "silent-proj",
+                "head": {
+                  "value": "3333c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00003-git-head-wt-a4v3"
+                  ]
+                },
+                "ref": {
+                  "value": "main",
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00003-git-head-wt-a4v3"
+                  ]
+                },
+                "observedAt": "2026-11-30T00:00:00.000Z",
+                "evidenceIds": [
+                  "ev-prj-a4v00003-git-head-wt-a4v3"
+                ]
+              },
+              {
+                "worktreeId": "wt-a4v3x",
+                "path": "/fixture/workspace/silent-proj-wt2",
+                "relPath": "silent-proj-wt2",
+                "head": {
+                  "value": null,
+                  "state": "unknown",
+                  "reason": "git HEAD/ref unreadable in sandbox (synthetic)",
+                  "evidenceIds": []
+                },
+                "ref": {
+                  "value": null,
+                  "state": "unknown",
+                  "reason": "git HEAD/ref unreadable in sandbox (synthetic)",
+                  "evidenceIds": []
+                },
+                "observedAt": "2026-11-30T00:00:00.000Z",
+                "evidenceIds": []
+              }
+            ],
+            "currentBatchIds": {
+              "value": null,
+              "state": "unknown",
+              "reason": "no task package declares an explicit batch_id; v1 never picks the current batch from numbering, newest file or mtime",
+              "evidenceIds": []
+            },
+            "stages": [
+              {
+                "id": "unassigned",
+                "plannedCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "deliveredCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "acceptedCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "evidenceIds": []
+              }
+            ],
+            "batches": {
+              "value": null,
+              "state": "unknown",
+              "reason": "no batch_id declared in any readable task package; a project may run tasks without batches — not a zero-batch claim",
+              "evidenceIds": []
+            },
+            "runs": {
+              "value": null,
+              "state": "unknown",
+              "reason": "dispatch ledger missing in 2 of 2 worktree(s); missing ledger means unknown, never zero runs",
+              "evidenceIds": []
+            },
+            "budget": {
+              "value": null,
+              "state": "unknown",
+              "reason": "no task package readable; budget is not zero, it is unevidenced",
+              "evidenceIds": []
+            },
+            "blockers": {
+              "value": [],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": []
+            },
+            "latestReceipts": {
+              "value": null,
+              "state": "unknown",
+              "reason": "no task package and no receipt readable; receipt absence is not evidence of zero deliveries",
+              "evidenceIds": []
+            },
+            "latestDecisions": {
+              "value": [],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": []
+            },
+            "evidenceIds": [
+              "ev-prj-a4v00003-flow-config"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "ev-prj-a4v00003-flow-config",
+            "projectId": "prj-a4v00003",
+            "worktreeId": "wt-a4v3",
+            "kind": "flow-config",
+            "docId": ".flow.json",
+            "revision": "04d0a96aad04b454007a2b14685ae324bf057d586e2ba512ff6eb4cd87bcdc38",
+            "locator": ".flow.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00003-git-head-wt-a4v3",
+            "projectId": "prj-a4v00003",
+            "worktreeId": "wt-a4v3",
+            "kind": "git-head",
+            "docId": null,
+            "revision": "3333c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "locator": null,
+            "runId": null,
+            "attempt": null
+          }
+        ],
+        "diagnostics": [
+          {
+            "projectId": "prj-a4v00003",
+            "code": "git-unavailable",
+            "count": 1,
+            "reason": "git HEAD/ref unreadable in sandbox (synthetic)",
+            "path": "/fixture/workspace/silent-proj-wt2"
+          },
+          {
+            "projectId": "prj-a4v00003",
+            "code": "ledger-missing",
+            "count": 2,
+            "reason": "no dispatch ledger found in any worktree; run absence is unknown, not zero",
+            "path": null
+          }
+        ],
+        "nextCursor": null,
+        "scan": {
+          "roots": [
+            "/fixture/roots/silent"
+          ],
+          "truncated": false,
+          "caps": {
+            "maxDepth": 4,
+            "maxProjects": 25,
+            "maxEntries": 2000,
+            "maxDocsPerKind": 200,
+            "maxFileBytes": 1048576,
+            "defaultProjectLimit": 20
+          }
+        }
+      },
+      "inputDigest": {
+        "payloadSha256": "928759a328b013af055aee3facdf1cab3542b1d80035d22e7bdf79f878079282",
+        "asOf": "2026-11-30T00:00:00.000Z",
+        "snapshotId": "47678773f0c822d8"
+      },
+      "evidenceSamples": {}
+    },
+    {
+      "id": "partial-budget",
+      "title": "部分预算（坏台账行 + 未开工任务：只显示已知量与覆盖）",
+      "covers": "M3",
+      "payload": {
+        "schemaVersion": 1,
+        "ok": true,
+        "schema": "project-status.v1",
+        "asOf": "2026-12-01T12:00:00.000Z",
+        "snapshotId": "f43d7cc4cd1f2fc8",
+        "projects": [
+          {
+            "projectId": "prj-a4v00004",
+            "name": "budget-proj",
+            "path": "/fixture/workspace/budget-proj",
+            "worktrees": [
+              {
+                "worktreeId": "wt-a4v4",
+                "path": "/fixture/workspace/budget-proj",
+                "relPath": "budget-proj",
+                "head": {
+                  "value": "4444d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00004-git-head-wt-a4v4"
+                  ]
+                },
+                "ref": {
+                  "value": "obs-budget",
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00004-git-head-wt-a4v4"
+                  ]
+                },
+                "observedAt": "2026-12-01T12:00:00.000Z",
+                "evidenceIds": [
+                  "ev-prj-a4v00004-git-head-wt-a4v4"
+                ]
+              }
+            ],
+            "currentBatchIds": {
+              "value": [
+                "P1"
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00004-task-PB1",
+                "ev-prj-a4v00004-task-PB2"
+              ]
+            },
+            "stages": [
+              {
+                "id": "P1",
+                "plannedCount": {
+                  "value": 2,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00004-task-PB1",
+                    "ev-prj-a4v00004-task-PB2"
+                  ]
+                },
+                "deliveredCount": {
+                  "value": 1,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00004-task-PB1",
+                    "ev-prj-a4v00004-task-PB2"
+                  ]
+                },
+                "acceptedCount": {
+                  "value": 0,
+                  "state": "partial",
+                  "reason": "no verdict token found for: PB1, PB2; counted 0 there without claiming unadjudicated",
+                  "evidenceIds": [
+                    "ev-prj-a4v00004-task-PB1",
+                    "ev-prj-a4v00004-task-PB2"
+                  ]
+                },
+                "evidenceIds": [
+                  "ev-prj-a4v00004-task-PB1",
+                  "ev-prj-a4v00004-task-PB2"
+                ]
+              },
+              {
+                "id": "unassigned",
+                "plannedCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "deliveredCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "acceptedCount": {
+                  "value": 0,
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": []
+                },
+                "evidenceIds": []
+              }
+            ],
+            "batches": {
+              "value": [
+                {
+                  "batchId": "P1",
+                  "taskIds": [
+                    "PB1",
+                    "PB2"
+                  ],
+                  "roleCounts": {
+                    "builder": 2
+                  },
+                  "evidenceIds": [
+                    "ev-prj-a4v00004-task-PB1",
+                    "ev-prj-a4v00004-task-PB2"
+                  ]
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00004-task-PB1",
+                "ev-prj-a4v00004-task-PB2"
+              ]
+            },
+            "runs": {
+              "value": [
+                {
+                  "taskId": "PB1",
+                  "runId": "r-301",
+                  "attempt": 1,
+                  "role": "builder",
+                  "profile": "cc-build",
+                  "modelAlias": "alias-build",
+                  "requestedModel": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line records only the local alias; requested model unknown",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "servedModel": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observable served-model source",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "agent": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line has no agent field",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "plannedAgent": {
+                    "value": "claude",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-task-PB1"
+                    ]
+                  },
+                  "effort": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "legacy line has no effort field",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "executor": "node fake",
+                  "exitCode": 0,
+                  "signal": "",
+                  "failure": "none",
+                  "startedAt": {
+                    "value": "2026-12-01T08:00:00Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "endedAt": {
+                    "value": "2026-12-01T08:22:30.000Z",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "observedMinutes": {
+                    "value": 22.5,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "delivered": {
+                    "value": true,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "ok": {
+                    "value": true,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "deliveryFailure": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no deliveryFailure recorded on this line",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "receiptPresence": {
+                    "value": "present",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-receipt-PB1-ad1b8c0"
+                    ]
+                  },
+                  "runningCoverage": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "worktreeId": "wt-a4v4",
+                  "evidenceIds": [
+                    "ev-prj-a4v00004-run-r-301-1"
+                  ]
+                }
+              ],
+              "state": "partial",
+              "reason": "1 invalid ledger line(s) not projected",
+              "evidenceIds": [
+                "ev-prj-a4v00004-run-r-301-1"
+              ]
+            },
+            "budget": {
+              "value": [
+                {
+                  "scope": {
+                    "taskId": "PB1",
+                    "batchId": "P1"
+                  },
+                  "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+                  "softMinutes": {
+                    "value": 20,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-task-PB1"
+                    ]
+                  },
+                  "hardMinutes": {
+                    "value": 30,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-task-PB1"
+                    ]
+                  },
+                  "actualMinutes": {
+                    "value": 22.5,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "callsPlanned": {
+                    "value": 2,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-task-PB1"
+                    ]
+                  },
+                  "tokensPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no token cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-task-PB1"
+                    ]
+                  },
+                  "cost": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observed cost source (no provider billing input is read)",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "wallClockMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-run-r-301-1"
+                    ]
+                  },
+                  "source": "package"
+                },
+                {
+                  "scope": {
+                    "taskId": "PB2",
+                    "batchId": "P1"
+                  },
+                  "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+                  "softMinutes": {
+                    "value": 30,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-task-PB2"
+                    ]
+                  },
+                  "hardMinutes": {
+                    "value": 45,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-task-PB2"
+                    ]
+                  },
+                  "actualMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no run recorded for this task yet",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-task-PB2"
+                    ]
+                  },
+                  "callsPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no calls cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-task-PB2"
+                    ]
+                  },
+                  "tokensPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no token cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-task-PB2"
+                    ]
+                  },
+                  "cost": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observed cost source (no provider billing input is read)",
+                    "evidenceIds": []
+                  },
+                  "wallClockMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+                    "evidenceIds": []
+                  },
+                  "source": "default"
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00004-task-PB1",
+                "ev-prj-a4v00004-run-r-301-1",
+                "ev-prj-a4v00004-task-PB2",
+                "ev-prj-a4v00004-task-PB2"
+              ]
+            },
+            "blockers": {
+              "value": [],
+              "state": "partial",
+              "reason": "blockers for 1 task(s) not fully enumerable (PB2); empty does not mean none",
+              "evidenceIds": []
+            },
+            "latestReceipts": {
+              "value": [
+                {
+                  "taskId": "PB1",
+                  "status": {
+                    "value": "DONE_WITH_UNVERIFIED",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-receipt-PB1-ad1b8c0"
+                    ]
+                  },
+                  "verifiedAgainst": {
+                    "value": "f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-receipt-PB1-ad1b8c0"
+                    ]
+                  },
+                  "lastVerified": {
+                    "value": "2026-12-01",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00004-receipt-PB1-ad1b8c0"
+                    ]
+                  },
+                  "path": "docs/engineering/tasks/交付-PB1.md",
+                  "sha256": "ad1b8c0da6a553b6a6615111d6e1a176cc229b879d06fa27032e9c474e854688",
+                  "worktreeIds": [
+                    "wt-a4v4"
+                  ],
+                  "conflictWith": [],
+                  "evidenceIds": [
+                    "ev-prj-a4v00004-receipt-PB1-ad1b8c0"
+                  ]
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00004-receipt-PB1-ad1b8c0"
+              ]
+            },
+            "latestDecisions": {
+              "value": [],
+              "state": "partial",
+              "reason": "no verdict token found in any enumerated receipt; unenumerated receipts may carry more",
+              "evidenceIds": []
+            },
+            "evidenceIds": [
+              "ev-prj-a4v00004-flow-config"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "ev-prj-a4v00004-flow-config",
+            "projectId": "prj-a4v00004",
+            "worktreeId": "wt-a4v4",
+            "kind": "flow-config",
+            "docId": ".flow.json",
+            "revision": "2b54275af77c5961d05ceee55ad16d1f14cbbe904f84dd8e56f768c258021ff1",
+            "locator": ".flow.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00004-git-head-wt-a4v4",
+            "projectId": "prj-a4v00004",
+            "worktreeId": "wt-a4v4",
+            "kind": "git-head",
+            "docId": null,
+            "revision": "4444d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+            "locator": null,
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00004-ledger-wt-a4v4",
+            "projectId": "prj-a4v00004",
+            "worktreeId": "wt-a4v4",
+            "kind": "agent-run-ledger",
+            "docId": null,
+            "revision": "603487cebdd689e466d9605305731efadad44eef1ffb1419680bd78dfaad3558",
+            "locator": "docs/engineering/evidence/agent-runs.jsonl",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00004-receipt-PB1-ad1b8c0",
+            "projectId": "prj-a4v00004",
+            "worktreeId": "wt-a4v4",
+            "kind": "receipt",
+            "docId": "PB1",
+            "revision": "ad1b8c0da6a553b6a6615111d6e1a176cc229b879d06fa27032e9c474e854688",
+            "locator": "docs/engineering/tasks/交付-PB1.md",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00004-run-r-301-1",
+            "projectId": "prj-a4v00004",
+            "worktreeId": "wt-a4v4",
+            "kind": "agent-run",
+            "docId": "PB1",
+            "revision": null,
+            "locator": "docs/engineering/evidence/agent-runs.jsonl:1",
+            "runId": "r-301",
+            "attempt": 1
+          },
+          {
+            "id": "ev-prj-a4v00004-task-PB1",
+            "projectId": "prj-a4v00004",
+            "worktreeId": "wt-a4v4",
+            "kind": "task-package",
+            "docId": "PB1",
+            "revision": "571db3369d49e27e72f62ff7fd9d527c996f9190267b9e0891aa601e1763060b",
+            "locator": "docs/engineering/tasks/PB1.task.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00004-task-PB2",
+            "projectId": "prj-a4v00004",
+            "worktreeId": "wt-a4v4",
+            "kind": "task-package",
+            "docId": "PB2",
+            "revision": "c109b189d28a651ef583a608206216b8fd37440a8fcead512d89cc1be43f0e39",
+            "locator": "docs/engineering/tasks/PB2.task.json",
+            "runId": null,
+            "attempt": null
+          }
+        ],
+        "diagnostics": [
+          {
+            "projectId": "prj-a4v00004",
+            "code": "ledger-invalid-lines",
+            "count": 1,
+            "reason": "1 ledger line(s) failed validation and were not projected",
+            "path": "docs/engineering/evidence/agent-runs.jsonl"
+          }
+        ],
+        "nextCursor": null,
+        "scan": {
+          "roots": [
+            "/fixture/roots/budget"
+          ],
+          "truncated": false,
+          "caps": {
+            "maxDepth": 4,
+            "maxProjects": 25,
+            "maxEntries": 2000,
+            "maxDocsPerKind": 200,
+            "maxFileBytes": 1048576,
+            "defaultProjectLimit": 20
+          }
+        }
+      },
+      "inputDigest": {
+        "payloadSha256": "0d1f4dfec994875298a483ecbd8d8998b06dc3f4a460cc78a20fe0d8a81797a3",
+        "asOf": "2026-12-01T12:00:00.000Z",
+        "snapshotId": "f43d7cc4cd1f2fc8"
+      },
+      "evidenceSamples": {
+        "ev-prj-a4v00004-receipt-PB1-ad1b8c0": {
+          "label": "receipt · PB1",
+          "snippet": "（合成样例摘录）\n- needs: …\n- blocking: …\n（完整正文只存在于本包，详情页不外链真实仓库文件）"
+        },
+        "ev-prj-a4v00004-run-r-301-1": {
+          "label": "agent-run · PB1",
+          "snippet": "（合成台账行）runId=r-301 attempt=1，loc=docs/engineering/evidence/agent-runs.jsonl:1"
+        },
+        "ev-prj-a4v00004-task-PB1": {
+          "label": "task-package · PB1",
+          "snippet": "（合成样例）id=PB1，判据 1 条，仅用于展示。"
+        },
+        "ev-prj-a4v00004-task-PB2": {
+          "label": "task-package · PB2",
+          "snippet": "（合成样例）id=PB2，判据 1 条，仅用于展示。"
+        }
+      }
+    },
+    {
+      "id": "bad-doc",
+      "title": "坏文档（解析失败/名称不符/超大文件 + 悬空证据引用）",
+      "covers": "M3",
+      "payload": {
+        "schemaVersion": 1,
+        "ok": true,
+        "schema": "project-status.v1",
+        "asOf": "2026-12-03T12:00:00.000Z",
+        "snapshotId": "fa1689fcf2e96190",
+        "projects": [
+          {
+            "projectId": "prj-a4v00005",
+            "name": "damaged-proj",
+            "path": "/fixture/workspace/damaged-proj",
+            "worktrees": [
+              {
+                "worktreeId": "wt-a4v5",
+                "path": "/fixture/workspace/damaged-proj",
+                "relPath": "damaged-proj",
+                "head": {
+                  "value": "5555e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00005-git-head-wt-a4v5"
+                  ]
+                },
+                "ref": {
+                  "value": "obs-damaged",
+                  "state": "known",
+                  "reason": null,
+                  "evidenceIds": [
+                    "ev-prj-a4v00005-git-head-wt-a4v5"
+                  ]
+                },
+                "observedAt": "2026-12-03T12:00:00.000Z",
+                "evidenceIds": [
+                  "ev-prj-a4v00005-git-head-wt-a4v5"
+                ]
+              }
+            ],
+            "currentBatchIds": {
+              "value": [
+                "D1"
+              ],
+              "state": "partial",
+              "reason": "1 task package(s) failed to parse and are excluded from the counts",
+              "evidenceIds": []
+            },
+            "stages": [
+              {
+                "id": "D1",
+                "plannedCount": {
+                  "value": 2,
+                  "state": "partial",
+                  "reason": "1 task package(s) failed to parse and are excluded from the counts",
+                  "evidenceIds": [
+                    "ev-prj-a4v00005-task-BD1",
+                    "ev-prj-a4v00005-task-BD3"
+                  ]
+                },
+                "deliveredCount": {
+                  "value": 1,
+                  "state": "partial",
+                  "reason": "receipt coverage incomplete (unparsed/missing receipts: BD2, BD4)",
+                  "evidenceIds": [
+                    "ev-prj-a4v00005-task-BD1",
+                    "ev-prj-a4v00005-task-BD3"
+                  ]
+                },
+                "acceptedCount": {
+                  "value": 0,
+                  "state": "partial",
+                  "reason": "1 task package(s) failed to parse and are excluded from the counts; no verdict token found for: BD1, BD3",
+                  "evidenceIds": [
+                    "ev-prj-a4v00005-task-BD1",
+                    "ev-prj-a4v00005-task-BD3"
+                  ]
+                },
+                "evidenceIds": [
+                  "ev-prj-a4v00005-task-BD1",
+                  "ev-prj-a4v00005-task-BD3"
+                ]
+              },
+              {
+                "id": "unassigned",
+                "plannedCount": {
+                  "value": 0,
+                  "state": "partial",
+                  "reason": "1 task package(s) failed to parse and are excluded from the counts",
+                  "evidenceIds": []
+                },
+                "deliveredCount": {
+                  "value": 0,
+                  "state": "partial",
+                  "reason": "receipt coverage incomplete (unparsed/missing receipts: BD2, BD4)",
+                  "evidenceIds": []
+                },
+                "acceptedCount": {
+                  "value": 0,
+                  "state": "partial",
+                  "reason": "1 task package(s) failed to parse and are excluded from the counts",
+                  "evidenceIds": []
+                },
+                "evidenceIds": []
+              }
+            ],
+            "batches": {
+              "value": [
+                {
+                  "batchId": "D1",
+                  "taskIds": [
+                    "BD1",
+                    "BD3"
+                  ],
+                  "roleCounts": {
+                    "builder": 2
+                  },
+                  "evidenceIds": [
+                    "ev-prj-a4v00005-task-BD1",
+                    "ev-prj-a4v00005-task-BD3"
+                  ]
+                }
+              ],
+              "state": "partial",
+              "reason": "1 task package(s) failed to parse and are excluded from the counts",
+              "evidenceIds": []
+            },
+            "runs": {
+              "value": null,
+              "state": "unknown",
+              "reason": "dispatch ledger missing in 1 of 1 worktree(s); missing ledger means unknown, never zero runs",
+              "evidenceIds": []
+            },
+            "budget": {
+              "value": [
+                {
+                  "scope": {
+                    "taskId": "BD1",
+                    "batchId": "D1"
+                  },
+                  "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+                  "softMinutes": {
+                    "value": 30,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-task-BD1"
+                    ]
+                  },
+                  "hardMinutes": {
+                    "value": 45,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-task-BD1"
+                    ]
+                  },
+                  "actualMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no run recorded for this task yet",
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-task-BD1"
+                    ]
+                  },
+                  "callsPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no calls cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-task-BD1"
+                    ]
+                  },
+                  "tokensPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no token cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-task-BD1"
+                    ]
+                  },
+                  "cost": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observed cost source (no provider billing input is read)",
+                    "evidenceIds": []
+                  },
+                  "wallClockMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+                    "evidenceIds": []
+                  },
+                  "source": "default"
+                },
+                {
+                  "scope": {
+                    "taskId": "BD3",
+                    "batchId": "D1"
+                  },
+                  "unitPolicy": "minutes, calls and tokens are separate units; money carries currency; never summed across units",
+                  "softMinutes": {
+                    "value": 30,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-task-BD3"
+                    ]
+                  },
+                  "hardMinutes": {
+                    "value": 45,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-task-BD3"
+                    ]
+                  },
+                  "actualMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "no run recorded for this task yet",
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-task-BD3"
+                    ]
+                  },
+                  "callsPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no calls cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-task-BD3"
+                    ]
+                  },
+                  "tokensPlanned": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "task package declares no token cap",
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-task-BD3"
+                    ]
+                  },
+                  "cost": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "v1 has no observed cost source (no provider billing input is read)",
+                    "evidenceIds": []
+                  },
+                  "wallClockMinutes": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "batch wall clock needs correlatable start/end across runs; ledger lines only carry per-process durations",
+                    "evidenceIds": []
+                  },
+                  "source": "default"
+                }
+              ],
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-a4v00005-task-BD1",
+                "ev-prj-a4v00005-task-BD1",
+                "ev-prj-a4v00005-task-BD3",
+                "ev-prj-a4v00005-task-BD3"
+              ]
+            },
+            "blockers": {
+              "value": [
+                {
+                  "taskId": "BD1",
+                  "source": "review",
+                  "needs": null,
+                  "blocking": {
+                    "value": null,
+                    "state": "unknown",
+                    "reason": "receipt section 需要人工复核 carries no explicit blocking flag",
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-receipt-BD1-02e4815"
+                    ]
+                  },
+                  "items": [
+                    "需要 lead 确认坏回执 BD2 是否重建（合成示例）。"
+                  ],
+                  "locator": "docs/engineering/tasks/交付-BD1.md#sec=需要人工复核",
+                  "evidenceIds": [
+                    "ev-prj-a4v00005-receipt-BD1-02e4815"
+                  ]
+                },
+                {
+                  "taskId": "BD1",
+                  "source": "decision",
+                  "needs": "user",
+                  "blocking": {
+                    "value": true,
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-receipt-BD1-02e4815"
+                    ]
+                  },
+                  "items": [
+                    "合成示例：是否撤回坏任务包 BD2"
+                  ],
+                  "locator": "docs/engineering/tasks/交付-BD1.md#sec=需要决定",
+                  "evidenceIds": [
+                    "ev-prj-a4v00005-receipt-BD1-02e4815",
+                    "ev-prj-a4v00005-ghost-999"
+                  ]
+                }
+              ],
+              "state": "partial",
+              "reason": "blockers for 3 task(s) not fully enumerable (BD3, BD2, BD4); empty does not mean none",
+              "evidenceIds": [
+                "ev-prj-a4v00005-receipt-BD1-02e4815",
+                "ev-prj-a4v00005-receipt-BD1-02e4815"
+              ]
+            },
+            "latestReceipts": {
+              "value": [
+                {
+                  "taskId": "BD1",
+                  "status": {
+                    "value": "DONE_WITH_UNVERIFIED",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-receipt-BD1-02e4815"
+                    ]
+                  },
+                  "verifiedAgainst": {
+                    "value": "a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-receipt-BD1-02e4815"
+                    ]
+                  },
+                  "lastVerified": {
+                    "value": "2026-12-03",
+                    "state": "known",
+                    "reason": null,
+                    "evidenceIds": [
+                      "ev-prj-a4v00005-receipt-BD1-02e4815"
+                    ]
+                  },
+                  "path": "docs/engineering/tasks/交付-BD1.md",
+                  "sha256": "02e481513c06cadd70ccc1776c6c89f81ba7264f87952df34a8b9f787e7cc4ea",
+                  "worktreeIds": [
+                    "wt-a4v5"
+                  ],
+                  "conflictWith": [],
+                  "evidenceIds": [
+                    "ev-prj-a4v00005-receipt-BD1-02e4815"
+                  ]
+                }
+              ],
+              "state": "partial",
+              "reason": "receipt enumeration incomplete (unparsed or oversized receipts)",
+              "evidenceIds": [
+                "ev-prj-a4v00005-receipt-BD1-02e4815"
+              ]
+            },
+            "latestDecisions": {
+              "value": [],
+              "state": "partial",
+              "reason": "no verdict token found in any enumerated receipt; unenumerated receipts may carry more",
+              "evidenceIds": []
+            },
+            "evidenceIds": [
+              "ev-prj-a4v00005-flow-config"
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "id": "ev-prj-a4v00005-flow-config",
+            "projectId": "prj-a4v00005",
+            "worktreeId": "wt-a4v5",
+            "kind": "flow-config",
+            "docId": ".flow.json",
+            "revision": "006a1635371bc21d7cfe76530a751eb3fdc1b456d2d6a831644b1b0c1497a2c6",
+            "locator": ".flow.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00005-git-head-wt-a4v5",
+            "projectId": "prj-a4v00005",
+            "worktreeId": "wt-a4v5",
+            "kind": "git-head",
+            "docId": null,
+            "revision": "5555e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+            "locator": null,
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00005-receipt-BD1-02e4815",
+            "projectId": "prj-a4v00005",
+            "worktreeId": "wt-a4v5",
+            "kind": "receipt",
+            "docId": "BD1",
+            "revision": "02e481513c06cadd70ccc1776c6c89f81ba7264f87952df34a8b9f787e7cc4ea",
+            "locator": "docs/engineering/tasks/交付-BD1.md",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00005-task-BD1",
+            "projectId": "prj-a4v00005",
+            "worktreeId": "wt-a4v5",
+            "kind": "task-package",
+            "docId": "BD1",
+            "revision": "f0c68b75b9f71c8ccdb9054219dbfd3ee18450c6207111fa8b604675b7625b9a",
+            "locator": "docs/engineering/tasks/BD1.task.json",
+            "runId": null,
+            "attempt": null
+          },
+          {
+            "id": "ev-prj-a4v00005-task-BD3",
+            "projectId": "prj-a4v00005",
+            "worktreeId": "wt-a4v5",
+            "kind": "task-package",
+            "docId": "BD3",
+            "revision": "f75b8acc4820519640dc47e5064e459766e801fe7e7ea3a18669d55206bfcb00",
+            "locator": "docs/engineering/tasks/BD3.task.json",
+            "runId": null,
+            "attempt": null
+          }
+        ],
+        "diagnostics": [
+          {
+            "projectId": "prj-a4v00005",
+            "code": "file-too-large",
+            "count": 1,
+            "reason": "file exceeds the read cap and was skipped",
+            "path": "docs/engineering/tasks/交付-BD4.md"
+          },
+          {
+            "projectId": "prj-a4v00005",
+            "code": "ledger-missing",
+            "count": 1,
+            "reason": "no dispatch ledger found in any worktree; run absence is unknown, not zero",
+            "path": null
+          },
+          {
+            "projectId": "prj-a4v00005",
+            "code": "receipt-invalid",
+            "count": 1,
+            "reason": "receipt front matter failed to parse: Receipt is missing front matter: the first non-empty line is not ---.",
+            "path": "docs/engineering/tasks/交付-BD2.md"
+          },
+          {
+            "projectId": "prj-a4v00005",
+            "code": "receipt-name-ignored",
+            "count": 1,
+            "reason": "receipt file name does not match 交付-<taskId>.md; not projected",
+            "path": "docs/engineering/tasks/delivery-odd.md"
+          },
+          {
+            "projectId": "prj-a4v00005",
+            "code": "task-package-invalid",
+            "count": 1,
+            "reason": "task package failed to parse: Failed to parse task package JSON: Unexpected token '这', ...\"teria\": [ 这个 JSON 故意\"... is not valid JSON",
+            "path": "docs/engineering/tasks/BD2.task.json"
+          }
+        ],
+        "nextCursor": null,
+        "scan": {
+          "roots": [
+            "/fixture/roots/damaged"
+          ],
+          "truncated": false,
+          "caps": {
+            "maxDepth": 4,
+            "maxProjects": 25,
+            "maxEntries": 2000,
+            "maxDocsPerKind": 200,
+            "maxFileBytes": 1048576,
+            "defaultProjectLimit": 20
+          }
+        }
+      },
+      "corruption": [
+        {
+          "where": "projects[0].blockers.value[source=decision].evidenceIds",
+          "injectedId": "ev-prj-a4v00005-ghost-999",
+          "why": "模拟坏文档里的悬空证据引用，验证详情页证据弹窗对该组件局部报错、其余组件不受影响。",
+          "snapshotRecomputed": true
+        }
+      ],
+      "inputDigest": {
+        "payloadSha256": "09ab3a68f24195116b97c6cbb75d9d49add9c08f2c634589054ae75ac40b5775",
+        "asOf": "2026-12-03T12:00:00.000Z",
+        "snapshotId": "fa1689fcf2e96190"
+      },
+      "evidenceSamples": {
+        "ev-prj-a4v00005-receipt-BD1-02e4815": {
+          "label": "receipt · BD1",
+          "snippet": "（合成样例摘录）\n- needs: …\n- blocking: …\n（完整正文只存在于本包，详情页不外链真实仓库文件）"
+        },
+        "ev-prj-a4v00005-task-BD1": {
+          "label": "task-package · BD1",
+          "snippet": "（合成样例）id=BD1，判据 1 条，仅用于展示。"
+        },
+        "ev-prj-a4v00005-task-BD3": {
+          "label": "task-package · BD3",
+          "snippet": "（合成样例）id=BD3，判据 1 条，仅用于展示。"
+        }
+      }
+    },
+    {
+      "id": "entry-unavailable",
+      "title": "入口不可用（ok:false 错误信封；错误只落在数据区，筛选/头部仍可用）",
+      "covers": "M3",
+      "payload": {
+        "schemaVersion": 1,
+        "ok": false,
+        "error": "flow_project_status 入口不可用：宿主未注册该 MCP 工具或页面插件被禁用（合成模拟，对应计划 §三.3 宿主懒加载失败）"
+      },
+      "inputDigest": {
+        "payloadSha256": "377d6f5ffbd5da5e26fb7969ace00878e75ab765465601f0f4e9fcd6702f65e0",
+        "asOf": null,
+        "snapshotId": null
+      },
+      "evidenceSamples": {}
+    }
+  ]
+}
