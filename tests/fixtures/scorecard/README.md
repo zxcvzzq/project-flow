@@ -29,7 +29,7 @@ node docs/engineering/evidence/PF-OBS-02S/recompute.mjs > tests/fixtures/scoreca
 - `adjudications[]`：`verdict ∈ ACCEPTED|CHANGES_REQUESTED|BLOCKED`、`firstVerdictOfTask`、`sourceBlob`+`worktreeId`（`(taskId,sourceBlob)` 相同即跨树同一裁决，只计一次）。
 - `findings[]`：`severity ∈ p0|p1|p2`、`dedupKey = againstCommit|rootCauseId|criterionId`（同键去重）、`status ∈ confirmed|retracted|dismissed`、`attributedCardId`（被归责卡；auditor 卡的条目带 `validFinding:true`，与 builder 缺陷分列）。
 - `missedFindings[]`：有原判据、当时可发现、后续独立确认的漏检（auditor 卡 `missed_findings`）。
-- `budgets[]`：`plannedMinutes/actualMinutes/measurementScope`；`plannedMinutes≤0` 排除；缺 `actualMinutes` 记未知。
+- `budgets[]`：`plannedMinutes/actualMinutes/measurementScope`；`plannedMinutes≤0` 排除；缺 `actualMinutes` 记未知。本夹具统一使用 `task_dispatch_to_verdict_pair` 口径（实际分钟来自可核实的派发→裁决时间对，可含排队与重试，**不等于**单 attempt 的 `durationMs/60000`；后者是 `executor_attempt_wall` 口径下的另一算法）。同一中位数禁止混用两个口径。
 - `decisions[]`：`materialReadyAt/escalatedAt/decidedAt/decider`；`receiptRecord:"missing"` = 缺接收记录 → 未知；未决项另列 `waiting_at_asOf`，不入中位数。
 - `modelFitReviews[]`：`independentlyReviewed:false` 的自述 → `fit:"unknown"` + excluded `self_report_only`。
 

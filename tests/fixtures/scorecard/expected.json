@@ -1,7 +1,7 @@
 {
   "schema": "scorecard.v1",
   "asOf": "2026-12-04T00:00:00Z",
-  "snapshotId": "89337aed293ebd4d",
+  "snapshotId": "f08e6b198f6c58ec",
   "projects": [
     {
       "projectId": "proj-demo-alpha",
@@ -202,8 +202,7 @@
                 "TA-3",
                 "TA-4"
               ],
-              "rankingEligible": false,
-              "observedN": 4
+              "rankingEligible": false
             },
             {
               "metricId": "first_pass_rate",
@@ -529,8 +528,7 @@
                 "T-B12",
                 "T-B14"
               ],
-              "rankingEligible": true,
-              "observedN": 13
+              "rankingEligible": true
             },
             {
               "metricId": "first_pass_rate",
@@ -858,8 +856,7 @@
                 "T-C07",
                 "T-C08"
               ],
-              "rankingEligible": false,
-              "observedN": 9
+              "rankingEligible": false
             },
             {
               "metricId": "first_pass_rate",
@@ -1056,8 +1053,7 @@
               "sampleRefs": [
                 "T-D01"
               ],
-              "rankingEligible": false,
-              "observedN": 1
+              "rankingEligible": false
             },
             {
               "metricId": "first_pass_rate",
@@ -1215,8 +1211,7 @@
               "excludedByReason": [],
               "evidenceIds": [],
               "sampleRefs": [],
-              "rankingEligible": false,
-              "observedN": 0
+              "rankingEligible": false
             },
             {
               "metricId": "first_pass_rate",
@@ -1382,8 +1377,7 @@
                 "T-P04",
                 "T-P05"
               ],
-              "rankingEligible": false,
-              "observedN": 5
+              "rankingEligible": false
             },
             {
               "metricId": "first_pass_rate",
@@ -1569,8 +1563,7 @@
                 "T-R01",
                 "T-R02"
               ],
-              "rankingEligible": false,
-              "observedN": 2
+              "rankingEligible": false
             },
             {
               "metricId": "first_pass_rate",

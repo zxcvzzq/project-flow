@@ -148,17 +148,17 @@
     { "missId": "MF-1", "auditedTaskId": "T-B02", "originalAuditRunId": "r-a-ta1", "attributedCardId": "MC-A1", "originalCriterionId": "M2", "defectExistedAt": "d100000", "confirmedByRunId": "r-r02", "confirmedAt": "2026-11-26T10:00:00Z", "status": "confirmed" }
   ],
   "budgets": [
-    { "taskId": "T-B01", "batchId": "OB-2S-ALPHA", "plannedMinutes": 40, "actualMinutes": 36, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
-    { "taskId": "T-B02", "batchId": "OB-2S-ALPHA", "plannedMinutes": 30, "actualMinutes": 33, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
-    { "taskId": "T-B03", "batchId": "OB-2S-ALPHA", "plannedMinutes": 50, "actualMinutes": 50, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
-    { "taskId": "T-B04", "batchId": "OB-2S-ALPHA", "plannedMinutes": 20, "actualMinutes": 28, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
-    { "taskId": "T-B05", "batchId": "OB-2S-ALPHA", "plannedMinutes": 60, "actualMinutes": 45, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
-    { "taskId": "T-B14", "batchId": "OB-2S-ALPHA", "plannedMinutes": 25, "actualMinutes": 25, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
-    { "taskId": "T-B12", "batchId": "OB-2S-ALPHA", "plannedMinutes": 0, "actualMinutes": 35, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
-    { "taskId": "T-B06", "batchId": "OB-2S-ALPHA", "plannedMinutes": 30, "actualMinutes": null, "measurementScope": "executor_attempt_wall", "source": "task_package only" },
-    { "taskId": "T-C07", "batchId": "OB-2S-BETA", "plannedMinutes": 50, "actualMinutes": 70, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
-    { "taskId": "T-C08", "batchId": "OB-2S-BETA", "plannedMinutes": 20, "actualMinutes": 16, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
-    { "taskId": "T-D01", "batchId": "OB-2S-GAMMA", "plannedMinutes": 45, "actualMinutes": 51, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" }
+    { "taskId": "T-B01", "batchId": "OB-2S-ALPHA", "plannedMinutes": 40, "actualMinutes": 36, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package+agent-runs" },
+    { "taskId": "T-B02", "batchId": "OB-2S-ALPHA", "plannedMinutes": 30, "actualMinutes": 33, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package+agent-runs" },
+    { "taskId": "T-B03", "batchId": "OB-2S-ALPHA", "plannedMinutes": 50, "actualMinutes": 50, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package+agent-runs" },
+    { "taskId": "T-B04", "batchId": "OB-2S-ALPHA", "plannedMinutes": 20, "actualMinutes": 28, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package+agent-runs" },
+    { "taskId": "T-B05", "batchId": "OB-2S-ALPHA", "plannedMinutes": 60, "actualMinutes": 45, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package+agent-runs" },
+    { "taskId": "T-B14", "batchId": "OB-2S-ALPHA", "plannedMinutes": 25, "actualMinutes": 25, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package+agent-runs" },
+    { "taskId": "T-B12", "batchId": "OB-2S-ALPHA", "plannedMinutes": 0, "actualMinutes": 35, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package+agent-runs" },
+    { "taskId": "T-B06", "batchId": "OB-2S-ALPHA", "plannedMinutes": 30, "actualMinutes": null, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package only" },
+    { "taskId": "T-C07", "batchId": "OB-2S-BETA", "plannedMinutes": 50, "actualMinutes": 70, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package+agent-runs" },
+    { "taskId": "T-C08", "batchId": "OB-2S-BETA", "plannedMinutes": 20, "actualMinutes": 16, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package+agent-runs" },
+    { "taskId": "T-D01", "batchId": "OB-2S-GAMMA", "plannedMinutes": 45, "actualMinutes": 51, "measurementScope": "task_dispatch_to_verdict_pair", "source": "task_package+agent-runs" }
   ],
   "decisions": [
     { "decisionId": "DEC-1", "batchId": "OB-2S-ALPHA", "materialReadyAt": "2026-11-20T10:00:00Z", "escalatedAt": null, "decidedAt": "2026-11-20T10:30:00Z", "decider": "L-1", "needs": "lead", "blocking": false },
