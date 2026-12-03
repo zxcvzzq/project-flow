@@ -1,0 +1,1620 @@
+{
+  "asOf": "2026-12-04T00:00:00.000Z",
+  "counts": {
+    "candidateRows": 39,
+    "queries": 29
+  },
+  "policyVersion": "PF-ROUTING-02C0/v1",
+  "scenarios": [
+    {
+      "id": "M1",
+      "queries": [
+        {
+          "candidates": [
+            {
+              "H": 7,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 7,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "on-time-bonus",
+                  "vector": [
+                    1,
+                    6,
+                    0,
+                    7,
+                    7
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "on-time-bonus",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 2,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 2,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "extended-accepted",
+                  "vector": [
+                    -2,
+                    4,
+                    0,
+                    2,
+                    2
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "extended-accepted",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": -5,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": -5,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "missing-receipt",
+                  "vector": [
+                    -5,
+                    0,
+                    0,
+                    -5,
+                    -5
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "missing-receipt",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": -5,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": -5,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "missing-commit",
+                  "vector": [
+                    -5,
+                    0,
+                    0,
+                    -5,
+                    -5
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "missing-commit",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 0,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 0,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "unknown-legacy",
+                  "vector": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "unknown-legacy",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 5,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 5,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [
+                    "bonus rejected: M1/bonus-no-measurement/bonus"
+                  ],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "bonus-no-measurement",
+                  "vector": [
+                    1,
+                    4,
+                    0,
+                    5,
+                    5
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "bonus-no-measurement",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 5,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 5,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [
+                    "bonus rejected: M1/bonus-no-registration/bonus"
+                  ],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "bonus-no-registration",
+                  "vector": [
+                    1,
+                    4,
+                    0,
+                    5,
+                    5
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "bonus-no-registration",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": -7,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": -7,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "defects-independent",
+                  "vector": [
+                    1,
+                    -8,
+                    0,
+                    -7,
+                    -7
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "defects-independent",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": -4,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": -4,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [
+                    "D verificationFailed(-1) dropped: same root as Q return(-4)"
+                  ],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "d-q-same-root",
+                  "vector": [
+                    0,
+                    -4,
+                    0,
+                    -4,
+                    -4
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "d-q-same-root",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": -6,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": -6,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "d-lower",
+                  "vector": [
+                    -6,
+                    0,
+                    0,
+                    -6,
+                    -6
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "d-lower",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 1,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 1,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "d-upper",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "d-upper",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": -2,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": -2,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "extension-other-fail",
+                  "vector": [
+                    -2,
+                    0,
+                    0,
+                    -2,
+                    -2
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "extension-other-fail",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": -5,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": -5,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [
+                    "Q verdict folded into same-root defect (heavier kept)"
+                  ],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "changed-verdict-same-root",
+                  "vector": [
+                    1,
+                    -6,
+                    0,
+                    -5,
+                    -5
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "changed-verdict-same-root",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": -5,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": -5,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "blocked-attributable",
+                  "vector": [
+                    1,
+                    -6,
+                    0,
+                    -5,
+                    -5
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "blocked-attributable",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 1,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 1,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "blocked-external",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "blocked-external",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 40,
+              "P": 0.9249994268032468,
+              "alias": "c",
+              "b": 0,
+              "dropped": [],
+              "s": 40,
+              "selected": [
+                {
+                  "atMs": 1795521600000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-24T12:00:00.000Z",
+                  "taskId": "positive-24",
+                  "vector": [
+                    1,
+                    4,
+                    4,
+                    9,
+                    8
+                  ]
+                },
+                {
+                  "atMs": 1795435200000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-23T12:00:00.000Z",
+                  "taskId": "positive-23",
+                  "vector": [
+                    1,
+                    4,
+                    4,
+                    9,
+                    8
+                  ]
+                },
+                {
+                  "atMs": 1795348800000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-22T12:00:00.000Z",
+                  "taskId": "positive-22",
+                  "vector": [
+                    1,
+                    4,
+                    4,
+                    9,
+                    8
+                  ]
+                },
+                {
+                  "atMs": 1795262400000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-21T12:00:00.000Z",
+                  "taskId": "positive-21",
+                  "vector": [
+                    1,
+                    4,
+                    4,
+                    9,
+                    8
+                  ]
+                },
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "positive-20",
+                  "vector": [
+                    1,
+                    4,
+                    4,
+                    9,
+                    8
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-c",
+                "model-c",
+                null
+              ],
+              "w": 1.0
+            },
+            {
+              "H": -40,
+              "P": 0.07500057319675321,
+              "alias": "d",
+              "b": -2,
+              "dropped": [],
+              "s": -42,
+              "selected": [
+                {
+                  "atMs": 1795521600000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-24T12:00:00.000Z",
+                  "taskId": "negative-24",
+                  "vector": [
+                    1,
+                    -4,
+                    -6,
+                    -9,
+                    -8
+                  ]
+                },
+                {
+                  "atMs": 1795435200000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-23T12:00:00.000Z",
+                  "taskId": "negative-23",
+                  "vector": [
+                    1,
+                    -4,
+                    -6,
+                    -9,
+                    -8
+                  ]
+                },
+                {
+                  "atMs": 1795348800000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-22T12:00:00.000Z",
+                  "taskId": "negative-22",
+                  "vector": [
+                    1,
+                    -4,
+                    -6,
+                    -9,
+                    -8
+                  ]
+                },
+                {
+                  "atMs": 1795262400000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-21T12:00:00.000Z",
+                  "taskId": "negative-21",
+                  "vector": [
+                    1,
+                    -4,
+                    -6,
+                    -9,
+                    -8
+                  ]
+                },
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "negative-20",
+                  "vector": [
+                    1,
+                    -4,
+                    -6,
+                    -9,
+                    -8
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-d",
+                "model-d",
+                null
+              ],
+              "w": 6.743495761743046e-07
+            }
+          ],
+          "id": "caps",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "queries": [
+        {
+          "candidates": [
+            {
+              "H": 1,
+              "P": 0.35833333333333334,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 1,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "m2-first",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 0.5
+            },
+            {
+              "H": 7,
+              "P": 0.6416666666666666,
+              "alias": "b",
+              "b": -2,
+              "dropped": [],
+              "s": 5,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "m2-second",
+                  "vector": [
+                    1,
+                    6,
+                    0,
+                    7,
+                    7
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-b",
+                "model-b",
+                null
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "adaptive",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 1,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 1,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "m2-first",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 0.5
+            },
+            {
+              "H": 7,
+              "P": 0.0,
+              "alias": "b",
+              "b": -2,
+              "dropped": [],
+              "s": 5,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "m2-second",
+                  "vector": [
+                    1,
+                    6,
+                    0,
+                    7,
+                    7
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-b",
+                "model-b",
+                null
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "fixed",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "fixed"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "queries": [
+        {
+          "candidates": [
+            {
+              "H": 4,
+              "P": 0.7029767062808198,
+              "alias": "a",
+              "b": 0,
+              "dropped": [
+                {
+                  "reason": "beyond 5 most recent distinct tasks",
+                  "taskId": "w-lower-z"
+                }
+              ],
+              "s": 4,
+              "selected": [
+                {
+                  "atMs": 1796342400000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-12-04T00:00:00.000Z",
+                  "taskId": "w-upper",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                },
+                {
+                  "atMs": 1796342399999,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-12-03T23:59:59.999Z",
+                  "taskId": "w-recent",
+                  "vector": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "atMs": 1795003200000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-18T12:00:00.000Z",
+                  "taskId": "w-mid",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                },
+                {
+                  "atMs": 1793750400001,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-04T00:00:00.001Z",
+                  "taskId": "w-lower-plus",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                },
+                {
+                  "atMs": 1793750400000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-04T00:00:00.000Z",
+                  "taskId": "w-lower-a",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            },
+            {
+              "H": 0,
+              "P": 0.29702329371918024,
+              "alias": "b",
+              "b": -2,
+              "dropped": [],
+              "s": -2,
+              "selected": [],
+              "triple": [
+                "fixture-b",
+                "model-b",
+                null
+              ],
+              "w": 0.3535533905932738
+            }
+          ],
+          "id": "main",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 1,
+              "P": 1.0,
+              "alias": "a-default",
+              "b": 0,
+              "dropped": [],
+              "s": 1,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "isolated-effort",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                null
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "effort",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 1,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 1,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "isolated-role",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "role",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 1,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 1,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "isolated-profile",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "profile",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 1,
+              "P": 1.0,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 1,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "isolated-project",
+                  "vector": [
+                    1,
+                    0,
+                    0,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            }
+          ],
+          "id": "project",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "queries": [
+        {
+          "candidates": [
+            {
+              "H": 3,
+              "P": 0.6734026699713993,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": 3,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "attrib-main",
+                  "vector": [
+                    1,
+                    4,
+                    0,
+                    5,
+                    5
+                  ]
+                },
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "external-extension",
+                  "vector": [
+                    -2,
+                    0,
+                    0,
+                    -2,
+                    -2
+                  ]
+                },
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "neutral",
+                  "vector": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            },
+            {
+              "H": 0,
+              "P": 0.32659733002860064,
+              "alias": "b",
+              "b": -2,
+              "dropped": [],
+              "s": -2,
+              "selected": [],
+              "triple": [
+                "fixture-b",
+                "model-b",
+                null
+              ],
+              "w": 0.42044820762685725
+            }
+          ],
+          "id": "builder-pending-extension",
+          "knownAt": "2026-11-24T12:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": -1,
+              "P": 0.5367315743335032,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": -1,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "attrib-main",
+                  "vector": [
+                    1,
+                    -2,
+                    0,
+                    -1,
+                    -1
+                  ]
+                },
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "external-extension",
+                  "vector": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "neutral",
+                  "vector": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            },
+            {
+              "H": 0,
+              "P": 0.46326842566649684,
+              "alias": "b",
+              "b": -2,
+              "dropped": [],
+              "s": -2,
+              "selected": [],
+              "triple": [
+                "fixture-b",
+                "model-b",
+                null
+              ],
+              "w": 0.8408964152537145
+            }
+          ],
+          "id": "builder-before",
+          "knownAt": "2026-11-27T12:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": -1,
+              "P": 0.5367315743335032,
+              "alias": "a",
+              "b": 0,
+              "dropped": [],
+              "s": -1,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "attrib-main",
+                  "vector": [
+                    1,
+                    -2,
+                    0,
+                    -1,
+                    -1
+                  ]
+                },
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "external-extension",
+                  "vector": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "neutral",
+                  "vector": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-a",
+                "model-a",
+                "high"
+              ],
+              "w": 1.0
+            },
+            {
+              "H": 0,
+              "P": 0.46326842566649684,
+              "alias": "b",
+              "b": -2,
+              "dropped": [],
+              "s": -2,
+              "selected": [],
+              "triple": [
+                "fixture-b",
+                "model-b",
+                null
+              ],
+              "w": 0.8408964152537145
+            }
+          ],
+          "id": "builder-corrected",
+          "knownAt": "2026-12-04T00:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 2,
+              "P": 0.6416666666666666,
+              "alias": "c",
+              "b": 0,
+              "dropped": [],
+              "s": 2,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [
+                    "M4/attrib-main/self-replace"
+                  ],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "attrib-main",
+                  "vector": [
+                    1,
+                    4,
+                    -3,
+                    2,
+                    2
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-c",
+                "model-c",
+                null
+              ],
+              "w": 1.0
+            },
+            {
+              "H": 0,
+              "P": 0.35833333333333334,
+              "alias": "d",
+              "b": -2,
+              "dropped": [],
+              "s": -2,
+              "selected": [],
+              "triple": [
+                "fixture-d",
+                "model-d",
+                null
+              ],
+              "w": 0.5
+            }
+          ],
+          "id": "auditor-before",
+          "knownAt": "2026-11-27T12:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 3,
+              "P": 0.6734026699713993,
+              "alias": "c",
+              "b": 0,
+              "dropped": [],
+              "s": 3,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [
+                    "M4/attrib-main/self-replace"
+                  ],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "attrib-main",
+                  "vector": [
+                    1,
+                    4,
+                    -2,
+                    3,
+                    3
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-c",
+                "model-c",
+                null
+              ],
+              "w": 1.0
+            },
+            {
+              "H": 0,
+              "P": 0.32659733002860064,
+              "alias": "d",
+              "b": -2,
+              "dropped": [],
+              "s": -2,
+              "selected": [],
+              "triple": [
+                "fixture-d",
+                "model-d",
+                null
+              ],
+              "w": 0.42044820762685725
+            }
+          ],
+          "id": "auditor-revoked",
+          "knownAt": "2026-11-28T12:00:00.000Z",
+          "mode": "adaptive"
+        },
+        {
+          "candidates": [
+            {
+              "H": 8,
+              "P": 0.7973120609010153,
+              "alias": "c",
+              "b": 0,
+              "dropped": [],
+              "s": 8,
+              "selected": [
+                {
+                  "atMs": 1795176000000,
+                  "eventIdConflicts": [],
+                  "invalidCorrections": [
+                    "M4/attrib-main/self-replace"
+                  ],
+                  "notes": [],
+                  "originalTaskAt": "2026-11-20T12:00:00.000Z",
+                  "taskId": "attrib-main",
+                  "vector": [
+                    1,
+                    4,
+                    4,
+                    9,
+                    8
+                  ]
+                }
+              ],
+              "triple": [
+                "fixture-c",
+                "model-c",
+                null
+              ],
+              "w": 1.0
+            },
+            {
+              "H": 0,
+              "P": 0.20268793909898464,
+              "alias": "d",
+              "b": -2,
+              "dropped": [],
+              "s": -2,
+              "selected": [],
+              "triple": [
+                "fixture-d",
+                "model-d",
+                null
+              ],
+              "w": 0.1767766952966369
+            }
+          ],
+          "id": "auditor-corrected",
+          "knownAt": "2026-11-29T12:00:00.000Z",
+          "mode": "adaptive"
+        }
+      ]
+    }
+  ],
+  "windowLower": "2026-11-04T00:00:00.000Z"
+}

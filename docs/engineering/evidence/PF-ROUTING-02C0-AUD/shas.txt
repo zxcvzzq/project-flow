@@ -1,0 +1,18 @@
+# SHA-256（输入与独立输出，读取 expected.json 之前落盘）
+2db594da13110c1cda986f7be1a8be2d1bef8f83a5d97acfceb0f7420be850f4  docs/engineering/plans/PF-ROUTING-02C0/cases.json
+1ff99b372b3354f8bee44d9e214de8412b4c9a1e19d8f1ca1e4e285a7335d791  docs/engineering/plans/PF-ROUTING-02C0/policy.md
+fae8549d69f6ed4caa55449039fd4de42db46b6ab8c065045511ac0399fd34a4  docs/engineering/evidence/PF-ROUTING-02C0-AUD/recompute.py
+dc2b646f0a315a3af08a4d64b8724c24d8d1872e0511958c1407503289b26ff2  docs/engineering/evidence/PF-ROUTING-02C0-AUD/recompute-run1.json
+dc2b646f0a315a3af08a4d64b8724c24d8d1872e0511958c1407503289b26ff2  docs/engineering/evidence/PF-ROUTING-02C0-AUD/recompute-run2.json
+2807379ee4b0e69b6c986addacb61ba72b935faf62a9cb849d468868739c8a46  docs/engineering/evidence/PF-ROUTING-02C0-AUD/hand-calc.md
+
+# SHA-256 第二段（读取 expected.json 之后补充）
+e80a2b1807e234f8f2ea0fbc77466ea3f6e4b064deb516e1121af13e9314d0e9  docs/engineering/plans/PF-ROUTING-02C0/expected.json
+57bc42da031fc12158f49610a79885d2222e5ca553b1b52b69346b1241069ebc  docs/engineering/evidence/PF-ROUTING-02C0/replay.py
+272f2805fe8021be5d7c53ad1e23bcdb2f6ef9cd560b39c1317c2781cfc88ff5  docs/engineering/evidence/PF-ROUTING-02C0/replay.txt
+7870ab0a73c1b93a5d244d47cd61899ba180db7a845aff2d77cb03f8f7b47492  docs/engineering/evidence/PF-ROUTING-02C0-AUD/compare.py
+3674f8b7aa6001c503868b037f3b2a2beffdc761f6103c156b76e95d573710e4  docs/engineering/evidence/PF-ROUTING-02C0-AUD/compare.txt
+272f2805fe8021be5d7c53ad1e23bcdb2f6ef9cd560b39c1317c2781cfc88ff5  docs/engineering/evidence/PF-ROUTING-02C0-AUD/replay-rerun1.txt
+272f2805fe8021be5d7c53ad1e23bcdb2f6ef9cd560b39c1317c2781cfc88ff5  docs/engineering/evidence/PF-ROUTING-02C0-AUD/replay-rerun2.txt
+97f8a0e219531420c965a64a31b5be3cfd0d6634334e2474e3f12e8cb47c3236  docs/engineering/evidence/PF-ROUTING-02C0-AUD/check-return-02c0-at-b796ac4.json
+08f9b503546efcdfc72138fc753a55d1d3419bacea996c36ed0c80b15569623c  docs/engineering/evidence/PF-ROUTING-02C0-AUD/npmtest-b796ac4.txt

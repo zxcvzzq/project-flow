@@ -1,0 +1,168 @@
+{
+  "id": "PF-ROUTING-02C0-AUD",
+  "title": "PF 模型评分公式与归因夹具 · 独立审计",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-ROUTING-02C0"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-routing-02c0-aud",
+    "head": "b796ac4"
+  },
+  "plan_version": 1,
+  "objective": "独立复核 PF-ROUTING-02C0 的评分公式、归因规则和 29 个查询/39 行候选夹具。先从 cases.json 独立重算，再读 expected.json；检查公式、权重、窗口、身份隔离、去重截断、撤销更正、中性/冲销、check-return 与 D1/D2 边界，给出可复核结论。",
+  "non_goals": [
+    "不实现评分器、抽样器、反馈接口或任何产品代码；不修改夹具、policy、expected 或证据以使其通过。",
+    "不接真实事件、不读真实供应商/凭据、不访问网络、不运行正式 gate、不 push。"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02C0/policy.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02C0/cases.json"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02.md",
+      "section": "六、02C 评分公式与上限"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-ROUTING-02A-2026-12-03.md"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-ROUTING-02C0-AUD.md",
+    "docs/engineering/evidence/PF-ROUTING-02C0-AUD/**",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "sql/**",
+    "apps/**",
+    "packages/**",
+    "services/**",
+    "scripts/**",
+    "plugin/**",
+    "dsh-plugin/**",
+    "skills/**",
+    "config/**",
+    "models*.json",
+    ".flow.json",
+    "gate.json",
+    "**/.env*",
+    "**/.local/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "docs/engineering/plans/PF-ROUTING-02C0/**"
+  ],
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "公式与锚点独立复核：按时且 ok=true +1、验收 +4、预注册且实测节省≥20% 的 Q 最多 +2，合计 +7；延期后验收 −2+4=+2；进程 0 但回执/提交无效 D=−5；缺用量或缺预注册仅得验收 +4（总 +5），Q 不得记 +5；unknown legacy 为 0；单任务 D 截至 ±8、五任务 H 截至 ±40 两端例；去重、上下截断顺序与至少一个反例均成立。",
+      "evidence": "AUD-A1.md"
+    },
+    {
+      "id": "A2",
+      "statement": "权重与概率独立复核：差 4 对应 2:1；0.85 加权项与 0.15 均匀项；43/120+77/120=1；高分 64.17%；未舍入值保留；固定 profile 保序。",
+      "evidence": "AUD-A2.md"
+    },
+    {
+      "id": "A3",
+      "statement": "窗口与身份独立复核：UTC asOf、30 天左右端点包含、毫秒前后反例、最近 5 个不同任务、排除本单、第 6 项淘汰理由；别名同三元组合并，不同 effort/role/profile/项目隔离。",
+      "evidence": "AUD-A3.md"
+    },
+    {
+      "id": "A4",
+      "statement": "归因独立复核：quota/auth 中立、外因冲销、误报、判据内漏检、后加需求、重复 rootCause、pending、supersedes 撤销/更正、更正前后分数与概率、按原任务日期选窗、自评不生效。",
+      "evidence": "AUD-A4.md"
+    },
+    {
+      "id": "A5",
+      "statement": "独立复算与可重复：先从 cases.json 手算/脚本复算 29 查询、39 行候选，再读 expected 对照；两次重算逐字节一致；JSON 全部可解析；replay.py 与 replay.txt 一致；列输入/输出 SHA。",
+      "evidence": "AUD-A5.md"
+    },
+    {
+      "id": "A6",
+      "statement": "交付边界与质量门：D1 仅 policy/cases/expected，D2 仅证据与回执，11 个产物全在 allowed；无 src/tests/代码改动、无 push、无正式 gate；check-return 以 6dadb17 为 base exit 0 errors=0；未验证项与裁决建议明确。",
+      "evidence": "AUD-A6.md"
+    }
+  ],
+  "red_lines": [
+    "先独立重算并落盘，再读 expected.json；不得把 expected 当输入，不得以回执/证据自证。",
+    "只读审计，不修改产品、夹具、policy、expected、证据或回执来修复缺陷；发现缺陷写入审计回执与证据。",
+    "所有计算保留原始输入、命令、SHA、实际输出与退出码；手算与脚本结果分别落盘。",
+    "D1/D2 与检查以交付树 b796ac4 为对象；审计自己的提交只含回执/证据；stage and commit，不 push，不跑正式 gate。",
+    "本包 requireCommit=true；必须 stage/commit；通用 builder/auditor playbook 的 no-commit 句不适用于本包，以本包红线和 delivery 为准。"
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "Independently recompute the 02C0 scoring and attribution fixture from cases.json before reading expected.json, then audit delivery boundaries.",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude",
+    "model": "qwen3.8-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-ROUTING-02C0-AUD.md"
+    ],
+    "note": "只写审计回执与证据。"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入与版本",
+      "期望",
+      "实际",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "审计范围",
+      "逐条判据",
+      "独立复算",
+      "反例与负向",
+      "未验证",
+      "需要决定",
+      "裁决建议",
+      "本次发现"
+    ]
+  },
+  "experience": {
+    "note": "复用独立复核经验；记录采纳或拒绝的理由及新增发现。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "独立复核实际结果",
+        "rule": "从原始输入独立复算并保留实际结果。",
+        "why": "先算后读 expected。",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}
