@@ -200,7 +200,7 @@
         "-m",
         "{model}",
         "--permission-mode",
-        "dont_ask",
+        "auto",
         "--tools",
         "Read,Grep,Glob,Bash",
         "-o",
@@ -210,7 +210,8 @@
       ],
       "timeoutMs": 1800000,
       "agent": "qoder",
-      "receiptVia": "stdout"
+      "receiptVia": "stdout",
+      "note": "Read-only by tool restriction and prompt boundary, not OS sandbox. --permission-mode auto is required: dont_ask auto-denies every command that needs approval, so dynamic audits cannot run tests."
     },
     "codebuddy": {
       "command": [
