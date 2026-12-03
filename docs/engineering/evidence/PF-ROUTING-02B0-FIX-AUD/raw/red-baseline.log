@@ -1,0 +1,18 @@
+contract: missing F3 fixture T0 anchor note
+contract: missing F3 attempt_started.ts ordering-only note
+contract: missing F3 real-implementation start anchor
+contract: missing F7 acceptance dispatch baseline
+contract: missing F7 acks include no-op
+contract: missing F7 CAS scope
+contract: missing F7 CAS exclusions
+contract: missing F1 mandatory freeze after reap
+contract: missing F5 natural-exit path
+contract: missing F5 exit precedes revoke
+contract: missing F2 six-class closure
+S3: F4 freeze missing committedChanges
+S3: F6 budgetFormula mislabeled: "30+15(a1)+15(a2剩余)=60 ≤ 授权软时限和+1延期" (terms=a1|a2剩余, sum=30)
+S5: F1 freeze must precede needs_assignment (candidates exhausted)
+S8: F4 freeze missing committedChanges, stagedDiffHash, unstagedDiffHash, testsRun, verifiedCriteria, unverifiedCriteria, remaining
+F2 S5: expected out-of-contract failure timeout_handoff_candidates_exhausted
+F2 S7: expected out-of-contract failure takeover_unsafe
+RED_EXIT=1

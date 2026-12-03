@@ -1,0 +1,11 @@
+=== occurrences of out-of-contract classification strings in plans/ (context) ===
+docs/engineering/plans/PF-ROUTING-02B0/expected.json:65:      "handCalc": "无进度 → 撤权后回收检查失败（PID 存活/撤权不可证）→ §4 步骤 2 禁止放行替补 → launches 停在 1；原树保留，needs_assignment(reason=takeover_unsafe)，一条 kind=intervention 通知；延期额度未用但 run 停车，人工接续同单时额度仍为 1。"
+docs/engineering/plans/PF-ROUTING-02B0/events.json:174:        { "seq": 10, "eventId": "EV-S7-10", "ts": "2026-01-05T00:31:00Z", "type": "needs_assignment_entered", "data": { "reason": "takeover_unsafe", "oldTreeKept": true, "fallbackStarted": false } },
+docs/engineering/plans/PF-ROUTING-02B0/events.json:176:        { "seq": 12, "eventId": "EV-S7-12", "ts": "2026-01-05T00:31:00Z", "type": "notification_enqueued", "txId": "TX-S7", "data": { "notificationEventId": "EV-S7-N1", "kind": "intervention", "reason": "takeover_unsafe" } },
+docs/engineering/plans/PF-ROUTING-02B0/contract.md:70:2. **停止并回收进程组**：确认退出/回收成功；无法确认 → 停在 `needs_assignment(reason=takeover_unsafe)`，原树保留供恢复，**不得启动替补**。
+=== all failure values in events.json ===
+   1 "failure": "missing_receipt"
+=== all failure values in expected.json ===
+   1 "failure": "infrastructure_failed"
+   1 "failure": "missing_receipt"
+   1 "failure": "other"

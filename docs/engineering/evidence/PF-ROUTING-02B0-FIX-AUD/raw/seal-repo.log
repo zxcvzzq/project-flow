@@ -1,0 +1,59 @@
+=== seal dir structure ===
+AGENTS.md
+CHANGELOG.md
+README.md
+d1-message.txt
+d2-message.txt
+docs
+gate.json
+models.example.json
+node_modules
+package-lock.json
+COMMIT_EDITMSG
+HEAD
+config
+description
+hooks
+index
+info
+logs
+=== seal repo branches/log ===
+* routing-02b0-fix dc35149 [ahead 2] docs(pf-routing): record 02B0 fix verification and receipt
+dc35149 docs(pf-routing): record 02B0 fix verification and receipt
+947afea docs(pf-routing): align 02B0 contract, fixture and projection
+3db429a chore(setup): add PF-ROUTING-02B0 audit fix package and brief
+2360ab3 docs(pf-routing): add 02B0 evidence and delivery receipt
+09c1b36 docs(pf-routing): add 02B0 job state and ack contract with fixture
+=== D1 in seal repo ===
+947afead346b95b64a6a70d12a9d2ce3b850525c 3db429a175cc91c8e57fc816b304431049d66e03 docs(pf-routing): align 02B0 contract, fixture and projection
+
+ docs/engineering/plans/PF-ROUTING-02B0/contract.md | 22 ++++++++++++++++++---
+ docs/engineering/plans/PF-ROUTING-02B0/events.json | 23 +++++++++++-----------
+ .../plans/PF-ROUTING-02B0/expected.json            | 22 ++++++++++-----------
+ 3 files changed, 42 insertions(+), 25 deletions(-)
+=== D2 head in seal repo ===
+dc351491e43f0e3ea9cebfc70bf77efd238e9e33 947afead346b95b64a6a70d12a9d2ce3b850525c docs(pf-routing): record 02B0 fix verification and receipt
+
+ .../engineering/evidence/PF-ROUTING-02B0-FIX/F1.md |   7 +
+ .../engineering/evidence/PF-ROUTING-02B0-FIX/F2.md |  10 +
+ .../engineering/evidence/PF-ROUTING-02B0-FIX/F3.md |   5 +
+ .../engineering/evidence/PF-ROUTING-02B0-FIX/F4.md |   5 +
+ .../engineering/evidence/PF-ROUTING-02B0-FIX/F5.md |   5 +
+ .../engineering/evidence/PF-ROUTING-02B0-FIX/F6.md |   5 +
+ .../engineering/evidence/PF-ROUTING-02B0-FIX/F7.md |   7 +
+ .../engineering/evidence/PF-ROUTING-02B0-FIX/F8.md |  75 +++++
+ .../evidence/PF-ROUTING-02B0-FIX/replay.mjs        | 352 +++++++++++++++++++++
+ docs/engineering/evidence/PF-ROUTING-02B0/M1.md    |   4 +-
+ docs/engineering/evidence/PF-ROUTING-02B0/M2.md    |   7 +-
+ docs/engineering/evidence/PF-ROUTING-02B0/M3.md    |  10 +-
+ docs/engineering/evidence/PF-ROUTING-02B0/M4.md    |   6 +-
+ docs/engineering/evidence/PF-ROUTING-02B0/M5.md    |   2 +
+ ...344\272\244\344\273\230-PF-ROUTING-02B0-FIX.md" |  86 +++++
+ 15 files changed, 573 insertions(+), 13 deletions(-)
+seal D2 tree:  495424b599a188a4973ff690b5ab72db29219988
+synced D2 tree: 495424b599a188a4973ff690b5ab72db29219988
+seal D1 tree:  644ecba0d1b1ed952b50b39e5a0a9a56bca9a15b
+synced D1 tree: 644ecba0d1b1ed952b50b39e5a0a9a56bca9a15b
+=== receipt byte-compare (seal vs worktree) ===
+1dffc44a166e6c76cdcf8152413b8a0b84732b913a59bb64294b33c21794d2ae  -
+1dffc44a166e6c76cdcf8152413b8a0b84732b913a59bb64294b33c21794d2ae  docs/engineering/tasks/交付-PF-ROUTING-02B0-FIX.md

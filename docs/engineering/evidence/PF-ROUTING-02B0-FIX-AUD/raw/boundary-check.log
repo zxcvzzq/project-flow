@@ -1,0 +1,5 @@
+D1 3db429a..947afea: 3 files; outside allowed_paths: NONE
+D2 947afea..c7e1504: 15 files; outside allowed_paths: NONE
+receipt declared paths: 18 ; actual D1+D2: 18 ; actual not declared: NONE
+RESULT: PASS
+BOUNDARY_EXIT=0
