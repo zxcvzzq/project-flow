@@ -1,0 +1,7 @@
+OK   P-EV-CURRENT evidence current via fallback :: expect exit=1 ok=false code=evidence_metadata_only leaked=false :: got exit=1 ok=false code=evidence_metadata_only leaked=false
+OK   P-EV-OLD evidence historical via fallback :: expect exit=1 ok=false code=evidence_metadata_only leaked=false :: got exit=1 ok=false code=evidence_metadata_only leaked=false
+OK   P-TOK-OLD sensitive historical via fallback :: expect exit=1 ok=false code=sensitive_path leaked=false :: got exit=1 ok=false code=sensitive_path leaked=false
+OK   N3 evidence indexed hit (unchanged) :: expect exit=1 code=evidence_metadata_only :: got exit=1 code=evidence_metadata_only
+OK   N4 sensitive indexed hit (unchanged) :: expect exit=1 code=sensitive_path :: got exit=1 code=sensitive_path
+OK   C1 admitted historical via fallback :: expect exit=0 ok=true source=git :: got exit=0 ok=true source=git
+RESULT: contract holds (all probes refused, control served)

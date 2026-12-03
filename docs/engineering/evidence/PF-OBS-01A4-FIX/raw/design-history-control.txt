@@ -1,0 +1,51 @@
+command: node plugin/observatory-detail.mjs get --root=$PWD --doc=doc-015221fec2 --revision=fd09f700547668f83106684da79a287e724da4afda77cbe5beb2f249b24cc2a5 --locator=docs/DESIGN.md
+exit: 0
+envelope (body elided):
+{
+ "schemaVersion": 1,
+ "ok": true,
+ "schema": "observatory-detail.v1",
+ "snapshotId": "b969ec04710d3b70",
+ "snapshotStale": false,
+ "retained": {
+  "projectId": "prj-849fc24bf7",
+  "batch": null,
+  "snapshotIdRequested": null,
+  "locator": "docs/DESIGN.md"
+ },
+ "document": {
+  "docId": "doc-015221fec2",
+  "projectId": "prj-849fc24bf7",
+  "projectName": "project-flow",
+  "category": "architecture",
+  "relPath": "docs/DESIGN.md",
+  "title": null,
+  "taskId": null,
+  "batchId": null,
+  "revision": "fd09f700547668f83106684da79a287e724da4afda77cbe5beb2f249b24cc2a5",
+  "indexedRevision": null,
+  "revisionDrift": false,
+  "locator": "docs/DESIGN.md",
+  "freshness": "unknown",
+  "freshnessReason": "historical version served from git; freshness of the old revision is not re-judged here",
+  "docCommit": null,
+  "docBlob": null,
+  "targetHead": null
+ },
+ "source": {
+  "kind": "git",
+  "commit": "6c27189b23ea9cc4979287a6f0a4af571376f92a"
+ },
+ "section": null,
+ "body": "<146451 bytes removed for log size>",
+ "activeContent": {
+  "htmlActiveElements": false,
+  "externalLinks": 0,
+  "remoteImages": 0,
+  "renderHint": "inert"
+ },
+ "limits": {
+  "maxBodyBytes": 1048576,
+  "gitHistoryProbes": 25
+ }
+}
