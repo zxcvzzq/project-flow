@@ -1,0 +1,141 @@
+{
+  "generatedBy": "drive.mjs",
+  "page": "file:///private/tmp/pf-obs-a4v-aud/sandbox/docs/engineering/plans/PF-OBS-01A4V/preview.html",
+  "results": [
+    {
+      "step": "1-open",
+      "name": "snapshotId",
+      "actual": "3d6dd6778a685fe8",
+      "ok": true
+    },
+    {
+      "step": "1-open",
+      "name": "view-mode=summary",
+      "actual": "summary",
+      "ok": true
+    },
+    {
+      "step": "1-open",
+      "name": "panels visible",
+      "actual": "9",
+      "ok": true
+    },
+    {
+      "step": "2-filter",
+      "name": "batch-select=B1 kept",
+      "actual": "B1",
+      "ok": true
+    },
+    {
+      "step": "2-filter",
+      "name": "hash records batch",
+      "actual": "#batch=B1",
+      "ok": true
+    },
+    {
+      "step": "3-detail",
+      "name": "view-mode=detail",
+      "actual": "detail",
+      "ok": true
+    },
+    {
+      "step": "3-detail",
+      "name": "same snapshotId",
+      "actual": "3d6dd6778a685fe8",
+      "ok": true
+    },
+    {
+      "step": "3-detail",
+      "name": "detail panel rendered",
+      "actual": "1",
+      "ok": true
+    },
+    {
+      "step": "4-back",
+      "name": "view-mode=summary",
+      "actual": "summary",
+      "ok": true
+    },
+    {
+      "step": "4-back",
+      "name": "batch filter retained",
+      "actual": "B1",
+      "ok": true
+    },
+    {
+      "step": "4-back",
+      "name": "snapshotId retained",
+      "actual": "3d6dd6778a685fe8",
+      "ok": true
+    },
+    {
+      "step": "5-zero",
+      "name": "stage 0 marked 枚举完整",
+      "actual": "{\"knownZero\":true,\"hasUnknown\":false}",
+      "ok": true
+    },
+    {
+      "step": "5-zero",
+      "name": "blockers known 0",
+      "actual": "true",
+      "ok": true
+    },
+    {
+      "step": "6-unknown",
+      "name": "runs/budget/receipts unknown",
+      "actual": "{\"runsUnknown\":true,\"budgetUnknown\":true,\"receiptsUnknown\":true}",
+      "ok": true
+    },
+    {
+      "step": "6-unknown",
+      "name": "snapshotId switches",
+      "actual": "47678773f0c822d8",
+      "ok": true
+    },
+    {
+      "step": "7-partial",
+      "name": "partial badge + over-soft flag",
+      "actual": "{\"partialBadge\":true,\"overSoft\":true,\"invalidLine\":true}",
+      "ok": true
+    },
+    {
+      "step": "8-baddoc",
+      "name": "ghost evidence localized error",
+      "actual": "证据缺失：ev-prj-a4v00005-ghost-999 在信封 evidence[] 中无法解析（坏文档场景注入的",
+      "ok": true
+    },
+    {
+      "step": "8-baddoc",
+      "name": "other panels unaffected",
+      "actual": "9/9",
+      "ok": true
+    },
+    {
+      "step": "8-baddoc",
+      "name": "diagnostics listed",
+      "actual": "诊断打开详情诊断数量原因路径file-too-large1file exceeds the read cap and was skippeddocs/engineering/tasks/交付-BD4.mdledger-missing1no dispatch ledger found in any worktree; run absence is unknown, not zero—receipt-",
+      "ok": true
+    },
+    {
+      "step": "9-entry",
+      "name": "banner + no snapshot",
+      "actual": "{\"visible\":true,\"text\":\"入口不可用：flow_project_status 入口不可用：宿主未注册该 MCP 工具或页面插件\",\"snap\":\"—（未获取快照）\",\"view\":\"error\"}",
+      "ok": true
+    },
+    {
+      "step": "10-reopen",
+      "name": "state restored on fresh load",
+      "actual": "{\"scenario\":\"partial-budget\",\"batch\":\"P1\",\"view\":\"detail\",\"snap\":\"f43d7cc4cd1f2fc8\"}",
+      "ok": true
+    },
+    {
+      "step": "net",
+      "name": "non-file requests",
+      "actual": "0 []",
+      "ok": true
+    }
+  ],
+  "failures": 0,
+  "networkTotal": 2,
+  "nonFile": 0
+}

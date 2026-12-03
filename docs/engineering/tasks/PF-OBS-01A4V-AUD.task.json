@@ -1,0 +1,160 @@
+{
+  "id": "PF-OBS-01A4V-AUD",
+  "title": "PF-OBS-01A4V · 观测台静态预演独立审计",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a4v-aud",
+    "head": "5c19ee6c4d26597adf3632a784e52c6502842b87"
+  },
+  "plan_version": 1,
+  "objective": "独立复核 PF-OBS-01A4V 的单文件静态预演：复跑 fixtures 生成器与 validate，复跑 headless Chrome 断网走查，验证 22/22 断言、10 张截图、0 个非 file:// 网络事件、五类异常态与摘要→详情→返回/重开恢复；核对 D1/D2 边界、check-return 与回执声明，不把 builder 证据当作独立证据。",
+  "non_goals": [
+    "不修改 preview.html/spec.md/fixtures.json、生成器、走查脚本或 01A4V 证据。",
+    "不接 MCP/DSH/插件，不实现 A4-J。",
+    "不写真实台账、不跑正式 gate、不访问外网。"
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-OBS-01A4V-AUD/**",
+    "docs/engineering/tasks/交付-PF-OBS-01A4V-AUD.md",
+    "docs/engineering/experience/GEN-PF-OBS-01A4V-AUD.md"
+  ],
+  "forbidden_paths": [
+    "docs/engineering/plans/PF-OBS-01A4V/**",
+    "docs/engineering/evidence/PF-OBS-01A4V/**",
+    "docs/engineering/tasks/交付-PF-OBS-01A4V.md",
+    "src/**",
+    "tests/**",
+    "config/**",
+    "models*.json",
+    ".flow.json",
+    "package.json",
+    "docs/engineering/ledger/**",
+    ".env*"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/PF-OBS-01A4V.task.json",
+      "section": "M1–M5 与允许/禁止路径"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A4V.md",
+      "section": "交付声明与未验证项"
+    },
+    {
+      "path": "docs/engineering/plans/PF-OBS-01A4V/spec.md",
+      "section": "页面映射与异常态"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-OBS-01A4V/M5.md",
+      "section": "复跑入口与哈希"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-ROUTING-02C0-2026-12-04.md",
+      "section": "审计独立性先例"
+    }
+  ],
+  "red_lines": [
+    "只读复核；不改页面、夹具、生成器、走查脚本或 01A4V 证据。",
+    "不得把 builder 的 validate/drive 输出当独立证据；必须自己重跑并留原始输出。",
+    "不得访问外网；走查使用 file:// + resolver 黑洞/死代理，并记录网络事件。",
+    "正式 gate 未授权，不得声称 Gate E/A 通过。"
+  ],
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "独立复跑 generate-fixtures.mjs，与 fixtures.json 逐字节比较；核对 sha256 10b1dc43…、snapshotId 由真实投影重算、六个场景的输入摘要与 asOf；确认同一命令两次输出一致。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4V-AUD/A1.md"
+    },
+    {
+      "id": "A2",
+      "statement": "独立运行 validate.mjs 并先红后绿（至少一次故意破坏内嵌 JSON/snapshotId 后恢复）；确认 6 场景、342 facts 结构检查、12 项外部引用扫描 0 命中、页面自包含。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4V-AUD/A2.md"
+    },
+    {
+      "id": "A3",
+      "statement": "独立运行 drive.mjs（headless Chrome + 断网机制），确认 22/22 断言、10 张截图非空、网络事件仅 file://、摘要→详情→返回保持筛选与同一 snapshotId、带 hash 重开恢复；任一步失败须如实记录原始输出。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4V-AUD/A3.md"
+    },
+    {
+      "id": "A4",
+      "statement": "逐项核对五类异常态（已知为零/未知/部分预算/坏文档/入口不可用）在摘要与详情中的可分辨性；确认 bad-doc 悬空引用是声明式合成损坏、错误只影响对应弹窗，不污染其余面板。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4V-AUD/A4.md"
+    },
+    {
+      "id": "A5",
+      "statement": "核对 D1（plans 三件）/D2（证据+回执）边界、setup 1209413 到 D2 的变更集全在 allowed；以 base 1209413 运行 check-return exit 0 errors=0（warnings 逐项）；确认 src/tests/config/台账零改动、未 push、未跑正式 gate。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4V-AUD/A5.md"
+    },
+    {
+      "id": "A6",
+      "statement": "列未验证边界（物理断网、真机鼠标/键盘、真实宿主渲染、跨浏览器/平台、像素级回归）与回执 verified_against=setup 而非 D2 的簿记差；给出 ACCEPTED/CHANGES_REQUESTED/BLOCKED 建议及理由。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4V-AUD/A6.md"
+    }
+  ],
+  "estimate": {
+    "minutes": 40,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "Re-run fixture generator, validator, headless walkthrough and boundary checks.",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-OBS-01A4V-AUD.md"
+    ],
+    "note": "交回独立复跑输出、异常态核对、边界与建议裁决。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结论",
+      "判据对照",
+      "独立命令与退出码",
+      "变更文件",
+      "未验证项",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "columns": [
+      "判据",
+      "版本和输入",
+      "期望",
+      "实际",
+      "命令与退出码",
+      "证据路径"
+    ],
+    "max_words": 1800
+  },
+  "experience": {
+    "note": "独立审计先重跑再对照；不要引用 builder 的 validate/drive 输出。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "kit/06-通用经验；独立复核",
+        "rule": "验证结果要独立复核，不能只信成功输出",
+        "why": "builder 证据不是独立证据",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ],
+    "rejected": []
+  }
+}
