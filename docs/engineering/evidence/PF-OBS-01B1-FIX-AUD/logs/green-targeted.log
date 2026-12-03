@@ -1,0 +1,28 @@
+✔ M1 CLI: flow scorecard --json equals the FIX gold sample end to end (201.593291ms)
+✔ M1 MCP: stdio flow_scorecard equals the CLI envelope and the gold sample (406.301083ms)
+✔ M1 project-level fields: two card kinds, snapshot format, diagnostics reasons (161.964666ms)
+✔ M2 real scan: old/new ledger rows, duplicates, missing prices/receipts, corrected verdicts (173.425542ms)
+✔ M3 rejects path-shaped root ids and unknown ids without a stack (291.023875ms)
+✔ M3 extra parameters rejected on both entries; no roots never defaults to cwd (384.060667ms)
+✔ M3 filters: role and window change the picture with evidence in the envelope (507.739083ms)
+✔ M3 pagination: page slice, nextCursor round trip, expired cursor fails whole (636.309625ms)
+✔ M3 bad project yields a local diagnostic while the healthy project still counts (183.265791ms)
+✔ M3 out-of-tree symlink material is skipped, never read (161.229208ms)
+✔ M3 the scan writes nothing: tree digests identical before and after (167.616958ms)
+✔ M4 fixed snapshot reproduces byte-identically on both entries (502.235792ms)
+✔ M4 every disclosed sample ref drills to an evidence entry; unknown stays distinct from real 0 (153.263042ms)
+✔ M4 disabling the new entries keeps the A2 project-status entry intact (556.444041ms)
+✔ M6 P3-3 (L audit): fit reviews of an unattributed batch stay visible (159.764208ms)
+✔ M6 P3-B: self-reported timeout observation never enters the numerator (154.695167ms)
+✔ M6 P3-G: first-verdict flag agrees with the earliest-at rule (590.818292ms)
+✔ F1 multi-project pagination: cursor and envelope snapshotId both follow projectId order (521.070917ms)
+✔ F2 offset config times normalize before entering asOf/window (202.819791ms)
+✔ F3 non-canonical cost kinds are trimmed and never enter the actual totals (164.798125ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6377.138583

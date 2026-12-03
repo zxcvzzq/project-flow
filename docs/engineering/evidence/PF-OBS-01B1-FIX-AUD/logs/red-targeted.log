@@ -1,0 +1,97 @@
+✔ M1 CLI: flow scorecard --json equals the FIX gold sample end to end (184.618042ms)
+✔ M1 MCP: stdio flow_scorecard equals the CLI envelope and the gold sample (387.552708ms)
+✔ M1 project-level fields: two card kinds, snapshot format, diagnostics reasons (153.988958ms)
+✔ M2 real scan: old/new ledger rows, duplicates, missing prices/receipts, corrected verdicts (167.495ms)
+✔ M3 rejects path-shaped root ids and unknown ids without a stack (306.700541ms)
+✔ M3 extra parameters rejected on both entries; no roots never defaults to cwd (367.164708ms)
+✔ M3 filters: role and window change the picture with evidence in the envelope (494.598791ms)
+✔ M3 pagination: page slice, nextCursor round trip, expired cursor fails whole (626.189542ms)
+✔ M3 bad project yields a local diagnostic while the healthy project still counts (160.729125ms)
+✔ M3 out-of-tree symlink material is skipped, never read (146.860208ms)
+✔ M3 the scan writes nothing: tree digests identical before and after (170.811042ms)
+✔ M4 fixed snapshot reproduces byte-identically on both entries (520.856083ms)
+✔ M4 every disclosed sample ref drills to an evidence entry; unknown stays distinct from real 0 (160.145ms)
+✔ M4 disabling the new entries keeps the A2 project-status entry intact (534.935208ms)
+✔ M6 P3-3 (L audit): fit reviews of an unattributed batch stay visible (149.229083ms)
+✔ M6 P3-B: self-reported timeout observation never enters the numerator (157.112542ms)
+✔ M6 P3-G: first-verdict flag agrees with the earliest-at rule (158.274291ms)
+✖ F1 multi-project pagination: cursor and envelope snapshotId both follow projectId order (415.922291ms)
+✖ F2 offset config times normalize before entering asOf/window (157.919791ms)
+✖ F3 non-canonical cost kinds are trimmed and never enter the actual totals (155.974958ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 17
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5681.246041
+
+✖ failing tests:
+
+test at tests/scorecard-entries.test.ts:752:1
+✖ F1 multi-project pagination: cursor and envelope snapshotId both follow projectId order (415.922291ms)
+  AssertionError [ERR_ASSERTION]: page 2 must not be falsely expired: {"schemaVersion":1,"ok":false,"runId":"16ca9168","error":{"code":"input","message":"cursor expired: it is bound to snapshot a3eb3fd9f038bce1, the current snapshot is e9cd15ae3d26d5a9","hint":"Re-run without the cursor to fetch a fresh page set; the underlying material or parameters changed"}}
+   
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-b1-fix-aud.7bGsAI/red-clone/tests/scorecard-entries.test.ts:779:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/scorecard-entries.test.ts:791:1
+✖ F2 offset config times normalize before entering asOf/window (157.919791ms)
+  AssertionError [ERR_ASSERTION]: config asOf normalized from +08:00 to canonical Z
+  + actual - expected
+  
+  + '2026-12-04T08:00:00+08:00'
+  - '2026-12-04T00:00:00Z'
+                 ^
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-b1-fix-aud.7bGsAI/red-clone/tests/scorecard-entries.test.ts:807:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '2026-12-04T08:00:00+08:00',
+    expected: '2026-12-04T00:00:00Z',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/scorecard-entries.test.ts:821:1
+✖ F3 non-canonical cost kinds are trimmed and never enter the actual totals (155.974958ms)
+  AssertionError [ERR_ASSERTION]: only the canonical actual 3.0 survives; trimmed/cased/out-of-enum kinds never enter the sum
+  
+  23 !== 3
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-b1-fix-aud.7bGsAI/red-clone/tests/scorecard-entries.test.ts:837:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 23,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

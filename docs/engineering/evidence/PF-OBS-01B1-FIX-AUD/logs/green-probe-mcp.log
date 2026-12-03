@@ -1,0 +1,4 @@
+PASS M.1 MCP flow_scorecard responds without error :: status=0 "{\"schema\":\"scorecard.v1\",\"asOf\":\"2026-12-04T00:00:00Z\",\"snapshotId\":\"245918a03c4d9b0e\",\"projects\":[{\"projectId\":\"proj-mcp\",\"name\":\"mcp-probe\",\"window\":{\"from\":\"2026-11-04T0
+PASS M.2 MCP envelope deep-equals CLI envelope (one shared projection)
+PASS M.3 MCP sees the F3 fix: USD value 2.5, Estimated downgraded :: value=2.5
+SUMMARY[MCP]: 3 checks, PASS 3, FAIL 0
