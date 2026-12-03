@@ -1,0 +1,1 @@
+{"schemaVersion":1,"ok":false,"runId":"e5dc73ab","error":{"code":"input","message":"--base is not a valid git reference: refs/pf-fixture/02c0-invalid","hint":"Use a commit, branch or tag that exists in the repository, e.g. --base=HEAD~1 or --base=main."}}
