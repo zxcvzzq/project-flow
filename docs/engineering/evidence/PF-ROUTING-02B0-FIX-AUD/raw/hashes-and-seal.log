@@ -1,0 +1,15 @@
+=== fixed triplet sha256 (F8 claims: contract cbeb730e…, events 16a2f25c…, expected 685c39b2…) ===
+cbeb730e889987697504c1cec10181638f562c028d1ca405a1cfff10e5d388b6  docs/engineering/plans/PF-ROUTING-02B0/contract.md
+16a2f25c92aa4de2baea7aa8242cb678808353edd6bd927a3befc95ea97aff4d  docs/engineering/plans/PF-ROUTING-02B0/events.json
+685c39b26930b3c3cbabc49f7d5cb9d3f88e999478083aa27690ee5e147ac5b2  docs/engineering/plans/PF-ROUTING-02B0/expected.json
+=== setup 3db429a triplet sha256 (F8 claims: 06288f10…, 28e364cc…, b592ba57…) ===
+06288f1068a356caa7ce597a87ae3a9dd5164a158139757cd52aa1ca55931550  contract.md (setup)
+28e364cc734241e78d36f001d3ce33c0d869caf98903b3edbbac7250fdf4871b  events.json (setup)
+b592ba573e8d4381670575c8d9402740feee796397f5dd1c4f2f9aa5ee687dc0  expected.json (setup)
+=== builder temp seal dir ===
+/tmp/pf-routing-02b0-check.64iJl7
+=== D1/D2 commit metadata ===
+947afead346b95b64a6a70d12a9d2ce3b850525c 3db429a175cc91c8e57fc816b304431049d66e03 docs(pf-routing): align 02B0 contract, fixture and projection
+c7e15048cbf01abebb1c64be9ae7d8f419a4817b 947afead346b95b64a6a70d12a9d2ce3b850525c docs(pf-routing): record 02B0 fix verification and receipt
+=== gate report presence ===
+ls: docs/engineering/evidence/gate-latest.json: No such file or directory

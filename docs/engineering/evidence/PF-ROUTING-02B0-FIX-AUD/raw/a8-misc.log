@@ -1,0 +1,26 @@
+=== JSON parse (events/expected/FIX task/AUD task) ===
+parsed docs/engineering/plans/PF-ROUTING-02B0/events.json
+parsed docs/engineering/plans/PF-ROUTING-02B0/expected.json
+parsed docs/engineering/tasks/PF-ROUTING-02B0-FIX.task.json
+parsed docs/engineering/tasks/PF-ROUTING-02B0-FIX-AUD.task.json
+JSON_PARSE_EXIT=0
+=== product/config/ledger untouched: 3db429a..c7e1504 ===
+PRODUCT_DIFF_EXIT=0 (no output above = untouched)
+=== audit setup c7e1504..c8a68fe touches only audit package+brief ===
+docs/engineering/tasks/PF-ROUTING-02B0-FIX-AUD.task.json
+docs/engineering/tasks/任务书-PF-ROUTING-02B0-FIX-AUD.md
+=== unpushed: origin/main..HEAD (top 6) ===
+c8a68fe chore(setup): add PF-ROUTING-02B0-FIX audit package and brief
+c7e1504 docs(pf-routing): record 02B0 fix verification and receipt
+947afea docs(pf-routing): align 02B0 contract, fixture and projection
+3db429a chore(setup): add PF-ROUTING-02B0 audit fix package and brief
+2360ab3 docs(pf-routing): add 02B0 evidence and delivery receipt
+09c1b36 docs(pf-routing): add 02B0 job state and ack contract with fixture
+=== remote branches matching 02b0 ===
+(none)
+=== npm run check summary ===
+ℹ tests 691
+ℹ pass 691
+ℹ fail 0
+ℹ skipped 0
+NPM_CHECK_EXIT=0

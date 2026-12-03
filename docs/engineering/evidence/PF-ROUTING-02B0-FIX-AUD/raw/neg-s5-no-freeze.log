@@ -1,0 +1,2 @@
+S5: F1 freeze must precede needs_assignment (candidates exhausted)
+neg-s5-no-freeze_EXIT=1

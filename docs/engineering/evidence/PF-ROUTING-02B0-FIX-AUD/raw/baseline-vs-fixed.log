@@ -1,0 +1,6 @@
+scenarios compared: 12
+state/count/delivery diffs: S5 delivery.failure "timeout_handoff_candidates_exhausted" -> null
+S7 delivery.failure "takeover_unsafe" -> null
+failure-only changes: S5: timeout_handoff_candidates_exhausted -> null; S7: takeover_unsafe -> null
+ALL 12 finalRunState+counts IDENTICAL to setup baseline: true
+BASELINE_VS_FIXED_EXIT=0
