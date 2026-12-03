@@ -1,0 +1,34 @@
+PASS 1-open · snapshotId = 3d6dd6778a685fe8
+PASS 1-open · view-mode=summary = summary
+PASS 1-open · panels visible = 9
+screenshot: screenshots/shot-01-summary-normal.png
+PASS 2-filter · batch-select=B1 kept = B1
+PASS 2-filter · hash records batch = #batch=B1
+screenshot: screenshots/shot-02-filter-b1.png
+PASS 3-detail · view-mode=detail = detail
+PASS 3-detail · same snapshotId = 3d6dd6778a685fe8
+PASS 3-detail · detail panel rendered = 1
+screenshot: screenshots/shot-03-detail-budget.png
+PASS 4-back · view-mode=summary = summary
+PASS 4-back · batch filter retained = B1
+PASS 4-back · snapshotId retained = 3d6dd6778a685fe8
+screenshot: screenshots/shot-04-back-retained.png
+PASS 5-zero · stage 0 marked 枚举完整 = {"knownZero":true,"hasUnknown":false}
+PASS 5-zero · blockers known 0 = true
+screenshot: screenshots/shot-05-known-zero.png
+PASS 6-unknown · runs/budget/receipts unknown = {"runsUnknown":true,"budgetUnknown":true,"receiptsUnknown":true}
+PASS 6-unknown · snapshotId switches = 47678773f0c822d8
+screenshot: screenshots/shot-06-unknown.png
+PASS 7-partial · partial badge + over-soft flag = {"partialBadge":true,"overSoft":true,"invalidLine":true}
+screenshot: screenshots/shot-07-partial-budget.png
+PASS 8-baddoc · ghost evidence localized error = 证据缺失：ev-prj-a4v00005-ghost-999 在信封 evidence[] 中无法解析（坏文档场景注入的
+PASS 8-baddoc · other panels unaffected = 9/9
+PASS 8-baddoc · diagnostics listed = 诊断打开详情诊断数量原因路径file-too-large1file exceeds the read cap and was skippeddocs/engineering/tasks/交付-BD4.mdledger-missing1no dispatch ledger found in any worktree; r
+screenshot: screenshots/shot-08-baddoc-ghost-modal.png
+PASS 9-entry · banner + no snapshot = {"visible":true,"text":"入口不可用：flow_project_status 入口不可用：宿主未注册该 MCP 工具或页面插件","snap":"—（未获取快照）","view":"error"}
+screenshot: screenshots/shot-09-entry-unavailable.png
+PASS 10-reopen · state restored on fresh load = {"scenario":"partial-budget","batch":"P1","view":"detail","snap":"f43d7cc4cd1f2fc8"}
+screenshot: screenshots/shot-10-reopen-hash.png
+PASS net · non-file requests = 0 []
+network events total: 2
+WALKTHROUGH OK

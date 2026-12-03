@@ -1,0 +1,22 @@
+PASS summary view: 9 panels = 9
+PASS click blockers -> detail = clicked
+PASS detail view: blockers-detail panel rendered = 1
+PASS detail snapshot non-vacuous (panel text length) = 3962
+PASS valid chip present = clicked
+PASS valid chip modal: no error div = true
+PASS valid chip modal: in-package sample = true
+PASS ghost chip present = clicked
+PASS ghost modal localized error = 证据缺失：ev-prj-a4v00005-ghost-999 在信封 evidence[] 中无法解
+PASS ALL panels+crumbs+header unchanged by ghost error (detail) = identical
+PASS back-btn -> summary = clicked
+PASS summary regains 9 panels = 9
+PASS 9 summary panels identical to pre-detail = identical
+PASS header identical after back = true
+PASS leftover detail panel hidden (display:none), not visible pollution = none/panels=1
+PASS ghost chip reachable in summary view = clicked
+PASS summary ghost modal localized error = 证据缺失：ev-prj-a4v00005-ghost-999 在信封 evide
+PASS ALL 9 summary panels unchanged by ghost error = identical
+PASS valid chip again: no lingering error = true
+PASS non-file network events = 0
+network events total: 1
+PROBE OK
