@@ -1,0 +1,124 @@
+FAIL A1 modelCards byte-identical to expected :: first diff at char 10940: actual…metricId\":\"delivery_rate\",\"unit\":\"ratio\",\"value\":0.9,\"state\":\"known\",\"reason\":null,\"numerator\":9,\"denominator\":10,\"nKnow… want…metricId\":\"delivery_rate\",\"unit\":\"ratio\",\"value\":0.8,\"state\":\"known\",\"reason\":null,\"numerator\":8,\"denominator\":10,\"nKnow… (len 30108 vs 30108)
+PASS A2 diagnostics byte-identical to expected
+PASS A3 snapshotId equals expected
+PASS A4 snapshotId = sha256(events raw).slice(0,16) [independent]
+PASS A5 window/asOf/metricPolicyVersion echo
+PASS A6 seven cards, four roles
+PASS B/MC-B1 delivery num/den/value
+PASS B/MC-B1 delivery unknown+excluded
+PASS B/MC-B1 first_pass num/den/value
+PASS B/MC-B1 first_pass unknown
+PASS B/MC-B1 observed tasks/attempts
+PASS B/MC-B1 rework_rounds
+PASS B/MC-B1 timeout num/den/value
+PASS B/MC-B1 quota num/den/value
+PASS B/MC-B1 findings p0/p1/p2
+PASS B/MC-B1 cost CNY
+PASS B/MC-B1 cost USD
+PASS B/MC-B1 rankingEligible
+PASS B/MC-B1 observedServedModels
+PASS B/MC-B2 delivery num/den/value
+PASS B/MC-B2 delivery unknown+excluded
+PASS B/MC-B2 first_pass num/den/value
+PASS B/MC-B2 first_pass unknown
+PASS B/MC-B2 observed tasks/attempts
+PASS B/MC-B2 rework_rounds
+PASS B/MC-B2 timeout num/den/value
+PASS B/MC-B2 quota num/den/value
+PASS B/MC-B2 findings p0/p1/p2
+PASS B/MC-B2 rankingEligible
+PASS B/MC-B2 observedServedModels
+PASS B/MC-B3 delivery num/den/value
+PASS B/MC-B3 delivery unknown+excluded
+PASS B/MC-B3 first_pass num/den/value
+PASS B/MC-B3 first_pass unknown
+PASS B/MC-B3 observed tasks/attempts
+PASS B/MC-B3 rework_rounds
+PASS B/MC-B3 timeout num/den/value
+PASS B/MC-B3 quota num/den/value
+PASS B/MC-B3 findings p0/p1/p2
+PASS B/MC-B3 rankingEligible
+PASS B/MC-B3 observedServedModels
+PASS B/MC-B4 delivery num/den/value
+PASS B/MC-B4 delivery unknown+excluded
+PASS B/MC-B4 first_pass num/den/value
+PASS B/MC-B4 first_pass unknown
+PASS B/MC-B4 observed tasks/attempts
+PASS B/MC-B4 rework_rounds
+PASS B/MC-B4 timeout num/den/value
+PASS B/MC-B4 quota num/den/value
+PASS B/MC-B4 findings p0/p1/p2
+PASS B/MC-B4 rankingEligible
+PASS B/MC-B4 observedServedModels
+PASS B/MC-A1 delivery num/den/value
+PASS B/MC-A1 delivery unknown+excluded
+PASS B/MC-A1 first_pass num/den/value
+PASS B/MC-A1 first_pass unknown
+PASS B/MC-A1 observed tasks/attempts
+PASS B/MC-A1 rework_rounds
+PASS B/MC-A1 timeout num/den/value
+PASS B/MC-A1 quota num/den/value
+PASS B/MC-A1 findings p0/p1/p2
+PASS B/MC-A1 missed_findings
+PASS B/MC-A1 rankingEligible
+PASS B/MC-A1 observedServedModels
+PASS B/MC-P1 delivery num/den/value
+PASS B/MC-P1 delivery unknown+excluded
+PASS B/MC-P1 first_pass num/den/value
+PASS B/MC-P1 first_pass unknown
+PASS B/MC-P1 observed tasks/attempts
+PASS B/MC-P1 rework_rounds
+PASS B/MC-P1 timeout num/den/value
+PASS B/MC-P1 quota num/den/value
+PASS B/MC-P1 findings p0/p1/p2
+PASS B/MC-P1 rankingEligible
+PASS B/MC-P1 observedServedModels
+PASS B/MC-R1 delivery num/den/value
+PASS B/MC-R1 delivery unknown+excluded
+PASS B/MC-R1 first_pass num/den/value
+PASS B/MC-R1 first_pass unknown
+PASS B/MC-R1 observed tasks/attempts
+PASS B/MC-R1 rework_rounds
+PASS B/MC-R1 timeout num/den/value
+PASS B/MC-R1 quota num/den/value
+PASS B/MC-R1 findings p0/p1/p2
+PASS B/MC-R1 missed_findings
+PASS B/MC-R1 rankingEligible
+PASS B/MC-R1 observedServedModels
+PASS B/MC-B1 manual trace 9/10
+PASS C1 invariant scan (7 cards x metrics+cost)
+PASS C2 58 metric entries + 2 cost entries
+PASS D1 out_of_window refs
+PASS D2 at==from inside (T-B14)
+PASS D3 out-of-window samples never enter cards
+PASS D4 card-key lexicographic order
+PASS D5 auto before synth-a
+PASS D6 card order equals expected
+PASS D7 asOf shift leaves modelCards byte-identical
+PASS D8 same input twice byte-identical
+PASS E1 blob-77aa keeps ADJ-B07-1@wt-w1 (both input orders)
+PASS E2 same-at tie-break keeps smaller adjudicationId
+PASS E3 card-level cross_tree_duplicate disclosure
+PASS E4 project diagnostic cross_tree_duplicate
+FAIL E5 alias/profile rename: cards byte-identical :: first diff at char 10940: actual…metricId\":\"delivery_rate\",\"unit\":\"ratio\",\"value\":0.9,\"state\":\"known\",\"reason\":null,\"numerator\":9,\"denominator\":10,\"nKnow… want…metricId\":\"delivery_rate\",\"unit\":\"ratio\",\"value\":0.8,\"state\":\"known\",\"reason\":null,\"numerator\":8,\"denominator\":10,\"nKnow… (len 30108 vs 30108)
+PASS E6 dual entry byte-identical
+FAIL E7 identity-less row: cards unchanged :: first diff at char 10940: actual…metricId\":\"delivery_rate\",\"unit\":\"ratio\",\"value\":0.9,\"state\":\"known\",\"reason\":null,\"numerator\":9,\"denominator\":10,\"nKnow… want…metricId\":\"delivery_rate\",\"unit\":\"ratio\",\"value\":0.8,\"state\":\"known\",\"reason\":null,\"numerator\":8,\"denominator\":10,\"nKnow… (len 30108 vs 30108)
+PASS E8 identity-less row disclosed as unattributed_identity
+PASS F1 drop T-B11 attempts+OBS-TO1: unknown shrinks to [T-B09], 9/10 stays
+PASS F2 drop both blob-77aa rows: 4/6=0.6667, T-B07 unknown, dup disclosure gone
+PASS F3 drop only DUP: 5/7 stays, dup disclosure gone
+PASS F4 drop OBS-TO1: timeout 0/15=0 (full enumeration), den unchanged
+PASS F5 drop ONLY r-b11a2: still 9/10, nUnknown=2 (dispatch narrative 9/9=1 refuted)
+PASS F6 remove r-b05 price credential: USD unknown, value null, reason set, 2 unknown refs
+PASS F7 empty MC-B1: ratios null+reason, zero observed, no cost (full enumeration)
+PASS G negative: null input
+PASS G negative: empty object
+PASS G negative: rankingMinN=0
+PASS G negative: windowFrom==windowTo
+PASS G negative: attempt=0
+PASS G negative: bad timestamp
+PASS G negative: finding on undeclared card
+PASS G negative: unknown rework kind
+PASS G negative: dangling observation
+PASS G negative: no declared identities
+SUMMARY: 120/123 checks passed; expected=/tmp/pf-aud-01b1m/expected-tampered.json
