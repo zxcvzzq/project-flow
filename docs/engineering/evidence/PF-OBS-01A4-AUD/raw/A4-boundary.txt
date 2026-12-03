@@ -1,0 +1,68 @@
+# A4 boundary verification (auditor, HEAD=33eb422)
+## D1 (a6046f3..1ca70a8) files:
+README.md
+docs/DESIGN.md
+plugin/mcp-server.mjs
+plugin/observatory-detail.mjs
+skills/project-flow/SKILL.md
+skills/project-flow/observatory/SKILL.md
+skills/project-flow/observatory/card-format.md
+tests/mcp-server.test.ts
+tests/observatory-detail.test.ts
+## D2 (1ca70a8..032f100) files:
+docs/engineering/evidence/PF-OBS-01A4/M1.md
+docs/engineering/evidence/PF-OBS-01A4/M2.md
+docs/engineering/evidence/PF-OBS-01A4/M3.md
+docs/engineering/evidence/PF-OBS-01A4/M4.md
+docs/engineering/evidence/PF-OBS-01A4/M5.md
+docs/engineering/evidence/PF-OBS-01A4/a4v-field-diff.mjs
+docs/engineering/evidence/PF-OBS-01A4/host-inventory.mjs
+docs/engineering/evidence/PF-OBS-01A4/live-mcp.mjs
+docs/engineering/evidence/PF-OBS-01A4/raw/a4v-field-diff.txt
+docs/engineering/evidence/PF-OBS-01A4/raw/check-return-final.txt
+docs/engineering/evidence/PF-OBS-01A4/raw/docs-check.txt
+docs/engineering/evidence/PF-OBS-01A4/raw/e2e-untracked-cjk.json
+docs/engineering/evidence/PF-OBS-01A4/raw/green-check-full.txt
+docs/engineering/evidence/PF-OBS-01A4/raw/green-focused.txt
+docs/engineering/evidence/PF-OBS-01A4/raw/green-mcp-focused.txt
+docs/engineering/evidence/PF-OBS-01A4/raw/host-extension-points.md
+docs/engineering/evidence/PF-OBS-01A4/raw/host-inventory.txt
+docs/engineering/evidence/PF-OBS-01A4/raw/host-version.txt
+docs/engineering/evidence/PF-OBS-01A4/raw/mcp-live-oldrev.json
+docs/engineering/evidence/PF-OBS-01A4/raw/mcp-live-transcript.json
+docs/engineering/evidence/PF-OBS-01A4/raw/red-focused.txt
+docs/engineering/evidence/PF-OBS-01A4/raw/red-mcp-focused.txt
+docs/engineering/experience/GEN-PF-OBS-01A4.md
+"docs/engineering/tasks/\344\272\244\344\273\230-PF-OBS-01A4.md"
+## AUD setup (032f100..33eb422) files:
+docs/engineering/tasks/PF-OBS-01A4-AUD.task.json
+"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-OBS-01A4-AUD.md"
+## src/** touched by D1+D2 (expect empty):
+src-diff-exit=0
+## D2 code drift check git diff 1ca70a8..032f100 -- plugin tests skills (expect empty):
+## forbidden-path grep over a6046f3..032f100 (expect no output):
+grep-exit=1 (1=no match)
+## receipt declared set vs actual D1+D2 set:
+1c1
+< "docs/engineering/tasks/\344\272\244\344\273\230-PF-OBS-01A4.md"
+---
+> AGENTS.md
+26a27,32
+> docs/engineering/tasks/交付-PF-OBS-01A4.md
+> live-mcp.mjs cjk
+> live-mcp.mjs oldrev
+> live-mcp.mjs pre
+> npm run check
+> npm run docs:check
+## contract blobs:
+4b5c2b8d3b222fca426c19b9596f2cf2338c6153e76e08fb3f23131221fe873d  plugin/observatory-detail.mjs
+21955f07b0faf36513be022f90c16fe95ec4464544646f4ee6355732fb2ea6e3  plugin/mcp-server.mjs
+## host install surface: no host files in any diff; host config registration (read-only path extraction):
+/Applications/My_everything/dsh/project-flow
+/Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+/Applications/My_everything/dsh/project-flow/skills
+exit=0
+## CORRECTED receipt declared set vs actual D1+D2 set (-z, section-scoped):
+SETS IDENTICAL
+actual-count=      33 declared-count=      33
+## note: the earlier naive grep in this log matched backticked bullets outside 变更文件 and quotepath-escaped CJK; corrected above.

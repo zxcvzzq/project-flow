@@ -1,0 +1,546 @@
+{
+  "sessions": {
+    "A": {
+      "checks": [
+        {
+          "name": "A.initialize serverInfo 0.3.0 / protocol 2025-06-18",
+          "ok": true,
+          "fact": "{\"name\":\"project-flow\",\"version\":\"0.3.0\"}"
+        },
+        {
+          "name": "A.tools/list 20 tools incl flow_document_body readOnly",
+          "ok": true,
+          "fact": "count=20"
+        },
+        {
+          "name": "A.flow_version works",
+          "ok": true,
+          "fact": "{\"schemaVersion\":1,\"name\":\"project-flow\",\"version\":\"0.1.0\"}"
+        },
+        {
+          "name": "A.project-status schema/snapshot",
+          "ok": true,
+          "fact": "snapshotId=3b3a9764ffe5519b projects=1"
+        },
+        {
+          "name": "A.DESIGN.md indexed with evidence revision",
+          "ok": true,
+          "fact": "docId=doc-8ba069c621 cat=architecture"
+        },
+        {
+          "name": "A.limit=1 pages projects",
+          "ok": true,
+          "fact": "nextCursor=null"
+        },
+        {
+          "name": "A.malformed cursor refused locally",
+          "ok": true,
+          "fact": "{\"code\":\"input\",\"message\":\"--cursor is malformed.\",\"hint\":\"Pass the exact cursor string from a previous run; cursors are opaque.\"}"
+        },
+        {
+          "name": "A.cross-snapshot cursor refused",
+          "ok": true,
+          "fact": "{\"code\":\"input\",\"message\":\"--cursor was issued for a different snapshot (0000000000000000 vs 3b3a9764ffe5519b); the inputs changed.\",\"hint\":\"Rerun without --cursor to refresh against the current snaps"
+        },
+        {
+          "name": "A.detail happy ok + retained echo + snapshotStale=false",
+          "ok": true,
+          "fact": "bodyBytes=151671"
+        },
+        {
+          "name": "A.detail body sha == indexed revision (clean tree)",
+          "ok": true,
+          "fact": "rev=57fd19304e50e8887bb4057ba972bb377a12814324da04519df894d87d7f1096"
+        },
+        {
+          "name": "A.detail renderHint inert",
+          "ok": true,
+          "fact": "{\"htmlActiveElements\":false,\"externalLinks\":0,\"remoteImages\":0,\"renderHint\":\"inert\"}"
+        },
+        {
+          "name": "A.deep-equal MCP vs CLI (same snapshot)",
+          "ok": true,
+          "fact": "cliExit=0 snapshotEqual=true"
+        },
+        {
+          "name": "A.oldrev located via git, sha matches request",
+          "ok": true,
+          "fact": "commit=6c27189b23ea9cc4979287a6f0a4af571376f92a"
+        },
+        {
+          "name": "A.oldrev commit equals D2 record 6c27189b…",
+          "ok": true,
+          "fact": "d2contains=true"
+        },
+        {
+          "name": "A.unindexed docId → not_indexed (local isError)",
+          "ok": true,
+          "fact": "{\"code\":\"not_indexed\",\"message\":\"docId 不在当前授权根的 project-status.v1 索引内\",\"hint\":\"用 flow_project_status 的 documents[]/evidence[] 中的三元组调用本入口。\"}"
+        },
+        {
+          "name": "A.evidence docId → evidence_metadata_only",
+          "ok": true,
+          "fact": "relPath=docs/engineering/evidence/PF-MODEL-01-2026-12-03.json"
+        },
+        {
+          "name": "A.traversal doc_id → JSON-RPC -32602",
+          "ok": true,
+          "fact": "{\"code\":-32602,\"message\":\"参数 doc_id 必须是已索引的 docId（doc-<10hex>），收到 ../../etc/passwd\"}"
+        },
+        {
+          "name": "A.parameter superset → JSON-RPC -32602",
+          "ok": true,
+          "fact": "{\"code\":-32602,\"message\":\"参数 extra_param 不被 flow_document_body 接受（只接受 root/doc_id/revision/locator/snapshot_id/project_id/batch）\"}"
+        },
+        {
+          "name": "A.unknown snapshot_id → snapshotStale=true, keys retained",
+          "ok": true,
+          "fact": "current=3b3a9764ffe5519b"
+        },
+        {
+          "name": "A.tampered locator → locator_mismatch",
+          "ok": true,
+          "fact": "{\"code\":\"locator_mismatch\",\"message\":\"--locator 与索引 locator 不一致（docs/DESIGN.md）\",\"hint\":\"只接受已索引的 (docId, revision, locator) 三元组\"}"
+        },
+        {
+          "name": "A.no root (env empty) → input refusal, never cwd",
+          "ok": true,
+          "fact": "{\"code\":\"input\",\"message\":\"缺少授权根：project-status 详情只接受 --root 或 FLOW_PROJECT_STATUS_ROOTS，绝不默认 cwd\"}"
+        },
+        {
+          "name": "A.envelope field sets == D2 detailHappy (retained/document/source/activeContent)",
+          "ok": true,
+          "fact": "schema=observatory-detail.v1"
+        },
+        {
+          "name": "A.D2 negative codes reproduced (not_indexed/evidence_metadata_only/-32602)",
+          "ok": true,
+          "fact": "[\"not_indexed\",\"evidence_metadata_only\",-32602]"
+        },
+        {
+          "name": "A.toolNames == D2 toolNames (20)",
+          "ok": true,
+          "fact": "d2count=20"
+        }
+      ],
+      "snapshotId": "3b3a9764ffe5519b",
+      "docCount": 168,
+      "byCat": {
+        "architecture": 2,
+        "evidence": 4,
+        "plans": 6,
+        "review": 39,
+        "tasks": 117
+      },
+      "designDocId": "doc-8ba069c621",
+      "oldRev": "fd09f700547668f83106684da79a287e724da4afda77cbe5beb2f249b24cc2a5",
+      "oldDocId": "doc-015221fec2",
+      "happyEnvelopeKeys": [
+        "activeContent",
+        "body",
+        "document",
+        "limits",
+        "ok",
+        "retained",
+        "schema",
+        "schemaVersion",
+        "section",
+        "snapshotId",
+        "snapshotStale",
+        "source"
+      ],
+      "responses": {
+        "initialize": {
+          "jsonrpc": "2.0",
+          "id": 0,
+          "result": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {
+              "tools": {}
+            },
+            "serverInfo": {
+              "name": "project-flow",
+              "version": "0.3.0"
+            }
+          }
+        },
+        "toolsListCount": 20,
+        "happy": {
+          "schemaVersion": 1,
+          "ok": true,
+          "schema": "observatory-detail.v1",
+          "snapshotId": "3b3a9764ffe5519b",
+          "snapshotStale": false,
+          "retained": {
+            "projectId": "prj-21abad3119",
+            "batch": "PF-OBS-01A4-AUD",
+            "snapshotIdRequested": "3b3a9764ffe5519b",
+            "locator": "docs/DESIGN.md"
+          },
+          "document": {
+            "docId": "doc-8ba069c621",
+            "projectId": "prj-21abad3119",
+            "projectName": "project-flow",
+            "category": "architecture",
+            "relPath": "docs/DESIGN.md",
+            "title": "project-flow design document",
+            "taskId": null,
+            "batchId": null,
+            "revision": "57fd19304e50e8887bb4057ba972bb377a12814324da04519df894d87d7f1096",
+            "indexedRevision": "57fd19304e50e8887bb4057ba972bb377a12814324da04519df894d87d7f1096",
+            "revisionDrift": false,
+            "locator": "docs/DESIGN.md",
+            "freshness": "unknown",
+            "freshnessReason": "verified_against cannot be resolved to a commit object (object missing locally or not a commit reference)",
+            "docCommit": "1ca70a86ae68a3169124cb11a97884b182481616",
+            "docBlob": "5921a5b97688297f0b2f38fbbd8758df402cca36",
+            "targetHead": "33eb4226508c84ee6afbf7ceaecb96826d60e6a4"
+          },
+          "source": {
+            "kind": "working-copy",
+            "commit": null
+          },
+          "section": null,
+          "body": "<151671 bytes>",
+          "activeContent": {
+            "htmlActiveElements": false,
+            "externalLinks": 0,
+            "remoteImages": 0,
+            "renderHint": "inert"
+          },
+          "limits": {
+            "maxBodyBytes": 1048576,
+            "gitHistoryProbes": 25
+          }
+        },
+        "oldrev": {
+          "schemaVersion": 1,
+          "ok": true,
+          "schema": "observatory-detail.v1",
+          "snapshotId": "3b3a9764ffe5519b",
+          "snapshotStale": false,
+          "retained": {
+            "projectId": "prj-21abad3119",
+            "batch": null,
+            "snapshotIdRequested": null,
+            "locator": "docs/DESIGN.md"
+          },
+          "document": {
+            "docId": "doc-015221fec2",
+            "projectId": "prj-21abad3119",
+            "projectName": "project-flow",
+            "category": "architecture",
+            "relPath": "docs/DESIGN.md",
+            "title": null,
+            "taskId": null,
+            "batchId": null,
+            "revision": "fd09f700547668f83106684da79a287e724da4afda77cbe5beb2f249b24cc2a5",
+            "indexedRevision": null,
+            "revisionDrift": false,
+            "locator": "docs/DESIGN.md",
+            "freshness": "unknown",
+            "freshnessReason": "historical version served from git; freshness of the old revision is not re-judged here",
+            "docCommit": null,
+            "docBlob": null,
+            "targetHead": null
+          },
+          "source": {
+            "kind": "git",
+            "commit": "6c27189b23ea9cc4979287a6f0a4af571376f92a"
+          },
+          "section": null,
+          "body": "<146451 bytes>",
+          "activeContent": {
+            "htmlActiveElements": false,
+            "externalLinks": 0,
+            "remoteImages": 0,
+            "renderHint": "inert"
+          },
+          "limits": {
+            "maxBodyBytes": 1048576,
+            "gitHistoryProbes": 25
+          }
+        },
+        "negatives": {
+          "not_indexed": {
+            "schemaVersion": 1,
+            "ok": false,
+            "error": {
+              "code": "not_indexed",
+              "message": "docId 不在当前授权根的 project-status.v1 索引内",
+              "hint": "用 flow_project_status 的 documents[]/evidence[] 中的三元组调用本入口。"
+            },
+            "retained": {
+              "projectId": null,
+              "batch": null,
+              "snapshotIdRequested": null,
+              "locator": null
+            }
+          },
+          "evidence_metadata_only": {
+            "schemaVersion": 1,
+            "ok": false,
+            "error": {
+              "code": "evidence_metadata_only",
+              "message": "evidence 文档仅投影元数据，正文不经详情入口开放",
+              "hint": "看 documents[]/evidence[] 的 kind、docId、revision 与 locator"
+            }
+          },
+          "traversal": {
+            "code": -32602,
+            "message": "参数 doc_id 必须是已索引的 docId（doc-<10hex>），收到 ../../etc/passwd"
+          },
+          "superset": {
+            "code": -32602,
+            "message": "参数 extra_param 不被 flow_document_body 接受（只接受 root/doc_id/revision/locator/snapshot_id/project_id/batch）"
+          },
+          "stale": {
+            "schemaVersion": 1,
+            "ok": true,
+            "schema": "observatory-detail.v1",
+            "snapshotId": "3b3a9764ffe5519b",
+            "snapshotStale": true,
+            "retained": {
+              "projectId": "prj-21abad3119",
+              "batch": null,
+              "snapshotIdRequested": "0000000000000000",
+              "locator": "docs/DESIGN.md"
+            },
+            "document": {
+              "docId": "doc-8ba069c621",
+              "projectId": "prj-21abad3119",
+              "projectName": "project-flow",
+              "category": "architecture",
+              "relPath": "docs/DESIGN.md",
+              "title": "project-flow design document",
+              "taskId": null,
+              "batchId": null,
+              "revision": "57fd19304e50e8887bb4057ba972bb377a12814324da04519df894d87d7f1096",
+              "indexedRevision": "57fd19304e50e8887bb4057ba972bb377a12814324da04519df894d87d7f1096",
+              "revisionDrift": false,
+              "locator": "docs/DESIGN.md",
+              "freshness": "unknown",
+              "freshnessReason": "verified_against cannot be resolved to a commit object (object missing locally or not a commit reference)",
+              "docCommit": "1ca70a86ae68a3169124cb11a97884b182481616",
+              "docBlob": "5921a5b97688297f0b2f38fbbd8758df402cca36",
+              "targetHead": "33eb4226508c84ee6afbf7ceaecb96826d60e6a4"
+            },
+            "source": {
+              "kind": "working-copy",
+              "commit": null
+            },
+            "section": null,
+            "body": "<omitted>",
+            "activeContent": {
+              "htmlActiveElements": false,
+              "externalLinks": 0,
+              "remoteImages": 0,
+              "renderHint": "inert"
+            },
+            "limits": {
+              "maxBodyBytes": 1048576,
+              "gitHistoryProbes": 25
+            }
+          },
+          "locator_mismatch": {
+            "schemaVersion": 1,
+            "ok": false,
+            "error": {
+              "code": "locator_mismatch",
+              "message": "--locator 与索引 locator 不一致（docs/DESIGN.md）",
+              "hint": "只接受已索引的 (docId, revision, locator) 三元组"
+            },
+            "retained": {
+              "projectId": null,
+              "batch": null,
+              "snapshotIdRequested": null,
+              "locator": "docs/DESIGN.md#sec=不存在的章节"
+            }
+          },
+          "noRoot": {
+            "schemaVersion": 1,
+            "ok": false,
+            "error": {
+              "code": "input",
+              "message": "缺少授权根：project-status 详情只接受 --root 或 FLOW_PROJECT_STATUS_ROOTS，绝不默认 cwd"
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "markerBefore": "",
+      "markerAfter": [
+        "[\"get\",\"--json\",\"--doc=doc-8ba069c621\",\"--root=/Applications/My_everything/dsh/project-flow-obs-a4-aud\"]"
+      ]
+    },
+    "C": {
+      "broken": {
+        "schemaVersion": 1,
+        "ok": false,
+        "error": {
+          "code": "adapter_unavailable",
+          "message": "node:internal/modules/cjs/loader:1459"
+        }
+      },
+      "toolsAfter": 20
+    }
+  },
+  "checks": [
+    {
+      "name": "A.initialize serverInfo 0.3.0 / protocol 2025-06-18",
+      "ok": true,
+      "fact": "{\"name\":\"project-flow\",\"version\":\"0.3.0\"}"
+    },
+    {
+      "name": "A.tools/list 20 tools incl flow_document_body readOnly",
+      "ok": true,
+      "fact": "count=20"
+    },
+    {
+      "name": "A.flow_version works",
+      "ok": true,
+      "fact": "{\"schemaVersion\":1,\"name\":\"project-flow\",\"version\":\"0.1.0\"}"
+    },
+    {
+      "name": "A.project-status schema/snapshot",
+      "ok": true,
+      "fact": "snapshotId=3b3a9764ffe5519b projects=1"
+    },
+    {
+      "name": "A.DESIGN.md indexed with evidence revision",
+      "ok": true,
+      "fact": "docId=doc-8ba069c621 cat=architecture"
+    },
+    {
+      "name": "A.limit=1 pages projects",
+      "ok": true,
+      "fact": "nextCursor=null"
+    },
+    {
+      "name": "A.malformed cursor refused locally",
+      "ok": true,
+      "fact": "{\"code\":\"input\",\"message\":\"--cursor is malformed.\",\"hint\":\"Pass the exact cursor string from a previous run; cursors are opaque.\"}"
+    },
+    {
+      "name": "A.cross-snapshot cursor refused",
+      "ok": true,
+      "fact": "{\"code\":\"input\",\"message\":\"--cursor was issued for a different snapshot (0000000000000000 vs 3b3a9764ffe5519b); the inputs changed.\",\"hint\":\"Rerun without --cursor to refresh against the current snaps"
+    },
+    {
+      "name": "A.detail happy ok + retained echo + snapshotStale=false",
+      "ok": true,
+      "fact": "bodyBytes=151671"
+    },
+    {
+      "name": "A.detail body sha == indexed revision (clean tree)",
+      "ok": true,
+      "fact": "rev=57fd19304e50e8887bb4057ba972bb377a12814324da04519df894d87d7f1096"
+    },
+    {
+      "name": "A.detail renderHint inert",
+      "ok": true,
+      "fact": "{\"htmlActiveElements\":false,\"externalLinks\":0,\"remoteImages\":0,\"renderHint\":\"inert\"}"
+    },
+    {
+      "name": "A.deep-equal MCP vs CLI (same snapshot)",
+      "ok": true,
+      "fact": "cliExit=0 snapshotEqual=true"
+    },
+    {
+      "name": "A.oldrev located via git, sha matches request",
+      "ok": true,
+      "fact": "commit=6c27189b23ea9cc4979287a6f0a4af571376f92a"
+    },
+    {
+      "name": "A.oldrev commit equals D2 record 6c27189b…",
+      "ok": true,
+      "fact": "d2contains=true"
+    },
+    {
+      "name": "A.unindexed docId → not_indexed (local isError)",
+      "ok": true,
+      "fact": "{\"code\":\"not_indexed\",\"message\":\"docId 不在当前授权根的 project-status.v1 索引内\",\"hint\":\"用 flow_project_status 的 documents[]/evidence[] 中的三元组调用本入口。\"}"
+    },
+    {
+      "name": "A.evidence docId → evidence_metadata_only",
+      "ok": true,
+      "fact": "relPath=docs/engineering/evidence/PF-MODEL-01-2026-12-03.json"
+    },
+    {
+      "name": "A.traversal doc_id → JSON-RPC -32602",
+      "ok": true,
+      "fact": "{\"code\":-32602,\"message\":\"参数 doc_id 必须是已索引的 docId（doc-<10hex>），收到 ../../etc/passwd\"}"
+    },
+    {
+      "name": "A.parameter superset → JSON-RPC -32602",
+      "ok": true,
+      "fact": "{\"code\":-32602,\"message\":\"参数 extra_param 不被 flow_document_body 接受（只接受 root/doc_id/revision/locator/snapshot_id/project_id/batch）\"}"
+    },
+    {
+      "name": "A.unknown snapshot_id → snapshotStale=true, keys retained",
+      "ok": true,
+      "fact": "current=3b3a9764ffe5519b"
+    },
+    {
+      "name": "A.tampered locator → locator_mismatch",
+      "ok": true,
+      "fact": "{\"code\":\"locator_mismatch\",\"message\":\"--locator 与索引 locator 不一致（docs/DESIGN.md）\",\"hint\":\"只接受已索引的 (docId, revision, locator) 三元组\"}"
+    },
+    {
+      "name": "A.no root (env empty) → input refusal, never cwd",
+      "ok": true,
+      "fact": "{\"code\":\"input\",\"message\":\"缺少授权根：project-status 详情只接受 --root 或 FLOW_PROJECT_STATUS_ROOTS，绝不默认 cwd\"}"
+    },
+    {
+      "name": "A.envelope field sets == D2 detailHappy (retained/document/source/activeContent)",
+      "ok": true,
+      "fact": "schema=observatory-detail.v1"
+    },
+    {
+      "name": "A.D2 negative codes reproduced (not_indexed/evidence_metadata_only/-32602)",
+      "ok": true,
+      "fact": "[\"not_indexed\",\"evidence_metadata_only\",-32602]"
+    },
+    {
+      "name": "A.toolNames == D2 toolNames (20)",
+      "ok": true,
+      "fact": "d2count=20"
+    },
+    {
+      "name": "A.session clean exit, no stderr stack",
+      "ok": true,
+      "fact": "exit=0 stderr="
+    },
+    {
+      "name": "B.lazy: startup+list+version+status never spawn adapter",
+      "ok": true,
+      "fact": "markerBytes=0"
+    },
+    {
+      "name": "B.lazy: first detail call spawns adapter exactly once",
+      "ok": true,
+      "fact": "spawns=1"
+    },
+    {
+      "name": "B.lazy: later other tools add no spawns",
+      "ok": true,
+      "fact": ""
+    },
+    {
+      "name": "C.broken adapter → adapter_unavailable, local isError, no stack",
+      "ok": true,
+      "fact": "{\"code\":\"adapter_unavailable\",\"message\":\"node:internal/modules/cjs/loader:1459\"}"
+    },
+    {
+      "name": "C.same session keeps serving after adapter failure",
+      "ok": true,
+      "fact": ""
+    },
+    {
+      "name": "C.session clean exit",
+      "ok": true,
+      "fact": "exit=0"
+    }
+  ]
+}

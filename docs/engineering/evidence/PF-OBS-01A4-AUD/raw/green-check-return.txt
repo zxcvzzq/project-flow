@@ -1,0 +1,5 @@
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-OBS-01A4-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-OBS-01A4-AUD.md","line":22}]}
+exit=0
+# 复跑（green-check-return.txt 已落盘后，同参数；以此为准）
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-OBS-01A4-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-OBS-01A4-AUD.md","line":22}]}
+exit=0

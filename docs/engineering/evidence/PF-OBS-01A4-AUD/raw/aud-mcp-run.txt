@@ -1,0 +1,34 @@
+PASS A.initialize serverInfo 0.3.0 / protocol 2025-06-18 :: {"name":"project-flow","version":"0.3.0"}
+PASS A.tools/list 20 tools incl flow_document_body readOnly :: count=20
+PASS A.flow_version works :: {"schemaVersion":1,"name":"project-flow","version":"0.1.0"}
+PASS A.project-status schema/snapshot :: snapshotId=3b3a9764ffe5519b projects=1
+PASS A.DESIGN.md indexed with evidence revision :: docId=doc-8ba069c621 cat=architecture
+PASS A.limit=1 pages projects :: nextCursor=null
+PASS A.malformed cursor refused locally :: {"code":"input","message":"--cursor is malformed.","hint":"Pass the exact cursor string from a previous run; cursors are opaque."}
+PASS A.cross-snapshot cursor refused :: {"code":"input","message":"--cursor was issued for a different snapshot (0000000000000000 vs 3b3a9764ffe5519b); the inputs changed.","hint":"Rerun without --cursor to refresh against the current snaps
+PASS A.detail happy ok + retained echo + snapshotStale=false :: bodyBytes=151671
+PASS A.detail body sha == indexed revision (clean tree) :: rev=57fd19304e50e8887bb4057ba972bb377a12814324da04519df894d87d7f1096
+PASS A.detail renderHint inert :: {"htmlActiveElements":false,"externalLinks":0,"remoteImages":0,"renderHint":"inert"}
+PASS A.deep-equal MCP vs CLI (same snapshot) :: cliExit=0 snapshotEqual=true
+PASS A.oldrev located via git, sha matches request :: commit=6c27189b23ea9cc4979287a6f0a4af571376f92a
+PASS A.oldrev commit equals D2 record 6c27189b… :: d2contains=true
+PASS A.unindexed docId → not_indexed (local isError) :: {"code":"not_indexed","message":"docId 不在当前授权根的 project-status.v1 索引内","hint":"用 flow_project_status 的 documents[]/evidence[] 中的三元组调用本入口。"}
+PASS A.evidence docId → evidence_metadata_only :: relPath=docs/engineering/evidence/PF-MODEL-01-2026-12-03.json
+PASS A.traversal doc_id → JSON-RPC -32602 :: {"code":-32602,"message":"参数 doc_id 必须是已索引的 docId（doc-<10hex>），收到 ../../etc/passwd"}
+PASS A.parameter superset → JSON-RPC -32602 :: {"code":-32602,"message":"参数 extra_param 不被 flow_document_body 接受（只接受 root/doc_id/revision/locator/snapshot_id/project_id/batch）"}
+PASS A.unknown snapshot_id → snapshotStale=true, keys retained :: current=3b3a9764ffe5519b
+PASS A.tampered locator → locator_mismatch :: {"code":"locator_mismatch","message":"--locator 与索引 locator 不一致（docs/DESIGN.md）","hint":"只接受已索引的 (docId, revision, locator) 三元组"}
+PASS A.no root (env empty) → input refusal, never cwd :: {"code":"input","message":"缺少授权根：project-status 详情只接受 --root 或 FLOW_PROJECT_STATUS_ROOTS，绝不默认 cwd"}
+PASS A.envelope field sets == D2 detailHappy (retained/document/source/activeContent) :: schema=observatory-detail.v1
+PASS A.D2 negative codes reproduced (not_indexed/evidence_metadata_only/-32602) :: ["not_indexed","evidence_metadata_only",-32602]
+PASS A.toolNames == D2 toolNames (20) :: d2count=20
+PASS A.session clean exit, no stderr stack :: exit=0 stderr=
+PASS B.lazy: startup+list+version+status never spawn adapter :: markerBytes=0
+PASS B.lazy: first detail call spawns adapter exactly once :: spawns=1
+PASS B.lazy: later other tools add no spawns
+PASS C.broken adapter → adapter_unavailable, local isError, no stack :: {"code":"adapter_unavailable","message":"node:internal/modules/cjs/loader:1459"}
+PASS C.same session keeps serving after adapter failure
+PASS C.session clean exit :: exit=0
+
+SUMMARY: 31/31 pass
+exit=0

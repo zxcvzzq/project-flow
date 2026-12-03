@@ -1,0 +1,38 @@
+PASS F1.index ok :: snapshot=b87f3e3189647364
+PASS N3 evidence current indexed docId → evidence_metadata_only exit1 :: code=evidence_metadata_only
+PASS N4 sensitive current indexed docId → sensitive_path exit1 :: code=sensitive_path
+PASS N5 plans old revision locatable (D5 control) exit0 :: exit=0
+PASS N6 ghost revision → revision_unlocatable exit1 :: code=revision_unlocatable
+PASS N7 tampered docId formula → docid_mismatch exit1 :: code=docid_mismatch
+PASS N8 escaping locator path → not_indexed exit1 :: code=not_indexed
+PASS N10 unindexed docId (no rev/locator) → not_indexed exit1 :: code=not_indexed
+OBSERVED P-EV-CURRENT evidence CURRENT body via out-of-index (relPath,revision) :: exit=0 ok=true code=- bodyLeaked=true category=evidence
+OBSERVED P-EV-OLD evidence HISTORICAL body via out-of-index :: exit=0 ok=true code=- bodyLeaked=true category=evidence
+OBSERVED P-TOK-OLD sensitive-named HISTORICAL body via out-of-index :: exit=0 ok=true code=- bodyLeaked=true category=plans
+PASS N9a symlinked file+dir never indexed :: symlink-skipped=2
+PASS N9b out-of-root secret never appears in index
+PASS N9c normal doc still served; no secret in detail output :: exit=0
+PASS N9d tampered escaping locator on indexed doc → locator_mismatch :: code=locator_mismatch
+PASS N12a limit=1 returns page1 + nextCursor :: projects=1
+PASS N12b cursor continues to page2 (different project, same snapshot) :: p1=prj-f43cc29379 p2=prj-18ced363c8
+OBSERVED N12c out-of-range offset cursor (offset=99, 2 projects) :: exit=0 ok=true projects=0 error=-
+PASS N12d negative offset cursor refused exit2 :: exit=2 code=input
+PASS N12e cross-snapshot cursor refused exit2 :: exit=2
+PASS N12f limit=0 refused exit2 :: exit=2 code=usage
+PASS N11 CLI exit2 no-stack: no root (env cleared) :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: traversal doc :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: malformed doc :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: unknown flag :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: duplicate doc :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: bad revision :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: bad snapshot-id :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: root is a file :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: root missing :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: unknown subcommand :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: locator control char :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: empty locator :: exit=2 code=input
+PASS N11 CLI exit2 no-stack: missing doc :: exit=2 code=input
+PASS N13 oversized indexed doc → not_readable exit1 (no body) :: code=not_readable
+
+SUMMARY contract: 31/31 pass; probes observed: 4
+exit=0
