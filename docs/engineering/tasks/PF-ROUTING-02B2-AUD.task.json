@@ -1,0 +1,179 @@
+{
+  "id": "PF-ROUTING-02B2-AUD",
+  "title": "跨树事件账与通知 ACK · 独立审计",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-routing-02b2-aud",
+    "head": "012b28f"
+  },
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-ROUTING-02B2"
+  ],
+  "dispatch_profile": "auditor-strong",
+  "objective": "独立复验 PF-ROUTING-02B2 的冻结 D1/D2，重做 M1–M5 并给出分级发现及裁决建议。实现可独验的本地持久化和通知发送端，用隔离目录、独立接收进程验 ACK。",
+  "non_goals": [
+    "不调度生产 job、不改 DSH 宿主，不以测试接收进程代表 DSH。"
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-ROUTING-02B2-AUD.md",
+    "docs/engineering/evidence/PF-ROUTING-02B2-AUD/**",
+    "docs/engineering/experience/GEN-PF-ROUTING-02B2-AUD.md"
+  ],
+  "forbidden_paths": [
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    ".env*",
+    ".local/**",
+    "gate.json",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "tests/fixtures/scorecard/**",
+    "dsh-plugin/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "src/**",
+    "tests/**",
+    "plugin/**",
+    "skills/**"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/56-PF下一阶段并行施工计划.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/contract.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/events.json"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/expected.json"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-ROUTING-02B0-FIX-2026-12-04.md"
+    },
+    {
+      "path": "src/core/delivery.ts"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-ROUTING-02B2.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02B2.md"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "M1",
+      "statement": "独立取证并验证：落实 FIX 后 projectKey、eventId/txId/stateVersion；同仓两树归同分区，两项目隔离，同一预期版本并发写只成功一次。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B2-AUD/M1.md"
+    },
+    {
+      "id": "M2",
+      "statement": "独立取证并验证：真实临时文件系统验证终态与待投递同事务、写失败/截断/崩溃可恢复；由事件重建结果与顺序一致。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B2-AUD/M2.md"
+    },
+    {
+      "id": "M3",
+      "statement": "独立取证并验证：断线、重连、同 ID 重投与重复 ACK 只产生一次有效终态；ACK 不推进 run 版本，不重跑 job。保存发送/收到/ACK 时间和 ID。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B2-AUD/M3.md"
+    },
+    {
+      "id": "M4",
+      "statement": "独立取证并验证：逐字段对照冻结 12 场景涉及的通知与计数，并由两个独立进程复现竞争/重启；实际用户台账前后零写入。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B2-AUD/M4.md"
+    },
+    {
+      "id": "M5",
+      "statement": "在 builder D2 快照上以对应 setup SHA 独立复跑 check-return、定向与 npm run check，对照 D1/D2 实际清单和冻结合约 blob；用另造反例留原始输出、未验证项、P0–P3 及建议裁决。审计自身封包另用 AUD setup 校验。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B2-AUD/M5.md"
+    }
+  ],
+  "red_lines": [
+    "依赖：PF-ROUTING-02B2。使用冻结输入及独立临时实例。",
+    "lead 从已验收件的 D2 建独立树，绑定 D1/D2、builder setup 与本包 repo.head=D2，重新生成 brief 后提交 AUD setup；原始回执/证据由 PF 捕获，lead 原样封包 R，不得改写审计判断。",
+    "实施和审计分别使用 builder-strong 与 auditor-strong。审计首选 cc-qwen4-max-ro，替补 grok-47-ro；实际模型和会话必须与所有施工 attempt 不同。",
+    "隔离本地开发、自测与独审无需新增负责人授权；正式 gate、超出已授权宿主范围的安装/改动与真实环境须另批。",
+    "禁止访问 8787/8812、云端、生产、供应商或真实凭据；测试使用临时授权根、临时 FLOW_HOME 与假执行器；不 push，不修改操作者配置、真实台账或冻结契约。",
+    "回滚点：冻结新写入并保留未 ACK 队列与原账；不清除证据。",
+    "问题只记「需要决定」的 needs/blocking/question/options/recommendation/consequence，由 lead 原样上升。"
+  ],
+  "estimate": {
+    "minutes": 30,
+    "extensionMinutes": 10,
+    "confidence": "medium",
+    "basis": "独立复跑四项行为、负例及固定基线交付链。",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude-ro",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-ROUTING-02B2-AUD.md"
+    ],
+    "note": "独立审计结论由 lead 封包。"
+  },
+  "experience": {
+    "note": "按 auditor/复核 三源检索；见候选及排除记录。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "kit/06-通用经验；复核",
+        "rule": "独立重开输入，不依赖成功摘要。",
+        "why": "固定版本独立复算。",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入和版本",
+      "预期",
+      "实际",
+      "命令/退出码",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现",
+      "独立反例",
+      "发现分级与建议"
+    ]
+  }
+}

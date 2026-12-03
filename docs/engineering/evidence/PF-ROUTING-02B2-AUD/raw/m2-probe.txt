@@ -1,0 +1,14 @@
+PASS terminal + pending delivery: one txId, one CAS 0->1, outbox pending (I8)
+PASS re-commit of a committed tx is an idempotent no-op (bytes identical)
+PASS CAS mismatch: cas_conflict, events/outbox/projection byte-identical
+PASS crash@prepared: recover rolls back, no terminal / no outbox survives
+PASS crash@rows: appended batch fully rolled back (no half tx survives)
+PASS crash@committed: recover completes rows + rebuilds outbox by txId (I8 pair restored)
+PASS truncation: append refused (pending_recovery), torn line dropped, rebuild deepEqual pre-crash
+PASS rebuild from shuffled stored events: state/version/attempts/terminal/notifications identical
+PASS orphan outbox without committed pair is removed (never delivers a phantom)
+PASS corrupt middle line: corrupt_journal refusal, file untouched (negative case)
+PASS second terminal notification refused by I4 gate even at the CURRENT version
+PASS invalid event input: structured JournalError, zero partial writes
+M2-PROBE-OK checks=12
+m2-exit=0

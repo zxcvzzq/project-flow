@@ -1,0 +1,25 @@
+ℹ tests 719
+ℹ pass 719
+ℹ fail 0
+ℹ duration_ms 290300.502334
+npm-check-exit=0
+✔ DOC-IMPACT parsing: update-only and note-only are both valid; at least one is required (0.290417ms)
+✔ DOC-IMPACT validation: empty object/empty array/bad types/blank items are each named (0.879209ms)
+✔ DOC-IMPACT validation: absolute paths and .. segments are rejected (0.485083ms)
+✔ DOC-IMPACT parsing is deterministic: same input twice is byte-identical (0.133542ms)
+✔ F1 one flat task.json: brief and check-return both succeed and every field takes effect (3054.354917ms)
+✔ F2 legacy nested task.json: both commands work and stderr carries migration warnings (4140.311209ms)
+✔ F3 top-level vs nested conflicts: top level wins and stderr reports the conflict (3753.15375ms)
+✔ F4 type errors: both commands exit 2, name the field, and print no stack (4199.221459ms)
+✔ F5 --json: migration warnings go to stderr only and stdout stays pure JSON (1504.808166ms)
+✔ F6 help text: documents the flat top-level model and legacy nesting migration (1751.582208ms)
+✔ F7 doc_impact in one task.json: brief rendering and check-return DOC-01 share the same parse (7014.199667ms)
+ℹ tests 719
+ℹ suites 0
+ℹ pass 719
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 290300.502334
+npm-check-exit=0
