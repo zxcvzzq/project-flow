@@ -38,6 +38,9 @@ export interface AgentRunEntry {
   signal: string;
   durationMs: number;
   receiptPath: string;
+  delivered?: boolean;
+  ok?: boolean;
+  deliveryFailure?: string;
 }
 
 export interface AgentRunParseResult {
@@ -130,6 +133,9 @@ function projectAgentRunEntry(
     signal,
     durationMs,
     receiptPath,
+    ...(typeof value.delivered === 'boolean' ? { delivered: value.delivered } : {}),
+    ...(typeof value.ok === 'boolean' ? { ok: value.ok } : {}),
+    ...(isNonEmptyString(value.deliveryFailure) ? { deliveryFailure: value.deliveryFailure } : {}),
   };
   return projected;
 }

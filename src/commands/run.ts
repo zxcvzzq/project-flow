@@ -11,7 +11,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { AGENT_RUN_LOG_RELATIVE, AgentRunsInputError, readAgentRunRecords } from '../core/agent-runs.ts';
 import type { AgentRunEntry } from '../core/agent-runs.ts';
@@ -31,6 +31,11 @@ import {
   resolveRoleProfile,
 } from '../core/models.ts';
 import type { FailureKind, ModelsConfig } from '../core/models.ts';
+import { parseTaskPackageJson, TaskPackageError } from '../core/task-package.ts';
+import type { TaskPackageDelivery, TaskPackageEstimate } from '../core/task-package.ts';
+import { resolveGitSha, validateAttemptReceipt, validateEscalationTemplate, verifyDeliveryCommit } from '../core/delivery.ts';
+import type { DeliveryFailure } from '../core/delivery.ts';
+import { checkReturn } from './check-return.ts';
 
 export const QUOTA_LOG_RELATIVE = join('docs', 'engineering', 'evidence', 'quota.jsonl');
 export { AGENT_RUN_LOG_RELATIVE } from '../core/agent-runs.ts';
@@ -94,6 +99,10 @@ interface ModelSelection {
 
 export interface RunResult {
   ok: boolean;
+  /** The attempt produced every contracted delivery artifact; separate from process success. */
+  delivered: boolean;
+  /** Terminal delivery failure name; absent for a successful delivery. */
+  deliveryFailure?: DeliveryFailure;
   runId: string;
   taskId: string;
   role: string;
@@ -109,6 +118,18 @@ export interface RunResult {
   /** True when every candidate failed; an auth problem also stops here. */
   exhausted: boolean;
   authBlocked: boolean;
+  estimate: TaskPackageEstimate;
+  delivery: TaskPackageDelivery;
+  baseSha?: string;
+  frozenPrimary?: string;
+  frozenFallback: string[];
+  checkReturn?: {
+    command: string[];
+    exitCode: number;
+    errors: number;
+    warnings: string[];
+    reportReference?: string;
+  };
 }
 
 function resolveFrom(cwd: string, filePath: string): string {
@@ -248,6 +269,10 @@ export function runTask(options: RunOptions): RunResult {
   let role: string;
   let reviewer: string | undefined;
   let receiptPath: string;
+  let estimate: TaskPackageEstimate;
+  let delivery: TaskPackageDelivery;
+  let parsedTaskAllowed: string[] = [];
+  let parsedTaskForbidden: string[] = [];
   try {
     const dispatch = buildDispatchPrompt({
       taskPath: options.taskPath,
@@ -260,9 +285,24 @@ export function runTask(options: RunOptions): RunResult {
     role = dispatch.role;
     reviewer = dispatch.reviewer;
     receiptPath = dispatch.receiptPath;
+    const taskAbsolute = isAbsolute(options.taskPath)
+      ? options.taskPath
+      : resolve(options.cwd, options.taskPath);
+    const taskText = readFileSync(taskAbsolute, 'utf8');
+    const parsed = parseTaskPackageJson(taskText);
+    estimate = parsed.task.estimate ?? {
+      minutes: 30, extensionMinutes: 15, confidence: 'medium', basis: 'default estimate',
+      source: 'default', fallback: [], calls: null, tokens: null,
+    };
+    delivery = parsed.task.delivery ?? { requireCommit: false, checkReturn: false, base: 'HEAD' };
+    parsedTaskAllowed = parsed.task.allowedPaths ?? [];
+    parsedTaskForbidden = parsed.task.forbiddenPaths ?? [];
   } catch (error) {
     if (error instanceof DispatchInputError) {
       throw new RunInputError(error.message, error.hint, error.path);
+    }
+    if (error instanceof TaskPackageError) {
+      throw new RunInputError(error.message, 'Fix the task package fields and retry.', options.taskPath);
     }
     throw error;
   }
@@ -291,10 +331,80 @@ export function runTask(options: RunOptions): RunResult {
     throw error;
   }
 
+  const frozenFallback: string[] = [...estimate.fallback];
+  let frozenPrimary: string | undefined;
+  if (estimate.primary !== undefined) {
+    const matches = Object.keys(config.models).filter((alias) => alias === estimate.primary);
+    if (matches.length !== 1) {
+      throw new RunInputError(
+        `Task package field estimate.primary "${estimate.primary}" is unknown or ambiguous.`,
+        'Set estimate.primary to exactly one configured model alias.',
+      );
+    }
+    frozenPrimary = matches[0];
+  } else if (estimate.agent !== undefined || estimate.model !== undefined || estimate.effort !== undefined) {
+    const matches = Object.keys(config.models).filter((alias) => {
+      const identity = modelIdentity(config, alias);
+      return (
+        (estimate.agent === undefined || identity.agent === estimate.agent) &&
+        (estimate.model === undefined || identity.modelName === estimate.model) &&
+        (estimate.effort === undefined || (estimate.effort === null ? identity.reasoning === null : identity.reasoning === estimate.effort))
+      );
+    });
+    if (matches.length !== 1) {
+      throw new RunInputError(
+        'The estimate agent/model/effort assignment does not resolve uniquely.',
+        'Use estimate.primary or narrow the configured triple to exactly one model.',
+      );
+    }
+    frozenPrimary = matches[0];
+  }
+  if (frozenPrimary !== undefined) {
+    const identity = modelIdentity(config, frozenPrimary);
+    const executor = config.models[frozenPrimary]!.executor;
+    if (role === 'auditor' || role === 'reviewer') {
+      const readOnly = (config.executors[executor] as { readOnly?: boolean } | undefined)?.readOnly;
+      if (readOnly !== true) {
+        throw new RunInputError(
+          `Assignment "${frozenPrimary}" is not read-only for role "${role}".`,
+          'Choose a read-only executor for an auditor/reviewer assignment.',
+        );
+      }
+    }
+    void identity;
+  }
+  for (const alias of estimate.fallback) {
+    if (!Object.hasOwn(config.models, alias)) {
+      throw new RunInputError(
+        `Task package field estimate.fallback contains unknown alias "${alias}".`,
+        'Use only configured model aliases in estimate.fallback.',
+      );
+    }
+  }
+  if (frozenPrimary !== undefined) {
+    candidates = [
+      frozenPrimary,
+      ...estimate.fallback.filter((alias) => alias !== frozenPrimary),
+    ];
+  }
+
+  let baseSha: string | undefined;
+  if (delivery.requireCommit) {
+    baseSha = resolveGitSha(dir, delivery.base);
+    if (baseSha === undefined) {
+      throw new RunInputError(
+        `Cannot resolve delivery.base "${delivery.base}" to a commit.`,
+        'Use an existing git ref or commit SHA in delivery.base.',
+      );
+    }
+  }
+
   const selection = config.profiles[profile]?.adaptive === true
     ? adaptiveSelection(dir, config, candidates, { profile, role, taskId })
     : undefined;
-  if (selection !== undefined) candidates = selection.candidates.map(({ model }) => model);
+  if (selection !== undefined && frozenPrimary === undefined) {
+    candidates = selection.candidates.map(({ model }) => model);
+  }
 
   const runId = options.dryRun ? createRunId() : randomUUID();
   const baseEntry = {
@@ -311,6 +421,9 @@ export function runTask(options: RunOptions): RunResult {
   const attempts: RunAttempt[] = [];
   let successModel: string | undefined;
   let authBlocked = false;
+  let delivered = false;
+  let deliveryFailure: DeliveryFailure | undefined;
+  let terminalCheckReturn: RunResult['checkReturn'];
 
   for (let index = 0; index < limit; index += 1) {
     const modelId = candidates[index] as string;
@@ -328,6 +441,15 @@ export function runTask(options: RunOptions): RunResult {
     }
     const identity = modelIdentity(config, modelId);
     const executor = rendered.executor;
+    const receiptAbsolute = resolve(dir, receiptPath);
+    let beforeReceiptText: string | undefined;
+    if (!options.dryRun) {
+      try {
+        beforeReceiptText = readFileSync(receiptAbsolute, 'utf8');
+      } catch {
+        beforeReceiptText = undefined;
+      }
+    }
 
     if (options.dryRun) {
       attempts.push({
@@ -363,14 +485,128 @@ export function runTask(options: RunOptions): RunResult {
 
     let failure: RunAttempt['failure'] = exitCode === 0 ? 'none' : classifyFailure(combined, config.retry);
     let signal = failure === 'none' ? '' : firstMatchingLine(combined, config.retry, failure);
-    if (failure === 'none' && rendered.receiptVia === 'stdout') {
-      const receiptAbsolute = resolve(dir, receiptPath);
-      try {
-        mkdirSync(dirname(receiptAbsolute), { recursive: true });
-        writeFileSync(receiptAbsolute, capturedReceiptText(result.stdout ?? ''), 'utf8');
-      } catch (error) {
-        failure = 'other';
-        signal = `could not write receipt: ${error instanceof Error ? error.message : String(error)}`;
+    if (exitCode === 0 && failure === 'none') {
+      let receiptText: string;
+      if (rendered.receiptVia === 'stdout') {
+        receiptText = capturedReceiptText(result.stdout ?? '');
+        try {
+          mkdirSync(dirname(receiptAbsolute), { recursive: true });
+          const tempPath = `${receiptAbsolute}.${process.pid}.${randomUUID()}.tmp`;
+          writeFileSync(tempPath, receiptText, 'utf8');
+          renameSync(tempPath, receiptAbsolute);
+        } catch (error) {
+          failure = 'other';
+          signal = `could not write receipt: ${error instanceof Error ? error.message : String(error)}`;
+          deliveryFailure = 'missing_receipt';
+        }
+      } else {
+        try {
+          receiptText = readFileSync(receiptAbsolute, 'utf8');
+        } catch {
+          receiptText = '';
+        }
+      }
+      if (failure === 'none') {
+        const receiptCheck = validateAttemptReceipt({
+          repo: dir,
+          receiptAbsolute,
+          taskId,
+          beforeText: beforeReceiptText,
+          text: receiptText,
+          afterLaunchText: receiptText,
+          newContract: estimate.source === 'package' || delivery.requireCommit || delivery.checkReturn,
+        });
+        if (!receiptCheck.ok) {
+          if (estimate.source === 'default' && !delivery.requireCommit && !delivery.checkReturn) {
+            // Legacy packages keep process-only compatibility unless the contract explicitly adds delivery checks.
+            delivered = true;
+            successModel = modelId;
+          } else {
+            failure = 'other';
+            signal = receiptCheck.message;
+            deliveryFailure = receiptCheck.failure;
+          }
+        } else if (delivery.requireCommit) {
+          if (baseSha === undefined) {
+            deliveryFailure = 'missing_commit';
+            failure = 'other';
+            signal = 'Delivery base could not be resolved.';
+          } else {
+            let committedText = receiptText;
+            try {
+              committedText = readFileSync(receiptAbsolute, 'utf8');
+            } catch {
+              committedText = '';
+            }
+            const commitCheck = verifyDeliveryCommit({
+              repo: dir,
+              baseSha,
+              receiptPath,
+              receiptAbsolute,
+              receiptText: committedText,
+              allowedPaths: parsedTaskAllowed,
+              forbiddenPaths: parsedTaskForbidden,
+            });
+            if (!commitCheck.ok) {
+              failure = 'other';
+              signal = commitCheck.message;
+              deliveryFailure = commitCheck.failure;
+            }
+          }
+        }
+        if (failure === 'none' && (estimate.source === 'package' || delivery.requireCommit || delivery.checkReturn)) {
+          try {
+            let receiptTextForEscalation = '';
+            try { receiptTextForEscalation = readFileSync(receiptAbsolute, 'utf8'); } catch {}
+            const escalation = validateEscalationTemplate(receiptTextForEscalation);
+            if (!escalation.ok) {
+              failure = 'other';
+              signal = escalation.message;
+              deliveryFailure = 'invalid_receipt';
+            }
+          } catch {
+            failure = 'other';
+            signal = 'Could not validate the receipt escalation template.';
+            deliveryFailure = 'invalid_receipt';
+          }
+        }
+        if (failure === 'none' && delivery.checkReturn) {
+          if (baseSha === undefined) {
+            failure = 'other';
+            deliveryFailure = 'infrastructure_failed';
+            signal = 'Could not resolve the check-return base.';
+          } else {
+            const taskAbsolute = isAbsolute(options.taskPath) ? options.taskPath : resolve(dir, options.taskPath);
+            try {
+              const checked = checkReturn({
+                taskPath: taskAbsolute,
+                receiptPath: receiptAbsolute,
+                repo: dir,
+                base: baseSha,
+              });
+              terminalCheckReturn = {
+                command: [process.execPath, 'src/cli.ts', 'check-return', `--task=${taskAbsolute}`, `--receipt=${receiptAbsolute}`, `--repo=${dir}`, `--base=${baseSha}`, '--json'],
+                exitCode: checked.data.ok ? 0 : 1,
+                errors: checked.data.summary.errors,
+                warnings: checked.warnings,
+                reportReference: `${receiptPath}#check-return`,
+              };
+              if (!checked.data.ok) {
+                failure = 'other';
+                deliveryFailure = 'verification_failed';
+                signal = 'check-return reported content errors.';
+              }
+            } catch (error) {
+              failure = 'other';
+              deliveryFailure = 'infrastructure_failed';
+              signal = error instanceof Error ? error.message : 'check-return is unavailable.';
+            }
+          }
+        }
+        if (failure === 'none') {
+          delivered = true;
+          successModel = modelId;
+        }
       }
     }
     const outcome = { exitCode, failure, signal, durationMs };
@@ -381,14 +617,16 @@ export function runTask(options: RunOptions): RunResult {
     const recorded = appendAgentRun(dir, {
       ...entry,
       attempt: index + 1,
+      delivered,
+      ok: delivered,
+      ...(deliveryFailure !== undefined ? { deliveryFailure } : {}),
       agent: identity.agent,
       modelName: identity.modelName,
       ...(identity.reasoning !== null ? { effort: identity.reasoning } : {}),
     });
     if (!recorded) selection?.warnings.push(`could not record attempt ${index + 1} in the agent run log.`);
 
-    if (failure === 'none') {
-      successModel = modelId;
+    if (failure === 'none' && delivered) {
       break;
     }
     if (failure === 'auth') {
@@ -399,7 +637,11 @@ export function runTask(options: RunOptions): RunResult {
   }
 
   return {
-    ok: successModel !== undefined && (options.dryRun || attempts.some((a) => a.failure === 'none' && !a.dryRun)),
+    ok: options.dryRun
+      ? successModel !== undefined
+      : delivered,
+    delivered,
+    ...(deliveryFailure !== undefined ? { deliveryFailure } : {}),
     runId,
     taskId,
     role,
@@ -411,6 +653,12 @@ export function runTask(options: RunOptions): RunResult {
     attempts,
     exhausted: !authBlocked && successModel === undefined,
     authBlocked,
+    estimate,
+    delivery,
+    ...(baseSha !== undefined ? { baseSha } : {}),
+    ...(frozenPrimary !== undefined ? { frozenPrimary } : {}),
+    frozenFallback,
+    ...(terminalCheckReturn !== undefined ? { checkReturn: terminalCheckReturn } : {}),
   };
 }
 

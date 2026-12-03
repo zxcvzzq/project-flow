@@ -59,6 +59,12 @@ node src/cli.ts dispatch --task=<task package.json> [--role-card=<role card.md>]
 # --dry-run shows dispatch order, scores, weighted first-choice shares, and commands without running them.
 node src/cli.ts run --task=<task package.json> [--profile=<model group>] [--models=<file>] [--dir=<dir>] [--dry-run] [--json]
 
+Task packages may declare `estimate` (minutes/basis/confidence/fallback identities) and `delivery`
+(`requireCommit`, `checkReturn`, `base`). `run --dry-run --json` shows the effective estimate, frozen
+candidate chain and resolved base; a real run reports `delivered` separately from process `ok`.
+Exit 0 is not delivery success without an attempt-owned valid receipt; new delivery contracts also
+require commit/check-return evidence as configured. Legacy packages remain readable.
+
 # Read-only query of the dispatch ledger: who executed, who reviewed, whether it was the same model
 # (default reverse chronological, 20; filter with --task/--role)
 # A missing ledger is an empty result with exit 0; bad lines count as invalid and warn without blocking.

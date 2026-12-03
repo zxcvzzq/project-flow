@@ -498,6 +498,44 @@ export function checkDocImpact(context: CheckContext): Finding[] {
     );
 }
 
+/** Routing/legacy contract escalation template: only required when estimate or delivery is present. */
+export function checkEscalationTemplate(context: CheckContext): Finding[] {
+  const contractPresent = context.task.estimate?.source === 'package' || context.task.delivery?.requireCommit || context.task.delivery?.checkReturn;
+  if (!contractPresent) return [];
+  const section = findReceiptSection(context.receipt, '需要决定');
+  if (section === undefined) {
+    return [error(context, 'CR-13', 'missing required section ## 需要决定', 'Add ## 需要决定; write 无 when there are no decisions')];
+  }
+  if (/^无(?:新增)?\s*$/.test(section.content.trim())) return [];
+  const fields = ['needs', 'blocking', 'question', 'options', 'recommendation', 'consequence'] as const;
+  const findings: Finding[] = [];
+  const entries = section.content
+    .split(/(?=^- needs:\s*[^\n]*)/m)
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0 && !/^无/.test(entry));
+  if (entries.length === 0) {
+    findings.push(error(context, 'CR-13', 'missing field needs in ## 需要决定', 'Add a six-field needs entry'));
+  }
+  for (const entry of entries) {
+    for (const field of fields) {
+      const match = new RegExp(`(?:^|\\n)- ${field}:\\s*([^\\n]*)`, 'm').exec(entry);
+      if (!match) {
+        findings.push(error(context, 'CR-13', `missing field ${field} in ## 需要决定`, `Add - ${field}: with a non-empty value`));
+        continue;
+      }
+      const value = (match[1] ?? '').trim();
+      if (value === '') findings.push(error(context, 'CR-13', `field ${field} is empty in ## 需要决定`, `Add a non-empty ${field} value`));
+      if (field === 'needs' && !['user', 'lead', 'astra'].includes(value)) {
+        findings.push(error(context, 'CR-13', 'needs must be user, lead or astra', 'Use needs: user, needs: lead or needs: astra'));
+      }
+      if (field === 'blocking' && !['true', 'false'].includes(value)) {
+        findings.push(error(context, 'CR-13', 'blocking must be true or false', 'Use blocking: true or blocking: false'));
+      }
+    }
+  }
+  return findings;
+}
+
 /** Runs in rule-id order; output is stable for diffs. */
 export function checkAll(context: CheckContext): Finding[] {
   return [
@@ -512,5 +550,6 @@ export function checkAll(context: CheckContext): Finding[] {
     ...checkDiscoverySection(context),
     ...checkActualDiff(context),
     ...checkDocImpact(context),
+    ...checkEscalationTemplate(context),
   ];
 }

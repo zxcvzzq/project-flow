@@ -25,6 +25,7 @@ Its path is fixed at `docs/engineering/tasks/交付-<task-id>.md`. It is both th
 - **`## 变更文件`**: one backticked repository-relative path per line, all inside `allowed_paths`. No directories, no absolute paths.
 - **`## 未验证`**: must exist. With substantive unverified items, `status` must not be `DONE` / `ACCEPTED` / `MERGED`.
 - **`## 经验系统交付检查`**: must exist and be non-empty; write `无新增` when there is nothing new; never leave it blank.
+- **Routing/delivery contract**: when the task package declares `estimate` or `delivery`, include `## 派单预算` and `## 需要决定` in the task book and the receipt's `## 需要决定` section. Each decision entry has needs/blocking/question/options/recommendation/consequence; `needs` is user/lead/astra and `blocking` is true/false.
 - Write `## 自决记录` when you made a trade-off, and `## 需要人工复核` when there is a human todo.
 
 ## 3. Self-check: run check-return before handing off

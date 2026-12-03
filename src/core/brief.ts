@@ -8,6 +8,7 @@
 
 import { TaskPackageError, parseTaskPackageJson } from './task-package.ts';
 import type { TaskPackageDocImpact, TaskPackageParseResult } from './task-package.ts';
+import type { TaskPackageEstimate, TaskPackageDelivery } from './task-package.ts';
 
 /** Experience budget: inject at most the first 3 candidates. */
 export const MAX_EXPERIENCE_CANDIDATES = 3;
@@ -93,6 +94,8 @@ export interface BriefTaskPackage {
   /** Task package `doc_impact`: produced by the shared parser, rendering never re-validates. */
   docImpact?: TaskPackageDocImpact;
   planVersion?: number;
+  estimate?: TaskPackageEstimate;
+  delivery?: TaskPackageDelivery;
 }
 
 export interface BriefParseResult {
@@ -324,6 +327,8 @@ export function parseBriefTaskPackage(text: string): BriefParseResult {
     role,
     objective,
     criteria: common.criteria,
+    estimate: common.estimate,
+    delivery: common.delivery,
   };
 
   if (common.title !== undefined) {
@@ -625,12 +630,62 @@ function renderVerificationPlan(): string {
   ].join('\n');
 }
 
+function renderEstimate(task: BriefTaskPackage): string {
+  const estimate = task.estimate ?? {
+    minutes: 30, extensionMinutes: 15, confidence: 'medium' as const, basis: 'default estimate',
+    source: 'default' as const, fallback: [], calls: null, tokens: null,
+  };
+  const delivery = task.delivery ?? { requireCommit: false, checkReturn: false, base: 'HEAD' };
+  const identities = [
+    `- Primary: ${estimate.primary ?? 'role/profile default'}`,
+    `- Fallback identities: ${estimate.fallback.length === 0 ? 'none' : estimate.fallback.join(', ')}`,
+  ];
+  return [
+    '## 派单预算',
+    '',
+    `- Effective minutes: ${estimate.minutes}`,
+    `- Extension minutes: ${estimate.extensionMinutes}`,
+    `- Source: ${estimate.source}`,
+    `- Confidence: ${estimate.confidence}`,
+    `- Basis: ${estimate.basis}`,
+    ...identities,
+    `- Agent / model / effort: ${estimate.agent ?? 'unknown'} / ${estimate.model ?? 'unknown'} / ${estimate.effort ?? 'null'}`,
+    `- Calls / tokens: ${estimate.calls ?? 'unknown'} / ${estimate.tokens ?? 'unknown'}`,
+    `- requireCommit: ${delivery.requireCommit}`,
+    `- checkReturn: ${delivery.checkReturn}`,
+    `- delivery.base: ${delivery.base}`,
+  ].join('\n');
+}
+
+function renderDecisionTemplate(): string {
+  return [
+    '## 需要决定',
+    '',
+    '- needs: lead',
+    '- blocking: true',
+    '- question: ',
+    '- options: ',
+    '- recommendation: ',
+    '- consequence: ',
+    '',
+    '待你决定（0 项）',
+  ].join('\n');
+}
+
 function renderDelivery(task: BriefTaskPackage): string {
+  const delivery = task.delivery ?? { requireCommit: false, checkReturn: false, base: 'HEAD' };
+  const commitLine = delivery.requireCommit
+    ? '- Hand off: stage and commit the implementation and delivery receipt; never push'
+    : '- Hand off: leave implementation and delivery receipt changes uncommitted';
+  const checkLine = delivery.checkReturn
+    ? '- Check return: run and require a passing check-return for the fixed base'
+    : '- Check return: not required by the delivery contract';
   return [
     '## Delivery',
     '',
     `- Receipt: docs/engineering/tasks/交付-${inline(task.id)}.md`,
-    '- Hand off to the reviewer; do not git add / commit / push',
+    commitLine,
+    checkLine,
     '- Report back: changed files, commands and exit codes, unverified items, deviations',
   ].join('\n');
 }
@@ -662,6 +717,8 @@ export function renderBrief(task: BriefTaskPackage, roleCard?: BriefRoleCard): s
     renderRedLines(task),
     renderOutputSchema(task),
     renderVerificationPlan(),
+    renderEstimate(task),
+    renderDecisionTemplate(),
     renderDelivery(task),
   );
   return `${parts.join('\n\n')}\n`;

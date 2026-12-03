@@ -27,6 +27,27 @@ export interface TaskPackageDocImpact {
   note?: string;
 }
 
+export interface TaskPackageEstimate {
+  minutes: number;
+  extensionMinutes: number;
+  confidence: 'low' | 'medium' | 'high';
+  basis: string;
+  source: 'package' | 'default';
+  primary?: string;
+  agent?: string;
+  model?: string;
+  effort?: string | null;
+  fallback: string[];
+  calls: number | null;
+  tokens: number | null;
+}
+
+export interface TaskPackageDelivery {
+  requireCommit: boolean;
+  checkReturn: boolean;
+  base: string;
+}
+
 export interface TaskPackageCommon {
   id: string;
   title?: string;
@@ -37,6 +58,8 @@ export interface TaskPackageCommon {
   readOnly?: boolean;
   reviewLevel?: string;
   docImpact?: TaskPackageDocImpact;
+  estimate?: TaskPackageEstimate;
+  delivery?: TaskPackageDelivery;
 }
 
 export interface TaskPackageParseResult {
@@ -179,6 +202,100 @@ function parseCriteria(value: unknown): TaskPackageCriterion[] {
   });
 }
 
+function positiveInteger(value: unknown, field: string): number {
+    if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
+      throw new TaskPackageError(`Task package field ${field} must be a positive integer.`);
+    }
+    return value;
+  }
+
+  /** Parse the routing estimate contract; absent means the legacy 30-minute default. */
+  export function parseTaskPackageEstimate(raw: JsonObject): TaskPackageEstimate {
+    if (!has(raw, 'estimate')) {
+      return {
+        minutes: 30,
+        extensionMinutes: 15,
+        confidence: 'medium',
+        basis: 'default estimate',
+        source: 'default',
+        fallback: [],
+        calls: null,
+        tokens: null,
+      };
+    }
+    const value = requireObject(raw.estimate, 'estimate');
+    const minutes = positiveInteger(value.minutes, 'estimate.minutes');
+    const basis = requireNonEmptyString(value.basis, 'estimate.basis');
+    const extensionMinutes = has(value, 'extensionMinutes')
+      ? positiveInteger(value.extensionMinutes, 'estimate.extensionMinutes')
+      : Math.ceil(minutes * 0.5);
+    let confidence: 'low' | 'medium' | 'high' = 'medium';
+    if (has(value, 'confidence')) {
+      if (value.confidence !== 'low' && value.confidence !== 'medium' && value.confidence !== 'high') {
+        throw new TaskPackageError('Task package field estimate.confidence must be low, medium or high.');
+      }
+      confidence = value.confidence;
+    }
+    let primary: string | undefined;
+    if (has(value, 'primary')) primary = requireNonEmptyString(value.primary, 'estimate.primary');
+    let agent: string | undefined;
+    if (has(value, 'agent')) agent = requireNonEmptyString(value.agent, 'estimate.agent');
+    let model: string | undefined;
+    if (has(value, 'model')) model = requireNonEmptyString(value.model, 'estimate.model');
+    let effort: string | null | undefined;
+    if (has(value, 'effort')) {
+      if (value.effort === null) effort = null;
+      else effort = requireNonEmptyString(value.effort, 'estimate.effort');
+    }
+    let fallback: string[] = [];
+    if (has(value, 'fallback')) {
+      fallback = requireStringArray(value.fallback, 'estimate.fallback');
+      if (fallback.length === 0) {
+        throw new TaskPackageError('Task package field estimate.fallback must contain at least one non-empty alias.');
+      }
+    }
+    let calls: number | null = null;
+    if (has(value, 'calls')) {
+      if (value.calls === null) calls = null;
+      else calls = positiveInteger(value.calls, 'estimate.calls');
+    }
+    let tokens: number | null = null;
+    if (has(value, 'tokens')) {
+      if (value.tokens === null) tokens = null;
+      else tokens = positiveInteger(value.tokens, 'estimate.tokens');
+    }
+    return {
+      minutes,
+      extensionMinutes,
+      confidence,
+      basis,
+      source: 'package',
+      ...(primary !== undefined ? { primary } : {}),
+      ...(agent !== undefined ? { agent } : {}),
+      ...(model !== undefined ? { model } : {}),
+      ...(effort !== undefined ? { effort } : {}),
+      fallback,
+      calls,
+      tokens,
+    };
+  }
+
+  /** Parse the terminal delivery contract; absent means both checks disabled and HEAD. */
+export function parseTaskPackageDelivery(raw: JsonObject): TaskPackageDelivery {
+    if (!has(raw, 'delivery')) return { requireCommit: false, checkReturn: false, base: 'HEAD' };
+    const value = requireObject(raw.delivery, 'delivery');
+    const requireCommit = has(value, 'requireCommit')
+      ? requireBoolean(value.requireCommit, 'delivery.requireCommit')
+      : false;
+    const checkReturn = has(value, 'checkReturn')
+      ? requireBoolean(value.checkReturn, 'delivery.checkReturn')
+      : false;
+    const base = has(value, 'base')
+      ? requireNonEmptyString(value.base, 'delivery.base')
+      : 'HEAD';
+    return { requireCommit, checkReturn, base };
+  }
+
 function migrationWarning(legacyField: string, flatField: string): string {
   return `Warning: task package uses legacy nested field ${legacyField}; normalized to top-level ${flatField}. Migrate the task package to the flat top-level model (see flow help for fields).`;
 }
@@ -233,7 +350,12 @@ export function parseTaskPackageJson(text: string): TaskPackageParseResult {
   const id = requireNonEmptyString(raw.id, 'id');
   const criteria = parseCriteria(raw.criteria);
 
-  const task: TaskPackageCommon = { id, criteria };
+  const task: TaskPackageCommon = {
+    id,
+    criteria,
+    estimate: parseTaskPackageEstimate(raw),
+    delivery: parseTaskPackageDelivery(raw),
+  };
 
   const title = optionalString(raw.title, 'title');
   if (title !== undefined) task.title = title;

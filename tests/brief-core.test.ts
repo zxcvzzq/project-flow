@@ -44,6 +44,8 @@ const FIXED_SECTIONS = [
   'Red lines',
   'Output schema',
   'Verification plan',
+  '派单预算',
+  '需要决定',
   'Delivery',
 ] as const;
 
