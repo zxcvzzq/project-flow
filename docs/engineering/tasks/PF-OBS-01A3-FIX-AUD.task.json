@@ -1,0 +1,164 @@
+{
+  "id": "PF-OBS-01A3-FIX-AUD",
+  "title": "PF 观测台 A3-FIX · 非 ASCII 脏文件解析独立复验",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-01A3-FIX"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a3-fix-aud",
+    "head": "8153702a0cd5552d5bb6573f0891dc745cb3a78f"
+  },
+  "objective": "独立复验 PF-OBS-01A3-FIX：只认 F1 收口（git status 非 ASCII 脏/未跟踪/rename），自建夹具重放旧缺陷与新修复；核对红→绿、质量门、交付边界与回执；F2/F3/F5/F6/F7 维持上一轮残余判断，不扩大修复范围。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/PF-OBS-01A3-FIX.task.json",
+      "section": "F1–F5 判据与允许路径"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A3-FIX.md",
+      "section": "全部自述、命令与未验证项"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-OBS-01A3-2026-12-04.md",
+      "section": "F1–F7 与窄修范围"
+    },
+    {
+      "path": "docs/engineering/plans/56-PF下一阶段并行施工计划.md",
+      "section": "A3-FIX 与 A4 依赖"
+    },
+    {
+      "path": "docs/engineering/plans/PF-OBS-01.md",
+      "section": "文档有效性与 freshness"
+    },
+    {
+      "path": "src/commands/project-status.ts",
+      "section": "probeWorktreeDocFacts 的 -z/quotepath 解析"
+    },
+    {
+      "path": "tests/project-status.test.ts",
+      "section": "FIX F1/F2 回归测试"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-OBS-01A3-FIX-AUD/**",
+    "docs/engineering/tasks/交付-PF-OBS-01A3-FIX-AUD.md",
+    "docs/engineering/experience/GEN-PF-OBS-01A3-FIX-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/DESIGN.md",
+    "README.md",
+    "plugin/**",
+    "skills/**",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "docs/engineering/tasks/PF-OBS-01A3-FIX.task.json",
+    "docs/engineering/tasks/PF-OBS-01A3-FIX-AUD.task.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "独立重放 F1：在不改 core.quotepath 的临时仓库中，构造非 ASCII 回执的 tracked-dirty 与未跟踪计划；修复版必须判 freshness=unknown 且原因含 uncommitted；干净提交的非 ASCII 回执保持 current；ASCII 对照不回退。",
+      "evidence": "A1.md + raw/"
+    },
+    {
+      "id": "A2",
+      "statement": "独立重放 F2：staged rename 的 -z 记录取目标路径，源路径不再投影；文件名含字面 ' -> ' 的未跟踪文档保留完整路径，不产生箭头后缀幻影；用 git 原始 NUL 输出证明字段顺序。",
+      "evidence": "A2.md + raw/"
+    },
+    {
+      "id": "A3",
+      "statement": "红→绿独立复核：在 637d7f1 的旧解析上重放同一非 ASCII 脏夹具得到 current 误判（红），在 D2 8153702 上得到 unknown（绿）；核对定向测试与全量 check 的实际 pass/fail/skip 数、typecheck 0、docs:check 0，不以 builder 日志代替运行。",
+      "evidence": "A3.md + raw/"
+    },
+    {
+      "id": "A4",
+      "statement": "交付边界与 check-return：D1 3d33f0e 仅含 allowed 的 src/commands/project-status.ts 与 tests/project-status.test.ts；D2 8153702 仅含 evidence/回执/GEN；agent-runs/quota 未被提交；以 f59aa1b 为 base 的 check-return exit 0/errors=0；无 push、未跑正式 gate。",
+      "evidence": "A4.md + raw/"
+    },
+    {
+      "id": "A5",
+      "statement": "回执真实性与残余：核对回执的 706 绿、红/绿命令、quotepath 演示与变更清单；确认 F2/F3/F5/F6/F7 仍为上一轮未修项；按 P0–P3 分级并给 ACCEPTED/CHANGES_REQUESTED/BLOCKED 建议，不替 lead 裁决。",
+      "evidence": "A5.md"
+    }
+  ],
+  "non_goals": [
+    "不修改产品/测试/文档；不实现 A4 或其它残余；不跑正式 gate；不 push；不访问真实凭据或云端。"
+  ],
+  "red_lines": [
+    "只读：写入仅限审计证据目录、回执、GEN；不得改 src/tests/任务包。",
+    "夹具与临时仓库放 /tmp，结束清理；不碰用户工作区与 dev 栈。",
+    "每条结论必须有命令、退出码与原始输出；不得只引 builder 回执。",
+    "发现缺陷只记录不修复；不替 lead 裁决。",
+    "commit 只含审计证据/回执/GEN，不 push。"
+  ],
+  "estimate": {
+    "minutes": 25,
+    "extensionMinutes": 10,
+    "confidence": "medium",
+    "basis": "只复验 F1 解析收口，含旧/新对照、定向与全量门、交付链。",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude-ro",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结论",
+      "逐条判据",
+      "独立反例",
+      "未验证",
+      "发现分级",
+      "建议"
+    ],
+    "max_words": 1400
+  },
+  "experience": {
+    "note": "项目库命中 L-001/L-002；重点独立重放 quotepath 与 rename。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project；跨入口一致性",
+        "rule": "同一输入跑多入口一致性测试",
+        "why": "CLI 与 JSON 同源",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-OBS-01A3-FIX-AUD.md"
+    ],
+    "note": "审计回执记录 F1 收口、残余与未验证项；不改产品文档。"
+  }
+}
