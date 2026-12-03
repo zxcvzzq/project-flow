@@ -1,0 +1,177 @@
+{
+  "fixture": "scorecard.v1 synthetic fixture (PF-OBS-02S)",
+  "synthetic": true,
+  "config": {
+    "asOf": "2026-12-04T00:00:00Z",
+    "windowFrom": "2026-11-04T00:00:00Z",
+    "windowTo": "2026-12-04T00:00:00Z",
+    "rankingMinN": 10,
+    "metricPolicyVersion": "scorecard-metrics.v1"
+  },
+  "project": {
+    "projectId": "proj-demo-alpha",
+    "name": "demo-alpha",
+    "worktrees": [
+      { "worktreeId": "wt-w1", "ref": "obs-s", "head": "0000000" },
+      { "worktreeId": "wt-w2", "ref": "main", "head": "0000000" }
+    ]
+  },
+  "declaredIdentities": [
+    { "role": "builder", "agent": "claude", "requestedModel": "synth-a", "effort": "high", "cardId": "MC-B1" },
+    { "role": "builder", "agent": "claude", "requestedModel": "synth-a", "effort": "medium", "cardId": "MC-B2" },
+    { "role": "builder", "agent": "claude", "requestedModel": "auto", "effort": "high", "cardId": "MC-B3" },
+    { "role": "builder", "agent": "codex", "requestedModel": "synth-c", "effort": "high", "cardId": "MC-B4" },
+    { "role": "auditor", "agent": "claude", "requestedModel": "synth-a", "effort": "high", "cardId": "MC-A1" },
+    { "role": "planner", "agent": "claude", "requestedModel": "synth-d", "effort": "high", "cardId": "MC-P1" },
+    { "role": "reviewer", "agent": "codex", "requestedModel": "synth-e", "effort": "high", "cardId": "MC-R1" }
+  ],
+  "batches": [
+    { "batchId": "OB-2S-ALPHA", "leadId": "L-1", "leadAttributionVerifiable": true },
+    { "batchId": "OB-2S-BETA", "leadId": "L-2", "leadAttributionVerifiable": true },
+    { "batchId": "OB-2S-GAMMA", "leadId": null, "leadAttributionVerifiable": false }
+  ],
+  "agentRuns": [
+    { "runId": "r-b01", "taskId": "T-B01", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-05T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1800000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b02", "taskId": "T-B02", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-06T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1980000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b03a1", "taskId": "T-B03", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-08T09:00:00Z", "exitCode": 1, "failure": "other", "durationMs": 600000, "delivered": false, "ok": false, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b03a2", "taskId": "T-B03", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 2, "at": "2026-11-08T12:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1500000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b04", "taskId": "T-B04", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-10T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 900000, "delivered": false, "ok": false, "deliveryFailure": "missing_receipt", "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b05", "taskId": "T-B05", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-11T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 2700000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA", "usage": { "tokensIn": 30000, "tokensOut": 10000, "tokensTotal": 40000, "cost": { "amount": 1.2, "currency": "USD", "kind": "actual" }, "priceCredential": true } },
+    { "runId": "r-b06", "taskId": "T-B06", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-12T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1200000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b07", "taskId": "T-B07", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-13T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1500000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA", "usage": { "tokensIn": 20000, "tokensOut": 5000, "tokensTotal": 25000, "cost": { "amount": 8.5, "currency": "CNY", "kind": "actual" }, "priceCredential": true } },
+    { "runId": "r-b08", "taskId": "T-B08", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-16T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1800000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b09", "taskId": "T-B09", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-17T09:00:00Z", "exitCode": null, "failure": null, "durationMs": null, "delivered": null, "ok": null, "status": "running", "managedJob": { "state": "running", "observedAt": "2026-11-17T10:00:00Z" }, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b10a1", "taskId": "T-B10", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-18T09:00:00Z", "exitCode": 137, "failure": "quota", "durationMs": 300000, "delivered": false, "ok": false, "reassignedTo": "MC-B2", "batchId": "OB-2S-BETA" },
+    { "runId": "r-b11a1", "taskId": "T-B11", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-19T09:00:00Z", "exitCode": 1, "failure": "other", "durationMs": 2400000, "delivered": false, "ok": false, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b11a2", "taskId": "T-B11", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 2, "at": "2026-11-19T14:00:00Z", "exitCode": 1, "failure": "other", "durationMs": 300000, "delivered": false, "ok": false, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b12", "taskId": "T-B12", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-20T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 2100000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b14", "taskId": "T-B14", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-04T00:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1500000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA", "usage": { "tokensIn": 9000, "tokensOut": 3000, "tokensTotal": 12000, "cost": { "amount": null, "currency": "USD", "kind": "unknown" }, "priceCredential": false } },
+    { "runId": "r-b16", "taskId": "T-B16", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-12-04T00:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1000000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-b00", "taskId": "T-B00", "role": "builder", "profile": "cc-synth-a-h", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-03T23:59:59Z", "exitCode": 0, "failure": "none", "durationMs": 1000000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+
+    { "runId": "r-b10a2", "taskId": "T-B10", "role": "builder", "profile": "cc-synth-a-m", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "medium", "attempt": 2, "at": "2026-11-18T14:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1800000, "delivered": true, "ok": true, "batchId": "OB-2S-BETA" },
+    { "runId": "r-c01", "taskId": "T-C01", "role": "builder", "profile": "cc-synth-a-m", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "medium", "attempt": 1, "at": "2026-11-19T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1200000, "delivered": true, "ok": true, "batchId": "OB-2S-BETA" },
+    { "runId": "r-c02", "taskId": "T-C02", "role": "builder", "profile": "cc-synth-a-m", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "medium", "attempt": 1, "at": "2026-11-19T10:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1200000, "delivered": true, "ok": true, "batchId": "OB-2S-BETA" },
+    { "runId": "r-c03", "taskId": "T-C03", "role": "builder", "profile": "cc-synth-a-m", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "medium", "attempt": 1, "at": "2026-11-20T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1200000, "delivered": true, "ok": true, "batchId": "OB-2S-BETA" },
+    { "runId": "r-c04", "taskId": "T-C04", "role": "builder", "profile": "cc-synth-a-m", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "medium", "attempt": 1, "at": "2026-11-20T10:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1200000, "delivered": true, "ok": true, "batchId": "OB-2S-BETA" },
+    { "runId": "r-c05", "taskId": "T-C05", "role": "builder", "profile": "cc-synth-a-m", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "medium", "attempt": 1, "at": "2026-11-21T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1200000, "delivered": true, "ok": true, "batchId": "OB-2S-BETA" },
+    { "runId": "r-c06", "taskId": "T-C06", "role": "builder", "profile": "cc-synth-a-m", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "medium", "attempt": 1, "at": "2026-11-21T10:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1200000, "delivered": true, "ok": true, "batchId": "OB-2S-BETA" },
+    { "runId": "r-c07", "taskId": "T-C07", "role": "builder", "profile": "cc-synth-a-m", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "medium", "attempt": 1, "at": "2026-11-22T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 4200000, "delivered": true, "ok": true, "batchId": "OB-2S-BETA" },
+    { "runId": "r-c08", "taskId": "T-C08", "role": "builder", "profile": "cc-synth-a-m", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "medium", "attempt": 1, "at": "2026-11-23T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 960000, "delivered": true, "ok": true, "batchId": "OB-2S-BETA" },
+
+    { "runId": "r-d01", "taskId": "T-D01", "role": "builder", "profile": "cc-auto-h", "model": "alias-auto", "modelName": "auto", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-21T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 1800000, "delivered": true, "ok": true, "batchId": "OB-2S-GAMMA" },
+
+    { "runId": "r-a-ta1", "taskId": "TA-1", "role": "auditor", "profile": "cc-synth-a-aud", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-07T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 900000, "delivered": true, "ok": true, "auditsTaskId": "T-B02", "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-a-ta2a1", "taskId": "TA-2", "role": "auditor", "profile": "cc-synth-a-aud", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-09T09:00:00Z", "exitCode": 1, "failure": "other", "durationMs": 300000, "delivered": false, "ok": false, "auditsTaskId": "T-B12", "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-a-ta2a2", "taskId": "TA-2", "role": "auditor", "profile": "cc-synth-a-aud", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 2, "at": "2026-11-09T12:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 900000, "delivered": true, "ok": true, "auditsTaskId": "T-B12", "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-a-ta3", "taskId": "TA-3", "role": "auditor", "profile": "cc-synth-a-aud", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-14T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 900000, "delivered": true, "ok": true, "auditsTaskId": "T-B07", "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-a-ta4", "taskId": "TA-4", "role": "auditor", "profile": "cc-synth-a-aud", "model": "alias-a", "modelName": "synth-a", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-24T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 900000, "delivered": true, "ok": true, "auditsTaskId": "T-C07", "batchId": "OB-2S-BETA" },
+
+    { "runId": "r-p01", "taskId": "T-P01", "role": "planner", "profile": "cc-synth-d-h", "model": "alias-d", "modelName": "synth-d", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-05T08:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 900000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-p02", "taskId": "T-P02", "role": "planner", "profile": "cc-synth-d-h", "model": "alias-d", "modelName": "synth-d", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-06T08:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 900000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-p03", "taskId": "T-P03", "role": "planner", "profile": "cc-synth-d-h", "model": "alias-d", "modelName": "synth-d", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-07T08:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 900000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-p04", "taskId": "T-P04", "role": "planner", "profile": "cc-synth-d-h", "model": "alias-d", "modelName": "synth-d", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-08T08:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 900000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+    { "runId": "r-p05", "taskId": "T-P05", "role": "planner", "profile": "cc-synth-d-h", "model": "alias-d", "modelName": "synth-d", "agent": "claude", "effort": "high", "attempt": 1, "at": "2026-11-09T08:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 900000, "delivered": true, "ok": true, "batchId": "OB-2S-ALPHA" },
+
+    { "runId": "r-r01", "taskId": "T-R01", "role": "reviewer", "profile": "cx-synth-e-h", "model": "alias-e", "modelName": "synth-e", "agent": "codex", "effort": "high", "attempt": 1, "at": "2026-11-25T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 600000, "delivered": true, "ok": true, "batchId": "OB-2S-GAMMA" },
+    { "runId": "r-r02", "taskId": "T-R02", "role": "reviewer", "profile": "cx-synth-e-h", "model": "alias-e", "modelName": "synth-e", "agent": "codex", "effort": "high", "attempt": 1, "at": "2026-11-26T09:00:00Z", "exitCode": 0, "failure": "none", "durationMs": 600000, "delivered": true, "ok": true, "batchId": "OB-2S-GAMMA" }
+  ],
+  "runObservations": [
+    { "obsId": "OBS-TO1", "runId": "r-b11a1", "attempt": 1, "type": "timeout", "verifiedBy": "managed_job_event", "at": "2026-11-19T10:00:00Z" },
+    { "obsId": "OBS-SRV-D01", "runId": "r-d01", "attempt": 1, "type": "served_model", "servedModel": "synth-b", "at": "2026-11-21T09:05:00Z" }
+  ],
+  "reworkEvents": [
+    { "eventId": "RW-B02-1", "taskId": "T-B02", "cardId": "MC-B1", "kind": "audit_sendback", "at": "2026-11-07T15:00:00Z", "linkedAdjudicationId": "ADJ-B02-1" },
+    { "eventId": "RW-B12-1", "taskId": "T-B12", "cardId": "MC-B1", "kind": "audit_sendback", "at": "2026-11-21T10:00:00Z", "linkedAdjudicationId": "ADJ-B12-1" },
+    { "eventId": "RW-B12-2", "taskId": "T-B12", "cardId": "MC-B1", "kind": "audit_sendback", "at": "2026-11-22T10:00:00Z", "linkedAdjudicationId": "ADJ-B12-2" },
+    { "eventId": "RW-B08-RES", "taskId": "T-B08", "cardId": "MC-B1", "kind": "manual_resume", "at": "2026-11-16T12:00:00Z" },
+    { "eventId": "RW-B10-Q", "taskId": "T-B10", "cardId": "MC-B1", "kind": "quota_substitute", "at": "2026-11-18T13:00:00Z" },
+    { "eventId": "RW-C07-1", "taskId": "T-C07", "cardId": "MC-B2", "kind": "audit_sendback", "at": "2026-11-23T10:00:00Z", "linkedAdjudicationId": "ADJ-C07-1" },
+    { "eventId": "RW-TA4-1", "taskId": "TA-4", "cardId": "MC-A1", "kind": "audit_sendback", "at": "2026-11-25T10:00:00Z", "linkedAdjudicationId": "ADJ-TA4-1" },
+    { "eventId": "RW-P03-1", "taskId": "T-P03", "cardId": "MC-P1", "kind": "audit_sendback", "at": "2026-11-08T10:00:00Z", "linkedAdjudicationId": "ADJ-P03-1" }
+  ],
+  "adjudications": [
+    { "adjudicationId": "ADJ-B01-1", "taskId": "T-B01", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-05T18:00:00Z", "byRole": "auditor", "sourceBlob": "blob-a01", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-B02-1", "taskId": "T-B02", "batchId": "OB-2S-ALPHA", "verdict": "CHANGES_REQUESTED", "firstVerdictOfTask": true, "at": "2026-11-07T15:00:00Z", "byRole": "auditor", "sourceBlob": "blob-a02", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-B02-2", "taskId": "T-B02", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": false, "at": "2026-11-09T18:00:00Z", "byRole": "auditor", "sourceBlob": "blob-a02b", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-B03-1", "taskId": "T-B03", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-09T09:00:00Z", "byRole": "auditor", "sourceBlob": "blob-a03", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-B07-1", "taskId": "T-B07", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-14T10:00:00Z", "byRole": "auditor", "sourceBlob": "blob-77aa", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-B07-1DUP", "taskId": "T-B07", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-14T11:00:00Z", "byRole": "auditor", "sourceBlob": "blob-77aa", "worktreeId": "wt-w2" },
+    { "adjudicationId": "ADJ-B08-1", "taskId": "T-B08", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-17T09:00:00Z", "byRole": "auditor", "sourceBlob": "blob-a08", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-B12-1", "taskId": "T-B12", "batchId": "OB-2S-ALPHA", "verdict": "CHANGES_REQUESTED", "firstVerdictOfTask": true, "at": "2026-11-21T10:00:00Z", "byRole": "auditor", "sourceBlob": "blob-a12a", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-B12-2", "taskId": "T-B12", "batchId": "OB-2S-ALPHA", "verdict": "CHANGES_REQUESTED", "firstVerdictOfTask": false, "at": "2026-11-22T10:00:00Z", "byRole": "auditor", "sourceBlob": "blob-a12b", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-B12-3", "taskId": "T-B12", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": false, "at": "2026-11-23T10:00:00Z", "byRole": "auditor", "sourceBlob": "blob-a12c", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-B14-1", "taskId": "T-B14", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-05T10:00:00Z", "byRole": "auditor", "sourceBlob": "blob-a14", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-B10-1", "taskId": "T-B10", "batchId": "OB-2S-BETA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-19T18:00:00Z", "byRole": "auditor", "sourceBlob": "blob-b10", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-C01-1", "taskId": "T-C01", "batchId": "OB-2S-BETA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-19T18:10:00Z", "byRole": "auditor", "sourceBlob": "blob-c01", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-C02-1", "taskId": "T-C02", "batchId": "OB-2S-BETA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-20T18:00:00Z", "byRole": "auditor", "sourceBlob": "blob-c02", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-C03-1", "taskId": "T-C03", "batchId": "OB-2S-BETA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-20T18:20:00Z", "byRole": "auditor", "sourceBlob": "blob-c03", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-C04-1", "taskId": "T-C04", "batchId": "OB-2S-BETA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-21T18:00:00Z", "byRole": "auditor", "sourceBlob": "blob-c04", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-C05-1", "taskId": "T-C05", "batchId": "OB-2S-BETA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-21T18:30:00Z", "byRole": "auditor", "sourceBlob": "blob-c05", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-C06-1", "taskId": "T-C06", "batchId": "OB-2S-BETA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-22T18:00:00Z", "byRole": "auditor", "sourceBlob": "blob-c06", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-C07-1", "taskId": "T-C07", "batchId": "OB-2S-BETA", "verdict": "CHANGES_REQUESTED", "firstVerdictOfTask": true, "at": "2026-11-23T10:00:00Z", "byRole": "auditor", "sourceBlob": "blob-c07", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-D01-1", "taskId": "T-D01", "batchId": "OB-2S-GAMMA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-22T09:00:00Z", "byRole": "lead", "sourceBlob": "blob-ad01", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-TA1-1", "taskId": "TA-1", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-08T09:00:00Z", "byRole": "lead", "sourceBlob": "blob-ta1", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-TA2-1", "taskId": "TA-2", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-10T09:00:00Z", "byRole": "lead", "sourceBlob": "blob-ta2", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-TA3-1", "taskId": "TA-3", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-15T09:00:00Z", "byRole": "lead", "sourceBlob": "blob-ta3", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-TA4-1", "taskId": "TA-4", "batchId": "OB-2S-BETA", "verdict": "CHANGES_REQUESTED", "firstVerdictOfTask": true, "at": "2026-11-25T10:00:00Z", "byRole": "lead", "sourceBlob": "blob-ta4", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-TA4-2", "taskId": "TA-4", "batchId": "OB-2S-BETA", "verdict": "ACCEPTED", "firstVerdictOfTask": false, "at": "2026-11-27T10:00:00Z", "byRole": "lead", "sourceBlob": "blob-ta4b", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-P01-1", "taskId": "T-P01", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-05T20:00:00Z", "byRole": "lead", "sourceBlob": "blob-p01", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-P02-1", "taskId": "T-P02", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-06T20:00:00Z", "byRole": "lead", "sourceBlob": "blob-p02", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-P03-1", "taskId": "T-P03", "batchId": "OB-2S-ALPHA", "verdict": "CHANGES_REQUESTED", "firstVerdictOfTask": true, "at": "2026-11-08T10:00:00Z", "byRole": "lead", "sourceBlob": "blob-p03", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-P03-2", "taskId": "T-P03", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": false, "at": "2026-11-09T10:00:00Z", "byRole": "lead", "sourceBlob": "blob-p03b", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-P04-1", "taskId": "T-P04", "batchId": "OB-2S-ALPHA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-08T20:00:00Z", "byRole": "lead", "sourceBlob": "blob-p04", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-R01-1", "taskId": "T-R01", "batchId": "OB-2S-GAMMA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-26T09:00:00Z", "byRole": "lead", "sourceBlob": "blob-r01", "worktreeId": "wt-w1" },
+    { "adjudicationId": "ADJ-R02-1", "taskId": "T-R02", "batchId": "OB-2S-GAMMA", "verdict": "ACCEPTED", "firstVerdictOfTask": true, "at": "2026-11-27T09:00:00Z", "byRole": "lead", "sourceBlob": "blob-r02", "worktreeId": "wt-w1" }
+  ],
+  "findings": [
+    { "findingId": "F-P0A", "taskId": "T-B02", "severity": "p0", "rootCauseId": "RC-P0A", "criterionId": "M2", "raisedByRunId": "r-a-ta1", "attributedCardId": "MC-B1", "againstCommit": "d100000", "status": "confirmed", "dedupKey": "d100000|RC-P0A|M2" },
+    { "findingId": "F-P1A", "taskId": "T-B02", "severity": "p1", "rootCauseId": "RC-P1A", "criterionId": "M2", "raisedByRunId": "r-a-ta1", "attributedCardId": "MC-B1", "againstCommit": "d100000", "status": "confirmed", "dedupKey": "d100000|RC-P1A|M2" },
+    { "findingId": "F-P1B", "taskId": "T-B12", "severity": "p1", "rootCauseId": "RC-P1B", "criterionId": "M2", "raisedByRunId": "r-a-ta2a2", "attributedCardId": "MC-B1", "againstCommit": "d120000", "status": "confirmed", "dedupKey": "d120000|RC-P1B|M2" },
+    { "findingId": "F-P2A", "taskId": "T-B12", "severity": "p2", "rootCauseId": "RC-P2A", "criterionId": "M3", "raisedByRunId": "r-a-ta2a2", "attributedCardId": "MC-B1", "againstCommit": "d120000", "status": "confirmed", "dedupKey": "d120000|RC-P2A|M3" },
+    { "findingId": "F-P2B", "taskId": "T-B12", "severity": "p2", "rootCauseId": "RC-P2A", "criterionId": "M3", "raisedByRunId": "r-a-ta2a2", "attributedCardId": "MC-B1", "againstCommit": "d120000", "status": "confirmed", "dedupKey": "d120000|RC-P2A|M3" },
+    { "findingId": "F-P2C", "taskId": "T-B07", "severity": "p2", "rootCauseId": "RC-P2C", "criterionId": "M3", "raisedByRunId": "r-a-ta3", "attributedCardId": "MC-B1", "againstCommit": "d070000", "status": "retracted", "dedupKey": "d070000|RC-P2C|M3" },
+    { "findingId": "F-P2D", "taskId": "T-B05", "severity": "p2", "rootCauseId": "RC-P2D", "criterionId": "M3", "raisedByRunId": "r-a-ta3", "attributedCardId": "MC-B1", "againstCommit": "d050000", "status": "dismissed", "dedupKey": "d050000|RC-P2D|M3" },
+    { "findingId": "F-C07", "taskId": "T-C07", "severity": "p1", "rootCauseId": "RC-C07", "criterionId": "M2", "raisedByRunId": "r-a-ta4", "attributedCardId": "MC-B2", "againstCommit": "dc07000", "status": "confirmed", "dedupKey": "dc07000|RC-C07|M2" },
+    { "findingId": "F-PL1", "taskId": "T-P03", "severity": "p1", "rootCauseId": "RC-PL1", "criterionId": "M1", "raisedByRunId": "r-a-ta1", "attributedCardId": "MC-P1", "againstCommit": "dp03000", "status": "confirmed", "planAttributable": true, "dedupKey": "dp03000|RC-PL1|M1" },
+    { "findingId": "F-R02", "taskId": "T-R01", "severity": "p2", "rootCauseId": "RC-R02", "criterionId": "M4", "raisedByRunId": "r-r01", "attributedCardId": "MC-R1", "againstCommit": "dr01000", "status": "confirmed", "dedupKey": "dr01000|RC-R02|M4" },
+    { "findingId": "F-RA1", "taskId": "T-B02", "severity": "p0", "rootCauseId": "RC-P0A", "criterionId": "M2", "raisedByRunId": "r-a-ta1", "attributedCardId": "MC-A1", "againstCommit": "d100000", "status": "confirmed", "validFinding": true, "dedupKey": "d100000|RC-P0A|M2" },
+    { "findingId": "F-RA2", "taskId": "T-B02", "severity": "p1", "rootCauseId": "RC-P1A", "criterionId": "M2", "raisedByRunId": "r-a-ta1", "attributedCardId": "MC-A1", "againstCommit": "d100000", "status": "confirmed", "validFinding": true, "dedupKey": "d100000|RC-P1A|M2" },
+    { "findingId": "F-RA3", "taskId": "T-B12", "severity": "p1", "rootCauseId": "RC-P1B", "criterionId": "M2", "raisedByRunId": "r-a-ta2a2", "attributedCardId": "MC-A1", "againstCommit": "d120000", "status": "confirmed", "validFinding": true, "dedupKey": "d120000|RC-P1B|M2" },
+    { "findingId": "F-RA4", "taskId": "T-B12", "severity": "p2", "rootCauseId": "RC-P2A", "criterionId": "M3", "raisedByRunId": "r-a-ta2a2", "attributedCardId": "MC-A1", "againstCommit": "d120000", "status": "confirmed", "validFinding": true, "dedupKey": "d120000|RC-P2A|M3" },
+    { "findingId": "F-RA5", "taskId": "T-C07", "severity": "p1", "rootCauseId": "RC-C07", "criterionId": "M2", "raisedByRunId": "r-a-ta4", "attributedCardId": "MC-A1", "againstCommit": "dc07000", "status": "confirmed", "validFinding": true, "dedupKey": "dc07000|RC-C07|M2" },
+    { "findingId": "F-RA6", "taskId": "T-B12", "severity": "p2", "rootCauseId": "RC-P2A", "criterionId": "M3", "raisedByRunId": "r-a-ta2a2", "attributedCardId": "MC-A1", "againstCommit": "d120000", "status": "confirmed", "validFinding": true, "dedupKey": "d120000|RC-P2A|M3" },
+    { "findingId": "F-RA7", "taskId": "T-B07", "severity": "p2", "rootCauseId": "RC-P2C", "criterionId": "M3", "raisedByRunId": "r-a-ta3", "attributedCardId": "MC-A1", "againstCommit": "d070000", "status": "retracted", "dedupKey": "d070000|RC-P2C|M3" },
+    { "findingId": "F-RA8", "taskId": "T-B05", "severity": "p2", "rootCauseId": "RC-P2D", "criterionId": "M3", "raisedByRunId": "r-a-ta3", "attributedCardId": "MC-A1", "againstCommit": "d050000", "status": "dismissed", "dedupKey": "d050000|RC-P2D|M3" }
+  ],
+  "missedFindings": [
+    { "missId": "MF-1", "auditedTaskId": "T-B02", "originalAuditRunId": "r-a-ta1", "attributedCardId": "MC-A1", "originalCriterionId": "M2", "defectExistedAt": "d100000", "confirmedByRunId": "r-r02", "confirmedAt": "2026-11-26T10:00:00Z", "status": "confirmed" }
+  ],
+  "budgets": [
+    { "taskId": "T-B01", "batchId": "OB-2S-ALPHA", "plannedMinutes": 40, "actualMinutes": 36, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
+    { "taskId": "T-B02", "batchId": "OB-2S-ALPHA", "plannedMinutes": 30, "actualMinutes": 33, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
+    { "taskId": "T-B03", "batchId": "OB-2S-ALPHA", "plannedMinutes": 50, "actualMinutes": 50, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
+    { "taskId": "T-B04", "batchId": "OB-2S-ALPHA", "plannedMinutes": 20, "actualMinutes": 28, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
+    { "taskId": "T-B05", "batchId": "OB-2S-ALPHA", "plannedMinutes": 60, "actualMinutes": 45, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
+    { "taskId": "T-B14", "batchId": "OB-2S-ALPHA", "plannedMinutes": 25, "actualMinutes": 25, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
+    { "taskId": "T-B12", "batchId": "OB-2S-ALPHA", "plannedMinutes": 0, "actualMinutes": 35, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
+    { "taskId": "T-B06", "batchId": "OB-2S-ALPHA", "plannedMinutes": 30, "actualMinutes": null, "measurementScope": "executor_attempt_wall", "source": "task_package only" },
+    { "taskId": "T-C07", "batchId": "OB-2S-BETA", "plannedMinutes": 50, "actualMinutes": 70, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
+    { "taskId": "T-C08", "batchId": "OB-2S-BETA", "plannedMinutes": 20, "actualMinutes": 16, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" },
+    { "taskId": "T-D01", "batchId": "OB-2S-GAMMA", "plannedMinutes": 45, "actualMinutes": 51, "measurementScope": "executor_attempt_wall", "source": "task_package+agent-runs" }
+  ],
+  "decisions": [
+    { "decisionId": "DEC-1", "batchId": "OB-2S-ALPHA", "materialReadyAt": "2026-11-20T10:00:00Z", "escalatedAt": null, "decidedAt": "2026-11-20T10:30:00Z", "decider": "L-1", "needs": "lead", "blocking": false },
+    { "decisionId": "DEC-2", "batchId": "OB-2S-ALPHA", "materialReadyAt": "2026-11-21T14:00:00Z", "escalatedAt": "2026-11-21T15:00:00Z", "decidedAt": "2026-11-21T15:30:00Z", "decider": "L-1", "needs": "lead", "blocking": true },
+    { "decisionId": "DEC-3", "batchId": "OB-2S-ALPHA", "materialReadyAt": "2026-11-25T09:00:00Z", "escalatedAt": null, "decidedAt": null, "decider": null, "needs": "user", "blocking": true },
+    { "decisionId": "DEC-4", "batchId": "OB-2S-ALPHA", "materialReadyAt": null, "escalatedAt": null, "decidedAt": "2026-11-23T16:00:00Z", "decider": "L-1", "needs": "lead", "blocking": false },
+    { "decisionId": "DEC-5", "batchId": "OB-2S-BETA", "materialReadyAt": "2026-11-26T10:00:00Z", "escalatedAt": null, "decidedAt": "2026-11-26T10:45:00Z", "decider": "L-2", "needs": "lead", "blocking": false },
+    { "decisionId": "DEC-6", "batchId": "OB-2S-BETA", "materialReadyAt": "2026-11-27T10:00:00Z", "escalatedAt": null, "decidedAt": null, "decider": null, "needs": "lead", "blocking": false, "receiptRecord": "missing" },
+    { "decisionId": "DEC-7", "batchId": "OB-2S-GAMMA", "materialReadyAt": "2026-11-28T10:00:00Z", "escalatedAt": null, "decidedAt": null, "decider": null, "needs": "user", "blocking": false }
+  ],
+  "modelFitReviews": [
+    { "fitId": "FIT-A1", "batchId": "OB-2S-ALPHA", "taskId": "T-B05", "fit": "fit", "preDispatchConstraints": ["budget_minutes", "role_scope"], "independentlyReviewed": true, "reviewedBy": "MC-R1" },
+    { "fitId": "FIT-A2", "batchId": "OB-2S-ALPHA", "taskId": "T-B10", "fit": "unknown", "preDispatchConstraints": [], "independentlyReviewed": false, "source": "lead_self_report" },
+    { "fitId": "FIT-B1", "batchId": "OB-2S-BETA", "taskId": "T-C07", "fit": "not_fit", "preDispatchConstraints": ["hard_timeout"], "independentlyReviewed": true, "reviewedBy": "MC-A1" }
+  ]
+}
