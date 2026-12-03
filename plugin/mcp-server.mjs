@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * project-flow MCP stdio server（只读六工具）。
+ * project-flow MCP stdio server（只读 15 工具 + 4 安全写）。
  *
  * 零依赖，手写 MCP JSON-RPC；每个工具都转调 `src/cli.ts` 的 `--json` 输出。
- * 只暴露只读命令：version / doctor / brief（不写文件）/ check-return / score /
- * handoff / lesson suggest。不暴露 gate/evidence/lesson add 等写操作。
+ * 只读命令：version / doctor / auto status / brief（不写文件）/ check-return /
+ * score / handoff / lesson suggest / project-status（PF 观测，与 CLI 共用
+ * `src/core/project-status.ts` 同一投影核，本文件不复制任何判断）。
+ * 不暴露 gate/audit init 等写操作或执行任意命令的操作。
  *
  * 由 DSH 的 @deepseek-ai/dsh-mcp-client 以 stdio 方式启动：
  *   command: node
@@ -207,6 +209,25 @@ const TOOLS = [
           description: 'true 时加 --include-kit：同时检索 .flow.json 的 kit.path/06-通用经验；默认 false',
         },
         dir: { type: 'string', description: '项目目录，默认 server cwd' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_project_status',
+    description:
+      'PF 观测台：对显式授权根内的 .flow.json 项目返回 project-status.v1 只读信封（schema/asOf/snapshotId/projects/evidence/diagnostics/nextCursor）。与 flow project-status --json 共用同一投影核：同一输入快照两入口深相等（仅墙钟 asOf/observedAt 允许差）。输入只接受 root/limit/cursor；root 只能来自显式授权根（绝不默认 cwd），扫描有界、只读、不写文件、不跟随 symlink、不打开白名单外路径；游标绑定快照，越界/坏参数返回 JSON-RPC error 或 CLI exit 2 错误信封（无栈）。',
+    annotations: READ_ONLY,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        root: {
+          type: 'array',
+          items: { type: 'string', minLength: 1 },
+          description: '授权根目录（≥1，建议绝对路径）；省略时仅 CLI 的 FLOW_PROJECT_STATUS_ROOTS 环境变量可授权，绝不默认 cwd',
+        },
+        limit: { type: 'integer', minimum: 1, description: '每页项目数，默认 20' },
+        cursor: { type: 'string', description: '上一页 nextCursor 的不透明游标；快照已变时整体拒绝' },
       },
       additionalProperties: false,
     },
@@ -510,6 +531,29 @@ function callTool(name, args) {
       if (assertBoolean(args.include_kit, 'include_kit') === true) argv.push('--include-kit');
       const dir = optionalString(args, 'dir');
       if (dir !== undefined) argv.push(`--dir=${dir}`);
+      break;
+    }
+    case 'flow_project_status': {
+      // 输入面只接受 root/limit/cursor；未知键整体拒绝，避免悄悄接受任意路径参数（PF-OBS-01 红线）。
+      const unknown = Object.keys(args).filter((key) => key !== 'root' && key !== 'limit' && key !== 'cursor');
+      if (unknown.length > 0) {
+        throw new Error(`参数 ${unknown.join(', ')} 不被 flow_project_status 接受（只接受 root/limit/cursor）`);
+      }
+      argv.push('project-status', '--json');
+      if (args.root !== undefined) {
+        if (!Array.isArray(args.root) || args.root.length === 0 || args.root.some((item) => typeof item !== 'string' || item.trim() === '')) {
+          throw new Error('参数 root 必须是非空字符串组成的非空数组（显式授权根；绝不默认 cwd）');
+        }
+        for (const item of args.root) argv.push(`--root=${item}`);
+      }
+      if (args.limit !== undefined) {
+        if (!Number.isInteger(args.limit) || args.limit < 1) {
+          throw new Error('参数 limit 必须是正整数');
+        }
+        argv.push(`--limit=${args.limit}`);
+      }
+      const cursor = optionalString(args, 'cursor');
+      if (cursor !== undefined) argv.push(`--cursor=${cursor}`);
       break;
     }
     case 'flow_evidence_add': {

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,14 +18,14 @@ const BRIEF_NO_EXPERIENCE = join(BRIEF_FIXTURES, 'no-experience.json');
 /** Each test file gets its own FLOW_HOME so the real ~/.project-flow is never touched. */
 const TEST_HOME = join(mkdtempSync(join(tmpdir(), 'flow-mcp-home-')), 'home');
 
-function rpc(messages: unknown[]): Record<string, any>[] {
+function rpc(messages: unknown[], env: Record<string, string> = {}): Record<string, any>[] {
   const input = `${messages.map((message) => JSON.stringify(message)).join('\n')}\n`;
   const result = spawnSync(process.execPath, [SERVER], {
     cwd: ROOT,
     input,
     encoding: 'utf8',
     timeout: 60_000,
-    env: { ...process.env, PROJECT_FLOW_CLI: CLI, FLOW_HOME: TEST_HOME },
+    env: { ...process.env, PROJECT_FLOW_CLI: CLI, FLOW_HOME: TEST_HOME, ...env },
   });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout
@@ -78,6 +79,7 @@ test('MCP initialize/tools/list: protocol and read-only tool set', () => {
       'flow_lesson_add',
       'flow_lesson_suggest',
       'flow_log',
+      'flow_project_status',
       'flow_score',
       'flow_version',
     ],
@@ -87,6 +89,7 @@ test('MCP initialize/tools/list: protocol and read-only tool set', () => {
     assert.equal(tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint, false, `${name} must be marked as a write tool`);
   }
   assert.equal(tools.find((tool) => tool.name === 'flow_doctor')?.annotations?.readOnlyHint, true);
+  assert.equal(tools.find((tool) => tool.name === 'flow_project_status')?.annotations?.readOnlyHint, true, 'project status must be marked read-only');
 });
 
 test('MCP tools/call flow_version: returns schemaVersion JSON', () => {
@@ -626,5 +629,272 @@ test('MCP flow_check_return: without warnings only the first content block (expe
     assert.equal(data.ok, true);
   } finally {
     rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// PF-OBS-01A2 — flow_project_status: registration, dual-entry parity, isolation
+// ---------------------------------------------------------------------------
+
+const STATUS_RECEIPT = [
+  '---',
+  'title: 交付-T1',
+  'doc_type: delivery_receipt',
+  'status: DONE',
+  'owner: o',
+  'last_verified: 2026-11-30',
+  'verified_against: abc123',
+  '---',
+  '',
+  '# r',
+  '',
+  'ACCEPTED',
+  '',
+].join('\n');
+
+function statusWrite(p: string, text: string): void {
+  mkdirSync(dirname(p), { recursive: true });
+  writeFileSync(p, text, 'utf8');
+}
+
+/**
+ * Fixed two-project fixture (L-001/L-002 parity input): proj-a is a git repo with a task package,
+ * a receipt, a ledger carrying one garbage line + a delivered run + a legacy line; proj-b is a
+ * nested non-git project. Static content, so both entries scan one identical content snapshot.
+ */
+function statusFixture(): string {
+  const ws = mkdtempSync(join(tmpdir(), 'flow-mcp-status-'));
+  const a = join(ws, 'proj-a');
+  statusWrite(join(a, '.flow.json'), JSON.stringify({ project: 'proj-a', kit: { path: KIT, version: 'v4.6' } }));
+  statusWrite(join(a, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }], batch_id: 'W1' }));
+  statusWrite(join(a, 'docs/engineering/tasks/交付-T1.md'), STATUS_RECEIPT);
+  statusWrite(join(a, 'docs/engineering/evidence/agent-runs.jsonl'), [
+    'garbage-line',
+    JSON.stringify({
+      schemaVersion: 1, at: '2026-11-30T10:00:00.000Z', runId: 'r1', taskId: 'T1', role: 'builder',
+      profile: 'p', model: 'm', executor: 'e', attempt: 1, exitCode: 0, failure: 'none', signal: '',
+      durationMs: 60000, receiptPath: 'docs/engineering/tasks/交付-T1.md', delivered: true, ok: true,
+    }),
+    JSON.stringify({
+      schemaVersion: 1, at: '2026-11-30T11:00:00.000Z', runId: 'r1', taskId: 'T1', role: 'builder',
+      profile: 'p', model: 'm', executor: 'e', attempt: 2, exitCode: 3, failure: 'other', signal: '',
+      durationMs: 90000, receiptPath: 'docs/engineering/tasks/交付-T1.md',
+    }),
+  ].join('\n') + '\n');
+  statusWrite(join(a, 'README.md'), 'x\n');
+  git(a, ['init', '-q', '-b', 'main']);
+  git(a, ['config', 'user.name', 'MCP status fixture']);
+  git(a, ['config', 'user.email', 'status-fixture@example.com']);
+  git(a, ['config', 'commit.gpgsign', 'false']);
+  git(a, ['add', '-A']);
+  git(a, ['commit', '-q', '-m', 'base']);
+  const b = join(ws, 'sub', 'proj-b');
+  statusWrite(join(b, '.flow.json'), JSON.stringify({ project: 'proj-b', kit: { path: KIT, version: 'v4.6' } }));
+  statusWrite(join(b, 'docs/engineering/tasks/T2.task.json'), JSON.stringify({ id: 'T2', criteria: [{ id: 'C1' }], batch_id: 'W2' }));
+  return ws;
+}
+
+/** Call the MCP tool once; returns the raw JSON-RPC response (result or error). */
+function statusCall(args: Record<string, unknown>): Record<string, any> {
+  const responses = rpc(
+    [
+      { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
+      { jsonrpc: '2.0', method: 'notifications/initialized' },
+      { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'flow_project_status', arguments: args } },
+    ],
+    { FLOW_PROJECT_STATUS_ROOTS: '' },
+  );
+  return responses[1] ?? {};
+}
+
+/** Run the CLI entry with the same semantics; the caller asserts on status/stdout. */
+function cliStatusRaw(args: string[]): { status: number | null; stdout: string; stderr: string } {
+  const result = spawnSync(process.execPath, [CLI, 'project-status', ...args, '--json'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, NO_COLOR: '1', FLOW_PROJECT_STATUS_ROOTS: '' },
+  });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+function cliStatus(args: string[]): Record<string, any> {
+  const r = cliStatusRaw(args);
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  return JSON.parse(r.stdout) as Record<string, any>;
+}
+
+/**
+ * Wall-clock fields are the only permitted difference between two entries over one content
+ * snapshot (asOf is the scan moment; worktree observedAt repeats it). Everything else —
+ * snapshotId, projects, evidence, diagnostics, nextCursor, scan — must stay deep-equal.
+ */
+function normalizeStatusEnvelope(envelope: Record<string, any>): Record<string, any> {
+  const clone = structuredClone(envelope) as Record<string, any>;
+  clone.asOf = 'wall-clock';
+  for (const project of (clone.projects ?? []) as Array<Record<string, any>>) {
+    for (const worktree of (project.worktrees ?? []) as Array<Record<string, any>>) {
+      worktree.observedAt = 'wall-clock';
+    }
+  }
+  return clone;
+}
+
+function digestStatusTree(dir: string): string {
+  const hash = createHash('sha256');
+  const walk = (current: string): void => {
+    for (const name of readdirSync(current).sort()) {
+      const absolute = join(current, name);
+      if (lstatSync(absolute).isDirectory()) {
+        if (name === '.git') continue;
+        hash.update('dir:' + absolute.slice(dir.length) + '\n');
+        walk(absolute);
+      } else {
+        hash.update('file:' + absolute.slice(dir.length) + ':' + createHash('sha256').update(readFileSync(absolute)).digest('hex') + '\n');
+      }
+    }
+  };
+  walk(dir);
+  return hash.digest('hex');
+}
+
+test('MCP flow_project_status: envelope shape (schema=project-status.v1, first block parseable JSON)', () => {
+  const ws = statusFixture();
+  try {
+    const response = statusCall({ root: [ws] });
+    const call = response?.result;
+    assert.equal(call?.isError, undefined, JSON.stringify(call ?? response));
+    assert.equal(call?.content?.length, 1);
+    const data = JSON.parse(call?.content?.[0]?.text) as Record<string, any>;
+    assert.equal(data.schemaVersion, 1);
+    assert.equal(data.schema, 'project-status.v1');
+    assert.equal(data.ok, true);
+    for (const key of ['asOf', 'snapshotId', 'projects', 'evidence', 'diagnostics', 'nextCursor']) {
+      assert.ok(Object.hasOwn(data, key), `missing ${key}`);
+    }
+    assert.deepEqual((data.projects as Array<{ name: string }>).map((p) => p.name), ['proj-a', 'proj-b']);
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+test('MCP flow_project_status: same snapshot deep-equals flow project-status --json, paging cursor included', () => {
+  const ws = statusFixture();
+  try {
+    const cliPage1 = cliStatus([`--root=${ws}`, '--limit=1']);
+    const mcpPage1 = JSON.parse(statusCall({ root: [ws], limit: 1 }).result.content[0].text) as Record<string, any>;
+    assert.equal(mcpPage1.snapshotId, cliPage1.snapshotId, 'snapshotId must be identical across entries');
+    assert.deepEqual(normalizeStatusEnvelope(mcpPage1), normalizeStatusEnvelope(cliPage1));
+    assert.equal(typeof cliPage1.nextCursor, 'string', 'two projects with limit=1 must page');
+    assert.ok((cliPage1.nextCursor as string).length > 0);
+    assert.equal(mcpPage1.nextCursor, cliPage1.nextCursor, 'the opaque cursor must be byte-identical across entries');
+
+    const cursor = cliPage1.nextCursor as string;
+    const cliPage2 = cliStatus([`--root=${ws}`, '--limit=1', `--cursor=${cursor}`]);
+    const mcpPage2 = JSON.parse(statusCall({ root: [ws], limit: 1, cursor }).result.content[0].text) as Record<string, any>;
+    assert.equal(mcpPage2.snapshotId, cliPage2.snapshotId);
+    assert.deepEqual(normalizeStatusEnvelope(mcpPage2), normalizeStatusEnvelope(cliPage2));
+    assert.equal(cliPage2.nextCursor, null);
+    assert.equal(mcpPage2.nextCursor, null);
+    assert.deepEqual((cliPage2.projects as Array<{ name: string }>).map((p) => p.name), ['proj-b']);
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+test('MCP flow_project_status: bad arguments are JSON-RPC errors naming the parameter', () => {
+  const ws = statusFixture();
+  try {
+    const cases: Array<{ args: Record<string, unknown>; pattern: RegExp }> = [
+      { args: { root: ws }, pattern: /root/ },
+      { args: { root: [] }, pattern: /root/ },
+      { args: { root: [''] }, pattern: /root/ },
+      { args: { root: [ws], limit: 0 }, pattern: /limit/ },
+      { args: { root: [ws], limit: 'ten' }, pattern: /limit/ },
+      { args: { root: [ws], cursor: 42 }, pattern: /cursor/ },
+      { args: { root: [ws], dir: ROOT }, pattern: /dir/ },
+    ];
+    for (const c of cases) {
+      const response = statusCall(c.args);
+      assert.equal(response?.error?.code, -32602, `expected -32602 for ${JSON.stringify(c.args)}`);
+      assert.match(response?.error?.message ?? '', c.pattern);
+      assert.equal(response?.result, undefined, 'an argument error must not run the CLI');
+    }
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+test('MCP flow_project_status: CLI-level input errors surface as isError with a JSON envelope and no stack', () => {
+  const ws = statusFixture();
+  try {
+    for (const args of [{ root: ['/nonexistent-flow-mcp-root'] }, { root: [ws], cursor: 'garbage!!' }]) {
+      const response = statusCall(args);
+      const call = response?.result;
+      assert.equal(call?.isError, true, JSON.stringify(call ?? response));
+      assert.equal(call?.content?.length, 1);
+      const text = call?.content?.[0]?.text as string;
+      assert.doesNotMatch(text, /^\s+at\s/m, 'a stack trace leaked into the MCP error block');
+      const envelope = JSON.parse(text) as { ok: boolean; error: { code: string } };
+      assert.equal(envelope.ok, false);
+      assert.ok(['usage', 'input'].includes(envelope.error.code));
+    }
+    // Parity with the CLI process result: the same bad root exits non-zero with the same envelope code.
+    const cli = cliStatusRaw([`--root=/nonexistent-flow-mcp-root`]);
+    assert.equal(cli.status, 2);
+    assert.equal(JSON.parse(cli.stdout).error.code, 'input');
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+test('MCP flow_project_status: the scan writes nothing (digests, git index and status identical)', () => {
+  const ws = statusFixture();
+  try {
+    const a = join(ws, 'proj-a');
+    const digestBefore = digestStatusTree(a);
+    const statusBefore = git(a, ['status', '--porcelain', '-uall']);
+    const indexBefore = createHash('sha256').update(readFileSync(join(a, '.git', 'index'))).digest('hex');
+    const response = statusCall({ root: [ws] });
+    assert.equal(response?.result?.isError, undefined);
+    assert.ok(response?.result?.content?.[0]?.text, 'the call must return a content block');
+    assert.equal(JSON.parse(response?.result?.content?.[0]?.text).schema, 'project-status.v1');
+    assert.equal(digestStatusTree(a), digestBefore, 'project files changed around the MCP call');
+    assert.equal(git(a, ['status', '--porcelain', '-uall']), statusBefore, 'git status changed around the MCP call');
+    assert.equal(
+      createHash('sha256').update(readFileSync(join(a, '.git', 'index'))).digest('hex'),
+      indexBefore,
+      'the git index was written',
+    );
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+test('MCP flow_project_status: out-of-root symlinks stay unseen and no root never defaults to cwd', () => {
+  const ws = mkdtempSync(join(tmpdir(), 'flow-mcp-status-'));
+  const outside = mkdtempSync(join(tmpdir(), 'flow-mcp-status-out-'));
+  try {
+    statusWrite(join(outside, 'secret-proj', '.flow.json'), JSON.stringify({ project: 'zzq-outside-marker', kit: { path: KIT, version: 'v4.6' } }));
+    statusWrite(join(ws, 'inside', '.flow.json'), JSON.stringify({ project: 'inside-proj', kit: { path: KIT, version: 'v4.6' } }));
+    symlinkSync(join(outside, 'secret-proj'), join(ws, 'escape'), 'dir');
+    const response = statusCall({ root: [ws] });
+    const call = response?.result;
+    assert.equal(call?.isError, undefined);
+    const text = call?.content?.[0]?.text as string;
+    const data = JSON.parse(text) as Record<string, any>;
+    assert.deepEqual((data.projects as Array<{ name: string }>).map((p) => p.name), ['inside-proj']);
+    assert.ok((data.diagnostics as Array<{ code: string }>).some((d) => d.code === 'symlink-skipped'), 'the skipped symlink must be reported');
+    assert.ok(!text.includes('zzq-outside-marker'), 'the outside project must never appear');
+    assert.ok(!text.includes(outside), 'the outside path must never appear');
+
+    // No explicit root and no configured roots: the scan refuses instead of defaulting to the server cwd.
+    const noRoot = statusCall({});
+    assert.equal(noRoot?.result?.isError, true, 'a missing root must fail, never scan the cwd');
+    const envelope = JSON.parse(noRoot?.result?.content?.[0]?.text) as { ok: boolean; error: { message: string } };
+    assert.equal(envelope.ok, false);
+    assert.match(envelope.error.message, /--root/);
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+    rmSync(outside, { recursive: true, force: true });
   }
 });

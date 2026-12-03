@@ -25,7 +25,7 @@ verified_against: not-version-bound
 | **What it is** | A command-line tool that lands the starter kit's rules in a concrete project; it manages **process evidence**, not business code |
 | **What it is not** | It does not write rules, make judgements, or build a UI/model/service |
 | **Three layers** | Starter kit (policy) → this tool (enforcement) → DSH plugin (delivery) |
-| **Where it stands** | Seventeen commands ✅ (scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/guard/push/gate/evidence/log/auto/audit/doc), full test suite passing (`npm run check`); V4.5 tagged, V4.6 snapshot synced; JSON contract v1 frozen; a real dogfood run completed; the release package prepacks dist and install mode is verified; DSH MCP (14 read-only + 4 safe-write; `flow_lesson_suggest` supports `include_kit`, `flow_check_return`/`flow_brief` pass warnings through) and the `project-flow` skill are available, **the page plugin stays stopped**; Node ≥24 runs TS directly; **Git repository** (`main`) |
+| **Where it stands** | Seventeen commands ✅ (scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/guard/push/gate/evidence/log/auto/audit/doc), full test suite passing (`npm run check`); V4.5 tagged, V4.6 snapshot synced; JSON contract v1 frozen; a real dogfood run completed; the release package prepacks dist and install mode is verified; DSH MCP (15 read-only + 4 safe-write; `flow_lesson_suggest` supports `include_kit`, `flow_check_return`/`flow_brief` pass warnings through, `flow_project_status` shares the CLI projection) and the `project-flow` skill are available, **the page plugin stays stopped**; Node ≥24 runs TS directly; **Git repository** (`main`) |
 | **Next** | `auto run` (one-shot flow) and write-tool confirmation; `ledger`/multi-project/page plugin wait for real scenarios |
 | **Three risks** | ① Cross-platform/real huge repositories unverified; ② the DSH page plugin is incompatible with the current `ui-conversation` and stays stopped; ③ `auto run` can now advance continuously on this machine, but unattended operation/failure recovery is still unverified |
 
@@ -629,8 +629,17 @@ single-model planner and read-only review profiles.
   `{snapshotId, offset}`. A malformed cursor or a cursor bound to another snapshot exits 2 whole (nothing is
   half-applied); rerun without `--cursor` to refresh.
 - Non-JSON mode prints the same facts as a human summary; unknowns render as `unknown (reason)`.
-- Not in this batch (A2+): document freshness, the `flow_project_status` MCP tool, GenUI cards, the standalone
-  detail page. Quota/cost sources are not read; `cost`/`tokens` actuals are unknown by contract here.
+- MCP entry (landed in batch PF-OBS-01A2): the read-only tool `flow_project_status` (§18.1) accepts only
+  `root` (non-empty array of explicit authorized roots; never defaults to the server cwd), `limit` (positive
+  integer) and `cursor`; unknown keys or wrong types return JSON-RPC `-32602` before any process starts. It
+  spawns `flow project-status --json` and copies no judgement, so over one content snapshot the envelope
+  deep-equals the CLI's except the wall-clock `asOf`/per-worktree `observedAt`; `snapshotId` and `nextCursor`
+  are byte-identical and paging behaves the same. Bad root/cursor keep the single-block `{ok:false,error}`
+  envelope with `isError` (exit 2, no stack). The scan is read-only: tests assert identical file digests,
+  `git status` and git-index hash around the call, and that out-of-root symlinks and their targets never
+  appear in the result.
+- Not in this batch (A3+): document freshness, GenUI cards, the standalone detail page. Quota/cost sources
+  are not read; `cost`/`tokens` actuals are unknown by contract here.
 
 ---
 
@@ -1209,17 +1218,18 @@ The sampling record must state at least: reviewer, evidence, applicable code ver
 
 ## 18. DSH integration (MCP + skill, 2026-10-26)
 
-### 18.1 MCP tools (14 read-only + 4 safe-write)
+### 18.1 MCP tools (15 read-only + 4 safe-write)
 
 `plugin/mcp-server.mjs` is a zero-dependency MCP stdio server. Read-only tools are called directly; write tools go through "preview → confirm", and `confirm:false` only returns `wouldRun` without executing.
 
 | Category | Tools |
 |---|---|
-| Read-only | `flow_version`, `flow_doctor`, `flow_auto_status`, `flow_brief`, `flow_check_return`, `flow_score`, `flow_audit_check`, `flow_audit_score`, `flow_audit_status`, `flow_audit_brief`, `flow_log`, `flow_evidence_verify`, `flow_handoff`, `flow_lesson_suggest` |
+| Read-only | `flow_version`, `flow_doctor`, `flow_auto_status`, `flow_brief`, `flow_check_return`, `flow_score`, `flow_audit_check`, `flow_audit_score`, `flow_audit_status`, `flow_audit_brief`, `flow_log`, `flow_evidence_verify`, `flow_handoff`, `flow_lesson_suggest`, `flow_project_status` |
 | Safe-write (confirm) | `flow_evidence_add`, `flow_lesson_add`, `flow_audit_mark`, `flow_evidence_repair` |
 
 - **Not exposed**: `gate` (executes arbitrary gate.json commands), `auto run`, `scaffold`, `audit init`, `index --write`, `brief --out`, `lesson promote --out`; use the terminal CLI and explicit user consent. Before execution you can preview steps with the read-only `gate --dry-run [--json]` (runs nothing, writes no report/ledger); this round adds no MCP tool for it.
-- **Three-source search (MCP)**: `flow_lesson_suggest` passes through ordinary `suggest` (operator + project) by default; when `include_kit` (boolean, default false) is true, `--include-kit` is appended to argv, and the first JSON content block carries `includeKit`, `kit` status and entries with `source=operator|project|kit`. The total tool count is unchanged (18).
+- **Three-source search (MCP)**: `flow_lesson_suggest` passes through ordinary `suggest` (operator + project) by default; when `include_kit` (boolean, default false) is true, `--include-kit` is appended to argv, and the first JSON content block carries `includeKit`, `kit` status and entries with `source=operator|project|kit`. The total tool count is unchanged by that flag (18 at the time; 19 since `flow_project_status`, PF-OBS-01A2).
+- **PF observation (MCP, PF-OBS-01A2)**: `flow_project_status` is read-only and takes only `root`/`limit`/`cursor` (unknown keys or wrong types → JSON-RPC `-32602` before any process; roots never default to the server cwd). It transposes to `flow project-status --json`, so both entries consume the single projection in `src/core/project-status.ts` — no judgement is duplicated in the server file. Over one content snapshot the MCP envelope deep-equals the CLI envelope (only the wall-clock `asOf`/`observedAt` may differ), with byte-identical `snapshotId`/`nextCursor` and identical paging; input errors keep the single-block error envelope + `isError` without a stack; the scan never writes (see §5.20).
 - **Warning pass-through (MCP)**: the first content block of `flow_check_return`/`flow_brief` is always the raw CLI stdout (the former a JSON report, `JSON.parse`-able; the latter the task-book Markdown). When CLI stderr is non-empty (migration/limited scope/missing experience search record, etc.), a second `{type:'text', text: stderr}` block is appended. With no warning there is still only one block; an exit 2 input error keeps a single block + `isError`, and exit-code semantics match the CLI. The CLI is not changed. Clients reading only the first content block still get the complete artifact; the warning is ignored without affecting parsing.
 - **skill**: `skills/project-flow/SKILL.md` explains when to use it, the full flow, the read/write tool mapping and the safety boundary; it is mounted into DSH via `@deepseek-ai/dsh-skill-filesystem`'s `bundledSkillDir`.
 - DSH loading: in `~/.dsh/cordis.patch.yml`, `@deepseek-ai/dsh-mcp-client` (`serverName: project_flow`, stdio, cwd = project root) and `dsh-skill-filesystem` (skill directory); an example is in `plugin/README.md`.

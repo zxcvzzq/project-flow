@@ -1,4 +1,4 @@
-# project-flow MCP 插件（14 只读 + 4 安全写）
+# project-flow MCP 插件（15 只读 + 4 安全写）
 
 把 project-flow 的日常命令暴露成 DSH MCP 工具。零依赖，Node ≥24。
 
@@ -20,9 +20,11 @@
 | `flow_evidence_verify` | `flow evidence verify --json` | 索引↔文件一致性 |
 | `flow_handoff` | `flow handoff --json` | 交接事实 |
 | `flow_lesson_suggest` | `flow lesson suggest --json [--include-kit]` | 经验候选；`include_kit:true` 查两库 |
+| `flow_project_status` | `flow project-status --json --root=<dir>[ --root=<dir>]...` | PF 观测 `project-status.v1` 信封；与 CLI 同一投影核 |
 
 - `flow_check_return`：第一个 `content` 块始终是 CLI stdout 的 JSON 报告（可直接 `JSON.parse`）；CLI stderr 有 warning（迁移、范围受限、任务包缺经验检索记录等）时追加第二个 `{type:'text'}` 块，内容为 stderr 原文。无 warning 时只有一块；exit 2 输入错误仍是单块 + `isError`，退出码语义不变。只读第一个 `content` 块的客户端仍能拿到完整报告，warning 透传是附加信息；不要原地拼接两块再 `JSON.parse`。
 - `flow_lesson_suggest`：`include_kit: true` 时 argv 追加 `--include-kit`，CLI 同时检索 `.flow.json` 的 `kit.path/06-通用经验`；JSON 追加 `includeKit`、`kit` 状态，`entries` 可带 `source=project|kit`。默认（不传或 false）与旧行为一致。
+- `flow_project_status`：输入只接受 `root`（非空字符串数组，显式授权根；绝不默认 server cwd）/`limit`（正整数）/`cursor`（不透明游标），其余键在 MCP 层直接返回 JSON-RPC `-32602`。它转调 `flow project-status --json`，**不在本文件复制任何判断**：同一输入快照下与 CLI 深相等（仅墙钟 `asOf`/`worktrees[].observedAt` 允许差），`snapshotId` 与 `nextCursor` 逐字节一致，分页行为相同。第一个 `content` 块即可解析 JSON（成功是 `schema=project-status.v1` 信封，失败是 `{ok:false,error}` 信封 + `isError`，无栈）。扫描只读：白名单读取（`.flow.json`、任务包、回执、`agent-runs.jsonl`），不跟随 symlink，不写文件/Git 索引（测试以调用前后文件摘要、`git status` 与 index 哈希不变证明）；越界根与非法参数拒绝。
 
 ## 写工具（预览 → 确认）
 
