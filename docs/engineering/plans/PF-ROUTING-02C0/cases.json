@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 1,
+  "policyVersion": "PF-ROUTING-02C0/v1",
+  "synthetic": true,
+  "clock": {
+    "asOf": "2026-12-04T00:00:00.000Z",
+    "lowerInclusive": "2026-11-04T00:00:00.000Z",
+    "currentTaskId": "current"
+  },
+  "subjects": {
+    "a": {
+      "agent": "fixture-a",
+      "modelName": "model-a",
+      "effort": "high"
+    },
+    "a-shadow": {
+      "agent": "fixture-a",
+      "modelName": "model-a",
+      "effort": "high"
+    },
+    "a-default": {
+      "agent": "fixture-a",
+      "modelName": "model-a",
+      "effort": null
+    },
+    "b": {
+      "agent": "fixture-b",
+      "modelName": "model-b",
+      "effort": null
+    },
+    "c": {
+      "agent": "fixture-c",
+      "modelName": "model-c",
+      "effort": null
+    },
+    "d": {
+      "agent": "fixture-d",
+      "modelName": "model-d",
+      "effort": null
+    }
+  },
+  "scenarios": [
+    {
+      "id": "M1",
+      "tasks": [
+        {"taskId": "on-time-bonus", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "on-time-bonus", "alias": "a",
+          "events": [
+            {"eventId": "M1/on-time-bonus/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/on-time-bonus/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/on-time-bonus/bonus", "kind": "bonus", "attempt": 1, "outcome": "aboveExpectation", "by": "lead", "state": "confirmed", "preRegistered": true, "comparableScope": true, "unit": "fixture-units", "baseline": 100, "measured": 80, "threshold": 0.2, "allCriteriaMet": true, "allCoverageMet": true, "openKnownDefects": 0}
+          ]
+        },
+        {"taskId": "extended-accepted", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "extended-accepted", "alias": "a",
+          "events": [
+            {"eventId": "M1/extended-accepted/try-1-extensionApproved", "kind": "attempt", "attempt": 1, "outcome": "extensionApproved"},
+            {"eventId": "M1/extended-accepted/try-1-extendedOk", "kind": "attempt", "attempt": 1, "outcome": "extendedOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/extended-accepted/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"}
+          ]
+        },
+        {"taskId": "missing-receipt", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "missing-receipt", "alias": "a",
+          "events": [
+            {"eventId": "M1/missing-receipt/try-1-missingReceipt", "kind": "attempt", "attempt": 1, "outcome": "missingReceipt", "processExitCode": 0, "receiptValid": false, "commitRequired": false, "delivered": false, "ok": false}
+          ]
+        },
+        {"taskId": "missing-commit", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "missing-commit", "alias": "a",
+          "events": [
+            {"eventId": "M1/missing-commit/try-1-missingCommit", "kind": "attempt", "attempt": 1, "outcome": "missingCommit", "processExitCode": 0, "receiptValid": true, "commitRequired": true, "commitValid": false, "delivered": false, "ok": false}
+          ]
+        },
+        {"taskId": "unknown-legacy", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "unknown-legacy", "alias": "a",
+          "events": [
+            {"eventId": "M1/unknown-legacy/try-1-legacyExitOnly", "kind": "attempt", "attempt": 1, "outcome": "legacyExitOnly", "processExitCode": 0}
+          ]
+        },
+        {"taskId": "bonus-no-measurement", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "bonus-no-measurement", "alias": "a",
+          "events": [
+            {"eventId": "M1/bonus-no-measurement/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/bonus-no-measurement/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/bonus-no-measurement/bonus", "kind": "bonus", "attempt": 1, "outcome": "aboveExpectation", "by": "lead", "state": "confirmed", "preRegistered": true, "comparableScope": true, "unit": "fixture-units", "baseline": 100, "measured": null, "threshold": 0.2, "allCriteriaMet": true, "allCoverageMet": true, "openKnownDefects": 0}
+          ]
+        },
+        {"taskId": "bonus-no-registration", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "bonus-no-registration", "alias": "a",
+          "events": [
+            {"eventId": "M1/bonus-no-registration/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/bonus-no-registration/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/bonus-no-registration/bonus", "kind": "bonus", "attempt": 1, "outcome": "aboveExpectation", "by": "lead", "state": "confirmed", "preRegistered": false, "comparableScope": true, "unit": "fixture-units", "baseline": 100, "measured": 80, "threshold": 0.2, "allCriteriaMet": true, "allCoverageMet": true, "openKnownDefects": 0}
+          ]
+        },
+        {"taskId": "defects-independent", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "defects-independent", "alias": "a",
+          "events": [
+            {"eventId": "M1/defects-independent/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/defects-independent/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/defects-independent/rx", "kind": "defect", "attempt": 1, "outcome": "substantive", "by": "lead", "state": "confirmed", "rootCauseId": "rx"},
+            {"eventId": "M1/defects-independent/rx-repeat", "kind": "defect", "attempt": 1, "outcome": "substantive", "by": "lead", "state": "confirmed", "rootCauseId": "rx"},
+            {"eventId": "M1/defects-independent/ry", "kind": "defect", "attempt": 1, "outcome": "substantive", "by": "lead", "state": "confirmed", "rootCauseId": "ry"}
+          ]
+        },
+        {"taskId": "d-q-same-root", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "d-q-same-root", "alias": "a",
+          "events": [
+            {"eventId": "M1/d-q-same-root/try-1-verificationFailed", "kind": "attempt", "attempt": 1, "outcome": "verificationFailed", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": false, "rootCauseId": "shared"},
+            {"eventId": "M1/d-q-same-root/returned", "kind": "verdict", "attempt": 1, "outcome": "changesRequested", "by": "lead", "state": "confirmed", "rootCauseId": "shared"}
+          ]
+        },
+        {"taskId": "d-lower", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "d-lower", "alias": "a",
+          "events": [
+            {"eventId": "M1/d-lower/try-1-extensionApproved", "kind": "attempt", "attempt": 1, "outcome": "extensionApproved"},
+            {"eventId": "M1/d-lower/try-1-timeoutReplaced", "kind": "attempt", "attempt": 1, "outcome": "timeoutReplaced"},
+            {"eventId": "M1/d-lower/try-2-missingReceipt", "kind": "attempt", "attempt": 2, "outcome": "missingReceipt", "processExitCode": 0, "receiptValid": false, "commitRequired": false, "delivered": false, "ok": false},
+            {"eventId": "M1/d-lower/try-3-executionFailed", "kind": "attempt", "attempt": 3, "outcome": "executionFailed", "processExitCode": 7, "delivered": false, "ok": false}
+          ]
+        },
+        {"taskId": "d-upper", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "d-upper", "alias": "a",
+          "events": [
+            {"eventId": "M1/d-upper/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/d-upper/try-2-onTimeOk", "kind": "attempt", "attempt": 2, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "extension-other-fail", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "extension-other-fail", "alias": "a",
+          "events": [
+            {"eventId": "M1/extension-other-fail/try-1-extensionApproved", "kind": "attempt", "attempt": 1, "outcome": "extensionApproved"},
+            {"eventId": "M1/extension-other-fail/try-1-executionFailed", "kind": "attempt", "attempt": 1, "outcome": "executionFailed", "processExitCode": 7, "delivered": false, "ok": false}
+          ]
+        },
+        {"taskId": "changed-verdict-same-root", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "changed-verdict-same-root", "alias": "a",
+          "events": [
+            {"eventId": "M1/changed-verdict-same-root/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/changed-verdict-same-root/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/changed-verdict-same-root/r1", "kind": "defect", "attempt": 1, "outcome": "substantive", "by": "lead", "state": "confirmed", "rootCauseId": "r1"},
+            {"eventId": "M1/changed-verdict-same-root/returned", "kind": "verdict", "attempt": 1, "outcome": "changesRequested", "by": "lead", "state": "confirmed", "rootCauseId": "r1", "recordedAt": "2026-11-22T12:00:00.000Z", "supersedes": "M1/changed-verdict-same-root/accept"}
+          ]
+        },
+        {"taskId": "blocked-attributable", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "blocked-attributable", "alias": "a",
+          "events": [
+            {"eventId": "M1/blocked-attributable/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/blocked-attributable/blocked", "kind": "verdict", "attempt": 1, "outcome": "blocked", "by": "lead", "state": "confirmed", "attributable": true}
+          ]
+        },
+        {"taskId": "blocked-external", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "blocked-external", "alias": "a",
+          "events": [
+            {"eventId": "M1/blocked-external/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/blocked-external/blocked", "kind": "verdict", "attempt": 1, "outcome": "blocked", "by": "lead", "state": "confirmed", "attributable": false}
+          ]
+        },
+        {"taskId": "positive-20", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "caps", "alias": "c",
+          "events": [
+            {"eventId": "M1/positive-20/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/positive-20/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/positive-20/root-a", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "root-a"},
+            {"eventId": "M1/positive-20/root-b", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "root-b"}
+          ]
+        },
+        {"taskId": "positive-21", "originalTaskAt": "2026-11-21T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "caps", "alias": "c",
+          "events": [
+            {"eventId": "M1/positive-21/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/positive-21/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/positive-21/root-a", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "root-a"},
+            {"eventId": "M1/positive-21/root-b", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "root-b"}
+          ]
+        },
+        {"taskId": "positive-22", "originalTaskAt": "2026-11-22T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "caps", "alias": "c",
+          "events": [
+            {"eventId": "M1/positive-22/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/positive-22/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/positive-22/root-a", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "root-a"},
+            {"eventId": "M1/positive-22/root-b", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "root-b"}
+          ]
+        },
+        {"taskId": "positive-23", "originalTaskAt": "2026-11-23T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "caps", "alias": "c",
+          "events": [
+            {"eventId": "M1/positive-23/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/positive-23/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/positive-23/root-a", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "root-a"},
+            {"eventId": "M1/positive-23/root-b", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "root-b"}
+          ]
+        },
+        {"taskId": "positive-24", "originalTaskAt": "2026-11-24T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "caps", "alias": "c",
+          "events": [
+            {"eventId": "M1/positive-24/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/positive-24/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/positive-24/root-a", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "root-a"},
+            {"eventId": "M1/positive-24/root-b", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "root-b"}
+          ]
+        },
+        {"taskId": "negative-20", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "caps", "alias": "d",
+          "events": [
+            {"eventId": "M1/negative-20/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/negative-20/accept", "kind": "verdict", "attempt": 1, "outcome": "changesRequested", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/negative-20/root-a", "kind": "finding", "attempt": 1, "outcome": "miss", "by": "lead", "state": "confirmed", "rootCauseId": "root-a", "fixedVersionHadIssue": true, "inPreRegisteredCriteria": true, "discoverable": true}
+          ]
+        },
+        {"taskId": "negative-21", "originalTaskAt": "2026-11-21T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "caps", "alias": "d",
+          "events": [
+            {"eventId": "M1/negative-21/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/negative-21/accept", "kind": "verdict", "attempt": 1, "outcome": "changesRequested", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/negative-21/root-a", "kind": "finding", "attempt": 1, "outcome": "miss", "by": "lead", "state": "confirmed", "rootCauseId": "root-a", "fixedVersionHadIssue": true, "inPreRegisteredCriteria": true, "discoverable": true}
+          ]
+        },
+        {"taskId": "negative-22", "originalTaskAt": "2026-11-22T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "caps", "alias": "d",
+          "events": [
+            {"eventId": "M1/negative-22/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/negative-22/accept", "kind": "verdict", "attempt": 1, "outcome": "changesRequested", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/negative-22/root-a", "kind": "finding", "attempt": 1, "outcome": "miss", "by": "lead", "state": "confirmed", "rootCauseId": "root-a", "fixedVersionHadIssue": true, "inPreRegisteredCriteria": true, "discoverable": true}
+          ]
+        },
+        {"taskId": "negative-23", "originalTaskAt": "2026-11-23T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "caps", "alias": "d",
+          "events": [
+            {"eventId": "M1/negative-23/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/negative-23/accept", "kind": "verdict", "attempt": 1, "outcome": "changesRequested", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/negative-23/root-a", "kind": "finding", "attempt": 1, "outcome": "miss", "by": "lead", "state": "confirmed", "rootCauseId": "root-a", "fixedVersionHadIssue": true, "inPreRegisteredCriteria": true, "discoverable": true}
+          ]
+        },
+        {"taskId": "negative-24", "originalTaskAt": "2026-11-24T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "caps", "alias": "d",
+          "events": [
+            {"eventId": "M1/negative-24/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M1/negative-24/accept", "kind": "verdict", "attempt": 1, "outcome": "changesRequested", "by": "lead", "state": "confirmed"},
+            {"eventId": "M1/negative-24/root-a", "kind": "finding", "attempt": 1, "outcome": "miss", "by": "lead", "state": "confirmed", "rootCauseId": "root-a", "fixedVersionHadIssue": true, "inPreRegisteredCriteria": true, "discoverable": true}
+          ]
+        }
+      ],
+      "queries": [
+        {"id": "on-time-bonus", "project": "project-fixture", "role": "builder", "profile": "on-time-bonus", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "extended-accepted", "project": "project-fixture", "role": "builder", "profile": "extended-accepted", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "missing-receipt", "project": "project-fixture", "role": "builder", "profile": "missing-receipt", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "missing-commit", "project": "project-fixture", "role": "builder", "profile": "missing-commit", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "unknown-legacy", "project": "project-fixture", "role": "builder", "profile": "unknown-legacy", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "bonus-no-measurement", "project": "project-fixture", "role": "builder", "profile": "bonus-no-measurement", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "bonus-no-registration", "project": "project-fixture", "role": "builder", "profile": "bonus-no-registration", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "defects-independent", "project": "project-fixture", "role": "builder", "profile": "defects-independent", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "d-q-same-root", "project": "project-fixture", "role": "builder", "profile": "d-q-same-root", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "d-lower", "project": "project-fixture", "role": "builder", "profile": "d-lower", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "d-upper", "project": "project-fixture", "role": "builder", "profile": "d-upper", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "extension-other-fail", "project": "project-fixture", "role": "builder", "profile": "extension-other-fail", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "changed-verdict-same-root", "project": "project-fixture", "role": "builder", "profile": "changed-verdict-same-root", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "blocked-attributable", "project": "project-fixture", "role": "builder", "profile": "blocked-attributable", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "blocked-external", "project": "project-fixture", "role": "builder", "profile": "blocked-external", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "caps", "project": "project-fixture", "role": "auditor", "profile": "caps", "mode": "adaptive", "candidates": ["c", "d"]}
+      ]
+    },
+    {
+      "id": "M2",
+      "tasks": [
+        {"taskId": "m2-first", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M2/m2-first/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "m2-second", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "b",
+          "events": [
+            {"eventId": "M2/m2-second/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M2/m2-second/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M2/m2-second/bonus", "kind": "bonus", "attempt": 1, "outcome": "aboveExpectation", "by": "lead", "state": "confirmed", "preRegistered": true, "comparableScope": true, "unit": "fixture-units", "baseline": 100, "measured": 80, "threshold": 0.2, "allCriteriaMet": true, "allCoverageMet": true, "openKnownDefects": 0}
+          ]
+        }
+      ],
+      "queries": [
+        {"id": "adaptive", "project": "project-fixture", "role": "builder", "profile": "pool", "mode": "adaptive", "candidates": ["a", "a-shadow", "b"]},
+        {"id": "fixed", "project": "project-fixture", "role": "builder", "profile": "pool", "mode": "fixed", "candidates": ["a", "a-shadow", "b"]}
+      ]
+    },
+    {
+      "id": "M3",
+      "tasks": [
+        {"taskId": "w-upper-after", "originalTaskAt": "2026-12-04T00:00:00.001Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/w-upper-after/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "w-upper", "originalTaskAt": "2026-12-04T00:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/w-upper/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "w-recent", "originalTaskAt": "2026-12-03T23:59:59.999Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/w-recent/try-1-executionFailed", "kind": "attempt", "attempt": 1, "outcome": "executionFailed", "processExitCode": 7, "delivered": false, "ok": false}
+          ]
+        },
+        {"taskId": "w-recent", "originalTaskAt": "2026-12-03T23:59:59.999Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a-shadow",
+          "events": [
+            {"eventId": "M3/w-recent/try-2-onTimeOk", "kind": "attempt", "attempt": 2, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "w-mid", "originalTaskAt": "2026-11-18T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a-shadow",
+          "events": [
+            {"eventId": "M3/w-mid/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M3/w-mid/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "w-lower-plus", "originalTaskAt": "2026-11-04T00:00:00.001Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/w-lower-plus/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "w-lower-z", "originalTaskAt": "2026-11-04T00:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/w-lower-z/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "w-lower-a", "originalTaskAt": "2026-11-04T00:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/w-lower-a/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "w-lower-before", "originalTaskAt": "2026-11-03T23:59:59.999Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/w-lower-before/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "current", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/current/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M3/current/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"}
+          ]
+        },
+        {"taskId": "isolated-effort", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a-default",
+          "events": [
+            {"eventId": "M3/isolated-effort/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "isolated-role", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/isolated-role/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "isolated-profile", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "another-pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/isolated-profile/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        },
+        {"taskId": "isolated-project", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "another-project", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M3/isolated-project/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true}
+          ]
+        }
+      ],
+      "queries": [
+        {"id": "main", "project": "project-fixture", "role": "builder", "profile": "pool", "mode": "adaptive", "candidates": ["a", "a-shadow", "b"]},
+        {"id": "effort", "project": "project-fixture", "role": "builder", "profile": "pool", "mode": "adaptive", "candidates": ["a-default"]},
+        {"id": "role", "project": "project-fixture", "role": "auditor", "profile": "pool", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "profile", "project": "project-fixture", "role": "builder", "profile": "another-pool", "mode": "adaptive", "candidates": ["a"]},
+        {"id": "project", "project": "another-project", "role": "builder", "profile": "pool", "mode": "adaptive", "candidates": ["a"]}
+      ]
+    },
+    {
+      "id": "M4",
+      "tasks": [
+        {"taskId": "attrib-main", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M4/attrib-main/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M4/attrib-main/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M4/attrib-main/product-root", "kind": "defect", "attempt": 1, "outcome": "substantive", "by": "lead", "state": "confirmed", "rootCauseId": "product-root", "recordedAt": "2026-11-26T12:00:00.000Z"},
+            {"eventId": "M4/attrib-main/self-claim", "kind": "defect", "attempt": 1, "outcome": "substantive", "by": "subject", "state": "confirmed", "rootCauseId": "self-claim", "recordedAt": "2026-11-26T12:00:00.000Z"}
+          ]
+        },
+        {"taskId": "old-task", "originalTaskAt": "2026-11-03T23:59:59.999Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M4/old-task/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M4/old-task/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M4/old-task/old-correction", "kind": "verdict", "attempt": 1, "outcome": "changesRequested", "by": "lead", "state": "confirmed", "recordedAt": "2026-11-29T12:00:00.000Z", "supersedes": "M4/old-task/accept"}
+          ]
+        },
+        {"taskId": "neutral", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M4/neutral/try-1-quota", "kind": "attempt", "attempt": 1, "outcome": "quota"},
+            {"eventId": "M4/neutral/try-2-auth", "kind": "attempt", "attempt": 2, "outcome": "auth"},
+            {"eventId": "M4/neutral/try-3-platformFailure", "kind": "attempt", "attempt": 3, "outcome": "platformFailure"},
+            {"eventId": "M4/neutral/try-4-requirementChange", "kind": "attempt", "attempt": 4, "outcome": "requirementChange"},
+            {"eventId": "M4/neutral/try-5-externalBlock", "kind": "attempt", "attempt": 5, "outcome": "externalBlock"}
+          ]
+        },
+        {"taskId": "external-extension", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "builder", "profile": "pool", "alias": "a",
+          "events": [
+            {"eventId": "M4/external-extension/try-1-extensionApproved", "kind": "attempt", "attempt": 1, "outcome": "extensionApproved", "recordedAt": "2026-11-21T12:00:00.000Z"},
+            {"eventId": "M4/external-extension/try-1-extendedOk", "kind": "attempt", "attempt": 1, "outcome": "extendedOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true, "recordedAt": "2026-11-26T12:00:00.000Z", "extensionCause": "external"}
+          ]
+        },
+        {"taskId": "attrib-main", "originalTaskAt": "2026-11-20T12:00:00.000Z", "project": "project-fixture", "role": "auditor", "profile": "audit-pool", "alias": "c",
+          "events": [
+            {"eventId": "M4/attrib-main/try-1-onTimeOk", "kind": "attempt", "attempt": 1, "outcome": "onTimeOk", "processExitCode": 0, "receiptValid": true, "commitRequired": false, "delivered": true, "ok": true},
+            {"eventId": "M4/attrib-main/accept", "kind": "verdict", "attempt": 1, "outcome": "accepted", "by": "lead", "state": "confirmed"},
+            {"eventId": "M4/attrib-main/block-1", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "block-1"},
+            {"eventId": "M4/attrib-main/block-1-redelivery", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "block-1"},
+            {"eventId": "M4/attrib-main/block-2", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "confirmed", "rootCauseId": "block-2"},
+            {"eventId": "M4/attrib-main/minor", "kind": "finding", "attempt": 1, "outcome": "nonBlocking", "by": "lead", "state": "confirmed", "rootCauseId": "minor"},
+            {"eventId": "M4/attrib-main/false-root", "kind": "finding", "attempt": 1, "outcome": "falsePositive", "by": "lead", "state": "confirmed", "rootCauseId": "false-root"},
+            {"eventId": "M4/attrib-main/product-root", "kind": "finding", "attempt": 1, "outcome": "miss", "by": "lead", "state": "confirmed", "rootCauseId": "product-root", "fixedVersionHadIssue": true, "inPreRegisteredCriteria": true, "discoverable": true},
+            {"eventId": "M4/attrib-main/later", "kind": "finding", "attempt": 1, "outcome": "laterRequirement", "by": "lead", "state": "confirmed", "rootCauseId": "later", "fixedVersionHadIssue": false, "inPreRegisteredCriteria": false, "discoverable": false},
+            {"eventId": "M4/attrib-main/disputed", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "lead", "state": "pending", "rootCauseId": "disputed"},
+            {"eventId": "M4/attrib-main/revoke-false", "kind": "revoke", "attempt": 1, "outcome": "falsePositive", "by": "lead", "state": "confirmed", "rootCauseId": "false-root", "recordedAt": "2026-11-28T12:00:00.000Z", "supersedes": "M4/attrib-main/false-root"},
+            {"eventId": "M4/attrib-main/correct-miss", "kind": "finding", "attempt": 1, "outcome": "laterRequirement", "by": "lead", "state": "confirmed", "rootCauseId": "product-root", "recordedAt": "2026-11-29T12:00:00.000Z", "supersedes": "M4/attrib-main/product-root", "fixedVersionHadIssue": true, "inPreRegisteredCriteria": false, "discoverable": true},
+            {"eventId": "M4/attrib-main/self-finding", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "subject", "state": "confirmed", "rootCauseId": "self-finding"},
+            {"eventId": "M4/attrib-main/self-replace", "kind": "finding", "attempt": 1, "outcome": "blocking", "by": "subject", "state": "confirmed", "rootCauseId": "false-root", "recordedAt": "2026-11-27T12:00:00.000Z", "supersedes": "M4/attrib-main/false-root"}
+          ]
+        }
+      ],
+      "queries": [
+        {"id": "builder-pending-extension", "project": "project-fixture", "role": "builder", "profile": "pool", "mode": "adaptive", "candidates": ["a", "b"], "knownAt": "2026-11-24T12:00:00.000Z"},
+        {"id": "builder-before", "project": "project-fixture", "role": "builder", "profile": "pool", "mode": "adaptive", "candidates": ["a", "b"], "knownAt": "2026-11-27T12:00:00.000Z"},
+        {"id": "builder-corrected", "project": "project-fixture", "role": "builder", "profile": "pool", "mode": "adaptive", "candidates": ["a", "b"]},
+        {"id": "auditor-before", "project": "project-fixture", "role": "auditor", "profile": "audit-pool", "mode": "adaptive", "candidates": ["c", "d"], "knownAt": "2026-11-27T12:00:00.000Z"},
+        {"id": "auditor-revoked", "project": "project-fixture", "role": "auditor", "profile": "audit-pool", "mode": "adaptive", "candidates": ["c", "d"], "knownAt": "2026-11-28T12:00:00.000Z"},
+        {"id": "auditor-corrected", "project": "project-fixture", "role": "auditor", "profile": "audit-pool", "mode": "adaptive", "candidates": ["c", "d"], "knownAt": "2026-11-29T12:00:00.000Z"}
+      ]
+    }
+  ]
+}

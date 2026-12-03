@@ -1,0 +1,72 @@
+M1 on-time-bonus order=a scores=[7] P=1.00
+  a H=7 samples={"on-time-bonus":[1,6,0,7,7]}
+M1 extended-accepted order=a scores=[2] P=1.00
+  a H=2 samples={"extended-accepted":[-2,4,0,2,2]}
+M1 missing-receipt order=a scores=[-5] P=1.00
+  a H=-5 samples={"missing-receipt":[-5,0,0,-5,-5]}
+M1 missing-commit order=a scores=[-5] P=1.00
+  a H=-5 samples={"missing-commit":[-5,0,0,-5,-5]}
+M1 unknown-legacy order=a scores=[0] P=1.00
+  a H=0 samples={"unknown-legacy":[0,0,0,0,0]}
+M1 bonus-no-measurement order=a scores=[5] P=1.00
+  a H=5 samples={"bonus-no-measurement":[1,4,0,5,5]}
+M1 bonus-no-registration order=a scores=[5] P=1.00
+  a H=5 samples={"bonus-no-registration":[1,4,0,5,5]}
+M1 defects-independent order=a scores=[-7] P=1.00
+  a H=-7 samples={"defects-independent":[1,-8,0,-7,-7]}
+M1 d-q-same-root order=a scores=[-4] P=1.00
+  a H=-4 samples={"d-q-same-root":[0,-4,0,-4,-4]}
+M1 d-lower order=a scores=[-6] P=1.00
+  a H=-6 samples={"d-lower":[-6,0,0,-6,-6]}
+M1 d-upper order=a scores=[1] P=1.00
+  a H=1 samples={"d-upper":[1,0,0,1,1]}
+M1 extension-other-fail order=a scores=[-2] P=1.00
+  a H=-2 samples={"extension-other-fail":[-2,0,0,-2,-2]}
+M1 changed-verdict-same-root order=a scores=[-5] P=1.00
+  a H=-5 samples={"changed-verdict-same-root":[1,-6,0,-5,-5]}
+M1 blocked-attributable order=a scores=[-5] P=1.00
+  a H=-5 samples={"blocked-attributable":[1,-6,0,-5,-5]}
+M1 blocked-external order=a scores=[1] P=1.00
+  a H=1 samples={"blocked-external":[1,0,0,1,1]}
+M1 caps order=c,d scores=[40, -42] P=0.92499942680324678682876148666273658641991740635373,0.075000573196753213171238513337263413580082593646238
+  c H=40 samples={"positive-24":[1,4,4,9,8],"positive-23":[1,4,4,9,8],"positive-22":[1,4,4,9,8],"positive-21":[1,4,4,9,8],"positive-20":[1,4,4,9,8]}
+  d H=-40 samples={"negative-24":[1,-4,-6,-9,-8],"negative-23":[1,-4,-6,-9,-8],"negative-22":[1,-4,-6,-9,-8],"negative-21":[1,-4,-6,-9,-8],"negative-20":[1,-4,-6,-9,-8]}
+M2 exact 43/120 77/120
+M2 adaptive order=a,b scores=[1, 5] P=0.35833333333333333333333333333333333333333333333333,0.64166666666666666666666666666666666666666666666667
+  a H=1 samples={"m2-first":[1,0,0,1,1]}
+  b H=7 samples={"m2-second":[1,6,0,7,7]}
+M2 fixed order=a,b scores=[1, 5] P=1,0
+  a H=1 samples={"m2-first":[1,0,0,1,1]}
+  b H=7 samples={"m2-second":[1,6,0,7,7]}
+M3 window 2026-11-04T00:00:00+00:00 2026-12-04T00:00:00+00:00 eligible=w-upper,w-recent,w-mid,w-lower-plus,w-lower-a,w-lower-z sixth=w-lower-z
+M3 main order=a,b scores=[4, -2] P=0.70297670628081977386244702412050189520450825883704,0.29702329371918022613755297587949810479549174116298
+  a H=4 samples={"w-upper":[1,0,0,1,1],"w-recent":[0,0,0,0,0],"w-mid":[1,0,0,1,1],"w-lower-plus":[1,0,0,1,1],"w-lower-a":[1,0,0,1,1]}
+  b H=0 samples={}
+M3 effort order=a-default scores=[1] P=1.00
+  a-default H=1 samples={"isolated-effort":[1,0,0,1,1]}
+M3 role order=a scores=[1] P=1.00
+  a H=1 samples={"isolated-role":[1,0,0,1,1]}
+M3 profile order=a scores=[1] P=1.00
+  a H=1 samples={"isolated-profile":[1,0,0,1,1]}
+M3 project order=a scores=[1] P=1.00
+  a H=1 samples={"isolated-project":[1,0,0,1,1]}
+M4 positive roots +2,+2,+1 -> +4; old-task original date 2026-11-03T23:59:59.999Z correction 2026-11-29T12:00:00.000Z outside
+M4 builder-pending-extension order=a,b scores=[3, -2] P=0.67340266997139934088008662050285296253530212422712,0.32659733002860065911991337949714703746469787577287
+  a H=3 samples={"attrib-main":[1,4,0,5,5],"external-extension":[-2,0,0,-2,-2],"neutral":[0,0,0,0,0]}
+  b H=0 samples={}
+M4 builder-before order=a,b scores=[-1, -2] P=0.53673157433350316161864713100537351721713656946962,0.46326842566649683838135286899462648278286343053037
+  a H=-1 samples={"attrib-main":[1,-2,0,-1,-1],"external-extension":[0,0,0,0,0],"neutral":[0,0,0,0,0]}
+  b H=0 samples={}
+M4 builder-corrected order=a,b scores=[-1, -2] P=0.53673157433350316161864713100537351721713656946962,0.46326842566649683838135286899462648278286343053037
+  a H=-1 samples={"attrib-main":[1,-2,0,-1,-1],"external-extension":[0,0,0,0,0],"neutral":[0,0,0,0,0]}
+  b H=0 samples={}
+M4 auditor-before order=c,d scores=[2, -2] P=0.64166666666666666666666666666666666666666666666667,0.35833333333333333333333333333333333333333333333333
+  c H=2 samples={"attrib-main":[1,4,-3,2,2]}
+  d H=0 samples={}
+M4 auditor-revoked order=c,d scores=[3, -2] P=0.67340266997139934088008662050285296253530212422712,0.32659733002860065911991337949714703746469787577287
+  c H=3 samples={"attrib-main":[1,4,-2,3,3]}
+  d H=0 samples={}
+M4 auditor-corrected order=c,d scores=[8, -2] P=0.79731206090101538174433091411893633976977792334577,0.20268793909898461825566908588106366023022207665425
+  c H=8 samples={"attrib-main":[1,4,4,9,8]}
+  d H=0 samples={}
+matched 29 queries and 39 candidate rows; probability absolute tolerance 1e-15
