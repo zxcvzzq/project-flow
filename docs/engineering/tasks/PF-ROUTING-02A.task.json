@@ -1,0 +1,200 @@
+{
+  "id": "PF-ROUTING-02A",
+  "title": "Separate delivery from process success",
+  "role": "builder",
+  "objective": "Make PF dispatch decide delivered separately from process ok: parse and render the task-package estimate/delivery contract, freeze the designated dispatch chain in preview, verify a receipt and optional commit produced by this attempt, optionally run check-return, write the terminal delivery facts to the compatibility ledger, and require the six-field escalation template for new task packages while keeping old packages and receipts readable.",
+  "non_goals": [
+    "No KIE edits. No managed jobs, deadline timers, reassignment, or DSH notification receiver (that is 02B). No score formula, weights, model-feedback changes, or audit scoring (that is 02C). No provider calls, no real supplier inference, no production data. No push, no formal gate, no models.json or .flow.json edits. Do not change KIE P3/P4 product code."
+  ],
+  "allowed_paths": [
+    "src/core/task-package.ts",
+    "src/core/brief.ts",
+    "src/core/agent-runs.ts",
+    "src/core/delivery.ts",
+    "src/core/receipt.ts",
+    "src/core/rules.ts",
+    "src/commands/run.ts",
+    "src/commands/brief.ts",
+    "src/commands/check-return.ts",
+    "src/commands/dispatch.ts",
+    "src/cli.ts",
+    "tests/task-package.test.ts",
+    "tests/task-package-core.test.ts",
+    "tests/brief.test.ts",
+    "tests/brief-core.test.ts",
+    "tests/run.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/check-return.test.ts",
+    "tests/agent-runs.test.ts",
+    "tests/delivery.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "skills/project-flow-builder/SKILL.md",
+    "skills/project-flow/SKILL.md",
+    "docs/engineering/tasks/交付-PF-ROUTING-02A.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "models.json",
+    ".flow.json",
+    "docs/engineering/tasks/PF-ROUTING-02A.task.json",
+    "docs/engineering/tasks/PF-ROUTING-02A任务书.md",
+    "docs/engineering/plans/PF-ROUTING-02.md"
+  ],
+  "risk": "L1",
+  "review_level": "L1",
+  "reviewer": "codex-main",
+  "red_lines": [
+    "Never count exit 0 without a valid, attempt-owned receipt as success; the old v1 projection must keep exitCode 0 with failure=other so old readers do not add a success sample.",
+    "Never weaken or bypass check-return, allowed_paths, forbidden_paths, or the read-only auditor boundary.",
+    "Do not rewrite the setup commit or amend history; commit validation must reject a non-descendant base.",
+    "Do not write models.json, .flow.json, provider credentials, or production data.",
+    "This batch sets delivery.requireCommit=true. The generated legacy Delivery section still says \"do not git add / commit / push\"; that stale line is the defect A1 must remove and does not apply here. Stage and commit the implementation and receipt yourself (never push), then report the commit SHA."
+  ],
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "Add optional top-level estimate and delivery to the shared task-package parser. estimate requires a positive integer minutes and non-empty basis; optional extensionMinutes is a positive integer defaulting to ceil(minutes * 0.5), confidence is low|medium|high, primary is a non-empty alias, agent/model/effort are optional strings (effort may be null), fallback is a non-empty alias array, and calls/tokens are positive integers or null. delivery.requireCommit and delivery.checkReturn are booleans defaulting to false; delivery.base is an optional non-empty git ref defaulting to HEAD. An absent estimate block means 30 minutes and source=default; an absent delivery block means both flags false. Invalid present values exit 2 and name the exact field. Brief replaces the hard-coded \"do not git add / commit / push\" Delivery line with instructions derived from delivery: requireCommit=true demands a commit (no push), false leaves changes uncommitted; checkReturn is stated. Brief renders a ## 派单预算 section with effective minutes, extension, source, confidence, basis, primary/fallback identities, calls/tokens and delivery flags, and a ## 需要决定 template with the six fields needs/blocking/question/options/recommendation/consequence plus the fixed 待你决定（N 项） instruction. Old packages still render every existing section."
+    },
+    {
+      "id": "A2",
+      "statement": "run --dry-run --json returns estimate and delivery details plus the frozen primary and ordered fallback identities. When estimate.primary is present it pins the first candidate only if it resolves to exactly one configured executor; a triple-only assignment must resolve uniquely; ambiguous, unknown, forbidden or read-only-mismatched assignments exit 2 before any process. Without estimate.primary the existing profile behavior is unchanged. Dry-run starts no process and writes no ledger. Resolved setup/base SHA and delivery flags appear in preview and result. Brief and preview parse the same task package bytes and report the same estimate/delivery facts."
+    },
+    {
+      "id": "A3",
+      "statement": "Separate delivered from ok in RunResult, JSON output and the agent-runs row. exit 0 with a valid receipt means delivered=true. A receipt is valid only when it is produced or replaced by this attempt, sits at the agreed path, parses as an existing receipt with the six required front-matter fields and a non-empty body, and belongs to this task. The stdout channel writes atomically through a temporary file plus rename; the file channel snapshots the receipt before launch and rejects an unchanged pre-existing file. Missing, empty, chat-only, stale or wrong-path receipts map to missing_receipt or invalid_receipt with delivered=false, ok=false and CLI exit 1. The v1 quota/agent-run projection keeps the process exitCode 0 and failure=other so old readers do not count a success sample. A nonzero process exit records the real code and never invents delivery."
+    },
+    {
+      "id": "A4",
+      "statement": "When delivery.requireCommit is true, resolve delivery.base (default HEAD) before launch and require at least one new commit descendant of that base. The commit must include the agreed receipt path, the receipt blob at HEAD must be byte-identical to the verified receipt, every changed path must be inside allowed_paths, no changed path may be inside forbidden_paths, and the base may not be rewritten. Missing commit maps to missing_commit; non-descendant, forbidden/extra path, or receipt-blob mismatch maps to invalid_commit; both set delivered=false, ok=false, CLI exit 1 and leave the worktree intact. When false the commit check is skipped and old packages remain compatible."
+    },
+    {
+      "id": "A5",
+      "statement": "When delivery.checkReturn is true, after receipt and commit checks invoke the existing check-return with the exact task package, receipt, repo and resolved base plus --json, and persist the command, exitCode, errors, warnings and a report reference. A nonzero check-return maps to verification_failed with delivered=true, ok=false and CLI exit 1; warnings alone do not fail; an unavailable checker or unparsable checker output is an infrastructure failure distinct from a content failure. The check must not recurse into another dispatch or edit the receipt. When the new estimate or delivery contract is present, the receipt must contain ## 需要决定; entries require all six fields, needs must be user|lead|astra, blocking must be true|false, and the other four values must be non-empty. A missing field is named in the finding; legacy packages and receipts without the section stay readable."
+    },
+    {
+      "id": "A6",
+      "statement": "Prove with fake executors and a temporary git repository: a FIX4-style exit 0 with empty output is missing_receipt and CLI exit 1; stdout and file receipt channels succeed; empty, stale, wrong-task and symlink-escape receipts fail; missing, non-descendant, extra-path and receipt-mismatch commits fail; check-return warning, error and infrastructure cases are distinguished; a nonzero process with partial artifacts keeps the real code; dry-run starts no process and writes no ledger; old packages, old receipts and old ledger rows still parse; the same task package renders the same estimate/delivery in brief and preview; a real local short subprocess verifies the CLI exit code separately from the process code. Run npm run check, npm run docs:check when docs change, and flow check-return --base=<setup SHA>. Write the receipt with criterion-by-criterion results, exact commands and exit codes, red-before-green evidence, changed files, unverified items, the six-field ## 需要决定 section, and the 经验系统交付检查 section. Do not call a real provider."
+    }
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02.md",
+      "section": "三、02A 的交付契约"
+    },
+    {
+      "path": "src/commands/run.ts"
+    },
+    {
+      "path": "src/core/task-package.ts"
+    },
+    {
+      "path": "src/core/brief.ts"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "src/core/receipt.ts"
+    },
+    {
+      "path": "tests/run.test.ts"
+    }
+  ],
+  "estimate": {
+    "minutes": 18,
+    "extensionMinutes": 9,
+    "confidence": "medium",
+    "basis": "Two receipt channels, commit verification, optional check-return and old-CLI compatibility; implementation plus focused tests and a full check.",
+    "primary": "copilot-luna",
+    "agent": "copilot",
+    "model": "auto",
+    "effort": null,
+    "fallback": [
+      "qoder-qwen38-max"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "criterion",
+      "result",
+      "evidence"
+    ],
+    "sections": [
+      "判据复核",
+      "验证证据",
+      "变更文件",
+      "未验证",
+      "需要决定",
+      "经验系统交付检查",
+      "自决记录"
+    ],
+    "max_words": 1800
+  },
+  "review": {
+    "reviewer": "codex-main",
+    "level": "L1"
+  },
+  "experience": {
+    "note": "Operator OP-003/OP-002 matched by theme (git worktree hooks, warning consumers); project L-001/L-002 matched; generic LESSON-GEN-001/013 matched. Selected the three most transferable: cross-entry consistency, shared judgement plus warning format, and guard-must-red.",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project ledger: tag 测试",
+        "rule": "Before sharing a cross-entry decision, add a consistency test that feeds the same no-record input to both entries; only then extract a shared pure function.",
+        "why": "brief, preview and run must agree on estimate/delivery and receipt validity.",
+        "evidence": "docs/engineering/ledger/经验台账.md L-001"
+      },
+      {
+        "id": "L-002",
+        "hit": "project ledger: tag 回执",
+        "rule": "Converge the decision into a shared pure function that accepts unknown input and reuse the downstream format placeholder semantics; lock both red and green with positive/negative tests.",
+        "why": "The same delivery contract is consumed by brief, run, agent-runs and check-return.",
+        "evidence": "docs/engineering/ledger/经验台账.md L-002"
+      },
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "kit/06-通用经验: tag 门禁",
+        "rule": "A guard or gate must be shown to fail before it is trusted; prevent cache-based false green.",
+        "why": "The central risk is treating exit 0 as success without a receipt.",
+        "evidence": "kit/06-通用经验/LESSON-GEN-013-守卫与门禁可证伪.md"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "No hook or linked-worktree change in this batch."
+      },
+      {
+        "id": "OP-002",
+        "reason": "No new stderr warning in an existing passthrough contract; check-return JSON is the interface."
+      }
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "README.md",
+      "docs/DESIGN.md",
+      "skills/project-flow-builder/SKILL.md",
+      "skills/project-flow/SKILL.md"
+    ],
+    "note": "Record the estimate/delivery fields, delivered versus ok, failure names, legacy projection and the six-field escalation template."
+  },
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "7421646"
+  },
+  "access": {
+    "read_only": false
+  }
+}
