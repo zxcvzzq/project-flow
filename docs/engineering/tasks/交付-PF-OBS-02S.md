@@ -87,3 +87,11 @@ verified_against: 67e1bd4
 - 适用范围：契约冻结、评分口径、回归夹具等需第三方独立复算的统计样例。
 - 失效条件：指标 <5 且分支单一，或生成脚本本身未经独立复跑时。
 - 复核日期：2027-03-04。
+
+## 修订记录（勘误 · PF-OBS-02S-FIX · 2026-12-04）
+
+- 本回执与其证据 M1–M5 已由后续批 **PF-OBS-02S-FIX** 按独立审计 F1–F8 修订（该批 M1–M5 已重写为本批版本）：T-B11 终态归属规则（nUnknown、分母仍 10）、`unknownSampleRefs[]` 披露、pendingDecisions 纳入规则（DEC-6/DEC-7 可见）、model_fit 完整投影、evidence `projectId/worktreeId`、coverage 字段名统一、卡键字典序、diagnostics `projectId`——落点见契约 §十二 勘误表。
+- 「验证证据」#1 中「无时钟/网络（脚本源码检索留痕）」的表述当时不完整：旧 recompute 头注释 “no env” 与代码实际的 `SC_FIXTURE_DIR` 读取矛盾（F8），已改为如实声明并留真实使用与负例记录（新 M4/M8.md）。
+- 本回执引用的 `expected.json` sha `4b6e3742…c8d8d111` 与 `events.json` sha `f08e6b19…047c4` 为修订前状态；勘误后终值为 `839b295b…f8392c31` / `e07ac72b…ffdfd292`（新 M2.md）。
+- **冻结数值零变化**（交付率 9/10、一次通过 5/7、批次返工 3/14 与 2/9 等），「逐条判据」表结论在披露结构修订后仍成立；如有出入，以 PF-OBS-02S-FIX 回执与契约 §十二 为准。
+- 结论仅适用于 PF-OBS-02S + PF-OBS-02S-FIX 两批的冻结范围（合成夹具与契约文本），实现批 B1/B2 仍须按勘误后口径复核。
