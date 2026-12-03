@@ -1,0 +1,12 @@
+== setInterval / timers / network in changed src files ==
+src/core/job-dsh-transport.ts:32:/** Ports 8787/8812 are forbidden by the task red lines; this module never opens sockets. */
+src/core/job-dsh-transport.ts:33:export const FORBIDDEN_HOST_PORTS = [8787, 8812] as const;
+src/core/job-dsh-transport.ts:75:        'No DSH receiver was named for this package (contract §6 owner unconfirmed; ports 8787/8812 forbidden by red lines). Notification closure stays BLOCKED; the outbox keeps the record pending.',
+
+== setTimeout occurrences (context) ==
+src/commands/managed-job.ts:154:    await new Promise((r) => setTimeout(r, 40));
+src/commands/managed-job.ts:1540:  return new Promise((r) => setTimeout(r, ms));
+
+== spawn surface in transport ==
+24:import { spawnSync } from 'node:child_process';
+159:    const run = spawnSync('/bin/sh', ['-c', nomination.command], {

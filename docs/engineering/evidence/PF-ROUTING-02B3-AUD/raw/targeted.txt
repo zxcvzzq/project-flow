@@ -1,0 +1,31 @@
+✔ M1 flow run --managed persists-first and returns immediately; status is a deterministic read of the journal (1196.247459ms)
+✔ M1 foreground behavior untouched: --dry-run never writes the job journal; --managed+--dry-run exits 2 (653.698625ms)
+✔ M1 job list rebuilds runs from persisted events (fresh process, no memory) (529.565209ms)
+✔ M2 real executor success ticket: succeeded, one terminal notification, repeats decide nothing (1254.314125ms)
+✔ M2 exit 0 without a receipt never delivers: missing_receipt parks with an intervention record (900.603292ms)
+✔ M2 needs-intervention via invalid receipt parks delivery_failed:invalid_receipt (781.894709ms)
+✔ M2 requireCommit: committed attempt delivers; silent attempt misses with missing_commit (1531.956958ms)
+✔ M2 golden replay — all 12 frozen scenarios match expected.json field by field through the merged stack (2110.162333ms)
+✔ M2 takeover: revoked attempt 1 loses write power; late artifacts quarantine without touching attribution (1886.070917ms)
+✔ M3 with no named receiver the closure is BLOCKED: nothing delivered, nothing faked, record stays pending (1546.066042ms)
+✔ M3 protocol receiver: receive → same-eventId ACK; disconnect keeps in_flight; reconnect redelivers once (2783.412666ms)
+✔ M3 the wiring schedules nothing: no timer/poll in transport or command layer (0.405208ms)
+✔ M4 exit at the soft-deadline instant: verification wins with superseded_by_exit, one terminal (968.407375ms)
+✔ M4 restart recovery: CLI died mid-flight; a fresh pass never relaunches and drains the killed child (1269.600541ms)
+✔ M4 stop closes intake (rollback point); --drain finishes or freezes in-flight; resume reopens (3083.922333ms)
+✔ M6 P2-1 real check-return: content errors park verification_failed; compliant receipts succeed (1415.132ms)
+✔ M6 P2-2 one externally readable version: observations never advance the CAS run version (1173.358333ms)
+✔ M6 P3-1 tieSwap is a REAL swap: exchanging the same-instant input order projects identically (0.739791ms)
+✔ M6 P3-2 fsync sweep covers WAL/outbox/projection on every mutating call; crash markers repair (101.589542ms)
+✔ M6 P3-3 rowEventId has wiring semantics: it must name the notification_enqueued row of the same tx (54.165416ms)
+✔ CLI negatives: unknown run, missing --run, unknown subcommand, bad package → exit 2 without stack (837.971208ms)
+✔ default ledger root resolves under FLOW_HOME (never inside the repository) (180.446125ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24410.785959
+TARGETED_EXIT=0

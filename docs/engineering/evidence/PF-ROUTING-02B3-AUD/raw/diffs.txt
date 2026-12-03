@@ -1,0 +1,30 @@
+== D1 diff (fef423a..71feb97) ==
+src/cli.ts
+src/commands/managed-job.ts
+src/core/job-dsh-transport.ts
+tests/managed-job-cli.test.ts
+
+== D2 diff (71feb97..0773a38) ==
+docs/engineering/evidence/PF-ROUTING-02B3/M1.md
+docs/engineering/evidence/PF-ROUTING-02B3/M2.md
+docs/engineering/evidence/PF-ROUTING-02B3/M3.md
+docs/engineering/evidence/PF-ROUTING-02B3/M4.md
+docs/engineering/evidence/PF-ROUTING-02B3/M5.md
+docs/engineering/evidence/PF-ROUTING-02B3/M6.md
+docs/engineering/experience/GEN-PF-ROUTING-02B3.md
+"docs/engineering/tasks/\344\272\244\344\273\230-PF-ROUTING-02B3.md"
+
+== AUD setup diff (0773a38..37290c0) ==
+docs/engineering/tasks/PF-ROUTING-02B3-AUD.task.json
+"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-ROUTING-02B3-AUD.md"
+
+== frozen modules diff fef423a..0773a38 (expect empty) ==
+(end)
+
+== contract blobs: ls-tree setup vs hash-object working tree ==
+100644 blob 42d7c77c3a69e3e09c422a7129d55be161e0602f	docs/engineering/plans/PF-ROUTING-02B0/contract.md
+100644 blob f8fa79d7317a25d238ef7c28054c664d864b19c0	docs/engineering/plans/PF-ROUTING-02B0/events.json
+100644 blob 3dcff3964b0a0a7a8e3251eb8555a390560ab1a5	docs/engineering/plans/PF-ROUTING-02B0/expected.json
+42d7c77c3a69e3e09c422a7129d55be161e0602f
+f8fa79d7317a25d238ef7c28054c664d864b19c0
+3dcff3964b0a0a7a8e3251eb8555a390560ab1a5
