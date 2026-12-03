@@ -1,0 +1,167 @@
+{
+  "id": "PF-OBS-01A2-AUD",
+  "title": "PF 观测台 A2 · MCP 只读入口独立审计",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-01A2"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a2",
+    "head": "ceb0973"
+  },
+  "objective": "独立复核 PF-OBS-01A2：MCP flow_project_status 的只读性、与 CLI 同一投影的双入口一致性、越界与错误路径。自行构造夹具与负向反例，不采信 builder 测试结论。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/PF-OBS-01A2.task.json",
+      "section": "M1–M4"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A2.md"
+    },
+    {
+      "path": "plugin/mcp-server.mjs",
+      "section": "flow_project_status 注册与 callTool 分支"
+    },
+    {
+      "path": "tests/mcp-server.test.ts",
+      "section": "新增 6 条测试"
+    },
+    {
+      "path": "src/core/project-status.ts",
+      "section": "投影核"
+    },
+    {
+      "path": "src/commands/project-status.ts",
+      "section": "CLI 信封与有界 IO"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "MCP 只读约定"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-OBS-01A2-AUD/**",
+    "docs/engineering/tasks/交付-PF-OBS-01A2-AUD.md",
+    "docs/engineering/experience/GEN-PF-OBS-01A2-AUD.md"
+  ],
+  "forbidden_paths": [
+    "plugin/**",
+    "src/**",
+    "tests/**",
+    "docs/DESIGN.md",
+    "README.md",
+    "plugin/README.md",
+    "skills/**",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/tasks/PF-OBS-01A2.task.json",
+    "docs/engineering/tasks/PF-OBS-01A2-AUD.task.json"
+  ],
+  "criteria": [
+    {
+      "id": "B1",
+      "statement": "MCP 注册与信封：flow_project_status 在 tools/list 中，readOnlyHint=true，inputSchema 只允许 root/limit/cursor 且 additionalProperties=false；实机 stdio JSON-RPC 调用首个 content 块可解析，schema=project-status.v1，含 asOf/snapshotId/projects/evidence/diagnostics/nextCursor。",
+      "evidence": "B1.md"
+    },
+    {
+      "id": "B2",
+      "statement": "双入口一致：自建夹具（两个 .flow.json 项目，含分页）上，同 root/limit/cursor 的 MCP 结果与 flow project-status --json 在归一墙钟后深相等，snapshotId/nextCursor 逐字节相等；翻页第二页一致。",
+      "evidence": "B2.md"
+    },
+    {
+      "id": "B3",
+      "statement": "只读与边界：MCP 调用前后夹具全树摘要、git status、.git/index 哈希不变；越界 symlink 被跳过且外部路径零出现；非法参数返回 -32602 且不启动 CLI；不存在根/坏 cursor 返回错误信封无栈；无 root 且无授权根时拒绝而非扫描 cwd。",
+      "evidence": "B3.md"
+    },
+    {
+      "id": "B4",
+      "statement": "质量门与交付链：npm run check 0 failed 且 pass≥685；typecheck/docs:check 0；变更全在 allowed；check-return 以 2554e42 为 base exit 0/errors=0；无 push、未跑 gate。",
+      "evidence": "B4.md"
+    },
+    {
+      "id": "B5",
+      "statement": "回执真实性：核对 691/691、19 工具、snapshotId 7ed3f29e1d021eca 等自述数字；区分已实测与未验证（DSH 宿主重启、系统调用级只读取证、跨平台、并发扫描）。",
+      "evidence": "B5.md"
+    },
+    {
+      "id": "B6",
+      "statement": "按 P0–P3 列发现与未验证项，给出 ACCEPTED / CHANGES_REQUESTED / BLOCKED 建议；不替 lead 裁决。",
+      "evidence": "B6.md"
+    }
+  ],
+  "non_goals": [
+    "不修改 plugin/src/tests/docs 产品；不重启 DSH 宿主；不跑正式 gate；不执行项目脚本；不 push。"
+  ],
+  "red_lines": [
+    "只读：写入仅限审计证据目录、回执、GEN；不得改产品/测试/任务包。",
+    "夹具与临时文件放 /tmp，结束清理；不碰用户工作区与 dev 栈。",
+    "每条结论必须有命令、退出码、原始输出；不得只引 builder 回执。",
+    "发现产品缺陷只记录，不修复。",
+    "commit 只含审计证据/回执/GEN，不 push。"
+  ],
+  "estimate": {
+    "minutes": 30,
+    "extensionMinutes": 15,
+    "confidence": "medium",
+    "basis": "Independent MCP stdio probes, two-project fixture, dual-entry parity, read-only and symlink negatives, full check; reuses A1 projection.",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude-ro",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结论",
+      "逐条判据",
+      "独立反例",
+      "未验证",
+      "发现分级",
+      "建议"
+    ],
+    "max_words": 1500
+  },
+  "experience": {
+    "note": "项目库命中 L-002/L-001；重点验证跨入口同投影与只读负例。",
+    "candidates": [
+      {
+        "id": "L-002",
+        "hit": "project；跨入口一致性",
+        "rule": "跨入口共享判据收敛为同一纯函数",
+        "why": "MCP 必须转调同一 CLI 投影",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      },
+      {
+        "id": "L-001",
+        "hit": "project；跨入口一致性",
+        "rule": "先加同一输入跑多入口一致性测试",
+        "why": "双入口深比较是核心判据",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}
