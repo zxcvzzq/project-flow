@@ -1,0 +1,731 @@
+{
+  "schemaVersion": 1,
+  "policyVersion": "PF-ROUTING-02C0/v1",
+  "sampleFields": [
+    "D",
+    "Q",
+    "R",
+    "raw",
+    "T"
+  ],
+  "scenarios": [
+    {
+      "id": "M1",
+      "queries": [
+        {
+          "id": "on-time-bonus",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "on-time-bonus": [1, 6, 0, 7, 7]
+              },
+              "historyAdjustment": 7,
+              "baseScore": 0,
+              "score": 7,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "extended-accepted",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "extended-accepted": [-2, 4, 0, 2, 2]
+              },
+              "historyAdjustment": 2,
+              "baseScore": 0,
+              "score": 2,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "missing-receipt",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "missing-receipt": [-5, 0, 0, -5, -5]
+              },
+              "historyAdjustment": -5,
+              "baseScore": 0,
+              "score": -5,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "missing-commit",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "missing-commit": [-5, 0, 0, -5, -5]
+              },
+              "historyAdjustment": -5,
+              "baseScore": 0,
+              "score": -5,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "unknown-legacy",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "unknown-legacy": [0, 0, 0, 0, 0]
+              },
+              "historyAdjustment": 0,
+              "baseScore": 0,
+              "score": 0,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "bonus-no-measurement",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "bonus-no-measurement": [1, 4, 0, 5, 5]
+              },
+              "historyAdjustment": 5,
+              "baseScore": 0,
+              "score": 5,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "bonus-no-registration",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "bonus-no-registration": [1, 4, 0, 5, 5]
+              },
+              "historyAdjustment": 5,
+              "baseScore": 0,
+              "score": 5,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "defects-independent",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "defects-independent": [1, -8, 0, -7, -7]
+              },
+              "historyAdjustment": -7,
+              "baseScore": 0,
+              "score": -7,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "d-q-same-root",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "d-q-same-root": [0, -4, 0, -4, -4]
+              },
+              "historyAdjustment": -4,
+              "baseScore": 0,
+              "score": -4,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "d-lower",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "d-lower": [-6, 0, 0, -6, -6]
+              },
+              "historyAdjustment": -6,
+              "baseScore": 0,
+              "score": -6,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "d-upper",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "d-upper": [1, 0, 0, 1, 1]
+              },
+              "historyAdjustment": 1,
+              "baseScore": 0,
+              "score": 1,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "extension-other-fail",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "extension-other-fail": [-2, 0, 0, -2, -2]
+              },
+              "historyAdjustment": -2,
+              "baseScore": 0,
+              "score": -2,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "changed-verdict-same-root",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "changed-verdict-same-root": [1, -6, 0, -5, -5]
+              },
+              "historyAdjustment": -5,
+              "baseScore": 0,
+              "score": -5,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "blocked-attributable",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "blocked-attributable": [1, -6, 0, -5, -5]
+              },
+              "historyAdjustment": -5,
+              "baseScore": 0,
+              "score": -5,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "blocked-external",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "blocked-external": [1, 0, 0, 1, 1]
+              },
+              "historyAdjustment": 1,
+              "baseScore": 0,
+              "score": 1,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "caps",
+          "candidates": [
+            {
+              "alias": "c",
+              "samples": {
+                "positive-24": [1, 4, 4, 9, 8],
+                "positive-23": [1, 4, 4, 9, 8],
+                "positive-22": [1, 4, 4, 9, 8],
+                "positive-21": [1, 4, 4, 9, 8],
+                "positive-20": [1, 4, 4, 9, 8]
+              },
+              "historyAdjustment": 40,
+              "baseScore": 0,
+              "score": 40,
+              "relativeWeight": 1.0,
+              "probability": 0.9249994268032468,
+              "displayPercent": "92.50%"
+            },
+            {
+              "alias": "d",
+              "samples": {
+                "negative-24": [1, -4, -6, -9, -8],
+                "negative-23": [1, -4, -6, -9, -8],
+                "negative-22": [1, -4, -6, -9, -8],
+                "negative-21": [1, -4, -6, -9, -8],
+                "negative-20": [1, -4, -6, -9, -8]
+              },
+              "historyAdjustment": -40,
+              "baseScore": -2,
+              "score": -42,
+              "relativeWeight": 6.743495761743046e-07,
+              "probability": 0.07500057319675321,
+              "displayPercent": "7.50%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "queries": [
+        {
+          "id": "adaptive",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "m2-first": [1, 0, 0, 1, 1]
+              },
+              "historyAdjustment": 1,
+              "baseScore": 0,
+              "score": 1,
+              "relativeWeight": 0.5,
+              "probability": 0.35833333333333334,
+              "displayPercent": "35.83%"
+            },
+            {
+              "alias": "b",
+              "samples": {
+                "m2-second": [1, 6, 0, 7, 7]
+              },
+              "historyAdjustment": 7,
+              "baseScore": -2,
+              "score": 5,
+              "relativeWeight": 1.0,
+              "probability": 0.6416666666666666,
+              "displayPercent": "64.17%"
+            }
+          ],
+          "exactProbabilities": [
+            "43/120",
+            "77/120"
+          ]
+        },
+        {
+          "id": "fixed",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "m2-first": [1, 0, 0, 1, 1]
+              },
+              "historyAdjustment": 1,
+              "baseScore": 0,
+              "score": 1,
+              "relativeWeight": null,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            },
+            {
+              "alias": "b",
+              "samples": {
+                "m2-second": [1, 6, 0, 7, 7]
+              },
+              "historyAdjustment": 7,
+              "baseScore": -2,
+              "score": 5,
+              "relativeWeight": null,
+              "probability": 0.0,
+              "displayPercent": "0.00%"
+            }
+          ],
+          "primary": "a",
+          "fallbackOrder": [
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "queries": [
+        {
+          "id": "main",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "w-upper": [1, 0, 0, 1, 1],
+                "w-recent": [0, 0, 0, 0, 0],
+                "w-mid": [1, 0, 0, 1, 1],
+                "w-lower-plus": [1, 0, 0, 1, 1],
+                "w-lower-a": [1, 0, 0, 1, 1]
+              },
+              "historyAdjustment": 4,
+              "baseScore": 0,
+              "score": 4,
+              "relativeWeight": 1.0,
+              "probability": 0.7029767062808198,
+              "displayPercent": "70.30%"
+            },
+            {
+              "alias": "b",
+              "samples": {},
+              "historyAdjustment": 0,
+              "baseScore": -2,
+              "score": -2,
+              "relativeWeight": 0.3535533905932738,
+              "probability": 0.29702329371918024,
+              "displayPercent": "29.70%"
+            }
+          ],
+          "excluded": {
+            "w-upper-after": "after_asOf",
+            "w-lower-z": "sixth_same_time_taskId_after_w-lower-a",
+            "w-lower-before": "before_inclusive_lower_bound",
+            "current": "current_task",
+            "isolated-effort": "different_effort",
+            "isolated-role": "different_role",
+            "isolated-profile": "different_profile",
+            "isolated-project": "different_project"
+          },
+          "eligibleTaskOrder": [
+            "w-upper",
+            "w-recent",
+            "w-mid",
+            "w-lower-plus",
+            "w-lower-a",
+            "w-lower-z"
+          ]
+        },
+        {
+          "id": "effort",
+          "candidates": [
+            {
+              "alias": "a-default",
+              "samples": {
+                "isolated-effort": [1, 0, 0, 1, 1]
+              },
+              "historyAdjustment": 1,
+              "baseScore": 0,
+              "score": 1,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "role",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "isolated-role": [1, 0, 0, 1, 1]
+              },
+              "historyAdjustment": 1,
+              "baseScore": 0,
+              "score": 1,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "profile",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "isolated-profile": [1, 0, 0, 1, 1]
+              },
+              "historyAdjustment": 1,
+              "baseScore": 0,
+              "score": 1,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        },
+        {
+          "id": "project",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "isolated-project": [1, 0, 0, 1, 1]
+              },
+              "historyAdjustment": 1,
+              "baseScore": 0,
+              "score": 1,
+              "relativeWeight": 1.0,
+              "probability": 1.0,
+              "displayPercent": "100.00%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "queries": [
+        {
+          "id": "builder-pending-extension",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "attrib-main": [1, 4, 0, 5, 5],
+                "external-extension": [-2, 0, 0, -2, -2],
+                "neutral": [0, 0, 0, 0, 0]
+              },
+              "historyAdjustment": 3,
+              "baseScore": 0,
+              "score": 3,
+              "relativeWeight": 1.0,
+              "probability": 0.6734026699713993,
+              "displayPercent": "67.34%"
+            },
+            {
+              "alias": "b",
+              "samples": {},
+              "historyAdjustment": 0,
+              "baseScore": -2,
+              "score": -2,
+              "relativeWeight": 0.42044820762685725,
+              "probability": 0.32659733002860064,
+              "displayPercent": "32.66%"
+            }
+          ],
+          "excluded": {
+            "old-task": "originalTaskAt_before_window_even_if_corrected"
+          },
+          "dComponents": {
+            "extensionProvisional": -2
+          }
+        },
+        {
+          "id": "builder-before",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "attrib-main": [1, -2, 0, -1, -1],
+                "external-extension": [0, 0, 0, 0, 0],
+                "neutral": [0, 0, 0, 0, 0]
+              },
+              "historyAdjustment": -1,
+              "baseScore": 0,
+              "score": -1,
+              "relativeWeight": 1.0,
+              "probability": 0.5367315743335032,
+              "displayPercent": "53.67%"
+            },
+            {
+              "alias": "b",
+              "samples": {},
+              "historyAdjustment": 0,
+              "baseScore": -2,
+              "score": -2,
+              "relativeWeight": 0.8408964152537145,
+              "probability": 0.46326842566649684,
+              "displayPercent": "46.33%"
+            }
+          ],
+          "excluded": {
+            "old-task": "originalTaskAt_before_window_even_if_corrected"
+          },
+          "dComponents": {
+            "extensionProvisional": -2,
+            "externalOffset": 2
+          }
+        },
+        {
+          "id": "builder-corrected",
+          "candidates": [
+            {
+              "alias": "a",
+              "samples": {
+                "attrib-main": [1, -2, 0, -1, -1],
+                "external-extension": [0, 0, 0, 0, 0],
+                "neutral": [0, 0, 0, 0, 0]
+              },
+              "historyAdjustment": -1,
+              "baseScore": 0,
+              "score": -1,
+              "relativeWeight": 1.0,
+              "probability": 0.5367315743335032,
+              "displayPercent": "53.67%"
+            },
+            {
+              "alias": "b",
+              "samples": {},
+              "historyAdjustment": 0,
+              "baseScore": -2,
+              "score": -2,
+              "relativeWeight": 0.8408964152537145,
+              "probability": 0.46326842566649684,
+              "displayPercent": "46.33%"
+            }
+          ],
+          "excluded": {
+            "old-task": "originalTaskAt_before_window_even_if_corrected"
+          },
+          "dComponents": {
+            "extensionProvisional": -2,
+            "externalOffset": 2
+          }
+        },
+        {
+          "id": "auditor-before",
+          "candidates": [
+            {
+              "alias": "c",
+              "samples": {
+                "attrib-main": [1, 4, -3, 2, 2]
+              },
+              "historyAdjustment": 2,
+              "baseScore": 0,
+              "score": 2,
+              "relativeWeight": 1.0,
+              "probability": 0.6416666666666666,
+              "displayPercent": "64.17%"
+            },
+            {
+              "alias": "d",
+              "samples": {},
+              "historyAdjustment": 0,
+              "baseScore": -2,
+              "score": -2,
+              "relativeWeight": 0.5,
+              "probability": 0.35833333333333334,
+              "displayPercent": "35.83%"
+            }
+          ],
+          "rComponents": {
+            "uniquePositiveByRoot": {
+              "block-1": 2,
+              "block-2": 2,
+              "minor": 1
+            },
+            "positiveRaw": 5,
+            "positiveCapped": 4,
+            "negativeByRoot": {
+              "false-root": -1,
+              "product-root": -6
+            }
+          }
+        },
+        {
+          "id": "auditor-revoked",
+          "candidates": [
+            {
+              "alias": "c",
+              "samples": {
+                "attrib-main": [1, 4, -2, 3, 3]
+              },
+              "historyAdjustment": 3,
+              "baseScore": 0,
+              "score": 3,
+              "relativeWeight": 1.0,
+              "probability": 0.6734026699713993,
+              "displayPercent": "67.34%"
+            },
+            {
+              "alias": "d",
+              "samples": {},
+              "historyAdjustment": 0,
+              "baseScore": -2,
+              "score": -2,
+              "relativeWeight": 0.42044820762685725,
+              "probability": 0.32659733002860064,
+              "displayPercent": "32.66%"
+            }
+          ],
+          "rComponents": {
+            "uniquePositiveByRoot": {
+              "block-1": 2,
+              "block-2": 2,
+              "minor": 1
+            },
+            "positiveRaw": 5,
+            "positiveCapped": 4,
+            "negativeByRoot": {
+              "product-root": -6
+            }
+          }
+        },
+        {
+          "id": "auditor-corrected",
+          "candidates": [
+            {
+              "alias": "c",
+              "samples": {
+                "attrib-main": [1, 4, 4, 9, 8]
+              },
+              "historyAdjustment": 8,
+              "baseScore": 0,
+              "score": 8,
+              "relativeWeight": 1.0,
+              "probability": 0.7973120609010153,
+              "displayPercent": "79.73%"
+            },
+            {
+              "alias": "d",
+              "samples": {},
+              "historyAdjustment": 0,
+              "baseScore": -2,
+              "score": -2,
+              "relativeWeight": 0.1767766952966369,
+              "probability": 0.20268793909898464,
+              "displayPercent": "20.27%"
+            }
+          ],
+          "rComponents": {
+            "uniquePositiveByRoot": {
+              "block-1": 2,
+              "block-2": 2,
+              "minor": 1
+            },
+            "positiveRaw": 5,
+            "positiveCapped": 4,
+            "negativeByRoot": {}
+          }
+        }
+      ]
+    }
+  ]
+}
