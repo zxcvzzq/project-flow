@@ -82,6 +82,7 @@ test('MCP initialize/tools/list: protocol and read-only tool set', () => {
       'flow_log',
       'flow_project_status',
       'flow_score',
+      'flow_scorecard',
       'flow_version',
     ],
   );

@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /**
- * project-flow MCP stdio server（只读 16 工具 + 4 安全写）。
+ * project-flow MCP stdio server（只读 17 工具 + 4 安全写）。
  *
  * 零依赖，手写 MCP JSON-RPC；每个工具都转调 `src/cli.ts` 的 `--json` 输出。
  * 只读命令：version / doctor / auto status / brief（不写文件）/ check-return /
  * score / handoff / lesson suggest / project-status（PF 观测，与 CLI 共用
  * `src/core/project-status.ts` 同一投影核，本文件不复制任何判断）/
  * document-body（观测台独立详情，懒加载转调 `plugin/observatory-detail.mjs`：
- * 服务器启动与其余工具都不读取、不加载该适配器，只有实际调用详情入口时才 spawn）。
+ * 服务器启动与其余工具都不读取、不加载该适配器，只有实际调用详情入口时才 spawn）/
+ * scorecard（scorecard.v1，与 CLI 共用 `src/core/scorecard.ts`+`src/commands/scorecard.ts`
+ * 同一入口与授权根解析，本文件不复制任何判断）。
  * 不暴露 gate/audit init 等写操作或执行任意命令的操作。
  *
  * 由 DSH 的 @deepseek-ai/dsh-mcp-client 以 stdio 方式启动：
@@ -257,6 +259,35 @@ const TOOLS = [
         batch: { type: 'string', maxLength: 100, description: '保留键：批次筛选（原样回显，不猜测）' },
       },
       required: ['doc_id'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_scorecard',
+    description:
+      'scorecard.v1 只读信封（schema/asOf/snapshotId/projects/evidence/diagnostics/nextCursor）：从宿主注入的授权根（FLOW_SCORECARD_ROOTS=id=path,…）有界扫描实际回执、裁决与运行台账，消费模型卡（scorecard-model）与 lead 卡（scorecard-lead）。与 flow scorecard --json 共用同一入口：同一授权集与同一 asOf 两入口深相等。输入只接受 roots/role/window/asOf/cursor：roots 只能是不透明授权根 id（路径/URL/额外键整体拒绝，绝不默认 cwd），window 左闭右开、缺省 [asOf−30d, asOf)，cursor 绑定快照；未知不当 0，无总分/排名/路由权重，不写任何文件。',
+    annotations: READ_ONLY,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        roots: {
+          type: 'array',
+          items: { type: 'string', minLength: 1 },
+          description: '授权根不透明标识（来自宿主注入集）；省略时使用全部授权根；绝不接受路径',
+        },
+        role: { type: 'string', enum: ['builder', 'auditor', 'planner', 'reviewer'], description: '可选：只保留该角色的模型卡' },
+        window: {
+          type: 'object',
+          properties: {
+            from: { type: 'string', description: 'ISO-8601 UTC 起点（含）' },
+            to: { type: 'string', description: 'ISO-8601 UTC 终点（不含）' },
+          },
+          additionalProperties: false,
+          description: '统计窗口；默认 [asOf−30d, asOf)，左闭右开',
+        },
+        asOf: { type: 'string', description: '评估冻结时刻（ISO-8601 UTC）；省略时用材料内 asOf，绝不读宿主实时钟做等待计算' },
+        cursor: { type: 'string', description: '上一页 nextCursor 的不透明游标；快照已变时整体拒绝（无栈）' },
+      },
       additionalProperties: false,
     },
   },
@@ -659,6 +690,46 @@ function callTool(name, args) {
         JSON.stringify({ schemaVersion: 1, ok: false, error: { code: brokenCode, message: brokenMsg } }),
         true,
       );
+    }
+    case 'flow_scorecard': {
+      // 输入面只接受 roots/role/window/asOf/cursor（契约 §二 additionalProperties:false）；
+      // 未知键或路径形态的 root 在这里就整体拒绝，CLI 层再按授权集解析（双入口同一实现）。
+      const allowed = new Set(['roots', 'role', 'window', 'asOf', 'cursor']);
+      const unknown = Object.keys(args).filter((key) => !allowed.has(key));
+      if (unknown.length > 0) {
+        throw new Error(`参数 ${unknown.join(', ')} 不被 flow_scorecard 接受（只接受 roots/role/window/asOf/cursor）`);
+      }
+      argv.push('scorecard', '--json');
+      if (args.roots !== undefined) {
+        if (!Array.isArray(args.roots) || args.roots.length === 0 || args.roots.some((item) => typeof item !== 'string' || item.trim() === '')) {
+          throw new Error('参数 roots 必须是非空字符串组成的非空数组（不透明授权根 id；绝不默认 cwd）');
+        }
+        for (const item of args.roots) {
+          if (item.includes('/') || item.includes('\\') || item.includes(':') || item.startsWith('.')) {
+            throw new Error(`roots 条目 ${JSON.stringify(item)} 像路径/URL；flow_scorecard 只接宿主授权集里的不透明 id`);
+          }
+          argv.push(`--root=${item}`);
+        }
+      }
+      const role = optionalString(args, 'role');
+      if (role !== undefined) argv.push(`--role=${role}`);
+      if (args.window !== undefined) {
+        if (args.window === null || typeof args.window !== 'object' || Array.isArray(args.window)) {
+          throw new Error('参数 window 必须是 {from?,to?} 对象');
+        }
+        const windowKeys = Object.keys(args.window).filter((key) => key !== 'from' && key !== 'to');
+        if (windowKeys.length > 0) throw new Error(`参数 window.${windowKeys.join(', ')} 不被接受（只有 from/to）`);
+        const from = optionalString(args.window, 'from');
+        const to = optionalString(args.window, 'to');
+        if (from === undefined && to === undefined) throw new Error('参数 window 至少要给 from 或 to');
+        if (from !== undefined) argv.push(`--from=${from}`);
+        if (to !== undefined) argv.push(`--to=${to}`);
+      }
+      const asOf = optionalString(args, 'asOf');
+      if (asOf !== undefined) argv.push(`--as-of=${asOf}`);
+      const cursor = optionalString(args, 'cursor');
+      if (cursor !== undefined) argv.push(`--cursor=${cursor}`);
+      break;
     }
     case 'flow_evidence_add': {
       argv.push(
