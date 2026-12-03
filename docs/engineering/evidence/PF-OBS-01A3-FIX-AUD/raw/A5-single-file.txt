@@ -1,0 +1,36 @@
+✔ O1: --json envelope carries schema, asOf, snapshotId, projects, evidence, diagnostics, nextCursor (192.124458ms)
+✔ O1: human mode prints a readable summary with facts, not raw JSON (161.052583ms)
+✔ O1: invalid queries exit 2 with the error envelope and no stack trace (7963.154709ms)
+✔ O1: a file passed as --root is rejected (directory required) (148.400458ms)
+✔ O2: two same-named projects stay separate with distinct ids (162.172667ms)
+✔ O2: a bad .flow.json is isolated as diagnostics; other projects still report (156.264625ms)
+✔ O2: multi-worktree repo projects one project with two worktrees and deduped runs (393.551667ms)
+✔ O2: a broken JSONL line is counted, valid records still project, exit stays 0 (155.525958ms)
+✔ O2: an out-of-bounds symlink is skipped, never followed; the outside project stays unseen (153.3725ms)
+✔ O2: a symlinked .flow.json is not followed (would let the root escape) (156.5485ms)
+✔ O2: more projects than the cap report scan-project-cap with scan.truncated (never silent) (378.557375ms)
+✔ O2: unreadable directories degrade to diagnostics; readable projects still report (158.647042ms)
+✔ O2: running project-status leaves the workspace byte-identical and git status unchanged (410.860875ms)
+✔ O2: forbidden read targets (.env/.local/credentials) are never opened: zero mentions, zero side effects (177.179833ms)
+✔ O3: parallel batches, two attempts, exit-0-without-receipt and legacy lines project as facts (160.489292ms)
+✔ O5 M2: verified at HEAD is current; HEAD advancing with only a verdict commit stays current, never expired (555.203541ms)
+✔ O5 M2: changed declared scope without a newer binding is expired; a superseded status is expired at any position (460.526625ms)
+✔ O5 M2: missing front matter, unresolvable SHA, missing scope and dirty files all land in unknown with a reason (839.382542ms)
+✔ FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite core.quotepath quoting (980.169917ms)
+✔ FIX F2: -z rename takes the target path; " -> " inside a name and status-prefix-like names are not misparsed (483.8185ms)
+✔ O5 M3: same logical path in two worktrees keeps both versions, each bound to its own commit/blob; no silent overwrite (711.252417ms)
+✔ O5 M3: receipt and verdict locators point at the right section and verdict line; latest bindings carry commit/blob (451.536791ms)
+✔ O5 M4: the documents scan stays read-only and allowlist-bound around new doc directories (649.428083ms)
+✔ O5 M1: bad front matter or oversized docs degrade to diagnostics; other projects and docs still project (347.369ms)
+✔ O4: CLI over the golden fixture matches the committed golden envelope (facts, not timings) (168.107917ms)
+✔ O4: two consecutive runs over identical content share one snapshotId (asOf excluded) (476.082209ms)
+✔ O4: --limit/--cursor paginate projects; a stale-snapshot cursor fails whole with exit 2 (546.23175ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17706.933417
+single-file-exit=0

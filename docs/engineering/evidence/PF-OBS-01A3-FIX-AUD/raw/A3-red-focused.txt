@@ -1,0 +1,84 @@
+✔ O1: --json envelope carries schema, asOf, snapshotId, projects, evidence, diagnostics, nextCursor (150.338083ms)
+✔ O1: human mode prints a readable summary with facts, not raw JSON (145.276333ms)
+✔ O1: invalid queries exit 2 with the error envelope and no stack trace (1068.498208ms)
+✔ O1: a file passed as --root is rejected (directory required) (144.108166ms)
+✔ O2: two same-named projects stay separate with distinct ids (162.734875ms)
+✔ O2: a bad .flow.json is isolated as diagnostics; other projects still report (153.374334ms)
+✔ O2: multi-worktree repo projects one project with two worktrees and deduped runs (347.235375ms)
+✔ O2: a broken JSONL line is counted, valid records still project, exit stays 0 (165.062333ms)
+✔ O2: an out-of-bounds symlink is skipped, never followed; the outside project stays unseen (152.075708ms)
+✔ O2: a symlinked .flow.json is not followed (would let the root escape) (158.9935ms)
+✔ O2: more projects than the cap report scan-project-cap with scan.truncated (never silent) (336.51725ms)
+✔ O2: unreadable directories degrade to diagnostics; readable projects still report (160.565209ms)
+✔ O2: running project-status leaves the workspace byte-identical and git status unchanged (488.249709ms)
+✔ O2: forbidden read targets (.env/.local/credentials) are never opened: zero mentions, zero side effects (210.949875ms)
+✔ O3: parallel batches, two attempts, exit-0-without-receipt and legacy lines project as facts (171.369417ms)
+✔ O5 M2: verified at HEAD is current; HEAD advancing with only a verdict commit stays current, never expired (643.134417ms)
+✔ O5 M2: changed declared scope without a newer binding is expired; a superseded status is expired at any position (433.829041ms)
+✔ O5 M2: missing front matter, unresolvable SHA, missing scope and dirty files all land in unknown with a reason (386.9095ms)
+✖ FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite core.quotepath quoting (774.88875ms)
+✖ FIX F2: -z rename takes the target path; " -> " inside a name and status-prefix-like names are not misparsed (528.7045ms)
+✔ O5 M3: same logical path in two worktrees keeps both versions, each bound to its own commit/blob; no silent overwrite (651.904416ms)
+✔ O5 M3: receipt and verdict locators point at the right section and verdict line; latest bindings carry commit/blob (458.51575ms)
+✔ O5 M4: the documents scan stays read-only and allowlist-bound around new doc directories (598.223084ms)
+✔ O5 M1: bad front matter or oversized docs degrade to diagnostics; other projects and docs still project (335.185666ms)
+✔ O4: CLI over the golden fixture matches the committed golden envelope (facts, not timings) (185.618666ms)
+✔ O4: two consecutive runs over identical content share one snapshotId (asOf excluded) (505.645208ms)
+✔ O4: --limit/--cursor paginate projects; a stale-snapshot cursor fails whole with exit 2 (620.50275ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 25
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10243.656542
+
+✖ failing tests:
+
+test at tests/project-status.test.ts:681:1
+✖ FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite core.quotepath quoting (774.88875ms)
+  AssertionError [ERR_ASSERTION]: non-ASCII tracked-dirty receipt must be unknown, never current
+  + actual - expected
+  
+  + 'current'
+  - 'unknown'
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud-a3fix-old-637/tests/project-status.test.ts:713:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'current',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status.test.ts:723:1
+✖ FIX F2: -z rename takes the target path; " -> " inside a name and status-prefix-like names are not misparsed (528.7045ms)
+  AssertionError [ERR_ASSERTION]: rename target path is dirty -> unknown
+  + actual - expected
+  
+  + 'current'
+  - 'unknown'
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud-a3fix-old-637/tests/project-status.test.ts:750:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'current',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+red-focused-exit=1
