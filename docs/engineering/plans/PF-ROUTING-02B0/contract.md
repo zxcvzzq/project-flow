@@ -21,7 +21,12 @@
 | `writeToken` | 写入权代号 = `(runId, attempt)`；同时至多一个活跃 writeToken（按 runId 串行化） | 撤销与迟到产物归属判据 |
 | `eventId` | 每事件 UUIDv4（夹具用 `EV-<场景>-<n>` 以支撑重复/重投断言） | (projectKey, eventId) |
 | `txId` | 一次持久转移的原子提交号；状态迁移与其派生副作用共享 txId | 原子性单位 |
-| `stateVersion` | run 投影的单调整数；条件写入用 (runId, expectedStateVersion) CAS | 并发与恢复判据 |
+| `stateVersion` | run 投影的单调整数；条件写入见下节定义 | 并发与恢复判据 |
+
+### run 计数与版本
+
+- `outerDispatches` 在受理成功时计首单 1，即使 run 仍在 queued 且启动数为 0（S0）。受理后的每次新 attempt 派单（含替补和人工接续）加 1；首单启动、同进程延期、恢复及通知重投均无额外派单。
+- `stateVersion` 的 CAS 适用于写入或变更 run 投影的事务，包括受理、换 attempt、延期、停车与终态。事务按 (runId, expectedStateVersion) 比较并在成功时推进一次版本。同事务创建的 outbox 待投递记录随终态一起提交。纯观察、重复事件、投递/重投与 ACK 由 §5 的通知和事件键处理，均不推进 run 版本。
 
 台账落位（ACK 包实现时冻结，本包只定形态）：`<ledgerRoot>/projects/<projectKey>/`，含 `events.jsonl`（append-only）、`outbox/`（待投递）、`acks.jsonl`、`projections/runs.json`（可从事件重建）。`ledgerRoot` 实名待 §6 确认。
 
@@ -51,6 +56,7 @@
 ## 3. 时限、预算与到点判断（M2）
 
 - 时钟从执行器接单（`attempt_started` 持久化成功）起算。`softDeadline = start + estimate.minutes`；`extensionMinutes` 默认 `ceil(minutes×0.5)`；`hardDeadline = softDeadline + extensionMinutes`（仅在进入 extended 后生效）。执行器硬超时须容纳软时限+延期+收尾，装不下时预览报缺口（02A 既有规则，本包沿用）。
+- 合成夹具统一用 `T0 + minutes` 表示各场景首试的软截止，`attempt_started.ts` 仅作顺序记账。S3 替补的 `a2SoftDeadline` 另取固定时间线偏移 T0+47（替补排队/回收后的 32 分钟偏移加上 15 分钟剩余软时限）。实现仍从每次实际 `attempt_started` 持久化成功起算。
 - **整张工单最多延期一次**：额度记在 run 级；换人（handoff→新 attempt）与人工 resume / 新 runId 接续同一工单**均不重置**。
 - 总预算上限 = 各已授权尝试的软时限之和 + 1 次延期，另受用户硬预算约束；替补估时用剩余工作量，不超总预算。
 - 检查次数规则：进度快照**只在到点时取一次**（执行器主动上报不计为 supervisor 检查，也不触发决策）；每个到达的截止至多决策一次（含「被同刻退出取代」「run 已终态故丢弃」两种显式决策记录）；提前完成时到点检查次数为 0。
@@ -58,15 +64,19 @@
 
 ## 4. 交接与接管（M3）
 
-固定顺序（每步一个持久事件，缺步不得放行替补）：
+主动回收的固定顺序（每步一个持久事件，缺步不得放行替补）：
 
 1. **撤销旧写权**：writeToken(a) 置 revoked 并持久化；此后 attempt a 的一切写入只作证据。
 2. **停止并回收进程组**：确认退出/回收成功；无法确认 → 停在 `needs_assignment(reason=takeover_unsafe)`，原树保留供恢复，**不得启动替补**。
-3. **冻结工作树快照**：记录 base SHA、head SHA、已提交改动、暂存与未暂存差异（哈希）、未跟踪产物清单（逐文件 sha256）、已跑测试与失败项、已验/未验判据、剩余责任清单、原回执与时间；敏感输入与超范围文件只记受限引用。
+3. **冻结工作树快照**：回收确认后须冻结，即使候选用尽而停车。记录 base SHA、head SHA、已提交改动、暂存与未暂存差异（哈希）、未跟踪产物清单（逐文件 sha256）、已跑测试与失败项、已验/未验判据、剩余责任清单、原回执与时间；敏感输入与超范围文件只记受限引用。夹具将冻结时刻记在事件 `ts`，没有已提交改动、未跟踪产物或已跑测试时用空数组，没有差异或原回执时用 `null`。
 4. **放行替补**：从冻结 base 新建工作树，只带入经核对的部分成果并记录出处；替补重新验证后写**自己的**回执（归属 = 新 writeToken）。
 5. **迟到旧结果**：隔离保留（quarantine 事件 + 哈希），不并入新交付、不改既定归属与启动计数。
 
+自然退出路径（S8）：受管进程组已自然退出的 `process_exit` 即回收确认，可先于写权撤销。此时持久化撤权后直接冻结，不重复回收。I9 要求放行替补前同时具有撤权、回收确认和冻结记录。
+
 失败分类到动作映射（与 §2 一致）：quota 信号 → 自动换下一位（每次换人外层派单 +1）；auth 信号 → 立即停止并通知，不换人；缺/坏回执、verification_failed → 交中层（`needs_assignment`），不自动重派。启动次数核对：`launches = 该 run 全部 attempt 之和`，每 attempt 恰 1；延期沿用同一进程不产生新启动。
+
+交付投影的 `delivery.failure` 仅取 §0 冻结六类之一或 `null`。S5 候选用尽与 S7 接管不安全是停车原因，其交付三元组均为 `false / false / null`；具体原因记入 `needs_assignment.reason` 与通知载荷 `reason`，通知的 `kind` 为 `intervention`。
 
 ## 5. 事件台账、幂等与 ACK（M4）
 
@@ -78,6 +88,12 @@
 - **v1 兼容投影**：写旧读端（`agent-runs.jsonl` 形态）时，exit 0 缺回执仍投影为 `exitCode=0, failure=other`，旧读端因此不计成功；v2 事件记 `missing_receipt`。
 - **ACK 协议**：接收端按 eventId 去重后回 ACK（同 projectKey 域）；ACK 丢失 → 重连/重启后按 outbox 重投同 eventId；重复 ACK/重复投递均幂等；**任何重投不产生新 attempt**。权威记录写失败 → 报「待恢复」，不得发通知、不得派下一份。
 - 每 run 终态通知至多一条有效（`needs_assignment` 的「需介入」通知与之互斥）；通知载荷含 runId、taskId、attempt、终态、原因、回执/交接引用及下一责任人。
+
+### 计数与夹具字段
+
+- `terminalNotifications` 计原子建账的通知条数（含需介入）；`outboxDeliveries` 计首次投递及每次重投。重投沿用通知 eventId。
+- `acks` 计收到的 ACK，含重复 ACK 的 no-op。S10 的首次响应丢失故不计入，后续首次有效 ACK 与一次重复 ACK 合计 2；只有首次有效 ACK 推进通知状态，run 的 `stateVersion` 保持原值。
+- 合成轨迹用 `sharedContext` 继承公共字段（如 projectKey、taskId、role、profile），用场景级 runId 与事件 `data` 表示局部载荷，省略与该条断言无关的完整台账字段。S1 的 `5→6` 示意终态 CAS，缺省版本字段的夹具事件不用于验证 CAS 结果。投递观测可复用通知 eventId，运行时事件的幂等键仍按 §1 定义。
 
 ## 6. 两端 owner 与接收入口（事实记录，不代答）
 

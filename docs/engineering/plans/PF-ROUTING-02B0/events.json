@@ -3,7 +3,7 @@
   "artifact": "PF-ROUTING-02B0-events",
   "policyVersion": "02B-contract-v1",
   "synthetic": true,
-  "notes": "合成事件夹具，不含真实运行。判定规则以 contract.md §2-§5 为准，不以数组顺序为准：同 ts 事件按契约竞态规则处理（退出与截止同刻=先验交）；重放=按 (ts,seq) 归并后逐条应用，扰动断言（重复/乱序/重投/迟到）见 expected.json.replayPerturbations。所有场景预算：minutes=30, extensionMinutes=15 → softDeadline=T0+30, hardDeadline(仅 extended 后)=T0+45, 进度窗口=min(5,7.5)=5 分钟。",
+  "notes": "合成事件夹具，不含真实运行。判定规则以 contract.md §2-§5 为准，不以数组顺序为准：同 ts 事件按契约竞态规则处理（退出与截止同刻=先验交）；重放=按 (ts,seq) 归并后逐条应用，扰动断言（重复/乱序/重投/迟到）见 expected.json.replayPerturbations。合成首试统一用 T0 锚定：minutes=30, extensionMinutes=15 → softDeadline=T0+30, hardDeadline(仅 extended 后)=T0+45, 进度窗口=min(5,7.5)=5 分钟；attempt_started.ts 仅作顺序记账，S3 替补软截止为显式偏移 T0+47。",
   "sharedContext": {
     "projectKey": "syn-pk-projectflow",
     "taskId": "SYN-TASK-02B",
@@ -77,8 +77,8 @@
         { "seq": 7, "eventId": "EV-S3-07", "ts": "2026-01-05T00:30:00Z", "type": "supervisor_snapshot", "attempt": 1, "data": { "window": "00:25-00:30", "alive": true, "validEvidenceCount": 0, "extensionQuotaLeft": 1 } },
         { "seq": 8, "eventId": "EV-S3-08", "ts": "2026-01-05T00:30:00Z", "type": "write_token_revoked", "attempt": 1 },
         { "seq": 9, "eventId": "EV-S3-09", "ts": "2026-01-05T00:31:00Z", "type": "process_group_reaped", "attempt": 1, "data": { "confirmed": true } },
-        { "seq": 10, "eventId": "EV-S3-10", "ts": "2026-01-05T00:31:00Z", "type": "worktree_frozen", "attempt": 1, "data": { "base": "05756c018eab7e6cc0fe6d0c52a21af6cbfd3e20", "head": "syn-head-a1", "stagedDiffHash": "syn-h-d1", "unstagedDiffHash": "syn-h-d2", "untracked": [{ "path": "syn/out.log", "sha256": "syn-u-1" }], "testsRun": "syn-suite@05756c0", "verifiedCriteria": ["M-open-none"], "unverifiedCriteria": ["M1"], "remaining": "全部判据未完成", "oldReceipt": null } },
-        { "seq": 11, "eventId": "EV-S3-11", "ts": "2026-01-05T00:31:00Z", "type": "handoff_planned", "data": { "next": "syn-fallback", "a2SoftDeadline": "2026-01-05T00:47:00Z", "totalBudgetCap": "2026-01-05T01:00:00Z", "budgetFormula": "30+15(a1)+15(a2剩余)=60 ≤ 授权软时限和+1延期" } },
+        { "seq": 10, "eventId": "EV-S3-10", "ts": "2026-01-05T00:31:00Z", "type": "worktree_frozen", "attempt": 1, "data": { "base": "05756c018eab7e6cc0fe6d0c52a21af6cbfd3e20", "head": "syn-head-a1", "committedChanges": ["syn-head-a1"], "stagedDiffHash": "syn-h-d1", "unstagedDiffHash": "syn-h-d2", "untracked": [{ "path": "syn/out.log", "sha256": "syn-u-1" }], "testsRun": "syn-suite@05756c0", "verifiedCriteria": ["M-open-none"], "unverifiedCriteria": ["M1"], "remaining": "全部判据未完成", "oldReceipt": null } },
+        { "seq": 11, "eventId": "EV-S3-11", "ts": "2026-01-05T00:31:00Z", "type": "handoff_planned", "data": { "next": "syn-fallback", "a2SoftDeadline": "2026-01-05T00:47:00Z", "totalBudgetCap": "2026-01-05T01:00:00Z", "budgetFormula": "30(a1 软时限)+15(a2 剩余软时限)+15(run 级一次延期)=60 分钟" } },
         { "seq": 12, "eventId": "EV-S3-12", "ts": "2026-01-05T00:32:00Z", "type": "attempt_started", "attempt": 2, "data": { "writeToken": "RUN-S3:2", "worktree": "syn-wt-a2", "fromBase": "05756c018eab7e6cc0fe6d0c52a21af6cbfd3e20" } },
         { "seq": 13, "eventId": "EV-S3-13", "ts": "2026-01-05T00:35:00Z", "type": "progress_reported", "attempt": 2, "data": { "progressSeq": 1 } },
         { "seq": 14, "eventId": "EV-S3-14", "ts": "2026-01-05T00:40:00Z", "type": "process_exit", "attempt": 2, "data": { "exitCode": 0 } },
@@ -124,12 +124,13 @@
         { "seq": 10, "eventId": "EV-S5-10", "ts": "2026-01-05T00:45:00Z", "type": "deadline_hard", "attempt": 1 },
         { "seq": 11, "eventId": "EV-S5-11", "ts": "2026-01-05T00:45:00Z", "type": "write_token_revoked", "attempt": 1 },
         { "seq": 12, "eventId": "EV-S5-12", "ts": "2026-01-05T00:46:00Z", "type": "process_group_reaped", "attempt": 1, "data": { "confirmed": true, "exitCode": null, "signal": "SIGKILL" } },
-        { "seq": 13, "eventId": "EV-S5-13", "ts": "2026-01-05T00:46:00Z", "type": "needs_assignment_entered", "data": { "reason": "candidates_exhausted_after_timeout", "oldTreeKept": true, "terminationCost": "00:45-00:46 单记" } },
-        { "seq": 14, "eventId": "EV-S5-14", "ts": "2026-01-05T00:46:00Z", "type": "terminal_recorded", "txId": "TX-S5", "data": { "finalState": "needs_assignment", "intervention": true } },
-        { "seq": 15, "eventId": "EV-S5-15", "ts": "2026-01-05T00:46:00Z", "type": "notification_enqueued", "txId": "TX-S5", "data": { "notificationEventId": "EV-S5-N1" } },
-        { "seq": 16, "eventId": "EV-S5-N1", "ts": "2026-01-05T00:47:00Z", "type": "notification_delivered" },
-        { "seq": 17, "eventId": "EV-S5-17", "ts": "2026-01-05T00:47:00Z", "type": "late_artifact_quarantined", "attempt": 1, "data": { "path": "syn/late-receipt.md", "sha256": "syn-late-1", "deliveredChanged": false, "attributionChanged": false } },
-        { "seq": 18, "eventId": "EV-S5-18", "ts": "2026-01-05T00:49:00Z", "type": "notification_acked", "data": { "notificationEventId": "EV-S5-N1" } }
+        { "seq": 13, "eventId": "EV-S5-19", "ts": "2026-01-05T00:46:00Z", "type": "worktree_frozen", "attempt": 1, "data": { "base": "05756c018eab7e6cc0fe6d0c52a21af6cbfd3e20", "head": "05756c018eab7e6cc0fe6d0c52a21af6cbfd3e20", "committedChanges": [], "stagedDiffHash": null, "unstagedDiffHash": null, "untracked": [], "testsRun": [], "verifiedCriteria": [], "unverifiedCriteria": ["M1"], "remaining": "保留冻结树，待人工分派并验证未完成判据", "oldReceipt": null } },
+        { "seq": 14, "eventId": "EV-S5-13", "ts": "2026-01-05T00:46:00Z", "type": "needs_assignment_entered", "data": { "reason": "candidates_exhausted_after_timeout", "oldTreeKept": true, "terminationCost": "00:45-00:46 单记" } },
+        { "seq": 15, "eventId": "EV-S5-14", "ts": "2026-01-05T00:46:00Z", "type": "terminal_recorded", "txId": "TX-S5", "data": { "finalState": "needs_assignment", "intervention": true } },
+        { "seq": 16, "eventId": "EV-S5-15", "ts": "2026-01-05T00:46:00Z", "type": "notification_enqueued", "txId": "TX-S5", "data": { "notificationEventId": "EV-S5-N1", "kind": "intervention", "reason": "candidates_exhausted_after_timeout" } },
+        { "seq": 17, "eventId": "EV-S5-N1", "ts": "2026-01-05T00:47:00Z", "type": "notification_delivered" },
+        { "seq": 18, "eventId": "EV-S5-17", "ts": "2026-01-05T00:47:00Z", "type": "late_artifact_quarantined", "attempt": 1, "data": { "path": "syn/late-receipt.md", "sha256": "syn-late-1", "deliveredChanged": false, "attributionChanged": false } },
+        { "seq": 19, "eventId": "EV-S5-18", "ts": "2026-01-05T00:49:00Z", "type": "notification_acked", "data": { "notificationEventId": "EV-S5-N1" } }
       ]
     },
     {
@@ -172,7 +173,7 @@
         { "seq": 9, "eventId": "EV-S7-09", "ts": "2026-01-05T00:31:00Z", "type": "process_group_reap_check_failed", "attempt": 1, "data": { "pidStillAlive": true, "revocationProvable": false } },
         { "seq": 10, "eventId": "EV-S7-10", "ts": "2026-01-05T00:31:00Z", "type": "needs_assignment_entered", "data": { "reason": "takeover_unsafe", "oldTreeKept": true, "fallbackStarted": false } },
         { "seq": 11, "eventId": "EV-S7-11", "ts": "2026-01-05T00:31:00Z", "type": "terminal_recorded", "txId": "TX-S7", "data": { "finalState": "needs_assignment", "intervention": true } },
-        { "seq": 12, "eventId": "EV-S7-12", "ts": "2026-01-05T00:31:00Z", "type": "notification_enqueued", "txId": "TX-S7", "data": { "notificationEventId": "EV-S7-N1" } },
+        { "seq": 12, "eventId": "EV-S7-12", "ts": "2026-01-05T00:31:00Z", "type": "notification_enqueued", "txId": "TX-S7", "data": { "notificationEventId": "EV-S7-N1", "kind": "intervention", "reason": "takeover_unsafe" } },
         { "seq": 13, "eventId": "EV-S7-N1", "ts": "2026-01-05T00:32:00Z", "type": "notification_delivered" },
         { "seq": 14, "eventId": "EV-S7-14", "ts": "2026-01-05T00:33:00Z", "type": "notification_acked", "data": { "notificationEventId": "EV-S7-N1" } }
       ]
@@ -187,7 +188,7 @@
         { "seq": 3, "eventId": "EV-S8-03", "ts": "2026-01-05T00:02:00Z", "type": "attempt_started", "attempt": 1, "data": { "writeToken": "RUN-S8:1" } },
         { "seq": 4, "eventId": "EV-S8-04", "ts": "2026-01-05T00:10:00Z", "type": "process_exit", "attempt": 1, "data": { "exitCode": 1, "signal": null, "quotaSignal": "429" } },
         { "seq": 5, "eventId": "EV-S8-05", "ts": "2026-01-05T00:10:00Z", "type": "write_token_revoked", "attempt": 1 },
-        { "seq": 6, "eventId": "EV-S8-06", "ts": "2026-01-05T00:10:00Z", "type": "worktree_frozen", "attempt": 1, "data": { "base": "05756c018eab7e6cc0fe6d0c52a21af6cbfd3e20", "head": "syn-head-a1", "untracked": [{ "path": "syn/partial.md", "sha256": "syn-p-1" }], "oldReceipt": null } },
+        { "seq": 6, "eventId": "EV-S8-06", "ts": "2026-01-05T00:10:00Z", "type": "worktree_frozen", "attempt": 1, "data": { "base": "05756c018eab7e6cc0fe6d0c52a21af6cbfd3e20", "head": "syn-head-a1", "committedChanges": ["syn-head-a1"], "stagedDiffHash": null, "unstagedDiffHash": null, "untracked": [{ "path": "syn/partial.md", "sha256": "syn-p-1" }], "testsRun": [], "verifiedCriteria": [], "unverifiedCriteria": ["M1"], "remaining": "核对并重新验证部分成果，完成剩余判据", "oldReceipt": null } },
         { "seq": 7, "eventId": "EV-S8-07", "ts": "2026-01-05T00:10:00Z", "type": "handoff_planned", "data": { "next": "syn-fallback", "reason": "quota_policy_auto_switch", "outerDispatchDelta": 1, "extensionQuotaUnchanged": 1 } },
         { "seq": 8, "eventId": "EV-S8-08", "ts": "2026-01-05T00:11:00Z", "type": "attempt_started", "attempt": 2, "data": { "writeToken": "RUN-S8:2", "fromBase": "05756c018eab7e6cc0fe6d0c52a21af6cbfd3e20" } },
         { "seq": 9, "eventId": "EV-S8-09", "ts": "2026-01-05T00:20:00Z", "type": "process_exit", "attempt": 2, "data": { "exitCode": 0 } },
