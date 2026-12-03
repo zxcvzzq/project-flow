@@ -158,6 +158,7 @@ Confirm each line is untouched; stop and report on any hit:
 - [ ] 禁止访问 8787/8812、云端、生产、供应商或真实凭据；测试使用临时授权根、临时 FLOW_HOME 与假执行器；不 push，不修改操作者配置、真实台账或冻结契约。
 - [ ] 回滚点：撤回未接线纯模块。
 - [ ] 问题只记「需要决定」的 needs/blocking/question/options/recommendation/consequence，由 lead 原样上升。
+- [ ] 前一轮 codebuddy 交付 status=BLOCKED（非交互 Bash 被拒，未运行任何命令、未提交）。当前未跟踪的 src/core/routing-policy-v1.ts、tests/routing-policy-v1.test.ts、evidence/PF-ROUTING-02C-IMPL/ 与 BLOCKED 回执是未验证起点；本单必须在真实 Bash 下先红后绿、全量回归并提交 D1/D2，覆盖回执。
 
 ## Output schema
 
@@ -179,9 +180,9 @@ Confirm each line is untouched; stop and report on any hit:
 - Source: package
 - Confidence: medium
 - Basis: 冻结公式的纯评分器，含定向、回归与交付。
-- Primary: codebuddy-hy4
-- Fallback identities: cc-qwen38-flash, grok-build-fast
-- Agent / model / effort: codebuddy / hy4std / high
+- Primary: cc-qwen38-flash
+- Fallback identities: grok-build-fast, codebuddy-hy4
+- Agent / model / effort: claude / qwen3.8-flash / high
 - Calls / tokens: 1 / unknown
 - requireCommit: true
 - checkReturn: true

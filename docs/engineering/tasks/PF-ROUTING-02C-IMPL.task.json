@@ -15,7 +15,7 @@
   "depends_on_steps": [
     "PF-ROUTING-02C0"
   ],
-  "dispatch_profile": "builder-codebuddy",
+  "dispatch_profile": "builder-claude",
   "objective": "先红后绿实现纯评分器，输入评分事实与身份，输出可解释分量、概率与固定策略次序。",
   "non_goals": [
     "不碰 run/CLI、02B 事件存储、OBS 描述统计、真实权重或冻结金本。"
@@ -98,7 +98,8 @@
     "隔离本地开发、自测与独审无需新增负责人授权；正式 gate、超出已授权宿主范围的安装/改动与真实环境须另批。",
     "禁止访问 8787/8812、云端、生产、供应商或真实凭据；测试使用临时授权根、临时 FLOW_HOME 与假执行器；不 push，不修改操作者配置、真实台账或冻结契约。",
     "回滚点：撤回未接线纯模块。",
-    "问题只记「需要决定」的 needs/blocking/question/options/recommendation/consequence，由 lead 原样上升。"
+    "问题只记「需要决定」的 needs/blocking/question/options/recommendation/consequence，由 lead 原样上升。",
+    "前一轮 codebuddy 交付 status=BLOCKED（非交互 Bash 被拒，未运行任何命令、未提交）。当前未跟踪的 src/core/routing-policy-v1.ts、tests/routing-policy-v1.test.ts、evidence/PF-ROUTING-02C-IMPL/ 与 BLOCKED 回执是未验证起点；本单必须在真实 Bash 下先红后绿、全量回归并提交 D1/D2，覆盖回执。"
   ],
   "estimate": {
     "minutes": 40,
@@ -106,13 +107,13 @@
     "confidence": "medium",
     "basis": "冻结公式的纯评分器，含定向、回归与交付。",
     "source": "package",
-    "primary": "codebuddy-hy4",
-    "agent": "codebuddy",
-    "model": "hy4std",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
     "effort": "high",
     "fallback": [
-      "cc-qwen38-flash",
-      "grok-build-fast"
+      "grok-build-fast",
+      "codebuddy-hy4"
     ],
     "calls": 1,
     "tokens": null
