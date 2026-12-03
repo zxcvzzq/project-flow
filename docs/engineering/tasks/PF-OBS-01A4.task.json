@@ -1,0 +1,181 @@
+{
+  "id": "PF-OBS-01A4",
+  "title": "真实 GenUI 卡片及独立详情",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a4",
+    "head": "e73eec5"
+  },
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-01A4V",
+    "PF-OBS-01A3-FIX"
+  ],
+  "dispatch_profile": "builder-claude",
+  "objective": "用获准的隔离 DSH 宿主、现有 GenUI/详情扩展入口和真实 PF MCP 展示授权项目状态，验证宿主冷启动。",
+  "non_goals": [
+    "不恢复旧 dsh-plugin、不改宿主核心或活动用户配置、不以静态 HTML/模拟宿主作最终 UI 验收。"
+  ],
+  "allowed_paths": [
+    "skills/project-flow/SKILL.md",
+    "skills/project-flow/observatory/**",
+    "plugin/mcp-server.mjs",
+    "plugin/observatory-detail.mjs",
+    "tests/observatory-detail.test.ts",
+    "tests/mcp-server.test.ts",
+    "docs/DESIGN.md",
+    "README.md",
+    "docs/engineering/tasks/交付-PF-OBS-01A4.md",
+    "docs/engineering/evidence/PF-OBS-01A4/**",
+    "docs/engineering/experience/GEN-PF-OBS-01A4.md"
+  ],
+  "forbidden_paths": [
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    ".env*",
+    ".local/**",
+    "gate.json",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "tests/fixtures/scorecard/**",
+    "dsh-plugin/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/56-PF下一阶段并行施工计划.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-OBS-01.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-OBS-01A4V/spec.md"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-OBS-01A4V-2026-12-04.md"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-OBS-01A3-2026-12-04.md"
+    },
+    {
+      "path": "AGENTS.md"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "M1",
+      "statement": "从宿主实际调用 flow_project_status；留宿主版本、工具请求响应、授权项目与截图。对比 A4V 摘要字段与 A3 已接收的文档状态，非 ASCII 脏文件复验。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4/M1.md"
+    },
+    {
+      "id": "M2",
+      "statement": "GenUI 卡片打开懒加载的独立详情并保留项目/批次/筛选与 snapshotId；只按已索引 docId/revision/locator 取安全正文，旧 revision 可定位或明确报错。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4/M2.md"
+    },
+    {
+      "id": "M3",
+      "statement": "MCP 不可用、坏文档、超范围 ID、主动内容/外部资源均局部处理；正文只允许准入类型，敏感日志仅元数据，目录逃逸不可读。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4/M3.md"
+    },
+    {
+      "id": "M4",
+      "statement": "在独立宿主启用、断开、禁用，分别测聊天冷启动与返回筛选；保存独立截图/录屏和响应对照。若缺宿主或真正详情入口，记录 BLOCKED。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4/M4.md"
+    },
+    {
+      "id": "M5",
+      "statement": "定向及 npm run check 通过；有文档变化运行 npm run docs:check。提交固定 SHA、原始命令/退出码、失败与成功日志、契约 blob、白名单差异。lead 于 D2 对启动 setup 复验 check-return 为 0 errors，warnings 单列。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4/M5.md"
+    }
+  ],
+  "red_lines": [
+    "依赖：PF-OBS-01A4V、PF-OBS-01A3-FIX。A3-FIX 须独审 ACCEPTED 并合入。lead 冻结隔离 DSH 版本、GenUI/详情扩展点与 owner。缺扩展点不得写宿主核心，转阻塞。",
+    "lead 从含所列已接收依赖的精确提交建独立树，将本包 repo.head 更新为该基线并再生成任务书，连同本计划提交 setup。以启动时的 HEAD 解析 delivery.base，留完整 setup SHA。D1 为实现及测试，D2 只含证据、回执和可选 GEN。",
+    "实施和审计分别使用 builder-claude 与 auditor-strong。审计首选 cc-qwen4-max-ro，替补 grok-47-ro；实际模型和会话必须与所有施工 attempt 不同。",
+    "隔离本地开发、自测与独审无需新增负责人授权；正式 gate、超出已授权宿主范围的安装/改动与真实环境须另批。",
+    "禁止访问 8787/8812、云端、生产、供应商或真实凭据；测试使用临时授权根、临时 FLOW_HOME 与假执行器；不 push，不修改操作者配置、真实台账或冻结契约。",
+    "公共注册文件及同步测试/文档写入前由 lead 授予唯一写者，空闲先到先用。前一包裁决合并后才换手，下一个包在新 SHA 重跑双入口烟测；细则见 56 号计划。",
+    "回滚点：关闭视图/详情注册、恢复原 skill 指引，保留只读项目状态。",
+    "问题只记「需要决定」的 needs/blocking/question/options/recommendation/consequence，由 lead 原样上升。",
+    "lead 冻结（2026-12-04）：宿主使用当前已安装的 DSH NEXT，不升级、不改宿主核心；GenUI 扩展点限现有 dsh-ui 渲染与 PF MCP 只读接口；owner=lead。若宿主没有独立详情扩展点，按 M4 记 BLOCKED，不得写宿主核心或伪造静态 HTML 验收。"
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 15,
+    "confidence": "medium",
+    "basis": "真实 GenUI 卡片及独立详情，含定向、回归与交付。",
+    "source": "package",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "codebuddy-hy4",
+      "grok-build-fast"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-OBS-01A4.md"
+    ],
+    "note": "回执列出入口、验证边界和回滚；仅公共入口 owner 同步白名单内的说明。"
+  },
+  "experience": {
+    "note": "按 builder/测试 三源检索；见候选及排除记录。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project；测试",
+        "rule": "对两条入口使用同一输入检验判定一致。",
+        "why": "对照契约、调用入口与独立证据。",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "本单无 Git hook 安装。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入和版本",
+      "预期",
+      "实际",
+      "命令/退出码",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  }
+}
