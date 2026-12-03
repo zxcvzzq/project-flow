@@ -1,0 +1,3 @@
+check-return: receipt not found.
+Path: docs/engineering/tasks/交付-PF-OBS-01B1-M.md
+Fix: Point the matching argument at an existing file; check the path spelling.
