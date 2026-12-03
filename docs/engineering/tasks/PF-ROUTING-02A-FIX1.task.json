@@ -1,0 +1,194 @@
+{
+  "id": "PF-ROUTING-02A-FIX1",
+  "title": "Complete PF-ROUTING-02A after builder quota exhaustion",
+  "role": "builder",
+  "objective": "Take over the existing PF-ROUTING-02A work at dd79429 and its uncommitted tail: reconcile the two committed rounds with the dirty changes, finish A1–A6, close the receipt's listed A6 evidence gaps, run the full checks, commit the final delivery (no push) and write the FIX1 receipt with the real final commit. Do not reimplement from scratch or rewrite the existing commits.",
+  "non_goals": [
+    "No new product scope and no KIE edits.",
+    "No managed jobs, deadlines, scoring, model-feedback or 02B/02C work.",
+    "No push, no formal gate, no real provider or production data.",
+    "No models.json, .flow.json or docs/kit edits."
+  ],
+  "allowed_paths": [
+    "src/core/task-package.ts",
+    "src/core/brief.ts",
+    "src/core/agent-runs.ts",
+    "src/core/delivery.ts",
+    "src/core/receipt.ts",
+    "src/core/rules.ts",
+    "src/commands/run.ts",
+    "src/commands/brief.ts",
+    "src/commands/check-return.ts",
+    "src/commands/dispatch.ts",
+    "src/cli.ts",
+    "tests/task-package.test.ts",
+    "tests/task-package-core.test.ts",
+    "tests/brief.test.ts",
+    "tests/brief-core.test.ts",
+    "tests/run.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/check-return.test.ts",
+    "tests/agent-runs.test.ts",
+    "tests/delivery.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "skills/project-flow-builder/SKILL.md",
+    "skills/project-flow/SKILL.md",
+    "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX1.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "models.json",
+    ".flow.json",
+    "docs/engineering/tasks/PF-ROUTING-02A.task.json",
+    "docs/engineering/tasks/PF-ROUTING-02A任务书.md",
+    "docs/engineering/tasks/PF-ROUTING-02A-FIX1.task.json",
+    "docs/engineering/tasks/PF-ROUTING-02A-FIX1任务书.md",
+    "docs/engineering/plans/PF-ROUTING-02.md",
+    "docs/engineering/tasks/交付-PF-ROUTING-02A.md"
+  ],
+  "risk": "L1",
+  "review_level": "L1",
+  "reviewer": "lead",
+  "red_lines": [
+    "Preserve commits 9394cb9 and dd79429; do not amend, reset or rewrite history. Work with the dirty tail in the worktree.",
+    "Do not push, run the formal gate or call a real provider.",
+    "Do not edit the 02A or FIX1 task packages/task books, the plan copy, models.json or .flow.json.",
+    "Do not claim A6 coverage that was not actually exercised; leave uncovered cases under ## 未验证.",
+    "F4 applies even though the generated legacy Delivery section still says \"do not git add / commit / push\": stage and commit the final source, tests, docs and FIX1 receipt yourself (never push), then report the commit SHA."
+  ],
+  "criteria": [
+    {
+      "id": "F1",
+      "statement": "Reconcile the existing state: inspect 9394cb9, dd79429 and the uncommitted tail; preserve their intent; show the combined delivery builds and the changed paths stay inside allowed_paths. Do not revert or rewrite the existing commits."
+    },
+    {
+      "id": "F2",
+      "statement": "Finish the delivered/ok semantics coherently: delivered means this attempt produced a valid receipt; ok means delivered and the optional commit/check-return verification passed; missing/invalid receipt, missing/invalid commit and verification failure set the documented delivered/ok/exit states; the v1 quota/agent-runs projection keeps process exitCode 0 with failure=other; add positive and negative tests for each transition."
+    },
+    {
+      "id": "F3",
+      "statement": "Close the A6 gaps listed in 交付-PF-ROUTING-02A.md 未验证: empty, stale, wrong-task and symlink-escape receipts; stdout and file receipt channels; check-return warning-only vs content failure vs infrastructure failure; nonzero process with partial artifacts; dry-run proven not to start a process or write the ledger; old receipt and old ledger row compatibility. If a case cannot be exercised, say exactly why and keep it under 未验证."
+    },
+    {
+      "id": "F4",
+      "statement": "Run npm run typecheck, npm run check and npm run docs:check; commit all source/tests/docs plus the FIX1 receipt (never push); the final commit must descend from the setup commit and include the receipt; then run flow check-return with the exact task package, FIX1 receipt and --base=<setup SHA>, requiring 0 errors. Record exact commands and exit codes, including the red-before-green pair."
+    },
+    {
+      "id": "F5",
+      "statement": "Write 交付-PF-ROUTING-02A-FIX1.md with all six front-matter fields, F1–F5 results, changed files inside allowed_paths, unverified items, the six-field ## 需要决定 section and the 经验系统交付检查 section; verified_against must equal the final delivery commit SHA."
+    }
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/PF-ROUTING-02A.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02A.md"
+    },
+    {
+      "path": "src/core/delivery.ts"
+    },
+    {
+      "path": "src/commands/run.ts"
+    },
+    {
+      "path": "tests/run.test.ts"
+    },
+    {
+      "path": "tests/delivery.test.ts"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02.md",
+      "section": "三、02A 的交付契约"
+    }
+  ],
+  "estimate": {
+    "minutes": 15,
+    "extensionMinutes": 8,
+    "confidence": "medium",
+    "basis": "Takeover of a dirty tail, reconciliation of two committed rounds, A6 negative-case closure, full checks, commit and receipt.",
+    "primary": "qoder-qwen38-max",
+    "agent": "qoder",
+    "model": "Qwen3.8-Max",
+    "effort": null,
+    "fallback": [
+      "codebuddy-hy4",
+      "dsh-deepseek"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "criterion",
+      "result",
+      "evidence"
+    ],
+    "sections": [
+      "判据复核",
+      "验证证据",
+      "变更文件",
+      "未验证",
+      "需要决定",
+      "经验系统交付检查",
+      "自决记录"
+    ],
+    "max_words": 1800
+  },
+  "review": {
+    "reviewer": "lead",
+    "level": "L1"
+  },
+  "experience": {
+    "note": "L-001/L-002/GEN-013 apply: keep brief/preview/run on one parser, prove the guard red, then green. New takeover lesson: preserve prior commits and the uncommitted tail; reconcile before adding scope.",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project ledger: cross-entry consistency",
+        "rule": "Test both entry points on the same input before sharing the decision.",
+        "why": "brief, preview and run must agree on estimate/delivery.",
+        "evidence": "docs/engineering/ledger/经验台账.md L-001"
+      },
+      {
+        "id": "L-002",
+        "hit": "project ledger: shared pure function",
+        "rule": "Converge judgement into a shared pure function with red/green tests.",
+        "why": "delivery, receipt and commit verdicts are consumed by several entries.",
+        "evidence": "docs/engineering/ledger/经验台账.md L-002"
+      },
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "kit: guard must be shown red",
+        "rule": "Show the guard failing before trusting it.",
+        "why": "the central defect is exit 0 without a receipt.",
+        "evidence": "kit/06-通用经验/LESSON-GEN-013-守卫与门禁可证伪.md"
+      }
+    ],
+    "rejected": []
+  },
+  "doc_impact": {
+    "update": [
+      "README.md",
+      "docs/DESIGN.md",
+      "skills/project-flow-builder/SKILL.md",
+      "skills/project-flow/SKILL.md"
+    ],
+    "note": "Finish the docs already touched by 02A and record the final semantics."
+  },
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "dd79429"
+  },
+  "access": {
+    "read_only": false
+  }
+}
