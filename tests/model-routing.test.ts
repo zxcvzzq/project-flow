@@ -13,12 +13,18 @@ import type { ExecutorEntry, ModelEntry, ModelProfile } from '../src/core/models
 
 const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 const TASK_EXAMPLE = JSON.parse(readFileSync(new URL('./fixtures/brief/valid.json', import.meta.url), 'utf8'));
+// PF-ROUTING-02A-FIX3: since FIX2 every legacy package obeys the A3 delivery verdict, so a
+// successful fake attempt must behave like a real executor and write the agreed {receipt}
+// file (non-empty legacy front-matter block). A failing attempt never writes it.
 const FAKE_EXECUTOR = [
   "const fs = require('node:fs');",
+  "const path = require('node:path');",
   'const model = process.argv[1];',
   "fs.appendFileSync('calls', model + '\\n');",
   "const entry = JSON.parse(fs.readFileSync('responses.json', 'utf8'))[model];",
   "if (entry) { process.stderr.write(entry.message); process.exitCode = entry.exitCode; }",
+  "const receipt = process.argv[2];",
+  "if (receipt && !process.exitCode) { fs.mkdirSync(path.dirname(receipt), { recursive: true }); fs.writeFileSync(receipt, '---\\ntitle: fake delivery receipt by ' + model + '\\ndoc_type: delivery_receipt\\nstatus: DONE\\n---\\n\\nFake executor success.\\n'); }",
 ].join(' ');
 
 function project(t: TestContext) {
@@ -29,7 +35,7 @@ function project(t: TestContext) {
   const feedback = join(evidence, 'model-feedback');
   const config = {
     schemaVersion: 1,
-    executors: { fake: { command: [process.execPath, '-e', FAKE_EXECUTOR, '{model}'] } } as Record<string, ExecutorEntry>,
+    executors: { fake: { command: [process.execPath, '-e', FAKE_EXECUTOR, '{model}', '{receipt}'] } } as Record<string, ExecutorEntry>,
     models: {
       first: { executor: 'fake', model: 'fake-a', effort: 'low' },
       second: { executor: 'fake', model: 'fake-b' },
