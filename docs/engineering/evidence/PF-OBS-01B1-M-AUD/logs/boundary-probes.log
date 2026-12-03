@@ -1,0 +1,8 @@
+P1 duplicate run row r-b07@wt-w2: nObservedAttempts = 16 (frozen: 15); quota den = 16
+P2 unverified timeout OBS-FAKE(self_report): timeout num = 2 (frozen: 1)
+P3 estimated USD 5 on r-b06: cost entries = [{"currency":"CNY","kind":"actual","value":8.5,"state":"known"},{"currency":"USD","kind":"actual","value":6.2,"state":"partial"}]
+P4 r-b12 at +08:00 representation of in-window instant: delivery den = 9 (frozen: 10); out_of_window refs = ["r-b00","r-b12","r-b16"]
+probe1: module==gold modelCards? true; gold attempts=16
+probe2: module==gold modelCards? true; gold timeout num=2
+probe3: module==gold modelCards? true; gold USD={"currency":"USD","kind":"actual","value":6.2,"state":"partial","reason":"3 USD usage samples, only 2 with pricing credential; unknown is not summed in","numerator":null,"denominator":null,"nKnown":2,"nEligible":3,"nUnknown":1,"excludedByReason":[],"unknownSampleRefs":["r-b14"],"evidenceIds":["E-run-r-b05","E-run-r-b06","E-run-r-b14"],"sampleRefs":["T-B05","T-B06"],"rankingEligible":false}
+probe4: module==gold modelCards? true; gold delivery den=9

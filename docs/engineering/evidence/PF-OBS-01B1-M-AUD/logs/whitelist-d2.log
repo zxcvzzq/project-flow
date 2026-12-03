@@ -1,0 +1,15 @@
+docs/engineering/evidence/PF-OBS-01B1-M/M1.md
+docs/engineering/evidence/PF-OBS-01B1-M/M2.md
+docs/engineering/evidence/PF-OBS-01B1-M/M3.md
+docs/engineering/evidence/PF-OBS-01B1-M/M4.md
+docs/engineering/evidence/PF-OBS-01B1-M/M5.md
+docs/engineering/evidence/PF-OBS-01B1-M/logs/checkreturn-green.log
+docs/engineering/evidence/PF-OBS-01B1-M/logs/checkreturn-red.log
+docs/engineering/evidence/PF-OBS-01B1-M/logs/docs-check.log
+docs/engineering/evidence/PF-OBS-01B1-M/logs/npm-check.log
+docs/engineering/evidence/PF-OBS-01B1-M/logs/targeted-green.log
+docs/engineering/evidence/PF-OBS-01B1-M/logs/targeted-red.log
+docs/engineering/experience/GEN-PF-OBS-01B1-M.md
+"docs/engineering/tasks/\344\272\244\344\273\230-PF-OBS-01B1-M.md"
+src/core/scorecard-model.ts
+tests/scorecard-model.test.ts

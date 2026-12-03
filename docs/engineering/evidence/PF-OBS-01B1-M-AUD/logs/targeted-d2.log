@@ -1,0 +1,29 @@
+✔ M1: modelCards deep-equal expected.projects[0].modelCards (values and key order) (4.728542ms)
+✔ M1: four roles are projected as separate cards with the full card field set (2.014959ms)
+✔ M1: MC-B1 delivery_rate 9/10 is traceable per sample to its denominator (164.92225ms)
+✔ M2: cards key on role|agent|requestedModel|effort; identity set matches expected (47.811625ms)
+✔ M2: cross-tree same attempt dedupes (ADJ-B07-1 first-seen wt-w1; DUP excluded) (10.42925ms)
+✔ M2: identity-equal alias changes never add samples or split cards (24.055667ms)
+✔ M2: dual entry — buildModelCards(facts, config) equals buildModelCardsFromEvents (43.784167ms)
+✔ M2: ledger rows without a frozen identity are unattributed, never aliased (55.742083ms)
+✔ M3: every card carries the full metric set; missed_findings only for auditor/reviewer (1.14725ms)
+✔ M3: invariant — unknownSampleRefs length == nUnknown and no unknown-class reason in excludedByReason (88.991ms)
+✔ M3: timeout / quota / rework / findings exclusions per sample (92.964666ms)
+✔ M4: fixed window [from, to) — at==from counts, at==to lands in out_of_window (19.682375ms)
+✔ M4: cards sort by the card key, not by cardId (auto before synth-a) (11.915042ms)
+✔ M4: partial pricing keeps the priced value and lists the unpriced sample (14.483833ms)
+✔ M4: small samples are never rankable; only MC-B1 reaches N=10 (12.454125ms)
+✔ M4: deleting evidence surfaces unknowns and reasons instead of silently changing numbers (10.153958ms)
+✔ M4: same input + same asOf -> byte-identical output (no wall clock) (2.769ms)
+✔ negative: invalid inputs throw typed, human-readable errors (no stack text) (3.158541ms)
+✔ negative: normalizeRunRecord rejects malformed rows with a field-named error (0.157417ms)
+✔ reuse: declaredIdentityFromEstimate maps the task-package model block to a card identity (0.139625ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1009.489625
+targeted exit: 0

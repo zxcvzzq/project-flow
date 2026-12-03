@@ -1,0 +1,6 @@
+recompute run1 exit: 0
+recompute run2 exit: 0
+839b295bf0422d6b82ec8dd6d6ce84e417677d87f0c71999985ad598f8392c31  /tmp/pf-aud-01b1m/rec1.json
+839b295bf0422d6b82ec8dd6d6ce84e417677d87f0c71999985ad598f8392c31  /tmp/pf-aud-01b1m/rec2.json
+cmp run1 vs expected exit: 0
+cmp run2 vs expected exit: 0
