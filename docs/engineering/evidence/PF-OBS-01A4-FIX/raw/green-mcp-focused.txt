@@ -1,0 +1,14 @@
+✔ MCP flow_document_body: registered read-only with a tight schema (doc_id required, additionalProperties false) (85.866791ms)
+✔ MCP flow_document_body: same index, deep-equal body envelope across both entries (L-001) (2408.862792ms)
+✔ MCP flow_document_body: bad arguments are JSON-RPC -32602 before any process starts (641.547791ms)
+✔ MCP flow_document_body: the adapter is lazy — nothing touches it until the tool is called (1411.370834ms)
+✔ MCP flow_document_body: a broken adapter localizes the failure; the server keeps serving other tools (484.178458ms)
+✔ MCP flow_document_body: refusal codes are structured and local (not_indexed, evidence metadata-only) (1821.927708ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7016.261834
