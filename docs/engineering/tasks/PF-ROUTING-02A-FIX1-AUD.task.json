@@ -1,0 +1,129 @@
+{
+  "id": "PF-ROUTING-02A-FIX1-AUD",
+  "title": "Independently audit PF-ROUTING-02A FIX1 delivery",
+  "role": "auditor",
+  "objective": "Read-only independent audit of PF-ROUTING-02A FIX1 at b7e78bd: verify the delivery chain, the delivered/ok semantics, the requireCommit validator including the non-ASCII -z fix, the A6 negative cases and the check-return result. Rerun the decisive commands yourself; do not trust builder logs. Return ACCEPTED / CHANGES_REQUESTED / BLOCKED with evidence.",
+  "non_goals": [
+    "Do not implement or repair 02A/FIX1.",
+    "Do not modify source, tests, task packages, builder receipts, models.json or .flow.json.",
+    "Do not push or run the formal gate.",
+    "Do not accept the builder receipt or builder logs as independent evidence."
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX1-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "models.json",
+    ".flow.json",
+    "docs/engineering/tasks/PF-ROUTING-02A-FIX1.task.json",
+    "docs/engineering/tasks/PF-ROUTING-02A-FIX1任务书.md",
+    "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX1.md"
+  ],
+  "risk": "L1",
+  "review_level": "L1",
+  "reviewer": "lead",
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "核对交付链：b7e78bd 是 ec2b21a 的后代；ec2b21a..b7e78bd 的变更路径全部在 FIX1 allowed_paths 内（含中文回执）；回执 blob 与提交一致；未 push；5cf7d7d 是代码交付提交、b7e78bd 只加回执。"
+    },
+    {
+      "id": "A2",
+      "statement": "独立复跑 npm run typecheck、npm run check、npm run docs:check，记录命令、退出码与关键输出；必须达到 642/642；不得只引用 builder 日志。"
+    },
+    {
+      "id": "A3",
+      "statement": "独立验证 delivered/ok 分离与失败语义：exit 0+有效回执为 delivered；空/旧/错任务/错路径/符号链接回执拒绝；非零进程保留真实 exitCode；requireCommit 缺提交/额外路径/blob 不一致失败；check-return warning-only 通过、内容错误失败、基础设施失败 exitCode 2；quota 后备 attempt 不泄漏 delivered。"
+    },
+    {
+      "id": "A4",
+      "statement": "独立验证 requireCommit 的 git 路径校验：非 ASCII 回执名不再被八进制转义误判；额外路径、禁止路径、非后代提交分别失败；用当前代码直接调用 verifyDeliveryCommit 验证 b7e78bd 返回 ok=true。"
+    },
+    {
+      "id": "A5",
+      "statement": "独立复跑 check-return --task PF-ROUTING-02A-FIX1.task.json --receipt 交付-PF-ROUTING-02A-FIX1.md --base ec2b21a，记录 exitCode/errors/warnings 并解释 CR-12 warning；确认 dry-run 不启动进程、不写 ledger，brief 与 preview 的 estimate/delivery 一致。"
+    },
+    {
+      "id": "A6",
+      "statement": "检查是否有绕过：renderDelivery 不再硬编码禁提交；没有把 exit 0 直接当 ok；逐 attempt 重置；文档 README/docs/DESIGN/两个 skill 同步；发现项给 ID、P0–P2、file:line、事实、影响、建议；结论只能是 ACCEPTED / CHANGES_REQUESTED / BLOCKED。"
+    }
+  ],
+  "red_lines": [
+    "Read-only: write only the audit receipt; do not edit source, tests, task packages, builder receipts, models.json or .flow.json.",
+    "Do not accept builder logs as independent evidence; rerun the decisive commands yourself.",
+    "Do not commit or push; the lead commits the audit receipt after review.",
+    "The audit base is the setup commit that contains this task package; delivery.base=HEAD resolves to it."
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02.md",
+      "section": "三、02A 的交付契约"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-ROUTING-02A-FIX1.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX1.md"
+    },
+    {
+      "path": "src/core/delivery.ts"
+    },
+    {
+      "path": "src/commands/run.ts"
+    },
+    {
+      "path": "tests/delivery.test.ts"
+    },
+    {
+      "path": "tests/run.test.ts"
+    }
+  ],
+  "estimate": {
+    "minutes": 10,
+    "extensionMinutes": 5,
+    "confidence": "medium",
+    "basis": "Six criteria: delivery chain, full check, delivery/commit negative cases, non-ASCII -z validation, check-return, bypass review.",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "criterion",
+      "result",
+      "evidence"
+    ],
+    "sections": [
+      "判据复核",
+      "验证证据",
+      "变更文件",
+      "未验证",
+      "需要决定",
+      "经验系统交付检查",
+      "自决记录"
+    ],
+    "max_words": 1800
+  },
+  "experience": {
+    "note": "Apply auditor playbook: rerun decisive commands, treat builder logs as untrusted, preserve failures and negative results.",
+    "candidates": [],
+    "rejected": []
+  },
+  "doc_impact": {
+    "note": "Audit does not change product docs; report doc drift as a finding."
+  },
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "b7e78bd"
+  },
+  "read_only": true
+}
