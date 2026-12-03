@@ -72,6 +72,7 @@ test('MCP initialize/tools/list: protocol and read-only tool set', () => {
       'flow_brief',
       'flow_check_return',
       'flow_doctor',
+      'flow_document_body',
       'flow_evidence_add',
       'flow_evidence_repair',
       'flow_evidence_verify',
@@ -896,5 +897,228 @@ test('MCP flow_project_status: out-of-root symlinks stay unseen and no root neve
   } finally {
     rmSync(ws, { recursive: true, force: true });
     rmSync(outside, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// PF-OBS-01A4 — flow_document_body: lazy standalone-detail entry over the same index
+// ---------------------------------------------------------------------------
+
+const A4_PLAN = [
+  '---',
+  'title: DP',
+  'doc_type: plan',
+  'status: ACTIVE',
+  'owner: t',
+  'last_verified: 2026-12-01',
+  'verified_against: HEAD',
+  '---',
+  '# DP',
+  'body line',
+  '',
+].join('\n');
+
+function detailFixture(): string {
+  const ws = mkdtempSync(join(tmpdir(), 'flow-mcp-detail-'));
+  const proj = join(ws, 'proj');
+  statusWrite(join(proj, '.flow.json'), JSON.stringify({ project: 'proj', kit: { path: KIT, version: 'v4.6' } }));
+  statusWrite(join(proj, 'docs/engineering/plans/DP.md'), A4_PLAN);
+  statusWrite(join(proj, 'docs/engineering/evidence/x-a4.md'), '# evidence\nsecret-ish body\n');
+  git(proj, ['init', '-q', '-b', 'main']);
+  git(proj, ['config', 'user.name', 'MCP detail fixture']);
+  git(proj, ['config', 'user.email', 'detail-fixture@example.com']);
+  git(proj, ['add', '-A']);
+  git(proj, ['commit', '-q', '-m', 'base']);
+  return ws;
+}
+
+function detailCall(args: Record<string, unknown>, extraEnv: Record<string, string> = {}): Record<string, any> {
+  const responses = rpc(
+    [
+      { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
+      { jsonrpc: '2.0', method: 'notifications/initialized' },
+      { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'flow_document_body', arguments: args } },
+    ],
+    { FLOW_PROJECT_STATUS_ROOTS: '', ...extraEnv },
+  );
+  return responses[1] ?? {};
+}
+
+/** The adapter invoked directly (the other entry); stdout must equal the MCP block. */
+function detailDirect(args: string[], extraEnv: Record<string, string> = {}): { status: number | null; stdout: string } {
+  const result = spawnSync(
+    process.execPath,
+    [join(ROOT, 'plugin/observatory-detail.mjs'), 'get', ...args],
+    {
+      cwd: ROOT,
+      encoding: 'utf8',
+      timeout: 120_000,
+      env: { ...process.env, NO_COLOR: '1', PROJECT_FLOW_CLI: CLI, FLOW_HOME: TEST_HOME, FLOW_PROJECT_STATUS_ROOTS: '', ...extraEnv },
+    },
+  );
+  return { status: result.status, stdout: result.stdout ?? '' };
+}
+
+function indexedDocId(ws: string, relPath: string): { docId: string; snapshotId: string } {
+  const cli = cliStatus([`--root=${ws}`]);
+  for (const project of cli.projects as Array<Record<string, any>>) {
+    for (const doc of project.documents as Array<Record<string, any>>) {
+      if (doc.relPath === relPath) return { docId: doc.docId, snapshotId: cli.snapshotId as string };
+    }
+  }
+  throw new Error(`fixture: ${relPath} not indexed`);
+}
+
+test('MCP flow_document_body: registered read-only with a tight schema (doc_id required, additionalProperties false)', () => {
+  const responses = rpc([
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+  ]);
+  const tools = (responses[1]?.result?.tools ?? []) as Array<Record<string, any>>;
+  const tool = tools.find((item) => item.name === 'flow_document_body');
+  assert.ok(tool, 'flow_document_body must be listed');
+  assert.equal(tool?.annotations?.readOnlyHint, true, 'the detail entry must be marked read-only');
+  assert.deepEqual(tool?.inputSchema?.required, ['doc_id']);
+  assert.equal(tool?.inputSchema?.additionalProperties, false);
+});
+
+test('MCP flow_document_body: same index, deep-equal body envelope across both entries (L-001)', () => {
+  const ws = detailFixture();
+  try {
+    const { docId } = indexedDocId(ws, 'docs/engineering/plans/DP.md');
+    const call = detailCall({ root: [ws], doc_id: docId })?.result;
+    assert.equal(call?.isError, undefined, JSON.stringify(call));
+    assert.equal(call?.content?.length, 1);
+    const viaMcp = JSON.parse(call.content[0].text) as Record<string, any>;
+    assert.equal(viaMcp.schema, 'observatory-detail.v1');
+    assert.equal(viaMcp.ok, true);
+    assert.equal(viaMcp.document.relPath, 'docs/engineering/plans/DP.md');
+    assert.equal(viaMcp.body, A4_PLAN);
+
+    const direct = detailDirect([`--root=${ws}`, `--doc=${docId}`]);
+    assert.equal(direct.status, 0, direct.stdout);
+    assert.deepEqual(viaMcp, JSON.parse(direct.stdout), 'MCP block must byte-equal the direct adapter envelope');
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+test('MCP flow_document_body: bad arguments are JSON-RPC -32602 before any process starts', () => {
+  const ws = detailFixture();
+  try {
+    const cases: Array<{ args: Record<string, unknown>; pattern: RegExp }> = [
+      { args: { doc_id: 'not-a-doc-id' }, pattern: /doc_id/ },
+      { args: { doc_id: '../../etc/passwd' }, pattern: /doc_id/ },
+      { args: { doc_id: 'doc-0000000000', revision: 'zz' }, pattern: /revision/ },
+      { args: { doc_id: 'doc-0000000000', snapshot_id: 'short' }, pattern: /snapshot_id/ },
+      { args: { doc_id: 'doc-0000000000', root: ws }, pattern: /root/ },
+      { args: { doc_id: 'doc-0000000000', dir: ROOT }, pattern: /dir/ },
+      { args: {}, pattern: /doc_id/ },
+    ];
+    for (const c of cases) {
+      const response = detailCall(c.args, { PROJECT_FLOW_OBS_DETAIL: '/nonexistent-detail-marker.mjs' });
+      assert.equal(response?.error?.code, -32602, `expected -32602 for ${JSON.stringify(c.args)}`);
+      assert.match(response?.error?.message ?? '', c.pattern);
+      assert.equal(response?.result, undefined, 'an argument error must not run the adapter');
+    }
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+test('MCP flow_document_body: the adapter is lazy — nothing touches it until the tool is called', () => {
+  const ws = detailFixture();
+  const dir = mkdtempSync(join(tmpdir(), 'flow-mcp-lazy-'));
+  const marker = join(dir, 'marker.txt');
+  const stub = join(dir, 'stub-detail.mjs');
+  writeFileSync(
+    stub,
+    [
+      `import { appendFileSync } from 'node:fs';`,
+      `appendFileSync(${JSON.stringify(marker)}, 'spawned\\n');`,
+      `console.log(JSON.stringify({ schemaVersion: 1, ok: true, schema: 'observatory-detail.v1', stub: true }));`,
+      '',
+    ].join('\n'),
+    'utf8',
+  );
+  try {
+    // startup + other tools: the adapter must not be loaded or spawned at all
+    rpc(
+      [
+        { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
+        { jsonrpc: '2.0', method: 'notifications/initialized' },
+        { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+        { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'flow_version', arguments: {} } },
+        { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'flow_project_status', arguments: { root: [ws] } } },
+      ],
+      { PROJECT_FLOW_OBS_DETAIL: stub },
+    );
+    assert.equal(
+      (() => {
+        try {
+          return readFileSync(marker, 'utf8');
+        } catch {
+          return '';
+        }
+      })(),
+      '',
+      'startup must not load or spawn the detail adapter',
+    );
+
+    const call = detailCall({ root: [ws], doc_id: 'doc-0000000000' }, { PROJECT_FLOW_OBS_DETAIL: stub })?.result;
+    assert.equal(call?.isError, undefined, JSON.stringify(call));
+    const data = JSON.parse(call?.content?.[0]?.text) as Record<string, any>;
+    assert.equal(data.stub, true, 'the adapter stdout is copied verbatim, no second judgement');
+    assert.equal(readFileSync(marker, 'utf8').trim(), 'spawned', 'exactly one lazy spawn for one call');
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('MCP flow_document_body: a broken adapter localizes the failure; the server keeps serving other tools', () => {
+  const ws = detailFixture();
+  try {
+    const responses = rpc(
+      [
+        { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
+        { jsonrpc: '2.0', method: 'notifications/initialized' },
+        { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+        { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'flow_document_body', arguments: { root: [ws], doc_id: 'doc-0000000000' } } },
+        { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'flow_version', arguments: {} } },
+      ],
+      { PROJECT_FLOW_OBS_DETAIL: join(mkdtempSync(join(tmpdir(), 'flow-mcp-miss-')), 'absent.mjs') },
+    );
+    assert.ok(responses[1]?.result?.tools?.length > 0, 'tools/list still works');
+    const call = responses[2]?.result;
+    assert.equal(call?.isError, true, 'a broken adapter is an isError result, not a crash');
+    assert.equal(call?.content?.length, 1);
+    const text = call.content[0].text as string;
+    assert.ok(text.length > 0);
+    assert.doesNotMatch(text, /^\s+at\s/m, 'no stack trace in the MCP error block');
+    const version = JSON.parse(responses[3]?.result?.content?.[0]?.text) as { ok?: boolean; name: string };
+    assert.equal(version.name, 'project-flow', 'other tools keep working after the failed call');
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+test('MCP flow_document_body: refusal codes are structured and local (not_indexed, evidence metadata-only)', () => {
+  const ws = detailFixture();
+  try {
+    const missing = detailCall({ root: [ws], doc_id: 'doc-0000000000' })?.result;
+    assert.equal(missing?.isError, true);
+    const missingData = JSON.parse(missing.content[0].text) as { ok: boolean; error: { code: string } };
+    assert.equal(missingData.error.code, 'not_indexed');
+
+    const { docId } = indexedDocId(ws, 'docs/engineering/evidence/x-a4.md');
+    const ev = detailCall({ root: [ws], doc_id: docId })?.result;
+    assert.equal(ev?.isError, true);
+    const evData = JSON.parse(ev.content[0].text) as { ok: boolean; error: { code: string } };
+    assert.equal(evData.error.code, 'evidence_metadata_only');
+    assert.doesNotMatch(ev.content[0].text, /secret-ish body/, 'evidence body never leaves through the detail entry');
+  } finally {
+    rmSync(ws, { recursive: true, force: true });
   }
 });

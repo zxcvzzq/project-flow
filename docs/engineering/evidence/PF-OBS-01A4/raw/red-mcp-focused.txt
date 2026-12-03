@@ -1,0 +1,111 @@
+✖ MCP flow_document_body: registered read-only with a tight schema (doc_id required, additionalProperties false) (86.791625ms)
+✖ MCP flow_document_body: same index, deep-equal body envelope across both entries (L-001) (992.176625ms)
+✔ MCP flow_document_body: bad arguments are JSON-RPC -32602 before any process starts (823.232583ms)
+✖ MCP flow_document_body: the adapter is lazy — nothing touches it until the tool is called (3876.028125ms)
+✖ MCP flow_document_body: a broken adapter localizes the failure; the server keeps serving other tools (948.767875ms)
+✖ MCP flow_document_body: refusal codes are structured and local (not_indexed, evidence metadata-only) (351.725791ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7305.267292
+
+✖ failing tests:
+
+test at tests/mcp-server.test.ts:972:1
+✖ MCP flow_document_body: registered read-only with a tight schema (doc_id required, additionalProperties false) (86.791625ms)
+  AssertionError [ERR_ASSERTION]: flow_document_body must be listed
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a4/tests/mcp-server.test.ts:980:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/mcp-server.test.ts:986:1
+✖ MCP flow_document_body: same index, deep-equal body envelope across both entries (L-001) (992.176625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 1
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a4/tests/mcp-server.test.ts:992:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/mcp-server.test.ts:1029:1
+✖ MCP flow_document_body: the adapter is lazy — nothing touches it until the tool is called (3876.028125ms)
+  SyntaxError: "undefined" is not valid JSON
+      at JSON.parse (<anonymous>)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a4/tests/mcp-server.test.ts:1070:23)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests/mcp-server.test.ts:1079:1
+✖ MCP flow_document_body: a broken adapter localizes the failure; the server keeps serving other tools (948.767875ms)
+  AssertionError [ERR_ASSERTION]: a broken adapter is an isError result, not a crash
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a4/tests/mcp-server.test.ts:1094:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/mcp-server.test.ts:1106:1
+✖ MCP flow_document_body: refusal codes are structured and local (not_indexed, evidence metadata-only) (351.725791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a4/tests/mcp-server.test.ts:1110:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

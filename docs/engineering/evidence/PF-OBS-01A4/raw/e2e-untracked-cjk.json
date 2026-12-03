@@ -1,0 +1,51 @@
+{
+  "claim": "A3-FIX re-verification: non-ASCII untracked/dirty docs must project unknown (never current) with intact relPath, through the same index the card uses",
+  "exit": 0,
+  "snapshotId": "ba760eed6c8226b0",
+  "hits": [
+    {
+      "relPath": "docs/engineering/tasks/交付-PF-OBS-01A4.md",
+      "docId": "doc-f864dcdad3",
+      "category": "tasks",
+      "freshness": {
+        "value": "unknown",
+        "state": "known",
+        "reason": "uncommitted change affects the judgment; the evaluated version is not the committed one",
+        "evidenceIds": [
+          "ev-prj-849fc24bf7-doc-f864dcdad3"
+        ]
+      },
+      "dirty": true
+    },
+    {
+      "relPath": "docs/engineering/tasks/交付-PF-OBS-01A4V-AUD.md",
+      "docId": "doc-5dad4681b6",
+      "category": "tasks",
+      "freshness": {
+        "value": "expired",
+        "state": "known",
+        "reason": "declared applicability files changed after the verified commit without a newer binding",
+        "evidenceIds": [
+          "ev-prj-849fc24bf7-doc-5dad4681b6"
+        ]
+      },
+      "dirty": false
+    },
+    {
+      "relPath": "docs/engineering/tasks/交付-PF-OBS-01A4V.md",
+      "docId": "doc-a223db6ece",
+      "category": "tasks",
+      "freshness": {
+        "value": "expired",
+        "state": "known",
+        "reason": "declared applicability files changed after the verified commit without a newer binding",
+        "evidenceIds": [
+          "ev-prj-849fc24bf7-doc-a223db6ece"
+        ]
+      },
+      "dirty": false
+    }
+  ],
+  "nonAsciiCount": 109,
+  "unknownAmongNonAscii": 80
+}

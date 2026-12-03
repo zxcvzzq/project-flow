@@ -1,0 +1,16 @@
+# check-return 最终运行记录（PF-OBS-01A4，base=启动 setup 完整 SHA）
+
+$ node src/cli.ts check-return --task=docs/engineering/tasks/PF-OBS-01A4.task.json --receipt=docs/engineering/tasks/交付-PF-OBS-01A4.md --base=a6046f3 --json
+exit=0
+--- stdout:
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":2},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-OBS-01A4.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-OBS-01A4.md","line":35},{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/evidence/PF-OBS-01A4/raw/check-return-final.txt`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-OBS-01A4.md","line":57}]}
+--- stderr:
+
+# 说明：首跑（本文件尚未落盘时）与本记录同参数同结果 errors=0/warnings=2，第二条 warning 即本文件"声明未变更"；
+# 本文件落盘后复跑 warnings=1（仅剩回执自声明——CR-12 实际集按设计排除回执本身，DOC-01 又强制声明回执）。
+# 首跑原始输出:
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":2},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-OBS-01A4.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-OBS-01A4.md","line":35},{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/evidence/PF-OBS-01A4/raw/check-return-final.txt`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-OBS-01A4.md","line":57}]}
+
+# 最终复跑（本文件已落盘后；以此为准） exit=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-OBS-01A4.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-OBS-01A4.md","line":35}]}
+--- stderr:

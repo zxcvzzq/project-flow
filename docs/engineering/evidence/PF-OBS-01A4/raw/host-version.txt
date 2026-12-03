@@ -1,0 +1,4 @@
+2.0.24-next
+exit=0
+ai.deepseek.dsh.desktop.next
+app mtime=Nov 19 00:56:16 2026 size=274077511

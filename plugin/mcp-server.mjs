@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * project-flow MCP stdio server（只读 15 工具 + 4 安全写）。
+ * project-flow MCP stdio server（只读 16 工具 + 4 安全写）。
  *
  * 零依赖，手写 MCP JSON-RPC；每个工具都转调 `src/cli.ts` 的 `--json` 输出。
  * 只读命令：version / doctor / auto status / brief（不写文件）/ check-return /
  * score / handoff / lesson suggest / project-status（PF 观测，与 CLI 共用
- * `src/core/project-status.ts` 同一投影核，本文件不复制任何判断）。
+ * `src/core/project-status.ts` 同一投影核，本文件不复制任何判断）/
+ * document-body（观测台独立详情，懒加载转调 `plugin/observatory-detail.mjs`：
+ * 服务器启动与其余工具都不读取、不加载该适配器，只有实际调用详情入口时才 spawn）。
  * 不暴露 gate/audit init 等写操作或执行任意命令的操作。
  *
  * 由 DSH 的 @deepseek-ai/dsh-mcp-client 以 stdio 方式启动：
@@ -18,9 +20,11 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const CLI = process.env.PROJECT_FLOW_CLI ?? fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+/** Lazy detail adapter; resolved at call time and overridable for tests/isolated hosts. */
+const OBS_DETAIL = process.env.PROJECT_FLOW_OBS_DETAIL ?? fileURLToPath(new URL('./observatory-detail.mjs', import.meta.url));
 const PROTOCOL_VERSION = '2025-06-18';
 const SERVER_NAME = 'project-flow';
-const SERVER_VERSION = '0.2.0';
+const SERVER_VERSION = '0.3.0';
 
 const READ_ONLY = { readOnlyHint: true };
 const WRITE = { readOnlyHint: false, destructiveHint: false, idempotentHint: false };
@@ -229,6 +233,30 @@ const TOOLS = [
         limit: { type: 'integer', minimum: 1, description: '每页项目数，默认 20' },
         cursor: { type: 'string', description: '上一页 nextCursor 的不透明游标；快照已变时整体拒绝' },
       },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'flow_document_body',
+    description:
+      '观测台独立详情的懒加载正文入口：只按 flow_project_status 信封已索引的 (docId, revision, locator) 三元组取安全正文（plans/tasks/review/architecture 的 .md/.json；evidence 仅元数据；敏感名拒绝）。root 授权规则与 flow_project_status 完全一致（绝不默认 cwd）；旧 revision 在有界 git 历史内定位，否则明确 revision_unlocatable。返回 observatory-detail.v1 信封（含 snapshotId/snapshotStale/保留键/activeContent 标记，renderHint=inert：主动内容与外链只标记、不改写、不抓取）。只读，不写文件，不跟随 symlink；坏 ID/越界/坏文档局部返回 {ok:false,error}（无栈）。',
+    annotations: READ_ONLY,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        root: {
+          type: 'array',
+          items: { type: 'string', minLength: 1 },
+          description: '授权根目录（≥1）；省略时用 FLOW_PROJECT_STATUS_ROOTS，绝不默认 cwd',
+        },
+        doc_id: { type: 'string', pattern: '^doc-[0-9a-f]{10}$', description: '当前（或旧快照）索引中的 docId' },
+        revision: { type: 'string', pattern: '^[0-9a-f]{64}$', description: '已索引的正文 sha256；旧版本需与 locator 一起提供' },
+        locator: { type: 'string', maxLength: 512, description: '已索引 locator（relPath[#sec=…|:line]）' },
+        snapshot_id: { type: 'string', pattern: '^[0-9a-f]{16}$', description: '卡片携带的 snapshotId；与当前不一致时返回 snapshotStale=true' },
+        project_id: { type: 'string', pattern: '^prj-[0-9a-f]{10}$', description: '保留键：限定项目' },
+        batch: { type: 'string', maxLength: 100, description: '保留键：批次筛选（原样回显，不猜测）' },
+      },
+      required: ['doc_id'],
       additionalProperties: false,
     },
   },
@@ -555,6 +583,82 @@ function callTool(name, args) {
       const cursor = optionalString(args, 'cursor');
       if (cursor !== undefined) argv.push(`--cursor=${cursor}`);
       break;
+    }
+    case 'flow_document_body': {
+      // Lazy standalone-detail entry (PF-OBS-01A4): the adapter is only spawned here —
+      // nothing in initialize/tools/list/other tools reads or runs plugin/observatory-detail.mjs.
+      const unknown = Object.keys(args).filter(
+        (key) => ['root', 'doc_id', 'revision', 'locator', 'snapshot_id', 'project_id', 'batch'].indexOf(key) < 0,
+      );
+      if (unknown.length > 0) {
+        throw new Error(`参数 ${unknown.join(', ')} 不被 flow_document_body 接受（只接受 root/doc_id/revision/locator/snapshot_id/project_id/batch）`);
+      }
+      const docId = requireString(args, 'doc_id');
+      if (!/^doc-[0-9a-f]{10}$/.test(docId)) {
+        throw new Error(`参数 doc_id 必须是已索引的 docId（doc-<10hex>），收到 ${docId}`);
+      }
+      const revision = optionalString(args, 'revision');
+      if (revision !== undefined && !/^[0-9a-f]{64}$/.test(revision)) {
+        throw new Error('参数 revision 必须是 64 位十六进制 sha256');
+      }
+      const snapshotId = optionalString(args, 'snapshot_id');
+      if (snapshotId !== undefined && !/^[0-9a-f]{16}$/.test(snapshotId)) {
+        throw new Error('参数 snapshot_id 必须是 16 位十六进制快照 ID');
+      }
+      const projectId = optionalString(args, 'project_id');
+      if (projectId !== undefined && !/^prj-[0-9a-f]{10}$/.test(projectId)) {
+        throw new Error('参数 project_id 必须是 prj-<10hex>');
+      }
+      const batch = optionalString(args, 'batch');
+      if (batch !== undefined && !/^[A-Za-z0-9._-]{1,100}$/.test(batch)) {
+        throw new Error('参数 batch 只允许字母/数字/._-（≤100）');
+      }
+      const locator = optionalString(args, 'locator');
+      if (locator !== undefined && (locator.length > 512 || /[\u0000-\u001f]/.test(locator))) {
+        throw new Error('参数 locator 必须是无控制字符、≤512 的字符串');
+      }
+      if (args.root !== undefined) {
+        if (!Array.isArray(args.root) || args.root.length === 0 || args.root.some((item) => typeof item !== 'string' || item.trim() === '')) {
+          throw new Error('参数 root 必须是非空字符串组成的非空数组（显式授权根；绝不默认 cwd）');
+        }
+      }
+      const argv = ['get', '--json', `--doc=${docId}`];
+      if (args.root !== undefined) for (const item of args.root) argv.push(`--root=${item}`);
+      if (revision !== undefined) argv.push(`--revision=${revision}`);
+      if (snapshotId !== undefined) argv.push(`--snapshot-id=${snapshotId}`);
+      if (projectId !== undefined) argv.push(`--project-id=${projectId}`);
+      if (batch !== undefined) argv.push(`--batch=${batch}`);
+      if (locator !== undefined) argv.push(`--locator=${locator}`);
+      const detail = spawnSync(process.execPath, [OBS_DETAIL, ...argv], {
+        encoding: 'utf8',
+        timeout: 120_000,
+        maxBuffer: 16 * 1024 * 1024,
+        env: { ...process.env, NO_COLOR: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' },
+      });
+      const detailStatus = detail.status ?? 2;
+      const detailOut = (detail.stdout ?? '').trim();
+      const detailErr = (detail.stderr ?? '').trim();
+      // Only the adapter's own JSON envelope passes through. Anything else (crash, module
+      // not found, stderr stack) becomes a sanitized envelope — the host never sees a stack.
+      let parsed = null;
+      if (detailOut !== '') {
+        try {
+          parsed = JSON.parse(detailOut);
+        } catch {
+          parsed = null;
+        }
+      }
+      if (parsed !== null && typeof parsed === 'object' && parsed.schemaVersion === 1 && Object.hasOwn(parsed, 'ok')) {
+        if (detailStatus === 0) return textResult(detailOut);
+        return textResult(detailOut, true);
+      }
+      const firstLine = (detailErr.split('\n')[0] ?? '').slice(0, 200);
+      const brokenCode = detail.error !== undefined ? 'adapter_unavailable' : detailOut === '' ? 'adapter_unavailable' : 'adapter_output_invalid';
+      const brokenMsg = detailOut === '' && firstLine !== '' ? firstLine : `详情适配器返回了非信封输出（exit ${detailStatus}）`;
+      return textResult(
+        JSON.stringify({ schemaVersion: 1, ok: false, error: { code: brokenCode, message: brokenMsg } }),
+        true,
+      );
     }
     case 'flow_evidence_add': {
       argv.push(

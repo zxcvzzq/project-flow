@@ -25,7 +25,7 @@ verified_against: not-version-bound
 | **What it is** | A command-line tool that lands the starter kit's rules in a concrete project; it manages **process evidence**, not business code |
 | **What it is not** | It does not write rules, make judgements, or build a UI/model/service |
 | **Three layers** | Starter kit (policy) → this tool (enforcement) → DSH plugin (delivery) |
-| **Where it stands** | Seventeen commands ✅ (scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/guard/push/gate/evidence/log/auto/audit/doc), full test suite passing (`npm run check`); V4.5 tagged, V4.6 snapshot synced; JSON contract v1 frozen; a real dogfood run completed; the release package prepacks dist and install mode is verified; DSH MCP (15 read-only + 4 safe-write; `flow_lesson_suggest` supports `include_kit`, `flow_check_return`/`flow_brief` pass warnings through, `flow_project_status` shares the CLI projection) and the `project-flow` skill are available, **the page plugin stays stopped**; Node ≥24 runs TS directly; **Git repository** (`main`) |
+| **Where it stands** | Seventeen commands ✅ (scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/guard/push/gate/evidence/log/auto/audit/doc), full test suite passing (`npm run check`); V4.5 tagged, V4.6 snapshot synced; JSON contract v1 frozen; a real dogfood run completed; the release package prepacks dist and install mode is verified; DSH MCP (16 read-only + 4 safe-write; `flow_lesson_suggest` supports `include_kit`, `flow_check_return`/`flow_brief` pass warnings through, `flow_project_status` shares the CLI projection, `flow_document_body` lazily spawns the indexed-triple detail adapter) and the `project-flow` skill are available, **the page plugin stays stopped**; Node ≥24 runs TS directly; **Git repository** (`main`) |
 | **Next** | `auto run` (one-shot flow) and write-tool confirmation; `ledger`/multi-project/page plugin wait for real scenarios |
 | **Three risks** | ① Cross-platform/real huge repositories unverified; ② the DSH page plugin is incompatible with the current `ui-conversation` and stays stopped; ③ `auto run` can now advance continuously on this machine, but unattended operation/failure recovery is still unverified |
 
@@ -638,7 +638,9 @@ single-model planner and read-only review profiles.
   envelope with `isError` (exit 2, no stack). The scan is read-only: tests assert identical file digests,
   `git status` and git-index hash around the call, and that out-of-root symlinks and their targets never
   appear in the result.
-- Not in this batch (A4+): GenUI cards, the standalone detail page. Quota/cost sources
+- Not in A1/A2: the GenUI card procedure and the standalone detail entry landed later (A4:
+  `skills/project-flow/observatory/` + `flow_document_body`, §5.20.2); host GUI rendering itself
+  stays unverified (M4 BLOCKED). Quota/cost sources
   are not read; `cost`/`tokens` actuals are unknown by contract here.
 
 ### 5.20.1 `project-status.v1` `documents[]` (added: PF-OBS-01A3)
@@ -683,6 +685,40 @@ single-model planner and read-only review profiles.
 - The O4 CLI-vs-golden parity test strips `verifiedCommit`/`verifiedBlob` before comparing (they are
   environment facts like `git-unavailable`); the core golden fixture injects synthetic git facts so all
   three freshness states are locked byte-identical in `golden.json`.
+
+### 5.20.2 Standalone detail adapter `plugin/observatory-detail.mjs` (added: PF-OBS-01A4)
+
+- Purpose (PF-OBS-01 §三 "one entry, two views"): the lazy detail body behind a GenUI card row. It is
+  a zero-dependency Node script (no CLI subcommand, by design — `src/` is untouched); the MCP tool
+  `flow_document_body` spawns it only when the tool is actually called (lazy: server startup,
+  `tools/list` and every other tool never load or run it — marker-tested), and a broken adapter
+  degrades to a single-block `isError` envelope while the rest of the session keeps working.
+- Index-only gate: the adapter transposes to `flow project-status --json` over explicit authorized
+  roots (same `--root`/`FLOW_PROJECT_STATUS_ROOTS` rules, never cwd) and resolves the request
+  against that envelope's `documents[]`+`evidence[]`. Only an indexed `(docId, revision, locator)`
+  triple can yield a body; a path that never entered the index is unreachable by construction
+  (`not_indexed`), so directory escapes and out-of-root symlinks cannot be read through the detail
+  entry (belt: containment + plain-file + no-symlink checks on every read anyway). No freshness,
+  batch or validity judgement is duplicated here (L-002) — the `docId = doc-sha256(relPath#revision)`
+  equality recheck is an identity-verification of the caller-supplied triple, not a second judgement.
+- Admitted types: categories `plans`/`tasks`/`review`/`architecture`, extensions `.md`/`.json`;
+  `evidence` stays metadata-only (`evidence_metadata_only`), sensitive names (`token/secret/
+  credential/.env/.local/ledger jsonl/…`) are refused even if the scan indexed them
+  (`sensitive_path`). Bodies are returned verbatim (never rewritten) with `activeContent` flags
+  (`htmlActiveElements`/`externalLinks`/`remoteImages`) and `renderHint:"inert"`; the adapter imports
+  no network stack and fetches nothing (source-asserted test).
+- Old revisions: an out-of-index `docId` + exact `(relPath, revision)` is located through a bounded
+  read-only git probe (≤25 `git log -- path` entries, `git show`, sha256 equality) → served with
+  `source={kind:"git",commit}`; otherwise `revision_unlocatable` (explicit, no silent substitution).
+  A still-indexed doc with a mismatched `revision` follows the same locate-or-fail rule.
+- Retention keys: `snapshot_id`/`project_id`/`batch`/`locator` are echoed in `retained`; the served
+  content always binds the CURRENT scan's `snapshotId` and reports `snapshotStale` when the card's
+  id differs — staleness is visible, never merged. The envelope has no clock fields, so two runs over
+  one content snapshot are byte-identical and both entries (direct adapter vs MCP) deep-equal (L-001).
+- Output contract `observatory-detail.v1`: `{schemaVersion:1, ok:true, snapshotId, snapshotStale,
+  retained, document{…source}, section|null, body, activeContent, limits}`; errors are
+  `{ok:false, error:{code,message,hint?}}` with exit 2 (input) / 1 (lookup, refusal, scan failure) /
+  0 (success) and never a stack trace.
 
 ---
 
@@ -1188,6 +1224,7 @@ A command counts as "done" only when all of these hold:
 | 2026-12-02 | v0.38 | English product surface (PF-EN-01): CLI help/usage/human output/errors, source comments, test names/comments, `README.md`, `AGENTS.md`, `DESIGN.md`, `RUNBOOK.md`, `CHANGELOG.md` and the three skills translated to concise English; protocol headings, placeholders, starter-kit paths, historical `docs/engineering/**` records and Chinese compatibility fixtures stay; command names, flags, JSON shapes, exit codes and output ordering unchanged
 | 2026-12-04 | v0.39 | MCP read-only project status (PF-OBS-01A2): plugin/mcp-server.mjs registers flow_project_status with readOnlyHint=true, input restricted to root/limit/cursor without additionalProperties, and returns project-status.v1; MCP only translates parameters and forwards the same src/core/project-status.ts projection as the CLI, so the two entries share snapshotId/nextCursor and normalized output; 19 tools total (15 read-only + 4 safe-write); independent audit 50/50 probes, npm run check 691/691 |; `npm run check` 607/607 |
 | 2026-12-04 | v0.40 | project-status.v1 documents[] (PF-OBS-01A3): five allowlisted categories (plans/tasks/review/evidence/architecture) projected per (path, version) with docId/title/status/lastVerified/verifiedAgainst/docCommit/docBlob/targetHead/freshness/reason/locator/evidenceIds; freshness three-state judged only by `decideDocumentFreshness` (current = verified SHA equals target HEAD or ancestor with unchanged declared scope; expired only on explicit supersession or scope change without a newer binding — a HEAD advance or later verdict commit never expires; unknown otherwise with reason); latestReceipts/latestDecisions bind their own verifiedCommit/verifiedBlob; evidence and oversized/broken docs degrade to metadata + diagnostics; scan stays read-only and allowlist-bound (see §5.20.1) |
+| 2026-12-04 | v0.41 | PF observation A4 (PF-OBS-01A4): new lazy detail adapter `plugin/observatory-detail.mjs` (`observatory-detail.v1`, index-only (docId, revision, locator) reads over explicit roots, admitted types only, evidence metadata-only, sensitive-name refusal, bounded git-history locate of old revisions, inert active-content flags, clock-free byte-deterministic envelope, exit 0/1/2 no-stack errors); MCP gains the 16th read-only tool `flow_document_body` (lazy spawn only on call, -32602 argument gate before any process, sanitized adapter-failure envelope; 20 tools total); `skills/project-flow/observatory/` freezes the card → lazy detail → retained-keys procedure; tests +16 (npm run check 722/722); README/DESIGN synced (plugin/README.md and AGENTS.md tool counts stay outside this batch's whitelist for the registry owner); real-host GUI rendering not machine-verified (no authorized isolated host window; frozen host has no third-party standalone-detail extension) — M4 recorded BLOCKED |
 
 ---
 
@@ -1263,18 +1300,19 @@ The sampling record must state at least: reviewer, evidence, applicable code ver
 
 ## 18. DSH integration (MCP + skill, 2026-10-26)
 
-### 18.1 MCP tools (15 read-only + 4 safe-write)
+### 18.1 MCP tools (16 read-only + 4 safe-write)
 
 `plugin/mcp-server.mjs` is a zero-dependency MCP stdio server. Read-only tools are called directly; write tools go through "preview → confirm", and `confirm:false` only returns `wouldRun` without executing.
 
 | Category | Tools |
 |---|---|
-| Read-only | `flow_version`, `flow_doctor`, `flow_auto_status`, `flow_brief`, `flow_check_return`, `flow_score`, `flow_audit_check`, `flow_audit_score`, `flow_audit_status`, `flow_audit_brief`, `flow_log`, `flow_evidence_verify`, `flow_handoff`, `flow_lesson_suggest`, `flow_project_status` |
+| Read-only | `flow_version`, `flow_doctor`, `flow_auto_status`, `flow_brief`, `flow_check_return`, `flow_score`, `flow_audit_check`, `flow_audit_score`, `flow_audit_status`, `flow_audit_brief`, `flow_log`, `flow_evidence_verify`, `flow_handoff`, `flow_lesson_suggest`, `flow_project_status`, `flow_document_body` |
 | Safe-write (confirm) | `flow_evidence_add`, `flow_lesson_add`, `flow_audit_mark`, `flow_evidence_repair` |
 
 - **Not exposed**: `gate` (executes arbitrary gate.json commands), `auto run`, `scaffold`, `audit init`, `index --write`, `brief --out`, `lesson promote --out`; use the terminal CLI and explicit user consent. Before execution you can preview steps with the read-only `gate --dry-run [--json]` (runs nothing, writes no report/ledger); this round adds no MCP tool for it.
-- **Three-source search (MCP)**: `flow_lesson_suggest` passes through ordinary `suggest` (operator + project) by default; when `include_kit` (boolean, default false) is true, `--include-kit` is appended to argv, and the first JSON content block carries `includeKit`, `kit` status and entries with `source=operator|project|kit`. The total tool count is unchanged by that flag (18 at the time; 19 since `flow_project_status`, PF-OBS-01A2).
+- **Three-source search (MCP)**: `flow_lesson_suggest` passes through ordinary `suggest` (operator + project) by default; when `include_kit` (boolean, default false) is true, `--include-kit` is appended to argv, and the first JSON content block carries `includeKit`, `kit` status and entries with `source=operator|project|kit`. The total tool count is unchanged by that flag (18 at the time; 19 since `flow_project_status`, PF-OBS-01A2; 20 since `flow_document_body`, PF-OBS-01A4).
 - **PF observation (MCP, PF-OBS-01A2)**: `flow_project_status` is read-only and takes only `root`/`limit`/`cursor` (unknown keys or wrong types → JSON-RPC `-32602` before any process; roots never default to the server cwd). It transposes to `flow project-status --json`, so both entries consume the single projection in `src/core/project-status.ts` — no judgement is duplicated in the server file. Over one content snapshot the MCP envelope deep-equals the CLI envelope (only the wall-clock `asOf`/`observedAt` may differ), with byte-identical `snapshotId`/`nextCursor` and identical paging; input errors keep the single-block error envelope + `isError` without a stack; the scan never writes (see §5.20).
+- **Standalone detail (MCP, PF-OBS-01A4)**: `flow_document_body` is the lazy detail entry behind a card row. The server validates the argument surface (`doc_id` required, triple formats, roots like `flow_project_status`; anything else → JSON-RPC `-32602` before any process), then spawns `plugin/observatory-detail.mjs` (overridable via `PROJECT_FLOW_OBS_DETAIL`) **only on call** — startup, `tools/list` and the other tools never touch the adapter file (marker-tested). The adapter's JSON envelope passes through as the single content block (`isError` on non-zero exit); crash, missing module or non-envelope output is replaced by a sanitized `{ok:false,error:{code,message}}` block without a stack, and other tools keep serving (chat cold start stays unaffected). Judgements are not duplicated: the adapter resolves bodies through `flow project-status --json` itself (§5.20.2).
 - **Warning pass-through (MCP)**: the first content block of `flow_check_return`/`flow_brief` is always the raw CLI stdout (the former a JSON report, `JSON.parse`-able; the latter the task-book Markdown). When CLI stderr is non-empty (migration/limited scope/missing experience search record, etc.), a second `{type:'text', text: stderr}` block is appended. With no warning there is still only one block; an exit 2 input error keeps a single block + `isError`, and exit-code semantics match the CLI. The CLI is not changed. Clients reading only the first content block still get the complete artifact; the warning is ignored without affecting parsing.
 - **skill**: `skills/project-flow/SKILL.md` explains when to use it, the full flow, the read/write tool mapping and the safety boundary; it is mounted into DSH via `@deepseek-ai/dsh-skill-filesystem`'s `bundledSkillDir`.
 - DSH loading: in `~/.dsh/cordis.patch.yml`, `@deepseek-ai/dsh-mcp-client` (`serverName: project_flow`, stdio, cwd = project root) and `dsh-skill-filesystem` (skill directory); an example is in `plugin/README.md`.

@@ -1,0 +1,18 @@
+✔ D1: body served for an indexed docId; revision/locator equal the envelope evidence fields (L-001) (1071.431542ms)
+✔ D2: indexed #sec= locator extracts the section; a tampered locator is refused (955.055208ms)
+✔ D3: unindexed docId → not_indexed (exit 1); malformed id/paths → input error (exit 2); no stack (883.705209ms)
+✔ D3b: symlinked document is never indexed nor readable; out-of-root target content never appears (756.026834ms)
+✔ D4: evidence documents are metadata-only; sensitive-looking indexed names are refused (1043.793125ms)
+✔ D5: old (docId, revision) resolves via bounded git history; unknown revision fails explicitly (1311.621875ms)
+✔ D6: non-ASCII dirty receipt projects unknown freshness and its body is still served with drift facts (677.099292ms)
+✔ D7: active content and external resources are flagged, never fetched; body stays verbatim (640.418625ms)
+✔ D8: stale snapshotId keeps retention keys and reports staleness instead of mixing content (984.080416ms)
+✔ D9: no root (env cleared) and malformed values exit 2 with the error envelope and no stack (360.41825ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8773.454917
