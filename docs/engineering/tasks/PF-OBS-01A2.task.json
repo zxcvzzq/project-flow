@@ -7,7 +7,7 @@
   "review_level": "L2",
   "repo": {
     "path": "/Applications/My_everything/dsh/project-flow-obs-a2",
-    "head": "7c7054699cd0c010c38fd3e3f76d26350af63ac9"
+    "head": "ceb0973"
   },
   "plan_version": 1,
   "objective": "按 PF-OBS-01 计划 A2，在既有 project-status.v1 核心上增加只读 MCP 工具 flow_project_status：与 CLI 共用同一投影核，同输入输出同一信封与 snapshotId；补双入口一致性测试、只读边界和错误路径。不新增第二套判断、不做文档有效性、GenUI 或详情页。",

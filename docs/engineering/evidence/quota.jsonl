@@ -1,0 +1,1 @@
+{"schemaVersion":1,"runId":"1abe1ca6-adcb-417c-81b6-fa57b391aa32","taskId":"PF-OBS-01A2","role":"builder","reviewer":"lead","profile":"builder-claude","receiptPath":"docs/engineering/tasks/交付-PF-OBS-01A2.md","at":"2026-12-03T19:47:24.423Z","model":"cc-qwen38-flash","executor":"claude","exitCode":0,"failure":"none","signal":"","durationMs":805248}
