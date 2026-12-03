@@ -29,6 +29,23 @@ import {
   runTask,
   serializeRunResult,
 } from './commands/run.ts';
+import {
+  acceptManagedRun,
+  jobCancel,
+  jobList,
+  jobNotify,
+  jobProgress,
+  jobRecover,
+  jobResume,
+  jobStart,
+  jobStatus,
+  jobStop,
+  ManagedJobInputError,
+  ManagedJobRuntimeError,
+  normalizeRunId,
+} from './commands/managed-job.ts';
+import { JournalError } from './core/job-journal.ts';
+import { ManagedJobError } from './core/managed-job.ts';
 import { ModelFeedbackError, recordModelFeedback } from './commands/model-feedback.ts';
 import { AgentRunsInputError, readAgentRunRecords } from './core/agent-runs.ts';
 import {
@@ -192,7 +209,9 @@ const BRIEF_USAGE =
 const DISPATCH_USAGE =
   'Usage: flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--out=<file>] [--force]\n  Assemble the task book, role boundary and role playbook into a prompt that can be pasted directly to codex/mimo/copilot/a human; review roles load the auditor playbook; no dispatch, no receipt write.';
 const RUN_USAGE =
-  'Usage: flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--role-card=<role-card.md>] [--dry-run] [--json]\n  Select a profile by task-package role (roles mapping or same-name profile; --profile overrides), generate the dispatch prompt and invoke the executor; on quota failure try the next candidate, on login problems stop immediately. --dry-run shows identities and scores for adaptive profiles, plus first-choice shares for weighted profiles.';
+  'Usage: flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--role-card=<role-card.md>] [--dry-run] [--json]\n  Select a profile by task-package role (roles mapping or same-name profile; --profile overrides), generate the dispatch prompt and invoke the executor; on quota failure try the next candidate, on login problems stop immediately. --dry-run shows identities and scores for adaptive profiles, plus first-choice shares for weighted profiles.\n  --managed accepts the ticket through the 02B job journal (persists job_submitted + plan_frozen, optionally launches --cmd as a detached short local executor and returns; no resident supervisor). Foreground behavior without --managed is unchanged; --managed rejects --dry-run/--profile.';
+const JOB_USAGE =
+  'Usage: flow job <status|list|recover|start|progress|notify|cancel|stop|resume> [--run=<runId>] [--ledger-root=<dir>] [--cmd=<shell>] [--receiver-cmd=<shell>] [--seq=<n>] [--kind=<text>] [--now=<iso>] [--drain] [--max-wait=<ms>] [--json]\n  Managed-job console (02B3): status/list derive only from persisted events (no memory); recover is a one-shot driver pass (drains missed exits before deadline work, decides each reached deadline once, revoke → confirmed reap → freeze → replacement, quarantines late old outputs); notify uses the fail-closed DSH transport — without a named receiver it reports blocked and never fakes an ACK; stop closes intake (rollback point, --drain runs or freezes in-flight). activePolls=0 by construction: nothing polls on a timer.';
 const MODEL_FEEDBACK_USAGE =
   'Usage: flow model-feedback --run=<runId> --outcome=accepted|changes-requested --reason=<text> [--dir=<project-dir>] [--json]\n  Record one reviewed delivery outcome for an existing successful dispatch.';
 const RUNS_USAGE =
@@ -329,6 +348,15 @@ Notes:
             --dry-run shows candidate order and commands without processes or ledger writes.
             Adaptive builder/ops profiles also show recent execution and reviewer feedback weights.
             It does not probe quota or switch back automatically: rerun the same command once quota recovers.
+            --managed accepts the ticket through the cross-tree job journal (02B): persists the frozen plan,
+            optionally launches --cmd detached, returns immediately; foreground mode is unchanged without it.
+  job       Managed-job console: status/list derive only from persisted events (no memory); recover is a
+            one-shot driver pass (missed exits are verified before deadline work; each reached deadline is decided once;
+            revoke → confirmed reap → freeze → replacement; late old outputs are quarantined, never re-attributed);
+            notify uses the fail-closed DSH transport — without a named receiver it reports blocked, keeps the
+            outbox record pending and never fakes an ACK (redelivery reuses the same eventId, never reruns a task);
+            stop closes intake (rollback point; --drain finishes or freezes in-flight runs). activePolls=0:
+            nothing in this family polls on a timer; there is no resident supervisor, so the original CLI may be gone.
   runs      Read-only query of the dispatch ledger docs/engineering/evidence/agent-runs.jsonl, for the lead/auditor
             to decide who executed, who reviewed and whether it was the same model; does not write the ledger, start executors or change task packages.
             Newest first by at (equal timestamps reverse file order), --limit defaults to 20 (positive integer);
@@ -820,6 +848,9 @@ function runRun(argv: string[]): number {
       dir: { type: 'string' },
       'role-card': { type: 'string' },
       'dry-run': { type: 'boolean' },
+      managed: { type: 'boolean' },
+      cmd: { type: 'string' },
+      'ledger-root': { type: 'string' },
       json: { type: 'boolean' },
     },
     strict: true,
@@ -835,8 +866,34 @@ function runRun(argv: string[]): number {
     ['--models', values.models],
     ['--dir', values.dir],
     ['--role-card', values['role-card']],
+    ['--ledger-root', values['ledger-root']],
   ] as const) {
     if (value === '') fail(`${flag} requires a non-empty path.`, RUN_USAGE);
+  }
+
+  if (values.managed === true) {
+    if (values['dry-run'] === true) fail('--managed cannot combine with --dry-run (acceptance persists immediately).', RUN_USAGE);
+    if (values.profile !== undefined) fail('--managed cannot combine with --profile (the frozen candidate chain comes from the task package estimate).', RUN_USAGE);
+    try {
+      const result = acceptManagedRun({
+        dir: values.dir ?? '.',
+        taskPath: taskPath as string,
+        ...(values['ledger-root'] !== undefined ? { ledgerRoot: values['ledger-root'] as string } : {}),
+        ...(values.cmd !== undefined ? { cmd: values.cmd as string } : {}),
+      });
+      if (values.json === true) {
+        process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+      } else {
+        console.log(`managed job accepted: ${result.jobId}`);
+        console.log(`run: ${result.runId}  state: ${result.state}${result.launched ? `  pid: ${String(result.pid)}` : ''}`);
+        if (result.softDeadline !== null) console.log(`soft deadline: ${result.softDeadline}`);
+        console.log(`journal: ${result.ledgerRoot}  receipt: ${result.receiptPath}`);
+        console.log('next: flow job status --run=<runId> reads persisted events; flow job recover drives one pass.');
+      }
+      return 0;
+    } catch (error) {
+      return reportManagedError('run --managed', error);
+    }
   }
 
   let result;
@@ -868,6 +925,165 @@ function runRun(argv: string[]): number {
     process.stdout.write(renderRunReport(result, values.dir ?? '.', values['dry-run'] === true));
   }
   return result.ok ? 0 : 1;
+}
+
+function reportManagedError(label: string, error: unknown): number {
+  if (error instanceof ManagedJobInputError) {
+    if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
+    console.error(`${label}: ${error.message}`);
+    console.error(`Fix: ${error.hint}`);
+    return 2;
+  }
+  if (error instanceof ManagedJobRuntimeError) {
+    if (JSON_MODE) return emitJsonError('conflict', error.message, 1, `code=${error.code}; inspect flow job status (persisted events are the single source of truth).`);
+    console.error(`${label}: ${error.message}`);
+    console.error(`code=${error.code}; inspect flow job status; nothing was fabricated.`);
+    return 1;
+  }
+  if (error instanceof JournalError) {
+    if (JSON_MODE) return emitJsonError('conflict', error.message, 1, error.hint, error.path);
+    console.error(`${label}: ${error.message}`);
+    console.error(`Fix: ${error.hint}`);
+    return 1;
+  }
+  if (error instanceof ManagedJobError) {
+    if (JSON_MODE) return emitJsonError('internal', `Journal replay rejected an event (${error.code}).`, 1, 'The partition may be corrupted; flow job list shows runs without deep projection.');
+    console.error(`${label}: journal replay rejected an event (${error.code}): ${error.message}`);
+    return 1;
+  }
+  if (JSON_MODE) return emitJsonError('internal', error instanceof Error ? error.message : String(error), 2, 'Report this output to the maintainer.');
+  throw error;
+}
+
+function renderJobStatus(s: {
+  runId: string; taskId: string; state: string; stateVersion: number;
+  counts: { launches: number; outerDispatches: number; extensionsUsed: number; terminalNotifications: number; quarantined: number };
+  delivery: { delivered: boolean | null; ok: boolean | null; failure: string | null };
+  deadlines: Array<{ attempt: number; soft: string | null; hard: string | null }>;
+  notifications: Array<{ eventId: string; kind: string; state: string; outboxPending: boolean }>;
+  needsAssignmentReason: string | null;
+  journal: { events: number; outboxPending: string[]; acksEffective: number; ledgerRoot: string };
+}): string[] {
+  const lines: string[] = [];
+  lines.push(`run ${s.runId}  task=${s.taskId || '-'}  state=${s.state}  version=${String(s.stateVersion)} (source: events)`);
+  lines.push(`counters  launches=${String(s.counts.launches)} outerDispatches=${String(s.counts.outerDispatches)} extensions=${String(s.counts.extensionsUsed)} notifications=${String(s.counts.terminalNotifications)} quarantined=${String(s.counts.quarantined)}`);
+  for (const d of s.deadlines) lines.push(`attempt ${String(d.attempt)}  soft=${d.soft ?? '-'}  hard=${d.hard ?? '-'}`);
+  lines.push(`delivery  delivered=${String(s.delivery.delivered)} ok=${String(s.delivery.ok)} failure=${s.delivery.failure ?? 'null'}`);
+  for (const n of s.notifications) lines.push(`notification ${n.eventId}  kind=${n.kind}  state=${n.state}${n.outboxPending ? '  [outbox pending]' : ''}`);
+  if (s.needsAssignmentReason !== null) lines.push(`needs_assignment reason: ${s.needsAssignmentReason}`);
+  lines.push(`journal   events=${String(s.journal.events)} outboxPending=${String(s.journal.outboxPending.length)} acks=${String(s.journal.acksEffective)} at ${s.journal.ledgerRoot}`);
+  lines.push('activePolls=0 (event-driven; run flow job recover to advance one pass)');
+  return lines;
+}
+
+async function runJob(argv: string[]): Promise<number> {
+  const [subcommand, ...rest] = argv;
+  const known = new Set(['status', 'list', 'recover', 'start', 'progress', 'notify', 'cancel', 'stop', 'resume']);
+  if (subcommand === undefined) fail('Missing job subcommand (status / list / recover / start / progress / notify / cancel / stop / resume).', JOB_USAGE);
+  if (!known.has(subcommand)) fail(`Unknown job subcommand: ${subcommand}`, JOB_USAGE);
+  let values: Record<string, string | boolean | undefined>;
+  try {
+    const parsed = parseArgs({
+      args: rest,
+      options: {
+        run: { type: 'string' },
+        cmd: { type: 'string' },
+        seq: { type: 'string' },
+        kind: { type: 'string' },
+        now: { type: 'string' },
+        'ledger-root': { type: 'string' },
+        'receiver-cmd': { type: 'string' },
+        drain: { type: 'boolean' },
+        'max-wait': { type: 'string' },
+        json: { type: 'boolean' },
+      },
+      strict: true,
+      allowPositionals: false,
+    });
+    values = parsed.values as Record<string, string | boolean | undefined>;
+  } catch (error) {
+    if (isParseArgsError(error)) fail(error.message, JOB_USAGE);
+    throw error;
+  }
+  const json = values.json === true;
+  const ledgerRoot = values['ledger-root'] as string | undefined;
+  if (values['ledger-root'] === '' || values.run === '' || values.cmd === '') fail('--run/--cmd/--ledger-root require non-empty values.', JOB_USAGE);
+  const emit = (payload: object, human: string[]): number => {
+    if (json) process.stdout.write(`${JSON.stringify(withSchema(payload))}\n`);
+    else for (const line of human) process.stdout.write(`${line}\n`);
+    return 0;
+  };
+  const runId = values.run as string | undefined;
+  const needRun = (): string => {
+    if (runId === undefined) fail('Missing --run.', JOB_USAGE);
+    return normalizeRunId(runId as string);
+  };
+  const scopedRoot = ledgerRoot !== undefined ? { ledgerRoot } : {};
+  try {
+    switch (subcommand) {
+      case 'status': {
+        const status = jobStatus({ runId: needRun(), ...scopedRoot });
+        return emit(status, renderJobStatus(status));
+      }
+      case 'list': {
+        const listed = jobList(scopedRoot);
+        return emit(listed, listed.runs.map((r) => `${r.runId}  task=${r.taskId || '-'}  state=${r.state}  accepted=${r.acceptedAt ?? '-'}`));
+      }
+      case 'recover': {
+        const result = await jobRecover({ runId: needRun(), ...scopedRoot, ...(values.now !== undefined ? { now: values.now as string } : {}), ...(values['receiver-cmd'] !== undefined ? { receiverCmd: values['receiver-cmd'] as string } : {}) });
+        return emit(result, [
+          `run ${result.runId}  state=${result.state}  decided=[${result.decided.join(', ') || 'none'}]  launches=${String(result.launches.length)}  quarantined=${String(result.quarantined.length)}`,
+          ...result.notifications.map((n) => `notification ${n.eventId}  ${n.status}  ${n.detail.slice(0, 140)}`),
+        ]);
+      }
+      case 'start': {
+        const result = jobStart({ runId: needRun(), ...scopedRoot, ...(values.cmd !== undefined ? { cmd: values.cmd as string } : {}) });
+        return emit(result, [`launched attempt ${String(result.attempt)} pid=${String(result.pid)}  soft=${result.softDeadline}  worktree=${result.worktree}`]);
+      }
+      case 'progress': {
+        const seqRaw = values.seq as string | undefined;
+        const seq = Number(seqRaw);
+        if (seqRaw === undefined || !Number.isInteger(seq) || seq < 0) fail('--progress needs --seq=<non-negative integer>.', JOB_USAGE);
+        const kindRaw = values.kind as string | undefined;
+        if (kindRaw === undefined || kindRaw === '') fail('--progress needs --kind=<text> (test_phase|artifact|milestone).', JOB_USAGE);
+        const result = jobProgress({ runId: needRun(), progressSeq: seq, kind: kindRaw as string, ...scopedRoot });
+        return emit(result, [`progress_reported seq=${String(seq)} kind=${String(kindRaw)} for ${result.runId}`]);
+      }
+      case 'notify': {
+        const result = jobNotify({ ...(runId !== undefined ? { runId } : {}), ...scopedRoot, ...(values['receiver-cmd'] !== undefined ? { receiverCmd: values['receiver-cmd'] as string } : {}) });
+        const code = result.status === 'blocked' ? 1 : result.ok ? 0 : 1;
+        if (json) process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+        else {
+          process.stdout.write(`notify ${result.status}: ${String(result.results.length)} record(s); activePolls=0\n`);
+          for (const r of result.results) process.stdout.write(`  ${r.eventId}  ${r.status}  ${r.detail.slice(0, 160)}\n`);
+        }
+        return code;
+      }
+      case 'cancel': {
+        const result = await jobCancel({ runId: needRun(), ...scopedRoot });
+        return emit(result, [`cancel ${result.runId} → state=${result.state}`]);
+      }
+      case 'stop': {
+        const maxWaitRaw = values['max-wait'] as string | undefined;
+        const maxWait = maxWaitRaw === undefined ? 10_000 : Number(maxWaitRaw);
+        if (!Number.isFinite(maxWait) || maxWait < 0) fail('--max-wait must be a non-negative number of milliseconds.', JOB_USAGE);
+        const result = await jobStop({ ...scopedRoot, drain: values.drain === true, maxWaitMs: maxWait, ...(values['receiver-cmd'] !== undefined ? { receiverCmd: values['receiver-cmd'] as string } : {}) });
+        return emit(result, [
+          'intake closed (accepting=false); resume with flow job resume',
+          ...result.drained.map((d) => `  ${d.runId} → ${d.state}`),
+        ]);
+      }
+      case 'resume': {
+        const result = jobResume(scopedRoot);
+        return emit(result, ['intake open (accepting=true)']);
+      }
+      default:
+        fail(`Unknown job subcommand: ${String(subcommand)}`, JOB_USAGE);
+    }
+  } catch (error) {
+    return reportManagedError(`job ${String(subcommand)}`, error);
+  }
+  return 2;
 }
 
 function runModelFeedback(argv: string[]): number {
@@ -2720,7 +2936,7 @@ function runDoc(argv: string[]): number {
   return 2;
 }
 
-function main(): number {
+async function main(): Promise<number> {
   const [command, ...rest] = process.argv.slice(2);
   try {
     switch (command) {
@@ -2736,6 +2952,8 @@ function main(): number {
         return runDispatch(rest);
       case 'run':
         return runRun(rest);
+      case 'job':
+        return await runJob(rest);
       case 'runs':
         return runRuns(rest);
       case 'model-feedback':
@@ -2858,6 +3076,8 @@ function main(): number {
                               ? AUDIT_USAGE
                               : command === 'run'
                                 ? RUN_USAGE
+                              : command === 'job'
+                                ? JOB_USAGE
                               : command === 'runs'
                                 ? RUNS_USAGE
                               : command === 'model-feedback'
@@ -2869,4 +3089,4 @@ function main(): number {
   }
 }
 
-process.exitCode = main();
+process.exitCode = await main();
