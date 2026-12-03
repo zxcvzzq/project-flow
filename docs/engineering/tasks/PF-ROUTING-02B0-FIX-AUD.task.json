@@ -1,0 +1,180 @@
+{
+  "id": "PF-ROUTING-02B0-FIX-AUD",
+  "title": "PF 受管 job 契约 02B0 修复 · 独立审计",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-ROUTING-02B0-FIX"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-routing-02b0-fix-aud",
+    "head": "c7e1504"
+  },
+  "objective": "独立复核 PF-ROUTING-02B0-FIX 是否按 02B0 审计 F1–F7 收敛，且未改变 12 场景终态与计数基线。自行解析 events.json/expected.json 并重算，不采信 builder 的 replay 结论。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/PF-ROUTING-02B0-FIX.task.json",
+      "section": "F1–F8 与允许路径"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02B0-FIX.md",
+      "section": "全部自述与未验证项"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/contract.md",
+      "section": "§1–§6 状态机、事件、计数、CAS"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/events.json",
+      "section": "S0–S11 事件序列"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/expected.json",
+      "section": "12 场景投影"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTING-02B0/M1.md",
+      "section": "转移表与冻结语义"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTING-02B0-FIX/F1.md",
+      "section": "F1–F8 修复证据"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTING-02B0-FIX/replay.mjs",
+      "section": "复算脚本（仅作对照，不采信）"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-ROUTING-02B0-FIX-AUD/**",
+    "docs/engineering/tasks/交付-PF-ROUTING-02B0-FIX-AUD.md",
+    "docs/engineering/experience/GEN-PF-ROUTING-02B0-FIX-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/evidence/PF-ROUTING-02B0/**",
+    "docs/engineering/evidence/PF-ROUTING-02B0-FIX/**",
+    "docs/engineering/tasks/PF-ROUTING-02B0-FIX.task.json",
+    "docs/engineering/tasks/PF-ROUTING-02B0-FIX-AUD.task.json",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "F1 冻结：独立解析 S5，确认 confirmed reap 之后、needs_assignment 之前出现 worktree_frozen，且冻结为强制副作用；字段与事件 ID/因果顺序符合契约。",
+      "evidence": "A1.md + raw/"
+    },
+    {
+      "id": "A2",
+      "statement": "F2 六类闭合：所有场景 failure 仅取 02A 冻结六类或 null；S5/S7 的停车原因保留在 needs_assignment.reason/notification.kind，不出现 timeout_handoff_candidates_exhausted 或 takeover_unsafe 等越界值。",
+      "evidence": "A2.md + raw/"
+    },
+    {
+      "id": "A3",
+      "statement": "F3 时间锚定：软截止公式 start+30 与夹具 T0+30 的 2min 差异在契约/夹具注记中明示，不把夹具时间当成真实实现默认；硬截止与延期计算可手算复核。",
+      "evidence": "A3.md + raw/"
+    },
+    {
+      "id": "A4",
+      "statement": "F4 S8 冻结字段：worktree_frozen 携带 stagedDiffHash/unstagedDiffHash/testsRun/verifiedCriteria/unverifiedCriteria/remaining 六字段且值可解释；缺字段反例应被拒绝。",
+      "evidence": "A4.md + raw/"
+    },
+    {
+      "id": "A5",
+      "statement": "F5 顺序：S8 自然退出确认先于 revoke，revoke 先于 freeze/handoff；I9 成立；构造违序反例验证会被拒绝。",
+      "evidence": "A5.md + raw/"
+    },
+    {
+      "id": "A6",
+      "statement": "F6 预算：S3 的 30+15(a1)+15(a2 剩余) 归属正确、上限 60 与最终计数一致；预算公式注记不再错标。",
+      "evidence": "A6.md + raw/"
+    },
+    {
+      "id": "A7",
+      "statement": "F7 计数/CAS：S0 首单 outerDispatches=1、launches=0；S10 ACK=2 含 1 次 no-op；CAS 适用边界在契约中明确；12 场景计数与基线逐项一致。",
+      "evidence": "A7.md + raw/"
+    },
+    {
+      "id": "A8",
+      "statement": "交付链与质量门：JSON 全部可解析；独立重算 12 场景与 expected 一致；D1/D2 只含 allowed；check-return 以 3db429a 为 base exit 0/errors=0；npm run check 0 failed 且 ≥691；无产品改动、无 push、未跑正式 gate。",
+      "evidence": "A8.md + raw/"
+    },
+    {
+      "id": "A9",
+      "statement": "回执真实性：核对 F1–F8 自述与临时 Git 元数据封存说明；区分已实测与未验证（真实 supervisor/时钟/进程组/DSH 通知/台账 CAS）；按 P0–P3 列发现并给 ACCEPTED/CHANGES_REQUESTED/BLOCKED 建议。",
+      "evidence": "A9.md"
+    }
+  ],
+  "non_goals": [
+    "不实现 supervisor/评分器；不修改契约/夹具/证据；不跑正式 gate；不 push；不访问网络或真实凭据。"
+  ],
+  "red_lines": [
+    "只读：写入仅限审计证据目录、回执、GEN；不得改契约/夹具/证据/任务包。",
+    "独立复算：先自建解析/手算，再对照 builder replay 与 expected；不得只运行 builder 脚本。",
+    "每条结论必须有命令、退出码、原始输出；发现缺陷只记录，不修复。",
+    "临时文件放 /tmp，结束清理；不碰 dev 栈。",
+    "commit 只含审计证据/回执/GEN，不 push。"
+  ],
+  "estimate": {
+    "minutes": 40,
+    "extensionMinutes": 15,
+    "confidence": "medium",
+    "basis": "12 场景独立重算、F1–F7 定点反例、JSON/质量门与交付链核对。",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude-ro",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结论",
+      "逐条判据",
+      "独立反例",
+      "未验证",
+      "发现分级",
+      "建议"
+    ],
+    "max_words": 1500
+  },
+  "experience": {
+    "note": "项目库命中 L-001/L-002；重点独立重算而不是复跑 builder 脚本。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project；独立复算",
+        "rule": "先独立复算再对照期望",
+        "why": "builder replay 可能把同一错误固化",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}
