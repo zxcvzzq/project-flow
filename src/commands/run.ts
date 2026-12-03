@@ -271,6 +271,7 @@ export function runTask(options: RunOptions): RunResult {
   let receiptPath: string;
   let estimate: TaskPackageEstimate;
   let delivery: TaskPackageDelivery;
+  let deliveryContractPresent = false;
   let parsedTaskAllowed: string[] = [];
   let parsedTaskForbidden: string[] = [];
   try {
@@ -295,6 +296,7 @@ export function runTask(options: RunOptions): RunResult {
       source: 'default', fallback: [], calls: null, tokens: null,
     };
     delivery = parsed.task.delivery ?? { requireCommit: false, checkReturn: false, base: 'HEAD' };
+    deliveryContractPresent = parsed.task.delivery !== undefined;
     parsedTaskAllowed = parsed.task.allowedPaths ?? [];
     parsedTaskForbidden = parsed.task.forbiddenPaths ?? [];
   } catch (error) {
@@ -389,7 +391,7 @@ export function runTask(options: RunOptions): RunResult {
   }
 
   let baseSha: string | undefined;
-  if (delivery.requireCommit) {
+  if (delivery.requireCommit || delivery.checkReturn) {
     baseSha = resolveGitSha(dir, delivery.base);
     if (baseSha === undefined) {
       throw new RunInputError(
@@ -514,7 +516,7 @@ export function runTask(options: RunOptions): RunResult {
           beforeText: beforeReceiptText,
           text: receiptText,
           afterLaunchText: receiptText,
-          newContract: estimate.source === 'package' || delivery.requireCommit || delivery.checkReturn,
+          newContract: estimate.source === 'package' || deliveryContractPresent,
         });
         if (!receiptCheck.ok) {
           if (estimate.source === 'default' && !delivery.requireCommit && !delivery.checkReturn) {
@@ -554,7 +556,7 @@ export function runTask(options: RunOptions): RunResult {
             }
           }
         }
-        if (failure === 'none' && (estimate.source === 'package' || delivery.requireCommit || delivery.checkReturn)) {
+        if (failure === 'none' && (estimate.source === 'package' || deliveryContractPresent)) {
           try {
             let receiptTextForEscalation = '';
             try { receiptTextForEscalation = readFileSync(receiptAbsolute, 'utf8'); } catch {}

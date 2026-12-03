@@ -59,6 +59,7 @@ export interface TaskPackageCommon {
   reviewLevel?: string;
   docImpact?: TaskPackageDocImpact;
   estimate?: TaskPackageEstimate;
+  /** Undefined for legacy packages; a present contract is preserved even when both flags are false. */
   delivery?: TaskPackageDelivery;
 }
 
@@ -280,21 +281,21 @@ function positiveInteger(value: unknown, field: string): number {
     };
   }
 
-  /** Parse the terminal delivery contract; absent means both checks disabled and HEAD. */
-export function parseTaskPackageDelivery(raw: JsonObject): TaskPackageDelivery {
-    if (!has(raw, 'delivery')) return { requireCommit: false, checkReturn: false, base: 'HEAD' };
-    const value = requireObject(raw.delivery, 'delivery');
-    const requireCommit = has(value, 'requireCommit')
-      ? requireBoolean(value.requireCommit, 'delivery.requireCommit')
-      : false;
-    const checkReturn = has(value, 'checkReturn')
-      ? requireBoolean(value.checkReturn, 'delivery.checkReturn')
-      : false;
-    const base = has(value, 'base')
-      ? requireNonEmptyString(value.base, 'delivery.base')
-      : 'HEAD';
-    return { requireCommit, checkReturn, base };
-  }
+/** Parse the terminal delivery contract; undefined preserves absence for legacy packages. */
+export function parseTaskPackageDelivery(raw: JsonObject): TaskPackageDelivery | undefined {
+  if (!has(raw, 'delivery')) return undefined;
+  const value = requireObject(raw.delivery, 'delivery');
+  const requireCommit = has(value, 'requireCommit')
+    ? requireBoolean(value.requireCommit, 'delivery.requireCommit')
+    : false;
+  const checkReturn = has(value, 'checkReturn')
+    ? requireBoolean(value.checkReturn, 'delivery.checkReturn')
+    : false;
+  const base = has(value, 'base')
+    ? requireNonEmptyString(value.base, 'delivery.base')
+    : 'HEAD';
+  return { requireCommit, checkReturn, base };
+}
 
 function migrationWarning(legacyField: string, flatField: string): string {
   return `Warning: task package uses legacy nested field ${legacyField}; normalized to top-level ${flatField}. Migrate the task package to the flat top-level model (see flow help for fields).`;
@@ -349,12 +350,13 @@ export function parseTaskPackageJson(text: string): TaskPackageParseResult {
   const warnings: string[] = [];
   const id = requireNonEmptyString(raw.id, 'id');
   const criteria = parseCriteria(raw.criteria);
+  const delivery = parseTaskPackageDelivery(raw);
 
   const task: TaskPackageCommon = {
     id,
     criteria,
     estimate: parseTaskPackageEstimate(raw),
-    delivery: parseTaskPackageDelivery(raw),
+    ...(delivery !== undefined ? { delivery } : {}),
   };
 
   const title = optionalString(raw.title, 'title');

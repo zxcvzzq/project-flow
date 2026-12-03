@@ -42,6 +42,18 @@ function gitText(repo: string, args: string[]): string | undefined {
   }
 }
 
+function gitBytes(repo: string, args: string[]): Buffer | undefined {
+  try {
+    return execFileSync('git', args, {
+      cwd: repo,
+      maxBuffer: 10 * 1024 * 1024,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    });
+  } catch {
+    return undefined;
+  }
+}
+
 export function validateAttemptReceipt(args: {
   repo: string;
   receiptAbsolute: string;
@@ -163,9 +175,9 @@ export function verifyDeliveryCommit(args: {
   if (!paths.includes(args.receiptPath.replace(/\\/g, '/'))) {
     return { ok: false, failure: 'missing_commit', message: `Committed range does not include receipt ${args.receiptPath}.` };
   }
-  const blob = gitText(args.repo, ['show', `HEAD:${args.receiptPath.replace(/\\/g, '/')}`]);
+  const blob = gitBytes(args.repo, ['show', `HEAD:${args.receiptPath.replace(/\\/g, '/')}`]);
   if (blob === undefined) return { ok: false, failure: 'invalid_commit', message: 'Cannot read committed receipt blob.' };
-  if (blob !== args.receiptText.replace(/\r?\n$/, '') && blob !== args.receiptText && blob !== args.receiptText.trimEnd()) {
+  if (!blob.equals(Buffer.from(args.receiptText, 'utf8'))) {
     return { ok: false, failure: 'invalid_commit', message: 'Committed receipt blob differs from the verified receipt.' };
   }
   return { ok: true, message: 'Valid descendant commit contains the verified receipt.' };

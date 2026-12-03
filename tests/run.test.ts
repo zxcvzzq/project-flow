@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -25,6 +25,22 @@ function cli(args: string[], cwd: string): CliRun {
 
 function tempDir(): string {
   return mkdtempSync(join(tmpdir(), 'flow-run-'));
+}
+
+function initializeGit(dir: string): string {
+  execFileSync('git', ['init', '--quiet'], { cwd: dir });
+  execFileSync('git', ['config', 'user.name', 'Test'], { cwd: dir });
+  execFileSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: dir });
+  writeFileSync(join(dir, 'baseline.txt'), 'baseline\n');
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  execFileSync('git', ['commit', '--quiet', '-m', 'baseline'], { cwd: dir });
+  return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+}
+
+function writeTask(dir: string, value: Record<string, unknown>): string {
+  const path = join(dir, 'task.json');
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+  return path;
 }
 
 interface FakeModelsOptions {
@@ -120,6 +136,73 @@ test('dry run only lists commands: no process, no ledger, exit 0', () => {
     join(dir, 'docs/engineering/tasks/交付-P0C-02.md'),
   ]);
   assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false, 'a dry run must not write the ledger');
+});
+
+test('checkReturn-only resolves delivery.base in preview and run; explicit false flags still require decisions', () => {
+  const dir = tempDir();
+  const taskPath = writeTask(dir, {
+    id: 'T-CHECK-RETURN-ONLY',
+    title: 'check-return only',
+    role: 'builder',
+    objective: 'Verify check-return without requiring a commit.',
+    criteria: [{ id: 'K1', statement: 'Check the receipt.' }],
+    allowed_paths: ['tests/**', 'docs/engineering/tasks/**'],
+    forbidden_paths: [],
+    delivery: { checkReturn: true, base: 'HEAD' },
+  });
+  const baseSha = initializeGit(dir);
+  const receipt = [
+    '---',
+    'title: T-CHECK-RETURN-ONLY',
+    'doc_type: delivery_receipt',
+    'status: DONE',
+    'owner: builder',
+    'last_verified: 2026-12-03',
+    'verified_against: baseline',
+    '---',
+    '',
+    '# T-CHECK-RETURN-ONLY',
+    '',
+    '## 需要决定',
+    '',
+    '- needs: lead',
+    '- blocking: false',
+    '- question: Is this ready?',
+    '- options: Accept or defer',
+    '- recommendation: Accept',
+    '- consequence: Review can proceed',
+    '',
+  ].join('\n');
+  const models = writeModels(dir, { beads: [{ stdout: receipt }], receiptVia: true });
+
+  const preview = cli([
+    'run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--dry-run', '--json',
+  ], dir);
+  assert.equal(preview.status, 0, `${preview.stdout}\n${preview.stderr}`);
+  const previewResult = JSON.parse(preview.stdout) as RunResult;
+  assert.equal(previewResult.baseSha, baseSha);
+  assert.equal(previewResult.delivery.checkReturn, true);
+  assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false);
+
+  const result = run({ dir, modelsPath: models, taskPath });
+  assert.equal(result.baseSha, baseSha);
+  assert.equal(result.deliveryFailure, 'verification_failed');
+  assert.equal(result.checkReturn?.exitCode, 1);
+  assert.equal(result.checkReturn?.errors > 0, true);
+
+  const noFlagsTask = writeTask(dir, {
+    id: 'T-EMPTY-DELIVERY',
+    title: 'empty delivery contract',
+    role: 'builder',
+    objective: 'Require the decision template for a present delivery block.',
+    criteria: [{ id: 'K1', statement: 'Check the receipt.' }],
+    delivery: {},
+  });
+  const noDecisionReceipt = receipt.replace(/## 需要决定[\s\S]*$/, '');
+  const noDecisionModels = writeModels(dir, { beads: [{ stdout: noDecisionReceipt }], receiptVia: true });
+  const noDecision = run({ dir, modelsPath: noDecisionModels, taskPath: noFlagsTask });
+  assert.equal(noDecision.deliveryFailure, 'invalid_receipt');
+  assert.match(noDecision.attempts[0]?.signal ?? '', /需要决定/);
 });
 
 test('quota failure falls back to the next candidate and writes two ledger rows on success', () => {

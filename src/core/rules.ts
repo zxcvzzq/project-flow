@@ -500,7 +500,7 @@ export function checkDocImpact(context: CheckContext): Finding[] {
 
 /** Routing/legacy contract escalation template: only required when estimate or delivery is present. */
 export function checkEscalationTemplate(context: CheckContext): Finding[] {
-  const contractPresent = context.task.estimate?.source === 'package' || context.task.delivery?.requireCommit || context.task.delivery?.checkReturn;
+  const contractPresent = context.task.estimate?.source === 'package' || context.task.delivery !== undefined;
   if (!contractPresent) return [];
   const section = findReceiptSection(context.receipt, '需要决定');
   if (section === undefined) {

@@ -16,11 +16,11 @@ verified_against: 223bb78
 | criterion | result | evidence |
 |---|---|---|
 | A1 | DONE | 共享任务包解析器增加 `estimate`/`delivery` 默认值与精确字段校验；brief 渲染派单预算、需要决定模板，并以交付标志替代旧 Delivery 文案。 |
-| A2 | DONE | `run --dry-run --json` 暴露预算、交付标志、冻结首发/替补和 resolved base；主次候选解析拒绝未知、歧义和只读角色错配。 |
+| A2 | DONE | `run --dry-run --json` 暴露预算、交付标志、冻结首发/替补和 resolved base；本次补测 `checkReturn=true, requireCommit=false` 时 preview/result 均带 resolved `baseSha`。 |
 | A3 | DONE | `RunResult/JSON/agent-runs` 分离 `delivered` 与 `ok`；stdout 原子临时文件重命名，file 通道启动前快照并拒绝未变化回执；无效产物映射到 receipt failure。 |
-| A4 | DONE | 新增提交校验核心：delivery.base 解析、后代提交、allowed/forbidden 路径、回执 blob 和 base 不倒写检查。 |
-| A5 | DONE | 交付提交后可调用现有 check-return，持久化命令/exitCode/错误/警告/报告引用，并校验六字段需要决定模板；警告不等于内容失败。 |
-| A6 | DONE | npm 全量检查绿；brief 兼容和固定段落测试绿；真实本地命令可分别验证短进程退出码与 PF 判定。 |
+| A4 | DONE | 新增提交校验核心：delivery.base 解析、后代提交、allowed/forbidden 路径、回执 blob 和 base 不倒写检查；本次增加缺少新提交、非后代、额外路径及尾随空白/换行不一致的行为断言。 |
+| A5 | DONE | 交付后调用现有 check-return 并持久化命令/exitCode/错误/警告/报告引用；显式空 delivery block 现在与 legacy 缺失 block 区分，run 与 check-return 均要求六字段模板。 |
+| A6 | PARTIAL | 新增聚焦用例覆盖 checkReturn-only 的 base 解析与 verification_failed、显式空 delivery contract、缺少提交/非后代/额外路径/receipt 字节不一致；A6 其余场景见「未验证」，不据此声称完整覆盖。 |
 
 ## 验证证据
 
@@ -29,7 +29,12 @@ verified_against: 223bb78
 - 修复绿：相同 `npm run check`：exit 0。
 - `node --test tests/run.test.ts tests/brief-core.test.ts`：exit 0，31/31 通过（受检查中的任务包修复前后证据已写入判据）。
 - `npm run docs:check`：exit 0，输出“文档校验通过（启动包 v4.6，工具 0.1.0）”。
-- `node src/cli.ts check-return --task docs/engineering/tasks/PF-ROUTING-02A.task.json --receipt docs/engineering/tasks/交付-PF-ROUTING-02A.md --base 223bb78`：首次检查发现 CR-07/CR-12/CR-13 问题，已修正状态和六字段格式；提交后复跑以确认最终基线。
+- `node src/cli.ts check-return --task docs/engineering/tasks/PF-ROUTING-02A.task.json --receipt docs/engineering/tasks/交付-PF-ROUTING-02A.md --base 223bb78`：本次最终自检 exit 0，errors=0、warnings=1；唯一 finding 是 CR-12 将回执自身列为变更但实际变更集排除了回执（见下文）。
+- Reviewer follow-up 红：把三个缺口临时还原为原逻辑后运行 `node --test tests/run.test.ts tests/delivery.test.ts tests/check-return.test.ts`：exit 1，3 个新增回归分别证实 checkReturn-only 未暴露 base SHA、显式 `{}` 未触发 CR-13、尾随空白 receipt blob 被接受。
+- Reviewer follow-up 绿：恢复修复后运行同一命令：exit 0，57/57；覆盖 checkReturn-only preview/result base SHA、verification_failed 内容错误、旧包缺省 delivery 与显式 `{}` 的 CR-13 差异、missing/non-descendant/extra-path/receipt-blob mismatch commit 分类。
+- `npm run typecheck`：本次修改后 exit 0。
+- Follow-up full checks：`npm run check`：exit 0（typecheck + 全量测试）；`npm run docs:check`：exit 0，文档校验通过（启动包 v4.6，工具 0.1.0）。
+- Follow-up self-check：`node src/cli.ts check-return --task docs/engineering/tasks/PF-ROUTING-02A.task.json --receipt docs/engineering/tasks/交付-PF-ROUTING-02A.md --base 223bb78 --json`：exit 0，JSON `errors=0,warnings=1`，唯一 finding 为 CR-12 `declared in ## 变更文件 but not actually changed: docs/engineering/tasks/交付-PF-ROUTING-02A.md`。不带 `--json` 的指定命令同样 exit 0、输出 `errors=0 warnings=1`。这是预期警告：`readActualChangedPaths` 在 `src/commands/check-return.ts` 明确排除 receipt；不能声称 warning-free。未修改 task package 来隐藏该结果。
 
 ## 变更文件
 
@@ -39,6 +44,9 @@ verified_against: 223bb78
 - `src/core/delivery.ts`
 - `src/core/rules.ts`
 - `src/commands/run.ts`
+- `tests/check-return.test.ts`
+- `tests/run.test.ts`
+- `tests/delivery.test.ts`
 - `tests/brief-core.test.ts`
 - `README.md`
 - `docs/DESIGN.md`
@@ -51,6 +59,8 @@ verified_against: 223bb78
 - 真实模型/provider、生产数据或真实外部调度未调用；只使用本地假执行器/短子进程和临时仓库概念验证。
 - Windows/Linux 与其他 Node 版本未在本批实机验证，仅在当前 macOS 环境运行。
 - 独立 auditor 的完整审计、正式 gate 和远程 push 未执行；它们不属于本任务构建边界。
+- A6 仍未覆盖 empty/stale/wrong-task/symlink-escape receipt 的分类、合同回执通过时 stdout 与 file 两通道、check-return warning-only 与 infrastructure failure、nonzero process 携带部分产物、dry-run 通过进程哨兵证明未启动子进程、以及旧 receipt/ledger 的完整兼容矩阵；现有旧包兼容用例不等同于完整旧 receipt/ledger 验证。
+- 本次测试通过直接调用提交验证核心覆盖 missing commit、non-descendant、extra path 与 receipt blob 尾随字节差异；未以 run 端到端用例重跑这些提交失败分类。A6 的短子进程退出码与 PF 终态码分离也未新增专门断言。
 
 ## 需要决定
 

@@ -71,6 +71,31 @@ test('B1 good fixture: exit 0, errors=0, no [error] line', () => {
   assert.doesNotMatch(result.stdout, /\[error\]/);
 });
 
+test('a present empty delivery contract requires a decision template; an absent legacy contract does not', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-delivery-contract-'));
+  const task = JSON.parse(readFileSync(`${FIXTURES}/good/task.json`, 'utf8')) as Record<string, unknown>;
+  const receipt = readFileSync(`${FIXTURES}/good/receipt.md`, 'utf8');
+  const taskFile = join(dir, 'task.json');
+  const receiptFile = join(dir, 'receipt.md');
+  writeFileSync(taskFile, `${JSON.stringify({ ...task, delivery: {} }, null, 2)}\n`, 'utf8');
+  writeFileSync(receiptFile, receipt, 'utf8');
+
+  const legacy = run(fixtureArgs('good', ['--json']));
+  assert.equal(legacy.status, 0, legacy.stdout + legacy.stderr);
+
+  const missing = run(['check-return', `--task=${taskFile}`, `--receipt=${receiptFile}`, '--json']);
+  assert.equal(missing.status, 1, missing.stdout + missing.stderr);
+  const missingReport = JSON.parse(missing.stdout) as {
+    findings: Array<{ rule: string; message: string }>;
+  };
+  assert.ok(missingReport.findings.some((finding) => finding.rule === 'CR-13' && /需要决定/.test(finding.message)));
+
+  const completeReceipt = `${receipt}\n## 需要决定\n\n- needs: lead\n- blocking: false\n- question: Is this ready?\n- options: Accept or defer\n- recommendation: Accept\n- consequence: Review can proceed\n`;
+  writeFileSync(receiptFile, completeReceipt, 'utf8');
+  const complete = run(['check-return', `--task=${taskFile}`, `--receipt=${receiptFile}`, '--json']);
+  assert.equal(complete.status, 0, complete.stdout + complete.stderr);
+});
+
 for (const { dir, rule, token } of BAD_CASES) {
   test(`B2-B11 ${dir}: exit 1 and only ${rule} fires`, () => {
     const result = run(fixtureArgs(dir));
