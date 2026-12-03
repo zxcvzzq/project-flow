@@ -1,0 +1,62 @@
+--- A1 ---
+PASS A1 accept exit 0 + accepted
+PASS A1 persist-first order submitted<plan_frozen<attempt_started<observed
+PASS A1 no process_exit at accept return
+PASS A1 child outlives accepting CLI
+PASS A1 status two processes byte-identical
+PASS A1 status versionSource=events activePolls=0
+PASS A1 foreground dry-run no journal write
+PASS A1 managed+dry-run exit 2 ok:false no stack
+PASS A1 killed group gone
+PASS A1 fresh-process recover finalizes killed attempt (no receipt → needs_assignment)
+PASS A1 job list rebuilds from events
+--- A2 ---
+PASS A2 ok accept
+PASS A2 ok executor exited
+PASS A2 ok recover succeeded:a1
+PASS A2 ok delivery delivered/ok true, launches=1, terminalNotifications=1
+PASS A2 exactly-once repeat recover decides nothing
+PASS A2 missing receipt parks needs_assignment
+PASS A2 missing delivery=false failure=missing_receipt intervention pending
+PASS A2 invalid receipt parks invalid_receipt
+PASS A2 requireCommit committed → succeeded
+PASS A2 requireCommit silent → missing_commit
+PASS A2 takeover pass1 soft decision + handoff:a2
+PASS A2 a1 token revoked+frozen
+PASS A2 revoke→reap→freeze before replacement launch
+PASS A2 replacement finished
+PASS A2 a2 delivers, attribution stays a2
+PASS A2 launches=2 outerDispatches=2 extensionQuotaLeft=1 quarantined=1
+PASS A2 late artifact quarantined once, repeat pass empty
+PASS A2 quarantine event movedAttribution=false
+--- A3 ---
+PASS A3 unnamed receiver notify exit 1 blocked
+PASS A3 outbox stays pending, notification pending
+PASS A3 transport log records blocked, zero acked fabrication
+PASS A3 disconnect → failed + in_flight
+PASS A3 reconnect acked, SAME eventId
+PASS A3 deliveries=2 terminalNotifications=1 outboxPending=[] acksEffective=1
+PASS A3 receiver processed the eventId exactly once
+PASS A3 post-ack notify adds no terminal/delivery
+--- A4 ---
+PASS A4 tie: superseded_by_exit + succeeded, one deadline decision
+PASS A4 mid-flight recover no decision, no relaunch
+PASS A4 SIGKILL group gone
+PASS A4 fresh pass succeeds without relaunch (launches=1)
+PASS A4 process_exit recovered:true, exactly one attempt_started
+PASS A4 stop --drain exit 0 accepting=false drained
+PASS A4 drained group gone
+PASS A4 intake closed refuses new accept exit 1
+PASS A4 resume exit 0
+PASS A4 accept works after resume
+--- P2-1 ---
+PASS P2-1 red receipt → verification_failed delivered=true ok=false
+PASS P2-1 green receipt → succeeded via REAL check-return
+PASS P2-1 delivery_verified carries real checkReturn summary 0/<n>
+--- negatives ---
+PASS NEG unknown run exit 2 ok:false no stack
+PASS NEG missing --run exit 2
+PASS NEG unknown subcommand exit 2
+SUMMARY pass=53 fail=0
+FACTS {"a1_types_at_return":["job_submitted","plan_frozen","attempt_started","attempt_process_observed"]}
+P1_EXIT=0

@@ -1,0 +1,20 @@
+PASS P2-2 accept bumps to 1
+PASS P2-2 attempt_started bumps to 2
+PASS P2-2 observations keep version 2
+PASS P2-2 observation rows version-neutral (null/null)
+PASS P2-2 event-derived max version IS the only version
+PASS P2-2 deadline/revoke append keeps version
+PASS P3-2 fsyncCount starts 0
+PASS P3-2 commitState sweeps fsync > 0
+PASS P3-2 appendEvents sweeps again
+PASS P3-2 recoverJournal sweeps again
+PASS P3-2 crashAfter:committed injects at the commit point
+PASS P3-2 repair rebuilds outbox exactly once
+PASS P3-2 repair sweep fsynced
+PASS P3-2 second repair does not duplicate outbox
+PASS P3-3 outbox record bound to terminal tx
+PASS P3-3 rowEventId names the enqueued row of the same tx
+PASS P3-3 missing notificationEventId refused
+PASS P3-3 refusal is zero-write (events bytes + outbox unchanged)
+SUMMARY pass=18 fail=0
+P3_EXIT=0

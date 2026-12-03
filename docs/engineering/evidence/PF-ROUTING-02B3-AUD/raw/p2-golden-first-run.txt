@@ -1,0 +1,289 @@
+PASS S0 finalRunState
+PASS S0 counts.launches
+PASS S0 counts.attempts
+PASS S0 counts.outerDispatches
+PASS S0 counts.progressSnapshots
+PASS S0 counts.deadlineDecisions
+PASS S0 counts.extensionsUsed
+PASS S0 counts.terminalNotifications
+PASS S0 counts.outboxDeliveries
+PASS S0 counts.acks
+PASS S0 counts.quarantined
+PASS S0 counts.reruns
+PASS S0 delivery.delivered
+PASS S0 delivery.ok
+PASS S0 delivery.failure
+PASS S0 STORAGE outboxDeliveries
+PASS S0 STORAGE acks (incl duplicate no-ops)
+PASS S0 I1 launches==attempts==attempt_started rows
+PASS S0 I2 extensionsUsed<=1
+PASS S1 finalRunState
+PASS S1 counts.launches
+PASS S1 counts.attempts
+PASS S1 counts.outerDispatches
+PASS S1 counts.progressSnapshots
+PASS S1 counts.deadlineDecisions
+PASS S1 counts.extensionsUsed
+PASS S1 counts.terminalNotifications
+PASS S1 counts.outboxDeliveries
+PASS S1 counts.acks
+PASS S1 counts.quarantined
+PASS S1 counts.reruns
+PASS S1 delivery.delivered
+PASS S1 delivery.ok
+PASS S1 delivery.failure
+PASS S1 STORAGE outboxDeliveries
+PASS S1 STORAGE acks (incl duplicate no-ops)
+PASS S1 notification.eventId in outbox
+PASS S1 notification.txId binding
+PASS S1 I8 atomic pair shares txId
+PASS S1 I4 terminal_recorded <= 1
+PASS S1 I1 launches==attempts==attempt_started rows
+PASS S1 I2 extensionsUsed<=1
+PASS S2 finalRunState
+PASS S2 counts.launches
+PASS S2 counts.attempts
+PASS S2 counts.outerDispatches
+PASS S2 counts.progressSnapshots
+PASS S2 counts.deadlineDecisions
+PASS S2 counts.extensionsUsed
+PASS S2 counts.terminalNotifications
+PASS S2 counts.outboxDeliveries
+PASS S2 counts.acks
+PASS S2 counts.quarantined
+PASS S2 counts.reruns
+PASS S2 delivery.delivered
+PASS S2 delivery.ok
+PASS S2 delivery.failure
+FAIL S2 STORAGE outboxDeliveries :: {"storageDeliveries":2,"want":1}
+FAIL S2 STORAGE acks (incl duplicate no-ops) :: {"ackRows":2,"want":1}
+PASS S2 notification.eventId in outbox
+PASS S2 notification.txId binding
+PASS S2 I8 atomic pair shares txId
+PASS S2 I4 terminal_recorded <= 1
+PASS S2 I1 launches==attempts==attempt_started rows
+PASS S2 I2 extensionsUsed<=1
+PASS S3 finalRunState
+PASS S3 counts.launches
+PASS S3 counts.attempts
+PASS S3 counts.outerDispatches
+PASS S3 counts.progressSnapshots
+PASS S3 counts.deadlineDecisions
+PASS S3 counts.extensionsUsed
+PASS S3 counts.terminalNotifications
+PASS S3 counts.outboxDeliveries
+PASS S3 counts.acks
+PASS S3 counts.quarantined
+PASS S3 counts.reruns
+PASS S3 delivery.delivered
+PASS S3 delivery.ok
+PASS S3 delivery.failure
+PASS S3 delivery.deliveredByAttempt
+FAIL S3 STORAGE outboxDeliveries :: {"storageDeliveries":3,"want":1}
+FAIL S3 STORAGE acks (incl duplicate no-ops) :: {"ackRows":3,"want":1}
+PASS S3 notification.eventId in outbox
+PASS S3 notification.txId binding
+PASS S3 I8 atomic pair shares txId
+PASS S3 I4 terminal_recorded <= 1
+PASS S3 I1 launches==attempts==attempt_started rows
+PASS S3 I2 extensionsUsed<=1
+PASS S4 finalRunState
+PASS S4 counts.launches
+PASS S4 counts.attempts
+PASS S4 counts.outerDispatches
+PASS S4 counts.progressSnapshots
+PASS S4 counts.deadlineDecisions
+PASS S4 counts.extensionsUsed
+PASS S4 counts.terminalNotifications
+PASS S4 counts.outboxDeliveries
+PASS S4 counts.acks
+PASS S4 counts.quarantined
+PASS S4 counts.reruns
+PASS S4 delivery.delivered
+PASS S4 delivery.ok
+PASS S4 delivery.failure
+FAIL S4 STORAGE outboxDeliveries :: {"storageDeliveries":4,"want":1}
+FAIL S4 STORAGE acks (incl duplicate no-ops) :: {"ackRows":4,"want":1}
+PASS S4 notification.eventId in outbox
+PASS S4 notification.txId binding
+PASS S4 I8 atomic pair shares txId
+PASS S4 I4 terminal_recorded <= 1
+PASS S4 I1 launches==attempts==attempt_started rows
+PASS S4 I2 extensionsUsed<=1
+PASS S5 finalRunState
+PASS S5 counts.launches
+PASS S5 counts.attempts
+PASS S5 counts.outerDispatches
+PASS S5 counts.progressSnapshots
+PASS S5 counts.deadlineDecisions
+PASS S5 counts.extensionsUsed
+PASS S5 counts.terminalNotifications
+PASS S5 counts.outboxDeliveries
+PASS S5 counts.acks
+PASS S5 counts.quarantined
+PASS S5 counts.reruns
+PASS S5 delivery.delivered
+PASS S5 delivery.ok
+PASS S5 delivery.failure
+PASS S5 delivery.sealedAttempt
+FAIL S5 STORAGE outboxDeliveries :: {"storageDeliveries":5,"want":1}
+FAIL S5 STORAGE acks (incl duplicate no-ops) :: {"ackRows":5,"want":1}
+PASS S5 notification.eventId in outbox
+PASS S5 notification.txId binding
+PASS S5 I8 atomic pair shares txId
+PASS S5 I4 terminal_recorded <= 1
+PASS S5 I1 launches==attempts==attempt_started rows
+PASS S5 I2 extensionsUsed<=1
+PASS S6 finalRunState
+PASS S6 counts.launches
+PASS S6 counts.attempts
+PASS S6 counts.outerDispatches
+PASS S6 counts.progressSnapshots
+PASS S6 counts.deadlineDecisions
+PASS S6 counts.extensionsUsed
+PASS S6 counts.terminalNotifications
+PASS S6 counts.outboxDeliveries
+PASS S6 counts.acks
+PASS S6 counts.quarantined
+PASS S6 counts.reruns
+PASS S6 delivery.delivered
+PASS S6 delivery.ok
+PASS S6 delivery.failure
+FAIL S6 STORAGE outboxDeliveries :: {"storageDeliveries":6,"want":1}
+FAIL S6 STORAGE acks (incl duplicate no-ops) :: {"ackRows":6,"want":1}
+PASS S6 notification.eventId in outbox
+PASS S6 notification.txId binding
+PASS S6 I8 atomic pair shares txId
+PASS S6 I4 terminal_recorded <= 1
+PASS S6 I1 launches==attempts==attempt_started rows
+PASS S6 I2 extensionsUsed<=1
+PASS S7 finalRunState
+PASS S7 counts.launches
+PASS S7 counts.attempts
+PASS S7 counts.outerDispatches
+PASS S7 counts.progressSnapshots
+PASS S7 counts.deadlineDecisions
+PASS S7 counts.extensionsUsed
+PASS S7 counts.terminalNotifications
+PASS S7 counts.outboxDeliveries
+PASS S7 counts.acks
+PASS S7 counts.quarantined
+PASS S7 counts.reruns
+PASS S7 delivery.delivered
+PASS S7 delivery.ok
+PASS S7 delivery.failure
+PASS S7 delivery.sealedAttempt
+FAIL S7 STORAGE outboxDeliveries :: {"storageDeliveries":7,"want":1}
+FAIL S7 STORAGE acks (incl duplicate no-ops) :: {"ackRows":7,"want":1}
+PASS S7 notification.eventId in outbox
+PASS S7 notification.txId binding
+PASS S7 I8 atomic pair shares txId
+PASS S7 I4 terminal_recorded <= 1
+PASS S7 I1 launches==attempts==attempt_started rows
+PASS S7 I2 extensionsUsed<=1
+PASS S8 finalRunState
+PASS S8 counts.launches
+PASS S8 counts.attempts
+PASS S8 counts.outerDispatches
+PASS S8 counts.progressSnapshots
+PASS S8 counts.deadlineDecisions
+PASS S8 counts.extensionsUsed
+PASS S8 counts.terminalNotifications
+PASS S8 counts.outboxDeliveries
+PASS S8 counts.acks
+PASS S8 counts.quarantined
+PASS S8 counts.reruns
+PASS S8 delivery.delivered
+PASS S8 delivery.ok
+PASS S8 delivery.failure
+PASS S8 delivery.deliveredByAttempt
+FAIL S8 STORAGE outboxDeliveries :: {"storageDeliveries":8,"want":1}
+FAIL S8 STORAGE acks (incl duplicate no-ops) :: {"ackRows":8,"want":1}
+PASS S8 notification.eventId in outbox
+PASS S8 notification.txId binding
+PASS S8 I8 atomic pair shares txId
+PASS S8 I4 terminal_recorded <= 1
+PASS S8 I1 launches==attempts==attempt_started rows
+PASS S8 I2 extensionsUsed<=1
+PASS S9 finalRunState
+PASS S9 counts.launches
+PASS S9 counts.attempts
+PASS S9 counts.outerDispatches
+PASS S9 counts.progressSnapshots
+PASS S9 counts.deadlineDecisions
+PASS S9 counts.extensionsUsed
+PASS S9 counts.terminalNotifications
+PASS S9 counts.outboxDeliveries
+PASS S9 counts.acks
+PASS S9 counts.quarantined
+PASS S9 counts.reruns
+PASS S9 delivery.delivered
+PASS S9 delivery.ok
+PASS S9 delivery.failure
+PASS S9 delivery.reason
+FAIL S9 STORAGE outboxDeliveries :: {"storageDeliveries":9,"want":1}
+FAIL S9 STORAGE acks (incl duplicate no-ops) :: {"ackRows":9,"want":1}
+PASS S9 notification.eventId in outbox
+PASS S9 notification.txId binding
+PASS S9 I8 atomic pair shares txId
+PASS S9 I4 terminal_recorded <= 1
+PASS S9 I1 launches==attempts==attempt_started rows
+PASS S9 I2 extensionsUsed<=1
+PASS S10 finalRunState
+PASS S10 counts.launches
+PASS S10 counts.attempts
+PASS S10 counts.outerDispatches
+PASS S10 counts.progressSnapshots
+PASS S10 counts.deadlineDecisions
+PASS S10 counts.extensionsUsed
+PASS S10 counts.terminalNotifications
+PASS S10 counts.outboxDeliveries
+PASS S10 counts.acks
+PASS S10 counts.duplicateEventsIgnored
+PASS S10 counts.quarantined
+PASS S10 counts.reruns
+PASS S10 delivery.delivered
+PASS S10 delivery.ok
+PASS S10 delivery.failure
+FAIL S10 STORAGE outboxDeliveries :: {"storageDeliveries":11,"want":2}
+FAIL S10 STORAGE acks (incl duplicate no-ops) :: {"ackRows":11,"want":2}
+PASS S10 notification.eventId in outbox
+PASS S10 notification.txId binding
+PASS S10 I8 atomic pair shares txId
+PASS S10 I4 terminal_recorded <= 1
+PASS S10 I1 launches==attempts==attempt_started rows
+PASS S10 I2 extensionsUsed<=1
+PASS S11 finalRunState
+PASS S11 counts.launches
+PASS S11 counts.attempts
+PASS S11 counts.outerDispatches
+PASS S11 counts.progressSnapshots
+PASS S11 counts.deadlineDecisions
+PASS S11 counts.extensionsUsed
+PASS S11 counts.terminalNotifications
+PASS S11 counts.outboxDeliveries
+PASS S11 counts.acks
+PASS S11 counts.quarantined
+PASS S11 counts.reruns
+PASS S11 delivery.delivered
+PASS S11 delivery.ok
+PASS S11 delivery.failure
+FAIL S11 STORAGE outboxDeliveries :: {"storageDeliveries":12,"want":1}
+FAIL S11 STORAGE acks (incl duplicate no-ops) :: {"ackRows":12,"want":1}
+PASS S11 notification.eventId in outbox
+PASS S11 notification.txId binding
+PASS S11 I8 atomic pair shares txId
+PASS S11 I4 terminal_recorded <= 1
+PASS S11 I1 launches==attempts==attempt_started rows
+PASS S11 I2 extensionsUsed<=1
+PASS I6 duplicate append writes no row, version unchanged
+PASS tieSwap actually reorders the instant
+PASS tieSwap B1 replay identical
+PASS tieSwap decision superseded_by_exit
+PASS tieSwap MERGED stack identical projection
+PASS tieSwap MERGED storage deliveries identical
+PASS ackLoss record keeps deliveries, no effective ack
+PASS ackLoss outbox still pending
+PASS ackLoss re-ACK acked, terminal still 1, launches unchanged
+SUMMARY pass=267 fail=20
+P2_EXIT=1

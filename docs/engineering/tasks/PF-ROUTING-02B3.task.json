@@ -1,0 +1,185 @@
+{
+  "id": "PF-ROUTING-02B3",
+  "title": "受管 CLI 与 DSH 真实完成通知",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-routing-02b-impl",
+    "head": "d98e84348b3b74a2a164b8d6f9aab9bb255d8394"
+  },
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-ROUTING-02B1",
+    "PF-ROUTING-02B2"
+  ],
+  "dispatch_profile": "builder-claude",
+  "objective": "接通 flow run --managed、job status、真实短工单及获准的隔离 DSH 通知入口，完成 02B 整体验收。",
+  "non_goals": [
+    "不改宿主核心、不新增常驻全局服务，不执行供应商请求。"
+  ],
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/managed-job.ts",
+    "src/core/job-dsh-transport.ts",
+    "tests/managed-job-cli.test.ts",
+    "docs/engineering/tasks/交付-PF-ROUTING-02B3.md",
+    "docs/engineering/evidence/PF-ROUTING-02B3/**",
+    "docs/engineering/experience/GEN-PF-ROUTING-02B3.md"
+  ],
+  "forbidden_paths": [
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    ".env*",
+    ".local/**",
+    "gate.json",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "tests/fixtures/scorecard/**",
+    "dsh-plugin/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/56-PF下一阶段并行施工计划.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/contract.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/events.json"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/expected.json"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-ROUTING-02B0-FIX-2026-12-04.md"
+    },
+    {
+      "path": "src/core/delivery.ts"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "M1",
+      "statement": "在 PF 发布 CLI 正常入口验证受理后返回，前台兼容；受管 job 的恢复不依赖原 CLI 活着，status 输出与持久记录一致。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B3/M1.md"
+    },
+    {
+      "id": "M2",
+      "statement": "真实本地假执行器各跑成功、exit 0 缺回执、需介入；JOB+ACK 汇合后重放 12 场景逐字段匹配金本，确认旧 attempt 无写权。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B3/M2.md"
+    },
+    {
+      "id": "M3",
+      "statement": "以已点名接收端验证 DSH 实际收到、断连重连、相同 eventId 回复 ACK；保存两端日志与游标。中层主动轮询数为 0。接收端不可用则 BLOCKED。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B3/M3.md"
+    },
+    {
+      "id": "M4",
+      "statement": "实测进程退出/截止竞态、重启恢复、关闭受管入口并排空或移交；记录 exactly-once 的可观测副作用和未完成项。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B3/M4.md"
+    },
+    {
+      "id": "M5",
+      "statement": "定向及 npm run check 通过；有文档变化运行 npm run docs:check。提交固定 SHA、原始命令/退出码、失败与成功日志、契约 blob、白名单差异。lead 于 D2 对启动 setup 复验 check-return 为 0 errors，warnings 单列。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B3/M5.md"
+    },
+    {
+      "id": "M6",
+      "statement": "B1/B2 残余闭合：checkReturn 真实成功路径（P2-1）、纯观察事务版本分叉消除（P2-2）、tieSwap 真实交换（P3-1）、WAL/outbox/投影写 fsync（P3-2）、rowEventId 死字段清理（P3-3）；逐项给出实现/测试证据，未完成项必须标 BLOCKED 而不得静默跳过。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B3/M6.md"
+    }
+  ],
+  "red_lines": [
+    "依赖：PF-ROUTING-02B1、PF-ROUTING-02B2。lead 派单前点名 PF/DSH 两端 owner、隔离 ledgerRoot、既有订阅/ACK 协议、隔离宿主版本及测试入口。",
+    "lead 从含所列已接收依赖的精确提交建独立树，将本包 repo.head 更新为该基线并再生成任务书，连同本计划提交 setup。以启动时的 HEAD 解析 delivery.base，留完整 setup SHA。D1 为实现及测试，D2 只含证据、回执和可选 GEN。",
+    "实施和审计分别使用 builder-strong 与 auditor-strong。审计首选 cc-qwen4-max-ro，替补 grok-47-ro；实际模型和会话必须与所有施工 attempt 不同。",
+    "隔离本地开发、自测与独审无需新增负责人授权；正式 gate、超出已授权宿主范围的安装/改动与真实环境须另批。",
+    "禁止访问 8787/8812、云端、生产、供应商或真实凭据；测试使用临时授权根、临时 FLOW_HOME 与假执行器；不 push，不修改操作者配置、真实台账或冻结契约。",
+    "公共注册文件及同步测试/文档写入前由 lead 授予唯一写者，空闲先到先用。前一包裁决合并后才换手，下一个包在新 SHA 重跑双入口烟测；细则见 56 号计划。",
+    "回滚点：停止受理，排空或冻结在途、移交未 ACK，再切回既有前台。",
+    "问题只记「需要决定」的 needs/blocking/question/options/recommendation/consequence，由 lead 原样上升。",
+    "宿主冻结：当前已安装 DSH NEXT，不升级、不改宿主核心；只使用 lead 点名的隔离 DSH 通知入口与隔离 ledgerRoot。若无法证明接收端真实可用，M3 记 BLOCKED，不得用假接收端冒充真实通知。"
+  ],
+  "estimate": {
+    "minutes": 70,
+    "extensionMinutes": 25,
+    "confidence": "medium",
+    "basis": "受管 CLI 与 DSH 真实完成通知，含定向、回归与交付。",
+    "source": "package",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "grok-build-fast",
+      "codex-sol"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-ROUTING-02B3.md"
+    ],
+    "note": "回执列出入口、验证边界和回滚；仅公共入口 owner 同步白名单内的说明。"
+  },
+  "experience": {
+    "note": "按 builder/测试 三源检索；见候选及排除记录。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project；测试",
+        "rule": "对两条入口使用同一输入检验判定一致。",
+        "why": "对照契约、调用入口与独立证据。",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "本单无 Git hook 安装。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入和版本",
+      "预期",
+      "实际",
+      "命令/退出码",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  }
+}
