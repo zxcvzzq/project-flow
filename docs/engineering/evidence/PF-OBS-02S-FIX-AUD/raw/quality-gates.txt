@@ -1,0 +1,23 @@
+npm run check exit=0
+✔ F1 one flat task.json: brief and check-return both succeed and every field takes effect (3099.320791ms)
+✔ F2 legacy nested task.json: both commands work and stderr carries migration warnings (2650.573125ms)
+✔ F3 top-level vs nested conflicts: top level wins and stderr reports the conflict (2329.291125ms)
+✔ F4 type errors: both commands exit 2, name the field, and print no stack (2986.362ms)
+✔ F5 --json: migration warnings go to stderr only and stdout stays pure JSON (1005.931709ms)
+✔ F6 help text: documents the flat top-level model and legacy nesting migration (1468.746292ms)
+✔ F7 doc_impact in one task.json: brief rendering and check-return DOC-01 share the same parse (4930.783125ms)
+ℹ tests 691
+ℹ suites 0
+ℹ pass 691
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 221962.559375
+== foreground rerun ==
+npm run check exit=0
+ℹ tests 691
+ℹ pass 691
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0

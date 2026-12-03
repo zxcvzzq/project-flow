@@ -1,0 +1,18 @@
+VIOLATION: OB-2S-ALPHA/decision_latency_median unknown-class in excluded: still_pending_at_asOf
+VIOLATION: OB-2S-BETA/decision_latency_median unknown-class in excluded: still_pending_at_asOf
+metric entries scanned: 75 invariant violations: 2
+evidence kinds: {"adjudication":32,"budget":11,"decision":7,"finding":18,"model_fit_review":3,"missed_finding":1,"run_observation":2,"agent_run":39,"rework_event":8} missing projectId: 0 missing worktreeId(run/adj/obs): 0
+blob-77aa evidence: [{"id":"E-adj-ADJ-B07-1","projectId":"proj-demo-alpha","worktreeId":"wt-w1","kind":"adjudication","locator":"events.json#adjudications/ADJ-B07-1","docId":"blob-77aa"},{"id":"E-adj-ADJ-B07-1DUP","projectId":"proj-demo-alpha","worktreeId":"wt-w2","kind":"adjudication","locator":"events.json#adjudications/ADJ-B07-1DUP","docId":"blob-77aa"}]
+evidenceId links checked: 242 dangling: 0
+sample evidence E-run-r-b05: {"id":"E-run-r-b05","projectId":"proj-demo-alpha","worktreeId":"wt-w1","kind":"agent_run","locator":"events.json#agentRuns/r-b05","runId":"r-b05","attempt":1}
+evidence without locator: 0
+events pending set: DEC-3,DEC-6,DEC-7
+expected pending set: DEC-3,DEC-6,DEC-7
+fit field sets: ["evidenceIds,excludedByReason,fit,fitId,independentlyReviewed,requiresPreDispatchConstraints,taskId"]
+fit flags: FIT-A1:true/true,FIT-A2:false/false,FIT-B1:true/true
+coverage key sets (must be 1): 1 [
+  'adjudicated,attemptsObserved,ledgerInvalid,priced,pricedCurrencyCounts,tasksObserved,windowsChecked'
+]
+cards with window: true
+schema: scorecard.v1 policy: scorecard-metrics.v1
+FINAL violations: 2

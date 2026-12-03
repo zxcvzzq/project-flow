@@ -1,0 +1,3 @@
+value keys compared: 75 drift: 0
+base schema: scorecard.v1 base policy: scorecard-metrics.v1
+base snapshotId: f08e6b198f6c58ec new: e07ac72b6dfc16cd

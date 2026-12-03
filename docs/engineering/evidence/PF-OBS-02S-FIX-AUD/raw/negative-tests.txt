@@ -1,0 +1,9 @@
+nodup exit=0
+cross_tree_duplicate diag after DUP removal: null
+MC-B1 first_pass: 0.7143 num: 5 den: 7 excluded: [{"reason":"reassigned_quota","count":1,"sampleRefs":["T-B10"]}]
+snapshotId: 7ff847e4e4566ddb
+DUP still in input: false
+tamper-assertion exit=1 (expect 1)
+recompute self-check failed:
+  card MC-B1 metric delivery_rate: unknown-class reason "reassigned_quota" must not appear in excludedByReason
+  card MC-B1 metric first_pass_rate: unknown-class reason "reassigned_quota" must not appear in excludedByReason

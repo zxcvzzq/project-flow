@@ -1,0 +1,17 @@
+docs/engineering/evidence/PF-OBS-02S/M1.md
+docs/engineering/evidence/PF-OBS-02S/M2.md
+docs/engineering/evidence/PF-OBS-02S/M3.md
+docs/engineering/evidence/PF-OBS-02S/M4.md
+docs/engineering/evidence/PF-OBS-02S/M5.md
+docs/engineering/evidence/PF-OBS-02S/M6.md
+docs/engineering/evidence/PF-OBS-02S/M7.md
+docs/engineering/evidence/PF-OBS-02S/M8.md
+docs/engineering/evidence/PF-OBS-02S/M9.md
+docs/engineering/evidence/PF-OBS-02S/recompute.mjs
+docs/engineering/experience/GEN-PF-OBS-02S-FIX.md
+docs/engineering/plans/PF-OBS-02S-scorecard-v1.md
+"docs/engineering/tasks/\344\272\244\344\273\230-PF-OBS-02S-FIX.md"
+"docs/engineering/tasks/\344\272\244\344\273\230-PF-OBS-02S.md"
+tests/fixtures/scorecard/README.md
+tests/fixtures/scorecard/events.json
+tests/fixtures/scorecard/expected.json

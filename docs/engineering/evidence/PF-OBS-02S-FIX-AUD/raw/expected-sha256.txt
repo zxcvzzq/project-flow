@@ -1,0 +1,1 @@
+839b295bf0422d6b82ec8dd6d6ce84e417677d87f0c71999985ad598f8392c31  tests/fixtures/scorecard/expected.json

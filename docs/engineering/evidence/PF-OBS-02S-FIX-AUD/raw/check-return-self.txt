@@ -1,0 +1,21 @@
+== RED (receipt missing ## 需要决定) ==
+check-return AUD exit=1
+Warning: task package has no doc_impact (update/note both missing); cannot verify that documents declared for update appear in the receipt ## 变更文件 (DOC-01 skipped). Not blocking: findings/summary and the exit code are unchanged.
+[warning] CR-12 declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-OBS-02S-FIX-AUD.md` (docs/engineering/tasks/交付-PF-OBS-02S-FIX-AUD.md:67) (fix: Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point)
+[error] CR-13 missing required section ## 需要决定 (docs/engineering/tasks/交付-PF-OBS-02S-FIX-AUD.md) (fix: Add ## 需要决定; write 无 when there are no decisions)
+errors=1 warnings=1
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.
+
+== GREEN (section added, base eb7815c) ==
+check-return AUD exit=0
+Warning: task package has no doc_impact (update/note both missing); cannot verify that documents declared for update appear in the receipt ## 变更文件 (DOC-01 skipped). Not blocking: findings/summary and the exit code are unchanged.
+[warning] CR-12 declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-OBS-02S-FIX-AUD.md` (docs/engineering/tasks/交付-PF-OBS-02S-FIX-AUD.md:67) (fix: Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point)
+errors=0 warnings=1
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.
+
+== POST-COMMIT re-run (base = receipt commit) ==
+check-return AUD exit=0
+Warning: task package has no doc_impact (update/note both missing); cannot verify that documents declared for update appear in the receipt ## 变更文件 (DOC-01 skipped). Not blocking: findings/summary and the exit code are unchanged.
+[warning] CR-12 declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-OBS-02S-FIX-AUD.md` (docs/engineering/tasks/交付-PF-OBS-02S-FIX-AUD.md:67) (fix: Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point)
+errors=0 warnings=1
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.

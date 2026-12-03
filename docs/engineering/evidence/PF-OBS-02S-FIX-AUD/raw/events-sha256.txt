@@ -1,0 +1,1 @@
+e07ac72b6dfc16cd13b0b0200c1652dd54aa99229c7266e166989698ffdfd292  tests/fixtures/scorecard/events.json

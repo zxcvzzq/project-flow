@@ -1,0 +1,35 @@
+check-return FIX exit=1
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B1-manual.md` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/d123-files.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/events-sha256.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/expected-lead-batches.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/expected-mc-b1.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/expected-other-cards.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/expected-sha256.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/frozen-value-drift.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/invariant-scan-green.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/invariant-scan.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/negative-tests.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/quality-gates.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/recompute-runs.txt` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/tasks/PF-OBS-02S-FIX-AUD.task.json` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/tasks/任务书-PF-OBS-02S-FIX-AUD.md` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+errors=15 warnings=0
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.
+==== RED: my audit receipt does not exist yet ====
+check-return AUD (receipt absent) exit=2
+check-return: receipt not found.
+Path: docs/engineering/tasks/交付-PF-OBS-02S-FIX-AUD.md
+Fix: Point the matching argument at an existing file; check the path spelling.
+check-return FIX (clean clone @7a979b8, base dee6a36) exit=1
+[error] CR-12 actual change not declared in ## 变更文件: `docs/engineering/tasks/交付-PF-OBS-02S-FIX.md` (docs/engineering/tasks/交付-PF-OBS-02S-FIX.md) (fix: Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope)
+errors=1 warnings=0
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.
+---- push state ----
+remote-contains exit=0 (empty output = not on any remote branch)
+## obs-s-fix-aud
+?? docs/engineering/evidence/PF-OBS-02S-FIX-AUD/
+check-return FIX (inside clean clone @7a979b8, base dee6a36) exit=0
+check-return: passed (no formal issues).
+errors=0 warnings=0
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.
