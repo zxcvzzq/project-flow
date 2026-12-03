@@ -1,0 +1,21 @@
+# declared (receipt ## 变更文件) vs actual (git -c core.quotepath=false diff 06895f9..8059376)
+declared == actual (20 paths)
+
+# branch topology (three divergent lines, merge-base 032f100)
+delivery/audit branch obs-a4-fix-aud HEAD: 6381bec651b61c3e7e3f6de4663ef313650e566e
+obs-a4-aud tip: eed4337136206becc4141f25b211e6bc018b3d31 (audit receipt+evidence eed4337)
+main tip: c52c317ae0e2afa9ebd1272488c1b49fc182e04e (review decision c52c317, parent 44ef290)
+eed4337 NOT ancestor of delivery HEAD
+c52c317 NOT ancestor of delivery HEAD
+
+# forbidden scan on FIX batch (06895f9..8059376)
+0
+0 forbidden matches
+
+# required_reading availability at HEAD 6381bec
+PRESENT  docs/engineering/tasks/交付-PF-OBS-01A4-FIX.md
+ABSENT   docs/engineering/tasks/交付-PF-OBS-01A4-AUD.md
+ABSENT   docs/engineering/review/审查-PF-OBS-01A4-2026-12-04.md
+PRESENT  docs/engineering/evidence/PF-OBS-01A4-FIX/F3.md
+ABSENT   docs/engineering/experience/GEN-PF-OBS-01A4-AUD.md
+ABSENT   docs/engineering/evidence/PF-OBS-01A4-AUD/raw/aud-host-inventory.txt

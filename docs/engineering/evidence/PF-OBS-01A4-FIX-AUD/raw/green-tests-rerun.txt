@@ -1,0 +1,23 @@
+✔ D1: body served for an indexed docId; revision/locator equal the envelope evidence fields (L-001) (930.346084ms)
+✔ D2: indexed #sec= locator extracts the section; a tampered locator is refused (925.771875ms)
+✔ D3: unindexed docId → not_indexed (exit 1); malformed id/paths → input error (exit 2); no stack (866.4635ms)
+✔ D3b: symlinked document is never indexed nor readable; out-of-root target content never appears (617.067084ms)
+✔ D4: evidence documents are metadata-only; sensitive-looking indexed names are refused (920.681917ms)
+✔ D5: old (docId, revision) resolves via bounded git history; unknown revision fails explicitly (1295.731625ms)
+✔ D6: non-ASCII dirty receipt projects unknown freshness and its body is still served with drift facts (634.953916ms)
+✔ D7: active content and external resources are flagged, never fetched; body stays verbatim (611.619834ms)
+✔ D8: stale snapshotId keeps retention keys and reports staleness instead of mixing content (937.291458ms)
+✔ FX1 (audit P-EV-CURRENT): evidence CURRENT body via the out-of-index fallback is refused, not served (409.74025ms)
+✔ FX2 (audit P-EV-OLD): evidence HISTORICAL body via the out-of-index fallback is refused, not served (400.420084ms)
+✔ FX3 (audit P-TOK-OLD): sensitive-named historical body via the out-of-index fallback is refused (408.49825ms)
+✔ FX4 (control): the same fallback still serves an admitted tasks document from git history after the gate (437.529875ms)
+✔ D9: no root (env cleared) and malformed values exit 2 with the error envelope and no stack (361.263708ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9844.708291
+green-tests-exit=0
