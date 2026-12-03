@@ -135,7 +135,7 @@ The main session is an editor, not an author; candidates can only come from `les
 - Check for conflicts before writing files; use `--force` only for explicit overwrites.
 - Do not write "not found" as "ruled out"; list unverified items honestly.
 - Do not auto-commit/push; run `npm run check` before committing; when a push is really needed, use `flow push` (which requires gate and a review pack by default, or `--now --reason` for a recorded exception).
-- DSH integration goes only through MCP + skill: `plugin/mcp-server.mjs` provides 15 read-only + 4 safe-write tools (writes preview first, then execute after `confirm`); `skills/project-flow/SKILL.md` documents the process. **Do not restore the DSH page plugin**: `dsh-plugin/` was deleted on 2026-10-26, and the old `dsh-project-flow` once broke `ui-conversation` web boot.
+- DSH integration goes only through MCP + skill: `plugin/mcp-server.mjs` provides 16 read-only + 4 safe-write tools (writes preview first, then execute after `confirm`); `skills/project-flow/SKILL.md` documents the process. **Do not restore the DSH page plugin**: `dsh-plugin/` was deleted on 2026-10-26, and the old `dsh-project-flow` once broke `ui-conversation` web boot.
 
 ## Common commands
 
