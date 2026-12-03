@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   buildProjectStatus,
   computeSnapshotId,
+  decideDocumentFreshness,
   decodeCursor,
   deriveProjectId,
   deriveWorktreeId,
@@ -20,6 +21,9 @@ import {
 } from '../src/core/project-status.ts';
 import type {
   ContentBlob,
+  DocGitFacts,
+  DocScanEntry,
+  FreshnessInput,
   ProjectInput,
   ScanInput,
 } from '../src/core/project-status.ts';
@@ -53,6 +57,8 @@ function baseProject(over: Partial<ProjectInput> = {}): ProjectInput {
     unreadableDirs: [],
     oversizedFiles: [],
     dirsComplete: true,
+    docs: [],
+    gitFacts: {},
     ...over,
   };
 }
@@ -380,7 +386,76 @@ function goldenInput(): ProjectInput {
     unreadableDirs: [],
     oversizedFiles: [],
     dirsComplete: true,
+    docs: (
+      [['plans', 'docs/engineering/plans/PLAN-REF.md'],
+       ['review', 'docs/engineering/review/REVIEW-OLD.md'],
+       ['architecture', 'docs/architecture/ARCH-NOTE.md']] as Array<[DocScanEntry['category'], string]>
+    ).map(([category, relPath]): DocScanEntry => {
+      const text = read(relPath);
+      return { category, relPath, text, sha256: sha(text), worktreeIds: ['wt-golden'], notRead: null };
+    }).concat([{
+      category: 'evidence',
+      relPath: 'docs/engineering/evidence/summary-case.json',
+      text: null,
+      sha256: null,
+      worktreeIds: ['wt-golden'],
+      notRead: 'evidence content is summarized, not opened',
+    }] as DocScanEntry[]),
+    gitFacts: goldenGitFacts(),
   };
+}
+
+const GOLDEN_HEAD = '5cb766c0000000000000000000000000000000ab';
+const GOLDEN_D1 = 'd1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1';
+const GOLDEN_D2 = 'd2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2';
+
+function goldenFacts(relPath: string, over: Partial<DocGitFacts>): DocGitFacts {
+  return {
+    targetHead: GOLDEN_HEAD,
+    docCommit: GOLDEN_HEAD,
+    docBlob: 'blob-' + relPath.length,
+    dirty: false,
+    untracked: false,
+    verifiedCommit: null,
+    blobAtVerified: null,
+    ancestorOfTarget: null,
+    scopeUnchanged: null,
+    existsAtVerified: null,
+    shallow: false,
+    available: true,
+    ...over,
+  };
+}
+
+/**
+ * Synthetic read-only git facts matching the fixture front matter: the delivery receipt is bound
+ * to d1d1..., the audit verdict to d2d2..., the architecture note to HEAD itself, the review is
+ * superseded and the plan's declared scope is unchanged. Injected here so the golden envelope is
+ * byte-stable without a real git repository in the fixture.
+ */
+function goldenGitFacts(): Record<string, DocGitFacts> {
+  const NUL = String.fromCharCode(0);
+  const key = (relPath: string): string => 'wt-golden' + NUL + relPath;
+  const facts: Record<string, DocGitFacts> = {};
+  const current = (relPath: string, verified: string, blob: string): DocGitFacts => goldenFacts(relPath, {
+    verifiedCommit: verified,
+    blobAtVerified: blob,
+    ancestorOfTarget: true,
+    scopeUnchanged: true,
+    existsAtVerified: true,
+    docBlob: blob,
+  });
+  for (const id of ['T-A', 'T-B', 'T-C']) {
+    facts[key('docs/engineering/tasks/' + id + '.task.json')] = goldenFacts('docs/engineering/tasks/' + id + '.task.json', {});
+  }
+  facts[key('docs/engineering/tasks/交付-T-A.md')] = current('docs/engineering/tasks/交付-T-A.md', GOLDEN_D1, 'blob-receipt-ta-v1');
+  facts[key('docs/engineering/tasks/交付-T-C.md')] = goldenFacts('docs/engineering/tasks/交付-T-C.md', {});
+  facts[key('docs/engineering/tasks/交付-AUDIT-TA.md')] = current('docs/engineering/tasks/交付-AUDIT-TA.md', GOLDEN_D2, 'blob-audit-ta-v1');
+  facts[key('docs/engineering/plans/PLAN-REF.md')] = current('docs/engineering/plans/PLAN-REF.md', GOLDEN_D1, 'blob-plan-ref');
+  facts[key('docs/engineering/review/REVIEW-OLD.md')] = current('docs/engineering/review/REVIEW-OLD.md', GOLDEN_D1, 'blob-review-old');
+  facts[key('docs/architecture/ARCH-NOTE.md')] = current('docs/architecture/ARCH-NOTE.md', GOLDEN_HEAD, 'blob-arch-note');
+  facts[key('docs/engineering/evidence/summary-case.json')] = goldenFacts('docs/engineering/evidence/summary-case.json', {});
+  return facts;
 }
 
 test('golden: the fixture workspace projects byte-identically against the committed golden.json', () => {
@@ -441,4 +516,226 @@ test('golden: unknown vs zero semantics on the committed fixture', () => {
   assert.equal(decision?.verifiedAgainst.value, 'd2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2');
   // T-C receipt is unparsable -> coverage gaps, never silently missing
   assert.ok(project.latestReceipts.value && project.latestReceipts.value.length >= 2);
+  // documents[] over the fixed git fixture: current / expired / unknown all present (M2)
+  const byPath = new Map(project.documents.map((d) => [d.relPath, d]));
+  assert.equal(byPath.get('docs/engineering/plans/PLAN-REF.md')?.freshness.value, 'current');
+  assert.equal(byPath.get('docs/engineering/review/REVIEW-OLD.md')?.freshness.value, 'expired');
+  assert.equal(byPath.get('docs/engineering/evidence/summary-case.json')?.freshness.value, 'unknown');
+  assert.match(String(byPath.get('docs/engineering/evidence/summary-case.json')?.reason ?? ''), /summarized/);
+  assert.equal(byPath.get('docs/architecture/ARCH-NOTE.md')?.category, 'architecture');
+  const recA = byPath.get('docs/engineering/tasks/交付-T-A.md');
+  assert.equal(recA?.docBlob, 'blob-receipt-ta-v1');
+  assert.equal(recA?.docCommit, GOLDEN_HEAD);
+  assert.equal(recA?.targetHead, GOLDEN_HEAD);
+  assert.equal(recA?.batchId, 'A');
+  assert.equal(recA?.taskId, 'T-A');
+  // receipt and verdict bind their OWN verifiedAgainst commit/blob (M3)
+  const boundReceiptA = (project.latestReceipts.value ?? []).find((r) => r.taskId === 'T-A');
+  assert.equal(boundReceiptA?.verifiedCommit, GOLDEN_D1);
+  assert.equal(boundReceiptA?.verifiedBlob, 'blob-receipt-ta-v1');
+  const auditDecision = (project.latestDecisions.value ?? []).find((d) => d.taskId === 'AUDIT-TA');
+  assert.equal(auditDecision?.verifiedCommit, GOLDEN_D2);
+  assert.equal(auditDecision?.verifiedBlob, 'blob-audit-ta-v1');
+});
+
+// ---------------------------------------------------------------------------
+// documents[] — freshness state machine (shared pure function, L-002)
+// ---------------------------------------------------------------------------
+
+function fFacts(over: Partial<DocGitFacts> = {}): DocGitFacts {
+  return {
+    targetHead: 'h'.repeat(40),
+    docCommit: 'h'.repeat(40),
+    docBlob: 'b1',
+    dirty: false,
+    untracked: false,
+    blobAtVerified: 'b1',
+    verifiedCommit: 'h'.repeat(40),
+    ancestorOfTarget: true,
+    scopeUnchanged: true,
+    existsAtVerified: true,
+    shallow: false,
+    available: true,
+    ...over,
+  };
+}
+
+function fInput(over: Partial<FreshnessInput> = {}): FreshnessInput {
+  return {
+    contentRead: true,
+    notReadReason: null,
+    hasFrontMatter: true,
+    superseded: false,
+    verifiedDeclared: true,
+    declaredScope: true,
+    replacementBinding: false,
+    facts: fFacts(),
+    ...over,
+  };
+}
+
+test('freshness: verified-equal, ancestor-with-unchanged-scope and self-scope unchanged are all current', () => {
+  assert.equal(decideDocumentFreshness(fInput()).freshness, 'current');
+  assert.equal(decideDocumentFreshness(fInput({ declaredScope: false })).freshness, 'current');
+  // HEAD advanced only (still ancestor, scope unchanged) — must NOT be expired
+  assert.equal(decideDocumentFreshness(fInput({ facts: fFacts({ docCommit: 'c'.repeat(40) }) })).freshness, 'current');
+});
+
+test('freshness: superseded wins over position; changed scope without replacement is expired', () => {
+  assert.equal(decideDocumentFreshness(fInput({ superseded: true })).freshness, 'expired');
+  assert.equal(decideDocumentFreshness(fInput({ facts: fFacts({ scopeUnchanged: false }) })).freshness, 'expired');
+  // changed scope but a newer version carries the binding: unknown, not expired
+  const replaced = decideDocumentFreshness(fInput({ facts: fFacts({ scopeUnchanged: false }), replacementBinding: true }));
+  assert.equal(replaced.freshness, 'unknown');
+  assert.match(replaced.reason ?? '', /newer version/);
+});
+
+test('freshness: missing front matter, missing scope, missing object, shallow and dirty all land in unknown with a reason', () => {
+  const noFm = decideDocumentFreshness(fInput({ hasFrontMatter: false }));
+  assert.equal(noFm.freshness, 'unknown');
+  assert.match(noFm.reason ?? '', /front matter/);
+  const noScope = decideDocumentFreshness(fInput({ verifiedDeclared: false }));
+  assert.equal(noScope.freshness, 'unknown');
+  assert.match(noScope.reason ?? '', /verified_against/);
+  const noObject = decideDocumentFreshness(fInput({ facts: fFacts({ verifiedCommit: null, shallow: true }) }));
+  assert.equal(noObject.freshness, 'unknown');
+  assert.match(noObject.reason ?? '', /resolv|object/i);
+  assert.match(noObject.reason ?? '', /shallow/);
+  const dirty = decideDocumentFreshness(fInput({ facts: fFacts({ dirty: true }) }));
+  assert.equal(dirty.freshness, 'unknown');
+  assert.match(dirty.reason ?? '', /uncommitted/);
+  const diverged = decideDocumentFreshness(fInput({ facts: fFacts({ ancestorOfTarget: false }) }));
+  assert.equal(diverged.freshness, 'unknown');
+  assert.match(diverged.reason ?? '', /ancestor/);
+  const selfMissing = decideDocumentFreshness(fInput({ declaredScope: false, facts: fFacts({ existsAtVerified: false }) }));
+  assert.equal(selfMissing.freshness, 'unknown');
+  const notRead = decideDocumentFreshness(fInput({ contentRead: false, notReadReason: 'file exceeds the read cap' }));
+  assert.equal(notRead.freshness, 'unknown');
+  assert.match(notRead.reason ?? '', /read cap/);
+  const noGit = decideDocumentFreshness(fInput({ facts: null }));
+  assert.equal(noGit.freshness, 'unknown');
+});
+
+// ---------------------------------------------------------------------------
+// documents[] projection
+// ---------------------------------------------------------------------------
+
+function mdDoc(relPath: string, verifiedAgainst: string, extra: string[] = []): DocScanEntry {
+  const text = [
+    '---', 'title: doc ' + relPath, 'doc_type: plan', 'status: ACTIVE', 'owner: o',
+    'last_verified: 2026-11-30', 'verified_against: ' + verifiedAgainst, ...extra, '---', '', '# body', '',
+  ].join('\n');
+  return { category: 'plans', relPath, text, sha256: sha(text), worktreeIds: ['wt-a'], notRead: null };
+}
+
+const HEAD = 'h'.repeat(40);
+
+function docFacts(over: Partial<DocGitFacts> = {}): DocGitFacts {
+  return {
+    targetHead: HEAD,
+    docCommit: HEAD,
+    docBlob: 'blob-head',
+    dirty: false,
+    untracked: false,
+    verifiedCommit: HEAD,
+    blobAtVerified: 'blob-verified',
+    ancestorOfTarget: true,
+    scopeUnchanged: true,
+    existsAtVerified: true,
+    shallow: false,
+    available: true,
+    ...over,
+  };
+}
+
+test('documents[]: five categories project with ids, facts and evidence references', () => {
+  const plan = mdDoc('docs/engineering/plans/P1.md', HEAD, ['applies_to: src/a.ts']);
+  const old = mdDoc('docs/engineering/plans/P2.md', HEAD);
+  const sup: DocScanEntry = { ...old, text: old.text!.replace('status: ACTIVE', 'status: SUPERSEDED') };
+  sup.sha256 = sha(sup.text!);
+  const pkg = blob('docs/engineering/tasks/T1.task.json', JSON.stringify({ id: 'T1', batch_id: 'B1', criteria: [{ id: 'C1' }], repo: { head: HEAD }, allowed_paths: ['src/a.ts'] }));
+  const tick = String.fromCharCode(96);
+  const rec = blob('docs/engineering/tasks/交付-T1.md', [
+    '---', 'title: r', 'doc_type: delivery_receipt', 'status: DONE', 'owner: o',
+    'last_verified: 2026-11-30', 'verified_against: ' + HEAD, '---', '', '## 变更文件', '',
+    '- ' + tick + 'src/a.ts' + tick, '',
+  ].join('\n'));
+  const ev: DocScanEntry = { category: 'evidence', relPath: 'docs/engineering/evidence/c.json', text: null, sha256: null, worktreeIds: ['wt-a'], notRead: 'evidence is summarized' };
+  const nul = String.fromCharCode(0);
+  const facts: Record<string, DocGitFacts> = {};
+  for (const rp of [plan.relPath, sup.relPath, pkg.relPath, rec.relPath, ev.relPath]) {
+    facts['wt-a' + nul + rp] = docFacts();
+  }
+  const envelope = buildProjectStatus(scan([baseProject({
+    taskPackages: [pkg], receipts: [rec], docs: [plan, sup, ev], gitFacts: facts,
+  })]));
+  const docs = envelope.projects[0]!.documents;
+  assert.equal(docs.length, 5);
+  const byPath = new Map(docs.map((d) => [d.relPath, d]));
+  assert.equal(byPath.get(plan.relPath)!.freshness.value, 'current');
+  assert.equal(byPath.get(plan.relPath)!.freshness.state, 'known');
+  assert.equal(byPath.get(sup.relPath)!.freshness.value, 'expired');
+  assert.equal(byPath.get(sup.relPath)!.originalStatus, 'SUPERSEDED');
+  assert.equal(byPath.get(plan.relPath)!.title, 'doc ' + plan.relPath);
+  const pkgDoc = byPath.get(pkg.relPath)!;
+  assert.equal(pkgDoc.category, 'tasks');
+  assert.equal(pkgDoc.taskId, 'T1');
+  assert.equal(pkgDoc.batchId, 'B1');
+  assert.equal(pkgDoc.freshness.value, 'current', 'task package: repo.head + allowed_paths scope');
+  const recDoc = byPath.get(rec.relPath)!;
+  assert.equal(recDoc.freshness.value, 'current');
+  assert.equal(recDoc.taskId, 'T1');
+  assert.ok(recDoc.locator!.includes('#sec=变更文件'));
+  assert.equal(recDoc.docBlob, 'blob-head');
+  assert.equal(recDoc.targetHead, HEAD);
+  const evDoc = byPath.get(ev.relPath)!;
+  assert.equal(evDoc.freshness.value, 'unknown');
+  assert.match(evDoc.reason ?? '', /summarized/);
+  assert.equal(new Set(docs.map((d) => d.docId)).size, 5);
+  const evIds = new Set(envelope.evidence.map((e) => e.id));
+  for (const d of docs) {
+    assert.ok(d.evidenceIds.length > 0);
+    for (const id of d.evidenceIds) assert.ok(evIds.has(id), 'dangling evidence id');
+  }
+});
+
+test('documents[]: two versions of one path coexist; broken front matter is a diagnostic not a dropped doc', () => {
+  const nul = String.fromCharCode(0);
+  const mkRec = (status: string, wt: string) => {
+    const text = [
+      '---', 'title: ' + status, 'doc_type: delivery_receipt', 'status: ' + status, 'owner: o',
+      'last_verified: 2026-11-30', 'verified_against: ' + HEAD, '---', '', '## 变更文件', '', '- x', '',
+    ].join('\n');
+    return { ...blob('docs/engineering/tasks/交付-T1.md', text), worktreeIds: [wt] };
+  };
+  const brokenText = '---\ntitle: unclosed\n';
+  const broken: DocScanEntry = { category: 'plans', relPath: 'docs/engineering/plans/B.md', text: brokenText, sha256: sha(brokenText), worktreeIds: ['wt-a'], notRead: null };
+  const facts: Record<string, DocGitFacts> = {};
+  const rp = 'docs/engineering/tasks/交付-T1.md';
+  facts['wt-a' + nul + rp] = docFacts();
+  facts['wt-b' + nul + rp] = docFacts();
+  facts['wt-a' + nul + broken.relPath] = docFacts();
+  const envelope = buildProjectStatus(scan([baseProject({
+    receipts: [mkRec('DONE', 'wt-a'), mkRec('READY_FOR_REVIEW', 'wt-b')],
+    docs: [broken], gitFacts: facts,
+  })]));
+  const versions = envelope.projects[0]!.documents.filter((d) => d.relPath === rp);
+  assert.equal(versions.length, 2);
+  assert.equal(new Set(versions.map((v) => v.docId)).size, 2);
+  const brokenDoc = envelope.projects[0]!.documents.find((d) => d.relPath === broken.relPath)!;
+  assert.equal(brokenDoc.freshness.value, 'unknown');
+  assert.match(brokenDoc.reason ?? '', /front matter/);
+  assert.ok(envelope.diagnostics.some((d) => d.code === 'doc-frontmatter-invalid'));
+});
+
+test('render: the documents line counts the same freshness states as the JSON (L-001)', () => {
+  const nul = String.fromCharCode(0);
+  const plan = mdDoc('docs/engineering/plans/P1.md', HEAD, ['applies_to: src/a.ts']);
+  const ev: DocScanEntry = { category: 'evidence', relPath: 'docs/engineering/evidence/c.json', text: null, sha256: null, worktreeIds: ['wt-a'], notRead: 'file exceeds the read cap' };
+  const facts: Record<string, DocGitFacts> = {};
+  facts['wt-a' + nul + plan.relPath] = docFacts();
+  facts['wt-a' + nul + ev.relPath] = docFacts();
+  const envelope = buildProjectStatus(scan([baseProject({ docs: [plan, ev], gitFacts: facts })]));
+  const text = renderProjectStatusText(envelope);
+  assert.match(text, /documents: 2 \(current 1 \/ expired 0 \/ unknown 1\)/);
 });

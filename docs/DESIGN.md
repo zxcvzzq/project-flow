@@ -638,8 +638,51 @@ single-model planner and read-only review profiles.
   envelope with `isError` (exit 2, no stack). The scan is read-only: tests assert identical file digests,
   `git status` and git-index hash around the call, and that out-of-root symlinks and their targets never
   appear in the result.
-- Not in this batch (A3+): document freshness, GenUI cards, the standalone detail page. Quota/cost sources
+- Not in this batch (A4+): GenUI cards, the standalone detail page. Quota/cost sources
   are not read; `cost`/`tokens` actuals are unknown by contract here.
+
+### 5.20.1 `project-status.v1` `documents[]` (added: PF-OBS-01A3)
+
+- Each project gains `documents[]`: one entry per (logical path, content version). Five allowlisted
+  categories are scanned: `plans` (`docs/engineering/plans/*.md`), `tasks` (`docs/engineering/tasks/`
+  task packages and `交付-*.md` receipts), `review` (`docs/engineering/review/*.md`), `architecture`
+  (`docs/DESIGN.md`, `docs/design/*.md`, `docs/architecture/*.{md,json}`) and `evidence`
+  (`docs/engineering/evidence/*.{md,json}`, metadata-only summary — contents are never opened;
+  `agent-runs.jsonl`/`quota.jsonl` stay ledger/sensitive and are not projected). Symlinks and hidden
+  names inside those directories are never followed or opened; oversized or unreadable files degrade
+  to `file-too-large`/`scan-permission` diagnostics plus an unknown entry, and bad markdown metadata
+  records `doc-frontmatter-invalid` — other documents and projects keep projecting.
+- Entry fields: `docId` (`doc-<10-hex of relPath#sha256>`, so versions of one path never collide or
+  overwrite), `category`, `title` (front matter or first `#` heading), `relPath`, `taskId`/`batchId`
+  (derived only from the strict `交付-<ID>.md`/`<ID>.task.json` conventions and the package `batch_id`,
+  never guessed from other filenames), `originalStatus` (raw front matter status), `lastVerified` and
+  `verifiedAgainst` (Fact: known when declared, unknown with reason when absent), `docCommit`/`docBlob`
+  (last commit touching the path and its HEAD blob; null when untracked/unprobed), `targetHead`,
+  `freshness` (Fact), `reason`, `locator` and `evidenceIds` (one `document`-kind evidence item per entry,
+  or the existing `receipt`/`task-package` kind for the tasks category).
+- `freshness` is judged by the single pure function `decideDocumentFreshness` (L-002) from read-only git
+  facts collected by the command layer (`status --porcelain -uall`, `log -1 -- path`, `rev-parse`,
+  `merge-base --is-ancestor`, `diff --quiet V..HEAD -- scope`, all `--no-optional-locks`); the command
+  never reinterprets the result and the CLI/MCP text shares the same counts (L-001). The Fact is always
+  `state=known` — the projection always reaches one of the three states; `value='unknown'` is a decided
+  outcome with a visible reason, never a silent 0. Rules: front matter `status: SUPERSEDED/REVOKED` (or
+  `superseded_by`/`replaced_by`) → **expired**; the verified SHA equals target HEAD, or is its ancestor
+  and every declared-scope file (`变更文件` minus self, task `allowed_paths`, `applies_to`; else the doc's
+  own blob) is identical between the verified commit and target HEAD → **current**; scope changed with a
+  newer same-path version carrying a live binding → **unknown** (the version stays valid against its own
+  commit); scope changed without one → **expired**. Everything else — missing front matter, missing
+  `verified_against`, unresolvable/unprobed commit, non-ancestor (divergent history), dirty or untracked
+  paths, unreadable scope comparison → **unknown** with reason. A HEAD advance alone, or a later verdict
+  commit that touches no declared file, never yields expired (PF-OBS-01 §四 A3).
+- Version binding (M3): `latestReceipts[]` and `latestDecisions[]` gained `verifiedCommit`/`verifiedBlob`
+  — each entry binds **its own** `verified_against` (delivery receipt → its commit, audit verdict → the
+  audit's commit), so the same logical path keeps both versions with distinct docId/docCommit/docBlob and
+  the existing `conflict` fact. Receipt locators anchor sections (`#sec=逐条判据|验证证据|变更文件`);
+  verdict locators keep `relPath:line` at the ACCEPTED/CHANGES_REQUESTED/BLOCKED token. The projection
+  exposes no read-by-arbitrary-path surface: only allowlisted documents appear in `documents[]`.
+- The O4 CLI-vs-golden parity test strips `verifiedCommit`/`verifiedBlob` before comparing (they are
+  environment facts like `git-unavailable`); the core golden fixture injects synthetic git facts so all
+  three freshness states are locked byte-identical in `golden.json`.
 
 ---
 
@@ -1144,6 +1187,7 @@ A command counts as "done" only when all of these hold:
 | 2026-12-02 | v0.36 | Team dispatch: new `flow dispatch` (role-aware prompt; auditor/reviewer get the read-only boundary first and load `skills/project-flow-auditor/SKILL.md`, builder/ops load `skills/project-flow-builder/SKILL.md`; all roles write the receipt to `docs/engineering/tasks/交付-<task ID>.md`) and `flow run` (`--profile` optional, resolved from `models.json` `roles[role]` or a same-named profile; every attempt writes `quota.jsonl` and `agent-runs.jsonl`, recording runId/taskId/role/reviewer/profile/model/executor/attempt/failure/receiptPath); `models.json` gains an optional `roles` mapping, `codex-ro`/`copilot` executors and the `{receipt}` placeholder (a read-only review slot uses `-o {receipt}` to land the receipt and requires a complete receipt as the last message); review roles must not change the repository, and implementers must not self-approve |
 | 2026-12-02 | v0.38 | English product surface (PF-EN-01): CLI help/usage/human output/errors, source comments, test names/comments, `README.md`, `AGENTS.md`, `DESIGN.md`, `RUNBOOK.md`, `CHANGELOG.md` and the three skills translated to concise English; protocol headings, placeholders, starter-kit paths, historical `docs/engineering/**` records and Chinese compatibility fixtures stay; command names, flags, JSON shapes, exit codes and output ordering unchanged
 | 2026-12-04 | v0.39 | MCP read-only project status (PF-OBS-01A2): plugin/mcp-server.mjs registers flow_project_status with readOnlyHint=true, input restricted to root/limit/cursor without additionalProperties, and returns project-status.v1; MCP only translates parameters and forwards the same src/core/project-status.ts projection as the CLI, so the two entries share snapshotId/nextCursor and normalized output; 19 tools total (15 read-only + 4 safe-write); independent audit 50/50 probes, npm run check 691/691 |; `npm run check` 607/607 |
+| 2026-12-04 | v0.40 | project-status.v1 documents[] (PF-OBS-01A3): five allowlisted categories (plans/tasks/review/evidence/architecture) projected per (path, version) with docId/title/status/lastVerified/verifiedAgainst/docCommit/docBlob/targetHead/freshness/reason/locator/evidenceIds; freshness three-state judged only by `decideDocumentFreshness` (current = verified SHA equals target HEAD or ancestor with unchanged declared scope; expired only on explicit supersession or scope change without a newer binding — a HEAD advance or later verdict commit never expires; unknown otherwise with reason); latestReceipts/latestDecisions bind their own verifiedCommit/verifiedBlob; evidence and oversized/broken docs degrade to metadata + diagnostics; scan stays read-only and allowlist-bound (see §5.20.1) |
 
 ---
 

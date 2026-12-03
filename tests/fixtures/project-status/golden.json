@@ -3,7 +3,7 @@
   "ok": true,
   "schema": "project-status.v1",
   "asOf": "2026-12-01T00:00:00.000Z",
-  "snapshotId": "9a89436d5cea3394",
+  "snapshotId": "96d011f1e7260978",
   "projects": [
     {
       "projectId": "prj-golden0001",
@@ -1052,6 +1052,8 @@
             },
             "path": "docs/engineering/tasks/交付-AUDIT-TA.md",
             "sha256": "20bd3266809643ab45d5491d41de8cfdf58dfa727eca2c4d506cb49d7287eaf7",
+            "verifiedCommit": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+            "verifiedBlob": "blob-audit-ta-v1",
             "worktreeIds": [
               "wt-golden"
             ],
@@ -1088,6 +1090,8 @@
             },
             "path": "docs/engineering/tasks/交付-T-A.md",
             "sha256": "d802ee6e18a6dd7a991c038cf09251b2ab88a9eb64b1f075c4eb65bf7035e966",
+            "verifiedCommit": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+            "verifiedBlob": "blob-receipt-ta-v1",
             "worktreeIds": [
               "wt-golden"
             ],
@@ -1134,6 +1138,8 @@
             },
             "path": "docs/engineering/tasks/交付-AUDIT-TA.md:12",
             "sha256": "20bd3266809643ab45d5491d41de8cfdf58dfa727eca2c4d506cb49d7287eaf7",
+            "verifiedCommit": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+            "verifiedBlob": "blob-audit-ta-v1",
             "evidenceIds": [
               "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
             ]
@@ -1145,12 +1151,534 @@
           "ev-prj-golden0001-receipt-AUDIT-TA-20bd326"
         ]
       },
+      "documents": [
+        {
+          "docId": "doc-eca0d8e826",
+          "category": "architecture",
+          "title": "Golden architecture note",
+          "relPath": "docs/architecture/ARCH-NOTE.md",
+          "taskId": null,
+          "batchId": null,
+          "originalStatus": "ACTIVE",
+          "lastVerified": {
+            "value": "2026-12-01",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-eca0d8e826"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": "5cb766c0000000000000000000000000000000ab",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-eca0d8e826"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-arch-note",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "current",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-eca0d8e826"
+            ]
+          },
+          "reason": null,
+          "locator": "docs/architecture/ARCH-NOTE.md",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-eca0d8e826"
+          ]
+        },
+        {
+          "docId": "doc-b6697ec84f",
+          "category": "evidence",
+          "title": null,
+          "relPath": "docs/engineering/evidence/summary-case.json",
+          "taskId": null,
+          "batchId": null,
+          "originalStatus": null,
+          "lastVerified": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no last_verified in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-b6697ec84f"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no verified_against in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-b6697ec84f"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-43",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "unknown",
+            "state": "known",
+            "reason": "document content not read: evidence content is summarized, not opened",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-b6697ec84f"
+            ]
+          },
+          "reason": "document content not read: evidence content is summarized, not opened",
+          "locator": "docs/engineering/evidence/summary-case.json",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-b6697ec84f"
+          ]
+        },
+        {
+          "docId": "doc-ea187765b9",
+          "category": "plans",
+          "title": "Golden reference plan",
+          "relPath": "docs/engineering/plans/PLAN-REF.md",
+          "taskId": null,
+          "batchId": null,
+          "originalStatus": "ACTIVE",
+          "lastVerified": {
+            "value": "2026-11-30",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-ea187765b9"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-ea187765b9"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-plan-ref",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "current",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-ea187765b9"
+            ]
+          },
+          "reason": null,
+          "locator": "docs/engineering/plans/PLAN-REF.md",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-ea187765b9"
+          ]
+        },
+        {
+          "docId": "doc-b2891a380a",
+          "category": "review",
+          "title": "Golden retired review",
+          "relPath": "docs/engineering/review/REVIEW-OLD.md",
+          "taskId": null,
+          "batchId": null,
+          "originalStatus": "SUPERSEDED",
+          "lastVerified": {
+            "value": "2026-10-01",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-b2891a380a"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-b2891a380a"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-review-old",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "expired",
+            "state": "known",
+            "reason": "front matter status marks this document superseded/revoked",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-b2891a380a"
+            ]
+          },
+          "reason": "front matter status marks this document superseded/revoked",
+          "locator": "docs/engineering/review/REVIEW-OLD.md",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-b2891a380a"
+          ]
+        },
+        {
+          "docId": "doc-51332426d7",
+          "category": "tasks",
+          "title": "golden task A",
+          "relPath": "docs/engineering/tasks/T-A.task.json",
+          "taskId": "T-A",
+          "batchId": "A",
+          "originalStatus": null,
+          "lastVerified": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no last_verified in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-51332426d7"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no verified_against in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-51332426d7"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-36",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "unknown",
+            "state": "known",
+            "reason": "no verified_against declared; the applicability scope is unknown",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-51332426d7"
+            ]
+          },
+          "reason": "no verified_against declared; the applicability scope is unknown",
+          "locator": "docs/engineering/tasks/T-A.task.json",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-51332426d7"
+          ]
+        },
+        {
+          "docId": "doc-4e65547286",
+          "category": "tasks",
+          "title": "golden task B",
+          "relPath": "docs/engineering/tasks/T-B.task.json",
+          "taskId": "T-B",
+          "batchId": "B",
+          "originalStatus": null,
+          "lastVerified": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no last_verified in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-4e65547286"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no verified_against in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-4e65547286"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-36",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "unknown",
+            "state": "known",
+            "reason": "no verified_against declared; the applicability scope is unknown",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-4e65547286"
+            ]
+          },
+          "reason": "no verified_against declared; the applicability scope is unknown",
+          "locator": "docs/engineering/tasks/T-B.task.json",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-4e65547286"
+          ]
+        },
+        {
+          "docId": "doc-bd8e651f4f",
+          "category": "tasks",
+          "title": "golden task C (legacy estimate)",
+          "relPath": "docs/engineering/tasks/T-C.task.json",
+          "taskId": "T-C",
+          "batchId": null,
+          "originalStatus": null,
+          "lastVerified": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no last_verified in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-bd8e651f4f"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no verified_against in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-bd8e651f4f"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-36",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "unknown",
+            "state": "known",
+            "reason": "no verified_against declared; the applicability scope is unknown",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-bd8e651f4f"
+            ]
+          },
+          "reason": "no verified_against declared; the applicability scope is unknown",
+          "locator": "docs/engineering/tasks/T-C.task.json",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-bd8e651f4f"
+          ]
+        },
+        {
+          "docId": "doc-d83387c22b",
+          "category": "tasks",
+          "title": "审核回执-AUDIT-TA",
+          "relPath": "docs/engineering/tasks/交付-AUDIT-TA.md",
+          "taskId": "AUDIT-TA",
+          "batchId": null,
+          "originalStatus": "AUDITED",
+          "lastVerified": {
+            "value": "2026-11-30",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-d83387c22b"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-d83387c22b"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-audit-ta-v1",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "current",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-d83387c22b"
+            ]
+          },
+          "reason": null,
+          "locator": "docs/engineering/tasks/交付-AUDIT-TA.md",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-d83387c22b"
+          ]
+        },
+        {
+          "docId": "doc-daae90212b",
+          "category": "tasks",
+          "title": "交付-T-A",
+          "relPath": "docs/engineering/tasks/交付-T-A.md",
+          "taskId": "T-A",
+          "batchId": "A",
+          "originalStatus": "DONE_WITH_UNVERIFIED",
+          "lastVerified": {
+            "value": "2026-11-29",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-daae90212b"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-daae90212b"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-receipt-ta-v1",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "current",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-daae90212b"
+            ]
+          },
+          "reason": null,
+          "locator": "docs/engineering/tasks/交付-T-A.md",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-daae90212b"
+          ]
+        },
+        {
+          "docId": "doc-96ea5bd5ba",
+          "category": "tasks",
+          "title": null,
+          "relPath": "docs/engineering/tasks/交付-T-C.md",
+          "taskId": "T-C",
+          "batchId": null,
+          "originalStatus": null,
+          "lastVerified": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no last_verified in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-96ea5bd5ba"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no verified_against in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-96ea5bd5ba"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-32",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "unknown",
+            "state": "known",
+            "reason": "no parseable front matter; original status and scope unverifiable",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-96ea5bd5ba"
+            ]
+          },
+          "reason": "no parseable front matter; original status and scope unverifiable",
+          "locator": "docs/engineering/tasks/交付-T-C.md",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-96ea5bd5ba"
+          ]
+        }
+      ],
       "evidenceIds": [
         "ev-prj-golden0001-flow-config"
       ]
     }
   ],
   "evidence": [
+    {
+      "id": "ev-prj-golden0001-doc-4e65547286",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "task-package",
+      "docId": "doc-4e65547286",
+      "revision": "37da2c1d99d0ba1ea7d1f02cc91c421abc92157667b0ba5f48b3c35320241b21",
+      "locator": "docs/engineering/tasks/T-B.task.json",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-51332426d7",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "task-package",
+      "docId": "doc-51332426d7",
+      "revision": "2262813eb80187b726cb54b66f5bc4731e72a3c00130ff563cdb6d6cafdd2769",
+      "locator": "docs/engineering/tasks/T-A.task.json",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-96ea5bd5ba",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "receipt",
+      "docId": "doc-96ea5bd5ba",
+      "revision": "dffa641343980087e85bf91470ffdeeb2d17898eab1c5a460d989e1cef54789e",
+      "locator": "docs/engineering/tasks/交付-T-C.md",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-b2891a380a",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "document",
+      "docId": "doc-b2891a380a",
+      "revision": "f0d68c5c02fb11f26e5627dbb8dc058eac3bc993fa39e94641a228fe00938bf4",
+      "locator": "docs/engineering/review/REVIEW-OLD.md",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-b6697ec84f",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "document",
+      "docId": "doc-b6697ec84f",
+      "revision": null,
+      "locator": "docs/engineering/evidence/summary-case.json",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-bd8e651f4f",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "task-package",
+      "docId": "doc-bd8e651f4f",
+      "revision": "81c02c2d81aafc91e80922ac80cea632505140f3f13935f8edbddbe90dc31740",
+      "locator": "docs/engineering/tasks/T-C.task.json",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-d83387c22b",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "receipt",
+      "docId": "doc-d83387c22b",
+      "revision": "20bd3266809643ab45d5491d41de8cfdf58dfa727eca2c4d506cb49d7287eaf7",
+      "locator": "docs/engineering/tasks/交付-AUDIT-TA.md",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-daae90212b",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "receipt",
+      "docId": "doc-daae90212b",
+      "revision": "d802ee6e18a6dd7a991c038cf09251b2ab88a9eb64b1f075c4eb65bf7035e966",
+      "locator": "docs/engineering/tasks/交付-T-A.md",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-ea187765b9",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "document",
+      "docId": "doc-ea187765b9",
+      "revision": "922837a5c6d48b58d4c78873fc43dd3959095da7f657372c1a3ce4251ab7a457",
+      "locator": "docs/engineering/plans/PLAN-REF.md",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-eca0d8e826",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "document",
+      "docId": "doc-eca0d8e826",
+      "revision": "b9ee9307fd9ae92ad748ed3d5e45019a06640a4b65de6c7a17b044d344f5676c",
+      "locator": "docs/architecture/ARCH-NOTE.md",
+      "runId": null,
+      "attempt": null
+    },
     {
       "id": "ev-prj-golden0001-flow-config",
       "projectId": "prj-golden0001",
@@ -1296,6 +1824,13 @@
     }
   ],
   "diagnostics": [
+    {
+      "projectId": "prj-golden0001",
+      "code": "doc-frontmatter-invalid",
+      "count": 1,
+      "reason": "document metadata failed to parse; the version projects as unknown",
+      "path": "docs/engineering/tasks/交付-T-C.md"
+    },
     {
       "projectId": "prj-golden0001",
       "code": "ledger-invalid-lines",

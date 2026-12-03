@@ -11,7 +11,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { extractReviewSections, parseReceipt } from './receipt.ts';
+import { extractChangedPaths, extractReviewSections, parseReceipt } from './receipt.ts';
 import { findSection } from './sections.ts';
 import type { Receipt } from './receipt.ts';
 import { parseAgentRunLedgerText } from './agent-runs.ts';
@@ -77,7 +77,8 @@ export interface EvidenceItem {
     | 'agent-run-ledger'
     | 'agent-run'
     | 'git-head'
-    | 'gate-report';
+    | 'gate-report'
+    | 'document';
   docId: string | null;
   revision: string | null;
   locator: string | null;
@@ -106,7 +107,8 @@ export interface Diagnostic {
     | 'scan-doc-cap'
     | 'file-too-large'
     | 'git-unavailable'
-    | 'receipt-path-out-of-scope';
+    | 'receipt-path-out-of-scope'
+    | 'doc-frontmatter-invalid';
   count: number;
   reason: string;
   path: string | null;
@@ -197,6 +199,9 @@ export interface ReceiptStatus {
   lastVerified: Fact<string>;
   path: string;
   sha256: string;
+  /** Resolved commit and blob of this version's own verified_against binding (null = unresolvable). */
+  verifiedCommit: string | null;
+  verifiedBlob: string | null;
   worktreeIds: string[];
   conflictWith: string[];
   evidenceIds: string[];
@@ -210,6 +215,32 @@ export interface DecisionStatus {
   eventTime: Fact<string>;
   path: string;
   sha256: string;
+  /** Version binding of the verdict receipt itself (its verified_against, not the reviewed doc's). */
+  verifiedCommit: string | null;
+  verifiedBlob: string | null;
+  evidenceIds: string[];
+}
+
+/**
+ * One projected document version (PF-OBS-01 §二 documents[]). Versions of the same logical path
+ * coexist as separate entries: an older verdict stays bound to the version it verified (red line 4).
+ */
+export interface DocumentEntry {
+  docId: string;
+  category: 'plans' | 'tasks' | 'review' | 'evidence' | 'architecture';
+  title: string | null;
+  relPath: string;
+  taskId: string | null;
+  batchId: string | null;
+  originalStatus: string | null;
+  lastVerified: Fact<string>;
+  verifiedAgainst: Fact<string>;
+  docCommit: string | null;
+  docBlob: string | null;
+  targetHead: string | null;
+  freshness: Fact<'current' | 'expired' | 'unknown'>;
+  reason: string | null;
+  locator: string | null;
   evidenceIds: string[];
 }
 
@@ -226,6 +257,8 @@ export interface ProjectStatus {
   blockers: Fact<BlockerEntry[]>;
   latestReceipts: Fact<ReceiptStatus[]>;
   latestDecisions: Fact<DecisionStatus[]>;
+  /** All allowlisted document versions (sorted by category, relPath, docId); never empty-claimed on partial scans. */
+  documents: DocumentEntry[];
   evidenceIds: string[];
 }
 
@@ -271,6 +304,51 @@ export interface WorktreeInput {
   gitError: string | null;
 }
 
+/** A document read (or listed) by the command layer from the allowlisted doc directories. */
+export interface DocScanEntry {
+  category: 'plans' | 'review' | 'evidence' | 'architecture';
+  /** Project-relative posix path. */
+  relPath: string;
+  /** null when content was not opened (oversized, unreadable, or evidence summary-only). */
+  text: string | null;
+  /** Content hash when text was read; null otherwise. */
+  sha256: string | null;
+  worktreeIds: string[];
+  /** Why the content was not opened; lands in the freshness reason. */
+  notRead: string | null;
+}
+
+/**
+ * Read-only git facts for one (worktree, path) pair, collected by the command layer.
+ * They feed `decideDocumentFreshness` only; the command never interprets them.
+ */
+export interface DocGitFacts {
+  /** Full commit id of the evaluated HEAD for this worktree. */
+  targetHead: string | null;
+  /** Last commit that touched the path (null = untracked/unreachable). */
+  docCommit: string | null;
+  /** Blob object id of the path at docCommit/HEAD (null = untracked). */
+  docBlob: string | null;
+  /** The working copy differs from the committed version (tracked modification). */
+  dirty: boolean;
+  /** The path has no committed version at target HEAD (new file). */
+  untracked: boolean;
+  /** The verified_against token resolved to a full commit id (null = unresolved or not probed). */
+  verifiedCommit: string | null;
+  /** Blob object id of the path at verifiedCommit (null = the path is absent there). */
+  blobAtVerified: string | null;
+  /** verifiedCommit is targetHead or its ancestor; null = probe unavailable. */
+  ancestorOfTarget: boolean | null;
+  /** All declared applicability files have identical blobs at verifiedCommit and targetHead. */
+  scopeUnchanged: boolean | null;
+  /** The document itself exists at verifiedCommit (for self-scoped documents). */
+  existsAtVerified: boolean | null;
+  /** The repository is a shallow clone. */
+  shallow: boolean;
+  /** false when git was unreachable or the probes failed. */
+  available: boolean;
+}
+
 export interface ProjectInput {
   projectId: string;
   /** Directory name fallback; the config `project` value wins when readable. */
@@ -293,6 +371,10 @@ export interface ProjectInput {
   oversizedFiles: Array<{ relPath: string; worktreeId: string }>;
   /** Task/receipt/ledger sets were fully enumerated (no cap and no unreadable dir). */
   dirsComplete: boolean;
+  /** Allowlisted plan/review/architecture/evidence documents (command layer read; evidence stays metadata-only). */
+  docs: DocScanEntry[];
+  /** Read-only git facts per `worktreeId\0relPath`; absence means the version was not probed. */
+  gitFacts: Record<string, DocGitFacts>;
 }
 
 export interface ScanInput {
@@ -420,8 +502,195 @@ export function extractOutcome(
 }
 
 // ---------------------------------------------------------------------------
-// Projection internals
+// Document metadata extraction (shared: the command layer uses it to pick git
+// probes, the projection uses it to build documents[] — one source, no drift)
 // ---------------------------------------------------------------------------
+
+const SUPERSEDE_STATUSES = new Set(['SUPERSEDED', 'REVOKED']);
+
+export interface DocProbe {
+  /** Raw front matter `verified_against` (markdown) or `repo.head` (task package JSON). */
+  verifiedAgainst: string | null;
+  /** Declared applicability scope; excludes the document's own path. */
+  scopePaths: string[];
+  superseded: boolean;
+  /** Structured metadata exists (front matter parsed or JSON parsed). */
+  hasMeta: boolean;
+  /** Metadata was expected but failed to parse (unclosed front matter / invalid JSON). */
+  metaFailed: boolean;
+  title: string | null;
+  status: string | null;
+  lastVerified: string | null;
+}
+
+function safeScopePath(raw: string): string | null {
+  const p = raw.trim().replace(/\\/g, '/');
+  if (p === '' || p.startsWith('/') || p.includes('://')) return null;
+  if (p.split('/').some((seg) => seg === '..')) return null;
+  if (/[\u0000\n]/.test(p)) return null;
+  return p;
+}
+
+function isSupersedeStatus(status: string | null): boolean {
+  return status !== null && SUPERSEDE_STATUSES.has(status.trim().toUpperCase());
+}
+
+/**
+ * Extract the verification binding and declared scope of one document version.
+ * `text === null` (never opened) yields an empty probe; the freshness rule turns that into unknown.
+ */
+export function documentProbe(relPath: string, text: string | null): DocProbe {
+  const base: DocProbe = {
+    verifiedAgainst: null, scopePaths: [], superseded: false,
+    hasMeta: false, metaFailed: false, title: null, status: null, lastVerified: null,
+  };
+  if (text === null) return base;
+  if (relPath.endsWith('.json')) {
+    let raw: Record<string, unknown>;
+    try {
+      raw = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      base.metaFailed = true;
+      return base;
+    }
+    if (raw === null || typeof raw !== 'object') {
+      base.metaFailed = true;
+      return base;
+    }
+    base.hasMeta = true;
+    if (typeof raw.title === 'string' && raw.title.trim() !== '') base.title = raw.title.trim();
+    if (typeof raw.status === 'string' && raw.status.trim() !== '') base.status = raw.status.trim();
+    const repo = raw.repo;
+    if (repo !== null && typeof repo === 'object') {
+      const head = (repo as Record<string, unknown>).head;
+      if (typeof head === 'string' && head.trim() !== '') base.verifiedAgainst = head.trim();
+    }
+    if (Array.isArray(raw.allowed_paths)) {
+      for (const ap of raw.allowed_paths) {
+        if (typeof ap !== 'string') continue;
+        const p = safeScopePath(ap);
+        if (p !== null && p !== relPath && !base.scopePaths.includes(p)) base.scopePaths.push(p);
+      }
+    }
+    base.superseded = isSupersedeStatus(base.status);
+    return base;
+  }
+  try {
+    const receipt = parseReceipt(text);
+    base.hasMeta = true;
+    const f = receipt.frontMatter;
+    if (f.title !== undefined && f.title.trim() !== '') base.title = f.title.trim();
+    if (f.status !== undefined && f.status.trim() !== '') base.status = f.status.trim();
+    if (f.last_verified !== undefined && f.last_verified.trim() !== '') base.lastVerified = f.last_verified.trim();
+    if (f.verified_against !== undefined && f.verified_against.trim() !== '') base.verifiedAgainst = f.verified_against.trim();
+    if (isSupersedeStatus(base.status)) base.superseded = true;
+    const sup = ((f.superseded_by ?? '') + (f.replaced_by ?? '')).trim();
+    if (sup !== '') base.superseded = true;
+    if (f.applies_to !== undefined && f.applies_to.trim() !== '') {
+      for (const seg of f.applies_to.split(/[\s,，、]+/)) {
+        const p = safeScopePath(seg);
+        if (p !== null && p !== relPath && !base.scopePaths.includes(p)) base.scopePaths.push(p);
+      }
+    }
+    if (RECEIPT_NAME.test(relPath.split('/').pop() ?? relPath)) {
+      for (const decl of extractChangedPaths(receipt)) {
+        const p = safeScopePath(decl.path);
+        if (p !== null && p !== relPath && !base.scopePaths.includes(p)) base.scopePaths.push(p);
+      }
+    }
+    if (base.title === null) {
+      const m = /^#\s+(.+)$/m.exec(receipt.body);
+      if (m !== null && m[1] !== undefined && m[1].trim() !== '') base.title = m[1].trim();
+    }
+  } catch {
+    base.metaFailed = true;
+  }
+  return base;
+}
+
+// ---------------------------------------------------------------------------
+// Freshness state machine (the only place current/expired/unknown is judged)
+// ---------------------------------------------------------------------------
+
+export type DocFreshness = 'current' | 'expired' | 'unknown';
+
+export interface FreshnessInput {
+  /** Whether the document content was opened (evidence and oversized files are not). */
+  contentRead: boolean;
+  notReadReason: string | null;
+  hasFrontMatter: boolean;
+  superseded: boolean;
+  verifiedDeclared: boolean;
+  /** The document declares an applicability scope (scope paths excluding itself); otherwise self-scoped. */
+  declaredScope: boolean;
+  /** Another version of the same logical path is bound to a current commit (red line 4: not expired). */
+  replacementBinding: boolean;
+  facts: DocGitFacts | null;
+}
+
+export interface FreshnessVerdict {
+  freshness: DocFreshness;
+  reason: string | null;
+}
+
+/**
+ * Three-state freshness (PF-OBS-01 §二/§四 A3). Only explicit supersession or a changed declared
+ * applicability scope without a newer binding produces `expired`; a HEAD advance or a later verdict
+ * commit alone never does. Everything that cannot be proven is `unknown` with a visible reason.
+ */
+export function decideDocumentFreshness(input: FreshnessInput): FreshnessVerdict {
+  if (input.facts === null) {
+    return { freshness: 'unknown', reason: 'no git facts for this version (the worktree was not probed)' };
+  }
+  const f = input.facts;
+  if (!f.available) {
+    return { freshness: 'unknown', reason: 'git object queries failed for the worktree; version position unverifiable' };
+  }
+  if (!input.contentRead) {
+    return { freshness: 'unknown', reason: 'document content not read: ' + (input.notReadReason ?? 'not opened') };
+  }
+  if (!input.hasFrontMatter) {
+    return { freshness: 'unknown', reason: 'no parseable front matter; original status and scope unverifiable' };
+  }
+  if (input.superseded) {
+    return { freshness: 'expired', reason: 'front matter status marks this document superseded/revoked' };
+  }
+  if (f.targetHead === null) {
+    return { freshness: 'unknown', reason: 'target HEAD is not observable for the evaluated worktree' };
+  }
+  if (f.dirty || f.untracked) {
+    return { freshness: 'unknown', reason: 'uncommitted change affects the judgment; the evaluated version is not the committed one' };
+  }
+  if (!input.verifiedDeclared) {
+    return { freshness: 'unknown', reason: 'no verified_against declared; the applicability scope is unknown' };
+  }
+  if (f.verifiedCommit === null) {
+    return {
+      freshness: 'unknown',
+      reason: 'verified_against cannot be resolved to a commit object'
+        + (f.shallow ? ' (repository is a shallow clone; objects may be missing)' : ' (object missing locally or not a commit reference)'),
+    };
+  }
+  if (f.ancestorOfTarget === null) {
+    return { freshness: 'unknown', reason: 'ancestry between the verified commit and target HEAD could not be probed' };
+  }
+  if (!f.ancestorOfTarget) {
+    return { freshness: 'unknown', reason: 'verified commit is not an ancestor of the evaluated HEAD (divergent history)' };
+  }
+  if (!input.declaredScope && f.existsAtVerified === false) {
+    return { freshness: 'unknown', reason: 'document has no committed blob at its own verified commit; self-scope not comparable' };
+  }
+  if (f.scopeUnchanged === null) {
+    return { freshness: 'unknown', reason: 'declared applicability scope could not be compared at the verified commit' };
+  }
+  if (f.scopeUnchanged) {
+    return { freshness: 'current', reason: null };
+  }
+  if (input.replacementBinding) {
+    return { freshness: 'unknown', reason: 'declared scope changed after this version; a newer version of the path carries the current binding' };
+  }
+  return { freshness: 'expired', reason: 'declared applicability files changed after the verified commit without a newer binding' };
+}
 
 interface TaskFacts {
   taskId: string;
@@ -445,6 +714,188 @@ interface ProjectProjection {
   project: ProjectStatus;
   evidence: EvidenceItem[];
   diagnostics: Diagnostic[];
+}
+
+function gitFactKey(worktreeId: string, relPath: string): string {
+  return worktreeId + '\u0000' + relPath;
+}
+
+function categoryForRelPath(relPath: string): DocumentEntry['category'] | null {
+  if (relPath.startsWith('docs/engineering/plans/')) return 'plans';
+  if (relPath.startsWith('docs/engineering/review/')) return 'review';
+  if (relPath.startsWith('docs/engineering/evidence/') && relPath !== 'docs/engineering/evidence/agent-runs.jsonl') return 'evidence';
+  if (relPath.startsWith('docs/architecture/') || relPath.startsWith('docs/design/') || relPath === 'docs/DESIGN.md') return 'architecture';
+  if (relPath.startsWith('docs/engineering/tasks/')) return 'tasks';
+  return null;
+}
+
+const RECEIPT_SECTION_LOCATORS = ['逐条判据', '验证证据', '变更文件'];
+
+function documentLocator(relPath: string, text: string | null): string | null {
+  if (text === null) return relPath;
+  if (RECEIPT_NAME.test(relPath.split('/').pop() ?? relPath)) {
+    try {
+      const receipt = parseReceipt(text);
+      for (const keyword of RECEIPT_SECTION_LOCATORS) {
+        const section = findSection(receipt.sections, keyword);
+        if (section !== undefined) return relPath + '#sec=' + section.title;
+      }
+    } catch {
+      // unparsable metadata: the plain path stays the locator; freshness already says unknown
+    }
+  }
+  return relPath;
+}
+
+interface DocVersion {
+  category: DocumentEntry['category'];
+  relPath: string;
+  sha256: string | null;
+  text: string | null;
+  notRead: string | null;
+  worktreeId: string;
+  probe: DocProbe;
+  facts: DocGitFacts | null;
+}
+
+/**
+ * Build the documents[] projection: one entry per (relPath, content version),
+ * never one overwriting another (red line 4). Deduplicates identical versions
+ * across worktrees exactly like the blob merge above.
+ */
+function buildDocuments(
+  projectId: string,
+  input: ProjectInput,
+  tasks: Map<string, TaskFacts>,
+  evidence: EvidenceBook,
+  pushDiag: (code: Diagnostic['code'], count: number, reason: string, path?: string) => void,
+): DocumentEntry[] {
+  const byKey = new Map<string, DocVersion>();
+  const add = (
+    category: DocumentEntry['category'],
+    relPath: string,
+    contentSha: string | null,
+    text: string | null,
+    notRead: string | null,
+    worktreeId: string,
+  ): void => {
+    const key = relPath + '#' + (contentSha ?? notRead ?? 'n/a');
+    if (byKey.has(key)) return;
+    byKey.set(key, {
+      category,
+      relPath,
+      sha256: contentSha,
+      text,
+      notRead,
+      worktreeId,
+      probe: documentProbe(relPath, text),
+      facts: input.gitFacts[gitFactKey(worktreeId, relPath)] ?? null,
+    });
+  };
+  for (const b of input.taskPackages) add('tasks', b.relPath, b.sha256, b.text, null, b.worktreeIds[0] ?? '');
+  for (const b of input.receipts) add('tasks', b.relPath, b.sha256, b.text, null, b.worktreeIds[0] ?? '');
+  for (const d of input.docs) add(d.category, d.relPath, d.sha256, d.text, d.notRead, d.worktreeIds[0] ?? '');
+  for (const o of input.oversizedFiles) {
+    const cat = categoryForRelPath(o.relPath);
+    if (cat === null) continue;
+    add(cat, o.relPath, null, null, 'file exceeds the read cap', o.worktreeId);
+  }
+  const versions = [...byKey.values()];
+  const taskByPath = new Map<string, { taskId: string; batchId: string | null }>();
+  for (const t of tasks.values()) taskByPath.set(t.relPath, { taskId: t.taskId, batchId: t.batchId });
+  const entries: DocumentEntry[] = [];
+  for (const v of versions) {
+    const name = v.relPath.split('/').pop() ?? v.relPath;
+    let taskId: string | null = null;
+    let batchId: string | null = null;
+    if (v.category === 'tasks') {
+      const hit = taskByPath.get(v.relPath);
+      if (hit !== undefined) {
+        taskId = hit.taskId;
+        batchId = hit.batchId;
+      } else if (name.endsWith('.task.json')) {
+        taskId = name.replace(/\.task\.json$/, '');
+        batchId = tasks.get(taskId)?.batchId ?? null;
+      } else {
+        const m = RECEIPT_NAME.exec(name);
+        if (m !== null && m[1] !== undefined) {
+          taskId = m[1];
+          batchId = tasks.get(taskId)?.batchId ?? null;
+        }
+      }
+    }
+    if (v.text !== null && v.probe.metaFailed && !v.relPath.endsWith('.json')) {
+      pushDiag('doc-frontmatter-invalid', 1, 'document metadata failed to parse; the version projects as unknown', v.relPath);
+    }
+    const docId = 'doc-' + sha256(v.relPath + '#' + (v.sha256 ?? v.notRead ?? 'n/a')).slice(0, 10);
+    const kind: EvidenceItem['kind'] = v.category === 'tasks'
+      ? (RECEIPT_NAME.test(name) ? 'receipt' : 'task-package')
+      : 'document';
+    const locator = documentLocator(v.relPath, v.text);
+    const evId = evidence.add({
+      id: 'ev-' + projectId + '-' + docId,
+      projectId,
+      worktreeId: v.worktreeId === '' ? null : v.worktreeId,
+      kind,
+      docId,
+      revision: v.sha256,
+      locator,
+      runId: null,
+      attempt: null,
+    });
+    const replacementBinding = versions.some(
+      (o) => o !== v
+        && o.relPath === v.relPath
+        && o.sha256 !== v.sha256
+        && o.facts !== null
+        && o.facts.available
+        && o.facts.verifiedCommit !== null
+        && o.facts.ancestorOfTarget === true
+        && o.facts.scopeUnchanged === true,
+    );
+    const verdict = decideDocumentFreshness({
+      contentRead: v.text !== null,
+      notReadReason: v.notRead,
+      hasFrontMatter: v.probe.hasMeta,
+      superseded: v.probe.superseded,
+      verifiedDeclared: v.probe.verifiedAgainst !== null,
+      declaredScope: v.probe.scopePaths.length > 0,
+      replacementBinding,
+      facts: v.facts,
+    });
+    const freshness: Fact<'current' | 'expired' | 'unknown'> = {
+      value: verdict.freshness,
+      state: 'known',
+      reason: verdict.freshness === 'current' ? null : verdict.reason,
+      evidenceIds: [evId],
+    };
+    entries.push({
+      docId,
+      category: v.category,
+      title: v.probe.title,
+      relPath: v.relPath,
+      taskId,
+      batchId,
+      originalStatus: v.probe.status,
+      lastVerified: v.probe.lastVerified !== null
+        ? factKnown(v.probe.lastVerified, [evId])
+        : factUnknown<string>('no last_verified in the document metadata', [evId]),
+      verifiedAgainst: v.probe.verifiedAgainst !== null
+        ? factKnown(v.probe.verifiedAgainst, [evId])
+        : factUnknown<string>('no verified_against in the document metadata', [evId]),
+      docCommit: v.facts?.docCommit ?? null,
+      docBlob: v.facts?.docBlob ?? null,
+      targetHead: v.facts?.targetHead ?? null,
+      freshness,
+      reason: verdict.reason,
+      locator,
+      evidenceIds: [evId],
+    });
+  }
+  entries.sort(
+    (a, b) => compareStr(a.category, b.category) || compareStr(a.relPath, b.relPath) || compareStr(a.docId, b.docId),
+  );
+  return entries;
 }
 
 function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): ProjectProjection {
@@ -915,6 +1366,9 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
         ? factKnown(batches, batches.flatMap((b) => b.evidenceIds))
         : factPartial(batches, coverageReason, []);
 
+  // -- documents[] -----------------------------------------------------------
+  const documents = buildDocuments(projectId, input, tasks, evidence, pushDiag);
+
   // -- latest receipts / decisions ---------------------------------------------
   const receiptEntries: ReceiptStatus[] = [];
   const decisionEntries: DecisionStatus[] = [];
@@ -932,6 +1386,8 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
     const primary = distinct.get(shas[0] ?? '')?.[0];
     if (primary === undefined) continue;
     const conflictWith = shas.slice(1).map((s) => shortSha(s));
+    const primaryGit =
+      input.gitFacts[gitFactKey(primary.blob.worktreeIds[0] ?? '', primary.blob.relPath)] ?? null;
     const statusRaw = primary.receipt.frontMatter.status;
     const vaRaw = primary.receipt.frontMatter.verified_against;
     const lvRaw = primary.receipt.frontMatter.last_verified;
@@ -950,6 +1406,8 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
         typeof lvRaw === 'string' && lvRaw.trim() !== '' ? factKnown(lvRaw.trim(), [primary.evidenceId]) : factUnknown<string>('receipt front matter has no last_verified', [primary.evidenceId]),
       path: primary.blob.relPath,
       sha256: primary.blob.sha256,
+      verifiedCommit: primaryGit?.verifiedCommit ?? null,
+      verifiedBlob: primaryGit?.blobAtVerified ?? null,
       worktreeIds: [...new Set(list.flatMap((r) => r.blob.worktreeIds))].sort(),
       conflictWith,
       evidenceIds: list.map((r) => r.evidenceId),
@@ -971,6 +1429,8 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
           typeof lvRaw === 'string' && isIsoTime(lvRaw) ? factKnown(lvRaw.trim(), [primary.evidenceId]) : factUnknown<string>('no parseable last_verified; event time unknown', [primary.evidenceId]),
         path: outcomeHit !== null ? primary.blob.relPath + ':' + outcomeHit.line : primary.blob.relPath,
         sha256: primary.blob.sha256,
+        verifiedCommit: primaryGit?.verifiedCommit ?? null,
+        verifiedBlob: primaryGit?.blobAtVerified ?? null,
         evidenceIds: [primary.evidenceId],
       });
     }
@@ -1114,6 +1574,7 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
     blockers: blockersFact,
     latestReceipts: latestReceiptsFact,
     latestDecisions: latestDecisionsFact,
+    documents,
     evidenceIds: configEvidenceId === null ? [] : [configEvidenceId],
   };
   return { project, evidence: [...evidence.items.values()], diagnostics };
@@ -1250,6 +1711,15 @@ export function renderProjectStatusText(envelope: ProjectStatusEnvelope): string
     lines.push('  receipts: ' + factText({ ...project.latestReceipts, value: receipts.length === 0 && project.latestReceipts.state !== 'known' ? null : receipts.map((r) => r.taskId + '=' + r.status.value + '@' + (r.verifiedAgainst.value !== null ? shortSha(r.verifiedAgainst.value) : '?')) } as unknown as Fact<string[] | null>));
     const decisions = project.latestDecisions.value ?? [];
     lines.push('  decisions: ' + factText({ ...project.latestDecisions, value: decisions.length === 0 && project.latestDecisions.state !== 'known' ? null : decisions.map((d) => d.taskId + '->' + d.outcome.value + '@' + (d.verifiedAgainst.value !== null ? shortSha(d.verifiedAgainst.value) : '?')) } as unknown as Fact<string[] | null>));
+    let cur = 0;
+    let exp = 0;
+    let unk = 0;
+    for (const d of project.documents) {
+      if (d.freshness.value === 'current') cur += 1;
+      else if (d.freshness.value === 'expired') exp += 1;
+      else unk += 1;
+    }
+    lines.push('  documents: ' + project.documents.length + ' (current ' + cur + ' / expired ' + exp + ' / unknown ' + unk + ')');
   }
   if (envelope.diagnostics.length > 0) {
     lines.push('diagnostics: ' + envelope.diagnostics.length);
