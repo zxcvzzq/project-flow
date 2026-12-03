@@ -498,7 +498,7 @@
         "codex-sol",
         "mimo-flash"
       ],
-      "note": "按用户 2026-12-03 指示：Copilot/Qoder 额度耗尽，移出默认池；CodeBuddy、Claude Code qwen3.8、Grok、DSH、Codex Sol、MiMo 依次。"
+      "note": "按用户 2026-12-03 指示：Copilot/Qoder 额度耗尽，移出默认池；默认加权依次 CodeBuddy、Claude Code qwen3.8、Grok、DSH DeepSeek、Codex Sol、MiMo。gpt-6.2-sol/high（codex-sol）与 deepseek-v4-flash（dsh-deepseek）是正式实施选项，L2+ 可用 builder-strong 显式首发。"
     },
     "auditor": {
       "prefer": [
@@ -556,6 +556,16 @@
         "grok-47-ro"
       ],
       "note": "高保证独立审计：优先 Qwen4-Max；Grok 4.7 read-only 沙箱为备选。"
+    },
+    "builder-strong": {
+      "prefer": [
+        "codex-sol",
+        "dsh-deepseek",
+        "grok-build-fast",
+        "cc-qwen38-flash",
+        "codebuddy-hy4"
+      ],
+      "note": "L2+ 或用户点名时的高保证实施池：Codex Sol high 首选，DSH DeepSeek Flash 次选；不替换默认加权池，需显式 --profile builder-strong。"
     }
   },
   "roles": {
