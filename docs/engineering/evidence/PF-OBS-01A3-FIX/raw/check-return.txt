@@ -1,0 +1,9 @@
+$ node src/cli.ts check-return --task=docs/engineering/tasks/PF-OBS-01A3-FIX.task.json --receipt=docs/engineering/tasks/交付-PF-OBS-01A3-FIX.md --base=f59aa1b --json
+exit=0
+--- stdout:
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}
+--- stderr:
+Warning: task package has no doc_impact (update/note both missing); cannot verify that documents declared for update appear in the receipt ## 变更文件 (DOC-01 skipped). Not blocking: findings/summary and the exit code are unchanged.
+
+## 首跑（F5.md/raw 尚未落盘时，声明未变更仅警告）
+exit=0  {"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":2},"findings":[CR-12 warning x2: F5.md、check-return.txt 声明但未变更]}

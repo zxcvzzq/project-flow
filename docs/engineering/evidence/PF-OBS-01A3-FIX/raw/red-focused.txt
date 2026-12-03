@@ -1,0 +1,83 @@
+✔ O1: --json envelope carries schema, asOf, snapshotId, projects, evidence, diagnostics, nextCursor (190.642292ms)
+✔ O1: human mode prints a readable summary with facts, not raw JSON (150.719ms)
+✔ O1: invalid queries exit 2 with the error envelope and no stack trace (7587.16775ms)
+✔ O1: a file passed as --root is rejected (directory required) (151.586833ms)
+✔ O2: two same-named projects stay separate with distinct ids (168.041ms)
+✔ O2: a bad .flow.json is isolated as diagnostics; other projects still report (161.635291ms)
+✔ O2: multi-worktree repo projects one project with two worktrees and deduped runs (377.795125ms)
+✔ O2: a broken JSONL line is counted, valid records still project, exit stays 0 (158.01525ms)
+✔ O2: an out-of-bounds symlink is skipped, never followed; the outside project stays unseen (162.276417ms)
+✔ O2: a symlinked .flow.json is not followed (would let the root escape) (157.789583ms)
+✔ O2: more projects than the cap report scan-project-cap with scan.truncated (never silent) (365.898334ms)
+✔ O2: unreadable directories degrade to diagnostics; readable projects still report (153.856083ms)
+✔ O2: running project-status leaves the workspace byte-identical and git status unchanged (378.212875ms)
+✔ O2: forbidden read targets (.env/.local/credentials) are never opened: zero mentions, zero side effects (170.044708ms)
+✔ O3: parallel batches, two attempts, exit-0-without-receipt and legacy lines project as facts (163.997584ms)
+✔ O5 M2: verified at HEAD is current; HEAD advancing with only a verdict commit stays current, never expired (568.256542ms)
+✔ O5 M2: changed declared scope without a newer binding is expired; a superseded status is expired at any position (471.388459ms)
+✔ O5 M2: missing front matter, unresolvable SHA, missing scope and dirty files all land in unknown with a reason (367.160541ms)
+✖ FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite core.quotepath quoting (764.803625ms)
+✖ FIX F2: -z rename takes the target path; " -> " inside a name and status-prefix-like names are not misparsed (483.088916ms)
+✔ O5 M3: same logical path in two worktrees keeps both versions, each bound to its own commit/blob; no silent overwrite (606.729125ms)
+✔ O5 M3: receipt and verdict locators point at the right section and verdict line; latest bindings carry commit/blob (432.398875ms)
+✔ O5 M4: the documents scan stays read-only and allowlist-bound around new doc directories (718.201084ms)
+✔ O5 M1: bad front matter or oversized docs degrade to diagnostics; other projects and docs still project (321.832792ms)
+✔ O4: CLI over the golden fixture matches the committed golden envelope (facts, not timings) (172.503542ms)
+✔ O4: two consecutive runs over identical content share one snapshotId (asOf excluded) (472.389208ms)
+✔ O4: --limit/--cursor paginate projects; a stale-snapshot cursor fails whole with exit 2 (577.704875ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 25
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16555.0465
+
+✖ failing tests:
+
+test at tests/project-status.test.ts:681:1
+✖ FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite core.quotepath quoting (764.803625ms)
+  AssertionError [ERR_ASSERTION]: non-ASCII tracked-dirty receipt must be unknown, never current
+  + actual - expected
+  
+  + 'current'
+  - 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3/tests/project-status.test.ts:713:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'current',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status.test.ts:723:1
+✖ FIX F2: -z rename takes the target path; " -> " inside a name and status-prefix-like names are not misparsed (483.088916ms)
+  AssertionError [ERR_ASSERTION]: rename target path is dirty -> unknown
+  + actual - expected
+  
+  + 'current'
+  - 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3/tests/project-status.test.ts:750:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'current',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
