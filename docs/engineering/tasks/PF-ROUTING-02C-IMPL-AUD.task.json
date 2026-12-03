@@ -1,0 +1,170 @@
+{
+  "id": "PF-ROUTING-02C-IMPL-AUD",
+  "title": "冻结策略 v1 纯评分器 · 独立审计",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-routing-02c-impl-aud",
+    "head": "332b2d2"
+  },
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-ROUTING-02C-IMPL"
+  ],
+  "dispatch_profile": "auditor-strong",
+  "objective": "独立复验 PF-ROUTING-02C-IMPL 的冻结 D1/D2，先独立重算 02C0 政策公式与金本，再逐字段比对实现输出；给出分级发现与裁决建议。",
+  "non_goals": [
+    "不接入真实事件、不改评分策略、不实现自适应路由或 CLI。"
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-ROUTING-02C-IMPL-AUD.md",
+    "docs/engineering/evidence/PF-ROUTING-02C-IMPL-AUD/**",
+    "docs/engineering/experience/GEN-PF-ROUTING-02C-IMPL-AUD.md"
+  ],
+  "forbidden_paths": [
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    ".env*",
+    ".local/**",
+    "gate.json",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "src/**",
+    "tests/**",
+    "plugin/**",
+    "skills/**"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/56-PF下一阶段并行施工计划.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02C0/policy.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02C0/cases.json"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02C0/expected.json"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-ROUTING-02C-IMPL.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02C-IMPL.md"
+    },
+    {
+      "path": "src/core/routing-policy-v1.ts"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "独立重算 02C0 冻结金本：29 查询/39 候选行/每候选字段与 29 项注记，0 失配；不得先读实现输出再拟合。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-IMPL-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "公式锚点与权重独立手算：accepted +7、changes-requested +2 基分、分差 4 时 64.17%（43/120+77/120）、0.85/0.15 与固定 profile 保序。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-IMPL-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "窗口/身份/隔离/归因：30 天闭区间 ±1ms、最近五任务、别名同三元组合并、四重隔离、quota/auth 中立、截断去重；M3/M4 场景逐项复现。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-IMPL-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "先红后绿与真实缺陷：在 setup 3041457 上同一测试红、D1 绿；独立验证负零与 1-ulp 结合律修复；另造反例留原始输出。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-IMPL-AUD/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "交付链：D1 仅评分器与测试、D2 仅证据/回执/GEN；在 D2 快照复跑 check-return、定向与 695/695；对照 allowed/forbidden、契约 blob；给出 P0–P3 与建议。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-IMPL-AUD/C5.md"
+    }
+  ],
+  "red_lines": [
+    "依赖 PF-ROUTING-02C-IMPL。使用冻结输入，不接真实事件。",
+    "lead 从 D2 332b2d2 建独立树，绑定 D1 aded4d2/builder setup 3041457 与本包 head=D2，重新生成 brief 后提交 AUD setup；原始审计证据由 lead 原样封包。",
+    "审计使用 auditor-strong，首选 cc-qwen4-max-ro，替补 grok-47-ro；实际模型与会话须与 builder 不同。",
+    "禁止访问 8787/8812、云端、生产、供应商或真实凭据；不 push，不改台账/冻结契约。",
+    "回滚点：停新审计，保留已封存证据，退回主树。",
+    "问题只记「需要决定」的 needs/blocking/question/options/recommendation/consequence，由 lead 原样上升。"
+  ],
+  "estimate": {
+    "minutes": 30,
+    "extensionMinutes": 10,
+    "confidence": "medium",
+    "basis": "独立重算金本+公式锚点+负例+交付链复跑。",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude-ro",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-ROUTING-02C-IMPL-AUD.md"
+    ],
+    "note": "独立审计结论由 lead 封包。"
+  },
+  "experience": {
+    "note": "按 auditor/复核三源检索；见候选及排除记录。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "kit/06-通用经验；复核",
+        "rule": "独立重开输入，不依赖成功摘要。",
+        "why": "固定版本独立复算。",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入和版本",
+      "预期",
+      "实际",
+      "命令/退出码",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现",
+      "独立反例",
+      "发现分级与建议"
+    ]
+  }
+}
