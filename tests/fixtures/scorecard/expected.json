@@ -1,7 +1,7 @@
 {
   "schema": "scorecard.v1",
   "asOf": "2026-12-04T00:00:00Z",
-  "snapshotId": "f08e6b198f6c58ec",
+  "snapshotId": "e07ac72b6dfc16cd",
   "projects": [
     {
       "projectId": "proj-demo-alpha",
@@ -35,6 +35,10 @@
           "observedServedModels": [],
           "nObservedTasks": 4,
           "nObservedAttempts": 5,
+          "window": {
+            "from": "2026-11-04T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z"
+          },
           "sampleInsufficient": true,
           "rankingEligible": false,
           "metrics": [
@@ -72,6 +76,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-finding-F-RA1",
                 "E-finding-F-RA6",
@@ -117,6 +122,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-finding-F-RA2",
                 "E-finding-F-RA3",
@@ -166,6 +172,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-finding-F-RA4",
                 "E-finding-F-RA6",
@@ -189,6 +196,7 @@
               "nEligible": 4,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-a-ta1",
                 "E-run-r-a-ta2a1",
@@ -216,6 +224,7 @@
               "nEligible": 4,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-adj-ADJ-TA1-1",
                 "E-adj-ADJ-TA2-1",
@@ -242,6 +251,7 @@
               "nEligible": 5,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-a-ta1",
                 "E-run-r-a-ta2a1",
@@ -264,6 +274,7 @@
               "nEligible": 4,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-rw-RW-TA4-1"
               ],
@@ -284,6 +295,7 @@
               "nEligible": 5,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-a-ta1",
                 "E-run-r-a-ta2a1",
@@ -306,6 +318,7 @@
               "nEligible": 4,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-miss-MF-1"
               ],
@@ -317,9 +330,193 @@
           ],
           "cost": [],
           "coverage": {
-            "usageSamples": 0,
-            "pricedSamples": 0,
-            "costCurrencies": []
+            "tasksObserved": 4,
+            "attemptsObserved": 5,
+            "adjudicated": 4,
+            "priced": 0,
+            "pricedCurrencyCounts": {},
+            "ledgerInvalid": 0,
+            "windowsChecked": true
+          }
+        },
+        {
+          "cardId": "MC-B3",
+          "identity": {
+            "role": "builder",
+            "agent": "claude",
+            "requestedModel": "auto",
+            "effort": "high"
+          },
+          "observedServedModels": [
+            "synth-b"
+          ],
+          "nObservedTasks": 1,
+          "nObservedAttempts": 1,
+          "window": {
+            "from": "2026-11-04T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z"
+          },
+          "sampleInsufficient": true,
+          "rankingEligible": false,
+          "metrics": [
+            {
+              "metricId": "confirmed_findings_p0",
+              "unit": "count",
+              "value": 0,
+              "state": "known",
+              "reason": "counted after full enumeration and dedup by (againstCommit, rootCauseId, criterionId)",
+              "numerator": null,
+              "denominator": null,
+              "nKnown": 1,
+              "nEligible": 1,
+              "nUnknown": 0,
+              "excludedByReason": [],
+              "unknownSampleRefs": [],
+              "evidenceIds": [],
+              "sampleRefs": [],
+              "rankingEligible": false
+            },
+            {
+              "metricId": "confirmed_findings_p1",
+              "unit": "count",
+              "value": 0,
+              "state": "known",
+              "reason": "counted after full enumeration and dedup by (againstCommit, rootCauseId, criterionId)",
+              "numerator": null,
+              "denominator": null,
+              "nKnown": 1,
+              "nEligible": 1,
+              "nUnknown": 0,
+              "excludedByReason": [],
+              "unknownSampleRefs": [],
+              "evidenceIds": [],
+              "sampleRefs": [],
+              "rankingEligible": false
+            },
+            {
+              "metricId": "confirmed_findings_p2",
+              "unit": "count",
+              "value": 0,
+              "state": "known",
+              "reason": "counted after full enumeration and dedup by (againstCommit, rootCauseId, criterionId)",
+              "numerator": null,
+              "denominator": null,
+              "nKnown": 1,
+              "nEligible": 1,
+              "nUnknown": 0,
+              "excludedByReason": [],
+              "unknownSampleRefs": [],
+              "evidenceIds": [],
+              "sampleRefs": [],
+              "rankingEligible": false
+            },
+            {
+              "metricId": "delivery_rate",
+              "unit": "ratio",
+              "value": 1,
+              "state": "known",
+              "reason": null,
+              "numerator": 1,
+              "denominator": 1,
+              "nKnown": 1,
+              "nEligible": 1,
+              "nUnknown": 0,
+              "excludedByReason": [],
+              "unknownSampleRefs": [],
+              "evidenceIds": [
+                "E-run-r-d01"
+              ],
+              "sampleRefs": [
+                "T-D01"
+              ],
+              "rankingEligible": false
+            },
+            {
+              "metricId": "first_pass_rate",
+              "unit": "ratio",
+              "value": 1,
+              "state": "known",
+              "reason": null,
+              "numerator": 1,
+              "denominator": 1,
+              "nKnown": 1,
+              "nEligible": 1,
+              "nUnknown": 0,
+              "excludedByReason": [],
+              "unknownSampleRefs": [],
+              "evidenceIds": [
+                "E-adj-ADJ-D01-1"
+              ],
+              "sampleRefs": [
+                "T-D01"
+              ],
+              "rankingEligible": false
+            },
+            {
+              "metricId": "quota_rate",
+              "unit": "ratio",
+              "value": 0,
+              "state": "known",
+              "reason": null,
+              "numerator": 0,
+              "denominator": 1,
+              "nKnown": 1,
+              "nEligible": 1,
+              "nUnknown": 0,
+              "excludedByReason": [],
+              "unknownSampleRefs": [],
+              "evidenceIds": [
+                "E-run-r-d01"
+              ],
+              "sampleRefs": [],
+              "rankingEligible": false
+            },
+            {
+              "metricId": "rework_rounds",
+              "unit": "count",
+              "value": 0,
+              "state": "known",
+              "reason": "audit_sendback rounds after full enumeration; excluded kinds do not count as rework",
+              "numerator": null,
+              "denominator": null,
+              "nKnown": 0,
+              "nEligible": 1,
+              "nUnknown": 0,
+              "excludedByReason": [],
+              "unknownSampleRefs": [],
+              "evidenceIds": [],
+              "sampleRefs": [],
+              "rankingEligible": false
+            },
+            {
+              "metricId": "timeout_rate",
+              "unit": "ratio",
+              "value": 0,
+              "state": "known",
+              "reason": null,
+              "numerator": 0,
+              "denominator": 1,
+              "nKnown": 1,
+              "nEligible": 1,
+              "nUnknown": 0,
+              "excludedByReason": [],
+              "unknownSampleRefs": [],
+              "evidenceIds": [
+                "E-run-r-d01"
+              ],
+              "sampleRefs": [],
+              "rankingEligible": false
+            }
+          ],
+          "cost": [],
+          "coverage": {
+            "tasksObserved": 1,
+            "attemptsObserved": 1,
+            "adjudicated": 1,
+            "priced": 0,
+            "pricedCurrencyCounts": {},
+            "ledgerInvalid": 0,
+            "windowsChecked": true
           }
         },
         {
@@ -333,6 +530,10 @@
           "observedServedModels": [],
           "nObservedTasks": 13,
           "nObservedAttempts": 15,
+          "window": {
+            "from": "2026-11-04T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z"
+          },
           "sampleInsufficient": false,
           "rankingEligible": true,
           "metrics": [
@@ -370,6 +571,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-finding-F-P0A",
                 "E-finding-F-P2B",
@@ -415,6 +617,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-finding-F-P1A",
                 "E-finding-F-P1B",
@@ -462,6 +665,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-finding-F-P2A",
                 "E-finding-F-P2B",
@@ -491,14 +695,11 @@
                   "sampleRefs": [
                     "T-B10"
                   ]
-                },
-                {
-                  "reason": "running",
-                  "count": 1,
-                  "sampleRefs": [
-                    "T-B09"
-                  ]
                 }
+              ],
+              "unknownSampleRefs": [
+                "T-B09",
+                "T-B11"
               ],
               "evidenceIds": [
                 "E-run-r-b01",
@@ -540,7 +741,7 @@
               "denominator": 7,
               "nKnown": 7,
               "nEligible": 7,
-              "nUnknown": 4,
+              "nUnknown": 5,
               "excludedByReason": [
                 {
                   "reason": "reassigned_quota",
@@ -550,19 +751,19 @@
                   ]
                 },
                 {
-                  "reason": "running",
-                  "count": 1,
-                  "sampleRefs": [
-                    "T-B09"
-                  ]
-                },
-                {
                   "reason": "cross_tree_duplicate",
                   "count": 1,
                   "sampleRefs": [
                     "ADJ-B07-1DUP"
                   ]
                 }
+              ],
+              "unknownSampleRefs": [
+                "T-B04",
+                "T-B05",
+                "T-B06",
+                "T-B09",
+                "T-B11"
               ],
               "evidenceIds": [
                 "E-adj-ADJ-B01-1",
@@ -597,6 +798,7 @@
               "nEligible": 15,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-b01",
                 "E-run-r-b02",
@@ -647,6 +849,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-rw-RW-B02-1",
                 "E-rw-RW-B08-RES",
@@ -673,6 +876,7 @@
               "nEligible": 15,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-obs-OBS-TO1",
                 "E-run-r-b01",
@@ -710,6 +914,7 @@
               "nEligible": 1,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-b07"
               ],
@@ -729,13 +934,9 @@
               "nKnown": 1,
               "nEligible": 2,
               "nUnknown": 1,
-              "excludedByReason": [
-                {
-                  "reason": "no_price_credential",
-                  "refs": [
-                    "r-b14"
-                  ]
-                }
+              "excludedByReason": [],
+              "unknownSampleRefs": [
+                "r-b14"
               ],
               "evidenceIds": [
                 "E-run-r-b05",
@@ -748,12 +949,16 @@
             }
           ],
           "coverage": {
-            "usageSamples": 3,
-            "pricedSamples": 2,
-            "costCurrencies": [
-              "CNY",
-              "USD"
-            ]
+            "tasksObserved": 13,
+            "attemptsObserved": 15,
+            "adjudicated": 7,
+            "priced": 2,
+            "pricedCurrencyCounts": {
+              "CNY": 1,
+              "USD": 1
+            },
+            "ledgerInvalid": 0,
+            "windowsChecked": true
           }
         },
         {
@@ -767,6 +972,10 @@
           "observedServedModels": [],
           "nObservedTasks": 9,
           "nObservedAttempts": 9,
+          "window": {
+            "from": "2026-11-04T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z"
+          },
           "sampleInsufficient": true,
           "rankingEligible": false,
           "metrics": [
@@ -782,6 +991,7 @@
               "nEligible": 9,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -798,6 +1008,7 @@
               "nEligible": 9,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-finding-F-C07"
               ],
@@ -818,6 +1029,7 @@
               "nEligible": 9,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -834,6 +1046,7 @@
               "nEligible": 9,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-b10a2",
                 "E-run-r-c01",
@@ -870,6 +1083,9 @@
               "nEligible": 8,
               "nUnknown": 1,
               "excludedByReason": [],
+              "unknownSampleRefs": [
+                "T-C08"
+              ],
               "evidenceIds": [
                 "E-adj-ADJ-B10-1",
                 "E-adj-ADJ-C01-1",
@@ -903,6 +1119,7 @@
               "nEligible": 9,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-b10a2",
                 "E-run-r-c01",
@@ -929,6 +1146,7 @@
               "nEligible": 9,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-rw-RW-C07-1"
               ],
@@ -949,6 +1167,7 @@
               "nEligible": 9,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-b10a2",
                 "E-run-r-c01",
@@ -966,173 +1185,13 @@
           ],
           "cost": [],
           "coverage": {
-            "usageSamples": 0,
-            "pricedSamples": 0,
-            "costCurrencies": []
-          }
-        },
-        {
-          "cardId": "MC-B3",
-          "identity": {
-            "role": "builder",
-            "agent": "claude",
-            "requestedModel": "auto",
-            "effort": "high"
-          },
-          "observedServedModels": [
-            "synth-b"
-          ],
-          "nObservedTasks": 1,
-          "nObservedAttempts": 1,
-          "sampleInsufficient": true,
-          "rankingEligible": false,
-          "metrics": [
-            {
-              "metricId": "confirmed_findings_p0",
-              "unit": "count",
-              "value": 0,
-              "state": "known",
-              "reason": "counted after full enumeration and dedup by (againstCommit, rootCauseId, criterionId)",
-              "numerator": null,
-              "denominator": null,
-              "nKnown": 1,
-              "nEligible": 1,
-              "nUnknown": 0,
-              "excludedByReason": [],
-              "evidenceIds": [],
-              "sampleRefs": [],
-              "rankingEligible": false
-            },
-            {
-              "metricId": "confirmed_findings_p1",
-              "unit": "count",
-              "value": 0,
-              "state": "known",
-              "reason": "counted after full enumeration and dedup by (againstCommit, rootCauseId, criterionId)",
-              "numerator": null,
-              "denominator": null,
-              "nKnown": 1,
-              "nEligible": 1,
-              "nUnknown": 0,
-              "excludedByReason": [],
-              "evidenceIds": [],
-              "sampleRefs": [],
-              "rankingEligible": false
-            },
-            {
-              "metricId": "confirmed_findings_p2",
-              "unit": "count",
-              "value": 0,
-              "state": "known",
-              "reason": "counted after full enumeration and dedup by (againstCommit, rootCauseId, criterionId)",
-              "numerator": null,
-              "denominator": null,
-              "nKnown": 1,
-              "nEligible": 1,
-              "nUnknown": 0,
-              "excludedByReason": [],
-              "evidenceIds": [],
-              "sampleRefs": [],
-              "rankingEligible": false
-            },
-            {
-              "metricId": "delivery_rate",
-              "unit": "ratio",
-              "value": 1,
-              "state": "known",
-              "reason": null,
-              "numerator": 1,
-              "denominator": 1,
-              "nKnown": 1,
-              "nEligible": 1,
-              "nUnknown": 0,
-              "excludedByReason": [],
-              "evidenceIds": [
-                "E-run-r-d01"
-              ],
-              "sampleRefs": [
-                "T-D01"
-              ],
-              "rankingEligible": false
-            },
-            {
-              "metricId": "first_pass_rate",
-              "unit": "ratio",
-              "value": 1,
-              "state": "known",
-              "reason": null,
-              "numerator": 1,
-              "denominator": 1,
-              "nKnown": 1,
-              "nEligible": 1,
-              "nUnknown": 0,
-              "excludedByReason": [],
-              "evidenceIds": [
-                "E-adj-ADJ-D01-1"
-              ],
-              "sampleRefs": [
-                "T-D01"
-              ],
-              "rankingEligible": false
-            },
-            {
-              "metricId": "quota_rate",
-              "unit": "ratio",
-              "value": 0,
-              "state": "known",
-              "reason": null,
-              "numerator": 0,
-              "denominator": 1,
-              "nKnown": 1,
-              "nEligible": 1,
-              "nUnknown": 0,
-              "excludedByReason": [],
-              "evidenceIds": [
-                "E-run-r-d01"
-              ],
-              "sampleRefs": [],
-              "rankingEligible": false
-            },
-            {
-              "metricId": "rework_rounds",
-              "unit": "count",
-              "value": 0,
-              "state": "known",
-              "reason": "audit_sendback rounds after full enumeration; excluded kinds do not count as rework",
-              "numerator": null,
-              "denominator": null,
-              "nKnown": 0,
-              "nEligible": 1,
-              "nUnknown": 0,
-              "excludedByReason": [],
-              "evidenceIds": [],
-              "sampleRefs": [],
-              "rankingEligible": false
-            },
-            {
-              "metricId": "timeout_rate",
-              "unit": "ratio",
-              "value": 0,
-              "state": "known",
-              "reason": null,
-              "numerator": 0,
-              "denominator": 1,
-              "nKnown": 1,
-              "nEligible": 1,
-              "nUnknown": 0,
-              "excludedByReason": [],
-              "evidenceIds": [
-                "E-run-r-d01"
-              ],
-              "sampleRefs": [],
-              "rankingEligible": false
-            }
-          ],
-          "cost": [],
-          "coverage": {
-            "usageSamples": 0,
-            "pricedSamples": 0,
-            "costCurrencies": []
+            "tasksObserved": 9,
+            "attemptsObserved": 9,
+            "adjudicated": 8,
+            "priced": 0,
+            "pricedCurrencyCounts": {},
+            "ledgerInvalid": 0,
+            "windowsChecked": true
           }
         },
         {
@@ -1146,6 +1205,10 @@
           "observedServedModels": [],
           "nObservedTasks": 0,
           "nObservedAttempts": 0,
+          "window": {
+            "from": "2026-11-04T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z"
+          },
           "sampleInsufficient": true,
           "rankingEligible": false,
           "metrics": [
@@ -1161,6 +1224,7 @@
               "nEligible": 0,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1177,6 +1241,7 @@
               "nEligible": 0,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1193,6 +1258,7 @@
               "nEligible": 0,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1209,6 +1275,7 @@
               "nEligible": 0,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1225,6 +1292,7 @@
               "nEligible": 0,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1241,6 +1309,7 @@
               "nEligible": 0,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1257,6 +1326,7 @@
               "nEligible": 0,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1273,6 +1343,7 @@
               "nEligible": 0,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1280,9 +1351,13 @@
           ],
           "cost": [],
           "coverage": {
-            "usageSamples": 0,
-            "pricedSamples": 0,
-            "costCurrencies": []
+            "tasksObserved": 0,
+            "attemptsObserved": 0,
+            "adjudicated": 0,
+            "priced": 0,
+            "pricedCurrencyCounts": {},
+            "ledgerInvalid": 0,
+            "windowsChecked": true
           }
         },
         {
@@ -1296,6 +1371,10 @@
           "observedServedModels": [],
           "nObservedTasks": 5,
           "nObservedAttempts": 5,
+          "window": {
+            "from": "2026-11-04T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z"
+          },
           "sampleInsufficient": true,
           "rankingEligible": false,
           "metrics": [
@@ -1311,6 +1390,7 @@
               "nEligible": 5,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1327,6 +1407,7 @@
               "nEligible": 5,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-finding-F-PL1"
               ],
@@ -1347,6 +1428,7 @@
               "nEligible": 5,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1363,6 +1445,7 @@
               "nEligible": 5,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-p01",
                 "E-run-r-p02",
@@ -1391,6 +1474,9 @@
               "nEligible": 4,
               "nUnknown": 1,
               "excludedByReason": [],
+              "unknownSampleRefs": [
+                "T-P05"
+              ],
               "evidenceIds": [
                 "E-adj-ADJ-P01-1",
                 "E-adj-ADJ-P02-1",
@@ -1417,6 +1503,7 @@
               "nEligible": 5,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-p01",
                 "E-run-r-p02",
@@ -1439,6 +1526,7 @@
               "nEligible": 5,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-rw-RW-P03-1"
               ],
@@ -1459,6 +1547,7 @@
               "nEligible": 5,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-p01",
                 "E-run-r-p02",
@@ -1472,9 +1561,13 @@
           ],
           "cost": [],
           "coverage": {
-            "usageSamples": 0,
-            "pricedSamples": 0,
-            "costCurrencies": []
+            "tasksObserved": 5,
+            "attemptsObserved": 5,
+            "adjudicated": 4,
+            "priced": 0,
+            "pricedCurrencyCounts": {},
+            "ledgerInvalid": 0,
+            "windowsChecked": true
           }
         },
         {
@@ -1488,6 +1581,10 @@
           "observedServedModels": [],
           "nObservedTasks": 2,
           "nObservedAttempts": 2,
+          "window": {
+            "from": "2026-11-04T00:00:00Z",
+            "to": "2026-12-04T00:00:00Z"
+          },
           "sampleInsufficient": true,
           "rankingEligible": false,
           "metrics": [
@@ -1503,6 +1600,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1519,6 +1617,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1535,6 +1634,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-finding-F-R02"
               ],
@@ -1555,6 +1655,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-r01",
                 "E-run-r-r02"
@@ -1577,6 +1678,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-adj-ADJ-R01-1",
                 "E-adj-ADJ-R02-1"
@@ -1599,6 +1701,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-r01",
                 "E-run-r-r02"
@@ -1618,6 +1721,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1634,6 +1738,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-run-r-r01",
                 "E-run-r-r02"
@@ -1653,6 +1758,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -1660,9 +1766,13 @@
           ],
           "cost": [],
           "coverage": {
-            "usageSamples": 0,
-            "pricedSamples": 0,
-            "costCurrencies": []
+            "tasksObserved": 2,
+            "attemptsObserved": 2,
+            "adjudicated": 2,
+            "priced": 0,
+            "pricedCurrencyCounts": {},
+            "ledgerInvalid": 0,
+            "windowsChecked": true
           }
         }
       ],
@@ -1691,6 +1801,14 @@
                     "ADJ-B07-1DUP"
                   ]
                 }
+              ],
+              "unknownSampleRefs": [
+                "T-B04",
+                "T-B05",
+                "T-B06",
+                "T-B09",
+                "T-B11",
+                "T-P05"
               ],
               "evidenceIds": [
                 "E-adj-ADJ-B01-1",
@@ -1743,6 +1861,9 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [
+                "DEC-4"
+              ],
               "evidenceIds": [
                 "E-decision-DEC-1",
                 "E-decision-DEC-2",
@@ -1766,6 +1887,7 @@
               "nEligible": 1,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-decision-DEC-2"
               ],
@@ -1793,6 +1915,9 @@
                     "T-B12"
                   ]
                 }
+              ],
+              "unknownSampleRefs": [
+                "T-B06"
               ],
               "evidenceIds": [
                 "E-budget-T-B01",
@@ -1832,6 +1957,9 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [
+                "T-B06"
+              ],
               "evidenceIds": [
                 "E-budget-T-B01",
                 "E-budget-T-B02",
@@ -1863,6 +1991,7 @@
               "fitId": "FIT-A1",
               "taskId": "T-B05",
               "fit": "fit",
+              "requiresPreDispatchConstraints": true,
               "independentlyReviewed": true,
               "excludedByReason": null,
               "evidenceIds": [
@@ -1873,13 +2002,26 @@
               "fitId": "FIT-A2",
               "taskId": "T-B10",
               "fit": "unknown",
+              "requiresPreDispatchConstraints": false,
               "independentlyReviewed": false,
               "excludedByReason": "self_report_only",
               "evidenceIds": [
                 "E-fit-FIT-A2"
               ]
             }
-          ]
+          ],
+          "coverage": {
+            "tasksObserved": 20,
+            "attemptsObserved": 23,
+            "adjudicated": 14,
+            "priced": 2,
+            "pricedCurrencyCounts": {
+              "CNY": 1,
+              "USD": 1
+            },
+            "ledgerInvalid": 0,
+            "windowsChecked": true
+          }
         },
         {
           "batchId": "OB-2S-BETA",
@@ -1898,6 +2040,9 @@
               "nEligible": 9,
               "nUnknown": 1,
               "excludedByReason": [],
+              "unknownSampleRefs": [
+                "T-C08"
+              ],
               "evidenceIds": [
                 "E-adj-ADJ-B10-1",
                 "E-adj-ADJ-C01-1",
@@ -1927,12 +2072,20 @@
               "numerator": null,
               "denominator": null,
               "nKnown": 1,
-              "nEligible": 2,
-              "nUnknown": 1,
-              "excludedByReason": [],
+              "nEligible": 1,
+              "nUnknown": 0,
+              "excludedByReason": [
+                {
+                  "reason": "still_pending_at_asOf",
+                  "count": 1,
+                  "sampleRefs": [
+                    "DEC-6"
+                  ]
+                }
+              ],
+              "unknownSampleRefs": [],
               "evidenceIds": [
-                "E-decision-DEC-5",
-                "E-decision-DEC-6"
+                "E-decision-DEC-5"
               ],
               "sampleRefs": [
                 "DEC-5"
@@ -1948,10 +2101,15 @@
               "numerator": null,
               "denominator": null,
               "nKnown": 0,
-              "nEligible": 0,
+              "nEligible": 1,
               "nUnknown": 1,
               "excludedByReason": [],
-              "evidenceIds": [],
+              "unknownSampleRefs": [
+                "DEC-6"
+              ],
+              "evidenceIds": [
+                "E-decision-DEC-6"
+              ],
               "sampleRefs": [],
               "rankingEligible": false
             },
@@ -1967,6 +2125,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-budget-T-C07",
                 "E-budget-T-C08"
@@ -1989,6 +2148,7 @@
               "nEligible": 2,
               "nUnknown": 0,
               "excludedByReason": [],
+              "unknownSampleRefs": [],
               "evidenceIds": [
                 "E-budget-T-C07",
                 "E-budget-T-C08"
@@ -2000,19 +2160,35 @@
               "rankingEligible": false
             }
           ],
-          "pendingDecisions": [],
+          "pendingDecisions": [
+            {
+              "decisionId": "DEC-6",
+              "waiting_at_asOf_minutes": 9480,
+              "needs": "lead"
+            }
+          ],
           "modelFitReviews": [
             {
               "fitId": "FIT-B1",
               "taskId": "T-C07",
               "fit": "not_fit",
+              "requiresPreDispatchConstraints": true,
               "independentlyReviewed": true,
               "excludedByReason": null,
               "evidenceIds": [
                 "E-fit-FIT-B1"
               ]
             }
-          ]
+          ],
+          "coverage": {
+            "tasksObserved": 10,
+            "attemptsObserved": 11,
+            "adjudicated": 9,
+            "priced": 0,
+            "pricedCurrencyCounts": {},
+            "ledgerInvalid": 0,
+            "windowsChecked": true
+          }
         },
         {
           "batchId": "OB-2S-GAMMA",
@@ -2041,6 +2217,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -2067,6 +2244,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -2093,6 +2271,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -2119,6 +2298,7 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
@@ -2145,436 +2325,604 @@
                   ]
                 }
               ],
+              "unknownSampleRefs": [],
               "evidenceIds": [],
               "sampleRefs": [],
               "rankingEligible": false
             }
           ],
-          "modelFitReviews": []
+          "pendingDecisions": [
+            {
+              "decisionId": "DEC-7",
+              "waiting_at_asOf_minutes": 8040,
+              "needs": "user"
+            }
+          ],
+          "modelFitReviews": [],
+          "coverage": {
+            "tasksObserved": 3,
+            "attemptsObserved": 3,
+            "adjudicated": 3,
+            "priced": 0,
+            "pricedCurrencyCounts": {},
+            "ledgerInvalid": 0,
+            "windowsChecked": true
+          }
         }
       ],
       "coverage": {
         "tasksObserved": 33,
         "attemptsObserved": 37,
-        "adjudicatedTasksObserved": 26,
+        "adjudicated": 26,
+        "priced": 2,
+        "pricedCurrencyCounts": {
+          "CNY": 1,
+          "USD": 1
+        },
         "ledgerInvalid": 0,
-        "windowChecked": true
+        "windowsChecked": true
       }
     }
   ],
   "evidence": [
     {
       "id": "E-adj-ADJ-B01-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B01-1",
       "docId": "blob-a01"
     },
     {
       "id": "E-adj-ADJ-B02-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B02-1",
       "docId": "blob-a02"
     },
     {
       "id": "E-adj-ADJ-B02-2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B02-2",
       "docId": "blob-a02b"
     },
     {
       "id": "E-adj-ADJ-B03-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B03-1",
       "docId": "blob-a03"
     },
     {
       "id": "E-adj-ADJ-B07-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B07-1",
       "docId": "blob-77aa"
     },
     {
       "id": "E-adj-ADJ-B07-1DUP",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w2",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B07-1DUP",
       "docId": "blob-77aa"
     },
     {
       "id": "E-adj-ADJ-B08-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B08-1",
       "docId": "blob-a08"
     },
     {
       "id": "E-adj-ADJ-B10-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B10-1",
       "docId": "blob-b10"
     },
     {
       "id": "E-adj-ADJ-B12-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B12-1",
       "docId": "blob-a12a"
     },
     {
       "id": "E-adj-ADJ-B12-2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B12-2",
       "docId": "blob-a12b"
     },
     {
       "id": "E-adj-ADJ-B12-3",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B12-3",
       "docId": "blob-a12c"
     },
     {
       "id": "E-adj-ADJ-B14-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-B14-1",
       "docId": "blob-a14"
     },
     {
       "id": "E-adj-ADJ-C01-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-C01-1",
       "docId": "blob-c01"
     },
     {
       "id": "E-adj-ADJ-C02-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-C02-1",
       "docId": "blob-c02"
     },
     {
       "id": "E-adj-ADJ-C03-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-C03-1",
       "docId": "blob-c03"
     },
     {
       "id": "E-adj-ADJ-C04-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-C04-1",
       "docId": "blob-c04"
     },
     {
       "id": "E-adj-ADJ-C05-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-C05-1",
       "docId": "blob-c05"
     },
     {
       "id": "E-adj-ADJ-C06-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-C06-1",
       "docId": "blob-c06"
     },
     {
       "id": "E-adj-ADJ-C07-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-C07-1",
       "docId": "blob-c07"
     },
     {
       "id": "E-adj-ADJ-D01-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-D01-1",
       "docId": "blob-ad01"
     },
     {
       "id": "E-adj-ADJ-P01-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-P01-1",
       "docId": "blob-p01"
     },
     {
       "id": "E-adj-ADJ-P02-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-P02-1",
       "docId": "blob-p02"
     },
     {
       "id": "E-adj-ADJ-P03-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-P03-1",
       "docId": "blob-p03"
     },
     {
       "id": "E-adj-ADJ-P03-2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-P03-2",
       "docId": "blob-p03b"
     },
     {
       "id": "E-adj-ADJ-P04-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-P04-1",
       "docId": "blob-p04"
     },
     {
       "id": "E-adj-ADJ-R01-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-R01-1",
       "docId": "blob-r01"
     },
     {
       "id": "E-adj-ADJ-R02-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-R02-1",
       "docId": "blob-r02"
     },
     {
       "id": "E-adj-ADJ-TA1-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-TA1-1",
       "docId": "blob-ta1"
     },
     {
       "id": "E-adj-ADJ-TA2-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-TA2-1",
       "docId": "blob-ta2"
     },
     {
       "id": "E-adj-ADJ-TA3-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-TA3-1",
       "docId": "blob-ta3"
     },
     {
       "id": "E-adj-ADJ-TA4-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-TA4-1",
       "docId": "blob-ta4"
     },
     {
       "id": "E-adj-ADJ-TA4-2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "adjudication",
       "locator": "events.json#adjudications/ADJ-TA4-2",
       "docId": "blob-ta4b"
     },
     {
       "id": "E-budget-T-B01",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-B01"
     },
     {
       "id": "E-budget-T-B02",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-B02"
     },
     {
       "id": "E-budget-T-B03",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-B03"
     },
     {
       "id": "E-budget-T-B04",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-B04"
     },
     {
       "id": "E-budget-T-B05",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-B05"
     },
     {
       "id": "E-budget-T-B06",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-B06"
     },
     {
       "id": "E-budget-T-B12",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-B12"
     },
     {
       "id": "E-budget-T-B14",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-B14"
     },
     {
       "id": "E-budget-T-C07",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-C07"
     },
     {
       "id": "E-budget-T-C08",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-C08"
     },
     {
       "id": "E-budget-T-D01",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "budget",
       "locator": "events.json#budgets/T-D01"
     },
     {
       "id": "E-decision-DEC-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "decision",
       "locator": "events.json#decisions/DEC-1"
     },
     {
       "id": "E-decision-DEC-2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "decision",
       "locator": "events.json#decisions/DEC-2"
     },
     {
       "id": "E-decision-DEC-3",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "decision",
       "locator": "events.json#decisions/DEC-3"
     },
     {
       "id": "E-decision-DEC-4",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "decision",
       "locator": "events.json#decisions/DEC-4"
     },
     {
       "id": "E-decision-DEC-5",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "decision",
       "locator": "events.json#decisions/DEC-5"
     },
     {
       "id": "E-decision-DEC-6",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "decision",
       "locator": "events.json#decisions/DEC-6"
     },
     {
       "id": "E-decision-DEC-7",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "decision",
       "locator": "events.json#decisions/DEC-7"
     },
     {
       "id": "E-finding-F-C07",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-C07",
       "revision": "dc07000"
     },
     {
       "id": "E-finding-F-P0A",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-P0A",
       "revision": "d100000"
     },
     {
       "id": "E-finding-F-P1A",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-P1A",
       "revision": "d100000"
     },
     {
       "id": "E-finding-F-P1B",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-P1B",
       "revision": "d120000"
     },
     {
       "id": "E-finding-F-P2A",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-P2A",
       "revision": "d120000"
     },
     {
       "id": "E-finding-F-P2B",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-P2B",
       "revision": "d120000"
     },
     {
       "id": "E-finding-F-P2C",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-P2C",
       "revision": "d070000"
     },
     {
       "id": "E-finding-F-P2D",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-P2D",
       "revision": "d050000"
     },
     {
       "id": "E-finding-F-PL1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-PL1",
       "revision": "dp03000"
     },
     {
       "id": "E-finding-F-R02",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-R02",
       "revision": "dr01000"
     },
     {
       "id": "E-finding-F-RA1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-RA1",
       "revision": "d100000"
     },
     {
       "id": "E-finding-F-RA2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-RA2",
       "revision": "d100000"
     },
     {
       "id": "E-finding-F-RA3",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-RA3",
       "revision": "d120000"
     },
     {
       "id": "E-finding-F-RA4",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-RA4",
       "revision": "d120000"
     },
     {
       "id": "E-finding-F-RA5",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-RA5",
       "revision": "dc07000"
     },
     {
       "id": "E-finding-F-RA6",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-RA6",
       "revision": "d120000"
     },
     {
       "id": "E-finding-F-RA7",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-RA7",
       "revision": "d070000"
     },
     {
       "id": "E-finding-F-RA8",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "finding",
       "locator": "events.json#findings/F-RA8",
       "revision": "d050000"
     },
     {
       "id": "E-fit-FIT-A1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "model_fit_review",
       "locator": "events.json#modelFitReviews/FIT-A1"
     },
     {
       "id": "E-fit-FIT-A2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "model_fit_review",
       "locator": "events.json#modelFitReviews/FIT-A2"
     },
     {
       "id": "E-fit-FIT-B1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "model_fit_review",
       "locator": "events.json#modelFitReviews/FIT-B1"
     },
     {
       "id": "E-miss-MF-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "missed_finding",
       "locator": "events.json#missedFindings/MF-1"
     },
     {
       "id": "E-obs-OBS-SRV-D01",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "run_observation",
       "locator": "events.json#runObservations/OBS-SRV-D01",
       "runId": "r-d01",
@@ -2582,6 +2930,8 @@
     },
     {
       "id": "E-obs-OBS-TO1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "run_observation",
       "locator": "events.json#runObservations/OBS-TO1",
       "runId": "r-b11a1",
@@ -2589,6 +2939,8 @@
     },
     {
       "id": "E-run-r-a-ta1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-a-ta1",
       "runId": "r-a-ta1",
@@ -2596,6 +2948,8 @@
     },
     {
       "id": "E-run-r-a-ta2a1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-a-ta2a1",
       "runId": "r-a-ta2a1",
@@ -2603,6 +2957,8 @@
     },
     {
       "id": "E-run-r-a-ta2a2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-a-ta2a2",
       "runId": "r-a-ta2a2",
@@ -2610,6 +2966,8 @@
     },
     {
       "id": "E-run-r-a-ta3",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-a-ta3",
       "runId": "r-a-ta3",
@@ -2617,6 +2975,8 @@
     },
     {
       "id": "E-run-r-a-ta4",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-a-ta4",
       "runId": "r-a-ta4",
@@ -2624,6 +2984,8 @@
     },
     {
       "id": "E-run-r-b00",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b00",
       "runId": "r-b00",
@@ -2631,6 +2993,8 @@
     },
     {
       "id": "E-run-r-b01",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b01",
       "runId": "r-b01",
@@ -2638,6 +3002,8 @@
     },
     {
       "id": "E-run-r-b02",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b02",
       "runId": "r-b02",
@@ -2645,6 +3011,8 @@
     },
     {
       "id": "E-run-r-b03a1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b03a1",
       "runId": "r-b03a1",
@@ -2652,6 +3020,8 @@
     },
     {
       "id": "E-run-r-b03a2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b03a2",
       "runId": "r-b03a2",
@@ -2659,6 +3029,8 @@
     },
     {
       "id": "E-run-r-b04",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b04",
       "runId": "r-b04",
@@ -2666,6 +3038,8 @@
     },
     {
       "id": "E-run-r-b05",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b05",
       "runId": "r-b05",
@@ -2673,6 +3047,8 @@
     },
     {
       "id": "E-run-r-b06",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b06",
       "runId": "r-b06",
@@ -2680,6 +3056,8 @@
     },
     {
       "id": "E-run-r-b07",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b07",
       "runId": "r-b07",
@@ -2687,6 +3065,8 @@
     },
     {
       "id": "E-run-r-b08",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b08",
       "runId": "r-b08",
@@ -2694,6 +3074,8 @@
     },
     {
       "id": "E-run-r-b09",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b09",
       "runId": "r-b09",
@@ -2701,6 +3083,8 @@
     },
     {
       "id": "E-run-r-b10a1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b10a1",
       "runId": "r-b10a1",
@@ -2708,6 +3092,8 @@
     },
     {
       "id": "E-run-r-b10a2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b10a2",
       "runId": "r-b10a2",
@@ -2715,6 +3101,8 @@
     },
     {
       "id": "E-run-r-b11a1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b11a1",
       "runId": "r-b11a1",
@@ -2722,6 +3110,8 @@
     },
     {
       "id": "E-run-r-b11a2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b11a2",
       "runId": "r-b11a2",
@@ -2729,6 +3119,8 @@
     },
     {
       "id": "E-run-r-b12",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b12",
       "runId": "r-b12",
@@ -2736,6 +3128,8 @@
     },
     {
       "id": "E-run-r-b14",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b14",
       "runId": "r-b14",
@@ -2743,6 +3137,8 @@
     },
     {
       "id": "E-run-r-b16",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-b16",
       "runId": "r-b16",
@@ -2750,6 +3146,8 @@
     },
     {
       "id": "E-run-r-c01",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-c01",
       "runId": "r-c01",
@@ -2757,6 +3155,8 @@
     },
     {
       "id": "E-run-r-c02",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-c02",
       "runId": "r-c02",
@@ -2764,6 +3164,8 @@
     },
     {
       "id": "E-run-r-c03",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-c03",
       "runId": "r-c03",
@@ -2771,6 +3173,8 @@
     },
     {
       "id": "E-run-r-c04",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-c04",
       "runId": "r-c04",
@@ -2778,6 +3182,8 @@
     },
     {
       "id": "E-run-r-c05",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-c05",
       "runId": "r-c05",
@@ -2785,6 +3191,8 @@
     },
     {
       "id": "E-run-r-c06",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-c06",
       "runId": "r-c06",
@@ -2792,6 +3200,8 @@
     },
     {
       "id": "E-run-r-c07",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-c07",
       "runId": "r-c07",
@@ -2799,6 +3209,8 @@
     },
     {
       "id": "E-run-r-c08",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-c08",
       "runId": "r-c08",
@@ -2806,6 +3218,8 @@
     },
     {
       "id": "E-run-r-d01",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-d01",
       "runId": "r-d01",
@@ -2813,6 +3227,8 @@
     },
     {
       "id": "E-run-r-p01",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-p01",
       "runId": "r-p01",
@@ -2820,6 +3236,8 @@
     },
     {
       "id": "E-run-r-p02",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-p02",
       "runId": "r-p02",
@@ -2827,6 +3245,8 @@
     },
     {
       "id": "E-run-r-p03",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-p03",
       "runId": "r-p03",
@@ -2834,6 +3254,8 @@
     },
     {
       "id": "E-run-r-p04",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-p04",
       "runId": "r-p04",
@@ -2841,6 +3263,8 @@
     },
     {
       "id": "E-run-r-p05",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-p05",
       "runId": "r-p05",
@@ -2848,6 +3272,8 @@
     },
     {
       "id": "E-run-r-r01",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-r01",
       "runId": "r-r01",
@@ -2855,6 +3281,8 @@
     },
     {
       "id": "E-run-r-r02",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": "wt-w1",
       "kind": "agent_run",
       "locator": "events.json#agentRuns/r-r02",
       "runId": "r-r02",
@@ -2862,47 +3290,64 @@
     },
     {
       "id": "E-rw-RW-B02-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "rework_event",
       "locator": "events.json#reworkEvents/RW-B02-1"
     },
     {
       "id": "E-rw-RW-B08-RES",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "rework_event",
       "locator": "events.json#reworkEvents/RW-B08-RES"
     },
     {
       "id": "E-rw-RW-B10-Q",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "rework_event",
       "locator": "events.json#reworkEvents/RW-B10-Q"
     },
     {
       "id": "E-rw-RW-B12-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "rework_event",
       "locator": "events.json#reworkEvents/RW-B12-1"
     },
     {
       "id": "E-rw-RW-B12-2",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "rework_event",
       "locator": "events.json#reworkEvents/RW-B12-2"
     },
     {
       "id": "E-rw-RW-C07-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "rework_event",
       "locator": "events.json#reworkEvents/RW-C07-1"
     },
     {
       "id": "E-rw-RW-P03-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "rework_event",
       "locator": "events.json#reworkEvents/RW-P03-1"
     },
     {
       "id": "E-rw-RW-TA4-1",
+      "projectId": "proj-demo-alpha",
+      "worktreeId": null,
       "kind": "rework_event",
       "locator": "events.json#reworkEvents/RW-TA4-1"
     }
   ],
   "diagnostics": [
     {
+      "projectId": "proj-demo-alpha",
       "reason": "cross_tree_duplicate",
       "count": 1,
       "refs": [
@@ -2910,6 +3355,7 @@
       ]
     },
     {
+      "projectId": "proj-demo-alpha",
       "reason": "multi_currency_not_aggregated",
       "count": 2,
       "refs": [
@@ -2918,6 +3364,7 @@
       ]
     },
     {
+      "projectId": "proj-demo-alpha",
       "reason": "out_of_window",
       "count": 2,
       "refs": [
