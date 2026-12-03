@@ -1,0 +1,157 @@
+{
+  "id": "PF-OBS-01A4-FIX",
+  "title": "关闭详情适配器策略旁路 · 窄修",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a4",
+    "head": "032f100"
+  },
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-01A4"
+  ],
+  "dispatch_profile": "builder-claude",
+  "objective": "修复 PF-OBS-01A4 审计 F-01 P1：out-of-index 回退/历史定位分支未过 policyGate，导致 evidence/敏感名正文可被返回；补三条探针回归并更正 F-02/F-03/F-04 引用瑕疵。",
+  "non_goals": [
+    "不改宿主、不改 M4 BLOCKED 结论、不扩功能、不动其他文档/工具计数。"
+  ],
+  "allowed_paths": [
+    "plugin/observatory-detail.mjs",
+    "tests/observatory-detail.test.ts",
+    "docs/engineering/tasks/交付-PF-OBS-01A4-FIX.md",
+    "docs/engineering/evidence/PF-OBS-01A4-FIX/**",
+    "docs/engineering/experience/GEN-PF-OBS-01A4-FIX.md"
+  ],
+  "forbidden_paths": [
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    ".env*",
+    ".local/**",
+    "gate.json",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "src/**",
+    "tests/mcp-server.test.ts",
+    "skills/**",
+    "AGENTS.md",
+    "plugin/README.md"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A4-AUD.md"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-OBS-01A4-2026-12-04.md"
+    },
+    {
+      "path": "plugin/observatory-detail.mjs"
+    },
+    {
+      "path": "tests/observatory-detail.test.ts"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "F1",
+      "statement": "out-of-index 回退/历史定位分支在返回正文前复跑主路径 policyGate；证据正文（当前/历史）与敏感名历史正文均被拒，普通文档仍可正常读取。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-FIX/F1.md"
+    },
+    {
+      "id": "F2",
+      "statement": "三条审计探针收编为回归测试：evidence 当前正文、evidence 历史正文、敏感名历史正文各 exit 1/拒绝码正确；先红后绿，红跑日志与绿跑日志均留。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-FIX/F2.md"
+    },
+    {
+      "id": "F3",
+      "statement": "更正 F-02（155,036→151,671 bytes 引用）、F-03（DETAIL.md 措辞）、F-04（D1 枚举列全四个白名单文件）；不得改写冻结判据或审计结论。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-FIX/F3.md"
+    },
+    {
+      "id": "F4",
+      "statement": "定向测试、npm run check（≥722，目标 726）与 docs:check 通过；D1 仅插件+测试，D2 仅证据/回执/GEN；check-return 对 setup 为 0 errors，warnings 单列。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-FIX/F4.md"
+    },
+    {
+      "id": "F5",
+      "statement": "边界与回滚：无宿主改动、无 M4 验收宣称、无其他文件变更；列出修复前/后行为对照与残余未验证。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-FIX/F5.md"
+    }
+  ],
+  "red_lines": [
+    "依赖 PF-OBS-01A4；只窄修 F-01 与引用瑕疵，不扩功能。",
+    "lead 从 D2 032f100 建 obs-a4-fix，重新生成 brief 后提交 setup；D1 为实现+测试，D2 只含证据/回执/GEN。",
+    "builder 使用 claude/cc-qwen38-flash；审计沿用 auditor-strong，实际模型不得与 builder 相同。",
+    "禁止访问 8787/8812、云端、生产、真实凭据；不启动/不改 DSH 宿主；不 push。",
+    "回滚点：撤回插件改动，保留原 D2。",
+    "问题只记「需要决定」的 needs/blocking/question/options/recommendation/consequence，由 lead 原样上升。"
+  ],
+  "estimate": {
+    "minutes": 25,
+    "extensionMinutes": 10,
+    "confidence": "medium",
+    "basis": "单点策略门+三条回归+引用更正。",
+    "source": "package",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "grok-build-fast",
+      "codex-sol"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-OBS-01A4-FIX.md"
+    ],
+    "note": "窄修回执。"
+  },
+  "experience": {
+    "note": "按 builder/修复三源检索；见候选及排除记录。",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入和版本",
+      "预期",
+      "实际",
+      "命令/退出码",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现",
+      "独立反例",
+      "发现分级与建议"
+    ]
+  }
+}
