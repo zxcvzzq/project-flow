@@ -1,0 +1,8 @@
+# git quoting demo (bug precondition)
+
+$ git status --porcelain -uall   # default core.quotepath=true
+     M "docs/\344\272\244\344\273\230-T9.md"
+    ?? "docs/\350\256\241\345\210\222-\346\226\260.md"
+
+$ git -c core.quotepath=off status --porcelain -z -uall | tr "\0" "|"
+     M docs/交付-T9.md|?? docs/计划-新.md|

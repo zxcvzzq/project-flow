@@ -465,6 +465,498 @@ test('O3: parallel batches, two attempts, exit-0-without-receipt and legacy line
 });
 
 // ---------------------------------------------------------------------------
+// O5 — documents[] over a real git fixture (PF-OBS-01A3 M2/M3/M4)
+// ---------------------------------------------------------------------------
+
+interface ProjDocEntry {
+  docId: string;
+  category: string;
+  title: string | null;
+  relPath: string;
+  taskId: string | null;
+  batchId: string | null;
+  originalStatus: string | null;
+  lastVerified: { value: string | null; state: string };
+  verifiedAgainst: { value: string | null; state: string };
+  docCommit: string | null;
+  docBlob: string | null;
+  targetHead: string | null;
+  freshness: { value: string | null; state: string; reason: string | null };
+  reason: string | null;
+  evidenceIds: string[];
+  locator: string | null;
+}
+interface ProjWithDocs {
+  documents: Array<ProjDocEntry>;
+  latestReceipts: { value: Array<Record<string, unknown>> | null };
+  latestDecisions: { value: Array<{ path: string; verifiedAgainst: { value: string | null } }> | null };
+}
+
+function docProject(): { ws: string; dir: string } {
+  const ws = tempDir();
+  const dir = join(ws, 'repo');
+  makeProject(dir, 'docproj');
+  return { ws, dir };
+}
+
+function planDoc(dir: string, name: string, verifiedAgainst: string, status = 'ACTIVE'): void {
+  write(
+    join(dir, 'docs/engineering/plans/' + name + '.md'),
+    [
+      '---',
+      'title: plan ' + name,
+      'doc_type: plan',
+      'status: ' + status,
+      'owner: o',
+      'last_verified: 2026-11-30',
+      'verified_against: ' + verifiedAgainst,
+      'applies_to: src/a.ts',
+      '---',
+      '',
+      '# plan',
+      '',
+    ].join('\n'),
+  );
+}
+
+function receiptDoc(dir: string, id: string, verifiedAgainst: string, changedFile: string, status = 'DONE'): void {
+  write(
+    join(dir, 'docs/engineering/tasks/交付-' + id + '.md'),
+    [
+      '---',
+      'title: 交付-' + id,
+      'doc_type: delivery_receipt',
+      'status: ' + status,
+      'owner: o',
+      'last_verified: 2026-11-30',
+      'verified_against: ' + verifiedAgainst,
+      '---',
+      '',
+      '## 变更文件',
+      '',
+      '- `' + changedFile + '`',
+      '',
+    ].join('\n'),
+  );
+}
+
+function docsOf(stdout: string): ProjWithDocs {
+  const data = parse(stdout);
+  return (data.projects as unknown as ProjWithDocs[])[0] as ProjWithDocs;
+}
+
+function docByPath(project: ProjWithDocs, relPath: string): ProjDocEntry | undefined {
+  return project.documents.find((d) => d.relPath === relPath);
+}
+
+test('O5 M2: verified at HEAD is current; HEAD advancing with only a verdict commit stays current, never expired', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'src/a.ts'), 'a\n');
+    write(join(dir, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }] }));
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const v1 = git(dir, ['rev-parse', 'HEAD']);
+    planDoc(dir, 'PLAN-1', v1);
+    receiptDoc(dir, 'T1', v1, 'src/a.ts');
+    write(join(dir, 'docs/engineering/evidence/case-1.json'), '{"kind":"evidence"}\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'docs']);
+    const v2 = git(dir, ['rev-parse', 'HEAD']);
+    // re-verify the receipt at v2 so its scope covers the current tree
+    receiptDoc(dir, 'T1', v2, 'src/a.ts');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'receipt']);
+    // a later verdict commit only — must NOT expire anything
+    write(join(dir, 'docs/engineering/review/审查-T1.md'), '## 结论\nACCEPTED\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'verdict']);
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const project = docsOf(r.stdout);
+    const plan = docByPath(project, 'docs/engineering/plans/PLAN-1.md');
+    assert.equal(plan?.freshness.value, 'current', 'plan verified at ancestor with unchanged declared scope: current despite HEAD advancing');
+    assert.equal(plan?.freshness.state, 'known');
+    const receipt = docByPath(project, 'docs/engineering/tasks/交付-T1.md');
+    assert.equal(receipt?.freshness.value, 'current', 'receipt verified at v2; verdict commit touches no declared scope: current, never expired');
+    assert.equal(receipt?.targetHead, git(dir, ['rev-parse', 'HEAD']), 'targetHead binds the evaluated HEAD');
+    assert.equal(receipt?.docCommit, git(dir, ['log', '-1', '--format=%H', '--', 'docs/engineering/tasks/交付-T1.md']));
+    assert.equal(receipt?.category, 'tasks');
+    assert.equal(receipt?.taskId, 'T1');
+    assert.ok(receipt && receipt.evidenceIds.length > 0);
+    const evidence = docByPath(project, 'docs/engineering/evidence/case-1.json');
+    assert.equal(evidence?.freshness.value, 'unknown', 'evidence is summary-only: freshness unknown, never a silent current/expired');
+    const cats = new Set(project.documents.map((d) => d.category));
+    assert.deepEqual([...cats].sort(), ['architecture', 'evidence', 'plans', 'review', 'tasks'].filter((c) => c !== 'architecture'), 'plans/tasks/review/evidence categories present');
+  } finally {
+    rmrf(ws);
+  }
+});
+
+test('O5 M2: changed declared scope without a newer binding is expired; a superseded status is expired at any position', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'src/a.ts'), 'a\n');
+    write(join(dir, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }] }));
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const v1 = git(dir, ['rev-parse', 'HEAD']);
+    receiptDoc(dir, 'T1', v1, 'src/a.ts');
+    planDoc(dir, 'PLAN-OLD', v1, 'SUPERSEDED');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'docs']);
+    // the receipt's declared applicability file changes after verification
+    write(join(dir, 'src/a.ts'), 'a-changed\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'rework']);
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const project = docsOf(r.stdout);
+    const receipt = docByPath(project, 'docs/engineering/tasks/交付-T1.md');
+    assert.equal(receipt?.freshness.value, 'expired', 'declared scope file changed after verified_against without a newer binding');
+    assert.match(String(receipt?.freshness.reason ?? ''), /applicab|scope/i);
+    const superseded = docByPath(project, 'docs/engineering/plans/PLAN-OLD.md');
+    assert.equal(superseded?.freshness.value, 'expired', 'explicit SUPERSEDED status expires regardless of blob position');
+    assert.equal(superseded?.originalStatus, 'SUPERSEDED', 'originalStatus keeps the raw front matter value');
+  } finally {
+    rmrf(ws);
+  }
+});
+
+test('O5 M2: missing front matter, unresolvable SHA, missing scope and dirty files all land in unknown with a reason', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'src/a.ts'), 'a\n');
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const head = git(dir, ['rev-parse', 'HEAD']);
+    // no front matter at all
+    write(join(dir, 'docs/engineering/plans/NO-FM.md'), '# bare plan body\n');
+    // verified_against points at a commit that does not exist
+    planDoc(dir, 'BAD-SHA', 'ffffffffffffffffffffffffffffffffffffffff');
+    // no verification scope declared
+    write(
+      join(dir, 'docs/engineering/plans/NO-SCOPE.md'),
+      ['---', 'title: no scope', 'doc_type: plan', 'status: ACTIVE', 'owner: o', 'last_verified: 2026-11-30', '---', '', '# body', ''].join('\n'),
+    );
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'docs']);
+    // a dirty tracked doc whose scope judgment would depend on it
+    write(join(dir, 'docs/engineering/plans/NO-FM.md'), '# bare plan body edited\n');
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const project = docsOf(r.stdout);
+    const dirty = docByPath(project, 'docs/engineering/plans/NO-FM.md');
+    assert.equal(dirty?.freshness.value, 'unknown');
+    assert.match(String(dirty?.freshness.reason ?? ''), /uncommitted|front matter|status/i);
+    const badSha = docByPath(project, 'docs/engineering/plans/BAD-SHA.md');
+    assert.equal(badSha?.freshness.value, 'unknown');
+    assert.match(String(badSha?.freshness.reason ?? ''), /object|resolv/i);
+    const noScope = docByPath(project, 'docs/engineering/plans/NO-SCOPE.md');
+    assert.equal(noScope?.freshness.value, 'unknown');
+    assert.match(String(noScope?.freshness.reason ?? ''), /verified_against|scope/i);
+    assert.ok(head.length > 0);
+  } finally {
+    rmrf(ws);
+  }
+});
+
+// FIX F1/F2 — core.quotepath octal-escape regression (PF-OBS-01A3-FIX)
+// The old line parser sliced raw porcelain output; git quotes non-ASCII paths as
+// "...\344\272\244..." so dirty/untracked non-ASCII docs never matched their relPath and
+// were misjudged as current. The parser must be NUL-safe (`-z` + core.quotepath=off).
+
+test('FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite core.quotepath quoting', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'src/a.ts'), 'a\n');
+    write(join(dir, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }] }));
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    // no core.quotepath override: reproduce the default-on quoting that hid the bug
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const head = git(dir, ['rev-parse', 'HEAD']);
+    receiptDoc(dir, 'T9', head, 'src/a.ts');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'docs']);
+    const v2 = git(dir, ['rev-parse', 'HEAD']);
+    receiptDoc(dir, 'T9', v2, 'src/a.ts');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'receipt']);
+    const rcRel = 'docs/engineering/tasks/交付-T9.md';
+    let r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(docByPath(docsOf(r.stdout), rcRel)?.freshness.value, 'current', 'clean committed non-ASCII receipt stays current (fix must not over-flag)');
+    // tracked-dirty: uncommitted edit to the non-ASCII receipt
+    write(join(dir, rcRel), readFileSync(join(dir, rcRel), 'utf8') + '\n脏编辑\n');
+    // untracked: brand-new non-ASCII plan with valid front matter
+    planDoc(dir, '计划-未跟踪', head);
+    r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const project = docsOf(r.stdout);
+    const dirtyDoc = docByPath(project, rcRel);
+    assert.equal(dirtyDoc?.freshness.value, 'unknown', 'non-ASCII tracked-dirty receipt must be unknown, never current');
+    assert.match(String(dirtyDoc?.freshness.reason ?? ''), /uncommitted/);
+    const untrackedDoc = docByPath(project, 'docs/engineering/plans/计划-未跟踪.md');
+    assert.equal(untrackedDoc?.freshness.value, 'unknown', 'non-ASCII untracked plan must be unknown, never current');
+    assert.match(String(untrackedDoc?.freshness.reason ?? ''), /uncommitted/);
+  } finally {
+    rmrf(ws);
+  }
+});
+
+test('FIX F2: -z rename takes the target path; " -> " inside a name and status-prefix-like names are not misparsed', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'src/a.ts'), 'a\n');
+    write(join(dir, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }] }));
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const head = git(dir, ['rev-parse', 'HEAD']);
+    receiptDoc(dir, 'REN-OLD', head, 'src/a.ts');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'docs']);
+    const v2 = git(dir, ['rev-parse', 'HEAD']);
+    receiptDoc(dir, 'REN-OLD', v2, 'src/a.ts');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'receipt']);
+    // staged rename: porcelain -z emits `R  <target>\0<source\0`; the target is the live path
+    git(dir, ['mv', 'docs/engineering/tasks/交付-REN-OLD.md', 'docs/engineering/tasks/交付-REN-NEW.md']);
+    // a literal " -> " in the filename must NOT be treated as a rename arrow
+    planDoc(dir, '箭头 -> 目标', head);
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const project = docsOf(r.stdout);
+    const renamed = docByPath(project, 'docs/engineering/tasks/交付-REN-NEW.md');
+    assert.equal(renamed?.freshness.value, 'unknown', 'rename target path is dirty -> unknown');
+    assert.match(String(renamed?.freshness.reason ?? ''), /uncommitted/);
+    assert.equal(docByPath(project, 'docs/engineering/tasks/交付-REN-OLD.md'), undefined, 'renamed-away source path is not projected as a doc');
+    const arrowDoc = docByPath(project, 'docs/engineering/plans/箭头 -> 目标.md');
+    assert.equal(arrowDoc?.freshness.value, 'unknown', 'untracked doc whose name contains " -> " keeps its literal path');
+    assert.equal(docByPath(project, 'docs/engineering/plans/目标.md'), undefined, 'the arrow suffix must not leak as a phantom untracked path');
+  } finally {
+    rmrf(ws);
+  }
+});
+
+test('O5 M3: same logical path in two worktrees keeps both versions, each bound to its own commit/blob; no silent overwrite', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }] }));
+    receiptDoc(dir, 'T1', 'placeholder', 'src/a.ts');
+    write(join(dir, 'src/a.ts'), 'a\n');
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const v1 = git(dir, ['rev-parse', 'HEAD']);
+    receiptDoc(dir, 'T1', v1, 'src/a.ts');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'receipt v1']);
+    git(dir, ['worktree', 'add', '-q', '-b', 'side', join(ws, 'side')]);
+    const v2Head = git(join(ws, 'side'), ['rev-parse', 'HEAD']);
+    // the side worktree re-delivers the same receipt against a different state
+    write(join(ws, 'side', 'src/a.ts'), 'b\n');
+    git(join(ws, 'side'), ['add', '-A']);
+    git(join(ws, 'side'), ['commit', '-qm', 'side rework']);
+    const v2 = git(join(ws, 'side'), ['rev-parse', 'HEAD']);
+    assert.notEqual(v2, v2Head);
+    receiptDoc(join(ws, 'side'), 'T1', v2, 'src/a.ts');
+    git(join(ws, 'side'), ['add', '-A']);
+    git(join(ws, 'side'), ['commit', '-qm', 'receipt v2']);
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const data = parse(r.stdout);
+    const projects = data.projects as unknown as Array<ProjWithDocs & { worktrees: Array<{ head: { value: string | null } }> }>;
+    assert.equal(projects.length, 1, 'both trees belong to one project');
+    const project = projects[0] as ProjWithDocs & { worktrees: Array<{ head: { value: string | null } }> };
+    const versions = project.documents.filter((d) => d.relPath === 'docs/engineering/tasks/交付-T1.md');
+    assert.equal(versions.length, 2, 'the two versions of the same logical path coexist');
+    const commits = new Set(versions.map((v) => v.docCommit));
+    assert.equal(commits.size, 2, 'each version binds its own commit');
+    const blobs = new Set(versions.map((v) => v.docBlob));
+    assert.equal(blobs.size, 2, 'each version binds its own blob');
+    const receipts = project.latestReceipts.value ?? [];
+    assert.ok(receipts.some((x) => (x.conflictWith as string[]).length > 0), 'the conflict fact is kept');
+  } finally {
+    rmrf(ws);
+  }
+});
+
+test('O5 M3: receipt and verdict locators point at the right section and verdict line; latest bindings carry commit/blob', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }] }));
+    write(join(dir, 'docs/engineering/tasks/交付-T1.md'), [
+      '---', 'title: 交付-T1', 'doc_type: delivery_receipt', 'status: DONE', 'owner: b',
+      'last_verified: 2026-11-30', 'verified_against: PLACEHOLDER', '---', '',
+      '## 变更文件', '', '- `src/a.ts`', '', '## 逐条判据', '', 'C1 通过', '',
+    ].join('\n'));
+    write(join(dir, 'src/a.ts'), 'a\n');
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const v1 = git(dir, ['rev-parse', 'HEAD']);
+    // bind the receipt to the exact version it verifies (rewrite PLACEHOLDER)
+    const receiptPath = join(dir, 'docs/engineering/tasks/交付-T1.md');
+    write(receiptPath, readFileSync(receiptPath, 'utf8').replace('PLACEHOLDER', v1));
+    write(join(dir, 'docs/engineering/tasks/交付-AUDIT-T1.md'), [
+      '---', 'title: 审核-AUDIT-T1', 'doc_type: delivery_receipt', 'status: AUDITED', 'owner: a',
+      'last_verified: 2026-11-30', 'verified_against: ' + v1, '---', '',
+      '## 结论', '', 'ACCEPTED — 审计通过。', '',
+    ].join('\n'));
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'docs']);
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const project = docsOf(r.stdout);
+    const receipt = docByPath(project, 'docs/engineering/tasks/交付-T1.md');
+    assert.ok(receipt);
+    assert.equal(receipt.docCommit, git(dir, ['log', '-1', '--format=%H', '--', 'docs/engineering/tasks/交付-T1.md']), 'docCommit is the commit carrying this version');
+    assert.equal(receipt.docBlob, git(dir, ['rev-parse', 'HEAD:docs/engineering/tasks/交付-T1.md']), 'docBlob is the HEAD-version blob id');
+    assert.ok((receipt.locator ?? '').includes('#sec=逐条判据') || (receipt.locator ?? '').includes('#sec=验证证据'), 'receipt locator anchors the criteria section');
+    const decision = (project.latestDecisions.value ?? []).find((d) => d.path.includes('AUDIT-T1'));
+    assert.ok(decision, 'the verdict projects');
+    const line = Number((decision?.path ?? '').split(':').pop());
+    const lines = readFileSync(join(dir, 'docs/engineering/tasks/交付-AUDIT-T1.md'), 'utf8').split('\n');
+    assert.match(String(lines[line - 1] ?? ''), /ACCEPTED/, 'verdict locator line anchors the ACCEPTED token');
+  } finally {
+    rmrf(ws);
+  }
+});
+
+test('O5 M4: the documents scan stays read-only and allowlist-bound around new doc directories', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'src/a.ts'), 'a\n');
+    write(join(dir, 'docs/engineering/plans/PLAN-1.md'), [
+      '---', 'title: p', 'doc_type: plan', 'status: ACTIVE', 'owner: o',
+      'last_verified: 2026-11-30', 'verified_against: PLACEHOLDER', '---', '', '# p', '',
+    ].join('\n'));
+    write(join(dir, 'docs/engineering/review/审查-X.md'), [
+      '---', 'title: r', 'doc_type: review', 'status: ACTIVE', 'owner: o',
+      'last_verified: 2026-11-30', 'verified_against: PLACEHOLDER', '---', '', '# r', '',
+    ].join('\n'));
+    write(join(dir, 'docs/architecture/部署架构.md'), [
+      '---', 'title: arch', 'doc_type: architecture', 'status: ACTIVE', 'owner: o',
+      'last_verified: 2026-11-30', 'verified_against: PLACEHOLDER', '---', '', '# arch', '',
+    ].join('\n'));
+    write(join(dir, 'docs/engineering/evidence/case-2026-12-01.json'), '{"kind":"evidence"}\n');
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const head = git(dir, ['rev-parse', 'HEAD']);
+    for (const p of ['docs/engineering/plans/PLAN-1.md', 'docs/engineering/review/审查-X.md', 'docs/architecture/部署架构.md']) {
+      const absolute = join(dir, p);
+      write(absolute, readFileSync(absolute, 'utf8').replace('PLACEHOLDER', head));
+    }
+    // forbidden canaries inside the allowlist dirs: never opened, never named
+    write(join(dir, 'docs/engineering/plans/.env'), 'SECRET=do-not-read\n');
+    write(join(dir, 'docs/engineering/plans/local.config'), 'x\n');
+    symlinkSync(join(dir, 'src/a.ts'), join(dir, 'docs/engineering/plans/link.ts'), 'file');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'rebind']);
+    const before = digestTree(dir);
+    const statusBefore = git(dir, ['status', '--porcelain', '-uall']);
+    const indexBefore = createHash('sha256').update(readFileSync(join(dir, '.git', 'index'))).digest('hex');
+    // 000 sentinel: an accidental open would fail with EACCES and surface as a diagnostic
+    chmodSync(join(dir, 'docs/engineering/plans/.env'), 0o000);
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    const mode = Number('0' + spawnSync('stat', ['-f', '%Lp', join(dir, 'docs/engineering/plans/.env')], { encoding: 'utf8' }).stdout.trim());
+    chmodSync(join(dir, 'docs/engineering/plans/.env'), 0o644);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(mode, 0o000, '.env mode changed — it was opened or touched');
+    // read the index BEFORE any test-side git status (an unguarded status refreshes stat caches)
+    assert.equal(createHash('sha256').update(readFileSync(join(dir, '.git', 'index'))).digest('hex'), indexBefore, 'git index written');
+    assert.equal(digestTree(dir), before, 'workspace files changed');
+    assert.equal(git(dir, ['status', '--porcelain', '-uall']), statusBefore);
+    const project = docsOf(r.stdout);
+    const cats = new Set(project.documents.map((d) => d.category));
+    assert.ok(cats.has('architecture'), 'docs/architecture projects under the architecture category');
+    assert.ok(cats.has('review'));
+    assert.ok(cats.has('plans'));
+    assert.ok(cats.has('evidence'));
+    const evidenceDoc = docByPath(project, 'docs/engineering/evidence/case-2026-12-01.json');
+    assert.ok(evidenceDoc, 'evidence summary doc is projected');
+    for (const needle of ['.env', 'local.config', 'link.ts', 'SECRET']) {
+      assert.ok(!r.stdout.includes(needle), 'output mentions forbidden target ' + needle);
+    }
+    const symlinkDiag = (parse(r.stdout).diagnostics as Array<{ code: string }>).find((d) => d.code === 'symlink-skipped');
+    assert.ok(symlinkDiag, 'the skipped symlink is reported, not silently followed');
+  } finally {
+    try {
+      chmodSync(join(dir, 'docs/engineering/plans/.env'), 0o644);
+    } catch {
+      // already removed
+    }
+    rmrf(ws);
+  }
+});
+
+test('O5 M1: bad front matter or oversized docs degrade to diagnostics; other projects and docs still project', () => {
+  const ws = tempDir();
+  try {
+    const bad = join(ws, 'badproj');
+    makeProject(bad, 'bad-proj');
+    write(join(bad, 'docs/engineering/plans/BROKEN.md'), '---\ntitle: unclosed\nstatus: ACTIVE\n');
+    write(join(bad, 'docs/engineering/plans/HUGE.md'), '# h\n' + 'x'.repeat(1024 * 1024 + 10) + '\n');
+    write(join(bad, 'docs/engineering/plans/OK.md'), [
+      '---', 'title: ok', 'doc_type: plan', 'status: ACTIVE', 'owner: o',
+      'last_verified: 2026-11-30', 'verified_against: not-version-bound', '---', '', '# ok', '',
+    ].join('\n'));
+    const good = join(ws, 'goodproj');
+    makeProject(good, 'good-proj');
+    write(join(good, 'docs/engineering/plans/G.md'), '# no front matter\n');
+    git(bad, ['init', '-q', '-b', 'main']);
+    git(bad, ['config', 'user.name', 'fx']);
+    git(bad, ['config', 'user.email', 'fx@example.com']);
+    git(bad, ['config', 'commit.gpgsign', 'false']);
+    git(bad, ['add', '-A']);
+    git(bad, ['commit', '-qm', 'docs']);
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const data = parse(r.stdout);
+    const diags = data.diagnostics as Array<{ code: string; path: string | null }>;
+    assert.ok(diags.some((d) => d.code === 'doc-frontmatter-invalid'), 'unclosed front matter recorded as diagnostic');
+    assert.ok(diags.some((d) => d.code === 'file-too-large'), 'oversized doc recorded as diagnostic');
+    const badProject = (data.projects as unknown as Array<ProjWithDocs & { name: string }>).find((p) => p.name === 'bad-proj');
+    assert.ok(badProject, 'the damaged project still reports');
+    const okDoc = docByPath(badProject as ProjWithDocs, 'docs/engineering/plans/OK.md');
+    assert.ok(okDoc, 'healthy docs in the damaged project still project');
+    assert.equal(okDoc?.freshness.value, 'unknown', 'unresolvable verified_against lands in unknown, not a silent current/expired');
+  } finally {
+    rmrf(ws);
+  }
+});
+
+// ---------------------------------------------------------------------------
 // O4 — golden fixture through the CLI + snapshot-bound cursor
 // ---------------------------------------------------------------------------
 
@@ -483,9 +975,30 @@ test('O4: CLI over the golden fixture matches the committed golden envelope (fac
     const project = (data.projects as Array<Record<string, unknown>>)[0];
     const gProject = (golden.projects as Array<Record<string, unknown>>)[0];
     assert.equal(project.name, gProject.name);
-    for (const key of ['currentBatchIds', 'runs', 'budget', 'blockers', 'latestReceipts', 'latestDecisions', 'stages']) {
+    for (const key of ['currentBatchIds', 'runs', 'budget', 'blockers', 'stages']) {
       assert.equal(norm(project[key]), norm(gProject[key]), 'drift in ' + key);
     }
+    // git-bound fields (the golden input injects synthetic git facts, the CLI copy has no repo)
+    const stripGitBound = (value: unknown): string => {
+      const copy = JSON.parse(JSON.stringify(value)) as { value?: Array<Record<string, unknown>> };
+      for (const entry of copy.value ?? []) {
+        delete entry.verifiedCommit;
+        delete entry.verifiedBlob;
+      }
+      return norm(copy);
+    };
+    assert.equal(stripGitBound(project.latestReceipts), stripGitBound(gProject.latestReceipts), 'drift in latestReceipts');
+    assert.equal(stripGitBound(project.latestDecisions), stripGitBound(gProject.latestDecisions), 'drift in latestDecisions');
+    // documents[]: same entry shape and coverage; per-entry freshness values are environment-dependent
+    const docs = project.documents as Array<Record<string, unknown>>;
+    assert.ok(docs.length >= 10, 'fixture projects at least ten document versions');
+    const docKeys = Object.keys(docs[0] ?? {}).sort();
+    assert.deepEqual(docKeys, [
+      'batchId', 'category', 'docBlob', 'docCommit', 'docId', 'evidenceIds', 'freshness',
+      'lastVerified', 'locator', 'originalStatus', 'reason', 'relPath', 'targetHead', 'taskId', 'title', 'verifiedAgainst',
+    ]);
+    const cats = new Set(docs.map((d) => d.category as string));
+    assert.ok(cats.has('tasks') && cats.has('plans') && cats.has('review') && cats.has('architecture') && cats.has('evidence'));
     // git-unavailable is an environment fact (the golden input injects HEAD); compare content diagnostics only
     const dropGit = (list: unknown): string => norm((list as Array<{ code: string }>).filter((d) => d.code !== 'git-unavailable'));
     assert.equal(dropGit(data.diagnostics), dropGit(golden.diagnostics));

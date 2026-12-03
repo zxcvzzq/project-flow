@@ -1,0 +1,186 @@
+{
+  "id": "PF-OBS-01A3",
+  "title": "PF 观测台 A3 · 文档有效性与版本定位",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a3",
+    "head": "72bf928"
+  },
+  "plan_version": 1,
+  "objective": "按 PF-OBS-01 计划 A3，在 project-status.v1 中增加 documents[] 文档有效性投影：覆盖 plans、tasks（任务包与回执）、review、evidence、architecture 五类；每份文档给出 docId、类别、标题、逻辑路径、taskId/batchId、原始 status、lastVerified、verifiedAgainst、文档所属 commit/blob、评估目标 HEAD、freshness（current/expired/unknown）、reason 与 evidenceIds；为 '当前有效/已过期/未知' 建立可复核判定，并让最新回执与裁决定位到正确版本与段落。只改 CLI 投影，不做 A4 界面、不注册 MCP、不改 A2 工具。",
+  "non_goals": [
+    "不做 A4 GenUI 卡片、详情页或宿主集成。",
+    "不注册或修改 flow_project_status MCP 工具（A2 已完成，A3 不得碰 plugin/mcp-server.mjs）。",
+    "不做 scorecard.v1、B1/B2 评分卡。",
+    "不改任务包、回执、裁决、门禁、路由或写路径。",
+    "不读取 .env*、.local、密钥/凭据；不执行项目脚本；不访问网络；不写被扫描项目。"
+  ],
+  "allowed_paths": [
+    "src/core/project-status.ts",
+    "src/commands/project-status.ts",
+    "tests/project-status-core.test.ts",
+    "tests/project-status.test.ts",
+    "tests/fixtures/project-status/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-OBS-01A3.md",
+    "docs/engineering/evidence/PF-OBS-01A3/**",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "plugin/mcp-server.mjs",
+    "plugin/README.md",
+    "tests/mcp-server.test.ts",
+    "src/cli.ts",
+    "src/core/doc-system.ts",
+    "src/core/task-package.ts",
+    "src/core/models.ts",
+    "src/core/run-log.ts",
+    "src/commands/run.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/gate.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "docs/engineering/tasks/PF-OBS-01A3.task.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-OBS-01.md",
+      "section": "二、project-status.v1 documents[] 与文档有效性；三、读取范围；四、A3 判据"
+    },
+    {
+      "path": "src/core/project-status.ts",
+      "section": "Fact/EvidenceItem/ProjectStatus、computeSnapshotId、buildProjectStatus"
+    },
+    {
+      "path": "src/commands/project-status.ts",
+      "section": "有界扫描、allowlist 读取、envelope 装配"
+    },
+    {
+      "path": "tests/project-status-core.test.ts",
+      "section": "既有黄金/事实断言方式"
+    },
+    {
+      "path": "tests/project-status.test.ts",
+      "section": "临时仓库/Git 夹具与 CLI 集成方式"
+    },
+    {
+      "path": "src/core/frontmatter.ts",
+      "section": "front matter 解析与字段缺失语义"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "project-status 的只读约定与修订表"
+    }
+  ],
+  "red_lines": [
+    "只读扫描：不得写被扫描项目、Git 索引或缓存；调用前后被扫描项目的文件摘要与 git status 不变。",
+    "只读取显式 allowlist：计划/任务/回执/裁决/证据/架构文档；拒绝 .env*、.local、凭据路径、symlink 越界和任意路径读取。",
+    "freshness 只能取 current/expired/unknown；不得把 'HEAD 前进' 单独判为过期，不得把 '后来多了回执提交' 判为过期，不得静默把未知变 0。",
+    "历史裁决可对原交付版有效、对当前 HEAD 适用性未知；两个版本都要保留，禁止用最新文件覆盖旧版本。",
+    "D1 只含实现/测试/文档；D2 只含回执/证据/GEN；stage and commit，不 push，不跑正式 gate。"
+  ],
+  "criteria": [
+    {
+      "id": "M1",
+      "statement": "project-status.v1 的每个项目新增 documents[]；覆盖 plans、tasks（任务包与回执）、review、evidence、architecture；每项含 docId/category/title/relPath/taskId/batchId/originalStatus/lastVerified/verifiedAgainst/docCommit/docBlob/targetHead/freshness/reason/evidenceIds，派生值使用 Fact；文档只从 allowlist 目录有界读取，超限/坏 front matter 记 diagnostics 而非中断其他项目。",
+      "evidence": "M1.md + tests"
+    },
+    {
+      "id": "M2",
+      "statement": "freshness 三态可复核：验证 SHA 等于目标 HEAD 或其已声明范围的祖先 blob → current；显式 superseded/revoked、或声明适用文件已变更且无替代绑定 → expired；无 front matter、无验证范围、对象不存在、浅克隆缺对象、脏文件影响判断 → unknown 并给 reason。仅 HEAD 前进或仅新增裁决提交不得判 expired；三种状态在固定 Git 夹具上都有正反例。",
+      "evidence": "M2.md + tests"
+    },
+    {
+      "id": "M3",
+      "statement": "版本定位：latestReceipts/latestDecisions 绑定各自 verifiedAgainst 的 commit/blob；同一逻辑路径的不同版本不会被最新文件覆盖；回执与裁决的 locator 能指到正确段落/判据；文档索引之外的文件/路径无法经投影打开或读取。",
+      "evidence": "M3.md + tests"
+    },
+    {
+      "id": "M4",
+      "statement": "只读与隔离：调用前后被扫描项目 git status、索引、文件摘要不变；越界 symlink、.env*、.local、凭据路径零打开；非法根/参数 exit 2 无栈；单项目坏数据只记 diagnostics。",
+      "evidence": "M4.md + logs"
+    },
+    {
+      "id": "M5",
+      "statement": "质量门：npm run typecheck exit 0；npm run check exit 0 且 passed ≥ 691；npm run docs:check exit 0；D1/D2 路径全在 allowed；check-return 以本批 setup 为 base exit 0 errors=0；plugin/mcp-server.mjs 与 tests/mcp-server.test.ts 零改动；无 forbidden、无 push、未跑正式 gate。",
+      "evidence": "M5.md + logs"
+    }
+  ],
+  "estimate": {
+    "minutes": 50,
+    "extensionMinutes": 25,
+    "confidence": "medium",
+    "basis": "Five-category bounded doc scan, Git ancestry/blob resolution, freshness state machine, version locators, unit/integration fixtures and full check.",
+    "source": "package",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "codebuddy-hy4",
+      "mimo-flash"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "read_only": false,
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "记录 documents[] 字段、freshness 三态与版本定位语义；不修改已冻结的计划文件。"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "max_words": 1800
+  },
+  "experience": {
+    "note": "项目库命中 L-001/L-002（跨入口/未知值共享纯函数）；A2 经验：证据写入 allowed_paths，避免 M1–M4 未归档。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project；跨入口一致性",
+        "rule": "跨入口复用判定时先加同一输入跑多个入口的一致性测试",
+        "why": "documents[] 会同时进入 CLI 文本与 JSON 投影",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      },
+      {
+        "id": "L-002",
+        "hit": "project；unknown 与共享纯函数",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并用正反用例锁住会红/不会红",
+        "why": "freshness 三态必须由纯函数判定，不得在命令层重解释",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}

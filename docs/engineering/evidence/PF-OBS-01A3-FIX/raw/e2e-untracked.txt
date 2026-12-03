@@ -1,0 +1,20 @@
+$ node src/cli.ts project-status --root=. --json   # 本 worktree；写本证据时 交付-PF-OBS-01A3-FIX.md 尚未提交（未跟踪，路径含非 ASCII）
+exit=0
+{
+ "relPath": "docs/engineering/tasks/交付-PF-OBS-01A3-FIX.md",
+ "category": "tasks",
+ "taskId": "PF-OBS-01A3-FIX",
+ "freshness": {
+  "value": "unknown",
+  "state": "known",
+  "reason": "uncommitted change affects the judgment; the evaluated version is not the committed one",
+  "evidenceIds": [
+   "ev-prj-4fbc850f40-doc-5ef5c7e457"
+  ]
+ }
+}
+
+$ git status --porcelain -uall | grep -c 交付-PF-OBS-01A3-FIX   # 0：默认输出把路径转义成八进制串（旧解析失配的同款现象）
+0
+$ git -c core.quotepath=off status --porcelain -z -uall | tr "\0" "\n" | grep -c 交付-PF-OBS-01A3-FIX   # 1：新解析看到的原样路径
+1

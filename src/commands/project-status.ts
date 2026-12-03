@@ -22,6 +22,7 @@ import {
   decodeCursor,
   deriveProjectId,
   deriveWorktreeId,
+  documentProbe,
   encodeCursor,
   PROJECT_STATUS_SCHEMA,
   renderProjectStatusText,
@@ -30,6 +31,8 @@ import {
 import type {
   Diagnostic,
   ContentBlob,
+  DocGitFacts,
+  DocScanEntry,
   ProjectInput,
   ProjectStatusEnvelope,
   WorktreeInput,
@@ -66,6 +69,16 @@ const SKIP_DIR_NAMES = new Set(['node_modules', 'dist', 'build', 'out', 'coverag
 const TASKS_REL = join('docs', 'engineering', 'tasks');
 const LEDGER_REL = join('docs', 'engineering', 'evidence', 'agent-runs.jsonl');
 const LEDGER_REL_POSIX = 'docs/engineering/evidence/agent-runs.jsonl';
+const PLANS_REL_POSIX = 'docs/engineering/plans';
+const REVIEW_REL_POSIX = 'docs/engineering/review';
+const ARCH_DIR_REL_POSIX = 'docs/architecture';
+const ARCH_DESIGN_REL_POSIX = 'docs/design';
+const ARCH_ROOT_FILES_POSIX = ['docs/DESIGN.md'];
+const EVIDENCE_REL_POSIX = 'docs/engineering/evidence';
+const EVIDENCE_SKIP_NAMES = new Set(['agent-runs.jsonl', 'quota.jsonl']);
+/** Hard ceiling on per-worktree git probes; anything above degrades to unprobed (unknown). */
+const GIT_PROBE_PATH_CAP = 600;
+const GIT_STATUS_LINE_CAP = 5000;
 
 function isHidden(name: string): boolean {
   return name.startsWith('.');
@@ -243,6 +256,7 @@ interface ProjectCollect {
   taskPackages: ContentBlob[];
   receipts: ContentBlob[];
   ledgers: ContentBlob[];
+  docs: DocScanEntry[];
   ledgerMissing: boolean;
   unreadableDirs: Array<{ kind: 'tasks' | 'ledgers'; path: string }>;
   oversizedFiles: Array<{ relPath: string; worktreeId: string }>;
@@ -297,6 +311,7 @@ function collectCandidate(cand: CandidateDir, state: ScanState): ProjectCollect 
     taskPackages: [],
     receipts: [],
     ledgers: [],
+    docs: [],
     ledgerMissing: false,
     unreadableDirs: [],
     oversizedFiles: [],
@@ -390,6 +405,7 @@ function collectCandidate(cand: CandidateDir, state: ScanState): ProjectCollect 
       collect.unreadableDirs.push({ kind: 'ledgers', path: LEDGER_REL_POSIX });
     }
   }
+  scanAllowedDocs(dir, worktreeId, collect, state);
   return collect;
 }
 
@@ -413,6 +429,226 @@ function checkReceiptPresence(cand: ProjectCollect): Record<string, 'present' | 
     }
   }
   return out;
+}
+
+/**
+ * Bounded allowlisted document scan (PF-OBS-01 §三 control-read-scope): plans, review,
+ * architecture (docs/DESIGN.md + docs/architecture + docs/design) and the evidence directory
+ * as metadata-only summaries. Symlinked, hidden and non-matching names are never opened; the
+ * evidence contents stay unread (summary projection only). Missing directories are complete-empty.
+ */
+function scanAllowedDocs(dir: string, worktreeId: string, collect: ProjectCollect, state: ScanState): void {
+  let symlinkHits = 0;
+  const readDocsDir = (relDir: string, category: DocScanEntry['category'], extensions: string[], open: boolean): void => {
+    const absolute = join(dir, ...relDir.split('/'));
+    let dirStats;
+    try {
+      dirStats = lstatSync(absolute);
+    } catch {
+      return;
+    }
+    if (!dirStats.isDirectory() || dirStats.isSymbolicLink()) {
+      if (dirStats.isSymbolicLink()) symlinkHits += 1;
+      return;
+    }
+    let names: string[];
+    try {
+      names = readdirSync(absolute).sort();
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'EACCES' || code === 'EPERM') {
+        state.truncated = true;
+        addScanDiag(state, 'scan-permission', 1, 'document directory unreadable; that category is unknown, not empty', absolute);
+      }
+      return;
+    }
+    let count = 0;
+    for (const name of names) {
+      if (isHidden(name)) continue;
+      const fileAbs = join(absolute, name);
+      let stats;
+      try {
+        stats = lstatSync(fileAbs);
+      } catch {
+        continue;
+      }
+      if (stats.isSymbolicLink()) {
+        symlinkHits += 1;
+        continue;
+      }
+      if (!stats.isFile()) continue;
+      if (category === 'evidence' && EVIDENCE_SKIP_NAMES.has(name)) continue;
+      const lower = name.toLowerCase();
+      if (!extensions.some((ext) => lower.endsWith(ext))) continue;
+      count += 1;
+      if (count > STATUS_SCAN_CAPS.maxDocsPerKind) {
+        state.truncated = true;
+        addScanDiag(state, 'scan-doc-cap', 1, 'per-kind document cap (' + STATUS_SCAN_CAPS.maxDocsPerKind + ') reached under ' + relDir, relDir);
+        break;
+      }
+      const relPath = relDir + '/' + name;
+      if (!open) {
+        collect.docs.push({ category, relPath, text: null, sha256: null, worktreeIds: [worktreeId], notRead: 'evidence content is summarized, not opened' });
+        continue;
+      }
+      if (stats.size > STATUS_SCAN_CAPS.maxFileBytes) {
+        collect.oversizedFiles.push({ relPath, worktreeId });
+        continue;
+      }
+      try {
+        const text = readFileSync(fileAbs, 'utf8');
+        collect.docs.push({ category, relPath, text, sha256: sha256File(text), worktreeIds: [worktreeId], notRead: null });
+      } catch {
+        collect.docs.push({ category, relPath, text: null, sha256: null, worktreeIds: [worktreeId], notRead: 'file could not be read' });
+      }
+    }
+  };
+  readDocsDir(PLANS_REL_POSIX, 'plans', ['.md'], true);
+  readDocsDir(REVIEW_REL_POSIX, 'review', ['.md'], true);
+  readDocsDir(ARCH_DIR_REL_POSIX, 'architecture', ['.md', '.json'], true);
+  readDocsDir(ARCH_DESIGN_REL_POSIX, 'architecture', ['.md'], true);
+  for (const relPath of ARCH_ROOT_FILES_POSIX) {
+    const fileAbs = join(dir, ...relPath.split('/'));
+    let stats;
+    try {
+      stats = lstatSync(fileAbs);
+    } catch {
+      continue;
+    }
+    if (stats.isSymbolicLink()) {
+      symlinkHits += 1;
+      continue;
+    }
+    if (!stats.isFile()) continue;
+    if (stats.size > STATUS_SCAN_CAPS.maxFileBytes) {
+      collect.oversizedFiles.push({ relPath, worktreeId });
+      continue;
+    }
+    try {
+      const text = readFileSync(fileAbs, 'utf8');
+      collect.docs.push({ category: 'architecture', relPath, text, sha256: sha256File(text), worktreeIds: [worktreeId], notRead: null });
+    } catch {
+      collect.docs.push({ category: 'architecture', relPath, text: null, sha256: null, worktreeIds: [worktreeId], notRead: 'file could not be read' });
+    }
+  }
+  readDocsDir(EVIDENCE_REL_POSIX, 'evidence', ['.md', '.json'], false);
+  if (symlinkHits > 0) {
+    addScanDiag(state, 'symlink-skipped', symlinkHits, 'symlinked entries inside the allowlisted document directories were skipped, never followed or opened', dir);
+  }
+}
+
+interface ProbeItem {
+  relPath: string;
+  text: string | null;
+}
+
+/**
+ * Read-only git facts for every allowlisted path in one worktree: last-commit/blob binding,
+ * dirty/untracked flags and the verified_against resolution + scope comparison. Every judgement
+ * based on these facts lives in the shared pure projection (L-002); this function only observes.
+ */
+function probeWorktreeDocFacts(member: ProjectCollect): Record<string, DocGitFacts> {
+  const out: Record<string, DocGitFacts> = {};
+  const head = member.git.head;
+  if (head === null) return out;
+  const env = { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
+  const call = (args: string[], timeoutMs = 5000): { status: number | null; stdout: string } | null => {
+    const result = spawnSync('git', ['--no-optional-locks', ...args], { cwd: member.dir, encoding: 'utf8', env, timeout: timeoutMs });
+    if (result.error !== undefined) return null;
+    return { status: result.status, stdout: result.stdout ?? '' };
+  };
+  // `-z` keeps every record NUL-terminated and paths raw; `core.quotepath=off` additionally stops
+  // git from folding non-ASCII names into octal escapes. Line-based parsing of the quoted form
+  // silently loses dirty/untracked non-ASCII paths (PF-OBS-01A3 audit F1).
+  const statusRes = call(['-c', 'core.quotepath=off', 'status', '--porcelain', '-z', '-uall']);
+  const available = statusRes !== null;
+  const dirty = new Set<string>();
+  const untracked = new Set<string>();
+  if (statusRes !== null) {
+    const records = statusRes.stdout.split('\0');
+    if (records.length <= GIT_STATUS_LINE_CAP) {
+      for (let index = 0; index < records.length; index += 1) {
+        const record = records[index] ?? '';
+        if (record.length < 4) continue;
+        const xy = record.slice(0, 2);
+        const path = record.slice(3);
+        if (xy === '??') untracked.add(path);
+        else dirty.add(path);
+        // rename/copy entries: the target path is in this record, the source follows in the next one
+        if (xy.includes('R') || xy.includes('C')) index += 1;
+      }
+    }
+  }
+  const shallowRes = call(['rev-parse', '--is-shallow-repository']);
+  const shallow = shallowRes !== null && shallowRes.stdout.trim() === 'true';
+  const items: ProbeItem[] = [
+    ...member.taskPackages.map((b) => ({ relPath: b.relPath, text: b.text as string | null })),
+    ...member.receipts.map((b) => ({ relPath: b.relPath, text: b.text as string | null })),
+    ...member.docs.map((d) => ({ relPath: d.relPath, text: d.text })),
+  ];
+  let probed = 0;
+  for (const item of items) {
+    if (probed >= GIT_PROBE_PATH_CAP) break;
+    probed += 1;
+    const relPath = item.relPath;
+    const probe = documentProbe(relPath, item.text);
+    const docCommitRes = call(['log', '-1', '--format=%H', '--', relPath]);
+    const docCommitLine = docCommitRes !== null && docCommitRes.status === 0 ? (docCommitRes.stdout.trim().split('\n')[0] ?? '') : '';
+    const blobHeadRes = call(['rev-parse', '--verify', '--quiet', head + ':' + relPath]);
+    const docBlob = blobHeadRes !== null && blobHeadRes.status === 0 ? blobHeadRes.stdout.trim() : '';
+    let verifiedCommit: string | null = null;
+    if (probe.verifiedAgainst !== null && /^[0-9a-fA-F]{4,40}$/.test(probe.verifiedAgainst)) {
+      const rv = call(['rev-parse', '--verify', '--quiet', probe.verifiedAgainst + '^{commit}']);
+      if (rv !== null && rv.status === 0 && rv.stdout.trim() !== '') verifiedCommit = rv.stdout.trim();
+    }
+    let ancestorOfTarget: boolean | null = null;
+    let scopeUnchanged: boolean | null = null;
+    let existsAtVerified: boolean | null = null;
+    let blobAtVerified = '';
+    if (verifiedCommit !== null) {
+      const bv = call(['rev-parse', '--verify', '--quiet', verifiedCommit + ':' + relPath]);
+      if (bv !== null && bv.status === 0 && bv.stdout.trim() !== '') blobAtVerified = bv.stdout.trim();
+      existsAtVerified = blobAtVerified !== '';
+      if (verifiedCommit === head) {
+        ancestorOfTarget = true;
+      } else {
+        const mb = call(['merge-base', '--is-ancestor', verifiedCommit, head]);
+        ancestorOfTarget = mb === null ? null : mb.status === 0 ? true : mb.status === 1 ? false : null;
+      }
+      const scope = probe.scopePaths.length > 0 ? probe.scopePaths : [relPath];
+      const diff = call(['diff', '--quiet', verifiedCommit, head, '--', ...scope], 10000);
+      scopeUnchanged = diff === null ? null : diff.status === 0 ? true : diff.status === 1 ? false : null;
+    }
+    out[member.worktree.worktreeId + '\u0000' + relPath] = {
+      targetHead: head,
+      docCommit: docCommitLine === '' ? null : docCommitLine,
+      docBlob: docBlob === '' ? null : docBlob,
+      dirty: dirty.has(relPath),
+      untracked: untracked.has(relPath),
+      verifiedCommit,
+      blobAtVerified: blobAtVerified === '' ? null : blobAtVerified,
+      ancestorOfTarget,
+      scopeUnchanged,
+      existsAtVerified,
+      shallow,
+      available,
+    };
+  }
+  return out;
+}
+
+function mergeDocs(primary: DocScanEntry[], extra: DocScanEntry[], worktreeId: string): DocScanEntry[] {
+  const byKey = new Map<string, DocScanEntry>();
+  for (const d of [...primary, ...extra]) {
+    const key = d.relPath + '#' + (d.sha256 ?? d.notRead ?? 'n/a');
+    const existing = byKey.get(key);
+    if (existing === undefined) {
+      byKey.set(key, { ...d, worktreeIds: [...d.worktreeIds] });
+      continue;
+    }
+    if (!existing.worktreeIds.includes(worktreeId)) existing.worktreeIds.push(worktreeId);
+  }
+  return [...byKey.values()];
 }
 
 function mergeBlobs(primary: ContentBlob[], extra: ContentBlob[], worktreeId: string): ContentBlob[] {
@@ -511,6 +747,8 @@ export function buildProjectStatusReport(options: ProjectStatusOptions): Project
     let dirsComplete = true;
     const unreadableDirs: Array<{ kind: 'tasks' | 'ledgers'; path: string }> = [];
     const oversizedFiles: Array<{ relPath: string; worktreeId: string }> = [];
+    let docs: DocScanEntry[] = [];
+    const gitFacts: Record<string, DocGitFacts> = {};
     for (const member of group) {
       worktrees.push({ ...member.worktree });
       if (member.ledgerMissing) ledgerMissingWorktrees.push(member.worktree.worktreeId);
@@ -518,6 +756,8 @@ export function buildProjectStatusReport(options: ProjectStatusOptions): Project
       taskPackages = mergeBlobs(taskPackages, member.taskPackages, member.worktree.worktreeId);
       receipts = mergeBlobs(receipts, member.receipts, member.worktree.worktreeId);
       ledgers = mergeBlobs(ledgers, member.ledgers, member.worktree.worktreeId);
+      docs = mergeDocs(docs, member.docs, member.worktree.worktreeId);
+      Object.assign(gitFacts, probeWorktreeDocFacts(member));
       dirsComplete = dirsComplete && member.dirsComplete;
       unreadableDirs.push(...member.unreadableDirs);
       oversizedFiles.push(...member.oversizedFiles);
@@ -538,6 +778,8 @@ export function buildProjectStatusReport(options: ProjectStatusOptions): Project
       unreadableDirs,
       oversizedFiles,
       dirsComplete,
+      docs,
+      gitFacts,
     };
   });
   projects.sort((a, b) => (a.projectId < b.projectId ? -1 : a.projectId > b.projectId ? 1 : 0));
