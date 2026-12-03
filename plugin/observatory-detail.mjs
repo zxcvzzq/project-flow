@@ -14,7 +14,8 @@
  *   （正文永不返回）；敏感名（token/secret/credential/.env/.local/台账 jsonl）拒绝。
  * - 主动内容/外部资源：正文按原文返回、只打标记（renderHint=inert），绝不抓取。
  * - 旧版本：当前索引没有该 docId 时，可按 (relPath, revision) 在有界 git 历史中
- *   定位；定位不到返回明确的 `revision_unlocatable`（不是静默换版）。
+ *   定位；定位前对重建对象复跑与主路径同一套准入策略（evidence/敏感名同样拒绝，
+ *   PF-OBS-01A4-FIX F-01）；定位不到返回明确的 `revision_unlocatable`（不是静默换版）。
  * - 输出恒为一行 JSON（observatory-detail.v1 信封），错误 {schemaVersion:1,ok:false,
  *   error:{code,message[,hint]}}；输入错误 exit 2、查询/拒绝错误 exit 1、成功 exit 0，
  *   均无堆栈。无墙钟字段：同一内容快照两次运行逐字节一致（两入口深相等的前提）。
@@ -399,6 +400,20 @@ function main() {
     }
     revision = flags.revision;
     locator = flags.locator;
+    // PF-OBS-01A4-FIX (audit F-01): rebuild the historical doc BEFORE any git probe and
+    // re-run the same admission gate the indexed hit path uses (category/type/sensitive).
+    // Evidence stays metadata-only and sensitive names stay refused through this branch too.
+    doc = {
+      docId: flags.doc,
+      category: anchorCategory(anchorHits, relPath),
+      relPath,
+      title: null,
+      taskId: null,
+      batchId: null,
+      locator: flags.locator,
+      freshness: { value: 'unknown', state: 'known', reason: 'historical version served from git; freshness of the old revision is not re-judged here' },
+    };
+    policyGate(doc);
     let located = null;
     for (const anchor of anchorHits) {
       const dir = worktreePath(anchor.project, anchor.evidence?.worktreeId);
@@ -417,16 +432,6 @@ function main() {
       });
     }
     project = located.project;
-    doc = {
-      docId: flags.doc,
-      category: anchorCategory(anchorHits, relPath),
-      relPath,
-      title: null,
-      taskId: null,
-      batchId: null,
-      locator: flags.locator,
-      freshness: { value: 'unknown', state: 'known', reason: 'historical version served from git; freshness of the old revision is not re-judged here' },
-    };
     source = { kind: 'git', commit: located.commit };
     body = located.text;
   }

@@ -152,6 +152,10 @@ function cleanup(...dirs: string[]): void {
   for (const dir of dirs) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
 }
 
+function formulaDocId(relPath: string, revision: string): string {
+  return 'doc-' + sha256(relPath + '#' + revision).slice(0, 10);
+}
+
 function docFor(envelope: Record<string, any>, relPath: string): { doc: Record<string, any>; project: Record<string, any> } {
   for (const project of envelope.projects as Array<Record<string, any>>) {
     for (const doc of project.documents as Array<Record<string, any>>) {
@@ -442,6 +446,136 @@ test('D8: stale snapshotId keeps retention keys and reports staleness instead of
 // ---------------------------------------------------------------------------
 // D9 — input surface: roots are explicit, malformed values exit 2 without a stack
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// FX — PF-OBS-01A4-FIX / audit F-01: the out-of-index (relPath, revision)
+// fallback must re-run the SAME policyGate as the indexed hit path before
+// returning any content. Probes P-EV-CURRENT / P-EV-OLD / P-TOK-OLD are the
+// auditor's three reproduced bypasses, captured as permanent regressions.
+// ---------------------------------------------------------------------------
+
+const EV_CURRENT = '# evidence note\nEVIDENCE-BODY-CURRENT must stay metadata-only\n';
+const EV_OLD = '# evidence changed\nEVIDENCE-BODY-OLD historical revision\n';
+const EV_NEW = '# evidence changed\nEVIDENCE-BODY-NEW current revision\n';
+const TOK_V1 = '# token plan\nSECRET-TOKEN-BODY-V1 rotated away\n';
+const TOK_V2 = '# token plan\nSECRET-TOKEN-BODY-V2 current\n';
+const RECEIPT_T2_V1 = [
+  '---',
+  'title: 交付-T2',
+  'doc_type: delivery_receipt',
+  'status: DONE',
+  'owner: t',
+  'last_verified: 2026-12-01',
+  'verified_against: HEAD',
+  '---',
+  '',
+  '# t2',
+  'control-marker-v1',
+  '',
+].join('\n');
+const RECEIPT_T2_V2 = RECEIPT_T2_V1.replace('control-marker-v1', 'control-marker-v2');
+
+/**
+ * Two-commit fixture: evidence current (never touched), evidence changed (v1→v2),
+ * sensitive-named plan (v1→v2) and an admitted tasks receipt (v1→v2) as control.
+ * The scanner never opens evidence bodies, so the (relPath, content-sha) formula
+ * docId is always out-of-index for evidence — exactly the audit probe shape.
+ */
+function makePolicyFixture(): { ws: string; proj: string } {
+  const ws = mkdtempSync(join(tmpdir(), 'flow-a4fx-'));
+  const proj = join(ws, 'proj');
+  write(join(proj, '.flow.json'), JSON.stringify({ project: 'proj', kit: { path: '/kit', version: 'v4.6' } }));
+  write(join(proj, 'docs/engineering/plans/P1.md'), PLAN_V1);
+  write(join(proj, 'docs/engineering/plans/token-plan.md'), TOK_V1);
+  write(join(proj, 'docs/engineering/evidence/note.md'), EV_CURRENT);
+  write(join(proj, 'docs/engineering/evidence/changed.md'), EV_OLD);
+  write(join(proj, 'docs/engineering/tasks/交付-T2.md'), RECEIPT_T2_V1);
+  git(proj, ['init', '-q', '-b', 'main']);
+  git(proj, ['config', 'user.email', 't@example.invalid']);
+  git(proj, ['config', 'user.name', 't']);
+  git(proj, ['add', '-A']);
+  git(proj, ['commit', '-q', '-m', 'v1']);
+  write(join(proj, 'docs/engineering/plans/P1.md'), PLAN_V1.replace('first step', 'first step (v2)'));
+  write(join(proj, 'docs/engineering/plans/token-plan.md'), TOK_V2);
+  write(join(proj, 'docs/engineering/evidence/changed.md'), EV_NEW);
+  write(join(proj, 'docs/engineering/tasks/交付-T2.md'), RECEIPT_T2_V2);
+  git(proj, ['add', '-A']);
+  git(proj, ['commit', '-q', '-m', 'v2']);
+  return { ws, proj };
+}
+
+function runOutIndexProbe(ws: string, relPath: string, revision: string): { status: number; stdout: string; stderr: string; data: Record<string, any> } {
+  const r = runDetail([
+    'get',
+    `--root=${ws}`,
+    `--doc=${formulaDocId(relPath, revision)}`,
+    `--revision=${revision}`,
+    `--locator=${relPath}`,
+  ]);
+  let data: Record<string, any>;
+  try {
+    data = JSON.parse(r.stdout) as Record<string, any>;
+  } catch {
+    data = {};
+  }
+  return { status: r.status ?? -1, stdout: r.stdout, stderr: r.stderr, data };
+}
+
+test('FX1 (audit P-EV-CURRENT): evidence CURRENT body via the out-of-index fallback is refused, not served', () => {
+  const { ws, proj } = makePolicyFixture();
+  try {
+    const p = runOutIndexProbe(ws, 'docs/engineering/evidence/note.md', sha256(EV_CURRENT));
+    assert.equal(p.status, 1, `probe exit=${p.status} ok=${p.data.ok} leaked=${p.stdout.includes('EVIDENCE-BODY-CURRENT')}`);
+    assert.equal(p.data.ok, false);
+    assert.equal(p.data.error.code, 'evidence_metadata_only', `code=${p.data.error?.code}`);
+    assert.doesNotMatch(p.stdout, /EVIDENCE-BODY-CURRENT/, 'evidence body never served through the fallback');
+    assert.doesNotMatch(p.stdout + p.stderr, /^\s+at\s/m, 'no stack');
+  } finally {
+    cleanup(ws, dirname(proj));
+  }
+});
+
+test('FX2 (audit P-EV-OLD): evidence HISTORICAL body via the out-of-index fallback is refused, not served', () => {
+  const { ws, proj } = makePolicyFixture();
+  try {
+    const p = runOutIndexProbe(ws, 'docs/engineering/evidence/changed.md', sha256(EV_OLD));
+    assert.equal(p.status, 1, `probe exit=${p.status} ok=${p.data.ok} leaked=${p.stdout.includes('EVIDENCE-BODY-OLD')}`);
+    assert.equal(p.data.ok, false);
+    assert.equal(p.data.error.code, 'evidence_metadata_only', `code=${p.data.error?.code}`);
+    assert.doesNotMatch(p.stdout, /EVIDENCE-BODY-OLD/, 'historical evidence body never served');
+    assert.doesNotMatch(p.stdout + p.stderr, /^\s+at\s/m, 'no stack');
+  } finally {
+    cleanup(ws, dirname(proj));
+  }
+});
+
+test('FX3 (audit P-TOK-OLD): sensitive-named historical body via the out-of-index fallback is refused', () => {
+  const { ws, proj } = makePolicyFixture();
+  try {
+    const p = runOutIndexProbe(ws, 'docs/engineering/plans/token-plan.md', sha256(TOK_V1));
+    assert.equal(p.status, 1, `probe exit=${p.status} ok=${p.data.ok} leaked=${p.stdout.includes('SECRET-TOKEN-BODY-V1')}`);
+    assert.equal(p.data.ok, false);
+    assert.equal(p.data.error.code, 'sensitive_path', `code=${p.data.error?.code}`);
+    assert.doesNotMatch(p.stdout, /SECRET-TOKEN-BODY/, 'sensitive body never served');
+    assert.doesNotMatch(p.stdout + p.stderr, /^\s+at\s/m, 'no stack');
+  } finally {
+    cleanup(ws, dirname(proj));
+  }
+});
+
+test('FX4 (control): the same fallback still serves an admitted tasks document from git history after the gate', () => {
+  const { ws, proj } = makePolicyFixture();
+  try {
+    const p = runOutIndexProbe(ws, 'docs/engineering/tasks/交付-T2.md', sha256(RECEIPT_T2_V1));
+    assert.equal(p.status, 0, `control exit=${p.status} code=${p.data.error?.code ?? '-'} ${p.data.error?.message ?? ''}`);
+    assert.equal(p.data.ok, true);
+    assert.equal(p.data.body, RECEIPT_T2_V1, 'admitted historical body still served');
+    assert.equal(p.data.source.kind, 'git');
+    assert.equal(p.data.document.category, 'tasks');
+  } finally {
+    cleanup(ws, dirname(proj));
+  }
+});
 
 test('D9: no root (env cleared) and malformed values exit 2 with the error envelope and no stack', () => {
   const { ws, proj } = makeFixture();
