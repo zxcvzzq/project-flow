@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "artifact": "PF-ROUTING-02B0-expected",
+  "policyVersion": "02B-contract-v1",
+  "synthetic": true,
+  "derivation": "本文件与 events.json 分离：期望值由 builder 依 contract.md §2-§5 手算得出（过程见 docs/engineering/evidence/PF-ROUTING-02B0/M2-M4 证据），供独立复算比对，不由代码回放生成。",
+  "sharedExpectation": {
+    "projectKeyRule": "同仓两 worktree（synthetic/project-flow）→ 同一 projectKey=syn-pk-projectflow；键不含 worktree 绝对路径",
+    "budgetDefaults": "各场景首试 softDeadline=T0+30，S3 替补软截止为固定偏移 T0+47；进入 extended 后 hardDeadline=T0+45；进度窗口 5 分钟；延期额度=1/run，handoff 与 resume 均不重置"
+  },
+  "scenarios": {
+    "S0": {
+      "finalRunState": "queued",
+      "counts": { "launches": 0, "attempts": 0, "outerDispatches": 1, "progressSnapshots": 0, "deadlineDecisions": 0, "extensionsUsed": 0, "terminalNotifications": 0, "outboxDeliveries": 0, "acks": 0, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": null, "ok": null, "failure": null },
+      "handCalc": "仅受理：job_submitted+plan_frozen → outerDispatches=1；无 attempt_started → launches=0；契约 §2 行 1：受理不触发交付/评分/完成通知 → 通知 0、delivered=null。"
+    },
+    "S1": {
+      "finalRunState": "succeeded",
+      "counts": { "launches": 1, "attempts": 1, "outerDispatches": 1, "progressSnapshots": 0, "deadlineDecisions": 0, "extensionsUsed": 0, "terminalNotifications": 1, "outboxDeliveries": 1, "acks": 1, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": true, "ok": true, "failure": null },
+      "notification": { "eventId": "EV-S1-N1", "txId": "TX-S1", "atomicWithTerminal": true },
+      "handCalc": "退出 00:20 < 软截止 00:30 → 到点检查 0 次（B1 口径）；无快照、无延期；terminal(enqueued) 共享 TX-S1；ACK 一条。"
+    },
+    "S2": {
+      "finalRunState": "succeeded",
+      "counts": { "launches": 1, "attempts": 1, "outerDispatches": 1, "progressSnapshots": 1, "deadlineDecisions": 2, "extensionsUsed": 1, "terminalNotifications": 1, "outboxDeliveries": 1, "acks": 1, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": true, "ok": true, "failure": null },
+      "notification": { "eventId": "EV-S2-N1", "txId": "TX-S2", "atomicWithTerminal": true },
+      "handCalc": "窗口=min(5,15/2)=5 → [00:25,00:30]；上报 00:27/00:29 均命中，存活+额度 1 → 延期一次（额度 1→0，同 tx 写证据+降权+hard=00:45）；退出 00:43 < 00:45 → 验交优先；硬截止 00:45 到点时 run 已终态 → EV-S2-15 记一次『丢弃』决策：决策数=软 1+硬 1=2、撤销 0；快照只在软截止取 1 次。"
+    },
+    "S3": {
+      "finalRunState": "succeeded",
+      "counts": { "launches": 2, "attempts": 2, "outerDispatches": 2, "progressSnapshots": 1, "deadlineDecisions": 1, "extensionsUsed": 0, "terminalNotifications": 1, "outboxDeliveries": 1, "acks": 1, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": true, "ok": true, "failure": null, "deliveredByAttempt": 2 },
+      "notification": { "eventId": "EV-S3-N1", "txId": "TX-S3", "atomicWithTerminal": true },
+      "handCalc": "窗口 [00:25,00:30] 内证据 0（00:08/00:12 在窗外）→ 不延期、撤销 a1（先撤权→回收→冻结，§4 顺序）；a1 到期时刻延期守卫不满足，额度=1 保留至 run 级；a2 软截止 00:47，总预算上限=30+15+15=60 分钟 ≤ Σ授权软时限(30+15)+1 延期(15)=60 ✓；a2 00:40 交付归 a2 writeToken；换人 → launches=2、外层派单=2、快照=1、延期=0。"
+    },
+    "S4": {
+      "finalRunState": "succeeded",
+      "counts": { "launches": 1, "attempts": 1, "outerDispatches": 1, "progressSnapshots": 0, "deadlineDecisions": 1, "extensionsUsed": 0, "terminalNotifications": 1, "outboxDeliveries": 1, "acks": 1, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": true, "ok": true, "failure": null },
+      "notification": { "eventId": "EV-S4-N1", "txId": "TX-S4", "atomicWithTerminal": true },
+      "handCalc": "同 ts=00:30：契约 §2 竞态规则『先验交』→ 撤销动作 0、进度快照 0；软截止记 1 次『superseded_by_exit』决策（每截止至多决策一次，这里正好一次）；delivered/ok 按退出时产物验交。"
+    },
+    "S5": {
+      "finalRunState": "needs_assignment",
+      "counts": { "launches": 1, "attempts": 1, "outerDispatches": 1, "progressSnapshots": 1, "deadlineDecisions": 2, "extensionsUsed": 1, "terminalNotifications": 1, "outboxDeliveries": 1, "acks": 1, "quarantined": 1, "reruns": 0 },
+      "delivery": { "delivered": false, "ok": false, "failure": null, "sealedAttempt": 1 },
+      "notification": { "eventId": "EV-S5-N1", "txId": "TX-S5", "atomicWithTerminal": true, "kind": "intervention" },
+      "handCalc": "00:30 快照命中 00:26/00:29 → 延期（额度 1→0）；00:45 硬截止二次到点：无新宽限 → 撤权→确认回收→冻结，终止成本单记；候选链长 1 已用尽 → needs_assignment(reason=candidates_exhausted_after_timeout)，一条 kind=intervention 通知（与终态成功通知互斥，仍满足每 run ≤1）；00:47 迟到旧回执隔离：delivered 不变 false、启动计数不变 1、归属仍 a1；决策数：软 1 + 硬 1 = 2。"
+    },
+    "S6": {
+      "finalRunState": "succeeded",
+      "counts": { "launches": 1, "attempts": 1, "outerDispatches": 1, "progressSnapshots": 1, "deadlineDecisions": 1, "extensionsUsed": 1, "terminalNotifications": 1, "outboxDeliveries": 1, "acks": 1, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": true, "ok": true, "failure": null },
+      "notification": { "eventId": "EV-S6-N1", "txId": "TX-S6", "atomicWithTerminal": true },
+      "handCalc": "崩溃 [00:29:30,00:33] 跨软截止；重启后到期事件处理一次（decidedBefore=false）；恢复窗口=[快照时刻-5min,快照时刻]=[00:28,00:33] → 00:29 命中、00:26 在窗外 → 有效证据 1，存活 → 延期（额度 1→0）；不重跑旧进程（launches 仍 1）；00:42 退出早于 00:45 → 验交成功。"
+    },
+    "S7": {
+      "finalRunState": "needs_assignment",
+      "counts": { "launches": 1, "attempts": 1, "outerDispatches": 1, "progressSnapshots": 1, "deadlineDecisions": 1, "extensionsUsed": 0, "terminalNotifications": 1, "outboxDeliveries": 1, "acks": 1, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": false, "ok": false, "failure": null, "sealedAttempt": 1 },
+      "notification": { "eventId": "EV-S7-N1", "txId": "TX-S7", "atomicWithTerminal": true, "kind": "intervention" },
+      "handCalc": "无进度 → 撤权后回收检查失败（PID 存活/撤权不可证）→ §4 步骤 2 禁止放行替补 → launches 停在 1；原树保留，needs_assignment(reason=takeover_unsafe)，一条 kind=intervention 通知；延期额度未用但 run 停车，人工接续同单时额度仍为 1。"
+    },
+    "S8": {
+      "finalRunState": "succeeded",
+      "counts": { "launches": 2, "attempts": 2, "outerDispatches": 2, "progressSnapshots": 0, "deadlineDecisions": 0, "extensionsUsed": 0, "terminalNotifications": 1, "outboxDeliveries": 1, "acks": 1, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": true, "ok": true, "failure": null, "deliveredByAttempt": 2 },
+      "notification": { "eventId": "EV-S8-N1", "txId": "TX-S8", "atomicWithTerminal": true },
+      "handCalc": "a1 自然 exit 1+429 即回收确认 → 撤权→冻结，quota 策略自动切下一位；到点决策 0（非截止驱动）、快照 0；换人 +1 派单 → 2；延期额度不因 quota 换人消耗（仍 1）；a2 带入部分成果须记出处并重新验证，交付归属 a2。"
+    },
+    "S9": {
+      "finalRunState": "stopped_auth",
+      "counts": { "launches": 1, "attempts": 1, "outerDispatches": 1, "progressSnapshots": 0, "deadlineDecisions": 0, "extensionsUsed": 0, "terminalNotifications": 1, "outboxDeliveries": 1, "acks": 1, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": false, "ok": false, "failure": "infrastructure_failed", "reason": "auth" },
+      "notification": { "eventId": "EV-S9-N1", "txId": "TX-S9", "atomicWithTerminal": true },
+      "handCalc": "auth 信号 → 立即停止并通知，不切替补（launches=1、dispatches=1）；基础设施事件单记，不扣模型分（§3 观测失效同口径归 0 分事实，评分细节属 02C）。"
+    },
+    "S10": {
+      "finalRunState": "succeeded",
+      "counts": { "launches": 1, "attempts": 1, "outerDispatches": 1, "progressSnapshots": 0, "deadlineDecisions": 0, "extensionsUsed": 0, "terminalNotifications": 1, "outboxDeliveries": 2, "acks": 2, "duplicateEventsIgnored": 1, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": true, "ok": true, "failure": null },
+      "notification": { "eventId": "EV-S10-N1", "txId": "TX-S10", "atomicWithTerminal": true, "deliveryAttempts": [ { "ts": "00:22", "ackReturned": false }, { "ts": "00:51", "acked": "00:52" } ] },
+      "handCalc": "ACK 丢失 → outbox 仍挂 EV-S10-N1（同 eventId 重投，通知条数仍 1）；重投绝不重跑（launches 不变、无新 attempt_started）；接收端按 eventId 去重 → 结果不重复应用；收到 1 次有效 ACK 和 1 次幂等 no-op ACK → acks=2；seq9 注入重复 (projectKey,EV-S10-05) → duplicate_ignored，状态不变。"
+    },
+    "S11": {
+      "finalRunState": "needs_assignment",
+      "counts": { "launches": 1, "attempts": 1, "outerDispatches": 1, "progressSnapshots": 0, "deadlineDecisions": 0, "extensionsUsed": 0, "terminalNotifications": 1, "outboxDeliveries": 1, "acks": 1, "quarantined": 0, "reruns": 0 },
+      "delivery": { "delivered": false, "ok": false, "failure": "missing_receipt" },
+      "notification": { "eventId": "EV-S11-N1", "txId": "TX-S11", "atomicWithTerminal": true, "kind": "intervention" },
+      "v1Projection": { "exitCode": 0, "failure": "other", "delivered": false, "ok": false },
+      "handCalc": "exit 0 + 无本 attempt 回执 → §2『exit 0 缺回执不能成功交付』→ missing_receipt；不自动重派（有替补也不启动）→ needs_assignment 交中层；v1 兼容投影 exitCode=0/failure=other（旧读端不计成功），v2 记 missing_receipt。"
+    }
+  },
+  "invariants": [
+    "I1 每 attempt 恰一次 attempt_started；launches == attempts 总数",
+    "I2 extensionsUsed ≤ 1 / run；handoff、resume、新 runId 接续同一工单均不重置（S3/S7/S8 各保持剩余额度可核对）",
+    "I3 每个到达的截止恰好一条决策记录（含 superseded/discard 两种显式结果）",
+    "I4 每 run terminal_recorded ≤ 1；通知与『需介入』互斥，每 run ≤ 1 条有效终态通知",
+    "I5 notification_redelivered 保留原 eventId；不产生新 terminal_recorded 与新 attempt_started",
+    "I6 重复 (projectKey,eventId) 事件零状态变化",
+    "I7 late_artifact_quarantined 不改 delivered/ok、归属与启动计数",
+    "I8 terminal_recorded 与 notification_enqueued 共享 txId（原子对）",
+    "I9 放行替补前必须已撤权、确认回收并冻结工作树（S3 主动回收，S8 自然退出确认；S7 回收检查失败即停车）",
+    "I10 总预算：各场景替补/延期后终态时刻 ≤ T0+60min（授权软时限和 + 1 次延期）"
+  ],
+  "replayPerturbations": {
+    "duplicates": "对任意场景注入重复事件（同 eventId）→ 最终状态与副作用计数不变；duplicateEventsIgnored 可增加（S10 seq9 为显式样例）",
+    "independentReorder": "交换无因果事件的顺序（如 progress_reported 与 notification_delivered）→ 结果不变；有因果对（主动回收路径 revoke→reap→freeze→handoff→start2）违序注入必须报错/拒绝，不得静默重排",
+    "ackLoss": "删除任一 acked 事件 → 重连后同 eventId 重投一次并补 ACK，不新增通知",
+    "lateReceipt": "在任一 handoff/终态后追加旧 attempt 产物事件 → quarantine + I7 不变",
+    "tieSwap": "S4 中把 deadline_soft 的 seq 挪到 process_exit 之前（ts 不变）→ 结论必须不变（先验交），验证判定不以数组顺序为准"
+  }
+}

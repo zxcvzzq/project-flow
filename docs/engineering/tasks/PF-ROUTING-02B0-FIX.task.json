@@ -1,0 +1,189 @@
+{
+  "id": "PF-ROUTING-02B0-FIX",
+  "title": "02B0 契约、夹具与期望一致性小修",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-ROUTING-02B0"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-routing-02b0-fix",
+    "head": "2360ab3714b6292563019546ccefa0b830093124"
+  },
+  "plan_version": 1,
+  "objective": "按独立审计 CHANGES_REQUESTED 修复 02B0 契约、事件夹具与期望投影的不一致：S5 硬截止补冻结事件，S5/S7 failure 收回冻结六类或 null，S8 冻结字段补全，并收敛 F3–F7 记录问题；不扩展 02A 六类、不改实现代码。",
+  "non_goals": [
+    "不实现 supervisor、定时器、通知端、CLI 或真实台账写入。",
+    "不扩展 02A 冻结的六类失败；不改变 12 个场景的终态与副作用计数基线。"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02B0-AUD.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/contract.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/events.json"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02B0/expected.json"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/plans/PF-ROUTING-02B0/contract.md",
+    "docs/engineering/plans/PF-ROUTING-02B0/events.json",
+    "docs/engineering/plans/PF-ROUTING-02B0/expected.json",
+    "docs/engineering/evidence/PF-ROUTING-02B0/M1.md",
+    "docs/engineering/evidence/PF-ROUTING-02B0/M2.md",
+    "docs/engineering/evidence/PF-ROUTING-02B0/M3.md",
+    "docs/engineering/evidence/PF-ROUTING-02B0/M4.md",
+    "docs/engineering/evidence/PF-ROUTING-02B0/M5.md",
+    "docs/engineering/evidence/PF-ROUTING-02B0-FIX/**",
+    "docs/engineering/tasks/交付-PF-ROUTING-02B0-FIX.md",
+    "docs/engineering/experience/GEN-PF-ROUTING-02B0-FIX.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "sql/**",
+    "apps/**",
+    "packages/**",
+    "services/**",
+    "scripts/**",
+    "plugin/**",
+    "dsh-plugin/**",
+    "skills/**",
+    "config/**",
+    "models*.json",
+    ".flow.json",
+    "gate.json",
+    "**/.env*",
+    "**/.local/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "docs/engineering/tasks/交付-PF-ROUTING-02B0.md"
+  ],
+  "criteria": [
+    {
+      "id": "F1",
+      "statement": "S5 硬截止回收 confirmed 后、needs_assignment 前必须有 worktree_frozen 事件，字段覆盖契约 §4 第 3 步的 base/head/已提交/暂存/未暂存/未跟踪 sha256/已跑测试/已验/未验/剩余/原回执；不改变 S5 终态与副作用计数。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0-FIX/F1.md"
+    },
+    {
+      "id": "F2",
+      "statement": "S5/S7 delivery.failure 只能取 02A 冻结六类之一或 null；不得新增失败分类。原因保留在 needs_assignment.reason 与 notification.kind；expected 与三件套同步。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0-FIX/F2.md"
+    },
+    {
+      "id": "F3",
+      "statement": "在 contract §3 明示夹具软截止统一锚定 T0+minutes（attempt_started 的 ts 仅作顺序记账），真实实现仍从 attempt_started 起算；消除 notes 与公式的未声明冲突。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0-FIX/F3.md"
+    },
+    {
+      "id": "F4",
+      "statement": "S8 worktree_frozen 补齐 §4 六字段（stagedDiffHash/unstagedDiffHash/testsRun/verifiedCriteria/unverifiedCriteria/remaining），或按契约显式声明减字段理由；不得只留 base/head/untracked/oldReceipt。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0-FIX/F4.md"
+    },
+    {
+      "id": "F5",
+      "statement": "更正 M3 对 S8 顺序的描述：S8 是自然 exit 先于 revoke，不是 revoke 先于 process_group_reaped；明确自然退出即回收确认，I9 仍成立。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0-FIX/F5.md"
+    },
+    {
+      "id": "F6",
+      "statement": "更正 S3 budgetFormula 的归属标注，使 30/15/15 三项的所有者与算式一致，算术与终态不变。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0-FIX/F6.md"
+    },
+    {
+      "id": "F7",
+      "statement": "contract §1/§5 增补计数与字段定义小节，至少定义 outerDispatches 受理基线、acks 是否含 no-op、stateVersion CAS 适用范围；与 expected/M4 对齐。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0-FIX/F7.md"
+    },
+    {
+      "id": "F8",
+      "statement": "三件套 JSON 全部可解析；12 场景按契约重算的终态与计数与 expected 一致；不引入六类外 failure；全量 npm run check 691/691；check-return 对固定 setup 0 errors。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02B0-FIX/F8.md"
+    }
+  ],
+  "red_lines": [
+    "本包只修 02B0 的契约、夹具、期望与证据记录，不实现 supervisor/ACK，不扩展 02A 六类失败。",
+    "D1 只改 docs/engineering/plans/PF-ROUTING-02B0/ 三件套；D2 只改本包证据、回执与 GEN。必须 stage 并 commit D1/D2；PF 通用 playbook 里与本包相反的 no-commit 句不适用。",
+    "在独立 setup 的 HEAD 启动；交付前重算 12 场景并在证据中列命令、退出码、输入/输出差异；不得只改 expected 反向适配。",
+    "禁止 8787/8812、云端/生产、凭据、真实供应商和正式 gate；禁止 push、修改配置/台账及其他工作树。",
+    "回滚点：撤回本修复即回到 2360ab3 的 02B0 交付；JOB/ACK 不得消费未修复版本。"
+  ],
+  "estimate": {
+    "minutes": 25,
+    "extensionMinutes": 10,
+    "confidence": "high",
+    "basis": "小修 3 个契约文件与 M2/M3/M4/M5 证据，重算 12 场景并跑质量门。",
+    "source": "package",
+    "primary": "codex-sol",
+    "agent": "codex",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "fallback": [
+      "cc-qwen38-flash",
+      "codebuddy-hy4"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-ROUTING-02B0/contract.md",
+      "docs/engineering/plans/PF-ROUTING-02B0/events.json",
+      "docs/engineering/plans/PF-ROUTING-02B0/expected.json"
+    ],
+    "note": "修复不改变 02B0 的 12 场景基线，只收敛三方一致性与记录。"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入与版本",
+      "期望",
+      "实际",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  },
+  "experience": {
+    "note": "按固定对象重开证据；记录采纳或拒绝的理由及新增发现。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "独立复核实际结果",
+        "rule": "从原始输入独立复算并保留实际结果。",
+        "why": "修复后重新对 12 场景按契约重算，不反向改 expected 适配。",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}
