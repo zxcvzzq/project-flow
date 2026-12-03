@@ -399,6 +399,12 @@
       "model": "deepseek-v4-flash",
       "tier": "high",
       "note": "DSH headless 只读审计位；read-only 沙箱。"
+    },
+    "cc-qwen38-flash-ro": {
+      "executor": "claude-ro",
+      "model": "qwen3.8-flash",
+      "tier": "high",
+      "note": "Claude Code 只读审计/复核位；dontAsk + 工具白名单。"
     }
   },
   "profiles": {
@@ -413,8 +419,6 @@
       "adaptive": true,
       "strategy": "weighted",
       "prefer": [
-        "copilot-luna",
-        "qoder-qwen38-max",
         "codebuddy-hy4",
         "cc-qwen38-flash",
         "grok-build-fast",
@@ -422,29 +426,25 @@
         "codex-sol",
         "mimo-flash"
       ],
-      "note": "按用户指定权重：Copilot、Qoder、CodeBuddy、Claude Code、Grok 优先；DSH/Codex/MiMo 在其后。"
+      "note": "按用户 2026-12-03 指示：Copilot/Qoder 额度耗尽，移出默认池；CodeBuddy、Claude Code qwen3.8、Grok、DSH、Codex Sol、MiMo 依次。"
     },
     "auditor": {
       "prefer": [
-        "copilot-luna-ro",
         "codebuddy-hy4-ro",
-        "cc-qwen4-max-ro",
+        "cc-qwen38-flash-ro",
         "grok-47-ro",
-        "qoder-qwen4-max-ro",
         "dsh-deepseek-ro"
       ],
-      "note": "独立审计：非 Codex 只读池；首选中转 Copilot，避免最贵的 Codex。"
+      "note": "独立审计：非 Codex 只读池；已移除 Copilot/Qoder；CodeBuddy 首发，Claude qwen3.8 只读候补。"
     },
     "reviewer": {
       "prefer": [
-        "qoder-qwen4-max-ro",
-        "copilot-luna-ro",
+        "cc-qwen38-flash-ro",
         "codebuddy-hy4-ro",
-        "cc-qwen4-max-ro",
         "grok-47-ro",
         "dsh-deepseek-ro"
       ],
-      "note": "独立复核：与 auditor 不同首发，降低同一模型自审风险。"
+      "note": "独立复核：与 auditor 不同首发；已移除 Copilot/Qoder/qwen4-max 高价位。"
     },
     "ops": {
       "adaptive": true,

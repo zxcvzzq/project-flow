@@ -164,19 +164,20 @@ provider model ID and configured reasoning effort. An executor can declare a sta
 
 | Purpose | Profile | Model preference in the sample | Routing |
 | --- | --- | --- | --- |
-| Implementation | `builder` | Copilot auto → Qoder Qwen3.8-Max → CodeBuddy hy4std → Claude Code qwen3.8-flash → Grok Build Fast → DSH → Codex Sol → MiMo Flash | Weighted over tasks |
+| Implementation | `builder` | CodeBuddy hy4std → Claude Code qwen3.8-flash → Grok Build Fast → DSH → Codex Sol → MiMo Flash | Weighted over tasks |
 | Operations | `ops` | Codex Sol high → Astra high → MiMo Flash | Ranked from observations |
 | Planning | `planner` | Astra xhigh → MiMo Pro | Fixed, selected with `--profile=planner` |
-| Independent audit | `auditor` | Copilot → CodeBuddy → Claude Code → Grok → Qoder → DSH, all read-only slots | Fixed |
-| Independent review | `reviewer` | Qoder → Copilot → CodeBuddy → Claude Code → Grok → DSH, all read-only slots | Fixed |
+| Independent audit | `auditor` | CodeBuddy → Claude Code qwen3.8 → Grok → DSH, all read-only slots | Fixed |
+| Independent review | `reviewer` | Claude Code qwen3.8 → CodeBuddy → Grok → DSH, all read-only slots | Fixed |
 | Low-cost smoke test | `smoke` | MiMo Flash | Fixed, selected with `--profile=smoke` |
 
 Set `"adaptive": true` for score-based ranking, or add `"strategy": "weighted"` to distribute
 first attempts across tasks. Weighted routing reserves 15% of the total share equally across
 distinct candidates and distributes the remaining 85% by score. Repeated aliases for the same
 Agent, model and reasoning setting get one share. With no matching history, the example
-implementation shares are about 28.43%, 20.65%, 15.15%, 11.26%, 8.51%, 6.57%, 5.19% and 4.22% in the preference order above.
-The actual first choice is drawn consistently for the same role, profile, task ID and history.
+implementation shares depend on the recorded scores; the 15% exploration reserve is split
+equally across distinct candidates. The actual first choice is drawn consistently for the same
+role, profile, task ID and history.
 The remaining candidates follow score order and enter execution only after quota failures.
 Static profiles follow their configured order. Audit and review require static profiles with
 read-only executors.
