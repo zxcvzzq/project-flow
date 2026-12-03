@@ -1,0 +1,150 @@
+{
+  "id": "PF-OBS-01A4-FIX-AUD",
+  "title": "独立复验详情适配器策略门修复",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a4-fix-aud",
+    "head": "8059376cbe57aae89c01729a0de3cf14645eb87e"
+  },
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-01A4-FIX"
+  ],
+  "dispatch_profile": "auditor-strong",
+  "objective": "独立复验 PF-OBS-01A4-FIX：out-of-index 历史定位分支策略门、三条探针回归、原 032f100 红→D2 绿、F-02/F-03/F-04 更正记录与交付边界。",
+  "non_goals": [
+    "不改产品/测试/文档/任务包；不复用 builder 探针作为唯一证据；不执行正式 gate；不访问 8787/8812/云端/真实凭据。"
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-OBS-01A4-FIX-AUD/**",
+    "docs/engineering/tasks/交付-PF-OBS-01A4-FIX-AUD.md",
+    "docs/engineering/experience/GEN-PF-OBS-01A4-FIX-AUD.md"
+  ],
+  "forbidden_paths": [
+    "plugin/**",
+    "tests/**",
+    "skills/**",
+    "README.md",
+    "docs/DESIGN.md",
+    "AGENTS.md",
+    "docs/engineering/plans/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/ledger/**",
+    "gate.json",
+    "models.json",
+    ".flow.json"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A4-FIX.md"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A4-AUD.md"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-OBS-01A4-2026-12-04.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-OBS-01A4-FIX/F3.md"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "B1",
+      "statement": "自建探针复现 F-01 三旁路：evidence 当前正文、evidence 历史正文、敏感名历史正文均 exit 1（evidence_metadata_only×2、sensitive_path）、响应不含正文；准入 tasks 文档历史版仍 exit 0 source=git。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-FIX-AUD/B1.md"
+    },
+    {
+      "id": "B2",
+      "statement": "旧 032f100 插件红（三旁路 leaked=true/exit 0），D2 8059376 绿；FX1–FX4 真实先红后绿，红/绿日志可复跑；定向 14/14。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-FIX-AUD/B2.md"
+    },
+    {
+      "id": "B3",
+      "statement": "F-02 151,671 bytes 与 sha 独立复算、F-03 宿主措辞更正、F-04 D1 九文件枚举澄清；核对 FIX 回执/F3 无错误数字或越界宣称。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-FIX-AUD/B3.md"
+    },
+    {
+      "id": "B4",
+      "statement": "D1 仅 plugin+tests，D2 仅证据/回执/GEN；npm run check ≥726、docs:check、check-return 对 setup 0 errors；无宿主/无 M4 验收宣称、无其他越界。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-FIX-AUD/B4.md"
+    },
+    {
+      "id": "B5",
+      "statement": "残余风险与裁决建议：M4 维持 BLOCKED；原 A4 D2 引用未改写而以 F3 更正记录承载是否足够；P0–P3 分级。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-FIX-AUD/B5.md"
+    }
+  ],
+  "red_lines": [
+    "本包只读：证据只写 allowed；不得改插件/测试/文档/任务包。",
+    "必须自建探针，builder 的 probe-f01.mjs 只作对照，不得作为唯一证据。",
+    "delivery.base 写 HEAD；审计 setup 在 base 内。",
+    "禁止 8787/8812、云端、生产、真实凭据；不启动/不改 DSH 宿主；不 push、不跑正式 gate。",
+    "审计模型与 builder 不同：cc-qwen4-max-ro，fallback grok-47-ro。",
+    "结论只写建议，裁决权在 lead。"
+  ],
+  "estimate": {
+    "minutes": 25,
+    "extensionMinutes": 10,
+    "confidence": "medium",
+    "basis": "三探针+红绿复跑+引用复算。",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude-ro",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-OBS-01A4-FIX-AUD.md"
+    ],
+    "note": "审计回执。"
+  },
+  "experience": {
+    "note": "按 auditor 三源检索；见候选及排除记录。",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入和版本",
+      "预期",
+      "实际",
+      "命令/退出码",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现",
+      "独立反例",
+      "发现分级与建议"
+    ]
+  }
+}
