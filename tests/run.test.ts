@@ -45,7 +45,7 @@ function writeTask(dir: string, value: Record<string, unknown>): string {
 
 interface FakeModelsOptions {
   /** Per-candidate [stdout, stderr, exit code]; `process.execPath -e` pretends to be the executor. */
-  beads: Array<{ stdout?: string; stderr?: string; code?: number; script?: string }>;
+  beads: Array<{ stdout?: string; stderr?: string; code?: number; script?: string; readOnly?: boolean }>;
   maxAttempts?: number;
   /** Generated profile name; defaults to probe. */
   profile?: string;
@@ -73,7 +73,7 @@ function writeModels(dir: string, options: FakeModelsOptions): string {
     executors[`fake${index}`] = {
       command: [process.execPath, '-e', script, ...extra],
       ...(options.receiptVia === true ? { receiptVia: 'stdout' } : {}),
-      ...(options.readOnly === true ? { readOnly: true } : {}),
+      ...(bead.readOnly === true || options.readOnly === true ? { readOnly: true } : {}),
     };
     models[id] = { executor: `fake${index}`, model: `model-${index}` };
     prefer.push(id);
@@ -134,6 +134,35 @@ function contractTask(dir: string, id: string, delivery: Record<string, unknown>
     doc_impact: { note: 'No documentation changes are required.' },
     delivery: { requireCommit: false, checkReturn: false, ...delivery },
   });
+}
+
+/** A task package with neither estimate nor delivery: the legacy shape PF-ROUTING-02A-FIX2 tightens. */
+function legacyTask(dir: string, id: string): string {
+  return writeTask(dir, {
+    id,
+    title: `Task ${id}`,
+    role: 'builder',
+    objective: 'Verify the legacy delivery verdict.',
+    criteria: [{ id: 'A1', statement: 'A1 delivers a receipt.' }],
+    reviewer: 'lead',
+    allowed_paths: ['tests/**', 'docs/engineering/tasks/**'],
+    forbidden_paths: [],
+    experience: { note: 'project and generic experience search completed.' },
+    doc_impact: { note: 'No documentation changes are required.' },
+  });
+}
+
+/** The minimal valid legacy receipt: front matter fence plus doc_type, without the six new fields. */
+function legacyReceipt(): string {
+  return [
+    '---',
+    'title: Legacy receipt',
+    'doc_type: delivery_receipt',
+    '---',
+    '',
+    'Existing legacy receipt body.',
+    '',
+  ].join('\n');
 }
 
 function contractReceipt(taskId: string, extra = ''): string {
@@ -562,6 +591,64 @@ test('legacy receipt and v1 quota/agent-run ledger rows remain readable', () => 
   assert.equal('ok' in legacyRecord, false);
 });
 
+test('legacy packages obey the A3 delivery verdict', () => {
+  // (a) exit 0 but no receipt at the agreed path -> missing_receipt, CLI exit 1.
+  const noneDir = tempDir();
+  const noneTask = legacyTask(noneDir, 'T-LEGACY-NONE');
+  const noneModels = writeModels(noneDir, { beads: [{}], receipt: true });
+  const noneCli = cli(
+    ['run', `--task=${noneTask}`, '--profile=probe', `--models=${noneModels}`, `--dir=${noneDir}`, '--json'],
+    noneDir,
+  );
+  assert.equal(noneCli.status, 1, noneCli.stdout);
+  const none = JSON.parse(noneCli.stdout) as RunResult;
+  assert.equal(none.attempts[0]?.exitCode, 0);
+  assert.equal(none.delivered, false);
+  assert.equal(none.ok, false);
+  assert.equal(none.deliveryFailure, 'missing_receipt');
+  const noneRow = agentRunLines(noneDir)[0];
+  assert.equal(noneRow?.exitCode, 0, 'the v1 projection keeps the real process exit code');
+  assert.equal(noneRow?.failure, 'other');
+  assert.equal(noneRow?.delivered, false);
+  assert.equal(noneRow?.ok, false);
+
+  // (b) chat-only stdout counts as no receipt produced.
+  const chatDir = tempDir();
+  const chatTask = legacyTask(chatDir, 'T-LEGACY-CHAT');
+  const chatModels = writeModels(chatDir, { beads: [{ stdout: 'All work finished, tests pass.\n' }], receiptVia: true });
+  const chat = run({ dir: chatDir, modelsPath: chatModels, taskPath: chatTask });
+  assert.equal(chat.deliveryFailure, 'missing_receipt');
+  assert.equal(chat.delivered, false);
+  assert.equal(chat.ok, false);
+
+  // (c) an unchanged pre-existing receipt -> invalid_receipt.
+  const staleDir = tempDir();
+  const staleTask = legacyTask(staleDir, 'T-LEGACY-STALE');
+  mkdirSync(join(staleDir, 'docs/engineering/tasks'), { recursive: true });
+  writeFileSync(join(staleDir, 'docs/engineering/tasks', '交付-T-LEGACY-STALE.md'), legacyReceipt());
+  const staleModels = writeModels(staleDir, { beads: [{}], receipt: true });
+  const stale = run({ dir: staleDir, modelsPath: staleModels, taskPath: staleTask });
+  assert.equal(stale.deliveryFailure, 'invalid_receipt');
+  assert.equal(stale.delivered, false);
+  assert.equal(stale.ok, false);
+
+  // (d) a valid receipt produced by this attempt -> delivered/ok/exit 0; parsing and selection unchanged.
+  const okDir = tempDir();
+  const okTask = legacyTask(okDir, 'T-LEGACY-OK');
+  const okModels = writeModels(okDir, { beads: [{ script: writeReceiptScript(legacyReceipt()) }], receipt: true });
+  const okCli = cli(
+    ['run', `--task=${okTask}`, '--profile=probe', `--models=${okModels}`, `--dir=${okDir}`, '--json'],
+    okDir,
+  );
+  assert.equal(okCli.status, 0, `${okCli.stdout}\n${okCli.stderr}`);
+  const ok = JSON.parse(okCli.stdout) as RunResult;
+  assert.equal(ok.delivered, true);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.deliveryFailure, undefined);
+  assert.equal(ok.model, 'bead0', 'legacy profile selection is unchanged');
+  assert.equal(ok.receiptPath, 'docs/engineering/tasks/交付-T-LEGACY-OK.md');
+});
+
 function receiptRelativeFor(id: string): string {
   return `docs/engineering/tasks/交付-${id}.md`;
 }
@@ -697,7 +784,8 @@ test('a quota attempt that sealed a receipt does not leak delivered into the fal
 test('quota failure falls back to the next candidate and writes two ledger rows on success', () => {
   const dir = tempDir();
   const models = writeModels(dir, {
-    beads: [{ stderr: 'Error: 429 Too Many Requests\n', code: 1 }, { stdout: 'done\n' }],
+    beads: [{ stderr: 'Error: 429 Too Many Requests\n', code: 1 }, { script: writeReceiptScript(legacyReceipt()) }],
+    receipt: true,
   });
   const result = run({ dir, modelsPath: models });
 
@@ -805,7 +893,11 @@ test('missing --task exits 2; --profile is optional and resolved from role', () 
   assert.equal(missingTask.status, 2);
   assert.match(missingTask.stderr, /Missing --task/);
 
-  const models = writeModels(dir, { beads: [{ stdout: 'done\n' }], profile: 'builder' });
+  const models = writeModels(dir, {
+    beads: [{ script: writeReceiptScript(legacyReceipt()) }],
+    profile: 'builder',
+    receipt: true,
+  });
   const noProfile = cli(
     ['run', `--task=${TASK}`, `--models=${models}`, `--dir=${dir}`, '--json'],
     dir,
@@ -820,9 +912,10 @@ test('missing --task exits 2; --profile is optional and resolved from role', () 
 test('roles mapping points a task role at another profile', () => {
   const dir = tempDir();
   const models = writeModels(dir, {
-    beads: [{ stdout: 'done\n' }],
+    beads: [{ script: writeReceiptScript(legacyReceipt()) }],
     profile: 'fast-impl',
     roles: { builder: 'fast-impl' },
+    receipt: true,
   });
   const result = cli(
     ['run', `--task=${TASK}`, `--models=${models}`, `--dir=${dir}`, '--json'],
@@ -864,6 +957,100 @@ test('auditor frozen primary requires a read-only executor', () => {
   assert.equal(payload.frozenPrimary, 'bead0');
 });
 
+/** Task package with a frozen primary + ordered fallback for one role; used by the eligibility tests. */
+function frozenChainTask(dir: string, id: string, role: string, fallback: string[]): string {
+  return writeTask(dir, {
+    id,
+    title: `Frozen chain ${id}`,
+    role,
+    objective: 'Verify fallback aliases resolve like the primary.',
+    criteria: [{ id: 'A1', statement: 'A1 the chain is eligible before launch.' }],
+    reviewer: 'lead',
+    estimate: { minutes: 5, basis: 'Fallback eligibility test.', primary: 'bead0', fallback },
+    delivery: { requireCommit: false, checkReturn: false },
+    experience: { note: 'project and generic experience search completed.' },
+    doc_impact: { note: 'No document update.' },
+  });
+}
+
+test('auditor fallback aliases are eligibility-checked before any process', () => {
+  const dir = tempDir();
+  const marker = join(dir, 'executor-started');
+  const taskPath = frozenChainTask(dir, 'T-AUD-FB', 'auditor', ['bead1']);
+  const models = writeModels(dir, {
+    beads: [
+      { script: `require('node:fs').writeFileSync(${JSON.stringify(marker)},'started');`, readOnly: true },
+      { script: `require('node:fs').writeFileSync(${JSON.stringify(marker)},'started');` },
+    ],
+  });
+  const rejected = cli(['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json'], dir);
+  assert.equal(rejected.status, 2, rejected.stdout);
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /Fallback assignment/);
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /not read-only for role/);
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /auditor/);
+  assert.equal(existsSync(marker), false, 'a rejected chain must not start any process');
+  assert.equal(ledgerLines(dir).length, 0);
+  assert.equal(agentRunLines(dir).length, 0);
+
+  // For builder the same writable fallback chain is allowed: the gate is role-scoped, not alias-scoped.
+  const bDir = tempDir();
+  const bTask = frozenChainTask(bDir, 'T-BLD-FB', 'builder', ['bead1']);
+  const bModels = writeModels(bDir, { beads: [{ stdout: 'done\n' }, { stdout: 'done\n' }] });
+  const bDry = cli(['run', `--task=${bTask}`, '--profile=probe', `--models=${bModels}`, `--dir=${bDir}`, '--dry-run', '--json'], bDir);
+  assert.equal(bDry.status, 0, `${bDry.stdout}\n${bDry.stderr}`);
+  const bPayload = JSON.parse(bDry.stdout) as RunResult;
+  assert.equal(bPayload.frozenPrimary, 'bead0');
+  assert.deepEqual(bPayload.frozenFallback, ['bead1']);
+});
+
+test('reviewer writable fallback exits 2 before launch', () => {
+  const dir = tempDir();
+  const marker = join(dir, 'executor-started');
+  const taskPath = frozenChainTask(dir, 'T-REV-FB', 'reviewer', ['bead1']);
+  const models = writeModels(dir, {
+    beads: [
+      { script: `require('node:fs').writeFileSync(${JSON.stringify(marker)},'started');`, readOnly: true },
+      { script: `require('node:fs').writeFileSync(${JSON.stringify(marker)},'started');` },
+    ],
+  });
+  const rejected = cli(['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json'], dir);
+  assert.equal(rejected.status, 2, rejected.stdout);
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /Fallback assignment/);
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /not read-only for role/);
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /reviewer/);
+  assert.equal(existsSync(marker), false);
+  assert.equal(ledgerLines(dir).length, 0);
+});
+
+test('unknown fallback alias exits 2 and starts no process', () => {
+  const dir = tempDir();
+  const marker = join(dir, 'executor-started');
+  const taskPath = frozenChainTask(dir, 'T-FB-UNKNOWN', 'builder', ['ghost']);
+  const models = writeModels(dir, {
+    beads: [{ script: `require('node:fs').writeFileSync(${JSON.stringify(marker)},'started');` }],
+  });
+  const rejected = cli(['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json'], dir);
+  assert.equal(rejected.status, 2, rejected.stdout);
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /estimate\.fallback contains unknown alias/);
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /ghost/);
+  assert.equal(existsSync(marker), false);
+  assert.equal(ledgerLines(dir).length, 0);
+  assert.equal(agentRunLines(dir).length, 0);
+});
+
+test('an all-read-only auditor chain with fallback resolves in dry-run without processes', () => {
+  const dir = tempDir();
+  const taskPath = frozenChainTask(dir, 'T-AUD-CHAIN', 'auditor', ['bead1']);
+  const models = writeModels(dir, { beads: [{ stdout: 'done\n' }, { stdout: 'done\n' }], readOnly: true });
+  const accepted = cli(['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--dry-run', '--json'], dir);
+  assert.equal(accepted.status, 0, `${accepted.stdout}\n${accepted.stderr}`);
+  const payload = JSON.parse(accepted.stdout) as RunResult;
+  assert.equal(payload.frozenPrimary, 'bead0');
+  assert.deepEqual(payload.frozenFallback, ['bead1']);
+  assert.equal(ledgerLines(dir).length, 0);
+  assert.equal(agentRunLines(dir).length, 0);
+});
+
 test('a role with no mapping and no same-name profile exits 2 and names both lists', () => {
   const dir = tempDir();
   const models = writeModels(dir, { beads: [{}], profile: 'probe' });
@@ -883,14 +1070,15 @@ test('a direct runTask call throws RunInputError (not a raw exception)', () => {
 
 test('receiptVia=stdout writes the executor stdout to the receipt path on success', () => {
   const dir = tempDir();
-  const models = writeModels(dir, { beads: [{ stdout: 'final report\n' }], receiptVia: true });
+  const models = writeModels(dir, { beads: [{ stdout: legacyReceipt() }], receiptVia: true });
   const result = run({ dir, modelsPath: models });
 
   assert.equal(result.ok, true);
+  assert.equal(result.delivered, true);
   assert.equal(result.attempts[0]?.failure, 'none');
   const receipt = join(dir, result.receiptPath);
   assert.equal(existsSync(receipt), true);
-  assert.equal(readFileSync(receipt, 'utf8'), 'final report\n');
+  assert.equal(readFileSync(receipt, 'utf8'), legacyReceipt());
 });
 
 test('receiptVia=stdout drops executor commentary before the receipt front matter', () => {

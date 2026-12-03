@@ -63,7 +63,15 @@ Task packages may declare `estimate` (minutes/basis/confidence/fallback identiti
 (`requireCommit`, `checkReturn`, `base`). `run --dry-run --json` shows the effective estimate, frozen
 candidate chain and resolved base; a real run reports `delivered` separately from process `ok`.
 Exit 0 is not delivery success without an attempt-owned valid receipt; new delivery contracts also
-require commit/check-return evidence as configured. Legacy packages remain readable.
+require commit/check-return evidence as configured. Legacy packages (no `estimate`/`delivery` block)
+still parse and keep profile selection, but since PF-ROUTING-02A-FIX2 they obey the same delivered
+verdict: exit 0 with no receipt (empty output or chat text without receipt front matter) is
+`missing_receipt`, and an unchanged pre-existing receipt is `invalid_receipt` — both
+`delivered=false`/`ok=false` with CLI exit 1; a valid legacy receipt produced by the attempt still
+delivers. `estimate.fallback` aliases resolve like the primary: an unknown alias exits 2, and for
+role `auditor`/`reviewer` every frozen candidate (primary and each fallback) must point at a
+read-only executor — a writable fallback exits 2 before any process starts; builder chains may
+keep writable fallbacks.
 Delivery states (02A contract): exit 0 with a valid receipt, a required commit containing the exact
 receipt and passing check-return → `delivered=true`/`ok=true`; missing/empty/stale/wrong-task/
 symlink-escape receipts → `false`/`false` (`missing_receipt`/`invalid_receipt`); a required commit

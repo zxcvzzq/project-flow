@@ -60,6 +60,35 @@ function capturedReceiptText(stdout: string): string {
   return text.slice(match.index);
 }
 
+/**
+ * PF-ROUTING-02A-FIX2: a legacy package (no estimate, no delivery) obeys the A3 verdict too.
+ * Its receipt bar stays the lenient legacy one (front-matter fence rather than the six fields
+ * and task-id checks), but text without any fence is chat output, not a receipt: judge it as
+ * missing so `validateAttemptReceipt` classifies missing_receipt instead of trusting the dump.
+ * New-contract texts pass through untouched; their own front-matter parse already rejects them.
+ */
+function attemptReceiptText(text: string, newContract: boolean): string {
+  if (newContract) return text;
+  return /^---[ \t]*\r?$/m.test(text) ? text : '';
+}
+
+/**
+ * Role gate for one resolved alias: auditor/reviewer may not dispatch a writable executor.
+ * Unknown aliases are reported by their own dedicated error at the place they are introduced;
+ * this gate only judges aliases that resolve.
+ */
+function assertReadOnlyEligible(config: ModelsConfig, alias: string, role: string, label: string): void {
+  if (role !== 'auditor' && role !== 'reviewer') return;
+  const entry = config.models[alias];
+  if (entry === undefined) return;
+  if (config.executors[entry.executor]?.readOnly !== true) {
+    throw new RunInputError(
+      `${label} "${alias}" is not read-only for role "${role}".`,
+      'Choose a read-only executor for every auditor/reviewer assignment in the chain.',
+    );
+  }
+}
+
 export interface RunOptions {
   taskPath: string;
   /** Model profile name; when omitted, resolve it from the task package role (roles mapping or same-name profile). */
@@ -309,6 +338,9 @@ export function runTask(options: RunOptions): RunResult {
     throw error;
   }
 
+  /** True when the package declares either contract block; absent on both means the legacy shape. */
+  const newContract = estimate.source === 'package' || deliveryContractPresent;
+
   let profile: string;
   try {
     profile = options.profile ?? resolveRoleProfile(config, role);
@@ -362,18 +394,7 @@ export function runTask(options: RunOptions): RunResult {
     frozenPrimary = matches[0];
   }
   if (frozenPrimary !== undefined) {
-    const identity = modelIdentity(config, frozenPrimary);
-    const executor = config.models[frozenPrimary]!.executor;
-    if (role === 'auditor' || role === 'reviewer') {
-      const readOnly = config.executors[executor]?.readOnly;
-      if (readOnly !== true) {
-        throw new RunInputError(
-          `Assignment "${frozenPrimary}" is not read-only for role "${role}".`,
-          'Choose a read-only executor for an auditor/reviewer assignment.',
-        );
-      }
-    }
-    void identity;
+    assertReadOnlyEligible(config, frozenPrimary, role, 'Assignment');
   }
   for (const alias of estimate.fallback) {
     if (!Object.hasOwn(config.models, alias)) {
@@ -382,6 +403,9 @@ export function runTask(options: RunOptions): RunResult {
         'Use only configured model aliases in estimate.fallback.',
       );
     }
+    // PF-ROUTING-02A-FIX2: a fallback alias resolves exactly like the primary, so the same
+    // role gate applies; an unknown or writable fallback stops before the first process.
+    assertReadOnlyEligible(config, alias, role, 'Fallback assignment');
   }
   if (frozenPrimary !== undefined) {
     candidates = [
@@ -515,25 +539,23 @@ export function runTask(options: RunOptions): RunResult {
         }
       }
       if (failure === 'none') {
+        const judgedReceiptText = attemptReceiptText(receiptText, newContract);
         const receiptCheck = validateAttemptReceipt({
           repo: dir,
           receiptAbsolute,
           taskId,
           beforeText: beforeReceiptText,
-          text: receiptText,
-          afterLaunchText: receiptText,
-          newContract: estimate.source === 'package' || deliveryContractPresent,
+          text: judgedReceiptText,
+          afterLaunchText: judgedReceiptText,
+          newContract,
         });
         if (!receiptCheck.ok) {
-          if (estimate.source === 'default' && !deliveryContractPresent && !delivery.requireCommit && !delivery.checkReturn) {
-            // Legacy packages keep process-only compatibility unless the contract explicitly adds delivery checks.
-            delivered = true;
-            successModel = modelId;
-          } else {
-            failure = 'other';
-            signal = receiptCheck.message;
-            deliveryFailure = receiptCheck.failure;
-          }
+          // PF-ROUTING-02A-FIX2: every package obeys the A3 verdict. Exit 0 without a valid,
+          // attempt-owned receipt is a delivery failure (missing_receipt / invalid_receipt),
+          // including legacy packages that declare neither estimate nor delivery.
+          failure = 'other';
+          signal = receiptCheck.message;
+          deliveryFailure = receiptCheck.failure;
         } else if (delivery.requireCommit) {
           if (baseSha === undefined) {
             deliveryFailure = 'missing_commit';
@@ -562,7 +584,7 @@ export function runTask(options: RunOptions): RunResult {
             }
           }
         }
-        if (failure === 'none' && (estimate.source === 'package' || deliveryContractPresent)) {
+        if (failure === 'none' && newContract) {
           try {
             let receiptTextForEscalation = '';
             try { receiptTextForEscalation = readFileSync(receiptAbsolute, 'utf8'); } catch {}
@@ -636,7 +658,7 @@ export function runTask(options: RunOptions): RunResult {
           successModel = modelId;
         }
       }
-    } else if (estimate.source === 'package' || deliveryContractPresent) {
+    } else if (newContract) {
       // Delivery contract row 5: the process exited nonzero, so ok stays false, but artifacts this
       // attempt already produced (file channel) are sealed and delivered is recorded per fact.
       // The classified process failure/signal and fallback behaviour are left untouched.
