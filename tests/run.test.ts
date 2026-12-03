@@ -37,6 +37,8 @@ interface FakeModelsOptions {
   roles?: Record<string, string>;
   /** Append `-o {receipt}` to verify absolute receipt path injection. */
   receipt?: boolean;
+  /** Capture stdout as the receipt (CLIs without a receipt-file option). */
+  receiptVia?: boolean;
 }
 
 /** Write a models.json whose executors are node one-liners; return its path. */
@@ -50,7 +52,10 @@ function writeModels(dir: string, options: FakeModelsOptions): string {
       bead.stderr ?? '',
     )});process.exit(${bead.code ?? 0});`;
     const extra = options.receipt === true ? ['-o', '{receipt}'] : [];
-    executors[`fake${index}`] = { command: [process.execPath, '-e', script, ...extra] };
+    executors[`fake${index}`] = {
+      command: [process.execPath, '-e', script, ...extra],
+      ...(options.receiptVia === true ? { receiptVia: 'stdout' } : {}),
+    };
     models[id] = { executor: `fake${index}`, model: `model-${index}` };
     prefer.push(id);
   });
@@ -105,6 +110,7 @@ test('dry run only lists commands: no process, no ledger, exit 0', () => {
   const payload = JSON.parse(result.stdout) as RunResult;
   assert.equal(payload.ok, true);
   assert.equal(payload.attempts.length, 2);
+  assert.equal(payload.model, 'bead0', 'a dry run reports the first candidate, not the last');
   assert.equal(payload.attempts[0]?.dryRun, true);
   assert.deepEqual(payload.attempts[0]?.command, [
     process.execPath,
@@ -271,4 +277,36 @@ test('a role with no mapping and no same-name profile exits 2 and names both lis
 test('a direct runTask call throws RunInputError (not a raw exception)', () => {
   const dir = tempDir();
   assert.throws(() => run({ dir, modelsPath: join(dir, 'missing.json') }), RunInputError);
+});
+
+test('receiptVia=stdout writes the executor stdout to the receipt path on success', () => {
+  const dir = tempDir();
+  const models = writeModels(dir, { beads: [{ stdout: 'final report\n' }], receiptVia: true });
+  const result = run({ dir, modelsPath: models });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.attempts[0]?.failure, 'none');
+  const receipt = join(dir, result.receiptPath);
+  assert.equal(existsSync(receipt), true);
+  assert.equal(readFileSync(receipt, 'utf8'), 'final report\n');
+});
+
+test('receiptVia=stdout drops executor commentary before the receipt front matter', () => {
+  const dir = tempDir();
+  const stdout = 'I checked the repository first.\n\n---\ntitle: Receipt\ndoc_type: delivery_receipt\n---\n\n## Review conclusion\n\nACCEPTED\n';
+  const models = writeModels(dir, { beads: [{ stdout }], receiptVia: true });
+  const result = run({ dir, modelsPath: models });
+
+  assert.equal(result.ok, true);
+  const receipt = readFileSync(join(dir, result.receiptPath), 'utf8');
+  assert.equal(receipt, '---\ntitle: Receipt\ndoc_type: delivery_receipt\n---\n\n## Review conclusion\n\nACCEPTED\n');
+});
+
+test('receiptVia=stdout does not write a receipt when the executor fails', () => {
+  const dir = tempDir();
+  const models = writeModels(dir, { beads: [{ stdout: 'partial\n', stderr: 'boom\n', code: 1 }], receiptVia: true });
+  const result = run({ dir, modelsPath: models });
+
+  assert.equal(result.ok, false);
+  assert.equal(existsSync(join(dir, result.receiptPath)), false);
 });

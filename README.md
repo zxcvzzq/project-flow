@@ -129,8 +129,10 @@ node src/cli.ts evidence list [--dir=<project dir>] [--json]
 > "which model tier does what work"; `roles` maps task-package roles (builder / auditor / reviewer / ops) to
 > profiles; when `roles` is absent, a profile with the same name is used.
 > auditor/reviewer should use a read-only executor (e.g. `codex -s read-only`), builder/ops a writable executor;
-> a read-only slot can add `-o {receipt}` so the CLI writes the "last message" into the receipt without the model
-> touching the repository. `retry.maxAttempts` limits how many models one dispatch tries.
+> a read-only slot can add `-o {receipt}`, or `receiptVia: "stdout"` for CLIs without a receipt-file flag, so the
+> host writes the last message into the receipt without the model touching the repository. `retry.maxAttempts`
+> limits how many models one dispatch tries. Most agent CLIs enforce permissions at the CLI layer, not with an OS
+> sandbox; DSH headless, Codex and Grok read-only apply OS-level enforcement.
 > For test runs use the `smoke` profile in `models.example.json` (only the cheapest `xiaomi/mimo-v2.6-flash`).
 > The copilot executor must be logged in first (`/login` inside `copilot` or configure `GH_TOKEN`); when it is not
 > logged in it stops as an auth failure instead of switching models.
@@ -147,17 +149,18 @@ provider model ID and configured reasoning effort. An executor can declare a sta
 
 | Purpose | Profile | Model preference in the sample | Routing |
 | --- | --- | --- | --- |
-| Implementation | `builder` | Codex Sol high → Grok Build Fast → Copilot Sol → MiMo Flash | Weighted over tasks |
+| Implementation | `builder` | Copilot auto → Qoder Qwen3.8-Max → CodeBuddy hy4std → Claude Code qwen3.8-flash → Grok Build Fast → DSH → Codex Sol → MiMo Flash | Weighted over tasks |
 | Operations | `ops` | Codex Sol high → Astra high → MiMo Flash | Ranked from observations |
 | Planning | `planner` | Astra xhigh → MiMo Pro | Fixed, selected with `--profile=planner` |
-| Independent audit or review | `auditor` / `reviewer` | Astra xhigh through the read-only executor | Fixed |
+| Independent audit | `auditor` | Copilot → CodeBuddy → Claude Code → Grok → Qoder → DSH, all read-only slots | Fixed |
+| Independent review | `reviewer` | Qoder → Copilot → CodeBuddy → Claude Code → Grok → DSH, all read-only slots | Fixed |
 | Low-cost smoke test | `smoke` | MiMo Flash | Fixed, selected with `--profile=smoke` |
 
 Set `"adaptive": true` for score-based ranking, or add `"strategy": "weighted"` to distribute
 first attempts across tasks. Weighted routing reserves 15% of the total share equally across
 distinct candidates and distributes the remaining 85% by score. Repeated aliases for the same
 Agent, model and reasoning setting get one share. With no matching history, the example
-implementation shares are 36.94%, 27.22%, 20.35% and 15.49% in the preference order above.
+implementation shares are about 28.43%, 20.65%, 15.15%, 11.26%, 8.51%, 6.57%, 5.19% and 4.22% in the preference order above.
 The actual first choice is drawn consistently for the same role, profile, task ID and history.
 The remaining candidates follow score order and enter execution only after quota failures.
 Static profiles follow their configured order. Audit and review require static profiles with

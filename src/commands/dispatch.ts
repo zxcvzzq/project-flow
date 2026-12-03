@@ -227,6 +227,7 @@ function renderRoleBoundary(task: BriefTaskPackage): string[] {
     '- If the role playbook conflicts with this section, this section wins.',
     '- The conclusion must be exactly one of ACCEPTED / CHANGES_REQUESTED / BLOCKED, with reproducible evidence.',
     '- The receipt still goes to docs/engineering/tasks/交付-<task-id>.md; do not write it under the review directory.',
+    '- Your final message must start with the receipt front matter (---); do not print commentary before it, and use doc_type: delivery_receipt rather than copying the task book front matter.',
     '- Do not write gate conclusions for the main session or edit the task package; record problems under the receipt sections "未验证" and "需要人工复核".',
     '',
   ];
@@ -272,6 +273,9 @@ function renderPrompt(
     '5. `## 经验系统交付检查` must exist and be non-empty; write "无新增" when nothing is new.',
     '6. Write one section each for `## 自决记录` and `## 需要人工复核`; write "无" when there is nothing to report.',
     `7. Self-check: \`flow check-return --task ${taskPath} --receipt ${receipt} --base <batch-baseline>\`; fix your own failures, do not change criteria.`,
+    '8. The receipt must start with `---` on its first line and use `doc_type: delivery_receipt`; do not copy the task book front matter (`doc_type: task`) or print commentary before it.',
+    '9. For a read-only audit, `## 变更文件` must list the receipt path itself as the only changed file; do not write "无".',
+    '10. `## 验证证据` must contain a real red-before-green pair: a check that first fails with exit 1, then the same or corrected check passes with exit 0; include both outputs.',
     '',
     '## 4. Boundaries',
     '',
@@ -286,7 +290,7 @@ function renderPrompt(
     '## 5. Closing',
     '',
     isReviewRole(task.role)
-      ? 'Output the complete receipt (front matter and all sections) as your final message; do not reply with a summary only. If the executor captures the last message with an option such as -o, the saved file must contain the receipt body.'
+      ? 'Output the complete receipt (front matter and all sections) as your final message, starting with --- on the first line; do not reply with a summary only. If the executor captures the last message with an option such as -o, the saved file must contain the receipt body.'
       : 'Reply with three sentences only: the receipt path, which files changed, and what remains unverified.',
     '',
   ].join('\n');

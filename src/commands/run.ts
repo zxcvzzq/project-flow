@@ -11,7 +11,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { AGENT_RUN_LOG_RELATIVE, AgentRunsInputError, readAgentRunRecords } from '../core/agent-runs.ts';
 import type { AgentRunEntry } from '../core/agent-runs.ts';
@@ -45,6 +45,14 @@ export class RunInputError extends Error {
     this.hint = hint;
     this.path = path;
   }
+}
+
+/** Captured stdout may contain executor commentary before the receipt; the receipt front matter is the first --- line. */
+function capturedReceiptText(stdout: string): string {
+  const text = stdout.replace(/^\uFEFF/, '');
+  const match = /^---[ \t]*\r?$/m.exec(text);
+  if (match === null) return text;
+  return text.slice(match.index);
 }
 
 export interface RunOptions {
@@ -334,7 +342,7 @@ export function runTask(options: RunOptions): RunResult {
         identity,
         dryRun: true,
       });
-      successModel = selection === undefined ? modelId : successModel ?? modelId;
+      successModel = successModel ?? modelId;
       continue;
     }
 
@@ -353,8 +361,18 @@ export function runTask(options: RunOptions): RunResult {
       result.error === undefined ? '' : `\n${result.error.message}`
     }`;
 
-    const failure: RunAttempt['failure'] = exitCode === 0 ? 'none' : classifyFailure(combined, config.retry);
-    const signal = failure === 'none' ? '' : firstMatchingLine(combined, config.retry, failure);
+    let failure: RunAttempt['failure'] = exitCode === 0 ? 'none' : classifyFailure(combined, config.retry);
+    let signal = failure === 'none' ? '' : firstMatchingLine(combined, config.retry, failure);
+    if (failure === 'none' && rendered.receiptVia === 'stdout') {
+      const receiptAbsolute = resolve(dir, receiptPath);
+      try {
+        mkdirSync(dirname(receiptAbsolute), { recursive: true });
+        writeFileSync(receiptAbsolute, capturedReceiptText(result.stdout ?? ''), 'utf8');
+      } catch (error) {
+        failure = 'other';
+        signal = `could not write receipt: ${error instanceof Error ? error.message : String(error)}`;
+      }
+    }
     const outcome = { exitCode, failure, signal, durationMs };
     attempts.push({ index: index + 1, model: modelId, executor, ...outcome });
 

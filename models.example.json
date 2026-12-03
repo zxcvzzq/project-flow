@@ -18,7 +18,6 @@
       "timeoutMs": 1800000
     },
     "codex-ro": {
-      "agent": "codex",
       "command": [
         "codex",
         "exec",
@@ -34,7 +33,8 @@
         "-"
       ],
       "promptVia": "stdin",
-      "timeoutMs": 1800000
+      "timeoutMs": 1800000,
+      "agent": "codex"
     },
     "mimo": {
       "command": [
@@ -55,8 +55,6 @@
         "{prompt}",
         "--model",
         "{model}",
-        "--reasoning-effort",
-        "{effort}",
         "-C",
         "{dir}",
         "--allow-all-tools",
@@ -67,21 +65,32 @@
         "--output-format",
         "text"
       ],
-      "timeoutMs": 1800000
+      "timeoutMs": 1800000,
+      "agent": "copilot"
     },
-    "agy": {
+    "copilot-ro": {
       "command": [
-        "/Users/zhuzhaoqi/.local/bin/agy",
+        "copilot",
         "-p",
         "{prompt}",
         "--model",
         "{model}",
-        "--effort",
-        "{effort}",
+        "-C",
+        "{dir}",
+        "--allow-all-tools",
+        "--allow-all-paths",
+        "--deny-tool",
+        "write",
+        "--silent",
+        "--no-ask-user",
+        "--trust-folder",
+        "--no-auto-update",
         "--output-format",
         "text"
       ],
-      "timeoutMs": 1800000
+      "timeoutMs": 1800000,
+      "agent": "copilot",
+      "receiptVia": "stdout"
     },
     "grok": {
       "command": [
@@ -102,6 +111,171 @@
         "-p",
         "{prompt}"
       ],
+      "timeoutMs": 1800000,
+      "agent": "grok"
+    },
+    "grok-ro": {
+      "command": [
+        "grok",
+        "--cwd",
+        "{dir}",
+        "-m",
+        "{model}",
+        "--sandbox",
+        "read-only",
+        "--permission-mode",
+        "dontAsk",
+        "--disallowed-tools",
+        "Write",
+        "--no-subagents",
+        "--disable-web-search",
+        "--output-format",
+        "plain",
+        "-p",
+        "{prompt}"
+      ],
+      "timeoutMs": 1800000,
+      "agent": "grok",
+      "receiptVia": "stdout"
+    },
+    "claude": {
+      "command": [
+        "claude",
+        "-p",
+        "--model",
+        "{model}",
+        "--permission-mode",
+        "acceptEdits",
+        "--allowedTools",
+        "Read Grep Glob Bash Edit Write",
+        "--output-format",
+        "text"
+      ],
+      "promptVia": "stdin",
+      "timeoutMs": 1800000,
+      "agent": "claude"
+    },
+    "claude-ro": {
+      "command": [
+        "claude",
+        "-p",
+        "--model",
+        "{model}",
+        "--permission-mode",
+        "dontAsk",
+        "--allowedTools",
+        "Read Grep Glob Bash",
+        "--disallowedTools",
+        "Edit Write NotebookEdit",
+        "--output-format",
+        "text"
+      ],
+      "promptVia": "stdin",
+      "timeoutMs": 1800000,
+      "agent": "claude",
+      "receiptVia": "stdout"
+    },
+    "qoder": {
+      "command": [
+        "/Users/zhuzhaoqi/.qoder/entry/qoder",
+        "-p",
+        "{prompt}",
+        "-m",
+        "{model}",
+        "--permission-mode",
+        "auto",
+        "-o",
+        "text",
+        "-w",
+        "{dir}"
+      ],
+      "timeoutMs": 1800000,
+      "agent": "qoder"
+    },
+    "qoder-ro": {
+      "command": [
+        "/Users/zhuzhaoqi/.qoder/entry/qoder",
+        "-p",
+        "{prompt}",
+        "-m",
+        "{model}",
+        "--permission-mode",
+        "dont_ask",
+        "--tools",
+        "Read,Grep,Glob,Bash",
+        "-o",
+        "text",
+        "-w",
+        "{dir}"
+      ],
+      "timeoutMs": 1800000,
+      "agent": "qoder",
+      "receiptVia": "stdout"
+    },
+    "codebuddy": {
+      "command": [
+        "codebuddy",
+        "-p",
+        "{prompt}",
+        "--model",
+        "{model}",
+        "--permission-mode",
+        "acceptEdits",
+        "--output-format",
+        "text"
+      ],
+      "timeoutMs": 1800000,
+      "agent": "codebuddy"
+    },
+    "codebuddy-ro": {
+      "command": [
+        "codebuddy",
+        "-p",
+        "{prompt}",
+        "--model",
+        "{model}",
+        "--permission-mode",
+        "dontAsk",
+        "--tools",
+        "Read,Grep,Glob,Bash",
+        "--output-format",
+        "text"
+      ],
+      "timeoutMs": 1800000,
+      "agent": "codebuddy",
+      "receiptVia": "stdout"
+    },
+    "dsh": {
+      "command": [
+        "/Applications/My_everything/dsh/project-flow/scripts/executors/dsh-headless.sh",
+        "workspace-write"
+      ],
+      "promptVia": "stdin",
+      "timeoutMs": 1800000,
+      "agent": "dsh"
+    },
+    "dsh-ro": {
+      "command": [
+        "/Applications/My_everything/dsh/project-flow/scripts/executors/dsh-headless.sh",
+        "read-only"
+      ],
+      "promptVia": "stdin",
+      "timeoutMs": 1800000,
+      "agent": "dsh",
+      "receiptVia": "stdout"
+    },
+    "agy": {
+      "command": [
+        "/Users/zhuzhaoqi/.local/bin/agy",
+        "-p",
+        "{prompt}",
+        "--model",
+        "{model}",
+        "--effort",
+        "{effort}",
+        "--output-format",
+        "text"
+      ],
       "timeoutMs": 1800000
     }
   },
@@ -111,60 +285,119 @@
       "model": "gpt-6.2-astra",
       "effort": "xhigh",
       "tier": "high",
-      "note": "决策/规划主力；推理档位 xhigh 最贵，测试别选它"
+      "note": "决策/规划主力；xhigh 最贵，测试别选它。"
     },
     "gpt-astra-quick": {
       "executor": "codex",
       "model": "gpt-6.2-astra",
       "effort": "high",
       "tier": "standard",
-      "note": "同一个模型降档，额度紧张时的第一替补"
+      "note": "同一模型降档，额度紧张时的第一替补。"
     },
     "gpt-astra-ro": {
       "executor": "codex-ro",
       "model": "gpt-6.2-astra",
       "effort": "xhigh",
       "tier": "high",
-      "note": "独立审计专用：codex read-only 沙箱；只读、不能改仓库"
+      "note": "保留给显式审阅；默认审计池已改为非 Codex 模型。"
     },
     "mimo-flash": {
       "executor": "mimo",
       "model": "xiaomi/mimo-v2.6-flash",
       "tier": "fast",
-      "note": "用于消耗剩余额度和低成本试跑，初始优先级较低。"
+      "note": "低成本试跑与剩余额度消耗，初始权重最低。"
     },
-    "copilot-sol": {
-      "executor": "copilot",
-      "model": "gpt-5.6-sol",
-      "effort": "high",
+    "mimo-pro": {
+      "executor": "mimo",
+      "model": "xiaomi/mimo-v2.6-pro",
       "tier": "standard",
-      "note": "Copilot CLI 实施位；本机 2026-12-02 实测 token 校验需网络，未登录时 run 按 auth 停下"
+      "note": "便宜的决策替补：flash 上一档。"
     },
     "gemini-carbon": {
       "executor": "agy",
       "model": "gemini-carbon",
       "effort": "high",
       "tier": "high",
-      "note": "实测 2026-11-30：代理与登录都通了，但账号被 Google 判为「地区不支持 Antigravity」，暂不可用；等有合规地区账号再启用"
-    },
-    "mimo-pro": {
-      "executor": "mimo",
-      "model": "xiaomi/mimo-v2.6-pro",
-      "tier": "standard",
-      "note": "便宜的决策替补：flash 上面一档，额度紧张时顶 planner"
+      "note": "2026-11-30 实测账号地区不支持 Antigravity，暂不可用。"
     },
     "codex-sol": {
       "executor": "codex",
       "model": "gpt-6.2-sol",
       "effort": "high",
       "tier": "standard",
-      "note": "日常实施优先使用已配置的 Sol high。"
+      "note": "Codex Sol 实施位；用户点名时才作为主力。"
+    },
+    "copilot-luna": {
+      "executor": "copilot",
+      "model": "auto",
+      "tier": "standard",
+      "note": "Copilot 免费额度实施位，builder 首选。账号当前仅接受 --model auto；CLI 实际路由 mai-code-2-flash，auto 不支持 reasoning effort。"
+    },
+    "copilot-luna-ro": {
+      "executor": "copilot-ro",
+      "model": "auto",
+      "tier": "high",
+      "note": "Copilot 只读审计位；CLI 层 deny write，非 OS 沙箱。账号当前仅接受 --model auto（实际 mai-code-2-flash），不支持 reasoning effort。"
+    },
+    "qoder-qwen38-max": {
+      "executor": "qoder",
+      "model": "Qwen3.8-Max",
+      "tier": "standard",
+      "note": "Qoder 免费额度实施位。"
+    },
+    "qoder-qwen4-max-ro": {
+      "executor": "qoder-ro",
+      "model": "Qwen4-Max",
+      "tier": "high",
+      "note": "Qoder 只读审计位；工具白名单排除 Edit/Write。"
+    },
+    "codebuddy-hy4": {
+      "executor": "codebuddy",
+      "model": "hy4std",
+      "tier": "standard",
+      "note": "CodeBuddy 免费额度实施位。"
+    },
+    "codebuddy-hy4-ro": {
+      "executor": "codebuddy-ro",
+      "model": "hy4std",
+      "tier": "high",
+      "note": "CodeBuddy 只读审计位；工具白名单排除 Edit/Write。"
+    },
+    "cc-qwen38-flash": {
+      "executor": "claude",
+      "model": "qwen3.8-flash",
+      "tier": "fast",
+      "note": "Claude Code 别名 sonnet，走百炼 Qwen 网关。"
+    },
+    "cc-qwen4-max-ro": {
+      "executor": "claude-ro",
+      "model": "qwen4-max",
+      "tier": "high",
+      "note": "Claude Code 只读审计位；dontAsk + 工具白名单。"
     },
     "grok-build-fast": {
       "executor": "grok",
       "model": "grok-4.7-build-fast",
       "tier": "standard",
-      "note": "Grok Build 订阅实施位，使用 CLI 默认推理档。"
+      "note": "Grok Build 订阅实施位，CLI 默认推理档。"
+    },
+    "grok-47-ro": {
+      "executor": "grok-ro",
+      "model": "grok-4.7",
+      "tier": "high",
+      "note": "Grok 只读审计位；read-only 沙箱 + dontAsk，内核拒绝项目写入。"
+    },
+    "dsh-deepseek": {
+      "executor": "dsh",
+      "model": "deepseek-v4-flash",
+      "tier": "standard",
+      "note": "DSH headless 实施位；启动脚本从项目 .env 读取 KIE_LLM_API_KEY 作为 DEEPSEEK_API_KEY。"
+    },
+    "dsh-deepseek-ro": {
+      "executor": "dsh-ro",
+      "model": "deepseek-v4-flash",
+      "tier": "high",
+      "note": "DSH headless 只读审计位；read-only 沙箱。"
     }
   },
   "profiles": {
@@ -173,30 +406,44 @@
         "gpt-astra",
         "mimo-pro"
       ],
-      "note": "决策与计划：先 gpt-astra；额度不足换便宜的 mimo-pro。gemini 因账号地区限制暂不可用"
+      "note": "决策与计划：先 gpt-astra；额度不足换便宜的 mimo-pro。"
     },
     "builder": {
       "adaptive": true,
       "strategy": "weighted",
       "prefer": [
-        "codex-sol",
+        "copilot-luna",
+        "qoder-qwen38-max",
+        "codebuddy-hy4",
+        "cc-qwen38-flash",
         "grok-build-fast",
-        "copilot-sol",
+        "dsh-deepseek",
+        "codex-sol",
         "mimo-flash"
       ],
-      "note": "按任务加权首发，初始偏好 Sol 和 Grok Build，Copilot 和 MiMo Flash 参与轮转。"
+      "note": "按用户指定权重：Copilot、Qoder、CodeBuddy、Claude Code、Grok 优先；DSH/Codex/MiMo 在其后。"
     },
     "auditor": {
       "prefer": [
-        "gpt-astra-ro"
+        "copilot-luna-ro",
+        "codebuddy-hy4-ro",
+        "cc-qwen4-max-ro",
+        "grok-47-ro",
+        "qoder-qwen4-max-ro",
+        "dsh-deepseek-ro"
       ],
-      "note": "独立审计：codex read-only 沙箱，只读、不能改仓库"
+      "note": "独立审计：非 Codex 只读池；首选中转 Copilot，避免最贵的 Codex。"
     },
     "reviewer": {
       "prefer": [
-        "gpt-astra-ro"
+        "qoder-qwen4-max-ro",
+        "copilot-luna-ro",
+        "codebuddy-hy4-ro",
+        "cc-qwen4-max-ro",
+        "grok-47-ro",
+        "dsh-deepseek-ro"
       ],
-      "note": "独立复核：与 auditor 同一只读位；重要任务不要让实施者自审"
+      "note": "独立复核：与 auditor 不同首发，降低同一模型自审风险。"
     },
     "ops": {
       "adaptive": true,
@@ -205,13 +452,13 @@
         "gpt-astra-quick",
         "mimo-flash"
       ],
-      "note": "部署、回滚和验证继续遵循任务授权，默认优先 Sol。"
+      "note": "部署、回滚和验证继续遵循任务授权，默认优先 Codex Sol。"
     },
     "smoke": {
       "prefer": [
         "mimo-flash"
       ],
-      "note": "低成本冒烟专用，用 MiMo Flash 验证派发和台账链路。"
+      "note": "冒烟专用：最便宜的模型验证派单/台账链路。"
     }
   },
   "roles": {

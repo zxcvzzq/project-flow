@@ -43,6 +43,8 @@ export interface ExecutorEntry {
   command: string[];
   /** How the prompt is delivered: stdin (default) or arg (appended as the last argument). */
   promptVia?: 'stdin' | 'arg';
+  /** Capture final stdout as the receipt (CLIs without a receipt-file option). */
+  receiptVia?: 'stdout';
   /** Per-call timeout; defaults to 30 minutes. */
   timeoutMs?: number;
 }
@@ -148,6 +150,15 @@ function parseExecutor(id: string, raw: unknown): ExecutorEntry {
   if (promptVia !== undefined && promptVia !== 'stdin' && promptVia !== 'arg') {
     throw new ModelsConfigError(`executors.${id}.promptVia must be stdin or arg.`);
   }
+  const receiptVia = raw.receiptVia;
+  if (receiptVia !== undefined && receiptVia !== 'stdout') {
+    throw new ModelsConfigError(`executors.${id}.receiptVia must be stdout.`);
+  }
+  if (receiptVia === 'stdout' && command.some((part) => part.includes('{receipt}'))) {
+    throw new ModelsConfigError(
+      `executors.${id} cannot combine receiptVia=stdout with a {receipt} placeholder.`,
+    );
+  }
   const timeoutMs = raw.timeoutMs;
   if (timeoutMs !== undefined && (typeof timeoutMs !== 'number' || timeoutMs <= 0)) {
     throw new ModelsConfigError(`executors.${id}.timeoutMs must be a positive number.`);
@@ -159,6 +170,7 @@ function parseExecutor(id: string, raw: unknown): ExecutorEntry {
   const executor: ExecutorEntry = { command };
   if (agent !== undefined) executor.agent = agent.trim();
   if (promptVia !== undefined) executor.promptVia = promptVia;
+  if (receiptVia !== undefined) executor.receiptVia = receiptVia;
   if (timeoutMs !== undefined) executor.timeoutMs = timeoutMs;
   return executor;
 }
@@ -384,6 +396,8 @@ export interface RenderedCommand {
   stdin: string;
   executor: string;
   timeoutMs: number;
+  /** When set, the caller writes final stdout to the receipt after a successful exit. */
+  receiptVia?: 'stdout';
 }
 
 /**
@@ -448,6 +462,7 @@ export function renderCommand(
     stdin,
     executor: model.executor,
     timeoutMs: executor.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    ...(executor.receiptVia !== undefined ? { receiptVia: executor.receiptVia } : {}),
   };
 }
 

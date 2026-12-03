@@ -220,3 +220,19 @@ test('Agent IDs and weighted strategy validate with a backward-compatible defaul
   assert.equal(valid.executors.fake?.agent, 'fake-cli');
   assert.equal(valid.profiles.planner?.strategy, 'weighted');
 });
+
+test('receiptVia=stdout validates, renders, and cannot be combined with {receipt}', () => {
+  const raw = clone();
+  raw.executors.stdout = { command: ['node', '-e', 'x'], promptVia: 'arg', receiptVia: 'stdout' } as never;
+  raw.models.weak = { executor: 'stdout', model: 'model-weak' } as never;
+  const rendered = renderCommand(parse(raw), 'weak', 'hello', { dir: '/repo' });
+  assert.equal(rendered.receiptVia, 'stdout');
+
+  const invalid = clone();
+  invalid.executors.stdout = { command: ['node', '-e', 'x'], receiptVia: 'file' } as never;
+  assert.throws(() => parse(invalid), /executors\.stdout\.receiptVia must be stdout/);
+
+  const conflict = clone();
+  conflict.executors.stdout = { command: ['node', '-o', '{receipt}'], receiptVia: 'stdout' } as never;
+  assert.throws(() => parse(conflict), /cannot combine receiptVia=stdout with a \{receipt\} placeholder/);
+});
