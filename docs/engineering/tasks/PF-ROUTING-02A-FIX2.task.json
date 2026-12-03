@@ -1,0 +1,169 @@
+{
+  "id": "PF-ROUTING-02A-FIX2",
+  "title": "Close 02A legacy receipt and fallback eligibility gaps",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L1",
+  "review_level": "L1",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "aae5a7b"
+  },
+  "plan_version": 1,
+  "objective": "Narrow follow-up to PF-ROUTING-02A after independent review. Two contract gaps remain: (1) a task package with no estimate/delivery contract still reports delivered=true/ok=true when the executor exits 0 but produces no receipt; (2) estimate.fallback aliases are only checked for existence, so an auditor/reviewer fallback can resolve to a writable executor. Fix both without widening 02A scope, add regression tests, run the full check, commit D1/D2 locally, write the FIX2 receipt, and do not push.",
+  "non_goals": [
+    "Redesign 02A/02B; managed jobs, deadlines, scoring, routing weights.",
+    "Change task packages, task books, existing receipts, models.json or .flow.json.",
+    "Touch the main KIE tree, 8787/8812, cloud, databases, real providers or git push.",
+    "Rewrite the 02A/FIX1 history."
+  ],
+  "allowed_paths": [
+    "src/commands/run.ts",
+    "src/core/models.ts",
+    "src/core/task-package.ts",
+    "src/core/brief.ts",
+    "tests/run.test.ts",
+    "tests/brief.test.ts",
+    "tests/brief-core.test.ts",
+    "README.md",
+    "docs/DESIGN.md",
+    "skills/project-flow/SKILL.md",
+    "skills/project-flow-builder/SKILL.md",
+    "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX2.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "models.json",
+    ".flow.json",
+    "docs/engineering/tasks/PF-ROUTING-02A-FIX2.task.json",
+    "docs/engineering/tasks/PF-ROUTING-02A-FIX2任务书.md",
+    "docs/engineering/tasks/交付-PF-ROUTING-02A.md",
+    "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX1.md",
+    "docs/engineering/plans/PF-ROUTING-02.md",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "red_lines": [
+    "Keep the existing 02A/FIX1 commits and behavior except the two gaps named here; do not rewrite history.",
+    "A legacy package must keep parsing and keep profile selection; only its delivery result changes: missing/empty/chat-only/stale/wrong-task receipt is missing_receipt or invalid_receipt, delivered=false, ok=false, CLI exit 1.",
+    "A valid legacy receipt still yields delivered=true when the process exits 0.",
+    "For role auditor/reviewer, every frozen primary and every fallback must resolve to a read-only executor; an unknown or writable fallback exits 2 before any process.",
+    "Stage and commit D1 (source/tests/docs) and D2 (receipt only); never push.",
+    "Do not claim check-return passed without the real command and exit code."
+  ],
+  "criteria": [
+    {
+      "id": "F1",
+      "statement": "Legacy packages with absent estimate and delivery obey A3: fake executor exits 0 with empty output or no receipt -> delivered=false, ok=false, deliveryFailure=missing_receipt, CLI exit 1; an unchanged pre-existing receipt -> invalid_receipt; a valid receipt produced by the attempt -> delivered=true, ok=true, CLI exit 0. Old task packages still parse and profile selection is unchanged.",
+      "evidence": "tests/run.test.ts + receipt"
+    },
+    {
+      "id": "F2",
+      "statement": "Fallback eligibility: estimate.fallback aliases resolve exactly like the primary. Unknown alias exits 2 (existing behavior preserved); for role auditor/reviewer a writable fallback exits 2 before launch, for builder it is allowed. The dry-run still starts no process and writes no ledger.",
+      "evidence": "tests/run.test.ts + receipt"
+    },
+    {
+      "id": "F3",
+      "statement": "Regression coverage exercises legacy missing receipt, valid legacy receipt, auditor writable fallback, reviewer writable fallback, unknown fallback, and an all-read-only auditor chain. Tests fail before the change and pass after it; no existing assertion is weakened.",
+      "evidence": "tests/run.test.ts"
+    },
+    {
+      "id": "F4",
+      "statement": "Full checks pass: npm run check exit 0 with no failed tests; git diff --check clean; check-return --base=<FIX2 setup> exit 0 errors=0; D1/D2 are local commits and D2 contains only the receipt.",
+      "evidence": "receipt ## Verification evidence"
+    },
+    {
+      "id": "F5",
+      "statement": "Receipt has six front-matter fields, F1–F5 coverage, before/after evidence, findings, unverified items, decision record, experience check, and a final verified_against equal to D1. No push, gate, production, or real provider call.",
+      "evidence": "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX2.md"
+    }
+  ],
+  "required_reading": [
+    {
+      "path": "src/commands/run.ts"
+    },
+    {
+      "path": "src/core/models.ts"
+    },
+    {
+      "path": "src/core/task-package.ts"
+    },
+    {
+      "path": "src/core/delivery.ts"
+    },
+    {
+      "path": "tests/run.test.ts"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-ROUTING-02A.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX1.md"
+    }
+  ],
+  "estimate": {
+    "minutes": 15,
+    "extensionMinutes": 8,
+    "confidence": "medium",
+    "basis": "Two narrow semantic fixes plus regression tests, full check, two local commits and a receipt.",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "mimo-flash"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "判据对照",
+      "变更文件",
+      "验证证据",
+      "未验证项",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "columns": [
+      "判据",
+      "版本和输入",
+      "期望",
+      "实际",
+      "命令与退出码",
+      "证据路径"
+    ]
+  },
+  "experience": {
+    "note": "L-001/L-002/GEN-013 apply: keep brief/preview/run on one parser, prove the guard red, then green.",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "guard must be shown to fail first",
+        "rule": "Reproduce the legacy missing-receipt and writable-fallback cases before fixing.",
+        "why": "The two gaps are semantic omissions not caught by existing tests.",
+        "evidence": "docs/engineering/ledger/经验台账.md LESSON-GEN-013"
+      }
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md",
+      "README.md",
+      "skills/project-flow/SKILL.md",
+      "skills/project-flow-builder/SKILL.md"
+    ],
+    "note": "Document that all packages obey delivered/ok semantics, and fallback eligibility includes read-only for auditor/reviewer."
+  },
+  "read_only": false
+}
