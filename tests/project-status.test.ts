@@ -673,6 +673,91 @@ test('O5 M2: missing front matter, unresolvable SHA, missing scope and dirty fil
   }
 });
 
+// FIX F1/F2 — core.quotepath octal-escape regression (PF-OBS-01A3-FIX)
+// The old line parser sliced raw porcelain output; git quotes non-ASCII paths as
+// "...\344\272\244..." so dirty/untracked non-ASCII docs never matched their relPath and
+// were misjudged as current. The parser must be NUL-safe (`-z` + core.quotepath=off).
+
+test('FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite core.quotepath quoting', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'src/a.ts'), 'a\n');
+    write(join(dir, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }] }));
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    // no core.quotepath override: reproduce the default-on quoting that hid the bug
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const head = git(dir, ['rev-parse', 'HEAD']);
+    receiptDoc(dir, 'T9', head, 'src/a.ts');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'docs']);
+    const v2 = git(dir, ['rev-parse', 'HEAD']);
+    receiptDoc(dir, 'T9', v2, 'src/a.ts');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'receipt']);
+    const rcRel = 'docs/engineering/tasks/交付-T9.md';
+    let r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(docByPath(docsOf(r.stdout), rcRel)?.freshness.value, 'current', 'clean committed non-ASCII receipt stays current (fix must not over-flag)');
+    // tracked-dirty: uncommitted edit to the non-ASCII receipt
+    write(join(dir, rcRel), readFileSync(join(dir, rcRel), 'utf8') + '\n脏编辑\n');
+    // untracked: brand-new non-ASCII plan with valid front matter
+    planDoc(dir, '计划-未跟踪', head);
+    r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const project = docsOf(r.stdout);
+    const dirtyDoc = docByPath(project, rcRel);
+    assert.equal(dirtyDoc?.freshness.value, 'unknown', 'non-ASCII tracked-dirty receipt must be unknown, never current');
+    assert.match(String(dirtyDoc?.freshness.reason ?? ''), /uncommitted/);
+    const untrackedDoc = docByPath(project, 'docs/engineering/plans/计划-未跟踪.md');
+    assert.equal(untrackedDoc?.freshness.value, 'unknown', 'non-ASCII untracked plan must be unknown, never current');
+    assert.match(String(untrackedDoc?.freshness.reason ?? ''), /uncommitted/);
+  } finally {
+    rmrf(ws);
+  }
+});
+
+test('FIX F2: -z rename takes the target path; " -> " inside a name and status-prefix-like names are not misparsed', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'src/a.ts'), 'a\n');
+    write(join(dir, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }] }));
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const head = git(dir, ['rev-parse', 'HEAD']);
+    receiptDoc(dir, 'REN-OLD', head, 'src/a.ts');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'docs']);
+    const v2 = git(dir, ['rev-parse', 'HEAD']);
+    receiptDoc(dir, 'REN-OLD', v2, 'src/a.ts');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'receipt']);
+    // staged rename: porcelain -z emits `R  <target>\0<source\0`; the target is the live path
+    git(dir, ['mv', 'docs/engineering/tasks/交付-REN-OLD.md', 'docs/engineering/tasks/交付-REN-NEW.md']);
+    // a literal " -> " in the filename must NOT be treated as a rename arrow
+    planDoc(dir, '箭头 -> 目标', head);
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const project = docsOf(r.stdout);
+    const renamed = docByPath(project, 'docs/engineering/tasks/交付-REN-NEW.md');
+    assert.equal(renamed?.freshness.value, 'unknown', 'rename target path is dirty -> unknown');
+    assert.match(String(renamed?.freshness.reason ?? ''), /uncommitted/);
+    assert.equal(docByPath(project, 'docs/engineering/tasks/交付-REN-OLD.md'), undefined, 'renamed-away source path is not projected as a doc');
+    const arrowDoc = docByPath(project, 'docs/engineering/plans/箭头 -> 目标.md');
+    assert.equal(arrowDoc?.freshness.value, 'unknown', 'untracked doc whose name contains " -> " keeps its literal path');
+    assert.equal(docByPath(project, 'docs/engineering/plans/目标.md'), undefined, 'the arrow suffix must not leak as a phantom untracked path');
+  } finally {
+    rmrf(ws);
+  }
+});
+
 test('O5 M3: same logical path in two worktrees keeps both versions, each bound to its own commit/blob; no silent overwrite', () => {
   const { ws, dir } = docProject();
   try {

@@ -557,22 +557,25 @@ function probeWorktreeDocFacts(member: ProjectCollect): Record<string, DocGitFac
     if (result.error !== undefined) return null;
     return { status: result.status, stdout: result.stdout ?? '' };
   };
-  const statusRes = call(['status', '--porcelain', '-uall']);
+  // `-z` keeps every record NUL-terminated and paths raw; `core.quotepath=off` additionally stops
+  // git from folding non-ASCII names into octal escapes. Line-based parsing of the quoted form
+  // silently loses dirty/untracked non-ASCII paths (PF-OBS-01A3 audit F1).
+  const statusRes = call(['-c', 'core.quotepath=off', 'status', '--porcelain', '-z', '-uall']);
   const available = statusRes !== null;
   const dirty = new Set<string>();
   const untracked = new Set<string>();
   if (statusRes !== null) {
-    const lines = statusRes.stdout.split('\n');
-    if (lines.length <= GIT_STATUS_LINE_CAP) {
-      for (const line of lines) {
-        if (line.length < 4) continue;
-        let path = line.slice(3);
-        const arrow = path.indexOf(' -> ');
-        if (arrow >= 0) path = path.slice(arrow + 4);
-        path = path.replace(/^"|"$/g, '').trim();
-        if (path === '') continue;
-        if (line.startsWith('?? ')) untracked.add(path);
+    const records = statusRes.stdout.split('\0');
+    if (records.length <= GIT_STATUS_LINE_CAP) {
+      for (let index = 0; index < records.length; index += 1) {
+        const record = records[index] ?? '';
+        if (record.length < 4) continue;
+        const xy = record.slice(0, 2);
+        const path = record.slice(3);
+        if (xy === '??') untracked.add(path);
         else dirty.add(path);
+        // rename/copy entries: the target path is in this record, the source follows in the next one
+        if (xy.includes('R') || xy.includes('C')) index += 1;
       }
     }
   }
