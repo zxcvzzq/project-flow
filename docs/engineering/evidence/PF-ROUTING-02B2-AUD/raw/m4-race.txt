@@ -1,0 +1,5 @@
+PASS competition: B1/B2 second terminals both refused by I4 gate (terminal_conflict) at current version
+PASS restart: process C recover+rescan redelivers same eventId; deliveries=2 version=3 acks=2(1 dup) terminals=1 attempts=1 outbox cleared
+PASS independent receiver process: processed once + deduped (protocol peer only, NOT DSH)
+M4-RACE-OK
+m4-race-exit=0

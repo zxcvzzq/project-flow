@@ -1,0 +1,23 @@
+PASS S0 finalRunState=queued
+PASS S1 finalRunState=succeeded
+PASS S2 finalRunState=succeeded
+PASS S3 finalRunState=succeeded
+PASS S4 finalRunState=succeeded
+PASS S5 finalRunState=needs_assignment
+PASS S6 finalRunState=succeeded
+PASS S7 finalRunState=needs_assignment
+PASS S8 finalRunState=succeeded
+PASS S9 finalRunState=stopped_auth
+PASS S10 finalRunState=succeeded
+PASS S11 finalRunState=needs_assignment
+SCENARIOS pass=12/12 failures=[]
+PASS perturbation tieSwap: deadline_soft moved before process_exit (same ts) -> S4 conclusion unchanged
+PASS perturbation duplicate-injection S1: 6 dups ignored, state/outbox byte-identical (I6)
+PASS perturbation duplicate-injection S5: 15 dups ignored, state/outbox byte-identical (I6)
+PASS perturbation duplicate-injection S10: 6 dups ignored, state/outbox byte-identical (I6)
+PASS perturbation ackLoss S1: same-eventId redelivery + late ack; notifications stay 1, no rerun (I5)
+PASS perturbation lateReceipt S4: quarantine+1, delivered/ok/launches/state unchanged (I7)
+PASS perturbation independentReorder S2: progress rows swapped -> projection/counts unchanged
+PASS v1Projection S11: exitCode=0/failure=other/delivered=false/ok=false (old reader cannot count success)
+M4-REPLAY-OK scenarios=12/12 perturbations=5 v1=1
+m4-replay-exit=0

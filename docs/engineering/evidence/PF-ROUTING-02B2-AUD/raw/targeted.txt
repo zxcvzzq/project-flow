@@ -1,0 +1,37 @@
+✔ M1 normalizeOrigin strips credentials, .git, lowercases host, unifies leading slash (0.891291ms)
+✔ M1 deriveProjectKey: origin rule, local fallback, worktree path never in key (0.479709ms)
+✔ M1 same repo two worktrees share one partition; two projects are isolated (300.964042ms)
+✔ M1 concurrent CAS on one expected version: exactly one winner (two processes) (175.608541ms)
+✔ M2 terminal state and pending delivery share one txId in a single CAS commit (12.350333ms)
+✔ M2 re-committing an already-committed tx is idempotent (11.640875ms)
+✔ M2 CAS mismatch writes nothing (events/outbox byte-identical) (10.476708ms)
+✔ M2 crash after the prepare marker rolls back: no terminal, no outbox (9.851792ms)
+✔ M2 crash mid-append rolls the torn batch back fully (11.643167ms)
+✔ M2 crash right after the commit mark: recovery rebuilds the outbox by txId (I8 pair restored) (15.019167ms)
+✔ M2 orphan outbox (no committed terminal) is removed by recovery — never delivers a phantom (16.673458ms)
+✔ M2 truncation: torn trailing line is dropped, rebuild equals pre-crash projection (19.006417ms)
+✔ M2 rebuild from shuffled stored events is identical (non-causal order independence) (131.561125ms)
+✔ M2 second terminal notification for one run is rejected (I4 mutual exclusion) (10.810375ms)
+✔ M2 invalid event input throws a structured JournalError without partial writes (2.135166ms)
+✔ M3 ack loss, reconnect redelivery, duplicate ack: one terminal, version frozen, times and ids saved (19.607875ms)
+✔ M3 duplicate event append is a recorded no-op (idempotency key) (6.888667ms)
+✔ M3 ack/delivery for an unknown notification is refused without writes (8.60125ms)
+✔ M3 supervisor restart in an independent process: outbox scan redelivers the same eventId (107.372583ms)
+✔ M4 frozen 12 scenarios: notifications and counts match expected.json field by field (696.1465ms)
+✔ M4 invariants I4/I5/I6/I8 hold through the journal replay (671.668625ms)
+✔ M4 perturbation — duplicate injection keeps state and outbox unchanged (I6) (176.867875ms)
+✔ M4 perturbation — ack loss then reconnect redelivery adds no notification (S1) (43.5215ms)
+✔ M4 perturbation — tie-adjacent reorder inside one scenario changes nothing (S4 shape) (44.486417ms)
+✔ M4 perturbation — late receipt after terminal keeps attribution and counts (I7) (58.583834ms)
+✔ M4 two independent processes reproduce competition and restart on the real S10 shape (849.316958ms)
+✔ M4 v1-compatible projection: exit 0 missing_receipt reads as exitCode=0/failure=other (0.107917ms)
+✔ M4 real operator/project ledgers are byte-identical after the suite (zero writes) (0.305125ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3586.339583
+targeted-exit=0

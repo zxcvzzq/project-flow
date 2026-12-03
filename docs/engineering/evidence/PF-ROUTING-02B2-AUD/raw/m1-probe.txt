@@ -1,0 +1,7 @@
+PASS normalizeOrigin: credentials/.git/host-case/slash unified; port+path-case preserved; empty rejected
+PASS deriveProjectKey: origin rule, local fallback, project isolation, missing-input rejection
+PASS same-repo two worktrees -> one partition; two repos / two projects isolated; no worktree path in key
+PASS (projectKey,eventId) idempotency domain: same eventId once per partition, duplicates no-op
+PASS two-process CAS race at expected=0: one ok + one cas_conflict; 1 terminal row, 1 outbox record, version=1
+M1-PROBE-OK checks=5
+m1-exit=0

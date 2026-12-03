@@ -1,0 +1,6 @@
+PASS ack loss/reconnect/same-id redelivery/duplicate ack: one terminal, version frozen, sentAt/receivedAt/ackedAt+ids kept
+PASS independent-process restart: recover + outbox scan redelivers same eventId; deliveries=2; 1 terminal; version=1
+PASS unknown notification deliver/ack: unknown_notification refusal, zero writes (negative case)
+PASS independent receiver process: same eventId -> processed once + deduped; ACK carries id
+M3-PROBE-OK checks=4
+m3-exit=0
