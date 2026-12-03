@@ -1,0 +1,169 @@
+{
+  "id": "PF-OBS-01A4-AUD",
+  "title": "真实 GenUI 与详情入口 · 独立审计",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "plan_version": 1,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a4-aud",
+    "head": "032f100"
+  },
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-01A4"
+  ],
+  "dispatch_profile": "auditor-strong",
+  "objective": "独立复验 PF-OBS-01A4 的契约面与宿主边界：CLI/MCP 详情入口、惰性加载、只读隔离、M4 BLOCKED 的真实性与 M5 质量门。",
+  "non_goals": [
+    "不启动或修改 DSH 宿主、不安装插件、不自造静态页替代宿主呈现。"
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-OBS-01A4-AUD.md",
+    "docs/engineering/evidence/PF-OBS-01A4-AUD/**",
+    "docs/engineering/experience/GEN-PF-OBS-01A4-AUD.md"
+  ],
+  "forbidden_paths": [
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    ".env*",
+    ".local/**",
+    "gate.json",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "src/**",
+    "tests/**",
+    "plugin/**",
+    "skills/**"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/56-PF下一阶段并行施工计划.md"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-OBS-01A4.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A4.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-OBS-01A4V/spec.md"
+    },
+    {
+      "path": "plugin/observatory-detail.mjs"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "独立启动 stdio MCP 与 CLI，对固定快照验证 flow_document_body 与 A4V 契约面：惰性加载、分页/游标、未知 hash、越界路径；输出与 D2 证据一致且不依赖宿主。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-AUD/A1.md"
+    },
+    {
+      "id": "A2",
+      "statement": "只读核对宿主版本/扩展点证据与 M4 BLOCKED 结论：确认无授权宿主窗口、无第三方独立详情扩展点；不得启动宿主、登录、改配置或访问云端。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-AUD/A2.md"
+    },
+    {
+      "id": "A3",
+      "statement": "在 D2 快照复跑定向、npm run check（目标 722/722）与 docs:check；check-return 对 builder setup a6046f3 为 0 errors，warnings 单列；首跑若 perf 抖动需留双日志。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-AUD/A3.md"
+    },
+    {
+      "id": "A4",
+      "statement": "交付边界：D1 仅 plugin/observatory-detail.mjs、tests/observatory-detail.test.ts、tests/mcp-server.test.ts、skills/project-flow；D2 仅证据/回执/GEN；无 src/** 改动、无 forbidden 路径、无宿主安装。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-AUD/A4.md"
+    },
+    {
+      "id": "A5",
+      "statement": "独立负例：伪造/篡改详情路径、分页越界、未知 hash、只读根越界、MCP 参数超集；逐项给出拒绝/降级证据，不得以静态 HTML 或模拟宿主冒充。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-AUD/A5.md"
+    },
+    {
+      "id": "A6",
+      "statement": "分级发现与建议裁决：P0–P3 定位、已验证/未验证分列；M4 若仍 BLOCKED，给出解除条件与不得宣称的验收面。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A4-AUD/A6.md"
+    }
+  ],
+  "red_lines": [
+    "依赖 PF-OBS-01A4。宿主冻结：当前 DSH NEXT 2.0.24-next，不升级、不改宿主核心、不启动登录或云端流量。",
+    "lead 从 D2 032f100 建独立树，绑定 D1 1ca70a8、builder setup a6046f3 与本包 head=D2，重新生成 brief 后提交 AUD setup；原始审计证据由 lead 原样封包。",
+    "审计使用 auditor-strong，首选 cc-qwen4-max-ro，替补 grok-47-ro；实际模型与会话须与 builder 不同。",
+    "禁止访问 8787/8812、云端、生产、供应商或真实凭据；不 push，不改台账/冻结契约。M4 只能以只读宿主清单与 BLOCKED 记录，不得用静态页验收。",
+    "回滚点：停新审计，保留已封存证据。",
+    "问题只记「需要决定」的 needs/blocking/question/options/recommendation/consequence，由 lead 原样上升。"
+  ],
+  "estimate": {
+    "minutes": 40,
+    "extensionMinutes": 15,
+    "confidence": "medium",
+    "basis": "契约面复验+宿主只读核对+质量门复跑。",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude-ro",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": 1,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/交付-PF-OBS-01A4-AUD.md"
+    ],
+    "note": "独立审计结论由 lead 封包。"
+  },
+  "experience": {
+    "note": "按 auditor/复核三源检索；见候选及排除记录。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "kit/06-通用经验；复核",
+        "rule": "独立重开输入，不依赖成功摘要。",
+        "why": "固定版本独立复算。",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "输入和版本",
+      "预期",
+      "实际",
+      "命令/退出码",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现",
+      "独立反例",
+      "发现分级与建议"
+    ]
+  }
+}

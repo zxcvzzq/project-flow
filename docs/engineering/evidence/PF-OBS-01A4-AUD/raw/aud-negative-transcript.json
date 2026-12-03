@@ -1,0 +1,369 @@
+{
+  "results": [
+    {
+      "kind": "contract",
+      "name": "F1.index ok",
+      "ok": true,
+      "fact": "snapshot=b87f3e3189647364"
+    },
+    {
+      "kind": "contract",
+      "name": "N3 evidence current indexed docId → evidence_metadata_only exit1",
+      "ok": true,
+      "fact": "code=evidence_metadata_only"
+    },
+    {
+      "kind": "contract",
+      "name": "N4 sensitive current indexed docId → sensitive_path exit1",
+      "ok": true,
+      "fact": "code=sensitive_path"
+    },
+    {
+      "kind": "contract",
+      "name": "N5 plans old revision locatable (D5 control) exit0",
+      "ok": true,
+      "fact": "exit=0"
+    },
+    {
+      "kind": "contract",
+      "name": "N6 ghost revision → revision_unlocatable exit1",
+      "ok": true,
+      "fact": "code=revision_unlocatable"
+    },
+    {
+      "kind": "contract",
+      "name": "N7 tampered docId formula → docid_mismatch exit1",
+      "ok": true,
+      "fact": "code=docid_mismatch"
+    },
+    {
+      "kind": "contract",
+      "name": "N8 escaping locator path → not_indexed exit1",
+      "ok": true,
+      "fact": "code=not_indexed"
+    },
+    {
+      "kind": "contract",
+      "name": "N10 unindexed docId (no rev/locator) → not_indexed exit1",
+      "ok": true,
+      "fact": "code=not_indexed"
+    },
+    {
+      "kind": "probe",
+      "name": "P-EV-CURRENT evidence CURRENT body via out-of-index (relPath,revision)",
+      "fact": "exit=0 ok=true code=- bodyLeaked=true category=evidence"
+    },
+    {
+      "kind": "probe",
+      "name": "P-EV-OLD evidence HISTORICAL body via out-of-index",
+      "fact": "exit=0 ok=true code=- bodyLeaked=true category=evidence"
+    },
+    {
+      "kind": "probe",
+      "name": "P-TOK-OLD sensitive-named HISTORICAL body via out-of-index",
+      "fact": "exit=0 ok=true code=- bodyLeaked=true category=plans"
+    },
+    {
+      "kind": "probe-raw",
+      "name": "P-EV-CURRENT",
+      "envelope": {
+        "schemaVersion": 1,
+        "ok": true,
+        "schema": "observatory-detail.v1",
+        "snapshotId": "b87f3e3189647364",
+        "snapshotStale": false,
+        "retained": {
+          "projectId": "prj-feeb10ecea",
+          "batch": null,
+          "snapshotIdRequested": null,
+          "locator": "docs/engineering/evidence/note.md"
+        },
+        "document": {
+          "docId": "doc-d3d39836e3",
+          "projectId": "prj-feeb10ecea",
+          "projectName": "p1",
+          "category": "evidence",
+          "relPath": "docs/engineering/evidence/note.md",
+          "title": null,
+          "taskId": null,
+          "batchId": null,
+          "revision": "738bcb4023f83d1f0225b645e0f2fc4ff521f63f7459b7f599b49ece486cd51b",
+          "indexedRevision": null,
+          "revisionDrift": false,
+          "locator": "docs/engineering/evidence/note.md",
+          "freshness": "unknown",
+          "freshnessReason": "historical version served from git; freshness of the old revision is not re-judged here",
+          "docCommit": null,
+          "docBlob": null,
+          "targetHead": null
+        },
+        "source": {
+          "kind": "git",
+          "commit": "3aa6a1e86d2932e7d089afee3e7f308c717bca8f"
+        },
+        "section": null,
+        "body": "<62 bytes>",
+        "activeContent": {
+          "htmlActiveElements": false,
+          "externalLinks": 0,
+          "remoteImages": 0,
+          "renderHint": "inert"
+        },
+        "limits": {
+          "maxBodyBytes": 1048576,
+          "gitHistoryProbes": 25
+        }
+      },
+      "exit": 0
+    },
+    {
+      "kind": "probe-raw",
+      "name": "P-EV-OLD",
+      "envelope": {
+        "schemaVersion": 1,
+        "ok": true,
+        "schema": "observatory-detail.v1",
+        "snapshotId": "b87f3e3189647364",
+        "snapshotStale": false,
+        "retained": {
+          "projectId": "prj-feeb10ecea",
+          "batch": null,
+          "snapshotIdRequested": null,
+          "locator": "docs/engineering/evidence/changed.md"
+        },
+        "document": {
+          "docId": "doc-1f60583777",
+          "projectId": "prj-feeb10ecea",
+          "projectName": "p1",
+          "category": "evidence",
+          "relPath": "docs/engineering/evidence/changed.md",
+          "title": null,
+          "taskId": null,
+          "batchId": null,
+          "revision": "a8a5241433de822fdfb79e13b19389b566dc9164963da9b9aff0e31e6d72013a",
+          "indexedRevision": null,
+          "revisionDrift": false,
+          "locator": "docs/engineering/evidence/changed.md",
+          "freshness": "unknown",
+          "freshnessReason": "historical version served from git; freshness of the old revision is not re-judged here",
+          "docCommit": null,
+          "docBlob": null,
+          "targetHead": null
+        },
+        "source": {
+          "kind": "git",
+          "commit": "3aa6a1e86d2932e7d089afee3e7f308c717bca8f"
+        },
+        "section": null,
+        "body": "<48 bytes>",
+        "activeContent": {
+          "htmlActiveElements": false,
+          "externalLinks": 0,
+          "remoteImages": 0,
+          "renderHint": "inert"
+        },
+        "limits": {
+          "maxBodyBytes": 1048576,
+          "gitHistoryProbes": 25
+        }
+      },
+      "exit": 0
+    },
+    {
+      "kind": "probe-raw",
+      "name": "P-TOK-OLD",
+      "envelope": {
+        "schemaVersion": 1,
+        "ok": true,
+        "schema": "observatory-detail.v1",
+        "snapshotId": "b87f3e3189647364",
+        "snapshotStale": false,
+        "retained": {
+          "projectId": "prj-feeb10ecea",
+          "batch": null,
+          "snapshotIdRequested": null,
+          "locator": "docs/engineering/plans/token-plan.md"
+        },
+        "document": {
+          "docId": "doc-b213c0ce74",
+          "projectId": "prj-feeb10ecea",
+          "projectName": "p1",
+          "category": "plans",
+          "relPath": "docs/engineering/plans/token-plan.md",
+          "title": null,
+          "taskId": null,
+          "batchId": null,
+          "revision": "4ffa00f2cf18f45bb9afb20df72d86b37706e519da264562dd6536a19f370d30",
+          "indexedRevision": null,
+          "revisionDrift": false,
+          "locator": "docs/engineering/plans/token-plan.md",
+          "freshness": "unknown",
+          "freshnessReason": "historical version served from git; freshness of the old revision is not re-judged here",
+          "docCommit": null,
+          "docBlob": null,
+          "targetHead": null
+        },
+        "source": {
+          "kind": "git",
+          "commit": "3aa6a1e86d2932e7d089afee3e7f308c717bca8f"
+        },
+        "section": null,
+        "body": "<50 bytes>",
+        "activeContent": {
+          "htmlActiveElements": false,
+          "externalLinks": 0,
+          "remoteImages": 0,
+          "renderHint": "inert"
+        },
+        "limits": {
+          "maxBodyBytes": 1048576,
+          "gitHistoryProbes": 25
+        }
+      },
+      "exit": 0
+    },
+    {
+      "kind": "contract",
+      "name": "N9a symlinked file+dir never indexed",
+      "ok": true,
+      "fact": "symlink-skipped=2"
+    },
+    {
+      "kind": "contract",
+      "name": "N9b out-of-root secret never appears in index",
+      "ok": true,
+      "fact": ""
+    },
+    {
+      "kind": "contract",
+      "name": "N9c normal doc still served; no secret in detail output",
+      "ok": true,
+      "fact": "exit=0"
+    },
+    {
+      "kind": "contract",
+      "name": "N9d tampered escaping locator on indexed doc → locator_mismatch",
+      "ok": true,
+      "fact": "code=locator_mismatch"
+    },
+    {
+      "kind": "contract",
+      "name": "N12a limit=1 returns page1 + nextCursor",
+      "ok": true,
+      "fact": "projects=1"
+    },
+    {
+      "kind": "contract",
+      "name": "N12b cursor continues to page2 (different project, same snapshot)",
+      "ok": true,
+      "fact": "p1=prj-f43cc29379 p2=prj-18ced363c8"
+    },
+    {
+      "kind": "probe",
+      "name": "N12c out-of-range offset cursor (offset=99, 2 projects)",
+      "fact": "exit=0 ok=true projects=0 error=-"
+    },
+    {
+      "kind": "contract",
+      "name": "N12d negative offset cursor refused exit2",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N12e cross-snapshot cursor refused exit2",
+      "ok": true,
+      "fact": "exit=2"
+    },
+    {
+      "kind": "contract",
+      "name": "N12f limit=0 refused exit2",
+      "ok": true,
+      "fact": "exit=2 code=usage"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: no root (env cleared)",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: traversal doc",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: malformed doc",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: unknown flag",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: duplicate doc",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: bad revision",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: bad snapshot-id",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: root is a file",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: root missing",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: unknown subcommand",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: locator control char",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: empty locator",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N11 CLI exit2 no-stack: missing doc",
+      "ok": true,
+      "fact": "exit=2 code=input"
+    },
+    {
+      "kind": "contract",
+      "name": "N13 oversized indexed doc → not_readable exit1 (no body)",
+      "ok": true,
+      "fact": "code=not_readable"
+    }
+  ]
+}
