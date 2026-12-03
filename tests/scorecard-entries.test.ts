@@ -731,3 +731,116 @@ test('M6 P3-G: first-verdict flag agrees with the earliest-at rule', () => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// PF-OBS-01B1-FIX — narrow regression of the three audit-confirmed P2 defects.
+// Each test reproduces the auditor's counterexample and must be RED on the
+// unfixed (parent 0a4a6e7) source, GREEN after the fix.
+// ---------------------------------------------------------------------------
+
+/** Read the snapshot a cursor is bound to (the cursor is opaque base64url JSON). */
+function cursorSnapshotId(cursor: string): string {
+  const decoded = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as { snapshotId?: unknown };
+  return typeof decoded.snapshotId === 'string' ? decoded.snapshotId : '';
+}
+
+function usageCost(amount: number | null, currency: string, kind: unknown, priceCredential: boolean): Record<string, unknown> {
+  return { tokensIn: 100, tokensOut: 50, tokensTotal: 150, cost: { amount, currency, kind }, priceCredential };
+}
+
+// F1 — the cursor-bound snapshot and the envelope snapshotId must both be ordered
+// by projectId, not by the (unrelated) authorized-root id order.
+test('F1 multi-project pagination: cursor and envelope snapshotId both follow projectId order', () => {
+  const dirZ = mkTmpDir('sc-f1-zzz');
+  const dirA = mkTmpDir('sc-f1-aaa');
+  try {
+    // Authorized-root ids sort a,b; projectIds sort proj-aaa (root b) before proj-zzz (root a).
+    const docZ = minimalEventsDoc({
+      project: { projectId: 'proj-zzz', name: 'Z' },
+      agentRuns: [{ runId: 'r-z1', taskId: 'T-Z1', role: 'builder', agent: 'claude', modelName: 'synth-x', effort: 'high', attempt: 1, at: '2026-11-10T00:00:00Z', exitCode: 0, failure: null, durationMs: 60000, delivered: true, ok: true, worktreeId: 'wt-1' }],
+    });
+    const docA = minimalEventsDoc({
+      project: { projectId: 'proj-aaa', name: 'A' },
+      agentRuns: [
+        { runId: 'r-a1', taskId: 'T-A1', role: 'builder', agent: 'claude', modelName: 'synth-x', effort: 'high', attempt: 1, at: '2026-11-11T00:00:00Z', exitCode: 0, failure: null, durationMs: 60000, delivered: true, ok: true, worktreeId: 'wt-1' },
+        { runId: 'r-a2', taskId: 'T-A2', role: 'builder', agent: 'claude', modelName: 'synth-x', effort: 'high', attempt: 1, at: '2026-11-12T00:00:00Z', exitCode: 0, failure: null, durationMs: 60000, delivered: true, ok: true, worktreeId: 'wt-1' },
+      ],
+    });
+    makeEventsRoot(dirZ, docZ);
+    makeEventsRoot(dirA, docA);
+    const env = { FLOW_SCORECARD_ROOTS: `a=${dirZ},b=${dirA}`, FLOW_SCORECARD_PAGE: '1' };
+    const first = runCli(['--root=a', '--root=b', `--as-of=${GOLD_AS_OF}`], env);
+    assert.equal(first.status, 0, first.stderr);
+    assert.deepEqual(first.envelope.projects.map((p: Record<string, any>) => p.projectId), ['proj-aaa', 'proj-zzz'], 'envelope projects are ordered by projectId');
+    assert.equal(typeof first.envelope.nextCursor, 'string', 'first page hands back a cursor');
+    assert.equal(cursorSnapshotId(first.envelope.nextCursor), first.envelope.snapshotId, 'cursor binds the same snapshot the envelope reports');
+    // The bug validated the cursor against a root-id-ordered snapshot, so page 2 was
+    // falsely reported expired whenever the two orders differ. It must succeed now.
+    const second = runCli(['--root=a', '--root=b', `--as-of=${GOLD_AS_OF}`, `--cursor=${first.envelope.nextCursor}`], env);
+    assert.equal(second.status, 0, `page 2 must not be falsely expired: ${second.stdout.slice(0, 600)} ${second.stderr.slice(0, 600)}`);
+    assert.equal(second.envelope.snapshotId, first.envelope.snapshotId);
+    const overlap = second.envelope.evidence.filter((e: Record<string, any>) => first.envelope.evidence.some((f: Record<string, any>) => f.id === e.id));
+    assert.equal(overlap.length, 0, 'pages never repeat rows');
+  } finally {
+    rmSync(dirZ, { recursive: true, force: true });
+    rmSync(dirA, { recursive: true, force: true });
+  }
+});
+
+// F2 — offset config timestamps must be normalized to canonical Z before they
+// become the effective asOf/window, otherwise coverage and the cards disagree.
+test('F2 offset config times normalize before entering asOf/window', () => {
+  const dir = mkTmpDir('sc-f2');
+  try {
+    // config uses +08:00 offsets; the edge run sits just past the window-end instant (00:00Z).
+    const doc = minimalEventsDoc({
+      config: { asOf: '2026-12-04T08:00:00+08:00', windowFrom: '2026-11-04T08:00:00+08:00', windowTo: '2026-12-04T08:00:00+08:00', rankingMinN: 10, metricPolicyVersion: 'scorecard-metrics.v1' },
+      agentRuns: [
+        { runId: 'r-in', taskId: 'T-IN', role: 'builder', agent: 'claude', modelName: 'synth-x', effort: 'high', attempt: 1, at: '2026-12-01T00:00:00Z', exitCode: 0, failure: null, durationMs: 60000, delivered: true, ok: true, worktreeId: 'wt-1' },
+        { runId: 'r-edge', taskId: 'T-EDGE', role: 'builder', agent: 'claude', modelName: 'synth-x', effort: 'high', attempt: 1, at: '2026-12-04T00:30:00Z', exitCode: 0, failure: null, durationMs: 60000, delivered: true, ok: true, worktreeId: 'wt-1' },
+      ],
+    });
+    makeEventsRoot(dir, doc);
+    const env = { FLOW_SCORECARD_ROOTS: `f=${dir}` };
+    // No --as-of: the effective asOf comes from config and must be normalized to canonical Z.
+    const run = runCli(['--root=f'], env);
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.envelope.asOf, '2026-12-04T00:00:00Z', 'config asOf normalized from +08:00 to canonical Z');
+    const project = run.envelope.projects[0];
+    assert.equal(project.window.to, '2026-12-04T00:00:00Z', 'window.to carried into the envelope is canonical');
+    assert.match(project.window.from, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    // coverage and the model denominator must agree: only T-IN is inside [from, to).
+    assert.equal(project.coverage.tasksObserved, 1, 'the +00:30Z edge run falls outside the normalized window; coverage no longer over-counts');
+    assert.ok(diag(run.envelope, 'out_of_window'), 'the excluded edge run is disclosed, not silently dropped');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// F3 — a non-canonical cost.kind (case, whitespace, out-of-enum) must be trimmed
+// and downgraded so that no estimate ever enters the actual payment total.
+test('F3 non-canonical cost kinds are trimmed and never enter the actual totals', () => {
+  const dir = mkTmpDir('sc-f3');
+  try {
+    const doc = minimalEventsDoc({
+      agentRuns: [
+        { runId: 'r-est', taskId: 'T-EST', role: 'builder', agent: 'claude', modelName: 'synth-x', effort: 'high', attempt: 1, at: '2026-11-20T00:00:00Z', exitCode: 0, failure: null, durationMs: 60000, delivered: true, ok: true, worktreeId: 'wt-1', usage: usageCost(7, 'USD', '  estimated  ', true) },
+        { runId: 'r-cap', taskId: 'T-CAP', role: 'builder', agent: 'claude', modelName: 'synth-x', effort: 'high', attempt: 1, at: '2026-11-20T00:00:00Z', exitCode: 0, failure: null, durationMs: 60000, delivered: true, ok: true, worktreeId: 'wt-1', usage: usageCost(9, 'USD', 'ESTIMATED', true) },
+        { runId: 'r-enum', taskId: 'T-ENUM', role: 'builder', agent: 'claude', modelName: 'synth-x', effort: 'high', attempt: 1, at: '2026-11-20T00:00:00Z', exitCode: 0, failure: null, durationMs: 60000, delivered: true, ok: true, worktreeId: 'wt-1', usage: usageCost(4, 'USD', 'quoted', true) },
+        { runId: 'r-act', taskId: 'T-ACT', role: 'builder', agent: 'claude', modelName: 'synth-x', effort: 'high', attempt: 1, at: '2026-11-20T00:00:00Z', exitCode: 0, failure: null, durationMs: 60000, delivered: true, ok: true, worktreeId: 'wt-1', usage: usageCost(3, 'USD', 'actual', true) },
+      ],
+    });
+    makeEventsRoot(dir, doc);
+    const res = runCli(['--root=x', `--as-of=${GOLD_AS_OF}`], { FLOW_SCORECARD_ROOTS: `x=${dir}` });
+    assert.equal(res.status, 0, res.stderr);
+    const card = cardById(res.envelope, 'MC-1');
+    const usd = card.cost.find((c: Record<string, any>) => c.currency === 'USD');
+    assert.equal(usd.value, 3, 'only the canonical actual 3.0 survives; trimmed/cased/out-of-enum kinds never enter the sum');
+    assert.ok(diag(res.envelope, 'estimated_cost_not_aggregated'), 'canonical (trimmed) estimated is still disclosed as not-aggregated');
+    const nonActual = diag(res.envelope, 'non_actual_cost_not_aggregated');
+    assert.ok(nonActual, 'case/whitespace/out-of-enum non-actual kinds are disclosed');
+    assert.deepEqual(nonActual.refs, ['r-cap', 'r-enum']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+

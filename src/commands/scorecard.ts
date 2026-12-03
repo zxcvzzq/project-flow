@@ -36,6 +36,7 @@ import {
   canonicalNowIso,
   decodeScorecardCursor,
   normalizeIsoTime,
+  orderProjectsByProjectId,
   parseScorecardQuery,
   renderScorecardMarkdown,
   resolveWindow,
@@ -738,12 +739,23 @@ export function buildScorecardReport(options: ScorecardReportOptions): Scorecard
   const roots = selectRoots(query, env);
   const scanned = roots.map((entry) => scanRoot(entry));
 
-  const asOf = query.asOf ?? scanned.find((project) => project.configHint?.asOf != null)?.configHint?.asOf ?? canonicalNowIso();
+  // F2: config-provided timestamps may arrive in an offset representation. They
+  // are normalized to canonical Z *before* becoming the effective asOf/window, so
+  // the envelope, the coverage window and the model cards (which read the already
+  // normalized events.config) all compare against the same canonical bounds. A
+  // canonical Z value is returned verbatim, so this is a no-op on the gold sample.
+  const rawAsOf = query.asOf ?? scanned.find((project) => project.configHint?.asOf != null)?.configHint?.asOf ?? canonicalNowIso();
+  const asOf = normalizeIsoTime(rawAsOf, 'asOf');
   const hint = scanned.find((project) => project.configHint?.windowFrom != null)?.configHint ?? null;
   const window = resolveWindow(
     query.window,
     asOf,
-    hint === null ? null : { windowFrom: hint.windowFrom ?? undefined, windowTo: hint.windowTo ?? undefined },
+    hint === null
+      ? null
+      : {
+          windowFrom: hint.windowFrom === null ? undefined : normalizeIsoTime(hint.windowFrom, 'config.windowFrom'),
+          windowTo: hint.windowTo === null ? undefined : normalizeIsoTime(hint.windowTo, 'config.windowTo'),
+        },
   );
 
   for (const project of scanned) {
@@ -760,7 +772,12 @@ export function buildScorecardReport(options: ScorecardReportOptions): Scorecard
     }
   }
 
-  const snapshotId = snapshotIdFromTexts(scanned.map((project) => project.snapshotText));
+  // F1: the snapshot the cursor is bound/validated against must use the same
+  // projectId ordering that assembleScorecard uses for envelope.snapshotId and
+  // nextCursor — not the authorized-root id order the scan happened to walk. On a
+  // single root both orders coincide (behaviour unchanged); on multiple roots that
+  // differ the previous root-id-ordered hash falsely expired a valid cursor.
+  const snapshotId = snapshotIdFromTexts(orderProjectsByProjectId(scanned).map((project) => project.snapshotText));
   let cursorOffset = 0;
   if (query.cursor !== null) {
     const state = decodeScorecardCursor(query.cursor);

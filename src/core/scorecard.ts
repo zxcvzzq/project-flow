@@ -207,6 +207,17 @@ export function decodeScorecardCursor(text: string): ScorecardCursorState | null
 }
 
 /**
+ * Canonical project order for the snapshot hash: by projectId, never by the
+ * authorized-root id order the scan happened to walk. Both the envelope
+ * snapshotId (assembleScorecard) and the cursor-bound snapshotId validated in
+ * the command layer must derive from this one ordering, or a cursor handed back
+ * by page 1 would be judged expired on page 2 whenever the two orders differ.
+ */
+export function orderProjectsByProjectId<T extends { projectId: string }>(projects: readonly T[]): T[] {
+  return [...projects].sort((a, b) => (a.projectId < b.projectId ? -1 : a.projectId > b.projectId ? 1 : 0));
+}
+
+/**
  * Snapshot id over ordered project source bytes (single project = hash of its
  * own bytes, matching the frozen gold generator; multi project = concatenation).
  */
@@ -295,22 +306,36 @@ export function applyIngestionGuards(eventsDoc: Record<string, unknown>): GuardN
     if (refs.length > 0) notes.push({ reason: 'timeout_unverified_excluded', refs });
   }
 
-  // P3-C: estimated money never enters the actual totals (unknown-class, not 0).
+  // P3-C: no non-actual money ever enters the actual totals (unknown-class, not 0).
+  // The frozen model aggregates by priceCredential + amount alone (it does not look
+  // at kind), so kind is trimmed and *every* non-`actual` value is downgraded here:
+  // canonical `estimated`, and any case/whitespace/out-of-enum variant alike. An
+  // already-clean `unknown` row (amount null, no credential — e.g. gold r-b14) is a
+  // no-op and is not re-disclosed, which keeps the frozen gold byte-identical.
   if (Array.isArray(eventsDoc.agentRuns)) {
-    const refs: string[] = [];
+    const estimatedRefs: string[] = [];
+    const nonActualRefs: string[] = [];
     for (const row of eventsDoc.agentRuns) {
       if (!isRecord(row) || !isRecord(row.usage)) continue;
       const usage = row.usage as Record<string, unknown>;
       if (!isRecord(usage.cost)) continue;
       const cost = usage.cost as Record<string, unknown>;
-      if (cost.kind === 'estimated') {
-        cost.kind = 'unknown';
-        cost.amount = null;
-        usage.priceCredential = false;
-        refs.push(String(row.runId ?? 'run'));
+      const kind = typeof cost.kind === 'string' ? cost.kind.trim() : cost.kind;
+      if (kind === 'actual') {
+        cost.kind = kind;
+        continue;
       }
+      const carriedPrice = (cost.amount !== null && cost.amount !== undefined) || usage.priceCredential === true;
+      cost.kind = 'unknown';
+      cost.amount = null;
+      usage.priceCredential = false;
+      if (!carriedPrice) continue;
+      const ref = String(row.runId ?? 'run');
+      if (kind === 'estimated') estimatedRefs.push(ref);
+      else nonActualRefs.push(ref);
     }
-    if (refs.length > 0) notes.push({ reason: 'estimated_cost_not_aggregated', refs });
+    if (estimatedRefs.length > 0) notes.push({ reason: 'estimated_cost_not_aggregated', refs: estimatedRefs });
+    if (nonActualRefs.length > 0) notes.push({ reason: 'non_actual_cost_not_aggregated', refs: nonActualRefs });
   }
 
   // P3-G: derive firstVerdictOfTask from the earliest-at order the modules use.
@@ -520,7 +545,7 @@ function downgradeFindingMetric(entry: Record<string, unknown>): void {
 }
 
 export function assembleScorecard(projects: ScorecardProjectInput[], options: AssembleOptions): AssembledScorecard {
-  const ordered = [...projects].sort((a, b) => (a.projectId < b.projectId ? -1 : a.projectId > b.projectId ? 1 : 0));
+  const ordered = orderProjectsByProjectId(projects);
   const snapshotId = snapshotIdFromTexts(ordered.map((project) => project.snapshotText));
 
   const envelopeProjects: Record<string, unknown>[] = [];
