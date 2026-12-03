@@ -1,0 +1,118 @@
+{
+  "id": "PF-ROUTING-02",
+  "title": "Score dispatch identities and control first-choice frequency",
+  "role": "builder",
+  "objective": "Make PF implementation dispatch use score-driven frequency, identify a candidate and its scoring history by exact Agent, provider model ID, and reasoning setting, and add the user's Grok Build route. Record the future premium-model deliberation design without enabling multi-model discussion in this release.",
+  "non_goals": [
+    "No KIE edits, no active multi-model council, no new MCP endpoints, no provider calls by the builder, no hard-coded latency result, no automatic rating of model output, no commits/push/gate. The main session manages the ignored models.json and installed skill copies."
+  ],
+  "allowed_paths": [
+    "src/core/models.ts",
+    "src/core/model-routing.ts",
+    "src/core/agent-runs.ts",
+    "src/commands/run.ts",
+    "src/commands/model-feedback.ts",
+    "src/cli.ts",
+    "tests/models.test.ts",
+    "tests/model-routing.test.ts",
+    "tests/run.test.ts",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/已装Agent与模型清单-2026-12-03.md",
+    "skills/project-flow-model-routing/SKILL.md",
+    "docs/engineering/tasks/交付-PF-ROUTING-02.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "models.json",
+    ".flow.json"
+  ],
+  "risk": "L1",
+  "review_level": "L1",
+  "reviewer": "codex-main",
+  "red_lines": [],
+  "criteria": [
+    {
+      "id": "W1",
+      "statement": "A candidate scoring identity is exact Agent ID + pinned provider model ID + configured reasoning effort. Add optional stable executors.<id>.agent defaulting to executor ID for older configs. Wire to newly written dispatch rows, feedback identity validation, and preview human/JSON output (display missing effort as executor/provider default, never infer actual setting). Preserve backward compatibility of legacy rows and feedback; rows with modelName but no agent ID can use recorded executor ID, older ambiguous rows without model name stay unscored. Alias renames or alternate adapters with the same declared Agent/model/effort can share evidence within project/role/profile. Same text model under a different Agent or effort must not share scores. Deduplicate exact identities in weighted profiles so aliases cannot give one tuple extra odds. Existing public flow runs projection stays backward compatible."
+    },
+    {
+      "id": "W2",
+      "statement": "Add opt-in profiles.<id>.strategy=\"weighted\" with adaptive:true; legacy static and ranked configs retain their order behavior. Percentages combine normalized exponential weights 2^((score - maxScore)/4) for 85% and a uniform 15% share for 15% total, giving each distinct eligible tuple a positive weight. Use a stable hash draw across task IDs and role/profile, so unchanged preview inputs give the same choice and enough distinct tasks converge on the declared weighting. Order first-choice then the remaining candidates by score; preserve retry.maxAttempts, quota-only fallback and auth/ordinary-failure immediate stop. Preview shows actual primary, complete fallback order, chances and identity, and performs no writes or launches. Keep independent audit/review static and read-only through the existing role boundary."
+    },
+    {
+      "id": "W3",
+      "statement": "Update machine-shaped example for builder weighted with Codex GPT-6.2 Sol high, Grok Build grok-4.7-build-fast, existing Copilot Sol, and MiMo Flash as a low-initial-share subscription-quota implementation candidate. Pick performance-first priors (Codex Sol, Grok Build, Copilot Sol, MiMo Flash) and document that weights can move by evidence. Grok model ID appears in the authenticated local catalog; configure native one-shot '-p {prompt}', '--cwd {dir}', '-m {model}', '--sandbox workspace', '--permission-mode acceptEdits', '--no-memory', '--no-subagents', '--disable-web-search', '--output-format plain'; no unconditional approval. Default Grok reasoning can be recorded as provider/executor default when unset. Leave the existing fixed planner and audit gates/roles. Move MiMo Flash away from the default first ops position and give smoke/budget use an accurate note. No actual providers launched by builder."
+    },
+    {
+      "id": "W4",
+      "statement": "Update README, DESIGN, local inventory routing section and the previously installed routing skill source with actual odds and Agent/model/reasoning meaning. Document future multi-vendor premium decision eligibility (e.g. Astra, Grok 4.7, Qwen4-Max, DeepSeek V4 Pro, Gemini Carbon when available, MiMo Pro, and compatible premium Kimi/GLM routes). KIE-style sequence: common evidence, independently frozen proposals, critique/evidence and consensus synthesis with explicit dissent/unknowns, independent reviewer and human approval. Make this design only, no active council/approval automation, no assumption a catalog entry means a validated adapter. Distinguish provider/agent, model, effort, and plan eligibility."
+    },
+    {
+      "id": "W5",
+      "statement": "Prove with fake executors and pure distribution tests: many stable task IDs give every distinct tuple a chance, feedback changes empirical/theoretical frequencies, same task preview aligns with real local fake dispatch, same names across different Agents/efforts isolate, duplicates and alias migrations, old ledger and old reviews, old profile order and public projection, quota/auth semantics, and reviewer remains static. Run npm run check, doc check, check-return against the committed clone baseline, and write receipt. No provider inference in clone."
+    }
+  ],
+  "required_reading": [
+    {
+      "path": "src/core/model-routing.ts"
+    },
+    {
+      "path": "src/core/models.ts"
+    },
+    {
+      "path": "src/commands/run.ts"
+    },
+    {
+      "path": "src/commands/model-feedback.ts"
+    },
+    {
+      "path": "skills/project-flow-model-routing/SKILL.md"
+    }
+  ],
+  "doc_impact": {
+    "update": [
+      "README.md",
+      "docs/DESIGN.md",
+      "docs/已装Agent与模型清单-2026-12-03.md",
+      "skills/project-flow-model-routing/SKILL.md"
+    ],
+    "note": "Sync the operator CLI contract, local candidates, installed-skill source and later deliberation design."
+  },
+  "experience": {
+    "note": "Operator OP-001/004/005 matched; project ledger no match; generic LESSON-GEN-001 and 011 matched using lesson suggest --include-kit; OP-001/004/005 are unrelated to the project-local routing state and no doc checker is being changed.",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-001",
+        "hit": "kit/06-通用经验:路由和配置测试",
+        "rule": "Prove the actual CLI and target profile, then cover positive and negative cases.",
+        "why": "Avoid testing a helper while the CLI continues to use another candidate order.",
+        "evidence": "kit/06-通用经验/LESSON-GEN-001-测试目标与独立判据.md §证据与验证"
+      },
+      {
+        "id": "LESSON-GEN-011",
+        "hit": "kit/06-通用经验:确认实际生效配置",
+        "rule": "Confirm the target config, tuple, and ledger are read before marking a scenario green.",
+        "why": "Same-name model identities or wrong explicit profile can look like a valid result.",
+        "evidence": "kit/06-通用经验/LESSON-GEN-011-环境差异复现确认生效层.md §证据与验证"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-001",
+        "reason": "No external shared ledger."
+      },
+      {
+        "id": "OP-004",
+        "reason": "No managed ignore blocks."
+      },
+      {
+        "id": "OP-005",
+        "reason": "No document checker logic changes."
+      }
+    ]
+  }
+}

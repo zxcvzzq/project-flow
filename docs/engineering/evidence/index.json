@@ -1,5 +1,21 @@
 [
   {
+    "name": "PF-MODEL-01-2026-12-03.json",
+    "sha256": "5545d8c8276d9b0bbb44b81d2c044ff67742ff097a14918a3ca8c9964429d6ac",
+    "size": 818,
+    "source": "/private/tmp/pf-model-routing.hqWbxdiT/model-routing-verification.json",
+    "date": "2026-12-03",
+    "command": "Independent CLI review, reproduced with node --test tests/model-routing.test.ts"
+  },
+  {
+    "name": "PF-ROUTING-02-2026-12-03.json",
+    "sha256": "e264fedd954fb6055ed019f0ea8352faccb2e671b5afff473cf6d0bfbb9f397b",
+    "size": 1675,
+    "source": "/private/tmp/pf-weighted.oFNWmMVV/routing-evidence.json",
+    "command": "Independent compiled CLI, local dry-run and isolated Grok headless probe",
+    "date": "2026-12-03"
+  },
+  {
     "name": "dogfood-version-json-2026-10-25.log",
     "sha256": "6840a82dc5198b6ae9cf604feef4c5f57727a67c98ed2c633986b4ad1e74cf14",
     "size": 30326,
@@ -12,8 +28,8 @@
     "sha256": "cfed8a994d637137d0a824b9d599960aa3b40cf4d7df173e10f158c25ab13c10",
     "size": 454,
     "source": "/Applications/My_everything/dsh/project-flow/.scratch/perf/perf-2026-10-25T17-05-09-136Z.json",
-    "command": "npm run bench",
-    "date": "2026-10-26"
+    "date": "2026-10-26",
+    "command": "npm run bench"
   },
   {
     "name": "restore-drill-2026-10-26.log",

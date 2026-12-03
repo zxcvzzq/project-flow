@@ -10,10 +10,16 @@
  */
 
 import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { AGENT_RUN_LOG_RELATIVE, AgentRunsInputError, readAgentRunRecords } from '../core/agent-runs.ts';
+import type { AgentRunEntry } from '../core/agent-runs.ts';
+import { HISTORY_DAYS, HISTORY_TASK_LIMIT, modelIdentity, rankModelCandidates } from '../core/model-routing.ts';
+import type { ModelRoutingScore, RoutingIdentity, RoutingStrategy } from '../core/model-routing.ts';
 import { createRunId } from '../core/run-log.ts';
 import { DispatchInputError, buildDispatchPrompt } from './dispatch.ts';
+import { ModelFeedbackError, readModelReviewScore } from './model-feedback.ts';
 import {
   MODELS_FILE,
   ModelsConfigError,
@@ -27,7 +33,7 @@ import {
 import type { FailureKind, ModelsConfig } from '../core/models.ts';
 
 export const QUOTA_LOG_RELATIVE = join('docs', 'engineering', 'evidence', 'quota.jsonl');
-export const AGENT_RUN_LOG_RELATIVE = join('docs', 'engineering', 'evidence', 'agent-runs.jsonl');
+export { AGENT_RUN_LOG_RELATIVE } from '../core/agent-runs.ts';
 
 export class RunInputError extends Error {
   readonly hint: string;
@@ -65,7 +71,17 @@ export interface RunAttempt {
   durationMs: number;
   /** In a dry run only these fields are meaningful. */
   command?: string[];
+  identity?: RoutingIdentity;
   dryRun?: boolean;
+}
+
+interface ModelSelection {
+  strategy: RoutingStrategy;
+  primary: string;
+  historyDays: number;
+  taskLimit: number;
+  candidates: ModelRoutingScore[];
+  warnings: string[];
 }
 
 export interface RunResult {
@@ -80,6 +96,7 @@ export interface RunResult {
   /** Receipt path agreed for the role. */
   receiptPath: string;
   model?: string;
+  selection?: ModelSelection;
   attempts: RunAttempt[];
   /** True when every candidate failed; an auth problem also stops here. */
   exhausted: boolean;
@@ -121,25 +138,6 @@ export interface QuotaLogEntry {
   receiptPath: string;
 }
 
-/** One ledger row per agent dispatch: who (role/model/executor) did what on which task. */
-export interface AgentRunEntry {
-  schemaVersion: 1;
-  at: string;
-  runId: string;
-  taskId: string;
-  role: string;
-  reviewer?: string;
-  profile: string;
-  model: string;
-  executor: string;
-  attempt: number;
-  exitCode: number;
-  failure: FailureKind | 'none';
-  signal: string;
-  durationMs: number;
-  receiptPath: string;
-}
-
 function appendLedger(dir: string, entry: QuotaLogEntry): void {
   const path = join(dir, QUOTA_LOG_RELATIVE);
   try {
@@ -150,13 +148,14 @@ function appendLedger(dir: string, entry: QuotaLogEntry): void {
   }
 }
 
-function appendAgentRun(dir: string, entry: AgentRunEntry): void {
+function appendAgentRun(dir: string, entry: AgentRunEntry): boolean {
   const path = join(dir, AGENT_RUN_LOG_RELATIVE);
   try {
     mkdirSync(dirname(path), { recursive: true });
     appendFileSync(path, `${JSON.stringify(entry)}\n`, 'utf8');
+    return true;
   } catch {
-    // Same as above: the dispatch record is side evidence and never blocks execution.
+    return false;
   }
 }
 
@@ -168,6 +167,50 @@ function shellQuote(argv: string[]): string {
       return /^[\w./:=@+-]+$/.test(part) ? part : `'${part.replaceAll("'", `'\\''`)}'`;
     })
     .join(' ');
+}
+
+function adaptiveSelection(
+  dir: string,
+  config: ModelsConfig,
+  candidates: readonly string[],
+  scope: { taskId: string; profile: string; role: string },
+): ModelSelection {
+  const { profile, role } = scope;
+  if (role !== 'builder' && role !== 'ops') {
+    throw new RunInputError(
+      `Adaptive profile "${profile}" cannot be used by role "${role}".`,
+      'Choose a static profile with a read-only executor for independent reviews.',
+    );
+  }
+
+  try {
+    const ledger = readAgentRunRecords(dir, true);
+    const warnings: string[] = [];
+    if (ledger.invalid > 0) warnings.push(`skipped ${ledger.invalid} invalid rows in the agent run log.`);
+    let invalidReviews = 0;
+    const strategy = config.profiles[profile]?.strategy ?? 'ranked';
+    const ranked = rankModelCandidates(candidates, config, scope, ledger.records, (record) => {
+      const score = readModelReviewScore(dir, record);
+      if (score !== 'invalid') return score;
+      invalidReviews += 1;
+      return 0;
+    }, Date.now(), strategy);
+    if (invalidReviews > 0) warnings.push(`ignored ${invalidReviews} invalid model feedback records.`);
+    return {
+      strategy,
+      primary: ranked[0]!.model,
+      historyDays: HISTORY_DAYS,
+      taskLimit: HISTORY_TASK_LIMIT,
+      candidates: ranked,
+      warnings,
+    };
+  } catch (error) {
+    if (error instanceof AgentRunsInputError) throw new RunInputError(error.message, error.hint, error.path);
+    if (error instanceof ModelFeedbackError) {
+      throw new RunInputError(error.message, 'Make sure the model feedback is readable, then retry.', error.path);
+    }
+    throw error;
+  }
 }
 
 /**
@@ -240,7 +283,12 @@ export function runTask(options: RunOptions): RunResult {
     throw error;
   }
 
-  const runId = createRunId();
+  const selection = config.profiles[profile]?.adaptive === true
+    ? adaptiveSelection(dir, config, candidates, { profile, role, taskId })
+    : undefined;
+  if (selection !== undefined) candidates = selection.candidates.map(({ model }) => model);
+
+  const runId = options.dryRun ? createRunId() : randomUUID();
   const baseEntry = {
     schemaVersion: 1 as const,
     runId,
@@ -270,8 +318,8 @@ export function runTask(options: RunOptions): RunResult {
       }
       throw error;
     }
-    const model = config.models[modelId];
-    const executor = model?.executor ?? rendered.executor;
+    const identity = modelIdentity(config, modelId);
+    const executor = rendered.executor;
 
     if (options.dryRun) {
       attempts.push({
@@ -283,9 +331,10 @@ export function runTask(options: RunOptions): RunResult {
         signal: '',
         durationMs: 0,
         command: rendered.argv,
+        identity,
         dryRun: true,
       });
-      successModel = modelId;
+      successModel = selection === undefined ? modelId : successModel ?? modelId;
       continue;
     }
 
@@ -304,69 +353,26 @@ export function runTask(options: RunOptions): RunResult {
       result.error === undefined ? '' : `\n${result.error.message}`
     }`;
 
-    if (exitCode === 0) {
-      const attempt: RunAttempt = {
-        index: index + 1,
-        model: modelId,
-        executor,
-        exitCode,
-        failure: 'none',
-        signal: '',
-        durationMs,
-      };
-      attempts.push(attempt);
-      const at = new Date().toISOString();
-      appendLedger(dir, {
-        ...baseEntry,
-        at,
-        model: modelId,
-        executor,
-        exitCode,
-        failure: 'none',
-        signal: '',
-        durationMs,
-      });
-      appendAgentRun(dir, {
-        ...baseEntry,
-        at,
-        model: modelId,
-        executor,
-        attempt: index + 1,
-        exitCode,
-        failure: 'none',
-        signal: '',
-        durationMs,
-      });
+    const failure: RunAttempt['failure'] = exitCode === 0 ? 'none' : classifyFailure(combined, config.retry);
+    const signal = failure === 'none' ? '' : firstMatchingLine(combined, config.retry, failure);
+    const outcome = { exitCode, failure, signal, durationMs };
+    attempts.push({ index: index + 1, model: modelId, executor, ...outcome });
+
+    const entry = { ...baseEntry, at: new Date().toISOString(), model: modelId, executor, ...outcome };
+    appendLedger(dir, entry);
+    const recorded = appendAgentRun(dir, {
+      ...entry,
+      attempt: index + 1,
+      agent: identity.agent,
+      modelName: identity.modelName,
+      ...(identity.reasoning !== null ? { effort: identity.reasoning } : {}),
+    });
+    if (!recorded) selection?.warnings.push(`could not record attempt ${index + 1} in the agent run log.`);
+
+    if (failure === 'none') {
       successModel = modelId;
       break;
     }
-
-    const failure = classifyFailure(combined, config.retry);
-    const signal = firstMatchingLine(combined, config.retry, failure);
-    attempts.push({ index: index + 1, model: modelId, executor, exitCode, failure, signal, durationMs });
-    const at = new Date().toISOString();
-    appendLedger(dir, {
-      ...baseEntry,
-      at,
-      model: modelId,
-      executor,
-      exitCode,
-      failure,
-      signal,
-      durationMs,
-    });
-    appendAgentRun(dir, {
-      ...baseEntry,
-      at,
-      model: modelId,
-      executor,
-      attempt: index + 1,
-      exitCode,
-      failure,
-      signal,
-      durationMs,
-    });
-
     if (failure === 'auth') {
       authBlocked = true;
       break;
@@ -383,10 +389,15 @@ export function runTask(options: RunOptions): RunResult {
     profile,
     receiptPath,
     ...(successModel !== undefined ? { model: successModel } : {}),
+    ...(selection !== undefined ? { selection } : {}),
     attempts,
     exhausted: !authBlocked && successModel === undefined,
     authBlocked,
   };
+}
+
+function formatIdentity({ agent, modelName, reasoning }: RoutingIdentity): string {
+  return `[agent=${agent}, model=${modelName}, reasoning=${reasoning ?? 'executor/provider default'}]`;
 }
 
 /** Human-readable output; with `--json` the CLI uses serializeRunResult. */
@@ -395,10 +406,25 @@ export function renderRunReport(result: RunResult, dir: string, dryRun: boolean)
   lines.push(
     `Dispatch ${result.taskId} (role=${result.role}, profile=${result.profile}${dryRun ? ', dry-run' : ''})`,
   );
+  if (result.selection !== undefined) {
+    if (!dryRun) lines.push(`Run ID: ${result.runId}`);
+    lines.push(`Candidate weights (${result.selection.strategy}, primary: ${result.selection.primary})`);
+    for (const candidate of result.selection.candidates) {
+      const chance = candidate.chance === undefined ? '' : ` chance=${(candidate.chance * 100).toFixed(2)}%`;
+      lines.push(
+        `  ${candidate.model} score=${candidate.score} baseline=${candidate.baseline}` +
+          ` execution=${candidate.executionScore} review=${candidate.reviewScore} samples=${candidate.samples.length}` +
+          ` ${formatIdentity(candidate)}` + chance,
+      );
+    }
+  }
   for (const attempt of result.attempts) {
     const head = `  ${attempt.index}. ${attempt.executor} / ${attempt.model}`;
     if (attempt.dryRun) {
-      lines.push(`${head} → ${shellQuote(attempt.command ?? [])}`);
+      const identity = result.selection === undefined && attempt.identity !== undefined
+        ? ` ${formatIdentity(attempt.identity)}`
+        : '';
+      lines.push(`${head}${identity} → ${shellQuote(attempt.command ?? [])}`);
       continue;
     }
     if (attempt.failure === 'none') {

@@ -741,30 +741,41 @@ test('D5: usage errors (unknown subcommand or flag) exit 2', () => {
 // D6: dogfood this repository + D7: gate dry-run
 // ---------------------------------------------------------------------------
 
-test('D6: doc check --dir=. passes on this repository and manages 6 documents', () => {
+function readRepositoryManagedDocs(): string[] {
+  const config = JSON.parse(
+    readFileSync(join(ROOT, 'docs', '.doc-system.json'), 'utf8'),
+  ) as { managed_docs: string[] };
+  return config.managed_docs;
+}
+
+test('D6: doc check --dir=. validates every document in this repository manifest', () => {
+  const managedDocs = readRepositoryManagedDocs();
   const result = run(['doc', 'check', '--dir=.', '--json'], ROOT);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const data = parseStdoutJson(result) as { ok: boolean; checked: number; errors: unknown[] };
   assert.equal(data.ok, true);
-  assert.equal(data.checked, 6);
+  assert.equal(data.checked, managedDocs.length);
   assert.deepEqual(data.errors, []);
 });
 
-test('D6: this repository .doc-system.json lists managed docs and all have front matter', () => {
-  const config = JSON.parse(
-    readFileSync(join(ROOT, 'docs', '.doc-system.json'), 'utf8'),
-  ) as { managed_docs: string[] };
-  assert.deepEqual(config.managed_docs, [
+test('D6: the manifest includes the canonical documents and every entry has valid metadata', () => {
+  const managedDocs = readRepositoryManagedDocs();
+  const requiredDocs = [
     'README.md',
     'summaries/README.md',
     'DESIGN.md',
     'RUNBOOK.md',
     'TECH-DEBT.md',
     'design/协作模型-v1-2026-10-28.md',
-  ]);
-  for (const relativePath of config.managed_docs) {
+  ];
+  for (const relativePath of requiredDocs) {
+    assert.ok(managedDocs.includes(relativePath), `${relativePath} is missing from the managed document list`);
+  }
+  for (const relativePath of managedDocs) {
     const text = readFileSync(join(ROOT, 'docs', relativePath), 'utf8');
-    assert.match(text, /^---\r?\n/, `${relativePath} lacks front matter`);
+    const parsed = parseDocFrontMatter(text);
+    assert.ok(parsed.ok, parsed.ok ? undefined : `${relativePath}: ${parsed.message}`);
+    assert.deepEqual(validateDocMetadata(parsed.frontMatter.fields), [], relativePath);
   }
 });
 

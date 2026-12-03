@@ -1,0 +1,79 @@
+{
+  "id": "PF-MODEL-DOC-01",
+  "title": "Keep document-system checks aligned with the managed inventory",
+  "role": "builder",
+  "objective": "Fix the repository's two D6 smoke-test assumptions so adding the already managed local Agent inventory does not fail the gate. Use the maintained .doc-system.json managed list for the expected checked count and cover the repository's canonical documentation entries as a required subset.",
+  "non_goals": [
+    "Do not change the user's existing inventory, index, document-system config, production doc checker, gate configuration, model code, or permissions. Do not run gate, commit, or push."
+  ],
+  "allowed_paths": [
+    "tests/doc-system.test.ts",
+    "docs/engineering/tasks/交付-PF-MODEL-DOC-01.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**",
+    ".flow.json",
+    "docs/.doc-system.json",
+    "docs/README.md",
+    "docs/已装Agent与模型清单-2026-12-03.md",
+    "gate.json",
+    "src/**"
+  ],
+  "risk": "L1",
+  "criteria": [
+    {
+      "id": "MD1",
+      "statement": "D6 CLI test asserts successful doc check, zero errors and checked count equal to the active managed_docs list in the same ROOT. D6 config test still protects all six established canonical entries from removal, allows additional valid entries, and checks all managed docs for metadata. Future additions need no new hard-coded count."
+    },
+    {
+      "id": "MD2",
+      "statement": "Only tests/doc-system.test.ts and the builder receipt are changed, with the focused tests and doc check passing on the original seven-document config restored to this clone. Record the expected red baseline (two D6 assertions) and check-return with the committed setup baseline. No gate here."
+    }
+  ],
+  "reviewer": "codex-main",
+  "review_level": "L1",
+  "red_lines": [],
+  "required_reading": [
+    {
+      "path": "tests/doc-system.test.ts"
+    },
+    {
+      "path": "docs/.doc-system.json"
+    }
+  ],
+  "doc_impact": {
+    "note": "The existing documents and registry are preserved. The change updates the tests to reflect the registry's actual contract."
+  },
+  "experience": {
+    "note": "Operator ledger: OP-001, OP-004, OP-005 matched; project ledger: no match; generic library: LESSON-GEN-001 and LESSON-GEN-011 matched. Three sources were queried with lesson suggest --include-kit.",
+    "candidates": [
+      {
+        "id": "OP-005",
+        "hit": "operator; tag 配置",
+        "rule": "Use one configuration source for membership and confirm the public checker output from it.",
+        "why": "The old D6 assumptions duplicate the managed document inventory.",
+        "evidence": "operator ledger OP-005; docs/engineering/tasks/交付-DOCSYS-01.md"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-001",
+        "reason": "The change has no external state."
+      },
+      {
+        "id": "OP-004",
+        "reason": "The change does not manage ignore or scaffold blocks."
+      },
+      {
+        "id": "LESSON-GEN-001",
+        "reason": "Existing D6 and targeted red reproduction already establish the canonical CLI target."
+      },
+      {
+        "id": "LESSON-GEN-011",
+        "reason": "The baseline carries the exact loaded document registry and checks its real output."
+      }
+    ]
+  }
+}

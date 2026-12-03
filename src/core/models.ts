@@ -31,6 +31,8 @@ export interface ModelEntry {
 }
 
 export interface ExecutorEntry {
+  /** Stable Agent ID. Multiple adapters for the same Agent may declare the same ID. */
+  agent?: string;
   /**
    * argv prefix. Supports placeholders: {dir} repository directory, {model}
    * model name, {effort} effort tier, {prompt} the prompt inlined as one
@@ -46,8 +48,11 @@ export interface ExecutorEntry {
 }
 
 export interface ModelProfile {
-  /** Candidate order; dispatch to the first usable model and fall back in order on failure. */
+  /** Candidate pool and cold-start preference order. */
   prefer: string[];
+  adaptive?: boolean;
+  /** Weighted first-choice frequency. Omit for ordinary adaptive ranking. */
+  strategy?: 'weighted';
   note?: string;
 }
 
@@ -147,7 +152,12 @@ function parseExecutor(id: string, raw: unknown): ExecutorEntry {
   if (timeoutMs !== undefined && (typeof timeoutMs !== 'number' || timeoutMs <= 0)) {
     throw new ModelsConfigError(`executors.${id}.timeoutMs must be a positive number.`);
   }
+  const agent = raw.agent;
+  if (agent !== undefined && !isNonEmptyString(agent)) {
+    throw new ModelsConfigError(`executors.${id}.agent must be a non-empty string.`);
+  }
   const executor: ExecutorEntry = { command };
+  if (agent !== undefined) executor.agent = agent.trim();
   if (promptVia !== undefined) executor.promptVia = promptVia;
   if (timeoutMs !== undefined) executor.timeoutMs = timeoutMs;
   return executor;
@@ -193,7 +203,20 @@ function parseProfile(
       );
     }
   }
+  const { adaptive } = raw;
+  if (adaptive !== undefined && typeof adaptive !== 'boolean') {
+    throw new ModelsConfigError(`profiles.${id}.adaptive must be a boolean.`);
+  }
+  const { strategy } = raw;
+  if (strategy !== undefined && strategy !== 'weighted') {
+    throw new ModelsConfigError(`profiles.${id}.strategy must be weighted.`);
+  }
+  if (strategy === 'weighted' && adaptive !== true) {
+    throw new ModelsConfigError(`profiles.${id}.strategy requires adaptive: true.`);
+  }
   const profile: ModelProfile = { prefer };
+  if (adaptive !== undefined) profile.adaptive = adaptive;
+  if (strategy !== undefined) profile.strategy = strategy;
   if (isNonEmptyString(raw.note)) profile.note = raw.note.trim();
   return profile;
 }

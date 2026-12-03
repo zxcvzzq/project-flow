@@ -189,3 +189,34 @@ test('firstMatchingLine returns the matching line and caps it at 200 characters'
   assert.equal(firstMatchingLine('nothing here', config.retry, 'auth'), '');
   assert.equal(firstMatchingLine('  401 unauthorized   ', config.retry, 'auth'), '401 unauthorized');
 });
+
+test('adaptive per-profile configuration is opt-in and requires a boolean', () => {
+  const raw = clone();
+  assert.equal(parse(raw).profiles.planner?.adaptive, undefined);
+  const profile: typeof raw.profiles.planner & { adaptive?: unknown } = raw.profiles.planner;
+  profile.adaptive = false;
+  assert.equal(parse(raw).profiles.planner?.adaptive, false);
+  profile.adaptive = true;
+  assert.equal(parse(raw).profiles.planner?.adaptive, true);
+  profile.adaptive = 'true';
+  assert.throws(() => parse(raw), /profiles\.planner\.adaptive must be a boolean/);
+});
+
+test('Agent IDs and weighted strategy validate with a backward-compatible default', () => {
+  const raw = clone();
+  const executor = raw.executors.fake as { agent?: unknown };
+  const profile = raw.profiles.planner as { strategy?: unknown; adaptive?: unknown };
+  assert.equal(parse(raw).executors.fake?.agent, undefined);
+  assert.equal(parse(raw).profiles.planner?.strategy, undefined);
+  executor.agent = ' ';
+  assert.throws(() => parse(raw), /executors\.fake\.agent must be a non-empty string/);
+  executor.agent = ' fake-cli ';
+  profile.strategy = 'random';
+  assert.throws(() => parse(raw), /profiles\.planner\.strategy must be weighted/);
+  profile.strategy = 'weighted';
+  assert.throws(() => parse(raw), /profiles\.planner\.strategy requires adaptive: true/);
+  profile.adaptive = true;
+  const valid = parse(raw);
+  assert.equal(valid.executors.fake?.agent, 'fake-cli');
+  assert.equal(valid.profiles.planner?.strategy, 'weighted');
+});

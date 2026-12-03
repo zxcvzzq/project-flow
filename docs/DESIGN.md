@@ -97,7 +97,10 @@ DSH plugin (delivery form, not started)
 | `src/commands/gate.ts` | config execution, stop on failure, report bound to the run log |
 | `src/commands/evidence.ts` | add/list/verify, sha256, atomic index write, overwrite rollback |
 | `src/commands/run-log.ts` | run-log IO: append, read, prune |
-| `src/commands/agent-runs.ts` | read-only dispatch-ledger query: parse/project, invalid-line count, filter, reverse order, human rendering |
+| `src/core/agent-runs.ts` | shared dispatch-ledger parser and reader, including the optional configured model identity |
+| `src/commands/agent-runs.ts` | read-only dispatch-ledger query: filter, reverse order, human rendering |
+| `src/core/model-routing.ts` | recent task observations and deterministic candidate weights |
+| `src/commands/model-feedback.ts` | resolve the successful attempt and publish one review per run |
 | `src/commands/auto.ts` | state machine: config/task/brief/receipt/check-return/gate/evidence/handoff |
 | `src/core/audit.ts` | checklist items, the 187-item plan, evidence validation, task book |
 | `src/commands/audit.ts` | IO and orchestration for init/brief/check/score |
@@ -303,6 +306,7 @@ Each `check-return` rule is written as `(context) => Finding[]`, does not read f
 | `dispatch` | ✅ new | Compose task book + role boundary + executor procedure into a pasteable dispatch prompt | 0 / 2 |
 | `run` | ✅ new | Pick a profile by task `role` and call the executor; fall back on quota failure, writing the quota/agent-runs ledgers | 0 / 1 / 2 |
 | `runs` | ✅ new | Read-only query of the `agent-runs.jsonl` dispatch ledger: filter, invalid-line count, human/JSON | 0 / 2 |
+| `model-feedback` | ✅ new | Record one reviewed outcome for a successful dispatch | 0 / 2 |
 
 ### 5.1 `scaffold` (implemented)
 
@@ -501,26 +505,86 @@ Each `check-return` rule is written as `(context) => Finding[]`, does not read f
 
 - Input: `--task` (required), optional `--profile`, `--models` (default `./models.json`), `--dir` (executor working directory and ledger root, default current directory), `--role-card`, `--dry-run`, `--json`.
 - Role to profile: an explicit `--profile` wins; otherwise read `models.json`'s `roles[role]`; otherwise use a profile with the same name as `role`; none → exit 2, naming the role, declared roles and profiles.
-- Candidates: the order of `profiles.<profile>.prefer`; try at most `retry.maxAttempts`. Each candidate builds argv from `executors.<executor>.command` (placeholders `{dir}`/`{model}`/`{effort}`/`{prompt}`/`{receipt}`; the prompt goes to stdin by default and only enters arguments with `promptVia=arg` or an explicit `{prompt}`; `{receipt}` resolves to the absolute path of this run's receipt, and a command using it without a receipt path exits 2).
+- Candidates: `profiles.<profile>.prefer` gives membership and cold-start order. A profile with `adaptive: true` uses recent observations to rank candidates or distribute first attempts with `strategy: "weighted"`. Try at most `retry.maxAttempts` candidates in the selected order. Each candidate builds argv from `executors.<executor>.command` (placeholders `{dir}`/`{model}`/`{effort}`/`{prompt}`/`{receipt}`; the prompt goes to stdin by default and only enters arguments with `promptVia=arg` or an explicit `{prompt}`; `{receipt}` resolves to the absolute path of this run's receipt, and a command using it without a receipt path exits 2).
 - Failure classification: look only at the executor output (stdout + stderr + spawn error). Match `quotaPatterns` first → `quota`, move to the next candidate; then `authPatterns` → `auth`, stop immediately and hint to fix the login; everything else → `other`, stop. Quota is not probed and there is no automatic switch-back.
 - Ledgers (all under `<--dir>/docs/engineering/evidence/`):
   - `quota.jsonl`: one line per attempt, keeping existing fields and adding `runId/taskId/role/profile/receiptPath`; records `failure/signal/durationMs`.
-  - `agent-runs.jsonl`: one line per attempt, `{schemaVersion:1, at, runId, taskId, role, reviewer?, profile, model, executor, attempt, exitCode, failure, signal, durationMs, receiptPath}`; multiple attempts of the same run share `runId`. It answers "who did what on which task with which model/executor" and is also side evidence for an independent audit's independence judgement.
-  - A ledger write failure is silent and does not block dispatch; `--dry-run` starts no process and writes no ledger.
+  - `agent-runs.jsonl`: one line per attempt, `{schemaVersion:1, at, runId, taskId, role, reviewer?, profile, model, agent, modelName, effort?, executor, attempt, exitCode, failure, signal, durationMs, receiptPath}`. The Agent, model name and effort fields capture the configured identity for scoring. Multiple attempts of the same run share a UUID as `runId`. Existing ledger entries remain readable. It answers "who did what on which task with which model/executor" and is also side evidence for an independent audit's independence judgement.
+  - Ledger write failures leave the execution result intact. Adaptive runs report agent-run write failures because they leave a gap in score history. `--dry-run` starts no process and writes no ledger.
 - Result: `ok` means at least one non-dry-run attempt succeeded; `exhausted` means all candidates failed; `authBlocked` means it stopped on a login problem. Human output lists the candidate order, failure reasons and receipt path; `--json` is a single object (`schemaVersion:1` + `RunResult`).
-- Exit codes: 0 success / 1 all candidates failed or a login block / 2 usage, task package, models config, profile resolution error.
+- Exit codes: 0 success / 1 all candidates failed or a login block / 2 usage, task package, models config, profile resolution, or adaptive history read error.
 - Safety boundary: executor permissions are decided by the models.json command; a review role should use a read-only command (e.g. codex `-s read-only`) plus `-o {receipt}` so the CLI on the host side writes the last message into the receipt without the model touching the repository; the review prompt's closing line requires "the complete receipt as the last message", otherwise `-o` only captures a three-sentence summary. `run` does not auto-commit/push/gate, does not change the task package, and does not write the executor's receipt.
 - Not done: no long-running scheduler/automatic DAG, no file lock or parallel-safe scheduling, no active quota probing, no automatic switch-back, no receipt content validation (that is `check-return`'s job).
+
+#### Adaptive profiles
+
+- `profiles.<profile>.adaptive` is an optional boolean. `true` is restricted to tasks with the
+  `builder` or `ops` role. When an auditor or reviewer resolves to an adaptive profile, `run` exits
+  2 before invoking an executor. Use static profiles and explicitly configured read-only executors
+  for these roles.
+- Use the tuple `[agent, modelName, reasoning]` as the scoring identity. An executor may
+  supply a stable `agent` ID. The executor ID is the default. The provider model ID is the
+  configured `models.<alias>.model` value. An omitted effort records the executor or provider
+  default and is serialized as `null` in previews. Older rows with a model ID infer the Agent
+  from the executor recorded in that row. Rows without a model ID remain reportable.
+- Score evidence independently by project directory, role and profile. Select the newest
+  qualifying attempt for each of the five newest distinct tasks per identity within 30 days.
+  The current task is excluded. Equal timestamps use reverse ledger order. Alias changes
+  preserve exact tuple history. A different Agent, model or reasoning setting has a separate
+  score. Feedback still belongs to the original successful attempt, including its recorded
+  alias and any explicitly recorded Agent ID.
+- Baseline scores are `0, -2, -4, …` in preference order. A zero exit with no failure adds
+  one point and another execution failure subtracts one. Quota and authentication failures
+  contribute no sample. A successful observation can carry reviewer feedback of `+4` or `-4`.
+  Ordinary adaptive profiles rank by total score and use configured order for ties.
+- Weighted profiles require `adaptive: true` and `strategy: "weighted"`. Keep the first declared
+  alias for each tuple and assign baselines after deduplication. Normalize weights
+  `2 ** ((score - maxScore) / 4)` and allocate them 85% of the total. Divide the remaining 15%
+  equally across candidates. Map the first 48 bits of SHA-256 over the role, profile and task ID
+  to a fraction in `[0, 1)` to choose the first candidate. The remaining candidates follow
+  score order. The attempt limit still applies to the resulting order.
+- Adaptive JSON includes `selection.strategy`, `selection.primary`, `historyDays`, `taskLimit`,
+  `candidates` and `warnings`. Candidate fields include `agent`, `modelName`, `reasoning`,
+  points and contributing samples. Weighted candidates also have `chance`, a fraction of first
+  attempts over a set of tasks. Dry-run reports the full order before applying the attempt
+  limit to commands. Preview attempts also show the configured identity for static profiles.
+  Use pinned provider model IDs for weighted candidates. Invalid ledger entries and malformed or mismatched feedback are skipped
+  with diagnostics. An unreadable ledger or review file stops before dispatch.
+
+#### Future premium deliberation
+
+A later advisory workflow can admit verified premium routes across vendors. Each participant
+receives the same evidence and independently records a proposal before seeing the others.
+A critique round records counterexamples and evidence gaps. The synthesis lists shared
+conclusions, explicit dissent, unknowns and alternatives. An independent reviewer checks
+the evidence before a human approves execution. The current implementation uses the
+single-model planner and read-only review profiles.
+[Decision design and candidate routes](engineering/plans/PF模型选型与多模型讨论决议.md)
 
 ### 5.18 `runs` (new: read-only dispatch-ledger query)
 
 - Input: optional `--task=<task ID>`, `--role=<role>`, `--limit=<positive integer>` (default 20), `--dir=<project dir>` (default current directory), `--json`. An empty `--task`/`--role` value or a non-positive-integer `--limit` → exit 2 with `flow runs` usage.
 - Reads: `<--dir>/docs/engineering/evidence/agent-runs.jsonl` (path reuses `AGENT_RUN_LOG_RELATIVE`). When the ledger does not exist it returns an empty result with exit 0, and stderr says "dispatch ledger not found" plus the path; a missing or unreadable directory → exit 2. Blank lines are skipped; non-JSON, a missing `schemaVersion`, or a field type mismatch counts as `invalid` and is hinted on stderr without blocking valid records.
-- Projection: valid lines keep only the `AgentRunEntry` fields (`schemaVersion/at/runId/taskId/role/reviewer?/profile/model/executor/attempt/exitCode/failure/signal/durationMs/receiptPath`); extra fields are dropped; `reviewer` appears only when present. Bad lines are not silently treated as valid.
+- Public projection: valid lines keep `schemaVersion/at/runId/taskId/role/reviewer?/profile/model/executor/attempt/exitCode/failure/signal/durationMs/receiptPath`. Extra ledger fields are omitted and `reviewer` appears only when present. Invalid rows are counted.
 - Ordering and filtering: sort by `at` descending first; records with the same `at` keep reverse file order. `--task` / `--role` are exact matches and combine; no hits also exit 0.
 - Output: human lines carry `runId/taskId/role/profile/model/executor/attempt/exitCode`, plus `failure` when it is not `none` and `reviewer` when present; when more than `--limit` remain, print "N more". `--json` is a single object `{schemaVersion:1,ok:true,path,total,invalid,records}`: `total` is the post-filter hit count (before truncation) and `records` is the projection after truncation.
 - Exit codes: 0 (read or empty result) / 2 (usage, directory or read error).
 - Not done: does not write the ledger, start an executor, change the task package, aggregate across projects, or change the `agent-runs.jsonl` field definitions.
+
+### 5.19 `model-feedback`
+
+- Input: `--run=<runId> --outcome=accepted|changes-requested --reason=<text> [--dir=<project dir>] [--json]`.
+  The operator supplies an outcome after checking the receipt and the evidence. A zero exit is the
+  recorded execution result and does not imply approval of the delivery.
+- Resolve to exactly one successful attempt in the project's `agent-runs.jsonl`. A missing ID,
+  a failed or ambiguous run, or a blank reason exits 2. Find recorded dispatch IDs with `flow runs`.
+- Publish `<--dir>/docs/engineering/evidence/model-feedback/<runId>.json` atomically and exclusively.
+  Each review records its timestamp, outcome, reason, and exact successful attempt identity. An
+  identical outcome and reason can be resubmitted with exit 0. Conflicting feedback exits 2 and the
+  first file stays in place.
+- Exit 0 yields `{schemaVersion:1,ok:true,created,path,record,invalidLedgerRows}` with `--json`.
+  Exit 2 yields the usual usage/input error envelope. Model selection reads the feedback for the
+  sampled attempt under the same project directory when calculating the next dispatch.
 
 ---
 

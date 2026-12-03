@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-MODEL-01",
+  "environment": "local macOS, Node 24, fake executors",
+  "sourceAndCompiledCli": true,
+  "checks": [
+    "cold start",
+    "executor ledger",
+    "concurrent conflicting ratings",
+    "decision changes",
+    "current task exclusion",
+    "role separation",
+    "project separation",
+    "audit profile rejection",
+    "quota fallback",
+    "model alias repoint",
+    "read-only preview"
+  ],
+  "before": "alpha",
+  "after": "beta",
+  "scoring": [
+    {
+      "model": "beta",
+      "baseline": -2,
+      "executionScore": 1,
+      "reviewScore": 0,
+      "score": -1
+    },
+    {
+      "model": "alpha",
+      "baseline": 0,
+      "executionScore": 1,
+      "reviewScore": -4,
+      "score": -3
+    }
+  ],
+  "reproduce": "node --test tests/model-routing.test.ts"
+}

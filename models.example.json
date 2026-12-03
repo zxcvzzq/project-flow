@@ -18,6 +18,7 @@
       "timeoutMs": 1800000
     },
     "codex-ro": {
+      "agent": "codex",
       "command": [
         "codex",
         "exec",
@@ -81,6 +82,27 @@
         "text"
       ],
       "timeoutMs": 1800000
+    },
+    "grok": {
+      "command": [
+        "grok",
+        "--cwd",
+        "{dir}",
+        "-m",
+        "{model}",
+        "--sandbox",
+        "workspace",
+        "--permission-mode",
+        "acceptEdits",
+        "--no-memory",
+        "--no-subagents",
+        "--disable-web-search",
+        "--output-format",
+        "plain",
+        "-p",
+        "{prompt}"
+      ],
+      "timeoutMs": 1800000
     }
   },
   "models": {
@@ -109,7 +131,7 @@
       "executor": "mimo",
       "model": "xiaomi/mimo-v2.6-flash",
       "tier": "fast",
-      "note": "mimo 现有模型里最便宜的一个；mimo 需可写 ~/.local/share/mimocode"
+      "note": "用于消耗剩余额度和低成本试跑，初始优先级较低。"
     },
     "copilot-sol": {
       "executor": "copilot",
@@ -130,6 +152,19 @@
       "model": "xiaomi/mimo-v2.6-pro",
       "tier": "standard",
       "note": "便宜的决策替补：flash 上面一档，额度紧张时顶 planner"
+    },
+    "codex-sol": {
+      "executor": "codex",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "tier": "standard",
+      "note": "日常实施优先使用已配置的 Sol high。"
+    },
+    "grok-build-fast": {
+      "executor": "grok",
+      "model": "grok-4.7-build-fast",
+      "tier": "standard",
+      "note": "Grok Build 订阅实施位，使用 CLI 默认推理档。"
     }
   },
   "profiles": {
@@ -141,12 +176,15 @@
       "note": "决策与计划：先 gpt-astra；额度不足换便宜的 mimo-pro。gemini 因账号地区限制暂不可用"
     },
     "builder": {
+      "adaptive": true,
+      "strategy": "weighted",
       "prefer": [
-        "mimo-flash",
+        "codex-sol",
+        "grok-build-fast",
         "copilot-sol",
-        "gpt-astra-quick"
+        "mimo-flash"
       ],
-      "note": "实施：先便宜的 mimo；copilot 需要网络/登录；额度不足换 codex 降档"
+      "note": "按任务加权首发，初始偏好 Sol 和 Grok Build，Copilot 和 MiMo Flash 参与轮转。"
     },
     "auditor": {
       "prefer": [
@@ -161,17 +199,19 @@
       "note": "独立复核：与 auditor 同一只读位；重要任务不要让实施者自审"
     },
     "ops": {
+      "adaptive": true,
       "prefer": [
-        "mimo-flash",
-        "gpt-astra-quick"
+        "codex-sol",
+        "gpt-astra-quick",
+        "mimo-flash"
       ],
-      "note": "部署/回滚/运行验证；仍需人工授权"
+      "note": "部署、回滚和验证继续遵循任务授权，默认优先 Sol。"
     },
     "smoke": {
       "prefer": [
         "mimo-flash"
       ],
-      "note": "冒烟专用：只用最便宜的模型，验证派单/台账链路"
+      "note": "低成本冒烟专用，用 MiMo Flash 验证派发和台账链路。"
     }
   },
   "roles": {

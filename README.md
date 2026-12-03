@@ -56,7 +56,7 @@ node src/cli.ts dispatch --task=<task package.json> [--role-card=<role card.md>]
 # switch to the next candidate; on a login/key signal stop immediately.
 # Every attempt appends docs/engineering/evidence/quota.jsonl and agent-runs.jsonl (who did what on which task).
 # Does not probe quota and does not switch back automatically: rerun the same command after quota recovers.
-# --dry-run only lists commands and starts no process.
+# --dry-run shows dispatch order, scores, weighted first-choice shares, and commands without running them.
 node src/cli.ts run --task=<task package.json> [--profile=<model group>] [--models=<file>] [--dir=<dir>] [--dry-run] [--json]
 
 # Read-only query of the dispatch ledger: who executed, who reviewed, whether it was the same model
@@ -64,6 +64,9 @@ node src/cli.ts run --task=<task package.json> [--profile=<model group>] [--mode
 # A missing ledger is an empty result with exit 0; bad lines count as invalid and warn without blocking.
 # Writes no ledger, starts no process.
 node src/cli.ts runs [--dir=<project dir>] [--task=<task ID>] [--role=<role>] [--limit=20] [--json]
+
+# Record the outcome after reviewing a successful dispatch. Use its runId from flow runs.
+node src/cli.ts model-feedback --run=<runId> --outcome=accepted --reason="Receipt and test results verified" [--dir=<project dir>] [--json]
 
 # Audit automation (based on the starter kit audit checklist and quality standard)
 node src/cli.ts audit init --dir=<project dir> [--scope=<scope>] [--force] [--json]
@@ -136,9 +139,47 @@ Tech stack: Node **≥24** runs `.ts` directly, **zero runtime dependencies**; n
 package is compiled to `dist/` by `prepack`; tests use `node:test`.
 Dev dependencies are only `typescript` and `@types/node`. `npm run check` = typecheck + all tests.
 
+### Model profiles and routing weights
+
+A profile groups eligible model aliases for one purpose. Each alias resolves to an exact Agent,
+provider model ID and configured reasoning effort. An executor can declare a stable
+`executors.<id>.agent` shared by multiple adapters. The executor ID is the default Agent ID.
+
+| Purpose | Profile | Model preference in the sample | Routing |
+| --- | --- | --- | --- |
+| Implementation | `builder` | Codex Sol high → Grok Build Fast → Copilot Sol → MiMo Flash | Weighted over tasks |
+| Operations | `ops` | Codex Sol high → Astra high → MiMo Flash | Ranked from observations |
+| Planning | `planner` | Astra xhigh → MiMo Pro | Fixed, selected with `--profile=planner` |
+| Independent audit or review | `auditor` / `reviewer` | Astra xhigh through the read-only executor | Fixed |
+| Low-cost smoke test | `smoke` | MiMo Flash | Fixed, selected with `--profile=smoke` |
+
+Set `"adaptive": true` for score-based ranking, or add `"strategy": "weighted"` to distribute
+first attempts across tasks. Weighted routing reserves 15% of the total share equally across
+distinct candidates and distributes the remaining 85% by score. Repeated aliases for the same
+Agent, model and reasoning setting get one share. With no matching history, the example
+implementation shares are 36.94%, 27.22%, 20.35% and 15.49% in the preference order above.
+The actual first choice is drawn consistently for the same role, profile, task ID and history.
+The remaining candidates follow score order and enter execution only after quota failures.
+Static profiles follow their configured order. Audit and review require static profiles with
+read-only executors.
+
+Scores start at `0, -2, -4, …` in preference order. Each identity can use its latest eligible
+attempt from each of the five most recent distinct tasks in the last 30 days. A successful
+execution contributes `+1`, an unclassified execution failure contributes `-1`, and quota and
+authentication failures contribute no sample. After reviewing a successful delivery, use
+`flow model-feedback` to record `accepted` for another `+4` or `changes-requested` for `-4`.
+
+History is scoped to project, role, profile, Agent, model and reasoning effort. An alias rename
+can retain matching history. A different Agent or reasoning setting has separate history.
+Older rows with a model ID use their recorded executor as the Agent ID. When reasoning is
+unset, PF records the configured executor or provider default. Use `flow run --dry-run --json`
+to see the primary, complete fallback order, identity, first-choice chances and sample IDs.
+
+[Multi-model decision design for a future release](docs/engineering/plans/PF模型选型与多模型讨论决议.md)
+
 ## Status
 
-- ✅ Twenty commands: `scaffold`, `index`, `check-return` v0.1, `doctor` (including D7 gate freshness), `brief`, `score` (v1.1 standard, checklist denominator, evidence coverage), `lesson` (operator home + three-source search, sanitization, list source filter, OP promotion), `handoff`, `review` (change-batch review pack), `guard` (install/check the default pre-push push guardrail), `push` (clean worktree + applicable gate + review pack/`--now` trail, token and run log), `gate` (report bound to HEAD + run log; `--dry-run` previews without executing), `evidence` (add/list/verify), `log` (run log/statistics), `auto` (status/next/run state machine), `audit` (187-item plan/dimension task book/evidence check), `doc` (document system v1: `doc init` / `doc check`; 9 metadata items, `deprecated` replacement, local Markdown links; **does not check sections**, full rules still follow the starter kit checker), `dispatch` (task book + role boundary + role procedure composed into a dispatch prompt; auditor roles use the auditor procedure), `run` (dispatch by task-package role profile, automatic fallback on quota failure, writes both the quota and agent-runs ledgers), `runs` (read-only query of the agent-runs dispatch ledger: task/role filtering, invalid-line count, human and `--json` output, writes no ledger) (full suite passes `npm run check`)
+- ✅ Twenty-one commands: `scaffold`, `index`, `check-return` v0.1, `doctor` (including D7 gate freshness), `brief`, `score` (v1.1 standard, checklist denominator, evidence coverage), `lesson` (operator home + three-source search, sanitization, list source filter, OP promotion), `handoff`, `review` (change-batch review pack), `guard` (install/check the default pre-push push guardrail), `push` (clean worktree + applicable gate + review pack/`--now` trail, token and run log), `gate` (report bound to HEAD + run log; `--dry-run` previews without executing), `evidence` (add/list/verify), `log` (run log/statistics), `auto` (status/next/run state machine), `audit` (187-item plan/dimension task book/evidence check), `doc` (document system v1: `doc init` / `doc check`; 9 metadata items, `deprecated` replacement, local Markdown links; **does not check sections**, full rules still follow the starter kit checker), `dispatch` (task book + role boundary + role procedure composed into a dispatch prompt; auditor roles use the auditor procedure), `run` (dispatch by task-package role profile, automatic fallback on quota failure, writes both the quota and agent-runs ledgers), `runs` (read-only query of the agent-runs dispatch ledger: task/role filtering, invalid-line count, human and `--json` output, writes no ledger), `model-feedback` (records a reviewer-confirmed delivery outcome for adaptive routing) (full suite passes `npm run check`)
 - ✅ P0-a foundation (2026-10-24): typecheck, CLI argument parsing, two silent bugs, command-level tests
 - ✅ P0-b `check-return` v0.1: 10 CR form checks (CR-11 findings, CR-12 actual diff) + DOC-01 doc impact; when a task package lacks `experience.candidates`/`note` / `doc_impact`, stderr appends a search-record/doc-impact warning; when `## 本次发现` is not `无`/`无新增`/`无新增经验` and not the six-field `- field: value` format, stderr appends a format warning (hinting that `lesson add` will fail); when a receipt lacks `## 自决记录` / `## 需要人工复核` or those sections are empty, stderr appends a warning (writing `无` counts as answered; `none` is also treated as empty); none of the four warnings is an error, findings/summary/exit codes are unchanged, old receipts keep working; CR-03/CR-10 remain for human sampling
 - ✅ Doc-impact loop (DOCSYS-02): the task package gained an optional `doc_impact`, shape `{update?: string[], note?: string}` — `update` entries must be non-empty repository-relative paths (absolute paths and `..` segments are rejected), `note` is a non-empty string, at least one of the two is required; the field exists but is empty/wrong type -> task package parsing exits 2, and old task packages without the field behave the same. `brief` always renders `## Document impact` (update listed one by one, note shown as an explanation; undeclared prints "not declared" and warns on stderr, exit code unchanged, byte-identical for the same input). `check-return` adds DOC-01: every path in `doc_impact.update` must appear in the receipt's `## 变更文件` (exact comparison after posix normalization); a missing one is an error naming the path, exit 1; note-only produces no finding; an undeclared `doc_impact` only gives a stderr warning (does not change findings/summary/exit code), and existing CR rules are unchanged. Parsing/type validation lives in one place, `src/core/task-package.ts`, and `brief` and `check-return` share the same result; **does not check sections, does no handoff aggregation, adds no MCP tool**

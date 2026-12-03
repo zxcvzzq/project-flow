@@ -30,6 +30,7 @@ verified_against: not-version-bound
 | 了解已知债务 | [TECH-DEBT.md](TECH-DEBT.md) | 审查记录与审计证据 |
 | 交给 agent 执行 | `docs/engineering/README.md` | 任务单、任务书、交付记录 |
 | 核对启动包版本 | [kit/SNAPSHOT.md](kit/SNAPSHOT.md) | `.flow.json` |
+| 查本机 Agent/模型/价格 | [已装Agent与模型清单-2026-12-03.md](已装Agent与模型清单-2026-12-03.md) | `models.json` |
 | 读者摘要 | [summaries/README.md](summaries/README.md) | 各摘要页（当前为空） |
 
 ## 当前状态

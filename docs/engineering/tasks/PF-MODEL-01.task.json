@@ -1,0 +1,114 @@
+{
+  "id": "PF-MODEL-01",
+  "title": "Adaptive model selection by task purpose",
+  "role": "builder",
+  "objective": "Add an opt-in feedback loop to flow run. Model candidates remain grouped by profile, real attempt results and reviewer-confirmed delivery outcomes adjust subsequent ordering, and dry-run explains scores without starting a model.",
+  "non_goals": [
+    "Provider probes, paid/live model calls during verification, routing to installed agents without a configured adapter, changes to external agent settings, autonomous review, new MCP endpoints, commits or pushes."
+  ],
+  "read_only": false,
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/run.ts",
+    "src/commands/agent-runs.ts",
+    "src/commands/model-feedback.ts",
+    "src/core/models.ts",
+    "src/core/model-routing.ts",
+    "src/core/agent-runs.ts",
+    "tests/models.test.ts",
+    "tests/run.test.ts",
+    "tests/agent-runs.test.ts",
+    "tests/model-routing.test.ts",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-MODEL-01.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "models.json",
+    ".flow.json"
+  ],
+  "risk": "L1",
+  "review_level": "L1",
+  "reviewer": "codex-main",
+  "red_lines": [],
+  "criteria": [
+    {
+      "id": "MR1",
+      "statement": "Configure adaptive: true on individual profiles (validated boolean); omitted/false keeps legacy order and output. Enable only builder and ops in model example; preserve all pools, model IDs, roles, fallback limit and initial order. A profile is a task purpose and --profile still selects it. Apply adaptation only to builder/ops task roles, so audit/review remain static. An explicit adaptive profile from audit/review must fail before spawn instead of silently handing audit to an adaptive write-capable pool. Legacy static configs retain previous behavior; document the need for a read-only audit executor. Gemini remains outside all candidate pools. No additional provider adapter."
+    },
+    {
+      "id": "MR2",
+      "statement": "Compute deterministic candidate weights for opted-in runs before maxAttempts. Static rank 0, -2, -4, ... plus the sum for each candidate's newest qualifying attempt per distinct prior task (latest five within 30 days). Match project/role/profile/alias, executor, actual model name and effort. Exclude current task from learning for its own retries. Record actual model name and effort for new rows through the existing ledger, backward compatible with old rows and runs consuming the old projection. Execution exit 0 adds +1, nonzero other -1, quota/auth neutral. Execution and quality are distinct. Tie with declared order. No eligible evidence gives existing order; manual invalid/bad rows do not silently count, and read errors fail clearly before dispatch or explicitly degrade with diagnostics. Existing same-run quota-only fallback/auth stop and legacy exit codes stay intact."
+    },
+    {
+      "id": "MR3",
+      "statement": "Add flow model-feedback --run=<runId> --outcome=accepted|changes-requested --reason=<text> [--dir=<dir>] [--json]. Bind feedback to exactly one real successful attempt in agent-runs for the run; reject no match, ambiguity and unsuccessful runs. Credit accepted +4, changes-requested -4 on top of execution. One immutable feedback record per run using an atomic exclusive publication, safe under retries/concurrency, with outcome/reason and run identity. Same feedback can be idempotent; conflicting duplicate cannot add or replace a rating. Validate identifier as a filename component and use project-local evidence. User documents judge delivery. Never infer it from exit 0 or model self-rating. Keep missing feedback neutral and quota/auth neutral."
+    },
+    {
+      "id": "MR4",
+      "statement": "Expose candidate order, baseline, execution score, review score and samples through flow run --dry-run in human and JSON. Preview performs no process launch or output writes; preserve existing result shape for legacy configs. Explain optional enablement/default routing, feedback versus process result, score horizon, weak/small history, alias repoint, scope, and examples in README and DESIGN. README covers the local installed-inventory distinction without adding a required dependency on the user-owned inventory file."
+    },
+    {
+      "id": "MR5",
+      "statement": "Tests exercise real CLI entry points with fake executors, focusing on end-to-end first choice changing with prior outcome, identity and role/purpose isolation, current-task/history-window handling, legacy config and rows, score explanation and preview no writes, feedback malformed/duplicate, quota/auth fallback, and protected reviewer/adaptive-profile mix. npm run check and local doc check. Write receipt with baseline, evidence, unverified, autonomous decisions, manual review and experience. Do not run real gate or provider executors."
+    }
+  ],
+  "required_reading": [
+    {
+      "path": "src/commands/run.ts"
+    },
+    {
+      "path": "src/core/models.ts"
+    },
+    {
+      "path": "src/commands/agent-runs.ts"
+    },
+    {
+      "path": "models.example.json"
+    }
+  ],
+  "doc_impact": {
+    "update": [
+      "README.md",
+      "docs/DESIGN.md"
+    ],
+    "note": "Document profile opt-in, weighting, feedback persistence, dry-run, role and runtime contracts."
+  },
+  "experience": {
+    "note": "Operator ledger: OP-001, OP-004, OP-005 matched; project ledger: no match; generic library: LESSON-GEN-001 and LESSON-GEN-011 matched. Queried via lesson suggest --include-kit for builder and dispatch/config/ledger terms.",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-001",
+        "hit": "kit/06-通用经验:路由与配置测试",
+        "rule": "Prove the real CLI and target configuration were exercised, then test both a known-good route and the negative case.",
+        "why": "Avoid a test passing because the wrong profile, ledger, or subcommand was read.",
+        "evidence": "kit/06-通用经验/LESSON-GEN-001-测试目标与独立判据.md §证据与验证"
+      },
+      {
+        "id": "LESSON-GEN-011",
+        "hit": "kit/06-通用经验:配置生效",
+        "rule": "Verify the edited configuration is actually loaded before using results to explain behavior.",
+        "why": "Use explicit fixture --models and inspect the dry-run score and selected route.",
+        "evidence": "kit/06-通用经验/LESSON-GEN-011-环境差异复现确认生效层.md §证据与验证"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-001",
+        "reason": "Project-local score data does not introduce an external user-wide state store."
+      },
+      {
+        "id": "OP-004",
+        "reason": "No managed ignore or scaffold content merge."
+      },
+      {
+        "id": "OP-005",
+        "reason": "No document checker behavior changes."
+      }
+    ]
+  }
+}

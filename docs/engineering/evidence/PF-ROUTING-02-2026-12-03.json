@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "task": "PF-ROUTING-02",
+  "checks": [
+    "weighted candidate identities",
+    "duplicate aliases share one slot",
+    "deterministic preview",
+    "many tasks rotate across the three tuples",
+    "previous CLI review remains usable after alias change",
+    "agent and effort isolation",
+    "dry-run write free",
+    "fake dispatch matches preview",
+    "read-only reviewer profile boundary",
+    "public runs projection"
+  ],
+  "fakeDraws": {
+    "aRenamed": 14,
+    "bSame": 13,
+    "aHigh": 5
+  },
+  "reviewCompatibility": 4,
+  "coldStartCandidates": [
+    {
+      "model": "codex-sol",
+      "agent": "codex",
+      "modelName": "gpt-6.2-sol",
+      "reasoning": "high",
+      "baseline": 0,
+      "chance": 0.36944564798857943
+    },
+    {
+      "model": "grok-build-fast",
+      "agent": "grok",
+      "modelName": "grok-4.7-build-fast",
+      "reasoning": null,
+      "baseline": -2,
+      "chance": 0.2722210186780872
+    },
+    {
+      "model": "copilot-sol",
+      "agent": "copilot",
+      "modelName": "gpt-5.6-sol",
+      "reasoning": "high",
+      "baseline": -4,
+      "chance": 0.20347282399428973
+    },
+    {
+      "model": "mimo-flash",
+      "agent": "mimo",
+      "modelName": "xiaomi/mimo-v2.6-flash",
+      "reasoning": null,
+      "baseline": -6,
+      "chance": 0.1548605093390436
+    }
+  ],
+  "grok": {
+    "catalog": "grok-4.7-build-fast",
+    "authenticated": true,
+    "headlessProbe": {
+      "exitCode": 0,
+      "expectedMarker": true
+    },
+    "selectedByLocalPreview": "PF-GROK-LOCAL-PREVIEW-1"
+  },
+  "independentReview": {
+    "agent": "codex",
+    "modelName": "gpt-6.2-astra",
+    "reasoning": "xhigh"
+  }
+}

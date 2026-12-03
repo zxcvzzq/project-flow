@@ -29,12 +29,12 @@ import {
   runTask,
   serializeRunResult,
 } from './commands/run.ts';
+import { ModelFeedbackError, recordModelFeedback } from './commands/model-feedback.ts';
+import { AgentRunsInputError, readAgentRunRecords } from './core/agent-runs.ts';
 import {
-  AgentRunsInputError,
   DEFAULT_AGENT_RUNS_LIMIT,
   filterAgentRunRecords,
   orderAgentRunRecordsNewestFirst,
-  readAgentRunRecords,
   renderAgentRunLine,
   takeAgentRunRecords,
 } from './commands/agent-runs.ts';
@@ -190,7 +190,9 @@ const BRIEF_USAGE =
 const DISPATCH_USAGE =
   'Usage: flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--out=<file>] [--force]\n  Assemble the task book, role boundary and role playbook into a prompt that can be pasted directly to codex/mimo/copilot/a human; review roles load the auditor playbook; no dispatch, no receipt write.';
 const RUN_USAGE =
-  'Usage: flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--role-card=<role-card.md>] [--dry-run] [--json]\n  Select a profile by task-package role (roles mapping or same-name profile; --profile overrides), generate the dispatch prompt and invoke the executor; on quota failure try the next candidate, on login problems stop immediately.';
+  'Usage: flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--role-card=<role-card.md>] [--dry-run] [--json]\n  Select a profile by task-package role (roles mapping or same-name profile; --profile overrides), generate the dispatch prompt and invoke the executor; on quota failure try the next candidate, on login problems stop immediately. --dry-run shows identities and scores for adaptive profiles, plus first-choice shares for weighted profiles.';
+const MODEL_FEEDBACK_USAGE =
+  'Usage: flow model-feedback --run=<runId> --outcome=accepted|changes-requested --reason=<text> [--dir=<project-dir>] [--json]\n  Record one reviewed delivery outcome for an existing successful dispatch.';
 const RUNS_USAGE =
   'Usage: flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n  Read-only query of docs/engineering/evidence/agent-runs.jsonl; newest first by at (equal timestamps reverse file order), at most 20; --task/--role filter exactly. A missing ledger is an empty result with exit 0; invalid lines count as invalid with a note and do not block.';
 const DOCTOR_USAGE =
@@ -248,6 +250,7 @@ Usage:
   flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--out=<file>] [--force]
   flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--dry-run] [--json]
   flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]
+  flow model-feedback --run=<runId> --outcome=accepted|changes-requested --reason=<text> [--dir=<project-dir>] [--json]
   flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]
   flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]
   flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]
@@ -318,7 +321,8 @@ Notes:
             Start one child process per candidate (prompt via stdin or an explicit {prompt} argument);
             output matches a quota pattern → try the next candidate; matches a login/key pattern → stop immediately and ask to fix login first;
             other failures → stop. Try at most retry.maxAttempts candidates.
-            --dry-run only prints the commands and candidate order; no process, no ledger writes.
+            --dry-run shows candidate order and commands without processes or ledger writes.
+            Adaptive builder/ops profiles also show recent execution and reviewer feedback weights.
             It does not probe quota or switch back automatically: rerun the same command once quota recovers.
   runs      Read-only query of the dispatch ledger docs/engineering/evidence/agent-runs.jsonl, for the lead/auditor
             to decide who executed, who reviewed and whether it was the same model; does not write the ledger, start executors or change task packages.
@@ -330,6 +334,9 @@ Notes:
             --json outputs {schemaVersion:1,ok:true,path,total,invalid,records}:
             total is the filtered match count (before truncation), records is the truncated AgentRunEntry projection.
             Exit 0 (read/empty) / 2 (usage or read error).
+  model-feedback  Record one reviewer-confirmed result for a successful dispatch. Find its ID with flow runs.
+            --outcome accepted adds 4 review points; changes-requested subtracts 4. --reason is required.
+            Exit 0 (recorded or identical review) / 2 (invalid input, conflicting review or I/O error).
   doctor    Check .flow.json, kit path and version, engineering directories; optionally verify index drift.
             --fix only creates empty docs/engineering/{tasks,evidence,ledger} directories; a version mismatch only warns.
             --json outputs a report object with schemaVersion=1; exit 0 (no fail) / 1 (fail) / 2 (usage or read error).
@@ -838,12 +845,60 @@ function runRun(argv: string[]): number {
     return 2;
   }
 
+  for (const warning of result.selection?.warnings ?? []) console.error(`Warning: ${warning}`);
   if (values.json === true) {
     process.stdout.write(`${serializeRunResult(result)}\n`);
   } else {
     process.stdout.write(renderRunReport(result, values.dir ?? '.', values['dry-run'] === true));
   }
   return result.ok ? 0 : 1;
+}
+
+function runModelFeedback(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      run: { type: 'string' },
+      outcome: { type: 'string' },
+      reason: { type: 'string' },
+      dir: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.run === undefined) fail('Missing --run.', MODEL_FEEDBACK_USAGE);
+  if (values.outcome === undefined) fail('Missing --outcome.', MODEL_FEEDBACK_USAGE);
+  if (values.reason === undefined) fail('Missing --reason.', MODEL_FEEDBACK_USAGE);
+  if (values.dir === '') fail('--dir requires a non-empty directory path.', MODEL_FEEDBACK_USAGE);
+
+  try {
+    const dir = resolveLogProjectDir(process.cwd(), values.dir);
+    const result = recordModelFeedback(dir, values.run, values.outcome, values.reason);
+    if (result.invalidLedgerRows > 0) {
+      console.error(`Warning: skipped ${result.invalidLedgerRows} invalid rows in the agent run log.`);
+    }
+    if (values.json === true) {
+      process.stdout.write(`${JSON.stringify(withSchema({ ok: true, ...result }))}\n`);
+    } else {
+      const action = result.created ? 'Recorded' : 'Already recorded';
+      process.stdout.write(`${action}: ${result.record.outcome} for run ${values.run} (${result.record.run.model}).\n`);
+    }
+    return 0;
+  } catch (error) {
+    if (!(error instanceof ModelFeedbackError || error instanceof AgentRunsInputError || error instanceof RunLogInputError)) {
+      throw error;
+    }
+    const hint = error instanceof ModelFeedbackError
+      ? 'Use flow runs to locate a successful run and submit one reviewed outcome.'
+      : error.hint;
+    if (JSON_MODE) return emitJsonError('input', error.message, 2, hint, error.path);
+    console.error(`model-feedback: ${error.message}`);
+    if (error.path !== undefined) console.error(`Path: ${error.path}`);
+    console.error(`Fix: ${hint}`);
+    return 2;
+  }
 }
 
 function reportRunsInputError(error: AgentRunsInputError | RunLogInputError): number {
@@ -2604,6 +2659,8 @@ function main(): number {
         return runRun(rest);
       case 'runs':
         return runRuns(rest);
+      case 'model-feedback':
+        return runModelFeedback(rest);
       case 'doctor':
         return runDoctor(rest);
       case 'score':
@@ -2720,6 +2777,8 @@ function main(): number {
                                 ? RUN_USAGE
                               : command === 'runs'
                                 ? RUNS_USAGE
+                              : command === 'model-feedback'
+                                ? MODEL_FEEDBACK_USAGE
                               : command === 'doc'
                                 ? DOC_USAGE
                                 : USAGE;
