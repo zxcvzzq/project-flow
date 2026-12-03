@@ -64,6 +64,32 @@ ACCEPTED —— F1–F9 全部按判据收敛：先于 expected 落盘的独立�
 
 ## 变更文件
 
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B1-compare.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B1-manual.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B10.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B2.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B3.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B4.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B5.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B6.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B7.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B8.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/B9.md`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/check-return-self.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/check-return.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/d123-files.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/events-sha256.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/expected-lead-batches.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/expected-mc-b1.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/expected-other-cards.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/expected-sha256.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/frozen-value-drift.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/invariant-scan-green.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/invariant-scan.mjs`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/invariant-scan.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/negative-tests.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/quality-gates.txt`
+- `docs/engineering/evidence/PF-OBS-02S-FIX-AUD/raw/recompute-runs.txt`
 - `docs/engineering/tasks/交付-PF-OBS-02S-FIX-AUD.md`
 
 ## 需要决定
