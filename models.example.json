@@ -152,7 +152,7 @@
         "text"
       ],
       "promptVia": "stdin",
-      "timeoutMs": 1800000,
+      "timeoutMs": 3600000,
       "agent": "claude"
     },
     "claude-ro": {
@@ -171,9 +171,10 @@
         "text"
       ],
       "promptVia": "stdin",
-      "timeoutMs": 1800000,
+      "timeoutMs": 3600000,
       "agent": "claude",
-      "receiptVia": "stdout"
+      "receiptVia": "stdout",
+      "readOnly": true
     },
     "qoder": {
       "command": [
