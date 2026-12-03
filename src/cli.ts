@@ -68,6 +68,7 @@ import {
 } from './commands/review.ts';
 import { ProjectStatusInputError, buildProjectStatusReport } from './commands/project-status.ts';
 import { STATUS_SCAN_CAPS } from './core/project-status.ts';
+import { ScorecardInputError, buildScorecardReport } from './commands/scorecard.ts';
 import {
   GuardConflictError,
   GuardInputError,
@@ -216,6 +217,8 @@ const REVIEW_USAGE =
   'Usage: flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n  Read docs/engineering/tasks/<ID>.task.json and 交付-<ID>.md and aggregate them into a human-readable change-batch review pack; do not invent judgement or write the current time.';
 const PROJECT_STATUS_USAGE =
   `Usage: flow project-status --root=<dir>[ --root=<dir>...] [--limit=20] [--cursor=<opaque>] [--json]\n  Read-only project observation (project-status.v1): discover .flow.json projects inside explicit authorized roots only; project stages/batches/runs/budget/blockers/latest receipts and verdicts as fact values (known/unknown/partial/conflict; unknown is never 0). Never writes; never follows symlinks or paths outside the roots; reads only .flow.json, task packages, receipts and agent-runs.jsonl.`;
+const SCORECARD_USAGE =
+  `Usage: flow scorecard [--root=<authorized-id>]... [--role=builder|auditor|planner|reviewer] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n  Read-only scorecard.v1 envelope (schema/asOf/snapshotId/projects/evidence/diagnostics/nextCursor): bounded scan of receipts, verdicts and the run ledger inside host-injected authorized roots (FLOW_SCORECARD_ROOTS id=path entries; --root takes opaque ids only, never paths, never defaults to cwd).\n  Model cards via scorecard-model, lead batches via scorecard-lead; unknown is never 0; no scores, no rankings, no routing weights, no writes.`;
 const GUARD_INSTALL_USAGE =
   'Usage: flow guard install [--force] [--dir=<project-dir>] [--json]';
 const GUARD_STATUS_USAGE =
@@ -264,6 +267,7 @@ Usage:
   flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]
   flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]
   flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]
+  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]
   flow guard install [--force] [--dir=<project-dir>] [--json]
   flow guard status [--dir=<project-dir>] [--json]
   flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]
@@ -397,6 +401,15 @@ Notes:
             unknown/conflict carry value=null; only a fully enumerated empty collection is known []; a missing ledger,
             unparsable receipt or truncated scan is unknown, never 0. Exit 0 (envelope) / 2 (bad --root/--limit/--cursor;
             a stale cursor bound to another snapshot fails whole, exit 2).
+  scorecard Read-only scorecard.v1 envelope (schema=scorecard.v1; contract: docs/engineering/plans/PF-OBS-02S-scorecard-v1.md):
+            bounded scan of real receipts (docs/engineering/tasks/交付-*.md), verdicts (docs/engineering/review/审查*.md,
+            audit receipts) and the run ledger (docs/engineering/evidence/agent-runs.jsonl) plus task packages, inside
+            host-injected authorized roots. --root takes opaque ids from FLOW_SCORECARD_ROOTS (comma-separated id=path;
+            paths/URLs/extra params rejected, never defaults to cwd). A project's docs/engineering/scorecard/events.json,
+            when present, is its canonical frozen-contract input. Model cards come from scorecard-model, lead batch rows
+            from scorecard-lead; findings/missed-findings counts without a machine-readable source stay unknown, never 0.
+            Same input + same --as-of is byte-identical; long evidence lists paginate via snapshot-bound --cursor.
+            Writes nothing; symlinks skipped. Exit 0 (envelope) / 2 (bad input, expired cursor; no stack).
   guard     Manage the local default push guard (pre-push hook): install writes to the hooks directory git actually reads
             (0755, idempotent; a different existing hook needs --force and backs up pre-push.bak first; non-git exits 2),
             status reports installed/outdated/missing/not-git (--json carries schemaVersion=1).
@@ -1708,6 +1721,63 @@ function runProjectStatus(argv: string[]): number {
   return 0;
 }
 
+function reportScorecardInputError(error: ScorecardInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint);
+  console.error(`scorecard: ${error.message}`);
+  console.error(`Fix: ${error.hint}`);
+  return 2;
+}
+
+function runScorecard(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      root: { type: 'string', multiple: true },
+      role: { type: 'string' },
+      from: { type: 'string' },
+      to: { type: 'string' },
+      'as-of': { type: 'string' },
+      cursor: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  for (const root of values.root ?? []) {
+    if (root === '') fail('--root requires a non-empty authorized-root id.', SCORECARD_USAGE);
+  }
+  if (values.cursor === '') fail('--cursor requires the opaque cursor string from a previous run.', SCORECARD_USAGE);
+
+  const request: Parameters<typeof buildScorecardReport>[0]['request'] = {};
+  if (values.root !== undefined) request.roots = values.root;
+  if (values.role !== undefined) request.role = values.role;
+  if (values.from !== undefined || values.to !== undefined) {
+    request.window = { ...(values.from !== undefined ? { from: values.from } : {}), ...(values.to !== undefined ? { to: values.to } : {}) };
+  }
+  if (values['as-of'] !== undefined) request.asOf = values['as-of'];
+  if (values.cursor !== undefined) request.cursor = values.cursor;
+
+  let result: ReturnType<typeof buildScorecardReport>;
+  try {
+    result = buildScorecardReport({ request, env: process.env });
+  } catch (error) {
+    if (error instanceof ScorecardInputError) return reportScorecardInputError(error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError('internal', message, 2, 'Report this output to the maintainer; scorecard reads an allowlist and writes nothing.');
+    }
+    console.error(`scorecard: internal error: ${message}`);
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(result.envelope)}\n`);
+  } else {
+    process.stdout.write(`${result.markdown}\n`);
+  }
+  return 0;
+}
+
 function reportGuardInputError(error: GuardInputError): number {
   if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
   console.error(`guard: ${error.message}`);
@@ -2752,6 +2822,8 @@ function main(): number {
         return runReview(rest);
       case 'project-status':
         return runProjectStatus(rest);
+      case 'scorecard':
+        return runScorecard(rest);
       case 'guard':
         return runGuard(rest);
       case 'push':
@@ -2838,6 +2910,8 @@ function main(): number {
                         ? REVIEW_USAGE
                       : command === 'project-status'
                         ? PROJECT_STATUS_USAGE
+                      : command === 'scorecard'
+                        ? SCORECARD_USAGE
                       : command === 'guard'
                         ? GUARD_USAGE
                       : command === 'push'

@@ -25,7 +25,7 @@ verified_against: not-version-bound
 | **What it is** | A command-line tool that lands the starter kit's rules in a concrete project; it manages **process evidence**, not business code |
 | **What it is not** | It does not write rules, make judgements, or build a UI/model/service |
 | **Three layers** | Starter kit (policy) → this tool (enforcement) → DSH plugin (delivery) |
-| **Where it stands** | Seventeen commands ✅ (scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/guard/push/gate/evidence/log/auto/audit/doc), full test suite passing (`npm run check`); V4.5 tagged, V4.6 snapshot synced; JSON contract v1 frozen; a real dogfood run completed; the release package prepacks dist and install mode is verified; DSH MCP (15 read-only + 4 safe-write; `flow_lesson_suggest` supports `include_kit`, `flow_check_return`/`flow_brief` pass warnings through, `flow_project_status` shares the CLI projection) and the `project-flow` skill are available, **the page plugin stays stopped**; Node ≥24 runs TS directly; **Git repository** (`main`) |
+| **Where it stands** | Seventeen commands ✅ (scaffold/index/check-return/doctor/brief/score/lesson/handoff/review/guard/push/gate/evidence/log/auto/audit/doc), full test suite passing (`npm run check`); V4.5 tagged, V4.6 snapshot synced; JSON contract v1 frozen; a real dogfood run completed; the release package prepacks dist and install mode is verified; DSH MCP (16 read-only + 4 safe-write; `flow_lesson_suggest` supports `include_kit`, `flow_check_return`/`flow_brief` pass warnings through, `flow_project_status` and `flow_scorecard` share the CLI projections) and the `project-flow` skill are available, **the page plugin stays stopped**; Node ≥24 runs TS directly; **Git repository** (`main`) |
 | **Next** | `auto run` (one-shot flow) and write-tool confirmation; `ledger`/multi-project/page plugin wait for real scenarios |
 | **Three risks** | ① Cross-platform/real huge repositories unverified; ② the DSH page plugin is incompatible with the current `ui-conversation` and stays stopped; ③ `auto run` can now advance continuously on this machine, but unattended operation/failure recovery is still unverified |
 
@@ -308,6 +308,7 @@ Each `check-return` rule is written as `(context) => Finding[]`, does not read f
 | `runs` | ✅ new | Read-only query of the `agent-runs.jsonl` dispatch ledger: filter, invalid-line count, human/JSON | 0 / 2 |
 | `model-feedback` | ✅ new | Record one reviewed outcome for a successful dispatch | 0 / 2 |
 | `project-status` | ✅ new (PF-OBS-01A1) | Read-only PF observation `project-status.v1`: discover `.flow.json` projects in explicit authorized roots, project stages/batches/runs/budget/blockers/receipts/verdicts as fact values | 0 / 2 |
+| `scorecard` | ✅ new (PF-OBS-01B1) | Read-only `scorecard.v1` envelope (CLI/MCP dual entry): bounded scan of real receipts/verdicts/run ledger in opaque authorized roots; model cards + lead batch rows via the accepted M/L projections; unknown never 0; no scores/rankings/weights | 0 / 2 |
 
 ### 5.1 `scaffold` (implemented)
 
@@ -685,6 +686,43 @@ single-model planner and read-only review profiles.
   three freshness states are locked byte-identical in `golden.json`.
 
 ---
+
+### 5.21 `scorecard` (new: scorecard.v1 join batch, PF-OBS-01B1)
+
+- Contract: `docs/engineering/plans/PF-OBS-02S-scorecard-v1.md` (+ §十二 FIX errata) is the frozen
+  definition; `tests/fixtures/scorecard/` is the gold sample, never read by the product at runtime.
+- Input: `flow scorecard [--root=<authorized-id>]... [--role=builder|auditor|planner|reviewer] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]`.
+  The request surface is exactly §二 `roots/role/window/asOf/cursor` (plus CLI-only `--json`); anything else exits 2 / JSON-RPC `-32602` without a stack.
+  `--root`/`roots` accept only opaque ids resolved against `FLOW_SCORECARD_ROOTS` (comma-separated `id=<absolute-path>` entries injected by the host);
+  path-shaped values, unknown ids and an empty registry all fail closed — the entry never falls back to the process cwd (A2 behavior kept).
+- Entries: CLI and MCP share one implementation — `src/commands/scorecard.ts` (filesystem scan, root registry, envelope call) over the pure
+  `src/core/scorecard.ts` (query validation, ingestion guards, coverage/evidence, pagination). Model cards come from `src/core/scorecard-model.ts`
+  and lead batch rows from `src/core/scorecard-lead.ts`; the join package owns only the public envelope (56 plan: M/L own the projections).
+  Same authorized set + same `asOf` ⇒ both entries deep-equal; with the frozen events material the full envelope deep-equals the FIX gold sample
+  (`snapshotId` = sha256 of the events bytes, first 16 hex, matching `recompute.mjs`).
+- Per-project input, in order of precedence: `docs/engineering/scorecard/events.json` (canonical frozen-contract material: used as the whole events
+  document; `metricPolicyVersion` other than `scorecard-metrics.v1` → local diagnostic, no guessing) — otherwise the real scan:
+  `.flow.json` (name), `docs/engineering/evidence/agent-runs.jsonl` (runs; old rows without the identity triple stay unattributed; malformed lines
+  count into `coverage.ledgerInvalid`), `docs/engineering/tasks/*.task.json` (declared identities from `role`+`estimate`, planned minutes),
+  `docs/engineering/tasks/交付-*.md` (audit receipts → auditor verdicts; `## 需要决定` → decisions) and
+  `docs/engineering/review/审查*.md` (lead verdicts; same-task later files model corrections, same `verified_against` across trees dedups as
+  `cross_tree_duplicate`). Rework events are derived from CHANGES_REQUESTED verdicts whose task resolves to a declared card.
+  Findings/missed-findings have no machine-readable real-file source in v1: those counts are disclosed as `unknown` (never 0) with the
+  `findings_source_not_machine_readable` diagnostic, and the format itself is attributed to the follow-up batch.
+- Ingestion guards (M6 pre-join checklist; the frozen modules and gold stay untouched):
+  P3-A run dedup by `(runId, attempt)` (`duplicate_run_records`), P3-B timeouts only with a managed `verifiedBy`
+  (`timeout_unverified_excluded`), P3-C `cost.kind:"estimated"` never sums into actuals (`estimated_cost_not_aggregated`; the actual/estimated row
+  split awaits the module owner), P3-D all timestamps normalized to canonical UTC seconds before the lexicographic window comparison,
+  P3-G `firstVerdictOfTask` re-derived from the earliest-at order the module uses, L-P3-3 unattributed-batch `modelFitReviews` stay visible with
+  the `lead_unattributed` exclusion. Each guard emits envelope-visible diagnostics, never a silent fix.
+- Envelope: `{schema:"scorecard.v1", asOf, snapshotId, projects[], evidence[], diagnostics[], nextCursor}`; projects ordered by `projectId`,
+  model cards by the card key (auto before a concrete model), lead rows by `batchId×leadId`, evidence by id with `projectId` on every entry and
+  `worktreeId` on run/adjudication/observation kinds; a single long evidence list pages at `SCORECARD_EVIDENCE_PAGE_SIZE` (host knob
+  `FLOW_SCORECARD_PAGE` for tests) and `cursor` is snapshot-bound (expired → exit 2 / `-32602`, whole-query failure).
+  Bad/unauthorized-but-injected projects degrade to local diagnostics; healthy projects keep projecting (L-001/L-002: one projection, entry-independent).
+- Determinism and rollback: same bytes + same `asOf` are byte-identical (no wall clock when `asOf`/config resolve; scan mode hashes the canonical
+  serialization). The scan writes nothing and skips symlinks. Rollback = `FLOW_SCORECARD_DISABLE=1` (runtime) or withdrawing the registration in
+  `src/cli.ts`/`plugin/mcp-server.mjs`; the A2 `flow_project_status` path is independent and stays available either way.
 
 ## 6. Data formats
 
@@ -1187,6 +1225,7 @@ A command counts as "done" only when all of these hold:
 | 2026-12-02 | v0.36 | Team dispatch: new `flow dispatch` (role-aware prompt; auditor/reviewer get the read-only boundary first and load `skills/project-flow-auditor/SKILL.md`, builder/ops load `skills/project-flow-builder/SKILL.md`; all roles write the receipt to `docs/engineering/tasks/交付-<task ID>.md`) and `flow run` (`--profile` optional, resolved from `models.json` `roles[role]` or a same-named profile; every attempt writes `quota.jsonl` and `agent-runs.jsonl`, recording runId/taskId/role/reviewer/profile/model/executor/attempt/failure/receiptPath); `models.json` gains an optional `roles` mapping, `codex-ro`/`copilot` executors and the `{receipt}` placeholder (a read-only review slot uses `-o {receipt}` to land the receipt and requires a complete receipt as the last message); review roles must not change the repository, and implementers must not self-approve |
 | 2026-12-02 | v0.38 | English product surface (PF-EN-01): CLI help/usage/human output/errors, source comments, test names/comments, `README.md`, `AGENTS.md`, `DESIGN.md`, `RUNBOOK.md`, `CHANGELOG.md` and the three skills translated to concise English; protocol headings, placeholders, starter-kit paths, historical `docs/engineering/**` records and Chinese compatibility fixtures stay; command names, flags, JSON shapes, exit codes and output ordering unchanged
 | 2026-12-04 | v0.39 | MCP read-only project status (PF-OBS-01A2): plugin/mcp-server.mjs registers flow_project_status with readOnlyHint=true, input restricted to root/limit/cursor without additionalProperties, and returns project-status.v1; MCP only translates parameters and forwards the same src/core/project-status.ts projection as the CLI, so the two entries share snapshotId/nextCursor and normalized output; 19 tools total (15 read-only + 4 safe-write); independent audit 50/50 probes, npm run check 691/691 |; `npm run check` 607/607 |
+| 2026-12-04 | v0.41 | scorecard.v1 real CLI/MCP dual entry (PF-OBS-01B1): `flow scorecard --json` + read-only MCP `flow_scorecard` (20 tools: 16 read-only + 4 safe-write) over the frozen contract; opaque authorized-root ids via `FLOW_SCORECARD_ROOTS=id=path,…` (paths/extra keys exit 2 / `-32602`, never cwd); bounded read-only scan of real receipts, verdicts and the run ledger (old and new ledger row shapes; invalid lines count into `coverage.ledgerInvalid`) plus per-project `docs/engineering/scorecard/events.json` frozen material; consumes the accepted scorecard-model/scorecard-lead projections, owns the public envelope (coverage/evidence/pagination/diagnostics); ingestion guards close the M/L audit P3 checklist (runId+attempt dedup, managed-only timeouts, estimated-cost isolation, canonical UTC window times, first-verdict flags, visible unattributed-batch fit); under fixed asOf the CLI/MCP full envelope deep-equals the FIX gold sample; findings without a machine-readable source stay unknown (never 0); `FLOW_SCORECARD_DISABLE=1` rollback preserves A2; npm run check 838/838 (see §5.21) |
 | 2026-12-04 | v0.40 | project-status.v1 documents[] (PF-OBS-01A3): five allowlisted categories (plans/tasks/review/evidence/architecture) projected per (path, version) with docId/title/status/lastVerified/verifiedAgainst/docCommit/docBlob/targetHead/freshness/reason/locator/evidenceIds; freshness three-state judged only by `decideDocumentFreshness` (current = verified SHA equals target HEAD or ancestor with unchanged declared scope; expired only on explicit supersession or scope change without a newer binding — a HEAD advance or later verdict commit never expires; unknown otherwise with reason); latestReceipts/latestDecisions bind their own verifiedCommit/verifiedBlob; evidence and oversized/broken docs degrade to metadata + diagnostics; scan stays read-only and allowlist-bound (see §5.20.1) |
 
 ---
@@ -1269,12 +1308,13 @@ The sampling record must state at least: reviewer, evidence, applicable code ver
 
 | Category | Tools |
 |---|---|
-| Read-only | `flow_version`, `flow_doctor`, `flow_auto_status`, `flow_brief`, `flow_check_return`, `flow_score`, `flow_audit_check`, `flow_audit_score`, `flow_audit_status`, `flow_audit_brief`, `flow_log`, `flow_evidence_verify`, `flow_handoff`, `flow_lesson_suggest`, `flow_project_status` |
+| Read-only | `flow_version`, `flow_doctor`, `flow_auto_status`, `flow_brief`, `flow_check_return`, `flow_score`, `flow_audit_check`, `flow_audit_score`, `flow_audit_status`, `flow_audit_brief`, `flow_log`, `flow_evidence_verify`, `flow_handoff`, `flow_lesson_suggest`, `flow_project_status`, `flow_scorecard` |
 | Safe-write (confirm) | `flow_evidence_add`, `flow_lesson_add`, `flow_audit_mark`, `flow_evidence_repair` |
 
 - **Not exposed**: `gate` (executes arbitrary gate.json commands), `auto run`, `scaffold`, `audit init`, `index --write`, `brief --out`, `lesson promote --out`; use the terminal CLI and explicit user consent. Before execution you can preview steps with the read-only `gate --dry-run [--json]` (runs nothing, writes no report/ledger); this round adds no MCP tool for it.
-- **Three-source search (MCP)**: `flow_lesson_suggest` passes through ordinary `suggest` (operator + project) by default; when `include_kit` (boolean, default false) is true, `--include-kit` is appended to argv, and the first JSON content block carries `includeKit`, `kit` status and entries with `source=operator|project|kit`. The total tool count is unchanged by that flag (18 at the time; 19 since `flow_project_status`, PF-OBS-01A2).
+- **Three-source search (MCP)**: `flow_lesson_suggest` passes through ordinary `suggest` (operator + project) by default; when `include_kit` (boolean, default false) is true, `--include-kit` is appended to argv, and the first JSON content block carries `includeKit`, `kit` status and entries with `source=operator|project|kit`. The total tool count is unchanged by that flag (18 at the time; 19 since `flow_project_status`, PF-OBS-01A2; 20 since `flow_scorecard`, PF-OBS-01B1).
 - **PF observation (MCP, PF-OBS-01A2)**: `flow_project_status` is read-only and takes only `root`/`limit`/`cursor` (unknown keys or wrong types → JSON-RPC `-32602` before any process; roots never default to the server cwd). It transposes to `flow project-status --json`, so both entries consume the single projection in `src/core/project-status.ts` — no judgement is duplicated in the server file. Over one content snapshot the MCP envelope deep-equals the CLI envelope (only the wall-clock `asOf`/`observedAt` may differ), with byte-identical `snapshotId`/`nextCursor` and identical paging; input errors keep the single-block error envelope + `isError` without a stack; the scan never writes (see §5.20).
+- **Scorecard dual entry (MCP, PF-OBS-01B1)**: `flow_scorecard` is read-only and takes only the §二 request surface `roots`/`role`/`window`/`asOf`/`cursor` (`additionalProperties:false`; path-shaped root ids and any other key → JSON-RPC `-32602` before any process; roots resolve against the host-injected `FLOW_SCORECARD_ROOTS` id→path registry and never default to the server cwd). It shells out to `flow scorecard --json`, so both entries consume the same `src/commands/scorecard.ts` scan and `src/core/scorecard.ts` envelope assembly — no judgement is duplicated in the server file; over one authorized set with a fixed `asOf` the MCP envelope deep-equals the CLI envelope and the FIX gold sample (see §5.21). The runtime rollback switch `FLOW_SCORECARD_DISABLE=1` fails both scorecard entries with an error envelope while `flow_project_status` (A2) keeps working.
 - **Warning pass-through (MCP)**: the first content block of `flow_check_return`/`flow_brief` is always the raw CLI stdout (the former a JSON report, `JSON.parse`-able; the latter the task-book Markdown). When CLI stderr is non-empty (migration/limited scope/missing experience search record, etc.), a second `{type:'text', text: stderr}` block is appended. With no warning there is still only one block; an exit 2 input error keeps a single block + `isError`, and exit-code semantics match the CLI. The CLI is not changed. Clients reading only the first content block still get the complete artifact; the warning is ignored without affecting parsing.
 - **skill**: `skills/project-flow/SKILL.md` explains when to use it, the full flow, the read/write tool mapping and the safety boundary; it is mounted into DSH via `@deepseek-ai/dsh-skill-filesystem`'s `bundledSkillDir`.
 - DSH loading: in `~/.dsh/cordis.patch.yml`, `@deepseek-ai/dsh-mcp-client` (`serverName: project_flow`, stdio, cwd = project root) and `dsh-skill-filesystem` (skill directory); an example is in `plugin/README.md`.
