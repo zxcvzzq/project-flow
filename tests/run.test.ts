@@ -55,6 +55,8 @@ interface FakeModelsOptions {
   receipt?: boolean;
   /** Capture stdout as the receipt (CLIs without a receipt-file option). */
   receiptVia?: boolean;
+  /** Mark every fake executor as read-only for role-gating tests. */
+  readOnly?: boolean;
 }
 
 /** Write a models.json whose executors are node one-liners; return its path. */
@@ -71,6 +73,7 @@ function writeModels(dir: string, options: FakeModelsOptions): string {
     executors[`fake${index}`] = {
       command: [process.execPath, '-e', script, ...extra],
       ...(options.receiptVia === true ? { receiptVia: 'stdout' } : {}),
+      ...(options.readOnly === true ? { readOnly: true } : {}),
     };
     models[id] = { executor: `fake${index}`, model: `model-${index}` };
     prefer.push(id);
@@ -829,6 +832,36 @@ test('roles mapping points a task role at another profile', () => {
   const payload = JSON.parse(result.stdout) as RunResult;
   assert.equal(payload.profile, 'fast-impl');
   assert.equal(payload.role, 'builder');
+});
+
+test('auditor frozen primary requires a read-only executor', () => {
+  const dir = tempDir();
+  const taskPath = writeTask(dir, {
+    id: 'T-AUD-RO',
+    title: 'Auditor read-only gate',
+    role: 'auditor',
+    objective: 'Verify the frozen primary is read-only.',
+    criteria: [{ id: 'A1', statement: 'The auditor assignment is read-only.' }],
+    reviewer: 'lead',
+    estimate: { minutes: 5, basis: 'Read-only gate test.', primary: 'bead0' },
+    delivery: { requireCommit: false, checkReturn: false },
+    experience: { note: 'project and generic experience search completed.' },
+    doc_impact: { note: 'No document update.' },
+  });
+  const writable = writeModels(dir, { beads: [{ stdout: 'done\n' }] });
+  const rejected = cli([
+    'run', `--task=${taskPath}`, '--profile=probe', `--models=${writable}`, `--dir=${dir}`, '--dry-run', '--json',
+  ], dir);
+  assert.equal(rejected.status, 2);
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /not read-only for role/);
+
+  const readOnly = writeModels(dir, { beads: [{ stdout: 'done\n' }], readOnly: true });
+  const accepted = cli([
+    'run', `--task=${taskPath}`, '--profile=probe', `--models=${readOnly}`, `--dir=${dir}`, '--dry-run', '--json',
+  ], dir);
+  assert.equal(accepted.status, 0, accepted.stderr);
+  const payload = JSON.parse(accepted.stdout) as RunResult;
+  assert.equal(payload.frozenPrimary, 'bead0');
 });
 
 test('a role with no mapping and no same-name profile exits 2 and names both lists', () => {

@@ -278,6 +278,42 @@
         "text"
       ],
       "timeoutMs": 1800000
+    },
+    "agy-build": {
+      "command": [
+        "/Users/zhuzhaoqi/.local/bin/agy",
+        "-p",
+        "{prompt}",
+        "--model",
+        "{model}",
+        "--effort",
+        "{effort}",
+        "--dangerously-skip-permissions",
+        "--output-format",
+        "text"
+      ],
+      "timeoutMs": 1800000,
+      "agent": "agy"
+    },
+    "agy-ro": {
+      "command": [
+        "/Users/zhuzhaoqi/.local/bin/agy",
+        "-p",
+        "{prompt}",
+        "--model",
+        "{model}",
+        "--effort",
+        "{effort}",
+        "--sandbox",
+        "--mode",
+        "plan",
+        "--output-format",
+        "text"
+      ],
+      "timeoutMs": 1800000,
+      "agent": "agy",
+      "receiptVia": "stdout",
+      "readOnly": true
     }
   },
   "models": {
@@ -320,6 +356,20 @@
       "effort": "high",
       "tier": "high",
       "note": "2026-11-30 实测账号地区不支持 Antigravity，暂不可用。"
+    },
+    "agy-hydrogen-high": {
+      "executor": "agy-build",
+      "model": "gemini-4-hydrogen-high",
+      "effort": "high",
+      "tier": "high",
+      "note": "Antigravity CLI 1.5.22；2026-12-03 22:01 登录恢复，基础 prompt 实测 OK；尚未跑真实 builder 任务。"
+    },
+    "agy-hydrogen-high-ro": {
+      "executor": "agy-ro",
+      "model": "gemini-4-hydrogen-high",
+      "effort": "high",
+      "tier": "high",
+      "note": "Antigravity 只读位：--sandbox --mode plan 能读但 headless 无法批准 command，不能跑测试；仅适合纯文档审查。"
     },
     "codex-sol": {
       "executor": "codex",
@@ -405,6 +455,27 @@
       "model": "qwen3.8-flash",
       "tier": "high",
       "note": "Claude Code 只读审计/复核位；dontAsk + 工具白名单。"
+    },
+    "agy-hydrogen-low": {
+      "executor": "agy-build",
+      "model": "gemini-4-hydrogen-high",
+      "effort": "low",
+      "tier": "fast",
+      "note": "Antigravity 低档：2026-12-03 登录恢复，CLI 支持 low|medium|high|xhigh|max；本档尚未单独真实验证。"
+    },
+    "agy-hydrogen-medium": {
+      "executor": "agy-build",
+      "model": "gemini-4-hydrogen-high",
+      "effort": "medium",
+      "tier": "standard",
+      "note": "Antigravity 中档：2026-12-03 登录恢复，CLI 支持 low|medium|high|xhigh|max；本档尚未单独真实验证。"
+    },
+    "agy-hydrogen-xhigh": {
+      "executor": "agy-build",
+      "model": "gemini-4-hydrogen-high",
+      "effort": "xhigh",
+      "tier": "high",
+      "note": "Antigravity 高档：2026-12-03 登录恢复，CLI 支持 low|medium|high|xhigh|max；本档尚未单独真实验证。"
     }
   },
   "profiles": {
@@ -460,6 +531,23 @@
         "mimo-flash"
       ],
       "note": "冒烟专用：最便宜的模型验证派单/台账链路。"
+    },
+    "builder-agy": {
+      "adaptive": true,
+      "strategy": "weighted",
+      "prefer": [
+        "agy-hydrogen-low",
+        "agy-hydrogen-medium",
+        "agy-hydrogen-high",
+        "agy-hydrogen-xhigh"
+      ],
+      "note": "Antigravity 分级 builder 试验池；2026-12-03 登录恢复，尚未跑真实任务，未进默认 builder 池。"
+    },
+    "auditor-agy": {
+      "prefer": [
+        "agy-hydrogen-high-ro"
+      ],
+      "note": "Antigravity 只读位只能读文档，不能运行测试；不进入默认审计池。"
     }
   },
   "roles": {

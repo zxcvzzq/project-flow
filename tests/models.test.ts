@@ -63,6 +63,16 @@ test('parseModelsConfig rejects an invalid tier', () => {
   assert.throws(() => parse(raw), /models\.weak\.tier must be one of high \/ standard \/ fast/);
 });
 
+test('parseModelsConfig preserves readOnly and rejects a non-boolean', () => {
+  const raw = clone();
+  (raw.executors.fake as { readOnly?: boolean }).readOnly = true;
+  assert.equal(parse(raw).executors.fake?.readOnly, true);
+
+  const invalid = clone();
+  (invalid.executors.fake as { readOnly?: unknown }).readOnly = 'yes';
+  assert.throws(() => parse(invalid), /executors\.fake\.readOnly must be a boolean/);
+});
+
 test('parseModelsConfig rejects an invalid promptVia and timeoutMs', () => {
   const raw = clone();
   (raw.executors.stdout as { promptVia?: string }).promptVia = 'file';

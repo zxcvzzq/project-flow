@@ -45,6 +45,8 @@ export interface ExecutorEntry {
   promptVia?: 'stdin' | 'arg';
   /** Capture final stdout as the receipt (CLIs without a receipt-file option). */
   receiptVia?: 'stdout';
+  /** The executor is restricted to read-only work; auditor/reviewer assignments require this. */
+  readOnly?: boolean;
   /** Per-call timeout; defaults to 30 minutes. */
   timeoutMs?: number;
 }
@@ -167,10 +169,15 @@ function parseExecutor(id: string, raw: unknown): ExecutorEntry {
   if (agent !== undefined && !isNonEmptyString(agent)) {
     throw new ModelsConfigError(`executors.${id}.agent must be a non-empty string.`);
   }
+  const readOnly = raw.readOnly;
+  if (readOnly !== undefined && typeof readOnly !== 'boolean') {
+    throw new ModelsConfigError(`executors.${id}.readOnly must be a boolean.`);
+  }
   const executor: ExecutorEntry = { command };
   if (agent !== undefined) executor.agent = agent.trim();
   if (promptVia !== undefined) executor.promptVia = promptVia;
   if (receiptVia !== undefined) executor.receiptVia = receiptVia;
+  if (readOnly !== undefined) executor.readOnly = readOnly;
   if (timeoutMs !== undefined) executor.timeoutMs = timeoutMs;
   return executor;
 }

@@ -365,7 +365,7 @@ export function runTask(options: RunOptions): RunResult {
     const identity = modelIdentity(config, frozenPrimary);
     const executor = config.models[frozenPrimary]!.executor;
     if (role === 'auditor' || role === 'reviewer') {
-      const readOnly = (config.executors[executor] as { readOnly?: boolean } | undefined)?.readOnly;
+      const readOnly = config.executors[executor]?.readOnly;
       if (readOnly !== true) {
         throw new RunInputError(
           `Assignment "${frozenPrimary}" is not read-only for role "${role}".`,
