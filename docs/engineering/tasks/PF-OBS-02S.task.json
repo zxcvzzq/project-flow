@@ -1,0 +1,160 @@
+{
+  "id": "PF-OBS-02S",
+  "title": "PF 观测台 S · scorecard.v1 契约与手算夹具",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-s",
+    "head": "72bf928"
+  },
+  "plan_version": 1,
+  "objective": "冻结 PF 观测台 scorecard.v1 的只读契约与人工可复算样例：定义请求/响应、事实值、模型卡与 lead 卡字段、四类指标的分子/分母/未知/排除语义，并用一份合成事件夹具给出逐项手算结果。只交付契约、夹具和手算证据，不实现 CLI/MCP、不接入宿主、不改变 PF 路由。",
+  "non_goals": [
+    "不实现 flow scorecard、MCP 工具、GenUI 卡片或详情页；这些属于 B1/B2/A4。",
+    "不修改 src/、plugin/、src/cli.ts、任何测试代码或 models.json。",
+    "不改变路由权重、评分公式实现、agent-runs/quota 台账或任何真实运行数据。",
+    "不访问网络、不读取 .env/.local/真实供应商数据；夹具全部合成。"
+  ],
+  "allowed_paths": [
+    "docs/engineering/plans/PF-OBS-02S-scorecard-v1.md",
+    "tests/fixtures/scorecard/**",
+    "docs/engineering/tasks/交付-PF-OBS-02S.md",
+    "docs/engineering/evidence/PF-OBS-02S/**",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "plugin/**",
+    "tests/*.test.ts",
+    "tests/mcp-server.test.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-OBS-01.md",
+      "section": "二、scorecard.v1；四、B1/B2/B3 判据"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02.md",
+      "section": "六、02C 评分公式与上限（仅用于边界区分，本批不实现）"
+    },
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "现有台账字段与可核实事实"
+    },
+    {
+      "path": "src/core/model-routing.ts",
+      "section": "现有评分选择器，确认本批不改变其行为"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-OBS-01A2-2026-12-04.md",
+      "section": "A2 已验收事实与只读边界"
+    }
+  ],
+  "red_lines": [
+    "本批只写契约/夹具/证据，不写实现代码；scorecard.v1 只出描述统计，不给总分、不做综合排名、不改变路由。",
+    "未知不得当 0：缺分母、缺价格、缺 run/回执、覆盖不足必须 state=unknown 且 value=null；空集合只有在完整枚举后才可为 0。",
+    "每个指标必须列 numerator/denominator/nKnown/nEligible/nUnknown/excludedByReason/evidenceIds；N<10 标样本不足，不排名。",
+    "夹具全部合成并脱敏，不复制真实模型名/人员/供应商凭据；不读取或改写真实 agent-runs/quota。",
+    "D1 只含契约/夹具；D2 只含回执/证据/GEN；stage and commit，不 push，不跑正式 gate。"
+  ],
+  "criteria": [
+    {
+      "id": "M1",
+      "statement": "scorecard.v1 契约冻结：请求仅接受授权根/role/时间窗/asOf/游标；响应含 schema/asOf/snapshotId/projects/modelCards/leadBatches/coverage/evidence/diagnostics/nextCursor；事实值统一 {value,state,reason,evidenceIds}；模型卡键为 role×agent×requestedModel×effort，auto 保留且真实模型另列；lead 卡键为 batchId×leadId；明确 30 天窗口、左闭右开、N<10 不排名、无总分。",
+      "evidence": "M1.md"
+    },
+    {
+      "id": "M2",
+      "statement": "合成夹具覆盖：四角色、同模型跨角色/effort、同一任务两次 attempt、quota 换人、缺回执/缺价格、已撤销 finding、跨树同一裁决、币种不同、N=0/1/9/10 边界；输入事件与期望输出均为 JSON，字段含义在 README 说明。",
+      "evidence": "M2.md + tests/fixtures/scorecard/**"
+    },
+    {
+      "id": "M3",
+      "statement": "手算证据逐项可复算：至少给出交付率、一次通过率、返工次数与 P0/P1/P2、超时/quota、lead 估时偏差中位数与绝对偏差、批次返工率、决策延迟；每项列分子/分母/排除原因/未知数，并与夹具期望 JSON 完全一致。",
+      "evidence": "M3.md + expected JSON"
+    },
+    {
+      "id": "M4",
+      "statement": "夹具隔离与可重复：两次读取同一输入得到逐字节相同的期望 JSON；无网络/时钟依赖；合成数据不含真实凭据或人员；docs:check 不因新增文档失败；不触碰真实 agent-runs/quota。",
+      "evidence": "M4.md + logs"
+    },
+    {
+      "id": "M5",
+      "statement": "质量门：npm run typecheck exit 0；npm run check exit 0 且 tests 数 ≥691；npm run docs:check exit 0；D1/D2 全在 allowed；check-return 以本批 setup 为 base exit 0 errors=0；无 forbidden、无 push、未跑正式 gate。",
+      "evidence": "M5.md + logs"
+    }
+  ],
+  "estimate": {
+    "minutes": 40,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "Freeze a read-only contract, author synthetic fixtures and hand calculations, verify docs and full PF checks without implementing code.",
+    "source": "package",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "codebuddy-hy4",
+      "mimo-pro"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "read_only": false,
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-OBS-02S-scorecard-v1.md"
+    ],
+    "note": "新增 scorecard.v1 冻结契约与手算夹具；不改现有设计与工具说明。"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "max_words": 1500
+  },
+  "experience": {
+    "note": "A2 已验收只读入口；B 批必须先冻结口径再实现，避免用实现反推定义。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "kit/06-通用经验；独立复核",
+        "rule": "验证结果要独立复核，不能只信成功输出",
+        "why": "手算夹具必须能被审计独立复算",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}
