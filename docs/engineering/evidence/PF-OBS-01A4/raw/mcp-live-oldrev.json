@@ -1,0 +1,37 @@
+{
+  "method": "flow_document_body with pre-D1 (docId, revision, locator) triple; docId/revision recomputed with the frozen formula over the setup blob",
+  "setupCommit": "a6046f3",
+  "oldRevision": "fd09f700547668f83106684da79a287e724da4afda77cbe5beb2f249b24cc2a5",
+  "oldDocId": "doc-015221fec2",
+  "exit": 0,
+  "response": {
+    "ok": true,
+    "schema": "observatory-detail.v1",
+    "snapshotStale": false,
+    "source": {
+      "kind": "git",
+      "commit": "6c27189b23ea9cc4979287a6f0a4af571376f92a"
+    },
+    "revisionMatch": true,
+    "document": {
+      "docId": "doc-015221fec2",
+      "projectId": "prj-849fc24bf7",
+      "projectName": "project-flow",
+      "category": "architecture",
+      "relPath": "docs/DESIGN.md",
+      "title": null,
+      "taskId": null,
+      "batchId": null,
+      "revision": "fd09f700547668f83106684da79a287e724da4afda77cbe5beb2f249b24cc2a5",
+      "indexedRevision": null,
+      "revisionDrift": false,
+      "locator": "docs/DESIGN.md",
+      "freshness": "unknown",
+      "freshnessReason": "historical version served from git; freshness of the old revision is not re-judged here",
+      "docCommit": null,
+      "docBlob": null,
+      "targetHead": null
+    },
+    "error": null
+  }
+}

@@ -1,0 +1,798 @@
+{
+  "startup": {
+    "label": "startup",
+    "exit": 0,
+    "responses": [
+      {
+        "jsonrpc": "2.0",
+        "id": 0,
+        "result": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {
+            "tools": {}
+          },
+          "serverInfo": {
+            "name": "project-flow",
+            "version": "0.3.0"
+          }
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "tools": [
+            {
+              "name": "flow_version",
+              "description": "返回 project-flow 版本与 build 信息（commit/dirty）。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_doctor",
+              "description": "检查项目配置、启动包版本、工程目录、gate 新鲜度（D7）；只读。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  },
+                  "check_index": {
+                    "type": "string",
+                    "description": "可选 <目录>:<文件>，校验索引漂移"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_auto_status",
+              "description": "查看任务流程状态（config→task→brief→receipt→check-return→gate→evidence→handoff）；只读。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  },
+                  "task": {
+                    "type": "string",
+                    "description": "可选任务包 JSON 路径；缺省最新 *.task.json"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_brief",
+              "description": "按任务包 JSON 生成 Markdown 任务书；默认只输出到结果，不写文件。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "task": {
+                    "type": "string",
+                    "description": "任务包 JSON 路径（顶层扁平模型）"
+                  },
+                  "role_card": {
+                    "type": "string",
+                    "description": "可选角色卡路径；缺省按 role 查找"
+                  }
+                },
+                "required": [
+                  "task"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_check_return",
+              "description": "校验交付记录形式（CR-01—CR-12）；提供 base 时用真实 git diff 对照声明。只读。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "task": {
+                    "type": "string",
+                    "description": "任务包 JSON 路径"
+                  },
+                  "receipt": {
+                    "type": "string",
+                    "description": "交付记录 Markdown 路径"
+                  },
+                  "repo": {
+                    "type": "string",
+                    "description": "file:line 解析根，默认 server cwd"
+                  },
+                  "base": {
+                    "type": "string",
+                    "description": "可选 git 基线，如 HEAD 或 main"
+                  }
+                },
+                "required": [
+                  "task",
+                  "receipt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_score",
+              "description": "按标准与审计清单复算 16 维加权分、封顶、覆盖率；只读。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "evidence": {
+                    "type": "string",
+                    "description": "证据 JSON 路径"
+                  },
+                  "standard": {
+                    "type": "string",
+                    "description": "可选标准 Markdown 路径"
+                  },
+                  "checklist": {
+                    "type": "string",
+                    "description": "可选审计清单 Markdown 路径"
+                  }
+                },
+                "required": [
+                  "evidence"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_audit_check",
+              "description": "校验审计证据 JSON（未知 ID/分数/有分无据/缺失）；strict 时缺失即 exit 1。只读。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  },
+                  "strict": {
+                    "type": "boolean",
+                    "description": "有缺失时返回错误（exit 1）"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_audit_score",
+              "description": "按标准/清单重算审计总分、维度分、覆盖率、封顶；只读。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_audit_status",
+              "description": "看最近审计报告与当前 HEAD 的漂移、上次复核日与建议复核日；只读。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_audit_brief",
+              "description": "生成某维度审计任务书，或只列缺失/未验证条目的补证清单；不写文件。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  },
+                  "dimension": {
+                    "type": "string",
+                    "description": "可选 A—P；缺省配合 missing"
+                  },
+                  "missing": {
+                    "type": "boolean",
+                    "description": "只列缺失/未验证条目"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_log",
+              "description": "读运行台账：最近 N 次、按人/命令/日期过滤，或 --stats 聚合；只读。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "description": "默认 20"
+                  },
+                  "all": {
+                    "type": "boolean",
+                    "description": "不截断（与 limit 二选一）"
+                  },
+                  "since": {
+                    "type": "string",
+                    "description": "YYYY-MM-DD 或 ISO"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "按 actor 过滤"
+                  },
+                  "command": {
+                    "type": "string",
+                    "description": "按命令过滤，如 gate"
+                  },
+                  "stats": {
+                    "type": "boolean",
+                    "description": "输出按命令的成功率/P50/P95"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_evidence_verify",
+              "description": "校验证据索引与文件（缺失/孤儿/sha256），只读；修复请用 flow_evidence_repair。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_handoff",
+              "description": "生成交接事实 Markdown（判断/下一步留空），并读取最近 gate 报告适用性。只读。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  },
+                  "gate_report": {
+                    "type": "string",
+                    "description": "可选 gate 报告路径"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_lesson_suggest",
+              "description": "按角色/路径/标签从经验台账检索候选，给命中原因；include_kit=true 时同时查启动包通用库（等同 CLI --include-kit）；只读。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "description": "角色，如 builder/auditor/reviewer/ops"
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "代码路径，如 src/core/score.ts"
+                  },
+                  "tag": {
+                    "type": "string",
+                    "description": "自由标签/关键词"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20,
+                    "description": "条数，默认 3"
+                  },
+                  "include_kit": {
+                    "type": "boolean",
+                    "description": "true 时加 --include-kit：同时检索 .flow.json 的 kit.path/06-通用经验；默认 false"
+                  },
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_project_status",
+              "description": "PF 观测台：对显式授权根内的 .flow.json 项目返回 project-status.v1 只读信封（schema/asOf/snapshotId/projects/evidence/diagnostics/nextCursor）。与 flow project-status --json 共用同一投影核：同一输入快照两入口深相等（仅墙钟 asOf/observedAt 允许差）。输入只接受 root/limit/cursor；root 只能来自显式授权根（绝不默认 cwd），扫描有界、只读、不写文件、不跟随 symlink、不打开白名单外路径；游标绑定快照，越界/坏参数返回 JSON-RPC error 或 CLI exit 2 错误信封（无栈）。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "root": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "授权根目录（≥1，建议绝对路径）；省略时仅 CLI 的 FLOW_PROJECT_STATUS_ROOTS 环境变量可授权，绝不默认 cwd"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "每页项目数，默认 20"
+                  },
+                  "cursor": {
+                    "type": "string",
+                    "description": "上一页 nextCursor 的不透明游标；快照已变时整体拒绝"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_document_body",
+              "description": "观测台独立详情的懒加载正文入口：只按 flow_project_status 信封已索引的 (docId, revision, locator) 三元组取安全正文（plans/tasks/review/architecture 的 .md/.json；evidence 仅元数据；敏感名拒绝）。root 授权规则与 flow_project_status 完全一致（绝不默认 cwd）；旧 revision 在有界 git 历史内定位，否则明确 revision_unlocatable。返回 observatory-detail.v1 信封（含 snapshotId/snapshotStale/保留键/activeContent 标记，renderHint=inert：主动内容与外链只标记、不改写、不抓取）。只读，不写文件，不跟随 symlink；坏 ID/越界/坏文档局部返回 {ok:false,error}（无栈）。",
+              "annotations": {
+                "readOnlyHint": true
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "root": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "授权根目录（≥1）；省略时用 FLOW_PROJECT_STATUS_ROOTS，绝不默认 cwd"
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "pattern": "^doc-[0-9a-f]{10}$",
+                    "description": "当前（或旧快照）索引中的 docId"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$",
+                    "description": "已索引的正文 sha256；旧版本需与 locator 一起提供"
+                  },
+                  "locator": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "description": "已索引 locator（relPath[#sec=…|:line]）"
+                  },
+                  "snapshot_id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{16}$",
+                    "description": "卡片携带的 snapshotId；与当前不一致时返回 snapshotStale=true"
+                  },
+                  "project_id": {
+                    "type": "string",
+                    "pattern": "^prj-[0-9a-f]{10}$",
+                    "description": "保留键：限定项目"
+                  },
+                  "batch": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "保留键：批次筛选（原样回显，不猜测）"
+                  }
+                },
+                "required": [
+                  "doc_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_evidence_add",
+              "description": "写操作（预览/确认两步）：把文件复制进 docs/engineering/evidence 并登记 sha256。confirm=false 只返回将执行的命令。",
+              "annotations": {
+                "readOnlyHint": false,
+                "destructiveHint": false,
+                "idempotentHint": false
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "description": "源文件绝对路径或相对 dir 的路径"
+                  },
+                  "topic": {
+                    "type": "string",
+                    "description": "证据主题"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "可选 YYYY-MM-DD；缺省本机当天"
+                  },
+                  "command": {
+                    "type": "string",
+                    "description": "可选产生证据的命令"
+                  },
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  },
+                  "force": {
+                    "type": "boolean",
+                    "description": "覆盖同名证据（会先备份旧文件）"
+                  },
+                  "confirm": {
+                    "type": "boolean",
+                    "description": "必须显式 true 才执行；false/省略只预览"
+                  }
+                },
+                "required": [
+                  "from",
+                  "topic",
+                  "confirm"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_lesson_add",
+              "description": "写操作（预览/确认两步）：把交付记录「本次发现」收进经验台账；重复内容 exit 1。confirm=false 只预览。",
+              "annotations": {
+                "readOnlyHint": false,
+                "destructiveHint": false,
+                "idempotentHint": false
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "description": "交付记录 Markdown 路径"
+                  },
+                  "ledger": {
+                    "type": "string",
+                    "description": "可选台账路径；缺省 docs/engineering/ledger/经验台账.md"
+                  },
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  },
+                  "confirm": {
+                    "type": "boolean",
+                    "description": "必须显式 true 才执行；false/省略只预览"
+                  }
+                },
+                "required": [
+                  "from",
+                  "confirm"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_audit_mark",
+              "description": "写操作（预览/确认两步）：写单条审计证据（na/unverified/score 三选一）；N/A 必须有理由。confirm=false 只预览。",
+              "annotations": {
+                "readOnlyHint": false,
+                "destructiveHint": false,
+                "idempotentHint": false
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "条目 ID，如 G1"
+                  },
+                  "na": {
+                    "type": "string",
+                    "description": "不适用理由；与 unverified/score 三选一"
+                  },
+                  "unverified": {
+                    "type": "string",
+                    "description": "未验证原因；与 na/score 三选一"
+                  },
+                  "score": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4,
+                    "description": "0—4；与 na/unverified 三选一"
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "description": "分数对应证据；score>0 必填"
+                  },
+                  "review_by": {
+                    "type": "string",
+                    "description": "N/A/未验证复核日 YYYY-MM-DD"
+                  },
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  },
+                  "confirm": {
+                    "type": "boolean",
+                    "description": "必须显式 true 才执行；false/省略只预览"
+                  }
+                },
+                "required": [
+                  "id",
+                  "confirm"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "flow_evidence_repair",
+              "description": "写操作（预览/确认两步）：evidence verify --fix，丢弃缺失索引项、补登可解析孤儿；不删文件。confirm=false 只预览。",
+              "annotations": {
+                "readOnlyHint": false,
+                "destructiveHint": true,
+                "idempotentHint": false
+              },
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dir": {
+                    "type": "string",
+                    "description": "项目目录，默认 server cwd"
+                  },
+                  "confirm": {
+                    "type": "boolean",
+                    "description": "必须显式 true 才执行；false/省略只预览"
+                  }
+                },
+                "required": [
+                  "confirm"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"schemaVersion\":1,\"name\":\"project-flow\",\"version\":\"0.1.0\"}"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "status": {
+    "exit": 0
+  },
+  "detail": {
+    "at": "subcommand=pre",
+    "toolNames": [
+      "flow_version",
+      "flow_doctor",
+      "flow_auto_status",
+      "flow_brief",
+      "flow_check_return",
+      "flow_score",
+      "flow_audit_check",
+      "flow_audit_score",
+      "flow_audit_status",
+      "flow_audit_brief",
+      "flow_log",
+      "flow_evidence_verify",
+      "flow_handoff",
+      "flow_lesson_suggest",
+      "flow_project_status",
+      "flow_document_body",
+      "flow_evidence_add",
+      "flow_lesson_add",
+      "flow_audit_mark",
+      "flow_evidence_repair"
+    ],
+    "toolCount": 20,
+    "snapshotId": "84a41873d3a281fd",
+    "design": {
+      "docId": "doc-8ba069c621",
+      "locator": "docs/DESIGN.md",
+      "category": "architecture"
+    },
+    "receipt": {
+      "docId": "doc-5ef5c7e457",
+      "locator": "docs/engineering/tasks/交付-PF-OBS-01A3-FIX.md#sec=逐条判据",
+      "freshness": {
+        "value": "expired",
+        "state": "known",
+        "reason": "declared applicability files changed after the verified commit without a newer binding",
+        "evidenceIds": [
+          "ev-prj-849fc24bf7-doc-5ef5c7e457"
+        ]
+      }
+    },
+    "bodies": [
+      {
+        "id": 0,
+        "isError": null,
+        "rpcError": null,
+        "preview": {
+          "raw": ""
+        }
+      },
+      {
+        "id": 4,
+        "isError": null,
+        "rpcError": null,
+        "preview": {
+          "schema": "observatory-detail.v1",
+          "ok": true,
+          "code": null,
+          "message": "",
+          "stale": false
+        }
+      },
+      {
+        "id": 5,
+        "isError": null,
+        "rpcError": null,
+        "preview": {
+          "schema": "observatory-detail.v1",
+          "ok": true,
+          "code": null,
+          "message": "",
+          "stale": false
+        }
+      },
+      {
+        "id": 6,
+        "isError": true,
+        "rpcError": null,
+        "preview": {
+          "schema": null,
+          "ok": false,
+          "code": "not_indexed",
+          "message": "docId 不在当前授权根的 project-status.v1 索引内",
+          "stale": null
+        }
+      },
+      {
+        "id": 7,
+        "isError": true,
+        "rpcError": null,
+        "preview": {
+          "schema": null,
+          "ok": false,
+          "code": "evidence_metadata_only",
+          "message": "evidence 文档仅投影元数据，正文不经详情入口开放",
+          "stale": null
+        }
+      },
+      {
+        "id": 8,
+        "isError": null,
+        "rpcError": {
+          "code": -32602,
+          "message": "参数 doc_id 必须是已索引的 docId（doc-<10hex>），收到 ../../etc/passwd"
+        },
+        "preview": {
+          "raw": ""
+        }
+      }
+    ],
+    "detailHappy": {
+      "schema": "observatory-detail.v1",
+      "ok": true,
+      "snapshotMatch": true,
+      "snapshotStale": false,
+      "retained": {
+        "projectId": "prj-849fc24bf7",
+        "batch": "PF-OBS-01A4",
+        "snapshotIdRequested": "84a41873d3a281fd",
+        "locator": "docs/DESIGN.md"
+      },
+      "document": {
+        "docId": "doc-8ba069c621",
+        "projectId": "prj-849fc24bf7",
+        "projectName": "project-flow",
+        "category": "architecture",
+        "relPath": "docs/DESIGN.md",
+        "title": "project-flow design document",
+        "taskId": null,
+        "batchId": null,
+        "revision": "57fd19304e50e8887bb4057ba972bb377a12814324da04519df894d87d7f1096",
+        "indexedRevision": "57fd19304e50e8887bb4057ba972bb377a12814324da04519df894d87d7f1096",
+        "revisionDrift": false,
+        "locator": "docs/DESIGN.md",
+        "freshness": "unknown",
+        "freshnessReason": "verified_against cannot be resolved to a commit object (object missing locally or not a commit reference)",
+        "docCommit": "262eca82370f017289ebe6dcac62d75607e685e2",
+        "docBlob": "5921a5b97688297f0b2f38fbbd8758df402cca36",
+        "targetHead": "262eca82370f017289ebe6dcac62d75607e685e2"
+      },
+      "source": {
+        "kind": "working-copy",
+        "commit": null
+      },
+      "bodyBytes": 151671,
+      "activeContent": {
+        "htmlActiveElements": false,
+        "externalLinks": 0,
+        "remoteImages": 0,
+        "renderHint": "inert"
+      },
+      "section": null
+    },
+    "detailReceiptSection": {
+      "ok": true,
+      "locator": "docs/engineering/tasks/交付-PF-OBS-01A3-FIX.md#sec=逐条判据",
+      "section": {
+        "title": "逐条判据",
+        "found": true,
+        "firstLines": [
+          "",
+          "| 判据 | 结论 | 证据 |"
+        ]
+      }
+    }
+  }
+}

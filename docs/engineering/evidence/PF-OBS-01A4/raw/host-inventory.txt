@@ -1,0 +1,54 @@
+# DSH NEXT host capability inventory (read of the installed bundle only)
+
+CFBundleShortVersionString=2.0.24-next
+CFBundleIdentifier=ai.deepseek.dsh.desktop.next
+
+asar file entries: 29018
+
+# extension-point-relevant packages present in the frozen host:
+- @deepseek-ai/cordis-plugin-group
+- @deepseek-ai/cordis-plugin-include
+- @deepseek-ai/cordis-plugin-loader
+- @deepseek-ai/cordis-plugin-timer
+- @deepseek-ai/dsh-action-cards
+- @deepseek-ai/dsh-agent-tool-presentation
+- @deepseek-ai/dsh-client-ui-action-cards
+- @deepseek-ai/dsh-client-ui-conversation
+- @deepseek-ai/dsh-client-ui-plugin-manager
+- @deepseek-ai/dsh-client-ui-plugin-market
+- @deepseek-ai/dsh-client-ui-plugin-recommendations
+- @deepseek-ai/dsh-client-ui-settings-plugin-inventory
+- @deepseek-ai/dsh-client-ui-settings-plugins
+- @deepseek-ai/dsh-client-ui-sidebar
+- @deepseek-ai/dsh-client-ui-sidebar-browser
+- @deepseek-ai/dsh-client-ui-sidebar-documentpreview
+- @deepseek-ai/dsh-client-ui-sidebar-files
+- @deepseek-ai/dsh-client-ui-sidebar-right
+- @deepseek-ai/dsh-client-ui-sidebar-terminal
+- @deepseek-ai/dsh-client-ui-skill
+- @deepseek-ai/dsh-client-ui-slots
+- @deepseek-ai/dsh-experimental-badge-skill-bundle
+- @deepseek-ai/dsh-experimental-plugin-market-bundle
+- @deepseek-ai/dsh-host-plugin-inventory
+- @deepseek-ai/dsh-mcp-client
+- @deepseek-ai/dsh-mcp-manager
+- @deepseek-ai/dsh-mcp-resources
+- @deepseek-ai/dsh-plugin-detail
+- @deepseek-ai/dsh-plugin-manager
+- @deepseek-ai/dsh-plugin-market
+- @deepseek-ai/dsh-plugin-market-index
+- @deepseek-ai/dsh-plugin-package-inventory-deepseek
+- @deepseek-ai/dsh-plugin-recommendations
+- @deepseek-ai/dsh-skill
+- @deepseek-ai/dsh-skill-badge
+- @deepseek-ai/dsh-skill-filesystem
+- @deepseek-ai/dsh-skill-office
+- @deepseek-ai/dsh-tool-present
+- @deepseek-ai/dsh-tool-skill
+- @deepseek-ai/dsh-typert-loader
+- @deepseek-ai/dsh-typert-protocol
+- @deepseek-ai/dsh-typert-registry
+
+# conclusion (see M4.md): the GenUI surface usable without host changes = host markdown/tool-row
+# rendering + MCP stdio entry + skill filesystem; a third-party standalone detail PAGE would
+# require installing a bundle (host-side registry change, outside the freeze) — recorded BLOCKED.

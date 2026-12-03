@@ -1,0 +1,15 @@
+# A4V fixture vs live A3 projection — field-level comparison
+
+| check | result |
+|---|---|
+| fixture scenario ids | normal, known-zero, unknown, partial-budget, bad-doc, entry-unavailable |
+| fixture project keys | batches, blockers, budget, currentBatchIds, evidenceIds, latestDecisions, latestReceipts, name, path, projectId, runs, stages, worktrees |
+| live project keys | batches, blockers, budget, currentBatchIds, documents, evidenceIds, latestDecisions, latestReceipts, name, path, projectId, runs, stages, worktrees |
+| fields live-only (A3 additions) | documents |
+| fields fixture-only (regressions) | — (no preview field was dropped) |
+| live documents[] entries | 166 (architecture=2, evidence=4, plans=6, review=39, tasks=115) |
+| live freshness distribution | current=1 expired=53 unknown=112 |
+| A4V a3Placeholder present | yes (historical; replaced by live documents[]) |
+| A4V normal snapshotId | 3d6dd6778a685fe8 |
+| live snapshotId | fbdc235a063d0e68 |
+| sample receipt entry | docs/engineering/tasks/交付-AUDIT-01.md docId=doc-7be2ab954e freshness=unknown locator=docs/engineering/tasks/交付-AUDIT-01.md#sec=逐条判据结论 |
