@@ -66,6 +66,8 @@ import {
   generateReview,
   parseTaskIds,
 } from './commands/review.ts';
+import { ProjectStatusInputError, buildProjectStatusReport } from './commands/project-status.ts';
+import { STATUS_SCAN_CAPS } from './core/project-status.ts';
 import {
   GuardConflictError,
   GuardInputError,
@@ -212,6 +214,8 @@ const HANDOFF_USAGE =
   'Usage: flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]';
 const REVIEW_USAGE =
   'Usage: flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n  Read docs/engineering/tasks/<ID>.task.json and 交付-<ID>.md and aggregate them into a human-readable change-batch review pack; do not invent judgement or write the current time.';
+const PROJECT_STATUS_USAGE =
+  `Usage: flow project-status --root=<dir>[ --root=<dir>...] [--limit=20] [--cursor=<opaque>] [--json]\n  Read-only project observation (project-status.v1): discover .flow.json projects inside explicit authorized roots only; project stages/batches/runs/budget/blockers/latest receipts and verdicts as fact values (known/unknown/partial/conflict; unknown is never 0). Never writes; never follows symlinks or paths outside the roots; reads only .flow.json, task packages, receipts and agent-runs.jsonl.`;
 const GUARD_INSTALL_USAGE =
   'Usage: flow guard install [--force] [--dir=<project-dir>] [--json]';
 const GUARD_STATUS_USAGE =
@@ -259,6 +263,7 @@ Usage:
   flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]
   flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]
   flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]
+  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]
   flow guard install [--force] [--dir=<project-dir>] [--json]
   flow guard status [--dir=<project-dir>] [--json]
   flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]
@@ -381,6 +386,17 @@ Notes:
             Writes stdout by default; --out writes a file (existing file needs --force). --json outputs
             {schemaVersion:1, ok, asOf, tasks[], gate{state,head,ranAt,ok}}; when combined with --out,
             JSON goes to stdout and Markdown to the file. Exit 0 success / 2 input read or --out conflict.
+  project-status  Read-only PF observation envelope (schema=project-status.v1): discover .flow.json projects inside
+            explicit --root authorized roots only (repeatable; also the comma-separated FLOW_PROJECT_STATUS_ROOTS env;
+            never defaults to cwd). Depth/project/entry/doc/file caps bound the scan; hitting a cap marks scan.truncated
+            and reports partial — it never silently shrinks the picture.
+            Reads are an allowlist: .flow.json, docs/engineering/tasks/*.task.json and 交付-*.md, and
+            docs/engineering/evidence/agent-runs.jsonl; symlinks are skipped, never followed; .env*/.local/credential
+            paths are never opened; the git probe is read-only (--no-optional-locks rev-parse); nothing is written.
+            Every derived value is a fact {value,state,reason,evidenceIds}: state=known/unknown/partial/conflict;
+            unknown/conflict carry value=null; only a fully enumerated empty collection is known []; a missing ledger,
+            unparsable receipt or truncated scan is unknown, never 0. Exit 0 (envelope) / 2 (bad --root/--limit/--cursor;
+            a stale cursor bound to another snapshot fails whole, exit 2).
   guard     Manage the local default push guard (pre-push hook): install writes to the hooks directory git actually reads
             (0755, idempotent; a different existing hook needs --force and backs up pre-push.bak first; non-git exits 2),
             status reports installed/outdated/missing/not-git (--json carries schemaVersion=1).
@@ -1629,6 +1645,69 @@ function runReview(argv: string[]): number {
   return 0;
 }
 
+function reportProjectStatusInputError(error: ProjectStatusInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
+  console.error(`project-status: ${error.message}`);
+  if (error.path !== undefined) console.error(`Path: ${error.path}`);
+  console.error(`Fix: ${error.hint}`);
+  return 2;
+}
+
+function runProjectStatus(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      root: { type: 'string', multiple: true },
+      limit: { type: 'string' },
+      cursor: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+  for (const root of values.root ?? []) {
+    if (root === '') fail('--root requires a non-empty directory path.', PROJECT_STATUS_USAGE);
+  }
+  if (values.limit === '') fail('--limit requires a positive integer.', PROJECT_STATUS_USAGE);
+  if (values.cursor === '') fail('--cursor requires the opaque cursor string from a previous run.', PROJECT_STATUS_USAGE);
+  const limit = values.limit === undefined ? STATUS_SCAN_CAPS.defaultProjectLimit : parseCount(values.limit, '--limit', PROJECT_STATUS_USAGE);
+
+  let roots = values.root ?? [];
+  if (roots.length === 0) {
+    const envRoots = (process.env.FLOW_PROJECT_STATUS_ROOTS ?? '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item !== '');
+    if (envRoots.length > 0) roots = envRoots;
+    else fail('Missing --root: project-status only observes explicit authorized roots (or FLOW_PROJECT_STATUS_ROOTS), never the current directory.', PROJECT_STATUS_USAGE);
+  }
+
+  let result: ReturnType<typeof buildProjectStatusReport>;
+  try {
+    result = buildProjectStatusReport({
+      roots,
+      limit,
+      ...(values.cursor !== undefined ? { cursor: values.cursor } : {}),
+      cwd: process.cwd(),
+    });
+  } catch (error) {
+    if (error instanceof ProjectStatusInputError) return reportProjectStatusInputError(error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) {
+      return emitJsonError('internal', message, 2, 'Report this output to the maintainer; project-status reads an allowlist and writes nothing.');
+    }
+    console.error(`project-status: internal error: ${message}`);
+    return 2;
+  }
+
+  if (values.json === true) {
+    process.stdout.write(`${JSON.stringify(result.envelope)}\n`);
+  } else {
+    process.stdout.write(`${result.markdown}\n`);
+  }
+  return 0;
+}
+
 function reportGuardInputError(error: GuardInputError): number {
   if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
   console.error(`guard: ${error.message}`);
@@ -2671,6 +2750,8 @@ function main(): number {
         return runHandoff(rest);
       case 'review':
         return runReview(rest);
+      case 'project-status':
+        return runProjectStatus(rest);
       case 'guard':
         return runGuard(rest);
       case 'push':
@@ -2755,6 +2836,8 @@ function main(): number {
                       ? HANDOFF_USAGE
                       : command === 'review'
                         ? REVIEW_USAGE
+                      : command === 'project-status'
+                        ? PROJECT_STATUS_USAGE
                       : command === 'guard'
                         ? GUARD_USAGE
                       : command === 'push'

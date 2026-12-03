@@ -1,0 +1,15 @@
+{
+  "id": "T-A",
+  "title": "golden task A",
+  "role": "builder",
+  "batch_id": "A",
+  "criteria": [{ "id": "C1" }, { "id": "C2" }],
+  "estimate": {
+    "minutes": 40,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "golden fixture",
+    "agent": "claude",
+    "model": "gold-model"
+  }
+}

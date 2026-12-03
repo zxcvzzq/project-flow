@@ -1,0 +1,7 @@
+{
+  "id": "T-B",
+  "title": "golden task B",
+  "role": "builder",
+  "batch_id": "B",
+  "criteria": [{ "id": "C1" }]
+}
