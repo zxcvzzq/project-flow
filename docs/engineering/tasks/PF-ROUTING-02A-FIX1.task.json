@@ -110,12 +110,12 @@
     "extensionMinutes": 8,
     "confidence": "medium",
     "basis": "Takeover of a dirty tail, reconciliation of two committed rounds, A6 negative-case closure, full checks, commit and receipt.",
-    "primary": "cc-qwen4-max",
+    "primary": "cc-qwen38-flash",
     "agent": "claude",
-    "model": "qwen4-max",
+    "model": "qwen3.8-flash",
     "effort": null,
     "fallback": [
-      "cc-qwen38-flash"
+      "mimo-flash"
     ],
     "calls": null,
     "tokens": null
@@ -185,7 +185,7 @@
   "plan_version": 1,
   "repo": {
     "path": "/Applications/My_everything/dsh/project-flow",
-    "head": "ac8d772"
+    "head": "e644a3b"
   },
   "access": {
     "read_only": false
