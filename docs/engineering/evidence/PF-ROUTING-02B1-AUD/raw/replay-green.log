@@ -1,0 +1,2 @@
+OK: 12/12 scenarios field-by-field; perturbations duplicates/reorder/tieSwap/ackLoss/lateReceipt pass; 8 causal/guard negative cases rejected; invariants I1-I4,I7,I8,I10 hold.
+EXIT=0

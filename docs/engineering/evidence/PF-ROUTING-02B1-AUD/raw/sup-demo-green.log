@@ -1,0 +1,46 @@
+PASS M1 accept-only: queued, 0 launches, 0 notifications, delivered=null
+PASS M2 early exit 0 + own receipt: succeeded, 0 deadline checks, 1 terminal notification; ACK no version bump
+PASS M1 real exit 0 WITHOUT receipt: missing_receipt, needs_assignment, fallback NOT started
+PASS M3 no-progress soft deadline: revoke -> REAL group reap (ESRCH) -> freeze 11 keys -> new worktree -> late quarantine
+PASS M2 progress at soft deadline: exactly ONE extension; hard deadline revokes; handoff+park+recover never reset quota
+PASS M2 restart across soft deadline: reached deadline decided exactly ONCE, no relaunch
+PASS M4 CAS race: loser of accept never launches; exactly one real process
+PASS M4 io_failed on attempt_started: no spawn, pending_recovery, pipeline stopped
+PASS M4 io_failed on terminal tx: no notification, pending_recovery (never reports success)
+INFO file-ledger rows=15
+PASS M4 quota(429) auto-switch keeps extension quota; file ledger rows share terminal txId
+PASS M4 auth signal: stopped_auth immediately, no fallback, infra event recorded
+PASS M4 hard budget exhausted: parks at needs_assignment, no second attempt
+PASS M3 unprovable isolation (reapOverride=failed double): takeover_unsafe park, fallback forbidden, triple false/false/null
+ALL PASS (13 scenarios; sink=RecordingSink TEST DOUBLE)
+PASS M1 accept-only: queued, 0 launches, 0 notifications, delivered=null
+PASS M2 early exit 0 + own receipt: succeeded, 0 deadline checks, 1 terminal notification; ACK no version bump
+PASS M1 real exit 0 WITHOUT receipt: missing_receipt, needs_assignment, fallback NOT started
+PASS M3 no-progress soft deadline: revoke -> REAL group reap (ESRCH) -> freeze 11 keys -> new worktree -> late quarantine
+PASS M2 progress at soft deadline: exactly ONE extension; hard deadline revokes; handoff+park+recover never reset quota
+PASS M2 restart across soft deadline: reached deadline decided exactly ONCE, no relaunch
+PASS M4 CAS race: loser of accept never launches; exactly one real process
+PASS M4 io_failed on attempt_started: no spawn, pending_recovery, pipeline stopped
+PASS M4 io_failed on terminal tx: no notification, pending_recovery (never reports success)
+INFO file-ledger rows=15
+PASS M4 quota(429) auto-switch keeps extension quota; file ledger rows share terminal txId
+PASS M4 auth signal: stopped_auth immediately, no fallback, infra event recorded
+PASS M4 hard budget exhausted: parks at needs_assignment, no second attempt
+PASS M3 unprovable isolation (reapOverride=failed double): takeover_unsafe park, fallback forbidden, triple false/false/null
+ALL PASS (13 scenarios; sink=RecordingSink TEST DOUBLE)
+PASS M1 accept-only: queued, 0 launches, 0 notifications, delivered=null
+PASS M2 early exit 0 + own receipt: succeeded, 0 deadline checks, 1 terminal notification; ACK no version bump
+PASS M1 real exit 0 WITHOUT receipt: missing_receipt, needs_assignment, fallback NOT started
+PASS M3 no-progress soft deadline: revoke -> REAL group reap (ESRCH) -> freeze 11 keys -> new worktree -> late quarantine
+PASS M2 progress at soft deadline: exactly ONE extension; hard deadline revokes; handoff+park+recover never reset quota
+PASS M2 restart across soft deadline: reached deadline decided exactly ONCE, no relaunch
+PASS M4 CAS race: loser of accept never launches; exactly one real process
+PASS M4 io_failed on attempt_started: no spawn, pending_recovery, pipeline stopped
+PASS M4 io_failed on terminal tx: no notification, pending_recovery (never reports success)
+INFO file-ledger rows=15
+PASS M4 quota(429) auto-switch keeps extension quota; file ledger rows share terminal txId
+PASS M4 auth signal: stopped_auth immediately, no fallback, infra event recorded
+PASS M4 hard budget exhausted: parks at needs_assignment, no second attempt
+PASS M3 unprovable isolation (reapOverride=failed double): takeover_unsafe park, fallback forbidden, triple false/false/null
+ALL PASS (13 scenarios; sink=RecordingSink TEST DOUBLE)
+run1 EXIT=0 / run2 EXIT=0 / run3 EXIT=0 (see per-run tails above)
