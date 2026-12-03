@@ -1,0 +1,145 @@
+{
+  "id": "PF-ROUTING-02A-FIX3-AUD",
+  "title": "Independent audit of PF-ROUTING-02A FIX2/FIX3 delivery semantics",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "2d81bb9"
+  },
+  "plan_version": 1,
+  "objective": "Independently verify that PF-ROUTING-02A FIX3 fixes the six model-routing failures without changing assertions or production code, that the combined FIX2+FIX3 delivery satisfies the 02A delivery contract, and that the recorded red-before-green evidence is reproducible. Read-only: the auditor must not modify tracked project files, run gate, commit or push.",
+  "non_goals": [
+    "Do not fix anything, edit tests, change production code or rewrite the receipt.",
+    "Do not run gate, model-feedback, push, real providers or production/cloud resources.",
+    "Do not touch the KIE tree, 8787/8812, databases or models.json."
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX3-AUD.md",
+    "docs/engineering/evidence/PF-ROUTING-02A-FIX3-AUD/**",
+    "docs/engineering/experience/GEN-PF-ROUTING-02A-FIX3-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/PF-ROUTING-02A-FIX2.task.json",
+    "docs/engineering/tasks/PF-ROUTING-02A-FIX3.task.json",
+    "docs/engineering/tasks/PF-ROUTING-02A-FIX3-AUD.task.json",
+    "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX2.md",
+    "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX3.md",
+    "docs/engineering/plans/**",
+    "docs/kit/**",
+    "skills/**",
+    "dsh-plugin/**",
+    "models.json",
+    ".flow.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "/Applications/My_everything/dsh/KIE/**"
+  ],
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/PF-ROUTING-02A-FIX3.task.json",
+      "section": "G1–G4 判据与红线"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX3.md",
+      "section": "验证证据、未验证与自决记录"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02A-FIX2.md",
+      "section": "FIX2 的 legacy/readOnly 语义与 6 个失败"
+    },
+    {
+      "path": "tests/model-routing.test.ts",
+      "section": "FAKE_EXECUTOR 与 6 个原失败用例"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "attemptReceiptText / assertReadOnlyEligible / newContract"
+    },
+    {
+      "path": "docs/engineering/plans/PF-ROUTING-02.md",
+      "section": "02A 交付契约与三批边界"
+    }
+  ],
+  "red_lines": [
+    "Read-only audit: never modify a tracked file, never run git commit/reset/clean/checkout/stash in the audited worktree, never push.",
+    "Verify at a fixed commit; any reproduction at an older commit must use an isolated clone/worktree under /tmp, not the audited tree.",
+    "Do not accept the builder receipt as proof: independently run the commands and record command, exit code and counts.",
+    "The six tests must pass because the fixture is realistic; changing or weakening assertions is a failure.",
+    "Do not run gate, model-feedback, real providers or production resources.",
+    "Report P0/P1/P2/P3 findings; a P0/P1 finding cannot be ACCEPTED.",
+    "Submit the receipt via stdout only; the lead commits it after review. Do not write the receipt into the worktree."
+  ],
+  "criteria": [
+    {
+      "id": "H1",
+      "statement": "Delivery chain is exactly 8261b76 (setup) → e64f42a (D3) → 2d81bb9 (D4); D3 changes only tests/model-routing.test.ts, D4 changes only the FIX3 receipt; no forbidden path, no .env/models.json/PF ledger, no push.",
+      "evidence": "git log/show/status + receipt"
+    },
+    {
+      "id": "H2",
+      "statement": "Independently run `npm run check` at 2d81bb9 (or the audit HEAD with only setup commits after D4): exit 0, 0 failed, 649 passed, typecheck included or separately exit 0.",
+      "evidence": "command output + exit code"
+    },
+    {
+      "id": "H3",
+      "statement": "Reproduce the six red failures at 8261b76 in an isolated /tmp clone or worktree, then show 11/11 green at e64f42a; the red failure names match the six recorded in FIX2/Job output.",
+      "evidence": "red and green logs"
+    },
+    {
+      "id": "H4",
+      "statement": "Diff review confirms no assertion was deleted, skipped or weakened: only the FAKE_EXECUTOR constant and its command gain receipt writing; production src/ is unchanged across 8261b76→2d81bb9.",
+      "evidence": "git diff + code inspection"
+    },
+    {
+      "id": "H5",
+      "statement": "Receipt is valid: six front-matter fields, H1–H5 coverage, red-before-green pair, unverified items, decisions, experience check; check-return --base=<audit setup> exits 0/errors 0 (the CR-12 self-reference warning is the known non-blocking case).",
+      "evidence": "check-return output + receipt"
+    }
+  ],
+  "estimate": {
+    "minutes": 12,
+    "extensionMinutes": 6,
+    "confidence": "medium",
+    "basis": "Inspect two small commits, rerun 649 tests, reproduce six red cases in an isolated clone, and run check-return.",
+    "fallback": [
+      "cc-qwen38-flash-ro"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "experience": {
+    "note": "LESSON-GEN-001 applies: judge from independent reruns, not the builder receipt. LESSON-GEN-013 applies: reproduce red first.",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-001",
+        "hit": "independent evidence",
+        "rule": "Rerun every criterion yourself; builder logs are cross-checks only.",
+        "why": "This batch exists because FIX2 passed its own checks but failed the full suite.",
+        "evidence": "docs/engineering/ledger/经验台账.md LESSON-GEN-001"
+      },
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "guard must be shown to fail first",
+        "rule": "Reproduce the six failures before accepting the green run.",
+        "why": "A fixture that never failed cannot prove the missing-receipt guard exists.",
+        "evidence": "docs/engineering/ledger/经验台账.md LESSON-GEN-013"
+      }
+    ],
+    "rejected": []
+  },
+  "doc_impact": {
+    "note": "Read-only audit; only the audit receipt, evidence and GEN file are produced."
+  }
+}
