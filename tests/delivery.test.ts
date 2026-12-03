@@ -30,6 +30,7 @@ function verify(
   baseSha: string,
   receiptText: string,
   allowedPaths: string[] = ['receipt.md'],
+  forbiddenPaths: string[] = [],
 ) {
   return verifyDeliveryCommit({
     repo: dir,
@@ -38,7 +39,7 @@ function verify(
     receiptAbsolute: join(dir, 'receipt.md'),
     receiptText,
     allowedPaths,
-    forbiddenPaths: [],
+    forbiddenPaths,
   });
 }
 
@@ -88,4 +89,38 @@ test('delivery commit rejects changed paths outside allowed_paths', () => {
   assert.equal(result.ok, false);
   assert.equal(result.failure, 'invalid_commit');
   assert.match(result.message, /extra path outside allowed_paths/);
+});
+
+test('delivery commit accepts non-ASCII receipt paths without git octal quoting', () => {
+  const { dir, base } = repository();
+  const receiptName = '交付-LFN-01.md';
+  const receipt = 'receipt body\n';
+  writeFileSync(join(dir, receiptName), receipt);
+  git(dir, 'add', receiptName);
+  git(dir, 'commit', '--quiet', '-m', 'non-ascii receipt');
+
+  const result = verifyDeliveryCommit({
+    repo: dir,
+    baseSha: base,
+    receiptPath: receiptName,
+    receiptAbsolute: join(dir, receiptName),
+    receiptText: receipt,
+    allowedPaths: [receiptName],
+    forbiddenPaths: [],
+  });
+  assert.equal(result.ok, true, result.message);
+});
+
+test('delivery commit rejects changed paths that are explicitly forbidden', () => {
+  const { dir, base } = repository();
+  const receipt = 'receipt body\n';
+  writeFileSync(join(dir, 'receipt.md'), receipt);
+  writeFileSync(join(dir, 'blocked.txt'), 'forbidden path\n');
+  git(dir, 'add', 'receipt.md', 'blocked.txt');
+  git(dir, 'commit', '--quiet', '-m', 'forbidden path');
+
+  const result = verify(dir, base, receipt, ['receipt.md', 'blocked.txt'], ['blocked.txt']);
+  assert.equal(result.ok, false);
+  assert.equal(result.failure, 'invalid_commit');
+  assert.match(result.message, /forbidden path: blocked\.txt/);
 });

@@ -424,11 +424,17 @@ export function runTask(options: RunOptions): RunResult {
   let successModel: string | undefined;
   let authBlocked = false;
   let delivered = false;
+  let runOk = false;
   let deliveryFailure: DeliveryFailure | undefined;
   let terminalCheckReturn: RunResult['checkReturn'];
 
   for (let index = 0; index < limit; index += 1) {
     const modelId = candidates[index] as string;
+    // Delivery verdicts belong to one attempt (ledger rows too): a sealed crash must not
+    // leak delivered into the next candidate's row, and success must not inherit an old failure.
+    delivered = false;
+    runOk = false;
+    deliveryFailure = undefined;
     let rendered;
     try {
       rendered = renderCommand(config, modelId, prompt, {
@@ -519,7 +525,7 @@ export function runTask(options: RunOptions): RunResult {
           newContract: estimate.source === 'package' || deliveryContractPresent,
         });
         if (!receiptCheck.ok) {
-          if (estimate.source === 'default' && !delivery.requireCommit && !delivery.checkReturn) {
+          if (estimate.source === 'default' && !deliveryContractPresent && !delivery.requireCommit && !delivery.checkReturn) {
             // Legacy packages keep process-only compatibility unless the contract explicitly adds delivery checks.
             delivered = true;
             successModel = modelId;
@@ -572,6 +578,7 @@ export function runTask(options: RunOptions): RunResult {
             deliveryFailure = 'invalid_receipt';
           }
         }
+        if (failure === 'none') delivered = true;
         if (failure === 'none' && delivery.checkReturn) {
           if (baseSha === undefined) {
             failure = 'other';
@@ -579,6 +586,17 @@ export function runTask(options: RunOptions): RunResult {
             signal = 'Could not resolve the check-return base.';
           } else {
             const taskAbsolute = isAbsolute(options.taskPath) ? options.taskPath : resolve(dir, options.taskPath);
+            const command = [
+              process.execPath,
+              'src/cli.ts',
+              'check-return',
+              `--task=${taskAbsolute}`,
+              `--receipt=${receiptAbsolute}`,
+              `--repo=${dir}`,
+              `--base=${baseSha}`,
+              '--json',
+            ];
+            const reportReference = `${receiptPath}#check-return`;
             try {
               const checked = checkReturn({
                 taskPath: taskAbsolute,
@@ -587,11 +605,11 @@ export function runTask(options: RunOptions): RunResult {
                 base: baseSha,
               });
               terminalCheckReturn = {
-                command: [process.execPath, 'src/cli.ts', 'check-return', `--task=${taskAbsolute}`, `--receipt=${receiptAbsolute}`, `--repo=${dir}`, `--base=${baseSha}`, '--json'],
+                command,
                 exitCode: checked.data.ok ? 0 : 1,
                 errors: checked.data.summary.errors,
                 warnings: checked.warnings,
-                reportReference: `${receiptPath}#check-return`,
+                reportReference,
               };
               if (!checked.data.ok) {
                 failure = 'other';
@@ -602,15 +620,58 @@ export function runTask(options: RunOptions): RunResult {
               failure = 'other';
               deliveryFailure = 'infrastructure_failed';
               signal = error instanceof Error ? error.message : 'check-return is unavailable.';
+              terminalCheckReturn = {
+                command,
+                exitCode: 2,
+                errors: 0,
+                warnings: [signal],
+                reportReference,
+              };
             }
           }
         }
         if (failure === 'none') {
           delivered = true;
+          runOk = true;
           successModel = modelId;
         }
       }
+    } else if (estimate.source === 'package' || deliveryContractPresent) {
+      // Delivery contract row 5: the process exited nonzero, so ok stays false, but artifacts this
+      // attempt already produced (file channel) are sealed and delivered is recorded per fact.
+      // The classified process failure/signal and fallback behaviour are left untouched.
+      let sealedText = '';
+      try {
+        sealedText = readFileSync(receiptAbsolute, 'utf8');
+      } catch {
+        sealedText = '';
+      }
+      const sealed = validateAttemptReceipt({
+        repo: dir,
+        receiptAbsolute,
+        taskId,
+        beforeText: beforeReceiptText,
+        text: sealedText,
+        afterLaunchText: sealedText,
+        newContract: true,
+      });
+      if (sealed.ok && validateEscalationTemplate(sealedText).ok) {
+        let commitSealed = true;
+        if (delivery.requireCommit) {
+          commitSealed = baseSha !== undefined && verifyDeliveryCommit({
+            repo: dir,
+            baseSha,
+            receiptPath,
+            receiptAbsolute,
+            receiptText: sealedText,
+            allowedPaths: parsedTaskAllowed,
+            forbiddenPaths: parsedTaskForbidden,
+          }).ok;
+        }
+        if (commitSealed) delivered = true;
+      }
     }
+    if (failure === 'none' && delivered) runOk = true;
     const outcome = { exitCode, failure, signal, durationMs };
     attempts.push({ index: index + 1, model: modelId, executor, ...outcome });
 
@@ -620,7 +681,7 @@ export function runTask(options: RunOptions): RunResult {
       ...entry,
       attempt: index + 1,
       delivered,
-      ok: delivered,
+      ok: runOk,
       ...(deliveryFailure !== undefined ? { deliveryFailure } : {}),
       agent: identity.agent,
       modelName: identity.modelName,
@@ -641,7 +702,7 @@ export function runTask(options: RunOptions): RunResult {
   return {
     ok: options.dryRun
       ? successModel !== undefined
-      : delivered,
+      : runOk,
     delivered,
     ...(deliveryFailure !== undefined ? { deliveryFailure } : {}),
     runId,

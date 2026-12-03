@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,7 +45,7 @@ function writeTask(dir: string, value: Record<string, unknown>): string {
 
 interface FakeModelsOptions {
   /** Per-candidate [stdout, stderr, exit code]; `process.execPath -e` pretends to be the executor. */
-  beads: Array<{ stdout?: string; stderr?: string; code?: number }>;
+  beads: Array<{ stdout?: string; stderr?: string; code?: number; script?: string }>;
   maxAttempts?: number;
   /** Generated profile name; defaults to probe. */
   profile?: string;
@@ -64,10 +64,10 @@ function writeModels(dir: string, options: FakeModelsOptions): string {
   const prefer: string[] = [];
   options.beads.forEach((bead, index) => {
     const id = `bead${index}`;
-    const script = `process.stdout.write(${JSON.stringify(bead.stdout ?? '')});process.stderr.write(${JSON.stringify(
+    const script = bead.script ?? `process.stdout.write(${JSON.stringify(bead.stdout ?? '')});process.stderr.write(${JSON.stringify(
       bead.stderr ?? '',
     )});process.exit(${bead.code ?? 0});`;
-    const extra = options.receipt === true ? ['-o', '{receipt}'] : [];
+    const extra = options.receipt === true ? ['--', '-o', '{receipt}'] : [];
     executors[`fake${index}`] = {
       command: [process.execPath, '-e', script, ...extra],
       ...(options.receiptVia === true ? { receiptVia: 'stdout' } : {}),
@@ -117,6 +117,74 @@ function run(options: Partial<Parameters<typeof runTask>[0]> & { dir: string; mo
   } as Parameters<typeof runTask>[0]);
 }
 
+function contractTask(dir: string, id: string, delivery: Record<string, unknown> = {}): string {
+  return writeTask(dir, {
+    id,
+    title: `Task ${id}`,
+    role: 'builder',
+    objective: 'Verify the delivery contract.',
+    criteria: [{ id: 'A1', statement: 'A1 produces a verified receipt.' }],
+    reviewer: 'lead',
+    allowed_paths: ['tests/**', 'docs/engineering/tasks/**'],
+    forbidden_paths: [],
+    experience: { note: 'project and generic experience search completed.' },
+    doc_impact: { note: 'No documentation changes are required.' },
+    delivery: { requireCommit: false, checkReturn: false, ...delivery },
+  });
+}
+
+function contractReceipt(taskId: string, extra = ''): string {
+  return [
+    '---',
+    `title: ${taskId}`,
+    'doc_type: delivery_receipt',
+    'status: DONE',
+    'owner: builder',
+    'last_verified: 2026-12-03',
+    'verified_against: test-base',
+    '---',
+    '',
+    `# Delivery ${taskId}`,
+    '',
+    'A1 receipt evidence.',
+    '',
+    '## 验证证据',
+    '',
+    '- 先红: exit 1; 后绿: exit 0.',
+    '',
+    '## 变更文件',
+    '',
+    '- `tests/run.test.ts`',
+    '',
+    '## 未验证',
+    '',
+    '无',
+    '',
+    '## 本次发现',
+    '',
+    '无新增',
+    '',
+    '## 经验系统交付检查',
+    '',
+    '无新增经验/知识/规则',
+    '',
+    '## 需要决定',
+    '',
+    '- needs: lead',
+    '- blocking: false',
+    '- question: Is this ready?',
+    '- options: Accept or defer',
+    '- recommendation: Accept',
+    '- consequence: Review can proceed',
+    '',
+    extra,
+  ].join('\n');
+}
+
+function writeReceiptScript(text: string): string {
+  return `const fs=require('node:fs');const path=require('node:path');const target=process.argv[process.argv.length - 1];fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,${JSON.stringify(text)});`;
+}
+
 test('dry run only lists commands: no process, no ledger, exit 0', () => {
   const dir = tempDir();
   const models = writeModels(dir, { beads: [{}, {}], receipt: true });
@@ -132,10 +200,194 @@ test('dry run only lists commands: no process, no ledger, exit 0', () => {
     process.execPath,
     '-e',
     'process.stdout.write("");process.stderr.write("");process.exit(0);',
+    '--',
     '-o',
     join(dir, 'docs/engineering/tasks/交付-P0C-02.md'),
   ]);
   assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false, 'a dry run must not write the ledger');
+});
+
+test('contract receipt from stdout and file channels is delivered only after validation', () => {
+  for (const channel of ['stdout', 'file'] as const) {
+    const dir = tempDir();
+    const taskPath = contractTask(dir, `T-RECEIPT-${channel.toUpperCase()}`);
+    const receipt = contractReceipt(`T-RECEIPT-${channel.toUpperCase()}`);
+    const models = writeModels(dir, {
+      beads: [{
+        ...(channel === 'stdout' ? { stdout: receipt } : { script: writeReceiptScript(receipt) }),
+      }],
+      ...(channel === 'stdout' ? { receiptVia: true } : { receipt: true }),
+    });
+
+    const result = run({ dir, modelsPath: models, taskPath });
+    assert.equal(result.ok, true, `${channel}: ${JSON.stringify(result)}`);
+    assert.equal(result.delivered, true);
+    assert.equal(result.deliveryFailure, undefined);
+    assert.equal(result.attempts[0]?.exitCode, 0);
+    assert.equal(readFileSync(join(dir, result.receiptPath), 'utf8'), receipt);
+  }
+});
+
+test('empty stdout receipt is missing_receipt and CLI exits 1 although the executor exits 0', () => {
+  const dir = tempDir();
+  const id = 'T-EMPTY-RECEIPT';
+  const taskPath = contractTask(dir, id);
+  const models = writeModels(dir, { beads: [{}], receiptVia: true });
+  const result = cli([
+    'run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json',
+  ], dir);
+
+  assert.equal(result.status, 1);
+  const payload = JSON.parse(result.stdout) as RunResult;
+  assert.equal(payload.attempts[0]?.exitCode, 0);
+  assert.equal(payload.deliveryFailure, 'missing_receipt', result.stdout);
+  assert.equal(payload.delivered, false);
+  assert.equal(payload.ok, false);
+  assert.equal(agentRunLines(dir)[0]?.exitCode, 0);
+  assert.equal(agentRunLines(dir)[0]?.failure, 'other');
+  assert.equal(agentRunLines(dir)[0]?.delivered, false);
+  assert.equal(agentRunLines(dir)[0]?.ok, false);
+});
+
+test('unchanged, wrong-task and symlink-escape receipts are rejected', () => {
+  const staleDir = tempDir();
+  const staleId = 'T-STALE-RECEIPT';
+  const staleTask = contractTask(staleDir, staleId);
+  const staleText = contractReceipt(staleId);
+  const stalePath = join(staleDir, 'docs/engineering/tasks', `交付-${staleId}.md`);
+  mkdirSync(join(staleDir, 'docs/engineering/tasks'), { recursive: true });
+  writeFileSync(stalePath, staleText);
+  const staleModels = writeModels(staleDir, { beads: [{}], receipt: true });
+  const stale = run({ dir: staleDir, modelsPath: staleModels, taskPath: staleTask });
+  assert.equal(stale.deliveryFailure, 'invalid_receipt');
+  assert.equal(stale.delivered, false);
+  assert.match(stale.attempts[0]?.signal ?? '', /unchanged/);
+
+  const wrongDir = tempDir();
+  const wrongId = 'T-WRONG-RECEIPT';
+  const wrongTask = contractTask(wrongDir, wrongId);
+  const wrongModels = writeModels(wrongDir, {
+    beads: [{ stdout: contractReceipt('T-ANOTHER-TASK') }],
+    receiptVia: true,
+  });
+  const wrong = run({ dir: wrongDir, modelsPath: wrongModels, taskPath: wrongTask });
+  assert.equal(wrong.deliveryFailure, 'invalid_receipt');
+  assert.equal(wrong.delivered, false);
+  assert.match(wrong.attempts[0]?.signal ?? '', /does not belong/);
+
+  const escapeDir = tempDir();
+  const escapeId = 'T-SYMLINK-RECEIPT';
+  const escapeTask = contractTask(escapeDir, escapeId);
+  const receiptPath = join(escapeDir, 'docs/engineering/tasks', `交付-${escapeId}.md`);
+  mkdirSync(join(escapeDir, 'docs/engineering/tasks'), { recursive: true });
+  const outsidePath = join(escapeDir, '..', `${escapeId}-outside.md`);
+  writeFileSync(outsidePath, 'old');
+  symlinkSync(outsidePath, receiptPath);
+  const escapeModels = writeModels(escapeDir, {
+    beads: [{ script: writeReceiptScript(contractReceipt(escapeId)) }],
+    receipt: true,
+  });
+  const escape = run({ dir: escapeDir, modelsPath: escapeModels, taskPath: escapeTask });
+  assert.equal(escape.deliveryFailure, 'invalid_receipt');
+  assert.equal(escape.delivered, false);
+  assert.match(escape.attempts[0]?.signal ?? '', /symlink escapes/);
+  rmSync(outsidePath, { force: true });
+});
+
+test('dry-run proves it starts no executor and brief agrees with preview contract facts', () => {
+  const dir = tempDir();
+  const marker = join(dir, 'executor-started');
+  const taskPath = writeTask(dir, {
+    id: 'T-BRIEF-PREVIEW',
+    title: 'Shared estimate and delivery facts',
+    role: 'builder',
+    objective: 'Compare the task brief with dispatch preview.',
+    criteria: [{ id: 'A1', statement: 'The contract is rendered consistently.' }],
+    estimate: {
+      minutes: 18,
+      extensionMinutes: 9,
+      confidence: 'medium',
+      basis: 'Focused fake-executor coverage.',
+      primary: 'bead0',
+      agent: 'copilot',
+      model: 'model-0',
+      effort: null,
+      fallback: ['bead1'],
+      calls: 3,
+      tokens: 1200,
+    },
+    delivery: { requireCommit: false, checkReturn: true, base: 'HEAD' },
+    experience: { note: 'cross-entry consistency searched.' },
+    doc_impact: { note: 'No document update is required for this fixture.' },
+  });
+  const baseSha = initializeGit(dir);
+  const models = writeModels(dir, {
+    beads: [
+      { script: `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'started')` },
+      { script: `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'started')` },
+    ],
+  });
+
+  const brief = cli(['brief', `--task=${taskPath}`], dir);
+  assert.equal(brief.status, 0, brief.stderr);
+  const preview = cli([
+    'run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--dry-run', '--json',
+  ], dir);
+  assert.equal(preview.status, 0, preview.stderr);
+  const payload = JSON.parse(preview.stdout) as RunResult;
+
+  assert.deepEqual(payload.estimate, {
+    minutes: 18,
+    extensionMinutes: 9,
+    confidence: 'medium',
+    basis: 'Focused fake-executor coverage.',
+    source: 'package',
+    primary: 'bead0',
+    agent: 'copilot',
+    model: 'model-0',
+    effort: null,
+    fallback: ['bead1'],
+    calls: 3,
+    tokens: 1200,
+  });
+  assert.deepEqual(payload.delivery, { requireCommit: false, checkReturn: true, base: 'HEAD' });
+  assert.equal(payload.baseSha, baseSha);
+  assert.equal(payload.frozenPrimary, 'bead0');
+  assert.deepEqual(payload.frozenFallback, ['bead1']);
+  assert.match(brief.stdout, /- Effective minutes: 18/);
+  assert.match(brief.stdout, /- Extension minutes: 9/);
+  assert.match(brief.stdout, /- Primary: bead0/);
+  assert.match(brief.stdout, /- Fallback identities: bead1/);
+  assert.match(brief.stdout, /- requireCommit: false/);
+  assert.match(brief.stdout, /- checkReturn: true/);
+  assert.equal(existsSync(marker), false);
+  assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false);
+  assert.equal(existsSync(join(dir, AGENT_RUN_LOG_RELATIVE)), false);
+});
+
+test('a nonzero local child with partial receipt keeps its exit code separate from CLI status', () => {
+  const dir = tempDir();
+  const id = 'T-PARTIAL-RECEIPT';
+  const taskPath = contractTask(dir, id);
+  const models = writeModels(dir, {
+    beads: [{
+      script: `${writeReceiptScript('partial artifact')}process.exit(7);`,
+    }],
+    receipt: true,
+  });
+  const result = cli([
+    'run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json',
+  ], dir);
+
+  assert.equal(result.status, 1, 'the CLI uses its own failure exit code');
+  const payload = JSON.parse(result.stdout) as RunResult;
+  assert.equal(payload.attempts[0]?.exitCode, 7, 'the child process exit code is retained');
+  assert.equal(payload.delivered, false);
+  assert.equal(payload.ok, false);
+  assert.equal(agentRunLines(dir)[0]?.exitCode, 7);
+  assert.equal(agentRunLines(dir)[0]?.failure, 'other');
+  assert.equal(agentRunLines(dir)[0]?.delivered, false);
+  assert.equal(readFileSync(join(dir, payload.receiptPath), 'utf8'), 'partial artifact');
 });
 
 test('checkReturn-only resolves delivery.base in preview and run; explicit false flags still require decisions', () => {
@@ -187,8 +439,13 @@ test('checkReturn-only resolves delivery.base in preview and run; explicit false
   const result = run({ dir, modelsPath: models, taskPath });
   assert.equal(result.baseSha, baseSha);
   assert.equal(result.deliveryFailure, 'verification_failed');
+  assert.equal(result.delivered, true);
+  assert.equal(result.ok, false);
   assert.equal(result.checkReturn?.exitCode, 1);
   assert.equal(result.checkReturn?.errors > 0, true);
+  assert.equal(agentRunLines(dir)[0]?.delivered, true);
+  assert.equal(agentRunLines(dir)[0]?.ok, false);
+  assert.equal(agentRunLines(dir)[0]?.deliveryFailure, 'verification_failed');
 
   const noFlagsTask = writeTask(dir, {
     id: 'T-EMPTY-DELIVERY',
@@ -198,11 +455,240 @@ test('checkReturn-only resolves delivery.base in preview and run; explicit false
     criteria: [{ id: 'K1', statement: 'Check the receipt.' }],
     delivery: {},
   });
-  const noDecisionReceipt = receipt.replace(/## 需要决定[\s\S]*$/, '');
+  const noDecisionReceipt = receipt.replaceAll('T-CHECK-RETURN-ONLY', 'T-EMPTY-DELIVERY').replace(/## 需要决定[\s\S]*$/, '');
   const noDecisionModels = writeModels(dir, { beads: [{ stdout: noDecisionReceipt }], receiptVia: true });
   const noDecision = run({ dir, modelsPath: noDecisionModels, taskPath: noFlagsTask });
   assert.equal(noDecision.deliveryFailure, 'invalid_receipt');
   assert.match(noDecision.attempts[0]?.signal ?? '', /需要决定/);
+});
+
+test('check-return warnings pass, content errors fail, and checker infrastructure failures stay distinct', () => {
+  const warningDir = tempDir();
+  const warningTask = contractTask(warningDir, 'T-CHECK-WARNINGS', { checkReturn: true, base: 'HEAD' });
+  const warningModels = writeModels(warningDir, {
+    beads: [{ stdout: contractReceipt('T-CHECK-WARNINGS') }],
+    receiptVia: true,
+  });
+  initializeGit(warningDir);
+  const warningResult = run({ dir: warningDir, modelsPath: warningModels, taskPath: warningTask });
+  assert.equal(warningResult.deliveryFailure, undefined);
+  assert.equal(warningResult.delivered, true);
+  assert.equal(warningResult.ok, true);
+  assert.equal(warningResult.checkReturn?.exitCode, 0);
+  assert.equal(warningResult.checkReturn?.errors, 0);
+  assert.ok((warningResult.checkReturn?.warnings.length ?? 0) > 0);
+
+  const infraDir = tempDir();
+  const infraTask = contractTask(infraDir, 'T-CHECK-INFRA', { checkReturn: true, base: 'HEAD' });
+  const infraModels = writeModels(infraDir, {
+    beads: [{
+      script: `${writeReceiptScript(contractReceipt('T-CHECK-INFRA'))}require('node:fs').unlinkSync(${JSON.stringify(infraTask)});`,
+    }],
+    receipt: true,
+  });
+  initializeGit(infraDir);
+  const infraResult = run({ dir: infraDir, modelsPath: infraModels, taskPath: infraTask });
+  assert.equal(infraResult.deliveryFailure, 'infrastructure_failed');
+  assert.equal(infraResult.delivered, true);
+  assert.equal(infraResult.ok, false);
+  assert.equal(infraResult.checkReturn?.exitCode, 2);
+  assert.equal(infraResult.checkReturn?.errors, 0);
+  assert.match(infraResult.checkReturn?.warnings[0] ?? '', /not found/);
+});
+
+test('legacy receipt and v1 quota/agent-run ledger rows remain readable', () => {
+  const dir = tempDir();
+  const evidenceDir = join(dir, 'docs/engineering/evidence');
+  mkdirSync(evidenceDir, { recursive: true });
+  const oldQuota = {
+    schemaVersion: 1,
+    at: '2026-12-01T10:00:00.000Z',
+    runId: 'legacy-quota',
+    taskId: 'P0C-02',
+    role: 'builder',
+    profile: 'probe',
+    model: 'bead0',
+    executor: 'fake0',
+    exitCode: 0,
+    failure: 'none',
+    signal: '',
+    durationMs: 1,
+    receiptPath: 'docs/engineering/tasks/交付-P0C-02.md',
+  };
+  writeFileSync(join(dir, QUOTA_LOG_RELATIVE), `${JSON.stringify(oldQuota)}\n`);
+  const oldAgentRun = {
+    schemaVersion: 1,
+    at: '2026-12-01T10:00:00.000Z',
+    runId: 'legacy-agent',
+    taskId: 'P0C-02',
+    role: 'builder',
+    profile: 'probe',
+    model: 'bead0',
+    executor: 'fake0',
+    attempt: 1,
+    exitCode: 0,
+    failure: 'none',
+    signal: '',
+    durationMs: 1,
+    receiptPath: 'docs/engineering/tasks/交付-P0C-02.md',
+  };
+  writeFileSync(join(dir, AGENT_RUN_LOG_RELATIVE), `${JSON.stringify(oldAgentRun)}\n`);
+  const oldReceipt = [
+    '---',
+    'title: Old receipt',
+    'doc_type: delivery_receipt',
+    '---',
+    '',
+    'Existing legacy receipt body.',
+    '',
+  ].join('\n');
+  const models = writeModels(dir, { beads: [{ stdout: oldReceipt }], receiptVia: true });
+
+  const result = run({ dir, modelsPath: models });
+  assert.equal(result.ok, true);
+  assert.equal(result.delivered, true);
+  assert.equal(readFileSync(join(dir, result.receiptPath), 'utf8'), oldReceipt);
+  assert.deepEqual(ledgerLines(dir)[0], oldQuota);
+
+  const parsedRuns = cli(['runs', `--dir=${dir}`, '--task=P0C-02', '--json'], dir);
+  assert.equal(parsedRuns.status, 0, parsedRuns.stderr);
+  const records = (JSON.parse(parsedRuns.stdout) as { records: Array<Record<string, unknown>> }).records;
+  const legacyRecord = records.find((record) => record.runId === 'legacy-agent');
+  assert.ok(legacyRecord);
+  assert.equal('delivered' in legacyRecord, false);
+  assert.equal('ok' in legacyRecord, false);
+});
+
+function receiptRelativeFor(id: string): string {
+  return `docs/engineering/tasks/交付-${id}.md`;
+}
+
+function gitCommitScript(paths: string[]): string {
+  const add = `cp.execFileSync('git',['add','--',${paths.map((path) => JSON.stringify(path)).join(',')}]);`;
+  return `const cp=require('node:child_process');${add}cp.execFileSync('git',['commit','--quiet','-m','deliver']);`;
+}
+
+test('requireCommit end-to-end: committed receipt delivers; missing commit and blob mismatch do not', () => {
+  const okDir = tempDir();
+  const okId = 'T-COMMIT-OK';
+  const okTask = contractTask(okDir, okId, { requireCommit: true });
+  const okBase = initializeGit(okDir);
+  const okScript = `${writeReceiptScript(contractReceipt(okId))}${gitCommitScript([receiptRelativeFor(okId)])}`;
+  const okModels = writeModels(okDir, { beads: [{ script: okScript }], receipt: true });
+  const okResult = run({ dir: okDir, modelsPath: okModels, taskPath: okTask });
+  assert.equal(okResult.baseSha, okBase);
+  assert.equal(okResult.deliveryFailure, undefined, okResult.attempts[0]?.signal);
+  assert.equal(okResult.delivered, true);
+  assert.equal(okResult.ok, true);
+
+  const missId = 'T-COMMIT-MISSING';
+  const missTask = contractTask(okDir, missId, { requireCommit: true });
+  const missModels = writeModels(okDir, {
+    beads: [{ script: writeReceiptScript(contractReceipt(missId)) }],
+    receipt: true,
+  });
+  const missCli = cli([
+    'run', `--task=${missTask}`, '--profile=probe', `--models=${missModels}`, `--dir=${okDir}`, '--json',
+  ], okDir);
+  assert.equal(missCli.status, 1);
+  const miss = JSON.parse(missCli.stdout) as RunResult;
+  assert.equal(miss.deliveryFailure, 'missing_commit', missCli.stdout);
+  assert.equal(miss.delivered, false);
+  assert.equal(miss.ok, false);
+  const missRows = agentRunLines(okDir);
+  assert.equal(missRows[missRows.length - 1]?.exitCode, 0);
+  assert.equal(missRows[missRows.length - 1]?.failure, 'other');
+  assert.equal(missRows[missRows.length - 1]?.delivered, false);
+
+  const blobId = 'T-COMMIT-BLOB';
+  const blobTask = contractTask(okDir, blobId, { requireCommit: true });
+  const blobScript = [
+    writeReceiptScript(contractReceipt(blobId)),
+    gitCommitScript([receiptRelativeFor(blobId)]),
+    `require('node:fs').appendFileSync(${JSON.stringify(join(okDir, receiptRelativeFor(blobId)))},'\\n');`,
+  ].join('');
+  const blobModels = writeModels(okDir, { beads: [{ script: blobScript }], receipt: true });
+  const blob = run({ dir: okDir, modelsPath: blobModels, taskPath: blobTask });
+  assert.equal(blob.deliveryFailure, 'invalid_commit');
+  assert.equal(blob.delivered, false);
+  assert.match(blob.attempts[0]?.signal ?? '', /differs from the verified receipt/);
+
+  const extraId = 'T-COMMIT-EXTRA';
+  const extraTask = contractTask(okDir, extraId, { requireCommit: true });
+  const extraScript = [
+    `require('node:fs').writeFileSync('notes.txt','outside\\n');`,
+    writeReceiptScript(contractReceipt(extraId)),
+    gitCommitScript(['notes.txt', receiptRelativeFor(extraId)]),
+  ].join('');
+  const extraModels = writeModels(okDir, { beads: [{ script: extraScript }], receipt: true });
+  const extra = run({ dir: okDir, modelsPath: extraModels, taskPath: extraTask });
+  assert.equal(extra.deliveryFailure, 'invalid_commit');
+  assert.equal(extra.delivered, false);
+  assert.match(extra.attempts[0]?.signal ?? '', /extra path outside allowed_paths: notes\.txt/);
+});
+
+test('nonzero exit with a sealed valid receipt records delivered per fact but never ok', () => {
+  const dir = tempDir();
+  const id = 'T-CRASH-SEALED';
+  const taskPath = contractTask(dir, id);
+  const models = writeModels(dir, {
+    beads: [{ script: `${writeReceiptScript(contractReceipt(id))}process.exit(9);` }],
+    receipt: true,
+  });
+  const result = cli([
+    'run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json',
+  ], dir);
+  assert.equal(result.status, 1);
+  const payload = JSON.parse(result.stdout) as RunResult;
+  assert.equal(payload.attempts[0]?.exitCode, 9);
+  assert.equal(payload.delivered, true, 'the attempt-owned valid receipt on disk is sealed, not discarded');
+  assert.equal(payload.ok, false);
+  assert.equal(payload.deliveryFailure, undefined);
+  assert.equal(agentRunLines(dir)[0]?.delivered, true);
+  assert.equal(agentRunLines(dir)[0]?.ok, false);
+  assert.equal(agentRunLines(dir)[0]?.failure, 'other');
+  assert.equal(agentRunLines(dir)[0]?.exitCode, 9);
+});
+
+test('nonzero exit with requireCommit and an uncommitted receipt records delivered=false', () => {
+  const dir = tempDir();
+  const id = 'T-CRASH-NOCOMMIT';
+  const taskPath = contractTask(dir, id, { requireCommit: true });
+  initializeGit(dir);
+  const models = writeModels(dir, {
+    beads: [{ script: `${writeReceiptScript(contractReceipt(id))}process.exit(9);` }],
+    receipt: true,
+  });
+  const result = run({ dir, modelsPath: models, taskPath });
+  assert.equal(result.attempts[0]?.exitCode, 9);
+  assert.equal(result.delivered, false);
+  assert.equal(result.ok, false);
+  assert.equal(result.deliveryFailure, undefined, 'the process failure is the record, not a delivery classification');
+});
+
+test('a quota attempt that sealed a receipt does not leak delivered into the fallback attempt', () => {
+  const dir = tempDir();
+  const id = 'T-QUOTA-SEALED';
+  const taskPath = contractTask(dir, id);
+  const models = writeModels(dir, {
+    beads: [
+      { script: `${writeReceiptScript(contractReceipt(id))}process.stderr.write('429 Too Many Requests\\n');process.exit(1);` },
+      { script: `${writeReceiptScript(contractReceipt(id))}process.exit(0);` },
+    ],
+    receipt: true,
+  });
+  const result = run({ dir, modelsPath: models, taskPath });
+  assert.equal(result.attempts.length, 2);
+  assert.equal(result.attempts[0]?.failure, 'quota');
+  assert.equal(result.attempts[1]?.failure, 'other');
+  assert.match(result.attempts[1]?.signal ?? '', /unchanged/);
+  assert.equal(result.delivered, false, 'the final verdict follows the last attempt, not the sealed one');
+  assert.equal(result.ok, false);
+  const rows = agentRunLines(dir);
+  assert.equal(rows[0]?.delivered, true);
+  assert.equal(rows[0]?.ok, false);
+  assert.equal(rows[1]?.delivered, false);
+  assert.equal(rows[1]?.ok, false);
 });
 
 test('quota failure falls back to the next candidate and writes two ledger rows on success', () => {

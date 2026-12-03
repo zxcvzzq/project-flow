@@ -64,6 +64,15 @@ Task packages may declare `estimate` (minutes/basis/confidence/fallback identiti
 candidate chain and resolved base; a real run reports `delivered` separately from process `ok`.
 Exit 0 is not delivery success without an attempt-owned valid receipt; new delivery contracts also
 require commit/check-return evidence as configured. Legacy packages remain readable.
+Delivery states (02A contract): exit 0 with a valid receipt, a required commit containing the exact
+receipt and passing check-return → `delivered=true`/`ok=true`; missing/empty/stale/wrong-task/
+symlink-escape receipts → `false`/`false` (`missing_receipt`/`invalid_receipt`); a required commit
+that is absent or whose receipt blob differs → `false`/`false` (`missing_commit`/`invalid_commit`);
+valid artifacts but failing check-return → `true`/`false` (`verification_failed`, an unavailable
+checker is `infrastructure_failed`); a failed attempt seals the artifacts it already produced and
+records `delivered` per fact while `ok` stays false. Each non-dry-run attempt writes its own
+`delivered`/`ok` projection to `agent-runs.jsonl` with the real process exit code; the CLI exits
+nonzero unless `ok`.
 
 # Read-only query of the dispatch ledger: who executed, who reviewed, whether it was the same model
 # (default reverse chronological, 20; filter with --task/--role)

@@ -161,9 +161,10 @@ export function verifyDeliveryCommit(args: {
       return { ok: false, failure: 'invalid_commit', message: 'Delivery base is not an ancestor of HEAD.' };
     }
   }
-  const changed = gitText(args.repo, ['diff', '--name-only', args.baseSha, head]);
+  // -z keeps non-ASCII paths (交付-*.md) raw; without it git octal-quotes them and allowed_paths never matches.
+  const changed = gitText(args.repo, ['diff', '--name-only', '-z', args.baseSha, head]);
   if (changed === undefined) return { ok: false, failure: 'invalid_commit', message: 'Cannot inspect commit changes.' };
-  const paths = changed.split('\n').map((value) => value.trim()).filter(Boolean);
+  const paths = changed.split('\0').map((value) => value.trim()).filter(Boolean);
   if (paths.length === 0) return { ok: false, failure: 'missing_commit', message: 'No changed paths in the new commit range.' };
   for (const path of paths) {
     const allowed = args.allowedPaths.some((allowedPath) => pathMatches(path, allowedPath));
