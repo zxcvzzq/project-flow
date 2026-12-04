@@ -1,0 +1,125 @@
+{
+  "id": "PF-EFF-04-FIX",
+  "title": "PF-EFF-04 F1 fix: fail closed when the git probe fails",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-04-fix",
+    "head": "d7777d8"
+  },
+  "objective": "Fix PF-EFF-04 audit finding F1: a git probe failure must not be treated as a non-git directory that silently writes runner ledgers back into the delivery worktree. Distinguish the legitimate not-a-repository case from timeout, missing git, permission, corrupt repository and other probe failures; fail closed with a clear error on the latter. Keep genuine non-git scratch directories on the legacy in-worktree path.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-04-AUD.md",
+      "section": "F1 and C1 evidence"
+    },
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "gitProjectRoot and runnerLedgerPaths"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "AgentRunsInputError handling"
+    },
+    {
+      "path": "tests/agent-runs.test.ts"
+    },
+    {
+      "path": "tests/run.test.ts"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/agent-runs.ts",
+    "src/commands/run.ts",
+    "tests/agent-runs.test.ts",
+    "tests/run.test.ts",
+    "docs/engineering/evidence/PF-EFF-04-FIX/**",
+    "docs/engineering/tasks/交付-PF-EFF-04-FIX.md",
+    "docs/engineering/experience/GEN-PF-EFF-04-FIX.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "KIE_Overall_Plan_V1.1/**",
+    "models*.json",
+    ".flow.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "A git probe that cannot establish repository identity (timeout, missing git, permission error, corrupt repository, unexpected exit) must raise AgentRunsInputError and make the command fail closed with exit 2; it must not write or read the in-worktree ledger. Add a regression with a fake git shim that exits non-zero with a non-not-a-repository error.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "A genuine non-git scratch directory still uses the legacy in-worktree ledger path, and a normal git worktree still uses the external per-project ledger. Both paths retain existing behavior.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "No silent fallback remains: the reader/writer surfaces the probe failure with the project path and the underlying error, and check-return no longer reports in-worktree ledger pollution for a git project whose probe fails.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "typecheck 0; targeted agent-runs/run tests green; full npm run check green and not below the current baseline 944/944; no forbidden change; no push and no gate.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX/C4.md"
+    }
+  ],
+  "non_goals": [
+    "Do not change the external ledger layout or the merge/read semantics beyond the probe classification.",
+    "Do not modify the audit evidence, task package, or product behavior for normal git/non-git paths."
+  ],
+  "red_lines": [
+    "Do not accept an in-worktree ledger for a git project. Do not swallow probe failures into the non-git branch."
+  ],
+  "self_check": [
+    "Receipt links raw red/green results per criterion and names unverified items.",
+    "Record experience candidates as adopted/rejected/added with the delivery."
+  ],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "estimate": {
+    "minutes": 30,
+    "extensionMinutes": 15,
+    "confidence": "high",
+    "basis": "Small localized fix in gitProjectRoot/runnerLedgerPaths plus two regression tests; qwen3.8-flash is sufficient, qwen4-max re-audit after delivery.",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ]
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "experience": {
+    "candidates": [],
+    "rejected": [],
+    "added": [],
+    "note": "No prior lesson specifically covers distinguishing a non-git directory from a failed git probe; the delivery records the new lesson."
+  },
+  "doc_impact": {
+    "note": "No documentation update; code and tests only."
+  }
+}
