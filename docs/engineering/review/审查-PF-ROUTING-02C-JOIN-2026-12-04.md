@@ -6,7 +6,7 @@ owner: lead
 last_verified: 2026-12-04
 verified_against: 411b321e8ef98cbb171fce8c476c42fe76d44572
 risk: L2
-audit_receipt_commit: e72aff13b9b4954a34f3bed33b5f4873b2b423b4
+audit_receipt_commit: 0fa313c2d476750dbb653ec58aa77cab7208955d
 audit_against: 35031abc13a657d9032c050fb84aecb983c5808b
 ---
 
@@ -20,7 +20,8 @@ ACCEPTED。02C-JOIN 交付后审计提出的两项 P2（悬空 attempt 静默计
 
 - 交付：D1 `598d559`，D2 `411b321e8ef98cbb171fce8c476c42fe76d44572`，setup `08fbaaa`。
 - 审计：setup `35031abc13a657d9032c050fb84aecb983c5808b`，任务包 PF-ROUTING-02C-JOIN-FIX-AUD，审计回执 docs/engineering/tasks/交付-PF-ROUTING-02C-JOIN-FIX-AUD.md，结论 ACCEPTED，runId 见审计回执。
-- 合并：交付 merge `b9e0398`，审计 merge `8b8c5d6`。
+- 合并：交付 merge `b9e0398`，审计 merge `8b8c5d6` → `79b51b8` → `56e1c56`。
+- 审计进程收尾时与 lead 封包提交发生竞态，flow 报过一次 `invalid_commit`（提交的回执 blob 与验证时的回执不同）；审计师随后以 amend/新提交补齐错字，最终回执提交 `0fa313c` 已独立复跑 check-return（base `35031ab`，errors=0，唯一 warning 为回执自指 quirk）。该机械故障不改变 AUDITED/ACCEPTED 结论。
 
 ## 判据
 
