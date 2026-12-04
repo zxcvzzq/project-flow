@@ -1,0 +1,143 @@
+{
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "plan_version": 1,
+  "depends_on_steps": [],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 25,
+    "confidence": "medium",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ],
+    "basis": "PF-EFF first wave from the approved pilot; one builder and one independent audit; estimate covers implementation, tests and evidence."
+  },
+  "id": "PF-EFF-04",
+  "title": "PF-EFF-04 isolate runner ledgers from the delivery worktree",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-04",
+    "head": "cda7672"
+  },
+  "objective": "Stop flow run from dirtying the delivery worktree with agent-runs.jsonl and quota.jsonl. Write both ledgers to a deterministic per-project location outside the worktree, keep old in-repo records readable, append safely across concurrent worktrees, and prove check-return no longer reports these two paths as undeclared changes.",
+  "required_reading": [
+    {
+      "path": "src/commands/run.ts",
+      "section": "QUOTA_LOG_RELATIVE, appendAgentRun, appendQuota"
+    },
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "AGENT_RUN_LOG_RELATIVE and read path"
+    },
+    {
+      "path": "src/core/project-status.ts",
+      "section": "ledger readers"
+    },
+    {
+      "path": "src/core/scorecard-model.ts",
+      "section": "ledger readers"
+    },
+    {
+      "path": "tests/agent-runs.test.ts",
+      "section": "existing ledger tests"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+      "section": "PF-EFF-04 package"
+    }
+  ],
+  "allowed_paths": [
+    "src/commands/run.ts",
+    "src/core/agent-runs.ts",
+    "src/core/run-log.ts",
+    "src/commands/run-log.ts",
+    "tests/agent-runs.test.ts",
+    "tests/run.test.ts",
+    "tests/run-log.test.ts",
+    "docs/engineering/evidence/PF-EFF-04/**",
+    "docs/engineering/tasks/交付-PF-EFF-04.md",
+    "docs/engineering/experience/GEN-PF-EFF-04.md"
+  ],
+  "forbidden_paths": [
+    "src/commands/dispatch.ts",
+    "src/commands/check-return.ts",
+    "src/cli.ts",
+    "src/core/receipt.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/tasks/PF-EFF-04.task.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "flow run writes agent-runs.jsonl and quota.jsonl outside the delivery worktree at a deterministic per-project path; a fresh run leaves git status clean of both files.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Existing readers (project-status, scorecard-model, model-routing, model-feedback) still see both old in-repo records and new external records; no data loss and no silent split-brain.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Concurrent appends from two worktrees do not lose or duplicate rows; the writer is atomic or locked and the test proves both rows survive.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "The R4/R5A failure mode is reproduced as a regression: check-return no longer reports docs/engineering/evidence/agent-runs.jsonl or quota.jsonl as undeclared changes. Quality gate: typecheck 0 and full npm run check >= 933/933.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No receipt format change (PF-EFF-05).",
+    "No change to run/dispatch/check-return integration beyond the ledger path.",
+    "No deletion of historical in-repo ledgers."
+  ],
+  "red_lines": [
+    "Do not hide the problem by adding the ledgers to .gitignore only; old records must remain readable. Do not silently drop rows on path resolution failure."
+  ],
+  "self_check": [
+    "Show a clean worktree after a run.",
+    "Show an old record and a new record both read by the scorecard."
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-EFFICIENCY-PILOT.md"
+    ],
+    "note": "Record the external ledger location and compatibility rule."
+  },
+  "experience": {
+    "note": "R4/R5A both failed on ledger pollution; this package removes the shared cause.",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  }
+}
