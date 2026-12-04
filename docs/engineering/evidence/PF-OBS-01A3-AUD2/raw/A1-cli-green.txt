@@ -1,0 +1,12 @@
+# cross-order brute force: n=0 shaOld=0a6e28e1 shaNew=f581d488 (shaNew > shaOld, dateNew > dateOld)
+CHECK A1.cli.one-project-two-worktrees: PASS (projects=1 wt=2)
+CHECK A1.cli.latest-picks-newer-date-not-smaller-sha: PASS (status=known/DONE sha=f581d488 expected=f581d488)
+CHECK A1.cli.lastVerified-bound-to-winner: PASS (2026-12-02)
+CHECK A1.cli.both-versions-projected: PASS (versions=2)
+CHECK A1.cli.tie-diagnostic-named: PASS (count=2)
+CHECK A1.cli.tie-no-version-bound: PASS (sha=null state=conflict)
+CHECK A1.cli.undated-diagnostic-named: PASS (count=2)
+CHECK A1.cli.undated-no-version-bound: PASS (sha=null state=unknown)
+CHECK A1.cli.filename-date-used-for-tie: PASS (latest receipt for task FNDTIE-2026-12-01 is undecidable by provable date (2 versions shar)
+CHECK A1.cli.single-version-decided: PASS (known/DONE)
+SUMMARY checks=10 fail=0

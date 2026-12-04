@@ -1,0 +1,14 @@
+CHECK A6.followup-d1-12-files-allowed: PASS (n=12)
+CHECK A6.followup-d2-only-evidence-receipt-gen: PASS (n=21)
+CHECK A6.f2-d1-7-files-allowed: PASS (n=7 files=docs/DESIGN.md,plugin/observatory-detail.mjs,src/core/project-status.ts,tests/fixtures/project-status/golden.json,tests/observatory-detail.test.ts,tests/project-status-core.test.ts,tests/project-status.test.ts)
+CHECK A6.f2-d2-only-evidence-receipt-bookkeeping: PASS (n=19)
+CHECK A6.f2-d2-touches-followup-receipt-only-for-bookkeeping: PASS
+CHECK A6.commit-chain-order: PASS (1fced07 -> 4fc4060 -> 3b75dda -> 6ac1ea0 -> fdb657e -> 3d084ef)
+CHECK A6.f2-setup-is-parent-of-d1: PASS
+CHECK A6.followup-receipt-done-with-unverified: PASS
+CHECK A6.followup-receipt-closure-note: PASS
+CHECK A6.pkg-head-2b30544-dangling-not-ancestor: PASS (type=commit ancestorExit=1 parent=4fc4060 subject-match=true)
+CHECK A6.history-evidence-ledgers-zero-change: PASS (empty diff)
+CHECK A6.no-push-no-remote-contains: PASS (no remote branch contains any batch commit; origin/main=bca8e90)
+CHECK A6.no-formal-gate-report: PASS (worktree=false atD2=absent)
+SUMMARY checks=13 fail=0

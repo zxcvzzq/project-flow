@@ -1,0 +1,13 @@
+CHECK A7.clean-non-ascii-stays-current: PASS (current)
+CHECK A7.dirty-non-ascii-unknown: FAIL (current)
+CHECK A7.untracked-cjk-unknown: FAIL (unknown)
+CHECK A7.rename-target-unknown-source-absent: PASS (RENNEW=unknown RENOLD=absent)
+CHECK A7.raw-z-rename-target-first: PASS (record="R  docs/engineering/plans/RENNEW.md" next="docs/engineering/plans/RENOLD.md")
+CHECK A7.literal-arrow-full-path-unknown-no-phantom: PASS (arrow=unknown phantom=none)
+CHECK A7.dirty-ascii-plan-unknown: PASS (unknown)
+CHECK A7.dirty-receipt-ascii-suffix-unknown: FAIL (current)
+CHECK A7.clean-ascii-current: PASS (current)
+CHECK A7.legacy-alias-named-unknown: PASS (unknown: legacy line records only the local alias; requested model unknown)
+CHECK A7.bad-time-named-unknown: PASS (unknown: ledger at is not a parseable time)
+# verdicts {"clean":"current","dirtyZh":"current","dirtyAsciiReceipt":"current","dirtyAsciiPlan":"unknown","ascii":"current","untracked":"unknown","renNew":"unknown","arrow":"unknown"}
+SUMMARY checks=11 fail=3

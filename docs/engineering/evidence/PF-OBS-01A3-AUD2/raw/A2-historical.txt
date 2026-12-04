@@ -1,0 +1,3 @@
+CHECK A2.adapter.historical-synthetic-fact-view-unknown: PASS (exit=0 view=unknown source=git reason=historical version served from git; freshness of the old rev)
+CHECK A2.adapter.historical-body-served-verbatim: PASS
+SUMMARY checks=2 fail=0

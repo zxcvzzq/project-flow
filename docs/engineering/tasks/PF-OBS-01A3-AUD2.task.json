@@ -1,0 +1,177 @@
+{
+  "id": "PF-OBS-01A3-AUD2",
+  "title": "PF 观测台 A3 总验收 · 时间语义、unknown 形状、证据递归与容量诊断",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-01A3",
+    "PF-OBS-01A3-FIX",
+    "PF-OBS-01A3-FOLLOWUP",
+    "PF-OBS-01A3-F2"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a3-final-aud",
+    "head": "3d084ef"
+  },
+  "objective": "独立验收 A3 系列（FOLLOWUP + F2）：latest 只按可证日期、freshness unknown 形状与 observatory 适配器、evidence 递归一层、两个容量诊断、质量门与交付边界；不得以 builder 测试作为唯一证据。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/review/审查-PF-OBS-01A3-2026-12-04.md",
+      "section": "F1–F7"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-OBS-01A3-FIX-2026-12-04.md",
+      "section": "残余"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A3-FOLLOWUP.md",
+      "section": "F1–F6 与需要决定"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/F2.md",
+      "section": "全部"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A3-F2.md",
+      "section": "F1–F6"
+    },
+    {
+      "path": "src/core/project-status.ts",
+      "section": "latest 与 freshness"
+    },
+    {
+      "path": "src/commands/project-status.ts",
+      "section": "evidence 扫描与 cap"
+    },
+    {
+      "path": "plugin/observatory-detail.mjs",
+      "section": "document 视图 freshness"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-OBS-01A3-AUD2/**",
+    "docs/engineering/tasks/交付-PF-OBS-01A3-AUD2.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "plugin/**",
+    "docs/DESIGN.md",
+    "docs/engineering/evidence/PF-OBS-01A3/**",
+    "docs/engineering/evidence/PF-OBS-01A3-FIX/**",
+    "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/**",
+    "docs/engineering/evidence/PF-OBS-01A3-F2/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "models.json",
+    ".flow.json",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "latest 只按可证日期：自建夹具让哈希序与日期序严格相反，latest 必须选日期更新者；回执取 front matter last_verified，审查/计划取文件名 YYYY-MM-DD；并列出 latest-version-tie 且不绑定版本，缺失出 latest-version-undated；不得出现内容 sha 字典序回归。模块与 CLI 双入口都要验。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-AUD2/A1.md"
+    },
+    {
+      "id": "A2",
+      "statement": "freshness 形状：无法判定必须 state=unknown/value=null 且 reason 保留；current/expired 必须 state=known + 实际三态字符串；plugin observatory detail 只在 state=known 透值、其余返回字符串 unknown（无 null）；D6 与历史合成 Fact 一致；known 值不得降级。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-AUD2/A2.md"
+    },
+    {
+      "id": "A3",
+      "statement": "evidence 递归：evidence/<TASK>/*.md 进入 documents[] 类别 evidence；一层封顶、隐藏/符号链接跳过、共享 200 预算；在 132 文档基线重跑得到 144（+12），当前树 id 全唯一（411 左右，允许预算截断但必须有可见 scan-doc-cap），与顶层同名不冲突。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-AUD2/A3.md"
+    },
+    {
+      "id": "A4",
+      "statement": "容量诊断：自建 >600 探针与 >5000 行 git status 夹具，必须 scan.truncated/statusTruncated 为真并出聚合诊断（含被截数量），相关 freshness 保守 unknown；不得静默 current。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-AUD2/A4.md"
+    },
+    {
+      "id": "A5",
+      "statement": "质量门：在 F2 D2 快照（3d084ef）独立复跑 typecheck 0、全量 check 899/899/0、docs:check 0；FOLLOWUP D2（3b75dda）check-return base 1fced07 与 F2 D2 check-return base 6ac1ea0 均 errors=0；不得复用 builder 日志作为唯一证据。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-AUD2/A5.md"
+    },
+    {
+      "id": "A6",
+      "statement": "交付边界与簿记：FOLLOWUP D1 4fc4060/D2 3b75dda，F2 D1 fdb657e/D2 3d084ef；FOLLOWUP 回执已改 DONE_WITH_UNVERIFIED 并注明由 F2 闭合；任务包 head 2b30544 为 rebase 前悬挂哈希且实际 base=6ac1ea0；历史 A3/A3-FIX 证据与台账零改动；无 push、无正式 gate。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-AUD2/A6.md"
+    },
+    {
+      "id": "A7",
+      "statement": "回归与失败路径：非 ASCII 脏/未跟踪仍 unknown、rename 取目标、文件名含字面箭头不误判、未知 alias/坏时间具名；默认行为与 A3-FIX 前一致处必须有独立对照。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-AUD2/A7.md"
+    }
+  ],
+  "non_goals": [
+    "不改产品/测试/插件/设计；不跑正式 gate；不处理 A4 M4 宿主渲染；不扩展 evidence 递归或新增命令。"
+  ],
+  "red_lines": [
+    "只读：仅写 evidence/回执/GEN；不得修改 src/tests/plugin/docs。",
+    "必须自建夹具或独立重开输入；builder 测试只能作为 M5 复跑项。",
+    "不碰 8787/8812、云端、生产、真实凭据、真实台账。",
+    "不 push、不跑正式 gate、不改历史证据。"
+  ],
+  "estimate": {
+    "minutes": 55,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "四个语义面 + 双形态 + 交付链与全量门禁，需要自建夹具。",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude-ro",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结论",
+      "逐条判据",
+      "先红后绿",
+      "未验证",
+      "发现分级",
+      "建议"
+    ],
+    "max_words": 1500
+  },
+  "experience": {
+    "note": "A3 系列总验收；重点检查时间语义与 unknown 形状的消费者一致性。",
+    "candidates": [
+      {
+        "id": "L-002",
+        "hit": "project；unknown 与共享纯函数",
+        "rule": "判据收敛到接受 unknown 的共享纯函数",
+        "why": "freshness 单点判定",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}
