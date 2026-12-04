@@ -1,0 +1,123 @@
+{
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "plan_version": 1,
+  "depends_on_steps": [],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 25,
+    "confidence": "medium",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ],
+    "basis": "PF-EFF first wave from the approved pilot; one builder and one independent audit; estimate covers implementation, tests and evidence."
+  },
+  "id": "PF-EFF-01",
+  "title": "PF-EFF-01 lane protocol and independent pre-build check",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-01",
+    "head": "cda7672"
+  },
+  "objective": "Freeze the lane protocol for the efficiency pilot. Define L0-L3 entry and exit rules, the independent pre-build lane check, the blinded full-chain shadow audit, sealing and disagreement handling, the stop conditions, and the inputs required by PF-EFF-02/06/07/08. Deliver one protocol document and a machine-readable lane fixture; no product code.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+      "section": "purpose, packages, lane rules, stop conditions"
+    },
+    {
+      "path": "docs/engineering/plans/56-PF下一阶段并行施工计划.md",
+      "section": "parallel dispatch and audit separation"
+    },
+    {
+      "path": "docs/engineering/evidence/agent-runs.jsonl",
+      "section": "existing attempt and receipt fields"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md",
+    "docs/engineering/evidence/PF-EFF-01/**",
+    "tests/fixtures/pf-eff-lane/**",
+    "docs/engineering/tasks/交付-PF-EFF-01.md",
+    "docs/engineering/experience/GEN-PF-EFF-01.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/*.test.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/tasks/PF-EFF-01.task.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Define L0/L1/L2/L3 with entry conditions, allowed changes, required evidence, forbidden shortcuts, and escalation. L2/L3 retain full independent audit; L1 excludes UI state, evidence denominators, permissions, migrations, contracts, sandbox and recovery.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Define the 100% pre-build independent lane check: who assigns, who checks, inputs, veto, record fields, conflict path, and how a misclassification is detected before execution. The check is not a sample.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Define the blinded full-chain shadow audit: same frozen delivery, separate clean session, sealed conclusions before comparison, any disagreement holds, and the exact stop conditions. Include the three-change pilot cap.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Deliver a machine-readable lane fixture that PF-EFF-02/06/07/08 can consume, plus a hand-checked positive and negative lane assignment.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No product code, no CLI/MCP change, no run/dispatch/gate change.",
+    "No retrospective coding in this package (PF-EFF-02 owns it)."
+  ],
+  "red_lines": [
+    "Do not make the auditor choose its own lane. Do not let a light lane suppress an in-scope contradiction. Do not sample the pre-build check."
+  ],
+  "self_check": [
+    "Every lane rule has a positive and negative example.",
+    "The shadow audit is blinded by construction, not by request."
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md"
+    ],
+    "note": "This package is documentation only."
+  },
+  "experience": {
+    "note": "New protocol; existing PF audit and receipt lessons apply.",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  }
+}
