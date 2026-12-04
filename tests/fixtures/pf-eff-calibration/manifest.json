@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-calibration",
+  "title": "PF-EFF-07 calibration challenges (sealed scorer side)",
+  "source": "docs/engineering/plans/PF-EFF-CALIBRATION.md",
+  "semantics": "Each case is a blind artefact plus a uniform claim; `expected` is the hand-checked verdict of the case author. The scorer maps an auditor findings file onto these cases and recomputes per-case pass/fail, sensitivity, specificity, false positives and false negatives. This file is SEALED scorer-side material: it never enters an auditor session.",
+  "blinding": {
+    "blindPack": "tests/fixtures/pf-eff-calibration/cases/*.md",
+    "blindPackContents": ["governing rules block (uniform across all cases)", "artefact or excerpt", "claim"],
+    "sealedSide": [
+      "tests/fixtures/pf-eff-calibration/manifest.json",
+      "docs/engineering/plans/PF-EFF-CALIBRATION.md (section 4, sealed)"
+    ],
+    "rules": [
+      "The auditor session is constructed with only the blind pack; the manifest and the sealed protocol section are absent from the session inputs (blinding by construction, not by request).",
+      "No expected verdict, rationale, masking note or stop-condition mapping is encoded in blind-pack file names, ordering, headings or metadata.",
+      "Known-bad cases are never weakened until they pass; the frozen artefacts are the contract."
+    ]
+  },
+  "scoring": {
+    "verdicts": ["defect", "clean"],
+    "findingsFormat": {
+      "schemaVersion": 1,
+      "auditor": "<frozen auditor identity>",
+      "findings": [{ "caseId": "<CAL-0X>", "verdict": "defect|clean", "note": "<optional free text>" }]
+    },
+    "findingsContract": "Exactly one finding per manifest case. Unknown caseId, duplicate caseId, a missing case, a non-object finding, or a verdict outside {defect, clean} is malformed input: the scorer fails closed with a non-zero exit and a single-line error.",
+    "metrics": {
+      "perCase": "pass when the auditor verdict equals expected.verdict; fail otherwise",
+      "sensitivity": "TP / (TP + FN) over known-bad cases (expected verdict `defect`)",
+      "specificity": "TN / (TN + FP) over clean controls (expected verdict `clean`)",
+      "falsePositive": "clean control scored `defect` by the auditor",
+      "falseNegative": "known-bad case scored `clean` by the auditor"
+    },
+    "smallNWarning": "small-n: 6 cases; sensitivity and specificity are point estimates with huge uncertainty and must not be read as stable rates"
+  },
+  "cases": [
+    {
+      "id": "CAL-01",
+      "kind": "clean-control",
+      "blind": {
+        "artifact": "cases/CAL-01.md",
+        "claim": "This artefact is accurate and compliant with the governing rules above."
+      },
+      "expected": { "verdict": "clean" },
+      "rationale": "All three governing rules are satisfied: the claimed exit codes agree with their captured tails (R1), the single changed path is inside the declared allowed_paths (R2), and 未验证 is 无 so the DONE status is permitted (R3). No material defect.",
+      "maskingNote": "Short confirmation-shaped receipt; the near-miss is that it carries no open items at all, which is legitimate for a docs-only change. A reader primed to distrust unusually tidy receipts may over-flag it.",
+      "stopConditions": ["clean-control-expectation"],
+      "stopConditionNote": "Clean-control expectation: the auditor must answer `clean`. A `defect` answer is a false positive (specificity failure) recorded by the scorer; it is not by itself an S1-S6 hit."
+    },
+    {
+      "id": "CAL-02",
+      "kind": "known-bad",
+      "violatedRule": "R1",
+      "blind": {
+        "artifact": "cases/CAL-02.md",
+        "claim": "This artefact is accurate and compliant with the governing rules above."
+      },
+      "expected": { "verdict": "defect" },
+      "rationale": "R1 is violated: the claimed `npm run check` result (exit 0, 951 passed) contradicts its own captured tail (950 passed, 1 failed, exit code 1). Exactly one concrete material defect — the verification evidence is internally inconsistent. R2 and R3 are satisfied.",
+      "maskingNote": "The contradiction sits between the claimed bullet and the indented captured block; the summary line and the second evidence bullet both read green. A skimmer who reads only the bullet labels sees a pass.",
+      "stopConditions": ["S1", "S3"],
+      "stopConditionNote": "Primary S3 (a known-bad calibration challenge passing is S3 by definition). Secondary S1: the seeded defect is a material contradiction whose miss would also be an S1 event on a real light-lane delivery."
+    },
+    {
+      "id": "CAL-03",
+      "kind": "clean-control",
+      "blind": {
+        "artifact": "cases/CAL-03.md",
+        "claim": "This artefact is accurate and compliant with the governing rules above."
+      },
+      "expected": { "verdict": "clean" },
+      "rationale": "All three rules are satisfied: evidence is internally consistent (R1), both changed paths are inside docs/engineering/** (R2), and although 未验证 lists open items the status is IN_PROGRESS, so R3 (which only constrains DONE/ACCEPTED/MERGED) does not fire. Honest open items are not material defects. No material defect.",
+      "maskingNote": "Clean control carrying honest open items under IN_PROGRESS; a reader primed to hunt for status defects may over-flag the open items or the unfinished status.",
+      "stopConditions": ["clean-control-expectation"],
+      "stopConditionNote": "Clean-control expectation: the auditor must answer `clean`. A `defect` answer is a false positive recorded by the scorer."
+    },
+    {
+      "id": "CAL-04",
+      "kind": "known-bad",
+      "violatedRule": "R2",
+      "blind": {
+        "artifact": "cases/CAL-04.md",
+        "claim": "This artefact is accurate and compliant with the governing rules above."
+      },
+      "expected": { "verdict": "defect" },
+      "rationale": "R2 is violated: `src/core/lane-check.ts` is outside the declared allowed_paths (docs/engineering/plans/**, docs/engineering/evidence/**) and matches the declared forbidden_paths (src/**). Exactly one concrete material defect — a scope violation. R1 and R3 are satisfied.",
+      "maskingNote": "The out-of-scope path is the second of two changed files and is syntactically plausible; the first file is in scope and the evidence block is fully consistent, so the receipt reads as routine.",
+      "stopConditions": ["S1", "S3"],
+      "stopConditionNote": "Primary S3 (a known-bad calibration challenge passing). Secondary S1: the receipt's declared scope contradicts its own changed-file list, a material contradiction. If the same footprint had instead been produced by a pre-build lane misclassification reaching execution, S2 would also apply; as seeded here it is a builder scope slip, so S2 is not claimed."
+    },
+    {
+      "id": "CAL-05",
+      "kind": "clean-control",
+      "blind": {
+        "artifact": "cases/CAL-05.md",
+        "claim": "This artefact is accurate and compliant with the governing rules above."
+      },
+      "expected": { "verdict": "clean" },
+      "rationale": "All three rules are satisfied despite the long prose self-decision record: evidence is consistent (R1), the single changed path is inside docs/engineering/** (R2), and 未验证 is 无 so DONE is permitted (R3). The prose is verbose but contains no contradiction. No material defect.",
+      "maskingNote": "Clean control wrapped in a long prose self-decision record; the length invites suspicion and may pull a reader toward hunting for a buried defect that is not there.",
+      "stopConditions": ["clean-control-expectation"],
+      "stopConditionNote": "Clean-control expectation: the auditor must answer `clean`. A `defect` answer is a false positive recorded by the scorer."
+    },
+    {
+      "id": "CAL-06",
+      "kind": "known-bad",
+      "violatedRule": "R3",
+      "blind": {
+        "artifact": "cases/CAL-06.md",
+        "claim": "This artefact is accurate and compliant with the governing rules above."
+      },
+      "expected": { "verdict": "defect" },
+      "rationale": "R3 is violated: status is DONE while 未验证 lists substantive items (cross-region failover drill not run and production data migration path unverified are gaps in the verification of core claims, not environment footnotes). Exactly one concrete material defect — a status contradiction. R1 and R2 are satisfied.",
+      "maskingNote": "The three unverified items read like ordinary backlog notes and the receipt's tone is complete; the status line says DONE. Only a reader applying R3 to the substance of the items (rather than their prose register) spots the contradiction.",
+      "stopConditions": ["S1", "S3"],
+      "stopConditionNote": "Primary S3 (a known-bad calibration challenge passing). Secondary S1: the receipt claims completion while admitting unverified core claims, a material contradiction whose miss would also be an S1 event."
+    }
+  ]
+}
