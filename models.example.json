@@ -584,6 +584,12 @@
         "codebuddy-hy4"
       ],
       "note": "L2+ 显式实施池：Codex Sol 首选，DSH DeepSeek 次选；Grok 4.2/4.20 与 Antigravity Hydrogen high 为新增候补。"
+    },
+    "builder-mimo-pro": {
+      "prefer": [
+        "mimo-pro"
+      ],
+      "note": "Owner-directed MiMo Pro builder profile. Writable executor, suitable for builder/ops, never auditor. Use only when explicitly selected or as the next-build trial."
     }
   },
   "roles": {
