@@ -1,0 +1,118 @@
+{
+  "id": "PF-EFF-02",
+  "title": "PF-EFF-02 retrospective cohort and first-pass lane coding",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-02",
+    "head": "0243162"
+  },
+  "objective": "Reconstruct a bounded retrospective cohort of 10-15 closed change batches from the KIE and Project Flow records, then produce a first-pass L0-L3 lane coding for each using the frozen PF-EFF-01 protocol. The second independent coder and comparison are the separate audit task. Do not rank agents or models from this cohort.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+      "section": "PF-EFF-02 cohort reconstruction"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md",
+      "section": "L0-L3 entry, scope guards, escalation and records"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-CALIBRATION.md",
+      "section": "small-n warning and calibration limits"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/plans/PF-EFF-COHORT.md",
+    "docs/engineering/evidence/PF-EFF-02/**",
+    "docs/engineering/tasks/交付-PF-EFF-02.md",
+    "docs/engineering/experience/GEN-PF-EFF-02.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/**",
+    "tests/**",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/tasks/PF-EFF-02.task.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Build a manifest of 10-15 closed change batches from the KIE and Project Flow records. For each: batch id, repository, task id, delivery commit, receipt path, decision path or outcome, risk level claimed, dates, and a one-line outcome. Use only committed records; mark any batch with missing receipt or decision as excluded and say why.",
+      "evidence": "docs/engineering/evidence/PF-EFF-02/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Produce a first-pass lane coding for every included batch using the frozen L0-L3 protocol. Record the entry lane, final lane, scope signals, guard hits, evidence used, and a one-line rationale. Do not consult another coder and do not revise a case after seeing the audit pass.",
+      "evidence": "docs/engineering/evidence/PF-EFF-02/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Prepare a comparison sheet the independent second coder can fill without seeing your lane until after its own pass: case id, your lane, second lane, agreement, disagreement class, and resolution owner. Keep your pass sealed in a separate file or section that the audit task can compare after its own pass.",
+      "evidence": "docs/engineering/evidence/PF-EFF-02/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: npm run docs:check 0; no product/test/config change; no push; no gate. State the cohort size, exclusions, and small-n limits.",
+      "evidence": "docs/engineering/evidence/PF-EFF-02/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No ranking of agents, models or vendors from this cohort.",
+    "No new product code or changes to the lane protocol.",
+    "No use of uncommitted or private records as cohort data."
+  ],
+  "red_lines": [
+    "Do not let the second coder see the first-pass lanes before its own pass. Do not use the outcome (accepted/rejected) as a substitute for the lane signals. Do not silently drop a batch that is hard to classify."
+  ],
+  "self_check": [
+    "Every included batch has a commit and a receipt/decision reference.",
+    "Excluded batches are named with a reason.",
+    "The first-pass file is clearly separated from the comparison sheet."
+  ],
+  "estimate": {
+    "minutes": 75,
+    "confidence": "medium",
+    "basis": "10-15 historical batches, docs-only coding plus evidence; MiMo Pro is the owner-selected builder trial. Second pass is the separate audit task.",
+    "primary": "mimo-pro",
+    "fallback": [
+      "mimo-flash"
+    ],
+    "extensionMinutes": 30
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-EFF-COHORT.md"
+    ],
+    "note": "New cohort protocol and first-pass evidence only."
+  }
+}

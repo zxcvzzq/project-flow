@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-EFF-02-AUD",
+  "artifact": "docs/engineering/evidence/PF-EFF-02-AUD/C2.md",
+  "sha256": "8d74e20ffd3bd252a1e5293f3e43337e95e723a9b799d110ba3b06ae447e983f",
+  "bytes": 9698,
+  "mtime": "2026-12-04T13:25:21.274Z",
+  "head": "e10c6b6d31a0a256bf53a829c7e91d2352db55c9",
+  "sealedAt": "2026-12-04T13:25:25Z",
+  "note": "Second-pass lane coding sealed before opening the builder first pass docs/engineering/evidence/PF-EFF-02/C2.md."
+}
