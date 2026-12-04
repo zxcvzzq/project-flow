@@ -1,0 +1,169 @@
+{
+  "id": "PF-ROUTING-02C-JOIN-FIX",
+  "title": "PF-ROUTING-02C-JOIN-FIX · 归因尝试存在性与跨别名冲突消解",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-ROUTING-02C-JOIN",
+    "PF-ROUTING-02C-JOIN-AUD"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-routing-02c-join-fix",
+    "head": "9954445"
+  },
+  "objective": "按独立审计 F-JOIN-AUD-01/02 修复归因边界：写侧拒绝台账不存在的 attempt；映射层显式 attempt 缺失记 orphan 而不回退计分；冲突消解移到身份三元组粒度，跨别名同身份不得求和。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02C-JOIN-AUD.md",
+      "section": "F-JOIN-AUD-01/02 与 CE-3/CE-8"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-AUD/M1.md",
+      "section": "悬空 attempt"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-AUD/M6.md",
+      "section": "跨别名同身份"
+    },
+    {
+      "path": "src/commands/model-feedback.ts",
+      "section": "recordModelAttribution"
+    },
+    {
+      "path": "src/core/routing-attribution.ts",
+      "section": "resolveSampleVerdicts 与行分组"
+    },
+    {
+      "path": "src/core/routing-policy-v1.ts",
+      "section": "样本合并键（只读，不得改）"
+    }
+  ],
+  "allowed_paths": [
+    "src/commands/model-feedback.ts",
+    "src/core/routing-attribution.ts",
+    "tests/routing-shadow.test.ts",
+    "tests/routing-attribution-fix.test.ts",
+    "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX/**",
+    "docs/engineering/tasks/交付-PF-ROUTING-02C-JOIN-FIX.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "src/core/routing-policy-v1.ts",
+    "src/commands/run.ts",
+    "src/cli.ts",
+    "src/core/model-routing.ts",
+    "plugin/mcp-server.mjs",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "docs/engineering/evidence/PF-ROUTING-02C-JOIN/**",
+    "docs/engineering/evidence/PF-ROUTING-02C-JOIN-AUD/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "tests/fixtures/scorecard/**"
+  ],
+  "criteria": [
+    {
+      "id": "F1",
+      "statement": "写侧尝试存在性：recordModelAttribution 对显式 attempt 必须校验 (runId, attempt) 存在于 dispatch 台账；不存在则 exit 2、具名 unknown_attempt、零写入，不得回退到最新 attempt。审计 CE-3 的 attempt=99 必须从 exit 0 计 +4 变为 exit 2 零写。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX/F1.md"
+    },
+    {
+      "id": "F2",
+      "statement": "映射层显式缺失：fact.attempt 有值但台账无对应 attempt 时，必须记 orphan_feedback_attempt 诊断并跳过；不得回退绑定最新 attempt、不得参与计分。未带 attempt 的 legacy 记录仍可回退最新 attempt。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX/F2.md"
+    },
+    {
+      "id": "F3",
+      "statement": "跨别名冲突消解：同一任务、同角色/profile、同身份三元组（agent/modelName/effort）跨多个 alias 的裁决必须在三元组粒度做最新可证胜，不得按 alias 行分别消解后求和。审计 CE-8（dup1 accepted t−2h / dup2 changesRequested t−1h）必须得 Q=−4 的最新胜结果 [1,-4,0,-3,-3]，diagnostics 不含 conflict，也不得求和为 0。同 alias 并列/不可证仍 conflict/unknown 具名。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX/F3.md"
+    },
+    {
+      "id": "F4",
+      "statement": "P3 口径：非 lead 的 confirmed 在映射层出具名诊断且不计分；revoke 后旧 accepted 不复活、混合 supersedes 组走冻结 replay 的现状写入注释/夹具，不改变行为；weighted shadow 基分继承旧选择序属预期并在证据中披露。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX/F4.md"
+    },
+    {
+      "id": "F5",
+      "statement": "质量门：定向回归覆盖 F1–F3 并先红后绿；npm run typecheck exit 0；npm run check 0 failed 且 pass≥904；npm run docs:check exit 0；金本 29 查询/39 行仍 0 失配；默认 --policy=off 与无 policy 时零漂移；check-return 以本包 setup 为 base exit 0/errors=0。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX/F5.md"
+    },
+    {
+      "id": "F6",
+      "statement": "交付边界：D1 仅实现与测试；D2 仅证据/回执/GEN；全部在 allowed；冻结评分器与 run/cli 零改动；不 push、不跑正式 gate、不改历史证据与台账。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX/F6.md"
+    }
+  ],
+  "non_goals": [
+    "不改冻结评分器、不改默认选择行为、不启用 v1、不扩展 CLI/MCP 接口、不处理真实 DSH 事件。"
+  ],
+  "red_lines": [
+    "必须 stage/commit D1/D2；通用 playbook 的 no-commit 句不适用。",
+    "src/core/routing-policy-v1.ts 必须零 diff；修复只在新边界层。",
+    "不得用求和替代最新胜；跨别名同三元组必须共享同一消解结果。",
+    "默认 --policy=off 与未传 policy 的行为、台账写入、输出键必须零漂移。",
+    "不碰 8787/8812、云端、真实凭据、真实台账。"
+  ],
+  "estimate": {
+    "minutes": 35,
+    "extensionMinutes": 15,
+    "confidence": "high",
+    "basis": "写侧存在性校验 + 映射回退修正 + 三元组粒度消解 + 定向夹具与全量回归。",
+    "source": "package",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "grok-build-fast",
+      "codex-sol"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结论",
+      "逐条判据",
+      "先红后绿",
+      "未验证",
+      "发现分级",
+      "建议"
+    ],
+    "max_words": 1500
+  },
+  "experience": {
+    "note": "承接 02C-JOIN 独立审计的两处 P2 边界缺陷；冻结评分器不改。",
+    "candidates": [
+      {
+        "id": "GEN-PF-ROUTING-02C-JOIN-AUD",
+        "hit": "边界层冲突消解粒度必须与下游合并键一致",
+        "rule": "冲突消解与去重同粒度",
+        "why": "否则重复粗键绕过最新胜",
+        "evidence": "docs/engineering/experience/GEN-PF-ROUTING-02C-JOIN-AUD.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}

@@ -1,0 +1,13 @@
+F1 write attempt=99 exit= 2
+F1 stdout= {"schemaVersion":1,"ok":false,"runId":"af0cfab5","error":{"code":"input","message":"Attribution rejected: record 1: unknown_attempt:99.","hint":"Use flow runs to locate a successful run; attribution records need kind/outcome/by/state, evidence, valid dates and never the evaluated subject as by.","path":"/tmp/pf-fix-probe-6jVTjW/proj/ce3.json"}}
+F1 stderr-has-stack= false
+F1 events-file-exists= false
+F3 write EV-SH1 exit= 0
+F3 write EV-SH2 exit= 0
+F3 explain exit= 0
+F3 candidates= [{"alias":"dup1","samples":{"OLD-SH":[1,-4,0,-3,-3]},"score":-3}]
+F3 diagnostics= []
+F2 explain exit= 0
+F2 orphan-diagnostic= ["orphan_feedback_attempt:EV-LATE:99"]
+F2 candidates= [{"alias":"dup1","samples":{"OLD-SH":[1,-4,0,-3,-3]}}]
+probe root= /tmp/pf-fix-probe-6jVTjW
