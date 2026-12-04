@@ -493,7 +493,10 @@ function parseEvidence(value: unknown, issues: FactIssue[], line: number | undef
     accepted.push(blob === undefined ? { path: normalized } : { path: normalized, blob });
   });
 
-  // Contradictory duplicate paths drop both entries: the parser does not resolve them.
+  // Deterministic dedup, first-occurrence order: identical repeats (and repeats that only
+  // drop the blob the kept entry already carries) collapse into the first entry; a blob-carrying
+  // repeat merges into the first position. Contradictory blobs on one path are never resolved:
+  // every entry for that path, repeats included, is dropped.
   for (let i = 0; i < accepted.length; i += 1) {
     if (dropped.has(i)) continue;
     for (let j = i + 1; j < accepted.length; j += 1) {
@@ -511,6 +514,8 @@ function parseEvidence(value: unknown, issues: FactIssue[], line: number | undef
         dropped.add(j);
       } else if (second.blob !== undefined && first.blob === undefined) {
         accepted[i] = second;
+        dropped.add(j);
+      } else {
         dropped.add(j);
       }
     }

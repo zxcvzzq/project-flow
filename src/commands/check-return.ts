@@ -399,8 +399,11 @@ function reviewSectionWarning(fact: ReviewSectionFact, keyword: string): string 
 // Sealing rule (red line): when the working-tree receipt differs from its
 // committed blob, the committed blob is authoritative; the working-tree copy
 // is never trusted, and when the receipt is not committed at all no fact is
-// verified at all — only the FACT-02 finding stands. See
-// docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md.
+// verified at all — only the FACT-02 finding stands. Opt-in detection follows
+// the same authority: the section may be absent from the working copy only
+// when the committed blob never sealed one either (PF-EFF-05 audit varF), so
+// deleting the section in the working tree fails FACT-02 instead of skipping
+// the whole fact layer. See docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md.
 // ---------------------------------------------------------------------------
 
 const COMMIT_HEX = /^[0-9a-fA-F]{7,64}$/;
@@ -457,6 +460,30 @@ interface FactsVerification {
   warnings: string[];
 }
 
+/** State of reading and parsing the receipt blob committed at HEAD. */
+type CommittedCopy =
+  | { state: 'missing' }
+  | { state: 'unparsable'; blob: string }
+  | { state: 'ok'; blob: string; receipt: Receipt; facts: DeliveryFacts };
+
+/**
+ * Read and parse the receipt committed at HEAD (the authoritative copy).
+ * `missing`: no HEAD/receipt-relative path/blob, or `git show` failed;
+ * `unparsable`: the blob exists but its front matter does not parse.
+ */
+function readCommittedCopy(repo: string, receiptRel: string | undefined, blob: string | undefined): CommittedCopy {
+  if (receiptRel === undefined || blob === undefined) return { state: 'missing' };
+  const shown = gitText(repo, ['show', `HEAD:${receiptRel}`]);
+  if (!shown.ok) return { state: 'missing' };
+  let committedReceipt: Receipt;
+  try {
+    committedReceipt = parseReceipt(shown.stdout);
+  } catch {
+    return { state: 'unparsable', blob };
+  }
+  return { state: 'ok', blob, receipt: committedReceipt, facts: extractDeliveryFacts(committedReceipt) };
+}
+
 /**
  * Verify the declared facts against the committed receipt blob and the base diff.
  * Findings are errors (never prose warnings): a factual mismatch must block.
@@ -465,7 +492,6 @@ export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerificat
   const findings: Finding[] = [];
   const warnings: string[] = [];
   const workingFacts = extractDeliveryFacts(args.receipt);
-  if (!workingFacts.sectionFound) return { findings, warnings };
 
   const push = (rule: string, message: string, hint: string, line?: number): void => {
     const location: { path: string; line?: number } = { path: args.receiptPath };
@@ -473,47 +499,63 @@ export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerificat
     findings.push(makeFinding(rule, 'error', message, hint, location));
   };
 
-  if (!workingFacts.blockFound) {
-    for (const issue of workingFacts.issues) push('FACT-01', `delivery facts: ${issue.detail}`, 'Fix the ## 交付事实 section to hold exactly one fenced ```json block following the fact schema.', issue.line);
-    return { findings, warnings };
-  }
-
   // --- FACT-02: committed-blob sealing (red line: the committed blob wins) ---
   const headResult = gitText(args.repo, ['rev-parse', '--verify', '--quiet', 'HEAD']);
   const currentHead = headResult.ok ? headResult.stdout.trim() : '';
   const receiptRel = receiptRelativePath(args.repo, args.receiptPath);
-  if (currentHead === '' || receiptRel === undefined) {
-    const why = currentHead === '' ? 'repository HEAD does not resolve' : 'the receipt path lies outside --repo';
-    push('FACT-02', `delivery facts cannot be sealed: ${why}; declared facts stay unverified`, 'Commit the receipt inside the repository; check-return only trusts the receipt blob committed at HEAD.', workingFacts.blockLine);
-    return { findings, warnings };
-  }
+  const committed = currentHead === '' || receiptRel === undefined
+    ? undefined
+    : committedBlobSha(args.repo, receiptRel);
 
   let facts: DeliveryFacts = workingFacts;
   let receipt = args.receipt;
-  const committed = committedBlobSha(args.repo, receiptRel);
-  if (committed === undefined) {
-    push('FACT-02', `receipt is not committed at HEAD ${currentHead}; the working-tree facts are not sealed`, 'Stage and commit the receipt (the delivery base must contain the receipt blob), then rerun check-return; do not expect the other FACT rules to run against an unsealed receipt.', workingFacts.blockLine);
-    return { findings, warnings };
-  }
-  const working = workingBlobSha(args.repo, resolve(args.receiptPath));
-  if (working === undefined) {
-    push('FACT-02', `cannot hash the working-tree receipt against committed blob ${committed}`, 'Check the receipt file is readable, then rerun.', workingFacts.blockLine);
-    return { findings, warnings };
-  }
-  if (working !== committed) {
-    push('FACT-02', `stale receipt: the working-tree copy hashes to ${working} but the committed receipt blob is ${committed}; the committed blob is authoritative`, 'Re-stage and commit the edited receipt (or revert the working-tree edit), then rerun; a factual mismatch is not a warning.', workingFacts.blockLine);
-    const shown = gitText(args.repo, ['show', `HEAD:${receiptRel}`]);
-    if (!shown.ok) return { findings, warnings };
-    let committedReceipt: Receipt;
-    try {
-      committedReceipt = parseReceipt(shown.stdout);
-    } catch {
-      push('FACT-02', `the committed receipt blob ${committed} has no parsable front matter`, 'Repair and commit a receipt whose front matter parses.', workingFacts.blockLine);
+
+  if (!workingFacts.sectionFound) {
+    // Opt-out detection reads the committed blob too: a working-tree edit that deleted the
+    // `## 交付事实` section sealed at HEAD must fail FACT-02, never skip the fact layer (varF).
+    const sealed = readCommittedCopy(args.repo, receiptRel, committed);
+    if (sealed.state === 'missing') return { findings, warnings };
+    const working = workingBlobSha(args.repo, resolve(args.receiptPath));
+    if (sealed.state === 'unparsable') {
+      push('FACT-02', `the working-tree receipt hashes to ${working ?? 'unhashable'} and carries no ## 交付事实 section, but it differs from the committed receipt blob ${sealed.blob}, which has no parsable front matter; check-return cannot confirm the committed copy sealed no facts`, 'Repair and commit a receipt with parsable front matter (or restore the deleted ## 交付事实 section), then rerun; a working-tree copy that differs from HEAD never opts a receipt out of the fact layer.');
       return { findings, warnings };
     }
-    facts = extractDeliveryFacts(committedReceipt);
-    if (!facts.sectionFound || !facts.blockFound) return { findings, warnings };
-    receipt = committedReceipt;
+    if (!sealed.facts.sectionFound) return { findings, warnings };
+    push('FACT-02', `section-removal bypass: the working-tree receipt ${args.receiptPath} hashes to ${working ?? 'unhashable'} and carries no ## 交付事实 section, but the committed receipt blob ${sealed.blob} at HEAD seals delivery facts; the committed blob is authoritative`, 'Restore the deleted ## 交付事实 section, or re-seal the facts and commit the edited receipt; deleting the section in the working tree never opts a sealed receipt out of fact verification.');
+    facts = sealed.facts;
+    receipt = sealed.receipt;
+    if (!facts.blockFound) {
+      for (const issue of facts.issues) push('FACT-01', `delivery facts: ${issue.detail}`, 'Fix the ## 交付事实 section to hold exactly one fenced ```json block following the fact schema.', issue.line);
+      return { findings, warnings };
+    }
+  } else if (!workingFacts.blockFound) {
+    for (const issue of workingFacts.issues) push('FACT-01', `delivery facts: ${issue.detail}`, 'Fix the ## 交付事实 section to hold exactly one fenced ```json block following the fact schema.', issue.line);
+    return { findings, warnings };
+  } else if (currentHead === '' || receiptRel === undefined) {
+    const why = currentHead === '' ? 'repository HEAD does not resolve' : 'the receipt path lies outside --repo';
+    push('FACT-02', `delivery facts cannot be sealed: ${why}; declared facts stay unverified`, 'Commit the receipt inside the repository; check-return only trusts the receipt blob committed at HEAD.', workingFacts.blockLine);
+    return { findings, warnings };
+  } else if (committed === undefined) {
+    push('FACT-02', `receipt is not committed at HEAD ${currentHead}; the working-tree facts are not sealed`, 'Stage and commit the receipt (the delivery base must contain the receipt blob), then rerun check-return; do not expect the other FACT rules to run against an unsealed receipt.', workingFacts.blockLine);
+    return { findings, warnings };
+  } else {
+    const working = workingBlobSha(args.repo, resolve(args.receiptPath));
+    if (working === undefined) {
+      push('FACT-02', `cannot hash the working-tree receipt against committed blob ${committed}`, 'Check the receipt file is readable, then rerun.', workingFacts.blockLine);
+      return { findings, warnings };
+    }
+    if (working !== committed) {
+      push('FACT-02', `stale receipt: the working-tree copy hashes to ${working} but the committed receipt blob is ${committed}; the committed blob is authoritative`, 'Re-stage and commit the edited receipt (or revert the working-tree edit), then rerun; a factual mismatch is not a warning.', workingFacts.blockLine);
+      const sealed = readCommittedCopy(args.repo, receiptRel, committed);
+      if (sealed.state === 'missing') return { findings, warnings };
+      if (sealed.state === 'unparsable') {
+        push('FACT-02', `the committed receipt blob ${committed} has no parsable front matter`, 'Repair and commit a receipt whose front matter parses.', workingFacts.blockLine);
+        return { findings, warnings };
+      }
+      facts = sealed.facts;
+      if (!facts.sectionFound || !facts.blockFound) return { findings, warnings };
+      receipt = sealed.receipt;
+    }
   }
 
   // --- FACT-01: declared facts must be present, well-typed and non-contradictory ---

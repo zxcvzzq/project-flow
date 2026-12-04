@@ -632,6 +632,66 @@ test('facts C1: unsafe evidence paths and contradictory duplicate blobs are expl
   );
 });
 
+test('facts C1: identical duplicate evidence entries collapse to the first occurrence, order and unique entries untouched', () => {
+  const json = JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: 1,
+    commands: [{ command: 'x', exitCode: 0 }],
+    evidence: [
+      { path: 'docs/e/A.md', blob: '3f7a9c0b1d2e3f405162738495a6b7c8d9e0f112' },
+      { path: 'docs/e/B.md' },
+      { path: 'docs/e/A.md', blob: '3f7a9c0b1d2e3f405162738495a6b7c8d9e0f112' },
+      { path: 'docs/e/C.md' },
+      { path: 'docs/e/B.md' },
+      { path: 'docs/e/A.md' },
+    ],
+  });
+  const facts = parseFactsJson(json);
+
+  assert.deepEqual(facts.evidence, [
+    { path: 'docs/e/A.md', blob: '3f7a9c0b1d2e3f405162738495a6b7c8d9e0f112' },
+    { path: 'docs/e/B.md' },
+    { path: 'docs/e/C.md' },
+  ], 'dedup keeps first-occurrence order and leaves unique entries unchanged');
+  assert.deepEqual(facts.issues, [], 'identical duplicates are redundant, not a contradiction');
+});
+
+test('facts C1: dedup is deterministic for mixed blob/no-blob repeats and a lone entry is byte-identical', () => {
+  const merged = parseFactsJson(JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: 1,
+    commands: [{ command: 'x', exitCode: 0 }],
+    evidence: [
+      { path: 'docs/e/A.md' },
+      { path: 'docs/e/A.md', blob: '3f7a9c0b1d2e3f405162738495a6b7c8d9e0f112' },
+      { path: 'docs/e/A.md' },
+    ],
+  }));
+  assert.deepEqual(merged.evidence, [
+    { path: 'docs/e/A.md', blob: '3f7a9c0b1d2e3f405162738495a6b7c8d9e0f112' },
+  ], 'the blob-carrying duplicate merges into the first position');
+  assert.deepEqual(merged.issues, []);
+
+  const single = parseFactsJson(JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: 1,
+    commands: [{ command: 'x', exitCode: 0 }],
+    evidence: [{ path: 'docs/e/Only.md', blob: '00009c0b1d2e3f405162738495a6b7c8d9e0f112' }],
+  }));
+  assert.deepEqual(single.evidence, [
+    { path: 'docs/e/Only.md', blob: '00009c0b1d2e3f405162738495a6b7c8d9e0f112' },
+  ], 'a lone entry passes through unchanged');
+
+  const triple = parseFactsJson(JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: 1,
+    commands: [{ command: 'x', exitCode: 0 }],
+    evidence: [
+      { path: 'docs/e/A.md', blob: '3f7a9c0b1d2e3f405162738495a6b7c8d9e0f112' },
+      { path: 'docs/e/A.md', blob: '00009c0b1d2e3f405162738495a6b7c8d9e0f112' },
+      { path: 'docs/e/A.md', blob: '3f7a9c0b1d2e3f405162738495a6b7c8d9e0f112' },
+    ],
+  }));
+  assert.deepEqual(triple.evidence, [], 'a contradiction involving a repeat drops every entry for that path');
+  assert.equal(triple.issues.filter((issue) => issue.kind === 'contradiction').length, 1);
+});
+
 test('facts C1: unknown top-level fields are reported, not silently trusted or ignored', () => {
   const json = JSON.stringify({
     base: 'de3e012', head: '0f1e2d3', changedCount: 1,

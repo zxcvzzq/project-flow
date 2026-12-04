@@ -448,6 +448,10 @@ function makeSealedRepo(
     receiptUncommitted?: boolean;
     /** Append a line to the working-tree receipt after committing (blob drift). */
     receiptDriftAfterCommit?: boolean;
+    /** Delete the whole `## 交付事实` section from the working-tree receipt after committing (varF). */
+    receiptSectionRemovedAfterCommit?: boolean;
+    /** Edit the working-tree evidence file after committing (FACT-05 drift branch). */
+    evidenceDriftAfterCommit?: boolean;
     factsOverride?: (parts: { base: string; head: string; evidenceBlob: string; changedCount: number }) => string;
   } = {},
 ): SealedFixture {
@@ -482,6 +486,15 @@ function makeSealedRepo(
     git(repo, ['commit', '-m', 'receipt']);
     if (options.receiptDriftAfterCommit) {
       writeFileSync(receiptAbs, readFileSync(receiptAbs, 'utf8') + '\n', 'utf8');
+    }
+    if (options.receiptSectionRemovedAfterCommit) {
+      const text = readFileSync(receiptAbs, 'utf8');
+      const cut = text.indexOf('\n## 交付事实');
+      assert.notEqual(cut, -1, 'the fixture receipt must seal a facts section before removing it');
+      writeFileSync(receiptAbs, `${text.slice(0, cut)}\n`, 'utf8');
+    }
+    if (options.evidenceDriftAfterCommit) {
+      writeFileSync(join(repo, evidenceRel), '# 证据 K1\n\n工作区漂移内容。\n', 'utf8');
     }
     if (options.postReceiptCodeCommit) {
       writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 3;\n', 'utf8');
@@ -611,7 +624,7 @@ test('F8 facts base differing from the compared --base: FACT-03 names both commi
   assert.match(result.stdout, new RegExp(FACT_SHA_A.slice(0, 7)));
 });
 
-test('F9 evidence facts: missing path, uncommitted path and wrong blob each fail FACT-05 with the path named', (t) => {
+test('F9 evidence facts: missing path and wrong blob fail FACT-05; (b) documents the FACT-02 short-circuit (F15 asserts the uncommitted-branch message)', (t) => {
   const cases: Array<{ name: string; override: (f: SealedFixture) => string; token: string }> = [
     {
       name: 'missing evidence path',
@@ -655,7 +668,8 @@ test('F9 evidence facts: missing path, uncommitted path and wrong blob each fail
     repo,
   );
   assert.equal(uncommittedRun.status, 1, uncommittedRun.stdout + uncommittedRun.stderr);
-  // The receipt itself is uncommitted here too; FACT-02 must fire and FACT-05 covers the path state.
+  // (b) sub-case: the receipt itself is uncommitted too, so FACT-02 short-circuits here;
+  // the working-tree-only FACT-05 branch message itself is asserted by F15 (PF-EFF-05-FIX C2).
   assert.match(uncommittedRun.stdout, /\[error\] FACT-02/);
 
   // (c) wrong declared blob hash against the committed evidence blob
@@ -725,4 +739,124 @@ test('F13 uncommitted receipt detected even without --base (sealing does not dep
 
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stdout, /\[error\] FACT-02/);
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-05-FIX: closing the audit varF bypass (AUD-01, P1), the F9(b)
+// coverage gap (AUD-02, P2) and evidence-list deduplication (C3).
+// ---------------------------------------------------------------------------
+
+test('F14 varF regression: removing ## 交付事实 in the working tree fails FACT-02 with both blobs; the committed copy stays authoritative in both directions', (t) => {
+  // (a) committed facts healthy, working copy deleted the section: exit 1, FACT-02 names both
+  // hashes, and the (consistent) committed facts keep passing — never a silent exit 0.
+  const fixture = makeSealedRepo(t, { receiptSectionRemovedAfterCommit: true });
+  const result = runFacts(fixture);
+  assert.equal(result.status, 1, `section removal must not pass: ${result.stdout}${result.stderr}`);
+  const committed = git(fixture.repo, ['rev-parse', `HEAD:${fixture.receiptRel}`]);
+  const working = git(fixture.repo, ['hash-object', '--', fixture.receipt]);
+  assert.notEqual(committed, working);
+  assert.match(result.stdout, /\[error\] FACT-02/);
+  assert.match(result.stdout, new RegExp(committed.slice(0, 12)), 'the sealed committed blob must be named');
+  assert.match(result.stdout, new RegExp(working.slice(0, 12)), 'the working copy must be named');
+  assert.deepEqual(
+    factErrors(result.stdout).filter((line) => !line.includes('FACT-02')),
+    [],
+    `the committed facts are consistent, so FACT-02 is the only FACT error: ${result.stdout}`,
+  );
+
+  const json = runFacts(fixture, ['--json']);
+  assert.equal(json.status, 1);
+  const data = JSON.parse(json.stdout) as {
+    ok: boolean;
+    findings: Array<{ rule: string; severity: string; message: string }>;
+  };
+  assert.equal(data.ok, false);
+  const bypass = data.findings.find((finding) => finding.rule === 'FACT-02');
+  assert.ok(bypass, `FACT-02 finding missing: ${json.stdout}`);
+  assert.equal(bypass?.severity, 'error');
+
+  // (b) committed facts wrong, working copy deleted the section: FACT-02 must not be the end —
+  // the remaining rules re-run against the committed blob (reverse direction: committed wins).
+  const wrong = makeSealedRepo(t, { changedCount: 999, receiptSectionRemovedAfterCommit: true });
+  const wrongRun = runFacts(wrong);
+  assert.equal(wrongRun.status, 1, wrongRun.stdout + wrongRun.stderr);
+  assert.match(wrongRun.stdout, /\[error\] FACT-02/);
+  assert.match(
+    wrongRun.stdout,
+    /\[error\] FACT-04 declared changedCount=999 does not match the ## 变更文件 list/,
+    `FACT-04 must run against the committed 999, not the section-less working copy: ${wrongRun.stdout}`,
+  );
+  assert.match(wrongRun.stdout, /\[error\] FACT-04 declared changedCount=999 does not match the actual base diff/);
+});
+
+test('F15 FACT-05 branch: committed receipt declaring a working-tree-only evidence path asserts the uncommitted message, no FACT-02 short-circuit', (t) => {
+  const { repo, base } = makeRepo(t);
+  const evidenceRel = 'docs/engineering/evidence/T-FACT/K15.md';
+  const receiptRel = 'docs/engineering/tasks/交付-T-FACT.md';
+  mkdirSync(join(repo, 'docs', 'engineering', 'tasks'), { recursive: true });
+  mkdirSync(join(repo, 'docs', 'engineering', 'evidence', 'T-FACT'), { recursive: true });
+  writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 2;\n', 'utf8');
+  git(repo, ['add', '-A']);
+  git(repo, ['commit', '-m', 'implement']);
+  const head = git(repo, ['rev-parse', 'HEAD']);
+
+  // evidence exists only in the working tree (never staged, never committed)
+  writeFileSync(join(repo, evidenceRel), '# 证据 K15\n\n只有工作区存在。\n', 'utf8');
+  const receiptAbs = join(repo, receiptRel);
+  writeFileSync(
+    receiptAbs,
+    factReceiptText({
+      entries: ['src/app.ts', evidenceRel, receiptRel],
+      facts: factsJson({ base, head, changedCount: 2, evidence: [{ path: evidenceRel }] }),
+      verifiedAgainst: head,
+    }),
+    'utf8',
+  );
+  // commit the receipt only — the evidence file must stay untracked for this branch
+  git(repo, ['add', '--', receiptRel]);
+  git(repo, ['commit', '-m', 'receipt']);
+
+  const taskDir = tempDir(t, 'flow-facts-task-');
+  const task = writeFactTask(taskDir, { evidence: [evidenceRel] });
+  const result = run(
+    ['check-return', `--task=${task}`, `--receipt=${receiptAbs}`, `--repo=${repo}`, `--base=${base}`],
+    repo,
+  );
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stdout, /\[error\] FACT-02/, 'the sealed receipt must not be short-circuited away');
+  const errors = factErrors(result.stdout);
+  assert.equal(errors.length, 1, `exactly one FACT error: ${result.stdout}`);
+  assert.ok(
+    (errors[0] ?? '').startsWith('[error] FACT-05') &&
+      (errors[0] ?? '').includes(`missing evidence path ${evidenceRel}: it exists in the working tree but is not committed`),
+    `the actual FACT-05 message must be asserted: ${errors.join('\n')}`,
+  );
+});
+
+test('F16 duplicated identical evidence entries collapse before FACT-05: one drift error, no FACT-01 noise', (t) => {
+  const fixture = makeSealedRepo(t, {
+    factsOverride: ({ base, head, evidenceBlob }) =>
+      factsJson({
+        base,
+        head,
+        changedCount: 2,
+        evidence: [
+          { path: 'docs/engineering/evidence/T-FACT/K1.md', blob: evidenceBlob },
+          { path: 'docs/engineering/evidence/T-FACT/K1.md', blob: evidenceBlob },
+          { path: 'docs/engineering/evidence/T-FACT/K1.md' },
+        ],
+      }),
+    evidenceDriftAfterCommit: true,
+  });
+  const result = runFacts(fixture);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.deepEqual(
+    factErrors(result.stdout).filter((line) => !line.includes('FACT-05')),
+    [],
+    `identical duplicates are not a contradiction, so FACT-01 stays silent: ${result.stdout}`,
+  );
+  const drift = factErrors(result.stdout).filter((line) => line.includes('drifted from its committed blob'));
+  assert.equal(drift.length, 1, `duplicates must collapse to one entry, keeping order: ${result.stdout}`);
 });
