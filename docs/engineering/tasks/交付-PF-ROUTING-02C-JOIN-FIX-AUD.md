@@ -145,7 +145,7 @@ P0×0 / P1×0 / P2×0 / P3×0（新增）。两处审计 P2（F-JOIN-AUD-01/02�
 
 ## 需要人工复核
 
-- hard check 9（"变更文件 仅列回执自身"）与判据要求的 A1–A6 证据文件 + CR-12（实际变更 ⊆ 声明）存在措辞张力：本回执按前审计 JOIN-AUD  proven 实践列出全部自建 evidence/fixtures/回执（均在 allowed_paths 内），请 lead 确认该封包口径。
+- hard check 9（"变更文件 仅列回执自身"）与判据要求的 A1–A6 证据文件 + CR-12（实际变更 ⊆ 声明）存在措辞张力：本回执按前审计 JOIN-AUD proven 实践列出全部自建 evidence/fixtures/回执（均在 allowed_paths 内），请 lead 确认该封包口径。
 - 四项 P3 语义裁决（F-JOIN-AUD-03/04/05/06）归 lead。
 - 模型/会话独立性：本审计为 claude-ro / qwen4-max，与施工 attempt（builder claude / qwen3.8-flash）不同；子代理不写 agent-runs.jsonl，请 lead 以派单记录核对。
 - `routing-02c-join-aud` 分支与本分支合并顺序/冲突面。
