@@ -4,7 +4,7 @@ doc_type: task
 status: READY
 owner: unassigned
 reviewer: lead
-verified_against: 671cd19c6a30671d4c5d639d207d54147bd554ee
+verified_against: a23fac578ac1c718fc68e9b4bd772a466f43eede
 risk: L2
 ---
 
@@ -16,7 +16,7 @@ risk: L2
 - Reviewer: lead
 - Review level: L2
 - Repository: /Applications/My_everything/dsh/project-flow-eff-05-fix-aud
-- HEAD: 671cd19c6a30671d4c5d639d207d54147bd554ee
+- HEAD: a23fac578ac1c718fc68e9b4bd772a466f43eede
 - Read-only: yes
 - Allowed paths: docs/engineering/evidence/PF-EFF-05-FIX-AUD/**, docs/engineering/tasks/交付-PF-EFF-05-FIX-AUD.md, docs/engineering/experience/GEN-PF-EFF-05-FIX-AUD.md
 - Forbidden paths: .env, .env.*, .local/**, backups/**, docs/kit/**, KIE_Overall_Plan_V1.1/**, src/**, tests/**, docs/engineering/plans/**, .flow.json, models.json, models.example.json
@@ -174,7 +174,7 @@ Confirm each line is untouched; stop and report on any hit:
 - Calls / tokens: unknown / unknown
 - requireCommit: true
 - checkReturn: true
-- delivery.base: 671cd19c6a30671d4c5d639d207d54147bd554ee
+- delivery.base: a23fac578ac1c718fc68e9b4bd772a466f43eede
 
 ## 需要决定
 
