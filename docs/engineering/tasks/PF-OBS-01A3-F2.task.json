@@ -1,0 +1,189 @@
+{
+  "id": "PF-OBS-01A3-F2",
+  "title": "PF 观测台 A3-F2 · freshness unknown 形状与冻结消费者对齐",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-01A3-FOLLOWUP"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a3-followup",
+    "head": "2b30544"
+  },
+  "objective": "闭合 PF-OBS-01A3-FOLLOWUP 未交付的 F2：无法判定的 freshness Fact 使用 state=unknown/value=null；同步更新 observatory detail 适配器与 D6 测试，使冻结消费者与新形状一致；不改变可判定 freshness 的行为。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A3-FOLLOWUP.md",
+      "section": "F2 与需要 lead 决定"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/F2.md",
+      "section": "全部"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/raw/f2-freshness-shape.patch",
+      "section": "全部"
+    },
+    {
+      "path": "src/core/project-status.ts",
+      "section": "freshness Fact 构造"
+    },
+    {
+      "path": "plugin/observatory-detail.mjs",
+      "section": "index-hit document view freshness 映射"
+    },
+    {
+      "path": "tests/observatory-detail.test.ts",
+      "section": "D6"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "§5.20.1"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/project-status.ts",
+    "src/commands/project-status.ts",
+    "tests/project-status-core.test.ts",
+    "tests/project-status.test.ts",
+    "tests/fixtures/project-status/**",
+    "tests/observatory-detail.test.ts",
+    "tests/mcp-server.test.ts",
+    "plugin/observatory-detail.mjs",
+    "docs/DESIGN.md",
+    "docs/engineering/evidence/PF-OBS-01A3-F2/**",
+    "docs/engineering/tasks/交付-PF-OBS-01A3-FOLLOWUP.md",
+    "docs/engineering/tasks/交付-PF-OBS-01A3-F2.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "plugin/mcp-server.mjs",
+    "skills/**",
+    "src/cli.ts",
+    "src/core/doc-system.ts",
+    "src/core/task-package.ts",
+    "src/core/models.ts",
+    "src/core/run.ts",
+    "src/core/dispatch.ts",
+    "src/core/gate.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "docs/engineering/evidence/PF-OBS-01A3/**",
+    "docs/engineering/evidence/PF-OBS-01A3-FIX/**",
+    "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "tests/fixtures/scorecard/**"
+  ],
+  "criteria": [
+    {
+      "id": "F1",
+      "statement": "核心形状：freshness 无法判定时 Fact 必须 state=unknown 且 value=null，reason 保留；current/expired 必须保持 state=known 与实际三态字符串，不得降级；其他 Fact 形状不变。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-F2/F1.md"
+    },
+    {
+      "id": "F2",
+      "statement": "适配器对齐：plugin/observatory-detail.mjs 的 index-hit document 视图只在 state=known 时返回 value，否则返回字符串 unknown；tests/observatory-detail.test.ts D6 同时断言 core 的 state=unknown/value=null 与 detail 视图的 unknown，不得出现 null 或空值。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-F2/F2.md"
+    },
+    {
+      "id": "F3",
+      "statement": "既有行为不回退：F1 latest 只按可证日期、F3 evidence 递归一层（当前树 406 条 id 全唯一）、F4 两个容量诊断与保守 unknown、A3-FIX quotepath 解析均保持；golden 重新生成且只反映 F2 形状。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-F2/F3.md"
+    },
+    {
+      "id": "F4",
+      "statement": "质量门：npm run typecheck exit 0；npm run check 0 failed 且 pass>=899；npm run docs:check exit 0；定向测试覆盖 F1/F2 并先红后绿；check-return 以本包 setup 为 base exit 0/errors=0。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-F2/F4.md"
+    },
+    {
+      "id": "F5",
+      "statement": "交付边界：D1 仅产品/测试/设计；D2 仅证据/回执/GEN 与 A3-FOLLOWUP 回执状态更正；全部在 allowed；不 push、不跑正式 gate、不改历史证据与台账。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-F2/F5.md"
+    },
+    {
+      "id": "F6",
+      "statement": "簿记：把 docs/engineering/tasks/交付-PF-OBS-01A3-FOLLOWUP.md 的 status 改为 DONE_WITH_UNVERIFIED、verified_against 改为 4fc4060，并在 F2 决定段注明由 PF-OBS-01A3-F2 闭合；新回执 status=DONE_WITH_UNVERIFIED、verified_against 指向 D1。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-F2/F6.md"
+    }
+  ],
+  "non_goals": [
+    "不扩展 evidence 递归、不改 latest 算法、不改容量诊断、不新增命令或 MCP 工具、不改 scorecard、不跑正式 gate。"
+  ],
+  "red_lines": [
+    "必须 stage/commit D1/D2；通用 playbook 的 no-commit 句不适用。",
+    "known 的 current/expired 不得变成 unknown；unknown 不得继续携带字符串值。",
+    "observatory detail 只允许把已知值透出，unknown 统一字符串 unknown；不得返回 null。",
+    "不改 plugin/mcp-server.mjs、skills、任务包或历史 A3 证据。",
+    "测试仍只读、用隔离夹具；不碰 8787/8812、dev 栈、真实凭据。"
+  ],
+  "estimate": {
+    "minutes": 25,
+    "extensionMinutes": 10,
+    "confidence": "high",
+    "basis": "一个形状改动 + 一个适配器映射 + D6/golden 对齐 + 全量回归。",
+    "source": "package",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "grok-build-fast",
+      "codebuddy-hy4"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结论",
+      "逐条判据",
+      "先红后绿",
+      "未验证",
+      "发现分级",
+      "建议"
+    ],
+    "max_words": 1500
+  },
+  "experience": {
+    "note": "承接 PF-OBS-01A3-FOLLOWUP 的 F2 边界阻塞；本包只补形状与消费者。",
+    "candidates": [
+      {
+        "id": "L-002",
+        "hit": "project；unknown 与共享纯函数",
+        "rule": "判据收敛到接受 unknown 的共享纯函数",
+        "why": "freshness 由纯函数判定",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "把 §5.20.1 的 freshness 形状写成已交付口径：无法判定 => state=unknown/value=null；可判定 => state=known + 三态字符串。"
+  }
+}
