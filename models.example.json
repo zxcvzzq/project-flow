@@ -315,6 +315,18 @@
       "agent": "agy",
       "receiptVia": "stdout",
       "readOnly": true
+    },
+    "dsh-audit": {
+      "command": [
+        "/Applications/My_everything/dsh/project-flow/scripts/executors/dsh-headless.sh",
+        "workspace-write"
+      ],
+      "promptVia": "stdin",
+      "timeoutMs": 1800000,
+      "agent": "dsh",
+      "receiptVia": "stdout",
+      "readOnly": true,
+      "note": "Independent audit executor: workspace-write is required because the read-only sandbox denies test temp dirs; role-level read-only plus allowed_paths/check-return prevent product changes."
     }
   },
   "models": {
@@ -590,6 +602,12 @@
         "mimo-pro"
       ],
       "note": "Owner-directed MiMo Pro builder profile. Writable executor, suitable for builder/ops, never auditor. Use only when explicitly selected or as the next-build trial."
+    },
+    "auditor-dsh-audit": {
+      "prefer": [
+        "dsh-audit"
+      ],
+      "note": "Audit only; workspace-write for test temp dirs, product diff remains forbidden."
     }
   },
   "roles": {
