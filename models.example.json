@@ -518,19 +518,19 @@
     },
     "auditor": {
       "prefer": [
-        "codebuddy-hy4-ro",
+        "dsh-deepseek-ro",
         "grok-47-ro",
         "agy-hydrogen-high-ro"
       ],
-      "note": "Owner 2026-12-04: qwen monthly quota is low; do not use qwen for audit. MiMo Pro is a writable executor and is rejected for formal auditor; CodeBuddy RO is the executable read-only auditor, Grok 4.7 RO is document-capable only."
+      "note": "Executable read-only audit: DSH read-only first (read-only sandbox, Bash works, cheap). Grok 4.7 RO is document-capable only; CodeBuddy RO is denied Bash non-interactively; Copilot RO hit monthly quota; qwen paused."
     },
     "reviewer": {
       "prefer": [
-        "codebuddy-hy4-ro",
+        "dsh-deepseek-ro",
         "grok-47-ro",
         "agy-hydrogen-high-ro"
       ],
-      "note": "Same as auditor: CodeBuddy RO first; MiMo Pro is not read-only and cannot serve as formal auditor; no qwen while its monthly quota is low."
+      "note": "Executable read-only audit: DSH read-only first (read-only sandbox, Bash works, cheap). Grok 4.7 RO is document-capable only; CodeBuddy RO is denied Bash non-interactively; Copilot RO hit monthly quota; qwen paused."
     },
     "ops": {
       "adaptive": true,
@@ -566,11 +566,11 @@
     },
     "auditor-strong": {
       "prefer": [
-        "codebuddy-hy4-ro",
+        "dsh-deepseek-ro",
         "grok-47-ro",
         "gpt-astra-ro"
       ],
-      "note": "High-assurance audit: CodeBuddy RO first, Grok 4.7 RO, then GPT Astra RO. No qwen while its monthly quota is low. MiMo Pro is not eligible."
+      "note": "High-assurance audit: DSH read-only first; Grok 4.7 RO document-capable; GPT Astra RO only when cost is approved. MiMo Pro is not read-only."
     },
     "builder-strong": {
       "prefer": [
