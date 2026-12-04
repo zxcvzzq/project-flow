@@ -518,21 +518,25 @@
     },
     "auditor": {
       "prefer": [
-        "cc-qwen4-max-ro",
         "grok-47-ro",
+        "gpt-astra-ro",
+        "cc-qwen4-max-ro",
+        "agy-hydrogen-high-ro",
         "codebuddy-hy4-ro",
         "cc-qwen38-flash-ro"
       ],
-      "note": "独立审计：Qwen4-Max 只读为默认；Grok 4.7 只读为第二选择；qwen3.8-flash 仅用于低成本/简单审计。"
+      "note": "Owner 2026-12-04: use weekly-quota audit seats first — Grok 4.7 RO, then GPT Astra RO, then Qwen4-Max; agy is document-only because its read-only headless mode cannot run test commands."
     },
     "reviewer": {
       "prefer": [
-        "cc-qwen4-max-ro",
         "grok-47-ro",
+        "gpt-astra-ro",
+        "cc-qwen4-max-ro",
+        "agy-hydrogen-high-ro",
         "codebuddy-hy4-ro",
         "cc-qwen38-flash-ro"
       ],
-      "note": "独立复核：与 auditor 同档；Qwen4-Max 默认，Grok 4.7 次选。"
+      "note": "Same order as auditor: Grok 4.7 RO -> GPT Astra RO -> Qwen4-Max; agy RO only for document review."
     },
     "ops": {
       "adaptive": true,
@@ -568,10 +572,11 @@
     },
     "auditor-strong": {
       "prefer": [
-        "cc-qwen4-max-ro",
-        "grok-47-ro"
+        "grok-47-ro",
+        "gpt-astra-ro",
+        "cc-qwen4-max-ro"
       ],
-      "note": "高保证独立审计：优先 Qwen4-Max；Grok 4.7 read-only 沙箱为备选。"
+      "note": "High-assurance audit: Grok 4.7 RO first, GPT Astra RO second, Qwen4-Max third."
     },
     "builder-strong": {
       "prefer": [
