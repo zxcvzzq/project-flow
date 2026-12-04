@@ -217,13 +217,11 @@
     "codebuddy": {
       "command": [
         "codebuddy",
-        "-y",
         "-p",
+        "-y",
         "{prompt}",
         "--model",
         "{model}",
-        "--permission-mode",
-        "acceptEdits",
         "--output-format",
         "text"
       ],
