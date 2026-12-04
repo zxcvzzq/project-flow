@@ -1,0 +1,118 @@
+{
+  "id": "PF-EFF-07-AUD",
+  "title": "PF-EFF-07 independent audit of the blind calibration set",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-07-aud",
+    "head": "63240c5caa23965c1ad77e4e6841b48903f8ed35"
+  },
+  "objective": "Independently verify the frozen six-case calibration set, the machine-readable manifest, the deterministic scorer and the blinding protocol. Recompute the six cases from the manifest, exercise every fail-closed path, verify the blind pack does not encode answers, and confirm the quality gate. Do not modify product code or the frozen fixture. Report every claim you could not reproduce.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-EFF-CALIBRATION.md",
+      "section": "cases, manifest, scoring, blinding, limitations"
+    },
+    {
+      "path": "tests/fixtures/pf-eff-calibration/manifest.json"
+    },
+    {
+      "path": "tests/fixtures/pf-eff-calibration/score.mjs"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-07.md"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EFF-07-AUD/**",
+    "docs/engineering/tasks/交付-PF-EFF-07-AUD.md",
+    "docs/engineering/tasks/PF-EFF-07-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-EFF-07-AUD.md",
+    "docs/engineering/experience/GEN-PF-EFF-07-AUD.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/**",
+    "tests/fixtures/pf-eff-calibration/**",
+    "docs/engineering/plans/PF-EFF-CALIBRATION.md",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/tasks/PF-EFF-07.task.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Recompute all six cases from the manifest and fixture files. Three known-bad cases each contain exactly one concrete material defect; three clean controls contain no material defect. The blind pack must not encode the expected verdict in file names, order, metadata or prose. Report any case that is trivially identifiable or ambiguous.",
+      "evidence": "docs/engineering/evidence/PF-EFF-07-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Run the scoring script with at least three synthetic findings sets: a perfect set, one false positive, one false negative. Confirm sensitivity/specificity/FN/FP arithmetic, deterministic output, and fail-closed behavior for unknown case id, duplicate finding, missing case, malformed JSON and illegal verdict.",
+      "evidence": "docs/engineering/evidence/PF-EFF-07-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Verify the blinding protocol: auditor sees only artifact and claim, not expected verdict/rationale; scorer sees sealed findings; two frozen auditors are recorded separately, not averaged; each case maps to S1-S6 or a clean-control expectation; limitations and small-n warning are present.",
+      "evidence": "docs/engineering/evidence/PF-EFF-07-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: typecheck 0, npm run check at least 951 passed, npm run docs:check 0, and the builder receipt passes check-return against the setup base with errors=0. No product/fixture change by the auditor.",
+      "evidence": "docs/engineering/evidence/PF-EFF-07-AUD/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No ranking of named agents or models from six synthetic cases.",
+    "No change to the frozen cases, manifest, scorer or protocol.",
+    "No real credentials or external side effects."
+  ],
+  "red_lines": [
+    "Do not open the sealed expected-verdict side before writing your own findings. Do not modify the fixture to make a case pass. Do not average two auditors into one verdict."
+  ],
+  "self_check": [
+    "State whether the blind pass was actually run before opening the sealed side.",
+    "Record the exact commands and exit codes for every scorer path.",
+    "Name any case whose defect is not concrete enough to be material."
+  ],
+  "estimate": {
+    "minutes": 50,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "Docs/fixtures-only L2 audit; six cases, one scorer, one protocol. DSH audit executor is workspace-write for temp dirs but product/fixture paths are forbidden.",
+    "primary": "dsh-audit",
+    "fallback": [
+      "grok-47-ro"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "note": "Audit evidence only; the calibration protocol is frozen by the builder."
+  }
+}
