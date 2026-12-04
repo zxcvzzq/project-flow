@@ -491,14 +491,14 @@
       "adaptive": true,
       "strategy": "weighted",
       "prefer": [
+        "mimo-flash",
         "codebuddy-hy4",
-        "cc-qwen38-flash",
         "grok-build-fast",
         "dsh-deepseek",
         "codex-sol",
-        "mimo-flash"
+        "cc-qwen38-flash"
       ],
-      "note": "按用户 2026-12-03 指示：Copilot/Qoder 额度耗尽，移出默认池；默认加权依次 CodeBuddy、Claude Code qwen3.8、Grok、DSH DeepSeek、Codex Sol、MiMo。gpt-6.2-sol/high（codex-sol）与 deepseek-v4-flash（dsh-deepseek）是正式实施选项，L2+ 可用 builder-strong 显式首发。"
+      "note": "默认加权：MiMo 优先，qwen3.8-flash 末位（2026-12-04 负责人指示）。"
     },
     "auditor": {
       "prefer": [
@@ -561,6 +561,7 @@
       "prefer": [
         "codex-sol",
         "dsh-deepseek",
+        "mimo-flash",
         "grok-build-fast",
         "cc-qwen38-flash",
         "codebuddy-hy4"
