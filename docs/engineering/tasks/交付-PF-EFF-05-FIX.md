@@ -52,7 +52,8 @@ check-return 的事实层不再信任工作区的"退出声明"：提交于 HEAD
 - 同场景重放（修复后 CLI，同两个 blob 哈希）→ **exit 1**，唯一 FACT error：`FACT-02 section-removal bypass: … hashes to 44a7fb65… and carries no ## 交付事实 section, but the committed receipt blob cdf639fb… at HEAD seals delivery facts; the committed blob is authoritative`；完好对照场景 → exit 0/errors=0（无健康回执回归）。
 - 反向（self_check 第 2 条，「曾经通过、现在失败」类的对偶）：committed changedCount=999、工作区改"对"为 2 → exit 1，FACT-02 + 两条 FACT-04 照引 **committed 的 999**（工作区副本不被采信）；FACT-05 仅工作区证据场景 varJ → exit 1、errors=1、命中逐字消息且无 FACT-02，随后按正当路径提交该证据文件后转为设计的 FACT-03 stale（C2.md §2）。
 - 本回执自身的密封对照（self_check 第 1 条延伸）：批前基线（facts.base、--base）`4cc47c50f0a655e5aada7c1049e039e9c479c69f`；实现/证据提交（facts.head、verified_against）`67065548698f79c2eed011b5b6f054ac0db13ccc`；证据 blob（D1 时点）：C1 `bea6ec3086c68592dcce555f46f35dfead9ba367`、C2 `0692664f6917522c07548a22ce94b63f1aead151`、C3 `90f8f5bf3ede4ac0c482bc71605be38f8d1c27ae`、C4 `0ebc3dcb3e3d8e0ae9dab8136d7a94fee62cc005`、C5 `c80e4eb64e738b51426d2bd7addab39cc692bdde`。回执不声明自身 blob（自指）；由 check-return 比较 `git rev-parse HEAD:docs/engineering/tasks/交付-PF-EFF-05-FIX.md` 与工作区 `git hash-object` 完成密封。
-- 密封前运行 `node src/cli.ts check-return --task=docs/engineering/tasks/PF-EFF-05-FIX.task.json --receipt=docs/engineering/tasks/交付-PF-EFF-05-FIX.md --base=4cc47c5` → **exit 1**，`FACT-02 receipt is not committed at HEAD 6706554…; the working-tree facts are not sealed`（设计好的红，证明未密封回执不被放行）。
+- 密封前运行 `node src/cli.ts check-return --task=docs/engineering/tasks/PF-EFF-05-FIX.task.json --receipt=docs/engineering/tasks/交付-PF-EFF-05-FIX.md --base=4cc47c5` → **exit 1**，`FACT-02 receipt is not committed at HEAD 67065548698f79c2eed011b5b6f054ac0db13ccc; the working-tree facts are not sealed`，errors=1（设计好的红，证明未密封回执不被放行）。
+- receipt-only 提交后同命令复跑 → **exit 0**，`errors=0 warnings=1`（唯一 warning 是 CR-12 对回执载体自身的「声明但未计入 diff」，与 PF-EFF-05 批次口径一致）；追加本段后再次 receipt-only 提交并对最终 committed blob 复跑，仍 **exit 0 / errors=0**（审计方可直接复跑核验）。
 
 ## Unverified
 
