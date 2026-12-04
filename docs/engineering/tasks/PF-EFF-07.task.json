@@ -1,0 +1,119 @@
+{
+  "id": "PF-EFF-07",
+  "title": "PF-EFF-07 calibration challenges for audit scoring",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-07",
+    "head": "bad4f78"
+  },
+  "objective": "Build a small, blind, deterministic calibration set that proves whether an auditor can catch material defects rather than merely produce findings. Deliver three known-bad cases with one concrete material defect each, three clean controls with no material defect, a machine-readable manifest, a scoring script, and a short protocol. No product code and no changes to the audit runner.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+      "section": "PF-EFF-07 calibration and the package DAG"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md",
+      "section": "S1-S6 stop conditions and audit scoring"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-EFF-01.task.json",
+      "section": "protocol and fixture baseline"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/plans/PF-EFF-CALIBRATION.md",
+    "tests/fixtures/pf-eff-calibration/**",
+    "docs/engineering/evidence/PF-EFF-07/**",
+    "docs/engineering/tasks/交付-PF-EFF-07.md",
+    "docs/engineering/experience/GEN-PF-EFF-07.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/**",
+    "tests/*.test.ts",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/tasks/PF-EFF-07.task.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Freeze six calibration cases: three known-bad cases each containing exactly one concrete material defect that a competent auditor must catch, and three clean controls with no material defect. Each case includes a self-contained artefact or excerpt, a claim, an expected verdict, a short rationale, and a masking note. No real secrets or private data.",
+      "evidence": "docs/engineering/evidence/PF-EFF-07/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Provide a machine-readable manifest and a deterministic scoring script. The script consumes an auditor findings file, maps findings to cases, and reports per-case pass/fail, sensitivity, specificity, false positives and false negatives. Unknown case ids, duplicate findings and malformed input fail closed with a non-zero exit and a single-line error.",
+      "evidence": "docs/engineering/evidence/PF-EFF-07/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Document the blinding protocol: the auditor sees only the case artefact and claim, not the expected verdict or rationale; the scorer sees the sealed findings; disagreement between two frozen auditors is recorded, not averaged away. Map each case to at least one S1-S6 stop condition or a clean-control expectation. State limitations and the small-n warning.",
+      "evidence": "docs/engineering/evidence/PF-EFF-07/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: typecheck 0, npm run check at least 951 passed, npm run docs:check 0, and check-return against the setup base reports errors=0. No product code changes; no push; no gate.",
+      "evidence": "docs/engineering/evidence/PF-EFF-07/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No ranking of named agents or models from six synthetic cases.",
+    "No changes to the audit runner, lane protocol, or production code.",
+    "No real credentials, customer data, or external side effects."
+  ],
+  "red_lines": [
+    "Do not let the builder or auditor see expected verdicts before the blind pass. Do not encode the answer in file names, ordering, or metadata. Do not weaken a known-bad case until it passes."
+  ],
+  "self_check": [
+    "The receipt links each criterion to a raw command and output.",
+    "The six cases have no duplicate defect pattern and no case is trivially identifiable from its name.",
+    "State whether the second-coder pass was actually run or remains unverified."
+  ],
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 30,
+    "confidence": "medium",
+    "basis": "Six small cases plus one scoring script and one protocol; MiMo Pro is the owner-selected builder trial. No product code.",
+    "primary": "mimo-pro",
+    "fallback": [
+      "mimo-flash"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-EFF-CALIBRATION.md"
+    ],
+    "note": "New calibration protocol and fixtures only."
+  }
+}
