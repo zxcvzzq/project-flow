@@ -217,6 +217,7 @@
     "codebuddy": {
       "command": [
         "codebuddy",
+        "-y",
         "-p",
         "{prompt}",
         "--model",
