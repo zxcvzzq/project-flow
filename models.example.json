@@ -504,8 +504,8 @@
       "adaptive": true,
       "strategy": "weighted",
       "prefer": [
-        "codebuddy-hy4",
         "mimo-flash",
+        "codebuddy-hy4",
         "grok-build-fast",
         "grok-420-build",
         "agy-hydrogen-high",
@@ -514,7 +514,7 @@
         "codex-sol",
         "cc-qwen38-flash"
       ],
-      "note": "默认加权：CodeBuddy 优先，MiMo 次位；Grok 4.2/4.20、Antigravity Hydrogen high/medium 进入候选池；qwen3.8-flash 末位。2026-12-04 负责人指示。"
+      "note": "2026-12-04 owner instruction: use MiMo first and give it time to consume the remaining quota; CodeBuddy second, qwen3.8-flash last. Grok 4.2/4.20 and Antigravity Hydrogen remain candidates behind the top two."
     },
     "auditor": {
       "prefer": [
