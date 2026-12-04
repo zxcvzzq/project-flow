@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-assignment-cap-negative-zero",
+  "syntheticDryRun": true,
+  "cap": -1,
+  "note": "PF-EFF-08-FIX2 C1: cap -1 with NO eligible records. The old readout only rejected this by accident (\"light cap exceeded: 0 eligible L0/L1 records > cap -1\"), never naming the cap as an invalid envelope field. A negative cap must fail closed up front with exit 2 naming assignment.cap, regardless of record counts, like every other invalid cap shape.",
+  "preBuildCheckRecordFields": [
+    "schemaVersion",
+    "taskId",
+    "packageBlobSha",
+    "assignedBy",
+    "claimedLane",
+    "declaredSignals",
+    "scopeGuardMatches",
+    "computedFloor",
+    "verdict",
+    "reasonCodes",
+    "effectiveLane",
+    "checkerSession",
+    "checkerModel",
+    "executorModel",
+    "decidedAt",
+    "bindingCommit"
+  ],
+  "assignments": [
+    {
+      "schemaVersion": 1,
+      "assignmentId": "ASG-05",
+      "taskId": "SYN-PILOT-05",
+      "packageBlobSha": "1111111111111111111111111111111111111111",
+      "assignedBy": "lead",
+      "claimedLane": "L1",
+      "declaredSignals": [
+        "single-module-behaviour"
+      ],
+      "scopeGuardMatches": [],
+      "computedFloor": "L1",
+      "verdict": "confirm",
+      "reasonCodes": [],
+      "effectiveLane": "L2",
+      "checkerSession": "sess-lanecheck-01",
+      "checkerModel": "model-lanecheck-x",
+      "executorModel": "model-builder-y",
+      "decidedAt": "2026-12-05T09:00:00.000Z",
+      "bindingCommit": "2222222222222222222222222222222222222222",
+      "eligible": false,
+      "lightCapHit": false,
+      "syntheticDryRun": true
+    }
+  ]
+}

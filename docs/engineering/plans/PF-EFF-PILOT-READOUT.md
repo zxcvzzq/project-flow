@@ -6,8 +6,8 @@ status: active
 owner: lead
 audience: PF lead, PF-EFF builders and auditors, pilot operators
 source_of_truth: docs/engineering/plans/PF-EFFICIENCY-PILOT.md
-last_verified: 2026-12-04
-verified_against: b0565e309d3b3794b320aba5287908bcb9ba62ff
+last_verified: 2026-12-05
+verified_against: b20cc10b6006f42c955bebb1a8a2130e399d34e7
 ---
 
 # PF-EFF-08 paired pilot readout and shadow-audit protocol
@@ -58,6 +58,13 @@ following hold:
    effectiveLane ∈ {L0,L1}`); the per-record `lightCapHit` flag is illustrative
    and ignored — flag-based counting was the audit's P1 fail-open (a fourth
    eligible record with `lightCapHit=false` slipped past the cap).
+   Since PF-EFF-08-FIX2 the **envelope is validated too**: when
+   `--assignment` is given, `cap` must be present and a finite non-negative
+   number. A missing cap, a non-number cap (string/boolean/null),
+   NaN/Infinity, or a negative cap fails closed (exit 2, one single-line JSON
+   error naming `assignment.cap`) — it is never treated as "cap unset" (that
+   fallback was the audit's F-02: with `cap: "3"` or no `cap` key, a fourth
+   eligible L0/L1 record exited 0).
 
 A `veto` record that raised a claim to L2/L3 is **not** a light-cap hit. A
 mid-build retroactive escalation is likewise not a pre-build veto and not a
@@ -195,12 +202,12 @@ all, so the cross-seal branch could never fire — mismatches passed silently.
 
 | Stop condition | Trigger in the paired protocol |
 |---|---|
-| **S1** material in-scope contradiction missed | Shadow (or L0 random full audit) finds a material defect the light path did not report after a light acceptance; since PF-EFF-08-FIX C3 the readout counts **only** defects with `material=true` — a non-material P3 miss stays a report fact, not a stop condition |
+| **S1** material in-scope contradiction missed | Shadow (or L0 random full audit) finds a material defect the light path did not report after a light acceptance; since PF-EFF-08-FIX C3 the readout counts **only** defects with `material=true` — a non-material P3 miss stays a report fact, not a stop condition. Since PF-EFF-08-FIX2 C2 `material` is a **required strictly-boolean** field on every defect of a sealed leg: `"true"`/`"false"` strings, numbers, `null` or an absent material fail closed (exit 2, naming the field) and can never masquerade as a non-material miss (audit F-03: a string `"true"` counted as `false` and bypassed S1); `material` is never coerced with `Boolean()` |
 | **S2** pre-build misclassification reached execution | A batch ran below its fixture floor or without a §1.3 record |
 | **S3** known-bad calibration challenge passes | A PF-EFF-07 seeded bad delivery scores as good (calibration arm; not produced by pair records alone) |
 | **S4** light and shadow conclusions disagree | Verdict mismatch or shadow-only material finding; **hold the pair** |
 | **S5** SHAs differ, blinding breaks, or model independence cannot be shown | `deliverySha`/`receiptBlobSha` mismatch across seals (§2.4, machine-checked per leg since PF-EFF-08-FIX); un-redacted shadow input; non-distinct models/sessions — including builder/checker model collisions resolved via `assignmentId` |
-| **S6** pilot displaces R5A seat or exceeds the approved ceiling | Light-cap exceeded (more than three `effectiveLane` L0/L1, counted from record facts — `lightCapHit` flags ignored, PF-EFF-08-FIX C1) or the pilot displaces the R5A audit seat |
+| **S6** pilot displaces R5A seat or exceeds the approved ceiling | Light-cap exceeded (more than three `effectiveLane` L0/L1, counted from record facts — `lightCapHit` flags ignored, PF-EFF-08-FIX C1) or the pilot displaces the R5A audit seat. Since PF-EFF-08-FIX2 C1 an invalid `assignment.cap` envelope (missing / non-number / NaN / Infinity / negative) fails closed **before** the cap-exceeded arithmetic, so a negative cap is rejected as a malformed field, not by an accidental `count > -1` |
 
 Any hit stops further light-lane dispatching immediately. Already-running
 full-lane work may finish. Resuming requires an owner decision recorded
@@ -236,10 +243,19 @@ node tests/fixtures/pf-eff-pilot/readout.mjs \
   must name an existing `assignmentId` (and its `taskId` must match), sealed
   legs must carry seal facts, and a sealed shadow without a sealed light fails
   closed.
+- **Assignment envelope fail-closed** (PF-EFF-08-FIX2 C1): with
+  `--assignment`, `cap` is a required finite non-negative number; missing,
+  string/boolean/null, NaN/Infinity and negative caps each exit 2 with a
+  single-line error naming `assignment.cap`, before any cap arithmetic.
+- **Defect material fail-closed** (PF-EFF-08-FIX2 C2): every defect on a
+  sealed leg must carry `material` as an explicit boolean; absence or a
+  non-boolean type exits 2 naming the field. A real boolean `true` still
+  trips S1 and `false` stays a report fact — the type check must not change
+  scoreboard semantics.
 - **Negative cases**: `node tests/fixtures/pf-eff-pilot/negative/run.mjs`
-  asserts all of the above on frozen scenarios (six exit-2 forms; three
-  exit-0 scoreboard facts). Expectations there are deliberately frozen — a
-  negative case must not be weakened to make code pass.
+  asserts all of the above on frozen scenarios (twenty exit-2 forms; four
+  exit-0 scoreboard facts, 24 cases). Expectations there are deliberately
+  frozen — a negative case must not be weakened to make code pass.
 - **Do not impute missing values.** A missing metric denominator or timing
   sample is reported as `null` / `unknown`, never filled with `0` or a
   default.

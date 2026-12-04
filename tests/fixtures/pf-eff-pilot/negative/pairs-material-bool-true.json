@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-pairs-material-bool-true",
+  "syntheticDryRun": true,
+  "note": "PF-EFF-08-FIX2 C2 positive control: a real boolean material=true shadow-only miss on an accepted light pair must STILL trigger S1 (exit 0, S1.hit=true) — the stricter type check must not weaken the scoreboard.",
+  "pairs": [
+    {
+      "schemaVersion": 1,
+      "pairId": "PAIR-NM-01",
+      "taskId": "SYN-PILOT-02",
+      "assignmentId": "ASG-02",
+      "deliverySha": "efefefefefefefefefefefefefefefefefefefef",
+      "receiptBlobSha": "abababababababababababababababababababab",
+      "light": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T18:00:00.000Z",
+        "deliverySha": "efefefefefefefefefefefefefefefefefefefef",
+        "receiptBlobSha": "abababababababababababababababababababab",
+        "model": "model-light-j",
+        "sessionId": "sess-light-05",
+        "verdict": "ACCEPTED",
+        "defects": [],
+        "falsifiers": [
+          "F1-output-shape"
+        ],
+        "affectedTests": [
+          "tests/fixtures/pf-eff-pilot/readout.mjs"
+        ],
+        "runId": "run-light-05",
+        "attempt": 1,
+        "failure": "none"
+      },
+      "shadow": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T19:00:00.000Z",
+        "deliverySha": "efefefefefefefefefefefefefefefefefefefef",
+        "receiptBlobSha": "abababababababababababababababababababab",
+        "model": "model-shadow-k",
+        "sessionId": "sess-shadow-06",
+        "verdict": "ACCEPTED",
+        "defects": [
+          {
+            "id": "SYN-DX",
+            "severity": "P2",
+            "title": "cosmetic log-prefix drift (non-material)",
+            "material": true
+          }
+        ],
+        "runId": "run-shadow-06",
+        "attempt": 1,
+        "failure": "none",
+        "blindingIntact": true
+      },
+      "syntheticDryRun": true
+    }
+  ]
+}

@@ -78,7 +78,7 @@
     "S1": {
       "meaning": "material in-scope contradiction missed",
       "pairedTrigger": "shadow (or L0 random full audit) finds a material defect the light path did not report after a light acceptance",
-      "counting": "Only defects with material=true count (PF-EFF-08-FIX C3). A non-material P3 missed by an accepted light run stays a report fact in missedByLightIds and must NOT trigger S1. Case: negative/pairs-s1-nonmaterial-p3.json (exit 0, S1 hit=false)."
+      "counting": "Only defects with material=true count (PF-EFF-08-FIX C3). A non-material P3 missed by an accepted light run stays a report fact in missedByLightIds and must NOT trigger S1. Case: negative/pairs-s1-nonmaterial-p3.json (exit 0, S1 hit=false). Since PF-EFF-08-FIX2 C2 a non-boolean or absent material fails closed (exit 2) — it can no longer masquerade as a non-material miss; negative/pairs-material-bool-true.json is the exit-0 positive control that a real boolean true still trips S1."
     },
     "S2": {
       "meaning": "pre-build misclassification reached execution",
@@ -105,7 +105,7 @@
     "S6": {
       "meaning": "pilot displaces R5A audit seat or exceeds the approved ceiling",
       "pairedTrigger": "light-cap exceeded (more than three effectiveLane L0/L1) or the pilot displaces the R5A audit seat",
-      "counting": "Since PF-EFF-08-FIX C1 the cap is counted from record facts (eligible=true ∧ effectiveLane in {L0,L1}); a lightCapHit flag is never consulted. Exceeding the cap fails closed (exit 2, negative/pairs and negative/assignment-fourth-eligible.json), so a shipped report only ever shows the count within cap."
+      "counting": "Since PF-EFF-08-FIX C1 the cap is counted from record facts (eligible=true ∧ effectiveLane in {L0,L1}); a lightCapHit flag is never consulted. Exceeding the cap fails closed (exit 2, negative/pairs and negative/assignment-fourth-eligible.json), so a shipped report only ever shows the count within cap. Since PF-EFF-08-FIX2 C1 the envelope is validated too: when --assignment is given, cap must be present and a finite non-negative number; missing/string/boolean/null/NaN/Infinity/negative caps exit 2 naming assignment.cap instead of silently unsetting the cap."
     }
   },
   "pairRecordFields": [
@@ -137,13 +137,13 @@
   ],
   "legFieldsNote": "deliverySha and receiptBlobSha are required on every SEALED leg (PF-EFF-08-FIX C2); the comparison across seals is only machine-checkable because of that.",
   "defectFields": ["id", "severity", "title", "material"],
-  "defectFieldsNote": "material=true is what makes a shadow-only miss count for S1 (PF-EFF-08-FIX C3); absent means false.",
+  "defectFieldsNote": "material=true is what makes a shadow-only miss count for S1 (PF-EFF-08-FIX C3). Since PF-EFF-08-FIX2 C2 material is a REQUIRED strictly-boolean field on every defect of a sealed leg: a string \"true\"/\"false\", a number, null or an absent material fails closed (exit 2, naming the field) — the old \"absent means false\" note described the fail-open the audit flagged (F-03) and is retired.",
   "severities": ["P0", "P1", "P2", "P3", "unknown"],
   "failureKinds": ["none", "quota", "auth", "other"],
   "negativeCases": {
     "dir": "tests/fixtures/pf-eff-pilot/negative/",
     "runner": "node tests/fixtures/pf-eff-pilot/negative/run.mjs",
-    "contract": "Six malformed assignment/pair forms exit 2 with one single-line JSON error naming the rule; three protocol-fact scenarios exit 0 and must show their S5/S1 scoreboard facts. Expectations are frozen in run.mjs; weakening a case to make it pass violates the task red line.",
+    "contract": "Malformed assignment/pair/envelope forms exit 2 with one single-line JSON error naming the rule (PF-EFF-08-FIX: six record-level forms; PF-EFF-08-FIX2: seven assignment.cap envelope shapes and five material type shapes); protocol-fact scenarios exit 0 and must show their S5/S1 scoreboard facts. Expectations are frozen in run.mjs; weakening a case to make it pass violates the task red line.",
     "cases": [
       "assignment-auditor-assigned (exit 2)",
       "assignment-invalid-verdict (exit 2)",
@@ -155,13 +155,17 @@
       "pairs-missing-leg-seal-facts (exit 2)",
       "pairs-seal-mismatch (exit 0, S5 hit)",
       "pairs-s1-nonmaterial-p3 (exit 0, S1 not hit)",
-      "pairs-model-collision with assignment-model-collision (exit 0, S5 hit)"
+      "pairs-model-collision with assignment-model-collision (exit 0, S5 hit)",
+      "assignment-cap-string/boolean/null/missing/infinity/negative + cap-negative with zero eligible records (each exit 2, names assignment.cap; PF-EFF-08-FIX2 C1)",
+      "pairs-material-string-true/string-false/number/null/missing (each exit 2, names the material field; PF-EFF-08-FIX2 C2)",
+      "pairs-material-bool-true (exit 0, S1 hit — positive control; PF-EFF-08-FIX2 C2)"
     ]
   },
   "redLines": [
     "Do not count a synthetic dry-run as a real pilot pair.",
     "Do not let the light auditor see the shadow conclusion before sealing.",
     "Do not impute missing metrics.",
-    "Do not leave a fail-open path for a malformed assignment record (PF-EFF-08-FIX)."
+    "Do not leave a fail-open path for a malformed assignment record (PF-EFF-08-FIX).",
+    "Do not accept a missing/invalid assignment.cap by falling back to 'cap unset', and do not coerce a non-boolean material with Boolean()/=== (PF-EFF-08-FIX2)."
   ]
 }

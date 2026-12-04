@@ -6,7 +6,10 @@
  * frozen contract: the expected exit code, exactly one line of JSON on stdout,
  * empty stderr (no stack trace, no partial report). Exit-2 cases must name the
  * violated rule in `error`; exit-0 protocol-fact cases must show the expected
- * S1/S5 scoreboard facts. One case per defect closed by PF-EFF-08-FIX C1/C2/C3.
+ * S1/S5 scoreboard facts. One case per defect closed by PF-EFF-08-FIX C1/C2/C3
+ * and by PF-EFF-08-FIX2 C1 (assignment.cap envelope fail-closed) / C2
+ * (defect material strictly boolean); the bool-true case is the positive
+ * control that the stricter type check must not weaken S1.
  *
  * The expectations below are frozen on purpose: weakening a case here until it
  * passes is the red line this runner exists to guard ("do not weaken a negative
@@ -117,6 +120,98 @@ const CASES = [
     assignment: 'assignment-model-collision.json',
     expectExit: 0,
     fact: (r) => s5Hit(r, 'modelIndependenceFailIds', 'PAIR-MC-01'),
+  },
+  // PF-EFF-08-FIX2 C1: assignment.cap envelope must fail closed, naming the
+  // field, for every invalid shape (and independently of record counts).
+  {
+    name: 'assignment-cap-string',
+    pairs: 'main',
+    assignment: 'assignment-cap-string.json',
+    expectExit: 2,
+    errorIncludes: 'assignment.cap must be a finite non-negative number, got string "3"',
+  },
+  {
+    name: 'assignment-cap-boolean',
+    pairs: 'main',
+    assignment: 'assignment-cap-boolean.json',
+    expectExit: 2,
+    errorIncludes: 'assignment.cap must be a finite non-negative number, got boolean true',
+  },
+  {
+    name: 'assignment-cap-null',
+    pairs: 'main',
+    assignment: 'assignment-cap-null.json',
+    expectExit: 2,
+    errorIncludes: 'assignment.cap must be a finite non-negative number, got null',
+  },
+  {
+    name: 'assignment-cap-missing',
+    pairs: 'main',
+    assignment: 'assignment-cap-missing.json',
+    expectExit: 2,
+    errorIncludes: 'assignment.cap missing',
+  },
+  {
+    name: 'assignment-cap-infinity',
+    pairs: 'main',
+    assignment: 'assignment-cap-infinity.json',
+    expectExit: 2,
+    errorIncludes: 'assignment.cap must be a finite non-negative number, got number Infinity',
+  },
+  {
+    name: 'assignment-cap-negative',
+    pairs: 'main',
+    assignment: 'assignment-cap-negative.json',
+    expectExit: 2,
+    errorIncludes: 'assignment.cap must be a finite non-negative number, got number -1',
+  },
+  {
+    name: 'assignment-cap-negative-zero-records',
+    pairs: 'main',
+    assignment: 'assignment-cap-negative-zero.json',
+    expectExit: 2,
+    errorIncludes: 'assignment.cap must be a finite non-negative number, got number -1',
+  },
+  // PF-EFF-08-FIX2 C2: defect material must be a required, strictly boolean
+  // field; a type slip must fail closed naming the field, never coerce.
+  {
+    name: 'pairs-material-string-true',
+    pairs: 'pairs-material-string-true.json',
+    expectExit: 2,
+    errorIncludes: 'material must be a boolean, got string "true"',
+  },
+  {
+    name: 'pairs-material-string-false',
+    pairs: 'pairs-material-string-false.json',
+    expectExit: 2,
+    errorIncludes: 'material must be a boolean, got string "false"',
+  },
+  {
+    name: 'pairs-material-number',
+    pairs: 'pairs-material-number.json',
+    expectExit: 2,
+    errorIncludes: 'material must be a boolean, got number 1',
+  },
+  {
+    name: 'pairs-material-null',
+    pairs: 'pairs-material-null.json',
+    expectExit: 2,
+    errorIncludes: 'material must be a boolean, got null',
+  },
+  {
+    name: 'pairs-material-missing',
+    pairs: 'pairs-material-missing.json',
+    expectExit: 2,
+    errorIncludes: 'missing material (required boolean',
+  },
+  {
+    name: 'pairs-material-bool-true',
+    pairs: 'pairs-material-bool-true.json',
+    expectExit: 0,
+    fact: (r) =>
+      r?.stopConditions?.S1?.hit === true &&
+      Array.isArray(r?.stopConditions?.S1?.evidence) &&
+      r.stopConditions.S1.evidence.some((m) => m.defectId === 'SYN-DX' && m.material === true),
   },
 ];
 

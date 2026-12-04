@@ -12,6 +12,19 @@
  * exit 2, no stack trace, no partial report. Missing metrics are never
  * imputed (null / unknown, not 0).
  *
+ * PF-EFF-08-FIX2 (audit P2 closure, F-02/F-03):
+ *   - The assignment ENVELOPE itself is validated: when --assignment is given,
+ *     cap must be present and a finite non-negative number. A missing cap, a
+ *     non-number cap (string/boolean/null), NaN/Infinity, or a negative cap
+ *     fails closed (exit 2) naming assignment.cap; it is never treated as
+ *     "cap unset" (the old fail-open: `typeof cap === 'number' ? cap : null`
+ *     let a fourth eligible L0/L1 record pass silently).
+ *   - Every defect on a sealed leg carries a REQUIRED, strictly-boolean
+ *     `material`. A string "true"/"false", a number, null or a missing
+ *     material fails closed (exit 2) naming the field; material is never
+ *     coerced with Boolean() or compared loosely (the old fail-open: a
+ *     string "true" read as non-material and bypassed S1).
+ *
  * PF-EFF-08-FIX (audit P1 closure):
  *   - Assignment records are fully validated (16 pre-build fields,
  *     assignedBy=lead, verdict in {confirm,veto}, valid lanes, eligible=true
@@ -98,6 +111,19 @@ function isNonEmptyString(value) {
 
 function isObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// Type-preserving one-line value description for fail-closed errors: naming
+// only `typeof` would print string "3" and number 3 identically, and the whole
+// point of PF-EFF-08-FIX2 is that the TYPE is the violation.
+function describeValue(value) {
+  if (value === undefined) return 'missing';
+  if (value === null) return 'null';
+  if (typeof value === 'string') return `string ${JSON.stringify(value)}`;
+  if (typeof value === 'number') return `number ${String(value)}`;
+  if (typeof value === 'boolean') return `boolean ${String(value)}`;
+  if (Array.isArray(value)) return 'array';
+  return 'object';
 }
 
 const VERDICTS = new Set(['ACCEPTED', 'CHANGES_REQUESTED', 'BLOCKED']);
@@ -206,6 +232,21 @@ for (const pair of pairs) {
         if (defect.severity !== undefined && !SEVERITIES.has(defect.severity)) {
           fail(`pair ${pairId}: ${side} defect ${defect.id} has invalid severity: ${String(defect.severity)}`);
         }
+        // PF-EFF-08-FIX2 C2: material is required and strictly boolean on every
+        // defect of a sealed leg. The old code only read `defect.material ===
+        // true`, so a string "true" counted as non-material and a real
+        // shadow-only material miss bypassed S1 (audit F-03). Absent no longer
+        // "means false" (that was pair-protocol.json's old defectFieldsNote):
+        // absence is malformed input and fails closed, naming the field.
+        if (defect.material === undefined) {
+          fail(`pair ${pairId}: ${side} defect ${defect.id} missing material (required boolean: true or false)`);
+        }
+        if (typeof defect.material !== 'boolean') {
+          fail(
+            `pair ${pairId}: ${side} defect ${defect.id} material must be a boolean, got ${describeValue(defect.material)} ` +
+              '(material is never coerced)',
+          );
+        }
       }
     }
   }
@@ -282,6 +323,27 @@ if (assignmentPath !== undefined && assignmentPath !== '') {
   const assignmentDoc = loadJson('assignment', assignmentPath);
   const assignments = assignmentDoc?.assignments;
   if (!Array.isArray(assignments)) fail('assignment.assignments must be an array');
+  // PF-EFF-08-FIX2 C1 (audit F-02): the cap is part of the envelope contract,
+  // validated up front, independent of record counts. The old code did
+  // `assignmentCap = typeof cap === 'number' ? cap : null` and skipped the cap
+  // check when null — so a string "3", a boolean, null, NaN/Infinity, a missing
+  // cap or a negative cap left assignmentCap unset and a fourth eligible L0/L1
+  // record exited 0. When --assignment is given, cap must be a finite
+  // non-negative number; anything else is a single-line exit-2 error naming
+  // assignment.cap. (NaN has no JSON representation; the Number.isFinite guard
+  // covers it defensively, and 1e999 parses to Infinity in real JSON.)
+  if (assignmentDoc.cap === undefined) {
+    fail('assignment.cap missing: when --assignment is given, cap must be a finite non-negative number');
+  }
+  if (typeof assignmentDoc.cap !== 'number') {
+    fail(`assignment.cap must be a finite non-negative number, got ${describeValue(assignmentDoc.cap)}`);
+  }
+  if (!Number.isFinite(assignmentDoc.cap)) {
+    fail(`assignment.cap must be a finite non-negative number, got ${describeValue(assignmentDoc.cap)}`);
+  }
+  if (assignmentDoc.cap < 0) {
+    fail(`assignment.cap must be a finite non-negative number, got ${describeValue(assignmentDoc.cap)}`);
+  }
   const declaredFields = assignmentDoc.preBuildCheckRecordFields;
   if (declaredFields !== undefined) {
     if (!isStringArray(declaredFields)) fail('assignment.preBuildCheckRecordFields must be an array of strings');
@@ -292,7 +354,10 @@ if (assignmentPath !== undefined && assignmentPath !== '') {
     }
   }
   eligibleAssignments = 0;
-  assignmentCap = typeof assignmentDoc.cap === 'number' ? assignmentDoc.cap : null;
+  // Validated above: with --assignment given, cap is always a finite
+  // non-negative number here (assignmentCap stays null only when no
+  // assignment file is supplied at all).
+  assignmentCap = assignmentDoc.cap;
   assignmentById = new Map();
   for (let i = 0; i < assignments.length; i += 1) {
     const asg = assignments[i];

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-pairs-material-string-true",
+  "syntheticDryRun": true,
+  "note": "PF-EFF-08-FIX2 C2: shadow-only defect SYN-DX carries material as the STRING \"true\" while the light accepted. The old readout compared === true, so the string became material:false, S1 stayed clear and the run exited 0 — a material miss could bypass S1 by a type slip. Now a non-boolean material must fail closed with exit 2 naming the material field.",
+  "pairs": [
+    {
+      "schemaVersion": 1,
+      "pairId": "PAIR-NM-01",
+      "taskId": "SYN-PILOT-02",
+      "assignmentId": "ASG-02",
+      "deliverySha": "efefefefefefefefefefefefefefefefefefefef",
+      "receiptBlobSha": "abababababababababababababababababababab",
+      "light": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T18:00:00.000Z",
+        "deliverySha": "efefefefefefefefefefefefefefefefefefefef",
+        "receiptBlobSha": "abababababababababababababababababababab",
+        "model": "model-light-j",
+        "sessionId": "sess-light-05",
+        "verdict": "ACCEPTED",
+        "defects": [],
+        "falsifiers": [
+          "F1-output-shape"
+        ],
+        "affectedTests": [
+          "tests/fixtures/pf-eff-pilot/readout.mjs"
+        ],
+        "runId": "run-light-05",
+        "attempt": 1,
+        "failure": "none"
+      },
+      "shadow": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T19:00:00.000Z",
+        "deliverySha": "efefefefefefefefefefefefefefefefefefefef",
+        "receiptBlobSha": "abababababababababababababababababababab",
+        "model": "model-shadow-k",
+        "sessionId": "sess-shadow-06",
+        "verdict": "ACCEPTED",
+        "defects": [
+          {
+            "id": "SYN-DX",
+            "severity": "P3",
+            "title": "cosmetic log-prefix drift (non-material)",
+            "material": "true"
+          }
+        ],
+        "runId": "run-shadow-06",
+        "attempt": 1,
+        "failure": "none",
+        "blindingIntact": true
+      },
+      "syntheticDryRun": true
+    }
+  ]
+}
