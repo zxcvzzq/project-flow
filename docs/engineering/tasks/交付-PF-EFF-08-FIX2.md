@@ -29,9 +29,10 @@ verified_against: 4f6ba4c5d1eacdc9e240f079dc6d69946861c6b6
 - Idempotency and concurrency：所有产出为确定内容文件；主 dry-run 报告修复前后双跑 cmp 0、sha `a256e724…` 不变；负例 runner 可重复、断言不依赖环境（无路径绝对化、无时钟）；本 worktree 单一写者。
 - Rejection paths：12 个新畸形（7 cap + 5 material）各 exit 2 单行 JSON、stderr 0B、点名 `assignment.cap`/`material`；`1e999→Infinity` 经 node 实测确认，NaN 无 JSON 表示由 `Number.isFinite` 防御覆盖（记入未验证，不假装实测）；0 合格记录 + 负 cap 变体证明包裹校验先于计数逻辑；合法布尔 `true`/`false` 的正例控制防"收紧类型误伤记分板"。
 - Red lines：三条逐条自查——没有保留"缺 cap/坏 cap 静默回落"路径（typeof 三元回退已删除，替换为四条前置 fail-closed 检查）；没有用 `Boolean()` 收编 material（严格 `typeof` 判定，错误文案明写 "material is never coerced"）；没有让回执声明任何 lead setup 文件（`## 变更文件` 只含本 builder 范围的 25 个路径，b20cc10 作为 base 把 setup 提交排除在范围外）。均未命中。
-- `docs/engineering/tasks/PF-EFF-08-FIX2.task.json`（lead 机械修正：移除不支持的 `tests/*.test.ts` 中段通配；产品/测试内容未变）
 
 ## 变更文件
+
+- `docs/engineering/tasks/PF-EFF-08-FIX2.task.json`（lead 机械修正：移除不支持的 `tests/*.test.ts` 中段通配；产品/测试内容未变）
 
 `docs/engineering/plans/PF-EFF-PILOT-READOUT.md`
 `tests/fixtures/pf-eff-pilot/readout.mjs`
