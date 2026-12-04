@@ -1,0 +1,138 @@
+{
+  "id": "PF-EFF-05-FIX-AUD",
+  "title": "PF-EFF-05-FIX independent audit: committed receipt facts and section-removal bypass",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-05-fix-aud",
+    "head": "a7b16268a6dfd635188a5b298ee66605debb0c12"
+  },
+  "objective": "Independently verify PF-EFF-05-FIX. Reproduce the section-removal bypass from the audit finding: a working-tree receipt with the delivery-facts section deleted must fail with a precise FACT-02 error that names both the committed and working blobs, even when the committed receipt seals facts. Verify the F9(b) worktree-only evidence coverage and duplicate-evidence deduplication. Re-run the quality gate and confirm no product behavior outside the allowed change.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/PF-EFF-05-FIX.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-05-FIX.md"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-05-AUD.md",
+      "section": "AUD-01/AUD-02/AUD-03"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "delivery facts and committed blob authority"
+    },
+    {
+      "path": "src/core/receipt.ts"
+    },
+    {
+      "path": "tests/check-return-core.test.ts"
+    },
+    {
+      "path": "tests/check-return-diff.test.ts"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EFF-05-FIX-AUD/**",
+    "docs/engineering/tasks/交付-PF-EFF-05-FIX-AUD.md",
+    "docs/engineering/experience/GEN-PF-EFF-05-FIX-AUD.md",
+    "docs/engineering/tasks/PF-EFF-05-FIX-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-EFF-05-FIX-AUD.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "KIE_Overall_Plan_V1.1/**",
+    "src/**",
+    "tests/**",
+    "docs/engineering/plans/**",
+    ".flow.json",
+    "models.json",
+    "models.example.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "With the committed receipt intact, delete the delivery-facts section from the working-tree receipt and run check-return. It must fail with FACT-02 naming both the committed blob and the working blob; it must not silently skip the FACT layer or exit 0. Restore the section and show the same command passes.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-FIX-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "F9(b): a worktree-only evidence file with a committed receipt is covered by the fact layer; a missing or mismatched committed evidence blob is named, not ignored.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-FIX-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Duplicate evidence entries are deduplicated without hiding distinct paths or blobs; the exact FACT error still names the offending evidence.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-FIX-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "typecheck 0; targeted check-return tests green; full npm run check green and not below the builder baseline 963/963; no forbidden change; no push and no gate.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-FIX-AUD/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "The audit re-runs the builder receipt and the section-removal probe from a clean clone at 8b129c6, not from the builder working tree; raw outputs and exit codes are saved.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-FIX-AUD/C5.md"
+    }
+  ],
+  "non_goals": [
+    "Do not change product code, tests, task package, plans, or the builder receipt.",
+    "Do not re-audit PF-EFF-05 itself beyond the three fix findings."
+  ],
+  "red_lines": [
+    "A committed receipt that seals facts must not be bypassable by deleting the section in the working tree.",
+    "Do not accept a probe that only reads the working tree when the fact layer claims to compare committed objects."
+  ],
+  "self_check": [
+    "Receipt links raw red/green results per criterion and names unverified items.",
+    "Record experience candidates as adopted/rejected/added with the delivery."
+  ],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "a7b16268a6dfd635188a5b298ee66605debb0c12"
+  },
+  "estimate": {
+    "minutes": 70,
+    "extensionMinutes": 30,
+    "confidence": "medium",
+    "basis": "L2 audit. Read-only sandbox denied test temp dirs (EPERM mkdtemp), so this audit uses DSH workspace-write with role-level read-only and allowed_paths/check-return enforcing no product change. Qwen paused; Copilot quota exceeded; CodeBuddy Bash denied; Grok RO cannot execute headless commands.",
+    "primary": "dsh-audit",
+    "fallback": [
+      "grok-47-ro"
+    ]
+  },
+  "experience": {
+    "candidates": [],
+    "rejected": [],
+    "added": [],
+    "note": "The 05 audit already produced the fact-layer lesson; this audit tests whether MiMo Pro can independently reproduce it."
+  },
+  "doc_impact": {
+    "note": "No documentation update; audit evidence and receipt only."
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  }
+}

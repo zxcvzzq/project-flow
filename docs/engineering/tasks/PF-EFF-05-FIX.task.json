@@ -1,0 +1,146 @@
+{
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "plan_version": 1,
+  "depends_on_steps": [],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ],
+    "basis": "Localized check-return fact-layer fix plus three tests; qwen3.8-flash sufficient, qwen4-max re-audit."
+  },
+  "id": "PF-EFF-05-FIX",
+  "title": "PF-EFF-05-FIX committed receipt facts must not be bypassed by section removal",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-05-fix",
+    "head": "e8b3d71"
+  },
+  "objective": "Close the PF-EFF-05 audit P1: when the committed receipt at HEAD contains the delivery-facts section, deleting that section in the working tree must fail FACT-02 instead of silently skipping the whole fact layer. Also close the F9(b) coverage gap and deduplicate repeated evidence entries. Keep the committed blob authoritative in both directions.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/evidence/PF-EFF-05-AUD/C2.md",
+      "section": "AUD-01 varF"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-05-AUD/C3.md",
+      "section": "AUD-02 F9(b)"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "verifyDeliveryFacts"
+    },
+    {
+      "path": "src/core/receipt.ts",
+      "section": "extractDeliveryFacts"
+    },
+    {
+      "path": "tests/check-return-diff.test.ts",
+      "section": "F9/F13 fixtures"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md",
+      "section": "FACT-02 committed blob contract"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/receipt.ts",
+    "src/commands/check-return.ts",
+    "tests/check-return-core.test.ts",
+    "tests/check-return-diff.test.ts",
+    "tests/check-return.test.ts",
+    "docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md",
+    "docs/engineering/evidence/PF-EFF-05-FIX/**",
+    "docs/engineering/tasks/交付-PF-EFF-05-FIX.md",
+    "docs/engineering/experience/GEN-PF-EFF-05-FIX.md"
+  ],
+  "forbidden_paths": [
+    "src/commands/run.ts",
+    "src/commands/dispatch.ts",
+    "src/cli.ts",
+    "src/core/delivery.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/tasks/PF-EFF-05-FIX.task.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "When HEAD receipt blob contains ## 交付事实 but the working-tree copy removes it, check-return exits 1 with FACT-02 naming both the sealed committed blob and the working copy, and does not silently pass. Add a regression reproducing audit varF.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-FIX/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Cover the FACT-05 branch for a committed receipt with an evidence path that exists only in the working tree; the test must assert the actual FACT-05 message, not be short-circuited by FACT-02.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-FIX/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Repeated identical evidence entries are deduplicated deterministically without losing ordering or changing a single unique entry; add a focused fixture.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-FIX/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: typecheck 0; npm run check >=958 passed/0 failed; check-return on the delivered receipt at the delivery base errors=0; no out-of-scope change.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-FIX/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "Independent re-audit V1: reproduce varF on the fixed tree, reproduce the committed-blob-wins reverse direction, and confirm no new bypass.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-FIX/C5.md"
+    }
+  ],
+  "non_goals": [
+    "No automatic receipt rewriting; generation remains PF-EFF-06.",
+    "No lane or routing change."
+  ],
+  "red_lines": [
+    "A working-tree receipt that differs from HEAD must never authorize skipping the fact layer. A factual mismatch is an error, never a prose warning."
+  ],
+  "self_check": [
+    "Show the exact HEAD and working blob hashes for the section-removal regression.",
+    "Show that the reverse direction (committed wrong facts, working-tree fix) still fails against the committed blob."
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md"
+    ],
+    "note": "Record the section-removal bypass and its regression."
+  },
+  "experience": {
+    "note": "RF-1 and R4 both failed on receipt/blob mismatch; this package makes the check factual.",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  }
+}
