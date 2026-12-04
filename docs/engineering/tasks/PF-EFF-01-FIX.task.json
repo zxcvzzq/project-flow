@@ -1,0 +1,136 @@
+{
+  "id": "PF-EFF-01-FIX",
+  "title": "PF-EFF-01-FIX: synchronize lane contract prose and fixture after audit P1/P2",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-01-fix",
+    "head": "af26f2a"
+  },
+  "objective": "Fix the PF-EFF-01 audit findings F1/F2 (P1), F3/F4/F5/F6 (P2/P3) in the lane protocol and its fixture. Keep the protocol docs-only; do not touch product code. F8 is a lead decision recorded separately, not a builder task.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-01-AUD.md",
+      "section": "Findings F1-F8 and decisions required"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md",
+      "section": "sections 2.3, 2.4, 3.3, 3.6, 4.2"
+    },
+    {
+      "path": "tests/fixtures/pf-eff-lane/lane-rules.json",
+      "section": "preBuildCheck, reasonCodes, capCounts, scopeGuards"
+    },
+    {
+      "path": "tests/fixtures/pf-eff-lane/self-check.mjs",
+      "section": "matcher and verdict checks"
+    },
+    {
+      "path": "tests/fixtures/pf-eff-lane/cases.json",
+      "section": "six cases and negative cases"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md",
+    "tests/fixtures/pf-eff-lane/**",
+    "docs/engineering/evidence/PF-EFF-01-FIX/**",
+    "docs/engineering/tasks/交付-PF-EFF-01-FIX.md",
+    "docs/engineering/experience/GEN-PF-EFF-01-FIX.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/*.test.ts",
+    "docs/engineering/tasks/PF-EFF-01.task.json",
+    "docs/engineering/tasks/PF-EFF-01-AUD.task.json",
+    "docs/engineering/tasks/交付-PF-EFF-01.md",
+    "docs/engineering/tasks/交付-PF-EFF-01-AUD.md",
+    "models.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "F1: make the SCOPE-SIGNAL-MISMATCH trigger conditional in both prose and fixture. It fires only when a matched guard floor is higher than the claimed lane; an undeclared signal at exactly the claimed lane does not fire. P03 and the ATFLOOR injection must agree with the prose.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "F2: use one verdict vocabulary `confirm|veto` in protocol §2.3/§2.4/§3.6, fixture preBuildCheck.verdicts, evaluator output and cases. capCounts counts only effective light lanes L0/L1; an escalated record is not a veto and not a light-cap hit.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "F3: add field-level redaction rules for the shadow allowlist: strip lane/claimedLane/signals/cost from the task-package copy; exclude lane-check records and light audit receipts from evidence; strip dispatch budget, reviewer identity and timing from the receipt text. State that a violation trips S5.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "F5/F6 and scope guards: fix the `/**` boundary and `/*` matcher behavior; add L3 positive/negative cases; add guards for tests/fixtures/pf-eff-lane/** and the protocol document so a docs-only edit cannot claim L0 without triggering the checker-consumed guard. F4 remains a residual risk if full repo coverage is not possible.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "Quality gate: typecheck 0; full `npm run check` not below 933/933; docs:check 0; check-return on the fix receipt errors=0; no product code, task package or ledger change.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX/C5.md"
+    }
+  ],
+  "non_goals": [
+    "Do not wire the lane check into dispatch (PF-EFF-06). Do not change the six original case expectations beyond F1/F2 semantic alignment. Do not decide F8; the lead records that separately."
+  ],
+  "red_lines": [
+    "Do not leave prose and fixture disagreeing. Do not use both confirm/escalate and confirm/veto. Do not hide the residual scopeGuards gap."
+  ],
+  "self_check": [
+    "Recompute all cases plus the ATFLOOR/UNGUARDED/BOUNDARY/STAR injections.",
+    "Name F8 and any residual scopeGuards gap as unverified, not pass."
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "Small docs/fixture synchronization after the independent audit. Qwen3.8-flash is sufficient; Qwen4-Max re-audit after delivery.",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md"
+    ],
+    "note": "Protocol and fixture only; no product docs."
+  },
+  "experience": {
+    "note": "F1/F2 show why prose and machine fixture need a single semantic source.",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  }
+}
