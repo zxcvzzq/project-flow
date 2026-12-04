@@ -17,7 +17,21 @@
  *    and none supersedes another, the one with the latest provable time wins —
  *    they are never summed. A tie, or a time that cannot be proven, is
  *    recorded as `verdict_conflict` / `verdict_unknown_time` with the event IDs
- *    named in the diagnostics; nothing is applied silently.
+ *    named in the diagnostics; nothing is applied silently. Per
+ *    F-JOIN-AUD-02 (PF-ROUTING-02C-JOIN-FIX F3) the resolution runs once per
+ *    identity TRIPLE — configuration aliases that dedupe to the same triple
+ *    share one resolution result, matching the frozen scorer's merge key
+ *    (project × role × profile × triple × taskId); resolving per alias row and
+ *    letting the scorer sum the merged rows bypassed the latest-wins rule.
+ *  - F-JOIN-AUD-01 (PF-ROUTING-02C-JOIN-FIX F2): the write side rejects an
+ *    explicit attempt the dispatch ledger never recorded (`unknown_attempt`);
+ *    when such a line nevertheless reaches the store (e.g. written before the
+ *    fix) it is named `orphan_feedback_attempt` here and skipped — never
+ *    re-bound to the latest attempt. Legacy records WITHOUT an attempt still
+ *    fall back to the run's latest ledger attempt.
+ *  - F-JOIN-AUD-05 (PF-ROUTING-02C-JOIN-FIX F4): a third-party `confirmed`
+ *    record (by ≠ lead, not the subject) is not scored by the frozen replay —
+ *    `non_lead_confirmed_excluded` names it instead of a silent zero.
  *  - F-AUD-03: unknown outcome strings and unparseable dates are named
  *    diagnostics (`unknown_outcome:...`, `invalid_recorded_at:...`,
  *    `invalid_run_time:...`); the scorer's neutral zero is never the only
@@ -248,6 +262,12 @@ export function mapFeedbackFact(fact: FeedbackFact, run: RunFact | undefined): M
     by = 'subject';
     state = 'pending';
   }
+  // F-JOIN-AUD-05: the frozen replay only credits lead-confirmed feedback, so a
+  // third-party confirmed record never scores. Name it instead of leaving the
+  // neutral zero as the only signal (status quo kept — no scoring change).
+  if (state === 'confirmed' && by !== 'lead') {
+    diagnostics.push(`non_lead_confirmed_excluded:${eventId}`);
+  }
   let recordedAt: string | undefined;
   for (const field of ['recordedAt', 'adjudicatedAt', 'createdAt'] as const) {
     const value = fact[field];
@@ -283,13 +303,22 @@ export function mapFeedbackFact(fact: FeedbackFact, run: RunFact | undefined): M
 // ---------------------------------------------------------------------------
 
 /**
- * Within one sample (task × identity × attempt), if more than one
- * lead-confirmed verdict is effective and no `supersedes` link exists between
- * them, the adjudication says: keep the verdict with the latest provable time
- * (never sum the verdicts). A tie at the maximum, or a verdict whose time
- * cannot be proven, is recorded as a conflict/unknown: none of them applies,
- * and every involved eventId is named in a diagnostic. Verdict groups that DO
- * carry supersedes links are left untouched — the frozen replay owns them.
+ * Within one sample (task × identity triple × attempt — the caller passes the
+ * events of ALL aliases that dedupe to one triple, per F-JOIN-AUD-02), if more
+ * than one lead-confirmed verdict is effective and no `supersedes` link exists
+ * between them, the adjudication says: keep the verdict with the latest
+ * provable time (never sum the verdicts). A tie at the maximum, or a verdict
+ * whose time cannot be proven, is recorded as a conflict/unknown: none of them
+ * applies, and every involved eventId is named in a diagnostic.
+ *
+ * Current semantics locked by fixtures, deliberately NOT changed here:
+ *  - F-JOIN-AUD-03: this latest-wins pass runs BEFORE the frozen replay and
+ *    only inspects verdict-class supersedes links, so revoking the winning
+ *    verdict does NOT resurrect the older one — the sample ends up with no
+ *    effective verdict.
+ *  - F-JOIN-AUD-04: a verdict group that DOES carry supersedes links is left
+ *    untouched (the frozen replay owns it), where the remaining unlinked
+ *    verdicts sum.
  */
 export function resolveSampleVerdicts(events: AttributionEvent[], key: string): MappedResult {
   const diagnostics: string[] = [];
@@ -371,12 +400,15 @@ export function buildAttributionFacts(input: AttributionInput): AttributionResul
   // Earliest valid run time per task = the original task date (selection window
   // always uses the ORIGINAL date, later corrections never refresh it).
   const taskDates = new Map<string, number>();
+  const latestByRunId = new Map<string, RunFact>();
   for (const run of input.runs) {
     const ms = parseTime(run.at);
     if (ms === undefined) continue;
     const existing = taskDates.get(run.taskId);
     if (existing === undefined || ms < existing) taskDates.set(run.taskId, ms);
     runsByRunId.set(`${run.runId}\0${run.attempt}`, run);
+    const latest = latestByRunId.get(run.runId);
+    if (latest === undefined || run.attempt > latest.attempt) latestByRunId.set(run.runId, run);
     ensureSubject(run.model);
   }
 
@@ -404,12 +436,18 @@ export function buildAttributionFacts(input: AttributionInput): AttributionResul
 
   for (const fact of input.feedback) {
     let run: RunFact | undefined;
-    if (fact.attempt !== undefined) run = runsByRunId.get(`${fact.runId}\0${fact.attempt}`);
-    if (run === undefined) {
-      for (const entry of runsByRunId.values()) {
-        if (entry.runId !== fact.runId) continue;
-        if (run === undefined || entry.attempt > run.attempt) run = entry;
+    if (fact.attempt !== undefined && latestByRunId.has(fact.runId)) {
+      run = runsByRunId.get(`${fact.runId}\0${fact.attempt}`);
+      if (run === undefined) {
+        // F-JOIN-AUD-01: an explicit attempt the ledger never recorded for a
+        // known run must not be re-bound to the latest attempt and scored.
+        diagnostics.push(`orphan_feedback_attempt:${fact.eventId ?? fact.runId}:${fact.attempt}`);
+        continue;
       }
+    }
+    if (fact.attempt === undefined) {
+      // Legacy records without an attempt keep falling back to the latest one.
+      run = latestByRunId.get(fact.runId);
     }
     const mapped = mapFeedbackFact(fact, run);
     diagnostics.push(...mapped.diagnostics);
@@ -423,11 +461,41 @@ export function buildAttributionFacts(input: AttributionInput): AttributionResul
     row.events.push(...mapped.events);
   }
 
+  // F-AUD-01 resolution runs at the identity-triple granularity (F-JOIN-AUD-02):
+  // aliases that the frozen scorer will merge (same role × profile × triple ×
+  // task) must SHARE one resolution result, otherwise per-alias latest-wins
+  // leaves one verdict per row and the scorer sums them. The triple mirrors
+  // `identityKey(identityOf(facts.subjects, alias))` in routing-policy-v1.ts.
+  const tripleOf = (alias: string): string => {
+    const subject = subjects[alias] ?? { agent: 'unknown', modelName: alias, effort: null };
+    return JSON.stringify([subject.agent, subject.modelName, subject.effort ?? null]);
+  };
+  const groupKeyOf = (row: Row): string => `${row.role}\0${row.profile}\0${tripleOf(row.alias)}\0${row.taskId}`;
+  const groups = new Map<string, { taskId: string; aliases: Set<string>; events: AttributionEvent[] }>();
+  for (const row of rows.values()) {
+    const key = groupKeyOf(row);
+    let group = groups.get(key);
+    if (group === undefined) {
+      group = { taskId: row.taskId, aliases: new Set(), events: [] };
+      groups.set(key, group);
+    }
+    group.aliases.add(row.alias);
+    group.events.push(...row.events);
+  }
+  const resolvedGroups = new Map<string, MappedResult>();
+  for (const [key, group] of groups) {
+    // Single-alias groups keep the established `taskId/alias` diagnostic key;
+    // a cross-alias group names all its aliases, deterministically sorted.
+    const scopeKey = `${group.taskId}/${[...group.aliases].sort().join(',')}`;
+    const resolved = resolveSampleVerdicts(group.events, scopeKey);
+    diagnostics.push(...resolved.diagnostics);
+    resolvedGroups.set(key, resolved);
+  }
+
   const tasks: TaskRow[] = [];
   for (const row of [...rows.values()].sort((a, b) =>
     a.taskId.localeCompare(b.taskId) || a.alias.localeCompare(b.alias))) {
-    const resolved = resolveSampleVerdicts(row.events, `${row.taskId}/${row.alias}`);
-    diagnostics.push(...resolved.diagnostics);
+    const kept = new Set(resolvedGroups.get(groupKeyOf(row))!.events.map((event) => event.eventId));
     tasks.push({
       taskId: row.taskId,
       originalTaskAt: row.originalTaskAt,
@@ -435,7 +503,7 @@ export function buildAttributionFacts(input: AttributionInput): AttributionResul
       role: row.role,
       profile: row.profile,
       alias: row.alias,
-      events: resolved.events,
+      events: row.events.filter((event) => kept.has(event.eventId)),
     });
   }
 

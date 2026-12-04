@@ -289,6 +289,12 @@ export interface AttributionWriteResult {
  * dates, evidence binding, self-signing rejection and supersedes targets are
  * enforced here, so nothing unparseable reaches the frozen scorer. With
  * `preview` the same validation runs but NOTHING is written.
+ *
+ * F-JOIN-AUD-01 (PF-ROUTING-02C-JOIN-FIX F1): an explicit `attempt` must exist
+ * in the dispatch ledger for this run — a typo or out-of-range attempt is
+ * rejected as `unknown_attempt` (exit 2, zero writes) and never re-bound to
+ * the latest attempt. Records without an attempt still anchor to the highest
+ * ledger attempt of the run.
  */
 export function recordModelAttribution(
   dir: string,
@@ -330,6 +336,7 @@ export function recordModelAttribution(
   }
   const subjectStrings = [anchor.model, anchor.modelName, anchor.agent, anchor.executor]
     .filter((value): value is string => typeof value === 'string' && value !== '');
+  const ledgerAttempts = new Set(attempts.map((entry) => entry.attempt));
 
   items.forEach((item, index) => {
     if (!isRecordLike(item)) {
@@ -339,6 +346,12 @@ export function recordModelAttribution(
     const normalized = normalizeAttribution(item, runId, anchor.attempt);
     if (typeof normalized === 'string') {
       errors.push(`record ${index + 1}: ${normalized}`);
+      return;
+    }
+    // F-JOIN-AUD-01: explicit attempts must exist in the ledger; unknown ones
+    // are named and rejected here instead of being silently re-anchored.
+    if (item.attempt !== undefined && normalized.attempt !== undefined && !ledgerAttempts.has(normalized.attempt)) {
+      errors.push(`record ${index + 1}: unknown_attempt:${normalized.attempt}`);
       return;
     }
     const kindVocabulary = FEEDBACK_OUTCOMES[normalized.kind ?? 'verdict'];
