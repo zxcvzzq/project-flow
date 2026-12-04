@@ -1,0 +1,188 @@
+✖ F1: an explicit attempt missing from the ledger is rejected with unknown_attempt, exit 2, zero writes (CE-3) (250.763834ms)
+✔ F1: an explicit attempt that exists in the ledger is accepted; an omitted attempt keeps the anchor (351.640334ms)
+✖ F2: a feedback fact with an explicit missing attempt is orphaned, not re-bound to the latest attempt (1.911208ms)
+✔ F2: a legacy feedback record without an attempt still falls back to the latest attempt (4.063667ms)
+✖ F2: a store row written before the fix (explicit dead attempt) is surfaced and skipped by explain (348.799042ms)
+✖ F3: cross-alias same-triple verdicts resolve latest-wins once, never per alias row summed (7.800416ms)
+✖ F3: a cross-alias tie is one named conflict covering both aliases; neither applies (0.247959ms)
+✔ F3: same-alias conflicts keep the existing single-alias key format; different triples stay separate (0.429708ms)
+✖ F3: the audited CE-8 scenario end-to-end through the real CLI (dup aliases, latest wins -4) (540.786042ms)
+✔ F4: revoking the latest verdict does NOT resurrect the older one (F-JOIN-AUD-03, status quo locked) (0.430583ms)
+✔ F4: a verdict group carrying supersedes stays with the frozen replay; remaining verdicts sum (F-JOIN-AUD-04, status quo locked) (0.249875ms)
+✖ F4: a non-lead confirmed record is named at the mapping layer and never scored (F-JOIN-AUD-05) (0.188209ms)
+✔ F5: explain stays read-only and reproducible after the fix; the frozen policy version is unchanged (533.271083ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 6
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2155.029
+
+✖ failing tests:
+
+test at tests/routing-attribution-fix.test.ts:201:1
+✖ F1: an explicit attempt missing from the ledger is rejected with unknown_attempt, exit 2, zero writes (CE-3) (250.763834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-fix-aud-red-90772/tests/routing-attribution-fix.test.ts:206:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/routing-attribution-fix.test.ts:257:1
+✖ F2: a feedback fact with an explicit missing attempt is orphaned, not re-bound to the latest attempt (1.911208ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /orphan_feedback_attempt:EV-99:99/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-fix-aud-red-90772/tests/routing-attribution-fix.test.ts:264:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /orphan_feedback_attempt:EV-99:99/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/routing-attribution-fix.test.ts:284:1
+✖ F2: a store row written before the fix (explicit dead attempt) is surfaced and skipped by explain (348.799042ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /orphan_feedback_attempt:EV-LATE:99/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-fix-aud-red-90772/tests/routing-attribution-fix.test.ts:298:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /orphan_feedback_attempt:EV-LATE:99/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/routing-attribution-fix.test.ts:308:1
+✖ F3: cross-alias same-triple verdicts resolve latest-wins once, never per alias row summed (7.800416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      1,
+  -   -4,
+      0,
+  +   0,
+  +   1,
+  +   1
+  -   -3,
+  -   -3
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-fix-aud-red-90772/tests/routing-attribution-fix.test.ts:321:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 0, 0, 1, 1 ],
+    expected: [ 1, -4, 0, -3, -3 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/routing-attribution-fix.test.ts:324:1
+✖ F3: a cross-alias tie is one named conflict covering both aliases; neither applies (0.247959ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /verdict_conflict:T1\/dup-a,dup-b\/1:EV-X1,EV-X2/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-fix-aud-red-90772/tests/routing-attribution-fix.test.ts:335:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /verdict_conflict:T1\/dup-a,dup-b\/1:EV-X1,EV-X2/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/routing-attribution-fix.test.ts:362:1
+✖ F3: the audited CE-8 scenario end-to-end through the real CLI (dup aliases, latest wins -4) (540.786042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      1,
+  -   -4,
+      0,
+  +   0,
+  +   1,
+  +   1
+  -   -3,
+  -   -3
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-fix-aud-red-90772/tests/routing-attribution-fix.test.ts:372:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 0, 0, 1, 1 ],
+    expected: [ 1, -4, 0, -3, -3 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/routing-attribution-fix.test.ts:405:1
+✖ F4: a non-lead confirmed record is named at the mapping layer and never scored (F-JOIN-AUD-05) (0.188209ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /non_lead_confirmed_excluded:EV-3P/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-fix-aud-red-90772/tests/routing-attribution-fix.test.ts:412:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /non_lead_confirmed_excluded:EV-3P/,
+    operator: 'match',
+    diff: 'simple'
+  }

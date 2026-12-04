@@ -1,0 +1,7 @@
+PASS both exit 0 :: 0/0
+PASS no shadow key (default) :: 
+PASS no shadow key (off) :: 
+PASS selection identical :: 
+PASS attempts order identical :: ["m1","m2"]
+PASS ledger untouched :: 
+ALL PASS
