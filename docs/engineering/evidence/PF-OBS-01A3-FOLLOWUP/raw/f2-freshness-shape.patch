@@ -1,0 +1,70 @@
+FOLLOWUP F2 — lead caliber, NOT shipped in this batch (boundary conflict).
+Verified against tree 1fced07 + this batch's F1/F3/F4 changes (i.e. apply on top of D1).
+Applying it: core/cli project-status suites go green after the listed assertion updates +
+`FLOW_REGOLDEN=1` regen; `tests/observatory-detail.test.ts` D6 goes red (13/14) because the
+file and plugin are outside this batch's allowed paths. See F2.md.
+
+--- a/src/core/project-status.ts   (in buildDocuments, replaces the FOLLOWUP F2 comment block)
++++ b/src/core/project-status.ts
+@@
+-    const freshness: Fact<'current' | 'expired' | 'unknown'> = {
+-      value: verdict.freshness,
+-      state: 'known',
+-      reason: verdict.freshness === 'current' ? null : verdict.reason,
+-      evidenceIds: [evId],
+-    };
++    const freshness: Fact<'current' | 'expired' | 'unknown'> =
++      verdict.freshness === 'unknown'
++        ? factUnknown<'current' | 'expired' | 'unknown'>(
++            verdict.reason ?? 'freshness cannot be decided', [evId])
++        : {
++            value: verdict.freshness,
++            state: 'known',
++            reason: verdict.freshness === 'current' ? null : verdict.reason,
++            evidenceIds: [evId],
++          };
+# known values (current/expired) keep state=known with their actual tri-state string — no
+# downgrade (red line 3); only the undecidable verdict changes shape. entry.reason is untouched.
+
+--- a/tests/project-status-core.test.ts   (assertion sites after applying; line refs = this batch)
++++ b/tests/project-status-core.test.ts
+# :723  golden summary-case entry   value 'unknown'      -> state 'unknown' && value null
+# :729  golden d-evidence child     value 'unknown'      -> state 'unknown' && value null
+# :920  five-categories evDoc       value 'unknown'      -> state 'unknown' && value null
+# :954  broken-front-matter doc     value 'unknown'      -> state 'unknown' && value null
+
+--- a/tests/project-status.test.ts   (same mechanical update)
++++ b/tests/project-status.test.ts
+# :597  summary-only evidence       value 'unknown'      -> state 'unknown' && value null
+# :667/:670/:673  no-FM/badSha/noScope
+# :718/:721       FIX F1 dirty/untracked non-ASCII (match reason /uncommitted/ stays valid)
+# :755/:759       FIX F2 rename target / literal " -> "
+# :958            O5 M1 unresolvable verified_against
+# :1125           F3 recursed evidence entries
+# :1170           F4 unprobed paths (no-git-facts branch)
+# :1207           F4 statusTruncated branch (reason /not observable/ unchanged)
+# then: FLOW_REGOLDEN=1 regenerates tests/fixtures/project-status/golden.json
+
+--- OUTSIDE THIS BATCH'S ALLOWED PATHS (required for a green npm run check) ---
+--- a/tests/observatory-detail.test.ts
++++ b/tests/observatory-detail.test.ts
+@@ D6 (line 363)
+-    assert.equal(doc.freshness.value, 'unknown', 'dirty non-ASCII file must be unknown, never current (A3-FIX)');
++    assert.equal(doc.freshness.state, 'unknown', 'dirty non-ASCII file must be unknown, never current (FOLLOWUP F2 shape)');
++    assert.equal(doc.freshness.value, null, 'undecidable freshness carries no value');
+     assert.match(String(doc.freshness.reason), /uncommitted/);
+@@ D6 detail view (line 377) — keep the tri-state string the adapter documents
+-    assert.equal(data.document.freshness, 'unknown');
++    assert.equal(data.document.freshness, 'unknown');   # unchanged iff plugin maps state->string
+
+--- a/plugin/observatory-detail.mjs
++++ b/plugin/observatory-detail.mjs
+@@ line 465 (index-hit document view)
+-      freshness: doc.freshness?.value ?? null,
++      freshness: doc.freshness?.state === 'known' ? (doc.freshness?.value ?? null) : 'unknown',
+
+--- a/docs/DESIGN.md
++++ b/docs/DESIGN.md
+# §5.20.1 freshness bullet: replace the "Fact is always state=known" sentence + the F2-pending
+# note with the shipped caliber (undecidable => state=unknown/value=null); changelog new line.
+# Also re-verify skills/project-flow/observatory docs for value-string consumers (none found).
