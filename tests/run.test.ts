@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -1418,4 +1418,135 @@ test('PF-EFF-04-FIX C2: a non-git scratch directory still runs end-to-end on the
   assert.equal(result.ledgerPaths?.agentRuns, join(dir, AGENT_RUN_LOG_RELATIVE));
   assert.equal(agentRunLines(dir).length, 1, 'the legacy in-worktree agent-runs ledger is still written');
   assert.equal(ledgerLines(dir).length, 1, 'the legacy in-worktree quota ledger is still written');
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-04-FIX2 — corrupt clone root seen from a subdirectory (audit F-01/F-02)
+// ---------------------------------------------------------------------------
+
+interface CorruptFixture {
+  dir: string;
+  sub: string;
+  taskPath: string;
+  models: string;
+  restore: () => void;
+}
+
+/**
+ * Real repo (one commit, a committed `sub/` package directory) whose clone root `.git` is
+ * then corrupted by renaming the healthy directory away and leaving an empty one behind —
+ * real filesystem corruption, not a git shim. git from repo/sub then prints the canonical
+ * not-a-repository message. `restore()` reattaches the real .git so cleanup can recurse.
+ */
+function corruptCloneRootFixture(id: string, delivery: Record<string, unknown> = {}): CorruptFixture {
+  const dir = tempDir();
+  const taskPath = contractTask(dir, id, delivery);
+  const models = writeModels(dir, { beads: [{ stdout: contractReceipt(id) }], receiptVia: true });
+  initializeGit(dir);
+  const sub = join(dir, 'sub');
+  mkdirSync(sub);
+  writeFileSync(join(sub, 'note.txt'), 'x\n');
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  execFileSync('git', ['commit', '--quiet', '-m', 'sub'], { cwd: dir });
+  renameSync(join(dir, '.git'), join(dir, '.git-healthy'));
+  mkdirSync(join(dir, '.git'));
+  return {
+    dir,
+    sub,
+    taskPath,
+    models,
+    restore: () => {
+      rmSync(join(dir, '.git'), { recursive: true, force: true });
+      renameSync(join(dir, '.git-healthy'), join(dir, '.git'));
+    },
+  };
+}
+
+/** Snapshot of the external partition names, to prove the failed run created no new one. */
+function partitionSnapshot(): string[] {
+  const projects = join(FLOW_HOME, 'runner-ledger', 'projects');
+  return existsSync(projects) ? readdirSync(projects).sort() : [];
+}
+
+test('PF-EFF-04-FIX2 C1: flow run from a subdirectory of a corrupt clone root exits 2, starts no executor and writes no ledger', () => {
+  const f = corruptCloneRootFixture('T-EFF04-FIX2C1');
+  try {
+    assert.throws(() => run({ dir: f.sub, modelsPath: f.models, taskPath: f.taskPath }), RunInputError);
+    const before = partitionSnapshot();
+    const failed = cli(
+      ['run', `--task=${f.taskPath}`, '--profile=probe', `--models=${f.models}`, `--dir=${f.sub}`, '--json'],
+      f.dir,
+    );
+    assert.equal(failed.status, 2, `${failed.stdout}\n${failed.stderr}`);
+    const envelope = JSON.parse(failed.stdout) as {
+      ok: boolean;
+      error: { code: string; message: string; hint?: string; path?: string };
+    };
+    assert.equal(envelope.ok, false);
+    assert.equal(envelope.error.code, 'input');
+    assert.equal(envelope.error.path, f.sub);
+    assert.ok(envelope.error.message.includes(f.sub), envelope.error.message);
+    assert.ok(envelope.error.message.includes(f.dir), 'the corrupt ancestor must be named');
+    assert.match(envelope.error.message, /corrupt or unreadable/i);
+    assert.doesNotMatch(failed.stderr, /^\s+at /m, 'no stack trace on stderr');
+    // fail-closed is also the no-pollution path: nothing in the subdirectory, no new partition.
+    assert.equal(existsSync(join(f.sub, AGENT_RUN_LOG_RELATIVE)), false);
+    assert.equal(existsSync(join(f.sub, QUOTA_LOG_RELATIVE)), false);
+    assert.equal(existsSync(join(f.sub, 'docs', 'engineering', 'tasks', '交付-T-EFF04-FIX2C1.md')), false, 'the executor must never start');
+    assert.deepEqual(partitionSnapshot(), before);
+  } finally {
+    f.restore();
+  }
+});
+
+test('PF-EFF-04-FIX2 C2: flow run and flow runs expose the identical structured error for a delivery-bearing package on a corrupt root', () => {
+  const f = corruptCloneRootFixture('T-EFF04-FIX2C2');
+  try {
+    const before = partitionSnapshot();
+    const failedRun = cli(
+      ['run', `--task=${f.taskPath}`, '--profile=probe', `--models=${f.models}`, `--dir=${f.sub}`, '--json'],
+      f.dir,
+    );
+    const failedQuery = cli(['runs', `--dir=${f.sub}`, '--json'], f.dir);
+    assert.equal(failedRun.status, 2, `${failedRun.stdout}\n${failedRun.stderr}`);
+    assert.equal(failedQuery.status, 2, `${failedQuery.stdout}\n${failedQuery.stderr}`);
+    const runEnvelope = JSON.parse(failedRun.stdout) as { ok: boolean; error: Record<string, unknown> };
+    const queryEnvelope = JSON.parse(failedQuery.stdout) as { ok: boolean; error: Record<string, unknown> };
+    // same structured error: code, message (project path + corrupt ancestor + underlying
+    // git fatal), hint and path — byte-identical between the writer and the reader.
+    assert.deepEqual(runEnvelope.error, queryEnvelope.error);
+    assert.equal(runEnvelope.error.code, 'input');
+    assert.equal(runEnvelope.error.path, f.sub);
+    assert.match(String(runEnvelope.error.message), /not a git repository \(or any of the parent directories\)/);
+    assert.doesNotMatch(failedRun.stderr, /^\s+at /m, 'no stack trace (run)');
+    assert.doesNotMatch(failedQuery.stderr, /^\s+at /m, 'no stack trace (runs)');
+    assert.equal(existsSync(join(f.sub, AGENT_RUN_LOG_RELATIVE)), false);
+    assert.equal(existsSync(join(f.sub, QUOTA_LOG_RELATIVE)), false);
+    assert.deepEqual(partitionSnapshot(), before);
+  } finally {
+    f.restore();
+  }
+});
+
+test('PF-EFF-04-FIX2 C2 residual: requireCommit packages still fail closed but keep the generic base-resolution error (run.ts/delivery.ts out of scope)', () => {
+  const f = corruptCloneRootFixture('T-EFF04-FIX2RES', { requireCommit: true, checkReturn: true, base: 'HEAD' });
+  try {
+    const failed = cli(
+      ['run', `--task=${f.taskPath}`, '--profile=probe', `--models=${f.models}`, `--dir=${f.sub}`, '--json'],
+      f.dir,
+    );
+    assert.equal(failed.status, 2, `${failed.stdout}\n${failed.stderr}`);
+    const envelope = JSON.parse(failed.stdout) as { ok: boolean; error: { code: string; message: string } };
+    assert.equal(envelope.error.code, 'input');
+    // This is the residual audit F-02 gap: the error is thrown by resolveGitSha before the
+    // shared classifier runs, so it neither names the project path nor carries the git fatal.
+    // Fail-closed still holds: no executor, no ledger.
+    assert.match(envelope.error.message, /Cannot resolve delivery\.base/);
+    assert.doesNotMatch(failed.stderr, /^\s+at /m, 'no stack trace on stderr');
+    assert.equal(existsSync(join(f.sub, AGENT_RUN_LOG_RELATIVE)), false);
+    assert.equal(existsSync(join(f.sub, QUOTA_LOG_RELATIVE)), false);
+    assert.equal(existsSync(join(f.sub, 'docs', 'engineering', 'tasks', '交付-T-EFF04-FIX2RES.md')), false, 'the executor must never start');
+  } finally {
+    f.restore();
+  }
 });

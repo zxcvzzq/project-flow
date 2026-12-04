@@ -513,3 +513,121 @@ test('PF-EFF-04-FIX C2: a normal git worktree still resolves to the external per
   const home = env.FLOW_HOME ?? '';
   assert.ok(home !== '' && paths.agentRuns.startsWith(join(home, 'runner-ledger')), paths.agentRuns);
 });
+
+// ---------------------------------------------------------------------------
+// PF-EFF-04-FIX2 — the not-repository guard walks the ancestor chain (audit F-01)
+// ---------------------------------------------------------------------------
+
+/** Committed `sub/` package directory inside a real git project (monorepo layout). */
+async function addCommittedSubdir(dir: string): Promise<string> {
+  const sub = join(dir, 'sub');
+  mkdirSync(sub);
+  writeFileSync(join(sub, 'note.txt'), 'x\n');
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  execFileSync('git', ['commit', '--quiet', '-m', 'sub'], { cwd: dir });
+  return sub;
+}
+
+/** The corrupt-ancestor error must name the start dir, the ancestor and the git fatal. */
+function assertCorruptAncestor(
+  core: typeof import('../src/core/agent-runs.ts'),
+  error: unknown,
+  sub: string,
+  repo: string,
+): boolean {
+  assert.ok(error instanceof core.AgentRunsInputError, `expected AgentRunsInputError, got ${String(error)}`);
+  assert.equal(error.path, sub, 'error.path must be the project directory that was asked about');
+  assert.ok(error.message.includes(sub), `message must name the project path: ${error.message}`);
+  assert.ok(error.message.includes(repo), `message must name the corrupt ancestor: ${error.message}`);
+  assert.match(error.message, /corrupt or unreadable/i);
+  // C2 contract: the structured error also carries the underlying git error verbatim.
+  assert.match(error.message, /not a git repository \(or any of the parent directories\)/);
+  return true;
+}
+
+test('PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const sub = await addCommittedSubdir(dir);
+  // Real reproduction (not a shim): remove the .git contents but keep the directory entry,
+  // so git from repo/sub answers the canonical not-a-repository message.
+  rmSync(join(dir, '.git'), { recursive: true, force: true });
+  mkdirSync(join(dir, '.git'));
+  assert.throws(() => core.runnerLedgerPaths(sub, { env }), (error: unknown) => assertCorruptAncestor(core, error, sub, dir));
+  // the reader must fail the same way — never silently use the in-worktree ledger of a corrupt clone
+  assert.throws(() => core.readAgentRunRecords(sub, false, { env }), (error: unknown) => assertCorruptAncestor(core, error, sub, dir));
+  // fail-closed means zero writes: no in-worktree ledger, no partition created under FLOW_HOME.
+  assert.equal(existsSync(join(sub, 'docs')), false);
+  assert.equal(existsSync(join(env.FLOW_HOME ?? '', 'runner-ledger')), false);
+});
+
+test('PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const sub = await addCommittedSubdir(dir);
+  const gitDir = join(dir, '.git');
+  chmodSync(gitDir, 0o000);
+  try {
+    assert.throws(
+      () => core.runnerLedgerPaths(sub, { env }),
+      (error: unknown) => assertCorruptAncestor(core, error, sub, dir),
+    );
+  } finally {
+    chmodSync(gitDir, 0o700); // gitProject's rmSync cleanup needs to recurse again
+  }
+});
+
+test('PF-EFF-04-FIX2 C1: a fake git shim reproducing the canonical message fails closed while an ancestor .git is visible', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const sub = await addCommittedSubdir(dir);
+  // The shim reproduces exactly what real git prints from repo/sub of a corrupt clone root
+  // (audit C1.md F-01). A visible ancestor .git entry plus a canonical refusal is an
+  // ambiguous repository attempt — never treated as a genuine scratch dir (red line).
+  const bin = fakeGitBin(t, [
+    '#!/bin/sh',
+    'echo "fatal: not a git repository (or any of the parent directories): .git" >&2',
+    'exit 128',
+    '',
+  ].join('\n'));
+  withPath(`${bin}:${process.env.PATH}`, () => {
+    assert.throws(
+      () => core.runnerLedgerPaths(sub, { env }),
+      (error: unknown) => assertCorruptAncestor(core, error, sub, dir),
+    );
+    assert.throws(
+      () => core.readAgentRunRecords(sub, false, { env }),
+      (error: unknown) => assertCorruptAncestor(core, error, sub, dir),
+    );
+  });
+});
+
+test('PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths', async () => {
+  const core = await import('../src/core/agent-runs.ts');
+  const dir = mkdtempSync(join(tmpdir(), 'flow-eff04fix2-nongit-'));
+  try {
+    const deep = join(dir, 'packages', 'app');
+    mkdirSync(deep, { recursive: true });
+    const paths = core.runnerLedgerPaths(deep, { env: { FLOW_HOME: dir } });
+    assert.equal(paths.inWorktree, true);
+    assert.equal(paths.agentRuns, join(deep, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl'));
+    assert.equal(paths.quota, join(deep, 'docs', 'engineering', 'evidence', 'quota.jsonl'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('PF-EFF-04-FIX2 C1: a subdirectory of a healthy repository still resolves to the external ledger', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const sub = await addCommittedSubdir(dir);
+  const paths = core.runnerLedgerPaths(sub, { env });
+  assert.equal(paths.inWorktree, false, 'the ancestor walk must never fire when git answers with a common dir');
+  const home = env.FLOW_HOME ?? '';
+  assert.ok(home !== '' && paths.agentRuns.startsWith(join(home, 'runner-ledger')), paths.agentRuns);
+  assert.equal(
+    core.runnerLedgerPaths(sub, { env }).agentRuns,
+    paths.agentRuns,
+    'resolving from a subdirectory and from the root must pick the same partition',
+  );
+});

@@ -9,9 +9,11 @@
  *   partition root, so read-only legacy scanners can point at it as a project root.
  * - non-git scratch directories: no delivery worktree exists, so the legacy
  *   in-worktree paths remain the ledger location — but only when the git probe
- *   *confirms* "not a repository". Any probe failure (missing git, timeout,
- *   permission/safe.directory error, corrupt repository, unexpected exit) is an
- *   error, never a non-git fallback (PF-EFF-04-FIX, audit finding F1).
+ *   *confirms* "not a repository" AND no `.git` entry is visible anywhere in the
+ *   ancestor chain (a canonical refusal below a corrupt clone root is still a
+ *   repository attempt, PF-EFF-04-FIX2 audit finding F-01). Any probe failure
+ *   (missing git, timeout, permission/safe.directory error, corrupt repository,
+ *   unexpected exit) is an error, never a non-git fallback (PF-EFF-04-FIX F1).
  * Reads merge the legacy in-repo rows with the external rows; byte-identical
  * overlap (post-migration copies) collapses once, any other duplicate is kept
  * so conflicts surface downstream. A resolution or read failure is always
@@ -224,13 +226,15 @@ export interface RunnerLedgerPaths {
   quota: string;
   /** Root of the external per-project partition; equals the project dir when inWorktree. */
   root: string;
-  /** True only when the git probe confirmed the project is outside every repository. */
+  /** True only when the git probe confirmed the project is outside every repository
+   * (canonical negation plus no visible `.git` entry in the whole ancestor chain). */
   inWorktree: boolean;
 }
 
 type GitProbeOutcome =
   | { kind: 'root'; commonDir: string }
-  | { kind: 'not-repository' }
+  /** Git's confirmed negation; `reason` keeps the canonical fatal for the error contract. */
+  | { kind: 'not-repository'; reason: string }
   | { kind: 'failure'; reason: string };
 
 /**
@@ -239,6 +243,8 @@ type GitProbeOutcome =
  * .git file, `invalid gitfile format`, `detected dubious ownership`) mean a
  * repository attempt exists whose identity could NOT be established — audit F1:
  * those must fail closed, never be mistaken for a genuine non-git scratch dir.
+ * Even this canonical answer only confirms "outside every repository" after the
+ * ancestor `.git` visibility check below (audit F-01, PF-EFF-04-FIX2).
  */
 const NOT_A_REPOSITORY_MESSAGE = /not a git repository \(or any of the parent directories\)/;
 
@@ -268,10 +274,12 @@ function probeGitCommonDir(projectDir: string, args: string[]): GitProbeOutcome 
       return { kind: 'failure', reason: `git could not be executed (${failure.code}).` };
     }
     const stderr = (failure.stderr ?? '').trim();
-    if (typeof failure.status === 'number' && failure.status === 128 && NOT_A_REPOSITORY_MESSAGE.test(stderr)) {
-      return { kind: 'not-repository' };
-    }
     const firstLine = stderr.split('\n')[0] ?? '';
+    if (typeof failure.status === 'number' && failure.status === 128 && NOT_A_REPOSITORY_MESSAGE.test(stderr)) {
+      // Keep the canonical fatal: the corrupt-ancestor error must carry the underlying
+      // git message verbatim (PF-EFF-04-FIX2 C2 message contract).
+      return { kind: 'not-repository', reason: firstLine };
+    }
     if (typeof failure.status === 'number') {
       return { kind: 'failure', reason: `git exited ${failure.status}${firstLine === '' ? '' : `: ${firstLine}`}.` };
     }
@@ -283,28 +291,41 @@ function probeGitCommonDir(projectDir: string, args: string[]): GitProbeOutcome 
 }
 
 /**
- * True when the directory itself carries a `.git` entry (or its status cannot be
- * read, which is treated as visible): git answered "no repository anywhere" yet
- * the entry is there, so this is a corrupt or unreadable repository attempt —
- * never a genuine scratch dir (empty .git, .git stripped of read permission, …).
+ * The nearest directory in the chain from `startDir` up to the filesystem root that
+ * carries a visible `.git` entry (file, directory or symlink — a status that cannot
+ * be read counts as visible), or null when no ancestor resembles a repository attempt.
+ * Git already walked this same chain and answered "no repository anywhere", so a
+ * visible entry means a corrupt or unreadable repository attempt — never a genuine
+ * scratch dir (empty .git, .git stripped of read permission, …). The walk must cover
+ * ancestors, not just the start directory: a command run from a package/workspace
+ * subdirectory of a corrupt clone root gets the same canonical refusal while the
+ * broken `.git` sits one level up (PF-EFF-04-FIX2, audit finding F-01).
  */
-function hasVisibleGitEntry(projectDir: string): boolean {
-  try {
-    lstatSync(join(projectDir, '.git'));
-    return true;
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    return code !== 'ENOENT' && code !== 'ENOTDIR';
+function findVisibleGitEntry(startDir: string): string | null {
+  let current = startDir;
+  for (;;) {
+    try {
+      lstatSync(join(current, '.git'));
+      return current;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== 'ENOENT' && code !== 'ENOTDIR') return current; // unreadable → visible
+    }
+    const parent = dirname(current);
+    if (parent === current) return null;
+    current = parent;
   }
 }
 
 /**
  * Realpath of the clone root (the git common dir's parent) shared by all worktrees
- * of one clone. '' only when git confirms the directory is outside every repository;
- * when repository identity cannot be established (missing git, timeout, permission
- * or safe.directory error, corrupt repository, unexpected exit) this throws
- * AgentRunsInputError so the command fails closed instead of writing runner
- * ledgers back into a possibly-git worktree (PF-EFF-04-FIX, audit finding F1).
+ * of one clone. '' only when git confirms the directory is outside every repository
+ * and no `.git` entry is visible anywhere in the ancestor chain; when repository
+ * identity cannot be established (missing git, timeout, permission or safe.directory
+ * error, corrupt repository, unexpected exit, or a canonical refusal while a corrupt
+ * `.git` is visible in the chain) this throws AgentRunsInputError so the command
+ * fails closed instead of writing runner ledgers back into a possibly-git worktree
+ * (PF-EFF-04-FIX audit finding F1, extended to ancestors by PF-EFF-04-FIX2 F-01).
  * Read-only probe (`--no-optional-locks`), never writes.
  */
 function gitProjectRoot(projectDir: string): string {
@@ -323,10 +344,12 @@ function gitProjectRoot(projectDir: string): string {
   }
 
   if (outcome.kind === 'not-repository') {
-    if (hasVisibleGitEntry(projectDir)) {
+    const corruptRoot = findVisibleGitEntry(projectDir);
+    if (corruptRoot !== null) {
       throw new AgentRunsInputError(
-        `git reports "${projectDir}" as not a repository, but a .git entry is present there: `
-          + 'the repository is corrupt or unreadable, so its identity could not be established.',
+        `git reports "${projectDir}" as not a repository, but a .git entry is visible `
+          + `${corruptRoot === projectDir ? 'there' : `at ancestor "${corruptRoot}"`}: `
+          + `the repository is corrupt or unreadable, so its identity could not be established (git: ${outcome.reason}).`,
         'Fix repository access (permissions, `git config --global --add safe.directory <path>`, or restore the .git entry), '
           + 'then retry; project-flow refuses to write runner ledgers into the worktree while the git state is ambiguous.',
         projectDir,
