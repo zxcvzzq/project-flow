@@ -140,7 +140,7 @@ $ node docs/engineering/evidence/PF-EFF-01-FIX-AUD/probes.mjs
 
 - Effective minutes: 60；Extension minutes: 25；Source: package；Confidence: medium；Primary: cc-qwen4-max-ro；Fallback identities: cc-qwen38-flash-ro；实际用时/tokens：unknown（未计量）。
 - 执行器：DSH 子代理审计会话（claude / qwen4-max，只读取证 + 允许路径写入）；builder 为 cc-qwen38-flash（FIX 回执派单预算）→ 审计与 builder 为不同 actual model，L2 模型独立性满足；本审计未参与 PF-EFF-01/FIX 实现，无利益冲突。
-- requireCommit: true（一次仅含审计工件的本地提交，不 push）；checkReturn: true（对基线 bffd783 自检 errors=0，见验证证据）；delivery.base: HEAD = bffd783（freeze 提交，已入库）。
+- requireCommit: true（已满足：b0928d6 一次仅含 13 个审计工件的本地提交，不 push）；checkReturn: true（对基线 bffd783 自检 errors=0 warnings=1，提交后复跑不变，见验证证据）；delivery.base: HEAD = bffd783（freeze 提交，已入库）。
 - 未跑 gate、未 push、未写 agent-runs.jsonl/quota.jsonl（子会话模型信息按规则记入本回执，不造台账行）。
 
 ## 经验系统交付检查
