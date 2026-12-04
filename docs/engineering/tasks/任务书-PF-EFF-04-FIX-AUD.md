@@ -18,7 +18,7 @@ risk: L2
 - Repository: /Applications/My_everything/dsh/project-flow-eff-04-fix-aud
 - HEAD: 7fb7c23
 - Read-only: no
-- Allowed paths: docs/engineering/evidence/PF-EFF-04-FIX-AUD/**, docs/engineering/tasks/交付-PF-EFF-04-FIX-AUD.md, docs/engineering/experience/GEN-PF-EFF-04-FIX-AUD.md
+- Allowed paths: docs/engineering/evidence/PF-EFF-04-FIX-AUD/**, docs/engineering/tasks/交付-PF-EFF-04-FIX-AUD.md, docs/engineering/experience/GEN-PF-EFF-04-FIX-AUD.md, docs/engineering/tasks/PF-EFF-04-FIX-AUD.task.json, docs/engineering/tasks/任务书-PF-EFF-04-FIX-AUD.md
 - Forbidden paths: src/**, tests/**, docs/engineering/plans/PF-EFFICIENCY-PILOT.md, docs/engineering/tasks/PF-EFF-04-FIX.task.json, docs/engineering/tasks/交付-PF-EFF-04-FIX.md, models.json, models.example.json, .flow.json, docs/kit/**, docs/engineering/evidence/agent-runs.jsonl, docs/engineering/evidence/quota.jsonl
 - Risk: L2
 

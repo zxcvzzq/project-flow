@@ -46,7 +46,9 @@
   "allowed_paths": [
     "docs/engineering/evidence/PF-EFF-04-FIX-AUD/**",
     "docs/engineering/tasks/交付-PF-EFF-04-FIX-AUD.md",
-    "docs/engineering/experience/GEN-PF-EFF-04-FIX-AUD.md"
+    "docs/engineering/experience/GEN-PF-EFF-04-FIX-AUD.md",
+    "docs/engineering/tasks/PF-EFF-04-FIX-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-EFF-04-FIX-AUD.md"
   ],
   "forbidden_paths": [
     "src/**",
