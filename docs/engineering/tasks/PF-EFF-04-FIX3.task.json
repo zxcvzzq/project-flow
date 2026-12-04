@@ -1,0 +1,110 @@
+{
+  "id": "PF-EFF-04-FIX3",
+  "title": "PF-EFF-04-FIX3 close the symlink-alias fail-open in the git root guard",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-04-fix3",
+    "head": "1caf88b3fa9bfcb6bc3b714b86f29c0877915ef4"
+  },
+  "objective": "Close the remaining fail-open found by PF-EFF-04-FIX2-AUD: when --dir is a symlink whose target is a subdirectory of a corrupt clone root, the logical ancestor walk misses the physical .git, flow runs exits 0 and flow run starts the executor and writes both runner ledgers back into the real worktree. Canonicalize the probe start with realpath (keeping the logical path for messages), or walk both chains, and add a regression. Do not weaken the existing corrupt-root, non-git and healthy-worktree behavior.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-04-FIX2-AUD.md",
+      "section": "F-A1 P1 and F-A2 P2"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-04-FIX2-AUD/C1.md",
+      "section": "Counterexample F-A1"
+    },
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "gitProjectRoot and findVisibleGitEntry"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/agent-runs.ts",
+    "tests/agent-runs.test.ts",
+    "tests/run.test.ts",
+    "docs/engineering/evidence/PF-EFF-04-FIX3/**",
+    "docs/engineering/tasks/交付-PF-EFF-04-FIX3.md",
+    "docs/engineering/experience/GEN-PF-EFF-04-FIX3.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/tasks/PF-EFF-04-FIX3.task.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Build a real clone whose root .git is corrupt, then pass --dir as a symlink to a subdirectory under that root. Both flow run and flow runs must fail closed with AgentRunsInputError/exit 2, start no executor, and write neither in-worktree nor FLOW_HOME ledgers. Include the exact F-A1 alias shape, not only a direct subdirectory.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX3/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "A healthy worktree subdirectory accessed through a symlink must keep working (external ledger, no false failure), and a genuine non-git nested directory accessed through a symlink must keep the prior non-git behavior. The logical path remains in error messages.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX3/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Red-before-green on the new symlink alias test; typecheck 0; full suite at least 963 passed; no forbidden change; no push/gate.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX3/C3.md"
+    }
+  ],
+  "non_goals": [
+    "No change to the ledger layout or the lane protocol.",
+    "No change to the accepted requireCommit early-error boundary.",
+    "No new product API."
+  ],
+  "red_lines": [
+    "Do not special-case the test path. Do not skip realpath because the logical path looks correct. Do not call the fail-open a boundary."
+  ],
+  "self_check": [
+    "The F-A1 symlink shape is reproduced before the fix.",
+    "Healthy symlink and genuine non-git symlink cases are both tested.",
+    "The error message still names the logical project path."
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "Localized realpath/canonicalization fix plus three regressions; no schema or API.",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "note": "Product fix and tests only; no doc update required."
+  }
+}
