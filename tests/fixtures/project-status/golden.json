@@ -3,7 +3,7 @@
   "ok": true,
   "schema": "project-status.v1",
   "asOf": "2026-12-01T00:00:00.000Z",
-  "snapshotId": "96d011f1e7260978",
+  "snapshotId": "f504cfd075379276",
   "projects": [
     {
       "projectId": "prj-golden0001",
@@ -1194,6 +1194,129 @@
           ]
         },
         {
+          "docId": "doc-f2669e813f",
+          "category": "evidence",
+          "title": null,
+          "relPath": "docs/engineering/evidence/child-note.md",
+          "taskId": null,
+          "batchId": null,
+          "originalStatus": null,
+          "lastVerified": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no last_verified in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-f2669e813f"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no verified_against in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-f2669e813f"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-39",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "unknown",
+            "state": "known",
+            "reason": "document content not read: evidence content is summarized, not opened",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-f2669e813f"
+            ]
+          },
+          "reason": "document content not read: evidence content is summarized, not opened",
+          "locator": "docs/engineering/evidence/child-note.md",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-f2669e813f"
+          ]
+        },
+        {
+          "docId": "doc-fccaced26c",
+          "category": "evidence",
+          "title": null,
+          "relPath": "docs/engineering/evidence/d-evidence/child-note.md",
+          "taskId": null,
+          "batchId": null,
+          "originalStatus": null,
+          "lastVerified": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no last_verified in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-fccaced26c"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no verified_against in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-fccaced26c"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-50",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "unknown",
+            "state": "known",
+            "reason": "document content not read: evidence content is summarized, not opened",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-fccaced26c"
+            ]
+          },
+          "reason": "document content not read: evidence content is summarized, not opened",
+          "locator": "docs/engineering/evidence/d-evidence/child-note.md",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-fccaced26c"
+          ]
+        },
+        {
+          "docId": "doc-84f158ca3d",
+          "category": "evidence",
+          "title": null,
+          "relPath": "docs/engineering/evidence/d-evidence/second.md",
+          "taskId": null,
+          "batchId": null,
+          "originalStatus": null,
+          "lastVerified": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no last_verified in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-84f158ca3d"
+            ]
+          },
+          "verifiedAgainst": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no verified_against in the document metadata",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-84f158ca3d"
+            ]
+          },
+          "docCommit": "5cb766c0000000000000000000000000000000ab",
+          "docBlob": "blob-46",
+          "targetHead": "5cb766c0000000000000000000000000000000ab",
+          "freshness": {
+            "value": "unknown",
+            "state": "known",
+            "reason": "document content not read: evidence content is summarized, not opened",
+            "evidenceIds": [
+              "ev-prj-golden0001-doc-84f158ca3d"
+            ]
+          },
+          "reason": "document content not read: evidence content is summarized, not opened",
+          "locator": "docs/engineering/evidence/d-evidence/second.md",
+          "evidenceIds": [
+            "ev-prj-golden0001-doc-84f158ca3d"
+          ]
+        },
+        {
           "docId": "doc-b6697ec84f",
           "category": "evidence",
           "title": null,
@@ -1592,6 +1715,17 @@
       "attempt": null
     },
     {
+      "id": "ev-prj-golden0001-doc-84f158ca3d",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "document",
+      "docId": "doc-84f158ca3d",
+      "revision": null,
+      "locator": "docs/engineering/evidence/d-evidence/second.md",
+      "runId": null,
+      "attempt": null
+    },
+    {
       "id": "ev-prj-golden0001-doc-96ea5bd5ba",
       "projectId": "prj-golden0001",
       "worktreeId": "wt-golden",
@@ -1676,6 +1810,28 @@
       "docId": "doc-eca0d8e826",
       "revision": "b9ee9307fd9ae92ad748ed3d5e45019a06640a4b65de6c7a17b044d344f5676c",
       "locator": "docs/architecture/ARCH-NOTE.md",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-f2669e813f",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "document",
+      "docId": "doc-f2669e813f",
+      "revision": null,
+      "locator": "docs/engineering/evidence/child-note.md",
+      "runId": null,
+      "attempt": null
+    },
+    {
+      "id": "ev-prj-golden0001-doc-fccaced26c",
+      "projectId": "prj-golden0001",
+      "worktreeId": "wt-golden",
+      "kind": "document",
+      "docId": "doc-fccaced26c",
+      "revision": null,
+      "locator": "docs/engineering/evidence/d-evidence/child-note.md",
       "runId": null,
       "attempt": null
     },

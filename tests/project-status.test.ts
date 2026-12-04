@@ -6,6 +6,7 @@ import { chmodSync, cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rea
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildProjectStatusReport } from '../src/commands/project-status.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
@@ -46,6 +47,10 @@ function makeProject(dir: string, name: string, extra = ''): void {
 
 function parse(stdout: string): Record<string, unknown> & { projects: Array<Record<string, unknown>> } {
   return JSON.parse(stdout) as ReturnType<typeof parse>;
+}
+
+function sha256(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
 const RECEIPT_TPL = [
@@ -1042,6 +1047,169 @@ test('O4: --limit/--cursor paginate projects; a stale-snapshot cursor fails whol
     const err = JSON.parse(stale.stdout) as { ok: boolean; error: { message: string } };
     assert.equal(err.ok, false);
     assert.match(err.error.message, /different snapshot/);
+  } finally {
+    rmrf(ws);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// FOLLOWUP F1 — latest by provable date over the real CLI scan (audit F2 f3 case)
+// ---------------------------------------------------------------------------
+
+test('F1: cross-worktree receipts pick the newest provable date, never the hash order', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }] }));
+    write(join(dir, 'src/a.ts'), 'a\n');
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const v1 = git(dir, ['rev-parse', 'HEAD']);
+    const mkReceipt = (lv: string, status: string, marker: string): string => [
+      '---', 'title: 交付-T1', 'doc_type: delivery_receipt', 'status: ' + status, 'owner: o',
+      'last_verified: ' + lv, 'verified_against: ' + v1, '---', '', '## 变更文件', '',
+      '- `src/a.ts`', '', marker, '',
+    ].join('\n');
+    const mainText = mkReceipt('2026-11-30', 'DONE', 'main-version');
+    write(join(dir, 'docs/engineering/tasks/交付-T1.md'), mainText);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'main receipt']);
+    git(dir, ['worktree', 'add', '-q', '-b', 'side', join(ws, 'side')]);
+    const sideText = mkReceipt('2026-12-01', 'READY_FOR_REVIEW', 'side-version');
+    write(join(ws, 'side', 'docs/engineering/tasks/交付-T1.md'), sideText);
+    git(join(ws, 'side'), ['add', '-A']);
+    git(join(ws, 'side'), ['commit', '-qm', 'side receipt']);
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const project = docsOf(r.stdout);
+    const entry = (project.latestReceipts.value ?? []).find((x) => x.taskId === 'T1');
+    assert.ok(entry, 'the receipt projects');
+    assert.equal(entry?.sha256, sha256(sideText), 'the 2026-12-01 version is latest regardless of hash order');
+    assert.equal((entry?.status as { value: string }).value, 'READY_FOR_REVIEW', 'the date winner carries its own status');
+    assert.deepEqual(entry?.conflictWith as string[], [sha256(mainText).slice(0, 7)]);
+    const diags = (parse(r.stdout).diagnostics as Array<{ code: string }>).filter((d) => d.code.startsWith('latest-version'));
+    assert.equal(diags.length, 0, 'a date-decidable pick needs and gets no latest diagnostic');
+  } finally {
+    rmrf(ws);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// FOLLOWUP F3 — evidence one-level recursion over a real git fixture
+// ---------------------------------------------------------------------------
+
+test('F3: evidence/<TASK>/*.md enters documents[] one level deep; ids are stable and clash-free', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'docs/engineering/evidence/top-note.md'), '# top\n');
+    write(join(dir, 'docs/engineering/evidence/report.md'), '# top-level same basename\n');
+    write(join(dir, 'docs/engineering/evidence/T1/report.md'), '# child same basename\n');
+    write(join(dir, 'docs/engineering/evidence/T1/notes.json'), '{}\n');
+    write(join(dir, 'docs/engineering/evidence/T1/raw/deep.md'), '# second level\n');
+    write(join(dir, 'docs/engineering/evidence/.hidden/x.md'), '# hidden\n');
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'evidence tree']);
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const project = docsOf(r.stdout);
+    const sub = docByPath(project, 'docs/engineering/evidence/T1/report.md');
+    assert.ok(sub, 'a level-one evidence markdown enters documents[]');
+    assert.equal(sub?.category, 'evidence');
+    assert.equal(sub?.freshness.value, 'unknown', 'recursed entries stay metadata-only summaries');
+    assert.match(String(sub?.reason ?? ''), /summarized/);
+    const top = docByPath(project, 'docs/engineering/evidence/report.md');
+    assert.ok(top, 'the top-level evidence scan is unaffected');
+    assert.notEqual(top?.docId, sub?.docId, 'the same basename at two depths keeps distinct ids');
+    assert.equal(
+      sub?.docId,
+      'doc-' + sha256('docs/engineering/evidence/T1/report.md' + '#' + 'evidence content is summarized, not opened').slice(0, 10),
+      'the id is path-derived and stable across runs',
+    );
+    assert.equal(docByPath(project, 'docs/engineering/evidence/T1/notes.json'), undefined, 'only .md files recurse');
+    assert.equal(docByPath(project, 'docs/engineering/evidence/T1/raw/deep.md'), undefined, 'a second level below the task dir is never entered');
+    assert.equal(docByPath(project, 'docs/engineering/evidence/.hidden/x.md'), undefined, 'hidden entries are never opened or listed');
+    const ids = project.documents.map((d) => d.docId);
+    assert.equal(new Set(ids).size, ids.length, 'no duplicate doc ids');
+    // the evidence body is never read into the envelope
+    assert.ok(!r.stdout.includes('child same basename'), 'evidence contents stay unopened');
+  } finally {
+    rmrf(ws);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// FOLLOWUP F4 — capacity diagnostics (probe cap + status line cap)
+// ---------------------------------------------------------------------------
+
+test('F4: the git probe path cap reports an aggregate diagnostic and truncation', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'docs/engineering/tasks/T1.task.json'), JSON.stringify({ id: 'T1', criteria: [{ id: 'C1' }] }));
+    write(join(dir, 'docs/engineering/tasks/交付-T1.md'), RECEIPT_TPL);
+    planDoc(dir, 'P1', 'HEAD');
+    planDoc(dir, 'P2', 'HEAD');
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'docs']);
+    const res = buildProjectStatusReport({ roots: [ws], limit: 10, cwd: ROOT, gitProbePathCap: 2 });
+    assert.equal(res.envelope.scan.truncated, true, 'a cap hit always surfaces on scan.truncated');
+    const diag = res.envelope.diagnostics.find((d) => d.code === 'git-probe-cap');
+    assert.ok(diag, 'an aggregate git-probe-cap diagnostic exists');
+    assert.equal(diag?.count, 2, 'both unprobed paths are counted (items beyond the cap)');
+    const p1 = res.envelope.projects[0]?.documents.find((d) => d.relPath === 'docs/engineering/plans/P1.md');
+    assert.equal(p1?.freshness.value, 'unknown', 'an unprobed path is unknown, never a silent current');
+    assert.match(String(p1?.freshness.reason ?? ''), /not probed|no git facts/);
+    // production default (600) is untouched: the same content over the CLI reports no probe cap
+    const r = run(['project-status', `--root=${ws}`, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(
+      !(parse(r.stdout).diagnostics as Array<{ code: string }>).some((d) => d.code === 'git-probe-cap'),
+      'the default cap keeps behaving as before',
+    );
+  } finally {
+    rmrf(ws);
+  }
+});
+
+test('F4: a git status line-cap hit degrades the worktree to unknown, never silently current', () => {
+  const { ws, dir } = docProject();
+  try {
+    write(join(dir, 'src/a.ts'), 'a\n');
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    const head = git(dir, ['rev-parse', 'HEAD']);
+    planDoc(dir, 'P1', head);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'plan']);
+    const clean = buildProjectStatusReport({ roots: [ws], limit: 10, cwd: ROOT });
+    const cleanDoc = clean.envelope.projects[0]?.documents.find((d) => d.relPath === 'docs/engineering/plans/P1.md');
+    assert.equal(cleanDoc?.freshness.value, 'current', 'precondition: the committed plan is current while status fits');
+    assert.ok(!clean.envelope.diagnostics.some((d) => d.code === 'git-status-cap'), 'no status-cap diagnostic when under the line cap');
+    for (const n of ['n1', 'n2', 'n3', 'n4']) {
+      write(join(dir, 'noise-' + n + '.txt'), 'x\n');
+    }
+    const capped = buildProjectStatusReport({ roots: [ws], limit: 10, cwd: ROOT, gitStatusLineCap: 2 });
+    const doc = capped.envelope.projects[0]?.documents.find((d) => d.relPath === 'docs/engineering/plans/P1.md');
+    assert.equal(doc?.freshness.value, 'unknown', 'unobservable dirty/untracked must never read as current');
+    assert.match(String(doc?.freshness.reason ?? ''), /status|cap|observable/i);
+    const diag = capped.envelope.diagnostics.find((d) => d.code === 'git-status-cap');
+    assert.ok(diag, 'the skipped status pass is a named diagnostic');
+    assert.ok((diag?.count ?? 0) > 2, 'the record count beyond the cap is reported');
+    assert.equal(capped.envelope.scan.truncated, true);
   } finally {
     rmrf(ws);
   }

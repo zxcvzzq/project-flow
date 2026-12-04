@@ -17,6 +17,8 @@ import {
   factKnown,
   factPartial,
   factUnknown,
+  parseProvableVersionDate,
+  pickLatestByVersionDate,
   renderProjectStatusText,
 } from '../src/core/project-status.ts';
 import type {
@@ -304,9 +306,175 @@ test('two different receipt versions for one task yield a conflict fact, not a s
   });
   const envelope = buildProjectStatus(scan([project]));
   const entry = envelope.projects[0]?.latestReceipts.value?.find((r) => r.taskId === 'T1');
+  // FOLLOWUP F1: both versions carry the same provable date (2026-11-30) -> tie: no version is
+  // picked, the entry binds no sha, and a named diagnostic says why.
   assert.equal(entry?.status.state, 'conflict');
   assert.equal(entry?.status.value, null);
-  assert.equal(entry?.conflictWith.length, 1);
+  assert.equal(entry?.sha256, null, 'an undecidable latest binds no version hash');
+  assert.equal(entry?.conflictWith.length, 2, 'all candidate versions are listed while undecided');
+  const diag = envelope.diagnostics.find((d) => d.code === 'latest-version-tie');
+  assert.ok(diag, 'the tie is a named diagnostic, not only a fact state');
+  assert.equal(diag?.count, 2);
+  assert.match(diag?.reason ?? '', /2026-11-30/);
+});
+
+// ---------------------------------------------------------------------------
+// FOLLOWUP F1 — latest is decided by provable dates, never by content hashes
+// ---------------------------------------------------------------------------
+
+test('F1 helper: front matter wins, filename token is the fallback, junk yields null', () => {
+  assert.deepEqual(parseProvableVersionDate('docs/engineering/tasks/交付-T1.md', '2026-11-30'), { date: '2026-11-30', source: 'front-matter' });
+  assert.deepEqual(parseProvableVersionDate('docs/engineering/tasks/交付-T1.md', '2026-12-01T08:30:00.000Z'), { date: '2026-12-01', source: 'front-matter' });
+  assert.deepEqual(parseProvableVersionDate('docs/engineering/review/审查-X-2026-12-02.md', undefined), { date: '2026-12-02', source: 'file-name' });
+  assert.deepEqual(parseProvableVersionDate('docs/engineering/review/审查-X-2026-12-02.md', 'HEAD'), { date: '2026-12-02', source: 'file-name' });
+  assert.equal(parseProvableVersionDate('docs/engineering/tasks/交付-T1.md', ''), null);
+  assert.equal(parseProvableVersionDate('docs/engineering/tasks/交付-T1.md', '2026-13-45'), null, 'invalid calendar date is not provable');
+  assert.equal(parseProvableVersionDate('docs/engineering/plans/双日期-2026-11-01-2026-11-02.md', null), null, 'two different filename tokens give no single provable date');
+});
+
+test('F1 helper: pickLatestByVersionDate decides by the max date and refuses silent picks', () => {
+  interface V { id: string; date: string | null }
+  const get = (x: V) => (x.date === null ? null : { date: x.date, source: 'front-matter' as const });
+  const single = pickLatestByVersionDate([{ id: 'a', date: null }], get);
+  assert.equal(single.outcome, 'decided', 'one version: nothing to pick, no diagnostic');
+  assert.equal(single.primary?.id, 'a');
+  const decided = pickLatestByVersionDate([{ id: 'a', date: '2026-11-30' }, { id: 'b', date: '2026-12-01' }], get);
+  assert.equal(decided.outcome, 'decided');
+  assert.equal(decided.primary?.id, 'b');
+  const tie = pickLatestByVersionDate([{ id: 'a', date: '2026-12-01' }, { id: 'b', date: '2026-12-01' }], get);
+  assert.equal(tie.outcome, 'tie');
+  assert.equal(tie.primary, null);
+  assert.match(tie.reason ?? '', /2026-12-01/);
+  const undated = pickLatestByVersionDate([{ id: 'a', date: '2026-12-01' }, { id: 'b', date: null }], get);
+  assert.equal(undated.outcome, 'undated', 'a version with no date makes the whole set incomparable');
+  assert.equal(undated.primary, null);
+});
+
+test('F1 latest: the newest provable date wins over content-hash order (cross-order fixture)', () => {
+  const oldText = readFileSync(join(FIXTURES, 'cross-order', 'OLD.md'), 'utf8');
+  const newText = readFileSync(join(FIXTURES, 'cross-order', 'NEW.md'), 'utf8');
+  const relPath = 'docs/engineering/tasks/交付-CROSS.md';
+  assert.ok(sha(oldText) < sha(newText), 'fixture lock: hash order is opposite to the date order');
+  const project = baseProject({
+    receipts: [blob(relPath, oldText, ['wt-a']), blob(relPath, newText, ['wt-b'])],
+    worktrees: [
+      { worktreeId: 'wt-a', path: '/tmp/demo', relPath: 'demo', head: 'abc', ref: 'main', gitError: null },
+      { worktreeId: 'wt-b', path: '/tmp/demo-wt2', relPath: 'demo-wt2', head: 'def', ref: 'feat', gitError: null },
+    ],
+  });
+  const envelope = buildProjectStatus(scan([project]));
+  const entry = envelope.projects[0]?.latestReceipts.value?.find((r) => r.taskId === 'CROSS');
+  assert.equal(entry?.sha256, sha(newText), 'latest binds the 2026-12-01 version, not the hash-min one');
+  assert.equal(entry?.status.value, 'DONE', 'the date winner carries its own status');
+  assert.equal(entry?.status.state, 'known', 'a date-decidable latest is known, not conflict');
+  assert.deepEqual(entry?.conflictWith, [sha(oldText).slice(0, 7)]);
+  assert.equal(envelope.projects[0]?.latestReceipts.state, 'known');
+  assert.ok(!envelope.diagnostics.some((d) => d.code.startsWith('latest-version')), 'a decided pick emits no latest diagnostic');
+});
+
+test('F1 latest: verdict entries follow the same date rule (audit F2 f3 counterexample)', () => {
+  const mkAudit = (lv: string, outcome: string, marker: string) => blob(
+    'docs/engineering/tasks/交付-AUDIT-T1.md',
+    [
+      '---', 'title: 审核-T1', 'doc_type: delivery_receipt', 'status: AUDITED', 'owner: a',
+      'last_verified: ' + lv, 'verified_against: abc123', '---', '', '## 结论', '',
+      outcome + ' — ' + marker, '',
+    ].join('\n'),
+    ['wt-a'],
+  );
+  const main = mkAudit('2026-11-30', 'CHANGES_REQUESTED', 'main-version');
+  const side = { ...mkAudit('2026-12-01', 'ACCEPTED', 'side-version'), worktreeIds: ['wt-b'] };
+  const project = baseProject({
+    receipts: [main, side],
+    worktrees: [
+      { worktreeId: 'wt-a', path: '/tmp/demo', relPath: 'demo', head: 'abc', ref: 'main', gitError: null },
+      { worktreeId: 'wt-b', path: '/tmp/demo-wt2', relPath: 'demo-wt2', head: 'def', ref: 'feat', gitError: null },
+    ],
+  });
+  const envelope = buildProjectStatus(scan([project]));
+  const decision = (envelope.projects[0]?.latestDecisions.value ?? []).find((d) => d.taskId === 'AUDIT-T1');
+  assert.equal(decision?.outcome.value, 'ACCEPTED', 'the side verdict (2026-12-01) is the latest, not the hash order');
+  assert.equal(decision?.sha256, side.sha256);
+  assert.equal(decision?.eventTime.value, '2026-12-01');
+});
+
+test('F1 latest: undecidable verdicts become conflict/unknown entries without a binding', () => {
+  const mkAudit = (marker: string) => blob(
+    'docs/engineering/tasks/交付-AUDIT-T2.md',
+    [
+      '---', 'title: 审核-T2', 'doc_type: delivery_receipt', 'status: AUDITED', 'owner: a',
+      'last_verified: 2026-12-01', 'verified_against: abc123', '---', '', '## 结论', '',
+      (marker === 'x' ? 'ACCEPTED' : 'CHANGES_REQUESTED') + ' — ' + marker, '',
+    ].join('\n'),
+    ['wt-a'],
+  );
+  const a = mkAudit('x');
+  const b = { ...mkAudit('y'), sha256: 'abab' + a.sha256.slice(4), worktreeIds: ['wt-b'] };
+  const project = baseProject({
+    receipts: [a, b],
+    worktrees: [
+      { worktreeId: 'wt-a', path: '/tmp/demo', relPath: 'demo', head: 'abc', ref: 'main', gitError: null },
+      { worktreeId: 'wt-b', path: '/tmp/demo-wt2', relPath: 'demo-wt2', head: 'def', ref: 'feat', gitError: null },
+    ],
+  });
+  const envelope = buildProjectStatus(scan([project]));
+  const decision = (envelope.projects[0]?.latestDecisions.value ?? []).find((d) => d.taskId === 'AUDIT-T2');
+  assert.ok(decision, 'versions carrying verdict tokens still project as one entry');
+  assert.equal(decision?.outcome.state, 'conflict');
+  assert.equal(decision?.outcome.value, null);
+  assert.equal(decision?.sha256, null);
+  assert.ok(!(decision?.path ?? '').includes(':'), 'no verdict line is attributed while the latest is undecided');
+});
+
+test('F1 latest: a missing provable date yields unknown plus a named diagnostic', () => {
+  const dated = blob('docs/engineering/tasks/交付-T2.md', [
+    '---', 'title: t', 'doc_type: delivery_receipt', 'status: DONE', 'owner: o',
+    'last_verified: 2026-11-30', 'verified_against: abc123', '---', '', '# r',
+  ].join('\n'), ['wt-a']);
+  const undated = blob('docs/engineering/tasks/交付-T2.md', [
+    '---', 'title: t', 'doc_type: delivery_receipt', 'status: READY_FOR_REVIEW', 'owner: o',
+    'verified_against: abc999', '---', '', '# r2',
+  ].join('\n'), ['wt-b']);
+  const project = baseProject({
+    receipts: [dated, undated],
+    worktrees: [
+      { worktreeId: 'wt-a', path: '/tmp/demo', relPath: 'demo', head: 'abc', ref: 'main', gitError: null },
+      { worktreeId: 'wt-b', path: '/tmp/demo-wt2', relPath: 'demo-wt2', head: 'def', ref: 'feat', gitError: null },
+    ],
+  });
+  const envelope = buildProjectStatus(scan([project]));
+  const entry = envelope.projects[0]?.latestReceipts.value?.find((r) => r.taskId === 'T2');
+  assert.equal(entry?.status.state, 'unknown', 'comparable-with-nothing is unknown, not a silent pick');
+  assert.equal(entry?.sha256, null);
+  const diag = envelope.diagnostics.find((d) => d.code === 'latest-version-undated');
+  assert.ok(diag);
+  assert.equal(diag?.count, 2);
+});
+
+test('F1 latest: the filename date token is the fallback and still ties when shared', () => {
+  const mk = (status: string) => blob(
+    'docs/engineering/tasks/交付-T3-2026-12-01.md',
+    [
+      '---', 'title: t', 'doc_type: delivery_receipt', 'status: ' + status, 'owner: o',
+      'verified_against: abc123', '---', '', '# r',
+    ].join('\n'),
+    ['wt-a'],
+  );
+  const project = baseProject({
+    receipts: [mk('DONE'), { ...mk('READY_FOR_REVIEW'), sha256: 'cdcd' + mk('DONE').sha256.slice(4), worktreeIds: ['wt-b'] }],
+    worktrees: [
+      { worktreeId: 'wt-a', path: '/tmp/demo', relPath: 'demo', head: 'abc', ref: 'main', gitError: null },
+      { worktreeId: 'wt-b', path: '/tmp/demo-wt2', relPath: 'demo-wt2', head: 'def', ref: 'feat', gitError: null },
+    ],
+  });
+  const envelope = buildProjectStatus(scan([project]));
+  // both versions fall back to the SAME filename token 2026-12-01 -> tie (not "undated")
+  const tieDiag = envelope.diagnostics.find((d) => d.code === 'latest-version-tie');
+  assert.ok(tieDiag, 'the filename fallback supplied a comparable date for both versions');
+  assert.match(tieDiag?.reason ?? '', /2026-12-01/);
+  assert.ok(!envelope.diagnostics.some((d) => d.code === 'latest-version-undated'));
+  const entry = envelope.projects[0]?.latestReceipts.value?.find((r) => r.taskId === 'T3-2026-12-01');
+  assert.equal(entry?.status.state, 'conflict');
 });
 
 // ---------------------------------------------------------------------------
@@ -393,14 +561,43 @@ function goldenInput(): ProjectInput {
     ).map(([category, relPath]): DocScanEntry => {
       const text = read(relPath);
       return { category, relPath, text, sha256: sha(text), worktreeIds: ['wt-golden'], notRead: null };
-    }).concat([{
-      category: 'evidence',
-      relPath: 'docs/engineering/evidence/summary-case.json',
-      text: null,
-      sha256: null,
-      worktreeIds: ['wt-golden'],
-      notRead: 'evidence content is summarized, not opened',
-    }] as DocScanEntry[]),
+    }).concat([
+      {
+        category: 'evidence',
+        relPath: 'docs/engineering/evidence/summary-case.json',
+        text: null,
+        sha256: null,
+        worktreeIds: ['wt-golden'],
+        notRead: 'evidence content is summarized, not opened',
+      },
+      // FOLLOWUP F3: evidence/<TASK>/*.md joins documents[] via the one-level recursion
+      // (metadata-only, same notRead reason, path-derived ids). The workspace fixture now
+      // carries the matching files, including a same-basename pair across depths.
+      {
+        category: 'evidence',
+        relPath: 'docs/engineering/evidence/child-note.md',
+        text: null,
+        sha256: null,
+        worktreeIds: ['wt-golden'],
+        notRead: 'evidence content is summarized, not opened',
+      },
+      {
+        category: 'evidence',
+        relPath: 'docs/engineering/evidence/d-evidence/child-note.md',
+        text: null,
+        sha256: null,
+        worktreeIds: ['wt-golden'],
+        notRead: 'evidence content is summarized, not opened',
+      },
+      {
+        category: 'evidence',
+        relPath: 'docs/engineering/evidence/d-evidence/second.md',
+        text: null,
+        sha256: null,
+        worktreeIds: ['wt-golden'],
+        notRead: 'evidence content is summarized, not opened',
+      },
+    ] as DocScanEntry[]),
     gitFacts: goldenGitFacts(),
   };
 }
@@ -455,6 +652,9 @@ function goldenGitFacts(): Record<string, DocGitFacts> {
   facts[key('docs/engineering/review/REVIEW-OLD.md')] = current('docs/engineering/review/REVIEW-OLD.md', GOLDEN_D1, 'blob-review-old');
   facts[key('docs/architecture/ARCH-NOTE.md')] = current('docs/architecture/ARCH-NOTE.md', GOLDEN_HEAD, 'blob-arch-note');
   facts[key('docs/engineering/evidence/summary-case.json')] = goldenFacts('docs/engineering/evidence/summary-case.json', {});
+  facts[key('docs/engineering/evidence/child-note.md')] = goldenFacts('docs/engineering/evidence/child-note.md', {});
+  facts[key('docs/engineering/evidence/d-evidence/child-note.md')] = goldenFacts('docs/engineering/evidence/d-evidence/child-note.md', {});
+  facts[key('docs/engineering/evidence/d-evidence/second.md')] = goldenFacts('docs/engineering/evidence/d-evidence/second.md', {});
   return facts;
 }
 
@@ -522,6 +722,23 @@ test('golden: unknown vs zero semantics on the committed fixture', () => {
   assert.equal(byPath.get('docs/engineering/review/REVIEW-OLD.md')?.freshness.value, 'expired');
   assert.equal(byPath.get('docs/engineering/evidence/summary-case.json')?.freshness.value, 'unknown');
   assert.match(String(byPath.get('docs/engineering/evidence/summary-case.json')?.reason ?? ''), /summarized/);
+  // FOLLOWUP F3: one-level recursion entries project with stable, path-derived ids
+  const subNote = byPath.get('docs/engineering/evidence/d-evidence/child-note.md');
+  assert.ok(subNote, 'evidence/<TASK>/*.md enters documents[]');
+  assert.equal(subNote?.category, 'evidence');
+  assert.equal(subNote?.freshness.value, 'unknown', 'summary-only entries are never a silent current');
+  assert.match(String(subNote?.freshness.reason ?? ''), /summarized/);
+  const topNote = byPath.get('docs/engineering/evidence/child-note.md');
+  assert.ok(topNote);
+  assert.notEqual(topNote?.docId, subNote?.docId, 'a same-basename file at two depths keeps distinct ids');
+  const secondNote = byPath.get('docs/engineering/evidence/d-evidence/second.md');
+  assert.ok(secondNote);
+  assert.equal(
+    secondNote?.docId,
+    'doc-' + sha('docs/engineering/evidence/d-evidence/second.md#evidence content is summarized, not opened').slice(0, 10),
+    'ids are path-derived and stable, not hash-order dependent',
+  );
+  assert.equal(new Set(project.documents.map((d) => d.docId)).size, project.documents.length, 'doc ids never duplicate');
   assert.equal(byPath.get('docs/architecture/ARCH-NOTE.md')?.category, 'architecture');
   const recA = byPath.get('docs/engineering/tasks/交付-T-A.md');
   assert.equal(recA?.docBlob, 'blob-receipt-ta-v1');
@@ -614,6 +831,17 @@ test('freshness: missing front matter, missing scope, missing object, shallow an
   assert.match(notRead.reason ?? '', /read cap/);
   const noGit = decideDocumentFreshness(fInput({ facts: null }));
   assert.equal(noGit.freshness, 'unknown');
+});
+
+test('F4 freshness: a status-capped worktree (statusTruncated) is conservatively unknown', () => {
+  // FOLLOWUP F4: when the git status output exceeded the line cap the command layer cannot
+  // observe dirty/untracked; facts stay "available" but the projection must never read that
+  // as clean/current.
+  const v = decideDocumentFreshness(fInput({ facts: fFacts({ statusTruncated: true }) }));
+  assert.equal(v.freshness, 'unknown');
+  assert.match(v.reason ?? '', /status|cap|not observable/i);
+  // and only when the flag is set — an uncapped worktree keeps deciding normally
+  assert.equal(decideDocumentFreshness(fInput({ facts: fFacts({ statusTruncated: false }) })).freshness, 'current');
 });
 
 // ---------------------------------------------------------------------------
