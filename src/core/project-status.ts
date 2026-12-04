@@ -993,19 +993,20 @@ function buildDocuments(
       replacementBinding,
       facts: v.facts,
     });
-    // FOLLOWUP F2 is NOT applied in this batch: the lead caliber (undecidable => state=unknown,
-    // value=null) collides with out-of-scope frozen consumers — tests/observatory-detail.test.ts
-    // D6 asserts value==='unknown' and the forbidden plugin/observatory-detail.mjs maps
-    // `doc.freshness?.value ?? null`. Both encode the A3-era shape and cannot change inside this
-    // package's allowed paths. See docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/F2.md for the
-    // verified conflict, the exact patch and the decision needed; behaviour here stays the
-    // documented A3 contract (state=known with a decided value) until the lead rules.
-    const freshness: Fact<'current' | 'expired' | 'unknown'> = {
-      value: verdict.freshness,
-      state: 'known',
-      reason: verdict.freshness === 'current' ? null : verdict.reason,
-      evidenceIds: [evId],
-    };
+    // PF-OBS-01A3-F2 (lead caliber, closing FOLLOWUP F2): an undecidable freshness verdict
+    // projects as state=unknown with value=null (the shared factUnknown semantics, plan §二);
+    // a decided verdict stays state=known carrying its actual tri-state string — current and
+    // expired are never downgraded. The reason survives both branches; entry.reason is untouched.
+    const freshness: Fact<'current' | 'expired' | 'unknown'> =
+      verdict.freshness === 'unknown'
+        ? factUnknown<'current' | 'expired' | 'unknown'>(
+            verdict.reason ?? 'freshness cannot be decided', [evId])
+        : {
+            value: verdict.freshness,
+            state: 'known',
+            reason: verdict.freshness === 'current' ? null : verdict.reason,
+            evidenceIds: [evId],
+          };
     entries.push({
       docId,
       category: v.category,

@@ -366,7 +366,8 @@ test('D6: non-ASCII dirty receipt projects unknown freshness and its body is sti
     write(join(proj, 'docs/engineering/tasks/交付-T1.md'), RECEIPT_DIRTY_V2);
     const envelope = runIndex(ws);
     const { doc } = docFor(envelope, 'docs/engineering/tasks/交付-T1.md');
-    assert.equal(doc.freshness.value, 'unknown', 'dirty non-ASCII file must be unknown, never current (A3-FIX)');
+    assert.equal(doc.freshness.state, 'unknown', 'dirty non-ASCII file must be unknown, never current (FOLLOWUP F2 shape)');
+    assert.equal(doc.freshness.value, null, 'undecidable freshness carries no value (FOLLOWUP F2 shape)');
     assert.match(String(doc.freshness.reason), /uncommitted/);
 
     const r = runDetail(['get', `--root=${ws}`, `--doc=${doc.docId}`]);
@@ -374,7 +375,8 @@ test('D6: non-ASCII dirty receipt projects unknown freshness and its body is sti
     const data = JSON.parse(r.stdout) as Record<string, any>;
     assert.equal(data.body, RECEIPT_DIRTY_V2);
     assert.equal(data.document.revision, sha256(RECEIPT_DIRTY_V2));
-    assert.equal(data.document.freshness, 'unknown');
+    // the adapter maps an undecidable Fact to the tri-state string 'unknown' — never null/empty
+    assert.equal(data.document.freshness, 'unknown', 'detail view exposes unknown as a string (F2 adapter caliber)');
   } finally {
     cleanup(ws, dirname(proj));
   }

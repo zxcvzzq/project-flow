@@ -594,7 +594,8 @@ test('O5 M2: verified at HEAD is current; HEAD advancing with only a verdict com
     assert.equal(receipt?.taskId, 'T1');
     assert.ok(receipt && receipt.evidenceIds.length > 0);
     const evidence = docByPath(project, 'docs/engineering/evidence/case-1.json');
-    assert.equal(evidence?.freshness.value, 'unknown', 'evidence is summary-only: freshness unknown, never a silent current/expired');
+    assert.equal(evidence?.freshness.state, 'unknown', 'evidence is summary-only: state=unknown, never a silent current/expired (F2 shape)');
+    assert.equal(evidence?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     const cats = new Set(project.documents.map((d) => d.category));
     assert.deepEqual([...cats].sort(), ['architecture', 'evidence', 'plans', 'review', 'tasks'].filter((c) => c !== 'architecture'), 'plans/tasks/review/evidence categories present');
   } finally {
@@ -627,9 +628,11 @@ test('O5 M2: changed declared scope without a newer binding is expired; a supers
     const project = docsOf(r.stdout);
     const receipt = docByPath(project, 'docs/engineering/tasks/交付-T1.md');
     assert.equal(receipt?.freshness.value, 'expired', 'declared scope file changed after verified_against without a newer binding');
+    assert.equal(receipt?.freshness.state, 'known', 'decided expired stays state=known with its value, never downgraded (F2 red line)');
     assert.match(String(receipt?.freshness.reason ?? ''), /applicab|scope/i);
     const superseded = docByPath(project, 'docs/engineering/plans/PLAN-OLD.md');
     assert.equal(superseded?.freshness.value, 'expired', 'explicit SUPERSEDED status expires regardless of blob position');
+    assert.equal(superseded?.freshness.state, 'known', 'decided expired stays state=known with its value, never downgraded (F2 red line)');
     assert.equal(superseded?.originalStatus, 'SUPERSEDED', 'originalStatus keeps the raw front matter value');
   } finally {
     rmrf(ws);
@@ -664,13 +667,16 @@ test('O5 M2: missing front matter, unresolvable SHA, missing scope and dirty fil
     assert.equal(r.status, 0, r.stderr);
     const project = docsOf(r.stdout);
     const dirty = docByPath(project, 'docs/engineering/plans/NO-FM.md');
-    assert.equal(dirty?.freshness.value, 'unknown');
+    assert.equal(dirty?.freshness.state, 'unknown', 'undecidable freshness reports state=unknown (F2 shape)');
+    assert.equal(dirty?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     assert.match(String(dirty?.freshness.reason ?? ''), /uncommitted|front matter|status/i);
     const badSha = docByPath(project, 'docs/engineering/plans/BAD-SHA.md');
-    assert.equal(badSha?.freshness.value, 'unknown');
+    assert.equal(badSha?.freshness.state, 'unknown', 'undecidable freshness reports state=unknown (F2 shape)');
+    assert.equal(badSha?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     assert.match(String(badSha?.freshness.reason ?? ''), /object|resolv/i);
     const noScope = docByPath(project, 'docs/engineering/plans/NO-SCOPE.md');
-    assert.equal(noScope?.freshness.value, 'unknown');
+    assert.equal(noScope?.freshness.state, 'unknown', 'undecidable freshness reports state=unknown (F2 shape)');
+    assert.equal(noScope?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     assert.match(String(noScope?.freshness.reason ?? ''), /verified_against|scope/i);
     assert.ok(head.length > 0);
   } finally {
@@ -715,10 +721,12 @@ test('FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite c
     assert.equal(r.status, 0, r.stderr);
     const project = docsOf(r.stdout);
     const dirtyDoc = docByPath(project, rcRel);
-    assert.equal(dirtyDoc?.freshness.value, 'unknown', 'non-ASCII tracked-dirty receipt must be unknown, never current');
+    assert.equal(dirtyDoc?.freshness.state, 'unknown', 'non-ASCII tracked-dirty receipt must be unknown, never current (F2 shape)');
+    assert.equal(dirtyDoc?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     assert.match(String(dirtyDoc?.freshness.reason ?? ''), /uncommitted/);
     const untrackedDoc = docByPath(project, 'docs/engineering/plans/计划-未跟踪.md');
-    assert.equal(untrackedDoc?.freshness.value, 'unknown', 'non-ASCII untracked plan must be unknown, never current');
+    assert.equal(untrackedDoc?.freshness.state, 'unknown', 'non-ASCII untracked plan must be unknown, never current (F2 shape)');
+    assert.equal(untrackedDoc?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     assert.match(String(untrackedDoc?.freshness.reason ?? ''), /uncommitted/);
   } finally {
     rmrf(ws);
@@ -752,11 +760,13 @@ test('FIX F2: -z rename takes the target path; " -> " inside a name and status-p
     assert.equal(r.status, 0, r.stderr);
     const project = docsOf(r.stdout);
     const renamed = docByPath(project, 'docs/engineering/tasks/交付-REN-NEW.md');
-    assert.equal(renamed?.freshness.value, 'unknown', 'rename target path is dirty -> unknown');
+    assert.equal(renamed?.freshness.state, 'unknown', 'rename target path is dirty -> state=unknown (F2 shape)');
+    assert.equal(renamed?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     assert.match(String(renamed?.freshness.reason ?? ''), /uncommitted/);
     assert.equal(docByPath(project, 'docs/engineering/tasks/交付-REN-OLD.md'), undefined, 'renamed-away source path is not projected as a doc');
     const arrowDoc = docByPath(project, 'docs/engineering/plans/箭头 -> 目标.md');
-    assert.equal(arrowDoc?.freshness.value, 'unknown', 'untracked doc whose name contains " -> " keeps its literal path');
+    assert.equal(arrowDoc?.freshness.state, 'unknown', 'untracked doc whose name contains " -> " keeps its literal path (F2 shape)');
+    assert.equal(arrowDoc?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     assert.equal(docByPath(project, 'docs/engineering/plans/目标.md'), undefined, 'the arrow suffix must not leak as a phantom untracked path');
   } finally {
     rmrf(ws);
@@ -955,7 +965,8 @@ test('O5 M1: bad front matter or oversized docs degrade to diagnostics; other pr
     assert.ok(badProject, 'the damaged project still reports');
     const okDoc = docByPath(badProject as ProjWithDocs, 'docs/engineering/plans/OK.md');
     assert.ok(okDoc, 'healthy docs in the damaged project still project');
-    assert.equal(okDoc?.freshness.value, 'unknown', 'unresolvable verified_against lands in unknown, not a silent current/expired');
+    assert.equal(okDoc?.freshness.state, 'unknown', 'unresolvable verified_against lands in state=unknown, not a silent current/expired (F2 shape)');
+    assert.equal(okDoc?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
   } finally {
     rmrf(ws);
   }
@@ -1122,7 +1133,8 @@ test('F3: evidence/<TASK>/*.md enters documents[] one level deep; ids are stable
     const sub = docByPath(project, 'docs/engineering/evidence/T1/report.md');
     assert.ok(sub, 'a level-one evidence markdown enters documents[]');
     assert.equal(sub?.category, 'evidence');
-    assert.equal(sub?.freshness.value, 'unknown', 'recursed entries stay metadata-only summaries');
+    assert.equal(sub?.freshness.state, 'unknown', 'recursed entries stay metadata-only summaries, state=unknown (F2 shape)');
+    assert.equal(sub?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     assert.match(String(sub?.reason ?? ''), /summarized/);
     const top = docByPath(project, 'docs/engineering/evidence/report.md');
     assert.ok(top, 'the top-level evidence scan is unaffected');
@@ -1167,7 +1179,8 @@ test('F4: the git probe path cap reports an aggregate diagnostic and truncation'
     assert.ok(diag, 'an aggregate git-probe-cap diagnostic exists');
     assert.equal(diag?.count, 2, 'both unprobed paths are counted (items beyond the cap)');
     const p1 = res.envelope.projects[0]?.documents.find((d) => d.relPath === 'docs/engineering/plans/P1.md');
-    assert.equal(p1?.freshness.value, 'unknown', 'an unprobed path is unknown, never a silent current');
+    assert.equal(p1?.freshness.state, 'unknown', 'an unprobed path is state=unknown, never a silent current (F2 shape)');
+    assert.equal(p1?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     assert.match(String(p1?.freshness.reason ?? ''), /not probed|no git facts/);
     // production default (600) is untouched: the same content over the CLI reports no probe cap
     const r = run(['project-status', `--root=${ws}`, '--json']);
@@ -1204,7 +1217,8 @@ test('F4: a git status line-cap hit degrades the worktree to unknown, never sile
     }
     const capped = buildProjectStatusReport({ roots: [ws], limit: 10, cwd: ROOT, gitStatusLineCap: 2 });
     const doc = capped.envelope.projects[0]?.documents.find((d) => d.relPath === 'docs/engineering/plans/P1.md');
-    assert.equal(doc?.freshness.value, 'unknown', 'unobservable dirty/untracked must never read as current');
+    assert.equal(doc?.freshness.state, 'unknown', 'unobservable dirty/untracked must never read as current (F2 shape)');
+    assert.equal(doc?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
     assert.match(String(doc?.freshness.reason ?? ''), /status|cap|observable/i);
     const diag = capped.envelope.diagnostics.find((d) => d.code === 'git-status-cap');
     assert.ok(diag, 'the skipped status pass is a named diagnostic');

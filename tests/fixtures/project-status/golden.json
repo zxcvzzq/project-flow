@@ -3,7 +3,7 @@
   "ok": true,
   "schema": "project-status.v1",
   "asOf": "2026-12-01T00:00:00.000Z",
-  "snapshotId": "f504cfd075379276",
+  "snapshotId": "14e0b1578aae4e35",
   "projects": [
     {
       "projectId": "prj-golden0001",
@@ -1221,8 +1221,8 @@
           "docBlob": "blob-39",
           "targetHead": "5cb766c0000000000000000000000000000000ab",
           "freshness": {
-            "value": "unknown",
-            "state": "known",
+            "value": null,
+            "state": "unknown",
             "reason": "document content not read: evidence content is summarized, not opened",
             "evidenceIds": [
               "ev-prj-golden0001-doc-f2669e813f"
@@ -1262,8 +1262,8 @@
           "docBlob": "blob-50",
           "targetHead": "5cb766c0000000000000000000000000000000ab",
           "freshness": {
-            "value": "unknown",
-            "state": "known",
+            "value": null,
+            "state": "unknown",
             "reason": "document content not read: evidence content is summarized, not opened",
             "evidenceIds": [
               "ev-prj-golden0001-doc-fccaced26c"
@@ -1303,8 +1303,8 @@
           "docBlob": "blob-46",
           "targetHead": "5cb766c0000000000000000000000000000000ab",
           "freshness": {
-            "value": "unknown",
-            "state": "known",
+            "value": null,
+            "state": "unknown",
             "reason": "document content not read: evidence content is summarized, not opened",
             "evidenceIds": [
               "ev-prj-golden0001-doc-84f158ca3d"
@@ -1344,8 +1344,8 @@
           "docBlob": "blob-43",
           "targetHead": "5cb766c0000000000000000000000000000000ab",
           "freshness": {
-            "value": "unknown",
-            "state": "known",
+            "value": null,
+            "state": "unknown",
             "reason": "document content not read: evidence content is summarized, not opened",
             "evidenceIds": [
               "ev-prj-golden0001-doc-b6697ec84f"
@@ -1467,8 +1467,8 @@
           "docBlob": "blob-36",
           "targetHead": "5cb766c0000000000000000000000000000000ab",
           "freshness": {
-            "value": "unknown",
-            "state": "known",
+            "value": null,
+            "state": "unknown",
             "reason": "no verified_against declared; the applicability scope is unknown",
             "evidenceIds": [
               "ev-prj-golden0001-doc-51332426d7"
@@ -1508,8 +1508,8 @@
           "docBlob": "blob-36",
           "targetHead": "5cb766c0000000000000000000000000000000ab",
           "freshness": {
-            "value": "unknown",
-            "state": "known",
+            "value": null,
+            "state": "unknown",
             "reason": "no verified_against declared; the applicability scope is unknown",
             "evidenceIds": [
               "ev-prj-golden0001-doc-4e65547286"
@@ -1549,8 +1549,8 @@
           "docBlob": "blob-36",
           "targetHead": "5cb766c0000000000000000000000000000000ab",
           "freshness": {
-            "value": "unknown",
-            "state": "known",
+            "value": null,
+            "state": "unknown",
             "reason": "no verified_against declared; the applicability scope is unknown",
             "evidenceIds": [
               "ev-prj-golden0001-doc-bd8e651f4f"
@@ -1672,8 +1672,8 @@
           "docBlob": "blob-32",
           "targetHead": "5cb766c0000000000000000000000000000000ab",
           "freshness": {
-            "value": "unknown",
-            "state": "known",
+            "value": null,
+            "state": "unknown",
             "reason": "no parseable front matter; original status and scope unverifiable",
             "evidenceIds": [
               "ev-prj-golden0001-doc-96ea5bd5ba"

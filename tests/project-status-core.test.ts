@@ -720,13 +720,15 @@ test('golden: unknown vs zero semantics on the committed fixture', () => {
   const byPath = new Map(project.documents.map((d) => [d.relPath, d]));
   assert.equal(byPath.get('docs/engineering/plans/PLAN-REF.md')?.freshness.value, 'current');
   assert.equal(byPath.get('docs/engineering/review/REVIEW-OLD.md')?.freshness.value, 'expired');
-  assert.equal(byPath.get('docs/engineering/evidence/summary-case.json')?.freshness.value, 'unknown');
+  assert.equal(byPath.get('docs/engineering/evidence/summary-case.json')?.freshness.state, 'unknown', 'undecidable freshness reports state=unknown (F2 shape)');
+  assert.equal(byPath.get('docs/engineering/evidence/summary-case.json')?.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
   assert.match(String(byPath.get('docs/engineering/evidence/summary-case.json')?.reason ?? ''), /summarized/);
   // FOLLOWUP F3: one-level recursion entries project with stable, path-derived ids
   const subNote = byPath.get('docs/engineering/evidence/d-evidence/child-note.md');
   assert.ok(subNote, 'evidence/<TASK>/*.md enters documents[]');
   assert.equal(subNote?.category, 'evidence');
-  assert.equal(subNote?.freshness.value, 'unknown', 'summary-only entries are never a silent current');
+  assert.equal(subNote?.freshness.state, 'unknown', 'summary-only entries are never a silent current (F2 shape)');
+  assert.equal(subNote?.freshness.value, null, 'undecidable summary entries carry no value (F2 shape)');
   assert.match(String(subNote?.freshness.reason ?? ''), /summarized/);
   const topNote = byPath.get('docs/engineering/evidence/child-note.md');
   assert.ok(topNote);
@@ -903,6 +905,7 @@ test('documents[]: five categories project with ids, facts and evidence referenc
   assert.equal(byPath.get(plan.relPath)!.freshness.value, 'current');
   assert.equal(byPath.get(plan.relPath)!.freshness.state, 'known');
   assert.equal(byPath.get(sup.relPath)!.freshness.value, 'expired');
+  assert.equal(byPath.get(sup.relPath)!.freshness.state, 'known', 'expired stays a decided known value, never downgraded (F2 red line)');
   assert.equal(byPath.get(sup.relPath)!.originalStatus, 'SUPERSEDED');
   assert.equal(byPath.get(plan.relPath)!.title, 'doc ' + plan.relPath);
   const pkgDoc = byPath.get(pkg.relPath)!;
@@ -917,7 +920,8 @@ test('documents[]: five categories project with ids, facts and evidence referenc
   assert.equal(recDoc.docBlob, 'blob-head');
   assert.equal(recDoc.targetHead, HEAD);
   const evDoc = byPath.get(ev.relPath)!;
-  assert.equal(evDoc.freshness.value, 'unknown');
+  assert.equal(evDoc.freshness.state, 'unknown', 'undecidable freshness reports state=unknown (F2 shape)');
+  assert.equal(evDoc.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
   assert.match(evDoc.reason ?? '', /summarized/);
   assert.equal(new Set(docs.map((d) => d.docId)).size, 5);
   const evIds = new Set(envelope.evidence.map((e) => e.id));
@@ -951,7 +955,8 @@ test('documents[]: two versions of one path coexist; broken front matter is a di
   assert.equal(versions.length, 2);
   assert.equal(new Set(versions.map((v) => v.docId)).size, 2);
   const brokenDoc = envelope.projects[0]!.documents.find((d) => d.relPath === broken.relPath)!;
-  assert.equal(brokenDoc.freshness.value, 'unknown');
+  assert.equal(brokenDoc.freshness.state, 'unknown', 'undecidable freshness reports state=unknown (F2 shape)');
+  assert.equal(brokenDoc.freshness.value, null, 'undecidable freshness carries no value (F2 shape)');
   assert.match(brokenDoc.reason ?? '', /front matter/);
   assert.ok(envelope.diagnostics.some((d) => d.code === 'doc-frontmatter-invalid'));
 });
