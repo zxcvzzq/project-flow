@@ -1,0 +1,125 @@
+{
+  "id": "PF-EFF-08",
+  "title": "PF-EFF-08 paired pilot readout and shadow-audit protocol",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-EFF-02",
+    "PF-EFF-06",
+    "PF-EFF-07"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-08",
+    "head": "2121420"
+  },
+  "objective": "Build the readout for the controlled efficiency pilot: eligibility and lane-assignment records for up to three L0/L1 changes, a paired light-vs-blinded-shadow audit protocol with sealed conclusions, and a deterministic readout script over existing agent-runs/quota/receipt records. Run a synthetic dry-run only; state clearly that no real pilot sample has been observed. No product code.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+      "section": "PF-EFF-08 and stop conditions"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md",
+      "section": "lane assignment, shadow audit and S1-S6"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-CALIBRATION.md",
+      "section": "calibration cases and small-n warning"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/plans/PF-EFF-PILOT-READOUT.md",
+    "tests/fixtures/pf-eff-pilot/**",
+    "docs/engineering/evidence/PF-EFF-08/**",
+    "docs/engineering/tasks/交付-PF-EFF-08.md",
+    "docs/engineering/experience/GEN-PF-EFF-08.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/**",
+    "tests/*.test.ts",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/tasks/PF-EFF-08.task.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Define pilot eligibility and lane-assignment records: at most three eligible L0/L1 changes, excluded L2/L3 and protected paths, the independent pre-build check fields, and the rule that the lead assigns the lane before build while the auditor may only escalate. Provide a machine-readable assignment fixture.",
+      "evidence": "docs/engineering/evidence/PF-EFF-08/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Define the paired light-vs-shadow protocol: same frozen delivery SHA and receipt blob, separate clean sessions, light auditor sees only the light falsifier and affected tests, shadow auditor sees the full chain, both conclusions sealed before comparison, any disagreement holds the pair, and a light result without a shadow result is invalid. Map the protocol to S1-S6.",
+      "evidence": "docs/engineering/evidence/PF-EFF-08/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Provide a deterministic readout script over existing records: number of eligible/attempted/completed pairs, first-pass light acceptance, shadow-confirmed defects by severity, false positives, disagreements, mechanical-failure share, and delivery/queue wait. Malformed or incomplete records fail closed; do not impute missing values. Run it on synthetic dry-run records and print the exact command and output.",
+      "evidence": "docs/engineering/evidence/PF-EFF-08/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: typecheck 0, npm run check at least 1032 passed, docs:check 0, check-return errors=0. State explicitly that zero real pilot pairs have been observed and that the synthetic dry-run is not evidence of pilot efficacy. No product code; no push; no gate.",
+      "evidence": "docs/engineering/evidence/PF-EFF-08/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No real pilot batch selection.",
+    "No model routing or lane protocol change.",
+    "No claim that the pilot improves efficiency."
+  ],
+  "red_lines": [
+    "Do not count a synthetic dry-run as a real pilot pair.",
+    "Do not let the light auditor see the shadow conclusion before sealing.",
+    "Do not impute missing metrics."
+  ],
+  "self_check": [
+    "Every metric has a denominator or is reported as unknown.",
+    "The dry-run output is reproduced from the committed script.",
+    "The no-real-sample limitation is in the receipt and evidence."
+  ],
+  "estimate": {
+    "minutes": 75,
+    "extensionMinutes": 30,
+    "confidence": "medium",
+    "basis": "Docs, fixtures and one readout script; MiMo Pro is the owner-selected builder trial. No product code.",
+    "primary": "mimo-pro",
+    "fallback": [
+      "mimo-flash"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-EFF-PILOT-READOUT.md"
+    ],
+    "note": "New readout protocol and synthetic dry-run fixture."
+  }
+}
