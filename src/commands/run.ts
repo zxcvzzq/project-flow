@@ -15,11 +15,13 @@ import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } fr
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { AGENT_RUN_LOG_RELATIVE, AgentRunsInputError, readAgentRunRecords } from '../core/agent-runs.ts';
 import type { AgentRunEntry } from '../core/agent-runs.ts';
-import { HISTORY_DAYS, HISTORY_TASK_LIMIT, modelIdentity, rankModelCandidates } from '../core/model-routing.ts';
-import type { ModelRoutingScore, RoutingIdentity, RoutingStrategy } from '../core/model-routing.ts';
+import { HISTORY_DAYS, HISTORY_TASK_LIMIT, compareShadowSelection, modelIdentity, rankModelCandidates } from '../core/model-routing.ts';
+import type { ModelRoutingScore, RoutingIdentity, RoutingStrategy, ShadowComparison } from '../core/model-routing.ts';
+import { buildAttributionFacts } from '../core/routing-attribution.ts';
+import type { RunFact } from '../core/routing-attribution.ts';
 import { createRunId } from '../core/run-log.ts';
 import { DispatchInputError, buildDispatchPrompt } from './dispatch.ts';
-import { ModelFeedbackError, readModelReviewScore } from './model-feedback.ts';
+import { ModelFeedbackError, readAttributionRecords, readModelReviewScore } from './model-feedback.ts';
 import {
   MODELS_FILE,
   ModelsConfigError,
@@ -100,6 +102,14 @@ export interface RunOptions {
   roleCardPath?: string;
   /** `--dry-run`: print the commands and candidate order only; start no process and write no ledger. */
   dryRun: boolean;
+  /**
+   * `--policy`: PF-ROUTING-02C-JOIN shadow/opt-in mode.
+   * 'off' (default) never touches the v1 scorer; 'shadow' compares it read-only;
+   * 'v1' opts the builder/ops pool into the v1 draw order. Explicit
+   * estimate.primary frozen chains are never rewritten, and auditor/reviewer
+   * pools always keep the configured order (the switch is builder-side opt-in).
+   */
+  policy?: 'off' | 'shadow' | 'v1';
   cwd: string;
 }
 
@@ -152,6 +162,9 @@ export interface RunResult {
   baseSha?: string;
   frozenPrimary?: string;
   frozenFallback: string[];
+  /** Present only when `--policy` was used (the default path stays byte-identical). */
+  policy?: 'shadow' | 'v1';
+  shadow?: ShadowComparison;
   checkReturn?: {
     command: string[];
     exitCode: number;
@@ -269,6 +282,96 @@ function adaptiveSelection(
     }
     throw error;
   }
+}
+
+/** Project label for the attribution scope; reads `.flow.json` if present, never writes. */
+function readProjectLabel(dir: string): string {
+  try {
+    const raw = JSON.parse(readFileSync(join(dir, '.flow.json'), 'utf8')) as { project?: unknown };
+    return typeof raw.project === 'string' && raw.project.trim() !== '' ? raw.project.trim() : 'local';
+  } catch {
+    return 'local';
+  }
+}
+
+/**
+ * Build the policy v1 shadow view from the real ledgers (dispatch ledger rows +
+ * feedback store). Read-only: no ledger write, no process start (M2/M3).
+ */
+function buildShadowComparison(
+  dir: string,
+  config: ModelsConfig,
+  ctx: { role: string; profile: string; taskId: string; candidates: readonly string[]; adaptive: boolean },
+): ShadowComparison {
+  const ledger = readAgentRunRecords(dir, true);
+  const runs: RunFact[] = ledger.records.map((entry) => ({
+    runId: entry.runId,
+    attempt: entry.attempt,
+    taskId: entry.taskId,
+    role: entry.role,
+    profile: entry.profile,
+    model: entry.model,
+    ...(entry.agent !== undefined ? { agent: entry.agent } : {}),
+    ...(entry.modelName !== undefined ? { modelName: entry.modelName } : {}),
+    ...(entry.effort !== undefined ? { effort: entry.effort } : {}),
+    executor: entry.executor,
+    at: entry.at,
+    exitCode: entry.exitCode,
+    failure: entry.failure,
+    signal: entry.signal,
+    ...(entry.delivered !== undefined ? { delivered: entry.delivered } : {}),
+    ...(entry.ok !== undefined ? { ok: entry.ok } : {}),
+    ...(entry.deliveryFailure !== undefined ? { deliveryFailure: entry.deliveryFailure } : {}),
+  }));
+  const identities: Record<string, { agent: string; modelName: string; effort: string | null }> = {};
+  const aliases = new Set<string>([...ctx.candidates, ...runs.map(({ model }) => model)]);
+  for (const alias of aliases) {
+    if (Object.hasOwn(config.models, alias)) {
+      const identity = modelIdentity(config, alias);
+      identities[alias] = { agent: identity.agent, modelName: identity.modelName, effort: identity.reasoning };
+    }
+  }
+  const attribution = readAttributionRecords(dir);
+  const diagnostics: string[] = [];
+  if (ledger.invalid > 0) diagnostics.push(`skipped ${ledger.invalid} invalid rows in the agent run log.`);
+  if (attribution.invalid > 0) diagnostics.push(`skipped ${attribution.invalid} invalid attribution records.`);
+  if (ctx.role === 'auditor' || ctx.role === 'reviewer') {
+    diagnostics.push('audit pool keeps the configured order (policy v1 opt-in does not switch read-only roles).');
+  }
+  const built = buildAttributionFacts({
+    identities,
+    runs,
+    feedback: attribution.records,
+    scope: {
+      project: readProjectLabel(dir),
+      role: ctx.role,
+      profile: ctx.profile,
+      currentTaskId: ctx.taskId,
+      candidates: [...ctx.candidates],
+      mode: ctx.adaptive ? 'adaptive' : 'fixed',
+      nowIso: new Date().toISOString(),
+    },
+  });
+  return compareShadowSelection({
+    facts: built.facts,
+    scenarioId: built.scenarioId,
+    queryId: built.queryId,
+    scope: { role: ctx.role, profile: ctx.profile, taskId: ctx.taskId },
+    oldOrder: ctx.candidates,
+    diagnostics: [...diagnostics, ...built.diagnostics],
+  });
+}
+
+/** Reorder the chain to the v1 draw while keeping every original alias (duplicates included). */
+function applyV1Chain(candidates: string[], order: readonly string[]): string[] {
+  const remaining = [...candidates];
+  const result: string[] = [];
+  for (const alias of order) {
+    const index = remaining.indexOf(alias);
+    if (index !== -1) result.push(...remaining.splice(index, 1));
+  }
+  result.push(...remaining);
+  return result;
 }
 
 /**
@@ -430,6 +533,37 @@ export function runTask(options: RunOptions): RunResult {
     : undefined;
   if (selection !== undefined && frozenPrimary === undefined) {
     candidates = selection.candidates.map(({ model }) => model);
+  }
+
+  // PF-ROUTING-02C-JOIN · shadow/opt-in. Default (off) skips everything: zero
+  // behaviour drift on the normal selection path. Shadow never reorders; v1
+  // reorders only the builder/ops chain when no explicit frozen chain exists.
+  const policyMode = options.policy ?? 'off';
+  let shadow: ShadowComparison | undefined;
+  if (policyMode !== 'off') {
+    try {
+      shadow = buildShadowComparison(dir, config, {
+        role,
+        profile,
+        taskId,
+        candidates,
+        adaptive: config.profiles[profile]?.adaptive === true,
+      });
+    } catch (error) {
+      if (error instanceof AgentRunsInputError) throw new RunInputError(error.message, error.hint, error.path);
+      if (error instanceof ModelFeedbackError) {
+        throw new RunInputError(error.message, 'Make sure the model feedback store is readable, then retry.', error.path);
+      }
+      throw error;
+    }
+    if (
+      policyMode === 'v1'
+      && frozenPrimary === undefined
+      && (role === 'builder' || role === 'ops')
+      && config.profiles[profile]?.adaptive === true
+    ) {
+      candidates = applyV1Chain(candidates, shadow.order);
+    }
   }
 
   const runId = options.dryRun ? createRunId() : randomUUID();
@@ -743,6 +877,7 @@ export function runTask(options: RunOptions): RunResult {
     ...(baseSha !== undefined ? { baseSha } : {}),
     ...(frozenPrimary !== undefined ? { frozenPrimary } : {}),
     frozenFallback,
+    ...(policyMode !== 'off' && shadow !== undefined ? { policy: policyMode as 'shadow' | 'v1', shadow } : {}),
     ...(terminalCheckReturn !== undefined ? { checkReturn: terminalCheckReturn } : {}),
   };
 }
@@ -793,6 +928,17 @@ export function renderRunReport(result: RunResult, dir: string, dryRun: boolean)
     lines.push(`All candidate models failed: see ${join(dir, QUOTA_LOG_RELATIVE)}; add candidates or wait for quota to recover.`);
   } else if (!dryRun) {
     lines.push(`Receipt expected at ${result.receiptPath}; run flow check-return --receipt to self-check.`);
+  }
+  if (result.shadow !== undefined) {
+    const tag = result.policy === 'v1' ? 'opt-in' : 'shadow';
+    lines.push(
+      `Policy v1 (${tag}): primary=${result.shadow.primary} old=${result.shadow.oldPrimary || 'n/a'}` +
+        ` drift=${String(result.shadow.drift)} order=${result.shadow.order.join(',')}`,
+    );
+    for (const candidate of result.shadow.candidates) {
+      lines.push(`  ${candidate.alias} score=${candidate.score} probability=${candidate.displayPercent}`);
+    }
+    for (const diagnostic of result.shadow.diagnostics) lines.push(`  note: ${diagnostic}`);
   }
   return `${lines.join('\n')}\n`;
 }

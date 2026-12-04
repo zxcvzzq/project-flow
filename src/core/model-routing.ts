@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { isSuccessfulAgentRun } from './agent-runs.ts';
 import type { AgentRunEntry } from './agent-runs.ts';
+import { computeRoutingPolicyV1 } from './routing-policy-v1.ts';
+import type { Contribution, RoutingFacts, SampleVector } from './routing-policy-v1.ts';
 import type { ModelsConfig } from './models.ts';
 
 export const HISTORY_DAYS = 30;
@@ -121,6 +123,19 @@ export function rankModelCandidates(
   return strategy === 'weighted' ? orderWeightedCandidates(ranked, scope) : ranked;
 }
 
+/**
+ * Reproducible per-dispatch draw: six SHA-256 bytes give an exactly
+ * representable fraction in [0, 1) seeded by role, profile and taskId.
+ * Shared by the legacy weighted strategy and the policy v1 shadow (M3: the
+ * same seed governs both entries so order and fallback are comparable).
+ */
+export function hashDraw(scope: { role: string; profile: string; taskId: string }): number {
+  return createHash('sha256')
+    .update(JSON.stringify([scope.role, scope.profile, scope.taskId]))
+    .digest()
+    .readUIntBE(0, 6) / 2 ** 48;
+}
+
 function orderWeightedCandidates(ranked: ModelRoutingScore[], scope: RoutingScope): ModelRoutingScore[] {
   const highestScore = ranked[0]!.score;
   const weights = ranked.map(({ score }) => 2 ** ((score - highestScore) / SCORE_INTERVAL));
@@ -130,11 +145,7 @@ function orderWeightedCandidates(ranked: ModelRoutingScore[], scope: RoutingScop
     chance: (1 - EXPLORATION_SHARE) * (weights[index]! / total) + EXPLORATION_SHARE / ranked.length,
   }));
 
-  // Six hash bytes give an exactly representable fraction in [0, 1).
-  const draw = createHash('sha256')
-    .update(JSON.stringify([scope.role, scope.profile, scope.taskId]))
-    .digest()
-    .readUIntBE(0, 6) / 2 ** 48;
+  const draw = hashDraw(scope);
   let cumulative = 0;
   const primaryIndex = eligible.findIndex(({ chance }) => {
     cumulative += chance;
@@ -143,4 +154,96 @@ function orderWeightedCandidates(ranked: ModelRoutingScore[], scope: RoutingScop
   // The last share also covers any fractional rounding gap.
   const [primary] = eligible.splice(primaryIndex, 1);
   return [primary!, ...eligible];
+}
+
+// ---------------------------------------------------------------------------
+// PF-ROUTING-02C-JOIN · policy v1 shadow comparison
+// ---------------------------------------------------------------------------
+
+export interface ShadowCandidateView {
+  alias: string;
+  baseScore: number;
+  historyAdjustment: number;
+  score: number;
+  relativeWeight: number | null;
+  probability: number;
+  displayPercent: string;
+  samples: Record<string, SampleVector>;
+  contributions: Contribution[];
+}
+
+export interface ShadowComparison {
+  policyVersion: string;
+  mode: 'adaptive' | 'fixed';
+  /** The reproducible draw inputs (F-AUD-04: asOf/knownAt defaults live in the scorer). */
+  seed: { role: string; profile: string; taskId: string; draw: number | null };
+  /** Scorer candidates, in deduplicated candidate order (not the draw order). */
+  candidates: ShadowCandidateView[];
+  /** The chain v1 WOULD dispatch: drawn first for adaptive, configured order for fixed. */
+  order: string[];
+  primary: string;
+  oldPrimary: string;
+  oldOrder: string[];
+  drift: boolean;
+  diagnostics: string[];
+}
+
+/**
+ * Score the same live input with the frozen policy v1 and compare it with the
+ * order the old selector produced. This never mutates the old path: it is the
+ * read side of shadow mode (the caller decides whether to apply `order`).
+ */
+export function compareShadowSelection(args: {
+  facts: RoutingFacts;
+  scenarioId: string;
+  queryId: string;
+  scope: { role: string; profile: string; taskId: string };
+  oldOrder: readonly string[];
+  diagnostics?: readonly string[];
+}): ShadowComparison {
+  const result = computeRoutingPolicyV1(args.facts, args.scenarioId, args.queryId);
+  const candidates: ShadowCandidateView[] = result.candidates.map((candidate) => ({
+    alias: candidate.alias,
+    baseScore: candidate.baseScore,
+    historyAdjustment: candidate.historyAdjustment,
+    score: candidate.score,
+    relativeWeight: candidate.relativeWeight,
+    probability: candidate.probability,
+    displayPercent: candidate.displayPercent,
+    samples: candidate.samples,
+    contributions: candidate.explain.contributions,
+  }));
+  let order: string[];
+  let draw: number | null = null;
+  if (result.mode === 'fixed') {
+    // Fixed profiles keep the deduplicated configured order (frozen policy).
+    order = candidates.map((candidate) => candidate.alias);
+  } else {
+    draw = hashDraw(args.scope);
+    const remaining = [...candidates];
+    let cumulative = 0;
+    const picked = remaining.findIndex((candidate) => {
+      cumulative += candidate.probability;
+      return draw !== null && draw < cumulative;
+    });
+    // The last share also covers any fractional rounding gap (same rule as the legacy draw).
+    const [primary] = remaining.splice(picked === -1 ? remaining.length - 1 : picked, 1);
+    order = [primary!.alias, ...remaining.map((candidate) => candidate.alias)];
+  }
+  const primary = result.mode === 'fixed' && result.primary !== undefined && result.primary !== ''
+    ? result.primary
+    : order[0]!;
+  const oldPrimary = args.oldOrder[0] ?? '';
+  return {
+    policyVersion: result.policyVersion,
+    mode: result.mode,
+    seed: { role: args.scope.role, profile: args.scope.profile, taskId: args.scope.taskId, draw },
+    candidates,
+    order,
+    primary,
+    oldPrimary,
+    oldOrder: [...args.oldOrder],
+    drift: primary !== oldPrimary,
+    diagnostics: [...(args.diagnostics ?? [])],
+  };
 }
