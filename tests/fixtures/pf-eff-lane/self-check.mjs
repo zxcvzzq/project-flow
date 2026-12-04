@@ -48,9 +48,21 @@ const laneIdx = new Map(order.map((lane, i) => [lane, i]));
 const signals = new Map((rules.signals ?? []).map((s) => [s.id, s]));
 const maxLane = (...lanes) => lanes.reduce((a, b) => (laneIdx.get(b) > laneIdx.get(a) ? b : a));
 
+/**
+ * Guard pattern matcher (fixture grammar, lane-rules.json scopeGuards._note):
+ * - exact path: pattern === path
+ * - `dir/**`: everything under dir/ — the trailing slash boundary is part of
+ *   the match, so `dir/**` never hits a sibling like `dir-archive/x.json`
+ *   (asserted by PF-EX-BOUNDARY).
+ * - `dir/*`: direct children of dir/ only — the remainder after `dir/` must
+ *   not contain another slash (asserted by PF-EX-STAR / PF-EX-STAR-SUB).
+ */
 function matches(pattern, path) {
-  if (pattern.endsWith('/**')) return path.startsWith(pattern.slice(0, -3));
-  if (pattern.endsWith('/*')) return !path.slice(pattern.length - 2).includes('/');
+  if (pattern.endsWith('/**')) return path.startsWith(pattern.slice(0, -2));
+  if (pattern.endsWith('/*')) {
+    const prefix = pattern.slice(0, -1);
+    return path.startsWith(prefix) && !path.slice(prefix.length).includes('/');
+  }
   return pattern === path;
 }
 

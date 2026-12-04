@@ -46,10 +46,10 @@
     { "id": "calibration-denominator", "floor": "L3" }
   ],
   "scopeGuards": {
-    "_note": "Illustrative path->signal guards used by the fixture evaluator and hand-checked cases; PF-EFF-06 owns the wired, complete guard list. Pattern forms: exact path, or dir/** prefix.",
+    "_note": "Illustrative path->signal guards used by the fixture evaluator and hand-checked cases; PF-EFF-06 owns the wired, complete guard list. Pattern forms: exact path, dir/** (everything under the directory, the boundary is part of the match) and dir/* (direct children of the directory only). Paths matched by no guard get no automatic floor — full repo coverage is not achievable and is a known residual risk (audit F4); cases.json PF-EX-UNGUARDED pins this behavior.",
     "permissions": ["src/commands/guard.ts", "src/commands/push.ts", "src/core/hook.ts"],
     "evidence-denominator": ["src/core/rules.ts", "src/core/receipt.ts", "src/core/sections.ts", "src/commands/check-return.ts"],
-    "contracts": ["src/core/task-package.ts", "plugin/mcp-server.mjs"],
+    "contracts": ["src/core/task-package.ts", "plugin/mcp-server.mjs", "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md", "docs/engineering/plans/*", "tests/fixtures/pf-eff-lane/**"],
     "ui-state": ["src/commands/scorecard.ts"],
     "migrations": ["src/kit.ts"],
     "sandbox": ["src/core/lock.ts", "src/core/atomic.ts"],
@@ -57,25 +57,32 @@
   },
   "reasonCodes": {
     "SIGNAL-FLOOR": "claimed lane is below the floor computed from declared signals",
-    "SCOPE-SIGNAL-MISMATCH": "a scope path matched a guard whose signal was not declared; caught before execution"
+    "SCOPE-SIGNAL-MISMATCH": "a scope path matched a guard whose signal was not declared AND whose floor is higher than the claimed lane; caught before execution. A guard matching at exactly the claimed lane (or below) does not fire this code — the claim already carries that depth (see cases PF-EX-P03 / PF-EX-ATFLOOR)"
   },
   "preBuildCheck": {
     "coverage": "every pilot batch, 100 percent, before any executor starts; sampling forbidden",
     "assign": "lead, recorded in the frozen task package before dispatch",
     "checker": "independent clean read-only session, model different from intended executor; never the lane author; escalate-only",
     "recordFields": ["schemaVersion", "taskId", "packageBlobSha", "assignedBy", "claimedLane", "declaredSignals", "scopeGuardMatches", "computedFloor", "verdict", "reasonCodes", "effectiveLane", "checkerSession", "checkerModel", "executorModel", "decidedAt", "bindingCommit"],
-    "verdicts": ["confirm", "escalate"],
+    "verdicts": ["confirm", "veto"],
+    "verdictSemantics": "veto means claimed < computed floor; the raised lane is written to effectiveLane and dispatched from, it is never a third verdict value ('escalate' is the binding consequence of a veto in the conflict path, not a verdict)",
     "conflictPath": "escalation binding; lead disagreement holds the batch (no execution) pending owner/Astra six-field decision; mid-build new signals stop and recheck",
     "misclassificationDetection": "fixture floor + scope-guard completeness check run before dispatch; a batch executing below floor or without a record is stop condition S2"
   },
   "shadowAudit": {
     "appliesTo": "every sealed L0/L1 delivery",
     "sameFrozenDelivery": ["deliverySha", "receiptBlobSha must be identical for light and shadow; HEAD moved means re-freeze"],
-    "blinding": "allowlist template built from the frozen commit; lane, light verdict, light reviewer identity and timing mechanically absent from shadow inputs",
+    "blinding": "allowlist template built from the frozen commit; lane, light verdict, light reviewer identity and timing mechanically absent from shadow inputs. The allowlist applies field-by-field, not file-by-file, per the redaction rules below; a copy that still carries an un-redacted field is a blinding break (S5)",
+    "redaction": {
+      "taskPackageCopy": ["lane/claimedLane fields", "declared signals", "cost framing (estimate block: minutes, extension, basis, model hints)"],
+      "evidenceFiles": ["lane-check records (§2.4, e.g. lane-check.json)", "light audit receipts"],
+      "receiptText": ["dispatch budget section", "reviewer identity", "timing lines (decidedAt, sealedAt, elapsed)"],
+      "violation": "any un-redacted listed field reaching the shadow session breaks blinding and trips S5"
+    },
     "sealing": ["light verdict sealed before shadow starts", "shadow receipt committed before comparison", "seal fact {role, receiptBlobSha, deliverySha, sealedAt, model, sessionId}", "compare only after both seals"],
     "disagreement": "any disagreement holds the pair; release is owner-only; triggers S4",
     "cap": 3,
-    "capCounts": "sealed lane-check records with verdict != veto for L0/L1; the 4th light-shaped task dispatches L2"
+    "capCounts": "sealed lane-check records whose effectiveLane is L0 or L1 — the light lane the delivery actually rode. A veto record rejected the claimed lane pre-build: it is not a light-cap hit, and the re-dispatch at the raised lane carries its own record which only counts while effectiveLane stays in L0/L1. A retroactively escalated record (mid-build discovery) is not a pre-build veto and not a light-cap hit either. The 4th light-shaped task dispatches L2"
   },
   "stopConditions": {
     "S1": "a material in-scope contradiction is missed",
