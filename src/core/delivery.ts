@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { isAbsolute, relative } from 'node:path';
+import { findUnsupportedPathDeclarations, matchesAny } from './glob.ts';
 import { parseReceipt } from './receipt.ts';
 
 export type DeliveryFailure =
@@ -124,15 +125,6 @@ export function validateAttemptReceipt(args: {
   return { ok: true, message: 'Valid attempt-owned receipt.' };
 }
 
-function pathMatches(path: string, declaration: string): boolean {
-  const normalized = declaration.replace(/\\/g, '/');
-  if (normalized.endsWith('/**')) return path === normalized.slice(0, -3) || path.startsWith(normalized.slice(0, -2));
-  if (normalized.endsWith('/*')) return path.startsWith(normalized.slice(0, -1)) && !path.slice(normalized.length - 1).includes('/');
-  if (normalized.endsWith('/')) return path.startsWith(normalized);
-  if (normalized.endsWith('*')) return path.startsWith(normalized.slice(0, -1));
-  return path === normalized;
-}
-
 export function verifyDeliveryCommit(args: {
   repo: string;
   baseSha: string;
@@ -142,6 +134,25 @@ export function verifyDeliveryCommit(args: {
   allowedPaths: readonly string[];
   forbiddenPaths: readonly string[];
 }): DeliveryCheck {
+  // Preflight before running any git command: the single matcher in `src/core/glob.ts` is the
+  // source of truth for declaration forms. A middle wildcard (e.g. `tool*.ts` or
+  // `sql/*_validation_trials.sql`) must fail with the offending declaration named, not be
+  // silently treated as an exact path (which used to produce a confusing "extra path" result).
+  const unsupported = [
+    ...findUnsupportedPathDeclarations(args.allowedPaths).map((declaration) => ({ where: 'allowed_paths', declaration })),
+    ...findUnsupportedPathDeclarations(args.forbiddenPaths).map((declaration) => ({ where: 'forbidden_paths', declaration })),
+  ];
+  if (unsupported.length > 0) {
+    const list = unsupported.map((item) => `${item.where}: \`${item.declaration}\``).join(', ');
+    return {
+      ok: false,
+      failure: 'invalid_commit',
+      message:
+        `Commit scope check not run: unsupported path declaration ${list}; ` +
+        'use an exact path, `<dir>/**`, `<dir>/*` or a trailing `*`.',
+    };
+  }
+
   const head = resolveGitSha(args.repo, 'HEAD');
   if (head === undefined) return { ok: false, failure: 'missing_commit', message: 'Cannot resolve HEAD.' };
   const commits = gitText(args.repo, ['rev-list', '--count', `${args.baseSha}..${head}`]);
@@ -167,9 +178,10 @@ export function verifyDeliveryCommit(args: {
   const paths = changed.split('\0').map((value) => value.trim()).filter(Boolean);
   if (paths.length === 0) return { ok: false, failure: 'missing_commit', message: 'No changed paths in the new commit range.' };
   for (const path of paths) {
-    const allowed = args.allowedPaths.some((allowedPath) => pathMatches(path, allowedPath));
-    if (!allowed) return { ok: false, failure: 'invalid_commit', message: `Commit contains extra path outside allowed_paths: ${path}` };
-    if (args.forbiddenPaths.some((forbidden) => pathMatches(path, forbidden))) {
+    if (!matchesAny(args.allowedPaths, path)) {
+      return { ok: false, failure: 'invalid_commit', message: `Commit contains extra path outside allowed_paths: ${path}` };
+    }
+    if (matchesAny(args.forbiddenPaths, path)) {
       return { ok: false, failure: 'invalid_commit', message: `Commit contains forbidden path: ${path}` };
     }
   }

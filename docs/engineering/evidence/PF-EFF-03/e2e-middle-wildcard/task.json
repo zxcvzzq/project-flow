@@ -1,0 +1,1 @@
+{"id":"T-PRE","criteria":[{"id":"A1"}],"allowed_paths":["tool*.ts"],"forbidden_paths":[],"reviewer":"R"}

@@ -1,6 +1,19 @@
 /**
- * Minimal glob: `*` does not cross `/`, `**` crosses directories, `?` is one
- * character; exact paths match exactly. Pure functions, no filesystem access.
+ * The one path-declaration matcher, shared by check-return rules (`src/core/rules.ts`)
+ * and the delivery commit scope check (`src/core/delivery.ts`). PF-EFF-03 replaced the
+ * old general glob engine and the private delivery matcher with this single source of truth.
+ *
+ * Supported declarations (exact semantics, no regex wildcards beyond the four forms):
+ * - an exact path: `src/core/glob.ts`
+ * - a recursive directory: `src/**` (the directory itself and everything below it)
+ * - direct children: `src/*` (one level below `src/`, never deeper)
+ * - a segment suffix: `src/config*` (a `*` at the very end; it does not cross `/`)
+ *
+ * Any other form — a middle wildcard (`tool*.ts`, `src/*.ts`,
+ * `sql/*_validation_trials.sql`), an embedded double-star segment (star-star between
+ * slashes), a bare double-star, or a `?` — is unsupported. Matching one is an error
+ * that names the declaration verbatim; it is never silently treated as an exact path
+ * or a prefix. Pure functions, no filesystem access.
  */
 
 /** Normalize a declared path: strip `./`, fold empty segments, resolve `.` / `..` literally. */
@@ -26,42 +39,84 @@ export function normalizePath(input: string): string {
   return absolute ? `/${body}` : body;
 }
 
-function escapeRegExp(char: string): string {
-  return /[.*+?^${}()|[\]\\]/.test(char) ? `\\${char}` : char;
-}
+export type PathDeclarationKind = 'exact' | 'recursive' | 'children' | 'suffix' | 'unsupported';
 
-function globToRegExp(pattern: string): RegExp {
-  let source = '^';
-  for (let index = 0; index < pattern.length; index += 1) {
-    const char = pattern[index] ?? '';
-    if (char === '*') {
-      if (pattern[index + 1] === '*') {
-        index += 1;
-        if (pattern[index + 1] === '/') {
-          index += 1;
-          source += '(?:.*/)?';
-        } else {
-          source += '.*';
-        }
-      } else {
-        source += '[^/]*';
-      }
-    } else if (char === '?') {
-      source += '[^/]';
-    } else {
-      source += escapeRegExp(char);
-    }
+/** Thrown when a declaration form this matcher does not support reaches it. */
+export class UnsupportedPathDeclarationError extends Error {
+  constructor(declaration: string) {
+    super(
+      `Unsupported path declaration \`${declaration}\`: ` +
+        `supported forms are an exact path, \`<dir>/**\`, \`<dir>/*\` and a trailing \`*\` ` +
+        `(a middle wildcard such as \`tool*.ts\` is never matched silently).`,
+    );
+    this.name = 'UnsupportedPathDeclarationError';
   }
-  return new RegExp(`${source}$`);
 }
 
-export function matchGlob(pattern: string, filePath: string): boolean {
-  const normalizedPattern = normalizePath(pattern);
-  const normalizedPath = normalizePath(filePath);
-  if (normalizedPattern === '') return normalizedPath === '';
-  return globToRegExp(normalizedPattern).test(normalizedPath);
+const WILDCARD = /[*?]/;
+
+/** Classify one declaration; `unsupported` covers every form outside the four above. */
+export function classifyPathDeclaration(declaration: string): PathDeclarationKind {
+  const normalized = normalizePath(declaration);
+  if (normalized === '') return 'unsupported';
+  if (!WILDCARD.test(normalized)) return 'exact';
+  if (normalized.endsWith('/**')) {
+    const base = normalized.slice(0, -3);
+    return base !== '' && !WILDCARD.test(base) ? 'recursive' : 'unsupported';
+  }
+  if (normalized.endsWith('/*')) {
+    const base = normalized.slice(0, -2);
+    return base !== '' && !WILDCARD.test(base) ? 'children' : 'unsupported';
+  }
+  if (normalized.endsWith('*')) {
+    const base = normalized.slice(0, -1);
+    return !WILDCARD.test(base) ? 'suffix' : 'unsupported';
+  }
+  return 'unsupported';
 }
 
-export function matchesAny(patterns: readonly string[], filePath: string): boolean {
-  return patterns.some((pattern) => matchGlob(pattern, filePath));
+export function isSupportedPathDeclaration(declaration: string): boolean {
+  return classifyPathDeclaration(declaration) !== 'unsupported';
+}
+
+/** All declarations that are not one of the four supported forms, verbatim and in order. */
+export function findUnsupportedPathDeclarations(declarations: readonly string[]): string[] {
+  return declarations.filter((declaration) => classifyPathDeclaration(declaration) === 'unsupported');
+}
+
+/**
+ * The single matcher. `declaration` must be one supported form; anything else throws
+ * `UnsupportedPathDeclarationError` naming the declaration. `filePath` is matched literally
+ * after normalization (a real path may contain characters like `?` without being a pattern).
+ */
+export function matchPathDeclaration(declaration: string, filePath: string): boolean {
+  const kind = classifyPathDeclaration(declaration);
+  if (kind === 'unsupported') throw new UnsupportedPathDeclarationError(declaration);
+
+  const normalized = normalizePath(declaration);
+  const input = normalizePath(filePath);
+  if (input === '') return false;
+
+  if (kind === 'exact') return input === normalized;
+  if (kind === 'recursive') {
+    const base = normalized.slice(0, -3);
+    return input === base || input.startsWith(`${base}/`);
+  }
+  if (kind === 'children') {
+    const base = normalized.slice(0, -2);
+    return input.startsWith(`${base}/`) && !input.slice(base.length + 1).includes('/');
+  }
+  // suffix: the star stands inside the last segment only (it does not cross `/`).
+  const base = normalized.slice(0, -1);
+  const boundary = base.lastIndexOf('/');
+  const baseDir = boundary === -1 ? '' : base.slice(0, boundary);
+  const baseSegment = base.slice(boundary + 1);
+  const inputBoundary = input.lastIndexOf('/');
+  const inputDir = inputBoundary === -1 ? '' : input.slice(0, inputBoundary);
+  return inputDir === baseDir && input.slice(inputBoundary + 1).startsWith(baseSegment);
+}
+
+/** True when any supported declaration covers `filePath`; throws on the first unsupported one. */
+export function matchesAny(declarations: readonly string[], filePath: string): boolean {
+  return declarations.some((declaration) => matchPathDeclaration(declaration, filePath));
 }

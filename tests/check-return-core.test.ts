@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FrontMatterError, parseFrontMatter } from '../src/core/frontmatter.ts';
-import { matchGlob, normalizePath } from '../src/core/glob.ts';
+import { classifyPathDeclaration, matchPathDeclaration, normalizePath } from '../src/core/glob.ts';
 import { parseReceipt } from '../src/core/receipt.ts';
 import { TaskPackageError, parseTaskPackageCommon } from '../src/core/task-package.ts';
 import { checkAll } from '../src/core/rules.ts';
@@ -113,17 +113,70 @@ test('front matter: missing or unterminated front matter throws FrontMatterError
   assert.throws(() => parseFrontMatter('---\ntitle: 示例\n'), FrontMatterError);
 });
 
-test('glob boundaries: * stops at /, ** crosses directories, ? is one character, exact paths match exactly', () => {
-  assert.equal(matchGlob('src/*.ts', 'src/cli.ts'), true);
-  assert.equal(matchGlob('src/*.ts', 'src/core/x.ts'), false);
-  assert.equal(matchGlob('src/**', 'src/core/x.ts'), true);
-  assert.equal(matchGlob('tests/**/x.ts', 'tests/x.ts'), true);
-  assert.equal(matchGlob('tests/**/x.ts', 'tests/a/b/x.ts'), true);
-  assert.equal(matchGlob('src/?.ts', 'src/a.ts'), true);
-  assert.equal(matchGlob('src/?.ts', 'src/ab.ts'), false);
-  assert.equal(matchGlob('package.json', 'package.json'), true);
-  assert.equal(matchGlob('package.json', 'sub/package.json'), false);
+test('matcher boundaries: exact, dir + double-star, dir + single-star and suffix star only; middle wildcards are unsupported', () => {
+  assert.equal(matchPathDeclaration('src/**', 'src/core/x.ts'), true);
+  assert.equal(matchPathDeclaration('src/*', 'src/cli.ts'), true);
+  assert.equal(matchPathDeclaration('src/*', 'src/core/x.ts'), false);
+  assert.equal(matchPathDeclaration('src/config*', 'src/configX.ts'), true);
+  assert.equal(matchPathDeclaration('src/config*', 'src/config/deep.ts'), false);
+  assert.equal(matchPathDeclaration('package.json', 'package.json'), true);
+  assert.equal(matchPathDeclaration('package.json', 'sub/package.json'), false);
+  for (const declaration of ['src/*.ts', 'tests/**/x.ts', 'src/?.ts', 'tool*.ts', 'sql/*_validation_trials.sql']) {
+    assert.equal(classifyPathDeclaration(declaration), 'unsupported', declaration);
+    assert.throws(() => matchPathDeclaration(declaration, 'src/cli.ts'), /[Uu]nsupported path declaration/, declaration);
+  }
   assert.equal(normalizePath('./src/../src/cli.ts'), 'src/cli.ts');
+});
+
+function taskWith(fields: Record<string, unknown>): TaskPackage {
+  return parseTaskPackage(JSON.stringify({ id: 'T-SCOPE', criteria: [{ id: 'K1' }], reviewer: '审查人', ...fields }));
+}
+
+test('CR-04: an unsupported declaration in allowed_paths or forbidden_paths errors and names it', () => {
+  const findings = runChecks(
+    receiptText({ changedFiles: '- `toolfoo.ts`\n' }),
+    taskWith({ allowed_paths: ['tool*.ts'], forbidden_paths: ['sql/*_validation_trials.sql'] }),
+  );
+  assert.deepEqual(rules(findings).filter((rule) => rule === 'CR-04').length, 2, 'one error per bad declaration');
+  const messages = findings.map((finding) => finding.message).join('\n');
+  assert.match(messages, /unsupported path declaration/);
+  assert.match(messages, /tool\*\.ts/);
+  assert.match(messages, /sql\/\*_validation_trials\.sql/);
+});
+
+test('CR-04: a middle-wildcard path in the receipt 变更文件 is rejected, never treated as exact or suffix', () => {
+  const findings = runChecks(receiptText({ changedFiles: '- `sql/*_validation_trials.sql`\n' }));
+  assert.deepEqual(rules(findings), ['CR-04']);
+  assert.match(findings[0]?.message ?? '', /unsupported path declaration/);
+  assert.match(findings[0]?.message ?? '', /sql\/\*_validation_trials\.sql/);
+});
+
+test('CR-12: a supported glob declaration is credited against the actual change (no false warning)', () => {
+  const task = taskWith({ allowed_paths: ['src/**'] });
+  const findings = checkAll({
+    task,
+    receipt: parseReceipt(receiptText({ changedFiles: '- `src/**`\n' })),
+    receiptPath: 'receipt.md',
+    fileFact: () => ({ state: 'ok', lineCount: 2 }),
+    actualChangedPaths: ['src/a.ts'],
+  });
+  assert.deepEqual(findings, []);
+});
+
+test('CR-12: an unsupported receipt declaration errors and names it instead of matching nothing', () => {
+  const task = taskWith({ allowed_paths: ['src/**'] });
+  const findings = checkAll({
+    task,
+    receipt: parseReceipt(receiptText({ changedFiles: '- `tool*.ts`\n' })),
+    receiptPath: 'receipt.md',
+    fileFact: () => ({ state: 'ok', lineCount: 2 }),
+    actualChangedPaths: ['src/a.ts'],
+  });
+  const cr12 = findings.filter((finding) => finding.rule === 'CR-12');
+  assert.ok(
+    cr12.some((finding) => /unsupported path declaration/.test(finding.message) && /tool\*\.ts/.test(finding.message)),
+    `CR-12 must name the declaration: ${JSON.stringify(findings.map((finding) => finding.message))}`,
+  );
 });
 
 test('task package validation: bad JSON, missing id, empty criteria, criterion without id and wrong types all throw', () => {

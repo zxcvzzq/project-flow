@@ -7,7 +7,13 @@
 
 import { makeFinding } from './findings.ts';
 import type { Finding } from './findings.ts';
-import { matchesAny, normalizePath } from './glob.ts';
+import {
+  findUnsupportedPathDeclarations,
+  isSupportedPathDeclaration,
+  matchPathDeclaration,
+  matchesAny,
+  normalizePath,
+} from './glob.ts';
 import { extractChangedPaths, extractFileLineRefs, findReceiptSection } from './receipt.ts';
 import type { Receipt } from './receipt.ts';
 import { hasSubstantiveContent } from './sections.ts';
@@ -165,8 +171,47 @@ export function checkChangedPaths(context: CheckContext): Finding[] {
   const findings: Finding[] = [];
   const forbidden = context.task.forbiddenPaths ?? [];
 
+  // Preflight: the task package itself must only use forms `src/core/glob.ts` supports.
+  // With a bad declaration the scope is indeterminate, so name every offending declaration
+  // and stop instead of guessing with the remaining ones.
+  const badAllowed = findUnsupportedPathDeclarations(allowed);
+  const badForbidden = findUnsupportedPathDeclarations(forbidden);
+  for (const declaration of badAllowed) {
+    findings.push(
+      error(
+        context,
+        'CR-04',
+        `unsupported path declaration in allowed_paths: \`${declaration}\``,
+        'Use an exact path, `<dir>/**`, `<dir>/*` or a trailing `*`; a middle wildcard like `tool*.ts` is never matched',
+      ),
+    );
+  }
+  for (const declaration of badForbidden) {
+    findings.push(
+      error(
+        context,
+        'CR-04',
+        `unsupported path declaration in forbidden_paths: \`${declaration}\``,
+        'Use an exact path, `<dir>/**`, `<dir>/*` or a trailing `*`; a middle wildcard like `tool*.ts` is never matched',
+      ),
+    );
+  }
+  if (badAllowed.length > 0 || badForbidden.length > 0) return findings;
+
   for (const declaration of declarations) {
     const normalized = normalizePath(declaration.path);
+    if (!isSupportedPathDeclaration(declaration.path)) {
+      findings.push(
+        error(
+          context,
+          'CR-04',
+          `unsupported path declaration in ## 变更文件: \`${declaration.raw}\``,
+          'List the concrete changed path; only exact paths, `<dir>/**`, `<dir>/*` and a trailing `*` are matched',
+          declaration.line,
+        ),
+      );
+      continue;
+    }
     if (matchesAny(forbidden, normalized)) {
       findings.push(
         error(
@@ -418,7 +463,7 @@ export function checkDiscoverySection(context: CheckContext): Finding[] {
 /**
  * CR-12: actual changes are a subset of the receipt's `## 变更文件` declarations (runs only when `actualChangedPaths` is supplied).
  * An undeclared path -> error naming it; a declared path with no actual change -> warning only, not blocking.
- * Declared paths use CR-04 glob semantics (`matchesAny`) so declarations like `src/**` are not false positives.
+ * Declared paths use the single matcher in `src/core/glob.ts` (`matchesAny`), so declarations like `src/**` are not false positives.
  */
 export function checkActualDiff(context: CheckContext): Finding[] {
   const actual = context.actualChangedPaths;
@@ -440,9 +485,28 @@ export function checkActualDiff(context: CheckContext): Finding[] {
     seen.add(normalized);
     declarations.push({ path: normalized, raw: declaration.raw, line: declaration.line });
   }
-  const declaredPaths = declarations.map((declaration) => declaration.path);
-
+  // Declarations are patterns here, so the shared matcher's four forms apply; an unsupported
+  // form is named instead of silently matching nothing (or, worse, matching differently than
+  // the delivery scope check would).
   const findings: Finding[] = [];
+  const usable: Array<{ path: string; raw: string; line: number }> = [];
+  for (const declaration of declarations) {
+    if (!isSupportedPathDeclaration(declaration.path)) {
+      findings.push(
+        error(
+          context,
+          'CR-12',
+          `unsupported path declaration in ## 变更文件: \`${declaration.raw}\``,
+          'Use an exact path, `<dir>/**`, `<dir>/*` or a trailing `*`; a middle wildcard like `tool*.ts` is never matched',
+          declaration.line,
+        ),
+      );
+      continue;
+    }
+    usable.push(declaration);
+  }
+  const declaredPaths = usable.map((declaration) => declaration.path);
+
   for (const path of actualPaths) {
     if (matchesAny(declaredPaths, path)) continue;
     findings.push(
@@ -455,8 +519,10 @@ export function checkActualDiff(context: CheckContext): Finding[] {
     );
   }
 
-  for (const declaration of declarations) {
-    if (matchesAny(actualPaths, declaration.path)) continue;
+  for (const declaration of usable) {
+    // Credit the declaration against the actual paths with the single matcher (a `src/**`
+    // declaration is satisfied by any actual change below `src/`, same as in delivery scope checks).
+    if (actualPaths.some((path) => matchPathDeclaration(declaration.path, path))) continue;
     findings.push(
       makeFinding(
         'CR-12',
