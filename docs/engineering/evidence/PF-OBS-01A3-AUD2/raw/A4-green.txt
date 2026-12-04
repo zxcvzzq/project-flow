@@ -1,0 +1,11 @@
+# probecap scan took 10.1s
+CHECK A4.probecap-truncated-true: PASS
+CHECK A4.probecap-aggregate-diagnostic-with-count: PASS (count=2 reason=git probe path cap (600) reached in this worktree; 2 path(s) were not probed and project as unknown, never as )
+CHECK A4.probecap-unprobed-unknown: PASS (noFacts=2 paths=e198.md,e199.md)
+CHECK A4.probecap-no-silent-current: PASS (docs=602)
+CHECK A4.statuscap-precondition-current: PASS (known/current)
+# statuscap scan took 0.3s
+CHECK A4.statuscap-truncated-true: PASS
+CHECK A4.statuscap-aggregate-diagnostic-with-count: PASS (count=5005)
+CHECK A4.statuscap-conservative-unknown-never-current: PASS (unknown/null reason=git status output exceeded the line cap; dirty/untracked changes are not observable; the w)
+SUMMARY checks=8 fail=0

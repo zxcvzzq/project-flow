@@ -1,0 +1,19 @@
+CHECK A1.mod.exports-exist: PASS
+CHECK A1.mod.frontmatter-date: PASS
+CHECK A1.mod.iso-timestamp-normalized: PASS
+CHECK A1.mod.space-timestamp-normalized: PASS
+CHECK A1.mod.invalid-calendar-date-rejected: PASS
+CHECK A1.mod.review-filename-date: PASS
+CHECK A1.mod.plan-filename-date: PASS
+CHECK A1.mod.frontmatter-beats-filename: PASS
+CHECK A1.mod.two-distinct-name-tokens-null: PASS
+CHECK A1.mod.repeated-same-token-ok: PASS
+CHECK A1.mod.invalid-name-date-null: PASS
+CHECK A1.mod.garbage-lv-falls-back-to-name: PASS
+CHECK A1.mod.cross-order-picks-date-winner: PASS (outcome=decided primary=NEW)
+CHECK A1.mod.input-order-independent: PASS
+CHECK A1.mod.tie-no-silent-pick: PASS (outcome=tie)
+CHECK A1.mod.any-undated-whole-set-undated: PASS
+CHECK A1.mod.single-trivially-decided: PASS
+CHECK A1.mod.empty-undated: PASS
+SUMMARY checks=18 fail=0

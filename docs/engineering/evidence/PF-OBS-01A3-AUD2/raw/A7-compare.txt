@@ -1,0 +1,6 @@
+CHECK A7.compare.default-unchanged-clean-non-ascii: PASS (preFIX=current current=current expected=current)
+CHECK A7.compare.default-unchanged-clean-ascii: PASS (preFIX=current current=current expected=current)
+CHECK A7.compare.default-unchanged-dirty-ascii-plan: PASS (preFIX=unknown current=unknown expected=unknown)
+CHECK A7.compare.receipt-names-are-non-ascii-defect-scope: PASS (preFIX=current current=unknown (交付- prefix is non-ASCII; old parser misses it))
+CHECK A7.compare.intended-fix-divergence-dirty-non-ascii: PASS (preFIX=current (defect) current=unknown (fixed))
+SUMMARY checks=5 fail=0

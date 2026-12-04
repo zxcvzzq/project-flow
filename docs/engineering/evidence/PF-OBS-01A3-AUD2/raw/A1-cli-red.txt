@@ -1,0 +1,12 @@
+# cross-order brute force: n=0 shaOld=0a6e28e1 shaNew=f581d488 (shaNew > shaOld, dateNew > dateOld)
+CHECK A1.cli.one-project-two-worktrees: PASS (projects=1 wt=2)
+CHECK A1.cli.latest-picks-newer-date-not-smaller-sha: FAIL (status=conflict/null sha=0a6e28e1 expected=f581d488)
+CHECK A1.cli.lastVerified-bound-to-winner: FAIL (2026-11-30)
+CHECK A1.cli.both-versions-projected: PASS (versions=2)
+CHECK A1.cli.tie-diagnostic-named: FAIL (missing)
+CHECK A1.cli.tie-no-version-bound: FAIL (sha=79e52b680c9effcdf7c07affeb6ba29672b3e9f2a7d910583d2bbcc8cbb83376 state=conflict)
+CHECK A1.cli.undated-diagnostic-named: FAIL (missing)
+CHECK A1.cli.undated-no-version-bound: FAIL (sha=e3d1ddfdf9936028c8738df248ac69f711d371efb9c48c79257d77f75c2ab6b5 state=conflict)
+CHECK A1.cli.filename-date-used-for-tie: FAIL (missing)
+CHECK A1.cli.single-version-decided: PASS (known/DONE)
+SUMMARY checks=10 fail=7

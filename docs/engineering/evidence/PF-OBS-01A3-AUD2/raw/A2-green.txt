@@ -1,0 +1,17 @@
+CHECK A2.core.current-known-string: PASS (known/current)
+CHECK A2.core.expired-known-string-reason: PASS (known/expired reason=front matter status marks this document superseded/revoked)
+CHECK A2.core.dirty-unknown-null-reason: PASS (unknown/null reason=uncommitted change affects the judgment; the evaluated version is not the committed one)
+CHECK A2.core.noverify-unknown-null-reason: PASS (unknown/null)
+CHECK A2.core.entry-reason-survives: PASS
+CHECK A2.core.no-known-unknown-string-anywhere: PASS (unknown=3 docs=5)
+CHECK A2.adapter.real-dirty-view-unknown-string: PASS (exit=0 view=unknown)
+CHECK A2.adapter.real-current-view-passes-value: PASS
+CHECK A2.adapter.synthetic-known-current: PASS (exit=0 view="current" expected=current)
+CHECK A2.adapter.synthetic-known-expired: PASS (exit=0 view="expired" expected=expired)
+CHECK A2.adapter.synthetic-unknown-null: PASS (exit=0 view="unknown" expected=unknown)
+CHECK A2.adapter.synthetic-legacy-known-unknown-string: PASS (exit=0 view="unknown" expected=unknown)
+CHECK A2.adapter.synthetic-conflict-null: PASS (exit=0 view="unknown" expected=unknown)
+CHECK A2.adapter.synthetic-partial-current: PASS (exit=0 view="unknown" expected=unknown)
+CHECK A2.adapter.synthetic-known-null-defensive: PASS (exit=0 view="unknown" expected=unknown)
+CHECK A2.adapter.synthetic-missing-freshness: PASS (exit=0 view="unknown" expected=unknown)
+SUMMARY checks=16 fail=0

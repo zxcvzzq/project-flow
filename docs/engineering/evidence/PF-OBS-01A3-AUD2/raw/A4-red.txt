@@ -1,0 +1,11 @@
+# probecap scan took 10.3s
+CHECK A4.probecap-truncated-true: FAIL
+CHECK A4.probecap-aggregate-diagnostic-with-count: FAIL (missing)
+CHECK A4.probecap-unprobed-unknown: FAIL (noFacts=2 paths=e198.md,e199.md)
+CHECK A4.probecap-no-silent-current: PASS (docs=602)
+CHECK A4.statuscap-precondition-current: PASS (known/current)
+# statuscap scan took 0.3s
+CHECK A4.statuscap-truncated-true: FAIL
+CHECK A4.statuscap-aggregate-diagnostic-with-count: FAIL (missing)
+CHECK A4.statuscap-conservative-unknown-never-current: FAIL (known/current reason=null)
+SUMMARY checks=8 fail=6
