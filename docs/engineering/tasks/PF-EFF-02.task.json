@@ -82,13 +82,13 @@
   ],
   "estimate": {
     "minutes": 75,
-    "extensionsMinutes": 30,
     "confidence": "medium",
     "basis": "10-15 historical batches, docs-only coding plus evidence; MiMo Pro is the owner-selected builder trial. Second pass is the separate audit task.",
     "primary": "mimo-pro",
     "fallback": [
       "mimo-flash"
-    ]
+    ],
+    "extensionMinutes": 30
   },
   "delivery": {
     "requireCommit": true,
