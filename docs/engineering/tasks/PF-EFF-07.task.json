@@ -41,7 +41,6 @@
     "backups/**",
     "docs/kit/**",
     "src/**",
-    "tests/*.test.ts",
     "models.json",
     "models.example.json",
     "docs/engineering/tasks/PF-EFF-07.task.json"
