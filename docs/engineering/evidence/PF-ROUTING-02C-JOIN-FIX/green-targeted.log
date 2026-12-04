@@ -1,0 +1,22 @@
+✔ F1: an explicit attempt missing from the ledger is rejected with unknown_attempt, exit 2, zero writes (CE-3) (863.731666ms)
+✔ F1: an explicit attempt that exists in the ledger is accepted; an omitted attempt keeps the anchor (323.599375ms)
+✔ F2: a feedback fact with an explicit missing attempt is orphaned, not re-bound to the latest attempt (1.438125ms)
+✔ F2: a legacy feedback record without an attempt still falls back to the latest attempt (0.472291ms)
+✔ F2: a store row written before the fix (explicit dead attempt) is surfaced and skipped by explain (348.881ms)
+✔ F3: cross-alias same-triple verdicts resolve latest-wins once, never per alias row summed (7.307ms)
+✔ F3: a cross-alias tie is one named conflict covering both aliases; neither applies (0.525542ms)
+✔ F3: same-alias conflicts keep the existing single-alias key format; different triples stay separate (0.350875ms)
+✔ F3: the audited CE-8 scenario end-to-end through the real CLI (dup aliases, latest wins -4) (518.011084ms)
+✔ F4: revoking the latest verdict does NOT resurrect the older one (F-JOIN-AUD-03, status quo locked) (0.372291ms)
+✔ F4: a verdict group carrying supersedes stays with the frozen replay; remaining verdicts sum (F-JOIN-AUD-04, status quo locked) (0.190083ms)
+✔ F4: a non-lead confirmed record is named at the mapping layer and never scored (F-JOIN-AUD-05) (0.146834ms)
+✔ F5: explain stays read-only and reproducible after the fix; the frozen policy version is unchanged (510.738834ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2730.929584
+green-targeted exit=0
