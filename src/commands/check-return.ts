@@ -7,7 +7,7 @@ import { readFileSync, realpathSync, statSync } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
-import { NOT_IMPLEMENTED_NOTE, formatFindingLine, formatSummaryLine, summarize } from '../core/findings.ts';
+import { NOT_IMPLEMENTED_NOTE, formatFindingLine, formatSummaryLine, makeFinding, summarize } from '../core/findings.ts';
 import type { Finding, FindingsSummary } from '../core/findings.ts';
 import {
   hasExperienceRecord,
@@ -19,11 +19,13 @@ import { normalizePath } from '../core/glob.ts';
 import {
   REVIEW_ITEM_KEYWORD,
   SELF_DECISION_KEYWORD,
+  extractChangedPaths,
+  extractDeliveryFacts,
   extractReviewSections,
   findReceiptSection,
   parseReceipt,
 } from '../core/receipt.ts';
-import type { Receipt, ReviewSectionFact } from '../core/receipt.ts';
+import type { DeliveryFacts, Receipt, ReviewSectionFact } from '../core/receipt.ts';
 import { checkAll } from '../core/rules.ts';
 import type { FileFact } from '../core/rules.ts';
 import {
@@ -386,8 +388,243 @@ function reviewSectionWarning(fact: ReviewSectionFact, keyword: string): string 
   return `Warning: receipt ${detail}; ${hint}, and write "无" (or "无新增") when there is no content. Hint only: not a finding, findings/summary and exit code unchanged.`;
 }
 
+// ---------------------------------------------------------------------------
+// PF-EFF-05 C2: delivery-fact verification (FACT-01..FACT-05).
+//
+// Opt-in: rules only fire when the receipt carries a `## 交付事实` block
+// (extractDeliveryFacts), so legacy receipts are untouched. The layer compares
+// the declared facts against git reality — the committed receipt blob, current
+// HEAD and the base diff — and never invokes a model or re-runs tests.
+//
+// Sealing rule (red line): when the working-tree receipt differs from its
+// committed blob, the committed blob is authoritative; the working-tree copy
+// is never trusted, and when the receipt is not committed at all no fact is
+// verified at all — only the FACT-02 finding stands. See
+// docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md.
+// ---------------------------------------------------------------------------
+
+const COMMIT_HEX = /^[0-9a-fA-F]{7,64}$/;
+
+function gitIsAncestor(repo: string, ancestor: string, descendant: string): boolean {
+  try {
+    execFileSync('git', ['merge-base', '--is-ancestor', ancestor, descendant], {
+      cwd: repo,
+      stdio: 'ignore',
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Full commit sha for a hex prefix/ref; undefined when it does not resolve. */
+function resolveCommitSha(repo: string, ref: string): string | undefined {
+  const result = gitText(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+  if (!result.ok) return undefined;
+  const sha = result.stdout.trim();
+  return sha === '' ? undefined : sha;
+}
+
+/** Blob hash of a working-tree file (same object id git stores when committed). */
+function workingBlobSha(repo: string, absolutePath: string): string | undefined {
+  const result = gitText(repo, ['hash-object', '-t', 'blob', '--', absolutePath]);
+  if (!result.ok) return undefined;
+  const sha = result.stdout.trim();
+  return sha === '' ? undefined : sha;
+}
+
+/** Blob hash of a committed path; undefined when the path is absent from HEAD. */
+function committedBlobSha(repo: string, repoRelativePath: string): string | undefined {
+  const result = gitText(repo, ['rev-parse', '--verify', `HEAD:${repoRelativePath}`]);
+  if (!result.ok) return undefined;
+  const sha = result.stdout.trim();
+  return COMMIT_HEX.test(sha) ? sha.toLowerCase() : undefined;
+}
+
+interface FactsVerificationArgs {
+  repo: string;
+  receiptPath: string;
+  receipt: Receipt;
+  actualChangedPaths: readonly string[] | undefined;
+  baseInput: string | undefined;
+  criteriaEvidence: readonly string[];
+  fileFact: (repoRelativePath: string) => FileFact;
+}
+
+interface FactsVerification {
+  findings: Finding[];
+  warnings: string[];
+}
+
 /**
- * Read the task package and receipt and run the 11 checks (10 CRs plus DOC-01).
+ * Verify the declared facts against the committed receipt blob and the base diff.
+ * Findings are errors (never prose warnings): a factual mismatch must block.
+ */
+export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerification {
+  const findings: Finding[] = [];
+  const warnings: string[] = [];
+  const workingFacts = extractDeliveryFacts(args.receipt);
+  if (!workingFacts.sectionFound) return { findings, warnings };
+
+  const push = (rule: string, message: string, hint: string, line?: number): void => {
+    const location: { path: string; line?: number } = { path: args.receiptPath };
+    if (line !== undefined) location.line = line;
+    findings.push(makeFinding(rule, 'error', message, hint, location));
+  };
+
+  if (!workingFacts.blockFound) {
+    for (const issue of workingFacts.issues) push('FACT-01', `delivery facts: ${issue.detail}`, 'Fix the ## 交付事实 section to hold exactly one fenced ```json block following the fact schema.', issue.line);
+    return { findings, warnings };
+  }
+
+  // --- FACT-02: committed-blob sealing (red line: the committed blob wins) ---
+  const headResult = gitText(args.repo, ['rev-parse', '--verify', '--quiet', 'HEAD']);
+  const currentHead = headResult.ok ? headResult.stdout.trim() : '';
+  const receiptRel = receiptRelativePath(args.repo, args.receiptPath);
+  if (currentHead === '' || receiptRel === undefined) {
+    const why = currentHead === '' ? 'repository HEAD does not resolve' : 'the receipt path lies outside --repo';
+    push('FACT-02', `delivery facts cannot be sealed: ${why}; declared facts stay unverified`, 'Commit the receipt inside the repository; check-return only trusts the receipt blob committed at HEAD.', workingFacts.blockLine);
+    return { findings, warnings };
+  }
+
+  let facts: DeliveryFacts = workingFacts;
+  let receipt = args.receipt;
+  const committed = committedBlobSha(args.repo, receiptRel);
+  if (committed === undefined) {
+    push('FACT-02', `receipt is not committed at HEAD ${currentHead}; the working-tree facts are not sealed`, 'Stage and commit the receipt (the delivery base must contain the receipt blob), then rerun check-return; do not expect the other FACT rules to run against an unsealed receipt.', workingFacts.blockLine);
+    return { findings, warnings };
+  }
+  const working = workingBlobSha(args.repo, resolve(args.receiptPath));
+  if (working === undefined) {
+    push('FACT-02', `cannot hash the working-tree receipt against committed blob ${committed}`, 'Check the receipt file is readable, then rerun.', workingFacts.blockLine);
+    return { findings, warnings };
+  }
+  if (working !== committed) {
+    push('FACT-02', `stale receipt: the working-tree copy hashes to ${working} but the committed receipt blob is ${committed}; the committed blob is authoritative`, 'Re-stage and commit the edited receipt (or revert the working-tree edit), then rerun; a factual mismatch is not a warning.', workingFacts.blockLine);
+    const shown = gitText(args.repo, ['show', `HEAD:${receiptRel}`]);
+    if (!shown.ok) return { findings, warnings };
+    let committedReceipt: Receipt;
+    try {
+      committedReceipt = parseReceipt(shown.stdout);
+    } catch {
+      push('FACT-02', `the committed receipt blob ${committed} has no parsable front matter`, 'Repair and commit a receipt whose front matter parses.', workingFacts.blockLine);
+      return { findings, warnings };
+    }
+    facts = extractDeliveryFacts(committedReceipt);
+    if (!facts.sectionFound || !facts.blockFound) return { findings, warnings };
+    receipt = committedReceipt;
+  }
+
+  // --- FACT-01: declared facts must be present, well-typed and non-contradictory ---
+  for (const issue of facts.issues) {
+    push('FACT-01', `delivery facts: ${issue.detail}`, 'Fix the fenced JSON block so every fact is present, well-typed and free of contradictions; check-return never guesses a value.', issue.line ?? facts.blockLine);
+  }
+
+  // --- FACT-03: sealed commits vs git reality ---
+  if (facts.head !== undefined) {
+    const sealed = resolveCommitSha(args.repo, facts.head);
+    if (sealed === undefined) {
+      push('FACT-03', `facts.head "${facts.head}" does not resolve to a commit in this repository`, 'Point facts.head at a commit on this repository history, then re-seal.', facts.blockLine);
+    } else if (!gitIsAncestor(args.repo, sealed, currentHead)) {
+      push('FACT-03', `facts.head ${sealed} is not an ancestor of current HEAD ${currentHead}`, 'Re-seal the receipt against the delivered history (facts.head must lie on the commit chain ending at HEAD).', facts.blockLine);
+    } else {
+      const between = gitText(args.repo, ['diff', '--name-only', '-z', `${sealed}..${currentHead}`]);
+      const afterSeal = between.ok
+        ? [...new Set(between.stdout.split('\0').map((path) => normalizePath(path)).filter((path) => path !== '' && path !== receiptRel))]
+        : [];
+      if (!between.ok) {
+        push('FACT-03', `cannot diff facts.head ${sealed} against HEAD ${currentHead}`, 'Confirm both commits exist and share history, then rerun.', facts.blockLine);
+      } else if (afterSeal.length > 0) {
+        const listed = afterSeal.slice(0, 5).map((path) => `\`${path}\``).join(', ');
+        push('FACT-03', `receipt is stale: facts were sealed at ${sealed} but ${afterSeal.length} committed path(s) changed after it: ${listed}${afterSeal.length > 5 ? ' …' : ''}`, 'Re-seal the receipt (update facts.head/verified_against and the changed-path facts) so it reflects the delivered HEAD.', facts.blockLine);
+      }
+    }
+
+    const verifiedAgainst = (receipt.frontMatter.verified_against ?? '').trim();
+    if (verifiedAgainst === '') {
+      // CR-01 already reports the missing field; do not stack a second claim here.
+    } else if (!COMMIT_HEX.test(verifiedAgainst)) {
+      push('FACT-03', `front matter verified_against "${verifiedAgainst}" must name a commit hash once ## 交付事实 seals the receipt`, 'Set verified_against to the commit the receipt was verified against (a 7-64 hex commit id).', receipt.frontMatterLines.verified_against);
+    } else {
+      const va = verifiedAgainst.toLowerCase();
+      const matchesSeal = facts.head !== undefined && facts.head.startsWith(va);
+      const matchesHead = currentHead.toLowerCase().startsWith(va);
+      if (!matchesSeal && !matchesHead) {
+        push('FACT-03', `front matter verified_against ${verifiedAgainst} contradicts the sealed facts: it is neither a prefix of facts.head (${facts.head ?? 'missing'}) nor of current HEAD ${currentHead} (stale receipt)`, 'Update verified_against (and facts.head) to the delivered commit, then re-seal.', receipt.frontMatterLines.verified_against);
+      }
+    }
+  }
+
+  if (facts.base !== undefined && args.baseInput !== undefined) {
+    const declaredBase = resolveCommitSha(args.repo, facts.base);
+    const comparedBase = resolveCommitSha(args.repo, args.baseInput);
+    if (declaredBase === undefined) {
+      push('FACT-03', `facts.base "${facts.base}" does not resolve to a commit in this repository`, 'Point facts.base at the batch baseline commit that --base uses.', facts.blockLine);
+    } else if (comparedBase !== undefined && declaredBase !== comparedBase) {
+      push('FACT-03', `facts.base resolves to ${declaredBase} but --base compared ${comparedBase}`, 'Declare the same baseline in facts.base and pass it as --base, then rerun.', facts.blockLine);
+    }
+  }
+
+  // --- FACT-04: declared path counts vs the declared list and the real diff ---
+  if (facts.changedCount !== undefined) {
+    if (args.actualChangedPaths === undefined) {
+      warnings.push('Warning: the receipt declares a ## 交付事实 (delivery facts) block but --base was not provided; declared-vs-actual path counts cannot be compared (limited scope).');
+    } else {
+      const declaredPaths = [
+        ...new Set(
+          extractChangedPaths(receipt)
+            .map((declaration) => normalizePath(declaration.path))
+            .filter((path) => path !== '' && path !== receiptRel),
+        ),
+      ];
+      const actualPaths = [
+        ...new Set(args.actualChangedPaths.map((path) => normalizePath(path)).filter((path) => path !== '')),
+      ];
+      if (facts.changedCount !== declaredPaths.length) {
+        push('FACT-04', `declared changedCount=${facts.changedCount} does not match the ## 变更文件 list (${declaredPaths.length} path(s), the receipt itself excluded)`, 'Set changedCount to the number of delivered changed paths (receipt excluded), or fix the changed-files list.', facts.blockLine);
+      }
+      if (facts.changedCount !== actualPaths.length) {
+        push('FACT-04', `declared changedCount=${facts.changedCount} does not match the actual base diff (${actualPaths.length} changed path(s))`, 'Fix the receipt or the diff: declare the true changed-path count and re-seal.', facts.blockLine);
+      }
+    }
+  }
+
+  // --- FACT-05: evidence paths and committed blobs ---
+  const declaredEvidence = facts.evidence;
+  const declaredByPath = new Map(declaredEvidence.map((entry) => [entry.path, entry]));
+  for (const criteriaPath of args.criteriaEvidence) {
+    const normalized = normalizePath(criteriaPath);
+    if (normalized !== '' && !declaredByPath.has(normalized)) {
+      push('FACT-05', `criteria evidence path ${criteriaPath} is not declared in the facts evidence list`, 'Declare every criteria evidence path in the ## 交付事实 JSON block (path and, once sealed, blob).', facts.blockLine);
+    }
+  }
+  for (const entry of declaredEvidence) {
+    const committedEvidence = committedBlobSha(args.repo, entry.path);
+    if (committedEvidence === undefined) {
+      const fact = args.fileFact(entry.path);
+      const where = fact.state === 'ok' ? 'it exists in the working tree but is not committed' : 'it exists neither in the working tree nor at HEAD';
+      push('FACT-05', `missing evidence path ${entry.path}: ${where}`, 'Commit the evidence file inside the delivery; a sealed receipt only stands on committed evidence.', facts.blockLine);
+      continue;
+    }
+    if (entry.blob !== undefined && entry.blob !== committedEvidence) {
+      push('FACT-05', `declared evidence blob ${entry.blob} for ${entry.path} differs from the committed blob ${committedEvidence}`, 'Correct the declared blob (git rev-parse HEAD:<path>) and re-seal; do not overwrite the committed evidence to fit the claim.', facts.blockLine);
+    }
+    const workingEvidence = args.fileFact(entry.path);
+    if (workingEvidence.state === 'ok') {
+      const workingHash = workingBlobSha(args.repo, resolve(args.repo, entry.path));
+      if (workingHash !== undefined && workingHash !== committedEvidence) {
+        push('FACT-05', `evidence ${entry.path} drifted from its committed blob (committed ${committedEvidence}, working tree ${workingHash})`, 'Revert the working-tree edit or commit the new evidence version and re-seal the receipt.', facts.blockLine);
+      }
+    }
+  }
+
+  return { findings, warnings };
+}
+
+/**
+ * Read the task package and receipt and run the 11 checks (10 CRs plus DOC-01),
+ * plus the FACT-01..FACT-05 delivery-fact verification when the receipt seals facts.
  * The CLI owns exit code mapping: 0 no error / 1 error findings / 2 input problem (this function throws).
  */
 export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
@@ -470,13 +707,27 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
     if (warning !== undefined) warnings.push(warning);
   }
 
+  const fileFact = createFileFact(repo);
   const findings = checkAll({
     task,
     receipt,
     receiptPath: options.receiptPath,
-    fileFact: createFileFact(repo),
+    fileFact,
     ...(actualChangedPaths !== undefined ? { actualChangedPaths } : {}),
   });
+  const factLayer = verifyDeliveryFacts({
+    repo,
+    receiptPath: options.receiptPath,
+    receipt,
+    actualChangedPaths,
+    baseInput: options.base,
+    criteriaEvidence: task.criteria
+      .map((criterion) => criterion.evidence)
+      .filter((path): path is string => typeof path === 'string' && path.trim() !== ''),
+    fileFact,
+  });
+  findings.push(...factLayer.findings);
+  warnings.push(...factLayer.warnings);
   const summary = summarize(findings);
   return {
     data: { ok: summary.errors === 0, summary, findings },

@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FrontMatterError, parseFrontMatter } from '../src/core/frontmatter.ts';
 import { matchGlob, normalizePath } from '../src/core/glob.ts';
-import { parseReceipt } from '../src/core/receipt.ts';
+import { extractDeliveryFacts, parseReceipt } from '../src/core/receipt.ts';
+import type { DeliveryFacts } from '../src/core/receipt.ts';
 import { TaskPackageError, parseTaskPackageCommon } from '../src/core/task-package.ts';
 import { checkAll } from '../src/core/rules.ts';
 import type { FileFact } from '../src/core/rules.ts';
@@ -424,4 +425,222 @@ test('DOC-01: a path declared twice is reported once', () => {
     docTask({ update: ['docs/DESIGN.md', 'docs/DESIGN.md'] }),
   );
   assert.deepEqual(rules(findings), ['DOC-01']);
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-05 C1: pure delivery-fact schema and parser (src/core/receipt.ts).
+// Missing or contradictory facts must surface as explicit issues; the parser
+// never guesses a value. The blob/head/count verification itself is IO and is
+// covered in tests/check-return-diff.test.ts (command layer).
+// ---------------------------------------------------------------------------
+
+/** Append a `## 交付事实` section holding one fenced JSON block. */
+function factsReceipt(json: string, heading = '交付事实'): string {
+  return `${receiptText()}\n## ${heading}\n\n\`\`\`json\n${json}\n\`\`\`\n`;
+}
+
+function parseFactsJson(json: string, heading = '交付事实'): DeliveryFacts {
+  return extractDeliveryFacts(parseReceipt(factsReceipt(json, heading)));
+}
+
+const VALID_FACTS = JSON.stringify({
+  base: 'de3e012d773ad2ec7a16f551958ea20c52e0d16b',
+  head: '0f1e2d3c4b5a69788796a5b4c3d2e1f091827364',
+  changedCount: 3,
+  commands: [
+    { command: 'npm run check', exitCode: 0, total: 933, passed: 933, failed: 0 },
+    { command: 'node --test tests/x.test.ts', exitCode: 1 },
+    { command: 'node --test tests/x.test.ts', exitCode: 0 },
+  ],
+  evidence: [
+    { path: 'docs/engineering/evidence/T/C1.md', blob: '3f7a9c0b1d2e3f405162738495a6b7c8d9e0f112' },
+    { path: 'docs/engineering/evidence/T/C2.md' },
+  ],
+});
+
+test('facts C1: no facts section at all is a legacy receipt, nothing is asserted', () => {
+  const facts = extractDeliveryFacts(parseReceipt(receiptText()));
+  assert.equal(facts.sectionFound, false);
+  assert.equal(facts.blockFound, false);
+  assert.deepEqual(facts.issues, []);
+  assert.deepEqual(facts.commands, []);
+  assert.deepEqual(facts.evidence, []);
+  assert.equal(facts.base, undefined);
+  assert.equal(facts.head, undefined);
+  assert.equal(facts.changedCount, undefined);
+});
+
+test('facts C1: a well-formed block extracts commit, count, command/exit-code and blob facts', () => {
+  const facts = parseFactsJson(VALID_FACTS);
+
+  assert.equal(facts.sectionFound, true);
+  assert.equal(facts.blockFound, true);
+  assert.deepEqual(facts.issues, []);
+  assert.equal(facts.base, 'de3e012d773ad2ec7a16f551958ea20c52e0d16b');
+  assert.equal(facts.head, '0f1e2d3c4b5a69788796a5b4c3d2e1f091827364');
+  assert.equal(facts.changedCount, 3);
+  assert.equal(facts.commands.length, 3, 'chronological entries are kept, not collapsed');
+  assert.deepEqual(facts.commands[0], {
+    command: 'npm run check', exitCode: 0, total: 933, passed: 933, failed: 0,
+  });
+  assert.deepEqual(facts.evidence[0], {
+    path: 'docs/engineering/evidence/T/C1.md',
+    blob: '3f7a9c0b1d2e3f405162738495a6b7c8d9e0f112',
+  });
+  assert.deepEqual(facts.evidence[1], { path: 'docs/engineering/evidence/T/C2.md' });
+});
+
+test('facts C1: the English section alias is recognized by the parser', () => {
+  const facts = parseFactsJson(VALID_FACTS, 'Delivery facts');
+  assert.equal(facts.sectionFound, true);
+  assert.equal(facts.blockFound, true);
+  assert.deepEqual(facts.issues, []);
+});
+
+test('facts C1: the same command with different exit codes is a chronology, not a contradiction', () => {
+  const facts = parseFactsJson(VALID_FACTS);
+  const repeated = facts.commands.filter((entry) => entry.command === 'node --test tests/x.test.ts');
+  assert.deepEqual(repeated.map((entry) => entry.exitCode), [1, 0]);
+  assert.equal(facts.issues.filter((issue) => issue.kind === 'contradiction').length, 0);
+});
+
+test('facts C1: a missing required field is an explicit issue and the value stays undefined, never guessed', () => {
+  const json = JSON.stringify({
+    head: '0f1e2d3c4b5a69788796a5b4c3d2e1f091827364',
+    changedCount: 1,
+    commands: [{ command: 'npm run check', exitCode: 0 }],
+  });
+  const facts = parseFactsJson(json);
+
+  assert.equal(facts.base, undefined);
+  const kinds = facts.issues.map((issue) => `${issue.kind}:${issue.detail}`);
+  assert.ok(
+    kinds.some((entry) => entry.includes('base')),
+    `issue must name base: ${JSON.stringify(kinds)}`,
+  );
+});
+
+test('facts C1: a non-hex commit value is a type issue; the value is dropped, not kept', () => {
+  const json = JSON.stringify({
+    base: 'de3e012',
+    head: 'main',
+    changedCount: 1,
+    commands: [{ command: 'npm run check', exitCode: 0 }],
+  });
+  const facts = parseFactsJson(json);
+
+  assert.equal(facts.head, undefined);
+  assert.equal(facts.base, 'de3e012', 'a short hex hash is kept verbatim');
+  assert.match(
+    facts.issues.find((issue) => issue.detail.includes('head'))?.detail ?? '',
+    /hex/i,
+  );
+});
+
+test('facts C1: wrong field types (string count, array commands, non-object command) report per field', () => {
+  const countJson = JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: '3',
+    commands: [{ command: 'x', exitCode: 0 }],
+  });
+  assert.match(
+    parseFactsJson(countJson).issues.map((issue) => issue.detail).join('; '),
+    /changedCount/,
+  );
+
+  const commandsJson = JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: 1, commands: 'npm run check',
+  });
+  assert.match(
+    parseFactsJson(commandsJson).issues.map((issue) => issue.detail).join('; '),
+    /commands/,
+  );
+
+  const entryJson = JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: 1, commands: ['npm run check'],
+  });
+  assert.match(
+    parseFactsJson(entryJson).issues.map((issue) => issue.detail).join('; '),
+    /commands\[0\]/,
+  );
+});
+
+test('facts C1: out-of-range exit codes and impossible test counts are explicit issues', () => {
+  const rangeJson = JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: 1,
+    commands: [{ command: 'x', exitCode: 256 }],
+  });
+  assert.match(
+    parseFactsJson(rangeJson).issues.map((issue) => issue.kind).join(','),
+    /range|type/,
+  );
+
+  const countsJson = JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: 1,
+    commands: [{ command: 'x', exitCode: 0, total: 10, passed: 8, failed: 5 }],
+  });
+  const facts = parseFactsJson(countsJson);
+  assert.ok(
+    facts.issues.some((issue) => issue.kind === 'contradiction'),
+    `passed+failed>total must be a contradiction: ${JSON.stringify(facts.issues)}`,
+  );
+});
+
+test('facts C1: invalid JSON and a non-object root are explicit parse issues', () => {
+  const broken = parseFactsJson('{ base: ');
+  assert.equal(broken.blockFound, true);
+  assert.ok(broken.issues.some((issue) => issue.kind === 'json'));
+
+  const arrayRoot = parseFactsJson('[1, 2]');
+  assert.ok(arrayRoot.issues.some((issue) => issue.kind === 'type'));
+});
+
+test('facts C1: a facts section without a fenced JSON block, or with two, is reported as a block issue', () => {
+  const section = `${receiptText()}\n## 交付事实\n\n只有散文，没有 JSON 块。\n`;
+  const noBlock = extractDeliveryFacts(parseReceipt(section));
+  assert.equal(noBlock.sectionFound, true);
+  assert.equal(noBlock.blockFound, false);
+  assert.ok(noBlock.issues.some((issue) => issue.kind === 'block'));
+
+  const twoBlocks =
+    `${receiptText()}\n## 交付事实\n\n` +
+    '```json\n{"base":"de3e012","head":"0f1e2d3","changedCount":1,"commands":[{"command":"x","exitCode":0}]}\n```\n\n' +
+    '```json\n{"base":"aaaaaaaaaaa","head":"bbbbbbbbbbb","changedCount":2,"commands":[{"command":"y","exitCode":0}]}\n```\n';
+  const facts = extractDeliveryFacts(parseReceipt(twoBlocks));
+  assert.equal(facts.changedCount, 1, 'the first block is parsed, deterministically');
+  assert.ok(facts.issues.some((issue) => issue.kind === 'block'));
+});
+
+test('facts C1: unsafe evidence paths and contradictory duplicate blobs are explicit; clean entries survive', () => {
+  const json = JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: 1,
+    commands: [{ command: 'x', exitCode: 0 }],
+    evidence: [
+      { path: '/etc/passwd' },
+      { path: '../outside/x.md' },
+      { path: 'docs/e/a.md', blob: '3f7a9c0b1d2e3f405162738495a6b7c8d9e0f112' },
+      { path: 'docs/e/a.md', blob: '00009c0b1d2e3f405162738495a6b7c8d9e0f112' },
+    ],
+  });
+  const facts = parseFactsJson(json);
+
+  assert.equal(facts.evidence.length, 0, 'the contradictory duplicate is not silently resolved');
+  const details = facts.issues.map((issue) => issue.detail).join('; ');
+  assert.match(details, /absolute|outside|escape/i);
+  assert.ok(
+    facts.issues.some((issue) => issue.kind === 'contradiction' && issue.detail.includes('docs/e/a.md')),
+    `duplicate blobs must be a contradiction: ${details}`,
+  );
+});
+
+test('facts C1: unknown top-level fields are reported, not silently trusted or ignored', () => {
+  const json = JSON.stringify({
+    base: 'de3e012', head: '0f1e2d3', changedCount: 1,
+    commands: [{ command: 'x', exitCode: 0 }],
+    gatePassed: true,
+  });
+  const facts = parseFactsJson(json);
+  assert.match(
+    facts.issues.map((issue) => issue.detail).join('; '),
+    /gatePassed/,
+  );
 });

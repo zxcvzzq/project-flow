@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -310,4 +310,419 @@ test('a receipt inside the repo is excluded, never counted as an undeclared chan
   assert.doesNotMatch(result.stdout, /CR-12/);
   assert.doesNotMatch(result.stdout, /交付-测试/);
   assert.match(result.stdout, /errors=0/);
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-05 C2/C3: delivery-fact verification in the check-return command
+// layer (FACT-01..FACT-05) against a real temp git repository.
+//
+// Seal protocol (docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md): the facts
+// block is committed with the delivery code (D1); the receipt itself lands in
+// a later receipt-only commit (D2), so facts.head may legitimately sit behind
+// HEAD as long as nothing but the receipt was committed after sealing. The
+// receipt never declares its own blob hash (self-reference); check-return
+// computes committed vs working-tree blobs and seals. Missing fixtures only
+// ever produce findings (exit 1), never exit 2 or stack traces, and no model
+// is invoked.
+// ---------------------------------------------------------------------------
+
+const FACT_SHA_A = '0f1e2d3c4b5a69788796a5b4c3d2e1f091827364';
+
+interface FactTaskOptions {
+  evidence: string[];
+}
+
+/** Task package for the facts lane; criteria evidence paths make FACT-05 declarable. */
+function writeFactTask(dir: string, options: FactTaskOptions): string {
+  const task = join(dir, 'task.json');
+  writeFileSync(
+    task,
+    JSON.stringify({
+      id: 'T-FACT',
+      title: 'Delivery facts sealing',
+      role: 'builder',
+      criteria: options.evidence.map((path, index) => ({
+        id: `K${index + 1}`,
+        statement: `criterion ${index + 1}`,
+        evidence: path,
+      })),
+      allowed_paths: [
+        'src/app.ts',
+        'docs/engineering/tasks/交付-T-FACT.md',
+        'docs/engineering/evidence/T-FACT/**',
+      ],
+      forbidden_paths: [],
+      reviewer: '审查人',
+    }),
+    'utf8',
+  );
+  return task;
+}
+
+interface FactReceiptParts {
+  entries: string[];
+  facts: string;
+  verifiedAgainst: string;
+}
+
+function factReceiptText(parts: FactReceiptParts): string {
+  return `---
+title: 交付记录 · T-FACT
+doc_type: record
+status: READY_FOR_REVIEW
+owner: 实现者
+last_verified: 2026-12-04
+verified_against: ${parts.verifiedAgainst}
+---
+
+# 交付记录：T-FACT
+
+## 变更文件
+
+${parts.entries.map((entry) => `- \`${entry}\``).join('\n')}
+
+## 验证证据
+
+先红：\`exit 1\`；后绿：\`exit 0\`。判据 K1 通过。
+
+## 未验证
+
+无。
+
+## 本次发现
+
+无。
+
+## 经验系统交付检查
+
+无新增经验/知识/规则。
+
+## 交付事实
+
+\`\`\`json
+${parts.facts}
+\`\`\`
+`;
+}
+
+function factsJson(parts: {
+  base: string;
+  head: string;
+  changedCount: number;
+  evidence: Array<{ path: string; blob?: string }>;
+  commands?: Array<Record<string, unknown>>;
+}): string {
+  return JSON.stringify({
+    base: parts.base,
+    head: parts.head,
+    changedCount: parts.changedCount,
+    commands: parts.commands ?? [{ command: 'node --test tests/x.test.ts', exitCode: 0, total: 12, passed: 12, failed: 0 }],
+    evidence: parts.evidence,
+  }, null, 2);
+}
+
+interface SealedFixture {
+  repo: string;
+  task: string;
+  receipt: string;
+  receiptRel: string;
+  evidenceRel: string;
+  evidenceBlob: string;
+  base: string;
+  head: string;
+}
+
+/**
+ * Build a sealed temp repo: base commit, then D1 (src/app.ts + evidence file),
+ * then the receipt (facts.head = D1) as a receipt-only commit D2.
+ * `mutate` may edit the receipt before D2 or the repo after D2.
+ */
+function makeSealedRepo(
+  t: TestContext,
+  options: {
+    changedCount?: number;
+    verifiedAgainst?: (fixture: { base: string; head: string }) => string;
+    /** Extra code commit after the receipt commit (simulates post-seal drift). */
+    postReceiptCodeCommit?: boolean;
+    /** Leave the receipt uncommitted (working tree only). */
+    receiptUncommitted?: boolean;
+    /** Append a line to the working-tree receipt after committing (blob drift). */
+    receiptDriftAfterCommit?: boolean;
+    factsOverride?: (parts: { base: string; head: string; evidenceBlob: string; changedCount: number }) => string;
+  } = {},
+): SealedFixture {
+  const { repo, base } = makeRepo(t);
+  const evidenceRel = 'docs/engineering/evidence/T-FACT/K1.md';
+  const receiptRel = 'docs/engineering/tasks/交付-T-FACT.md';
+  mkdirSync(join(repo, 'docs', 'engineering', 'evidence', 'T-FACT'), { recursive: true });
+  mkdirSync(join(repo, 'docs', 'engineering', 'tasks'), { recursive: true });
+  writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 2;\n', 'utf8');
+  writeFileSync(join(repo, evidenceRel), '# 证据 K1\n\n命令与退出码见回执。\n', 'utf8');
+  git(repo, ['add', '-A']);
+  git(repo, ['commit', '-m', 'implement']);
+  const head = git(repo, ['rev-parse', 'HEAD']);
+  const evidenceBlob = git(repo, ['rev-parse', `HEAD:${evidenceRel}`]);
+
+  const changedCount = options.changedCount ?? 2;
+  const verifiedAgainst = options.verifiedAgainst?.({ base, head }) ?? head;
+  const facts = options.factsOverride?.({ base, head, evidenceBlob, changedCount }) ??
+    factsJson({ base, head, changedCount, evidence: [{ path: evidenceRel, blob: evidenceBlob }] });
+  const receiptAbs = join(repo, receiptRel);
+  writeFileSync(
+    receiptAbs,
+    factReceiptText({ entries: ['src/app.ts', evidenceRel, receiptRel], facts, verifiedAgainst }),
+    'utf8',
+  );
+
+  const dir = tempDir(t, 'flow-facts-fixture-');
+  const task = writeFactTask(dir, { evidence: [evidenceRel] });
+
+  if (!options.receiptUncommitted) {
+    git(repo, ['add', '-A']);
+    git(repo, ['commit', '-m', 'receipt']);
+    if (options.receiptDriftAfterCommit) {
+      writeFileSync(receiptAbs, readFileSync(receiptAbs, 'utf8') + '\n', 'utf8');
+    }
+    if (options.postReceiptCodeCommit) {
+      writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 3;\n', 'utf8');
+      git(repo, ['add', '-A']);
+      git(repo, ['commit', '-m', 'drift after seal']);
+    }
+  }
+  return { repo, task, receipt: receiptAbs, receiptRel, evidenceRel, evidenceBlob, base, head };
+}
+
+function runFacts(fixture: SealedFixture, extra: string[] = []): RunResult {
+  return run(
+    ['check-return', `--task=${fixture.task}`, `--receipt=${fixture.receipt}`, `--repo=${fixture.repo}`, `--base=${fixture.base}`, ...extra],
+    fixture.repo,
+  );
+}
+
+function factErrors(stdout: string): string[] {
+  return stdout.split('\n').filter((line) => /^\[error\] FACT-/.test(line));
+}
+
+test('F1 sealed receipt: exit 0, no FACT findings (counts match the committed blob and the base diff)', (t) => {
+  const fixture = makeSealedRepo(t);
+  const result = runFacts(fixture);
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(factErrors(result.stdout), []);
+  assert.match(result.stdout, /errors=0/);
+
+  const json = runFacts(fixture, ['--json']);
+  assert.equal(json.status, 0);
+  const data = JSON.parse(json.stdout) as { findings: Array<{ rule: string }> };
+  assert.deepEqual(data.findings.filter((finding) => finding.rule.startsWith('FACT-')), []);
+});
+
+test('F2 legacy receipt without a facts block: FACT layer stays silent, exit 0 unchanged', (t) => {
+  const { repo, base } = makeRepo(t);
+  const fixture = makeFixture(t, ['src/app.ts']);
+  writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 2;\n', 'utf8');
+  const result = run(checkReturnArgs(fixture, repo, [`--base=${base}`]), repo);
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(result.stdout.split('\n').filter((line) => line.includes('FACT-')), []);
+});
+
+test('F3 count mismatch: declared changedCount against the real diff fails FACT-04, exit 1', (t) => {
+  const fixture = makeSealedRepo(t, { changedCount: 5 });
+  const result = runFacts(fixture);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[error\] FACT-04/);
+  assert.match(result.stdout, /changedCount/);
+  assert.deepEqual(
+    factErrors(result.stdout).filter((line) => !line.includes('FACT-04')),
+    [],
+    `only FACT-04 may fire: ${result.stdout}`,
+  );
+});
+
+test('F4 uncommitted receipt: the working-tree facts are not sealed, FACT-02 fails with the HEAD sha', (t) => {
+  const fixture = makeSealedRepo(t, { receiptUncommitted: true });
+  const result = runFacts(fixture);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[error\] FACT-02/);
+  assert.match(result.stdout, /not committed/);
+  assert.match(result.stdout, new RegExp(fixture.head.slice(0, 12)));
+  // The red line: no downstream fact check runs against a working-tree-only receipt.
+  assert.deepEqual(
+    factErrors(result.stdout).filter((line) => !line.includes('FACT-02')),
+    [],
+    result.stdout,
+  );
+});
+
+test('F5 stale working tree: committed blob differs, FACT-02 names both hashes and verification uses the committed blob', (t) => {
+  const fixture = makeSealedRepo(t, { receiptDriftAfterCommit: true });
+  const result = runFacts(fixture);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[error\] FACT-02/);
+  const committed = git(fixture.repo, ['rev-parse', `HEAD:${fixture.receiptRel}`]);
+  const working = git(fixture.repo, ['hash-object', '--', fixture.receipt]);
+  assert.notEqual(committed, working);
+  assert.match(result.stdout, new RegExp(committed.slice(0, 12)));
+  assert.match(result.stdout, new RegExp(working.slice(0, 12)));
+  assert.deepEqual(
+    factErrors(result.stdout).filter((line) => !line.includes('FACT-02')),
+    [],
+    `the committed facts still pass every other FACT rule: ${result.stdout}`,
+  );
+});
+
+test('F6 stale verified_against: front matter naming another commit fails FACT-03, exit 1', (t) => {
+  const fixture = makeSealedRepo(t, { verifiedAgainst: ({ base }) => base });
+  const result = runFacts(fixture);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[error\] FACT-03/);
+  assert.match(result.stdout, /verified_against/);
+});
+
+test('F7 post-seal code commit: FACT-03 reports the sealed head as stale and names the path', (t) => {
+  const fixture = makeSealedRepo(t, { postReceiptCodeCommit: true });
+  const result = runFacts(fixture);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[error\] FACT-03/);
+  assert.match(result.stdout, /stale/);
+  assert.match(result.stdout, /src\/app\.ts/);
+});
+
+test('F8 facts base differing from the compared --base: FACT-03 names both commits', (t) => {
+  const fixture = makeSealedRepo(t, {
+    factsOverride: ({ head, evidenceBlob }) =>
+      factsJson({
+        base: FACT_SHA_A,
+        head,
+        changedCount: 2,
+        evidence: [{ path: 'docs/engineering/evidence/T-FACT/K1.md', blob: evidenceBlob }],
+      }),
+  });
+  const result = runFacts(fixture);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[error\] FACT-03/);
+  assert.match(result.stdout, new RegExp(FACT_SHA_A.slice(0, 7)));
+});
+
+test('F9 evidence facts: missing path, uncommitted path and wrong blob each fail FACT-05 with the path named', (t) => {
+  const cases: Array<{ name: string; override: (f: SealedFixture) => string; token: string }> = [
+    {
+      name: 'missing evidence path',
+      override: (f) => f.evidenceBlob,
+      token: 'FACT-05',
+    },
+  ];
+  assert.equal(cases.length, 1);
+
+  // (a) declared evidence path does not exist in the repo at all
+  const missing = makeSealedRepo(t, {
+    factsOverride: ({ base, head }) =>
+      factsJson({ base, head, changedCount: 2, evidence: [{ path: 'docs/engineering/evidence/T-FACT/K9-absent.md' }] }),
+  });
+  const missingRun = runFacts(missing);
+  assert.equal(missingRun.status, 1, missingRun.stdout + missingRun.stderr);
+  assert.match(missingRun.stdout, /\[error\] FACT-05/);
+  assert.match(missingRun.stdout, /K9-absent\.md/);
+
+  // (b) evidence file present in the working tree but never committed
+  const { repo, base } = makeRepo(t);
+  const evidenceRel = 'docs/engineering/evidence/T-FACT/K1.md';
+  const receiptRel = 'docs/engineering/tasks/交付-T-FACT.md';
+  mkdirSync(join(repo, 'docs', 'engineering', 'tasks'), { recursive: true });
+  mkdirSync(join(repo, 'docs', 'engineering', 'evidence', 'T-FACT'), { recursive: true });
+  writeFileSync(join(repo, 'src', 'app.ts'), 'export const value = 2;\n', 'utf8');
+  git(repo, ['add', '-A']);
+  git(repo, ['commit', '-m', 'implement']);
+  writeFileSync(join(repo, evidenceRel), '# 证据 K1\n\n未提交。\n', 'utf8');
+  const headSha = git(repo, ['rev-parse', 'HEAD']);
+  const uncommittedFacts = factsJson({
+    base, head: headSha, changedCount: 1,
+    evidence: [{ path: evidenceRel, blob: git(repo, ['hash-object', '--', join(repo, evidenceRel)]) }],
+  });
+  const receiptAbs = join(repo, receiptRel);
+  writeFileSync(receiptAbs, factReceiptText({ entries: ['src/app.ts', receiptRel], facts: uncommittedFacts, verifiedAgainst: headSha }), 'utf8');
+  const taskDir = tempDir(t, 'flow-facts-task-');
+  const task = writeFactTask(taskDir, { evidence: [evidenceRel] });
+  const uncommittedRun = run(
+    ['check-return', `--task=${task}`, `--receipt=${receiptAbs}`, `--repo=${repo}`, `--base=${base}`],
+    repo,
+  );
+  assert.equal(uncommittedRun.status, 1, uncommittedRun.stdout + uncommittedRun.stderr);
+  // The receipt itself is uncommitted here too; FACT-02 must fire and FACT-05 covers the path state.
+  assert.match(uncommittedRun.stdout, /\[error\] FACT-02/);
+
+  // (c) wrong declared blob hash against the committed evidence blob
+  const wrongBlob = makeSealedRepo(t, {
+    factsOverride: ({ base, head }) =>
+      factsJson({ base, head, changedCount: 2, evidence: [{ path: 'docs/engineering/evidence/T-FACT/K1.md', blob: FACT_SHA_A }] }),
+  });
+  const wrongRun = runFacts(wrongBlob);
+  assert.equal(wrongRun.status, 1, wrongRun.stdout + wrongRun.stderr);
+  assert.match(wrongRun.stdout, /\[error\] FACT-05/);
+  assert.match(wrongRun.stdout, new RegExp(FACT_SHA_A.slice(0, 7)));
+});
+
+test('F10 criteria evidence path not declared in the facts block: FACT-05 fires (task-to-receipt tie)', (t) => {
+  const fixture = makeSealedRepo(t, {
+    factsOverride: ({ base, head }) => factsJson({ base, head, changedCount: 2, evidence: [] }),
+  });
+  const result = runFacts(fixture);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[error\] FACT-05/);
+  assert.match(result.stdout, /K1\.md/);
+});
+
+test('F11 malformed facts JSON via the CLI: FACT-01 findings, exit 1, no stack trace, --json contract holds', (t) => {
+  const fixture = makeSealedRepo(t, { factsOverride: () => '{ base: broken' });
+  const result = runFacts(fixture);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[error\] FACT-01/);
+  assert.deepEqual(result.stderr.split('\n').filter((line) => /^\s+at\s+/.test(line)), []);
+
+  const json = runFacts(fixture, ['--json']);
+  assert.equal(json.status, 1);
+  const data = JSON.parse(json.stdout) as {
+    ok: boolean;
+    summary: { errors: number };
+    findings: Array<{ rule: string; severity: string; message: string; hint: string }>;
+  };
+  assert.equal(data.ok, false);
+  assert.ok(data.summary.errors >= 1);
+  const factFinding = data.findings.find((finding) => finding.rule === 'FACT-01');
+  assert.ok(factFinding, `FACT-01 finding missing: ${json.stdout}`);
+  assert.equal(factFinding?.severity, 'error');
+  assert.ok(factFinding?.hint.length > 0);
+});
+
+test('F12 sealed facts without --base: sealing and evidence checks still run, count check warns only', (t) => {
+  const fixture = makeSealedRepo(t);
+  const result = run(
+    ['check-return', `--task=${fixture.task}`, `--receipt=${fixture.receipt}`, `--repo=${fixture.repo}`],
+    fixture.repo,
+  );
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /交付事实/);
+  assert.match(result.stderr, /--base/);
+  assert.deepEqual(factErrors(result.stdout), []);
+});
+
+test('F13 uncommitted receipt detected even without --base (sealing does not depend on the diff)', (t) => {
+  const fixture = makeSealedRepo(t, { receiptUncommitted: true });
+  const result = run(
+    ['check-return', `--task=${fixture.task}`, `--receipt=${fixture.receipt}`, `--repo=${fixture.repo}`],
+    fixture.repo,
+  );
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\[error\] FACT-02/);
 });

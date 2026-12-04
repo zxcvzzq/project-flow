@@ -8,6 +8,7 @@
 
 import { isNoDiscoveryContent } from './experience.ts';
 import { parseFrontMatter } from './frontmatter.ts';
+import { normalizePath } from './glob.ts';
 import { findSection, hasSubstantiveContent, splitSections } from './sections.ts';
 import type { Section } from './sections.ts';
 
@@ -243,4 +244,344 @@ export function extractFileLineRefs(receipt: Receipt): FileLineRef[] {
     }
   }
   return refs;
+}
+
+// ---------------------------------------------------------------------------
+// PF-EFF-05: delivery-fact schema and parser (pure; no filesystem, no git).
+//
+// A sealed receipt may declare machine-readable facts in a `## 交付事实`
+// (`## Delivery facts`) section holding exactly one fenced ```json block:
+//
+//   {
+//     "base": "<commit>", "head": "<commit>", "changedCount": <int>,
+//     "commands": [{ "command": "...", "exitCode": <0..255>,
+//                    "total": <int>, "passed": <int>, "failed": <int> }],
+//     "evidence": [{ "path": "<repo-relative>", "blob": "<hex>" }]
+//   }
+//
+// The parser never guesses: a missing, malformed or internally contradictory
+// value is reported as an explicit issue and the corresponding field stays
+// undefined/absent. Verification against real git objects happens in the
+// check-return command layer (FACT-01..FACT-05); see
+// docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md for the contract.
+// ---------------------------------------------------------------------------
+
+/** Section heading keywords; substring matched like the other receipt sections. */
+export const DELIVERY_FACTS_KEYWORDS = ['交付事实', 'Delivery facts'] as const;
+
+const COMMIT_HEX = /^[0-9a-fA-F]{7,64}$/;
+const BLOB_HEX = /^[0-9a-fA-F]{40,64}$/;
+const KNOWN_FACT_FIELDS = ['base', 'head', 'changedCount', 'commands', 'evidence'] as const;
+
+export type FactIssueKind =
+  | 'block'
+  | 'json'
+  | 'field'
+  | 'type'
+  | 'range'
+  | 'contradiction'
+  | 'unknown-field';
+
+export interface FactIssue {
+  kind: FactIssueKind;
+  detail: string;
+  /** 1-based line of the fenced JSON block (or the facts heading). */
+  line?: number;
+}
+
+export interface CommandFact {
+  command: string;
+  /** Absent only when an explicit issue names it; never guessed. */
+  exitCode?: number;
+  total?: number;
+  passed?: number;
+  failed?: number;
+}
+
+export interface EvidenceFact {
+  path: string;
+  blob?: string;
+}
+
+export interface DeliveryFacts {
+  /** Whether the receipt carries a facts section at all (false = legacy receipt). */
+  sectionFound: boolean;
+  /** Whether exactly one fenced ```json block was located inside the section. */
+  blockFound: boolean;
+  /** Line of the interpreted block; used to anchor downstream findings. */
+  blockLine?: number;
+  issues: FactIssue[];
+  base?: string;
+  head?: string;
+  changedCount?: number;
+  commands: CommandFact[];
+  evidence: EvidenceFact[];
+}
+
+function findFactsSection(receipt: Receipt): Section | undefined {
+  return receipt.sections.find((section) =>
+    DELIVERY_FACTS_KEYWORDS.some((keyword) => section.title.includes(keyword)) ||
+    /delivery\s+facts/i.test(section.title),
+  );
+}
+
+interface FencedBlock {
+  text: string;
+  /** 1-based line of the opening fence. */
+  line: number;
+}
+
+/** Collect the fenced code blocks whose info string is `json` inside the section. */
+function collectJsonBlocks(section: Section): FencedBlock[] {
+  const blocks: FencedBlock[] = [];
+  let open: { fence: string; info: string; startIndex: number; lines: string[] } | undefined;
+  for (let index = 0; index < section.lines.length; index += 1) {
+    const line = section.lines[index] ?? '';
+    const match = /^\s{0,3}(`{3,}|~{3,})([A-Za-z0-9_+-]*)\s*$/.exec(line);
+    if (open === undefined) {
+      if (match) {
+        open = {
+          fence: (match[1] ?? '').slice(0, 3),
+          info: (match[2] ?? '').toLowerCase(),
+          startIndex: index,
+          lines: [],
+        };
+      }
+      continue;
+    }
+    const closing = /^\s{0,3}(`{3,}|~{3,})\s*$/.exec(line);
+    if (closing !== null && (closing[1] ?? '').slice(0, 3) === open.fence) {
+      if (open.info === 'json') {
+        blocks.push({ text: open.lines.join('\n'), line: section.startLine + open.startIndex + 1 });
+      }
+      open = undefined;
+    } else {
+      open.lines.push(line);
+    }
+  }
+  return blocks;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function parseCommitField(root: Record<string, unknown>, field: string, issues: FactIssue[], line: number | undefined): string | undefined {
+  const value = root[field];
+  if (value === undefined) {
+    issues.push({ kind: 'field', detail: `${field} is missing (a commit hash the facts were measured against)`, line });
+    return undefined;
+  }
+  if (typeof value !== 'string' || value.trim() === '') {
+    issues.push({ kind: 'type', detail: `${field} must be a commit hash string`, line });
+    return undefined;
+  }
+  const trimmed = value.trim();
+  if (!COMMIT_HEX.test(trimmed)) {
+    issues.push({ kind: 'field', detail: `${field} "${trimmed}" is not a hex commit hash (7-64 characters)`, line });
+    return undefined;
+  }
+  return trimmed.toLowerCase();
+}
+
+function parseNonNegativeInt(value: unknown, label: string, issues: FactIssue[], line: number | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
+    issues.push({ kind: 'type', detail: `${label} must be an integer`, line });
+    return undefined;
+  }
+  if ((value as number) < 0) {
+    issues.push({ kind: 'range', detail: `${label} must be >= 0`, line });
+    return undefined;
+  }
+  return value as number;
+}
+
+function parseCommands(value: unknown, issues: FactIssue[], line: number | undefined): CommandFact[] {
+  if (value === undefined) {
+    issues.push({ kind: 'field', detail: 'commands is missing (captured commands with exit codes)', line });
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    issues.push({ kind: 'type', detail: 'commands must be an array of command facts', line });
+    return [];
+  }
+  if (value.length === 0) {
+    issues.push({ kind: 'field', detail: 'commands is empty; at least one captured command must be declared', line });
+    return [];
+  }
+
+  const commands: CommandFact[] = [];
+  value.forEach((entry, index) => {
+    if (!isPlainObject(entry)) {
+      issues.push({ kind: 'type', detail: `commands[${index}] must be an object`, line });
+      return;
+    }
+    const rawCommand = entry.command;
+    if (typeof rawCommand !== 'string' || rawCommand.trim() === '') {
+      issues.push({ kind: 'field', detail: `commands[${index}].command is missing or not a string`, line });
+      return;
+    }
+    const command: CommandFact = { command: rawCommand.trim() };
+
+    const rawExit = entry.exitCode;
+    if (rawExit === undefined) {
+      issues.push({ kind: 'field', detail: `commands[${index}].exitCode is missing for "${command.command}"`, line });
+    } else if (typeof rawExit !== 'number' || !Number.isInteger(rawExit)) {
+      issues.push({ kind: 'type', detail: `commands[${index}].exitCode must be an integer for "${command.command}"`, line });
+    } else if (rawExit < 0 || rawExit > 255) {
+      issues.push({ kind: 'range', detail: `commands[${index}].exitCode ${rawExit} is outside 0..255 for "${command.command}"`, line });
+    } else {
+      command.exitCode = rawExit;
+    }
+
+    command.total = parseNonNegativeInt(entry.total, `commands[${index}].total`, issues, line);
+    command.passed = parseNonNegativeInt(entry.passed, `commands[${index}].passed`, issues, line);
+    command.failed = parseNonNegativeInt(entry.failed, `commands[${index}].failed`, issues, line);
+
+    const label = `commands[${index}] ("${command.command}")`;
+    if (command.passed !== undefined && command.total !== undefined && command.passed > command.total) {
+      issues.push({ kind: 'contradiction', detail: `${label}: passed ${command.passed} exceeds total ${command.total}`, line });
+    }
+    if (command.failed !== undefined && command.total !== undefined && command.failed > command.total) {
+      issues.push({ kind: 'contradiction', detail: `${label}: failed ${command.failed} exceeds total ${command.total}`, line });
+    }
+    if (command.passed !== undefined && command.failed !== undefined && command.total !== undefined && command.passed + command.failed > command.total) {
+      issues.push({
+        kind: 'contradiction',
+        detail: `${label}: passed ${command.passed} + failed ${command.failed} exceeds total ${command.total}`,
+        line,
+      });
+    }
+    commands.push(command);
+  });
+  return commands;
+}
+
+function parseEvidence(value: unknown, issues: FactIssue[], line: number | undefined): EvidenceFact[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) {
+    issues.push({ kind: 'type', detail: 'evidence must be an array of {path, blob?} entries', line });
+    return [];
+  }
+
+  const accepted: EvidenceFact[] = [];
+  const dropped = new Set<number>();
+  value.forEach((entry, index) => {
+    if (!isPlainObject(entry)) {
+      issues.push({ kind: 'type', detail: `evidence[${index}] must be an object`, line });
+      return;
+    }
+    const rawPath = entry.path;
+    if (typeof rawPath !== 'string' || rawPath.trim() === '') {
+      issues.push({ kind: 'field', detail: `evidence[${index}].path is missing or not a string`, line });
+      return;
+    }
+    const normalized = normalizePath(rawPath.trim());
+    if (normalized === '' || normalized.startsWith('/') || normalized === '..' || normalized.startsWith('../')) {
+      issues.push({ kind: 'field', detail: `evidence[${index}].path "${rawPath.trim()}" is absolute or escapes the repository`, line });
+      return;
+    }
+    let blob: string | undefined;
+    if (entry.blob !== undefined) {
+      if (typeof entry.blob !== 'string' || !BLOB_HEX.test(entry.blob.trim())) {
+        issues.push({ kind: 'type', detail: `evidence[${index}].blob must be a 40-64 hex blob hash`, line });
+      } else {
+        blob = entry.blob.trim().toLowerCase();
+      }
+    }
+    accepted.push(blob === undefined ? { path: normalized } : { path: normalized, blob });
+  });
+
+  // Contradictory duplicate paths drop both entries: the parser does not resolve them.
+  for (let i = 0; i < accepted.length; i += 1) {
+    if (dropped.has(i)) continue;
+    for (let j = i + 1; j < accepted.length; j += 1) {
+      if (dropped.has(j)) continue;
+      const first = accepted[i] as EvidenceFact;
+      const second = accepted[j] as EvidenceFact;
+      if (first.path !== second.path) continue;
+      if (first.blob !== undefined && second.blob !== undefined && first.blob !== second.blob) {
+        issues.push({
+          kind: 'contradiction',
+          detail: `evidence path ${first.path} is declared twice with different blobs (${first.blob} vs ${second.blob})`,
+          line,
+        });
+        dropped.add(i);
+        dropped.add(j);
+      } else if (second.blob !== undefined && first.blob === undefined) {
+        accepted[i] = second;
+        dropped.add(j);
+      }
+    }
+  }
+  return accepted.filter((_entry, index) => !dropped.has(index));
+}
+
+/**
+ * Extract the delivery-fact block from a parsed receipt. Pure function: it only
+ * reports what the receipt declares. A receipt without the section is a legacy
+ * receipt (`sectionFound: false`) and the caller must verify nothing.
+ */
+export function extractDeliveryFacts(receipt: Receipt): DeliveryFacts {
+  const section = findFactsSection(receipt);
+  if (section === undefined) {
+    return { sectionFound: false, blockFound: false, issues: [], commands: [], evidence: [] };
+  }
+  const headingLine = section.startLine;
+
+  const blocks = collectJsonBlocks(section);
+  const issues: FactIssue[] = [];
+  if (blocks.length === 0) {
+    issues.push({ kind: 'block', detail: 'the 交付事实 section holds no fenced ```json block; facts cannot be parsed', line: headingLine });
+    return { sectionFound: true, blockFound: false, blockLine: headingLine, issues, commands: [], evidence: [] };
+  }
+  if (blocks.length > 1) {
+    issues.push({
+      kind: 'block',
+      detail: `the 交付事实 section holds ${blocks.length} fenced JSON blocks; only the first is interpreted, never merged`,
+      line: headingLine,
+    });
+  }
+  const block = blocks[0] as FencedBlock;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(block.text);
+  } catch {
+    issues.push({ kind: 'json', detail: 'the fenced JSON block is not valid JSON', line: block.line });
+    return { sectionFound: true, blockFound: true, blockLine: block.line, issues, commands: [], evidence: [] };
+  }
+  if (!isPlainObject(parsed)) {
+    issues.push({ kind: 'type', detail: 'the facts block must be a JSON object', line: block.line });
+    return { sectionFound: true, blockFound: true, blockLine: block.line, issues, commands: [], evidence: [] };
+  }
+
+  for (const key of Object.keys(parsed)) {
+    if (!(KNOWN_FACT_FIELDS as readonly string[]).includes(key)) {
+      issues.push({ kind: 'unknown-field', detail: `unknown field ${key} is not part of the fact schema`, line: block.line });
+    }
+  }
+
+  const base = parseCommitField(parsed, 'base', issues, block.line);
+  const head = parseCommitField(parsed, 'head', issues, block.line);
+
+  let changedCount: number | undefined;
+  if (parsed.changedCount === undefined) {
+    issues.push({ kind: 'field', detail: 'changedCount is missing (count of changed paths, excluding the receipt itself)', line: block.line });
+  } else {
+    changedCount = parseNonNegativeInt(parsed.changedCount, 'changedCount', issues, block.line);
+  }
+
+  return {
+    sectionFound: true,
+    blockFound: true,
+    blockLine: block.line,
+    issues,
+    ...(base !== undefined ? { base } : {}),
+    ...(head !== undefined ? { head } : {}),
+    ...(changedCount !== undefined ? { changedCount } : {}),
+    commands: parseCommands(parsed.commands, issues, block.line),
+    evidence: parseEvidence(parsed.evidence, issues, block.line),
+  };
 }
