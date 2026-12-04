@@ -158,9 +158,9 @@ Confirm each line is untouched; stop and report on any hit:
 - Extension minutes: 30
 - Source: package
 - Confidence: medium
-- Basis: L2 fail-closed probe audit: fake-git shim, five probe-failure classes, corrupt .git, normal git/non-git behavior, F1 consequence chain and full quality gate. CodeBuddy RO is the only read-only executor with command access while Qwen is paused.
-- Primary: codebuddy-hy4-ro
-- Fallback identities: cc-qwen38-flash-ro
+- Basis: L2 fail-closed probe audit. CodeBuddy RO was denied Bash in non-interactive mode; Copilot read-only (copilot-luna-ro) is the remaining executor with Bash/Read/Grep/Glob and CLI-level write denial.
+- Primary: copilot-luna-ro
+- Fallback identities: codebuddy-hy4-ro
 - Agent / model / effort: unknown / unknown / null
 - Calls / tokens: unknown / unknown
 - requireCommit: true
