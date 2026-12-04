@@ -94,11 +94,18 @@ export class ModelsConfigError extends Error {
  * they are compatibility patterns, not product copy. Keep them unchanged.
  */
 export const DEFAULT_QUOTA_PATTERNS = [
-  '429',
+  // Never match a bare `429`: executor stdout often contains source line
+  // numbers such as `429:` or JSON fields such as `429,`, which are not
+  // HTTP 429 responses. Require an explicit rate-limit context instead.
+  'http 429',
+  'status 429',
+  'code 429',
+  '429 too many requests',
+  ' 429 ',
   'rate limit',
-  'rate_limit',
+  'rate_limit_exceeded',
   'usage limit',
-  'usage_limit',
+  'usage_limit_reached',
   'insufficient_quota',
   'quota exceeded',
   'resource_exhausted',

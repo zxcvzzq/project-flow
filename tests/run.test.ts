@@ -864,7 +864,7 @@ test('all candidates out of quota -> exhausted, CLI exits 1', () => {
 test('maxAttempts limits tries; with more candidates only the first N run', () => {
   const dir = tempDir();
   const models = writeModels(dir, {
-    beads: [{ stderr: '429\n', code: 1 }, { stderr: '429\n', code: 1 }, { stdout: 'ok\n' }],
+    beads: [{ stderr: 'HTTP 429\n', code: 1 }, { stderr: 'HTTP 429\n', code: 1 }, { stdout: 'ok\n' }],
     maxAttempts: 2,
   });
   const result = run({ dir, modelsPath: models });

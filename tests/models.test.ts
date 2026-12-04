@@ -149,6 +149,15 @@ test('classifyFailure distinguishes quota, auth and other; quota wins', () => {
   assert.equal(classifyFailure('429 too many requests / not logged in', config.retry), 'quota');
 });
 
+test('classifyFailure ignores source line numbers and code constants in executor stdout', () => {
+  const config = parse(clone());
+  // MiMo's JSON event stream includes read-tool output with source line numbers.
+  assert.equal(classifyFailure('429:   if (tolerance === 0 && minEffect === 0) {', config.retry), 'other');
+  assert.equal(classifyFailure('const code = "RATE_LIMITED";', config.retry), 'other');
+  // A real HTTP 429 still classifies as quota.
+  assert.equal(classifyFailure('HTTP 429 Too Many Requests', config.retry), 'quota');
+});
+
 test('classifyFailure uses custom patterns instead of the defaults', () => {
   const raw = clone() as Record<string, unknown>;
   // Custom patterns may be Chinese because executors can emit Chinese errors;

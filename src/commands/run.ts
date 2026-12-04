@@ -649,8 +649,23 @@ export function runTask(options: RunOptions): RunResult {
       result.error === undefined ? '' : `\n${result.error.message}`
     }`;
 
-    let failure: RunAttempt['failure'] = exitCode === 0 ? 'none' : classifyFailure(combined, config.retry);
-    let signal = failure === 'none' ? '' : firstMatchingLine(combined, config.retry, failure);
+    // A local timeout is not a provider quota failure. MiMo's JSON event stream
+    // can contain source line numbers such as `429:`, which previously made a
+    // timed-out run look like an exhausted quota and skipped the real diagnosis.
+    const spawnError = result.error as (Error & { code?: string }) | undefined;
+    const timedOut =
+      spawnError?.code === 'ETIMEDOUT' ||
+      (result.signal === 'SIGTERM' && durationMs >= rendered.timeoutMs - 1000);
+    let failure: RunAttempt['failure'] = exitCode === 0 ? 'none' : 'other';
+    let signal = '';
+    if (exitCode !== 0) {
+      if (timedOut) {
+        signal = `executor timed out after ${rendered.timeoutMs}ms`;
+      } else {
+        failure = classifyFailure(combined, config.retry);
+        signal = firstMatchingLine(combined, config.retry, failure);
+      }
+    }
     if (exitCode === 0 && failure === 'none') {
       let receiptText: string;
       if (rendered.receiptVia === 'stdout') {
