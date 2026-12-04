@@ -1,0 +1,14 @@
+{
+  "id": "FIXTURE-EXACT-GREEN",
+  "title": "PF-EFF-03-AUD command-level fixture: exact-green",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "criteria": [
+    { "id": "C1", "statement": "fixture criterion for the audit probe", "evidence": "docs/engineering/evidence/PF-EFF-03-AUD/V1.md" }
+  ],
+  "allowed_paths": ["src/core/findings.ts"],
+  "forbidden_paths": [],
+  "experience": { "note": "audit fixture; no dispatch" },
+  "doc_impact": { "note": "fixture only" }
+}
