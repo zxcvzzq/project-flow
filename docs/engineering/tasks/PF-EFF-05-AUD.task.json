@@ -1,0 +1,131 @@
+{
+  "id": "PF-EFF-05-AUD",
+  "title": "PF-EFF-05 independent audit: receipt facts and committed-blob sealing",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-05-aud",
+    "head": "fdd8b5e"
+  },
+  "objective": "Independently audit PF-EFF-05. Verify the receipt-fact schema and parser, the committed-blob authority, the stale/uncommitted failure paths and the FACT-01..05 checks. Build your own temporary git repository scenario; do not reuse the builder fixtures as the only proof. Then run the full suite and check-return from the delivered tree.",
+  "required_reading": [
+    {
+      "path": "src/core/receipt.ts",
+      "section": "extractDeliveryFacts and verifyDeliveryFacts"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "FACT-01..05 integration"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md",
+      "section": "schema and sealing design"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-EFF-05.task.json",
+      "section": "C1-C4"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-05.md",
+      "section": "builder claims and sealed facts"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EFF-05-AUD/**",
+    "docs/engineering/tasks/交付-PF-EFF-05-AUD.md",
+    "docs/engineering/experience/GEN-PF-EFF-05-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md",
+    "docs/engineering/tasks/PF-EFF-05.task.json",
+    "docs/engineering/tasks/交付-PF-EFF-05.md",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "The fact schema and parser are total and explicit: missing fields, wrong types, contradictory counts and duplicate/unsafe paths produce issues, not guesses. The 12 claimed unit cases are real.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Committed blob is authoritative. An uncommitted receipt fails FACT-02 without running other FACT rules; a worktree blob different from HEAD is named with both hashes and the committed copy is used. Stale head/base/verified_against fails FACT-03 with the exact commit.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "F1..F13 fixtures cover counts match/mismatch, uncommitted, stale, missing evidence and duplicate/unsafe paths. The blind demo shows the old CLI passing a sealed-then-changed receipt and the new CLI failing it.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: typecheck 0; full `npm run check` at least 958/958; check-return on the delivered receipt errors=0; no change to run/dispatch/cli/rules/delivery or task packages.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-AUD/C4.md"
+    },
+    {
+      "id": "V1",
+      "statement": "Independent re-run: create your own temporary git repository with a base, a committed receipt, then a later code commit; verify old/new behavior and the exact FACT error. Do not rely on the builder fixture output alone.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05-AUD/V1.md"
+    }
+  ],
+  "non_goals": [
+    "Do not integrate FACT generation into run/dispatch (PF-EFF-06). Do not modify the parser or check-return. Do not run the formal gate."
+  ],
+  "red_lines": [
+    "Do not accept a worktree blob as authoritative when HEAD has a different blob. Do not accept a missing fact section as a silent pass. Do not edit product code to make the audit pass."
+  ],
+  "self_check": [
+    "Every claim has a command, exit code and file:line.",
+    "Name any unverified Windows/Linux/non-ASCII path behavior as residual risk."
+  ],
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 25,
+    "confidence": "medium",
+    "basis": "Receipt parser/sealing audit with an independent temp-repo scenario; no product edits. Qwen4-Max is the capable auditor.",
+    "primary": "cc-qwen4-max-ro",
+    "fallback": [
+      "cc-qwen38-flash-ro"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "note": "Audit does not change product docs; findings go into the audit receipt."
+  },
+  "experience": {
+    "note": "Receipt-sealing audit; no new lesson until accepted.",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  }
+}
