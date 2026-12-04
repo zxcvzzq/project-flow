@@ -1,0 +1,115 @@
+{
+  "id": "PF-EFF-04-FIX3-AUD",
+  "title": "PF-EFF-04-FIX3 independent audit: symlink alias into corrupt clone root",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-04-fix3-aud",
+    "head": "826ff1889de7d31844e15027c15f492cb0bf21ef"
+  },
+  "objective": "Independently verify that a symlink alias whose target is a subdirectory of a corrupt clone root now fails closed for both flow run and flow runs, starts no executor, and writes no ledger; and that healthy worktree aliases and genuine non-git aliases keep their prior behavior. Reproduce the real CLI counterexample, not a shim-only test.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-04-FIX3.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-04-FIX3/C1.md",
+      "section": "F-A1 real CLI reproduction"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-04-FIX3/C2.md",
+      "section": "healthy and non-git aliases"
+    },
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "gitProjectRoot and dual-chain walk"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EFF-04-FIX3-AUD/**",
+    "docs/engineering/tasks/交付-PF-EFF-04-FIX3-AUD.md",
+    "docs/engineering/tasks/PF-EFF-04-FIX3-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-EFF-04-FIX3-AUD.md",
+    "docs/engineering/experience/GEN-PF-EFF-04-FIX3-AUD.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/**",
+    "tests/**",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/tasks/PF-EFF-04-FIX3.task.json",
+    "docs/engineering/tasks/交付-PF-EFF-04-FIX3.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Build a real clone, corrupt its root .git, and pass --dir through a symlink to a subdirectory under that root. Before the fix this was F-A1 (runs exit 0; run started the executor and wrote both ledgers); after the fix both must exit 2 with AgentRunsInputError, no executor marker, no in-worktree ledger, no FLOW_HOME partition. Test both flow run and flow runs, and both reader APIs.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX3-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "A healthy worktree subdirectory through a symlink must keep working with the external ledger; a genuine non-git nested directory through a symlink must keep the prior legacy behavior. Error messages must name the logical alias while the corrupt ancestor is named physically.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX3-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Quality gate: independently reproduce red-before-green on the new alias case; typecheck 0; full suite at least 963 passed; product diff no wider than allowed; no push/gate; no builder receipt/evidence modified.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX3-AUD/C3.md"
+    }
+  ],
+  "non_goals": [
+    "No new product fix.",
+    "No change to the dual-chain semantics.",
+    "No acceptance of a shim-only result in place of the real CLI counterexample."
+  ],
+  "red_lines": [
+    "Do not modify src/tests to make a probe pass. Do not reuse builder outputs as your own. Do not accept a logical-path-only check without the physical alias case."
+  ],
+  "self_check": [
+    "The F-A1 shape is rebuilt from scratch.",
+    "The executor marker and both ledger paths are checked.",
+    "Healthy and non-git aliases are both exercised."
+  ],
+  "estimate": {
+    "minutes": 50,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "L2 audit with real git, real symlinks and subprocess probes; DSH audit executor can write temp/evidence but product/test paths are forbidden.",
+    "primary": "dsh-audit",
+    "fallback": [
+      "grok-47-ro"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "note": "Audit evidence only."
+  }
+}

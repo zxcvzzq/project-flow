@@ -1,0 +1,112 @@
+{
+  "id": "PF-EFF-04-FIX2",
+  "title": "PF-EFF-04-FIX2 close the corrupt-clone-root fail-open",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-04-fix2",
+    "head": "a39b2ce7987a0f2288f596458efb8e0829b7994d"
+  },
+  "objective": "Close the remaining P1 from PF-EFF-04-FIX audit: a command started from a subdirectory of a corrupt or unreadable clone root must fail closed instead of accepting the canonical not-a-repository answer as a genuine non-git directory. Preserve existing behavior for genuine non-git directories and healthy worktrees. Also close the P2 message-contract gap for delivery-bearing packages.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/evidence/PF-EFF-04-FIX-AUD/C1.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-04-FIX-AUD/C2.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-04-FIX-AUD/C3.md"
+    },
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "gitProjectRoot / probeGitCommonDir / runnerLedgerPaths"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/agent-runs.ts",
+    "tests/agent-runs.test.ts",
+    "tests/run.test.ts",
+    "docs/engineering/evidence/PF-EFF-04-FIX2/**",
+    "docs/engineering/tasks/交付-PF-EFF-04-FIX2.md",
+    "docs/engineering/experience/GEN-PF-EFF-04-FIX2.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/commands/run.ts",
+    "src/core/rules.ts",
+    "src/core/delivery.ts",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/tasks/PF-EFF-04-FIX2.task.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "From a subdirectory of a clone root whose .git exists but is corrupt or unreadable, a git probe that returns the canonical not-a-repository message must fail closed: AgentRunsInputError, exit 2, no executor start, and no in-worktree ledger write. A fake git shim must reproduce the canonical message from the subdirectory while an ancestor .git entry is visible. Genuine non-git directories and healthy worktrees keep their current behavior.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX2/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Close the P2 message-contract gap for delivery-bearing packages: flow run and flow runs expose the same structured error code, project path, and underlying git error for the corrupt-root case; no stack trace.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX2/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Quality gate: targeted tests red-before-green, typecheck 0, npm run check at least 955 passed, check-return against the setup base errors=0. No product file outside C1 scope; no push; no gate.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX2/C3.md"
+    }
+  ],
+  "non_goals": [
+    "No change to ledger layout or the genuine non-git path.",
+    "No change to the lane protocol, receipt-fact layer, or audit runner."
+  ],
+  "red_lines": [
+    "Do not weaken the fail-closed rule to make a test pass. Do not treat a visible .git entry as proof of a healthy repository. Do not modify the builder evidence from PF-EFF-04-FIX."
+  ],
+  "self_check": [
+    "The receipt shows the red command failing on the setup base and the same command passing after the fix.",
+    "State whether the corrupt root was reproduced with a real chmod/rename or only a fake git shim; do not claim the other."
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "Localized git probe classification fix plus two regressions; no new schema or API.",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "note": "No doc update required beyond evidence; the behavior is covered by code tests."
+  }
+}

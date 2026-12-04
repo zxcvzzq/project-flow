@@ -4,17 +4,28 @@
  * next candidate model.
  *
  * Quota is only inferred from a failed call: never probe proactively or guess
- * remaining quota. Every attempt is appended to
- * `docs/engineering/evidence/quota.jsonl` so a human can see why the model
- * changed.
+ * remaining quota. Every attempt is appended to the project's quota ledger so a
+ * human can see why the model changed. PF-EFF-04: for git projects that ledger
+ * lives outside the delivery worktree at
+ * `$FLOW_HOME/runner-ledger/projects/<clone>/docs/engineering/evidence/quota.jsonl`
+ * (non-git scratch dirs keep the legacy in-worktree path); a ledger write failure
+ * is reported on the result, never swallowed silently. PF-EFF-04-FIX: a git probe
+ * that cannot establish repository identity fails the command (exit 2) instead of
+ * falling back to the non-git in-worktree path.
  */
 
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { AGENT_RUN_LOG_RELATIVE, AgentRunsInputError, readAgentRunRecords } from '../core/agent-runs.ts';
-import type { AgentRunEntry } from '../core/agent-runs.ts';
+import {
+  AgentRunsInputError,
+  QUOTA_LOG_RELATIVE,
+  appendLedgerLine,
+  readAgentRunRecords,
+  runnerLedgerPaths,
+} from '../core/agent-runs.ts';
+import type { AgentRunEntry, RunnerLedgerPaths } from '../core/agent-runs.ts';
 import { HISTORY_DAYS, HISTORY_TASK_LIMIT, compareShadowSelection, modelIdentity, rankModelCandidates } from '../core/model-routing.ts';
 import type { ModelRoutingScore, RoutingIdentity, RoutingStrategy, ShadowComparison } from '../core/model-routing.ts';
 import { buildAttributionFacts } from '../core/routing-attribution.ts';
@@ -39,8 +50,7 @@ import { resolveGitSha, validateAttemptReceipt, validateEscalationTemplate, veri
 import type { DeliveryFailure } from '../core/delivery.ts';
 import { checkReturn } from './check-return.ts';
 
-export const QUOTA_LOG_RELATIVE = join('docs', 'engineering', 'evidence', 'quota.jsonl');
-export { AGENT_RUN_LOG_RELATIVE } from '../core/agent-runs.ts';
+export { AGENT_RUN_LOG_RELATIVE, QUOTA_LOG_RELATIVE } from '../core/agent-runs.ts';
 
 export class RunInputError extends Error {
   readonly hint: string;
@@ -172,6 +182,13 @@ export interface RunResult {
     warnings: string[];
     reportReference?: string;
   };
+  /**
+   * PF-EFF-04: where this run's ledger rows went (external for git projects,
+   * in-worktree only for non-git scratch dirs); absent for dry runs.
+   */
+  ledgerPaths?: { agentRuns: string; quota: string; root: string; inWorktree: boolean };
+  /** PF-EFF-04: ledger append failures; an empty list means every row was recorded. */
+  ledgerWarnings?: string[];
 }
 
 function resolveFrom(cwd: string, filePath: string): string {
@@ -209,21 +226,24 @@ export interface QuotaLogEntry {
   receiptPath: string;
 }
 
-function appendLedger(dir: string, entry: QuotaLogEntry): void {
-  const path = join(dir, QUOTA_LOG_RELATIVE);
+/**
+ * Append one quota row to the project's quota ledger (PF-EFF-04: outside the
+ * worktree for git projects, locked append). False means the row was NOT
+ * recorded; the caller must surface it (ledgerWarnings) instead of swallowing.
+ */
+function appendQuotaLedger(ledger: RunnerLedgerPaths, entry: QuotaLogEntry): boolean {
   try {
-    mkdirSync(dirname(path), { recursive: true });
-    appendFileSync(path, `${JSON.stringify(entry)}\n`, 'utf8');
+    appendLedgerLine(ledger.quota, JSON.stringify(entry), 'run:quota');
+    return true;
   } catch {
-    // A failed ledger write does not change the dispatch result; the attempt list in the output is enough.
+    return false;
   }
 }
 
-function appendAgentRun(dir: string, entry: AgentRunEntry): boolean {
-  const path = join(dir, AGENT_RUN_LOG_RELATIVE);
+/** Append one dispatch row, locked; false = not recorded and must be reported. */
+function appendAgentRunLedger(ledger: RunnerLedgerPaths, entry: AgentRunEntry): boolean {
   try {
-    mkdirSync(dirname(path), { recursive: true });
-    appendFileSync(path, `${JSON.stringify(entry)}\n`, 'utf8');
+    appendLedgerLine(ledger.agentRuns, JSON.stringify(entry), 'run:agent-log');
     return true;
   } catch {
     return false;
@@ -566,6 +586,20 @@ export function runTask(options: RunOptions): RunResult {
     }
   }
 
+  // PF-EFF-04: resolve the ledger location once, before any attempt runs. A git
+  // project with an unusable FLOW_HOME stops here (exit 2) instead of starting an
+  // executor whose rows would then be dropped; dry runs write no ledger at all.
+  let ledger: RunnerLedgerPaths | undefined;
+  const ledgerWarnings: string[] = [];
+  if (!options.dryRun) {
+    try {
+      ledger = runnerLedgerPaths(dir);
+    } catch (error) {
+      if (error instanceof AgentRunsInputError) throw new RunInputError(error.message, error.hint, error.path);
+      throw error;
+    }
+  }
+
   const runId = options.dryRun ? createRunId() : randomUUID();
   const baseEntry = {
     schemaVersion: 1 as const,
@@ -847,18 +881,29 @@ export function runTask(options: RunOptions): RunResult {
     attempts.push({ index: index + 1, model: modelId, executor, ...outcome });
 
     const entry = { ...baseEntry, at: new Date().toISOString(), model: modelId, executor, ...outcome };
-    appendLedger(dir, entry);
-    const recorded = appendAgentRun(dir, {
-      ...entry,
-      attempt: index + 1,
-      delivered,
-      ok: runOk,
-      ...(deliveryFailure !== undefined ? { deliveryFailure } : {}),
-      agent: identity.agent,
-      modelName: identity.modelName,
-      ...(identity.reasoning !== null ? { effort: identity.reasoning } : {}),
-    });
-    if (!recorded) selection?.warnings.push(`could not record attempt ${index + 1} in the agent run log.`);
+    if (ledger !== undefined) {
+      if (!appendQuotaLedger(ledger, entry)) {
+        ledgerWarnings.push(
+          `attempt ${index + 1}: could not record the quota row in ${ledger.quota}; the attempt is only in the run output.`,
+        );
+      }
+      const recorded = appendAgentRunLedger(ledger, {
+        ...entry,
+        attempt: index + 1,
+        delivered,
+        ok: runOk,
+        ...(deliveryFailure !== undefined ? { deliveryFailure } : {}),
+        agent: identity.agent,
+        modelName: identity.modelName,
+        ...(identity.reasoning !== null ? { effort: identity.reasoning } : {}),
+      });
+      if (!recorded) {
+        selection?.warnings.push(`could not record attempt ${index + 1} in the agent run log.`);
+        ledgerWarnings.push(
+          `attempt ${index + 1}: could not record the dispatch row in ${ledger.agentRuns}; the attempt is only in the run output.`,
+        );
+      }
+    }
 
     if (failure === 'none' && delivered) {
       break;
@@ -894,6 +939,10 @@ export function runTask(options: RunOptions): RunResult {
     frozenFallback,
     ...(policyMode !== 'off' && shadow !== undefined ? { policy: policyMode as 'shadow' | 'v1', shadow } : {}),
     ...(terminalCheckReturn !== undefined ? { checkReturn: terminalCheckReturn } : {}),
+    ...(ledger !== undefined
+      ? { ledgerPaths: { agentRuns: ledger.agentRuns, quota: ledger.quota, root: ledger.root, inWorktree: ledger.inWorktree } }
+      : {}),
+    ...(ledgerWarnings.length > 0 ? { ledgerWarnings } : {}),
   };
 }
 
@@ -940,7 +989,8 @@ export function renderRunReport(result: RunResult, dir: string, dryRun: boolean)
   if (result.authBlocked) {
     lines.push('Stopped on an authentication problem: fix that executor login, then dispatch again; do not work around it by switching models.');
   } else if (result.exhausted) {
-    lines.push(`All candidate models failed: see ${join(dir, QUOTA_LOG_RELATIVE)}; add candidates or wait for quota to recover.`);
+    const quotaPath = result.ledgerPaths?.quota ?? join(dir, QUOTA_LOG_RELATIVE);
+    lines.push(`All candidate models failed: see ${quotaPath}; add candidates or wait for quota to recover.`);
   } else if (!dryRun) {
     lines.push(`Receipt expected at ${result.receiptPath}; run flow check-return --receipt to self-check.`);
   }
@@ -955,6 +1005,8 @@ export function renderRunReport(result: RunResult, dir: string, dryRun: boolean)
     }
     for (const diagnostic of result.shadow.diagnostics) lines.push(`  note: ${diagnostic}`);
   }
+  // PF-EFF-04: a ledger row that could not be written must be visible, not swallowed.
+  for (const warning of result.ledgerWarnings ?? []) lines.push(`warning: ${warning}`);
   return `${lines.join('\n')}\n`;
 }
 
