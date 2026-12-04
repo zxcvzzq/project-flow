@@ -10,7 +10,7 @@
   "depends_on_steps": [],
   "repo": {
     "path": "/Applications/My_everything/dsh/project-flow-eff-04-fix-aud",
-    "head": "5067342"
+    "head": "3403171450858f1134e01d2d609c2fd78c39f0a4"
   },
   "objective": "Independently audit PF-EFF-04-FIX. Verify that a failed git probe (missing git, timeout, permission, corrupt .git, unexpected exit) fails closed with exit 2 before any executor starts and before either ledger is written, while genuine non-git scratch directories and normal git worktrees keep their previous external-ledger behavior. Re-run the audit F1 consequence chain (fake-git shim -> flow run -> check-return) and the full quality gate. Do not modify product code.",
   "required_reading": [
@@ -98,14 +98,14 @@
   "delivery": {
     "requireCommit": true,
     "checkReturn": true,
-    "base": "4a94c0f"
+    "base": "3403171450858f1134e01d2d609c2fd78c39f0a4"
   },
   "estimate": {
     "minutes": 70,
     "extensionMinutes": 30,
     "confidence": "medium",
-    "basis": "L2 audit. Qwen paused; MiMo Pro not read-only; CodeBuddy Bash denied; Copilot monthly quota exceeded. DSH read-only (dsh-deepseek-ro) has a read-only sandbox and command execution and was probed successfully on pwd/echo.",
-    "primary": "dsh-deepseek-ro",
+    "basis": "L2 audit. Read-only sandbox denied test temp dirs (EPERM mkdtemp), so this audit uses DSH workspace-write with role-level read-only and allowed_paths/check-return enforcing no product change. Qwen paused; Copilot quota exceeded; CodeBuddy Bash denied; Grok RO cannot execute headless commands.",
+    "primary": "dsh-audit",
     "fallback": [
       "grok-47-ro"
     ]

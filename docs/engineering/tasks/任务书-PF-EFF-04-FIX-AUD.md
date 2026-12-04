@@ -4,7 +4,7 @@ doc_type: task
 status: READY
 owner: unassigned
 reviewer: lead
-verified_against: 5067342
+verified_against: 3403171450858f1134e01d2d609c2fd78c39f0a4
 risk: L2
 ---
 
@@ -16,7 +16,7 @@ risk: L2
 - Reviewer: lead
 - Review level: L2
 - Repository: /Applications/My_everything/dsh/project-flow-eff-04-fix-aud
-- HEAD: 5067342
+- HEAD: 3403171450858f1134e01d2d609c2fd78c39f0a4
 - Read-only: no
 - Allowed paths: docs/engineering/evidence/PF-EFF-04-FIX-AUD/**, docs/engineering/tasks/交付-PF-EFF-04-FIX-AUD.md, docs/engineering/experience/GEN-PF-EFF-04-FIX-AUD.md
 - Forbidden paths: src/**, tests/**, docs/engineering/plans/PF-EFFICIENCY-PILOT.md, docs/engineering/tasks/PF-EFF-04-FIX.task.json, docs/engineering/tasks/交付-PF-EFF-04-FIX.md, models.json, models.example.json, .flow.json, docs/kit/**, docs/engineering/evidence/agent-runs.jsonl, docs/engineering/evidence/quota.jsonl
@@ -158,14 +158,14 @@ Confirm each line is untouched; stop and report on any hit:
 - Extension minutes: 30
 - Source: package
 - Confidence: medium
-- Basis: L2 audit. Qwen paused; MiMo Pro not read-only; CodeBuddy Bash denied; Copilot monthly quota exceeded. DSH read-only (dsh-deepseek-ro) has a read-only sandbox and command execution and was probed successfully on pwd/echo.
-- Primary: dsh-deepseek-ro
+- Basis: L2 audit. Read-only sandbox denied test temp dirs (EPERM mkdtemp), so this audit uses DSH workspace-write with role-level read-only and allowed_paths/check-return enforcing no product change. Qwen paused; Copilot quota exceeded; CodeBuddy Bash denied; Grok RO cannot execute headless commands.
+- Primary: dsh-audit
 - Fallback identities: grok-47-ro
 - Agent / model / effort: unknown / unknown / null
 - Calls / tokens: unknown / unknown
 - requireCommit: true
 - checkReturn: true
-- delivery.base: 4a94c0f
+- delivery.base: 3403171450858f1134e01d2d609c2fd78c39f0a4
 
 ## 需要决定
 
