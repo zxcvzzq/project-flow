@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-missing-fields",
+  "syntheticDryRun": true,
+  "note": "PF-EFF-08-FIX C1 negative: every pre-build field (the frozen 16) is required. This record drops checkerModel and bindingCommit; the readout must name the first missing field and fail closed (exit 2). The old readout accepted it and still counted the cap.",
+  "cap": 3,
+  "preBuildCheckRecordFields": [
+    "schemaVersion", "taskId", "packageBlobSha", "assignedBy", "claimedLane",
+    "declaredSignals", "scopeGuardMatches", "computedFloor", "verdict", "reasonCodes",
+    "effectiveLane", "checkerSession", "checkerModel", "executorModel", "decidedAt",
+    "bindingCommit"
+  ],
+  "assignments": [
+    {
+      "schemaVersion": 1,
+      "assignmentId": "ASG-01",
+      "taskId": "SYN-PILOT-01",
+      "packageBlobSha": "1111111111111111111111111111111111111111",
+      "assignedBy": "lead",
+      "claimedLane": "L1",
+      "declaredSignals": ["single-module-behaviour"],
+      "scopeGuardMatches": [],
+      "computedFloor": "L1",
+      "verdict": "confirm",
+      "reasonCodes": [],
+      "effectiveLane": "L1",
+      "checkerSession": "sess-lanecheck-01",
+      "executorModel": "model-builder-y",
+      "decidedAt": "2026-12-05T09:00:00.000Z",
+      "eligible": true,
+      "lightCapHit": true,
+      "syntheticDryRun": true
+    }
+  ]
+}

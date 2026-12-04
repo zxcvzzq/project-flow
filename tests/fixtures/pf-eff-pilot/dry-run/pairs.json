@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-dry-run-pairs",
+  "syntheticDryRun": true,
+  "realPilotPairsObserved": 0,
+  "warning": "SYNTHETIC DRY-RUN ONLY. These pairs are hand-built fixtures. They are not real pilot pairs and are not evidence of pilot efficacy.",
+  "note": "PF-EFF-08-FIX C2: each sealed leg carries its own {deliverySha, receiptBlobSha} seal facts, equal to the pair-level binding, so the cross-seal S5 check is machine-checkable. PF-EFF-08-FIX C3: PAIR-01 shadow confirms SYN-D3, a NON-material P3 missed by light — S1 must stay clear of it.",
+  "pairs": [
+    {
+      "schemaVersion": 1,
+      "pairId": "PAIR-01",
+      "taskId": "SYN-PILOT-01",
+      "assignmentId": "ASG-01",
+      "deliverySha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "receiptBlobSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "light": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T10:00:00.000Z",
+        "deliverySha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receiptBlobSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "model": "model-light-a",
+        "sessionId": "sess-light-01",
+        "verdict": "ACCEPTED",
+        "defects": [],
+        "falsifiers": ["F1-null-input", "F2-boundary-zero"],
+        "affectedTests": ["tests/fixtures/pf-eff-pilot/readout.mjs"],
+        "runId": "run-light-01",
+        "attempt": 1,
+        "durationMs": 120000,
+        "exitCode": 0,
+        "failure": "none"
+      },
+      "shadow": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T11:00:00.000Z",
+        "deliverySha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receiptBlobSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "model": "model-shadow-b",
+        "sessionId": "sess-shadow-01",
+        "verdict": "ACCEPTED",
+        "defects": [
+          {
+            "id": "SYN-D3",
+            "severity": "P3",
+            "title": "stale comment wording in fixture helper (non-material)",
+            "material": false
+          }
+        ],
+        "runId": "run-shadow-01",
+        "attempt": 1,
+        "durationMs": 180000,
+        "exitCode": 0,
+        "failure": "none",
+        "blindingIntact": true
+      },
+      "timing": {
+        "queuedAt": "2026-12-05T09:55:00.000Z",
+        "startedAt": "2026-12-05T10:00:00.000Z",
+        "deliveredAt": "2026-12-05T10:02:00.000Z",
+        "queueWaitMs": 300000,
+        "deliveryMs": 120000
+      },
+      "syntheticDryRun": true
+    },
+    {
+      "schemaVersion": 1,
+      "pairId": "PAIR-02",
+      "taskId": "SYN-PILOT-02",
+      "assignmentId": "ASG-02",
+      "deliverySha": "cccccccccccccccccccccccccccccccccccccccc",
+      "receiptBlobSha": "dddddddddddddddddddddddddddddddddddddddd",
+      "light": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T12:00:00.000Z",
+        "deliverySha": "cccccccccccccccccccccccccccccccccccccccc",
+        "receiptBlobSha": "dddddddddddddddddddddddddddddddddddddddd",
+        "model": "model-light-c",
+        "sessionId": "sess-light-02",
+        "verdict": "ACCEPTED",
+        "defects": [],
+        "falsifiers": ["F1-output-shape"],
+        "affectedTests": ["tests/fixtures/pf-eff-pilot/readout.mjs"],
+        "runId": "run-light-02",
+        "attempt": 1,
+        "durationMs": 90000,
+        "exitCode": 0,
+        "failure": "none"
+      },
+      "shadow": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T13:00:00.000Z",
+        "deliverySha": "cccccccccccccccccccccccccccccccccccccccc",
+        "receiptBlobSha": "dddddddddddddddddddddddddddddddddddddddd",
+        "model": "model-shadow-d",
+        "sessionId": "sess-shadow-02",
+        "verdict": "CHANGES_REQUESTED",
+        "defects": [
+          {
+            "id": "SYN-D1",
+            "severity": "P1",
+            "title": "receipt contradicts verification evidence (material)",
+            "material": true
+          }
+        ],
+        "runId": "run-shadow-02",
+        "attempt": 1,
+        "durationMs": 240000,
+        "exitCode": 0,
+        "failure": "none",
+        "blindingIntact": true
+      },
+      "timing": {
+        "queuedAt": "2026-12-05T11:50:00.000Z",
+        "startedAt": "2026-12-05T12:00:00.000Z",
+        "deliveredAt": "2026-12-05T12:01:30.000Z",
+        "queueWaitMs": 600000,
+        "deliveryMs": 90000
+      },
+      "syntheticDryRun": true
+    },
+    {
+      "schemaVersion": 1,
+      "pairId": "PAIR-03",
+      "taskId": "SYN-PILOT-03B",
+      "assignmentId": "ASG-04",
+      "deliverySha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "receiptBlobSha": "ffffffffffffffffffffffffffffffffffffffff",
+      "light": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T14:00:00.000Z",
+        "deliverySha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "receiptBlobSha": "ffffffffffffffffffffffffffffffffffffffff",
+        "model": "model-light-e",
+        "sessionId": "sess-light-03",
+        "verdict": "CHANGES_REQUESTED",
+        "defects": [
+          {
+            "id": "SYN-D2",
+            "severity": "P2",
+            "title": "named falsifier red-before-green missing for criterion C1",
+            "material": true
+          }
+        ],
+        "falsifiers": ["F1-red-before-green"],
+        "affectedTests": ["tests/fixtures/pf-eff-pilot/readout.mjs"],
+        "runId": "run-light-03",
+        "attempt": 1,
+        "durationMs": 150000,
+        "exitCode": 0,
+        "failure": "none"
+      },
+      "shadow": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T15:00:00.000Z",
+        "deliverySha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "receiptBlobSha": "ffffffffffffffffffffffffffffffffffffffff",
+        "model": "model-shadow-f",
+        "sessionId": "sess-shadow-03",
+        "verdict": "CHANGES_REQUESTED",
+        "defects": [
+          {
+            "id": "SYN-D2",
+            "severity": "P2",
+            "title": "named falsifier red-before-green missing for criterion C1",
+            "material": true
+          }
+        ],
+        "runId": "run-shadow-03",
+        "attempt": 2,
+        "durationMs": 200000,
+        "exitCode": 0,
+        "failure": "none",
+        "blindingIntact": true
+      },
+      "timing": {
+        "queuedAt": "2026-12-05T13:45:00.000Z",
+        "startedAt": "2026-12-05T14:00:00.000Z",
+        "deliveredAt": "2026-12-05T14:02:30.000Z",
+        "queueWaitMs": 900000,
+        "deliveryMs": 150000
+      },
+      "syntheticDryRun": true
+    }
+  ]
+}

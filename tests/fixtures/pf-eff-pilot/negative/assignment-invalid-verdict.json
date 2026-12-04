@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-invalid-verdict",
+  "syntheticDryRun": true,
+  "note": "PF-EFF-08-FIX C1 negative: pre-build verdicts are exactly confirm|veto. A made-up verdict ('approve') must fail closed (exit 2), not be silently skipped. The old readout accepted it.",
+  "cap": 3,
+  "preBuildCheckRecordFields": [
+    "schemaVersion", "taskId", "packageBlobSha", "assignedBy", "claimedLane",
+    "declaredSignals", "scopeGuardMatches", "computedFloor", "verdict", "reasonCodes",
+    "effectiveLane", "checkerSession", "checkerModel", "executorModel", "decidedAt",
+    "bindingCommit"
+  ],
+  "assignments": [
+    {
+      "schemaVersion": 1,
+      "assignmentId": "ASG-01",
+      "taskId": "SYN-PILOT-01",
+      "packageBlobSha": "1111111111111111111111111111111111111111",
+      "assignedBy": "lead",
+      "claimedLane": "L1",
+      "declaredSignals": ["single-module-behaviour"],
+      "scopeGuardMatches": [],
+      "computedFloor": "L1",
+      "verdict": "approve",
+      "reasonCodes": [],
+      "effectiveLane": "L1",
+      "checkerSession": "sess-lanecheck-01",
+      "checkerModel": "model-lanecheck-x",
+      "executorModel": "model-builder-y",
+      "decidedAt": "2026-12-05T09:00:00.000Z",
+      "bindingCommit": "2222222222222222222222222222222222222222",
+      "eligible": true,
+      "lightCapHit": true,
+      "syntheticDryRun": true
+    }
+  ]
+}

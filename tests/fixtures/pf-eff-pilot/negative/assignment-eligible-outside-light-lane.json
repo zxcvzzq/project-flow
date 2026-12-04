@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-eligible-outside-light-lane",
+  "syntheticDryRun": true,
+  "cap": 3,
+  "note": "PF-EFF-08-FIX C1 negative: eligible=true is a claim about the light pilot, so it contradicts effectiveLane=L2 (L2/L3 are excluded from the light pilot). The record must fail closed (exit 2), not be silently uncounted. The old readout neither counted nor rejected it.",
+  "preBuildCheckRecordFields": [
+    "schemaVersion", "taskId", "packageBlobSha", "assignedBy", "claimedLane",
+    "declaredSignals", "scopeGuardMatches", "computedFloor", "verdict", "reasonCodes",
+    "effectiveLane", "checkerSession", "checkerModel", "executorModel", "decidedAt",
+    "bindingCommit"
+  ],
+  "assignments": [
+    {
+      "schemaVersion": 1,
+      "assignmentId": "ASG-01",
+      "taskId": "SYN-PILOT-01",
+      "packageBlobSha": "1111111111111111111111111111111111111111",
+      "assignedBy": "lead",
+      "claimedLane": "L1",
+      "declaredSignals": ["single-module-behaviour"],
+      "scopeGuardMatches": [],
+      "computedFloor": "L2",
+      "verdict": "confirm",
+      "reasonCodes": [],
+      "effectiveLane": "L2",
+      "checkerSession": "sess-lanecheck-01",
+      "checkerModel": "model-lanecheck-x",
+      "executorModel": "model-builder-y",
+      "decidedAt": "2026-12-05T09:00:00.000Z",
+      "bindingCommit": "2222222222222222222222222222222222222222",
+      "eligible": true,
+      "lightCapHit": false,
+      "syntheticDryRun": true
+    }
+  ]
+}

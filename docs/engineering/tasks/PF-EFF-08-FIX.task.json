@@ -1,0 +1,127 @@
+{
+  "id": "PF-EFF-08-FIX",
+  "title": "PF-EFF-08 FIX: close assignment fail-open and readout gaps",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-08-fix",
+    "head": "a93a0a7b41fdb6620fdb1d5dbebc797de8860689"
+  },
+  "objective": "Close the PF-EFF-08 audit P1 fail-open in assignment validation and the remaining readout gaps: malformed assignment records and a fourth eligible L0/L1 record must fail closed; seal facts must be machine-checkable across both legs; S1 must count only material defects; shadow-only pairs must be rejected; builder/checker model independence must be checked; counts and light allowlist must be corrected. No product code.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-08-AUD.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-08-AUD/C1.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-PILOT-READOUT.md"
+    },
+    {
+      "path": "tests/fixtures/pf-eff-pilot/readout.mjs"
+    }
+  ],
+  "allowed_paths": [
+    "tests/fixtures/pf-eff-pilot/**",
+    "docs/engineering/plans/PF-EFF-PILOT-READOUT.md",
+    "docs/engineering/evidence/PF-EFF-08-FIX/**",
+    "docs/engineering/tasks/交付-PF-EFF-08-FIX.md",
+    "docs/engineering/experience/GEN-PF-EFF-08-FIX.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/**",
+    "tests/*.test.ts",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/tasks/PF-EFF-08-FIX.task.json",
+    "docs/engineering/tasks/交付-PF-EFF-08.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Assignment validation fails closed. Reject a record with assignedBy != lead, verdict not in {confirm,veto}, missing pre-build fields, invalid effectiveLane, or eligible=true with a lane outside L0/L1. Count the cap by eligible records whose effectiveLane is L0 or L1, not by a lightCapHit flag. Add negative fixtures under tests/fixtures/pf-eff-pilot/negative/ for the auditor-assigned case, invalid verdict, missing fields, and a fourth eligible L0/L1 record; each exits 2 with a single-line JSON error.",
+      "evidence": "docs/engineering/evidence/PF-EFF-08-FIX/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Seal facts are machine-checkable. Either put deliverySha and receiptBlobSha on each leg and require both legs equal, or declare a pair-level single binding and remove the empty cross-seal S5 branch. A mismatched or missing seal fact must trigger S5, not pass silently. Add a mismatch negative case.",
+      "evidence": "docs/engineering/evidence/PF-EFF-08-FIX/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "S1 counts only material defects. A non-material P3 missed by light must not trigger S1; add a negative regression. A pair with shadow sealed but light unsealed must fail closed, not be silently dropped. Check builder and checker models via assignmentId and require them distinct from each other and from light/shadow; a collision triggers S5.",
+      "evidence": "docs/engineering/evidence/PF-EFF-08-FIX/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Correct the factual record: pre-build record has 16 fields, not 17; assignment fixture has three light-cap records plus one veto example. Decide the light allowlist explicitly: this task records the lead decision that light may see falsifier, affected tests, receipt text and diff paths; update the protocol and receipt wording so the allowlist is not understated.",
+      "evidence": "docs/engineering/evidence/PF-EFF-08-FIX/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "Quality gate: typecheck 0; npm run check at least 1032 passed; docs:check 0; repeated readout runs byte-identical; realPilotPairsObserved remains 0; no product code, no push, no gate; check-return against the setup base errors=0.",
+      "evidence": "docs/engineering/evidence/PF-EFF-08-FIX/C5.md"
+    }
+  ],
+  "non_goals": [
+    "No real pilot pair.",
+    "No change to the lane protocol or audit runner.",
+    "No claim of pilot efficacy."
+  ],
+  "red_lines": [
+    "Do not weaken a negative case until it passes.",
+    "Do not count synthetic pairs as real.",
+    "Do not leave a fail-open path for a malformed assignment record."
+  ],
+  "self_check": [
+    "Each P1 from the audit has a red-before-green probe.",
+    "The cap count is by effectiveLane, not by a caller-supplied flag.",
+    "The receipt states the light allowlist exactly as implemented."
+  ],
+  "estimate": {
+    "minutes": 75,
+    "extensionMinutes": 30,
+    "confidence": "medium",
+    "basis": "Docs/fixture/readout script fix with negative cases; no product code. qwen3.8-flash is sufficient; audit will be independent.",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-EFF-PILOT-READOUT.md"
+    ],
+    "note": "Update the light allowlist and counts to match the implementation."
+  }
+}

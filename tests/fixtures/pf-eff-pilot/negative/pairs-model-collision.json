@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-pairs-model-collision",
+  "syntheticDryRun": true,
+  "note": "PF-EFF-08-FIX C3 mismatch case: light leg uses the same model as the builder (executorModel in assignment-model-collision.json, resolved via assignmentId). Builder/checker/light/shadow must be pairwise distinct; the collision is an S5 protocol fact — exit 0 with S5.hit=true, never a silent pass. Pair-level seal facts are consistent so only the model check fires.",
+  "pairs": [
+    {
+      "schemaVersion": 1,
+      "pairId": "PAIR-MC-01",
+      "taskId": "SYN-MC-01",
+      "assignmentId": "ASG-MC-01",
+      "deliverySha": "5656565656565656565656565656565656565656",
+      "receiptBlobSha": "7878787878787878787878787878787878787878",
+      "light": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T18:00:00.000Z",
+        "deliverySha": "5656565656565656565656565656565656565656",
+        "receiptBlobSha": "7878787878787878787878787878787878787878",
+        "model": "model-builder-m",
+        "sessionId": "sess-light-06",
+        "verdict": "ACCEPTED",
+        "defects": [],
+        "runId": "run-light-06",
+        "attempt": 1,
+        "failure": "none"
+      },
+      "shadow": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T19:00:00.000Z",
+        "deliverySha": "5656565656565656565656565656565656565656",
+        "receiptBlobSha": "7878787878787878787878787878787878787878",
+        "model": "model-shadow-o",
+        "sessionId": "sess-shadow-07",
+        "verdict": "ACCEPTED",
+        "defects": [],
+        "runId": "run-shadow-07",
+        "attempt": 1,
+        "failure": "none",
+        "blindingIntact": true
+      },
+      "syntheticDryRun": true
+    }
+  ]
+}
