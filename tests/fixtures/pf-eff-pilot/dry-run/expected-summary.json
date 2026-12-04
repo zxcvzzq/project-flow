@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-dry-run-expected-summary",
+  "syntheticDryRun": true,
+  "note": "Golden summary for the synthetic dry-run only. Never a real pilot baseline.",
+  "summary": {
+    "counts": {
+      "eligible": 3,
+      "attempted": 3,
+      "completed": 3,
+      "lightOnlyInvalid": 0
+    },
+    "firstPassLightAcceptance": {
+      "numerator": 2,
+      "denominator": 3,
+      "rate": 0.6667
+    },
+    "shadowConfirmedDefectsBySeverity": {
+      "P0": 0,
+      "P1": 1,
+      "P2": 1,
+      "P3": 0,
+      "unknown": 0
+    },
+    "falsePositives": {
+      "count": 0,
+      "pairIds": []
+    },
+    "disagreements": {
+      "count": 1,
+      "pairIds": [
+        "PAIR-02"
+      ]
+    },
+    "mechanicalFailure": {
+      "source": "agent-runs",
+      "numerator": 1,
+      "denominator": 7,
+      "share": 0.1429
+    },
+    "timing": {
+      "queueWaitMs": {
+        "samples": 3,
+        "min": 300000,
+        "median": 600000,
+        "max": 900000
+      },
+      "deliveryMs": {
+        "samples": 3,
+        "min": 90000,
+        "median": 120000,
+        "max": 150000
+      }
+    }
+  }
+}

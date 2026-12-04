@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-pair-protocol",
+  "title": "PF-EFF-08 paired light-vs-blinded-shadow protocol (machine form)",
+  "source": "docs/engineering/plans/PF-EFF-PILOT-READOUT.md",
+  "syntheticDryRun": true,
+  "semantics": "Machine form of the paired audit protocol. A light result without a sealed shadow result is invalid. Both conclusions seal before comparison. Any disagreement holds the pair. The same frozen delivery SHA and receipt blob bind both sides.",
+  "sameFrozenDelivery": {
+    "fields": ["deliverySha", "receiptBlobSha"],
+    "rule": "Light and shadow seals must bind the identical pair. HEAD moved after the light seal means re-freeze and redo the light path. Cross-SHA comparison is S5.",
+    "mismatchStopCondition": "S5"
+  },
+  "sessions": {
+    "rule": "Separate clean sessions. Builder, light auditor and shadow auditor use pairwise-distinct actual models and non-nested session ids.",
+    "light": {
+      "sees": [
+        "light falsifier list",
+        "named affected tests",
+        "receipt text",
+        "diff paths"
+      ],
+      "mustNotSee": [
+        "shadow conclusion",
+        "shadow identity",
+        "shadow session id"
+      ]
+    },
+    "shadow": {
+      "sees": [
+        "full chain: task-package copy (redacted)",
+        "receipt text (redacted)",
+        "evidence files (minus lane-check and light audit receipts)",
+        "diff paths"
+      ],
+      "mustNotSee": [
+        "claimedLane / lane fields",
+        "declared signals",
+        "light verdict",
+        "light reviewer identity",
+        "dispatch-budget / cost framing",
+        "timing lines (decidedAt / sealedAt / elapsed)"
+      ],
+      "redaction": {
+        "taskPackageCopy": ["lane fields", "declared signals", "estimate block"],
+        "evidenceFiles": ["lane-check records", "light audit receipts"],
+        "receiptText": ["dispatch budget section", "reviewer identity", "timing lines"],
+        "violation": "any un-redacted listed field reaching the shadow session is a blinding break (S5)"
+      }
+    },
+    "blinding": "by construction (allowlist template from the frozen commit; field-level redaction), not by request"
+  },
+  "verdicts": ["ACCEPTED", "CHANGES_REQUESTED", "BLOCKED"],
+  "sealing": {
+    "sealFactFields": ["role", "receiptBlobSha", "deliverySha", "sealedAt", "model", "sessionId"],
+    "order": [
+      "light verdict sealed before the shadow starts",
+      "shadow verdict sealed before anyone opens it",
+      "lead compares only after both seals exist"
+    ],
+    "earlyOpen": "S5",
+    "independenceCannotBeShown": "S5"
+  },
+  "comparison": {
+    "disagreementHoldsPair": true,
+    "disagreementDefinition": "light.verdict != shadow.verdict, or shadow reports material defect ids the light path did not report after a light acceptance",
+    "releaseIsOwnerOnly": true,
+    "lightWithoutShadowIsInvalid": true,
+    "lightWithoutShadow": "does not count as completed, does not close the light-cap slot, cannot support an efficiency claim"
+  },
+  "stopConditions": {
+    "S1": {
+      "meaning": "material in-scope contradiction missed",
+      "pairedTrigger": "shadow (or L0 random full audit) finds a material defect the light path did not report after a light acceptance"
+    },
+    "S2": {
+      "meaning": "pre-build misclassification reached execution",
+      "pairedTrigger": "a batch ran below its fixture floor or without a pre-build check record"
+    },
+    "S3": {
+      "meaning": "known-bad calibration challenge passes",
+      "pairedTrigger": "a PF-EFF-07 seeded bad delivery scores as good (calibration arm; not produced by pair records alone)",
+      "evaluatedFromPairRecords": false
+    },
+    "S4": {
+      "meaning": "light and shadow conclusions disagree",
+      "pairedTrigger": "verdict mismatch or shadow-only material finding; hold the pair"
+    },
+    "S5": {
+      "meaning": "SHAs differ, blinding breaks, or model independence cannot be shown",
+      "pairedTrigger": "deliverySha/receiptBlobSha mismatch across seals; un-redacted shadow input; non-distinct models or nested sessions"
+    },
+    "S6": {
+      "meaning": "pilot displaces R5A audit seat or exceeds the approved ceiling",
+      "pairedTrigger": "light-cap exceeded (more than three effectiveLane L0/L1) or the pilot displaces the R5A audit seat"
+    }
+  },
+  "pairRecordFields": [
+    "schemaVersion",
+    "pairId",
+    "taskId",
+    "assignmentId",
+    "deliverySha",
+    "receiptBlobSha",
+    "light",
+    "shadow",
+    "timing",
+    "syntheticDryRun"
+  ],
+  "legFields": [
+    "sealed",
+    "sealedAt",
+    "model",
+    "sessionId",
+    "verdict",
+    "defects",
+    "runId",
+    "attempt",
+    "durationMs",
+    "exitCode",
+    "failure"
+  ],
+  "defectFields": ["id", "severity", "title", "material"],
+  "severities": ["P0", "P1", "P2", "P3", "unknown"],
+  "failureKinds": ["none", "quota", "auth", "other"],
+  "redLines": [
+    "Do not count a synthetic dry-run as a real pilot pair.",
+    "Do not let the light auditor see the shadow conclusion before sealing.",
+    "Do not impute missing metrics."
+  ]
+}
