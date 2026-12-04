@@ -9,7 +9,7 @@
   "preparation_status": "prepared",
   "repo": {
     "path": "/Applications/My_everything/dsh/project-flow-eff-05-fix-aud",
-    "head": "a23fac578ac1c718fc68e9b4bd772a466f43eede"
+    "head": "a7b16268a6dfd635188a5b298ee66605debb0c12"
   },
   "objective": "Independently verify PF-EFF-05-FIX. Reproduce the section-removal bypass from the audit finding: a working-tree receipt with the delivery-facts section deleted must fail with a precise FACT-02 error that names both the committed and working blobs, even when the committed receipt seals facts. Verify the F9(b) worktree-only evidence coverage and duplicate-evidence deduplication. Re-run the quality gate and confirm no product behavior outside the allowed change.",
   "required_reading": [
@@ -40,7 +40,9 @@
   "allowed_paths": [
     "docs/engineering/evidence/PF-EFF-05-FIX-AUD/**",
     "docs/engineering/tasks/交付-PF-EFF-05-FIX-AUD.md",
-    "docs/engineering/experience/GEN-PF-EFF-05-FIX-AUD.md"
+    "docs/engineering/experience/GEN-PF-EFF-05-FIX-AUD.md",
+    "docs/engineering/tasks/PF-EFF-05-FIX-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-EFF-05-FIX-AUD.md"
   ],
   "forbidden_paths": [
     ".env",
@@ -98,7 +100,7 @@
   "delivery": {
     "requireCommit": true,
     "checkReturn": true,
-    "base": "a23fac578ac1c718fc68e9b4bd772a466f43eede"
+    "base": "a7b16268a6dfd635188a5b298ee66605debb0c12"
   },
   "estimate": {
     "minutes": 70,
