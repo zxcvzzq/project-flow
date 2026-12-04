@@ -19,7 +19,7 @@ risk: L2
 - HEAD: 8b129c6
 - Read-only: yes
 - Allowed paths: docs/engineering/evidence/PF-EFF-05-FIX-AUD/**, docs/engineering/tasks/交付-PF-EFF-05-FIX-AUD.md, docs/engineering/experience/GEN-PF-EFF-05-FIX-AUD.md
-- Forbidden paths: .env, .env.*, .local/**, backups/**, docs/kit/**, KIE_Overall_Plan_V1.1/**, src/**, tests/**, docs/engineering/plans/**, models*.json, .flow.json
+- Forbidden paths: .env, .env.*, .local/**, backups/**, docs/kit/**, KIE_Overall_Plan_V1.1/**, src/**, tests/**, docs/engineering/plans/**, .flow.json, models.json, models.example.json
 - Risk: L2
 
 ### Required reading
@@ -163,13 +163,13 @@ Confirm each line is untouched; stop and report on any hit:
 
 ## 派单预算
 
-- Effective minutes: 60
-- Extension minutes: 25
+- Effective minutes: 70
+- Extension minutes: 30
 - Source: package
 - Confidence: medium
-- Basis: Owner 2026-12-04: qwen audits paused. MiMo Pro is not read-only and the runner rejected it for the auditor role (Assignment "mimo-pro" is not read-only for role "auditor"). Formal audit therefore uses codebuddy-hy4-ro, which has Bash/Read/Grep/Glob and is read-only. Record the MiMo rejection as agent-performance evidence.
-- Primary: codebuddy-hy4-ro
-- Fallback identities: grok-47-ro
+- Basis: L2 audit of committed-receipt facts. Qwen is paused; MiMo Pro is not read-only; CodeBuddy RO was denied Bash by the non-interactive harness. Copilot read-only (copilot-luna-ro) is the remaining executor with Bash/Read/Grep/Glob and CLI-level write denial. The previous CodeBuddy attempt produced only a BLOCKED receipt and is not evidence.
+- Primary: copilot-luna-ro
+- Fallback identities: codebuddy-hy4-ro
 - Agent / model / effort: unknown / unknown / null
 - Calls / tokens: unknown / unknown
 - requireCommit: true

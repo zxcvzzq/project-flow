@@ -52,8 +52,9 @@
     "src/**",
     "tests/**",
     "docs/engineering/plans/**",
-    "models*.json",
-    ".flow.json"
+    ".flow.json",
+    "models.json",
+    "models.example.json"
   ],
   "criteria": [
     {
@@ -100,13 +101,13 @@
     "base": "HEAD"
   },
   "estimate": {
-    "minutes": 60,
-    "extensionMinutes": 25,
+    "minutes": 70,
+    "extensionMinutes": 30,
     "confidence": "medium",
-    "basis": "Owner 2026-12-04: qwen audits paused. MiMo Pro is not read-only and the runner rejected it for the auditor role (Assignment \"mimo-pro\" is not read-only for role \"auditor\"). Formal audit therefore uses codebuddy-hy4-ro, which has Bash/Read/Grep/Glob and is read-only. Record the MiMo rejection as agent-performance evidence.",
-    "primary": "codebuddy-hy4-ro",
+    "basis": "L2 audit of committed-receipt facts. Qwen is paused; MiMo Pro is not read-only; CodeBuddy RO was denied Bash by the non-interactive harness. Copilot read-only (copilot-luna-ro) is the remaining executor with Bash/Read/Grep/Glob and CLI-level write denial. The previous CodeBuddy attempt produced only a BLOCKED receipt and is not evidence.",
+    "primary": "copilot-luna-ro",
     "fallback": [
-      "grok-47-ro"
+      "codebuddy-hy4-ro"
     ]
   },
   "experience": {
