@@ -1,0 +1,25 @@
+✔ M1: native job/attempt facts map onto the frozen attempt vocabulary (2.29575ms)
+✔ M1: attribution binds independent verdicts with versions, root cause and evidence (1.397958ms)
+✔ M1: append-only supersedes corrections replay deterministically (0.596875ms)
+✔ M2: legacy rows without delivery fields stay unknown and never count as success (0.380667ms)
+✔ M2: every mapped attempt outcome is inside the frozen 02C0 vocabulary (0.240416ms)
+✔ M2: model-feedback --file records attribution events; subject self-signing is rejected; preview writes nothing (1681.003083ms)
+✔ M2: legacy single-outcome feedback keeps its old meaning (verdict by lead) (174.711333ms)
+✔ M3: run --policy=shadow and flow model explain agree on the same input (519.413084ms)
+✔ M3: shadow probabilities and draws use the frozen seed and the hand-checkable anchor (365.756625ms)
+✔ M3: an explicit estimate.primary frozen chain is never rewritten by --policy=v1 (175.961417ms)
+✔ M3: a real local dispatch through --policy=v1 follows the shadow draw order (405.223417ms)
+✔ M4: opt-in reorders the builder pool; the audit pool keeps the old strategy; toggling restores (700.12275ms)
+✔ M4: the full 02C0 golden replays through the scorer with zero mismatches (4.852625ms)
+✔ M6: multiple verified verdicts without supersedes keep the latest provable time, never the sum (0.37525ms)
+✔ M6: ACCEPTED only counts +4 when the attempt has a valid delivery (0.126292ms)
+✔ M6: unknown outcomes and invalid dates surface named diagnostics instead of silent zeros (0.157834ms)
+✔ M5: invalid policy values and missing inputs exit 2 with a hint and no stack (847.369458ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4984.673333

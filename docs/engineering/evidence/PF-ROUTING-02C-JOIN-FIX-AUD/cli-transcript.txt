@@ -1,0 +1,25 @@
+PASS A1 attempt=99 exit==2 :: exit=2
+PASS A1 message has unknown_attempt :: {"schemaVersion":1,"ok":false,"runId":"5cff837d","error":{"code":"input","message":"Attribution rejected: record 1: unknown_attempt:99.","hint":"Use flow runs t
+PASS A1 no stack :: 
+PASS A1 zero write (events file absent) :: 
+PASS A1 --preview attempt=99 exit==2 :: exit=2
+PASS A1 --preview unknown_attempt :: 
+PASS A1 --preview zero write :: 
+PASS A1 legal attempt=1 exit==0 :: exit=0
+PASS A1 legal attempt=1 wrote events :: 
+PASS A1 omitted attempt exit==0 :: exit=0
+A3 candidates=[{"alias":"aa1","samples":{"OLD-AX":[1,-4,0,-3,-3]},"score":-3},{"alias":"solo","samples":{"OLD-AX":[1,0,0,1,1]},"score":-1}]
+PASS A3 explain exit==0 :: exit=0
+PASS A3 cross-alias latest-wins [1,-4,0,-3,-3] :: [1,-4,0,-3,-3]
+PASS A3 not summed to 0 :: 
+PASS A3 diagnostics no conflict :: []
+PASS A3 dedupe to one shared-triple candidate :: ["aa1","solo"]
+A2 orphan-diagnostic=["orphan_feedback_attempt:EV-LATE:99"]
+PASS A2 orphan_feedback_attempt named :: ["orphan_feedback_attempt:EV-LATE:99"]
+PASS A2 dead row not scored (still -4) :: [1,-4,0,-3,-3]
+PASS A2 dead row does not win latest :: 
+A4 non_lead-diagnostic=["non_lead_confirmed_excluded:EV-3P"]
+PASS A4 non_lead_confirmed_excluded named :: ["non_lead_confirmed_excluded:EV-3P"]
+PASS A4 third-party not scored (solo Q=0) :: [1,0,0,1,1]
+ROOT=/tmp/pf-fix-aud-cli-poTE8d
+ALL PASS

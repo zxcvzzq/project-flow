@@ -1,0 +1,161 @@
+{
+  "id": "PF-ROUTING-02C-JOIN-FIX-AUD",
+  "title": "PF 路由 02C-JOIN-FIX 独立复核 · attempt 存在性与跨别名冲突消解",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-ROUTING-02C-JOIN",
+    "PF-ROUTING-02C-JOIN-AUD",
+    "PF-ROUTING-02C-JOIN-FIX"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-routing-02c-join-fix-aud",
+    "head": "411b321e8ef98cbb171fce8c476c42fe76d44572"
+  },
+  "objective": "独立复核 02C-JOIN-FIX 是否闭合审计 F-JOIN-AUD-01/02，确认 attempt 存在性、映射层 orphan、跨别名同三元组最新胜与 P3 口径；不得复用 builder 证据作为唯一证据。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTING-02C-JOIN-AUD.md",
+      "section": "F-JOIN-AUD-01/02 与 CE-3/CE-8"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-AUD/M1.md",
+      "section": "悬空 attempt"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-AUD/M6.md",
+      "section": "跨别名"
+    },
+    {
+      "path": "src/commands/model-feedback.ts",
+      "section": "recordModelAttribution"
+    },
+    {
+      "path": "src/core/routing-attribution.ts",
+      "section": "resolveSampleVerdicts 与分组"
+    },
+    {
+      "path": "src/core/routing-policy-v1.ts",
+      "section": "样本合并键（只读）"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX-AUD/**",
+    "docs/engineering/tasks/交付-PF-ROUTING-02C-JOIN-FIX-AUD.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/DESIGN.md",
+    "docs/engineering/evidence/PF-ROUTING-02C-JOIN/**",
+    "docs/engineering/evidence/PF-ROUTING-02C-JOIN-AUD/**",
+    "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "models.json",
+    ".flow.json",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "A1",
+      "statement": "写侧存在性：用自建临时根+假执行器复现 CE-3，attempt=99 必须 exit 2、消息含 unknown_attempt、零写入、无栈；合法 attempt 正常写入；--preview 同规则；不得回退最新 attempt。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX-AUD/A1.md"
+    },
+    {
+      "id": "A2",
+      "statement": "映射层显式缺失：预置 attempt=99 历史脏行，explain 必须出 orphan_feedback_attempt 具名诊断、samples/score 不计该行、不占最新胜；无 attempt 的 legacy 行仍回退最新 attempt 且计分。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX-AUD/A2.md"
+    },
+    {
+      "id": "A3",
+      "statement": "跨别名冲突消解：自建 CE-8（dup1 accepted t−2h / dup2 changesRequested t−1h）必须得 Q=−4 的 [1,-4,0,-3,-3]，diagnostics 无 conflict、不得求和为 0；同 alias 并列/不可证仍 conflict/unknown；不同三元组不得合并。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX-AUD/A3.md"
+    },
+    {
+      "id": "A4",
+      "statement": "P3 口径：非 lead confirmed 具名 non_lead_confirmed_excluded 且不计分；revoke 不复活、混合 supersedes 让渡冻结 replay 的现状与注释/夹具一致；weighted shadow 基分继承旧序属预期并披露，不得改写 run.ts。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX-AUD/A4.md"
+    },
+    {
+      "id": "A5",
+      "statement": "质量门：定向红 7 fail → 绿 13/13；typecheck 0；npm run check 917/917/0；docs:check 0；金本 29/39 零失配；--policy=off 与未传 policy 零漂移；check-return base 08fbaaa errors=0。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX-AUD/A5.md"
+    },
+    {
+      "id": "A6",
+      "statement": "交付边界：D1 598d559 仅两实现+一测试；D2 411b321 仅证据/回执/GEN；冻结评分器、run.ts、cli.ts、model-routing.ts 零 diff；不改历史台账；不 push、不跑正式 gate。",
+      "evidence": "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX-AUD/A6.md"
+    }
+  ],
+  "non_goals": [
+    "不改实现；不重跑真实供应商/DSH；不启用 v1；不处理 02D 或审计池权重。"
+  ],
+  "red_lines": [
+    "只读：仅写 evidence/回执/GEN；不得修改 src/tests/docs。",
+    "必须自建临时根与夹具；builder 测试只作复跑项。",
+    "不碰 8787/8812、云端、生产、真实凭据、真实台账。",
+    "不 push、不跑正式 gate。"
+  ],
+  "estimate": {
+    "minutes": 40,
+    "extensionMinutes": 15,
+    "confidence": "medium",
+    "basis": "两个 P2 边界 + 三元组消解 + 全量门禁，需要自建临时根与假执行器。",
+    "source": "package",
+    "primary": "cc-qwen4-max-ro",
+    "agent": "claude-ro",
+    "model": "qwen4-max",
+    "effort": "high",
+    "fallback": [
+      "grok-47-ro"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结论",
+      "逐条判据",
+      "先红后绿",
+      "未验证",
+      "发现分级",
+      "建议"
+    ],
+    "max_words": 1500
+  },
+  "experience": {
+    "note": "02C-JOIN 两处 P2 的窄修复核；重点看跨别名是否真正共享消解结果。",
+    "candidates": [
+      {
+        "id": "L-002",
+        "hit": "project；unknown 与共享纯函数",
+        "rule": "判据收敛到接受 unknown 的共享纯函数",
+        "why": "边界层单点消解",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}
