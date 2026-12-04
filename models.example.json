@@ -571,9 +571,9 @@
     "auditor-strong": {
       "prefer": [
         "grok-47-ro",
-        "cc-qwen4-max-ro"
+        "gpt-astra-ro"
       ],
-      "note": "High-assurance audit: Grok 4.7 RO first; Qwen4-Max second. GPT Astra is excluded (planning-only)."
+      "note": "High-assurance audit only: Grok 4.7 RO first, GPT Astra RO second (owner 2026-12-04: Astra has a weekly quota and is allowed here). Never use Astra for the regular auditor/reviewer pools."
     },
     "builder-strong": {
       "prefer": [
