@@ -10,7 +10,7 @@
   "depends_on_steps": [],
   "repo": {
     "path": "/Applications/My_everything/dsh/project-flow-eff-04-fix-aud",
-    "head": "3403171450858f1134e01d2d609c2fd78c39f0a4"
+    "head": "7fb7c23"
   },
   "objective": "Independently audit PF-EFF-04-FIX. Verify that a failed git probe (missing git, timeout, permission, corrupt .git, unexpected exit) fails closed with exit 2 before any executor starts and before either ledger is written, while genuine non-git scratch directories and normal git worktrees keep their previous external-ledger behavior. Re-run the audit F1 consequence chain (fake-git shim -> flow run -> check-return) and the full quality gate. Do not modify product code.",
   "required_reading": [
@@ -98,7 +98,7 @@
   "delivery": {
     "requireCommit": true,
     "checkReturn": true,
-    "base": "3403171450858f1134e01d2d609c2fd78c39f0a4"
+    "base": "7fb7c23"
   },
   "estimate": {
     "minutes": 70,

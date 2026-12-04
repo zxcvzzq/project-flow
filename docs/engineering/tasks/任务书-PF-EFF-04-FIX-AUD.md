@@ -4,7 +4,7 @@ doc_type: task
 status: READY
 owner: unassigned
 reviewer: lead
-verified_against: 3403171450858f1134e01d2d609c2fd78c39f0a4
+verified_against: 7fb7c23
 risk: L2
 ---
 
@@ -16,7 +16,7 @@ risk: L2
 - Reviewer: lead
 - Review level: L2
 - Repository: /Applications/My_everything/dsh/project-flow-eff-04-fix-aud
-- HEAD: 3403171450858f1134e01d2d609c2fd78c39f0a4
+- HEAD: 7fb7c23
 - Read-only: no
 - Allowed paths: docs/engineering/evidence/PF-EFF-04-FIX-AUD/**, docs/engineering/tasks/交付-PF-EFF-04-FIX-AUD.md, docs/engineering/experience/GEN-PF-EFF-04-FIX-AUD.md
 - Forbidden paths: src/**, tests/**, docs/engineering/plans/PF-EFFICIENCY-PILOT.md, docs/engineering/tasks/PF-EFF-04-FIX.task.json, docs/engineering/tasks/交付-PF-EFF-04-FIX.md, models.json, models.example.json, .flow.json, docs/kit/**, docs/engineering/evidence/agent-runs.jsonl, docs/engineering/evidence/quota.jsonl
@@ -165,7 +165,7 @@ Confirm each line is untouched; stop and report on any hit:
 - Calls / tokens: unknown / unknown
 - requireCommit: true
 - checkReturn: true
-- delivery.base: 3403171450858f1134e01d2d609c2fd78c39f0a4
+- delivery.base: 7fb7c23
 
 ## 需要决定
 
