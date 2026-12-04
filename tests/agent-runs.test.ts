@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -630,4 +630,105 @@ test('PF-EFF-04-FIX2 C1: a subdirectory of a healthy repository still resolves t
     paths.agentRuns,
     'resolving from a subdirectory and from the root must pick the same partition',
   );
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-04-FIX3 — symlink aliases into the corrupt ancestor chain (audit F-A1)
+// ---------------------------------------------------------------------------
+
+/** Committed `sub/` whose clone-root `.git` was then really emptied, plus an outside alias. */
+async function corruptRootWithAlias(
+  t: { after: (fn: () => void) => void },
+  prefix: string,
+): Promise<{ dir: string; sub: string; link: string; env: NodeJS.ProcessEnv }> {
+  const { dir, env } = await gitProject(t);
+  const sub = await addCommittedSubdir(dir);
+  rmSync(join(dir, '.git'), { recursive: true, force: true });
+  mkdirSync(join(dir, '.git'));
+  // The exact F-A1 shape (PF-EFF-04-FIX2-AUD C1.md): the alias lives OUTSIDE the corrupt
+  // clone root, so the logical chain link → tmp-parent → / never visits the corrupt `.git`
+  // while git's own physical walk does.
+  const outside = mkdtempSync(join(tmpdir(), `${prefix}-alias-`));
+  t.after(() => rmSync(outside, { recursive: true, force: true }));
+  const link = join(outside, 'link');
+  symlinkSync(sub, link);
+  return { dir, sub, link, env };
+}
+
+test('PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, link, env } = await corruptRootWithAlias(t, 'flow-eff04fix3-c1');
+  // The ancestor must be named by its physical path — that is where the visible .git lives.
+  const realRepo = realpathSync(dir);
+  assert.throws(
+    () => core.runnerLedgerPaths(link, { env }),
+    (error: unknown) => assertCorruptAncestor(core, error, link, realRepo),
+  );
+  assert.throws(
+    () => core.readAgentRunRecords(link, false, { env }),
+    (error: unknown) => assertCorruptAncestor(core, error, link, realRepo),
+  );
+  // fail-closed means zero writes: nothing appears in the real subtree, no partition is created.
+  assert.equal(existsSync(join(dir, 'sub', 'docs')), false);
+  assert.equal(existsSync(join(env.FLOW_HOME ?? '', 'runner-ledger')), false);
+});
+
+test('PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  await addCommittedSubdir(dir);
+  rmSync(join(dir, '.git'), { recursive: true, force: true });
+  mkdirSync(join(dir, '.git'));
+  // Mirror-image alias: the link sits UNDER the corrupt root but points to a genuinely
+  // non-git tree elsewhere. git's physical walk confirms "no repository"; only the logical
+  // chain from the link's parent sees the corrupt .git. A realpath-only fix would regress
+  // this case, so the guard must keep covering it.
+  const elsewhere = mkdtempSync(join(tmpdir(), 'flow-eff04fix3-out-'));
+  t.after(() => rmSync(elsewhere, { recursive: true, force: true }));
+  const nested = join(elsewhere, 'packages', 'app');
+  mkdirSync(nested, { recursive: true });
+  const link = join(dir, 'sub', 'escape');
+  symlinkSync(nested, link);
+  assert.throws(
+    () => core.runnerLedgerPaths(link, { env }),
+    (error: unknown) => assertCorruptAncestor(core, error, link, dir),
+  );
+  assert.equal(existsSync(join(nested, 'docs')), false);
+});
+
+test('PF-EFF-04-FIX3 C2: a healthy repository subdirectory reached through a symlink keeps the external partition', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const sub = await addCommittedSubdir(dir);
+  const outside = mkdtempSync(join(tmpdir(), 'flow-eff04fix3-healthy-alias-'));
+  t.after(() => rmSync(outside, { recursive: true, force: true }));
+  const link = join(outside, 'link');
+  symlinkSync(sub, link);
+  const paths = core.runnerLedgerPaths(link, { env });
+  assert.equal(paths.inWorktree, false, 'a symlink must never flip a healthy repository to the scratch fallback');
+  const home = env.FLOW_HOME ?? '';
+  assert.ok(home !== '' && paths.agentRuns.startsWith(join(home, 'runner-ledger')), paths.agentRuns);
+  assert.equal(
+    paths.agentRuns,
+    core.runnerLedgerPaths(sub, { env }).agentRuns,
+    'the alias and the real subdirectory must pick the same partition',
+  );
+});
+
+test('PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths', async () => {
+  const core = await import('../src/core/agent-runs.ts');
+  const base = mkdtempSync(join(tmpdir(), 'flow-eff04fix3-nongit-'));
+  try {
+    const deep = join(base, 'packages', 'app');
+    mkdirSync(deep, { recursive: true });
+    const link = join(base, 'link');
+    symlinkSync(deep, link);
+    const paths = core.runnerLedgerPaths(link, { env: { FLOW_HOME: base } });
+    assert.equal(paths.inWorktree, true, 'both chains are clean, so the legacy scratch behavior must be kept');
+    assert.equal(paths.agentRuns, join(link, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl'));
+    assert.equal(paths.quota, join(link, 'docs', 'engineering', 'evidence', 'quota.jsonl'));
+    assert.equal(paths.root, link, 'the logical path stays the partition root for a scratch dir');
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });

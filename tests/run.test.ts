@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -1549,4 +1549,98 @@ test('PF-EFF-04-FIX2 C2 residual: requireCommit packages still fail closed but k
   } finally {
     f.restore();
   }
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-04-FIX3 — symlink alias into the corrupt clone root (audit F-A1)
+// ---------------------------------------------------------------------------
+
+test('PF-EFF-04-FIX3 C1: flow run and flow runs via a symlink alias into a corrupt clone root exit 2, start no executor and write no ledger', () => {
+  const f = corruptCloneRootFixture('T-EFF04-FIX3C1');
+  // The exact F-A1 shape: alias outside the corrupt root, target = corrupt repo/sub.
+  const alias = tempDir();
+  const link = join(alias, 'link');
+  symlinkSync(f.sub, link);
+  try {
+    const before = partitionSnapshot();
+    const failedQuery = cli(['runs', `--dir=${link}`, '--json'], f.dir);
+    assert.equal(failedQuery.status, 2, `${failedQuery.stdout}\n${failedQuery.stderr}`);
+    const queryEnvelope = JSON.parse(failedQuery.stdout) as { ok: boolean; error: Record<string, unknown> };
+    assert.equal(queryEnvelope.ok, false);
+    assert.equal(queryEnvelope.error.code, 'input');
+    // The logical alias stays the subject of the error contract (C2 wording requirement).
+    assert.equal(queryEnvelope.error.path, link);
+    const message = String(queryEnvelope.error.message);
+    assert.ok(message.includes(link), `logical path must stay in the message: ${message}`);
+    assert.ok(message.includes(realpathSync(f.dir)), `physical corrupt ancestor must be named: ${message}`);
+    assert.match(message, /corrupt or unreadable/i);
+    assert.match(message, /not a git repository \(or any of the parent directories\)/);
+    assert.doesNotMatch(failedQuery.stderr, /^\s+at /m, 'no stack trace (runs)');
+
+    const failedRun = cli(
+      ['run', `--task=${f.taskPath}`, '--profile=probe', `--models=${f.models}`, `--dir=${link}`, '--json'],
+      f.dir,
+    );
+    assert.equal(failedRun.status, 2, `${failedRun.stdout}\n${failedRun.stderr}`);
+    const runEnvelope = JSON.parse(failedRun.stdout) as { ok: boolean; error: Record<string, unknown> };
+    assert.deepEqual(runEnvelope.error, queryEnvelope.error, 'writer and reader share the structured error');
+    assert.doesNotMatch(failedRun.stderr, /^\s+at /m, 'no stack trace (run)');
+
+    // Zero writes on both sides of the alias: no in-worktree ledgers, no receipt, no partition.
+    assert.equal(existsSync(join(f.sub, AGENT_RUN_LOG_RELATIVE)), false);
+    assert.equal(existsSync(join(f.sub, QUOTA_LOG_RELATIVE)), false);
+    assert.equal(existsSync(join(f.sub, 'docs', 'engineering', 'tasks', '交付-T-EFF04-FIX3C1.md')), false, 'the executor must never start');
+    assert.deepEqual(partitionSnapshot(), before);
+  } finally {
+    f.restore();
+    rmSync(alias, { recursive: true, force: true });
+  }
+});
+
+test('PF-EFF-04-FIX3 C2: a healthy repository subdirectory reached through a symlink still runs end-to-end on the external ledger', () => {
+  const dir = tempDir();
+  const id = 'T-EFF04-FIX3H';
+  const taskPath = contractTask(dir, id);
+  const models = writeModels(dir, { beads: [{ stdout: contractReceipt(id) }], receiptVia: true });
+  initializeGit(dir);
+  const sub = join(dir, 'sub');
+  mkdirSync(sub);
+  writeFileSync(join(sub, 'note.txt'), 'x\n');
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  execFileSync('git', ['commit', '--quiet', '-m', 'sub'], { cwd: dir });
+  const alias = tempDir();
+  const link = join(alias, 'link');
+  symlinkSync(sub, link);
+  try {
+    const ok = cli(['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${link}`, '--json'], dir);
+    assert.equal(ok.status, 0, `${ok.stdout}\n${ok.stderr}`);
+    const payload = JSON.parse(ok.stdout) as { ok: boolean; delivered: boolean; ledgerPaths?: { inWorktree?: boolean } };
+    assert.equal(payload.ok, true);
+    assert.equal(payload.delivered, true);
+    assert.equal(payload.ledgerPaths?.inWorktree, false, 'the alias must not flip a healthy repository into the worktree');
+    assert.equal(readJsonl(join(sub, AGENT_RUN_LOG_RELATIVE)).length, 0);
+    assert.equal(existsSync(join(sub, AGENT_RUN_LOG_RELATIVE)), false, 'no runner ledger is written back into the worktree');
+    assert.equal(existsSync(join(sub, QUOTA_LOG_RELATIVE)), false);
+    // The dispatch row landed in the external partition the alias resolves to.
+    assert.equal(agentRunLines(link).length, 1, JSON.stringify(agentRunLines(link)));
+    assert.equal(runnerLedgerPaths(link).agentRuns, runnerLedgerPaths(sub).agentRuns, 'alias and real path share one partition');
+  } finally {
+    rmSync(alias, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the prior in-worktree behavior', () => {
+  const base = tempDir();
+  const deep = join(base, 'packages', 'app');
+  mkdirSync(deep, { recursive: true });
+  const link = join(base, 'link');
+  symlinkSync(deep, link);
+  const result = cli(['runs', `--dir=${link}`, '--json'], base);
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  const payload = JSON.parse(result.stdout) as { ok: boolean; path: string };
+  assert.equal(payload.ok, true);
+  assert.equal(payload.path, join(link, AGENT_RUN_LOG_RELATIVE), 'the legacy in-worktree path stays keyed to the logical alias');
+  assert.match(result.stderr, /Agent run log not found/);
+  rmSync(base, { recursive: true, force: true });
 });

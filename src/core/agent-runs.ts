@@ -10,8 +10,9 @@
  * - non-git scratch directories: no delivery worktree exists, so the legacy
  *   in-worktree paths remain the ledger location — but only when the git probe
  *   *confirms* "not a repository" AND no `.git` entry is visible anywhere in the
- *   ancestor chain (a canonical refusal below a corrupt clone root is still a
- *   repository attempt, PF-EFF-04-FIX2 audit finding F-01). Any probe failure
+ *   logical or the realpath ancestor chain (a canonical refusal below a corrupt
+ *   clone root is still a repository attempt, PF-EFF-04-FIX2 audit finding F-01,
+ *   including via symlink aliases into that root, PF-EFF-04-FIX3 finding F-A1). Any probe failure
  *   (missing git, timeout, permission/safe.directory error, corrupt repository,
  *   unexpected exit) is an error, never a non-git fallback (PF-EFF-04-FIX F1).
  * Reads merge the legacy in-repo rows with the external rows; byte-identical
@@ -294,12 +295,14 @@ function probeGitCommonDir(projectDir: string, args: string[]): GitProbeOutcome 
  * The nearest directory in the chain from `startDir` up to the filesystem root that
  * carries a visible `.git` entry (file, directory or symlink — a status that cannot
  * be read counts as visible), or null when no ancestor resembles a repository attempt.
- * Git already walked this same chain and answered "no repository anywhere", so a
- * visible entry means a corrupt or unreadable repository attempt — never a genuine
- * scratch dir (empty .git, .git stripped of read permission, …). The walk must cover
- * ancestors, not just the start directory: a command run from a package/workspace
- * subdirectory of a corrupt clone root gets the same canonical refusal while the
- * broken `.git` sits one level up (PF-EFF-04-FIX2, audit finding F-01).
+ * Git already answered "no repository anywhere" after walking the *physical* chain, so
+ * a visible entry on either chain means a corrupt or unreadable repository attempt —
+ * never a genuine scratch dir (empty .git, .git stripped of read permission, …). The
+ * walk must cover ancestors, not just the start directory: a command run from a
+ * package/workspace subdirectory of a corrupt clone root gets the same canonical
+ * refusal while the broken `.git` sits one level up (PF-EFF-04-FIX2, audit finding
+ * F-01). The caller runs this walk on both the logical and the realpath chain because
+ * a symlink alias can hide the physical ancestor from the logical walk (F-A1).
  */
 function findVisibleGitEntry(startDir: string): string | null {
   let current = startDir;
@@ -320,12 +323,15 @@ function findVisibleGitEntry(startDir: string): string | null {
 /**
  * Realpath of the clone root (the git common dir's parent) shared by all worktrees
  * of one clone. '' only when git confirms the directory is outside every repository
- * and no `.git` entry is visible anywhere in the ancestor chain; when repository
- * identity cannot be established (missing git, timeout, permission or safe.directory
- * error, corrupt repository, unexpected exit, or a canonical refusal while a corrupt
- * `.git` is visible in the chain) this throws AgentRunsInputError so the command
- * fails closed instead of writing runner ledgers back into a possibly-git worktree
- * (PF-EFF-04-FIX audit finding F1, extended to ancestors by PF-EFF-04-FIX2 F-01).
+ * and no `.git` entry is visible anywhere in the ancestor chain — checked on both the
+ * logical chain and its realpath expansion, since a symlink alias into a corrupt clone
+ * root hides that root from the logical walk (PF-EFF-04-FIX3, audit finding F-A1);
+ * when repository identity cannot be established (missing git, timeout, permission or
+ * safe.directory error, corrupt repository, unexpected exit, or a canonical refusal
+ * while a corrupt `.git` is visible in either chain) this throws AgentRunsInputError
+ * so the command fails closed instead of writing runner ledgers back into a
+ * possibly-git worktree (PF-EFF-04-FIX audit finding F1, extended to ancestors by
+ * PF-EFF-04-FIX2 F-01, extended to path aliases by PF-EFF-04-FIX3 F-A1).
  * Read-only probe (`--no-optional-locks`), never writes.
  */
 function gitProjectRoot(projectDir: string): string {
@@ -344,7 +350,19 @@ function gitProjectRoot(projectDir: string): string {
   }
 
   if (outcome.kind === 'not-repository') {
-    const corruptRoot = findVisibleGitEntry(projectDir);
+    // git resolves the physical path of its cwd before walking, so `projectDir` may be a
+    // logical alias (a symlink whose target is under the corrupt root) whose own ancestor
+    // chain never visits that root — walking the logical chain alone misses the visible
+    // .git and fails open (PF-EFF-04-FIX2-AUD finding F-A1). Walk the canonical chain as
+    // well; the logical path stays the subject of the message and of the error path.
+    let physical = projectDir;
+    try {
+      physical = realpathSync(projectDir);
+    } catch {
+      // unresolvable start: the logical chain alone is as far as the guard can see.
+    }
+    const corruptRoot =
+      findVisibleGitEntry(projectDir) ?? (physical === projectDir ? null : findVisibleGitEntry(physical));
     if (corruptRoot !== null) {
       throw new AgentRunsInputError(
         `git reports "${projectDir}" as not a repository, but a .git entry is visible `
