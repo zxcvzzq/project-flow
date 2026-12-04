@@ -35,6 +35,8 @@ PF-EFF-05-FIX closes the PF-EFF-05 audit P1 worktree bypass and the two P2 gaps:
 - `docs/engineering/evidence/PF-EFF-05-FIX-AUD/C3.md`
 - `docs/engineering/evidence/PF-EFF-05-FIX-AUD/C4.md`
 - `docs/engineering/evidence/PF-EFF-05-FIX-AUD/C5.md`
+- `docs/engineering/tasks/PF-EFF-05-FIX-AUD.task.json`
+- `docs/engineering/tasks/任务书-PF-EFF-05-FIX-AUD.md`
 
 ## 验证证据
 
