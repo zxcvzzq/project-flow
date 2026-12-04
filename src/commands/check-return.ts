@@ -15,17 +15,27 @@ import {
   missingDiscoveryFields,
 } from '../core/experience.ts';
 import { FrontMatterError } from '../core/frontmatter.ts';
-import { normalizePath } from '../core/glob.ts';
 import {
+  findUnsupportedPathDeclarations,
+  normalizePath,
+  unsupportedPathDeclarationsMessage,
+} from '../core/glob.ts';
+import {
+  COMMIT_HEX,
   REVIEW_ITEM_KEYWORD,
   SELF_DECISION_KEYWORD,
+  committedBlobSha,
   extractChangedPaths,
   extractDeliveryFacts,
   extractReviewSections,
   findReceiptSection,
+  isAncestorOrEqual,
   parseReceipt,
+  readCommittedReceipt,
+  resolveCommitSha,
+  workingBlobSha,
 } from '../core/receipt.ts';
-import type { DeliveryFacts, Receipt, ReviewSectionFact } from '../core/receipt.ts';
+import type { DeliveryFacts, Receipt, ReviewSectionFact, SealingGit } from '../core/receipt.ts';
 import { checkAll } from '../core/rules.ts';
 import type { FileFact } from '../core/rules.ts';
 import {
@@ -406,43 +416,31 @@ function reviewSectionWarning(fact: ReviewSectionFact, keyword: string): string 
 // the whole fact layer. See docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md.
 // ---------------------------------------------------------------------------
 
-const COMMIT_HEX = /^[0-9a-fA-F]{7,64}$/;
-
-function gitIsAncestor(repo: string, ancestor: string, descendant: string): boolean {
-  try {
-    execFileSync('git', ['merge-base', '--is-ancestor', ancestor, descendant], {
-      cwd: repo,
-      stdio: 'ignore',
-      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** Full commit sha for a hex prefix/ref; undefined when it does not resolve. */
-function resolveCommitSha(repo: string, ref: string): string | undefined {
-  const result = gitText(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
-  if (!result.ok) return undefined;
-  const sha = result.stdout.trim();
-  return sha === '' ? undefined : sha;
-}
-
-/** Blob hash of a working-tree file (same object id git stores when committed). */
-function workingBlobSha(repo: string, absolutePath: string): string | undefined {
-  const result = gitText(repo, ['hash-object', '-t', 'blob', '--', absolutePath]);
-  if (!result.ok) return undefined;
-  const sha = result.stdout.trim();
-  return sha === '' ? undefined : sha;
-}
-
-/** Blob hash of a committed path; undefined when the path is absent from HEAD. */
-function committedBlobSha(repo: string, repoRelativePath: string): string | undefined {
-  const result = gitText(repo, ['rev-parse', '--verify', `HEAD:${repoRelativePath}`]);
-  if (!result.ok) return undefined;
-  const sha = result.stdout.trim();
-  return COMMIT_HEX.test(sha) ? sha.toLowerCase() : undefined;
+/**
+ * PF-EFF-06 C3: the sealing verdicts (commit resolution, blob hashing,
+ * ancestor walking, committed-copy re-parsing) live in `src/core/receipt.ts`
+ * only. This adapter binds one repository to the injected `SealingGit`
+ * transport; no git-object semantics are decided in this file any more.
+ */
+function createSealingGit(repo: string): SealingGit {
+  return {
+    text: (args) => {
+      const result = gitText(repo, args);
+      return result.ok ? result.stdout.trim() : undefined;
+    },
+    statusOk: (args) => {
+      try {
+        execFileSync('git', [...args], {
+          cwd: repo,
+          stdio: 'ignore',
+          env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
 }
 
 interface FactsVerificationArgs {
@@ -460,30 +458,6 @@ interface FactsVerification {
   warnings: string[];
 }
 
-/** State of reading and parsing the receipt blob committed at HEAD. */
-type CommittedCopy =
-  | { state: 'missing' }
-  | { state: 'unparsable'; blob: string }
-  | { state: 'ok'; blob: string; receipt: Receipt; facts: DeliveryFacts };
-
-/**
- * Read and parse the receipt committed at HEAD (the authoritative copy).
- * `missing`: no HEAD/receipt-relative path/blob, or `git show` failed;
- * `unparsable`: the blob exists but its front matter does not parse.
- */
-function readCommittedCopy(repo: string, receiptRel: string | undefined, blob: string | undefined): CommittedCopy {
-  if (receiptRel === undefined || blob === undefined) return { state: 'missing' };
-  const shown = gitText(repo, ['show', `HEAD:${receiptRel}`]);
-  if (!shown.ok) return { state: 'missing' };
-  let committedReceipt: Receipt;
-  try {
-    committedReceipt = parseReceipt(shown.stdout);
-  } catch {
-    return { state: 'unparsable', blob };
-  }
-  return { state: 'ok', blob, receipt: committedReceipt, facts: extractDeliveryFacts(committedReceipt) };
-}
-
 /**
  * Verify the declared facts against the committed receipt blob and the base diff.
  * Findings are errors (never prose warnings): a factual mismatch must block.
@@ -491,6 +465,7 @@ function readCommittedCopy(repo: string, receiptRel: string | undefined, blob: s
 export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerification {
   const findings: Finding[] = [];
   const warnings: string[] = [];
+  const sealing = createSealingGit(args.repo);
   const workingFacts = extractDeliveryFacts(args.receipt);
 
   const push = (rule: string, message: string, hint: string, line?: number): void => {
@@ -505,7 +480,7 @@ export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerificat
   const receiptRel = receiptRelativePath(args.repo, args.receiptPath);
   const committed = currentHead === '' || receiptRel === undefined
     ? undefined
-    : committedBlobSha(args.repo, receiptRel);
+    : committedBlobSha(sealing, receiptRel);
 
   let facts: DeliveryFacts = workingFacts;
   let receipt = args.receipt;
@@ -513,9 +488,9 @@ export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerificat
   if (!workingFacts.sectionFound) {
     // Opt-out detection reads the committed blob too: a working-tree edit that deleted the
     // `## 交付事实` section sealed at HEAD must fail FACT-02, never skip the fact layer (varF).
-    const sealed = readCommittedCopy(args.repo, receiptRel, committed);
+    const sealed = readCommittedReceipt(sealing, receiptRel, committed);
     if (sealed.state === 'missing') return { findings, warnings };
-    const working = workingBlobSha(args.repo, resolve(args.receiptPath));
+    const working = workingBlobSha(sealing, resolve(args.receiptPath));
     if (sealed.state === 'unparsable') {
       push('FACT-02', `the working-tree receipt hashes to ${working ?? 'unhashable'} and carries no ## 交付事实 section, but it differs from the committed receipt blob ${sealed.blob}, which has no parsable front matter; check-return cannot confirm the committed copy sealed no facts`, 'Repair and commit a receipt with parsable front matter (or restore the deleted ## 交付事实 section), then rerun; a working-tree copy that differs from HEAD never opts a receipt out of the fact layer.');
       return { findings, warnings };
@@ -539,14 +514,14 @@ export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerificat
     push('FACT-02', `receipt is not committed at HEAD ${currentHead}; the working-tree facts are not sealed`, 'Stage and commit the receipt (the delivery base must contain the receipt blob), then rerun check-return; do not expect the other FACT rules to run against an unsealed receipt.', workingFacts.blockLine);
     return { findings, warnings };
   } else {
-    const working = workingBlobSha(args.repo, resolve(args.receiptPath));
+    const working = workingBlobSha(sealing, resolve(args.receiptPath));
     if (working === undefined) {
       push('FACT-02', `cannot hash the working-tree receipt against committed blob ${committed}`, 'Check the receipt file is readable, then rerun.', workingFacts.blockLine);
       return { findings, warnings };
     }
     if (working !== committed) {
       push('FACT-02', `stale receipt: the working-tree copy hashes to ${working} but the committed receipt blob is ${committed}; the committed blob is authoritative`, 'Re-stage and commit the edited receipt (or revert the working-tree edit), then rerun; a factual mismatch is not a warning.', workingFacts.blockLine);
-      const sealed = readCommittedCopy(args.repo, receiptRel, committed);
+      const sealed = readCommittedReceipt(sealing, receiptRel, committed);
       if (sealed.state === 'missing') return { findings, warnings };
       if (sealed.state === 'unparsable') {
         push('FACT-02', `the committed receipt blob ${committed} has no parsable front matter`, 'Repair and commit a receipt whose front matter parses.', workingFacts.blockLine);
@@ -565,10 +540,10 @@ export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerificat
 
   // --- FACT-03: sealed commits vs git reality ---
   if (facts.head !== undefined) {
-    const sealed = resolveCommitSha(args.repo, facts.head);
+    const sealed = resolveCommitSha(sealing, facts.head);
     if (sealed === undefined) {
       push('FACT-03', `facts.head "${facts.head}" does not resolve to a commit in this repository`, 'Point facts.head at a commit on this repository history, then re-seal.', facts.blockLine);
-    } else if (!gitIsAncestor(args.repo, sealed, currentHead)) {
+    } else if (!isAncestorOrEqual(sealing, sealed, currentHead)) {
       push('FACT-03', `facts.head ${sealed} is not an ancestor of current HEAD ${currentHead}`, 'Re-seal the receipt against the delivered history (facts.head must lie on the commit chain ending at HEAD).', facts.blockLine);
     } else {
       const between = gitText(args.repo, ['diff', '--name-only', '-z', `${sealed}..${currentHead}`]);
@@ -599,8 +574,8 @@ export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerificat
   }
 
   if (facts.base !== undefined && args.baseInput !== undefined) {
-    const declaredBase = resolveCommitSha(args.repo, facts.base);
-    const comparedBase = resolveCommitSha(args.repo, args.baseInput);
+    const declaredBase = resolveCommitSha(sealing, facts.base);
+    const comparedBase = resolveCommitSha(sealing, args.baseInput);
     if (declaredBase === undefined) {
       push('FACT-03', `facts.base "${facts.base}" does not resolve to a commit in this repository`, 'Point facts.base at the batch baseline commit that --base uses.', facts.blockLine);
     } else if (comparedBase !== undefined && declaredBase !== comparedBase) {
@@ -642,7 +617,7 @@ export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerificat
     }
   }
   for (const entry of declaredEvidence) {
-    const committedEvidence = committedBlobSha(args.repo, entry.path);
+    const committedEvidence = committedBlobSha(sealing, entry.path);
     if (committedEvidence === undefined) {
       const fact = args.fileFact(entry.path);
       const where = fact.state === 'ok' ? 'it exists in the working tree but is not committed' : 'it exists neither in the working tree nor at HEAD';
@@ -654,7 +629,7 @@ export function verifyDeliveryFacts(args: FactsVerificationArgs): FactsVerificat
     }
     const workingEvidence = args.fileFact(entry.path);
     if (workingEvidence.state === 'ok') {
-      const workingHash = workingBlobSha(args.repo, resolve(args.repo, entry.path));
+      const workingHash = workingBlobSha(sealing, resolve(args.repo, entry.path));
       if (workingHash !== undefined && workingHash !== committedEvidence) {
         push('FACT-05', `evidence ${entry.path} drifted from its committed blob (committed ${committedEvidence}, working tree ${workingHash})`, 'Revert the working-tree edit or commit the new evidence version and re-seal the receipt.', facts.blockLine);
       }
@@ -698,6 +673,24 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
       );
     }
     throw error;
+  }
+
+  // PF-EFF-06 C1: a task package using a form `src/core/glob.ts` does not
+  // support (a middle wildcard such as `tool*.ts`) is rejected here — before
+  // `readActualChangedPaths` or the fact layer runs any git command — and every
+  // offending declaration is named verbatim. This is exit 2 (the package shape
+  // cannot be judged at all), while the CR-04 finding channel in
+  // `src/core/rules.ts` stays intact for direct core callers.
+  const unsupportedDeclarations = [
+    ...findUnsupportedPathDeclarations(task.allowedPaths ?? []).map((declaration) => ({ where: 'allowed_paths', declaration })),
+    ...findUnsupportedPathDeclarations(task.forbiddenPaths ?? []).map((declaration) => ({ where: 'forbidden_paths', declaration })),
+  ];
+  if (unsupportedDeclarations.length > 0) {
+    throw new CheckReturnInputError(
+      unsupportedPathDeclarationsMessage(unsupportedDeclarations),
+      'Fix the task package to declare exact paths, `<dir>/**`, `<dir>/*` or a trailing `*` only; check-return refused to run before touching git.',
+      options.taskPath,
+    );
   }
 
   const receiptText = readTextFile(options.receiptPath, 'receipt');

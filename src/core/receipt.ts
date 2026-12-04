@@ -269,8 +269,10 @@ export function extractFileLineRefs(receipt: Receipt): FileLineRef[] {
 /** Section heading keywords; substring matched like the other receipt sections. */
 export const DELIVERY_FACTS_KEYWORDS = ['交付事实', 'Delivery facts'] as const;
 
-const COMMIT_HEX = /^[0-9a-fA-F]{7,64}$/;
-const BLOB_HEX = /^[0-9a-fA-F]{40,64}$/;
+/** 7-64 hex commit id (also the shape check for a rev-parse'd blob). Exported for the sealing helpers below. */
+export const COMMIT_HEX = /^[0-9a-fA-F]{7,64}$/;
+/** Full blob hash: 40 (sha-1) or 64 (sha-256) hex. */
+export const BLOB_HEX = /^[0-9a-fA-F]{40,64}$/;
 const KNOWN_FACT_FIELDS = ['base', 'head', 'changedCount', 'commands', 'evidence'] as const;
 
 export type FactIssueKind =
@@ -589,4 +591,75 @@ export function extractDeliveryFacts(receipt: Receipt): DeliveryFacts {
     commands: parseCommands(parsed.commands, issues, block.line),
     evidence: parseEvidence(parsed.evidence, issues, block.line),
   };
+}
+
+// ---------------------------------------------------------------------------
+// PF-EFF-06: committed-blob sealing helpers — the single implementation of
+// "how a receipt seals itself against git objects", consumed by `check-return`
+// (docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md). Which git query resolves a
+// commit, hashes a working-tree file or a committed blob, walks the ancestor
+// chain and re-reads the committed copy through the fact parser is decided
+// HERE only; a command file re-implementing any of it would be the "second
+// parser" this section exists to prevent. The git transport is injected
+// (`SealingGit`) so this module stays free of `node:child_process` — the
+// command layer owns process handling, the verdicts are shared.
+// ---------------------------------------------------------------------------
+
+/** Transport seam: run git, report trimmed stdout or a zero exit status only. */
+export interface SealingGit {
+  /** Trimmed stdout, or undefined when the git call failed in any way. */
+  text(args: readonly string[]): string | undefined;
+  /** True exactly when the git call exited 0 (used for `merge-base --is-ancestor`). */
+  statusOk(args: readonly string[]): boolean;
+}
+
+/** Full commit sha for a hex prefix/ref; undefined when it does not resolve. */
+export function resolveCommitSha(git: SealingGit, ref: string): string | undefined {
+  const out = git.text(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+  if (out === undefined || out === '') return undefined;
+  return out;
+}
+
+/** True when `ancestor` is an ancestor of, or equal to, `descendant` (resolved shas). */
+export function isAncestorOrEqual(git: SealingGit, ancestor: string, descendant: string): boolean {
+  return git.statusOk(['merge-base', '--is-ancestor', ancestor, descendant]);
+}
+
+/** Blob hash of a working-tree file (the same object id git would store when committed). */
+export function workingBlobSha(git: SealingGit, absolutePath: string): string | undefined {
+  const out = git.text(['hash-object', '-t', 'blob', '--', absolutePath]);
+  if (out === undefined || out === '') return undefined;
+  return out.toLowerCase();
+}
+
+/** Blob hash of a committed path; undefined when the path is absent from HEAD. */
+export function committedBlobSha(git: SealingGit, repoRelativePath: string): string | undefined {
+  const out = git.text(['rev-parse', '--verify', `HEAD:${repoRelativePath}`]);
+  if (out === undefined) return undefined;
+  return COMMIT_HEX.test(out) ? out.toLowerCase() : undefined;
+}
+
+/** State of reading and parsing the receipt blob committed at HEAD (the authoritative copy). */
+export type CommittedCopy =
+  | { state: 'missing' }
+  | { state: 'unparsable'; blob: string }
+  | { state: 'ok'; blob: string; receipt: Receipt; facts: DeliveryFacts };
+
+/**
+ * Read and parse the committed receipt copy (FACT-02 authority chain: the
+ * committed blob wins, so every downstream fact check runs against this parse).
+ * `missing`: no receipt-relative path/blob, or `git show` failed;
+ * `unparsable`: the blob exists but its front matter does not parse.
+ */
+export function readCommittedReceipt(git: SealingGit, receiptRel: string | undefined, blob: string | undefined): CommittedCopy {
+  if (receiptRel === undefined || blob === undefined) return { state: 'missing' };
+  const shown = git.text(['show', `HEAD:${receiptRel}`]);
+  if (shown === undefined) return { state: 'missing' };
+  let committedReceipt: Receipt;
+  try {
+    committedReceipt = parseReceipt(shown);
+  } catch {
+    return { state: 'unparsable', blob };
+  }
+  return { state: 'ok', blob, receipt: committedReceipt, facts: extractDeliveryFacts(committedReceipt) };
 }

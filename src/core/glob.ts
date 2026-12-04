@@ -85,6 +85,23 @@ export function findUnsupportedPathDeclarations(declarations: readonly string[])
 }
 
 /**
+ * One error sentence naming every offending declaration verbatim, shared by the
+ * command-layer preflights (`run`, `dispatch`, `check-return`) so an unsupported
+ * form is rejected before any git or executor call at all entry points.
+ */
+export function unsupportedPathDeclarationsMessage(
+  entries: ReadonlyArray<{ where: string; declaration: string }>,
+): string {
+  const list = entries.map((entry) => `${entry.where}: \`${entry.declaration}\``).join(', ');
+  return (
+    `Unsupported path declaration(s) — ${list}. ` +
+    'Supported forms are an exact path, `<dir>/**`, `<dir>/*` and a trailing `*` ' +
+    '(a middle wildcard such as `tool*.ts` is never matched silently); ' +
+    'the command stopped before any git or executor call.'
+  );
+}
+
+/**
  * The single matcher. `declaration` must be one supported form; anything else throws
  * `UnsupportedPathDeclarationError` naming the declaration. `filePath` is matched literally
  * after normalization (a real path may contain characters like `?` without being a pattern).

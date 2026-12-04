@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { basename, isAbsolute, join, resolve, sep } from 'node:path';
 import { loadFlowConfig } from '../core/config.ts';
-import { parseAgentRunLedgerText } from '../core/agent-runs.ts';
+import { AgentRunsInputError, parseAgentRunLedgerText, runnerLedgerPaths } from '../core/agent-runs.ts';
 import {
   buildProjectStatus,
   decodeCursor,
@@ -64,6 +64,14 @@ export interface ProjectStatusOptions {
    */
   gitProbePathCap?: number;
   gitStatusLineCap?: number;
+  /**
+   * PF-EFF-06 C2 test seam for the external runner-ledger partition location
+   * (same shape as `runnerLedgerPaths` options). The CLI passes nothing: the
+   * default reads `FLOW_HOME` when set and falls back to `~/.project-flow`, so
+   * the normal command includes the partition without any env requirement.
+   */
+  runnerLedgerEnv?: NodeJS.ProcessEnv;
+  runnerLedgerHome?: () => string;
 }
 
 export interface ProjectStatusCommandResult {
@@ -270,7 +278,7 @@ interface ProjectCollect {
   receiptPaths: string[];
 }
 
-function collectCandidate(cand: CandidateDir, state: ScanState): ProjectCollect | null {
+function collectCandidate(cand: CandidateDir, state: ScanState, options: ProjectStatusOptions): ProjectCollect | null {
   const dir = cand.dir;
   const worktreeId = deriveWorktreeId(deriveProjectId(cand.rootIndex, cand.relPathFromRoot || basename(dir)), cand.relPathFromRoot || basename(dir));
   let config: import('../core/config.ts').FlowConfig | null = null;
@@ -411,6 +419,60 @@ function collectCandidate(cand: CandidateDir, state: ScanState): ProjectCollect 
       collect.unreadableDirs.push({ kind: 'ledgers', path: LEDGER_REL_POSIX });
     }
   }
+
+  // PF-EFF-06 C2: the default scan also covers the current clone's external
+  // runner-ledger partition (PF-EFF-04 location rule:
+  // `$FLOW_HOME/runner-ledger/projects/<clone>/docs/engineering/evidence/agent-runs.jsonl`).
+  // No env is required to reach it: FLOW_HOME is optional and defaults to
+  // ~/.project-flow. Legacy in-repo rows above stay readable; byte-identical
+  // overlap collapses in the shared projection (whole-file copies collapse in
+  // mergeBlobs, identical rows collapse per run key, different rows survive as
+  // conflicts). Non-git scratch dirs keep the partition at the in-worktree file
+  // already read. Resolution or read failures are reported as `ledger-unreadable`
+  // diagnostics — those runs stay unknown, never silently empty. Symlinks and
+  // oversized files follow the same allowlist rules as the in-repo ledger.
+  try {
+    const partition = runnerLedgerPaths(dir, {
+      ...(options.runnerLedgerEnv === undefined ? {} : { env: options.runnerLedgerEnv }),
+      ...(options.runnerLedgerHome === undefined ? {} : { homeDir: options.runnerLedgerHome }),
+    });
+    const externalPath = partition.agentRuns;
+    if (!partition.inWorktree && externalPath !== ledgerPath) {
+      let externalStats;
+      try {
+        externalStats = lstatSync(externalPath);
+      } catch {
+        externalStats = null;
+      }
+      if (externalStats !== null && externalStats.isSymbolicLink()) {
+        addScanDiag(state, 'symlink-skipped', 1, 'external runner-ledger entry is a symlink; skipped, never followed; those runs are unknown, not empty', toPosix(externalPath));
+      } else if (externalStats !== null && !externalStats.isFile()) {
+        addScanDiag(state, 'ledger-unreadable', 1, 'external runner-ledger entry is not a regular file; those runs are unknown, not empty', toPosix(externalPath));
+      } else if (externalStats !== null && externalStats.size > STATUS_SCAN_CAPS.maxFileBytes) {
+        addScanDiag(state, 'file-too-large', 1, 'external runner-ledger exceeds the read cap; those runs are unknown, not empty', toPosix(externalPath));
+      } else if (externalStats !== null) {
+        try {
+          const text = readFileSync(externalPath, 'utf8');
+          const blob: ContentBlob = { relPath: LEDGER_REL_POSIX, sha256: sha256File(text), text, worktreeIds: [worktreeId] };
+          collect.ledgers.push(blob);
+          for (const record of parseAgentRunLedgerText(text, true).records) {
+            if (typeof record.receiptPath === 'string') collect.receiptPaths.push(record.receiptPath);
+          }
+        } catch (error) {
+          const code = (error as NodeJS.ErrnoException).code;
+          addScanDiag(state, 'ledger-unreadable', 1, 'external runner-ledger could not be read' + (code === undefined ? '' : ` (${code})`) + '; those runs are unknown, not empty', toPosix(externalPath));
+        }
+      }
+      // externalStats === null: no partition rows for this clone yet; that is absence of data, not a failure.
+    }
+  } catch (error) {
+    if (error instanceof AgentRunsInputError) {
+      addScanDiag(state, 'ledger-unreadable', 1, 'external runner-ledger partition unavailable: ' + error.message + '; those runs are unknown, not empty', error.path ?? null);
+    } else {
+      throw error;
+    }
+  }
+
   scanAllowedDocs(dir, worktreeId, collect, state);
   return collect;
 }
@@ -816,7 +878,7 @@ export function buildProjectStatusReport(options: ProjectStatusOptions): Project
 
   const collected: ProjectCollect[] = [];
   for (const cand of candidates) {
-    const item = collectCandidate(cand, state);
+    const item = collectCandidate(cand, state, options);
     if (item !== null) collected.push(item);
   }
 
