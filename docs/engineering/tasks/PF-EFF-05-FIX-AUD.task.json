@@ -9,7 +9,7 @@
   "preparation_status": "prepared",
   "repo": {
     "path": "/Applications/My_everything/dsh/project-flow-eff-05-fix-aud",
-    "head": "8b129c6"
+    "head": "671cd19c6a30671d4c5d639d207d54147bd554ee"
   },
   "objective": "Independently verify PF-EFF-05-FIX. Reproduce the section-removal bypass from the audit finding: a working-tree receipt with the delivery-facts section deleted must fail with a precise FACT-02 error that names both the committed and working blobs, even when the committed receipt seals facts. Verify the F9(b) worktree-only evidence coverage and duplicate-evidence deduplication. Re-run the quality gate and confirm no product behavior outside the allowed change.",
   "required_reading": [
@@ -98,14 +98,14 @@
   "delivery": {
     "requireCommit": true,
     "checkReturn": true,
-    "base": "HEAD"
+    "base": "671cd19c6a30671d4c5d639d207d54147bd554ee"
   },
   "estimate": {
     "minutes": 70,
     "extensionMinutes": 30,
     "confidence": "medium",
-    "basis": "L2 audit. Qwen paused; MiMo Pro not read-only; CodeBuddy Bash denied; Copilot monthly quota exceeded. DSH read-only (dsh-deepseek-ro) has a read-only sandbox and command execution and was probed successfully on pwd/echo.",
-    "primary": "dsh-deepseek-ro",
+    "basis": "L2 audit. Read-only sandbox denied test temp dirs (EPERM mkdtemp), so this audit uses DSH workspace-write with role-level read-only and allowed_paths/check-return enforcing no product change. Qwen paused; Copilot quota exceeded; CodeBuddy Bash denied; Grok RO cannot execute headless commands.",
+    "primary": "dsh-audit",
     "fallback": [
       "grok-47-ro"
     ]
