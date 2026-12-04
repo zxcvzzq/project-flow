@@ -52,9 +52,28 @@ export function splitSections(body: string, bodyStartLine: number): Section[] {
   return sections;
 }
 
-/** Match headings by substring: `未验证项与风险` also matches `未验证`. */
+/**
+ * English headings are the primary engineering language. The Chinese keywords stay as
+ * stable contract tokens for older receipts and for the current bilingual templates, so
+ * both `## One-line result` and `## 一句话结果` resolve to the same section.
+ */
+const SECTION_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  '一句话结果': ['One-line result', 'Result'],
+  '判据对照': ['Criteria matrix', 'Criteria'],
+  '变更文件': ['Changed files', 'Changes'],
+  '验证证据': ['Verification evidence', 'Evidence'],
+  '未验证': ['Unverified'],
+  '自决记录': ['Self-decisions'],
+  '需要人工复核': ['Human review required'],
+  '经验系统交付检查': ['Experience delivery check'],
+  '本次发现': ['Findings'],
+  '需要决定': ['Decisions required'],
+};
+
+/** Match headings by substring: `未验证项与风险` also matches `未验证`; English aliases resolve too. */
 export function findSection(sections: readonly Section[], keyword: string): Section | undefined {
-  return sections.find((section) => section.title.includes(keyword));
+  const aliases = SECTION_ALIASES[keyword] ?? [];
+  return sections.find((section) => [keyword, ...aliases].some((candidate) => section.title.includes(candidate)));
 }
 
 const PLACEHOLDERS = new Set([
