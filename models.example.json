@@ -501,6 +501,12 @@
       "model": "grok-4.20",
       "tier": "standard",
       "note": "Grok 4.2/4.20 实施候选（负责人 2026-12-04 指定）；首次派单前用 grok models 复核模型 id 与登录态。"
+    },
+    "dsh-audit": {
+      "executor": "dsh-audit",
+      "model": "deepseek-v4-flash",
+      "tier": "high",
+      "note": "Independent audit model using DSH workspace-write for test temp dirs; role-level read-only and allowed_paths/check-return keep product code unchanged."
     }
   },
   "profiles": {
