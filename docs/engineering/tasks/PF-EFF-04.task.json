@@ -79,7 +79,8 @@
     "tests/run-log.test.ts",
     "docs/engineering/evidence/PF-EFF-04/**",
     "docs/engineering/tasks/交付-PF-EFF-04.md",
-    "docs/engineering/experience/GEN-PF-EFF-04.md"
+    "docs/engineering/experience/GEN-PF-EFF-04.md",
+    "docs/engineering/plans/PF-EFFICIENCY-PILOT.md"
   ],
   "forbidden_paths": [
     "src/commands/dispatch.ts",

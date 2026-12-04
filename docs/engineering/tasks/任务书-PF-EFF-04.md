@@ -18,7 +18,7 @@ risk: L2
 - Repository: /Applications/My_everything/dsh/project-flow-eff-04
 - HEAD: cda7672
 - Read-only: no
-- Allowed paths: src/commands/run.ts, src/core/agent-runs.ts, src/core/run-log.ts, src/commands/run-log.ts, tests/agent-runs.test.ts, tests/run.test.ts, tests/run-log.test.ts, docs/engineering/evidence/PF-EFF-04/**, docs/engineering/tasks/交付-PF-EFF-04.md, docs/engineering/experience/GEN-PF-EFF-04.md
+- Allowed paths: src/commands/run.ts, src/core/agent-runs.ts, src/core/run-log.ts, src/commands/run-log.ts, tests/agent-runs.test.ts, tests/run.test.ts, tests/run-log.test.ts, docs/engineering/evidence/PF-EFF-04/**, docs/engineering/tasks/交付-PF-EFF-04.md, docs/engineering/experience/GEN-PF-EFF-04.md, docs/engineering/plans/PF-EFFICIENCY-PILOT.md
 - Forbidden paths: src/commands/dispatch.ts, src/commands/check-return.ts, src/cli.ts, src/core/receipt.ts, models.json, models.example.json, .flow.json, docs/kit/**, docs/engineering/tasks/PF-EFF-04.task.json, docs/engineering/evidence/agent-runs.jsonl, docs/engineering/evidence/quota.jsonl
 - Risk: L2
 
