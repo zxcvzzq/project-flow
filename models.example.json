@@ -477,15 +477,28 @@
       "effort": "xhigh",
       "tier": "high",
       "note": "Antigravity 高档：2026-12-03 登录恢复，CLI 支持 low|medium|high|xhigh|max；本档尚未单独真实验证。"
+    },
+    "grok-47-plan": {
+      "executor": "grok",
+      "model": "grok-4.7",
+      "tier": "high",
+      "note": "Grok 4.7 规划候选（负责人 2026-12-04 指定）；需 grok CLI 已登录；只读审计用 grok-47-ro。"
+    },
+    "grok-420-build": {
+      "executor": "grok",
+      "model": "grok-4.20",
+      "tier": "standard",
+      "note": "Grok 4.2/4.20 实施候选（负责人 2026-12-04 指定）；首次派单前用 grok models 复核模型 id 与登录态。"
     }
   },
   "profiles": {
     "planner": {
       "prefer": [
         "gpt-astra",
+        "grok-47-plan",
         "mimo-pro"
       ],
-      "note": "决策与计划：先 gpt-astra；额度不足换便宜的 mimo-pro。"
+      "note": "决策与计划：先 gpt-astra；Grok 4.7 可作第二规划位；额度不足换 mimo-pro。"
     },
     "builder": {
       "adaptive": true,
@@ -494,11 +507,14 @@
         "codebuddy-hy4",
         "mimo-flash",
         "grok-build-fast",
+        "grok-420-build",
+        "agy-hydrogen-high",
+        "agy-hydrogen-medium",
         "dsh-deepseek",
         "codex-sol",
         "cc-qwen38-flash"
       ],
-      "note": "默认加权：CodeBuddy 优先，MiMo 次位，qwen3.8-flash 末位（2026-12-04 负责人指示：先用完 CodeBuddy）。"
+      "note": "默认加权：CodeBuddy 优先，MiMo 次位；Grok 4.2/4.20、Antigravity Hydrogen high/medium 进入候选池；qwen3.8-flash 末位。2026-12-04 负责人指示。"
     },
     "auditor": {
       "prefer": [
@@ -507,7 +523,7 @@
         "codebuddy-hy4-ro",
         "cc-qwen38-flash-ro"
       ],
-      "note": "独立审计：L2 默认 Claude Code Qwen4-Max 只读；Grok 4.7 内核只读为第二选择；qwen3.8-flash 仅用于低成本/简单审计。"
+      "note": "独立审计：Qwen4-Max 只读为默认；Grok 4.7 只读为第二选择；qwen3.8-flash 仅用于低成本/简单审计。"
     },
     "reviewer": {
       "prefer": [
@@ -516,7 +532,7 @@
         "codebuddy-hy4-ro",
         "cc-qwen38-flash-ro"
       ],
-      "note": "独立复核：L2 与审计同档，优先 Qwen4-Max；简单复核可用 qwen3.8-flash。"
+      "note": "独立复核：与 auditor 同档；Qwen4-Max 默认，Grok 4.7 次选。"
     },
     "ops": {
       "adaptive": true,
@@ -563,10 +579,12 @@
         "dsh-deepseek",
         "mimo-flash",
         "grok-build-fast",
+        "grok-420-build",
+        "agy-hydrogen-high",
         "cc-qwen38-flash",
         "codebuddy-hy4"
       ],
-      "note": "L2+ 或用户点名时的高保证实施池：Codex Sol high 首选，DSH DeepSeek Flash 次选；不替换默认加权池，需显式 --profile builder-strong。"
+      "note": "L2+ 显式实施池：Codex Sol 首选，DSH DeepSeek 次选；Grok 4.2/4.20 与 Antigravity Hydrogen high 为新增候补。"
     }
   },
   "roles": {
