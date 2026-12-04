@@ -104,13 +104,13 @@ $ check-return … --repo=/tmp/pf-eff04-aud/wt-a  --base=HEAD --json  → exit=0
 - F1 的裁决：是否按 CHANGES_REQUESTED 派单修复（区分探测失败与非 git），或接受显式例外（至少补 warning）；红线措辞未给 git 降级环境豁免，审计员无权自行豁免。
 - F2 的去重语义取舍（原始字节 vs 投影键）由 lead 决定；不阻塞本批。
 - builder 回执 D2（project-status/scorecard 喂数改线）确认仍开放，归 PF-EFF-06；本审计核实两文件仍硬编码仓内路径。
-- 派发要求 requireCommit=true 与审计员 playbook“不 commit”存在张力：按任务书 Delivery 节执行，仅提交审计产物（回执+证据），不 push、不 gate；如 lead 认为审计位不应提交，请回退该提交并明示规则。
+- 派发要求 requireCommit=true 与审计员 playbook“不 commit”存在张力：按任务书 Delivery 节执行，仅提交审计产物（回执+证据，提交 9f233c1），不 push、不 gate；如 lead 认为审计位不应提交，请回退该提交并明示规则。
 
 ## 经验系统交付检查 (Experience delivery check)
 
 - 采纳：任务包 candidates 为空（“no candidates injected”），无注入项可采纳；检索记录由派单方记录于 experience.note。
 - 未采纳：无。
-- 新增：无新增（任务包注明“no new lesson until accepted”；审计缺陷记录于 Findings，不作为经验提案；未写 GEN-PF-EFF-04-AUD.md，未改 docs/kit）。
+- 新增：无新增（任务包注明“no new lesson until accepted”；审计缺陷记录于缺陷清单，不作为经验提案；未写 GEN-PF-EFF-04-AUD.md，未改 docs/kit）。
 
 ## 本次发现 (Findings)
 
