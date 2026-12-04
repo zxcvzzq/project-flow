@@ -1,0 +1,130 @@
+{
+  "id": "PF-EFF-03-AUD",
+  "title": "PF-EFF-03 independent audit: one scope and preflight path matcher",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-03-aud",
+    "head": "ba6785b"
+  },
+  "objective": "Independently audit PF-EFF-03. Confirm one path-declaration matcher is shared by rules and delivery, middle wildcards are rejected before any git command with the declaration named, exact/`/**`/`/*`/suffix-* semantics agree across both entries, and the R5A/R3 regressions are real. Re-run the suite and check-return from a clean tree; do not modify product code.",
+  "required_reading": [
+    {
+      "path": "src/core/glob.ts",
+      "section": "matchPathDeclaration and matchesAny"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "section": "CR-04/CR-12 use of the matcher"
+    },
+    {
+      "path": "src/core/delivery.ts",
+      "section": "commit scope use of the matcher"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-EFF-03.task.json",
+      "section": "C1-C4"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-03.md",
+      "section": "builder claims and evidence"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EFF-03-AUD/**",
+    "docs/engineering/tasks/交付-PF-EFF-03-AUD.md",
+    "docs/engineering/experience/GEN-PF-EFF-03-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/engineering/tasks/PF-EFF-03.task.json",
+    "docs/engineering/tasks/交付-PF-EFF-03.md",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "There is exactly one production path-declaration matcher. Both `src/core/rules.ts` and `src/core/delivery.ts` call it; no second glob engine or private delivery matcher remains. Show grep and call sites.",
+      "evidence": "docs/engineering/evidence/PF-EFF-03-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Middle wildcards such as `tool*.ts` and `sql/*_validation_trials.sql` are rejected before any git command, and the error names the declaration. Exact, `<dir>/**`, `<dir>/*`, and suffix-`*` forms are accepted with the documented semantics. Verify with your own probe.",
+      "evidence": "docs/engineering/evidence/PF-EFF-03-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "A cross-entry table shows rules and delivery agree on the same declaration/path pairs, including the R5A and R3 regressions. No entry silently treats a declaration differently.",
+      "evidence": "docs/engineering/evidence/PF-EFF-03-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: typecheck 0; full `npm run check` at least 951/951; check-return errors=0; no change to run/dispatch/gate/cli, task packages, models, or ledgers.",
+      "evidence": "docs/engineering/evidence/PF-EFF-03-AUD/C4.md"
+    },
+    {
+      "id": "V1",
+      "statement": "Independent re-run: do not reuse builder probe output as evidence. Run the matcher and check-return on a fresh exact path, an accepted glob, and both rejected middle wildcards; record exit codes and message text.",
+      "evidence": "docs/engineering/evidence/PF-EFF-03-AUD/V1.md"
+    }
+  ],
+  "non_goals": [
+    "Do not wire preflight into `flow run`/`dispatch` (PF-EFF-06). Do not change the matcher. Do not run the formal gate."
+  ],
+  "red_lines": [
+    "Do not accept a second matcher or a silent fallback. Do not accept a middle wildcard that only fails after a git command. Do not modify product code to make the audit pass."
+  ],
+  "self_check": [
+    "Every claim has a command, exit code and file:line.",
+    "Name any unverified end-to-end preflight item as PF-EFF-06."
+  ],
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 25,
+    "confidence": "medium",
+    "basis": "Core matcher and regression audit with an independent probe; no product edits. Qwen4-Max is the capable auditor.",
+    "primary": "cc-qwen4-max-ro",
+    "fallback": [
+      "cc-qwen38-flash-ro"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "note": "Audit does not change product docs; findings go into the audit receipt."
+  },
+  "experience": {
+    "note": "Scope-matcher audit; no new lesson until accepted.",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  }
+}
