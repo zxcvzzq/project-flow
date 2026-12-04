@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -365,4 +365,151 @@ test('PF-EFF-04: runs CLI on a git project lists legacy and external rows togeth
   const ids = payload.records.map((record) => record.runId);
   assert.ok(ids.includes('cli-legacy'));
   assert.ok(ids.includes('cli-external'));
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-04-FIX — a failed git probe is an error, never a "non-git" fallback (audit F1)
+// ---------------------------------------------------------------------------
+
+/** A temp bin dir with a fake `git` executable; returned dir is meant to go in front of PATH. */
+function fakeGitBin(t: { after: (fn: () => void) => void }, script: string): string {
+  const bin = mkdtempSync(join(tmpdir(), 'flow-eff04fix-bin-'));
+  t.after(() => rmSync(bin, { recursive: true, force: true }));
+  writeFileSync(join(bin, 'git'), script);
+  chmodSync(join(bin, 'git'), 0o755);
+  return bin;
+}
+
+function withPath(pathValue: string, fn: () => void): void {
+  const saved = process.env.PATH;
+  process.env.PATH = pathValue;
+  try {
+    fn();
+  } finally {
+    process.env.PATH = saved;
+  }
+}
+
+/** Probe failures must raise AgentRunsInputError naming the project path and the underlying error. */
+function assertProbeFailure(
+  core: typeof import('../src/core/agent-runs.ts'),
+  dir: string,
+  fn: () => unknown,
+  reasonPattern: RegExp,
+): void {
+  assert.throws(fn, (error: unknown) => {
+    assert.ok(error instanceof core.AgentRunsInputError, `expected AgentRunsInputError, got ${String(error)}`);
+    assert.ok(error.message.includes(dir), `message must name the project path: ${error.message}`);
+    assert.match(error.message, /git probe failed/i);
+    assert.match(error.message, reasonPattern);
+    assert.equal(error.path, dir);
+    return true;
+  });
+}
+
+test('PF-EFF-04-FIX C1: git exiting 128 with a non-not-a-repository message fails closed, no in-worktree ledger', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t); // built with the real git before any shim
+  const bin = fakeGitBin(t, [
+    '#!/bin/sh',
+    `echo "fatal: detected dubious ownership in repository at '${dir}'" >&2`,
+    'exit 128',
+    '',
+  ].join('\n'));
+  withPath(`${bin}:${process.env.PATH}`, () => {
+    assertProbeFailure(core, dir, () => core.runnerLedgerPaths(dir, { env }), /dubious ownership/);
+    // the reader must fail the same way — never silently fall back to the in-worktree ledger
+    assertProbeFailure(core, dir, () => core.readAgentRunRecords(dir, false, { env }), /dubious ownership/);
+  });
+  assert.equal(existsSync(join(dir, 'docs', 'engineering', 'evidence', 'quota.jsonl')), false);
+  assert.equal(existsSync(join(dir, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl')), false);
+});
+
+test('PF-EFF-04-FIX C1: an unexpected git exit code surfaces the code and stderr', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const bin = fakeGitBin(t, '#!/bin/sh\necho "fatal: repository looks like garbage" >&2\nexit 65\n');
+  withPath(`${bin}:${process.env.PATH}`, () => {
+    assertProbeFailure(core, dir, () => core.runnerLedgerPaths(dir, { env }), /exited 65.*garbage/s);
+  });
+});
+
+test('PF-EFF-04-FIX C1: git missing from PATH fails closed (spawn ENOENT is not "non-git")', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const emptyBin = mkdtempSync(join(tmpdir(), 'flow-eff04fix-empty-'));
+  t.after(() => rmSync(emptyBin, { recursive: true, force: true }));
+  withPath(emptyBin, () => {
+    assertProbeFailure(core, dir, () => core.runnerLedgerPaths(dir, { env }), /not on PATH/);
+  });
+});
+
+test('PF-EFF-04-FIX C1: a non-executable git binary (EACCES) fails closed', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const bin = fakeGitBin(t, '#!/bin/sh\nexit 0\n');
+  chmodSync(join(bin, 'git'), 0o644);
+  // A single-entry PATH makes libuv report the non-executable hit as EACCES
+  // instead of skipping it while scanning the remaining entries.
+  withPath(bin, () => {
+    assertProbeFailure(core, dir, () => core.runnerLedgerPaths(dir, { env }), /not be executed.*EACCES/s);
+  });
+});
+
+test('PF-EFF-04-FIX C1: a git probe that exceeds its timeout fails closed (~5s by design)', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const bin = fakeGitBin(t, '#!/bin/sh\nsleep 30\n');
+  withPath(`${bin}:${process.env.PATH}`, () => {
+    assertProbeFailure(core, dir, () => core.runnerLedgerPaths(dir, { env }), /timed out/);
+  });
+});
+
+test('PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git', (t) => {
+  return import('../src/core/agent-runs.ts').then((core) => {
+    const dir = mkdtempSync(join(tmpdir(), 'flow-eff04fix-badgit-'));
+    const dir2 = mkdtempSync(join(tmpdir(), 'flow-eff04fix-emptygit-'));
+    t.after(() => {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir2, { recursive: true, force: true });
+    });
+    // a .git file whose gitdir target does not exist: git errors with
+    // "not a git repository: <path>" (no "parent directories" wording) -> probe failure
+    writeFileSync(join(dir, '.git'), 'gitdir: /nonexistent/repo/.git\n');
+    assertProbeFailure(core, dir, () => core.runnerLedgerPaths(dir, { env: { FLOW_HOME: dir } }), /not a git repository: \/nonexistent/);
+    // an empty .git dir: git answers the canonical "not a repository (or any of the parent
+    // directories)" message, but the visible .git entry means a corrupt/permission-deprived
+    // repository attempt, never a genuine scratch dir
+    mkdirSync(join(dir2, '.git'));
+    assert.throws(() => core.runnerLedgerPaths(dir2, { env: { FLOW_HOME: dir2 } }), (error: unknown) => {
+      assert.ok(error instanceof core.AgentRunsInputError, String(error));
+      assert.ok(error.message.includes(dir2));
+      assert.match(error.message, /corrupt or unreadable/i);
+      assert.equal(error.path, dir2);
+      return true;
+    });
+    assert.equal(existsSync(join(dir2, 'docs')), false);
+  });
+});
+
+test('PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths', async () => {
+  const core = await import('../src/core/agent-runs.ts');
+  const dir = mkdtempSync(join(tmpdir(), 'flow-eff04fix-nongit-'));
+  try {
+    const paths = core.runnerLedgerPaths(dir, { env: { FLOW_HOME: dir } });
+    assert.equal(paths.inWorktree, true);
+    assert.equal(paths.agentRuns, join(dir, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl'));
+    assert.equal(paths.quota, join(dir, 'docs', 'engineering', 'evidence', 'quota.jsonl'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('PF-EFF-04-FIX C2: a normal git worktree still resolves to the external per-project ledger', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t);
+  const paths = core.runnerLedgerPaths(dir, { env });
+  assert.equal(paths.inWorktree, false);
+  const home = env.FLOW_HOME ?? '';
+  assert.ok(home !== '' && paths.agentRuns.startsWith(join(home, 'runner-ledger')), paths.agentRuns);
 });

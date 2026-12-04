@@ -8,7 +8,10 @@
  *   clone shares one ledger. The in-repo relative layout is mirrored under the
  *   partition root, so read-only legacy scanners can point at it as a project root.
  * - non-git scratch directories: no delivery worktree exists, so the legacy
- *   in-worktree paths remain the ledger location.
+ *   in-worktree paths remain the ledger location — but only when the git probe
+ *   *confirms* "not a repository". Any probe failure (missing git, timeout,
+ *   permission/safe.directory error, corrupt repository, unexpected exit) is an
+ *   error, never a non-git fallback (PF-EFF-04-FIX, audit finding F1).
  * Reads merge the legacy in-repo rows with the external rows; byte-identical
  * overlap (post-migration copies) collapses once, any other duplicate is kept
  * so conflicts surface downstream. A resolution or read failure is always
@@ -16,7 +19,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
+import { appendFileSync, lstatSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { FlowHomeError, resolveFlowHome } from './home.ts';
 import { LockError, withLock } from './lock.ts';
@@ -221,36 +224,125 @@ export interface RunnerLedgerPaths {
   quota: string;
   /** Root of the external per-project partition; equals the project dir when inWorktree. */
   root: string;
-  /** True when the project is not a git repo: the legacy in-worktree location remains. */
+  /** True only when the git probe confirmed the project is outside every repository. */
   inWorktree: boolean;
+}
+
+type GitProbeOutcome =
+  | { kind: 'root'; commonDir: string }
+  | { kind: 'not-repository' }
+  | { kind: 'failure'; reason: string };
+
+/**
+ * Git's canonical fatal for "no repository in this directory or any ancestor".
+ * Other exit-128 messages (e.g. `not a git repository: <path>` from an unresolvable
+ * .git file, `invalid gitfile format`, `detected dubious ownership`) mean a
+ * repository attempt exists whose identity could NOT be established — audit F1:
+ * those must fail closed, never be mistaken for a genuine non-git scratch dir.
+ */
+const NOT_A_REPOSITORY_MESSAGE = /not a git repository \(or any of the parent directories\)/;
+
+/** One read-only git probe (`--no-optional-locks`), classified instead of swallowed. */
+function probeGitCommonDir(projectDir: string, args: string[]): GitProbeOutcome {
+  try {
+    const out = execFileSync('git', ['--no-optional-locks', ...args], {
+      cwd: projectDir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 5_000,
+      // LC_ALL=C pins the fatal messages this classifier reads, so a localized
+      // git cannot silently turn a probe failure into the non-git fallback.
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' },
+    }).trim();
+    if (out === '') return { kind: 'failure', reason: 'git exited 0 without printing a common directory.' };
+    return { kind: 'root', commonDir: out };
+  } catch (error) {
+    const failure = error as NodeJS.ErrnoException & { status?: number | null; signal?: string | null; stderr?: string };
+    if (failure.code === 'ENOENT') {
+      return { kind: 'failure', reason: 'git is not on PATH (spawn ENOENT).' };
+    }
+    if (failure.code === 'ETIMEDOUT') {
+      return { kind: 'failure', reason: 'the git probe timed out after 5000ms.' };
+    }
+    if (failure.code === 'EACCES' || failure.code === 'EPERM') {
+      return { kind: 'failure', reason: `git could not be executed (${failure.code}).` };
+    }
+    const stderr = (failure.stderr ?? '').trim();
+    if (typeof failure.status === 'number' && failure.status === 128 && NOT_A_REPOSITORY_MESSAGE.test(stderr)) {
+      return { kind: 'not-repository' };
+    }
+    const firstLine = stderr.split('\n')[0] ?? '';
+    if (typeof failure.status === 'number') {
+      return { kind: 'failure', reason: `git exited ${failure.status}${firstLine === '' ? '' : `: ${firstLine}`}.` };
+    }
+    if (failure.signal !== undefined && failure.signal !== null) {
+      return { kind: 'failure', reason: `git was killed by ${failure.signal}.` };
+    }
+    return { kind: 'failure', reason: failure.message ?? String(error) };
+  }
+}
+
+/**
+ * True when the directory itself carries a `.git` entry (or its status cannot be
+ * read, which is treated as visible): git answered "no repository anywhere" yet
+ * the entry is there, so this is a corrupt or unreadable repository attempt —
+ * never a genuine scratch dir (empty .git, .git stripped of read permission, …).
+ */
+function hasVisibleGitEntry(projectDir: string): boolean {
+  try {
+    lstatSync(join(projectDir, '.git'));
+    return true;
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return code !== 'ENOENT' && code !== 'ENOTDIR';
+  }
 }
 
 /**
  * Realpath of the clone root (the git common dir's parent) shared by all worktrees
- * of one clone; '' when git is unavailable or the directory is not a repository.
+ * of one clone. '' only when git confirms the directory is outside every repository;
+ * when repository identity cannot be established (missing git, timeout, permission
+ * or safe.directory error, corrupt repository, unexpected exit) this throws
+ * AgentRunsInputError so the command fails closed instead of writing runner
+ * ledgers back into a possibly-git worktree (PF-EFF-04-FIX, audit finding F1).
  * Read-only probe (`--no-optional-locks`), never writes.
  */
 function gitProjectRoot(projectDir: string): string {
-  const call = (args: string[]): string => {
-    try {
-      return execFileSync('git', ['--no-optional-locks', ...args], {
-        cwd: projectDir,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-        timeout: 5_000,
-        env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
-      }).trim();
-    } catch {
-      return '';
+  let outcome = probeGitCommonDir(projectDir, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
+  if (outcome.kind === 'failure') {
+    // Git predating --path-format answers through the relative form; its answer wins.
+    // Two failures stay a failure (the combined reason keeps both probes visible).
+    const relative = probeGitCommonDir(projectDir, ['rev-parse', '--git-common-dir']);
+    if (relative.kind === 'root') {
+      outcome = { kind: 'root', commonDir: resolve(projectDir, relative.commonDir) };
+    } else if (relative.kind === 'not-repository') {
+      outcome = relative;
+    } else {
+      outcome = { kind: 'failure', reason: `${outcome.reason}; fallback probe: ${relative.reason}` };
     }
-  };
-  let common = call(['rev-parse', '--path-format=absolute', '--git-common-dir']);
-  if (common === '') {
-    const relative = call(['rev-parse', '--git-common-dir']);
-    if (relative !== '') common = resolve(projectDir, relative);
   }
-  if (common === '') return '';
-  const toplevel = dirname(common);
+
+  if (outcome.kind === 'not-repository') {
+    if (hasVisibleGitEntry(projectDir)) {
+      throw new AgentRunsInputError(
+        `git reports "${projectDir}" as not a repository, but a .git entry is present there: `
+          + 'the repository is corrupt or unreadable, so its identity could not be established.',
+        'Fix repository access (permissions, `git config --global --add safe.directory <path>`, or restore the .git entry), '
+          + 'then retry; project-flow refuses to write runner ledgers into the worktree while the git state is ambiguous.',
+        projectDir,
+      );
+    }
+    return '';
+  }
+  if (outcome.kind === 'failure') {
+    throw new AgentRunsInputError(
+      `The git probe failed for ${projectDir}: ${outcome.reason}`,
+      'Install or repair git, then retry; project-flow fails closed instead of treating a git project as a '
+        + 'non-git scratch directory, which would write the runner ledgers back into the delivery worktree.',
+      projectDir,
+    );
+  }
+  const toplevel = dirname(outcome.commonDir);
   try {
     return realpathSync(toplevel);
   } catch {
@@ -270,9 +362,11 @@ function ledgerSlug(toplevel: string): string {
 
 /**
  * Resolve where this project's runner ledgers live (see the module header rule).
- * Throws AgentRunsInputError when a git project has an unusable FLOW_HOME; the
- * command layer maps that to exit 2 — it never falls back to the worktree and
- * never drops rows silently.
+ * Throws AgentRunsInputError when the git probe cannot establish repository
+ * identity (missing git, timeout, permission, corrupt repository, unexpected
+ * exit) or when a git project has an unusable FLOW_HOME; the command layer maps
+ * either to exit 2 — it never falls back to the worktree and never drops rows
+ * silently.
  */
 export function runnerLedgerPaths(projectDir: string, options: RunnerLedgerOptions = {}): RunnerLedgerPaths {
   const legacyAgentRuns = join(projectDir, AGENT_RUN_LOG_RELATIVE);

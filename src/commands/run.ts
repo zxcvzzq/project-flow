@@ -9,7 +9,9 @@
  * lives outside the delivery worktree at
  * `$FLOW_HOME/runner-ledger/projects/<clone>/docs/engineering/evidence/quota.jsonl`
  * (non-git scratch dirs keep the legacy in-worktree path); a ledger write failure
- * is reported on the result, never swallowed silently.
+ * is reported on the result, never swallowed silently. PF-EFF-04-FIX: a git probe
+ * that cannot establish repository identity fails the command (exit 2) instead of
+ * falling back to the non-git in-worktree path.
  */
 
 import { spawnSync } from 'node:child_process';

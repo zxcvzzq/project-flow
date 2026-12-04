@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -1327,4 +1327,95 @@ test('invalid FLOW_HOME on a git project fails loudly and never silently drops r
   } finally {
     process.env.FLOW_HOME = saved;
   }
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-04-FIX — fail closed when the git probe fails (audit finding F1)
+// ---------------------------------------------------------------------------
+
+/**
+ * Run one fail-closed scenario on a git project: the probe shim is active for both the
+ * in-process runTask call and the spawned CLI; PATH is always restored.
+ */
+function withProbeShim(script: string, fn: () => void): void {
+  const bin = mkdtempSync(join(tmpdir(), 'flow-runfix-bin-'));
+  writeFileSync(join(bin, 'git'), script);
+  chmodSync(join(bin, 'git'), 0o755);
+  const saved = process.env.PATH;
+  process.env.PATH = `${bin}:${saved}`;
+  try {
+    fn();
+  } finally {
+    process.env.PATH = saved;
+    rmSync(bin, { recursive: true, force: true });
+  }
+}
+
+const DUBIOUS_OWNERSHIP_SHIM = [
+  '#!/bin/sh',
+  'echo "fatal: detected dubious ownership in repository at \'$PWD\'" >&2',
+  'exit 128',
+  '',
+].join('\n');
+
+test('PF-EFF-04-FIX C1: flow run exits 2 on a failed git probe, starts no executor and writes no in-worktree ledger', () => {
+  const dir = tempDir();
+  const id = 'T-EFF04-FIXC1';
+  const taskPath = contractTask(dir, id);
+  const models = writeModels(dir, { beads: [{ stdout: contractReceipt(id) }], receiptVia: true });
+  initializeGit(dir);
+
+  withProbeShim(DUBIOUS_OWNERSHIP_SHIM, () => {
+    assert.throws(() => run({ dir, modelsPath: models, taskPath }), RunInputError);
+    const failed = cli(['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json'], dir);
+    assert.equal(failed.status, 2, `${failed.stdout}\n${failed.stderr}`);
+    const envelope = JSON.parse(failed.stdout) as {
+      ok: boolean;
+      error: { code: string; message: string; hint?: string; path?: string };
+    };
+    assert.equal(envelope.ok, false);
+    assert.equal(envelope.error.code, 'input');
+    // C3 wording: the failure names the project path and carries the underlying git error.
+    assert.ok(envelope.error.message.includes(dir), envelope.error.message);
+    assert.match(envelope.error.message, /dubious ownership/);
+    assert.doesNotMatch(failed.stderr, /^\s+at /m, 'no stack trace on stderr');
+  });
+
+  // The fail-closed path is also the no-pollution path: the worktree stays untouched.
+  assert.equal(existsSync(join(dir, AGENT_RUN_LOG_RELATIVE)), false);
+  assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false);
+  assert.equal(existsSync(join(dir, 'docs', 'engineering', 'tasks', `交付-${id}.md`)), false, 'the executor must never start');
+});
+
+test('PF-EFF-04-FIX C3: flow runs (the reader) surfaces the probe failure with the project path and exits 2', () => {
+  const dir = tempDir();
+  initializeGit(dir);
+  mkdirSync(join(dir, 'docs', 'engineering', 'evidence'), { recursive: true });
+  // A legacy in-worktree ledger exists; a probe failure must never make the reader use it silently.
+  writeFileSync(join(dir, AGENT_RUN_LOG_RELATIVE), '{}\n');
+
+  withProbeShim(DUBIOUS_OWNERSHIP_SHIM, () => {
+    const failed = cli(['runs', `--dir=${dir}`, '--json'], dir);
+    assert.equal(failed.status, 2, `${failed.stdout}\n${failed.stderr}`);
+    const envelope = JSON.parse(failed.stdout) as { ok: boolean; error: { code: string; message: string } };
+    assert.equal(envelope.ok, false);
+    assert.equal(envelope.error.code, 'input');
+    assert.ok(envelope.error.message.includes(dir), envelope.error.message);
+    assert.match(envelope.error.message, /dubious ownership/);
+    assert.doesNotMatch(failed.stderr, /^\s+at /m, 'no stack trace on stderr');
+  });
+});
+
+test('PF-EFF-04-FIX C2: a non-git scratch directory still runs end-to-end on the legacy in-worktree ledgers', () => {
+  const dir = tempDir(); // no git init: a genuine scratch dir, probe must confirm not-a-repository
+  const id = 'T-EFF04-FIXC2';
+  const taskPath = contractTask(dir, id);
+  const models = writeModels(dir, { beads: [{ stdout: contractReceipt(id) }], receiptVia: true });
+
+  const result = run({ dir, modelsPath: models, taskPath });
+  assert.equal(result.ok, true, JSON.stringify(result.attempts));
+  assert.equal(result.ledgerPaths?.inWorktree, true);
+  assert.equal(result.ledgerPaths?.agentRuns, join(dir, AGENT_RUN_LOG_RELATIVE));
+  assert.equal(agentRunLines(dir).length, 1, 'the legacy in-worktree agent-runs ledger is still written');
+  assert.equal(ledgerLines(dir).length, 1, 'the legacy in-worktree quota ledger is still written');
 });
