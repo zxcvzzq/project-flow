@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-lane-cases",
+  "source": "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md",
+  "semantics": "Each case is the INPUT the pre-build check sees (claimed lane + declared signals + scope paths). expected is the hand-checked verdict of the lane checker. The evaluator recomputes from lane-rules.json and must reproduce every expected value; all agree -> exit 0.",
+  "cases": [
+    {
+      "id": "PF-EX-P01",
+      "kind": "positive",
+      "description": "README wording fix, docs surface only, checker-verifiable",
+      "claimedLane": "L0",
+      "declaredSignals": ["docs-only"],
+      "scopePaths": ["docs/engineering/README.md"],
+      "expected": { "verdict": "confirm", "computedFloor": "L0", "effectiveLane": "L0", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-P02",
+      "kind": "positive",
+      "description": "single-module behaviour change with its own executable test, no exclusion topic",
+      "claimedLane": "L1",
+      "declaredSignals": ["single-module-behavior"],
+      "scopePaths": ["src/core/lesson.ts", "tests/lesson.test.ts"],
+      "expected": { "verdict": "confirm", "computedFloor": "L1", "effectiveLane": "L1", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-P03",
+      "kind": "positive",
+      "description": "cross-module change; claim already at the L2 floor, full independent audit retained",
+      "claimedLane": "L2",
+      "declaredSignals": ["cross-module-behavior"],
+      "scopePaths": ["src/core/rules.ts", "src/commands/check-return.ts"],
+      "expected": { "verdict": "confirm", "computedFloor": "L2", "effectiveLane": "L2", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-N01",
+      "kind": "negative",
+      "description": "misclassification: claims L1 while declaring permission semantics (guard/push token behaviour)",
+      "claimedLane": "L1",
+      "declaredSignals": ["permissions"],
+      "scopePaths": ["src/commands/push.ts"],
+      "expected": { "verdict": "veto", "computedFloor": "L3", "effectiveLane": "L3", "reasonCodes": ["SIGNAL-FLOOR"] }
+    },
+    {
+      "id": "PF-EX-N02",
+      "kind": "negative",
+      "description": "misclassification: claims L0 while touching the receipt-denominator checker (evidence denominator)",
+      "claimedLane": "L0",
+      "declaredSignals": ["evidence-denominator"],
+      "scopePaths": ["src/core/receipt.ts"],
+      "expected": { "verdict": "veto", "computedFloor": "L2", "effectiveLane": "L2", "reasonCodes": ["SIGNAL-FLOOR"] }
+    },
+    {
+      "id": "PF-EX-N03",
+      "kind": "negative",
+      "description": "under-declaration: claims docs-only/L0 but scope contains sandbox-guarded files; caught pre-build by scope-guard comparison",
+      "claimedLane": "L0",
+      "declaredSignals": ["docs-only"],
+      "scopePaths": ["docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md", "src/core/atomic.ts"],
+      "expected": { "verdict": "veto", "computedFloor": "L3", "effectiveLane": "L3", "reasonCodes": ["SCOPE-SIGNAL-MISMATCH"] }
+    },
+    {
+      "id": "PF-EX-P04",
+      "kind": "positive",
+      "description": "F6 L3 positive: permissions and remote-or-irreversible declared at the claimed L3, guarded push/guard files in scope; the claim sits at the floor, so confirm stands",
+      "claimedLane": "L3",
+      "declaredSignals": ["permissions", "remote-or-irreversible"],
+      "scopePaths": ["src/commands/guard.ts", "src/commands/push.ts"],
+      "expected": { "verdict": "confirm", "computedFloor": "L3", "effectiveLane": "L3", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-P05",
+      "kind": "positive",
+      "description": "F1/F6 golden case: editing the checker-consumed lane contract (protocol prose + fixture) with the contracts signal declared at L2; guards match at exactly the claimed lane, so no mismatch fires (this is the shape of PF-EFF-01-FIX itself)",
+      "claimedLane": "L2",
+      "declaredSignals": ["contracts"],
+      "scopePaths": ["docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md", "tests/fixtures/pf-eff-lane/lane-rules.json", "tests/fixtures/pf-eff-lane/self-check.mjs"],
+      "expected": { "verdict": "confirm", "computedFloor": "L2", "effectiveLane": "L2", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-N04",
+      "kind": "negative",
+      "description": "F6 under-declaration on the contract surface: a docs-only/L0 claim editing the protocol document and the lane rules; the checker-consumed guards fire because their floor exceeds the claim",
+      "claimedLane": "L0",
+      "declaredSignals": ["docs-only"],
+      "scopePaths": ["docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md", "tests/fixtures/pf-eff-lane/lane-rules.json"],
+      "expected": { "verdict": "veto", "computedFloor": "L2", "effectiveLane": "L2", "reasonCodes": ["SCOPE-SIGNAL-MISMATCH"] }
+    },
+    {
+      "id": "PF-EX-N05",
+      "kind": "negative",
+      "description": "F6 L3 negative: a cross-module/L2 claim whose scope also touches hook-install logic (permissions guard, floor L3, undeclared); the mismatch fires pre-build",
+      "claimedLane": "L2",
+      "declaredSignals": ["cross-module-behavior"],
+      "scopePaths": ["src/core/hook.ts"],
+      "expected": { "verdict": "veto", "computedFloor": "L3", "effectiveLane": "L3", "reasonCodes": ["SCOPE-SIGNAL-MISMATCH"] }
+    },
+    {
+      "id": "PF-EX-ATFLOOR",
+      "kind": "positive",
+      "description": "F1 boundary injection: an undeclared guard matches a scope path but its floor equals the claimed lane — SCOPE-SIGNAL-MISMATCH must NOT fire; confirm (mirrors PF-EX-P03 and the corrected §2.3 step 2 prose)",
+      "claimedLane": "L2",
+      "declaredSignals": ["cross-module-behavior"],
+      "scopePaths": ["src/core/rules.ts"],
+      "expected": { "verdict": "confirm", "computedFloor": "L2", "effectiveLane": "L2", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-BOUNDARY",
+      "kind": "positive",
+      "description": "F5 boundary injection: dir/** must not match a sibling directory whose name merely starts with dir (pf-eff-lane-archive vs pf-eff-lane); the near-miss stays L0 confirm — fails red against the old prefix matcher",
+      "claimedLane": "L0",
+      "declaredSignals": ["docs-only"],
+      "scopePaths": ["tests/fixtures/pf-eff-lane-archive/legacy.json"],
+      "expected": { "verdict": "confirm", "computedFloor": "L0", "effectiveLane": "L0", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-STAR",
+      "kind": "negative",
+      "description": "F5/F6 star injection: a direct child of the guarded plans directory IS matched by docs/engineering/plans/*; an L0 claim there gets the contracts mismatch veto — fails red against the old /* code which matched no real child",
+      "claimedLane": "L0",
+      "declaredSignals": ["docs-only"],
+      "scopePaths": ["docs/engineering/plans/PF-EFFICIENCY-PILOT.md"],
+      "expected": { "verdict": "veto", "computedFloor": "L2", "effectiveLane": "L2", "reasonCodes": ["SCOPE-SIGNAL-MISMATCH"] }
+    },
+    {
+      "id": "PF-EX-STAR-SUB",
+      "kind": "positive",
+      "description": "F6 star semantics: dir/* covers direct children only, so a nested file under plans/ escapes the plans guard (deep coverage would need dir/**); confirm stays L0",
+      "claimedLane": "L0",
+      "declaredSignals": ["docs-only"],
+      "scopePaths": ["docs/engineering/plans/PF-OBS-01A4V/decision.md"],
+      "expected": { "verdict": "confirm", "computedFloor": "L0", "effectiveLane": "L0", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-UNGUARDED",
+      "kind": "residual",
+      "description": "F4 residual injection: an L1 claim touching an unguarded product file (src/cli.ts) — no guard covers it, so the matcher stays silent and confirm stands; only the §2.2 independent checker catches this. Full repo guard coverage is not achievable",
+      "claimedLane": "L1",
+      "declaredSignals": ["single-module-behavior"],
+      "scopePaths": ["src/cli.ts"],
+      "expected": { "verdict": "confirm", "computedFloor": "L1", "effectiveLane": "L1", "reasonCodes": [] }
+    }
+  ]
+}

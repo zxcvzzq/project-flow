@@ -1,0 +1,135 @@
+{
+  "id": "PF-EFF-01-FIX-AUD",
+  "title": "PF-EFF-01-FIX independent audit - lane protocol and fixture synchronization",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-01-fix-aud",
+    "head": "550995e"
+  },
+  "objective": "Independently verify that PF-EFF-01-FIX closes audit F1-F6 and does not introduce a new protocol/fixture divergence. Recompute the fixture, reopen the original audit counterexamples, and confirm the protocol, fixture and evaluator now agree on SCOPE-SIGNAL-MISMATCH, confirm/veto, redaction, guards and L3 cases. No product code changes.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-01-FIX.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-01-AUD/C1.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-01-AUD/C2.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md"
+    },
+    {
+      "path": "tests/fixtures/pf-eff-lane/lane-rules.json"
+    },
+    {
+      "path": "tests/fixtures/pf-eff-lane/self-check.mjs"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EFF-01-FIX-AUD/**",
+    "docs/engineering/tasks/交付-PF-EFF-01-FIX-AUD.md",
+    "docs/engineering/experience/GEN-PF-EFF-01-FIX-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md",
+    "tests/fixtures/pf-eff-lane/**",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/tasks/PF-EFF-01-FIX.task.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Recompute all 15 lane fixtures from the delivered tree; 9 confirm / 6 veto / 0 mismatches, deterministic double-run; independently construct at-floor and P03-counterexample cases and confirm they no longer contradict the prose.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Grep the protocol, fixture, evaluator and cases for verdict vocabulary; confirm/veto only, no stale escalate; capCounts counts effective L0/L1 and does not charge veto/upgrade records.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Verify the field-level redaction lists cover task package, evidence files and receipt text; construct one violating case for each and confirm S5 is the stated consequence.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Verify the scopeGuard contract surface: protocol doc, plans/* and pf-eff-lane/** are guarded; docs-only L0 claim is vetoed; /** and /* matcher semantics are correct at directory boundaries and direct children; L3 positive/negative cases exist.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX-AUD/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "Confirm the fix does not touch product code, tests/*.test.ts, task packages, models, or ledgers; typecheck/docs:check/933 tests as claimed; check-return errors=0 at the delivery base.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX-AUD/C5.md"
+    },
+    {
+      "id": "V1",
+      "statement": "Independently reopen the two original P1s and the three strongest P2/P3s from PF-EFF-01-AUD; record each as closed, partially closed or still open with a counterexample.",
+      "evidence": "docs/engineering/evidence/PF-EFF-01-FIX-AUD/V1.md"
+    }
+  ],
+  "non_goals": [
+    "No protocol redesign; only verify the delivered synchronization.",
+    "No product integration."
+  ],
+  "red_lines": [
+    "Do not accept the fixture as self-consistent without reopening the prose. Do not treat a passing fixture as proof that the guard covers real repository paths."
+  ],
+  "self_check": [
+    "Show the exact fixture command, counts and exit code.",
+    "Name every original audit finding and its disposition."
+  ],
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 25,
+    "confidence": "medium",
+    "primary": "cc-qwen4-max-ro",
+    "fallback": [
+      "cc-qwen38-flash-ro"
+    ],
+    "basis": "Protocol/fixture audit with independent counterexamples; qwen4-max is the capable auditor."
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "note": "Audit evidence only; no document update."
+  },
+  "experience": {
+    "note": "F1/F2 show why prose and machine fixture need a single semantic source.",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  }
+}
