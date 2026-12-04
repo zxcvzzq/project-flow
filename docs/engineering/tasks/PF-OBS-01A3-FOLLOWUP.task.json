@@ -1,0 +1,186 @@
+{
+  "id": "PF-OBS-01A3-FOLLOWUP",
+  "title": "PF 观测台 A3 后续 · latest 时间语义、freshness unknown 形状、证据递归与容量诊断",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-OBS-01A3",
+    "PF-OBS-01A3-AUD",
+    "PF-OBS-01A3-FIX",
+    "PF-OBS-01A3-FIX-AUD"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-obs-a3-followup",
+    "head": "a9cc775"
+  },
+  "objective": "落实 A3 审计 F2/F3/F5/F6/F7 的 lead 口径：latest 只按可证日期而非内容哈希；unknown freshness 用 state=unknown/value=null；evidence 递归一层；容量上限出聚合诊断且不静默把未知判成 current；同步设计与测试。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-OBS-01A3-AUD.md",
+      "section": "F2/F3/F5/F6/F7"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-OBS-01A3-2026-12-04.md",
+      "section": "残余项"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-OBS-01A3-FIX-2026-12-04.md",
+      "section": "已修 F1 与残余"
+    },
+    {
+      "path": "src/core/project-status.ts",
+      "section": "latestReceipts/latestDecisions 与 freshness Fact"
+    },
+    {
+      "path": "src/commands/project-status.ts",
+      "section": "evidence 扫描与 cap/status 行数"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "§5.20 project-status"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/project-status.ts",
+    "src/commands/project-status.ts",
+    "tests/project-status-core.test.ts",
+    "tests/project-status.test.ts",
+    "tests/fixtures/project-status/**",
+    "docs/DESIGN.md",
+    "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/**",
+    "docs/engineering/tasks/交付-PF-OBS-01A3-FOLLOWUP.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "plugin/**",
+    "src/cli.ts",
+    "src/core/doc-system.ts",
+    "src/core/task-package.ts",
+    "src/core/models.ts",
+    "src/core/run.ts",
+    "src/core/dispatch.ts",
+    "src/core/gate.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "dsh-plugin/**",
+    "docs/engineering/evidence/PF-OBS-01A3/**",
+    "docs/engineering/evidence/PF-OBS-01A3-FIX/**",
+    "docs/engineering/tasks/*.task.json",
+    "docs/engineering/tasks/任务书-*.md",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "F1",
+      "statement": "latest 只按可证日期：回执取 front matter last_verified（YYYY-MM-DD），审查/计划等无 front matter 时取文件名内 YYYY-MM-DD；绝不按内容 sha 字典序。日期可比较时取最大者；并列、缺失或不可比较时记 conflict/unknown 并出具名 diagnostic，不得静默选一个。补交叉夹具：哈希序与日期序相反。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/F1.md"
+    },
+    {
+      "id": "F2",
+      "statement": "freshness Fact 在无法判定时必须是 state=unknown 且 value=null，不得 state=known/value='unknown'；可判定时 state=known 且 value 为实际三态字符串。更新 golden 与断言。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/F2.md"
+    },
+    {
+      "id": "F3",
+      "statement": "evidence 递归一层：evidence/<TASK>/*.md 进入 documents[]（类别 evidence），路径 id 稳定、不重复、不与顶层 evidence/*.md 重名冲突；对 132 文档真实仓库重跑并记录新计数。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/F3.md"
+    },
+    {
+      "id": "F4",
+      "statement": "容量诊断：>600 探针 cap 时 scan.truncated=true 且输出聚合 diagnostic（含被截数量）；git status 输出 >5000 行时不得静默跳过 dirty/untracked，该 worktree 的相关 Fact 保守为 unknown 并出 diagnostic。补大输出夹具。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/F4.md"
+    },
+    {
+      "id": "F5",
+      "statement": "质量门：npm run typecheck exit 0；npm run check 0 failed 且 pass≥887（本树基线）；npm run docs:check exit 0；定向测试覆盖 F1–F4；check-return 以本包 setup 为 base exit 0/errors=0。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/F5.md"
+    },
+    {
+      "id": "F6",
+      "statement": "交付边界：D1 仅产品/测试/设计；D2 仅证据/回执/GEN；全部在 allowed；不 push、不跑正式 gate、不改历史 A3/A3-FIX 证据与台账。",
+      "evidence": "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/F6.md"
+    }
+  ],
+  "non_goals": [
+    "不改 F1 已修好的 quotepath 解析（除非 F4 需要同一处保守处理）；不实现 MCP/UI/A4；不新增命令；不跑正式 gate。"
+  ],
+  "red_lines": [
+    "必须 stage/commit D1/D2；通用 playbook 的 no-commit 句不适用于本包。",
+    "latest 不得再引入任何基于内容哈希/字典序的排序；无日期即 unknown/conflict。",
+    "F2 只需改 unknown 形状与 golden，不得把 known 值降级。",
+    "扫描仍只读：不写文件/Git 索引；测试用 /tmp 独立仓库或夹具；不碰 8787/8812、dev 栈、真实凭据。",
+    "不修改历史 A3/A3-FIX 证据、任务包或裁决；不改 plugin。"
+  ],
+  "estimate": {
+    "minutes": 35,
+    "extensionMinutes": 15,
+    "confidence": "high",
+    "basis": "三处语义/形状修正 + 证据递归 + 容量诊断 + 设计与全量回归。",
+    "source": "package",
+    "primary": "cc-qwen38-flash",
+    "agent": "claude",
+    "model": "qwen3.8-flash",
+    "effort": "high",
+    "fallback": [
+      "grok-build-fast",
+      "codebuddy-hy4"
+    ],
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "columns": [
+      "判据",
+      "结论",
+      "证据"
+    ],
+    "sections": [
+      "一句话结论",
+      "逐条判据",
+      "先红后绿",
+      "未验证",
+      "发现分级",
+      "建议"
+    ],
+    "max_words": 1500
+  },
+  "experience": {
+    "note": "项目库命中 L-001/L-002；本批重点是时间语义与 unknown 形状。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project；跨入口一致性",
+        "rule": "同一输入跑多入口一致性测试",
+        "why": "文本/JSON 同源",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      },
+      {
+        "id": "L-002",
+        "hit": "project；unknown 与共享纯函数",
+        "rule": "判据收敛到接受 unknown 的共享纯函数",
+        "why": "freshness 必须由纯函数判定",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "记录 latest 日期语义、freshness unknown 形状、evidence 递归与容量诊断；不修改冻结计划。"
+  }
+}
