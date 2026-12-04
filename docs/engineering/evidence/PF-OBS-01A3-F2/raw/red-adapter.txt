@@ -1,0 +1,45 @@
+✔ D1: body served for an indexed docId; revision/locator equal the envelope evidence fields (L-001) (1068.9855ms)
+✔ D2: indexed #sec= locator extracts the section; a tampered locator is refused (1074.104084ms)
+✔ D3: unindexed docId → not_indexed (exit 1); malformed id/paths → input error (exit 2); no stack (867.630792ms)
+✔ D3b: symlinked document is never indexed nor readable; out-of-root target content never appears (724.781208ms)
+✔ D4: evidence documents are metadata-only; sensitive-looking indexed names are refused (1016.46325ms)
+✔ D5: old (docId, revision) resolves via bounded git history; unknown revision fails explicitly (1400.76575ms)
+✖ D6: non-ASCII dirty receipt projects unknown freshness and its body is still served with drift facts (700.372875ms)
+✔ D7: active content and external resources are flagged, never fetched; body stays verbatim (692.020583ms)
+✔ D8: stale snapshotId keeps retention keys and reports staleness instead of mixing content (1016.376667ms)
+✔ FX1 (audit P-EV-CURRENT): evidence CURRENT body via the out-of-index fallback is refused, not served (444.447333ms)
+✔ FX2 (audit P-EV-OLD): evidence HISTORICAL body via the out-of-index fallback is refused, not served (500.358125ms)
+✔ FX3 (audit P-TOK-OLD): sensitive-named historical body via the out-of-index fallback is refused (451.70975ms)
+✔ FX4 (control): the same fallback still serves an admitted tasks document from git history after the gate (467.821459ms)
+✔ D9: no root (env cleared) and malformed values exit 2 with the error envelope and no stack (333.691875ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10853.547833
+
+✖ failing tests:
+
+test at tests/observatory-detail.test.ts:363:1
+✖ D6: non-ASCII dirty receipt projects unknown freshness and its body is still served with drift facts (700.372875ms)
+  AssertionError [ERR_ASSERTION]: detail view exposes unknown as a string (F2 adapter caliber)
+  
+  null !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/observatory-detail.test.ts:379:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,10 +1,10 @@
 ---
 title: 交付-PF-OBS-01A3-FOLLOWUP
 doc_type: delivery_receipt
-status: IN_PROGRESS
+status: DONE_WITH_UNVERIFIED
 owner: builder sub-session (external-executor, qwen3.8-flash)
 last_verified: 2026-12-04
-verified_against: 1fced07
+verified_against: 4fc4060
 ---
 
 # 交付-PF-OBS-01A3-FOLLOWUP · PF 观测台 A3 后续
@@ -162,6 +162,11 @@ check-return（base=1fced07）：exit 0，errors=0；warning 为 CR-12 回执自
   派单边界遗漏；补丁与红绿证据已备齐，后续批成本一次门禁
 - consequence: 不裁决则 freshness Fact 形状与计划 §二持续张力，本判据悬置；选 B 需同步改
   DESIGN §5.20.1 与任务口径登记
+- 结案注记（F6 簿记，2026-12-04）：lead 选方案 A，本决定项已由后续小包 **PF-OBS-01A3-F2** 闭合
+  （core Fact 形状 + observatory detail 适配器 + D6 + golden 同批原子落地，回执
+  `docs/engineering/tasks/交付-PF-OBS-01A3-F2.md`）。本回执 status 相应更正为
+  DONE_WITH_UNVERIFIED、verified_against 更正为 D1=4fc4060；「未验证」第 2 条（F2 形状交付后的
+  D6 终态绿）已在该包验证闭环。
 
 ## 发现分级
 

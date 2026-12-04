@@ -1,0 +1,339 @@
+✔ D1: body served for an indexed docId; revision/locator equal the envelope evidence fields (L-001) (1902.121708ms)
+✔ D2: indexed #sec= locator extracts the section; a tampered locator is refused (1660.756125ms)
+✔ D3: unindexed docId → not_indexed (exit 1); malformed id/paths → input error (exit 2); no stack (1114.348417ms)
+✔ D3b: symlinked document is never indexed nor readable; out-of-root target content never appears (800.938333ms)
+✔ D4: evidence documents are metadata-only; sensitive-looking indexed names are refused (1224.65875ms)
+✔ D5: old (docId, revision) resolves via bounded git history; unknown revision fails explicitly (1914.806625ms)
+✖ D6: non-ASCII dirty receipt projects unknown freshness and its body is still served with drift facts (372.640291ms)
+✔ D7: active content and external resources are flagged, never fetched; body stays verbatim (690.01425ms)
+✔ D8: stale snapshotId keeps retention keys and reports staleness instead of mixing content (1077.8775ms)
+✔ FX1 (audit P-EV-CURRENT): evidence CURRENT body via the out-of-index fallback is refused, not served (457.083917ms)
+✔ FX2 (audit P-EV-OLD): evidence HISTORICAL body via the out-of-index fallback is refused, not served (458.169666ms)
+✔ FX3 (audit P-TOK-OLD): sensitive-named historical body via the out-of-index fallback is refused (452.514458ms)
+✔ FX4 (control): the same fallback still serves an admitted tasks document from git history after the gate (503.623875ms)
+✔ D9: no root (env cleared) and malformed values exit 2 with the error envelope and no stack (352.200209ms)
+✔ facts: unknown and conflict carry value=null with a visible reason; known keeps the value (0.965625ms)
+✔ extractOutcome: line-leading token wins, inline 结论 works, code fences are ignored (0.825083ms)
+✔ extractDecisionEntries: parses needs/blocking/question per entry (0.279208ms)
+✔ missing ledger projects runs as unknown (not zero); an empty existing ledger is known [] (3.87975ms)
+✔ legacy ledger lines without delivered/ok/modelName parse fine and project unknown facts (5.830666ms)
+✔ bad ledger lines are counted, valid ones still project, runs become partial (0.98775ms)
+✔ same runId/attempt collapses duplicates and keeps one entry; conflicting copies are counted (1.007584ms)
+✔ explicit batch_id projects parallel batches; without batch_id the batch list is unknown (0.87075ms)
+✔ planned-but-unstarted task: planned known, delivered 0 known when receipts are complete (0.278083ms)
+✔ one blob seen in two worktrees counts the run once (0.364625ms)
+✔ two different receipt versions for one task yield a conflict fact, not a silent pick (6.639667ms)
+✔ F1 helper: front matter wins, filename token is the fallback, junk yields null (0.2255ms)
+✔ F1 helper: pickLatestByVersionDate decides by the max date and refuses silent picks (0.337375ms)
+✔ F1 latest: the newest provable date wins over content-hash order (cross-order fixture) (1.395208ms)
+✔ F1 latest: verdict entries follow the same date rule (audit F2 f3 counterexample) (1.359959ms)
+✔ F1 latest: undecidable verdicts become conflict/unknown entries without a binding (0.773709ms)
+✔ F1 latest: a missing provable date yields unknown plus a named diagnostic (0.314042ms)
+✔ F1 latest: the filename date token is the fallback and still ties when shared (0.280375ms)
+✔ same input renders byte-identical envelopes; different input changes snapshotId (0.474667ms)
+✔ ids: project/worktree ids are stable, path-sensitive and root-sensitive (0.110208ms)
+✔ cursor round-trips and rejects malformed payloads (0.159458ms)
+✔ computeSnapshotId ignores asOf but binds content (0.262083ms)
+✔ render: unknown facts print "unknown (reason)"; partial prints the value with a scope (0.520625ms)
+✔ golden: the fixture workspace projects byte-identically against the committed golden.json (6.975666ms)
+✖ golden: unknown vs zero semantics on the committed fixture (4.905375ms)
+✔ freshness: verified-equal, ancestor-with-unchanged-scope and self-scope unchanged are all current (0.264583ms)
+✔ freshness: superseded wins over position; changed scope without replacement is expired (0.181708ms)
+✔ freshness: missing front matter, missing scope, missing object, shallow and dirty all land in unknown with a reason (0.320917ms)
+✔ F4 freshness: a status-capped worktree (statusTruncated) is conservatively unknown (0.156583ms)
+✖ documents[]: five categories project with ids, facts and evidence references (1.698166ms)
+✖ documents[]: two versions of one path coexist; broken front matter is a diagnostic not a dropped doc (0.542416ms)
+✔ render: the documents line counts the same freshness states as the JSON (L-001) (0.238292ms)
+✔ O1: --json envelope carries schema, asOf, snapshotId, projects, evidence, diagnostics, nextCursor (294.211667ms)
+✔ O1: human mode prints a readable summary with facts, not raw JSON (293.094875ms)
+✔ O1: invalid queries exit 2 with the error envelope and no stack trace (22764.0275ms)
+✔ O1: a file passed as --root is rejected (directory required) (184.568709ms)
+✔ O2: two same-named projects stay separate with distinct ids (235.447916ms)
+✔ O2: a bad .flow.json is isolated as diagnostics; other projects still report (181.244292ms)
+✔ O2: multi-worktree repo projects one project with two worktrees and deduped runs (384.783333ms)
+✔ O2: a broken JSONL line is counted, valid records still project, exit stays 0 (181.026417ms)
+✔ O2: an out-of-bounds symlink is skipped, never followed; the outside project stays unseen (209.810041ms)
+✔ O2: a symlinked .flow.json is not followed (would let the root escape) (178.968375ms)
+✔ O2: more projects than the cap report scan-project-cap with scan.truncated (never silent) (373.86625ms)
+✔ O2: unreadable directories degrade to diagnostics; readable projects still report (178.845792ms)
+✔ O2: running project-status leaves the workspace byte-identical and git status unchanged (403.634625ms)
+✔ O2: forbidden read targets (.env/.local/credentials) are never opened: zero mentions, zero side effects (195.997792ms)
+✔ O3: parallel batches, two attempts, exit-0-without-receipt and legacy lines project as facts (175.475083ms)
+✖ O5 M2: verified at HEAD is current; HEAD advancing with only a verdict commit stays current, never expired (633.897875ms)
+✔ O5 M2: changed declared scope without a newer binding is expired; a superseded status is expired at any position (477.894833ms)
+✖ O5 M2: missing front matter, unresolvable SHA, missing scope and dirty files all land in unknown with a reason (373.45925ms)
+✖ FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite core.quotepath quoting (743.106625ms)
+✖ FIX F2: -z rename takes the target path; " -> " inside a name and status-prefix-like names are not misparsed (483.0175ms)
+✔ O5 M3: same logical path in two worktrees keeps both versions, each bound to its own commit/blob; no silent overwrite (627.834041ms)
+✔ O5 M3: receipt and verdict locators point at the right section and verdict line; latest bindings carry commit/blob (539.338167ms)
+✔ O5 M4: the documents scan stays read-only and allowlist-bound around new doc directories (609.721541ms)
+✖ O5 M1: bad front matter or oversized docs degrade to diagnostics; other projects and docs still project (336.3525ms)
+✔ O4: CLI over the golden fixture matches the committed golden envelope (facts, not timings) (204.729167ms)
+✔ O4: two consecutive runs over identical content share one snapshotId (asOf excluded) (529.376458ms)
+✔ O4: --limit/--cursor paginate projects; a stale-snapshot cursor fails whole with exit 2 (613.029084ms)
+✔ F1: cross-worktree receipts pick the newest provable date, never the hash order (632.893375ms)
+✖ F3: evidence/<TASK>/*.md enters documents[] one level deep; ids are stable and clash-free (391.632833ms)
+✖ F4: the git probe path cap reports an aggregate diagnostic and truncation (169.9575ms)
+✖ F4: a git status line-cap hit degrades the worktree to unknown, never silently current (442.714917ms)
+ℹ tests 77
+ℹ suites 0
+ℹ pass 65
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34268.14775
+
+✖ failing tests:
+
+test at tests/observatory-detail.test.ts:363:1
+✖ D6: non-ASCII dirty receipt projects unknown freshness and its body is still served with drift facts (372.640291ms)
+  AssertionError [ERR_ASSERTION]: dirty non-ASCII file must be unknown, never current (FOLLOWUP F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/observatory-detail.test.ts:369:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:673:1
+✖ golden: unknown vs zero semantics on the committed fixture (4.905375ms)
+  AssertionError [ERR_ASSERTION]: undecidable freshness reports state=unknown (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status-core.test.ts:723:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:881:1
+✖ documents[]: five categories project with ids, facts and evidence references (1.698166ms)
+  AssertionError [ERR_ASSERTION]: undecidable freshness reports state=unknown (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status-core.test.ts:923:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:934:1
+✖ documents[]: two versions of one path coexist; broken front matter is a diagnostic not a dropped doc (0.542416ms)
+  AssertionError [ERR_ASSERTION]: undecidable freshness reports state=unknown (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status-core.test.ts:958:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status.test.ts:557:1
+✖ O5 M2: verified at HEAD is current; HEAD advancing with only a verdict commit stays current, never expired (633.897875ms)
+  AssertionError [ERR_ASSERTION]: evidence is summary-only: state=unknown, never a silent current/expired (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status.test.ts:597:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status.test.ts:642:1
+✖ O5 M2: missing front matter, unresolvable SHA, missing scope and dirty files all land in unknown with a reason (373.45925ms)
+  AssertionError [ERR_ASSERTION]: undecidable freshness reports state=unknown (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status.test.ts:670:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status.test.ts:692:1
+✖ FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite core.quotepath quoting (743.106625ms)
+  AssertionError [ERR_ASSERTION]: non-ASCII tracked-dirty receipt must be unknown, never current (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status.test.ts:724:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status.test.ts:736:1
+✖ FIX F2: -z rename takes the target path; " -> " inside a name and status-prefix-like names are not misparsed (483.0175ms)
+  AssertionError [ERR_ASSERTION]: rename target path is dirty -> state=unknown (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status.test.ts:763:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status.test.ts:938:1
+✖ O5 M1: bad front matter or oversized docs degrade to diagnostics; other projects and docs still project (336.3525ms)
+  AssertionError [ERR_ASSERTION]: unresolvable verified_against lands in state=unknown, not a silent current/expired (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status.test.ts:968:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status.test.ts:1115:1
+✖ F3: evidence/<TASK>/*.md enters documents[] one level deep; ids are stable and clash-free (391.632833ms)
+  AssertionError [ERR_ASSERTION]: recursed entries stay metadata-only summaries, state=unknown (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status.test.ts:1136:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status.test.ts:1163:1
+✖ F4: the git probe path cap reports an aggregate diagnostic and truncation (169.9575ms)
+  AssertionError [ERR_ASSERTION]: an unprobed path is state=unknown, never a silent current (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status.test.ts:1182:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status.test.ts:1197:1
+✖ F4: a git status line-cap hit degrades the worktree to unknown, never silently current (442.714917ms)
+  AssertionError [ERR_ASSERTION]: unobservable dirty/untracked must never read as current (F2 shape)
+  
+  'known' !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status.test.ts:1220:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
