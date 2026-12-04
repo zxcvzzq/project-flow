@@ -518,23 +518,21 @@
     },
     "auditor": {
       "prefer": [
+        "mimo-pro",
         "grok-47-ro",
-        "cc-qwen4-max-ro",
         "agy-hydrogen-high-ro",
-        "codebuddy-hy4-ro",
-        "cc-qwen38-flash-ro"
+        "codebuddy-hy4-ro"
       ],
-      "note": "Owner 2026-12-04: never use GPT Astra for audit — Astra is planning-only and too expensive. Order: Grok 4.7 RO, then Qwen4-Max for L2, then agy RO for document-only review, then cheaper fallbacks."
+      "note": "Owner 2026-12-04: qwen monthly quota is low; do not use qwen for audit. Try MiMo Pro first, then Grok 4.7 RO (document-capable only), then agy RO, then CodeBuddy RO."
     },
     "reviewer": {
       "prefer": [
+        "mimo-pro",
         "grok-47-ro",
-        "cc-qwen4-max-ro",
         "agy-hydrogen-high-ro",
-        "codebuddy-hy4-ro",
-        "cc-qwen38-flash-ro"
+        "codebuddy-hy4-ro"
       ],
-      "note": "Same as auditor: Grok 4.7 RO first; Qwen4-Max second; agy RO only for document review. GPT Astra is planning-only."
+      "note": "Same as auditor: MiMo Pro first while qwen quota is reserved; no qwen audit."
     },
     "ops": {
       "adaptive": true,
@@ -570,10 +568,11 @@
     },
     "auditor-strong": {
       "prefer": [
+        "mimo-pro",
         "grok-47-ro",
         "gpt-astra-ro"
       ],
-      "note": "High-assurance audit only: Grok 4.7 RO first, GPT Astra RO second (owner 2026-12-04: Astra has a weekly quota and is allowed here). Never use Astra for the regular auditor/reviewer pools."
+      "note": "High-assurance audit: MiMo Pro first (owner trial), Grok 4.7 RO, then GPT Astra RO. No qwen while its monthly quota is low."
     },
     "builder-strong": {
       "prefer": [
@@ -587,6 +586,12 @@
         "codebuddy-hy4"
       ],
       "note": "L2+ 显式实施池：Codex Sol 首选，DSH DeepSeek 次选；Grok 4.2/4.20 与 Antigravity Hydrogen high 为新增候补。"
+    },
+    "auditor-mimo": {
+      "prefer": [
+        "mimo-pro"
+      ],
+      "note": "Owner 2026-12-04: explicit MiMo Pro audit trial; use for executable audits until its evidence quality is known."
     }
   },
   "roles": {
