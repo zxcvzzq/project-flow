@@ -158,9 +158,9 @@ Confirm each line is untouched; stop and report on any hit:
 - Extension minutes: 30
 - Source: package
 - Confidence: medium
-- Basis: L2 fail-closed probe audit. CodeBuddy RO was denied Bash in non-interactive mode; Copilot read-only (copilot-luna-ro) is the remaining executor with Bash/Read/Grep/Glob and CLI-level write denial.
-- Primary: copilot-luna-ro
-- Fallback identities: codebuddy-hy4-ro
+- Basis: L2 audit. Qwen paused; MiMo Pro not read-only; CodeBuddy Bash denied; Copilot monthly quota exceeded. DSH read-only (dsh-deepseek-ro) has a read-only sandbox and command execution and was probed successfully on pwd/echo.
+- Primary: dsh-deepseek-ro
+- Fallback identities: grok-47-ro
 - Agent / model / effort: unknown / unknown / null
 - Calls / tokens: unknown / unknown
 - requireCommit: true
