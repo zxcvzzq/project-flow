@@ -43,6 +43,8 @@ exit 2 + check-return exit 0。仍存在一个同类 fail-open：从损坏/不�
 - `docs/engineering/evidence/PF-EFF-04-FIX-AUD/C2.md`
 - `docs/engineering/evidence/PF-EFF-04-FIX-AUD/C3.md`
 - `docs/engineering/evidence/PF-EFF-04-FIX-AUD/C4.md`
+- `docs/engineering/tasks/PF-EFF-04-FIX-AUD.task.json`
+- `docs/engineering/tasks/任务书-PF-EFF-04-FIX-AUD.md`
 
 ## 验证证据 (Verification evidence)
 
