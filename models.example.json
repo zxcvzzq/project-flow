@@ -519,24 +519,22 @@
     "auditor": {
       "prefer": [
         "grok-47-ro",
-        "gpt-astra-ro",
         "cc-qwen4-max-ro",
         "agy-hydrogen-high-ro",
         "codebuddy-hy4-ro",
         "cc-qwen38-flash-ro"
       ],
-      "note": "Owner 2026-12-04: use weekly-quota audit seats first — Grok 4.7 RO, then GPT Astra RO, then Qwen4-Max; agy is document-only because its read-only headless mode cannot run test commands."
+      "note": "Owner 2026-12-04: never use GPT Astra for audit — Astra is planning-only and too expensive. Order: Grok 4.7 RO, then Qwen4-Max for L2, then agy RO for document-only review, then cheaper fallbacks."
     },
     "reviewer": {
       "prefer": [
         "grok-47-ro",
-        "gpt-astra-ro",
         "cc-qwen4-max-ro",
         "agy-hydrogen-high-ro",
         "codebuddy-hy4-ro",
         "cc-qwen38-flash-ro"
       ],
-      "note": "Same order as auditor: Grok 4.7 RO -> GPT Astra RO -> Qwen4-Max; agy RO only for document review."
+      "note": "Same as auditor: Grok 4.7 RO first; Qwen4-Max second; agy RO only for document review. GPT Astra is planning-only."
     },
     "ops": {
       "adaptive": true,
@@ -573,10 +571,9 @@
     "auditor-strong": {
       "prefer": [
         "grok-47-ro",
-        "gpt-astra-ro",
         "cc-qwen4-max-ro"
       ],
-      "note": "High-assurance audit: Grok 4.7 RO first, GPT Astra RO second, Qwen4-Max third."
+      "note": "High-assurance audit: Grok 4.7 RO first; Qwen4-Max second. GPT Astra is excluded (planning-only)."
     },
     "builder-strong": {
       "prefer": [
