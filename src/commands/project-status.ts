@@ -58,6 +58,12 @@ export interface ProjectStatusOptions {
   /** Opaque snapshot-bound cursor from a previous run. */
   cursor?: string;
   cwd: string;
+  /**
+   * FOLLOWUP F4 test seam: lower the two internal git ceilings so the cap behavior is verifiable
+   * without building 600-doc fixtures. The CLI never passes these; production defaults stand.
+   */
+  gitProbePathCap?: number;
+  gitStatusLineCap?: number;
 }
 
 export interface ProjectStatusCommandResult {
@@ -439,7 +445,7 @@ function checkReceiptPresence(cand: ProjectCollect): Record<string, 'present' | 
  */
 function scanAllowedDocs(dir: string, worktreeId: string, collect: ProjectCollect, state: ScanState): void {
   let symlinkHits = 0;
-  const readDocsDir = (relDir: string, category: DocScanEntry['category'], extensions: string[], open: boolean): void => {
+  const readDocsDir = (relDir: string, category: DocScanEntry['category'], extensions: string[], open: boolean, budget: { used: number } = { used: 0 }): void => {
     const absolute = join(dir, ...relDir.split('/'));
     let dirStats;
     try {
@@ -462,7 +468,6 @@ function scanAllowedDocs(dir: string, worktreeId: string, collect: ProjectCollec
       }
       return;
     }
-    let count = 0;
     for (const name of names) {
       if (isHidden(name)) continue;
       const fileAbs = join(absolute, name);
@@ -480,12 +485,12 @@ function scanAllowedDocs(dir: string, worktreeId: string, collect: ProjectCollec
       if (category === 'evidence' && EVIDENCE_SKIP_NAMES.has(name)) continue;
       const lower = name.toLowerCase();
       if (!extensions.some((ext) => lower.endsWith(ext))) continue;
-      count += 1;
-      if (count > STATUS_SCAN_CAPS.maxDocsPerKind) {
+      if (budget.used >= STATUS_SCAN_CAPS.maxDocsPerKind) {
         state.truncated = true;
         addScanDiag(state, 'scan-doc-cap', 1, 'per-kind document cap (' + STATUS_SCAN_CAPS.maxDocsPerKind + ') reached under ' + relDir, relDir);
         break;
       }
+      budget.used += 1;
       const relPath = relDir + '/' + name;
       if (!open) {
         collect.docs.push({ category, relPath, text: null, sha256: null, worktreeIds: [worktreeId], notRead: 'evidence content is summarized, not opened' });
@@ -531,7 +536,81 @@ function scanAllowedDocs(dir: string, worktreeId: string, collect: ProjectCollec
       collect.docs.push({ category: 'architecture', relPath, text: null, sha256: null, worktreeIds: [worktreeId], notRead: 'file could not be read' });
     }
   }
-  readDocsDir(EVIDENCE_REL_POSIX, 'evidence', ['.md', '.json'], false);
+  // FOLLOWUP F3: evidence is scanned recursively one level (evidence/<TASK>/*.md), metadata-only
+  // like the flat entries; the per-kind budget is shared so the whole evidence category stays
+  // capped at maxDocsPerKind. Deeper paths (.md two or more levels below evidence/) are never
+  // listed, and contents are never opened — this also feeds the detail adapter's index.
+  const evidenceBudget = { used: 0 };
+  readDocsDir(EVIDENCE_REL_POSIX, 'evidence', ['.md', '.json'], false, evidenceBudget);
+  const evidenceAbsolute = join(dir, ...EVIDENCE_REL_POSIX.split('/'));
+  let evidenceNames: string[] | null = null;
+  try {
+    evidenceNames = readdirSync(evidenceAbsolute).sort();
+  } catch {
+    // the flat scan above already reported permission diagnostics for this directory
+    evidenceNames = null;
+  }
+  if (evidenceNames !== null) {
+    let evidenceCapHit = false;
+    for (const sub of evidenceNames) {
+      if (isHidden(sub) || SKIP_DIR_NAMES.has(sub)) continue;
+      const subAbsolute = join(evidenceAbsolute, sub);
+      let subStats;
+      try {
+        subStats = lstatSync(subAbsolute);
+      } catch {
+        continue;
+      }
+      if (subStats.isSymbolicLink()) {
+        symlinkHits += 1;
+        continue;
+      }
+      if (!subStats.isDirectory()) continue;
+      let subNames: string[];
+      try {
+        subNames = readdirSync(subAbsolute).sort();
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === 'EACCES' || code === 'EPERM') {
+          state.truncated = true;
+          addScanDiag(state, 'scan-permission', 1, 'evidence subdirectory unreadable; that listing is unknown, not empty', toPosix(subAbsolute));
+        }
+        continue;
+      }
+      for (const name of subNames) {
+        if (isHidden(name)) continue;
+        if (!name.toLowerCase().endsWith('.md')) continue;
+        const fileAbs = join(subAbsolute, name);
+        let stats;
+        try {
+          stats = lstatSync(fileAbs);
+        } catch {
+          continue;
+        }
+        if (stats.isSymbolicLink()) {
+          symlinkHits += 1;
+          continue;
+        }
+        if (!stats.isFile()) continue;
+        if (evidenceBudget.used >= STATUS_SCAN_CAPS.maxDocsPerKind) {
+          state.truncated = true;
+          addScanDiag(state, 'scan-doc-cap', 1, 'per-kind document cap (' + STATUS_SCAN_CAPS.maxDocsPerKind + ') reached under ' + EVIDENCE_REL_POSIX + ' (recursive level)', EVIDENCE_REL_POSIX);
+          evidenceCapHit = true;
+          break;
+        }
+        evidenceBudget.used += 1;
+        collect.docs.push({
+          category: 'evidence',
+          relPath: EVIDENCE_REL_POSIX + '/' + sub + '/' + name,
+          text: null,
+          sha256: null,
+          worktreeIds: [worktreeId],
+          notRead: 'evidence content is summarized, not opened',
+        });
+      }
+      if (evidenceCapHit) break;
+    }
+  }
   if (symlinkHits > 0) {
     addScanDiag(state, 'symlink-skipped', symlinkHits, 'symlinked entries inside the allowlisted document directories were skipped, never followed or opened', dir);
   }
@@ -547,7 +626,12 @@ interface ProbeItem {
  * dirty/untracked flags and the verified_against resolution + scope comparison. Every judgement
  * based on these facts lives in the shared pure projection (L-002); this function only observes.
  */
-function probeWorktreeDocFacts(member: ProjectCollect): Record<string, DocGitFacts> {
+function probeWorktreeDocFacts(
+  member: ProjectCollect,
+  state: ScanState,
+  probePathCap: number,
+  statusLineCap: number,
+): Record<string, DocGitFacts> {
   const out: Record<string, DocGitFacts> = {};
   const head = member.git.head;
   if (head === null) return out;
@@ -564,9 +648,24 @@ function probeWorktreeDocFacts(member: ProjectCollect): Record<string, DocGitFac
   const available = statusRes !== null;
   const dirty = new Set<string>();
   const untracked = new Set<string>();
+  // FOLLOWUP F4: exceeding the status line cap used to leave dirty/untracked empty *silently*,
+  // which the projection then read as "clean". Instead the worktree is flagged statusTruncated:
+  // every dependent freshness fact stays conservatively unknown and a named diagnostic reports it.
+  let statusTruncated = false;
   if (statusRes !== null) {
     const records = statusRes.stdout.split('\0');
-    if (records.length <= GIT_STATUS_LINE_CAP) {
+    if (records.length > 0 && records[records.length - 1] === '') records.pop();
+    if (records.length > statusLineCap) {
+      statusTruncated = true;
+      state.truncated = true;
+      addScanDiag(
+        state,
+        'git-status-cap',
+        records.length,
+        'git status returned ' + records.length + ' records, above the line cap (' + statusLineCap + '); dirty/untracked detection was skipped; documents in this worktree project as unknown, never as current',
+        toPosix(member.dir),
+      );
+    } else {
       for (let index = 0; index < records.length; index += 1) {
         const record = records[index] ?? '';
         if (record.length < 4) continue;
@@ -588,7 +687,7 @@ function probeWorktreeDocFacts(member: ProjectCollect): Record<string, DocGitFac
   ];
   let probed = 0;
   for (const item of items) {
-    if (probed >= GIT_PROBE_PATH_CAP) break;
+    if (probed >= probePathCap) break;
     probed += 1;
     const relPath = item.relPath;
     const probe = documentProbe(relPath, item.text);
@@ -632,7 +731,20 @@ function probeWorktreeDocFacts(member: ProjectCollect): Record<string, DocGitFac
       existsAtVerified,
       shallow,
       available,
+      statusTruncated,
     };
+  }
+  if (items.length > probed) {
+    // FOLLOWUP F4: exceeding the probe cap used to be invisible; now it truncates and reports the
+    // number of skipped paths (the unprobed entries themselves already project as unknown facts).
+    state.truncated = true;
+    addScanDiag(
+      state,
+      'git-probe-cap',
+      items.length - probed,
+      'git probe path cap (' + probePathCap + ') reached in this worktree; ' + (items.length - probed) + ' path(s) were not probed and project as unknown, never as current',
+      toPosix(member.dir),
+    );
   }
   return out;
 }
@@ -757,7 +869,7 @@ export function buildProjectStatusReport(options: ProjectStatusOptions): Project
       receipts = mergeBlobs(receipts, member.receipts, member.worktree.worktreeId);
       ledgers = mergeBlobs(ledgers, member.ledgers, member.worktree.worktreeId);
       docs = mergeDocs(docs, member.docs, member.worktree.worktreeId);
-      Object.assign(gitFacts, probeWorktreeDocFacts(member));
+      Object.assign(gitFacts, probeWorktreeDocFacts(member, state, options.gitProbePathCap ?? GIT_PROBE_PATH_CAP, options.gitStatusLineCap ?? GIT_STATUS_LINE_CAP));
       dirsComplete = dirsComplete && member.dirsComplete;
       unreadableDirs.push(...member.unreadableDirs);
       oversizedFiles.push(...member.oversizedFiles);

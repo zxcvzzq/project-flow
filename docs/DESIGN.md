@@ -6,7 +6,7 @@ status: active
 owner: maintainer
 audience: developers + agent
 source_of_truth: this file (design and decisions); implementation follows src/ and tests
-last_verified: 2026-11-01
+last_verified: 2026-12-04
 verified_against: not-version-bound
 ---
 
@@ -651,7 +651,14 @@ single-model planner and read-only review profiles.
   task packages and `交付-*.md` receipts), `review` (`docs/engineering/review/*.md`), `architecture`
   (`docs/DESIGN.md`, `docs/design/*.md`, `docs/architecture/*.{md,json}`) and `evidence`
   (`docs/engineering/evidence/*.{md,json}`, metadata-only summary — contents are never opened;
-  `agent-runs.jsonl`/`quota.jsonl` stay ledger/sensitive and are not projected). Symlinks and hidden
+  `agent-runs.jsonl`/`quota.jsonl` stay ledger/sensitive and are not projected). Since
+  PF-OBS-01A3-FOLLOWUP the evidence category also recurses exactly one level
+  (`docs/engineering/evidence/<TASK>/*.md`): still metadata-only (freshness `unknown` with the
+  summarized reason), only `.md` files, and the whole evidence category shares the single
+  `maxDocsPerKind=200` budget (exceeding it reports `scan-doc-cap` with `scan.truncated=true`);
+  deeper paths (`…/<TASK>/raw/**`) are never entered. `docId` is derived from the full project-relative
+  path plus version, so same-basename files at different depths get distinct, stable, duplicate-free
+  ids (measured on the real tree: shared basenames at 24 places, 406 unique ids). Symlinks and hidden
   names inside those directories are never followed or opened; oversized or unreadable files degrade
   to `file-too-large`/`scan-permission` diagnostics plus an unknown entry, and bad markdown metadata
   records `doc-frontmatter-invalid` — other documents and projects keep projecting.
@@ -666,9 +673,11 @@ single-model planner and read-only review profiles.
 - `freshness` is judged by the single pure function `decideDocumentFreshness` (L-002) from read-only git
   facts collected by the command layer (`status --porcelain -uall`, `log -1 -- path`, `rev-parse`,
   `merge-base --is-ancestor`, `diff --quiet V..HEAD -- scope`, all `--no-optional-locks`); the command
-  never reinterprets the result and the CLI/MCP text shares the same counts (L-001). The Fact is always
-  `state=known` — the projection always reaches one of the three states; `value='unknown'` is a decided
-  outcome with a visible reason, never a silent 0. Rules: front matter `status: SUPERSEDED/REVOKED` (or
+  never reinterprets the result and the CLI/MCP text shares the same counts (L-001). The Fact shape is
+  the lead caliber shipped by PF-OBS-01A3-F2: a decidable verdict stays `state=known` carrying its
+  actual tri-state string (`current`/`expired`, never downgraded), an undecidable one is
+  `state=unknown`/`value=null` via the shared `factUnknown` semantics with the deciding reason kept
+  (never `known` carrying the string `unknown`, never a silent 0). Rules: front matter `status: SUPERSEDED/REVOKED` (or
   `superseded_by`/`replaced_by`) → **expired**; the verified SHA equals target HEAD, or is its ancestor
   and every declared-scope file (`变更文件` minus self, task `allowed_paths`, `applies_to`; else the doc's
   own blob) is identical between the verified commit and target HEAD → **current**; scope changed with a
@@ -676,16 +685,43 @@ single-model planner and read-only review profiles.
   commit); scope changed without one → **expired**. Everything else — missing front matter, missing
   `verified_against`, unresolvable/unprobed commit, non-ancestor (divergent history), dirty or untracked
   paths, unreadable scope comparison → **unknown** with reason. A HEAD advance alone, or a later verdict
-  commit that touches no declared file, never yields expired (PF-OBS-01 §四 A3).
+  commit that touches no declared file, never yields expired (PF-OBS-01 §四 A3). Since
+  PF-OBS-01A3-FOLLOWUP the git facts additionally carry `statusTruncated`: when a worktree's
+  `git status --porcelain -z` output exceeds the 5000-record cap, the command layer skips the
+  dirty/untracked parse, reports `git-status-cap`, and `decideDocumentFreshness` returns **unknown**
+  with a "not observable" reason for every document of that worktree — a skipped pass can never read
+  as a silent current. The F2 caliber pending note of PF-OBS-01A3-FOLLOWUP shipped in
+  PF-OBS-01A3-F2: the frozen consumers moved with the shape in one batch — `tests/observatory-detail.test.ts`
+  D6 now asserts `state=unknown`/`value=null` on the core Fact plus the string `unknown` on the detail
+  view, and `plugin/observatory-detail.mjs` maps the document view through `state` (see §5.20.2)
+  instead of reading `freshness.value` unguarded. No consumer of the retired A3 shape remains
+  (grep over plugin/mcp-server, scorecard and tests: zero hits).
 - Version binding (M3): `latestReceipts[]` and `latestDecisions[]` gained `verifiedCommit`/`verifiedBlob`
   — each entry binds **its own** `verified_against` (delivery receipt → its commit, audit verdict → the
-  audit's commit), so the same logical path keeps both versions with distinct docId/docCommit/docBlob and
-  the existing `conflict` fact. Receipt locators anchor sections (`#sec=逐条判据|验证证据|变更文件`);
+  audit's commit), so the same logical path keeps both versions with distinct docId/docCommit/docBlob.
+  PF-OBS-01A3-FOLLOWUP F1 replaced the version *pick*: with several distinct receipt versions for one
+  task the latest is decided only by provable dates — front matter `last_verified` (YYYY-MM-DD, or an
+  ISO timestamp normalized to its date), falling back to a single distinct YYYY-MM-DD token in the file
+  name; content-hash order is never a recency signal. A unique newest date wins (`status: known`,
+  `conflictWith` lists the other versions); equal newest dates yield a `conflict` fact plus a named
+  `latest-version-tie` diagnostic; any version without a provable date yields `unknown` plus
+  `latest-version-undated` — while undecidable the entry binds no version (`sha256` null, no
+  `:line` verdict locator, `verifiedCommit/verifiedBlob` null) and verdict inclusion scans every
+  version so an entry is not silently dropped (audit F2). Single-version tasks stay `known` without
+  needing a date. Receipt locators anchor sections (`#sec=逐条判据|验证证据|变更文件`);
   verdict locators keep `relPath:line` at the ACCEPTED/CHANGES_REQUESTED/BLOCKED token. The projection
   exposes no read-by-arbitrary-path surface: only allowlisted documents appear in `documents[]`.
 - The O4 CLI-vs-golden parity test strips `verifiedCommit`/`verifiedBlob` before comparing (they are
   environment facts like `git-unavailable`); the core golden fixture injects synthetic git facts so all
   three freshness states are locked byte-identical in `golden.json`.
+- Capacity diagnostics (PF-OBS-01A3-FOLLOWUP F4): per-worktree git document probing stops at 600 paths
+  (`GIT_PROBE_PATH_CAP`) and now reports an aggregate `git-probe-cap` diagnostic (count = paths beyond
+  the cap) with `scan.truncated=true`; unprobed paths keep `no git facts … not probed` unknown entries,
+  never a decided freshness. The 5000-record `git status` ceiling works the same way through
+  `git-status-cap` + `statusTruncated` (see the freshness bullet above). Both ceilings are observable
+  behavior, not silent degradation; the projection still owns every judgement (L-002). The two caps are
+  verifiable through internal command options (`gitProbePathCap`/`gitStatusLineCap`) that the CLI never
+  passes — production defaults are unchanged, small real-tree scans show no cap diagnostics.
 
 ### 5.20.2 Standalone detail adapter `plugin/observatory-detail.mjs` (added: PF-OBS-01A4)
 
@@ -719,7 +755,10 @@ single-model planner and read-only review profiles.
 - Output contract `observatory-detail.v1`: `{schemaVersion:1, ok:true, snapshotId, snapshotStale,
   retained, document{…source}, section|null, body, activeContent, limits}`; errors are
   `{ok:false, error:{code,message,hint?}}` with exit 2 (input) / 1 (lookup, refusal, scan failure) /
-  0 (success) and never a stack trace.
+  0 (success) and never a stack trace. Since PF-OBS-01A3-F2 `document.freshness` passes through the
+  value only for a `state=known` Fact and renders every undecidable or legacy-shape Fact as the string
+  `unknown` — never null, never empty; the synthetic Fact attached to a git-located old revision uses
+  the same `state=unknown`/`value=null` shape as the core projection.
 
 ---
 
@@ -1264,6 +1303,8 @@ A command counts as "done" only when all of these hold:
 | 2026-12-04 | v0.41 | scorecard.v1 real CLI/MCP dual entry (PF-OBS-01B1): `flow scorecard --json` + read-only MCP `flow_scorecard` (20 tools: 16 read-only + 4 safe-write) over the frozen contract; opaque authorized-root ids via `FLOW_SCORECARD_ROOTS=id=path,…` (paths/extra keys exit 2 / `-32602`, never cwd); bounded read-only scan of real receipts, verdicts and the run ledger (old and new ledger row shapes; invalid lines count into `coverage.ledgerInvalid`) plus per-project `docs/engineering/scorecard/events.json` frozen material; consumes the accepted scorecard-model/scorecard-lead projections, owns the public envelope (coverage/evidence/pagination/diagnostics); ingestion guards close the M/L audit P3 checklist (runId+attempt dedup, managed-only timeouts, estimated-cost isolation, canonical UTC window times, first-verdict flags, visible unattributed-batch fit); under fixed asOf the CLI/MCP full envelope deep-equals the FIX gold sample; findings without a machine-readable source stay unknown (never 0); `FLOW_SCORECARD_DISABLE=1` rollback preserves A2; npm run check 838/838 (see §5.21) |
 | 2026-12-04 | v0.40 | project-status.v1 documents[] (PF-OBS-01A3): five allowlisted categories (plans/tasks/review/evidence/architecture) projected per (path, version) with docId/title/status/lastVerified/verifiedAgainst/docCommit/docBlob/targetHead/freshness/reason/locator/evidenceIds; freshness three-state judged only by `decideDocumentFreshness` (current = verified SHA equals target HEAD or ancestor with unchanged declared scope; expired only on explicit supersession or scope change without a newer binding — a HEAD advance or later verdict commit never expires; unknown otherwise with reason); latestReceipts/latestDecisions bind their own verifiedCommit/verifiedBlob; evidence and oversized/broken docs degrade to metadata + diagnostics; scan stays read-only and allowlist-bound (see §5.20.1) |
 | 2026-12-04 | v0.41 | PF observation A4 (PF-OBS-01A4): new lazy detail adapter `plugin/observatory-detail.mjs` (`observatory-detail.v1`, index-only (docId, revision, locator) reads over explicit roots, admitted types only, evidence metadata-only, sensitive-name refusal, bounded git-history locate of old revisions, inert active-content flags, clock-free byte-deterministic envelope, exit 0/1/2 no-stack errors); MCP gains the 16th read-only tool `flow_document_body` (lazy spawn only on call, -32602 argument gate before any process, sanitized adapter-failure envelope; 20 tools total); `skills/project-flow/observatory/` freezes the card → lazy detail → retained-keys procedure; tests +16 (npm run check 722/722); README/DESIGN synced (plugin/README.md and AGENTS.md tool counts stay outside this batch's whitelist for the registry owner); real-host GUI rendering not machine-verified (no authorized isolated host window; frozen host has no third-party standalone-detail extension) — M4 recorded BLOCKED |
+| 2026-12-04 | v0.42 | project-status A3 followup (PF-OBS-01A3-FOLLOWUP): latestReceipts/latestDecisions pick the newest version by provable date only (front matter last_verified YYYY-MM-DD or ISO-timestamp date, filename YYYY-MM-DD token fallback; content-hash order retired as a recency signal) with named latest-version-tie/latest-version-undated diagnostics and null version bindings while undecidable; the evidence category recurses exactly one level (`evidence/<TASK>/*.md`, metadata-only, shared 200-doc per-kind budget, path-derived stable duplicate-free ids; real-tree scans 132→144 and 213→406); git probe/status ceilings now report aggregate git-probe-cap/git-status-cap diagnostics with scan.truncated and a statusTruncated conservatively-unknown freshness rule instead of silent degradation; the F2 freshness value=null shape is ruled by the lead but NOT shipped: it provably breaks the frozen A4 consumers (observatory-detail D6 test + plugin `.value` read) outside this batch's allowed paths — patch and decision recorded in the F2 evidence; npm run check 899/899, typecheck/docs:check exit 0 (see §5.20.1) |
+| 2026-12-04 | v0.43 | freshness unknown shape shipped (PF-OBS-01A3-F2, closing FOLLOWUP F2 per the lead option A): the undecidable document freshness Fact moves from `state=known`/`value='unknown'` to `state=unknown`/`value=null` (shared `factUnknown`, reason kept) while decided current/expired stay `state=known` with their actual tri-state string; the frozen A4 consumers move atomically — `plugin/observatory-detail.mjs` document view maps through `state` (known passes the value, anything else renders the string `unknown`, never null; the historical-revision synthetic Fact adopts the same unknown shape), observatory D6 asserts core state/value plus the view string, golden regenerated (only the 8 undecidable entries flip; current/expired byte-identical); no other shape consumer exists (mcp-server/scorecard/skills grep zero); tests follow red-before-green, typecheck/docs:check exit 0 (see §5.20.1/§5.20.2) |
 
 ---
 

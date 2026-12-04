@@ -108,7 +108,11 @@ export interface Diagnostic {
     | 'file-too-large'
     | 'git-unavailable'
     | 'receipt-path-out-of-scope'
-    | 'doc-frontmatter-invalid';
+    | 'doc-frontmatter-invalid'
+    | 'latest-version-tie'
+    | 'latest-version-undated'
+    | 'git-probe-cap'
+    | 'git-status-cap';
   count: number;
   reason: string;
   path: string | null;
@@ -198,7 +202,8 @@ export interface ReceiptStatus {
   verifiedAgainst: Fact<string>;
   lastVerified: Fact<string>;
   path: string;
-  sha256: string;
+  /** null while the latest version is undecidable (no version is silently bound). */
+  sha256: string | null;
   /** Resolved commit and blob of this version's own verified_against binding (null = unresolvable). */
   verifiedCommit: string | null;
   verifiedBlob: string | null;
@@ -214,7 +219,8 @@ export interface DecisionStatus {
   verifiedAgainst: Fact<string>;
   eventTime: Fact<string>;
   path: string;
-  sha256: string;
+  /** null while the latest version is undecidable (no version is silently bound). */
+  sha256: string | null;
   /** Version binding of the verdict receipt itself (its verified_against, not the reviewed doc's). */
   verifiedCommit: string | null;
   verifiedBlob: string | null;
@@ -347,6 +353,12 @@ export interface DocGitFacts {
   shallow: boolean;
   /** false when git was unreachable or the probes failed. */
   available: boolean;
+  /**
+   * PF-OBS-01A3-FOLLOWUP F4: the `git status` output exceeded the command-layer line cap, so
+   * dirty/untracked could not be observed for this worktree. The shared projection must then keep
+   * every dependent judgement conservatively unknown — never read an empty set as "clean".
+   */
+  statusTruncated?: boolean;
 }
 
 export interface ProjectInput {
@@ -633,6 +645,118 @@ export interface FreshnessVerdict {
   reason: string | null;
 }
 
+// ---------------------------------------------------------------------------
+// Latest-by-date (PF-OBS-01A3-FOLLOWUP F1 — the lead caliber for audit F2)
+// ---------------------------------------------------------------------------
+
+/** Where a version's provable date came from; recorded so ties are explainable per version. */
+export type LatestDateSource = 'front-matter' | 'file-name';
+
+export interface ProvableDate {
+  date: string;
+  source: LatestDateSource;
+}
+
+function validIsoDate(text: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (m === null) return false;
+  const parsed = Date.parse(text + 'T00:00:00Z');
+  if (Number.isNaN(parsed)) return false;
+  const d = new Date(parsed);
+  return (
+    d.getUTCFullYear() === Number(m[1]) &&
+    d.getUTCMonth() + 1 === Number(m[2]) &&
+    d.getUTCDate() === Number(m[3])
+  );
+}
+
+/**
+ * Provable YYYY-MM-DD date carried by a file name: a single distinct token, optionally repeated
+ * identically. Two different tokens mean the name does not provably date the version.
+ */
+export function latestDateTokenFromName(name: string): ProvableDate | null {
+  const tokens = new Set<string>();
+  for (const m of name.matchAll(/(?<!\d)(\d{4}-\d{2}-\d{2})(?!\d)/g)) {
+    if (m[1] !== undefined) tokens.add(m[1]);
+  }
+  if (tokens.size !== 1) return null;
+  const date = [...tokens][0] ?? '';
+  if (!validIsoDate(date)) return null;
+  return { date, source: 'file-name' };
+}
+
+/**
+ * The provable date of one document/receipt version (lead caliber): front matter `last_verified`
+ * (YYYY-MM-DD; a full ISO timestamp is accepted and normalized to its date part), else a single
+ * YYYY-MM-DD token in the file name. Anything else is NOT a date — and content hashes are never a
+ * recency signal (that silent pick was audit F2).
+ */
+export function parseProvableVersionDate(relPath: string, lastVerifiedRaw: string | null | undefined): ProvableDate | null {
+  const raw = (lastVerifiedRaw ?? '').trim();
+  if (raw !== '') {
+    const m = /^(\d{4}-\d{2}-\d{2})/.exec(raw);
+    if (m !== null && m[1] !== undefined && validIsoDate(m[1])) {
+      if (raw === m[1]) return { date: m[1], source: 'front-matter' };
+      const sep = raw.charAt(10);
+      if ((sep === 'T' || sep === ' ') && !Number.isNaN(Date.parse(raw))) {
+        return { date: m[1], source: 'front-matter' };
+      }
+    }
+  }
+  return latestDateTokenFromName(relPath.split('/').pop() ?? relPath);
+}
+
+export type LatestPickOutcome = 'decided' | 'tie' | 'undated';
+
+export interface LatestPick<T> {
+  /** the winner; null unless outcome is `decided` (no silent pick on ambiguity) */
+  primary: T | null;
+  outcome: LatestPickOutcome;
+  winnerDate: string | null;
+  reason: string | null;
+}
+
+/**
+ * Pick the latest version by provable date only. `items` must be in a stable order (the caller
+ * sorts candidates by content sha purely for determinism of the input list — never as recency).
+ * Single version: decided trivially. Multiple versions: all must carry a date, and exactly one
+ * must hold the maximum, or the caller must surface `tie`/`undated` instead of choosing.
+ */
+export function pickLatestByVersionDate<T>(items: T[], getDate: (item: T) => ProvableDate | null): LatestPick<T> {
+  if (items.length === 0) {
+    return { primary: null, outcome: 'undated', winnerDate: null, reason: 'no versions to order' };
+  }
+  if (items.length === 1) {
+    const only = items[0] as T;
+    return { primary: only, outcome: 'decided', winnerDate: getDate(only)?.date ?? null, reason: null };
+  }
+  const dated = items.map((item) => ({ item, date: getDate(item) }));
+  const undatedCount = dated.filter((d) => d.date === null).length;
+  if (undatedCount > 0) {
+    return {
+      primary: null,
+      outcome: 'undated',
+      winnerDate: null,
+      reason: undatedCount + ' of ' + items.length + ' versions carry no provable YYYY-MM-DD date; the set is incomparable',
+    };
+  }
+  let maxDate = '';
+  for (const d of dated) {
+    const value = d.date?.date ?? '';
+    if (value > maxDate) maxDate = value;
+  }
+  const winners = dated.filter((d) => d.date?.date === maxDate);
+  if (winners.length === 1) {
+    return { primary: winners[0]?.item ?? null, outcome: 'decided', winnerDate: maxDate, reason: null };
+  }
+  return {
+    primary: null,
+    outcome: 'tie',
+    winnerDate: maxDate,
+    reason: winners.length + ' versions share the newest provable date ' + maxDate + ' with different content; none may be silently preferred',
+  };
+}
+
 /**
  * Three-state freshness (PF-OBS-01 §二/§四 A3). Only explicit supersession or a changed declared
  * applicability scope without a newer binding produces `expired`; a HEAD advance or a later verdict
@@ -645,6 +769,12 @@ export function decideDocumentFreshness(input: FreshnessInput): FreshnessVerdict
   const f = input.facts;
   if (!f.available) {
     return { freshness: 'unknown', reason: 'git object queries failed for the worktree; version position unverifiable' };
+  }
+  if (f.statusTruncated === true) {
+    return {
+      freshness: 'unknown',
+      reason: 'git status output exceeded the line cap; dirty/untracked changes are not observable; the worktree is conservatively unknown',
+    };
   }
   if (!input.contentRead) {
     return { freshness: 'unknown', reason: 'document content not read: ' + (input.notReadReason ?? 'not opened') };
@@ -863,12 +993,20 @@ function buildDocuments(
       replacementBinding,
       facts: v.facts,
     });
-    const freshness: Fact<'current' | 'expired' | 'unknown'> = {
-      value: verdict.freshness,
-      state: 'known',
-      reason: verdict.freshness === 'current' ? null : verdict.reason,
-      evidenceIds: [evId],
-    };
+    // PF-OBS-01A3-F2 (lead caliber, closing FOLLOWUP F2): an undecidable freshness verdict
+    // projects as state=unknown with value=null (the shared factUnknown semantics, plan §二);
+    // a decided verdict stays state=known carrying its actual tri-state string — current and
+    // expired are never downgraded. The reason survives both branches; entry.reason is untouched.
+    const freshness: Fact<'current' | 'expired' | 'unknown'> =
+      verdict.freshness === 'unknown'
+        ? factUnknown<'current' | 'expired' | 'unknown'>(
+            verdict.reason ?? 'freshness cannot be decided', [evId])
+        : {
+            value: verdict.freshness,
+            state: 'known',
+            reason: verdict.freshness === 'current' ? null : verdict.reason,
+            evidenceIds: [evId],
+          };
     entries.push({
       docId,
       category: v.category,
@@ -1382,20 +1520,79 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
       arr.push(r);
       distinct.set(r.blob.sha256, arr);
     }
+    // sha sort here is list determinism only; recency comes exclusively from provable dates (F1).
     const shas = [...distinct.keys()].sort();
-    const primary = distinct.get(shas[0] ?? '')?.[0];
+    const versions = shas
+      .map((s) => (distinct.get(s) ?? [])[0])
+      .filter((r): r is ReceiptFacts => r !== undefined);
+    const allEvidenceIds = list.map((r) => r.evidenceId);
+    const mergedWorktreeIds = [...new Set(list.flatMap((r) => r.blob.worktreeIds))].sort();
+    const pick = pickLatestByVersionDate(versions, (v) =>
+      parseProvableVersionDate(v.blob.relPath, v.receipt.frontMatter.last_verified),
+    );
+    if (versions.length > 1 && pick.outcome !== 'decided') {
+      // Undecidable latest: no version is picked, none is bound, and a named diagnostic says why.
+      const displayPath = [...new Set(versions.map((v) => v.blob.relPath))].sort()[0] ?? '';
+      const shortList = shas.map(shortSha).join(', ');
+      pushDiag(
+        pick.outcome === 'tie' ? 'latest-version-tie' : 'latest-version-undated',
+        versions.length,
+        'latest receipt for task ' + taskId + ' is undecidable by provable date (' + (pick.reason ?? '') + '); sha ' + shortList,
+        displayPath,
+      );
+      const ambiguous =
+        'receipt exists in ' + shas.length + ' versions that ' +
+        (pick.outcome === 'tie' ? 'share the newest provable date' : 'cannot be ordered by provable date') +
+        ' (sha ' + shortList + '); latest version undecidable';
+      receiptEntries.push({
+        taskId,
+        status: pick.outcome === 'tie'
+          ? factConflict<string>(ambiguous, allEvidenceIds)
+          : factUnknown<string>(ambiguous, allEvidenceIds),
+        verifiedAgainst: factUnknown<string>('latest receipt version undecidable; verified_against not attributed to any version', allEvidenceIds),
+        lastVerified: factUnknown<string>('latest receipt version undecidable; last_verified not attributed to any version', allEvidenceIds),
+        path: displayPath,
+        sha256: null,
+        verifiedCommit: null,
+        verifiedBlob: null,
+        worktreeIds: mergedWorktreeIds,
+        conflictWith: shas.map(shortSha),
+        evidenceIds: allEvidenceIds,
+      });
+      let anyVerdict = false;
+      for (const v of versions) {
+        const vStatus = typeof v.receipt.frontMatter.status === 'string' ? v.receipt.frontMatter.status.trim().toUpperCase() : '';
+        if (extractOutcome(v.receipt) !== null || AUDITED_STATUSES.has(vStatus)) anyVerdict = true;
+      }
+      if (anyVerdict) {
+        decisionEntries.push({
+          taskId,
+          outcome: pick.outcome === 'tie'
+            ? factConflict<'ACCEPTED' | 'CHANGES_REQUESTED' | 'BLOCKED'>(ambiguous, allEvidenceIds)
+            : factUnknown<'ACCEPTED' | 'CHANGES_REQUESTED' | 'BLOCKED'>(ambiguous, allEvidenceIds),
+          verifiedAgainst: factUnknown<string>('latest verdict version undecidable; binding not attributed', allEvidenceIds),
+          eventTime: factUnknown<string>('latest verdict version undecidable; event time not attributed', allEvidenceIds),
+          path: displayPath,
+          sha256: null,
+          verifiedCommit: null,
+          verifiedBlob: null,
+          evidenceIds: allEvidenceIds,
+        });
+      }
+      continue;
+    }
+    const primary = pick.primary ?? versions[0];
     if (primary === undefined) continue;
-    const conflictWith = shas.slice(1).map((s) => shortSha(s));
+    const conflictWith = shas.filter((s) => s !== primary.blob.sha256).map((s) => shortSha(s));
     const primaryGit =
       input.gitFacts[gitFactKey(primary.blob.worktreeIds[0] ?? '', primary.blob.relPath)] ?? null;
     const statusRaw = primary.receipt.frontMatter.status;
     const vaRaw = primary.receipt.frontMatter.verified_against;
     const lvRaw = primary.receipt.frontMatter.last_verified;
+    // F1 caliber: a date-decidable newest version is `known`; conflict/unknown only while undecidable.
     const statusFact: Fact<string> =
       typeof statusRaw === 'string' && statusRaw.trim() !== ''
-        ? conflictWith.length > 0
-          ? factConflict('same task receipt exists in ' + shas.length + ' different versions across worktrees (sha ' + shas.map(shortSha).join(', ') + '); versions kept below', [primary.evidenceId])
-          : factKnown(statusRaw.trim(), [primary.evidenceId])
+        ? factKnown(statusRaw.trim(), [primary.evidenceId])
         : factUnknown<string>('receipt front matter has no status field', [primary.evidenceId]);
     receiptEntries.push({
       taskId,
@@ -1408,9 +1605,9 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
       sha256: primary.blob.sha256,
       verifiedCommit: primaryGit?.verifiedCommit ?? null,
       verifiedBlob: primaryGit?.blobAtVerified ?? null,
-      worktreeIds: [...new Set(list.flatMap((r) => r.blob.worktreeIds))].sort(),
+      worktreeIds: mergedWorktreeIds,
       conflictWith,
-      evidenceIds: list.map((r) => r.evidenceId),
+      evidenceIds: allEvidenceIds,
     });
 
     const outcomeHit = extractOutcome(primary.receipt);

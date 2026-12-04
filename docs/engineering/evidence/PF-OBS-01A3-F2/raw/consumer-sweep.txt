@@ -1,0 +1,43 @@
+# consumer sweep after change (expect: no unguarded freshness.value readers outside core/plugin/tests, none encoding old shape)
+## grep -rn "freshness" src plugin tests/mcp-server.test.ts | grep -vE "^tests/project-status|^tests/observatory-detail"
+src/core/project-status.ts:247:  freshness: Fact<'current' | 'expired' | 'unknown'>;
+src/core/project-status.ts:323:  /** Why the content was not opened; lands in the freshness reason. */
+src/core/project-status.ts:552: * `text === null` (never opened) yields an empty probe; the freshness rule turns that into unknown.
+src/core/project-status.ts:644:  freshness: DocFreshness;
+src/core/project-status.ts:761: * Three-state freshness (PF-OBS-01 §二/§四 A3). Only explicit supersession or a changed declared
+src/core/project-status.ts:767:    return { freshness: 'unknown', reason: 'no git facts for this version (the worktree was not probed)' };
+src/core/project-status.ts:771:    return { freshness: 'unknown', reason: 'git object queries failed for the worktree; version position unverifiable' };
+src/core/project-status.ts:775:      freshness: 'unknown',
+src/core/project-status.ts:780:    return { freshness: 'unknown', reason: 'document content not read: ' + (input.notReadReason ?? 'not opened') };
+src/core/project-status.ts:783:    return { freshness: 'unknown', reason: 'no parseable front matter; original status and scope unverifiable' };
+src/core/project-status.ts:786:    return { freshness: 'expired', reason: 'front matter status marks this document superseded/revoked' };
+src/core/project-status.ts:789:    return { freshness: 'unknown', reason: 'target HEAD is not observable for the evaluated worktree' };
+src/core/project-status.ts:792:    return { freshness: 'unknown', reason: 'uncommitted change affects the judgment; the evaluated version is not the committed one' };
+src/core/project-status.ts:795:    return { freshness: 'unknown', reason: 'no verified_against declared; the applicability scope is unknown' };
+src/core/project-status.ts:799:      freshness: 'unknown',
+src/core/project-status.ts:805:    return { freshness: 'unknown', reason: 'ancestry between the verified commit and target HEAD could not be probed' };
+src/core/project-status.ts:808:    return { freshness: 'unknown', reason: 'verified commit is not an ancestor of the evaluated HEAD (divergent history)' };
+src/core/project-status.ts:811:    return { freshness: 'unknown', reason: 'document has no committed blob at its own verified commit; self-scope not comparable' };
+src/core/project-status.ts:814:    return { freshness: 'unknown', reason: 'declared applicability scope could not be compared at the verified commit' };
+src/core/project-status.ts:817:    return { freshness: 'current', reason: null };
+src/core/project-status.ts:820:    return { freshness: 'unknown', reason: 'declared scope changed after this version; a newer version of the path carries the current binding' };
+src/core/project-status.ts:822:  return { freshness: 'expired', reason: 'declared applicability files changed after the verified commit without a newer binding' };
+src/core/project-status.ts:874:      // unparsable metadata: the plain path stays the locator; freshness already says unknown
+src/core/project-status.ts:996:    // PF-OBS-01A3-F2 (lead caliber, closing FOLLOWUP F2): an undecidable freshness verdict
+src/core/project-status.ts:1000:    const freshness: Fact<'current' | 'expired' | 'unknown'> =
+src/core/project-status.ts:1001:      verdict.freshness === 'unknown'
+src/core/project-status.ts:1003:            verdict.reason ?? 'freshness cannot be decided', [evId])
+src/core/project-status.ts:1005:            value: verdict.freshness,
+src/core/project-status.ts:1007:            reason: verdict.freshness === 'current' ? null : verdict.reason,
+src/core/project-status.ts:1027:      freshness,
+src/core/project-status.ts:1915:      if (d.freshness.value === 'current') cur += 1;
+src/core/project-status.ts:1916:      else if (d.freshness.value === 'expired') exp += 1;
+src/commands/project-status.ts:653:  // every dependent freshness fact stays conservatively unknown and a named diagnostic reports it.
+plugin/observatory-detail.mjs:416:      freshness: { value: null, state: 'unknown', reason: 'historical version served from git; freshness of the old revision is not re-judged here' },
+plugin/observatory-detail.mjs:469:      freshness: doc.freshness?.state === 'known' ? (doc.freshness?.value ?? 'unknown') : 'unknown',
+plugin/observatory-detail.mjs:470:      freshnessReason: doc.freshness?.reason ?? null,
+## old-shape encodings left (state..known + value unknown as a pair) — expect none:
+none
+## unguarded .value reads of freshness outside the mapping sites:
+src/core/project-status.ts:1916:      else if (d.freshness.value === 'expired') exp += 1;
+plugin/observatory-detail.mjs:469:      freshness: doc.freshness?.state === 'known' ? (doc.freshness?.value ?? 'unknown') : 'unknown',

@@ -1,0 +1,105 @@
+✔ facts: unknown and conflict carry value=null with a visible reason; known keeps the value (0.937375ms)
+✔ extractOutcome: line-leading token wins, inline 结论 works, code fences are ignored (0.787958ms)
+✔ extractDecisionEntries: parses needs/blocking/question per entry (0.263584ms)
+✔ missing ledger projects runs as unknown (not zero); an empty existing ledger is known [] (2.431916ms)
+✔ legacy ledger lines without delivered/ok/modelName parse fine and project unknown facts (2.085708ms)
+✔ bad ledger lines are counted, valid ones still project, runs become partial (0.591584ms)
+✔ same runId/attempt collapses duplicates and keeps one entry; conflicting copies are counted (1.398584ms)
+✔ explicit batch_id projects parallel batches; without batch_id the batch list is unknown (0.917334ms)
+✔ planned-but-unstarted task: planned known, delivered 0 known when receipts are complete (0.2915ms)
+✔ one blob seen in two worktrees counts the run once (0.38025ms)
+✔ two different receipt versions for one task yield a conflict fact, not a silent pick (0.828084ms)
+✔ F1 helper: front matter wins, filename token is the fallback, junk yields null (0.197667ms)
+✔ F1 helper: pickLatestByVersionDate decides by the max date and refuses silent picks (0.10025ms)
+✔ F1 latest: the newest provable date wins over content-hash order (cross-order fixture) (1.009875ms)
+✔ F1 latest: verdict entries follow the same date rule (audit F2 f3 counterexample) (0.649875ms)
+✔ F1 latest: undecidable verdicts become conflict/unknown entries without a binding (0.303458ms)
+✔ F1 latest: a missing provable date yields unknown plus a named diagnostic (0.251292ms)
+✔ F1 latest: the filename date token is the fallback and still ties when shared (0.245416ms)
+✔ same input renders byte-identical envelopes; different input changes snapshotId (0.445917ms)
+✔ ids: project/worktree ids are stable, path-sensitive and root-sensitive (0.104083ms)
+✔ cursor round-trips and rejects malformed payloads (0.139625ms)
+✔ computeSnapshotId ignores asOf but binds content (0.231667ms)
+✔ render: unknown facts print "unknown (reason)"; partial prints the value with a scope (0.308375ms)
+✔ golden: the fixture workspace projects byte-identically against the committed golden.json (5.016667ms)
+✖ golden: unknown vs zero semantics on the committed fixture (2.558625ms)
+✔ freshness: verified-equal, ancestor-with-unchanged-scope and self-scope unchanged are all current (0.119583ms)
+✔ freshness: superseded wins over position; changed scope without replacement is expired (0.078833ms)
+✔ freshness: missing front matter, missing scope, missing object, shallow and dirty all land in unknown with a reason (0.130458ms)
+✔ F4 freshness: a status-capped worktree (statusTruncated) is conservatively unknown (0.063583ms)
+✖ documents[]: five categories project with ids, facts and evidence references (0.970625ms)
+✖ documents[]: two versions of one path coexist; broken front matter is a diagnostic not a dropped doc (0.601792ms)
+✔ render: the documents line counts the same freshness states as the JSON (L-001) (0.21325ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 29
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.352792
+
+✖ failing tests:
+
+test at tests/project-status-core.test.ts:673:1
+✖ golden: unknown vs zero semantics on the committed fixture (2.558625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status-core.test.ts:723:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:879:1
+✖ documents[]: five categories project with ids, facts and evidence references (0.970625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status-core.test.ts:920:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:930:1
+✖ documents[]: two versions of one path coexist; broken front matter is a diagnostic not a dropped doc (0.601792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'unknown'
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-obs-a3-followup/tests/project-status-core.test.ts:954:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

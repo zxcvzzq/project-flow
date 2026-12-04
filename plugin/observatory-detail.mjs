@@ -411,7 +411,9 @@ function main() {
       taskId: null,
       batchId: null,
       locator: flags.locator,
-      freshness: { value: 'unknown', state: 'known', reason: 'historical version served from git; freshness of the old revision is not re-judged here' },
+      // PF-OBS-01A3-F2 caliber: "not re-judged" is undecidable => state=unknown/value=null,
+      // never a known fact carrying the string 'unknown'. The view below maps it to 'unknown'.
+      freshness: { value: null, state: 'unknown', reason: 'historical version served from git; freshness of the old revision is not re-judged here' },
     };
     policyGate(doc);
     let located = null;
@@ -462,7 +464,9 @@ function main() {
       indexedRevision: hit?.evidence?.revision ?? null,
       revisionDrift,
       locator,
-      freshness: doc.freshness?.value ?? null,
+      // PF-OBS-01A3-F2: expose the value only for a state=known Fact; every undecidable or
+      // legacy shape maps to the tri-state string 'unknown' — never null, never empty.
+      freshness: doc.freshness?.state === 'known' ? (doc.freshness?.value ?? 'unknown') : 'unknown',
       freshnessReason: doc.freshness?.reason ?? null,
       docCommit: doc.docCommit ?? null,
       docBlob: doc.docBlob ?? null,
