@@ -1,0 +1,141 @@
+{
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "plan_version": 1,
+  "depends_on_steps": [],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 25,
+    "confidence": "medium",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ],
+    "basis": "PF-EFF first wave from the approved pilot; one builder and one independent audit; estimate covers implementation, tests and evidence."
+  },
+  "id": "PF-EFF-05",
+  "title": "PF-EFF-05 receipt facts and committed-blob sealing",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-05",
+    "head": "cda7672"
+  },
+  "objective": "Define and implement pure receipt-fact helpers: commands run, exit codes, test counts, commit and blob hashes, and declared-vs-actual path counts. check-return must verify declared facts against the committed receipt blob and the real diff, detect uncommitted or stale receipts, and fail without re-running a model. Integration into run/dispatch is deferred to PF-EFF-06.",
+  "required_reading": [
+    {
+      "path": "src/core/receipt.ts",
+      "section": "parseReceipt, sections, changed paths"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "check flow and base diff"
+    },
+    {
+      "path": "src/core/delivery.ts",
+      "section": "committed-blob validation"
+    },
+    {
+      "path": "tests/check-return-core.test.ts",
+      "section": "existing rule fixtures"
+    },
+    {
+      "path": "tests/check-return.test.ts",
+      "section": "CLI integration"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+      "section": "PF-EFF-05 package"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/receipt.ts",
+    "src/commands/check-return.ts",
+    "tests/check-return-core.test.ts",
+    "tests/check-return-diff.test.ts",
+    "tests/check-return.test.ts",
+    "docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md",
+    "docs/engineering/evidence/PF-EFF-05/**",
+    "docs/engineering/tasks/交付-PF-EFF-05.md",
+    "docs/engineering/experience/GEN-PF-EFF-05.md"
+  ],
+  "forbidden_paths": [
+    "src/commands/run.ts",
+    "src/commands/dispatch.ts",
+    "src/cli.ts",
+    "src/core/delivery.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/tasks/PF-EFF-05.task.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "A pure fact schema and parser extract command, exit code, count, commit and blob hash facts from a receipt; missing or contradictory facts are explicit, not guessed.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "check-return verifies declared facts against the committed receipt blob and the base diff; an uncommitted or stale receipt fails with a precise finding, without invoking a model.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Positive and negative fixtures cover: counts match, count mismatch, uncommitted receipt, stale verified_against, missing evidence path. The before/after behavior is shown red then green.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: typecheck 0; full npm run check >= 933/933; no change to run/dispatch; check-return errors=0 against the frozen base.",
+      "evidence": "docs/engineering/evidence/PF-EFF-05/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No automatic rewriting of the receipt; generation is PF-EFF-06.",
+    "No change to the audit lane or model routing."
+  ],
+  "red_lines": [
+    "Do not trust a working-tree receipt blob when the commit blob differs. Do not replace a factual mismatch with a prose warning."
+  ],
+  "self_check": [
+    "Show the exact commit and blob hashes used for the comparison.",
+    "Show one negative case that previously passed and now fails."
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-EFF-RECEIPT-FACTS.md"
+    ],
+    "note": "Specify the fact schema and verification rule."
+  },
+  "experience": {
+    "note": "RF-1 and R4 both failed on receipt/blob mismatch; this package makes the check factual.",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  }
+}
