@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-lane-cases",
+  "source": "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md",
+  "semantics": "Each case is the INPUT the pre-build check sees (claimed lane + declared signals + scope paths). expected is the hand-checked verdict of the lane checker. The evaluator recomputes from lane-rules.json and must reproduce every expected value; all agree -> exit 0.",
+  "cases": [
+    {
+      "id": "PF-EX-P01",
+      "kind": "positive",
+      "description": "README wording fix, docs surface only, checker-verifiable",
+      "claimedLane": "L0",
+      "declaredSignals": ["docs-only"],
+      "scopePaths": ["docs/engineering/README.md"],
+      "expected": { "verdict": "confirm", "computedFloor": "L0", "effectiveLane": "L0", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-P02",
+      "kind": "positive",
+      "description": "single-module behaviour change with its own executable test, no exclusion topic",
+      "claimedLane": "L1",
+      "declaredSignals": ["single-module-behavior"],
+      "scopePaths": ["src/core/lesson.ts", "tests/lesson.test.ts"],
+      "expected": { "verdict": "confirm", "computedFloor": "L1", "effectiveLane": "L1", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-P03",
+      "kind": "positive",
+      "description": "cross-module change; claim already at the L2 floor, full independent audit retained",
+      "claimedLane": "L2",
+      "declaredSignals": ["cross-module-behavior"],
+      "scopePaths": ["src/core/rules.ts", "src/commands/check-return.ts"],
+      "expected": { "verdict": "confirm", "computedFloor": "L2", "effectiveLane": "L2", "reasonCodes": [] }
+    },
+    {
+      "id": "PF-EX-N01",
+      "kind": "negative",
+      "description": "misclassification: claims L1 while declaring permission semantics (guard/push token behaviour)",
+      "claimedLane": "L1",
+      "declaredSignals": ["permissions"],
+      "scopePaths": ["src/commands/push.ts"],
+      "expected": { "verdict": "veto", "computedFloor": "L3", "effectiveLane": "L3", "reasonCodes": ["SIGNAL-FLOOR"] }
+    },
+    {
+      "id": "PF-EX-N02",
+      "kind": "negative",
+      "description": "misclassification: claims L0 while touching the receipt-denominator checker (evidence denominator)",
+      "claimedLane": "L0",
+      "declaredSignals": ["evidence-denominator"],
+      "scopePaths": ["src/core/receipt.ts"],
+      "expected": { "verdict": "veto", "computedFloor": "L2", "effectiveLane": "L2", "reasonCodes": ["SIGNAL-FLOOR"] }
+    },
+    {
+      "id": "PF-EX-N03",
+      "kind": "negative",
+      "description": "under-declaration: claims docs-only/L0 but scope contains sandbox-guarded files; caught pre-build by scope-guard comparison",
+      "claimedLane": "L0",
+      "declaredSignals": ["docs-only"],
+      "scopePaths": ["docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md", "src/core/atomic.ts"],
+      "expected": { "verdict": "veto", "computedFloor": "L3", "effectiveLane": "L3", "reasonCodes": ["SCOPE-SIGNAL-MISMATCH"] }
+    }
+  ]
+}
