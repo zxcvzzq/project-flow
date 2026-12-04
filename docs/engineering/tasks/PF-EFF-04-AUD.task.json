@@ -1,0 +1,131 @@
+{
+  "id": "PF-EFF-04-AUD",
+  "title": "PF-EFF-04 independent audit: runner ledger isolation",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-04-aud",
+    "head": "e056887"
+  },
+  "objective": "Independently audit PF-EFF-04. Verify the two runner ledgers are written outside the delivery worktree for git projects, remain readable from the legacy in-repo location, and do not reappear as check-return changes. Verify two concurrent worktrees append without loss or duplication, and that a bad FLOW_HOME fails loudly. Do not modify product code.",
+  "required_reading": [
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "ledger path, lock append, merge read"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "ledgerPaths and ledgerWarnings"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+      "section": "PF-EFF-04 outcome"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-EFF-04.task.json",
+      "section": "C1-C4"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-04.md",
+      "section": "builder claims and evidence"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EFF-04-AUD/**",
+    "docs/engineering/tasks/交付-PF-EFF-04-AUD.md",
+    "docs/engineering/experience/GEN-PF-EFF-04-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+    "docs/engineering/tasks/PF-EFF-04.task.json",
+    "docs/engineering/tasks/交付-PF-EFF-04.md",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "For a git project, `flow run` writes both ledgers under `$FLOW_HOME/runner-ledger/projects/<clone-key>/docs/engineering/evidence/`, and a real run leaves `git status -uall` clean. A non-git scratch directory keeps the legacy in-worktree location.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "The external and legacy rows are both readable through `readAgentRunRecords`; byte-identical overlap collapses once, same-key content conflicts are both kept. Append uses the `<file>.lock` mechanism; a write or FLOW_HOME failure is surfaced, not silently dropped.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Two independent git worktrees appending concurrently produce exactly one row each, no duplicates and no lost rows; the lock is cleaned up.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "The R4/R5A failure mode is reproduced and removed: a dirty in-repo ledger makes check-return name the two paths, while the new external write leaves check-return clean. typecheck 0; full suite at least 944/944; no forbidden path changed.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-AUD/C4.md"
+    },
+    {
+      "id": "V1",
+      "statement": "Independent re-run: create your own temp git repo and worktrees, set FLOW_HOME to a fresh directory, run the real flow path, and inspect git status plus both ledger files. Do not rely only on the builder tests.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-AUD/V1.md"
+    }
+  ],
+  "non_goals": [
+    "Do not rewire project-status/scorecard default scans (PF-EFF-06). Do not migrate historical in-repo ledgers. Do not run the formal gate."
+  ],
+  "red_lines": [
+    "Do not accept a silently dropped ledger write. Do not accept duplicate rows from concurrent appends. Do not accept an in-worktree ledger for a git project."
+  ],
+  "self_check": [
+    "Every claim has a command, exit code and file:line.",
+    "Name cross-machine/NFS and large-ledger behavior as unverified if not tested."
+  ],
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 25,
+    "confidence": "medium",
+    "basis": "Ledger path, merge and lock audit with independent temp git worktrees; no product edits. Qwen4-Max is the capable auditor.",
+    "primary": "cc-qwen4-max-ro",
+    "fallback": [
+      "cc-qwen38-flash-ro"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "doc_impact": {
+    "note": "Audit does not change product docs; findings go into the audit receipt."
+  },
+  "experience": {
+    "note": "Ledger-isolation audit; no new lesson until accepted.",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  }
+}
