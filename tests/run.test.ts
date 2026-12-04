@@ -1,16 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AGENT_RUN_LOG_RELATIVE, QUOTA_LOG_RELATIVE, RunInputError, runTask } from '../src/commands/run.ts';
+import { readAgentRunRecords, runnerLedgerPaths } from '../src/core/agent-runs.ts';
 import type { RunResult } from '../src/commands/run.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
 const TASK = join(ROOT, 'tests/fixtures/brief/valid.json');
+
+// PF-EFF-04: git projects write the dispatch/quota ledgers under $FLOW_HOME. This file is
+// its own operator home so no test ever touches the developer's real ~/.project-flow.
+const FLOW_HOME = mkdtempSync(join(tmpdir(), 'flow-run-home-'));
+process.env.FLOW_HOME = FLOW_HOME;
 
 interface CliRun {
   status: number | null;
@@ -92,8 +98,7 @@ function writeModels(dir: string, options: FakeModelsOptions): string {
   return path;
 }
 
-function ledgerLines(dir: string): Array<Record<string, unknown>> {
-  const path = join(dir, QUOTA_LOG_RELATIVE);
+function readJsonl(path: string): Array<Record<string, unknown>> {
   if (!existsSync(path)) return [];
   return readFileSync(path, 'utf8')
     .split('\n')
@@ -101,13 +106,14 @@ function ledgerLines(dir: string): Array<Record<string, unknown>> {
     .map((line) => JSON.parse(line) as Record<string, unknown>);
 }
 
+// PF-EFF-04: the ledger files follow the production location rule (external per git clone,
+// in-worktree only for non-git scratch dirs) so assertions test behaviour, not a hard-coded path.
+function ledgerLines(dir: string): Array<Record<string, unknown>> {
+  return readJsonl(runnerLedgerPaths(dir).quota);
+}
+
 function agentRunLines(dir: string): Array<Record<string, unknown>> {
-  const path = join(dir, AGENT_RUN_LOG_RELATIVE);
-  if (!existsSync(path)) return [];
-  return readFileSync(path, 'utf8')
-    .split('\n')
-    .filter((line) => line.trim() !== '')
-    .map((line) => JSON.parse(line) as Record<string, unknown>);
+  return readJsonl(runnerLedgerPaths(dir).agentRuns);
 }
 
 function run(options: Partial<Parameters<typeof runTask>[0]> & { dir: string; modelsPath: string }): RunResult {
@@ -1099,4 +1105,226 @@ test('receiptVia=stdout does not write a receipt when the executor fails', () =>
 
   assert.equal(result.ok, false);
   assert.equal(existsSync(join(dir, result.receiptPath)), false);
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-04 — runner ledgers isolated from the delivery worktree
+// ---------------------------------------------------------------------------
+
+process.on('exit', () => {
+  rmSync(FLOW_HOME, { recursive: true, force: true });
+});
+
+test('C1: run on a git project writes both ledgers outside the worktree at a deterministic per-project path and leaves git status clean of them', () => {
+  const dir = tempDir();
+  const id = 'T-EFF04-C1';
+  const taskPath = contractTask(dir, id);
+  const models = writeModels(dir, { beads: [{ stdout: contractReceipt(id) }], receiptVia: true });
+  initializeGit(dir);
+
+  const result = run({ dir, modelsPath: models, taskPath });
+  assert.equal(result.ok, true, JSON.stringify(result.attempts));
+
+  // The in-repo ledger paths must not exist at all: a fresh run leaves the worktree clean.
+  assert.equal(existsSync(join(dir, AGENT_RUN_LOG_RELATIVE)), false);
+  assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false);
+  const status = execFileSync('git', ['status', '--porcelain', '-uall'], { cwd: dir, encoding: 'utf8' });
+  assert.doesNotMatch(status, /agent-runs\.jsonl|quota\.jsonl/, 'a fresh run must not dirty the delivery worktree with ledger files');
+
+  // The external location is deterministic, per project, and outside the worktree.
+  const paths = runnerLedgerPaths(dir);
+  assert.equal(paths.inWorktree, false);
+  assert.equal(paths.agentRuns.startsWith(FLOW_HOME), true, `${paths.agentRuns} must live under FLOW_HOME`);
+  assert.equal(paths.agentRuns, runnerLedgerPaths(dir).agentRuns, 'the path must be deterministic across calls');
+  assert.deepEqual(result.ledgerPaths, paths);
+
+  const runs = readJsonl(paths.agentRuns);
+  const quota = readJsonl(paths.quota);
+  assert.equal(runs.length, 1);
+  assert.equal(quota.length, 1);
+  assert.equal(runs[0]?.taskId, id);
+
+  // The external store mirrors the in-repo layout, so legacy readers can scan it unchanged.
+  assert.equal(paths.agentRuns, join(paths.root, AGENT_RUN_LOG_RELATIVE));
+  assert.equal(paths.quota, join(paths.root, QUOTA_LOG_RELATIVE));
+
+  // A second run on the same clone appends to the same file.
+  rmSync(join(dir, result.receiptPath)); // the unchanged-receipt A3 verdict would otherwise reject the rerun
+  const second = run({ dir, modelsPath: models, taskPath });
+  assert.equal(second.ok, true, JSON.stringify(second.attempts));
+  assert.equal(readJsonl(runnerLedgerPaths(dir).agentRuns).length, 2);
+});
+
+test('C2: readers see both old in-repo ledger rows and new external rows (merge, no split-brain)', () => {
+  const dir = tempDir();
+  const id = 'T-EFF04-C2';
+  const taskPath = contractTask(dir, id);
+  const models = writeModels(dir, { beads: [{ stdout: contractReceipt(id) }], receiptVia: true });
+  initializeGit(dir);
+
+  // A historical in-repo ledger (the shape PF-EFF-04 must keep readable).
+  const legacy = {
+    schemaVersion: 1,
+    at: '2026-12-01T10:00:00.000Z',
+    runId: 'legacy-eff04',
+    taskId: 'T-LEGACY',
+    role: 'builder',
+    profile: 'probe',
+    model: 'bead0',
+    executor: 'fake0',
+    attempt: 1,
+    exitCode: 0,
+    failure: 'none' as const,
+    signal: '',
+    durationMs: 1,
+    receiptPath: 'docs/engineering/tasks/交付-T-LEGACY.md',
+  };
+  mkdirSync(join(dir, 'docs', 'engineering', 'evidence'), { recursive: true });
+  writeFileSync(join(dir, AGENT_RUN_LOG_RELATIVE), `${JSON.stringify(legacy)}\n`);
+
+  const result = run({ dir, modelsPath: models, taskPath });
+  assert.equal(result.ok, true);
+
+  const merged = readAgentRunRecords(dir, true);
+  const seen = merged.records.map((record) => record.runId);
+  assert.ok(seen.includes('legacy-eff04'), 'old in-repo records must remain readable');
+  assert.ok(seen.includes(result.runId), 'new external records must be visible');
+
+  const queried = cli(['runs', `--dir=${dir}`, `--task=T-LEGACY`, '--json'], dir);
+  assert.equal(queried.status, 0, queried.stderr);
+  const records = (JSON.parse(queried.stdout) as { records: Array<Record<string, unknown>> }).records;
+  assert.equal(records[0]?.runId, 'legacy-eff04', 'flow runs must surface the legacy row from the merged ledger');
+});
+
+test('C3: concurrent appends from two worktrees of one clone go to one ledger and both rows survive', async () => {
+  const repo = tempDir();
+  execFileSync('git', ['init', '--quiet'], { cwd: repo });
+  execFileSync('git', ['config', 'user.name', 'Test'], { cwd: repo });
+  execFileSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: repo });
+  writeFileSync(join(repo, 'baseline.txt'), 'baseline\n');
+  execFileSync('git', ['add', '-A'], { cwd: repo });
+  execFileSync('git', ['commit', '--quiet', '-m', 'baseline'], { cwd: repo });
+  const second = mkdtempSync(join(tmpdir(), 'flow-wt-'));
+  const parent = dirname(second);
+  rmSync(second, { recursive: true, force: true });
+  const worktreeDir = join(parent, `eff04-wt-${process.pid}-${Date.now()}`);
+  execFileSync('git', ['worktree', 'add', '--detach', worktreeDir, 'HEAD'], { cwd: repo });
+  try {
+    // Determinism across worktrees: both worktrees resolve the same external ledger file.
+    const fromMain = runnerLedgerPaths(repo);
+    const fromWorktree = runnerLedgerPaths(worktreeDir);
+    assert.equal(fromMain.inWorktree, false);
+    assert.equal(fromMain.agentRuns, fromWorktree.agentRuns);
+
+    const core = pathToFileURL(join(ROOT, 'src/core/agent-runs.ts')).href;
+    const script = join(repo, 'append-row.mjs');
+    writeFileSync(
+      script,
+      [
+        `const m = await import(${JSON.stringify(core)});`,
+        'const paths = m.runnerLedgerPaths(process.argv[2]);',
+        'const row = JSON.parse(process.argv[3]);',
+        'm.appendLedgerLine(paths.agentRuns, JSON.stringify(row), "test:eff04");',
+        '',
+      ].join('\n'),
+    );
+    const row = (runId: string) => JSON.stringify({
+      schemaVersion: 1,
+      at: new Date().toISOString(),
+      runId,
+      taskId: 'T-EFF04-C3',
+      role: 'builder',
+      profile: 'probe',
+      model: 'bead0',
+      executor: 'fake0',
+      attempt: 1,
+      exitCode: 0,
+      failure: 'none',
+      signal: '',
+      durationMs: 1,
+      receiptPath: 'docs/engineering/tasks/交付-T-EFF04-C3.md',
+    });
+    const start = (dirArg: string, runId: string) =>
+      new Promise<number>((res) => {
+        const child = spawn(process.execPath, [script, dirArg, row(runId)], { env: process.env });
+        child.on('close', (code) => res(code ?? -1));
+      });
+    const [a, b] = await Promise.all([start(repo, 'wt-a'), start(worktreeDir, 'wt-b')]);
+    assert.equal(a, 0);
+    assert.equal(b, 0);
+
+    const rows = readJsonl(fromMain.agentRuns);
+    assert.equal(rows.length, 2, 'concurrent appends must not lose rows');
+    assert.deepEqual(new Set(rows.map((r) => r.runId)), new Set(['wt-a', 'wt-b']));
+    assert.equal(new Set(rows.map((r) => JSON.stringify(r))).size, 2, 'no duplicated rows');
+    // The writer is locked: no stray unlocked write, lock files are cleaned after append.
+    assert.equal(existsSync(`${fromMain.agentRuns}.lock`), false);
+  } finally {
+    execFileSync('git', ['worktree', 'remove', '--force', worktreeDir], { cwd: repo });
+  }
+});
+
+test('C4 regression (R4/R5A): check-return after a real run no longer flags the ledgers as undeclared changes', () => {
+  const dir = tempDir();
+  const id = 'T-EFF04-C4';
+  const taskPath = contractTask(dir, id, { checkReturn: true, base: 'HEAD' });
+  const models = writeModels(dir, { beads: [{ stdout: contractReceipt(id) }], receiptVia: true });
+  initializeGit(dir);
+
+  const result = run({ dir, modelsPath: models, taskPath });
+  assert.equal(result.delivered, true);
+  assert.equal(result.ok, true, result.checkReturn ? JSON.stringify(result.checkReturn) : '');
+
+  // This is the exact R4/R5A moment: after the run appended its ledger rows, the builder
+  // self-checks with --base. Before PF-EFF-04 the two in-repo ledgers were undeclared changes.
+  const checked = cli(
+    [
+      'check-return',
+      `--task=${taskPath}`,
+      `--receipt=${join(dir, result.receiptPath)}`,
+      `--repo=${dir}`,
+      '--base=HEAD',
+      '--json',
+    ],
+    dir,
+  );
+  assert.equal(checked.status, 0, `${checked.stdout}\n${checked.stderr}`);
+  const payload = JSON.parse(checked.stdout) as { ok: boolean; findings: Array<{ rule: string; message: string }> };
+  assert.equal(payload.ok, true);
+  const ledgerFindings = payload.findings.filter((finding) =>
+    /agent-runs\.jsonl|quota\.jsonl/.test(finding.message),
+  );
+  assert.deepEqual(ledgerFindings, []);
+
+  // And the ledger rows that used to cause it are now readable from the external store.
+  assert.equal(agentRunLines(dir).some((r) => r.runId === result.runId), true);
+});
+
+test('non-git scratch dirs keep the legacy in-worktree ledger location (no delivery worktree exists there)', () => {
+  const dir = tempDir();
+  const paths = runnerLedgerPaths(dir);
+  assert.equal(paths.inWorktree, true);
+  assert.equal(paths.agentRuns, join(dir, AGENT_RUN_LOG_RELATIVE));
+  assert.equal(paths.quota, join(dir, QUOTA_LOG_RELATIVE));
+});
+
+test('invalid FLOW_HOME on a git project fails loudly and never silently drops rows to the worktree', () => {
+  const dir = tempDir();
+  const id = 'T-EFF04-FH';
+  const taskPath = contractTask(dir, id);
+  const models = writeModels(dir, { beads: [{ stdout: contractReceipt(id) }], receiptVia: true });
+  initializeGit(dir);
+  const saved = process.env.FLOW_HOME;
+  process.env.FLOW_HOME = 'relative/path';
+  try {
+    assert.throws(() => run({ dir, modelsPath: models, taskPath }), RunInputError);
+    const failed = cli(['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json'], dir);
+    assert.equal(failed.status, 2);
+    assert.match(`${failed.stdout}${failed.stderr}`, /FLOW_HOME/);
+    // No row was dropped: the worktree stays clean and no ledger appeared in it.
+    assert.equal(existsSync(join(dir, AGENT_RUN_LOG_RELATIVE)), false);
+    assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false);
+  } finally {
+    process.env.FLOW_HOME = saved;
+  }
 });

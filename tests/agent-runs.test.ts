@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -258,4 +258,111 @@ test('runs: a missing directory and unknown flags exit 2; --dir defaults to the 
   const unknown = runCli(['runs', '--nope']);
   assert.equal(unknown.status, 2);
   assert.match(String(unknown.stderr), /Usage: flow runs/);
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-04 — external per-project ledgers, merged reads, no silent loss
+// ---------------------------------------------------------------------------
+
+test('PF-EFF-04: non-git projects resolve to the legacy in-worktree paths', async () => {
+  const { runnerLedgerPaths } = await import('../src/core/agent-runs.ts');
+  const dir = mkdtempSync(join(tmpdir(), 'flow-eff04-nongit-'));
+  try {
+    const paths = runnerLedgerPaths(dir, { env: { FLOW_HOME: dir } });
+    assert.equal(paths.inWorktree, true);
+    assert.equal(paths.agentRuns, join(dir, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl'));
+    assert.equal(paths.quota, join(dir, 'docs', 'engineering', 'evidence', 'quota.jsonl'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+async function gitProject(t: { after: (fn: () => void) => void }): Promise<{ dir: string; env: NodeJS.ProcessEnv }> {
+  const { mkdirSync: mk, writeFileSync: wf } = await import('node:fs');
+  const dir = mkdtempSync(join(tmpdir(), 'flow-eff04-git-'));
+  const home = mkdtempSync(join(tmpdir(), 'flow-eff04-home-'));
+  t.after(() => {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+  });
+  mk(join(dir, 'docs', 'engineering', 'evidence'), { recursive: true });
+  execFileSync('git', ['init', '--quiet'], { cwd: dir });
+  execFileSync('git', ['config', 'user.name', 'Test'], { cwd: dir });
+  execFileSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: dir });
+  wf(join(dir, 'seed.txt'), 'seed\n');
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  execFileSync('git', ['commit', '--quiet', '-m', 'baseline'], { cwd: dir });
+  return { dir, env: { ...process.env, FLOW_HOME: home } };
+}
+
+test('PF-EFF-04: readAgentRunRecords merges legacy in-repo rows with external rows', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t as never);
+  const legacyRow = entry({ runId: 'legacy-only', model: 'legacy-model' });
+  const dupRow = entry({ runId: 'dup', model: 'shared-copy' });
+  const clashLegacy = entry({ runId: 'clash', model: 'legacy-side' });
+  writeFileSync(
+    join(dir, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl'),
+    `${JSON.stringify(legacyRow)}\n${JSON.stringify(dupRow)}\n${JSON.stringify(clashLegacy)}\n`,
+  );
+  const paths = core.runnerLedgerPaths(dir, { env });
+  assert.equal(paths.inWorktree, false);
+  // the migration overlap: one row exists byte-identically in both sources
+  core.appendLedgerLine(paths.agentRuns, JSON.stringify(dupRow), 'test:dup-external');
+  core.appendLedgerLine(paths.agentRuns, JSON.stringify(entry({ runId: 'external-only', model: 'external-model' })), 'test:ext');
+  // same runId+attempt but different content: kept on both sides so it stays visible
+  core.appendLedgerLine(paths.agentRuns, JSON.stringify(entry({ runId: 'clash', model: 'external-side' })), 'test:clash');
+
+  const result = core.readAgentRunRecords(dir, false, { env });
+  assert.equal(result.exists, true);
+  const ids = result.records.map((record) => record.runId);
+  assert.deepEqual(ids, ['legacy-only', 'clash', 'dup', 'external-only', 'clash']);
+  assert.equal(ids.filter((id) => id === 'dup').length, 1, 'the byte-identical overlap collapses once');
+  assert.equal(ids.filter((id) => id === 'clash').length, 2, 'a same-key content conflict must not be silently resolved');
+});
+
+test('PF-EFF-04: invalid FLOW_HOME on a git project throws instead of silently dropping rows', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir } = await gitProject(t as never);
+  assert.throws(
+    () => core.readAgentRunRecords(dir, false, { env: { FLOW_HOME: 'relative/nope' } }),
+    (error: unknown) => {
+      assert.ok(error instanceof core.AgentRunsInputError);
+      assert.match((error as Error).message, /FLOW_HOME/);
+      return true;
+    },
+  );
+});
+
+test('PF-EFF-04: an unreadable external ledger throws and never hides the failure', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(t as never);
+  const paths = core.runnerLedgerPaths(dir, { env });
+  mkdirSync(paths.agentRuns, { recursive: true }); // a directory where a file must be
+  writeFileSync(join(dir, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl'), `${JSON.stringify(entry())}\n`);
+  assert.throws(
+    () => core.readAgentRunRecords(dir, false, { env }),
+    (error: unknown) => error instanceof core.AgentRunsInputError,
+  );
+});
+
+test('PF-EFF-04: runs CLI on a git project lists legacy and external rows together', async (tLocal) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const { dir, env } = await gitProject(tLocal);
+  writeFileSync(
+    join(dir, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl'),
+    `${JSON.stringify(entry({ runId: 'cli-legacy' }))}\n`,
+  );
+  const paths = core.runnerLedgerPaths(dir, { env });
+  core.appendLedgerLine(paths.agentRuns, JSON.stringify(entry({ runId: 'cli-external' })), 'test:cli');
+  const result = spawnSync(process.execPath, [CLI, 'runs', `--dir=${dir}`, '--json'], {
+    encoding: 'utf8',
+    cwd: dir,
+    env,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const payload = parseJson(String(result.stdout)) as { records: Array<{ runId: string }> };
+  const ids = payload.records.map((record) => record.runId);
+  assert.ok(ids.includes('cli-legacy'));
+  assert.ok(ids.includes('cli-external'));
 });

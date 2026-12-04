@@ -38,6 +38,23 @@ it. Every pilot batch gets an independent pre-build lane check. Every light path
 gets a blinded full-chain shadow audit; both conclusions are sealed before
 comparison and any disagreement holds the pair.
 
+## PF-EFF-04 outcome: external runner ledgers (delivered 2026-12-04)
+
+- Location rule: for git projects, `flow run` appends `agent-runs.jsonl` and `quota.jsonl` to
+  `$FLOW_HOME/runner-ledger/projects/<clone-name>-<sha256-16>/docs/engineering/evidence/`, keyed by
+  the clone root (parent of the git common dir) so all worktrees of one clone share one ledger and
+  the delivery worktree stays clean. Non-git scratch directories have no worktree and keep the
+  legacy in-worktree paths.
+- Compatibility rule: nothing moves or deletes history. `readAgentRunRecords` merges the legacy
+  in-repo rows with the external rows (byte-identical overlap collapses once; same-key content
+  conflicts are both kept so they surface as ambiguous downstream). Append is serialized with the
+  shared `<file>.lock` mechanism; a write or `FLOW_HOME` failure is reported (exit 2 /
+  `ledgerWarnings`), never silently dropped. The external partition root mirrors the in-repo
+  relative layout, so read-only legacy scanners (scorecard roots via `FLOW_SCORECARD_ROOTS`) can
+  include it as an extra root without code change. Feed-level rewiring of
+  `flow project-status`/`flow scorecard` default scans is deferred to PF-EFF-06 (the ledger-loading
+  command files were outside PF-EFF-04's allowed paths).
+
 ## Stop conditions
 
 - A material in-scope contradiction is missed.
