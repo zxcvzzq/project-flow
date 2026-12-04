@@ -1,0 +1,127 @@
+{
+  "id": "PF-EFF-04-FIX-AUD",
+  "title": "PF-EFF-04-FIX independent audit: fail closed on git probe failure",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-04-fix-aud",
+    "head": "5067342"
+  },
+  "objective": "Independently audit PF-EFF-04-FIX. Verify that a failed git probe (missing git, timeout, permission, corrupt .git, unexpected exit) fails closed with exit 2 before any executor starts and before either ledger is written, while genuine non-git scratch directories and normal git worktrees keep their previous external-ledger behavior. Re-run the audit F1 consequence chain (fake-git shim -> flow run -> check-return) and the full quality gate. Do not modify product code.",
+  "required_reading": [
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "gitProjectRoot three-state classification, AgentRunsInputError, ledger path and lock append"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "fail-closed command layer and ledger warnings"
+    },
+    {
+      "path": "tests/agent-runs.test.ts",
+      "section": "fake-git shim and probe-failure cases"
+    },
+    {
+      "path": "tests/run.test.ts",
+      "section": "command-level fail-closed cases"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-EFF-04-FIX.task.json",
+      "section": "C1-C4 and red lines"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-04-FIX.md",
+      "section": "builder claims, evidence and unverified items"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-04-AUD.md",
+      "section": "audit F1 original reproduction"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EFF-04-FIX-AUD/**",
+    "docs/engineering/tasks/交付-PF-EFF-04-FIX-AUD.md",
+    "docs/engineering/experience/GEN-PF-EFF-04-FIX-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+    "docs/engineering/tasks/PF-EFF-04-FIX.task.json",
+    "docs/engineering/tasks/交付-PF-EFF-04-FIX.md",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "All five probe-failure classes and a corrupt .git fail closed: flow run exits 2 with a structured error naming project path and underlying git error, no stack, executor not started, and both ledgers have zero writes. Independently reproduce the fake-git shim red case on 4a94c0f and green on 5067342.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "A genuine non-git scratch directory still writes the legacy in-repo ledgers, and a normal git worktree still writes under $FLOW_HOME/runner-ledger; existing PF-EFF-04 tests and the 944/944 baseline behavior remain.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "No catch-all-to-empty path remains. flow runs and flow run report the same fail-closed error. The audit F1 consequence chain (shim run -> check-return) gives exit 2 with zero writes, then check-return exit 0 with no ledger finding; the pre-fix behavior is exit 1 naming both ledger paths.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Typecheck 0; targeted tests green; npm run check at least 955/955; no forbidden path changed; no push and no formal gate.",
+      "evidence": "docs/engineering/evidence/PF-EFF-04-FIX-AUD/C4.md"
+    }
+  ],
+  "non_goals": [
+    "Do not change product code, tests, task package, models, or the pilot plan.",
+    "Do not run the formal gate or push."
+  ],
+  "red_lines": [
+    "Audit the frozen delivery 5067342 against base 4a94c0f; do not reuse the builder evidence as your own result.",
+    "Every criterion must cite the command, exit code and raw output you ran."
+  ],
+  "self_check": [
+    "Compare the committed receipt blob with the verified delivery and report any mismatch as a finding.",
+    "Name every unverified item and its trigger condition."
+  ],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "4a94c0f"
+  },
+  "estimate": {
+    "minutes": 70,
+    "extensionMinutes": 30,
+    "confidence": "medium",
+    "basis": "L2 fail-closed probe audit: fake-git shim, five probe-failure classes, corrupt .git, normal git/non-git behavior, F1 consequence chain and full quality gate. CodeBuddy RO is the only read-only executor with command access while Qwen is paused.",
+    "primary": "codebuddy-hy4-ro",
+    "fallback": [
+      "cc-qwen38-flash-ro"
+    ]
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  }
+}
