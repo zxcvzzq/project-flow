@@ -7,8 +7,11 @@
   "semantics": "Machine form of the paired audit protocol. A light result without a sealed shadow result is invalid. Both conclusions seal before comparison. Any disagreement holds the pair. The same frozen delivery SHA and receipt blob bind both sides.",
   "sameFrozenDelivery": {
     "fields": ["deliverySha", "receiptBlobSha"],
-    "rule": "Light and shadow seals must bind the identical pair. HEAD moved after the light seal means re-freeze and redo the light path. Cross-SHA comparison is S5.",
-    "mismatchStopCondition": "S5"
+    "legFields": ["deliverySha", "receiptBlobSha"],
+    "rule": "Light and shadow seals must bind the identical pair. Each SEALED leg carries its own deliverySha/receiptBlobSha seal facts; the readout requires every sealed leg's facts to equal the pair-level binding (equivalently light = shadow). HEAD moved after the light seal means re-freeze and redo the light path. Cross-SHA comparison is S5.",
+    "mismatchStopCondition": "S5",
+    "missingSealFactOnSealedLeg": "fail closed (exit 2) — since PF-EFF-08-FIX C2; before that the leg schema never required these fields, so the cross-seal branch could never fire and mismatches passed silently",
+    "case": "negative/pairs-seal-mismatch.json (exit 0, S5 hit); negative/pairs-missing-leg-seal-facts.json (exit 2)"
   },
   "sessions": {
     "rule": "Separate clean sessions. Builder, light auditor and shadow auditor use pairwise-distinct actual models and non-nested session ids.",
@@ -19,6 +22,7 @@
         "receipt text",
         "diff paths"
       ],
+      "seesNote": "Complete allowlist — lead decision recorded by PF-EFF-08-FIX C4: the light auditor may see the falsifier list, the named affected tests, the delivery receipt text and the diff paths. Earlier prose ('falsifier + affected tests only') understated this; this list is authoritative.",
       "mustNotSee": [
         "shadow conclusion",
         "shadow identity",
@@ -52,13 +56,16 @@
   "verdicts": ["ACCEPTED", "CHANGES_REQUESTED", "BLOCKED"],
   "sealing": {
     "sealFactFields": ["role", "receiptBlobSha", "deliverySha", "sealedAt", "model", "sessionId"],
+    "perLeg": "A sealed pair leg carries its own {deliverySha, receiptBlobSha, sealedAt, model, sessionId}; a sealed leg missing either sha fact is rejected fail closed (exit 2).",
     "order": [
       "light verdict sealed before the shadow starts",
       "shadow verdict sealed before anyone opens it",
       "lead compares only after both seals exist"
     ],
+    "shadowSealedWithoutSealedLight": "protocol-invalid; fails closed (exit 2) since PF-EFF-08-FIX C3 — never silently dropped",
     "earlyOpen": "S5",
-    "independenceCannotBeShown": "S5"
+    "independenceCannotBeShown": "S5",
+    "modelIndependence": "Via the pair's assignmentId the readout resolves the pre-build record's executorModel (builder) and checkerModel (checker) and requires ALL FOUR models (builder, checker, light, shadow) pairwise distinct; any collision is S5. Session ids must not be identical across legs."
   },
   "comparison": {
     "disagreementHoldsPair": true,
@@ -70,7 +77,8 @@
   "stopConditions": {
     "S1": {
       "meaning": "material in-scope contradiction missed",
-      "pairedTrigger": "shadow (or L0 random full audit) finds a material defect the light path did not report after a light acceptance"
+      "pairedTrigger": "shadow (or L0 random full audit) finds a material defect the light path did not report after a light acceptance",
+      "counting": "Only defects with material=true count (PF-EFF-08-FIX C3). A non-material P3 missed by an accepted light run stays a report fact in missedByLightIds and must NOT trigger S1. Case: negative/pairs-s1-nonmaterial-p3.json (exit 0, S1 hit=false)."
     },
     "S2": {
       "meaning": "pre-build misclassification reached execution",
@@ -87,11 +95,17 @@
     },
     "S5": {
       "meaning": "SHAs differ, blinding breaks, or model independence cannot be shown",
-      "pairedTrigger": "deliverySha/receiptBlobSha mismatch across seals; un-redacted shadow input; non-distinct models or nested sessions"
+      "pairedTrigger": "deliverySha/receiptBlobSha mismatch across seals; un-redacted shadow input; non-distinct models or nested sessions",
+      "machineChecks": [
+        "sealed-leg seal facts vs pair-level binding (mismatch → S5; absent → exit 2)",
+        "builder/checker models via assignmentId pairwise-distinct with light/shadow (collision → S5; PF-EFF-08-FIX C3)",
+        "light.sessionId == shadow.sessionId (→ S5)"
+      ]
     },
     "S6": {
       "meaning": "pilot displaces R5A audit seat or exceeds the approved ceiling",
-      "pairedTrigger": "light-cap exceeded (more than three effectiveLane L0/L1) or the pilot displaces the R5A audit seat"
+      "pairedTrigger": "light-cap exceeded (more than three effectiveLane L0/L1) or the pilot displaces the R5A audit seat",
+      "counting": "Since PF-EFF-08-FIX C1 the cap is counted from record facts (eligible=true ∧ effectiveLane in {L0,L1}); a lightCapHit flag is never consulted. Exceeding the cap fails closed (exit 2, negative/pairs and negative/assignment-fourth-eligible.json), so a shipped report only ever shows the count within cap."
     }
   },
   "pairRecordFields": [
@@ -109,6 +123,8 @@
   "legFields": [
     "sealed",
     "sealedAt",
+    "deliverySha",
+    "receiptBlobSha",
     "model",
     "sessionId",
     "verdict",
@@ -119,12 +135,33 @@
     "exitCode",
     "failure"
   ],
+  "legFieldsNote": "deliverySha and receiptBlobSha are required on every SEALED leg (PF-EFF-08-FIX C2); the comparison across seals is only machine-checkable because of that.",
   "defectFields": ["id", "severity", "title", "material"],
+  "defectFieldsNote": "material=true is what makes a shadow-only miss count for S1 (PF-EFF-08-FIX C3); absent means false.",
   "severities": ["P0", "P1", "P2", "P3", "unknown"],
   "failureKinds": ["none", "quota", "auth", "other"],
+  "negativeCases": {
+    "dir": "tests/fixtures/pf-eff-pilot/negative/",
+    "runner": "node tests/fixtures/pf-eff-pilot/negative/run.mjs",
+    "contract": "Six malformed assignment/pair forms exit 2 with one single-line JSON error naming the rule; three protocol-fact scenarios exit 0 and must show their S5/S1 scoreboard facts. Expectations are frozen in run.mjs; weakening a case to make it pass violates the task red line.",
+    "cases": [
+      "assignment-auditor-assigned (exit 2)",
+      "assignment-invalid-verdict (exit 2)",
+      "assignment-missing-fields (exit 2)",
+      "assignment-fourth-eligible with lightCapHit=false (exit 2, cap counted from records)",
+      "assignment-eligible-outside-light-lane (exit 2)",
+      "assignment-invalid-effective-lane (exit 2)",
+      "pairs-shadow-sealed-light-unsealed (exit 2)",
+      "pairs-missing-leg-seal-facts (exit 2)",
+      "pairs-seal-mismatch (exit 0, S5 hit)",
+      "pairs-s1-nonmaterial-p3 (exit 0, S1 not hit)",
+      "pairs-model-collision with assignment-model-collision (exit 0, S5 hit)"
+    ]
+  },
   "redLines": [
     "Do not count a synthetic dry-run as a real pilot pair.",
     "Do not let the light auditor see the shadow conclusion before sealing.",
-    "Do not impute missing metrics."
+    "Do not impute missing metrics.",
+    "Do not leave a fail-open path for a malformed assignment record (PF-EFF-08-FIX)."
   ]
 }

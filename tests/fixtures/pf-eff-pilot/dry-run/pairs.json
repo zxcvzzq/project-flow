@@ -4,6 +4,7 @@
   "syntheticDryRun": true,
   "realPilotPairsObserved": 0,
   "warning": "SYNTHETIC DRY-RUN ONLY. These pairs are hand-built fixtures. They are not real pilot pairs and are not evidence of pilot efficacy.",
+  "note": "PF-EFF-08-FIX C2: each sealed leg carries its own {deliverySha, receiptBlobSha} seal facts, equal to the pair-level binding, so the cross-seal S5 check is machine-checkable. PF-EFF-08-FIX C3: PAIR-01 shadow confirms SYN-D3, a NON-material P3 missed by light — S1 must stay clear of it.",
   "pairs": [
     {
       "schemaVersion": 1,
@@ -15,6 +16,8 @@
       "light": {
         "sealed": true,
         "sealedAt": "2026-12-05T10:00:00.000Z",
+        "deliverySha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receiptBlobSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "model": "model-light-a",
         "sessionId": "sess-light-01",
         "verdict": "ACCEPTED",
@@ -30,10 +33,19 @@
       "shadow": {
         "sealed": true,
         "sealedAt": "2026-12-05T11:00:00.000Z",
+        "deliverySha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receiptBlobSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "model": "model-shadow-b",
         "sessionId": "sess-shadow-01",
         "verdict": "ACCEPTED",
-        "defects": [],
+        "defects": [
+          {
+            "id": "SYN-D3",
+            "severity": "P3",
+            "title": "stale comment wording in fixture helper (non-material)",
+            "material": false
+          }
+        ],
         "runId": "run-shadow-01",
         "attempt": 1,
         "durationMs": 180000,
@@ -60,6 +72,8 @@
       "light": {
         "sealed": true,
         "sealedAt": "2026-12-05T12:00:00.000Z",
+        "deliverySha": "cccccccccccccccccccccccccccccccccccccccc",
+        "receiptBlobSha": "dddddddddddddddddddddddddddddddddddddddd",
         "model": "model-light-c",
         "sessionId": "sess-light-02",
         "verdict": "ACCEPTED",
@@ -75,6 +89,8 @@
       "shadow": {
         "sealed": true,
         "sealedAt": "2026-12-05T13:00:00.000Z",
+        "deliverySha": "cccccccccccccccccccccccccccccccccccccccc",
+        "receiptBlobSha": "dddddddddddddddddddddddddddddddddddddddd",
         "model": "model-shadow-d",
         "sessionId": "sess-shadow-02",
         "verdict": "CHANGES_REQUESTED",
@@ -112,6 +128,8 @@
       "light": {
         "sealed": true,
         "sealedAt": "2026-12-05T14:00:00.000Z",
+        "deliverySha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "receiptBlobSha": "ffffffffffffffffffffffffffffffffffffffff",
         "model": "model-light-e",
         "sessionId": "sess-light-03",
         "verdict": "CHANGES_REQUESTED",
@@ -134,6 +152,8 @@
       "shadow": {
         "sealed": true,
         "sealedAt": "2026-12-05T15:00:00.000Z",
+        "deliverySha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "receiptBlobSha": "ffffffffffffffffffffffffffffffffffffffff",
         "model": "model-shadow-f",
         "sessionId": "sess-shadow-03",
         "verdict": "CHANGES_REQUESTED",

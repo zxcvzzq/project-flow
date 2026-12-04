@@ -6,7 +6,7 @@
   "syntheticDryRun": true,
   "semantics": "Machine-readable eligibility, assignment rule, independent pre-build check fields, and synthetic assignment records for the paired pilot dry-run. Real pilot assignments use the same record shape but must be filed outside dry-run/ and must not set syntheticDryRun.",
   "cap": 3,
-  "capCounts": "Sealed lane-check records whose effectiveLane is L0 or L1. A pre-build veto or a mid-build retroactive escalation is not a light-cap hit. The fourth light-shaped task dispatches at L2.",
+  "capCounts": "Counted by the readout from record facts: eligible=true AND effectiveLane in {L0,L1}. A pre-build veto or a mid-build retroactive escalation is not a light-cap hit. The fourth light-shaped task dispatches at L2. The per-record lightCapHit field is illustrative only and is IGNORED by readout.mjs since PF-EFF-08-FIX (the old flag-based counting was the audit's P1 fail-open: a fourth eligible record with lightCapHit=false slipped past the cap). Exceeding the cap fails closed with exit 2.",
   "eligibleLanes": ["L0", "L1"],
   "excludedLanes": ["L2", "L3"],
   "exclusionTopics": [
@@ -161,9 +161,11 @@
     }
   ],
   "assignmentFixtureNotes": [
-    "ASG-01, ASG-02 and ASG-04 occupy the three light-cap slots used by the shipped dry-run pairs (cap is three).",
-    "ASG-03 is a veto example: excluded/protected path, effectiveLane L2, eligible=false, lightCapHit=false.",
-    "The lead assigns; the checker may only raise. No auditor identity appears as assignedBy.",
+    "Composition (corrected by PF-EFF-08-FIX C4): THREE light-cap records (ASG-01, ASG-02, ASG-04 — the cap) PLUS ONE veto example (ASG-03, eligible=false, effectiveLane L2); four records total, not three.",
+    "ASG-03 is a veto example: excluded/protected path, effectiveLane L2, eligible=false, lightCapHit=false. A veto is not a light-cap hit.",
+    "The lead assigns; the checker may only raise. No auditor identity appears as assignedBy. Since PF-EFF-08-FIX C1 the readout FAILS CLOSED on records violating this: assignedBy must be lead, verdict in {confirm,veto}, all 16 preBuildCheckRecordFields present with sane types, effectiveLane a valid lane, eligible a boolean, and eligible=true only inside {L0,L1}. See negative/ for the enforced cases.",
+    "preBuildCheckRecordFields is exactly 16 fields (the PF-EFF-08 receipt miscounted it as 17). The readout rejects any fixture whose declared list drifts from this frozen set.",
+    "lightCapHit fields below are kept for human readability only; readout.mjs ignores them entirely and counts the cap from record facts.",
     "This file is synthetic dry-run material. realPilotPairsObserved stays 0."
   ]
 }

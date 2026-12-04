@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "pf-eff-pilot-dry-run-expected-summary",
   "syntheticDryRun": true,
-  "note": "Golden summary for the synthetic dry-run only. Never a real pilot baseline.",
+  "note": "Golden summary for the synthetic dry-run only. Never a real pilot baseline. PF-EFF-08-FIX C3: P3=1 because PAIR-01 shadow now confirms the non-material SYN-D3 (S1 must stay clear of it; S1 evidence is not golden-locked, see negative/run.mjs).",
   "summary": {
     "counts": {
       "eligible": 3,
@@ -19,7 +19,7 @@
       "P0": 0,
       "P1": 1,
       "P2": 1,
-      "P3": 0,
+      "P3": 1,
       "unknown": 0
     },
     "falsePositives": {

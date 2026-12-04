@@ -12,6 +12,21 @@
  * exit 2, no stack trace, no partial report. Missing metrics are never
  * imputed (null / unknown, not 0).
  *
+ * PF-EFF-08-FIX (audit P1 closure):
+ *   - Assignment records are fully validated (16 pre-build fields,
+ *     assignedBy=lead, verdict in {confirm,veto}, valid lanes, eligible=true
+ *     only in {L0,L1}); the light cap is counted from these record facts, and
+ *     the caller-supplied lightCapHit flag is ignored (fail-open removed).
+ *   - Each sealed leg carries its own {deliverySha, receiptBlobSha} seal
+ *     facts; cross-leg mismatch is an S5 fact in the report, a missing seal
+ *     fact on a sealed leg is fail-closed exit 2 (the old dead branch that
+ *     compared pair.deliverySha against an always-undefined leg field is gone).
+ *   - S1 counts only material shadow-only misses; shadow-sealed-without-light
+ *     fails closed; builder/checker models (via assignmentId) must be
+ *     pairwise-distinct from light/shadow or S5 fires.
+ *   - Negative cases under negative/ assert all of the above; run
+ *     `node tests/fixtures/pf-eff-pilot/negative/run.mjs` to reproduce.
+ *
  * The shipped dry-run records are SYNTHETIC. realPilotPairsObserved is always 0
  * and syntheticDryRun is always true for this package's report envelope.
  *
@@ -89,6 +104,31 @@ const VERDICTS = new Set(['ACCEPTED', 'CHANGES_REQUESTED', 'BLOCKED']);
 const FAILURES = new Set(['none', 'quota', 'auth', 'other']);
 const SEVERITIES = new Set(['P0', 'P1', 'P2', 'P3', 'unknown']);
 
+// PF-EFF-08-FIX C1: assignment records fail closed. The frozen pre-build
+// field list is exactly these 16 fields (protocol §1.3; the PF-EFF-08 receipt
+// miscounted it as 17). A fixture that declares preBuildCheckRecordFields must
+// agree with this list — drift is itself an error, never a silent relaxation.
+const PRE_BUILD_FIELDS = [
+  'schemaVersion', 'taskId', 'packageBlobSha', 'assignedBy', 'claimedLane',
+  'declaredSignals', 'scopeGuardMatches', 'computedFloor', 'verdict', 'reasonCodes',
+  'effectiveLane', 'checkerSession', 'checkerModel', 'executorModel', 'decidedAt',
+  'bindingCommit',
+];
+const PRE_BUILD_ARRAY_FIELDS = new Set(['declaredSignals', 'scopeGuardMatches', 'reasonCodes']);
+// scopeGuardMatches entries are match objects {pattern, path, signal, floor};
+// declaredSignals/reasonCodes entries are plain strings.
+const PRE_BUILD_STRING_ARRAY_FIELDS = new Set(['declaredSignals', 'reasonCodes']);
+const PRE_BUILD_TEXT_FIELDS = PRE_BUILD_FIELDS.filter(
+  (f) => f !== 'schemaVersion' && !PRE_BUILD_ARRAY_FIELDS.has(f),
+);
+const LANES = new Set(['L0', 'L1', 'L2', 'L3']);
+const LIGHT_LANES = new Set(['L0', 'L1']);
+const PRE_BUILD_VERDICTS = new Set(['confirm', 'veto']);
+
+function isStringArray(value) {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
 function round4(value) {
   return Math.round(value * 10000) / 10000;
 }
@@ -139,6 +179,9 @@ for (const pair of pairs) {
   if (!isNonEmptyString(pairId)) fail('pair missing string pairId');
   if (seenPairIds.has(pairId)) fail(`duplicate pairId: ${pairId}`);
   seenPairIds.add(pairId);
+  // PF-EFF-08-FIX C3: pairs must be traceable to an assignment record so the
+  // builder/checker model cross-check can run (when --assignment is supplied).
+  if (!isNonEmptyString(pair.assignmentId)) fail(`pair ${pairId}: missing assignmentId`);
   if (!isNonEmptyString(pair.deliverySha)) fail(`pair ${pairId}: missing deliverySha`);
   if (!isNonEmptyString(pair.receiptBlobSha)) fail(`pair ${pairId}: missing receiptBlobSha`);
   for (const side of ['light', 'shadow']) {
@@ -150,6 +193,11 @@ for (const pair of pairs) {
       if (!isNonEmptyString(leg.sealedAt)) fail(`pair ${pairId}: ${side}.sealedAt required when sealed`);
       if (!isNonEmptyString(leg.model)) fail(`pair ${pairId}: ${side}.model required when sealed`);
       if (!isNonEmptyString(leg.sessionId)) fail(`pair ${pairId}: ${side}.sessionId required when sealed`);
+      // PF-EFF-08-FIX C2: every sealed leg carries its own seal facts
+      // {deliverySha, receiptBlobSha}; the cross-leg comparison below is only
+      // machine-checkable because these fields are required here, not assumed.
+      if (!isNonEmptyString(leg.deliverySha)) fail(`pair ${pairId}: ${side} seal missing deliverySha (required seal fact)`);
+      if (!isNonEmptyString(leg.receiptBlobSha)) fail(`pair ${pairId}: ${side} seal missing receiptBlobSha (required seal fact)`);
       if (!Array.isArray(leg.defects)) fail(`pair ${pairId}: ${side}.defects must be an array when sealed`);
       for (const defect of leg.defects) {
         if (!isObject(defect) || !isNonEmptyString(defect.id)) {
@@ -165,6 +213,12 @@ for (const pair of pairs) {
   // valid as an attempted pair but must never be treated as completed.
   if (pair.light.sealed && !pair.shadow.sealed && pair.shadow.verdict !== undefined) {
     fail(`pair ${pairId}: shadow verdict present without sealed shadow (invalid light-without-shadow form)`);
+  }
+  // PF-EFF-08-FIX C3: the mirror form must also fail closed — the shadow may
+  // only start after the light verdict is sealed (protocol §2.4), so a sealed
+  // shadow without a sealed light is protocol-invalid, never silently dropped.
+  if (pair.shadow.sealed && !pair.light.sealed) {
+    fail(`pair ${pairId}: shadow sealed without a sealed light leg (invalid shadow-without-light form)`);
   }
   if (pair.timing !== undefined && !isObject(pair.timing)) {
     fail(`pair ${pairId}: timing must be an object when present`);
@@ -214,27 +268,87 @@ if (quotaPath !== undefined && quotaPath !== '') {
   }
 }
 
-// ---- optional assignment (cap / eligible) ----
+// ---- optional assignment (cap / eligible; PF-EFF-08-FIX C1: fail closed) ----
+// The old block accepted any object and counted the cap from the caller-supplied
+// `lightCapHit` flag — a malformed or fourth eligible record passed silently.
+// Now: every record must carry the 16 pre-build fields with sane types,
+// assignedBy=lead, verdict in {confirm,veto}, a valid effectiveLane, and
+// eligible=true only inside {L0,L1}. The cap is counted from these record
+// facts; `lightCapHit` is ignored entirely and never gates anything.
 let eligibleAssignments = null;
-let lightCapHits = null;
+let assignmentCap = null;
+let assignmentById = null;
 if (assignmentPath !== undefined && assignmentPath !== '') {
   const assignmentDoc = loadJson('assignment', assignmentPath);
   const assignments = assignmentDoc?.assignments;
   if (!Array.isArray(assignments)) fail('assignment.assignments must be an array');
-  eligibleAssignments = 0;
-  lightCapHits = 0;
-  for (const asg of assignments) {
-    if (!isObject(asg)) fail('assignment entries must be objects');
-    const eligible = asg.eligible === true;
-    const lane = asg.effectiveLane;
-    if (eligible && (lane === 'L0' || lane === 'L1')) {
-      eligibleAssignments += 1;
-      if (asg.lightCapHit === true) lightCapHits += 1;
+  const declaredFields = assignmentDoc.preBuildCheckRecordFields;
+  if (declaredFields !== undefined) {
+    if (!isStringArray(declaredFields)) fail('assignment.preBuildCheckRecordFields must be an array of strings');
+    const declaredKey = [...declaredFields].sort().join(',');
+    const frozenKey = [...PRE_BUILD_FIELDS].sort().join(',');
+    if (declaredKey !== frozenKey) {
+      fail('assignment.preBuildCheckRecordFields drifted from the frozen 16 pre-build fields');
     }
   }
-  const cap = typeof assignmentDoc.cap === 'number' ? assignmentDoc.cap : null;
-  if (cap !== null && lightCapHits !== null && lightCapHits > cap) {
-    fail(`light cap exceeded in assignment fixture: ${lightCapHits} > ${cap}`);
+  eligibleAssignments = 0;
+  assignmentCap = typeof assignmentDoc.cap === 'number' ? assignmentDoc.cap : null;
+  assignmentById = new Map();
+  for (let i = 0; i < assignments.length; i += 1) {
+    const asg = assignments[i];
+    if (!isObject(asg)) fail(`assignment #${i + 1}: entries must be objects`);
+    if (!isNonEmptyString(asg.assignmentId)) fail(`assignment #${i + 1}: missing assignmentId`);
+    const label = `assignment ${asg.assignmentId}`;
+    if (assignmentById.has(asg.assignmentId)) fail(`duplicate assignmentId: ${asg.assignmentId}`);
+    for (const field of PRE_BUILD_FIELDS) {
+      if (asg[field] === undefined) fail(`${label}: missing pre-build field: ${field}`);
+    }
+    if (typeof asg.schemaVersion !== 'number') fail(`${label}: schemaVersion must be a number`);
+    for (const field of PRE_BUILD_TEXT_FIELDS) {
+      if (!isNonEmptyString(asg[field])) fail(`${label}: ${field} must be a non-empty string`);
+    }
+    for (const field of PRE_BUILD_ARRAY_FIELDS) {
+      if (!Array.isArray(asg[field])) fail(`${label}: ${field} must be an array`);
+    }
+    for (const field of PRE_BUILD_STRING_ARRAY_FIELDS) {
+      if (!isStringArray(asg[field])) fail(`${label}: ${field} must be an array of strings`);
+    }
+    for (const match of asg.scopeGuardMatches) {
+      if (!isObject(match)) fail(`${label}: scopeGuardMatches entries must be objects`);
+    }
+    if (asg.assignedBy !== 'lead') fail(`${label}: assignedBy must be lead, got ${String(asg.assignedBy)}`);
+    if (!LANES.has(asg.claimedLane)) fail(`${label}: claimedLane invalid: ${String(asg.claimedLane)}`);
+    if (!LANES.has(asg.computedFloor)) fail(`${label}: computedFloor invalid: ${String(asg.computedFloor)}`);
+    if (!PRE_BUILD_VERDICTS.has(asg.verdict)) fail(`${label}: verdict must be confirm or veto, got ${String(asg.verdict)}`);
+    if (!LANES.has(asg.effectiveLane)) fail(`${label}: effectiveLane invalid: ${String(asg.effectiveLane)}`);
+    if (typeof asg.eligible !== 'boolean') fail(`${label}: eligible must be a boolean`);
+    if (asg.eligible === true && !LIGHT_LANES.has(asg.effectiveLane)) {
+      fail(`${label}: eligible=true requires effectiveLane in {L0,L1}, got ${asg.effectiveLane}`);
+    }
+    if (asg.eligible === true && LIGHT_LANES.has(asg.effectiveLane)) eligibleAssignments += 1;
+    assignmentById.set(asg.assignmentId, asg);
+  }
+  if (assignmentCap !== null && eligibleAssignments > assignmentCap) {
+    fail(
+      `light cap exceeded: ${eligibleAssignments} eligible L0/L1 records > cap ${assignmentCap} ` +
+        '(counted from record facts; lightCapHit flags are ignored)',
+    );
+  }
+}
+
+// PF-EFF-08-FIX C3: pairs must reference an existing assignment record.
+if (assignmentById !== null) {
+  for (const pair of pairs) {
+    const rec = assignmentById.get(pair.assignmentId);
+    if (rec === undefined) {
+      fail(`pair ${pair.pairId}: assignmentId not found in assignment fixture: ${pair.assignmentId}`);
+    }
+    if (isNonEmptyString(pair.taskId) && pair.taskId !== rec.taskId) {
+      fail(
+        `pair ${pair.pairId}: taskId ${pair.taskId} does not match ` +
+          `assignment ${pair.assignmentId} taskId ${rec.taskId}`,
+      );
+    }
   }
 }
 
@@ -273,9 +387,18 @@ for (const pair of pairs) {
   }
 
   if (bothSealed) {
-    if (pair.deliverySha !== undefined && shadow.deliverySha !== undefined && pair.deliverySha !== shadow.deliverySha) {
-      shaMismatchPairIds.push(pairId);
-    }
+    // PF-EFF-08-FIX C2: real cross-seal check. The old branch compared
+    // pair.deliverySha against shadow.deliverySha — a field the leg schema never
+    // required, so it was always undefined and the check was dead (silent pass).
+    // Both legs must now carry seal facts (validated above); any leg bound to a
+    // different {deliverySha, receiptBlobSha} than the pair-level binding —
+    // equivalently light ≠ shadow — is recorded as an S5 seal mismatch.
+    const sealMismatch =
+      light.deliverySha !== pair.deliverySha ||
+      light.receiptBlobSha !== pair.receiptBlobSha ||
+      shadow.deliverySha !== pair.deliverySha ||
+      shadow.receiptBlobSha !== pair.receiptBlobSha;
+    if (sealMismatch) shaMismatchPairIds.push(pairId);
     if (shadow.blindingIntact === false) blindingBreakPairIds.push(pairId);
 
     const lightDefectIds = new Set((light.defects ?? []).map((d) => d.id));
@@ -286,7 +409,11 @@ for (const pair of pairs) {
       if (!SEVERITIES.has(severity)) fail(`pair ${pairId}: invalid severity ${severity}`);
       shadowDefectsBySeverity[severity] += 1;
       shadowConfirmedDefectIds.push({ pairId, defectId: defect.id, severity });
-      if (!lightDefectIds.has(defect.id)) missedByLightIds.push({ pairId, defectId: defect.id, severity });
+      // PF-EFF-08-FIX C3: record the material flag so S1 can count only
+      // material misses; the metric itself (misses by light) stays complete.
+      if (!lightDefectIds.has(defect.id)) {
+        missedByLightIds.push({ pairId, defectId: defect.id, severity, material: defect.material === true });
+      }
     }
 
     if (light.defects.length > 0) {
@@ -301,9 +428,17 @@ for (const pair of pairs) {
       heldPairIds.push(pairId);
     }
 
-    const models = [pair.light.model, shadow.model].filter(isNonEmptyString);
-    if (models.length === 2 && models[0] === models[1]) modelIndependenceFailIds.push(pairId);
-    if (isNonEmptyString(pair.light.sessionId) && pair.light.sessionId === shadow.sessionId) {
+    // PF-EFF-08-FIX C3: independence is checked across ALL four models that
+    // touched this delivery — builder (executorModel) and pre-build checker
+    // (checkerModel) resolved via the pair's assignmentId, plus light and
+    // shadow. Any collision among them is S5 ("independence cannot be shown").
+    const models = [light.model, shadow.model].filter(isNonEmptyString);
+    if (assignmentById !== null) {
+      const rec = assignmentById.get(pair.assignmentId);
+      models.push(rec.executorModel, rec.checkerModel);
+    }
+    if (new Set(models).size !== models.length) modelIndependenceFailIds.push(pairId);
+    if (isNonEmptyString(light.sessionId) && light.sessionId === shadow.sessionId) {
       modelIndependenceFailIds.push(pairId);
     }
   }
@@ -343,14 +478,19 @@ const firstPassLightAcceptance =
   attempted > 0 ? { numerator: firstPassAccept, denominator: attempted, rate: round4(firstPassAccept / attempted) } : { numerator: 0, denominator: 0, rate: null };
 
 // ---- S1-S6 scoreboard (facts from records only; never invented) ----
+// PF-EFF-08-FIX C3: S1 counts only MATERIAL in-scope contradictions. The old
+// filter let any severity through, so a non-material P3 missed by an accepted
+// light run triggered S1 — the audit's fail-open finding. Non-material misses
+// remain visible in missedByLightIds; they are report facts, not stop conditions.
 const s1Misses = missedByLightIds.filter((m) => {
+  if (m.material !== true) return false;
   const pair = pairs.find((p) => p.pairId === m.pairId);
   return pair?.light?.verdict === 'ACCEPTED';
 });
 const stopConditions = {
   S1: {
     hit: s1Misses.length > 0,
-    evidence: s1Misses.length > 0 ? s1Misses : 'not evaluated',
+    evidence: s1Misses.length > 0 ? s1Misses : 'none',
   },
   S2: {
     hit: false,
@@ -372,10 +512,13 @@ const stopConditions = {
         : 'none',
   },
   S6: {
+    // The cap is counted from record facts (eligible=true ∧ effectiveLane in
+    // {L0,L1}); exceeding it fails closed before this report exists, so a
+    // shipped report can only ever show S6 as "within cap".
     hit: false,
     evidence:
-      assignmentPath && lightCapHits !== null
-        ? `lightCapHits=${lightCapHits}`
+      assignmentPath && eligibleAssignments !== null
+        ? `eligibleL0L1Records=${eligibleAssignments} cap=${assignmentCap === null ? 'unset' : assignmentCap} (counted from records; lightCapHit flags ignored)`
         : 'not evaluated',
   },
 };
@@ -418,10 +561,12 @@ const report = {
   countsNote:
     eligibleAssignments === null
       ? 'eligible not evaluated (no --assignment given); never imputed'
-      : 'eligible from assignment fixture light-cap candidates',
+      : 'eligible = assignment records with eligible=true and effectiveLane in {L0,L1}; cap counted from record facts, not lightCapHit flags',
   warnings: [
     'SYNTHETIC DRY-RUN ONLY: zero real pilot pairs observed; this readout is not evidence of pilot efficacy.',
-    'small-n: at most three light pairs; every rate is a point estimate with huge uncertainty.',
+    assignmentCap === null
+      ? 'small-n: at most three light pairs (protocol cap; assignment fixture not supplied); every rate is a point estimate with huge uncertainty.'
+      : `small-n: at most ${assignmentCap} light pairs; every rate is a point estimate with huge uncertainty.`,
     'Missing metrics are null/unknown and are never imputed.',
   ],
   pairIds: pairs.map((p) => p.pairId),

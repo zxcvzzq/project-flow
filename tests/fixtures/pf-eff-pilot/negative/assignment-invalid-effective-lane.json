@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-invalid-effective-lane",
+  "syntheticDryRun": true,
+  "cap": 3,
+  "note": "PF-EFF-08-FIX C1 negative: effectiveLane must be one of L0/L1/L2/L3. 'L9' is not a lane; the record must fail closed (exit 2). The old readout ignored the value entirely.",
+  "preBuildCheckRecordFields": [
+    "schemaVersion", "taskId", "packageBlobSha", "assignedBy", "claimedLane",
+    "declaredSignals", "scopeGuardMatches", "computedFloor", "verdict", "reasonCodes",
+    "effectiveLane", "checkerSession", "checkerModel", "executorModel", "decidedAt",
+    "bindingCommit"
+  ],
+  "assignments": [
+    {
+      "schemaVersion": 1,
+      "assignmentId": "ASG-01",
+      "taskId": "SYN-PILOT-01",
+      "packageBlobSha": "1111111111111111111111111111111111111111",
+      "assignedBy": "lead",
+      "claimedLane": "L1",
+      "declaredSignals": ["single-module-behaviour"],
+      "scopeGuardMatches": [],
+      "computedFloor": "L1",
+      "verdict": "confirm",
+      "reasonCodes": [],
+      "effectiveLane": "L9",
+      "checkerSession": "sess-lanecheck-01",
+      "checkerModel": "model-lanecheck-x",
+      "executorModel": "model-builder-y",
+      "decidedAt": "2026-12-05T09:00:00.000Z",
+      "bindingCommit": "2222222222222222222222222222222222222222",
+      "eligible": false,
+      "lightCapHit": false,
+      "syntheticDryRun": true
+    }
+  ]
+}

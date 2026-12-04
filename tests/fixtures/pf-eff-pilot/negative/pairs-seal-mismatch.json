@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-seal-mismatch",
+  "syntheticDryRun": true,
+  "note": "PF-EFF-08-FIX C2 mismatch case: both legs are sealed with complete seal facts, but the shadow leg binds a DIFFERENT {deliverySha, receiptBlobSha} than the pair-level binding and the light leg — the verdicts were compared across different deliveries. This is a protocol fact, not malformed input: exit 0 with S5 hit (the pilot stops); never a silent pass. The old readout reported S5 'none' for exactly this record.",
+  "pairs": [
+    {
+      "schemaVersion": 1,
+      "pairId": "PAIR-SM-01",
+      "taskId": "SYN-PILOT-01",
+      "assignmentId": "ASG-01",
+      "deliverySha": "abababababababababababababababababababab",
+      "receiptBlobSha": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "light": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T16:00:00.000Z",
+        "deliverySha": "abababababababababababababababababababab",
+        "receiptBlobSha": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "model": "model-light-h",
+        "sessionId": "sess-light-04",
+        "verdict": "ACCEPTED",
+        "defects": [],
+        "runId": "run-light-04",
+        "attempt": 1,
+        "failure": "none"
+      },
+      "shadow": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T17:00:00.000Z",
+        "deliverySha": "9999999999999999999999999999999999999999",
+        "receiptBlobSha": "8888888888888888888888888888888888888888",
+        "model": "model-shadow-i",
+        "sessionId": "sess-shadow-05",
+        "verdict": "CHANGES_REQUESTED",
+        "defects": [],
+        "runId": "run-shadow-05",
+        "attempt": 1,
+        "failure": "none",
+        "blindingIntact": true
+      },
+      "syntheticDryRun": true
+    }
+  ]
+}

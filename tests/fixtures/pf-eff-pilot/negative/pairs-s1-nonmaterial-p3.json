@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-s1-nonmaterial-p3",
+  "syntheticDryRun": true,
+  "note": "PF-EFF-08-FIX C3 regression: light accepted; the shadow confirms SYN-DX, a NON-material P3 the light path missed. S1 counts only material in-scope contradictions, so S1 must NOT hit: exit 0 with S1.hit=false and evidence 'none'. The defect stays visible in missedByLightIds with material=false. The old readout triggered S1 on exactly this record.",
+  "pairs": [
+    {
+      "schemaVersion": 1,
+      "pairId": "PAIR-NM-01",
+      "taskId": "SYN-PILOT-02",
+      "assignmentId": "ASG-02",
+      "deliverySha": "efefefefefefefefefefefefefefefefefefefef",
+      "receiptBlobSha": "abababababababababababababababababababab",
+      "light": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T18:00:00.000Z",
+        "deliverySha": "efefefefefefefefefefefefefefefefefefefef",
+        "receiptBlobSha": "abababababababababababababababababababab",
+        "model": "model-light-j",
+        "sessionId": "sess-light-05",
+        "verdict": "ACCEPTED",
+        "defects": [],
+        "falsifiers": ["F1-output-shape"],
+        "affectedTests": ["tests/fixtures/pf-eff-pilot/readout.mjs"],
+        "runId": "run-light-05",
+        "attempt": 1,
+        "failure": "none"
+      },
+      "shadow": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T19:00:00.000Z",
+        "deliverySha": "efefefefefefefefefefefefefefefefefefefef",
+        "receiptBlobSha": "abababababababababababababababababababab",
+        "model": "model-shadow-k",
+        "sessionId": "sess-shadow-06",
+        "verdict": "ACCEPTED",
+        "defects": [
+          {
+            "id": "SYN-DX",
+            "severity": "P3",
+            "title": "cosmetic log-prefix drift (non-material)",
+            "material": false
+          }
+        ],
+        "runId": "run-shadow-06",
+        "attempt": 1,
+        "failure": "none",
+        "blindingIntact": true
+      },
+      "syntheticDryRun": true
+    }
+  ]
+}

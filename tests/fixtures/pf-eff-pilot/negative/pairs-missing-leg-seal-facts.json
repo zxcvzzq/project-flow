@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-missing-leg-seal-facts",
+  "syntheticDryRun": true,
+  "note": "PF-EFF-08-FIX C2 negative: a sealed leg without its own {deliverySha, receiptBlobSha} seal facts has an incomplete seal and must fail closed (exit 2). The old leg schema never required these fields, which is exactly why the cross-seal S5 branch was dead code.",
+  "pairs": [
+    {
+      "schemaVersion": 1,
+      "pairId": "PAIR-MS-01",
+      "taskId": "SYN-PILOT-01",
+      "assignmentId": "ASG-01",
+      "deliverySha": "abababababababababababababababababababab",
+      "receiptBlobSha": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "light": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T16:00:00.000Z",
+        "model": "model-light-h",
+        "sessionId": "sess-light-04",
+        "verdict": "ACCEPTED",
+        "defects": [],
+        "runId": "run-light-04",
+        "attempt": 1,
+        "failure": "none"
+      },
+      "shadow": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T17:00:00.000Z",
+        "model": "model-shadow-i",
+        "sessionId": "sess-shadow-05",
+        "verdict": "ACCEPTED",
+        "defects": [],
+        "runId": "run-shadow-05",
+        "attempt": 1,
+        "failure": "none",
+        "blindingIntact": true
+      },
+      "syntheticDryRun": true
+    }
+  ]
+}

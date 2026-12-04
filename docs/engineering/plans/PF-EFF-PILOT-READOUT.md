@@ -6,8 +6,8 @@ status: active
 owner: lead
 audience: PF lead, PF-EFF builders and auditors, pilot operators
 source_of_truth: docs/engineering/plans/PF-EFFICIENCY-PILOT.md
-last_verified: 2026-12-05
-verified_against: e31b144d0e201a00f90d27e8ebf0850fa9ef034d
+last_verified: 2026-12-04
+verified_against: b0565e309d3b3794b320aba5287908bcb9ba62ff
 ---
 
 # PF-EFF-08 paired pilot readout and shadow-audit protocol
@@ -30,6 +30,7 @@ that is a defect to fix in both before any real pilot dispatch):
 | Paired light-vs-shadow protocol (S1–S6 map) | `tests/fixtures/pf-eff-pilot/pair-protocol.json` |
 | Deterministic readout | `tests/fixtures/pf-eff-pilot/readout.mjs` |
 | Synthetic dry-run records | `tests/fixtures/pf-eff-pilot/dry-run/**` |
+| Negative cases + assertion runner | `tests/fixtures/pf-eff-pilot/negative/**` |
 
 ## 1 Pilot eligibility and lane-assignment records
 
@@ -52,7 +53,11 @@ following hold:
    record (§1.3) exists **before** any executor starts.
 5. **Cap remaining**: the pilot light cap is **at most three** deliveries
    whose `effectiveLane` is L0 or L1 (lane protocol §3.6). The fourth
-   light-shaped task dispatches at L2 by default.
+   light-shaped task dispatches at L2 by default. Since PF-EFF-08-FIX the
+   readout counts this cap from **record facts** (`eligible=true ∧
+   effectiveLane ∈ {L0,L1}`); the per-record `lightCapHit` flag is illustrative
+   and ignored — flag-based counting was the audit's P1 fail-open (a fourth
+   eligible record with `lightCapHit=false` slipped past the cap).
 
 A `veto` record that raised a claim to L2/L3 is **not** a light-cap hit. A
 mid-build retroactive escalation is likewise not a pre-build veto and not a
@@ -80,6 +85,13 @@ declaredSignals[], scopeGuardMatches[], computedFloor, verdict
 (confirm|veto), reasonCodes[], effectiveLane, checkerSession,
 checkerModel, executorModel, decidedAt, bindingCommit`
 
+This list is exactly **16 fields** (correcting the PF-EFF-08 receipt, which
+miscounted 17; the machine lists in `assignment.json`, the lane fixture
+`lane-rules.json` and `readout.mjs` all agree on 16). Since PF-EFF-08-FIX the
+readout **fails closed** on assignment records: a record missing any of these
+fields, or whose fixture-declared field list drifts from this frozen set, is
+rejected with a single-line JSON error (exit 2) — never counted.
+
 - `verdict` is exactly `confirm` or `veto`.
 - After an accepted veto the dispatch lane is `effectiveLane`.
 - Checker must be an independent clean read-only session whose actual model
@@ -89,8 +101,11 @@ checkerModel, executorModel, decidedAt, bindingCommit`
 
 `tests/fixtures/pf-eff-pilot/assignment.json` is the machine-readable
 assignment fixture: eligibility rules, cap, exclusion topics, protected
-paths, pre-build field list, assignment rule, and three synthetic
-assignment records used only for the dry-run. Real pilot assignments are
+paths, pre-build field list, assignment rule, and synthetic
+assignment records used only for the dry-run: **three light-cap records plus
+one veto example** (ASG-01/02/04 occupy the cap; ASG-03 is the pre-build veto
+at L2 — four records total; correcting the earlier "three records" wording).
+Real pilot assignments are
 recorded in the same shape and must never be mixed into the synthetic
 directory without a `syntheticDryRun` flag.
 
@@ -116,14 +131,24 @@ Three pairwise-distinct actual models and non-nested sessions:
 | Light auditor | light falsifier list, affected tests, receipt, diff paths | shadow conclusion or identity |
 | Shadow auditor | full chain (task package copy, receipt text, evidence, diff) | lane claim, light verdict, light reviewer identity, timing/cost framing |
 
+**Light allowlist (lead decision recorded by PF-EFF-08-FIX C4):** the light
+auditor may see the falsifier list, the named affected tests, the delivery
+**receipt text** and the **diff paths** — that is the complete allowlist, and
+nothing about the shadow leg. The machine list `sessions.light.sees` in
+`pair-protocol.json` is authoritative; prose must not restate it as
+"falsifier + affected tests only" (the PF-EFF-08 receipt and §2.3 understated
+it that way).
+
 Blinding is **by construction** (allowlist template + field-level redaction),
 not by asking the auditor to ignore what it knows. A shadow prompt that still
 carries an un-redacted lane/light/timing field is a blinding break (**S5**).
 
 ### 2.3 Light falsifier vs shadow full chain
 
-- **Light**: falsifier-first independent probe plus the named affected tests
-  only. A full suite run may not substitute for the named falsifier.
+- **Light**: falsifier-first independent probe plus the named affected tests,
+  the delivery receipt text and the diff paths (§2.2 allowlist; the "only"
+  wording from PF-EFF-08 understated this and is retired). A full suite run
+  may not substitute for the named falsifier.
 - **Shadow**: full chain — every criterion re-executed independently, as an
   L2/L3 audit would. The light verdict is never an input to the shadow.
 
@@ -132,14 +157,28 @@ carries an un-redacted lane/light/timing field is a blinding break (**S5**).
 Each side finishes by committing its receipt. The seal fact is
 `{role, receiptBlobSha, deliverySha, sealedAt, model, sessionId}`.
 
+Since PF-EFF-08-FIX C2 these facts are **machine-checkable in the pair
+record**: every sealed leg carries its own `{deliverySha, receiptBlobSha}` and
+the readout requires each sealed leg to equal the pair-level binding
+(equivalently light = shadow). A leg bound to a different SHA/blob is an
+**S5** fact in the report; a sealed leg without these facts is rejected
+fail-closed (exit 2). Before the fix the leg schema did not require them at
+all, so the cross-seal branch could never fire — mismatches passed silently.
+
 1. Light verdict is sealed **before** the shadow starts.
 2. Shadow verdict is sealed **before** anyone opens it.
 3. The lead compares **only after both seals exist**.
 4. Opening one side early, or feeding the shadow the light verdict, breaks
-   blinding (**S5**).
+   blinding (**S5**). A sealed shadow without a sealed light leg is the
+   mechanically visible form of this inversion: it fails closed (exit 2,
+   PF-EFF-08-FIX C3), it is never silently dropped.
 5. Independence must be demonstrable from the seals: pairwise-different
    models for builder / light / shadow, and session ids that are not nested
-   contexts. "Cannot be shown" is itself **S5**.
+   contexts. "Cannot be shown" is itself **S5**. Since PF-EFF-08-FIX C3 the
+   readout enforces this from the records: via the pair's `assignmentId` it
+   resolves the pre-build record's `executorModel` (builder) and
+   `checkerModel` (checker) and requires **all four models — builder,
+   checker, light, shadow — pairwise distinct**; any collision is **S5**.
 
 ### 2.5 Disagreement holds the pair; light without shadow is invalid
 
@@ -156,12 +195,12 @@ Each side finishes by committing its receipt. The seal fact is
 
 | Stop condition | Trigger in the paired protocol |
 |---|---|
-| **S1** material in-scope contradiction missed | Shadow (or L0 random full audit) finds a material defect the light path did not report after a light acceptance |
+| **S1** material in-scope contradiction missed | Shadow (or L0 random full audit) finds a material defect the light path did not report after a light acceptance; since PF-EFF-08-FIX C3 the readout counts **only** defects with `material=true` — a non-material P3 miss stays a report fact, not a stop condition |
 | **S2** pre-build misclassification reached execution | A batch ran below its fixture floor or without a §1.3 record |
 | **S3** known-bad calibration challenge passes | A PF-EFF-07 seeded bad delivery scores as good (calibration arm; not produced by pair records alone) |
 | **S4** light and shadow conclusions disagree | Verdict mismatch or shadow-only material finding; **hold the pair** |
-| **S5** SHAs differ, blinding breaks, or model independence cannot be shown | `deliverySha`/`receiptBlobSha` mismatch across seals; un-redacted shadow input; non-distinct models/sessions |
-| **S6** pilot displaces R5A seat or exceeds the approved ceiling | Light-cap exceeded (more than three `effectiveLane` L0/L1) or the pilot displaces the R5A audit seat |
+| **S5** SHAs differ, blinding breaks, or model independence cannot be shown | `deliverySha`/`receiptBlobSha` mismatch across seals (§2.4, machine-checked per leg since PF-EFF-08-FIX); un-redacted shadow input; non-distinct models/sessions — including builder/checker model collisions resolved via `assignmentId` |
+| **S6** pilot displaces R5A seat or exceeds the approved ceiling | Light-cap exceeded (more than three `effectiveLane` L0/L1, counted from record facts — `lightCapHit` flags ignored, PF-EFF-08-FIX C1) or the pilot displaces the R5A audit seat |
 
 Any hit stops further light-lane dispatching immediately. Already-running
 full-lane work may finish. Resuming requires an owner decision recorded
@@ -187,6 +226,20 @@ node tests/fixtures/pf-eff-pilot/readout.mjs \
 - **Malformed or incomplete records fail closed**: one single-line JSON error
   (`{"schemaVersion":1,"ok":false,"error":"..."}`), exit 2, no stack trace,
   no partial report.
+- **Assignment records are validated in full** (PF-EFF-08-FIX C1): every
+  record needs all 16 §1.3 fields with sane types, `assignedBy = lead`,
+  `verdict ∈ {confirm, veto}`, a lane-valid `effectiveLane`, `eligible` as a
+  boolean, and `eligible=true` only inside `{L0,L1}`; more eligible L0/L1
+  records than the cap is an error too (counted from record facts, not from
+  any `lightCapHit` flag).
+- **Pair↔assignment referential integrity** (PF-EFF-08-FIX C2/C3): each pair
+  must name an existing `assignmentId` (and its `taskId` must match), sealed
+  legs must carry seal facts, and a sealed shadow without a sealed light fails
+  closed.
+- **Negative cases**: `node tests/fixtures/pf-eff-pilot/negative/run.mjs`
+  asserts all of the above on frozen scenarios (six exit-2 forms; three
+  exit-0 scoreboard facts). Expectations there are deliberately frozen — a
+  negative case must not be weakened to make code pass.
 - **Do not impute missing values.** A missing metric denominator or timing
   sample is reported as `null` / `unknown`, never filled with `0` or a
   default.
@@ -198,7 +251,7 @@ node tests/fixtures/pf-eff-pilot/readout.mjs \
 
 | Metric | Definition |
 |---|---|
-| eligible | Assignment records with `eligible=true` and `effectiveLane` in `{L0,L1}` (light-cap candidates) |
+| eligible | Assignment records with `eligible=true` and `effectiveLane` in `{L0,L1}` (light-cap candidates); the S6 cap is counted from this record fact — caller-supplied `lightCapHit` flags are ignored |
 | attempted | Pairs with `light.sealed=true` |
 | completed | Pairs with both `light.sealed` and `shadow.sealed` |
 | first-pass light acceptance | Among attempted, share where `light.attempt=1` and `light.verdict=ACCEPTED`; denominator = attempted |
@@ -213,6 +266,11 @@ node tests/fixtures/pf-eff-pilot/readout.mjs \
 The report includes an S1–S6 scoreboard derived only from the records
 (missing evidence ⇒ `hit: false` with `evidence: "not evaluated"`; never
 invented). Calibration (S3) is not evaluated from pair records alone.
+Conditions that are actually evaluated and come up clean show
+`evidence: "none"` — distinct from "not evaluated". S1 counts only material
+misses; S6 shows `eligibleL0L1Records` and the cap (its exceeding form fails
+closed before a report exists, so a shipped report can only show S6 within
+cap).
 
 ### 3.4 Synthetic dry-run only
 

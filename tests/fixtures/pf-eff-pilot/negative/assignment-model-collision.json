@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-assignment-model-collision",
+  "syntheticDryRun": true,
+  "cap": 1,
+  "note": "PF-EFF-08-FIX C3 support fixture for pairs-model-collision.json: one valid pre-build record (all 16 fields). Its executorModel is model-builder-m — the same model the light leg of PAIR-MC-01 claims, so the four-model cross-check (builder/checker/light/shadow) must fire S5. The old readout compared only light vs shadow and reported S5 'none'.",
+  "preBuildCheckRecordFields": [
+    "schemaVersion", "taskId", "packageBlobSha", "assignedBy", "claimedLane",
+    "declaredSignals", "scopeGuardMatches", "computedFloor", "verdict", "reasonCodes",
+    "effectiveLane", "checkerSession", "checkerModel", "executorModel", "decidedAt",
+    "bindingCommit"
+  ],
+  "assignments": [
+    {
+      "schemaVersion": 1,
+      "assignmentId": "ASG-MC-01",
+      "taskId": "SYN-MC-01",
+      "packageBlobSha": "1212121212121212121212121212121212121212",
+      "assignedBy": "lead",
+      "claimedLane": "L1",
+      "declaredSignals": ["single-module-behaviour"],
+      "scopeGuardMatches": [],
+      "computedFloor": "L1",
+      "verdict": "confirm",
+      "reasonCodes": [],
+      "effectiveLane": "L1",
+      "checkerSession": "sess-lanecheck-mc",
+      "checkerModel": "model-checker-n",
+      "executorModel": "model-builder-m",
+      "decidedAt": "2026-12-05T17:45:00.000Z",
+      "bindingCommit": "3434343434343434343434343434343434343434",
+      "eligible": true,
+      "lightCapHit": true,
+      "syntheticDryRun": true
+    }
+  ]
+}

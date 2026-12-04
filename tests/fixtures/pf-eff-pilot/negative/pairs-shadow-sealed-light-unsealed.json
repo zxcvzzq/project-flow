@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "pf-eff-pilot-negative-shadow-sealed-light-unsealed",
+  "syntheticDryRun": true,
+  "note": "PF-EFF-08-FIX C3 negative: the shadow may only start after the light verdict is sealed (protocol §2.4), so a sealed shadow without a sealed light is protocol-invalid and must fail closed (exit 2). The old readout silently dropped such a pair (attempted=0, completed=0, no flag).",
+  "pairs": [
+    {
+      "schemaVersion": 1,
+      "pairId": "PAIR-SO-01",
+      "taskId": "SYN-PILOT-02",
+      "assignmentId": "ASG-02",
+      "deliverySha": "abababababababababababababababababababab",
+      "receiptBlobSha": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "light": {
+        "sealed": false
+      },
+      "shadow": {
+        "sealed": true,
+        "sealedAt": "2026-12-05T16:00:00.000Z",
+        "deliverySha": "abababababababababababababababababababab",
+        "receiptBlobSha": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "model": "model-shadow-g",
+        "sessionId": "sess-shadow-04",
+        "verdict": "CHANGES_REQUESTED",
+        "defects": [],
+        "runId": "run-shadow-04",
+        "attempt": 1,
+        "failure": "none",
+        "blindingIntact": true
+      },
+      "syntheticDryRun": true
+    }
+  ]
+}
