@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildProjectStatusReport } from '../src/commands/project-status.ts';
+import { runnerLedgerPaths } from '../src/core/agent-runs.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
@@ -1228,3 +1229,102 @@ test('F4: a git status line-cap hit degrades the worktree to unknown, never sile
     rmrf(ws);
   }
 });
+
+// ---------------------------------------------------------------------------
+// PF-EFF-06 C2: the default project-status scan includes the external
+// runner-ledger partition of each scanned clone (PF-EFF-04 location rule)
+// without requiring the caller to set any env var: FLOW_HOME is optional and
+// the fallback is `<home>/.project-flow` (injected here through the
+// runnerLedgerHome seam so the test never touches the developer's real home).
+// Legacy in-repo rows stay readable; byte-identical overlap collapses once.
+// Red before the wiring: external-only rows projected zero runs.
+// ---------------------------------------------------------------------------
+
+function ledgerRow(runId: string, taskId: string): string {
+  return JSON.stringify({
+    schemaVersion: 1, at: '2026-11-30T10:00:00.000Z', runId, taskId, role: 'builder',
+    profile: 'p', model: 'm', executor: 'e', attempt: 1, exitCode: 0, failure: 'none', signal: '',
+    durationMs: 60000, receiptPath: `docs/engineering/tasks/交付-${taskId}.md`,
+  });
+}
+
+test('PF-EFF-06 C2: external-partition rows project with no FLOW_HOME env set (default home)', () => {
+  const ws = tempDir();
+  const home = tempDir('flow-obs-home-');
+  try {
+    const dir = join(ws, 'clone');
+    makeProject(dir, 'ext-ledger');
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    // No env var anywhere: empty env + injected home resolves the default partition location.
+    const partition = runnerLedgerPaths(dir, { env: {}, homeDir: () => home });
+    assert.equal(partition.inWorktree, false, 'a git clone must route the ledger to the external partition');
+    write(partition.agentRuns, ledgerRow('r-external', 'T1') + '\n');
+    write(join(dir, 'docs/engineering/tasks/交付-T1.md'), RECEIPT_TPL);
+
+    const { envelope } = buildProjectStatusReport({
+      roots: [ws],
+      limit: 20,
+      cwd: ROOT,
+      runnerLedgerEnv: {},
+      runnerLedgerHome: () => home,
+    });
+    const project = envelope.projects[0] as { runs: { value: Array<{ runId: string }> | null; state: string } };
+    assert.notEqual(project.runs.state, 'unknown', 'the external partition must reach the default scan without any env var');
+    assert.deepEqual((project.runs.value ?? []).map((r) => r.runId), ['r-external']);
+  } finally {
+    rmrf(ws);
+    rmrf(home);
+  }
+});
+
+test('PF-EFF-06 C2: legacy in-repo rows stay readable; byte-identical overlap collapses, conflicts survive as conflicts', () => {
+  const ws = tempDir();
+  const home = tempDir('flow-obs-home-');
+  try {
+    const dir = join(ws, 'clone');
+    makeProject(dir, 'overlap-ledger');
+    git(dir, ['init', '-q', '-b', 'main']);
+    git(dir, ['config', 'user.name', 'fx']);
+    git(dir, ['config', 'user.email', 'fx@example.com']);
+    git(dir, ['config', 'commit.gpgsign', 'false']);
+
+    const partition = runnerLedgerPaths(dir, { env: { FLOW_HOME: home }, homeDir: () => home });
+    assert.equal(partition.inWorktree, false);
+    // r-both is byte-identical in both ledgers; r-diverged has the same key with different content;
+    // r-legacy only in-repo and r-external only outside must both stay visible.
+    write(join(dir, 'docs/engineering/evidence/agent-runs.jsonl'),
+      [ledgerRow('r-both', 'T1'), ledgerRow('r-legacy', 'T1'), JSON.stringify({ ...JSON.parse(ledgerRow('r-diverged', 'T1')), exitCode: 0, durationMs: 1000 })].join('\n') + '\n');
+    write(partition.agentRuns,
+      [ledgerRow('r-both', 'T1'), ledgerRow('r-external', 'T1'), JSON.stringify({ ...JSON.parse(ledgerRow('r-diverged', 'T1')), exitCode: 1, durationMs: 2000 })].join('\n') + '\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    write(join(dir, 'docs/engineering/tasks/交付-T1.md'), RECEIPT_TPL);
+
+    const { envelope } = buildProjectStatusReport({
+      roots: [ws],
+      limit: 20,
+      cwd: ROOT,
+      runnerLedgerEnv: { FLOW_HOME: home },
+      runnerLedgerHome: () => home,
+    });
+    const project = envelope.projects[0] as {
+      runs: { value: Array<{ runId: string }> | null };
+    };
+    const runIds = (project.runs.value ?? []).map((r) => r.runId).sort();
+    assert.deepEqual(runIds, ['r-both', 'r-diverged', 'r-external', 'r-legacy'],
+      'every distinct run projects once; the identical overlap must not double-count');
+    const dup = (envelope.diagnostics as Array<{ code: string; count: number }>).find((d) => d.code === 'run-duplicate-dropped');
+    assert.equal(dup?.count, 1, 'the byte-identical overlap collapsed exactly once');
+    const conflict = (envelope.diagnostics as Array<{ code: string; count: number }>).find((d) => d.code === 'run-key-conflict');
+    assert.equal(conflict?.count, 1, 'same-key divergence surfaces as a conflict, never silently');
+  } finally {
+    rmrf(ws);
+    rmrf(home);
+  }
+});
+

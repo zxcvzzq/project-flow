@@ -1,0 +1,120 @@
+{
+  "id": "PF-EFF-06-AUD",
+  "title": "PF-EFF-06 independent audit: scope, external ledger and receipt integration",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-06-aud",
+    "head": "6b2046a7e746da1e9e1f9a8b42b48bd6052cdb55"
+  },
+  "objective": "Independently verify the PF-EFF-06 integration: one path-declaration matcher at run/dispatch/check-return before any git call, default project-status/scorecard scans of the external runner ledger, and check-return using the receipt-fact/sealing helpers rather than a second parser. Reproduce the red-before-green and the full suite; report any remaining duplicate matcher, env-only scan, or unsealed receipt path.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-EFF-06.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-06/C1.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-06/C2.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-06/C3.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EFF-06/C4.md"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EFF-06-AUD/**",
+    "docs/engineering/tasks/交付-PF-EFF-06-AUD.md",
+    "docs/engineering/tasks/PF-EFF-06-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-EFF-06-AUD.md",
+    "docs/engineering/experience/GEN-PF-EFF-06-AUD.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/**",
+    "tests/**",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/tasks/PF-EFF-06.task.json",
+    "docs/engineering/tasks/交付-PF-EFF-06.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Build a task package with a middle wildcard (for example tool*.ts) and a malformed declaration. check-return, dispatch and run must all exit 2 before any git command or executor call, name the declaration verbatim, and leave no out file or partition. Confirm no private pathMatches clone remains and the new static pin would fail if one is reintroduced.",
+      "evidence": "docs/engineering/evidence/PF-EFF-06-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "With no FLOW_HOME and no FLOW_SCORECARD_ROOTS, project-status and scorecard must include the current clone external runner-ledger partition. A fake executor flow run must leave zero in-worktree agent-runs/quota and the partition rows must be readable; byte-identical overlap collapses once, same-key different content is retained.",
+      "evidence": "docs/engineering/evidence/PF-EFF-06-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Delete ## 交付事实 from the working-tree receipt and confirm FACT-02 exits 1 naming both working and committed blobs; make a stale committed receipt and confirm the exact expected/actual hashes. Confirm check-return has no second fact parser and uses src/core/receipt.ts helpers.",
+      "evidence": "docs/engineering/evidence/PF-EFF-06-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: typecheck 0; full suite at least 970 passed; target regressions independently red-before-green; product diff within allowed; no push/gate; report the external ledger path and clone key.",
+      "evidence": "docs/engineering/evidence/PF-EFF-06-AUD/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No new product fix.",
+    "No lane protocol or calibration change.",
+    "No scan of unrelated project roots."
+  ],
+  "red_lines": [
+    "Do not modify src/tests. Do not accept env-only scanning as default. Do not accept a working-tree receipt that bypasses committed-blob sealing."
+  ],
+  "self_check": [
+    "Each command has an exact exit code.",
+    "The external path is printed, not inferred.",
+    "The unsupported declaration is named before any git marker appears."
+  ],
+  "estimate": {
+    "minutes": 80,
+    "extensionMinutes": 30,
+    "confidence": "medium",
+    "basis": "L2 integration audit across four CLI entry points, two ledger readers and receipt sealing; DSH audit executor can write evidence/temp but product/test paths are forbidden.",
+    "primary": "dsh-audit",
+    "fallback": [
+      "grok-47-ro"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "note": "Audit evidence only."
+  }
+}

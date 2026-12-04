@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { BriefInputError, generateBrief } from './brief.ts';
 import { BriefPackageError, parseBriefTaskPackage } from '../core/brief.ts';
 import type { BriefTaskPackage } from '../core/brief.ts';
+import { findUnsupportedPathDeclarations, unsupportedPathDeclarationsMessage } from '../core/glob.ts';
 
 export class DispatchInputError extends Error {
   readonly hint: string;
@@ -333,6 +334,22 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
       );
     }
     throw error;
+  }
+
+  // PF-EFF-06 C1: the task package must use only declarations `src/core/glob.ts`
+  // supports. Reject before the prompt is composed or `--out` written (and before
+  // `flow run`, which routes through this function, reaches any git or executor
+  // call), naming every offending declaration verbatim.
+  const unsupported = [
+    ...findUnsupportedPathDeclarations(task.access?.allowedPaths ?? []).map((declaration) => ({ where: 'allowed_paths', declaration })),
+    ...findUnsupportedPathDeclarations(task.access?.forbiddenPaths ?? []).map((declaration) => ({ where: 'forbidden_paths', declaration })),
+  ];
+  if (unsupported.length > 0) {
+    throw new DispatchInputError(
+      unsupportedPathDeclarationsMessage(unsupported),
+      'Fix the task package to declare exact paths, `<dir>/**`, `<dir>/*` or a trailing `*` only; no dispatch prompt was produced.',
+      options.taskPath,
+    );
   }
 
   const skill = readRoleSkill(task.role);

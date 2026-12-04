@@ -1,0 +1,139 @@
+{
+  "id": "PF-EFF-06",
+  "title": "PF-EFF-06 integrate scope, ledger and receipt facts with a single writer",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-06",
+    "head": "0104a90"
+  },
+  "objective": "Complete the integration deferred by PF-EFF-03/04/05: make run, dispatch, check-return and the CLI use one path-declaration matcher, make default project-status/scorecard scans include the external runner ledger partition, and make check-return consume the receipt-fact/sealing helpers instead of duplicate parsers. Keep the delivery worktree clean and preserve legacy ledgers.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+      "section": "PF-EFF-06 and the ledger handoff from PF-EFF-04"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFF-LANE-PROTOCOL.md",
+      "section": "S1-S6 and audit scoring"
+    },
+    {
+      "path": "src/core/glob.ts"
+    },
+    {
+      "path": "src/core/agent-runs.ts"
+    },
+    {
+      "path": "src/core/receipt.ts"
+    }
+  ],
+  "allowed_paths": [
+    "src/commands/run.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/check-return.ts",
+    "src/commands/cli.ts",
+    "src/commands/project-status.ts",
+    "src/commands/scorecard.ts",
+    "src/core/agent-runs.ts",
+    "src/core/glob.ts",
+    "src/core/receipt.ts",
+    "tests/run.test.ts",
+    "tests/check-return-core.test.ts",
+    "tests/check-return.test.ts",
+    "tests/project-status.test.ts",
+    "tests/scorecard.test.ts",
+    "tests/agent-runs.test.ts",
+    "tests/glob.test.ts",
+    "docs/engineering/evidence/PF-EFF-06/**",
+    "docs/engineering/tasks/交付-PF-EFF-06.md",
+    "docs/engineering/experience/GEN-PF-EFF-06.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/engineering/tasks/PF-EFF-06.task.json",
+    "docs/engineering/tasks/交付-PF-EFF-03.md",
+    "docs/engineering/tasks/交付-PF-EFF-04-FIX3.md",
+    "docs/engineering/tasks/交付-PF-EFF-05-FIX.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "One path-declaration matcher: run, dispatch and check-return must use matchPathDeclaration/matchesAny from src/core/glob.ts; no private pathMatches clone remains. A middle wildcard such as tool*.ts must be rejected before any git command and named in the error. Add a regression that fails if a future duplicate matcher is introduced.",
+      "evidence": "docs/engineering/evidence/PF-EFF-06/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Default project-status and scorecard scans must include the external runner-ledger partition for the current clone (in addition to any FLOW_SCORECARD_ROOTS), without requiring the caller to set an env var; legacy in-repo rows remain readable and are collapsed on byte-identical overlap. A delivery worktree with a git root must show zero in-worktree agent-runs/quota writes after flow run.",
+      "evidence": "docs/engineering/evidence/PF-EFF-06/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "check-return must consume the receipt-fact and committed-blob sealing helpers from src/core/receipt.ts, not a second parser. A working-tree edit that deletes ## 交付事实 must fail with FACT-02 naming both blobs; a stale committed receipt must fail with the exact expected/actual hashes. No model rerun is needed for these mechanical failures.",
+      "evidence": "docs/engineering/evidence/PF-EFF-06/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: typecheck 0; full suite at least 970 passed; the new targeted regressions red-before-green; check-return errors=0; no forbidden path; no push; no gate. Report the external-ledger path and the clone key in evidence.",
+      "evidence": "docs/engineering/evidence/PF-EFF-06/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No new lane protocol or calibration cases.",
+    "No change to model routing.",
+    "No migration of historical ledger rows."
+  ],
+  "red_lines": [
+    "Do not make the ledger reader depend on an env var that the normal CLI does not set.",
+    "Do not weaken the committed-receipt authority to make a working-tree edit pass.",
+    "Do not introduce a second path matcher."
+  ],
+  "self_check": [
+    "Each criterion has a command and exit code in evidence.",
+    "The external-ledger path is printed, not inferred.",
+    "The duplicate-matcher regression is shown to fail if a clone is reintroduced."
+  ],
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 40,
+    "confidence": "medium",
+    "basis": "Integration across four command entry points plus ledger readers and receipt helpers; no model or schema change.",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "note": "No doc update required beyond evidence."
+  }
+}

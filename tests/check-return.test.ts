@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -928,4 +928,240 @@ test('DOC-01: bad doc_impact also exits 2 in check-return, names the field, and 
   assert.equal(envelope.ok, false);
   assert.equal(envelope.error.code, 'input');
   assert.match(envelope.error.message, /doc_impact\.update\[0\]/);
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-06 C1: unsupported task-package path declarations are rejected before
+// any git command — exit 2, naming every declaration verbatim.
+// Red before the wiring: the same package produced CR-04/CR-12 findings from a
+// check-return that had already run `git diff`/`git status` (exit 1).
+// ---------------------------------------------------------------------------
+
+test('PF-EFF-06 C1: check-return exits 2 naming the middle wildcard before any git command', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-preflight-'));
+  const taskFile = join(dir, 'task.json');
+  const receiptFile = join(dir, 'receipt.md');
+  writeFileSync(
+    taskFile,
+    JSON.stringify({
+      id: 'T-PREFLIGHT',
+      title: 'wildcard preflight',
+      role: 'builder',
+      criteria: [{ id: 'K1', statement: 'K1' }],
+      allowed_paths: ['src/**', 'tool*.ts'],
+      forbidden_paths: ['sql/*_validation_trials.sql'],
+      reviewer: 'lead',
+    }),
+    'utf8',
+  );
+  writeFileSync(
+    receiptFile,
+    [
+      '---',
+      'title: 交付记录 · T-PREFLIGHT',
+      'doc_type: delivery_receipt',
+      'status: READY_FOR_REVIEW',
+      'owner: builder',
+      'last_verified: 2026-12-04',
+      'verified_against: 0104a90',
+      '---',
+      '',
+      '## 变更文件',
+      '',
+      '- `src/app.ts`',
+      '',
+    ].join('\n'),
+    'utf8',
+  );
+  // Run against the real repository with --base: pre-fix, the git diff ran and
+  // the result was exit 1 with CR findings; post-fix nothing touches git.
+  const result = run(['check-return', `--task=${taskFile}`, `--receipt=${receiptFile}`, '--base=HEAD', '--json']);
+  assert.equal(result.status, 2, `${result.stdout}\n${result.stderr}`);
+  assert.match(`${result.stdout}${result.stderr}`, /tool\*\.ts/, 'allowed_paths offender must be named verbatim');
+  assert.match(`${result.stdout}${result.stderr}`, /sql\/\*_validation_trials\.sql/, 'forbidden_paths offender must be named verbatim');
+  assert.doesNotMatch(result.stdout, /CR-12/, 'no git-diff-derived finding may appear: git was never consulted');
+  assert.doesNotMatch(result.stderr, /^\s+at\s+/m, 'exit-2 errors carry no stack trace');
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-06 C3: the check-return fact layer keeps its sealing verdicts exact
+// after the sealing helpers moved to src/core/receipt.ts. Both regressions use
+// a real temp git repository with a sealed receipt (base -> D1 -> receipt D2).
+// ---------------------------------------------------------------------------
+
+function gitIn(repo: string, args: string[]): string {
+  const result = spawnSync('git', args, {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  });
+  assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);
+  return result.stdout.trim();
+}
+
+function sealedFactsRepo(t: { after: (fn: () => void) => void }): {
+  repo: string;
+  task: string;
+  receiptAbs: string;
+  receiptRel: string;
+  base: string;
+  head: string;
+} {
+  const repo = mkdtempSync(join(tmpdir(), 'flow-cr-sealed-'));
+  t.after(() => {
+    try {
+      rmSync(repo, { recursive: true, force: true });
+    } catch {}
+  });
+  gitIn(repo, ['init', '-q', '-b', 'main']);
+  gitIn(repo, ['config', 'user.name', 'Fixture Author']);
+  gitIn(repo, ['config', 'user.email', 'fixture@example.com']);
+  gitIn(repo, ['config', 'commit.gpgsign', 'false']);
+  mkdirSync(join(repo, 'src'), { recursive: true });
+  mkdirSync(join(repo, 'docs/engineering/evidence/T-SEAL'), { recursive: true });
+  mkdirSync(join(repo, 'docs/engineering/tasks'), { recursive: true });
+  writeFileSync(join(repo, 'src/app.ts'), 'export const value = 1;\n', 'utf8');
+  gitIn(repo, ['add', '-A']);
+  gitIn(repo, ['commit', '-qm', 'baseline']);
+  const base = gitIn(repo, ['rev-parse', 'HEAD']);
+
+  const evidenceRel = 'docs/engineering/evidence/T-SEAL/K1.md';
+  const receiptRel = 'docs/engineering/tasks/交付-T-SEAL.md';
+  writeFileSync(join(repo, 'src/app.ts'), 'export const value = 2;\n', 'utf8');
+  writeFileSync(join(repo, evidenceRel), '# 证据 K1\n\n命令与退出码见回执。\n', 'utf8');
+  gitIn(repo, ['add', '-A']);
+  gitIn(repo, ['commit', '-qm', 'implement']);
+  const head = gitIn(repo, ['rev-parse', 'HEAD']);
+  const evidenceBlob = gitIn(repo, ['rev-parse', `HEAD:${evidenceRel}`]);
+
+  const facts = JSON.stringify(
+    {
+      base,
+      head,
+      changedCount: 2,
+      commands: [{ command: 'node --test tests/x.test.ts', exitCode: 0, total: 3, passed: 3, failed: 0 }],
+      evidence: [{ path: evidenceRel, blob: evidenceBlob }],
+    },
+    null,
+    2,
+  );
+  const receiptAbs = join(repo, receiptRel);
+  writeFileSync(
+    receiptAbs,
+    `---
+title: 交付记录 · T-SEAL
+doc_type: record
+status: READY_FOR_REVIEW
+owner: 实现者
+last_verified: 2026-12-04
+verified_against: ${head}
+---
+
+# 交付记录：T-SEAL
+
+## 变更文件
+
+- \`src/app.ts\`
+- \`${evidenceRel}\`
+- \`${receiptRel}\`
+
+## 验证证据
+
+先红：\`exit 1\`；后绿：\`exit 0\`。判据 K1 通过。
+
+## 未验证
+
+无。
+
+## 本次发现
+
+无。
+
+## 经验系统交付检查
+
+无新增经验/知识/规则。
+
+## 交付事实
+
+\`\`\`json
+${facts}
+\`\`\`
+`,
+    'utf8',
+  );
+  const fixtureDir = mkdtempSync(join(tmpdir(), 'flow-cr-sealed-task-'));
+  t.after(() => {
+    try {
+      rmSync(fixtureDir, { recursive: true, force: true });
+    } catch {}
+  });
+  const task = join(fixtureDir, 'task.json');
+  writeFileSync(
+    task,
+    JSON.stringify({
+      id: 'T-SEAL',
+      title: 'sealed receipt wiring',
+      role: 'builder',
+      criteria: [{ id: 'K1', statement: 'criterion 1', evidence: evidenceRel }],
+      allowed_paths: ['src/app.ts', 'docs/engineering/tasks/交付-T-SEAL.md', 'docs/engineering/evidence/T-SEAL/**'],
+      forbidden_paths: [],
+      reviewer: '审查人',
+    }),
+    'utf8',
+  );
+  gitIn(repo, ['add', '-A']);
+  gitIn(repo, ['commit', '-qm', 'receipt']);
+  return { repo, task, receiptAbs, receiptRel, base, head };
+}
+
+function runSealed(f: { repo: string; task: string; receiptAbs: string; base: string }, extra: string[] = []): { status: number | null; stdout: string; stderr: string } {
+  const result = spawnSync(
+    process.execPath,
+    [
+      CLI,
+      'check-return',
+      `--task=${f.task}`,
+      `--receipt=${f.receiptAbs}`,
+      `--repo=${f.repo}`,
+      `--base=${f.base}`,
+      ...extra,
+    ],
+    { encoding: 'utf8', cwd: f.repo },
+  );
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+test('PF-EFF-06 C3: a working-tree edit deleting ## 交付事实 fails FACT-02 naming BOTH blobs (receipt.ts sealing helpers)', (t) => {
+  const f = sealedFactsRepo(t);
+  const committed = gitIn(f.repo, ['rev-parse', `HEAD:${f.receiptRel}`]);
+  const text = readFileSync(f.receiptAbs, 'utf8');
+  const cut = text.indexOf('\n## 交付事实');
+  assert.notEqual(cut, -1, 'the fixture must seal a facts section');
+  writeFileSync(f.receiptAbs, `${text.slice(0, cut)}\n`, 'utf8');
+  const working = gitIn(f.repo, ['hash-object', '--', f.receiptAbs]);
+  assert.notEqual(working, committed);
+
+  const result = runSealed(f);
+  assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+  assert.match(result.stdout, /\[error\] FACT-02/);
+  assert.match(result.stdout, /section-removal bypass/);
+  assert.match(result.stdout, new RegExp(working), 'the working-tree hash must be named');
+  assert.match(result.stdout, new RegExp(committed), 'the committed blob must be named');
+});
+
+test('PF-EFF-06 C3: a stale committed receipt fails FACT-02 with the EXACT expected/actual hashes (no model rerun)', (t) => {
+  const f = sealedFactsRepo(t);
+  const committed = gitIn(f.repo, ['rev-parse', `HEAD:${f.receiptRel}`]);
+  writeFileSync(f.receiptAbs, `${readFileSync(f.receiptAbs, 'utf8')}\n`, 'utf8');
+  const working = gitIn(f.repo, ['hash-object', '--', f.receiptAbs]);
+  assert.notEqual(working, committed);
+
+  const result = runSealed(f, ['--json']);
+  assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+  const data = JSON.parse(result.stdout) as { findings: Array<{ rule: string; message: string }> };
+  const fact02 = data.findings.filter((finding) => finding.rule === 'FACT-02');
+  assert.equal(fact02.length, 1, JSON.stringify(data.findings, null, 2));
+  const message = fact02[0]?.message ?? '';
+  assert.match(message, new RegExp(`hashes to ${working}\\b`), `exact working hash expected in: ${message}`);
+  assert.match(message, new RegExp(`blob is ${committed}\\b`), `exact committed hash expected in: ${message}`);
 });

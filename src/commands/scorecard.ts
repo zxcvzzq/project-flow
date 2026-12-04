@@ -11,6 +11,12 @@
  *   material; when present it is the project's canonical events document.
  * - `<root>/docs/engineering/evidence/agent-runs.jsonl` — run ledger (old and
  *   new row shapes; malformed lines are counted, never guessed).
+ * - PF-EFF-06 C2: the external runner-ledger partition of the clone that holds
+ *   the authorized root (`$FLOW_HOME/runner-ledger/projects/<clone>/docs/…`,
+ *   `runnerLedgerPaths` rule) is scanned too by default — FLOW_HOME is optional
+ *   (default `~/.project-flow`), so the normal CLI needs no env. Rows are merged
+ *   with the in-repo ledger; byte-identical overlap collapses once, anything
+ *   else is kept so conflicts surface downstream.
  * - `<root>/docs/engineering/tasks/*.task.json` — declared identities + estimates.
  * - `<root>/docs/engineering/tasks/交付-*.md` — receipts: audit verdicts
  *   (`-AUD`), `## 需要决定` decision entries.
@@ -23,6 +29,7 @@ import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, isAbsolute, join, resolve } from 'node:path';
 import { ConfigError, loadFlowConfig } from '../core/config.ts';
+import { AgentRunsInputError, runnerLedgerPaths } from '../core/agent-runs.ts';
 import {
   declaredIdentityFromEstimate,
   identityKeyOf,
@@ -519,7 +526,7 @@ function finalizeAdjudicationIds(list: Record<string, unknown>[]): string[] {
   return dropped;
 }
 
-function scanRoot(entry: RootEntry): ScannedProject {
+function scanRoot(entry: RootEntry, env: NodeJS.ProcessEnv): ScannedProject {
   const notes: GuardNote[] = [];
   const rootDir = entry.dir;
   let name = basename(rootDir);
@@ -586,6 +593,42 @@ function scanRoot(entry: RootEntry): ScannedProject {
   if (ledger.truncated) notes.push({ reason: 'material_truncated', refs: ['agent-runs.jsonl'] });
   if (ledger.invalid > 0) notes.push({ reason: 'ledger_invalid_line', refs: ledger.invalidRefs.slice(0, 50) });
 
+  // PF-EFF-06 C2: include the clone's external runner-ledger partition by
+  // default (PF-EFF-04 wrote `flow run` rows there instead of into the delivery
+  // worktree). scanLedger mirrors the in-repo layout under the partition root,
+  // so the same bounded reader applies. Canonical-projected rows make
+  // `JSON.stringify` equality the byte-identical test: an overlap collapses
+  // once, divergent content survives. A partition that cannot be located (git
+  // probe failure, unusable FLOW_HOME) is a `ledger_unreadable` note — those
+  // rows stay unknown, never silently absent.
+  let external: LedgerScan | null = null;
+  try {
+    const partition = runnerLedgerPaths(rootDir, { env });
+    if (!partition.inWorktree && partition.agentRuns !== join(rootDir, LEDGER_REL)) {
+      external = scanLedger(partition.root);
+    }
+  } catch (error) {
+    if (error instanceof AgentRunsInputError) {
+      notes.push({ reason: 'ledger_unreadable', refs: [`external runner-ledger partition: ${error.message}`] });
+    } else {
+      throw error;
+    }
+  }
+  const runs: Record<string, unknown>[] = [...ledger.runs];
+  const seenRuns = new Set(runs.map((run) => JSON.stringify(run)));
+  if (external !== null) {
+    for (const run of external.runs) {
+      const key = JSON.stringify(run);
+      if (seenRuns.has(key)) continue;
+      seenRuns.add(key);
+      runs.push(run);
+    }
+    if (external.unreadable !== null) notes.push({ reason: 'ledger_unreadable', refs: [`external runner-ledger: ${external.unreadable}`] });
+    if (external.truncated) notes.push({ reason: 'material_truncated', refs: ['external agent-runs.jsonl'] });
+    if (external.invalid > 0) notes.push({ reason: 'ledger_invalid_line', refs: external.invalidRefs.map((ref) => `external ${ref}`).slice(0, 50) });
+  }
+  const ledgerInvalid = ledger.invalid + (external === null ? 0 : external.invalid);
+
   const packages = scanTaskPackages(rootDir);
   if (packages.truncated) notes.push({ reason: 'material_truncated', refs: ['*.task.json'] });
   const declared: DeclaredModelIdentity[] = [];
@@ -606,14 +649,14 @@ function scanRoot(entry: RootEntry): ScannedProject {
 
   // batchId backfill: a verdict belongs to the batch of its task's runs.
   const taskBatch = new Map<string, string>();
-  for (const run of ledger.runs) {
+  for (const run of runs) {
     if (typeof run.batchId === 'string' && !taskBatch.has(String(run.taskId))) taskBatch.set(String(run.taskId), run.batchId);
   }
   for (const adj of adjudications) adj.batchId = taskBatch.get(String(adj.taskId)) ?? 'unbatched';
 
   // Rework events: every CHANGES_REQUESTED verdict on a task is one sendback round.
   const taskFirstRun = new Map<string, ModelRunRecord | Record<string, unknown>>();
-  for (const run of ledger.runs) {
+  for (const run of runs) {
     const key = String(run.taskId);
     const prev = taskFirstRun.get(key);
     if (prev === undefined || String(run.at) < String(prev.at)) taskFirstRun.set(key, run);
@@ -634,7 +677,7 @@ function scanRoot(entry: RootEntry): ScannedProject {
 
   // Budgets: planned from the frozen package estimate, actual from the dispatch→verdict pair.
   const taskFirstAt = new Map<string, string>();
-  for (const run of ledger.runs) {
+  for (const run of runs) {
     const key = String(run.taskId);
     const prev = taskFirstAt.get(key);
     if (prev === undefined || String(run.at) < prev) taskFirstAt.set(key, String(run.at));
@@ -668,22 +711,22 @@ function scanRoot(entry: RootEntry): ScannedProject {
 
   const decisions: Record<string, unknown>[] = receipts.decisions.map((d) => ({ ...d, batchId: taskBatch.get(String(d.taskId)) ?? 'unbatched' }));
   if (decisions.length > 0) {
-    const batchIds = new Set(ledger.runs.map((r) => r.batchId).filter((b): b is string => typeof b === 'string'));
+    const batchIds = new Set(runs.map((r) => r.batchId).filter((b): b is string => typeof b === 'string'));
     if (batchIds.size === 0) notes.push({ reason: 'decisions_unbatched', refs: decisions.map((d) => String(d.decisionId)).slice(0, 50) });
   }
 
-  const batches = [...new Set(ledger.runs.map((r) => r.batchId).filter((b): b is string => typeof b === 'string' && b !== ''))].sort()
+  const batches = [...new Set(runs.map((r) => r.batchId).filter((b): b is string => typeof b === 'string' && b !== ''))].sort()
     .map((batchId) => ({ batchId, leadId: null, leadAttributionVerifiable: false }));
 
   const worktreeIds = new Set<string>();
-  for (const run of ledger.runs) if (typeof run.worktreeId === 'string') worktreeIds.add(run.worktreeId);
+  for (const run of runs) if (typeof run.worktreeId === 'string') worktreeIds.add(run.worktreeId);
 
   const events: Record<string, unknown> = {
     project: { projectId, name, ...(worktreeIds.size > 0 ? { worktrees: [...worktreeIds].sort().map((worktreeId) => ({ worktreeId, ref: null, head: null })) } : {}) },
     config: {},
     declaredIdentities: declared,
     batches,
-    agentRuns: ledger.runs,
+    agentRuns: runs,
     runObservations: [],
     reworkEvents,
     adjudications,
@@ -700,7 +743,7 @@ function scanRoot(entry: RootEntry): ScannedProject {
     events,
     snapshotText: '',
     scanDiagnostics: notes,
-    ledgerInvalid: ledger.invalid,
+    ledgerInvalid,
     findingsMachineReadable: false,
     modelSkipReason: declared.length === 0 ? 'no declared identities in task packages (full enumeration source missing)' : null,
     configHint: null,
@@ -737,7 +780,7 @@ export function buildScorecardReport(options: ScorecardReportOptions): Scorecard
   }
 
   const roots = selectRoots(query, env);
-  const scanned = roots.map((entry) => scanRoot(entry));
+  const scanned = roots.map((entry) => scanRoot(entry, env));
 
   // F2: config-provided timestamps may arrive in an offset representation. They
   // are normalized to canonical Z *before* becoming the effective asOf/window, so

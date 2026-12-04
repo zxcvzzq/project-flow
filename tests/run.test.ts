@@ -1644,3 +1644,79 @@ test('PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink k
   assert.match(result.stderr, /Agent run log not found/);
   rmSync(base, { recursive: true, force: true });
 });
+
+// ---------------------------------------------------------------------------
+// PF-EFF-06 C1: `flow run` preflights the task package's path declarations
+// with the single matcher (src/core/glob.ts) and stops with exit 2 naming
+// every unsupported declaration before the delivery-base probe, the
+// runner-ledger git probe and any executor start.
+// Red before the wiring: the same package reached `Cannot resolve
+// delivery.base` (the wildcard was never named) and only failed commit scope
+// after the executor ran.
+// ---------------------------------------------------------------------------
+
+test('PF-EFF-06 C1: run rejects a middle-wildcard package naming it, before any delivery-base probe', () => {
+  const dir = tempDir();
+  try {
+    // A git clone routes the ledgers to the external partition, so "no partition
+    // created" is an observable stop condition for the rejected run.
+    initializeGit(dir);
+    const modelsPath = writeModels(dir, { beads: [{ code: 0 }] });
+    const taskPath = writeTask(dir, {
+      id: 'T-WILDRUN',
+      title: 'wildcard preflight',
+      role: 'builder',
+      objective: 'The wildcard must stop the command before git.',
+      criteria: [{ id: 'A1', statement: 'A1' }],
+      reviewer: 'lead',
+      allowed_paths: ['tests/**', 'tool*.ts'],
+      forbidden_paths: ['sql/*_validation_trials.sql'],
+      experience: { note: 'search completed' },
+      doc_impact: { note: 'none' },
+      delivery: { requireCommit: true, checkReturn: false, base: 'refs/definitely-missing' },
+    });
+    assert.throws(
+      () => runTask({ taskPath, profile: 'probe', cwd: ROOT, dir, modelsPath, dryRun: false }),
+      (error: unknown) => {
+        assert.ok(error instanceof RunInputError, `expected RunInputError, got ${String(error)}`);
+        assert.match(error.message, /tool\*\.ts/, 'the offending allowed_paths declaration must be named');
+        assert.match(error.message, /sql\/\*_validation_trials\.sql/, 'the offending forbidden_paths declaration must be named');
+        assert.doesNotMatch(error.message, /delivery\.base/, 'rejection must happen before the delivery-base git probe');
+        return true;
+      },
+    );
+    // Stop conditions are observable: no partition was created for this run.
+    const paths = runnerLedgerPaths(dir);
+    assert.equal(existsSync(paths.root), false, 'a rejected run writes no runner-ledger partition');
+    const listing = cli(['run', `--task=${taskPath}`, '--dir', dir, '--models', modelsPath, '--profile=probe', '--json'], dir);
+    assert.equal(listing.status, 2, `${listing.stdout}\n${listing.stderr}`);
+    assert.match(`${listing.stdout}${listing.stderr}`, /tool\*\.ts/);
+    assert.doesNotMatch(listing.stderr, /^\s+at\s+/m, 'exit-2 errors carry no stack trace');
+    rmSync(paths.root, { recursive: true, force: true });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-06 C2: after a real (fake-executor) flow run in a git delivery
+// worktree, no agent-runs.jsonl or quota.jsonl exists inside the worktree:
+// every row landed in the external partition. The default project-status and
+// scorecard scans still see them (pinned in tests/project-status.test.ts and
+// tests/scorecard.test.ts), so the clean worktree loses no observability.
+// ---------------------------------------------------------------------------
+
+test('PF-EFF-06 C2: a delivered flow run writes zero in-worktree agent-runs/quota files', () => {
+  const dir = tempDir();
+  const id = 'T-CLEAN-WT';
+  const taskPath = contractTask(dir, id, { requireCommit: true });
+  initializeGit(dir);
+  const script = `${writeReceiptScript(contractReceipt(id))}${gitCommitScript([receiptRelativeFor(id)])}`;
+  const models = writeModels(dir, { beads: [{ script }], receipt: true });
+  const result = run({ dir, modelsPath: models, taskPath });
+  assert.equal(result.ok, true, result.attempts[0]?.signal);
+  assert.equal(result.ledgerPaths?.inWorktree, false);
+  assert.equal(existsSync(join(dir, AGENT_RUN_LOG_RELATIVE)), false, 'no in-worktree agent-runs.jsonl');
+  assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false, 'no in-worktree quota.jsonl');
+  assert.equal(readAgentRunRecords(dir).records.length >= 1, true, 'the partition row is readable without env changes');
+});

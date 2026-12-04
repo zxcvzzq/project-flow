@@ -12,6 +12,12 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import {
   UnsupportedPathDeclarationError,
   classifyPathDeclaration,
@@ -19,6 +25,7 @@ import {
   matchPathDeclaration,
   matchesAny,
   normalizePath,
+  unsupportedPathDeclarationsMessage,
 } from '../src/core/glob.ts';
 
 test('exact declarations match only the identical normalized path', () => {
@@ -109,4 +116,135 @@ test('findUnsupportedPathDeclarations lists every offending declaration verbatim
     findUnsupportedPathDeclarations(['src/**', 'tool*.ts', 'sql/*_validation_trials.sql', 'ok.ts']),
     ['tool*.ts', 'sql/*_validation_trials.sql'],
   );
+});
+
+test('unsupportedPathDeclarationsMessage names every offending declaration verbatim', () => {
+  const message = unsupportedPathDeclarationsMessage([
+    { where: 'allowed_paths', declaration: 'tool*.ts' },
+    { where: 'forbidden_paths', declaration: 'src/*.ts' },
+  ]);
+  assert.match(message, /allowed_paths: `tool\*\.ts`/);
+  assert.match(message, /forbidden_paths: `src\/\*\.ts`/);
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-06 C1/C3 — single-writer static guards.
+//
+// These tests exist to fail the moment a future change reintroduces a second
+// implementation. They scan the production sources directly; if they ever go
+// red, the fix is to call the shared helpers, never to loosen the patterns.
+// ---------------------------------------------------------------------------
+
+const REPO = fileURLToPath(new URL('..', import.meta.url));
+
+/** Every TypeScript file under src/ with its text. */
+function productionSources(): Array<{ path: string; text: string }> {
+  const files: Array<{ path: string; text: string }> = [];
+  const walk = (dir: string): void => {
+    for (const name of readdirSync(dir)) {
+      const absolute = join(dir, name);
+      if (statSync(absolute).isDirectory()) walk(absolute);
+      else if (name.endsWith('.ts')) files.push({ path: absolute.slice(REPO.length), text: readFileSync(absolute, 'utf8') });
+    }
+  };
+  walk(join(REPO, 'src'));
+  return files;
+}
+
+test('PF-EFF-06 C1 regression: no file outside src/core/glob.ts implements path-declaration matching', () => {
+  // A future duplicate matcher would define one of these names, keep the old
+  // `pathMatches`/`globToRegExp` tokens alive, or parse a `*` suffix/prefix
+  // against a path string outside the single matcher. Every pattern below is
+  // checked against production sources only (src/**), comments included: a
+  // second implementation hiding in a comment header is still a red flag to fix.
+  const banned = [
+    /\bpathMatches\b/,
+    /\bglobToRegExp\b/,
+    /\bfunction\s+(matchPathDeclaration|matchesAny|classifyPathDeclaration|findUnsupportedPathDeclarations|isSupportedPathDeclaration)\s*\(/,
+    /\bconst\s+(matchPathDeclaration|matchesAny|classifyPathDeclaration|findUnsupportedPathDeclarations|isSupportedPathDeclaration)\s*=/,
+    /\.endsWith\(\s*['"]\/?\*{1,2}['"]\s*\)/,
+    /\.split\(\s*['"]\*['"]\s*\)/,
+  ];
+  for (const file of productionSources()) {
+    if (file.path.replace(/\\/g, '/') === 'src/core/glob.ts') continue;
+    for (const pattern of banned) {
+      assert.ok(
+        !pattern.test(file.text),
+        `${file.path} re-implements path-declaration matching (pattern ${pattern}); call matchPathDeclaration/matchesAny from src/core/glob.ts instead`,
+      );
+    }
+  }
+});
+
+test('PF-EFF-06 C1 wiring: run, dispatch and check-return all consume the single matcher', () => {
+  for (const [file, needle] of [
+    ['src/commands/run.ts', 'findUnsupportedPathDeclarations'],
+    ['src/commands/dispatch.ts', 'findUnsupportedPathDeclarations'],
+    ['src/commands/check-return.ts', 'findUnsupportedPathDeclarations'],
+  ] as const) {
+    const text = readFileSync(join(REPO, file), 'utf8');
+    assert.ok(text.includes('../core/glob.ts'), `${file} must import from src/core/glob.ts`);
+    assert.ok(text.includes(`${needle}(`), `${file} must call ${needle}() from the single matcher module`);
+  }
+});
+
+test('PF-EFF-06 C3 wiring: committed-blob sealing lives in src/core/receipt.ts only', () => {
+  const sealingNames = ['workingBlobSha', 'committedBlobSha', 'resolveCommitSha', 'readCommittedReceipt', 'isAncestorOrEqual'];
+  const receipt = readFileSync(join(REPO, 'src/core/receipt.ts'), 'utf8');
+  for (const name of sealingNames) {
+    assert.match(receipt, new RegExp(`export function ${name}\\(`), `src/core/receipt.ts must export ${name}`);
+  }
+  const checkReturn = readFileSync(join(REPO, 'src/commands/check-return.ts'), 'utf8');
+  for (const name of [...sealingNames, 'readCommittedCopy', 'gitIsAncestor']) {
+    assert.ok(
+      !new RegExp(`\\bfunction\\s+${name}\\s*\\(`).test(checkReturn),
+      `src/commands/check-return.ts must not define ${name} locally (second parser); import it from src/core/receipt.ts`,
+    );
+  }
+  assert.ok(!/\bconst\s+COMMIT_HEX\s*=\s*\//.test(checkReturn), 'check-return must reuse COMMIT_HEX from src/core/receipt.ts');
+  for (const name of sealingNames) {
+    assert.ok(checkReturn.includes(`${name}(`), `check-return must call ${name} from src/core/receipt.ts`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// PF-EFF-06 C1 — end-to-end: `flow dispatch` must refuse an unsupported
+// declaration before producing any prompt or writing `--out` (red before the
+// preflight existed: exit 0 with a rendered prompt). `run` shares this entry
+// point; its own guard is pinned in tests/run.test.ts.
+// ---------------------------------------------------------------------------
+
+test('PF-EFF-06 C1: flow dispatch exits 2 naming tool*.ts and writes nothing', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-glob-dispatch-'));
+  try {
+    const taskPath = join(dir, 'bad-midwildcard.task.json');
+    writeFileSync(
+      taskPath,
+      JSON.stringify({
+        id: 'T-GLOB-PREFLIGHT',
+        title: 'mid wildcard preflight',
+        role: 'builder',
+        objective: 'Prove dispatch stops before rendering.',
+        criteria: [{ id: 'K1', statement: 'K1' }],
+        reviewer: 'lead',
+        allowed_paths: ['src/**', 'tool*.ts'],
+        forbidden_paths: ['docs/kit/**'],
+        experience: { note: 'project ledger: no match; generic library: no match' },
+        doc_impact: { note: 'No document updated.' },
+      }),
+      'utf8',
+    );
+    const outPath = join(dir, 'prompt.md');
+    const result = spawnSync(
+      process.execPath,
+      [join(REPO, 'src/cli.ts'), 'dispatch', `--task=${taskPath}`, `--out=${outPath}`],
+      { encoding: 'utf8', cwd: dir },
+    );
+    assert.equal(result.status, 2, `${result.stdout}\n${result.stderr}`);
+    assert.match(`${result.stdout}${result.stderr}`, /tool\*\.ts/, 'the offending declaration must be named verbatim');
+    assert.equal(statSync(outPath, { throwIfNoEntry: false }), undefined, 'a rejected package must not produce an --out file');
+    assert.doesNotMatch(result.stderr, /^\s+at\s+/m, 'exit-2 errors carry no stack trace');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

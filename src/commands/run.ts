@@ -46,6 +46,7 @@ import {
 import type { FailureKind, ModelsConfig } from '../core/models.ts';
 import { parseTaskPackageJson, TaskPackageError } from '../core/task-package.ts';
 import type { TaskPackageDelivery, TaskPackageEstimate } from '../core/task-package.ts';
+import { findUnsupportedPathDeclarations, unsupportedPathDeclarationsMessage } from '../core/glob.ts';
 import { resolveGitSha, validateAttemptReceipt, validateEscalationTemplate, verifyDeliveryCommit } from '../core/delivery.ts';
 import type { DeliveryFailure } from '../core/delivery.ts';
 import { checkReturn } from './check-return.ts';
@@ -459,6 +460,24 @@ export function runTask(options: RunOptions): RunResult {
       throw new RunInputError(error.message, 'Fix the task package fields and retry.', options.taskPath);
     }
     throw error;
+  }
+
+  // PF-EFF-06 C1: one matcher, one preflight point. An unsupported declaration
+  // (a middle wildcard such as `tool*.ts`) stops the command here — before the
+  // delivery-base git probe, the runner-ledger probe and any executor start —
+  // naming every offending declaration. `buildDispatchPrompt` rejects the same
+  // declarations through the same shared API; this call pins the `run` entry
+  // point independently of the dispatch path (both consume src/core/glob.ts).
+  const unsupportedDeclarations = [
+    ...findUnsupportedPathDeclarations(parsedTaskAllowed).map((declaration) => ({ where: 'allowed_paths', declaration })),
+    ...findUnsupportedPathDeclarations(parsedTaskForbidden).map((declaration) => ({ where: 'forbidden_paths', declaration })),
+  ];
+  if (unsupportedDeclarations.length > 0) {
+    throw new RunInputError(
+      unsupportedPathDeclarationsMessage(unsupportedDeclarations),
+      'Fix the task package to declare exact paths, `<dir>/**`, `<dir>/*` or a trailing `*` only; no model was started and no ledger row was written.',
+      options.taskPath,
+    );
   }
 
   /** True when the package declares either contract block; absent on both means the legacy shape. */
