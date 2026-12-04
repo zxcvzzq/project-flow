@@ -32,7 +32,7 @@ verified_against: 4f6ba4c5d1eacdc9e240f079dc6d69946861c6b6
 
 ## 变更文件
 
-- `docs/engineering/tasks/PF-EFF-08-FIX2.task.json`（lead 机械修正：移除不支持的 `tests/*.test.ts` 中段通配；产品/测试内容未变）
+- `docs/engineering/tasks/PF-EFF-08-FIX2.task.json`（lead 机械修正：移除不支持的中段通配；产品/测试内容未变）
 
 `docs/engineering/plans/PF-EFF-PILOT-READOUT.md`
 `tests/fixtures/pf-eff-pilot/readout.mjs`
