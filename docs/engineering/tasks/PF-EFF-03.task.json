@@ -1,0 +1,142 @@
+{
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "plan_version": 1,
+  "depends_on_steps": [],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 25,
+    "confidence": "medium",
+    "primary": "cc-qwen38-flash",
+    "fallback": [
+      "mimo-flash"
+    ],
+    "basis": "PF-EFF first wave from the approved pilot; one builder and one independent audit; estimate covers implementation, tests and evidence."
+  },
+  "id": "PF-EFF-03",
+  "title": "PF-EFF-03 one scope and preflight path matcher",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-eff-03",
+    "head": "cda7672"
+  },
+  "objective": "Remove the split between the check-return rule matcher and the delivery-commit matcher. Make one pure matcher the source of truth for exact paths, /** , /* and suffix * declarations; reject unsupported middle wildcards at preflight with the offending declaration; add regressions for the R5A tool*.ts and R3 sql/*_validation_trials.sql failures.",
+  "required_reading": [
+    {
+      "path": "src/core/glob.ts",
+      "section": "matchesAny and normalizePath"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "section": "CR-04 changed paths"
+    },
+    {
+      "path": "src/core/delivery.ts",
+      "section": "pathMatches and verifyDeliveryCommit"
+    },
+    {
+      "path": "tests/delivery.test.ts",
+      "section": "existing delivery fixtures"
+    },
+    {
+      "path": "docs/engineering/plans/PF-EFFICIENCY-PILOT.md",
+      "section": "PF-EFF-03 package"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/glob.ts",
+    "src/core/rules.ts",
+    "src/core/delivery.ts",
+    "tests/glob.test.ts",
+    "tests/delivery.test.ts",
+    "tests/check-return-core.test.ts",
+    "docs/engineering/evidence/PF-EFF-03/**",
+    "docs/engineering/tasks/交付-PF-EFF-03.md",
+    "docs/engineering/experience/GEN-PF-EFF-03.md"
+  ],
+  "forbidden_paths": [
+    "src/commands/run.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/check-return.ts",
+    "src/cli.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/tasks/PF-EFF-03.task.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "One exported matcher implements exact path, /** , /* and suffix * semantics; rules.ts and delivery.ts both call it. No second matcher remains in production code.",
+      "evidence": "docs/engineering/evidence/PF-EFF-03/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "A middle wildcard such as tool*.ts or sql/*_validation_trials.sql is rejected before execution with a message naming the declaration; it is never silently treated as an exact path or a suffix match.",
+      "evidence": "docs/engineering/evidence/PF-EFF-03/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Regression tests cover the R5A tool*.ts and R3 sql/*_validation_trials.sql failures, plus exact, /** , /* and suffix * positives; the same declaration produces the same result in check-return and delivery.",
+      "evidence": "docs/engineering/evidence/PF-EFF-03/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Quality gate: typecheck 0; full npm run check at least the 933/933 baseline; no change to run/dispatch/gate; check-return errors=0 against the frozen base.",
+      "evidence": "docs/engineering/evidence/PF-EFF-03/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No change to lane policy or audit scoring.",
+    "No change to runner ledgers or receipt generation (PF-EFF-04/05)."
+  ],
+  "red_lines": [
+    "Do not weaken exact-path checks to make a historical declaration pass. Do not special-case a single task id."
+  ],
+  "self_check": [
+    "Show the same declaration through both entry points.",
+    "Name any declaration that remains unsupported."
+  ],
+  "doc_impact": {
+    "note": "No user-facing doc change expected; evidence records the matcher contract."
+  },
+  "experience": {
+    "note": "L-001 consistency across entry points applies.",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; cross-entry consistency",
+        "rule": "Run the same input through both entry points and lock the result with a test",
+        "why": "rules.ts and delivery.ts currently disagree",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  }
+}
