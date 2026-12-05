@@ -15,12 +15,14 @@
  * P2-2 single version, P3-1 real tieSwap, P3-2 fsync sweep, P3-3 rowEventId).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
   readdirSync,
 } from 'node:fs';
@@ -419,6 +421,215 @@ test('M1 job list rebuilds runs from persisted events (fresh process, no memory)
   assert.equal(runs[0]!.runId, a.runId);
   assert.equal(runs[0]!.taskId, 'B3-M1C');
   assert.equal(runs[0]!.state, 'queued');
+});
+
+// ---------------------------------------------------------------------------
+// PF-CONTRACT-01-FIX — the managed acceptance entry passes the dispatch seal
+// ---------------------------------------------------------------------------
+
+const sha256 = (bytes: Buffer | string): string => createHash('sha256').update(bytes).digest('hex');
+
+/** Canonical JSON exactly as `src/core/contract-seal.ts` defines it (independent fixture writer). */
+function canonical(value: unknown): string {
+  if (value === null || typeof value === 'boolean' || typeof value === 'string'
+    || (typeof value === 'number' && Number.isFinite(value))) return JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+  const record = value as Record<string, unknown>;
+  return '{' + Object.keys(record).sort().map((key) =>
+    JSON.stringify(key) + ':' + canonical(record[key]),
+  ).join(',') + '}';
+}
+
+/**
+ * Commit a real sealed package into the harness repository. The seal lives
+ * outside the repo, binds the task-package projection plus the gate/manifest
+ * blobs, and the committed package carries the final pointer.
+ */
+function writeSealedPackage(h: Harness, id: string): { rel: string; sealPath: string; task: Record<string, unknown> } {
+  writeFileSync(join(h.repo, 'gate.json'), `${JSON.stringify({ schemaVersion: 1 }, null, 2)}\n`);
+  writeFileSync(join(h.repo, 'package.json'), `${JSON.stringify({ name: 'pf-managed-seal-fixture', private: true }, null, 2)}\n`);
+  git(h.repo, 'add', 'gate.json', 'package.json');
+  git(h.repo, 'commit', '--quiet', '-m', 'sealed fixture assets');
+
+  const rel = `docs/engineering/tasks/${id}.task.json`;
+  const sealPath = join(h.root, `${id}.seal.json`);
+  const contract = {
+    schema_version: 1,
+    plan_version: 1,
+    approval_ref: 'OWNER-SEAL-FIXTURE',
+    seal_path: sealPath,
+    seal_sha256: '0'.repeat(64),
+    protected_paths: [] as string[],
+    probe_ids: [] as string[],
+  };
+  const task: Record<string, unknown> = {
+    id,
+    title: `02b3 sealed test ${id}`,
+    objective: 'exercise the managed dispatch-seal gate',
+    role: 'builder',
+    reviewer: 'lead',
+    criteria: [{ id: 'C1', statement: 'a valid attempt-owned receipt exists' }],
+    allowed_paths: ['docs/engineering/tasks/**', 'out.txt', 'late.txt', 'base.txt'],
+    forbidden_paths: ['.flow.json'],
+    estimate: {
+      minutes: 1, extensionMinutes: 1, confidence: 'low', basis: 'test', source: 'package',
+      primary: 'fake-1', fallback: ['fake-2'], calls: 1, tokens: null,
+    },
+    delivery: { requireCommit: false, checkReturn: false, base: 'HEAD' },
+    doc_impact: { note: 'test' },
+    dispatch_contract: contract,
+  };
+  const projection = (): string => {
+    const { seal_sha256: _pointer, ...rest } = contract;
+    return sha256(canonical({ ...task, dispatch_contract: rest }));
+  };
+  const seal = {
+    schema_version: 1,
+    task_id: id,
+    plan_version: contract.plan_version,
+    approval: { ref: contract.approval_ref, approver: 'owner', approved_at: '2026-12-05T00:00:00Z', scope: `${id} only` },
+    criteria_sha256: sha256(canonical(task.criteria)),
+    assets: [
+      { role: 'task_package', path: rel, sha256: projection() },
+      { role: 'gate', path: 'gate.json', sha256: sha256(readFileSync(join(h.repo, 'gate.json'))) },
+      { role: 'package_manifest', path: 'package.json', sha256: sha256(readFileSync(join(h.repo, 'package.json'))) },
+    ],
+    probes: [] as unknown[],
+  };
+  const sealBytes = Buffer.from(`${JSON.stringify(seal, null, 2)}\n`);
+  writeFileSync(sealPath, sealBytes);
+  contract.seal_sha256 = sha256(sealBytes);
+  writeFileSync(join(h.repo, rel), `${JSON.stringify(task, null, 2)}\n`);
+  git(h.repo, 'add', rel);
+  git(h.repo, 'commit', '--quiet', '-m', `sealed pkg ${id}`);
+  return { rel, sealPath, task };
+}
+
+/** A short local executor whose only evidence is a sentinel file outside the repo. */
+function sentinelExecutor(h: Harness, name: string): { cmd: string; sentinel: string } {
+  const sentinel = join(h.root, `${name}.sentinel`);
+  const script = join(h.root, `${name}.mjs`);
+  writeFileSync(script, `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(sentinel)}, 'started');\n`);
+  return { cmd: `${JSON.stringify(process.execPath)} ${JSON.stringify(script)}`, sentinel };
+}
+
+/** Poll for a file written by a detached child (no fixed sleep on the happy path). */
+function waitForFile(path: string, budgetMs: number): boolean {
+  const start = Date.now();
+  while (Date.now() - start < budgetMs) {
+    if (existsSync(path)) return true;
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+  }
+  return existsSync(path);
+}
+
+/** Every regular file under the ledger root with its own digest; `<absent>` when nothing exists. */
+function ledgerDigest(root: string): string {
+  if (!existsSync(root)) return '<absent>';
+  const rows: string[] = [];
+  const entries = readdirSync(root, { recursive: true, encoding: 'utf8' }).map(String).sort();
+  for (const rel of entries) {
+    const absolute = join(root, rel);
+    if (statSync(absolute).isFile()) rows.push(`${rel.split('\\').join('/')}:${sha256(readFileSync(absolute))}`);
+  }
+  return rows.join('\n');
+}
+
+test('PF-CONTRACT-01-FIX C1: a committed sealed package whose plan_version diverges is rejected by dispatch and run --managed with no ledger side effect', (t) => {
+  const h = makeHarness(t);
+  const sealed = writeSealedPackage(h, 'B3-SEAL-DIVERGED');
+  const tampered = structuredClone(sealed.task);
+  (tampered.dispatch_contract as Record<string, unknown>).plan_version = 2;
+  writeFileSync(join(h.repo, sealed.rel), `${JSON.stringify(tampered, null, 2)}\n`);
+  git(h.repo, 'add', sealed.rel);
+  git(h.repo, 'commit', '--quiet', '-m', 'diverged sealed pkg');
+
+  // A pre-existing ledger proves the failed intake leaves it byte-unchanged.
+  const legacy = writePackage(h, 'B3-SEAL-LEGACY');
+  const accepted = flow(h, ['run', '--managed', '--task', legacy, ...ledgerArgs(h), '--json']);
+  assert.equal(accepted.status, 0, accepted.stderr);
+  const before = ledgerDigest(h.ledger);
+  assert.notEqual(before, '<absent>');
+
+  const out = join(h.root, 'prompt.md');
+  const dispatch = flow(h, ['dispatch', '--task', sealed.rel, `--out=${out}`]);
+  assert.equal(dispatch.status, 2, dispatch.stderr);
+  assert.equal(dispatch.stdout, '');
+  assert.match(dispatch.stderr, /plan_version/);
+  assert.equal(existsSync(out), false);
+
+  const { cmd, sentinel } = sentinelExecutor(h, 'seal-diverged');
+  const managed = flow(h, ['run', '--managed', '--task', sealed.rel, '--cmd', cmd, ...ledgerArgs(h), '--json']);
+  assert.equal(managed.status, 2, managed.stderr);
+  const body = managed.json<{ ok: boolean; error: { code: string; message: string } }>();
+  assert.equal(body.ok, false);
+  assert.equal(body.error.code, 'input');
+  assert.match(body.error.message, /plan_version/);
+  assert.equal(existsSync(sentinel), false, 'a rejected managed request must not start an executor');
+  assert.equal(ledgerDigest(h.ledger), before, 'a rejected managed request must leave the ledger byte-unchanged (no new run state, no journal event)');
+  assert.ok(!readLedgerText(h).includes('"taskId":"B3-SEAL-DIVERGED"'));
+  assert.ok(!managed.stderr.includes('internal error') && !managed.stdout.includes('internal error'));
+});
+
+test('PF-CONTRACT-01-FIX C2: a valid sealed package is accepted (with launch); an unsealed legacy package keeps acceptance', (t) => {
+  const h = makeHarness(t);
+  const sealed = writeSealedPackage(h, 'B3-SEAL-VALID');
+  const { cmd, sentinel } = sentinelExecutor(h, 'seal-valid');
+  const accept = flow(h, ['run', '--managed', '--task', sealed.rel, '--cmd', cmd, ...ledgerArgs(h), '--json']);
+  assert.equal(accept.status, 0, accept.stderr);
+  const a = accept.json<{ ok: boolean; accepted: boolean; launched: boolean; state: string }>();
+  assert.equal(a.ok, true);
+  assert.equal(a.accepted, true);
+  assert.equal(a.launched, true);
+  assert.equal(a.state, 'running');
+  assert.equal(waitForFile(sentinel, 5000), true, 'the accepted sealed package must still launch the executor');
+  const journal = readLedgerText(h);
+  for (const type of ['job_submitted', 'plan_frozen', 'attempt_started']) {
+    assert.ok(journal.includes(`"type":"${type}"`), `journal must record ${type}`);
+  }
+
+  const legacy = writePackage(h, 'B3-SEAL-LEGACY-OK');
+  const legacyAccept = flow(h, ['run', '--managed', '--task', legacy, ...ledgerArgs(h), '--json']);
+  assert.equal(legacyAccept.status, 0, legacyAccept.stderr);
+  const l = legacyAccept.json<{ ok: boolean; accepted: boolean; launched: boolean; state: string }>();
+  assert.equal(l.ok, true);
+  assert.equal(l.accepted, true);
+  assert.equal(l.launched, false);
+  assert.equal(l.state, 'queued');
+});
+
+test('PF-CONTRACT-01-FIX C3: verification consumes the committed bytes before any state directory and fails as ManagedJobInputError/exit 2', (t) => {
+  const h = makeHarness(t);
+  const sealed = writeSealedPackage(h, 'B3-SEAL-BYTES');
+  const taskPath = join(h.repo, sealed.rel);
+  const committed = readFileSync(taskPath);
+  // Semantically identical JSON with one extra trailing newline: only the original
+  // worktree bytes can differ from the committed HEAD blob.
+  writeFileSync(taskPath, Buffer.concat([committed, Buffer.from('\n')]));
+  assert.equal(ledgerDigest(h.ledger), '<absent>');
+
+  const { cmd, sentinel } = sentinelExecutor(h, 'seal-bytes');
+  const managed = flow(h, ['run', '--managed', '--task', sealed.rel, '--cmd', cmd, ...ledgerArgs(h), '--json']);
+  assert.equal(managed.status, 2, managed.stderr);
+  const body = managed.json<{ ok: boolean; error: { code: string; message: string } }>();
+  assert.equal(body.ok, false);
+  assert.equal(body.error.code, 'input', 'seal rejection must be a ManagedJobInputError, not an internal error');
+  assert.match(body.error.message, /worktree bytes differ/);
+  assert.equal(existsSync(sentinel), false);
+  assert.equal(ledgerDigest(h.ledger), '<absent>', 'no ledger root may be created before verification');
+  assert.equal(existsSync(join(h.ledger, 'runs')), false);
+
+  const out = join(h.root, 'prompt.md');
+  const dispatch = flow(h, ['dispatch', '--task', sealed.rel, `--out=${out}`]);
+  assert.equal(dispatch.status, 2, dispatch.stderr);
+  assert.match(dispatch.stderr, /worktree bytes differ/);
+  assert.equal(existsSync(out), false);
+
+  // Restored committed bytes prove the same package is otherwise acceptable.
+  writeFileSync(taskPath, committed);
+  const restored = flow(h, ['run', '--managed', '--task', sealed.rel, ...ledgerArgs(h), '--json']);
+  assert.equal(restored.status, 0, restored.stderr);
+  assert.equal(restored.json<{ accepted: boolean }>().accepted, true);
 });
 
 // ---------------------------------------------------------------------------

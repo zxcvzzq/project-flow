@@ -61,6 +61,7 @@ import type { DeliveryFailure } from '../core/delivery.ts';
 import { inspectWorktree } from './job-supervisor.ts';
 import { checkReturn, CheckReturnInputError } from './check-return.ts';
 import { parseTaskPackageJson, TaskPackageError } from '../core/task-package.ts';
+import { ContractSealError, verifyContractSeal } from '../core/contract-seal.ts';
 import { loadFlowConfig, ConfigError } from '../core/config.ts';
 import { resolveFlowHome } from '../core/home.ts';
 import { DshNotifyTransport, resolveNomination } from '../core/job-dsh-transport.ts';
@@ -538,20 +539,44 @@ export function acceptManagedRun(input: AcceptInput): AcceptResult {
   if (!gate.accepting) {
     throw new ManagedJobRuntimeError('intake_closed', `Managed intake is closed${gate.reason !== null && gate.reason !== '' ? ` (${gate.reason})` : ''}; new submissions are refused until flow job resume.`);
   }
-  let pkgText: string;
+  let pkgBytes: Buffer;
   try {
-    pkgText = readFileSync(taskPath, 'utf8');
+    pkgBytes = readFileSync(taskPath);
   } catch {
     throw new ManagedJobInputError(`Cannot read task package: ${taskPath}`, 'Pass --task=<file> with a readable task package JSON.');
   }
   let parsedTask: ReturnType<typeof parseTaskPackageJson>;
   try {
-    parsedTask = parseTaskPackageJson(pkgText);
+    parsedTask = parseTaskPackageJson(pkgBytes.toString('utf8'));
   } catch (error) {
     if (error instanceof TaskPackageError) {
       throw new ManagedJobInputError(`Invalid task package: ${error.message}`, 'Fix the task package; managed acceptance uses the same parse as brief/check-return.', taskPath);
     }
     throw error;
+  }
+  // PF-CONTRACT-01-FIX C1/C3: the managed path is a second entry point to the same
+  // run command, so it must pass the same dispatch seal preflight as dispatch/run.
+  // Verify the one snapshot of original file bytes right after parsing and before
+  // ANY side effect (mkdirSync(stateDir), plan freeze, journal commit, launch).
+  if (parsedTask.task.dispatchContract !== undefined) {
+    try {
+      verifyContractSeal({
+        cwd: dir,
+        taskPath,
+        taskBytes: pkgBytes,
+        task: { ...parsedTask.task, dispatchContract: parsedTask.task.dispatchContract },
+        raw: parsedTask.raw,
+      });
+    } catch (error) {
+      if (error instanceof ContractSealError) {
+        throw new ManagedJobInputError(
+          error.message,
+          'Use the committed task package bytes with the matching approved external seal; for contract changes, raise plan_version and obtain a fresh approval and seal before retrying. No managed run was accepted and nothing was written.',
+          error.path,
+        );
+      }
+      throw error;
+    }
   }
   const task = parsedTask.task;
   if (!taskIdValid(task.id)) {
