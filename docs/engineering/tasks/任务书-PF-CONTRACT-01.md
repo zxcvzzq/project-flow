@@ -2,7 +2,7 @@
 title: Task book · PF-CONTRACT-01
 doc_type: task
 status: READY
-owner: builder-grok-build-fast
+owner: builder-codex-sol
 reviewer: lead
 verified_against: 5ca7420
 risk: L3
@@ -203,8 +203,8 @@ Confirm each line is untouched; stop and report on any hit:
 - Source: package
 - Confidence: medium
 - Basis: 共享入口 + 新校验模块 + 临时 git 仓库测试矩阵；无新依赖、无 CLI 改动。
-- Primary: grok-build-fast
-- Fallback identities: dsh-deepseek, codex-sol
+- Primary: codex-sol
+- Fallback identities: codebuddy-hy4, dsh-deepseek
 - Agent / model / effort: unknown / unknown / null
 - Calls / tokens: unknown / unknown
 - requireCommit: true
