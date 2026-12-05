@@ -2,9 +2,9 @@
 title: Task book · PF-CONTRACT-01
 doc_type: task
 status: READY
-owner: unassigned
+owner: builder-mimo-pro
 reviewer: lead
-verified_against: TODO
+verified_against: 5119fed
 risk: L3
 ---
 
@@ -16,7 +16,7 @@ risk: L3
 - Reviewer: lead
 - Review level: L3
 - Repository: /Applications/My_everything/dsh/project-flow
-- HEAD: TODO
+- HEAD: 5119fed
 - Read-only: no
 - Allowed paths: src/core/task-package.ts, src/core/contract-seal.ts, src/commands/dispatch.ts, src/commands/run.ts, tests/contract-seal.test.ts, tests/dispatch.test.ts, tests/run.test.ts, tests/task-package-core.test.ts, tests/task-package.test.ts, tests/fixtures/contract-seal/**, docs/DESIGN.md, docs/engineering/tasks/交付-PF-CONTRACT-01.md, docs/engineering/evidence/PF-CONTRACT-01/**, docs/engineering/experience/**
 - Forbidden paths: .env, .env.*, .local/**, docs/kit/**, models.json, models.example.json, gate.json, package.json, src/cli.ts, src/core/brief.ts, src/core/receipt.ts, src/commands/check-return.ts, src/commands/gate.ts, src/core/gate.ts, docs/engineering/plans/57-PF合同冻结与门禁证据链.md, docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md, docs/engineering/tasks/PF-CONTRACT-01.task.json, docs/engineering/tasks/任务书-PF-CONTRACT-01.md, docs/engineering/ledger/**, docs/engineering/evidence/agent-runs.jsonl, docs/engineering/evidence/quota.jsonl
@@ -187,14 +187,14 @@ Confirm each line is untouched; stop and report on any hit:
 
 - Table columns: Criterion | Verdict | Evidence
 - Fixed sections: 一句话结果, 验收对照表（C1-C6，逐条给证据）, 改动文件, 执行过的验证（命令、退出码、关键输出）, 未验证项, 自决事项, 需人工确认, 经验交付检查, 发现与反例, 需要主会话决定的问题
-- Word limit: TODO
+- Word limit: 2500
 
 ## Verification plan
 
-- Static checks: run the existing repository commands (TODO)
-- Unit/integration: give a command and exit code per criterion (TODO)
-- Negative cases: invalid input must exit 2 without a stack trace (TODO)
-- Unverified: list uncovered environments and scenarios (TODO)
+- Static checks: `npm run check` (typecheck + full test), `npm run docs:check`, `git diff --check`; every command with exit code.
+- Unit/integration: `node --test tests/contract-seal.test.ts tests/dispatch.test.ts tests/run.test.ts tests/task-package-core.test.ts tests/task-package.test.ts`, plus the full suite through `npm run check`.
+- Negative cases: invalid `dispatch_contract` and each tampered seal fixture must exit 2, name the failing field/asset, and leave `--out`, executor and ledgers untouched. Assert the error type and target path, not just a nonzero exit.
+- Unverified: real third-party executor behavior is out of scope; this package uses the existing executor seam and sentinel tests. State any environment not actually exercised in the receipt.
 
 ## 派单预算
 
