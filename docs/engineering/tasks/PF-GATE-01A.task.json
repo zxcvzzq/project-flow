@@ -1,0 +1,180 @@
+{
+  "id": "PF-GATE-01A",
+  "title": "Assert the approved environment before any gate step",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-CONTRACT-01"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "7464b610b00a7570b8e30cccce28a99e89ae371a"
+  },
+  "objective": "Add an optional environment identity block to gate.json. When present, `flow gate` must run configured read-only checks in a sanitized environment before any project step, re-check before each later step by default, and stop with exit 1 and skipped steps if the observed project, port, volume, database identity or approved variable set diverges. A config with no environment block must keep byte-for-byte legacy behavior. The gate must never start, repair or reconfigure the target.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-GATE-01A-SCHEMA.md",
+      "section": "frozen config, execution and report semantics"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+      "section": "PF-GATE-01A acceptance and boundaries"
+    },
+    {
+      "path": "src/core/gate.ts",
+      "section": "GateReport, parseGateConfig, render helpers"
+    },
+    {
+      "path": "src/commands/gate.ts",
+      "section": "runGate, executeGate, report writing"
+    },
+    {
+      "path": "tests/gate.test.ts",
+      "section": "J-series gate behavior and fixtures"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/environment.ts",
+    "src/core/gate.ts",
+    "src/commands/gate.ts",
+    "tests/gate-environment.test.ts",
+    "tests/gate.test.ts",
+    "tests/fixtures/gate-environment/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-GATE-01A.md",
+    "docs/engineering/evidence/PF-GATE-01A/**",
+    "docs/engineering/experience/GEN-PF-GATE-01A.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/cli.ts",
+    "src/commands/run.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/managed-job.ts",
+    "src/core/contract-seal.ts",
+    "src/core/task-package.ts",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/plans/PF-GATE-01A-SCHEMA.md",
+    "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+    "docs/engineering/tasks/PF-GATE-01A.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01A.md",
+    "docs/engineering/tasks/PF-CONTRACT-01*",
+    "docs/engineering/evidence/PF-CONTRACT-01*",
+    "docs/engineering/evidence/PF-GATE-01A-AUD/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "A gate.json without `environment` keeps legacy behavior exactly: steps inherit the process environment, no check runs, the report has no `environment` field, and existing gate tests keep their outputs and exit codes.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "`environment` is validated strictly: unknown fields, duplicate or empty check ids, empty checks, non-string vars, invalid timeouts, and a missing PATH source all fail with exit 2 before any check or step runs.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "When `environment` is present, all checks run before the first step in the sanitized environment, expected-text matching is enforced, and a passing run records `environment.id`, `environment.status=passed`, each check result, and executes the steps in order.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "A wrong project, port, volume or database identity makes the pre-step check fail: the gate exits 1, every step is skipped, no step sentinel is created, and no target is started or repaired.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "With `recheckBeforeEachStep` true, the checks run again before each later step. A target swap after the first step makes the second pre-step check fail; the first step's sentinel exists, the second and later sentinels do not, and the report distinguishes `pre` from `before:<stepId>`.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A/C5.md"
+    },
+    {
+      "id": "C6",
+      "statement": "The project `.env` and host variables outside `inheritEnv` do not enter checks or steps; `vars` values do. A step that prints `DATABASE_URL` sees only the approved value or no value.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A/C6.md"
+    },
+    {
+      "id": "C7",
+      "statement": "`npm run typecheck`, `npm test`, `npm run docs:check`, `npm run build` and `git diff --check` pass. Only allowed paths change; the receipt records the exact base, commands, exit codes, and every unverified branch.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A/C7.md"
+    }
+  ],
+  "non_goals": [
+    "No formal run credential, approver binding or protected archive (PF-GATE-01B).",
+    "No criterion-to-check mapping or role provenance (PF-CHECK-01).",
+    "No new CLI flag, no change to gate.json in this repository.",
+    "No Docker, PostgreSQL or cloud target is started by the tests."
+  ],
+  "red_lines": [
+    "Do not run a step when a pre-step environment check failed.",
+    "Do not auto-start, restart, migrate or repair the target to make checks pass.",
+    "Do not read project .env or pass unlisted host variables into checks or steps.",
+    "Do not change legacy gate behavior when environment is absent.",
+    "Do not claim a real Compose/DB target was verified when only fixtures ran."
+  ],
+  "self_check": [
+    "Record the exact base commit and every command exit code.",
+    "Show the legacy path and the environment path in separate tests.",
+    "Show a sentinel proving zero step execution on environment failure.",
+    "State every unverified branch and residual limitation."
+  ],
+  "estimate": {
+    "minutes": 180,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "One optional config block, a sanitized execution path, report fields, and a fixture matrix for wrong target and drift.",
+    "primary": "dsh-deepseek",
+    "fallback": [
+      "codebuddy-hy4",
+      "codex-sol"
+    ]
+  },
+  "experience": {
+    "note": "PF-CONTRACT-01-AUD taught that a guard must sit on every entry path and prove zero side effects, not just return an error. This package applies the same rule to the gate's step loop.",
+    "candidates": [
+      {
+        "id": "GEN-PF-CONTRACT-01-AUD",
+        "hit": "docs/engineering/experience/GEN-PF-CONTRACT-01-AUD.md",
+        "rule": "把同一个校验接到所有启动/写账入口，而不是只覆盖具名前台函数。",
+        "why": "Environment checks must run before every step path, including later steps, not only once at startup.",
+        "evidence": "docs/engineering/evidence/PF-CONTRACT-01-FIX/C4.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "note": "Adds an optional gate environment contract and its tests; the PF repository's own gate.json is unchanged."
+  }
+}
