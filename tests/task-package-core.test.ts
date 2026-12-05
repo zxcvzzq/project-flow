@@ -189,3 +189,50 @@ test('DOC-IMPACT parsing is deterministic: same input twice is byte-identical', 
   const text = docImpactTask({ update: ['docs/DESIGN.md'], note: 'sync' });
   assert.deepEqual(parseTaskPackageCommon(text), parseTaskPackageCommon(text));
 });
+
+const DISPATCH_CONTRACT = {
+  schema_version: 1,
+  plan_version: 2,
+  approval_ref: 'OWNER-2',
+  seal_path: '/outside/seal.json',
+  seal_sha256: 'a'.repeat(64),
+  protected_paths: ['./probes/**'],
+  probe_ids: ['PROBE-1'],
+};
+
+function dispatchContractTask(contract: unknown): string {
+  return JSON.stringify({ id: 'T-SEAL', criteria: [{ id: 'C1' }], dispatch_contract: contract });
+}
+
+test('dispatch_contract is optional and parses supported protected path declarations', () => {
+  assert.equal(Object.hasOwn(parseTaskPackage(taskText('legacy')), 'dispatchContract'), false);
+  assert.deepEqual(parseTaskPackage(dispatchContractTask(DISPATCH_CONTRACT)).dispatchContract, {
+    schemaVersion: 1,
+    planVersion: 2,
+    approvalRef: 'OWNER-2',
+    sealPath: '/outside/seal.json',
+    sealSha256: 'a'.repeat(64),
+    protectedPaths: ['probes/**'],
+    probeIds: ['PROBE-1'],
+  });
+  const noProbes = { ...DISPATCH_CONTRACT, protected_paths: [], probe_ids: [] };
+  assert.deepEqual(parseTaskPackage(dispatchContractTask(noProbes)).dispatchContract?.probeIds, []);
+});
+
+test('dispatch_contract rejects malformed fields and names each field', () => {
+  expectError(dispatchContractTask(null), /dispatch_contract must be an object/);
+  const cases: Array<[string, unknown[]]> = [
+    ['schema_version', [undefined, '1', 2]],
+    ['plan_version', [undefined, '2', 0, 1.5]],
+    ['approval_ref', [undefined, 2, ' ']],
+    ['seal_path', [undefined, false, ' ', 'seal\0.json']],
+    ['seal_sha256', [undefined, 'a', 'A'.repeat(64), 'a'.repeat(64) + '\n']],
+    ['protected_paths', [undefined, 'probe/**', [null], ['/probe'], ['../probe'], ['probe/*.ts'], ['C:probe'], ['probe\0.txt']]],
+    ['probe_ids', [undefined, 'PROBE-1', [1], [' '], ['PROBE-1', 'PROBE-1']]],
+  ];
+  for (const [field, invalidValues] of cases) {
+    for (const value of invalidValues) {
+      expectError(dispatchContractTask({ ...DISPATCH_CONTRACT, [field]: value }), new RegExp(`dispatch_contract\\.${field}`));
+    }
+  }
+});

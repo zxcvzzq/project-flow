@@ -116,6 +116,27 @@ function agentRunLines(dir: string): Array<Record<string, unknown>> {
   return readJsonl(runnerLedgerPaths(dir).agentRuns);
 }
 
+test('run rejects a malformed dispatch_contract before starting the executor or writing ledgers', () => {
+  const dir = tempDir();
+  const sentinel = join(dir, 'executor-started');
+  const taskPath = writeTask(dir, {
+    id: 'RUN-SEAL-INVALID', role: 'builder', objective: 'Reject an invalid contract',
+    criteria: [{ id: 'C1' }], allowed_paths: ['src/**'], dispatch_contract: [],
+  });
+  const modelsPath = writeModels(dir, { beads: [{
+    script: `require('node:fs').writeFileSync(${JSON.stringify(sentinel)}, 'started');`,
+  }] });
+  const result = cli(['run', `--task=${taskPath}`, `--models=${modelsPath}`, '--profile=probe'], dir);
+
+  assert.match(result.stderr, /dispatch_contract.*object/);
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.equal(existsSync(sentinel), false);
+  const ledger = runnerLedgerPaths(dir);
+  assert.equal(existsSync(ledger.agentRuns), false);
+  assert.equal(existsSync(ledger.quota), false);
+});
+
 function run(options: Partial<Parameters<typeof runTask>[0]> & { dir: string; modelsPath: string }): RunResult {
   return runTask({
     taskPath: TASK,

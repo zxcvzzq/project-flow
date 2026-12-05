@@ -185,3 +185,15 @@ test('CLI: --force without --out exits 2 and writes no file', () => {
   assert.equal(result.status, 2);
   assert.match(result.stderr, /--force requires --out/);
 });
+
+test('dispatch rejects a malformed dispatch_contract before writing a prompt', () => {
+  const dir = tempDir();
+  const taskPath = writeTask(dir, { ...TASK, dispatch_contract: [] });
+  const outPath = join(dir, 'prompt.md');
+  const result = run(['dispatch', `--task=${taskPath}`, `--out=${outPath}`], dir);
+
+  assert.match(result.stderr, /dispatch_contract.*object/);
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.equal(existsSync(outPath), false);
+});

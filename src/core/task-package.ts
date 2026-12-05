@@ -9,7 +9,7 @@
  * `brief` rendering and DOC-01 in `check-return` read the same `TaskPackageCommon.docImpact`.
  */
 
-import { normalizePath } from './glob.ts';
+import { isSupportedPathDeclaration, normalizePath } from './glob.ts';
 
 export interface TaskPackageCriterion {
   id: string;
@@ -48,6 +48,16 @@ export interface TaskPackageDelivery {
   base: string;
 }
 
+export interface TaskPackageDispatchContract {
+  schemaVersion: 1;
+  planVersion: number;
+  approvalRef: string;
+  sealPath: string;
+  sealSha256: string;
+  protectedPaths: string[];
+  probeIds: string[];
+}
+
 export interface TaskPackageCommon {
   id: string;
   title?: string;
@@ -61,6 +71,7 @@ export interface TaskPackageCommon {
   estimate?: TaskPackageEstimate;
   /** Undefined for legacy packages; a present contract is preserved even when both flags are false. */
   delivery?: TaskPackageDelivery;
+  dispatchContract?: TaskPackageDispatchContract;
 }
 
 export interface TaskPackageParseResult {
@@ -297,6 +308,37 @@ export function parseTaskPackageDelivery(raw: JsonObject): TaskPackageDelivery |
   return { requireCommit, checkReturn, base };
 }
 
+function parseDispatchContract(input: unknown): TaskPackageDispatchContract {
+  const value = requireObject(input, 'dispatch_contract');
+  if (value.schema_version !== 1) {
+    throw new TaskPackageError('Task package field dispatch_contract.schema_version must be 1.');
+  }
+  const planVersion = positiveInteger(value.plan_version, 'dispatch_contract.plan_version');
+  const approvalRef = requireNonEmptyString(value.approval_ref, 'dispatch_contract.approval_ref');
+  const sealPath = requireNonEmptyString(value.seal_path, 'dispatch_contract.seal_path');
+  if (sealPath.includes('\0')) {
+    throw new TaskPackageError('Task package field dispatch_contract.seal_path must not contain NUL.');
+  }
+  const sealSha256 = value.seal_sha256;
+  if (typeof sealSha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(sealSha256) || sealSha256.length !== 64) {
+    throw new TaskPackageError('Task package field dispatch_contract.seal_sha256 must be 64 lowercase hexadecimal characters.');
+  }
+  const paths = requireStringArray(value.protected_paths, 'dispatch_contract.protected_paths');
+  const protectedPaths = paths.map((path, index) => {
+    const field = `dispatch_contract.protected_paths[${index}]`;
+    const declaration = requireRepoRelativePath(path, field);
+    if (!isSupportedPathDeclaration(declaration) || declaration.includes('\0') || /^[A-Za-z]:/u.test(declaration)) {
+      throw new TaskPackageError(`Task package field ${field} has an unsupported path declaration: ${path}.`);
+    }
+    return declaration;
+  });
+  const probeIds = requireStringArray(value.probe_ids, 'dispatch_contract.probe_ids');
+  if (new Set(probeIds).size !== probeIds.length) {
+    throw new TaskPackageError('Task package field dispatch_contract.probe_ids must contain unique IDs.');
+  }
+  return { schemaVersion: 1, planVersion, approvalRef, sealPath, sealSha256, protectedPaths, probeIds };
+}
+
 function migrationWarning(legacyField: string, flatField: string): string {
   return `Warning: task package uses legacy nested field ${legacyField}; normalized to top-level ${flatField}. Migrate the task package to the flat top-level model (see flow help for fields).`;
 }
@@ -422,6 +464,7 @@ export function parseTaskPackageJson(text: string): TaskPackageParseResult {
   if (reviewLevel !== undefined) task.reviewLevel = reviewLevel;
 
   if (has(raw, 'doc_impact')) task.docImpact = parseDocImpact(raw.doc_impact);
+  if (has(raw, 'dispatch_contract')) task.dispatchContract = parseDispatchContract(raw.dispatch_contract);
 
   return { task, warnings, raw };
 }

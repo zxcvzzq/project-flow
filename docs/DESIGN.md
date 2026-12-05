@@ -503,6 +503,18 @@ Each `check-return` rule is written as `(context) => Finding[]`, does not read f
 - Criterion: same input same output; no current time written; `--out` atomic/conflict protection matches `brief`; a bad task package, a missing procedure or an unwritable output → exit 2 and name it.
 - Not done: does not search experience automatically, decide who a task goes to, verify that `--executor` really works, split tasks, or start a scheduler.
 
+#### Dispatch contract seals
+
+`dispatch_contract` is optional. The shared task package parser checks its schema version, plan version, approval reference, seal path and digest, protected path declarations, and unique probe IDs. Malformed declarations exit 2 before `dispatch` can write a prompt or `run` can start an executor or write a ledger row. Packages that omit the field follow the existing dispatch flow.
+
+Sealed `dispatch` and synchronous `run` share the same preflight. The task package must be a regular file whose worktree bytes match its blob at the selected repository's HEAD. A relative `seal_path` resolves from that repository root. The seal must be an external regular file, with no file symlink, and its original bytes must match `seal_sha256` before the tool parses its UTF-8 JSON.
+
+The seal ties its task ID, plan version and approval reference to the package. SHA-256 covers the parsed criteria in canonical JSON and the task package in canonical JSON with only `dispatch_contract.seal_sha256` removed. Canonical JSON sorts object keys recursively and preserves array order. To prepare a seal, start with a placeholder pointer, calculate the task-package projection, and include the resulting digest in the seal. Hash the finished seal bytes and fill in the pointer before committing the package. The projection stays stable when the pointer changes.
+
+The asset list must include the task package, `gate.json` and `package.json`. The approver lists all referenced verification files. Each listed asset and probe is checked against the same HEAD, with raw blob bytes used for every file except the task-package projection. Probe IDs must match the package, and each probe needs a handoff reference, distinct author and custodian fields, and a protected path outside the package's write set. These fields record the handoff. Approval identity, asset-list completeness and historical version ordering depend on the approval process.
+
+Any mismatch names the field or file and exits 2 before prompt output, executor launch or ledger writes. For a change to approved content, raise the plan version, obtain a new approval and keep the old seal and results for traceability. See [the frozen v1.1 rules](engineering/plans/PF-CONTRACT-01-SCHEMA.md).
+
 ### 5.17 `run` (new: dispatch by role and call the executor)
 
 - Input: `--task` (required), optional `--profile`, `--models` (default `./models.json`), `--dir` (executor working directory and ledger root, default current directory), `--role-card`, `--dry-run`, `--json`.

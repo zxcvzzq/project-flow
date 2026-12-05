@@ -433,6 +433,7 @@ export function runTask(options: RunOptions): RunResult {
       ...(options.roleCardPath !== undefined ? { roleCardPath: options.roleCardPath } : {}),
       force: false,
       cwd: options.cwd,
+      executionDir: dir,
     });
     prompt = dispatch.prompt;
     taskId = dispatch.taskId;
@@ -442,16 +443,18 @@ export function runTask(options: RunOptions): RunResult {
     const taskAbsolute = isAbsolute(options.taskPath)
       ? options.taskPath
       : resolve(options.cwd, options.taskPath);
-    const taskText = readFileSync(taskAbsolute, 'utf8');
-    const parsed = parseTaskPackageJson(taskText);
-    estimate = parsed.task.estimate ?? {
+    const task = dispatch.verifiedTask ?? parseTaskPackageJson(readFileSync(taskAbsolute, 'utf8')).task;
+    if (dispatch.verifiedTask === undefined && task.dispatchContract !== undefined) {
+      throw new RunInputError('Task package changed during dispatch.', 'Retry with the committed task package.', options.taskPath);
+    }
+    estimate = task.estimate ?? {
       minutes: 30, extensionMinutes: 15, confidence: 'medium', basis: 'default estimate',
       source: 'default', fallback: [], calls: null, tokens: null,
     };
-    delivery = parsed.task.delivery ?? { requireCommit: false, checkReturn: false, base: 'HEAD' };
-    deliveryContractPresent = parsed.task.delivery !== undefined;
-    parsedTaskAllowed = parsed.task.allowedPaths ?? [];
-    parsedTaskForbidden = parsed.task.forbiddenPaths ?? [];
+    delivery = task.delivery ?? { requireCommit: false, checkReturn: false, base: 'HEAD' };
+    deliveryContractPresent = task.delivery !== undefined;
+    parsedTaskAllowed = task.allowedPaths ?? [];
+    parsedTaskForbidden = task.forbiddenPaths ?? [];
   } catch (error) {
     if (error instanceof DispatchInputError) {
       throw new RunInputError(error.message, error.hint, error.path);

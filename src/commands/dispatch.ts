@@ -10,12 +10,17 @@
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BriefInputError, generateBrief } from './brief.ts';
-import { BriefPackageError, parseBriefTaskPackage } from '../core/brief.ts';
-import type { BriefTaskPackage } from '../core/brief.ts';
+import { BriefPackageError, MAX_EXPERIENCE_CANDIDATES, parseBriefTaskPackage, renderBrief } from '../core/brief.ts';
+import type { BriefRoleCard, BriefTaskPackage } from '../core/brief.ts';
+import { loadFlowConfig } from '../core/config.ts';
+import { ContractSealError, verifyContractSeal } from '../core/contract-seal.ts';
+import { hasExperienceRecord } from '../core/experience.ts';
 import { findUnsupportedPathDeclarations, unsupportedPathDeclarationsMessage } from '../core/glob.ts';
+import { parseTaskPackageJson, TaskPackageError } from '../core/task-package.ts';
+import type { TaskPackageCommon, TaskPackageParseResult } from '../core/task-package.ts';
 
 export class DispatchInputError extends Error {
   readonly hint: string;
@@ -42,6 +47,8 @@ export interface DispatchOptions {
   executor?: string;
   /** Root for resolving relative paths; the CLI passes the current directory. */
   cwd: string;
+  /** For run, validate against the repository where the executor will start. */
+  executionDir?: string;
 }
 
 export interface DispatchResult {
@@ -57,6 +64,8 @@ export interface DispatchResult {
   executor: string;
   /** Present only after a successful `--out` write; absolute path. */
   outPath?: string;
+  /** run consumes the same approved package snapshot used to render a sealed prompt. */
+  verifiedTask?: TaskPackageCommon;
 }
 
 /** Role playbooks ship with the repository (package.json files includes skills). */
@@ -306,27 +315,47 @@ function renderPrompt(
  */
 export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
   const executor = executorLabel(options.executor);
+  const taskAbsolute = resolveFrom(options.cwd, options.taskPath);
+  let snapshot: { bytes: Buffer; text: string; parsed: TaskPackageParseResult } | undefined;
+  try {
+    if (statSync(taskAbsolute).isFile()) {
+      const bytes = readFileSync(taskAbsolute);
+      const text = bytes.toString('utf8');
+      const parsed = parseTaskPackageJson(text);
+      if (parsed.task.dispatchContract !== undefined) snapshot = { bytes, text, parsed };
+    }
+  } catch {
+    // generateBrief below retains the legacy task input diagnostics.
+  }
 
   let brief;
-  try {
-    brief = generateBrief({
-      taskPath: options.taskPath,
-      ...(options.roleCardPath !== undefined ? { roleCardPath: options.roleCardPath } : {}),
-      force: false,
-      cwd: options.cwd,
-    });
-  } catch (error) {
-    if (error instanceof BriefInputError) {
-      throw new DispatchInputError(error.message, error.hint, error.path);
+  if (snapshot === undefined) {
+    try {
+      brief = generateBrief({
+        taskPath: options.taskPath,
+        ...(options.roleCardPath !== undefined ? { roleCardPath: options.roleCardPath } : {}),
+        force: false,
+        cwd: options.cwd,
+      });
+    } catch (error) {
+      if (error instanceof BriefInputError) {
+        throw new DispatchInputError(error.message, error.hint, error.path);
+      }
+      throw error;
     }
-    throw error;
   }
 
   let task: BriefTaskPackage;
   try {
-    task = parseBriefTaskPackage(readTaskText(options.cwd, options.taskPath)).task;
+    const taskText = snapshot?.text ?? readTaskText(options.cwd, options.taskPath);
+    // If the file changed into a sealed package during the legacy brief read, never
+    // emit that brief as an approved dispatch. Retry from a fresh snapshot.
+    if (snapshot === undefined && parseTaskPackageJson(taskText).task.dispatchContract !== undefined) {
+      throw new DispatchInputError('Task package changed during dispatch.', 'Retry with the committed task package.', options.taskPath);
+    }
+    task = parseBriefTaskPackage(taskText).task;
   } catch (error) {
-    if (error instanceof BriefPackageError) {
+    if (error instanceof BriefPackageError || error instanceof TaskPackageError) {
       throw new DispatchInputError(
         `Invalid task package: ${error.message}`,
         'Fix the --task file to the flat top-level task package model: id, role, objective and criteria are required.',
@@ -352,10 +381,35 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
     );
   }
 
-  const skill = readRoleSkill(task.role);
-  const prompt = renderPrompt(task, brief.markdown, skill, executor, options.taskPath);
+  const verifiedTask = snapshot?.parsed.task;
+  if (snapshot !== undefined && verifiedTask?.dispatchContract !== undefined) {
+    try {
+      verifyContractSeal({
+        cwd: options.executionDir ?? options.cwd,
+        taskPath: taskAbsolute,
+        taskBytes: snapshot.bytes,
+        task: { ...verifiedTask, dispatchContract: verifiedTask.dispatchContract },
+        raw: snapshot.parsed.raw,
+      });
+    } catch (error) {
+      if (error instanceof ContractSealError) {
+        throw new DispatchInputError(
+          error.message,
+          'Use the committed task package and its matching approved external seal. For contract changes, raise plan_version and obtain a fresh approval and seal before retrying.',
+          error.path,
+        );
+      }
+      throw error;
+    }
+  }
 
-  const warnings = [...brief.warnings];
+  // For a sealed task render the checked snapshot, without asking brief to reread
+  // the package path. Keep the legacy brief path and its diagnostics intact.
+  const preparedBrief = brief ?? renderSealedBrief(task, options, snapshot?.parsed.warnings ?? []);
+  const skill = readRoleSkill(task.role);
+  const prompt = renderPrompt(task, preparedBrief.markdown, skill, executor, options.taskPath);
+
+  const warnings = [...preparedBrief.warnings];
   if (task.access?.readOnly !== true && (task.access?.allowedPaths?.length ?? 0) === 0) {
     warnings.push('Warning: the task package has no allowed_paths; the dispatch prompt says "not declared", so the executor may change files outside the intended scope.');
   }
@@ -369,9 +423,36 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
     receiptPath: receiptPathFor(task.id, task.role),
     executor,
     ...(reviewer !== undefined ? { reviewer } : {}),
+    ...(verifiedTask !== undefined ? { verifiedTask } : {}),
   };
   if (options.outPath !== undefined) {
     result.outPath = writeOutput(options.cwd, options.outPath, prompt, options.force);
   }
   return result;
+}
+
+function renderSealedBrief(task: BriefTaskPackage, options: DispatchOptions, taskWarnings: string[]) {
+  const warnings = [...taskWarnings];
+  let card: BriefRoleCard | undefined;
+  try {
+    const path = options.roleCardPath ?? join(
+      resolveFrom(options.cwd, loadFlowConfig(options.cwd).kit.path),
+      '08-角色卡',
+      `${task.role}.md`,
+    );
+    const absolute = resolveFrom(options.cwd, path);
+    if (!statSync(absolute).isFile()) throw new Error('Role card must be a regular file.');
+    card = { path, content: readFileSync(absolute, 'utf8') };
+  } catch (error) {
+    if (options.roleCardPath !== undefined) {
+      throw new DispatchInputError('Cannot read role card.', 'Point --role-card at a readable regular file.', options.roleCardPath);
+    }
+    warnings.push(`Warning: no role card (${error instanceof Error ? error.message : String(error)}); the task book was generated without one.`);
+  }
+
+  const count = task.experience?.candidates?.length ?? 0;
+  if (count > MAX_EXPERIENCE_CANDIDATES) warnings.push(`Warning: ${count} experience candidates; truncated to top-${MAX_EXPERIENCE_CANDIDATES}.`);
+  if (!hasExperienceRecord(task.experience)) warnings.push('Warning: task package has no experience record.');
+  if (task.docImpact === undefined) warnings.push('Warning: task package has no doc_impact.');
+  return { markdown: renderBrief(task, card), warnings };
 }
