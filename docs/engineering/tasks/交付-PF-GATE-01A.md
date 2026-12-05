@@ -4,7 +4,7 @@ doc_type: delivery_receipt
 status: READY_FOR_REVIEW
 owner: external-executor (builder)
 last_verified: 2026-12-06
-verified_against: cb4178381369cc891157100ff966855e19351eb0
+verified_against: 2044ebb2dbe32ea795687593fa8401b21822dd5a
 ---
 
 # 交付记录 · PF-GATE-01A Assert the approved environment before any gate step
