@@ -575,7 +575,7 @@
       "prefer": [
         "agy-hydrogen-high-ro"
       ],
-      "note": "Antigravity 只读位只能读文档，不能运行测试；不进入默认审计池。"
+      "note": "Reserved first-choice Antigravity document/evidence auditor. Currently blocked: agy basic prompt times out and returns an undefined-text error; promote to auditor only after that is fixed and a real evidence-producing audit succeeds."
     },
     "auditor-strong": {
       "prefer": [
