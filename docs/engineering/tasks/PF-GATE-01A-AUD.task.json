@@ -1,0 +1,145 @@
+{
+  "id": "PF-GATE-01A-AUD",
+  "title": "Independent audit of PF-GATE-01A environment assertion",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-GATE-01A"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "a796d9c77a66c242dc057453e20b9141b6f9d596"
+  },
+  "objective": "Independently audit PF-GATE-01A. Reconstruct the base behavior without environment, then run the new strict-validation, pre-check, recheck, wrong-target and environment-isolation probes against the delivery. Confirm failures happen before any protected step, with zero side effects, and that check-return and the full gate pass. Do not modify product code, tests, task packages or the builder receipt.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-GATE-01A-SCHEMA.md",
+      "section": "frozen environment schema and failure semantics"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-GATE-01A.md",
+      "section": "criteria matrix and evidence"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "gate environment section"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-GATE-01A-AUD/**",
+    "docs/engineering/tasks/交付-PF-GATE-01A-AUD.md",
+    "docs/engineering/experience/GEN-PF-GATE-01A-AUD.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/**",
+    "tests/**",
+    "package.json",
+    "package-lock.json",
+    "gate.json",
+    "docs/engineering/plans/PF-GATE-01A-SCHEMA.md",
+    "docs/engineering/tasks/PF-GATE-01A.task.json",
+    "docs/engineering/tasks/交付-PF-GATE-01A.md",
+    "docs/engineering/evidence/PF-GATE-01A/**",
+    "agent-runs.jsonl",
+    "quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Base behavior is preserved when gate.json has no environment block: parsing returns only steps, the report has no environment key, steps inherit the process environment, and legacy tests pass unchanged.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Strict validation rejects malformed or unknown environment config with exit 2 before any check, step or report write; independently reproduce at least unknown field, duplicate check id, empty checks, invalid timeout and missing PATH source.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "With environment present, checks run before steps in the sanitized environment; the report records every check's id/phase/status/exitCode/durationMs and tails; expected/forbidden text failures exit 1 and skip the protected steps.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Wrong project, port, volume, database name and same-name DB on a different port are rejected before any step; step sentinels remain absent, observed targets stay byte-identical, and code contains no auto-start or auto-repair branch.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A-AUD/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "With recheckBeforeEachStep true, drift after step one stops later steps with phase before:<stepId>; with false the check runs once and both steps execute. The wrong-project swap is detected.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A-AUD/C5.md"
+    },
+    {
+      "id": "C6",
+      "statement": "Project .env and unlisted host variables never reach checks or steps; only inheritEnv-listed and vars-provided values are visible; absent approved DATABASE_URL yields an empty value, not the host value.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A-AUD/C6.md"
+    },
+    {
+      "id": "C7",
+      "statement": "Full gate passes on the delivery: typecheck, tests, docs:check, build, diff check; scope is within allowed paths; check-return against base cb41783 reports errors=0; receipt provenance points at the delivery commit.",
+      "evidence": "docs/engineering/evidence/PF-GATE-01A-AUD/C7.md"
+    }
+  ],
+  "non_goals": [
+    "No formal release gate or real cloud target.",
+    "No environment module implementation changes.",
+    "No PF-GATE-01B credential work."
+  ],
+  "red_lines": [
+    "Do not run gate steps against host Docker/DB/production targets.",
+    "Do not modify source, tests, config or the builder receipt.",
+    "Do not accept builder evidence without rerunning the probes."
+  ],
+  "self_check": [
+    "Record exact commits, commands and exit codes.",
+    "Keep every probe in a temp dir with sentinels.",
+    "Classify residual risks explicitly."
+  ],
+  "estimate": {
+    "minutes": 75,
+    "extensionMinutes": 45,
+    "confidence": "medium",
+    "basis": "Re-run 7 criteria, several negative fixtures, full suite.",
+    "primary": "dsh-audit",
+    "fallback": [
+      "grok-47-ro"
+    ]
+  },
+  "experience": {
+    "note": "Environment assertions need wrong-target and zero-side-effect probes, not only schema validation.",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "note": "Adds only audit evidence and receipt."
+  }
+}
