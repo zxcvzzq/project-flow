@@ -523,11 +523,11 @@
       "strategy": "weighted",
       "prefer": [
         "mimo-flash",
+        "agy-hydrogen-high",
+        "agy-hydrogen-medium",
         "codebuddy-hy4",
         "grok-build-fast",
         "grok-420-build",
-        "agy-hydrogen-high",
-        "agy-hydrogen-medium",
         "dsh-deepseek",
         "codex-sol",
         "cc-qwen38-flash"
@@ -566,15 +566,11 @@
       "note": "冒烟专用：最便宜的模型验证派单/台账链路。"
     },
     "builder-agy": {
-      "adaptive": true,
-      "strategy": "weighted",
       "prefer": [
-        "agy-hydrogen-low",
-        "agy-hydrogen-medium",
         "agy-hydrogen-high",
-        "agy-hydrogen-xhigh"
+        "agy-hydrogen-medium"
       ],
-      "note": "Antigravity 分级 builder 试验池；2026-12-03 登录恢复，尚未跑真实任务，未进默认 builder 池。"
+      "note": "Owner-directed Antigravity Hydrogen builder profile. Hydrogen has not yet completed a real builder task; use on a bounded task first and keep a fallback."
     },
     "auditor-agy": {
       "prefer": [
@@ -593,11 +589,12 @@
     "builder-strong": {
       "prefer": [
         "codex-sol",
+        "agy-hydrogen-high",
+        "agy-hydrogen-medium",
         "dsh-deepseek",
         "mimo-flash",
         "grok-build-fast",
         "grok-420-build",
-        "agy-hydrogen-high",
         "cc-qwen38-flash",
         "codebuddy-hy4"
       ],
