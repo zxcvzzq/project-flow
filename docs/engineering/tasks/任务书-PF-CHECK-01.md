@@ -2,7 +2,7 @@
 title: 任务书 · PF-CHECK-01 条款、反例与独立来源核验
 doc_type: task
 status: PREPARED
-owner: builder-dsh-deepseek
+owner: builder-agy-hydrogen-high
 last_verified: 2026-12-06
 verified_against: d13e5e4b830f7f90397d881ffe626c2d326de941
 ---
@@ -18,8 +18,8 @@ verified_against: d13e5e4b830f7f90397d881ffe626c2d326de941
 | 任务包 | `docs/engineering/tasks/PF-CHECK-01.task.json` |
 | 仓库与起草基线 | `/Applications/My_everything/dsh/project-flow`，`d13e5e4b830f7f90397d881ffe626c2d326de941`，起草时工作树干净 |
 | 决策与签发 | 负责人已冻结方案 A。Astra 起草，lead 复核、提交 setup 并签发。Astra 不参加本包后续审计 |
-| 实现席 | `builder-dsh-deepseek`，角色 `builder`，`read_only=false`，风险和复核均为 L3 |
-| 调度 | 首选 `dsh-deepseek`，配额耗尽依次退至 `codex-sol`、`codebuddy-hy4`。认证错误及其他失败按现有 runner 语义停止，保留实际尝试 |
+| 实现席 | `builder-agy-hydrogen-high`，角色 `builder`，`read_only=false`，风险和复核均为 L3 |
+| 调度 | 首选 `agy-hydrogen-high`，失败依次退至 `codebuddy-hy4`、`codex-sol`、`dsh-deepseek`。认证错误及其他失败按现有 runner 语义停止，保留实际尝试 |
 | 独立评阅 | `dsh-audit` 在隔离副本执行取证，`grok-47-ro` 做只读文档复核。合同 reviewer 为 `lead`，负责逐项核对上述原件并签认。保留原件作者、执行会话及 lead 自己的确认身份 |
 | 时间 | 主预算 360 分钟，延长额度 120 分钟。240 分钟时若仅完成 C1–C3，交阶段回执，由 lead 另开 `PF-CHECK-01B` 承接 C4–C5。记录 C6 已跑和未跑项，全包保持未完成 |
 | 终端交件 | `requireCommit=true`，`checkReturn=false`，`delivery.base=HEAD`。前者要求交付提交；后两项让 runner 在开工时固定基线，并允许先交待审回执。最终 `check-return` 由 lead 强制执行 |
@@ -206,7 +206,7 @@ PF-EFF-07 使用原 `tests/fixtures/pf-eff-calibration/cases/`、`manifest.json`
 
 ## 回执与证据要求
 
-- 回执固定为 `docs/engineering/tasks/交付-PF-CHECK-01.md`，采用六字段前言 `title/doc_type/status/owner/last_verified/verified_against`，`doc_type=delivery_receipt`，owner 为 `builder-dsh-deepseek`，`verified_against` 绑定 D。使用包内 `output_schema.sections` 的中文二级标题，限 40,000 中文字符。
+- 回执固定为 `docs/engineering/tasks/交付-PF-CHECK-01.md`，采用六字段前言 `title/doc_type/status/owner/last_verified/verified_against`，`doc_type=delivery_receipt`，owner 为 `builder-agy-hydrogen-high`，`verified_against` 绑定 D。使用包内 `output_schema.sections` 的中文二级标题，限 40,000 中文字符。
 - `## 逐条判据结论` 同时列 C1–C6 与九个 checkId。`## 变更文件` 用反引号逐一列路径，`facts.changedCount` 按既有规则排除回执本身。`## 验证证据` 写真实先红后绿的命令、退出码和关键输出，失败与待核都保留。
 - `## 交付事实` 仅使用既有 `base/head/changedCount/commands/evidence`。在 D 提交 `docs/engineering/evidence/PF-CHECK-01/observations.json`、`matrix.md`、`quality.md` 和它们实际依赖的仓内证据。`facts.evidence` 至少包含三个条款证据文件，以及每个结果实际引用的路径和完整 blob。用 `git rev-parse "$PF_DELIVERY_SHA:$path"` 核实每一项；证据文件内无需嵌入包含自身的提交 SHA。
 - `## 检查结果` 单独使用一个闭合 JSON 块。`## 未验证` 逐个列待审项、缺少的来源和可复核条件。`## 自决记录` 每行写决定、理由、影响。`## 需要人工复核` 写实际争议或“无”。`## 需要决定` 无事写“无”；有事按 `needs/blocking/question/options/recommendation/consequence` 六字段逐行填写。

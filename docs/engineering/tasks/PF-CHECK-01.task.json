@@ -3,7 +3,7 @@
   "title": "按获准条款核验逐项结果、反例证据与独立评阅来源",
   "plan_version": 1,
   "role": "builder",
-  "owner": "builder-dsh-deepseek",
+  "owner": "builder-agy-hydrogen-high",
   "reviewer": "lead",
   "risk": "L3",
   "review_level": "L3",
@@ -161,7 +161,7 @@
           "stimulus": "把同一合法包首项的 evidenceMode 改为 auto，分别送入 dispatch --out 和带本地哨兵执行器的 run。",
           "rejectIf": "任一入口未报目标字段及退出 2，或出现提示词、输出文件、执行器哨兵、台账增量。"
         },
-        "owner": "builder-dsh-deepseek",
+        "owner": "builder-agy-hydrogen-high",
         "reviewer": "lead"
       },
       {
@@ -175,7 +175,7 @@
           "stimulus": "在旧包对照报告中加入空 checkCoverage 对象。",
           "rejectIf": "逐字比较接受新增字段，或比较过程过滤掉字段差异。"
         },
-        "owner": "builder-dsh-deepseek",
+        "owner": "builder-agy-hydrogen-high",
         "reviewer": "lead"
       },
       {
@@ -189,7 +189,7 @@
           "stimulus": "保留正文、行数和所有 checkId，只把一个结果的 criterionId 改成另一个有效条款。",
           "rejectIf": "没有以 CR-14、退出 1 点名错挂项，或该项仍计作完成。"
         },
-        "owner": "builder-dsh-deepseek",
+        "owner": "builder-agy-hydrogen-high",
         "reviewer": "lead"
       },
       {
@@ -203,7 +203,7 @@
           "stimulus": "保留套件成功及 CONTROL，把关键自动项的合同反例观察换成另一 caseId，再按实际文件重新绑定 blob。",
           "rejectIf": "CR-15 未拒绝，或输出把替换后的观察算给原检查。"
         },
-        "owner": "builder-dsh-deepseek",
+        "owner": "builder-agy-hydrogen-high",
         "reviewer": "lead"
       },
       {
@@ -217,7 +217,7 @@
           "stimulus": "文档、blob 和段落均正确，独审记录观察到合同反证并给出 reject，回执行仍写 pass。",
           "rejectIf": "没有以 CR-16、退出 1 拒绝该行，或把 builder 自述当独立确认。"
         },
-        "owner": "builder-dsh-deepseek",
+        "owner": "builder-agy-hydrogen-high",
         "reviewer": "lead"
       },
       {
@@ -231,7 +231,7 @@
           "stimulus": "首次 builder 失败后另席成功，换任务 ID 的 reviewer 间接继承首次 builder 的实现上下文。",
           "rejectIf": "未以 CR-17、conflict、退出 1 保留首次失败尝试和继承链。"
         },
-        "owner": "builder-dsh-deepseek",
+        "owner": "builder-agy-hydrogen-high",
         "reviewer": "lead"
       },
       {
@@ -245,7 +245,7 @@
           "stimulus": "抽取 B07 的记录，只保留外层测试成功，删除内层具名输入、拒绝码和 CR-15 定位。",
           "rejectIf": "矩阵仍将 B07 标为已验证，或以历史校准得分替代本包观察。"
         },
-        "owner": "builder-dsh-deepseek",
+        "owner": "builder-agy-hydrogen-high",
         "reviewer": "lead"
       },
       {
@@ -259,7 +259,7 @@
           "stimulus": "提交齐全的开发证据和 pending_review 阶段回执，保留未验证项，尚无独审原件即运行正式 check-return。",
           "rejectIf": "退出 0、缺项降为 warning，或生成成功的终态覆盖。"
         },
-        "owner": "builder-dsh-deepseek",
+        "owner": "builder-agy-hydrogen-high",
         "reviewer": "lead"
       },
       {
@@ -273,7 +273,7 @@
           "stimulus": "对照实际 diff 与回执清单，检查是否有漏列路径、越界路径或以目标值代替实测的计数。",
           "rejectIf": "存在上述任一反证，或任一必跑命令没有成功完成。"
         },
-        "owner": "builder-dsh-deepseek",
+        "owner": "builder-agy-hydrogen-high",
         "reviewer": "lead"
       }
     ]
@@ -306,10 +306,11 @@
     "extensionMinutes": 120,
     "confidence": "medium",
     "basis": "共享解析、两个提交版本之间的证据核对、跨任务来源对账、冻结矩阵和两阶段 CLI 演练。240 分钟检查阶段交件条件。",
-    "primary": "dsh-deepseek",
+    "primary": "agy-hydrogen-high",
     "fallback": [
+      "codebuddy-hy4",
       "codex-sol",
-      "codebuddy-hy4"
+      "dsh-deepseek"
     ]
   },
   "experience": {
