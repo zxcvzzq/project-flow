@@ -404,15 +404,17 @@ Each `check-return` rule is written as `(context) => Finding[]`, does not read f
 - Self-decisions and review items: scan `交付-*.md` `## 自决记录` / `## 需要人工复核`, expanding only delivery records with at least one `present` section (a present section lists items, an explicit "无"/"无新增" prints "none", an empty section prints "(empty)", a missing section prints "not provided"); old records with both sections missing/empty are not expanded, and the section ends with "N older delivery record(s) omitted: neither section provided". Markdown only; the `--json` fact object gains no fields.
 - Non-git/git read failure → exit 2; a bad gate report only records unreadable/invalid and does not block.
 
-### 5.9 `gate` (v0.1 implemented)
+### 5.9 `gate` (v0.1 implemented; optional environment contract)
 
 - Input: `--config` (default `<dir>/gate.json`), `--dir`, `--report` (default `docs/engineering/evidence/gate-latest.json`), `--dry-run`, `--json`.
-- Config: `steps[]`, each step requires `id/name/command`, `timeoutMs` optional (default 120s).
+- Config: `steps[]`, each step requires `id/name/command`, `timeoutMs` optional (default 120s). An optional top-level `environment` block asserts an approved target before any step; without it the legacy path runs unchanged.
+- Environment config: `environment` requires `id` and a non-empty `checks[]` (each `id`/`command`, optional `expectContains`/`expectNotContains` string arrays and `timeoutMs` default 15000); optional `inheritEnv` (default allowlist) and `vars` (string values overriding inherited ones), `recheckBeforeEachStep` default true. Unknown fields, duplicate/empty check ids, empty checks, non-string vars, invalid timeouts and a config that cannot supply `PATH` are config errors (exit 2) before any check or step.
+- Environment execution: checks and steps share one sanitized environment (`inheritEnv` names present on the host + `vars`); the project `.env` and unlisted host variables never reach either. All checks run before the first step (`phase: "pre"`); with recheck enabled they run again before every later step (`phase: "before:<stepId>"`). A failing check (non-zero exit, timeout, start failure or expectation mismatch) marks its guarded steps `skipped` and the gate exits 1; the gate never starts, repairs or reconfigures the target.
 - Execution: `spawnSync` in order (shell, cwd = project root), capturing the tail of stdout/stderr; stop on the first failure, later steps `skipped`.
-- Report: `{head, worktreeHash, worktreeDirty, configHash, standardVersion, kitVersion, ranAt, ok, steps:[{id,name,command,status,exitCode,durationMs,stdoutTail,stderrTail}]}`; `head`/`worktreeHash` are null outside git; `worktreeHash` excludes the report file itself.
-- Preview (`--dry-run`): read-only config, outputting `{dryRun:true, configPath, reportPath, steps:[{id,name,command,timeoutMs}]}`; **runs no command, writes no report, appends no run-log entry**; an invalid config still exits 2 (it shares the parsing path with normal execution and is not relaxed for preview); human output marks "preview only" at both the start and the end. Without the flag, behavior is completely unchanged.
-- Exit codes: 0 all pass / 1 a failure / 2 config or read/write error.
-- Safety: commands come from local config and are treated as trusted; no network, no retry, no auto-fix.
+- Report: `{head, worktreeHash, worktreeDirty, configHash, standardVersion, kitVersion, ranAt, ok, steps:[{id,name,command,status,exitCode,durationMs,stdoutTail,stderrTail}], environment?:{id,status,recheckBeforeEachStep,checks:[{id,phase,status,exitCode,durationMs,stdoutTail,stderrTail}]}}`; `head`/`worktreeHash` are null outside git; `worktreeHash` excludes the report file itself; `environment` is absent when the config has no block, and its `status` reflects check attempts only (a failing step still leaves it `passed`).
+- Preview (`--dry-run`): read-only config, outputting `{dryRun:true, configPath, reportPath, steps:[{id,name,command,timeoutMs}], environment?:{id,recheckBeforeEachStep,checks:[{id,command,timeoutMs}]}}`; **runs no command/check, writes no report, appends no run-log entry**; an invalid config still exits 2 (it shares the parsing path with normal execution and is not relaxed for preview); human output marks "preview only" at both the start and the end. Without the flag, behavior is completely unchanged.
+- Exit codes: 0 all pass / 1 a step or environment check failed / 2 config or read/write error.
+- Safety: commands come from local config and are treated as trusted; no network, no retry, no auto-fix, no target start/repair.
 
 ### 5.10 `evidence` (v0.1 implemented)
 

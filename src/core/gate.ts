@@ -10,6 +10,15 @@
 
 import { createHash } from 'node:crypto';
 import { join, relative, sep } from 'node:path';
+import {
+  GateEnvironmentConfigError,
+  parseGateEnvironment,
+} from './environment.ts';
+import type {
+  GateEnvironmentConfig,
+  GateEnvironmentDryRun,
+  GateEnvironmentReport,
+} from './environment.ts';
 
 /** Default gate report location (relative to the project root); handoff reads it too. */
 export const DEFAULT_GATE_REPORT_RELATIVE = join(
@@ -34,6 +43,8 @@ export interface GateConfigStep {
 
 export interface GateConfig {
   steps: GateConfigStep[];
+  /** Optional approved-environment contract; absent means legacy behavior. */
+  environment?: GateEnvironmentConfig;
 }
 
 /** A `--dry-run` preview step: same shape as a config step, without execution results. */
@@ -51,6 +62,8 @@ export interface GateDryRunPlan {
   /** Where the report would be written on a normal run; dry-run writes nothing. */
   reportPath: string;
   steps: GateDryRunStep[];
+  /** Preview of the optional environment block; absent when the config has none. */
+  environment?: GateEnvironmentDryRun;
 }
 
 export type GateStepStatus = 'passed' | 'failed' | 'skipped';
@@ -86,6 +99,8 @@ export interface GateReport {
   ranAt: string;
   ok: boolean;
   steps: GateStepReport[];
+  /** Present only when gate.json declares an environment block. */
+  environment?: GateEnvironmentReport;
 }
 
 /** Full sha256 hex (lowercase); an empty string is hashed as usual. */
@@ -279,7 +294,19 @@ export function parseGateConfig(text: string): GateConfig {
     steps.push({ id, name, command, timeoutMs });
   }
 
-  return { steps };
+  let environment: GateEnvironmentConfig | undefined;
+  if (Object.hasOwn(record, 'environment')) {
+    try {
+      environment = parseGateEnvironment(record.environment);
+    } catch (error) {
+      if (error instanceof GateEnvironmentConfigError) {
+        return fail(error.message, error.hint);
+      }
+      throw error;
+    }
+  }
+
+  return environment === undefined ? { steps } : { steps, environment };
 }
 
 /** Keep only the tail of the text; return it unchanged when its length is within the limit. */
@@ -295,10 +322,20 @@ export function isGateOk(steps: readonly GateStepReport[]): boolean {
 
 /** Human-readable: one line per step plus a summary; skipped steps have no exit code and show `-`. */
 export function renderGateHuman(report: GateReport): string[] {
-  const lines = report.steps.map((step) => {
+  const lines: string[] = [];
+  if (report.environment !== undefined) {
+    lines.push(
+      `Environment ${report.environment.id}: ${report.environment.status} (${report.environment.checks.length} check attempt(s), recheckBeforeEachStep=${report.environment.recheckBeforeEachStep})`,
+    );
+    for (const check of report.environment.checks) {
+      const exit = check.exitCode === null ? '-' : String(check.exitCode);
+      lines.push(`  [${check.status}] ${check.phase} ${check.id} (exit=${exit})`);
+    }
+  }
+  for (const step of report.steps) {
     const exit = step.exitCode === null ? '-' : String(step.exitCode);
-    return `[${step.status}] ${step.id} ${step.name} (exit=${exit})`;
-  });
+    lines.push(`[${step.status}] ${step.id} ${step.name} (exit=${exit})`);
+  }
 
   let passed = 0;
   let failed = 0;
@@ -335,8 +372,17 @@ export function renderGateDryRunHuman(plan: GateDryRunPlan): string[] {
     'dry-run: preview only; no step runs, gate-latest.json is not written, and runs.jsonl is not appended.',
     `config: ${plan.configPath}`,
     `report (not written): ${plan.reportPath}`,
-    `Steps that would run (${plan.steps.length}):`,
   ];
+  if (plan.environment !== undefined) {
+    lines.push(
+      `Environment checks that would run (${plan.environment.checks.length}) for ${plan.environment.id} (recheckBeforeEachStep=${plan.environment.recheckBeforeEachStep}):`,
+    );
+    for (const check of plan.environment.checks) {
+      lines.push(`  [dry-run] ${check.id} (timeout=${check.timeoutMs}ms)`);
+      lines.push(`    command: ${check.command}`);
+    }
+  }
+  lines.push(`Steps that would run (${plan.steps.length}):`);
   for (const step of plan.steps) {
     lines.push(`  [dry-run] ${step.id} ${step.name} (timeout=${step.timeoutMs}ms)`);
     lines.push(`    command: ${step.command}`);

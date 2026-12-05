@@ -130,6 +130,11 @@ function gate(args: string[], cwd = ROOT): RunResult {
   return run(['gate', ...args], cwd);
 }
 
+function runWithEnv(args: string[], env: NodeJS.ProcessEnv, cwd = ROOT): RunResult {
+  const result = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', cwd, env });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
 function tempDir(prefix = 'flow-gate-'): string {
   return mkdtempSync(join(tmpdir(), prefix));
 }
@@ -207,6 +212,36 @@ test('J5 gate all pass: two steps in order, exit 0, default report shape', () =>
   }
   assert.equal(report.steps[0]?.name, 'first step');
   assert.equal(report.steps[0]?.command, `node -e "require('node:fs').appendFileSync('trace.txt', '1')"`);
+});
+
+test('PF-GATE-01A C1 legacy: no environment block inherits the host env and omits the report field', () => {
+  const dir = tempDir();
+  writeConfig(dir, {
+    steps: [
+      {
+        id: 'host-env',
+        name: 'read host env',
+        command: `node -e "process.stdout.write('MARK=' + (process.env.PF_GATE_LEGACY_MARKER ?? 'unset'))"`,
+      },
+    ],
+  });
+
+  const result = runWithEnv(['gate', '--dir', dir, '--json'], {
+    ...process.env,
+    PF_GATE_LEGACY_MARKER: 'kept',
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, '');
+  const report = JSON.parse(result.stdout) as ReportJson & { environment?: unknown };
+  assert.equal(report.steps[0]?.status, 'passed');
+  assert.equal(report.steps[0]?.stdoutTail, 'MARK=kept', 'legacy steps inherit the process env');
+  assert.equal(
+    Object.hasOwn(report, 'environment'),
+    false,
+    'a config without environment must not add the report field',
+  );
+  const written = readFileSync(join(dir, DEFAULT_REPORT), 'utf8');
+  assert.equal(written.includes('"environment"'), false);
 });
 
 test('J6 gate stops on failure: exit 1, later steps skipped, report keeps exitCode and output tails', () => {

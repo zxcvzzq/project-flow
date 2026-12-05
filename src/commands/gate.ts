@@ -31,6 +31,14 @@ import {
   toPosixRelative,
   worktreeSnapshot,
 } from '../core/gate.ts';
+import {
+  GateEnvironmentConfigError,
+  buildGateEnvironment,
+  checkEnvironmentExpectations,
+  describeEnvironmentExpectationFailure,
+  environmentDryRun,
+  isEnvironmentPassed,
+} from '../core/environment.ts';
 import { STANDARD_RELATIVE_PATH } from '../core/standard.ts';
 import { RUN_LOG_RELATIVE, createRunId, detectActor } from '../core/run-log.ts';
 import { appendRunRecord, RunLogInputError } from './run-log.ts';
@@ -43,6 +51,13 @@ import type {
   GateStepReport,
   GateStepStatus,
 } from '../core/gate.ts';
+import type {
+  GateEnvironmentCheckConfig,
+  GateEnvironmentCheckReport,
+  GateEnvironmentConfig,
+  GateEnvironmentReport,
+  GateEnvironmentStatus,
+} from '../core/environment.ts';
 
 export class GateInputError extends Error {
   readonly hint: string;
@@ -230,7 +245,11 @@ function skippedStep(step: GateConfigStep): GateStepReport {
   };
 }
 
-function executeStep(step: GateConfigStep, dir: string): GateStepReport {
+function executeStep(
+  step: GateConfigStep,
+  dir: string,
+  env?: Record<string, string>,
+): GateStepReport {
   const startedAt = Date.now();
   const result = spawnSync(step.command, {
     cwd: dir,
@@ -238,6 +257,7 @@ function executeStep(step: GateConfigStep, dir: string): GateStepReport {
     encoding: 'utf8',
     timeout: step.timeoutMs,
     maxBuffer: 10 * 1024 * 1024,
+    ...(env !== undefined ? { env } : {}),
   });
   const durationMs = Math.max(0, Date.now() - startedAt);
   const stdout = typeof result.stdout === 'string' ? result.stdout : '';
@@ -266,7 +286,82 @@ function executeStep(step: GateConfigStep, dir: string): GateStepReport {
   };
 }
 
-function executeGate(config: GateConfig, dir: string): Pick<GateReport, 'ok' | 'steps'> {
+/** Execute one read-only environment check in the sanitized environment. */
+function executeEnvironmentCheck(
+  check: GateEnvironmentCheckConfig,
+  phase: string,
+  dir: string,
+  env: Record<string, string>,
+): GateEnvironmentCheckReport {
+  const startedAt = Date.now();
+  const result = spawnSync(check.command, {
+    cwd: dir,
+    shell: true,
+    encoding: 'utf8',
+    timeout: check.timeoutMs,
+    maxBuffer: 10 * 1024 * 1024,
+    env,
+  });
+  const durationMs = Math.max(0, Date.now() - startedAt);
+  const stdout = typeof result.stdout === 'string' ? result.stdout : '';
+  let stderr = typeof result.stderr === 'string' ? result.stderr : '';
+
+  let status: GateEnvironmentStatus =
+    result.status === 0 && result.error === undefined ? 'passed' : 'failed';
+  if (result.error !== undefined) {
+    const code = (result.error as NodeJS.ErrnoException).code;
+    const reason =
+      code === 'ETIMEDOUT'
+        ? `Command timed out (> ${check.timeoutMs}ms); it was terminated.`
+        : `Command failed to run: ${result.error.message}`;
+    stderr = stderr === '' ? `[flow gate] ${reason}` : `${stderr}\n[flow gate] ${reason}`;
+  } else {
+    const failures = checkEnvironmentExpectations(check, stdout);
+    if (failures.length > 0) {
+      status = 'failed';
+      for (const failure of failures) {
+        const line = describeEnvironmentExpectationFailure(check.id, failure);
+        stderr = stderr === '' ? line : `${stderr}\n${line}`;
+      }
+    }
+  }
+  if (result.status !== 0) status = 'failed';
+
+  return {
+    id: check.id,
+    phase,
+    status,
+    exitCode: typeof result.status === 'number' ? result.status : null,
+    durationMs,
+    stdoutTail: tailText(stdout),
+    stderrTail: tailText(stderr),
+  };
+}
+
+/** Run the checks in declaration order and stop at the first failure (that phase only). */
+function executeEnvironmentChecks(
+  config: GateEnvironmentConfig,
+  phase: string,
+  dir: string,
+  env: Record<string, string>,
+): GateEnvironmentCheckReport[] {
+  const checks: GateEnvironmentCheckReport[] = [];
+  for (const check of config.checks) {
+    const executed = executeEnvironmentCheck(check, phase, dir, env);
+    checks.push(executed);
+    if (executed.status === 'failed') break;
+  }
+  return checks;
+}
+
+interface GateExecution {
+  ok: boolean;
+  steps: GateStepReport[];
+  environment?: GateEnvironmentReport;
+}
+
+/** Legacy path: no environment block, no checks, steps inherit the process environment. */
+function executeGate(config: GateConfig, dir: string): GateExecution {
   const steps: GateStepReport[] = [];
   let stopped = false;
   for (const step of config.steps) {
@@ -279,6 +374,59 @@ function executeGate(config: GateConfig, dir: string): Pick<GateReport, 'ok' | '
     if (executed.status === 'failed') stopped = true;
   }
   return { ok: isGateOk(steps), steps };
+}
+
+/**
+ * Environment path: all checks run before the first step, and (by default) again
+ * before each later step. A failed phase skips every step it guards; no target
+ * is started, repaired or reconfigured.
+ */
+function executeGateWithEnvironment(
+  config: GateConfig,
+  dir: string,
+  env: Record<string, string>,
+): GateExecution {
+  const environment = config.environment as GateEnvironmentConfig;
+  const checks: GateEnvironmentCheckReport[] = [];
+  const steps: GateStepReport[] = [];
+
+  const runPhase = (phase: string): boolean => {
+    const batch = executeEnvironmentChecks(environment, phase, dir, env);
+    checks.push(...batch);
+    return batch.every((check) => check.status === 'passed');
+  };
+
+  const skipFrom = (index: number): void => {
+    for (let next = index; next < config.steps.length; next += 1) {
+      steps.push(skippedStep(config.steps[next] as GateConfigStep));
+    }
+  };
+
+  if (!runPhase('pre')) {
+    skipFrom(0);
+  } else {
+    for (let index = 0; index < config.steps.length; index += 1) {
+      const step = config.steps[index] as GateConfigStep;
+      if (index > 0 && environment.recheckBeforeEachStep && !runPhase(`before:${step.id}`)) {
+        skipFrom(index);
+        break;
+      }
+      const executed = executeStep(step, dir, env);
+      steps.push(executed);
+      if (executed.status === 'failed') {
+        skipFrom(index + 1);
+        break;
+      }
+    }
+  }
+
+  const environmentReport: GateEnvironmentReport = {
+    id: environment.id,
+    status: isEnvironmentPassed(checks) ? 'passed' : 'failed',
+    recheckBeforeEachStep: environment.recheckBeforeEachStep,
+    checks,
+  };
+  return { ok: isGateOk(steps), steps, environment: environmentReport };
 }
 
 function writeReport(reportPath: string, report: GateReport): void {
@@ -377,6 +525,9 @@ export function runGateDryRun(options: GateOptions): GateDryRunPlan {
     configPath,
     reportPath,
     steps: config.steps.map((step) => ({ ...step })),
+    ...(config.environment !== undefined
+      ? { environment: environmentDryRun(config.environment) }
+      : {}),
   };
 }
 
@@ -389,13 +540,30 @@ export function runGate(options: GateOptions): GateRunResult {
   const { dir, configPath, reportPath } = resolveGateTargets(options);
   const { config, text: configText } = loadConfig(configPath);
 
+  // Build the sanitized environment before any check or step runs; a host with
+  // no usable PATH is a config error (exit 2), not a failed check.
+  let sanitizedEnv: Record<string, string> | undefined;
+  if (config.environment !== undefined) {
+    try {
+      sanitizedEnv = buildGateEnvironment(config.environment, process.env);
+    } catch (error) {
+      if (error instanceof GateEnvironmentConfigError) {
+        throw new GateInputError(error.message, error.hint, configPath);
+      }
+      throw error;
+    }
+  }
+
   // Capture binding info before running: the report is written afterwards, so it records the code/config state at run time.
   const startedMs = Date.now();
   const ranAt = new Date(startedMs).toISOString();
   const runId = process.env.FLOW_RUN_ID ?? createRunId();
   const binding = readGitBinding(dir, reportPath);
   const versions = readVersions(dir);
-  const executed = executeGate(config, dir);
+  const executed =
+    sanitizedEnv === undefined
+      ? executeGate(config, dir)
+      : executeGateWithEnvironment(config, dir, sanitizedEnv);
 
   const report: GateReport = {
     runId,
@@ -408,6 +576,7 @@ export function runGate(options: GateOptions): GateRunResult {
     ranAt,
     ok: executed.ok,
     steps: executed.steps,
+    ...(executed.environment !== undefined ? { environment: executed.environment } : {}),
   };
   writeReport(reportPath, report);
 
