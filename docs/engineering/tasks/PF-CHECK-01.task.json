@@ -3,7 +3,7 @@
   "title": "按获准条款核验逐项结果、反例证据与独立评阅来源",
   "plan_version": 1,
   "role": "builder",
-  "owner": "builder-agy-hydrogen",
+  "owner": "builder-dsh",
   "reviewer": "lead",
   "risk": "L3",
   "review_level": "L3",
@@ -16,7 +16,7 @@
     "path": "/Applications/My_everything/dsh/project-flow",
     "head": "d13e5e4b830f7f90397d881ffe626c2d326de941"
   },
-  "objective": "落实冻结方案 A。以获准 setup 的任务包定义检查分母，以 facts.head 定位被验交付，以已提交回执、Git blob、逐项观察及独立来源裁定覆盖。旧包保持原行为。builder 交实现及 pending_review 阶段回执，独立评阅后仅改回执，由 lead 运行最终 check-return。派单时一并读取已签任务书，其内容包含本批次的命令、矩阵和交件顺序。",
+  "objective": "落实冻结方案 A。以获准 setup 的任务包定义检查分母，以 facts.head 定位被验交付，以已提交回执、Git blob、逐项观察及独立来源裁定覆盖。旧包保持原行为。builder 交实现及 pending_review 阶段回执，独立评阅后仅改回执，由 lead 运行最终 check-return。派单时一并读取已签任务书，其内容包含本批次的命令、矩阵和交件顺序。续跑说明（2026-12-06）：前两次派单未交付；工作区已有部分实现（src/core/check-contract.ts、src/core/check-provenance.ts、src/core/receipt.ts、src/commands/check-return.ts、src/core/brief.ts、src/core/task-package.ts 及 tests/check-contract.test.ts、tests/check-provenance.test.ts、tests/receipt.test.ts）。请在现有改动上继续完成，勿重写判据；重新运行完整检查，提交实现，并写交付回执与经验文件。",
   "required_reading": [
     {
       "path": "docs/engineering/plans/PF-CHECK-01-SCHEMA.md",
@@ -161,7 +161,7 @@
           "stimulus": "把同一合法包首项的 evidenceMode 改为 auto，分别送入 dispatch --out 和带本地哨兵执行器的 run。",
           "rejectIf": "任一入口未报目标字段及退出 2，或出现提示词、输出文件、执行器哨兵、台账增量。"
         },
-        "owner": "builder-agy-hydrogen",
+        "owner": "builder-dsh",
         "reviewer": "lead"
       },
       {
@@ -175,7 +175,7 @@
           "stimulus": "在旧包对照报告中加入空 checkCoverage 对象。",
           "rejectIf": "逐字比较接受新增字段，或比较过程过滤掉字段差异。"
         },
-        "owner": "builder-agy-hydrogen",
+        "owner": "builder-dsh",
         "reviewer": "lead"
       },
       {
@@ -189,7 +189,7 @@
           "stimulus": "保留正文、行数和所有 checkId，只把一个结果的 criterionId 改成另一个有效条款。",
           "rejectIf": "没有以 CR-14、退出 1 点名错挂项，或该项仍计作完成。"
         },
-        "owner": "builder-agy-hydrogen",
+        "owner": "builder-dsh",
         "reviewer": "lead"
       },
       {
@@ -203,7 +203,7 @@
           "stimulus": "保留套件成功及 CONTROL，把关键自动项的合同反例观察换成另一 caseId，再按实际文件重新绑定 blob。",
           "rejectIf": "CR-15 未拒绝，或输出把替换后的观察算给原检查。"
         },
-        "owner": "builder-agy-hydrogen",
+        "owner": "builder-dsh",
         "reviewer": "lead"
       },
       {
@@ -217,7 +217,7 @@
           "stimulus": "文档、blob 和段落均正确，独审记录观察到合同反证并给出 reject，回执行仍写 pass。",
           "rejectIf": "没有以 CR-16、退出 1 拒绝该行，或把 builder 自述当独立确认。"
         },
-        "owner": "builder-agy-hydrogen",
+        "owner": "builder-dsh",
         "reviewer": "lead"
       },
       {
@@ -231,7 +231,7 @@
           "stimulus": "首次 builder 失败后另席成功，换任务 ID 的 reviewer 间接继承首次 builder 的实现上下文。",
           "rejectIf": "未以 CR-17、conflict、退出 1 保留首次失败尝试和继承链。"
         },
-        "owner": "builder-agy-hydrogen",
+        "owner": "builder-dsh",
         "reviewer": "lead"
       },
       {
@@ -245,7 +245,7 @@
           "stimulus": "抽取 B07 的记录，只保留外层测试成功，删除内层具名输入、拒绝码和 CR-15 定位。",
           "rejectIf": "矩阵仍将 B07 标为已验证，或以历史校准得分替代本包观察。"
         },
-        "owner": "builder-agy-hydrogen",
+        "owner": "builder-dsh",
         "reviewer": "lead"
       },
       {
@@ -259,7 +259,7 @@
           "stimulus": "提交齐全的开发证据和 pending_review 阶段回执，保留未验证项，尚无独审原件即运行正式 check-return。",
           "rejectIf": "退出 0、缺项降为 warning，或生成成功的终态覆盖。"
         },
-        "owner": "builder-agy-hydrogen",
+        "owner": "builder-dsh",
         "reviewer": "lead"
       },
       {
@@ -273,7 +273,7 @@
           "stimulus": "对照实际 diff 与回执清单，检查是否有漏列路径、越界路径或以目标值代替实测的计数。",
           "rejectIf": "存在上述任一反证，或任一必跑命令没有成功完成。"
         },
-        "owner": "builder-agy-hydrogen",
+        "owner": "builder-dsh",
         "reviewer": "lead"
       }
     ]
@@ -306,11 +306,10 @@
     "extensionMinutes": 120,
     "confidence": "medium",
     "basis": "共享解析、两个提交版本之间的证据核对、跨任务来源对账、冻结矩阵和两阶段 CLI 演练。240 分钟检查阶段交件条件。",
-    "primary": "agy-hydrogen-high",
+    "primary": "dsh-deepseek",
     "fallback": [
-      "codebuddy-hy4",
       "codex-sol",
-      "dsh-deepseek"
+      "codebuddy-hy4"
     ]
   },
   "experience": {

@@ -18,8 +18,8 @@ verified_against: d13e5e4b830f7f90397d881ffe626c2d326de941
 | 任务包 | `docs/engineering/tasks/PF-CHECK-01.task.json` |
 | 仓库与起草基线 | `/Applications/My_everything/dsh/project-flow`，`d13e5e4b830f7f90397d881ffe626c2d326de941`，起草时工作树干净 |
 | 决策与签发 | 负责人已冻结方案 A。Astra 起草，lead 复核、提交 setup 并签发。Astra 不参加本包后续审计 |
-| 实现席 | `builder-agy-hydrogen`，角色 `builder`，`read_only=false`，风险和复核均为 L3 |
-| 调度 | 首选 `agy-hydrogen-high`，失败依次退至 `codebuddy-hy4`、`codex-sol`、`dsh-deepseek`。2026-12-06 首次按 agy 派出时 runner 用非登录 shell，agy 报未登录；lead 复测确认登录 shell 下 agy 可用，已加 `scripts/executors/agy-login.sh` 包装器并改派 agy。codebuddy 在登录 shell 下仍报 401，需其自身 `/login` 刷新后再用。 |
+| 实现席 | `builder-dsh`，角色 `builder`，`read_only=false`，风险和复核均为 L3 |
+| 调度 | 2026-12-06 复测后改派 `dsh-deepseek`：agy 配额 429（约 167 小时后恢复），codebuddy 在 runner 内 30 分钟超时且未写回执（交互登录已恢复）。工作区已有部分实现，类型检查和 51 个目标测试已通过；请 dsh 在此基础上收尾、跑完整检查、提交并写回执。失败再退 `codex-sol`、`codebuddy-hy4`。 |
 | 独立评阅 | `dsh-audit` 在隔离副本执行取证，`grok-47-ro` 做只读文档复核。合同 reviewer 为 `lead`，负责逐项核对上述原件并签认。保留原件作者、执行会话及 lead 自己的确认身份 |
 | 时间 | 主预算 360 分钟，延长额度 120 分钟。240 分钟时若仅完成 C1–C3，交阶段回执，由 lead 另开 `PF-CHECK-01B` 承接 C4–C5。记录 C6 已跑和未跑项，全包保持未完成 |
 | 终端交件 | `requireCommit=true`，`checkReturn=false`，`delivery.base=HEAD`。前者要求交付提交；后两项让 runner 在开工时固定基线，并允许先交待审回执。最终 `check-return` 由 lead 强制执行 |
