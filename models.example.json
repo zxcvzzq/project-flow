@@ -431,13 +431,13 @@
       "executor": "claude",
       "model": "qwen3.8-flash",
       "tier": "fast",
-      "note": "Claude Code 别名 sonnet，走百炼 Qwen 网关。"
+      "note": "DISABLED: CC / Claude Code account is in arrears (owner instruction 2026-12-05); includes qwen models routed through CC. Do not dispatch."
     },
     "cc-qwen4-max-ro": {
       "executor": "claude-ro",
       "model": "qwen4-max",
       "tier": "high",
-      "note": "Claude Code 只读审计位；dontAsk + 工具白名单。"
+      "note": "DISABLED: CC / Claude Code account is in arrears (owner instruction 2026-12-05); includes qwen models routed through CC. Do not dispatch."
     },
     "grok-build-fast": {
       "executor": "grok",
@@ -467,7 +467,7 @@
       "executor": "claude-ro",
       "model": "qwen3.8-flash",
       "tier": "high",
-      "note": "Claude Code 只读审计/复核位；dontAsk + 工具白名单。"
+      "note": "DISABLED: CC / Claude Code account is in arrears (owner instruction 2026-12-05); includes qwen models routed through CC. Do not dispatch."
     },
     "agy-hydrogen-low": {
       "executor": "agy-build",
@@ -529,8 +529,7 @@
         "grok-build-fast",
         "grok-420-build",
         "dsh-deepseek",
-        "codex-sol",
-        "cc-qwen38-flash"
+        "codex-sol"
       ],
       "note": "2026-12-04 owner instruction: use MiMo first and give it time to consume the remaining quota; CodeBuddy second, qwen3.8-flash last. Grok 4.2/4.20 and Antigravity Hydrogen remain candidates behind the top two."
     },
@@ -595,7 +594,6 @@
         "mimo-flash",
         "grok-build-fast",
         "grok-420-build",
-        "cc-qwen38-flash",
         "codebuddy-hy4"
       ],
       "note": "L2+ 显式实施池：Codex Sol 首选，DSH DeepSeek 次选；Grok 4.2/4.20 与 Antigravity Hydrogen high 为新增候补。"
