@@ -34,20 +34,8 @@
       ],
       "promptVia": "stdin",
       "timeoutMs": 1800000,
-      "agent": "codex"
-    },
-    "mimo": {
-      "command": [
-        "/Users/zhuzhaoqi/.mimocode/bin/mimo",
-        "run",
-        "--dangerously-skip-permissions",
-        "--format",
-        "json",
-        "-m",
-        "{model}"
-      ],
-      "promptVia": "arg",
-      "timeoutMs": 10800000
+      "agent": "codex",
+      "readOnly": true
     },
     "copilot": {
       "command": [
@@ -66,7 +54,7 @@
         "--output-format",
         "text"
       ],
-      "timeoutMs": 1800000,
+      "timeoutMs": 2700000,
       "agent": "copilot"
     },
     "copilot-ro": {
@@ -89,21 +77,21 @@
         "--output-format",
         "text"
       ],
-      "timeoutMs": 1800000,
+      "timeoutMs": 2700000,
       "agent": "copilot",
-      "receiptVia": "stdout"
+      "receiptVia": "stdout",
+      "readOnly": true
     },
     "grok": {
       "command": [
-        "grok",
+        "/Applications/My_everything/dsh/project-flow/scripts/executors/grok-login.sh",
         "--cwd",
         "{dir}",
         "-m",
         "{model}",
         "--sandbox",
         "workspace",
-        "--permission-mode",
-        "acceptEdits",
+        "--always-approve",
         "--no-memory",
         "--no-subagents",
         "--disable-web-search",
@@ -117,7 +105,7 @@
     },
     "grok-ro": {
       "command": [
-        "grok",
+        "/Applications/My_everything/dsh/project-flow/scripts/executors/grok-login.sh",
         "--cwd",
         "{dir}",
         "-m",
@@ -137,7 +125,8 @@
       ],
       "timeoutMs": 1800000,
       "agent": "grok",
-      "receiptVia": "stdout"
+      "receiptVia": "stdout",
+      "readOnly": true
     },
     "claude": {
       "command": [
@@ -191,7 +180,7 @@
         "-w",
         "{dir}"
       ],
-      "timeoutMs": 1800000,
+      "timeoutMs": 2700000,
       "agent": "qoder"
     },
     "qoder-ro": {
@@ -210,10 +199,11 @@
         "-w",
         "{dir}"
       ],
-      "timeoutMs": 1800000,
+      "timeoutMs": 2700000,
       "agent": "qoder",
       "receiptVia": "stdout",
-      "note": "Read-only by tool restriction and prompt boundary, not OS sandbox. --permission-mode auto is required: dont_ask auto-denies every command that needs approval, so dynamic audits cannot run tests."
+      "note": "Read-only by tool restriction and prompt boundary, not OS sandbox. --permission-mode auto is required: dont_ask auto-denies every command that needs approval, so dynamic audits cannot run tests.",
+      "readOnly": true
     },
     "codebuddy": {
       "command": [
@@ -245,7 +235,8 @@
       ],
       "timeoutMs": 1800000,
       "agent": "codebuddy",
-      "receiptVia": "stdout"
+      "receiptVia": "stdout",
+      "readOnly": true
     },
     "dsh": {
       "command": [
@@ -264,7 +255,8 @@
       "promptVia": "stdin",
       "timeoutMs": 1800000,
       "agent": "dsh",
-      "receiptVia": "stdout"
+      "receiptVia": "stdout",
+      "readOnly": true
     },
     "agy": {
       "command": [
@@ -350,18 +342,6 @@
       "effort": "xhigh",
       "tier": "high",
       "note": "保留给显式审阅；默认审计池已改为非 Codex 模型。"
-    },
-    "mimo-flash": {
-      "executor": "mimo",
-      "model": "xiaomi/mimo-v2.6-flash",
-      "tier": "fast",
-      "note": "低成本试跑与剩余额度消耗，初始权重最低。"
-    },
-    "mimo-pro": {
-      "executor": "mimo",
-      "model": "xiaomi/mimo-v2.6-pro",
-      "tier": "standard",
-      "note": "便宜的决策替补：flash 上一档。"
     },
     "gemini-carbon": {
       "executor": "agy",
@@ -463,10 +443,16 @@
       "tier": "high",
       "note": "DSH headless 只读审计位；read-only 沙箱。"
     },
+    "cc-qwen4-max": {
+      "executor": "claude",
+      "model": "qwen4-max",
+      "tier": "high",
+      "note": "Claude Code writable builder alias for 02A FIX1; gateway maps qwen4-max."
+    },
     "cc-qwen38-flash-ro": {
       "executor": "claude-ro",
       "model": "qwen3.8-flash",
-      "tier": "high",
+      "tier": "fast",
       "note": "DISABLED: CC / Claude Code account is in arrears (owner instruction 2026-12-05); includes qwen models routed through CC. Do not dispatch."
     },
     "agy-hydrogen-low": {
@@ -496,12 +482,6 @@
       "tier": "high",
       "note": "Grok 4.7 规划候选（负责人 2026-12-04 指定）；需 grok CLI 已登录；只读审计用 grok-47-ro。"
     },
-    "grok-420-build": {
-      "executor": "grok",
-      "model": "grok-4.20",
-      "tier": "standard",
-      "note": "Grok 4.2/4.20 实施候选（负责人 2026-12-04 指定）；首次派单前用 grok models 复核模型 id 与登录态。"
-    },
     "dsh-audit": {
       "executor": "dsh-audit",
       "model": "deepseek-v4-flash",
@@ -514,55 +494,66 @@
       "prefer": [
         "gpt-astra",
         "grok-47-plan",
-        "mimo-pro"
+        "qoder-qwen4-max-ro",
+        "gpt-astra-quick"
       ],
-      "note": "决策与计划：先 gpt-astra；Grok 4.7 可作第二规划位；额度不足换 mimo-pro。"
+      "note": "决策与计划：先 gpt-astra；Grok 4.7 与 Qwen4（只读）可作规划位；额度不足换 gpt-astra-quick。"
     },
     "builder": {
       "adaptive": true,
       "strategy": "weighted",
       "prefer": [
-        "mimo-flash",
-        "agy-hydrogen-high",
-        "agy-hydrogen-medium",
         "codebuddy-hy4",
-        "grok-build-fast",
-        "grok-420-build",
+        "agy-hydrogen-high",
+        "codex-sol",
         "dsh-deepseek",
-        "codex-sol"
+        "agy-hydrogen-medium"
       ],
-      "note": "2026-12-04 owner instruction: use MiMo first and give it time to consume the remaining quota; CodeBuddy second, qwen3.8-flash last. Grok 4.2/4.20 and Antigravity Hydrogen remain candidates behind the top two."
+      "note": "2026-12-05 owner pool: builders are Antigravity Hydrogen, CodeBuddy, GPT-6.2 Sol and DSH. Grok 4.7, GPT Astra and Qwen4 are planner/auditor only."
     },
     "auditor": {
       "prefer": [
-        "dsh-deepseek-ro",
+        "dsh-audit",
         "grok-47-ro",
-        "agy-hydrogen-high-ro"
+        "gpt-astra-ro",
+        "qoder-qwen4-max-ro"
       ],
-      "note": "Executable read-only audit: DSH read-only first (read-only sandbox, Bash works, cheap). Grok 4.7 RO is document-capable only; CodeBuddy RO is denied Bash non-interactively; Copilot RO hit monthly quota; qwen paused."
+      "note": "Owner 2026-12-05 audit pool: Grok 4.7, GPT Astra, Qwen4. DSH audit stays first only as the executable probe executor (owner lists DSH as a builder); for high-risk batches pair it with a read-only model's document review."
     },
     "reviewer": {
       "prefer": [
-        "dsh-deepseek-ro",
+        "dsh-audit",
         "grok-47-ro",
-        "agy-hydrogen-high-ro"
+        "gpt-astra-ro",
+        "qoder-qwen4-max-ro"
       ],
-      "note": "Executable read-only audit: DSH read-only first (read-only sandbox, Bash works, cheap). Grok 4.7 RO is document-capable only; CodeBuddy RO is denied Bash non-interactively; Copilot RO hit monthly quota; qwen paused."
+      "note": "Owner 2026-12-05 audit pool: Grok 4.7, GPT Astra, Qwen4. DSH audit stays first only as the executable probe executor (owner lists DSH as a builder); for high-risk batches pair it with a read-only model's document review."
     },
     "ops": {
       "adaptive": true,
       "prefer": [
         "codex-sol",
         "gpt-astra-quick",
-        "mimo-flash"
+        "dsh-deepseek"
       ],
       "note": "部署、回滚和验证继续遵循任务授权，默认优先 Codex Sol。"
     },
     "smoke": {
       "prefer": [
-        "mimo-flash"
+        "codebuddy-hy4"
       ],
-      "note": "冒烟专用：最便宜的模型验证派单/台账链路。"
+      "note": "冒烟专用：低成本模型验证派单/台账链路。"
+    },
+    "auditor-codebuddy": {
+      "prefer": [
+        "codebuddy-hy4-ro"
+      ]
+    },
+    "builder-codebuddy": {
+      "prefer": [
+        "codebuddy-hy4"
+      ],
+      "note": "CodeBuddy-only builder profile after MiMo expiry."
     },
     "builder-agy": {
       "prefer": [
@@ -579,30 +570,32 @@
     },
     "auditor-strong": {
       "prefer": [
-        "dsh-deepseek-ro",
+        "dsh-audit",
         "grok-47-ro",
-        "gpt-astra-ro"
+        "gpt-astra-ro",
+        "qoder-qwen4-max-ro"
       ],
-      "note": "High-assurance audit: DSH read-only first; Grok 4.7 RO document-capable; GPT Astra RO only when cost is approved. MiMo Pro is not read-only."
+      "note": "High-assurance audit: executable DSH audit first; Grok 4.7 RO and GPT Astra RO for document review; Qwen4 RO as fourth. DSH is owner-listed as a builder, so use it only as the probe executor and keep a separate read-only reviewer for high-risk batches."
     },
     "builder-strong": {
       "prefer": [
         "codex-sol",
+        "codebuddy-hy4",
         "agy-hydrogen-high",
         "agy-hydrogen-medium",
-        "dsh-deepseek",
-        "mimo-flash",
-        "grok-build-fast",
-        "grok-420-build",
-        "codebuddy-hy4"
+        "dsh-deepseek"
       ],
-      "note": "L2+ 显式实施池：Codex Sol 首选，DSH DeepSeek 次选；Grok 4.2/4.20 与 Antigravity Hydrogen high 为新增候补。"
+      "note": "L2+ 显式实施池（owner 2026-12-05）：Codex Sol 首选，CodeBuddy、Antigravity Hydrogen、DSH 为候补；Grok 不作 builder。"
     },
-    "builder-mimo-pro": {
+    "auditor-copilot": {
       "prefer": [
-        "mimo-pro"
-      ],
-      "note": "Owner-directed MiMo Pro builder profile. Writable executor, suitable for builder/ops, never auditor. Use only when explicitly selected or as the next-build trial."
+        "copilot-luna-ro"
+      ]
+    },
+    "auditor-dsh": {
+      "prefer": [
+        "dsh-deepseek-ro"
+      ]
     },
     "auditor-dsh-audit": {
       "prefer": [
