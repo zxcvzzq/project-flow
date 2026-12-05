@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | `DRAFT_PENDING_OWNER_FREEZE`。本文件只冻结设计方向，不授权派单、不改产品代码、不生成封本。 |
+| 状态 | `FROZEN_BY_OWNER_2026-12-06`。负责人已确认按 0.1 六条建议执行（方案 A）；本文件作为 PF-CHECK-01 任务包依据。 |
 | 设计来源 | GPT Astra 只读设计评审，2026-12-06，99,167 tokens；主会话仅做格式整理与事实复核。 |
 | 评审基线 | `a177bccf21cc7c55cb017bd61e8b0bae25f66c89` |
 | 对应计划 | 计划 57 第 88–94 行；下游为第 96–102 行 PF-GATE-01B。 |
@@ -27,7 +27,16 @@
 5. **同模型独立评阅默认不用**。只有两个可辨、非嵌套、无实现上下文传递、盲包可查的会话才允许；证据不足记为 `unverified`，观察到自审记为 `conflict`。有异模型可用时优先异模型。
 6. **先做一个批次**。Astra 的 360 分钟批次保留；若 builder 在 240 分钟内只完成 C1–C3，允许按 C1–C3 交阶段回执，C4–C5 另开 `PF-CHECK-01B`，不把半成品算通过。
 
-> 负责人只需回复"按 0.1 执行"或指出要改的条目；未确认前不派单、不生成任务包、不改产品代码。
+> 负责人已于 2026-12-06 确认按 0.1 执行（方案 A：先做一个批次；达到 240 分钟只完成 C1–C3 时按阶段交件，C4–C5 另开 PF-CHECK-01B）。
+
+### 0.2 负责人冻结记录与据此生效的修订
+
+负责人决定：按 0.1 六条建议执行。据此，v1 的 `check_contract` 与 `dispatch_contract` 关系调整为：
+
+- `check_contract` 可以独立存在；`dispatch_contract` 为可选，存在时仍走已接受的封本校验。
+- 没有封本时，`check_contract` 的正式绑定是：获准 setup 上的任务包、`planVersion`、被验交付提交（`facts.head`）和已提交回执。封本、环境身份与正式运行凭据留给 PF-GATE-01B。
+- 没有封本时，`counterexample.probeId` 对 critical automated 检查不再必填；反例可由实现测试或独立评阅记录承载。存在封本时，关键自动项仍须引用已封探针。
+- 本包自身不强制使用 `dispatch_contract`；首份回执允许检查结果为 `pending_review`，独立评阅后由仅改回执的提交汇入，lead 最终执行 `check-return`。
 
 ## 1. 设计正文
 
@@ -68,9 +77,9 @@
 | `checks[].expected` | 必填非空字符串，描述可观察结果。负责人冻结验收语义 |
 | `checks[].evidenceMode` | 必填，`automated`、`manual` 或 `document` |
 | `checks[].counterexample` | 必填对象，含非空 `caseId/stimulus/rejectIf`。`caseId` 使用与 `checkId` 相同的字符规则，以 `(checkId,caseId)` 寻址。`stimulus` 写如何构成坏输入或反证，`rejectIf` 写观察到什么必须否决 |
-| `counterexample.probeId` | 关键自动项必填，其他项可选。出现时须精确引用已封 `dispatch_contract.probe_ids`。一个独立探针可承载多个具名 case，但其输出必须能分别定位。关键人工或文档项可以用独立评阅记录交付反证 |
+| `counterexample.probeId` | 存在 `dispatch_contract` 时，关键自动项必填，其他项可选，且须精确引用已封 `dispatch_contract.probe_ids`。没有封本时可选；反例仍须由 `caseId`、`stimulus`、`rejectIf` 具名，并由实现测试或独立评阅记录承载。一个独立探针可承载多个具名 case，但其输出必须能分别定位。关键人工或文档项可以用独立评阅记录交付反证 |
 | `checks[].owner`、`checks[].reviewer` | 必填非空席位 ID。前者负责提供材料或组织执行，后者负责独立确认。v1 要求两者不同，且 reviewer 等于包顶层 `reviewer`。一个复核者可覆盖多项，逐项意见分别寻址 |
-| `dispatch_contract` | 使用 `check_contract` 时必填。继续使用已接受的封本格式和 dispatch/run 验证路径 |
+| `dispatch_contract` | 可选。存在时继续使用已接受的封本格式和 dispatch/run 验证路径；不存在时按 0.2 的 setup + planVersion + `facts.head` + 已提交回执绑定，不生成形式封本 |
 
 新对象及其子对象拒绝未知键、`null`、错类型和空白必填值。ID 禁止静默修剪或大小写折叠。正式条款缺映射、重复 ID、悬空引用等属于**任务输入不可解释**，在共享解析处报字段路径与 ID，退出 `2`。旧包不追加这些限制。
 
