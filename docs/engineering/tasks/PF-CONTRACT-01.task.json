@@ -1,0 +1,220 @@
+{
+  "id": "PF-CONTRACT-01",
+  "title": "冻结派单契约：批准封本、内容绑定与独立探针交接",
+  "plan_version": 57,
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    57
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow"
+  },
+  "objective": "在 buildDispatchPrompt 这一共同入口实现可选的 dispatch_contract：正式派单在生成 prompt、写 --out、启动执行器、写台账之前，独立重算并校验仓库外批准封本；封本绑定任务包、验收条款、gate、package.json、被引用脚本/配置/测试/夹具和独立探针。保持无 dispatch_contract 的旧任务包行为逐字不变。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+      "section": "PF-CONTRACT-01"
+    },
+    {
+      "path": "docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md",
+      "section": "2-9"
+    },
+    {
+      "path": "src/core/task-package.ts"
+    },
+    {
+      "path": "src/commands/dispatch.ts",
+      "section": "buildDispatchPrompt"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "runTask"
+    },
+    {
+      "path": "tests/dispatch.test.ts"
+    },
+    {
+      "path": "tests/run.test.ts"
+    },
+    {
+      "path": "tests/task-package-core.test.ts"
+    },
+    {
+      "path": "docs/DESIGN.md"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/task-package.ts",
+    "src/core/contract-seal.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/run.ts",
+    "tests/contract-seal.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/run.test.ts",
+    "tests/task-package-core.test.ts",
+    "tests/task-package.test.ts",
+    "tests/fixtures/contract-seal/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01.md",
+    "docs/engineering/evidence/PF-CONTRACT-01/**",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "docs/kit/**",
+    "models.json",
+    "models.example.json",
+    "gate.json",
+    "package.json",
+    "src/cli.ts",
+    "src/core/brief.ts",
+    "src/core/receipt.ts",
+    "src/commands/check-return.ts",
+    "src/commands/gate.ts",
+    "src/core/gate.ts",
+    "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+    "docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md",
+    "docs/engineering/tasks/PF-CONTRACT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CONTRACT-01.md",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "任务包解析支持可选 dispatch_contract 并严格校验字段类型；无 dispatch_contract 时 dispatch/run 行为与改动前完全一致。",
+      "evidence": "分别用旧任务包和带合法/非法 dispatch_contract 的任务包跑 dispatch；旧输出逐字不变，非法字段退出码 2。"
+    },
+    {
+      "id": "C2",
+      "statement": "封本校验在共同入口完成：仓库根、任务包 HEAD 一致性、仓库外普通文件、原始字节 SHA-256、schema、task_id、plan_version、approval_ref、criteria_sha256 以及全部 assets/probes 哈希。",
+      "evidence": "tests/contract-seal.test.ts 覆盖每个失败分支；错误消息点名路径/字段；失败时没有 prompt、--out、执行器或 ledger 副作用。"
+    },
+    {
+      "id": "C3",
+      "statement": "任何绑定的 criteria 或 asset 字节变化都会拒绝旧封本；提升 plan_version 并重新批准、重新生成封本后通过；旧封本和旧结果保留但不可复用。",
+      "evidence": "用临时 git 仓库逐项篡改 gate.json、package.json、脚本、测试、夹具、criteria；每项先拒绝，再换版本通过。"
+    },
+    {
+      "id": "C4",
+      "statement": "独立探针交接可追溯：probe_id 与任务包一一对应，author 与 custodian 不同，handoff_ref 非空，路径受保护且不在 allowed_paths 写集内，哈希与 HEAD blob 一致。",
+      "evidence": "正例通过；author==custodian、空 handoff_ref、路径不在 protected_paths、路径命中 allowed_paths、哈希不符分别拒绝。"
+    },
+    {
+      "id": "C5",
+      "statement": "flow run 复用同一条校验路径且在任何执行器/台账之前失败；dispatch --out 在失败时不存在；错误退出码为 2。",
+      "evidence": "run 的 sentinel 执行器未被调用；agent-runs.jsonl/quota.jsonl 无新增；--out 路径不存在。"
+    },
+    {
+      "id": "C6",
+      "statement": "实现不越界：不修改 gate.json、package.json、src/cli.ts、任务包、计划或现有验收结论；typecheck、test、docs:check 全绿，交付提交可复核。",
+      "evidence": "git diff --stat 只含 allowed_paths；npm run check 与 docs:check 日志；check-return errors=0。"
+    }
+  ],
+  "non_goals": [
+    "不实现或修改网关、CI、签名平台、审批系统或模型路由。",
+    "不改变 check-return、gate、receipt、scoring 或现有验收结论。",
+    "不为 PF-CONTRACT-01 自身生成封本；本包是最后一个手工冻结的例外。",
+    "不验证人的真实身份，不把角色字段伪装成密码学认证。",
+    "不自动生成批准、自动轮换封本或自动修复任务包。"
+  ],
+  "red_lines": [
+    "不得修改 gate.json、package.json、src/cli.ts 或任何现有验收结论来让测试通过。",
+    "不得让失败路径先写 --out、先启动执行器或先写 ledger。",
+    "不得把封本放进仓库、放宽 SHA-256 校验或接受符号链接。",
+    "不得删除、跳过或弱化失败测试；不得用 bash -n 或存在性检查冒充执行验证。",
+    "不得修改 docs/kit、.env、模型配置或本任务包。"
+  ],
+  "self_check": [
+    "npm run check",
+    "npm run docs:check",
+    "node src/cli.ts dispatch --task=docs/engineering/tasks/PF-CONTRACT-01.task.json --role=builder --executor=mimo --out=/tmp/pf-contract-01.prompt.md",
+    "git diff --check",
+    "git status --short"
+  ],
+  "estimate": {
+    "minutes": 180,
+    "extensionMinutes": 120,
+    "confidence": "medium",
+    "basis": "共享入口 + 新校验模块 + 临时 git 仓库测试矩阵；无新依赖、无 CLI 改动。",
+    "primary": "mimo-pro",
+    "fallback": [
+      "grok-420-build",
+      "codex-sol"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "验收对照表（C1-C6，逐条给证据）",
+      "改动文件",
+      "执行过的验证（命令、退出码、关键输出）",
+      "未验证项",
+      "自决事项",
+      "需人工确认",
+      "经验交付检查",
+      "发现与反例",
+      "需要主会话决定的问题"
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "在 docs/DESIGN.md 增加“派单契约封本”一节，说明 dispatch_contract、仓库外封本、失败语义和兼容性；不修改 gate/check-return 文档。"
+  },
+  "experience": {
+    "note": "项目台账 7 条；L-001/L-002 与本包相关；通用库 17 条中 GEN-001/013/016/017 相关；无封本实现经验。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "多入口一致性测试先于共享纯函数",
+        "rule": "新增共享校验时，先为 dispatch 与 run 两个入口写一致性测试，再抽公共函数。",
+        "why": "封本校验必须两个入口同一条路径，避免 run 复制简化校验。",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      },
+      {
+        "id": "L-002",
+        "hit": "共享纯函数接受 unknown，非阻断警告匹配下游格式",
+        "rule": "解析器接受 unknown 并返回结构化警告；不要用异常替代可恢复的兼容分支。",
+        "why": "旧任务包必须保持兼容，只有显式 dispatch_contract 才进入严格校验。",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      },
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "闸门要能变红，禁止缓存假绿",
+        "rule": "每个拒绝用例必须证明目标检查真的触发，而不是前置失败或缓存命中。",
+        "why": "封本测试容易因临时仓库准备失败而“假红/假绿”，必须断言错误类型和目标路径。",
+        "evidence": "docs/kit/06-通用经验/README.md#LESSON-GEN-013"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "LESSON-GEN-009",
+        "reason": "本包没有破坏性操作或目标闸门。"
+      },
+      {
+        "id": "LESSON-GEN-016",
+        "reason": "与 L-001 重叠，保留项目条目。"
+      },
+      {
+        "id": "LESSON-GEN-017",
+        "reason": "与 L-002 重叠，保留项目条目。"
+      }
+    ],
+    "added": []
+  }
+}
