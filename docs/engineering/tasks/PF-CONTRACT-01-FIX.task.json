@@ -1,0 +1,164 @@
+{
+  "id": "PF-CONTRACT-01-FIX",
+  "title": "Gate managed run acceptance through the dispatch seal",
+  "role": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-CONTRACT-01"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "8536b8ab2862d7d177c17d0eddd4cdb774e20222"
+  },
+  "objective": "Close the P1 finding from the PF-CONTRACT-01 independent audit: `flow run --managed` must verify the dispatch contract seal before it writes the job journal, creates run state, or starts an executor. A committed sealed package whose dispatch_contract diverges from its seal must be rejected with exit 2 and leave no journal/state/executor side effect; a valid sealed package and an unsealed legacy package must keep their acceptance behavior. The frozen v1.1 schema is not amended.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md",
+      "section": "v1.1 seal format, projection, failure boundary"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CONTRACT-01.task.json",
+      "section": "C1-C6 and frozen scope"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-CONTRACT-01.md",
+      "section": "claims, evidence, unverified items"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-CONTRACT-01-AUD/C3.md",
+      "section": "section 5 managed bypass reproduction"
+    },
+    {
+      "path": "src/commands/managed-job.ts",
+      "section": "acceptManagedRun"
+    },
+    {
+      "path": "src/core/contract-seal.ts",
+      "section": "verifyContractSeal"
+    },
+    {
+      "path": "tests/managed-job-cli.test.ts",
+      "section": "M1 managed acceptance tests"
+    }
+  ],
+  "allowed_paths": [
+    "src/commands/managed-job.ts",
+    "tests/managed-job-cli.test.ts",
+    "tests/fixtures/contract-seal/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01-FIX.md",
+    "docs/engineering/evidence/PF-CONTRACT-01-FIX/**",
+    "docs/engineering/experience/GEN-PF-CONTRACT-01-FIX.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/cli.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/run.ts",
+    "src/core/contract-seal.ts",
+    "tests/contract-seal.test.ts",
+    "docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md",
+    "docs/engineering/tasks/PF-CONTRACT-01.task.json",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01.md",
+    "docs/engineering/evidence/PF-CONTRACT-01/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-AUD/**",
+    "gate.json",
+    "package.json",
+    "models.json",
+    "models.example.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "A committed sealed package whose dispatch_contract no longer matches its approved seal is rejected by `flow run --managed` with exit 2. `dispatch` rejects the same package. On the managed rejection, no run state directory, journal event, attempt, or executor sentinel exists.",
+      "evidence": "docs/engineering/evidence/PF-CONTRACT-01-FIX/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "A valid committed sealed package is still accepted by `flow run --managed` (journal and optional launch behave as before). An unsealed legacy package keeps the prior managed acceptance behavior.",
+      "evidence": "docs/engineering/evidence/PF-CONTRACT-01-FIX/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Seal verification uses the original task-package bytes, runs after parsing and before `mkdirSync(stateDir)` or `ledger.commitState`, and a verification failure leaves the managed ledger root byte-unchanged. The error is a ManagedJobInputError/exit 2, not an internal error.",
+      "evidence": "docs/engineering/evidence/PF-CONTRACT-01-FIX/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Targeted managed tests, `npm run check`, `npm run docs:check`, `npm run build`, and `git diff --check` pass. The delivery changes only allowed paths and its receipt records exact base, commands and results.",
+      "evidence": "docs/engineering/evidence/PF-CONTRACT-01-FIX/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No schema change or new seal format.",
+    "No redesign of the managed job state machine or ledger.",
+    "No changes to the foreground dispatch/run path already accepted.",
+    "No real credentials or external side effects."
+  ],
+  "red_lines": [
+    "Do not weaken or bypass seal verification to make the test pass.",
+    "Do not change the frozen schema, task package or audit evidence.",
+    "Do not report a check as passed if it was skipped or run against a different commit.",
+    "Do not let a rejected managed request create a run directory, journal event or executor process."
+  ],
+  "self_check": [
+    "Record the exact base commit and every command exit code.",
+    "Reproduce the audit's managed-bypass scenario before and after the fix.",
+    "State every unverified branch and residual limitation."
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "One guarded entry point plus one regression test and a full quality gate.",
+    "primary": "dsh-deepseek",
+    "fallback": [
+      "codebuddy-hy4",
+      "codex-sol"
+    ]
+  },
+  "experience": {
+    "note": "Audit lesson GEN-PF-CONTRACT-01-AUD: enumerate every executor-start and journal-write path when adding an entry gate; a named foreground function is not the whole command.",
+    "candidates": [
+      {
+        "id": "GEN-PF-CONTRACT-01-AUD",
+        "hit": "docs/engineering/experience/GEN-PF-CONTRACT-01-AUD.md",
+        "rule": "把同一个校验接到所有启动/写账入口，而不是只覆盖具名前台函数。",
+        "why": "The managed acceptance path is a second entry point to the same run command.",
+        "evidence": "docs/engineering/evidence/PF-CONTRACT-01-AUD/C3.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "note": "Implementation and tests for the managed acceptance gate; schema and deliverables remain frozen."
+  }
+}
