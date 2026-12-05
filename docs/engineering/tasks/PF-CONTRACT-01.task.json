@@ -12,7 +12,8 @@
     57
   ],
   "repo": {
-    "path": "/Applications/My_everything/dsh/project-flow"
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "5ca74200bfc7ae7a04d35ba4caf002b30d2b6d43"
   },
   "objective": "在 buildDispatchPrompt 这一共同入口实现可选的 dispatch_contract：正式派单在生成 prompt、写 --out、启动执行器、写台账之前，独立重算并校验仓库外批准封本；封本绑定任务包、验收条款、gate、package.json、被引用脚本/配置/测试/夹具和独立探针。保持无 dispatch_contract 的旧任务包行为逐字不变。",
   "required_reading": [
@@ -136,7 +137,7 @@
   "self_check": [
     "npm run check",
     "npm run docs:check",
-    "node src/cli.ts dispatch --task=docs/engineering/tasks/PF-CONTRACT-01.task.json --role=builder --executor=mimo --out=/tmp/pf-contract-01.prompt.md",
+    "node src/cli.ts dispatch --task=docs/engineering/tasks/PF-CONTRACT-01.task.json --role=builder --executor=grok --out=/tmp/pf-contract-01.prompt.md",
     "git diff --check",
     "git status --short"
   ],
@@ -149,7 +150,10 @@
     "fallback": [
       "dsh-deepseek",
       "codex-sol"
-    ]
+    ],
+    "agent": "grok",
+    "model": "grok-4.7-build-fast",
+    "effort": "default"
   },
   "delivery": {
     "requireCommit": true,
