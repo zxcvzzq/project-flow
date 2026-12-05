@@ -1,0 +1,369 @@
+{
+  "id": "PF-CHECK-01",
+  "title": "按获准条款核验逐项结果、反例证据与独立评阅来源",
+  "plan_version": 1,
+  "role": "builder",
+  "owner": "builder-dsh-deepseek",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-CONTRACT-01"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "d13e5e4b830f7f90397d881ffe626c2d326de941"
+  },
+  "objective": "落实冻结方案 A。以获准 setup 的任务包定义检查分母，以 facts.head 定位被验交付，以已提交回执、Git blob、逐项观察及独立来源裁定覆盖。旧包保持原行为。builder 交实现及 pending_review 阶段回执，独立评阅后仅改回执，由 lead 运行最终 check-return。派单时一并读取已签任务书，其内容包含本批次的命令、矩阵和交件顺序。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-CHECK-01-SCHEMA.md",
+      "section": "先读 0.1、0.2，再读正文第 2–6 节及全部 B/G 用例"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+      "section": "PF-CHECK-01、PF-GATE-01B 的交界及独立角色边界"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-GATE-01A.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CONTRACT-01.task.json"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "parseCriteria、parseTaskPackageJson、parseDispatchContract"
+    },
+    {
+      "path": "src/core/receipt.ts",
+      "section": "章节、JSON 块、交付事实"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "checkReturn、verifyDeliveryFacts、报告与退出语义"
+    },
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "readAgentRunRecords、runnerLedgerPaths"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "section": "既有 CR、DOC 规则及 CR-13"
+    },
+    {
+      "path": "docs/engineering/review/PF-EFF-07-DECISION-2026-12-04.md",
+      "section": "六例合成校准的用途与盲态限制，仅供施工及评分侧"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-CHECK-01.md",
+      "section": "完整施工指令、验证命令、两阶段收口"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/task-package.ts",
+    "src/core/receipt.ts",
+    "src/core/check-contract.ts",
+    "src/core/check-provenance.ts",
+    "src/commands/check-return.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/run.ts",
+    "src/core/brief.ts",
+    "tests/check-contract.test.ts",
+    "tests/check-provenance.test.ts",
+    "tests/receipt.test.ts",
+    "tests/check-return.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/run.test.ts",
+    "tests/task-package-core.test.ts",
+    "tests/task-package.test.ts",
+    "tests/fixtures/check-contract/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-CHECK-01.md",
+    "docs/engineering/evidence/PF-CHECK-01/**",
+    "docs/engineering/experience/GEN-PF-CHECK-01.md"
+  ],
+  "forbidden_paths": [
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "src/cli.ts",
+    "src/core/rules.ts",
+    "src/core/contract-seal.ts",
+    "src/core/agent-runs.ts",
+    "src/commands/managed-job.ts",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/engineering/plans/**",
+    "docs/engineering/tasks/PF-CHECK-01.task.json",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/PF-GATE-01A/**",
+    "docs/engineering/evidence/PF-GATE-01A-AUD/**",
+    "docs/engineering/evidence/PF-CONTRACT-01/**",
+    "docs/engineering/evidence/PF-EFF-07/**",
+    "docs/engineering/evidence/PF-EFF-07-AUD/**",
+    "docs/engineering/tasks/交付-PF-GATE-01A.md",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01.md",
+    "tests/fixtures/pf-eff-calibration/**",
+    "docs/kit/**",
+    "/Applications/My_everything/dsh/KIE/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "共享解析器严格验证可选 check_contract。坏合同在产生 prompt、写 --out、启动执行器或写账前退出 2。正式 brief 按合同顺序展示检查，历史包输出逐字兼容。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01/observations.json"
+    },
+    {
+      "id": "C2",
+      "statement": "从获准 setup 取得合同，从已提交回执解析唯一结果节与事实节。按 ID、条款、计划和对象执行 CR-14，拒绝缺失、重复、未知、错挂及重放。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01/observations.json"
+    },
+    {
+      "id": "C3",
+      "statement": "CR-15 核验交付提交的逐项证据。CR-16 核验所有模式的独立确认。CR-17 以全量关联任务及尝试裁定 independent、unverified 或 conflict，并输出逐项原因。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01/observations.json"
+    },
+    {
+      "id": "C4",
+      "statement": "交付冻结的 B01–B16、G01–G06 及其子场景的可复查矩阵，关键反例和干净对照可以重跑。复用 PF-EFF-07 六例与原 scorer，保留误报、漏报和盲态限制。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01/matrix.md"
+    },
+    {
+      "id": "C5",
+      "statement": "在临时 Git 仓库实测 setup、交付、阶段回执、独审和仅回执后续提交。实际交件沿用该顺序，缺原件或自审始终阻断最终完成，runner 历史保持真实。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01/observations.json"
+    },
+    {
+      "id": "C6",
+      "statement": "通过 typecheck、全量 npm test 和 docs:check。实际 diff 只含允许路径，docs/DESIGN.md 与行为一致，记录真实测试计数。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01/quality.md"
+    }
+  ],
+  "check_contract": {
+    "schemaVersion": 1,
+    "planVersion": 1,
+    "objectVersion": "facts.head",
+    "checks": [
+      {
+        "checkId": "INPUT-GUARD",
+        "criterionId": "C1",
+        "criticality": "critical",
+        "expected": "合法合同可解析并按顺序进入 brief。坏合同在所有消费入口退出 2、点名字段或 ID，未输出提示词，也未产生执行或记账副作用。",
+        "evidenceMode": "automated",
+        "counterexample": {
+          "caseId": "BAD-MODE",
+          "stimulus": "把同一合法包首项的 evidenceMode 改为 auto，分别送入 dispatch --out 和带本地哨兵执行器的 run。",
+          "rejectIf": "任一入口未报目标字段及退出 2，或出现提示词、输出文件、执行器哨兵、台账增量。"
+        },
+        "owner": "builder-dsh-deepseek",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "LEGACY-BYTES",
+        "criterionId": "C1",
+        "criticality": "standard",
+        "expected": "无 check_contract 的历史包与仅有既有派单合同的包，在相同输入上与基线的确定性输出、诊断顺序和退出码相同。",
+        "evidenceMode": "automated",
+        "counterexample": {
+          "caseId": "LEGACY-EXTRA-FIELD",
+          "stimulus": "在旧包对照报告中加入空 checkCoverage 对象。",
+          "rejectIf": "逐字比较接受新增字段，或比较过程过滤掉字段差异。"
+        },
+        "owner": "builder-dsh-deepseek",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "RESULT-MAP",
+        "criterionId": "C2",
+        "criticality": "critical",
+        "expected": "正式回执对获准包的每一项恰有一行。CR-14 拒绝结构、映射和版本错误，列出涉及的检查 ID。",
+        "evidenceMode": "automated",
+        "counterexample": {
+          "caseId": "WRONG-CRITERION",
+          "stimulus": "保留正文、行数和所有 checkId，只把一个结果的 criterionId 改成另一个有效条款。",
+          "rejectIf": "没有以 CR-14、退出 1 点名错挂项，或该项仍计作完成。"
+        },
+        "owner": "builder-dsh-deepseek",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "OBJECT-EVIDENCE",
+        "criterionId": "C3",
+        "criticality": "critical",
+        "expected": "逐项核对 facts.head 上的普通文件、完整 blob、具名 CONTROL 和关键自动项合同反例。内层拒绝码按该观察的预期判断。",
+        "evidenceMode": "automated",
+        "counterexample": {
+          "caseId": "MISSING-NEGATIVE",
+          "stimulus": "保留套件成功及 CONTROL，把关键自动项的合同反例观察换成另一 caseId，再按实际文件重新绑定 blob。",
+          "rejectIf": "CR-15 未拒绝，或输出把替换后的观察算给原检查。"
+        },
+        "owner": "builder-dsh-deepseek",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "REVIEW-RECORD",
+        "criterionId": "C3",
+        "criticality": "critical",
+        "expected": "自动、人工和文档结果均须有可解引用的独立确认。缺原件或定位待核，明确否决阻断完成。",
+        "evidenceMode": "automated",
+        "counterexample": {
+          "caseId": "REVIEW-REJECTS",
+          "stimulus": "文档、blob 和段落均正确，独审记录观察到合同反证并给出 reject，回执行仍写 pass。",
+          "rejectIf": "没有以 CR-16、退出 1 拒绝该行，或把 builder 自述当独立确认。"
+        },
+        "owner": "builder-dsh-deepseek",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "ATTEMPT-SCOPE",
+        "criterionId": "C3",
+        "criticality": "critical",
+        "expected": "对照闭合索引和全量台账，逐个 reviewer 对照全部实现者。可证独立才完成，来源不足与已证自审分别给出原因。",
+        "evidenceMode": "automated",
+        "counterexample": {
+          "caseId": "FAILED-ANCESTOR",
+          "stimulus": "首次 builder 失败后另席成功，换任务 ID 的 reviewer 间接继承首次 builder 的实现上下文。",
+          "rejectIf": "未以 CR-17、conflict、退出 1 保留首次失败尝试和继承链。"
+        },
+        "owner": "builder-dsh-deepseek",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "MATRIX-CALIBRATION",
+        "criterionId": "C4",
+        "criticality": "critical",
+        "expected": "矩阵逐例可定位输入、命令、实际输出和规则。关键用例能复跑。PF-EFF-07 六例和原 scorer 的复核可还原逐例结果及 FP、FN 原数。",
+        "evidenceMode": "document",
+        "counterexample": {
+          "caseId": "FALSE-GREEN",
+          "stimulus": "抽取 B07 的记录，只保留外层测试成功，删除内层具名输入、拒绝码和 CR-15 定位。",
+          "rejectIf": "矩阵仍将 B07 标为已验证，或以历史校准得分替代本包观察。"
+        },
+        "owner": "builder-dsh-deepseek",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "RECEIPT-CHAIN",
+        "criterionId": "C5",
+        "criticality": "critical",
+        "expected": "真实 CLI 在临时仓库对阶段回执返回 1。独立来源齐备且只改回执后可返回 0。交付对象之后夹带其他改动会阻断。",
+        "evidenceMode": "automated",
+        "counterexample": {
+          "caseId": "PENDING-ONLY",
+          "stimulus": "提交齐全的开发证据和 pending_review 阶段回执，保留未验证项，尚无独审原件即运行正式 check-return。",
+          "rejectIf": "退出 0、缺项降为 warning，或生成成功的终态覆盖。"
+        },
+        "owner": "builder-dsh-deepseek",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "QUALITY-SCOPE",
+        "criterionId": "C6",
+        "criticality": "standard",
+        "expected": "质量记录可追到三个实际命令、退出码、全量测试计数、设计文档章节及相对于 setup 的完整变更清单。",
+        "evidenceMode": "document",
+        "counterexample": {
+          "caseId": "OMITTED-PATH",
+          "stimulus": "对照实际 diff 与回执清单，检查是否有漏列路径、越界路径或以目标值代替实测的计数。",
+          "rejectIf": "存在上述任一反证，或任一必跑命令没有成功完成。"
+        },
+        "owner": "builder-dsh-deepseek",
+        "reviewer": "lead"
+      }
+    ]
+  },
+  "non_goals": [
+    "PF-GATE-01B 的环境绑定、正式运行授权、凭据签发和受保护归档。",
+    "封本生成器、独立 ops 席、新 CLI 参数、路由或 runner 时序重构。",
+    "改写已有合同、回执、证据、校准答案、评分器或历史裁决。",
+    "产品 gate、远端推送、生产系统、KIE 或 PF-EFF-08 四席试点。"
+  ],
+  "red_lines": [
+    "builder 写集仅为 allowed_paths。tasks 目录中只有本包回执由 builder 写；本包任务书由 lead 在 setup 提交，其他任务、回执和全部历史批次证据只读。",
+    "不得通过改工作树任务包、删回执节、改验收分母、变更保护文件或放宽 FACT-03 取得成功。",
+    "不得用自审、模型别名、总套件成功或未跟踪文件签发逐项完成。",
+    "不得手写、补造或清空 runner 台账。隔离测试使用临时仓库、独立 FLOW_HOME 和本地假执行器。",
+    "240 分钟时若仅完成 C1–C3，按阶段交件并报 lead，按冻结决定另开 PF-CHECK-01B 承接 C4–C5。保留本包完整分母及 C6 实况。"
+  ],
+  "self_check": [
+    "node --test tests/check-contract.test.ts tests/check-provenance.test.ts tests/receipt.test.ts tests/check-return.test.ts",
+    "node --test tests/task-package-core.test.ts tests/task-package.test.ts tests/dispatch.test.ts tests/run.test.ts",
+    "执行签发任务书中的 BAD-MODE 零副作用探针",
+    "npm run typecheck",
+    "npm test",
+    "npm run docs:check",
+    "npm run check",
+    "git diff --check"
+  ],
+  "estimate": {
+    "minutes": 360,
+    "extensionMinutes": 120,
+    "confidence": "medium",
+    "basis": "共享解析、两个提交版本之间的证据核对、跨任务来源对账、冻结矩阵和两阶段 CLI 演练。240 分钟检查阶段交件条件。",
+    "primary": "dsh-deepseek",
+    "fallback": [
+      "codex-sol",
+      "codebuddy-hy4"
+    ]
+  },
+  "experience": {
+    "note": "在起草基线执行 lesson suggest --role=builder --path=src/commands/check-return.ts --tag=证据 --limit=3 --include-kit --json。操作者库可读（7 条），项目库返回 L-001、L-002，通用库可读（17 条）但未进入合并前三；操作者结果为 OP-006。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; path check-return",
+        "rule": "对同一输入先写跨入口一致性测试，再共享判定。",
+        "why": "同一坏合同必须在 brief、dispatch、run 和 check-return 得到输入错误，且不产生执行副作用。",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; path check-return",
+        "rule": "共享纯函数接收 unknown，正反用例同时锁定判据。",
+        "why": "须分清显式无效合同、缺省旧包、回执 finding 和命令输入错误。",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-006",
+        "reason": "已有 doc_impact 与 DOC-01 覆盖本包文档同步，本次不改这套机制。"
+      }
+    ],
+    "added": []
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": false,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "max_words": 40000,
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "交付事实",
+      "检查结果",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "同步合同及回执字段、无封本绑定、CR-14 至 CR-17、来源信任边界、两阶段交件及旧包兼容。冻结设计仅供引用。"
+  }
+}
