@@ -137,7 +137,7 @@
   "self_check": [
     "npm run check",
     "npm run docs:check",
-    "node src/cli.ts dispatch --task=docs/engineering/tasks/PF-CONTRACT-01.task.json --role=builder --executor=grok --out=/tmp/pf-contract-01.prompt.md",
+    "node src/cli.ts dispatch --task=docs/engineering/tasks/PF-CONTRACT-01.task.json --executor=grok --out=/tmp/pf-contract-01.prompt.md",
     "git diff --check",
     "git status --short"
   ],
