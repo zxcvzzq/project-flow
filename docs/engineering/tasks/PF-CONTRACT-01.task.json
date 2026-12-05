@@ -15,7 +15,7 @@
     "path": "/Applications/My_everything/dsh/project-flow",
     "head": "07f87e0dc548c2ba043f49736dec13f83b18770e"
   },
-  "objective": "在 buildDispatchPrompt 这一共同入口实现可选的 dispatch_contract：正式派单在生成 prompt、写 --out、启动执行器、写台账之前，独立重算并校验仓库外批准封本；封本绑定任务包、验收条款、gate、package.json、被引用脚本/配置/测试/夹具和独立探针。保持无 dispatch_contract 的旧任务包行为逐字不变。",
+  "objective": "在 buildDispatchPrompt 这一共同入口实现可选的 dispatch_contract：正式派单在生成 prompt、写 --out、启动执行器、写台账之前，独立重算并校验仓库外批准封本；封本绑定任务包、验收条款、gate、package.json、被引用脚本/配置/测试/夹具和独立探针。保持无 dispatch_contract 的旧任务包行为逐字不变。\n\n首轮 codex-sol 已产出部分未提交实现（结构解析、负例测试）并因封本循环摘要 BLOCKED；主会话已裁决用任务包投影哈希并更新 schema 为 v1.1。工作区保留该部分实现，从现有工作区继续，不要从零重写；首轮回执必须重写。",
   "required_reading": [
     {
       "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
