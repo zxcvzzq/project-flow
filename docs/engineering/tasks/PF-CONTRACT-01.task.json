@@ -13,7 +13,7 @@
   ],
   "repo": {
     "path": "/Applications/My_everything/dsh/project-flow",
-    "head": "5ca74200bfc7ae7a04d35ba4caf002b30d2b6d43"
+    "head": "07f87e0dc548c2ba043f49736dec13f83b18770e"
   },
   "objective": "在 buildDispatchPrompt 这一共同入口实现可选的 dispatch_contract：正式派单在生成 prompt、写 --out、启动执行器、写台账之前，独立重算并校验仓库外批准封本；封本绑定任务包、验收条款、gate、package.json、被引用脚本/配置/测试/夹具和独立探针。保持无 dispatch_contract 的旧任务包行为逐字不变。",
   "required_reading": [
@@ -24,6 +24,10 @@
     {
       "path": "docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md",
       "section": "2-9"
+    },
+    {
+      "path": "docs/engineering/review/PF-CONTRACT-01-SCHEMA-DECISION-2026-12-05.md",
+      "section": "2-6"
     },
     {
       "path": "src/core/task-package.ts"
@@ -96,13 +100,13 @@
     },
     {
       "id": "C2",
-      "statement": "封本校验在共同入口完成：仓库根、任务包 HEAD 一致性、仓库外普通文件、原始字节 SHA-256、schema、task_id、plan_version、approval_ref、criteria_sha256 以及全部 assets/probes 哈希。",
-      "evidence": "tests/contract-seal.test.ts 覆盖每个失败分支；错误消息点名路径/字段；失败时没有 prompt、--out、执行器或 ledger 副作用。"
+      "statement": "封本校验在共同入口完成：仓库根、任务包 HEAD 一致性、仓库外普通文件、封本原始字节 SHA-256、schema、task_id、plan_version、approval_ref、criteria_sha256 以及全部 assets/probes 哈希；task_package 资产使用 §4 投影哈希，其余资产使用 HEAD blob 原始字节哈希。",
+      "evidence": "tests/contract-seal.test.ts 覆盖每个失败分支（含 task_package 投影哈希与封本原始哈希两步）；错误消息点名路径/字段；失败时没有 prompt、--out、执行器或 ledger 副作用。"
     },
     {
       "id": "C3",
-      "statement": "任何绑定的 criteria 或 asset 字节变化都会拒绝旧封本；提升 plan_version 并重新批准、重新生成封本后通过；旧封本和旧结果保留但不可复用。",
-      "evidence": "用临时 git 仓库逐项篡改 gate.json、package.json、脚本、测试、夹具、criteria；每项先拒绝，再换版本通过。"
+      "statement": "任何绑定的 criteria 或 asset 字节变化都会拒绝旧封本；仅更新任务包 seal_sha256 指针不改变 task_package 投影哈希；提升 plan_version 并重新批准、重新生成封本后通过；旧封本和旧结果保留但不可复用。",
+      "evidence": "用临时 git 仓库逐项篡改 gate.json、package.json、脚本、测试、夹具、criteria；每项先拒绝，再换版本通过；另证从占位指针端到端生成封本后投影哈希稳定。"
     },
     {
       "id": "C4",
@@ -137,7 +141,7 @@
   "self_check": [
     "npm run check",
     "npm run docs:check",
-    "node src/cli.ts dispatch --task=docs/engineering/tasks/PF-CONTRACT-01.task.json --executor=grok --out=/tmp/pf-contract-01.prompt.md",
+    "node src/cli.ts dispatch --task=docs/engineering/tasks/PF-CONTRACT-01.task.json --executor=codex --out=/tmp/pf-contract-01.prompt.md",
     "git diff --check",
     "git status --short"
   ],
@@ -145,7 +149,7 @@
     "minutes": 180,
     "extensionMinutes": 120,
     "confidence": "medium",
-    "basis": "共享入口 + 新校验模块 + 临时 git 仓库测试矩阵；无新依赖、无 CLI 改动。",
+    "basis": "首轮已产出结构解析、负例测试和循环依赖证据；本轮补齐投影哈希生成/校验与端到端矩阵，无新依赖、无 CLI 改动。",
     "primary": "codex-sol",
     "fallback": [
       "codebuddy-hy4",
@@ -178,7 +182,7 @@
     "update": [
       "docs/DESIGN.md"
     ],
-    "note": "在 docs/DESIGN.md 增加“派单契约封本”一节，说明 dispatch_contract、仓库外封本、失败语义和兼容性；不修改 gate/check-return 文档。"
+    "note": "在 docs/DESIGN.md 增加“派单契约封本”一节，说明 dispatch_contract、仓库外封本、task_package 投影哈希、失败语义和兼容性；不修改 gate/check-return 文档。"
   },
   "experience": {
     "note": "项目台账 7 条；L-001/L-002 与本包相关；通用库 17 条中 GEN-001/013/016/017 相关；无封本实现经验。",

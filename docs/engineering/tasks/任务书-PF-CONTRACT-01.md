@@ -4,7 +4,7 @@ doc_type: task
 status: READY
 owner: builder-codex-sol
 reviewer: lead
-verified_against: 5ca7420
+verified_against: 07f87e0
 risk: L3
 ---
 
@@ -16,7 +16,7 @@ risk: L3
 - Reviewer: lead
 - Review level: L3
 - Repository: /Applications/My_everything/dsh/project-flow
-- HEAD: 5119fed
+- HEAD: 07f87e0
 - Read-only: no
 - Allowed paths: src/core/task-package.ts, src/core/contract-seal.ts, src/commands/dispatch.ts, src/commands/run.ts, tests/contract-seal.test.ts, tests/dispatch.test.ts, tests/run.test.ts, tests/task-package-core.test.ts, tests/task-package.test.ts, tests/fixtures/contract-seal/**, docs/DESIGN.md, docs/engineering/tasks/交付-PF-CONTRACT-01.md, docs/engineering/evidence/PF-CONTRACT-01/**, docs/engineering/experience/**
 - Forbidden paths: .env, .env.*, .local/**, docs/kit/**, models.json, models.example.json, gate.json, package.json, src/cli.ts, src/core/brief.ts, src/core/receipt.ts, src/commands/check-return.ts, src/commands/gate.ts, src/core/gate.ts, docs/engineering/plans/57-PF合同冻结与门禁证据链.md, docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md, docs/engineering/tasks/PF-CONTRACT-01.task.json, docs/engineering/tasks/任务书-PF-CONTRACT-01.md, docs/engineering/ledger/**, docs/engineering/evidence/agent-runs.jsonl, docs/engineering/evidence/quota.jsonl
@@ -26,6 +26,7 @@ risk: L3
 
 - docs/engineering/plans/57-PF合同冻结与门禁证据链.md (PF-CONTRACT-01)
 - docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md (2-9)
+- docs/engineering/review/PF-CONTRACT-01-SCHEMA-DECISION-2026-12-05.md (2-6)
 - src/core/task-package.ts
 - src/commands/dispatch.ts (buildDispatchPrompt)
 - src/commands/run.ts (runTask)
@@ -33,6 +34,14 @@ risk: L3
 - tests/run.test.ts
 - tests/task-package-core.test.ts
 - docs/DESIGN.md
+
+## Starting state (2026-12-05)
+
+- 首轮 `codex-sol` 回执为 `BLOCKED`，未提交；其部分实现和测试保留在工作区未提交改动中，备份在 `stash@{0}`（`PF-CONTRACT-01 codex partial (BLOCKED, circular finding)`）。
+- 已有内容：可选 `dispatch_contract` 结构解析、dispatch/run 的畸形契约退出码 2 负例、`docs/DESIGN.md` 草稿；首轮 `npm run check` 为 1036 通过 / 0 失败。
+- 主会话裁决 `docs/engineering/review/PF-CONTRACT-01-SCHEMA-DECISION-2026-12-05.md` 用任务包投影哈希消除循环；schema 已升为 v1.1，基线提交 `07f87e0`。
+- 从现有工作区继续，不要从零重写；若工作区内容与上述不符，停止并报告，不要猜测。
+- 首轮回执是 `BLOCKED`，必须重写；未提交工作区的证据不能直接当作交付证据复用。
 
 ## Goals and non-goals
 
@@ -54,13 +63,13 @@ risk: L3
 
 - Evidence: `分别用旧任务包和带合法/非法 dispatch_contract 的任务包跑 dispatch；旧输出逐字不变，非法字段退出码 2。`
 
-### C2. 封本校验在共同入口完成：仓库根、任务包 HEAD 一致性、仓库外普通文件、原始字节 SHA-256、schema、task_id、plan_version、approval_ref、criteria_sha256 以及全部 assets/probes 哈希。
+### C2. 封本校验在共同入口完成：仓库根、任务包 HEAD 一致性、仓库外普通文件、封本原始字节 SHA-256、schema、task_id、plan_version、approval_ref、criteria_sha256 以及全部 assets/probes 哈希；task_package 资产使用投影哈希，其余资产使用 HEAD blob 原始字节哈希。
 
-- Evidence: `tests/contract-seal.test.ts 覆盖每个失败分支；错误消息点名路径/字段；失败时没有 prompt、--out、执行器或 ledger 副作用。`
+- Evidence: `tests/contract-seal.test.ts 覆盖每个失败分支（含投影哈希与封本原始哈希两步）；错误消息点名路径/字段；失败时没有 prompt、--out、执行器或 ledger 副作用。`
 
-### C3. 任何绑定的 criteria 或 asset 字节变化都会拒绝旧封本；提升 plan_version 并重新批准、重新生成封本后通过；旧封本和旧结果保留但不可复用。
+### C3. 任何绑定的 criteria 或 asset 字节变化都会拒绝旧封本；仅更新任务包 seal_sha256 指针不改变 task_package 投影哈希；提升 plan_version 并重新批准、重新生成封本后通过；旧封本和旧结果保留但不可复用。
 
-- Evidence: `用临时 git 仓库逐项篡改 gate.json、package.json、脚本、测试、夹具、criteria；每项先拒绝，再换版本通过。`
+- Evidence: `用临时 git 仓库逐项篡改 gate.json、package.json、脚本、测试、夹具、criteria；每项先拒绝，再换版本通过；另证从占位指针端到端生成封本后投影哈希稳定。`
 
 ### C4. 独立探针交接可追溯：probe_id 与任务包一一对应，author 与 custodian 不同，handoff_ref 非空，路径受保护且不在 allowed_paths 写集内，哈希与 HEAD blob 一致。
 
@@ -79,8 +88,8 @@ risk: L3
 | ID | Observable outcome | Evidence |
 |---|---|---|
 | C1 | 任务包解析支持可选 dispatch_contract 并严格校验字段类型；无 dispatch_contract 时 dispatch/run 行为与改动前完全一致。 | 分别用旧任务包和带合法/非法 dispatch_contract 的任务包跑 dispatch；旧输出逐字不变，非法字段退出码 2。 |
-| C2 | 封本校验在共同入口完成：仓库根、任务包 HEAD 一致性、仓库外普通文件、原始字节 SHA-256、schema、task_id、plan_version、approval_ref、criteria_sha256 以及全部 assets/probes 哈希。 | tests/contract-seal.test.ts 覆盖每个失败分支；错误消息点名路径/字段；失败时没有 prompt、--out、执行器或 ledger 副作用。 |
-| C3 | 任何绑定的 criteria 或 asset 字节变化都会拒绝旧封本；提升 plan_version 并重新批准、重新生成封本后通过；旧封本和旧结果保留但不可复用。 | 用临时 git 仓库逐项篡改 gate.json、package.json、脚本、测试、夹具、criteria；每项先拒绝，再换版本通过。 |
+| C2 | 封本校验在共同入口完成：仓库根、任务包 HEAD 一致性、仓库外普通文件、封本原始字节 SHA-256、schema、task_id、plan_version、approval_ref、criteria_sha256 以及全部 assets/probes 哈希；task_package 资产使用投影哈希，其余资产使用 HEAD blob 原始字节哈希。 | tests/contract-seal.test.ts 覆盖每个失败分支（含投影哈希与封本原始哈希两步）；错误消息点名路径/字段；失败时没有 prompt、--out、执行器或 ledger 副作用。 |
+| C3 | 任何绑定的 criteria 或 asset 字节变化都会拒绝旧封本；仅更新任务包 seal_sha256 指针不改变 task_package 投影哈希；提升 plan_version 并重新批准、重新生成封本后通过；旧封本和旧结果保留但不可复用。 | 用临时 git 仓库逐项篡改 gate.json、package.json、脚本、测试、夹具、criteria；每项先拒绝，再换版本通过；另证从占位指针端到端生成封本后投影哈希稳定。 |
 | C4 | 独立探针交接可追溯：probe_id 与任务包一一对应，author 与 custodian 不同，handoff_ref 非空，路径受保护且不在 allowed_paths 写集内，哈希与 HEAD blob 一致。 | 正例通过；author==custodian、空 handoff_ref、路径不在 protected_paths、路径命中 allowed_paths、哈希不符分别拒绝。 |
 | C5 | flow run 复用同一条校验路径且在任何执行器/台账之前失败；dispatch --out 在失败时不存在；错误退出码为 2。 | run 的 sentinel 执行器未被调用；agent-runs.jsonl/quota.jsonl 无新增；--out 路径不存在。 |
 | C6 | 实现不越界：不修改 gate.json、package.json、src/cli.ts、任务包、计划或现有验收结论；typecheck、test、docs:check 全绿，交付提交可复核。 | git diff --stat 只含 allowed_paths；npm run check 与 docs:check 日志；check-return errors=0。 |
@@ -194,6 +203,8 @@ Confirm each line is untouched; stop and report on any hit:
 - Static checks: `npm run check` (typecheck + full test), `npm run docs:check`, `git diff --check`; every command with exit code.
 - Unit/integration: `node --test tests/contract-seal.test.ts tests/dispatch.test.ts tests/run.test.ts tests/task-package-core.test.ts tests/task-package.test.ts`, plus the full suite through `npm run check`.
 - Negative cases: invalid `dispatch_contract` and each tampered seal fixture must exit 2, name the failing field/asset, and leave `--out`, executor and ledgers untouched. Assert the error type and target path, not just a nonzero exit.
+- Projection: in a temp repo, start from a placeholder `seal_sha256`, generate a seal end to end, then assert the task-package projection hash is unchanged after the pointer is written; changing only the pointer must not invalidate the `task_package` asset. Also assert any other task-package byte change invalidates it.
+- Resume: rerun the partial tests from the current HEAD; do not reuse the prior pass count as delivery evidence.
 - Unverified: real third-party executor behavior is out of scope; this package uses the existing executor seam and sentinel tests. State any environment not actually exercised in the receipt.
 
 ## 派单预算
@@ -213,12 +224,12 @@ Confirm each line is untouched; stop and report on any hit:
 
 ## 需要决定
 
-- needs: lead
-- blocking: true
-- question: 
-- options: 
-- recommendation: 
-- consequence: 
+- needs: none
+- blocking: false
+- question: 无；循环摘要按 `PF-CONTRACT-01-SCHEMA-DECISION-2026-12-05.md` 的投影方案实施
+- options: 无
+- recommendation: 按裁决继续
+- consequence: 若实现偏离投影语义，C2/C3 不通过
 
 待你决定（0 项）
 
