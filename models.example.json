@@ -260,7 +260,7 @@
     },
     "agy": {
       "command": [
-        "/Users/zhuzhaoqi/.local/bin/agy",
+        "/Applications/My_everything/dsh/project-flow/scripts/executors/agy-login.sh",
         "-p",
         "{prompt}",
         "--model",
@@ -274,7 +274,7 @@
     },
     "agy-build": {
       "command": [
-        "/Users/zhuzhaoqi/.local/bin/agy",
+        "/Applications/My_everything/dsh/project-flow/scripts/executors/agy-login.sh",
         "-p",
         "{prompt}",
         "--model",
@@ -290,7 +290,7 @@
     },
     "agy-ro": {
       "command": [
-        "/Users/zhuzhaoqi/.local/bin/agy",
+        "/Applications/My_everything/dsh/project-flow/scripts/executors/agy-login.sh",
         "-p",
         "{prompt}",
         "--model",
