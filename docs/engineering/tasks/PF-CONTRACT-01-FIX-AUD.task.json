@@ -1,0 +1,153 @@
+{
+  "id": "PF-CONTRACT-01-FIX-AUD",
+  "title": "Independent audit of the PF-CONTRACT-01-FIX managed seal gate",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-CONTRACT-01-FIX"
+  ],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "9132354"
+  },
+  "objective": "Independently verify that the managed-run entry now enforces the dispatch contract seal before any side effect, that the original bypass is closed, that valid sealed and legacy unsealed packages keep their behavior, and that the fix did not touch the frozen seal module or the other entry points. Rebuild the seal and replay the rejection probes yourself; do not accept the builder receipt or its test output as evidence.",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md",
+      "section": "v1.1 seal format and §5 failure boundary"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CONTRACT-01-FIX.task.json",
+      "section": "C1-C4 and allowed paths"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-CONTRACT-01-FIX.md",
+      "section": "claims, evidence, unverified items"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-CONTRACT-01-AUD/C3.md",
+      "section": "the original P1 bypass and its reproduction"
+    },
+    {
+      "path": "src/commands/managed-job.ts"
+    },
+    {
+      "path": "src/core/contract-seal.ts"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-CONTRACT-01-FIX-AUD/**",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01-FIX-AUD.md",
+    "docs/engineering/tasks/PF-CONTRACT-01-FIX-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CONTRACT-01-FIX-AUD.md",
+    "docs/engineering/experience/GEN-PF-CONTRACT-01-FIX-AUD.md"
+  ],
+  "forbidden_paths": [
+    ".env",
+    ".env.*",
+    ".local/**",
+    "backups/**",
+    "docs/kit/**",
+    "src/**",
+    "tests/**",
+    "docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md",
+    "docs/engineering/tasks/PF-CONTRACT-01.task.json",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01.md",
+    "docs/engineering/tasks/PF-CONTRACT-01-FIX.task.json",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01-FIX.md",
+    "docs/engineering/evidence/PF-CONTRACT-01/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-FIX/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-AUD/**",
+    "gate.json",
+    "package.json",
+    "models.json",
+    "models.example.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "Reconstruct the original bypass and prove it is closed. With a sealed package whose task package bytes or plan_version do not match its approved seal, run both `dispatch` and `run --managed`; both must exit 2 before a state directory, journal event, attempt record or executor sentinel exists, and the managed ledger root must be byte-identical before and after. A valid sealed package must still be accepted and launched, and a legacy unsealed package must remain accepted with its prior behavior.",
+      "evidence": "docs/engineering/evidence/PF-CONTRACT-01-FIX-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "Verify the seal check consumes one byte snapshot and runs before every side effect. Show that changing only the worktree bytes (for example appending a newline, JSON semantics unchanged) is rejected with `ManagedJobInputError`/exit 2 and leaves the ledger root absent or byte-identical; restoring the committed bytes makes the same package pass. Review the code path to confirm the file is read once and verifyContractSeal runs after parsing but before mkdirSync(stateDir), ledger.commitState and launchAttempt.",
+      "evidence": "docs/engineering/evidence/PF-CONTRACT-01-FIX-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "Run the full quality gate independently: `node --test tests/managed-job-cli.test.ts`, `npm run check`, `npm run docs:check`, `npm run build`, `git diff --check`, and check-return against base 321c7e5 with errors=0. Confirm the delivery changes only allowed paths and that the auditor modified no product code, tests, fixtures, task package or builder receipt.",
+      "evidence": "docs/engineering/evidence/PF-CONTRACT-01-FIX-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "Review the boundary: src/cli.ts, src/commands/dispatch.ts, src/commands/run.ts, src/core/contract-seal.ts, the frozen schema and the original task package must be unchanged; no alternate managed entry path may skip the check; ContractSealError must map to ManagedJobInputError/exit 2 rather than an internal error. Record residual P2 limitations from the original audit that this fix does not address.",
+      "evidence": "docs/engineering/evidence/PF-CONTRACT-01-FIX-AUD/C4.md"
+    }
+  ],
+  "non_goals": [
+    "No redesign of the seal format or the managed-run architecture.",
+    "No change to product code, tests, fixtures, task packages or the builder receipt.",
+    "No real credentials or external side effects."
+  ],
+  "red_lines": [
+    "Do not accept the builder receipt or its test output as independent evidence; rerun every probe.",
+    "Do not modify the task package or tests to make a probe pass.",
+    "Do not report a check as passed if it was skipped or run in a copy whose bytes differ from the delivery."
+  ],
+  "self_check": [
+    "Record the exact delivery commit and base for every command.",
+    "State which probes were rerun in this repository, not a temporary copy.",
+    "Name every unverified branch and residual P2."
+  ],
+  "estimate": {
+    "minutes": 45,
+    "extensionMinutes": 15,
+    "confidence": "medium",
+    "basis": "L3 executable audit of one guarded entry point, the original bypass probe and the full check.",
+    "primary": "dsh-audit",
+    "fallback": [
+      "grok-47-ro"
+    ]
+  },
+  "experience": {
+    "note": "Reuse the original audit's managed-bypass reproduction, then prove the same input is rejected after the fix. Independently rerun the seal probes.",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "kit/06-通用经验; tag=独立复核",
+        "rule": "验证结果要独立复核，不能只信成功输出。",
+        "why": "The audit must rebuild the seal and replay the rejection matrix itself.",
+        "evidence": "docs/kit/06-通用经验/LESSON-GEN-003-独立复核实际结果.md"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "One-line result",
+      "Criteria matrix",
+      "Changed files",
+      "Verification evidence",
+      "Unverified",
+      "Self-decisions",
+      "Human review required",
+      "Experience delivery check",
+      "Findings",
+      "Decisions required"
+    ]
+  },
+  "doc_impact": {
+    "note": "Audit evidence only; the seal schema and the fix are frozen by the builder."
+  }
+}
