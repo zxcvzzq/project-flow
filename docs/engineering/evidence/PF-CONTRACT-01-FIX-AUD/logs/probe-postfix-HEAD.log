@@ -1,0 +1,300 @@
+PASS C valid sealed managed exit 0
+PASS C valid sealed accepted+launched
+PASS C valid sealed executor sentinel appears
+PASS C valid sealed journal records submit/freeze/attempt
+PASS D legacy unsealed managed exit 0
+PASS D legacy unsealed accepted, not launched, queued
+PASS A pre-existing ledger seeded by legacy accept
+PASS A dispatch rejects plan_version divergence (exit 2, no --out)
+PASS A managed rejects plan_version divergence (exit 2, input error)
+PASS A managed rejection starts no executor
+PASS A managed rejection leaves ledger byte-identical
+PASS A2 dispatch rejects committed content divergence (exit 2, no --out)
+PASS A2 managed rejects committed content divergence (exit 2, input error)
+PASS A2 managed rejection starts no executor
+PASS A2 managed rejection leaves ledger absent
+PASS B dispatch rejects worktree byte drift (exit 2, no --out)
+PASS B managed rejects worktree byte drift (exit 2, input error)
+PASS B managed drift rejection starts no executor
+PASS B managed drift rejection leaves ledger absent
+PASS B restoring committed bytes accepts the same package
+
+--- SUMMARY ---
+{
+  "schemaVersion": 1,
+  "label": "post-fix-HEAD",
+  "cli": "/Applications/My_everything/dsh/project-flow/src/cli.ts",
+  "repoHead": "50eb1c482d644cf60b0721eb44c0a3fe6267377e",
+  "baseCommit": "50eb1c482d644cf60b0721eb44c0a3fe6267377e",
+  "checks": [
+    {
+      "name": "C valid sealed managed exit 0",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderrLine": ""
+      }
+    },
+    {
+      "name": "C valid sealed accepted+launched",
+      "ok": true,
+      "detail": {
+        "body": {
+          "schemaVersion": 1,
+          "ok": true,
+          "accepted": true,
+          "runId": "91599d96-8282-4868-9fb0-fb1c396be058",
+          "jobId": "JOB-91599d96-8282-4868-9fb0-fb1c396be058",
+          "state": "running",
+          "launched": true,
+          "pid": 9817,
+          "worktree": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-K4hkWo/ledger-valid/runs/91599d96-8282-4868-9fb0-fb1c396be058/worktrees/91599d96-a1",
+          "softDeadline": "2026-12-05T15:28:22Z",
+          "ledgerRoot": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-K4hkWo/ledger-valid",
+          "receiptPath": "docs/engineering/tasks/交付-T-FIX-AUD.md",
+          "plan": {
+            "taskId": "T-FIX-AUD",
+            "chain": [
+              "cmd-primary",
+              "cmd-backup"
+            ],
+            "minutes": 1,
+            "extensionMinutes": 1,
+            "requireCommit": false,
+            "checkReturn": false,
+            "baseSha": "738f5d2a77d7c4616839ca36717c56959164e951"
+          }
+        }
+      }
+    },
+    {
+      "name": "C valid sealed executor sentinel appears",
+      "ok": true,
+      "detail": {
+        "sentinel": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-K4hkWo/sentinel-valid"
+      }
+    },
+    {
+      "name": "C valid sealed journal records submit/freeze/attempt",
+      "ok": true,
+      "detail": {
+        "journalEvents": [
+          "job_submitted",
+          "plan_frozen",
+          "attempt_started",
+          "attempt_process_observed"
+        ]
+      }
+    },
+    {
+      "name": "D legacy unsealed managed exit 0",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderrLine": ""
+      }
+    },
+    {
+      "name": "D legacy unsealed accepted, not launched, queued",
+      "ok": true,
+      "detail": {
+        "body": {
+          "schemaVersion": 1,
+          "ok": true,
+          "accepted": true,
+          "runId": "d9431891-73d0-42b7-b47a-91e412a38ca0",
+          "jobId": "JOB-d9431891-73d0-42b7-b47a-91e412a38ca0",
+          "state": "queued",
+          "launched": false,
+          "pid": null,
+          "worktree": null,
+          "softDeadline": null,
+          "ledgerRoot": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-K4hkWo/ledger-legacy",
+          "receiptPath": "docs/engineering/tasks/交付-T-FIX-AUD-LEGACY.md",
+          "plan": {
+            "taskId": "T-FIX-AUD-LEGACY",
+            "chain": [
+              "cmd-primary",
+              "cmd-backup"
+            ],
+            "minutes": 1,
+            "extensionMinutes": 1,
+            "requireCommit": false,
+            "checkReturn": false,
+            "baseSha": "738f5d2a77d7c4616839ca36717c56959164e951"
+          }
+        }
+      }
+    },
+    {
+      "name": "A pre-existing ledger seeded by legacy accept",
+      "ok": true,
+      "detail": {
+        "status": 0
+      }
+    },
+    {
+      "name": "A dispatch rejects plan_version divergence (exit 2, no --out)",
+      "ok": true,
+      "detail": {
+        "status": 2,
+        "outExists": false,
+        "stderrLine": "dispatch: Seal plan_version must match dispatch_contract.plan_version 2."
+      }
+    },
+    {
+      "name": "A managed rejects plan_version divergence (exit 2, input error)",
+      "ok": true,
+      "detail": {
+        "status": 2,
+        "body": {
+          "schemaVersion": 1,
+          "ok": false,
+          "runId": "538c3fa1",
+          "error": {
+            "code": "input",
+            "message": "Seal plan_version must match dispatch_contract.plan_version 2.",
+            "hint": "Use the committed task package bytes with the matching approved external seal; for contract changes, raise plan_version and obtain a fresh approval and seal before retrying. No managed run was accepted and nothing was written.",
+            "path": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-K4hkWo/approved.seal.json"
+          }
+        },
+        "stderrLine": ""
+      }
+    },
+    {
+      "name": "A managed rejection starts no executor",
+      "ok": true,
+      "detail": {
+        "sentinel": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-K4hkWo/sentinel-diverged"
+      }
+    },
+    {
+      "name": "A managed rejection leaves ledger byte-identical",
+      "ok": true,
+      "detail": {
+        "beforeSha": "24382421be168baffd3152ef59aa0085736f77e2e3916a554c3142d1aa0e057c",
+        "afterSha": "24382421be168baffd3152ef59aa0085736f77e2e3916a554c3142d1aa0e057c",
+        "filesBefore": 9,
+        "filesAfter": 9
+      }
+    },
+    {
+      "name": "A2 dispatch rejects committed content divergence (exit 2, no --out)",
+      "ok": true,
+      "detail": {
+        "status": 2,
+        "outExists": false,
+        "stderrLine": "dispatch: Seal task_package \"task.json\" sha256 does not match its projection."
+      }
+    },
+    {
+      "name": "A2 managed rejects committed content divergence (exit 2, input error)",
+      "ok": true,
+      "detail": {
+        "status": 2,
+        "body": {
+          "schemaVersion": 1,
+          "ok": false,
+          "runId": "538c3fa1",
+          "error": {
+            "code": "input",
+            "message": "Seal task_package \"task.json\" sha256 does not match its projection.",
+            "hint": "Use the committed task package bytes with the matching approved external seal; for contract changes, raise plan_version and obtain a fresh approval and seal before retrying. No managed run was accepted and nothing was written.",
+            "path": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-K4hkWo/approved.seal.json"
+          }
+        }
+      }
+    },
+    {
+      "name": "A2 managed rejection starts no executor",
+      "ok": true,
+      "detail": {
+        "sentinel": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-K4hkWo/sentinel-tampered"
+      }
+    },
+    {
+      "name": "A2 managed rejection leaves ledger absent",
+      "ok": true,
+      "detail": {
+        "ledger": "<absent>"
+      }
+    },
+    {
+      "name": "B dispatch rejects worktree byte drift (exit 2, no --out)",
+      "ok": true,
+      "detail": {
+        "status": 2,
+        "outExists": false,
+        "stderrLine": "dispatch: task_package \"task.json\" worktree bytes differ from the HEAD blob."
+      }
+    },
+    {
+      "name": "B managed rejects worktree byte drift (exit 2, input error)",
+      "ok": true,
+      "detail": {
+        "status": 2,
+        "body": {
+          "schemaVersion": 1,
+          "ok": false,
+          "runId": "538c3fa1",
+          "error": {
+            "code": "input",
+            "message": "task_package \"task.json\" worktree bytes differ from the HEAD blob.",
+            "hint": "Use the committed task package bytes with the matching approved external seal; for contract changes, raise plan_version and obtain a fresh approval and seal before retrying. No managed run was accepted and nothing was written.",
+            "path": "task.json"
+          }
+        }
+      }
+    },
+    {
+      "name": "B managed drift rejection starts no executor",
+      "ok": true,
+      "detail": {
+        "sentinel": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-K4hkWo/sentinel-drift"
+      }
+    },
+    {
+      "name": "B managed drift rejection leaves ledger absent",
+      "ok": true,
+      "detail": {
+        "ledger": "<absent>"
+      }
+    },
+    {
+      "name": "B restoring committed bytes accepts the same package",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "body": {
+          "schemaVersion": 1,
+          "ok": true,
+          "accepted": true,
+          "runId": "89560cd7-bf88-4a77-a0e5-3b71318a634d",
+          "jobId": "JOB-89560cd7-bf88-4a77-a0e5-3b71318a634d",
+          "state": "queued",
+          "launched": false,
+          "pid": null,
+          "worktree": null,
+          "softDeadline": null,
+          "ledgerRoot": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-K4hkWo/ledger-drift",
+          "receiptPath": "docs/engineering/tasks/交付-T-FIX-AUD.md",
+          "plan": {
+            "taskId": "T-FIX-AUD",
+            "chain": [
+              "cmd-primary",
+              "cmd-backup"
+            ],
+            "minutes": 1,
+            "extensionMinutes": 1,
+            "requireCommit": false,
+            "checkReturn": false,
+            "baseSha": "50eb1c482d644cf60b0721eb44c0a3fe6267377e"
+          }
+        },
+        "stderrLine": ""
+      }
+    }
+  ],
+  "failed": [],
+  "ok": true
+}

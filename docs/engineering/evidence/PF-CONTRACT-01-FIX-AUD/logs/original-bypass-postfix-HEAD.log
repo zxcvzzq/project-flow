@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "repoHead": "c1eb063e6665e6619a37966ca3134429fcb49cb8",
+  "dispatch": {
+    "exitCode": 2,
+    "outExists": false,
+    "stderrLine": "dispatch: Seal plan_version must match dispatch_contract.plan_version 2.",
+    "rejectsPlanVersion": true
+  },
+  "managed": {
+    "exitCode": 2,
+    "stdoutLine": "",
+    "stderrLine": "run --managed: Seal plan_version must match dispatch_contract.plan_version 2.",
+    "executorSentinel": false,
+    "journalEvents": []
+  },
+  "bypassReproduced": false
+}

@@ -1,0 +1,33 @@
+# Quality gate run at HEAD 687b3e4 (macOS arm64, Node v24.14.1)
+
+targeted exit 0:
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31989.46525
+
+check exit 0:
+ℹ suites 0
+ℹ pass 1055
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 226464.579541
+
+docs:check exit 0:
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+
+build exit 0:
+> project-flow@0.1.0 build
+> tsc -p tsconfig.build.json && node scripts/build-info.mjs
+
+build-info：project-flow@0.1.0 687b3e47fbf2
+
+git diff --check exit 0 (no output)

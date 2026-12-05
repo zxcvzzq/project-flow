@@ -1,0 +1,355 @@
+PASS C valid sealed managed exit 0
+PASS C valid sealed accepted+launched
+PASS C valid sealed executor sentinel appears
+PASS C valid sealed journal records submit/freeze/attempt
+PASS D legacy unsealed managed exit 0
+PASS D legacy unsealed accepted, not launched, queued
+PASS A pre-existing ledger seeded by legacy accept
+PASS A dispatch rejects plan_version divergence (exit 2, no --out)
+FAIL A managed rejects plan_version divergence (exit 2, input error) :: {"status":0,"body":{"schemaVersion":1,"ok":true,"accepted":true,"runId":"e0ed891f-08ec-427b-bed2-a672dde25dc5","jobId":"JOB-e0ed891f-08ec-427b-bed2-a672dde25dc5","state":"running","launched":true,"pid":10957,"worktree":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-diverged/runs/e0ed891f-08ec-427b-bed2-a672dde25dc5/worktrees/e0ed891f-a1","softDeadline":"2026-12-05T15:28:40Z","ledgerRoot":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-diverged","receiptPath":"docs/engineering/tasks/交付-T-FIX-AUD.md","plan":{"taskId":"T-FIX-AUD","chain":["cmd-primary","cmd-backup"],"minutes":1,"extensionMinutes":1,"requireCommit":false,"checkReturn":false,"baseSha":"bd60b2b41f18aa9261d167cc480488205e27c04f"}},"stderrLine":""}
+FAIL A managed rejection starts no executor :: {"sentinel":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/sentinel-diverged"}
+FAIL A managed rejection leaves ledger byte-identical :: {"beforeSha":"3132d5a393863b6aaa8a8594fab4864a0f8ac8e30b59404bdf3f6580304d718b","afterSha":"cf0014fafb88cbe8d53b1f663f02f1fe4f41f16b26e27176ad26e0d5624b2187","filesBefore":9,"filesAfter":17}
+PASS A2 dispatch rejects committed content divergence (exit 2, no --out)
+FAIL A2 managed rejects committed content divergence (exit 2, input error) :: {"status":0,"body":{"schemaVersion":1,"ok":true,"accepted":true,"runId":"d3b6594b-24de-440d-a713-7d2cf282847d","jobId":"JOB-d3b6594b-24de-440d-a713-7d2cf282847d","state":"running","launched":true,"pid":11125,"worktree":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-bytes-diverged/runs/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1","softDeadline":"2026-12-05T15:28:41Z","ledgerRoot":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-bytes-diverged","receiptPath":"docs/engineering/tasks/交付-T-FIX-AUD.md","plan":{"taskId":"T-FIX-AUD","chain":["cmd-primary","cmd-backup"],"minutes":1,"extensionMinutes":1,"requireCommit":false,"checkReturn":false,"baseSha":"4fa761618a448f380425cd21eaaa38ccda9d674e"}}}
+FAIL A2 managed rejection starts no executor :: {"sentinel":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/sentinel-tampered"}
+FAIL A2 managed rejection leaves ledger absent :: {"ledger":"dir:projects\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350\nprojects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/events.jsonl:4b649fb2ed4c9f6b4908a91691b32404511f9a60d9acd9a789080f309dfeeb6b\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/outbox\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/projections\nprojects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/projections/runs.json:f8fe81e38e621943c9a48b316b553ce7bc193901dc4764ea40f644a591c8993a\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/tx\ndir:runs\ndir:runs/d3b6594b-24de-440d-a713-7d2cf282847d\nruns/d3b6594b-24de-440d-a713-7d2cf282847d/attempt-1.log:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\ndir:runs/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees\ndir:runs/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1\nruns/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1/.git:0f54ad4dfffda73b918924832d78930c799d65a8adbb33b5b2fa41154938c6de\nruns/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1/gate.json:4dfdf4c2e8f3f3c86a3ca3c75648d3ce52c2f43b9cda2a72ff2fc563c3825886\nruns/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1/package.json:2a7d836851443df210ba24d8ee8cecf8eb2723e09ee096bad6d68dcdd098fbcc\nruns/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1/task.json:fed535d5a8e52e6aba9ba54cbf017694681fe9d0b9d38f6e2320ce365c196e64"}
+PASS B dispatch rejects worktree byte drift (exit 2, no --out)
+FAIL B managed rejects worktree byte drift (exit 2, input error) :: {"status":0,"body":{"schemaVersion":1,"ok":true,"accepted":true,"runId":"94a3c915-8aed-4193-ab5c-d0bed0533bb5","jobId":"JOB-94a3c915-8aed-4193-ab5c-d0bed0533bb5","state":"running","launched":true,"pid":11243,"worktree":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-drift/runs/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1","softDeadline":"2026-12-05T15:28:42Z","ledgerRoot":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-drift","receiptPath":"docs/engineering/tasks/交付-T-FIX-AUD.md","plan":{"taskId":"T-FIX-AUD","chain":["cmd-primary","cmd-backup"],"minutes":1,"extensionMinutes":1,"requireCommit":false,"checkReturn":false,"baseSha":"346924d2fac28483b29f0094066208be00d96ca7"}}}
+FAIL B managed drift rejection starts no executor :: {"sentinel":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/sentinel-drift"}
+FAIL B managed drift rejection leaves ledger absent :: {"ledger":"dir:projects\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350\nprojects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/events.jsonl:2da3c05ccbb54465e4ea2cc78fdd89562b634883ef41e4d6268ab0d96e76164a\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/outbox\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/projections\nprojects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/projections/runs.json:9b5ca13e3246ab57ce5b31d440fb608ba1e947b5c824395e1c86d059a34509da\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/tx\ndir:runs\ndir:runs/94a3c915-8aed-4193-ab5c-d0bed0533bb5\nruns/94a3c915-8aed-4193-ab5c-d0bed0533bb5/attempt-1.log:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\ndir:runs/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees\ndir:runs/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1\nruns/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1/.git:d63d88cdcb89ac2d5914258829b1561c689f5f89a68e053005327c834b837a23\nruns/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1/gate.json:4dfdf4c2e8f3f3c86a3ca3c75648d3ce52c2f43b9cda2a72ff2fc563c3825886\nruns/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1/package.json:2a7d836851443df210ba24d8ee8cecf8eb2723e09ee096bad6d68dcdd098fbcc\nruns/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1/task.json:22f89c4bbea2cefc79da50e8a8d4f8e24696e631571a074f63515a85f17a83bc"}
+PASS B restoring committed bytes accepts the same package
+
+--- SUMMARY ---
+{
+  "schemaVersion": 1,
+  "label": "pre-fix-321c7e5",
+  "cli": "/tmp/pf-fix-audit/prefix-321c7e5/src/cli.ts",
+  "repoHead": "346924d2fac28483b29f0094066208be00d96ca7",
+  "baseCommit": "346924d2fac28483b29f0094066208be00d96ca7",
+  "checks": [
+    {
+      "name": "C valid sealed managed exit 0",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderrLine": ""
+      }
+    },
+    {
+      "name": "C valid sealed accepted+launched",
+      "ok": true,
+      "detail": {
+        "body": {
+          "schemaVersion": 1,
+          "ok": true,
+          "accepted": true,
+          "runId": "bc9230f4-c6a4-4862-967a-cbc5a7a94e2c",
+          "jobId": "JOB-bc9230f4-c6a4-4862-967a-cbc5a7a94e2c",
+          "state": "running",
+          "launched": true,
+          "pid": 10719,
+          "worktree": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-valid/runs/bc9230f4-c6a4-4862-967a-cbc5a7a94e2c/worktrees/bc9230f4-a1",
+          "softDeadline": "2026-12-05T15:28:38Z",
+          "ledgerRoot": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-valid",
+          "receiptPath": "docs/engineering/tasks/交付-T-FIX-AUD.md",
+          "plan": {
+            "taskId": "T-FIX-AUD",
+            "chain": [
+              "cmd-primary",
+              "cmd-backup"
+            ],
+            "minutes": 1,
+            "extensionMinutes": 1,
+            "requireCommit": false,
+            "checkReturn": false,
+            "baseSha": "2bb2516c8200d655417fc02be9225bf0689ef7f0"
+          }
+        }
+      }
+    },
+    {
+      "name": "C valid sealed executor sentinel appears",
+      "ok": true,
+      "detail": {
+        "sentinel": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/sentinel-valid"
+      }
+    },
+    {
+      "name": "C valid sealed journal records submit/freeze/attempt",
+      "ok": true,
+      "detail": {
+        "journalEvents": [
+          "job_submitted",
+          "plan_frozen",
+          "attempt_started",
+          "attempt_process_observed"
+        ]
+      }
+    },
+    {
+      "name": "D legacy unsealed managed exit 0",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderrLine": ""
+      }
+    },
+    {
+      "name": "D legacy unsealed accepted, not launched, queued",
+      "ok": true,
+      "detail": {
+        "body": {
+          "schemaVersion": 1,
+          "ok": true,
+          "accepted": true,
+          "runId": "d17f657f-3c70-44eb-8e23-dac3d118f96e",
+          "jobId": "JOB-d17f657f-3c70-44eb-8e23-dac3d118f96e",
+          "state": "queued",
+          "launched": false,
+          "pid": null,
+          "worktree": null,
+          "softDeadline": null,
+          "ledgerRoot": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-legacy",
+          "receiptPath": "docs/engineering/tasks/交付-T-FIX-AUD-LEGACY.md",
+          "plan": {
+            "taskId": "T-FIX-AUD-LEGACY",
+            "chain": [
+              "cmd-primary",
+              "cmd-backup"
+            ],
+            "minutes": 1,
+            "extensionMinutes": 1,
+            "requireCommit": false,
+            "checkReturn": false,
+            "baseSha": "2bb2516c8200d655417fc02be9225bf0689ef7f0"
+          }
+        }
+      }
+    },
+    {
+      "name": "A pre-existing ledger seeded by legacy accept",
+      "ok": true,
+      "detail": {
+        "status": 0
+      }
+    },
+    {
+      "name": "A dispatch rejects plan_version divergence (exit 2, no --out)",
+      "ok": true,
+      "detail": {
+        "status": 2,
+        "outExists": false,
+        "stderrLine": "dispatch: Seal plan_version must match dispatch_contract.plan_version 2."
+      }
+    },
+    {
+      "name": "A managed rejects plan_version divergence (exit 2, input error)",
+      "ok": false,
+      "detail": {
+        "status": 0,
+        "body": {
+          "schemaVersion": 1,
+          "ok": true,
+          "accepted": true,
+          "runId": "e0ed891f-08ec-427b-bed2-a672dde25dc5",
+          "jobId": "JOB-e0ed891f-08ec-427b-bed2-a672dde25dc5",
+          "state": "running",
+          "launched": true,
+          "pid": 10957,
+          "worktree": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-diverged/runs/e0ed891f-08ec-427b-bed2-a672dde25dc5/worktrees/e0ed891f-a1",
+          "softDeadline": "2026-12-05T15:28:40Z",
+          "ledgerRoot": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-diverged",
+          "receiptPath": "docs/engineering/tasks/交付-T-FIX-AUD.md",
+          "plan": {
+            "taskId": "T-FIX-AUD",
+            "chain": [
+              "cmd-primary",
+              "cmd-backup"
+            ],
+            "minutes": 1,
+            "extensionMinutes": 1,
+            "requireCommit": false,
+            "checkReturn": false,
+            "baseSha": "bd60b2b41f18aa9261d167cc480488205e27c04f"
+          }
+        },
+        "stderrLine": ""
+      }
+    },
+    {
+      "name": "A managed rejection starts no executor",
+      "ok": false,
+      "detail": {
+        "sentinel": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/sentinel-diverged"
+      }
+    },
+    {
+      "name": "A managed rejection leaves ledger byte-identical",
+      "ok": false,
+      "detail": {
+        "beforeSha": "3132d5a393863b6aaa8a8594fab4864a0f8ac8e30b59404bdf3f6580304d718b",
+        "afterSha": "cf0014fafb88cbe8d53b1f663f02f1fe4f41f16b26e27176ad26e0d5624b2187",
+        "filesBefore": 9,
+        "filesAfter": 17
+      }
+    },
+    {
+      "name": "A2 dispatch rejects committed content divergence (exit 2, no --out)",
+      "ok": true,
+      "detail": {
+        "status": 2,
+        "outExists": false,
+        "stderrLine": "dispatch: Seal task_package \"task.json\" sha256 does not match its projection."
+      }
+    },
+    {
+      "name": "A2 managed rejects committed content divergence (exit 2, input error)",
+      "ok": false,
+      "detail": {
+        "status": 0,
+        "body": {
+          "schemaVersion": 1,
+          "ok": true,
+          "accepted": true,
+          "runId": "d3b6594b-24de-440d-a713-7d2cf282847d",
+          "jobId": "JOB-d3b6594b-24de-440d-a713-7d2cf282847d",
+          "state": "running",
+          "launched": true,
+          "pid": 11125,
+          "worktree": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-bytes-diverged/runs/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1",
+          "softDeadline": "2026-12-05T15:28:41Z",
+          "ledgerRoot": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-bytes-diverged",
+          "receiptPath": "docs/engineering/tasks/交付-T-FIX-AUD.md",
+          "plan": {
+            "taskId": "T-FIX-AUD",
+            "chain": [
+              "cmd-primary",
+              "cmd-backup"
+            ],
+            "minutes": 1,
+            "extensionMinutes": 1,
+            "requireCommit": false,
+            "checkReturn": false,
+            "baseSha": "4fa761618a448f380425cd21eaaa38ccda9d674e"
+          }
+        }
+      }
+    },
+    {
+      "name": "A2 managed rejection starts no executor",
+      "ok": false,
+      "detail": {
+        "sentinel": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/sentinel-tampered"
+      }
+    },
+    {
+      "name": "A2 managed rejection leaves ledger absent",
+      "ok": false,
+      "detail": {
+        "ledger": "dir:projects\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350\nprojects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/events.jsonl:4b649fb2ed4c9f6b4908a91691b32404511f9a60d9acd9a789080f309dfeeb6b\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/outbox\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/projections\nprojects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/projections/runs.json:f8fe81e38e621943c9a48b316b553ce7bc193901dc4764ea40f644a591c8993a\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/tx\ndir:runs\ndir:runs/d3b6594b-24de-440d-a713-7d2cf282847d\nruns/d3b6594b-24de-440d-a713-7d2cf282847d/attempt-1.log:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\ndir:runs/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees\ndir:runs/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1\nruns/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1/.git:0f54ad4dfffda73b918924832d78930c799d65a8adbb33b5b2fa41154938c6de\nruns/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1/gate.json:4dfdf4c2e8f3f3c86a3ca3c75648d3ce52c2f43b9cda2a72ff2fc563c3825886\nruns/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1/package.json:2a7d836851443df210ba24d8ee8cecf8eb2723e09ee096bad6d68dcdd098fbcc\nruns/d3b6594b-24de-440d-a713-7d2cf282847d/worktrees/d3b6594b-a1/task.json:fed535d5a8e52e6aba9ba54cbf017694681fe9d0b9d38f6e2320ce365c196e64"
+      }
+    },
+    {
+      "name": "B dispatch rejects worktree byte drift (exit 2, no --out)",
+      "ok": true,
+      "detail": {
+        "status": 2,
+        "outExists": false,
+        "stderrLine": "dispatch: task_package \"task.json\" worktree bytes differ from the HEAD blob."
+      }
+    },
+    {
+      "name": "B managed rejects worktree byte drift (exit 2, input error)",
+      "ok": false,
+      "detail": {
+        "status": 0,
+        "body": {
+          "schemaVersion": 1,
+          "ok": true,
+          "accepted": true,
+          "runId": "94a3c915-8aed-4193-ab5c-d0bed0533bb5",
+          "jobId": "JOB-94a3c915-8aed-4193-ab5c-d0bed0533bb5",
+          "state": "running",
+          "launched": true,
+          "pid": 11243,
+          "worktree": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-drift/runs/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1",
+          "softDeadline": "2026-12-05T15:28:42Z",
+          "ledgerRoot": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-drift",
+          "receiptPath": "docs/engineering/tasks/交付-T-FIX-AUD.md",
+          "plan": {
+            "taskId": "T-FIX-AUD",
+            "chain": [
+              "cmd-primary",
+              "cmd-backup"
+            ],
+            "minutes": 1,
+            "extensionMinutes": 1,
+            "requireCommit": false,
+            "checkReturn": false,
+            "baseSha": "346924d2fac28483b29f0094066208be00d96ca7"
+          }
+        }
+      }
+    },
+    {
+      "name": "B managed drift rejection starts no executor",
+      "ok": false,
+      "detail": {
+        "sentinel": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/sentinel-drift"
+      }
+    },
+    {
+      "name": "B managed drift rejection leaves ledger absent",
+      "ok": false,
+      "detail": {
+        "ledger": "dir:projects\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350\nprojects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/events.jsonl:2da3c05ccbb54465e4ea2cc78fdd89562b634883ef41e4d6268ab0d96e76164a\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/outbox\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/projections\nprojects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/projections/runs.json:9b5ca13e3246ab57ce5b31d440fb608ba1e947b5c824395e1c86d059a34509da\ndir:projects/4888fc6c3ee2481ad58abe895d88cb2bd2f2a6ac615e2412e2fd1e9bdb5d3350/tx\ndir:runs\ndir:runs/94a3c915-8aed-4193-ab5c-d0bed0533bb5\nruns/94a3c915-8aed-4193-ab5c-d0bed0533bb5/attempt-1.log:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\ndir:runs/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees\ndir:runs/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1\nruns/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1/.git:d63d88cdcb89ac2d5914258829b1561c689f5f89a68e053005327c834b837a23\nruns/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1/gate.json:4dfdf4c2e8f3f3c86a3ca3c75648d3ce52c2f43b9cda2a72ff2fc563c3825886\nruns/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1/package.json:2a7d836851443df210ba24d8ee8cecf8eb2723e09ee096bad6d68dcdd098fbcc\nruns/94a3c915-8aed-4193-ab5c-d0bed0533bb5/worktrees/94a3c915-a1/task.json:22f89c4bbea2cefc79da50e8a8d4f8e24696e631571a074f63515a85f17a83bc"
+      }
+    },
+    {
+      "name": "B restoring committed bytes accepts the same package",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "body": {
+          "schemaVersion": 1,
+          "ok": true,
+          "accepted": true,
+          "runId": "64148795-4254-44fb-b19c-76dfedd68ae9",
+          "jobId": "JOB-64148795-4254-44fb-b19c-76dfedd68ae9",
+          "state": "queued",
+          "launched": false,
+          "pid": null,
+          "worktree": null,
+          "softDeadline": null,
+          "ledgerRoot": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-fix-aud-A5uC9Y/ledger-drift",
+          "receiptPath": "docs/engineering/tasks/交付-T-FIX-AUD.md",
+          "plan": {
+            "taskId": "T-FIX-AUD",
+            "chain": [
+              "cmd-primary",
+              "cmd-backup"
+            ],
+            "minutes": 1,
+            "extensionMinutes": 1,
+            "requireCommit": false,
+            "checkReturn": false,
+            "baseSha": "346924d2fac28483b29f0094066208be00d96ca7"
+          }
+        },
+        "stderrLine": ""
+      }
+    }
+  ],
+  "failed": [
+    "A managed rejects plan_version divergence (exit 2, input error)",
+    "A managed rejection starts no executor",
+    "A managed rejection leaves ledger byte-identical",
+    "A2 managed rejects committed content divergence (exit 2, input error)",
+    "A2 managed rejection starts no executor",
+    "A2 managed rejection leaves ledger absent",
+    "B managed rejects worktree byte drift (exit 2, input error)",
+    "B managed drift rejection starts no executor",
+    "B managed drift rejection leaves ledger absent"
+  ],
+  "ok": false
+}

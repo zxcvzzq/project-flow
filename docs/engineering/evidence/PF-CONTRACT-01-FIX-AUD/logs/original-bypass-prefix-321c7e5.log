@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "repoHead": "420d4940cdf160c61889f60df2c017a4f64edcbd",
+  "dispatch": {
+    "exitCode": 2,
+    "outExists": false,
+    "stderrLine": "dispatch: Seal plan_version must match dispatch_contract.plan_version 2.",
+    "rejectsPlanVersion": true
+  },
+  "managed": {
+    "exitCode": 0,
+    "stdoutLine": "managed job accepted: JOB-70fae17f-c2a1-47e6-9f63-348f81888a2e",
+    "stderrLine": "",
+    "executorSentinel": true,
+    "journalEvents": [
+      "job_submitted",
+      "plan_frozen",
+      "attempt_started",
+      "attempt_process_observed"
+    ],
+    "ledgerEventsFile": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-managed-bypass-NsbDpm/ledger/projects/27a94ce46c8339233768f95ff714087f73bb64562be2c85bf30b4a36f621589a/events.jsonl"
+  },
+  "bypassReproduced": true
+}
