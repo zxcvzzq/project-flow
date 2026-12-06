@@ -62,6 +62,7 @@ verified_against: 4408cdc45bf7da7ee95f72269463b2766789ce88
 - `git diff --check` → 退出码 `0`，无输出（无空白错误）。
 - 固定基线对照：`git diff --stat 9c21049` → 16 files changed；另新增证据 `docs/engineering/evidence/PF-EXP-01/verification.md`、`docs/engineering/experience/GEN-PF-EXP-01.md` 与本回执，全部路径 ⊆ `allowed_paths`；`changedCount=18` 为除回执外的 18 个变更路径。
 - 无自动收录/晋升：`tests/lesson.test.ts` 的三库快照用例在跑完 `lesson suggest`/`brief`/`dispatch`/`check-return`/`lesson promote` 后断言 operator/project/kit 三库字节不变，仅人工 `lesson add`（默认 operator，`--to=project` 时 project）才写入；`grep` 命令层未发现对 `lesson add`/`promote` 的自动调用（命中仅为注释/提示文本）。
+- 提交回执后复跑同一命令 → 退出码 `0`，`check-return: passed (no formal issues).`，`errors=0 warnings=0`（FACT-02 已密封，FACT-03/04/05 与 CR 规则全绿）。
 - 密封前 `node src/cli.ts check-return --task=docs/engineering/tasks/PF-EXP-01.task.json --receipt=docs/engineering/tasks/交付-PF-EXP-01.md --base=9c21049e636ca3cad3720de59727931941acf060` → 退出码 `1`，唯一 error 为 `FACT-02 receipt is not committed at HEAD ...; the working-tree facts are not sealed`（PF-EFF-05 要求回执先提交再校验，属预期红）；提交回执后对同一命令复跑。
 
 ## 交付事实
@@ -84,7 +85,8 @@ verified_against: 4408cdc45bf7da7ee95f72269463b2766789ce88
     { "command": "node --test tests/task-package-core.test.ts tests/task-package.test.ts tests/brief-core.test.ts tests/brief.test.ts tests/dispatch.test.ts tests/check-return.test.ts tests/check-return-core.test.ts tests/lesson.test.ts tests/mcp-server.test.ts", "exitCode": 0, "total": 234, "passed": 234, "failed": 0 },
     { "command": "npm test", "exitCode": 0, "total": 1171, "passed": 1171, "failed": 0 },
     { "command": "npm run docs:check", "exitCode": 0 },
-    { "command": "git diff --check", "exitCode": 0 }
+    { "command": "git diff --check", "exitCode": 0 },
+    { "command": "node src/cli.ts check-return --task=docs/engineering/tasks/PF-EXP-01.task.json --receipt=docs/engineering/tasks/交付-PF-EXP-01.md --base=9c21049e636ca3cad3720de59727931941acf060 (post-seal)", "exitCode": 0 }
   ],
   "evidence": [
     { "path": "docs/engineering/evidence/PF-EXP-01/verification.md" }
