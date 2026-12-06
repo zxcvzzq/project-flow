@@ -663,3 +663,469 @@ export function readCommittedReceipt(git: SealingGit, receiptRel: string | undef
   }
   return { state: 'ok', blob, receipt: committedReceipt, facts: extractDeliveryFacts(committedReceipt) };
 }
+
+// ---------------------------------------------------------------------------
+// PF-CHECK-01: strict formal receipt section & `## 检查结果` parser (pure).
+// Only invoked when the task package declares `check_contract`.
+// Legacy receipts never call these functions and keep their original leniency.
+// ---------------------------------------------------------------------------
+
+export type CheckResultState = 'executed' | 'planned' | 'skipped' | 'pending_review';
+export type CheckResultOutcome = 'pass' | 'fail' | 'unverified';
+
+export interface CheckResultRow {
+  checkId: string;
+  criterionId: string;
+  state: CheckResultState;
+  outcome: CheckResultOutcome;
+  evidencePath?: string;
+  executedBy?: string;
+  reviewRef?: string;
+  reason?: string;
+}
+
+export interface ParsedCheckResults {
+  schemaVersion: 1;
+  taskId: string;
+  planVersion: number;
+  sealSha256?: string;
+  objectVersion: string;
+  results: CheckResultRow[];
+}
+
+export interface FormalSectionIssue {
+  message: string;
+  hint: string;
+  line?: number;
+  checkId?: string;
+}
+
+export type FormalExactJsonResult =
+  | { ok: true; section: Section; blockLine: number; parsed: unknown }
+  | { ok: false; issue: FormalSectionIssue };
+
+/**
+ * Locate an exact level-2 heading (`## <exactTitle>`) containing exactly one closed
+ * fenced ```json block and parse it strictly. Rejects missing, duplicate, unclosed,
+ * multi-block or invalid JSON sections.
+ */
+export function parseExactJsonSection(receipt: Receipt, exactTitle: string): FormalExactJsonResult {
+  const matches = receipt.sections.filter((section) => section.title.trim() === exactTitle);
+  if (matches.length === 0) {
+    return {
+      ok: false,
+      issue: {
+        message: `missing required ## ${exactTitle} section`,
+        hint: `Add an exact ## ${exactTitle} section containing one closed fenced \`\`\`json block.`,
+      },
+    };
+  }
+  if (matches.length > 1) {
+    return {
+      ok: false,
+      issue: {
+        message: `duplicate ## ${exactTitle} section (${matches.length} occurrences)`,
+        hint: `Keep exactly one ## ${exactTitle} section in the receipt.`,
+        line: matches[1]!.startLine,
+      },
+    };
+  }
+
+  const section = matches[0]!;
+  const jsonBlocks: FencedBlock[] = [];
+  let open: { fence: string; info: string; startIndex: number; lines: string[] } | undefined;
+
+  for (let index = 0; index < section.lines.length; index += 1) {
+    const line = section.lines[index] ?? '';
+    const openMatch = /^\s{0,3}(`{3,}|~{3,})([A-Za-z0-9_+-]*)\s*$/.exec(line);
+    if (open === undefined) {
+      if (openMatch) {
+        open = {
+          fence: (openMatch[1] ?? '').slice(0, 3),
+          info: (openMatch[2] ?? '').toLowerCase(),
+          startIndex: index,
+          lines: [],
+        };
+      }
+      continue;
+    }
+    const closing = /^\s{0,3}(`{3,}|~{3,})\s*$/.exec(line);
+    if (closing !== null && (closing[1] ?? '').slice(0, 3) === open.fence) {
+      if (open.info === 'json') {
+        jsonBlocks.push({ text: open.lines.join('\n'), line: section.startLine + open.startIndex + 1 });
+      }
+      open = undefined;
+    } else {
+      open.lines.push(line);
+    }
+  }
+
+  if (open !== undefined) {
+    return {
+      ok: false,
+      issue: {
+        message: `unclosed fenced block inside ## ${exactTitle}`,
+        hint: `Close the fenced code block inside ## ${exactTitle}.`,
+        line: section.startLine + open.startIndex + 1,
+      },
+    };
+  }
+  if (jsonBlocks.length === 0) {
+    return {
+      ok: false,
+      issue: {
+        message: `## ${exactTitle} holds no closed fenced \`\`\`json block`,
+        hint: `Add exactly one closed \`\`\`json block inside ## ${exactTitle}.`,
+        line: section.startLine,
+      },
+    };
+  }
+  if (jsonBlocks.length > 1) {
+    return {
+      ok: false,
+      issue: {
+        message: `## ${exactTitle} holds ${jsonBlocks.length} fenced \`\`\`json blocks; expected exactly one`,
+        hint: `Keep only one \`\`\`json block inside ## ${exactTitle}.`,
+        line: jsonBlocks[1]!.line,
+      },
+    };
+  }
+
+  const block = jsonBlocks[0]!;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(block.text);
+  } catch {
+    return {
+      ok: false,
+      issue: {
+        message: `## ${exactTitle} fenced JSON block is not valid JSON`,
+        hint: `Fix the JSON syntax inside ## ${exactTitle}.`,
+        line: block.line,
+      },
+    };
+  }
+  if (!isPlainObject(parsed)) {
+    return {
+      ok: false,
+      issue: {
+        message: `## ${exactTitle} JSON block must be a JSON object`,
+        hint: `Replace the JSON value inside ## ${exactTitle} with an object.`,
+        line: block.line,
+      },
+    };
+  }
+
+  return { ok: true, section, blockLine: block.line, parsed };
+}
+
+const CHECK_RESULTS_ROOT_KEYS = new Set([
+  'schemaVersion',
+  'taskId',
+  'planVersion',
+  'sealSha256',
+  'objectVersion',
+  'results',
+]);
+
+const CHECK_RESULT_ROW_KEYS = new Set([
+  'checkId',
+  'criterionId',
+  'state',
+  'outcome',
+  'evidencePath',
+  'executedBy',
+  'reviewRef',
+  'reason',
+]);
+
+const CHECK_RESULT_STATES = new Set<CheckResultState>(['executed', 'planned', 'skipped', 'pending_review']);
+const CHECK_RESULT_OUTCOMES = new Set<CheckResultOutcome>(['pass', 'fail', 'unverified']);
+
+export interface FormalCheckResultsParseOutput {
+  sectionFound: boolean;
+  blockLine?: number;
+  rootValid: boolean;
+  root?: Omit<ParsedCheckResults, 'results'> & { results: Array<{ index: number; rawCheckId?: string; row?: CheckResultRow }> };
+  issues: FormalSectionIssue[];
+}
+
+function exactNonEmptyStr(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  if (value.trim() === '' || value !== value.trim()) return undefined;
+  return value;
+}
+
+/**
+ * Strictly parse `## 检查结果` for formal packages. Returns root metadata + parsed rows + issues;
+ * invalid root fields set `rootValid: false` so downstream CR-15/CR-16/CR-17 can skip derived checks.
+ */
+export function parseFormalCheckResultsSection(receipt: Receipt): FormalCheckResultsParseOutput {
+  const exact = parseExactJsonSection(receipt, '检查结果');
+  if (!exact.ok) {
+    const missing = exact.issue.message.startsWith('missing required ');
+    return {
+      sectionFound: !missing,
+      ...(exact.issue.line !== undefined ? { blockLine: exact.issue.line } : {}),
+      rootValid: false,
+      issues: [exact.issue],
+    };
+  }
+
+  const line = exact.blockLine;
+  const obj = exact.parsed as Record<string, unknown>;
+  const issues: FormalSectionIssue[] = [];
+  let rootValid = true;
+
+  for (const key of Object.keys(obj)) {
+    if (!CHECK_RESULTS_ROOT_KEYS.has(key)) {
+      rootValid = false;
+      issues.push({
+        message: `## 检查结果 has unknown root field "${key}"`,
+        hint: 'Use only schemaVersion, taskId, planVersion, sealSha256 (when sealed), objectVersion, and results.',
+        line,
+      });
+    }
+  }
+
+  if (obj.schemaVersion !== 1) {
+    rootValid = false;
+    issues.push({
+      message: '## 检查结果 schemaVersion must be 1',
+      hint: 'Set schemaVersion to integer 1.',
+      line,
+    });
+  }
+
+  const taskId = exactNonEmptyStr(obj.taskId);
+  if (taskId === undefined) {
+    rootValid = false;
+    issues.push({
+      message: '## 检查结果 taskId must be a non-empty string without surrounding whitespace',
+      hint: 'Set taskId to the task package id.',
+      line,
+    });
+  }
+
+  const planVersion =
+    typeof obj.planVersion === 'number' && Number.isSafeInteger(obj.planVersion) && obj.planVersion > 0
+      ? obj.planVersion
+      : undefined;
+  if (planVersion === undefined) {
+    rootValid = false;
+    issues.push({
+      message: '## 检查结果 planVersion must be a positive safe integer',
+      hint: 'Set planVersion to match check_contract.planVersion.',
+      line,
+    });
+  }
+
+  let sealSha256: string | undefined;
+  if (Object.hasOwn(obj, 'sealSha256')) {
+    if (typeof obj.sealSha256 !== 'string' || !/^[0-9a-f]{64}$/.test(obj.sealSha256)) {
+      rootValid = false;
+      issues.push({
+        message: '## 检查结果 sealSha256 must be 64 lowercase hexadecimal characters',
+        hint: 'Set sealSha256 to match dispatch_contract.seal_sha256, or omit it when unsealed.',
+        line,
+      });
+    } else {
+      sealSha256 = obj.sealSha256;
+    }
+  }
+
+  let objectVersion: string | undefined;
+  if (typeof obj.objectVersion !== 'string' || !/^[0-9a-f]{40,64}$/.test(obj.objectVersion)) {
+    rootValid = false;
+    issues.push({
+      message: '## 检查结果 objectVersion must be a full lowercase commit OID',
+      hint: 'Set objectVersion to the full lowercase commit hash matching facts.head.',
+      line,
+    });
+  } else {
+    objectVersion = obj.objectVersion;
+  }
+
+  if (!Array.isArray(obj.results)) {
+    rootValid = false;
+    issues.push({
+      message: '## 检查结果 results must be an array',
+      hint: 'Provide a results array with one entry per check_contract check.',
+      line,
+    });
+    return { sectionFound: true, blockLine: line, rootValid: false, issues };
+  }
+
+  const parsedRows: Array<{ index: number; rawCheckId?: string; row?: CheckResultRow }> = [];
+  obj.results.forEach((entry, index) => {
+    const prefix = `results[${index}]`;
+    if (!isPlainObject(entry)) {
+      issues.push({
+        message: `## 检查结果 ${prefix} must be an object`,
+        hint: 'Each entry in results must be a JSON object.',
+        line,
+      });
+      parsedRows.push({ index });
+      return;
+    }
+
+    const rawCheckId = typeof entry.checkId === 'string' ? entry.checkId : undefined;
+    const rowIssuesStart = issues.length;
+
+    for (const key of Object.keys(entry)) {
+      if (!CHECK_RESULT_ROW_KEYS.has(key)) {
+        issues.push({
+          message: `## 检查结果 ${prefix}${rawCheckId ? ` (${rawCheckId})` : ''} has unknown field "${key}"`,
+          hint: 'Allowed result fields: checkId, criterionId, state, outcome, evidencePath, executedBy, reviewRef, reason.',
+          line,
+          ...(rawCheckId !== undefined ? { checkId: rawCheckId } : {}),
+        });
+      }
+    }
+
+    const checkId = exactNonEmptyStr(entry.checkId);
+    if (checkId === undefined) {
+      issues.push({
+        message: `## 检查结果 ${prefix}.checkId must be a non-empty string without surrounding whitespace`,
+        hint: 'Set checkId to the contract checkId.',
+        line,
+      });
+    }
+
+    const criterionId = exactNonEmptyStr(entry.criterionId);
+    if (criterionId === undefined) {
+      issues.push({
+        message: `## 检查结果 ${prefix}.criterionId${checkId ? ` (${checkId})` : ''} must be a non-empty string without surrounding whitespace`,
+        hint: 'Set criterionId to the contract criterionId for this check.',
+        line,
+        ...(checkId !== undefined ? { checkId } : {}),
+      });
+    }
+
+    const state =
+      typeof entry.state === 'string' && CHECK_RESULT_STATES.has(entry.state as CheckResultState)
+        ? (entry.state as CheckResultState)
+        : undefined;
+    if (state === undefined) {
+      issues.push({
+        message: `## 检查结果 ${prefix}.state${checkId ? ` (${checkId})` : ''} must be executed, planned, skipped or pending_review`,
+        hint: 'Use one of executed, planned, skipped, pending_review.',
+        line,
+        ...(checkId !== undefined ? { checkId } : {}),
+      });
+    }
+
+    const outcome =
+      typeof entry.outcome === 'string' && CHECK_RESULT_OUTCOMES.has(entry.outcome as CheckResultOutcome)
+        ? (entry.outcome as CheckResultOutcome)
+        : undefined;
+    if (outcome === undefined) {
+      issues.push({
+        message: `## 检查结果 ${prefix}.outcome${checkId ? ` (${checkId})` : ''} must be pass, fail or unverified`,
+        hint: 'Use pass or fail when executed; use unverified when planned/skipped/pending_review.',
+        line,
+        ...(checkId !== undefined ? { checkId } : {}),
+      });
+    }
+
+    const optionalNonEmpty = (field: 'evidencePath' | 'executedBy' | 'reviewRef' | 'reason'): string | undefined => {
+      if (!Object.hasOwn(entry, field)) return undefined;
+      const value = entry[field];
+      if (typeof value !== 'string' || value.trim() === '') {
+        issues.push({
+          message: `## 检查结果 ${prefix}.${field}${checkId ? ` (${checkId})` : ''} must be a non-empty string`,
+          hint: `Provide a non-empty string for ${field} or omit it if optional for this state.`,
+          line,
+          ...(checkId !== undefined ? { checkId } : {}),
+        });
+        return undefined;
+      }
+      return value.trim();
+    };
+
+    const evidencePath = optionalNonEmpty('evidencePath');
+    const executedBy = optionalNonEmpty('executedBy');
+    const reviewRef = optionalNonEmpty('reviewRef');
+    const reason = optionalNonEmpty('reason');
+
+    if (state === 'executed') {
+      if (outcome === 'unverified') {
+        issues.push({
+          message: `## 检查结果 ${prefix}${checkId ? ` (${checkId})` : ''} has state=executed with outcome=unverified`,
+          hint: 'An executed check must have outcome=pass or outcome=fail.',
+          line,
+          ...(checkId !== undefined ? { checkId } : {}),
+        });
+      }
+      for (const [reqName, reqVal] of [
+        ['evidencePath', evidencePath],
+        ['executedBy', executedBy],
+        ['reviewRef', reviewRef],
+      ] as const) {
+        if (reqVal === undefined && !Object.hasOwn(entry, reqName)) {
+          issues.push({
+            message: `## 检查结果 ${prefix}${checkId ? ` (${checkId})` : ''} with state=executed requires ${reqName}`,
+            hint: `Add non-empty ${reqName} to the executed check result.`,
+            line,
+            ...(checkId !== undefined ? { checkId } : {}),
+          });
+        }
+      }
+    } else if (state !== undefined) {
+      if (outcome !== undefined && outcome !== 'unverified') {
+        issues.push({
+          message: `## 检查结果 ${prefix}${checkId ? ` (${checkId})` : ''} has state=${state} with outcome=${outcome}`,
+          hint: 'Checks with state planned, skipped or pending_review must have outcome=unverified.',
+          line,
+          ...(checkId !== undefined ? { checkId } : {}),
+        });
+      }
+      if (reason === undefined && !Object.hasOwn(entry, 'reason')) {
+        issues.push({
+          message: `## 检查结果 ${prefix}${checkId ? ` (${checkId})` : ''} with state=${state} requires non-empty reason`,
+          hint: 'Provide a non-empty reason explaining why the check is not executed/verified.',
+          line,
+          ...(checkId !== undefined ? { checkId } : {}),
+        });
+      }
+    }
+
+    if (issues.length === rowIssuesStart && checkId !== undefined && criterionId !== undefined && state !== undefined && outcome !== undefined) {
+      parsedRows.push({
+        index,
+        rawCheckId: checkId,
+        row: {
+          checkId,
+          criterionId,
+          state,
+          outcome,
+          ...(evidencePath !== undefined ? { evidencePath } : {}),
+          ...(executedBy !== undefined ? { executedBy } : {}),
+          ...(reviewRef !== undefined ? { reviewRef } : {}),
+          ...(reason !== undefined ? { reason } : {}),
+        },
+      });
+    } else {
+      parsedRows.push({ index, ...(rawCheckId !== undefined ? { rawCheckId } : {}) });
+    }
+  });
+
+  if (!rootValid || taskId === undefined || planVersion === undefined || objectVersion === undefined) {
+    return { sectionFound: true, blockLine: line, rootValid: false, issues };
+  }
+
+  return {
+    sectionFound: true,
+    blockLine: line,
+    rootValid: true,
+    root: {
+      schemaVersion: 1,
+      taskId,
+      planVersion,
+      ...(sealSha256 !== undefined ? { sealSha256 } : {}),
+      objectVersion,
+      results: parsedRows,
+    },
+    issues,
+  };
+}

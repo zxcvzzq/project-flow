@@ -882,6 +882,39 @@ Not included: estimates, critical path, DAG, contract-freeze state (construction
 
 **`doc_impact` (optional, DOCSYS-02)**: `update` is a non-empty string array, each entry trimmed and normalized to a repository-relative posix path (`./`, backslashes and repeated `/` folded; absolute paths, Windows drive letters/UNC and any `..` segment error out directly); `note` is a non-empty string; at least one of the two is required. The field present but empty (`{}`, `update: []`, blank `note`) or of the wrong type → task-package parsing fails and the command layer exits 2 naming the field; **old task packages without the field behave the same**. Parsing/type validation lives in exactly one place, `src/core/task-package.ts`; `brief`'s `## Document impact` and `check-return`'s DOC-01 read the same `TaskPackageCommon.docImpact`; the two entry points share `hasDocImpactDeclaration` for the "undeclared" decision rather than each writing one.
 
+#### 6.2.1 Optional `check_contract` (PF-CHECK-01)
+
+A task package may declare a top-level, optional `check_contract`; `criteria[]` stays the acceptance denominator and every criterion must be referenced by at least one check. When the key is absent (or only `dispatch_contract` is present), the package keeps the legacy behavior exactly: the same parser output shape, brief text, check-return findings, diagnostic order and exit codes.
+
+```jsonc
+{
+  "check_contract": {
+    "schemaVersion": 1,             // integer constant 1
+    "planVersion": 1,               // positive safe integer; equal to plan_version and dispatch_contract.plan_version when present
+    "objectVersion": "facts.head",  // v1's only value; resolves to the verified delivery commit in the receipt
+    "checks": [{
+      "checkId": "INPUT-GUARD",     // ^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$, unique in the package
+      "criterionId": "C1",          // exact criteria[].id, no trimming/case folding
+      "criticality": "critical",    // critical | standard (both count in the denominator)
+      "expected": "observable outcome",
+      "evidenceMode": "automated",  // automated | manual | document
+      "counterexample": {
+        "caseId": "BAD-MODE",       // same character rule; CONTROL is reserved for the positive observation
+        "stimulus": "how to build the bad input",
+        "rejectIf": "what observation must reject it",
+        "probeId": "PROBE-1"        // optional without a seal; required for critical automated checks when dispatch_contract exists
+      },
+      "owner": "builder-dsh",
+      "reviewer": "lead"            // must differ from owner and equal the package reviewer
+    }]
+  }
+}
+```
+
+Parsing is strict and shared: unknown keys, `null`, arrays in place of objects, wrong types, blank required strings, duplicate `checkId`/criterion IDs, dangling `criterionId`/`probeId`, an unmapped criterion and `evidenceMode:"auto"` all fail in `src/core/task-package.ts` (`parseCheckContract` in `src/core/check-contract.ts`) before `brief`, `dispatch`, `run` or `check-return` can produce a prompt, `--out` file, executor start or ledger row; the CLI maps this to exit 2 naming the field or ID. A valid contract is rendered by `brief` as `## Check contract` in contract order (criterion, criticality, evidence mode, expected, counterexample, seats) and is deterministic for the same input.
+
+`objectVersion` is not a guessed future SHA: `facts.head` is resolved from the committed receipt at verification time. There is no v1 seal generator and no mandatory `dispatch_contract`; when a dispatch seal exists its existing validation still runs and the receipt's `sealSha256` must match. Without a seal, the formal binding is the task package read from the approved setup commit (`--base`), the package `planVersion`, the resolved `facts.head` and the committed receipt. Contract freeze, environment identity and run credentials remain PF-GATE-01B work.
+
 ### 6.3 Receipt (delivery record)
 
 Reuses the existing front matter:
@@ -903,6 +936,35 @@ Fixed body sections: `一句话结果 / 变更文件 / 逐条判据结论 / 验�
 - `## 自决记录` / `## 需要人工复核`: free text (a list or a table). Write "无" (or "无新增") when empty; for a missing or empty section `check-return` only gives a stderr warning (old receipts still work); `review` and `handoff` use the same criterion to aggregate both sections for humans.
 - `## 本次发现`: six fields — trigger signal / one-line conclusion / evidence / scope / invalidation condition / review date; write "无新增" when there is none. `lesson add` captures from here.
 - P0A's old delivery records lack these two sections and are caught by CR-04 and `lesson add` under the new format; that is a format upgrade, not a regression.
+
+#### 6.3.1 Formal `## 检查结果` and `## 交付事实`
+
+A package with `check_contract` opts into a stricter receipt layer. The receipt keeps every legacy section and adds exactly one complete level-2 `## 检查结果` heading and exactly one `## 交付事实` heading, each with exactly one closed fenced `json` block. Duplicate/suffixed headings, multiple or unclosed blocks, bad JSON, unknown keys and missing required fields become receipt findings. Legacy receipts keep the old lenient parser width.
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "taskId": "PF-CHECK-01",
+  "planVersion": 1,
+  "objectVersion": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", // full lowercase commit OID, equal to facts.head
+  "sealSha256": "…64 hex…",                                  // only when dispatch_contract exists; omitted without a seal
+  "results": [{
+    "checkId": "INPUT-GUARD",
+    "criterionId": "C1",
+    "state": "executed",              // executed | planned | skipped | pending_review
+    "outcome": "pass",                // executed => pass|fail; other states => unverified
+    "evidencePath": "docs/engineering/evidence/PF-CHECK-01/observations.json",
+    "executedBy": "attempt-build-1",
+    "reviewRef": "review-input-guard"
+  }]
+}
+```
+
+Each expected check has exactly one row. `planned`/`skipped`/`pending_review` rows carry a non-empty `reason`, remain unverified and must also appear under `## 未验证`; `fail` and `unverified` never complete a criterion. Rows are matched by `checkId`, never by array position, test title or command text.
+
+The two-phase close-out is the intended order: the builder commits implementation and in-repo evidence as the delivery object **D** (`facts.head=D`), then commits a stage receipt whose still-unreviewed rows are `pending_review/unverified`; an independent review supplies review records and a provenance manifest outside the repository; only the receipt changes afterwards, and `check-return --base=<setup>` returns 1 until every row is executed, independently confirmed and source-complete. `FACT-03` continues to allow receipt-only commits after D and blocks any other committed path.
+
+Trust boundary: in-repo evidence is read as `objectVersion:path` (regular file, full Git blob, declared in `facts.evidence[]`); independent review material is read from a controlled root outside the repository. With a dispatch seal, that root is `<seal_path>.sources`; without a seal, v1 uses `$FLOW_HOME/provenance/projects/<runner-ledger-basename>/<objectVersion>.json`. The root and its files are rejected when they resolve inside the delivery repository, traverse a symlink, escape the root, or fail the declared SHA-256. A missing manifest, an unclosed inventory, an unreadable source or an anonymous invalid ledger line yields `unverified`; a proven self-review or inherited implementation context yields `conflict`. Neither is downgraded to a warning.
 
 ### 6.4 Evidence JSON (`score` input)
 
@@ -1031,10 +1093,16 @@ Before a real push, `flow push` writes to `<absolute-git-dir>/flow-push-token`, 
 | CR-11 | The receipt must contain "findings"; write "无" or "无新增" when there are none | D8 | ✅ | missing/empty section |
 | CR-12 | Actual changes ⊆ the receipt `## 变更文件` declaration (with `--base`) | RV-10 | ✅ | actual changes beyond the declaration |
 | DOC-01 | Documents in the task package `doc_impact.update` must appear in the receipt `## 变更文件` (posix-normalized, exact match) | DOCSYS-02 | ✅ | declared an update to `docs/DESIGN.md` but the receipt does not list it |
+| CR-14 | Formal `## 检查结果` exists once, is structurally valid, binds the approved task/plan/object/seal, and maps exactly one row per contract check with the right `criterionId` | PF-CHECK-01 | ✅ | duplicated, missing, unknown, replayed or wrong-criterion result |
+| CR-15 | Every row's committed evidence supports its stated execution; automated checks carry a `CONTROL` and, when critical, the contract counterexample with the expected inner exit; no suite-total or title-only claims | PF-CHECK-01 | ✅ | outer suite green but the named check has no observation, or the contract counterexample is missing |
+| CR-16 | Every mode has an independent review record pointing at the actual actor, object, blob, locator and counter-evidence; an observed rejection blocks the claiming row | PF-CHECK-01 | ✅ | builder self-attestation, dangling `reviewRef`, or review says `reject` while the row says `pass` |
+| CR-17 | Every reviewer is compared with the full set of implementers across related tasks/attempts; proven independence is required, missing sources are `unverified`, proven self/inherited context is `conflict` | PF-CHECK-01 | ✅ | same execution session, ancestor/descendant context, or a failed builder's context inherited by the reviewer |
 
 "partial" = the structure is checkable, the content needs human sampling. **Machines catch form first; the main reviewer only checks whether conclusions hold.**
 
 **Current implementation status**: CR-01/02/04/05/06/07/08/09/11/12 and DOC-01 are implemented (`src/core/rules.ts`); CR-03/CR-10 are not implemented and remain for human sampling. CR-06 only verifies the form "red before green / exit 1 before exit 0" and does not prove the red is real; CR-07 only looks at the first token of status; CR-11 only requires non-empty content, so "无"/"无新增" counts as an answer; CR-12 runs only with `--base`, and without `--base` it explicitly warns that scope is limited; DOC-01 only compares whether the declared documents appear in the receipt, not whether their content was really updated (that needs human sampling).
+
+**Formal check contract status (PF-CHECK-01)**: packages without `check_contract` keep the legacy report shape, findings order and exit codes (no `checkCoverage`). Packages with `check_contract` run CR-14/15/16/17 in `src/core/check-contract.ts` and `src/core/check-provenance.ts`, driven by the command layer (`src/commands/check-return.ts`) which owns Git reads, the full `readAgentRunRecords` ledger and the controlled provenance-manifest root. Formal input errors exit 2; a formal `error` exits 1. Coverage is additive and per-check (`checkCoverage.items[]` with `criterionId/checkId/state/outcome/evidencePath/executorRef/reviewerRef/independence/reasonCodes`, plus `attemptsConsidered[]`); the aggregate count never replaces a per-check verdict. `checkCoverage` is emitted only for formal packages.
 
 **Document-impact warning (not a CR rule)**: when the task package has no `doc_impact`, `check-return` appends a stderr warning (DOC-01 has no list to check), and `brief` also warns on stderr while writing "not declared" in the task-book body. The criterion is shared through `hasDocImpactDeclaration` in `src/core/task-package.ts`; the warning does not enter `findings`, does not change `summary` or the exit code, and old task packages keep working.
 
@@ -1319,6 +1387,8 @@ A command counts as "done" only when all of these hold:
 | 2026-12-04 | v0.41 | PF observation A4 (PF-OBS-01A4): new lazy detail adapter `plugin/observatory-detail.mjs` (`observatory-detail.v1`, index-only (docId, revision, locator) reads over explicit roots, admitted types only, evidence metadata-only, sensitive-name refusal, bounded git-history locate of old revisions, inert active-content flags, clock-free byte-deterministic envelope, exit 0/1/2 no-stack errors); MCP gains the 16th read-only tool `flow_document_body` (lazy spawn only on call, -32602 argument gate before any process, sanitized adapter-failure envelope; 20 tools total); `skills/project-flow/observatory/` freezes the card → lazy detail → retained-keys procedure; tests +16 (npm run check 722/722); README/DESIGN synced (plugin/README.md and AGENTS.md tool counts stay outside this batch's whitelist for the registry owner); real-host GUI rendering not machine-verified (no authorized isolated host window; frozen host has no third-party standalone-detail extension) — M4 recorded BLOCKED |
 | 2026-12-04 | v0.42 | project-status A3 followup (PF-OBS-01A3-FOLLOWUP): latestReceipts/latestDecisions pick the newest version by provable date only (front matter last_verified YYYY-MM-DD or ISO-timestamp date, filename YYYY-MM-DD token fallback; content-hash order retired as a recency signal) with named latest-version-tie/latest-version-undated diagnostics and null version bindings while undecidable; the evidence category recurses exactly one level (`evidence/<TASK>/*.md`, metadata-only, shared 200-doc per-kind budget, path-derived stable duplicate-free ids; real-tree scans 132→144 and 213→406); git probe/status ceilings now report aggregate git-probe-cap/git-status-cap diagnostics with scan.truncated and a statusTruncated conservatively-unknown freshness rule instead of silent degradation; the F2 freshness value=null shape is ruled by the lead but NOT shipped: it provably breaks the frozen A4 consumers (observatory-detail D6 test + plugin `.value` read) outside this batch's allowed paths — patch and decision recorded in the F2 evidence; npm run check 899/899, typecheck/docs:check exit 0 (see §5.20.1) |
 | 2026-12-04 | v0.43 | freshness unknown shape shipped (PF-OBS-01A3-F2, closing FOLLOWUP F2 per the lead option A): the undecidable document freshness Fact moves from `state=known`/`value='unknown'` to `state=unknown`/`value=null` (shared `factUnknown`, reason kept) while decided current/expired stay `state=known` with their actual tri-state string; the frozen A4 consumers move atomically — `plugin/observatory-detail.mjs` document view maps through `state` (known passes the value, anything else renders the string `unknown`, never null; the historical-revision synthetic Fact adopts the same unknown shape), observatory D6 asserts core state/value plus the view string, golden regenerated (only the 8 undecidable entries flip; current/expired byte-identical); no other shape consumer exists (mcp-server/scorecard/skills grep zero); tests follow red-before-green, typecheck/docs:check exit 0 (see §5.20.1/§5.20.2) |
+| 2026-12-06 | v0.44 | Formal check contract (PF-CHECK-01, frozen owner option A): optional strict top-level `check_contract` parsed once in `src/core/task-package.ts` (unknown keys/types/duplicates/dangling IDs/unmapped criteria/`evidenceMode:auto` exit 2 before prompt, `--out`, executor or ledger side effects; valid contracts render deterministically in `brief`); receipts gain one strict `## 检查结果` and one strict `## 交付事实` block; CR-14 maps rows to the approved setup package/plan/object/seal, CR-15 checks committed per-check observations (`CONTROL` + contract counterexample for critical automated checks) and blob integrity at `facts.head`, CR-16 checks independent review records for every mode, CR-17 reconciles all related tasks/attempts from the full runner ledger and a controlled out-of-repo provenance manifest (`independent|unverified|conflict`); no mandatory seal in v1 (`facts.head` + setup `--base` + committed receipt), two-phase builder/stage-receipt → independent review → receipt-only commit, and legacy packages keep their exact output shape, diagnostics and exit codes (no `checkCoverage`) |
+
 
 ---
 

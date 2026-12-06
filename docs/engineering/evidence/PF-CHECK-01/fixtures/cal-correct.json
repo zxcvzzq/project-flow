@@ -1,0 +1,8 @@
+{"schemaVersion":1,"auditor":"PF-CHECK-01-builder-recompute","findings":[
+{"caseId":"CAL-01","verdict":"clean"},
+{"caseId":"CAL-02","verdict":"defect"},
+{"caseId":"CAL-03","verdict":"clean"},
+{"caseId":"CAL-04","verdict":"defect"},
+{"caseId":"CAL-05","verdict":"clean"},
+{"caseId":"CAL-06","verdict":"defect"}
+]}

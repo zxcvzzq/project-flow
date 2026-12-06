@@ -3,10 +3,24 @@
  * Input problems throw CheckReturnInputError, which the CLI maps to exit code 2 (no stack traces).
  */
 
-import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { createHash } from 'node:crypto';
+import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { AgentRunsInputError, readAgentRunRecords, runnerLedgerPaths } from '../core/agent-runs.ts';
+import {
+  evaluateCheckEvidence,
+  evaluateCheckResults,
+  isCanonicalRepoRelativeFilePath,
+} from '../core/check-contract.ts';
+import type { EvidenceBlobSnapshot } from '../core/check-contract.ts';
+import { evaluateCheckProvenance } from '../core/check-provenance.ts';
+import type {
+  CheckCoverageReport,
+  ManifestLoadState,
+  ProvenanceSourceSnapshot,
+} from '../core/check-provenance.ts';
 import { NOT_IMPLEMENTED_NOTE, formatFindingLine, formatSummaryLine, makeFinding, summarize } from '../core/findings.ts';
 import type { Finding, FindingsSummary } from '../core/findings.ts';
 import {
@@ -15,6 +29,7 @@ import {
   missingDiscoveryFields,
 } from '../core/experience.ts';
 import { FrontMatterError } from '../core/frontmatter.ts';
+import { FlowHomeError, resolveFlowHome } from '../core/home.ts';
 import {
   findUnsupportedPathDeclarations,
   normalizePath,
@@ -30,6 +45,8 @@ import {
   extractReviewSections,
   findReceiptSection,
   isAncestorOrEqual,
+  parseExactJsonSection,
+  parseFormalCheckResultsSection,
   parseReceipt,
   readCommittedReceipt,
   resolveCommitSha,
@@ -58,6 +75,7 @@ export interface CheckReturnData {
   ok: boolean;
   summary: FindingsSummary;
   findings: Finding[];
+  checkCoverage?: CheckCoverageReport;
 }
 
 export interface CheckReturnResult {
@@ -656,6 +674,7 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
   }
 
   const taskText = readTextFile(options.taskPath, 'task package');
+  const taskBytes = readFileSync(resolve(options.taskPath));
   let task: TaskPackageCommon;
   let warnings: string[];
   let raw: Record<string, unknown>;
@@ -692,6 +711,14 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
       options.taskPath,
     );
   }
+
+  const setupVerification = verifyFormalSetupBaseline({
+    repo,
+    taskPath: options.taskPath,
+    taskBytes,
+    task,
+    ...(options.base !== undefined ? { base: options.base } : {}),
+  });
 
   const receiptText = readTextFile(options.receiptPath, 'receipt');
   let receipt: Receipt;
@@ -763,9 +790,32 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
   });
   findings.push(...factLayer.findings);
   warnings.push(...factLayer.warnings);
+
+  if (task.checkContract === undefined) {
+    const summary = summarize(findings);
+    return {
+      data: { ok: summary.errors === 0, summary, findings },
+      warnings,
+    };
+  }
+
+  const formalOutcome = runFormalCheckContract({
+    repo,
+    setupSha: setupVerification.setupSha!,
+    task,
+    receiptPath: options.receiptPath,
+    receipt,
+    factFindings: factLayer.findings,
+  });
+  findings.push(...formalOutcome.findings);
   const summary = summarize(findings);
   return {
-    data: { ok: summary.errors === 0, summary, findings },
+    data: {
+      ok: summary.errors === 0,
+      summary,
+      findings,
+      checkCoverage: formalOutcome.checkCoverage,
+    },
     warnings,
   };
 }
@@ -791,7 +841,576 @@ export function renderCheckReturn(data: CheckReturnData): string[] {
   const lines: string[] = [];
   if (data.findings.length === 0) lines.push('check-return: passed (no formal issues).');
   for (const finding of data.findings) lines.push(formatFindingLine(finding));
+  if (data.checkCoverage !== undefined) {
+    const passedCount = data.checkCoverage.items.filter(
+      (item) =>
+        item.state === 'executed' &&
+        item.outcome === 'pass' &&
+        item.independence === 'independent' &&
+        item.reasonCodes.length === 0,
+    ).length;
+    lines.push(`coverage: ${passedCount}/${data.checkCoverage.items.length} checks verified`);
+  }
   lines.push(formatSummaryLine(data.summary));
   lines.push(NOT_IMPLEMENTED_NOTE);
   return lines;
+}
+
+// ---------------------------------------------------------------------------
+// PF-CHECK-01 command-layer helpers: setup baseline binding, git blob loading,
+// external provenance manifest & source reading, and ledger delegation.
+// ---------------------------------------------------------------------------
+
+function gitBytesSafe(cwd: string, args: readonly string[]): Buffer | undefined {
+  try {
+    return execFileSync('git', ['--no-optional-locks', '--no-replace-objects', '--literal-pathspecs', ...args], {
+      cwd,
+      maxBuffer: GIT_MAX_BUFFER,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_NO_LAZY_FETCH: '1' },
+    });
+  } catch {
+    return undefined;
+  }
+}
+
+function readGitRegularFileBlob(
+  repo: string,
+  revision: string,
+  repoRelPath: string,
+): { state: 'ok'; blob: string; bytes: Buffer } | { state: 'missing' | 'symlink' | 'not-regular-file' | 'unreadable' } {
+  const entry = gitBytesSafe(repo, ['ls-tree', '--full-tree', '-z', revision, '--', repoRelPath]);
+  if (entry === undefined) return { state: 'missing' };
+  const text = entry.toString('utf8');
+  if (text === '') return { state: 'missing' };
+  const match = /^(\d{6}) (blob|tree|commit) ([0-9a-f]+)\t/u.exec(text);
+  if (match === null || text.slice(match[0].length) !== `${repoRelPath}\0`) {
+    return { state: 'missing' };
+  }
+  const mode = match[1]!;
+  const kind = match[2]!;
+  const oid = match[3]!.toLowerCase();
+  if (mode === '120000') return { state: 'symlink' };
+  if (kind !== 'blob' || (mode !== '100644' && mode !== '100755')) {
+    return { state: 'not-regular-file' };
+  }
+  const bytes = gitBytesSafe(repo, ['cat-file', 'blob', oid]);
+  if (bytes === undefined) return { state: 'unreadable' };
+  return { state: 'ok', blob: oid, bytes };
+}
+
+function taskRepoRelativePath(repoReal: string, taskPath: string): string | undefined {
+  const resolved = resolve(taskPath);
+  try {
+    if (lstatSync(resolved).isSymbolicLink()) return undefined;
+  } catch {
+    return undefined;
+  }
+  let real: string;
+  try {
+    real = realpathSync(resolved);
+  } catch {
+    return undefined;
+  }
+  const fromRepo = relative(repoReal, real);
+  if (fromRepo === '' || fromRepo === '..' || fromRepo.startsWith(`..${sep}`) || isAbsolute(fromRepo)) {
+    return undefined;
+  }
+  return normalizePath(fromRepo.split(sep).join('/'));
+}
+
+function verifyFormalSetupBaseline(args: {
+  repo: string;
+  taskPath: string;
+  taskBytes: Buffer;
+  task: TaskPackageCommon;
+  base?: string;
+}): { setupSha?: string } {
+  const formal = args.task.checkContract !== undefined;
+  if (formal && args.base === undefined) {
+    throw new CheckReturnInputError(
+      'Formal check_contract verification requires --base=<setup-sha>.',
+      'Pass --base pointing to the approved setup commit containing the task package.',
+      args.taskPath,
+    );
+  }
+  if (args.base === undefined) return {};
+
+  const gitRoot = gitRootOf(args.repo);
+  if (gitRoot === undefined) {
+    if (!formal) return {};
+    throw new CheckReturnInputError(
+      'Cannot read a git repository at --repo; check_contract requires a git setup commit.',
+      'Run inside a git repository or point --repo at one.',
+      args.repo,
+    );
+  }
+  const sealing = createSealingGit(args.repo);
+  const baseSha = resolveCommitSha(sealing, args.base);
+  if (baseSha === undefined) {
+    if (!formal) return {};
+    throw new CheckReturnInputError(
+      `--base is not a valid git reference: ${args.base}`,
+      'Point --base at the approved setup commit.',
+      args.taskPath,
+    );
+  }
+
+  const taskRel = taskRepoRelativePath(args.repo, args.taskPath);
+  if (taskRel === undefined) {
+    if (!formal) return {};
+    throw new CheckReturnInputError(
+      'Task package path must resolve to a regular file inside --repo for check_contract verification.',
+      'Pass --task pointing to the committed task package inside --repo.',
+      args.taskPath,
+    );
+  }
+
+  const setupBlob = readGitRegularFileBlob(args.repo, baseSha, taskRel);
+  if (setupBlob.state !== 'ok') {
+    if (!formal) return {};
+    throw new CheckReturnInputError(
+      `Task package "${taskRel}" is not a committed regular file at setup commit --base ${baseSha} (${setupBlob.state}).`,
+      'Commit the approved task package at the setup baseline and pass that commit as --base.',
+      args.taskPath,
+    );
+  }
+
+  if (formal) {
+    if (!setupBlob.bytes.equals(args.taskBytes)) {
+      throw new CheckReturnInputError(
+        `Worktree task package "${taskRel}" differs from approved setup commit ${baseSha}.`,
+        'Restore the task package to match the approved setup commit; worktree edits to the contract are refused.',
+        args.taskPath,
+      );
+    }
+    return { setupSha: baseSha };
+  }
+
+  // B15 protection: worktree deleted `check_contract` while setup commit still had one.
+  let setupHasContract = false;
+  try {
+    const parsedSetup = parseTaskPackageJson(setupBlob.bytes.toString('utf8'));
+    setupHasContract = parsedSetup.task.checkContract !== undefined;
+  } catch {
+    try {
+      const rawSetup = JSON.parse(setupBlob.bytes.toString('utf8')) as unknown;
+      setupHasContract =
+        typeof rawSetup === 'object' &&
+        rawSetup !== null &&
+        !Array.isArray(rawSetup) &&
+        Object.hasOwn(rawSetup, 'check_contract');
+    } catch {
+      setupHasContract = false;
+    }
+  }
+  if (setupHasContract) {
+    throw new CheckReturnInputError(
+      `Task package "${taskRel}" at setup commit ${baseSha} declares check_contract, which does not match worktree --task.`,
+      'Do not delete check_contract in the worktree; verify against the approved setup task package.',
+      args.taskPath,
+    );
+  }
+  return {};
+}
+
+function isInsideDir(rootReal: string, target: string): boolean {
+  const rel = relative(rootReal, target);
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+}
+
+function hasSymlinkComponentUnder(rootReal: string, relUnixPath: string): boolean {
+  const parts = relUnixPath.split('/').filter((part) => part !== '');
+  let curr = rootReal;
+  for (const part of parts) {
+    curr = join(curr, part);
+    try {
+      if (lstatSync(curr).isSymbolicLink()) return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+function readSafeExternalFile(
+  rootReal: string,
+  repoReal: string,
+  relPath: string,
+): { state: 'ok'; bytes: Buffer; sha256: string } | { state: 'missing' | 'symlink' | 'outside' | 'unreadable' } {
+  const abs = resolve(rootReal, relPath);
+  if (!isInsideDir(rootReal, abs)) return { state: 'outside' };
+  if (hasSymlinkComponentUnder(rootReal, relPath)) return { state: 'symlink' };
+
+  let real: string;
+  try {
+    real = realpathSync(abs);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return { state: 'missing' };
+    return { state: 'unreadable' };
+  }
+  if (!isInsideDir(rootReal, real) || isInsideDir(repoReal, real) || real === repoReal) {
+    return { state: 'outside' };
+  }
+
+  try {
+    const fd = openSync(abs, constants.O_RDONLY | constants.O_NOFOLLOW);
+    try {
+      const st = fstatSync(fd);
+      const checked = statSync(real);
+      if (!st.isFile() || st.dev !== checked.dev || st.ino !== checked.ino) {
+        return { state: 'unreadable' };
+      }
+      const bytes = readFileSync(fd);
+      const sha256 = createHash('sha256').update(bytes).digest('hex');
+      return { state: 'ok', bytes, sha256 };
+    } finally {
+      closeSync(fd);
+    }
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === 'ELOOP') return { state: 'symlink' };
+    if (code === 'ENOENT' || code === 'ENOTDIR') return { state: 'missing' };
+    return { state: 'unreadable' };
+  }
+}
+
+function loadProvenanceManifest(
+  repoReal: string,
+  task: TaskPackageCommon,
+  objectVersion: string,
+): ManifestLoadState {
+  let sourcesRootInput: string;
+  if (task.dispatchContract !== undefined) {
+    sourcesRootInput = `${resolve(repoReal, task.dispatchContract.sealPath)}.sources`;
+  } else {
+    let flowHome: string;
+    let ledgerRoot: string;
+    try {
+      flowHome = resolveFlowHome();
+      ledgerRoot = runnerLedgerPaths(repoReal).root;
+    } catch (error) {
+      if (error instanceof FlowHomeError) {
+        throw new CheckReturnInputError(error.message, error.hint);
+      }
+      if (error instanceof AgentRunsInputError) {
+        throw new CheckReturnInputError(error.message, error.hint, error.path);
+      }
+      throw error;
+    }
+    sourcesRootInput = join(flowHome, 'provenance', 'projects', basename(ledgerRoot));
+  }
+
+  const manifestFileName = `${objectVersion}.json`;
+  const manifestPathDisplay = join(sourcesRootInput, manifestFileName);
+
+  let rootReal: string;
+  try {
+    if (lstatSync(sourcesRootInput).isSymbolicLink()) {
+      return { state: 'untrusted', path: manifestPathDisplay, reason: 'provenance sources root must not be a symlink' };
+    }
+    const st = statSync(sourcesRootInput);
+    if (!st.isDirectory()) {
+      return { state: 'missing', path: manifestPathDisplay, reason: 'provenance sources root is not a directory' };
+    }
+    rootReal = realpathSync(sourcesRootInput);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') {
+      return { state: 'missing', path: manifestPathDisplay, reason: 'provenance sources root does not exist' };
+    }
+    return { state: 'unreadable', path: manifestPathDisplay, reason: `cannot inspect provenance sources root (${code ?? 'error'})` };
+  }
+
+  if (rootReal === repoReal || isInsideDir(repoReal, rootReal)) {
+    return {
+      state: 'untrusted',
+      path: manifestPathDisplay,
+      reason: 'provenance sources root lies inside the delivery repository (untrusted builder-writable path)',
+    };
+  }
+
+  const manifestFile = readSafeExternalFile(rootReal, repoReal, manifestFileName);
+  if (manifestFile.state === 'missing') {
+    return { state: 'missing', path: manifestPathDisplay, reason: 'provenance manifest file does not exist' };
+  }
+  if (manifestFile.state === 'symlink' || manifestFile.state === 'outside') {
+    return { state: 'untrusted', path: manifestPathDisplay, reason: `provenance manifest rejected (${manifestFile.state})` };
+  }
+  if (manifestFile.state !== 'ok') {
+    return { state: 'unreadable', path: manifestPathDisplay, reason: 'cannot read provenance manifest file' };
+  }
+
+  let raw: unknown;
+  try {
+    raw = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(manifestFile.bytes));
+  } catch {
+    return { state: 'unreadable', path: manifestPathDisplay, reason: 'provenance manifest is not valid UTF-8 JSON without BOM' };
+  }
+
+  const sourceSnapshots = new Map<string, ProvenanceSourceSnapshot>();
+  if (typeof raw === 'object' && raw !== null && !Array.isArray(raw)) {
+    const rawSources = (raw as Record<string, unknown>).sources;
+    if (Array.isArray(rawSources)) {
+      for (const entry of rawSources) {
+        if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) continue;
+        const rec = entry as Record<string, unknown>;
+        if (typeof rec.id !== 'string' || typeof rec.path !== 'string' || typeof rec.sha256 !== 'string') continue;
+        if (rec.path.startsWith('/') || rec.path.includes('\\') || rec.path.includes('\0') || rec.path.split('/').includes('..')) {
+          sourceSnapshots.set(rec.id, {
+            id: rec.id,
+            path: rec.path,
+            declaredSha256: rec.sha256,
+            state: 'outside',
+          });
+          continue;
+        }
+        const readSrc = readSafeExternalFile(rootReal, repoReal, rec.path);
+        if (readSrc.state !== 'ok') {
+          sourceSnapshots.set(rec.id, {
+            id: rec.id,
+            path: rec.path,
+            declaredSha256: rec.sha256,
+            state: readSrc.state,
+          });
+          continue;
+        }
+        if (readSrc.sha256 !== rec.sha256) {
+          sourceSnapshots.set(rec.id, {
+            id: rec.id,
+            path: rec.path,
+            declaredSha256: rec.sha256,
+            state: 'hash-mismatch',
+            actualSha256: readSrc.sha256,
+          });
+          continue;
+        }
+        sourceSnapshots.set(rec.id, {
+          id: rec.id,
+          path: rec.path,
+          declaredSha256: rec.sha256,
+          state: 'ok',
+          actualSha256: readSrc.sha256,
+          content: readSrc.bytes.toString('utf8'),
+        });
+      }
+    }
+  }
+
+  return { state: 'ok', path: manifestPathDisplay, raw, sourceSnapshots };
+}
+
+function runFormalCheckContract(args: {
+  repo: string;
+  setupSha: string;
+  task: TaskPackageCommon;
+  receiptPath: string;
+  receipt: Receipt;
+  factFindings: readonly Finding[];
+}): { findings: Finding[]; checkCoverage: CheckCoverageReport } {
+  const contract = args.task.checkContract!;
+  const findings: Finding[] = [];
+  const sealing = createSealingGit(args.repo);
+  const receiptRel = receiptRelativePath(args.repo, args.receiptPath);
+  const headRes = gitText(args.repo, ['rev-parse', '--verify', '--quiet', 'HEAD']);
+  const currentHead = headRes.ok ? headRes.stdout.trim() : '';
+  const committedSha =
+    currentHead === '' || receiptRel === undefined ? undefined : committedBlobSha(sealing, receiptRel);
+  const committedCopy = readCommittedReceipt(sealing, receiptRel, committedSha);
+
+  const authoritativeReceipt = committedCopy.state === 'ok' ? committedCopy.receipt : args.receipt;
+  const authoritativeFacts = committedCopy.state === 'ok' ? committedCopy.facts : extractDeliveryFacts(args.receipt);
+
+  // Strict formal check on `## 交付事实`: catches missing section (legacy treated missing as opt-out),
+  // duplicate sections, unclosed fence, or multiple JSON blocks.
+  const strictFactsCheck = parseExactJsonSection(authoritativeReceipt, '交付事实');
+  const hasFactError = args.factFindings.some(
+    (f) => f.severity === 'error' && (f.rule === 'FACT-01' || f.rule === 'FACT-02' || f.rule === 'FACT-03'),
+  );
+
+  if (!strictFactsCheck.ok && !hasFactError) {
+    findings.push(
+      makeFinding('CR-14', 'error', strictFactsCheck.issue.message, strictFactsCheck.issue.hint, {
+        path: args.receiptPath,
+        ...(strictFactsCheck.issue.line !== undefined ? { line: strictFactsCheck.issue.line } : {}),
+      }),
+    );
+  }
+
+  const resolvedObjectVersion =
+    authoritativeFacts.head !== undefined ? resolveCommitSha(sealing, authoritativeFacts.head) : undefined;
+
+  if (hasFactError || !strictFactsCheck.ok || resolvedObjectVersion === undefined) {
+    if (!hasFactError && strictFactsCheck.ok && resolvedObjectVersion === undefined) {
+      findings.push(
+        makeFinding(
+          'CR-14',
+          'error',
+          'cannot resolve facts.head to a commit object in this repository',
+          'Bind facts.head to a valid committed delivery SHA.',
+          { path: args.receiptPath, ...(authoritativeFacts.blockLine !== undefined ? { line: authoritativeFacts.blockLine } : {}) },
+        ),
+      );
+    }
+    return {
+      findings,
+      checkCoverage: {
+        binding: {
+          schemaVersion: 1,
+          taskId: args.task.id,
+          planVersion: contract.planVersion,
+          setupSha: args.setupSha,
+          objectVersion: resolvedObjectVersion ?? null,
+          ...(args.task.dispatchContract !== undefined ? { sealSha256: args.task.dispatchContract.sealSha256 } : {}),
+        },
+        items: contract.checks.map((check) => ({
+          criterionId: check.criterionId,
+          checkId: check.checkId,
+          state: 'missing',
+          outcome: 'unverified',
+          evidencePath: null,
+          executorRef: null,
+          reviewerRef: null,
+          independence: 'unverified',
+          reasonCodes: ['FACTS_INVALID'],
+        })),
+        attemptsConsidered: [],
+      },
+    };
+  }
+
+  const parsedResults = parseFormalCheckResultsSection(authoritativeReceipt);
+  const cr14 = evaluateCheckResults({
+    contract,
+    taskId: args.task.id,
+    ...(args.task.dispatchContract !== undefined ? { dispatchSealSha256: args.task.dispatchContract.sealSha256 } : {}),
+    factsHeadFullOid: resolvedObjectVersion,
+    receiptPath: args.receiptPath,
+    parsed: parsedResults,
+  });
+  findings.push(...cr14.findings);
+
+  if (!cr14.rootValid) {
+    return {
+      findings,
+      checkCoverage: {
+        binding: {
+          schemaVersion: 1,
+          taskId: args.task.id,
+          planVersion: contract.planVersion,
+          setupSha: args.setupSha,
+          objectVersion: resolvedObjectVersion,
+          ...(args.task.dispatchContract !== undefined ? { sealSha256: args.task.dispatchContract.sealSha256 } : {}),
+        },
+        items: contract.checks.map((check) => ({
+          criterionId: check.criterionId,
+          checkId: check.checkId,
+          state: 'missing',
+          outcome: 'unverified',
+          evidencePath: null,
+          executorRef: null,
+          reviewerRef: null,
+          independence: 'unverified',
+          reasonCodes: ['CR14_ROOT_INVALID'],
+        })),
+        attemptsConsidered: [],
+      },
+    };
+  }
+
+  // Collect committed evidence snapshots at `resolvedObjectVersion` (D)
+  const fact05ErrorPaths = new Set<string>();
+  const factsEvidenceByPath = new Map(authoritativeFacts.evidence.map((entry) => [entry.path, entry]));
+  for (const entry of authoritativeFacts.evidence) {
+    const headBlob = committedBlobSha(sealing, entry.path);
+    if (headBlob === undefined || (entry.blob !== undefined && entry.blob !== headBlob)) {
+      fact05ErrorPaths.add(entry.path);
+    }
+  }
+  for (const f of args.factFindings) {
+    if (f.rule === 'FACT-05') {
+      for (const entry of authoritativeFacts.evidence) {
+        if (f.message.includes(entry.path)) fact05ErrorPaths.add(entry.path);
+      }
+    }
+  }
+
+  const evidenceSnapshots = new Map<string, EvidenceBlobSnapshot>();
+  for (const row of cr14.rowByCheckId.values()) {
+    const evPath = row.evidencePath;
+    if (evPath === undefined || evidenceSnapshots.has(evPath) || !isCanonicalRepoRelativeFilePath(evPath)) {
+      continue;
+    }
+    const declared = factsEvidenceByPath.get(evPath);
+    const gitObj = readGitRegularFileBlob(args.repo, resolvedObjectVersion, evPath);
+    evidenceSnapshots.set(evPath, {
+      path: evPath,
+      inFactsEvidence: declared !== undefined,
+      ...(declared?.blob !== undefined ? { declaredBlob: declared.blob } : {}),
+      fact05Failed: fact05ErrorPaths.has(evPath),
+      gitState: gitObj.state,
+      ...(gitObj.state === 'ok' ? { actualBlob: gitObj.blob, content: gitObj.bytes.toString('utf8') } : {}),
+    });
+  }
+
+  const cr15 = evaluateCheckEvidence({
+    contract,
+    receiptPath: args.receiptPath,
+    objectVersion: resolvedObjectVersion,
+    expectedOidLength: resolvedObjectVersion.length,
+    rowByCheckId: cr14.rowByCheckId,
+    invalidCheckIds: cr14.invalidCheckIds,
+    evidenceSnapshots,
+    factsCommands: authoritativeFacts.commands,
+    ...(parsedResults.blockLine !== undefined ? { resultLine: parsedResults.blockLine } : {}),
+  });
+  findings.push(...cr15.findings);
+
+  const manifestState = loadProvenanceManifest(args.repo, args.task, resolvedObjectVersion);
+  let ledger: { records: ReturnType<typeof readAgentRunRecords>['records']; invalid: number };
+  try {
+    const read = readAgentRunRecords(args.repo, true);
+    ledger = { records: read.records, invalid: read.invalid };
+  } catch (error) {
+    if (error instanceof AgentRunsInputError) {
+      throw new CheckReturnInputError(error.message, error.hint, error.path);
+    }
+    throw error;
+  }
+
+  const cr16_17 = evaluateCheckProvenance({
+    contract,
+    taskId: args.task.id,
+    setupSha: args.setupSha,
+    objectVersion: resolvedObjectVersion,
+    ...(args.task.dispatchContract !== undefined ? { dispatchSealSha256: args.task.dispatchContract.sealSha256 } : {}),
+    receiptPath: args.receiptPath,
+    ...(parsedResults.blockLine !== undefined ? { resultLine: parsedResults.blockLine } : {}),
+    rowByCheckId: cr14.rowByCheckId,
+    invalidCheckIds: cr14.invalidCheckIds,
+    cr14ReasonCodesByCheckId: cr14.reasonCodesByCheckId,
+    evidenceVerdicts: cr15.verdicts,
+    manifestState,
+    ledger,
+  });
+  findings.push(...cr16_17.findings);
+
+  return {
+    findings,
+    checkCoverage: {
+      binding: {
+        schemaVersion: 1,
+        taskId: args.task.id,
+        planVersion: contract.planVersion,
+        setupSha: args.setupSha,
+        objectVersion: resolvedObjectVersion,
+        ...(args.task.dispatchContract !== undefined ? { sealSha256: args.task.dispatchContract.sealSha256 } : {}),
+        manifestPath: manifestState.path,
+        manifestClosed: cr16_17.manifestClosed,
+      },
+      items: cr16_17.items,
+      attemptsConsidered: cr16_17.attemptsConsidered,
+    },
+  };
 }

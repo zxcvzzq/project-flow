@@ -10,6 +10,8 @@
  */
 
 import { isSupportedPathDeclaration, normalizePath } from './glob.ts';
+import { CheckContractValidationError, parseCheckContract } from './check-contract.ts';
+import type { CheckContract } from './check-contract.ts';
 
 export interface TaskPackageCriterion {
   id: string;
@@ -72,6 +74,7 @@ export interface TaskPackageCommon {
   /** Undefined for legacy packages; a present contract is preserved even when both flags are false. */
   delivery?: TaskPackageDelivery;
   dispatchContract?: TaskPackageDispatchContract;
+  checkContract?: CheckContract;
 }
 
 export interface TaskPackageParseResult {
@@ -465,6 +468,29 @@ export function parseTaskPackageJson(text: string): TaskPackageParseResult {
 
   if (has(raw, 'doc_impact')) task.docImpact = parseDocImpact(raw.doc_impact);
   if (has(raw, 'dispatch_contract')) task.dispatchContract = parseDispatchContract(raw.dispatch_contract);
+  if (has(raw, 'check_contract')) {
+    try {
+      task.checkContract = parseCheckContract(raw.check_contract, {
+        rawCriteria: raw.criteria,
+        rawPlanVersion: raw.plan_version,
+        hasPlanVersion: has(raw, 'plan_version'),
+        reviewer: task.reviewer,
+        ...(task.dispatchContract !== undefined
+          ? {
+              dispatchContract: {
+                planVersion: task.dispatchContract.planVersion,
+                probeIds: task.dispatchContract.probeIds,
+              },
+            }
+          : {}),
+      });
+    } catch (error) {
+      if (error instanceof CheckContractValidationError) {
+        throw new TaskPackageError(error.message);
+      }
+      throw error;
+    }
+  }
 
   return { task, warnings, raw };
 }

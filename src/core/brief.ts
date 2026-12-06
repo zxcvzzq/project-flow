@@ -7,6 +7,7 @@
  */
 
 import { TaskPackageError, parseTaskPackageJson } from './task-package.ts';
+import type { CheckContract } from './check-contract.ts';
 import type { TaskPackageDocImpact, TaskPackageParseResult } from './task-package.ts';
 import type { TaskPackageEstimate, TaskPackageDelivery } from './task-package.ts';
 
@@ -96,6 +97,7 @@ export interface BriefTaskPackage {
   planVersion?: number;
   estimate?: TaskPackageEstimate;
   delivery?: TaskPackageDelivery;
+  checkContract?: CheckContract;
 }
 
 export interface BriefParseResult {
@@ -378,6 +380,8 @@ export function parseBriefTaskPackage(text: string): BriefParseResult {
     task.planVersion = planVersion;
   }
 
+  if (common.checkContract !== undefined) task.checkContract = common.checkContract;
+
   return { task, warnings };
 }
 
@@ -505,6 +509,33 @@ function renderCriteria(task: BriefTaskPackage): string {
         `| ${tableCell(criterion.id)} | ${tableCell(criterion.statement)} | ${tableCell(criterion.evidence)} |`,
     ),
   ].join('\n');
+}
+
+function renderCheckContract(contract: CheckContract): string {
+  const lines = [
+    '## Check contract',
+    '',
+    `- Schema version: ${contract.schemaVersion}`,
+    `- Plan version: ${contract.planVersion}`,
+    `- Object version: ${contract.objectVersion}`,
+  ];
+  for (const check of contract.checks) {
+    lines.push('');
+    lines.push(`### ${inline(check.checkId)} (${inline(check.criterionId)})`);
+    lines.push('');
+    lines.push(`- Criterion: ${inline(check.criterionId)}`);
+    lines.push(`- Criticality: ${check.criticality}`);
+    lines.push(`- Evidence mode: ${check.evidenceMode}`);
+    lines.push(`- Expected: ${inline(check.expected)}`);
+    const probePart = check.counterexample.probeId === undefined
+      ? ''
+      : ` (probeId: ${inline(check.counterexample.probeId)})`;
+    lines.push(
+      `- Counterexample: ${inline(check.counterexample.caseId)}${probePart} — stimulus: ${inline(check.counterexample.stimulus)}; rejectIf: ${inline(check.counterexample.rejectIf)}`,
+    );
+    lines.push(`- Seats: owner=${inline(check.owner)}, reviewer=${inline(check.reviewer)}`);
+  }
+  return lines.join('\n');
 }
 
 function renderSelfCheck(): string {
@@ -706,6 +737,7 @@ export function renderBrief(task: BriefTaskPackage, roleCard?: BriefRoleCard): s
     renderGoals(task),
     renderWorkItems(task),
     renderCriteria(task),
+    ...(task.checkContract !== undefined ? [renderCheckContract(task.checkContract)] : []),
     renderSelfCheck(),
     renderExperience(task),
     renderDocImpact(task),

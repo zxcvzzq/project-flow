@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "note": "PF-CHECK-01 builder observations. Each row is a real command run from the repository root against the current worktree. CONTROL rows record the clean path; counterexample rows name the exact contract caseId and the inner rejection observed by the spawning test/CLI. The checkout is intentionally not a blind pack: it is builder-side evidence for later independent confirmation.",
+  "observations": [
+    {
+      "checkId": "INPUT-GUARD",
+      "caseId": "CONTROL",
+      "command": "node --test --test-name-pattern='C1 formal brief' tests/check-contract.test.ts",
+      "selector": "C1 valid contract -> deterministic brief in contract order",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "1/1 passed; brief renders ## Check contract in contract order with expected, counterexample, evidenceMode and owner/reviewer seats; a second identical run is byte-identical."
+    },
+    {
+      "checkId": "INPUT-GUARD",
+      "caseId": "BAD-MODE",
+      "command": "PF_ROOT=$PWD bash docs/engineering/evidence/PF-CHECK-01/fixtures/bad-mode-probe.sh",
+      "selector": "BAD-MODE cross-entry zero-side-effect probe (dispatch --out + sentinel run)",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "dispatch exit=2 and run exit=2, both naming check_contract.checks[0].evidenceMode; empty stdout; no prompt/--out file, no executor-started sentinel, no agent-runs.jsonl or quota.jsonl under the repo or FLOW_HOME."
+    },
+    {
+      "checkId": "LEGACY-BYTES",
+      "caseId": "CONTROL",
+      "command": "node --test --test-name-pattern='G01' tests/check-contract.test.ts",
+      "selector": "G01 legacy package and dispatch-only package keep the legacy JSON shape",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Both legacy fixtures exit 0; JSON top-level keys are exactly findings/ok/schemaVersion/summary and checkCoverage is absent for both."
+    },
+    {
+      "checkId": "LEGACY-BYTES",
+      "caseId": "LEGACY-EXTRA-FIELD",
+      "command": "node --test --test-name-pattern='G01' tests/check-contract.test.ts",
+      "selector": "LEGACY-EXTRA-FIELD injected empty checkCoverage is detected by the strict comparison",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "The test injects {checkCoverage:{}} into the legacy report and the exact key-set deepEqual rejects it; the comparison does not filter fields."
+    },
+    {
+      "checkId": "RESULT-MAP",
+      "caseId": "CONTROL",
+      "command": "node --test --test-name-pattern='G02' tests/check-contract.test.ts",
+      "selector": "G02 two checks on one criterion share one evidence file and both rows pass",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Inner check-return exit 0; checkCoverage has CHECK-ONE and CHECK-TWO as pass/independent with empty reasonCodes."
+    },
+    {
+      "checkId": "RESULT-MAP",
+      "caseId": "WRONG-CRITERION",
+      "command": "node --test --test-name-pattern='B05' tests/check-contract.test.ts",
+      "selector": "B05 duplicate result / unknown checkId / wrong criterionId",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Each variant exits 1 with CR-14; the wrong-criterion variant names AUTO-CHECK and C2 and records reasonCode WRONG_CRITERION while the row is not counted complete."
+    },
+    {
+      "checkId": "OBJECT-EVIDENCE",
+      "caseId": "CONTROL",
+      "command": "node --test --test-name-pattern='G02' tests/check-contract.test.ts",
+      "selector": "G02 shared committed evidence file with separately addressed CONTROL and counterexample",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Inner check-return exit 0; CHECK-ONE CONTROL exit 0 and NEG-ONE exit 1 are read from the same committed JSON blob and each maps to its own check."
+    },
+    {
+      "checkId": "OBJECT-EVIDENCE",
+      "caseId": "MISSING-NEGATIVE",
+      "command": "node --test --test-name-pattern='B06' tests/check-contract.test.ts",
+      "selector": "B06 outer suite green but the named critical observation is missing or skipped",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Both variants exit 1 with CR-15; the named critical check stays unverified instead of borrowing the outer suite success."
+    },
+    {
+      "checkId": "REVIEW-RECORD",
+      "caseId": "CONTROL",
+      "command": "node --test --test-name-pattern='G04' tests/check-provenance.test.ts",
+      "selector": "G04 document check with an independent human review of blob, paragraph and counterEvidence",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Inner check-return exit 0; the document row is pass/document/independent and no model or command field is fabricated."
+    },
+    {
+      "checkId": "REVIEW-RECORD",
+      "caseId": "REVIEW-REJECTS",
+      "command": "node --test --test-name-pattern='B10' tests/check-provenance.test.ts",
+      "selector": "B10 independent review observes contract counter-evidence and rejects while the receipt claims pass",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Inner check-return exit 1 with CR-16; the reject decision blocks the claiming row and a builder self-attestation is not accepted as independent confirmation."
+    },
+    {
+      "checkId": "ATTEMPT-SCOPE",
+      "caseId": "CONTROL",
+      "command": "node --test --test-name-pattern='G05' tests/check-provenance.test.ts",
+      "selector": "G05 initial quota failure then a fallback seat succeeds with a closed attempt set",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Inner check-return exit 0; the failed first attempt remains in attemptsConsidered and the review is independent of every implementer."
+    },
+    {
+      "checkId": "ATTEMPT-SCOPE",
+      "caseId": "FAILED-ANCESTOR",
+      "command": "node --test --test-name-pattern='B12' tests/check-provenance.test.ts",
+      "selector": "B12 reviewer is a child of the failed first builder or inherits its implementation context",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Both variants exit 1 with CR-17; the failed builder attempt and the inherited context chain are retained as conflict, not overwritten by the later successful attempt."
+    },
+    {
+      "checkId": "RECEIPT-CHAIN",
+      "caseId": "CONTROL",
+      "command": "node --test --test-name-pattern='C5 RECEIPT-CHAIN' tests/check-contract.test.ts",
+      "selector": "C5 stage receipt -> independent sources + receipt-only commit -> non-receipt commit after D",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Stage check-return exit 1; after a closed independent manifest and a receipt-only commit the same check exits 0 with errors=0; a later src/extra.ts commit after D then exits 1 with FACT-03 naming src/extra.ts."
+    },
+    {
+      "checkId": "RECEIPT-CHAIN",
+      "caseId": "PENDING-ONLY",
+      "command": "node --test --test-name-pattern='C5 RECEIPT-CHAIN' tests/check-contract.test.ts",
+      "selector": "PENDING-ONLY committed pending_review stage receipt without independent review",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "The committed stage receipt keeps both rows pending_review/unverified and exits 1 with a CR-15/CR-16 finding; no success terminal state is produced."
+    }
+  ]
+}
