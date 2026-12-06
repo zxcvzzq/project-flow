@@ -1,0 +1,1 @@
+TaskPackageError: Task package field check_contract.checks[0].evidenceMode must be "automated", "manual" or "document".

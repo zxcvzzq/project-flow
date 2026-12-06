@@ -1,0 +1,10 @@
+✔ B06: outer suite exit 0 with missing critical observation, and skipped critical check each exit 1 / CR-15 (unverified) (1353.437708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1509.302167
+EXIT=0

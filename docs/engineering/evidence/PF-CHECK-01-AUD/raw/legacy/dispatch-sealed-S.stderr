@@ -1,0 +1,3 @@
+dispatch: dispatch_contract.seal_path "/tmp/pfcheck01aud.I59xHH/legacy-fixture/seal.json" must name a readable regular file without a file symlink.
+Path: /tmp/pfcheck01aud.I59xHH/legacy-fixture/seal.json
+Fix: Use the committed task package and its matching approved external seal. For contract changes, raise plan_version and obtain a fresh approval and seal before retrying.

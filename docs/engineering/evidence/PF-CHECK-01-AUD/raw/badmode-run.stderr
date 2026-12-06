@@ -1,0 +1,3 @@
+run: Invalid task package: Task package field check_contract.checks[0].evidenceMode must be "automated", "manual" or "document".
+Path: bad.task.json
+Fix: Fix the --task file to follow the flat top-level task package model: id, role, objective and criteria are required; criteria must be non-empty and each entry needs an id; legacy access.*/review.* still parses with a migration warning.

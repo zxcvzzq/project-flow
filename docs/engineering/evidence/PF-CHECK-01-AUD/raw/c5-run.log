@@ -1,0 +1,5 @@
+PENDING: exit=1 errors=2 warnings=1 rules=["CR-12","CR-15","CR-17"]
+PASS-WITHOUT-REVIEW: exit=1 errors=2 warnings=1 rules=["CR-12","CR-17","CR-16"]
+GREEN: exit=0 errors=0 warnings=1 rules=["CR-12"]
+STRAY-FILE: exit=1 errors=3 warnings=1 rules=["CR-12","CR-12","FACT-03","FACT-04"]
+chain repo: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-audit-chain-7JxXOI/chain

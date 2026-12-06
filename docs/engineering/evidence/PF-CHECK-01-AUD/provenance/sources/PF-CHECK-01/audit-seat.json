@@ -1,0 +1,11 @@
+{
+  "role": "auditor",
+  "seat": "lead",
+  "executor": "dsh-subagent",
+  "principalRef": null,
+  "sessionRef": "dsh:audit-pf-check-01-aud",
+  "parentSessionRef": null,
+  "actualModel": "deepseek-v4-flash",
+  "blindInputRef": null,
+  "note": "Self-declared DSH subagent session; no native session file. Not blind: the seat had read builder evidence before review."
+}

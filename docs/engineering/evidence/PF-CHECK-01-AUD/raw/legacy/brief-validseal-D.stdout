@@ -1,0 +1,119 @@
+---
+title: Task book · T-LEG-VALID-SEAL
+doc_type: task
+status: READY
+owner: unassigned
+reviewer: lead
+verified_against: TODO
+risk: TODO
+---
+
+# Task book · T-LEG-VALID-SEAL legacy sealed fixture
+
+## Basic info
+
+- Role: builder
+- Reviewer: lead
+- Review level: TODO
+- Repository: TODO
+- HEAD: TODO
+- Read-only: TODO
+- Allowed paths: src/**
+- Forbidden paths: gate.json
+- Risk: TODO
+
+### Required reading
+
+- TODO
+
+## Goals and non-goals
+
+### Goal
+
+legacy sealed dispatch byte comparison
+
+### Non-goals
+
+- TODO
+
+## Work items
+
+### C1. legacy sealed criterion
+
+- Evidence: TODO
+
+## Acceptance criteria
+
+| ID | Observable outcome | Evidence |
+|---|---|---|
+| C1 | legacy sealed criterion | TODO |
+
+## Pre-work self-check
+
+Answer every item before starting; do not leave blanks:
+
+- Scope and permissions: TODO
+- Transactions and side effects: TODO
+- Idempotency and concurrency: TODO
+- Rejection paths: TODO
+- Red lines: TODO
+
+## Experience
+
+No hits
+
+## Document impact
+
+not declared
+
+## Red lines
+
+Confirm each line is untouched; stop and report on any hit:
+
+- [ ] TODO
+
+## Output schema
+
+- Table columns: Criterion | Verdict | Evidence
+- Fixed sections: 改动文件、验证证据、未验证、经验系统交付检查
+- Word limit: TODO
+
+## Verification plan
+
+- Static checks: run the existing repository commands (TODO)
+- Unit/integration: give a command and exit code per criterion (TODO)
+- Negative cases: invalid input must exit 2 without a stack trace (TODO)
+- Unverified: list uncovered environments and scenarios (TODO)
+
+## 派单预算
+
+- Effective minutes: 30
+- Extension minutes: 15
+- Source: default
+- Confidence: medium
+- Basis: default estimate
+- Primary: role/profile default
+- Fallback identities: none
+- Agent / model / effort: unknown / unknown / null
+- Calls / tokens: unknown / unknown
+- requireCommit: false
+- checkReturn: false
+- delivery.base: HEAD
+
+## 需要决定
+
+- needs: lead
+- blocking: true
+- question: 
+- options: 
+- recommendation: 
+- consequence: 
+
+待你决定（0 项）
+
+## Delivery
+
+- Receipt: docs/engineering/tasks/交付-T-LEG-VALID-SEAL.md
+- Hand off: leave implementation and delivery receipt changes uncommitted
+- Check return: not required by the delivery contract
+- Report back: changed files, commands and exit codes, unverified items, deviations

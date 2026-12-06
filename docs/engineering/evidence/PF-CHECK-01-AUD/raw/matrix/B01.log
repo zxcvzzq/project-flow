@@ -1,0 +1,10 @@
+✔ B01: criterion C2 with no check referencing it exits 2 and names C2 (1.343459ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.686458
+EXIT=0
