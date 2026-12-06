@@ -85,7 +85,7 @@
 - **起草 waiver**：任务包 `authoring.waiver.approval_ref=owner-msg-2026-12-07-m29730`；`authoring.content_sha256` 绑定 MiniMax 原始草稿包（2026-12-07 01:26，SHA-256 `0b25a2e0…`）。lead 只改了执行席、estimate 与 authoring，不改 C1–C5 判据。
 - **已知同模型/同名风险，必须如实记录而非回避**：被审链中 `PF-CHECK-01-FIX` 与 `PF-GATE-01B-FIX` 的只读复核席为 `grok-47-ro`（模型 `grok-4.7`），与本包 Grok 抽检席同属 Grok 4.7 模型族；被审链中 `PF-CONTRACT-01-AUD`、`PF-CHECK-01-AUD`、`PF-GATE-01B-AUD` 的审计席 profile 均为 `dsh-audit`，与本包 fallback 席同名；CC qwen 未出现在被审链中。因此本包独立性只能由「不同会话 + 未读施工证据 + 事后写入范围核验」支撑，**最终独立性裁定归 lead**。
 - **只读是约定 + 流程性的，不是 OS 级强制**：只读靠角色（auditor）、workspace 沙箱与干净检出实现；因此必须事后核验：回执 `## 独立性记录` 列出 `git status --porcelain -uall` 与 `git diff --name-only` 的实际输出，逐项证明写入仅在 §4 写集内。
-- 执行席 `claude-ro` 禁用 `Edit`/`Write` 工具，但允许 `Bash`；审计员必须用 `Bash` 在写集内落盘证据，并在最后消息输出完整回执（runner 从 stdout 提取第一条 `---` 起的内容写入回执文件）。不得用 `Bash` 改产品代码、被禁路径或任何写集外文件；lead 收件后核对 `git status --porcelain -uall` 与 `git diff --name-only`。
+- 执行席 `claude-ro-safe`（`claude --safe-mode`，禁用插件市场同步）禁用 `Edit`/`Write` 工具，但允许 `Bash`；审计员必须用 `Bash` 在写集内落盘证据，并在最后消息输出完整回执（runner 从 stdout 提取第一条 `---` 起的内容写入回执文件）。不得用 `Bash` 改产品代码、被禁路径或任何写集外文件；lead 收件后核对 `git status --porcelain -uall` 与 `git diff --name-only`。
 - 不得先读被审包的施工证据再形成结论：被审包的回执、证据文件、裁决只能作为**待核对声明**，不能作为独立证据。
 
 ## 6. 30 分钟时间盒与“先交骨架”规则
