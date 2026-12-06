@@ -342,6 +342,28 @@
       "receiptVia": "stdout",
       "readOnly": true,
       "note": "Executable audit seat: workspace sandbox + always-approve because tests need OS temp dirs; role read-only, dedicated clean worktree and git-status check are mandatory. Not an OS read-only sandbox."
+    },
+    "claude-ro-safe": {
+      "command": [
+        "claude",
+        "--safe-mode",
+        "-p",
+        "--model",
+        "{model}",
+        "--permission-mode",
+        "dontAsk",
+        "--allowedTools",
+        "Read Grep Glob Bash",
+        "--disallowedTools",
+        "Edit Write NotebookEdit",
+        "--output-format",
+        "text"
+      ],
+      "promptVia": "stdin",
+      "timeoutMs": 5400000,
+      "agent": "claude",
+      "receiptVia": "stdout",
+      "readOnly": true
     }
   },
   "models": {
@@ -530,10 +552,10 @@
       "note": "Grok 4.7 executable audit seat for PF-EFF second lane; workspace sandbox, role read-only, dedicated clean worktree; verify git status unchanged after the run."
     },
     "cc-qwen38-flash-audit-exec": {
-      "executor": "claude-ro",
+      "executor": "claude-ro-safe",
       "model": "qwen3.8-flash",
       "tier": "fast",
-      "note": "Enabled 2026-12-07: bounded independent audit lane via Claude Code read-only tools; Bash is available for probing and for writing evidence/receipt inside the audit worktree only. Role read-only; lead verifies git status and allowed paths after."
+      "note": "Enabled 2026-12-07: bounded independent audit lane via Claude Code safe mode (no plugin/marketplace sync); Read/Grep/Glob/Bash; role read-only; lead verifies git status and allowed paths after."
     }
   },
   "profiles": {
