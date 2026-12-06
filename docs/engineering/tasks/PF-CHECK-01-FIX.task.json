@@ -1,0 +1,253 @@
+{
+  "id": "PF-CHECK-01-FIX",
+  "title": "修复 CR-16 评阅席校验与逐项降级，校正阶段重放计数",
+  "plan_version": 1,
+  "role": "builder",
+  "owner": "builder-dsh",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-check01-fix",
+    "head": "907f9ec29892046ba874f83509ac45f09a16aae2"
+  },
+  "objective": "按 3ae9f21 裁决关闭 F-01、F-02、F-03。使评阅席、CR-16 finding 与 checkCoverage.items 的逐项结论一致，在新回执中给出旧阶段计数的可复核出处。builder 交付实现、证据和 READY_FOR_REVIEW 阶段回执，lead 在重新独立复核后以仅回执提交收口。",
+  "estimate": {
+    "minutes": 180,
+    "extensionMinutes": 90,
+    "confidence": "medium",
+    "basis": "改动集中在来源判定模块，主要工时用于逐个 CR-16 分支取证、席位矩阵和全量回归。",
+    "primary": "dsh-deepseek",
+    "fallback": [
+      "codex-sol",
+      "codebuddy-hy4"
+    ]
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "F-01：auditor、reviewer、lead、human 各自使用独立且符合合同的评阅席时保留绿例；逐一换成既非合同 reviewer 又非 owner 的 seat，均退出 1，产生 CR-16 和 REVIEW_SEAT_MISMATCH，目标行 outcome/independence 均为 unverified。builder、ops 充当评阅者仍为 conflict。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01-FIX/observations.json"
+    },
+    {
+      "id": "C2",
+      "statement": "F-02：每个 CR-16 reason code 都使受影响行 independence=unverified，已证角色、身份或谱系冲突优先为 conflict。reject、unverified、mismatch 的目标行 outcome=unverified。覆盖提前返回与多原因并存，保留原因码和合法对照行的结论。docs/DESIGN.md 与实际逐项语义一致。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01-FIX/observations.json"
+    },
+    {
+      "id": "C3",
+      "statement": "F-03：在 FIX 最终回执注明原 R、S、采集截止条件、核验命令和退出码。成功 DSH attempt 57c0d058 落账后，六条 attempt 对应 16 errors（9 CR-15、7 CR-17）及 1 条 CR-12 warning，退出 1。保留旧回执的 15 及历史审计原件。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01-FIX/stage-count.md"
+    },
+    {
+      "id": "C4",
+      "statement": "原 PF-CHECK-01 的 C1、C2、C4、C5、C6 无回退。扩充 B09/B10/G04，新增四角色错席和每个 CR-16 code 的具名负例。定向测试、全量 npm test、npm run docs:check、npm run check、git diff --check 均退出 0，记录实际计数、范围和内层反例的预期退出码。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01-FIX/regression.md"
+    }
+  ],
+  "check_contract": {
+    "schemaVersion": 1,
+    "planVersion": 1,
+    "objectVersion": "facts.head",
+    "checks": [
+      {
+        "checkId": "SEAT-MATRIX",
+        "criterionId": "C1",
+        "criticality": "critical",
+        "evidenceMode": "automated",
+        "expected": "四个非实现角色均校验合同 seat；错席退出 1 并逐项降级；同席合法对照退出 0；实现者评阅保持 conflict。",
+        "counterexample": {
+          "caseId": "AUDITOR-WRONG-SEAT",
+          "stimulus": "从闭合且全绿的 auditor 合成夹具出发，仅将评阅席改为 other-seat，保持合同 reviewer=lead 及其余独立来源有效。",
+          "rejectIf": "内层 check-return 未退出 1、缺 CR-16 或 REVIEW_SEAT_MISMATCH，或目标行任一字段仍为 pass、independent。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "CR16-ROW",
+        "criterionId": "C2",
+        "criticality": "critical",
+        "evidenceMode": "automated",
+        "expected": "每条 CR-16 路径均可定位到降级后的目标行。拒绝、待核、错配落为 unverified，已证冲突保留 conflict，独立有效的其他行继续成立。",
+        "counterexample": {
+          "caseId": "REJECT-WITH-PASS",
+          "stimulus": "在两个有效检查的夹具中只将一个独立评阅 decision 改为 reject，保留该回执行声明的 pass 和另一项的有效确认。",
+          "rejectIf": "内层未退出 1、目标行缺 REVIEW_DECISION_REJECT、目标行 outcome 或 independence 不为 unverified，或另一合法行被连带降级。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "STAGE-COUNT",
+        "criterionId": "C3",
+        "criticality": "standard",
+        "evidenceMode": "document",
+        "expected": "由记录的 R、S、原命令、六行台账截止条件及审计原件，可复算退出 1、16 errors、1 warning 并定位额外 attempt；最终回执引用同一口径。",
+        "counterexample": {
+          "caseId": "STALE-COUNT",
+          "stimulus": "核对一份将 15 写作六行台账退出后计数的说明，并单独检查成功 DSH attempt 对应的 CR-17。",
+          "rejectIf": "最终回执沿用无截止条件的 15、把 warning 计入 errors、把 16 当作 FIX 验收结果，或修改旧回执。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "REGRESSION-SCOPE",
+        "criterionId": "C4",
+        "criticality": "critical",
+        "evidenceMode": "document",
+        "expected": "回归矩阵列齐原五项判据、四角色、每个 CR-16 code、质量命令及完整差异范围，各条可追到实际执行记录。",
+        "counterexample": {
+          "caseId": "MISSING-CODE-ROW",
+          "stimulus": "从实现中逐处枚举 CR-16 产生点，对照负例矩阵，单独核对 REVIEW_CONFIRM_ON_FAIL 和提前返回的 REVIEW_ACTOR_NOT_FOUND。",
+          "rejectIf": "存在没有用例和逐项断言的产生点，必跑命令缺失或失败，或实际 diff 越界。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      }
+    ]
+  },
+  "allowed_paths": [
+    "src/core/check-provenance.ts",
+    "tests/check-provenance.test.ts",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-CHECK-01-FIX.md",
+    "docs/engineering/evidence/PF-CHECK-01-FIX/**",
+    "docs/engineering/experience/GEN-PF-CHECK-01-FIX.md"
+  ],
+  "forbidden_paths": [
+    "src/cli.ts",
+    "src/core/contract-seal.ts",
+    "src/core/agent-runs.ts",
+    "src/core/gate.ts",
+    "src/core/environment.ts",
+    "src/commands/gate.ts",
+    "tests/gate.test.ts",
+    "tests/gate-environment.test.ts",
+    "tests/fixtures/gate-environment/**",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/tasks/PF-CHECK-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CHECK-01.md",
+    "docs/engineering/tasks/交付-PF-CHECK-01.md",
+    "docs/engineering/tasks/交付-PF-CHECK-01-AUD.md",
+    "docs/engineering/tasks/PF-CHECK-01-FIX.task.json",
+    "docs/engineering/tasks/任务书-PF-CHECK-01-FIX.md",
+    "docs/engineering/evidence/PF-CHECK-01/**",
+    "docs/engineering/evidence/PF-CHECK-01-AUD/**",
+    "docs/engineering/evidence/PF-GATE-01A/**",
+    "docs/engineering/evidence/PF-GATE-01A-AUD/**",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/kit/**"
+  ],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": false,
+    "base": "HEAD"
+  },
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/任务书-PF-CHECK-01-FIX.md",
+      "section": "开工基线、矩阵、两阶段交件及最终核验"
+    },
+    {
+      "path": "docs/engineering/plans/PF-CHECK-01-SCHEMA.md",
+      "section": "冻结决定 0.1、0.2，CR-14 至 CR-17 与结果、证据格式"
+    },
+    {
+      "path": "docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md",
+      "section": "已有 seal 的适用条件"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CHECK-01.task.json",
+      "section": "原 C1 至 C6 及九项检查"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-CHECK-01.md",
+      "section": "B/G 矩阵、校准与回执链"
+    },
+    {
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/review/审查-PF-CHECK-01-2026-12-06.md",
+      "section": "3ae9f21 裁决及复审席位"
+    },
+    {
+      "path": "/Applications/My_everything/dsh/project-flow-check01-aud/docs/engineering/tasks/交付-PF-CHECK-01-AUD.md",
+      "section": "619b9de 的 F-01 至 F-03、来源及盲态局限"
+    },
+    {
+      "path": "src/core/check-provenance.ts",
+      "section": "CR-16、CR-17、提前返回及最终逐项输出"
+    },
+    {
+      "path": "tests/check-provenance.test.ts",
+      "section": "B09、B10、B11、B12、G04、G06"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "checkCoverage.items、独立评阅及事实绑定"
+    }
+  ],
+  "verification": [
+    "node --test tests/check-provenance.test.ts tests/check-contract.test.ts tests/receipt.test.ts tests/check-return.test.ts",
+    "node --test tests/task-package-core.test.ts tests/task-package.test.ts tests/dispatch.test.ts tests/run.test.ts",
+    "node --test --test-name-pattern='^(B(0[1-9]|1[0-6])|G0[1-6]):' tests/check-contract.test.ts tests/check-provenance.test.ts",
+    "node --test --test-name-pattern='^C5 RECEIPT-CHAIN' tests/check-contract.test.ts",
+    "npm test",
+    "npm run docs:check",
+    "npm run check",
+    "git diff --check",
+    "按任务书复算 619b9de 的退出后阶段报告，重放原 BAD-MODE 与六例校准，核对 A 到新交付提交的完整 diff。"
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "同步非实现角色的合同席位校验、CR-16 对逐项 outcome 和 independence 的影响，以及已证冲突的优先级。"
+  },
+  "experience": {
+    "note": "在返修树运行 lesson suggest --role=builder --path=src/core/check-provenance.ts --tag=check-return --include-kit --limit=3 --json。操作者库可读（7 条）、通用库可读（17 条），本次均未返回匹配。项目库返回 L-001、L-002。",
+    "candidates": [
+      {
+        "id": "L-002",
+        "hit": "project; tag check-return",
+        "rule": "以成对的正反例锁定同一判据的接受和拒绝条件。",
+        "why": "每个角色和 CR-16 分支从绿例单独变更输入，同时断言进程退出码与目标行。",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "L-001",
+        "reason": "本次修改同一来源判定模块，无需重构多个命令入口。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "交付事实",
+      "检查结果",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  }
+}
