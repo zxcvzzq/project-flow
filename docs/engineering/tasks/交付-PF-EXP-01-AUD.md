@@ -20,6 +20,9 @@ CHANGES_REQUESTED — C1/C3/C4/C5 独立复现成立（C3 带 F-03 限制），�
 ## 变更文件
 
 - `docs/engineering/tasks/交付-PF-EXP-01-AUD.md`
+- `docs/engineering/evidence/PF-EXP-01-AUD/**`
+
+> lead 归档补记：只读审计席位按任务书只声明回执自身；为让证据目录进入 CR-12 声明范围，lead 在此补一行目录声明，不改变审计结论与证据。
 
 ## 逐条判据结论
 
