@@ -11,7 +11,9 @@
 
 import { isSupportedPathDeclaration, normalizePath } from './glob.ts';
 import { CheckContractValidationError, parseCheckContract } from './check-contract.ts';
+import { AuthoringError, validateAuthoring } from './authoring.ts';
 import type { CheckContract } from './check-contract.ts';
+import type { TaskPackageAuthoring } from './authoring.ts';
 
 /** Experience budget: a task package may inject at most this many candidates (a 4th is an input error). */
 export const MAX_EXPERIENCE_CANDIDATES = 3;
@@ -106,6 +108,14 @@ export interface TaskPackageCommon {
   delivery?: TaskPackageDelivery;
   dispatchContract?: TaskPackageDispatchContract;
   checkContract?: CheckContract;
+  /** Loose `plan_version` exposed only together with `authoring`; `output_ref` binds to it. */
+  planVersion?: number;
+  /**
+   * Optional drafting-source declaration, shape-parsed and semantically checked before every other
+   * optional field. Undefined for legacy packages; `brief` / `dispatch` / `run` re-run the same
+   * `assertAuthoringDeclaration` on this one snapshot.
+   */
+  authoring?: TaskPackageAuthoring;
 }
 
 export interface TaskPackageParseResult {
@@ -445,8 +455,14 @@ function parseDispatchContract(input: unknown): TaskPackageDispatchContract {
   return { schemaVersion: 1, planVersion, approvalRef, sealPath, sealSha256, protectedPaths, probeIds };
 }
 
-function migrationWarning(legacyField: string, flatField: string): string {
-  return `Warning: task package uses legacy nested field ${legacyField}; normalized to top-level ${flatField}. Migrate the task package to the flat top-level model (see flow help for fields).`;
+/** Optional `plan_version` read for authoring binding; malformed values stay undefined for legacy behavior. */
+function readPlanVersion(raw: JsonObject): number | undefined {
+  if (!has(raw, 'plan_version')) return undefined;
+  const value = raw.plan_version;
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+function migrationWarning(legacyField: string, flatField: string): string {  return `Warning: task package uses legacy nested field ${legacyField}; normalized to top-level ${flatField}. Migrate the task package to the flat top-level model (see flow help for fields).`;
 }
 
 function conflictWarning(flatField: string, legacyField: string): string {
@@ -497,6 +513,20 @@ export function parseTaskPackageJson(text: string): TaskPackageParseResult {
 
   const warnings: string[] = [];
   const id = requireNonEmptyString(raw.id, 'id');
+
+  // Loose read only: a malformed plan_version is still rejected by `brief` (and by authoring when declared),
+  // so legacy packages that never carried the field keep their exact behavior.
+  const planVersion = readPlanVersion(raw);
+  let authoring: TaskPackageAuthoring | undefined;
+  if (has(raw, 'authoring')) {
+    try {
+      authoring = validateAuthoring(raw.authoring, { id, planVersion });
+    } catch (error) {
+      if (error instanceof AuthoringError) throw new TaskPackageError(error.message);
+      throw error;
+    }
+  }
+
   const criteria = parseCriteria(raw.criteria);
   const delivery = parseTaskPackageDelivery(raw);
 
@@ -504,6 +534,9 @@ export function parseTaskPackageJson(text: string): TaskPackageParseResult {
     id,
     criteria,
     estimate: parseTaskPackageEstimate(raw),
+    // Expose the binding version only with a declaration, so a legacy package's shared parse shape
+    // stays exactly as before (C1 compatibility boundary).
+    ...(authoring !== undefined && planVersion !== undefined ? { planVersion, authoring } : {}),
     ...(delivery !== undefined ? { delivery } : {}),
   };
 

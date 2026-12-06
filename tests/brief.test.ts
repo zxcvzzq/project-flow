@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BriefInputError, generateBrief } from '../src/commands/brief.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
@@ -765,4 +766,68 @@ test('B5 bad doc_impact: empty object, absolute path or .. segment exits 2, name
     assert.match(result.stderr, /Invalid task package:/, item.name);
     assert.equal(countStackLines(result.stderr), 0, item.name);
   }
+});
+
+// ---------------------------------------------------------------------------
+// PF-AUTHOR-01A: optional authoring, validated before rendering or --out.
+// ---------------------------------------------------------------------------
+
+function authoringTask(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
+  task.authoring = {
+    seat: 'Astra',
+    output_ref: `session-01/${String(task.id)}/v1`,
+    content_sha256: 'a'.repeat(64),
+    ...overrides,
+  };
+  return task;
+}
+
+test('PF-AUTHOR-01A C2: brief accepts a valid authoring declaration and never renders it', () => {
+  const project = makeProject();
+  const taskPath = join(project, 'auth-valid.json');
+  writeFileSync(taskPath, JSON.stringify(authoringTask()), 'utf8');
+
+  const result = run(['brief', `--task=${taskPath}`], project);
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /authoring/i, '01A must not render the declaration');
+  assert.doesNotMatch(result.stderr, /authoring/i, '01A must not warn about a valid declaration');
+});
+
+test('PF-AUTHOR-01A C2/C3: a bad authoring declaration exits 2 before rendering and leaves --out untouched', () => {
+  const project = makeProject();
+  const outPath = join(project, 'task-book.md');
+  writeFileSync(outPath, 'sentinel bytes\n', 'utf8');
+  const cases: Array<[Record<string, unknown>, RegExp]> = [
+    [{ seat: 'nobody', waiver: undefined }, /authoring\.seat/],
+    [{ output_ref: 'session-01/OTHER/v1' }, /authoring\.output_ref/],
+    [{ content_sha256: 'A'.repeat(64) }, /authoring\.content_sha256/],
+    [{ waiver: { approval_ref: 'a', reason: 'r' } }, /authoring\.waiver\.substitute/],
+  ];
+  for (const [overrides, pattern] of cases) {
+    const taskPath = join(project, 'auth-bad.json');
+    writeFileSync(taskPath, JSON.stringify(authoringTask(overrides)), 'utf8');
+
+    assert.throws(
+      () => generateBrief({ taskPath, force: false, cwd: project }),
+      (error: unknown) => error instanceof BriefInputError && pattern.test(error.message),
+      'the direct function call rejects like the CLI',
+    );
+    const result = run(['brief', `--task=${taskPath}`, `--out=${outPath}`, '--force'], project);
+    assert.equal(result.status, 2, JSON.stringify(overrides));
+    assert.equal(result.stdout, '', 'no task book is rendered');
+    assert.match(result.stderr, /Invalid task package:/);
+    assert.match(result.stderr, /P0C-02/, 'the task id is named');
+    assert.match(result.stderr, pattern);
+    assert.equal(countStackLines(result.stderr), 0);
+    assert.equal(readFileSync(outPath, 'utf8'), 'sentinel bytes\n', 'the existing --out file keeps its bytes');
+  }
+});
+
+test('PF-AUTHOR-01A C2: a legacy package without authoring keeps exit 0 and adds no warning', () => {
+  const project = makeProject();
+  const result = run(['brief', `--task=${VALID}`], project);
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /authoring/i);
+  assert.doesNotMatch(result.stderr, /authoring/i);
 });

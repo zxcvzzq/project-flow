@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { BriefInputError, generateBrief } from './brief.ts';
 import { BriefPackageError, parseBriefTaskPackage, renderBrief } from '../core/brief.ts';
 import type { BriefRoleCard, BriefTaskPackage } from '../core/brief.ts';
+import { assertAuthoringDeclaration, AuthoringError } from '../core/authoring.ts';
 import { loadFlowConfig } from '../core/config.ts';
 import { ContractSealError, verifyContractSeal } from '../core/contract-seal.ts';
 import { hasExperienceRecord } from '../core/experience.ts';
@@ -359,6 +360,25 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
       throw new DispatchInputError(
         `Invalid task package: ${error.message}`,
         'Fix the --task file to the flat top-level task package model: id, role, objective and criteria are required.',
+        options.taskPath,
+      );
+    }
+    throw error;
+  }
+
+  // PF-AUTHOR-01A: validate the same parsed snapshot before the path preflight, seal check,
+  // brief render, prompt composition or `--out`. PF-AUTHOR-01B will flip requireDeclaration.
+  try {
+    assertAuthoringDeclaration(task.authoring, {
+      id: task.id,
+      planVersion: task.planVersion,
+      requireDeclaration: false,
+    });
+  } catch (error) {
+    if (error instanceof AuthoringError) {
+      throw new DispatchInputError(
+        `Invalid task package: ${error.message}`,
+        'Fix the authoring declaration: seat must be "Astra" or equal waiver.substitute, output_ref must be <session>/<task id>/v<plan_version>, and content_sha256 must be 64 lowercase hexadecimal characters. No dispatch prompt was produced and no --out file was written.',
         options.taskPath,
       );
     }

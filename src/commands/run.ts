@@ -32,6 +32,7 @@ import { buildAttributionFacts } from '../core/routing-attribution.ts';
 import type { RunFact } from '../core/routing-attribution.ts';
 import { createRunId } from '../core/run-log.ts';
 import { DispatchInputError, buildDispatchPrompt } from './dispatch.ts';
+import { assertAuthoringDeclaration, AuthoringError } from '../core/authoring.ts';
 import { ModelFeedbackError, readAttributionRecords, readModelReviewScore } from './model-feedback.ts';
 import {
   MODELS_FILE,
@@ -447,6 +448,14 @@ export function runTask(options: RunOptions): RunResult {
     if (dispatch.verifiedTask === undefined && task.dispatchContract !== undefined) {
       throw new RunInputError('Task package changed during dispatch.', 'Retry with the committed task package.', options.taskPath);
     }
+    // PF-AUTHOR-01A: the run entry point re-runs the same shared semantic check on the exact snapshot it
+    // consumes, before candidate parsing, executor start or any agent-runs/quota row. 01A keeps
+    // requireDeclaration false so legacy packages are untouched.
+    assertAuthoringDeclaration(task.authoring, {
+      id: task.id,
+      planVersion: task.planVersion,
+      requireDeclaration: false,
+    });
     estimate = task.estimate ?? {
       minutes: 30, extensionMinutes: 15, confidence: 'medium', basis: 'default estimate',
       source: 'default', fallback: [], calls: null, tokens: null,
@@ -458,6 +467,13 @@ export function runTask(options: RunOptions): RunResult {
   } catch (error) {
     if (error instanceof DispatchInputError) {
       throw new RunInputError(error.message, error.hint, error.path);
+    }
+    if (error instanceof AuthoringError) {
+      throw new RunInputError(
+        `Invalid task package: ${error.message}`,
+        'Fix the authoring declaration: seat must be "Astra" or equal waiver.substitute, output_ref must be <session>/<task id>/v<plan_version>, and content_sha256 must be 64 lowercase hexadecimal characters. No model was started and no ledger row was written.',
+        options.taskPath,
+      );
     }
     if (error instanceof TaskPackageError) {
       throw new RunInputError(error.message, 'Fix the task package fields and retry.', options.taskPath);

@@ -8,6 +8,7 @@
 
 import { TaskPackageError, parseTaskPackageJson } from './task-package.ts';
 import type { CheckContract } from './check-contract.ts';
+import type { TaskPackageAuthoring } from './authoring.ts';
 import type {
   TaskPackageDocImpact,
   TaskPackageExperience,
@@ -78,6 +79,8 @@ export interface BriefTaskPackage {
   estimate?: TaskPackageEstimate;
   delivery?: TaskPackageDelivery;
   checkContract?: CheckContract;
+  /** Parsed authoring declaration; carried for entry-point validation, never rendered (01A non-goal). */
+  authoring?: TaskPackageAuthoring;
 }
 
 export interface BriefParseResult {
@@ -298,6 +301,8 @@ export function parseBriefTaskPackage(text: string): BriefParseResult {
   }
 
   if (common.checkContract !== undefined) task.checkContract = common.checkContract;
+
+  if (common.authoring !== undefined) task.authoring = common.authoring;
 
   return { task, warnings };
 }

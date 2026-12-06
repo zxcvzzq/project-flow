@@ -939,8 +939,32 @@ Parsing is strict and shared: unknown keys, `null`, arrays in place of objects, 
 
 `objectVersion` is not a guessed future SHA: `facts.head` is resolved from the committed receipt at verification time. There is no v1 seal generator and no mandatory `dispatch_contract`; when a dispatch seal exists its existing validation still runs and the receipt's `sealSha256` must match. Without a seal, the formal binding is the task package read from the approved setup commit (`--base`), the package `planVersion`, the resolved `facts.head` and the committed receipt. Contract freeze, environment identity and run credentials remain PF-GATE-01B work.
 
-### 6.3 Receipt (delivery record)
+#### 6.2.2 Optional `authoring` drafting-source contract (PF-AUTHOR-01A)
 
+A task package may carry one top-level, optional `authoring` object recording who drafted it:
+
+```jsonc
+{
+  "authoring": {
+    "seat": "Astra",                       // exactly "Astra", or literally equal to waiver.substitute
+    "output_ref": "session-01/AUD24-T12/v1", // <session>/<package id>/v<plan_version>
+    "content_sha256": "d818…28db",         // 64 lowercase hexadecimal; shape only in 01A
+    "waiver": {                            // optional; required when seat is not "Astra"
+      "approval_ref": "owner-msg-2026-12-06",
+      "reason": "Astra unavailable until 2026-12-10",
+      "substitute": "MiniMax M4 via CodeBuddy"
+    }
+  }
+}
+```
+
+- **Shape (shared parser, `src/core/task-package.ts`)**: `authoring` must be a non-null, non-array object; `seat`, `output_ref` and `content_sha256` are non-empty strings; `content_sha256` is exactly 64 lowercase hexadecimal characters; `waiver`, when present, is a non-null, non-array object whose `approval_ref`, `reason` and `substitute` are non-empty strings. Unknown subfields are ignored. Every violation names `authoring.<field>` (and the task id) and exits 2.
+- **Semantics (`src/core/authoring.ts`)**: `seat` is case-sensitive `"Astra"`, or `waiver.substitute` literally equals `seat` (no trimming or case folding). `output_ref` is exactly three `/`-separated segments: a safe single session segment (non-empty, no `/`, `..` or NUL, not absolute), the package `id` verbatim, and `v<plan_version>` where `plan_version` is a positive integer. `content_sha256` is only shape-checked. An unused `waiver` on an `Astra` seat is legal.
+- **Failure semantics**: the check runs in `brief`, `dispatch` and `run` on the same parsed snapshot, before the task book / prompt is rendered, before `--out` is written, before candidate profiles are resolved, before any executor starts and before any `agent-runs.jsonl` / `quota.jsonl` row. The commands surface their existing input error (`BriefInputError` / `DispatchInputError` / `RunInputError`), the CLI exits 2 with the task id and `authoring.<field>` and no stack trace, and no side effect occurs (an existing `--out` keeps its bytes, the fake executor is not started, the ledgers gain no row). `brief`, `dispatch` and `run` call the same `assertAuthoringDeclaration`; the shape parser is also invoked in `src/core/task-package.ts`, so a bad declaration wins over later package errors such as a malformed `experience` or path declaration.
+- **Legacy compatibility**: omitting `authoring` keeps the old parse result, warnings, render and stderr byte-identical; 01A never rejects or warns about a missing declaration. `assertAuthoringDeclaration` has an explicit `requireDeclaration` switch; `true` rejects a missing declaration and is exercised only by pure functions and tests in 01A (the command wiring is PF-AUTHOR-01B).
+- **Trust boundary (01A)**: this contract checks shape and package-internal consistency only. It does not read any exported original, does not recompute or compare `content_sha256`, and does not authenticate a human identity. A passing declaration is therefore **not** cryptographic or identity proof of provenance. Forcing a declaration on commands, verifying originals, recomputing digests, and rendering/recording the source in task books, prompts or the `agent-runs` ledger are PF-AUTHOR-01B work.
+
+### 6.3 Receipt (delivery record)
 Reuses the existing front matter:
 
 ```yaml

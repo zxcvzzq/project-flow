@@ -250,3 +250,80 @@ test('PF-EXP-01 C1: a malformed experience is a DispatchInputError and never wri
     assert.equal(existsSync(outPath), false, 'a failed dispatch must not write --out');
   }
 });
+
+// ---------------------------------------------------------------------------
+// PF-AUTHOR-01A: the same authoring check runs before the prompt or --out.
+// ---------------------------------------------------------------------------
+
+function authoringTask(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    ...TASK,
+    plan_version: 1,
+    authoring: {
+      seat: 'Astra',
+      output_ref: 'session-01/D-01/v1',
+      content_sha256: 'a'.repeat(64),
+      ...overrides,
+    },
+  };
+}
+
+test('PF-AUTHOR-01A C2: dispatch accepts a valid authoring declaration and never renders it', () => {
+  const dir = tempDir();
+  const taskPath = writeTask(dir, authoringTask());
+  const result = buildDispatchPrompt({ taskPath, force: false, cwd: dir });
+  assert.doesNotMatch(result.prompt, /authoring/i, '01A must not render the declaration');
+  assert.doesNotMatch(result.warnings.join('\n'), /authoring/i);
+});
+
+test('PF-AUTHOR-01A C2/C3: a bad authoring declaration is a DispatchInputError and writes no --out', () => {
+  const cases: Array<[Record<string, unknown>, RegExp]> = [
+    [{ seat: 'nobody', waiver: undefined }, /authoring\.seat/],
+    [{ output_ref: 'session-01/D-01/v2' }, /authoring\.output_ref/],
+    [{ content_sha256: 'a'.repeat(63) }, /authoring\.content_sha256/],
+  ];
+  for (const [overrides, pattern] of cases) {
+    const dir = tempDir();
+    const taskPath = writeTask(dir, authoringTask(overrides));
+    const outPath = join(dir, 'prompt.md');
+    assert.throws(
+      () => buildDispatchPrompt({ taskPath, outPath, force: false, cwd: dir }),
+      (error: unknown) => {
+        assert.ok(error instanceof DispatchInputError, `expected DispatchInputError, got ${String(error)}`);
+        assert.match(error.message, /D-01/);
+        assert.match(error.message, pattern);
+        return true;
+      },
+      JSON.stringify(overrides),
+    );
+    assert.equal(existsSync(outPath), false, 'a failed dispatch must not create --out');
+  }
+});
+
+test('PF-AUTHOR-01A C2: a failed dispatch leaves an existing --out byte-identical even with --force', () => {
+  const dir = tempDir();
+  const taskPath = writeTask(dir, authoringTask({ output_ref: 'session-01/D-01/v9' }));
+  const outPath = join(dir, 'prompt.md');
+  writeFileSync(outPath, 'sentinel prompt\n', 'utf8');
+  assert.throws(() => buildDispatchPrompt({ taskPath, outPath, force: true, cwd: dir }), DispatchInputError);
+  assert.equal(readFileSync(outPath, 'utf8'), 'sentinel prompt\n');
+});
+
+test('PF-AUTHOR-01A C2: CLI exit 2 names the task and field with no stack trace', () => {
+  const dir = tempDir();
+  const taskPath = writeTask(dir, authoringTask({ seat: 'nobody', waiver: undefined }));
+  const result = run(['dispatch', `--task=${taskPath}`], dir);
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /D-01/);
+  assert.match(result.stderr, /authoring\.seat/);
+  assert.doesNotMatch(result.stderr, /^\s+at\s+/m);
+});
+
+test('PF-AUTHOR-01A C2: a legacy package without authoring keeps the old prompt behavior', () => {
+  const dir = tempDir();
+  const taskPath = writeTask(dir);
+  const result = buildDispatchPrompt({ taskPath, force: false, cwd: dir });
+  assert.doesNotMatch(result.prompt, /authoring/i);
+  assert.doesNotMatch(result.warnings.join('\n'), /authoring/i);
+});

@@ -304,3 +304,51 @@ test('PF-EXP-01 C1: invalid experience shapes exit 2 via the shared parser, nami
     expectError(experienceTask(experience), pattern);
   }
 });
+
+// ---------------------------------------------------------------------------
+// PF-AUTHOR-01A: the shared parser accepts optional top-level authoring and
+// strictly validates its shape before every other optional field.
+// ---------------------------------------------------------------------------
+
+const AUTHORING_SHA = 'b'.repeat(64);
+
+test('PF-AUTHOR-01A C1: the shared parser exposes a valid authoring declaration and plan_version', () => {
+  const base = { id: 'AUTH-CORE', criteria: [{ id: 'C1' }], plan_version: 3 };
+  const { task, warnings } = parseTaskPackageCommon(JSON.stringify({
+    ...base,
+    authoring: {
+      seat: 'Astra',
+      output_ref: 'session-09/AUTH-CORE/v3',
+      content_sha256: AUTHORING_SHA,
+    },
+  }));
+  assert.deepEqual(warnings, []);
+  assert.equal(task.planVersion, 3);
+  assert.deepEqual(task.authoring, {
+    seat: 'Astra',
+    outputRef: 'session-09/AUTH-CORE/v3',
+    contentSha256: AUTHORING_SHA,
+  });
+});
+
+test('PF-AUTHOR-01A C1: authoring shape errors name authoring.<field> through the shared parser', () => {
+  const base = { id: 'AUTH-CORE', criteria: [{ id: 'C1' }], plan_version: 1 };
+  const cases: Array<[unknown, RegExp]> = [
+    [[], /authoring must be an object/],
+    [{ seat: '', output_ref: 's/AUTH-CORE/v1', content_sha256: AUTHORING_SHA }, /authoring\.seat must be a non-empty string/],
+    [{ seat: 'Astra', output_ref: 7, content_sha256: AUTHORING_SHA }, /authoring\.output_ref must be a string/],
+    [{ seat: 'Astra', output_ref: 's/AUTH-CORE/v1', content_sha256: 'B'.repeat(64) }, /authoring\.content_sha256 must be 64 lowercase hexadecimal/],
+    [{ seat: 'Astra', output_ref: 's/AUTH-CORE/v1', content_sha256: AUTHORING_SHA, waiver: [] }, /authoring\.waiver must be an object/],
+    [{ seat: 'Astra', output_ref: 's/AUTH-CORE/v1', content_sha256: AUTHORING_SHA, waiver: { approval_ref: 'a' } }, /authoring\.waiver\.reason must be a string/],
+  ];
+  for (const [authoring, pattern] of cases) {
+    expectError(JSON.stringify({ ...base, authoring }), pattern);
+  }
+});
+
+test('PF-AUTHOR-01A C1: a legacy package keeps no authoring field and no new warning', () => {
+  const { task, warnings } = parseTaskPackageCommon(taskText('flat'));
+  assert.equal(task.authoring, undefined);
+  assert.equal(task.planVersion, undefined);
+  assert.deepEqual(warnings, []);
+});

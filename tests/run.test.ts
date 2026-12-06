@@ -1793,3 +1793,114 @@ test('PF-RUN-TIMEOUT-01: a timed-out executor that exits 0 is booked as a timeou
   assert.doesNotMatch(report, /Receipt is missing/i);
   assert.doesNotMatch(report, /Receipt expected at/);
 });
+
+// ---------------------------------------------------------------------------
+// PF-AUTHOR-01A: `run` validates the same parsed authoring snapshot before
+// candidate parsing, executor start or any agent-runs/quota row.
+// ---------------------------------------------------------------------------
+
+function authoringRunTask(
+  dir: string,
+  id: string,
+  overrides: Record<string, unknown> = {},
+  extra: Record<string, unknown> = {},
+): string {
+  return writeTask(dir, {
+    id,
+    title: `Task ${id}`,
+    role: 'builder',
+    objective: 'Verify the authoring preflight.',
+    criteria: [{ id: 'A1', statement: 'A1 produces a receipt.' }],
+    reviewer: 'lead',
+    allowed_paths: ['tests/**', 'docs/engineering/tasks/**'],
+    forbidden_paths: [],
+    experience: { note: 'project and generic experience search completed.' },
+    doc_impact: { note: 'No documentation changes are required.' },
+    plan_version: 1,
+    authoring: {
+      seat: 'Astra',
+      output_ref: `session-01/${id}/v1`,
+      content_sha256: 'a'.repeat(64),
+      ...overrides,
+    },
+    ...extra,
+  });
+}
+
+test('PF-AUTHOR-01A C2: run accepts a valid authoring declaration and delivers', () => {
+  const dir = tempDir();
+  const taskPath = authoringRunTask(dir, 'T-AUTH-POS');
+  const models = writeModels(dir, { beads: [{ stdout: legacyReceipt() }], receiptVia: true });
+  const result = run({ dir, modelsPath: models, taskPath });
+  assert.equal(result.ok, true, result.attempts[0]?.signal);
+  assert.equal(result.delivered, true);
+});
+
+test('PF-AUTHOR-01A C2/C3: a bad authoring declaration stops run before candidates, executor and ledgers', () => {
+  const dir = tempDir();
+  try {
+    initializeGit(dir);
+    const marker = join(dir, 'executor-started');
+    // The unknown primary is a second, later input error: authoring must win.
+    const taskPath = authoringRunTask(
+      dir,
+      'T-AUTH-BAD',
+      { seat: 'nobody', waiver: undefined },
+      { estimate: { minutes: 5, basis: 'probe', primary: 'ghost' } },
+    );
+    const models = writeModels(dir, {
+      beads: [{ script: `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'started');` }],
+    });
+
+    assert.throws(
+      () => run({ dir, modelsPath: models, taskPath }),
+      (error: unknown) => {
+        assert.ok(error instanceof RunInputError, `expected RunInputError, got ${String(error)}`);
+        assert.match(error.message, /T-AUTH-BAD/);
+        assert.match(error.message, /authoring\.seat/);
+        assert.doesNotMatch(error.message, /primary "ghost"/);
+        return true;
+      },
+    );
+    assert.equal(existsSync(marker), false, 'no executor process may start');
+    assert.equal(existsSync(runnerLedgerPaths(dir).root), false, 'no runner-ledger partition may be created');
+    assert.equal(agentRunLines(dir).length, 0);
+    assert.equal(ledgerLines(dir).length, 0);
+
+    const cliResult = cli(
+      ['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json'],
+      dir,
+    );
+    assert.equal(cliResult.status, 2, `${cliResult.stdout}\n${cliResult.stderr}`);
+    assert.match(`${cliResult.stdout}${cliResult.stderr}`, /authoring\.seat/);
+    assert.doesNotMatch(cliResult.stderr, /^\s+at\s+/m, 'exit-2 errors carry no stack trace');
+    assert.equal(existsSync(marker), false);
+    assert.equal(existsSync(runnerLedgerPaths(dir).root), false);
+  } finally {
+    rmSync(runnerLedgerPaths(dir).root, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('PF-AUTHOR-01A C2: dry-run rejects a bad authoring declaration identically and starts nothing', () => {
+  const dir = tempDir();
+  const marker = join(dir, 'executor-started');
+  const taskPath = authoringRunTask(dir, 'T-AUTH-DRY', { output_ref: 'session-01/T-AUTH-DRY/v2' });
+  const models = writeModels(dir, {
+    beads: [{ script: `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'started');` }],
+  });
+  assert.throws(
+    () => run({ dir, modelsPath: models, taskPath, dryRun: true }),
+    (error: unknown) => error instanceof RunInputError && /authoring\.output_ref/.test(error.message),
+  );
+  assert.equal(existsSync(marker), false);
+});
+
+test('PF-AUTHOR-01A C2: a legacy package without authoring keeps the old run behavior', () => {
+  const dir = tempDir();
+  const taskPath = legacyTask(dir, 'T-AUTH-LEGACY');
+  const models = writeModels(dir, { beads: [{ stdout: legacyReceipt() }], receiptVia: true });
+  const result = run({ dir, modelsPath: models, taskPath });
+  assert.equal(result.ok, true, result.attempts[0]?.signal);
+  assert.doesNotMatch(JSON.stringify(result), /authoring/i);
+});
