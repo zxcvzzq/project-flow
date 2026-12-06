@@ -20,7 +20,7 @@
     "signedBy": "lead (owner ratification pending)"
   },
   "repo": {
-    "path": "/Applications/My_everything/dsh/project-flow-run-aud",
+    "path": "/Applications/My_everything/dsh/project-flow",
     "head": "157a7a314c6f19f3e4bb601384b4de28de7ece52"
   },
   "objective": "在固定对象（base 6869379d04f42eaf6e0e23880ff7d899dfc8a71d、实现 51b9270b882d2b2e94ae111be7845c639e551217、交付基线 157a7a314c6f19f3e4bb601384b4de28de7ece52）上独立复核 run 执行器超时修复：超时判定是否先于退出码分流且与 exitCode/signal 无关、超时尝试是否完全跳过交付评估且仅经公共路径记账一次、全量质量门是否由审计员本人复跑、builder 回执与证据链是否一致。向 lead 交付 ACCEPTED / CHANGES_REQUESTED / BLOCKED 结论及原始输出；GEN-PF-RUN-TIMEOUT-01 晋升与墙钟文案等人工决策归 lead/启动包 owner。",
@@ -185,7 +185,7 @@
   "delivery": {
     "requireCommit": true,
     "checkReturn": true,
-    "base": "HEAD"
+    "base": "157a7a314c6f19f3e4bb601384b4de28de7ece52"
   },
   "output_schema": {
     "sections": [

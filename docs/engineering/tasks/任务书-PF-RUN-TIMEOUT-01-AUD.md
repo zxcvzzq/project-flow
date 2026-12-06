@@ -9,14 +9,15 @@
 | 事实 | 值 |
 | --- | --- |
 | 仓库 | `/Applications/My_everything/dsh/project-flow` |
-| 交付基线 HEAD（本包 repo.head，签发后不得漂移） | `157a7a314c6f19f3e4bb601384b4de28de7ece52` |
-| 交付 setup 基线（check-return / diff 比较用 base） | `6869379d04f42eaf6e0e23880ff7d899dfc8a71d` |
+| 交付基线（本包 repo.head / delivery.base，签发后不得漂移） | `157a7a314c6f19f3e4bb601384b4de28de7ece52` |
+| 审计 setup 提交（派发时的 HEAD，开工时记录） | 以 `git rev-parse HEAD` 为准；必须含本包/本书，且工作区 clean |
+| builder 交付 setup 基线（builder 自身 diff 比较用） | `6869379d04f42eaf6e0e23880ff7d899dfc8a71d` |
 | 实现提交（CodeBuddy GLM 5.3） | `51b9270b882d2b2e94ae111be7845c639e551217` |
 | 回执 / GEN / 证据提交 | `70a4958b57d8f970d443a2c008176647e4ff7418`（路径修正并入 157a7a3） |
 | 回执 | `docs/engineering/tasks/交付-PF-RUN-TIMEOUT-01.md`，status DONE_WITH_UNVERIFIED，verified_against=51b9270 |
 | builder 证据 | `docs/engineering/evidence/PF-RUN-TIMEOUT-01/` 共 6 个文件 |
 
-开工第一步：`git rev-parse HEAD` 与 `git status --short --untracked-files=all`，必须分别等于上表 HEAD 与空输出；不一致立即停止并 BLOCKED 上报，不得自行追平。
+开工第一步：记录 `git rev-parse HEAD`；确认 `git cat-file -e 157a7a314c6f19f3e4bb601384b4de28de7ece52` 成功、当前 HEAD 是其后代、`git status --short --untracked-files=all` 为空。任一不满足立即停止并 BLOCKED 上报，不得自行追平。
 
 ## 2. 目标
 
@@ -41,7 +42,7 @@
 ## 5. 执行席位与只读边界声明（重要限制，必须写进回执）
 
 - 首选席 `dsh-audit`；额度信号（429/limit）时按序转 fallback `grok-47-audit-exec`。
-- **只读是约定+流程性的，不是 OS 级强制**：`grok-47-audit-exec` 席通过角色（auditor）、workspace 沙箱和干净 worktree 实现只读；沙箱不保证内核级写拦截。因此独立性靠**事后核验**：审计提交范围由 `git diff --name-only 157a7a3..HEAD` 逐项证明，回执 `## 独立性记录` 必须列出该输出。
+- **只读是约定+流程性的，不是 OS 级强制**：`grok-47-audit-exec` 席通过角色（auditor）、workspace 沙箱和干净 worktree 实现只读；沙箱不保证内核级写拦截。因此独立性靠**事后核验**：审计提交范围由 `git diff --name-only 157a7a314c6f19f3e4bb601384b4de28de7ece52..审计提交` 逐项证明，回执 `## 独立性记录` 必须列出该输出。
 - 起草席 qwen3.8-flash、首选审计席 dsh-audit、fallback 席 Grok 4.7、实现席 GLM 5.3 是四个不同模型。使用 fallback 时仍在回执写明起草席、执行席与实现席的模型关系，独立性裁定留给 lead。
 - 若席以只读模式启动（`-s read-only` / `-o {receipt}`），审计员不直接写文件，完整回执作为最后一条消息交回，由 lead 落盘；两种模式回执内容要求相同。
 
@@ -105,7 +106,7 @@
 
 ## 9. 回执要求
 
-按任务包 `output_schema` 章节写：`Review conclusion`（ACCEPTED/CHANGES_REQUESTED/BLOCKED 三选一）/ 一句话结果 / 逐条判据结论（C1–C6）/ 变更文件 / 验证证据 / Findings / 派单预算 / 未验证 / 需要人工复核 / 经验系统交付检查 / 本次发现 / 需要决定；并加 `## 独立性记录`（席位、模型、起草 waiver、`git diff --name-only 157a7a3..审计提交` 输出）。空小节写"无"。`## 本次发现` 若有新增经验必须六字段逐行（`- field: value`），否则注明 `lesson add` 会失败；无新增写"无新增"。
+按任务包 `output_schema` 章节写：`Review conclusion`（ACCEPTED/CHANGES_REQUESTED/BLOCKED 三选一）/ 一句话结果 / 逐条判据结论（C1–C6）/ 变更文件 / 验证证据 / Findings / 派单预算 / 未验证 / 需要人工复核 / 经验系统交付检查 / 本次发现 / 需要决定；并加 `## 独立性记录`（席位、模型、起草 waiver、审计 setup 提交、`git diff --name-only 157a7a314c6f19f3e4bb601384b4de28de7ece52..审计提交` 输出；若范围含本包/本书，注明其为 lead 签发的 setup 文档，不是产品改动）。空小节写"无"。`## 本次发现` 若有新增经验必须六字段逐行（`- field: value`），否则注明 `lesson add` 会失败；无新增写"无新增"。
 
 ## 10. 只读边界
 
