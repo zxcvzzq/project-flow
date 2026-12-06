@@ -1,0 +1,132 @@
+{
+  "id": "PF-CHECK-01-AUD",
+  "title": "独立审计 PF-CHECK-01 的九项检查、来源独立性与两阶段交件",
+  "role": "auditor",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "preparation_status": "prepared",
+  "depends_on_steps": ["PF-CHECK-01"],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-check01-aud",
+    "head": "4048571b80d30954b958f30d81fffb0fca79b271"
+  },
+  "objective": "以获准 setup 5c7d3127f288110f6073771117db932a000651d9 的合同为分母，独立审计交付 907f9ec29892046ba874f83509ac45f09a16aae2 和阶段回执 90e2a18eb84a80e2a882cc9581668cdbfd9c4bdb。独立重建夹具、运行真实入口、复核九项检查及 C1–C6，提交可重放证据、来源清单和审计回执。Astra 起草，lead 审核签发；审计结论由实际独立审计席填写。",
+  "required_reading": [
+    {"path": "skills/project-flow-auditor/SKILL.md"},
+    {"path": "docs/engineering/plans/PF-CHECK-01-SCHEMA.md", "section": "FROZEN_BY_OWNER_2026-12-06，0.1、0.2 及 B01–B16/G01–G06 全部子场景"},
+    {"path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md", "section": "PF-CHECK-01 与 PF-GATE-01B 的责任边界"},
+    {"path": "docs/engineering/tasks/PF-CHECK-01.task.json", "section": "从 setup 读取 criteria、check_contract、allowed_paths、forbidden_paths"},
+    {"path": "docs/engineering/tasks/任务书-PF-CHECK-01.md"},
+    {"path": "docs/engineering/tasks/交付-PF-CHECK-01.md", "section": "从 90e2a18 读取已提交回执、交付事实和检查结果"},
+    {"path": "docs/engineering/evidence/PF-CHECK-01/matrix.md"},
+    {"path": "docs/engineering/evidence/PF-CHECK-01/quality.md"},
+    {"path": "docs/DESIGN.md", "section": "交付版本的 §6.2.1、§6.3.1、§7、§16"},
+    {"path": "docs/engineering/tasks/任务书-PF-CHECK-01-AUD.md", "section": "版本固定、逐项探针、独立来源、提交和收口命令"}
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/PF-CHECK-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CHECK-01-AUD.md",
+    "docs/engineering/evidence/PF-CHECK-01-AUD/**",
+    "docs/engineering/tasks/交付-PF-CHECK-01-AUD.md",
+    "docs/engineering/experience/GEN-PF-CHECK-01-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "src/cli.ts",
+    "tests/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/PF-CHECK-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CHECK-01.md",
+    "docs/engineering/tasks/交付-PF-CHECK-01.md",
+    "docs/engineering/evidence/PF-CHECK-01/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/kit/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    "KIE/**",
+    "/Applications/My_everything/dsh/KIE/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "独立重建 INPUT-GUARD/BAD-MODE 与 LEGACY-BYTES/LEGACY-EXTRA-FIELD。跨共享 parser、brief、dispatch、run、managed 接受及 check-return 检查合法输入和坏输入；坏合同在副作用前退出 2。两类旧包在 S 与 D 对同一输入的确定性输出逐字节相同。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01-AUD/checks.md"
+    },
+    {
+      "id": "C2",
+      "statement": "独立重建 RESULT-MAP/WRONG-CRITERION。核对 setup 合同、已提交回执、结果唯一性、逐项映射、计划和对象版本；对缺失、重复、未知、错挂和重放分别验证 CR-14、退出 1 和目标 ID。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01-AUD/checks.md"
+    },
+    {
+      "id": "C3",
+      "statement": "独立重建 OBJECT-EVIDENCE/MISSING-NEGATIVE、REVIEW-RECORD/REVIEW-REJECTS、ATTEMPT-SCOPE/FAILED-ANCESTOR。验证 FACT-05、CR-15/16/17、各模式的原件和九份可寻址意见；以全量台账及原生来源核对六次实现尝试、全部关联任务和审计席位，交付可验证或明确标为未闭合的独立 inventory。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01-AUD/provenance.md"
+    },
+    {
+      "id": "C4",
+      "statement": "独立复核 MATRIX-CALIBRATION/FALSE-GREEN。逐个重建 B01–B16、G01–G06 及其子场景，比较 matrix.md 的输入、内层退出、规则和定位；以 PF-EFF-07 原 scorer 复算六例，保留逐例判断、FP/FN 和盲态限制。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01-AUD/matrix.md"
+    },
+    {
+      "id": "C5",
+      "statement": "独立重建 RECEIPT-CHAIN/PENDING-ONLY。在临时 Git 仓库以同一 CLI 和 setup 演练阶段回执退出 1、独审齐备且仅改回执退出 0、D 后夹带其他文件触发 FACT-03 退出 1。另行记录真实 R 阶段及 4048571 的版本差异。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01-AUD/receipt-chain.md"
+    },
+    {
+      "id": "C6",
+      "statement": "独立复核 QUALITY-SCOPE/OMITTED-PATH。在 D 的干净 Git checkout 运行两组定向测试、typecheck、全量 npm test、docs:check、npm run check 及 git diff --check。逐路径比对 S..D、回执、quality.md、写集与 DESIGN 段落，记录真实计数、首次失败及复跑结果。",
+      "evidence": "docs/engineering/evidence/PF-CHECK-01-AUD/quality.md"
+    }
+  ],
+  "non_goals": [
+    "修改实现、产品测试、冻结设计或 builder 材料。",
+    "运行 flow gate、推送、触及生产或 KIE。",
+    "代 lead 安装正式信任根、签发最终 builder 回执或执行最终验收。"
+  ],
+  "red_lines": [
+    "不得把阶段 finder 当最终结论，不得以 builder 自报、外层套件成功或模型别名代替逐项独审。",
+    "不得伪造来源、补写真实台账、抹去失败尝试，或把临时夹具中的 actor、原件及台账安装到正式信任根。",
+    "不得在 D 至 builder 最终回执的提交链中混入审计制品。只读执行器由审计交付层落盘并提交原文，lead 不代笔。"
+  ],
+  "self_check": [
+    "九项检查逐行可追到 CONTROL、合同反例、实测结果、证据位置和独立意见。",
+    "每个 B/G 子场景有可重放输入、实际内层退出和目标诊断；每条来源可解引用或已明确列入未验证。",
+    "审计回执 verified_against 指向 907f9ec，审计包自身 check-return 使用派单时固定的 HEAD，审计提交只含授权路径。"
+  ],
+  "estimate": {
+    "minutes": 240,
+    "extensionMinutes": 120,
+    "confidence": "medium",
+    "basis": "包含九项独立重建、两次全量质量入口、冻结矩阵、六次实现尝试的来源核对及三状态 Git 演练。",
+    "primary": "dsh-audit",
+    "fallback": ["grok-47-ro", "gpt-astra-ro"]
+  },
+  "experience": {
+    "note": "起草时执行 lesson suggest --role=auditor --path=src/commands/check-return.ts --tag=证据 --limit=3 --include-kit --json。操作者库可读（7 条），项目库返回 L-001、L-002，操作者库返回 OP-006；通用库可读（17 条），未进入合并前三。",
+    "candidates": [
+      {"id": "L-001", "hit": "project; path check-return", "rule": "用同一输入验证多个入口的判定一致性。", "why": "同一坏包须在各入口报出相同的目标字段，且没有下游副作用。", "evidence": "docs/engineering/ledger/经验台账.md#L-001"},
+      {"id": "L-002", "hit": "project; path check-return", "rule": "对同一判据同时验证可接受与应拒绝的输入。", "why": "每个拒绝探针都需要可运行的 CONTROL，以排除测到前置错误。", "evidence": "docs/engineering/ledger/经验台账.md#L-002"}
+    ],
+    "rejected": [
+      {"id": "OP-006", "reason": "该条针对 doc_impact 的设计与同步。本包沿用现行机制，审计重点是逐项证据及独立来源。"}
+    ],
+    "added": []
+  },
+  "delivery": {"requireCommit": true, "checkReturn": true, "base": "HEAD"},
+  "output_schema": {
+    "sections": ["Review conclusion", "一句话结果", "逐条判据结论", "变更文件", "验证证据", "Findings", "未验证", "自决记录", "需要人工复核", "经验系统交付检查", "本次发现", "需要决定"]
+  },
+  "doc_impact": {
+    "note": "本包新增审计证据与审计回执。有通用经验时另交通用提案。产品文档的准确性在 D 上只读核对。"
+  }
+}
