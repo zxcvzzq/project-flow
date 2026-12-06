@@ -1,0 +1,16 @@
+$ node src/cli.ts check-return --task=docs/engineering/tasks/PF-AUTHOR-01A-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-AUTHOR-01A-AUD.md --base=c5bf15897989602c8ae9e890906010ae7659a66d
+EXIT:1
+--- stdout ---
+[error] CR-02 criterion C1 does not appear in the receipt body (docs/engineering/tasks/交付-PF-AUTHOR-01A-AUD.md) (fix: State the conclusion and evidence for criterion C1 in the receipt)
+[error] CR-02 criterion C2 does not appear in the receipt body (docs/engineering/tasks/交付-PF-AUTHOR-01A-AUD.md) (fix: State the conclusion and evidence for criterion C2 in the receipt)
+[error] CR-02 criterion C3 does not appear in the receipt body (docs/engineering/tasks/交付-PF-AUTHOR-01A-AUD.md) (fix: State the conclusion and evidence for criterion C3 in the receipt)
+[error] CR-02 criterion C4 does not appear in the receipt body (docs/engineering/tasks/交付-PF-AUTHOR-01A-AUD.md) (fix: State the conclusion and evidence for criterion C4 in the receipt)
+[error] CR-02 criterion C5 does not appear in the receipt body (docs/engineering/tasks/交付-PF-AUTHOR-01A-AUD.md) (fix: State the conclusion and evidence for criterion C5 in the receipt)
+[error] CR-02 criterion C6 does not appear in the receipt body (docs/engineering/tasks/交付-PF-AUTHOR-01A-AUD.md) (fix: State the conclusion and evidence for criterion C6 in the receipt)
+[error] CR-06 No red-before-green record: need "先红" before "后绿", or exit 1 before exit 0 (docs/engineering/tasks/交付-PF-AUTHOR-01A-AUD.md) (fix: In ## 验证证据 write the failing output before the fix (exit 1), then the passing output after it (exit 0))
+[warning] CR-12 declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-AUTHOR-01A-AUD.md` (docs/engineering/tasks/交付-PF-AUTHOR-01A-AUD.md:20) (fix: Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point)
+errors=7 warnings=1
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.
+--- stderr ---
+(node:94674) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

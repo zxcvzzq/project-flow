@@ -1,0 +1,4 @@
+(node:91053) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Warning: task package has no experience record (candidates/rejected/added/note are all empty or missing); before assigning, search the project library (lesson suggest) and the kit 06-通用经验, then record the conclusion in the task package. The task book was generated; this is not blocking.
+Warning: task package has no doc_impact (update/note both missing); the task book writes "not declared" under "## Document impact". Confirm whether this change needs documentation updates before assigning; not blocking, exit code unchanged.

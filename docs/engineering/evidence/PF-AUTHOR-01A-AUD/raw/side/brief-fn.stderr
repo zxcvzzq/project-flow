@@ -1,0 +1,2 @@
+BriefInputError: Invalid task package: Task package "AUD-MATRIX" field authoring.seat must be "Astra" or be covered by authoring.waiver.substitute (got "nobody").
+Fix the --task file to follow the flat top-level task package model: id, role, objective and criteria are required; criteria must be non-empty and each entry needs an id; legacy access.*/review.* still parses with a migration warning.

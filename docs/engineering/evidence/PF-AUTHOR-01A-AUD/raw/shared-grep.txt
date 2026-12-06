@@ -1,0 +1,14 @@
+src/core/authoring.ts:92:export function parseAuthoringShape(value: unknown, context: AuthoringContext): TaskPackageAuthoring {
+src/core/authoring.ts:153:export function assertAuthoringDeclaration(
+src/core/authoring.ts:195:export function validateAuthoring(
+src/core/authoring.ts:199:  if (value === undefined) return assertAuthoringDeclaration(undefined, context);
+src/core/authoring.ts:200:  return assertAuthoringDeclaration(parseAuthoringShape(value, context), context);
+src/core/task-package.ts:14:import { AuthoringError, validateAuthoring } from './authoring.ts';
+src/core/task-package.ts:116:   * `assertAuthoringDeclaration` on this one snapshot.
+src/core/task-package.ts:523:      authoring = validateAuthoring(raw.authoring, { id, planVersion });
+src/commands/brief.ts:14:import { assertAuthoringDeclaration, AuthoringError } from '../core/authoring.ts';
+src/commands/brief.ts:267:    assertAuthoringDeclaration(task.authoring, {
+src/commands/dispatch.ts:18:import { assertAuthoringDeclaration, AuthoringError } from '../core/authoring.ts';
+src/commands/dispatch.ts:372:    assertAuthoringDeclaration(task.authoring, {
+src/commands/run.ts:35:import { assertAuthoringDeclaration, AuthoringError } from '../core/authoring.ts';
+src/commands/run.ts:454:    assertAuthoringDeclaration(task.authoring, {

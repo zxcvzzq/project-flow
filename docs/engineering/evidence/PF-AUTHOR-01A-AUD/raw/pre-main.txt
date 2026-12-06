@@ -1,0 +1,8 @@
+recorded_at=2026-12-06T15:50:00Z
+main_head=e28cb94f72e0c10f8aa1ea9800da4dd408aa2a4e
+main_status_lines=0
+a155313b75223489ec66023f4426e7eb30694b74d4b62d150ed864d278f5239d  /Applications/My_everything/dsh/project-flow-author-aud/docs/engineering/evidence/agent-runs.jsonl
+f0cb90c2b5be6a69345c43124e82adb4adb7f422f40c5ac6940c24e2d8626b27  /Applications/My_everything/dsh/project-flow-author-aud/docs/engineering/evidence/quota.jsonl
+     437 /Applications/My_everything/dsh/project-flow-author-aud/docs/engineering/evidence/agent-runs.jsonl
+     353 /Applications/My_everything/dsh/project-flow-author-aud/docs/engineering/evidence/quota.jsonl
+     790 total

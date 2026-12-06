@@ -1,0 +1,6 @@
+(node:91059) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Unknown option '--dry-run'
+
+Usage: flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]
+Fix: retry with corrected arguments; run flow help for full usage.

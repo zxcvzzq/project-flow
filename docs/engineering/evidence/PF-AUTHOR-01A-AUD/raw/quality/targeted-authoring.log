@@ -1,0 +1,22 @@
+✔ C3 shape: authoring must be a non-array object (1.008333ms)
+✔ C3 shape: seat and output_ref must be non-empty strings (0.288084ms)
+✔ C3 shape: content_sha256 must be exactly 64 lowercase hexadecimal characters (0.318584ms)
+✔ C3 shape: waiver must be a non-array object with three non-empty strings (0.298083ms)
+✔ C3 seat: a non-Astra seat without waiver is rejected (0.137709ms)
+✔ C3 seat: waiver.substitute must literally equal the seat (0.1145ms)
+✔ C3 output_ref: exactly three segments, safe session segment, no absolute path or NUL (0.270375ms)
+✔ C3 output_ref: the second segment is the package id and the third is v<plan_version> (0.274458ms)
+✔ C3 output_ref: plan_version must be a positive integer, including when it is missing (0.246417ms)
+✔ C3 clean controls: Astra without waiver, non-Astra with a matching waiver and an unused Astra waiver pass (0.729666ms)
+✔ C2 requireDeclaration=true rejects a missing declaration; 01A callers pass false (0.088ms)
+✔ C3 priority: a bad authoring declaration wins over bad experience and bad path declarations (0.080459ms)
+✔ C1 legacy packages: no authoring means no new field, no new warning and the same parse twice (0.096708ms)
+✔ C1/C3 validateAuthoring: raw shape and semantics through the one shared function (0.07825ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.848417

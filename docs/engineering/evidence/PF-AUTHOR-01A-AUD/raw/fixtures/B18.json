@@ -1,0 +1,17 @@
+{
+  "id": "AUD-MATRIX",
+  "role": "builder",
+  "objective": "Independent authoring audit probe.",
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "authoring shape and semantics",
+      "evidence": "audit probe"
+    }
+  ],
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "sess-aud/AUD-MATRIX/v1",
+    "content_sha256": "abababababababababababababababababababababababababababababababab"
+  }
+}

@@ -1,0 +1,3 @@
+Dispatch AUD-POS (role=builder, profile=probe)
+  1. fake0 / bead0 → failed: Receipt is missing or empty.
+All candidate models failed: see /tmp/pf-author-01a-aud.JhAa8sBx/side/run-positive/docs/engineering/evidence/quota.jsonl; add candidates or wait for quota to recover.
