@@ -541,9 +541,14 @@ function receiptWithDiscovery(discovery: string): string {
 
 /** Run the real CLI with a search-recorded temp task package and a receipt carrying the given findings body. */
 function runWithDiscovery(discovery: string, extra: string[] = []): RunResult {
-  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-discovery-'));
+  return runWithReceiptText(receiptWithDiscovery(discovery), extra);
+}
+
+/** Run the real CLI with a search-recorded temp task package and an arbitrary receipt body. */
+function runWithReceiptText(text: string, extra: string[] = []): RunResult {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-cr-receipt-'));
   const receipt = join(dir, 'receipt.md');
-  writeFileSync(receipt, receiptWithDiscovery(discovery), 'utf8');
+  writeFileSync(receipt, text, 'utf8');
   const task = tempTask({ experience: { note: '项目库无命中；通用库无命中（夹具）' } });
   return run(['check-return', `--task=${task}`, `--receipt=${receipt}`, ...extra]);
 }
@@ -648,6 +653,8 @@ test('PF-EXP-01 C3: a complete no-new declaration or a same-line disposition clo
     '无新增经验/知识/规则',
     '无新增。',
     '- 采纳 L-001：用同一夹具核对两个入口。',
+    '- 采纳 L-001的做法。', // F-02: an ID glued to the following Han text still closes.
+    '- 未采纳 L-002的提议：本次未改变收录格式。',
     '- 未采纳 L-002：本次未改变收录格式。',
     '- 采纳 LESSON-GEN-017：门禁自身要能证明会红。',
     '- 采纳 OP-003 与 KIT-002、GEN-PF-EXP-01：按来源记录。',
@@ -669,7 +676,6 @@ test('PF-EXP-01 C3: missing closure gives a named EXP-01 warning but keeps exit 
     '- 采纳：无来源记录。', // only an action
     '- 采纳 L-：未记录编号。', // bare prefix
     '- 采纳 NULL-001：脏词子串。', // ID as a dirty-word substring
-    '- 采纳 L-001脏词：脏词粘连。', // ID glued into Chinese prose
     SIX_FIELD_DISCOVERY, // brand-new discovery with no citable old experience
   ];
   for (const discovery of cases) {
@@ -715,6 +721,59 @@ test('PF-EXP-01 C3: an ID mentioned in another section cannot close 本次发现
   const result = run(['check-return', `--task=${task}`, `--receipt=${receipt}`]);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stderr, /EXP-01/);
+});
+
+test('PF-EXP-01-FIX C2: EXP-01/CR-11 read only the exact "## 本次发现" title (F-03)', () => {
+  const base = receiptWithDiscovery('无新增');
+  const missingExact = base.replace('## 本次发现\n', '## Findings\n');
+  const suffixedOnly = base.replace('## 本次发现\n', '## 本次发现与建议\n');
+  const emptyExact = receiptWithDiscovery('');
+
+  // Missing exact title: CR-11 fires; EXP-01 has no section to warn about.
+  for (const [name, text] of [
+    ['Findings only', missingExact],
+    ['suffixed title only', suffixedOnly],
+    ['empty exact title', emptyExact],
+  ] as const) {
+    const result = runWithReceiptText(text);
+    assert.equal(result.status, 1, `${name}: ${result.stdout}${result.stderr}`);
+    assert.match(result.stdout, /CR-11/, name);
+    assert.match(result.stdout, /本次发现/, name);
+    if (name !== 'empty exact title') assert.doesNotMatch(result.stderr, /EXP-01/, name);
+  }
+
+  // Findings before or after an empty exact section cannot answer for it.
+  const findingsBefore = emptyExact.replace(
+    '## 本次发现\n',
+    '## Findings\n\n无新增\n\n## 本次发现\n',
+  );
+  const findingsAfter = emptyExact.replace(
+    '## 经验系统交付检查\n',
+    '## Findings\n\n无新增\n\n## 经验系统交付检查\n',
+  );
+  for (const [name, text] of [
+    ['Findings before', findingsBefore],
+    ['Findings after', findingsAfter],
+  ] as const) {
+    const result = runWithReceiptText(text);
+    assert.equal(result.status, 1, `${name}: ${result.stdout}${result.stderr}`);
+    assert.match(result.stdout, /CR-11/, name);
+    assert.match(result.stdout, /本次发现/, name);
+  }
+
+  // A non-empty unclosed exact section: no CR-11, but EXP-01 warns and the exit code stays 0.
+  const unclosed = runWithReceiptText(receiptWithDiscovery('本次顺手整理了两处注释。'));
+  assert.equal(unclosed.status, 0, unclosed.stdout + unclosed.stderr);
+  assert.doesNotMatch(unclosed.stdout, /CR-11/);
+  assert.match(unclosed.stderr, /EXP-01/);
+  assert.match(unclosed.stdout, /errors=0 warnings=0/);
+
+  // A closed exact section using the same-line "采纳 L-001的做法" form: no CR-11 and no EXP-01.
+  const closed = runWithReceiptText(receiptWithDiscovery('- 采纳 L-001的做法。'));
+  assert.equal(closed.status, 0, closed.stdout + closed.stderr);
+  assert.doesNotMatch(closed.stdout, /CR-11/);
+  assert.doesNotMatch(closed.stderr, /EXP-01/);
+  assert.match(closed.stdout, /errors=0 warnings=0/);
 });
 
 test('PF-EXP-01 C3: disposition-only sections get no false six-field warning; a started but incomplete record still does', () => {

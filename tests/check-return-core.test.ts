@@ -356,9 +356,37 @@ test('CR-11: missing or empty section errors; bare/suffixed Chinese no-ops and r
     [],
   );
 
-  // Headings match by containment: a suffixed findings heading also counts as that section.
-  const suffixed = receiptText().replace('## 本次发现\n', '## 本次发现与建议\n');
-  assert.deepEqual(runChecks(suffixed), []);
+  // F-03: only the exact `## 本次发现` title answers CR-11. A suffixed heading and the
+  // English `Findings` alias are treated as a missing section, wherever they appear.
+  const suffixedOnly = receiptText().replace('## 本次发现\n', '## 本次发现与建议\n');
+  assert.deepEqual(rules(runChecks(suffixedOnly)), ['CR-11']);
+  assert.match(
+    runChecks(suffixedOnly)[0]?.message ?? '',
+    /Missing ## 本次发现 section/,
+  );
+
+  const findingsOnly = receiptText().replace('## 本次发现\n', '## Findings\n');
+  assert.deepEqual(rules(runChecks(findingsOnly)), ['CR-11']);
+
+  // A non-empty Findings before or after cannot answer for an empty exact section.
+  const findingsBeforeEmpty = receiptText({ discovery: '' }).replace(
+    '## 本次发现\n',
+    '## Findings\n\n无新增\n\n## 本次发现\n',
+  );
+  assert.deepEqual(rules(runChecks(findingsBeforeEmpty)), ['CR-11']);
+
+  const findingsAfterEmpty = receiptText({ discovery: '' }).replace(
+    '## 经验系统交付检查\n',
+    '## Findings\n\n无新增\n\n## 经验系统交付检查\n',
+  );
+  assert.deepEqual(rules(runChecks(findingsAfterEmpty)), ['CR-11']);
+
+  // The exact heading still wins when a Findings alias is also present.
+  const exactNonEmptyWithFindings = receiptText({ discovery: '无新增\n' }).replace(
+    '## 本次发现\n',
+    '## Findings\n\n只有别名\n\n## 本次发现\n',
+  );
+  assert.deepEqual(runChecks(exactNonEmptyWithFindings), []);
 });
 
 const EXPERIENCE_WARNING = 'task package has no experience record';

@@ -474,15 +474,20 @@ function threeSourceCommand(role: BriefRole): string {
   return `flow lesson suggest --include-kit --role=${role} --limit=3 --json`;
 }
 
+/** The one literal zero-hit marker a lead may put in `experience.note`; free text is otherwise never parsed. */
+const ZERO_HIT_MARKER = '三源均无命中';
+
 /**
  * `## Experience` is rendered once, here, for both `brief` and `dispatch` (C2: byte-identical).
  *
  * - Omitting `experience` entirely keeps the legacy `No hits` bytes (C1 compatibility boundary).
  * - An explicit object always starts with the recorded note (`### Search record`) or, when the note
  *   is missing/blank, with `未记录经验检索` and the full three-source command for the actual role.
- * - With a note but no candidates, `rejected`/`added` decide between `有命中但未注入` (hits were
- *   found and recorded but not injected) and `检索无命中` (a clean three-source zero-hit record).
- *   Free text is never parsed (see docs/DESIGN.md §8.2).
+ * - With a note but no candidates: only a note carrying the literal marker `三源均无命中` AND no
+ *   rejected/added entries may render `检索无命中`; every other state renders `未注入候选` so an
+ *   ambiguous or unreadable search is never inferred as zero hits. Rejected/added detail is always
+ *   listed item by item.
+ *   Free text is never otherwise parsed (see docs/DESIGN.md §8.2.1).
  */
 function renderExperience(task: BriefTaskPackage): string {
   const experience = task.experience;
@@ -515,8 +520,9 @@ function renderExperience(task: BriefTaskPackage): string {
       lines.push(`- Evidence: ${inline(candidate.evidence)}`);
     });
   } else if (note !== undefined) {
-    const hitsButNotInjected = rejected.length > 0 || added.length > 0;
-    lines.push('', hitsButNotInjected ? '有命中但未注入（未注入候选）' : '检索无命中');
+    const recordedHits = rejected.length > 0 || added.length > 0;
+    const declaredZeroHit = !recordedHits && note.includes(ZERO_HIT_MARKER);
+    lines.push('', declaredZeroHit ? '检索无命中' : '未注入候选');
   }
 
   if (rejected.length > 0) {

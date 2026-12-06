@@ -187,15 +187,40 @@ test('B0 experience: note becomes the search record, rendered before candidates'
   assert.match(output, /- Rule: 守卫\/门禁自身要能证明会红/);
 });
 
-test('B0 experience: note + zero-hit record renders "检索无命中"; hits recorded but not injected render "有命中但未注入"', () => {
+test('B0 experience: only the literal marker "三源均无命中" renders "检索无命中"; every other empty-candidate state renders "未注入候选"', () => {
   const zeroHits = renderBrief(
     parseBriefTask(taskWithExperience({ note: '三源均无命中。', candidates: [], rejected: [], added: [] })),
   );
   assert.match(zeroHits, /^### Search record$/m);
+  assert.match(zeroHits, /^三源均无命中。$/m);
   assert.match(zeroHits, /^检索无命中$/m);
+  assert.doesNotMatch(zeroHits, /^未注入候选$/m);
   assert.doesNotMatch(zeroHits, /有命中但未注入/);
   assert.doesNotMatch(zeroHits, /^No hits$/m);
 
+  // F-01: an ambiguous note must not be inferred as zero hits.
+  const ambiguous = renderBrief(
+    parseBriefTask(taskWithExperience({ note: '已查。', candidates: [], rejected: [], added: [] })),
+  );
+  assert.match(ambiguous, /^已查。$/m);
+  assert.match(ambiguous, /^未注入候选$/m);
+  assert.doesNotMatch(ambiguous, /^检索无命中$/m);
+
+  // F-01: a note that records an unreadable source is also not zero hits.
+  const unreadable = renderBrief(
+    parseBriefTask(
+      taskWithExperience({
+        note: '已查三源，其中 kit 来源不可读，其余未确认。',
+        candidates: [],
+        rejected: [],
+        added: [],
+      }),
+    ),
+  );
+  assert.match(unreadable, /^未注入候选$/m);
+  assert.doesNotMatch(unreadable, /^检索无命中$/m);
+
+  // F-01: rejected/added hits without candidates render "未注入候选" and keep the detail.
   const hitsRejected = renderBrief(
     parseBriefTask(
       taskWithExperience({
@@ -205,10 +230,26 @@ test('B0 experience: note + zero-hit record renders "检索无命中"; hits reco
       }),
     ),
   );
-  assert.match(hitsRejected, /^有命中但未注入（未注入候选）$/m);
+  assert.match(hitsRejected, /^未注入候选$/m);
   assert.match(hitsRejected, /### Rejected[\s\S]*L-007: 误命中/);
   assert.doesNotMatch(hitsRejected, /^检索无命中$/m);
-  // The two states are distinguishable from the same "empty candidates" input.
+  assert.doesNotMatch(hitsRejected, /有命中但未注入/);
+
+  // A marker cannot override recorded hits: the arrays are authoritative for that state.
+  const markerButRejected = renderBrief(
+    parseBriefTask(
+      taskWithExperience({
+        note: '三源均无命中。',
+        candidates: [],
+        rejected: [{ id: 'L-007', reason: '误命中' }],
+      }),
+    ),
+  );
+  assert.match(markerButRejected, /^未注入候选$/m);
+  assert.doesNotMatch(markerButRejected, /^检索无命中$/m);
+
+  // The zero-hit state and the ambiguous state are distinguishable from the same empty arrays.
+  assert.notEqual(zeroHits, ambiguous);
   assert.notEqual(zeroHits, hitsRejected);
 });
 

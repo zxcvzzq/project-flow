@@ -54,7 +54,19 @@ export function parseReceipt(text: string): Receipt {
   };
 }
 
+/**
+ * Receipt section lookup used by the rules and by EXP-01.
+ *
+ * `## 本次发现` is the one contract section that must match its exact level-2 title: EXP-01 and
+ * CR-11 may not be answered by the English `Findings` alias or by a suffixed heading such as
+ * `## 本次发现与建议`, whether that heading comes before or after the exact one. Every other
+ * keyword keeps the generic alias/containment lookup in `findSection`; `lesson add` calls
+ * `findSection` directly, so its historical alias behaviour is unchanged.
+ */
 export function findReceiptSection(receipt: Receipt, keyword: string): Section | undefined {
+  if (keyword === '本次发现') {
+    return receipt.sections.find((section) => section.title === '本次发现');
+  }
   return findSection(receipt.sections, keyword);
 }
 

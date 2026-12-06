@@ -93,23 +93,18 @@ export function missingDiscoveryFields(content: string): LessonField[] {
 /**
  * Source ID accepted in an experience disposition line: `OP-` / `L-` / `KIT-` / `GEN-` and the
  * starter-kit full form `LESSON-GEN-`, each followed by a non-empty alphanumeric suffix. The
- * leading boundary rejects IDs embedded in a dirty word (`NULL-001`, `XL-001`); a following Han
- * character rejects an ID glued into Chinese prose (`L-001脏词`). A bare prefix (`L-`) never matches.
+ * leading boundary rejects IDs embedded in a dirty word (`NULL-001`, `XL-001`). A following Han
+ * character is allowed, so the natural same-line form `采纳 L-001的做法` closes; only the leading
+ * boundary protects against dirty words. A bare prefix (`L-`) never matches.
  */
 const SOURCE_ID_IN_LINE =
-  /(?:^|[^A-Za-z0-9_-])((?:LESSON-GEN|OP|L|KIT|GEN)-[A-Za-z0-9][A-Za-z0-9_-]*)/gu;
+  /(?:^|[^A-Za-z0-9_-])(?:LESSON-GEN|OP|L|KIT|GEN)-[A-Za-z0-9][A-Za-z0-9_-]*/u;
 
 /** Clear disposition action; `未采纳` is listed first so it is never reduced to a `采纳` substring. */
 const DISPOSITION_ACTION = /未采纳|采纳/;
 
 function lineHasFullSourceId(line: string): boolean {
-  for (const match of line.matchAll(SOURCE_ID_IN_LINE)) {
-    const end = (match.index ?? 0) + (match[0] ?? '').length;
-    const next = line.slice(end, end + 1);
-    if (next !== '' && /\p{Script=Han}/u.test(next)) continue;
-    return true;
-  }
-  return false;
+  return SOURCE_ID_IN_LINE.test(line);
 }
 
 /**

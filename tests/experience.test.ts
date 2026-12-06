@@ -10,6 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  hasExperienceClosure,
   hasExperienceRecord,
   isNoDiscoveryContent,
   missingDiscoveryFields,
@@ -187,4 +188,31 @@ test('missingDiscoveryFields: numbered lists, no list marker and non-six-field l
 
   const prose = '本次发现：修复了一个判据漂移问题，但没有按六字段写。';
   assert.deepEqual(missingDiscoveryFields(prose), [...SIX_FIELDS]);
+});
+
+test('hasExperienceClosure: a same-line disposition accepts an ID followed by Han text (F-02)', () => {
+  for (const content of [
+    '- 采纳 L-001的做法。',
+    '- 采纳 L-001的做法',
+    '- 未采纳 L-002的提议：理由。',
+    '- 采纳 L-001：用同一夹具核对两个入口。',
+  ]) {
+    assert.equal(hasExperienceClosure(content), true, content);
+  }
+});
+
+test('hasExperienceClosure: leading dirty words, bare prefixes and action/ID split across lines stay open', () => {
+  for (const content of [
+    '- 采纳 NULL-001：脏词子串。',
+    '- 采纳 XL-001：前置字母。',
+    '- 采纳 L-：裸前缀。',
+    '- 采纳：先记动作。\nL-001',
+    '- 采纳：先记动作。\n\n- L-001',
+    '- 采纳：无来源记录。',
+    '- L-001：只有来源。',
+    '本次顺手整理了两处注释。',
+    '无',
+  ]) {
+    assert.equal(hasExperienceClosure(content), false, JSON.stringify(content));
+  }
 });

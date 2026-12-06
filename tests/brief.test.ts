@@ -152,10 +152,13 @@ test('B4a omitted experience: the task book keeps the legacy "## Experience\\n\\
   assert.equal(run(['brief', `--task=${taskPath}`], project).stdout, result.stdout);
 });
 
-test('B4b experience.note: a zero-hit record renders "检索无命中" after the note, not "No hits"', () => {
+test('B4b experience.note: the literal zero-hit marker renders "检索无命中" after the note, not "No hits"', () => {
   const project = makeProject();
   const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
-  task.experience = { note: '项目库 lesson suggest 无命中；通用库 06-通用经验 无命中。', candidates: [] };
+  task.experience = {
+    note: '已执行三源检索：operator/project/kit 均无命中（三源均无命中）。',
+    candidates: [],
+  };
   const taskPath = join(project, 'note-task.json');
   writeFileSync(taskPath, JSON.stringify(task), 'utf8');
 
@@ -163,12 +166,29 @@ test('B4b experience.note: a zero-hit record renders "检索无命中" after the
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /^### Search record$/m);
-  assert.match(result.stdout, /项目库 lesson suggest 无命中；通用库 06-通用经验 无命中。/);
+  assert.match(result.stdout, /已执行三源检索：operator\/project\/kit 均无命中（三源均无命中）。/);
   assert.match(result.stdout, /^检索无命中$/m);
+  assert.doesNotMatch(result.stdout, /^未注入候选$/m);
   assert.doesNotMatch(result.stdout, /^No hits$/m);
   // Same input, same output: two runs agree on stdout.
   const again = run(['brief', `--task=${taskPath}`], project);
   assert.equal(again.stdout, result.stdout);
+});
+
+test('B4b2 experience.note: an ambiguous empty-candidate note renders "未注入候选", never "检索无命中" (F-01)', () => {
+  const project = makeProject();
+  const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
+  task.experience = { note: '已查。', candidates: [], rejected: [], added: [] };
+  const taskPath = join(project, 'ambiguous-task.json');
+  writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+
+  const result = run(['brief', `--task=${taskPath}`], project);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /^已查。$/m);
+  assert.match(result.stdout, /^未注入候选$/m);
+  assert.doesNotMatch(result.stdout, /^检索无命中$/m);
+  assert.doesNotMatch(result.stdout, /^No hits$/m);
 });
 
 test('B4c experience.note with candidates: the search record comes first, then the candidates', () => {
@@ -406,6 +426,56 @@ test('PF-EXP-01 C2: brief and dispatch embed a byte-identical Experience section
   assert.match(a, /^### L-001$/m);
   assert.equal(experienceSection(run(briefArgs, project).stdout), a);
   assert.equal(experienceSection(run(dispatchArgs, project).stdout), b);
+});
+
+test('PF-EXP-01-FIX C1: empty-candidate cases 03/07/08 render the same Experience bytes in brief and dispatch, repeatably', () => {
+  const project = makeProject();
+  const cases: Array<{ name: string; note: string; status: RegExp; absent: RegExp }> = [
+    {
+      name: '03 explicit zero hit',
+      note: '已执行三源检索：operator/project/kit 均无命中（三源均无命中）。',
+      status: /^检索无命中$/m,
+      absent: /^未注入候选$/m,
+    },
+    {
+      name: '07 ambiguous empty candidates',
+      note: '已查。',
+      status: /^未注入候选$/m,
+      absent: /^检索无命中$/m,
+    },
+    {
+      name: '08 unreadable source recorded only in the note',
+      note: '已查三源，其中 kit 来源不可读，其余未确认。',
+      status: /^未注入候选$/m,
+      absent: /^检索无命中$/m,
+    },
+  ];
+
+  for (const item of cases) {
+    const taskPath = join(project, `${item.name}.json`);
+    const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
+    task.experience = { note: item.note, candidates: [], rejected: [], added: [] };
+    writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+
+    const briefArgs = ['brief', `--task=${taskPath}`, `--role-card=${ROLE_CARD}`];
+    const dispatchArgs = ['dispatch', `--task=${taskPath}`, '--executor=codex', `--role-card=${ROLE_CARD}`];
+    const brief1 = run(briefArgs, project);
+    const brief2 = run(briefArgs, project);
+    const dispatch1 = run(dispatchArgs, project);
+    const dispatch2 = run(dispatchArgs, project);
+    for (const result of [brief1, brief2, dispatch1, dispatch2]) {
+      assert.equal(result.status, 0, `${item.name}: ${result.stderr}`);
+    }
+
+    const section = experienceSection(brief1.stdout);
+    assert.equal(experienceSection(brief2.stdout), section, `${item.name}: brief repeat`);
+    assert.equal(experienceSection(dispatch1.stdout), section, `${item.name}: brief/dispatch`);
+    assert.equal(experienceSection(dispatch2.stdout), section, `${item.name}: dispatch repeat`);
+    assert.ok(section.includes(item.note), `${item.name}: note must be preserved verbatim`);
+    assert.match(section, item.status);
+    assert.doesNotMatch(section, item.absent);
+    assert.doesNotMatch(section, /^有命中但未注入/m);
+  }
 });
 
 test('PF-EXP-01 C1: malformed experience exits 2 in brief and dispatch; a failed dispatch writes no --out', () => {
