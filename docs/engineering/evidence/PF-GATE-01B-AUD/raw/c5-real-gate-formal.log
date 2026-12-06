@@ -1,0 +1,31 @@
+✔ FORMAL CONTROL: signed run archives report/approval/credential, chains the index and verifies read-only (1300.509375ms)
+✔ FORMAL C1 SHORT-CASES: missing, duplicate and extra case declarations exit 2 with no side effects (810.87775ms)
+✔ FORMAL C1 HEAD-MISMATCH and CONFIG-MISMATCH name the field and write nothing (587.161167ms)
+✔ FORMAL C1 approved object mismatch exits 2; verify after object change exits 1 (942.705625ms)
+✔ FORMAL C1 mid-run drift: an approved object changed by a step stops signing with exit 2 (431.131625ms)
+✔ FORMAL C1 in-repo approval path and symlink escape exit 2 (642.556584ms)
+✔ FORMAL C2 WRONG-EXIT: second step actual 0 but expected 1 fails, keeps the actual exit and skips the third (408.368208ms)
+✔ FORMAL C2 expected non-zero passes and later steps still run (484.214ms)
+✔ FORMAL C2 reconcile function rejects a short or extra observation set and names the row (0.437125ms)
+✔ FORMAL C2 ENV-FAIL: missing environment exits 2 with no check or step (263.876417ms)
+✔ FORMAL C2 ENV-FAIL pre-check and mid-run drift fail with exit 1 and no credential (757.828791ms)
+✔ FORMAL C3 STALE-RUN: reusing a signed runId exits 2 before any execution and keeps the old artifacts (1054.648958ms)
+✔ FORMAL C3 CREDENTIAL-EXISTS: a pre-existing run target is never overwritten (304.184625ms)
+✔ FORMAL C3 TAMPERED-REPORT: a changed archived report fails verify and names reportSha256 (652.36375ms)
+✔ FORMAL C3 TAMPERED-CREDENTIAL and TAMPERED-APPROVAL fail verify with named digests (1040.409708ms)
+✔ FORMAL C3 BROKEN-INDEX: a broken link, a stale entryHash and a missing membership all fail verify (1375.274375ms)
+✔ FORMAL usage errors exit 2 with the usage error code and no side effects (1381.112459ms)
+✔ FORMAL C1 --report may not point at the approval, index or credential (706.919375ms)
+✔ FORMAL C2 timeout: a killed step is failed with a null exit and no credential (831.453667ms)
+✔ FORMAL C3 verify names a changed config, a moved HEAD and a missing original (1517.085875ms)
+✔ FORMAL C3 index append failure removes the unpublished credential and exits 2 (441.205708ms)
+✔ FORMAL C1 PORCELAIN-DRIFT: two different contents share a porcelain hash; the object digest is the guard (0.241583ms)
+✔ FORMAL C5 no formal block: JSON report and dry-run carry no formal field (511.639166ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16556.48875

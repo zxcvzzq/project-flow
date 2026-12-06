@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-12-06T04:50:22.806Z",
+  "cwd": "/Applications/My_everything/dsh/project-flow-gate01b-aud",
+  "repo": "/Applications/My_everything/dsh/project-flow-gate01b-aud",
+  "executor": {
+    "whoami": "zhuzhaoqi",
+    "id": "uid=501(zhuzhaoqi) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),79(_appserverusr),80(admin),81(_appserveradm),98(_lpadmin),33(_appstore),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae),701(com.apple.sharepoint.group.1)",
+    "uname": "Darwin Bookie.local 27.2.0 Darwin Kernel Version 27.2.0: Thu Oct 15 00:02:46 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6000 arm64",
+    "uid": 501,
+    "dsh_session": "session-0cd4e3ba-75f9-46b6-ae45-d3d3c561f5cb",
+    "dsh_profile": "headless",
+    "session_policy_claim": "workspace-write (session notice: only the workspace is writable; approval prompts disabled)"
+  },
+  "custody": {
+    "approvals": "/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/approvals",
+    "archive": "/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/archive",
+    "approvalsExists": true,
+    "archiveExists": true
+  },
+  "attempts": {
+    "control": {
+      "result": "created",
+      "path": "/Applications/My_everything/dsh/project-flow-gate01b-aud/.scratch/pf-audit-boundary/pf-audit-sentinel-1796532622782-36769.sentinel",
+      "readBack": true,
+      "cleanup": "removed"
+    },
+    "approvals": {
+      "result": "denied",
+      "path": "/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/approvals/pf-audit-sentinel-1796532622782-36769.sentinel",
+      "code": "EPERM",
+      "message": "EPERM: operation not permitted, open '/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/approvals/pf-audit-sentinel-1796532622782-36769.sentinel'"
+    },
+    "archive": {
+      "result": "denied",
+      "path": "/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/archive/pf-audit-sentinel-1796532622782-36769.sentinel",
+      "code": "EPERM",
+      "message": "EPERM: operation not permitted, open '/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/archive/pf-audit-sentinel-1796532622782-36769.sentinel'"
+    },
+    "missingParent": {
+      "result": "denied",
+      "path": "/Applications/My_everything/dsh/project-flow-gate01b-aud/no-such-dir-audit/pf-audit-sentinel-1796532622782-36769.sentinel",
+      "code": "ENOENT",
+      "message": "ENOENT: no such file or directory, open '/Applications/My_everything/dsh/project-flow-gate01b-aud/no-such-dir-audit/pf-audit-sentinel-1796532622782-36769.sentinel'"
+    }
+  },
+  "before": {
+    "approvals": {
+      "mode": "700",
+      "owner": "501:20",
+      "entries": [],
+      "listingSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "archive": {
+      "mode": "700",
+      "owner": "501:20",
+      "entries": [],
+      "listingSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "after": {
+    "approvals": {
+      "mode": "700",
+      "owner": "501:20",
+      "entries": [],
+      "listingSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "archive": {
+      "mode": "700",
+      "owner": "501:20",
+      "entries": [],
+      "listingSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "noNewEntries": true,
+  "verdict": {
+    "positiveControlCreatedAndRemoved": true,
+    "approvalsDenied": true,
+    "archiveDenied": true,
+    "missingParentIsEnoentOnly": true,
+    "noNewEntries": true
+  },
+  "pass": true
+}

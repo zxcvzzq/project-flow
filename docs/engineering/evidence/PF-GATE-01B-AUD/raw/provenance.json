@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-06T05:10:13.322Z",
+  "objects": {
+    "A": "f64d604f199c19391e5c41e3f59bc24aa446bccd",
+    "D": "4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+    "R": "ca68843da1cb6bbae20fd74d8b16f25fc2609736",
+    "U": "151193a7ed5745aaeabb54d66f7e62a428e4f520",
+    "dParent": "f64d604f199c19391e5c41e3f59bc24aa446bccd",
+    "rParent": "4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+    "uParent": "4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+    "dParentIsA": true,
+    "rParentIsD": true,
+    "uParentIsD": true
+  },
+  "receipt": {
+    "blob": "557290cacc1fc780f0e33adc53a0fe178315450b",
+    "frontMatter": {
+      "title": "交付记录 · PF-GATE-01B",
+      "doc_type": "delivery_receipt",
+      "status": "READY_FOR_REVIEW",
+      "owner": "builder-dsh",
+      "last_verified": "2026-12-06",
+      "verified_against": "4ddff18fb9eda8c7a0c45442a59d9815c789f610"
+    },
+    "facts": {
+      "base": "f64d604f199c19391e5c41e3f59bc24aa446bccd",
+      "head": "4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+      "changedCount": 22,
+      "commands": [
+        {
+          "command": "cd .scratch/gate01b/regression/base-A && node --test tests/gate-formal.test.ts",
+          "exitCode": 1,
+          "total": 23,
+          "passed": 3,
+          "failed": 20
+        },
+        {
+          "command": "node --test tests/gate-formal.test.ts",
+          "exitCode": 0,
+          "total": 23,
+          "passed": 23,
+          "failed": 0
+        },
+        {
+          "command": "node --test tests/gate.test.ts tests/gate-environment.test.ts tests/doctor-gate.test.ts tests/run-log.test.ts",
+          "exitCode": 0,
+          "total": 35,
+          "passed": 35,
+          "failed": 0
+        },
+        {
+          "command": "npm run check",
+          "exitCode": 0,
+          "total": 1152,
+          "passed": 1152,
+          "failed": 0
+        },
+        {
+          "command": "npm run docs:check",
+          "exitCode": 0
+        },
+        {
+          "command": "docs/engineering/evidence/PF-GATE-01B/regression-probe.sh f64d604f199c19391e5c41e3f59bc24aa446bccd",
+          "exitCode": 0
+        },
+        {
+          "command": "git diff --check && git diff --cached --check",
+          "exitCode": 0
+        },
+        {
+          "command": "git diff --check f64d604f199c19391e5c41e3f59bc24aa446bccd HEAD",
+          "exitCode": 0
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/engineering/evidence/PF-GATE-01B/observations.json",
+          "blob": "8034182c9efceb3b1a46ed800db4f3b399ee2ad6"
+        },
+        {
+          "path": "docs/engineering/evidence/PF-GATE-01B/boundary.md",
+          "blob": "add4e26f28f85488c75fa1132e30d7a4b8a24bb5"
+        },
+        {
+          "path": "docs/engineering/evidence/PF-GATE-01B/regression.md",
+          "blob": "1876ba45809d6db1774ec4e926c33f41cc760ec6"
+        },
+        {
+          "path": "docs/engineering/evidence/PF-GATE-01B/mapping.md",
+          "blob": "55eda140a45b1e2b93bade67226185b223674099"
+        },
+        {
+          "path": "docs/engineering/evidence/PF-GATE-01B/red-before-green.txt",
+          "blob": "0c8fb28b0db634ad901f6ac655d1b4e6ea15f4d1"
+        },
+        {
+          "path": "docs/engineering/evidence/PF-GATE-01B/regression-baseline-compare.txt",
+          "blob": "984e7ab9a50fa7aa7ccd21bc6a29e82f16ac4b58"
+        },
+        {
+          "path": "docs/engineering/evidence/PF-GATE-01B/boundary-probe.txt",
+          "blob": "11dc9e70976d508734931167674356abd19ece70"
+        },
+        {
+          "path": "docs/DESIGN.md",
+          "blob": "784dba86bf5df51b9a3a2f9ee4609c4ccfbc493c"
+        }
+      ]
+    },
+    "checkResults": {
+      "schemaVersion": 1,
+      "taskId": "PF-GATE-01B",
+      "planVersion": 2,
+      "objectVersion": "4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+      "results": [
+        {
+          "checkId": "APPROVAL-BINDING",
+          "criterionId": "C1",
+          "state": "pending_review",
+          "outcome": "unverified",
+          "evidencePath": "docs/engineering/evidence/PF-GATE-01B/observations.json",
+          "reason": "builder 已交内层 CLI 真实退出与零副作用观察；尚待独立审计在同一 D 上复核预检顺序和反例。"
+        },
+        {
+          "checkId": "CASE-EXECUTION",
+          "criterionId": "C2",
+          "state": "pending_review",
+          "outcome": "unverified",
+          "evidencePath": "docs/engineering/evidence/PF-GATE-01B/observations.json",
+          "reason": "builder 已交预期非零正例、WRONG-EXIT、超时、环境失败和函数级 SHORT/EXTRA-RUN 观察；尚待独立复核。"
+        },
+        {
+          "checkId": "ARCHIVE-VERIFY",
+          "criterionId": "C3",
+          "state": "pending_review",
+          "outcome": "unverified",
+          "evidencePath": "docs/engineering/evidence/PF-GATE-01B/observations.json",
+          "reason": "builder 已交成功 verify 0、重复 verify 0 和四类篡改/覆盖/断链 verify 1；尚待独立复核原件与索引。"
+        },
+        {
+          "checkId": "BUILDER-BOUNDARY",
+          "criterionId": "C4",
+          "state": "pending_review",
+          "outcome": "unverified",
+          "evidencePath": "docs/engineering/evidence/PF-GATE-01B/boundary.md",
+          "reason": "builder 侧已有真实 EPERM/正对照记录；独立保管人对两个仓外目录的无新增核查仍待执行。"
+        },
+        {
+          "checkId": "TRUST-LIMIT",
+          "criterionId": "C4",
+          "state": "pending_review",
+          "outcome": "unverified",
+          "evidencePath": "docs/DESIGN.md",
+          "reason": "DESIGN §5.9.2 已写限制；尚待独立文档复核确认没有防篡改或发布授权表述。"
+        },
+        {
+          "checkId": "LEGACY-REGRESSION",
+          "criterionId": "C5",
+          "state": "pending_review",
+          "outcome": "unverified",
+          "evidencePath": "docs/engineering/evidence/PF-GATE-01B/regression.md",
+          "reason": "builder 已交基线/交付逐字节对照与全量命令；尚待独立复核掩码范围和测试计数。"
+        }
+      ]
+    },
+    "factsBaseIsA": true,
+    "factsHeadIsD": true,
+    "objectVersions": [
+      "APPROVAL-BINDING=4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+      "CASE-EXECUTION=4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+      "ARCHIVE-VERIFY=4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+      "BUILDER-BOUNDARY=4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+      "TRUST-LIMIT=4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+      "LEGACY-REGRESSION=4ddff18fb9eda8c7a0c45442a59d9815c789f610"
+    ],
+    "objectVersionIsD": true
+  },
+  "evidenceChecks": [
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B/observations.json",
+      "declaredBlob": "8034182c9efceb3b1a46ed800db4f3b399ee2ad6",
+      "actualBlob": "8034182c9efceb3b1a46ed800db4f3b399ee2ad6",
+      "blobMatches": true,
+      "sha256": "baade68995a022e4f4a6c1be02c69f50738c47bcb3c1fba24dc51b746c64d200",
+      "size": 10241
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B/boundary.md",
+      "declaredBlob": "add4e26f28f85488c75fa1132e30d7a4b8a24bb5",
+      "actualBlob": "add4e26f28f85488c75fa1132e30d7a4b8a24bb5",
+      "blobMatches": true,
+      "sha256": "c9e29a26c9e35023f2c80aea69dba45c0c6a2d05bc950c6a0abe8c358c5b38c3",
+      "size": 3435
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B/regression.md",
+      "declaredBlob": "1876ba45809d6db1774ec4e926c33f41cc760ec6",
+      "actualBlob": "1876ba45809d6db1774ec4e926c33f41cc760ec6",
+      "blobMatches": true,
+      "sha256": "d1a6adc28d793ca593b35b3a517d8ed4d4e87d4a1c63762cb28b7e745e510821",
+      "size": 3803
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B/mapping.md",
+      "declaredBlob": "55eda140a45b1e2b93bade67226185b223674099",
+      "actualBlob": "55eda140a45b1e2b93bade67226185b223674099",
+      "blobMatches": true,
+      "sha256": "94ba760c39e7ba1b26cf48b3aa6c36b176392e049e07a82bc9ee3cd192de83bd",
+      "size": 3466
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B/red-before-green.txt",
+      "declaredBlob": "0c8fb28b0db634ad901f6ac655d1b4e6ea15f4d1",
+      "actualBlob": "0c8fb28b0db634ad901f6ac655d1b4e6ea15f4d1",
+      "blobMatches": true,
+      "sha256": "b5746c5f36c464a94064caffedeb142c3037e899eff41a511704d823b08f97e0",
+      "size": 19809
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B/regression-baseline-compare.txt",
+      "declaredBlob": "984e7ab9a50fa7aa7ccd21bc6a29e82f16ac4b58",
+      "actualBlob": "984e7ab9a50fa7aa7ccd21bc6a29e82f16ac4b58",
+      "blobMatches": true,
+      "sha256": "0cffa2d8b99094cdb124d24ab727e3fec0a33a38ec79a92989249a70c1489601",
+      "size": 1063
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B/boundary-probe.txt",
+      "declaredBlob": "11dc9e70976d508734931167674356abd19ece70",
+      "actualBlob": "11dc9e70976d508734931167674356abd19ece70",
+      "blobMatches": true,
+      "sha256": "44721ddb83363352f8a1093bf7e633e4b6aa2784890cb9dfccf00b83532d36ce",
+      "size": 2399
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "declaredBlob": "784dba86bf5df51b9a3a2f9ee4609c4ccfbc493c",
+      "actualBlob": "784dba86bf5df51b9a3a2f9ee4609c4ccfbc493c",
+      "blobMatches": true,
+      "sha256": "b022c857ae3482c28650131ae41d9a1e615c084f7c1b2cb9c0b55c8f07fe1392",
+      "size": 188312
+    }
+  ],
+  "declaredCount": 8,
+  "declaredAllMatch": true,
+  "design": {
+    "path": "docs/DESIGN.md",
+    "blob": "784dba86bf5df51b9a3a2f9ee4609c4ccfbc493c",
+    "declaredBlob": "784dba86bf5df51b9a3a2f9ee4609c4ccfbc493c",
+    "sha256": "b022c857ae3482c28650131ae41d9a1e615c084f7c1b2cb9c0b55c8f07fe1392"
+  },
+  "designBlobMatches": true,
+  "dEvidenceTree": [
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "11dc9e70976d508734931167674356abd19ece70",
+      "path": "docs/engineering/evidence/PF-GATE-01B/boundary-probe.txt",
+      "sha256": "44721ddb83363352f8a1093bf7e633e4b6aa2784890cb9dfccf00b83532d36ce",
+      "size": 2399
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "add4e26f28f85488c75fa1132e30d7a4b8a24bb5",
+      "path": "docs/engineering/evidence/PF-GATE-01B/boundary.md",
+      "sha256": "c9e29a26c9e35023f2c80aea69dba45c0c6a2d05bc950c6a0abe8c358c5b38c3",
+      "size": 3435
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "55eda140a45b1e2b93bade67226185b223674099",
+      "path": "docs/engineering/evidence/PF-GATE-01B/mapping.md",
+      "sha256": "94ba760c39e7ba1b26cf48b3aa6c36b176392e049e07a82bc9ee3cd192de83bd",
+      "size": 3466
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "8034182c9efceb3b1a46ed800db4f3b399ee2ad6",
+      "path": "docs/engineering/evidence/PF-GATE-01B/observations.json",
+      "sha256": "baade68995a022e4f4a6c1be02c69f50738c47bcb3c1fba24dc51b746c64d200",
+      "size": 10241
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "e4159f6ec965d68fdcbaac11b9d26958959968dc",
+      "path": "docs/engineering/evidence/PF-GATE-01B/produce-observations.mjs",
+      "sha256": "dcfb14e70621454a63164fd5d6d5df44f7ca1767865ca1cb67b8efee184a4a6e",
+      "size": 23432
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "0c8fb28b0db634ad901f6ac655d1b4e6ea15f4d1",
+      "path": "docs/engineering/evidence/PF-GATE-01B/red-before-green.txt",
+      "sha256": "b5746c5f36c464a94064caffedeb142c3037e899eff41a511704d823b08f97e0",
+      "size": 19809
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "984e7ab9a50fa7aa7ccd21bc6a29e82f16ac4b58",
+      "path": "docs/engineering/evidence/PF-GATE-01B/regression-baseline-compare.txt",
+      "sha256": "0cffa2d8b99094cdb124d24ab727e3fec0a33a38ec79a92989249a70c1489601",
+      "size": 1063
+    },
+    {
+      "mode": "100755",
+      "type": "blob",
+      "blob": "da7b15f5402a4e9f7c67a97b067c633baef8e60d",
+      "path": "docs/engineering/evidence/PF-GATE-01B/regression-probe.sh",
+      "sha256": "4e29e9f9aeec40c0ef65d68c68d2c69e0d13c8500070d7edc3dbbb23b9d6d9b8",
+      "size": 5525
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "1876ba45809d6db1774ec4e926c33f41cc760ec6",
+      "path": "docs/engineering/evidence/PF-GATE-01B/regression.md",
+      "sha256": "d1a6adc28d793ca593b35b3a517d8ed4d4e87d4a1c63762cb28b7e745e510821",
+      "size": 3803
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "1dc328e5b1aa671596623735637ff6d0f895d54e",
+      "path": "docs/engineering/evidence/PF-GATE-01B/samples/README.md",
+      "sha256": "596e940dc99182e6589b326639293562963d6e39e6fc48d6c291d1d57b48d9f8",
+      "size": 781
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "84be6117b68b77b547b7bfa9f77d3993162b8a7d",
+      "path": "docs/engineering/evidence/PF-GATE-01B/samples/env-fail-fixture/report.json",
+      "sha256": "0e56707b1420fff44e637642184d210c7357e9bef67194d92f2538978e3a5940",
+      "size": 1863
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "0300a238dbeb388231e996314737a4f754f8e62d",
+      "path": "docs/engineering/evidence/PF-GATE-01B/samples/success-fixture/approval.json",
+      "sha256": "34455d83e6aba03acc527631740051f371adf30561fdc2c06c1d85ae84f3d895",
+      "size": 620
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "fc78bed1ad97743aae8f855816db3a438a8f780d",
+      "path": "docs/engineering/evidence/PF-GATE-01B/samples/success-fixture/credential.json",
+      "sha256": "75b97eb9eda1527447dced83e28b3c6c971f9203f93dba3c39253cc37e4afaf7",
+      "size": 1221
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "77c08dbb90549296477b91a577b54e42470716ec",
+      "path": "docs/engineering/evidence/PF-GATE-01B/samples/success-fixture/index.jsonl",
+      "sha256": "ff29ea079dd77563a7f459cad1cb0fb761118d8b0d94115a3a883bea3d40ddd7",
+      "size": 258
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "7fc7938faf9696b03287e17bec8facff0ead0d94",
+      "path": "docs/engineering/evidence/PF-GATE-01B/samples/success-fixture/report.json",
+      "sha256": "a74839d416771a7642f8a4dfa8addff6a6c1ded2feb0b30689011d6100bc398b",
+      "size": 1761
+    },
+    {
+      "mode": "100644",
+      "type": "blob",
+      "blob": "9eb0f44f3267954f7f776aafb45341074f12d2d6",
+      "path": "docs/engineering/evidence/PF-GATE-01B/samples/wrong-exit-fixture/report.json",
+      "sha256": "75d2ff051904c189d18f47cc8cc37dfc69b1b65f5c0f88a6a353798274f9702b",
+      "size": 2181
+    }
+  ],
+  "dEvidenceCount": 16,
+  "samples": {
+    "docs/engineering/evidence/PF-GATE-01B/samples/success-fixture/report.json": {
+      "blob": "7fc7938faf9696b03287e17bec8facff0ead0d94",
+      "sha256": "a74839d416771a7642f8a4dfa8addff6a6c1ded2feb0b30689011d6100bc398b"
+    },
+    "docs/engineering/evidence/PF-GATE-01B/samples/success-fixture/credential.json": {
+      "blob": "fc78bed1ad97743aae8f855816db3a438a8f780d",
+      "sha256": "75b97eb9eda1527447dced83e28b3c6c971f9203f93dba3c39253cc37e4afaf7"
+    },
+    "docs/engineering/evidence/PF-GATE-01B/samples/success-fixture/approval.json": {
+      "blob": "0300a238dbeb388231e996314737a4f754f8e62d",
+      "sha256": "34455d83e6aba03acc527631740051f371adf30561fdc2c06c1d85ae84f3d895"
+    },
+    "docs/engineering/evidence/PF-GATE-01B/samples/success-fixture/index.jsonl": {
+      "blob": "77c08dbb90549296477b91a577b54e42470716ec",
+      "sha256": "ff29ea079dd77563a7f459cad1cb0fb761118d8b0d94115a3a883bea3d40ddd7"
+    },
+    "docs/engineering/evidence/PF-GATE-01B/mapping.md": {
+      "blob": "55eda140a45b1e2b93bade67226185b223674099",
+      "sha256": "94ba760c39e7ba1b26cf48b3aa6c36b176392e049e07a82bc9ee3cd192de83bd"
+    }
+  },
+  "paths": {
+    "dToR": [
+      "A\t\"docs/engineering/tasks/\\344\\272\\244\\344\\273\\230-PF-GATE-01B.md\""
+    ],
+    "dToU": [
+      "A\tdocs/engineering/tasks/PF-GATE-01B-AUD.task.json",
+      "A\t\"docs/engineering/tasks/\\344\\273\\273\\345\\212\\241\\344\\271\\246-PF-GATE-01B-AUD.md\""
+    ],
+    "aToD": [
+      "M\tdocs/DESIGN.md",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/boundary-probe.txt",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/boundary.md",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/mapping.md",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/observations.json",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/produce-observations.mjs",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/red-before-green.txt",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/regression-baseline-compare.txt",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/regression-probe.sh",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/regression.md",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/samples/README.md",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/samples/env-fail-fixture/report.json",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/samples/success-fixture/approval.json",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/samples/success-fixture/credential.json",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/samples/success-fixture/index.jsonl",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/samples/success-fixture/report.json",
+      "A\tdocs/engineering/evidence/PF-GATE-01B/samples/wrong-exit-fixture/report.json",
+      "A\tdocs/engineering/experience/GEN-PF-GATE-01B.md",
+      "M\tsrc/cli.ts",
+      "M\tsrc/commands/gate.ts",
+      "M\tsrc/core/gate.ts",
+      "A\ttests/gate-formal.test.ts"
+    ]
+  },
+  "sessions": {
+    "builder": {
+      "label": "builder",
+      "file": "/Users/zhuzhaoqi/.dsh/sessions/--Applications-My_everything-dsh-project-flow-gate01b--/session-a9bf677b-8c0a-4255-a479-8c68da6b0a4c/session.v4.jsonl.zstd",
+      "exists": true,
+      "sessionId": "session-a9bf677b-8c0a-4255-a479-8c68da6b0a4c",
+      "cwd": "/Applications/My_everything/dsh/project-flow-gate01b",
+      "delegationDepth": 0,
+      "createdAt": 1796529810527,
+      "createdAtIso": "2026-12-06T04:03:30.527Z",
+      "presets": [
+        "workspace-write"
+      ],
+      "sandbox": [
+        "workspace-write"
+      ],
+      "models": [
+        "deepseek-flash"
+      ],
+      "steps": 125,
+      "deliveryAccepted": 125,
+      "turnEnd": {
+        "time": 1796531298752,
+        "iso": "2026-12-06T04:28:18.752Z",
+        "reason": {
+          "kind": "completed"
+        }
+      },
+      "lineCount": 962
+    },
+    "auditor": {
+      "label": "auditor",
+      "file": "/Users/zhuzhaoqi/.dsh/sessions/--Applications-My_everything-dsh-project-flow-gate01b-aud--/session-0cd4e3ba-75f9-46b6-ae45-d3d3c561f5cb/session.v4.jsonl.zstd",
+      "exists": true,
+      "sessionId": "session-0cd4e3ba-75f9-46b6-ae45-d3d3c561f5cb",
+      "cwd": "/Applications/My_everything/dsh/project-flow-gate01b-aud",
+      "delegationDepth": 0,
+      "createdAt": 1796532227866,
+      "createdAtIso": "2026-12-06T04:43:47.866Z",
+      "presets": [
+        "workspace-write"
+      ],
+      "sandbox": [
+        "workspace-write"
+      ],
+      "models": [
+        "deepseek-flash"
+      ],
+      "steps": 140,
+      "deliveryAccepted": 141,
+      "turnEnd": null,
+      "lineCount": 1121
+    }
+  },
+  "runs": {
+    "PF-GATE-01B": {
+      "exit": 0,
+      "stdout": "{\"schemaVersion\":1,\"ok\":true,\"path\":\"/Applications/My_everything/dsh/project-flow-gate01b-aud/docs/engineering/evidence/agent-runs.jsonl\",\"total\":0,\"invalid\":0,\"records\":[]}\n",
+      "stderr": ""
+    },
+    "PF-GATE-01B-AUD": {
+      "exit": 0,
+      "stdout": "{\"schemaVersion\":1,\"ok\":true,\"path\":\"/Applications/My_everything/dsh/project-flow-gate01b-aud/docs/engineering/evidence/agent-runs.jsonl\",\"total\":0,\"invalid\":0,\"records\":[]}\n",
+      "stderr": ""
+    }
+  },
+  "readOnly": {
+    "diffDVsWorktreeSrc": "",
+    "diffDVsWorktreeDesign": "",
+    "status": "?? docs/engineering/evidence/PF-GATE-01B-AUD/archive.md\n?? docs/engineering/evidence/PF-GATE-01B-AUD/boundary.md\n?? docs/engineering/evidence/PF-GATE-01B-AUD/checks.md\n?? docs/engineering/evidence/PF-GATE-01B-AUD/fixtures/probe-boundary.mjs\n?? docs/engineering/evidence/PF-GATE-01B-AUD/fixtures/probe-formal.mjs\n?? docs/engineering/evidence/PF-GATE-01B-AUD/fixtures/probe-legacy.mjs\n?? docs/engineering/evidence/PF-GATE-01B-AUD/fixtures/probe-provenance.mjs\n?? docs/engineering/evidence/PF-GATE-01B-AUD/fixtures/probe-rewrite.mjs\n?? docs/engineering/evidence/PF-GATE-01B-AUD/provenance.md\n?? docs/engineering/evidence/PF-GATE-01B-AUD/quality.md\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/boundary-probe.json\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/boundary-probe.txt\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-npmtest.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-npmtest.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-range-diff-check.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-range-diff-check.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-build.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-build.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-docscheck.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-docscheck.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-gate-formal.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-gate-formal.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-gate-targeted.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-gate-targeted.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-npmcheck.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-npmcheck.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-npmtest.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-npmtest.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-typecheck.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-real-typecheck.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-red-D-tests-on-A.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-red-D-tests-on-A.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-repo-diff-cached-check.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-repo-diff-cached-check.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-repo-diff-check.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c5-repo-diff-check.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-self-checkreturn-final.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-self-checkreturn-final.json\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-self-checkreturn-final.stderr\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-self-checkreturn.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-self-checkreturn.json\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-self-checkreturn.stderr\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-stage-checkreturn-R-with-node_modules.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-stage-checkreturn-R-with-node_modules.json\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-stage-checkreturn-R-with-node_modules.stderr\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-stage-checkreturn-R.exit\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-stage-checkreturn-R.json\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/c6-stage-checkreturn-R.stderr\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/design-lines.txt\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/formal-probe.json\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/formal-probe.log\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/legacy-records.json\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/paths-A-D.txt\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/paths-D-R.txt\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/paths-D-U.txt\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/provenance.json\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/quality-summary.json\n?? docs/engineering/evidence/PF-GATE-01B-AUD/raw/same-uid-rewrite.json\n?? docs/engineering/experience/GEN-PF-GATE-01B-AUD.md\n?? \"docs/engineering/tasks/\\344\\272\\244\\344\\273\\230-PF-GATE-01B-AUD.md\""
+  }
+}

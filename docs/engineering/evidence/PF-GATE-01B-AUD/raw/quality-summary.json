@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-06T05:05:25.194Z",
+  "rows": [
+    {
+      "command": "node --test tests/gate-formal.test.ts",
+      "checkout": "/tmp/pf-audit/baseA (D test file on A source)",
+      "exit": 1,
+      "counts": {
+        "tests": 23,
+        "pass": 3,
+        "fail": 20,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 7359
+      },
+      "log": "raw/c5-red-D-tests-on-A.log",
+      "note": "red: Unknown option --formal; 3 pass / 20 fail"
+    },
+    {
+      "command": "node --test tests/gate-formal.test.ts",
+      "checkout": "/tmp/pf-audit/cloneD (HEAD D)",
+      "exit": 0,
+      "counts": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 16556
+      },
+      "log": "raw/c5-real-gate-formal.log",
+      "note": "green"
+    },
+    {
+      "command": "node --test tests/gate.test.ts tests/gate-environment.test.ts tests/doctor-gate.test.ts tests/run-log.test.ts",
+      "checkout": "/tmp/pf-audit/cloneD (HEAD D)",
+      "exit": 0,
+      "counts": {
+        "tests": 35,
+        "pass": 35,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 11830
+      },
+      "log": "raw/c5-real-gate-targeted.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "checkout": "/tmp/pf-audit/cloneD (HEAD D)",
+      "exit": 0,
+      "log": "raw/c5-real-typecheck.log"
+    },
+    {
+      "command": "npm run build",
+      "checkout": "/tmp/pf-audit/cloneD (HEAD D)",
+      "exit": 0,
+      "log": "raw/c5-real-build.log",
+      "note": "build-info reports 4ddff18fb9ed"
+    },
+    {
+      "command": "npm test",
+      "checkout": "/tmp/pf-audit/cloneD (HEAD D)",
+      "exit": 0,
+      "counts": {
+        "tests": 1152,
+        "pass": 1152,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 201336
+      },
+      "log": "raw/c5-real-npmtest.log"
+    },
+    {
+      "command": "npm run docs:check",
+      "checkout": "/tmp/pf-audit/cloneD (HEAD D)",
+      "exit": 0,
+      "log": "raw/c5-real-docscheck.log",
+      "note": "启动包 v4.6, 工具 0.1.0"
+    },
+    {
+      "command": "npm run check",
+      "checkout": "/tmp/pf-audit/cloneD (HEAD D)",
+      "exit": 0,
+      "counts": {
+        "tests": 1152,
+        "pass": 1152,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 238915
+      },
+      "log": "raw/c5-real-npmcheck.log"
+    },
+    {
+      "command": "git diff --check / --cached --check / git diff --check A D",
+      "checkout": "repo and cloneD",
+      "exit": 0,
+      "log": "raw/c5-repo-diff-check.log, raw/c5-repo-diff-cached-check.log, raw/c5-range-diff-check.log"
+    },
+    {
+      "command": "npm test (first attempt, git-archive checkout without .git)",
+      "checkout": "/tmp/pf-audit/baseD",
+      "exit": 1,
+      "counts": {
+        "tests": 1152,
+        "pass": 1151,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 208067
+      },
+      "log": "raw/c5-npmtest.log",
+      "note": "environment defect: MCP audit status returned drift:null (no git); rerun in a real Git checkout passed 1152/1152"
+    }
+  ]
+}
