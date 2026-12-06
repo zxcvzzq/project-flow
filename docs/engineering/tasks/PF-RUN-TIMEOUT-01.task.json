@@ -1,0 +1,149 @@
+{
+  "id": "PF-RUN-TIMEOUT-01",
+  "title": "执行器超时后返回 0 时按超时记账",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder-codebuddy-glm53",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "e1b8011"
+  },
+  "objective": "修复 flow run 的执行器超时分类。即使子进程收到 SIGTERM 后返回 0，也要记录原始退出码、耗时和清晰的超时信号，跳过本次尝试的交付评估，并经既有公共路径写账。派单采用计划 57 §2.3 中负责人于 2026-12-06 为本包批准的 GLM 5.3 单批次例外。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+      "section": "§2.3 执行器路由限制及 PF-RUN-TIMEOUT-01 例外"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "从 spawnSync 返回值、耗时和退出码分类，到交付分支、公共写账及候选循环终止条件"
+    },
+    {
+      "path": "src/core/models.ts",
+      "section": "rendered.timeoutMs、FailureKind 和 classifyFailure，只读"
+    },
+    {
+      "path": "tests/run.test.ts",
+      "section": "本地假执行器、非零退出封存、配额回退和 runner 台账断言"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "run 执行、交付及失败分类"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-TIMEOUT-01.md"
+    }
+  ],
+  "allowed_paths": [
+    "src/commands/run.ts",
+    "tests/run.test.ts",
+    "docs/DESIGN.md",
+    "docs/engineering/evidence/PF-RUN-TIMEOUT-01/**",
+    "docs/engineering/tasks/交付-PF-RUN-TIMEOUT-01.md",
+    "docs/engineering/experience/GEN-PF-RUN-TIMEOUT-01.md"
+  ],
+  "forbidden_paths": [
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "gate.json",
+    "src/cli.ts",
+    "src/core/models.ts",
+    "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "tests/gate/**",
+    "docs/engineering/tasks/PF-RUN-TIMEOUT-01.task.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "在退出码分流前识别 spawnError.code === 'ETIMEDOUT' 或 durationMs >= rendered.timeoutMs；两项均独立于 exitCode 和 result.signal。可保留现有 SIGTERM 近上限容差。超时优先于输出文本分类，保留实际 exitCode，以 failure='other' 和含配置毫秒数的超时 signal 记录尝试。"
+    },
+    {
+      "id": "C2",
+      "statement": "超时后跳过退出 0 的回执、提交、check-return 和交付判定，也跳过非零退出的新合同产物封存。即使已有产物，仍为 ok=false、delivered=false、deliveryFailure 未设置；报告不出现 missing_receipt 或缺回执提示。"
+    },
+    {
+      "id": "C3",
+      "statement": "tests/run.test.ts 新增小于 2 秒的本地回归用例。真实子进程安装 SIGTERM 处理器，由执行器计时触发并在处理器中返回 0。测试断言实际 exitCode=0、failure='other'、signal 明示超时、deliveryFailure 为 undefined、delivered=false，且输出无缺回执提示。记录修复前后的实际结果。"
+    },
+    {
+      "id": "C4",
+      "statement": "超时尝试经过既有公共报告和台账追加路径，保留原退出码与耗时，仅记录一次，不触发自动回退。配额回退、认证和其他失败停止、正常成功、普通非零退出的新合同封存行为保持原约定；FailureKind、模型选择、报告与台账结构、交付合同均保持兼容。"
+    },
+    {
+      "id": "C5",
+      "statement": "docs/DESIGN.md 简述超时判据、优先级和记录语义；实际差异限于 allowed_paths。typecheck、tests/run.test.ts、完整 npm run check、docs:check 和相对签发 setup 的差异检查均通过，回执列出实际命令、退出码、关键输出及变更路径。"
+    }
+  ],
+  "non_goals": [
+    "调整执行器时限、候选配置、自动回退策略或会话恢复机制。",
+    "新增 timeout 失败枚举、交付失败类型、CLI 参数或台账字段。",
+    "改写历史运行记录、其他任务的产物、计划或台账；调用真实供应商复现故障。"
+  ],
+  "red_lines": [
+    "builder 仅写 allowed_paths；任务包、任务书及模型配置由 lead 在签发前核准。",
+    "测试只在隔离夹具中运行假执行器和写入测试台账；保留历史运行事实。",
+    "超时后仍须进入公共记账路径；不得提前 return、break 或 continue 而丢失尝试记录。"
+  ],
+  "self_check": [
+    "node --test --test-name-pattern=PF-RUN-TIMEOUT-01 tests/run.test.ts",
+    "node --test tests/run.test.ts",
+    "npm run typecheck",
+    "npm run check",
+    "npm run docs:check",
+    "git diff --check \"$PF_TIMEOUT_BASE\" HEAD",
+    "git diff --name-only \"$PF_TIMEOUT_BASE\" HEAD",
+    "git status --short --untracked-files=all",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-RUN-TIMEOUT-01.task.json --receipt=docs/engineering/tasks/交付-PF-RUN-TIMEOUT-01.md --base=\"$PF_TIMEOUT_BASE\""
+  ],
+  "estimate": {
+    "minutes": 25,
+    "extensionMinutes": 5,
+    "confidence": "high",
+    "basis": "仅调整一个执行结果分流点，可复用现有假执行器和台账断言；按 CodeBuddy 30 分钟硬上限收紧。",
+    "primary": "codebuddy-glm53",
+    "fallback": [
+      "dsh-deepseek"
+    ]
+  },
+  "experience": {
+    "note": "已执行 lesson suggest --include-kit --role=builder --path=src/commands/run.ts --tag=超时 --limit=3 --json，entries 为空；操作者库可读（7 条），通用库可读（17 条）。operator ledger: no match; project ledger: no match; generic library: no match",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "在 run 的执行结果分类处说明超时优先于退出码、跳过交付评估，并经过公共尝试记账。"
+  }
+}
