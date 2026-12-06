@@ -1,0 +1,210 @@
+{
+  "id": "PF-AUTHOR-01A",
+  "title": "起草来源合同：authoring 解析、语义核验与三入口前置校验",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder-dsh-deepseek",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "depends_on_steps": [],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "4eeaac54e1d9cf75d47110ed48b2e09b88be9991"
+  },
+  "authoring": {
+    "seat": "MiniMax M4 via CodeBuddy",
+    "output_ref": "01a24bdf-9968-7c05-bdbe-303b32d64abf/PF-AUTHOR-01A/v1",
+    "content_sha256": "d8187d9b228360ddf8256e1210ddc44d08f7457f9ba94fa45c137828a3ac28db",
+    "waiver": {
+      "approval_ref": "owner-msg-2026-12-06-m28950-m28954",
+      "reason": "Astra 额度至 2026-12-10 不可用；负责人 2026-12-06 授权在 Astra 恢复前用 MiniMax M4 试起草（计划 57 §2.1、§2.3；负责人消息“要不用minimax试试”“起草”）。本包由 MiniMax M4 起草，不是 Astra 起草。",
+      "substitute": "MiniMax M4 via CodeBuddy"
+    }
+  },
+  "objective": "为任务包增加可选 authoring 起草来源合同：共享解析器严格校验字段形状，新增 src/core/authoring.ts 承载语义核验（seat 必须是 Astra 或与 waiver.substitute 逐字相等；output_ref 三段且与包 id、plan_version 绑定；content_sha256 只核验形状），并在 brief、dispatch、run 三个入口于渲染、写 --out、选模、启动执行器、写台账之前调用同一共享核验，失败退出 2 且无任何副作用。无 authoring 的旧包行为逐字不变。本包不实现原件导出核验与摘要重算，也不把缺 authoring 的强制拒绝接入命令（均属 PF-AUTHOR-01B）。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+      "section": "§2.1 起草与审签分工及强制执行、§2.2 包状态、§2.3 执行器路由限制"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-AUTHOR-01A.md"
+    },
+    {
+      "path": "src/core/task-package.ts"
+    },
+    {
+      "path": "src/core/authoring.ts"
+    },
+    {
+      "path": "src/core/brief.ts",
+      "section": "parseBriefTaskPackage 与共享解析结果的透传方式"
+    },
+    {
+      "path": "src/core/contract-seal.ts",
+      "section": "只读参考：错误类型、路径限制与规范 JSON 写法"
+    },
+    {
+      "path": "src/commands/brief.ts",
+      "section": "generateBrief 中解析、渲染与 writeOutput 的先后顺序"
+    },
+    {
+      "path": "src/commands/dispatch.ts",
+      "section": "buildDispatchPrompt 中快照、封本校验、渲染与 --out 的先后顺序"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "runTask 中 buildDispatchPrompt、候选解析、执行器启动与台账写入的先后顺序"
+    },
+    {
+      "path": "tests/task-package-core.test.ts"
+    },
+    {
+      "path": "tests/dispatch.test.ts"
+    },
+    {
+      "path": "tests/run.test.ts"
+    },
+    {
+      "path": "docs/DESIGN.md"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/authoring.ts",
+    "src/core/task-package.ts",
+    "src/core/brief.ts",
+    "src/commands/brief.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/run.ts",
+    "tests/authoring.test.ts",
+    "tests/task-package-core.test.ts",
+    "tests/brief.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/run.test.ts",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-AUTHOR-01A.md",
+    "docs/engineering/evidence/PF-AUTHOR-01A/**",
+    "docs/engineering/experience/GEN-PF-AUTHOR-01A.md"
+  ],
+  "forbidden_paths": [
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "src/cli.ts",
+    "models.json",
+    "models.example.json",
+    "src/core/models.ts",
+    "src/core/contract-seal.ts",
+    "src/core/rules.ts",
+    "src/commands/check-return.ts",
+    "src/commands/gate.ts",
+    "src/commands/auto.ts",
+    "plugin/mcp-server.mjs",
+    "docs/engineering/plans/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/tasks/PF-AUTHOR-01A.task.json",
+    "docs/engineering/tasks/任务书-PF-AUTHOR-01A.md",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/kit/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "共享解析器接受可选顶层 authoring 并严格校验形状：authoring 必须是非数组对象；seat、output_ref 为非空字符串；content_sha256 为 64 位小写十六进制；可选 waiver 必须是非数组对象且 approval_ref、reason、substitute 均为非空字符串。新增 src/core/authoring.ts 承载语义核验：seat 区分大小写等于 \"Astra\"，或 waiver.substitute 逐字等于 seat；output_ref 必须恰为三段 `<session>/<id>/v<正整数>`，第一段为不含 `/`、`..`、NUL 的安全单段，第二段等于包 id，第三段数值等于包 plan_version（包缺 plan_version 或非正整数即拒绝）；content_sha256 只做形状核验。形状与语义错误都必须点名 authoring 下的具体字段。无 authoring 的旧包解析结果、警告、渲染与 stderr 逐字不变。",
+      "evidence": "tests/authoring.test.ts 与 tests/task-package-core.test.ts 的正反例；同一旧包在改动前后 brief、dispatch 的 stdout 与 stderr 逐字比对记录。"
+    },
+    {
+      "id": "C2",
+      "statement": "brief、dispatch、run 三个入口调用 src/core/authoring.ts 的同一个核验函数，并作用于同一份已解析快照；核验发生在渲染任务书或提示词、写 --out、解析候选、启动执行器、写 agent-runs/quota 台账之前。失败时抛各命令既有输入错误类型（BriefInputError / DispatchInputError / RunInputError），CLI 退出码 2，消息点名任务与字段，无堆栈；dispatch 失败时 --out 不新建且已存在文件字节不变；run 失败时假执行器未启动、台账无新增；直接函数调用、CLI 与 dry-run 行为一致。01A 中三个入口对缺 authoring 的包保持逐字旧行为（不拒绝、不加警告）；共享函数提供显式的 requireDeclaration 开关，true 时拒绝缺来源包，01A 只在纯函数与测试层验证该分支。",
+      "evidence": "三个入口各一组正例与失败例的断言：无 prompt、无 --out 新建、哨兵字节不变、假执行器未启动、台账行数不变；requireDeclaration=true 的纯函数负例。"
+    },
+    {
+      "id": "C3",
+      "statement": "负例矩阵逐项拒绝并点名原因：authoring 缺失（requireDeclaration=true）、authoring 非对象、seat 非 Astra 且无 waiver、seat 非 Astra 且 waiver.substitute 不等于 seat、waiver 缺任一字段或类型错、output_ref 段数不为三、含 `..` 或绝对路径或 NUL、第二段不等于包 id、第三段不等于 v<plan_version>、包缺 plan_version、content_sha256 非 64 位小写十六进制。干净对照通过：Astra 无 waiver、非 Astra 加完整 waiver 且 substitute 等于 seat、Astra 附带 waiver（未使用）。坏来源与其它输入错误（如非法 experience、非法路径声明）叠加时，来源错误先返回。",
+      "evidence": "tests/authoring.test.ts 的矩阵用例与三入口 CLI 退出码 2 及无副作用断言；每例记录输入、退出码与关键错误文本。"
+    },
+    {
+      "id": "C4",
+      "statement": "回归与范围：实际差异限于 allowed_paths；不改 gate.json、package.json、src/cli.ts、任务包与任务书、计划、台账、模型配置与 MCP 服务；不新增 CLI 命令或参数；check-return、gate、review、handoff、runs、auto、audit 与 dispatch_contract 封本路径行为不变；既有失败测试不得删除、跳过或弱化。typecheck、定向测试、npm run check 与 docs:check 全部通过。",
+      "evidence": "git diff --name-only 只含 allowed_paths；npm run typecheck、node --test 定向用例、npm run check、npm run docs:check 的命令、退出码与测试计数。"
+    },
+    {
+      "id": "C5",
+      "statement": "文档与交付：docs/DESIGN.md 增补 authoring 字段、形状与语义规则、失败语义、旧包兼容边界，以及信任边界声明（01A 只核验形状与包内一致性，不读取任何原件导出、不重算内容摘要，因此不构成来源的密码学或身份证明；缺来源的强制拒绝、原件核验、摘要重算与来源在任务书、提示词、台账中的呈现属 PF-AUTHOR-01B）。回执按 output_schema 十节写全，验证证据含命令、退出码与关键输出，未验证项如实登记；相对签发 setup 的 check-return 退出 0。",
+      "evidence": "docs/DESIGN.md 差异；回执各节与验证证据；check-return 输出与退出码。"
+    }
+  ],
+  "non_goals": [
+    "不实现原件导出核验、content_sha256 重算或与 FLOW_HOME 原件比对（PF-AUTHOR-01B）。",
+    "不把缺 authoring 的强制拒绝接入 brief、dispatch、run，不迁移既有任务包与测试夹具（PF-AUTHOR-01B）。",
+    "不在任务书、提示词或 agent-runs 台账中渲染、记录 authoring（PF-AUTHOR-01B）。",
+    "不修改模型路由、超时、失败分类、gate、check-return、review、handoff、auto、audit、评分或任何台账。",
+    "不新增 CLI 命令、参数或 MCP 工具；不验证人的真实身份，不把角色字段当作密码学认证。"
+  ],
+  "red_lines": [
+    "只写 allowed_paths；任务包、任务书、gate.json、package.json、src/cli.ts、计划、台账与模型配置只读。",
+    "不得在渲染、写 --out、选模、启动执行器或写台账之后才核验。",
+    "不得为旧包、测试进程、dry-run 或本包自身开豁免；不得用存在性检查冒充执行验证。",
+    "不得声称已核验来源原件或内容摘要：本包不实现该能力，文档与回执必须如实写明。",
+    "不得删除、跳过或弱化既有失败测试；不得改写历史任务包、运行记录或裁决。"
+  ],
+  "self_check": [
+    "node --test tests/authoring.test.ts",
+    "node --test tests/task-package-core.test.ts tests/task-package.test.ts tests/brief.test.ts tests/dispatch.test.ts tests/run.test.ts",
+    "npm run typecheck",
+    "npm run check",
+    "npm run docs:check",
+    "git diff --check \"$PF_AUTHOR_BASE\" HEAD",
+    "git diff --name-only \"$PF_AUTHOR_BASE\" HEAD",
+    "git status --short --untracked-files=all",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-AUTHOR-01A.task.json --receipt=docs/engineering/tasks/交付-PF-AUTHOR-01A.md --base=\"$PF_AUTHOR_BASE\""
+  ],
+  "estimate": {
+    "minutes": 25,
+    "extensionMinutes": 5,
+    "confidence": "medium",
+    "basis": "一个新增小模块加共享解析与三入口各一次前置调用，负例矩阵为纯函数级；不含原件核验、摘要重算、夹具迁移与来源呈现。执行器单次上限 30 分钟（models.json 中 dsh 与 agy-build 的 timeoutMs 均为 1800000），按上限收紧。",
+    "primary": "dsh-deepseek",
+    "fallback": [
+      "agy-hydrogen-high"
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "experience": {
+    "note": "已执行 node src/cli.ts lesson suggest --include-kit --role=builder --path=src/core/task-package.ts --limit=3 --json，返回 entries=[]；同一命令另以 --tag=authoring 与不带 --path 各跑一次，entries 仍为空。JSON 报告 operator state=ok（7 条）、kit state=ok（17 条）；项目台账 docs/engineering/ledger/经验台账.md 存在且可读，命令未单独回报项目台账状态字段。operator ledger: no match; project ledger: no match; generic library: no match",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "在 docs/DESIGN.md 增补 authoring 起草来源合同一节：字段与形状、语义规则、三入口前置校验与退出码 2 的失败语义、旧包逐字兼容，以及 01A 不核验原件与摘要的信任边界。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  }
+}
