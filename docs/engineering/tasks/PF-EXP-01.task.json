@@ -3,16 +3,16 @@
   "title": "经验闭环可见性与收口",
   "plan_version": 1,
   "role": "builder",
-  "owner": "builder-codebuddy-hy4",
+  "owner": "builder-dsh-deepseek",
   "reviewer": "lead",
   "risk": "L2",
   "review_level": "L2",
   "read_only": false,
   "repo": {
     "path": "/Applications/My_everything/dsh/project-flow",
-    "head": "caa46e99e2d031b3b068391805439b28536f0426"
+    "head": "b620f953c47e4059814f116f9de3ee7d99e0c403"
   },
-  "objective": "让派单者看见经验检索状态，让评阅者从回执追到来源与收录决定。签发后按同名任务书施工。",
+  "objective": "让派单者看见经验检索状态，让评阅者从回执追到来源与收录决定。签发后按同名任务书施工。\n\n【续跑上下文】首次 codebuddy 尝试已在工作区留下 14 个文件的未提交改动（共享解析、brief/dispatch 经验段、EXP-01 告警、文档与大部分测试），但没有回执，交付未成立；不得丢弃这些改动。全量 npm test 为 1168/1170，通过 2 个失败：(1) tests/check-return-core.test.ts:402 仍按旧行为期望非法 experience 只告警，冻结的 C1 要求退出 2；(2) tests/mcp-server.test.ts:590 的夹具在「本次发现」写「无。」，按冻结的 C3 不算收口，应改为「无新增…」或断言告警。这两个测试文件已加入 allowed_paths。续跑时先核对这些改动，按冻结判据修正测试，再补回执和证据并提交。",
   "required_reading": [
     {
       "path": "docs/engineering/review/PF-OWNER-DECISIONS-2026-12-06.md"
@@ -46,7 +46,9 @@
     "tests/brief.test.ts",
     "tests/dispatch.test.ts",
     "tests/check-return.test.ts",
+    "tests/check-return-core.test.ts",
     "tests/lesson.test.ts",
+    "tests/mcp-server.test.ts",
     "docs/DESIGN.md",
     "docs/engineering/tasks/交付-PF-EXP-01.md",
     "docs/engineering/evidence/PF-EXP-01/verification.md",
@@ -115,11 +117,11 @@
     "extensionMinutes": 60,
     "confidence": "medium",
     "basis": "共享解析和回执告警涉及多个已有入口，主要工时用于兼容对照和隔离回归。",
-    "primary": "codebuddy-hy4",
+    "primary": "dsh-deepseek",
     "fallback": [
+      "codebuddy-hy4",
       "agy-hydrogen-high",
-      "codex-sol",
-      "dsh-deepseek"
+      "codex-sol"
     ]
   },
   "experience": {

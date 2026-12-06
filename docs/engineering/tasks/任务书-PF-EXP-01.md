@@ -2,9 +2,9 @@
 title: 任务书 · PF-EXP-01 经验闭环可见性与收口
 doc_type: task
 status: PREPARED
-owner: builder-codebuddy-hy4
+owner: builder-dsh-deepseek
 last_verified: 2026-12-06
-verified_against: caa46e99e2d031b3b068391805439b28536f0426
+verified_against: b620f953c47e4059814f116f9de3ee7d99e0c403
 ---
 
 # PF-EXP-01 经验闭环可见性与收口
@@ -17,7 +17,7 @@ verified_against: caa46e99e2d031b3b068391805439b28536f0426
 |---|---|
 | Astra | 提交本包及任务书草案；本轮止于起草 |
 | lead | 复核兼容边界、写集、判据和真实 CLI 预检，签发并提交 setup；独审后裁决 |
-| builder | 从签发的 setup 实现 C1–C5，提交实现、证据和回执。首选 `codebuddy-hy4`；确认配额失败时依次回退 `agy-hydrogen-high`、`codex-sol`、`dsh-deepseek` |
+| builder | 从签发的 setup 续跑实现 C1–C5，提交实现、证据和回执。首选 `dsh-deepseek`；确认失败时依次回退 `codebuddy-hy4`、`agy-hydrogen-high`、`codex-sol` |
 | 独立 auditor | 在独立只读会话按冻结包复跑正反例，核对实际 diff、证据和历史输出，向 lead 交审计结论；与起草、实现席分离 |
 
 风险和复核均为 L2。主预算 120 分钟，延长额度 60 分钟。负责人裁决授权先起草；开工以 lead 签发的 setup 为准。
@@ -33,7 +33,7 @@ verified_against: caa46e99e2d031b3b068391805439b28536f0426
    ~~~
 
 3. lead 将核定的包与本任务书一起提交，把 setup 完整 SHA 交给 builder 和 auditor。派单时随生成的 prompt 附已签任务书。
-4. builder 在干净交付分支执行 `git status --short` 和 `git rev-parse HEAD`。在同一 shell 保存 `PF_SETUP_SHA=$(git rev-parse HEAD)`，核对签发值。`delivery.base=HEAD` 在此时固定，最终校验使用该 SHA。
+4. builder 在交付分支执行 `git status --short` 和 `git rev-parse HEAD`。本包是续跑包：首次 codebuddy 尝试留下 14 个未提交文件，交付未成立；builder 必须保留并核对这些改动，不得 reset。`PF_SETUP_SHA=$(git rev-parse HEAD)` 在开工时固定，最终校验使用该 SHA。\n5. 续跑的两个已知失败：`tests/check-return-core.test.ts:402`（旧行为期望非法 experience 只告警，冻结 C1 要求退出 2）和 `tests/mcp-server.test.ts:590`（夹具用「无。」，冻结 C3 要求「无新增…」）。两个测试文件已加入 `allowed_paths`；按冻结判据修正测试，不得放宽 C1/C3。
 
 ## 起点与必读
 
