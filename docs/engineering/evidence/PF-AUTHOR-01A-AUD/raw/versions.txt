@@ -1,0 +1,5 @@
+v24.14.1
+11.11.0
+Version 7.0.2
+git version 2.34.0
+Darwin arm64

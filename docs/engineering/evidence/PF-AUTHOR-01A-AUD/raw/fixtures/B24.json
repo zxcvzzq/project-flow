@@ -1,0 +1,20 @@
+{
+  "id": "AUD-MATRIX",
+  "role": "builder",
+  "objective": "Independent authoring audit probe.",
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "authoring shape and semantics",
+      "evidence": "audit probe"
+    }
+  ],
+  "plan_version": 1,
+  "authoring": {
+    "seat": "nobody",
+    "output_ref": "sess-aud/AUD-MATRIX/v1",
+    "content_sha256": "abababababababababababababababababababababababababababababababab"
+  },
+  "experience": null,
+  "allowed_paths": "src/**"
+}

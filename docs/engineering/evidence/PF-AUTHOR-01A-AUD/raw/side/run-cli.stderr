@@ -1,0 +1,5 @@
+(node:91067) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+run: Invalid task package: Task package "AUD-MATRIX" field authoring.seat must be "Astra" or be covered by authoring.waiver.substitute (got "nobody").
+Path: /tmp/pf-author-01a-aud.JhAa8sBx/side/run-project/task.json
+Fix: Fix the --task file to follow the flat top-level task package model: id, role, objective and criteria are required; criteria must be non-empty and each entry needs an id; legacy access.*/review.* still parses with a migration warning.

@@ -1,0 +1,2 @@
+Dispatch AUD-POS (role=builder, profile=probe, dry-run)
+  1. fake0 / bead0 [agent=fake0, model=audit-fake, reasoning=executor/provider default] → /usr/local/bin/node -e <argument: 125 chars>
