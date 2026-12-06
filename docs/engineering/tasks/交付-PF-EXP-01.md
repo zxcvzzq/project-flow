@@ -4,7 +4,7 @@ doc_type: delivery_receipt
 status: READY_FOR_REVIEW
 owner: builder-dsh-deepseek
 last_verified: 2026-12-06
-verified_against: 9c21049e636ca3cad3720de59727931941acf060
+verified_against: 4408cdc45bf7da7ee95f72269463b2766789ce88
 ---
 
 # 交付记录：PF-EXP-01 经验闭环可见性与收口
@@ -60,9 +60,9 @@ verified_against: 9c21049e636ca3cad3720de59727931941acf060
 - `npm run check`（typecheck + test）→ 退出码 `0`，`ℹ tests 1171` / `ℹ pass 1171` / `ℹ fail 0`。
 - `npm run docs:check` → 退出码 `0`，`文档校验通过（启动包 v4.6，工具 0.1.0）。`
 - `git diff --check` → 退出码 `0`，无输出（无空白错误）。
-- 固定基线对照：`git diff --stat 9c21049` → `16 files changed`（另有本回执、证据与 GEN 提案为未跟踪/新增），全部路径 ⊆ `allowed_paths`。
+- 固定基线对照：`git diff --stat 9c21049` → 16 files changed；另新增证据 `docs/engineering/evidence/PF-EXP-01/verification.md`、`docs/engineering/experience/GEN-PF-EXP-01.md` 与本回执，全部路径 ⊆ `allowed_paths`；`changedCount=18` 为除回执外的 18 个变更路径。
 - 无自动收录/晋升：`tests/lesson.test.ts` 的三库快照用例在跑完 `lesson suggest`/`brief`/`dispatch`/`check-return`/`lesson promote` 后断言 operator/project/kit 三库字节不变，仅人工 `lesson add`（默认 operator，`--to=project` 时 project）才写入；`grep` 命令层未发现对 `lesson add`/`promote` 的自动调用（命中仅为注释/提示文本）。
-- `node src/cli.ts check-return --task=docs/engineering/tasks/PF-EXP-01.task.json --receipt=docs/engineering/tasks/交付-PF-EXP-01.md --base=9c21049e636ca3cad3720de59727931941acf060` → 退出码 `0`，`errors=0`；stderr 仅剩本任务自身可解释的 EXP-01 提示（回执 `## 本次发现` 同时含采纳记录与六字段新经验，闭环已成立，无 EXP-01）。
+- 密封前 `node src/cli.ts check-return --task=docs/engineering/tasks/PF-EXP-01.task.json --receipt=docs/engineering/tasks/交付-PF-EXP-01.md --base=9c21049e636ca3cad3720de59727931941acf060` → 退出码 `1`，唯一 error 为 `FACT-02 receipt is not committed at HEAD ...; the working-tree facts are not sealed`（PF-EFF-05 要求回执先提交再校验，属预期红）；提交回执后对同一命令复跑。
 
 ## 交付事实
 
@@ -74,7 +74,7 @@ verified_against: 9c21049e636ca3cad3720de59727931941acf060
 ```json
 {
   "base": "9c21049e636ca3cad3720de59727931941acf060",
-  "head": "9c21049e636ca3cad3720de59727931941acf060",
+  "head": "4408cdc45bf7da7ee95f72269463b2766789ce88",
   "changedCount": 18,
   "commands": [
     { "command": "node --test tests/check-return-core.test.ts (resume start, pre-fix)", "exitCode": 1, "total": 43, "passed": 42, "failed": 1 },
