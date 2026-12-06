@@ -1,0 +1,108 @@
+{
+  "id": "PF-EFF-REAL-01",
+  "title": "KIE A3 单次真实交付的全链与轻车道配对读数",
+  "plan_version": 1,
+  "preparation_status": "draft_pending_owner",
+  "role": "ops",
+  "owner": "ops",
+  "reviewer": "lead",
+  "risk": "L2",
+  "risk_level": "L2",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "e39a8ee6dbb0b09803f865ed361ad40578abc12f"
+  },
+  "objective": "仅在负责人点名并签发后，对一个真实 L1 候选交付构建一次、审查两次，形成可复核的审查阶段读数。当前仅为草案。",
+  "scope": [
+    "lead 预提名 KIE 1.0.1 P2 A3：WebFetch 的 provider=disabled 时状态仍返回 configured=true。KIE 实施须另包批准。",
+    "本包由 ops 保管证据，lead 主持并审签；测量范围为预登记、核 lane、两腿审查、封存及读数。"
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EFF-REAL-01/refs.json",
+    "docs/engineering/review/PF-EFF-REAL-01-READOUT.md",
+    "docs/engineering/tasks/交付-PF-EFF-REAL-01.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "plugin/**",
+    "scripts/**",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    ".flow.json",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/plans/**",
+    "docs/engineering/ledger/**",
+    "docs/kit/**",
+    "docs/engineering/tasks/PF-EFF-REAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-EFF-REAL-01.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "开工前有可解析的负责人签发引用；锁定恰好一个真实任务、KIE 基线与精确写集、完成条件、共同探针摘要、两腿相同预算及计时边界。",
+      "evidence": "refs.json → preregistration、ownerApproval、probeManifest"
+    },
+    {
+      "id": "C2",
+      "statement": "checker 在构建前对同一 KIE packageBlobSha、bindingCommit 完成协议规定的 16 字段记录；verdict=confirm，effectiveLane=L1 且不低于 computedFloor，无排除项，计入本对后真实轻车道累计不超过 3。",
+      "evidence": "refs.json → assignment、capLedger、builderStart"
+    },
+    {
+      "id": "C3",
+      "statement": "按 assignmentId 连接冻结路由和所有实际尝试。四席实际 alias/model 必须逐席等于任务书固定表；角色集合恰有四项，四个 model 与四个根 sessionId 各自去重计数均为 4，会话互不继承。每条尝试均匹配本席绑定，替代尝试数=0；不可用、来源缺失或不匹配即 BLOCKED。",
+      "evidence": "refs.json → seatBindings、attempts、executorProvenance"
+    },
+    {
+      "id": "C4",
+      "statement": "pair、light、shadow 的 (deliverySha,receiptBlobSha,probeSha256) 三元组逐字段非空且完全相同，均能从原件复算。两腿意见各有独立原文摘要；light.sealedAt ≤ shadow.startedAt ≤ shadow.sealedAt ≤ comparedAt，顺序另有交接记录。",
+      "evidence": "refs.json → pair、delivery、inputReceipt、commonProbes、seals、handoffs"
+    },
+    {
+      "id": "C5",
+      "statement": "两腿只接收各自白名单字段；有材料清单与摘要、隔离记录、独立校准记录、匿名 A/B 缺陷编码及锁定时间。标签表仅由 lead 保管，结论与编码均锁定后才揭盲。",
+      "evidence": "refs.json → blindInputs、calibration、codingLock、unblindLog"
+    },
+    {
+      "id": "C6",
+      "statement": "真实读数单列共享构建、两腿审查、共同探针与全链额外工作；报告分母、工时、尝试、返工、漏检与误报、token 和 S1–S6。数值回指原始记录，缺测为 null。任一触发保留原件并停线，未完成样本不计为有效配对。",
+      "evidence": "docs/engineering/review/PF-EFF-REAL-01-READOUT.md 与 refs.json 的 metrics、adjudication、stops"
+    }
+  ],
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "e39a8ee6dbb0b09803f865ed361ad40578abc12f"
+  },
+  "estimate": {
+    "minutes": 30,
+    "confidence": "low",
+    "basis": "仅估 ops 登记与整理引用。全试点估 1–2 人日，另计 KIE 构建；两腿资源上限待负责人冻结。"
+  },
+  "dependencies": [
+    "PF-EFF-01 至 08 的获接收版本，含 PF-EFF-08-FIX2",
+    "负责人批准 KIE A3 独立任务包、预算、四席及证据保管位置；R5A 席位与轻车道余量核实"
+  ],
+  "experience": {
+    "note": "lesson suggest --include-kit --role=ops --tag=盲审：操作者库、项目库、通用库均无命中。",
+    "candidates": []
+  },
+  "doc_impact": {
+    "note": "仅在批准执行后新增本次读数、证据引用及交付回执。"
+  },
+  "notes": [
+    "整包仅供 lead/ops 使用，不得直接 flow run 或发给盲审席。allowed_paths 仅为将来新增落点；任何已有文件禁止覆盖。",
+    "delivery.base 为起草基线。签发 setup 后用实际 setup SHA 核对 PF 增量；KIE 使用自己的 setup 和 delivery SHA。",
+    "作者来源为 Astra 的 Codex 会话 01a24daa-6590-7800-aba0-06100108399a；本包尚未获负责人批准，preparation_status 保持 draft_pending_owner。",
+    "KIE 样本 A3 按 L1 评估；本证据包自身按 L2 管理，不占轻车道名额。",
+    "摘要为本 JSON 删去 authoring.content_sha256 后，按键递归排序的紧凑 UTF-8 JSON（非 ASCII 不转义，无末尾换行）的 SHA-256。",
+    "lead 审签仅修正 preparation_status、owner、authoring.output_ref 与说明，未改目标、范围、判据、四席表；content_sha256 已按修正后内容重算。"
+  ],
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "01a24daa-6590-7800-aba0-06100108399a/PF-EFF-REAL-01/v1",
+    "content_sha256": "fbba1de4efc99c538cc0fc016506641160255fc70c5dba5ff48477ccc2449204"
+  }
+}
