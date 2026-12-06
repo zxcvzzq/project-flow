@@ -319,6 +319,30 @@
       "receiptVia": "stdout",
       "readOnly": true,
       "note": "Independent audit executor: workspace-write is required because the read-only sandbox denies test temp dirs; role-level read-only plus allowed_paths/check-return prevent product changes."
+    },
+    "grok-exec": {
+      "command": [
+        "/Applications/My_everything/dsh/project-flow/scripts/executors/grok-login.sh",
+        "--cwd",
+        "{dir}",
+        "-m",
+        "{model}",
+        "--sandbox",
+        "workspace",
+        "--always-approve",
+        "--no-memory",
+        "--no-subagents",
+        "--disable-web-search",
+        "--output-format",
+        "plain",
+        "-p",
+        "{prompt}"
+      ],
+      "timeoutMs": 1800000,
+      "agent": "grok",
+      "receiptVia": "stdout",
+      "readOnly": true,
+      "note": "Executable audit seat: workspace sandbox + always-approve because tests need OS temp dirs; role read-only, dedicated clean worktree and git-status check are mandatory. Not an OS read-only sandbox."
     }
   },
   "models": {
@@ -493,6 +517,12 @@
       "model": "glm-5.3",
       "tier": "standard",
       "note": "CodeBuddy GLM 5.3 实施位（2026-12-06 负责人指定）；30 分钟执行器上限。"
+    },
+    "grok-47-audit-exec": {
+      "executor": "grok-exec",
+      "model": "grok-4.7",
+      "tier": "high",
+      "note": "Grok 4.7 executable audit seat for PF-EFF second lane; workspace sandbox, role read-only, dedicated clean worktree; verify git status unchanged after the run."
     }
   },
   "profiles": {
@@ -616,6 +646,13 @@
         "dsh-deepseek"
       ],
       "note": "仅用于不需要 commit/回执的短任务（requireCommit=false 且 checkReturn=false）；CodeBuddy 执行器上限 30 分钟。"
+    },
+    "auditor-exec": {
+      "prefer": [
+        "dsh-audit",
+        "grok-47-audit-exec"
+      ],
+      "note": "Executable audit lanes: DSH first, Grok 4.7 second. Both are role read-only and must run in a dedicated clean worktree; this profile is not the default document-only auditor."
     }
   },
   "roles": {
