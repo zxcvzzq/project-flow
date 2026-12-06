@@ -1,0 +1,172 @@
+{
+  "id": "PF-EXP-01",
+  "title": "经验闭环可见性与收口",
+  "plan_version": 1,
+  "role": "builder",
+  "owner": "builder-codebuddy-hy4",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "caa46e99e2d031b3b068391805439b28536f0426"
+  },
+  "objective": "让派单者看见经验检索状态，让评阅者从回执追到来源与收录决定。签发后按同名任务书施工。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/review/PF-OWNER-DECISIONS-2026-12-06.md"
+    },
+    {
+      "path": "docs/design/PF-现状与架构-2026-12-06.md"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CHECK-01.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-CHECK-01.md"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-EXP-01.md"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/task-package.ts",
+    "src/core/experience.ts",
+    "src/core/brief.ts",
+    "src/commands/brief.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/check-return.ts",
+    "tests/task-package-core.test.ts",
+    "tests/task-package.test.ts",
+    "tests/brief-core.test.ts",
+    "tests/brief.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/check-return.test.ts",
+    "tests/lesson.test.ts",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-EXP-01.md",
+    "docs/engineering/evidence/PF-EXP-01/verification.md",
+    "docs/engineering/experience/GEN-PF-EXP-01.md"
+  ],
+  "forbidden_paths": [
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "src/cli.ts",
+    "docs/engineering/plans/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/review/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/tasks/PF-EXP-01.task.json",
+    "docs/engineering/tasks/任务书-PF-EXP-01.md",
+    "docs/kit/**",
+    "/Applications/My_everything/dsh/KIE/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "共享解析可选 experience；沿用 note、candidates、rejected、added 现有字段类型，候选最多三条。非法对象、数组、元素或字段类型及第四条候选退出 2。省略整个字段的包保持原解析及渲染字节。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01/verification.md"
+    },
+    {
+      "id": "C2",
+      "statement": "显式 experience 的 brief 与 dispatch 内嵌经验段逐字相同。note 在首位；缺 note 显示“未记录经验检索”和含实际角色的完整三源命令；有 note 且候选为空时区分检索无命中与有命中但未注入。重复运行输出一致。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01/verification.md"
+    },
+    {
+      "id": "C3",
+      "statement": "check-return 在本次发现内检查完整无新增声明或同一条采纳/未采纳记录及来源 ID。缺少闭环给具名 EXP-01 告警；既有 CR-09、CR-11 及退出码保留。覆盖历史回执与真实六字段收录。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01/verification.md"
+    },
+    {
+      "id": "C4",
+      "statement": "docs/DESIGN.md 写清三源查询、包内记录、回执处置及人工 add/promote 的主体、命令和落点；晋升只产提案。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01/verification.md"
+    },
+    {
+      "id": "C5",
+      "statement": "固定基线对照及正反 CLI 用例覆盖 C1–C4，验证无自动收录或晋升。记录类型检查、定向测试、全量测试、文档检查的实测结果和未验证项。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01/verification.md"
+    }
+  ],
+  "non_goals": [
+    "面板、ETA、路由、索引链接、常驻服务、新数据库、自动检索写账或全局晋升。"
+  ],
+  "red_lines": [
+    "历史回执、真实台账、启动包及 KIE 只读；只改白名单，测试使用临时库。",
+    "Astra 起草，lead 签发，builder 实现，独立 auditor 取证；本草案不授权派单、push 或发布。"
+  ],
+  "self_check": [
+    "npm run typecheck",
+    "node --test tests/task-package-core.test.ts tests/task-package.test.ts tests/brief-core.test.ts tests/brief.test.ts tests/dispatch.test.ts tests/check-return.test.ts tests/lesson.test.ts",
+    "npm test",
+    "npm run docs:check",
+    "npm run check",
+    "git diff --check"
+  ],
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "共享解析和回执告警涉及多个已有入口，主要工时用于兼容对照和隔离回归。",
+    "primary": "codebuddy-hy4",
+    "fallback": [
+      "agy-hydrogen-high",
+      "codex-sol",
+      "dsh-deepseek"
+    ]
+  },
+  "experience": {
+    "note": "已执行 flow lesson suggest --include-kit --role=builder --path=src/commands/check-return.ts --limit=3 --json。操作者库可读（7 条），项目返回 L-001、L-002，通用库可读（17 条）；返回列表仅含这两条项目经验。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; path check-return",
+        "rule": "用同一输入先锁定跨入口一致性。",
+        "why": "复用同一合法包与坏包核对 brief、dispatch、check-return。",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; path check-return",
+        "rule": "用共享纯函数判定，并与 lesson add 的六字段口径对齐。",
+        "why": "防止闭环检查接受的新增经验无法收录。",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-002"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "交付事实",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  },
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "同步经验渲染兼容边界、回执告警及人工收录路径。"
+  }
+}
