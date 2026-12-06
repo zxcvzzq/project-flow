@@ -1,0 +1,168 @@
+{
+  "id": "PF-EXP-01-FIX",
+  "title": "PF-EXP-01 修复：经验空候选与发现节判定",
+  "plan_version": 1,
+  "role": "builder",
+  "owner": "builder-dsh-deepseek",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "f0907b0"
+  },
+  "objective": "修复独立审计 F-01、F-02、F-03，使 brief 和 dispatch 如实呈现空候选，使 check-return 在精确的本次发现节内识别紧接汉字的完整来源 ID。lead 审签后施工，builder 正常提交实现、验证证据与回执，lead 另派独立审计。",
+  "required_reading": [
+    { "path": "docs/engineering/review/审查-PF-EXP-01-2026-12-06.md" },
+    { "path": "docs/engineering/tasks/交付-PF-EXP-01-AUD.md" },
+    { "path": "docs/engineering/evidence/PF-EXP-01-AUD/C2.md" },
+    { "path": "docs/engineering/evidence/PF-EXP-01-AUD/C3.md" },
+    { "path": "docs/engineering/tasks/PF-EXP-01.task.json" },
+    { "path": "docs/engineering/tasks/任务书-PF-EXP-01.md" },
+    { "path": "docs/engineering/tasks/任务书-PF-EXP-01-FIX.md" },
+    { "path": "docs/DESIGN.md" },
+    { "path": "src/core/brief.ts" },
+    { "path": "src/core/experience.ts" },
+    { "path": "src/core/receipt.ts" },
+    { "path": "src/core/sections.ts" },
+    { "path": "src/core/rules.ts" },
+    { "path": "src/commands/check-return.ts" },
+    { "path": "src/core/lesson.ts" },
+    { "path": "tests/brief-core.test.ts" },
+    { "path": "tests/brief.test.ts" },
+    { "path": "tests/experience.test.ts" },
+    { "path": "tests/sections.test.ts" },
+    { "path": "tests/check-return-core.test.ts" },
+    { "path": "tests/check-return.test.ts" }
+  ],
+  "allowed_paths": [
+    "src/core/brief.ts",
+    "src/core/experience.ts",
+    "src/core/receipt.ts",
+    "tests/brief-core.test.ts",
+    "tests/brief.test.ts",
+    "tests/experience.test.ts",
+    "tests/sections.test.ts",
+    "tests/check-return-core.test.ts",
+    "tests/check-return.test.ts",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-EXP-01-FIX.md",
+    "docs/engineering/evidence/PF-EXP-01-FIX/verification.md",
+    "docs/engineering/experience/GEN-PF-EXP-01-FIX.md"
+  ],
+  "forbidden_paths": [
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "src/cli.ts",
+    "src/core/sections.ts",
+    "src/core/rules.ts",
+    "src/core/lesson.ts",
+    "src/commands/**",
+    "docs/engineering/tasks/PF-EXP-01-FIX.task.json",
+    "docs/engineering/tasks/任务书-PF-EXP-01-FIX.md",
+    "docs/engineering/tasks/PF-EXP-01.task.json",
+    "docs/engineering/tasks/任务书-PF-EXP-01.md",
+    "docs/engineering/tasks/交付-PF-EXP-01.md",
+    "docs/engineering/tasks/PF-EXP-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-EXP-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-EXP-01-AUD.md",
+    "docs/engineering/evidence/PF-EXP-01/**",
+    "docs/engineering/evidence/PF-EXP-01-AUD/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/review/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/ledger/**",
+    "docs/kit/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "F-01：只认 note 中连续字面串「三源均无命中」。note 非空且 candidates、rejected、added 均为空或省略时，有标记才显示「检索无命中」，否则显示「未注入候选」。有 rejected/added 而无候选时显示「未注入候选」并逐项保留明细。保留 note 原文、候选顺序和字段、缺 note 的实际角色命令及省略 experience 的旧输出。复跑 C2/03、07、08；各组 brief/dispatch 的 Experience 段逐字节一致，同入口重复输出一致。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-FIX/verification.md"
+    },
+    {
+      "id": "C2",
+      "statement": "F-02/F-03：同一行「采纳 L-001的做法」闭合；前置脏词、裸前缀、动作与 ID 跨行仍不闭合。EXP-01/CR-11 只读解析后标题精确等于「本次发现」的二级节；Findings 在前或在后均不能代答，只有 Findings 或只有带后缀的标题按缺节处理。精确标题的缺节、空节、非空未闭合及已闭合情形分别核对 CR-11、stderr 和退出码。保留通用章节别名和 lesson add 的既有行为。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-FIX/verification.md"
+    },
+    {
+      "id": "C3",
+      "statement": "typecheck、定向测试、npm test、docs:check、npm run check 均退出 0。以同一输入对照基线与交付，核验省略 experience 的旧包、历史精确标题回执、预期受影响的非精确标题回执及 lesson add 别名兼容。隔离三源的前后清单和哈希证明只读入口未自动写回或晋升。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-FIX/verification.md"
+    },
+    {
+      "id": "C4",
+      "statement": "docs/DESIGN.md 的 Experience 表和发现节说明与 C1、C2 一致，明确唯一零命中标记、精确标题的适用入口和 lesson add 的兼容边界。对签发 setup 的真实 diff 全部位于 allowed_paths，回执声明实际变更含 docs/DESIGN.md；真实 check-return --base 退出 0、errors=0。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-FIX/verification.md"
+    }
+  ],
+  "non_goals": [
+    "仅修 F-01/F-02/F-03；不新增任务包字段、CLI 选项、检索能力或自然语言分类。",
+    "不迁移历史任务包或回执，不调整 lesson add 的章节解析，不自动收录或晋升经验。"
+  ],
+  "red_lines": [
+    "只写 allowed_paths 的精确文件；历史材料、审计原始证据、派单材料、review、plans、gate 配置和真实经验库只读。",
+    "沿用 owner 2026-12-06 选项 A，无 dispatch_contract 或 seal 要求。正常交付，本包不走两阶段流程。",
+    "builder 不改判据，不执行正式 gate、push 或发布；独立审计和最终裁决由 lead 安排。"
+  ],
+  "self_check": [
+    "npm run typecheck",
+    "node --test tests/brief-core.test.ts tests/brief.test.ts tests/experience.test.ts tests/sections.test.ts tests/check-return-core.test.ts tests/check-return.test.ts tests/lesson-core.test.ts tests/lesson.test.ts",
+    "npm test",
+    "npm run docs:check",
+    "npm run check",
+    "git diff --check \"$PF_SETUP_SHA\"",
+    "git diff --name-status \"$PF_SETUP_SHA\"",
+    "git status --short --untracked-files=all",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-EXP-01-FIX.task.json --receipt=docs/engineering/tasks/交付-PF-EXP-01-FIX.md --base=\"$PF_SETUP_SHA\" --json"
+  ],
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 45,
+    "confidence": "medium",
+    "basis": "三个缺陷分别有共享判定点；主要验证成本是跨入口字节对照、历史回执复跑及全量测试。",
+    "primary": "dsh-deepseek",
+    "fallback": ["codebuddy-hy4", "agy-hydrogen-high"]
+  },
+  "experience": {
+    "note": "已执行 node src/cli.ts lesson suggest --role=builder --path=src/core/experience.ts --tag=experience --include-kit --limit=3 --json。操作者库可读（7 条），通用库可读（17 条）；返回列表只有项目库 L-001，已选入。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; path experience; tag experience",
+        "rule": "跨入口复用判定时，先用同一份输入锁定一致性。",
+        "why": "对同一空候选包比较 brief 和 dispatch；对同一回执同时核对 CR-11 和 EXP-01 读到的章节。",
+        "evidence": "docs/engineering/ledger/经验台账.md#L-001"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "判据对照",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  },
+  "doc_impact": {
+    "update": ["docs/DESIGN.md"],
+    "note": "更新 Experience 渲染表及回执章节判定说明，使派单者知道何时声明零命中，评阅者知道 check-return 和 lesson add 各读取哪个章节。"
+  }
+}
