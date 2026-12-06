@@ -2,7 +2,7 @@
 title: 任务书 · PF-CHECK-01 条款、反例与独立来源核验
 doc_type: task
 status: PREPARED
-owner: builder-agy-hydrogen
+owner: builder-dsh
 last_verified: 2026-12-06
 verified_against: d13e5e4b830f7f90397d881ffe626c2d326de941
 ---
@@ -206,7 +206,7 @@ PF-EFF-07 使用原 `tests/fixtures/pf-eff-calibration/cases/`、`manifest.json`
 
 ## 回执与证据要求
 
-- 回执固定为 `docs/engineering/tasks/交付-PF-CHECK-01.md`，采用六字段前言 `title/doc_type/status/owner/last_verified/verified_against`，`doc_type=delivery_receipt`，owner 为 `builder-agy-hydrogen`，`verified_against` 绑定 D。使用包内 `output_schema.sections` 的中文二级标题，限 40,000 中文字符。
+- 回执固定为 `docs/engineering/tasks/交付-PF-CHECK-01.md`，采用六字段前言 `title/doc_type/status/owner/last_verified/verified_against`，`doc_type=delivery_receipt`，owner 为 `builder-dsh`，`verified_against` 绑定 D。使用包内 `output_schema.sections` 的中文二级标题，限 40,000 中文字符。
 - `## 逐条判据结论` 同时列 C1–C6 与九个 checkId。`## 变更文件` 用反引号逐一列路径，`facts.changedCount` 按既有规则排除回执本身。`## 验证证据` 写真实先红后绿的命令、退出码和关键输出，失败与待核都保留。
 - `## 交付事实` 仅使用既有 `base/head/changedCount/commands/evidence`。在 D 提交 `docs/engineering/evidence/PF-CHECK-01/observations.json`、`matrix.md`、`quality.md` 和它们实际依赖的仓内证据。`facts.evidence` 至少包含三个条款证据文件，以及每个结果实际引用的路径和完整 blob。用 `git rev-parse "$PF_DELIVERY_SHA:$path"` 核实每一项；证据文件内无需嵌入包含自身的提交 SHA。
 - `## 检查结果` 单独使用一个闭合 JSON 块。`## 未验证` 逐个列待审项、缺少的来源和可复核条件。`## 自决记录` 每行写决定、理由、影响。`## 需要人工复核` 写实际争议或“无”。`## 需要决定` 无事写“无”；有事按 `needs/blocking/question/options/recommendation/consequence` 六字段逐行填写。
