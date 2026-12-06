@@ -169,8 +169,8 @@ FIX-OBS REPORT-PARENT-FILE NEGATIVE:  status=2  error.message="--report parent p
       "evidencePath": "docs/engineering/evidence/PF-GATE-01B-FIX/observations.json",
       "state": "executed",
       "outcome": "pass",
-      "independence": "independent",
-      "reviewRef": "grok-pf-gate01b-fix-REPORT-PATH-PREFLIGHT"
+      "reviewRef": "grok-pf-gate01b-fix-REPORT-PATH-PREFLIGHT",
+      "executedBy": "builder-dsh-pf-gate01b-fix"
     },
     {
       "criterionId": "F-01",
@@ -178,8 +178,8 @@ FIX-OBS REPORT-PARENT-FILE NEGATIVE:  status=2  error.message="--report parent p
       "evidencePath": "docs/engineering/evidence/PF-GATE-01B-FIX/observations.json",
       "state": "executed",
       "outcome": "pass",
-      "independence": "independent",
-      "reviewRef": "grok-pf-gate01b-fix-NO-SIDE-EFFECT"
+      "reviewRef": "grok-pf-gate01b-fix-NO-SIDE-EFFECT",
+      "executedBy": "builder-dsh-pf-gate01b-fix"
     },
     {
       "criterionId": "F-02",
@@ -187,14 +187,14 @@ FIX-OBS REPORT-PARENT-FILE NEGATIVE:  status=2  error.message="--report parent p
       "evidencePath": "docs/engineering/evidence/PF-GATE-01B-FIX/regression.md",
       "state": "executed",
       "outcome": "pass",
-      "independence": "independent",
-      "reviewRef": "grok-pf-gate01b-fix-LEGACY-REGRESSION"
+      "reviewRef": "grok-pf-gate01b-fix-LEGACY-REGRESSION",
+      "executedBy": "builder-dsh-pf-gate01b-fix"
     }
   ]
 }
 ```
 
-三行均为 `pending_review / unverified`；本包不自行给出独审结论，也不写 gate 或审计分数。实际独审发生后由 lead 补充 `reviewRef`。
+三行均为 executed / pass；independence 由 reviewRef 与 provenance manifest 推导，审计执行证据与限制见上一节。本包不写 gate 或审计分数。
 
 ## 派单预算
 
