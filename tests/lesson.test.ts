@@ -811,6 +811,141 @@ test('OP11 operator ledger write failure: exit 2 with no partial entry, temporar
   assert.equal(readdirSync(join(home, 'experience')).includes('ledger.md'), true);
 });
 
+test('PF-EXP-01 C3/C5: real six-field capture is manual; suggest/brief/dispatch/check-return/promote never auto-write the three libraries', () => {
+  const dir = tempDir('flow-exp-lesson-');
+  const home = tempDir('flow-exp-home-');
+  const kitDir = tempDir('flow-exp-kit-');
+  const env: NodeJS.ProcessEnv = { FLOW_HOME: home };
+
+  // Three isolated libraries: operator ledger, project ledger, starter-kit general lessons.
+  const kitReadme = join(kitDir, '06-通用经验', 'README.md');
+  mkdirSync(dirname(kitReadme), { recursive: true });
+  const kitBefore = [
+    '# 通用经验',
+    '',
+    '| ID | 主题 | 使用时机 | 成熟度 |',
+    '|---|---|---|---|',
+    '| LESSON-GEN-001 | 共享纯函数判定 | 跨入口一致性 | E1 |',
+    '',
+  ].join('\n');
+  writeFileSync(kitReadme, kitBefore, 'utf8');
+  writeFileSync(
+    join(dir, '.flow.json'),
+    JSON.stringify({ project: 'pf-exp-lesson', kit: { path: kitDir, version: 'v4.6' } }),
+    'utf8',
+  );
+
+  const projectLedger = ledgerIn(dir);
+  mkdirSync(dirname(projectLedger), { recursive: true });
+  const projectBefore = '# Project lesson ledger\n\n## L-001 · 已有条目\n- status: CANDIDATE\n- conclusion: 已有条目\n';
+  writeFileSync(projectLedger, projectBefore, 'utf8');
+
+  const operatorLedger = join(home, 'experience', 'ledger.md');
+  mkdirSync(dirname(operatorLedger), { recursive: true });
+  const operatorBefore = '# Operator lesson ledger\n\n## OP-001 · 已有条目\n- status: CANDIDATE\n- conclusion: 已有条目\n';
+  writeFileSync(operatorLedger, operatorBefore, 'utf8');
+
+  const snapshot = (): string =>
+    [operatorLedger, projectLedger, kitReadme].map((p) => `${p}\n${readText(p)}`).join('\n===\n');
+  const before = snapshot();
+
+  // A valid task package with explicit experience and a receipt with all six fields.
+  const taskPath = join(dir, 'task.json');
+  writeFileSync(
+    taskPath,
+    JSON.stringify({
+      id: 'PF-EXP-LESSON',
+      role: 'builder',
+      objective: 'probe',
+      criteria: [{ id: 'C1', statement: 'probe', evidence: 'evidence.md' }],
+      allowed_paths: ['src/**'],
+      reviewer: 'lead',
+      experience: { note: '三源检索完成。', candidates: [{ id: 'L-001', rule: '共享纯函数' }] },
+    }),
+    'utf8',
+  );
+  const receiptPath = join(dir, 'receipt.md');
+  writeFileSync(
+    receiptPath,
+    [
+      '---',
+      'title: probe',
+      'doc_type: record',
+      'status: READY_FOR_REVIEW',
+      'owner: builder-probe',
+      'last_verified: 2026-12-06',
+      'verified_against: 0123456',
+      '---',
+      '',
+      '## 变更文件',
+      '',
+      '- `src/app.ts`',
+      '',
+      '## 逐条判据结论',
+      '',
+      '- C1: 通过',
+      '',
+      '## 验证证据',
+      '',
+      '先红：exit 1。后绿：exit 0。',
+      '',
+      '## 未验证',
+      '',
+      '无。',
+      '',
+      '## 本次发现',
+      '',
+      '- 触发信号：跨入口经验判据出现分歧',
+      '- 一句话结论：用共享纯函数判定闭环',
+      '- 证据：定向用例先红后绿',
+      '- 适用范围：经验检索与回执检查',
+      '- 失效条件：两入口不再共用判据',
+      '- 复核日期：2026-12-06',
+      '',
+      '## 经验系统交付检查',
+      '',
+      '无新增',
+      '',
+    ].join('\n'),
+    'utf8',
+  );
+  const roleCard = join(ROOT, 'tests/fixtures/brief/role-card.md');
+
+  const readOnlyCommands: string[][] = [
+    ['lesson', 'suggest', '--include-kit', '--role=builder', '--limit=3', `--dir=${dir}`, '--json'],
+    ['brief', `--task=${taskPath}`, `--role-card=${roleCard}`],
+    ['dispatch', `--task=${taskPath}`, '--executor=codex', `--role-card=${roleCard}`],
+    ['check-return', `--task=${taskPath}`, `--receipt=${receiptPath}`],
+    ['lesson', 'promote', '--id=L-001', `--dir=${dir}`],
+  ];
+  for (const args of readOnlyCommands) {
+    const result = run(args, ROOT, env);
+    assert.equal(result.status, 0, `${args.join(' ')}: ${result.stdout}${result.stderr}`);
+  }
+  assert.equal(snapshot(), before, 'no automatic capture or promotion may touch the three libraries');
+
+  // Only a manual `lesson add` writes: default -> operator (OP-002), --to=project -> project (L-002).
+  const addedOperator = lesson(['add', `--from=${receiptPath}`, `--dir=${dir}`], ROOT, env);
+  assert.equal(addedOperator.status, 0, addedOperator.stderr);
+  assert.match(addedOperator.stdout, /Recorded OP-002:/);
+  assert.ok(readText(operatorLedger).includes('## OP-002'), 'real six-field content is captured');
+  assert.equal(readText(projectLedger), projectBefore);
+  assert.equal(readText(kitReadme), kitBefore);
+
+  const addedProject = lesson(['add', `--from=${receiptPath}`, '--to=project', `--dir=${dir}`], ROOT, env);
+  assert.equal(addedProject.status, 0, addedProject.stderr);
+  assert.match(addedProject.stdout, /Recorded L-002:/);
+  assert.ok(readText(projectLedger).includes('## L-002'));
+  assert.equal(readText(kitReadme), kitBefore);
+
+  // Promotion is a proposal only: PROPOSED, and neither ledger nor kit changes.
+  const afterAdds = snapshot();
+  const promoted = lesson(['promote', '--id=L-002', `--dir=${dir}`], ROOT, env);
+  assert.equal(promoted.status, 0, promoted.stderr);
+  assert.match(promoted.stdout, /- Status: PROPOSED/);
+  assert.equal(snapshot(), afterAdds, 'promote must not change any library or ledger status');
+});
+
 test('help text lists the three lesson subcommands', () => {
   const result = run(['help']);
   assert.equal(result.status, 0);

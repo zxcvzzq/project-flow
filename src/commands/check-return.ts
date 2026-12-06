@@ -24,7 +24,9 @@ import type {
 import { NOT_IMPLEMENTED_NOTE, formatFindingLine, formatSummaryLine, makeFinding, summarize } from '../core/findings.ts';
 import type { Finding, FindingsSummary } from '../core/findings.ts';
 import {
+  hasExperienceClosure,
   hasExperienceRecord,
+  hasStartedDiscoveryRecord,
   isNoDiscoveryContent,
   missingDiscoveryFields,
 } from '../core/experience.ts';
@@ -377,7 +379,8 @@ function readActualChangedPaths(repo: string, base: string, receiptPath: string)
 
 /**
  * Whether the task package records an experience search: the criterion lives in `src/core/experience.ts`.
- * This layer only passes the raw `experience` value to the shared pure function and warns; findings are untouched.
+ * This layer passes the shared parser's `task.experience` to the same pure function `brief` uses and warns;
+ * findings are untouched. A malformed `experience` never reaches here: the shared parser exits 2 first.
  */
 const EXPERIENCE_RECORD_WARNING =
   'Warning: task package has no experience record (candidates/rejected/added/note are all empty or missing) (no project-library or kit experience search); before assigning, search with lesson suggest and the kit 06-通用经验, then record the conclusion in the task package.';
@@ -395,6 +398,16 @@ const MISSING_DOC_IMPACT_WARNING =
  */
 const DISCOVERY_FORMAT_WARNING =
   'Warning: ## 本次发现 is not the six-field experience format (trigger signal/one-line conclusion/evidence/scope/expiry condition/review date); lesson add will fail. Rewrite it as one "- field: value" line per field; write "无新增" when there is nothing new.';
+
+/**
+ * PF-EXP-01 / EXP-01: a non-blocking stderr warning for a `## 本次发现` that does not close the
+ * experience loop. Closure is either one complete no-new declaration (`无新增…`) or a same-line
+ * disposition record carrying an action and a full source ID (OP-/L-/KIT-/GEN-/LESSON-GEN-…).
+ * Historical receipts (bare `无`, free text, dispositions without a source) still exit 0; CR-09/CR-11
+ * and every exit code are unchanged. Only this section is inspected, never the rest of the receipt.
+ */
+const EXP01_CLOSURE_WARNING =
+  'Warning: EXP-01: ## 本次发现 does not close the experience loop; write one complete "无新增…" declaration or a same-line disposition with an action (采纳/未采纳) and a full source ID (OP-/L-/KIT-/GEN-/LESSON-GEN-…), e.g. "- 采纳 L-001：用同一夹具核对两个入口。". Hint only: findings/summary and the exit code are unchanged; a reviewer still needs to trace each injected candidate to its disposition.';
 
 /**
  * Warn when the receipt lacks `## 自决记录` or `## 需要人工复核`, or that section is empty.
@@ -677,12 +690,10 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
   const taskBytes = readFileSync(resolve(options.taskPath));
   let task: TaskPackageCommon;
   let warnings: string[];
-  let raw: Record<string, unknown>;
   try {
     const parsed = parseTaskPackageJson(taskText);
     task = parsed.task;
     warnings = parsed.warnings;
-    raw = parsed.raw;
   } catch (error) {
     if (error instanceof TaskPackageError) {
       throw new CheckReturnInputError(
@@ -744,19 +755,25 @@ export function checkReturn(options: CheckReturnOptions): CheckReturnResult {
 
   // Both experience warnings are stderr-only and never change findings/summary or the exit code;
   // they come after the migration/limited-scope warnings to keep the order input/scope first, experience format second.
-  if (!hasExperienceRecord(raw.experience)) warnings.push(EXPERIENCE_RECORD_WARNING);
+  if (!hasExperienceRecord(task.experience)) warnings.push(EXPERIENCE_RECORD_WARNING);
 
   // Without doc_impact, DOC-01 has no list to check; like the experience warning this stays a warning.
   if (!hasDocImpactDeclaration(task.docImpact)) warnings.push(MISSING_DOC_IMPACT_WARNING);
 
-  // The six-field warning matches the format `lesson add` ingests: not a finding and never changes the exit code.
+  // EXP-01 reads only ## 本次发现: a section that is not closed gets a named, non-blocking warning.
+  // The six-field format warning only fires once a six-field record was actually started; a
+  // disposition-only section has no new experience to capture and must not be told to add six fields.
   const discovery = findReceiptSection(receipt, '本次发现');
-  if (
-    discovery !== undefined &&
-    !isNoDiscoveryContent(discovery.content) &&
-    missingDiscoveryFields(discovery.content).length > 0
-  ) {
-    warnings.push(DISCOVERY_FORMAT_WARNING);
+  if (discovery !== undefined) {
+    const content = discovery.content;
+    if (!hasExperienceClosure(content)) warnings.push(EXP01_CLOSURE_WARNING);
+    if (
+      !isNoDiscoveryContent(content) &&
+      hasStartedDiscoveryRecord(content) &&
+      missingDiscoveryFields(content).length > 0
+    ) {
+      warnings.push(DISCOVERY_FORMAT_WARNING);
+    }
   }
 
   // Missing or empty receipt sections (自决记录 / 需要人工复核) only warn; legacy receipts keep working.

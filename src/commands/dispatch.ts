@@ -13,7 +13,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BriefInputError, generateBrief } from './brief.ts';
-import { BriefPackageError, MAX_EXPERIENCE_CANDIDATES, parseBriefTaskPackage, renderBrief } from '../core/brief.ts';
+import { BriefPackageError, parseBriefTaskPackage, renderBrief } from '../core/brief.ts';
 import type { BriefRoleCard, BriefTaskPackage } from '../core/brief.ts';
 import { loadFlowConfig } from '../core/config.ts';
 import { ContractSealError, verifyContractSeal } from '../core/contract-seal.ts';
@@ -450,8 +450,6 @@ function renderSealedBrief(task: BriefTaskPackage, options: DispatchOptions, tas
     warnings.push(`Warning: no role card (${error instanceof Error ? error.message : String(error)}); the task book was generated without one.`);
   }
 
-  const count = task.experience?.candidates?.length ?? 0;
-  if (count > MAX_EXPERIENCE_CANDIDATES) warnings.push(`Warning: ${count} experience candidates; truncated to top-${MAX_EXPERIENCE_CANDIDATES}.`);
   if (!hasExperienceRecord(task.experience)) warnings.push('Warning: task package has no experience record.');
   if (task.docImpact === undefined) warnings.push('Warning: task package has no doc_impact.');
   return { markdown: renderBrief(task, card), warnings };

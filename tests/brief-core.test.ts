@@ -109,21 +109,18 @@ test('B0 render: identical input renders identically, with no timestamp', () => 
   assert.ok(first.endsWith('\n'));
 });
 
-test('B0 experience: inject at most the first 3 candidates', () => {
-  const output = renderBrief(parseBriefTask(fixture('four-candidates.json')));
+test('B0 experience: a fourth candidate is an input error, not a truncation (PF-EXP-01 C1)', () => {
+  const four = Array.from({ length: 4 }, (_, index) => ({ id: `L-00${index + 1}`, rule: `规则${index + 1}` }));
+  expectParseError(taskWithExperience({ candidates: four }), /experience\.candidates.*at most 3/);
 
-  assert.match(output, /规则一/);
-  assert.match(output, /规则二/);
-  assert.match(output, /规则三/);
-  assert.doesNotMatch(output, /规则四/);
+  // Three candidates are still legal and all are rendered in input order.
+  const three = four.slice(0, 3);
+  const output = renderBrief(parseBriefTask(taskWithExperience({ candidates: three })));
+  assert.equal(output.match(/^### L-00\d$/gm)?.length, 3);
   assert.doesNotMatch(output, /L-004/);
-  assert.equal(output.match(/^### L-00\d \(hit: /gm)?.length, 3);
 });
 
-test('B0 experience: empty candidates or a missing experience block renders "No hits"', () => {
-  const empty = renderBrief(parseBriefTask(fixture('no-experience.json')));
-  assert.match(empty, /^## Experience\n\nNo hits$/m);
-
+test('B0 experience: an omitted field keeps the legacy "No hits" bytes; an explicit object does not', () => {
   const minimal: BriefTaskPackage = {
     id: 'T-1',
     role: 'auditor',
@@ -132,6 +129,13 @@ test('B0 experience: empty candidates or a missing experience block renders "No 
   };
   const omitted = renderBrief(minimal);
   assert.match(omitted, /^## Experience\n\nNo hits$/m);
+  // C1 compatibility boundary: exactly these three lines, byte for byte.
+  const section = omitted.slice(omitted.indexOf('## Experience'), omitted.indexOf('## Document impact')).trimEnd();
+  assert.equal(section, '## Experience\n\nNo hits');
+
+  const explicitEmpty = renderBrief(parseBriefTask(fixture('no-experience.json')));
+  assert.match(explicitEmpty, /^未记录经验检索$/m);
+  assert.doesNotMatch(explicitEmpty, /^No hits$/m);
 });
 
 test('B0 experience: list rejected and added entries when present', () => {
@@ -183,33 +187,61 @@ test('B0 experience: note becomes the search record, rendered before candidates'
   assert.match(output, /- Rule: 守卫\/门禁自身要能证明会红/);
 });
 
-test('B0 experience: note without candidates shows the search record and "No candidates injected.", not "No hits"', () => {
-  const output = renderBrief(
-    parseBriefTask(taskWithExperience({ note: '项目库无命中；通用库无命中。', candidates: [] })),
+test('B0 experience: note + zero-hit record renders "检索无命中"; hits recorded but not injected render "有命中但未注入"', () => {
+  const zeroHits = renderBrief(
+    parseBriefTask(taskWithExperience({ note: '三源均无命中。', candidates: [], rejected: [], added: [] })),
   );
+  assert.match(zeroHits, /^### Search record$/m);
+  assert.match(zeroHits, /^检索无命中$/m);
+  assert.doesNotMatch(zeroHits, /有命中但未注入/);
+  assert.doesNotMatch(zeroHits, /^No hits$/m);
 
-  assert.match(output, /^### Search record$/m);
-  assert.match(output, /项目库无命中；通用库无命中。/);
-  assert.match(output, /No candidates injected\./);
-  assert.doesNotMatch(output, /^No hits$/m);
+  const hitsRejected = renderBrief(
+    parseBriefTask(
+      taskWithExperience({
+        note: '项目库命中但全部排除。',
+        candidates: [],
+        rejected: [{ id: 'L-007', reason: '误命中' }],
+      }),
+    ),
+  );
+  assert.match(hitsRejected, /^有命中但未注入（未注入候选）$/m);
+  assert.match(hitsRejected, /### Rejected[\s\S]*L-007: 误命中/);
+  assert.doesNotMatch(hitsRejected, /^检索无命中$/m);
+  // The two states are distinguishable from the same "empty candidates" input.
+  assert.notEqual(zeroHits, hitsRejected);
 });
 
-test('B0 experience: an empty or whitespace-only note counts as absent and still renders "No hits"', () => {
+test('B0 experience: a blank note renders "未记录经验检索" and the full three-source command for the actual role', () => {
   for (const note of ['', '   ', '\n']) {
-    const output = renderBrief(
-      parseBriefTask(taskWithExperience({ note, candidates: [] })),
-    );
-    assert.match(output, /^## Experience\n\nNo hits$/m, `note=${JSON.stringify(note)}`);
+    const output = renderBrief(parseBriefTask(taskWithExperience({ note, candidates: [] })));
+    assert.match(output, /^未记录经验检索$/m, `note=${JSON.stringify(note)}`);
+    assert.match(output, /flow lesson suggest --include-kit --role=builder --limit=3 --json/);
     assert.doesNotMatch(output, /Search record/);
+    assert.doesNotMatch(output, /^No hits$/m);
+    // The note/status block is first, before any listed entries.
+    assert.ok(output.indexOf('未记录经验检索') < output.indexOf('## Document impact'));
   }
 
-  const minimal: BriefTaskPackage = {
+  const auditor: BriefTaskPackage = {
     id: 'T-1',
     role: 'auditor',
     objective: 'no experience',
     criteria: [{ id: 'A1' }],
+    experience: { candidates: [] },
   };
-  assert.match(renderBrief(minimal), /^## Experience\n\nNo hits$/m);
+  assert.match(
+    renderBrief(auditor),
+    /flow lesson suggest --include-kit --role=auditor --limit=3 --json/,
+  );
+});
+
+test('B0 experience: explicit experience renders deterministically', () => {
+  const text = taskWithExperience({
+    note: '项目库命中 L-001。',
+    candidates: [{ id: 'L-001', rule: '共享纯函数' }],
+  });
+  assert.equal(renderBrief(parseBriefTask(text)), renderBrief(parseBriefTask(text)));
 });
 
 test('B0 experience: a wrongly typed note names the field', () => {

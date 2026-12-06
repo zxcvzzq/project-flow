@@ -12,7 +12,7 @@ import { TaskPackageError, parseTaskPackageCommon } from '../src/core/task-packa
 import { checkAll } from '../src/core/rules.ts';
 import type { FileFact } from '../src/core/rules.ts';
 import type { TaskPackageCommon } from '../src/core/task-package.ts';
-import { checkReturn } from '../src/commands/check-return.ts';
+import { CheckReturnInputError, checkReturn } from '../src/commands/check-return.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -408,7 +408,6 @@ test('EXPERIENCE command layer: any of the four equivalent fields suppresses the
     { name: 'candidates empty array', experience: { candidates: [] }, warn: true },
     { name: 'rejected/added empty arrays', experience: { rejected: [], added: [] }, warn: true },
     { name: 'note blank', experience: { note: '  \n' }, warn: true },
-    { name: 'experience wrong type', experience: ['x'], warn: true },
   ];
 
   for (const item of cases) {
@@ -416,6 +415,19 @@ test('EXPERIENCE command layer: any of the four equivalent fields suppresses the
     const warned = result.warnings.some((warning) => warning.includes(EXPERIENCE_WARNING));
     assert.equal(warned, item.warn, item.name);
     assert.deepEqual(result.data.summary, { errors: 0, warnings: 0 }, item.name);
+  }
+});
+
+test('PF-EXP-01 C1: a non-object experience exits 2 in the command layer, not a warning', () => {
+  // The frozen C1 moves shape validation into the shared parser: a wrong type is an input error
+  // (exit 2) instead of a legacy "missing search record" warning.
+  for (const experience of [null, [], ['x'], 'x']) {
+    assert.throws(
+      () => runCommand(experience),
+      (error: unknown) =>
+        error instanceof CheckReturnInputError && /experience must be an object/.test(error.message),
+      JSON.stringify(experience),
+    );
   }
 });
 

@@ -8,11 +8,16 @@
 
 import { TaskPackageError, parseTaskPackageJson } from './task-package.ts';
 import type { CheckContract } from './check-contract.ts';
-import type { TaskPackageDocImpact, TaskPackageParseResult } from './task-package.ts';
-import type { TaskPackageEstimate, TaskPackageDelivery } from './task-package.ts';
+import type {
+  TaskPackageDocImpact,
+  TaskPackageExperience,
+  TaskPackageParseResult,
+  TaskPackageEstimate,
+  TaskPackageDelivery,
+} from './task-package.ts';
 
-/** Experience budget: inject at most the first 3 candidates. */
-export const MAX_EXPERIENCE_CANDIDATES = 3;
+/** Re-exported for callers that used to read the budget from `brief`; the shared parser enforces it. */
+export { MAX_EXPERIENCE_CANDIDATES } from './task-package.ts';
 
 /** Roles allowed in task package v0.1 (DESIGN §6.2). */
 export const ROLE_VALUES = ['auditor', 'builder', 'reviewer', 'ops'] as const;
@@ -51,32 +56,6 @@ export interface BriefReview {
   level?: string;
 }
 
-export interface BriefExperienceCandidate {
-  id?: string;
-  hit?: string;
-  rule?: string;
-  why?: string;
-  evidence?: string;
-}
-
-export interface BriefExperienceRejection {
-  id?: string;
-  reason?: string;
-}
-
-export interface BriefExperienceAddition {
-  id?: string;
-  reason?: string;
-}
-
-export interface BriefExperience {
-  /** Project/kit library search conclusion; when set the task book shows the search record before candidates. */
-  note?: string;
-  candidates?: BriefExperienceCandidate[];
-  rejected?: BriefExperienceRejection[];
-  added?: BriefExperienceAddition[];
-}
-
 export interface BriefTaskPackage {
   id: string;
   title?: string;
@@ -91,7 +70,8 @@ export interface BriefTaskPackage {
   redLines?: string[];
   outputSchema?: BriefOutputSchema;
   review?: BriefReview;
-  experience?: BriefExperience;
+  /** Shared parser output; `brief` never parses or re-validates `experience` itself. */
+  experience?: TaskPackageExperience;
   /** Task package `doc_impact`: produced by the shared parser, rendering never re-validates. */
   docImpact?: TaskPackageDocImpact;
   planVersion?: number;
@@ -230,70 +210,6 @@ function parseOutputSchema(value: unknown): BriefOutputSchema {
   return schema;
 }
 
-function parseCandidate(value: unknown, field: string): BriefExperienceCandidate {
-  const record = requireObject(value, field);
-  const candidate: BriefExperienceCandidate = {};
-  for (const key of ['id', 'hit', 'rule', 'why', 'evidence'] as const) {
-    const text = optionalStringField(record, key, `${field}.${key}`);
-    if (text !== undefined) candidate[key] = text;
-  }
-  return candidate;
-}
-
-function parseRejection(value: unknown, field: string): BriefExperienceRejection {
-  const record = requireObject(value, field);
-  const rejection: BriefExperienceRejection = {};
-  for (const key of ['id', 'reason'] as const) {
-    const text = optionalStringField(record, key, `${field}.${key}`);
-    if (text !== undefined) rejection[key] = text;
-  }
-  return rejection;
-}
-
-function parseAddition(value: unknown, field: string): BriefExperienceAddition {
-  const record = requireObject(value, field);
-  const addition: BriefExperienceAddition = {};
-  for (const key of ['id', 'reason'] as const) {
-    const text = optionalStringField(record, key, `${field}.${key}`);
-    if (text !== undefined) addition[key] = text;
-  }
-  return addition;
-}
-
-function parseExperience(value: unknown): BriefExperience {
-  const record = requireObject(value, 'experience');
-  const experience: BriefExperience = {};
-
-  const note = optionalStringField(record, 'note', 'experience.note');
-  if (note !== undefined) experience.note = note;
-
-  if (has(record, 'candidates')) {
-    if (!Array.isArray(record.candidates)) {
-      throw new BriefPackageError('Task package field experience.candidates must be an array.');
-    }
-    experience.candidates = record.candidates.map((item, index) =>
-      parseCandidate(item, `experience.candidates[${index}]`),
-    );
-  }
-  if (has(record, 'rejected')) {
-    if (!Array.isArray(record.rejected)) {
-      throw new BriefPackageError('Task package field experience.rejected must be an array.');
-    }
-    experience.rejected = record.rejected.map((item, index) =>
-      parseRejection(item, `experience.rejected[${index}]`),
-    );
-  }
-  if (has(record, 'added')) {
-    if (!Array.isArray(record.added)) {
-      throw new BriefPackageError('Task package field experience.added must be an array.');
-    }
-    experience.added = record.added.map((item, index) =>
-      parseAddition(item, `experience.added[${index}]`),
-    );
-  }
-  return experience;
-}
-
 /**
  * Parse task package v0.1.
  *
@@ -368,7 +284,8 @@ export function parseBriefTaskPackage(text: string): BriefParseResult {
   if (common.reviewLevel !== undefined) review.level = common.reviewLevel;
   if (Object.keys(review).length > 0 || has(raw, 'review')) task.review = review;
 
-  if (has(raw, 'experience')) task.experience = parseExperience(raw.experience);
+  // `experience` is parsed by the shared task-package parser; both brief and dispatch render the same object.
+  if (common.experience !== undefined) task.experience = common.experience;
 
   if (common.docImpact !== undefined) task.docImpact = common.docImpact;
 
@@ -552,27 +469,42 @@ function renderSelfCheck(): string {
   ].join('\n');
 }
 
-function renderExperience(task: BriefTaskPackage): string {
-  const note = definedText(task.experience?.note);
-  const candidates = task.experience?.candidates ?? [];
-  const rejected = task.experience?.rejected ?? [];
-  const added = task.experience?.added ?? [];
-  const lines = ['## Experience', ''];
+/** Copyable three-source lookup command; `role` is the task package's actual role, never a hard-coded value. */
+function threeSourceCommand(role: BriefRole): string {
+  return `flow lesson suggest --include-kit --role=${role} --limit=3 --json`;
+}
 
-  // Search record first: which libraries were searched and the conclusion, then candidates/rejected.
-  if (note !== undefined) {
-    lines.push('### Search record', '', note);
+/**
+ * `## Experience` is rendered once, here, for both `brief` and `dispatch` (C2: byte-identical).
+ *
+ * - Omitting `experience` entirely keeps the legacy `No hits` bytes (C1 compatibility boundary).
+ * - An explicit object always starts with the recorded note (`### Search record`) or, when the note
+ *   is missing/blank, with `未记录经验检索` and the full three-source command for the actual role.
+ * - With a note but no candidates, `rejected`/`added` decide between `有命中但未注入` (hits were
+ *   found and recorded but not injected) and `检索无命中` (a clean three-source zero-hit record).
+ *   Free text is never parsed (see docs/DESIGN.md §8.2).
+ */
+function renderExperience(task: BriefTaskPackage): string {
+  const experience = task.experience;
+  if (experience === undefined) {
+    return ['## Experience', '', 'No hits'].join('\n');
   }
 
-  if (candidates.length === 0) {
-    if (note === undefined) {
-      lines.push('No hits');
-    } else {
-      lines.push('', 'No candidates injected.');
-    }
+  const note = definedText(experience.note);
+  const candidates = experience.candidates ?? [];
+  const rejected = experience.rejected ?? [];
+  const added = experience.added ?? [];
+  const lines = ['## Experience', ''];
+
+  if (note !== undefined) {
+    lines.push('### Search record', '', note);
   } else {
-    if (note !== undefined) lines.push('');
-    candidates.slice(0, MAX_EXPERIENCE_CANDIDATES).forEach((candidate, index) => {
+    lines.push('未记录经验检索', '', `派单前先完成三源检索：\`${threeSourceCommand(task.role)}\``);
+  }
+
+  if (candidates.length > 0) {
+    lines.push('');
+    candidates.forEach((candidate, index) => {
       if (index > 0) lines.push('');
       const id = definedText(candidate.id) ?? `candidate ${index + 1}`;
       const hit = definedText(candidate.hit);
@@ -582,6 +514,9 @@ function renderExperience(task: BriefTaskPackage): string {
       lines.push(`- Why: ${inline(candidate.why)}`);
       lines.push(`- Evidence: ${inline(candidate.evidence)}`);
     });
+  } else if (note !== undefined) {
+    const hitsButNotInjected = rejected.length > 0 || added.length > 0;
+    lines.push('', hitsButNotInjected ? '有命中但未注入（未注入候选）' : '检索无命中');
   }
 
   if (rejected.length > 0) {

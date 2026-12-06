@@ -236,3 +236,71 @@ test('dispatch_contract rejects malformed fields and names each field', () => {
     }
   }
 });
+
+// --- PF-EXP-01 C1: `experience` is parsed once, here, and shared by brief / dispatch / check-return ---
+
+function experienceTask(experience: unknown): string {
+  const task: Record<string, unknown> = { id: 'T-EXP', criteria: [{ id: 'C1' }] };
+  if (experience !== undefined) task.experience = experience;
+  return JSON.stringify(task);
+}
+
+test('PF-EXP-01 C1: an omitted experience stays absent; an explicit object keeps the four existing field types', () => {
+  assert.equal(parseTaskPackage(experienceTask(undefined)).experience, undefined);
+  assert.deepEqual(parseTaskPackage(experienceTask({})).experience, {});
+  assert.deepEqual(
+    parseTaskPackage(
+      experienceTask({
+        note: '  三源检索完成。  ',
+        candidates: [
+          { id: 'L-001', hit: 'role=builder', rule: '共享纯函数', why: '跨入口一致', evidence: 'DESIGN' },
+          { id: 'L-002' },
+        ],
+        rejected: [{ id: 'L-007', reason: '误命中' }],
+        added: [{ id: 'L-020', reason: '机器未覆盖' }],
+      }),
+    ).experience,
+    {
+      note: '三源检索完成。',
+      candidates: [
+        { id: 'L-001', hit: 'role=builder', rule: '共享纯函数', why: '跨入口一致', evidence: 'DESIGN' },
+        { id: 'L-002' },
+      ],
+      rejected: [{ id: 'L-007', reason: '误命中' }],
+      added: [{ id: 'L-020', reason: '机器未覆盖' }],
+    },
+  );
+  // Zero and three candidates are legal; empty arrays are legal.
+  assert.deepEqual(parseTaskPackage(experienceTask({ candidates: [], rejected: [], added: [] })).experience, {
+    candidates: [],
+    rejected: [],
+    added: [],
+  });
+  assert.equal(
+    parseTaskPackage(experienceTask({ candidates: [{ id: 'L-1' }, { id: 'L-2' }, { id: 'L-3' }] })).experience
+      ?.candidates?.length,
+    3,
+  );
+});
+
+test('PF-EXP-01 C1: invalid experience shapes exit 2 via the shared parser, naming the field', () => {
+  const cases: Array<[unknown, RegExp]> = [
+    [null, /experience must be an object/],
+    [[], /experience must be an object/],
+    ['x', /experience must be an object/],
+    [{ note: 1 }, /experience\.note must be a string/],
+    [{ note: ['x'] }, /experience\.note must be a string/],
+    [{ candidates: 'x' }, /experience\.candidates must be an array/],
+    [{ candidates: [1] }, /experience\.candidates\[0\] must be an object/],
+    [{ candidates: [{ id: 7 }] }, /experience\.candidates\[0\]\.id must be a string/],
+    [{ candidates: [{}, {}, {}, {}] }, /experience\.candidates.*at most 3/],
+    [{ rejected: 5 }, /experience\.rejected must be an array/],
+    [{ rejected: ['x'] }, /experience\.rejected\[0\] must be an object/],
+    [{ rejected: [{ reason: 1 }] }, /experience\.rejected\[0\]\.reason must be a string/],
+    [{ added: 'x' }, /experience\.added must be an array/],
+    [{ added: [{ id: false }] }, /experience\.added\[0\]\.id must be a string/],
+  ];
+  for (const [experience, pattern] of cases) {
+    expectError(experienceTask(experience), pattern);
+  }
+});

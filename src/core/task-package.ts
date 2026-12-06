@@ -13,6 +13,9 @@ import { isSupportedPathDeclaration, normalizePath } from './glob.ts';
 import { CheckContractValidationError, parseCheckContract } from './check-contract.ts';
 import type { CheckContract } from './check-contract.ts';
 
+/** Experience budget: a task package may inject at most this many candidates (a 4th is an input error). */
+export const MAX_EXPERIENCE_CANDIDATES = 3;
+
 export interface TaskPackageCriterion {
   id: string;
   statement?: string;
@@ -60,6 +63,32 @@ export interface TaskPackageDispatchContract {
   probeIds: string[];
 }
 
+/** One injected experience candidate; all five fields are optional trimmed strings. */
+export interface TaskPackageExperienceCandidate {
+  id?: string;
+  hit?: string;
+  rule?: string;
+  why?: string;
+  evidence?: string;
+}
+
+/** A rejected or added experience entry; both fields are optional trimmed strings. */
+export interface TaskPackageExperienceDecision {
+  id?: string;
+  reason?: string;
+}
+
+/**
+ * Optional `experience` record written by the main session before dispatch.
+ * Absent means undeclared (legacy packages keep their exact parse/render); present must be an object.
+ */
+export interface TaskPackageExperience {
+  note?: string;
+  candidates?: TaskPackageExperienceCandidate[];
+  rejected?: TaskPackageExperienceDecision[];
+  added?: TaskPackageExperienceDecision[];
+}
+
 export interface TaskPackageCommon {
   id: string;
   title?: string;
@@ -71,6 +100,8 @@ export interface TaskPackageCommon {
   reviewLevel?: string;
   docImpact?: TaskPackageDocImpact;
   estimate?: TaskPackageEstimate;
+  /** Shared parse of the optional `experience`; `brief`, `dispatch` and `check-return` all read this one object. */
+  experience?: TaskPackageExperience;
   /** Undefined for legacy packages; a present contract is preserved even when both flags are false. */
   delivery?: TaskPackageDelivery;
   dispatchContract?: TaskPackageDispatchContract;
@@ -193,6 +224,78 @@ function parseDocImpact(value: unknown): TaskPackageDocImpact {
     throw new TaskPackageError('Task package field doc_impact needs at least one non-empty update or note.');
   }
   return docImpact;
+}
+
+const EXPERIENCE_CANDIDATE_KEYS = ['id', 'hit', 'rule', 'why', 'evidence'] as const;
+const EXPERIENCE_DECISION_KEYS = ['id', 'reason'] as const;
+
+/** One experience list element: a non-null object whose known fields are optional trimmed strings. */
+function parseExperienceItem(
+  value: unknown,
+  field: string,
+  keys: readonly string[],
+): Record<string, string> {
+  const record = requireObject(value, field);
+  const item: Record<string, string> = {};
+  for (const key of keys) {
+    if (!has(record, key)) continue;
+    const text = optionalString(record[key], `${field}.${key}`);
+    if (text !== undefined) item[key] = text;
+  }
+  return item;
+}
+
+/** An experience list: a real array of objects; empty arrays are legal. */
+function parseExperienceList(
+  value: unknown,
+  field: string,
+  keys: readonly string[],
+): Record<string, string>[] {
+  if (!Array.isArray(value)) {
+    throw new TaskPackageError(`Task package field ${field} must be an array.`);
+  }
+  return value.map((item, index) => parseExperienceItem(item, `${field}[${index}]`, keys));
+}
+
+/**
+ * Parse optional `experience`: a non-null, non-array object.
+ *
+ * `note` is an optional string; `candidates` / `rejected` / `added` are optional arrays of objects
+ * whose known fields are optional strings. A fourth candidate is an input error (no truncation).
+ * Omitting the whole field keeps legacy parsing and rendering byte-identical.
+ */
+function parseExperience(value: unknown): TaskPackageExperience {
+  const record = requireObject(value, 'experience');
+  const experience: TaskPackageExperience = {};
+
+  if (has(record, 'note')) {
+    const note = optionalString(record.note, 'experience.note');
+    if (note !== undefined) experience.note = note;
+  }
+  if (has(record, 'candidates')) {
+    const candidates = parseExperienceList(record.candidates, 'experience.candidates', EXPERIENCE_CANDIDATE_KEYS);
+    if (candidates.length > MAX_EXPERIENCE_CANDIDATES) {
+      throw new TaskPackageError(
+        `Task package field experience.candidates must contain at most ${MAX_EXPERIENCE_CANDIDATES} entries.`,
+      );
+    }
+    experience.candidates = candidates as TaskPackageExperienceCandidate[];
+  }
+  if (has(record, 'rejected')) {
+    experience.rejected = parseExperienceList(
+      record.rejected,
+      'experience.rejected',
+      EXPERIENCE_DECISION_KEYS,
+    ) as TaskPackageExperienceDecision[];
+  }
+  if (has(record, 'added')) {
+    experience.added = parseExperienceList(
+      record.added,
+      'experience.added',
+      EXPERIENCE_DECISION_KEYS,
+    ) as TaskPackageExperienceDecision[];
+  }
+  return experience;
 }
 
 function parseCriteria(value: unknown): TaskPackageCriterion[] {
@@ -466,6 +569,7 @@ export function parseTaskPackageJson(text: string): TaskPackageParseResult {
   );
   if (reviewLevel !== undefined) task.reviewLevel = reviewLevel;
 
+  if (has(raw, 'experience')) task.experience = parseExperience(raw.experience);
   if (has(raw, 'doc_impact')) task.docImpact = parseDocImpact(raw.doc_impact);
   if (has(raw, 'dispatch_contract')) task.dispatchContract = parseDispatchContract(raw.dispatch_contract);
   if (has(raw, 'check_contract')) {

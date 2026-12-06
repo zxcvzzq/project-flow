@@ -10,12 +10,7 @@ import type { Stats } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { ConfigError, loadFlowConfig } from '../core/config.ts';
 import { hasExperienceRecord } from '../core/experience.ts';
-import {
-  BriefPackageError,
-  MAX_EXPERIENCE_CANDIDATES,
-  parseBriefTaskPackage,
-  renderBrief,
-} from '../core/brief.ts';
+import { BriefPackageError, parseBriefTaskPackage, renderBrief } from '../core/brief.ts';
 import { hasDocImpactDeclaration } from '../core/task-package.ts';
 import type { BriefRole, BriefRoleCard, BriefTaskPackage } from '../core/brief.ts';
 
@@ -270,13 +265,6 @@ export function generateBrief(options: BriefOptions): BriefResult {
     roleCard = readRoleCard(options.cwd, options.roleCardPath);
   } else {
     roleCard = findDefaultRoleCard(options.cwd, task.role, warnings);
-  }
-
-  const candidateCount = task.experience?.candidates?.length ?? 0;
-  if (candidateCount > MAX_EXPERIENCE_CANDIDATES) {
-    warnings.push(
-      `Warning: ${candidateCount} experience candidates; truncated to top-${MAX_EXPERIENCE_CANDIDATES}.`,
-    );
   }
 
   if (!hasExperienceRecord(task.experience)) {

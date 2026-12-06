@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -114,31 +114,48 @@ test('B2 same input, same output: two runs produce identical stdout/stderr', () 
   assert.doesNotMatch(first.stdout, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/);
 });
 
-test('B3 experience top-3: 4 candidates render the first 3 and a truncation warning', () => {
+test('B3 experience: a fourth candidate exits 2 naming the field, with no truncation and no stack trace (PF-EXP-01 C1)', () => {
   const project = makeProject();
   const result = run(['brief', `--task=${FOUR_CANDIDATES}`], project);
 
-  assert.equal(result.status, 0);
-  assert.match(result.stdout, /规则一/);
-  assert.match(result.stdout, /规则二/);
-  assert.match(result.stdout, /规则三/);
-  assert.doesNotMatch(result.stdout, /规则四/);
-  assert.doesNotMatch(result.stdout, /L-004/);
-  assert.match(result.stderr, /truncated to top-3/);
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /experience\.candidates/);
+  assert.match(result.stderr, /at most 3/);
+  assert.doesNotMatch(result.stderr, /truncated/);
+  assert.equal(countStackLines(result.stderr), 0);
 });
 
-test('B4 no experience: exit 0 and stdout says "No hits"', () => {
+test('B4 no experience: an explicit empty object records "未记录经验检索" and the role-based command', () => {
   const project = makeProject();
   const result = run(['brief', `--task=${NO_EXPERIENCE}`], project);
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /^No hits$/m);
+  assert.match(result.stdout, /^未记录经验检索$/m);
+  // no-experience.json declares role=auditor; the command must use the package's actual role.
+  assert.match(result.stdout, /flow lesson suggest --include-kit --role=auditor --limit=3 --json/);
+  assert.doesNotMatch(result.stdout, /^No hits$/m);
 });
 
-test('B4b experience.note: the search conclusion lands in the task book; with no candidates do not write "No hits"', () => {
+test('B4a omitted experience: the task book keeps the legacy "## Experience\\n\\nNo hits" bytes (PF-EXP-01 C1)', () => {
+  const project = makeProject();
+  const task = JSON.parse(readFileSync(NO_EXPERIENCE, 'utf8')) as Record<string, unknown>;
+  delete task.experience;
+  const taskPath = join(project, 'omitted-experience.json');
+  writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+
+  const result = run(['brief', `--task=${taskPath}`], project);
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /^## Experience\n\nNo hits$/m);
+  assert.doesNotMatch(result.stdout, /未记录经验检索/);
+  // Determinism on the compatibility boundary too.
+  assert.equal(run(['brief', `--task=${taskPath}`], project).stdout, result.stdout);
+});
+
+test('B4b experience.note: a zero-hit record renders "检索无命中" after the note, not "No hits"', () => {
   const project = makeProject();
   const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
-  task.experience = { note: '项目库 lesson suggest 无命中；通用库 06-通用经验 命中 LESSON-GEN-013。' };
+  task.experience = { note: '项目库 lesson suggest 无命中；通用库 06-通用经验 无命中。', candidates: [] };
   const taskPath = join(project, 'note-task.json');
   writeFileSync(taskPath, JSON.stringify(task), 'utf8');
 
@@ -146,8 +163,8 @@ test('B4b experience.note: the search conclusion lands in the task book; with no
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /^### Search record$/m);
-  assert.match(result.stdout, /项目库 lesson suggest 无命中；通用库 06-通用经验 命中 LESSON-GEN-013。/);
-  assert.match(result.stdout, /No candidates injected\./);
+  assert.match(result.stdout, /项目库 lesson suggest 无命中；通用库 06-通用经验 无命中。/);
+  assert.match(result.stdout, /^检索无命中$/m);
   assert.doesNotMatch(result.stdout, /^No hits$/m);
   // Same input, same output: two runs agree on stdout.
   const again = run(['brief', `--task=${taskPath}`], project);
@@ -182,13 +199,13 @@ test('B4c experience.note with candidates: the search record comes first, then t
   );
 });
 
-test('B4d no experience / empty arrays / blank note: exit 0, one warning on stderr, task book still rendered', () => {
+test('B4d omitted / empty arrays / blank note: exit 0, two warnings, task book still rendered', () => {
   const project = makeProject();
   const base = JSON.parse(readFileSync(NO_EXPERIENCE, 'utf8')) as Record<string, unknown>;
-  const cases: Array<{ name: string; experience?: unknown }> = [
-    { name: 'missing' },
-    { name: 'empty-arrays', experience: { candidates: [], rejected: [], added: [] } },
-    { name: 'blank-note', experience: { note: '   ' } },
+  const cases: Array<{ name: string; experience?: unknown; legacyNoHits: boolean }> = [
+    { name: 'missing', legacyNoHits: true },
+    { name: 'empty-arrays', experience: { candidates: [], rejected: [], added: [] }, legacyNoHits: false },
+    { name: 'blank-note', experience: { note: '   ' }, legacyNoHits: false },
   ];
 
   for (const item of cases) {
@@ -202,7 +219,15 @@ test('B4d no experience / empty arrays / blank note: exit 0, one warning on stde
 
     assert.equal(result.status, 0, item.name);
     assert.match(result.stdout, /^# Task book · P0C-02-NOEXP 无经验候选$/m, item.name);
-    assert.match(result.stdout, /^No hits$/m, item.name);
+    if (item.legacyNoHits) {
+      // Only a wholly omitted experience keeps the legacy bytes; an explicit object enters the new branch.
+      assert.match(result.stdout, /^No hits$/m, item.name);
+      assert.doesNotMatch(result.stdout, /未记录经验检索/, item.name);
+    } else {
+      assert.match(result.stdout, /^未记录经验检索$/m, item.name);
+      assert.match(result.stdout, /flow lesson suggest --include-kit --role=auditor --limit=3 --json/, item.name);
+      assert.doesNotMatch(result.stdout, /^No hits$/m, item.name);
+    }
     // The role card itself carries its output schema; only spot-check that the fixed task-book sections still render.
     assert.match(result.stdout, /^## Acceptance criteria$/m, item.name);
     assert.match(result.stdout, /^## Delivery$/m, item.name);
@@ -344,6 +369,78 @@ verified_against: HEAD
   for (const stderr of [briefResult.stderr, checkResult.stderr]) {
     assert.match(stderr, /candidates\/rejected\/added\/note/);
     assert.match(stderr, /06-通用经验/);
+  }
+});
+
+/** Extract the real level-2 `## Experience` section (a backticked mention in a playbook is not a heading). */
+function experienceSection(text: string): string {
+  const match = /^## Experience[ \t]*$/m.exec(text);
+  assert.ok(match, 'output must contain the level-2 Experience heading');
+  const start = match.index;
+  const rest = text.slice(start + match[0].length);
+  const next = /^## /m.exec(rest);
+  return text.slice(start, next === null ? text.length : start + match[0].length + next.index);
+}
+
+test('PF-EXP-01 C2: brief and dispatch embed a byte-identical Experience section; repeat runs agree', () => {
+  const project = makeProject();
+  const taskPath = join(project, 'explicit-experience.json');
+  const task = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
+  task.experience = {
+    note: '三源检索完成，命中 L-001。',
+    candidates: [{ id: 'L-001', rule: '共享纯函数', why: '跨入口一致', evidence: 'DESIGN' }],
+  };
+  writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+
+  const briefArgs = ['brief', `--task=${taskPath}`, `--role-card=${ROLE_CARD}`];
+  const dispatchArgs = ['dispatch', `--task=${taskPath}`, `--executor=codex`, `--role-card=${ROLE_CARD}`];
+  const brief = run(briefArgs, project);
+  const dispatch = run(dispatchArgs, project);
+  assert.equal(brief.status, 0, brief.stderr);
+  assert.equal(dispatch.status, 0, dispatch.stderr);
+
+  const a = experienceSection(brief.stdout);
+  const b = experienceSection(dispatch.stdout);
+  assert.equal(a, b);
+  assert.match(a, /^### Search record$/m);
+  assert.match(a, /^### L-001$/m);
+  assert.equal(experienceSection(run(briefArgs, project).stdout), a);
+  assert.equal(experienceSection(run(dispatchArgs, project).stdout), b);
+});
+
+test('PF-EXP-01 C1: malformed experience exits 2 in brief and dispatch; a failed dispatch writes no --out', () => {
+  const project = makeProject();
+  const base = JSON.parse(readFileSync(VALID, 'utf8')) as Record<string, unknown>;
+  const cases: Array<{ name: string; experience: unknown; field: RegExp }> = [
+    { name: 'null', experience: null, field: /experience must be an object/ },
+    { name: 'array', experience: [], field: /experience must be an object/ },
+    { name: 'candidates-not-array', experience: { candidates: 'x' }, field: /experience\.candidates must be an array/ },
+    { name: 'candidate-not-object', experience: { candidates: [1] }, field: /experience\.candidates\[0\] must be an object/ },
+    { name: 'candidate-field-not-string', experience: { candidates: [{ id: 7 }] }, field: /experience\.candidates\[0\]\.id must be a string/ },
+    { name: 'four-candidates', experience: { candidates: [1, 2, 3, 4].map((n) => ({ id: `L-00${n}` })) }, field: /experience\.candidates.*at most 3/ },
+    { name: 'rejected-not-array', experience: { rejected: 5 }, field: /experience\.rejected must be an array/ },
+    { name: 'added-element-not-object', experience: { added: ['x'] }, field: /experience\.added\[0\] must be an object/ },
+  ];
+
+  for (const item of cases) {
+    const taskPath = join(project, `bad-${item.name}.json`);
+    writeFileSync(taskPath, JSON.stringify({ ...base, experience: item.experience }), 'utf8');
+
+    const briefResult = run(['brief', `--task=${taskPath}`, `--role-card=${ROLE_CARD}`], project);
+    assert.equal(briefResult.status, 2, `${item.name}: brief ${briefResult.stderr}`);
+    assert.equal(briefResult.stdout, '', item.name);
+    assert.match(briefResult.stderr, item.field, item.name);
+    assert.equal(countStackLines(briefResult.stderr), 0, item.name);
+
+    const outPath = join(project, `should-not-exist-${item.name}.md`);
+    const dispatchResult = run(
+      ['dispatch', `--task=${taskPath}`, `--executor=codex`, `--role-card=${ROLE_CARD}`, `--out=${outPath}`, '--force'],
+      project,
+    );
+    assert.equal(dispatchResult.status, 2, `${item.name}: dispatch ${dispatchResult.stderr}`);
+    assert.match(dispatchResult.stderr, item.field, item.name);
+    assert.equal(countStackLines(dispatchResult.stderr), 0, item.name);
+    assert.equal(existsSync(outPath), false, `${item.name}: a failed dispatch must not write --out`);
   }
 });
 

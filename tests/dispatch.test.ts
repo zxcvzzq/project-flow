@@ -197,3 +197,56 @@ test('dispatch rejects a malformed dispatch_contract before writing a prompt', (
   assert.equal(result.stdout, '');
   assert.equal(existsSync(outPath), false);
 });
+
+/** Extract the real level-2 `## Experience` section from a task book or a dispatch prompt. */
+function experienceSection(text: string): string {
+  const match = /^## Experience[ \t]*$/m.exec(text);
+  assert.ok(match, 'output must contain the level-2 Experience heading');
+  const start = match.index;
+  const rest = text.slice(start + match[0].length);
+  const next = /^## /m.exec(rest);
+  return text.slice(start, next === null ? text.length : start + match[0].length + next.index);
+}
+
+test('PF-EXP-01 C2: dispatch embeds the same Experience section as brief, byte for byte, and repeats identically', () => {
+  const dir = tempDir();
+  const taskPath = writeTask(dir, {
+    ...TASK,
+    experience: {
+      note: '三源检索完成，命中 L-001。',
+      candidates: [{ id: 'L-001', rule: '共享纯函数', why: '跨入口一致', evidence: 'DESIGN' }],
+    },
+  });
+  const brief = run(['brief', `--task=${taskPath}`], dir);
+  const dispatch = run(['dispatch', `--task=${taskPath}`, '--executor=codex'], dir);
+  assert.equal(brief.status, 0, brief.stderr);
+  assert.equal(dispatch.status, 0, dispatch.stderr);
+
+  const a = experienceSection(brief.stdout);
+  assert.equal(experienceSection(dispatch.stdout), a);
+  assert.equal(experienceSection(run(['brief', `--task=${taskPath}`], dir).stdout), a);
+  assert.equal(experienceSection(run(['dispatch', `--task=${taskPath}`, '--executor=codex'], dir).stdout), a);
+  assert.match(a, /^### Search record$/m);
+  assert.match(a, /^### L-001$/m);
+});
+
+test('PF-EXP-01 C1: a malformed experience is a DispatchInputError and never writes --out', () => {
+  const cases: Array<[unknown, RegExp]> = [
+    [null, /experience must be an object/],
+    [[], /experience must be an object/],
+    [{ candidates: 'x' }, /experience\.candidates must be an array/],
+    [{ candidates: [{ id: 7 }] }, /experience\.candidates\[0\]\.id must be a string/],
+    [{ candidates: [{}, {}, {}, {}] }, /experience\.candidates.*at most 3/],
+  ];
+  for (const [experience, field] of cases) {
+    const dir = tempDir();
+    const taskPath = writeTask(dir, { ...TASK, experience });
+    const outPath = join(dir, 'prompt.md');
+    assert.throws(
+      () => buildDispatchPrompt({ taskPath, outPath, force: false, cwd: dir }),
+      (error: unknown) => error instanceof DispatchInputError && field.test(error.message),
+      JSON.stringify(experience),
+    );
+    assert.equal(existsSync(outPath), false, 'a failed dispatch must not write --out');
+  }
+});

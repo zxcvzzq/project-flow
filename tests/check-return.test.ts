@@ -509,7 +509,6 @@ test('E3 any record (candidates/rejected/added/note) suppresses the warning; emp
       overrides: { experience: { rejected: [], added: [], note: '' } },
       warn: true,
     },
-    { name: 'experience is not an object', overrides: { experience: [] }, warn: true },
   ];
 
   for (const item of cases) {
@@ -638,6 +637,138 @@ test('E5 findings section: missing fields or empty values warn; a complete six-f
     // With or without the warning, findings/summary and the exit code are unchanged.
     assert.match(result.stdout, /errors=0 warnings=0/, item.name);
     assert.doesNotMatch(result.stdout, /^\[(error|warning)\]/m, item.name);
+  }
+});
+
+// --- PF-EXP-01 C3: named EXP-01 experience-closure warning -------------------
+
+test('PF-EXP-01 C3: a complete no-new declaration or a same-line disposition closes 本次发现 (no EXP-01 warning)', () => {
+  const cases = [
+    '无新增经验',
+    '无新增经验/知识/规则',
+    '无新增。',
+    '- 采纳 L-001：用同一夹具核对两个入口。',
+    '- 未采纳 L-002：本次未改变收录格式。',
+    '- 采纳 LESSON-GEN-017：门禁自身要能证明会红。',
+    '- 采纳 OP-003 与 KIT-002、GEN-PF-EXP-01：按来源记录。',
+  ];
+  for (const discovery of cases) {
+    const result = runWithDiscovery(discovery);
+    assert.equal(result.status, 0, `${discovery}: ${result.stdout}${result.stderr}`);
+    assert.doesNotMatch(result.stderr, /EXP-01/, discovery);
+    assert.match(result.stdout, /errors=0 warnings=0/, discovery);
+    assert.doesNotMatch(result.stdout, /^\[(error|warning)\]/m, discovery);
+  }
+});
+
+test('PF-EXP-01 C3: missing closure gives a named EXP-01 warning but keeps exit 0 and unchanged findings', () => {
+  const cases = [
+    '无', // historical bare no-op
+    '本次顺手整理了两处注释。', // free text
+    '- L-001：用同一夹具核对两个入口。', // only an ID
+    '- 采纳：无来源记录。', // only an action
+    '- 采纳 L-：未记录编号。', // bare prefix
+    '- 采纳 NULL-001：脏词子串。', // ID as a dirty-word substring
+    '- 采纳 L-001脏词：脏词粘连。', // ID glued into Chinese prose
+    SIX_FIELD_DISCOVERY, // brand-new discovery with no citable old experience
+  ];
+  for (const discovery of cases) {
+    const result = runWithDiscovery(discovery);
+    assert.equal(result.status, 0, `${discovery}: ${result.stdout}${result.stderr}`);
+    assert.match(result.stderr, /EXP-01/, discovery);
+    assert.match(result.stderr, /## 本次发现/, discovery);
+    // Only asserting exit 0 would let a missed detection pass; assert the warning itself.
+    assert.match(result.stdout, /errors=0 warnings=0/, discovery);
+    assert.doesNotMatch(result.stdout, /^\[(error|warning)\]/m, discovery);
+  }
+});
+
+test('PF-EXP-01 C3: --json keeps stdout pure while the EXP-01 warning stays on stderr', () => {
+  const result = runWithDiscovery('无', ['--json']);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /EXP-01/);
+  const data = JSON.parse(result.stdout) as {
+    ok: boolean;
+    summary: { errors: number; warnings: number };
+    findings: unknown[];
+  };
+  assert.equal(data.ok, true);
+  assert.deepEqual(data.summary, { errors: 0, warnings: 0 });
+  assert.deepEqual(data.findings, []);
+});
+
+test('PF-EXP-01 C3: an ID mentioned in another section cannot close 本次发现', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-exp-isolation-'));
+  const receipt = join(dir, 'receipt.md');
+  const withId = GOOD_RECEIPT_TEXT.replace(
+    '## 经验系统交付检查\n\n',
+    '## 经验系统交付检查\n\n- 采纳 L-001：别处提及。\n',
+  );
+  const start = withId.indexOf('## 本次发现');
+  const end = withId.indexOf('## 经验系统交付检查');
+  writeFileSync(
+    receipt,
+    `${withId.slice(0, start)}## 本次发现\n\n本次顺手整理了两处注释。\n\n${withId.slice(end)}`,
+    'utf8',
+  );
+  const task = tempTask({ experience: { note: '项目库无命中；通用库无命中（夹具）' } });
+  const result = run(['check-return', `--task=${task}`, `--receipt=${receipt}`]);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /EXP-01/);
+});
+
+test('PF-EXP-01 C3: disposition-only sections get no false six-field warning; a started but incomplete record still does', () => {
+  const dispositionOnly = runWithDiscovery('- 采纳 L-001：用同一夹具核对两个入口。');
+  assert.equal(dispositionOnly.status, 0);
+  assert.doesNotMatch(dispositionOnly.stderr, /lesson add will fail/);
+  assert.doesNotMatch(dispositionOnly.stderr, /EXP-01/);
+
+  const incomplete = SIX_FIELD_DISCOVERY.split('\n')
+    .filter((line) => !line.startsWith('- 复核日期'))
+    .join('\n');
+  const started = runWithDiscovery(incomplete);
+  assert.equal(started.status, 0);
+  assert.match(started.stderr, /lesson add will fail/);
+  assert.match(started.stderr, /EXP-01/);
+});
+
+test('PF-EXP-01 C3: CR-09 / CR-11 and input errors keep their exit codes', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-exp-cr-rules-'));
+  const receipt = join(dir, 'receipt.md');
+  const task = tempTask({ experience: { note: '项目库无命中；通用库无命中（夹具）' } });
+
+  const noExperienceSection = GOOD_RECEIPT_TEXT.replace(/## 经验系统交付检查[\s\S]*$/, '');
+  writeFileSync(receipt, noExperienceSection, 'utf8');
+  const cr09 = run(['check-return', `--task=${task}`, `--receipt=${receipt}`]);
+  assert.equal(cr09.status, 1);
+  assert.match(cr09.stdout, /CR-09/);
+
+  const noDiscovery = GOOD_RECEIPT_TEXT.replace(/## 本次发现[\s\S]*?(?=## 经验系统交付检查)/, '');
+  writeFileSync(receipt, noDiscovery, 'utf8');
+  const cr11 = run(['check-return', `--task=${task}`, `--receipt=${receipt}`]);
+  assert.equal(cr11.status, 1);
+  assert.match(cr11.stdout, /CR-11/);
+});
+
+test('PF-EXP-01 C1: a malformed experience exits 2 in check-return, naming the field and printing no stack', () => {
+  const cases: Array<[unknown, RegExp]> = [
+    [null, /experience must be an object/],
+    [[], /experience must be an object/],
+    [{ candidates: 'x' }, /experience\.candidates must be an array/],
+    [{ candidates: [1] }, /experience\.candidates\[0\] must be an object/],
+    [{ candidates: [{ id: 7 }] }, /experience\.candidates\[0\]\.id must be a string/],
+    [{ candidates: [{}, {}, {}, {}] }, /experience\.candidates.*at most 3/],
+  ];
+  for (const [experience, field] of cases) {
+    const result = run([
+      'check-return',
+      `--task=${tempTask({ experience })}`,
+      `--receipt=${GOOD_RECEIPT}`,
+    ]);
+    assert.equal(result.status, 2, `${JSON.stringify(experience)}: ${result.stderr}`);
+    assert.match(result.stderr, field);
+    assert.equal(result.stdout, '');
+    assert.deepEqual(stackLines(result.stderr), []);
   }
 });
 

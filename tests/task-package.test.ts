@@ -123,11 +123,12 @@ test('F3 top-level vs nested conflicts: top level wins and stderr reports the co
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   assert.match(checked.stdout, /errors=0/);
   assert.match(checked.stderr, /conflict/i);
-  // 5 conflict warnings plus limited scope, missing experience record and missing doc_impact.
+  // 5 conflict warnings plus limited scope, missing experience record, missing doc_impact and
+  // the non-blocking EXP-01 closure warning (the fixture receipt's 本次发现 is an old bare "无").
   const warningLinesAfterCheck = warningLines(checked.stderr);
   assert.equal(warningLinesAfterCheck.filter((line) => line.includes('top-level wins')).length, 5);
   assert.equal(warningLinesAfterCheck.filter((line) => line.includes('limited scope')).length, 1);
-  assert.equal(warningLinesAfterCheck.length, 8);
+  assert.equal(warningLinesAfterCheck.length, 9);
   const experienceWarning = warningLinesAfterCheck[6] ?? '';
   assert.match(experienceWarning, /no experience record/);
   assert.match(experienceWarning, /candidates\/rejected\/added\/note/);
@@ -135,6 +136,9 @@ test('F3 top-level vs nested conflicts: top level wins and stderr reports the co
   const docImpactWarning = warningLinesAfterCheck[7] ?? '';
   assert.match(docImpactWarning, /no doc_impact/);
   assert.match(docImpactWarning, /DOC-01/);
+  const closureWarning = warningLinesAfterCheck[8] ?? '';
+  assert.match(closureWarning, /EXP-01/);
+  assert.match(closureWarning, /本次发现/);
   assert.match(checked.stderr, /limited scope/);
 });
 
