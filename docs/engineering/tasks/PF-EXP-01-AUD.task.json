@@ -1,0 +1,114 @@
+{
+  "id": "PF-EXP-01-AUD",
+  "title": "独立审计 PF-EXP-01 经验闭环可见性与收口",
+  "plan_version": 1,
+  "role": "auditor",
+  "read_only": true,
+  "owner": "independent-auditor",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "preparation_status": "prepared",
+  "depends_on_steps": ["PF-EXP-01"],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "4408cdc45bf7da7ee95f72269463b2766789ce88"
+  },
+  "objective": "在 lead 绑定的 builder 交付版本上，以独立夹具、真实 CLI、固定历史输出和实际 Git 差异逐项核验 PF-EXP-01 C1–C5，向 lead 交付可复算的审计回执。builder 交付为 4408cdc45bf7da7ee95f72269463b2766789ce88，回执密封提交为 12eea7d；auditor 在该交付上独立取证并提交审计回执。",
+  "required_reading": [
+    {"path": "docs/engineering/review/PF-OWNER-DECISIONS-2026-12-06.md", "section": "独立席位、授权边界与签发顺序"},
+    {"path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md", "section": "独审取证及 §8.1、§8.2、§9"},
+    {"path": "docs/engineering/tasks/PF-EXP-01.task.json", "section": "9c21049e636ca3cad3720de59727931941acf060 的 C1–C5 与路径清单"},
+    {"path": "docs/engineering/tasks/任务书-PF-EXP-01.md", "section": "同一基线的输入合同、告警语义与交付顺序"},
+    {"path": "docs/DESIGN.md", "section": "CLI、经验检索、人工收录和晋升"},
+    {"path": "skills/project-flow-auditor/SKILL.md"},
+    {"path": "docs/engineering/tasks/交付-PF-EXP-01.md", "section": "交付后、独立探针和预期冻结后核对"},
+    {"path": "docs/engineering/tasks/任务书-PF-EXP-01-AUD.md"}
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EXP-01-AUD/**",
+    "docs/engineering/tasks/交付-PF-EXP-01-AUD.md",
+    "docs/engineering/tasks/PF-EXP-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-EXP-01-AUD.md",
+    "docs/engineering/experience/GEN-PF-EXP-01-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**", "tests/**", "scripts/**", "plugin/**", "skills/**",
+    ".flow.json", "gate.json", "package.json", "package-lock.json", "models.json", "models.example.json",
+    "docs/DESIGN.md", "docs/design/**", "docs/kit/**",
+    "docs/engineering/plans/**", "docs/engineering/ledger/**", "docs/engineering/review/**",
+    "docs/engineering/evidence/agent-runs.jsonl", "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/PF-EXP-01/**",
+    "docs/engineering/tasks/PF-EXP-01.task.json",
+    "docs/engineering/tasks/任务书-PF-EXP-01.md",
+    "docs/engineering/tasks/交付-PF-EXP-01.md",
+    "docs/engineering/experience/GEN-PF-EXP-01.md",
+    "/Applications/My_everything/dsh/KIE/**",
+    "/Applications/My_everything/dsh/KIE-op11-p8/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "独立构造合法、畸形和完全省略 experience 的输入。三个真实入口分别验证非法输入退出 2、诊断具名且无副作用；合法边界可用；旧包完整 brief、dispatch、既有告警和退出码与 9c21049e636ca3cad3720de59727931941acf060 逐字节或逐值一致。逐包检查基线历史输入的解析兼容性。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "用独立状态矩阵验证 brief 和 dispatch 内嵌经验段逐字节一致，同入口重复输出确定。覆盖实际角色命令、note 优先、已选候选、明确零命中、全数排除、来源不可读及含义不明的空候选。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "在其他规则均满足的独立回执上做单变量正反检查，分别核对 EXP-01 的位置与有无、CR-09/CR-11 及 0/1/2 退出语义。检查历史回执兼容性，并用真实 lesson add 验证六字段可收录。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "逐项核对交付版 docs/DESIGN.md 的主体、时点、命令、输入与产物，用临时三库实测默认及项目收录、按实际 ID 生成晋升提案，核对文档行号与真实落点。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-AUD/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "独立运行 typecheck、定向测试、全量 npm test、docs:check；按固定基线核查完整 diff、路径权限、builder 回执和真实 check-return。用三库前后摘要及入口调用路径验证没有新增自动收录或晋升。记录真实命令、退出码、哈希、失败与未验证项。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-AUD/C5.md"
+    }
+  ],
+  "non_goals": [
+    "修复实现、测试、设计文档或 builder 回执；执行 gate、push、发布或操作 KIE；向真实经验库写入或晋升。"
+  ],
+  "red_lines": [
+    "lead 绑定完整交付 SHA 并签发前不得执行；由未参与实现的新隔离席位自拟探针，先冻结输入和预期，再读取 builder 的证据。",
+    "真实仓库默认只读；仅审计交件可按白名单落盘。临时夹具与临时库不得指向真实写入目标。",
+    "禁止 flow gate、git 写命令、修改判据、补写 builder 证据、伪造派单台账或把未执行项判为通过。"
+  ],
+  "self_check": [
+    "分别标明 builder setup、实现交付、含回执的交付端点和审计 setup 的完整 SHA。",
+    "C1–C5 各有独立输入、预期、实际命令、退出码、输出摘要、文件哈希及证据路径。",
+    "固定 base 的 builder check-return 给出实际 errors 和诊断；读回审计回执的变更文件节，确认只列审计回执自身。"
+  ],
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "两版本字节对照、真实 CLI 反例矩阵、全量回归与提交链复核。",
+    "primary": "dsh-audit",
+    "fallback": ["grok-47-ro", "gpt-astra-ro"]
+  },
+  "experience": {
+    "note": "起草时执行 node src/cli.ts lesson suggest --include-kit --role=auditor --path=src/commands/check-return.ts --limit=3 --json，退出 0。operator 状态 ok，7 条；kit 状态 ok，17 条；返回两条 project 经验 L-001、L-002，均选入。",
+    "candidates": [
+      {"id": "L-001", "hit": "project; path check-return", "rule": "同一输入分别走多个入口验证一致性。", "why": "同一坏包贯穿三个入口，同一合法包比较 brief 与 dispatch。", "evidence": "docs/engineering/ledger/经验台账.md#L-001"},
+      {"id": "L-002", "hit": "project; path check-return", "rule": "用正反例对齐格式告警与 lesson add 的实际收录口径。", "why": "区分单纯处置记录、残缺六字段和实际可收录的新发现。", "evidence": "docs/engineering/ledger/经验台账.md#L-002"}
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "delivery": {"requireCommit": true, "checkReturn": true, "base": "HEAD"},
+  "output_schema": {
+    "sections": [
+      "Review conclusion", "一句话结果", "变更文件", "逐条判据结论", "Findings", "验证证据",
+      "交付事实", "未验证", "自决记录", "需要人工复核", "经验系统交付检查", "本次发现", "需要决定"
+    ]
+  },
+  "doc_impact": {"note": "本包审计已交付文档的内容与实现一致性，仅产生审计记录。"}
+}
