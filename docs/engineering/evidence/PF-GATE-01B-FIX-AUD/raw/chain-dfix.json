@@ -1,0 +1,231 @@
+{
+  "checkout": "/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix",
+  "head": "6d7cc6d448ce73882f8959c9187216d5dc38332d",
+  "base": "/tmp/pf-chain-3ap0eU",
+  "runs": [
+    {
+      "index": 0,
+      "runId": "11110001",
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"runId\":\"11110001\",\"head\":\"4bfb458bfd4d62a89c6a6b378775338c359f122c\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"32129bdbeead360c59d48c14a44dfb24f35db315f583b52e9c191a1c8fe07543\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:49:38.917Z\",\"ok\":true,\"steps\":[{\"id\":\"only\",\"name\":\"only\",\"command\":\"node -e \\\"process.stdout.write('only')\\\"\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":42,\"stdoutTail\":\"only\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"aud-chain-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":52,\"stdoutTail\":\"ok\",\"stderrTail\":\"\"}]},\"formal\":{\"schemaVersion\":1,\"approvalSha256\":\"10a6744cb5682737b78e82c206a066af3ba34779f7760634f9c97f2745867d30\",\"environmentId\":\"aud-chain-env\",\"cases\":[{\"stepId\":\"only\",\"checkId\":\"CHECK-ONLY\",\"caseId\":\"CASE-ONLY\",\"expectedExit\":0,\"actualExit\":0,\"status\":\"passed\"}],\"credentialPath\":\"/private/tmp/pf-chain-3ap0eU/archive/11110001/credential.json\",\"credentialSha256\":\"dd9781af387c9649ecc7706d3c1598d3fbc099116bd2222f9550b65494a65c6a\",\"reportSha256\":\"4ddd8db407c3073d0e470b206182e164eee1551975c57dceaea4084fae012bc9\",\"indexEntry\":{\"schemaVersion\":1,\"runId\":\"11110001\",\"issuedAt\":\"2026-12-06T05:49:39.022Z\",\"credentialSha256\":\"dd9781af387c9649ecc7706d3c1598d3fbc099116bd2222f9550b65494a65c6a\",\"prevHash\":null,\"entryHash\":\"f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead\"}}}\n",
+      "stderr": "",
+      "json": {
+        "schemaVersion": 1,
+        "runId": "11110001",
+        "head": "4bfb458bfd4d62a89c6a6b378775338c359f122c",
+        "worktreeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "worktreeDirty": false,
+        "configHash": "32129bdbeead360c59d48c14a44dfb24f35db315f583b52e9c191a1c8fe07543",
+        "standardVersion": null,
+        "kitVersion": null,
+        "ranAt": "2026-12-06T05:49:38.917Z",
+        "ok": true,
+        "steps": [
+          {
+            "id": "only",
+            "name": "only",
+            "command": "node -e \"process.stdout.write('only')\"",
+            "status": "passed",
+            "exitCode": 0,
+            "durationMs": 42,
+            "stdoutTail": "only",
+            "stderrTail": ""
+          }
+        ],
+        "environment": {
+          "id": "aud-chain-env",
+          "status": "passed",
+          "recheckBeforeEachStep": false,
+          "checks": [
+            {
+              "id": "env-probe",
+              "phase": "pre",
+              "status": "passed",
+              "exitCode": 0,
+              "durationMs": 52,
+              "stdoutTail": "ok",
+              "stderrTail": ""
+            }
+          ]
+        },
+        "formal": {
+          "schemaVersion": 1,
+          "approvalSha256": "10a6744cb5682737b78e82c206a066af3ba34779f7760634f9c97f2745867d30",
+          "environmentId": "aud-chain-env",
+          "cases": [
+            {
+              "stepId": "only",
+              "checkId": "CHECK-ONLY",
+              "caseId": "CASE-ONLY",
+              "expectedExit": 0,
+              "actualExit": 0,
+              "status": "passed"
+            }
+          ],
+          "credentialPath": "/private/tmp/pf-chain-3ap0eU/archive/11110001/credential.json",
+          "credentialSha256": "dd9781af387c9649ecc7706d3c1598d3fbc099116bd2222f9550b65494a65c6a",
+          "reportSha256": "4ddd8db407c3073d0e470b206182e164eee1551975c57dceaea4084fae012bc9",
+          "indexEntry": {
+            "schemaVersion": 1,
+            "runId": "11110001",
+            "issuedAt": "2026-12-06T05:49:39.022Z",
+            "credentialSha256": "dd9781af387c9649ecc7706d3c1598d3fbc099116bd2222f9550b65494a65c6a",
+            "prevHash": null,
+            "entryHash": "f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead"
+          }
+        }
+      }
+    },
+    {
+      "index": 1,
+      "runId": "22220002",
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"runId\":\"22220002\",\"head\":\"4bfb458bfd4d62a89c6a6b378775338c359f122c\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"32129bdbeead360c59d48c14a44dfb24f35db315f583b52e9c191a1c8fe07543\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:49:39.236Z\",\"ok\":true,\"steps\":[{\"id\":\"only\",\"name\":\"only\",\"command\":\"node -e \\\"process.stdout.write('only')\\\"\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":43,\"stdoutTail\":\"only\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"aud-chain-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":44,\"stdoutTail\":\"ok\",\"stderrTail\":\"\"}]},\"formal\":{\"schemaVersion\":1,\"approvalSha256\":\"b616141d44412d77d525178ee610322d616637623cbaf6c1b61e55371204cf4c\",\"environmentId\":\"aud-chain-env\",\"cases\":[{\"stepId\":\"only\",\"checkId\":\"CHECK-ONLY\",\"caseId\":\"CASE-ONLY\",\"expectedExit\":0,\"actualExit\":0,\"status\":\"passed\"}],\"credentialPath\":\"/private/tmp/pf-chain-3ap0eU/archive/22220002/credential.json\",\"credentialSha256\":\"afe9c1dab6af0a5e6b4727e02def6b4c5c8b617326f06d93a47528842cf2ad39\",\"reportSha256\":\"daf7f102cdb3231b194ef316640aa43bd32269ebd22929c863cfb7723b17079d\",\"indexEntry\":{\"schemaVersion\":1,\"runId\":\"22220002\",\"issuedAt\":\"2026-12-06T05:49:39.336Z\",\"credentialSha256\":\"afe9c1dab6af0a5e6b4727e02def6b4c5c8b617326f06d93a47528842cf2ad39\",\"prevHash\":\"f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead\",\"entryHash\":\"78dde17a9cdd80ea1d414db45c97b69111b7e9243f2f0d06d17f52ae0edfa8d6\"}}}\n",
+      "stderr": "",
+      "json": {
+        "schemaVersion": 1,
+        "runId": "22220002",
+        "head": "4bfb458bfd4d62a89c6a6b378775338c359f122c",
+        "worktreeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "worktreeDirty": false,
+        "configHash": "32129bdbeead360c59d48c14a44dfb24f35db315f583b52e9c191a1c8fe07543",
+        "standardVersion": null,
+        "kitVersion": null,
+        "ranAt": "2026-12-06T05:49:39.236Z",
+        "ok": true,
+        "steps": [
+          {
+            "id": "only",
+            "name": "only",
+            "command": "node -e \"process.stdout.write('only')\"",
+            "status": "passed",
+            "exitCode": 0,
+            "durationMs": 43,
+            "stdoutTail": "only",
+            "stderrTail": ""
+          }
+        ],
+        "environment": {
+          "id": "aud-chain-env",
+          "status": "passed",
+          "recheckBeforeEachStep": false,
+          "checks": [
+            {
+              "id": "env-probe",
+              "phase": "pre",
+              "status": "passed",
+              "exitCode": 0,
+              "durationMs": 44,
+              "stdoutTail": "ok",
+              "stderrTail": ""
+            }
+          ]
+        },
+        "formal": {
+          "schemaVersion": 1,
+          "approvalSha256": "b616141d44412d77d525178ee610322d616637623cbaf6c1b61e55371204cf4c",
+          "environmentId": "aud-chain-env",
+          "cases": [
+            {
+              "stepId": "only",
+              "checkId": "CHECK-ONLY",
+              "caseId": "CASE-ONLY",
+              "expectedExit": 0,
+              "actualExit": 0,
+              "status": "passed"
+            }
+          ],
+          "credentialPath": "/private/tmp/pf-chain-3ap0eU/archive/22220002/credential.json",
+          "credentialSha256": "afe9c1dab6af0a5e6b4727e02def6b4c5c8b617326f06d93a47528842cf2ad39",
+          "reportSha256": "daf7f102cdb3231b194ef316640aa43bd32269ebd22929c863cfb7723b17079d",
+          "indexEntry": {
+            "schemaVersion": 1,
+            "runId": "22220002",
+            "issuedAt": "2026-12-06T05:49:39.336Z",
+            "credentialSha256": "afe9c1dab6af0a5e6b4727e02def6b4c5c8b617326f06d93a47528842cf2ad39",
+            "prevHash": "f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead",
+            "entryHash": "78dde17a9cdd80ea1d414db45c97b69111b7e9243f2f0d06d17f52ae0edfa8d6"
+          }
+        }
+      }
+    }
+  ],
+  "indexPath": "/tmp/pf-chain-3ap0eU/archive/index.jsonl",
+  "raw": "{\"schemaVersion\":1,\"runId\":\"11110001\",\"issuedAt\":\"2026-12-06T05:49:39.022Z\",\"credentialSha256\":\"dd9781af387c9649ecc7706d3c1598d3fbc099116bd2222f9550b65494a65c6a\",\"prevHash\":null,\"entryHash\":\"f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead\"}\n{\"schemaVersion\":1,\"runId\":\"22220002\",\"issuedAt\":\"2026-12-06T05:49:39.336Z\",\"credentialSha256\":\"afe9c1dab6af0a5e6b4727e02def6b4c5c8b617326f06d93a47528842cf2ad39\",\"prevHash\":\"f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead\",\"entryHash\":\"78dde17a9cdd80ea1d414db45c97b69111b7e9243f2f0d06d17f52ae0edfa8d6\"}\n",
+  "rows": [
+    {
+      "schemaVersion": 1,
+      "runId": "11110001",
+      "issuedAt": "2026-12-06T05:49:39.022Z",
+      "credentialSha256": "dd9781af387c9649ecc7706d3c1598d3fbc099116bd2222f9550b65494a65c6a",
+      "prevHash": null,
+      "entryHash": "f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead"
+    },
+    {
+      "schemaVersion": 1,
+      "runId": "22220002",
+      "issuedAt": "2026-12-06T05:49:39.336Z",
+      "credentialSha256": "afe9c1dab6af0a5e6b4727e02def6b4c5c8b617326f06d93a47528842cf2ad39",
+      "prevHash": "f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead",
+      "entryHash": "78dde17a9cdd80ea1d414db45c97b69111b7e9243f2f0d06d17f52ae0edfa8d6"
+    }
+  ],
+  "recompute": [
+    {
+      "keys": [
+        "schemaVersion",
+        "runId",
+        "issuedAt",
+        "credentialSha256",
+        "prevHash",
+        "entryHash"
+      ],
+      "keyOrderMatches": true,
+      "payloadText": "{\"schemaVersion\":1,\"runId\":\"11110001\",\"issuedAt\":\"2026-12-06T05:49:39.022Z\",\"credentialSha256\":\"dd9781af387c9649ecc7706d3c1598d3fbc099116bd2222f9550b65494a65c6a\",\"prevHash\":null}",
+      "computed": "f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead",
+      "recorded": "f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead",
+      "match": true
+    },
+    {
+      "keys": [
+        "schemaVersion",
+        "runId",
+        "issuedAt",
+        "credentialSha256",
+        "prevHash",
+        "entryHash"
+      ],
+      "keyOrderMatches": true,
+      "payloadText": "{\"schemaVersion\":1,\"runId\":\"22220002\",\"issuedAt\":\"2026-12-06T05:49:39.336Z\",\"credentialSha256\":\"afe9c1dab6af0a5e6b4727e02def6b4c5c8b617326f06d93a47528842cf2ad39\",\"prevHash\":\"f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead\"}",
+      "computed": "78dde17a9cdd80ea1d414db45c97b69111b7e9243f2f0d06d17f52ae0edfa8d6",
+      "recorded": "78dde17a9cdd80ea1d414db45c97b69111b7e9243f2f0d06d17f52ae0edfa8d6",
+      "match": true
+    }
+  ],
+  "credentialHashes": [
+    {
+      "runId": "11110001",
+      "credentialPath": "/tmp/pf-chain-3ap0eU/archive/11110001/credential.json",
+      "exists": true,
+      "fileSha256": "dd9781af387c9649ecc7706d3c1598d3fbc099116bd2222f9550b65494a65c6a",
+      "recordedSha256": "dd9781af387c9649ecc7706d3c1598d3fbc099116bd2222f9550b65494a65c6a",
+      "match": true
+    },
+    {
+      "runId": "22220002",
+      "credentialPath": "/tmp/pf-chain-3ap0eU/archive/22220002/credential.json",
+      "exists": true,
+      "fileSha256": "afe9c1dab6af0a5e6b4727e02def6b4c5c8b617326f06d93a47528842cf2ad39",
+      "recordedSha256": "afe9c1dab6af0a5e6b4727e02def6b4c5c8b617326f06d93a47528842cf2ad39",
+      "match": true
+    }
+  ],
+  "link": {
+    "row1PrevIsNull": true,
+    "row2PrevHash": "f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead",
+    "row1EntryHash": "f84353103256351beb7eea2cb653f301943ac5226ab506ea294805e8e2e87ead",
+    "row2PrevEqualsRow1Entry": true,
+    "row2EntryDiffers": true,
+    "direction": "row2 commits row1; row1 cannot commit row2"
+  }
+}

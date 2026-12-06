@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "name": "GateInputError",
+  "message": "--report path is not a regular file: /tmp/pf-f01-3H5m38/repo/docs",
+  "path": "/tmp/pf-f01-3H5m38/repo/docs",
+  "stack": [
+    "GateInputError: --report path is not a regular file: /tmp/pf-f01-3H5m38/repo/docs",
+    "    at prepareFormalRun (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/src/commands/gate.ts:1063:11)",
+    "    at Module.runGateFormal (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/src/commands/gate.ts:1415:19)",
+    "    at file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/driver/direct.mjs:17:19"
+  ]
+}

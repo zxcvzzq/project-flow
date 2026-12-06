@@ -1,0 +1,164 @@
+{
+  "A_FIX_D_FIX": [
+    {
+      "path": "docs/DESIGN.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/observations.json",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/build.exit",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/build.log",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/docs-check.exit",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/docs-check.log",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/formal.exit",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/formal.log",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/full-check.exit",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/full-check.log",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/green.exit",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/green.log",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-bytes.exit",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-bytes.log",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-bytes.taskbook-env.exit",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-bytes.taskbook-env.log",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-records.json",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.exit",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.log",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.taskbook-env.exit",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.taskbook-env.log",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/red.exit",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/red.log",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/regression.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/experience/GEN-PF-GATE-01B-FIX.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "src/commands/gate.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "tests/gate-formal.test.ts",
+      "allowed": true,
+      "forbidden": false
+    }
+  ],
+  "D_FIX_R_FIX": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-GATE-01B-FIX.md",
+      "allowed": true,
+      "forbidden": false
+    }
+  ],
+  "D_A_FIX": [
+    "docs/engineering/tasks/PF-GATE-01B-FIX.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B-FIX.md"
+  ],
+  "setup_HEAD": [
+    "docs/engineering/tasks/PF-GATE-01B-FIX-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B-FIX-AUD.md"
+  ],
+  "summary": {
+    "AFIX_DFIX_count": 27,
+    "AFIX_DFIX_outside_allowed": [],
+    "AFIX_DFIX_forbidden_hits": [],
+    "DFIX_RFIX_count": 1,
+    "DFIX_RFIX_paths": [
+      "docs/engineering/tasks/交付-PF-GATE-01B-FIX.md"
+    ],
+    "DFIX_RFIX_outside_allowed": []
+  }
+}

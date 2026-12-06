@@ -1,0 +1,1412 @@
+{
+  "label": "D_FIX",
+  "checkout": "/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix",
+  "head": "6d7cc6d448ce73882f8959c9187216d5dc38332d",
+  "base": "/tmp/pf-f01-3H5m38",
+  "sourceFacts": {
+    "prepareFormalRunAt": 824,
+    "prepareFormalRunEnd": 1136,
+    "throwLines": [
+      {
+        "line": 828,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 835,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 847,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 870,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 883,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 897,
+        "text": "throw new GateInputError(error.message, error.hint, approvalRealPath);"
+      },
+      {
+        "line": 903,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 911,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 918,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 927,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 936,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 948,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 955,
+        "text": "throw new GateInputError('the worktree snapshot is unknown.', 'Make Git status readable, then retry.', dir);"
+      },
+      {
+        "line": 967,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 975,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 983,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 991,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 1019,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 1031,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 1048,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 1056,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 1063,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 1070,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 1078,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 1087,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 1095,
+        "text": "throw new GateInputError("
+      },
+      {
+        "line": 1106,
+        "text": "throw new GateInputError(error.message, error.hint, error.path);"
+      },
+      {
+        "line": 1111,
+        "text": "throw new GateInputError("
+      }
+    ],
+    "buildGateEnvironmentLines": [
+      1418
+    ],
+    "runGateFormalCallPrepare": [
+      1415
+    ],
+    "runGateFormalCallBuild": [
+      583,
+      1418
+    ],
+    "reportTypeChecks": [
+      {
+        "line": 1064,
+        "text": "`--report path is not a regular file: ${reportPath}`,"
+      },
+      {
+        "line": 1071,
+        "text": "`--report parent path is not a directory: ${reportParentResolved}`,"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "LEGAL1",
+      "runId": "aaaa0001",
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"runId\":\"aaaa0001\",\"head\":\"2d06b1cd1a6f205d06b17733300feed2112a0be0\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:48:45.789Z\",\"ok\":true,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'require(\\\"node:fs\\\").appendFileSync(\\\"/tmp/pf-f01-3H5m38/trace.txt\\\", \\\"first\\\\n\\\"); process.stdout.write(\\\"first\\\")'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":40,\"stdoutTail\":\"first\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'require(\\\"node:fs\\\").appendFileSync(\\\"/tmp/pf-f01-3H5m38/trace.txt\\\", \\\"second\\\\n\\\"); process.stdout.write(\\\"second\\\")'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":45,\"stdoutTail\":\"second\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"aud-f01-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":45,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]},\"formal\":{\"schemaVersion\":1,\"approvalSha256\":\"b8708cfb3803a6f6afb783f54fc68d07d385495f7fb713aaf0e02c2f24649656\",\"environmentId\":\"aud-f01-env\",\"cases\":[{\"stepId\":\"first\",\"checkId\":\"CHECK-FIRST\",\"caseId\":\"CASE-FIRST\",\"expectedExit\":0,\"actualExit\":0,\"status\":\"passed\"},{\"stepId\":\"second\",\"checkId\":\"CHECK-SECOND\",\"caseId\":\"CASE-SECOND\",\"expectedExit\":0,\"actualExit\":0,\"status\":\"passed\"}],\"credentialPath\":\"/private/tmp/pf-f01-3H5m38/archive/aaaa0001/credential.json\",\"credentialSha256\":\"c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f\",\"reportSha256\":\"95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3\",\"indexEntry\":{\"schemaVersion\":1,\"runId\":\"aaaa0001\",\"issuedAt\":\"2026-12-06T05:48:45.931Z\",\"credentialSha256\":\"c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f\",\"prevHash\":null,\"entryHash\":\"52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4\"}}}\n",
+      "stderr": "",
+      "json": {
+        "schemaVersion": 1,
+        "runId": "aaaa0001",
+        "head": "2d06b1cd1a6f205d06b17733300feed2112a0be0",
+        "worktreeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "worktreeDirty": false,
+        "configHash": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563",
+        "standardVersion": null,
+        "kitVersion": null,
+        "ranAt": "2026-12-06T05:48:45.789Z",
+        "ok": true,
+        "steps": [
+          {
+            "id": "first",
+            "name": "first",
+            "command": "node -e 'require(\"node:fs\").appendFileSync(\"/tmp/pf-f01-3H5m38/trace.txt\", \"first\\n\"); process.stdout.write(\"first\")'",
+            "status": "passed",
+            "exitCode": 0,
+            "durationMs": 40,
+            "stdoutTail": "first",
+            "stderrTail": ""
+          },
+          {
+            "id": "second",
+            "name": "second",
+            "command": "node -e 'require(\"node:fs\").appendFileSync(\"/tmp/pf-f01-3H5m38/trace.txt\", \"second\\n\"); process.stdout.write(\"second\")'",
+            "status": "passed",
+            "exitCode": 0,
+            "durationMs": 45,
+            "stdoutTail": "second",
+            "stderrTail": ""
+          }
+        ],
+        "environment": {
+          "id": "aud-f01-env",
+          "status": "passed",
+          "recheckBeforeEachStep": false,
+          "checks": [
+            {
+              "id": "env-probe",
+              "phase": "pre",
+              "status": "passed",
+              "exitCode": 0,
+              "durationMs": 45,
+              "stdoutTail": "env-ok",
+              "stderrTail": ""
+            }
+          ]
+        },
+        "formal": {
+          "schemaVersion": 1,
+          "approvalSha256": "b8708cfb3803a6f6afb783f54fc68d07d385495f7fb713aaf0e02c2f24649656",
+          "environmentId": "aud-f01-env",
+          "cases": [
+            {
+              "stepId": "first",
+              "checkId": "CHECK-FIRST",
+              "caseId": "CASE-FIRST",
+              "expectedExit": 0,
+              "actualExit": 0,
+              "status": "passed"
+            },
+            {
+              "stepId": "second",
+              "checkId": "CHECK-SECOND",
+              "caseId": "CASE-SECOND",
+              "expectedExit": 0,
+              "actualExit": 0,
+              "status": "passed"
+            }
+          ],
+          "credentialPath": "/private/tmp/pf-f01-3H5m38/archive/aaaa0001/credential.json",
+          "credentialSha256": "c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f",
+          "reportSha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3",
+          "indexEntry": {
+            "schemaVersion": 1,
+            "runId": "aaaa0001",
+            "issuedAt": "2026-12-06T05:48:45.931Z",
+            "credentialSha256": "c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f",
+            "prevHash": null,
+            "entryHash": "52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4"
+          }
+        }
+      },
+      "after": {
+        "reportTarget": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs",
+          "exists": true,
+          "kind": "directory",
+          "members": [
+            {
+              "name": "README.md",
+              "kind": "file"
+            },
+            {
+              "name": "engineering",
+              "kind": "dir"
+            }
+          ]
+        },
+        "reportParent": {
+          "path": "/tmp/pf-f01-3H5m38/repo",
+          "exists": true,
+          "kind": "directory",
+          "members": [
+            {
+              "name": ".git",
+              "kind": "dir"
+            },
+            {
+              "name": ".gitignore",
+              "kind": "file"
+            },
+            {
+              "name": "docs",
+              "kind": "dir"
+            },
+            {
+              "name": "fixture.txt",
+              "kind": "file"
+            },
+            {
+              "name": "gate.json",
+              "kind": "file"
+            },
+            {
+              "name": "guard.txt",
+              "kind": "file"
+            }
+          ]
+        },
+        "oldReport": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/gate-latest.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1956,
+          "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+        },
+        "runLog": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/runs.jsonl",
+          "exists": true,
+          "kind": "file",
+          "size": 781,
+          "sha256": "7c46fe287f0088669013770d2e800352ce1dc23f2d625c93cd803149696e6acb"
+        },
+        "archiveTree": [
+          {
+            "path": "aaaa0001",
+            "kind": "dir"
+          },
+          {
+            "path": "aaaa0001/approval.json",
+            "kind": "file",
+            "size": 597,
+            "sha256": "b8708cfb3803a6f6afb783f54fc68d07d385495f7fb713aaf0e02c2f24649656"
+          },
+          {
+            "path": "aaaa0001/credential.json",
+            "kind": "file",
+            "size": 1198,
+            "sha256": "c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f"
+          },
+          {
+            "path": "aaaa0001/report.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "index.jsonl",
+            "kind": "file",
+            "size": 258,
+            "sha256": "37f2a83f08f1939ea6cfd44181d31eaf4034a8b5cd9e1f134d5734c9a4682874"
+          }
+        ],
+        "indexLines": [
+          "{\"schemaVersion\":1,\"runId\":\"aaaa0001\",\"issuedAt\":\"2026-12-06T05:48:45.931Z\",\"credentialSha256\":\"c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f\",\"prevHash\":null,\"entryHash\":\"52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4\"}"
+        ],
+        "credentials": [
+          "aaaa0001/credential.json"
+        ],
+        "approval": {
+          "path": "/tmp/pf-f01-3H5m38/custody/approval.json",
+          "exists": true,
+          "kind": "file",
+          "size": 597,
+          "sha256": "b8708cfb3803a6f6afb783f54fc68d07d385495f7fb713aaf0e02c2f24649656"
+        },
+        "config": {
+          "path": "/tmp/pf-f01-3H5m38/repo/gate.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1415,
+          "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+        },
+        "sentinel": {
+          "path": "/tmp/pf-f01-3H5m38/check.sentinel",
+          "exists": true,
+          "kind": "file",
+          "size": 1,
+          "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+        },
+        "trace": {
+          "path": "/tmp/pf-f01-3H5m38/trace.txt",
+          "exists": true,
+          "kind": "file",
+          "size": 13,
+          "sha256": "dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23"
+        },
+        "worktree": [
+          {
+            "path": ".gitignore",
+            "kind": "file",
+            "size": 11,
+            "sha256": "b35b5d0cdaeb8aa4eb08f91a70f3fbcea79f59bd92d9321576b024791c6cb610"
+          },
+          {
+            "path": "docs",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/README.md",
+            "kind": "file",
+            "size": 13,
+            "sha256": "cf24fb7ce902a08356241a1094dc8026801306e42b61bc6efaa3f7851909b500"
+          },
+          {
+            "path": "docs/engineering",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence/gate-latest.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "docs/engineering/evidence/runs.jsonl",
+            "kind": "file",
+            "size": 781,
+            "sha256": "7c46fe287f0088669013770d2e800352ce1dc23f2d625c93cd803149696e6acb"
+          },
+          {
+            "path": "fixture.txt",
+            "kind": "file",
+            "size": 8,
+            "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+          },
+          {
+            "path": "gate.json",
+            "kind": "file",
+            "size": 1415,
+            "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+          },
+          {
+            "path": "guard.txt",
+            "kind": "file",
+            "size": 9,
+            "sha256": "0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e"
+          }
+        ],
+        "gitStatus": "?? docs/engineering/evidence/gate-latest.json\n?? docs/engineering/evidence/runs.jsonl"
+      }
+    },
+    {
+      "id": "NEG-IS-DIR",
+      "runId": "bbbb0002",
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"runId\":\"1b820936\",\"error\":{\"code\":\"config\",\"message\":\"--report path is not a regular file: /tmp/pf-f01-3H5m38/repo/docs\",\"hint\":\"--report must name a file path (including the file name); an existing directory or other non-file cannot receive the report.\",\"path\":\"/tmp/pf-f01-3H5m38/repo/docs\"}}\n",
+      "stderr": "",
+      "error": {
+        "code": "config",
+        "message": "--report path is not a regular file: /tmp/pf-f01-3H5m38/repo/docs",
+        "hint": "--report must name a file path (including the file name); an existing directory or other non-file cannot receive the report.",
+        "path": "/tmp/pf-f01-3H5m38/repo/docs"
+      },
+      "before": {
+        "reportTarget": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs",
+          "exists": true,
+          "kind": "directory",
+          "members": [
+            {
+              "name": "README.md",
+              "kind": "file"
+            },
+            {
+              "name": "engineering",
+              "kind": "dir"
+            }
+          ]
+        },
+        "reportParent": {
+          "path": "/tmp/pf-f01-3H5m38/repo",
+          "exists": true,
+          "kind": "directory",
+          "members": [
+            {
+              "name": ".git",
+              "kind": "dir"
+            },
+            {
+              "name": ".gitignore",
+              "kind": "file"
+            },
+            {
+              "name": "docs",
+              "kind": "dir"
+            },
+            {
+              "name": "fixture.txt",
+              "kind": "file"
+            },
+            {
+              "name": "gate.json",
+              "kind": "file"
+            },
+            {
+              "name": "guard.txt",
+              "kind": "file"
+            }
+          ]
+        },
+        "oldReport": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/gate-latest.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1956,
+          "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+        },
+        "runLog": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/runs.jsonl",
+          "exists": true,
+          "kind": "file",
+          "size": 781,
+          "sha256": "7c46fe287f0088669013770d2e800352ce1dc23f2d625c93cd803149696e6acb"
+        },
+        "archiveTree": [
+          {
+            "path": "aaaa0001",
+            "kind": "dir"
+          },
+          {
+            "path": "aaaa0001/approval.json",
+            "kind": "file",
+            "size": 597,
+            "sha256": "b8708cfb3803a6f6afb783f54fc68d07d385495f7fb713aaf0e02c2f24649656"
+          },
+          {
+            "path": "aaaa0001/credential.json",
+            "kind": "file",
+            "size": 1198,
+            "sha256": "c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f"
+          },
+          {
+            "path": "aaaa0001/report.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "index.jsonl",
+            "kind": "file",
+            "size": 258,
+            "sha256": "37f2a83f08f1939ea6cfd44181d31eaf4034a8b5cd9e1f134d5734c9a4682874"
+          }
+        ],
+        "indexLines": [
+          "{\"schemaVersion\":1,\"runId\":\"aaaa0001\",\"issuedAt\":\"2026-12-06T05:48:45.931Z\",\"credentialSha256\":\"c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f\",\"prevHash\":null,\"entryHash\":\"52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4\"}"
+        ],
+        "credentials": [
+          "aaaa0001/credential.json"
+        ],
+        "approval": {
+          "path": "/tmp/pf-f01-3H5m38/custody/approval.json",
+          "exists": true,
+          "kind": "file",
+          "size": 597,
+          "sha256": "55bd54a80f54329ee4cfc6645ac9f19ee0cbff2f2bc2161ebfc34e1a5e9b5469"
+        },
+        "config": {
+          "path": "/tmp/pf-f01-3H5m38/repo/gate.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1415,
+          "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+        },
+        "sentinel": {
+          "path": "/tmp/pf-f01-3H5m38/check.sentinel",
+          "exists": true,
+          "kind": "file",
+          "size": 1,
+          "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+        },
+        "trace": {
+          "path": "/tmp/pf-f01-3H5m38/trace.txt",
+          "exists": true,
+          "kind": "file",
+          "size": 13,
+          "sha256": "dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23"
+        },
+        "worktree": [
+          {
+            "path": ".gitignore",
+            "kind": "file",
+            "size": 11,
+            "sha256": "b35b5d0cdaeb8aa4eb08f91a70f3fbcea79f59bd92d9321576b024791c6cb610"
+          },
+          {
+            "path": "docs",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/README.md",
+            "kind": "file",
+            "size": 13,
+            "sha256": "cf24fb7ce902a08356241a1094dc8026801306e42b61bc6efaa3f7851909b500"
+          },
+          {
+            "path": "docs/engineering",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence/gate-latest.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "docs/engineering/evidence/runs.jsonl",
+            "kind": "file",
+            "size": 781,
+            "sha256": "7c46fe287f0088669013770d2e800352ce1dc23f2d625c93cd803149696e6acb"
+          },
+          {
+            "path": "fixture.txt",
+            "kind": "file",
+            "size": 8,
+            "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+          },
+          {
+            "path": "gate.json",
+            "kind": "file",
+            "size": 1415,
+            "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+          },
+          {
+            "path": "guard.txt",
+            "kind": "file",
+            "size": 9,
+            "sha256": "0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e"
+          }
+        ],
+        "gitStatus": ""
+      },
+      "after": {
+        "reportTarget": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs",
+          "exists": true,
+          "kind": "directory",
+          "members": [
+            {
+              "name": "README.md",
+              "kind": "file"
+            },
+            {
+              "name": "engineering",
+              "kind": "dir"
+            }
+          ]
+        },
+        "reportParent": {
+          "path": "/tmp/pf-f01-3H5m38/repo",
+          "exists": true,
+          "kind": "directory",
+          "members": [
+            {
+              "name": ".git",
+              "kind": "dir"
+            },
+            {
+              "name": ".gitignore",
+              "kind": "file"
+            },
+            {
+              "name": "docs",
+              "kind": "dir"
+            },
+            {
+              "name": "fixture.txt",
+              "kind": "file"
+            },
+            {
+              "name": "gate.json",
+              "kind": "file"
+            },
+            {
+              "name": "guard.txt",
+              "kind": "file"
+            }
+          ]
+        },
+        "oldReport": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/gate-latest.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1956,
+          "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+        },
+        "runLog": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/runs.jsonl",
+          "exists": true,
+          "kind": "file",
+          "size": 781,
+          "sha256": "7c46fe287f0088669013770d2e800352ce1dc23f2d625c93cd803149696e6acb"
+        },
+        "archiveTree": [
+          {
+            "path": "aaaa0001",
+            "kind": "dir"
+          },
+          {
+            "path": "aaaa0001/approval.json",
+            "kind": "file",
+            "size": 597,
+            "sha256": "b8708cfb3803a6f6afb783f54fc68d07d385495f7fb713aaf0e02c2f24649656"
+          },
+          {
+            "path": "aaaa0001/credential.json",
+            "kind": "file",
+            "size": 1198,
+            "sha256": "c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f"
+          },
+          {
+            "path": "aaaa0001/report.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "index.jsonl",
+            "kind": "file",
+            "size": 258,
+            "sha256": "37f2a83f08f1939ea6cfd44181d31eaf4034a8b5cd9e1f134d5734c9a4682874"
+          }
+        ],
+        "indexLines": [
+          "{\"schemaVersion\":1,\"runId\":\"aaaa0001\",\"issuedAt\":\"2026-12-06T05:48:45.931Z\",\"credentialSha256\":\"c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f\",\"prevHash\":null,\"entryHash\":\"52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4\"}"
+        ],
+        "credentials": [
+          "aaaa0001/credential.json"
+        ],
+        "approval": {
+          "path": "/tmp/pf-f01-3H5m38/custody/approval.json",
+          "exists": true,
+          "kind": "file",
+          "size": 597,
+          "sha256": "55bd54a80f54329ee4cfc6645ac9f19ee0cbff2f2bc2161ebfc34e1a5e9b5469"
+        },
+        "config": {
+          "path": "/tmp/pf-f01-3H5m38/repo/gate.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1415,
+          "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+        },
+        "sentinel": {
+          "path": "/tmp/pf-f01-3H5m38/check.sentinel",
+          "exists": true,
+          "kind": "file",
+          "size": 1,
+          "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+        },
+        "trace": {
+          "path": "/tmp/pf-f01-3H5m38/trace.txt",
+          "exists": true,
+          "kind": "file",
+          "size": 13,
+          "sha256": "dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23"
+        },
+        "worktree": [
+          {
+            "path": ".gitignore",
+            "kind": "file",
+            "size": 11,
+            "sha256": "b35b5d0cdaeb8aa4eb08f91a70f3fbcea79f59bd92d9321576b024791c6cb610"
+          },
+          {
+            "path": "docs",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/README.md",
+            "kind": "file",
+            "size": 13,
+            "sha256": "cf24fb7ce902a08356241a1094dc8026801306e42b61bc6efaa3f7851909b500"
+          },
+          {
+            "path": "docs/engineering",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence/gate-latest.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "docs/engineering/evidence/runs.jsonl",
+            "kind": "file",
+            "size": 781,
+            "sha256": "7c46fe287f0088669013770d2e800352ce1dc23f2d625c93cd803149696e6acb"
+          },
+          {
+            "path": "fixture.txt",
+            "kind": "file",
+            "size": 8,
+            "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+          },
+          {
+            "path": "gate.json",
+            "kind": "file",
+            "size": 1415,
+            "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+          },
+          {
+            "path": "guard.txt",
+            "kind": "file",
+            "size": 9,
+            "sha256": "0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e"
+          }
+        ],
+        "gitStatus": ""
+      },
+      "unchanged": true,
+      "stableUnchanged": true
+    },
+    {
+      "id": "NEG-PARENT-FILE",
+      "runId": "cccc0003",
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"runId\":\"4020a285\",\"error\":{\"code\":\"config\",\"message\":\"--report parent path is not a directory: /tmp/pf-f01-3H5m38/repo/fixture.txt\",\"hint\":\"Point --report at a file inside a directory; the parent path is an ordinary file, so the report cannot be created.\",\"path\":\"/tmp/pf-f01-3H5m38/repo/fixture.txt/child.json\"}}\n",
+      "stderr": "",
+      "error": {
+        "code": "config",
+        "message": "--report parent path is not a directory: /tmp/pf-f01-3H5m38/repo/fixture.txt",
+        "hint": "Point --report at a file inside a directory; the parent path is an ordinary file, so the report cannot be created.",
+        "path": "/tmp/pf-f01-3H5m38/repo/fixture.txt/child.json"
+      },
+      "before": {
+        "reportTarget": {
+          "path": "/tmp/pf-f01-3H5m38/repo/fixture.txt/child.json",
+          "exists": false
+        },
+        "reportParent": {
+          "path": "/tmp/pf-f01-3H5m38/repo/fixture.txt",
+          "exists": true,
+          "kind": "file",
+          "size": 8,
+          "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+        },
+        "oldReport": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/gate-latest.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1956,
+          "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+        },
+        "runLog": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/runs.jsonl",
+          "exists": true,
+          "kind": "file",
+          "size": 781,
+          "sha256": "7c46fe287f0088669013770d2e800352ce1dc23f2d625c93cd803149696e6acb"
+        },
+        "archiveTree": [
+          {
+            "path": "aaaa0001",
+            "kind": "dir"
+          },
+          {
+            "path": "aaaa0001/approval.json",
+            "kind": "file",
+            "size": 597,
+            "sha256": "b8708cfb3803a6f6afb783f54fc68d07d385495f7fb713aaf0e02c2f24649656"
+          },
+          {
+            "path": "aaaa0001/credential.json",
+            "kind": "file",
+            "size": 1198,
+            "sha256": "c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f"
+          },
+          {
+            "path": "aaaa0001/report.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "index.jsonl",
+            "kind": "file",
+            "size": 258,
+            "sha256": "37f2a83f08f1939ea6cfd44181d31eaf4034a8b5cd9e1f134d5734c9a4682874"
+          }
+        ],
+        "indexLines": [
+          "{\"schemaVersion\":1,\"runId\":\"aaaa0001\",\"issuedAt\":\"2026-12-06T05:48:45.931Z\",\"credentialSha256\":\"c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f\",\"prevHash\":null,\"entryHash\":\"52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4\"}"
+        ],
+        "credentials": [
+          "aaaa0001/credential.json"
+        ],
+        "approval": {
+          "path": "/tmp/pf-f01-3H5m38/custody/approval.json",
+          "exists": true,
+          "kind": "file",
+          "size": 597,
+          "sha256": "7396fa864c2413c9815e639b5078332469a3c9969e73db9c28a377b2974cbffa"
+        },
+        "config": {
+          "path": "/tmp/pf-f01-3H5m38/repo/gate.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1415,
+          "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+        },
+        "sentinel": {
+          "path": "/tmp/pf-f01-3H5m38/check.sentinel",
+          "exists": true,
+          "kind": "file",
+          "size": 1,
+          "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+        },
+        "trace": {
+          "path": "/tmp/pf-f01-3H5m38/trace.txt",
+          "exists": true,
+          "kind": "file",
+          "size": 13,
+          "sha256": "dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23"
+        },
+        "worktree": [
+          {
+            "path": ".gitignore",
+            "kind": "file",
+            "size": 11,
+            "sha256": "b35b5d0cdaeb8aa4eb08f91a70f3fbcea79f59bd92d9321576b024791c6cb610"
+          },
+          {
+            "path": "docs",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/README.md",
+            "kind": "file",
+            "size": 13,
+            "sha256": "cf24fb7ce902a08356241a1094dc8026801306e42b61bc6efaa3f7851909b500"
+          },
+          {
+            "path": "docs/engineering",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence/gate-latest.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "docs/engineering/evidence/runs.jsonl",
+            "kind": "file",
+            "size": 781,
+            "sha256": "7c46fe287f0088669013770d2e800352ce1dc23f2d625c93cd803149696e6acb"
+          },
+          {
+            "path": "fixture.txt",
+            "kind": "file",
+            "size": 8,
+            "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+          },
+          {
+            "path": "gate.json",
+            "kind": "file",
+            "size": 1415,
+            "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+          },
+          {
+            "path": "guard.txt",
+            "kind": "file",
+            "size": 9,
+            "sha256": "0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e"
+          }
+        ],
+        "gitStatus": ""
+      },
+      "after": {
+        "reportTarget": {
+          "path": "/tmp/pf-f01-3H5m38/repo/fixture.txt/child.json",
+          "exists": false
+        },
+        "reportParent": {
+          "path": "/tmp/pf-f01-3H5m38/repo/fixture.txt",
+          "exists": true,
+          "kind": "file",
+          "size": 8,
+          "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+        },
+        "oldReport": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/gate-latest.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1956,
+          "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+        },
+        "runLog": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/runs.jsonl",
+          "exists": true,
+          "kind": "file",
+          "size": 781,
+          "sha256": "7c46fe287f0088669013770d2e800352ce1dc23f2d625c93cd803149696e6acb"
+        },
+        "archiveTree": [
+          {
+            "path": "aaaa0001",
+            "kind": "dir"
+          },
+          {
+            "path": "aaaa0001/approval.json",
+            "kind": "file",
+            "size": 597,
+            "sha256": "b8708cfb3803a6f6afb783f54fc68d07d385495f7fb713aaf0e02c2f24649656"
+          },
+          {
+            "path": "aaaa0001/credential.json",
+            "kind": "file",
+            "size": 1198,
+            "sha256": "c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f"
+          },
+          {
+            "path": "aaaa0001/report.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "index.jsonl",
+            "kind": "file",
+            "size": 258,
+            "sha256": "37f2a83f08f1939ea6cfd44181d31eaf4034a8b5cd9e1f134d5734c9a4682874"
+          }
+        ],
+        "indexLines": [
+          "{\"schemaVersion\":1,\"runId\":\"aaaa0001\",\"issuedAt\":\"2026-12-06T05:48:45.931Z\",\"credentialSha256\":\"c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f\",\"prevHash\":null,\"entryHash\":\"52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4\"}"
+        ],
+        "credentials": [
+          "aaaa0001/credential.json"
+        ],
+        "approval": {
+          "path": "/tmp/pf-f01-3H5m38/custody/approval.json",
+          "exists": true,
+          "kind": "file",
+          "size": 597,
+          "sha256": "7396fa864c2413c9815e639b5078332469a3c9969e73db9c28a377b2974cbffa"
+        },
+        "config": {
+          "path": "/tmp/pf-f01-3H5m38/repo/gate.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1415,
+          "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+        },
+        "sentinel": {
+          "path": "/tmp/pf-f01-3H5m38/check.sentinel",
+          "exists": true,
+          "kind": "file",
+          "size": 1,
+          "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+        },
+        "trace": {
+          "path": "/tmp/pf-f01-3H5m38/trace.txt",
+          "exists": true,
+          "kind": "file",
+          "size": 13,
+          "sha256": "dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23"
+        },
+        "worktree": [
+          {
+            "path": ".gitignore",
+            "kind": "file",
+            "size": 11,
+            "sha256": "b35b5d0cdaeb8aa4eb08f91a70f3fbcea79f59bd92d9321576b024791c6cb610"
+          },
+          {
+            "path": "docs",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/README.md",
+            "kind": "file",
+            "size": 13,
+            "sha256": "cf24fb7ce902a08356241a1094dc8026801306e42b61bc6efaa3f7851909b500"
+          },
+          {
+            "path": "docs/engineering",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence/gate-latest.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "docs/engineering/evidence/runs.jsonl",
+            "kind": "file",
+            "size": 781,
+            "sha256": "7c46fe287f0088669013770d2e800352ce1dc23f2d625c93cd803149696e6acb"
+          },
+          {
+            "path": "fixture.txt",
+            "kind": "file",
+            "size": 8,
+            "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+          },
+          {
+            "path": "gate.json",
+            "kind": "file",
+            "size": 1415,
+            "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+          },
+          {
+            "path": "guard.txt",
+            "kind": "file",
+            "size": 9,
+            "sha256": "0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e"
+          }
+        ],
+        "gitStatus": ""
+      },
+      "unchanged": true,
+      "stableUnchanged": true
+    },
+    {
+      "id": "LEGAL2",
+      "runId": "dddd0004",
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"runId\":\"dddd0004\",\"head\":\"d8d6ea29b18b3b3c72a08af94d54687d0448f1e2\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:48:46.705Z\",\"ok\":true,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'require(\\\"node:fs\\\").appendFileSync(\\\"/tmp/pf-f01-3H5m38/trace.txt\\\", \\\"first\\\\n\\\"); process.stdout.write(\\\"first\\\")'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":42,\"stdoutTail\":\"first\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'require(\\\"node:fs\\\").appendFileSync(\\\"/tmp/pf-f01-3H5m38/trace.txt\\\", \\\"second\\\\n\\\"); process.stdout.write(\\\"second\\\")'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":42,\"stdoutTail\":\"second\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"aud-f01-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":44,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]},\"formal\":{\"schemaVersion\":1,\"approvalSha256\":\"ff4dbf0d1c31c2a758fb91ac50a1b86526d20231d6652b4382b3cfcf51f7496a\",\"environmentId\":\"aud-f01-env\",\"cases\":[{\"stepId\":\"first\",\"checkId\":\"CHECK-FIRST\",\"caseId\":\"CASE-FIRST\",\"expectedExit\":0,\"actualExit\":0,\"status\":\"passed\"},{\"stepId\":\"second\",\"checkId\":\"CHECK-SECOND\",\"caseId\":\"CASE-SECOND\",\"expectedExit\":0,\"actualExit\":0,\"status\":\"passed\"}],\"credentialPath\":\"/private/tmp/pf-f01-3H5m38/archive/dddd0004/credential.json\",\"credentialSha256\":\"f12e04950fe3864b476565a1a510034a4d59681e00e4449dee2b750be29b450f\",\"reportSha256\":\"a654d643fb57a6c7cba099788592a8c7eeee13521fa141e83208437b92a2974e\",\"indexEntry\":{\"schemaVersion\":1,\"runId\":\"dddd0004\",\"issuedAt\":\"2026-12-06T05:48:46.844Z\",\"credentialSha256\":\"f12e04950fe3864b476565a1a510034a4d59681e00e4449dee2b750be29b450f\",\"prevHash\":\"52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4\",\"entryHash\":\"19ba522ee3ed57441649c8a1a8f25519d4205f019f735331f4b4f630645edab0\"}}}\n",
+      "stderr": "",
+      "json": {
+        "schemaVersion": 1,
+        "runId": "dddd0004",
+        "head": "d8d6ea29b18b3b3c72a08af94d54687d0448f1e2",
+        "worktreeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "worktreeDirty": false,
+        "configHash": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563",
+        "standardVersion": null,
+        "kitVersion": null,
+        "ranAt": "2026-12-06T05:48:46.705Z",
+        "ok": true,
+        "steps": [
+          {
+            "id": "first",
+            "name": "first",
+            "command": "node -e 'require(\"node:fs\").appendFileSync(\"/tmp/pf-f01-3H5m38/trace.txt\", \"first\\n\"); process.stdout.write(\"first\")'",
+            "status": "passed",
+            "exitCode": 0,
+            "durationMs": 42,
+            "stdoutTail": "first",
+            "stderrTail": ""
+          },
+          {
+            "id": "second",
+            "name": "second",
+            "command": "node -e 'require(\"node:fs\").appendFileSync(\"/tmp/pf-f01-3H5m38/trace.txt\", \"second\\n\"); process.stdout.write(\"second\")'",
+            "status": "passed",
+            "exitCode": 0,
+            "durationMs": 42,
+            "stdoutTail": "second",
+            "stderrTail": ""
+          }
+        ],
+        "environment": {
+          "id": "aud-f01-env",
+          "status": "passed",
+          "recheckBeforeEachStep": false,
+          "checks": [
+            {
+              "id": "env-probe",
+              "phase": "pre",
+              "status": "passed",
+              "exitCode": 0,
+              "durationMs": 44,
+              "stdoutTail": "env-ok",
+              "stderrTail": ""
+            }
+          ]
+        },
+        "formal": {
+          "schemaVersion": 1,
+          "approvalSha256": "ff4dbf0d1c31c2a758fb91ac50a1b86526d20231d6652b4382b3cfcf51f7496a",
+          "environmentId": "aud-f01-env",
+          "cases": [
+            {
+              "stepId": "first",
+              "checkId": "CHECK-FIRST",
+              "caseId": "CASE-FIRST",
+              "expectedExit": 0,
+              "actualExit": 0,
+              "status": "passed"
+            },
+            {
+              "stepId": "second",
+              "checkId": "CHECK-SECOND",
+              "caseId": "CASE-SECOND",
+              "expectedExit": 0,
+              "actualExit": 0,
+              "status": "passed"
+            }
+          ],
+          "credentialPath": "/private/tmp/pf-f01-3H5m38/archive/dddd0004/credential.json",
+          "credentialSha256": "f12e04950fe3864b476565a1a510034a4d59681e00e4449dee2b750be29b450f",
+          "reportSha256": "a654d643fb57a6c7cba099788592a8c7eeee13521fa141e83208437b92a2974e",
+          "indexEntry": {
+            "schemaVersion": 1,
+            "runId": "dddd0004",
+            "issuedAt": "2026-12-06T05:48:46.844Z",
+            "credentialSha256": "f12e04950fe3864b476565a1a510034a4d59681e00e4449dee2b750be29b450f",
+            "prevHash": "52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4",
+            "entryHash": "19ba522ee3ed57441649c8a1a8f25519d4205f019f735331f4b4f630645edab0"
+          }
+        }
+      },
+      "after": {
+        "reportTarget": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs",
+          "exists": true,
+          "kind": "directory",
+          "members": [
+            {
+              "name": "README.md",
+              "kind": "file"
+            },
+            {
+              "name": "engineering",
+              "kind": "dir"
+            }
+          ]
+        },
+        "reportParent": {
+          "path": "/tmp/pf-f01-3H5m38/repo",
+          "exists": true,
+          "kind": "directory",
+          "members": [
+            {
+              "name": ".git",
+              "kind": "dir"
+            },
+            {
+              "name": ".gitignore",
+              "kind": "file"
+            },
+            {
+              "name": "docs",
+              "kind": "dir"
+            },
+            {
+              "name": "fixture.txt",
+              "kind": "file"
+            },
+            {
+              "name": "gate.json",
+              "kind": "file"
+            },
+            {
+              "name": "guard.txt",
+              "kind": "file"
+            }
+          ]
+        },
+        "oldReport": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/gate-latest.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1956,
+          "sha256": "a654d643fb57a6c7cba099788592a8c7eeee13521fa141e83208437b92a2974e"
+        },
+        "runLog": {
+          "path": "/tmp/pf-f01-3H5m38/repo/docs/engineering/evidence/runs.jsonl",
+          "exists": true,
+          "kind": "file",
+          "size": 1562,
+          "sha256": "e299242add118d3cc3dc8fc41f316807fceee8abdda3482bdd26ec9534241d58"
+        },
+        "archiveTree": [
+          {
+            "path": "aaaa0001",
+            "kind": "dir"
+          },
+          {
+            "path": "aaaa0001/approval.json",
+            "kind": "file",
+            "size": 597,
+            "sha256": "b8708cfb3803a6f6afb783f54fc68d07d385495f7fb713aaf0e02c2f24649656"
+          },
+          {
+            "path": "aaaa0001/credential.json",
+            "kind": "file",
+            "size": 1198,
+            "sha256": "c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f"
+          },
+          {
+            "path": "aaaa0001/report.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "95954acd4e7e502208e68b7092dbb61446c7281cbfde42e74ee98abad7a4f5c3"
+          },
+          {
+            "path": "dddd0004",
+            "kind": "dir"
+          },
+          {
+            "path": "dddd0004/approval.json",
+            "kind": "file",
+            "size": 597,
+            "sha256": "ff4dbf0d1c31c2a758fb91ac50a1b86526d20231d6652b4382b3cfcf51f7496a"
+          },
+          {
+            "path": "dddd0004/credential.json",
+            "kind": "file",
+            "size": 1198,
+            "sha256": "f12e04950fe3864b476565a1a510034a4d59681e00e4449dee2b750be29b450f"
+          },
+          {
+            "path": "dddd0004/report.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "a654d643fb57a6c7cba099788592a8c7eeee13521fa141e83208437b92a2974e"
+          },
+          {
+            "path": "index.jsonl",
+            "kind": "file",
+            "size": 578,
+            "sha256": "a2b5e31bba798d67cdbd9fcfe835368cb21b055b691c2dbfef401e1ea228e4f2"
+          }
+        ],
+        "indexLines": [
+          "{\"schemaVersion\":1,\"runId\":\"aaaa0001\",\"issuedAt\":\"2026-12-06T05:48:45.931Z\",\"credentialSha256\":\"c24248ee0667ffb0fe6b56f7ac4f638abeb1f4413a3fc19f86888f5dd46c6d1f\",\"prevHash\":null,\"entryHash\":\"52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4\"}",
+          "{\"schemaVersion\":1,\"runId\":\"dddd0004\",\"issuedAt\":\"2026-12-06T05:48:46.844Z\",\"credentialSha256\":\"f12e04950fe3864b476565a1a510034a4d59681e00e4449dee2b750be29b450f\",\"prevHash\":\"52e479444acb82e0b21e3d94175c0ec23daa5a8f576afaeea2e7f46ee0318fe4\",\"entryHash\":\"19ba522ee3ed57441649c8a1a8f25519d4205f019f735331f4b4f630645edab0\"}"
+        ],
+        "credentials": [
+          "aaaa0001/credential.json",
+          "dddd0004/credential.json"
+        ],
+        "approval": {
+          "path": "/tmp/pf-f01-3H5m38/custody/approval.json",
+          "exists": true,
+          "kind": "file",
+          "size": 597,
+          "sha256": "ff4dbf0d1c31c2a758fb91ac50a1b86526d20231d6652b4382b3cfcf51f7496a"
+        },
+        "config": {
+          "path": "/tmp/pf-f01-3H5m38/repo/gate.json",
+          "exists": true,
+          "kind": "file",
+          "size": 1415,
+          "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+        },
+        "sentinel": {
+          "path": "/tmp/pf-f01-3H5m38/check.sentinel",
+          "exists": true,
+          "kind": "file",
+          "size": 2,
+          "sha256": "5dde896887f6754c9b15bfe3a441ae4806df2fde94001311e08bf110622e0bbe"
+        },
+        "trace": {
+          "path": "/tmp/pf-f01-3H5m38/trace.txt",
+          "exists": true,
+          "kind": "file",
+          "size": 26,
+          "sha256": "2786f7f1ba727b649e5e8428320f05e3a546e0d846d934d159479db26edc4f20"
+        },
+        "worktree": [
+          {
+            "path": ".gitignore",
+            "kind": "file",
+            "size": 11,
+            "sha256": "b35b5d0cdaeb8aa4eb08f91a70f3fbcea79f59bd92d9321576b024791c6cb610"
+          },
+          {
+            "path": "docs",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/README.md",
+            "kind": "file",
+            "size": 13,
+            "sha256": "cf24fb7ce902a08356241a1094dc8026801306e42b61bc6efaa3f7851909b500"
+          },
+          {
+            "path": "docs/engineering",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence",
+            "kind": "dir"
+          },
+          {
+            "path": "docs/engineering/evidence/gate-latest.json",
+            "kind": "file",
+            "size": 1956,
+            "sha256": "a654d643fb57a6c7cba099788592a8c7eeee13521fa141e83208437b92a2974e"
+          },
+          {
+            "path": "docs/engineering/evidence/runs.jsonl",
+            "kind": "file",
+            "size": 1562,
+            "sha256": "e299242add118d3cc3dc8fc41f316807fceee8abdda3482bdd26ec9534241d58"
+          },
+          {
+            "path": "fixture.txt",
+            "kind": "file",
+            "size": 8,
+            "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+          },
+          {
+            "path": "gate.json",
+            "kind": "file",
+            "size": 1415,
+            "sha256": "0536d5bdd716d749c2cfe71e8456382553c8959fe5e0757489c1658d0dcaa563"
+          },
+          {
+            "path": "guard.txt",
+            "kind": "file",
+            "size": 9,
+            "sha256": "0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e"
+          }
+        ],
+        "gitStatus": "M docs/engineering/evidence/gate-latest.json\n M docs/engineering/evidence/runs.jsonl"
+      }
+    }
+  ],
+  "seedHeadBeforeCommit": "2d06b1cd1a6f205d06b17733300feed2112a0be0",
+  "seedHead": "d8d6ea29b18b3b3c72a08af94d54687d0448f1e2"
+}
