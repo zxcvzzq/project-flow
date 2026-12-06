@@ -1,0 +1,337 @@
+{
+  "id": "PF-STAGE-AUD-01",
+  "title": "贯穿 PF-CONTRACT-01 / PF-CHECK-01 / PF-GATE-01B（含 FIX）的独立跨包审计",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-CONTRACT-01",
+    "PF-CONTRACT-01-FIX",
+    "PF-CHECK-01",
+    "PF-CHECK-01-FIX",
+    "PF-GATE-01B",
+    "PF-GATE-01B-FIX"
+  ],
+  "role": "auditor",
+  "owner": "independent-auditor",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-stage-aud",
+    "head": "c423749"
+  },
+  "objective": "落实计划 57 第 99 行“W3 另做一次贯穿三包的独立审计”：在固定基线 c423749（完整 OID c42374949acf5179d73b99852bd2ec620ef481fb）的主线历史中，只读复核 PF-CONTRACT-01（+FIX）、PF-CHECK-01（+FIX）、PF-GATE-01B（+FIX）三包的交付链，逐包给出 delivery / receipt / audit 的 commit 并验证引用可解析、无悬空、无循环、无未绑定资产；复算至少 6 个关键哈希以核对 schema_version / plan_version / criteria 规范哈希 / gate.json / package manifest / evidence blob 在三包之间的版本传递；用只读来源记录核对三个包的 builder / auditor / reviewer 实际模型与会话及独立性表述；抽查至少 8 条被审包引用的 evidence 在其声明 commit 与当前基线上的可达性；最后给出 ACCEPTED / CHANGES_REQUESTED / BLOCKED 之一、跨包结论（可收口 / 有条件收口 / 不可收口）与 P0/P1/P2 分级。审计对象是主线历史中的既有提交，不重跑已接收包的交付，不修改任何被审包；本包 30 分钟硬上限（primary 25 分钟 + extension 5 分钟），先写回执骨架再取证，到 25 分钟必须落回执，未完成项写 unverified。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+      "section": "§3 第 99 行“W3 另做一次贯穿三包的独立审计”与依赖放行条件；§2.2 包状态与原始/FIX 裁决口径；§4 合同与数据绑定；§8.1 收口顺序（合并后不得以 main 重跑 builder 回执）"
+    },
+    {
+      "path": "docs/engineering/plans/PF-CONTRACT-01-SCHEMA.md",
+      "section": "§2 任务包字段、§3 封本格式、§4 规范 JSON 与哈希（含任务包投影哈希）、§5 校验顺序与失败语义、§6 版本与轮换（plan_version 只增不减）"
+    },
+    {
+      "path": "docs/engineering/plans/PF-CHECK-01-SCHEMA.md",
+      "section": "§2 任务包合同 v1（check_contract / planVersion / objectVersion=facts.head）、§3 回执与证据、§4 角色来源与核验算法、§5 规则与退出语义（CR-14..CR-17）"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-CONTRACT-01-2026-12-05.md",
+      "section": "原始裁决 CHANGES_REQUESTED、审计与 base 提交、F1 阻断项与 F2–F6"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-CONTRACT-01-FIX-2026-12-05.md",
+      "section": "FIX 裁决 ACCEPTED、交付/审计提交、残留 R1–R6"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-CHECK-01-2026-12-06.md",
+      "section": "原始裁决 CHANGES_REQUESTED、F-01/F-02/F-03、独立性与来源限制（closed:false、同模型非盲）"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-CHECK-01-FIX-2026-12-06.md",
+      "section": "FIX 裁决 ACCEPTED、绑定 A/D/回执、四项检查结果与保留限制"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-GATE-01B-2026-12-06.md",
+      "section": "原始裁决 CHANGES_REQUESTED、A/D/R/U/V 对象、F-01/F-02 与收口条件"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-GATE-01B-FIX-2026-12-06.md",
+      "section": "FIX 裁决 ACCEPTED 与全包 ACCEPTED_WITH_LIMITATION、对象与提交链（含 R_FIX=1874e23 悬空说明）、保留限制"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-RECOVERY.md",
+      "section": "原审档案恢复索引：ca68843 / 151193a / 3cd20f2 的主线接入与原审结论"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-GATE-01B.md",
+      "section": "front matter verified_against、## 交付事实 的 8 条 evidence blob、## 检查结果 的 planVersion=2/objectVersion、## 派单预算"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-GATE-01B-AUD.md",
+      "section": "原审回执：Review conclusion、C6 provenance、raw 证据清单、未验证与独立性人工裁决"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-CHECK-01.md",
+      "section": "阶段回执的 ## 检查结果（planVersion/objectVersion）与 pending_review 状态"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-CHECK-01-FIX.md",
+      "section": "FIX 回执的 ## 检查结果（planVersion/objectVersion）与证据路径"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-CONTRACT-01.md",
+      "section": "首包回执的对象绑定、派单预算与封本相关声明"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CONTRACT-01.task.json",
+      "section": "plan_version、delivery、estimate、repo 字段（版本传递核对对象）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-GATE-01B.task.json",
+      "section": "plan_version=2 与 check_contract.planVersion（版本传递核对对象）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-GATE-01B-FIX.task.json",
+      "section": "plan_version=1 与 check_contract.planVersion（与 GATE-01B 的版本关系核对对象）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-RUN-TIMEOUT-01-AUD.task.json",
+      "section": "审计任务包结构样例：字段形状、estimate、delivery、output_schema"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-TIMEOUT-01-AUD.md",
+      "section": "审计任务书样例：固定对象、写集、席位声明、证据与回执要求"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-STAGE-AUD-01.md",
+      "section": "全文。本任务书是本包的执行依据；不得以口头结论替代原始输出"
+    },
+    {
+      "path": "skills/project-flow-auditor/SKILL.md",
+      "section": "只读执行、独立性、审计意见与交件"
+    },
+    {
+      "path": "docs/engineering/evidence/agent-runs.jsonl",
+      "section": "只读来源核对（C3）：实际行数与是否含三包任务 ID；不得补造行"
+    },
+    {
+      "path": "docs/engineering/evidence/quota.jsonl",
+      "section": "只读来源核对（C3）：额度/换席记录；缺失即 unverified"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "共享解析：criteria/estimate/delivery/doc_impact/experience 的实际约束（核对被审包字段时以实现为准）"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "section": "CR-01/02/04/05/06/07/08/09/11/12 与 DOC-01 的精确判定（回执必须满足的机械条件）"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "实际变更集合 = git diff <base>...HEAD ∪ git status --porcelain -uall；FACT 层仅在回执含 ## 交付事实 时生效"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/PF-STAGE-AUD-01.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-01.md",
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-01.md",
+    "docs/engineering/evidence/PF-STAGE-AUD-01/**",
+    "docs/engineering/experience/GEN-PF-STAGE-AUD-01.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/DESIGN.md",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/PF-GATE-01B-RECOVERY.md",
+    "docs/engineering/evidence/PF-CONTRACT-01-AUD/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-FIX/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-FIX-AUD/**",
+    "docs/engineering/evidence/PF-CHECK-01/**",
+    "docs/engineering/evidence/PF-CHECK-01-AUD/**",
+    "docs/engineering/evidence/PF-CHECK-01-FIX/**",
+    "docs/engineering/evidence/PF-GATE-01B/**",
+    "docs/engineering/evidence/PF-GATE-01B-AUD/**",
+    "docs/engineering/evidence/PF-GATE-01B-FIX/**",
+    "docs/engineering/evidence/PF-GATE-01B-FIX-AUD/**",
+    "docs/engineering/tasks/PF-CONTRACT-01.task.json",
+    "docs/engineering/tasks/PF-CONTRACT-01-AUD.task.json",
+    "docs/engineering/tasks/PF-CONTRACT-01-FIX.task.json",
+    "docs/engineering/tasks/PF-CONTRACT-01-FIX-AUD.task.json",
+    "docs/engineering/tasks/PF-CHECK-01.task.json",
+    "docs/engineering/tasks/PF-CHECK-01-AUD.task.json",
+    "docs/engineering/tasks/PF-CHECK-01-FIX.task.json",
+    "docs/engineering/tasks/PF-GATE-01B.task.json",
+    "docs/engineering/tasks/PF-GATE-01B-AUD.task.json",
+    "docs/engineering/tasks/PF-GATE-01B-FIX.task.json",
+    "docs/engineering/tasks/PF-GATE-01B-FIX-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CONTRACT-01.md",
+    "docs/engineering/tasks/任务书-PF-CONTRACT-01-AUD.md",
+    "docs/engineering/tasks/任务书-PF-CONTRACT-01-FIX.md",
+    "docs/engineering/tasks/任务书-PF-CONTRACT-01-FIX-AUD.md",
+    "docs/engineering/tasks/任务书-PF-CHECK-01.md",
+    "docs/engineering/tasks/任务书-PF-CHECK-01-AUD.md",
+    "docs/engineering/tasks/任务书-PF-CHECK-01-FIX.md",
+    "docs/engineering/tasks/任务书-PF-GATE-01B.md",
+    "docs/engineering/tasks/任务书-PF-GATE-01B-AUD.md",
+    "docs/engineering/tasks/任务书-PF-GATE-01B-FIX.md",
+    "docs/engineering/tasks/任务书-PF-GATE-01B-FIX-AUD.md",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01.md",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01-FIX.md",
+    "docs/engineering/tasks/交付-PF-CONTRACT-01-FIX-AUD.md",
+    "docs/engineering/tasks/交付-PF-CHECK-01.md",
+    "docs/engineering/tasks/交付-PF-CHECK-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-CHECK-01-FIX.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B-AUD.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B-FIX.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B-FIX-AUD.md",
+    "docs/engineering/experience/GEN-PF-CONTRACT-01.md",
+    "docs/engineering/experience/GEN-PF-CONTRACT-01-AUD.md",
+    "docs/engineering/experience/GEN-PF-CONTRACT-01-FIX.md",
+    "docs/engineering/experience/GEN-PF-CHECK-01-FIX.md",
+    "docs/engineering/experience/GEN-PF-GATE-01B.md",
+    "docs/engineering/experience/GEN-PF-GATE-01B-AUD.md",
+    "docs/engineering/experience/GEN-PF-GATE-01B-FIX.md",
+    "docs/engineering/experience/GEN-PF-GATE-01B-FIX-AUD.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "三包链与引用完整性。对 PF-CONTRACT-01（+FIX）、PF-CHECK-01（+FIX）、PF-GATE-01B（+FIX）逐包给出 delivery / receipt / audit 三类 commit 的完整 OID，并用 git cat-file -t 逐个验证对象类型（记录命令原文与退出码，退出码必须在未接管道的情况下取得）。验证：(a) 无悬空引用（含被审裁决点名的 R_FIX=1874e23 与任何 manifest/seal/probe 引用）；(b) 引用图无循环（回执 verified_against 不得指向自身提交或 base，交付哈希与回执哈希不得互相冒充）；(c) 无未绑定资产（被声明为受保护/封存的资产若既不在声明 commit 可达、也无仓外受控位置，记为未绑定）。逐包写明原始裁决与 FIX 后裁决，PF-CONTRACT-01、PF-CHECK-01、PF-GATE-01B 的原始裁决均为 CHANGES_REQUESTED，禁止在任何措辞中写成通过；PF-GATE-01B 的最终状态必须写作 ACCEPTED_WITH_LIMITATION 并保留 C4 独立保管人双端见证限制。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-01/chain.md"
+    },
+    {
+      "id": "C2",
+      "statement": "版本与哈希传递。核对 schema_version / plan_version / check_contract.planVersion / criteria 规范 JSON 哈希 / gate.json / package.json（package manifest）/ evidence blob 在三包之间是否一致，并复算至少 6 个关键哈希，每个给出对象、命令、退出码与实际值。最低复算集合：(1) PF-CONTRACT-01.task.json 的 criteria 规范 JSON SHA-256；(2) PF-CHECK-01-FIX.task.json 的 criteria 规范 JSON SHA-256；(3) PF-GATE-01B.task.json 的 criteria 规范 JSON SHA-256；(4) gate.json 在 GATE-01B 的 D=4ddff18、D_FIX=6d7cc6d 与基线 c423749 上的 git blob OID 与 shasum -a 256 字节哈希；(5) package.json 在同样三个对象上的 blob OID 与字节哈希；(6) 交付-PF-GATE-01B.md ## 交付事实 声明的 8 条 evidence blob OID 逐条与 git rev-parse <commit>:<path> 比对；(7) 交付-PF-GATE-01B-AUD.md 声明的回执 blob 与 ca68843 上该文件的实际 blob 比对；(8) src/core/check-provenance.ts 在 907f9ec 与 2e3cac8 上的 blob OID（FIX 前后差异）。必须回答三个问题：是否存在用后一版哈希覆盖前一版；是否存在用回执哈希代替交付哈希（verified_against 指向回执提交而非交付提交）；是否存在用 lead 的机械提交掩盖缺口（被审裁决记载的机械提交包括 26a51cc、619b9de、151193a/3cd20f2、343d7ce/f29a528，逐一说明其性质与是否改变证据字节）。若审计时 ~/.project-flow/seals 不存在或三包任一包无 dispatch_contract，则封本哈希链记为 unverified 并写明观察到的事实，不得推断为已验证。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-01/version-hash.md"
+    },
+    {
+      "id": "C3",
+      "statement": "独立性与来源。用只读方式核对三个包的 builder / auditor / reviewer 实际模型与会话：node src/cli.ts runs --task=<ID> --role=<role> --json（每个被审包及其 FIX/AUD 包各查一次）、docs/engineering/evidence/agent-runs.jsonl 与 quota.jsonl 的只读统计、被审回执 ## 派单预算 与各裁决记载的模型/会话、以及仓外 provenance manifest（若可读，只读核对 closed / attempts / actualModel / sessionRef / parentSessionRef / contextFrom / blindInputRef）。逐包判断是否同模型、同会话、是否先读施工证据、是否非盲；核对回执与裁决是否把 same-model 写成 independent（PF-CHECK-01 审计为 deepseek 同模型且非盲、PF-GATE-01B 审计与 builder 同属 deepseek 族、PF-CHECK-01-FIX 与 PF-GATE-01B-FIX 的只读复核为 grok-4.7）。来源缺失一律写 unverified 并列出缺什么，禁止补造台账行或把“未找到”写成“已排除”。同时如实记录本包自身的席位关系：起草席为 MiniMax M4（CodeBuddy），执行席首选 grok-47-audit-exec（Grok 4.7）、fallback dsh-audit，二者分别与被审包的 grok-47-ro 复核席同模型族、与被审包的 dsh-audit 审计席同名；本包独立性只能由“不同会话 + 未读施工证据 + 事后写入范围核验”支撑，最终独立性裁定归 lead。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-01/independence.md"
+    },
+    {
+      "id": "C4",
+      "statement": "证据持久化。抽查至少 8 条被审包回执/裁决引用的 evidence，逐条给出 path、声明 commit、git cat-file -t <commit>:<path> 的命令与退出码、以及在基线 c423749 上是否仍可达，结论只写“可达”或“不可达”。抽查必须覆盖：交付-PF-GATE-01B.md ## 交付事实 的 8 条 evidence（observations.json、boundary.md、regression.md、mapping.md、red-before-green.txt、regression-baseline-compare.txt、boundary-probe.txt、docs/DESIGN.md）、交付-PF-CHECK-01-FIX.md 引用的 observations.json / stage-count.md / regression.md、以及 PF-CONTRACT-01-AUD 裁决点名的 managed-bypass.mjs。必须回答：是否有证据只存在于 /tmp 或临时 clone；是否有证据被后续提交删除或改写；是否有 manifest 指向仓外路径而仓内无对应对象（PF-GATE-01B 原审档案由 PF-GATE-01B-RECOVERY.md 记录为曾不可达、已恢复，须独立复核而非直接采信）。不可达项按 P0/P1/P2 分级并写明影响。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-01/evidence-reachability.md"
+    },
+    {
+      "id": "C5",
+      "statement": "只读、回执与质量。证明本审计未改产品：记录 git status --porcelain -uall 与 git diff --name-only 的实际输出，写入路径全部落在 allowed_paths 五项之内，未命中任何 forbidden_paths；不 commit、不 push、不运行 flow gate、不跑全量 npm test / npm run check。收口命令 node src/cli.ts check-return --repo=. --task=docs/engineering/tasks/PF-STAGE-AUD-01.task.json --receipt=docs/engineering/tasks/交付-PF-STAGE-AUD-01.md --base=HEAD --json 必须 exit 0 且 summary.errors=0（warning 允许，但必须逐条列出并说明）。回执十节齐全（一句话结果 / 逐条判据结论 / 变更文件 / 验证证据 / 未验证 / 自决记录 / 需要人工复核 / 经验系统交付检查 / 本次发现 / 需要决定），并含 Review conclusion（ACCEPTED / CHANGES_REQUESTED / BLOCKED 三选一）与 ## 独立性记录；front matter 六字段齐全且 owner 与 reviewer=lead 不同；未验证项如实登记，不得写成已排除。最后给出跨包结论（可收口 / 有条件收口 / 不可收口）与 P0/P1/P2 分级清单。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-01/receipt-quality.md"
+    }
+  ],
+  "non_goals": [
+    "不重跑已接收包的交付，不复现被审包的测试矩阵或反例探针，不重新裁决任何已接收包的结论。",
+    "不修改任何被审包、产品代码、测试、gate.json、package.json、计划、裁决、历史证据、台账与 docs/kit。",
+    "不运行 flow gate、auto run、flow push、flow run；不 commit、不 push、不接触任何真实远端。",
+    "不跑全量 npm test / npm run check / npm run docs:check / npm run typecheck；定向 node 测试最多 2 个。",
+    "不补造 agent-runs.jsonl / quota.jsonl 行，不生成封本，不晋升任何 GEN 经验，不改写历史回执。",
+    "不评价模型能力或人员，不替代负责人对独立性、正式运行授权与发布决定的裁决。"
+  ],
+  "red_lines": [
+    "写入仅限 allowed_paths 五项；其余一切（含被审包的回执/证据/任务包/任务书/裁决、计划、台账、gate.json、models*.json、.flow.json、docs/kit）只读。",
+    "审计必须自己执行命令；不得把 builder/auditor 的回执、证据文件或历史日志当作独立证据，每条结论给 file:line、commit、命令原文与退出码。",
+    "退出码必须在未接管道的情况下取得（形如 git cat-file -t <sha>; echo \"exit=$?\"），不得用 head/tail 覆盖退出码。",
+    "30 分钟硬上限：到 25 分钟必须落回执，未完成项写 unverified；不得用全量测试、flow gate 或额外探针填时间。",
+    "不得把 PF-CONTRACT-01 / PF-CHECK-01 / PF-GATE-01B 的原始 CHANGES_REQUESTED 写成通过；不得把 same-model 写成 independent；不得把“未找到”写成“已排除”。",
+    "不得声称起草席 MiniMax M4 是 Astra，不得声称负责人已批准本包、替代起草豁免或任何未批准事项；独立性裁定与豁免追认归 lead/负责人。",
+    "判据不满足时如实写 CHANGES_REQUESTED 或 BLOCKED 并停止，不得越权修复、不得放宽判据、不得修改本任务包。"
+  ],
+  "experience": {
+    "note": "起草时在 /Applications/My_everything/dsh/project-flow 上执行 lesson suggest --include-kit --role=auditor（operator 库 7 条可读、通用库 17 条可读、项目库可读）：--tag=审计 与 --tag=哈希 均 entries 为空；--tag=证据 命中 OP-006（doc_impact 声明与回执交叉核对）；--tag=独立 命中 L-001（跨入口一致性测试）与 LESSON-GEN-003（验证结果要独立复核，不能只信成功输出）；--tag=门禁 命中 LESSON-GEN-013（守卫/门禁自身要能证明会红，防缓存假绿）。本包为只读跨包审计，注入 LESSON-GEN-003 与 LESSON-GEN-013 两条；OP-006 与 L-001 列入 rejected 并写明理由。",
+    "candidates": [
+      {
+        "id": "LESSON-GEN-003",
+        "hit": "kit/06-通用经验; tag 独立",
+        "rule": "验证结果要独立复核，不能只信成功输出。",
+        "why": "C1/C3/C4 的核心要求正是不得采信被审包的回执与证据，必须由本席自行执行命令复算。",
+        "evidence": "kit/06-通用经验 条目 LESSON-GEN-003（通用库，仓外只读）"
+      },
+      {
+        "id": "LESSON-GEN-013",
+        "hit": "kit/06-通用经验; tag 门禁",
+        "rule": "守卫/门禁自身要能证明会红，并防缓存假绿。",
+        "why": "C2 要求复算哈希并核对版本传递，C5 要求收口 check-return 真实 exit 0；两者都需要能区分“真的通过”与“缓存/范围造成的假绿”。",
+        "evidence": "kit/06-通用经验 条目 LESSON-GEN-013（通用库，仓外只读）"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 声明与回执交叉核对由 check-return 的 DOC-01 机械执行；本包 doc_impact 只有 note，不需要注入该经验。"
+      },
+      {
+        "id": "L-001",
+        "reason": "跨入口一致性测试属于实现侧做法；本包只读、不改代码、不新增测试。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "本包只新增本审计的证据目录、审计回执、本任务包/任务书与一条 GEN 经验提案；三包的产品文档（docs/DESIGN.md 等）按固定 Git 对象只读核对，本任务不更新任何产品文档。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "estimate": {
+    "minutes": 25,
+    "extensionMinutes": 5,
+    "confidence": "low",
+    "basis": "负责人 2026-12-07 指示 Grok 周额度仅余约 8%，本批改用 Grok + CC qwen 分执行：Grok 只做 C1/C2 机械抽检（已尝试，因 max turns 提前结束，未形成可用证据），CC qwen 负责 C1–C5 全量独立审计与终稿。qwen 读命令输出与主线历史；30 分钟硬上限下未完成项必须写 unverified。",
+    "primary": "cc-qwen38-flash-audit-exec",
+    "fallback": [
+      "dsh-audit",
+      "grok-47-audit-exec"
+    ],
+    "effectiveMinutes": 25
+  },
+  "output_schema": {
+    "sections": [
+      "Review conclusion",
+      "一句话结果",
+      "逐条判据结论",
+      "变更文件",
+      "验证证据",
+      "Findings",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定",
+      "独立性记录"
+    ],
+    "max_words": 3000
+  },
+  "authoring": {
+    "seat": "MiniMax M4 via CodeBuddy",
+    "output_ref": "minimax-stage-aud-draft/PF-STAGE-AUD-01/v1",
+    "content_sha256": "0b25a2e0604e3f9e8a601e2f585028b98090da7ae1821da47ef6bf364e11cd63",
+    "waiver": {
+      "approval_ref": "owner-msg-2026-12-07-m29730",
+      "reason": "Astra 已恢复并重置周额度，但负责人 2026-12-07 指示“这次就按你说的做”，即按 lead 推荐由 MiniMax M4 起草本批；负责人随后要求 Grok 与 CC qwen 分执行，本包因此改为 qwen 主审。替代起草豁免仍待负责人最终追认。",
+      "substitute": "MiniMax M4 via CodeBuddy"
+    }
+  }
+}
