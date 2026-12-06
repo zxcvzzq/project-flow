@@ -1,0 +1,72 @@
+{
+  "runId": "f15df2b3",
+  "head": "37bf7495126a6eb6973b5bd5fec2e86eb9e12596",
+  "worktreeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "worktreeDirty": false,
+  "configHash": "8f7a28c3228ed7cde91ff3aa777cb59d39915eb5ff7eb2a0e51ccd3e9ad17596",
+  "standardVersion": null,
+  "kitVersion": null,
+  "ranAt": "2026-12-06T04:17:55.382Z",
+  "ok": true,
+  "steps": [
+    {
+      "id": "first",
+      "name": "first",
+      "command": "node -e \"process.exit(0)\"",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 38,
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "second",
+      "name": "second",
+      "command": "node -e \"process.exit(0)\"",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 38,
+      "stdoutTail": "",
+      "stderrTail": ""
+    }
+  ],
+  "environment": {
+    "id": "formal-evidence-env",
+    "status": "passed",
+    "recheckBeforeEachStep": false,
+    "checks": [
+      {
+        "id": "env-probe",
+        "phase": "pre",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 44,
+        "stdoutTail": "env-ok",
+        "stderrTail": ""
+      }
+    ]
+  },
+  "formal": {
+    "schemaVersion": 1,
+    "approvalSha256": "34455d83e6aba03acc527631740051f371adf30561fdc2c06c1d85ae84f3d895",
+    "environmentId": "formal-evidence-env",
+    "cases": [
+      {
+        "stepId": "first",
+        "checkId": "CHECK-FIRST",
+        "caseId": "CASE-FIRST",
+        "expectedExit": 0,
+        "actualExit": 0,
+        "status": "passed"
+      },
+      {
+        "stepId": "second",
+        "checkId": "CHECK-SECOND",
+        "caseId": "CASE-SECOND",
+        "expectedExit": 0,
+        "actualExit": 0,
+        "status": "passed"
+      }
+    ]
+  }
+}

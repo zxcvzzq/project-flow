@@ -98,7 +98,13 @@ import {
   renderPushDryRun,
   renderPushResult,
 } from './commands/push.ts';
-import { GateInputError, runGate, runGateDryRun } from './commands/gate.ts';
+import {
+  GateInputError,
+  runGate,
+  runGateDryRun,
+  runGateFormal,
+  verifyGateCredential,
+} from './commands/gate.ts';
 import { renderGateDryRunHuman, renderGateHuman } from './core/gate.ts';
 import {
   EvidenceConflictError,
@@ -142,6 +148,8 @@ const JSON_SCHEMA_VERSION = 1;
  */
 const JSON_MODE = process.argv.includes('--json');
 
+/** Whether FLOW_RUN_ID was supplied by the caller (formal gate must then match the approved id). */
+const RUN_ID_EXPLICIT = process.env.FLOW_RUN_ID !== undefined;
 /** Short runId for this invocation; shared with gate reports and the run log (gate reads the same env var). */
 const RUN_ID = process.env.FLOW_RUN_ID ?? createRunId();
 process.env.FLOW_RUN_ID = RUN_ID;
@@ -248,7 +256,7 @@ const GUARD_USAGE = `${GUARD_INSTALL_USAGE}\n${GUARD_STATUS_USAGE}`;
 const PUSH_USAGE =
   'Usage: flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]';
 const GATE_USAGE =
-  'Usage: flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n  --dry-run only previews the steps that would run; no commands, no report or ledger writes; invalid config still exits 2.';
+  'Usage: flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n       flow gate --formal --approval=<approval.json> [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--json]\n       flow gate --verify=<credential.json> [--config=<gate.json>] [--dir=<project-dir>] [--json]\n  --dry-run only previews the steps that would run; --formal signs one approved run (exclusive archive plus hash-chained index); --verify is read-only. Invalid input exits 2; a failed case or verification mismatch exits 1.';
 const EVIDENCE_ADD_USAGE =
   'Usage: flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--break-lock] [--no-wait] [--json]';
 const EVIDENCE_LIST_USAGE =
@@ -2341,6 +2349,30 @@ function reportGateInputError(error: GateInputError): number {
   return 2;
 }
 
+function renderFormalSummary(result: {
+  credentialPath: string | null;
+  credentialSha256: string | null;
+  reportSha256: string | null;
+  approvalSha256: string;
+  indexEntry: { runId: string; prevHash: string | null; entryHash: string } | null;
+}): string[] {
+  const lines: string[] = [];
+  if (result.credentialPath === null) {
+    lines.push('Formal run not signed: no credential was written.');
+    return lines;
+  }
+  lines.push(`Formal credential: ${result.credentialPath}`);
+  lines.push(`Approval sha256: ${result.approvalSha256}`);
+  lines.push(`Report sha256: ${result.reportSha256 ?? 'unknown'}`);
+  lines.push(`Credential sha256: ${result.credentialSha256 ?? 'unknown'}`);
+  if (result.indexEntry !== null) {
+    lines.push(
+      `Archive index entry: runId=${result.indexEntry.runId} prevHash=${result.indexEntry.prevHash ?? 'null'} entryHash=${result.indexEntry.entryHash}`,
+    );
+  }
+  return lines;
+}
+
 function runGateCommand(argv: string[]): number {
   const { values } = parseArgs({
     args: argv,
@@ -2349,6 +2381,9 @@ function runGateCommand(argv: string[]): number {
       dir: { type: 'string' },
       report: { type: 'string' },
       'dry-run': { type: 'boolean' },
+      formal: { type: 'boolean' },
+      approval: { type: 'string' },
+      verify: { type: 'string' },
       json: { type: 'boolean' },
     },
     strict: true,
@@ -2358,6 +2393,29 @@ function runGateCommand(argv: string[]): number {
   if (values.config === '') fail('--config requires a non-empty file path.', GATE_USAGE);
   if (values.dir === '') fail('--dir requires a non-empty directory path.', GATE_USAGE);
   if (values.report === '') fail('--report requires a non-empty file path.', GATE_USAGE);
+  if (values.approval === '') fail('--approval requires a non-empty file path.', GATE_USAGE);
+  if (values.verify === '') fail('--verify requires a non-empty file path.', GATE_USAGE);
+
+  const signing = values.formal === true || values.approval !== undefined;
+  const verifying = values.verify !== undefined;
+  if (verifying && signing) {
+    fail('--verify cannot be combined with --formal or --approval: verification is read-only.', GATE_USAGE);
+  }
+  if (verifying && values['dry-run'] === true) {
+    fail('--verify cannot be combined with --dry-run.', GATE_USAGE);
+  }
+  if (verifying && values.report !== undefined) {
+    fail('--verify is read-only and does not accept --report.', GATE_USAGE);
+  }
+  if (values.formal === true && values.approval === undefined) {
+    fail('--formal requires --approval=<path>: signing is explicit, never implicit.', GATE_USAGE);
+  }
+  if (values.approval !== undefined && values.formal !== true) {
+    fail('--approval requires --formal: approval alone is not a signing mode.', GATE_USAGE);
+  }
+  if (values['dry-run'] === true && signing) {
+    fail('--dry-run cannot be combined with --formal or --approval: a preview never signs.', GATE_USAGE);
+  }
 
   const options = {
     ...(values.config !== undefined ? { configPath: values.config } : {}),
@@ -2367,6 +2425,20 @@ function runGateCommand(argv: string[]): number {
   };
 
   try {
+    if (verifying) {
+      const result = verifyGateCredential({ ...options, credentialPath: values.verify as string });
+      if (values.json === true) {
+        process.stdout.write(`${JSON.stringify(withSchema(result))}\n`);
+      } else if (result.ok) {
+        console.log(`verify passed: runId=${result.runId ?? 'unknown'} credential=${result.credentialPath}`);
+        console.log(`archive: ${result.archiveDir ?? 'unknown'} (${result.indexLength} index entr${result.indexLength === 1 ? 'y' : 'ies'})`);
+      } else {
+        console.log(`verify failed: runId=${result.runId ?? 'unknown'} credential=${result.credentialPath}`);
+        for (const issue of result.issues) console.log(`  [${issue.code}] ${issue.message}`);
+      }
+      return result.ok ? 0 : 1;
+    }
+
     if (values['dry-run'] === true) {
       const plan = runGateDryRun(options);
       if (values.json === true) {
@@ -2375,6 +2447,40 @@ function runGateCommand(argv: string[]): number {
         for (const line of renderGateDryRunHuman(plan)) console.log(line);
       }
       return 0;
+    }
+
+    if (signing) {
+      const result = runGateFormal({
+        ...options,
+        approvalPath: values.approval as string,
+        runIdExplicit: RUN_ID_EXPLICIT,
+      });
+      if (values.json === true) {
+        process.stdout.write(
+          `${JSON.stringify(
+            withSchema({
+              ...result.report,
+              formal: {
+                ...(result.report.formal ?? {}),
+                credentialPath: result.credentialPath,
+                credentialSha256: result.credentialSha256,
+                reportSha256: result.reportSha256,
+                approvalSha256: result.approvalSha256,
+                indexEntry: result.indexEntry,
+              },
+            }),
+          )}\n`,
+        );
+      } else {
+        for (const line of renderGateHuman(result.report)) console.log(line);
+        for (const line of renderFormalSummary(result)) console.log(line);
+        if (!result.reconciliation.ok) {
+          for (const mismatch of result.reconciliation.mismatches) {
+            console.log(`  [case ${mismatch.code}] ${mismatch.message}`);
+          }
+        }
+      }
+      return result.report.ok && result.credentialPath !== null ? 0 : 1;
     }
 
     const result = runGate(options);

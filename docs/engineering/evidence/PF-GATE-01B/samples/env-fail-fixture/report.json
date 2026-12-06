@@ -1,0 +1,72 @@
+{
+  "runId": "00013c63",
+  "head": "8218fa66c9c2a37d9e24b7ad82c7319b303134be",
+  "worktreeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "worktreeDirty": false,
+  "configHash": "1aed8e5f313bee27f50425ab293b4d0a24c7700a8d700c7203492343a2b75782",
+  "standardVersion": null,
+  "kitVersion": null,
+  "ranAt": "2026-12-06T04:17:57.708Z",
+  "ok": false,
+  "steps": [
+    {
+      "id": "first",
+      "name": "first",
+      "command": "node -e \"process.exit(0)\"",
+      "status": "skipped",
+      "exitCode": null,
+      "durationMs": 0,
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "second",
+      "name": "second",
+      "command": "node -e \"process.exit(0)\"",
+      "status": "skipped",
+      "exitCode": null,
+      "durationMs": 0,
+      "stdoutTail": "",
+      "stderrTail": ""
+    }
+  ],
+  "environment": {
+    "id": "formal-evidence-env",
+    "status": "failed",
+    "recheckBeforeEachStep": false,
+    "checks": [
+      {
+        "id": "env-probe",
+        "phase": "pre",
+        "status": "failed",
+        "exitCode": 0,
+        "durationMs": 42,
+        "stdoutTail": "wrong-identity",
+        "stderrTail": "[flow gate] environment check env-probe did not print expected text \"env-ok\"."
+      }
+    ]
+  },
+  "formal": {
+    "schemaVersion": 1,
+    "approvalSha256": "c4a01e14bb33914decde076d5004f1e42336de3f7b8530bb2a000f5b6dab78ab",
+    "environmentId": "formal-evidence-env",
+    "cases": [
+      {
+        "stepId": "first",
+        "checkId": "CHECK-FIRST",
+        "caseId": "CASE-FIRST",
+        "expectedExit": 0,
+        "actualExit": null,
+        "status": "skipped"
+      },
+      {
+        "stepId": "second",
+        "checkId": "CHECK-SECOND",
+        "caseId": "CASE-SECOND",
+        "expectedExit": 0,
+        "actualExit": null,
+        "status": "skipped"
+      }
+    ]
+  }
+}

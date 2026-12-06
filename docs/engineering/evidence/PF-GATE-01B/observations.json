@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "observations": [
+    {
+      "checkId": "APPROVAL-BINDING",
+      "caseId": "CONTROL",
+      "command": "flow gate --dir <fixture> --config <fixture>/gate.json --formal --approval <custody>/approval.json --json",
+      "selector": "formal preflight + environment + two approved steps",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "credential=/Applications/My_everything/dsh/project-flow-gate01b/.scratch/gate01b/evidence-probe/case.hal0o9/archive/f15df2b3/credential.json; environment=passed; steps=passed,passed; checkSentinel=true"
+    },
+    {
+      "checkId": "CASE-EXECUTION",
+      "caseId": "CONTROL",
+      "command": "same signing run",
+      "selector": "executed steps first/second with expectedExit 0",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "steps=[{\"id\":\"first\",\"status\":\"passed\",\"exitCode\":0},{\"id\":\"second\",\"status\":\"passed\",\"exitCode\":0}]"
+    },
+    {
+      "checkId": "ARCHIVE-VERIFY",
+      "caseId": "CONTROL",
+      "command": "flow gate --dir <fixture> --config <fixture>/gate.json --verify <archive>/<runId>/credential.json --json",
+      "selector": "read-only verify of the complete fixture sample",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "ok=true; runId=f15df2b3; issues=0; indexLength=1"
+    },
+    {
+      "checkId": "ARCHIVE-VERIFY",
+      "caseId": "CONTROL-REPEAT",
+      "command": "same verify command, second time",
+      "selector": "same originals verify again without writes",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "ok=true; issues=0"
+    },
+    {
+      "checkId": "APPROVAL-BINDING",
+      "caseId": "SHORT-CASES",
+      "command": "flow gate --formal --approval <approval with one of two cases> --json",
+      "selector": "formal.cases and approval.cases both omit the second step",
+      "state": "executed",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "observed": "error=formal.cases has 1 row(s) but gate.json has 2 step(s); missing step(s): second; unknown/extra step(s): none.; checkSentinel=false; report=false; archive=false"
+    },
+    {
+      "checkId": "CASE-EXECUTION",
+      "caseId": "WRONG-EXIT",
+      "command": "flow gate --formal --approval <step2 expectedExit=1, step2 actually exits 0> --json",
+      "selector": "three-step run; second step mismatch",
+      "state": "executed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "observed": "steps=[{\"id\":\"first\",\"status\":\"passed\",\"exitCode\":0},{\"id\":\"second\",\"status\":\"failed\",\"exitCode\":0},{\"id\":\"third\",\"status\":\"skipped\",\"exitCode\":null}]; credentialExists=false"
+    },
+    {
+      "checkId": "CASE-EXECUTION",
+      "caseId": "EXPECTED-NONZERO",
+      "command": "flow gate --formal --approval <step2 expectedExit=1, step2 actually exits 1> --json",
+      "selector": "approved non-zero exit is a pass and the third step runs",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "steps=[{\"id\":\"first\",\"status\":\"passed\",\"exitCode\":0},{\"id\":\"second\",\"status\":\"passed\",\"exitCode\":1},{\"id\":\"third\",\"status\":\"passed\",\"exitCode\":0}]"
+    },
+    {
+      "checkId": "CASE-EXECUTION",
+      "caseId": "SHORT-RUN",
+      "command": "reconcileFormalCases(two approved rows, one observed row)",
+      "selector": "function-level reconciliation, separate from the CLI run above",
+      "state": "executed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "observed": "ok=false; mismatches=[{\"code\":\"missing\",\"index\":1,\"stepId\":\"second\",\"message\":\"approved step 2 \\\"second\\\" was not observed.\"}]"
+    },
+    {
+      "checkId": "CASE-EXECUTION",
+      "caseId": "EXTRA-RUN",
+      "command": "reconcileFormalCases(two approved rows, three observed rows)",
+      "selector": "function-level reconciliation, separate from the CLI run above",
+      "state": "executed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "observed": "ok=false; mismatches=[{\"code\":\"extra\",\"index\":2,\"stepId\":\"third\",\"message\":\"observed step 3 \\\"third\\\" is not in the approval.\"}]"
+    },
+    {
+      "checkId": "CASE-EXECUTION",
+      "caseId": "ENV-FAIL",
+      "command": "flow gate --formal --approval <pre check prints wrong-identity> --json",
+      "selector": "environment assertion failure before any step",
+      "state": "executed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "observed": "environment=failed; steps=skipped,skipped; credentialExists=false"
+    },
+    {
+      "checkId": "APPROVAL-BINDING",
+      "caseId": "HEAD-MISMATCH",
+      "command": "flow gate --formal --approval <approval head is the previous clean commit> --json",
+      "selector": "HEAD moved after approval",
+      "state": "executed",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "observed": "error=approval.head does not match the current HEAD (approval 52f09144a23b826b90141e2bce7dcf3e1c209a6e, current 27060eb7c9eee2a91e6c1883efa3f68a36fce1c1).; checkSentinel=false"
+    },
+    {
+      "checkId": "APPROVAL-BINDING",
+      "caseId": "CONFIG-MISMATCH",
+      "command": "flow gate --formal --approval <approval configHash from the old bytes> --json",
+      "selector": "config bytes changed after approval",
+      "state": "executed",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "observed": "error=approval.configHash does not match the current config bytes (approval 8b01aa81e5798e1fe8cb35d094615ce0847d226817f1f3a2a542431381fe5529, current a4577c8e6247e1f28e594fdcf41e8edfede84410bad52d5dce1eb39c51c9b061).; checkSentinel=false"
+    },
+    {
+      "checkId": "APPROVAL-BINDING",
+      "caseId": "IN-REPO-APPROVAL",
+      "command": "flow gate --formal --approval <repo>/approval.json --json",
+      "selector": "approval file inside the repository",
+      "state": "executed",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "observed": "error=approval file must be outside the repository: /Applications/My_everything/dsh/project-flow-gate01b/.scratch/gate01b/evidence-probe/case.oRIcpR/repo/approval.json; checkSentinel=false"
+    },
+    {
+      "checkId": "APPROVAL-BINDING",
+      "caseId": "OBJECT-MISMATCH",
+      "command": "flow gate --formal --approval <guard.txt sha256 is wrong> --json",
+      "selector": "approved object digest mismatch on a clean HEAD",
+      "state": "executed",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "observed": "error=approved object \"guard.txt\" current bytes are 0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e, not the approved aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.; checkSentinel=false"
+    },
+    {
+      "checkId": "APPROVAL-BINDING",
+      "caseId": "STALE-RUN",
+      "command": "flow gate --formal --approval <already signed approval> --json",
+      "selector": "same runId signed twice",
+      "state": "executed",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "observed": "error=runId \"f15df2b3\" already has an archive target; a signed run is single-use.; indexRows=1"
+    },
+    {
+      "checkId": "ARCHIVE-VERIFY",
+      "caseId": "CREDENTIAL-EXISTS",
+      "command": "flow gate --formal --approval <runId target already exists> --json",
+      "selector": "exclusive archive target",
+      "state": "executed",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "observed": "error=runId \"cafebabe\" already has an archive target; a signed run is single-use.; preexistingBytes=\"do-not-touch\\n\""
+    },
+    {
+      "checkId": "ARCHIVE-VERIFY",
+      "caseId": "TAMPERED-REPORT",
+      "command": "flow gate --verify <credential> after changing archived report stdoutTail --json",
+      "selector": "archived report bytes differ from the credential reportSha256",
+      "state": "executed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "observed": "ok=false; issues=[\"reportSha256\"]"
+    },
+    {
+      "checkId": "ARCHIVE-VERIFY",
+      "caseId": "TAMPERED-CREDENTIAL",
+      "command": "flow gate --verify <edited credential case actualExit> --json",
+      "selector": "credential bytes no longer match the index credentialSha256",
+      "state": "executed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "observed": "ok=false; issues=[\"credentialSha256\",\"case-0\"]"
+    },
+    {
+      "checkId": "ARCHIVE-VERIFY",
+      "caseId": "TAMPERED-APPROVAL",
+      "command": "flow gate --verify <credential> after changing archived approval executor --json",
+      "selector": "archived approval bytes differ from the credential approvalSha256",
+      "state": "executed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "observed": "ok=false; issues=[\"approvalSha256\",\"approval-executor\"]"
+    },
+    {
+      "checkId": "ARCHIVE-VERIFY",
+      "caseId": "BROKEN-INDEX",
+      "command": "flow gate --verify <second credential> after changing the first index prevHash --json",
+      "selector": "broken hash chain",
+      "state": "executed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "observed": "ok=false; issues=[\"index\"]"
+    },
+    {
+      "checkId": "CASE-EXECUTION",
+      "caseId": "TIMEOUT",
+      "command": "flow gate --formal --approval <first step timeoutMs=150> --json",
+      "selector": "step killed by timeout",
+      "state": "executed",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "observed": "steps=[{\"id\":\"slow\",\"status\":\"failed\",\"exitCode\":null},{\"id\":\"never\",\"status\":\"skipped\",\"exitCode\":null}]; credentialExists=false"
+    },
+    {
+      "checkId": "APPROVAL-BINDING",
+      "caseId": "MID-RUN-DRIFT",
+      "command": "flow gate --formal --approval <guard.txt approved; first step rewrites it> --json",
+      "selector": "pre-signing re-check of approved bytes",
+      "state": "executed",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "observed": "error=approved object \"guard.txt\" changed during the run (0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e -> 6d749f6d23f2871fcb64b29c68833080ce6d824b9ad25de330d1b881fee49499).; credentialExists=false"
+    }
+  ]
+}

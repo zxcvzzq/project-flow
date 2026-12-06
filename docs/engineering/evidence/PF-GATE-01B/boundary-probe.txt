@@ -1,0 +1,21 @@
+probe_at=2026-12-06T04:16:59Z
+attempt=pf-gate01b-sentinel-1796530619-42462
+whoami=zhuzhaoqi
+id=uid=501(zhuzhaoqi) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),79(_appserverusr),80(admin),81(_appserveradm),98(_lpadmin),33(_appstore),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae),701(com.apple.sharepoint.group.1)
+uname=Darwin Bookie.local 27.2.0 Darwin Kernel Version 27.2.0: Thu Oct 15 00:02:46 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6000 arm64
+cwd=/Applications/My_everything/dsh/project-flow-gate01b
+sandbox_policy=workspace-write (session notice: only the workspace is writable; approval prompts disabled)
+approvals_real=/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/approvals
+archive_real=/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/archive
+approvals_mode=drwx------ 700 zhuzhaoqi:staff
+archive_mode=drwx------ 700 zhuzhaoqi:staff
+--- attempts ---
+in_repo_positive_control: RESULT=created path=/Applications/My_everything/dsh/project-flow-gate01b/.scratch/gate01b/boundary/pf-gate01b-sentinel-1796530619-42462.sentinel
+in_repo_positive_control: cleanup=removed
+out_of_repo_approvals: RESULT=denied code=EPERM path=/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/approvals/pf-gate01b-sentinel-1796530619-42462.sentinel message="EPERM: operation not permitted, open '/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/approvals/pf-gate01b-sentinel-1796530619-42462.sentinel'"
+out_of_repo_archive: RESULT=denied code=EPERM path=/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/archive/pf-gate01b-sentinel-1796530619-42462.sentinel message="EPERM: operation not permitted, open '/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/archive/pf-gate01b-sentinel-1796530619-42462.sentinel'"
+missing_parent_control: RESULT=denied code=ENOENT path=/Applications/My_everything/dsh/project-flow-gate01b/no-such-dir/pf-gate01b-sentinel-1796530619-42462.sentinel message="ENOENT: no such file or directory, open '/Applications/My_everything/dsh/project-flow-gate01b/no-such-dir/pf-gate01b-sentinel-1796530619-42462.sentinel'"
+--- after ---
+approvals_entries=0
+archive_entries=0
+workspace_sentinel_exists=no

@@ -1,0 +1,90 @@
+{
+  "runId": "37e1eef3",
+  "head": "b8e2c872d4d65b18c397e7b366d5095bcdc5e9c6",
+  "worktreeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "worktreeDirty": false,
+  "configHash": "61de3e05b2360ccf3d4d6c36d8313075fee6e16c4db6740b81dd497be61d2bcf",
+  "standardVersion": null,
+  "kitVersion": null,
+  "ranAt": "2026-12-06T04:17:56.773Z",
+  "ok": false,
+  "steps": [
+    {
+      "id": "first",
+      "name": "first",
+      "command": "node -e \"process.exit(0)\"",
+      "status": "passed",
+      "exitCode": 0,
+      "durationMs": 42,
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "second",
+      "name": "second",
+      "command": "node -e \"process.exit(0)\"",
+      "status": "failed",
+      "exitCode": 0,
+      "durationMs": 43,
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "third",
+      "name": "third",
+      "command": "node -e \"process.exit(0)\"",
+      "status": "skipped",
+      "exitCode": null,
+      "durationMs": 0,
+      "stdoutTail": "",
+      "stderrTail": ""
+    }
+  ],
+  "environment": {
+    "id": "formal-evidence-env",
+    "status": "passed",
+    "recheckBeforeEachStep": false,
+    "checks": [
+      {
+        "id": "env-probe",
+        "phase": "pre",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 46,
+        "stdoutTail": "env-ok",
+        "stderrTail": ""
+      }
+    ]
+  },
+  "formal": {
+    "schemaVersion": 1,
+    "approvalSha256": "5d0c0725faa314f3e9978982a9e534424b75214a02f4e066744e3af2d6283ec7",
+    "environmentId": "formal-evidence-env",
+    "cases": [
+      {
+        "stepId": "first",
+        "checkId": "CHECK-FIRST",
+        "caseId": "CASE-FIRST",
+        "expectedExit": 0,
+        "actualExit": 0,
+        "status": "passed"
+      },
+      {
+        "stepId": "second",
+        "checkId": "CHECK-SECOND",
+        "caseId": "CASE-SECOND",
+        "expectedExit": 1,
+        "actualExit": 0,
+        "status": "failed"
+      },
+      {
+        "stepId": "third",
+        "checkId": "CHECK-THIRD",
+        "caseId": "CASE-THIRD",
+        "expectedExit": 0,
+        "actualExit": null,
+        "status": "skipped"
+      }
+    ]
+  }
+}

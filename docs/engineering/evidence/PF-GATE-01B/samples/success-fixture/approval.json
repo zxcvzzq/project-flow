@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "runId": "f15df2b3",
+  "approver": "evidence-approver",
+  "custodian": "evidence-custodian",
+  "executor": "evidence-executor",
+  "environmentId": "formal-evidence-env",
+  "head": "37bf7495126a6eb6973b5bd5fec2e86eb9e12596",
+  "configHash": "8f7a28c3228ed7cde91ff3aa777cb59d39915eb5ff7eb2a0e51ccd3e9ad17596",
+  "cases": [
+    {
+      "stepId": "first",
+      "checkId": "CHECK-FIRST",
+      "caseId": "CASE-FIRST",
+      "expectedExit": 0
+    },
+    {
+      "stepId": "second",
+      "checkId": "CHECK-SECOND",
+      "caseId": "CASE-SECOND",
+      "expectedExit": 0
+    }
+  ],
+  "objects": []
+}
