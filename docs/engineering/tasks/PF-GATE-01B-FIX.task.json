@@ -1,0 +1,227 @@
+{
+  "id": "PF-GATE-01B-FIX",
+  "title": "在正式 gate 预检中拒绝错误报告路径，校正归档哈希链说明",
+  "plan_version": 1,
+  "role": "builder",
+  "owner": "builder-dsh",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-gate01b-fix",
+    "head": "4ddff18fb9eda8c7a0c45442a59d9815c789f610"
+  },
+  "objective": "关闭独审 V 的 F-01（P1）和 F-02（P2）。在 prepareFormalRun 中完成可判定的报告路径类型检查，用两个真实 CLI 反例证明拒绝发生在环境检查和步骤执行之前，修正 DESIGN 的哈希链方向并验证旧入口兼容。builder 提交实现与证据 D_FIX，再单独提交阶段回执 R_FIX。独立复审、C4 保管人见证和最终核验由 lead 组织。",
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "实现限于一次只读预检和一处文档勘误。主要工时用于两条反例的先红后绿、文件快照、旧入口回归及两阶段交件。",
+    "primary": "dsh-deepseek",
+    "fallback": [
+      "codex-sol",
+      "codebuddy-hy4"
+    ]
+  },
+  "criteria": [
+    {
+      "id": "F-01",
+      "statement": "落实原 C1 的输入错误零副作用判据。已有报告目标不是普通文件，或已有报告父路径不是目录时，prepareFormalRun 在 buildGateEnvironment 前拒绝，内层正式 CLI 退出 2 并定位路径。两个反例均无环境调用、步骤轨迹、报告、运行日志、归档索引或凭据的新增或改写。合法目标保留原行为。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/observations.json"
+    },
+    {
+      "id": "F-02",
+      "statement": "落实原 C3 的文档勘误并核对原 C5 回归。DESIGN §6.7.1 正确描述后行提交前行、末行传递提交整链，与 §5.9.1 及两行索引实证一致。无 formal 的旧入口、既有定向测试和全量质量检查通过，交付差异限于本包写集。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/regression.md"
+    }
+  ],
+  "check_contract": {
+    "schemaVersion": 1,
+    "planVersion": 1,
+    "objectVersion": "facts.head",
+    "checks": [
+      {
+        "checkId": "REPORT-PATH-PREFLIGHT",
+        "criterionId": "F-01",
+        "criticality": "critical",
+        "evidenceMode": "automated",
+        "expected": "合法报告目标签发成功。两个已知类型错误均由 prepareFormalRun 在 buildGateEnvironment 前拒绝，内层 exit 2，诊断指向错误目标或父路径。",
+        "counterexample": {
+          "caseId": "C1-REPORT-IS-DIR",
+          "stimulus": "沿用有效审批、环境检查和两个会留下轨迹的步骤，仅把 --report 指向夹具仓中已存在、未受保护的 docs 目录。",
+          "rejectIf": "内层退出码不是 2、诊断不能定位报告路径，或环境哨兵、步骤轨迹、报告、运行日志、归档树任一项发生变化。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "NO-SIDE-EFFECT",
+        "criterionId": "F-01",
+        "criticality": "critical",
+        "evidenceMode": "automated",
+        "expected": "合法对照实际触发环境和两个步骤，并产生报告、运行日志和凭据。两种错误路径运行前后的类型、目录成员和文件字节均相同，当前 runId 没有新增凭据。",
+        "counterexample": {
+          "caseId": "C1-REPORT-PARENT-FILE",
+          "stimulus": "用相同的有效夹具令 --report 指向 fixture.txt/child.json，其中已提交的 fixture.txt 是普通文件。采集内层 CLI 退出和运行前后快照。",
+          "rejectIf": "内层退出码不是 2、父文件被改写、出现环境哨兵或任一步骤轨迹，或报告、运行日志、归档目录、索引、凭据任一项新增或改写。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "LEGACY-REGRESSION",
+        "criterionId": "F-02",
+        "criticality": "standard",
+        "evidenceMode": "document",
+        "expected": "独审可从 regression.md 定位 DESIGN blob、两个章节、两行索引的链接方向、D 与修复代码的旧入口对照、各质量命令实测结果及完整差异范围。",
+        "counterexample": {
+          "caseId": "FIRST-COMMITS-LATER",
+          "stimulus": "取审计原件中的两行有效索引，对照旧 §6.7.1 的首行提交后行说法，核对第二行 prevHash 实际绑定的 entryHash。",
+          "rejectIf": "交付文档仍把方向写反、与 §5.9.1 矛盾，或缺少可核对的旧入口结果、质量命令原件或范围记录。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      }
+    ]
+  },
+  "allowed_paths": [
+    "src/commands/gate.ts",
+    "tests/gate-formal.test.ts",
+    "tests/fixtures/gate-formal/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B-FIX.md",
+    "docs/engineering/evidence/PF-GATE-01B-FIX/**",
+    "docs/engineering/experience/GEN-PF-GATE-01B-FIX.md"
+  ],
+  "forbidden_paths": [
+    "src/cli.ts",
+    "src/core/gate.ts",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    ".flow.json",
+    "models*",
+    "agent-runs.jsonl",
+    "quota.jsonl",
+    "plans/**",
+    "review/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/PF-GATE-01B/**",
+    "docs/engineering/evidence/PF-GATE-01B-AUD/**",
+    "docs/engineering/tasks/PF-GATE-01B.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B.md",
+    "docs/engineering/tasks/PF-GATE-01B-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B-AUD.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B-AUD.md",
+    "docs/engineering/tasks/PF-GATE-01B-FIX.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B-FIX.md",
+    "docs/kit/**",
+    "KIE/**"
+  ],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": false,
+    "base": "HEAD"
+  },
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/任务书-PF-GATE-01B-FIX.md",
+      "section": "全文"
+    },
+    {
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/review/审查-PF-GATE-01B-2026-12-06.md",
+      "section": "F-01、F-02、C4 双端见证及最终收口顺序"
+    },
+    {
+      "path": "/Applications/My_everything/dsh/project-flow-gate01b-aud/docs/engineering/tasks/交付-PF-GATE-01B-AUD.md",
+      "section": "V 的发现、未验证事项及审计边界"
+    },
+    {
+      "path": "/Applications/My_everything/dsh/project-flow-gate01b-aud/docs/engineering/evidence/PF-GATE-01B-AUD/checks.md",
+      "section": "C1-CONTROL-VALID、C1-REPORT-IS-DIR、C1-REPORT-PARENT-FILE"
+    },
+    {
+      "path": "docs/engineering/plans/PF-CHECK-01-SCHEMA.md",
+      "section": "§0.2、逐项观察格式、未封本绑定及独立来源"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+      "section": "PF-GATE-01B"
+    },
+    {
+      "path": "src/commands/gate.ts",
+      "section": "prepareFormalRun、buildGateEnvironment 调用点及 writeReportText"
+    },
+    {
+      "path": "tests/gate-formal.test.ts",
+      "section": "makeFixture、runFormal、环境哨兵、步骤与签发对照"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "§5.9.1 与 §6.7.1"
+    }
+  ],
+  "verification": [
+    "node --test --test-reporter=tap --test-name-pattern='^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$' tests/gate-formal.test.ts",
+    "node --test tests/gate-formal.test.ts",
+    "node --test tests/gate.test.ts tests/gate-environment.test.ts tests/doctor-gate.test.ts tests/run-log.test.ts",
+    "按任务书以 V 的只读比较器重放 D 与修复代码的七组无 formal 对照",
+    "npm run build",
+    "npm run docs:check",
+    "npm run check",
+    "git diff --check",
+    "git diff --cached --check",
+    "git diff --check \"$A_FIX\" \"$D_FIX\""
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "只更正 §6.7.1 中 D 第 1083 行的哈希链方向，按 §5.9.1 和两行索引核对。"
+  },
+  "experience": {
+    "note": "三源查询使用 lesson suggest --role=builder --path=src/commands/gate.ts --tag=gate --include-kit --limit=3 --json，仅返回 OP-007。另从 V 的审计回执注入直接适用的返修经验。",
+    "candidates": [
+      {
+        "id": "GEN-PF-GATE-01B-AUD",
+        "hit": "V 的 F-01 及经验提案",
+        "rule": "把可判定的输出路径类型错误放在首个受测命令前，用合法对照验证负例中的哨兵有效。",
+        "why": "D 的两个反例退出码均正确，环境检查和两个步骤仍执行。",
+        "evidence": "/Applications/My_everything/dsh/project-flow-gate01b-aud/docs/engineering/experience/GEN-PF-GATE-01B-AUD.md"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-007",
+        "reason": "涉及 Vite HMR 与浏览器 profile，本次修改的是正式 CLI 的文件路径预检。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "交付事实",
+      "检查结果",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  },
+  "preparation_status": "prepared"
+}
