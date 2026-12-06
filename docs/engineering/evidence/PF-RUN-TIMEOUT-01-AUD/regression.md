@@ -1,6 +1,6 @@
 # C2 独立回归 — PF-RUN-TIMEOUT-01
 
-- 执行时间：2026-12-06 22:30–22:47（Asia/Shanghai）
+- 执行时间：2026-12-06 22:41–22:50（Asia/Shanghai）
 - delivery 对象：`157a7a314c6f19f3e4bb601384b4de28de7ece52`
 - 旧逻辑对象：`6869379d04f42eaf6e0e23880ff7d899dfc8a71d`（仅 `src/commands/run.ts` 取旧版，`tests/run.test.ts` 取 delivery 版）
 - 临时目录：仓库之外 `mktemp -d "${TMPDIR:-/tmp}/pf-run-timeout-audit.XXXXXX"`；两个 `git worktree`+`node_modules` 只读 symlink；用后 `git worktree remove --force` ×2、`git worktree prune`，主工作区 `git status --porcelain -uall` 始终 0 行

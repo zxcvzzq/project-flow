@@ -9,6 +9,10 @@ verified_against: 157a7a314c6f19f3e4bb601384b4de28de7ece52
 
 # 交付记录：PF-RUN-TIMEOUT-01-AUD 独立审计（执行器超时记账修复）
 
+## lead 校正（2026-12-06）
+
+> 本回执初稿称“非 `flow run` 启动、实际约 30–35 分钟”；lead 对照全局 runner ledger 与命令墙钟后更正为：`flow run` runId `1a4c61ce-3dd1-4d98-8159-2f3bd6f425b6`，选 `dsh-audit`，exit 0，durationMs 511200（约 8.5 分钟）。C1–C6 结论与证据未变，仅校正执行来源与时间。
+
 ## Review conclusion
 
 ACCEPTED — 在固定对象（base `6869379`、实现 `51b9270`、交付基线 `157a7a3`）上，C1–C6 均有审计员本人复跑/只读复核的原始证据；未发现 P0/P1/P2 缺陷，未验证项为已披露的跨环境/墙钟边界残留风险，不改变本批结论。
@@ -111,8 +115,8 @@ node src/cli.ts check-return --task=docs/engineering/tasks/PF-RUN-TIMEOUT-01-AUD
 ## 派单预算
 
 - 生效预算：60 分钟；延长：30 分钟；来源：任务包 `estimate`。
-- 实际使用：约 30–35 分钟墙钟（含 `npm run check` 216s）；未超预算，未触发 fallback 席。
-- 执行席：DSH root agent（本会话，harness 模型 `deepseek-flash`；任务包首选 `dsh-audit` 未使用，无 `flow run` 台账行）。
+- 实际使用：511.2 秒（约 8.5 分钟；`flow run` runId `1a4c61ce-3dd1-4d98-8159-2f3bd6f425b6`，`dsh-audit`，exit 0，delivered true）。未超预算，未触发 fallback 席。
+- 执行席：`dsh-audit`（executor `dsh`，agent `dsh`，modelName `deepseek-v4-flash`），由 `flow run --profile=auditor` 启动；审计会话是独立 headless 进程，不是交互式 `lead` 会话。
 
 ## 未验证
 
@@ -133,7 +137,7 @@ node src/cli.ts check-return --task=docs/engineering/tasks/PF-RUN-TIMEOUT-01-AUD
 
 ## 需要人工复核
 
-- **复核席独立性**：任务包 `reviewer: lead`，而本审计执行会话在 harness 中同名 `lead`。若由同一会话复核本回执，独立性不足；请负责人或另一独立复核人裁定/复核。起草席 qwen3.8-flash、实现席 GLM 5.3、审计执行席 deepseek-flash 为不同模型，审计席未参与起草/实现。
+- **复核席独立性**：审计执行席 `dsh-audit`（deepseek-v4-flash）与 `lead` 同为 deepseek 模型，但为独立 headless 会话、无上下文继承；任务包 `reviewer` 仍为 `lead`。模型层独立性有限，请负责人或另一独立模型复核人裁定/复核。起草席 qwen3.8-flash、实现席 GLM 5.3、审计执行席 deepseek-v4-flash 为不同模型/席位，审计席未参与起草/实现。
 - **墙钟边界口径**：`durationMs >= timeoutMs`（含 spawn 开销）是否可接受，或应为“恰在时限内完成”的合法运行留余量；当前按任务包判据字面实现。
 - **超时后的报告收尾文案**：沿用既有 exhausted 通用文案（“All candidate models failed… add candidates or wait for quota…”）；是否改为超时专属文案/提示按计划 57 §2.3 改派，属后续任务。
 - **GEN-PF-RUN-TIMEOUT-01 晋升**：是否晋升由启动包 owner 决定；本审计只核对六字段与推荐做法，不代行晋升。
@@ -157,8 +161,8 @@ node src/cli.ts check-return --task=docs/engineering/tasks/PF-RUN-TIMEOUT-01-AUD
 
 ## 独立性记录
 
-- 起草席：qwen3.8-flash（Claude Code CLI，替代 Astra，豁免待负责人追认）。实现席：CodeBuddy GLM 5.3。审计执行席：DSH root agent 本会话（harness 模型 `deepseek-flash`），三者不同模型；审计席未参与起草/实现。
+- 起草席：qwen3.8-flash（Claude Code CLI，替代 Astra，豁免待负责人追认）。实现席：CodeBuddy GLM 5.3。审计执行席：`dsh-audit`（`deepseek-v4-flash`，独立 headless 会话）；与起草/实现不同模型，与 `lead` 同模型但不同会话。
 - 审计 setup 提交：`cd9af4c9c3e83d111695934c0274d453103ebbc2`（含本包/本书，工作区 clean）。
 - 只读边界：DSH 沙箱为 workspace-write，非 OS 级只读；写入仅本包 allowed_paths，产品/测试/builder 文件未改。
 - 审计提交范围（`git -c core.quotePath=false diff --name-only 157a7a3..HEAD`）：6 个审计证据文件 + 本回执 + lead 签发的本包/本书 setup，共 9 条，全部在本包 allowed_paths 内、0 命中 forbidden；完整输出与逐项判定见 `docs/engineering/evidence/PF-RUN-TIMEOUT-01-AUD/independence.md` §4。
-- 台账：`node src/cli.ts runs --task=PF-RUN-TIMEOUT-01-AUD --role=auditor --json` → `total:0`（本审计非 `flow run` 启动，未写台账；席位信息以本记录为准，不伪造行）。
+- 台账：全局 runner ledger 有本审计行 runId `1a4c61ce-3dd1-4d98-8159-2f3bd6f425b6`（`dsh-audit`，511200ms，delivered true）；仓库内 `runs --task` 查询 `total:0` 是 ledger 外置所致。

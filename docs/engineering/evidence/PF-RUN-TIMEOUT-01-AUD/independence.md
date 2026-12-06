@@ -1,6 +1,6 @@
 # C6 独立性与只读核验 — PF-RUN-TIMEOUT-01-AUD
 
-- 执行时间：2026-12-06 22:20–22:47（Asia/Shanghai）
+- 执行时间：2026-12-06 22:41–22:50（Asia/Shanghai）
 - 审计对象：`157a7a314c6f19f3e4bb601384b4de28de7ece52`（交付基线）
 - 审计 setup 提交（派发时 HEAD）：`cd9af4c9c3e83d111695934c0274d453103ebbc2`（含本包/本书；工作区 clean）
 
@@ -10,7 +10,7 @@
 - 未运行 `flow gate`、`auto run`、`flow push`、`git push`；未接触真实远端、供应商账号或 KIE 环境。
 - 写入仅限本包 allowed_paths：`docs/engineering/evidence/PF-RUN-TIMEOUT-01-AUD/**` 与 `docs/engineering/tasks/交付-PF-RUN-TIMEOUT-01-AUD.md`。C2 的检出/夹具全部在仓库之外 `mktemp -d`，用后 `git worktree remove --force` + `git worktree prune`，主工作区 `git status --porcelain -uall` 保持 0 行。
 - `node_modules` 仅以只读 symlink 供仓外 worktree 使用，未在 KIE/依赖目录写入，未 `npm install`。
-- 派单台账 `node src/cli.ts runs --task=PF-RUN-TIMEOUT-01-AUD --role=auditor --json` 返回 `total:0`（本审计不是 `flow run` 启动，未写 `agent-runs.jsonl`；按仓库约定，subagent 的席位信息写入回执，不伪造台账行）。
+- 派单台账（全局 runner ledger，`projects/project-flow-618be4ea66ffff2f/docs/engineering/evidence/agent-runs.jsonl`）记录：runId `1a4c61ce-3dd1-4d98-8159-2f3bd6f425b6`，taskId `PF-RUN-TIMEOUT-01-AUD`，role `auditor`，profile `auditor`，model `dsh-audit`，executor `dsh-audit`，agent `dsh`，modelName `deepseek-v4-flash`，exitCode 0，durationMs 511200，delivered true，ok true。`flow run` 确实启动了本审计；仓库内 `runs --task` 查询为 `total:0` 是 ledger 外置所致，不代表未派单。
 
 ## 2. 席位与模型关系（交 lead 裁定）
 
@@ -18,14 +18,14 @@
 |---|---|---|
 | 起草席 | qwen3.8-flash（Claude Code CLI，`cc-qwen38-flash`；替代 Astra，豁免待负责人追认） | 任务包 `drafter`、任务书 §1 |
 | 实现席 | CodeBuddy GLM 5.3（`owner: builder-codebuddy-glm53`） | builder 任务包/回执 |
-| 审计执行席（本会话） | DSH root agent（会话名 `lead`；harness 声明模型 `deepseek-flash`），以 `executor: external-executor` 接单 | 本会话 dispatch/system 信息 |
+| 审计执行席 | `dsh-audit`（executor `dsh`，agent `dsh`，modelName `deepseek-v4-flash`），由 `flow run --profile=auditor` 启动（runId `1a4c61ce-3dd1-4d98-8159-2f3bd6f425b6`） | 全局 runner ledger + 派单输出 |
 | 审计复核席 | `lead`（任务包 `reviewer`） | 任务包 `reviewer` |
 
 关系与限制：
 
 - 起草席、实现席、审计执行席是三个不同模型/工具，**审计执行席未参与起草或实现**，不属于“复核自身产出”。
-- **但本会话名与 `reviewer: lead` 同名**：如果 `lead` 复核由本会话产出的审计结论，存在“执行席与复核席同一会话”的外观。此事不能由本会话自行宣告独立，必须由负责人/另一复核人裁定；已写入回执 `## 需要人工复核`。
-- 本会话不是任务书首选 `dsh-audit`、也不是 fallback `grok-47-audit-exec`；派单记录见本文件 §1（无 `flow run` 台账行），模型身份以 harness 声明为准，未自行编造。
+- **但审计执行席与 `reviewer: lead` 同属 deepseek 模型**：审计会话与 `lead` 交互会话进程独立、无上下文继承，模型层独立性有限；不能由审计执行席自行宣告模型独立，必须由负责人/另一独立模型复核人裁定，已写入回执 `## 需要人工复核`。
+- 本会话由任务书首选 `dsh-audit` 启动；审计会话是独立 headless DSH 进程，不是交互式 `lead` 会话，但模型与 `lead` 同为 deepseek 系列，模型层独立性有限。fallback `grok-47-audit-exec` 未使用。
 
 ## 3. 只读是流程性约束，不是 OS 级强制
 

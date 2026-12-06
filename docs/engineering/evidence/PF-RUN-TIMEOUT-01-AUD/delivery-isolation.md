@@ -1,6 +1,6 @@
 # C3 交付分支隔离与记账 — PF-RUN-TIMEOUT-01
 
-- 执行时间：2026-12-06 22:35–22:47（Asia/Shanghai）
+- 执行时间：2026-12-06 22:41–22:50（Asia/Shanghai）
 - 对象：`157a7a314c6f19f3e4bb601384b4de28de7ece52`（`src/commands/run.ts` 与审计 HEAD 相同）
 - 方法：只读控制流追踪 + 仓外探针（见 `regression.md` §3）+ 本人重跑 `tests/run.test.ts`（见 `quality.md`）
 

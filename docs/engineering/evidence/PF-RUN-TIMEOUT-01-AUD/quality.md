@@ -1,6 +1,6 @@
 # C4 全量质量门（审计员本人执行）— PF-RUN-TIMEOUT-01
 
-- 执行时间：2026-12-06 22:20–22:47（Asia/Shanghai）
+- 执行时间：2026-12-06 22:41–22:50（Asia/Shanghai）
 - 对象：`157a7a314c6f19f3e4bb601384b4de28de7ece52`；主工作区 HEAD `cd9af4c9c3e83d111695934c0274d453103ebbc2`（含 audit setup，产品源码与交付基线相同）
 - 原则：builder 的 6 个证据文件只作比对，以下输出均为本人本次运行；主工作区运行前后 `git status --porcelain -uall` 均为 0 行
 - 运行位置：主工作区（交付源码未改动，node_modules 为仓库自带只读依赖）；未在隔离副本重复跑全量门

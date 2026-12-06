@@ -1,6 +1,6 @@
 # C1 独立源码审阅 — PF-RUN-TIMEOUT-01
 
-- 执行时间：2026-12-06 22:20–22:47（Asia/Shanghai，UTC+08:00）
+- 执行时间：2026-12-06 22:41–22:50（Asia/Shanghai，UTC+08:00）
 - 审计对象：`157a7a314c6f19f3e4bb601384b4de28de7ece52`（交付基线；实现提交 `51b9270b882d2b2e94ae111be7845c639e551217`）
 - 审计基线：`6869379d04f42eaf6e0e23880ff7d899dfc8a71d`（builder 改动前）
 - 方法：只读 `read`/`git show`/`git diff`；行号以本检出为准，未照抄任务书

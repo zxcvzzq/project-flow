@@ -1,6 +1,6 @@
 # C5 范围 / 回执 / 证据链核对 — PF-RUN-TIMEOUT-01
 
-- 执行时间：2026-12-06 22:20–22:47（Asia/Shanghai）
+- 执行时间：2026-12-06 22:41–22:50（Asia/Shanghai）
 - 对象：builder 范围 `6869379d04f42eaf6e0e23880ff7d899dfc8a71d..157a7a314c6f19f3e4bb601384b4de28de7ece52`
 - 回执：`docs/engineering/tasks/交付-PF-RUN-TIMEOUT-01.md`
 
