@@ -223,11 +223,10 @@
       "command": [
         "codebuddy",
         "-p",
+        "-y",
         "{prompt}",
         "--model",
         "{model}",
-        "--permission-mode",
-        "dontAsk",
         "--tools",
         "Read,Grep,Glob,Bash",
         "--output-format",
@@ -512,11 +511,17 @@
       "tier": "high",
       "note": "Independent audit model using DSH workspace-write for test temp dirs; role-level read-only and allowed_paths/check-return keep product code unchanged."
     },
-    "codebuddy-glm53": {
+    "codebuddy-minimax-m4": {
       "executor": "codebuddy",
-      "model": "glm-5.3",
+      "model": "minimax-m4",
       "tier": "standard",
-      "note": "CodeBuddy GLM 5.3 实施位（2026-12-06 负责人指定）；30 分钟执行器上限。"
+      "note": "CodeBuddy MiniMax M4（负责人 2026-12-06 指定，可起草/审核）；执行器上限 30 分钟。"
+    },
+    "codebuddy-minimax-m4-ro": {
+      "executor": "codebuddy-ro",
+      "model": "minimax-m4",
+      "tier": "high",
+      "note": "CodeBuddy MiniMax M4 只读审计席位；-y 仅为让 Read 在非交互下可用，工具白名单排除 Edit/Write，Bash 仍可写，需独立干净 worktree + git status 校验。"
     },
     "grok-47-audit-exec": {
       "executor": "grok-exec",
@@ -539,31 +544,33 @@
       "adaptive": true,
       "strategy": "weighted",
       "prefer": [
-        "codebuddy-glm53",
         "agy-hydrogen-high",
         "codex-sol",
+        "codebuddy-hy4",
         "dsh-deepseek",
         "agy-hydrogen-medium"
       ],
-      "note": "2026-12-06 负责人指定 CodeBuddy GLM 5.3 实施位并保留 CodeBuddy；执行器上限 30 分钟，超时后改用 dsh。"
+      "note": "2026-12-06 负责人停用 GLM；实施池为 Antigravity Hydrogen、Codex Sol、CodeBuddy HY4、DSH；CodeBuddy 执行器上限 30 分钟。"
     },
     "auditor": {
       "prefer": [
         "dsh-audit",
+        "codebuddy-minimax-m4-ro",
         "grok-47-ro",
         "gpt-astra-ro",
         "qoder-qwen4-max-ro"
       ],
-      "note": "Owner 2026-12-05 audit pool: Grok 4.7, GPT Astra, Qwen4. DSH audit stays first only as the executable probe executor (owner lists DSH as a builder); for high-risk batches pair it with a read-only model's document review."
+      "note": "Owner 2026-12-06 audit pool: DSH executable probe, CodeBuddy MiniMax M4 RO, Grok 4.7 RO, GPT Astra RO, Qwen4 RO. DSH is owner-listed as a builder, so keep a separate read-only reviewer for high-risk batches."
     },
     "reviewer": {
       "prefer": [
         "dsh-audit",
+        "codebuddy-minimax-m4-ro",
         "grok-47-ro",
         "gpt-astra-ro",
         "qoder-qwen4-max-ro"
       ],
-      "note": "Owner 2026-12-05 audit pool: Grok 4.7, GPT Astra, Qwen4. DSH audit stays first only as the executable probe executor (owner lists DSH as a builder); for high-risk batches pair it with a read-only model's document review."
+      "note": "Owner 2026-12-06 audit pool: DSH executable probe, CodeBuddy MiniMax M4 RO, Grok 4.7 RO, GPT Astra RO, Qwen4 RO. DSH is owner-listed as a builder, so keep a separate read-only reviewer for high-risk batches."
     },
     "ops": {
       "adaptive": true,
@@ -582,7 +589,7 @@
     },
     "auditor-codebuddy": {
       "prefer": [
-        "codebuddy-hy4-ro"
+        "codebuddy-minimax-m4-ro"
       ]
     },
     "builder-codebuddy": {
@@ -607,21 +614,22 @@
     "auditor-strong": {
       "prefer": [
         "dsh-audit",
+        "codebuddy-minimax-m4-ro",
         "grok-47-ro",
         "gpt-astra-ro",
         "qoder-qwen4-max-ro"
       ],
-      "note": "High-assurance audit: executable DSH audit first; Grok 4.7 RO and GPT Astra RO for document review; Qwen4 RO as fourth. DSH is owner-listed as a builder, so use it only as the probe executor and keep a separate read-only reviewer for high-risk batches."
+      "note": "High-assurance audit: executable DSH audit first; CodeBuddy MiniMax M4 RO, Grok 4.7 RO, GPT Astra RO and Qwen4 RO for document review. DSH is owner-listed as a builder, so use it only as the probe executor and keep a separate read-only reviewer for high-risk batches."
     },
     "builder-strong": {
       "prefer": [
-        "codebuddy-glm53",
         "codex-sol",
         "agy-hydrogen-high",
+        "codebuddy-hy4",
         "agy-hydrogen-medium",
         "dsh-deepseek"
       ],
-      "note": "L2+ 显式实施池：CodeBuddy GLM 5.3 首选，Codex Sol、Antigravity Hydrogen、DSH 候补；30 分钟上限。"
+      "note": "L2+ 显式实施池：Codex Sol、Antigravity Hydrogen、CodeBuddy HY4、DSH；30 分钟上限。"
     },
     "auditor-copilot": {
       "prefer": [
@@ -642,7 +650,6 @@
     "builder-short": {
       "prefer": [
         "codebuddy-hy4",
-        "codebuddy-glm53",
         "dsh-deepseek"
       ],
       "note": "仅用于不需要 commit/回执的短任务（requireCommit=false 且 checkReturn=false）；CodeBuddy 执行器上限 30 分钟。"
