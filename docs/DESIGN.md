@@ -1080,7 +1080,7 @@ Default `docs/engineering/evidence/gate-latest.json`:
 ```
 
 - `report.json`, `credential.json` and `index.jsonl` hashes are SHA-256 over the exact file bytes (UTF-8, full lowercase hex). `report.json`/`credential.json` use `JSON.stringify(value, null, 2) + "\n"`; the index row uses compact `JSON.stringify` with the fixed key order `schemaVersion,runId,issuedAt,credentialSha256,prevHash,entryHash`.
-- The `entryHash` payload is the compact UTF-8 JSON of `{schemaVersion,runId,issuedAt,credentialSha256,prevHash}` in that key order with no extra whitespace; `prevHash` is `null` only for the first row. The first row's `entryHash` therefore commits every later link transitively.
+- The `entryHash` payload is the compact UTF-8 JSON of `{schemaVersion,runId,issuedAt,credentialSha256,prevHash}` in that key order with no extra whitespace; `prevHash` is `null` only for the first row. Each later row's `entryHash` commits the previous row; the last row transitively commits the whole chain.
 - The credential records `approvalSha256` (raw approval bytes), `reportSha256` (archived report bytes) and `configHash` (raw config bytes); `credentialSha256` exists only in the index row, avoiding a self-hash cycle. The archive index is never rewritten: a failed append removes the unpublished credential and leaves an explicit interrupted directory.
 
 ### 6.8 Evidence index (`evidence` output)

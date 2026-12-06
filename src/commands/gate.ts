@@ -1005,10 +1005,40 @@ function prepareFormalRun(options: GateFormalOptions): FormalContext {
     ...objectsRealPaths,
   ];
   const reportResolved = resolve(reportPath);
-  const reportExistingReal = existsSync(reportPath) ? realpathStrict(reportPath, 'report path', 'Check the --report path.') : null;
-  const reportParentReal = existsSync(dirname(reportResolved))
-    ? realpathStrict(dirname(reportResolved), 'report parent directory', 'Check the --report parent directory.')
-    : dirname(reportResolved);
+  const reportParentResolved = dirname(reportResolved);
+  const reportExists = existsSync(reportPath);
+  const reportParentExists = existsSync(reportParentResolved);
+  // Type errors are decidable here for a formal run, before the environment is
+  // built and before any step can run. The shared write path keeps its own
+  // checks for the ordinary gate and as defense in depth.
+  let reportStats: Stats | null = null;
+  if (reportExists) {
+    try {
+      reportStats = statSync(reportPath);
+    } catch {
+      throw new GateInputError(
+        'Cannot check the report path.',
+        'Check that --report and its parent directory are readable, then retry.',
+        reportPath,
+      );
+    }
+  }
+  let reportParentStats: Stats | null = null;
+  if (reportParentExists) {
+    try {
+      reportParentStats = statSync(reportParentResolved);
+    } catch {
+      throw new GateInputError(
+        'Cannot check the report parent directory.',
+        'Check that the --report parent directory is readable, then retry.',
+        reportPath,
+      );
+    }
+  }
+  const reportExistingReal = reportExists ? realpathStrict(reportPath, 'report path', 'Check the --report path.') : null;
+  const reportParentReal = reportParentExists
+    ? realpathStrict(reportParentResolved, 'report parent directory', 'Check the --report parent directory.')
+    : reportParentResolved;
   const reportCandidateReal = reportExistingReal ?? join(reportParentReal, basename(reportResolved));
   for (const protectedPath of protectedPaths) {
     const protectedReal = existsSync(protectedPath)
@@ -1026,6 +1056,20 @@ function prepareFormalRun(options: GateFormalOptions): FormalContext {
     throw new GateInputError(
       `--report may not point inside the formal archive: ${reportPath}`,
       'The archive is custodian-owned; the ordinary report must live elsewhere.',
+      reportPath,
+    );
+  }
+  if (reportStats !== null && !reportStats.isFile()) {
+    throw new GateInputError(
+      `--report path is not a regular file: ${reportPath}`,
+      '--report must name a file path (including the file name); an existing directory or other non-file cannot receive the report.',
+      reportPath,
+    );
+  }
+  if (reportParentStats !== null && !reportParentStats.isDirectory()) {
+    throw new GateInputError(
+      `--report parent path is not a directory: ${reportParentResolved}`,
+      'Point --report at a file inside a directory; the parent path is an ordinary file, so the report cannot be created.',
       reportPath,
     );
   }

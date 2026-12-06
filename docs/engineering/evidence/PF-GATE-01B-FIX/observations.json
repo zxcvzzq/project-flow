@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-GATE-01B-FIX",
+  "criterion": "F-01",
+  "generatedAt": "2026-12-06T05:30:58.504Z",
+  "fixedObjects": {
+    "A_FIX": "6c863dd5791a71621b3365f28ead7b32b29428e9",
+    "D": "4ddff18fb9eda8c7a0c45442a59d9815c789f610"
+  },
+  "selector": "^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$",
+  "observations": [
+    {
+      "checkId": "REPORT-PATH-PREFLIGHT",
+      "caseId": "CONTROL",
+      "command": "node --test --test-reporter=tap --test-name-pattern='^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$' tests/gate-formal.test.ts",
+      "selector": "^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "runId": "0e163b70",
+      "innerCommand": [
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/src/cli.ts",
+        "gate",
+        "--dir",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.sj4d6h/repo",
+        "--config",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.sj4d6h/repo/gate.json",
+        "--formal",
+        "--approval",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.sj4d6h/custody/approval.json",
+        "--json"
+      ],
+      "observed": "Valid control with an already-existing ordinary report file: inner exit 0; environment sentinel and step trace \"first\\nsecond\\n\" exist; the report was overwritten (sha256 matches reportSha256); one run-log row, one index row and a credential were written."
+    },
+    {
+      "checkId": "REPORT-PATH-PREFLIGHT",
+      "caseId": "C1-REPORT-IS-DIR",
+      "command": "node --test --test-reporter=tap --test-name-pattern='^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$' tests/gate-formal.test.ts",
+      "selector": "^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$",
+      "state": "executed",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "runId": "e6ceae7f",
+      "innerCommand": [
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/src/cli.ts",
+        "gate",
+        "--dir",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.TJPFIv/repo",
+        "--config",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.TJPFIv/repo/gate.json",
+        "--formal",
+        "--approval",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.TJPFIv/custody/approval.json",
+        "--report",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.TJPFIv/repo/docs",
+        "--json"
+      ],
+      "observed": "Only --report changed to the existing repository docs directory. Inner exit 2 with error.code=config and message \"--report path is not a regular file: <repo>/docs\"; error.path names the report directory. Before and after snapshots are equal: no environment sentinel, no step trace, no report, no run-log row, no archive row and no credential."
+    },
+    {
+      "checkId": "NO-SIDE-EFFECT",
+      "caseId": "CONTROL",
+      "command": "node --test --test-reporter=tap --test-name-pattern='^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$' tests/gate-formal.test.ts",
+      "selector": "^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "runId": "e41e5d8d",
+      "innerCommand": [
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/src/cli.ts",
+        "gate",
+        "--dir",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.mPQB3k/repo",
+        "--config",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.mPQB3k/repo/gate.json",
+        "--formal",
+        "--approval",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.mPQB3k/custody/approval.json",
+        "--json"
+      ],
+      "observed": "Valid control with the report parent directory missing: inner exit 0; the missing docs/engineering/evidence parent was created; environment sentinel and step trace \"first\\nsecond\\n\" exist; the report, one run-log row, one index row and a credential were written."
+    },
+    {
+      "checkId": "NO-SIDE-EFFECT",
+      "caseId": "C1-REPORT-PARENT-FILE",
+      "command": "node --test --test-reporter=tap --test-name-pattern='^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$' tests/gate-formal.test.ts",
+      "selector": "^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$",
+      "state": "executed",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "runId": "dd2aa433",
+      "innerCommand": [
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/src/cli.ts",
+        "gate",
+        "--dir",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.HU7R9V/repo",
+        "--config",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.HU7R9V/repo/gate.json",
+        "--formal",
+        "--approval",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.HU7R9V/custody/approval.json",
+        "--report",
+        "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.HU7R9V/repo/fixture.txt/child.json",
+        "--json"
+      ],
+      "observed": "Only --report changed to fixture.txt/child.json, where the committed fixture.txt is an ordinary file. Inner exit 2 with error.code=config and message \"--report parent path is not a directory: <repo>/fixture.txt\"; error.path names fixture.txt/child.json. Before and after snapshots are equal: parent file bytes unchanged, child report absent, no environment sentinel, no step trace, no run log, no archive row and no credential."
+    }
+  ],
+  "facts": {
+    "commands": [
+      {
+        "command": "node --test --test-reporter=tap --test-name-pattern='^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$' tests/gate-formal.test.ts",
+        "label": "red (D implementation, before the fix)",
+        "exitCode": 1,
+        "pass": 0,
+        "fail": 2,
+        "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/red.log",
+        "note": "Both negatives exit 2 but the environment sentinel and both step traces exist, so both tests fail."
+      },
+      {
+        "command": "node --test --test-reporter=tap --test-name-pattern='^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$' tests/gate-formal.test.ts",
+        "label": "green (FIX implementation)",
+        "exitCode": 0,
+        "pass": 2,
+        "fail": 0,
+        "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/green.log",
+        "note": "Both negatives exit 2 with zero side effects and both legal controls sign."
+      },
+      {
+        "command": "node --test tests/gate-formal.test.ts",
+        "label": "formal suite",
+        "exitCode": 0,
+        "tests": 25,
+        "pass": 25,
+        "fail": 0,
+        "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/formal.log"
+      },
+      {
+        "command": "node --test tests/gate.test.ts tests/gate-environment.test.ts tests/doctor-gate.test.ts tests/run-log.test.ts",
+        "label": "legacy targeted suite (TMPDIR outside the repository)",
+        "exitCode": 0,
+        "tests": 35,
+        "pass": 35,
+        "fail": 0,
+        "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.log"
+      },
+      {
+        "command": "node --test tests/gate.test.ts tests/gate-environment.test.ts tests/doctor-gate.test.ts tests/run-log.test.ts",
+        "label": "legacy targeted suite (task-book TMPDIR inside .scratch)",
+        "exitCode": 1,
+        "tests": 35,
+        "pass": 34,
+        "fail": 1,
+        "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.taskbook-env.log",
+        "note": "Environment artifact, not an implementation failure: the P0H-3 non-git fixture lives under the repository because TMPDIR points inside .scratch, so git resolves the parent checkout HEAD. The same suite passes 35/35 with TMPDIR outside the repository."
+      },
+      {
+        "command": "node .scratch/<temp>/legacy.mjs (V probe-legacy.mjs with four path constants replaced)",
+        "label": "legacy no-formal comparator, 7 cases",
+        "exitCode": 0,
+        "cases": 7,
+        "pass": 7,
+        "fail": 0,
+        "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-records.json"
+      },
+      {
+        "command": "node .scratch/<temp>/legacy.mjs (fixture inside the candidate checkout)",
+        "label": "legacy comparator, task-book fixture placement",
+        "exitCode": 1,
+        "cases": 7,
+        "pass": 0,
+        "fail": 7,
+        "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-bytes.taskbook-env.log",
+        "note": "Environment artifact: the fixture path under the candidate checkout is masked on one side only. No field differs once the fixture is placed outside the checkout."
+      },
+      {
+        "command": "npm run build",
+        "label": "build",
+        "exitCode": 0,
+        "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/build.log"
+      },
+      {
+        "command": "npm run docs:check",
+        "label": "docs check",
+        "exitCode": 0,
+        "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/docs-check.log"
+      },
+      {
+        "command": "npm run check",
+        "label": "full quality check",
+        "exitCode": 0,
+        "tests": 1154,
+        "pass": 1154,
+        "fail": 0,
+        "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/full-check.log"
+      }
+    ],
+    "redBeforeGreen": {
+      "red": {
+        "exit": 1,
+        "isDirInner": {
+          "status": 2,
+          "error": {
+            "code": "config",
+            "message": "Report path is a directory, not a file.",
+            "hint": "--report must point to a file path (including the file name).",
+            "path": "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.vHQkBn/repo/docs"
+          },
+          "sentinelAfter": true,
+          "traceAfter": true
+        },
+        "parentFileInner": {
+          "status": 2,
+          "error": {
+            "code": "config",
+            "message": "Failed to create the report directory.",
+            "hint": "Check that the report parent directory is writable, then retry.",
+            "path": "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.CU5Yb1/repo/fixture.txt/child.json"
+          },
+          "sentinelAfter": true,
+          "traceAfter": true
+        }
+      },
+      "green": {
+        "exit": 0,
+        "isDirInner": {
+          "status": 2,
+          "error": {
+            "code": "config",
+            "message": "--report path is not a regular file: /Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.TJPFIv/repo/docs",
+            "hint": "--report must name a file path (including the file name); an existing directory or other non-file cannot receive the report.",
+            "path": "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.TJPFIv/repo/docs"
+          },
+          "sentinelAfter": false,
+          "traceAfter": false
+        },
+        "parentFileInner": {
+          "status": 2,
+          "error": {
+            "code": "config",
+            "message": "--report parent path is not a directory: /Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.HU7R9V/repo/fixture.txt",
+            "hint": "Point --report at a file inside a directory; the parent path is an ordinary file, so the report cannot be created.",
+            "path": "/Applications/My_everything/dsh/project-flow-gate01b-fix/.scratch/gate01b/test.HU7R9V/repo/fixture.txt/child.json"
+          },
+          "sentinelAfter": false,
+          "traceAfter": false
+        }
+      }
+    }
+  }
+}

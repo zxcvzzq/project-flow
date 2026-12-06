@@ -19,10 +19,11 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as gateCore from '../src/core/gate.ts';
 
@@ -67,6 +68,8 @@ interface FixtureOptions {
   runId?: string;
   writeApproval?: boolean;
   configText?: string;
+  /** Extra repository-relative files written before the fixture baseline commit. */
+  extraFiles?: Record<string, string>;
 }
 
 interface Fixture {
@@ -157,6 +160,11 @@ function makeFixture(options: FixtureOptions): Fixture {
   writeFileSync(join(repo, 'guard.txt'), 'guard-v1\n', 'utf8');
   writeFileSync(join(repo, 'fixture.txt'), 'fixture\n', 'utf8');
   writeFileSync(join(repo, '.gitignore'), 'target.txt\n', 'utf8');
+  for (const [relativePath, content] of Object.entries(options.extraFiles ?? {})) {
+    const target = join(repo, relativePath);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content, 'utf8');
+  }
 
   const formalCases: FormalCase[] = options.steps.map((step, index) => ({
     stepId: step.id,
@@ -335,6 +343,69 @@ function makeSuccessFixture(overrides: Partial<FixtureOptions> = {}): Fixture {
     ],
     ...overrides,
   });
+}
+
+/**
+ * A step command that appends its label to a shared trace file and prints it.
+ * The trace is the process-level witness that the step actually started.
+ */
+function traceStepCommand(path: string, label: string): string {
+  return `node -e 'require("node:fs").appendFileSync(${JSON.stringify(path)}, ${JSON.stringify(`${label}\n`)}); process.stdout.write(${JSON.stringify(label)})'`;
+}
+
+function makeTracedFixture(extraFiles?: Record<string, string>): Fixture {
+  const holder = makeBaseHolder();
+  const trace = holder.path('trace.txt');
+  return makeFixture({
+    base: holder.base,
+    ...(extraFiles !== undefined ? { extraFiles } : {}),
+    steps: [
+      { id: 'first', name: 'first', command: traceStepCommand(trace, 'first') },
+      { id: 'second', name: 'second', command: traceStepCommand(trace, 'second') },
+    ],
+  });
+}
+
+/** Type, member list and byte digest of a path, without following a missing link. */
+function pathSnapshot(path: string): Record<string, unknown> {
+  if (!existsSync(path)) return { path, exists: false };
+  const stats = statSync(path);
+  if (stats.isFile()) {
+    return { path, exists: true, kind: 'file', size: stats.size, sha256: sha256(readFileSync(path, 'utf8')) };
+  }
+  if (stats.isDirectory()) {
+    return { path, exists: true, kind: 'directory', members: readdirSync(path).sort() };
+  }
+  return { path, exists: true, kind: 'other' };
+}
+
+function directoryMembers(path: string): string[] {
+  if (!existsSync(path)) return [];
+  return readdirSync(path)
+    .filter((name) => name !== '.git')
+    .sort();
+}
+
+/** Every worktree file (excluding `.git`) with its text SHA-256. */
+function worktreeFileSnapshot(dir: string): Array<{ path: string; sha256: string }> {
+  return listFiles(dir)
+    .filter((relativePath) => relativePath !== '.git' && !relativePath.startsWith('.git/'))
+    .map((relativePath) => ({ path: relativePath, sha256: sha256(readFileSync(join(dir, relativePath), 'utf8')) }));
+}
+
+function fileTreeSnapshot(dir: string): Array<{ path: string; sha256: string }> {
+  return listFiles(dir).map((relativePath) => ({
+    path: relativePath,
+    sha256: sha256(readFileSync(join(dir, relativePath), 'utf8')),
+  }));
+}
+
+/**
+ * Print the raw observation before any assertion can abort: a red run on the
+ * unfixed implementation still shows whether the environment and steps ran.
+ */
+function emitFixObservation(label: string, payload: Record<string, unknown>): void {
+  process.stdout.write(`# FIX-OBS ${label} ${JSON.stringify(payload)}\n`);
 }
 
 // ---------------------------------------------------------------------------
@@ -874,6 +945,161 @@ test('FORMAL C1 --report may not point at the approval, index or credential', ()
     assert.match(errorEnvelope(result).error.message, /report/i);
     assert.equal(existsSync(fixture.checkSentinel), false, 'rejection happens before any check');
   }
+});
+
+test('FORMAL FIX C1-REPORT-IS-DIR', () => {
+  // CONTROL: an existing ordinary report file keeps the overwrite behavior.
+  const control = makeTracedFixture({ 'docs/README.md': 'fixture docs\n' });
+  const controlReport = join(control.repo, DEFAULT_REPORT);
+  mkdirSync(dirname(controlReport), { recursive: true });
+  writeFileSync(controlReport, 'stale report\n', 'utf8');
+  const controlBefore = pathSnapshot(controlReport);
+  const controlResult = runFormal(control, ['--json']);
+  const controlAfter = pathSnapshot(controlReport);
+  emitFixObservation('REPORT-IS-DIR CONTROL', {
+    command: [CLI, 'gate', '--dir', control.repo, '--config', control.configPath, '--formal', '--approval', control.approvalPath, '--json'],
+    runId: control.runId,
+    status: controlResult.status,
+    stdout: controlResult.stdout,
+    stderr: controlResult.stderr,
+    reportBefore: controlBefore,
+    reportAfter: controlAfter,
+    sentinel: pathSnapshot(control.checkSentinel),
+    trace: pathSnapshot(control.trace),
+    archive: fileTreeSnapshot(control.archive),
+  });
+  assert.equal(controlResult.status, 0, `control must sign: ${controlResult.stdout}${controlResult.stderr}`);
+  assertNoStack(controlResult);
+  assert.ok(existsSync(control.checkSentinel), 'control environment check ran');
+  assert.equal(readFileSync(control.trace, 'utf8'), 'first\nsecond\n');
+  const controlFormal = parseJson<FormalJson>(controlResult).formal as FormalSummary;
+  assert.equal(sha256(readFileSync(controlReport, 'utf8')), controlFormal.reportSha256, 'control report was overwritten');
+  assert.equal(controlFormal.credentialPath, credentialPathOf(control));
+  assert.ok(existsSync(controlFormal.credentialPath), 'control credential was issued');
+  assert.deepEqual(
+    indexLines(control).map((line) => (JSON.parse(line) as { runId: string }).runId),
+    [control.runId],
+  );
+  assert.deepEqual(
+    readFileSync(join(control.repo, RUN_LOG), 'utf8').trim().split('\n').map((line) => (JSON.parse(line) as { runId: string }).runId),
+    [control.runId],
+  );
+
+  // NEGATIVE: only --report changes to an existing directory.
+  const negative = makeTracedFixture({ 'docs/README.md': 'fixture docs\n' });
+  const reportDirectory = join(negative.repo, 'docs');
+  const defaultReport = join(negative.repo, DEFAULT_REPORT);
+  const runLog = join(negative.repo, RUN_LOG);
+  const snapshot = (): Record<string, unknown> => ({
+    report: pathSnapshot(reportDirectory),
+    reportParent: { path: negative.repo, kind: 'directory', members: directoryMembers(negative.repo) },
+    defaultReport: pathSnapshot(defaultReport),
+    runLog: pathSnapshot(runLog),
+    sentinel: pathSnapshot(negative.checkSentinel),
+    trace: pathSnapshot(negative.trace),
+    archive: fileTreeSnapshot(negative.archive),
+    worktree: worktreeFileSnapshot(negative.repo),
+  });
+  const before = snapshot();
+  const result = runFormal(negative, ['--report', reportDirectory, '--json']);
+  const after = snapshot();
+  emitFixObservation('REPORT-IS-DIR NEGATIVE', {
+    command: [CLI, 'gate', '--dir', negative.repo, '--config', negative.configPath, '--formal', '--approval', negative.approvalPath, '--report', reportDirectory, '--json'],
+    runId: negative.runId,
+    status: result.status,
+    stdout: result.stdout,
+    stderr: result.stderr,
+    before,
+    after,
+  });
+  assert.equal(result.status, 2, `directory report must exit 2: ${result.stdout}${result.stderr}`);
+  assertNoStack(result);
+  const envelope = errorEnvelope(result);
+  assert.equal(envelope.ok, false);
+  assert.equal(envelope.error.code, 'config');
+  assert.equal(existsSync(negative.checkSentinel), false, 'no environment check');
+  assert.equal(existsSync(negative.trace), false, 'no step started');
+  assert.deepEqual(after, before, 'report directory members, bytes and side effects are unchanged');
+  assert.match(envelope.error.message, /not a regular file/i);
+  assert.ok((envelope.error.path ?? '').startsWith(reportDirectory), 'diagnostic locates the report path');
+  assert.equal(existsSync(credentialPathOf(negative)), false, 'no credential');
+});
+
+test('FORMAL FIX C1-REPORT-PARENT-FILE', () => {
+  // CONTROL: a new report under a missing parent directory is still created.
+  const control = makeTracedFixture();
+  const controlReport = join(control.repo, DEFAULT_REPORT);
+  assert.equal(existsSync(controlReport), false, 'control starts without a report');
+  assert.equal(existsSync(dirname(controlReport)), false, 'control starts without the report parent');
+  const controlResult = runFormal(control, ['--json']);
+  emitFixObservation('REPORT-PARENT-FILE CONTROL', {
+    command: [CLI, 'gate', '--dir', control.repo, '--config', control.configPath, '--formal', '--approval', control.approvalPath, '--json'],
+    runId: control.runId,
+    status: controlResult.status,
+    stdout: controlResult.stdout,
+    stderr: controlResult.stderr,
+    report: pathSnapshot(controlReport),
+    sentinel: pathSnapshot(control.checkSentinel),
+    trace: pathSnapshot(control.trace),
+    archive: fileTreeSnapshot(control.archive),
+  });
+  assert.equal(controlResult.status, 0, `control must sign: ${controlResult.stdout}${controlResult.stderr}`);
+  assertNoStack(controlResult);
+  assert.ok(existsSync(control.checkSentinel), 'control environment check ran');
+  assert.equal(readFileSync(control.trace, 'utf8'), 'first\nsecond\n');
+  const controlFormal = parseJson<FormalJson>(controlResult).formal as FormalSummary;
+  assert.equal(sha256(readFileSync(controlReport, 'utf8')), controlFormal.reportSha256, 'control report was written');
+  assert.ok(existsSync(dirname(controlReport)), 'control created the missing parent directory');
+  assert.ok(existsSync(controlFormal.credentialPath), 'control credential was issued');
+  assert.deepEqual(
+    indexLines(control).map((line) => (JSON.parse(line) as { runId: string }).runId),
+    [control.runId],
+  );
+  assert.deepEqual(
+    readFileSync(join(control.repo, RUN_LOG), 'utf8').trim().split('\n').map((line) => (JSON.parse(line) as { runId: string }).runId),
+    [control.runId],
+  );
+
+  // NEGATIVE: only --report changes to child.json under the ordinary file fixture.txt.
+  const negative = makeTracedFixture();
+  const parentFile = join(negative.repo, 'fixture.txt');
+  const reportPath = join(parentFile, 'child.json');
+  const defaultReport = join(negative.repo, DEFAULT_REPORT);
+  const runLog = join(negative.repo, RUN_LOG);
+  const snapshot = (): Record<string, unknown> => ({
+    parentFile: pathSnapshot(parentFile),
+    report: pathSnapshot(reportPath),
+    defaultReport: pathSnapshot(defaultReport),
+    runLog: pathSnapshot(runLog),
+    sentinel: pathSnapshot(negative.checkSentinel),
+    trace: pathSnapshot(negative.trace),
+    archive: fileTreeSnapshot(negative.archive),
+    worktree: worktreeFileSnapshot(negative.repo),
+  });
+  const before = snapshot();
+  const result = runFormal(negative, ['--report', reportPath, '--json']);
+  const after = snapshot();
+  emitFixObservation('REPORT-PARENT-FILE NEGATIVE', {
+    command: [CLI, 'gate', '--dir', negative.repo, '--config', negative.configPath, '--formal', '--approval', negative.approvalPath, '--report', reportPath, '--json'],
+    runId: negative.runId,
+    status: result.status,
+    stdout: result.stdout,
+    stderr: result.stderr,
+    before,
+    after,
+  });
+  assert.equal(result.status, 2, `non-directory report parent must exit 2: ${result.stdout}${result.stderr}`);
+  assertNoStack(result);
+  const envelope = errorEnvelope(result);
+  assert.equal(envelope.ok, false);
+  assert.equal(envelope.error.code, 'config');
+  assert.equal(existsSync(negative.checkSentinel), false, 'no environment check');
+  assert.equal(existsSync(negative.trace), false, 'no step started');
+  assert.deepEqual(after, before, 'parent file bytes, child report and side effects are unchanged');
+  assert.match(envelope.error.message, /parent path is not a directory/i);
+  assert.ok((envelope.error.path ?? '').startsWith(reportPath), 'diagnostic locates the report path');
+  assert.equal(existsSync(reportPath), false, 'no child report was created');
+  assert.equal(existsSync(credentialPathOf(negative)), false, 'no credential');
 });
 
 test('FORMAL C2 timeout: a killed step is failed with a null exit and no credential', () => {

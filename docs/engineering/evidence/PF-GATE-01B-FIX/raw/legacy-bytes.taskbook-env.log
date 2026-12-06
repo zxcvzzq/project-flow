@@ -1,0 +1,71 @@
+{
+  "cases": 7,
+  "pass": 0,
+  "fail": 7,
+  "comparator": {
+    "field": "formal",
+    "equalBefore": true,
+    "equalAfter": false,
+    "verdict": "detected"
+  },
+  "failures": [
+    {
+      "case": "normal-human",
+      "failedFields": [
+        "report",
+        "runLog"
+      ],
+      "sameHead": true
+    },
+    {
+      "case": "normal-json",
+      "failedFields": [
+        "stdout",
+        "report",
+        "runLog"
+      ],
+      "sameHead": true
+    },
+    {
+      "case": "dry-run-json",
+      "failedFields": [
+        "stdout"
+      ],
+      "sameHead": true
+    },
+    {
+      "case": "step-fail-json",
+      "failedFields": [
+        "stdout",
+        "report",
+        "runLog"
+      ],
+      "sameHead": true
+    },
+    {
+      "case": "pre-fail-json",
+      "failedFields": [
+        "stdout",
+        "report",
+        "runLog"
+      ],
+      "sameHead": true
+    },
+    {
+      "case": "before-drift-json",
+      "failedFields": [
+        "stdout",
+        "report",
+        "runLog"
+      ],
+      "sameHead": true
+    },
+    {
+      "case": "bad-config-json",
+      "failedFields": [
+        "stdout"
+      ],
+      "sameHead": true
+    }
+  ]
+}
