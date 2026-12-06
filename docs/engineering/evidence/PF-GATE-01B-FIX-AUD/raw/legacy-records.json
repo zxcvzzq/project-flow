@@ -1,0 +1,526 @@
+{
+  "summary": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-12-06T05:58:01.197Z",
+    "checkouts": {
+      "A": "/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d",
+      "D": "/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix"
+    },
+    "maskRule": "checkout prefix, \"runId\", \"ranAt\", \"ts\", \"durationMs\" only",
+    "cases": 7,
+    "pass": 7,
+    "fail": 0,
+    "comparator": {
+      "field": "formal",
+      "equalBefore": true,
+      "equalAfter": false,
+      "verdict": "detected"
+    },
+    "failures": []
+  },
+  "results": [
+    {
+      "case": "normal-human",
+      "variant": "normal",
+      "args": [],
+      "headA": "9e5c45819212de26bcfb5ae41e8dffd89cd06208",
+      "headD": "9e5c45819212de26bcfb5ae41e8dffd89cd06208",
+      "sameHead": true,
+      "a": {
+        "exit": 0,
+        "signal": null,
+        "stdout": "Environment legacy-env: passed (1 check attempt(s), recheckBeforeEachStep=false)\n  [passed] pre env-probe (exit=0)\n[passed] first first (exit=0)\n[passed] second second (exit=0)\nSteps: 2 (passed 2, failed 0, skipped 0)\nGate passed.\n",
+        "stderr": "",
+        "report": "{\n  \"runId\": \"91cf5230\",\n  \"head\": \"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\": \"2026-12-06T05:57:54.322Z\",\n  \"ok\": true,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 39,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 42,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\": 46,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n",
+        "runLog": "{\"schemaVersion\":1,\"runId\":\"91cf5230\",\"ts\":\"2026-12-06T05:57:54.322Z\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"ok\":true,\"durationMs\":151,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":39},{\"id\":\"second\",\"name\":\"second\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":42}],\"toolVersion\":\"0.1.0\"}\n"
+      },
+      "d": {
+        "exit": 0,
+        "signal": null,
+        "stdout": "Environment legacy-env: passed (1 check attempt(s), recheckBeforeEachStep=false)\n  [passed] pre env-probe (exit=0)\n[passed] first first (exit=0)\n[passed] second second (exit=0)\nSteps: 2 (passed 2, failed 0, skipped 0)\nGate passed.\n",
+        "stderr": "",
+        "report": "{\n  \"runId\": \"229b042f\",\n  \"head\": \"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\": \"2026-12-06T05:57:54.761Z\",\n  \"ok\": true,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 40,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 41,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\": 49,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n",
+        "runLog": "{\"schemaVersion\":1,\"runId\":\"229b042f\",\"ts\":\"2026-12-06T05:57:54.761Z\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"ok\":true,\"durationMs\":154,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":40},{\"id\":\"second\",\"name\":\"second\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":41}],\"toolVersion\":\"0.1.0\"}\n"
+      },
+      "fields": [
+        {
+          "field": "exit",
+          "equal": true,
+          "a": "0",
+          "b": "0"
+        },
+        {
+          "field": "stdout",
+          "equal": true,
+          "a": "Environment legacy-env: passed (1 check attempt(s), recheckBeforeEachStep=false)\n  [passed] pre env-probe (exit=0)\n[passed] first first (exit=0)\n[passed] second second (exit=0)\nSteps: 2 (passed 2, failed 0, skipped 0)\nGate passed.\n",
+          "b": "Environment legacy-env: passed (1 check attempt(s), recheckBeforeEachStep=false)\n  [passed] pre env-probe (exit=0)\n[passed] first first (exit=0)\n[passed] second second (exit=0)\nSteps: 2 (passed 2, failed 0, skipped 0)\nGate passed.\n"
+        },
+        {
+          "field": "stderr",
+          "equal": true,
+          "a": "",
+          "b": ""
+        },
+        {
+          "field": "report",
+          "equal": true,
+          "a": "{\n  \"runId\":\"<RUNID>\",\n  \"head\": \"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\":\"<RANAT>\",\n  \"ok\": true,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\":0,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n",
+          "b": "{\n  \"runId\":\"<RUNID>\",\n  \"head\": \"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\":\"<RANAT>\",\n  \"ok\": true,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\":0,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n"
+        },
+        {
+          "field": "runLog",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"ts\":\"<TS>\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"ok\":true,\"durationMs\":0,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n",
+          "b": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"ts\":\"<TS>\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"ok\":true,\"durationMs\":0,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n"
+        },
+        {
+          "field": "checkSentinel",
+          "equal": true,
+          "a": "c",
+          "b": "c"
+        },
+        {
+          "field": "trace",
+          "equal": true,
+          "a": "first\nsecond\n",
+          "b": "first\nsecond\n"
+        }
+      ],
+      "pass": true,
+      "failedFields": []
+    },
+    {
+      "case": "normal-json",
+      "variant": "normal",
+      "args": [
+        "--json"
+      ],
+      "headA": "9e5c45819212de26bcfb5ae41e8dffd89cd06208",
+      "headD": "9e5c45819212de26bcfb5ae41e8dffd89cd06208",
+      "sameHead": true,
+      "a": {
+        "exit": 0,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"runId\":\"05ab009a\",\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:57:55.326Z\",\"ok\":true,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":49,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":45,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":50,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]}}\n",
+        "stderr": "",
+        "report": "{\n  \"runId\": \"05ab009a\",\n  \"head\": \"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\": \"2026-12-06T05:57:55.326Z\",\n  \"ok\": true,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 49,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 45,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\": 50,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n",
+        "runLog": "{\"schemaVersion\":1,\"runId\":\"05ab009a\",\"ts\":\"2026-12-06T05:57:55.326Z\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"ok\":true,\"durationMs\":166,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":49},{\"id\":\"second\",\"name\":\"second\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":45}],\"toolVersion\":\"0.1.0\"}\n"
+      },
+      "d": {
+        "exit": 0,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"runId\":\"3851683e\",\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:57:55.820Z\",\"ok\":true,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":47,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":49,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":53,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]}}\n",
+        "stderr": "",
+        "report": "{\n  \"runId\": \"3851683e\",\n  \"head\": \"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\": \"2026-12-06T05:57:55.820Z\",\n  \"ok\": true,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 47,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 49,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\": 53,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n",
+        "runLog": "{\"schemaVersion\":1,\"runId\":\"3851683e\",\"ts\":\"2026-12-06T05:57:55.820Z\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"ok\":true,\"durationMs\":174,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":47},{\"id\":\"second\",\"name\":\"second\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":49}],\"toolVersion\":\"0.1.0\"}\n"
+      },
+      "fields": [
+        {
+          "field": "exit",
+          "equal": true,
+          "a": "0",
+          "b": "0"
+        },
+        {
+          "field": "stdout",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"<RANAT>\",\"ok\":true,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]}}\n",
+          "b": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"<RANAT>\",\"ok\":true,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]}}\n"
+        },
+        {
+          "field": "stderr",
+          "equal": true,
+          "a": "",
+          "b": ""
+        },
+        {
+          "field": "report",
+          "equal": true,
+          "a": "{\n  \"runId\":\"<RUNID>\",\n  \"head\": \"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\":\"<RANAT>\",\n  \"ok\": true,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\":0,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n",
+          "b": "{\n  \"runId\":\"<RUNID>\",\n  \"head\": \"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\":\"<RANAT>\",\n  \"ok\": true,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\":0,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n"
+        },
+        {
+          "field": "runLog",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"ts\":\"<TS>\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"ok\":true,\"durationMs\":0,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n",
+          "b": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"ts\":\"<TS>\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"9e5c45819212de26bcfb5ae41e8dffd89cd06208\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"bf3dbbe4248b61ece0ec7445da634c0c2125d67751a330d42a1eec9b2d2aa921\",\"ok\":true,\"durationMs\":0,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n"
+        },
+        {
+          "field": "checkSentinel",
+          "equal": true,
+          "a": "c",
+          "b": "c"
+        },
+        {
+          "field": "trace",
+          "equal": true,
+          "a": "first\nsecond\n",
+          "b": "first\nsecond\n"
+        }
+      ],
+      "pass": true,
+      "failedFields": []
+    },
+    {
+      "case": "dry-run-json",
+      "variant": "normal",
+      "args": [
+        "--dry-run",
+        "--json"
+      ],
+      "headA": "9e5c45819212de26bcfb5ae41e8dffd89cd06208",
+      "headD": "9e5c45819212de26bcfb5ae41e8dffd89cd06208",
+      "sameHead": true,
+      "a": {
+        "exit": 0,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"dryRun\":true,\"configPath\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"reportPath\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/docs/engineering/evidence/gate-latest.json\",\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"timeoutMs\":120000},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"timeoutMs\":120000}],\"environment\":{\"id\":\"legacy-env\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/check.sentinel\\\",\\\"c\\\");process.stdout.write(\\\"env-ok\\\");'\",\"timeoutMs\":10000}]}}\n",
+        "stderr": "",
+        "report": null,
+        "runLog": null
+      },
+      "d": {
+        "exit": 0,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"dryRun\":true,\"configPath\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"reportPath\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/docs/engineering/evidence/gate-latest.json\",\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"timeoutMs\":120000},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"timeoutMs\":120000}],\"environment\":{\"id\":\"legacy-env\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/check.sentinel\\\",\\\"c\\\");process.stdout.write(\\\"env-ok\\\");'\",\"timeoutMs\":10000}]}}\n",
+        "stderr": "",
+        "report": null,
+        "runLog": null
+      },
+      "fields": [
+        {
+          "field": "exit",
+          "equal": true,
+          "a": "0",
+          "b": "0"
+        },
+        {
+          "field": "stdout",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"dryRun\":true,\"configPath\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"reportPath\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/docs/engineering/evidence/gate-latest.json\",\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"timeoutMs\":120000},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"timeoutMs\":120000}],\"environment\":{\"id\":\"legacy-env\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/check.sentinel\\\",\\\"c\\\");process.stdout.write(\\\"env-ok\\\");'\",\"timeoutMs\":10000}]}}\n",
+          "b": "{\"schemaVersion\":1,\"dryRun\":true,\"configPath\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"reportPath\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/docs/engineering/evidence/gate-latest.json\",\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"timeoutMs\":120000},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"timeoutMs\":120000}],\"environment\":{\"id\":\"legacy-env\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/check.sentinel\\\",\\\"c\\\");process.stdout.write(\\\"env-ok\\\");'\",\"timeoutMs\":10000}]}}\n"
+        },
+        {
+          "field": "stderr",
+          "equal": true,
+          "a": "",
+          "b": ""
+        },
+        {
+          "field": "report",
+          "equal": true,
+          "a": null,
+          "b": null
+        },
+        {
+          "field": "runLog",
+          "equal": true,
+          "a": null,
+          "b": null
+        },
+        {
+          "field": "checkSentinel",
+          "equal": true,
+          "a": "",
+          "b": ""
+        },
+        {
+          "field": "trace",
+          "equal": true,
+          "a": "",
+          "b": ""
+        }
+      ],
+      "pass": true,
+      "failedFields": []
+    },
+    {
+      "case": "step-fail-json",
+      "variant": "step-fail",
+      "args": [
+        "--json"
+      ],
+      "headA": "6ec0112ad9d8232273c0b293002c3a35315a8c9d",
+      "headD": "6ec0112ad9d8232273c0b293002c3a35315a8c9d",
+      "sameHead": true,
+      "a": {
+        "exit": 1,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"runId\":\"f8f53ac2\",\"head\":\"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:57:56.939Z\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":40,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(1);'\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":41,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":48,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]}}\n",
+        "stderr": "",
+        "report": "{\n  \"runId\": \"f8f53ac2\",\n  \"head\": \"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\": \"2026-12-06T05:57:56.939Z\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 40,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(1);'\",\n      \"status\": \"failed\",\n      \"exitCode\": 1,\n      \"durationMs\": 41,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\": 48,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n",
+        "runLog": "{\"schemaVersion\":1,\"runId\":\"f8f53ac2\",\"ts\":\"2026-12-06T05:57:56.939Z\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\"ok\":false,\"durationMs\":152,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":40},{\"id\":\"second\",\"name\":\"second\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":41}],\"toolVersion\":\"0.1.0\"}\n"
+      },
+      "d": {
+        "exit": 1,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"runId\":\"7b9184c3\",\"head\":\"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:57:57.373Z\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":40,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(1);'\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":40,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":45,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]}}\n",
+        "stderr": "",
+        "report": "{\n  \"runId\": \"7b9184c3\",\n  \"head\": \"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\": \"2026-12-06T05:57:57.373Z\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 40,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(1);'\",\n      \"status\": \"failed\",\n      \"exitCode\": 1,\n      \"durationMs\": 40,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\": 45,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n",
+        "runLog": "{\"schemaVersion\":1,\"runId\":\"7b9184c3\",\"ts\":\"2026-12-06T05:57:57.373Z\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\"ok\":false,\"durationMs\":150,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":40},{\"id\":\"second\",\"name\":\"second\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":40}],\"toolVersion\":\"0.1.0\"}\n"
+      },
+      "fields": [
+        {
+          "field": "exit",
+          "equal": true,
+          "a": "1",
+          "b": "1"
+        },
+        {
+          "field": "stdout",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"head\":\"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"<RANAT>\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(1);'\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]}}\n",
+          "b": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"head\":\"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"<RANAT>\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(1);'\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]}}\n"
+        },
+        {
+          "field": "stderr",
+          "equal": true,
+          "a": "",
+          "b": ""
+        },
+        {
+          "field": "report",
+          "equal": true,
+          "a": "{\n  \"runId\":\"<RUNID>\",\n  \"head\": \"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\":\"<RANAT>\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(1);'\",\n      \"status\": \"failed\",\n      \"exitCode\": 1,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\":0,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n",
+          "b": "{\n  \"runId\":\"<RUNID>\",\n  \"head\": \"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\":\"<RANAT>\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(1);'\",\n      \"status\": \"failed\",\n      \"exitCode\": 1,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"passed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\":0,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      }\n    ]\n  }\n}\n"
+        },
+        {
+          "field": "runLog",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"ts\":\"<TS>\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\"ok\":false,\"durationMs\":0,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n",
+          "b": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"ts\":\"<TS>\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"6ec0112ad9d8232273c0b293002c3a35315a8c9d\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"eada8d3e4268367c82fc45aec3d78160978218cfbaf71624940fe94ad5c043b5\",\"ok\":false,\"durationMs\":0,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n"
+        },
+        {
+          "field": "checkSentinel",
+          "equal": true,
+          "a": "c",
+          "b": "c"
+        },
+        {
+          "field": "trace",
+          "equal": true,
+          "a": "first\nsecond\n",
+          "b": "first\nsecond\n"
+        }
+      ],
+      "pass": true,
+      "failedFields": []
+    },
+    {
+      "case": "pre-fail-json",
+      "variant": "pre-fail",
+      "args": [
+        "--json"
+      ],
+      "headA": "6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638",
+      "headD": "6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638",
+      "sameHead": true,
+      "a": {
+        "exit": 1,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"runId\":\"68bdb271\",\"head\":\"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:57:57.839Z\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"failed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":44,\"stdoutTail\":\"\",\"stderrTail\":\"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"}]}}\n",
+        "stderr": "",
+        "report": "{\n  \"runId\": \"68bdb271\",\n  \"head\": \"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\": \"2026-12-06T05:57:57.839Z\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\": 0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\": 0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"failed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"failed\",\n        \"exitCode\": 1,\n        \"durationMs\": 44,\n        \"stdoutTail\": \"\",\n        \"stderrTail\": \"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"\n      }\n    ]\n  }\n}\n",
+        "runLog": "{\"schemaVersion\":1,\"runId\":\"68bdb271\",\"ts\":\"2026-12-06T05:57:57.839Z\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\"ok\":false,\"durationMs\":82,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n"
+      },
+      "d": {
+        "exit": 1,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"runId\":\"7e2a146b\",\"head\":\"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:57:58.737Z\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"failed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":270,\"stdoutTail\":\"\",\"stderrTail\":\"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"}]}}\n",
+        "stderr": "",
+        "report": "{\n  \"runId\": \"7e2a146b\",\n  \"head\": \"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\": \"2026-12-06T05:57:58.737Z\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\": 0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\": 0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"failed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"failed\",\n        \"exitCode\": 1,\n        \"durationMs\": 270,\n        \"stdoutTail\": \"\",\n        \"stderrTail\": \"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"\n      }\n    ]\n  }\n}\n",
+        "runLog": "{\"schemaVersion\":1,\"runId\":\"7e2a146b\",\"ts\":\"2026-12-06T05:57:58.737Z\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\"ok\":false,\"durationMs\":572,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n"
+      },
+      "fields": [
+        {
+          "field": "exit",
+          "equal": true,
+          "a": "1",
+          "b": "1"
+        },
+        {
+          "field": "stdout",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"head\":\"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"<RANAT>\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"failed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"}]}}\n",
+          "b": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"head\":\"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"<RANAT>\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"failed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"}]}}\n"
+        },
+        {
+          "field": "stderr",
+          "equal": true,
+          "a": "",
+          "b": ""
+        },
+        {
+          "field": "report",
+          "equal": true,
+          "a": "{\n  \"runId\":\"<RUNID>\",\n  \"head\": \"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\":\"<RANAT>\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"failed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"failed\",\n        \"exitCode\": 1,\n        \"durationMs\":0,\n        \"stdoutTail\": \"\",\n        \"stderrTail\": \"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"\n      }\n    ]\n  }\n}\n",
+          "b": "{\n  \"runId\":\"<RUNID>\",\n  \"head\": \"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\":\"<RANAT>\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"failed\",\n    \"recheckBeforeEachStep\": false,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"failed\",\n        \"exitCode\": 1,\n        \"durationMs\":0,\n        \"stdoutTail\": \"\",\n        \"stderrTail\": \"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"\n      }\n    ]\n  }\n}\n"
+        },
+        {
+          "field": "runLog",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"ts\":\"<TS>\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\"ok\":false,\"durationMs\":0,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n",
+          "b": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"ts\":\"<TS>\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"6c682b2fba5ba88e04f71f7ded56c2a1bdd2e638\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"30eba90dac6f754056683af7674f507f12dbb622557210760ccdab6f3c2dfc2b\",\"ok\":false,\"durationMs\":0,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n"
+        },
+        {
+          "field": "checkSentinel",
+          "equal": true,
+          "a": "",
+          "b": ""
+        },
+        {
+          "field": "trace",
+          "equal": true,
+          "a": "",
+          "b": ""
+        }
+      ],
+      "pass": true,
+      "failedFields": []
+    },
+    {
+      "case": "before-drift-json",
+      "variant": "before-drift",
+      "args": [
+        "--json"
+      ],
+      "headA": "5417a85e0df8042c34552444d93fe05b4f6248bc",
+      "headD": "5417a85e0df8042c34552444d93fe05b4f6248bc",
+      "sameHead": true,
+      "a": {
+        "exit": 1,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"runId\":\"a874bbc7\",\"head\":\"5417a85e0df8042c34552444d93fe05b4f6248bc\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:57:59.833Z\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");fs.writeFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/drift.marker\\\", \\\"drift\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":67,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"failed\",\"recheckBeforeEachStep\":true,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":82,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"},{\"id\":\"env-probe\",\"phase\":\"before:second\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":72,\"stdoutTail\":\"\",\"stderrTail\":\"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"}]}}\n",
+        "stderr": "",
+        "report": "{\n  \"runId\": \"a874bbc7\",\n  \"head\": \"5417a85e0df8042c34552444d93fe05b4f6248bc\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\": \"2026-12-06T05:57:59.833Z\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");fs.writeFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/drift.marker\\\", \\\"drift\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 67,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\": 0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"failed\",\n    \"recheckBeforeEachStep\": true,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\": 82,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      },\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"before:second\",\n        \"status\": \"failed\",\n        \"exitCode\": 1,\n        \"durationMs\": 72,\n        \"stdoutTail\": \"\",\n        \"stderrTail\": \"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"\n      }\n    ]\n  }\n}\n",
+        "runLog": "{\"schemaVersion\":1,\"runId\":\"a874bbc7\",\"ts\":\"2026-12-06T05:57:59.833Z\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"5417a85e0df8042c34552444d93fe05b4f6248bc\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\"ok\":false,\"durationMs\":264,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":67},{\"id\":\"second\",\"name\":\"second\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n"
+      },
+      "d": {
+        "exit": 1,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"runId\":\"c81d42a4\",\"head\":\"5417a85e0df8042c34552444d93fe05b4f6248bc\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-06T05:58:00.425Z\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");fs.writeFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/drift.marker\\\", \\\"drift\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":42,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"failed\",\"recheckBeforeEachStep\":true,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":49,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"},{\"id\":\"env-probe\",\"phase\":\"before:second\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":41,\"stdoutTail\":\"\",\"stderrTail\":\"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"}]}}\n",
+        "stderr": "",
+        "report": "{\n  \"runId\": \"c81d42a4\",\n  \"head\": \"5417a85e0df8042c34552444d93fe05b4f6248bc\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\": \"2026-12-06T05:58:00.425Z\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");fs.writeFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/drift.marker\\\", \\\"drift\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\": 42,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\": 0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"failed\",\n    \"recheckBeforeEachStep\": true,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\": 49,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      },\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"before:second\",\n        \"status\": \"failed\",\n        \"exitCode\": 1,\n        \"durationMs\": 41,\n        \"stdoutTail\": \"\",\n        \"stderrTail\": \"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"\n      }\n    ]\n  }\n}\n",
+        "runLog": "{\"schemaVersion\":1,\"runId\":\"c81d42a4\",\"ts\":\"2026-12-06T05:58:00.425Z\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"5417a85e0df8042c34552444d93fe05b4f6248bc\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\"ok\":false,\"durationMs\":160,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":42},{\"id\":\"second\",\"name\":\"second\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n"
+      },
+      "fields": [
+        {
+          "field": "exit",
+          "equal": true,
+          "a": "1",
+          "b": "1"
+        },
+        {
+          "field": "stdout",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"head\":\"5417a85e0df8042c34552444d93fe05b4f6248bc\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"<RANAT>\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");fs.writeFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/drift.marker\\\", \\\"drift\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"failed\",\"recheckBeforeEachStep\":true,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"},{\"id\":\"env-probe\",\"phase\":\"before:second\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"}]}}\n",
+          "b": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"head\":\"5417a85e0df8042c34552444d93fe05b4f6248bc\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"<RANAT>\",\"ok\":false,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");fs.writeFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/drift.marker\\\", \\\"drift\\\\n\\\");process.exit(0);'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"legacy-env\",\"status\":\"failed\",\"recheckBeforeEachStep\":true,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"},{\"id\":\"env-probe\",\"phase\":\"before:second\",\"status\":\"failed\",\"exitCode\":1,\"durationMs\":0,\"stdoutTail\":\"\",\"stderrTail\":\"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"}]}}\n"
+        },
+        {
+          "field": "stderr",
+          "equal": true,
+          "a": "",
+          "b": ""
+        },
+        {
+          "field": "report",
+          "equal": true,
+          "a": "{\n  \"runId\":\"<RUNID>\",\n  \"head\": \"5417a85e0df8042c34552444d93fe05b4f6248bc\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\":\"<RANAT>\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");fs.writeFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/drift.marker\\\", \\\"drift\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"failed\",\n    \"recheckBeforeEachStep\": true,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\":0,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      },\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"before:second\",\n        \"status\": \"failed\",\n        \"exitCode\": 1,\n        \"durationMs\":0,\n        \"stdoutTail\": \"\",\n        \"stderrTail\": \"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"\n      }\n    ]\n  }\n}\n",
+          "b": "{\n  \"runId\":\"<RUNID>\",\n  \"head\": \"5417a85e0df8042c34552444d93fe05b4f6248bc\",\n  \"worktreeHash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n  \"worktreeDirty\": false,\n  \"configHash\": \"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\n  \"standardVersion\": null,\n  \"kitVersion\": null,\n  \"ranAt\":\"<RANAT>\",\n  \"ok\": false,\n  \"steps\": [\n    {\n      \"id\": \"first\",\n      \"name\": \"first\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"first\\\\n\\\");fs.writeFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/drift.marker\\\", \\\"drift\\\\n\\\");process.exit(0);'\",\n      \"status\": \"passed\",\n      \"exitCode\": 0,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    },\n    {\n      \"id\": \"second\",\n      \"name\": \"second\",\n      \"command\": \"node -e 'const fs=require(\\\"node:fs\\\");fs.appendFileSync(\\\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/trace.txt\\\",\\\"second\\\\n\\\");process.exit(0);'\",\n      \"status\": \"skipped\",\n      \"exitCode\": null,\n      \"durationMs\":0,\n      \"stdoutTail\": \"\",\n      \"stderrTail\": \"\"\n    }\n  ],\n  \"environment\": {\n    \"id\": \"legacy-env\",\n    \"status\": \"failed\",\n    \"recheckBeforeEachStep\": true,\n    \"checks\": [\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"pre\",\n        \"status\": \"passed\",\n        \"exitCode\": 0,\n        \"durationMs\":0,\n        \"stdoutTail\": \"env-ok\",\n        \"stderrTail\": \"\"\n      },\n      {\n        \"id\": \"env-probe\",\n        \"phase\": \"before:second\",\n        \"status\": \"failed\",\n        \"exitCode\": 1,\n        \"durationMs\":0,\n        \"stdoutTail\": \"\",\n        \"stderrTail\": \"[flow gate] environment check env-probe did not print expected text \\\"env-ok\\\".\"\n      }\n    ]\n  }\n}\n"
+        },
+        {
+          "field": "runLog",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"ts\":\"<TS>\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"5417a85e0df8042c34552444d93fe05b4f6248bc\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\"ok\":false,\"durationMs\":0,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n",
+          "b": "{\"schemaVersion\":1,\"runId\":\"<RUNID>\",\"ts\":\"<TS>\",\"command\":\"gate\",\"argv\":[\"gate\",\"--dir\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"--config\",\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\",\"--json\"],\"cwd\":\"/private/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo\",\"actor\":\"zhuzhaoqi\",\"ci\":false,\"head\":\"5417a85e0df8042c34552444d93fe05b4f6248bc\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"04320cac2ba830e1981ade27357d4030c5a995ede3f153d056e010245217c749\",\"ok\":false,\"durationMs\":0,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":0},{\"id\":\"second\",\"name\":\"second\",\"status\":\"skipped\",\"exitCode\":null,\"durationMs\":0}],\"toolVersion\":\"0.1.0\"}\n"
+        },
+        {
+          "field": "checkSentinel",
+          "equal": true,
+          "a": "c",
+          "b": "c"
+        },
+        {
+          "field": "trace",
+          "equal": true,
+          "a": "first\n",
+          "b": "first\n"
+        }
+      ],
+      "pass": true,
+      "failedFields": []
+    },
+    {
+      "case": "bad-config-json",
+      "variant": "bad-config",
+      "args": [
+        "--json"
+      ],
+      "headA": "78aa3b49a35b0a49f2aa646260dbc3de6915e4a0",
+      "headD": "78aa3b49a35b0a49f2aa646260dbc3de6915e4a0",
+      "sameHead": true,
+      "a": {
+        "exit": 2,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"ok\":false,\"runId\":\"0b1b944e\",\"error\":{\"code\":\"config\",\"message\":\"gate config is not valid JSON: Expected property name or '}' in JSON at position 2 (line 1 column 3)\",\"hint\":\"Check the quotes, commas and brackets in gate.json; comments are not allowed.\",\"path\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\"}}\n",
+        "stderr": "",
+        "report": null,
+        "runLog": null
+      },
+      "d": {
+        "exit": 2,
+        "signal": null,
+        "stdout": "{\"schemaVersion\":1,\"ok\":false,\"runId\":\"4b9aff72\",\"error\":{\"code\":\"config\",\"message\":\"gate config is not valid JSON: Expected property name or '}' in JSON at position 2 (line 1 column 3)\",\"hint\":\"Check the quotes, commas and brackets in gate.json; comments are not allowed.\",\"path\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\"}}\n",
+        "stderr": "",
+        "report": null,
+        "runLog": null
+      },
+      "fields": [
+        {
+          "field": "exit",
+          "equal": true,
+          "a": "2",
+          "b": "2"
+        },
+        {
+          "field": "stdout",
+          "equal": true,
+          "a": "{\"schemaVersion\":1,\"ok\":false,\"runId\":\"<RUNID>\",\"error\":{\"code\":\"config\",\"message\":\"gate config is not valid JSON: Expected property name or '}' in JSON at position 2 (line 1 column 3)\",\"hint\":\"Check the quotes, commas and brackets in gate.json; comments are not allowed.\",\"path\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\"}}\n",
+          "b": "{\"schemaVersion\":1,\"ok\":false,\"runId\":\"<RUNID>\",\"error\":{\"code\":\"config\",\"message\":\"gate config is not valid JSON: Expected property name or '}' in JSON at position 2 (line 1 column 3)\",\"hint\":\"Check the quotes, commas and brackets in gate.json; comments are not allowed.\",\"path\":\"/tmp/pf-gate01b-fixaud.nQ4Ic8/legacy-fixture/repo/gate.json\"}}\n"
+        },
+        {
+          "field": "stderr",
+          "equal": true,
+          "a": "",
+          "b": ""
+        },
+        {
+          "field": "report",
+          "equal": true,
+          "a": null,
+          "b": null
+        },
+        {
+          "field": "runLog",
+          "equal": true,
+          "a": null,
+          "b": null
+        },
+        {
+          "field": "checkSentinel",
+          "equal": true,
+          "a": "",
+          "b": ""
+        },
+        {
+          "field": "trace",
+          "equal": true,
+          "a": "",
+          "b": ""
+        }
+      ],
+      "pass": true,
+      "failedFields": []
+    }
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-GATE-01B-FIX-AUD",
+  "criterion": "Q1",
+  "checkout": {
+    "path": "/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix",
+    "head": "6d7cc6d448ce73882f8959c9187216d5dc38332d",
+    "cleanBefore": "git status --porcelain empty except untracked node_modules symlink",
+    "cleanAfter": "git diff --stat empty"
+  },
+  "fixedObjects": {
+    "D": "4ddff18fb9eda8c7a0c45442a59d9815c789f610",
+    "A_FIX": "6c863dd5791a71621b3365f28ead7b32b29428e9",
+    "D_FIX": "6d7cc6d448ce73882f8959c9187216d5dc38332d",
+    "R_FIX": "277fc61"
+  },
+  "environment": {
+    "node": "v24.14.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "tmpdir": "/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir"
+  },
+  "commands": [
+    {
+      "name": "named-tests",
+      "command": "node --test --test-reporter=tap --test-name-pattern=^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$ tests/gate-formal.test.ts",
+      "exit": 0,
+      "seconds": 2,
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "suites": 0
+    },
+    {
+      "name": "formal-suite",
+      "command": "node --test tests/gate-formal.test.ts",
+      "exit": 0,
+      "seconds": 19,
+      "tests": 25,
+      "pass": 25,
+      "fail": 0,
+      "suites": 0
+    },
+    {
+      "name": "targeted-suite",
+      "command": "node --test tests/gate.test.ts tests/gate-environment.test.ts tests/doctor-gate.test.ts tests/run-log.test.ts",
+      "exit": 1,
+      "seconds": 0,
+      "tests": 34,
+      "pass": 4,
+      "fail": 30,
+      "suites": 0,
+      "firstFailure": "ENOENT: no such file or directory, mkdtemp <TMPDIR>/flow-d7-home-XXXXXX (TMPDIR directory not created by the harness)",
+      "firstFailureLog": "q1/targeted-suite.log"
+    },
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "exit": 0,
+      "seconds": 1
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "exit": 0,
+      "seconds": 1
+    },
+    {
+      "name": "npm-test",
+      "command": "npm test",
+      "exit": 0,
+      "seconds": 198,
+      "tests": 1154,
+      "pass": 1154,
+      "fail": 0,
+      "suites": 0
+    },
+    {
+      "name": "docs-check",
+      "command": "npm run docs:check",
+      "exit": 0,
+      "seconds": 0
+    },
+    {
+      "name": "npm-run-check",
+      "command": "npm run check",
+      "exit": 0,
+      "seconds": 229,
+      "tests": 1154,
+      "pass": 1154,
+      "fail": 0,
+      "suites": 0
+    },
+    {
+      "name": "diff-check",
+      "command": "git diff --check",
+      "exit": 0,
+      "seconds": 0
+    },
+    {
+      "name": "diff-cached-check",
+      "command": "git diff --cached --check",
+      "exit": 0,
+      "seconds": 0
+    },
+    {
+      "name": "diff-range-AFIX-DFIX",
+      "command": "git diff --check 6c863dd5791a71621b3365f28ead7b32b29428e9 6d7cc6d448ce73882f8959c9187216d5dc38332d",
+      "exit": 0,
+      "seconds": 0
+    },
+    {
+      "name": "legacy-comparator",
+      "command": "node legacy.mjs (V probe-legacy.mjs, A=D, D=D_FIX, fixture outside both checkouts)",
+      "exit": 0,
+      "seconds": 0,
+      "cases": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0
+      }
+    },
+    {
+      "name": "red-D-with-fix-tests",
+      "command": "node --test --test-reporter=tap --test-name-pattern=^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$ tests/gate-formal.test.ts (D source + D_FIX test file)",
+      "exit": 1,
+      "seconds": 0,
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2
+      }
+    }
+  ],
+  "rerun": {
+    "name": "targeted-suite",
+    "exit": 0,
+    "counts": {
+      "tests": 35,
+      "pass": 35,
+      "fail": 0,
+      "suites": 0
+    },
+    "log": "q1/targeted-suite.rerun.log",
+    "reason": "created the TMPDIR directory and reran the identical command"
+  },
+  "pathScope": {
+    "A_FIX_D_FIX": [
+      {
+        "path": "docs/DESIGN.md",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/observations.json",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/build.exit",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/build.log",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/docs-check.exit",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/docs-check.log",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/formal.exit",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/formal.log",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/full-check.exit",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/full-check.log",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/green.exit",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/green.log",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-bytes.exit",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-bytes.log",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-bytes.taskbook-env.exit",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-bytes.taskbook-env.log",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-records.json",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.exit",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.log",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.taskbook-env.exit",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.taskbook-env.log",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/red.exit",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/red.log",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/evidence/PF-GATE-01B-FIX/regression.md",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "docs/engineering/experience/GEN-PF-GATE-01B-FIX.md",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "src/commands/gate.ts",
+        "allowed": true,
+        "forbidden": false
+      },
+      {
+        "path": "tests/gate-formal.test.ts",
+        "allowed": true,
+        "forbidden": false
+      }
+    ],
+    "D_FIX_R_FIX": [
+      {
+        "path": "docs/engineering/tasks/交付-PF-GATE-01B-FIX.md",
+        "allowed": true,
+        "forbidden": false
+      }
+    ],
+    "D_A_FIX": [
+      "docs/engineering/tasks/PF-GATE-01B-FIX.task.json",
+      "docs/engineering/tasks/任务书-PF-GATE-01B-FIX.md"
+    ],
+    "setup_HEAD": [
+      "docs/engineering/tasks/PF-GATE-01B-FIX-AUD.task.json",
+      "docs/engineering/tasks/任务书-PF-GATE-01B-FIX-AUD.md"
+    ],
+    "summary": {
+      "AFIX_DFIX_count": 27,
+      "AFIX_DFIX_outside_allowed": [],
+      "AFIX_DFIX_forbidden_hits": [],
+      "DFIX_RFIX_count": 1,
+      "DFIX_RFIX_paths": [
+        "docs/engineering/tasks/交付-PF-GATE-01B-FIX.md"
+      ],
+      "DFIX_RFIX_outside_allowed": []
+    }
+  },
+  "redBeforeGreen": {
+    "red": {
+      "command": "node --test ... tests/gate-formal.test.ts (D source + FIX test file)",
+      "exit": 1,
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "suites": 0
+      }
+    },
+    "green": {
+      "command": "same selector on D_FIX",
+      "exit": 0,
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "suites": 0
+      }
+    }
+  },
+  "note": "Commands 1-2 ran before the first targeted failure; the same harness TMPDIR was used. The first targeted run failed only because that directory did not exist."
+}

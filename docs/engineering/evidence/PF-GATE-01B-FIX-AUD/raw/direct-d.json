@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "name": "GateInputError",
+  "message": "Report path is a directory, not a file.",
+  "path": "/tmp/pf-f01-nWa12M/repo/docs",
+  "stack": [
+    "GateInputError: Report path is a directory, not a file.",
+    "    at writeReportText (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d/src/commands/gate.ts:476:13)",
+    "    at Module.runGateFormal (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d/src/commands/gate.ts:1417:3)",
+    "    at file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/driver/direct.mjs:17:19"
+  ]
+}

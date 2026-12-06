@@ -1,0 +1,582 @@
+node:fs:3038
+  return binding.mkdtemp(prefix, options.encoding);
+                 ^
+
+Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-d7-home-XXXXXX'
+    at mkdtempSync (node:fs:3038:18)
+    at file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/doctor-gate.test.ts:12:24
+    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'mkdtemp',
+  path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-d7-home-XXXXXX'
+}
+
+Node.js v24.14.1
+✖ tests/doctor-gate.test.ts (106.135459ms)
+✖ C2 strict environment validation: malformed blocks exit 2 before any check or step (0.771333ms)
+✖ C3 checks run before steps in the sanitized env and the report records every check (2.273292ms)
+✖ C3 expected-text mismatch and forbidden text fail the pre-check with exit 1 and no step (0.137709ms)
+✖ C4 wrong project/port/volume/database identity: exit 1, skipped steps, no sentinel, target untouched (0.130667ms)
+✖ C5 recheck before each later step: drift after step one stops step two (0.10125ms)
+✖ C5 recheckBeforeEachStep false runs the checks only once before the first step (0.0815ms)
+✖ C6 project .env and unlisted host variables are excluded; vars values reach checks and steps (0.120375ms)
+✖ C6 without an approved DATABASE_URL the step sees no value (project .env is not read) (0.077084ms)
+✖ environment PATH can be supplied by vars when inheritEnv omits it (0.110958ms)
+✖ --dry-run previews the environment block and runs no check or step (0.254ms)
+✖ J5 gate all pass: two steps in order, exit 0, default report shape (0.740833ms)
+✖ PF-GATE-01A C1 legacy: no environment block inherits the host env and omits the report field (0.102875ms)
+✖ J6 gate stops on failure: exit 1, later steps skipped, report keeps exitCode and output tails (0.234334ms)
+✖ J7 config errors: missing file, bad JSON, empty steps, bad fields -> exit 2, no stack (0.518875ms)
+✖ custom --config and --report: the report goes to the given file (parent created on demand) (0.092792ms)
+✖ --json: stdout is exactly one report JSON; on failure it still writes the report and exits 1 (0.088542ms)
+✖ stdout/stderr tails are truncated to 4000 characters each (0.089583ms)
+✖ step timeout: terminated per timeoutMs, counted as failed, later steps skipped (0.086166ms)
+✖ report write failure: exit 2, no stack, the path points at --report (0.079291ms)
+✖ P0H-1 report binding: head/worktreeHash/configHash/standardVersion/ranAt (N1) (0.178708ms)
+✖ P0H-2 edited worktree: worktreeDirty=true and worktreeHash changes (N2) (0.080542ms)
+✖ P0H-3 non-git: head/worktreeHash=null, gate still runs, configHash follows the text (N5) (0.085042ms)
+✖ P1 atomic write: repeated report writes leave no .tmp-* files and replace the old report (0.061542ms)
+✖ GD1 --dry-run previews only: no command runs, no report/run log, exit 0 (0.079083ms)
+✖ GD2 --dry-run --json: dryRun=true, configPath, correct steps shape, still no side effects (0.089458ms)
+✖ GD2 --dry-run on invalid config still exits 2 (dry-run is not laxer) (0.087917ms)
+✔ help text covers gate usage (including --dry-run) (174.149625ms)
+✔ P0 run log: runId is 8 hex chars, actor distinguishes CI from a local user (1.537375ms)
+✔ P0 run log: serialize/parse round-trip, bad lines are counted without throwing (0.225958ms)
+✔ P0 run log: filter, take recent, stats and prune (0.277334ms)
+✖ P0 run log IO: append, read, prune (0.16625ms)
+✖ P0 gate writes the run log: log finds the same run by runId, --stats is readable (0.124375ms)
+✖ P0 run log: prune keeps the latest N entries, an empty log still reads (0.079041ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 4
+ℹ fail 30
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 291.124959
+
+✖ failing tests:
+
+test at tests/doctor-gate.test.ts:1:1
+✖ tests/doctor-gate.test.ts (106.135459ms)
+  'test failed'
+
+test at tests/gate-environment.test.ts:159:1
+✖ C2 strict environment validation: malformed blocks exit 2 before any check or step (0.771333ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:60:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:234:17)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+  }
+
+test at tests/gate-environment.test.ts:268:1
+✖ C3 checks run before steps in the sanitized env and the report records every check (2.273292ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:60:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:269:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+  }
+
+test at tests/gate-environment.test.ts:345:1
+✖ C3 expected-text mismatch and forbidden text fail the pre-check with exit 1 and no step (0.137709ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:60:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:367:17)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+  }
+
+test at tests/gate-environment.test.ts:393:1
+✖ C4 wrong project/port/volume/database identity: exit 1, skipped steps, no sentinel, target untouched (0.130667ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:60:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:403:17)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+  }
+
+test at tests/gate-environment.test.ts:449:1
+✖ C5 recheck before each later step: drift after step one stops step two (0.10125ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:60:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:450:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+  }
+
+test at tests/gate-environment.test.ts:493:1
+✖ C5 recheckBeforeEachStep false runs the checks only once before the first step (0.0815ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:60:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:494:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+  }
+
+test at tests/gate-environment.test.ts:526:1
+✖ C6 project .env and unlisted host variables are excluded; vars values reach checks and steps (0.120375ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:60:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:527:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+  }
+
+test at tests/gate-environment.test.ts:580:1
+✖ C6 without an approved DATABASE_URL the step sees no value (project .env is not read) (0.077084ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:60:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:581:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+  }
+
+test at tests/gate-environment.test.ts:610:1
+✖ environment PATH can be supplied by vars when inheritEnv omits it (0.110958ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:60:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:611:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+  }
+
+test at tests/gate-environment.test.ts:629:1
+✖ --dry-run previews the environment block and runs no check or step (0.254ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:60:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate-environment.test.ts:630:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-env-XXXXXX'
+  }
+
+test at tests/gate.test.ts:164:1
+✖ J5 gate all pass: two steps in order, exit 0, default report shape (0.740833ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:165:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:217:1
+✖ PF-GATE-01A C1 legacy: no environment block inherits the host env and omits the report field (0.102875ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:218:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:247:1
+✖ J6 gate stops on failure: exit 1, later steps skipped, report keeps exitCode and output tails (0.234334ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:248:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:297:1
+✖ J7 config errors: missing file, bad JSON, empty steps, bad fields -> exit 2, no stack (0.518875ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:298:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:376:1
+✖ custom --config and --report: the report goes to the given file (parent created on demand) (0.092792ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:377:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:395:1
+✖ --json: stdout is exactly one report JSON; on failure it still writes the report and exits 1 (0.088542ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:396:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:423:1
+✖ stdout/stderr tails are truncated to 4000 characters each (0.089583ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:424:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:446:1
+✖ step timeout: terminated per timeoutMs, counted as failed, later steps skipped (0.086166ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:447:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:471:1
+✖ report write failure: exit 2, no stack, the path points at --report (0.079291ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:472:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:486:1
+✖ P0H-1 report binding: head/worktreeHash/configHash/standardVersion/ranAt (N1) (0.178708ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at initRepo (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:95:15)
+      at makeGateRepo (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:102:15)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:487:37)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:518:1
+✖ P0H-2 edited worktree: worktreeDirty=true and worktreeHash changes (N2) (0.080542ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at initRepo (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:95:15)
+      at makeGateRepo (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:102:15)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:519:19)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:535:1
+✖ P0H-3 non-git: head/worktreeHash=null, gate still runs, configHash follows the text (N5) (0.085042ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:536:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:564:1
+✖ P1 atomic write: repeated report writes leave no .tmp-* files and replace the old report (0.061542ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:565:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:585:1
+✖ GD1 --dry-run previews only: no command runs, no report/run log, exit 0 (0.079083ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:586:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:622:1
+✖ GD2 --dry-run --json: dryRun=true, configPath, correct steps shape, still no side effects (0.089458ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:623:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/gate.test.ts:658:1
+✖ GD2 --dry-run on invalid config still exits 2 (dry-run is not laxer) (0.087917ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at tempDir (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:139:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/gate.test.ts:659:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-XXXXXX'
+  }
+
+test at tests/run-log.test.ts:96:1
+✖ P0 run log IO: append, read, prune (0.16625ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-runlog-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/run-log.test.ts:97:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-runlog-XXXXXX'
+  }
+
+test at tests/run-log.test.ts:118:1
+✖ P0 gate writes the run log: log finds the same run by runId, --stats is readable (0.124375ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-log-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/run-log.test.ts:119:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-gate-log-XXXXXX'
+  }
+
+test at tests/run-log.test.ts:182:1
+✖ P0 run log: prune keeps the latest N entries, an empty log still reads (0.079041ms)
+  Error: ENOENT: no such file or directory, mkdtemp '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-log-prune-XXXXXX'
+      at mkdtempSync (node:fs:3038:18)
+      at TestContext.<anonymous> (file:///private/tmp/pf-gate01b-fixaud.nQ4Ic8/checkouts/d_fix/tests/run-log.test.ts:183:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'mkdtemp',
+    path: '/tmp/pf-gate01b-fixaud.nQ4Ic8/q1/tmpdir/flow-log-prune-XXXXXX'
+  }

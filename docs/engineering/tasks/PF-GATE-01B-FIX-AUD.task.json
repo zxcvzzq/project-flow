@@ -1,0 +1,98 @@
+{
+  "id": "PF-GATE-01B-FIX-AUD",
+  "title": "独立复审正式 gate 报告路径预检与归档哈希链勘误",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": ["PF-GATE-01B-FIX"],
+  "role": "auditor",
+  "owner": "independent-auditor",
+  "reviewer": "lead",
+  "read_only": true,
+  "risk": "L3",
+  "review_level": "L3",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-gate01b-fix-aud",
+    "head": "6d7cc6d448ce73882f8959c9187216d5dc38332d"
+  },
+  "objective": "在固定的旧实现 D 与修复实现 D_FIX 上独立重建 F-01，核对 F-02 的文档与实际两行索引，复跑干净 D_FIX 的质量检查。向 lead 交付对应 builder 三项检查的独立意见、原始输出及对象绑定。原 C4 保管人见证和 builder 最终收口归 lead/ops。",
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "两个版本各重建两组配对夹具，逐项核对调用顺序、文件字节和两行索引，另需独立运行两次全量测试入口。",
+    "primary": "dsh-audit",
+    "fallback": ["grok-47-ro", "gpt-astra-ro"]
+  },
+  "required_reading": [
+    {"path": "skills/project-flow-auditor/SKILL.md", "section": "只读执行、独立性、审计意见与交件"},
+    {"path": "/Applications/My_everything/dsh/project-flow/docs/engineering/review/审查-PF-GATE-01B-2026-12-06.md", "section": "F-01、F-02、C4 双端见证和最终收口顺序"},
+    {"path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/57-PF合同冻结与门禁证据链.md", "section": "PF-GATE-01B、执行席与受控来源"},
+    {"path": "docs/engineering/tasks/PF-GATE-01B-FIX.task.json", "section": "A_FIX 的两项判据、三个 checkId 及反例"},
+    {"path": "/Applications/My_everything/dsh/project-flow-gate01b-fix/docs/engineering/tasks/交付-PF-GATE-01B-FIX.md", "section": "以 R_FIX 固定回执为准，另核对工作树中后续修订的差异"},
+    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/", "section": "D_FIX 的全目录，包括 observations、regression、raw 日志、退出码和首次失败"},
+    {"path": "/Applications/My_everything/dsh/project-flow-gate01b-aud/docs/engineering/tasks/交付-PF-GATE-01B-AUD.md", "section": "原审计提交的 F-01、F-02、未验证和独立性记录"},
+    {"path": "/Applications/My_everything/dsh/project-flow-gate01b-aud/docs/engineering/evidence/PF-GATE-01B-AUD/checks.md", "section": "C1-CONTROL-VALID、C1-REPORT-IS-DIR、C1-REPORT-PARENT-FILE"},
+    {"path": "docs/engineering/tasks/任务书-PF-GATE-01B-FIX-AUD.md", "section": "全文。按固定对象读取 A_FIX..D_FIX 完整差异及原审计的实际索引记录"}
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/PF-GATE-01B-FIX-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B-FIX-AUD.md",
+    "docs/engineering/evidence/PF-GATE-01B-FIX-AUD/**",
+    "docs/engineering/tasks/交付-PF-GATE-01B-FIX-AUD.md",
+    "docs/engineering/experience/GEN-PF-GATE-01B-FIX-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/PF-GATE-01B-FIX.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B-FIX.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B-FIX.md",
+    "docs/engineering/evidence/PF-GATE-01B-FIX/**",
+    "docs/engineering/experience/GEN-PF-GATE-01B-FIX.md",
+    "docs/engineering/tasks/PF-GATE-01B.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B.md",
+    "docs/engineering/evidence/PF-GATE-01B/**",
+    "docs/engineering/evidence/PF-GATE-01B-AUD/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/kit/**",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models*",
+    ".flow.json",
+    "KIE/**",
+    "/Applications/My_everything/dsh/KIE/**"
+  ],
+  "criteria": [
+    {"id": "F-01", "statement": "同一独立驱动在 D 上复现两个内层 exit 2 后已执行环境与两步的反例。在 D_FIX 上，两个类型诊断均由 prepareFormalRun 抛出，早于 buildGateEnvironment。两例均无环境哨兵、无步骤轨迹，报告目标及父路径、旧报告、运行日志、归档树、索引和凭据前后相同。配对合法报告路径均实际签发。", "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX-AUD/preflight.md"},
+    {"id": "F-02", "statement": "核对 D 和 D_FIX 的 DESIGN blob、§5.9.1 与 §6.7.1，读取同一夹具连续两次成功签发产生的真实 index.jsonl，按固定字段顺序独立重算两行 entryHash，逐字段确认后行承诺前行，并与原审计记录交叉核对。", "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX-AUD/chain.md"},
+    {"id": "Q1", "statement": "以干净 Git 检出 D_FIX 重跑具名测试、专项、七组旧入口、typecheck、build、npm test、docs:check、npm run check 和两条 git diff --check。逐命令保存退出码、分母、首败与复跑；逐路径检查 A_FIX..D_FIX 和 D_FIX..R_FIX。", "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX-AUD/quality.md"},
+    {"id": "P1", "statement": "区分 D、A_FIX、D_FIX、R_FIX、原审计提交、本审计 U/V 以及真实执行人。为 builder 的三个 checkId 分别提交可定位的意见。记录 C4 为 lead/ops 未闭合事项，审计提交只含授权文件，最终 check-return 分别使用各自基线。", "evidence": "docs/engineering/evidence/PF-GATE-01B-FIX-AUD/provenance.md"}
+  ],
+  "red_lines": [
+    "审计员只读，所有测试、构建、合成审批与归档仅在一次性本地副本和夹具中进行。任何旧证据、产品代码、产品测试、台账及其他非允许路径均禁止写入。",
+    "不得运行 flow gate、本仓门禁、auto run 或正式签发，不得 push，不得接触 KIE、真实保管目录或业务环境。测试调用仅可针对临时合成 Git 夹具及其配置。",
+    "保留首次失败和真实执行席。不得以外层测试 exit 0、builder 回执、同账号 EPERM 或事后空目录替代独立原件。起草人、实现者不得复核自己的工作。"
+  ],
+  "experience": {
+    "note": "起草时三源查询 lesson suggest --role=auditor --path=src/commands/gate.ts --tag=证据 --limit=3 --include-kit --json 返回 OP-006、OP-007，项目与通用库无匹配。另从本修复链注入两项直接相关的候选。",
+    "candidates": [
+      {"id": "GEN-PF-GATE-01B-AUD", "hit": "原审计 F-01", "rule": "以合法签发校准环境哨兵和步骤轨迹。", "why": "旧实现也会返回 2。", "evidence": "/Applications/My_everything/dsh/project-flow-gate01b-aud/docs/engineering/experience/GEN-PF-GATE-01B-AUD.md"},
+      {"id": "GEN-PF-GATE-01B-FIX", "hit": "FIX 首次回归夹具位置", "rule": "跨版本比较的夹具及 TMPDIR 放在两个检出之外。", "why": "避免父 Git 仓和路径遮蔽改变比较结果。", "evidence": "docs/engineering/experience/GEN-PF-GATE-01B-FIX.md"}
+    ],
+    "rejected": [
+      {"id": "OP-006", "reason": "针对 doc_impact 的产品实现，本包核对既有合同。"},
+      {"id": "OP-007", "reason": "针对 Vite 监听与浏览器 profile。"}
+    ],
+    "added": []
+  },
+  "doc_impact": {"note": "只归档本审计专属证据、回执和实际产生的经验提案。产品文档按固定 Git 对象核对。"},
+  "delivery": {"requireCommit": true, "checkReturn": true, "base": "HEAD"},
+  "output_schema": {"sections": ["Review conclusion", "一句话结果", "逐条判据结论", "变更文件", "验证证据", "Findings", "派单预算", "未验证", "自决记录", "需要人工复核", "经验系统交付检查", "本次发现", "需要决定"]}
+}
