@@ -1,0 +1,321 @@
+{
+  "id": "PF-GATE-01B",
+  "title": "复用 flow gate 签发和核验正式运行凭据",
+  "plan_version": 2,
+  "role": "builder",
+  "owner": "builder-dsh",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "preparation_status": "prepared",
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-gate01b",
+    "head": "7cb971f808f5cbd2a61f136711d313342d576f2a"
+  },
+  "depends_on_steps": [
+    "PF-CONTRACT-01",
+    "PF-GATE-01A",
+    "PF-CHECK-01"
+  ],
+  "objective": "在现有 flow gate 上增加显式的 --formal --approval=<path> 和只读 --verify=<credential.json>。将一次获准运行的审批、干净交付对象、环境断言、逐 case 实测退出码、报告和归档索引绑定到同一 runId。复用 GateReport、01A 和现有 run log。builder 交夹具证据和阶段回执，独审另派，lead 签发 setup 并收口。",
+  "estimate": {
+    "minutes": 360,
+    "extensionMinutes": 120,
+    "confidence": "medium",
+    "basis": "在一条既有执行路径内完成审批绑定、逐项对账、文件归档、只读核验、负例及回归。",
+    "primary": "dsh-deepseek",
+    "fallback": [
+      "codex-sol",
+      "codebuddy-hy4"
+    ]
+  },
+  "owner_defaults": [
+    {
+      "decision": "正式运行审批人",
+      "value": "lead；正式发布由负责人签",
+      "blocking": false
+    },
+    {
+      "decision": "保管人",
+      "value": "独立 ops；缺席时 lead 代管并记录限制",
+      "blocking": false
+    },
+    {
+      "decision": "受保护位置",
+      "value": "~/.project-flow/formal-gate/<project-id>/，仓外，目录权限 0700",
+      "blocking": false
+    },
+    {
+      "decision": "可信环境",
+      "value": "本机 macOS、干净 worktree、已授权的隔离 DB/Compose",
+      "blocking": false
+    },
+    {
+      "decision": "启用本仓 gate.json",
+      "value": "关闭；先在专用 worktree 的隔离测试目标使用专用配置",
+      "blocking": false
+    }
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "正式入口在启动环境检查前核准仓外审批、干净 HEAD、配置及批准对象字节、环境和完整 case 映射。输入错误 exit 2，环境检查、步骤、报告、运行日志和凭据均零新增或改写。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B/observations.json"
+    },
+    {
+      "id": "C2",
+      "statement": "复用 01A 和同次进程结果，按顺序逐项核对身份、次数、状态与实际退出码。运行中少跑、多跑、错 exit、超时或环境断言失败 exit 1，报告可定位失败与跳过，零成功凭据。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B/observations.json"
+    },
+    {
+      "id": "C3",
+      "statement": "成功样本按 runId 排他建档并追加哈希链，verify 只读返回 0。重放、覆盖、落盘失败均不能签发；报告、配置、审批、凭据、对象、case 或索引校验不符时 verify 返回 1 并点名。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B/observations.json"
+    },
+    {
+      "id": "C4",
+      "statement": "在实际 workspace-write 边界取证，确认 builder 无法在仓外审批和归档位置创建文件。仓内路径被拒。DESIGN 准确说明同 UID 改写、受测进程权限及本地凭据的效力。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B/boundary.md"
+    },
+    {
+      "id": "C5",
+      "statement": "无 formal 块时，现有 gate 的输出字节和行为兼容。01A 环境断言、run log、dry-run 和既有报告消费者的回归通过。定向测试、全量质量命令和差异检查通过。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B/regression.md"
+    }
+  ],
+  "check_contract": {
+    "schemaVersion": 1,
+    "planVersion": 2,
+    "objectVersion": "facts.head",
+    "checks": [
+      {
+        "checkId": "APPROVAL-BINDING",
+        "criterionId": "C1",
+        "criticality": "critical",
+        "expected": "有效审批可开跑；不完整映射或对象错配在预检退出 2，副作用哨兵不变。",
+        "evidenceMode": "automated",
+        "counterexample": {
+          "caseId": "SHORT-CASES",
+          "stimulus": "目标有两个已命名步骤，formal.cases 和审批均只列第一步。",
+          "rejectIf": "未点名漏项并退出 2，或执行过命令、改变报告、日志或档案。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "CASE-EXECUTION",
+        "criterionId": "C2",
+        "criticality": "critical",
+        "expected": "在同一经断言的环境中直接取得子进程结果；合法的预期非零可通过，首个不符失败并跳过后续步骤。",
+        "evidenceMode": "automated",
+        "counterexample": {
+          "caseId": "WRONG-EXIT",
+          "stimulus": "三步运行中，第二步实际退出 0，配置和审批都为该 case 指定 expectedExit=1。",
+          "rejectIf": "正式运行未退出 1，未记录第二步实际 0 和第三步 skipped，或签出了凭据。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "ARCHIVE-VERIFY",
+        "criterionId": "C3",
+        "criticality": "critical",
+        "expected": "排他凭据与链式索引均落盘才可宣告签发；只读 verify 独立核对原件字节、对象、逐项事实和整链。",
+        "evidenceMode": "automated",
+        "counterexample": {
+          "caseId": "TAMPERED-REPORT",
+          "stimulus": "仅修改成功样本归档报告的一处 stdoutTail，保留凭据、配置和索引。",
+          "rejectIf": "verify 未退出 1 并定位报告摘要，或运行步骤、改写制品。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "BUILDER-BOUNDARY",
+        "criterionId": "C4",
+        "criticality": "critical",
+        "expected": "独立见证者能定位真实 builder 执行器的仓外拒写、仓内正对照及审批和归档的实际保护位置。",
+        "evidenceMode": "manual",
+        "counterexample": {
+          "caseId": "WRITABLE-ROOT",
+          "stimulus": "将一个 builder 已实证可以创建文件的位置作为受保护位置提交复核。",
+          "rejectIf": "该位置获正式运行许可，或仅凭目录名、0700、模拟拒写即确认隔离。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "TRUST-LIMIT",
+        "criterionId": "C4",
+        "criticality": "critical",
+        "expected": "DESIGN 的 gate 章节逐项界定同 UID、受测进程、远端保护和发布权限。",
+        "evidenceMode": "document",
+        "counterexample": {
+          "caseId": "SAME-UID-REWRITE",
+          "stimulus": "以能重写整个归档及索引的同 UID 为反证，核对 DESIGN 对 verify 成功的解释。",
+          "rejectIf": "文档声称防篡改、证明受测进程不可写，或把凭据当作远端放行或发布授权。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      },
+      {
+        "checkId": "LEGACY-REGRESSION",
+        "criterionId": "C5",
+        "criticality": "critical",
+        "expected": "基线与交付的旧入口字节对照、01A 矩阵及全量命令均有可复算记录。",
+        "evidenceMode": "document",
+        "counterexample": {
+          "caseId": "LEGACY-FIELD",
+          "stimulus": "逐字节对照无 formal 的旧报告和预览，专查新增的 formal:null 或 formal:false。",
+          "rejectIf": "旧输出固定字节、环境阶段顺序或退出码变化，或缺全量成功记录。"
+        },
+        "owner": "builder-dsh",
+        "reviewer": "lead"
+      }
+    ]
+  },
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/gate.ts",
+    "src/core/gate.ts",
+    "src/core/environment.ts",
+    "tests/gate-formal.test.ts",
+    "tests/fixtures/gate-formal/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B.md",
+    "docs/engineering/evidence/PF-GATE-01B/**",
+    "docs/engineering/experience/GEN-PF-GATE-01B.md"
+  ],
+  "forbidden_paths": [
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/*",
+    "docs/engineering/evidence/PF-CONTRACT-01/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-FIX/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-AUD/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-FIX-AUD/**",
+    "docs/engineering/evidence/PF-GATE-01A/**",
+    "docs/engineering/evidence/PF-GATE-01A-AUD/**",
+    "docs/engineering/evidence/PF-CHECK-01/**",
+    "docs/engineering/evidence/PF-CHECK-01-AUD/**",
+    "docs/engineering/evidence/PF-CHECK-01-FIX/**",
+    "docs/engineering/tasks/PF-GATE-01B.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B.md",
+    "tests/gate.test.ts",
+    "tests/gate-environment.test.ts",
+    "tests/doctor-gate.test.ts",
+    "tests/run-log.test.ts",
+    "tests/fixtures/gate-environment/**",
+    "docs/kit/**"
+  ],
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": false,
+    "base": "HEAD"
+  },
+  "required_reading": [
+    {
+      "path": "docs/engineering/tasks/任务书-PF-GATE-01B.md",
+      "section": "全文，尤其是运行合同、反例和两阶段交件"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+      "section": "§2.1、§2.2、PF-GATE-01B、§7"
+    },
+    {
+      "path": "docs/engineering/plans/PF-CHECK-01-SCHEMA.md",
+      "section": "§0.2、check_contract、结果和来源"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-CHECK-01-FIX-2026-12-06.md",
+      "section": "最终绑定、合同评阅席和限制"
+    },
+    {
+      "path": "docs/engineering/plans/PF-GATE-01A-SCHEMA.md",
+      "section": "环境断言与报告"
+    },
+    {
+      "path": "src/cli.ts",
+      "section": "GATE_USAGE、runGateCommand、错误与退出码"
+    },
+    {
+      "path": "src/commands/gate.ts",
+      "section": "配置读取、Git 绑定、实际执行、环境阶段、报告与 run log"
+    },
+    {
+      "path": "src/core/gate.ts",
+      "section": "parseGateConfig、GateReport、worktreeSnapshot"
+    },
+    {
+      "path": "src/core/environment.ts",
+      "section": "配置解析、隔离环境、断言结果"
+    },
+    {
+      "path": "tests/gate.test.ts",
+      "section": "J5–J7、Git 绑定、写报告与 dry-run"
+    },
+    {
+      "path": "tests/gate-environment.test.ts",
+      "section": "前置失败、阶段漂移、环境继承及哨兵"
+    },
+    {
+      "path": "tests/doctor-gate.test.ts",
+      "section": "报告消费者"
+    },
+    {
+      "path": "tests/run-log.test.ts",
+      "section": "gate 与日志复用同一 runId"
+    }
+  ],
+  "verification": [
+    "node --test tests/gate-formal.test.ts",
+    "node --test tests/gate.test.ts tests/gate-environment.test.ts tests/doctor-gate.test.ts tests/run-log.test.ts",
+    "npm run check",
+    "npm run docs:check",
+    "git diff --check",
+    "git diff --cached --check",
+    "git diff --check \"$A\" HEAD"
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/DESIGN.md"
+    ],
+    "note": "在 gate 章节写明正式入口、审批与归档格式、退出码、权限边界和停发条件。"
+  },
+  "experience": {
+    "note": "lesson suggest --role=builder --path=src/commands/gate.ts --tag=gate --include-kit --limit=3 --json：操作者库可读，7 条，仅返回 OP-007；项目库无命中；通用库可读，17 条，无命中。",
+    "candidates": [],
+    "rejected": [
+      {
+        "id": "OP-007",
+        "reason": "适用于 Vite HMR 和浏览器 profile，本包验证 CLI 与文件归档。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "交付事实",
+      "检查结果",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  }
+}
