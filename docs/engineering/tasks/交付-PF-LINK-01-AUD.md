@@ -22,6 +22,24 @@ C1–C5 均有独立可复算实证，D=`ef0e9449eb5f1509b3b22ed3196e8a77ae1b8b7
 ## 变更文件
 
 - `docs/engineering/tasks/交付-PF-LINK-01-AUD.md`
+- `docs/engineering/evidence/PF-LINK-01-AUD/C1.md`
+- `docs/engineering/evidence/PF-LINK-01-AUD/C2.md`
+- `docs/engineering/evidence/PF-LINK-01-AUD/C3.md`
+- `docs/engineering/evidence/PF-LINK-01-AUD/C4.md`
+- `docs/engineering/evidence/PF-LINK-01-AUD/C5.md`
+- `docs/engineering/evidence/PF-LINK-01-AUD/E2-rerun.md`
+- `docs/engineering/evidence/PF-LINK-01-AUD/E4-scope.md`
+
+以上 8 个路径均在 PF-LINK-01-AUD-FIX 的 allowed_paths 内；原审计时点本节只列回执自身，补落盘说明见下。
+
+## 归档说明（PF-LINK-01-AUD-FIX 补落盘）
+
+- **时点与范围。** 本回执的审计结论与原始命令输出形成于 `ac86f65`（审计对象 D=`ef0e9449eb5f1509b3b22ed3196e8a77ae1b8b7a`）。原审计把证据内联在`## 验证证据`，原始日志留在 `/tmp/pflink01-aud-20261206T113146Z/logs/`。PF-LINK-01-AUD-FIX 只做“原审计后补落盘”：把 C1–C5、E2 复跑与 E4 范围证据拆成可复核文件，并独立复跑 `c1.mjs`、`c2c3-clean.mjs`；不重新评审 D，不改变 C1–C5 的结论。
+- **补落盘文件。** `C1.md`–`C5.md` 分别对应原判据 C1–C5；`E2-rerun.md` 记录两次探针复跑与回执/日志对账；`E4-scope.md` 记录本次修复只触碰允许路径。各文件均写明命令、退出码、关键输出与原始日志路径。
+- **唯一计数更正。** 原 C4 行写“36 PASS/0 FAIL”，原始 `logs/c2c3-clean.log` 与本次复跑实为 37 PASS（C2 26 + C3 11）。已在本回执 C4 行更正为 37，并在 `C4.md`/`E2-rerun.md` 保留差异说明。该更正把通过项从 36 补到 37，未把失败写成通过；C4 结论仍为满足，不降级。
+- **结论未变。** 除上述计数更正与 C5 的“变更文件只列自身”被 E3 归档扩展取代外，未发现证据矛盾；`## Review conclusion` 仍为 `ACCEPTED`，C1–C5 的实质判断不变。原`## 自决记录`中“未把 C1–C5 拆成 … 落盘”记录的是原审计时点，本修复已按 lead 要求补落盘，原文保留不改写。
+- **独立复跑。** 2026-12-06 在 `/tmp/pflink01-aud-fix-rerun-20261206T195837Z` 复跑：`c1.mjs` exit 0（22 PASS），`c2c3-clean.mjs` exit 0（37 PASS）；命令与关键输出见 `E2-rerun.md`。
+- **未改变。** 未运行 `flow gate`、未提交、未 push；未修改产品代码、测试、scaffold 行为或 `PF-LINK-01` 任务包判据。
 
 ## 逐条判据结论
 
@@ -30,8 +48,8 @@ C1–C5 均有独立可复算实证，D=`ef0e9449eb5f1509b3b22ed3196e8a77ae1b8b7
 | C1 | 满足 | `docs/engineering/tasks/README.md:41-42` 正式表恰 2 行、7 列表头与 7 格分隔行；`:15-18` 四态、`:22-25` 生命周期、`:27` 缺回执即未交付/独立验收才 accepted；`:33-35` 三条表外示例逐行含项目/任务/尝试/交付版本，无 `](` 活动链接；`C1` 探针 22 PASS/0 FAIL。 |
 | C2 | 满足 | 真实 CLI 首建 `created` 恰一次且与 D 样本逐字一致（sha256 `6db3687…`）；手改后默认重跑 `skipped` 恰一次、只读 0444 下 exit 0 且 mtime 不变（证零写入）；`--force` `created` 恰一次并恢复模板；直接 `scaffold()` 数组三次为 `1/0/0 → 0/1/0 → 1/0/0`；已有任务/证据夹具 receipt 始终 `blocked`、evidenceCount 2/2/2、证据字节不变、无任务书/回执占位。源码仅 `src/commands/scaffold.ts:221` 一处调用、`src/commands/scaffold.ts:209-216` 局部 `write` 一处写入分支。 |
 | C3 | 满足 | README `:7` 标题→`任务书-<ID>.md`、`:8` 状态/回执→`交付-<ID>.md`、`:9` 产物→实际产物/证据/裁决，均要求核对项目/文件/版本/锚点；`:3` 区分手工索引与通用 `flow index`。auto 三夹具 B/D 逐步相同：缺规范回执 `blocked`、同 ID 异名文档仍 `blocked`、规范回执 `done` 且进入 `check-return`；通用 index 四份 stdout 逐字等于冻结预期（sha256 `19dfecb…`，62 bytes），B/D 与前后一致且不递归。`auto.ts`/`index.ts` 无 B..D 差异，生产新增代码仅静态模板与一次 `write`，无文件名状态推断、全局扫描、面板、ETA 或历史回写。 |
-| C4 | 满足 | 独立夹具复跑 C2 全部情形 36 PASS/0 FAIL；固定 `alpha.md` 夹具 B/D 前后四份 index 与冻结预期逐字一致；D 的干净 git clone 上目标测试 24/24、`typecheck` exit 0、`npm test` 1178/1178、`docs:check` exit 0、`npm run check` 1178/1178，均 exit 0；红-绿对：B scaffold + D 测试 16 项 11 pass/5 fail exit 1，D scaffold 16/16 pass exit 0。 |
-| C5 | 满足 | B..D 仅 `docs/engineering/tasks/README.md`、`src/commands/scaffold.ts`、`tests/scaffold.test.ts`，逐项在 B 的 `allowed_paths` 内且不命中 `forbidden_paths`；`doc_impact.update` 的 README 在回执逐字列出；D..R 仅新增施工回执；R 干净检出以 B 运行施工 `check-return` 得 `{"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}`、exit 0；审计回执变更文件只列自身。 |
+| C4 | 满足 | 独立夹具复跑（C2 全部情形 + C3 段）37 PASS/0 FAIL（C2 26 + C3 11；原写 36，按原始日志更正，见`## 归档说明`）；固定 `alpha.md` 夹具 B/D 前后四份 index 与冻结预期逐字一致；D 的干净 git clone 上目标测试 24/24、`typecheck` exit 0、`npm test` 1178/1178、`docs:check` exit 0、`npm run check` 1178/1178，均 exit 0；红-绿对：B scaffold + D 测试 16 项 11 pass/5 fail exit 1，D scaffold 16/16 pass exit 0。 |
+| C5 | 满足 | B..D 仅 `docs/engineering/tasks/README.md`、`src/commands/scaffold.ts`、`tests/scaffold.test.ts`，逐项在 B 的 `allowed_paths` 内且不命中 `forbidden_paths`；`doc_impact.update` 的 README 在回执逐字列出；D..R 仅新增施工回执；R 干净检出以 B 运行施工 `check-return` 得 `{"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}`、exit 0；审计回执变更文件只列自身（原审计时点；本修复按 E3 补列证据文件，见`## 归档说明`）。 |
 
 ## Findings
 
@@ -285,7 +303,7 @@ exit 0
 ]}
 ```
 
-- CR-12 的 warning 是只读审计回执的结构性结果：`## 变更文件` 必须只列回执自身（派单硬检查 9），而 `check-return` 把回执路径从“实际变更”中排除，故必然出现“声明了但未实际变更”的 warning；errors=0。
+- CR-12 的 warning 是原只读审计回执的结构性结果：原`## 变更文件`只列回执自身（派单硬检查 9），而 `check-return` 把回执路径从“实际变更”中排除，故必然出现“声明了但未实际变更”的 warning；errors=0。PF-LINK-01-AUD-FIX 已按 E3 把`## 变更文件`扩展为证据文件 + 回执自身，见`## 归档说明`；修复提交后应以新基线重跑自检，不能继续引用本条 warning 作为当前结论。
 - stderr 另有 EXP-01 提示：`sections.ts` 把 `本次发现` 的别名设为 `Findings`，而本回执为满足任务书 schema 先写了 `## Findings`（P2 清单），`findSection` 先命中该节，未读到末尾 `## 本次发现` 的“无新增”。该提示为 stderr-only，不改变 errors/warnings/exit；实际 `## 本次发现` 内容为“无新增”。这是审计回执同时含 `## Findings` 与 `## 本次发现` 时的已知别名冲突，交 lead 知悉。
 
 ## 版本关系、执行身份与观察来源
