@@ -1,0 +1,125 @@
+{
+  "id": "PF-EXP-01-FIX-AUD",
+  "title": "独立审计 PF-EXP-01-FIX 经验空候选与发现节判定",
+  "plan_version": 1,
+  "role": "auditor",
+  "read_only": true,
+  "owner": "independent-auditor",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "preparation_status": "prepared",
+  "depends_on_steps": ["PF-EXP-01-FIX"],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "922b375aeb51af7977a3892f059129dd1ede2787"
+  },
+  "objective": "从含最终施工回执的 R 取件，在实现提交 D 上独立复测 F-01、F-02、F-03，以施工 setup B 为兼容性和路径差异基线，向 lead 提交可复算的 C1–C5 证据及审计意见。",
+  "required_reading": [
+    {"path": "skills/project-flow-auditor/SKILL.md"},
+    {"path": "docs/engineering/tasks/PF-EXP-01-FIX.task.json", "section": "B 上的施工判据、允许路径及禁止路径"},
+    {"path": "docs/engineering/tasks/任务书-PF-EXP-01-FIX.md", "section": "B 上的冻结合同"},
+    {"path": "docs/engineering/tasks/任务书-PF-EXP-01-FIX-AUD.md"},
+    {"path": "docs/engineering/review/审查-PF-EXP-01-2026-12-06.md", "section": "上一轮 F-01/F-02/F-03"},
+    {"path": "docs/DESIGN.md", "section": "独立预期冻结后核对 D 的 §8.2.1"},
+    {"path": "docs/engineering/tasks/交付-PF-EXP-01-FIX.md", "section": "独立行为探针完成后核对 R 的交付声明"},
+    {"path": "docs/engineering/evidence/PF-EXP-01-FIX/verification.md", "section": "独立行为探针完成后核对施工证据与 D..R 的修订"}
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-EXP-01-FIX-AUD/**",
+    "docs/engineering/tasks/交付-PF-EXP-01-FIX-AUD.md",
+    "docs/engineering/tasks/PF-EXP-01-FIX-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-EXP-01-FIX-AUD.md",
+    "docs/engineering/experience/GEN-PF-EXP-01-FIX-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "scripts/**",
+    "plugin/**",
+    "skills/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    "docs/DESIGN.md",
+    "docs/design/**",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/review/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/tasks/PF-EXP-01-FIX.task.json",
+    "docs/engineering/tasks/任务书-PF-EXP-01-FIX.md",
+    "docs/engineering/tasks/交付-PF-EXP-01-FIX.md",
+    "docs/engineering/evidence/PF-EXP-01-FIX/**",
+    "docs/engineering/experience/GEN-PF-EXP-01-FIX.md",
+    "/Applications/My_everything/dsh/KIE/**",
+    "/Applications/My_everything/dsh/KIE-op11-p8/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "以自建包分别运行 brief 和 dispatch 各两次。空候选时，只有 note 含连续字面串「三源均无命中」且 rejected、added 都为空或省略才显示独立状态行「检索无命中」。核验歧义、来源不可读、拆开标记、缺失或空白 note、标记与非空 rejected/added 共存、已有候选各组；检查原文、明细、顺序及实际角色提示。两入口的 Experience 段逐字节一致，同入口重复输出一致。完全省略 experience 的旧包在 B/D 的完整输出逐字节一致。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-FIX-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "以其他条件满足的回执逐次改变一项，运行真实 check-return。精确二级发现节中的「采纳 L-001的做法」闭合；NULL-001、XL-001、裸 L-、动作与 ID 跨行均不闭合。EXP-01 和 CR-11 只读取精确二级标题「## 本次发现」。交换 Findings 与精确节的顺序和内容，验证别名及后缀标题均不能代答。缺节或空节触发 CR-11、exit 1；非空未闭合 exit 0 且 stderr 有 EXP-01；闭合 exit 0 且无 EXP-01。用 B/D 成对执行 lesson add 验证别名兼容。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-FIX-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "在 D 的隔离副本分别执行 npm run typecheck、任务书列出的八文件定向测试、npm test、npm run docs:check、npm run check，各自 exit 0。冻结 B 上的历史精确标题回执与配套任务包，同一输入在 B/D 比较完整 findings 和退出码。对隔离的 operator、project、kit 三源，在 suggest、brief、dispatch、check-return 前后逐项比较路径清单与 SHA-256。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-FIX-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "将 D 的 DESIGN §8.2.1 表格与文字逐项映射到 C1/C2 实测。分别检查 B..D、D..R、B..R 的真实差异，对照 B 的施工白名单、禁区、R 回执变更文件及 DOC-01。于干净 R 副本对施工回执独立运行 check-return --base=B，要求 exit 0、errors=0；逐条解释 findings、stderr 与实际路径。单列回执自身被差异采集排除产生的已知 CR-12 warning，其余差异逐项调查。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-FIX-AUD/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "追踪只读入口的调用路径，结合三源副作用探针验证无自动捕获或提升。给 brief、dispatch、check-return 同一畸形输入，各自 exit 2、给出具名诊断，预定输出及经验库无副作用。检查真实仓库只读边界、审计回执版本、章节、单行变更声明与证据路径，核实失败和未验证项均可追溯。",
+      "evidence": "docs/engineering/evidence/PF-EXP-01-FIX-AUD/C5.md"
+    }
+  ],
+  "non_goals": [
+    "修改实现、测试、合同、施工回执或施工证据，执行正式 gate，向真实经验库收录或晋升，操作 KIE、推送或发布。"
+  ],
+  "red_lines": [
+    "未参与施工的新审计席先冻结自拟输入及预期，再运行真实入口；施工自测和既有套件不能替代独立探针。",
+    "真实仓库对审计席全程只读。夹具、临时 Git 副本、三源、缓存和原始输出均置于仓库外；正式交件由宿主或 lead 按白名单归档。",
+    "保留首次失败和反例；不得改判据、改基线、修源码或测试来获得通过结果，不得运行 flow gate。"
+  ],
+  "self_check": [
+    "核对 B、D、R、A 的完整 SHA、提交关系、干净状态及审计回执 verified_against。",
+    "对照 C1–C5 清点原始输入、预期、命令、退出码、双流输出和摘要；从证据索引复算哈希。",
+    "读回审计回执，检查变更文件节仅有回执自身一行；由 lead 对 A 执行独立的审计交件 check-return。"
+  ],
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "覆盖两版本 CLI 对照、隔离三源、五项回归命令和真实交付差异核查。",
+    "primary": "dsh-audit",
+    "fallback": ["grok-47-ro", "gpt-astra-ro"]
+  },
+  "experience": {
+    "note": "起草时执行 node src/cli.ts lesson suggest --include-kit --role=auditor --path=src/commands/check-return.ts --limit=3 --json，exit 0。operator 可读（7 条），kit 可读（17 条）；结果返回项目库 L-001、L-002，均选入。",
+    "candidates": [
+      {"id": "L-001", "hit": "project; path check-return", "rule": "同一输入经过多个入口时逐入口对照。", "why": "用同一任务包核对 brief、dispatch 的字节与三个入口的输入错误。", "evidence": "docs/engineering/ledger/经验台账.md#L-001"},
+      {"id": "L-002", "hit": "project; path check-return", "rule": "用成对正反例核对非阻断告警与 lesson add 的实际格式口径。", "why": "分别观测发现节闭合告警、必填节错误和旧别名的实际收录。", "evidence": "docs/engineering/ledger/经验台账.md#L-002"}
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "delivery": {"requireCommit": true, "checkReturn": true, "base": "HEAD"},
+  "output_schema": {
+    "sections": ["Review conclusion", "一句话结果", "变更文件", "逐条判据结论", "Findings", "验证证据", "交付事实", "未验证", "自决记录", "需要人工复核", "经验系统交付检查", "本次发现", "需要决定"]
+  },
+  "doc_impact": {"note": "本包复核已交付的 DESIGN §8.2.1，仅形成独立审计证据和回执。"}
+}
