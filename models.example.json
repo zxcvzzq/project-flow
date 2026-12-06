@@ -503,13 +503,12 @@
       "adaptive": true,
       "strategy": "weighted",
       "prefer": [
-        "codebuddy-hy4",
         "agy-hydrogen-high",
         "codex-sol",
         "dsh-deepseek",
         "agy-hydrogen-medium"
       ],
-      "note": "2026-12-05 owner pool: builders are Antigravity Hydrogen, CodeBuddy, GPT-6.2 Sol and DSH. Grok 4.7, GPT Astra and Qwen4 are planner/auditor only."
+      "note": "2026-12-06 起 CodeBuddy 仅用于 builder-short（requireCommit=false 且 checkReturn=false 的短任务）；本池不排 CodeBuddy。"
     },
     "auditor": {
       "prefer": [
@@ -580,12 +579,11 @@
     "builder-strong": {
       "prefer": [
         "codex-sol",
-        "codebuddy-hy4",
         "agy-hydrogen-high",
         "agy-hydrogen-medium",
         "dsh-deepseek"
       ],
-      "note": "L2+ 显式实施池（owner 2026-12-05）：Codex Sol 首选，CodeBuddy、Antigravity Hydrogen、DSH 为候补；Grok 不作 builder。"
+      "note": "L2+ 显式实施池：Codex Sol 首选，Antigravity Hydrogen、DSH 为候补；2026-12-06 起不含 CodeBuddy。"
     },
     "auditor-copilot": {
       "prefer": [
@@ -602,6 +600,13 @@
         "dsh-audit"
       ],
       "note": "Audit only; workspace-write for test temp dirs, product diff remains forbidden."
+    },
+    "builder-short": {
+      "prefer": [
+        "codebuddy-hy4",
+        "dsh-deepseek"
+      ],
+      "note": "仅用于不需要 commit/回执的短任务（requireCommit=false 且 checkReturn=false）；CodeBuddy 执行器上限 30 分钟，不得用于交付批次。"
     }
   },
   "roles": {
