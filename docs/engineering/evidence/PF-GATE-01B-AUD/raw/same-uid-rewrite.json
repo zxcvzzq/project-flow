@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-12-06T04:50:32.761Z",
+  "fixture": {
+    "base": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-audit-rewrite-taaEGF",
+    "repo": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-audit-rewrite-taaEGF/repo",
+    "archive": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-audit-rewrite-taaEGF/archive",
+    "runId": "a1b2c3d4"
+  },
+  "signExit": 0,
+  "firstVerify": {
+    "status": 0,
+    "stdout": "{\"schemaVersion\":1,\"ok\":true,\"verify\":true,\"runId\":\"a1b2c3d4\",\"credentialPath\":\"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-audit-rewrite-taaEGF/archive/a1b2c3d4/credential.json\",\"credentialSha256\":\"3180ddef74e69b23b4d221e4578c0755436bf5b5ca0711fc0756b5f570541d65\",\"archiveDir\":\"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-audit-rewrite-taaEGF/archive\",\"indexLength\":1,\"issues\":[]}\n",
+    "stderr": ""
+  },
+  "before": {
+    "reportSha256": "48a0bd8c905c185124acd3c949e8b98b80e9038abc848e3626b0b9a90ceeead0",
+    "credentialSha256": "3180ddef74e69b23b4d221e4578c0755436bf5b5ca0711fc0756b5f570541d65",
+    "indexSha256": "dae5a15dbc35a262ef2a65b89e00b877789b1d17a4d58e0edd2900dff7f17fa9",
+    "verifyExit": 0,
+    "verifyStdout": "{\"schemaVersion\":1,\"ok\":true,\"verify\":true,\"runId\":\"a1b2c3d4\",\"credentialPath\":\"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-audit-rewrite-taaEGF/archive/a1b2c3d4/credential.json\",\"credentialSha256\":\"3180ddef74e69b23b4d221e4578c0755436bf5b5ca0711fc0756b5f570541d65\",\"archiveDir\":\"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-audit-rewrite-taaEGF/archive\",\"indexLength\":1,\"issues\":[]}\n",
+    "reportSnippet": ""
+  },
+  "rewrite": {
+    "actor": "same UID 501 with archive write access",
+    "reportStdoutTail": "rewritten-by-the-same-uid",
+    "newReportSha256": "5aee67da2ed672235a0390dacbe95105a888d5f5342af3d4ba244bd8a56a93b2",
+    "newCredentialSha256": "3f11278cedbb86394b88307bf52d0e8978bac9f97f088aa277aafdc3d585beca",
+    "newEntryHash": "5d8095cd19024f83105ef39d31e0c1852e13f9595c7c4d2133dfdee945f70e3f"
+  },
+  "secondVerify": {
+    "status": 0,
+    "stdout": "{\"schemaVersion\":1,\"ok\":true,\"verify\":true,\"runId\":\"a1b2c3d4\",\"credentialPath\":\"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-audit-rewrite-taaEGF/archive/a1b2c3d4/credential.json\",\"credentialSha256\":\"3f11278cedbb86394b88307bf52d0e8978bac9f97f088aa277aafdc3d585beca\",\"archiveDir\":\"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-audit-rewrite-taaEGF/archive\",\"indexLength\":1,\"issues\":[]}\n",
+    "stderr": ""
+  },
+  "conclusion": "verify returned 0 both before and after a consistent whole-archive rewrite by the same UID; local verify is tamper-evident, not tamper-proof",
+  "pass": true
+}

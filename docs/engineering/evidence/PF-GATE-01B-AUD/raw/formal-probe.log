@@ -1,0 +1,95 @@
+# formal probe 2026-12-06T05:06:56.492Z
+node=v24.14.1 platform=darwin arm64 uid=501 git=git version 2.34.0
+total=67 pass=65 fail=2
+
+PASS C1-CONTROL-VALID expectedExit=0 actualExit=0 sideEffects=none
+PASS C1-SHORT-CASES expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-APPROVAL-SHORT expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-APPROVAL-EXTRA expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-APPROVAL-DUPLICATE expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-APPROVAL-DANGLING expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-APPROVAL-REORDER expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-APPROVAL-MISATTACH expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-SEAT-MISMATCH expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-ENV-ID-MISMATCH expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-HEAD-MISMATCH expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-CONFIG-MISMATCH expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-OBJECT-MISMATCH expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-OBJECT-ESCAPE expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-OBJECT-DUPLICATE expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-IN-REPO-APPROVAL expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-SYMLINK-APPROVAL expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-IN-REPO-ARCHIVE expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-STALE-RUN-DIR expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-STALE-RUN-INDEX expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-STALE-RUN-LOG expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-PORCELAIN-DRIFT-A expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-PORCELAIN-DRIFT-B expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-PROTECTED-REPORT-CONFIG expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-PROTECTED-REPORT-ARCHIVE expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-PROTECTED-REPORT-APPROVAL expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-FLOW-RUN-ID-MISMATCH-REAL expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-NO-ENVIRONMENT expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-NO-FORMAL expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-APPROVAL-MISSING expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-APPROVAL-IS-DIR expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-ARCHIVE-MISSING expectedExit=2 actualExit=2 sideEffects=none
+PASS C1-DIR-SUBDIR expectedExit=2 actualExit=2 sideEffects=none
+FAIL C1-REPORT-IS-DIR expectedExit=2 actualExit=2 sideEffects=checkSentinel,stepTrace
+FAIL C1-REPORT-PARENT-FILE expectedExit=2 actualExit=2 sideEffects=checkSentinel,stepTrace
+PASS C1-MID-RUN-DRIFT expectedExit=2 actualExit=2 sideEffects=none
+PASS C2-EXPECTED-NONZERO expectedExit=0 actualExit=0 sideEffects=none
+PASS C2-WRONG-EXIT expectedExit=1 actualExit=1 sideEffects=none
+PASS C2-TIMEOUT expectedExit=1 actualExit=1 sideEffects=none
+PASS C2-ENV-FAIL-PRE expectedExit=1 actualExit=1 sideEffects=none
+PASS C2-ENV-FAIL-MID expectedExit=1 actualExit=1 sideEffects=none
+PASS C2-RECONCILE-FUNCTION expectedExit= actualExit= sideEffects=none
+PASS C3-SIGN-SUCCESS expectedExit=0 actualExit=0 sideEffects=none
+PASS C3-ARCHIVE-BYTES expectedExit= actualExit= sideEffects=none
+PASS C3-VERIFY-PASS expectedExit=0 actualExit=0 sideEffects=none
+PASS C3-VERIFY-REPEAT expectedExit=0 actualExit=0 sideEffects=none
+PASS C3-TAMPERED-REPORT expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-TAMPERED-CREDENTIAL expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-TAMPERED-APPROVAL expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-MISSING-APPROVAL expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-MISSING-REPORT expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-VERIFY-AFTER-HEAD-MOVE expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-VERIFY-AFTER-CONFIG-CHANGE expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-VERIFY-AFTER-OBJECT-CHANGE expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-CREDENTIAL-EXISTS expectedExit=2 actualExit=2 sideEffects=none
+PASS C3-CHAIN-TWO-RUNS expectedExit=0 actualExit=0 sideEffects=none
+PASS C3-CHAIN-BOTH-VERIFY expectedExit= actualExit= sideEffects=none
+PASS C3-INDEX-BROKEN-LINK expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-INDEX-EDITED-FIELD expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-INDEX-MEMBER-REMOVED expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-INDEX-DUPLICATE expectedExit=1 actualExit=1 sideEffects=none
+PASS C3-STORAGE-INDEX-FAIL expectedExit=2 actualExit=2 sideEffects=none
+PASS C3-STORAGE-ARCHIVE-FAIL expectedExit=2 actualExit=2 sideEffects=none
+PASS C3-CONCURRENT-SAME-RUNID expectedExit= actualExit= sideEffects=none
+PASS C1-PREEXISTING-SNAPSHOT expectedExit=2 actualExit=2 sideEffects=none
+PASS C2-PRINTED-LIST expectedExit=0 actualExit=0 sideEffects=none
+PASS C3-OBJECT-BIND expectedExit= actualExit= sideEffects=none
+
+## failures
+[
+  {
+    "id": "C1-REPORT-IS-DIR",
+    "expectedExit": 2,
+    "actualExit": 2,
+    "sideEffects": [
+      "checkSentinel",
+      "stepTrace"
+    ],
+    "note": "probe for whether a bad --report path is rejected before environment/step execution; environment/step side effects occurred before the report-path error"
+  },
+  {
+    "id": "C1-REPORT-PARENT-FILE",
+    "expectedExit": 2,
+    "actualExit": 2,
+    "sideEffects": [
+      "checkSentinel",
+      "stepTrace"
+    ],
+    "note": "probe for whether a non-directory report parent is rejected before environment/step execution; environment/step side effects occurred before the report-path error"
+  }
+]

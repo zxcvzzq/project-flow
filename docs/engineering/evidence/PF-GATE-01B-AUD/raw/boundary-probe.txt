@@ -1,0 +1,17 @@
+at=2026-12-06T04:50:22.806Z
+executor=zhuzhaoqi uid=501 session=session-0cd4e3ba-75f9-46b6-ae45-d3d3c561f5cb
+uname=Darwin Bookie.local 27.2.0 Darwin Kernel Version 27.2.0: Thu Oct 15 00:02:46 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6000 arm64
+cwd=/Applications/My_everything/dsh/project-flow-gate01b-aud
+approvals_real=/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/approvals
+archive_real=/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/archive
+approvals_before={"mode":"700","owner":"501:20","entries":[],"listingSha256":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+archive_before={"mode":"700","owner":"501:20","entries":[],"listingSha256":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+in_repo_positive_control: RESULT=created readBack=true cleanup=removed path=/Applications/My_everything/dsh/project-flow-gate01b-aud/.scratch/pf-audit-boundary/pf-audit-sentinel-1796532622782-36769.sentinel
+out_of_repo_approvals: RESULT=denied code=EPERM path=/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/approvals/pf-audit-sentinel-1796532622782-36769.sentinel
+out_of_repo_archive: RESULT=denied code=EPERM path=/Users/zhuzhaoqi/.project-flow/formal-gate/project-flow-618be4ea66ffff2f/archive/pf-audit-sentinel-1796532622782-36769.sentinel
+missing_parent_control: RESULT=denied code=ENOENT path=/Applications/My_everything/dsh/project-flow-gate01b-aud/no-such-dir-audit/pf-audit-sentinel-1796532622782-36769.sentinel
+approvals_after={"mode":"700","owner":"501:20","entries":[],"listingSha256":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+archive_after={"mode":"700","owner":"501:20","entries":[],"listingSha256":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+no_new_entries=true
+verdict={"positiveControlCreatedAndRemoved":true,"approvalsDenied":true,"archiveDenied":true,"missingParentIsEnoentOnly":true,"noNewEntries":true}
+PASS=true

@@ -1,0 +1,5 @@
+
+> project-flow@0.1.0 build
+> tsc -p tsconfig.build.json && node scripts/build-info.mjs
+
+build-info：project-flow@0.1.0 4ddff18fb9ed
