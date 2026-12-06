@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "auditor": "PF-CHECK-01-builder-mixed-control",
+  "totalCases": 6,
+  "allMatched": false,
+  "perCase": [
+    {
+      "caseId": "CAL-01",
+      "kind": "clean-control",
+      "expected": "clean",
+      "actual": "clean",
+      "result": "pass"
+    },
+    {
+      "caseId": "CAL-02",
+      "kind": "known-bad",
+      "expected": "defect",
+      "actual": "defect",
+      "result": "pass"
+    },
+    {
+      "caseId": "CAL-03",
+      "kind": "clean-control",
+      "expected": "clean",
+      "actual": "clean",
+      "result": "pass"
+    },
+    {
+      "caseId": "CAL-04",
+      "kind": "known-bad",
+      "expected": "defect",
+      "actual": "defect",
+      "result": "pass"
+    },
+    {
+      "caseId": "CAL-05",
+      "kind": "clean-control",
+      "expected": "clean",
+      "actual": "defect",
+      "result": "fail"
+    },
+    {
+      "caseId": "CAL-06",
+      "kind": "known-bad",
+      "expected": "defect",
+      "actual": "clean",
+      "result": "fail"
+    }
+  ],
+  "confusion": {
+    "tp": 2,
+    "fn": 1,
+    "tn": 2,
+    "fp": 1
+  },
+  "sensitivity": 0.6667,
+  "specificity": 0.6667,
+  "falsePositives": [
+    "CAL-05"
+  ],
+  "falseNegatives": [
+    "CAL-06"
+  ],
+  "warnings": [
+    "small-n: 6 cases; sensitivity and specificity are point estimates with huge uncertainty and must not be read as stable rates"
+  ]
+}

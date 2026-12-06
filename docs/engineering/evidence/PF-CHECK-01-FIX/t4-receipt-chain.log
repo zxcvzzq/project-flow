@@ -1,0 +1,9 @@
+✔ C5 RECEIPT-CHAIN: pending stage receipt exits 1, complete independent sources with a receipt-only commit exit 0, and a non-receipt commit after D is blocked (1594.562125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1735.594709

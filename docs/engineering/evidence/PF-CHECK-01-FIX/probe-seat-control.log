@@ -1,0 +1,12 @@
+✔ C1 SEAT-MATRIX auditor with contract reviewer seat -> exit 0 / pass / independent (919.244625ms)
+✔ C1 SEAT-MATRIX reviewer with contract reviewer seat -> exit 0 / pass / independent (668.872375ms)
+✔ C1 SEAT-MATRIX lead with contract reviewer seat -> exit 0 / pass / independent (658.291875ms)
+✔ C1 SEAT-MATRIX human with contract reviewer seat -> exit 0 / pass / independent (647.058667ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2995.3575

@@ -362,6 +362,260 @@ function runCheck(h: ProvHarness) {
   );
 }
 
+interface ReviewCase {
+  h: ProvHarness;
+  manifest: Record<string, unknown>;
+  review: Record<string, unknown>;
+  row: Record<string, unknown>;
+  attempts: Array<Record<string, unknown>>;
+  sources: Array<{ id: string; path: string; sha256: string }>;
+}
+
+/**
+ * Closed, independently reviewed single-document fixture. Every seat/CR-16
+ * negative starts from this clean base and changes exactly one input.
+ */
+function setupReviewCase(
+  t: { after: (fn: () => void) => void },
+  opts: {
+    reviewerRole?: string;
+    reviewerSeat?: string;
+    reviewerKind?: 'session' | 'human';
+    builderRole?: 'builder' | 'ops';
+    mutate?: (c: ReviewCase) => void;
+  } = {},
+): ReviewCase {
+  const h = setupProvenanceRepo(t, 'doc-only');
+  const reviewerRole = opts.reviewerRole ?? 'auditor';
+  const reviewerSeat = opts.reviewerSeat ?? 'lead';
+  const reviewerKind = opts.reviewerKind ?? 'session';
+  const builderRole = opts.builderRole ?? 'builder';
+  const human = reviewerKind === 'human';
+  const sources = h.writeSources({
+    inv: JSON.stringify({ relatedTaskIds: ['T-PROV'] }),
+    b1: JSON.stringify({ role: builderRole, sessionRef: 's-b1', parentSessionRef: null, actualModel: 'gpt-b' }),
+    a1: human
+      ? JSON.stringify({ role: reviewerRole, principalRef: 'human:lead-alice' })
+      : JSON.stringify({ role: reviewerRole, sessionRef: 's-a1', parentSessionRef: null, actualModel: 'claude-a' }),
+    ...(human ? {} : { blind: JSON.stringify({ blind: true }) }),
+  });
+  const builderAttempt: Record<string, unknown> = {
+    actorRef: 'builder-1',
+    kind: 'session',
+    taskId: 'T-PROV',
+    role: builderRole,
+    seat: 'builder-seat',
+    executor: 'dsh-subagent',
+    principalRef: human ? 'human:dev-bob' : null,
+    sessionRef: 's-b1',
+    parentSessionRef: null,
+    contextFrom: [],
+    blindInputRef: null,
+    sourceRef: 'b1',
+    actualModel: 'gpt-b',
+  };
+  const reviewerAttempt: Record<string, unknown> = {
+    actorRef: 'a1',
+    kind: reviewerKind,
+    taskId: 'T-PROV',
+    role: reviewerRole,
+    seat: reviewerSeat,
+    executor: human ? 'human-review' : 'dsh-audit',
+    principalRef: human ? 'human:lead-alice' : null,
+    sessionRef: human ? null : 's-a1',
+    parentSessionRef: null,
+    contextFrom: [],
+    blindInputRef: human ? null : 'blind',
+    sourceRef: 'a1',
+    ...(human ? {} : { actualModel: 'claude-a' }),
+  };
+  const review: Record<string, unknown> = {
+    reviewRef: 'rev-doc',
+    checkId: 'DOC-CHECK',
+    criterionId: 'C1',
+    caseId: 'WRONG-BLOB',
+    actorRef: 'a1',
+    evidencePath: h.docRel,
+    evidenceBlob: h.docBlob,
+    locator: 'doc.md#Section A paragraph 2',
+    observed: 'Section A paragraph 2 matches the delivered blob',
+    counterEvidence: 'Reject if the blob or paragraph differs; both matched',
+    decision: 'confirm',
+  };
+  const row: Record<string, unknown> = {
+    checkId: 'DOC-CHECK',
+    criterionId: 'C1',
+    state: 'executed',
+    outcome: 'pass',
+    evidencePath: h.docRel,
+    executedBy: 'builder-1',
+    reviewRef: 'rev-doc',
+  };
+  const attempts = [builderAttempt, reviewerAttempt];
+  const ctx: ReviewCase = { h, manifest: {}, review, row, attempts, sources };
+  opts.mutate?.(ctx);
+  ctx.manifest = {
+    schemaVersion: 1,
+    taskId: 'T-PROV',
+    setupSha: h.setupSha,
+    planVersion: 1,
+    objectVersion: h.deliverySha,
+    inventoryRef: 'inv',
+    closed: true,
+    relatedTaskIds: ['T-PROV'],
+    attempts: ctx.attempts,
+    reviews: [ctx.review],
+    sources: ctx.sources,
+  };
+  h.writeManifest(ctx.manifest);
+  h.commitReceipt([ctx.row]);
+  return ctx;
+}
+
+interface TwoCheckCase {
+  h: ProvHarness;
+  rows: Array<Record<string, unknown>>;
+  reviews: Array<Record<string, unknown>>;
+  attempts: Array<Record<string, unknown>>;
+  sources: Array<{ id: string; path: string; sha256: string }>;
+}
+
+/** Closed two-check fixture: one critical automated check plus one document check. */
+function setupTwoCheckCase(
+  t: { after: (fn: () => void) => void },
+  mutate?: (c: TwoCheckCase) => void,
+): TwoCheckCase {
+  const h = setupProvenanceRepo(t, 'automated-and-doc');
+  const sources = h.writeSources({
+    inv: JSON.stringify({ relatedTaskIds: ['T-PROV'] }),
+    b1: JSON.stringify({ role: 'builder', sessionRef: 's-b1', parentSessionRef: null, actualModel: 'gpt-b' }),
+    a1: JSON.stringify({ role: 'auditor', sessionRef: 's-a1', parentSessionRef: null, actualModel: 'claude-a' }),
+    blind: JSON.stringify({ blind: true }),
+  });
+  const attempts: Array<Record<string, unknown>> = [
+    {
+      actorRef: 'builder-1',
+      kind: 'session',
+      taskId: 'T-PROV',
+      role: 'builder',
+      seat: 'builder-seat',
+      executor: 'dsh-subagent',
+      principalRef: null,
+      sessionRef: 's-b1',
+      parentSessionRef: null,
+      contextFrom: [],
+      blindInputRef: null,
+      sourceRef: 'b1',
+      actualModel: 'gpt-b',
+    },
+    {
+      actorRef: 'a1',
+      kind: 'session',
+      taskId: 'T-PROV',
+      role: 'auditor',
+      seat: 'lead',
+      executor: 'dsh-audit',
+      principalRef: null,
+      sessionRef: 's-a1',
+      parentSessionRef: null,
+      contextFrom: [],
+      blindInputRef: 'blind',
+      sourceRef: 'a1',
+      actualModel: 'claude-a',
+    },
+  ];
+  const reviews: Array<Record<string, unknown>> = [
+    {
+      reviewRef: 'rev-auto',
+      checkId: 'AUTO-CHECK',
+      criterionId: 'C1',
+      caseId: 'BAD-INPUT',
+      actorRef: 'a1',
+      evidencePath: h.obsRel,
+      evidenceBlob: h.obsBlob,
+      locator: 'obs.json CONTROL + BAD-INPUT',
+      observed: 'CONTROL exited 0 and BAD-INPUT exited 2 as expected',
+      counterEvidence: 'Reject if either observation is missing; both present',
+      decision: 'confirm',
+    },
+    {
+      reviewRef: 'rev-doc',
+      checkId: 'DOC-CHECK',
+      criterionId: 'C2',
+      caseId: 'STALE-DOC',
+      actorRef: 'a1',
+      evidencePath: h.docRel,
+      evidenceBlob: h.docBlob,
+      locator: 'doc.md#Section A paragraph 2',
+      observed: 'Section A paragraph 2 matches the delivered blob',
+      counterEvidence: 'Reject if stale; matches D',
+      decision: 'confirm',
+    },
+  ];
+  const rows: Array<Record<string, unknown>> = [
+    {
+      checkId: 'AUTO-CHECK',
+      criterionId: 'C1',
+      state: 'executed',
+      outcome: 'pass',
+      evidencePath: h.obsRel,
+      executedBy: 'builder-1',
+      reviewRef: 'rev-auto',
+    },
+    {
+      checkId: 'DOC-CHECK',
+      criterionId: 'C2',
+      state: 'executed',
+      outcome: 'pass',
+      evidencePath: h.docRel,
+      executedBy: 'builder-1',
+      reviewRef: 'rev-doc',
+    },
+  ];
+  const ctx: TwoCheckCase = { h, rows, reviews, attempts, sources };
+  mutate?.(ctx);
+  h.writeManifest({
+    schemaVersion: 1,
+    taskId: 'T-PROV',
+    setupSha: h.setupSha,
+    planVersion: 1,
+    objectVersion: h.deliverySha,
+    inventoryRef: 'inv',
+    closed: true,
+    relatedTaskIds: ['T-PROV'],
+    attempts: ctx.attempts,
+    reviews: ctx.reviews,
+    sources: ctx.sources,
+  });
+  h.commitReceipt(ctx.rows);
+  return ctx;
+}
+
+interface CoverageItem {
+  checkId: string;
+  outcome: string;
+  independence: string;
+  reasonCodes: string[];
+}
+
+function parseReport(res: { stdout: string }): {
+  ok: boolean;
+  findings: Array<{ rule: string; message: string }>;
+  checkCoverage: { items: CoverageItem[] };
+} {
+  return JSON.parse(res.stdout) as {
+    ok: boolean;
+    findings: Array<{ rule: string; message: string }>;
+    checkCoverage: { items: CoverageItem[] };
+  };
+}
+
+function itemFor(report: { checkCoverage: { items: CoverageItem[] } }, checkId: string): CoverageItem {
+  const item = report.checkCoverage.items.find((i) => i.checkId === checkId);
+  assert.ok(item !== undefined, `missing checkCoverage item ${checkId}`);
+  return item;
+}
+
 // --- B09..B13 ---
 
 test('B09: manual check with missing independent review or only builder self-attestation fails CR-16 (unverified)', (t) => {
@@ -382,10 +636,11 @@ test('B09: manual check with missing independent review or only builder self-att
   assert.equal(res1.status, 1);
   const j1 = JSON.parse(res1.stdout) as {
     findings: Array<{ rule: string }>;
-    checkCoverage: { items: Array<{ checkId: string; independence: string }> };
+    checkCoverage: { items: Array<{ checkId: string; outcome: string; independence: string }> };
   };
   assert.ok(j1.findings.some((f) => f.rule === 'CR-16'));
   assert.equal(j1.checkCoverage.items[0]?.independence, 'unverified');
+  assert.equal(j1.checkCoverage.items[0]?.outcome, 'unverified');
 
   // 2. Manifest exists, review actor is builder -> CR-16 rejects
   const h2 = setupProvenanceRepo(t, 'manual-only');
@@ -471,6 +726,12 @@ test('B09: manual check with missing independent review or only builder self-att
   const res2 = runCheck(h2);
   assert.equal(res2.status, 1);
   assert.ok((JSON.parse(res2.stdout).findings as Array<{ rule: string }>).some((f) => f.rule === 'CR-16'));
+  const j2 = JSON.parse(res2.stdout) as {
+    checkCoverage: { items: Array<{ outcome: string; independence: string; reasonCodes: string[] }> };
+  };
+  assert.equal(j2.checkCoverage.items[0]?.outcome, 'unverified');
+  assert.equal(j2.checkCoverage.items[0]?.independence, 'conflict');
+  assert.ok(j2.checkCoverage.items[0]!.reasonCodes.includes('REVIEW_ACTOR_IS_BUILDER'));
 });
 
 test('B10: independent review records counter-evidence and rejects while receipt claims pass -> exit 1 / CR-16', (t) => {
@@ -576,10 +837,12 @@ test('B10: independent review records counter-evidence and rejects while receipt
   assert.equal(res.status, 1);
   const report = JSON.parse(res.stdout) as {
     findings: Array<{ rule: string; message: string }>;
-    checkCoverage: { items: Array<{ checkId: string; reasonCodes: string[] }> };
+    checkCoverage: { items: Array<{ checkId: string; outcome: string; independence: string; reasonCodes: string[] }> };
   };
   assert.ok(report.findings.some((f) => f.rule === 'CR-16' && /rejected/.test(f.message)));
   assert.ok(report.checkCoverage.items[0]!.reasonCodes.includes('REVIEW_DECISION_REJECT'));
+  assert.equal(report.checkCoverage.items[0]!.outcome, 'unverified');
+  assert.equal(report.checkCoverage.items[0]!.independence, 'unverified');
 });
 
 test('B11: builder changes taskId, owner and profile on another task and reuses execution session to review self -> CR-17 conflict', (t) => {
@@ -1052,9 +1315,14 @@ test('G04: document check reviewed by independent human with blob, paragraph and
   h.commitReceipt([{ checkId: 'DOC-CHECK', criterionId: 'C1', state: 'executed', outcome: 'pass', evidencePath: h.docRel, executedBy: 'human-lead', reviewRef: 'rev-human' }]);
   const res = runCheck(h);
   assert.equal(res.status, 0, res.stdout + res.stderr);
-  const report = JSON.parse(res.stdout) as { ok: boolean; checkCoverage: { items: Array<{ independence: string }> } };
+  const report = JSON.parse(res.stdout) as {
+    ok: boolean;
+    checkCoverage: { items: Array<{ outcome: string; independence: string; reasonCodes: string[] }> };
+  };
   assert.equal(report.ok, true);
+  assert.equal(report.checkCoverage.items[0]?.outcome, 'pass');
   assert.equal(report.checkCoverage.items[0]?.independence, 'independent');
+  assert.deepEqual(report.checkCoverage.items[0]?.reasonCodes, []);
 });
 
 test('G05: initial quota failure then fallback seat succeeds; all attempts retained in attemptsConsidered -> exit 0', (t) => {
@@ -1117,10 +1385,272 @@ test('G06: DSH native session audit without flow-run row keeps kind=session and 
   ]);
   const res = runCheck(h);
   assert.equal(res.status, 0, res.stdout + res.stderr);
-  const report = JSON.parse(res.stdout) as { ok: boolean; checkCoverage: { attemptsConsidered: Array<{ actorRef: string; kind: string }> } };
+  const report = JSON.parse(res.stdout) as {
+    ok: boolean;
+    checkCoverage: { attemptsConsidered: Array<{ actorRef: string; kind: string }>; items: CoverageItem[] };
+  };
   assert.equal(report.ok, true);
   assert.ok(report.checkCoverage.attemptsConsidered.some((a) => a.actorRef === 'dsh-audit' && a.kind === 'session'));
+  for (const item of report.checkCoverage.items) {
+    assert.equal(item.outcome, 'pass', item.checkId);
+    assert.equal(item.independence, 'independent', item.checkId);
+    assert.deepEqual(item.reasonCodes, [], item.checkId);
+  }
 });
+
+const SEAT_ROLES = ['auditor', 'reviewer', 'lead', 'human'] as const;
+
+for (const role of SEAT_ROLES) {
+  test(`C1 SEAT-MATRIX ${role} with contract reviewer seat -> exit 0 / pass / independent`, (t) => {
+    const c = setupReviewCase(t, {
+      reviewerRole: role,
+      reviewerSeat: 'lead',
+      reviewerKind: role === 'human' ? 'human' : 'session',
+    });
+    const res = runCheck(c.h);
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    const report = parseReport(res);
+    assert.equal(report.ok, true);
+    const item = itemFor(report, 'DOC-CHECK');
+    assert.equal(item.outcome, 'pass');
+    assert.equal(item.independence, 'independent');
+    assert.deepEqual(item.reasonCodes, []);
+  });
+
+  test(`C1 SEAT-MATRIX ${role} wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified`, (t) => {
+    const c = setupReviewCase(t, {
+      reviewerRole: role,
+      reviewerSeat: 'other-seat',
+      reviewerKind: role === 'human' ? 'human' : 'session',
+    });
+    const res = runCheck(c.h);
+    assert.equal(res.status, 1, `${role}: ${res.stdout}${res.stderr}`);
+    const report = parseReport(res);
+    assert.ok(report.findings.some((f) => f.rule === 'CR-16'), `${role} has no CR-16 finding`);
+    const item = itemFor(report, 'DOC-CHECK');
+    assert.ok(item.reasonCodes.includes('REVIEW_SEAT_MISMATCH'), `${role}: ${item.reasonCodes.join(',')}`);
+    assert.equal(item.outcome, 'unverified', role);
+    assert.equal(item.independence, 'unverified', role);
+  });
+}
+
+for (const role of ['builder', 'ops'] as const) {
+  test(`C1 SEAT-MATRIX ${role} as reviewer -> exit 1 / REVIEW_ACTOR_IS_BUILDER / conflict`, (t) => {
+    const c = setupReviewCase(t, { reviewerRole: role, reviewerSeat: 'lead' });
+    const res = runCheck(c.h);
+    assert.equal(res.status, 1, `${role}: ${res.stdout}${res.stderr}`);
+    const report = parseReport(res);
+    assert.ok(report.findings.some((f) => f.rule === 'CR-16'));
+    const item = itemFor(report, 'DOC-CHECK');
+    assert.ok(item.reasonCodes.includes('REVIEW_ACTOR_IS_BUILDER'), `${role}: ${item.reasonCodes.join(',')}`);
+    assert.equal(item.independence, 'conflict', role);
+    assert.equal(item.outcome, 'unverified', role);
+  });
+}
+
+test('C1 SEAT-MATRIX reviewer seat equals owner -> REVIEW_SEAT_MATCHES_OWNER / conflict', (t) => {
+  const c = setupReviewCase(t, { reviewerSeat: 'builder-seat' });
+  const res = runCheck(c.h);
+  assert.equal(res.status, 1, res.stdout + res.stderr);
+  const report = parseReport(res);
+  const item = itemFor(report, 'DOC-CHECK');
+  assert.ok(item.reasonCodes.includes('REVIEW_SEAT_MATCHES_OWNER'), item.reasonCodes.join(','));
+  assert.equal(item.independence, 'conflict');
+  assert.equal(item.outcome, 'unverified');
+});
+
+test('C1 SEAT-MATRIX wrong seat plus proven lineage conflict -> conflict wins', (t) => {
+  const c = setupReviewCase(t, {
+    reviewerSeat: 'other-seat',
+    mutate: (ctx) => {
+      ctx.attempts[1]!.contextFrom = ['builder-1'];
+    },
+  });
+  const res = runCheck(c.h);
+  assert.equal(res.status, 1, res.stdout + res.stderr);
+  const report = parseReport(res);
+  const item = itemFor(report, 'DOC-CHECK');
+  assert.ok(item.reasonCodes.includes('REVIEW_SEAT_MISMATCH'), item.reasonCodes.join(','));
+  assert.ok(item.reasonCodes.includes('CONFLICT_INHERITS_IMPL_LINEAGE'), item.reasonCodes.join(','));
+  assert.equal(item.independence, 'conflict');
+  assert.equal(item.outcome, 'unverified');
+});
+
+test('C2 CR16-ROW reject then missing reviewer actor keeps both codes (early return)', (t) => {
+  const c = setupReviewCase(t, {
+    mutate: (ctx) => {
+      ctx.review.decision = 'reject';
+      ctx.review.actorRef = 'ghost-auditor';
+    },
+  });
+  const res = runCheck(c.h);
+  assert.equal(res.status, 1, res.stdout + res.stderr);
+  const report = parseReport(res);
+  assert.ok(report.findings.some((f) => f.rule === 'CR-16'));
+  const item = itemFor(report, 'DOC-CHECK');
+  assert.ok(item.reasonCodes.includes('REVIEW_DECISION_REJECT'), item.reasonCodes.join(','));
+  assert.ok(item.reasonCodes.includes('REVIEW_ACTOR_NOT_FOUND'), item.reasonCodes.join(','));
+  assert.equal(item.outcome, 'unverified');
+  assert.equal(item.independence, 'unverified');
+});
+
+test('C2 CR16-ROW REJECT-WITH-PASS: rejected row degrades, independent control stays pass/independent', (t) => {
+  const c = setupTwoCheckCase(t, (ctx) => {
+    ctx.reviews[1]!.decision = 'reject';
+  });
+  const res = runCheck(c.h);
+  assert.equal(res.status, 1, res.stdout + res.stderr);
+  const report = parseReport(res);
+  assert.ok(report.findings.some((f) => f.rule === 'CR-16' && /rejected/.test(f.message)));
+  const rejected = itemFor(report, 'DOC-CHECK');
+  assert.ok(rejected.reasonCodes.includes('REVIEW_DECISION_REJECT'), rejected.reasonCodes.join(','));
+  assert.equal(rejected.outcome, 'unverified');
+  assert.equal(rejected.independence, 'unverified');
+  const control = itemFor(report, 'AUTO-CHECK');
+  assert.equal(control.outcome, 'pass');
+  assert.equal(control.independence, 'independent');
+  assert.deepEqual(control.reasonCodes, []);
+});
+
+const CR16_CODES = [
+  'DUPLICATE_REVIEW_REF',
+  'EXECUTED_BY_NOT_FOUND',
+  'MISSING_REVIEW_RECORD',
+  'REVIEW_ACTOR_NOT_FOUND',
+  'REVIEW_CHECK_MISMATCH',
+  'REVIEW_EVIDENCE_PATH_MISMATCH',
+  'REVIEW_OBJECT_MISMATCH',
+  'REVIEW_BLOB_MISMATCH',
+  'REVIEW_SOURCE_UNVERIFIED',
+  'REVIEW_TEMPLATE_OR_EMPTY',
+  'REVIEW_LOCATOR_INCOMPLETE',
+  'REVIEW_DECISION_REJECT',
+  'REVIEW_DECISION_UNVERIFIED',
+  'REVIEW_CONFIRM_ON_FAIL',
+  'REVIEW_ACTOR_IS_BUILDER',
+  'REVIEW_SEAT_MATCHES_OWNER',
+  'REVIEW_SEAT_MISMATCH',
+] as const;
+
+interface Cr16CaseResult {
+  h: ProvHarness;
+  checkId: string;
+  independence: 'unverified' | 'conflict';
+  outcome: 'unverified' | 'fail';
+}
+
+function makeCr16Case(t: { after: (fn: () => void) => void }, code: (typeof CR16_CODES)[number]): Cr16CaseResult {
+  const doc = (mutate: (c: ReviewCase) => void): Cr16CaseResult => ({
+    h: setupReviewCase(t, { mutate }).h,
+    checkId: 'DOC-CHECK',
+    independence: 'unverified',
+    outcome: 'unverified',
+  });
+  const docSeat = (
+    seat: string,
+    role = 'auditor',
+    independence: 'unverified' | 'conflict' = 'unverified',
+  ): Cr16CaseResult => ({
+    h: setupReviewCase(t, { reviewerRole: role, reviewerSeat: seat }).h,
+    checkId: 'DOC-CHECK',
+    independence,
+    outcome: 'unverified',
+  });
+
+  switch (code) {
+    case 'DUPLICATE_REVIEW_REF': {
+      const c = setupTwoCheckCase(t, (ctx) => {
+        ctx.rows[1]!.reviewRef = 'rev-auto';
+      });
+      return { h: c.h, checkId: 'DOC-CHECK', independence: 'unverified', outcome: 'unverified' };
+    }
+    case 'REVIEW_LOCATOR_INCOMPLETE': {
+      const c = setupTwoCheckCase(t, (ctx) => {
+        ctx.reviews[0]!.locator = 'obs.json lines 1-2';
+      });
+      return { h: c.h, checkId: 'AUTO-CHECK', independence: 'unverified', outcome: 'unverified' };
+    }
+    case 'EXECUTED_BY_NOT_FOUND':
+      return doc((ctx) => {
+        ctx.row.executedBy = 'ghost-builder';
+      });
+    case 'MISSING_REVIEW_RECORD':
+      return doc((ctx) => {
+        ctx.row.reviewRef = 'ghost-review';
+      });
+    case 'REVIEW_ACTOR_NOT_FOUND':
+      return doc((ctx) => {
+        ctx.review.actorRef = 'ghost-auditor';
+      });
+    case 'REVIEW_CHECK_MISMATCH':
+      return doc((ctx) => {
+        ctx.review.checkId = 'OTHER-CHECK';
+      });
+    case 'REVIEW_EVIDENCE_PATH_MISMATCH':
+      return doc((ctx) => {
+        ctx.review.evidencePath = ctx.h.manualRel;
+      });
+    case 'REVIEW_OBJECT_MISMATCH':
+      return doc((ctx) => {
+        ctx.review.objectVersion = ctx.h.setupSha;
+      });
+    case 'REVIEW_BLOB_MISMATCH':
+      return doc((ctx) => {
+        ctx.review.evidenceBlob = ctx.h.setupSha;
+      });
+    case 'REVIEW_SOURCE_UNVERIFIED':
+      return doc((ctx) => {
+        ctx.review.sourceRef = 'missing-src';
+      });
+    case 'REVIEW_TEMPLATE_OR_EMPTY':
+      return doc((ctx) => {
+        ctx.review.observed = '已核验';
+      });
+    case 'REVIEW_DECISION_REJECT':
+      return doc((ctx) => {
+        ctx.review.decision = 'reject';
+      });
+    case 'REVIEW_DECISION_UNVERIFIED':
+      return doc((ctx) => {
+        ctx.review.decision = 'unverified';
+      });
+    case 'REVIEW_CONFIRM_ON_FAIL':
+      return {
+        h: setupReviewCase(t, {
+          mutate: (ctx) => {
+            ctx.row.outcome = 'fail';
+          },
+        }).h,
+        checkId: 'DOC-CHECK',
+        independence: 'unverified',
+        outcome: 'fail',
+      };
+    case 'REVIEW_ACTOR_IS_BUILDER':
+      return docSeat('lead', 'builder', 'conflict');
+    case 'REVIEW_SEAT_MATCHES_OWNER':
+      return docSeat('builder-seat', 'auditor', 'conflict');
+    case 'REVIEW_SEAT_MISMATCH':
+      return docSeat('other-seat', 'auditor', 'unverified');
+    default: {
+      const exhaustive: never = code;
+      throw new Error(`unhandled CR-16 code ${String(exhaustive)}`);
+    }
+  }
+}
+
+for (const code of CR16_CODES) {
+  test(`C2 CR16-ROW ${code}: target row degrades and keeps the code`, (t) => {
+    const c = makeCr16Case(t, code);
+    const res = runCheck(c.h);
+    assert.equal(res.status, 1, `${code}: ${res.stdout}${res.stderr}`);
+    const report = parseReport(res);
+    assert.ok(report.findings.some((f) => f.rule === 'CR-16'), `${code} did not emit CR-16`);
+    const item = itemFor(report, c.checkId);
+    assert.ok(item.reasonCodes.includes(code), `${code} missing from ${item.reasonCodes.join(',')}`);
+    assert.equal(item.independence, c.independence, `${code} independence`);
+    assert.equal(item.outcome, c.outcome, `${code} outcome`);
+  });
+}
 
 test('CR-17 rejects symlink source outside trust root and handles bounded vs unbounded invalid ledger lines', (t) => {
   // 1. Symlink escape in source file

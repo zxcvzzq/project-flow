@@ -1,0 +1,30 @@
+✔ B01: criterion C2 with no check referencing it exits 2 and names C2 (1.82375ms)
+✔ B02: duplicate checkId and duplicate formal criterion id each exit 2 naming the duplicate key (0.232916ms)
+✔ B03: dangling criterionId C9 and unknown probeId in sealed fixture each exit 2 naming the dangling ID (0.402042ms)
+✔ B16: criticality typo, evidenceMode auto, and manual check missing rejectIf each exit 2 naming the field (0.244416ms)
+✔ B04: body covers all criteria C1..C2 but ## 检查结果 misses DOC-CHECK -> exit 1 / CR-14 naming DOC-CHECK (715.138375ms)
+✔ B05: duplicate result, unknown checkId, and wrong criterionId each fail with exit 1 / CR-14 (2207.320917ms)
+✔ B06: outer suite exit 0 with missing critical observation, and skipped critical check each exit 1 / CR-15 (unverified) (1664.992ms)
+✔ B07: critical check with CONTROL only, or wrong counterexample caseId each exit 1 / CR-15 (1458.38925ms)
+✔ B08: evidence path lacking per-check observation fails CR-15; wrong declared blob fails FACT-05 and stays unverified (1476.184875ms)
+✔ B14: replaying another objectVersion, old planVersion, or old sealSha256 each fail CR-14 (2215.70425ms)
+✔ B15: deleting check_contract + ## 检查结果 in worktree exits 2 (setup mismatch); deleting ## 交付事实 in worktree receipt fires FACT-02 (1084.860875ms)
+✔ G01: legacy packages (no contract, and dispatch_contract-only) keep exact legacy JSON shape without checkCoverage (433.534958ms)
+✔ G02: one criterion with two automated checks sharing one evidence file, inner counterexample exit 1 and CONTROL exit 0 -> exit 0 (648.695042ms)
+✔ B09: manual check with missing independent review or only builder self-attestation fails CR-16 (unverified) (1404.531584ms)
+✔ B10: independent review records counter-evidence and rejects while receipt claims pass -> exit 1 / CR-16 (682.492375ms)
+✔ B11: builder changes taskId, owner and profile on another task and reuses execution session to review self -> CR-17 conflict (714.834208ms)
+✔ B12: reviewer descends from failed initial builder or indirectly inherits its context -> CR-17 conflict (1614.038416ms)
+✔ B13: missing retry row, conflicting ledger key, model alias only, and same-model missing blindInputRef each yield CR-17 unverified (2731.527625ms)
+✔ G03: same actualModel with two distinct non-nested sessions, verified blindInputRef and shared service principal -> exit 0 (independent) (695.886542ms)
+✔ G04: document check reviewed by independent human with blob, paragraph and counterEvidence (no fake model/command) -> exit 0 (693.484583ms)
+✔ G05: initial quota failure then fallback seat succeeds; all attempts retained in attemptsConsidered -> exit 0 (919.579416ms)
+✔ G06: DSH native session audit without flow-run row keeps kind=session and passes with independent inventory (730.551333ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12065.151666

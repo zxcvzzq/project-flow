@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "note": "PF-CHECK-01-FIX builder observations. Each row is a real command run from the repository root on the FIX worktree. CONTROL rows record the clean path; counterexample rows name the exact contract caseId and the inner rejection observed by the spawning test/CLI. expectedExit/actualExit are the outer test-process exits; the inner check-return exit is recorded in observed, matching the PF-CHECK-01 precedent.",
+  "observations": [
+    {
+      "checkId": "SEAT-MATRIX",
+      "caseId": "CONTROL",
+      "command": "node --test --test-name-pattern='C1 SEAT-MATRIX (auditor|reviewer|lead|human) with contract reviewer seat' tests/check-provenance.test.ts",
+      "selector": "C1 contract reviewer seat for auditor, reviewer, lead and human",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Outer tests 4/4 pass, exit 0. Each inner check-return exited 0; DOC-CHECK was executed/pass/independent with empty reasonCodes for all four non-implementer roles (reviewer seat lead = contract reviewer lead, owner builder-seat)."
+    },
+    {
+      "checkId": "SEAT-MATRIX",
+      "caseId": "AUDITOR-WRONG-SEAT",
+      "command": "node --test --test-name-pattern='C1 SEAT-MATRIX auditor wrong seat' tests/check-provenance.test.ts",
+      "selector": "AUDITOR-WRONG-SEAT: closed all-green auditor fixture with only the review seat changed to other-seat",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Outer test 1/1 passes, exit 0. The inner check-return exited 1 with CR-16 and REVIEW_SEAT_MISMATCH; DOC-CHECK was outcome=unverified and independence=unverified. The only change from the green auditor control was review seat lead -> other-seat; contract reviewer stayed lead and all sources stayed valid. The same wrong-seat assertion is repeated for reviewer, lead and human in the C1 suite."
+    },
+    {
+      "checkId": "CR16-ROW",
+      "caseId": "CONTROL",
+      "command": "node --test --test-name-pattern='^G06:' tests/check-provenance.test.ts",
+      "selector": "G06 two-check closed inventory: critical automated check and document check both independently reviewed",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Outer test 1/1 passes, exit 0. Inner check-return exited 0; AUTO-CHECK and DOC-CHECK both reported outcome=pass, independence=independent and empty reasonCodes, so a CR-16 defect on one row does not erase a valid sibling."
+    },
+    {
+      "checkId": "CR16-ROW",
+      "caseId": "REJECT-WITH-PASS",
+      "command": "node --test --test-name-pattern='^C2 CR16-ROW REJECT-WITH-PASS' tests/check-provenance.test.ts",
+      "selector": "REJECT-WITH-PASS: two valid checks, only one independent review decision changed to reject",
+      "state": "executed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "observed": "Outer test 1/1 passes, exit 0. The inner check-return exited 1 with CR-16; rejected DOC-CHECK carried REVIEW_DECISION_REJECT with outcome=unverified and independence=unverified, while the untouched AUTO-CHECK stayed outcome=pass, independence=independent and reasonCodes empty."
+    }
+  ]
+}

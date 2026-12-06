@@ -1,0 +1,9 @@
+✔ G06: DSH native session audit without flow-run row keeps kind=session and passes with independent inventory (689.682709ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 793.789917
