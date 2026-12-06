@@ -4,7 +4,7 @@ doc_type: delivery_receipt
 status: READY_FOR_REVIEW
 owner: builder-dsh-deepseek
 last_verified: 2026-12-06
-verified_against: 7dedbe4
+verified_against: 33694ea
 ---
 
 # 交付记录：PF-EXP-01-FIX

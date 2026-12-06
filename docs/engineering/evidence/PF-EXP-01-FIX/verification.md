@@ -4,7 +4,7 @@ doc_type: evidence
 status: READY
 owner: builder-dsh-deepseek
 last_verified: 2026-12-06
-verified_against: 7dedbe4
+verified_against: 33694ea
 ---
 
 # 验证证据：PF-EXP-01-FIX
