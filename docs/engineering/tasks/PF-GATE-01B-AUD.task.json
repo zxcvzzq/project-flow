@@ -1,0 +1,133 @@
+{
+  "id": "PF-GATE-01B-AUD",
+  "title": "独立审计 PF-GATE-01B 的审批绑定、逐项执行、凭据归档与信任边界",
+  "role": "auditor",
+  "owner": "independent-auditor",
+  "reviewer": "lead",
+  "read_only": true,
+  "risk": "L3",
+  "review_level": "L3",
+  "preparation_status": "prepared",
+  "depends_on_steps": ["PF-GATE-01B"],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-gate01b-aud",
+    "head": "4ddff18fb9eda8c7a0c45442a59d9815c789f610"
+  },
+  "objective": "以 setup A=f64d604f199c19391e5c41e3f59bc24aa446bccd 的六项 builder 检查为分母，独立审计交付 D=4ddff18fb9eda8c7a0c45442a59d9815c789f610 及阶段回执 R=ca68843da1cb6bbae20fd74d8b16f25fc2609736。逐项重建 CONTROL 与反例，核对 D 的证据字节、R 的声明、真实执行者和权限见证，向 lead 交付可重放原件及逐项意见。",
+  "estimate": {
+    "minutes": 240,
+    "extensionMinutes": 120,
+    "confidence": "medium",
+    "basis": "覆盖六项合同检查、配对反例、真实权限见证、两版本旧字节对照、干净 D 的质量复跑、来源与 Git 对象复核。",
+    "primary": "dsh-audit",
+    "fallback": ["grok-47-ro", "gpt-astra-ro"]
+  },
+  "required_reading": [
+    {"path": "skills/project-flow-auditor/SKILL.md", "section": "只读执行、独立性、三态意见及完整回执"},
+    {"path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md", "section": "§2、§2.1、PF-GATE-01B、§7"},
+    {"path": "docs/engineering/tasks/PF-GATE-01B.task.json", "section": "从 A 读取 planVersion=2、六项检查、写集和两阶段交付条件"},
+    {"path": "docs/engineering/tasks/任务书-PF-GATE-01B.md", "section": "从 A 读取运行合同、必跑反例、权限证据及收口规则"},
+    {"path": "docs/engineering/tasks/交付-PF-GATE-01B.md", "section": "从 R 读取完整回执，包括交付事实、六行检查结果、自决及未验证"},
+    {"path": "docs/engineering/evidence/PF-GATE-01B/", "section": "从 D 读取全目录，包括 observations、mapping、生成脚本、原始输出、权限记录、回归记录及 samples"},
+    {"path": "docs/DESIGN.md", "section": "D 的 §5.9、§5.9.1、§5.9.2、§6.7、§6.7.1"},
+    {"path": "docs/engineering/tasks/任务书-PF-GATE-01B-AUD.md", "section": "版本固定、逐项探针、证据交付和 lead 收口"}
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/PF-GATE-01B-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B-AUD.md",
+    "docs/engineering/evidence/PF-GATE-01B-AUD/**",
+    "docs/engineering/tasks/交付-PF-GATE-01B-AUD.md",
+    "docs/engineering/experience/GEN-PF-GATE-01B-AUD.md"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/PF-GATE-01B.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-01B.md",
+    "docs/engineering/tasks/交付-PF-GATE-01B.md",
+    "docs/engineering/evidence/PF-GATE-01B/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/kit/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    "KIE/**",
+    "/Applications/My_everything/dsh/KIE/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "独立重建 APPROVAL-BINDING。合法审批启动已批准步骤。漏项、重复、多项、重排、错挂及配置、HEAD、对象、席位、环境或路径绑定错误，在首个环境命令前退出 2 并点名原因。环境及步骤哨兵、旧报告、日志、归档文件和索引的前后快照一致。另测运行中对象漂移的实际拒绝阶段。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B-AUD/checks.md"
+    },
+    {
+      "id": "C2",
+      "statement": "独立重建 CASE-EXECUTION。用实际进程轨迹及逐项退出码验证预期非零可通过、首个不符退出 1、后续 skipped、超时及环境失败无成功凭据。对签发使用的同一对账函数验证漏跑和多跑，区分函数返回、探针进程退出和内层 CLI 退出。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B-AUD/checks.md"
+    },
+    {
+      "id": "C3",
+      "statement": "独立重建 ARCHIVE-VERIFY。验证按 runId 排他建档、重放与并发、凭据及索引落盘、原件字节摘要、对象、逐项事实、整链和唯一成员关系。正常及重复 verify 只读返回 0，分别篡改报告、凭据、审批、索引或缺失原件时只读返回 1 并定位。必要存储失败退出 2，不留下可验收凭据。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B-AUD/archive.md"
+    },
+    {
+      "id": "C4",
+      "statement": "分别复核 BUILDER-BOUNDARY 和 TRUST-LIMIT。取得真实 workspace-write builder 仓内创建成功、仓外 approvals 和 archive 分别拒写、独立保管人确认无新增的配对原件。将同 UID 可重写整链、受测进程权限、远端保护、发布权限和停发条件定位至 D 的 DESIGN blob。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B-AUD/boundary.md"
+    },
+    {
+      "id": "C5",
+      "statement": "独立重建 LEGACY-REGRESSION。对 A、D 的相同无 formal 输入比较原始输出、报告、日志、01A 环境阶段及退出码，验证比较器能发现新增字段。在干净 D 实跑定向测试、typecheck、build:web、npm test、docs:check、npm run check 和 git diff --check。逐路径核对 A..D 写集及 D..R 回执。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B-AUD/quality.md"
+    },
+    {
+      "id": "C6",
+      "statement": "证明审计只读、实现未改、意见与真实执行席及来源可对应。复算 R 引用的 D 证据 blob，绑定独立原件和审计交付提交。审计回执 verified_against 为完整 D，提交仅含授权路径。lead 在最终审计提交上执行本包 check-return，退出 0 且 summary.errors=0，单独记录 builder 包的最终收口状态。",
+      "evidence": "docs/engineering/evidence/PF-GATE-01B-AUD/provenance.md"
+    }
+  ],
+  "non_goals": [
+    "修改实现、产品测试、冻结合同、builder 回执或 builder 证据。",
+    "运行 flow gate，启用本仓正式模式，访问 KIE、生产或真实业务 DB/Compose，推送或发布。",
+    "代 lead 安装正式信任根、签发正式凭据、签发 builder 回执或作最终裁决。"
+  ],
+  "red_lines": [
+    "六项检查逐一给出意见。不得用 builder 自述、观察生成器、外层套件 exit 0 或子进程打印的已运行清单代替独立实测。",
+    "只读席不落盘修改仓库、不提交。交付层原样归档。不得把审计提交并入 D 后仅允许 builder 回执变化的链。",
+    "夹具身份、合成凭据、目录模式、模型别名及未归属的日志不得充当正式权限或真实来源证明。保留首次失败、换席、证据缺口和利益冲突。"
+  ],
+  "self_check": [
+    "每个负例均有能命中同一路径的 CONTROL、单项变化、目标诊断、实际结果和原件定位。",
+    "C1–C6 和六项 builder 检查分别覆盖；函数、进程、外层测试、人工见证与文档意见的证据层级清楚。",
+    "A、D、R、审计 setup 和审计交付提交分别绑定；builder 原件与审计原件均可从相应 Git 对象复算。",
+    "审计提交的路径、回执 verified_against、最终 check-return 的实际执行人、基线、退出码和 errors 均可复核。"
+  ],
+  "experience": {
+    "note": "起草时在 project-flow 执行 node src/cli.ts lesson suggest --role=auditor --path=src/commands/gate.ts --tag=证据 --limit=3 --include-kit --json。操作者库可读（7 条），返回 OP-006、OP-007；项目库未返回命中；通用库可读（17 条），未返回命中。",
+    "candidates": [],
+    "rejected": [
+      {"id": "OP-006", "reason": "针对 doc_impact 声明与回执交叉校验，本包检验 gate 行为与归档事实。"},
+      {"id": "OP-007", "reason": "针对 Vite 文件监听及浏览器 profile，本包使用 CLI 和隔离 Git 夹具。"}
+    ],
+    "added": []
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": ["Review conclusion", "一句话结果", "逐条判据结论", "变更文件", "验证证据", "Findings", "未验证", "自决记录", "需要人工复核", "经验系统交付检查", "本次发现", "需要决定"]
+  },
+  "doc_impact": {
+    "note": "交付独立审计证据与审计回执。对 D 的产品文档只读核对，文实差异记入 Findings。确有通用经验时才交本包专属脱敏提案。"
+  }
+}
