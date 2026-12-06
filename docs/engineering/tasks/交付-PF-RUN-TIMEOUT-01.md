@@ -69,7 +69,7 @@ verified_against: 51b9270b882d2b2e94ae111be7845c639e551217
 - 判据 C1 要求两项超时信号独立于 exitCode/signal：实现把 `durationMs >= rendered.timeoutMs` 直接并入 timedOut 计算并上移到退出码分流之前，未新增阈值或容差；超时分支整体优先于 classifyFailure。影响：超时残留输出中的配额/认证样式文本不再参与分类（符合"超时优先于输出文本分类"）。
 - 退出 0 的交付分支未额外加 `!timedOut` 守卫（超时已使 failure='other'，`exitCode === 0 && failure === 'none'` 天然不成立，加守卫属冗余）；非零退出的封存分支按 C2 显式加 `!timedOut`（src/commands/run.ts:874）。
 - 墙钟边界按判据字面采用 `>=` 比较不加余量：默认 30 分钟时限下误差占比可忽略，风险已在未验证节披露，交人工复核。
-- 证据文件与实现同批提交（51b9270），本回执与 GEN 候选随后单独提交；verified_against 指向实现提交 51b9270b882d2b2e94ae111be7845c639e551217（验证时的工作树即该提交内容）。
+- 证据文件与实现同批提交（51b9270），本回执与 GEN 候选在其后提交（70a4958），typecheck.txt 的一个 EOF 空行按 `git diff --check` 要求在收尾提交中修剪；verified_against 指向实现提交 51b9270b882d2b2e94ae111be7845c639e551217（验证时的工作树即该提交内容）。
 - 测试辅助 writeModels 增加 per-bead timeoutMs 透传，不改既有 bead 字段语义；回归用例复用 contractTask/run/agentRunLines/ledgerLines 既有夹具，未新建目录约定。
 - 通用经验候选按脱敏要求改写为 spawnSync 宿主程序的通用判据（GEN-PF-RUN-TIMEOUT-01.md，来源标 SRC-014 内部项目已脱敏），未改 docs/kit，晋升与否留给启动包维护者。
 
