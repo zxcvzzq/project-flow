@@ -1,0 +1,6 @@
+probe_dir=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/tmp.lRoYo3kbpU
+dispatch exit=2
+dispatch: Invalid task package: Task package field check_contract.checks[0].evidenceMode must be "automated", "manual" or "document".
+run exit=2
+run: Invalid task package: Task package field check_contract.checks[0].evidenceMode must be "automated", "manual" or "document".
+BAD-MODE: no prompt, output file, executor sentinel or runner ledger

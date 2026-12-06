@@ -1,0 +1,701 @@
+✖ B09: manual check with missing independent review or only builder self-attestation fails CR-16 (unverified) (656.133334ms)
+✖ B10: independent review records counter-evidence and rejects while receipt claims pass -> exit 1 / CR-16 (1275.18825ms)
+✔ G04: document check reviewed by independent human with blob, paragraph and counterEvidence (no fake model/command) -> exit 0 (645.83375ms)
+✔ G06: DSH native session audit without flow-run row keeps kind=session and passes with independent inventory (717.361708ms)
+✔ C1 SEAT-MATRIX auditor with contract reviewer seat -> exit 0 / pass / independent (654.026209ms)
+✖ C1 SEAT-MATRIX auditor wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (664.403666ms)
+✔ C1 SEAT-MATRIX reviewer with contract reviewer seat -> exit 0 / pass / independent (655.695333ms)
+✖ C1 SEAT-MATRIX reviewer wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (676.7605ms)
+✔ C1 SEAT-MATRIX lead with contract reviewer seat -> exit 0 / pass / independent (1241.493417ms)
+✖ C1 SEAT-MATRIX lead wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (711.017542ms)
+✔ C1 SEAT-MATRIX human with contract reviewer seat -> exit 0 / pass / independent (659.018333ms)
+✖ C1 SEAT-MATRIX human wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (652.56075ms)
+✖ C1 SEAT-MATRIX builder as reviewer -> exit 1 / REVIEW_ACTOR_IS_BUILDER / conflict (658.18475ms)
+✖ C1 SEAT-MATRIX ops as reviewer -> exit 1 / REVIEW_ACTOR_IS_BUILDER / conflict (645.587375ms)
+✖ C1 SEAT-MATRIX reviewer seat equals owner -> REVIEW_SEAT_MATCHES_OWNER / conflict (660.954666ms)
+✖ C1 SEAT-MATRIX wrong seat plus proven lineage conflict -> conflict wins (1184.967ms)
+✖ C2 CR16-ROW reject then missing reviewer actor keeps both codes (early return) (813.180833ms)
+✖ C2 CR16-ROW REJECT-WITH-PASS: rejected row degrades, independent control stays pass/independent (702.648375ms)
+✖ C2 CR16-ROW DUPLICATE_REVIEW_REF: target row degrades and keeps the code (708.001334ms)
+✖ C2 CR16-ROW EXECUTED_BY_NOT_FOUND: target row degrades and keeps the code (658.982709ms)
+✖ C2 CR16-ROW MISSING_REVIEW_RECORD: target row degrades and keeps the code (657.302125ms)
+✖ C2 CR16-ROW REVIEW_ACTOR_NOT_FOUND: target row degrades and keeps the code (648.612ms)
+✖ C2 CR16-ROW REVIEW_CHECK_MISMATCH: target row degrades and keeps the code (1113.369709ms)
+✖ C2 CR16-ROW REVIEW_EVIDENCE_PATH_MISMATCH: target row degrades and keeps the code (802.647084ms)
+✖ C2 CR16-ROW REVIEW_OBJECT_MISMATCH: target row degrades and keeps the code (672.943709ms)
+✖ C2 CR16-ROW REVIEW_BLOB_MISMATCH: target row degrades and keeps the code (682.88825ms)
+✖ C2 CR16-ROW REVIEW_SOURCE_UNVERIFIED: target row degrades and keeps the code (668.537792ms)
+✖ C2 CR16-ROW REVIEW_TEMPLATE_OR_EMPTY: target row degrades and keeps the code (638.688916ms)
+✖ C2 CR16-ROW REVIEW_LOCATOR_INCOMPLETE: target row degrades and keeps the code (716.47375ms)
+✖ C2 CR16-ROW REVIEW_DECISION_REJECT: target row degrades and keeps the code (1045.283541ms)
+✖ C2 CR16-ROW REVIEW_DECISION_UNVERIFIED: target row degrades and keeps the code (842.0895ms)
+✖ C2 CR16-ROW REVIEW_CONFIRM_ON_FAIL: target row degrades and keeps the code (655.058083ms)
+✖ C2 CR16-ROW REVIEW_ACTOR_IS_BUILDER: target row degrades and keeps the code (660.739708ms)
+✖ C2 CR16-ROW REVIEW_SEAT_MATCHES_OWNER: target row degrades and keeps the code (651.350958ms)
+✖ C2 CR16-ROW REVIEW_SEAT_MISMATCH: target row degrades and keeps the code (662.1465ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 6
+ℹ fail 29
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26484.471833
+
+✖ failing tests:
+
+test at tests/check-provenance.test.ts:621:1
+✖ B09: manual check with missing independent review or only builder self-attestation fails CR-16 (unverified) (656.133334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:643:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:737:1
+✖ B10: independent review records counter-evidence and rejects while receipt claims pass -> exit 1 / CR-16 (1275.18825ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:844:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1420:3
+✖ C1 SEAT-MATRIX auditor wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (664.403666ms)
+  AssertionError [ERR_ASSERTION]: auditor: {"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-T-PROV.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-prov-ysd16c/repo/docs/engineering/tasks/交付-T-PROV.md","line":20}],"checkCoverage":{"binding":{"schemaVersion":1,"taskId":"T-PROV","planVersion":1,"setupSha":"b6c75887e5fa687b9f732cad8e3ed7f7d36476a4","objectVersion":"63b1b500c52e582c083b694bf3fc028d6719a4ed","manifestPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-prov-ysd16c/flow-home/provenance/projects/repo-5071f025e8a14840/63b1b500c52e582c083b694bf3fc028d6719a4ed.json","manifestClosed":true},"items":[{"criterionId":"C1","checkId":"DOC-CHECK","state":"executed","outcome":"pass","evidencePath":"docs/engineering/evidence/T-PROV/doc.md","executorRef":"builder-1","reviewerRef":"a1","independence":"independent","reasonCodes":[]}],"attemptsConsidered":[{"taskId":"T-PROV","attemptKey":"builder-1","actorRef":"builder-1","kind":"session","role":"builder","seat":"builder-seat","executor":"dsh-subagent","actualModel":"gpt-b","sourceState":"verified","exitCode":null,"failure":null,"reasons":[]},{"taskId":"T-PROV","attemptKey":"a1","actorRef":"a1","kind":"session","role":"auditor","seat":"other-seat","executor":"dsh-audit","actualModel":"claude-a","sourceState":"verified","exitCode":null,"failure":null,"reasons":[]}]}}
+
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1427:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1420:3
+✖ C1 SEAT-MATRIX reviewer wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (676.7605ms)
+  AssertionError [ERR_ASSERTION]: reviewer
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1432:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1420:3
+✖ C1 SEAT-MATRIX lead wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (711.017542ms)
+  AssertionError [ERR_ASSERTION]: lead: {"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-T-PROV.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-prov-SZQXAR/repo/docs/engineering/tasks/交付-T-PROV.md","line":20}],"checkCoverage":{"binding":{"schemaVersion":1,"taskId":"T-PROV","planVersion":1,"setupSha":"45ceaa5653aba0f63e1c078833a7ab9c752414ce","objectVersion":"010e58e4342004f5c50d6e85d8b6d44c969a447b","manifestPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-prov-SZQXAR/flow-home/provenance/projects/repo-fa0569969c360d61/010e58e4342004f5c50d6e85d8b6d44c969a447b.json","manifestClosed":true},"items":[{"criterionId":"C1","checkId":"DOC-CHECK","state":"executed","outcome":"pass","evidencePath":"docs/engineering/evidence/T-PROV/doc.md","executorRef":"builder-1","reviewerRef":"a1","independence":"independent","reasonCodes":[]}],"attemptsConsidered":[{"taskId":"T-PROV","attemptKey":"builder-1","actorRef":"builder-1","kind":"session","role":"builder","seat":"builder-seat","executor":"dsh-subagent","actualModel":"gpt-b","sourceState":"verified","exitCode":null,"failure":null,"reasons":[]},{"taskId":"T-PROV","attemptKey":"a1","actorRef":"a1","kind":"session","role":"lead","seat":"other-seat","executor":"dsh-audit","actualModel":"claude-a","sourceState":"verified","exitCode":null,"failure":null,"reasons":[]}]}}
+
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1427:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1420:3
+✖ C1 SEAT-MATRIX human wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (652.56075ms)
+  AssertionError [ERR_ASSERTION]: human: {"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-T-PROV.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-prov-RplONU/repo/docs/engineering/tasks/交付-T-PROV.md","line":20}],"checkCoverage":{"binding":{"schemaVersion":1,"taskId":"T-PROV","planVersion":1,"setupSha":"a124a60741818631cafb42d9f4e2ade639e63217","objectVersion":"fb90492e755e8872aec217f878658d29b1a7c3a3","manifestPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-prov-RplONU/flow-home/provenance/projects/repo-7c4a25922c6fb223/fb90492e755e8872aec217f878658d29b1a7c3a3.json","manifestClosed":true},"items":[{"criterionId":"C1","checkId":"DOC-CHECK","state":"executed","outcome":"pass","evidencePath":"docs/engineering/evidence/T-PROV/doc.md","executorRef":"builder-1","reviewerRef":"a1","independence":"independent","reasonCodes":[]}],"attemptsConsidered":[{"taskId":"T-PROV","attemptKey":"builder-1","actorRef":"builder-1","kind":"session","role":"builder","seat":"builder-seat","executor":"dsh-subagent","actualModel":"gpt-b","sourceState":"verified","exitCode":null,"failure":null,"reasons":[]},{"taskId":"T-PROV","attemptKey":"a1","actorRef":"a1","kind":"human","role":"human","seat":"other-seat","executor":"human-review","actualModel":null,"sourceState":"verified","exitCode":null,"failure":null,"reasons":[]}]}}
+
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1427:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1438:3
+✖ C1 SEAT-MATRIX builder as reviewer -> exit 1 / REVIEW_ACTOR_IS_BUILDER / conflict (658.18475ms)
+  AssertionError [ERR_ASSERTION]: builder
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1447:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1438:3
+✖ C1 SEAT-MATRIX ops as reviewer -> exit 1 / REVIEW_ACTOR_IS_BUILDER / conflict (645.587375ms)
+  AssertionError [ERR_ASSERTION]: ops
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1447:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1451:1
+✖ C1 SEAT-MATRIX reviewer seat equals owner -> REVIEW_SEAT_MATCHES_OWNER / conflict (660.954666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1459:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1462:1
+✖ C1 SEAT-MATRIX wrong seat plus proven lineage conflict -> conflict wins (1184.967ms)
+  AssertionError [ERR_ASSERTION]: CONFLICT_INHERITS_IMPL_LINEAGE
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1473:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1479:1
+✖ C2 CR16-ROW reject then missing reviewer actor keeps both codes (early return) (813.180833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1493:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1497:1
+✖ C2 CR16-ROW REJECT-WITH-PASS: rejected row degrades, independent control stays pass/independent (702.648375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1507:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW DUPLICATE_REVIEW_REF: target row degrades and keeps the code (708.001334ms)
+  AssertionError [ERR_ASSERTION]: DUPLICATE_REVIEW_REF outcome
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1651:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW EXECUTED_BY_NOT_FOUND: target row degrades and keeps the code (658.982709ms)
+  AssertionError [ERR_ASSERTION]: EXECUTED_BY_NOT_FOUND outcome
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1651:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW MISSING_REVIEW_RECORD: target row degrades and keeps the code (657.302125ms)
+  AssertionError [ERR_ASSERTION]: MISSING_REVIEW_RECORD outcome
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1651:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_ACTOR_NOT_FOUND: target row degrades and keeps the code (648.612ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_ACTOR_NOT_FOUND outcome
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1651:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_CHECK_MISMATCH: target row degrades and keeps the code (1113.369709ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_CHECK_MISMATCH independence
+  + actual - expected
+
+  + 'independent'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1650:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'independent',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_EVIDENCE_PATH_MISMATCH: target row degrades and keeps the code (802.647084ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_EVIDENCE_PATH_MISMATCH independence
+  + actual - expected
+
+  + 'independent'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1650:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'independent',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_OBJECT_MISMATCH: target row degrades and keeps the code (672.943709ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_OBJECT_MISMATCH independence
+  + actual - expected
+
+  + 'independent'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1650:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'independent',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_BLOB_MISMATCH: target row degrades and keeps the code (682.88825ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_BLOB_MISMATCH independence
+  + actual - expected
+
+  + 'independent'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1650:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'independent',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_SOURCE_UNVERIFIED: target row degrades and keeps the code (668.537792ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_SOURCE_UNVERIFIED outcome
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1651:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_TEMPLATE_OR_EMPTY: target row degrades and keeps the code (638.688916ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_TEMPLATE_OR_EMPTY independence
+  + actual - expected
+
+  + 'independent'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1650:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'independent',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_LOCATOR_INCOMPLETE: target row degrades and keeps the code (716.47375ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_LOCATOR_INCOMPLETE independence
+  + actual - expected
+
+  + 'independent'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1650:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'independent',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_DECISION_REJECT: target row degrades and keeps the code (1045.283541ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_DECISION_REJECT independence
+  + actual - expected
+
+  + 'independent'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1650:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'independent',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_DECISION_UNVERIFIED: target row degrades and keeps the code (842.0895ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_DECISION_UNVERIFIED independence
+  + actual - expected
+
+  + 'independent'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1650:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'independent',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_CONFIRM_ON_FAIL: target row degrades and keeps the code (655.058083ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_CONFIRM_ON_FAIL independence
+  + actual - expected
+
+  + 'independent'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1650:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'independent',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_ACTOR_IS_BUILDER: target row degrades and keeps the code (660.739708ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_ACTOR_IS_BUILDER outcome
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1651:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_SEAT_MATCHES_OWNER: target row degrades and keeps the code (651.350958ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_SEAT_MATCHES_OWNER outcome
+  + actual - expected
+
+  + 'pass'
+  - 'unverified'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1651:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'pass',
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1642:3
+✖ C2 CR16-ROW REVIEW_SEAT_MISMATCH: target row degrades and keeps the code (662.1465ms)
+  AssertionError [ERR_ASSERTION]: REVIEW_SEAT_MISMATCH: {"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-T-PROV.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-prov-wk7WEA/repo/docs/engineering/tasks/交付-T-PROV.md","line":20}],"checkCoverage":{"binding":{"schemaVersion":1,"taskId":"T-PROV","planVersion":1,"setupSha":"9e5482e44ef93ab461e2aa003ea1919668408800","objectVersion":"43e856662c3184a6862fd647d98c672a8f3e2820","manifestPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-prov-wk7WEA/flow-home/provenance/projects/repo-cfbc71e4248c7d07/43e856662c3184a6862fd647d98c672a8f3e2820.json","manifestClosed":true},"items":[{"criterionId":"C1","checkId":"DOC-CHECK","state":"executed","outcome":"pass","evidencePath":"docs/engineering/evidence/T-PROV/doc.md","executorRef":"builder-1","reviewerRef":"a1","independence":"independent","reasonCodes":[]}],"attemptsConsidered":[{"taskId":"T-PROV","attemptKey":"builder-1","actorRef":"builder-1","kind":"session","role":"builder","seat":"builder-seat","executor":"dsh-subagent","actualModel":"gpt-b","sourceState":"verified","exitCode":null,"failure":null,"reasons":[]},{"taskId":"T-PROV","attemptKey":"a1","actorRef":"a1","kind":"session","role":"auditor","seat":"other-seat","executor":"dsh-audit","actualModel":"claude-a","sourceState":"verified","exitCode":null,"failure":null,"reasons":[]}]}}
+
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-check01-fix/tests/check-provenance.test.ts:1645:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

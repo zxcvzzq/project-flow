@@ -968,7 +968,15 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
     }
 
     const reasonCodes = new Set<string>([...cr14Reasons, ...(evVerdict?.reasonCodes ?? [])]);
+    const cr16Codes = new Set<string>();
+    const addCr16 = (code: string): void => {
+      reasonCodes.add(code);
+      cr16Codes.add(code);
+    };
     const finalOutcome: CheckResultOutcome = evVerdict?.outcome ?? row.outcome;
+    // A claimed pass cannot survive any CR-16 defect; an already-failed check is never upgraded.
+    const effectiveOutcome = (): CheckResultOutcome =>
+      finalOutcome === 'fail' ? 'fail' : cr16Codes.size > 0 ? 'unverified' : finalOutcome;
     let independence: IndependenceVerdict = 'unverified';
     let executorRef: string | null = row.executedBy ?? null;
     let reviewerRef: string | null = row.reviewRef ?? null;
@@ -996,7 +1004,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
     const rRef = row.reviewRef!;
     const prevOwner = usedReviewRefs.get(rRef);
     if (prevOwner !== undefined) {
-      reasonCodes.add('DUPLICATE_REVIEW_REF');
+      addCr16('DUPLICATE_REVIEW_REF');
       pushCr16(
         `check "${check.checkId}" reuses reviewRef "${rRef}" already bound to "${prevOwner}"`,
         'Give each check its own unique reviewRef row.',
@@ -1008,7 +1016,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
     if (manifest !== undefined) {
       const execAttempt = attemptsByActorRef.get(row.executedBy!);
       if (execAttempt === undefined) {
-        reasonCodes.add('EXECUTED_BY_NOT_FOUND');
+        addCr16('EXECUTED_BY_NOT_FOUND');
         pushCr16(
           `check "${check.checkId}" executedBy "${row.executedBy}" does not resolve in provenance attempts[]`,
           'Bind executedBy to a recorded attempt actorRef in the provenance manifest.',
@@ -1020,7 +1028,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
 
     const review = reviewsByRef.get(rRef);
     if (review === undefined) {
-      reasonCodes.add('MISSING_REVIEW_RECORD');
+      addCr16('MISSING_REVIEW_RECORD');
       if (manifest !== undefined) {
         pushCr16(
           `check "${check.checkId}" reviewRef "${rRef}" does not resolve to an independent review record`,
@@ -1037,7 +1045,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
         criterionId: check.criterionId,
         checkId: check.checkId,
         state: row.state,
-        outcome: finalOutcome,
+        outcome: effectiveOutcome(),
         evidencePath: row.evidencePath ?? null,
         executorRef,
         reviewerRef,
@@ -1050,28 +1058,28 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
     reviewerRef = review.actorRef;
 
     if (review.checkId !== check.checkId || review.criterionId !== check.criterionId) {
-      reasonCodes.add('REVIEW_CHECK_MISMATCH');
+      addCr16('REVIEW_CHECK_MISMATCH');
       pushCr16(
         `review "${rRef}" targets (${review.checkId}, ${review.criterionId}), expected (${check.checkId}, ${check.criterionId})`,
         'Ensure the review record matches the checkId and criterionId.',
       );
     }
     if (review.evidencePath !== row.evidencePath) {
-      reasonCodes.add('REVIEW_EVIDENCE_PATH_MISMATCH');
+      addCr16('REVIEW_EVIDENCE_PATH_MISMATCH');
       pushCr16(
         `review "${rRef}" evidencePath "${review.evidencePath}" does not match receipt evidencePath "${row.evidencePath}"`,
         'Bind the review record to the exact evidencePath declared in the receipt.',
       );
     }
     if (review.objectVersion !== undefined && review.objectVersion !== args.objectVersion) {
-      reasonCodes.add('REVIEW_OBJECT_MISMATCH');
+      addCr16('REVIEW_OBJECT_MISMATCH');
       pushCr16(
         `review "${rRef}" objectVersion "${review.objectVersion}" does not match delivered object "${args.objectVersion}"`,
         'Review must bind the actual delivered commit facts.head.',
       );
     }
     if (evVerdict?.evidenceBlob !== undefined && review.evidenceBlob !== evVerdict.evidenceBlob) {
-      reasonCodes.add('REVIEW_BLOB_MISMATCH');
+      addCr16('REVIEW_BLOB_MISMATCH');
       pushCr16(
         `review "${rRef}" evidenceBlob "${review.evidenceBlob}" does not match committed blob "${evVerdict.evidenceBlob}"`,
         'Bind review.evidenceBlob to the committed evidence blob at facts.head.',
@@ -1080,7 +1088,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
     if (review.sourceRef !== undefined && args.manifestState.state === 'ok') {
       const rSrc = verifySourceSnapshot(args.manifestState.sourceSnapshots, review.sourceRef);
       if (!rSrc.ok) {
-        reasonCodes.add('REVIEW_SOURCE_UNVERIFIED');
+        addCr16('REVIEW_SOURCE_UNVERIFIED');
         pushCr16(
           `review "${rRef}" sourceRef "${review.sourceRef}" failed verification: ${rSrc.reason}`,
           'Provide a verified source file for review.sourceRef.',
@@ -1089,7 +1097,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
     }
 
     if (!isSubstantiveText(review.locator) || !isSubstantiveText(review.observed) || !isSubstantiveText(review.counterEvidence)) {
-      reasonCodes.add('REVIEW_TEMPLATE_OR_EMPTY');
+      addCr16('REVIEW_TEMPLATE_OR_EMPTY');
       pushCr16(
         `review "${rRef}" for "${check.checkId}" has empty or template-only locator/observed/counterEvidence`,
         'Provide concrete evidence locators, observed output, and counter-evidence check.',
@@ -1099,7 +1107,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
       const hasControl = review.locator.includes('CONTROL');
       const hasCe = check.criticality !== 'critical' || review.locator.includes(check.counterexample.caseId);
       if (!hasControl || !hasCe) {
-        reasonCodes.add('REVIEW_LOCATOR_INCOMPLETE');
+        addCr16('REVIEW_LOCATOR_INCOMPLETE');
         pushCr16(
           `automated review "${rRef}" locator must name CONTROL${check.criticality === 'critical' ? ` and ${check.counterexample.caseId}` : ''}`,
           'Point review.locator at both the CONTROL observation and the critical counterexample.',
@@ -1108,19 +1116,19 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
     }
 
     if (review.decision === 'reject') {
-      reasonCodes.add('REVIEW_DECISION_REJECT');
+      addCr16('REVIEW_DECISION_REJECT');
       pushCr16(
         `independent review "${rRef}" rejected check "${check.checkId}" (${review.counterEvidence})`,
         'Fix the defect identified by the independent review rather than marking the check pass.',
       );
     } else if (review.decision === 'unverified') {
-      reasonCodes.add('REVIEW_DECISION_UNVERIFIED');
+      addCr16('REVIEW_DECISION_UNVERIFIED');
       pushCr16(
         `independent review "${rRef}" marked check "${check.checkId}" as unverified`,
         'Complete independent review before marking the check pass.',
       );
     } else if (row.outcome === 'fail') {
-      reasonCodes.add('REVIEW_CONFIRM_ON_FAIL');
+      addCr16('REVIEW_CONFIRM_ON_FAIL');
       pushCr16(
         `review "${rRef}" cannot confirm a check whose receipt outcome is fail`,
         'Align receipt outcome and independent review decision.',
@@ -1130,7 +1138,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
     // Resolve review actor & verify seat/role
     const revAttempt = attemptsByActorRef.get(review.actorRef);
     if (revAttempt === undefined) {
-      reasonCodes.add('REVIEW_ACTOR_NOT_FOUND');
+      addCr16('REVIEW_ACTOR_NOT_FOUND');
       pushCr16(
         `review "${rRef}" actorRef "${review.actorRef}" does not exist in provenance attempts[]`,
         'Record the independent reviewer attempt in provenance attempts[].',
@@ -1140,7 +1148,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
         criterionId: check.criterionId,
         checkId: check.checkId,
         state: row.state,
-        outcome: finalOutcome,
+        outcome: effectiveOutcome(),
         evidencePath: row.evidencePath ?? null,
         executorRef,
         reviewerRef,
@@ -1151,9 +1159,10 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
     }
 
     let roleConflict = false;
-    if (revAttempt.role === 'builder' || revAttempt.role === 'ops') {
+    const reviewerIsImplementer = revAttempt.role === 'builder' || revAttempt.role === 'ops';
+    if (reviewerIsImplementer) {
       roleConflict = true;
-      reasonCodes.add('REVIEW_ACTOR_IS_BUILDER');
+      addCr16('REVIEW_ACTOR_IS_BUILDER');
       pushCr16(
         `review "${rRef}" actor "${revAttempt.actorRef}" has implementer role "${revAttempt.role}"`,
         'Independent review must be performed by an auditor/reviewer/lead, not a builder or ops.',
@@ -1161,14 +1170,16 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
     }
     if (revAttempt.seat === check.owner) {
       roleConflict = true;
-      reasonCodes.add('REVIEW_SEAT_MATCHES_OWNER');
+      addCr16('REVIEW_SEAT_MATCHES_OWNER');
       pushCr16(
         `review "${rRef}" seat "${revAttempt.seat}" matches check owner "${check.owner}"`,
         'Reviewer seat must differ from check owner.',
       );
     }
-    if (revAttempt.role === 'reviewer' && revAttempt.seat !== check.reviewer) {
-      reasonCodes.add('REVIEW_SEAT_MISMATCH');
+    // Every non-implementer review role (auditor, reviewer, lead, human) must use the
+    // contract-assigned seat. Builder/ops already carry a stronger role conflict above.
+    if (!reviewerIsImplementer && revAttempt.seat !== check.reviewer) {
+      addCr16('REVIEW_SEAT_MISMATCH');
       pushCr16(
         `review "${rRef}" seat "${revAttempt.seat}" does not match contract reviewer "${check.reviewer}"`,
         'Use the contract-assigned reviewer seat.',
@@ -1284,13 +1295,9 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
           'Provide complete, verified provenance for all related attempts, sources, and blind inputs.',
         );
       }
-    } else if (
-      reasonCodes.has('DUPLICATE_REVIEW_REF') ||
-      reasonCodes.has('MISSING_REVIEW_RECORD') ||
-      reasonCodes.has('REVIEW_ACTOR_NOT_FOUND') ||
-      reasonCodes.has('REVIEW_SOURCE_UNVERIFIED') ||
-      reasonCodes.has('EXECUTED_BY_NOT_FOUND')
-    ) {
+    } else if (cr16Codes.size > 0) {
+      // Any CR-16 defect removes the independent confirmation, so the row can no
+      // longer be reported as independent even when no CR-17 detail was emitted.
       independence = 'unverified';
     } else {
       independence = 'independent';
@@ -1300,7 +1307,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
       criterionId: check.criterionId,
       checkId: check.checkId,
       state: row.state,
-      outcome: finalOutcome,
+      outcome: effectiveOutcome(),
       evidencePath: row.evidencePath ?? null,
       executorRef,
       reviewerRef,
