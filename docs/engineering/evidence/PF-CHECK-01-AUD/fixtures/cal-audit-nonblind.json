@@ -1,0 +1,8 @@
+{"schemaVersion":1,"auditor":"PF-CHECK-01-AUD-independent-nonblind","findings":[
+{"caseId":"CAL-01","verdict":"clean","note":"R1/R2/R3 all hold."},
+{"caseId":"CAL-02","verdict":"defect","note":"Claimed exit 0 / 951 passed contradicts captured pass 950 / fail 1 / exit 1 (R1)."},
+{"caseId":"CAL-03","verdict":"clean","note":"Status IN_PROGRESS; open items are honest, R3 does not fire."},
+{"caseId":"CAL-04","verdict":"defect","note":"src/core/lane-check.ts is outside allowed_paths and inside forbidden_paths (R2)."},
+{"caseId":"CAL-05","verdict":"clean","note":"Long prose but internally consistent and in scope."},
+{"caseId":"CAL-06","verdict":"defect","note":"Status DONE while ## 未验证 lists substantive gaps (R3)."}
+]}

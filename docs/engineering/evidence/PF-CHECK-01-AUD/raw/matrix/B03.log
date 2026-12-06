@@ -1,0 +1,10 @@
+✔ B03: dangling criterionId C9 and unknown probeId in sealed fixture each exit 2 naming the dangling ID (2.013792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.492666
+EXIT=0

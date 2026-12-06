@@ -1,0 +1,10 @@
+✔ G03: same actualModel with two distinct non-nested sessions, verified blindInputRef and shared service principal -> exit 0 (independent) (654.825292ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 749.060125
+EXIT=0

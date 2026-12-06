@@ -1,0 +1,7 @@
+case tool exit_S exit_D stdout stderr prompt
+legacy brief 0 0 SAME SAME -
+legacy dispatch 0 0 SAME SAME SAME
+legacy check-return 0 0 SAME SAME -
+sealed brief 0 0 SAME SAME -
+sealed dispatch 2 2 SAME SAME DIFF
+sealed check-return 0 0 SAME SAME -

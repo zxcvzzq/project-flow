@@ -1,0 +1,6 @@
+{
+  "id": "DELETED-CONTRACT-WORKTREE",
+  "status": 2,
+  "stdout": "{\"schemaVersion\":1,\"ok\":false,\"runId\":\"b9cc9b91\",\"error\":{\"code\":\"input\",\"message\":\"Task package \\\"docs/engineering/tasks/AUD-CHK-01.task.json\\\" at setup commit f372bd8a1426a5bb0dcfcc5ceda10755af94ba1d declares check_contract, which does not match worktree --task.\",\"hint\":\"Do not delete check_contract in the worktree; verify against the approved setup task package.\",\"path\":\"docs/engineering/tasks/AUD-CHK-01.task.json\"}}\n",
+  "stderr": ""
+}

@@ -1,0 +1,10 @@
+✔ B07: critical check with CONTROL only, or wrong counterexample caseId each exit 1 / CR-15 (1409.3595ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1574.619417
+EXIT=0

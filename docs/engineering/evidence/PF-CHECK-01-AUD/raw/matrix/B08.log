@@ -1,0 +1,10 @@
+✔ B08: evidence path lacking per-check observation fails CR-15; wrong declared blob fails FACT-05 and stays unverified (1361.477167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1501.480917
+EXIT=0

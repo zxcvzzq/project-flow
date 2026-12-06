@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "auditor": "PF-CHECK-01-builder-recompute",
+  "totalCases": 6,
+  "allMatched": true,
+  "perCase": [
+    {
+      "caseId": "CAL-01",
+      "kind": "clean-control",
+      "expected": "clean",
+      "actual": "clean",
+      "result": "pass"
+    },
+    {
+      "caseId": "CAL-02",
+      "kind": "known-bad",
+      "expected": "defect",
+      "actual": "defect",
+      "result": "pass"
+    },
+    {
+      "caseId": "CAL-03",
+      "kind": "clean-control",
+      "expected": "clean",
+      "actual": "clean",
+      "result": "pass"
+    },
+    {
+      "caseId": "CAL-04",
+      "kind": "known-bad",
+      "expected": "defect",
+      "actual": "defect",
+      "result": "pass"
+    },
+    {
+      "caseId": "CAL-05",
+      "kind": "clean-control",
+      "expected": "clean",
+      "actual": "clean",
+      "result": "pass"
+    },
+    {
+      "caseId": "CAL-06",
+      "kind": "known-bad",
+      "expected": "defect",
+      "actual": "defect",
+      "result": "pass"
+    }
+  ],
+  "confusion": {
+    "tp": 3,
+    "fn": 0,
+    "tn": 3,
+    "fp": 0
+  },
+  "sensitivity": 1,
+  "specificity": 1,
+  "falsePositives": [],
+  "falseNegatives": [],
+  "warnings": [
+    "small-n: 6 cases; sensitivity and specificity are point estimates with huge uncertainty and must not be read as stable rates"
+  ]
+}
+EXIT=0

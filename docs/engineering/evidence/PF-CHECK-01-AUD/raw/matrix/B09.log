@@ -1,0 +1,10 @@
+✔ B09: manual check with missing independent review or only builder self-attestation fails CR-16 (unverified) (1281.974125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1377.670917
+EXIT=0

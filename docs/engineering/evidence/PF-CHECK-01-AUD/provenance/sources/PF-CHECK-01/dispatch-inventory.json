@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "note": "Audit-side independent dispatch inventory. The six PF-CHECK-01 rows are the complete implementation-attempt scope; PF-CHECK-01-AUD is this audit. Other ledger task IDs are earlier batches and are not related attempts.",
+  "relatedTaskIds": [
+    "PF-CHECK-01",
+    "PF-CHECK-01-AUD"
+  ],
+  "source": "readAgentRunRecords(repo, true); external runner-ledger/projects/project-flow-618be4ea66ffff2f",
+  "capturedAt": "2026-12-06T08:40:00Z",
+  "implementationAttempts": [
+    {
+      "taskId": "PF-CHECK-01",
+      "runId": "5c7bc251-4069-4e16-964b-6076163b1b53",
+      "attempt": 1,
+      "executor": "dsh",
+      "modelName": "deepseek-v4-flash",
+      "exitCode": 1,
+      "failure": "other",
+      "delivered": false,
+      "ok": false
+    },
+    {
+      "taskId": "PF-CHECK-01",
+      "runId": "870775ba-a5b4-4aba-a3a3-276ea47485d2",
+      "attempt": 1,
+      "executor": "agy-build",
+      "modelName": "gemini-4-hydrogen-high",
+      "exitCode": 1,
+      "failure": "auth",
+      "delivered": false,
+      "ok": false
+    },
+    {
+      "taskId": "PF-CHECK-01",
+      "runId": "3eae662d-eeb6-494f-8012-7ee2358f1f09",
+      "attempt": 1,
+      "executor": "codebuddy",
+      "modelName": "hy4std",
+      "exitCode": 0,
+      "failure": "other",
+      "delivered": false,
+      "ok": false
+    },
+    {
+      "taskId": "PF-CHECK-01",
+      "runId": "097908cc-3e45-4f61-a4b0-798b3943d973",
+      "attempt": 1,
+      "executor": "agy-build",
+      "modelName": "gemini-4-hydrogen-high",
+      "exitCode": 3,
+      "failure": "quota",
+      "delivered": false,
+      "ok": false
+    },
+    {
+      "taskId": "PF-CHECK-01",
+      "runId": "097908cc-3e45-4f61-a4b0-798b3943d973",
+      "attempt": 2,
+      "executor": "codebuddy",
+      "modelName": "hy4std",
+      "exitCode": 0,
+      "failure": "other",
+      "delivered": false,
+      "ok": false
+    },
+    {
+      "taskId": "PF-CHECK-01",
+      "runId": "57c0d058-d050-4a59-b597-cacd53b6dfbd",
+      "attempt": 1,
+      "executor": "dsh",
+      "modelName": "deepseek-v4-flash",
+      "exitCode": 0,
+      "failure": "none",
+      "delivered": true,
+      "ok": true
+    }
+  ]
+}
