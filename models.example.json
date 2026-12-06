@@ -487,6 +487,12 @@
       "model": "deepseek-v4-flash",
       "tier": "high",
       "note": "Independent audit model using DSH workspace-write for test temp dirs; role-level read-only and allowed_paths/check-return keep product code unchanged."
+    },
+    "codebuddy-glm53": {
+      "executor": "codebuddy",
+      "model": "glm-5.3",
+      "tier": "standard",
+      "note": "CodeBuddy GLM 5.3 实施位（2026-12-06 负责人指定）；30 分钟执行器上限。"
     }
   },
   "profiles": {
@@ -503,12 +509,13 @@
       "adaptive": true,
       "strategy": "weighted",
       "prefer": [
+        "codebuddy-glm53",
         "agy-hydrogen-high",
         "codex-sol",
         "dsh-deepseek",
         "agy-hydrogen-medium"
       ],
-      "note": "2026-12-06 起 CodeBuddy 仅用于 builder-short（requireCommit=false 且 checkReturn=false 的短任务）；本池不排 CodeBuddy。"
+      "note": "2026-12-06 负责人指定 CodeBuddy GLM 5.3 实施位并保留 CodeBuddy；执行器上限 30 分钟，超时后改用 dsh。"
     },
     "auditor": {
       "prefer": [
@@ -578,12 +585,13 @@
     },
     "builder-strong": {
       "prefer": [
+        "codebuddy-glm53",
         "codex-sol",
         "agy-hydrogen-high",
         "agy-hydrogen-medium",
         "dsh-deepseek"
       ],
-      "note": "L2+ 显式实施池：Codex Sol 首选，Antigravity Hydrogen、DSH 为候补；2026-12-06 起不含 CodeBuddy。"
+      "note": "L2+ 显式实施池：CodeBuddy GLM 5.3 首选，Codex Sol、Antigravity Hydrogen、DSH 候补；30 分钟上限。"
     },
     "auditor-copilot": {
       "prefer": [
@@ -604,9 +612,10 @@
     "builder-short": {
       "prefer": [
         "codebuddy-hy4",
+        "codebuddy-glm53",
         "dsh-deepseek"
       ],
-      "note": "仅用于不需要 commit/回执的短任务（requireCommit=false 且 checkReturn=false）；CodeBuddy 执行器上限 30 分钟，不得用于交付批次。"
+      "note": "仅用于不需要 commit/回执的短任务（requireCommit=false 且 checkReturn=false）；CodeBuddy 执行器上限 30 分钟。"
     }
   },
   "roles": {
