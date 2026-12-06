@@ -1,0 +1,217 @@
+{
+  "id": "PF-RUN-TIMEOUT-01-AUD",
+  "title": "独立审计执行器超时记账修复（PF-RUN-TIMEOUT-01）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-RUN-TIMEOUT-01"
+  ],
+  "role": "auditor",
+  "owner": "independent-auditor",
+  "reviewer": "lead",
+  "read_only": true,
+  "risk": "L2",
+  "review_level": "L2",
+  "drafter": {
+    "slot": "substitute",
+    "model": "qwen3.8-flash (Claude Code CLI, cc-qwen38-flash)",
+    "reason": "常规起草人 Astra 的 Codex 额度到 2026-12-10 才恢复；负责人在 2026-12-06 要求继续推进，lead 据此使用 qwen3.8-flash 替代起草本任务包与任务书。负责人尚未对替代起草作出明确批准。",
+    "waiver": "PF-AUTHOR-01 替代起草豁免待负责人追认；lead 审签并记录替代起草事实。若负责人拒绝追认，本包作废并按 Astra 起草重做。起草人 qwen3.8-flash 不是本链实现者，也不得复核自身实现。",
+    "signedBy": "lead (owner ratification pending)"
+  },
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-run-aud",
+    "head": "157a7a314c6f19f3e4bb601384b4de28de7ece52"
+  },
+  "objective": "在固定对象（base 6869379d04f42eaf6e0e23880ff7d899dfc8a71d、实现 51b9270b882d2b2e94ae111be7845c639e551217、交付基线 157a7a314c6f19f3e4bb601384b4de28de7ece52）上独立复核 run 执行器超时修复：超时判定是否先于退出码分流且与 exitCode/signal 无关、超时尝试是否完全跳过交付评估且仅经公共路径记账一次、全量质量门是否由审计员本人复跑、builder 回执与证据链是否一致。向 lead 交付 ACCEPTED / CHANGES_REQUESTED / BLOCKED 结论及原始输出；GEN-PF-RUN-TIMEOUT-01 晋升与墙钟文案等人工决策归 lead/启动包 owner。",
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 30,
+    "confidence": "medium",
+    "basis": "源码与证据核对约 20 分钟；仓外双检出（base+delivery）与旧逻辑重放或 spawnSync 探针约 25 分钟；全量质量门（typecheck、run 测试、npm run check、docs:check、diff --check）约 15 分钟。临时检出环境异常是主要不确定项。",
+    "primary": "dsh-audit",
+    "fallback": [
+      "grok-47-audit-exec"
+    ]
+  },
+  "required_reading": [
+    {
+      "path": "skills/project-flow-auditor/SKILL.md",
+      "section": "只读执行、独立性、审计意见与交件"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-RUN-TIMEOUT-01.task.json",
+      "section": "builder 五项判据、delivery 合同与例外派单说明"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-TIMEOUT-01.md",
+      "section": "builder 任务书全文"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUN-TIMEOUT-01.md",
+      "section": "回执：status DONE_WITH_UNVERIFIED、verified_against=51b9270、未验证与需要人工复核"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-TIMEOUT-01/",
+      "section": "6 个证据文件逐项只读比对（typecheck/red-before-fix/green-after-fix/run-test-full/npm-run-check/docs-check）"
+    },
+    {
+      "path": "docs/engineering/experience/GEN-PF-RUN-TIMEOUT-01.md",
+      "section": "六字段与推荐做法，本包 C1/C2 的核对对象"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "约 :716-729 超时三条件与 timeout 分支、约 :874 非零封存 !timedOut 守卫、公共写账路径"
+    },
+    {
+      "path": "tests/run.test.ts",
+      "section": "约 :1752 起的 PF-RUN-TIMEOUT-01 回归用例（500ms 真实子进程 SIGTERM→exit 0）"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "run 执行、超时与失败分类相关小节"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+      "section": "§2.3 执行器路由限制、超时不自动回退与重派决策"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-TIMEOUT-01-AUD.md",
+      "section": "全文。按固定对象执行，不得以口头结论替代原始输出"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/PF-RUN-TIMEOUT-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-TIMEOUT-01-AUD.md",
+    "docs/engineering/evidence/PF-RUN-TIMEOUT-01-AUD/**",
+    "docs/engineering/tasks/交付-PF-RUN-TIMEOUT-01-AUD.md",
+    "docs/engineering/experience/**"
+  ],
+  "forbidden_paths": [
+    "src/**",
+    "tests/**",
+    "docs/DESIGN.md",
+    "docs/engineering/tasks/交付-PF-RUN-TIMEOUT-01.md",
+    "docs/engineering/evidence/PF-RUN-TIMEOUT-01/**",
+    "docs/engineering/tasks/PF-RUN-TIMEOUT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-TIMEOUT-01.md",
+    "docs/engineering/plans/**",
+    "gate.json",
+    "package.json",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/experience/GEN-PF-RUN-TIMEOUT-01.md",
+    "docs/engineering/experience/GEN-PF-GATE-01B-FIX.md",
+    "package-lock.json",
+    ".flow.json",
+    "docs/kit/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "独立源码审阅（只读，对象固定为 157a7a3）：确认超时三条件 spawnError.code==='ETIMEDOUT'、durationMs>=rendered.timeoutMs、SIGTERM 近上限容差均在退出码分流之前计算，且前两项不读 exitCode 与 result.signal；timeout 分支优先于 classifyFailure，failure='other'，signal 含配置毫秒数；非零退出交付封存分支带 !timedOut 守卫。逐项给出实际 file:line（预期 run.ts:716/722/874，以检出为准），不得照抄任务书行号。",
+      "evidence": "docs/engineering/evidence/PF-RUN-TIMEOUT-01-AUD/code-review.md"
+    },
+    {
+      "id": "C2",
+      "statement": "独立执行回归：在 delivery 检出上运行 tests/run.test.ts，确认 PF-RUN-TIMEOUT-01 用例通过；再在仓库之外的临时副本（base 6869379 的 run.ts + delivery 的 tests/run.test.ts）重放旧逻辑，确认该用例确实红（exit 1、missing_receipt 形态）。若重放无法安全完成，改用独立 spawnSync 探针证明 status=0/signal=null/error.code=ETIMEDOUT 同构场景，并在回执说明未重放旧实现的原因。断言：failure='other'、signal 含 500ms、deliveryFailure 为 undefined、delivered=false、报告无 missing receipt。",
+      "evidence": "docs/engineering/evidence/PF-RUN-TIMEOUT-01-AUD/regression.md"
+    },
+    {
+      "id": "C3",
+      "statement": "交付分支隔离与记账审阅：超时路径不进入回执校验、提交核验、check-return、交付判定与封存；磁盘即使已有产物仍 ok=false、delivered=false、deliveryFailure 未设置、无 missing_receipt 提示；该尝试经既有公共报告与台账路径恰记一行，保留实际 exitCode 与 durationMs，不触发自动回退；配额回退、认证停止、正常成功、普通非零封存行为保持兼容，FailureKind/台账/合同结构无变化。",
+      "evidence": "docs/engineering/evidence/PF-RUN-TIMEOUT-01-AUD/delivery-isolation.md"
+    },
+    {
+      "id": "C4",
+      "statement": "全量质量门由审计员本人执行（builder 证据只作比对，不算独立证据）：npm run typecheck、node --test tests/run.test.ts、npm run check（记录实际分母，预期与回执口径一致）、npm run docs:check、git diff --check 6869379..157a7a3。逐命令记录命令、退出码、关键输出（测试计数、首败）；主工作区运行前后 git status 必须均为 clean，否则改在隔离副本执行并说明。",
+      "evidence": "docs/engineering/evidence/PF-RUN-TIMEOUT-01-AUD/quality.md"
+    },
+    {
+      "id": "C5",
+      "statement": "范围/回执/证据链核对：6869379..157a7a3 实际变更路径全部在 builder allowed_paths 内且不命中其 forbidden_paths；回执 verified_against 指向实现提交 51b9270；6 个 builder 证据文件与回执声明逐项一致；回执自报未验证（真实供应商 30 分钟超时、Windows 信号、durationMs>=timeoutMs 墙钟边界）如实转录并给出审计员评估的实际残留风险；本包最终 check-return 在审计提交上 exit 0、errors=0（允许既有 CR-12/自决记录类警告，不允许新增 errors）。",
+      "evidence": "docs/engineering/evidence/PF-RUN-TIMEOUT-01-AUD/scope-chain.md"
+    },
+    {
+      "id": "C6",
+      "statement": "独立性与只读核验：审计员未改动任何产品代码、测试、任务包、任务书、计划、builder 回执/证据/GEN 及台账；审计提交只含本包 allowed_paths 下文件；builder 自测仅引用为比对对象；若实际执行席为 grok-47-audit-exec（与起草席 qwen3.8-flash 不同模型），回执仍须写明起草席、执行席与实现席的模型关系及 workspace 沙箱非 OS 级只读的事实，交由 lead 判断独立性。",
+      "evidence": "docs/engineering/evidence/PF-RUN-TIMEOUT-01-AUD/independence.md"
+    }
+  ],
+  "non_goals": [
+    "不重新实现、重构或润色修复代码，不修改超时策略、候选配置或会话恢复机制。",
+    "不调用真实供应商复现 30 分钟超时，不覆盖 Windows 信号语义。",
+    "不晋升 GEN-PF-RUN-TIMEOUT-01（晋升由启动包 owner 决定），不运行 gate/flow push，不推送任何远端。"
+  ],
+  "red_lines": [
+    "审计员只读产品仓：写入仅限 allowed_paths（本包/本任务书、审计证据目录、审计回执、新增经验文件）。任何 src/tests/docs/DESIGN.md/builder 回执与证据/任务包/计划/台账禁止触碰。",
+    "不得运行 flow gate、auto run、flow push 或正式签发；不得接触真实远端、供应商账号或 KIE 环境（node_modules 仅可只读 symlink 使用）。",
+    "C2 临时副本与夹具一律建在仓库之外的 mktemp 目录，用后 git worktree remove/prune 并确认主工作区 clean；不得把 builder 自测、外层 exit 0 或本模型记忆当作独立证据。",
+    "判据不满足时如实写 CHANGES_REQUESTED 并停止，不得越权修复；起草人（qwen3.8-flash）与实现者（GLM 5.3）不得复核自身产出，席位重叠事实必须写入回执。"
+  ],
+  "experience": {
+    "note": "起草时执行 lesson suggest --include-kit --role=auditor --path=src/commands/run.ts：--tag=超时 --limit=3 与 --tag=超时 --limit=5 均 entries 为空（operator 库 7 条可读、通用库 17 条可读、项目库无匹配）；--tag=证据 --limit=3 命中 OP-006（doc_impact 循环，与本审计无直接关系，列入 rejected）。另从本修复链注入两项直接相关候选：builder 提交的通用经验候选 GEN-PF-RUN-TIMEOUT-01（即 C1/C2 核对对象）与 GEN-PF-GATE-01B-FIX（检出外放夹具原则，直接用于 C2 临时副本）。",
+    "candidates": [
+      {
+        "id": "GEN-PF-RUN-TIMEOUT-01",
+        "hit": "本修复链 builder 通用经验候选",
+        "rule": "超时判定先于退出码分流：ETIMEDOUT 或耗时达上限即判超时，均不依赖 exitCode/signal；超时优先于输出文本分类。",
+        "why": "C1/C2 的独立核对声明与该六字段直接对应，也是 GEN 晋升评审的事实基础。",
+        "evidence": "docs/engineering/experience/GEN-PF-RUN-TIMEOUT-01.md"
+      },
+      {
+        "id": "GEN-PF-GATE-01B-FIX",
+        "hit": "原审计链 FIX 回归夹具位置",
+        "rule": "跨版本比较的夹具及 TMPDIR 放在两个检出之外。",
+        "why": "C2 需在 base/delivery 两个检出之外做旧逻辑重放，避免父 Git 仓或路径遮蔽污染比较。",
+        "evidence": "docs/engineering/experience/GEN-PF-GATE-01B-FIX.md"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-006",
+        "reason": "针对 doc_impact 产品实现循环；本包只按既有合同核对 builder 回执声明。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "仅归档本审计专属证据、回执与本包/任务书及实际新增的经验文件；docs/DESIGN.md 等产品文档按固定 Git 对象只读核对，本任务不更新任何产品文档。"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "Review conclusion",
+      "一句话结果",
+      "逐条判据结论",
+      "变更文件",
+      "验证证据",
+      "Findings",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  },
+  "self_check": [
+    "node --test --test-name-pattern=PF-RUN-TIMEOUT-01 tests/run.test.ts",
+    "node --test tests/run.test.ts",
+    "npm run typecheck",
+    "npm run check",
+    "npm run docs:check",
+    "git diff --check 6869379d04f42eaf6e0e23880ff7d899dfc8a71d 157a7a314c6f19f3e4bb601384b4de28de7ece52",
+    "git status --short --untracked-files=all",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-RUN-TIMEOUT-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-RUN-TIMEOUT-01-AUD.md --base=157a7a314c6f19f3e4bb601384b4de28de7ece52"
+  ]
+}
