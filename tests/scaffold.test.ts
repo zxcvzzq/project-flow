@@ -1,9 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { scaffold } from '../src/commands/scaffold.ts';
+import { renderIndex, scanEntries } from '../src/commands/index.ts';
+import { buildAutoStatus } from '../src/commands/auto.ts';
+
+const TASKS_INDEX_REL = 'docs/engineering/tasks/README.md';
+const REPO_TASKS_INDEX = fileURLToPath(new URL('../docs/engineering/tasks/README.md', import.meta.url));
 
 const MANAGED_ENTRIES = [
   'docs/engineering/evidence/gate-latest.json',
@@ -184,4 +190,170 @@ test('S4 generated docs/engineering/README.md carries the three before-dispatch 
   assert.match(readme, /gate-latest\.json/);
   assert.match(readme, /\.gitignore/);
   assert.match(readme, /Do not delete gate artifacts/);
+});
+
+// --- PF-LINK-01: task index generation -------------------------------------
+
+test('scaffold creates the task index (created) and it is byte-identical to the in-repo sample', () => {
+  const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
+  const kit = fakeKit();
+  const target = join(base, 'demo');
+
+  const result = scaffold({ target, kitDir: kit });
+
+  assert.ok(result.created.includes(TASKS_INDEX_REL), 'the index must be reported in created');
+  assert.equal(readFileSync(join(target, TASKS_INDEX_REL), 'utf8'), readFileSync(REPO_TASKS_INDEX, 'utf8'));
+});
+
+test('task index has an empty formal table: only the seven-column header and the separator row', () => {
+  const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
+  const kit = fakeKit();
+  const target = join(base, 'demo');
+
+  scaffold({ target, kitDir: kit });
+
+  const index = readFileSync(join(target, TASKS_INDEX_REL), 'utf8');
+  const tableLines = index.split('\n').filter((line) => line.startsWith('|'));
+  assert.deepEqual(tableLines, [
+    '| 任务 ID | 任务书 | 交付回执 | 产物/裁决 | 状态 | 尝试/版本 | 备注 |',
+    '|---|---|---|---|---|---|---|',
+  ]);
+});
+
+test('task index: default re-run preserves hand-edited bytes (skipped); --force restores the template', () => {
+  const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
+  const kit = fakeKit();
+  const target = join(base, 'demo');
+
+  scaffold({ target, kitDir: kit });
+  const indexPath = join(target, TASKS_INDEX_REL);
+  const template = readFileSync(indexPath, 'utf8');
+  const edited = `${template}\n<!-- hand-written note -->\n`;
+  writeFileSync(indexPath, edited, 'utf8');
+
+  const rerun = scaffold({ target, kitDir: kit });
+  assert.ok(rerun.skipped.includes(TASKS_INDEX_REL));
+  assert.equal(rerun.created.includes(TASKS_INDEX_REL), false);
+  assert.equal(readFileSync(indexPath, 'utf8'), edited);
+
+  const forced = scaffold({ target, kitDir: kit, force: true });
+  assert.ok(forced.created.includes(TASKS_INDEX_REL));
+  assert.equal(readFileSync(indexPath, 'utf8'), template);
+});
+
+test('scaffold creates only the index: no task-book/receipt placeholders and no evidence records', () => {
+  const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
+  const kit = fakeKit();
+  const target = join(base, 'demo');
+
+  scaffold({ target, kitDir: kit });
+
+  const tasksDir = join(target, 'docs/engineering/tasks');
+  const evidenceDir = join(target, 'docs/engineering/evidence');
+  assert.deepEqual(readdirSync(tasksDir), ['README.md']);
+  assert.deepEqual(readdirSync(evidenceDir), []);
+  assert.equal(
+    readdirSync(tasksDir).some((name) => name.startsWith('任务书-') || name.startsWith('交付-')),
+    false,
+  );
+});
+
+test('scaffold adds no delivery/evidence count: auto receipt stays blocked, evidenceCount and index bytes unchanged', () => {
+  const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
+  const kit = fakeKit();
+  const target = join(base, 'demo');
+  mkdirSync(target, { recursive: true });
+  writeFileSync(
+    join(target, '.flow.json'),
+    `${JSON.stringify({ project: 'link-count', kit: { path: kit, version: 'v4.4' } }, null, 2)}\n`,
+    'utf8',
+  );
+  const tasksDir = join(target, 'docs/engineering/tasks');
+  mkdirSync(tasksDir, { recursive: true });
+  writeFileSync(
+    join(tasksDir, 'LINK-DEMO.task.json'),
+    `${JSON.stringify(
+      {
+        id: 'LINK-DEMO',
+        title: 'link count demo',
+        role: 'builder',
+        objective: 'verify scaffold adds no counts',
+        read_only: false,
+        allowed_paths: ['src/'],
+        forbidden_paths: [],
+        criteria: [{ id: 'C1', statement: 'scaffold adds no delivery or evidence count' }],
+        reviewer: 'lead',
+        review_level: 'L1',
+      },
+      null,
+      2,
+    )}\n`,
+    'utf8',
+  );
+  const evidenceDir = join(target, 'docs/engineering/evidence');
+  mkdirSync(evidenceDir, { recursive: true });
+  const evidenceIndex = `${JSON.stringify([{ topic: 'existing-a' }, { topic: 'existing-b' }], null, 2)}\n`;
+  writeFileSync(join(evidenceDir, 'index.json'), evidenceIndex, 'utf8');
+
+  const before = buildAutoStatus({ cwd: target, dir: target, yes: false });
+  assert.equal(before.steps.find((step) => step.id === 'receipt')?.status, 'blocked');
+  assert.equal(before.evidenceCount, 2);
+  const deliveryCountBefore = readdirSync(tasksDir).filter((name) => name.startsWith('交付-')).length;
+
+  scaffold({ target, kitDir: kit });
+
+  const after = buildAutoStatus({ cwd: target, dir: target, yes: false });
+  assert.equal(after.steps.find((step) => step.id === 'receipt')?.status, 'blocked');
+  assert.equal(after.evidenceCount, before.evidenceCount);
+  assert.equal(readFileSync(join(evidenceDir, 'index.json'), 'utf8'), evidenceIndex);
+  assert.equal(readdirSync(evidenceDir).length, 1);
+  assert.equal(
+    readdirSync(tasksDir).filter((name) => name.startsWith('交付-')).length,
+    deliveryCountBefore,
+  );
+});
+
+test('generic flow index output is byte-for-byte unchanged when the manual task README is added', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'flow-generic-index-'));
+  writeFileSync(join(dir, 'note.md'), '# Note title\n\nBody\n', 'utf8');
+  const expected = '| File | Title |\n|---|---|\n| [note.md](<note.md>) | Note title |\n';
+
+  const before = renderIndex(scanEntries(dir));
+  assert.equal(before, expected);
+
+  // The manual task index is a README, excluded by the generic scanner; adding it must not change the output.
+  writeFileSync(join(dir, 'README.md'), '# Task index (manual)\n', 'utf8');
+  const after = renderIndex(scanEntries(dir));
+  assert.equal(after, before);
+  assert.equal(after, expected);
+});
+
+test('task index documents link landings, four link states, the lifecycle and out-of-table fictional examples', () => {
+  const base = mkdtempSync(join(tmpdir(), 'flow-proj-'));
+  const kit = fakeKit();
+  const target = join(base, 'demo');
+
+  scaffold({ target, kitDir: kit });
+
+  const index = readFileSync(join(target, TASKS_INDEX_REL), 'utf8');
+  for (const marker of [
+    '任务书-<ID>.md',
+    '交付-<ID>.md',
+    'flow index',
+    'index --write',
+    'present',
+    'missing',
+    'failed',
+    'cancelled',
+    'pending',
+    'delivered-pending-review',
+    'accepted',
+    'EXAMPLE-PROJECT / EXAMPLE-A / 尝试 1 / 无交付版本',
+    'EXAMPLE-PROJECT / EXAMPLE-A / 尝试 2 / 示例版本 v2',
+    'EXAMPLE-PROJECT / EXAMPLE-B / 尝试 1 / 无交付版本',
+  ]) {
+    assert.ok(index.includes(marker), `task index must document ${marker}`);
+  }
+  // The fictional examples live outside the formal table (indented code block, not a `|` row).
+  assert.equal(index.split('\n').filter((line) => line.startsWith('|')).length, 2);
 });

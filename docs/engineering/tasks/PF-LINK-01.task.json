@@ -1,0 +1,186 @@
+{
+  "id": "PF-LINK-01",
+  "title": "任务索引与交付链接约定",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder-dsh-deepseek",
+  "reviewer": "lead",
+  "risk": "L1",
+  "review_level": "L1",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-link01",
+    "head": "44a6c8e2998b46064c7a2d19809738628029b862"
+  },
+  "objective": "让新项目从初始化开始就有可人工维护的任务索引，读者能按尝试找到任务书、真实回执及产物或裁决。施工以同一 setup 的签发任务书为准。 恢复说明：codebuddy-hy4 首次执行（Run ID 690eaa58-20eb-47fc-ad05-9c7ab9a52e6b）在约 28 分钟后以“Receipt is missing or empty.”结束，未提交、未写回执，但工作树已有 src/commands/scaffold.ts、tests/scaffold.test.ts 和 docs/engineering/tasks/README.md 三处改动，且 tests/scaffold.test.ts 的 16 项 node:test 用例全部通过。后续执行者不得 reset 或重写这三处改动，应在其上核对判据、补齐缺失测试与文档、运行完整回归、提交并写回执。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/review/PF-OWNER-DECISIONS-2026-12-06.md",
+      "section": "§1、§3、§5–6"
+    },
+    {
+      "path": "docs/design/PF-现状与架构-2026-12-06.md",
+      "section": "§5.3–5.4、§6.7"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+      "section": "§8.1–8.2、§9"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CHECK-01.task.json",
+      "section": "字段与交付基线示例"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-CHECK-01.md",
+      "section": "审签与交付分支收口"
+    },
+    {
+      "path": "src/commands/scaffold.ts",
+      "section": "DIRS、README 模板、scaffold 内的 write"
+    },
+    {
+      "path": "src/commands/index.ts",
+      "section": "scanEntries、renderIndex、syncIndex"
+    },
+    {
+      "path": "src/commands/auto.ts",
+      "section": "taskbookPath、receiptPath、receiptExists、readEvidenceCount"
+    },
+    {
+      "path": "tests/scaffold.test.ts"
+    },
+    {
+      "path": "tests/index.test.ts"
+    },
+    {
+      "path": "tests/auto.test.ts"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-LINK-01.md"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/README.md",
+    "src/commands/scaffold.ts",
+    "tests/scaffold.test.ts",
+    "docs/engineering/tasks/交付-PF-LINK-01.md",
+    "docs/engineering/experience/GEN-PF-LINK-01.md"
+  ],
+  "forbidden_paths": [
+    "src/commands/auto.ts",
+    "src/commands/index.ts",
+    "tests/index.test.ts",
+    "tests/auto.test.ts",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "src/cli.ts",
+    "models.json",
+    ".flow.json",
+    "docs/engineering/plans/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/**",
+    "docs/engineering/review/**",
+    "docs/kit/**",
+    "docs/engineering/tasks/PF-LINK-01.task.json",
+    "docs/engineering/tasks/任务书-PF-LINK-01.md",
+    "/Applications/My_everything/dsh/KIE/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "新增 tasks/README.md，正式表只有任务 ID、任务书、交付回执、产物/裁决、状态、尝试/版本、备注七列表头及分隔行。定义 present/missing/failed/cancelled 和独立的生命周期 pending/delivered-pending-review/accepted/cancelled。缺回执为未交付，独立验收通过才可标 accepted。"
+    },
+    {
+      "id": "C2",
+      "statement": "scaffold 首次在 created 报告索引。重跑保留已有字节并报告 skipped，显式 --force 恢复模板并报告 created。初始化只建空索引，不建任务书或回执占位，不生成证据记录，不增加交付或证据计数。"
+    },
+    {
+      "id": "C3",
+      "statement": "索引说明标题、状态和产物各自的落点，只链接已核实存在的目标。区分通用 flow index 和手工任务索引。在正式表外用虚构 ID 演示一单两次尝试及另一单取消，逐行绑定项目、任务、交付版本。"
+    },
+    {
+      "id": "C4",
+      "statement": "临时目录测试覆盖首次创建、字节一致、默认重跑、显式覆盖、零占位及零计数增量；固定夹具验证通用索引输出逐字不变。目标测试、typecheck、docs:check 和 npm run check 均退出 0。"
+    },
+    {
+      "id": "C5",
+      "statement": "实际差异限于写集。保留 auto 的存在性判定和通用 index 行为，无空回执、文件名状态推断、全局扫描、面板、ETA 或历史回执改写。"
+    }
+  ],
+  "non_goals": [
+    "历史回填、自动状态机、新 CLI 命令、全局阅读追踪、路由面板、常驻 builder、token 试验、经验自动晋升、KIE、发布及 push。"
+  ],
+  "red_lines": [
+    "builder 只写 allowed_paths；既有回执、签发材料和所有台账只读。不得通过创建空文件或证据项使步骤显示完成。"
+  ],
+  "self_check": [
+    "node --test tests/scaffold.test.ts tests/index.test.ts tests/auto.test.ts",
+    "npm run typecheck",
+    "npm run docs:check",
+    "npm run check",
+    "git diff --check"
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/tasks/README.md"
+    ]
+  },
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 45,
+    "confidence": "high",
+    "basis": "改动集中于一份 Markdown 模板和现有 scaffold 写入点，可用临时目录覆盖全部分支。",
+    "primary": "dsh-deepseek",
+    "fallback": [
+      "codebuddy-hy4",
+      "agy-hydrogen-high",
+      "codex-sol"
+    ]
+  },
+  "experience": {
+    "note": "已按 builder、src/commands/scaffold.ts、标签文档执行三源 suggest（include-kit，limit=3）；合并前三为 OP-005、OP-006、LESSON-GEN-006，项目条目未进入前三。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 文档",
+        "rule": "声明文档影响，并核对声明与回执的实际变更文件。",
+        "why": "新增任务索引同时影响初始化模板与交付清单。",
+        "evidence": "docs/engineering/tasks/交付-DOCSYS-02.md"
+      },
+      {
+        "id": "LESSON-GEN-006",
+        "hit": "kit/06-通用经验; tag 文档",
+        "rule": "派生文档与生成物要从单一来源确定性刷新。",
+        "why": "用 scaffold 模板生成初始索引，并以逐字测试核对仓内样本。",
+        "evidence": "启动包 06-通用经验/README.md，LESSON-GEN-006"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-005",
+        "reason": "本包不实现 Markdown 检查器。"
+      }
+    ]
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "id": "PF-LINK-01-AUD",
+  "title": "独立审计 PF-LINK-01 任务索引与交付链接约定",
+  "plan_version": 1,
+  "role": "auditor",
+  "read_only": true,
+  "owner": "independent-auditor",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "preparation_status": "prepared",
+  "depends_on_steps": ["PF-LINK-01"],
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow-link01",
+    "head": "ef0e9449eb5f1509b3b22ed3196e8a77ae1b8b7a"
+  },
+  "objective": "在 lead 绑定的交付版本上独立核验索引内容、scaffold 行为、链接边界、回归及交付范围，向 lead 提供逐项可复算的证据。",
+  "required_reading": [
+    {"path": "skills/project-flow-auditor/SKILL.md"},
+    {"path": "docs/engineering/review/PF-OWNER-DECISIONS-2026-12-06.md"},
+    {"path": "docs/engineering/tasks/PF-LINK-01.task.json"},
+    {"path": "docs/engineering/tasks/任务书-PF-LINK-01.md"},
+    {"path": "docs/engineering/tasks/PF-CHECK-01.task.json"},
+    {"path": "docs/engineering/tasks/任务书-PF-LINK-01-AUD.md"},
+    {"path": "src/commands/scaffold.ts"},
+    {"path": "src/commands/index.ts"},
+    {"path": "src/commands/auto.ts"},
+    {"path": "tests/scaffold.test.ts"},
+    {"path": "tests/index.test.ts"},
+    {"path": "tests/auto.test.ts"},
+    {"path": "docs/engineering/tasks/README.md"},
+    {"path": "docs/engineering/tasks/交付-PF-LINK-01.md"}
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-LINK-01-AUD/**",
+    "docs/engineering/tasks/交付-PF-LINK-01-AUD.md",
+    "docs/engineering/tasks/PF-LINK-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-LINK-01-AUD.md",
+    "docs/engineering/experience/GEN-PF-LINK-01-AUD.md"
+  ],
+  "forbidden_paths": [
+    "README.md",
+    "docs/engineering/README.md",
+    "docs/engineering/tasks/README.md",
+    "src/commands/scaffold.ts",
+    "src/commands/auto.ts",
+    "src/commands/index.ts",
+    "src/**",
+    "tests/**",
+    "scripts/**",
+    "plugin/**",
+    "skills/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    "docs/DESIGN.md",
+    "docs/design/**",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/review/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/PF-LINK-01/**",
+    "docs/engineering/tasks/PF-LINK-01.task.json",
+    "docs/engineering/tasks/任务书-PF-LINK-01.md",
+    "docs/engineering/tasks/交付-PF-LINK-01.md",
+    "docs/engineering/experience/GEN-PF-LINK-01.md",
+    "/Applications/My_everything/dsh/KIE/**",
+    "/Applications/My_everything/dsh/KIE-op11-p8/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "正式表仅七列表头及分隔行。核全链接四态及生命周期四态、缺回执为未交付、独立验收后才 accepted。表外虚构示例逐行绑定项目、任务、尝试和交付版本。",
+      "evidence": "docs/engineering/evidence/PF-LINK-01-AUD/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "首次 created 且与交付样本逐字一致，手改重跑 skipped 并保留原字节，--force 后 created 并恢复模板。首次与强制各写索引一次，默认重跑零写入。零任务书或回执占位、零证据写入、交付和证据计数零增量。",
+      "evidence": "docs/engineering/evidence/PF-LINK-01-AUD/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "标题、状态、产物分别链接到核实存在且版本相符的任务书、回执、产物或裁决。核对手工任务索引与通用 index、auto 存在性判定。排查空回执、文件名状态推断、全局扫描、面板、ETA 和历史回写。",
+      "evidence": "docs/engineering/evidence/PF-LINK-01-AUD/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "独立临时夹具复跑 C2 全部情形，用固定字节与 B、D 对照通用 index。目标测试、typecheck、npm test、docs:check、npm run check 各自退出 0。",
+      "evidence": "docs/engineering/evidence/PF-LINK-01-AUD/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "将 B..D 与施工白名单逐项比对，将 B..R 与回执清单对账。核实无越界、伪造或文档掩盖失败。在干净 R 用 B 运行施工 check-return，exit 0 且 summary.errors=0。审计回执变更文件只列自身。",
+      "evidence": "docs/engineering/evidence/PF-LINK-01-AUD/C5.md"
+    }
+  ],
+  "non_goals": [
+    "修复施工交付、运行 flow gate、push、发布、操作 KIE 或回填历史。"
+  ],
+  "red_lines": [
+    "lead 绑定 D 并签发 A 后，方可由未参与起草或实现的新隔离席位执行。",
+    "审计者只读。临时夹具与依赖隔离，禁止改判据、补造证据、改写台账或以环境失败代替通过。"
+  ],
+  "self_check": [
+    "记录 B、A、D、R 的完整 SHA、执行身份与探针冻结顺序。",
+    "C1 至 C5 各有输入、预期、命令、退出码、实际输出及证据路径。",
+    "复查施工 check-return 与审计回执变更文件节。"
+  ],
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "独立重跑初始化矩阵、固定夹具字节比对、全量回归及提交链核对。",
+    "primary": "dsh-audit",
+    "fallback": ["grok-47-ro", "gpt-astra-ro"]
+  },
+  "experience": {
+    "note": "起草时在 link01 执行 lesson suggest --include-kit --role=auditor --path=src/commands/scaffold.ts --tag=文档 --limit=3 --json，退出 0。operator 可读（7 条），kit 可读（17 条），合并前三为 OP-005、OP-006、LESSON-GEN-006，项目条目未进入前三。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 文档",
+        "rule": "声明文档影响，并核对声明与回执的实际变更文件。",
+        "why": "新增任务索引同时影响初始化模板与交付清单。",
+        "evidence": "docs/engineering/tasks/交付-DOCSYS-02.md"
+      },
+      {
+        "id": "LESSON-GEN-006",
+        "hit": "kit/06-通用经验; tag 文档",
+        "rule": "派生文档与生成物要从单一来源确定性刷新。",
+        "why": "用 scaffold 模板生成初始索引，并以逐字测试核对仓内样本。",
+        "evidence": "启动包 06-通用经验/README.md，LESSON-GEN-006"
+      }
+    ],
+    "rejected": [
+      {"id": "OP-005", "reason": "本包逐个核对链接目标，不建设文档检查器。"}
+    ],
+    "added": []
+  },
+  "delivery": {"requireCommit": true, "checkReturn": true, "base": "HEAD"},
+  "output_schema": {
+    "sections": [
+      "Review conclusion", "一句话结果", "变更文件", "逐条判据结论", "Findings",
+      "验证证据", "交付事实", "未验证", "自决记录", "需要人工复核",
+      "经验系统交付检查", "本次发现", "需要决定"
+    ]
+  },
+  "doc_impact": {
+    "note": "审计核对施工交付的任务索引及模板，仅形成审计记录和有依据的可选经验提案。"
+  }
+}
