@@ -5,7 +5,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { AGENT_RUN_LOG_RELATIVE, QUOTA_LOG_RELATIVE, RunInputError, runTask } from '../src/commands/run.ts';
+import { AGENT_RUN_LOG_RELATIVE, QUOTA_LOG_RELATIVE, RunInputError, renderRunReport, runTask } from '../src/commands/run.ts';
 import { readAgentRunRecords, runnerLedgerPaths } from '../src/core/agent-runs.ts';
 import type { RunResult } from '../src/commands/run.ts';
 
@@ -51,7 +51,7 @@ function writeTask(dir: string, value: Record<string, unknown>): string {
 
 interface FakeModelsOptions {
   /** Per-candidate [stdout, stderr, exit code]; `process.execPath -e` pretends to be the executor. */
-  beads: Array<{ stdout?: string; stderr?: string; code?: number; script?: string; readOnly?: boolean }>;
+  beads: Array<{ stdout?: string; stderr?: string; code?: number; script?: string; readOnly?: boolean; timeoutMs?: number }>;
   maxAttempts?: number;
   /** Generated profile name; defaults to probe. */
   profile?: string;
@@ -80,6 +80,7 @@ function writeModels(dir: string, options: FakeModelsOptions): string {
       command: [process.execPath, '-e', script, ...extra],
       ...(options.receiptVia === true ? { receiptVia: 'stdout' } : {}),
       ...(bead.readOnly === true || options.readOnly === true ? { readOnly: true } : {}),
+      ...(bead.timeoutMs !== undefined ? { timeoutMs: bead.timeoutMs } : {}),
     };
     models[id] = { executor: `fake${index}`, model: `model-${index}` };
     prefer.push(id);
@@ -1740,4 +1741,55 @@ test('PF-EFF-06 C2: a delivered flow run writes zero in-worktree agent-runs/quot
   assert.equal(existsSync(join(dir, AGENT_RUN_LOG_RELATIVE)), false, 'no in-worktree agent-runs.jsonl');
   assert.equal(existsSync(join(dir, QUOTA_LOG_RELATIVE)), false, 'no in-worktree quota.jsonl');
   assert.equal(readAgentRunRecords(dir).records.length >= 1, true, 'the partition row is readable without env changes');
+});
+
+// ---------------------------------------------------------------------------
+// PF-RUN-TIMEOUT-01 — an executor timeout is booked as a timeout even when the
+// child installs a SIGTERM handler and exits 0 (plan 57 §2.3 incident: the
+// runner used to misreport that shape as "Receipt is missing or empty.").
+// ---------------------------------------------------------------------------
+
+test('PF-RUN-TIMEOUT-01: a timed-out executor that exits 0 is booked as a timeout, not a missing receipt', () => {
+  const dir = tempDir();
+  const id = 'T-RUN-TIMEOUT';
+  const taskPath = contractTask(dir, id);
+  // A real child process: it stays alive until the 500ms executor timeout sends
+  // SIGTERM, and its handler exits 0 — the exact incident shape, under 2 seconds.
+  const models = writeModels(dir, {
+    beads: [{
+      timeoutMs: 500,
+      script: 'process.on("SIGTERM", () => { process.exit(0); });setInterval(() => {}, 100);',
+    }],
+  });
+
+  const result = run({ dir, modelsPath: models, taskPath });
+
+  assert.equal(result.attempts.length, 1, 'a timeout stops the loop without automatic fallback');
+  const attempt = result.attempts[0];
+  assert.equal(attempt?.exitCode, 0, 'the real child exit code (0 from the SIGTERM handler) is preserved');
+  assert.equal(attempt?.failure, 'other');
+  assert.match(attempt?.signal ?? '', /executor timed out after 500ms/, 'the signal names the configured limit');
+  assert.equal(attempt?.durationMs >= 500, true, 'the measured duration is preserved');
+  assert.equal(result.deliveryFailure, undefined, 'a timeout is not a delivery verdict');
+  assert.equal(result.delivered, false);
+  assert.equal(result.ok, false);
+  assert.equal(result.authBlocked, false);
+
+  // Exactly one row through the common ledger path, keeping exit code and duration.
+  const rows = agentRunLines(dir);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0]?.exitCode, 0);
+  assert.equal(rows[0]?.failure, 'other');
+  assert.match(String(rows[0]?.signal), /executor timed out after 500ms/);
+  assert.equal(rows[0]?.delivered, false);
+  assert.equal(rows[0]?.ok, false);
+  assert.equal('deliveryFailure' in rows[0], false, 'no delivery failure is recorded for a timeout');
+  assert.equal(ledgerLines(dir).length, 1);
+
+  // The human report shows the timeout signal, not a missing-receipt hint.
+  const report = renderRunReport(result, dir, false);
+  assert.match(report, /executor timed out after 500ms/);
+  assert.doesNotMatch(report, /missing_receipt/i);
+  assert.doesNotMatch(report, /Receipt is missing/i);
+  assert.doesNotMatch(report, /Receipt expected at/);
 });

@@ -708,19 +708,27 @@ export function runTask(options: RunOptions): RunResult {
     // A local timeout is not a provider quota failure. MiMo's JSON event stream
     // can contain source line numbers such as `429:`, which previously made a
     // timed-out run look like an exhausted quota and skipped the real diagnosis.
+    // PF-RUN-TIMEOUT-01: both timeout signals are evaluated before the exit-code
+    // fork and are independent of exitCode and result.signal — an executor may
+    // catch SIGTERM and exit 0, and that attempt is still a timeout. The
+    // near-limit SIGTERM tolerance is kept.
     const spawnError = result.error as (Error & { code?: string }) | undefined;
     const timedOut =
       spawnError?.code === 'ETIMEDOUT' ||
+      durationMs >= rendered.timeoutMs ||
       (result.signal === 'SIGTERM' && durationMs >= rendered.timeoutMs - 1000);
     let failure: RunAttempt['failure'] = exitCode === 0 ? 'none' : 'other';
     let signal = '';
-    if (exitCode !== 0) {
-      if (timedOut) {
-        signal = `executor timed out after ${rendered.timeoutMs}ms`;
-      } else {
-        failure = classifyFailure(combined, config.retry);
-        signal = firstMatchingLine(combined, config.retry, failure);
-      }
+    if (timedOut) {
+      // A timeout outranks both the exit code and the output-text classification:
+      // the real exitCode and durationMs stay on the attempt, delivery evaluation
+      // for this attempt is skipped entirely (see the delivery forks below), and
+      // the run stops without an automatic fallback.
+      failure = 'other';
+      signal = `executor timed out after ${rendered.timeoutMs}ms`;
+    } else if (exitCode !== 0) {
+      failure = classifyFailure(combined, config.retry);
+      signal = firstMatchingLine(combined, config.retry, failure);
     }
     if (exitCode === 0 && failure === 'none') {
       let receiptText: string;
@@ -863,10 +871,12 @@ export function runTask(options: RunOptions): RunResult {
           successModel = modelId;
         }
       }
-    } else if (newContract) {
+    } else if (!timedOut && newContract) {
       // Delivery contract row 5: the process exited nonzero, so ok stays false, but artifacts this
       // attempt already produced (file channel) are sealed and delivered is recorded per fact.
       // The classified process failure/signal and fallback behaviour are left untouched.
+      // PF-RUN-TIMEOUT-01: a timed-out attempt never seals — partial work under a timeout is
+      // re-dispatched by a human decision (plan 57 §2.3), never booked as delivered per fact.
       let sealedText = '';
       try {
         sealedText = readFileSync(receiptAbsolute, 'utf8');
