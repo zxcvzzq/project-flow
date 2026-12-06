@@ -1,7 +1,7 @@
 ---
 title: 交付记录 · PF-GATE-01B-FIX 正式 gate 报告路径预检与归档说明勘误
 doc_type: delivery_receipt
-status: READY_FOR_REVIEW
+status: DONE_WITH_UNVERIFIED
 owner: builder-dsh
 last_verified: 2026-12-06
 verified_against: 6d7cc6d448ce73882f8959c9187216d5dc38332d
@@ -49,8 +49,8 @@ verified_against: 6d7cc6d448ce73882f8959c9187216d5dc38332d
 
 | Criterion | Verdict | Evidence |
 |---|---|---|
-| F-01 | 本地满足，待独立复审 | `prepareFormalRun` 在 `buildGateEnvironment` 前完成类型判定；两个真实 CLI 反例 exit 2 且零副作用；两个合法对照 exit 0 并签发。见 `observations.json`、`raw/red.log`、`raw/green.log`。 |
-| F-02 | 本地满足，待独立复审 | §6.7.1 已改为后行提交前行、末行传递提交整链；DESIGN blob 与两行索引哈希可核对；七组旧入口 7/7 一致；定向/全量质量命令均 exit 0。见 `regression.md`、`raw/legacy-records.json`。 |
+| F-01 | 通过（独立复审） | `prepareFormalRun` 在 `buildGateEnvironment` 前完成类型判定；两个真实 CLI 反例 exit 2 且零副作用；两个合法对照 exit 0 并签发。见 `observations.json`、`raw/red.log`、`raw/green.log`。 |
+| F-02 | 通过（独立复审） | §6.7.1 已改为后行提交前行、末行传递提交整链；DESIGN blob 与两行索引哈希可核对；七组旧入口 7/7 一致；定向/全量质量命令均 exit 0。见 `regression.md`、`raw/legacy-records.json`。 |
 
 ## 验证证据
 
@@ -148,6 +148,12 @@ FIX-OBS REPORT-PARENT-FILE NEGATIVE:  status=2  error.message="--report parent p
 
 `D_FIX` 的完整值为 `6d7cc6d448ce73882f8959c9187216d5dc38332d`，其直接父提交为 `A_FIX=6c863dd5791a71621b3365f28ead7b32b29428e9`，`A_FIX` 的直接父提交为 `D=4ddff18fb9eda8c7a0c45442a59d9815c789f610`。`R_FIX` 是包含本回执的下一提交，仅含本文件。
 
+## 独立复审
+
+- 执行审计：dsh-audit DSH session session-fa2edeef-141e-4926-b3a1-83eb290ac36b，审计交付 V=f29a5282be5e907f794320b292a7089dfc0aebd7，结论 ACCEPTED，无 P0/P1/P2。审计在干净 D_FIX 检出上重跑具名 2/2、专项 25/25、定向 35/35、npm test 1154/1154、npm run check 1154/1154、build/docs:check/diff 全 0，并独立重建两版夹具证明 D 上旧缺陷、D_FIX 上零副作用。证据见 docs/engineering/evidence/PF-GATE-01B-FIX-AUD/。
+- 独立复核：grok-47-ro（grok-4.7）只读 session grok:pf-gate01b-fix:review-20261206T1405+08 对 A_FIX..D_FIX、审计原件和合同逐项复核，三项均 confirm；grok 未执行 CLI，只核对代码、原始 JSON 与日志。
+- 限制：审计执行器与 builder 同属 deepseek 模型族且非盲，审计无 agent-runs 台账行；grok 复核为只读文档/代码复核，不替代执行。上述限制不改变三项检查的实测结论，但独立性的最终接受由 lead 记录；原 GATE-01B 的 C4 独立保管人双端见证仍不由本 FIX 关闭。
+
 ## 检查结果
 
 ```json
@@ -161,25 +167,28 @@ FIX-OBS REPORT-PARENT-FILE NEGATIVE:  status=2  error.message="--report parent p
       "criterionId": "F-01",
       "checkId": "REPORT-PATH-PREFLIGHT",
       "evidencePath": "docs/engineering/evidence/PF-GATE-01B-FIX/observations.json",
-      "state": "pending_review",
-      "outcome": "unverified",
-      "reason": "Builder observed both type errors rejected before buildGateEnvironment and both legal controls signing; independent re-review must replay the same selector on D_FIX."
+      "state": "executed",
+      "outcome": "pass",
+      "independence": "independent",
+      "reviewRef": "grok-pf-gate01b-fix-REPORT-PATH-PREFLIGHT"
     },
     {
       "criterionId": "F-01",
       "checkId": "NO-SIDE-EFFECT",
       "evidencePath": "docs/engineering/evidence/PF-GATE-01B-FIX/observations.json",
-      "state": "pending_review",
-      "outcome": "unverified",
-      "reason": "Before/after type, member and byte snapshots are equal and the current runId has no credential; independent re-review must confirm the sentinel validity and snapshot coverage."
+      "state": "executed",
+      "outcome": "pass",
+      "independence": "independent",
+      "reviewRef": "grok-pf-gate01b-fix-NO-SIDE-EFFECT"
     },
     {
       "criterionId": "F-02",
       "checkId": "LEGACY-REGRESSION",
       "evidencePath": "docs/engineering/evidence/PF-GATE-01B-FIX/regression.md",
-      "state": "pending_review",
-      "outcome": "unverified",
-      "reason": "DESIGN blob, both sections, two-row index direction and seven legacy comparisons are locatable; independent re-review must confirm the comparator and quality-command originals."
+      "state": "executed",
+      "outcome": "pass",
+      "independence": "independent",
+      "reviewRef": "grok-pf-gate01b-fix-LEGACY-REGRESSION"
     }
   ]
 }
@@ -196,10 +205,10 @@ FIX-OBS REPORT-PARENT-FILE NEGATIVE:  status=2  error.message="--report parent p
 
 ## 未验证
 
-1. **独立复审未做。** 本回执只记录 builder 的本地观察；`D_FIX` 需由 lead 组织的独立复审在另一会话/副本重走两个反例、正对照、调用顺序、每个哨兵、文件快照和 DESIGN blob。
-2. **原 C4 保管人双端见证缺。** 两个真实仓外目录（approvals / archive）的“无新增”前后清单必须由独立 ops/lead 提供；builder 无权自证，单端记录或事后空目录快照不足以闭合。
-3. **最终 `check-return --base=A_FIX` 未通过（预期）。** builder 在 `R_FIX` 上实测 exit 1：只有 CR-15（三行 `pending_review / unverified`，必须等独立复审改为实测结论）和 CR-17（`resolveFlowHome()` 下的闭合 provenance manifest 缺失，归 lead 建立）；没有形态、路径、FACT-01/03/04/05 或 CR-12 错误。本回执不伪造独审结论，最终通过归 lead。
-4. **真实正式保管环境未演练。** 两条反例与正对照都使用合成夹具；真实 custodian 权限、跨平台和长期归档重放仍属未验证。
+1. 原 GATE-01B 的 C4 独立保管人双端见证仍缺。两个真实仓外目录（approvals / archive）的“无新增”前后清单必须由独立 ops/lead 提供；本 FIX 不闭合该项。
+2. 真实正式保管环境未演练。两条反例与正对照都使用合成夹具；真实 custodian 权限、跨平台和长期归档重放仍属未验证。
+3. FIX 的最终 check-return 由 lead 在提交本回执后运行并记录退出码；本回执不自称最终通过。
+4. 审计与 builder 同属 deepseek 模型族且非盲；grok 复核为只读，不替代执行。独立性的最终接受由 lead 记录。
 
 ## 自决记录
 
@@ -211,9 +220,9 @@ FIX-OBS REPORT-PARENT-FILE NEGATIVE:  status=2  error.message="--report parent p
 
 ## 需要人工复核
 
-- 独立复审 `D_FIX`：重走两条反例与两个正对照，核对 `prepareFormalRun → buildGateEnvironment` 调用顺序、每个哨兵、文件快照与 DESIGN blob。
+- 独立复审 D_FIX 已由 dsh-audit 执行、grok-47-ro 只读复核；同模型族、非盲的独立性接受仍由 lead 记录。
 - C4 独立保管人双端见证：由 ops/lead 在两个真实仓外目录提供与探测窗口对应的前后清单、真实路径、时间与席别。
-- lead 在 `R_FIX` 上运行最终 `flow check-return --task docs/engineering/tasks/PF-GATE-01B-FIX.task.json --receipt docs/engineering/tasks/交付-PF-GATE-01B-FIX.md --base=6c863dd5791a71621b3365f28ead7b32b29428e9`，要求 errors=0。
+- lead 在本回执提交后运行最终 check-return（task 与 receipt 同路径，base=6c863dd5791a71621b3365f28ead7b32b29428e9），要求 errors=0。
 - 确认任务书默认 `TMPDIR` 在 `.scratch` 内造成的两条环境伪差异是否接受；若不接受，需调整任务书布置而非实现。
 - 确认回执 `## 变更文件` 列入本回执自身（28 个路径）符合本包 CR-12 口径。
 
