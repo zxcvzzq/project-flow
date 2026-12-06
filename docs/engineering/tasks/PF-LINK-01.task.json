@@ -4,7 +4,7 @@
   "plan_version": 1,
   "preparation_status": "prepared",
   "role": "builder",
-  "owner": "builder-codebuddy-hy4",
+  "owner": "builder-dsh-deepseek",
   "reviewer": "lead",
   "risk": "L1",
   "review_level": "L1",
@@ -13,7 +13,7 @@
     "path": "/Applications/My_everything/dsh/project-flow-link01",
     "head": "44a6c8e2998b46064c7a2d19809738628029b862"
   },
-  "objective": "让新项目从初始化开始就有可人工维护的任务索引，读者能按尝试找到任务书、真实回执及产物或裁决。施工以同一 setup 的签发任务书为准。",
+  "objective": "让新项目从初始化开始就有可人工维护的任务索引，读者能按尝试找到任务书、真实回执及产物或裁决。施工以同一 setup 的签发任务书为准。 恢复说明：codebuddy-hy4 首次执行（Run ID 690eaa58-20eb-47fc-ad05-9c7ab9a52e6b）在约 28 分钟后以“Receipt is missing or empty.”结束，未提交、未写回执，但工作树已有 src/commands/scaffold.ts、tests/scaffold.test.ts 和 docs/engineering/tasks/README.md 三处改动，且 tests/scaffold.test.ts 的 16 项 node:test 用例全部通过。后续执行者不得 reset 或重写这三处改动，应在其上核对判据、补齐缺失测试与文档、运行完整回归、提交并写回执。",
   "required_reading": [
     {
       "path": "docs/engineering/review/PF-OWNER-DECISIONS-2026-12-06.md",
@@ -132,11 +132,11 @@
     "extensionMinutes": 45,
     "confidence": "high",
     "basis": "改动集中于一份 Markdown 模板和现有 scaffold 写入点，可用临时目录覆盖全部分支。",
-    "primary": "codebuddy-hy4",
+    "primary": "dsh-deepseek",
     "fallback": [
+      "codebuddy-hy4",
       "agy-hydrogen-high",
-      "codex-sol",
-      "dsh-deepseek"
+      "codex-sol"
     ]
   },
   "experience": {

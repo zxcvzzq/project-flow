@@ -2,7 +2,7 @@
 title: PF-LINK-01 任务索引与交付链接约定
 doc_type: task
 status: PREPARED
-owner: builder-codebuddy-hy4
+owner: builder-dsh-deepseek
 reviewer: lead
 risk: L1
 plan_version: 1
@@ -15,14 +15,14 @@ verified_against: 44a6c8e2998b46064c7a2d19809738628029b862
 
 项目初始化后，打开 `docs/engineering/tasks/README.md` 即可知道怎样登记任务、何时可以加链接，以及如何区分未交付、已交待审和已验收。首次初始化的正式表有七列、零条记录。
 
-本包以 PF `main` 的 `44a6c8e2998b46064c7a2d19809738628029b862` 为签发基线，工作树干净，`docs/engineering/tasks/README.md` 尚不存在。`scaffold` 已建 tasks 目录，已有 `write(relative, content)` 负责创建、跳过及强制覆盖。`auto` 根据固定路径的文件存在性标记任务书和回执步骤，空回执也会触发回执检查。通用 `index` 已能列首层 Markdown 文件及标题。这三处现状决定本包只需新增模板、接入既有写入点并验证输出。
+本包以 PF `main` 的 `44a6c8e2998b46064c7a2d19809738628029b862` 为签发基线。首个 codebuddy 执行后，工作树已有 `src/commands/scaffold.ts`、`tests/scaffold.test.ts` 和 `docs/engineering/tasks/README.md` 三处未提交改动；`node --test tests/scaffold.test.ts` 16 项通过。续做者必须保留并核对这些改动，不得 reset。`scaffold` 已建 tasks 目录，已有 `write(relative, content)` 负责创建、跳过及强制覆盖。`auto` 根据固定路径的文件存在性标记任务书和回执步骤，空回执也会触发回执检查。通用 `index` 已能列首层 Markdown 文件及标题。这三处现状决定本包只需新增模板、接入既有写入点并验证输出。
 
 ## 审签与派单预算
 
 - Astra 起草任务包和本书，不参加本包独审。
 - lead 审 C1–C5、写集和链接样例。在可写临时目录完成下列实文件检查，确认提示词包含本包 ID、五条判据及正确回执路径。`--executor=codex` 仅生成预览。确认 `/tmp` 的同名文件属于本次草案后再使用 `--force`。
 - lead 将 `docs/engineering/tasks/PF-LINK-01.task.json` 和本书 `docs/engineering/tasks/任务书-PF-LINK-01.md` 一起提交为 setup，记录完整 SHA，随派单附上本书。负责人若提供具体问题链接，一并交给独审核对；缺少样例不阻塞。
-- builder 在签发后实现、测试、提交和写回执。首选 `codebuddy-hy4`，配额受限时依次回退 `agy-hydrogen-high`、`codex-sol`、`dsh-deepseek`。登录或密钥失败即停并报 lead。
+- builder 在签发后实现、测试、提交和写回执。首个 `codebuddy-hy4` 执行已完成三处改动但未写回执，现由 `dsh-deepseek` 在原工作树上续做；回退顺序为 `codebuddy-hy4`、`agy-hydrogen-high`、`codex-sol`。登录或密钥失败即停并报 lead。
 - 风险及复核均为 L1。主预算 90 分钟，延长额度 45 分钟。到 90 分钟报告已验证项、剩余项及是否需要延长。
 - 独立 auditor 在隔离副本核对索引和实际差异，复跑覆盖手写内容、失败尝试和取消任务的反例。lead 根据独审证据裁决。
 
