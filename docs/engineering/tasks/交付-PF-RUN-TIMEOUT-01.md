@@ -36,7 +36,7 @@ verified_against: 51b9270b882d2b2e94ae111be7845c639e551217
 | C2 | 满足 | 超时 ⇒ failure='other'，`exitCode === 0 && failure === 'none'` 的回执捕获/提交/check-return/交付判定分支不再进入；src/commands/run.ts:874 的非零退出封存分支显式加 `!timedOut` 守卫，超时尝试（无论退出码）都不封存新合同产物。回归用例断言 deliveryFailure 为 undefined、delivered=false、ok=false；renderRunReport 人读报告不含 missing_receipt、"Receipt is missing"、"Receipt expected at"（tests/run.test.ts:1752）。 |
 | C3 | 满足 | tests/run.test.ts:1752 新增回归用例：真实子进程（node -e）安装 SIGTERM 处理器并在其中 exit 0，由执行器 timeoutMs=500 的计时触发；断言实际 exitCode=0、failure='other'、signal 匹配 /executor timed out after 500ms/、deliveryFailure undefined、delivered=false、报告无缺回执提示。用例耗时约 542ms（< 2 秒）。修复前实跑 exit 1（signal='Receipt is missing or empty.'、deliveryFailure='missing_receipt'），修复后 exit 0；前后实际输出分别存于 evidence/PF-RUN-TIMEOUT-01/red-before-fix.txt 与 green-after-fix.txt。 |
 | C4 | 满足 | 超时尝试照旧走 attempts.push 与 appendQuotaLedger/appendAgentRunLedger 公共写账路径，无提前 return/break 丢账；台账恰一行（agentRunLines 与 ledgerLines 均 length=1），exitCode=0 与 durationMs>=500 原样入账，行内无 deliveryFailure 字段；failure='other' 使候选循环按既有 `if (failure !== 'quota') break` 停止，不回退。既有 52 条 run 测试全绿（run-test-full.txt：tests 52 / pass 52），配额回退、认证停止、其他失败停止、正常成功、普通非零退出封存行为均由既有用例覆盖未变；FailureKind 枚举、模型选择、报告与台账结构、交付合同零字段变更（npm run check 1185/1185）。 |
-| C5 | 满足 | docs/DESIGN.md:548 新增 "Executor timeout (PF-RUN-TIMEOUT-01)" 条目，简述超时判据（ETIMEDOUT 或 durationMs 达到 executors 超时上限，SIGTERM 容差保留）、优先级（先于退出码与输出文本分类）与记录语义（保留真实退出码/耗时、恰一行公共记账、跳过全部交付分支、不自动回退）。`git diff --name-only 6869379` 的全部路径（3 个实现文件 + evidence 目录 6 个文件 + GEN 候选）均在 allowed_paths 内且不命中 forbidden_paths；`git diff --check 6869379` exit 0。typecheck、tests/run.test.ts、npm run check、docs:check 与相对签发 setup 的差异检查均通过，命令、退出码与关键输出见下节。 |
+| C5 | 满足 | docs/DESIGN.md:548 新增 "Executor timeout (PF-RUN-TIMEOUT-01)" 条目，简述超时判据（ETIMEDOUT 或 durationMs 达到 executors 超时上限，SIGTERM 容差保留）、优先级（先于退出码与输出文本分类）与记录语义（保留真实退出码/耗时、恰一行公共记账、跳过全部交付分支、不自动回退）。`git diff --name-only 6869379 HEAD` 的全部路径（3 个实现文件 + evidence 目录 6 个文件 + GEN 候选 + 回执自身）均在 allowed_paths 内且不命中 forbidden_paths（CR-12 比较时排除回执路径）；`git diff --check 6869379 HEAD` exit 0。typecheck、tests/run.test.ts、npm run check、docs:check 与相对签发 setup 的差异检查均通过，命令、退出码与关键输出见下节。 |
 
 ## 验证证据
 
@@ -51,7 +51,7 @@ verified_against: 51b9270b882d2b2e94ae111be7845c639e551217
 - `npm run typecheck` → **exit 0**，tsc --noEmit 无输出（`typecheck.txt`）。
 - `npm run check` → **exit 0**，tests 1185 / pass 1185 / fail 0，duration 202506ms（`npm-run-check.txt`）。
 - `npm run docs:check` → **exit 0**，"文档校验通过（启动包 v4.6，工具 0.1.0）。"（`docs-check.txt`）。
-- `git diff --check 6869379` → **exit 0**；`git diff --name-only 6869379` → 仅上述 allowed_paths 内路径。
+- `git diff --check 6869379 HEAD` → **exit 0**；`git diff --name-only 6869379 HEAD` → 3 个实现文件 + evidence 目录 6 个文件 + GEN 候选 + 回执自身，全部在 allowed_paths 内。
 - 环境事实：实测本机 `spawnSync`（timeout=400ms、子进程 SIGTERM 处理器内 exit(0)）返回 `status=0 / signal=null / error.code='ETIMEDOUT' / 墙钟≈时限`，确认判据所设两条独立信号在该形态下同时成立。
 
 ### 回执自检
