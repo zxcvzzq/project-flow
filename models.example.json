@@ -434,7 +434,7 @@
       "executor": "claude",
       "model": "qwen3.8-flash",
       "tier": "fast",
-      "note": "DISABLED: CC / Claude Code account is in arrears (owner instruction 2026-12-05); includes qwen models routed through CC. Do not dispatch."
+      "note": "Enabled 2026-12-07: owner confirmed CC qwen is available; read-only audit lane uses claude-ro (Read/Grep/Glob/Bash, no Edit/Write)."
     },
     "cc-qwen4-max-ro": {
       "executor": "claude-ro",
@@ -476,7 +476,7 @@
       "executor": "claude-ro",
       "model": "qwen3.8-flash",
       "tier": "fast",
-      "note": "DISABLED: CC / Claude Code account is in arrears (owner instruction 2026-12-05); includes qwen models routed through CC. Do not dispatch."
+      "note": "Enabled 2026-12-07: owner confirmed CC qwen is available; read-only audit lane uses claude-ro (Read/Grep/Glob/Bash, no Edit/Write)."
     },
     "agy-hydrogen-low": {
       "executor": "agy-build",
@@ -528,6 +528,12 @@
       "model": "grok-4.7",
       "tier": "high",
       "note": "Grok 4.7 executable audit seat for PF-EFF second lane; workspace sandbox, role read-only, dedicated clean worktree; verify git status unchanged after the run."
+    },
+    "cc-qwen38-flash-audit-exec": {
+      "executor": "claude-ro",
+      "model": "qwen3.8-flash",
+      "tier": "fast",
+      "note": "Enabled 2026-12-07: bounded independent audit lane via Claude Code read-only tools; Bash is available for probing and for writing evidence/receipt inside the audit worktree only. Role read-only; lead verifies git status and allowed paths after."
     }
   },
   "profiles": {
