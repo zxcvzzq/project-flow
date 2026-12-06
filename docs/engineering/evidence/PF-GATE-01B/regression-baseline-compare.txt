@@ -1,0 +1,27 @@
+baseline_A=f64d604f199c19391e5c41e3f59bc24aa446bccd
+fixture_target=/Applications/My_everything/dsh/project-flow-gate01b/.scratch/gate01b/regression/target
+dynamic_fields_masked=report.runId,report.ranAt,report.durationMs (incl. environment checks); json line same; runs.jsonl ts/durationMs
+--- exit codes ---
+human base=0 new=0
+json base=0 new=0
+dry base=0 new=0
+--- stderr bytes ---
+human stderr: IDENTICAL
+json stderr: IDENTICAL
+dry stderr: IDENTICAL
+--- legacy stdout (human) ---
+human stdout: IDENTICAL
+--- legacy dry-run JSON ---
+dry-run json stdout: IDENTICAL
+--- legacy --json stdout (masked) ---
+json stdout: IDENTICAL
+--- written report (masked) ---
+report: IDENTICAL
+--- run log (masked) ---
+runs.jsonl: IDENTICAL
+--- formal field absence ---
+/Applications/My_everything/dsh/project-flow-gate01b/.scratch/gate01b/regression/base-report.json: no formal field
+/Applications/My_everything/dsh/project-flow-gate01b/.scratch/gate01b/regression/new-report.json: no formal field
+--- trace written by both runs (1,2,1,2 = human + json) ---
+12121212
+result=PASS

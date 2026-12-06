@@ -1,0 +1,12 @@
+{
+  "cases": 7,
+  "pass": 7,
+  "fail": 0,
+  "comparator": {
+    "field": "formal",
+    "equalBefore": true,
+    "equalAfter": false,
+    "verdict": "detected"
+  },
+  "failures": []
+}

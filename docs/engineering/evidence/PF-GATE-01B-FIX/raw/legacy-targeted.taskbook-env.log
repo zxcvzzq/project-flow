@@ -1,0 +1,68 @@
+✔ P1 doctor D7: gate report matches the current HEAD/worktree -> ok (462.728625ms)
+✔ P1 doctor D7: changed worktree warns stale without failing (465.889667ms)
+✔ C2 strict environment validation: malformed blocks exit 2 before any check or step (9284.725416ms)
+✔ C3 checks run before steps in the sanitized env and the report records every check (565.848ms)
+✔ C3 expected-text mismatch and forbidden text fail the pre-check with exit 1 and no step (571.525167ms)
+✔ C4 wrong project/port/volume/database identity: exit 1, skipped steps, no sentinel, target untouched (1479.059542ms)
+✔ C5 recheck before each later step: drift after step one stops step two (1180.590458ms)
+✔ C5 recheckBeforeEachStep false runs the checks only once before the first step (546.707333ms)
+✔ C6 project .env and unlisted host variables are excluded; vars values reach checks and steps (318.32025ms)
+✔ C6 without an approved DATABASE_URL the step sees no value (project .env is not read) (303.486916ms)
+✔ environment PATH can be supplied by vars when inheritEnv omits it (302.395459ms)
+✔ --dry-run previews the environment block and runs no check or step (176.367792ms)
+✔ J5 gate all pass: two steps in order, exit 0, default report shape (499.624083ms)
+✔ PF-GATE-01A C1 legacy: no environment block inherits the host env and omits the report field (432.900333ms)
+✔ J6 gate stops on failure: exit 1, later steps skipped, report keeps exitCode and output tails (393.93325ms)
+✔ J7 config errors: missing file, bad JSON, empty steps, bad fields -> exit 2, no stack (5198.263709ms)
+✔ custom --config and --report: the report goes to the given file (parent created on demand) (303.472833ms)
+✔ --json: stdout is exactly one report JSON; on failure it still writes the report and exits 1 (1248.648625ms)
+✔ stdout/stderr tails are truncated to 4000 characters each (472.244792ms)
+✔ step timeout: terminated per timeoutMs, counted as failed, later steps skipped (451.830625ms)
+✔ report write failure: exit 2, no stack, the path points at --report (280.873125ms)
+✔ P0H-1 report binding: head/worktreeHash/configHash/standardVersion/ranAt (N1) (646.014334ms)
+✔ P0H-2 edited worktree: worktreeDirty=true and worktreeHash changes (N2) (617.07575ms)
+✖ P0H-3 non-git: head/worktreeHash=null, gate still runs, configHash follows the text (N5) (284.812292ms)
+✔ P1 atomic write: repeated report writes leave no .tmp-* files and replace the old report (590.845958ms)
+✔ GD1 --dry-run previews only: no command runs, no report/run log, exit 0 (203.253583ms)
+✔ GD2 --dry-run --json: dryRun=true, configPath, correct steps shape, still no side effects (208.194708ms)
+✔ GD2 --dry-run on invalid config still exits 2 (dry-run is not laxer) (1973.323042ms)
+✔ help text covers gate usage (including --dry-run) (188.841ms)
+✔ P0 run log: runId is 8 hex chars, actor distinguishes CI from a local user (0.917916ms)
+✔ P0 run log: serialize/parse round-trip, bad lines are counted without throwing (0.351417ms)
+✔ P0 run log: filter, take recent, stats and prune (0.308792ms)
+✔ P0 run log IO: append, read, prune (5.324ms)
+✔ P0 gate writes the run log: log finds the same run by runId, --stats is readable (1076.602833ms)
+✔ P0 run log: prune keeps the latest N entries, an empty log still reads (2.19125ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 34
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14850.232625
+
+✖ failing tests:
+
+test at tests/gate.test.ts:535:1
+✖ P0H-3 non-git: head/worktreeHash=null, gate still runs, configHash follows the text (N5) (284.812292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '6c863dd5791a71621b3365f28ead7b32b29428e9'
+  - null
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b-fix/tests/gate.test.ts:548:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '6c863dd5791a71621b3365f28ead7b32b29428e9',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

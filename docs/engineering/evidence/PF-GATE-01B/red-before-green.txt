@@ -1,0 +1,389 @@
+✖ FORMAL CONTROL: signed run archives report/approval/credential, chains the index and verifies read-only (306.237917ms)
+✖ FORMAL C1 SHORT-CASES: missing, duplicate and extra case declarations exit 2 with no side effects (263.365ms)
+✖ FORMAL C1 HEAD-MISMATCH and CONFIG-MISMATCH name the field and write nothing (306.107333ms)
+✖ FORMAL C1 approved object mismatch exits 2; verify after object change exits 1 (267.676ms)
+✖ FORMAL C1 in-repo approval path and symlink escape exit 2 (311.444667ms)
+✖ FORMAL C2 WRONG-EXIT: second step actual 0 but expected 1 fails, keeps the actual exit and skips the third (283.289292ms)
+✖ FORMAL C2 expected non-zero passes and later steps still run (268.836584ms)
+✖ FORMAL C2 reconcile function rejects a short or extra observation set and names the row (0.31475ms)
+✖ FORMAL C2 ENV-FAIL: missing environment exits 2 with no check or step (773.77575ms)
+✖ FORMAL C2 ENV-FAIL pre-check and mid-run drift fail with exit 1 and no credential (441.293666ms)
+✖ FORMAL C3 STALE-RUN: reusing a signed runId exits 2 before any execution and keeps the old artifacts (269.063ms)
+✖ FORMAL C3 CREDENTIAL-EXISTS: a pre-existing run target is never overwritten (261.880541ms)
+✖ FORMAL C3 TAMPERED-REPORT: a changed archived report fails verify and names reportSha256 (257.627041ms)
+✖ FORMAL C3 TAMPERED-CREDENTIAL and TAMPERED-APPROVAL fail verify with named digests (285.056709ms)
+✖ FORMAL C3 BROKEN-INDEX: a broken link, a stale entryHash and a missing membership all fail verify (277.02025ms)
+✔ FORMAL usage errors exit 2 with the usage error code and no side effects (1792.498791ms)
+✖ FORMAL C1 --report may not point at the approval, index or credential (319.174875ms)
+✔ FORMAL C5 no formal block: JSON report and dry-run carry no formal field (570.898833ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 2
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7362.931542
+
+✖ failing tests:
+
+test at tests/gate-formal.test.ts:325:1
+✖ FORMAL CONTROL: signed run archives report/approval/credential, chains the index and verifies read-only (306.237917ms)
+  AssertionError [ERR_ASSERTION]: sign must pass: {"schemaVersion":1,"ok":false,"runId":"85d26eba","error":{"code":"usage","message":"Unknown option '--formal'","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:328:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:375:1
+✖ FORMAL C1 SHORT-CASES: missing, duplicate and extra case declarations exit 2 with no side effects (263.365ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'usage' !== 'config'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:408:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'config',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:422:1
+✖ FORMAL C1 HEAD-MISMATCH and CONFIG-MISMATCH name the field and write nothing (306.107333ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /head/i. Input:
+
+  "Unknown option '--formal'"
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:429:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Unknown option '--formal'",
+    expected: /head/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:447:1
+✖ FORMAL C1 approved object mismatch exits 2; verify after object change exits 1 (267.676ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /guard\.txt/. Input:
+
+  "Unknown option '--formal'"
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:453:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Unknown option '--formal'",
+    expected: /guard\.txt/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:470:1
+✖ FORMAL C1 in-repo approval path and symlink escape exit 2 (311.444667ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /outside|仓外|repo/i. Input:
+
+  "Unknown option '--formal'"
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:482:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Unknown option '--formal'",
+    expected: /outside|仓外|repo/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:509:1
+✖ FORMAL C2 WRONG-EXIT: second step actual 0 but expected 1 fails, keeps the actual exit and skips the third (283.289292ms)
+  AssertionError [ERR_ASSERTION]: a case mismatch is a failed run, not a usage error
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:519:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:534:1
+✖ FORMAL C2 expected non-zero passes and later steps still run (268.836584ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"85d26eba","error":{"code":"usage","message":"Unknown option '--formal'","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:544:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:555:1
+✖ FORMAL C2 reconcile function rejects a short or extra observation set and names the row (0.31475ms)
+  TypeError: gateCore.reconcileFormalCases is not a function
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:562:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests/gate-formal.test.ts:580:1
+✖ FORMAL C2 ENV-FAIL: missing environment exits 2 with no check or step (773.77575ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /environment/i. Input:
+
+  "Unknown option '--formal'"
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:587:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Unknown option '--formal'",
+    expected: /environment/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:592:1
+✖ FORMAL C2 ENV-FAIL pre-check and mid-run drift fail with exit 1 and no credential (441.293666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:610:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:652:1
+✖ FORMAL C3 STALE-RUN: reusing a signed runId exits 2 before any execution and keeps the old artifacts (269.063ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"85d26eba","error":{"code":"usage","message":"Unknown option '--formal'","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:655:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:672:1
+✖ FORMAL C3 CREDENTIAL-EXISTS: a pre-existing run target is never overwritten (261.880541ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /exists|already|占用/i. Input:
+
+  "Unknown option '--formal'"
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:679:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Unknown option '--formal'",
+    expected: /exists|already|占用/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:685:1
+✖ FORMAL C3 TAMPERED-REPORT: a changed archived report fails verify and names reportSha256 (257.627041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:688:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:704:1
+✖ FORMAL C3 TAMPERED-CREDENTIAL and TAMPERED-APPROVAL fail verify with named digests (285.056709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:707:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:739:1
+✖ FORMAL C3 BROKEN-INDEX: a broken link, a stale entryHash and a missing membership all fail verify (277.02025ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:741:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/gate-formal.test.ts:804:1
+✖ FORMAL C1 --report may not point at the approval, index or credential (319.174875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /report/i. Input:
+
+  "Unknown option '--formal'"
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow-gate01b/tests/gate-formal.test.ts:813:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Unknown option '--formal'",
+    expected: /report/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+=== full current test file against baseline A source (appended after implementation) ===
+$ cd .scratch/gate01b/regression/base-A && node --test tests/gate-formal.test.ts
+exit 1 (red)
+✖ FORMAL C3 TAMPERED-CREDENTIAL and TAMPERED-APPROVAL fail verify with named digests (264.578875ms)
+✖ FORMAL C3 BROKEN-INDEX: a broken link, a stale entryHash and a missing membership all fail verify (256.064875ms)
+✖ FORMAL C1 --report may not point at the approval, index or credential (276.030916ms)
+✖ FORMAL C2 timeout: a killed step is failed with a null exit and no credential (278.699334ms)
+✖ FORMAL C3 verify names a changed config, a moved HEAD and a missing original (265.269875ms)
+✖ FORMAL C3 index append failure removes the unpublished credential and exits 2 (269.758875ms)
+ℹ tests 23
+ℹ pass 3
+ℹ fail 20
+✖ failing tests:
+✖ FORMAL CONTROL: signed run archives report/approval/credential, chains the index and verifies read-only (299.624ms)
+✖ FORMAL C1 SHORT-CASES: missing, duplicate and extra case declarations exit 2 with no side effects (527.048292ms)
+✖ FORMAL C1 HEAD-MISMATCH and CONFIG-MISMATCH name the field and write nothing (315.55ms)
+✖ FORMAL C1 approved object mismatch exits 2; verify after object change exits 1 (263.110542ms)
+✖ FORMAL C1 mid-run drift: an approved object changed by a step stops signing with exit 2 (266.807458ms)
+✖ FORMAL C1 in-repo approval path and symlink escape exit 2 (295.940083ms)
+✖ FORMAL C2 WRONG-EXIT: second step actual 0 but expected 1 fails, keeps the actual exit and skips the third (269.995291ms)
+✖ FORMAL C2 expected non-zero passes and later steps still run (259.262583ms)
+✖ FORMAL C2 reconcile function rejects a short or extra observation set and names the row (0.242875ms)
+✖ FORMAL C2 ENV-FAIL: missing environment exits 2 with no check or step (262.810875ms)
+✖ FORMAL C2 ENV-FAIL pre-check and mid-run drift fail with exit 1 and no credential (268.030917ms)
+✖ FORMAL C3 STALE-RUN: reusing a signed runId exits 2 before any execution and keeps the old artifacts (264.339208ms)
+✖ FORMAL C3 CREDENTIAL-EXISTS: a pre-existing run target is never overwritten (269.512125ms)
+✖ FORMAL C3 TAMPERED-REPORT: a changed archived report fails verify and names reportSha256 (264.08025ms)
+✖ FORMAL C3 TAMPERED-CREDENTIAL and TAMPERED-APPROVAL fail verify with named digests (264.578875ms)
+✖ FORMAL C3 BROKEN-INDEX: a broken link, a stale entryHash and a missing membership all fail verify (256.064875ms)
+✖ FORMAL C1 --report may not point at the approval, index or credential (276.030916ms)
+✖ FORMAL C2 timeout: a killed step is failed with a null exit and no credential (278.699334ms)
+✖ FORMAL C3 verify names a changed config, a moved HEAD and a missing original (265.269875ms)
+✖ FORMAL C3 index append failure removes the unpublished credential and exits 2 (269.758875ms)
