@@ -1,7 +1,7 @@
 ---
 title: 交付记录 · PF-CHECK-01-FIX
 doc_type: delivery_receipt
-status: DONE
+status: DONE_WITH_UNVERIFIED
 owner: builder-dsh
 last_verified: 2026-12-06
 verified_against: 2e3cac8b26b766f1afd39e48d02c44d7d4d00a39
@@ -220,6 +220,10 @@ test "$(git show "619b9de:$PF_STAGE_RAW" | tail -n 1)" = 'EXIT=1'
 - 复核证据：`/Users/zhuzhaoqi/.project-flow/provenance/projects/project-flow-618be4ea66ffff2f/pf-check-01-fix/grok-review.json`；manifest `.../2e3cac8b26b766f1afd39e48d02c44d7d4d00a39.json`，`closed=true`。
 - lead 复核：`npm run check` 1129/1129，`npm run docs:check` 通过，`git diff --check A D_FIX` 通过；随后由 lead 运行最终 `check-return --base=A`。
 
+## 需要人工复核
+
+- 无。
+
 ## 经验系统交付检查
 
 - **采用 L-002**：对四个非实现角色和 17 个 CR-16 原因码均用“同一干净对照 + 单变量反例”成对锁定；每个负例同时断言外层测试退出码和内层 `check-return` 的目标行，而不是只看聚合 findings。证据：`C1 SEAT-MATRIX ...` 与 `C2 CR16-ROW ...` 用例。
@@ -238,7 +242,9 @@ test "$(git show "619b9de:$PF_STAGE_RAW" | tail -n 1)" = 'EXIT=1'
 
 ## 需要决定
 
-- needs: none
+- needs: lead
 - blocking: false
 - question: 无。临时对象库取回、独立复核与 provenance manifest 已由 lead 收口；最终 `check-return` 在本回执提交后执行。
+- options: (A) 接受本回执的 `DONE_WITH_UNVERIFIED` 限制并进入最终 check-return；(B) 另派 dsh-audit 执行第二套回归后再关闭。本批选择 (A)，因为自动化证据已由 lead 重跑且 Grok 已独立复核。
+- recommendation: (A)。限制已在 `## 未验证` 明示，不把只读复核写成双执行器交叉验证。
 - consequence: 若最终 `check-return` 出现 CR-14/CR-16/CR-17 新错误，按错误点名回到对应证据或回执行修正，不以本回执的 `pass` 行替代。
