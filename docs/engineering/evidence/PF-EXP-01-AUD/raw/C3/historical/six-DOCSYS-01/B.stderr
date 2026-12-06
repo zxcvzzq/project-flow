@@ -1,0 +1,2 @@
+Warning: --base was not provided; scope checks rely on receipt declarations only and real changes may be missed (limited scope).
+Warning: task package has no doc_impact (update/note both missing); cannot verify that documents declared for update appear in the receipt ## 变更文件 (DOC-01 skipped). Not blocking: findings/summary and the exit code are unchanged.

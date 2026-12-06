@@ -1,0 +1,12 @@
+{
+  "name": "22-empty-exp-section",
+  "exit": 1,
+  "ok": false,
+  "errors": 1,
+  "warnings": 0,
+  "rules": [
+    "CR-09"
+  ],
+  "exp01": false,
+  "sixWarn": false
+}

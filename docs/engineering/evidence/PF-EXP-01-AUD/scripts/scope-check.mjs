@@ -1,0 +1,14 @@
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+const { matchesAny, normalizePath } = await import('/tmp/pf-exp01-aud/base/src/core/glob.ts');
+const REPO = '/Applications/My_everything/dsh/project-flow';
+const task = JSON.parse(fs.readFileSync('/tmp/pf-exp01-aud/base/docs/engineering/tasks/PF-EXP-01.task.json', 'utf8'));
+const allowed = task.allowed_paths.map(normalizePath);
+const forbidden = (task.forbidden_paths ?? []).map(normalizePath);
+const git = (a) => spawnSync('git', a, { cwd: REPO, encoding: 'utf8' }).stdout;
+const changed = git(['-c', 'core.quotepath=false', 'diff', '--name-only', '--no-renames', '9c21049e636ca3cad3720de59727931941acf060', '4408cdc45bf7da7ee95f72269463b2766789ce88']).split('\n').filter(Boolean);
+const rows = changed.map((p) => ({ path: p, allowed: matchesAny(allowed, p), forbidden: matchesAny(forbidden, p) }));
+fs.writeFileSync('/tmp/pf-exp01-aud/logs/c5-scope.json', JSON.stringify({ allowedCount: allowed.length, forbiddenCount: forbidden.length, changedCount: changed.length, rows }, null, 2) + '\n');
+console.log('changed=' + changed.length, 'allowed=' + rows.filter(r => r.allowed).length, 'forbidden=' + rows.filter(r => r.forbidden).length);
+for (const r of rows) if (!r.allowed || r.forbidden) console.log('OUT OF SCOPE', r);
+console.log(JSON.stringify(rows.map(r => (r.allowed ? 'OK ' : 'NO ') + r.path), null, 0));

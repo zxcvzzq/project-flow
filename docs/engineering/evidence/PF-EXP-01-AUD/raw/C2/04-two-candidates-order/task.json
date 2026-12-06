@@ -1,0 +1,45 @@
+{
+  "id": "AUD-C2-04",
+  "title": "Audit C2 fixture",
+  "plan_version": 1,
+  "role": "builder",
+  "read_only": true,
+  "reviewer": "lead",
+  "review_level": "L1",
+  "objective": "Exercise experience rendering.",
+  "allowed_paths": [
+    "docs/**"
+  ],
+  "forbidden_paths": [
+    "src/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "fixture criterion",
+      "evidence": "docs/evidence/audit-fixture.md"
+    }
+  ],
+  "doc_impact": {
+    "note": "audit fixture only"
+  },
+  "experience": {
+    "note": "检索命中两条，按 id 顺序注入。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; path check-return",
+        "rule": "first rule",
+        "why": "first why",
+        "evidence": "docs/engineering/ledger/经验台账.md"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; path check-return",
+        "rule": "second rule",
+        "why": "second why",
+        "evidence": "docs/engineering/ledger/经验台账.md"
+      }
+    ]
+  }
+}

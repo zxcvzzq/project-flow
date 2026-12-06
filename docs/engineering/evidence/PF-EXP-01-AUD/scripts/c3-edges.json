@@ -1,0 +1,27 @@
+[
+  {
+    "line": "- 采纳 L-001的做法。",
+    "exit": 0,
+    "exp01": true
+  },
+  {
+    "line": "- 采纳L-001",
+    "exit": 0,
+    "exp01": false
+  },
+  {
+    "line": "- 采纳 L-001。",
+    "exit": 0,
+    "exp01": false
+  },
+  {
+    "line": "- 未采纳 L-002：理由。",
+    "exit": 0,
+    "exp01": false
+  },
+  {
+    "line": "- 采纳 L-001（附注）。",
+    "exit": 0,
+    "exp01": false
+  }
+]

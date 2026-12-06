@@ -1,0 +1,3 @@
+lesson: ## 本次发现 is missing fields: review date.
+Path: /tmp/pf-exp01-aud/cases/C3/17-six-fields-minus-one/receipt.md
+Fix: Add all six fields as "- field: value"; no value may be empty.

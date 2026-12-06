@@ -1,0 +1,569 @@
+{
+  "total": 112,
+  "withoutExperience": 23,
+  "identicalWithoutExperience": 23,
+  "withExperience": 89,
+  "identicalWithExperience": 0,
+  "rows": [
+    {
+      "file": "docs/engineering/tasks/AUDIT-01.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/CLEAN-PLUGIN-01.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/DOCSYS-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/DOCSYS-02.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/DOGFOOD-01.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/DSH-INT-01.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/EXP-MCP-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/EXP-TOOL-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/FIX-CI-01.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/GATE-DRY-01.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/IMPROVE-P0-01.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/IMPROVE-P1-01.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/IMPROVE-P2-01.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/OPHOME-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-CHECK-01-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-CHECK-01-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-CHECK-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-CONTRACT-01-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-CONTRACT-01-FIX-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-CONTRACT-01-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-CONTRACT-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-01-FIX-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-01-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-02-AUD.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-02.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-03-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-03.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-04-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-04-FIX-AUD.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-04-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-04-FIX2.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-04-FIX3-AUD.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-04-FIX3.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-04.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-05-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-05-FIX-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-05-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-05.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-06-AUD.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-06.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-07-AUD.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-07.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-08-FIX.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-08-FIX2-AUD.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-08-FIX2.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EFF-08.task.json",
+      "hasExperience": false,
+      "identical": true
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EN-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-EXP-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-GATE-01A-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-GATE-01A.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-GATE-01B-FIX-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-GATE-01B-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-GATE-01B.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-MODEL-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-MODEL-DOC-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A1-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A1.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A2-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A2.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A3-AUD2.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A3-F2.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A3-FIX-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A3-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A3-FOLLOWUP.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A3.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A4-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A4-FIX-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A4-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A4.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A4V-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01A4V.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01B1-FIX-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01B1-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01B1-L-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01B1-L.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01B1-M-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01B1-M.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-01B1.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-02S-FIX-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-02S-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-OBS-02S.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02A-FIX1-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02A-FIX1.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02A-FIX2.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02A-FIX3-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02A-FIX3.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02A.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02B0-FIX-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02B0-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02B0.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02B1-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02B1.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02B2-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02B2.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02B3-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02B3.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02C-IMPL-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02C-IMPL.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02C-JOIN-FIX-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02C-JOIN-FIX.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02C-JOIN.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02C0-AUD.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-ROUTING-02C0.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-RUNS-01-AUDIT.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PF-RUNS-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PILOT-BRIEF-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/POLISH-EXP-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/PUSH-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/REVIEW-01.task.json",
+      "hasExperience": true,
+      "identical": false
+    },
+    {
+      "file": "docs/engineering/tasks/SCAFFOLD-02.task.json",
+      "hasExperience": true,
+      "identical": false
+    }
+  ]
+}

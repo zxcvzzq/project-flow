@@ -1,0 +1,83 @@
+[
+  {
+    "name": "01-note-missing-builder",
+    "briefDeterministic": true,
+    "dispatchDeterministic": true,
+    "crossEntryEqual": true,
+    "briefExit": 0,
+    "dispatchExit": 0,
+    "expHash": "b0b943af32a8"
+  },
+  {
+    "name": "02-note-blank-auditor-with-entries",
+    "briefDeterministic": true,
+    "dispatchDeterministic": true,
+    "crossEntryEqual": true,
+    "briefExit": 0,
+    "dispatchExit": 0,
+    "expHash": "3aa6041fb0f0"
+  },
+  {
+    "name": "03-zero-hit-explicit",
+    "briefDeterministic": true,
+    "dispatchDeterministic": true,
+    "crossEntryEqual": true,
+    "briefExit": 0,
+    "dispatchExit": 0,
+    "expHash": "cb01c18ccf54"
+  },
+  {
+    "name": "04-two-candidates-order",
+    "briefDeterministic": true,
+    "dispatchDeterministic": true,
+    "crossEntryEqual": true,
+    "briefExit": 0,
+    "dispatchExit": 0,
+    "expHash": "af0bcd10997c"
+  },
+  {
+    "name": "05-all-rejected",
+    "briefDeterministic": true,
+    "dispatchDeterministic": true,
+    "crossEntryEqual": true,
+    "briefExit": 0,
+    "dispatchExit": 0,
+    "expHash": "228780d45578"
+  },
+  {
+    "name": "06-source-unreadable-in-rejected",
+    "briefDeterministic": true,
+    "dispatchDeterministic": true,
+    "crossEntryEqual": true,
+    "briefExit": 0,
+    "dispatchExit": 0,
+    "expHash": "0327b027da85"
+  },
+  {
+    "name": "07-ambiguous-note-empty",
+    "briefDeterministic": true,
+    "dispatchDeterministic": true,
+    "crossEntryEqual": true,
+    "briefExit": 0,
+    "dispatchExit": 0,
+    "expHash": "fa37a74a9972"
+  },
+  {
+    "name": "08-unreadable-note-empty",
+    "briefDeterministic": true,
+    "dispatchDeterministic": true,
+    "crossEntryEqual": true,
+    "briefExit": 0,
+    "dispatchExit": 0,
+    "expHash": "1e34282f862e"
+  },
+  {
+    "name": "09-partial-candidate-fields",
+    "briefDeterministic": true,
+    "dispatchDeterministic": true,
+    "crossEntryEqual": true,
+    "briefExit": 0,
+    "dispatchExit": 0,
+    "expHash": "7d8ee521baca"
+  }
+]

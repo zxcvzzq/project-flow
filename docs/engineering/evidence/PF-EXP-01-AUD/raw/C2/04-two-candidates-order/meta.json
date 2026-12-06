@@ -1,0 +1,13 @@
+{
+  "briefDeterministic": true,
+  "dispatchDeterministic": true,
+  "crossEntryEqual": true,
+  "briefExit": 0,
+  "dispatchExit": 0,
+  "hashes": {
+    "brief": "30da2a2af9460093bfb6465ff5bc19494c3d8177421282bd19c2fa0ffb966a5a",
+    "dispatch": "405f9120bd42d95a2226706da990356f1d61db7d8199df4d79a055222d5d6e9f",
+    "expBrief": "af0bcd10997cf7aea0f6fdadce9f62b4db5d926dc5e8a21baf6bdcc8bf618e1d",
+    "expPrompt": "af0bcd10997cf7aea0f6fdadce9f62b4db5d926dc5e8a21baf6bdcc8bf618e1d"
+  }
+}

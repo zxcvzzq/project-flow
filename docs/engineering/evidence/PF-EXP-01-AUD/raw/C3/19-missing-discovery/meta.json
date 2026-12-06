@@ -1,0 +1,12 @@
+{
+  "name": "19-missing-discovery",
+  "exit": 1,
+  "ok": false,
+  "errors": 1,
+  "warnings": 0,
+  "rules": [
+    "CR-11"
+  ],
+  "exp01": false,
+  "sixWarn": false
+}

@@ -1,0 +1,1 @@
+{"schemaVersion":1,"ok":false,"summary":{"errors":1,"warnings":0},"findings":[{"rule":"CR-11","severity":"error","message":"## 本次发现 section is empty","hint":"Record findings inside the section; write \"无\" or \"无新增\" when there are none","path":"/tmp/pf-exp01-aud/cases/C3/20-empty-discovery/receipt.md","line":24}]}

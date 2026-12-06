@@ -1,0 +1,102 @@
+{
+  "allowedCount": 19,
+  "forbiddenCount": 14,
+  "changedCount": 19,
+  "rows": [
+    {
+      "path": "docs/DESIGN.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-01/verification.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/experience/GEN-PF-EXP-01.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EXP-01.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "src/commands/brief.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "src/commands/dispatch.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "src/core/brief.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "src/core/experience.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "tests/brief-core.test.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "tests/brief.test.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "tests/check-return-core.test.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "tests/check-return.test.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "tests/dispatch.test.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "tests/lesson.test.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "tests/mcp-server.test.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "tests/task-package-core.test.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "path": "tests/task-package.test.ts",
+      "allowed": true,
+      "forbidden": false
+    }
+  ]
+}

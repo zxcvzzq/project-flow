@@ -1,0 +1,2 @@
+Warning: --base was not provided; scope checks rely on receipt declarations only and real changes may be missed (limited scope).
+Warning: task package has no experience record (candidates/rejected/added/note are all empty or missing) (no project-library or kit experience search); before assigning, search with lesson suggest and the kit 06-通用经验, then record the conclusion in the task package.

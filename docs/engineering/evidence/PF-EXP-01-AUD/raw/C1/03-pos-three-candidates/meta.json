@@ -1,0 +1,19 @@
+{
+  "name": "03-pos-three-candidates",
+  "exit": {
+    "brief": 0,
+    "dispatch": 0,
+    "checkReturn": 0
+  },
+  "dispatchOutExists": true,
+  "before": {
+    "fixture": "cff9d2c46ab4bea2f4586c899d0b17e5c37516e2118b97629618cb8330a55f1c",
+    "operator": "572952c18ab86304c7df65ff2395309357abe86ab3ff00344c331214cd6d0224",
+    "kit": "47fc74257c9b5303b9bc29245ecca23e5acf2e7c71ab00bb7a5fee30c5200d59"
+  },
+  "after": {
+    "fixture": "cff9d2c46ab4bea2f4586c899d0b17e5c37516e2118b97629618cb8330a55f1c",
+    "operator": "572952c18ab86304c7df65ff2395309357abe86ab3ff00344c331214cd6d0224",
+    "kit": "47fc74257c9b5303b9bc29245ecca23e5acf2e7c71ab00bb7a5fee30c5200d59"
+  }
+}

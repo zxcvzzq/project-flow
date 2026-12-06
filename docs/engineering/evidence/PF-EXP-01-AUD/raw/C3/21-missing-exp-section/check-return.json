@@ -1,0 +1,1 @@
+{"schemaVersion":1,"ok":false,"summary":{"errors":1,"warnings":0},"findings":[{"rule":"CR-09","severity":"error","message":"Missing ## 经验系统交付检查 section","hint":"Add the section; write \"无新增经验/知识/规则\" when nothing was added","path":"/tmp/pf-exp01-aud/cases/C3/21-missing-exp-section/receipt.md"}]}

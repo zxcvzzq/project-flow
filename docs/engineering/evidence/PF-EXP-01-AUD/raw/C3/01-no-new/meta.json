@@ -1,0 +1,10 @@
+{
+  "name": "01-no-new",
+  "exit": 0,
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "rules": [],
+  "exp01": false,
+  "sixWarn": false
+}

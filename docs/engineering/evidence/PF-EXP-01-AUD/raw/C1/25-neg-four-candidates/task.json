@@ -1,0 +1,59 @@
+{
+  "id": "AUD-C1",
+  "title": "Audit C1 fixture",
+  "plan_version": 1,
+  "role": "builder",
+  "read_only": true,
+  "reviewer": "lead",
+  "review_level": "L1",
+  "objective": "Exercise experience validation.",
+  "allowed_paths": [
+    "docs/**"
+  ],
+  "forbidden_paths": [
+    "src/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "fixture criterion",
+      "evidence": "docs/evidence/audit-fixture.md"
+    }
+  ],
+  "doc_impact": {
+    "note": "audit fixture only"
+  },
+  "experience": {
+    "note": "four",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; path f1",
+        "rule": "rule 1",
+        "why": "why 1",
+        "evidence": "docs/engineering/ledger/经验台账.md"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; path f2",
+        "rule": "rule 2",
+        "why": "why 2",
+        "evidence": "docs/engineering/ledger/经验台账.md"
+      },
+      {
+        "id": "L-003",
+        "hit": "project; path f3",
+        "rule": "rule 3",
+        "why": "why 3",
+        "evidence": "docs/engineering/ledger/经验台账.md"
+      },
+      {
+        "id": "L-004",
+        "hit": "project; path f4",
+        "rule": "rule 4",
+        "why": "why 4",
+        "evidence": "docs/engineering/ledger/经验台账.md"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"schemaVersion":1,"ok":false,"summary":{"errors":1,"warnings":0},"findings":[{"rule":"CR-11","severity":"error","message":"Missing ## 本次发现 section","hint":"Add the ## 本次发现 section; write \"无\" or \"无新增\" when there is nothing","path":"/tmp/pf-exp01-aud/cases/C3/19-missing-discovery/receipt.md"}]}

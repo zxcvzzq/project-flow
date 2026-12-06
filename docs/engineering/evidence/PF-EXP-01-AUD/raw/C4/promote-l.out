@@ -1,0 +1,21 @@
+# Starter-kit improvement proposal: 形状校验收敛到共享解析器并同步旧断言。
+
+## Candidate entry
+
+- ID: L-003
+- Maturity: E1_EVIDENCED
+- Scope: GLOBAL
+- Status: PROPOSED
+- Source: /tmp/pf-exp01-aud/c4/receipt-six.md @ fixture
+- Trigger: 冻结判据把软告警升级为硬拒绝。
+- Conclusion: 形状校验收敛到共享解析器并同步旧断言。
+- Evidence: 两次旧断言先红后绿。
+- Applies to: 多入口共享解析器。
+- Invalidation: 产品要求保留旧告警。
+- Review: 2026-12-06。
+
+## Boundary
+
+- Single-project evidence: one project only, with no cross-project reproduction; maturity stays E1_EVIDENCED.
+- Not cross-project verified: do not treat it as a mandatory rule or write it into the starter kit directly; re-verify in the target project first.
+- Needs review: a starter-kit maintainer reviews it before inclusion; this proposal changes neither the kit nor the ledger status.

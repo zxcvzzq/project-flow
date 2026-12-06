@@ -1,0 +1,10 @@
+{
+  "name": "17-six-fields-minus-one",
+  "exit": 0,
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "rules": [],
+  "exp01": true,
+  "sixWarn": true
+}

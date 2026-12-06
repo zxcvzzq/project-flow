@@ -1,0 +1,3 @@
+dispatch: Invalid task package: Task package field experience.candidates must be an array.
+Path: /tmp/pf-exp01-aud/cases/C1/14-neg-candidates-null/task.json
+Fix: Fix the --task file to follow the flat top-level task package model: id, role, objective and criteria are required; criteria must be non-empty and each entry needs an id; legacy access.*/review.* still parses with a migration warning.

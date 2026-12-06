@@ -1,0 +1,70 @@
+[
+  {
+    "file": "docs/engineering/tasks/AUDIT-01.task.json",
+    "briefExit": [
+      0,
+      0
+    ],
+    "briefStdoutEqual": true,
+    "briefStderrEqual": true,
+    "dispatchExit": [
+      0,
+      0
+    ],
+    "dispatchStdoutEqual": true,
+    "dispatchStderrEqual": true,
+    "briefBytes": 5331,
+    "dispatchBytes": 12640
+  },
+  {
+    "file": "docs/engineering/tasks/CLEAN-PLUGIN-01.task.json",
+    "briefExit": [
+      0,
+      0
+    ],
+    "briefStdoutEqual": true,
+    "briefStderrEqual": true,
+    "dispatchExit": [
+      0,
+      0
+    ],
+    "dispatchStdoutEqual": true,
+    "dispatchStderrEqual": true,
+    "briefBytes": 4796,
+    "dispatchBytes": 11980
+  },
+  {
+    "file": "docs/engineering/tasks/DOGFOOD-01.task.json",
+    "briefExit": [
+      0,
+      0
+    ],
+    "briefStdoutEqual": true,
+    "briefStderrEqual": true,
+    "dispatchExit": [
+      0,
+      0
+    ],
+    "dispatchStdoutEqual": true,
+    "dispatchStderrEqual": true,
+    "briefBytes": 4199,
+    "dispatchBytes": 11204
+  },
+  {
+    "file": "docs/engineering/tasks/DSH-INT-01.task.json",
+    "briefExit": [
+      0,
+      0
+    ],
+    "briefStdoutEqual": true,
+    "briefStderrEqual": true,
+    "dispatchExit": [
+      0,
+      0
+    ],
+    "dispatchStdoutEqual": true,
+    "dispatchStderrEqual": true,
+    "briefBytes": 5257,
+    "dispatchBytes": 12433
+  }
+]

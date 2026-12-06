@@ -1,0 +1,1 @@
+{"schemaVersion":1,"ok":false,"summary":{"errors":1,"warnings":0},"findings":[{"rule":"CR-09","severity":"error","message":"## 经验系统交付检查 section is empty","hint":"Record the experience found and why it was adopted; write \"无新增经验/知识/规则\" when nothing was added","path":"/tmp/pf-exp01-aud/cases/C3/22-empty-exp-section/receipt.md","line":21}]}

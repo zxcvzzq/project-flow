@@ -1,0 +1,3 @@
+A-findings-first-closes exit=0 rules=- EXP-01=false
+B-findings-only-no-discovery exit=0 rules=- EXP-01=false
+C-discovery-first-free exit=0 rules=- EXP-01=true
