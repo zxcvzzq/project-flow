@@ -119,29 +119,96 @@ FIX-OBS REPORT-PARENT-FILE NEGATIVE:  status=2  error.message="--report parent p
   "head": "6d7cc6d448ce73882f8959c9187216d5dc38332d",
   "changedCount": 27,
   "commands": [
-    {"command": "node --test --test-reporter=tap --test-name-pattern='^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$' tests/gate-formal.test.ts", "exitCode": 1, "total": 2, "passed": 0, "failed": 2},
-    {"command": "node --test --test-reporter=tap --test-name-pattern='^FORMAL FIX C1-REPORT-(IS-DIR|PARENT-FILE)$' tests/gate-formal.test.ts", "exitCode": 0, "total": 2, "passed": 2, "failed": 0},
-    {"command": "node --test tests/gate-formal.test.ts", "exitCode": 0, "total": 25, "passed": 25, "failed": 0},
-    {"command": "node --test tests/gate.test.ts tests/gate-environment.test.ts tests/doctor-gate.test.ts tests/run-log.test.ts", "exitCode": 0, "total": 35, "passed": 35, "failed": 0},
-    {"command": "node .scratch/<temp>/legacy.mjs", "exitCode": 0, "total": 7, "passed": 7, "failed": 0},
-    {"command": "npm run build", "exitCode": 0},
-    {"command": "npm run docs:check", "exitCode": 0},
-    {"command": "npm run check", "exitCode": 0, "total": 1154, "passed": 1154, "failed": 0},
-    {"command": "git diff --check A_FIX D_FIX", "exitCode": 0}
+    {
+      "command": "node --test tests/gate-formal.test.ts",
+      "exitCode": 0,
+      "total": 25,
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "command": "node --test tests/gate.test.ts tests/gate-environment.test.ts tests/doctor-gate.test.ts tests/run-log.test.ts",
+      "exitCode": 0,
+      "total": 35,
+      "passed": 35,
+      "failed": 0
+    },
+    {
+      "command": "node .scratch/<temp>/legacy.mjs",
+      "exitCode": 0,
+      "total": 7,
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run docs:check",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "total": 1154,
+      "passed": 1154,
+      "failed": 0
+    },
+    {
+      "command": "git diff --check A_FIX D_FIX",
+      "exitCode": 0
+    }
   ],
   "evidence": [
-    {"path": "docs/DESIGN.md", "blob": "76386ab33244c414fcba29af90d3766baeb488be"},
-    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/observations.json", "blob": "384be44de39605c529809b53b909fe9efa4a5908"},
-    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/regression.md", "blob": "1e558e1db3fcbdd10806cdac7089904a8de58d17"},
-    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/red.log", "blob": "aaf120f2632d2c971ea5adc47a69e242b57fca12"},
-    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/green.log", "blob": "633237740873c737166431866b97aa9e690cda86"},
-    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/formal.log", "blob": "9272acb9489eb8cc446265f289f8cf2273ebeb37"},
-    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.log", "blob": "ec31a72d890bf95f030a631ab6eefb3319ae283f"},
-    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-records.json", "blob": "05c917625559029ca0359d624fba48011c152032"},
-    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/full-check.log", "blob": "906c1b774759700d32b94c160bdf7eea055c268b"},
-    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/build.log", "blob": "d7580f3a6d9351952a145c40bda5273cd886b884"},
-    {"path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/docs-check.log", "blob": "565910bf39506b8f0f1db02576cdb8ae9def0ef6"},
-    {"path": "docs/engineering/experience/GEN-PF-GATE-01B-FIX.md", "blob": "b1ed78e47a05a0c2e75746cef4adcaba5f3711ce"}
+    {
+      "path": "docs/DESIGN.md",
+      "blob": "76386ab33244c414fcba29af90d3766baeb488be"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/observations.json",
+      "blob": "384be44de39605c529809b53b909fe9efa4a5908"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/regression.md",
+      "blob": "1e558e1db3fcbdd10806cdac7089904a8de58d17"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/red.log",
+      "blob": "aaf120f2632d2c971ea5adc47a69e242b57fca12"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/green.log",
+      "blob": "633237740873c737166431866b97aa9e690cda86"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/formal.log",
+      "blob": "9272acb9489eb8cc446265f289f8cf2273ebeb37"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-targeted.log",
+      "blob": "ec31a72d890bf95f030a631ab6eefb3319ae283f"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/legacy-records.json",
+      "blob": "05c917625559029ca0359d624fba48011c152032"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/full-check.log",
+      "blob": "906c1b774759700d32b94c160bdf7eea055c268b"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/build.log",
+      "blob": "d7580f3a6d9351952a145c40bda5273cd886b884"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-01B-FIX/raw/docs-check.log",
+      "blob": "565910bf39506b8f0f1db02576cdb8ae9def0ef6"
+    },
+    {
+      "path": "docs/engineering/experience/GEN-PF-GATE-01B-FIX.md",
+      "blob": "b1ed78e47a05a0c2e75746cef4adcaba5f3711ce"
+    }
   ]
 }
 ```
