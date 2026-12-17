@@ -4,35 +4,18 @@ doc_type: delivery_receipt
 status: DONE_WITH_UNVERIFIED
 owner: a1-replacement-builder
 last_verified: 2026-12-18
-verified_against: 786e9df1f6180fdc47d7298064b127ece36cc4d5
+verified_against: 2ee6074e62020a5122d3376ac4b2ba0d202e6449
 ---
 
 # 交付记录：PF-RUN-FACTS-01
 
 ## 一句话结果
 
-在已审候选 `786e9df1f6180fdc47d7298064b127ece36cc4d5` 的直接子版本修复了三个问题：旧终态 `at` 是结束时刻；矛盾的 session/start 不产生已观察时长或交付事实；普通查询折叠同一账本的精确重复。原写入入口和以往证据保持不变。新提交由 Lead 从 Git 精确固定，本回执以被审父版本为对照，不是签批。
+本修订只补充独审 F2 的披露，不改产品、测试、探针或历史清单。2ee6074e62020a5122d3376ac4b2ba0d202e6449 的历史回执和独审原件保留，独审 F1 尚未关闭。
 
 ## 变更文件
 
-- `src/core/agent-runs.ts`
-- `src/core/project-status.ts`
-- `tests/agent-runs.test.ts`
-- `tests/project-status-core.test.ts`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/positive.md`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/negative.md`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/regression.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/manifest.json`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/cli-ceiling-first.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/cli-repair.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/extended-base.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/extended-first.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/git-healthy.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/git-ledger.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/project-status.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/red-targeted.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/run-facts.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/typecheck.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/f2-disclosure-manifest.json`
 
 ## 逐条判据结论
 
@@ -40,9 +23,13 @@ verified_against: 786e9df1f6180fdc47d7298064b127ece36cc4d5
 |---|---|---|
 | C1 | 保留普通 runner 两次临时 worktree 场景、队列与真实端点的区分；旧终态保留真实结束，有时长可带推断起点，无时长不伪造 | `repair-01/positive.md`、`repair-01/raw/run-facts.log` |
 | C2 | session 或显式开始冲突在两种输入顺序下均标出、保留原行和收尾时刻；精确重复查询只计一次 | `repair-01/negative.md`、`repair-01/raw/project-status.log`、`repair-01/raw/cli-repair.log` |
-| C3 | 只改白名单文件及本轮证据，保留历史原件；提交父版本和逐件 SHA-256 可复核 | `repair-01/manifest.json`、`repair-01/regression.log` |
+| C3 | 本次仅补 F2 文档披露；历史清单与当前修订清单分开，不重封旧证据 | `repair-01/f2-disclosure-manifest.json` |
 
 ## 验证证据
+
+以下是历史对象的结果，不将它们视为对本次仅文档修订的新提交复验。
+
+- 独审对象 `2ee6074e62020a5122d3376ac4b2ba0d202e6449`：新增独立探针 68/68；原冻结回放 31/32、退出 1。原断言 25 与冲突时间投影口径尚待裁决，不称 32/32 或 F1 已关闭。
 
 - 先红：冻结父版本，使用同三项新断言，0/3，exit 1。后绿：候选新增三项随 PF-RUN-FACTS-01 定向总组 11/11，exit 0。
 - project-status 全组 39/39；4 项正常 Git 账本回归 4/4；类型检查 exit 0。
@@ -50,7 +37,9 @@ verified_against: 786e9df1f6180fdc47d7298064b127ece36cc4d5
 
 ## 未验证
 
-独立原口径的 32 项、全量测试、真实 Provider、正式验收均未由 Builder 确认；原 26/32 独审证据保留，待独审者按新版本复验。
+- 历史对象 `021c609` 未取得。独审在其固定输入中查找退出 128；未恢复该对象，不把其旧结果归给任何新提交。
+- 真实外部 Provider 行为未验证；实际服务模型也独立列为未验证。配置名或合成执行器结果不能证明真实 Provider 或实际服务模型。
+- 原冻结回放尚未通过、全量测试尚未通过复验，未正式验收。旧 26/32 和本次父对象的 31/32 均保留。
 
 ## 自决记录
 

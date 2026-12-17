@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-RUN-FACTS-01",
+  "actor": "a1-replacement-builder",
+  "generatedAt": "2026-12-17T23:38:37.087268+00:00",
+  "baseCommit": "2ee6074e62020a5122d3376ac4b2ba0d202e6449",
+  "scope": "F2 receipt disclosure only; F1 and all old evidence remain unmodified",
+  "priorAuditSummarySha256": "22bfb03d23e9e15accee0d703ee5c46116a2b26cb8d6bc1dc9d9e7821210a500",
+  "priorExactAudit": {
+    "targetCommit": "2ee6074e62020a5122d3376ac4b2ba0d202e6449",
+    "freshPassed": 68,
+    "freshTotal": 68,
+    "frozenPassed": 31,
+    "frozenTotal": 32,
+    "frozenExit": 1,
+    "historicalObject": "021c609",
+    "historicalLookupExit": 128,
+    "actualServedModel": "unverified",
+    "realExternalProvider": "unverified"
+  },
+  "items": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUN-FACTS-01.md",
+      "size": 3108,
+      "sha256": "89d25fd7f01b778349ec40a21025c480673bbbb4a4802de56e7c94efcea3a0af"
+    }
+  ]
+}
