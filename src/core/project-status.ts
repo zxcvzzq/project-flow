@@ -14,8 +14,8 @@ import { createHash } from 'node:crypto';
 import { extractChangedPaths, extractReviewSections, parseReceipt } from './receipt.ts';
 import { findSection } from './sections.ts';
 import type { Receipt } from './receipt.ts';
-import { parseAgentRunLedgerText } from './agent-runs.ts';
-import type { AgentRunEntry } from './agent-runs.ts';
+import { parseAgentRunLedgerText, resolveStartSemantics } from './agent-runs.ts';
+import type { AgentRunEntry, OpenAttemptEntry, RunStartSemantics } from './agent-runs.ts';
 import { parseTaskPackageEstimate, parseTaskPackageJson } from './task-package.ts';
 import type { TaskPackageEstimate } from './task-package.ts';
 import type { FlowConfig } from './config.ts';
@@ -99,6 +99,7 @@ export interface Diagnostic {
     | 'ledger-missing'
     | 'run-duplicate-dropped'
     | 'run-key-conflict'
+    | 'run-partial'
     | 'scan-permission'
     | 'symlink-skipped'
     | 'scan-depth-cap'
@@ -157,7 +158,8 @@ export interface RunStatus {
   plannedAgent: Fact<string>;
   effort: Fact<string>;
   executor: string;
-  exitCode: number;
+  /** null only for an open (queued/started) attempt with no end event yet. */
+  exitCode: number | null;
   signal: string;
   failure: string;
   startedAt: Fact<string>;
@@ -170,6 +172,17 @@ export interface RunStatus {
   runningCoverage: Fact<string>;
   worktreeId: string;
   evidenceIds: string[];
+  /** PF-RUN-FACTS-01 additive lifecycle fields (emitted only for lifecycle rows). */
+  lifecyclePhase?: Fact<'queued' | 'started' | 'ended'>;
+  queuedAt?: Fact<string>;
+  durationMs?: Fact<number>;
+  startSemantics?: Fact<RunStartSemantics>;
+  project?: Fact<string>;
+  projectKey?: Fact<string>;
+  cwdId?: Fact<string>;
+  sessionSource?: Fact<string>;
+  /** Present only when same-key rows disagree on role (role ambiguity is kept visible). */
+  roleCandidates?: Fact<string[]>;
 }
 
 export interface BudgetEntry {
@@ -1216,7 +1229,10 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
 
   // -- ledger runs -----------------------------------------------------------
   const runKey = (taskId: string, runId: string, attempt: number): string => taskId + '|' + runId + '|' + attempt;
-  const ledgerRecords: Array<{ record: AgentRunEntry; worktreeId: string; blobRelPath: string; lineNo: number }> = [];
+  type LedgerEntry =
+    | { kind: 'ended'; record: AgentRunEntry; worktreeId: string; blobRelPath: string; lineNo: number }
+    | { kind: 'open'; open: OpenAttemptEntry; worktreeId: string; blobRelPath: string; lineNo: number };
+  const ledgerRecords: LedgerEntry[] = [];
   for (const blob of [...input.ledgers].sort((a, b) => compareStr(a.relPath, b.relPath))) {
     for (const worktreeId of blob.worktreeIds) {
       const parsed = parseAgentRunLedgerText(blob.text, true);
@@ -1249,26 +1265,54 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
         attempt: null,
       });
       void evId;
-      const validRecords = parsed.records;
-      let seenIndex = 0;
-      for (const record of validRecords) {
-        // locate a plausible line number for evidence: first line whose parse matches the record
-        let located = -1;
+      const locateLine = (match: (candidate: Record<string, unknown>) => boolean): number => {
         for (let i = 0; i < lines.length; i += 1) {
           const text = (lines[i] ?? '').trim();
           if (text === '') continue;
           try {
             const candidate = JSON.parse(text) as Record<string, unknown>;
-            if (candidate.runId === record.runId && candidate.attempt === record.attempt && candidate.taskId === record.taskId) {
-              located = i + 1;
-              break;
-            }
+            if (match(candidate)) return i + 1;
           } catch {
             // bad line; keep scanning
           }
         }
+        return -1;
+      };
+      let seenIndex = 0;
+      for (const record of parsed.records) {
+        // locate a plausible line number for evidence: first line whose parse matches the record
+        const located = locateLine(
+          (candidate) =>
+            candidate.runId === record.runId &&
+            candidate.attempt === record.attempt &&
+            candidate.taskId === record.taskId &&
+            (record.phase === 'ended' ? candidate.phase === 'ended' : candidate.phase === undefined),
+        );
         seenIndex += 1;
-        ledgerRecords.push({ record, worktreeId, blobRelPath: blob.relPath, lineNo: located > 0 ? located : seenIndex });
+        ledgerRecords.push({
+          kind: 'ended',
+          record,
+          worktreeId,
+          blobRelPath: blob.relPath,
+          lineNo: located > 0 ? located : seenIndex,
+        });
+      }
+      for (const open of parsed.openAttempts) {
+        const located = locateLine(
+          (candidate) =>
+            candidate.runId === open.runId &&
+            candidate.attempt === open.attempt &&
+            candidate.taskId === open.taskId &&
+            candidate.phase === open.phase,
+        );
+        seenIndex += 1;
+        ledgerRecords.push({
+          kind: 'open',
+          open,
+          worktreeId,
+          blobRelPath: blob.relPath,
+          lineNo: located > 0 ? located : seenIndex,
+        });
       }
     }
   }
@@ -1277,122 +1321,421 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
     pushDiag('ledger-missing', input.worktrees.length, 'no dispatch ledger found in any worktree; run absence is unknown, not zero', null);
   }
 
-  // Deduplicate by (taskId, runId, attempt): identical records collapse; different records conflict.
-  const runsByKey = new Map<string, { record: AgentRunEntry; worktreeId: string; blobRelPath: string; lineNo: number; identical: number; conflicts: number }>();
+  // Group by (taskId, runId, attempt): identical rows collapse; different rows conflict;
+  // an open queued/started row paired with an end row merges into one attempt instead of
+  // being mistaken for a conflict (the end row's `at` is its closing time, never reused as
+  // a start anchor to stack durationMs a second time).
+  type EndedEntry = Extract<LedgerEntry, { kind: 'ended' }>;
+  type OpenEntry = Extract<LedgerEntry, { kind: 'open' }>;
+  const groups = new Map<string, { ended: EndedEntry[]; open: OpenEntry[] }>();
+  const endedSeen = new Map<string, Set<string>>();
+  const openSeen = new Map<string, Set<string>>();
   let dupDropped = 0;
-  let keyConflicts = 0;
   for (const entry of ledgerRecords) {
-    const key = runKey(entry.record.taskId, entry.record.runId, entry.record.attempt);
-    const existing = runsByKey.get(key);
-    if (existing === undefined) {
-      runsByKey.set(key, { record: entry.record, worktreeId: entry.worktreeId, blobRelPath: entry.blobRelPath, lineNo: entry.lineNo, identical: 1, conflicts: 0 });
-      continue;
+    const taskId = entry.kind === 'ended' ? entry.record.taskId : entry.open.taskId;
+    const runId = entry.kind === 'ended' ? entry.record.runId : entry.open.runId;
+    const attempt = entry.kind === 'ended' ? entry.record.attempt : entry.open.attempt;
+    const key = runKey(taskId, runId, attempt);
+    let group = groups.get(key);
+    if (group === undefined) {
+      group = { ended: [], open: [] };
+      groups.set(key, group);
     }
-    if (JSON.stringify(existing.record) === JSON.stringify(entry.record)) {
-      existing.identical += 1;
-      dupDropped += 1;
-      continue;
-    }
-    // same key, different content: keep the earliest by at (stable), count the conflict
-    existing.conflicts += 1;
-    keyConflicts += 1;
-    if (Date.parse(entry.record.at) < Date.parse(existing.record.at) || !isIsoTime(existing.record.at)) {
-      existing.record = entry.record;
-      existing.worktreeId = entry.worktreeId;
+    if (entry.kind === 'ended') {
+      const canonical = JSON.stringify(entry.record);
+      let seen = endedSeen.get(key);
+      if (seen === undefined) {
+        seen = new Set();
+        endedSeen.set(key, seen);
+      }
+      if (seen.has(canonical)) {
+        dupDropped += 1;
+        continue;
+      }
+      seen.add(canonical);
+      group.ended.push(entry);
+    } else {
+      const canonical = JSON.stringify(entry.open);
+      let seen = openSeen.get(key);
+      if (seen === undefined) {
+        seen = new Set();
+        openSeen.set(key, seen);
+      }
+      if (seen.has(canonical)) {
+        dupDropped += 1;
+        continue;
+      }
+      seen.add(canonical);
+      group.open.push(entry);
     }
   }
-  if (dupDropped > 0) {
-    pushDiag('run-duplicate-dropped', dupDropped, 'identical ledger records across worktrees/lines collapsed to one run key', null);
-  }
-  if (keyConflicts > 0) {
-    pushDiag('run-key-conflict', keyConflicts, 'same (taskId, runId, attempt) with differing ledger content; earliest-at record kept', null);
-  }
+
+  const identityCompatible = (record: AgentRunEntry, open: OpenAttemptEntry): boolean => {
+    if (
+      record.role !== open.role ||
+      record.profile !== open.profile ||
+      record.model !== open.model ||
+      record.executor !== open.executor ||
+      record.receiptPath !== open.receiptPath
+    ) {
+      return false;
+    }
+    for (const field of ['project', 'projectKey', 'cwd', 'cwdId', 'sessionSource'] as const) {
+      const left = record[field];
+      const right = open[field];
+      if (left !== undefined && right !== undefined && left !== right) return false;
+    }
+    return true;
+  };
+  const openCompatible = (left: OpenAttemptEntry, right: OpenAttemptEntry): boolean => {
+    if (
+      left.role !== right.role ||
+      left.profile !== right.profile ||
+      left.model !== right.model ||
+      left.executor !== right.executor ||
+      left.receiptPath !== right.receiptPath
+    ) {
+      return false;
+    }
+    for (const field of ['project', 'projectKey', 'cwd', 'cwdId', 'sessionSource'] as const) {
+      const a = left[field];
+      const b = right[field];
+      if (a !== undefined && b !== undefined && a !== b) return false;
+    }
+    return true;
+  };
 
   const plannedAgentByTask = new Map<string, string>();
   for (const task of tasks.values()) {
     if (task.estimate?.agent !== undefined) plannedAgentByTask.set(task.taskId, task.estimate.agent);
   }
 
-  const runs: RunStatus[] = [];
-  for (const key of [...runsByKey.keys()].sort()) {
-    const kept = runsByKey.get(key);
-    if (kept === undefined) continue;
-    const record = kept.record;
-    const runEvId = evidence.add({
-      id: `ev-${projectId}-run-${record.runId}-${record.attempt}`,
-      projectId,
-      worktreeId: kept.worktreeId,
-      kind: 'agent-run',
-      docId: record.taskId,
-      revision: null,
-      locator: `${kept.blobRelPath}:${kept.lineNo}`,
-      runId: record.runId,
-      attempt: record.attempt,
+  const keyEntries = [...groups.keys()].sort();
+  const resolved: Array<{ ended?: EndedEntry; open?: OpenEntry; roles: Set<string> }> = [];
+  let keyConflicts = 0;
+  let partialAttempts = 0;
+  for (const key of keyEntries) {
+    const group = groups.get(key);
+    if (group === undefined) continue;
+    const roles = new Set<string>();
+    for (const entry of group.ended) roles.add(entry.record.role);
+    for (const entry of group.open) roles.add(entry.open.role);
+    let keptEnded: EndedEntry | undefined;
+    if (group.ended.length > 0) {
+      keptEnded = group.ended[0];
+      for (let index = 1; index < group.ended.length; index += 1) {
+        const entry = group.ended[index] as EndedEntry;
+        keyConflicts += 1;
+        const current = keptEnded as EndedEntry;
+        if (Date.parse(entry.record.at) < Date.parse(current.record.at) || !isIsoTime(current.record.at)) {
+          keptEnded = entry;
+        }
+      }
+    }
+    let mergedOpen: OpenEntry | undefined;
+    if (keptEnded !== undefined) {
+      for (const openEntry of group.open) {
+        if (!identityCompatible(keptEnded.record, openEntry.open)) {
+          keyConflicts += 1;
+          continue;
+        }
+        if (mergedOpen === undefined) {
+          mergedOpen = openEntry;
+          continue;
+        }
+        const previous = mergedOpen.open;
+        const next = openEntry.open;
+        if (previous.phase === 'queued' && next.phase === 'started') {
+          mergedOpen = openEntry;
+          continue;
+        }
+        if (previous.phase === 'started' && next.phase === 'queued') continue;
+        keyConflicts += 1;
+        if (Date.parse(next.at) < Date.parse(previous.at) || !isIsoTime(previous.at)) mergedOpen = openEntry;
+      }
+    }
+    let keptOpen: OpenEntry | undefined;
+    if (keptEnded === undefined && group.open.length > 0) {
+      keptOpen = group.open[0];
+      for (let index = 1; index < group.open.length; index += 1) {
+        const entry = group.open[index] as OpenEntry;
+        const current = keptOpen as OpenEntry;
+        if (openCompatible(current.open, entry.open)) {
+          if (current.open.phase === 'queued' && entry.open.phase === 'started') {
+            keptOpen = entry;
+            continue;
+          }
+          if (current.open.phase === 'started' && entry.open.phase === 'queued') continue;
+        }
+        keyConflicts += 1;
+        if (Date.parse(entry.open.at) < Date.parse(current.open.at) || !isIsoTime(current.open.at)) keptOpen = entry;
+      }
+    }
+    const openForMerge = keptEnded !== undefined ? mergedOpen : keptOpen;
+    resolved.push({
+      ...(keptEnded !== undefined ? { ended: keptEnded } : {}),
+      ...(openForMerge !== undefined ? { open: openForMerge } : {}),
+      roles,
     });
-    const presenceKey = [kept.worktreeId, record.receiptPath].join('::');
+  }
+
+  if (dupDropped > 0) {
+    pushDiag('run-duplicate-dropped', dupDropped, 'identical ledger records across worktrees/lines collapsed to one run key', null);
+  }
+  if (keyConflicts > 0) {
+    pushDiag('run-key-conflict', keyConflicts, 'same (taskId, runId, attempt) with differing ledger content; earliest-at record kept', null);
+  }
+  const roleCandidatesFor = (roles: Set<string>, runEvId: string): Partial<Pick<RunStatus, 'roleCandidates'>> =>
+    roles.size > 1 ? { roleCandidates: factKnown([...roles].sort(), [runEvId]) } : {};
+
+  const runs: RunStatus[] = [];
+  for (const item of resolved) {
+    if (item.ended !== undefined) {
+      const kept = item.ended;
+      const record = kept.record;
+      const runEvId = evidence.add({
+        id: `ev-${projectId}-run-${record.runId}-${record.attempt}`,
+        projectId,
+        worktreeId: kept.worktreeId,
+        kind: 'agent-run',
+        docId: record.taskId,
+        revision: null,
+        locator: `${kept.blobRelPath}:${kept.lineNo}`,
+        runId: record.runId,
+        attempt: record.attempt,
+      });
+      const presenceKey = [kept.worktreeId, record.receiptPath].join('::');
+      const presence = input.ledgerReceiptPresence[presenceKey];
+      let receiptPresence: Fact<'present' | 'missing'>;
+      if (presence === 'present') {
+        receiptPresence = factKnown('present', taskReceiptEvidence(receipts, record.taskId));
+      } else if (presence === 'missing') {
+        receiptPresence = factKnown('missing', []);
+      } else if (presence === 'out-of-scope') {
+        receiptPresence = factUnknown<'present' | 'missing'>('receiptPath in the ledger points outside docs/engineering/tasks; never stat-ed', []);
+        pushDiag('receipt-path-out-of-scope', 1, 'ledger receiptPath left the receipt directory; existence not checked', record.receiptPath);
+      } else {
+        receiptPresence = factUnknown<'present' | 'missing'>('receipt existence was not observable for this ledger line', []);
+      }
+      const taskFacts = tasks.get(record.taskId);
+      let delivered: Fact<boolean>;
+      if (typeof record.delivered === 'boolean') {
+        delivered = factKnown(record.delivered, [runEvId]);
+      } else if (record.exitCode === 0 && receiptPresence.value === 'missing') {
+        delivered = factUnknown<boolean>('exit 0 without a delivered field and no receipt at the declared path; exit alone cannot confirm delivery', [runEvId]);
+      } else if (record.exitCode === 0) {
+        delivered = factUnknown<boolean>('exit 0 alone is not a delivery verdict; no delivered field on this ledger line', [runEvId]);
+      } else {
+        delivered = factUnknown<boolean>('failed process without a delivered field; delivery not recorded', [runEvId]);
+      }
+      const ok: Fact<boolean> =
+        typeof record.ok === 'boolean'
+          ? factKnown(record.ok, [runEvId])
+          : factUnknown<boolean>('ledger line has no ok field (legacy format); checkReturn verdict not observable', [runEvId]);
+      const deliveryFailure: Fact<string> =
+        typeof record.deliveryFailure === 'string'
+          ? factKnown(record.deliveryFailure, [runEvId])
+          : factUnknown<string>('no deliveryFailure recorded on this line', [runEvId]);
+      const merged = item.open?.open;
+      const lifecycle = record.phase === 'ended' || merged !== undefined;
+      if (!lifecycle) {
+        // Legacy v1 row: keep the pre-existing projection byte-compatible (documented legacy
+        // compatibility; new rows carry explicit lifecycle fields below).
+        const startMs = isIsoTime(record.at) ? Date.parse(record.at) : Number.NaN;
+        const startedAt = isIsoTime(record.at) ? factKnown(record.at, [runEvId]) : factUnknown<string>('ledger at is not a parseable time', [runEvId]);
+        const endedAt = Number.isFinite(startMs) ? factKnown(new Date(startMs + record.durationMs).toISOString(), [runEvId]) : factUnknown<string>('no parseable end: at unparseable (durationMs present but start unknown)', [runEvId]);
+        const observedMinutes = factKnown(Math.round((record.durationMs / 60000) * 100) / 100, [runEvId]);
+        runs.push({
+          taskId: record.taskId,
+          runId: record.runId,
+          attempt: record.attempt,
+          role: record.role,
+          profile: record.profile,
+          modelAlias: record.model,
+          requestedModel:
+            typeof record.modelName === 'string' ? factKnown(record.modelName, [runEvId]) : factUnknown<string>('legacy line records only the local alias; requested model unknown', [runEvId]),
+          servedModel: factUnknown<string>('v1 has no observable served-model source', [runEvId]),
+          agent: typeof record.agent === 'string' ? factKnown(record.agent, [runEvId]) : factUnknown<string>('legacy line has no agent field', [runEvId]),
+          plannedAgent: taskFacts?.estimate?.agent !== undefined ? factKnown(taskFacts.estimate.agent, [taskFacts.evidenceId]) : factUnknown<string>('task package declares no planned agent', taskFacts === undefined ? [] : [taskFacts.evidenceId]),
+          effort: typeof record.effort === 'string' ? factKnown(record.effort, [runEvId]) : factUnknown<string>('legacy line has no effort field', [runEvId]),
+          executor: record.executor,
+          exitCode: record.exitCode,
+          signal: record.signal,
+          failure: record.failure,
+          startedAt,
+          endedAt,
+          observedMinutes,
+          delivered,
+          ok,
+          deliveryFailure,
+          receiptPresence,
+          runningCoverage: factUnknown<string>('v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only', [runEvId]),
+          worktreeId: kept.worktreeId,
+          evidenceIds: [runEvId],
+          ...roleCandidatesFor(item.roles, runEvId),
+        });
+        continue;
+      }
+      const effectiveQueuedAt = record.queuedAt ?? merged?.queuedAt;
+      const effectiveStartedAt = record.startedAt ?? (merged?.phase === 'started' ? merged.startedAt : undefined);
+      const explicitEndedAt = record.phase === 'ended' ? record.endedAt : record.at;
+      const startInfo = resolveStartSemantics({
+        ...(effectiveStartedAt !== undefined ? { startedAt: effectiveStartedAt } : {}),
+        ...(effectiveQueuedAt !== undefined ? { queuedAt: effectiveQueuedAt } : {}),
+        ...(explicitEndedAt !== undefined ? { endedAt: explicitEndedAt } : {}),
+        durationMs: record.durationMs,
+      });
+      const observedStart = startInfo.semantics === 'observed' ? effectiveStartedAt : startInfo.inferredStartedAt;
+      const startMs = typeof observedStart === 'string' && isIsoTime(observedStart) ? Date.parse(observedStart) : Number.NaN;
+      const endMs = typeof explicitEndedAt === 'string' && isIsoTime(explicitEndedAt) ? Date.parse(explicitEndedAt) : Number.NaN;
+      let durationValue: number | undefined;
+      if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs) durationValue = endMs - startMs;
+      else if (startInfo.semantics === 'inferred' && Number.isFinite(record.durationMs) && record.durationMs >= 0) durationValue = record.durationMs;
+      const startedAt =
+        startInfo.semantics === 'observed' && effectiveStartedAt !== undefined && isIsoTime(effectiveStartedAt)
+          ? factKnown(effectiveStartedAt, [runEvId])
+          : startInfo.semantics === 'inferred' && startInfo.inferredStartedAt !== undefined
+            ? factPartial(startInfo.inferredStartedAt, 'inferred from endedAt - durationMs (start not observed)', [runEvId])
+            : startInfo.semantics === 'queued'
+              ? factUnknown<string>('attempt is queued; start not observed', [runEvId])
+              : factUnknown<string>('no observed or inferable start timestamp', [runEvId]);
+      const endedAt =
+        typeof explicitEndedAt === 'string' && isIsoTime(explicitEndedAt)
+          ? factKnown(explicitEndedAt, [runEvId])
+          : factUnknown<string>('no parseable end event; end is unknown (duration is never stacked onto at)', [runEvId]);
+      const durationFact =
+        durationValue !== undefined
+          ? factKnown(durationValue, [runEvId])
+          : factUnknown<number>('duration unknown without observed start and end events; duration is never stacked onto at', [runEvId]);
+      const observedMinutes =
+        durationValue !== undefined
+          ? factKnown(Math.round((durationValue / 60000) * 100) / 100, [runEvId])
+          : factUnknown<number>('duration unknown without observed start and end events', [runEvId]);
+      const stringFact = (value: string | undefined, reason: string): Fact<string> =>
+        value !== undefined ? factKnown(value, [runEvId]) : factUnknown<string>(reason, [runEvId]);
+      runs.push({
+        taskId: record.taskId,
+        runId: record.runId,
+        attempt: record.attempt,
+        role: record.role,
+        profile: record.profile,
+        modelAlias: record.model,
+        requestedModel:
+          typeof record.modelName === 'string' ? factKnown(record.modelName, [runEvId]) : factUnknown<string>('legacy line records only the local alias; requested model unknown', [runEvId]),
+        servedModel: factUnknown<string>('v1 has no observable served-model source', [runEvId]),
+        agent: typeof record.agent === 'string' ? factKnown(record.agent, [runEvId]) : factUnknown<string>('legacy line has no agent field', [runEvId]),
+        plannedAgent: taskFacts?.estimate?.agent !== undefined ? factKnown(taskFacts.estimate.agent, [taskFacts.evidenceId]) : factUnknown<string>('task package declares no planned agent', taskFacts === undefined ? [] : [taskFacts.evidenceId]),
+        effort: typeof record.effort === 'string' ? factKnown(record.effort, [runEvId]) : factUnknown<string>('legacy line has no effort field', [runEvId]),
+        executor: record.executor,
+        exitCode: record.exitCode,
+        signal: record.signal,
+        failure: record.failure,
+        startedAt,
+        endedAt,
+        observedMinutes,
+        delivered,
+        ok,
+        deliveryFailure,
+        receiptPresence,
+        runningCoverage: factKnown('ended lifecycle row observed; attempt is not running', [runEvId]),
+        worktreeId: kept.worktreeId,
+        evidenceIds: [runEvId],
+        lifecyclePhase: factKnown('ended', [runEvId]),
+        queuedAt: stringFact(effectiveQueuedAt, 'no queue event recorded on this row'),
+        durationMs: durationFact,
+        startSemantics: factKnown(startInfo.semantics, [runEvId]),
+        project: stringFact(record.project ?? merged?.project, 'project not recorded on this row'),
+        projectKey: stringFact(record.projectKey ?? merged?.projectKey, 'projectKey not recorded on this row'),
+        cwdId: stringFact(record.cwdId ?? merged?.cwdId, 'cwdId not recorded on this row'),
+        sessionSource: stringFact(record.sessionSource ?? merged?.sessionSource, 'sessionSource not recorded on this row'),
+        ...roleCandidatesFor(item.roles, runEvId),
+      });
+      continue;
+    }
+    const keptOpen = item.open;
+    if (keptOpen === undefined) continue;
+    const open = keptOpen.open;
+    const runEvId = evidence.add({
+      id: `ev-${projectId}-run-${open.runId}-${open.attempt}`,
+      projectId,
+      worktreeId: keptOpen.worktreeId,
+      kind: 'agent-run',
+      docId: open.taskId,
+      revision: null,
+      locator: `${keptOpen.blobRelPath}:${keptOpen.lineNo}`,
+      runId: open.runId,
+      attempt: open.attempt,
+    });
+    const presenceKey = [keptOpen.worktreeId, open.receiptPath].join('::');
     const presence = input.ledgerReceiptPresence[presenceKey];
     let receiptPresence: Fact<'present' | 'missing'>;
     if (presence === 'present') {
-      receiptPresence = factKnown('present', taskReceiptEvidence(receipts, record.taskId));
+      receiptPresence = factKnown('present', taskReceiptEvidence(receipts, open.taskId));
     } else if (presence === 'missing') {
       receiptPresence = factKnown('missing', []);
     } else if (presence === 'out-of-scope') {
       receiptPresence = factUnknown<'present' | 'missing'>('receiptPath in the ledger points outside docs/engineering/tasks; never stat-ed', []);
-      pushDiag('receipt-path-out-of-scope', 1, 'ledger receiptPath left the receipt directory; existence not checked', record.receiptPath);
+      pushDiag('receipt-path-out-of-scope', 1, 'ledger receiptPath left the receipt directory; existence not checked', open.receiptPath);
     } else {
       receiptPresence = factUnknown<'present' | 'missing'>('receipt existence was not observable for this ledger line', []);
     }
-    const startMs = isIsoTime(record.at) ? Date.parse(record.at) : Number.NaN;
-    const startedAt = isIsoTime(record.at) ? factKnown(record.at, [runEvId]) : factUnknown<string>('ledger at is not a parseable time', [runEvId]);
-    const endedAt = Number.isFinite(startMs) ? factKnown(new Date(startMs + record.durationMs).toISOString(), [runEvId]) : factUnknown<string>('no parseable end: at unparseable (durationMs present but start unknown)', [runEvId]);
-    const observedMinutes = factKnown(Math.round((record.durationMs / 60000) * 100) / 100, [runEvId]);
-    const taskFacts = tasks.get(record.taskId);
-    let delivered: Fact<boolean>;
-    if (typeof record.delivered === 'boolean') {
-      delivered = factKnown(record.delivered, [runEvId]);
-    } else if (record.exitCode === 0 && receiptPresence.value === 'missing') {
-      delivered = factUnknown<boolean>('exit 0 without a delivered field and no receipt at the declared path; exit alone cannot confirm delivery', [runEvId]);
-    } else if (record.exitCode === 0) {
-      delivered = factUnknown<boolean>('exit 0 alone is not a delivery verdict; no delivered field on this ledger line', [runEvId]);
-    } else {
-      delivered = factUnknown<boolean>('failed process without a delivered field; delivery not recorded', [runEvId]);
-    }
-    const ok: Fact<boolean> =
-      typeof record.ok === 'boolean'
-        ? factKnown(record.ok, [runEvId])
-        : factUnknown<boolean>('ledger line has no ok field (legacy format); checkReturn verdict not observable', [runEvId]);
-    const deliveryFailure: Fact<string> =
-      typeof record.deliveryFailure === 'string'
-        ? factKnown(record.deliveryFailure, [runEvId])
-        : factUnknown<string>('no deliveryFailure recorded on this line', [runEvId]);
-    runs.push({
-      taskId: record.taskId,
-      runId: record.runId,
-      attempt: record.attempt,
-      role: record.role,
-      profile: record.profile,
-      modelAlias: record.model,
-      requestedModel:
-        typeof record.modelName === 'string' ? factKnown(record.modelName, [runEvId]) : factUnknown<string>('legacy line records only the local alias; requested model unknown', [runEvId]),
-      servedModel: factUnknown<string>('v1 has no observable served-model source', [runEvId]),
-      agent: typeof record.agent === 'string' ? factKnown(record.agent, [runEvId]) : factUnknown<string>('legacy line has no agent field', [runEvId]),
-      plannedAgent: taskFacts?.estimate?.agent !== undefined ? factKnown(taskFacts.estimate.agent, [taskFacts.evidenceId]) : factUnknown<string>('task package declares no planned agent', taskFacts === undefined ? [] : [taskFacts.evidenceId]),
-      effort: typeof record.effort === 'string' ? factKnown(record.effort, [runEvId]) : factUnknown<string>('legacy line has no effort field', [runEvId]),
-      executor: record.executor,
-      exitCode: record.exitCode,
-      signal: record.signal,
-      failure: record.failure,
-      startedAt,
-      endedAt,
-      observedMinutes,
-      delivered,
-      ok,
-      deliveryFailure,
-      receiptPresence,
-      runningCoverage: factUnknown<string>('v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only', [runEvId]),
-      worktreeId: kept.worktreeId,
-      evidenceIds: [runEvId],
+    const startInfo = resolveStartSemantics({
+      ...(open.startedAt !== undefined ? { startedAt: open.startedAt } : {}),
+      queuedAt: open.queuedAt,
     });
+    const startedAt =
+      startInfo.semantics === 'observed' && open.startedAt !== undefined
+        ? factKnown(open.startedAt, [runEvId])
+        : startInfo.semantics === 'queued'
+          ? factUnknown<string>('attempt is queued; start not observed', [runEvId])
+          : factUnknown<string>('no observed start timestamp', [runEvId]);
+    const taskFacts = tasks.get(open.taskId);
+    partialAttempts += 1;
+    runs.push({
+      taskId: open.taskId,
+      runId: open.runId,
+      attempt: open.attempt,
+      role: open.role,
+      profile: open.profile,
+      modelAlias: open.model,
+      requestedModel:
+        typeof open.modelName === 'string' ? factKnown(open.modelName, [runEvId]) : factUnknown<string>('open row records only the local alias; requested model unknown', [runEvId]),
+      servedModel: factUnknown<string>('v1 has no observable served-model source', [runEvId]),
+      agent: typeof open.agent === 'string' ? factKnown(open.agent, [runEvId]) : factUnknown<string>('open row has no agent field', [runEvId]),
+      plannedAgent: taskFacts?.estimate?.agent !== undefined ? factKnown(taskFacts.estimate.agent, [taskFacts.evidenceId]) : factUnknown<string>('task package declares no planned agent', taskFacts === undefined ? [] : [taskFacts.evidenceId]),
+      effort: typeof open.effort === 'string' ? factKnown(open.effort, [runEvId]) : factUnknown<string>('open row has no effort field', [runEvId]),
+      executor: open.executor,
+      exitCode: null,
+      signal: '',
+      failure: 'incomplete',
+      startedAt,
+      endedAt: factUnknown<string>('no end event observed; attempt is incomplete and end is unknown', [runEvId]),
+      observedMinutes: factUnknown<number>('duration unknown for an incomplete attempt (no end event); never inferred from wall clock', [runEvId]),
+      delivered: factUnknown<boolean>('attempt is incomplete (no end event); completion is unknown, never asserted as done', [runEvId]),
+      ok: factUnknown<boolean>('attempt is incomplete (no end event); ok is unknown', [runEvId]),
+      deliveryFailure: factUnknown<string>('no deliveryFailure recorded for an incomplete attempt', [runEvId]),
+      receiptPresence,
+      runningCoverage: factKnown(`open ${open.phase} row observed; attempt is incomplete (no end event)`, [runEvId]),
+      worktreeId: keptOpen.worktreeId,
+      evidenceIds: [runEvId],
+      lifecyclePhase: factKnown(open.phase, [runEvId]),
+      queuedAt: factKnown(open.queuedAt, [runEvId]),
+      durationMs: factUnknown<number>('duration unknown for an incomplete attempt (no end event); never inferred from wall clock', [runEvId]),
+      startSemantics: factKnown(startInfo.semantics, [runEvId]),
+      project: open.project !== undefined ? factKnown(open.project, [runEvId]) : factUnknown<string>('project not recorded on this row', [runEvId]),
+      projectKey: open.projectKey !== undefined ? factKnown(open.projectKey, [runEvId]) : factUnknown<string>('projectKey not recorded on this row', [runEvId]),
+      cwdId: open.cwdId !== undefined ? factKnown(open.cwdId, [runEvId]) : factUnknown<string>('cwdId not recorded on this row', [runEvId]),
+      sessionSource: open.sessionSource !== undefined ? factKnown(open.sessionSource, [runEvId]) : factUnknown<string>('sessionSource not recorded on this row', [runEvId]),
+      ...roleCandidatesFor(item.roles, runEvId),
+    });
+  }
+  if (partialAttempts > 0) {
+    pushDiag(
+      'run-partial',
+      partialAttempts,
+      `${partialAttempts} attempt(s) have only queued/started rows and no end event; incomplete (not completed, no duration inferred)`,
+      null,
+    );
   }
   // -- stages / batches --------------------------------------------------------
   const batchIds = new Set<string>();
@@ -1730,12 +2073,14 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
     const invalidDiags = diagnostics.filter((d) => d.code === 'ledger-invalid-lines');
     const invalidCount = invalidDiags.reduce((sum, d) => sum + d.count, 0);
     const conflictCount = keyConflicts;
-    if (invalidCount === 0 && conflictCount === 0 && runsCoverageReason.length === 0) {
+    const partialCount = partialAttempts;
+    if (invalidCount === 0 && conflictCount === 0 && partialCount === 0 && runsCoverageReason.length === 0) {
       runsFact = factKnown(runs, runs.flatMap((r) => r.evidenceIds));
     } else {
       const bits: string[] = [];
       if (invalidCount > 0) bits.push(invalidCount + ' invalid ledger line(s) not projected');
       if (conflictCount > 0) bits.push(conflictCount + ' conflicting run key(s)');
+      if (partialCount > 0) bits.push(partialCount + ' incomplete run attempt(s) (queue/start only, no end event)');
       for (const r of runsCoverageReason) bits.push(r);
       runsFact = factPartial(runs, bits.join('; '), runs.flatMap((r) => r.evidenceIds));
     }

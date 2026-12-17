@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "case": "C1 positive: temp clone two worktrees, two runs (one with two candidates)",
+  "inputs": {
+    "baseCommit": "ab074232944d001fbbefaf38edbc64f85d424eda",
+    "worktrees": [
+      "/tmp/pf-run-facts-positive-Pu272i/repo",
+      "/tmp/pf-run-facts-positive-Pu272i/wt"
+    ],
+    "sessionSource": "env:FLOW_SESSION_ID",
+    "fakeExecutors": [
+      "bead0: exit 1 usage limit reached",
+      "bead1: receipt via stdout"
+    ]
+  },
+  "commands": [
+    [
+      "run",
+      "--task=/tmp/pf-run-facts-positive-Pu272i/repo/docs/engineering/tasks/T-FACTS-POS.task.json",
+      "--models=/tmp/pf-run-facts-positive-Pu272i/repo/models.json",
+      "--dir=/tmp/pf-run-facts-positive-Pu272i/repo",
+      "--profile=probe",
+      "--json"
+    ],
+    [
+      "run",
+      "--task=/tmp/pf-run-facts-positive-Pu272i/repo/docs/engineering/tasks/T-FACTS-POS.task.json",
+      "--models=/tmp/pf-run-facts-positive-Pu272i/single-models.json",
+      "--dir=/tmp/pf-run-facts-positive-Pu272i/wt",
+      "--profile=probe",
+      "--json"
+    ],
+    [
+      "runs",
+      "--dir=/tmp/pf-run-facts-positive-Pu272i/repo",
+      "--json"
+    ],
+    [
+      "project-status",
+      "--root=/tmp/pf-run-facts-positive-Pu272i",
+      "--json"
+    ]
+  ],
+  "exitCodes": {
+    "run1": 0,
+    "run2": 0,
+    "runs": 0,
+    "projectStatus": 0
+  },
+  "checks": [
+    {
+      "name": "readback invalid=0",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "readback total=4 (legacy v1 + 2 attempts + 1 attempt)",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "name": "legacy v1 row stays readable with old projection",
+      "ok": true,
+      "detail": {
+        "schemaVersion": 1,
+        "at": "2026-12-01T09:00:00.000Z",
+        "runId": "r-legacy",
+        "taskId": "T-OLD",
+        "role": "builder",
+        "profile": "probe",
+        "model": "bead0",
+        "executor": "fake0",
+        "attempt": 1,
+        "exitCode": 0,
+        "failure": "none",
+        "signal": "",
+        "durationMs": 1000,
+        "receiptPath": "docs/engineering/tasks/交付-T-OLD.md"
+      }
+    },
+    {
+      "name": "run1 has two candidate attempts",
+      "ok": true,
+      "detail": [
+        [
+          1,
+          "bead0"
+        ],
+        [
+          2,
+          "bead1"
+        ]
+      ]
+    },
+    {
+      "name": "run1 first candidate quota, second success",
+      "ok": true,
+      "detail": [
+        "quota",
+        "none"
+      ]
+    },
+    {
+      "name": "run2 has one attempt",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#1 phase=ended",
+      "ok": true,
+      "detail": "ended"
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#1 project/projectKey",
+      "ok": true,
+      "detail": [
+        "facts-demo",
+        "repo-681ebd5d69cc9674",
+        "repo-681ebd5d69cc9674"
+      ]
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#1 session source/ref",
+      "ok": true,
+      "detail": [
+        "env:FLOW_SESSION_ID",
+        "facts-session-1"
+      ]
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#1 ordered endpoints",
+      "ok": true,
+      "detail": [
+        "2026-12-17T17:23:57.371Z",
+        "2026-12-17T17:23:57.379Z",
+        "2026-12-17T17:23:57.501Z"
+      ]
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#1 at=endedAt",
+      "ok": true,
+      "detail": [
+        "2026-12-17T17:23:57.501Z",
+        "2026-12-17T17:23:57.501Z"
+      ]
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#1 durationMs=endpoint diff",
+      "ok": true,
+      "detail": [
+        122,
+        122
+      ]
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#2 phase=ended",
+      "ok": true,
+      "detail": "ended"
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#2 project/projectKey",
+      "ok": true,
+      "detail": [
+        "facts-demo",
+        "repo-681ebd5d69cc9674",
+        "repo-681ebd5d69cc9674"
+      ]
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#2 session source/ref",
+      "ok": true,
+      "detail": [
+        "env:FLOW_SESSION_ID",
+        "facts-session-1"
+      ]
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#2 ordered endpoints",
+      "ok": true,
+      "detail": [
+        "2026-12-17T17:23:57.506Z",
+        "2026-12-17T17:23:57.507Z",
+        "2026-12-17T17:23:57.668Z"
+      ]
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#2 at=endedAt",
+      "ok": true,
+      "detail": [
+        "2026-12-17T17:23:57.668Z",
+        "2026-12-17T17:23:57.668Z"
+      ]
+    },
+    {
+      "name": "row ce021c6f-76cd-49e7-98ec-1534b1843da8#2 durationMs=endpoint diff",
+      "ok": true,
+      "detail": [
+        161,
+        161
+      ]
+    },
+    {
+      "name": "row 455ca1f7-548f-4e4a-b34f-5a7bf063567c#1 phase=ended",
+      "ok": true,
+      "detail": "ended"
+    },
+    {
+      "name": "row 455ca1f7-548f-4e4a-b34f-5a7bf063567c#1 project/projectKey",
+      "ok": true,
+      "detail": [
+        "facts-demo",
+        "repo-681ebd5d69cc9674",
+        "repo-681ebd5d69cc9674"
+      ]
+    },
+    {
+      "name": "row 455ca1f7-548f-4e4a-b34f-5a7bf063567c#1 session source/ref",
+      "ok": true,
+      "detail": [
+        "env:FLOW_SESSION_ID",
+        "facts-session-1"
+      ]
+    },
+    {
+      "name": "row 455ca1f7-548f-4e4a-b34f-5a7bf063567c#1 ordered endpoints",
+      "ok": true,
+      "detail": [
+        "2026-12-17T17:23:58.831Z",
+        "2026-12-17T17:23:58.839Z",
+        "2026-12-17T17:23:59.006Z"
+      ]
+    },
+    {
+      "name": "row 455ca1f7-548f-4e4a-b34f-5a7bf063567c#1 at=endedAt",
+      "ok": true,
+      "detail": [
+        "2026-12-17T17:23:59.006Z",
+        "2026-12-17T17:23:59.006Z"
+      ]
+    },
+    {
+      "name": "row 455ca1f7-548f-4e4a-b34f-5a7bf063567c#1 durationMs=endpoint diff",
+      "ok": true,
+      "detail": [
+        167,
+        167
+      ]
+    },
+    {
+      "name": "run1 attempts share cwdId",
+      "ok": true,
+      "detail": [
+        "repo-6870e58dc5f5dded",
+        "repo-6870e58dc5f5dded"
+      ]
+    },
+    {
+      "name": "two worktrees have distinct cwdId/cwd",
+      "ok": true,
+      "detail": [
+        "repo-6870e58dc5f5dded",
+        "wt-277dd3f683d5106f",
+        "/tmp/pf-run-facts-positive-Pu272i/repo",
+        "/tmp/pf-run-facts-positive-Pu272i/wt"
+      ]
+    },
+    {
+      "name": "same clone shares projectKey across worktrees",
+      "ok": true,
+      "detail": [
+        "repo-681ebd5d69cc9674",
+        "repo-681ebd5d69cc9674"
+      ]
+    },
+    {
+      "name": "ordinary ledger shared by both worktrees",
+      "ok": true,
+      "detail": "/tmp/pf-run-facts-positive-home-rLguU7/runner-ledger/projects/repo-681ebd5d69cc9674/docs/engineering/evidence/agent-runs.jsonl"
+    },
+    {
+      "name": "project-status sees all 4 ledger rows",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "name": "project-status explicit duration equals endpoint diff",
+      "ok": true,
+      "detail": {
+        "value": 161,
+        "state": "known",
+        "reason": null,
+        "evidenceIds": [
+          "ev-prj-33ddab7298-run-ce021c6f-76cd-49e7-98ec-1534b1843da8-2"
+        ]
+      }
+    }
+  ],
+  "readback": {
+    "total": 4,
+    "invalid": 0,
+    "records": [
+      {
+        "schemaVersion": 1,
+        "at": "2026-12-17T17:23:59.006Z",
+        "runId": "455ca1f7-548f-4e4a-b34f-5a7bf063567c",
+        "taskId": "T-FACTS-POS",
+        "role": "builder",
+        "reviewer": "lead",
+        "profile": "probe",
+        "model": "bead0",
+        "executor": "fake0",
+        "attempt": 1,
+        "exitCode": 0,
+        "failure": "none",
+        "signal": "",
+        "durationMs": 167,
+        "receiptPath": "docs/engineering/tasks/交付-T-FACTS-POS.md",
+        "delivered": true,
+        "ok": true,
+        "phase": "ended",
+        "project": "facts-demo",
+        "projectKey": "repo-681ebd5d69cc9674",
+        "cwd": "/tmp/pf-run-facts-positive-Pu272i/wt",
+        "cwdId": "wt-277dd3f683d5106f",
+        "sessionSource": "env:FLOW_SESSION_ID",
+        "sessionRef": "facts-session-1",
+        "queuedAt": "2026-12-17T17:23:58.831Z",
+        "startedAt": "2026-12-17T17:23:58.839Z",
+        "endedAt": "2026-12-17T17:23:59.006Z"
+      },
+      {
+        "schemaVersion": 1,
+        "at": "2026-12-17T17:23:57.668Z",
+        "runId": "ce021c6f-76cd-49e7-98ec-1534b1843da8",
+        "taskId": "T-FACTS-POS",
+        "role": "builder",
+        "reviewer": "lead",
+        "profile": "probe",
+        "model": "bead1",
+        "executor": "fake1",
+        "attempt": 2,
+        "exitCode": 0,
+        "failure": "none",
+        "signal": "",
+        "durationMs": 161,
+        "receiptPath": "docs/engineering/tasks/交付-T-FACTS-POS.md",
+        "delivered": true,
+        "ok": true,
+        "phase": "ended",
+        "project": "facts-demo",
+        "projectKey": "repo-681ebd5d69cc9674",
+        "cwd": "/tmp/pf-run-facts-positive-Pu272i/repo",
+        "cwdId": "repo-6870e58dc5f5dded",
+        "sessionSource": "env:FLOW_SESSION_ID",
+        "sessionRef": "facts-session-1",
+        "queuedAt": "2026-12-17T17:23:57.506Z",
+        "startedAt": "2026-12-17T17:23:57.507Z",
+        "endedAt": "2026-12-17T17:23:57.668Z"
+      },
+      {
+        "schemaVersion": 1,
+        "at": "2026-12-17T17:23:57.501Z",
+        "runId": "ce021c6f-76cd-49e7-98ec-1534b1843da8",
+        "taskId": "T-FACTS-POS",
+        "role": "builder",
+        "reviewer": "lead",
+        "profile": "probe",
+        "model": "bead0",
+        "executor": "fake0",
+        "attempt": 1,
+        "exitCode": 1,
+        "failure": "quota",
+        "signal": "usage limit reached",
+        "durationMs": 122,
+        "receiptPath": "docs/engineering/tasks/交付-T-FACTS-POS.md",
+        "delivered": false,
+        "ok": false,
+        "phase": "ended",
+        "project": "facts-demo",
+        "projectKey": "repo-681ebd5d69cc9674",
+        "cwd": "/tmp/pf-run-facts-positive-Pu272i/repo",
+        "cwdId": "repo-6870e58dc5f5dded",
+        "sessionSource": "env:FLOW_SESSION_ID",
+        "sessionRef": "facts-session-1",
+        "queuedAt": "2026-12-17T17:23:57.371Z",
+        "startedAt": "2026-12-17T17:23:57.379Z",
+        "endedAt": "2026-12-17T17:23:57.501Z"
+      },
+      {
+        "schemaVersion": 1,
+        "at": "2026-12-01T09:00:00.000Z",
+        "runId": "r-legacy",
+        "taskId": "T-OLD",
+        "role": "builder",
+        "profile": "probe",
+        "model": "bead0",
+        "executor": "fake0",
+        "attempt": 1,
+        "exitCode": 0,
+        "failure": "none",
+        "signal": "",
+        "durationMs": 1000,
+        "receiptPath": "docs/engineering/tasks/交付-T-OLD.md"
+      }
+    ]
+  }
+}

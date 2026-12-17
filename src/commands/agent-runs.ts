@@ -1,5 +1,5 @@
 /** Filter, order and render the existing public dispatch ledger projection. */
-import type { AgentRunEntry } from '../core/agent-runs.ts';
+import type { AgentRunEntry, OpenAttemptEntry } from '../core/agent-runs.ts';
 
 export const DEFAULT_AGENT_RUNS_LIMIT = 20;
 
@@ -35,9 +35,18 @@ export function takeAgentRunRecords(records: readonly AgentRunEntry[], limit: nu
   return records.slice(0, limit);
 }
 
-/** One human-readable line: all required fields; failure only when not none, reviewer only when present. */
-export function renderAgentRunLine(record: AgentRunEntry): string {
-  const parts = [
+function isOpenAttempt(record: AgentRunEntry | OpenAttemptEntry): record is OpenAttemptEntry {
+  return record.phase === 'queued' || record.phase === 'started';
+}
+
+/**
+ * One human-readable line. Legacy/ended rows keep the original field order; additive
+ * PF-RUN-FACTS-01 lifecycle fields are appended only when present. A queued/started
+ * (open) row is rendered as a partial attempt: no exitCode/failure is invented.
+ */
+export function renderAgentRunLine(record: AgentRunEntry | OpenAttemptEntry): string {
+  const raw = record as unknown as Record<string, unknown>;
+  const parts: string[] = [
     record.at,
     `runId=${record.runId}`,
     `taskId=${record.taskId}`,
@@ -47,8 +56,20 @@ export function renderAgentRunLine(record: AgentRunEntry): string {
     `model=${record.model}`,
     `executor=${record.executor}`,
     `attempt=${record.attempt}`,
-    `exitCode=${record.exitCode}`,
   ];
-  if (record.failure !== 'none') parts.push(`failure=${record.failure}`);
+  if (isOpenAttempt(record)) {
+    parts.push(`phase=${record.phase}`, 'partial=start-only');
+    parts.push(`queuedAt=${record.queuedAt}`);
+    if (record.startedAt !== undefined) parts.push(`startedAt=${record.startedAt}`);
+  } else {
+    parts.push(`exitCode=${record.exitCode}`);
+    if (record.failure !== 'none') parts.push(`failure=${record.failure}`);
+  }
+  for (const key of ['project', 'cwdId', 'sessionSource', 'queuedAt', 'startedAt', 'endedAt']) {
+    const value = raw[key];
+    if (typeof value === 'string' && value !== '' && !parts.some((part) => part.startsWith(`${key}=`))) {
+      parts.push(`${key}=${value}`);
+    }
+  }
   return parts.join('  ');
 }

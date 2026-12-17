@@ -1,0 +1,16 @@
+✔ PF-RUN-FACTS-01 C1: temp clone with two worktrees, two runs (one two-candidate); key-by-key readback and legacy v1 compatibility (4651.185042ms)
+✔ PF-RUN-FACTS-01 C2: an interrupted process leaves only the started row; read models report partial, never completed (5937.309916ms)
+✔ PF-RUN-FACTS-01 C2: an unwritable agent-run ledger produces explicit write diagnostics and no fabricated row (1670.128292ms)
+✔ PF-RUN-FACTS-01 C2: queued/started-only rows project partial with run-partial and never guess completion or duration (3.127833ms)
+✔ PF-RUN-FACTS-01 C2: same-key differing rows conflict and keep role ambiguity visible (80.754583ms)
+✔ PF-RUN-FACTS-01 C2: at of a legacy end row is the closing time; merged with an observed start it is not double-added (8.305708ms)
+✔ PF-RUN-FACTS-01: an ended lifecycle row without startedAt is marked inferred from endedAt - durationMs (12.517708ms)
+✔ PF-RUN-FACTS-01: a lifecycle row with no usable start/end evidence stays startSemantics unknown (0.414834ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12724.432541

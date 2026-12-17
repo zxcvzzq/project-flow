@@ -235,6 +235,182 @@ test('same runId/attempt collapses duplicates and keeps one entry; conflicting c
 });
 
 // ---------------------------------------------------------------------------
+// PF-RUN-FACTS-01: lifecycle start/end facts, partial/conflict diagnostics,
+// honest queued/observed/inferred/unknown semantics and legacy compatibility
+// ---------------------------------------------------------------------------
+
+function lifecycleEnded(over: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    schemaVersion: 1,
+    phase: 'ended',
+    at: '2026-12-02T10:01:00.000Z',
+    project: 'facts-demo',
+    projectKey: 'facts-clone-1234567890abcdef',
+    cwd: '/tmp/facts-worktree',
+    cwdId: 'facts-worktree-aaaa',
+    sessionSource: 'ordinary-runner',
+    sessionRef: null,
+    queuedAt: '2026-12-02T10:00:00.000Z',
+    startedAt: '2026-12-02T10:00:01.000Z',
+    endedAt: '2026-12-02T10:01:00.000Z',
+    runId: 'r-facts',
+    taskId: 'T1',
+    role: 'builder',
+    profile: 'p',
+    model: 'm',
+    executor: 'e',
+    attempt: 1,
+    exitCode: 0,
+    failure: 'none',
+    signal: '',
+    durationMs: 59000,
+    receiptPath: 'docs/engineering/tasks/交付-T1.md',
+    delivered: true,
+    ok: true,
+    ...over,
+  };
+}
+
+test('PF-RUN-FACTS-01 C2: queued/started-only rows project partial with run-partial and never guess completion or duration', () => {
+  const queued = {
+    schemaVersion: 1, phase: 'queued', at: '2026-12-02T10:00:00.000Z',
+    project: 'facts-demo', projectKey: 'facts-clone-1234567890abcdef', cwd: '/tmp/facts-worktree',
+    cwdId: 'facts-worktree-aaaa', sessionSource: 'ordinary-runner', sessionRef: null,
+    queuedAt: '2026-12-02T10:00:00.000Z', runId: 'r-q', taskId: 'T1', role: 'builder',
+    profile: 'p', model: 'm', executor: 'e', attempt: 1, receiptPath: 'docs/engineering/tasks/交付-T1.md',
+  };
+  const started = {
+    ...queued, phase: 'started', at: '2026-12-02T10:00:01.000Z', startedAt: '2026-12-02T10:00:01.000Z', runId: 'r-s',
+  };
+  const project = baseProject({
+    ledgers: [blob('docs/engineering/evidence/agent-runs.jsonl', [JSON.stringify(queued), JSON.stringify(started)].join('\n') + '\n')],
+    ledgerMissingWorktrees: [],
+  });
+  const envelope = buildProjectStatus(scan([project]));
+  const p = envelope.projects[0];
+  assert.equal(p?.runs.state, 'partial');
+  const partial = envelope.diagnostics.find((d) => d.code === 'run-partial');
+  assert.equal(partial?.count, 2);
+  const runs = p?.runs.value ?? [];
+  const q = runs.find((r) => r.runId === 'r-q');
+  const s = runs.find((r) => r.runId === 'r-s');
+  assert.equal(q?.lifecyclePhase?.value, 'queued');
+  assert.equal(q?.startSemantics?.value, 'queued');
+  assert.equal(q?.startedAt.state, 'unknown');
+  assert.equal(q?.endedAt.state, 'unknown');
+  assert.equal(q?.durationMs?.state, 'unknown');
+  assert.equal(q?.delivered.state, 'unknown');
+  assert.equal(q?.delivered.value, null);
+  assert.equal(q?.ok.state, 'unknown');
+  assert.equal(s?.lifecyclePhase?.value, 'started');
+  assert.equal(s?.startSemantics?.value, 'observed');
+  assert.equal(s?.startedAt.value, '2026-12-02T10:00:01.000Z');
+  assert.equal(s?.endedAt.state, 'unknown');
+  assert.equal(s?.durationMs?.state, 'unknown');
+  assert.equal(s?.delivered.state, 'unknown');
+  assert.equal(s?.observedMinutes.state, 'unknown');
+});
+
+test('PF-RUN-FACTS-01 C2: same-key differing rows conflict and keep role ambiguity visible', () => {
+  const mk = (over: Record<string, unknown> = {}) => JSON.stringify({
+    schemaVersion: 1, at: '2026-12-02T10:00:00.000Z', runId: 'r-conflict', taskId: 'T1', role: 'builder',
+    profile: 'p', model: 'm', executor: 'e', attempt: 1, exitCode: 0, failure: 'none', signal: '',
+    durationMs: 60000, receiptPath: 'docs/engineering/tasks/交付-T1.md', ...over,
+  });
+  const project = baseProject({
+    ledgers: [blob('docs/engineering/evidence/agent-runs.jsonl', mk() + '\n' + mk({ role: 'auditor', exitCode: 1 }) + '\n')],
+    ledgerMissingWorktrees: [],
+  });
+  const envelope = buildProjectStatus(scan([project]));
+  const conflict = envelope.diagnostics.find((d) => d.code === 'run-key-conflict');
+  assert.equal(conflict?.count, 1);
+  const runs = envelope.projects[0]?.runs.value ?? [];
+  assert.equal(runs.length, 1);
+  assert.deepEqual(runs[0]?.roleCandidates?.value, ['auditor', 'builder']);
+  assert.equal(runs[0]?.roleCandidates?.state, 'known');
+});
+
+test('PF-RUN-FACTS-01 C2: at of a legacy end row is the closing time; merged with an observed start it is not double-added', () => {
+  const started = {
+    schemaVersion: 1, phase: 'started', at: '2026-12-02T10:00:00.000Z',
+    project: 'facts-demo', projectKey: 'facts-clone-1234567890abcdef', cwd: '/tmp/facts-worktree',
+    cwdId: 'facts-worktree-aaaa', sessionSource: 'ordinary-runner', sessionRef: null,
+    queuedAt: '2026-12-02T09:59:59.000Z', startedAt: '2026-12-02T10:00:00.000Z',
+    runId: 'r-mix', taskId: 'T1', role: 'builder', profile: 'p', model: 'm', executor: 'e',
+    attempt: 1, receiptPath: 'docs/engineering/tasks/交付-T1.md',
+  };
+  const legacyEnd = {
+    schemaVersion: 1, at: '2026-12-02T10:01:00.000Z', runId: 'r-mix', taskId: 'T1', role: 'builder',
+    profile: 'p', model: 'm', executor: 'e', attempt: 1, exitCode: 0, failure: 'none', signal: '',
+    // The legacy durationMs is the real 60s; at is the closing time. A buggy reader that
+    // treats at as start and adds durationMs again would report endedAt 10:02:00 / 120000ms.
+    durationMs: 60000, receiptPath: 'docs/engineering/tasks/交付-T1.md',
+  };
+  const project = baseProject({
+    ledgers: [blob('docs/engineering/evidence/agent-runs.jsonl', JSON.stringify(started) + '\n' + JSON.stringify(legacyEnd) + '\n')],
+    ledgerMissingWorktrees: [],
+  });
+  const envelope = buildProjectStatus(scan([project]));
+  const runs = envelope.projects[0]?.runs.value ?? [];
+  assert.equal(runs.length, 1, 'start + end of the same attempt merge into one attempt');
+  const run = runs[0];
+  assert.equal(envelope.diagnostics.find((d) => d.code === 'run-key-conflict'), undefined);
+  assert.equal(run?.lifecyclePhase?.value, 'ended');
+  assert.equal(run?.startSemantics?.value, 'observed');
+  assert.equal(run?.startedAt.value, '2026-12-02T10:00:00.000Z');
+  assert.equal(run?.endedAt.value, '2026-12-02T10:01:00.000Z');
+  assert.equal(run?.durationMs?.value, 60000);
+  assert.equal(run?.queuedAt?.value, '2026-12-02T09:59:59.000Z');
+  assert.equal(run?.project?.value, 'facts-demo');
+  assert.equal(run?.cwdId?.value, 'facts-worktree-aaaa');
+  assert.equal(run?.sessionSource?.value, 'ordinary-runner');
+});
+
+test('PF-RUN-FACTS-01: an ended lifecycle row without startedAt is marked inferred from endedAt - durationMs', () => {
+  const inferred = lifecycleEnded({
+    runId: 'r-infer',
+    queuedAt: '2026-12-02T10:00:00.000Z',
+    endedAt: '2026-12-02T10:01:00.000Z',
+    at: '2026-12-02T10:01:00.000Z',
+    durationMs: 60000,
+  });
+  delete inferred.startedAt;
+  const project = baseProject({
+    ledgers: [blob('docs/engineering/evidence/agent-runs.jsonl', JSON.stringify(inferred) + '\n')],
+    ledgerMissingWorktrees: [],
+  });
+  const envelope = buildProjectStatus(scan([project]));
+  const run = envelope.projects[0]?.runs.value?.[0];
+  assert.equal(run?.startSemantics?.value, 'inferred');
+  assert.equal(run?.startedAt.state, 'partial');
+  assert.equal(run?.startedAt.value, '2026-12-02T10:00:00.000Z');
+  assert.equal(run?.endedAt.value, '2026-12-02T10:01:00.000Z');
+  assert.equal(run?.durationMs?.value, 60000);
+});
+
+test('PF-RUN-FACTS-01: a lifecycle row with no usable start/end evidence stays startSemantics unknown', () => {
+  const unknown = lifecycleEnded({
+    runId: 'r-unknown',
+    queuedAt: '2026-12-02T10:00:00.000Z',
+    endedAt: 'not-a-time',
+    at: '2026-12-02T10:01:00.000Z',
+    durationMs: 60000,
+  });
+  delete unknown.startedAt;
+  delete unknown.queuedAt;
+  const project = baseProject({
+    ledgers: [blob('docs/engineering/evidence/agent-runs.jsonl', JSON.stringify(unknown) + '\n')],
+    ledgerMissingWorktrees: [],
+  });
+  const envelope = buildProjectStatus(scan([project]));
+  const run = envelope.projects[0]?.runs.value?.[0];
+  assert.equal(run?.startSemantics?.value, 'unknown');
+  assert.equal(run?.startedAt.state, 'unknown');
+  assert.equal(run?.endedAt.state, 'unknown');
+  assert.equal(run?.durationMs?.state, 'unknown');
+});
+
+// ---------------------------------------------------------------------------
 // Stages / batches: parallel batches, planned-but-unstarted, no mtime guessing
 // ---------------------------------------------------------------------------
 

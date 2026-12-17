@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -731,4 +731,268 @@ test('PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink k
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
+});
+
+// ---------------------------------------------------------------------------
+// PF-RUN-FACTS-01 — replayable attempts, real start/end, durable open rows
+// ---------------------------------------------------------------------------
+
+function factsReceipt(): string {
+  return '---\ntitle: facts receipt\ndoc_type: delivery_receipt\n---\n\nbody\n';
+}
+
+function factsRepo(
+  t: { after: (fn: () => void) => void },
+  id: string,
+  beads: Array<{ script: string; receiptVia?: boolean }>,
+): { root: string; dir: string; home: string; env: NodeJS.ProcessEnv; taskPath: string; modelsPath: string } {
+  const root = mkdtempSync(join(tmpdir(), 'flow-facts-root-'));
+  const home = mkdtempSync(join(tmpdir(), 'flow-facts-home-'));
+  t.after(() => {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+  });
+  const dir = join(root, 'repo');
+  mkdirSync(join(dir, 'docs', 'engineering', 'tasks'), { recursive: true });
+  const executors: Record<string, unknown> = {};
+  const models: Record<string, unknown> = {};
+  const prefer: string[] = [];
+  beads.forEach((bead, index) => {
+    executors[`fake${index}`] = {
+      command: [process.execPath, '-e', bead.script],
+      ...(bead.receiptVia === true ? { receiptVia: 'stdout' } : {}),
+    };
+    models[`bead${index}`] = { executor: `fake${index}`, model: `model-${index}` };
+    prefer.push(`bead${index}`);
+  });
+  writeFileSync(join(dir, '.flow.json'), JSON.stringify({ project: 'facts-demo', kit: { path: '/kit', version: 'v4.6' } }, null, 2) + '\n');
+  writeFileSync(join(dir, 'models.json'), JSON.stringify({
+    schemaVersion: 1,
+    executors,
+    models,
+    profiles: { probe: { prefer } },
+    retry: { maxAttempts: beads.length },
+  }, null, 2) + '\n');
+  const taskPath = join(dir, 'docs', 'engineering', 'tasks', `${id}.task.json`);
+  writeFileSync(taskPath, JSON.stringify({
+    id,
+    role: 'builder',
+    objective: 'PF-RUN-FACTS-01 lifecycle fixture',
+    criteria: [{ id: 'C1' }],
+    allowed_paths: ['tests/**'],
+    reviewer: 'lead',
+  }, null, 2) + '\n');
+  execFileSync('git', ['init', '--quiet'], { cwd: dir });
+  execFileSync('git', ['config', 'user.name', 'Test'], { cwd: dir });
+  execFileSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: dir });
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  execFileSync('git', ['commit', '--quiet', '-m', 'baseline'], { cwd: dir });
+  const env: NodeJS.ProcessEnv = { ...process.env, FLOW_HOME: home, FLOW_SESSION_ID: 'facts-session-1' };
+  return { root, dir, home, env, taskPath, modelsPath: join(dir, 'models.json') };
+}
+
+test('PF-RUN-FACTS-01 C1: temp clone with two worktrees, two runs (one two-candidate); key-by-key readback and legacy v1 compatibility', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const fixture = factsRepo(t, 'T-FACTS-C1', [
+    { script: `process.stderr.write('usage limit reached\\n'); process.exit(1);` },
+    { script: `process.stdout.write(${JSON.stringify(factsReceipt())});`, receiptVia: true },
+  ]);
+  const { dir, env, taskPath, modelsPath } = fixture;
+  const worktree = join(fixture.root, 'wt');
+  execFileSync('git', ['worktree', 'add', '--detach', '--quiet', worktree, 'HEAD'], { cwd: dir });
+  t.after(() => {
+    try { execFileSync('git', ['worktree', 'remove', '--force', worktree], { cwd: dir, stdio: 'ignore' }); } catch { /* already gone */ }
+  });
+
+  const partition = core.runnerLedgerPaths(dir, { env });
+  assert.equal(partition.inWorktree, false);
+  const legacyRow = entry({ runId: 'r-legacy', at: '2026-12-01T09:00:00.000Z', taskId: 'T-OLD' });
+  core.appendLedgerLine(partition.agentRuns, JSON.stringify(legacyRow), 'test:facts-legacy');
+
+  const run1 = spawnSync(process.execPath, [
+    CLI, 'run', `--task=${taskPath}`, `--models=${modelsPath}`, `--dir=${dir}`, '--profile=probe', '--json',
+  ], { encoding: 'utf8', cwd: dir, env });
+  assert.equal(run1.status, 0, `${run1.stdout}\n${run1.stderr}`);
+  const payload1 = JSON.parse(String(run1.stdout)) as {
+    runId: string;
+    attempts: Array<{ model: string; failure: string }>;
+    ledgerPaths?: { agentRuns: string; inWorktree: boolean; projectKey: string };
+  };
+  assert.equal(payload1.attempts.length, 2);
+  assert.equal(payload1.attempts[0]?.failure, 'quota');
+  assert.equal(payload1.attempts[1]?.failure, 'none');
+  assert.equal(payload1.ledgerPaths?.inWorktree, false);
+  assert.equal(payload1.ledgerPaths?.projectKey, partition.projectKey);
+
+  // Two-candidate models file in the main worktree; the second worktree does one success.
+  const singleModels = join(fixture.root, 'single-models.json');
+  writeFileSync(singleModels, JSON.stringify({
+    schemaVersion: 1,
+    executors: { fake0: { command: [process.execPath, '-e', `process.stdout.write(${JSON.stringify(factsReceipt())});`], receiptVia: 'stdout' } },
+    models: { bead0: { executor: 'fake0', model: 'model-0' } },
+    profiles: { probe: { prefer: ['bead0'] } },
+    retry: { maxAttempts: 1 },
+  }, null, 2) + '\n');
+  const run2 = spawnSync(process.execPath, [
+    CLI, 'run', `--task=${taskPath}`, `--models=${singleModels}`, `--dir=${worktree}`, '--profile=probe', '--json',
+  ], { encoding: 'utf8', cwd: worktree, env });
+  assert.equal(run2.status, 0, `${run2.stdout}\n${run2.stderr}`);
+  const payload2 = JSON.parse(String(run2.stdout)) as { runId: string; attempts: Array<{ failure: string }> };
+  assert.equal(payload2.attempts.length, 1);
+  assert.notEqual(payload2.runId, payload1.runId);
+
+  // Readback through the public CLI read model.
+  const read = spawnSync(process.execPath, [CLI, 'runs', `--dir=${dir}`, '--json'], {
+    encoding: 'utf8', cwd: dir, env,
+  });
+  assert.equal(read.status, 0, String(read.stderr));
+  const parsed = JSON.parse(String(read.stdout)) as {
+    total: number;
+    invalid: number;
+    records: Array<Record<string, unknown>>;
+  };
+  assert.equal(parsed.invalid, 0);
+  assert.equal(parsed.total, 4, 'legacy row + 2 attempts of run1 + 1 attempt of run2');
+  const legacy = parsed.records.find((record) => record.runId === 'r-legacy');
+  assert.ok(legacy);
+  assert.equal('phase' in legacy, false, 'legacy v1 rows keep the old projection without lifecycle fields');
+  assert.equal('startedAt' in legacy, false);
+  assert.equal('project' in legacy, false);
+  assert.equal(legacy.attempt, 1);
+
+  const run1Rows = parsed.records
+    .filter((record) => record.runId === payload1.runId)
+    .sort((a, b) => Number(a.attempt) - Number(b.attempt));
+  const run2Row = parsed.records.find((record) => record.runId === payload2.runId);
+  assert.equal(run1Rows.length, 2);
+  assert.ok(run2Row);
+  const mainCwdId = run1Rows[0]?.cwdId;
+  assert.equal(typeof mainCwdId, 'string');
+  assert.notEqual(mainCwdId, run2Row?.cwdId, 'two worktrees have distinct working-directory identifiers');
+  for (const record of [...run1Rows, run2Row]) {
+    assert.equal(record.phase, 'ended');
+    assert.equal(record.project, 'facts-demo');
+    assert.equal(record.projectKey, partition.projectKey);
+    assert.equal(record.sessionSource, 'env:FLOW_SESSION_ID');
+    assert.equal(record.sessionRef, 'facts-session-1');
+    const queuedAt = Date.parse(String(record.queuedAt));
+    const startedAt = Date.parse(String(record.startedAt));
+    const endedAt = Date.parse(String(record.endedAt));
+    assert.ok(Number.isFinite(queuedAt) && Number.isFinite(startedAt) && Number.isFinite(endedAt));
+    assert.ok(queuedAt <= startedAt && startedAt <= endedAt);
+    assert.equal(record.at, record.endedAt, 'at stays the closing timestamp');
+    assert.equal(record.durationMs, endedAt - startedAt, 'duration is the real endpoint difference');
+  }
+  assert.equal(run1Rows[0]?.attempt, 1);
+  assert.equal(run1Rows[1]?.attempt, 2);
+  assert.notEqual(run1Rows[0]?.model, run1Rows[1]?.model);
+  assert.equal(run1Rows[0]?.failure, 'quota');
+  assert.equal(run1Rows[1]?.failure, 'none');
+  assert.equal(run1Rows[0]?.cwdId, run1Rows[1]?.cwdId);
+  assert.notEqual(run1Rows[0]?.cwd, run2Row?.cwd);
+});
+
+test('PF-RUN-FACTS-01 C2: an interrupted process leaves only the started row; read models report partial, never completed', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const marker = mkdtempSync(join(tmpdir(), 'flow-facts-marker-'));
+  t.after(() => rmSync(marker, { recursive: true, force: true }));
+  const pidFile = join(marker, 'executor.pid');
+  const script = `require('node:fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setTimeout(() => {}, 5000);`;
+  const fixture = factsRepo(t, 'T-FACTS-INT', [{ script }]);
+  const { dir, root, env, taskPath, modelsPath } = fixture;
+  const partition = core.runnerLedgerPaths(dir, { env });
+
+  const child = spawn(process.execPath, [
+    CLI, 'run', `--task=${taskPath}`, `--models=${modelsPath}`, `--dir=${dir}`, '--profile=probe', '--json',
+  ], { cwd: dir, env, stdio: 'ignore' });
+  const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()));
+  try {
+    let markerSeen = false;
+    for (let i = 0; i < 200; i += 1) {
+      if (existsSync(pidFile)) {
+        markerSeen = true;
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    assert.equal(markerSeen, true, 'fake executor should have started');
+    // The start row is persisted before spawn; kill the runner before it can finalize the row.
+    const ledgerBefore = readFileSync(partition.agentRuns, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+    assert.equal(ledgerBefore.length, 1);
+    assert.equal(ledgerBefore[0].phase, 'started');
+    child.kill('SIGKILL');
+    await exited;
+  } finally {
+    if (existsSync(pidFile)) {
+      const pid = Number(readFileSync(pidFile, 'utf8').trim());
+      if (Number.isInteger(pid) && pid > 0) {
+        try { process.kill(pid, 'SIGKILL'); } catch { /* already exited */ }
+      }
+    }
+  }
+  const ledgerAfter = readFileSync(partition.agentRuns, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+  assert.equal(ledgerAfter.length, 1, 'the interrupted attempt leaves exactly its open row');
+  assert.equal(ledgerAfter[0].phase, 'started');
+  assert.equal(typeof ledgerAfter[0].startedAt, 'string');
+  assert.equal('endedAt' in ledgerAfter[0], false);
+  assert.equal('exitCode' in ledgerAfter[0], false);
+
+  const runs = spawnSync(process.execPath, [CLI, 'runs', `--dir=${dir}`, '--json'], { encoding: 'utf8', cwd: dir, env });
+  assert.equal(runs.status, 0, String(runs.stderr));
+  const records = (JSON.parse(String(runs.stdout)) as { invalid: number; total: number; records: Array<Record<string, unknown>> });
+  assert.equal(records.invalid, 0);
+  assert.equal(records.total, 1);
+  assert.equal(records.records[0]?.phase, 'started');
+  assert.equal('exitCode' in (records.records[0] ?? {}), false, 'no completion verdict is fabricated');
+  assert.equal('endedAt' in (records.records[0] ?? {}), false);
+  const human = spawnSync(process.execPath, [CLI, 'runs', `--dir=${dir}`], { encoding: 'utf8', cwd: dir, env });
+  assert.equal(human.status, 0, String(human.stderr));
+  assert.match(String(human.stdout), /phase=started/);
+  assert.match(String(human.stdout), /partial=start-only/);
+
+  const status = spawnSync(process.execPath, [CLI, 'project-status', `--root=${root}`, '--json'], {
+    encoding: 'utf8', cwd: dir, env,
+  });
+  assert.equal(status.status, 0, String(status.stderr));
+  const envelope = JSON.parse(String(status.stdout)) as {
+    projects: Array<{ runs: { state: string; value: Array<Record<string, unknown>> } }>;
+    diagnostics: Array<{ code: string; count: number }>;
+  };
+  assert.equal(envelope.projects[0]?.runs.state, 'partial');
+  const partialDiag = envelope.diagnostics.find((d) => d.code === 'run-partial');
+  assert.equal(partialDiag?.count, 1);
+  const run = envelope.projects[0]?.runs.value[0] as Record<string, { state: string; value: unknown }>;
+  assert.equal(run.lifecyclePhase?.value, 'started');
+  assert.equal(run.startSemantics?.value, 'observed');
+  assert.equal(run.endedAt?.state, 'unknown');
+  assert.equal(run.durationMs?.state, 'unknown');
+  assert.equal(run.delivered?.state, 'unknown');
+  assert.equal(run.delivered?.value, null);
+});
+
+test('PF-RUN-FACTS-01 C2: an unwritable agent-run ledger produces explicit write diagnostics and no fabricated row', async (t) => {
+  const core = await import('../src/core/agent-runs.ts');
+  const fixture = factsRepo(t, 'T-FACTS-RO', [{ script: `process.stdout.write(${JSON.stringify(factsReceipt())});`, receiptVia: true }]);
+  const { dir, env, taskPath, modelsPath } = fixture;
+  const partition = core.runnerLedgerPaths(dir, { env });
+  mkdirSync(partition.agentRuns, { recursive: true }); // a directory where the ledger file must be: every write fails
+  const result = spawnSync(process.execPath, [
+    CLI, 'run', `--task=${taskPath}`, `--models=${modelsPath}`, `--dir=${dir}`, '--profile=probe', '--json',
+  ], { encoding: 'utf8', cwd: dir, env });
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  const payload = JSON.parse(String(result.stdout)) as {
+    ok: boolean;
+    delivered: boolean;
+    ledgerWarnings?: string[];
+    ledgerDiagnostics?: Array<{ code: string; stage: string }>;
+  };
+  assert.equal(payload.delivered, true);
+  assert.equal(payload.ok, true);
+  const stages = (payload.ledgerDiagnostics ?? []).filter((d) => d.code === 'ledger-write-failed').map((d) => d.stage);
+  assert.deepEqual(stages, ['queue', 'start', 'end']);
+  assert.ok((payload.ledgerWarnings ?? []).some((warning) => /could not record the start/.test(warning)));
+  assert.ok((payload.ledgerWarnings ?? []).some((warning) => /could not record the end/.test(warning)));
+  assert.equal(existsSync(partition.quota), true, 'the quota ledger is a separate file and still records the attempt');
+  // No fabricated ledger row exists: the path is still the blocking directory.
+  assert.equal(readFileSync(partition.quota, 'utf8').trim().split('\n').length, 1);
 });

@@ -24,8 +24,10 @@ import {
   appendLedgerLine,
   readAgentRunRecords,
   runnerLedgerPaths,
+  workingDirectoryId,
+  writeAttemptLifecycleRow,
 } from '../core/agent-runs.ts';
-import type { AgentRunEntry, RunnerLedgerPaths } from '../core/agent-runs.ts';
+import type { AgentRunEntry, OpenAttemptEntry, RunnerLedgerPaths } from '../core/agent-runs.ts';
 import { HISTORY_DAYS, HISTORY_TASK_LIMIT, compareShadowSelection, modelIdentity, rankModelCandidates } from '../core/model-routing.ts';
 import type { ModelRoutingScore, RoutingIdentity, RoutingStrategy, ShadowComparison } from '../core/model-routing.ts';
 import { buildAttributionFacts } from '../core/routing-attribution.ts';
@@ -188,9 +190,17 @@ export interface RunResult {
    * PF-EFF-04: where this run's ledger rows went (external for git projects,
    * in-worktree only for non-git scratch dirs); absent for dry runs.
    */
-  ledgerPaths?: { agentRuns: string; quota: string; root: string; inWorktree: boolean };
+  ledgerPaths?: { agentRuns: string; quota: string; root: string; inWorktree: boolean; projectKey: string };
   /** PF-EFF-04: ledger append failures; an empty list means every row was recorded. */
   ledgerWarnings?: string[];
+  /** PF-RUN-FACTS-01: structured write diagnostics for queue/start/end/quota rows. */
+  ledgerDiagnostics?: Array<{
+    code: 'ledger-write-failed';
+    stage: 'queue' | 'start' | 'end' | 'quota';
+    attempt: number;
+    path: string;
+    message: string;
+  }>;
 }
 
 function resolveFrom(cwd: string, filePath: string): string {
@@ -226,30 +236,44 @@ export interface QuotaLogEntry {
   signal: string;
   durationMs: number;
   receiptPath: string;
+  /** PF-RUN-FACTS-01 additive lifecycle fields (present on new rows only). */
+  project?: string;
+  projectKey?: string;
+  cwd?: string;
+  cwdId?: string;
+  sessionSource?: string;
+  sessionRef?: string | null;
+  queuedAt?: string;
+  startedAt?: string;
+  endedAt?: string;
 }
 
 /**
  * Append one quota row to the project's quota ledger (PF-EFF-04: outside the
- * worktree for git projects, locked append). False means the row was NOT
+ * worktree for git projects, locked append). ok=false means the row was NOT
  * recorded; the caller must surface it (ledgerWarnings) instead of swallowing.
  */
-function appendQuotaLedger(ledger: RunnerLedgerPaths, entry: QuotaLogEntry): boolean {
+function appendQuotaLedger(ledger: RunnerLedgerPaths, entry: QuotaLogEntry): { ok: boolean; error?: string } {
   try {
     appendLedgerLine(ledger.quota, JSON.stringify(entry), 'run:quota');
-    return true;
-  } catch {
-    return false;
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
-/** Append one dispatch row, locked; false = not recorded and must be reported. */
-function appendAgentRunLedger(ledger: RunnerLedgerPaths, entry: AgentRunEntry): boolean {
-  try {
-    appendLedgerLine(ledger.agentRuns, JSON.stringify(entry), 'run:agent-log');
-    return true;
-  } catch {
-    return false;
+/**
+ * PF-RUN-FACTS-01: where the attempt's session identity came from. The ordinary runner
+ * always launches a fresh executor invocation; a non-empty FLOW_SESSION_ID is recorded
+ * verbatim with its source name, otherwise the source stays `ordinary-runner` with a
+ * null session ref (never guessed).
+ */
+function runnerSessionSource(env: NodeJS.ProcessEnv): { sessionSource: string; sessionRef: string | null } {
+  const raw = env.FLOW_SESSION_ID;
+  if (typeof raw === 'string' && raw.trim() !== '') {
+    return { sessionSource: 'env:FLOW_SESSION_ID', sessionRef: raw.trim() };
   }
+  return { sessionSource: 'ordinary-runner', sessionRef: null };
 }
 
 function shellQuote(argv: string[]): string {
@@ -629,6 +653,7 @@ export function runTask(options: RunOptions): RunResult {
   // executor whose rows would then be dropped; dry runs write no ledger at all.
   let ledger: RunnerLedgerPaths | undefined;
   const ledgerWarnings: string[] = [];
+  const ledgerDiagnostics: NonNullable<RunResult['ledgerDiagnostics']> = [];
   if (!options.dryRun) {
     try {
       ledger = runnerLedgerPaths(dir);
@@ -637,6 +662,18 @@ export function runTask(options: RunOptions): RunResult {
       throw error;
     }
   }
+  const recordLedgerWriteFailure = (
+    stage: 'queue' | 'start' | 'end' | 'quota',
+    attempt: number,
+    path: string,
+    message: string,
+  ): void => {
+    ledgerDiagnostics.push({ code: 'ledger-write-failed', stage, attempt, path, message });
+    const label = stage === 'queue' ? 'queue row' : stage === 'start' ? 'start row' : stage === 'end' ? 'end row' : 'quota row';
+    ledgerWarnings.push(
+      `attempt ${attempt}: could not record the ${stage} (${label}) in ${path}: ${message}; the attempt is only in the run output.`,
+    );
+  };
 
   const runId = options.dryRun ? createRunId() : randomUUID();
   const baseEntry = {
@@ -706,7 +743,64 @@ export function runTask(options: RunOptions): RunResult {
       continue;
     }
 
+    const attemptNumber = index + 1;
+    const projectLabel = readProjectLabel(dir);
+    const cwdId = workingDirectoryId(dir);
+    const session = runnerSessionSource(process.env);
+    const activeLedger = ledger;
+    const lifecycleIdentity = {
+      schemaVersion: 1 as const,
+      project: projectLabel,
+      projectKey: activeLedger?.projectKey ?? '',
+      cwd: dir,
+      cwdId,
+      sessionSource: session.sessionSource,
+      sessionRef: session.sessionRef,
+      runId,
+      taskId,
+      role,
+      ...(reviewer !== undefined ? { reviewer } : {}),
+      profile,
+      model: modelId,
+      modelName: identity.modelName,
+      agent: identity.agent,
+      ...(identity.reasoning !== null ? { effort: identity.reasoning } : {}),
+      executor,
+      attempt: attemptNumber,
+      receiptPath,
+    };
+
+    // PF-RUN-FACTS-01: persist the queue and observed start before spawning so an
+    // interrupted attempt leaves a real start row behind instead of disappearing.
+    const queuedAtMs = Date.now();
+    const queuedAt = new Date(queuedAtMs).toISOString();
+    if (activeLedger !== undefined) {
+      const queueRow: OpenAttemptEntry = {
+        ...lifecycleIdentity,
+        phase: 'queued',
+        at: queuedAt,
+        queuedAt,
+      };
+      const queuedWrite = writeAttemptLifecycleRow(activeLedger.agentRuns, queueRow, 'run:attempt-queue');
+      if (!queuedWrite.ok) {
+        recordLedgerWriteFailure('queue', attemptNumber, activeLedger.agentRuns, queuedWrite.error ?? 'unknown error');
+      }
+    }
     const startedAt = Date.now();
+    const startedAtIso = new Date(startedAt).toISOString();
+    if (activeLedger !== undefined) {
+      const startedRow: OpenAttemptEntry = {
+        ...lifecycleIdentity,
+        phase: 'started',
+        at: startedAtIso,
+        queuedAt,
+        startedAt: startedAtIso,
+      };
+      const startedWrite = writeAttemptLifecycleRow(activeLedger.agentRuns, startedRow, 'run:attempt-start');
+      if (!startedWrite.ok) {
+        recordLedgerWriteFailure('start', attemptNumber, activeLedger.agentRuns, startedWrite.error ?? 'unknown error');
+      }
+    }
     const result = spawnSync(rendered.argv[0] as string, rendered.argv.slice(1), {
       cwd: dir,
       encoding: 'utf8',
@@ -715,7 +809,9 @@ export function runTask(options: RunOptions): RunResult {
       maxBuffer: 64 * 1024 * 1024,
       env: process.env,
     });
-    const durationMs = Date.now() - startedAt;
+    const endedAtMs = Date.now();
+    const endedAt = new Date(endedAtMs).toISOString();
+    const durationMs = Math.max(0, endedAtMs - startedAt);
     const exitCode = result.status ?? 1;
     const combined = `${result.stdout ?? ''}\n${result.stderr ?? ''}${
       result.error === undefined ? '' : `\n${result.error.message}`
@@ -926,30 +1022,52 @@ export function runTask(options: RunOptions): RunResult {
     }
     if (failure === 'none' && delivered) runOk = true;
     const outcome = { exitCode, failure, signal, durationMs };
-    attempts.push({ index: index + 1, model: modelId, executor, ...outcome });
+    attempts.push({ index: attemptNumber, model: modelId, executor, ...outcome });
 
-    const entry = { ...baseEntry, at: new Date().toISOString(), model: modelId, executor, ...outcome };
-    if (ledger !== undefined) {
-      if (!appendQuotaLedger(ledger, entry)) {
-        ledgerWarnings.push(
-          `attempt ${index + 1}: could not record the quota row in ${ledger.quota}; the attempt is only in the run output.`,
-        );
+    const lifecycleFields = {
+      project: projectLabel,
+      projectKey: activeLedger?.projectKey ?? '',
+      cwd: dir,
+      cwdId,
+      sessionSource: session.sessionSource,
+      sessionRef: session.sessionRef,
+      queuedAt,
+      startedAt: startedAtIso,
+      endedAt,
+    };
+    const entry: QuotaLogEntry = {
+      ...baseEntry,
+      at: endedAt,
+      model: modelId,
+      executor,
+      ...outcome,
+      ...lifecycleFields,
+    };
+    if (activeLedger !== undefined) {
+      const quotaWrite = appendQuotaLedger(activeLedger, entry);
+      if (!quotaWrite.ok) {
+        recordLedgerWriteFailure('quota', attemptNumber, activeLedger.quota, quotaWrite.error ?? 'unknown error');
       }
-      const recorded = appendAgentRunLedger(ledger, {
-        ...entry,
-        attempt: index + 1,
+      const finalEntry: AgentRunEntry = {
+        ...baseEntry,
+        ...lifecycleFields,
+        phase: 'ended',
+        at: endedAt,
+        model: modelId,
+        executor,
+        ...outcome,
+        attempt: attemptNumber,
         delivered,
         ok: runOk,
         ...(deliveryFailure !== undefined ? { deliveryFailure } : {}),
         agent: identity.agent,
         modelName: identity.modelName,
         ...(identity.reasoning !== null ? { effort: identity.reasoning } : {}),
-      });
-      if (!recorded) {
-        selection?.warnings.push(`could not record attempt ${index + 1} in the agent run log.`);
-        ledgerWarnings.push(
-          `attempt ${index + 1}: could not record the dispatch row in ${ledger.agentRuns}; the attempt is only in the run output.`,
-        );
+      };
+      const endWrite = writeAttemptLifecycleRow(activeLedger.agentRuns, finalEntry, 'run:agent-log');
+      if (!endWrite.ok) {
+        selection?.warnings.push(`could not record attempt ${attemptNumber} in the agent run log.`);
+        recordLedgerWriteFailure('end', attemptNumber, activeLedger.agentRuns, endWrite.error ?? 'unknown error');
       }
     }
 
@@ -988,9 +1106,18 @@ export function runTask(options: RunOptions): RunResult {
     ...(policyMode !== 'off' && shadow !== undefined ? { policy: policyMode as 'shadow' | 'v1', shadow } : {}),
     ...(terminalCheckReturn !== undefined ? { checkReturn: terminalCheckReturn } : {}),
     ...(ledger !== undefined
-      ? { ledgerPaths: { agentRuns: ledger.agentRuns, quota: ledger.quota, root: ledger.root, inWorktree: ledger.inWorktree } }
+      ? {
+          ledgerPaths: {
+            agentRuns: ledger.agentRuns,
+            quota: ledger.quota,
+            root: ledger.root,
+            inWorktree: ledger.inWorktree,
+            projectKey: ledger.projectKey,
+          },
+        }
       : {}),
     ...(ledgerWarnings.length > 0 ? { ledgerWarnings } : {}),
+    ...(ledgerDiagnostics.length > 0 ? { ledgerDiagnostics } : {}),
   };
 }
 

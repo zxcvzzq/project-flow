@@ -19,10 +19,23 @@
  * overlap (post-migration copies) collapses once, any other duplicate is kept
  * so conflicts surface downstream. A resolution or read failure is always
  * raised as an error — rows are never silently dropped.
+ *
+ * PF-RUN-FACTS-01 lifecycle / legacy compatibility:
+ * - New rows stay schemaVersion 1 and add explicit fields: `project`, `projectKey`,
+ *   `cwd`, `cwdId`, `sessionSource`, `sessionRef`, `queuedAt`, `startedAt`, `endedAt`
+ *   and `phase` (`queued`/`started` before the end, `ended` after). `at` remains the
+ *   closing timestamp and `durationMs` is the real endpoint difference
+ *   `endedAt - startedAt`.
+ * - Queued/started rows are written into the same ordinary ledger before the spawn
+ *   and replaced in place when the attempt ends; a crash between writes leaves the
+ *   open row so readers report partial instead of inventing completion/duration.
+ * - Legacy v1 rows (no phase/lifecycle fields) keep the pre-existing projection
+ *   byte-compatible (documented legacy compatibility); `resolveStartSemantics`
+ *   names the honest start states queued/observed/inferred/unknown for readers.
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { appendFileSync, lstatSync, mkdirSync, readFileSync, realpathSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { appendFileSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { FlowHomeError, resolveFlowHome } from './home.ts';
 import { LockError, withLock } from './lock.ts';
@@ -48,8 +61,34 @@ export class AgentRunsInputError extends Error {
   }
 }
 
+/**
+ * PF-RUN-FACTS-01 lifecycle fields (additive on schemaVersion 1; legacy v1 rows omit them):
+ * - `project` / `projectKey`: explicit project label and clone-partition key.
+ * - `cwd` / `cwdId`: working directory path and stable worktree identifier.
+ * - `sessionSource` / `sessionRef`: where the attempt's session identity came from
+ *   (`ordinary-runner` for a fresh runner process, or `env:FLOW_SESSION_ID`).
+ * - `queuedAt` / `startedAt` / `endedAt`: explicit lifecycle timestamps. For new rows
+ *   `durationMs` is the real endpoint difference `endedAt - startedAt`; `at` stays the
+ *   closing timestamp for compatibility with old readers.
+ */
+export type RunAttemptPhase = 'queued' | 'started' | 'ended';
+export type RunStartSemantics = 'queued' | 'observed' | 'inferred' | 'unknown';
+
+export interface AgentRunLifecycleFields {
+  phase?: 'ended';
+  project?: string;
+  projectKey?: string;
+  cwd?: string;
+  cwdId?: string;
+  sessionSource?: string;
+  sessionRef?: string | null;
+  queuedAt?: string;
+  startedAt?: string;
+  endedAt?: string;
+}
+
 /** One ledger row per agent dispatch: who (role/model/executor) did what on which task. */
-export interface AgentRunEntry {
+export interface AgentRunEntry extends AgentRunLifecycleFields {
   schemaVersion: 1;
   at: string;
   runId: string;
@@ -74,9 +113,43 @@ export interface AgentRunEntry {
   deliveryFailure?: string;
 }
 
+/**
+ * One in-flight attempt row (queued or started) written before the executor spawns.
+ * Keeping the open row in the ordinary ledger is what makes an interrupted attempt
+ * visible as partial after a crash: there is no end event to invent a completion
+ * or a duration from.
+ */
+export interface OpenAttemptEntry {
+  schemaVersion: 1;
+  phase: 'queued' | 'started';
+  at: string;
+  project?: string;
+  projectKey?: string;
+  queuedAt: string;
+  startedAt?: string;
+  cwd?: string;
+  cwdId?: string;
+  sessionSource?: string;
+  sessionRef?: string | null;
+  runId: string;
+  taskId: string;
+  role: string;
+  reviewer?: string;
+  profile: string;
+  model: string;
+  modelName?: string;
+  agent?: string;
+  effort?: string;
+  executor: string;
+  attempt: number;
+  receiptPath: string;
+}
+
 export interface AgentRunParseResult {
   records: AgentRunEntry[];
   invalid: number;
+  /** Valid queued/started rows (old rows never carry a phase). */
+  openAttempts: OpenAttemptEntry[];
 }
 
 export interface ReadAgentRunRecordsResult {
@@ -85,6 +158,8 @@ export interface ReadAgentRunRecordsResult {
   exists: boolean;
   records: AgentRunEntry[];
   invalid: number;
+  /** Valid queued/started rows not yet ended (always reported; strict readers ignore them). */
+  openAttempts: OpenAttemptEntry[];
   /** Legacy in-repo agent-runs.jsonl (absolute). */
   legacyPath: string;
   /** External per-project agent-runs.jsonl (absolute; equals legacyPath for non-git dirs). */
@@ -105,7 +180,69 @@ function isFailureKind(value: unknown): value is AgentRunEntry['failure'] {
   return value === 'quota' || value === 'auth' || value === 'other' || value === 'none';
 }
 
-/** Validate one record and project it onto AgentRunEntry; null when invalid. */
+function isOptionalNonEmptyString(value: unknown): value is string | undefined {
+  return value === undefined || isNonEmptyString(value);
+}
+
+function isOptionalSessionRef(value: unknown): value is string | null | undefined {
+  return value === undefined || value === null || isNonEmptyString(value);
+}
+
+interface ProjectedLifecycleFields {
+  phase?: 'ended';
+  project?: string;
+  projectKey?: string;
+  cwd?: string;
+  cwdId?: string;
+  sessionSource?: string;
+  sessionRef?: string | null;
+  queuedAt?: string;
+  startedAt?: string;
+  endedAt?: string;
+}
+
+/**
+ * Validate additive lifecycle fields. Returns null when a present field has the wrong type.
+ * A row is a lifecycle ("ended") row when it declares `phase: "ended"` or carries explicit
+ * lifecycle timestamps; rows with none keep the legacy v1 projection byte-compatible.
+ */
+function projectLifecycleFields(value: Record<string, unknown>): ProjectedLifecycleFields | null {
+  const rawPhase = value.phase;
+  if (rawPhase !== undefined && rawPhase !== 'ended') return null;
+  const hasLifecycleTimes =
+    value.queuedAt !== undefined || value.startedAt !== undefined || value.endedAt !== undefined;
+  const lifecycle = rawPhase === 'ended' || hasLifecycleTimes;
+
+  if (!isOptionalNonEmptyString(value.project)) return null;
+  if (!isOptionalNonEmptyString(value.projectKey)) return null;
+  if (!isOptionalNonEmptyString(value.cwd)) return null;
+  if (!isOptionalNonEmptyString(value.cwdId)) return null;
+  if (!isOptionalNonEmptyString(value.sessionSource)) return null;
+  if (!isOptionalSessionRef(value.sessionRef)) return null;
+  if (!isOptionalNonEmptyString(value.queuedAt)) return null;
+  if (!isOptionalNonEmptyString(value.startedAt)) return null;
+  if (!isOptionalNonEmptyString(value.endedAt)) return null;
+
+  if (!lifecycle) {
+    // Legacy v1 row: additive lifecycle fields are absent; keep the exact old shape.
+    return {};
+  }
+  if (!isNonEmptyString(value.endedAt)) return null;
+  return {
+    phase: 'ended',
+    ...(typeof value.project === 'string' ? { project: value.project } : {}),
+    ...(typeof value.projectKey === 'string' ? { projectKey: value.projectKey } : {}),
+    ...(typeof value.cwd === 'string' ? { cwd: value.cwd } : {}),
+    ...(typeof value.cwdId === 'string' ? { cwdId: value.cwdId } : {}),
+    ...(typeof value.sessionSource === 'string' ? { sessionSource: value.sessionSource } : {}),
+    ...(value.sessionRef !== undefined ? { sessionRef: value.sessionRef as string | null } : {}),
+    ...(typeof value.queuedAt === 'string' ? { queuedAt: value.queuedAt } : {}),
+    ...(typeof value.startedAt === 'string' ? { startedAt: value.startedAt } : {}),
+    endedAt: value.endedAt as string,
+  };
+}
+
+/** Validate one ended/legacy record and project it onto AgentRunEntry; null when invalid. */
 function projectAgentRunEntry(
   value: Record<string, unknown>,
   includeModelIdentity: boolean,
@@ -144,6 +281,9 @@ function projectAgentRunEntry(
   const durationMs = value.durationMs;
   if (typeof durationMs !== 'number' || !Number.isFinite(durationMs) || durationMs < 0) return null;
 
+  const lifecycle = projectLifecycleFields(value);
+  if (lifecycle === null) return null;
+
   const { agent, modelName, effort } = value;
   if (includeModelIdentity) {
     if (modelName !== undefined && !isNonEmptyString(modelName)) return null;
@@ -174,13 +314,77 @@ function projectAgentRunEntry(
     ...(typeof value.delivered === 'boolean' ? { delivered: value.delivered } : {}),
     ...(typeof value.ok === 'boolean' ? { ok: value.ok } : {}),
     ...(isNonEmptyString(value.deliveryFailure) ? { deliveryFailure: value.deliveryFailure } : {}),
+    ...lifecycle,
   };
   return projected;
+}
+
+/** Validate one queued/started row; null when invalid. */
+function projectOpenAttemptEntry(value: Record<string, unknown>): OpenAttemptEntry | null {
+  if (value.schemaVersion !== 1) return null;
+  const phase = value.phase;
+  if (phase !== 'queued' && phase !== 'started') return null;
+  const { at, queuedAt, startedAt, runId, taskId, role, profile, model, executor, receiptPath } = value;
+  if (
+    !isNonEmptyString(at) ||
+    !isNonEmptyString(queuedAt) ||
+    !isNonEmptyString(runId) ||
+    !isNonEmptyString(taskId) ||
+    !isNonEmptyString(role) ||
+    !isNonEmptyString(profile) ||
+    !isNonEmptyString(model) ||
+    !isNonEmptyString(executor) ||
+    !isNonEmptyString(receiptPath)
+  ) {
+    return null;
+  }
+  if (phase === 'queued' && startedAt !== undefined) return null;
+  if (phase === 'started' && !isNonEmptyString(startedAt)) return null;
+  const reviewer = value.reviewer;
+  if (reviewer !== undefined && !isNonEmptyString(reviewer)) return null;
+  const attempt = value.attempt;
+  if (typeof attempt !== 'number' || !Number.isInteger(attempt) || attempt < 1) return null;
+  if (!isOptionalNonEmptyString(value.project)) return null;
+  if (!isOptionalNonEmptyString(value.projectKey)) return null;
+  if (!isOptionalNonEmptyString(value.cwd)) return null;
+  if (!isOptionalNonEmptyString(value.cwdId)) return null;
+  if (!isOptionalNonEmptyString(value.sessionSource)) return null;
+  if (!isOptionalSessionRef(value.sessionRef)) return null;
+  if (!isOptionalNonEmptyString(value.modelName)) return null;
+  if (!isOptionalNonEmptyString(value.agent)) return null;
+  if (!isOptionalNonEmptyString(value.effort)) return null;
+
+  return {
+    schemaVersion: 1,
+    phase,
+    at,
+    ...(typeof value.project === 'string' ? { project: value.project } : {}),
+    ...(typeof value.projectKey === 'string' ? { projectKey: value.projectKey } : {}),
+    queuedAt,
+    ...(typeof startedAt === 'string' ? { startedAt } : {}),
+    ...(typeof value.cwd === 'string' ? { cwd: value.cwd } : {}),
+    ...(typeof value.cwdId === 'string' ? { cwdId: value.cwdId } : {}),
+    ...(typeof value.sessionSource === 'string' ? { sessionSource: value.sessionSource } : {}),
+    ...(value.sessionRef !== undefined ? { sessionRef: value.sessionRef as string | null } : {}),
+    runId,
+    taskId,
+    role,
+    ...(reviewer !== undefined ? { reviewer } : {}),
+    profile,
+    model,
+    ...(typeof value.modelName === 'string' ? { modelName: value.modelName } : {}),
+    ...(typeof value.agent === 'string' ? { agent: value.agent } : {}),
+    ...(typeof value.effort === 'string' ? { effort: value.effort } : {}),
+    executor,
+    attempt,
+    receiptPath,
+  };
 }
 
 /** Parse ledger text: skip blank lines without counting them; only count bad lines. */
 function parseAgentRunEntries(text: string, includeModelIdentity: boolean): AgentRunParseResult {
   const records: AgentRunEntry[] = [];
+  const openAttempts: OpenAttemptEntry[] = [];
   let invalid = 0;
   for (const line of text.split(/\r?\n/)) {
     if (line.trim() === '') continue;
@@ -195,6 +399,12 @@ function parseAgentRunEntries(text: string, includeModelIdentity: boolean): Agen
       invalid += 1;
       continue;
     }
+    if (parsed.schemaVersion === 1 && (parsed.phase === 'queued' || parsed.phase === 'started')) {
+      const open = projectOpenAttemptEntry(parsed);
+      if (open === null) invalid += 1;
+      else openAttempts.push(open);
+      continue;
+    }
     const projected = projectAgentRunEntry(parsed, includeModelIdentity);
     if (projected === null) {
       invalid += 1;
@@ -202,7 +412,7 @@ function parseAgentRunEntries(text: string, includeModelIdentity: boolean): Agen
     }
     records.push(projected);
   }
-  return { records, invalid };
+  return { records, invalid, openAttempts };
 }
 
 /**
@@ -230,6 +440,8 @@ export interface RunnerLedgerPaths {
   /** True only when the git probe confirmed the project is outside every repository
    * (canonical negation plus no visible `.git` entry in the whole ancestor chain). */
   inWorktree: boolean;
+  /** Stable clone/project partition key (the slug used under runner-ledger/projects). */
+  projectKey: string;
 }
 
 type GitProbeOutcome =
@@ -409,12 +621,23 @@ function ledgerSlug(toplevel: string): string {
  * either to exit 2 — it never falls back to the worktree and never drops rows
  * silently.
  */
+/** Resolve a path to its real path when possible, otherwise a resolved absolute path. */
+function canonicalPath(path: string): string {
+  const absolute = resolve(path);
+  try {
+    return realpathSync(absolute);
+  } catch {
+    return absolute;
+  }
+}
+
 export function runnerLedgerPaths(projectDir: string, options: RunnerLedgerOptions = {}): RunnerLedgerPaths {
   const legacyAgentRuns = join(projectDir, AGENT_RUN_LOG_RELATIVE);
   const legacyQuota = join(projectDir, QUOTA_LOG_RELATIVE);
   const toplevel = gitProjectRoot(projectDir);
   if (toplevel === '') {
-    return { agentRuns: legacyAgentRuns, quota: legacyQuota, root: projectDir, inWorktree: true };
+    const projectKey = ledgerSlug(canonicalPath(projectDir));
+    return { agentRuns: legacyAgentRuns, quota: legacyQuota, root: projectDir, inWorktree: true, projectKey };
   }
   let flowHome: string;
   try {
@@ -426,13 +649,146 @@ export function runnerLedgerPaths(projectDir: string, options: RunnerLedgerOptio
     if (error instanceof FlowHomeError) throw new AgentRunsInputError(error.message, error.hint);
     throw error;
   }
-  const root = join(flowHome, RUNNER_LEDGER_DIRNAME, 'projects', ledgerSlug(toplevel));
+  const projectKey = ledgerSlug(toplevel);
+  const root = join(flowHome, RUNNER_LEDGER_DIRNAME, 'projects', projectKey);
   return {
     agentRuns: join(root, AGENT_RUN_LOG_RELATIVE),
     quota: join(root, QUOTA_LOG_RELATIVE),
     root,
     inWorktree: false,
+    projectKey,
   };
+}
+
+/**
+ * Stable identifier for one working directory/worktree (logical identity is the
+ * resolved real path, so two worktrees of one clone get different ids and every
+ * repeat run in the same tree keeps the same id).
+ */
+export function workingDirectoryId(dir: string): string {
+  const canonical = canonicalPath(dir);
+  const key = createHash('sha256').update(`work-dir\0${canonical}`, 'utf8').digest('hex').slice(0, 16);
+  const name = basename(canonical)
+    .replace(/[^A-Za-z0-9._-]+/g, '-')
+    .replace(/^[-.]+|[-.]+$/g, '')
+    .slice(0, 40);
+  return name === '' ? `wd-${key}` : `${name}-${key}`;
+}
+
+export interface StartSemanticsInput {
+  startedAt?: string;
+  queuedAt?: string;
+  endedAt?: string;
+  durationMs?: number;
+}
+
+export interface StartSemanticsResult {
+  semantics: RunStartSemantics;
+  /** Present only for `inferred`: endedAt - durationMs. */
+  inferredStartedAt?: string;
+}
+
+/**
+ * Honest start semantics for an attempt:
+ * - observed: explicit startedAt written by the runner before the spawn;
+ * - inferred: no explicit start, but endedAt + durationMs allow endedAt - durationMs;
+ * - queued: only a queue timestamp exists (attempt was waiting, not started);
+ * - unknown: nothing proves a start.
+ */
+export function resolveStartSemantics(input: StartSemanticsInput): StartSemanticsResult {
+  if (typeof input.startedAt === 'string' && isNonEmptyString(input.startedAt) && Number.isFinite(Date.parse(input.startedAt))) {
+    return { semantics: 'observed' };
+  }
+  if (
+    typeof input.endedAt === 'string' &&
+    Number.isFinite(Date.parse(input.endedAt)) &&
+    typeof input.durationMs === 'number' &&
+    Number.isFinite(input.durationMs) &&
+    input.durationMs >= 0
+  ) {
+    return {
+      semantics: 'inferred',
+      inferredStartedAt: new Date(Date.parse(input.endedAt) - input.durationMs).toISOString(),
+    };
+  }
+  if (typeof input.queuedAt === 'string' && isNonEmptyString(input.queuedAt)) {
+    return { semantics: 'queued' };
+  }
+  return { semantics: 'unknown' };
+}
+
+export interface AttemptRowWriteResult {
+  ok: boolean;
+  error?: string;
+  path: string;
+}
+
+/**
+ * Write/update the single lifecycle row for one attempt in the ordinary ledger.
+ * An open row (queued/started) is replaced in place (under the same `<file>.lock`
+ * the append path uses) when the attempt progresses or ends, so a completed
+ * attempt still occupies exactly one ledger line. If the process dies before the
+ * final write, the queued/started line stays behind for the read model to report
+ * as partial; nothing guesses a completion or a duration.
+ */
+export function writeAttemptLifecycleRow(
+  filePath: string,
+  row: OpenAttemptEntry | AgentRunEntry,
+  command: string,
+): AttemptRowWriteResult {
+  try {
+    mkdirSync(dirname(filePath), { recursive: true });
+    withLock(
+      `${filePath}.lock`,
+      () => {
+        let text = '';
+        try {
+          text = readFileSync(filePath, 'utf8');
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+        }
+        const lines = text === '' ? [] : text.replace(/\r?\n$/, '').split(/\r?\n/);
+        let replaced = false;
+        for (let index = 0; index < lines.length; index += 1) {
+          const line = lines[index] as string;
+          if (line.trim() === '') continue;
+          let parsed: unknown;
+          try {
+            parsed = JSON.parse(line);
+          } catch {
+            continue;
+          }
+          if (!isObject(parsed)) continue;
+          if (parsed.phase !== 'queued' && parsed.phase !== 'started') continue;
+          if (parsed.taskId === row.taskId && parsed.runId === row.runId && parsed.attempt === row.attempt) {
+            lines[index] = JSON.stringify(row);
+            replaced = true;
+            break;
+          }
+        }
+        if (!replaced) lines.push(JSON.stringify(row));
+        const nextText = `${lines.join('\n')}\n`;
+        const tempPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
+        writeFileSync(tempPath, nextText, 'utf8');
+        try {
+          renameSync(tempPath, filePath);
+        } catch (error) {
+          try {
+            unlinkSync(tempPath);
+          } catch {
+            // best effort cleanup; the original ledger is still intact
+          }
+          throw error;
+        }
+      },
+      { waitMs: 2_000, command },
+    );
+    return { ok: true, path: filePath };
+  } catch (error) {
+    if (error instanceof LockError) return { ok: false, error: error.message, path: filePath };
+    const message = error instanceof Error ? error.message : String(error);
+    return { ok: false, error: message, path: filePath };
+  }
 }
 
 /**
@@ -508,15 +864,30 @@ export function readAgentRunRecords(
   );
   if (externalParsed !== null) records.push(...externalParsed.records);
 
+  const externalOpen = externalParsed?.openAttempts ?? [];
+  const externalOpenIdentity = new Set(externalOpen.map((record) => JSON.stringify(record)));
+  const openAttempts: OpenAttemptEntry[] = legacyParsed.openAttempts.filter(
+    (record) => !externalOpenIdentity.has(JSON.stringify(record)),
+  );
+  openAttempts.push(...externalOpen);
+
   const legacyExists = legacy.exists;
   const externalExists = external === null ? legacyExists : external.exists;
   const exists = legacyExists || externalExists;
   const path = externalExists ? externalPath : legacyPath;
+  // PF-RUN-FACTS-01: the public `flow runs` view (includeModelIdentity=false) surfaces
+  // queued/started rows as partial attempts (phase=queued|started, no exitCode/failure);
+  // strict readers (scoring, provenance, adaptive routing pass true) only receive ended
+  // attempts in `records` and read open rows from `openAttempts` when they need them.
+  const publicRecords: AgentRunEntry[] = includeModelIdentity
+    ? records
+    : [...records, ...(openAttempts as unknown as AgentRunEntry[])];
   return {
     path,
     exists,
-    records,
+    records: publicRecords,
     invalid: legacyParsed.invalid + (externalParsed === null ? 0 : externalParsed.invalid),
+    openAttempts,
     legacyPath,
     externalPath,
     legacyExists,

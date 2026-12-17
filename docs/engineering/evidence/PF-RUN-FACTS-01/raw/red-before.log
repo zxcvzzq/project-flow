@@ -1,0 +1,188 @@
+✖ PF-RUN-FACTS-01 C1: temp clone with two worktrees, two runs (one two-candidate); key-by-key readback and legacy v1 compatibility (3968.886583ms)
+✖ PF-RUN-FACTS-01 C2: an interrupted process leaves only the started row; read models report partial, never completed (1089.667917ms)
+✖ PF-RUN-FACTS-01 C2: an unwritable agent-run ledger produces explicit write diagnostics and no fabricated row (1167.868875ms)
+✖ PF-RUN-FACTS-01 C2: queued/started-only rows project partial with run-partial and never guess completion or duration (38.500125ms)
+✖ PF-RUN-FACTS-01 C2: same-key differing rows conflict and keep role ambiguity visible (101.74725ms)
+✖ PF-RUN-FACTS-01 C2: at of a legacy end row is the closing time; merged with an observed start it is not double-added (1.430083ms)
+✖ PF-RUN-FACTS-01: an ended lifecycle row without startedAt is marked inferred from endedAt - durationMs (7.77825ms)
+✖ PF-RUN-FACTS-01: a lifecycle row with no usable start/end evidence stays startSemantics unknown (0.535667ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6882.294542
+
+✖ failing tests:
+
+test at tests/agent-runs.test.ts:794:1
+✖ PF-RUN-FACTS-01 C1: temp clone with two worktrees, two runs (one two-candidate); key-by-key readback and legacy v1 compatibility (3968.886583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'string'
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-run-facts-red-Q5OUyr/tests/agent-runs.test.ts:870:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'string',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:895:1
+✖ PF-RUN-FACTS-01 C2: an interrupted process leaves only the started row; read models report partial, never completed (1089.667917ms)
+  Error: ENOENT: no such file or directory, open '/tmp/flow-facts-home-w3uCNl/runner-ledger/projects/repo-f268ae73530e0f42/docs/engineering/evidence/agent-runs.jsonl'
+      at readFileSync (node:fs:440:20)
+      at TestContext.<anonymous> (file:///private/tmp/pf-run-facts-red-Q5OUyr/tests/agent-runs.test.ts:920:26)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/flow-facts-home-w3uCNl/runner-ledger/projects/repo-f268ae73530e0f42/docs/engineering/evidence/agent-runs.jsonl'
+  }
+
+test at tests/agent-runs.test.ts:973:1
+✖ PF-RUN-FACTS-01 C2: an unwritable agent-run ledger produces explicit write diagnostics and no fabricated row (1167.868875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'queue',
+  -   'start',
+  -   'end'
+  - ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-run-facts-red-Q5OUyr/tests/agent-runs.test.ts:992:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'queue', 'start', 'end' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:274:1
+✖ PF-RUN-FACTS-01 C2: queued/started-only rows project partial with run-partial and never guess completion or duration (38.500125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 2
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-run-facts-red-Q5OUyr/tests/project-status-core.test.ts:293:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:314:1
+✖ PF-RUN-FACTS-01 C2: same-key differing rows conflict and keep role ambiguity visible (101.74725ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - [
+  -   'auditor',
+  -   'builder'
+  - ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-run-facts-red-Q5OUyr/tests/project-status-core.test.ts:329:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ 'auditor', 'builder' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:333:1
+✖ PF-RUN-FACTS-01 C2: at of a legacy end row is the closing time; merged with an observed start it is not double-added (1.430083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'ended'
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-run-facts-red-Q5OUyr/tests/project-status-core.test.ts:358:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'ended',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:369:1
+✖ PF-RUN-FACTS-01: an ended lifecycle row without startedAt is marked inferred from endedAt - durationMs (7.77825ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'inferred'
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-run-facts-red-Q5OUyr/tests/project-status-core.test.ts:384:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'inferred',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:391:1
+✖ PF-RUN-FACTS-01: a lifecycle row with no usable start/end evidence stays startSemantics unknown (0.535667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'unknown'
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-run-facts-red-Q5OUyr/tests/project-status-core.test.ts:407:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+red_exit=1

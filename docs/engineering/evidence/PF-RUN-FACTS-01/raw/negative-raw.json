@@ -1,0 +1,720 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "case": "C2 negative fixtures: interrupted start-only, duplicate/conflict, unwritable ledger, legacy closing-at merge",
+  "checks": [
+    {
+      "name": "A: fake executor started",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "A: ledger has one started row before kill",
+      "ok": true,
+      "detail": [
+        {
+          "schemaVersion": 1,
+          "project": "facts-demo",
+          "projectKey": "repo-f42aab815de1b0e2",
+          "cwd": "/tmp/pf-run-facts-negative-5qaHdu/case-a/repo",
+          "cwdId": "repo-e696d550563d005f",
+          "sessionSource": "ordinary-runner",
+          "sessionRef": null,
+          "runId": "5589243a-4711-4819-97f3-1ddeadf071c2",
+          "taskId": "T-FACTS-NEG-A",
+          "role": "builder",
+          "profile": "probe",
+          "model": "bead0",
+          "modelName": "model-0",
+          "agent": "fake0",
+          "executor": "fake0",
+          "attempt": 1,
+          "receiptPath": "docs/engineering/tasks/交付-T-FACTS-NEG-A.md",
+          "phase": "started",
+          "at": "2026-12-17T17:24:04.542Z",
+          "queuedAt": "2026-12-17T17:24:04.535Z",
+          "startedAt": "2026-12-17T17:24:04.542Z"
+        }
+      ]
+    },
+    {
+      "name": "A: interrupted row stays open (no endedAt/exitCode)",
+      "ok": true,
+      "detail": [
+        {
+          "schemaVersion": 1,
+          "project": "facts-demo",
+          "projectKey": "repo-f42aab815de1b0e2",
+          "cwd": "/tmp/pf-run-facts-negative-5qaHdu/case-a/repo",
+          "cwdId": "repo-e696d550563d005f",
+          "sessionSource": "ordinary-runner",
+          "sessionRef": null,
+          "runId": "5589243a-4711-4819-97f3-1ddeadf071c2",
+          "taskId": "T-FACTS-NEG-A",
+          "role": "builder",
+          "profile": "probe",
+          "model": "bead0",
+          "modelName": "model-0",
+          "agent": "fake0",
+          "executor": "fake0",
+          "attempt": 1,
+          "receiptPath": "docs/engineering/tasks/交付-T-FACTS-NEG-A.md",
+          "phase": "started",
+          "at": "2026-12-17T17:24:04.542Z",
+          "queuedAt": "2026-12-17T17:24:04.535Z",
+          "startedAt": "2026-12-17T17:24:04.542Z"
+        }
+      ]
+    },
+    {
+      "name": "A: flow runs reports phase=started and no completion fields",
+      "ok": true,
+      "detail": {
+        "schemaVersion": 1,
+        "ok": true,
+        "path": "/tmp/pf-run-facts-neg-home-a-2gADgS/runner-ledger/projects/repo-f42aab815de1b0e2/docs/engineering/evidence/agent-runs.jsonl",
+        "total": 1,
+        "invalid": 0,
+        "records": [
+          {
+            "schemaVersion": 1,
+            "phase": "started",
+            "at": "2026-12-17T17:24:04.542Z",
+            "project": "facts-demo",
+            "projectKey": "repo-f42aab815de1b0e2",
+            "queuedAt": "2026-12-17T17:24:04.535Z",
+            "startedAt": "2026-12-17T17:24:04.542Z",
+            "cwd": "/tmp/pf-run-facts-negative-5qaHdu/case-a/repo",
+            "cwdId": "repo-e696d550563d005f",
+            "sessionSource": "ordinary-runner",
+            "sessionRef": null,
+            "runId": "5589243a-4711-4819-97f3-1ddeadf071c2",
+            "taskId": "T-FACTS-NEG-A",
+            "role": "builder",
+            "profile": "probe",
+            "model": "bead0",
+            "modelName": "model-0",
+            "agent": "fake0",
+            "executor": "fake0",
+            "attempt": 1,
+            "receiptPath": "docs/engineering/tasks/交付-T-FACTS-NEG-A.md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A: human runs line marks partial=start-only",
+      "ok": true,
+      "detail": "2026-12-17T17:24:04.542Z  runId=5589243a-4711-4819-97f3-1ddeadf071c2  taskId=T-FACTS-NEG-A  role=builder  profile=probe  model=bead0  executor=fake0  attempt=1  phase=started  partial=start-only  queuedAt=2026-12-17T17:24:04.535Z  startedAt=2026-12-17T17:24:04.542Z  project=facts-demo  cwdId=repo-e696d550563d005f  sessionSource=ordinary-runner\n"
+    },
+    {
+      "name": "A: project-status partial diagnostic + unknown end/duration/delivered",
+      "ok": true,
+      "detail": {
+        "state": "partial",
+        "diag": {
+          "projectId": "prj-33ddab7298",
+          "code": "run-partial",
+          "count": 1,
+          "reason": "1 attempt(s) have only queued/started rows and no end event; incomplete (not completed, no duration inferred)",
+          "path": null
+        },
+        "run": {
+          "taskId": "T-FACTS-NEG-A",
+          "runId": "5589243a-4711-4819-97f3-1ddeadf071c2",
+          "attempt": 1,
+          "role": "builder",
+          "profile": "probe",
+          "modelAlias": "bead0",
+          "requestedModel": {
+            "value": "model-0",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "servedModel": {
+            "value": null,
+            "state": "unknown",
+            "reason": "v1 has no observable served-model source",
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "agent": {
+            "value": "fake0",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "plannedAgent": {
+            "value": null,
+            "state": "unknown",
+            "reason": "task package declares no planned agent",
+            "evidenceIds": [
+              "ev-prj-33ddab7298-task-T-FACTS-NEG-A"
+            ]
+          },
+          "effort": {
+            "value": null,
+            "state": "unknown",
+            "reason": "open row has no effort field",
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "executor": "fake0",
+          "exitCode": null,
+          "signal": "",
+          "failure": "incomplete",
+          "startedAt": {
+            "value": "2026-12-17T17:24:04.542Z",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "endedAt": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no end event observed; attempt is incomplete and end is unknown",
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "observedMinutes": {
+            "value": null,
+            "state": "unknown",
+            "reason": "duration unknown for an incomplete attempt (no end event); never inferred from wall clock",
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "delivered": {
+            "value": null,
+            "state": "unknown",
+            "reason": "attempt is incomplete (no end event); completion is unknown, never asserted as done",
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "ok": {
+            "value": null,
+            "state": "unknown",
+            "reason": "attempt is incomplete (no end event); ok is unknown",
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "deliveryFailure": {
+            "value": null,
+            "state": "unknown",
+            "reason": "no deliveryFailure recorded for an incomplete attempt",
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "receiptPresence": {
+            "value": null,
+            "state": "unknown",
+            "reason": "receipt existence was not observable for this ledger line",
+            "evidenceIds": []
+          },
+          "runningCoverage": {
+            "value": "open started row observed; attempt is incomplete (no end event)",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "worktreeId": "wt-d2f98e4c",
+          "evidenceIds": [
+            "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+          ],
+          "lifecyclePhase": {
+            "value": "started",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "queuedAt": {
+            "value": "2026-12-17T17:24:04.535Z",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "durationMs": {
+            "value": null,
+            "state": "unknown",
+            "reason": "duration unknown for an incomplete attempt (no end event); never inferred from wall clock",
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "startSemantics": {
+            "value": "observed",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "project": {
+            "value": "facts-demo",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "projectKey": {
+            "value": "repo-f42aab815de1b0e2",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "cwdId": {
+            "value": "repo-e696d550563d005f",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          },
+          "sessionSource": {
+            "value": "ordinary-runner",
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "B: duplicate collapsed and conflict reported, invalid line counted",
+      "ok": true,
+      "detail": {
+        "dup": {
+          "projectId": "prj-2d3306563d",
+          "code": "run-duplicate-dropped",
+          "count": 1,
+          "reason": "identical ledger records across worktrees/lines collapsed to one run key",
+          "path": null
+        },
+        "conflict": {
+          "projectId": "prj-2d3306563d",
+          "code": "run-key-conflict",
+          "count": 1,
+          "reason": "same (taskId, runId, attempt) with differing ledger content; earliest-at record kept",
+          "path": null
+        },
+        "invalid": {
+          "projectId": "prj-2d3306563d",
+          "code": "ledger-invalid-lines",
+          "count": 1,
+          "reason": "1 ledger line(s) failed validation and were not projected",
+          "path": "docs/engineering/evidence/agent-runs.jsonl"
+        }
+      }
+    },
+    {
+      "name": "B: role ambiguity preserved in roleCandidates",
+      "ok": true,
+      "detail": {
+        "value": [
+          "auditor",
+          "builder"
+        ],
+        "state": "known",
+        "reason": null,
+        "evidenceIds": [
+          "ev-prj-2d3306563d-run-r-conflict-1"
+        ]
+      }
+    },
+    {
+      "name": "B: runs state partial on conflict/invalid",
+      "ok": true,
+      "detail": "partial"
+    },
+    {
+      "name": "C: delivery still succeeds while ledger writes are diagnosed",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "delivered": true,
+        "ok": true
+      }
+    },
+    {
+      "name": "C: write diagnostics name queue/start/end stages",
+      "ok": true,
+      "detail": [
+        "queue",
+        "start",
+        "end"
+      ]
+    },
+    {
+      "name": "C: warnings surface write failures and ledger path stays unwritten",
+      "ok": true,
+      "detail": [
+        "attempt 1: could not record the queue (queue row) in /tmp/pf-run-facts-neg-home-c-UtuO4m/runner-ledger/projects/repo-c49c2231dc4728c1/docs/engineering/evidence/agent-runs.jsonl: EISDIR: illegal operation on a directory, read; the attempt is only in the run output.",
+        "attempt 1: could not record the start (start row) in /tmp/pf-run-facts-neg-home-c-UtuO4m/runner-ledger/projects/repo-c49c2231dc4728c1/docs/engineering/evidence/agent-runs.jsonl: EISDIR: illegal operation on a directory, read; the attempt is only in the run output.",
+        "attempt 1: could not record the end (end row) in /tmp/pf-run-facts-neg-home-c-UtuO4m/runner-ledger/projects/repo-c49c2231dc4728c1/docs/engineering/evidence/agent-runs.jsonl: EISDIR: illegal operation on a directory, read; the attempt is only in the run output."
+      ]
+    },
+    {
+      "name": "C: quota ledger still records the ordinary attempt row",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "D: start+legacy end merge into one attempt with no conflict/partial",
+      "ok": true,
+      "detail": {
+        "runs": 1
+      }
+    },
+    {
+      "name": "D: closing at is endedAt; duration is endpoint diff not at+duration",
+      "ok": true,
+      "detail": {
+        "lifecyclePhase": {
+          "value": "ended",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "startSemantics": {
+          "value": "observed",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "startedAt": {
+          "value": "2026-12-02T10:00:00.000Z",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "endedAt": {
+          "value": "2026-12-02T10:01:00.000Z",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "durationMs": {
+          "value": 60000,
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "queuedAt": {
+          "value": "2026-12-02T09:59:59.000Z",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        }
+      }
+    }
+  ],
+  "cases": {
+    "interrupted": {
+      "kill": {
+        "code": null,
+        "signal": "SIGKILL"
+      },
+      "ledgerLine": {
+        "schemaVersion": 1,
+        "project": "facts-demo",
+        "projectKey": "repo-f42aab815de1b0e2",
+        "cwd": "/tmp/pf-run-facts-negative-5qaHdu/case-a/repo",
+        "cwdId": "repo-e696d550563d005f",
+        "sessionSource": "ordinary-runner",
+        "sessionRef": null,
+        "runId": "5589243a-4711-4819-97f3-1ddeadf071c2",
+        "taskId": "T-FACTS-NEG-A",
+        "role": "builder",
+        "profile": "probe",
+        "model": "bead0",
+        "modelName": "model-0",
+        "agent": "fake0",
+        "executor": "fake0",
+        "attempt": 1,
+        "receiptPath": "docs/engineering/tasks/交付-T-FACTS-NEG-A.md",
+        "phase": "started",
+        "at": "2026-12-17T17:24:04.542Z",
+        "queuedAt": "2026-12-17T17:24:04.535Z",
+        "startedAt": "2026-12-17T17:24:04.542Z"
+      },
+      "runsHuman": "2026-12-17T17:24:04.542Z  runId=5589243a-4711-4819-97f3-1ddeadf071c2  taskId=T-FACTS-NEG-A  role=builder  profile=probe  model=bead0  executor=fake0  attempt=1  phase=started  partial=start-only  queuedAt=2026-12-17T17:24:04.535Z  startedAt=2026-12-17T17:24:04.542Z  project=facts-demo  cwdId=repo-e696d550563d005f  sessionSource=ordinary-runner",
+      "runsRecord": {
+        "schemaVersion": 1,
+        "phase": "started",
+        "at": "2026-12-17T17:24:04.542Z",
+        "project": "facts-demo",
+        "projectKey": "repo-f42aab815de1b0e2",
+        "queuedAt": "2026-12-17T17:24:04.535Z",
+        "startedAt": "2026-12-17T17:24:04.542Z",
+        "cwd": "/tmp/pf-run-facts-negative-5qaHdu/case-a/repo",
+        "cwdId": "repo-e696d550563d005f",
+        "sessionSource": "ordinary-runner",
+        "sessionRef": null,
+        "runId": "5589243a-4711-4819-97f3-1ddeadf071c2",
+        "taskId": "T-FACTS-NEG-A",
+        "role": "builder",
+        "profile": "probe",
+        "model": "bead0",
+        "modelName": "model-0",
+        "agent": "fake0",
+        "executor": "fake0",
+        "attempt": 1,
+        "receiptPath": "docs/engineering/tasks/交付-T-FACTS-NEG-A.md"
+      },
+      "projectStatusDiagnostic": {
+        "projectId": "prj-33ddab7298",
+        "code": "run-partial",
+        "count": 1,
+        "reason": "1 attempt(s) have only queued/started rows and no end event; incomplete (not completed, no duration inferred)",
+        "path": null
+      },
+      "runView": {
+        "state": "partial",
+        "lifecyclePhase": {
+          "value": "started",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+          ]
+        },
+        "startSemantics": {
+          "value": "observed",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+          ]
+        },
+        "endedAt": {
+          "value": null,
+          "state": "unknown",
+          "reason": "no end event observed; attempt is incomplete and end is unknown",
+          "evidenceIds": [
+            "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+          ]
+        },
+        "durationMs": {
+          "value": null,
+          "state": "unknown",
+          "reason": "duration unknown for an incomplete attempt (no end event); never inferred from wall clock",
+          "evidenceIds": [
+            "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+          ]
+        },
+        "delivered": {
+          "value": null,
+          "state": "unknown",
+          "reason": "attempt is incomplete (no end event); completion is unknown, never asserted as done",
+          "evidenceIds": [
+            "ev-prj-33ddab7298-run-5589243a-4711-4819-97f3-1ddeadf071c2-1"
+          ]
+        }
+      }
+    },
+    "conflict": {
+      "diagnostics": [
+        {
+          "projectId": "prj-2d3306563d",
+          "code": "git-unavailable",
+          "count": 1,
+          "reason": "not a git repository or git HEAD unreadable (git may be missing)",
+          "path": "/tmp/pf-run-facts-negative-5qaHdu/case-b/proj"
+        },
+        {
+          "projectId": "prj-2d3306563d",
+          "code": "ledger-invalid-lines",
+          "count": 1,
+          "reason": "1 ledger line(s) failed validation and were not projected",
+          "path": "docs/engineering/evidence/agent-runs.jsonl"
+        },
+        {
+          "projectId": "prj-2d3306563d",
+          "code": "run-duplicate-dropped",
+          "count": 1,
+          "reason": "identical ledger records across worktrees/lines collapsed to one run key",
+          "path": null
+        },
+        {
+          "projectId": "prj-2d3306563d",
+          "code": "run-key-conflict",
+          "count": 1,
+          "reason": "same (taskId, runId, attempt) with differing ledger content; earliest-at record kept",
+          "path": null
+        }
+      ],
+      "runsState": "partial",
+      "conflictRun": {
+        "runId": "r-conflict",
+        "role": "builder",
+        "roleCandidates": {
+          "value": [
+            "auditor",
+            "builder"
+          ],
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-conflict-1"
+          ]
+        }
+      }
+    },
+    "unwritable": {
+      "exitCode": 0,
+      "delivered": true,
+      "ok": true,
+      "ledgerDiagnostics": [
+        {
+          "code": "ledger-write-failed",
+          "stage": "queue",
+          "attempt": 1,
+          "path": "/tmp/pf-run-facts-neg-home-c-UtuO4m/runner-ledger/projects/repo-c49c2231dc4728c1/docs/engineering/evidence/agent-runs.jsonl",
+          "message": "EISDIR: illegal operation on a directory, read"
+        },
+        {
+          "code": "ledger-write-failed",
+          "stage": "start",
+          "attempt": 1,
+          "path": "/tmp/pf-run-facts-neg-home-c-UtuO4m/runner-ledger/projects/repo-c49c2231dc4728c1/docs/engineering/evidence/agent-runs.jsonl",
+          "message": "EISDIR: illegal operation on a directory, read"
+        },
+        {
+          "code": "ledger-write-failed",
+          "stage": "end",
+          "attempt": 1,
+          "path": "/tmp/pf-run-facts-neg-home-c-UtuO4m/runner-ledger/projects/repo-c49c2231dc4728c1/docs/engineering/evidence/agent-runs.jsonl",
+          "message": "EISDIR: illegal operation on a directory, read"
+        }
+      ],
+      "ledgerWarnings": [
+        "attempt 1: could not record the queue (queue row) in /tmp/pf-run-facts-neg-home-c-UtuO4m/runner-ledger/projects/repo-c49c2231dc4728c1/docs/engineering/evidence/agent-runs.jsonl: EISDIR: illegal operation on a directory, read; the attempt is only in the run output.",
+        "attempt 1: could not record the start (start row) in /tmp/pf-run-facts-neg-home-c-UtuO4m/runner-ledger/projects/repo-c49c2231dc4728c1/docs/engineering/evidence/agent-runs.jsonl: EISDIR: illegal operation on a directory, read; the attempt is only in the run output.",
+        "attempt 1: could not record the end (end row) in /tmp/pf-run-facts-neg-home-c-UtuO4m/runner-ledger/projects/repo-c49c2231dc4728c1/docs/engineering/evidence/agent-runs.jsonl: EISDIR: illegal operation on a directory, read; the attempt is only in the run output."
+      ],
+      "agentRunsPathIsDirectory": true,
+      "quotaRows": 1
+    },
+    "legacyAtMerge": {
+      "diagnostics": [
+        {
+          "projectId": "prj-2d3306563d",
+          "code": "git-unavailable",
+          "count": 1,
+          "reason": "not a git repository or git HEAD unreadable (git may be missing)",
+          "path": "/tmp/pf-run-facts-negative-5qaHdu/case-d/proj"
+        }
+      ],
+      "runView": {
+        "lifecyclePhase": {
+          "value": "ended",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "startSemantics": {
+          "value": "observed",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "startedAt": {
+          "value": "2026-12-02T10:00:00.000Z",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "endedAt": {
+          "value": "2026-12-02T10:01:00.000Z",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "durationMs": {
+          "value": 60000,
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "queuedAt": {
+          "value": "2026-12-02T09:59:59.000Z",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "project": {
+          "value": "facts-demo",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "cwdId": {
+          "value": "facts-worktree-aaaa",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        },
+        "sessionSource": {
+          "value": "ordinary-runner",
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-2d3306563d-run-r-mix-1"
+          ]
+        }
+      }
+    }
+  }
+}
