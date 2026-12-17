@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "package": "PF-RUN-FACTS-01",
+  "generatedAt": "2026-12-17T18:05:06.716Z",
+  "pathBase": "repository root",
+  "sourceActor": "dsh-deepseek",
+  "targetCommit": "0690b7100f0a089d7ba06b939ee1b6e4e8412145",
+  "targetCommitNote": "D1 is the code+tests+evidence commit; this manifest and the delivery receipt land in the following commit (a committed file cannot embed its own git SHA).",
+  "artifacts": [
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/negative.md",
+      "size": 5221,
+      "sha256": "6cb3810b36742cd2369a640f62c4ca0deb858e556aac0cfa262f2002fed2ec41",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/positive.md",
+      "size": 4031,
+      "sha256": "83040d3d9ed1159accdfb860e5b796b4770ca37965efd94e387276d9ae036fd3",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/raw/green-targeted.log",
+      "size": 1136,
+      "sha256": "27c1f61de61bad1c5b087f751bacc8abd6e175a1ecb7f8d0fe130e3869cbdef8",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/raw/negative-raw.json",
+      "size": 24824,
+      "sha256": "84fb3e8199b987d78637aee2bddf566ee62658a03b2f471e9f62afbd58700e61",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/raw/negative-raw.stderr",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/raw/npm-check.log",
+      "size": 143671,
+      "sha256": "f9ed625dd77db42a94d4cb356ad87f91add42cd44872dc9bd1499d3f0e67de68",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/raw/positive-raw.json",
+      "size": 10804,
+      "sha256": "9d5605e43ee78b5d1eaee6321c2161a5f3d0469f637ba7b16f485e67e1ca52f8",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/raw/positive-raw.stderr",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/raw/red-before.log",
+      "size": 8221,
+      "sha256": "e509ab9521fe569405072dd751ee3d71ca90c5aab81444e4097d2bf0db44669a",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/raw/typecheck.log",
+      "size": 48,
+      "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/regression.md",
+      "size": 3481,
+      "sha256": "481f35f76d8d5f753a83158772c722441ff2fc3433503fcae99aa15d23dd2e59",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/verify-negative.mjs",
+      "size": 15740,
+      "sha256": "5e5c8835ff1505a56002d611104a102e19c25455bd9635f39023734f9a75ef4f",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/verify-positive.mjs",
+      "size": 9576,
+      "sha256": "f53f7766ba9e5b900aedf143d9edf058a428b879423b8742bfe4b7fc0ad58f37",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "evidence"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUN-FACTS-01.md",
+      "size": 8267,
+      "sha256": "4f2d59d788f207286f6d65261b10f1002488a5067c2a8171046ccaf720825016",
+      "source": "dsh-deepseek (PF-RUN-FACTS-01 builder)",
+      "time": "2026-12-17T18:05:06.716Z",
+      "role": "receipt"
+    }
+  ],
+  "omitted": [
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/manifest.json",
+      "reason": "manifest cannot include its own size/SHA-256 without self-reference"
+    }
+  ]
+}
