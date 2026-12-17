@@ -30,8 +30,8 @@
     },
     {
       "path": "docs/engineering/tasks/交付-PF-SLICE-01.md",
-      "size": 10931,
-      "sha256": "13a4881baf96eb1856ea45c0729e93c4adf58ba2cb34909266b556b83b05f422",
+      "size": 11564,
+      "sha256": "4d7a6393d02e83e2c5da7cfa154dabfda74b927c964467cdabf5d2b908d95971",
       "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
       "time": "2026-12-17T17:30:17.405Z",
       "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",

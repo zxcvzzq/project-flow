@@ -28,8 +28,6 @@ verified_against: 58a0b919ed2647f3e3796314dc3a105876359c1f
 - `docs/engineering/evidence/PF-SLICE-01/next-round/logs/npm-test-attempt1-timing-fail.log`
 - `docs/engineering/evidence/PF-SLICE-01/next-round/logs/m4-isolated-rerun.log`
 
-实际 diff 仅修改 `tests/slice-template.test.ts` 并新增 `next-round/` 证据与本回执；两个模板保持基候选内容（SHA-256 未变），未改任何其他源码/配置/任务包/计划/台账/kit、冻结 `r2/` 或旧 `recovery/` 证据。回执自身按仓内 CR-12 口径不计入上述代码/证据清单。
-
 ## 逐条判据结论
 
 | 判据 | 结论（Builder 自检，非独立/非接受） | 证据 |
@@ -39,6 +37,11 @@ verified_against: 58a0b919ed2647f3e3796314dc3a105876359c1f
 | C3 | 实际 diff 属于本包冻结写集；回执列 C1/C2 命令、退出码、实际输出、原件与未验证；`next-round/manifest.json` 记录 path/size/SHA-256/source actor/time/base candidate/frozen lineage 与保留输入；不声称历史 SHA 恢复或旧审计适用。 | 本回执、`next-round/manifest.json`、`next-round/findings.md`、`next-round/positive.md`、`next-round/negative.md` |
 
 ## 验证证据
+
+### 时间顺序：先红（既有独立失败记录，非本轮复验）→ 后绿（本轮 Builder 自检，独立复验尚未重跑）
+
+- **先红 · 既有独立恢复审计失败（针对基候选 `58a0b919ed2647f3e3796314dc3a105876359c1f`，不是本轮运行）**：独立探针 `exit 1`，`24/30` 条期望匹配、6 条偏离；候选 slice 测试 21/21、独立矩阵 17/17 仍通过，但独立探针指出五处 verified holes（F01/F02/F03/F05/F06；F04 pass）。该失败是修复前的既有独立证据，不是本轮审计，也不由本轮 Builder 重算。
+- **后绿 · 本轮 fresh Builder 自检（明确限定为 Builder 自检，不是独立复验，不构成关闭）**：以下运行均在当前候选工作树实际执行；独立 Sol/Dot 复验尚未重跑，故不得据此声称已 closure 或整体包已接受。普通 `npm test` 本轮首次出现的基线 M4 时序失败亦如实保留，随后隔离与 fresh rerun 通过。
 
 ### Fresh 运行（Builder 自检；均在候选工作树实际执行）
 
