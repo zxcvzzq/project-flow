@@ -1,0 +1,237 @@
+{
+  "schema": "pf-slice-recovery-evidence-manifest.v1",
+  "task_id": "PF-SLICE-01",
+  "kind": "fresh Builder recovery evidence (not independent verification, not accepted)",
+  "base_commit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+  "target_commit": "self-referential candidate commit; see final git rev-parse HEAD (not written into the commit)",
+  "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+  "generated_at": "2026-12-17T16:42:33.248Z",
+  "hash_algorithm": "sha256",
+  "scope": {
+    "current_evidence": "docs/engineering/evidence/PF-SLICE-01/recovery/** (fresh, new-format synthetic observations separated from historical matrix)",
+    "historical_recovered": "docs/engineering/evidence/PF-SLICE-01/r2/* (frozen fixture/matrix/docs reconstructed from recorded writes; historical only, not current passing evidence)"
+  },
+  "items": [
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/findings.md",
+      "size": 3610,
+      "sha256": "3812ab7a4f8cfc77ae657910634b94a3ced2de0679da62c8708d5420c197cfd7",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/check-return.log",
+      "size": 403,
+      "sha256": "282fdd010d834ba5dc51c9b67e189d0cd8502d57b3c59ad3f0ec6b2a0e1c675a",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/docs-check.log",
+      "size": 149,
+      "sha256": "ef77d3dcebfbacdf5c32c6fefdc2b8859b0eb7c59fe746c7f20999f7b89c7c2c",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/gate-tmp.log",
+      "size": 2785,
+      "sha256": "eb8025467b1007871ba47cf7d7194cce563d1e45eb0c27f53025f1f544836ea1",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/npm-test-excluding-hung-gate.log",
+      "size": 183657,
+      "sha256": "ff6bbc2afb7ceda3b3dc99a8b7eb6a4690deafb398207bec3c37157a185f804a",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/npm-test-interrupted.log",
+      "size": 183989,
+      "sha256": "512024c6222b8706a58c713cabf172d590f3b9de7549192e4e79628f4c4e227b",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/npm-test.log",
+      "size": 143716,
+      "sha256": "ce8a5453f8e1d2510175bf57f44cf79ba31da0bb69bd437060e4882c8c02dcac",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/observations-run.log",
+      "size": 2693,
+      "sha256": "e180ebbc95504199461e3531bb1b0517dbff8baf0014d3ee0f08ea498328b58b",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/r2-matrix.log",
+      "size": 11365,
+      "sha256": "8cbe9bd6c9658af70b0edcbee1e10c4a44956333af56e3881b2d6f1c655c6142",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/red-before-green-discrimination.log",
+      "size": 44980,
+      "sha256": "9edb6bd2bb21bb77c871559e76a2ba928d835ad4d90933a8733dad8c17e12bbe",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/targeted.log",
+      "size": 2707,
+      "sha256": "c3c3e1051dfb0b22a828b94b8519189aa1a33d51d9d49158f2712caf56825d48",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/logs/typecheck.log",
+      "size": 75,
+      "sha256": "bcf690f8a89a104583f8c878c16cfb7aa5fd8be60261cf36d2e9a7ecce164176",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/negative.md",
+      "size": 3620,
+      "sha256": "0a453c5043dba35e0850553688731da30df52706997246b56f3f1496a9403fb7",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/observations.json",
+      "size": 3093,
+      "sha256": "e3bf728947fdf85e34478d5bcc32735d7daef4859ec99124fb2c52b4293bc212",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/positive.md",
+      "size": 7564,
+      "sha256": "c5d2daf1fe96c887ca4382b2b83eadc73383f12e7f7fdc610cb4d45db3169fb8",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/workflow-observation.mjs",
+      "size": 5455,
+      "sha256": "525128f91671b1c6b50dea7b77f694050d99ff414ce5e07cfb93d081aa4ef563",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "recovery-fresh-evidence"
+    }
+  ],
+  "historical_recovered_items": [
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/findings.md",
+      "size": 5738,
+      "sha256": "0ce7497cd551d5ec91ac1169e0294cacd56cd34437986a201cbf9d76b3a443c4",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "historical-r2-recovered-archive-of-recorded-writes"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/negative.md",
+      "size": 6071,
+      "sha256": "25e5853e6fa9ac899a31a52aa4aec80fea1f0d22db762678b7110e5e118ff21c",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "historical-r2-recovered-archive-of-recorded-writes"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/positive.md",
+      "size": 4738,
+      "sha256": "b1c6209bcd01ae093f5c3279ba9b2d3049c9ec7bf26d89313cf26773f595108f",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "historical-r2-recovered-archive-of-recorded-writes"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/workflow-cases.json",
+      "size": 3826,
+      "sha256": "150121eebc4702d87e442331646886f0e70940210737f972aee05cbfbf4bd158",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "historical-r2-recovered-archive-of-recorded-writes"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/workflow-matrix.mjs",
+      "size": 16482,
+      "sha256": "73a36065f0f4eba51c938beb8fd6fe81807f8b2593a41b929360eba801c5f159",
+      "source_actor": "DSH Builder recovery (root lead, fresh recovery session)",
+      "time": "2026-12-17T16:42:33.248Z",
+      "target_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "historical-r2-recovered-archive-of-recorded-writes"
+    }
+  ],
+  "missing_items": [
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/recovery/manifest.json",
+      "reason": "self-reference: a manifest cannot contain its own final SHA-256"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-SLICE-01.md",
+      "reason": "delivery receipt is outside recovery/ and finalized after this manifest; hash/target commit bound by final candidate commit"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/positive.md",
+      "reason": "historical R1 root evidence not regenerated after reboot; old logs/evidence not copied as current evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/negative.md",
+      "reason": "historical R1 root evidence not regenerated after reboot; old logs/evidence not copied as current evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/red-before-green.*.log, npm-check.log, workflow-matrix-r2.log etc.",
+      "reason": "historical R2 generated logs were not regenerated (prohibited); only recorded source writes for fixture/matrix/docs were recovered"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r3/**, r4a/**, r4b/**",
+      "reason": "historical round logs/evidence not regenerated and not copied as current evidence"
+    },
+    {
+      "path": "old sandbox commits / old worktree / old session artifacts",
+      "reason": "erased by reboot; unavailable and not claimed reachable or equal to this candidate"
+    }
+  ]
+}

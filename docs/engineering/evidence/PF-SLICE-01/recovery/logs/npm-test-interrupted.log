@@ -1,0 +1,1956 @@
+$ npm test
+
+> project-flow@0.1.0 test
+> node --test tests/*.test.ts
+
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (1164.344333ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (762.053667ms)
+✔ runs: --task/--role filter exactly, can combine, and a miss exits 0 (3873.67875ms)
+✔ runs: --limit truncates records but total keeps the filtered count; default is 20 (1456.287375ms)
+✔ runs: bad lines count as invalid with a warning; valid records are projected onto AgentRunEntry (1043.571584ms)
+✔ runs: invalid --limit and empty filter values exit 2 with usage and no stack trace (3416.8095ms)
+✔ runs: a missing directory and unknown flags exit 2; --dir defaults to the current directory (1287.188625ms)
+✖ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (24.96575ms)
+✔ PF-EFF-04: readAgentRunRecords merges legacy in-repo rows with external rows (202.456417ms)
+✔ PF-EFF-04: invalid FLOW_HOME on a git project throws instead of silently dropping rows (227.035334ms)
+✔ PF-EFF-04: an unreadable external ledger throws and never hides the failure (149.952917ms)
+✔ PF-EFF-04: runs CLI on a git project lists legacy and external rows together (523.664583ms)
+✔ PF-EFF-04-FIX C1: git exiting 128 with a non-not-a-repository message fails closed, no in-worktree ledger (485.979667ms)
+✔ PF-EFF-04-FIX C1: an unexpected git exit code surfaces the code and stderr (569.902125ms)
+✔ PF-EFF-04-FIX C1: git missing from PATH fails closed (spawn ENOENT is not "non-git") (139.325583ms)
+✔ PF-EFF-04-FIX C1: a non-executable git binary (EACCES) fails closed (141.512292ms)
+✔ PF-EFF-04-FIX C1: a git probe that exceeds its timeout fails closed (~5s by design) (10150.451125ms)
+✖ PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git (50.9665ms)
+✖ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (14.517208ms)
+✔ PF-EFF-04-FIX C2: a normal git worktree still resolves to the external per-project ledger (204.931291ms)
+✖ PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers (392.800958ms)
+✖ PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory (333.732708ms)
+✔ PF-EFF-04-FIX2 C1: a fake git shim reproducing the canonical message fails closed while an ancestor .git is visible (705.54375ms)
+✖ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (32.188458ms)
+✔ PF-EFF-04-FIX2 C1: a subdirectory of a healthy repository still resolves to the external ledger (259.690542ms)
+✖ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (317.937ms)
+✖ PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed (507.664042ms)
+✔ PF-EFF-04-FIX3 C2: a healthy repository subdirectory reached through a symlink keeps the external partition (414.410208ms)
+✖ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (40.220542ms)
+✔ atomic write: new file gets the full content, only the target file remains (1.53675ms)
+✔ atomic write: refuses to overwrite an existing file (EEXIST), original intact, no temp leftovers (0.634541ms)
+✔ atomic write: force overwrites the old file completely with no temp leftovers (0.602917ms)
+✔ atomic write: rename failure cleans up temp files and leaves the target alone (0.637ms)
+✔ AUD-01 init: creates a 187-item/16-dimension plan and an evidence skeleton (614.941583ms)
+✔ AUD-02 brief: the G-dimension brief includes its items and the 187 denominator (1060.563333ms)
+✔ AUD-03 check: the evidence skeleton passes format validation; --strict exits 1 for missing items (2463.357625ms)
+✔ AUD-04 check: rejects unknown IDs, invalid scores and scores without evidence (1230.868625ms)
+✔ AUD-05 score: reuses score; the evidence skeleton yields 0 points and 0 coverage (1132.086416ms)
+✔ P2 audit mark: writes N/A and scores; invalid ids, scores and dual modes are rejected (3713.0265ms)
+✔ P2 audit brief --missing: lists only missing/unverified items; N/A and scored items do not appear (2392.876834ms)
+✔ P2 audit status: no report → exit 1; a report resolves HEAD/review date; non-git drift=null (1376.652042ms)
+✔ C3 shape: authoring must be a non-array object (2.6705ms)
+✔ C3 shape: seat and output_ref must be non-empty strings (1.894ms)
+✔ C3 shape: content_sha256 must be exactly 64 lowercase hexadecimal characters (0.324875ms)
+✔ C3 shape: waiver must be a non-array object with three non-empty strings (0.323ms)
+✔ C3 seat: a non-Astra seat without waiver is rejected (0.131042ms)
+✔ C3 seat: waiver.substitute must literally equal the seat (0.091875ms)
+✔ C3 output_ref: exactly three segments, safe session segment, no absolute path or NUL (0.257959ms)
+✔ C3 output_ref: the second segment is the package id and the third is v<plan_version> (0.165666ms)
+✔ C3 output_ref: plan_version must be a positive integer, including when it is missing (0.143791ms)
+✔ C3 clean controls: Astra without waiver, non-Astra with a matching waiver and an unused Astra waiver pass (0.734917ms)
+✔ C2 requireDeclaration=true rejects a missing declaration; 01A callers pass false (0.094458ms)
+✔ C3 priority: a bad authoring declaration wins over bad experience and bad path declarations (0.077333ms)
+✔ C1 legacy packages: no authoring means no new field, no new warning and the same parse twice (0.091959ms)
+✔ C1/C3 validateAuthoring: raw shape and semantics through the one shared function (0.07325ms)
+✔ AUTO-01 status: finds the task, brief is todo, next is brief (829.05525ms)
+✔ AUTO-02 next: after the task book is generated, next becomes waiting for the receipt (1122.355666ms)
+✔ AUTO-03 next: stops when the receipt is missing and never invents a delivery record (2017.49025ms)
+✔ AUTO-04 invalid task package: JSON error envelope, empty stderr, exit 2 (825.292166ms)
+✔ AUTO-05 run: generates task books in a row and stops at the missing receipt (942.65475ms)
+✔ B0 parse: a valid task package yields required and optional fields (8.618792ms)
+✔ B0 render: front matter and the 11 fixed sections appear in order (1.841917ms)
+✔ B0 render: identical input renders identically, with no timestamp (0.504125ms)
+✔ B0 experience: a fourth candidate is an input error, not a truncation (PF-EXP-01 C1) (0.579666ms)
+✔ B0 experience: an omitted field keeps the legacy "No hits" bytes; an explicit object does not (5.791667ms)
+✔ B0 experience: list rejected and added entries when present (6.120083ms)
+✔ B0 experience: note becomes the search record, rendered before candidates (2.211625ms)
+✔ B0 experience: only the literal marker "三源均无命中" renders "检索无命中"; every other empty-candidate state renders "未注入候选" (0.818792ms)
+✔ B0 experience: a blank note renders "未记录经验检索" and the full three-source command for the actual role (3.595625ms)
+✔ B0 experience: explicit experience renders deterministically (0.852875ms)
+✔ B0 experience: a wrongly typed note names the field (0.510833ms)
+✔ B0 role card: quoted verbatim, heading carries the path (0.468875ms)
+✔ B0 role card: no section when not provided (4.973416ms)
+✔ B0 criteria table: escape pipes and expand each work item (0.203792ms)
+✔ B0 fallbacks: missing fields render TODO/TBD and verified_against only reads repo.head (0.187458ms)
+✔ B0 parse: bad JSON, missing required fields and empty criteria all name the field (0.926833ms)
+✔ B0 parse: invalid role and wrongly typed optional fields name the field (2.801292ms)
+✔ B0 document impact: list each update, show the note, render deterministically (0.937875ms)
+✔ B0 document impact: note-only shows just the note; undeclared renders "not declared" (0.31675ms)
+✔ B0 document impact: the shared parser names bad doc_impact fields (source of brief exit 2) (0.341291ms)
+✔ B1 valid task package: exit 0, stdout is the full task book, warnings go to stderr only (787.837625ms)
+✔ B2 same input, same output: two runs produce identical stdout/stderr (876.6075ms)
+✔ B3 experience: a fourth candidate exits 2 naming the field, with no truncation and no stack trace (PF-EXP-01 C1) (373.144291ms)
+✔ B4 no experience: an explicit empty object records "未记录经验检索" and the role-based command (633.440917ms)
+✔ B4a omitted experience: the task book keeps the legacy "## Experience\n\nNo hits" bytes (PF-EXP-01 C1) (2094.40675ms)
+✔ B4b experience.note: the literal zero-hit marker renders "检索无命中" after the note, not "No hits" (934.778208ms)
+✔ B4b2 experience.note: an ambiguous empty-candidate note renders "未注入候选", never "检索无命中" (F-01) (400.359459ms)
+✔ B4c experience.note with candidates: the search record comes first, then the candidates (440.364792ms)
+✔ B4d omitted / empty arrays / blank note: exit 0, two warnings, task book still rendered (1571.8145ms)
+✔ B4e any non-empty candidates/note/rejected/added suppresses the warning (2039.211459ms)
+✔ B4f same task package: brief and check-return warn identically about a missing experience record (1507.719ms)
+✔ PF-EXP-01 C2: brief and dispatch embed a byte-identical Experience section; repeat runs agree (1840.789917ms)
+✔ PF-EXP-01-FIX C1: empty-candidate cases 03/07/08 render the same Experience bytes in brief and dispatch, repeatably (6297.845209ms)
+✔ PF-EXP-01 C1: malformed experience exits 2 in brief and dispatch; a failed dispatch writes no --out (7281.9005ms)
+✔ B5 explicit role card: the whole body appears and the heading carries the path (381.658208ms)
+✔ B6 explicit role card missing: exit 2, names the path and the fix, no stack trace (438.698083ms)
+✔ B7 default role card: auto-reference the kit role-card directory when present (436.500334ms)
+✔ B7b default role card missing: exit 0, only a "no role card" warning, no role card section (716.546917ms)
+✔ B7c no .flow.json / broken config: still exit 0, only a "no role card" warning (2287.296125ms)
+✔ B8 --out writes a new file: exit 0, file content equals stdout, stdout prints a summary (1836.956875ms)
+✔ B9 --out exists without --force: exit 2, file unchanged; --force overwrites (1843.330042ms)
+✔ B10 invalid task packages: bad JSON, missing criteria, missing id all exit 2 with no stack trace (1674.045667ms)
+✔ B10b --task missing or not a file: exit 2 with the path and the fix (1122.560625ms)
+✔ B11 usage errors: unknown flag, positional argument, missing --task, empty value, missing parent (5818.847834ms)
+✔ B11b --role-card points at a directory: exit 2, no stack trace (845.074542ms)
+✔ B12 help text lists brief, --role-card and --out (662.17725ms)
+✔ B13 output has no current time: two --out --force runs agree (1805.995125ms)
+✔ B5 doc_impact: Document impact lists each update and the note, with no doc warning on stderr (953.795709ms)
+✔ B5 undeclared doc_impact: task book says "not declared", one non-blocking warning on stderr, exit 0 (1810.466791ms)
+✔ B5 bad doc_impact: empty object, absolute path or .. segment exits 2, names the field, no stack trace (3562.525ms)
+✔ PF-AUTHOR-01A C2: brief accepts a valid authoring declaration and never renders it (702.036625ms)
+✔ PF-AUTHOR-01A C2/C3: a bad authoring declaration exits 2 before rendering and leaves --out untouched (3561.196917ms)
+✔ PF-AUTHOR-01A C2: a legacy package without authoring keeps exit 0 and adds no warning (838.152375ms)
+✔ C1 shared parser accepts valid check_contract and exposes checkContract on TaskPackageCommon (1.328708ms)
+✔ C1 cross-entry consistency: bad check_contract (evidenceMode: auto) exits 2 with zero side effects across all entries (2725.424542ms)
+✔ C1 formal brief preserves contract order, expected, counterexample, evidenceMode and seats deterministically (1560.246167ms)
+✔ B01: criterion C2 with no check referencing it exits 2 and names C2 (0.294292ms)
+✔ B02: duplicate checkId and duplicate formal criterion id each exit 2 naming the duplicate key (0.243541ms)
+✔ B03: dangling criterionId C9 and unknown probeId in sealed fixture each exit 2 naming the dangling ID (0.457916ms)
+✔ B16: criticality typo, evidenceMode auto, and manual check missing rejectIf each exit 2 naming the field (0.950125ms)
+✔ B04: body covers all criteria C1..C2 but ## 检查结果 misses DOC-CHECK -> exit 1 / CR-14 naming DOC-CHECK (1764.209667ms)
+✔ B05: duplicate result, unknown checkId, and wrong criterionId each fail with exit 1 / CR-14 (6181.912708ms)
+✔ B06: outer suite exit 0 with missing critical observation, and skipped critical check each exit 1 / CR-15 (unverified) (4142.717959ms)
+✔ B07: critical check with CONTROL only, or wrong counterexample caseId each exit 1 / CR-15 (4539.292625ms)
+✔ B08: evidence path lacking per-check observation fails CR-15; wrong declared blob fails FACT-05 and stays unverified (4518.859417ms)
+✔ B14: replaying another objectVersion, old planVersion, or old sealSha256 each fail CR-14 (7389.411458ms)
+✔ B15: deleting check_contract + ## 检查结果 in worktree exits 2 (setup mismatch); deleting ## 交付事实 in worktree receipt fires FACT-02 (4248.765041ms)
+✔ G01: legacy packages (no contract, and dispatch_contract-only) keep exact legacy JSON shape without checkCoverage (2072.547417ms)
+✔ G02: one criterion with two automated checks sharing one evidence file, inner counterexample exit 1 and CONTROL exit 0 -> exit 0 (1926.519417ms)
+✔ C5 RECEIPT-CHAIN: pending stage receipt exits 1, complete independent sources with a receipt-only commit exit 0, and a non-receipt commit after D is blocked (5933.684333ms)
+✔ B09: manual check with missing independent review or only builder self-attestation fails CR-16 (unverified) (4515.043584ms)
+✔ B10: independent review records counter-evidence and rejects while receipt claims pass -> exit 1 / CR-16 (1799.181792ms)
+✔ B11: builder changes taskId, owner and profile on another task and reuses execution session to review self -> CR-17 conflict (1556.696291ms)
+✔ B12: reviewer descends from failed initial builder or indirectly inherits its context -> CR-17 conflict (4223.992708ms)
+✔ B13: missing retry row, conflicting ledger key, model alias only, and same-model missing blindInputRef each yield CR-17 unverified (8443.182542ms)
+✔ G03: same actualModel with two distinct non-nested sessions, verified blindInputRef and shared service principal -> exit 0 (independent) (2207.87775ms)
+✔ G04: document check reviewed by independent human with blob, paragraph and counterEvidence (no fake model/command) -> exit 0 (2070.611708ms)
+✔ G05: initial quota failure then fallback seat succeeds; all attempts retained in attemptsConsidered -> exit 0 (2153.723666ms)
+✔ G06: DSH native session audit without flow-run row keeps kind=session and passes with independent inventory (2179.620208ms)
+✔ C1 SEAT-MATRIX auditor with contract reviewer seat -> exit 0 / pass / independent (3287.680209ms)
+✔ C1 SEAT-MATRIX auditor wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (1961.0575ms)
+✔ C1 SEAT-MATRIX reviewer with contract reviewer seat -> exit 0 / pass / independent (2177.938458ms)
+✔ C1 SEAT-MATRIX reviewer wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (1906.344459ms)
+✔ C1 SEAT-MATRIX lead with contract reviewer seat -> exit 0 / pass / independent (2258.601833ms)
+✔ C1 SEAT-MATRIX lead wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (1786.203958ms)
+✔ C1 SEAT-MATRIX human with contract reviewer seat -> exit 0 / pass / independent (2365.271292ms)
+✔ C1 SEAT-MATRIX human wrong seat AUDITOR-WRONG-SEAT -> exit 1 / CR-16 / unverified (3246.104917ms)
+✔ C1 SEAT-MATRIX builder as reviewer -> exit 1 / REVIEW_ACTOR_IS_BUILDER / conflict (2163.528583ms)
+✔ C1 SEAT-MATRIX ops as reviewer -> exit 1 / REVIEW_ACTOR_IS_BUILDER / conflict (2095.772583ms)
+✔ C1 SEAT-MATRIX reviewer seat equals owner -> REVIEW_SEAT_MATCHES_OWNER / conflict (2505.245459ms)
+✔ C1 SEAT-MATRIX wrong seat plus proven lineage conflict -> conflict wins (2392.878084ms)
+✔ C2 CR16-ROW reject then missing reviewer actor keeps both codes (early return) (2509.217ms)
+✔ C2 CR16-ROW REJECT-WITH-PASS: rejected row degrades, independent control stays pass/independent (2845.324ms)
+✔ C2 CR16-ROW DUPLICATE_REVIEW_REF: target row degrades and keeps the code (4394.187ms)
+✔ C2 CR16-ROW EXECUTED_BY_NOT_FOUND: target row degrades and keeps the code (4293.98325ms)
+✔ C2 CR16-ROW MISSING_REVIEW_RECORD: target row degrades and keeps the code (3093.769709ms)
+✔ C2 CR16-ROW REVIEW_ACTOR_NOT_FOUND: target row degrades and keeps the code (2976.094333ms)
+✔ C2 CR16-ROW REVIEW_CHECK_MISMATCH: target row degrades and keeps the code (3688.365041ms)
+✔ C2 CR16-ROW REVIEW_EVIDENCE_PATH_MISMATCH: target row degrades and keeps the code (2926.505208ms)
+✔ C2 CR16-ROW REVIEW_OBJECT_MISMATCH: target row degrades and keeps the code (3364.1345ms)
+✔ C2 CR16-ROW REVIEW_BLOB_MISMATCH: target row degrades and keeps the code (2884.398083ms)
+✔ C2 CR16-ROW REVIEW_SOURCE_UNVERIFIED: target row degrades and keeps the code (3026.66775ms)
+✔ C2 CR16-ROW REVIEW_TEMPLATE_OR_EMPTY: target row degrades and keeps the code (2994.970834ms)
+✔ C2 CR16-ROW REVIEW_LOCATOR_INCOMPLETE: target row degrades and keeps the code (2702.740375ms)
+✔ C2 CR16-ROW REVIEW_DECISION_REJECT: target row degrades and keeps the code (3722.0245ms)
+✔ C2 CR16-ROW REVIEW_DECISION_UNVERIFIED: target row degrades and keeps the code (2922.074084ms)
+✔ C2 CR16-ROW REVIEW_CONFIRM_ON_FAIL: target row degrades and keeps the code (2827.62775ms)
+✔ C2 CR16-ROW REVIEW_ACTOR_IS_BUILDER: target row degrades and keeps the code (2532.107083ms)
+✔ C2 CR16-ROW REVIEW_SEAT_MATCHES_OWNER: target row degrades and keeps the code (2582.058125ms)
+✔ C2 CR16-ROW REVIEW_SEAT_MISMATCH: target row degrades and keeps the code (2106.913583ms)
+✔ CR-17 rejects symlink source outside trust root and handles bounded vs unbounded invalid ledger lines (5628.199375ms)
+✔ passing receipt: 10 rules produce zero findings (CR-12 is skipped without actualChangedPaths) (2.43775ms)
+✔ front matter: CRLF parses, field values and body start line are correct (0.1885ms)
+✔ front matter: missing or unterminated front matter throws FrontMatterError (command layer maps it to exit 2) (0.217167ms)
+✔ matcher boundaries: exact, dir + double-star, dir + single-star and suffix star only; middle wildcards are unsupported (14.437542ms)
+✔ CR-04: an unsupported declaration in allowed_paths or forbidden_paths errors and names it (0.568625ms)
+✔ CR-04: a middle-wildcard path in the receipt 变更文件 is rejected, never treated as exact or suffix (0.271375ms)
+✔ CR-12: a supported glob declaration is credited against the actual change (no false warning) (0.223042ms)
+✔ CR-12: an unsupported receipt declaration errors and names it instead of matching nothing (0.210541ms)
+✔ task package validation: bad JSON, missing id, empty criteria, criterion without id and wrong types all throw (0.211875ms)
+✔ CR-01: a missing required front matter field is an error (0.18275ms)
+✔ CR-02: criterion IDs match on word boundaries, so K1 cannot be satisfied by K10 (0.185833ms)
+✔ CR-04: out-of-scope and forbidden paths error, ./ prefix normalizes, missing or empty section errors (0.366709ms)
+✔ CR-05: file:line must exist and the line number must be within the file (0.268ms)
+✔ CR-05: failed output inside code fences is not a reference and bad line numbers are not misreported (12.57775ms)
+✔ CR-06: needs a red-before-green record, or exit 1 then exit 0; only half also errors (0.335166ms)
+✔ CR-06: green before red is not red-before-green (same for exit codes) (0.135875ms)
+✔ CR-06: red before green passes (0.07225ms)
+✔ CR-07: missing unverified section errors; real content with status=DONE errors; empty or a bare Chinese no-op is not content (0.3125ms)
+✔ CR-07: status takes its first token, so DONE（…）still counts as DONE (0.147791ms)
+✔ CR-08: reviewer equal to implementer errors; a task package without reviewer errors too (0.178833ms)
+✔ CR-09: a missing or empty experience-handoff section errors; a suffixed Chinese no-op counts as non-empty (1.044334ms)
+✔ CR-11: missing or empty section errors; bare/suffixed Chinese no-ops and real findings pass (10.194333ms)
+✔ EXPERIENCE command layer: a missing search record only adds warnings; findings/summary are unchanged (127.639666ms)
+✔ EXPERIENCE command layer: any of the four equivalent fields suppresses the warning; empty arrays or a blank note still warn (785.116667ms)
+✔ PF-EXP-01 C1: a non-object experience exits 2 in the command layer, not a warning (7.508583ms)
+✔ DOC-01: a doc declared for update but absent from the changed-files section errors and names the path (0.281167ms)
+✔ DOC-01: reports each missing path; passes once posix normalization finds them all (0.166041ms)
+✔ DOC-01: note-only and legacy task packages without doc_impact produce no finding (0.099916ms)
+✔ DOC-01: a glob declaration cannot stand in for a concrete doc (exact match) (0.0755ms)
+✔ DOC-01: a path declared twice is reported once (0.071167ms)
+✔ facts C1: no facts section at all is a legacy receipt, nothing is asserted (0.057833ms)
+✔ facts C1: a well-formed block extracts commit, count, command/exit-code and blob facts (0.666083ms)
+✔ facts C1: the English section alias is recognized by the parser (0.167459ms)
+✔ facts C1: the same command with different exit codes is a chronology, not a contradiction (0.107083ms)
+✔ facts C1: a missing required field is an explicit issue and the value stays undefined, never guessed (0.105375ms)
+✔ facts C1: a non-hex commit value is a type issue; the value is dropped, not kept (0.098459ms)
+✔ facts C1: wrong field types (string count, array commands, non-object command) report per field (0.138834ms)
+✔ facts C1: out-of-range exit codes and impossible test counts are explicit issues (0.11575ms)
+✔ facts C1: invalid JSON and a non-object root are explicit parse issues (0.092292ms)
+✔ facts C1: a facts section without a fenced JSON block, or with two, is reported as a block issue (0.095334ms)
+✔ facts C1: unsafe evidence paths and contradictory duplicate blobs are explicit; clean entries survive (0.151042ms)
+✔ facts C1: identical duplicate evidence entries collapse to the first occurrence, order and unique entries untouched (0.0805ms)
+✔ facts C1: dedup is deterministic for mixed blob/no-blob repeats and a lone entry is byte-identical (0.511541ms)
+✔ facts C1: unknown top-level fields are reported, not silently trusted or ignored (0.064916ms)
+✔ Q1 actual changes match the declaration: exit 0, no CR-12; the committed diff passes too (2657.000792ms)
+✔ Q2 one extra undeclared file actually changed: exit 1, CR-12 only, names the path (1693.440792ms)
+✔ Q3 declared but not actually changed: exit 0 plus a warning only, not blocking (1673.592209ms)
+✖ Q5 invalid --base / non-git repo / empty --base: exit 2, no stack trace (1454.210916ms)
+✔ Q4 without --base: original exit 0 behaviour, stderr carries the limited-scope warning; same outside git (1480.817208ms)
+✔ a receipt inside the repo is excluded, never counted as an undeclared change (1358.232334ms)
+✔ F1 sealed receipt: exit 0, no FACT findings (counts match the committed blob and the base diff) (2365.910875ms)
+✔ F2 legacy receipt without a facts block: FACT layer stays silent, exit 0 unchanged (1120.2505ms)
+✔ F3 count mismatch: declared changedCount against the real diff fails FACT-04, exit 1 (1718.044625ms)
+✔ F4 uncommitted receipt: the working-tree facts are not sealed, FACT-02 fails with the HEAD sha (1484.635ms)
+✔ F5 stale working tree: committed blob differs, FACT-02 names both hashes and verification uses the committed blob (1947.94725ms)
+✔ F6 stale verified_against: front matter naming another commit fails FACT-03, exit 1 (1631.214708ms)
+✔ F7 post-seal code commit: FACT-03 reports the sealed head as stale and names the path (1828.186917ms)
+✔ F8 facts base differing from the compared --base: FACT-03 names both commits (1694.079625ms)
+✔ F9 evidence facts: missing path and wrong blob fail FACT-05; (b) documents the FACT-02 short-circuit (F15 asserts the uncommitted-branch message) (5366.897458ms)
+✔ F10 criteria evidence path not declared in the facts block: FACT-05 fires (task-to-receipt tie) (2719.350209ms)
+✔ F11 malformed facts JSON via the CLI: FACT-01 findings, exit 1, no stack trace, --json contract holds (3275.881375ms)
+✔ F12 sealed facts without --base: sealing and evidence checks still run, count check warns only (1413.06325ms)
+✔ F13 uncommitted receipt detected even without --base (sealing does not depend on the diff) (1358.344875ms)
+✔ F14 varF regression: removing ## 交付事实 in the working tree fails FACT-02 with both blobs; the committed copy stays authoritative in both directions (4522.652625ms)
+✔ F15 FACT-05 branch: committed receipt declaring a working-tree-only evidence path asserts the uncommitted message, no FACT-02 short-circuit (1720.543583ms)
+✔ F16 duplicated identical evidence entries collapse before FACT-05: one drift error, no FACT-01 noise (2675.48075ms)
+✔ B1 good fixture: exit 0, errors=0, no [error] line (591.859666ms)
+✔ a present empty delivery contract requires a decision template; an absent legacy contract does not (1713.378167ms)
+✔ B2-B11 bad-01: exit 1 and only CR-01 fires (750.003042ms)
+✔ B2-B11 bad-02: exit 1 and only CR-02 fires (644.323208ms)
+✔ B2-B11 bad-03: exit 1 and only CR-04 fires (756.500084ms)
+✔ B2-B11 bad-04: exit 1 and only CR-05 fires (915.333208ms)
+✔ B2-B11 bad-05: exit 1 and only CR-06 fires (835.480292ms)
+✔ B2-B11 bad-06: exit 1 and only CR-07 fires (755.208333ms)
+✔ B2-B11 bad-07: exit 1 and only CR-08 fires (593.1975ms)
+✔ B2-B11 bad-08: exit 1 and only CR-09 fires (498.607541ms)
+✔ B2-B11 bad-09: exit 1 and only CR-11 fires (548.606042ms)
+✔ B2-B11 bad-10: exit 1 and only CR-11 fires (742.089375ms)
+✔ B10 --json good fixture: stdout is one parseable JSON object with every field (1037.017417ms)
+✔ B10 --json bad fixture: ok=false, findings carry rule/severity/message/hint (616.197667ms)
+✔ B11 missing --task: exit 2, stderr names --task, no stack trace (454.118084ms)
+✔ B11 missing --receipt: exit 2, stderr names --receipt (613.25675ms)
+✔ B11 damaged task package JSON: exit 2, stderr carries path, reason and fix, no stack trace (649.549166ms)
+✔ B11 receipt missing: exit 2, stderr carries the path and a fix, no stack trace (503.623791ms)
+✔ B11 receipt without front matter: exit 2 (parse failure), not exit 1 (566.974667ms)
+✔ B11 unknown flag / empty value: exit 2, no stack trace (704.781125ms)
+✔ B11 --repo missing: exit 2, stderr carries the path and a fix (407.729041ms)
+✔ B11 invalid task package field: exit 2, stderr names the field (373.705208ms)
+✔ B12 CR-05 file:line resolves against --repo: in-range passes, past-the-end fires CR-05 (1438.456375ms)
+✔ F2 symlink escape: an in-repo link pointing outside fires CR-05 and the outside file is not read (416.949333ms)
+✔ F2 symlink allowed: an in-repo link to an in-repo file passes (355.251542ms)
+✔ help text lists check-return with DOC-01 and CR-11/CR-12, leaving CR-03/CR-10 to human sampling (436.643833ms)
+✔ E3 task package without an experience record: stderr gains a warning; exit code and findings/summary are unchanged (1424.009916ms)
+✔ E3 any record (candidates/rejected/added/note) suppresses the warning; empty arrays or a blank note count as missing (8362.978041ms)
+✔ E4 findings section is a numbered list: stderr gains a six-field warning; exit code and findings/summary are unchanged (1467.409458ms)
+✔ E5 findings section: missing fields or empty values warn; a complete six-field block or a suffixed Chinese no-op does not (5451.241625ms)
+✔ PF-EXP-01 C3: a complete no-new declaration or a same-line disposition closes 本次发现 (no EXP-01 warning) (7693.48725ms)
+✔ PF-EXP-01 C3: missing closure gives a named EXP-01 warning but keeps exit 0 and unchanged findings (5803.729791ms)
+✔ PF-EXP-01 C3: --json keeps stdout pure while the EXP-01 warning stays on stderr (962.618833ms)
+✔ PF-EXP-01 C3: an ID mentioned in another section cannot close 本次发现 (859.112625ms)
+✔ PF-EXP-01-FIX C2: EXP-01/CR-11 read only the exact "## 本次发现" title (F-03) (6828.659583ms)
+✔ PF-EXP-01 C3: disposition-only sections get no false six-field warning; a started but incomplete record still does (3375.916708ms)
+✔ PF-EXP-01 C3: CR-09 / CR-11 and input errors keep their exit codes (3862.760375ms)
+✔ PF-EXP-01 C1: a malformed experience exits 2 in check-return, naming the field and printing no stack (7357.324834ms)
+✔ E6 receipt missing or emptying both sections: stderr warnings; exit code and findings/summary are unchanged (5817.450208ms)
+✔ E7 Chinese no-op forms (bare/suffixed) or free text passes in both sections; no table required (2194.984125ms)
+✔ E8 section warnings stay on stderr: --json findings/summary and top-level fields are unchanged (2595.051417ms)
+✔ DOC-01: a declared update missing from the receipt exits 1, names the path, and leaves other CRs alone (912.420333ms)
+✔ DOC-01: all updates present after posix normalization exits 0; note-only exits 0 with no finding (2740.133708ms)
+✔ DOC-01: a task package without doc_impact warns on stderr only; findings/summary/exit code are unchanged (2284.057417ms)
+✔ DOC-01: a declared update suppresses the "not declared" warning; the JSON report keeps its shape (1957.749583ms)
+✔ DOC-01: bad doc_impact also exits 2 in check-return, names the field, and shows no stack trace (6524.452583ms)
+✔ PF-EFF-06 C1: check-return exits 2 naming the middle wildcard before any git command (1119.689833ms)
+✔ PF-EFF-06 C3: a working-tree edit deleting ## 交付事实 fails FACT-02 naming BOTH blobs (receipt.ts sealing helpers) (2448.923417ms)
+✔ PF-EFF-06 C3: a stale committed receipt fails FACT-02 with the EXACT expected/actual hashes (no model rerun) (2299.156291ms)
+✔ CL1 parses the standard checklist: 16 dimensions in order, per-dimension ID lists/counts and the total (16.013917ms)
+✔ CL2 recognizes only the 16 A—P sections: bold lines in other sections or the appendix are ignored, CRLF compatible (0.199125ms)
+✔ CL3 bad checklist: missing dimension → ChecklistParseError naming the dimension and 16 dimensions (4.923084ms)
+✔ CL3 bad checklist: duplicate ID / prefix that does not match its section / empty dimension / unparsable item line (3.623459ms)
+✔ CL3 bad checklist: no A—P sections at all → ChecklistParseError (0.165041ms)
+✔ CL4 pure function: parsing the same input twice gives deeply equal results (0.332584ms)
+✔ CL4 per-dimension counts are independent: the sparse fixture has exactly one extra item per dimension (1.50925ms)
+✔ C1 index --check without --out: exits 2, stderr names --out, prints no index table (606.01525ms)
+✔ C2 scaffold --kit (space form) points to a missing path: exits 2, target dir not created (476.018625ms)
+✔ C3 index unknown flag: exits 2, stderr contains --nope (674.193291ms)
+✔ C4 index --write and --check are mutually exclusive: exits 2 (596.036125ms)
+✔ C5 version: exits 0 and prints the version (318.508583ms)
+✔ C5b version --json: schemaVersion 1 + name/version (459.362291ms)
+✔ C6 scaffold --kit=<valid kit>: exits 0, directory created (810.484666ms)
+✔ C13 scaffold prints appended managed block, silent when idempotent, no false appended line on fresh create (1745.6825ms)
+✔ C7 index --out --write then --check: both exit 0 (789.648833ms)
+✔ C8 scaffold without --kit or FLOW_KIT: exits 2, asks for the kit, creates no target dir (352.470167ms)
+✔ C8 scaffold with empty FLOW_KIT: treated as unspecified, exits 2 and creates no dir (419.926709ms)
+✔ C9 FLOW_KIT / --kit: both work, explicit --kit wins over FLOW_KIT (1189.403459ms)
+✔ C10 help documents scaffold --kit / FLOW_KIT and no built-in personal path (443.701792ms)
+✔ C11 help lists the review change-batch review pack and does not claim stage/phase exists (351.086084ms)
+✔ C12 help lists guard/push and says the default guard is not a hard guarantee (400.329375ms)
+✔ valid config: returns project, kit and optional fields, ignores unknown fields (1.4625ms)
+✔ valid config: missing optional fields are not defaulted (0.486542ms)
+✔ missing .flow.json: throws ConfigError with an absolute path (0.398792ms)
+✔ corrupt JSON: throws ConfigError naming JSON and the path (0.347125ms)
+✔ top level is not an object (array / null / string): throws ConfigError (1.256125ms)
+✔ missing project: throws ConfigError naming project (0.348459ms)
+✔ missing kit / kit is not an object: throws ConfigError naming kit (1.391791ms)
+✔ missing kit.path / kit.version: throws ConfigError naming the field (2.91375ms)
+✔ required field has the wrong type or is empty: throws ConfigError (1.455625ms)
+✔ optional field present with the wrong type: throws ConfigError (never silent) (2.380042ms)
+✔ a subdirectory works as dir: resolves dir/.flow.json (0.861583ms)
+✔ valid sealed dispatch from a placeholder pointer and shared run refusal with no side effects (4933.493208ms)
+✔ a correctly hashed seal still rejects a wrong task-package projection (1518.535166ms)
+✔ requires the committed task bytes in the repository where the command runs (8250.104667ms)
+✔ requires a real repository-external regular seal and valid UTF-8 JSON without a BOM (7409.0785ms)
+✔ names malformed seal fields and missing or mislabeled required assets (28960.212625ms)
+✔ rejects missing, non-file and symbolic-link asset entries and non-finite projection numbers (7006.754917ms)
+✔ probe IDs, handoff roles, protected paths and committed blob must all agree (22296.226625ms)
+✔ version rotation preserves old evidence and rejects changes to gate.json (7462.748125ms)
+✔ version rotation preserves old evidence and rejects changes to package.json (6333.419917ms)
+✔ version rotation preserves old evidence and rejects changes to scripts/check.sh (5067.003916ms)
+✔ version rotation preserves old evidence and rejects changes to settings/check.json (5332.702166ms)
+✔ version rotation preserves old evidence and rejects changes to tests/check.ts (4949.703833ms)
+✔ version rotation preserves old evidence and rejects changes to fixtures/sample.bin (4137.923917ms)
+✔ version rotation preserves old evidence and rejects changes to probes/independent.txt (4530.317375ms)
+✔ version rotation preserves old evidence and rejects changes to criteria (3126.488958ms)
+✔ version rotation preserves old evidence and rejects changes to task metadata (3517.382291ms)
+✔ delivery commit requires a new descendant and accepts only the exact committed receipt bytes (935.174417ms)
+✔ delivery commit rejects an unrelated HEAD as invalid_commit (587.633125ms)
+✔ delivery commit rejects changed paths outside allowed_paths (477.126083ms)
+✔ delivery commit accepts non-ASCII receipt paths without git octal quoting (541.407875ms)
+✔ delivery commit rejects changed paths that are explicitly forbidden (581.126375ms)
+✔ R5A regression: tool*.ts is rejected before commit matching and names the declaration (301.245458ms)
+✔ R3 regression: sql/*_validation_trials.sql is rejected, not silently exact-matched (333.420416ms)
+✔ delivery commit accepts the supported forms exact, dir/** and suffix * (2895.392584ms)
+✔ C3 cross-entry consistency: one declaration yields the same verdict in rules and delivery (3093.754167ms)
+✔ prompt contains the playbook, brief, receipt path and criterion IDs (3.790583ms)
+✔ prompt omits the SKILL.md front matter (22.313417ms)
+✔ --executor only changes the header label (1.050083ms)
+✔ missing allowed_paths warns without blocking (0.747542ms)
+✔ missing task package throws DispatchInputError (0.450459ms)
+✔ --out writes and is guarded by force (1.760166ms)
+✔ receiptPathFor matches the check-return convention (0.06925ms)
+✔ auditor task gets the read-only role boundary; the receipt still goes under tasks (1.045958ms)
+✔ CLI: success writes stdout and exits 0 (729.400583ms)
+✔ CLI: missing --task exits 2 with usage (698.039125ms)
+✔ CLI: missing task package prints the message, path and fix once each (595.586709ms)
+✔ CLI: --force without --out exits 2 and writes no file (725.017667ms)
+✔ dispatch rejects a malformed dispatch_contract before writing a prompt (553.212083ms)
+✔ PF-EXP-01 C2: dispatch embeds the same Experience section as brief, byte for byte, and repeats identically (2896.856834ms)
+✔ PF-EXP-01 C1: a malformed experience is a DispatchInputError and never writes --out (4.581458ms)
+✔ PF-AUTHOR-01A C2: dispatch accepts a valid authoring declaration and never renders it (1.216458ms)
+✔ PF-AUTHOR-01A C2/C3: a bad authoring declaration is a DispatchInputError and writes no --out (3.039042ms)
+✔ PF-AUTHOR-01A C2: a failed dispatch leaves an existing --out byte-identical even with --force (0.81425ms)
+✔ PF-AUTHOR-01A C2: CLI exit 2 names the task and field with no stack trace (701.891875ms)
+✔ PF-AUTHOR-01A C2: a legacy package without authoring keeps the old prompt behavior (1.149584ms)
+✔ Core D1: a valid config parses managed_docs and allow_empty (82.730375ms)
+✔ Core D1: rejects invalid JSON, a non-object top level and wrong field types (0.226875ms)
+✔ Core D1: an empty list is rejected unless allow is explicit (0.12675ms)
+✔ Core D3: missing, unclosed and malformed front matter all fail (0.221667ms)
+✔ Core D3: valid front matter drops the delimiters and supports quotes (0.083291ms)
+✔ Core D3: each of the 9 required fields fails when missing or empty (0.246875ms)
+✔ Core D3: enum and date validation (0.091708ms)
+✔ Core D3: active current-state/contract must not use a placeholder verified_against (0.118166ms)
+✔ Core D3: deprecated documents must set replaced_by (0.094792ms)
+✔ Core D4: only local links are collected; external ones and code blocks/inline code are ignored (0.411542ms)
+✔ D1: a missing config exits 2 and points at flow doc init (human + JSON) (1908.794333ms)
+✔ D1: invalid JSON, wrong types and non-string arrays exit 2 (3570.125334ms)
+✔ D1: an empty list without explicit allow exits 2; with allow the check reports checked=0 (1420.176792ms)
+✔ D1: escaping, missing and non-.md entries are check errors (exit 1), not input errors (850.149875ms)
+✔ D1: --dir pointing at a missing directory exits 2 (762.079667ms)
+✔ D2: init creates two READMEs, the design directory and the config; managed lists only the two READMEs (2028.895417ms)
+✔ D2: init is idempotent: existing files are skipped, not overwritten, and an existing DESIGN is not managed automatically (1769.048709ms)
+✔ D2: init --json returns created/skipped and prints no human text (1775.530917ms)
+✔ D2: init --dir with a missing directory exits 2 (708.933584ms)
+✔ D3: missing fields, empty fields, invalid enums and bad dates are each reported with the file name (862.304375ms)
+✔ D3: active current-state with a placeholder verified_against fails while needs-verification passes (851.781083ms)
+✔ D3: deprecated without replaced_by or with a missing local target fails; an http target passes (1914.58125ms)
+✔ D3: v1 checks no sections, generated three-section blocks or legacy LESSON files (1651.160416ms)
+✔ D3: no front matter and unclosed front matter are reported separately (1547.473125ms)
+✔ D4: each broken link is named; relative paths resolve from the containing directory (2044.007458ms)
+✔ D4: external links, anchors and links inside inline or fenced code are ignored (1261.709791ms)
+✔ D4: empty targets, image paths and title/query suffixes are all handled as links (1351.60825ms)
+✔ D4: percent-encoded local paths resolve to the decoded path (1317.863083ms)
+✔ D5: --json success contract: exactly schemaVersion/ok/docsDir/checked/errors (1352.209416ms)
+✔ D5: --json with errors is still a report object (ok=false, exit 1) and stderr stays empty (1069.689459ms)
+✔ D5: the same input produces byte-identical output twice (2267.682334ms)
+✔ D5: human output lists each error plus a checked/errors summary, with no stack trace (1035.853209ms)
+✔ D5: usage errors (unknown subcommand or flag) exit 2 (4384.8355ms)
+✔ D6: doc check --dir=. validates every document in this repository manifest (1326.744208ms)
+✔ D6: the manifest includes the canonical documents and every entry has valid metadata (2.08825ms)
+✔ D7: gate --dry-run --json lists the check and doc-check steps (1039.614833ms)
+✔ D7: gate.json is still a valid two-step config; stop-on-failure semantics are unchanged (config shape) (0.239166ms)
+✔ help text covers doc init and doc check usage (921.427291ms)
+✔ P1 doctor D7: gate report matches the current HEAD/worktree -> ok (1486.153084ms)
+✔ P1 doctor D7: changed worktree warns stale without failing (910.7675ms)
+✔ C1 valid project: exit 0, D1-D5 all ok, no fail (849.550542ms)
+✔ C1 --dir omitted uses the current directory as the project root (644.980416ms)
+✔ C2 missing .flow.json: exit 1, D1 fail, output carries the absolute config path (794.48275ms)
+✔ C3 corrupt JSON: exit 2, stderr has path and hint, no stack, empty stdout (776.270417ms)
+✔ C3 missing required field / wrong type: exit 2, stderr names field, path and hint, no stack (1261.760625ms)
+✔ C4 kit directory missing: exit 1, D2 fail, path is reported (742.871958ms)
+✔ C4 kit lacks the version file: exit 1, D2 fail (835.069458ms)
+✔ C5 version mismatch: exit 0, D3 warn only, .flow.json unchanged (773.412833ms)
+✔ C6 missing tasks directory: exit 1, D4 fail names the directory (1080.027625ms)
+✔ C7 --fix creates only the three directories, writes no files, skips review, and is repeatable (1603.101291ms)
+✔ C8 --check-index differs from the stale index: exit 1, D6 fail; exit 0 once updated (2108.918292ms)
+✔ C8 --check-index index directory missing: exit 1, D6 fail (not exit 2) (742.79025ms)
+✔ C9 --json valid project: parseable, shape matches the summary counts (758.251958ms)
+✔ C9 --json failing project: exit 1, ok=false, fail counts correct, no human-readable lines (918.711167ms)
+✔ C10 unknown flag / extra positional argument: exit 2, prints usage, no stack (2522.874625ms)
+✔ C10 --check-index invalid combination: exit 2, no stack (7797.005709ms)
+✔ C10 --dir missing / not a directory / empty: exit 2, no stack (3633.554709ms)
+✔ help text lists doctor, --check-index and --fix (1173.994708ms)
+✔ C11 D8 operator ledger missing: warn only, no fail, no directory created; JSON exposes home/ledger/entries (2074.550875ms)
+✔ C11 D8 operator ledger exists: ok with entry count; a corrupt ledger only warns (3671.430625ms)
+✔ C11 invalid FLOW_HOME: doctor exits 2, names the variable and hints; JSON is an error envelope (3970.008791ms)
+✔ C11 --fix does not create the operator home/experience; only project engineering directories (958.098459ms)
+✔ Q6 full flow: scaffold -> brief -> check-return -> gate -> evidence -> handoff, all seven steps exit 0 (7610.626875ms)
+✔ P0 evidence verify: consistent evidence exits 0 with empty issues (1842.285083ms)
+✔ P0 evidence verify: a missing file fails; --fix drops the entry and never deletes files (2313.974292ms)
+✔ P0 evidence verify: an orphan file fails; --fix re-registers it as (recovered) and the next verify passes (6033.350333ms)
+✔ P0 evidence verify: a same-length content change reports a sha256 mismatch; --fix does not whitewash it (4647.594417ms)
+✔ P0 evidence add --force: no .bak remains after success and the content is the new version (3496.549041ms)
+✔ P0 evidence lock: a stale lock blocks --no-wait with exit 2; --break-lock proceeds (3408.896625ms)
+✔ P0 evidence concurrency: two concurrent adds lose no entries (1721.073416ms)
+✔ J8 add: copies the source, computes sha256/size and appends to the index (--json returns the entry) (1944.898167ms)
+✔ Topic normalization: whitespace and slashes become -; date defaults to the local today (1584.686625ms)
+✔ J9 same name: default exits 1 with the index unchanged; --force overwrites and updates the index without duplicates (4562.935792ms)
+✔ J10 invalid date/empty topic/missing source/no extension → exit 2 without writing (11978.205417ms)
+✔ J10 corrupt index: add exits 2 without copying; list exits 2 (4506.037417ms)
+✔ list: no index prints the empty message / []; with an index, entries sort by name ascending and the format is correct (6434.685542ms)
+✔ --command optional: recorded when provided, omitted otherwise (2464.393875ms)
+✔ Usage errors: missing args / empty values / unknown flags / unknown subcommands → exit 2 without a stack (14354.507167ms)
+✔ P1 atomic write: no .tmp-* remains in the evidence directory after a successful add (979.404791ms)
+✔ P3 index write failure (new target): removes the file copied by this run, index unchanged, no temp leftovers (1582.592291ms)
+✔ P3 index write failure (--force overwrite): restores the old file and leaves the index unchanged (1421.002042ms)
+✔ Help text includes the evidence add/list usage (445.197166ms)
+✔ hasExperienceRecord: missing, non-object, empty arrays and blank note all count as no record (0.584917ms)
+✔ hasExperienceRecord: any non-empty candidates/rejected/added or non-blank note counts as a record (0.105334ms)
+✔ hasExperienceRecord: brief parse output and check-return raw JSON share one criterion (0.09125ms)
+✔ isNoDiscoveryContent: Chinese no-op placeholders (bare/suffixed forms, with punctuation and list markers) count as "no new discovery" (0.272417ms)
+✔ isNoDiscoveryContent: English none/no new/no additions are not the documented no-op tokens (36.650709ms)
+✔ isNoDiscoveryContent: six fields, numbered lists, multiple lines and empty content do not count as "no new discovery" (0.219417ms)
+✔ missingDiscoveryFields: all six fields present (English colon/reordered/duplicate field takes the first non-empty) returns an empty array (6.748667ms)
+✔ missingDiscoveryFields: missing fields or empty values are returned in fixed order (1.240959ms)
+✔ missingDiscoveryFields: numbered lists, no list marker and non-six-field lines are not "- field" format (0.14125ms)
+✔ hasExperienceClosure: a same-line disposition accepts an ID followed by Han text (F-02) (3.956458ms)
+✔ hasExperienceClosure: leading dirty words, bare prefixes and action/ID split across lines stay open (0.165667ms)
+✖ tests/gate-environment.test.ts (282909.67125ms)
+# FIX-OBS REPORT-IS-DIR CONTROL {"command":["/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/src/cli.ts","gate","--dir","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.1mCqA1/repo","--config","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.1mCqA1/repo/gate.json","--formal","--approval","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.1mCqA1/custody/approval.json","--json"],"runId":"aed4ae07","status":0,"stdout":"{\"schemaVersion\":1,\"runId\":\"aed4ae07\",\"head\":\"fb689eead9358de887ac341aef4c8bc9ad75c1b9\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"aee386d401ac7b46e11d6a1b1462f41d4c21ebc182f721f90e14bea6133c094d\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-17T16:32:14.894Z\",\"ok\":true,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'require(\\\"node:fs\\\").appendFileSync(\\\"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.1mCqA1/trace.txt\\\", \\\"first\\\\n\\\"); process.stdout.write(\\\"first\\\")'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":58,\"stdoutTail\":\"first\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'require(\\\"node:fs\\\").appendFileSync(\\\"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.1mCqA1/trace.txt\\\", \\\"second\\\\n\\\"); process.stdout.write(\\\"second\\\")'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":72,\"stdoutTail\":\"second\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"formal-fixture-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":65,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]},\"formal\":{\"schemaVersion\":1,\"approvalSha256\":\"c2821ed7adb22e664d78367b655a6c756cca6a0e447e3b0fbaf93db46915807b\",\"environmentId\":\"formal-fixture-env\",\"cases\":[{\"stepId\":\"first\",\"checkId\":\"CHECK-FIRST\",\"caseId\":\"CASE-FIRST\",\"expectedExit\":0,\"actualExit\":0,\"status\":\"passed\"},{\"stepId\":\"second\",\"checkId\":\"CHECK-SECOND\",\"caseId\":\"CASE-SECOND\",\"expectedExit\":0,\"actualExit\":0,\"status\":\"passed\"}],\"credentialPath\":\"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.1mCqA1/archive/aed4ae07/credential.json\",\"credentialSha256\":\"4eef4eb143c8d80ffc22b2a39b38af71e9d968cb1b4318b17374613bade97445\",\"reportSha256\":\"ab48c2f5a0457f90cd9277f1a3e22a41778eb72bcd17881b1d41f906fe0def74\",\"indexEntry\":{\"schemaVersion\":1,\"runId\":\"aed4ae07\",\"issuedAt\":\"2026-12-17T16:32:15.128Z\",\"credentialSha256\":\"4eef4eb143c8d80ffc22b2a39b38af71e9d968cb1b4318b17374613bade97445\",\"prevHash\":null,\"entryHash\":\"2d1ccc09cf7b4ffbf706f9fd2c223b4f664d664f74b9bca9e4763449a8c65e95\"}}}\n","stderr":"","reportBefore":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.1mCqA1/repo/docs/engineering/evidence/gate-latest.json","exists":true,"kind":"file","size":13,"sha256":"41f0e1378d7bee39aee1a4dba2d64676a99313a8c1e85b86bb4fb8374b53a811"},"reportAfter":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.1mCqA1/repo/docs/engineering/evidence/gate-latest.json","exists":true,"kind":"file","size":2118,"sha256":"ab48c2f5a0457f90cd9277f1a3e22a41778eb72bcd17881b1d41f906fe0def74"},"sentinel":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.1mCqA1/check.sentinel","exists":true,"kind":"file","size":1,"sha256":"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"},"trace":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.1mCqA1/trace.txt","exists":true,"kind":"file","size":13,"sha256":"dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23"},"archive":[{"path":"aed4ae07/approval.json","sha256":"c2821ed7adb22e664d78367b655a6c756cca6a0e447e3b0fbaf93db46915807b"},{"path":"aed4ae07/credential.json","sha256":"4eef4eb143c8d80ffc22b2a39b38af71e9d968cb1b4318b17374613bade97445"},{"path":"aed4ae07/report.json","sha256":"ab48c2f5a0457f90cd9277f1a3e22a41778eb72bcd17881b1d41f906fe0def74"},{"path":"index.jsonl","sha256":"3582d92c2e43547fb3a2f421d29a1c441f138fbecf4a28c35cf8403d8bcb3484"}]}
+# FIX-OBS REPORT-IS-DIR NEGATIVE {"command":["/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/src/cli.ts","gate","--dir","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo","--config","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo/gate.json","--formal","--approval","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/custody/approval.json","--report","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo/docs","--json"],"runId":"a4b501dd","status":2,"stdout":"{\"schemaVersion\":1,\"ok\":false,\"runId\":\"79a84074\",\"error\":{\"code\":\"config\",\"message\":\"--report path is not a regular file: /Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo/docs\",\"hint\":\"--report must name a file path (including the file name); an existing directory or other non-file cannot receive the report.\",\"path\":\"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo/docs\"}}\n","stderr":"","before":{"report":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo/docs","exists":true,"kind":"directory","members":["README.md"]},"reportParent":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo","kind":"directory","members":[".gitignore","docs","fixture.txt","gate.json","guard.txt"]},"defaultReport":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo/docs/engineering/evidence/gate-latest.json","exists":false},"runLog":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo/docs/engineering/evidence/runs.jsonl","exists":false},"sentinel":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/check.sentinel","exists":false},"trace":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/trace.txt","exists":false},"archive":[],"worktree":[{"path":".gitignore","sha256":"b35b5d0cdaeb8aa4eb08f91a70f3fbcea79f59bd92d9321576b024791c6cb610"},{"path":"docs/README.md","sha256":"cf24fb7ce902a08356241a1094dc8026801306e42b61bc6efaa3f7851909b500"},{"path":"fixture.txt","sha256":"e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"},{"path":"gate.json","sha256":"2671744f4172faad692561a598710c633f104245965a090a45031cd8f9c8f44c"},{"path":"guard.txt","sha256":"0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e"}]},"after":{"report":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo/docs","exists":true,"kind":"directory","members":["README.md"]},"reportParent":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo","kind":"directory","members":[".gitignore","docs","fixture.txt","gate.json","guard.txt"]},"defaultReport":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo/docs/engineering/evidence/gate-latest.json","exists":false},"runLog":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/repo/docs/engineering/evidence/runs.jsonl","exists":false},"sentinel":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/check.sentinel","exists":false},"trace":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.2xQZuT/trace.txt","exists":false},"archive":[],"worktree":[{"path":".gitignore","sha256":"b35b5d0cdaeb8aa4eb08f91a70f3fbcea79f59bd92d9321576b024791c6cb610"},{"path":"docs/README.md","sha256":"cf24fb7ce902a08356241a1094dc8026801306e42b61bc6efaa3f7851909b500"},{"path":"fixture.txt","sha256":"e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"},{"path":"gate.json","sha256":"2671744f4172faad692561a598710c633f104245965a090a45031cd8f9c8f44c"},{"path":"guard.txt","sha256":"0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e"}]}}
+# FIX-OBS REPORT-PARENT-FILE CONTROL {"command":["/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/src/cli.ts","gate","--dir","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.o40qPr/repo","--config","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.o40qPr/repo/gate.json","--formal","--approval","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.o40qPr/custody/approval.json","--json"],"runId":"95ee86ad","status":0,"stdout":"{\"schemaVersion\":1,\"runId\":\"95ee86ad\",\"head\":\"ae18d6a6234394c575311da7c6992c290d47cefc\",\"worktreeHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"worktreeDirty\":false,\"configHash\":\"08683b2ffc4d2253055f84593c47435308826f9a100348d5730a1c4fc476a593\",\"standardVersion\":null,\"kitVersion\":null,\"ranAt\":\"2026-12-17T16:32:16.632Z\",\"ok\":true,\"steps\":[{\"id\":\"first\",\"name\":\"first\",\"command\":\"node -e 'require(\\\"node:fs\\\").appendFileSync(\\\"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.o40qPr/trace.txt\\\", \\\"first\\\\n\\\"); process.stdout.write(\\\"first\\\")'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":68,\"stdoutTail\":\"first\",\"stderrTail\":\"\"},{\"id\":\"second\",\"name\":\"second\",\"command\":\"node -e 'require(\\\"node:fs\\\").appendFileSync(\\\"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.o40qPr/trace.txt\\\", \\\"second\\\\n\\\"); process.stdout.write(\\\"second\\\")'\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":63,\"stdoutTail\":\"second\",\"stderrTail\":\"\"}],\"environment\":{\"id\":\"formal-fixture-env\",\"status\":\"passed\",\"recheckBeforeEachStep\":false,\"checks\":[{\"id\":\"env-probe\",\"phase\":\"pre\",\"status\":\"passed\",\"exitCode\":0,\"durationMs\":69,\"stdoutTail\":\"env-ok\",\"stderrTail\":\"\"}]},\"formal\":{\"schemaVersion\":1,\"approvalSha256\":\"3d57736a7695431b9c48f81bb214fa682ac6aca905b16101be86ecd0ed3329bc\",\"environmentId\":\"formal-fixture-env\",\"cases\":[{\"stepId\":\"first\",\"checkId\":\"CHECK-FIRST\",\"caseId\":\"CASE-FIRST\",\"expectedExit\":0,\"actualExit\":0,\"status\":\"passed\"},{\"stepId\":\"second\",\"checkId\":\"CHECK-SECOND\",\"caseId\":\"CASE-SECOND\",\"expectedExit\":0,\"actualExit\":0,\"status\":\"passed\"}],\"credentialPath\":\"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.o40qPr/archive/95ee86ad/credential.json\",\"credentialSha256\":\"8ad6a15c1ebdee5607b2bbe997b76d8ffb74a35d623e1168c89624b58908d206\",\"reportSha256\":\"0bc78fd87550104a9a6fdc522c1117fd79e408388891afcedbdf9b09d2005b9f\",\"indexEntry\":{\"schemaVersion\":1,\"runId\":\"95ee86ad\",\"issuedAt\":\"2026-12-17T16:32:16.883Z\",\"credentialSha256\":\"8ad6a15c1ebdee5607b2bbe997b76d8ffb74a35d623e1168c89624b58908d206\",\"prevHash\":null,\"entryHash\":\"3531f79df8aa314172f11528a50b260ecbd92dee12c609c333ba872cb28b9fad\"}}}\n","stderr":"","report":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.o40qPr/repo/docs/engineering/evidence/gate-latest.json","exists":true,"kind":"file","size":2118,"sha256":"0bc78fd87550104a9a6fdc522c1117fd79e408388891afcedbdf9b09d2005b9f"},"sentinel":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.o40qPr/check.sentinel","exists":true,"kind":"file","size":1,"sha256":"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"},"trace":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.o40qPr/trace.txt","exists":true,"kind":"file","size":13,"sha256":"dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23"},"archive":[{"path":"95ee86ad/approval.json","sha256":"3d57736a7695431b9c48f81bb214fa682ac6aca905b16101be86ecd0ed3329bc"},{"path":"95ee86ad/credential.json","sha256":"8ad6a15c1ebdee5607b2bbe997b76d8ffb74a35d623e1168c89624b58908d206"},{"path":"95ee86ad/report.json","sha256":"0bc78fd87550104a9a6fdc522c1117fd79e408388891afcedbdf9b09d2005b9f"},{"path":"index.jsonl","sha256":"01e4e46945e9fd55b72a4fb715f707e307f70ad2e7e036a4794a3ac0b7799dac"}]}
+# FIX-OBS REPORT-PARENT-FILE NEGATIVE {"command":["/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/src/cli.ts","gate","--dir","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo","--config","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/gate.json","--formal","--approval","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/custody/approval.json","--report","/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/fixture.txt/child.json","--json"],"runId":"a3a34c8f","status":2,"stdout":"{\"schemaVersion\":1,\"ok\":false,\"runId\":\"0ef52011\",\"error\":{\"code\":\"config\",\"message\":\"--report parent path is not a directory: /Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/fixture.txt\",\"hint\":\"Point --report at a file inside a directory; the parent path is an ordinary file, so the report cannot be created.\",\"path\":\"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/fixture.txt/child.json\"}}\n","stderr":"","before":{"parentFile":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/fixture.txt","exists":true,"kind":"file","size":8,"sha256":"e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"},"report":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/fixture.txt/child.json","exists":false},"defaultReport":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/docs/engineering/evidence/gate-latest.json","exists":false},"runLog":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/docs/engineering/evidence/runs.jsonl","exists":false},"sentinel":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/check.sentinel","exists":false},"trace":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/trace.txt","exists":false},"archive":[],"worktree":[{"path":".gitignore","sha256":"b35b5d0cdaeb8aa4eb08f91a70f3fbcea79f59bd92d9321576b024791c6cb610"},{"path":"fixture.txt","sha256":"e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"},{"path":"gate.json","sha256":"7efad93f784c68870ba1a37a00cb986d65e7cbbaa9e37cbbdb7be682173b2048"},{"path":"guard.txt","sha256":"0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e"}]},"after":{"parentFile":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/fixture.txt","exists":true,"kind":"file","size":8,"sha256":"e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"},"report":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/fixture.txt/child.json","exists":false},"defaultReport":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/docs/engineering/evidence/gate-latest.json","exists":false},"runLog":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/repo/docs/engineering/evidence/runs.jsonl","exists":false},"sentinel":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/check.sentinel","exists":false},"trace":{"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/.scratch/gate01b/test.UhxrSj/trace.txt","exists":false},"archive":[],"worktree":[{"path":".gitignore","sha256":"b35b5d0cdaeb8aa4eb08f91a70f3fbcea79f59bd92d9321576b024791c6cb610"},{"path":"fixture.txt","sha256":"e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"},{"path":"gate.json","sha256":"7efad93f784c68870ba1a37a00cb986d65e7cbbaa9e37cbbdb7be682173b2048"},{"path":"guard.txt","sha256":"0d9b439a195469ea4973ecf8046edc643bb7d2c6d6a709f454dfe41c4a0a099e"}]}}
+✔ FORMAL CONTROL: signed run archives report/approval/credential, chains the index and verifies read-only (4757.966917ms)
+✔ FORMAL C1 SHORT-CASES: missing, duplicate and extra case declarations exit 2 with no side effects (2784.375333ms)
+✔ FORMAL C1 HEAD-MISMATCH and CONFIG-MISMATCH name the field and write nothing (2752.300667ms)
+✔ FORMAL C1 approved object mismatch exits 2; verify after object change exits 1 (5150.83075ms)
+✔ FORMAL C1 mid-run drift: an approved object changed by a step stops signing with exit 2 (1613.47ms)
+✔ FORMAL C1 in-repo approval path and symlink escape exit 2 (2623.264209ms)
+✔ FORMAL C2 WRONG-EXIT: second step actual 0 but expected 1 fails, keeps the actual exit and skips the third (1567.417917ms)
+✔ FORMAL C2 expected non-zero passes and later steps still run (1465.499333ms)
+✔ FORMAL C2 reconcile function rejects a short or extra observation set and names the row (0.341291ms)
+✔ FORMAL C2 ENV-FAIL: missing environment exits 2 with no check or step (751.978292ms)
+✔ FORMAL C2 ENV-FAIL pre-check and mid-run drift fail with exit 1 and no credential (2944.012ms)
+✔ FORMAL C3 STALE-RUN: reusing a signed runId exits 2 before any execution and keeps the old artifacts (1512.488667ms)
+✔ FORMAL C3 CREDENTIAL-EXISTS: a pre-existing run target is never overwritten (1151.32525ms)
+✔ FORMAL C3 TAMPERED-REPORT: a changed archived report fails verify and names reportSha256 (1330.63375ms)
+✔ FORMAL C3 TAMPERED-CREDENTIAL and TAMPERED-APPROVAL fail verify with named digests (2719.133292ms)
+✔ FORMAL C3 BROKEN-INDEX: a broken link, a stale entryHash and a missing membership all fail verify (3695.840417ms)
+✔ FORMAL usage errors exit 2 with the usage error code and no side effects (3712.369709ms)
+✔ FORMAL C1 --report may not point at the approval, index or credential (1904.125834ms)
+✔ FORMAL FIX C1-REPORT-IS-DIR (1573.792125ms)
+✔ FORMAL FIX C1-REPORT-PARENT-FILE (1828.068333ms)
+✔ FORMAL C2 timeout: a killed step is failed with a null exit and no credential (768.788083ms)
+✔ FORMAL C3 verify names a changed config, a moved HEAD and a missing original (3266.5945ms)
+✔ FORMAL C3 index append failure removes the unpublished credential and exits 2 (797.692875ms)
+✔ FORMAL C1 PORCELAIN-DRIFT: two different contents share a porcelain hash; the object digest is the guard (0.20925ms)
+✔ FORMAL C5 no formal block: JSON report and dry-run carry no formal field (1135.313291ms)
+✖ tests/gate.test.ts (276378.348792ms)
+✔ exact declarations match only the identical normalized path (0.958541ms)
+✔ <dir>/** covers the directory itself and every path below it (0.103333ms)
+✔ <dir>/* matches direct children only (0.2455ms)
+✔ suffix * stays inside one path segment (0.215958ms)
+✔ normalization is applied to both sides before matching (0.205ms)
+✔ R5A regression: tool*.ts is an unsupported middle wildcard, named in the error (0.916167ms)
+✔ R3 regression: sql/*_validation_trials.sql is unsupported, not a suffix match (0.106458ms)
+✔ other unsupported forms are rejected, not matched: middle **, ?, bare **, nested star (0.106875ms)
+✔ matchesAny delegates to the single matcher and rejects the first unsupported declaration (0.097041ms)
+✔ findUnsupportedPathDeclarations lists every offending declaration verbatim (0.106584ms)
+✔ unsupportedPathDeclarationsMessage names every offending declaration verbatim (0.218459ms)
+✔ PF-EFF-06 C1 regression: no file outside src/core/glob.ts implements path-declaration matching (20.462083ms)
+✔ PF-EFF-06 C1 wiring: run, dispatch and check-return all consume the single matcher (0.429ms)
+✔ PF-EFF-06 C3 wiring: committed-blob sealing lives in src/core/receipt.ts only (1.834209ms)
+✔ PF-EFF-06 C1: flow dispatch exits 2 naming tool*.ts and writes nothing (721.661583ms)
+✔ G1a install: writes the built-in hook as 0755; status --json reports installed and schemaVersion=1 (2224.406541ms)
+✔ G1b install is idempotent: re-installing makes no backup and does not fail (2854.724958ms)
+✔ G1c install: a different hook without --force -> exit 1; --force backs up then overwrites (1767.219958ms)
+✖ G1d status: missing / outdated; a non-git directory makes install exit 2 and status report not-git (2708.139958ms)
+✔ G2a0 token format: <HEAD> <now+TTL>, TTL defaults to 300s (0.332416ms)
+✔ G2a hook is POSIX sh: no Node dependency, no bash-only syntax (0.634416ms)
+✔ G2b hook passes: matching HEAD within the expiry exits 0 (956.619292ms)
+✔ G2c hook rejects: missing/expired/HEAD mismatch/malformed -> exit 1 and explains the default guard and --no-verify (1681.670917ms)
+✔ G2d a direct git push in a temp repository is blocked (the guard goes red); flow push passes and updates the ref (2205.351833ms)
+✔ G2e linked worktree: hook goes where git reads hooks, token lives in the worktree git-dir, direct push is blocked, flow push passes (2837.550167ms)
+✔ J1 facts: branch/HEAD/ahead/behind/dirty/last commit (4056.767291ms)
+✔ J2 unverified items: list only delivery records with substance; skip explicit none (1766.382584ms)
+✔ J3 non-git directory: exit 2, mentions git, no stack trace (1170.52225ms)
+✔ J4 --out/--json: file content equals stdout; an existing file needs --force (5025.120208ms)
+✔ J4 negative: missing --out parent, target is a directory, unknown flags, extra positional args → exit 2 (4315.547875ms)
+✔ config: read project and kit version from .flow.json; a broken config only records "not configured" and does not fail (1822.281125ms)
+✔ no origin / no upstream: origin fact is written as-is; ahead/behind is written as unavailable (3155.308125ms)
+✔ latest gate: read ok/step count/failed steps when present; both the default path and --gate-report work (3777.152458ms)
+✔ P0H-4 gate then handoff: applicability=current; the report itself does not cause stale (N1) (2066.991208ms)
+✔ P0H-5 worktree change then handoff: applicability=stale (N2) (1876.776792ms)
+✔ P0H-6 new commit then handoff: stale; shows report and current short SHA (N3) (2381.149209ms)
+✔ P0H-7 legacy report without binding fields: applicability=unknown, no crash (N4) (1406.226125ms)
+✔ P0H-8 custom --report/--gate-report: same path still current (the report itself is not dirty) (1214.985917ms)
+✔ help text includes handoff usage (485.310542ms)
+✔ P0H-9 append delivery self-decisions and review items: list sections item by item, write missing/empty sections honestly, --json unchanged (1518.380125ms)
+✔ P0H-10 no delivery records: write "no delivery records", never invent (781.814084ms)
+✔ H1 FLOW_HOME unset: uses homedir()/.project-flow, path only, no directory created (0.566041ms)
+✔ H1 explicit FLOW_HOME wins; an absolute path is normalized in place (0.115875ms)
+✔ H1 leading ~ expands: ~ and ~/subdir both use the injected homedir (0.112083ms)
+✔ H1 FLOW_HOME empty/blank: throws FlowHomeError, names the variable, creates nothing (0.393834ms)
+✔ H1 FLOW_HOME relative: throws FlowHomeError, names the variable and hints (0.103875ms)
+✔ H1 does not support ~user and does not fall back to the default directory (2.633833ms)
+✔ H1 homedir empty and FLOW_HOME unset: throws FlowHomeError naming the variable (0.302042ms)
+✔ H2 operator path is fixed: $FLOW_HOME/experience/ledger.md (0.101375ms)
+✔ scan: excludes README, sorts by filename and falls back to the filename when H1 is missing (13.963125ms)
+✔ render: only file and title columns, pipes in titles are escaped (0.184792ms)
+✔ syncIndex: --check detects a mismatch, --write makes it match (3.141333ms)
+✔ M1 normalizeOrigin strips credentials, .git, lowercases host, unifies leading slash (1.61075ms)
+✔ M1 deriveProjectKey: origin rule, local fallback, worktree path never in key (0.472958ms)
+✔ M1 same repo two worktrees share one partition; two projects are isolated (710.982083ms)
+✔ M1 concurrent CAS on one expected version: exactly one winner (two processes) (293.58175ms)
+✔ M2 terminal state and pending delivery share one txId in a single CAS commit (17.485792ms)
+✔ M2 re-committing an already-committed tx is idempotent (24.102542ms)
+✔ M2 CAS mismatch writes nothing (events/outbox byte-identical) (15.258875ms)
+✔ M2 crash after the prepare marker rolls back: no terminal, no outbox (12.317125ms)
+✔ M2 crash mid-append rolls the torn batch back fully (16.2945ms)
+✔ M2 crash right after the commit mark: recovery rebuilds the outbox by txId (I8 pair restored) (17.466167ms)
+✔ M2 orphan outbox (no committed terminal) is removed by recovery — never delivers a phantom (27.969667ms)
+✔ M2 truncation: torn trailing line is dropped, rebuild equals pre-crash projection (51.86875ms)
+✔ M2 rebuild from shuffled stored events is identical (non-causal order independence) (258.980625ms)
+✔ M2 second terminal notification for one run is rejected (I4 mutual exclusion) (10.499291ms)
+✔ M2 invalid event input throws a structured JournalError without partial writes (6.915625ms)
+✔ M3 ack loss, reconnect redelivery, duplicate ack: one terminal, version frozen, times and ids saved (41.676459ms)
+✔ M3 duplicate event append is a recorded no-op (idempotency key) (9.641ms)
+✔ M3 ack/delivery for an unknown notification is refused without writes (15.788833ms)
+✔ M3 supervisor restart in an independent process: outbox scan redelivers the same eventId (327.264291ms)
+✔ M4 frozen 12 scenarios: notifications and counts match expected.json field by field (1096.958125ms)
+✔ M4 invariants I4/I5/I6/I8 hold through the journal replay (1058.131333ms)
+✔ M4 perturbation — duplicate injection keeps state and outbox unchanged (I6) (275.809167ms)
+✔ M4 perturbation — ack loss then reconnect redelivery adds no notification (S1) (102.673416ms)
+✔ M4 perturbation — tie-adjacent reorder inside one scenario changes nothing (S4 shape) (88.76925ms)
+✔ M4 perturbation — late receipt after terminal keeps attribution and counts (I7) (87.215416ms)
+✔ M4 two independent processes reproduce competition and restart on the real S10 shape (1036.794583ms)
+✔ M4 v1-compatible projection: exit 0 missing_receipt reads as exitCode=0/failure=other (0.140417ms)
+✔ M4 real operator/project ledgers are byte-identical after the suite (zero writes) (1.042792ms)
+✔ M1 replay S0: final state, owned counts and delivery triple match expected.json field-by-field (1.40325ms)
+✔ M1 replay S1: final state, owned counts and delivery triple match expected.json field-by-field (0.258083ms)
+✔ M1 replay S2: final state, owned counts and delivery triple match expected.json field-by-field (0.273459ms)
+✔ M1 replay S3: final state, owned counts and delivery triple match expected.json field-by-field (2.372292ms)
+✔ M1 replay S4: final state, owned counts and delivery triple match expected.json field-by-field (0.187791ms)
+✔ M1 replay S5: final state, owned counts and delivery triple match expected.json field-by-field (0.148208ms)
+✔ M1 replay S6: final state, owned counts and delivery triple match expected.json field-by-field (0.137792ms)
+✔ M1 replay S7: final state, owned counts and delivery triple match expected.json field-by-field (0.104458ms)
+✔ M1 replay S8: final state, owned counts and delivery triple match expected.json field-by-field (0.17875ms)
+✔ M1 replay S9: final state, owned counts and delivery triple match expected.json field-by-field (0.216833ms)
+✔ M1 replay S10: final state, owned counts and delivery triple match expected.json field-by-field (0.10075ms)
+✔ M1 replay S11: final state, owned counts and delivery triple match expected.json field-by-field (0.095916ms)
+✔ M1 admission, delivery and verification are separately visible; acceptance alone delivers nothing (0.481625ms)
+✔ M1 exit 0 with a missing receipt cannot deliver (S11: missing_receipt, no auto redispatch even with fallbacks) (0.288625ms)
+✔ M1 projectKey is stable across worktrees, ignores the worktree path, and falls back without origin (0.503166ms)
+✔ M1 v1-compatible projection keeps exit 0 + missing receipt as failure=other and never success (0.106834ms)
+✔ M2 L-001 same input through both entries yields identical verdicts (1.818291ms)
+✔ M2 same-timestamp exit beats the deadline and the verdict ignores array order (S4 + tieSwap) (0.429458ms)
+✔ M2 extension quota is run-level: one per ticket, not reset by handoff, resume or a new runId (0.483458ms)
+✔ M2 a crashed supervisor deciding a reached deadline does so exactly once after restart (0.198417ms)
+✔ M2 early completion checks deadlines zero times; a hard deadline after terminal records one discard decision (0.109416ms)
+✔ M2 budget cap: every scenario timeline stays within sum of authorized soft limits + one extension (I10) (0.101916ms)
+✔ M3 takeover requires revoke → confirmed reap → freeze before any replacement (I9) (0.240292ms)
+✔ M3 quarantine of a late old result never moves delivery, attribution or launch counters (I7) (0.138667ms)
+✔ M3 unproven isolation stops at needs_assignment(takeover_unsafe) and forbids the fallback (S7) (0.159875ms)
+✔ M4 replay perturbations: duplicate events are no-ops (I6) and independent swaps keep results (1.672458ms)
+✔ M4 S10: lost ACK redelivers the same eventId without rerun; duplicate ACK is a no-op (I4/I5) (0.4055ms)
+✔ M4 S10 ack-loss variant: dropping the ack leaves outbox pending; redelivery + ack converge (0.508416ms)
+✔ M4/M2 invariants I1–I8 hold across all 12 scenarios (1.522375ms)
+✔ M1 supervisor accept() records admission only: no launch, no notification, delivered stays null (325.884916ms)
+✔ M2 real short child finishing early verifies delivery and emits exactly one terminal notification (431.61875ms)
+✔ M1 real child exits 0 with no receipt: missing_receipt, stops at needs_assignment, fallback stays unstarted (344.796542ms)
+✔ M3 no progress at soft deadline: revoke, reap the REAL process group, freeze the real git tree, hand off to a new worktree (541.425583ms)
+✔ M2 progress at the soft deadline grants exactly ONE extension; the hard deadline then revokes; handoff does not reset the quota (475.863959ms)
+✔ M3 quarantining a late artifact from the revoked attempt leaves delivered/attribution/counters untouched (631.662375ms)
+✔ M3 unprovable isolation (reap cannot be confirmed) parks at needs_assignment(takeover_unsafe) without a fallback (163.227666ms)
+✔ M2 a restart across the soft deadline recovers from the store and decides the reached deadline once (305.404125ms)
+✔ M4 two supervisors racing on one run: the CAS loser never launches (exactly one real process) (315.249334ms)
+✔ M4 persistence failure stops the pipeline: no launch after a failed attempt_started write; no notification after a failed terminal write (461.7855ms)
+✔ M4 quota signal auto-switches to the next frozen candidate and keeps the extension quota; auth signal stops without a fallback (835.645833ms)
+✔ M4 hard budget exhaustion parks at needs_assignment instead of starting another attempt (387.905333ms)
+✔ M4 cancel terminates the real process group and reaches cancelled with one terminal notification; a second cancel is inert (290.560875ms)
+✔ M4 notification sink double: redelivery reuses the eventId and never mints a second terminal notification (301.320833ms)
+✔ M3 inspectWorktree hashes real staged/unstaged diffs and untracked files (11 keys + ts) (457.233792ms)
+✔ success contract · check-return object gets top-level schemaVersion, fields unchanged (685.35ms)
+✔ success contract · score object gets top-level schemaVersion, report fields kept (328.939459ms)
+✔ success contract · lesson list wraps as {schemaVersion,entries} (663.607334ms)
+✔ success contract · lesson suggest adds schemaVersion to {entries,limit} (401.280208ms)
+✔ success contract · evidence add wraps as {schemaVersion,entry}, list as {schemaVersion,entries} (767.525917ms)
+✔ error contract · usage: check-return missing --task (416.161958ms)
+✔ error contract · usage: unknown option never falls back to human text (417.970416ms)
+✔ error contract · input: check-return task package not found (with path and hint) (420.362542ms)
+✔ error contract · config: doctor reads a corrupt .flow.json (552.458875ms)
+✔ error contract · evidence: invalid score evidence (exit 1, not a report) (419.675125ms)
+✔ error contract · conflict: evidence add with an existing name (exit 1) (718.517ms)
+✔ error contract · internal: unreadable current directory still yields error JSON (464.911375ms)
+✔ report contract · check-return findings: report object gets schemaVersion, not an error envelope (432.757667ms)
+✔ report contract · gate failed: report object gets schemaVersion, not an error envelope (164492.139917ms)
+✔ help contract · documents schemaVersion=1 and error JSON (224.569084ms)
+✔ human mode unchanged · missing --task still writes stderr only, stdout empty (227.310416ms)
+✔ success contract · review object: schemaVersion=1, ok, asOf, tasks[], gate{state,head,ranAt,ok} (207.796334ms)
+✔ error contract · usage: review task ID contains path traversal (182.167ms)
+✔ defaultKitPath: FLOW_KIT unset returns undefined, never a personal fallback path (0.451959ms)
+✔ defaultKitPath: reads only FLOW_KIT; an empty value counts as unset (0.089958ms)
+✔ defaultKitPath: the source no longer hardcodes a personal kit path (0.078917ms)
+✔ L-C1 normal receipt: parses six fields plus last_verified/verified_against (3.543791ms)
+✔ L-C2 missing findings section: LessonContentError names the missing section (1.832417ms)
+✔ L-C3 Chinese no-op placeholders (bare/suffixed forms, with list markers and periods): kind=none (0.375125ms)
+✔ L-C12 only a single no-additions line means none; normal six-field content is unaffected (0.101292ms)
+✔ L-C4 missing fields and empty values: names every missing field in order (1.582833ms)
+✔ L-C5 missing last_verified: LessonContentError, never the current date (1.008042ms)
+✔ L-C6 content hash = first 12 sha256 chars of trigger+conclusion+evidence, trimmed (0.593625ms)
+✔ L-C7 ledger parsing accepts only ## L-<number>: ignores ### and bad IDs, sorts numerically (1.845ms)
+✔ L-C8 render/append entry: all fields, deterministic, never rewrites old content (0.279333ms)
+✔ L-C9 ledger JSON: schemaVersion=1, entries fixed to id/status/conclusion/source/date/hash (0.945166ms)
+✔ L-C10 heading match is substring-based: a suffixed findings heading also parses (0.12625ms)
+✔ L-C11 promotion proposal: title, six fields, E1/GLOBAL/PROPOSED and boundary, deterministic (2.125125ms)
+✔ L-C13 operator ledger: OP- prefix parsing, header, human rows and JSON source domain (0.225167ms)
+✔ L-C14 operator proposal: marks operator ledger/cross-project evidence, six fields and determinism intact (0.097875ms)
+✔ L-C15 ledger defect rules: operator title accepted, duplicate only for same prefix and ID (0.078208ms)
+✔ S-C1 query words: role as-is; path split on / \ . and deduped; tag raw plus whitespace/comma parts; all lowercased (2.463959ms)
+✔ S-C2 text uses trigger/scope/conclusion only; repeats score once; case-insensitive (0.681458ms)
+✔ S-C3 hit reasons: groups path -> role -> tag, query order inside a group, score deduped (0.15525ms)
+✔ S-C4 ordering: score desc, ties by numeric ID asc, limit truncates (1.3475ms)
+✔ S-C5 JSON and human-readable line shapes are fixed (0.145375ms)
+✔ S-C6 ledger usability: normal/title-only/blank usable; junk text/duplicate ID/NUL corrupt (0.351583ms)
+✔ S-C7 kit entry table: only LESSON-GEN rows; headers/bad rows/duplicate IDs ignored; trimmed (0.230667ms)
+✔ S-C8 kit search: topic/timing/scope/ID all match; hits name the source; ties by row order (0.228958ms)
+✔ S-C9 merge: score desc, project first on ties, dedupe by source:id, limit applied last (0.294042ms)
+✔ S-C10 JSON contract: default fields unchanged; include-kit only adds fields (0.178125ms)
+✔ S-C11 operator prefix: parseLedger distinguishes L-/OP-, nextLessonId increments per prefix (0.131292ms)
+✔ S-C12 search with source: entries carry their domain and hits start with operator/project (0.093583ms)
+✔ S-C13 three-source merge: operator -> project -> kit tie order, limit applied last (0.088375ms)
+✔ S-C14 JSON contract: operator state stands alone and never implies include-kit (0.074083ms)
+✔ R1 path hit: src/core/score.ts hits L-002, hit names src/core, score=4 (718.523417ms)
+✔ R2 role+tag hits: reasons merge (302.112708ms)
+✔ R3 no hits: human output is "No matches."; --json returns empty entries and limit (923.909625ms)
+✔ R4 limit: default 3 and 1/3 take effect; bad limit/no criteria/unknown flag exit 2 (6364.990792ms)
+✔ R5 missing ledger: exit 0 with a hint; human output has no hits; missing JSON has empty entries (725.80025ms)
+✔ R5 corrupted ledger: garbage text/bad encoding/duplicate ID/path is a directory all exit 2, no stack trace (1441.563584ms)
+✔ R6 read-only: ledger sha256 unchanged and no lock/temp files after success/no-hit/corrupted ledger (1511.075917ms)
+✔ S-OP1 default merge of operator + project: source=operator|project, operator wins ties (364.837167ms)
+✔ S-OP2 --limit applies after merge: operator fills the first N, project entries are not double counted (739.822584ms)
+✔ S-OP3 corrupted/unreadable operator library exits 2 like the project ledger; missing is not an error; invalid FLOW_HOME exits 2 (2755.461084ms)
+✔ Help text: includes lesson suggest usage (372.78975ms)
+✔ E1 --include-kit: merges the libraries, distinguishes source, limit applies after merge (1307.336709ms)
+✔ E1 --include-kit human output: hit reasons name the source; default merges operator + project (770.65225ms)
+✔ E1 kit unconfigured/missing directory/README: warning visible, project results still returned with exit 0 (2568.574209ms)
+✔ E1 kit hits with a missing project ledger: general-lesson results are still returned, not a silent no-hit (415.431333ms)
+✔ G1 normal capture: exit 0, writes default ledger entry L-001 with six fields (293.567209ms)
+✔ G2 missing findings section: exit 1 naming the missing section, no ledger created (296.312792ms)
+✔ G3 content is a Chinese no-op (bare/suffixed forms): exit 0, no ledger and no directory (935.810583ms)
+✔ G3b English none/no new/no additions are not no-op placeholders: exit 1, no ledger (1093.620125ms)
+✔ G4 missing fields/empty values: exit 1 listing each missing field (614.411333ms)
+✔ G5 duplicate capture: second run exits 1 with "already recorded", ledger byte-identical (1057.836041ms)
+✔ consecutive captures: L-001/L-002 increment, header appears once, both hashes present (657.711209ms)
+✔ G6 ID increment: with L-003 present the new entry is L-004 and old entries survive (510.542416ms)
+✔ G7 list / --json: ascending by ID with correct fields and format (1461.616875ms)
+✔ F14 list --json without a ledger: empty entries (one line), exit 0, no human text (777.545375ms)
+✔ G8 promote: proposal has six fields plus E1/GLOBAL/PROPOSED and never writes the ledger (771.24025ms)
+✔ G9 promote unknown --id: exit 1, empty stdout (391.714375ms)
+✔ G10 --out exists without --force: exit 2 and original intact; --force overwrites (1216.593125ms)
+✔ G11 bad arguments/corrupt ledger: exit 2, no stack trace (4997.431541ms)
+✔ read errors: missing receipt/not a file -> exit 2; no front matter -> exit 2 (1282.561625ms)
+✔ missing last_verified: exit 1, nothing written (307.784084ms)
+✔ leading * and indentation: fields still parse and the date comes from receipt last_verified (351.18375ms)
+✔ missing ledger: list exits 0 with a message; promote exits 1 (602.833458ms)
+✔ P1 atomic write: no .tmp-* leftovers after add, lock removed (307.758208ms)
+✔ P2 lesson lock: an existing <ledger>.lock makes add exit 2 with the ledger unchanged; add works after removal (2926.853ms)
+✔ P2 lesson lock: an invalid or duplicate capture also releases the lock (921.490417ms)
+✔ OP1 capture defaults to the operator library: $FLOW_HOME/experience/ledger.md, OP-001 first, directory created on first use (654.611417ms)
+✔ OP2 duplicate operator capture: content hash conflict exits 1 with the ledger byte-identical (616.22925ms)
+✔ OP3 invalid --to exits 2; --ledger without --to means project; --to=operator plus --ledger conflicts (809.424916ms)
+✔ OP4 operator capture redaction scan: each hit listed, exit 1, no directory or file created (289.835333ms)
+✔ OP5 explicit --allow-unsafe override: prints "not redacted, needs review" and records (326.7515ms)
+✔ OP6 project capture is not scanned: the same unredacted receipt succeeds with --to=project (271.528459ms)
+✔ OP7 list --source: defaults to all with [operator]/[project] per row; single sources selectable (1930.268083ms)
+✔ OP8 promote --id=OP-001 reads the operator library and marks cross-project evidence; missing exits 1 (887.9715ms)
+✔ OP9 empty/relative FLOW_HOME: add/list/suggest exit 2 naming the variable, no directory created (1344.125667ms)
+✔ OP10 project paths are decoupled from FLOW_HOME: with an invalid FLOW_HOME, --to=project and list --source=project still work (500.259ms)
+✔ OP11 operator ledger write failure: exit 2 with no partial entry, temporary file or lock (223.403916ms)
+✔ PF-EXP-01 C3/C5: real six-field capture is manual; suggest/brief/dispatch/check-return/promote never auto-write the three libraries (2195.296708ms)
+✔ help text lists the three lesson subcommands (258.730125ms)
+✔ P0 lock: file exists while held, removed on release, result returned (7.535375ms)
+✔ P0 lock: held by a live process, fails after waiting, never removes another lock (32.263792ms)
+✔ P0 lock: stale lock is kept by default; --break-lock removes and re-acquires it (2.883417ms)
+✔ P0 lock: legacy PID-only lock is stale by mtime; break-lock recovers (2.93475ms)
+✔ M1 flow run --managed persists-first and returns immediately; status is a deterministic read of the journal (3067.716208ms)
+✔ M1 foreground behavior untouched: --dry-run never writes the job journal; --managed+--dry-run exits 2 (1661.371959ms)
+✔ M1 job list rebuilds runs from persisted events (fresh process, no memory) (1274.098459ms)
+✔ PF-CONTRACT-01-FIX C1: a committed sealed package whose plan_version diverges is rejected by dispatch and run --managed with no ledger side effect (2380.309542ms)
+✔ PF-CONTRACT-01-FIX C2: a valid sealed package is accepted (with launch); an unsealed legacy package keeps acceptance (1719.739375ms)
+✔ PF-CONTRACT-01-FIX C3: verification consumes the committed bytes before any state directory and fails as ManagedJobInputError/exit 2 (1394.923ms)
+✔ M2 real executor success ticket: succeeded, one terminal notification, repeats decide nothing (2269.585333ms)
+✔ M2 exit 0 without a receipt never delivers: missing_receipt parks with an intervention record (1511.894167ms)
+✔ M2 needs-intervention via invalid receipt parks delivery_failed:invalid_receipt (1270.216958ms)
+✔ M2 requireCommit: committed attempt delivers; silent attempt misses with missing_commit (2488.838125ms)
+✔ M2 golden replay — all 12 frozen scenarios match expected.json field by field through the merged stack (2739.669458ms)
+✔ M2 takeover: revoked attempt 1 loses write power; late artifacts quarantine without touching attribution (2679.07225ms)
+✔ M3 with no named receiver the closure is BLOCKED: nothing delivered, nothing faked, record stays pending (1284.186708ms)
+✔ M3 protocol receiver: receive → same-eventId ACK; disconnect keeps in_flight; reconnect redelivers once (3307.4645ms)
+✔ M3 the wiring schedules nothing: no timer/poll in transport or command layer (0.378709ms)
+✔ M4 exit at the soft-deadline instant: verification wins with superseded_by_exit, one terminal (971.802084ms)
+✔ M4 restart recovery: CLI died mid-flight; a fresh pass never relaunches and drains the killed child (1620.847291ms)
+✔ M4 stop closes intake (rollback point); --drain finishes or freezes in-flight; resume reopens (3452.773375ms)
+✔ M6 P2-1 real check-return: content errors park verification_failed; compliant receipts succeed (2007.556292ms)
+✔ M6 P2-2 one externally readable version: observations never advance the CAS run version (1704.392292ms)
+✔ M6 P3-1 tieSwap is a REAL swap: exchanging the same-instant input order projects identically (0.547125ms)
+✔ M6 P3-2 fsync sweep covers WAL/outbox/projection on every mutating call; crash markers repair (78.440917ms)
+✔ M6 P3-3 rowEventId has wiring semantics: it must name the notification_enqueued row of the same tx (68.142583ms)
+✔ CLI negatives: unknown run, missing --run, unknown subcommand, bad package → exit 2 without stack (1329.109583ms)
+✔ default ledger root resolves under FLOW_HOME (never inside the repository) (233.149875ms)
+✔ MCP initialize/tools/list: protocol and read-only tool set (134.349709ms)
+✔ MCP tools/call flow_version: returns schemaVersion JSON (535.485125ms)
+✔ MCP tools/call read-only: audit status and log are queryable (1220.109458ms)
+✔ MCP write tools: confirm=false previews only, executes nothing (151.417708ms)
+✔ MCP write tools: audit mark confirm=true really writes (temp project) (933.439875ms)
+✔ MCP write tools: evidence add confirm=true really registers (temp project) (590.067167ms)
+✔ MCP flow_lesson_suggest: include_kit passes --include-kit, default merges operator + project (920.474958ms)
+✔ MCP flow_check_return: stderr warning becomes the second content block, first block stays parseable JSON (1159.469292ms)
+✔ MCP flow_brief: no experience record passes the warning through as a second content block, first block stays the task book (1098.404583ms)
+✔ MCP flow_brief: with experience.note there is still one block (default/legacy calls unchanged) (653.465ms)
+✔ MCP flow_check_return: without warnings only the first content block (experience.note + base) (828.31375ms)
+✔ MCP flow_project_status: envelope shape (schema=project-status.v1, first block parseable JSON) (923.320208ms)
+✔ MCP flow_project_status: same snapshot deep-equals flow project-status --json, paging cursor included (2266.23275ms)
+✔ MCP flow_project_status: bad arguments are JSON-RPC errors naming the parameter (720.511083ms)
+✔ MCP flow_project_status: CLI-level input errors surface as isError with a JSON envelope and no stack (1724.729667ms)
+✔ MCP flow_project_status: the scan writes nothing (digests, git index and status identical) (821.542208ms)
+✔ MCP flow_project_status: out-of-root symlinks stay unseen and no root never defaults to cwd (786.081542ms)
+✔ MCP flow_document_body: registered read-only with a tight schema (doc_id required, additionalProperties false) (101.483292ms)
+✔ MCP flow_document_body: same index, deep-equal body envelope across both entries (L-001) (1829.993875ms)
+✔ MCP flow_document_body: bad arguments are JSON-RPC -32602 before any process starts (692.077666ms)
+✔ MCP flow_document_body: the adapter is lazy — nothing touches it until the tool is called (1017.016ms)
+✔ MCP flow_document_body: a broken adapter localizes the failure; the server keeps serving other tools (633.86025ms)
+✔ MCP flow_document_body: refusal codes are structured and local (not_indexed, evidence metadata-only) (1564.607208ms)
+✖ adaptive CLI reorders real local attempts after review, and dry-runs stay read-only (1568.468083ms)
+✔ adaptive CLI keeps purpose, role, project, executor, name and effort histories separate (1394.2955ms)
+✔ adaptive CLI counts five newest distinct prior tasks within 30 days and ignores auth or quota (691.925791ms)
+✔ adaptive role boundary refuses review overrides and static profiles keep result shape (728.108916ms)
+✖ model feedback refuses unknown, invalid, ambiguous and unsuccessful attempts and preserves the winning review (2485.97325ms)
+✖ concurrent contradictory model feedback publishes exactly one complete record (763.339292ms)
+✖ adaptive execution preserves quota fallback and auth stop; a broken ledger fails before spawn (1279.795875ms)
+✖ weighted CLI keeps preview pure, deduplicates aliases and dispatches the drawn identity (1311.105458ms)
+✔ weighted history shares exact identities across aliases and adapters and preserves old feedback (625.27975ms)
+✔ stable weighted draws converge to the published shares and move after feedback (74.57575ms)
+✔ weighted dispatch keeps quota-only fallback and keeps review on fixed profiles (2800.867583ms)
+✔ parseModelsConfig accepts a valid config and fills in the default retry policy (1.198791ms)
+✔ parseModelsConfig rejects an undeclared executor and names the field (0.266ms)
+✔ parseModelsConfig rejects a profile that references an undeclared model (0.113708ms)
+✔ parseModelsConfig rejects an invalid tier (0.099125ms)
+✔ parseModelsConfig preserves readOnly and rejects a non-boolean (0.125625ms)
+✔ parseModelsConfig rejects an invalid promptVia and timeoutMs (0.115042ms)
+✔ parseModelsConfig rejects a schemaVersion other than 1 and invalid JSON (0.093708ms)
+✔ renderCommand delivers the prompt on stdin by default and fills placeholders (0.180125ms)
+✔ renderCommand supports promptVia=arg and an explicit {prompt} (0.76325ms)
+✔ renderCommand names the error when the command uses {effort} but the model has no effort (0.226458ms)
+✔ renderCommand fills {receipt} and names the error when the path is missing (0.159708ms)
+✔ classifyFailure distinguishes quota, auth and other; quota wins (0.128292ms)
+✔ classifyFailure ignores source line numbers and code constants in executor stdout (0.071917ms)
+✔ classifyFailure uses custom patterns instead of the defaults (0.1175ms)
+✔ a roles mapping points a role at a profile; without one the role name is the profile name (0.109834ms)
+✔ parseModelsConfig rejects roles that reference an undeclared profile and empty/bad shapes (0.192666ms)
+✔ resolveRoleProfile names both lists when there is no mapping and no same-name profile (0.089834ms)
+✔ firstMatchingLine returns the matching line and caps it at 200 characters (0.109334ms)
+✔ adaptive per-profile configuration is opt-in and requires a boolean (0.152584ms)
+✔ Agent IDs and weighted strategy validate with a backward-compatible default (0.209459ms)
+✔ receiptVia=stdout validates, renders, and cannot be combined with {receipt} (0.17525ms)
+✔ D1: body served for an indexed docId; revision/locator equal the envelope evidence fields (L-001) (1836.00575ms)
+✔ D2: indexed #sec= locator extracts the section; a tampered locator is refused (1921.754209ms)
+✔ D3: unindexed docId → not_indexed (exit 1); malformed id/paths → input error (exit 2); no stack (1340.994042ms)
+✔ D3b: symlinked document is never indexed nor readable; out-of-root target content never appears (1155.153459ms)
+✔ D4: evidence documents are metadata-only; sensitive-looking indexed names are refused (1418.959458ms)
+✔ D5: old (docId, revision) resolves via bounded git history; unknown revision fails explicitly (1742.075166ms)
+✔ D6: non-ASCII dirty receipt projects unknown freshness and its body is still served with drift facts (1076.725667ms)
+✔ D7: active content and external resources are flagged, never fetched; body stays verbatim (1061.047666ms)
+✔ D8: stale snapshotId keeps retention keys and reports staleness instead of mixing content (1234.913208ms)
+✔ FX1 (audit P-EV-CURRENT): evidence CURRENT body via the out-of-index fallback is refused, not served (489.268458ms)
+✔ FX2 (audit P-EV-OLD): evidence HISTORICAL body via the out-of-index fallback is refused, not served (488.346459ms)
+✔ FX3 (audit P-TOK-OLD): sensitive-named historical body via the out-of-index fallback is refused (572.728667ms)
+✔ FX4 (control): the same fallback still serves an admitted tasks document from git history after the gate (544.022292ms)
+✔ D9: no root (env cleared) and malformed values exit 2 with the error envelope and no stack (433.450042ms)
+✔ P1 perf: 2000 evidence entries truncate to 100 by default, --all shows all, --limit is honored (861.166917ms)
+✔ P1 perf: listing a large index finishes within 2s (rough local check, not a benchmark) (273.41425ms)
+✔ facts: unknown and conflict carry value=null with a visible reason; known keeps the value (1.270708ms)
+✔ extractOutcome: line-leading token wins, inline 结论 works, code fences are ignored (0.851292ms)
+✔ extractDecisionEntries: parses needs/blocking/question per entry (0.291208ms)
+✔ missing ledger projects runs as unknown (not zero); an empty existing ledger is known [] (3.863916ms)
+✔ legacy ledger lines without delivered/ok/modelName parse fine and project unknown facts (3.285375ms)
+✔ bad ledger lines are counted, valid ones still project, runs become partial (0.386625ms)
+✔ same runId/attempt collapses duplicates and keeps one entry; conflicting copies are counted (0.368041ms)
+✔ explicit batch_id projects parallel batches; without batch_id the batch list is unknown (1.338959ms)
+✔ planned-but-unstarted task: planned known, delivered 0 known when receipts are complete (0.860709ms)
+✔ one blob seen in two worktrees counts the run once (0.397542ms)
+✔ two different receipt versions for one task yield a conflict fact, not a silent pick (1.460125ms)
+✔ F1 helper: front matter wins, filename token is the fallback, junk yields null (0.186875ms)
+✔ F1 helper: pickLatestByVersionDate decides by the max date and refuses silent picks (0.097375ms)
+✔ F1 latest: the newest provable date wins over content-hash order (cross-order fixture) (1.077416ms)
+✔ F1 latest: verdict entries follow the same date rule (audit F2 f3 counterexample) (0.352583ms)
+✔ F1 latest: undecidable verdicts become conflict/unknown entries without a binding (0.35ms)
+✔ F1 latest: a missing provable date yields unknown plus a named diagnostic (0.267917ms)
+✔ F1 latest: the filename date token is the fallback and still ties when shared (0.793416ms)
+✔ same input renders byte-identical envelopes; different input changes snapshotId (0.542708ms)
+✔ ids: project/worktree ids are stable, path-sensitive and root-sensitive (0.1045ms)
+✔ cursor round-trips and rejects malformed payloads (0.147375ms)
+✔ computeSnapshotId ignores asOf but binds content (0.262125ms)
+✔ render: unknown facts print "unknown (reason)"; partial prints the value with a scope (0.323958ms)
+✔ golden: the fixture workspace projects byte-identically against the committed golden.json (5.31875ms)
+✔ golden: unknown vs zero semantics on the committed fixture (2.077541ms)
+✔ freshness: verified-equal, ancestor-with-unchanged-scope and self-scope unchanged are all current (0.108333ms)
+✔ freshness: superseded wins over position; changed scope without replacement is expired (0.068ms)
+✔ freshness: missing front matter, missing scope, missing object, shallow and dirty all land in unknown with a reason (0.125ms)
+✔ F4 freshness: a status-capped worktree (statusTruncated) is conservatively unknown (0.069334ms)
+✔ documents[]: five categories project with ids, facts and evidence references (1.697334ms)
+✔ documents[]: two versions of one path coexist; broken front matter is a diagnostic not a dropped doc (0.4765ms)
+✔ render: the documents line counts the same freshness states as the JSON (L-001) (0.194708ms)
+✔ O1: --json envelope carries schema, asOf, snapshotId, projects, evidence, diagnostics, nextCursor (337.18ms)
+✔ O1: human mode prints a readable summary with facts, not raw JSON (253.242458ms)
+✔ O1: invalid queries exit 2 with the error envelope and no stack trace (17828.6345ms)
+✔ O1: a file passed as --root is rejected (directory required) (249.407709ms)
+✔ O2: two same-named projects stay separate with distinct ids (300.600959ms)
+✔ O2: a bad .flow.json is isolated as diagnostics; other projects still report (239.314958ms)
+✔ O2: multi-worktree repo projects one project with two worktrees and deduped runs (719.649959ms)
+✔ O2: a broken JSONL line is counted, valid records still project, exit stays 0 (265.001958ms)
+✔ O2: an out-of-bounds symlink is skipped, never followed; the outside project stays unseen (239.3425ms)
+✔ O2: a symlinked .flow.json is not followed (would let the root escape) (254.312208ms)
+✔ O2: more projects than the cap report scan-project-cap with scan.truncated (never silent) (760.016917ms)
+✔ O2: unreadable directories degrade to diagnostics; readable projects still report (245.334666ms)
+✔ O2: running project-status leaves the workspace byte-identical and git status unchanged (573.30975ms)
+✔ O2: forbidden read targets (.env/.local/credentials) are never opened: zero mentions, zero side effects (263.314541ms)
+✔ O3: parallel batches, two attempts, exit-0-without-receipt and legacy lines project as facts (227.156125ms)
+✔ O5 M2: verified at HEAD is current; HEAD advancing with only a verdict commit stays current, never expired (890.25325ms)
+✔ O5 M2: changed declared scope without a newer binding is expired; a superseded status is expired at any position (566.184208ms)
+✔ O5 M2: missing front matter, unresolvable SHA, missing scope and dirty files all land in unknown with a reason (439.811167ms)
+✔ FIX F1: non-ASCII tracked-dirty and untracked docs reach unknown despite core.quotepath quoting (965.002833ms)
+✔ FIX F2: -z rename takes the target path; " -> " inside a name and status-prefix-like names are not misparsed (617.162709ms)
+✔ O5 M3: same logical path in two worktrees keeps both versions, each bound to its own commit/blob; no silent overwrite (729.124291ms)
+✔ O5 M3: receipt and verdict locators point at the right section and verdict line; latest bindings carry commit/blob (606.241709ms)
+✔ O5 M4: the documents scan stays read-only and allowlist-bound around new doc directories (921.734416ms)
+✔ O5 M1: bad front matter or oversized docs degrade to diagnostics; other projects and docs still project (402.834292ms)
+✔ O4: CLI over the golden fixture matches the committed golden envelope (facts, not timings) (259.488458ms)
+✔ O4: two consecutive runs over identical content share one snapshotId (asOf excluded) (670.595958ms)
+✔ O4: --limit/--cursor paginate projects; a stale-snapshot cursor fails whole with exit 2 (804.082542ms)
+✔ F1: cross-worktree receipts pick the newest provable date, never the hash order (635.575667ms)
+✔ F3: evidence/<TASK>/*.md enters documents[] one level deep; ids are stable and clash-free (396.955916ms)
+✔ F4: the git probe path cap reports an aggregate diagnostic and truncation (501.032ms)
+✔ F4: a git status line-cap hit degrades the worktree to unknown, never silently current (306.654084ms)
+✔ PF-EFF-06 C2: external-partition rows project with no FLOW_HOME env set (default home) (144.862292ms)
+✔ PF-EFF-06 C2: legacy in-repo rows stay readable; byte-identical overlap collapses, conflicts survive as conflicts (169.570083ms)
+✖ P1a non-git directory -> exit 2 (258.119875ms)
+✔ P1b dirty worktree -> exit 1, checked before the combined --review/--now rejection (order) (1053.172333ms)
+✔ P1c gate report missing/bad JSON/not current/failed -> exit 1 and asks to re-run gate (1999.467916ms)
+✔ P1d --review with --now -> 2; neither -> 1; --now without a reason -> 2 (1458.158167ms)
+✔ P1e gate validation runs before the --review/--now conflict check (order) (672.841375ms)
+✔ P2a --review file missing/unreadable -> exit 2 (690.176791ms)
+✔ P2b no as_of line / as_of does not match HEAD -> exit 1; full or prefix match passes (dry-run) (1902.627708ms)
+✔ P3a --dry-run only validates: no token, no push, no run log (1011.136ms)
+✔ P3b real push: remote ref updates, token is cleaned up, arguments pass through, run log ok=true (1092.477583ms)
+✔ P3c git push fails: exit code passes through, token is still cleaned up, run log ok=false (548.801292ms)
+✔ P3d argument passthrough: flags after -- reach git push unchanged (--tags pushes tags) (1010.660125ms)
+✔ P3e --json real push: stdout is one schemaVersion=1 object, stderr is empty (1107.778583ms)
+✔ P3f --json push failure: still a report object (ok=false), exit code is git's exit code (687.216792ms)
+✔ P4 flow log --command=push reads this push and its reason (1383.352625ms)
+✔ formal ## 检查结果 parses valid executed and pending_review rows strictly (1.808167ms)
+✔ formal ## 检查结果 rejects missing section, suffixed heading, and duplicate section (0.281792ms)
+✔ formal sections reject missing block, multiple blocks, unclosed fence, and bad JSON (0.20875ms)
+✔ formal ## 检查结果 rejects unknown root/row fields and invalid state/outcome pairs (0.279667ms)
+✔ legacy extractDeliveryFacts keeps original substring leniency when check_contract is absent (0.44125ms)
+✔ RV-01 two tasks aggregate: batch info, per-task facts, current gate, blank next step (547.288791ms)
+✔ RV-02 missing or empty sections and no title: shown as-is, never invented (308.235125ms)
+✔ RV-03 fixed --json contract; with --out JSON goes to stdout and Markdown to the file (1680.2905ms)
+✔ RV-04 input errors: missing task package/receipt, bad JSON, bad front matter, invalid ID all exit 2 and name the cause (2246.783958ms)
+✔ RV-05 gate facts current / stale / unknown / missing report (2192.774333ms)
+✔ RV-06 determinism: the same input renders byte-identically twice, with no wall-clock time (773.930167ms)
+✔ RV-07 --dir defaults to the current directory; a missing or directory --out parent exits 2 (1458.856292ms)
+✔ F1: an explicit attempt missing from the ledger is rejected with unknown_attempt, exit 2, zero writes (CE-3) (971.675916ms)
+✔ F1: an explicit attempt that exists in the ledger is accepted; an omitted attempt keeps the anchor (534.525333ms)
+✔ F2: a feedback fact with an explicit missing attempt is orphaned, not re-bound to the latest attempt (2.764584ms)
+✔ F2: a legacy feedback record without an attempt still falls back to the latest attempt (0.38325ms)
+✔ F2: a store row written before the fix (explicit dead attempt) is surfaced and skipped by explain (503.677208ms)
+✔ F3: cross-alias same-triple verdicts resolve latest-wins once, never per alias row summed (8.088167ms)
+✔ F3: a cross-alias tie is one named conflict covering both aliases; neither applies (0.506084ms)
+✔ F3: same-alias conflicts keep the existing single-alias key format; different triples stay separate (0.339208ms)
+✔ F3: the audited CE-8 scenario end-to-end through the real CLI (dup aliases, latest wins -4) (771.858334ms)
+✔ F4: revoking the latest verdict does NOT resurrect the older one (F-JOIN-AUD-03, status quo locked) (0.292834ms)
+✔ F4: a verdict group carrying supersedes stays with the frozen replay; remaining verdicts sum (F-JOIN-AUD-04, status quo locked) (0.184125ms)
+✔ F4: a non-lead confirmed record is named at the mapping layer and never scored (F-JOIN-AUD-05) (0.148834ms)
+✔ F5: explain stays read-only and reproducible after the fix; the frozen policy version is unchanged (798.433ms)
+✔ PF-ROUTING-02C-IMPL: 29 queries / 39 candidate rows / all fields match frozen policy v1 (13.347458ms)
+✔ independent anchors: +7, +2 and score gap 4 -> 64.17% (exact 43/120 + 77/120) (0.42125ms)
+✔ negative inputs raise named errors instead of silently mis-scoring (0.458792ms)
+✔ byte-stable for identical input and the two entry points agree (L-001) (16.80975ms)
+✔ M1: native job/attempt facts map onto the frozen attempt vocabulary (7.998791ms)
+✔ M1: attribution binds independent verdicts with versions, root cause and evidence (2.933666ms)
+✔ M1: append-only supersedes corrections replay deterministically (0.869208ms)
+✔ M2: legacy rows without delivery fields stay unknown and never count as success (0.381167ms)
+✔ M2: every mapped attempt outcome is inside the frozen 02C0 vocabulary (0.227625ms)
+✔ M2: model-feedback --file records attribution events; subject self-signing is rejected; preview writes nothing (2448.603208ms)
+✔ M2: legacy single-outcome feedback keeps its old meaning (verdict by lead) (412.315291ms)
+✔ M3: run --policy=shadow and flow model explain agree on the same input (735.033917ms)
+✔ M3: shadow probabilities and draws use the frozen seed and the hand-checkable anchor (470.160083ms)
+✔ M3: an explicit estimate.primary frozen chain is never rewritten by --policy=v1 (224.184833ms)
+✔ M3: a real local dispatch through --policy=v1 follows the shadow draw order (523.262167ms)
+✔ M4: opt-in reorders the builder pool; the audit pool keeps the old strategy; toggling restores (941.569ms)
+✔ M4: the full 02C0 golden replays through the scorer with zero mismatches (4.825625ms)
+✔ M6: multiple verified verdicts without supersedes keep the latest provable time, never the sum (0.435709ms)
+✔ M6: ACCEPTED only counts +4 when the attempt has a valid delivery (0.141875ms)
+✔ M6: unknown outcomes and invalid dates surface named diagnostics instead of silent zeros (0.16675ms)
+✔ M5: invalid policy values and missing inputs exit 2 with a hint and no stack (1130.826833ms)
+✔ P0 run log: runId is 8 hex chars, actor distinguishes CI from a local user (0.860625ms)
+✔ P0 run log: serialize/parse round-trip, bad lines are counted without throwing (0.209583ms)
+✔ P0 run log: filter, take recent, stats and prune (0.260292ms)
+✔ P0 run log IO: append, read, prune (12.119625ms)
+✔ P0 gate writes the run log: log finds the same run by runId, --stats is readable (108607.425666ms)
+✔ P0 run log: prune keeps the latest N entries, an empty log still reads (1.504833ms)
+✔ run rejects a malformed dispatch_contract before starting the executor or writing ledgers (243.055333ms)
+✔ dry run only lists commands: no process, no ledger, exit 0 (218.558042ms)
+✔ contract receipt from stdout and file channels is delivered only after validation (131.971708ms)
+✖ empty stdout receipt is missing_receipt and CLI exits 1 although the executor exits 0 (354.444459ms)
+✔ unchanged, wrong-task and symlink-escape receipts are rejected (207.338875ms)
+✔ dry-run proves it starts no executor and brief agrees with preview contract facts (550.241458ms)
+✖ a nonzero local child with partial receipt keeps its exit code separate from CLI status (266.837792ms)
+✔ checkReturn-only resolves delivery.base in preview and run; explicit false flags still require decisions (545.249167ms)
+✔ check-return warnings pass, content errors fail, and checker infrastructure failures stay distinct (398.711875ms)
+✖ legacy receipt and v1 quota/agent-run ledger rows remain readable (68.130875ms)
+✖ legacy packages obey the A3 delivery verdict (307.916875ms)
+✔ requireCommit end-to-end: committed receipt delivers; missing commit and blob mismatch do not (865.267ms)
+✖ nonzero exit with a sealed valid receipt records delivered per fact but never ok (296.375041ms)
+✔ nonzero exit with requireCommit and an uncommitted receipt records delivered=false (152.633209ms)
+✖ a quota attempt that sealed a receipt does not leak delivered into the fallback attempt (123.255792ms)
+✖ quota failure falls back to the next candidate and writes two ledger rows on success (134.090667ms)
+✔ an auth problem stops immediately, does not switch models and is not quota exhaustion (65.291417ms)
+✔ other failures stop without fallback (64.127833ms)
+✖ all candidates out of quota -> exhausted, CLI exits 1 (116.754208ms)
+✔ maxAttempts limits tries; with more candidates only the first N run (99.732208ms)
+✔ missing models.json exits 2 and names the problem (191.689833ms)
+✔ unknown profile exits 2 and lists declared profiles (210.215416ms)
+✔ missing --task exits 2; --profile is optional and resolved from role (464.626ms)
+✔ roles mapping points a task role at another profile (309.656292ms)
+✔ auditor frozen primary requires a read-only executor (389.764375ms)
+✖ auditor fallback aliases are eligibility-checked before any process (205.401375ms)
+✖ reviewer writable fallback exits 2 before launch (214.67525ms)
+✖ unknown fallback alias exits 2 and starts no process (213.649375ms)
+✖ an all-read-only auditor chain with fallback resolves in dry-run without processes (211.889166ms)
+✔ a role with no mapping and no same-name profile exits 2 and names both lists (228.792375ms)
+✔ a direct runTask call throws RunInputError (not a raw exception) (0.617708ms)
+✔ receiptVia=stdout writes the executor stdout to the receipt path on success (83.426959ms)
+✔ receiptVia=stdout drops executor commentary before the receipt front matter (64.869208ms)
+✔ receiptVia=stdout does not write a receipt when the executor fails (64.334333ms)
+✔ C1: run on a git project writes both ledgers outside the worktree at a deterministic per-project path and leaves git status clean of them (238.686ms)
+✔ C2: readers see both old in-repo ledger rows and new external rows (merge, no split-brain) (333.106542ms)
+✔ C3: concurrent appends from two worktrees of one clone go to one ledger and both rows survive (294.488458ms)
+✔ C4 regression (R4/R5A): check-return after a real run no longer flags the ledgers as undeclared changes (517.664333ms)
+✖ non-git scratch dirs keep the legacy in-worktree ledger location (no delivery worktree exists there) (8.350166ms)
+✔ invalid FLOW_HOME on a git project fails loudly and never silently drops rows to the worktree (282.46275ms)
+✔ PF-EFF-04-FIX C1: flow run exits 2 on a failed git probe, starts no executor and writes no in-worktree ledger (567.834791ms)
+✔ PF-EFF-04-FIX C3: flow runs (the reader) surfaces the probe failure with the project path and exits 2 (456.44375ms)
+✖ PF-EFF-04-FIX C2: a non-git scratch directory still runs end-to-end on the legacy in-worktree ledgers (59.309125ms)
+✖ PF-EFF-04-FIX2 C1: flow run from a subdirectory of a corrupt clone root exits 2, starts no executor and writes no ledger (171.458292ms)
+✖ PF-EFF-04-FIX2 C2: flow run and flow runs expose the identical structured error for a delivery-bearing package on a corrupt root (584.525541ms)
+✔ PF-EFF-04-FIX2 C2 residual: requireCommit packages still fail closed but keep the generic base-resolution error (run.ts/delivery.ts out of scope) (338.412417ms)
+✖ PF-EFF-04-FIX3 C1: flow run and flow runs via a symlink alias into a corrupt clone root exit 2, start no executor and write no ledger (327.397166ms)
+✔ PF-EFF-04-FIX3 C2: a healthy repository subdirectory reached through a symlink still runs end-to-end on the external ledger (434.719416ms)
+✖ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the prior in-worktree behavior (227.327916ms)
+✔ PF-EFF-06 C1: run rejects a middle-wildcard package naming it, before any delivery-base probe (287.70975ms)
+✔ PF-EFF-06 C2: a delivered flow run writes zero in-worktree agent-runs/quota files (231.543375ms)
+✖ PF-RUN-TIMEOUT-01: a timed-out executor that exits 0 is booked as a timeout, not a missing receipt (521.121667ms)
+✔ PF-AUTHOR-01A C2: run accepts a valid authoring declaration and delivers (62.276666ms)
+✔ PF-AUTHOR-01A C2/C3: a bad authoring declaration stops run before candidates, executor and ledgers (328.450209ms)
+✔ PF-AUTHOR-01A C2: dry-run rejects a bad authoring declaration identically and starts nothing (1.095417ms)
+✔ PF-AUTHOR-01A C2: a legacy package without authoring keeps the old run behavior (68.788584ms)
+✔ H4 ordinary prose/technical terms/relative paths are not flagged (1.553916ms)
+✔ H4 absolute paths: all seven roots hit, field/kind/match are reported (0.257291ms)
+✔ H4 Windows drive paths hit (0.095542ms)
+✔ H4 IPv4: 127.0.0.1 is exempt, invalid octets do not hit (0.144333ms)
+✔ H4 email and non-local URL hit; localhost URLs pass (0.124542ms)
+✔ H4 hex runs of 16+ chars / UUIDs hit; a 12-char content hash does not (0.101542ms)
+✔ H4 scans all six fields: hits are ordered by field, deduplicated per kind and text (0.11825ms)
+✔ scaffold creates directories, records the kit version and copies no rule text (6.097375ms)
+✔ scaffold is idempotent: existing files are skipped, --force overwrites (2.943167ms)
+✔ S1 target has no .gitignore: creates the managed block with exactly two entries (2.411375ms)
+✔ S2 existing .gitignore: appends only missing entries, original content stays first byte for byte (2.234167ms)
+✔ S2 marker block present but one entry missing: adds only that entry, no duplicated entries or marker (2.050375ms)
+✔ S2 both entries present (no marker): nothing is appended, the file stays byte for byte (2.027958ms)
+✔ S2 two scaffolds in a row: the second does not touch .gitignore (2.993667ms)
+✔ S3 --force does not overwrite .gitignore (append-only) but still overwrites README (2.7025ms)
+✔ S4 generated docs/engineering/README.md carries the three before-dispatch / close-out tips (2.14675ms)
+✔ scaffold creates the task index (created) and it is byte-identical to the in-repo sample (2.556792ms)
+✔ task index has an empty formal table: only the seven-column header and the separator row (5.408208ms)
+✔ task index: default re-run preserves hand-edited bytes (skipped); --force restores the template (3.888833ms)
+✔ scaffold creates only the index: no task-book/receipt placeholders and no evidence records (4.385416ms)
+✔ scaffold adds no delivery/evidence count: auto receipt stays blocked, evidenceCount and index bytes unchanged (31.757041ms)
+✔ generic flow index output is byte-for-byte unchanged when the manual task README is added (1.001583ms)
+✔ task index documents link landings, four link states, the lifecycle and out-of-table fictional examples (1.874542ms)
+✔ C1 normal 16 dimensions: total 89.5 / A; per-dimension weight, items, score and weighted score (4.935792ms)
+✔ C2 item N/A: more than 1/3 still scores (no longer unrated); weight is not removed (0.949583ms)
+✔ C3 whole-dimension N/A: K does not participate and remaining weights normalize (0.705958ms)
+✔ C4 cap: any hit gate → min(raw, 67.9); the grade uses the capped value (D) (0.603042ms)
+✔ C4 gate hit but raw score below the cap: raw score kept, capped=false, gate still listed (0.512583ms)
+✔ C5 standard version mismatch: hard block (EvidenceError), not just a warning (2.10825ms)
+✔ C6 unverified items: count as 0 in the denominator; coverage/provisional/list are correct (0.754833ms)
+✔ C7 full coverage: coverage=1, provisional=false, unverified empty (0.452375ms)
+✔ C8 grading uses the unrounded total: 94.96 → A, displayed value 95 (0.434667ms)
+✔ C9 every item in a dimension is N/A with no whole-dimension N/A declaration: refuse to compute and point to whole-dimension N/A (0.76825ms)
+✔ C1 same input same output: two computations are deeply equal (0.935417ms)
+✔ C10 evidence validation: empty items / unknown dimension / missing dimension / N/A without a reason / out of range / non-integer / multiple modes at once (0.309708ms)
+✔ C10 evidence validation: unverified requires a reason; next must be a non-empty string (0.151459ms)
+✔ C10 evidence validation: whole-dimension N/A and items are mutually exclusive; whole-dimension N/A requires a reason; gate.hit must be a boolean (0.744ms)
+✔ C10 all dimension items are N/A with no whole-dimension declaration: refuse a total instead of silently returning 0 (0.461458ms)
+✔ C11 evidence ID outside the checklist: EvidenceError names the ID and the available range for that dimension (0.571292ms)
+✔ C12 sparse checklist: missing items count as 0 in the denominator; score drops and missing/provisional are correct (0.811584ms)
+✔ C13 whole-dimension N/A: the checklist denominator excludes the dimension, no missing is produced, weights normalize (0.422291ms)
+✔ C14 item N/A: denominator = checklist items − N/A; missing items still follow the checklist (0.45475ms)
+✔ O1 evidence pointers count toward coverage: full evidence → coverage=1, provisional=false, evidenceMissing=0 (0.451334ms)
+✔ O2 scored without evidence: coverage drops, provisional, evidenceMissing, total unchanged (0.655709ms)
+✔ O3 bad evidence type / na or unverified with evidence: EvidenceError names the item (0.233333ms)
+✔ F1 happy path, 16 dimensions: exit 0, 16-row human table plus total/grade (206.101041ms)
+✔ F1b explicit v1.1 fixture standard-v1.1.md: same evidence, same result (193.6275ms)
+✔ F2 more than 1/3 of items N/A: the dimension still counts and keeps its weight (221.204875ms)
+✔ F3 whole-dimension N/A: K is excluded and weights renormalize (196.823583ms)
+✔ F4 N/A without a reason: exit 1, stderr names the item, empty stdout, no stack (206.459416ms)
+✔ F5 score out of range / non-integer: exit 1, names the item (391.263625ms)
+✔ F6 unknown dimension / missing dimension / item with both score and na: exit 1 (1001.821583ms)
+✔ F7 cap applied: a gate hits -> total 67.9, gate ID listed, grade D comes from the capped total (203.32875ms)
+✔ F10 --json happy path: one object with a fixed shape and values (197.945625ms)
+✔ F10 --json cap / N/A / version block: fields keep the raw signal (608.494709ms)
+✔ F11 unverified items: scored as 0, coverage and provisional flag, human output lists them (445.703708ms)
+✔ F12 every item in a dimension is N/A without a whole-dimension declaration: exit 1, suggests whole-dimension N/A (181.900125ms)
+✔ H3 grade uses the unrounded total: 94.95 displays as 95.0 and grades A (not A+) (401.913583ms)
+✔ F9 standard parse failure: exit 2, names the cause, empty stdout, no stack (1426.634584ms)
+✔ F9 v1.0 regression: same evidence recomputed with integer cap 69, result does not regress (183.705042ms)
+✔ default standard path: resolved from .flow.json kit.path + audit-baseline directory (387.424333ms)
+✔ default standard path: missing .flow.json -> exit 2; --standard overrides (577.407208ms)
+✔ evidence read failure: missing file / directory -> exit 2; malformed JSON -> exit 1 (583.470708ms)
+✔ usage errors: missing --evidence / empty value / unknown flag / positional argument -> exit 2 (1131.11825ms)
+✔ help lists score, --evidence, --standard, --checklist and --json (191.723125ms)
+✔ evidence file is not modified: bytes are identical before and after (212.222458ms)
+✔ M1 bad checklist: exit 2, names the cause and path, empty stdout, no stack (1032.825292ms)
+✔ M1 checklist read failure: missing -> exit 2, suggests --checklist (195.825708ms)
+✔ M2 item outside the checklist: exit 1, names the ID and lists available IDs (190.058167ms)
+✔ M3 sparse checklist: the denominator comes from the checklist; missing items count as 0 and coverage/provisional are correct (383.019375ms)
+✔ default checklist path: resolved from .flow.json kit.path + audit-baseline checklist; missing -> exit 2, --checklist overrides (569.993166ms)
+✔ O1 CLI full evidence: coverage=1, provisional=false, no missing evidence (415.759666ms)
+✔ O2 CLI scores without evidence pointers: coverage drops, provisional set, missing-evidence line, total unchanged (406.600459ms)
+✔ O3 CLI bad evidence type / empty string: exit 1, names the item, no stack (401.919667ms)
+✔ O4 version mismatch: v1.0 evidence + v1.1 standard exits 1; matching versions still score (629.38775ms)
+✔ O5 --json hashes: 64 hex chars, stable, change when standard/checklist content changes (916.410167ms)
+✔ M1 CLI: flow scorecard --json equals the FIX gold sample end to end (205.941667ms)
+✔ M1 MCP: stdio flow_scorecard equals the CLI envelope and the gold sample (532.124875ms)
+✔ M1 project-level fields: two card kinds, snapshot format, diagnostics reasons (198.874542ms)
+✔ M2 real scan: old/new ledger rows, duplicates, missing prices/receipts, corrected verdicts (238.203959ms)
+✔ M3 rejects path-shaped root ids and unknown ids without a stack (408.308042ms)
+✔ M3 extra parameters rejected on both entries; no roots never defaults to cwd (535.365875ms)
+✔ M3 filters: role and window change the picture with evidence in the envelope (567.484166ms)
+✔ M3 pagination: page slice, nextCursor round trip, expired cursor fails whole (847.370291ms)
+✔ M3 bad project yields a local diagnostic while the healthy project still counts (207.845875ms)
+✔ M3 out-of-tree symlink material is skipped, never read (191.297208ms)
+✔ M3 the scan writes nothing: tree digests identical before and after (225.615084ms)
+✔ M4 fixed snapshot reproduces byte-identically on both entries (741.625667ms)
+✔ M4 every disclosed sample ref drills to an evidence entry; unknown stays distinct from real 0 (217.591416ms)
+✔ M4 disabling the new entries keeps the A2 project-status entry intact (802.061375ms)
+✔ M6 P3-3 (L audit): fit reviews of an unattributed batch stay visible (194.084292ms)
+✔ M6 P3-B: self-reported timeout observation never enters the numerator (216.119875ms)
+✔ M6 P3-G: first-verdict flag agrees with the earliest-at rule (199.354167ms)
+✔ F1 multi-project pagination: cursor and envelope snapshotId both follow projectId order (415.711625ms)
+✔ F2 offset config times normalize before entering asOf/window (207.137333ms)
+✔ F3 non-canonical cost kinds are trimmed and never enter the actual totals (197.715708ms)
+✔ M1 leadBatches deep-equal and byte-equal the frozen expected at fixed asOf (2.735916ms)
+✔ M1 rows keyed by batchId x leadId; unattributed batch keeps null leadId (0.560709ms)
+✔ M1 every lead metric carries the fixed fact field set; row/coverage/fit shapes complete (0.523708ms)
+✔ M2 batch_rework_rate numerators/denominators recomputed (3/14, 2/9) (1.188041ms)
+✔ M2 unadjudicated sendback claims never enter the rework numerator (no free-text credit) (0.394333ms)
+✔ M2 external causes (quota substitute, manual resume) excluded from rework (0.438625ms)
+✔ M2 estimate deviations: medians over same-scope pairs; planned<=0 excluded, missing actual unknown (0.3875ms)
+✔ M2 decision/escalation latency medians recomputed (60, 45; 30 / null) (0.352875ms)
+✔ M2 escalation latency derives only from structured escalatedAt+decidedAt fields (0.623666ms)
+✔ M2 lead projection is independent of the model-card side: no card evidence kind leaks into lead refs (0.636958ms)
+✔ M3 unknownSampleRefs length equals nUnknown on every lead metric (FIX F1 invariant) (0.354375ms)
+✔ M3 unknown-class reasons never appear in excludedByReason (0.349625ms)
+✔ M3 pending, undelivered and missing-material items keep their disclosure (FIX F2) (0.371208ms)
+✔ M3 running and no-verdict tasks stay unknown samples of the rework denominator, not exclusions (0.356292ms)
+✔ M4 cross-tree duplicate replays to the frozen exclusion; removing it drops only the exclusion (0.651208ms)
+✔ M4 unattributed batch is never attributed to the current lead; verifiable attribution switches it on (2.341667ms)
+✔ M4 misattributed cross-batch sendback does not move another batch numerator (0.726ms)
+✔ M4 independent-audit caliber: unreviewed fit forced unknown + self_report_only, still disclosed (0.557625ms)
+✔ M4 multi-scope budgets are never mixed into one median (contract-silent deviation, disclosed) (0.427791ms)
+✔ M4 replay stability: two runs byte-identical, input never mutated, asOf honored over wall clock (0.8935ms)
+✔ M4 module is pure: source reads no clock, env or filesystem (0.317958ms)
+✔ evidence refs: every lead evidenceId resolves to an entry matching the frozen expected.evidence (0.582375ms)
+✔ invalid input throws a typed error naming the field, no silent zero-fill (0.946ms)
+✔ M1: modelCards deep-equal expected.projects[0].modelCards (values and key order) (4.893625ms)
+✔ M1: four roles are projected as separate cards with the full card field set (1.272625ms)
+✔ M1: MC-B1 delivery_rate 9/10 is traceable per sample to its denominator (1.042542ms)
+✔ M2: cards key on role|agent|requestedModel|effort; identity set matches expected (0.964417ms)
+✔ M2: cross-tree same attempt dedupes (ADJ-B07-1 first-seen wt-w1; DUP excluded) (1.8875ms)
+✔ M2: identity-equal alias changes never add samples or split cards (2.7405ms)
+✔ M2: dual entry — buildModelCards(facts, config) equals buildModelCardsFromEvents (2.285167ms)
+✔ M2: ledger rows without a frozen identity are unattributed, never aliased (1.620916ms)
+✔ M3: every card carries the full metric set; missed_findings only for auditor/reviewer (0.841791ms)
+✔ M3: invariant — unknownSampleRefs length == nUnknown and no unknown-class reason in excludedByReason (0.865ms)
+✔ M3: timeout / quota / rework / findings exclusions per sample (4.5255ms)
+✔ M4: fixed window [from, to) — at==from counts, at==to lands in out_of_window (1.294ms)
+✔ M4: cards sort by the card key, not by cardId (auto before synth-a) (0.775459ms)
+✔ M4: partial pricing keeps the priced value and lists the unpriced sample (1.169625ms)
+✔ M4: small samples are never rankable; only MC-B1 reaches N=10 (0.795584ms)
+✔ M4: deleting evidence surfaces unknowns and reasons instead of silently changing numbers (4.10475ms)
+✔ M4: same input + same asOf -> byte-identical output (no wall clock) (0.913667ms)
+✔ negative: invalid inputs throw typed, human-readable errors (no stack text) (1.696ms)
+✔ negative: normalizeRunRecord rejects malformed rows with a field-named error (0.098125ms)
+✔ reuse: declaredIdentityFromEstimate maps the task-package model block to a card identity (0.147542ms)
+✔ PF-EFF-06 C2: default scorecard scan includes the external runner-ledger partition (no env var needed by the caller) (116.87375ms)
+✔ PF-EFF-06 C2: legacy in-repo rows stay readable and byte-identical overlap collapses once (104.538875ms)
+✔ English receipt headings resolve through the legacy Chinese contract keywords (0.720083ms)
+✔ Chinese and bilingual headings keep resolving (0.128417ms)
+✔ a missing heading still yields undefined (0.070417ms)
+✔ findReceiptSection keeps generic aliases but exact-matches 本次发现 (F-03) (0.3405ms)
+✔ P1 security: path separators and .. in a topic cannot escape the evidence directory (214.767875ms)
+✔ P1 security: quotes/newlines in a topic still emit one-line JSON, files stay in the evidence directory (214.428042ms)
+✔ P1 security: gate config type errors/empty steps use the input error envelope and run no commands (413.771458ms)
+✔ P1 security: --dir pointing at a file exits 2 and writes no evidence (209.602083ms)
+✔ F01 slice template actual Markdown satisfies required clauses and rejects keyword-preserving semantic mutations (1.97425ms)
+✔ F01 repair template actual Markdown satisfies required clauses and rejects keyword-preserving semantic mutations (4.285542ms)
+✔ F01 R4b: only current numbered hard rules count; retired quote examples elsewhere stay valid; R3 reversals fail (1.649959ms)
+✔ F01 adverse Markdown validation: shared mutable state query and unverified completion claims are rejected (4.612667ms)
+✔ C1 positive: two coupled transitions render one serial writer and one independent parallel query (1.26675ms)
+✔ F02 positive: dependent writer ordering follows dependency, not lexical ID order, and frozen deps resolve (0.905084ms)
+✔ F02 adverse: query claiming shared mutable writer state or wrong untouched critical section is rejected (0.322875ms)
+✔ C1 positive: repair/recheck uses one real check on both synthetic before/after commits and verifies originals/hashes/diff (521.131084ms)
+✔ C2 negative slice: one critical section assigned to two writers is rejected (0.357333ms)
+✔ C2 negative slice: parallel write, read-only query claims writer/write path, missing write path, frozen query checks (0.401ms)
+✔ C2 negative slice: dependency cycle and un-ordered coupled slices are rejected (0.360167ms)
+✔ C2 negative repair: merely restating old finding or claiming unrun completion is rejected (0.568333ms)
+✔ C2 negative repair: opportunistic refactor and same-allowed-file unrelated change are rejected (F05) (177.840541ms)
+✔ F03 negative repair: invented originals, wrong hashes and unresolvable commit refs are rejected (250.517958ms)
+✔ F04 negative repair: missing, duplicate or extra finding sections are rejected; two-finding positive is valid (1.069084ms)
+✔ F05 negative repair: executed impact evidence must exist locally; unrun impacts stay pending (0.325792ms)
+✔ F01/F03 control: missing before execution record is rejected and identical before/after originals are rejected (0.316292ms)
+✔ F02 positive: external frozen predecessor is satisfied outside local graph; dependent query is deferred (0.443ms)
+✔ F03/F05 controls: wrong declared output, wrong-kind log, same-line unrelated field and UNRUN impact evidence are rejected (1051.435334ms)
+✔ R4a F03 new-format: controlled observation binds command/exit/output; catalog mislabel and exit 1->2 are rejected (782.490666ms)
+✔ R4a F06 preserved: frozen R2 matrix replays via explicit historical-r2 format unchanged (664.63975ms)
+✔ S1 parses the v1.1 standard: version, 16-dimension weights, grade table, cap 67.9 (2.151083ms)
+✔ S1b v1.1 grade table: the total-score header row is skipped and four notations normalize to contiguous ranges (0.402667ms)
+✔ S1c starter-kit docs/kit snapshot (v1.1) still parses: the real document structure is compatible (1.456625ms)
+✔ S2 v1.0 legacy format regression: 95—100 / < 68 / bold full-score band / integer cap 69 still parse (0.478542ms)
+✔ S2b four grade notations (≤…≤ / ≤…< / score < / — & <) normalize to identical ranges (0.344667ms)
+✔ S3 v1.1 grade boundaries: 95 / 88 / 78 / 68 and below, including unrounded decimals (0.2075ms)
+✔ F13 normal grade table: min/max/maxInclusive are preserved and continuously cover 0—100 (0.20275ms)
+✔ F13 grade-range gap (88 ≤ score < 90): parsing fails instead of silently producing a score (0.429041ms)
+✔ F13 overlapping grade ranges (A extends to 96): parsing fails (0.288375ms)
+✔ F13 missing top range (no 95 ≤ score ≤ 100): the highest range stops below 100, parsing fails (0.264083ms)
+✔ F13 missing bottom range (no score < 68): the lowest range does not start at 0, parsing fails (0.230584ms)
+✔ F13 non-top range written as closed (88 ≤ score ≤ 94): parsing fails, avoiding a 94—95 gap (0.183833ms)
+✔ S9 weights do not sum to 100: parsing fails and reports the actual sum (0.155083ms)
+✔ S9 missing dimension (only 15 rows): parsing fails naming the missing dimension (0.150291ms)
+✔ S9 duplicate dimension: parsing fails naming the duplicate (0.112417ms)
+✔ S9 missing the 1.3 weight table: parsing fails (0.112125ms)
+✔ S9 missing the 1.4 grade table: parsing fails (0.118ms)
+✔ S9 missing the cap: parsing fails (0.1605ms)
+✔ S9 heading has no vX.Y: parsing fails (0.117ms)
+✔ S9 weight is not an integer: parsing fails (0.110916ms)
+✔ S9 cap value out of range: parsing fails (0.627ms)
+✔ F0 flat task package: the shared parser reads every top-level field and reports no warnings (1.708333ms)
+✔ F0 legacy nesting: normalized to top-level fields with a visible migration warning per field (0.646083ms)
+✔ F0 conflicts: top level wins, nested values are ignored, and each one gets a conflict warning (0.344625ms)
+✔ F0 parser is repeatable: same input twice gives the same result (0.221958ms)
+✔ F0 flat parsing: parseTaskPackageCommon reads both flat and legacy packages (0.182583ms)
+✔ F0 type errors: name the field and do not silently treat it as empty (0.362833ms)
+✔ DOC-IMPACT parsing: update is posix-normalized, note is trimmed; legacy packages have no field (0.219791ms)
+✔ DOC-IMPACT parsing: update-only and note-only are both valid; at least one is required (0.092584ms)
+✔ DOC-IMPACT validation: empty object/empty array/bad types/blank items are each named (0.3ms)
+✔ DOC-IMPACT validation: absolute paths and .. segments are rejected (0.268458ms)
+✔ DOC-IMPACT parsing is deterministic: same input twice is byte-identical (0.080959ms)
+✔ dispatch_contract is optional and parses supported protected path declarations (0.35125ms)
+✔ dispatch_contract rejects malformed fields and names each field (0.559375ms)
+✔ PF-EXP-01 C1: an omitted experience stays absent; an explicit object keeps the four existing field types (0.225625ms)
+✔ PF-EXP-01 C1: invalid experience shapes exit 2 via the shared parser, naming the field (0.261458ms)
+✔ PF-AUTHOR-01A C1: the shared parser exposes a valid authoring declaration and plan_version (0.359ms)
+✔ PF-AUTHOR-01A C1: authoring shape errors name authoring.<field> through the shared parser (0.194625ms)
+✔ PF-AUTHOR-01A C1: a legacy package keeps no authoring field and no new warning (0.157833ms)
+✔ F1 one flat task.json: brief and check-return both succeed and every field takes effect (410.756417ms)
+✔ F2 legacy nested task.json: both commands work and stderr carries migration warnings (429.358708ms)
+✔ F3 top-level vs nested conflicts: top level wins and stderr reports the conflict (420.394ms)
+✔ F4 type errors: both commands exit 2, name the field, and print no stack (353.68525ms)
+✔ F5 --json: migration warnings go to stderr only and stdout stays pure JSON (192.501792ms)
+✔ F6 help text: documents the flat top-level model and legacy nesting migration (173.878375ms)
+✔ F7 doc_impact in one task.json: brief rendering and check-return DOC-01 share the same parse (576.430834ms)
+ℹ tests 1210
+ℹ suites 0
+ℹ pass 1172
+ℹ fail 36
+ℹ cancelled 2
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 365343.344667
+
+✖ failing tests:
+
+test at tests/agent-runs.test.ts:267:1
+✖ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (24.96575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/agent-runs.test.ts:272:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:468:1
+✖ PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git (50.9665ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/agent-runs.test.ts:484:12
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:495:1
+✖ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (14.517208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/agent-runs.test.ts:500:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:548:1
+✖ PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers (392.800958ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/agent-runs.test.ts:556:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:564:1
+✖ PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory (333.732708ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/agent-runs.test.ts:571:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:605:1
+✖ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (32.188458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/agent-runs.test.ts:612:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:658:1
+✖ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (317.937ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/agent-runs.test.ts:663:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:676:1
+✖ PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed (507.664042ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/agent-runs.test.ts:692:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:718:1
+✖ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (40.220542ms)
+  AssertionError [ERR_ASSERTION]: both chains are clean, so the legacy scratch behavior must be kept
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/agent-runs.test.ts:727:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-return-diff.test.ts:249:1
+✖ Q5 invalid --base / non-git repo / empty --base: exit 2, no stack trace (1454.210916ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Run inside a git repository/. Input:
+  
+  'check-return: --base is not a valid git reference: HEAD\n' +
+    'Fix: Use a commit, branch or tag that exists in the repository, e.g. --base=HEAD~1 or --base=main.\n'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/check-return-diff.test.ts:264:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'check-return: --base is not a valid git reference: HEAD\nFix: Use a commit, branch or tag that exists in the repository, e.g. --base=HEAD~1 or --base=main.\n',
+    expected: /Run inside a git repository/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/gate-environment.test.ts:1:1
+✖ tests/gate-environment.test.ts (282909.67125ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gate.test.ts:1:1
+✖ tests/gate.test.ts (276378.348792ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/guard.test.ts:233:1
+✖ G1d status: missing / outdated; a non-git directory makes install exit 2 and status report not-git (2708.139958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'missing'
+  - 'not-git'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/guard.test.ts:263:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'missing',
+    expected: 'not-git',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/model-routing.test.ts:109:1
+✖ adaptive CLI reorders real local attempts after review, and dry-runs stay read-only (1568.468083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/model-routing.test.ts:123:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/model-routing.test.ts:227:1
+✖ model feedback refuses unknown, invalid, ambiguous and unsuccessful attempts and preserves the winning review (2485.97325ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"51af6a55","error":{"code":"input","message":"Run \"6abdf19b-c110-4d99-af1e-f4756673beba\" was not found in the dispatch ledger.","hint":"Use flow runs to locate a successful run; attribution records need kind/outcome/by/state, evidence, valid dates and never the evaluated subject as by.","path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-adaptive-7DFoiu/docs/engineering/evidence/agent-runs.jsonl"}}
+  
+  
+  2 !== 0
+  
+      at output (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/model-routing.test.ts:81:10)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/model-routing.test.ts:249:23)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/model-routing.test.ts:263:1
+✖ concurrent contradictory model feedback publishes exactly one complete record (763.339292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   0,
+      2,
+  +   2
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/model-routing.test.ts:275:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 2 ],
+    expected: [ 0, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/model-routing.test.ts:285:1
+✖ adaptive execution preserves quota fallback and auth stop; a broken ledger fails before spawn (1279.795875ms)
+  Error: ENOENT: no such file or directory, lstat '/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-adaptive-vPal1M/docs/engineering/evidence/agent-runs.jsonl'
+      at rmSync (node:fs:1220:16)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/model-routing.test.ts:297:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-adaptive-vPal1M/docs/engineering/evidence/agent-runs.jsonl'
+  }
+
+test at tests/model-routing.test.ts:304:1
+✖ weighted CLI keeps preview pure, deduplicates aliases and dispatches the drawn identity (1311.105458ms)
+  Error: ENOENT: no such file or directory, open '/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-adaptive-gbYoPi/docs/engineering/evidence/agent-runs.jsonl'
+      at readFileSync (node:fs:440:20)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/model-routing.test.ts:337:29)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-adaptive-gbYoPi/docs/engineering/evidence/agent-runs.jsonl'
+  }
+
+test at tests/push.test.ts:166:1
+✖ P1a non-git directory -> exit 2 (258.119875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /git/i. Input:
+  
+  'push: Cannot read the current HEAD (the repository may have no commits yet).\n' +
+    'Path: /Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-push-ya4f4K\n' +
+    'Fix: Make the first commit, then run gate and flow push.\n'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/push.test.ts:170:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'push: Cannot read the current HEAD (the repository may have no commits yet).\nPath: /Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-push-ya4f4K\nFix: Make the first commit, then run gate and flow push.\n',
+    expected: /git/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:291:1
+✖ empty stdout receipt is missing_receipt and CLI exits 1 although the executor exits 0 (354.444459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'none' !== 'other'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:307:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'none',
+    expected: 'other',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:428:1
+✖ a nonzero local child with partial receipt keeps its exit code separate from CLI status (266.837792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 7
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:447:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:559:1
+✖ legacy receipt and v1 quota/agent-run ledger rows remain readable (68.130875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   at: '2026-12-17T16:33:18.127Z',
+  +   durationMs: 49,
+  -   at: '2026-12-01T10:00:00.000Z',
+  -   durationMs: 1,
+      executor: 'fake0',
+      exitCode: 0,
+      failure: 'none',
+      model: 'bead0',
+      profile: 'probe',
+  +   receiptPath: 'docs/engineering/tasks/交付-T-RECEIPT-STDOUT.md',
+  +   reviewer: 'lead',
+  -   receiptPath: 'docs/engineering/tasks/交付-P0C-02.md',
+      role: 'builder',
+  +   runId: 'bce45dad-0ae9-41fb-b28b-d20ed67065f1',
+  -   runId: 'legacy-quota',
+      schemaVersion: 1,
+      signal: '',
+  +   taskId: 'T-RECEIPT-STDOUT'
+  -   taskId: 'P0C-02'
+    }
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:611:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { schemaVersion: 1, runId: 'bce45dad-0ae9-41fb-b28b-d20ed67065f1', taskId: 'T-RECEIPT-STDOUT', role: 'builder', reviewer: 'lead', profile: 'probe', receiptPath: 'docs/engineering/tasks/交付-T-RECEIPT-STDOUT.md', at: '2026-12-17T16:33:18.127Z', model: 'bead0', executor: 'fake0', exitCode: 0, failure: 'none', signal: '', durationMs: 49 },
+    expected: { schemaVersion: 1, at: '2026-12-01T10:00:00.000Z', runId: 'legacy-quota', taskId: 'P0C-02', role: 'builder', profile: 'probe', model: 'bead0', executor: 'fake0', exitCode: 0, failure: 'none', signal: '', durationMs: 1, receiptPath: 'docs/engineering/tasks/交付-P0C-02.md' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:622:1
+✖ legacy packages obey the A3 delivery verdict (307.916875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'none' !== 'other'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:639:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'none',
+    expected: 'other',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:748:1
+✖ nonzero exit with a sealed valid receipt records delivered per fact but never ok (296.375041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:766:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:787:1
+✖ a quota attempt that sealed a receipt does not leak delivered into the fallback attempt (123.255792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:807:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:812:1
+✖ quota failure falls back to the next candidate and writes two ledger rows on success (134.090667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  14 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:830:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 14,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:876:1
+✖ all candidates out of quota -> exhausted, CLI exits 1 (116.754208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  18 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:886:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 18,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1004:1
+✖ auditor fallback aliases are eligibility-checked before any process (205.401375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  22 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1020:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 22,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1034:1
+✖ reviewer writable fallback exits 2 before launch (214.67525ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  22 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1050:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 22,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1053:1
+✖ unknown fallback alias exits 2 and starts no process (213.649375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  22 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1065:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 22,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1069:1
+✖ an all-read-only auditor chain with fallback resolves in dry-run without processes (211.889166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  22 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1078:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 22,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1325:1
+✖ non-git scratch dirs keep the legacy in-worktree ledger location (no delivery worktree exists there) (8.350166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1328:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1431:1
+✖ PF-EFF-04-FIX C2: a non-git scratch directory still runs end-to-end on the legacy in-worktree ledgers (59.309125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1439:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1493:1
+✖ PF-EFF-04-FIX2 C1: flow run from a subdirectory of a corrupt clone root exits 2, starts no executor and writes no ledger (171.458292ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (RunInputError).
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1496:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1524:1
+✖ PF-EFF-04-FIX2 C2: flow run and flow runs expose the identical structured error for a delivery-bearing package on a corrupt root (584.525541ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":true,"delivered":true,"runId":"358ebb76-c444-4728-b6f1-bd90426c7dd6","taskId":"T-EFF04-FIX2C2","role":"builder","reviewer":"lead","profile":"probe","receiptPath":"docs/engineering/tasks/交付-T-EFF04-FIX2C2.md","model":"bead0","attempts":[{"index":1,"model":"bead0","executor":"fake0","exitCode":0,"failure":"none","signal":"","durationMs":58}],"exhausted":false,"authBlocked":false,"estimate":{"minutes":30,"extensionMinutes":15,"confidence":"medium","basis":"default estimate","source":"default","fallback":[],"calls":null,"tokens":null},"delivery":{"requireCommit":false,"checkReturn":false,"base":"HEAD"},"frozenFallback":[],"ledgerPaths":{"agentRuns":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-run-home-3ihGbi/runner-ledger/projects/zhuzhaoqi-a95ef9a360096355/docs/engineering/evidence/agent-runs.jsonl","quota":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-run-home-3ihGbi/runner-ledger/projects/zhuzhaoqi-a95ef9a360096355/docs/engineering/evidence/quota.jsonl","root":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-run-home-3ihGbi/runner-ledger/projects/zhuzhaoqi-a95ef9a360096355","inWorktree":false}}
+  
+  
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1533:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1580:1
+✖ PF-EFF-04-FIX3 C1: flow run and flow runs via a symlink alias into a corrupt clone root exit 2, start no executor and write no ledger (327.397166ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":true,"path":"/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-run-home-3ihGbi/runner-ledger/projects/zhuzhaoqi-a95ef9a360096355/docs/engineering/evidence/agent-runs.jsonl","total":28,"invalid":0,"records":[{"schemaVersion":1,"at":"2026-12-17T16:33:28.952Z","runId":"358ebb76-c444-4728-b6f1-bd90426c7dd6","taskId":"T-EFF04-FIX2C2","role":"builder","reviewer":"lead","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":0,"failure":"none","signal":"","durationMs":58,"receiptPath":"docs/engineering/tasks/交付-T-EFF04-FIX2C2.md","delivered":true,"ok":true},{"schemaVersion":1,"at":"2026-12-17T16:33:28.596Z","runId":"ced790c1-d943-47ca-ac73-0b2236adedf7","taskId":"T-EFF04-FIX2C1","role":"builder","reviewer":"lead","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":0,"failure":"none","signal":"","durationMs":56,"receiptPath":"docs/engineering/tasks/交付-T-EFF04-FIX2C1.md","delivered":true,"ok":true},{"schemaVersion":1,"at":"2026-12-17T16:33:28.423Z","runId":"64c4bd43-5560-4e09-85b4-7298a9e8a077","taskId":"T-EFF04-FIXC2","role":"builder","reviewer":"lead","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":0,"failure":"none","signal":"","durationMs":46,"receiptPath":"docs/engineering/tasks/交付-T-EFF04-FIXC2.md","delivered":true,"ok":true},{"schemaVersion":1,"at":"2026-12-17T16:33:25.665Z","runId":"25d88ac0-f549-49e2-b3f9-633ceb9a71ab","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":1,"failure":"other","signal":"","durationMs":55,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":false,"ok":false},{"schemaVersion":1,"at":"2026-12-17T16:33:25.602Z","runId":"d723788b-d249-4d2b-95ed-f6bdd0bed05a","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":0,"failure":"none","signal":"","durationMs":49,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":true,"ok":true},{"schemaVersion":1,"at":"2026-12-17T16:33:25.537Z","runId":"c5c8bd59-d6ed-4996-a91a-0bf4b73e0216","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":0,"failure":"none","signal":"","durationMs":66,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":true,"ok":true},{"schemaVersion":1,"at":"2026-12-17T16:33:23.982Z","runId":"fca71cfc-281d-4c20-8077-fd258f378d85","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"fast-impl","model":"bead0","executor":"fake0","attempt":1,"exitCode":0,"failure":"none","signal":"","durationMs":50,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":true,"ok":true},{"schemaVersion":1,"at":"2026-12-17T16:33:23.668Z","runId":"478022a1-1332-490f-9fbd-f5737af3b0ef","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"builder","model":"bead0","executor":"fake0","attempt":1,"exitCode":0,"failure":"none","signal":"","durationMs":50,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":true,"ok":true},{"schemaVersion":1,"at":"2026-12-17T16:33:22.812Z","runId":"b49c26f7-53dc-4d57-b42e-2746c5f01a33","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead1","executor":"fake1","attempt":2,"exitCode":1,"failure":"quota","signal":"HTTP 429","durationMs":47,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":false,"ok":false},{"schemaVersion":1,"at":"2026-12-17T16:33:22.764Z","runId":"b49c26f7-53dc-4d57-b42e-2746c5f01a33","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":1,"failure":"quota","signal":"HTTP 429","durationMs":44,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":false,"ok":false},{"schemaVersion":1,"at":"2026-12-17T16:33:22.705Z","runId":"dc6c013c-710e-41d7-a8d3-951d18242fac","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead1","executor":"fake1","attempt":2,"exitCode":1,"failure":"quota","signal":"quota exceeded","durationMs":46,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":false,"ok":false},{"schemaVersion":1,"at":"2026-12-17T16:33:22.658Z","runId":"dc6c013c-710e-41d7-a8d3-951d18242fac","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":1,"failure":"quota","signal":"usage limit reached","durationMs":46,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":false,"ok":false},{"schemaVersion":1,"at":"2026-12-17T16:33:22.595Z","runId":"42c08937-87b8-4a57-abcc-964c82900c87","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":2,"failure":"other","signal":"","durationMs":55,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":false,"ok":false},{"schemaVersion":1,"at":"2026-12-17T16:33:22.531Z","runId":"d27c42d4-39a1-47ae-b879-ca0e47220d1b","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":1,"failure":"auth","signal":"401 unauthorized: not logged in","durationMs":49,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":false,"ok":false},{"schemaVersion":1,"at":"2026-12-17T16:33:22.458Z","runId":"233b724f-d053-46b3-a4da-9271db2cedd3","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead1","executor":"fake1","attempt":2,"exitCode":0,"failure":"none","signal":"","durationMs":66,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":true,"ok":true},{"schemaVersion":1,"at":"2026-12-17T16:33:22.391Z","runId":"233b724f-d053-46b3-a4da-9271db2cedd3","taskId":"P0C-02","role":"builder","reviewer":"主会话","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":1,"failure":"quota","signal":"Error: 429 Too Many Requests","durationMs":51,"receiptPath":"docs/engineering/tasks/交付-P0C-02.md","delivered":false,"ok":false},{"schemaVersion":1,"at":"2026-12-17T16:33:22.324Z","runId":"d7237b5d-fd45-4d0c-b5c6-1f45ea9087ab","taskId":"T-QUOTA-SEALED","role":"builder","reviewer":"lead","profile":"probe","model":"bead1","executor":"fake1","attempt":2,"exitCode":0,"failure":"other","signal":"Receipt was unchanged by this attempt.","durationMs":49,"receiptPath":"docs/engineering/tasks/交付-T-QUOTA-SEALED.md","delivered":false,"ok":false,"deliveryFailure":"invalid_receipt"},{"schemaVersion":1,"at":"2026-12-17T16:33:22.274Z","runId":"d7237b5d-fd45-4d0c-b5c6-1f45ea9087ab","taskId":"T-QUOTA-SEALED","role":"builder","reviewer":"lead","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":1,"failure":"quota","signal":"429 Too Many Requests","durationMs":47,"receiptPath":"docs/engineering/tasks/交付-T-QUOTA-SEALED.md","delivered":true,"ok":false},{"schemaVersion":1,"at":"2026-12-17T16:33:22.035Z","runId":"1d123a6a-109a-407a-9f12-2d3fe6c7ef3e","taskId":"T-CRASH-SEALED","role":"builder","reviewer":"lead","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":9,"failure":"other","signal":"","durationMs":52,"receiptPath":"docs/engineering/tasks/交付-T-CRASH-SEALED.md","delivered":true,"ok":false},{"schemaVersion":1,"at":"2026-12-17T16:33:20.869Z","runId":"c6385071-0661-4804-93dc-b0a8466584d7","taskId":"T-LEGACY-NONE","role":"builder","reviewer":"lead","profile":"probe","model":"bead0","executor":"fake0","attempt":1,"exitCode":0,"failure":"other","signal":"Receipt is missing or empty.","durationMs":65,"receiptPath":"docs/engineering/tasks/交付-T-LEGACY-NONE.md","delivered":false,"ok":false,"deliveryFailure":"missing_receipt"}]}
+  
+  
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1589:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1655:1
+✖ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the prior in-worktree behavior (227.327916ms)
+  AssertionError [ERR_ASSERTION]: the legacy in-worktree path stays keyed to the logical alias
+  + actual - expected
+  
+  + '/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-run-home-3ihGbi/runner-ledger/projects/zhuzhaoqi-a95ef9a360096355/docs/engineering/evidence/agent-runs.jsonl'
+  - '/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-run-GEMH9k/link/docs/engineering/evidence/agent-runs.jsonl'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1665:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-run-home-3ihGbi/runner-ledger/projects/zhuzhaoqi-a95ef9a360096355/docs/engineering/evidence/agent-runs.jsonl',
+    expected: '/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/scratch/flow-run-GEMH9k/link/docs/engineering/evidence/agent-runs.jsonl',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/run.test.ts:1752:1
+✖ PF-RUN-TIMEOUT-01: a timed-out executor that exits 0 is booked as a timeout, not a missing receipt (521.121667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  29 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/candidate/tests/run.test.ts:1780:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 29,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

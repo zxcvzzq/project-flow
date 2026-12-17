@@ -1,0 +1,35 @@
+✔ C2 strict environment validation: malformed blocks exit 2 before any check or step (5793.828375ms)
+✔ C3 checks run before steps in the sanitized env and the report records every check (422.430667ms)
+✔ C3 expected-text mismatch and forbidden text fail the pre-check with exit 1 and no step (469.087084ms)
+✔ C4 wrong project/port/volume/database identity: exit 1, skipped steps, no sentinel, target untouched (1237.174458ms)
+✔ C5 recheck before each later step: drift after step one stops step two (342.112083ms)
+✔ C5 recheckBeforeEachStep false runs the checks only once before the first step (366.205875ms)
+✔ C6 project .env and unlisted host variables are excluded; vars values reach checks and steps (295.3065ms)
+✔ C6 without an approved DATABASE_URL the step sees no value (project .env is not read) (317.609583ms)
+✔ environment PATH can be supplied by vars when inheritEnv omits it (305.02075ms)
+✔ --dry-run previews the environment block and runs no check or step (191.166041ms)
+✔ J5 gate all pass: two steps in order, exit 0, default report shape (328.727708ms)
+✔ PF-GATE-01A C1 legacy: no environment block inherits the host env and omits the report field (275.099917ms)
+✔ J6 gate stops on failure: exit 1, later steps skipped, report keeps exitCode and output tails (343.849042ms)
+✔ J7 config errors: missing file, bad JSON, empty steps, bad fields -> exit 2, no stack (3501.794625ms)
+✔ custom --config and --report: the report goes to the given file (parent created on demand) (253.723708ms)
+✔ --json: stdout is exactly one report JSON; on failure it still writes the report and exits 1 (316.991333ms)
+✔ stdout/stderr tails are truncated to 4000 characters each (257.240292ms)
+✔ step timeout: terminated per timeoutMs, counted as failed, later steps skipped (405.768834ms)
+✔ report write failure: exit 2, no stack, the path points at --report (251.373958ms)
+✔ P0H-1 report binding: head/worktreeHash/configHash/standardVersion/ranAt (N1) (550.560834ms)
+✔ P0H-2 edited worktree: worktreeDirty=true and worktreeHash changes (N2) (562.307875ms)
+✔ P0H-3 non-git: head/worktreeHash=null, gate still runs, configHash follows the text (N5) (498.878292ms)
+✔ P1 atomic write: repeated report writes leave no .tmp-* files and replace the old report (560.452417ms)
+✔ GD1 --dry-run previews only: no command runs, no report/run log, exit 0 (193.649709ms)
+✔ GD2 --dry-run --json: dryRun=true, configPath, correct steps shape, still no side effects (201.657542ms)
+✔ GD2 --dry-run on invalid config still exits 2 (dry-run is not laxer) (978.725916ms)
+✔ help text covers gate usage (including --dry-run) (196.395125ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9831.95925

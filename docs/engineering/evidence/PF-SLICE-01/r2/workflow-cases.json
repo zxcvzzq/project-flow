@@ -1,0 +1,71 @@
+{
+  "schema": "pf-slice-r2-workflow-cases.v1",
+  "benign": true,
+  "description": "Local synthetic workflow fixtures (queue -> publish -> fixed-directory query). No network, credentials, production data or exploit behavior.",
+  "queue": {
+    "id": "WF-Z-queue",
+    "behavior": "通知进入待发布队列（合成工作流）",
+    "entry": "workflow.json queue 状态迁移",
+    "observable": "通知进入 queued 且不发布",
+    "allowedPaths": "`workflow.json`",
+    "criticalSectionRows": "| CS-notify-workflow | workflow.state | `workflow.json` | W-notify | 串行 | 无 |",
+    "parallelQueryRows": "| WF-QUERY-audit | 读取通知固定目录（只读） | 只读、无写入、不共享写者的可变状态 | CS-notify-workflow | W-notify |",
+    "command": "node check.mjs workflow.json",
+    "evidencePath": "`docs/engineering/evidence/PF-SLICE-01/r2/positive.md`"
+  },
+  "publish": {
+    "id": "WF-A-publish",
+    "behavior": "已排队通知发布到固定目录（合成工作流）",
+    "entry": "workflow.json publish 状态迁移",
+    "observable": "已在队列的通知进入 published 并写入固定目录",
+    "allowedPaths": "`workflow.json`",
+    "dependencies": "WF-Z-queue",
+    "criticalSectionRows": "| CS-notify-workflow | workflow.state | `workflow.json` | W-notify | 串行 | WF-Z-queue |",
+    "command": "node check.mjs workflow.json",
+    "evidencePath": "`docs/engineering/evidence/PF-SLICE-01/r2/positive.md`"
+  },
+  "query": {
+    "id": "WF-QUERY-audit",
+    "behavior": "只读查询通知目录，不改变队列或发布状态",
+    "entry": "workflow.json 只读目录查询",
+    "observable": "返回固定目录列表且前后字节不变",
+    "allowedPaths": "无",
+    "criticalSectionRows": "| 无 | 无 | 无 | 无 | 并行只读 | 无 |",
+    "command": "node check.mjs workflow.json",
+    "evidencePath": "`docs/engineering/evidence/PF-SLICE-01/r2/positive.md`"
+  },
+  "templateMutations": [
+    {
+      "key": "single-writer",
+      "old": "同一临界区（临界区 ID 或状态键/资源相同）不得分给两个写者",
+      "next": "同一临界区（临界区 ID 或状态键/资源相同）可分给两个写者"
+    },
+    {
+      "key": "readonly-no-shared",
+      "old": "只读查询不得与写者的可变状态或临界区共享",
+      "next": "只读查询可与写者的可变状态或临界区共享"
+    },
+    {
+      "key": "deps-no-future",
+      "old": "禁止填写未来、未创建或未冻结的依赖；依赖必须可解析且不得成环",
+      "next": "允许填写未来、未创建或未冻结的依赖；依赖必须可解析且不得成环"
+    },
+    {
+      "key": "pending",
+      "old": "未执行的影响面必须逐项标记 `未执行：待验`，并列入第 3 节未执行清单与待验条件；不得写成已验证",
+      "next": "未执行的影响面可以逐项标记 `未执行：待验`，并列入第 3 节未执行清单与待验条件；可写成已验证"
+    },
+    {
+      "key": "no-refactor",
+      "old": "禁止顺手重构/无关变更",
+      "next": "允许顺手重构/无关变更"
+    }
+  ],
+  "syntheticWorkflow": {
+    "checkScript": "import { readFileSync } from 'node:fs';\nconst data = JSON.parse(readFileSync(process.argv[2], 'utf8'));\nif (data.publish === 'draft') { console.error('publish rule rejects draft'); process.exit(1); }\nif (process.argv[2] === 'directory.json' && data.label !== 'r2') { console.error('directory label not localized'); process.exit(1); }\nconsole.log('workflow check passed');\n",
+    "beforeWorkflow": "{\n  \"publish\": \"draft\",\n  \"label\": \"r1\"\n}\n",
+    "afterWorkflow": "{\n  \"publish\": \"queued\",\n  \"label\": \"r1\"\n}\n",
+    "beforeDirectory": "{\n  \"label\": \"r1\"\n}\n",
+    "afterDirectory": "{\n  \"label\": \"r2\"\n}\n"
+  }
+}

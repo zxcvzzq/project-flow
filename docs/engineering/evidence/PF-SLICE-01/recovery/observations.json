@@ -1,0 +1,74 @@
+{
+  "schema": "pf-slice-recovery-observations.v1",
+  "task_id": "PF-SLICE-01",
+  "generator": "docs/engineering/evidence/PF-SLICE-01/recovery/workflow-observation.mjs",
+  "generated_at": "2026-12-17T16:30:03.025Z",
+  "fixture": {
+    "kind": "ordinary synthetic workflow check",
+    "before_commit": "19e0a7302a281195425095ad7a48dbf7bd283018",
+    "after_commit": "962fbeed053e8d01631b9ee88112e8f5d39bb7c9",
+    "before_workflow_sha256": "180c74ebb1fe79a5b7e532a92ac40e03acad69478788cf713996120aa657dd84",
+    "after_workflow_sha256": "1ad54b259188bf017759ca996b3eca4e1831ca71e1e7a9f1b4f6802a1908eec3",
+    "directory_sha256": "50624161909f031c4d892833d219ddca21ea0a08df40c41e68e817f7862576aa"
+  },
+  "observations": [
+    {
+      "observation_id": "rec-obs-publish-19e0a7302a28-1",
+      "fixture_kind": "publish",
+      "snapshot": "19e0a7302a281195425095ad7a48dbf7bd283018:workflow.json",
+      "command": "node check.mjs publish workflow.json",
+      "exit": 1,
+      "output": "PUBLISH_REJECT draft",
+      "output_sha256": "27ffe3364cd5dcbbc30485a10dfce15b9c6ec802691dc2dd3da2b03c51147122",
+      "impact": "发布前置检查"
+    },
+    {
+      "observation_id": "rec-obs-publish-962fbeed053e-0",
+      "fixture_kind": "publish",
+      "snapshot": "962fbeed053e8d01631b9ee88112e8f5d39bb7c9:workflow.json",
+      "command": "node check.mjs publish workflow.json",
+      "exit": 0,
+      "output": "PUBLISH_OK queued",
+      "output_sha256": "d860e6c45400fc081f35dd545c6475e0edeaf5a852ad82a98cf2fc3c4bc3c348",
+      "impact": "发布前置检查"
+    },
+    {
+      "observation_id": "rec-obs-catalog-962fbeed053e-0",
+      "fixture_kind": "catalog",
+      "snapshot": "962fbeed053e8d01631b9ee88112e8f5d39bb7c9:workflow.json",
+      "command": "node check.mjs catalog workflow.json",
+      "exit": 0,
+      "output": "CATALOG_OK metadata-read localization=UNRUN",
+      "output_sha256": "daf65c58939e3bdb1231fd05ab16058341f0d7483a9186bc6313e19ac6a09618",
+      "impact": "目录元数据检查"
+    },
+    {
+      "observation_id": "rec-obs-localization-962fbeed053e-0",
+      "fixture_kind": "localization",
+      "snapshot": "962fbeed053e8d01631b9ee88112e8f5d39bb7c9:directory.json",
+      "command": "node check.mjs localization directory.json",
+      "exit": 0,
+      "output": "LOCALIZATION_OK r2",
+      "output_sha256": "3412225d309efc39d4d905e86528728dc1738fbe1364106cfe8b6039c34525a0",
+      "impact": "目录本地化检查"
+    }
+  ],
+  "impact_records": [
+    {
+      "observation_id": "rec-obs-publish-962fbeed053e-0",
+      "impact": "发布前置检查",
+      "command": "node check.mjs publish workflow.json",
+      "exit": 0,
+      "outcome": "passed",
+      "output_sha256": "d860e6c45400fc081f35dd545c6475e0edeaf5a852ad82a98cf2fc3c4bc3c348"
+    },
+    {
+      "observation_id": "rec-obs-localization-962fbeed053e-0",
+      "impact": "目录本地化检查",
+      "command": "node check.mjs localization directory.json",
+      "exit": 0,
+      "outcome": "passed",
+      "output_sha256": "3412225d309efc39d4d905e86528728dc1738fbe1364106cfe8b6039c34525a0"
+    }
+  ]
+}
