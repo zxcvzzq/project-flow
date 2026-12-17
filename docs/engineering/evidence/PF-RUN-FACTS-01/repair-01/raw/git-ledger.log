@@ -1,0 +1,101 @@
+✖ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (15.885792ms)
+✔ PF-EFF-04: readAgentRunRecords merges legacy in-repo rows with external rows (77.677541ms)
+✔ PF-EFF-04: invalid FLOW_HOME on a git project throws instead of silently dropping rows (125.056041ms)
+✔ PF-EFF-04: an unreadable external ledger throws and never hides the failure (70.116916ms)
+✔ PF-EFF-04: runs CLI on a git project lists legacy and external rows together (242.238208ms)
+✔ PF-EFF-04-FIX C1: git exiting 128 with a non-not-a-repository message fails closed, no in-worktree ledger (322.643292ms)
+✔ PF-EFF-04-FIX C1: an unexpected git exit code surfaces the code and stderr (268.962625ms)
+✔ PF-EFF-04-FIX C1: git missing from PATH fails closed (spawn ENOENT is not "non-git") (67.122292ms)
+✔ PF-EFF-04-FIX C1: a non-executable git binary (EACCES) fails closed (69.648417ms)
+✔ PF-EFF-04-FIX C1: a git probe that exceeds its timeout fails closed (~5s by design) (10073.490208ms)
+✔ PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git (26.291667ms)
+✖ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (7.011458ms)
+✔ PF-EFF-04-FIX C2: a normal git worktree still resolves to the external per-project ledger (60.10175ms)
+✔ PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers (93.903833ms)
+✔ PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory (99.8975ms)
+✔ PF-EFF-04-FIX2 C1: a fake git shim reproducing the canonical message fails closed while an ancestor .git is visible (300.574708ms)
+✖ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (8.084166ms)
+✔ PF-EFF-04-FIX2 C1: a subdirectory of a healthy repository still resolves to the external ledger (107.737ms)
+✖ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (104.797125ms)
+✔ PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed (106.291417ms)
+✔ PF-EFF-04-FIX3 C2: a healthy repository subdirectory reached through a symlink keeps the external partition (109.082959ms)
+✖ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (7.03925ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 17
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12457.886458
+
+✖ failing tests:
+
+test at tests/agent-runs.test.ts:267:1
+✖ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (15.885792ms)
+  Error [AgentRunsInputError]: git reports "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/tmp/flow-eff04-nongit-VKiQXN" as not a repository, but a .git entry is visible at ancestor "/Users/zhuzhaoqi": the repository is corrupt or unreadable, so its identity could not be established (git: fatal: not a git repository (or any of the parent directories): .git).
+      at gitProjectRoot (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/src/core/agent-runs.ts:591:13)
+      at runnerLedgerPaths (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/src/core/agent-runs.ts:649:20)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/tests/agent-runs.test.ts:271:19)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    hint: 'Fix repository access (permissions, `git config --global --add safe.directory <path>`, or restore the .git entry), then retry; project-flow refuses to write runner ledgers into the worktree while the git state is ambiguous.',
+    path: '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/tmp/flow-eff04-nongit-VKiQXN'
+  }
+
+test at tests/agent-runs.test.ts:495:1
+✖ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (7.011458ms)
+  Error [AgentRunsInputError]: git reports "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/tmp/flow-eff04fix-nongit-YQYff2" as not a repository, but a .git entry is visible at ancestor "/Users/zhuzhaoqi": the repository is corrupt or unreadable, so its identity could not be established (git: fatal: not a git repository (or any of the parent directories): .git).
+      at gitProjectRoot (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/src/core/agent-runs.ts:591:13)
+      at Module.runnerLedgerPaths (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/src/core/agent-runs.ts:649:20)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/tests/agent-runs.test.ts:499:24)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    hint: 'Fix repository access (permissions, `git config --global --add safe.directory <path>`, or restore the .git entry), then retry; project-flow refuses to write runner ledgers into the worktree while the git state is ambiguous.',
+    path: '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/tmp/flow-eff04fix-nongit-YQYff2'
+  }
+
+test at tests/agent-runs.test.ts:605:1
+✖ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (8.084166ms)
+  Error [AgentRunsInputError]: git reports "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/tmp/flow-eff04fix2-nongit-NinzGx/packages/app" as not a repository, but a .git entry is visible at ancestor "/Users/zhuzhaoqi": the repository is corrupt or unreadable, so its identity could not be established (git: fatal: not a git repository (or any of the parent directories): .git).
+      at gitProjectRoot (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/src/core/agent-runs.ts:591:13)
+      at Module.runnerLedgerPaths (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/src/core/agent-runs.ts:649:20)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/tests/agent-runs.test.ts:611:24)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    hint: 'Fix repository access (permissions, `git config --global --add safe.directory <path>`, or restore the .git entry), then retry; project-flow refuses to write runner ledgers into the worktree while the git state is ambiguous.',
+    path: '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/tmp/flow-eff04fix2-nongit-NinzGx/packages/app'
+  }
+
+test at tests/agent-runs.test.ts:658:1
+✖ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (104.797125ms)
+  AssertionError [ERR_ASSERTION]: message must name the corrupt ancestor: git reports "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/tmp/flow-eff04fix3-c1-alias-sABmHr/link" as not a repository, but a .git entry is visible at ancestor "/Users/zhuzhaoqi": the repository is corrupt or unreadable, so its identity could not be established (git: fatal: not a git repository (or any of the parent directories): .git).
+      at assertCorruptAncestor (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/tests/agent-runs.test.ts:541:10)
+      at Object.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/tests/agent-runs.test.ts:665:25)
+      at expectedException (node:assert:578:17)
+      at expectsError (node:assert:703:21)
+      at strict.throws (node:assert:759:3)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/tests/agent-runs.test.ts:663:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:718:1
+✖ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (7.03925ms)
+  Error [AgentRunsInputError]: git reports "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/tmp/flow-eff04fix3-nongit-jWc8Qc/link" as not a repository, but a .git entry is visible at ancestor "/Users/zhuzhaoqi": the repository is corrupt or unreadable, so its identity could not be established (git: fatal: not a git repository (or any of the parent directories): .git).
+      at gitProjectRoot (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/src/core/agent-runs.ts:591:13)
+      at Module.runnerLedgerPaths (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/src/core/agent-runs.ts:649:20)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/candidate/tests/agent-runs.test.ts:726:24)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    hint: 'Fix repository access (permissions, `git config --global --add safe.directory <path>`, or restore the .git entry), then retry; project-flow refuses to write runner ledgers into the worktree while the git state is ambiguous.',
+    path: '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/tmp/flow-eff04fix3-nongit-jWc8Qc/link'
+  }
+
+exit=1

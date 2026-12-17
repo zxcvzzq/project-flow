@@ -106,7 +106,7 @@ export interface AgentRunEntry extends AgentRunLifecycleFields {
   exitCode: number;
   failure: FailureKind | 'none';
   signal: string;
-  durationMs: number;
+  durationMs?: number;
   receiptPath: string;
   delivered?: boolean;
   ok?: boolean;
@@ -225,7 +225,7 @@ function projectLifecycleFields(value: Record<string, unknown>): ProjectedLifecy
 
   if (!lifecycle) {
     // Legacy v1 row: additive lifecycle fields are absent; keep the exact old shape.
-    return {};
+    return typeof value.sessionRef === 'string' ? { sessionRef: value.sessionRef } : {};
   }
   if (!isNonEmptyString(value.endedAt)) return null;
   return {
@@ -279,10 +279,10 @@ function projectAgentRunEntry(
   if (typeof signal !== 'string') return null;
 
   const durationMs = value.durationMs;
-  if (typeof durationMs !== 'number' || !Number.isFinite(durationMs) || durationMs < 0) return null;
+  if (durationMs !== undefined && (typeof durationMs !== 'number' || !Number.isFinite(durationMs) || durationMs < 0)) return null;
 
   const lifecycle = projectLifecycleFields(value);
-  if (lifecycle === null) return null;
+  if (lifecycle === null || (lifecycle.phase === 'ended' && durationMs === undefined)) return null;
 
   const { agent, modelName, effort } = value;
   if (includeModelIdentity) {
@@ -309,7 +309,7 @@ function projectAgentRunEntry(
     exitCode,
     failure,
     signal,
-    durationMs,
+    ...(durationMs !== undefined ? { durationMs } : {}),
     receiptPath,
     ...(typeof value.delivered === 'boolean' ? { delivered: value.delivered } : {}),
     ...(typeof value.ok === 'boolean' ? { ok: value.ok } : {}),
@@ -382,7 +382,15 @@ function projectOpenAttemptEntry(value: Record<string, unknown>): OpenAttemptEnt
 }
 
 /** Parse ledger text: skip blank lines without counting them; only count bad lines. */
-function parseAgentRunEntries(text: string, includeModelIdentity: boolean): AgentRunParseResult {
+function parseAgentRunEntries(
+  text: string,
+  includeModelIdentity: boolean,
+  identities?: WeakMap<AgentRunEntry | OpenAttemptEntry, string>,
+): AgentRunParseResult {
+  const rememberIdentity = (row: AgentRunEntry | OpenAttemptEntry, input: Record<string, unknown>): void => {
+    if (identities === undefined) return;
+    identities.set(row, JSON.stringify(Object.fromEntries(Object.keys(input).sort().map((key) => [key, input[key]]))));
+  };
   const records: AgentRunEntry[] = [];
   const openAttempts: OpenAttemptEntry[] = [];
   let invalid = 0;
@@ -402,7 +410,10 @@ function parseAgentRunEntries(text: string, includeModelIdentity: boolean): Agen
     if (parsed.schemaVersion === 1 && (parsed.phase === 'queued' || parsed.phase === 'started')) {
       const open = projectOpenAttemptEntry(parsed);
       if (open === null) invalid += 1;
-      else openAttempts.push(open);
+      else {
+        openAttempts.push(open);
+        rememberIdentity(open, parsed);
+      }
       continue;
     }
     const projected = projectAgentRunEntry(parsed, includeModelIdentity);
@@ -411,6 +422,7 @@ function parseAgentRunEntries(text: string, includeModelIdentity: boolean): Agen
       continue;
     }
     records.push(projected);
+    rememberIdentity(projected, parsed);
   }
   return { records, invalid, openAttempts };
 }
@@ -706,10 +718,10 @@ export function resolveStartSemantics(input: StartSemanticsInput): StartSemantic
     Number.isFinite(input.durationMs) &&
     input.durationMs >= 0
   ) {
-    return {
-      semantics: 'inferred',
-      inferredStartedAt: new Date(Date.parse(input.endedAt) - input.durationMs).toISOString(),
-    };
+    const inferred = new Date(Date.parse(input.endedAt) - input.durationMs);
+    if (Number.isFinite(inferred.getTime())) {
+      return { semantics: 'inferred', inferredStartedAt: inferred.toISOString() };
+    }
   }
   if (typeof input.queuedAt === 'string' && isNonEmptyString(input.queuedAt)) {
     return { semantics: 'queued' };
@@ -853,21 +865,23 @@ export function readAgentRunRecords(
   const legacy = readLedgerText(legacyPath, 'legacy ');
   const external = distinct ? readLedgerText(externalPath, 'external ') : null;
 
-  const legacyParsed = parseAgentRunEntries(legacy.text, includeModelIdentity);
-  const externalParsed = external === null ? null : parseAgentRunEntries(external.text, includeModelIdentity);
+  const identities = includeModelIdentity ? undefined : new WeakMap<AgentRunEntry | OpenAttemptEntry, string>();
+  const legacyParsed = parseAgentRunEntries(legacy.text, includeModelIdentity, identities);
+  const externalParsed = external === null ? null : parseAgentRunEntries(external.text, includeModelIdentity, identities);
 
-  // projectAgentRunEntry builds a canonical field order, so stringify equality is a
-  // reliable "same row, two sources" test.
-  const externalIdentity = new Set((externalParsed?.records ?? []).map((record) => JSON.stringify(record)));
+  // Public rows use normalized raw identity before removing model details. Strict
+  // readers retain their previous canonical projected cross-source matching.
+  const identityOf = (record: AgentRunEntry | OpenAttemptEntry): string => identities?.get(record) ?? JSON.stringify(record);
+  const externalIdentity = new Set((externalParsed?.records ?? []).map(identityOf));
   const records: AgentRunEntry[] = legacyParsed.records.filter(
-    (record) => !externalIdentity.has(JSON.stringify(record)),
+    (record) => !externalIdentity.has(identityOf(record)),
   );
   if (externalParsed !== null) records.push(...externalParsed.records);
 
   const externalOpen = externalParsed?.openAttempts ?? [];
-  const externalOpenIdentity = new Set(externalOpen.map((record) => JSON.stringify(record)));
+  const externalOpenIdentity = new Set(externalOpen.map(identityOf));
   const openAttempts: OpenAttemptEntry[] = legacyParsed.openAttempts.filter(
-    (record) => !externalOpenIdentity.has(JSON.stringify(record)),
+    (record) => !externalOpenIdentity.has(identityOf(record)),
   );
   openAttempts.push(...externalOpen);
 
@@ -879,9 +893,17 @@ export function readAgentRunRecords(
   // queued/started rows as partial attempts (phase=queued|started, no exitCode/failure);
   // strict readers (scoring, provenance, adaptive routing pass true) only receive ended
   // attempts in `records` and read open rows from `openAttempts` when they need them.
+  // Keep one copy of an identical projected row even within a single ledger.
+  // Different rows with the same key remain separate; these are not duplicates.
+  const seenPublic = new Set<string>();
   const publicRecords: AgentRunEntry[] = includeModelIdentity
     ? records
-    : [...records, ...(openAttempts as unknown as AgentRunEntry[])];
+    : [...records, ...(openAttempts as unknown as AgentRunEntry[])].reverse().filter((row) => {
+        const identity = identityOf(row);
+        if (seenPublic.has(identity)) return false;
+        seenPublic.add(identity);
+        return true;
+      }).reverse();
   return {
     path,
     exists,

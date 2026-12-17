@@ -1,0 +1,9 @@
+Raw outputs are preserved in raw/.
+typecheck: npm run typecheck; exit 0.
+project-status: node --test tests/project-status-core.test.ts; 39/39, exit 0.
+cli-repair: node --test --test-name-pattern='repair:' tests/agent-runs.test.ts; 1/1, exit 0.
+run-facts: node --test --test-name-pattern='PF-RUN-FACTS-01' tests/agent-runs.test.ts tests/project-status-core.test.ts; 11/11, exit 0.
+git-healthy: four selected normal external and legacy Git-ledger tests; 4/4, exit 0.
+Raw broader fixture trial under home and pilot with altered Git ceiling both include non-green results; not a full acceptance. Existing golden file is unmodified; complete expected projection checks amend only explicit legacy clock facts and snapshot ID in the allowed test.
+
+Comparable broad exact-base run: 60 passed / 9 failed, candidate 63 passed / 9 failed; the 9 prior Git-ancestor fixture test names match.

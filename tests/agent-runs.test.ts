@@ -996,3 +996,18 @@ test('PF-RUN-FACTS-01 C2: an unwritable agent-run ledger produces explicit write
   // No fabricated ledger row exists: the path is still the blocking directory.
   assert.equal(readFileSync(partition.quota, 'utf8').trim().split('\n').length, 1);
 });
+
+
+test('PF-RUN-FACTS-01 repair: CLI collapses exact attempts within one ledger without rewriting it', (t) => {
+  const original = entry({ runId: 'r-original' });
+  const other = entry({ runId: 'r-other', at: '2026-12-01T12:00:00.000Z' });
+  const lines = [original, other, { ...original }];
+  const fixture = makeProject(t, serialize(lines));
+  const before = readFileSync(fixture.ledger, 'utf8');
+  const res = runCli(['runs', '--dir=' + fixture.dir, '--json']);
+  assert.equal(res.status, 0, String(res.stderr));
+  const data = parseJson(String(res.stdout));
+  assert.equal(data.total, 2);
+  assert.deepEqual(data.records.map((row: {runId: string}) => row.runId), ['r-other', 'r-original']);
+  assert.equal(readFileSync(fixture.ledger, 'utf8'), before);
+});

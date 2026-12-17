@@ -1,78 +1,64 @@
 ---
-title: 交付记录 · PF-RUN-FACTS-01 可重放的 attempt 与真实起止
+title: 交付记录 · PF-RUN-FACTS-01 隔离返工
 doc_type: delivery_receipt
 status: DONE_WITH_UNVERIFIED
-owner: dsh-deepseek
+owner: a1-replacement-builder
 last_verified: 2026-12-18
-verified_against: 0690b7100f0a089d7ba06b939ee1b6e4e8412145
+verified_against: 786e9df1f6180fdc47d7298064b127ece36cc4d5
 ---
 
 # 交付记录：PF-RUN-FACTS-01
 
 ## 一句话结果
 
-在冻结写集内扩展普通 `flow run` 写入与 `runs`/`project-status` 读模型：新行保留 `schemaVersion:1` 并显式记录 `project/projectKey/taskId/runId/attempt/role/queuedAt/startedAt/endedAt/cwd/cwdId/sessionSource/sessionRef`（`at` 为收尾时刻、`durationMs=endedAt-startedAt`），spawn 前把 queued/started 开放行写入普通 clone 分区账本并在结束时原位替换，崩溃只留开放行；读模型对 open 行给 `run-partial` partial 诊断、对同键冲突给 `run-key-conflict` 且保留 `roleCandidates` 角色歧义，支持 queued/observed/inferred/unknown 起点语义且不把缺项推成完成或再次叠加 `durationMs`；旧 v1 行保持原投影（documented legacy compatibility）。候选交付提交 D1=`0690b7100f0a089d7ba06b939ee1b6e4e8412145`（本回执与 manifest 在随后同工具提交中落盘；不声称恢复历史 `021c609`，不声称旧审计适用）。
+在已审候选 `786e9df1f6180fdc47d7298064b127ece36cc4d5` 的直接子版本修复了三个问题：旧终态 `at` 是结束时刻；矛盾的 session/start 不产生已观察时长或交付事实；普通查询折叠同一账本的精确重复。原写入入口和以往证据保持不变。新提交由 Lead 从 Git 精确固定，本回执以被审父版本为对照，不是签批。
 
 ## 变更文件
 
 - `src/core/agent-runs.ts`
-- `src/commands/run.ts`
-- `src/commands/agent-runs.ts`
 - `src/core/project-status.ts`
 - `tests/agent-runs.test.ts`
 - `tests/project-status-core.test.ts`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/verify-positive.mjs`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/verify-negative.mjs`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/positive.md`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/negative.md`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/regression.md`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/raw/positive-raw.json`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/raw/positive-raw.stderr`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/raw/negative-raw.json`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/raw/negative-raw.stderr`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/raw/red-before.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/raw/green-targeted.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/raw/typecheck.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/raw/npm-check.log`
-- `docs/engineering/evidence/PF-RUN-FACTS-01/manifest.json`
-- `docs/engineering/tasks/交付-PF-RUN-FACTS-01.md`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/positive.md`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/negative.md`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/regression.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/manifest.json`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/cli-ceiling-first.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/cli-repair.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/extended-base.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/extended-first.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/git-healthy.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/git-ledger.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/project-status.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/red-targeted.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/run-facts.log`
+- `docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/typecheck.log`
 
 ## 逐条判据结论
 
-| 判据 | 结论 | 证据 |
+| 判据 | Builder 自检 | 证据 |
 |---|---|---|
-| C1 | 达成（builder 自检）：临时 clone 两个 worktree 跑两次 `flow run`（一次两候选：quota 失败后成功），`flow runs --json` 逐键读回 3 条新行 + 1 条旧 v1 行（`invalid=0,total=4`）；旧 v1 行无新字段保持原投影；同 run 两候选共享 `runId/cwdId`，两 worktree `cwdId/cwd` 不同而 `projectKey` 相同；每条新行 `at=endedAt` 且 `durationMs===endedAt-startedAt`（真实端点差）；`project-status` 读到同账本 4 行 | `docs/engineering/evidence/PF-RUN-FACTS-01/positive.md`、`raw/positive-raw.json`（脚本 exit 0，30 项断言） |
-| C2 | 达成（builder 自检）：真实 SIGKILL 中断仅留 started 行，`flow runs` 标 `phase=started partial=start-only` 且无 `exitCode/endedAt`，`project-status` 给 `run-partial`、`endedAt/durationMs/delivered` 均 unknown 且未推成完成；重复行折叠+同键冲突给 `run-duplicate-dropped`/`run-key-conflict` 且 `roleCandidates=[auditor,builder]`；账本不可写给 queue/start/end 三条 `ledger-write-failed` 写入诊断且不伪造行；旧结束行 `at=10:01` 与 started 行合并为单 attempt，`durationMs=60000` 为端点差（非 at+duration 的 120000）；另由单元测试覆盖 queued/inferred/unknown 起点语义 | `docs/engineering/evidence/PF-RUN-FACTS-01/negative.md`、`raw/negative-raw.json`（脚本 exit 0，15 项断言）及 `tests/project-status-core.test.ts` |
-| C3 | 达成（builder 自检）：实际 diff 只含冻结写集内路径；回执列 C1/C2 命令、退出码、原件与未验证；`regression.md` 给出 base/candidate 可定位 blob 与先红后绿（基线 8/8 fail exit1 → 候选 8/8 pass exit0）；fresh manifest 记录相对路径、字节数、SHA-256、来源 actor、时间与目标提交；未做独立审计/签批 | `docs/engineering/evidence/PF-RUN-FACTS-01/regression.md`、`manifest.json`、`raw/red-before.log`、`raw/green-targeted.log`、`raw/npm-check.log` |
+| C1 | 保留普通 runner 两次临时 worktree 场景、队列与真实端点的区分；旧终态保留真实结束，有时长可带推断起点，无时长不伪造 | `repair-01/positive.md`、`repair-01/raw/run-facts.log` |
+| C2 | session 或显式开始冲突在两种输入顺序下均标出、保留原行和收尾时刻；精确重复查询只计一次 | `repair-01/negative.md`、`repair-01/raw/project-status.log`、`repair-01/raw/cli-repair.log` |
+| C3 | 只改白名单文件及本轮证据，保留历史原件；提交父版本和逐件 SHA-256 可复核 | `repair-01/manifest.json`、`repair-01/regression.log` |
 
 ## 验证证据
 
-1. C1 正例：`TMPDIR=/tmp node docs/engineering/evidence/PF-RUN-FACTS-01/verify-positive.mjs` → exit 0，`raw/positive-raw.json`（30 checks 全 true；run1/run2/runs/project-status 退出码均 0）。
-2. C2 反例：`TMPDIR=/tmp node docs/engineering/evidence/PF-RUN-FACTS-01/verify-negative.mjs` → exit 0，`raw/negative-raw.json`（15 checks 全 true；包含真实 SIGKILL 中断、重复/冲突、账本不可写、旧行收尾时刻合并）。
-3. 定向新增用例：`TMPDIR=/tmp node --test --test-name-pattern='PF-RUN-FACTS-01' tests/agent-runs.test.ts tests/project-status-core.test.ts` → `tests 8 / pass 8 / fail 0`，exit 0（`raw/green-targeted.log`）；同一组测试对基线 `1a682b6` 临时导出树先红 `0 pass / 8 fail`，exit 1（`raw/red-before.log`）。
-4. 类型检查：`npm run typecheck` → exit 0（`raw/typecheck.log`）。
-5. 全量回归：`TMPDIR=/tmp npm run check` → typecheck exit 0 + `tests 1222 / pass 1222 / fail 0`，exit 0（`raw/npm-check.log`；因 harness 默认 TMPDIR 位于含 `$HOME/.git` 的目录、既有非 git 用例前提不成立，基线同样会失败，故命令显式设置 `TMPDIR=/tmp`，未改产品判定逻辑）。
-6. 未运行项：未运行正式 gate、push、merge、auto --yes、release、独立审计或签批；未运行 check-return 于回执写入前（最终提交后由 builder 另行自检，不在回执中预写结果）。
+- 先红：冻结父版本，使用同三项新断言，0/3，exit 1。后绿：候选新增三项随 PF-RUN-FACTS-01 定向总组 11/11，exit 0。
+- project-status 全组 39/39；4 项正常 Git 账本回归 4/4；类型检查 exit 0。
+- 更宽范围的已有测试在本机 home Git 祖先目录下的隔离夹具中有失败，原始输出在本轮附档，未把本轮标为全套已通过。
 
 ## 未验证
 
-- 未做独立审计/正式签批/正式状态设置；本回执仅为独立 Builder 的本地候选自检。
-- 真实外部执行器/供应商网络中断未复现；C2 中断以本地假执行器 + 真实 SIGKILL 进程验证。
-- 旧 v1 单行仍保留既有投影（兼容 golden/旧测试），其纠正后的 inferred 起点语义只在 lifecycle 行及 legacy-end+start 合并中体现；未改动旧单行既有输出字段。
-- 未覆盖并发多写者下 open 行替换的实际竞争压力测试（复用同一 `<file>.lock`，但本轮只验证了顺序双 worktree 与既有并发 append 回归）。
-- 环境说明：默认 harness TMPDIR 造成既有非 git 用例环境性失败（基线同样），本轮通过显式 `TMPDIR=/tmp` 完成全量回归；该环境因素未写成产品修复。
+独立原口径的 32 项、全量测试、真实 Provider、正式验收均未由 Builder 确认；原 26/32 独审证据保留，待独审者按新版本复验。
 
 ## 自决记录
 
-- 选择把 queued/started 开放行写在普通 `agent-runs.jsonl` 并用同一锁原位替换而非新增 sidecar：复用 clone 分区与既有读模型/命令层白名单，且崩溃时天然留下 start 行；未越出冻结写集。
-- 为保持既有 golden/旧测试逐字节兼容，旧 v1 单行投影不改字段/值，只对带 lifecycle 字段的新行及 legacy-end+open-start 合并输出新可选字段；新字段均为可选附加，不破坏 v1 契约。
-- 新增 `run-partial` 诊断与 `ledgerDiagnostics` 结构化写入诊断；同键冲突保留最早 `at` 记录并追加 `roleCandidates` 显示角色歧义，不静默选边。
-- 测试命令显式使用 `TMPDIR=/tmp` 以绕开 harness 环境（home 为 git 仓库）导致的既有基线伪失败；未修改环境判定代码。
+保留旧 golden 原件，在允许的测试文件里逐项写明合法的时间事实差异，仍精确对比整份结果。严格读者原去重和残留行为不变；普通查询以原始记录内容识别完全相同的行，不能因不同原始记录投影后形状相同而吞掉它。
 
 ## 需要人工复核
 
-- 独立复核/审计与正式签批由后续角色执行；请复核 `run-partial`/`ledger-write-failed` 诊断命名与旧 v1 单行兼容边界是否满足冻结合同预期。
-- 请确认在目标环境中 `TMPDIR=/tmp` 的测试入口约定（或由 CI 提供不在仓库祖先链内的临时目录）。
+用直接父对象绑定新提交、回执 blob 和清单，逐条复验不再依赖本地自证。
 
 ## 需要决定
 
@@ -80,10 +66,8 @@ verified_against: 0690b7100f0a089d7ba06b939ee1b6e4e8412145
 
 ## 经验系统交付检查
 
-- 采用：`LESSON-GEN-003`（独立复核实际结果）——C1/C2 均以临时 clone、真实 SIGKILL 与用户 CLI 实际输出取证，未以口头推断代替结果。
-- 未采用：`OP-006`（按任务包 rejected：本片优先采用冻结快照中与独验反例直接对应的条目，不另注入泛标签命中）。
-- 新增：无新增。
+采用 LESSON-GEN-003：保留明确的先红后绿、真实退出码及比较基线；过去的结果不冒充新成果。
 
 ## 本次发现
 
-无新增
+无新增经验

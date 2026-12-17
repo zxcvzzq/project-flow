@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-RUN-FACTS-01",
+  "actor": "a1-replacement-builder",
+  "generatedAt": "2026-12-17T23:09:23.800969+00:00",
+  "baseCommit": "786e9df1f6180fdc47d7298064b127ece36cc4d5",
+  "targetCommitNote": "The single direct child commit outer seal includes this manifest and its receipt. The direct parent is the exact prior audited candidate.",
+  "items": [
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/negative.md",
+      "size": 719,
+      "sha256": "142cdf6e87644a6aef2479d544a7e026b05f10a8e1909a0dff32ab5db5d6f808",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/positive.md",
+      "size": 728,
+      "sha256": "d350a7c3fb1ccd837accc5e42b74c8d0fccee4049552fa10afa85de1a99c685c",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/cli-ceiling-first.log",
+      "size": 1041,
+      "sha256": "2d70f1956f1fcaa5faaa20f88b84d26f5806574649c0f0c1e82f74d0d6b30585",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/cli-repair.log",
+      "size": 233,
+      "sha256": "2e0c7b1632099db2a8ea8aaf598fc69e7e81b8b138deb73227b507c237386007",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/extended-base.log",
+      "size": 13572,
+      "sha256": "2c4924913cad7221080a5a6892d83371e51b6eb138ffbd7a73cf9a3a12048a0e",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/extended-first.log",
+      "size": 13779,
+      "sha256": "af807765a301e00fbc9d98c725da94531e5c2a66c2e54d5f351a0869b49e2cef",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/git-healthy.log",
+      "size": 535,
+      "sha256": "81624d7d828fcfce974dda30f7c3c82ff16565f5f888ef6b81e3e5d938d44fe8",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/git-ledger.log",
+      "size": 10024,
+      "sha256": "e4cbb522d4da72492070976e717f109a63c7aec213c9f9aada04743a9690380f",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/project-status.log",
+      "size": 4072,
+      "sha256": "1bf43fe323198538def872614ad096784e8313d0e0ad4c0a518682169f93c3f6",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/red-targeted.log",
+      "size": 3315,
+      "sha256": "d8abf1e131726e98879a9f49427a1c5191b6c9e9ff30d575c2e05b8326ac5d9a",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/run-facts.log",
+      "size": 1481,
+      "sha256": "41a3414e17232a8f408a465a54471ad0d22d9ee8322932cb660aeb728504c361",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/raw/typecheck.log",
+      "size": 56,
+      "sha256": "a2ab78adf93a4097847e1cdb0829ea770c7ed528e5d9b6d64b63e5b5cb313e7a",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-01/regression.log",
+      "size": 879,
+      "sha256": "5dbc2b4755a0bb36348f90728bc3876b007293470d269d71f83f30576bd386bc",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUN-FACTS-01.md",
+      "size": 3818,
+      "sha256": "0092d9ec5f81933880f9c79721a4929e287fcb8555b48552cbd132566763d46d",
+      "source": "replacement Builder isolated run",
+      "recordedAt": "2026-12-17T23:09:23.800969+00:00"
+    }
+  ]
+}

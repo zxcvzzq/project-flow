@@ -1411,15 +1411,32 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
   }
 
   const keyEntries = [...groups.keys()].sort();
-  const resolved: Array<{ ended?: EndedEntry; open?: OpenEntry; roles: Set<string> }> = [];
+  const resolved: Array<{ ended?: EndedEntry; open?: OpenEntry; roles: Set<string>; timingConflict?: string }> = [];
   let keyConflicts = 0;
   let partialAttempts = 0;
+  const timingConflicts: string[] = [];
   for (const key of keyEntries) {
     const group = groups.get(key);
     if (group === undefined) continue;
     const roles = new Set<string>();
     for (const entry of group.ended) roles.add(entry.record.role);
     for (const entry of group.open) roles.add(entry.open.role);
+    // Compare only explicitly recorded values; missing session/start information
+    // cannot contradict another row. Distinguish conflicts from a legitimate pair.
+    const timedEntries = [...group.ended.map((entry) => ({ value: entry.record, entry })),
+      ...group.open.map((entry) => ({ value: entry.open, entry }))];
+    const differences: string[] = [];
+    for (const field of ['sessionRef', 'startedAt'] as const) {
+      const sources = timedEntries.filter(({ value }) => typeof value[field] === 'string');
+      const values = new Set(sources.map(({ value }) => field === 'startedAt' && isIsoTime(value[field] as string)
+        ? Date.parse(value[field] as string) : value[field]));
+      if (values.size > 1) {
+        differences.push(field + ' at ' + sources.map(({ entry }) =>
+          entry.worktreeId + ':' + entry.blobRelPath + ':' + entry.lineNo).sort().join(', '));
+      }
+    }
+    const timingConflict = differences.length === 0 ? undefined : key + ': ' + differences.join('; ');
+    const conflictCountBefore = keyConflicts;
     let keptEnded: EndedEntry | undefined;
     if (group.ended.length > 0) {
       keptEnded = group.ended[0];
@@ -1471,11 +1488,16 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
         if (Date.parse(entry.open.at) < Date.parse(current.open.at) || !isIsoTime(current.open.at)) keptOpen = entry;
       }
     }
+    if (timingConflict !== undefined) {
+      timingConflicts.push(timingConflict);
+      if (keyConflicts === conflictCountBefore) keyConflicts += 1;
+    }
     const openForMerge = keptEnded !== undefined ? mergedOpen : keptOpen;
     resolved.push({
       ...(keptEnded !== undefined ? { ended: keptEnded } : {}),
       ...(openForMerge !== undefined ? { open: openForMerge } : {}),
       roles,
+      ...(timingConflict !== undefined ? { timingConflict } : {}),
     });
   }
 
@@ -1483,7 +1505,8 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
     pushDiag('run-duplicate-dropped', dupDropped, 'identical ledger records across worktrees/lines collapsed to one run key', null);
   }
   if (keyConflicts > 0) {
-    pushDiag('run-key-conflict', keyConflicts, 'same (taskId, runId, attempt) with differing ledger content; earliest-at record kept', null);
+    pushDiag('run-key-conflict', keyConflicts, 'same (taskId, runId, attempt) with differing ledger content; earliest-at record kept' +
+      (timingConflicts.length ? '; contradictory lifecycle fields: ' + timingConflicts.join(' | ') : ''), null);
   }
   const roleCandidatesFor = (roles: Set<string>, runEvId: string): Partial<Pick<RunStatus, 'roleCandidates'>> =>
     roles.size > 1 ? { roleCandidates: factKnown([...roles].sort(), [runEvId]) } : {};
@@ -1537,62 +1560,27 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
           ? factKnown(record.deliveryFailure, [runEvId])
           : factUnknown<string>('no deliveryFailure recorded on this line', [runEvId]);
       const merged = item.open?.open;
-      const lifecycle = record.phase === 'ended' || merged !== undefined;
-      if (!lifecycle) {
-        // Legacy v1 row: keep the pre-existing projection byte-compatible (documented legacy
-        // compatibility; new rows carry explicit lifecycle fields below).
-        const startMs = isIsoTime(record.at) ? Date.parse(record.at) : Number.NaN;
-        const startedAt = isIsoTime(record.at) ? factKnown(record.at, [runEvId]) : factUnknown<string>('ledger at is not a parseable time', [runEvId]);
-        const endedAt = Number.isFinite(startMs) ? factKnown(new Date(startMs + record.durationMs).toISOString(), [runEvId]) : factUnknown<string>('no parseable end: at unparseable (durationMs present but start unknown)', [runEvId]);
-        const observedMinutes = factKnown(Math.round((record.durationMs / 60000) * 100) / 100, [runEvId]);
-        runs.push({
-          taskId: record.taskId,
-          runId: record.runId,
-          attempt: record.attempt,
-          role: record.role,
-          profile: record.profile,
-          modelAlias: record.model,
-          requestedModel:
-            typeof record.modelName === 'string' ? factKnown(record.modelName, [runEvId]) : factUnknown<string>('legacy line records only the local alias; requested model unknown', [runEvId]),
-          servedModel: factUnknown<string>('v1 has no observable served-model source', [runEvId]),
-          agent: typeof record.agent === 'string' ? factKnown(record.agent, [runEvId]) : factUnknown<string>('legacy line has no agent field', [runEvId]),
-          plannedAgent: taskFacts?.estimate?.agent !== undefined ? factKnown(taskFacts.estimate.agent, [taskFacts.evidenceId]) : factUnknown<string>('task package declares no planned agent', taskFacts === undefined ? [] : [taskFacts.evidenceId]),
-          effort: typeof record.effort === 'string' ? factKnown(record.effort, [runEvId]) : factUnknown<string>('legacy line has no effort field', [runEvId]),
-          executor: record.executor,
-          exitCode: record.exitCode,
-          signal: record.signal,
-          failure: record.failure,
-          startedAt,
-          endedAt,
-          observedMinutes,
-          delivered,
-          ok,
-          deliveryFailure,
-          receiptPresence,
-          runningCoverage: factUnknown<string>('v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only', [runEvId]),
-          worktreeId: kept.worktreeId,
-          evidenceIds: [runEvId],
-          ...roleCandidatesFor(item.roles, runEvId),
-        });
-        continue;
-      }
+      const legacyOnly = record.phase !== 'ended' && merged === undefined;
       const effectiveQueuedAt = record.queuedAt ?? merged?.queuedAt;
-      const effectiveStartedAt = record.startedAt ?? (merged?.phase === 'started' ? merged.startedAt : undefined);
+      const effectiveStartedAt = item.timingConflict === undefined
+        ? record.startedAt ?? (merged?.phase === 'started' ? merged.startedAt : undefined)
+        : undefined;
       const explicitEndedAt = record.phase === 'ended' ? record.endedAt : record.at;
       const startInfo = resolveStartSemantics({
         ...(effectiveStartedAt !== undefined ? { startedAt: effectiveStartedAt } : {}),
         ...(effectiveQueuedAt !== undefined ? { queuedAt: effectiveQueuedAt } : {}),
         ...(explicitEndedAt !== undefined ? { endedAt: explicitEndedAt } : {}),
-        durationMs: record.durationMs,
+        ...(record.durationMs !== undefined ? { durationMs: record.durationMs } : {}),
       });
       const observedStart = startInfo.semantics === 'observed' ? effectiveStartedAt : startInfo.inferredStartedAt;
       const startMs = typeof observedStart === 'string' && isIsoTime(observedStart) ? Date.parse(observedStart) : Number.NaN;
       const endMs = typeof explicitEndedAt === 'string' && isIsoTime(explicitEndedAt) ? Date.parse(explicitEndedAt) : Number.NaN;
       let durationValue: number | undefined;
       if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs) durationValue = endMs - startMs;
-      else if (startInfo.semantics === 'inferred' && Number.isFinite(record.durationMs) && record.durationMs >= 0) durationValue = record.durationMs;
-      const startedAt =
-        startInfo.semantics === 'observed' && effectiveStartedAt !== undefined && isIsoTime(effectiveStartedAt)
+      else if (record.phase !== 'ended' && !Number.isFinite(startMs)) durationValue = record.durationMs;
+      const startedAt = item.timingConflict !== undefined
+        ? factConflict<string>(item.timingConflict, [runEvId])
+        : startInfo.semantics === 'observed' && effectiveStartedAt !== undefined && isIsoTime(effectiveStartedAt)
           ? factKnown(effectiveStartedAt, [runEvId])
           : startInfo.semantics === 'inferred' && startInfo.inferredStartedAt !== undefined
             ? factPartial(startInfo.inferredStartedAt, 'inferred from endedAt - durationMs (start not observed)', [runEvId])
@@ -1603,12 +1591,14 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
         typeof explicitEndedAt === 'string' && isIsoTime(explicitEndedAt)
           ? factKnown(explicitEndedAt, [runEvId])
           : factUnknown<string>('no parseable end event; end is unknown (duration is never stacked onto at)', [runEvId]);
-      const durationFact =
-        durationValue !== undefined
+      const durationFact = item.timingConflict !== undefined
+        ? factConflict<number>(item.timingConflict, [runEvId])
+        : durationValue !== undefined
           ? factKnown(durationValue, [runEvId])
           : factUnknown<number>('duration unknown without observed start and end events; duration is never stacked onto at', [runEvId]);
-      const observedMinutes =
-        durationValue !== undefined
+      const observedMinutes = item.timingConflict !== undefined
+        ? factConflict<number>(item.timingConflict, [runEvId])
+        : durationValue !== undefined
           ? factKnown(Math.round((durationValue / 60000) * 100) / 100, [runEvId])
           : factUnknown<number>('duration unknown without observed start and end events', [runEvId]);
       const stringFact = (value: string | undefined, reason: string): Fact<string> =>
@@ -1633,21 +1623,28 @@ function projectOne(input: ProjectInput, evidence: EvidenceBook, asOf: string): 
         startedAt,
         endedAt,
         observedMinutes,
-        delivered,
-        ok,
+        delivered: item.timingConflict === undefined ? delivered : factConflict<boolean>(item.timingConflict, [runEvId]),
+        ok: item.timingConflict === undefined ? ok : factConflict<boolean>(item.timingConflict, [runEvId]),
         deliveryFailure,
         receiptPresence,
-        runningCoverage: factKnown('ended lifecycle row observed; attempt is not running', [runEvId]),
+        runningCoverage: legacyOnly
+          ? factUnknown<string>('v1 has no managed-job or open-event source; running state is never asserted, ledger lines prove process end only', [runEvId])
+          : factKnown('ended lifecycle row observed; attempt is not running', [runEvId]),
         worktreeId: kept.worktreeId,
         evidenceIds: [runEvId],
-        lifecyclePhase: factKnown('ended', [runEvId]),
-        queuedAt: stringFact(effectiveQueuedAt, 'no queue event recorded on this row'),
+        ...(!legacyOnly ? {
+          lifecyclePhase: factKnown('ended' as const, [runEvId]),
+          queuedAt: stringFact(effectiveQueuedAt, 'no queue event recorded on this row'),
+        } : {}),
         durationMs: durationFact,
-        startSemantics: factKnown(startInfo.semantics, [runEvId]),
-        project: stringFact(record.project ?? merged?.project, 'project not recorded on this row'),
+        startSemantics: item.timingConflict === undefined ? factKnown(startInfo.semantics, [runEvId])
+          : factConflict<RunStartSemantics>(item.timingConflict, [runEvId]),
+        ...(!legacyOnly ? {
+          project: stringFact(record.project ?? merged?.project, 'project not recorded on this row'),
         projectKey: stringFact(record.projectKey ?? merged?.projectKey, 'projectKey not recorded on this row'),
         cwdId: stringFact(record.cwdId ?? merged?.cwdId, 'cwdId not recorded on this row'),
-        sessionSource: stringFact(record.sessionSource ?? merged?.sessionSource, 'sessionSource not recorded on this row'),
+          sessionSource: stringFact(record.sessionSource ?? merged?.sessionSource, 'sessionSource not recorded on this row'),
+        } : {}),
         ...roleCandidatesFor(item.roles, runEvId),
       });
       continue;

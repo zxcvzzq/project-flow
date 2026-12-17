@@ -1,0 +1,79 @@
+✖ PF-RUN-FACTS-01 repair: CLI collapses exact attempts within one ledger without rewriting it (190.681583ms)
+✖ PF-RUN-FACTS-01 repair: standalone legacy terminal at remains the end, even without a duration (4.648459ms)
+✖ PF-RUN-FACTS-01 repair: explicit session or start disagreements do not produce observed merged duration (0.612ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 277.342792
+
+✖ failing tests:
+
+test at tests/agent-runs.test.ts:1001:1
+✖ PF-RUN-FACTS-01 repair: CLI collapses exact attempts within one ledger without rewriting it (190.681583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/baseline-fixture/tests/agent-runs.test.ts:1010:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:369:1
+✖ PF-RUN-FACTS-01 repair: standalone legacy terminal at remains the end, even without a duration (4.648459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '2026-12-02T01:20:16.000Z'
+  - '2026-12-02T01:20:12.000Z'
+                       ^
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/baseline-fixture/tests/project-status-core.test.ts:381:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2026-12-02T01:20:16.000Z',
+    expected: '2026-12-02T01:20:12.000Z',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-status-core.test.ts:388:1
+✖ PF-RUN-FACTS-01 repair: explicit session or start disagreements do not produce observed merged duration (0.612ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'known'
+  - 'conflict'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/scratch/baseline-fixture/tests/project-status-core.test.ts:408:14)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'known',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+exit=1 (frozen base with the three new tests)

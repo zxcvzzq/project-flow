@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -364,6 +364,55 @@ test('PF-RUN-FACTS-01 C2: at of a legacy end row is the closing time; merged wit
   assert.equal(run?.project?.value, 'facts-demo');
   assert.equal(run?.cwdId?.value, 'facts-worktree-aaaa');
   assert.equal(run?.sessionSource?.value, 'ordinary-runner');
+});
+
+test('PF-RUN-FACTS-01 repair: standalone legacy terminal at remains the end, even without a duration', () => {
+  const terminal = {
+    schemaVersion: 1, at: '2026-12-02T01:20:12.000Z', taskId: 'T1', runId: 'r-legacy-fixed',
+    role: 'builder', profile: 'p', model: 'm', executor: 'e', attempt: 1, exitCode: 0,
+    failure: 'none', signal: '', receiptPath: 'docs/engineering/tasks/交付-T1.md',
+  };
+  for (const durationMs of [4000, undefined]) {
+    const project = baseProject({
+      ledgers: [blob('docs/engineering/evidence/agent-runs.jsonl', JSON.stringify({ ...terminal, durationMs }) + '\n')],
+      ledgerMissingWorktrees: [],
+    });
+    const run = buildProjectStatus(scan([project])).projects[0]?.runs.value?.[0];
+    assert.equal(run?.endedAt.value, terminal.at);
+    assert.equal(run?.startSemantics?.value, durationMs === undefined ? 'unknown' : 'inferred');
+    assert.equal(run?.startedAt.value, durationMs === undefined ? null : '2026-12-02T01:20:08.000Z');
+    assert.equal(run?.durationMs?.value, durationMs ?? null);
+  }
+});
+
+test('PF-RUN-FACTS-01 repair: explicit session or start disagreements do not produce observed merged duration', () => {
+  const startedAt = '2026-12-02T01:20:08.000Z';
+  const common = {
+    schemaVersion: 1, taskId: 'T1', runId: 'r-conflict-fixed', role: 'builder',
+    profile: 'p', model: 'm', executor: 'e', attempt: 1, queuedAt: '2026-12-02T01:20:01.000Z',
+    startedAt, sessionRef: 'synthetic-a', delivered: true,
+    receiptPath: 'docs/engineering/tasks/交付-T1.md',
+  };
+  const end = { ...common, phase: 'ended', at: '2026-12-02T01:20:12.000Z', endedAt: '2026-12-02T01:20:12.000Z', durationMs: 4000, exitCode: 0, failure: 'none', signal: '' };
+  for (const [field, value] of [['sessionRef', 'synthetic-b'], ['startedAt', '2026-12-02T01:20:02.000Z']]) {
+    const start = { ...common, phase: 'started', at: startedAt, [field as string]: value };
+    for (const ordered of [[start, end], [end, start]]) {
+      const project = baseProject({
+        ledgers: [blob('docs/engineering/evidence/agent-runs.jsonl', ordered.map((row) => JSON.stringify(row)).join('\n') + '\n')],
+        ledgerMissingWorktrees: [],
+      });
+      const status = buildProjectStatus(scan([project]));
+      const run = status.projects[0]?.runs.value?.[0];
+      assert.equal(status.projects[0]?.runs.value?.length, 1);
+      assert.equal(run?.endedAt.value, end.endedAt);
+      assert.equal(run?.observedMinutes.state, 'conflict');
+      assert.equal(run?.durationMs?.state, 'conflict');
+      assert.equal(run?.delivered.state, 'conflict');
+      const diag = status.diagnostics.find(({ code }) => code === 'run-key-conflict');
+      assert.ok(diag?.reason.includes(String(field)) && diag.reason.includes('r-conflict-fixed'));
+      assert.match(diag?.reason ?? "", /agent-runs\.jsonl:1.*agent-runs\.jsonl:2/);
+    }
+  }
 });
 
 test('PF-RUN-FACTS-01: an ended lifecycle row without startedAt is marked inferred from endedAt - durationMs', () => {
@@ -834,16 +883,34 @@ function goldenGitFacts(): Record<string, DocGitFacts> {
   return facts;
 }
 
-test('golden: the fixture workspace projects byte-identically against the committed golden.json', () => {
+test('golden: legacy timing amendments are confined to timing facts and the snapshot ID', () => {
   const envelope = buildProjectStatus(scan([goldenInput()]));
-  const text = JSON.stringify(envelope, null, 2) + '\n';
-  const goldenPath = join(FIXTURES, 'golden.json');
-  if (process.env.FLOW_REGOLDEN === '1') {
-    // regeneration hook used once when the fixture changes; the committed file is the contract
-    writeFileSync(goldenPath, text, 'utf8');
+  const before = JSON.parse(readFileSync(join(FIXTURES, 'golden.json'), 'utf8')) as typeof envelope;
+  const corrected = new Map<string, readonly [string | null, string | null, number]>([
+    ['r-0001:1', ['2026-11-29T07:29:30.000Z', '2026-11-29T08:00:00.000Z', 1830000]],
+    ['r-0002:1', ['2026-11-29T08:50:00.000Z', '2026-11-29T09:00:00.000Z', 600000]],
+    ['r-0003:1', ['2026-11-29T09:55:00.000Z', '2026-11-29T10:00:00.000Z', 300000]],
+    ['r-0003:2', ['2026-11-29T10:53:00.000Z', '2026-11-29T11:00:00.000Z', 420000]],
+    ['r-0004:1', [null, null, 120000]],
+  ]);
+  const runs = before.projects[0]?.runs.value ?? [];
+  assert.equal(runs.length, corrected.size);
+  for (const run of runs) {
+    const key = run.runId + ':' + run.attempt;
+    const row = corrected.get(key);
+    assert.ok(row, key);
+    const [start, end, duration] = row;
+    run.startedAt = start === null
+      ? { ...run.startedAt, value: null, state: 'unknown', reason: 'no observed or inferable start timestamp' }
+      : { ...run.startedAt, value: start, state: 'partial', reason: 'inferred from endedAt - durationMs (start not observed)' };
+    run.endedAt = end === null
+      ? { ...run.endedAt, value: null, state: 'unknown', reason: 'no parseable end event; end is unknown (duration is never stacked onto at)' }
+      : { ...run.endedAt, value: end };
+    run.durationMs = { value: duration, state: 'known', reason: null, evidenceIds: run.evidenceIds };
+    run.startSemantics = { value: start === null ? 'unknown' : 'inferred', state: 'known', reason: null, evidenceIds: run.evidenceIds };
   }
-  const golden = readFileSync(goldenPath, 'utf8');
-  assert.equal(text, golden, 'golden JSON drifted; rerun with FLOW_REGOLDEN=1 only for intentional contract changes');
+  before.snapshotId = 'ff57f24dcbbb37c6';
+  assert.equal(JSON.stringify(envelope), JSON.stringify(before));
 });
 
 test('golden: unknown vs zero semantics on the committed fixture', () => {
