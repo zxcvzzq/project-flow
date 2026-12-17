@@ -1,0 +1,22 @@
+$ node --test tests/environment-isolation.test.ts
+✔ C1: two tasks in independent temp roots, dynamic ports, DB doubles and injected clocks do not cross-talk (138.565291ms)
+✔ C2: reused declared port is rejected before startup and writes nothing (1.017041ms)
+✔ C2: a port bound by another owner is rejected without terminating it (1.352583ms)
+✔ C2: a port leased by an active task cannot be reused by a second task (44.082916ms)
+✔ C2: the same database key is rejected before startup (72.095583ms)
+✔ C2: a shared or outside-workspace writable dependency directory is rejected before startup (10.257167ms)
+✔ C2: a missing required variable is rejected and only source/presence is reported (5.917459ms)
+✔ C2: target root drift, head drift and unverifiable head are rejected before startup (1.658625ms)
+✔ invalid isolation declarations fail closed with a hint (0.494125ms)
+✔ doctor CLI runs environment preflight read-only and never prints a runtime secret (2258.479166ms)
+✔ doctor CLI rejects each unsafe declaration in D9 with exit 1 and no socket/path side effects (15902.111584ms)
+✔ doctor CLI reports malformed isolation JSON as D9 fail without a stack trace (3075.965375ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22236.395417
+[exit code: 0]

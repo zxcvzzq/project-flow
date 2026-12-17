@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ENV-ISO-01",
+  "actor": "dsh-deepseek (builder subagent)",
+  "generatedAt": "2026-12-17T18:05:09.485Z",
+  "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+  "sourceActor": "dsh-deepseek (builder subagent)",
+  "notes": "Manifest excludes itself (self-reference) and the candidate commit OID (created after sealing); candidate commit is recorded by lead/handoff. All artifacts are local synthetic fixtures/logs; no real environment or credential values.",
+  "artifacts": [
+    {
+      "path": "src/core/environment.ts",
+      "size": 47048,
+      "sha256": "21a71b79fb31aab3ec269d6b2ef495bafa00d8a61e29d14ede5160e8347f4359",
+      "source": "candidate working tree",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    },
+    {
+      "path": "src/commands/doctor.ts",
+      "size": 20111,
+      "sha256": "5ab7ad6bfa1211842c891dcc55300de855e5d46add13336792e2f2d473fec88b",
+      "source": "candidate working tree",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    },
+    {
+      "path": "tests/environment-isolation.test.ts",
+      "size": 26342,
+      "sha256": "387cbeb4eaca88f3dfd7fc20ab8876eb0b3a733e3cb934d3a89ed25f6c63281e",
+      "source": "candidate working tree",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ENV-ISO-01.md",
+      "size": 8320,
+      "sha256": "20e1784220172683763f1ee165aa07e253c1a6d300ccf2f6701b9942278a4d3f",
+      "source": "local synthetic fixture/command output in isolated candidate",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/positive.md",
+      "size": 4264,
+      "sha256": "954ca5c043e7c051b49e628258073c7a5357df81a3dc2f9ede8473257751fa36",
+      "source": "local synthetic fixture/command output in isolated candidate",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/negative.md",
+      "size": 6509,
+      "sha256": "482bf81ab79cf3996ce2cf9b6af8d58387ecb37d8fa6f25420ba0251b3c42187",
+      "source": "local synthetic fixture/command output in isolated candidate",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/red-before.log",
+      "size": 1031,
+      "sha256": "1ca9805cc74514680cd80ea44d0823a61659ef9b13ca2b2ed59fbe754bdd9698",
+      "source": "local synthetic fixture/command output in isolated candidate",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/raw/green-targeted.log",
+      "size": 1334,
+      "sha256": "ed27e26a8a4c3985e869baddefe925f1ae9cb2e8a86269eab360fb041b304027",
+      "source": "local synthetic fixture/command output in isolated candidate",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/raw/doctor-fixtures.mjs",
+      "size": 6608,
+      "sha256": "a11ee3d3fde7c6a9c22b7782d46aed4b1e31363ff0c8e815dc2292bdc22575c8",
+      "source": "local synthetic fixture/command output in isolated candidate",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/raw/doctor-fixtures.log",
+      "size": 2574,
+      "sha256": "01a40fa6228176d706dccde86b15cc0bc7781be4348191bae16b7c5bd0fbf102",
+      "source": "local synthetic fixture/command output in isolated candidate",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/raw/full-check.log",
+      "size": 188598,
+      "sha256": "3abc9adf1bf0f46967d6864c1874c30b5ff9e4e2b550b822620be132eb24ae78",
+      "source": "local synthetic fixture/command output in isolated candidate",
+      "actor": "dsh-deepseek (builder subagent)",
+      "time": "2026-12-17T18:05:09.485Z",
+      "targetCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+    }
+  ]
+}

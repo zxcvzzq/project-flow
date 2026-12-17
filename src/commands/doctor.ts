@@ -1,6 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
+import {
+  ENVIRONMENT_ISOLATION_RELATIVE,
+  EnvironmentIsolationError,
+  parseEnvironmentIsolation,
+  validateEnvironmentIsolation,
+} from '../core/environment.ts';
 import { DEFAULT_GATE_REPORT_RELATIVE, toPosixRelative, worktreeSnapshot } from '../core/gate.ts';
 import { parseGateReportFact } from '../core/handoff.ts';
 import { RUN_LOG_RELATIVE } from '../core/run-log.ts';
@@ -527,6 +533,82 @@ function checkGateFreshness(root: string): DoctorCheck | null {
   };
 }
 
+/**
+ * D9: optional per-role isolation declaration preflight. Absent declaration keeps
+ * the historical doctor check list unchanged; when present it is validated
+ * read-only (no sockets bound, no leases acquired, no workspace created) and
+ * reports only runtime variable names/presence, never values.
+ */
+function checkEnvironmentIsolation(root: string): DoctorCheck | null {
+  const path = join(root, ENVIRONMENT_ISOLATION_RELATIVE);
+  if (!existsSync(path)) return null;
+
+  let parsed: unknown;
+  try {
+    const text = readFileSync(path, 'utf8');
+    try {
+      parsed = JSON.parse(text);
+    } catch (error) {
+      return {
+        id: 'D9',
+        status: 'fail',
+        message: `environment isolation declaration is not valid JSON: ${errorMessage(error)}`,
+        path,
+      };
+    }
+  } catch (error) {
+    return {
+      id: 'D9',
+      status: 'fail',
+      message: `environment isolation declaration is not readable: ${errorMessage(error)}`,
+      path,
+    };
+  }
+
+  let declaration: ReturnType<typeof parseEnvironmentIsolation>;
+  try {
+    declaration = parseEnvironmentIsolation(parsed);
+  } catch (error) {
+    if (error instanceof EnvironmentIsolationError) {
+      return {
+        id: 'D9',
+        status: 'fail',
+        message: `environment isolation declaration is invalid: ${error.message} Hint: ${error.hint}`,
+        path,
+      };
+    }
+    return {
+      id: 'D9',
+      status: 'fail',
+      message: `environment isolation declaration is invalid: ${errorMessage(error)}`,
+      path,
+    };
+  }
+
+  const headText = gitText(root, ['rev-parse', 'HEAD']);
+  const observedHead = headText === null || headText.trim() === '' ? null : headText.trim();
+  const report = validateEnvironmentIsolation(declaration, {
+    baseDir: root,
+    env: process.env,
+    observedTarget: { root, head: observedHead },
+  });
+  if (!report.ok) {
+    const details = report.issues.map((issue) => `${issue.code}: ${issue.message}`).join('; ');
+    return {
+      id: 'D9',
+      status: 'fail',
+      message: `environment isolation preflight failed: ${details}`,
+      path,
+    };
+  }
+  return {
+    id: 'D9',
+    status: 'ok',
+    message: `environment isolation preflight passed (${report.roles.length} role(s); offline and clock strategies declared)`,
+    path,
+  };
+}
+
 function summarize(checks: DoctorCheck[]): DoctorSummary {
   const summary: DoctorSummary = { ok: 0, warn: 0, fail: 0 };
   for (const check of checks) summary[check.status] += 1;
@@ -574,6 +656,8 @@ export function doctor(options: DoctorOptions): DoctorReport {
     checkReviewDir(root),
     homeCheck.check,
   ];
+  const isolationCheck = checkEnvironmentIsolation(root);
+  if (isolationCheck !== null) checks.push(isolationCheck);
   const gateFreshness = checkGateFreshness(root);
   if (gateFreshness !== null) checks.push(gateFreshness);
   if (options.checkIndex !== undefined) {
