@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ENV-ISO-01",
+  "actor": "replacement-builder-b3",
+  "generatedAt": "2026-12-17T23:08:06.891472+00:00",
+  "repairBase": "6bf50bc88c27c1984fe5e25b27131f669f6269d9",
+  "notes": "New Builder evidence only. Lead binds new exact commit and manifest blob outside this commit to avoid self-reference.",
+  "artifacts": [
+    {
+      "path": "src/core/environment.ts",
+      "size": 50471,
+      "sha256": "1e8e8f6df1f2b569ed44854025222b0ab2145abf09682c10c6febb3c5895d6aa",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "tests/environment-isolation.test.ts",
+      "size": 30297,
+      "sha256": "c795604a37e7f0c8a9d990009e592a43ebec6d79a96aa0b229fecd9c54178129",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ENV-ISO-01.md",
+      "size": 3101,
+      "sha256": "84f41387cff96c0aba2b30e29581312aa5df667229fd0a9600958d7fc92bbad9",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-01/negative.md",
+      "size": 671,
+      "sha256": "bf060286d22a80d82c49d2af87d421f2a8b5af895c1735e0ab4693fdd69eae2f",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-01/positive.md",
+      "size": 614,
+      "sha256": "c280f381d35910605fe5d17374ecf64c5677010b3a2d7c94f95e2b5fe67692ca",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/calendar-green.log",
+      "size": 222,
+      "sha256": "ba2d5705921b76ae5f575311a1992dd9e90b42dc02ea63a7c0279e536736ad73",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/calendar-red.log",
+      "size": 1101,
+      "sha256": "f4a2dd7771a4e629b846eddd6b0cda23e03ab85a7d94d855307e9b50be59f5a1",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/green-sealed.log",
+      "size": 1834,
+      "sha256": "c249ad95863b142bbec15e5550ea45d67d0baa7d8b816319fda1cbe797d2c513",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/green.log",
+      "size": 3342,
+      "sha256": "793e5d399d5180c5f2375f460ab711bb7053f72e10b4156fb36c3c2023ecadc9",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/lease-red.log",
+      "size": 2334,
+      "sha256": "17237f3fe6369b10356a0a1b9595769748d5139f2bb7a5e80801291226dbfcb8",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/typecheck-sealed.log",
+      "size": 83,
+      "sha256": "c4ed8d3535d011d3bcf962008448ee753279da0bd3eb6571441201059da5e48a",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-01/regression.log",
+      "size": 365,
+      "sha256": "2233261dedfc1b9f1bf9290b38995f8255d823039a996e14f576e23665d5c739",
+      "source": "B3 isolated candidate and Builder checks",
+      "time": "2026-12-17T23:08:06.891472+00:00"
+    }
+  ]
+}

@@ -705,3 +705,77 @@ test('doctor CLI reports malformed isolation JSON as D9 fail without a stack tra
     ['D1', 'D2', 'D3', 'D4', 'D5', 'D8', 'D9'],
   );
 });
+
+test('separately registered directory claims reject active ancestry overlaps without taking leases', async (t) => {
+  const cases = [
+    ['equal', 'task-a', 'task-a', true],
+    ['parent first', 'task-a', 'task-a/.cache/deps/nested', true],
+    ['child first', 'task-a/.cache/deps/nested', 'task-a', true],
+    ['siblings', 'task-a', 'task-b', false],
+    ['shared spelling prefix only', 'task-a', 'task-ab', false],
+  ] as const;
+  for (const [label, aPath, bPath, overlaps] of cases) await t.test(label, async () => {
+    const base = tempBase();
+    const leaseDir = join(base, 'leases');
+    const options = { baseDir: base, leaseDir, env: {} };
+    const input = (who: string, workspace: string) => parseEnvironmentIsolation(declaration([
+      roleDeclaration({ taskId: who, workspace, databaseKey: `db-${who}`, env: [] }),
+    ]));
+    if (overlaps) {
+      const joint = validateEnvironmentIsolation({
+        version: 1, roles: [...input('one', aPath).roles, ...input('two', bPath).roles].map(
+          (role, index) => index === 0 ? role : { ...role, role: 'auditor' as const },
+        ),
+      }, options);
+      assert.equal(joint.ok, false);
+      assert.ok(joint.issues.some((issue) => issue.code === 'workspace-overlap'), JSON.stringify(joint.issues));
+    }
+    const first = await preflightEnvironmentIsolation(input('one', aPath), options);
+    assert.ok(first.lease, JSON.stringify(first.report.issues));
+    const original = readdirSync(leaseDir).sort();
+    const sentinel = join(base, aPath, 'sentinel.txt');
+    mkdirSync(join(base, aPath), { recursive: true });
+    writeFileSync(sentinel, 'first owner');
+    try {
+      const second = await preflightEnvironmentIsolation(input('two', bPath), options);
+      try {
+        assert.equal(second.report.ok, !overlaps, JSON.stringify(second.report.issues));
+        if (overlaps) {
+          assert.equal(second.lease, undefined);
+          assert.ok(second.report.issues.some((issue) => issue.code === 'lease-conflict'));
+          assert.deepEqual(readdirSync(leaseDir).sort(), original);
+        } else {
+          assert.ok(second.lease);
+          first.lease.release();
+          assert.deepEqual(readdirSync(leaseDir).sort(), [...second.lease.keys].sort());
+        }
+        assert.equal(readFileSync(sentinel, 'utf8'), 'first owner');
+      } finally { second.lease?.release(); }
+    } finally { first.lease.release(); }
+    const retry = await preflightEnvironmentIsolation(input('two', bPath), options);
+    assert.ok(retry.lease, JSON.stringify(retry.report.issues));
+    retry.lease.release();
+  });
+});
+
+test('calendar dates are checked without UTC normalization, including doctor D9', () => {
+  for (const invalid of ['2031-02-29T03:04:05.000Z', '2032-04-31T03:04:05.000Z', '2032-04-30T24:00:00.000Z']) {
+    assert.throws(() => createTaskClock({ mode: 'injected', at: invalid }), /valid.*timestamp/);
+    const root = makeProject(tempBase());
+    writeIsolation(root, declaration([roleDeclaration({ env: [], test: { offline: true, clock: { mode: 'injected', at: invalid } } })]));
+    const result = runDoctor(root);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    const d9 = (JSON.parse(result.stdout) as { checks: Array<{ id: string; status: string; message: string }> }).checks.find((item) => item.id === 'D9');
+    assert.equal(d9?.status, 'fail');
+    assert.match(d9.message, /valid UTC ISO timestamp/);
+    assert.equal(existsSync(join(root, 'workspaces')), false);
+  }
+  for (const [at, iso] of [
+    ['2032-02-29T03:04:05.000Z', '2032-02-29T03:04:05.000Z'],
+    ['2032-04-30T03:04:05Z', '2032-04-30T03:04:05.000Z'],
+    ['2000-02-29T03:04:05.123456Z', '2000-02-29T03:04:05.123Z'],
+  ] as const) {
+    const input = parseEnvironmentIsolation(declaration([roleDeclaration({ test: { offline: true, clock: { mode: 'injected', at } } })]));
+    assert.equal(createTaskClock(input.roles[0]!.test.clock).now().toISOString(), iso);
+  }
+});

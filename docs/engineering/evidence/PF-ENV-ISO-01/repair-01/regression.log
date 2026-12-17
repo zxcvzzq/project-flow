@@ -1,0 +1,6 @@
+Candidate validation verdicts (Builder only, all evidence in raw/)
+calendar-red.log = 1; lease-red.log = 1
+calendar-green.log = 0; green.log = 1 (initial stand-in incomplete)
+green-sealed.log = 0, 19 pass / 0 fail using TCP stand-in
+typecheck-sealed.log = 0
+Native TCP, contender processes, complete project suite, and independent audit not verified in this slice.

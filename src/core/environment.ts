@@ -13,7 +13,7 @@
  */
 
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path';
 
@@ -532,6 +532,16 @@ function parseIsolationTarget(value: unknown): IsolationTargetDeclaration {
   return { root, head };
 }
 
+/** JavaScript normalizes some invalid civil dates; keep only exact calendar dates. */
+function parseExactUtcTimestamp(at: string): number | undefined {
+  if (!UTC_ISO_PATTERN.test(at)) return undefined;
+  const fixedMs = Date.parse(at);
+  if (!Number.isFinite(fixedMs)) return undefined;
+  const seconds = at.slice(0, 19);
+  const millis = at.slice(19, -1).replace(/^\./, '').padEnd(3, '0').slice(0, 3);
+  return new Date(fixedMs).toISOString() === `${seconds}.${millis}Z` ? fixedMs : undefined;
+}
+
 function parseIsolationClock(value: unknown, field: string): IsolationClockDeclaration {
   const record = isolationRecord(
     value,
@@ -554,7 +564,7 @@ function parseIsolationClock(value: unknown, field: string): IsolationClockDecla
       );
     }
     const at = isolationText(record.at, `${field}.at`);
-    if (!UTC_ISO_PATTERN.test(at) || !Number.isFinite(Date.parse(at))) {
+    if (parseExactUtcTimestamp(at) === undefined) {
       return isolationFail(
         `${field}.at must be a valid UTC ISO timestamp.`,
         'Use a timestamp such as "2026-12-15T00:00:00.000Z".',
@@ -702,8 +712,8 @@ export function createTaskClock(clock: IsolationClockDeclaration): TaskClock {
     if (clock.at === undefined) {
       throw new EnvironmentIsolationError('injected clock requires clock.at.', 'Declare a fixed UTC timestamp for the injected clock.');
     }
-    const fixedMs = Date.parse(clock.at);
-    if (!Number.isFinite(fixedMs)) {
+    const fixedMs = parseExactUtcTimestamp(clock.at);
+    if (fixedMs === undefined) {
       throw new EnvironmentIsolationError('injected clock.at is not a valid timestamp.', 'Declare a fixed UTC ISO timestamp for the injected clock.');
     }
     return { mode: 'injected', now: () => new Date(fixedMs) };
@@ -1052,6 +1062,7 @@ interface LeaseResourceClaim {
   resource: 'workspace' | 'port' | 'database' | 'dependency';
   key: string;
   description: string;
+  directory?: string;
 }
 
 function hashLeaseValue(value: string): string {
@@ -1063,6 +1074,34 @@ function leaseKeyFor(resource: LeaseResourceClaim['resource'], value: string): s
   if (resource === 'database') return `db-${value}`;
   if (resource === 'dependency') return `dep-${hashLeaseValue(value)}`;
   return `ws-${hashLeaseValue(value)}`;
+}
+
+const LEASE_REGISTRATION_LOCK = 'registration.lock';
+
+function activeDirectoryClaims(leaseDir: string): string[] | undefined {
+  try {
+    const active: string[] = [];
+    for (const key of readdirSync(leaseDir)) {
+      if (!/^(ws|dep)-[a-f0-9]{32}$/.test(key)) continue;
+      let owner: unknown;
+      try {
+        owner = JSON.parse(readFileSync(join(leaseDir, key, 'owner.json'), 'utf8'));
+      } catch (error) {
+        // A concurrent release can remove an existing key while reading it.
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT' && !existsSync(join(leaseDir, key))) continue;
+        return undefined;
+      }
+      if (owner === null || typeof owner !== 'object') return undefined;
+      const { resource, directory } = owner as Record<string, unknown>;
+      const expectedResource = key.startsWith('ws-') ? 'workspace' : 'dependency';
+      if (resource !== expectedResource || typeof directory !== 'string' || !isAbsolute(directory) ||
+          leaseKeyFor(expectedResource, directory) !== key) return undefined;
+      active.push(directory);
+    }
+    return active;
+  } catch {
+    return undefined;
+  }
 }
 
 function probeLoopbackPort(port: number): Promise<{ ok: boolean; code?: string }> {
@@ -1212,6 +1251,7 @@ export async function preflightEnvironmentIsolation(
       resource: 'workspace',
       key: leaseKeyFor('workspace', plan.workspace),
       description: 'workspace',
+      directory: plan.workspace,
     });
     claims.push({
       roleId: plan.roleId,
@@ -1230,111 +1270,144 @@ export async function preflightEnvironmentIsolation(
       resource: 'dependency',
       key: leaseKeyFor('dependency', plan.writableDependencyDir),
       description: 'writable dependency directory',
+      directory: plan.writableDependencyDir,
     });
   }
 
-  const claimedKeys = new Set<string>();
-  for (const claim of claims) {
-    const conflict = claimedKeys.has(claim.key) || existsSync(join(leaseDir, claim.key));
-    if (conflict) {
-      issues.push({
-        code: 'lease-conflict',
-        roleIds: [claim.roleId],
-        message: `role ${claim.roleId} ${claim.description} is already leased by another active task.`,
-      });
-    }
-    claimedKeys.add(claim.key);
-  }
-
-  if (issues.length > 0) {
-    const failedReport: EnvironmentIsolationReport = { ...report, ok: false, issues };
-    return { report: failedReport };
-  }
+  if (issues.length > 0) return { report: { ...report, ok: false, issues } };
 
   const leaseDirExisted = existsSync(leaseDir);
-  mkdirSync(leaseDir, { recursive: true });
-  const token = randomUUID();
-  const acquired: string[] = [];
-  const ownerTime = new Date().toISOString();
-  let failed = false;
+  const registrationLock = join(leaseDir, LEASE_REGISTRATION_LOCK);
+  try {
+    mkdirSync(leaseDir, { recursive: true });
+    mkdirSync(registrationLock);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? 'unknown error';
+    return { report: { ...report, ok: false, issues: [{
+      code: code === 'EEXIST' ? 'lease-conflict' : 'lease-write-failed',
+      roleIds: roles.map((plan) => plan.roleId),
+      message: code === 'EEXIST'
+        ? 'Another lease registration is in progress; retry after that registration completes.'
+        : `The lease registry could not be opened (${code}).`,
+    }] } };
+  }
 
-  for (const claim of claims) {
-    const keyPath = join(leaseDir, claim.key);
-    try {
-      mkdirSync(keyPath);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'EEXIST') {
+  let registered = false;
+  try {
+    const active = activeDirectoryClaims(leaseDir);
+    if (active === undefined) {
+      return { report: { ...report, ok: false, issues: [{
+        code: 'lease-conflict',
+        roleIds: roles.map((plan) => plan.roleId),
+        message: 'An active directory lease lacks usable ownership metadata; wait for its owner to release it.',
+      }] } };
+    }
+    const claimedKeys = new Set<string>();
+    for (const claim of claims) {
+      const directory = claim.directory;
+      const overlapsActive = directory !== undefined && active.some(
+        (registered) => isPathWithin(registered, directory) || isPathWithin(directory, registered),
+      );
+      const conflict = overlapsActive || claimedKeys.has(claim.key) || existsSync(join(leaseDir, claim.key));
+      if (conflict) {
         issues.push({
           code: 'lease-conflict',
           roleIds: [claim.roleId],
-          message: `role ${claim.roleId} ${claim.description} was leased concurrently before startup.`,
+          message: `role ${claim.roleId} ${claim.description} is already leased by another active task.`,
         });
-      } else {
+      }
+      claimedKeys.add(claim.key);
+    }
+
+    if (issues.length > 0) {
+      const failedReport: EnvironmentIsolationReport = { ...report, ok: false, issues };
+      return { report: failedReport };
+    }
+
+    const token = randomUUID();
+    const acquired: string[] = [];
+    const ownerTime = new Date().toISOString();
+    let failed = false;
+
+    for (const claim of claims) {
+      const keyPath = join(leaseDir, claim.key);
+      try {
+        mkdirSync(keyPath);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'EEXIST') {
+          issues.push({
+            code: 'lease-conflict',
+            roleIds: [claim.roleId],
+            message: `role ${claim.roleId} ${claim.description} was leased concurrently before startup.`,
+          });
+        } else {
+          issues.push({
+            code: 'lease-write-failed',
+            roleIds: [claim.roleId],
+            message: `role ${claim.roleId} ${claim.description} lease could not be created: ${(error as NodeJS.ErrnoException).code ?? 'unknown error'}.`,
+          });
+        }
+        failed = true;
+        break;
+      }
+      acquired.push(claim.key);
+      try {
+        writeFileSync(
+          join(keyPath, 'owner.json'),
+          `${JSON.stringify({
+            token,
+            roleId: claim.roleId,
+            resource: claim.resource,
+            ...(claim.directory === undefined ? {} : { directory: claim.directory }),
+            acquiredAt: ownerTime,
+          })}\n`,
+          'utf8',
+        );
+      } catch (error) {
+        try {
+          rmSync(keyPath, { recursive: true, force: false });
+        } catch {
+          // Best-effort cleanup of our own just-created lease key.
+        }
+        acquired.pop();
         issues.push({
           code: 'lease-write-failed',
           roleIds: [claim.roleId],
-          message: `role ${claim.roleId} ${claim.description} lease could not be created: ${(error as NodeJS.ErrnoException).code ?? 'unknown error'}.`,
+          message: `role ${claim.roleId} ${claim.description} lease metadata could not be written: ${(error as NodeJS.ErrnoException).code ?? 'unknown error'}.`,
         });
-      }
-      failed = true;
-      break;
-    }
-    acquired.push(claim.key);
-    try {
-      writeFileSync(
-        join(keyPath, 'owner.json'),
-        `${JSON.stringify({
-          token,
-          roleId: claim.roleId,
-          resource: claim.resource,
-          acquiredAt: ownerTime,
-        })}\n`,
-        'utf8',
-      );
-    } catch (error) {
-      try {
-        rmSync(keyPath, { recursive: true, force: false });
-      } catch {
-        // Best-effort cleanup of our own just-created lease key.
-      }
-      acquired.pop();
-      issues.push({
-        code: 'lease-write-failed',
-        roleIds: [claim.roleId],
-        message: `role ${claim.roleId} ${claim.description} lease metadata could not be written: ${(error as NodeJS.ErrnoException).code ?? 'unknown error'}.`,
-      });
-      failed = true;
-      break;
-    }
-  }
-
-  if (failed) {
-    for (const key of acquired.reverse()) removeOwnedLeaseKey(leaseDir, key, token);
-    if (!leaseDirExisted) {
-      try {
-        rmdirSync(leaseDir);
-      } catch {
-        // The directory may already contain foreign entries; leave it intact.
+        failed = true;
+        break;
       }
     }
-    return { report: { ...report, ok: false, issues } };
-  }
 
-  for (const plan of roles) {
-    const port = portByRole.get(plan.roleId);
-    if (port !== undefined) plan.port = port;
-  }
+    if (failed) {
+      for (const key of acquired.reverse()) removeOwnedLeaseKey(leaseDir, key, token);
+      return { report: { ...report, ok: false, issues } };
+    }
 
-  let released = false;
-  const keys = [...acquired];
-  const lease: IsolationLease = {
-    leaseDir,
-    keys,
-    release: () => {
-      if (released) return;
-      released = true;
-      for (const key of keys) removeOwnedLeaseKey(leaseDir, key, token);
-    },
-  };
-  return { report, lease };
+    for (const plan of roles) {
+      const port = portByRole.get(plan.roleId);
+      if (port !== undefined) plan.port = port;
+    }
+
+    let released = false;
+    const keys = [...acquired];
+    const lease: IsolationLease = {
+      leaseDir,
+      keys,
+      release: () => {
+        if (released) return;
+        released = true;
+        for (const key of keys) removeOwnedLeaseKey(leaseDir, key, token);
+      },
+    };
+    registered = true;
+    return { report, lease };
+  } finally {
+    // Only remove the mutex this call created, never unrelated leases.
+    rmdirSync(registrationLock);
+    if (!registered && !leaseDirExisted) {
+      try { rmdirSync(leaseDir); } catch { /* Keep a registry now in use by another owner. */ }
+    }
+  }
 }
