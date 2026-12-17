@@ -126,6 +126,13 @@ import {
 } from './commands/audit.ts';
 import { DocInputError, docCheck, docInit } from './commands/doc.ts';
 import {
+  TaskInputError,
+  createRoleTaskPackage,
+  renderTaskNew,
+  renderTaskValidation,
+  validateTaskFile,
+} from './commands/task.ts';
+import {
   AutoInputError,
   buildAutoStatus,
   renderAutoStatus,
@@ -275,6 +282,11 @@ const DOC_INIT_USAGE =
 const DOC_CHECK_USAGE =
   'Usage: flow doc check [--dir=<project-dir>] [--json]\n  Use <--dir>/docs/.doc-system.json as the only managed manifest; validate 9 metadata fields, enums/dates, deprecated replaced_by and local Markdown links; v1 does not check sections.';
 const DOC_USAGE = `${DOC_INIT_USAGE}\n${DOC_CHECK_USAGE}`;
+const TASK_NEW_USAGE =
+  'Usage: flow task new --id=<task-id> --role=<builder|auditor|reviewer|ops> --commit=<ref> [--allowed=<path>]... [--title=<text>] [--objective=<text>] [--reviewer=<name>] [--dir=<project-dir>] [--out=<file|->] [--json]\n  Generate one minimal role-bound task package from the shared parser/brief contract: resolves --commit to an existing git commit OID, binds this role\'s receipt (docs/engineering/tasks/交付-<id>.md) and evidence (docs/engineering/evidence/<id>/**), and never overwrites an existing file (the original is preserved).';
+const TASK_VALIDATE_USAGE =
+  'Usage: flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n  Read-only field-level validation: reuses the shared task-package parser and brief parser/renderer, resolves repo.head/delivery.base to existing commits, rejects placeholders (TBD/TODO), unsupported/middle-wildcard paths, malformed doc_impact, and cross-role write paths; each finding names the field and a concrete repair example. Exit 0 valid / 1 findings / 2 usage or read error; never writes or expands the write set.';
+const TASK_USAGE = `${TASK_NEW_USAGE}\n${TASK_VALIDATE_USAGE}`;
 
 const USAGE = `project-flow ${VERSION} — command line for applying starter-kit rules to a project
 
@@ -311,6 +323,8 @@ Usage:
   flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]
   flow doc init [--dir=<project-dir>] [--json]
   flow doc check [--dir=<project-dir>] [--json]
+  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]
+  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]
   flow help | version [--json]
 
 Notes:
@@ -499,6 +513,13 @@ Notes:
             It does not change code, write receipts/evidence, or commit/push automatically.
             --task defaults to the newest *.task.json under docs/engineering/tasks; --dir defaults to the current directory.
             --json outputs a status/advance object with schemaVersion=1; input errors use the error envelope.
+  task      Role-bound task package contract (PF-TASK-TOOLS-01): new generates one minimal package for builder/auditor/reviewer/ops,
+            resolves --commit to an existing git commit OID via git rev-parse, explicitly binds this role's receipt and evidence,
+            and refuses to overwrite an existing output file (original preserved); validate is read-only and reuses the shared
+            parser/brief contract to report field-level findings with concrete repair examples (TBD/TODO placeholders, middle
+            wildcards, malformed doc_impact, missing/fake commit, cross-role write paths, allowed/forbidden overlap) and exits
+            nonzero; it never rewrites the package or expands the declared write set. Exit 0/1/2 (new: 0/2; validate: 0 valid,
+            1 findings, 2 read/usage error).
   doc       Minimal document system: init idempotently lays out the docs skeleton and managed manifest (existing files are skipped, not overwritten; existing documents are not scanned);
             check validates the 9 front-matter fields, enums/dates, active current-state/contract
             verified_against, deprecated replaced_by and local Markdown links (external/anchor/code-block examples ignored).
@@ -3232,6 +3253,172 @@ function runDoc(argv: string[]): number {
   return 2;
 }
 
+function reportTaskInputError(label: string, error: TaskInputError): number {
+  if (JSON_MODE) return emitJsonError('input', error.message, 2, error.hint, error.path);
+  console.error(`${label}: ${error.message}`);
+  if (error.path !== undefined) console.error(`Path: ${error.path}`);
+  console.error(`Fix: ${error.hint}`);
+  return 2;
+}
+
+function runTaskNew(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      id: { type: 'string' },
+      role: { type: 'string' },
+      commit: { type: 'string' },
+      head: { type: 'string' },
+      title: { type: 'string' },
+      objective: { type: 'string' },
+      reviewer: { type: 'string' },
+      allowed: { type: 'string', multiple: true },
+      path: { type: 'string', multiple: true },
+      dir: { type: 'string' },
+      out: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: false,
+  });
+
+  if (values.id === undefined) fail('Missing --id (task id).', TASK_NEW_USAGE);
+  if (values.id === '') fail('--id requires a non-empty task id.', TASK_NEW_USAGE);
+  if (values.role === undefined) fail('Missing --role (builder|auditor|reviewer|ops).', TASK_NEW_USAGE);
+  if (values.role === '') fail('--role requires a non-empty role.', TASK_NEW_USAGE);
+  if (values.commit !== undefined && values.head !== undefined) {
+    fail('--commit and --head are aliases; pass only one.', TASK_NEW_USAGE);
+  }
+  if (values.commit === '' || values.head === '') {
+    fail('--commit/--head requires a non-empty git commit reference.', TASK_NEW_USAGE);
+  }
+  const commit = values.commit ?? values.head;
+  if (commit === undefined) fail('Missing --commit (an existing git commit OID or ref).', TASK_NEW_USAGE);
+  for (const [flag, value] of [
+    ['--title', values.title],
+    ['--objective', values.objective],
+    ['--reviewer', values.reviewer],
+    ['--dir', values.dir],
+    ['--out', values.out],
+  ] as const) {
+    if (value === '') fail(`${flag} requires a non-empty value.`, TASK_NEW_USAGE);
+  }
+  const allowedValues = [...(values.allowed ?? []), ...(values.path ?? [])];
+  if (allowedValues.some((item) => item.trim() === '')) {
+    fail('--allowed/--path requires a non-empty path value.', TASK_NEW_USAGE);
+  }
+
+  try {
+    const result = createRoleTaskPackage({
+      id: values.id,
+      role: values.role,
+      commit: commit as string,
+      ...(values.title !== undefined ? { title: values.title } : {}),
+      ...(values.objective !== undefined ? { objective: values.objective } : {}),
+      ...(values.reviewer !== undefined ? { reviewer: values.reviewer } : {}),
+      allowedPaths: allowedValues,
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(values.out !== undefined ? { outPath: values.out } : {}),
+      ...(values.out === '-' ? { stdoutOnly: true } : {}),
+      cwd: process.cwd(),
+    });
+    if (values.out === '-') {
+      if (values.json === true) {
+        process.stdout.write(`${JSON.stringify(withSchema({ ok: true, path: null, id: result.id, role: result.role, commit: result.commit, task: result.task }))}\n`);
+      } else {
+        process.stdout.write(`${JSON.stringify(result.task, null, 2)}\n`);
+      }
+      return 0;
+    }
+    if (values.json === true) {
+      process.stdout.write(`${JSON.stringify(withSchema({ ok: true, path: result.path ?? null, id: result.id, role: result.role, commit: result.commit, task: result.task }))}\n`);
+    } else {
+      console.log(renderTaskNew(result));
+    }
+    return 0;
+  } catch (error) {
+    if (error instanceof TaskInputError) return reportTaskInputError('task new', error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) return emitJsonError('internal', message, 2, 'Report this output to the maintainer; no existing file was overwritten.');
+    console.error(`task new: internal error: ${message}`);
+    console.error('Fix: report this output to the maintainer; no existing file was overwritten.');
+    return 2;
+  }
+}
+
+function runTaskValidate(argv: string[]): number {
+  const { positionals, values } = parseArgs({
+    args: argv,
+    options: {
+      task: { type: 'string' },
+      dir: { type: 'string' },
+      role: { type: 'string' },
+      json: { type: 'boolean' },
+    },
+    strict: true,
+    allowPositionals: true,
+  });
+  if (positionals.length > 1) fail('task validate accepts one task package path.', TASK_VALIDATE_USAGE);
+  const taskPath = values.task ?? positionals[0];
+  if (taskPath === undefined) fail('Missing --task (task package JSON path).', TASK_VALIDATE_USAGE);
+  if (taskPath === '') fail('--task requires a non-empty path.', TASK_VALIDATE_USAGE);
+  if (values.dir === '') fail('--dir requires a non-empty directory path.', TASK_VALIDATE_USAGE);
+  if (values.role === '') fail('--role requires a non-empty role.', TASK_VALIDATE_USAGE);
+
+  try {
+    const result = validateTaskFile({
+      taskPath,
+      ...(values.dir !== undefined ? { dir: values.dir } : {}),
+      ...(values.role !== undefined ? { expectedRole: values.role } : {}),
+      cwd: process.cwd(),
+    });
+    for (const warning of result.warnings) console.error(warning);
+    if (values.json === true) {
+      process.stdout.write(
+        `${JSON.stringify(
+          withSchema({
+            ok: result.ok,
+            taskPath: result.taskPath,
+            ...(result.id !== undefined ? { id: result.id } : {}),
+            ...(result.role !== undefined ? { role: result.role } : {}),
+            ...(result.head !== undefined ? { head: result.head } : {}),
+            ...(result.base !== undefined ? { base: result.base } : {}),
+            errors: result.errors,
+            warnings: result.warnings,
+          }),
+        )}\n`,
+      );
+    } else {
+      for (const line of renderTaskValidation(result)) console.log(line);
+    }
+    return result.ok ? 0 : 1;
+  } catch (error) {
+    if (error instanceof TaskInputError) return reportTaskInputError('task validate', error);
+    const message = error instanceof Error ? error.message : String(error);
+    if (JSON_MODE) return emitJsonError('internal', message, 2, 'Report this output to the maintainer; no task package was modified.');
+    console.error(`task validate: internal error: ${message}`);
+    console.error('Fix: report this output to the maintainer; no task package was modified.');
+    return 2;
+  }
+}
+
+function runTaskCommand(argv: string[]): number {
+  const [subcommand, ...rest] = argv;
+  switch (subcommand) {
+    case 'new':
+      return runTaskNew(rest);
+    case 'validate':
+      return runTaskValidate(rest);
+    case undefined:
+      fail('Missing task subcommand (new / validate).', TASK_USAGE);
+      break;
+    default:
+      fail(`Unknown task subcommand: ${subcommand}`, TASK_USAGE);
+      break;
+  }
+  return 2;
+}
+
 async function main(): Promise<number> {
   const [command, ...rest] = process.argv.slice(2);
   try {
@@ -3286,6 +3473,8 @@ async function main(): Promise<number> {
         return runAudit(rest);
       case 'doc':
         return runDoc(rest);
+      case 'task':
+        return runTaskCommand(rest);
       case 'version':
       case '--version': {
         const { values } = parseArgs({
@@ -3328,7 +3517,13 @@ async function main(): Promise<number> {
       throw error;
     }
     const usage =
-      command === 'scaffold'
+      command === 'task'
+        ? rest[0] === 'new'
+          ? TASK_NEW_USAGE
+          : rest[0] === 'validate'
+            ? TASK_VALIDATE_USAGE
+            : TASK_USAGE
+        : command === 'scaffold'
         ? SCAFFOLD_USAGE
         : command === 'index'
           ? INDEX_USAGE

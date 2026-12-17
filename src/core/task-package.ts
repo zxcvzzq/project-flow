@@ -9,7 +9,12 @@
  * `brief` rendering and DOC-01 in `check-return` read the same `TaskPackageCommon.docImpact`.
  */
 
-import { isSupportedPathDeclaration, normalizePath } from './glob.ts';
+import {
+  classifyPathDeclaration,
+  isSupportedPathDeclaration,
+  matchPathDeclaration,
+  normalizePath,
+} from './glob.ts';
 import { CheckContractValidationError, parseCheckContract } from './check-contract.ts';
 import { AuthoringError, validateAuthoring } from './authoring.ts';
 import type { CheckContract } from './check-contract.ts';
@@ -649,4 +654,427 @@ export function parseTaskPackageCommon(text: string): {
 } {
   const { task, warnings } = parseTaskPackageJson(text);
   return { task, warnings };
+}
+
+// ---------------------------------------------------------------------------
+// PF-TASK-TOOLS-01: role-bound task package contract (`flow task new` / `flow task validate`)
+// Pure validation helpers. File IO, git commit resolution and writes live in `src/commands/task.ts`.
+// ---------------------------------------------------------------------------
+
+/** Roles accepted by the task-package contract (kept in sync with `brief`'s ROLE_VALUES). */
+export const TASK_ROLE_VALUES = ['auditor', 'builder', 'reviewer', 'ops'] as const;
+export type TaskRole = (typeof TASK_ROLE_VALUES)[number];
+
+/** Receipt path bound to this task id (same location for every role; role changes only permissions). */
+export function taskReceiptPath(id: string): string {
+  return `docs/engineering/tasks/交付-${id}.md`;
+}
+
+/** Evidence directory prefix owned by this task/role. */
+export function taskEvidenceDir(id: string): string {
+  return `docs/engineering/evidence/${id}/`;
+}
+
+/** Recursive evidence write declaration for this task/role. */
+export function taskEvidenceGlob(id: string): string {
+  return `docs/engineering/evidence/${id}/**`;
+}
+
+/** True for roles whose task package is read-only (may declare only its own receipt and evidence). */
+export function isReadOnlyTaskRole(role: TaskRole): boolean {
+  return role === 'auditor' || role === 'reviewer';
+}
+
+/** One field-level validation finding for `flow task validate` / `flow task new`. */
+export interface TaskContractIssue {
+  severity: 'error' | 'warning';
+  code: string;
+  /** Dotted/bracketed field path, e.g. `doc_impact.update[0]` or `allowed_paths[2]`. */
+  field: string;
+  message: string;
+  /** Concrete field-level repair example (or repair method). */
+  fix: string;
+}
+
+function contractError(code: string, field: string, message: string, fix: string): TaskContractIssue {
+  return { severity: 'error', code, field, message, fix };
+}
+
+/** Field-level repair example derived from a shared-parser error message. */
+export function diagnoseTaskPackageParseError(message: string): { field: string; fix: string } {
+  const match = /Task package field ([^\s]+)/.exec(message);
+  const field = match?.[1] ?? '(root)';
+  return { field, fix: fixForTaskField(field, message) };
+}
+
+/** Concrete repair examples for the most common malformed fields. */
+export function fixForTaskField(field: string, detail = ''): string {
+  if (field === 'acceptance' || field === 'acceptance_criteria') {
+    return '"criteria": [{"id": "C1", "statement": "可验证的结果描述", "evidence": "docs/engineering/evidence/<task-id>/positive.md"}]';
+  }
+  if (field === 'experience' || field.startsWith('experience.')) {
+    if (field === 'experience.candidates') {
+      return '"experience": {"candidates": [{"id": "LESSON-GEN-000", "hit": "kit/06-通用经验", "rule": "...", "why": "...", "evidence": "..."}]} (object with a candidates array of objects, at most 3)';
+    }
+    if (field === 'experience.rejected' || field === 'experience.added') {
+      return `"experience": {"${field.slice('experience.'.length)}": [{"id": "OP-000", "reason": "..."}]} (object with an array of objects)`;
+    }
+    return '"experience": {"note": "三源检索结论", "candidates": [{"id": "LESSON-GEN-000", "hit": "kit/06-通用经验", "rule": "...", "why": "...", "evidence": "..."}], "rejected": [], "added": []}';
+  }
+  if (field === 'doc_impact') {
+    return '"doc_impact": {"update": ["docs/DESIGN.md"], "note": "..."} (object with a non-empty update array or note string)';
+  }
+  if (field === 'doc_impact.update') {
+    return '"doc_impact": {"update": ["docs/DESIGN.md"]} (non-empty array of repository-relative file paths)';
+  }
+  if (field.startsWith('doc_impact.update[')) {
+    return '"doc_impact": {"update": ["docs/DESIGN.md"]} (use a concrete repository-relative path, not an absolute path, `..`, or a wildcard)';
+  }
+  if (field === 'doc_impact.note') {
+    return '"doc_impact": {"note": "说明为什么不需要更新文档"} (non-empty string)';
+  }
+  if (field === 'criteria') {
+    return '"criteria": [{"id": "C1", "statement": "...", "evidence": "..."}] (non-empty array)';
+  }
+  if (field.startsWith('criteria[')) {
+    return '"criteria": [{"id": "C1", "statement": "...", "evidence": "..."}]';
+  }
+  if (field === 'allowed_paths' || field === 'forbidden_paths' || field.startsWith('allowed_paths[') || field.startsWith('forbidden_paths[')) {
+    return `"${field.split('[')[0]}": ["src/commands/task.ts", "docs/engineering/tasks/交付-<task-id>.md", "docs/engineering/evidence/<task-id>/**"] (array of non-empty path strings)`;
+  }
+  if (field === 'id') return '"id": "TASK-01" (non-empty filename-safe string: letters, digits, `_`, `-`)';
+  if (field === 'role') return '"role": "builder" (one of auditor, builder, reviewer, ops)';
+  if (field === 'objective') return '"objective": "写出一句可验证的目标"';
+  if (field === 'title') return '"title": "任务标题"';
+  if (field === 'reviewer') return '"reviewer": "Dot"';
+  if (field === 'repo.head') return '"repo": {"path": "<repo-dir>", "head": "<git rev-parse --verify HEAD^{commit}>"}';
+  if (field === 'delivery.base') return '"delivery": {"base": "<existing commit OID>"}';
+  if (field === 'delivery') return '"delivery": {"requireCommit": true, "checkReturn": true, "base": "<existing commit OID>"}';
+  if (field === 'read_only') return '"read_only": true';
+  if (field === 'authoring' || field.startsWith('authoring.')) {
+    return '"authoring": {"seat": "Astra", "output_ref": "<session>/<task-id>/v1", "content_sha256": "<64 lowercase hex>"}';
+  }
+  if (field === 'estimate' || field.startsWith('estimate.')) {
+    return '"estimate": {"minutes": 25, "extensionMinutes": 5, "confidence": "medium", "basis": "单次时间盒"}';
+  }
+  if (field === 'check_contract' || field.startsWith('check_contract.')) {
+    return '"check_contract": {"schema_version": 1, "plan_version": 1, ...} (see docs/engineering/plans/PF-CHECK-01-SCHEMA.md)';
+  }
+  if (field === 'dispatch_contract' || field.startsWith('dispatch_contract.')) {
+    return '"dispatch_contract": {"schema_version": 1, "plan_version": 1, "approval_ref": "...", "seal_path": "...", "seal_sha256": "<64 lowercase hex>", "protected_paths": ["..."], "probe_ids": ["..."]}';
+  }
+  if (field === '(root)') {
+    return 'Provide one JSON object, e.g. {"id": "TASK-01", "role": "builder", "objective": "...", "criteria": [{"id": "C1", "statement": "...", "evidence": "..."}], "allowed_paths": ["docs/engineering/tasks/交付-TASK-01.md", "docs/engineering/evidence/TASK-01/**"]}';
+  }
+  const suffix = detail === '' ? '' : ` (${detail})`;
+  return `Fix field \`${field}\`${suffix} to match the flat task-package model, e.g. see flow help "task package"`;
+}
+
+const PLACEHOLDER_TOKEN = /(?:^|[^A-Za-z0-9_])(TBD|TODO)(?:$|[^A-Za-z0-9_])/;
+
+function placeholderFix(field: string): string {
+  if (field === 'repo.head' || field.endsWith('.head')) {
+    return '"repo": {"head": "<run git rev-parse --verify HEAD^{commit}>"} (a real existing commit)';
+  }
+  if (field === 'delivery.base' || field.endsWith('.base')) {
+    return '"delivery": {"base": "<run git rev-parse --verify HEAD^{commit}>"} (a real existing commit)';
+  }
+  if (field === 'reviewer') return '"reviewer": "Dot" (a concrete reviewer, not TBD/TODO)';
+  if (field === 'objective') return '"objective": "写出一句具体、可验证的目标，不要用 TBD/TODO 占位"';
+  if (field === 'title') return '"title": "具体任务标题"';
+  if (field === 'id') return '"id": "TASK-01" (not TBD/TODO)';
+  if (field.startsWith('criteria[')) {
+    const rest = field.slice('criteria'.length);
+    return `"criteria"${rest}.statement/evidence: 写入可验证的结果和证据路径，不要用 TBD/TODO 占位`;
+  }
+  if (field.startsWith('allowed_paths[') || field.startsWith('forbidden_paths[')) {
+    return `"${field.split('[')[0]}": ["<具体的仓库相对路径>"] (remove TBD/TODO placeholder)`;
+  }
+  if (field.startsWith('doc_impact')) {
+    return '"doc_impact": {"update": ["docs/DESIGN.md"], "note": "具体说明，不要用 TBD/TODO 占位"}';
+  }
+  return `"${field}": "replace TBD/TODO with concrete, verifiable content"`;
+}
+
+/** Recursively reject TBD/TODO placeholder strings anywhere in the declared package. */
+function collectPlaceholderIssues(value: unknown, path: string, issues: TaskContractIssue[]): void {
+  if (typeof value === 'string') {
+    PLACEHOLDER_TOKEN.lastIndex = 0;
+    const match = PLACEHOLDER_TOKEN.exec(value);
+    if (match !== null) {
+      const field = path === '' ? '(root)' : path;
+      issues.push(
+        contractError(
+          'PLACEHOLDER_NOT_ALLOWED',
+          field,
+          `field \`${field}\` contains unresolved placeholder \`${match[1]}\``,
+          placeholderFix(field),
+        ),
+      );
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => collectPlaceholderIssues(item, `${path}[${index}]`, issues));
+    return;
+  }
+  if (isObject(value)) {
+    for (const [key, item] of Object.entries(value)) {
+      collectPlaceholderIssues(item, path === '' ? key : `${path}.${key}`, issues);
+    }
+  }
+}
+
+function hasOutsidePathSegment(declaration: string, normalized: string): boolean {
+  const unix = declaration.trim().replace(/\\/g, '/');
+  return (
+    unix === '' ||
+    unix.startsWith('/') ||
+    /^[A-Za-z]:\//.test(unix) ||
+    unix.split('/').includes('..') ||
+    normalized === '' ||
+    normalized.startsWith('/') ||
+    normalized === '..' ||
+    normalized.startsWith('../')
+  );
+}
+
+function concreteSample(declaration: string): string {
+  const normalized = normalizePath(declaration);
+  const kind = classifyPathDeclaration(normalized);
+  if (kind === 'recursive') return `${normalized.slice(0, -3)}/__probe__`;
+  if (kind === 'children') return `${normalized.slice(0, -2)}/__probe__`;
+  if (kind === 'suffix') return `${normalized.slice(0, -1)}__probe__`;
+  return normalized;
+}
+
+/** Conservative overlap check between two supported path declarations. */
+function declarationsMayOverlap(left: string, right: string): boolean {
+  const a = normalizePath(left);
+  const b = normalizePath(right);
+  const kindA = classifyPathDeclaration(a);
+  const kindB = classifyPathDeclaration(b);
+  if (kindA === 'unsupported' || kindB === 'unsupported') return false;
+  if (kindA === 'exact' && kindB === 'exact') return a === b;
+  if (kindA === 'exact') return matchPathDeclaration(b, a);
+  if (kindB === 'exact') return matchPathDeclaration(a, b);
+  return matchPathDeclaration(b, concreteSample(a)) || matchPathDeclaration(a, concreteSample(b));
+}
+
+function isTasksArea(normalized: string): boolean {
+  return normalized === 'docs/engineering/tasks' || normalized.startsWith('docs/engineering/tasks/');
+}
+
+function isEvidenceArea(normalized: string): boolean {
+  return normalized === 'docs/engineering/evidence' || normalized.startsWith('docs/engineering/evidence/');
+}
+
+/**
+ * Static role-bound contract validation on a parsed task package snapshot.
+ *
+ * Covers the frozen PF-TASK-TOOLS-01 negative cases without mutating or widening the write set:
+ * - unsupported legacy field names (`acceptance`, `acceptance_criteria`) point at `criteria`;
+ * - unresolved `TBD`/`TODO` placeholders name their field;
+ * - path declarations must be supported forms and repository-relative;
+ * - allowed paths only explicitly declare this task/role's receipt and evidence directory,
+ *   never another task/role's receipt/evidence or an area overlapping forbidden_paths;
+ * - auditor/reviewer packages are read-only and may only declare their own receipt/evidence;
+ * - `doc_impact.update` entries must be concrete files (no wildcards).
+ */
+export function validateTaskPackageRoleContract(
+  raw: JsonObject,
+  task: TaskPackageCommon,
+  role: TaskRole,
+): TaskContractIssue[] {
+  const issues: TaskContractIssue[] = [];
+  const id = task.id;
+
+  // Wrong/legacy acceptance field name: always name it and point at the canonical `criteria`.
+  for (const legacy of ['acceptance', 'acceptance_criteria']) {
+    if (has(raw, legacy)) {
+      issues.push(
+        contractError(
+          'FIELD_UNSUPPORTED',
+          legacy,
+          `field \`${legacy}\` is not a supported task-package field; acceptance criteria live in \`criteria\` as a non-empty array of {id, statement, evidence}`,
+          fixForTaskField('criteria'),
+        ),
+      );
+    }
+  }
+
+  // Placeholder scan covers every declared string, including repo.head and delivery.base.
+  collectPlaceholderIssues(raw, '', issues);
+
+  const receipt = taskReceiptPath(id);
+  const evidenceDir = taskEvidenceDir(id);
+  const evidenceGlob = taskEvidenceGlob(id);
+  const readOnlyRole = isReadOnlyTaskRole(role);
+
+  const allowed = task.allowedPaths ?? [];
+  const forbidden = task.forbiddenPaths ?? [];
+  const allowedNormalized: string[] = [];
+  const forbiddenNormalized: string[] = [];
+
+  const checkPathList = (
+    declarations: readonly string[],
+    fieldBase: 'allowed_paths' | 'forbidden_paths',
+    normalizedOut: string[],
+  ): void => {
+    declarations.forEach((declaration, index) => {
+      const field = `${fieldBase}[${index}]`;
+      const normalized = normalizePath(declaration);
+      normalizedOut.push(normalized);
+      if (hasOutsidePathSegment(declaration, normalized)) {
+        issues.push(
+          contractError(
+            'PATH_OUTSIDE_REPO',
+            field,
+            `path declaration \`${declaration}\` must be a repository-relative path without \`..\` segments or absolute prefixes`,
+            `"${fieldBase}": ["docs/engineering/tasks/交付-${id}.md", "docs/engineering/evidence/${id}/**"] (use concrete repository-relative paths)`,
+          ),
+        );
+        return;
+      }
+      const kind = classifyPathDeclaration(declaration);
+      if (kind === 'unsupported') {
+        issues.push(
+          contractError(
+            'UNSUPPORTED_PATH_DECLARATION',
+            field,
+            `unsupported path declaration \`${declaration}\`: middle wildcards such as \`tool*.ts\` or \`src/*.ts\` are never matched; use an exact path, \`<dir>/**\`, \`<dir>/*\` or a trailing \`*\``,
+            `"${fieldBase}": ["src/commands/task.ts"] or ["docs/engineering/evidence/${id}/**"] (replace the middle wildcard \`${declaration}\` with a supported form)`,
+          ),
+        );
+        return;
+      }
+      if (fieldBase !== 'allowed_paths') return;
+
+      // Binding and role rules apply only to allowed_paths (the write set).
+      if (normalized === receipt) return;
+      if (isTasksArea(normalized)) {
+        issues.push(
+          contractError(
+            'CROSS_ROLE_WRITE_PATH',
+            field,
+            `allowed path \`${declaration}\` is not this role's receipt bound to task ${id} (\`${receipt}\`); only the explicitly bound receipt and this task's evidence directory may be declared`,
+            `"allowed_paths": ["${receipt}", "${evidenceGlob}"]`,
+          ),
+        );
+        return;
+      }
+      if (normalized.startsWith(evidenceDir)) return;
+      if (isEvidenceArea(normalized)) {
+        issues.push(
+          contractError(
+            'CROSS_ROLE_WRITE_PATH',
+            field,
+            `allowed path \`${declaration}\` is a cross-role/other-task evidence path or broad evidence root; only this task's evidence directory \`${evidenceGlob}\` may be declared`,
+            `"allowed_paths": ["${receipt}", "${evidenceGlob}"]`,
+          ),
+        );
+        return;
+      }
+      if (readOnlyRole) {
+        issues.push(
+          contractError(
+            'ROLE_READ_ONLY_PATH',
+            field,
+            `role ${role} is read-only and may declare only its own receipt \`${receipt}\` and evidence \`${evidenceGlob}\`; \`${declaration}\` would expand the write set outside the role contract`,
+            `"allowed_paths": ["${receipt}", "${evidenceGlob}"] (remove \`${declaration}\`; auditor/reviewer source trees stay read-only)`,
+          ),
+        );
+      }
+    });
+  };
+
+  checkPathList(allowed, 'allowed_paths', allowedNormalized);
+  checkPathList(forbidden, 'forbidden_paths', forbiddenNormalized);
+
+  // Receipt/evidence binding must be explicit in allowed_paths.
+  if (!allowedNormalized.includes(receipt)) {
+    issues.push(
+      contractError(
+        'RECEIPT_BINDING_MISSING',
+        'allowed_paths',
+        `this role's receipt \`${receipt}\` is not explicitly declared in allowed_paths`,
+        `"allowed_paths": [${readOnlyRole ? '' : '"<task-specific path>", '}"${receipt}", "${evidenceGlob}"]`,
+      ),
+    );
+  }
+  if (!allowedNormalized.some((path) => path.startsWith(evidenceDir))) {
+    issues.push(
+      contractError(
+        'EVIDENCE_BINDING_MISSING',
+        'allowed_paths',
+        `this task's evidence directory \`docs/engineering/evidence/${id}/\` (\`${evidenceGlob}\`) is not explicitly declared in allowed_paths`,
+        `"allowed_paths": [${readOnlyRole ? '' : '"<task-specific path>", '}"${receipt}", "${evidenceGlob}"]`,
+      ),
+    );
+  }
+
+  if (readOnlyRole && task.readOnly !== true) {
+    issues.push(
+      contractError(
+        'ROLE_READ_ONLY_REQUIRED',
+        'read_only',
+        `role ${role} requires top-level \`read_only: true\``,
+        '"read_only": true',
+      ),
+    );
+  }
+
+  // Refuse declarations that overlap forbidden_paths (no write-set expansion or ambiguous scope).
+  allowed.forEach((allowedDecl, allowedIndex) => {
+    for (const forbiddenDecl of forbidden) {
+      if (!declarationsMayOverlap(allowedDecl, forbiddenDecl)) continue;
+      issues.push(
+        contractError(
+          'WRITE_SET_EXPANSION',
+          `allowed_paths[${allowedIndex}]`,
+          `allowed declaration \`${allowedDecl}\` overlaps forbidden declaration \`${forbiddenDecl}\`; validation refuses to expand or leave ambiguous the write set`,
+          `narrow allowed_paths[${allowedIndex}] to a concrete path that does not match \`${forbiddenDecl}\`, or remove the conflicting declaration`,
+        ),
+      );
+      break;
+    }
+  });
+
+  // doc_impact.update must name concrete files; wildcards never match DOC-01 exactly.
+  (task.docImpact?.update ?? []).forEach((updatePath, index) => {
+    const kind = classifyPathDeclaration(updatePath);
+    if (kind !== 'exact') {
+      issues.push(
+        contractError(
+          'UNSUPPORTED_PATH_DECLARATION',
+          `doc_impact.update[${index}]`,
+          `doc_impact.update entry \`${updatePath}\` must be a concrete repository-relative file path (no wildcard)`,
+          `"doc_impact": {"update": ["docs/DESIGN.md"]} (replace \`${updatePath}\` with the exact file)`,
+        ),
+      );
+    }
+  });
+
+  return issues;
+}
+
+/** Build the default forbidden-path baseline for a generated minimal role package. */
+export function defaultForbiddenPathsForRole(id: string, role: TaskRole): string[] {
+  const common = [
+    '.flow.json',
+    'gate.json',
+    'package.json',
+    'package-lock.json',
+    'models.json',
+    'models.example.json',
+    'docs/kit/**',
+    'docs/engineering/plans/**',
+    `docs/engineering/tasks/${id}.task.json`,
+    'docs/engineering/evidence/agent-runs.jsonl',
+    'docs/engineering/evidence/quota.jsonl',
+  ];
+  if (isReadOnlyTaskRole(role)) {
+    common.push('src/**', 'tests/**', 'plugin/**', 'scripts/**');
+  }
+  return common;
 }
