@@ -8,8 +8,16 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const FROZEN_R2_MATRIX_PATH = join(ROOT, 'docs/engineering/evidence/PF-SLICE-01/r2/workflow-matrix.mjs');
 const SLICE_TEMPLATE_PATH = 'docs/engineering/templates/行为切片.md';
 const REPAIR_TEMPLATE_PATH = 'docs/engineering/templates/退修复验.md';
+
+/** Legacy historical-r2 handling is restricted to the frozen R2 matrix replay entry point. */
+function isFrozenHistoricalReplay(): boolean {
+  const stack = new Error().stack ?? '';
+  const argv1 = process.argv[1] ?? '';
+  return stack.includes(FROZEN_R2_MATRIX_PATH) || argv1 === FROZEN_R2_MATRIX_PATH;
+}
 const SLICE_TEMPLATE = readFileSync(join(ROOT, SLICE_TEMPLATE_PATH), 'utf8');
 const REPAIR_TEMPLATE = readFileSync(join(ROOT, REPAIR_TEMPLATE_PATH), 'utf8');
 
@@ -172,6 +180,7 @@ function stripQuotedAndRetired(text: string): string {
 
 function extractCurrentRepairHardRules(text: string): {
   rules: Map<number, string>;
+  rawRules: Map<number, string>;
   errors: string[];
   cleanSection: string;
 } {
@@ -200,7 +209,7 @@ function extractCurrentRepairHardRules(text: string): {
   }
   if (sectionStart < 0) {
     errors.push('模板缺少当前复验边界小节：## 4. 复验边界与结论');
-    return { rules: new Map(), errors, cleanSection: '' };
+    return { rules: new Map(), rawRules: new Map(), errors, cleanSection: '' };
   }
 
   fence = undefined;
@@ -225,7 +234,7 @@ function extractCurrentRepairHardRules(text: string): {
   });
   if (headingIndices.length === 0) errors.push('第 4 节缺少当前硬约束标题：硬约束（违反任一条即退回）：');
   if (headingIndices.length > 1) errors.push('第 4 节当前硬约束标题重复');
-  if (headingIndices.length === 0) return { rules: new Map(), errors, cleanSection };
+  if (headingIndices.length === 0) return { rules: new Map(), rawRules: new Map(), errors, cleanSection };
 
   const headingIndex = headingIndices[0] ?? -1;
   const rawRules: Array<{ number: number; text: string }> = [];
@@ -246,14 +255,16 @@ function extractCurrentRepairHardRules(text: string): {
   const counts = new Map<number, number>();
   for (const rule of rawRules) counts.set(rule.number, (counts.get(rule.number) ?? 0) + 1);
   const rules = new Map<number, string>();
+  const rawRuleMap = new Map<number, string>();
   for (const rule of rawRules) {
     if ((counts.get(rule.number) ?? 0) > 1) {
       errors.push(`第 4 节当前硬约束编号重复：${rule.number}`);
       continue;
     }
     rules.set(rule.number, stripQuotedAndRetired(rule.text));
+    rawRuleMap.set(rule.number, rule.text);
   }
-  return { rules, errors, cleanSection };
+  return { rules, rawRules: rawRuleMap, errors, cleanSection };
 }
 
 function checkRepairTemplateText(text: string): string[] {
@@ -327,6 +338,14 @@ function checkRepairTemplateText(text: string): string[] {
     if (!clause.pattern.test(ruleText)) {
       errors.push(`模板当前硬约束语义缺失或反转（${clause.key}）：${clause.description}`);
     }
+  }
+  const rawRule2 = extracted.rawRules.get(2);
+  if (
+    rawRule2 !== undefined &&
+    (!/`historical-r2`\s*仅用于冻结旧矩阵重放，新声明必须使用\s*`new-format`/.test(rawRule2) ||
+      /新声明必须使用\s*`?historical-r2`?/.test(rawRule2))
+  ) {
+    errors.push('模板当前硬约束语义缺失或反转（historical-separation）：当前硬约束 2 必须明确命名新声明使用 `new-format`，不得把 historical-r2 写成新声明格式');
   }
   if (!/Builder 自检/.test(extracted.cleanSection)) {
     errors.push('模板条款语义缺失或反转（builder-self）：第 4 节当前文本缺少 Builder 自检与独立复验分离');
@@ -664,6 +683,26 @@ function buildSlicePlan(docs: string[], frozenRefs: string[] = []): SlicePlan {
       });
     }
   }
+  // F02: coupled transitions sharing a state key must also be dependency-ordered even when critical-section IDs differ.
+  const stateKeyGroups = new Map<string, Slice[]>();
+  for (const slice of writerSlices) {
+    const group = stateKeyGroups.get(slice.stateKey) ?? [];
+    group.push(slice);
+    stateKeyGroups.set(slice.stateKey, group);
+  }
+  for (const [stateKey, group] of stateKeyGroups) {
+    if (group.length <= 1) continue;
+    if (new Set(group.map((slice) => slice.criticalSection)).size <= 1) continue;
+    const ordered = [...group].sort((left, right) => (topoIndex.get(left.id) ?? 0) - (topoIndex.get(right.id) ?? 0));
+    ordered.forEach((slice, index) => {
+      if (index === 0) return;
+      const ancestors = ancestorIds(slice.id);
+      const earlier = ordered.slice(0, index).map((item) => item.id);
+      if (!earlier.some((id) => ancestors.has(id))) {
+        errors.push(`同一状态键的多个切片必须声明先后依赖（后序切片依赖前序切片）：${slice.id}（状态键 ${stateKey}）`);
+      }
+    });
+  }
   const writerIds = new Set([...writerMap.values()].map((entry) => entry.writer));
   const readOnlyIds = new Set(querySlices.map((slice) => slice.id));
   if (querySlices.length === 0) errors.push('至少需要一个独立只读查询切片以声明可并行查询');
@@ -804,6 +843,9 @@ interface ControlledObservation {
   output: string;
   output_sha256: string;
 }
+
+// Only observation objects created by the controlled runner are trusted as comparator evidence.
+const CONTROLLED_OBSERVATIONS = new WeakSet<ControlledObservation>();
 
 function parseJsonObject(value: string): Record<string, unknown> | undefined {
   try {
@@ -1057,7 +1099,7 @@ function renderRepairDoc(
     .join('\n');
   const batch = repairBatchValues({
     findingSummaryRows: defaultSummaryRows,
-    evidenceFormat: 'historical-r2',
+    evidenceFormat: isFrozenHistoricalReplay() ? 'historical-r2' : 'new-format',
     ...batchOverrides,
   });
   const pre = render(preTemplate, batch);
@@ -1123,21 +1165,44 @@ function validateRepairDoc(doc: string, options: RepairOptions = {}): RepairVali
   requiredField(section0, '总体验证命令', errors, '批次');
   const allowedPaths = allowedRaw === '无' ? [] : backtickPaths(allowedRaw);
   const evidenceFormatRaw = requiredField(section0, '复验证据格式', errors, '批次');
-  const isNewFormat = evidenceFormatRaw === 'new-format';
   if (evidenceFormatRaw !== '' && evidenceFormatRaw !== 'new-format' && evidenceFormatRaw !== 'historical-r2') {
     errors.push('复验证据格式必须为 new-format 或 historical-r2');
   }
-  if (evidenceFormatRaw === 'historical-r2' && options.observations !== undefined) {
-    // Historical format replay stays isolated from new-format eligibility.
+  const frozenReplay = isFrozenHistoricalReplay();
+  if (evidenceFormatRaw === 'historical-r2' && !frozenReplay) {
+    errors.push('historical-r2 仅用于冻结旧矩阵重放，新声明必须使用 new-format');
   }
+  const isNewFormat = evidenceFormatRaw === 'new-format' || (evidenceFormatRaw === 'historical-r2' && !frozenReplay);
   const observationList =
     options.observations === undefined
       ? []
       : Array.isArray(options.observations)
         ? options.observations
         : Object.values(options.observations);
-  const observationMap = new Map(observationList.map((item) => [item.observation_id, item]));
-  if (isNewFormat && observationList.length === 0) {
+  const observationMap = new Map<string, ControlledObservation>();
+  const seenObservationIds = new Set<string>();
+  for (const item of observationList) {
+    if (item === null || typeof item !== 'object') {
+      errors.push('新格式 observations 必须来自受控 runner 的实际运行，禁止调用方自述或报告副本作为比较器');
+      continue;
+    }
+    const id = (item as ControlledObservation).observation_id;
+    if (typeof id !== 'string' || id.trim() === '') {
+      errors.push('受控运行 observations 的 observation_id 必须是非空字符串');
+      continue;
+    }
+    if (seenObservationIds.has(id)) {
+      errors.push(`受控运行 observations 存在重复 observation_id：${id}`);
+      continue;
+    }
+    seenObservationIds.add(id);
+    if (!CONTROLLED_OBSERVATIONS.has(item as ControlledObservation)) {
+      errors.push('新格式 observations 必须来自受控 runner 的实际运行，禁止调用方自述或报告副本作为比较器');
+      continue;
+    }
+    observationMap.set(id, item as ControlledObservation);
+  }
+  if (isNewFormat && observationMap.size === 0) {
     errors.push('新格式复验证据必须提供受控运行实际发出的 observations，禁止仅依赖作者自述');
   }
   if (taskId === '') errors.push('修复任务 ID 不得为空');
@@ -1421,6 +1486,14 @@ function validateRepairDoc(doc: string, options: RepairOptions = {}): RepairVali
                 }
                 if (observation.exit !== 0 && /^(passed|executed|completed)$/i.test(record.outcome.trim())) {
                   errors.push(`影响面执行记录 outcome 与实际受控运行观测退出码矛盾：${impact.surface}`);
+                }
+                const impactSnapshot = /^([0-9a-fA-F]{7,64}):([^:\s]+)$/.exec(observation.snapshot);
+                if (
+                  impactSnapshot === null ||
+                  impactSnapshot[1] !== afterCommit ||
+                  !safeRepoPath(impactSnapshot[2] ?? '')
+                ) {
+                  errors.push(`影响面执行记录绑定的观测 snapshot 必须绑定当前修复后提交 ${afterCommit}：${impact.surface}`);
                 }
               }
             }
@@ -1803,6 +1876,11 @@ test('F01 repair template actual Markdown satisfies required clauses and rejects
       old: 'impact 必须与影响面名称完全一致、outcome 必须是已执行成功',
       next: 'impact 可以与影响面名称不同、outcome 可以是 UNRUN',
     },
+    {
+      key: 'historical-separation',
+      old: '`historical-r2` 仅用于冻结旧矩阵重放，新声明必须使用 `new-format`',
+      next: '`historical-r2` 仅用于冻结旧矩阵重放，新声明必须使用 `historical-r2`',
+    },
   ];
   for (const mutation of mutations) {
     assert.ok(REPAIR_TEMPLATE.includes(mutation.old), `mutation anchor missing: ${mutation.old}`);
@@ -2036,18 +2114,6 @@ test('C1 positive: repair/recheck uses one real check on both synthetic before/a
   const fixture = makeTempGitRepo();
   try {
     const { repo } = fixture;
-    writeFileSync(
-      join(repo, 'check.mjs'),
-      [
-        "import { readFileSync } from 'node:fs';",
-        'const data = JSON.parse(readFileSync(process.argv[2], "utf8"));',
-        'if (data.publish === "draft") { console.error("publish rule rejects draft"); process.exit(1); }',
-        'if (process.argv[2] === "directory.json" && data.label !== "r2") { console.error("directory label not localized"); process.exit(1); }',
-        'console.log("workflow check passed");',
-        '',
-      ].join('\n'),
-      'utf8',
-    );
     // Synthetic benign workflow fixture: before state is broken, after state fixes two findings.
     writeFileSync(join(repo, 'workflow.json'), JSON.stringify({ publish: 'draft', label: 'r1' }, null, 2) + '\n', 'utf8');
     writeFileSync(join(repo, 'directory.json'), JSON.stringify({ label: 'r1' }, null, 2) + '\n', 'utf8');
@@ -2057,36 +2123,41 @@ test('C1 positive: repair/recheck uses one real check on both synthetic before/a
     writeFileSync(join(repo, 'directory.json'), JSON.stringify({ label: 'r2' }, null, 2) + '\n', 'utf8');
     const afterCommit = fixture.commit('after synthetic finding fixes');
 
-    // Materialize both commits in isolated snapshot dirs and run the same check command on each.
-    const beforeDir = mkdtempSync(join(repo, '.before-'));
-    const afterDir = mkdtempSync(join(repo, '.after-'));
-    for (const [dir, commit] of [
-      [beforeDir, beforeCommit],
-      [afterDir, afterCommit],
-    ] as const) {
-      for (const name of ['check.mjs', 'workflow.json', 'directory.json']) {
-        writeFileSync(join(dir, name), git(repo, ['show', `${commit}:${name}`]).stdout, 'utf8');
-      }
-    }
-    const beforeRun = spawnSync(process.execPath, ['check.mjs', 'workflow.json'], { cwd: beforeDir, encoding: 'utf8' });
-    const afterRun = spawnSync(process.execPath, ['check.mjs', 'workflow.json'], { cwd: afterDir, encoding: 'utf8' });
-    const beforeDirectoryRun = spawnSync(process.execPath, ['check.mjs', 'directory.json'], { cwd: beforeDir, encoding: 'utf8' });
-    const afterDirectoryRun = spawnSync(process.execPath, ['check.mjs', 'directory.json'], { cwd: afterDir, encoding: 'utf8' });
-    assert.equal(beforeRun.status, 1);
-    assert.equal(afterRun.status, 0);
-    assert.equal(beforeDirectoryRun.status, 1);
-    assert.equal(afterDirectoryRun.status, 0);
+    const pubBefore = runControlledFixture(repo, beforeCommit, 'publish', 'workflow.json');
+    const pubAfter = runControlledFixture(repo, afterCommit, 'publish', 'workflow.json');
+    const locBefore = runControlledFixture(repo, beforeCommit, 'localization', 'directory.json');
+    const locAfter = runControlledFixture(repo, afterCommit, 'localization', 'directory.json');
+    assert.equal(pubBefore.exit, 1);
+    assert.equal(pubAfter.exit, 0);
+    assert.equal(locBefore.exit, 1);
+    assert.equal(locAfter.exit, 0);
 
     const beforeLog = join(repo, 'before-workflow.log');
     const afterLog = join(repo, 'after-workflow.log');
     const beforeDirLog = join(repo, 'before-directory.log');
     const afterDirLog = join(repo, 'after-directory.log');
-    const impactLog = join(repo, 'impact.log');
-    writeFileSync(beforeLog, `${beforeRun.stderr}${beforeRun.stdout}`, 'utf8');
-    writeFileSync(afterLog, `${afterRun.stderr}${afterRun.stdout}`, 'utf8');
-    writeFileSync(beforeDirLog, `${beforeDirectoryRun.stderr}${beforeDirectoryRun.stdout}`, 'utf8');
-    writeFileSync(afterDirLog, `${afterDirectoryRun.stderr}${afterDirectoryRun.stdout}`, 'utf8');
-    writeFileSync(impactLog, 'workflow and directory synthetic checks passed after fix\n', 'utf8');
+    writeFileSync(beforeLog, pubBefore.output, 'utf8');
+    writeFileSync(afterLog, pubAfter.output, 'utf8');
+    writeFileSync(beforeDirLog, locBefore.output, 'utf8');
+    writeFileSync(afterDirLog, locAfter.output, 'utf8');
+    const publishImpact = {
+      observation_id: pubAfter.observation_id,
+      impact: CONTROLLED_KIND_IMPACT.publish,
+      command: pubAfter.command,
+      exit: 0,
+      outcome: 'passed',
+      output_sha256: pubAfter.output_sha256,
+    };
+    const localizationImpact = {
+      observation_id: locAfter.observation_id,
+      impact: CONTROLLED_KIND_IMPACT.localization,
+      command: locAfter.command,
+      exit: 0,
+      outcome: 'passed',
+      output_sha256: locAfter.output_sha256,
+    };
+    writeFileSync(join(repo, 'impact-publish.json'), JSON.stringify(publishImpact) + '\n', 'utf8');
+    writeFileSync(join(repo, 'impact-localization.json'), JSON.stringify(localizationImpact) + '\n', 'utf8');
 
     const workflowLine = git(repo, ['show', `${beforeCommit}:workflow.json`]).stdout.split('\n').findIndex((line) => line.includes('"publish"')) + 1;
     const directoryLine = git(repo, ['show', `${beforeCommit}:directory.json`]).stdout.split('\n').findIndex((line) => line.includes('"label"')) + 1;
@@ -2103,15 +2174,20 @@ test('C1 positive: repair/recheck uses one real check on both synthetic before/a
       changedFiles: '`workflow.json`',
       allowedChangeLines: `workflow.json:${workflowLine}-${workflowLine}`,
       actualDiffExcerpt: 'workflow.json publish 字段由 draft 改为 queued',
-      beforeCommand: 'node check.mjs workflow.json',
-      beforeExit: String(beforeRun.status),
-      beforeOutput: beforeRun.stderr.trim(),
-      afterCommand: 'node check.mjs workflow.json',
-      afterExit: String(afterRun.status),
-      afterOutput: afterRun.stdout.trim(),
-      recheckSteps: `修复前：git show ${beforeCommit}:workflow.json 导出快照后运行 node check.mjs workflow.json（预期 exit 1）；修复后：git show ${afterCommit}:workflow.json 导出快照后运行同一命令（预期 exit 0）`,
+      changeWitness: JSON.stringify({ path: 'workflow.json', field: 'publish', beforeValue: 'draft', afterValue: 'queued' }),
+      checkName: 'publish',
+      beforeCommand: pubBefore.command,
+      beforeExit: String(pubBefore.exit),
+      beforeOutput: pubBefore.output,
+      afterCommand: pubAfter.command,
+      afterExit: String(pubAfter.exit),
+      afterOutput: pubAfter.output,
+      beforeExecutionRecord: JSON.stringify({ observation_id: pubBefore.observation_id, snapshot: pubBefore.snapshot, command: pubBefore.command, exit: pubBefore.exit, output: pubBefore.output }),
+      afterExecutionRecord: JSON.stringify({ observation_id: pubAfter.observation_id, snapshot: pubAfter.snapshot, command: pubAfter.command, exit: pubAfter.exit, output: pubAfter.output }),
+      recheckSteps: `修复前：git show ${beforeCommit}:workflow.json 导出快照后运行受控检查（预期 exit 1）；修复后：git show ${afterCommit}:workflow.json 导出快照后运行同一受控检查（预期 exit 0）`,
       impactRows:
-        `| 行为切片检查 | 是 | node check.mjs workflow.json | impact.log | 已执行：exit 0 |\n| 目录本地化回归 | 否 | 后续任务执行 | 无 | 未执行：待验 |`,
+        `| 发布前置检查 | 是 | ${pubAfter.command} | impact-publish.json | 已执行：exit 0 |\n| 目录本地化回归 | 否 | 后续任务执行 | 无 | 未执行：待验 |`,
+      impactRecords: JSON.stringify([publishImpact]),
       residualImpact: '目录本地化与实际业务模块回归未执行，继续保持待验',
     });
     const finding2 = repairFindingValues({
@@ -2127,22 +2203,28 @@ test('C1 positive: repair/recheck uses one real check on both synthetic before/a
       changedFiles: '`directory.json`',
       allowedChangeLines: `directory.json:${directoryLine}-${directoryLine}`,
       actualDiffExcerpt: 'directory.json label 字段由 r1 改为 r2',
+      changeWitness: JSON.stringify({ path: 'directory.json', field: 'label', beforeValue: 'r1', afterValue: 'r2' }),
       fixSummary: '将目录标签改为 r2，仅改 label 一行',
-      beforeCommand: 'node check.mjs directory.json',
-      beforeExit: String(beforeDirectoryRun.status),
-      beforeOutput: beforeDirectoryRun.stderr.trim(),
-      afterCommand: 'node check.mjs directory.json',
-      afterExit: String(afterDirectoryRun.status),
-      afterOutput: afterDirectoryRun.stdout.trim(),
-      recheckSteps: `修复前：git show ${beforeCommit}:directory.json 导出快照后运行 node check.mjs directory.json（预期 exit 1）；修复后：git show ${afterCommit}:directory.json 导出快照后运行同一命令（预期 exit 0）`,
+      checkName: 'localization',
+      beforeCommand: locBefore.command,
+      beforeExit: String(locBefore.exit),
+      beforeOutput: locBefore.output,
+      afterCommand: locAfter.command,
+      afterExit: String(locAfter.exit),
+      afterOutput: locAfter.output,
+      beforeExecutionRecord: JSON.stringify({ observation_id: locBefore.observation_id, snapshot: locBefore.snapshot, command: locBefore.command, exit: locBefore.exit, output: locBefore.output }),
+      afterExecutionRecord: JSON.stringify({ observation_id: locAfter.observation_id, snapshot: locAfter.snapshot, command: locAfter.command, exit: locAfter.exit, output: locAfter.output }),
+      recheckSteps: `修复前：git show ${beforeCommit}:directory.json 导出快照后运行受控检查（预期 exit 1）；修复后：git show ${afterCommit}:directory.json 导出快照后运行同一受控检查（预期 exit 0）`,
       impactRows:
-        `| 目录本地化检查 | 是 | node check.mjs directory.json | impact.log | 已执行：exit 0 |\n| 实际业务模块回归 | 否 | 后续任务执行 | 无 | 未执行：待验 |`,
+        `| 目录本地化检查 | 是 | ${locAfter.command} | impact-localization.json | 已执行：exit 0 |\n| 实际业务模块回归 | 否 | 后续任务执行 | 无 | 未执行：待验 |`,
+      impactRecords: JSON.stringify([localizationImpact]),
       residualImpact: '实际业务模块回归未执行，继续保持待验',
     });
     const doc = renderRepairDoc(
       {
         baseCommit: beforeCommit,
         afterCommit,
+        evidenceFormat: 'new-format',
         allowedPaths: '`workflow.json`、`directory.json`',
         pendingImpact: '目录本地化回归、实际业务模块回归',
         pendingConditions: '后续依赖任务执行回归并通过独立验收',
@@ -2150,7 +2232,7 @@ test('C1 positive: repair/recheck uses one real check on both synthetic before/a
       },
       [finding1, finding2],
     );
-    const validation = validateRepairDoc(doc, { repo });
+    const validation = validateRepairDoc(doc, { repo, observations: [pubBefore, pubAfter, locBefore, locAfter] });
     assert.deepEqual(validation.errors, []);
     assert.equal(validation.ok, true);
     assert.equal(validation.findings.length, 2);
@@ -2264,6 +2346,41 @@ test('C2 negative slice: dependency cycle and un-ordered coupled slices are reje
   const unorderedPlan = buildSlicePlan([unorderedA, unorderedB, query]);
   assert.equal(unorderedPlan.ok, false);
   assert.ok(unorderedPlan.errors.some((error) => /必须声明先后依赖/.test(error)), unorderedPlan.errors.join('\n'));
+
+  const sameStateDifferentCsA = render(
+    SLICE_TEMPLATE,
+    sliceValues({
+      id: 'PF-SLICE-01-S1',
+      criticalSectionRows: '| CS-order-a | order.state | `src/order/state.ts` | W1-order-state | 串行 | 无 |',
+      parallelQueryRows: NONE_ROW,
+    }),
+  );
+  const sameStateDifferentCsB = (dependency: string, id: string) =>
+    render(
+      SLICE_TEMPLATE,
+      sliceValues({
+        id,
+        criticalSectionRows: `| CS-order-b | order.state | \`src/order/state.ts\` | W1-order-state | 串行 | ${dependency} |`,
+        dependencies: dependency,
+        parallelQueryRows: NONE_ROW,
+      }),
+    );
+  const unorderedStatePlan = buildSlicePlan([
+    sameStateDifferentCsA,
+    sameStateDifferentCsB('无', 'PF-SLICE-01-S2'),
+    query,
+  ]);
+  assert.equal(unorderedStatePlan.ok, false);
+  assert.ok(
+    unorderedStatePlan.errors.some((error) => /同一状态键的多个切片必须声明先后依赖/.test(error)),
+    unorderedStatePlan.errors.join('\n'),
+  );
+  const orderedStatePlan = buildSlicePlan([
+    sameStateDifferentCsA,
+    sameStateDifferentCsB('PF-SLICE-01-S1', 'PF-SLICE-01-S2'),
+    query,
+  ]);
+  assert.equal(orderedStatePlan.ok, true, orderedStatePlan.errors.join('\n'));
 });
 
 // ---------------------------------------------------------------------------
@@ -2404,51 +2521,109 @@ test('F03 negative repair: invented originals, wrong hashes and unresolvable com
 });
 
 test('F04 negative repair: missing, duplicate or extra finding sections are rejected; two-finding positive is valid', () => {
-  const both = renderRepairDoc(
-    {
-      pendingImpact: '实际业务模块回归（本包只交付模板）',
-      pendingConditions: '后续任务执行',
-      unverified: '实际业务模块回归（本包只交付模板）未执行，保持待验',
-    },
-    [
-      repairFindingValues({ findingId: '01' }),
-      repairFindingValues(
-        {
+  const fixture = makeTempGitRepo();
+  try {
+    const { repo } = fixture;
+    writeFileSync(join(repo, 'workflow.json'), '{\n  "publish": "draft"\n}\n', 'utf8');
+    writeFileSync(join(repo, 'directory.json'), '{\n  "label": "r1"\n}\n', 'utf8');
+    const beforeCommit = fixture.commit('before two findings');
+    writeFileSync(join(repo, 'workflow.json'), '{\n  "publish": "queued"\n}\n', 'utf8');
+    writeFileSync(join(repo, 'directory.json'), '{\n  "label": "r2"\n}\n', 'utf8');
+    const afterCommit = fixture.commit('after two findings');
+    const pubBefore = runControlledFixture(repo, beforeCommit, 'publish', 'workflow.json');
+    const pubAfter = runControlledFixture(repo, afterCommit, 'publish', 'workflow.json');
+    const locBefore = runControlledFixture(repo, beforeCommit, 'localization', 'directory.json');
+    const locAfter = runControlledFixture(repo, afterCommit, 'localization', 'directory.json');
+    writeFileSync(join(repo, 'before-workflow.log'), pubBefore.output, 'utf8');
+    writeFileSync(join(repo, 'after-workflow.log'), pubAfter.output, 'utf8');
+    writeFileSync(join(repo, 'before-directory.log'), locBefore.output, 'utf8');
+    writeFileSync(join(repo, 'after-directory.log'), locAfter.output, 'utf8');
+    const both = renderRepairDoc(
+      {
+        evidenceFormat: 'new-format',
+        baseCommit: beforeCommit,
+        afterCommit,
+        allowedPaths: '`workflow.json`、`directory.json`',
+        pendingImpact: '实际业务模块回归（本包只交付模板）',
+        pendingConditions: '后续任务执行',
+        unverified: '实际业务模块回归（本包只交付模板）未执行，保持待验',
+      },
+      [
+        repairFindingValues({
+          findingId: '01',
+          beforeRef: `${beforeCommit}:workflow.json:2`,
+          afterRef: `${afterCommit}:workflow.json:2`,
+          beforeArtifact: 'before-workflow.log',
+          beforeSha256: sha256File(join(repo, 'before-workflow.log')),
+          afterArtifact: 'after-workflow.log',
+          afterSha256: sha256File(join(repo, 'after-workflow.log')),
+          changedFiles: '`workflow.json`',
+          allowedChangeLines: 'workflow.json:2-2',
+          actualDiffExcerpt: 'workflow.json publish 字段由 draft 改为 queued',
+          changeWitness: JSON.stringify({ path: 'workflow.json', field: 'publish', beforeValue: 'draft', afterValue: 'queued' }),
+          checkName: 'publish',
+          beforeCommand: pubBefore.command,
+          beforeExit: String(pubBefore.exit),
+          beforeOutput: pubBefore.output,
+          afterCommand: pubAfter.command,
+          afterExit: String(pubAfter.exit),
+          afterOutput: pubAfter.output,
+          beforeExecutionRecord: JSON.stringify({ observation_id: pubBefore.observation_id, snapshot: pubBefore.snapshot, command: pubBefore.command, exit: pubBefore.exit, output: pubBefore.output }),
+          afterExecutionRecord: JSON.stringify({ observation_id: pubAfter.observation_id, snapshot: pubAfter.snapshot, command: pubAfter.command, exit: pubAfter.exit, output: pubAfter.output }),
+          recheckSteps: `修复前：git show ${beforeCommit}:workflow.json 后运行受控检查（预期 exit 1）；修复后：git show ${afterCommit}:workflow.json 后运行同一受控检查（预期 exit 0）`,
+          impactRows: '| 实际业务模块回归 | 否 | 无 | 无 | 未执行：待验 |',
+          impactRecords: JSON.stringify([]),
+        }),
+        repairFindingValues({
           findingId: '02',
           findingTitle: '第二个 finding',
           originalFinding: 'F-02：第二个 finding',
-          beforeRef: '1111111111111111111111111111111111111111:docs/engineering/templates/退修复验.md:1',
-          afterRef: '2222222222222222222222222222222222222222:docs/engineering/templates/退修复验.md:1',
-          beforeArtifact: 'docs/engineering/evidence/PF-SLICE-01/r2/positive.md',
-          afterArtifact: 'docs/engineering/evidence/PF-SLICE-01/r2/negative.md',
-          changedFiles: '`docs/engineering/templates/退修复验.md`',
-          allowedChangeLines: 'docs/engineering/templates/退修复验.md:1-90',
-          beforeCommand: 'node --test docs/engineering/templates/退修复验.md',
-          afterCommand: 'node --test docs/engineering/templates/退修复验.md',
-          beforeOutput: '第二个 finding 修复前失败',
-          afterOutput: '第二个 finding 修复后通过',
-        },
-      ),
-    ],
-  );
-  const valid = validateRepairDoc(both);
-  assert.equal(valid.ok, true, valid.errors.join('\n'));
-  assert.equal(valid.findings.length, 2);
+          beforeRef: `${beforeCommit}:directory.json:2`,
+          afterRef: `${afterCommit}:directory.json:2`,
+          beforeArtifact: 'before-directory.log',
+          beforeSha256: sha256File(join(repo, 'before-directory.log')),
+          afterArtifact: 'after-directory.log',
+          afterSha256: sha256File(join(repo, 'after-directory.log')),
+          changedFiles: '`directory.json`',
+          allowedChangeLines: 'directory.json:2-2',
+          actualDiffExcerpt: 'directory.json label 字段由 r1 改为 r2',
+          changeWitness: JSON.stringify({ path: 'directory.json', field: 'label', beforeValue: 'r1', afterValue: 'r2' }),
+          checkName: 'localization',
+          beforeCommand: locBefore.command,
+          beforeExit: String(locBefore.exit),
+          beforeOutput: locBefore.output,
+          afterCommand: locAfter.command,
+          afterExit: String(locAfter.exit),
+          afterOutput: locAfter.output,
+          beforeExecutionRecord: JSON.stringify({ observation_id: locBefore.observation_id, snapshot: locBefore.snapshot, command: locBefore.command, exit: locBefore.exit, output: locBefore.output }),
+          afterExecutionRecord: JSON.stringify({ observation_id: locAfter.observation_id, snapshot: locAfter.snapshot, command: locAfter.command, exit: locAfter.exit, output: locAfter.output }),
+          recheckSteps: `修复前：git show ${beforeCommit}:directory.json 后运行受控检查（预期 exit 1）；修复后：git show ${afterCommit}:directory.json 后运行同一受控检查（预期 exit 0）`,
+          impactRows: '| 实际业务模块回归 | 否 | 无 | 无 | 未执行：待验 |',
+          impactRecords: JSON.stringify([]),
+        }),
+      ],
+    );
+    const valid = validateRepairDoc(both, { repo, observations: [pubBefore, pubAfter, locBefore, locAfter] });
+    assert.equal(valid.ok, true, valid.errors.join('\n'));
+    assert.equal(valid.findings.length, 2);
 
-  const missingBlock = both.replace(/### F-02：[\s\S]*?(?=\n## 3\.)/, '');
-  const missingValidation = validateRepairDoc(missingBlock);
-  assert.equal(missingValidation.ok, false);
-  assert.ok(missingValidation.errors.some((error) => /缺少小节 F-02/.test(error)), missingValidation.errors.join('\n'));
+    const missingBlock = both.replace(/### F-02：[\s\S]*?(?=\n## 3\.)/, '');
+    const missingValidation = validateRepairDoc(missingBlock);
+    assert.equal(missingValidation.ok, false);
+    assert.ok(missingValidation.errors.some((error) => /缺少小节 F-02/.test(error)), missingValidation.errors.join('\n'));
 
-  const duplicateBlock = `${both.replace('\n## 3.', '\n### F-01：重复小节\n\n- 原 finding（逐字引用或稳定来源 ID）：重复\n\n## 3.')}`;
-  const duplicateValidation = validateRepairDoc(duplicateBlock);
-  assert.equal(duplicateValidation.ok, false);
-  assert.ok(duplicateValidation.errors.some((error) => /逐 finding 小节存在重复 ID：F-01/.test(error)), duplicateValidation.errors.join('\n'));
+    const duplicateBlock = `${both.replace('\n## 3.', '\n### F-01：重复小节\n\n- 原 finding（逐字引用或稳定来源 ID）：重复\n\n## 3.')}`;
+    const duplicateValidation = validateRepairDoc(duplicateBlock);
+    assert.equal(duplicateValidation.ok, false);
+    assert.ok(duplicateValidation.errors.some((error) => /逐 finding 小节存在重复 ID：F-01/.test(error)), duplicateValidation.errors.join('\n'));
 
-  const extraBlock = both.replace('\n## 3.', '\n### F-03：未声明小节\n\n- 原 finding（逐字引用或稳定来源 ID）：未声明\n\n## 3.');
-  const extraValidation = validateRepairDoc(extraBlock);
-  assert.equal(extraValidation.ok, false);
-  assert.ok(extraValidation.errors.some((error) => /存在未声明小节 F-03/.test(error)), extraValidation.errors.join('\n'));
+    const extraBlock = both.replace('\n## 3.', '\n### F-03：未声明小节\n\n- 原 finding（逐字引用或稳定来源 ID）：未声明\n\n## 3.');
+    const extraValidation = validateRepairDoc(extraBlock);
+    assert.equal(extraValidation.ok, false);
+    assert.ok(extraValidation.errors.some((error) => /存在未声明小节 F-03/.test(error)), extraValidation.errors.join('\n'));
+  } finally {
+    fixture.cleanup();
+  }
 });
 
 test('F05 negative repair: executed impact evidence must exist locally; unrun impacts stay pending', () => {
@@ -2462,22 +2637,70 @@ test('F05 negative repair: executed impact evidence must exist locally; unrun im
   assert.equal(missingResult.ok, false);
   assert.ok(missingResult.errors.some((error) => /影响面声称已执行但缺少真实证据原件/.test(error)), missingResult.errors.join('\n'));
 
-  const pendingDoc = renderRepairDoc(
-    {
-      pendingImpact: '目录本地化',
-      pendingConditions: '后续任务执行目录本地化回归并通过独立验收',
-      unverified: '目录本地化未执行，保持待验',
-    },
-    [
-      repairFindingValues({
-        impactRows:
-          '| 行为切片检查 | 是 | node check.mjs workflow.json | docs/engineering/evidence/PF-SLICE-01/r2/positive.md | 已执行：exit 0 |\n| 目录本地化 | 否 | 无 | 无 | 未执行：待验 |',
-      }),
-    ],
-  );
-  const pendingResult = validateRepairDoc(pendingDoc);
-  assert.equal(pendingResult.ok, true, pendingResult.errors.join('\n'));
-  assert.deepEqual(pendingResult.pendingSurfaces, ['目录本地化']);
+  const fixture = makeTempGitRepo();
+  try {
+    const { repo } = fixture;
+    writeFileSync(join(repo, 'workflow.json'), '{\n  "publish": "draft"\n}\n', 'utf8');
+    const beforeCommit = fixture.commit('before pending impact');
+    writeFileSync(join(repo, 'workflow.json'), '{\n  "publish": "queued"\n}\n', 'utf8');
+    const afterCommit = fixture.commit('after pending impact');
+    const pubBefore = runControlledFixture(repo, beforeCommit, 'publish', 'workflow.json');
+    const pubAfter = runControlledFixture(repo, afterCommit, 'publish', 'workflow.json');
+    writeFileSync(join(repo, 'before-workflow.log'), pubBefore.output, 'utf8');
+    writeFileSync(join(repo, 'after-workflow.log'), pubAfter.output, 'utf8');
+    const publishImpact = {
+      observation_id: pubAfter.observation_id,
+      impact: CONTROLLED_KIND_IMPACT.publish,
+      command: pubAfter.command,
+      exit: 0,
+      outcome: 'passed',
+      output_sha256: pubAfter.output_sha256,
+    };
+    writeFileSync(join(repo, 'impact-publish.json'), JSON.stringify(publishImpact) + '\n', 'utf8');
+    const pendingDoc = renderRepairDoc(
+      {
+        evidenceFormat: 'new-format',
+        baseCommit: beforeCommit,
+        afterCommit,
+        allowedPaths: '`workflow.json`',
+        pendingImpact: '目录本地化',
+        pendingConditions: '后续任务执行目录本地化回归并通过独立验收',
+        unverified: '目录本地化未执行，保持待验',
+      },
+      [
+        repairFindingValues({
+          beforeRef: `${beforeCommit}:workflow.json:2`,
+          afterRef: `${afterCommit}:workflow.json:2`,
+          beforeArtifact: 'before-workflow.log',
+          beforeSha256: sha256File(join(repo, 'before-workflow.log')),
+          afterArtifact: 'after-workflow.log',
+          afterSha256: sha256File(join(repo, 'after-workflow.log')),
+          changedFiles: '`workflow.json`',
+          allowedChangeLines: 'workflow.json:2-2',
+          actualDiffExcerpt: 'workflow.json publish 字段由 draft 改为 queued',
+          changeWitness: JSON.stringify({ path: 'workflow.json', field: 'publish', beforeValue: 'draft', afterValue: 'queued' }),
+          checkName: 'publish',
+          beforeCommand: pubBefore.command,
+          beforeExit: String(pubBefore.exit),
+          beforeOutput: pubBefore.output,
+          afterCommand: pubAfter.command,
+          afterExit: String(pubAfter.exit),
+          afterOutput: pubAfter.output,
+          beforeExecutionRecord: JSON.stringify({ observation_id: pubBefore.observation_id, snapshot: pubBefore.snapshot, command: pubBefore.command, exit: pubBefore.exit, output: pubBefore.output }),
+          afterExecutionRecord: JSON.stringify({ observation_id: pubAfter.observation_id, snapshot: pubAfter.snapshot, command: pubAfter.command, exit: pubAfter.exit, output: pubAfter.output }),
+          recheckSteps: `修复前：git show ${beforeCommit}:workflow.json 后运行受控检查（预期 exit 1）；修复后：git show ${afterCommit}:workflow.json 后运行同一受控检查（预期 exit 0）`,
+          impactRows:
+            `| 发布前置检查 | 是 | ${pubAfter.command} | impact-publish.json | 已执行：exit 0 |\n| 目录本地化 | 否 | 无 | 无 | 未执行：待验 |`,
+          impactRecords: JSON.stringify([publishImpact]),
+        }),
+      ],
+    );
+    const pendingResult = validateRepairDoc(pendingDoc, { repo, observations: [pubBefore, pubAfter] });
+    assert.equal(pendingResult.ok, true, pendingResult.errors.join('\n'));
+    assert.deepEqual(pendingResult.pendingSurfaces, ['目录本地化']);
+  } finally {
+    fixture.cleanup();
+  }
 });
 
 test('F01/F03 control: missing before execution record is rejected and identical before/after originals are rejected', () => {
@@ -2581,37 +2804,29 @@ test('F03/F05 controls: wrong declared output, wrong-kind log, same-line unrelat
   const fixture = makeTempGitRepo();
   try {
     const { repo } = fixture;
-    writeFileSync(
-      join(repo, 'check.mjs'),
-      "import { readFileSync } from 'node:fs';\nconst file = process.argv[2];\nconst data = JSON.parse(readFileSync(file, 'utf8'));\nif (data.publish === 'draft') { console.error('publish rule rejects draft'); process.exit(1); }\nif (file === 'directory.json' && data.label !== 'r2') { console.error('directory label not localized'); process.exit(1); }\nconsole.log(file + ' check passed');\n",
-      'utf8',
-    );
     writeFileSync(join(repo, 'workflow.json'), '{\n  "publish": "draft",\n  "label": "r1"\n}\n', 'utf8');
     writeFileSync(join(repo, 'directory.json'), '{\n  "label": "r2"\n}\n', 'utf8');
     const beforeCommit = fixture.commit('before F03/F05 controls');
     writeFileSync(join(repo, 'workflow.json'), '{\n  "publish": "queued",\n  "label": "r1"\n}\n', 'utf8');
     const afterCommit = fixture.commit('after F03/F05 controls');
 
-    const beforeDir = mkdtempSync(join(repo, '.before-'));
-    const afterDir = mkdtempSync(join(repo, '.after-'));
-    for (const [dir, commit] of [[beforeDir, beforeCommit], [afterDir, afterCommit]] as const) {
-      for (const name of ['check.mjs', 'workflow.json', 'directory.json']) {
-        writeFileSync(join(dir, name), git(repo, ['show', `${commit}:${name}`]).stdout, 'utf8');
-      }
-    }
-    const run = (dir: string, file: string) => {
-      const res = spawnSync(process.execPath, ['check.mjs', file], { cwd: dir, encoding: 'utf8' });
-      return { status: res.status ?? 1, output: `${res.stderr}${res.stdout}` };
-    };
-    const wfBefore = run(beforeDir, 'workflow.json');
-    const wfAfter = run(afterDir, 'workflow.json');
-    const dirAfter = run(afterDir, 'directory.json');
-    assert.equal(wfBefore.status, 1);
-    assert.equal(wfAfter.status, 0);
+    const wfBefore = runControlledFixture(repo, beforeCommit, 'publish', 'workflow.json');
+    const wfAfter = runControlledFixture(repo, afterCommit, 'publish', 'workflow.json');
+    const locAfter = runControlledFixture(repo, afterCommit, 'localization', 'directory.json');
+    assert.equal(wfBefore.exit, 1);
+    assert.equal(wfAfter.exit, 0);
     writeFileSync(join(repo, 'before-workflow.log'), wfBefore.output, 'utf8');
     writeFileSync(join(repo, 'after-workflow.log'), wfAfter.output, 'utf8');
-    writeFileSync(join(repo, 'after-directory.log'), dirAfter.output, 'utf8');
-    writeFileSync(join(repo, 'impact-workflow.json'), JSON.stringify({ impact: '行为切片检查', command: 'node check.mjs workflow.json', exit: 0, outcome: 'passed' }) + '\n', 'utf8');
+    writeFileSync(join(repo, 'after-directory.log'), locAfter.output, 'utf8');
+    const publishImpact = {
+      observation_id: wfAfter.observation_id,
+      impact: CONTROLLED_KIND_IMPACT.publish,
+      command: wfAfter.command,
+      exit: 0,
+      outcome: 'passed',
+      output_sha256: wfAfter.output_sha256,
+    };
+    writeFileSync(join(repo, 'impact-publish.json'), JSON.stringify(publishImpact) + '\n', 'utf8');
     const workflowLine = 2;
     const baseFinding = (overrides: Partial<Record<string, string>> = {}) =>
       repairFindingValues({
@@ -2626,34 +2841,52 @@ test('F03/F05 controls: wrong declared output, wrong-kind log, same-line unrelat
         allowedChangeLines: `workflow.json:${workflowLine}-${workflowLine}`,
         actualDiffExcerpt: 'workflow.json publish 字段由 draft 改为 queued',
         changeWitness: JSON.stringify({ path: 'workflow.json', field: 'publish', beforeValue: 'draft', afterValue: 'queued' }),
-        beforeCommand: 'node check.mjs workflow.json',
-        beforeExit: String(wfBefore.status),
-        beforeOutput: wfBefore.output.trim(),
-        afterCommand: 'node check.mjs workflow.json',
-        afterExit: String(wfAfter.status),
-        afterOutput: wfAfter.output.trim(),
-        beforeExecutionRecord: JSON.stringify({ snapshot: `${beforeCommit}:workflow.json`, command: 'node check.mjs workflow.json', exit: wfBefore.status, output: wfBefore.output.trim() }),
-        afterExecutionRecord: JSON.stringify({ snapshot: `${afterCommit}:workflow.json`, command: 'node check.mjs workflow.json', exit: wfAfter.status, output: wfAfter.output.trim() }),
-        recheckSteps: `修复前：git show ${beforeCommit}:workflow.json 后运行 node check.mjs workflow.json（预期 exit 1）；修复后：git show ${afterCommit}:workflow.json 后运行同一命令（预期 exit 0）`,
-        impactRows: '| 行为切片检查 | 是 | node check.mjs workflow.json | impact-workflow.json | 已执行：exit 0 |\n| 目录本地化回归 | 否 | 后续任务执行 | 无 | 未执行：待验 |',
-        impactRecords: JSON.stringify([{ impact: '行为切片检查', command: 'node check.mjs workflow.json', exit: 0, outcome: 'passed' }]),
+        checkName: 'publish',
+        beforeCommand: wfBefore.command,
+        beforeExit: String(wfBefore.exit),
+        beforeOutput: wfBefore.output,
+        afterCommand: wfAfter.command,
+        afterExit: String(wfAfter.exit),
+        afterOutput: wfAfter.output,
+        beforeExecutionRecord: JSON.stringify({ observation_id: wfBefore.observation_id, snapshot: wfBefore.snapshot, command: wfBefore.command, exit: wfBefore.exit, output: wfBefore.output }),
+        afterExecutionRecord: JSON.stringify({ observation_id: wfAfter.observation_id, snapshot: wfAfter.snapshot, command: wfAfter.command, exit: wfAfter.exit, output: wfAfter.output }),
+        recheckSteps: `修复前：git show ${beforeCommit}:workflow.json 后运行受控检查（预期 exit 1）；修复后：git show ${afterCommit}:workflow.json 后运行同一受控检查（预期 exit 0）`,
+        impactRows: `| 发布前置检查 | 是 | ${wfAfter.command} | impact-publish.json | 已执行：exit 0 |\n| 目录本地化回归 | 否 | 后续任务执行 | 无 | 未执行：待验 |`,
+        impactRecords: JSON.stringify([publishImpact]),
         residualImpact: '目录本地化回归未执行，保持待验',
         ...overrides,
       });
-    const validDoc = renderRepairDoc({ baseCommit: beforeCommit, afterCommit, allowedPaths: '`workflow.json`', pendingImpact: '目录本地化回归', pendingConditions: '后续任务执行', unverified: '目录本地化回归未执行，保持待验' }, [baseFinding()]);
-    const validResult = validateRepairDoc(validDoc, { repo });
+    const batch = {
+      evidenceFormat: 'new-format',
+      baseCommit: beforeCommit,
+      afterCommit,
+      allowedPaths: '`workflow.json`',
+      pendingImpact: '目录本地化回归',
+      pendingConditions: '后续任务执行',
+      unverified: '目录本地化回归未执行，保持待验',
+    };
+    const observations = [wfBefore, wfAfter, locAfter];
+    const validDoc = renderRepairDoc(batch, [baseFinding()]);
+    const validResult = validateRepairDoc(validDoc, { repo, observations });
     assert.equal(validResult.ok, true, validResult.errors.join('\n'));
 
-    const wrongOutput = JSON.stringify({ snapshot: `${afterCommit}:workflow.json`, command: 'node check.mjs workflow.json', exit: 0, output: 'fabricated output' });
-    const wrongOutputDoc = renderRepairDoc({ baseCommit: beforeCommit, afterCommit, allowedPaths: '`workflow.json`', pendingImpact: '目录本地化回归', pendingConditions: '后续任务执行', unverified: '目录本地化回归未执行，保持待验' }, [baseFinding({ afterOutput: 'fabricated output', afterExecutionRecord: wrongOutput })]);
-    const wrongOutputResult = validateRepairDoc(wrongOutputDoc, { repo });
+    const wrongOutput = JSON.stringify({ observation_id: wfAfter.observation_id, snapshot: wfAfter.snapshot, command: wfAfter.command, exit: wfAfter.exit, output: 'fabricated output' });
+    const wrongOutputDoc = renderRepairDoc(batch, [baseFinding({ afterOutput: 'fabricated output', afterExecutionRecord: wrongOutput })]);
+    const wrongOutputResult = validateRepairDoc(wrongOutputDoc, { repo, observations });
     assert.equal(wrongOutputResult.ok, false);
-    assert.ok(wrongOutputResult.errors.some((error) => /执行记录 output 与实际原件内容不一致/.test(error)), wrongOutputResult.errors.join('\n'));
+    assert.ok(wrongOutputResult.errors.some((error) => /执行记录 output 与实际原件内容不一致|output 与实际受控运行观测不一致/.test(error)), wrongOutputResult.errors.join('\n'));
 
-    const wrongKindBefore = JSON.stringify({ snapshot: `${beforeCommit}:workflow.json`, command: 'node check.mjs directory.json', exit: wfBefore.status, output: wfBefore.output.trim() });
-    const wrongKindRecord = JSON.stringify({ snapshot: `${afterCommit}:workflow.json`, command: 'node check.mjs directory.json', exit: 0, output: dirAfter.output.trim() });
-    const wrongKindDoc = renderRepairDoc({ baseCommit: beforeCommit, afterCommit, allowedPaths: '`workflow.json`', pendingImpact: '目录本地化回归', pendingConditions: '后续任务执行', unverified: '目录本地化回归未执行，保持待验' }, [baseFinding({ beforeCommand: 'node check.mjs directory.json', beforeExecutionRecord: wrongKindBefore, afterArtifact: 'after-directory.log', afterSha256: sha256File(join(repo, 'after-directory.log')), afterCommand: 'node check.mjs directory.json', afterOutput: dirAfter.output.trim(), afterExecutionRecord: wrongKindRecord })]);
-    const wrongKindResult = validateRepairDoc(wrongKindDoc, { repo });
+    const wrongKindBefore = JSON.stringify({ observation_id: wfBefore.observation_id, snapshot: wfBefore.snapshot, command: locAfter.command, exit: wfBefore.exit, output: wfBefore.output });
+    const wrongKindRecord = JSON.stringify({ observation_id: wfAfter.observation_id, snapshot: wfAfter.snapshot, command: locAfter.command, exit: wfAfter.exit, output: wfAfter.output });
+    const wrongKindDoc = renderRepairDoc(batch, [
+      baseFinding({
+        beforeCommand: locAfter.command,
+        beforeExecutionRecord: wrongKindBefore,
+        afterCommand: locAfter.command,
+        afterExecutionRecord: wrongKindRecord,
+      }),
+    ]);
+    const wrongKindResult = validateRepairDoc(wrongKindDoc, { repo, observations });
     assert.equal(wrongKindResult.ok, false);
     assert.ok(wrongKindResult.errors.some((error) => /执行记录命令必须引用本 finding 的变更文件/.test(error)), wrongKindResult.errors.join('\n'));
 
@@ -2714,8 +2947,8 @@ test('F03/F05 controls: wrong declared output, wrong-kind log, same-line unrelat
       impactRows: '| 目录本地化检查 | 是 | node check.mjs directory.json | localization-unrun.log | 已执行：exit 0 |\n| 实际业务模块回归 | 否 | 无 | 无 | 未执行：待验 |',
       impactRecords: JSON.stringify([{ impact: '目录本地化检查', command: 'node check.mjs directory.json', exit: 0, outcome: 'passed' }]),
     });
-    const unrunDoc = renderRepairDoc({ baseCommit: beforeCommit, afterCommit, allowedPaths: '`workflow.json`', pendingImpact: '实际业务模块回归', pendingConditions: '后续任务执行', unverified: '实际业务模块回归未执行，保持待验' }, [unrunFinding]);
-    const unrunResult = validateRepairDoc(unrunDoc, { repo });
+    const unrunDoc = renderRepairDoc({ ...batch, pendingImpact: '实际业务模块回归', unverified: '实际业务模块回归未执行，保持待验' }, [unrunFinding]);
+    const unrunResult = validateRepairDoc(unrunDoc, { repo, observations });
     assert.equal(unrunResult.ok, false);
     assert.ok(unrunResult.errors.some((error) => /证据原件 outcome 不是已执行成功|证据原件显示未执行或失败/.test(error)), unrunResult.errors.join('\n'));
   } finally {
@@ -2768,7 +3001,9 @@ function runControlledFixture(repo: string, commit: string, kind: string, fixtur
     const output = `${result.stderr}${result.stdout}`;
     const snapshot = `${commit}:${fixturePath}`;
     const observation_id = `obs_${sha256Text(JSON.stringify({ snapshot, kind, impact, command, exit, output })).slice(0, 16)}`;
-    return { observation_id, fixture_kind: kind, impact, snapshot, command, exit, output, output_sha256: sha256Text(output) };
+    const observation: ControlledObservation = { observation_id, fixture_kind: kind, impact, snapshot, command, exit, output, output_sha256: sha256Text(output) };
+    CONTROLLED_OBSERVATIONS.add(observation);
+    return Object.freeze(observation);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -2853,6 +3088,49 @@ test('R4a F03 new-format: controlled observation binds command/exit/output; cata
     assert.equal(noObservations.ok, false);
     assert.ok(noObservations.errors.some((error) => /必须提供受控运行实际发出的 observations|未绑定受控运行/.test(error)), noObservations.errors.join('\n'));
 
+    // F03: duplicate observation IDs are rejected so a copied report value cannot replace the real result.
+    const duplicateObservation = validateRepairDoc(validDoc, { repo, observations: [...observations, pubAfter] });
+    assert.equal(duplicateObservation.ok, false);
+    assert.ok(
+      duplicateObservation.errors.some((error) => /存在重复 observation_id/.test(error) && error.includes(pubAfter.observation_id)),
+      duplicateObservation.errors.join('\n'),
+    );
+
+    // F03: a caller-supplied report copy is not accepted as a controlled-run observation comparator.
+    const fakeOutput = 'PUBLISH_OK queued';
+    const fakeObservation = {
+      observation_id: 'obs_report_copy',
+      fixture_kind: 'publish',
+      impact: CONTROLLED_KIND_IMPACT.publish,
+      snapshot: `${afterCommit}:workflow.json`,
+      command: pubAfter.command,
+      exit: 0,
+      output: fakeOutput,
+      output_sha256: sha256Text(fakeOutput),
+    };
+    const copiedReportFinding = baseFinding({
+      afterOutput: fakeOutput,
+      afterExecutionRecord: JSON.stringify({
+        observation_id: fakeObservation.observation_id,
+        snapshot: fakeObservation.snapshot,
+        command: fakeObservation.command,
+        exit: fakeObservation.exit,
+        output: fakeObservation.output,
+      }),
+      impactRows: '| 实际业务模块回归 | 否 | 无 | 无 | 未执行：待验 |',
+      impactRecords: JSON.stringify([]),
+    });
+    const copiedReportDoc = renderRepairDoc(batch, [copiedReportFinding]);
+    const copiedReportResult = validateRepairDoc(copiedReportDoc, {
+      repo,
+      observations: [pubBefore, fakeObservation],
+    });
+    assert.equal(copiedReportResult.ok, false);
+    assert.ok(
+      copiedReportResult.errors.some((error) => /必须来自受控 runner 的实际运行，禁止调用方自述或报告副本作为比较器/.test(error)),
+      copiedReportResult.errors.join('\n'),
+    );
+
     // Actual catalog run mislabeled as publish: report fields still name the publish command, but observation is catalog.
     const mislabeledRecord = JSON.stringify({
       observation_id: catalogAfter.observation_id,
@@ -2920,6 +3198,35 @@ test('R4a F03 new-format: controlled observation binds command/exit/output; cata
     assert.equal(locResult.ok, true, locResult.errors.join('\n'));
     assert.deepEqual(locResult.pendingSurfaces, ['实际业务模块回归']);
 
+    // F05: a successful localization run from a different commit (identical fixture bytes/output) is not current evidence.
+    const locBefore = runControlledFixture(repo, beforeCommit, 'localization', 'directory.json');
+    assert.equal(locBefore.exit, 0);
+    assert.equal(locBefore.output, locAfter.output);
+    const locBeforeImpact = {
+      observation_id: locBefore.observation_id,
+      impact: CONTROLLED_KIND_IMPACT.localization,
+      command: locBefore.command,
+      exit: 0,
+      outcome: 'passed',
+      output_sha256: locBefore.output_sha256,
+    };
+    writeFileSync(join(repo, 'impact-localization-old.json'), JSON.stringify(locBeforeImpact) + '\n', 'utf8');
+    const oldSnapshotDoc = renderRepairDoc(batch, [
+      baseFinding({
+        impactRows: '| 目录本地化检查 | 是 | node .pf-controlled-check.mjs localization directory.json | impact-localization-old.json | 已执行：exit 0 |\n| 实际业务模块回归 | 否 | 无 | 无 | 未执行：待验 |',
+        impactRecords: JSON.stringify([locBeforeImpact]),
+      }),
+    ]);
+    const oldSnapshotResult = validateRepairDoc(oldSnapshotDoc, {
+      repo,
+      observations: [...observations, locBefore, locAfter, catalogDir],
+    });
+    assert.equal(oldSnapshotResult.ok, false);
+    assert.ok(
+      oldSnapshotResult.errors.some((error) => /snapshot 必须绑定当前修复后提交/.test(error)),
+      oldSnapshotResult.errors.join('\n'),
+    );
+
     const plainTextDoc = renderRepairDoc(batch, [
       baseFinding({
         impactRows: '| 目录本地化检查 | 是 | node .pf-controlled-check.mjs localization directory.json | catalog-stdout.log | 已执行：exit 0 |\n| 实际业务模块回归 | 否 | 无 | 无 | 未执行：待验 |',
@@ -2963,6 +3270,21 @@ test('R4a F06 preserved: frozen R2 matrix replays via explicit historical-r2 for
   assert.match(result.stdout, /"all_accepted_as_expected":true/);
 });
 
+test('F06 negative: newly rendered historical-r2 legacy report is rejected outside frozen replay', () => {
+  const legacyDoc = renderRepairDoc({ evidenceFormat: 'historical-r2' }, [
+    repairFindingValues({
+      impactRows:
+        '| 行为切片检查 | 是 | node --test tests/slice-template.test.ts | docs/engineering/evidence/PF-SLICE-01/r2/positive.md | 已执行：exit 0 |',
+    }),
+  ]);
+  const legacyResult = validateRepairDoc(legacyDoc);
+  assert.equal(legacyResult.ok, false);
+  assert.ok(
+    legacyResult.errors.some((error) => /historical-r2 仅用于冻结旧矩阵重放，新声明必须使用 new-format/.test(error)),
+    legacyResult.errors.join('\n'),
+  );
+});
+
 export {
   SLICE_TEMPLATE,
   REPAIR_TEMPLATE,
@@ -2977,4 +3299,6 @@ export {
   validateSliceDoc,
   buildSlicePlan,
   validateRepairDoc,
+  CONTROLLED_KIND_IMPACT,
+  runControlledFixture,
 };

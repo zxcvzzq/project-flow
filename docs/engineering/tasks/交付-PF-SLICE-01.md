@@ -1,131 +1,125 @@
 ---
-title: 交付记录 · PF-SLICE-01（重启后 Builder 恢复轮次）
+title: 交付记录 · PF-SLICE-01（B2 定向修复轮 · next-round）
 doc_type: delivery_receipt
 status: DONE_WITH_UNVERIFIED
-owner: DSH Builder recovery (root lead, fresh recovery session)
+owner: DSH Builder repair (root lead, next-round child candidate)
 last_verified: 2026-12-18
-verified_against: 1a682b60a2e49841a7cb8d91f397b1dea0b154f6
+verified_against: 58a0b919ed2647f3e3796314dc3a105876359c1f
 ---
 
-# 交付记录：PF-SLICE-01 单写者切片与逐 finding 复验合同（重启后恢复）
+# 交付记录：PF-SLICE-01 单写者切片与逐 finding 复验合同（B2 定向修复轮）
 
 ## 一句话结果
 
-本轮是**新 Builder 恢复轮次**（不是旧提交重放，也不是原 session）：在冻结基线 `1a682b60a2e49841a7cb8d91f397b1dea0b154f6` 上，从输入 `recovery-recorded-writes.jsonl` 的非可执行记录中重建了行为切片模板、退修复验模板与 `tests/slice-template.test.ts` 的最新语义（F01–F06，不扩范围），并按记录写回可恢复的冻结 R2 fixture、17 例矩阵与历史归档文档；在 `recovery/` 下生成新的 Builder 自检证据（含实际合成工作流观测 snapshot/command/exit/output 与精确影响面记录，新格式与历史矩阵分离）。`node --test tests/slice-template.test.ts` 21/21、冻结 R2 矩阵 17/17、`npm run typecheck`、`npm run docs:check`、普通 `npm test` 1235/1235 均 exit 0；以上全部为 Builder 自检，**独立复验未执行，不声称整体包已接受**。
+本轮是**在新的 child commit 上定向修复独立摘要列出的五处 verified holes 的 Builder 自检轮**：基候选为 `58a0b919ed2647f3e3796314dc3a105876359c1f`（保留冻结 lineage `1a682b60a2e49841a7cb8d91f397b1dea0b154f6` 与输入），只修 F01 当前条款 new-format 命名、F02 同状态键跨临界区 ID 排序、F03 唯一且真实受控 runner 观测、F05 影响面证据精确快照绑定、F06 legacy `historical-r2` 仅限冻结重放；F04 保持已绿。新证据只在 `docs/engineering/evidence/PF-SLICE-01/next-round/`，未改历史 `r2/` 冻结重放输入与 `recovery/` 旧证据。`node --test tests/slice-template.test.ts` 22/22、冻结 R2 矩阵 17/17、`npm run typecheck`、`npm run docs:check`、完整普通 `npm test` fresh rerun 1236/1236 均 exit 0（首次普通 `npm test` 出现 1 例基线 `managed-job-cli` M4 时序失败，原日志保留并隔离重跑 1/1 通过）。以上全部为 Builder 自检，**未执行独立复验/正式签审，不声称旧 SHA 已恢复或旧独立审计适用于本候选**。
 
 ## 变更文件
 
-- `docs/engineering/templates/行为切片.md`
-- `docs/engineering/templates/退修复验.md`
 - `tests/slice-template.test.ts`
-- `docs/engineering/evidence/PF-SLICE-01/r2/workflow-cases.json`
-- `docs/engineering/evidence/PF-SLICE-01/r2/workflow-matrix.mjs`
-- `docs/engineering/evidence/PF-SLICE-01/r2/positive.md`
-- `docs/engineering/evidence/PF-SLICE-01/r2/negative.md`
-- `docs/engineering/evidence/PF-SLICE-01/r2/findings.md`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/workflow-observation.mjs`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/observations.json`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/positive.md`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/negative.md`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/findings.md`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/manifest.json`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/targeted.log`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/r2-matrix.log`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/observations-run.log`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/typecheck.log`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/docs-check.log`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/npm-test.log`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/npm-test-interrupted.log`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/npm-test-excluding-hung-gate.log`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/gate-tmp.log`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/check-return.log`
-- `docs/engineering/evidence/PF-SLICE-01/recovery/logs/red-before-green-discrimination.log`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/findings.md`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/positive.md`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/negative.md`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/manifest.json`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/logs/targeted.log`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/logs/r2-matrix.log`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/logs/typecheck.log`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/logs/docs-check.log`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/logs/npm-test.log`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/logs/npm-test-attempt1-timing-fail.log`
+- `docs/engineering/evidence/PF-SLICE-01/next-round/logs/m4-isolated-rerun.log`
 
-全部改动均在任务包允许路径内；回执自身按仓内 CR-12 口径不计入上述清单。未改配置、源码、任务包/任务书、计划、台账、kit 或旧历史 r3/r4a/r4b 证据（不重新生成旧日志）。
+实际 diff 仅修改 `tests/slice-template.test.ts` 并新增 `next-round/` 证据与本回执；两个模板保持基候选内容（SHA-256 未变），未改任何其他源码/配置/任务包/计划/台账/kit、冻结 `r2/` 或旧 `recovery/` 证据。回执自身按仓内 CR-12 口径不计入上述代码/证据清单。
 
 ## 逐条判据结论
 
 | 判据 | 结论（Builder 自检，非独立/非接受） | 证据 |
 |---|---|---|
-| C1 | 切片模板三例（两耦合状态转移串行同一写者 + 独立只读并行查询）在合成测试中通过；退修逐 finding 的重跑由测试内合成前后提交与精确检查验证通过。但“由 Sol 从前后提交重跑”的独立复验**未执行**，且旧原始提交对象不可用，故不声称 C1 独立完成。 | `docs/engineering/evidence/PF-SLICE-01/recovery/positive.md`、`recovery/logs/targeted.log`、`recovery/logs/r2-matrix.log`、`recovery/observations.json` |
-| C2 | 合成反例覆盖：同一临界区分给两写者、只复述旧 finding、顺手重构/同文件无关变更、未执行影响面写成已验证或冒充完成、一 finding 清单/小节不一一对应、当前规则被退休引文/fence/重复编号绕过等均被拒绝；未执行影响面保持 `未执行：待验`。真实业务影响面未执行，保持待验。 | `docs/engineering/evidence/PF-SLICE-01/recovery/negative.md`、`recovery/logs/targeted.log` |
-| C3 | 实际 diff 属于本包冻结写集；回执列 C1/C2 的命令、退出码、实际输出、原件与未验证；`recovery/manifest.json` 记录相对路径、大小、SHA-256、来源 actor、时间、基线提交与自引用/历史缺失原因；F01–F06 逐项有 fresh 对照。旧修复前/后提交对象不可用，不声称从旧提交重跑或旧 SHA 等于本候选。 | 本回执、`recovery/manifest.json`、`recovery/findings.md`、`recovery/positive.md`、`recovery/negative.md` |
+| C1 | 切片模板三例（两耦合状态转移串行同一写者 + 独立只读并行查询）仍通过；退修逐 finding 的前后对照正例已迁移到 `new-format` 受控观测并通过，但“由 Sol 从前后提交重跑”的独立复验**未执行**，不声称 C1 独立完成。 | `next-round/positive.md`、`next-round/logs/targeted.log` |
+| C2 | 五处 hole 的针对性反例均被拒绝：operative clause 改 `historical-r2`（F01）、同状态键不同临界区 ID 无依赖（F02）、重复/调用方副本观测（F03）、不同提交同字节影响面（F05）、非冻结 `historical-r2` 新报告（F06）；未执行影响面保持 `未执行：待验`；F04 缺失/重复/未声明小节保持拒绝。 | `next-round/negative.md`、`next-round/logs/targeted.log` |
+| C3 | 实际 diff 属于本包冻结写集；回执列 C1/C2 命令、退出码、实际输出、原件与未验证；`next-round/manifest.json` 记录 path/size/SHA-256/source actor/time/base candidate/frozen lineage 与保留输入；不声称历史 SHA 恢复或旧审计适用。 | 本回执、`next-round/manifest.json`、`next-round/findings.md`、`next-round/positive.md`、`next-round/negative.md` |
 
 ## 验证证据
 
-### 命令、退出码与实际输出（均 fresh 运行）
-
-- **先红（fresh 判别性检查，临时副本）**：把记录中的 R2 期旧模板放入临时副本，用当前测试运行：`TMPDIR=/tmp/pf-red-check node --test /tmp/pf-red-check/tests/slice-template.test.ts` → **exit 1**（当前新格式/当前操作条款缺失被拒，实际输出断言失败；原件 `recovery/logs/red-before-green-discrimination.log`）。该失败是合成判别检查，不声称旧历史运行或旧提交。
-- **后绿（候选当前重建状态）**：以下全部为候选工作树 fresh 运行，均退出 0。
+### Fresh 运行（Builder 自检；均在候选工作树实际执行）
 
 ```bash
-node --test tests/slice-template.test.ts
-# exit 0；tests 21 / pass 21 / fail 0 / skipped 0
-# 原件：docs/engineering/evidence/PF-SLICE-01/recovery/logs/targeted.log
+TMPDIR=/tmp/pf-next-slice-test node --test tests/slice-template.test.ts
+# exit 0；tests 22 / pass 22 / fail 0 / skipped 0
+# 原件：docs/engineering/evidence/PF-SLICE-01/next-round/logs/targeted.log
 
-node docs/engineering/evidence/PF-SLICE-01/r2/workflow-matrix.mjs
+TMPDIR=/tmp/pf-next-slice-test node docs/engineering/evidence/PF-SLICE-01/r2/workflow-matrix.mjs
 # exit 0；cases 17 / accepted_as_expected 17 / all_accepted_as_expected true
-# 原件：docs/engineering/evidence/PF-SLICE-01/recovery/logs/r2-matrix.log
+# 原件：docs/engineering/evidence/PF-SLICE-01/next-round/logs/r2-matrix.log
 
-node docs/engineering/evidence/PF-SLICE-01/recovery/workflow-observation.mjs
-# exit 0；写入 4 条实际合成观测（snapshot/command/exit/output/output_sha256）与 2 条精确影响面记录
-# 原件：docs/engineering/evidence/PF-SLICE-01/recovery/logs/observations-run.log、observations.json
-
-npm run typecheck
+TMPDIR=/tmp/pf-next-slice-test npm run typecheck
 # exit 0
-# 原件：docs/engineering/evidence/PF-SLICE-01/recovery/logs/typecheck.log
+# 原件：docs/engineering/evidence/PF-SLICE-01/next-round/logs/typecheck.log
 
-npm run docs:check
-# exit 0；文档校验通过（启动包 v4.6，工具 0.1.0）。
-# 原件：docs/engineering/evidence/PF-SLICE-01/recovery/logs/docs-check.log
+TMPDIR=/tmp/pf-next-slice-test npm run docs:check
+# exit 0；文档校验通过（启动包 v4.6，工具 0.1.0）
+# 原件：docs/engineering/evidence/PF-SLICE-01/next-round/logs/docs-check.log
 
-TMPDIR=/tmp/pf-rec-test npm test
-# exit 0；tests 1235 / pass 1235 / fail 0 / skipped 0
-# 原件：docs/engineering/evidence/PF-SLICE-01/recovery/logs/npm-test.log
+TMPDIR=/tmp/pf-next-npm-test npm test
+# 首次 exit 1；tests 1236 / pass 1235 / fail 1；唯一失败为基线 tests/managed-job-cli.test.ts M4 restart recovery 全量并发下的时序失败（非本切片改动）
+# 原件：docs/engineering/evidence/PF-SLICE-01/next-round/logs/npm-test-attempt1-timing-fail.log
+
+TMPDIR=/tmp/pf-next-npm-test node --test --test-name-pattern="M4 restart recovery" tests/managed-job-cli.test.ts
+# exit 0；tests 1 / pass 1 / fail 0（隔离确认基线用例通过）
+# 原件：docs/engineering/evidence/PF-SLICE-01/next-round/logs/m4-isolated-rerun.log
+
+TMPDIR=/tmp/pf-next-npm-test npm test
+# fresh rerun exit 0；tests 1236 / pass 1236 / fail 0 / skipped 0
+# 原件：docs/engineering/evidence/PF-SLICE-01/next-round/logs/npm-test.log
 ```
 
-- 环境排障如实保留：首次普通 `npm test` 在会话默认 `TMPDIR` 下挂起于基线 `tests/gate.test.ts` / `tests/gate-environment.test.ts`（`recovery/logs/npm-test-interrupted.log`）；排除两文件后出现 36 个基线非本切片失败（`recovery/logs/npm-test-excluding-hung-gate.log`），定位为会话 `TMPDIR` 位于祖先 git 工作树 `/Users/zhuzhaoqi` 下导致的临时非 git 路径差异。改用普通临时目录后 gate 两文件 `27/27` 通过（`recovery/logs/gate-tmp.log`），完整 `npm test` `1235/1235` 通过（`recovery/logs/npm-test.log`）。
-- R2 历史矩阵保持独立冻结输入，未被改写为新格式证据；`recovery/observations.json` 是新格式精确检查观测，绑定实际 `fixture_kind/snapshot/command/exit/output/output_sha256`，影响面记录仅引用精确命名检查。
-- 输入记录中的命令仅作为**不可执行数据**读取/解析；未执行记录中的 bash 命令、未重新生成旧日志、未把历史审计复制为当前证据、未断言任何旧 SHA 等于本候选。
+- F01：`checkRepairTemplateText` 当前编号规则 2 原始文本必须逐字命名 `new-format`；新增 mutation 将新声明格式改为 `historical-r2` 被拒（报 `historical-separation`），健康模板带退休引文示例仍通过。
+- F02：`buildSlicePlan` 按 `stateKey` 分组检查先后依赖；同状态键不同临界区 ID 无依赖被拒，声明依赖后通过。
+- F03：观测 `observation_id` 必须唯一，重复 ID 被拒；观测对象必须由受控 `runControlledFixture` 实际产生（模块内 `WeakSet` 来源标记 + 冻结），调用方报告副本/自述不能作为比较器；runner 只执行固定 benign fixture，不执行报告自由命令。
+- F04：保持已绿；清单/小节一一对应正反例通过（两 finding 正例迁移为 new-format）。
+- F05：new-format 影响面观测必须绑定 `afterCommit` 精确快照；before 提交同字节同输出的 localization 成功观测被拒。
+- F06：`historical-r2` legacy 处理仅在冻结 R2 矩阵入口生效；非冻结新报告显式选 `historical-r2` 被拒；冻结矩阵输入未改且 17/17 原样重放。
+- 冻结输入保持：`r2/workflow-cases.json` 与 `r2/workflow-matrix.mjs` 哈希未变；`recovery/` 旧证据未改。
 
 ## 未验证
 
-- **独立复验未执行**：所有测试、观测与证据均为 Builder 自检；独立复核/签审/状态设置由 Sol/Dot 完成，本回执不声称整体包已接受。
-- **历史证据与旧提交缺失**：重启后旧 sandbox 与旧提交对象不可用；R1 根证据、R2 生成日志、R3/R4a/R4b 历史日志与审计材料未重新生成也不作为当前通过证据；旧提交不可达，不能从旧修复前/后提交重跑复验。
+- **独立复验未执行**：所有测试、反例与证据均为 Builder 自检；独立复核/签审/状态设置由 Sol/Dot 完成，本回执不声称整体包已接受，也不套用旧独立审计结论。
+- **历史证据与旧提交**：旧历史 R1/R2/R3/R4a/R4b 日志、旧提交对象与旧审计材料不可用且未重建；不声称任何历史 SHA 恢复或本候选等同旧候选。
 - **真实业务影响面未执行**：真实 Planner 调度、多进程并发、真实业务模块与目录本地化回归未执行，保持 `未执行：待验`。
-- **条款解析边界**：F01 覆盖约定的 Markdown 小节/连续编号硬约束/引号/反引号/blockquote/fence/退休标记/重复编号；未验证其他非标准 Markdown 方言或异常排版绕过。
-- 仅普通合成工作流检查；无网络、外部服务、凭据读取、报告命令任意执行、安全复现、gate/approval/merge/push/sign/release 或权限变更。
+- **基线时序失败**：首次普通 `npm test` 的 `managed-job-cli` M4 restart recovery 时序失败已保留原始日志；隔离重跑与完整 fresh rerun 均通过，但未改基线源码/测试以消除该既有 flake。
+- **条款解析边界**：F01 覆盖约定 Markdown 小节/连续编号/引号/围栏/blockquote/退休标记/重复编号；非标准 Markdown 方言或异常排版绕过未验证。
+- 仅本地普通合成 fixture；无网络、外部服务、凭据读取、报告命令任意执行、安全复现、gate/approval/merge/push/sign/release 或权限变更。
 
 ## 自决记录
 
-- 以输入记录的最新有效写入与精确文本编辑为据恢复模板/测试/R2 冻结输入；把记录中的命令仅作不可执行数据处理，未执行复制命令、未重新生成旧日志。
-- 保留 R2 fixture 与 17 例矩阵并在运行前先做本地测试校验；历史 R2 文档与冻结矩阵作为历史归档与 `recovery/` 新格式证据分离。
-- 针对会话默认 `TMPDIR` 位于祖先 git 工作树造成的基线非切片失败，仅在普通临时目录重跑普通测试并保留原始失败/挂起日志，不修改任何基线源码或配置。
-- 生成新的 `recovery/` 观测与正反/逐 finding 证据及 manifest；manifest 不含自身哈希与回执，并注明历史日志/旧提交缺失原因。
+- 以 `58a0b919ed2647f3e3796314dc3a105876359c1f` 为直接父候选修复五处 hole，保留 `1a682b60...` lineage；不重建/不修改 `r2/` 冻结重放与 `recovery/` 历史证据，新证据只落 `next-round/`。
+- F06 受限为冻结重放入口：为兼容不可改的冻结矩阵，新增基于调用来源的 `isFrozenHistoricalReplay`；普通测试正例迁移到 `new-format` 受控观测，避免新报告借 `historical-r2` 绕过。
+- F03 采用模块内 `WeakSet` 观测来源标记（仅信任受控 runner 产出的冻结对象）并导出 `runControlledFixture`/`CONTROLLED_KIND_IMPACT` 以便合法的独立受控运行取证；拒绝调用方副本但保留纯文本校验边界。
+- 首次普通 `npm test` 基线时序失败未掩盖：保留原日志，隔离确认并通过 fresh rerun；不改基线源码。
+- manifest 不含自身与回执哈希链（避免自引用），回执只引用 manifest 路径。
 
 ## 需要人工复核
 
-- 请 Sol/Dot 独立复验 F01–F06（尤其当前操作条款作用域、受控观测绑定、精确影响面证据与历史矩阵分离）并决定是否接受本恢复候选。
-- 请确认是否接受在旧提交对象不可用情况下，以“基线 + 单一新候选 + fresh recovery 证据”替代旧修复前/后提交重跑口径，且不把历史审计当作当前证据。
-- 请确认普通测试以普通临时 `TMPDIR` 排除祖先 git 工作树环境干扰的口径可接受；原始挂起/失败日志已如实保留。
+- 请 Sol/Dot 独立复验五处修复（F01 格式命名、F02 状态键排序、F03 唯一/真实 runner 观测、F05 快照绑定、F06 冻结重放隔离）并确认 F04 保持已绿；本回执不设正式状态。
+- 请确认 F06 以“调用入口仅冻结 R2 矩阵”限制 `historical-r2` 的处理口径，以及普通测试正例迁移到 `new-format` 受控观测是否可接受。
+- 请确认首次完整 `npm test` 基线 M4 restart recovery 时序失败按“保留原日志 + 隔离通过 + fresh rerun 1236/1236”记录的口径可接受。
 
 ## 需要决定
 
 - needs: lead
 - blocking: false
-- question: 是否接受本次 PF-SLICE-01 重启后 Builder 恢复候选（仅重建冻结写集内模板/测试/R2 冻结输入与 `recovery/` fresh Builder 自检证据，不声称独立复验或整体接受）并交 Sol/Dot 独立复验？
-- options: A. 接受为 Local 候选并交独立复验；B. 指出缺失的历史证据或范围问题后退修（需明确新增范围/写集）。
-- recommendation: A，按恢复范围只提交一个基线直接子候选，保留未验证项，由独立复核决定接受。
-- consequence: 接受后进入独立复验；不接受则保留当前恢复进度并按明确要求补证，不扩大写集。
+- question: 是否接受本轮基于 `58a0b919...` 的 B2 定向修复 child 候选（五处 verified holes 修复 + F04 保持 + 新证据仅在 `next-round/`）并交独立复验？
+- options: A. 接受为新的 Local 修复候选并交独立 Sol/Dot 复验；B. 指出仍缺失的独立证据或范围问题后退修（需明确新增范围/写集）。
+- recommendation: A，按五处 hole 修复范围只提交一个直接子候选，保留未验证项，由独立复核裁决。
+- consequence: 接受后进入独立复验；不接受则保留当前修复进度并按明确要求补证，不扩大写集。
 
 ## 派单预算
 
 - 任务包预算：软限 25 分钟、最多一次延长 5 分钟（硬限 30 分钟）；无包级依赖。
-- 本次恢复按用户指定 20 分钟上限执行；仅一次本地候选提交，不执行 gate/approval/merge/push/sign/release 或权限/配置变更；历史失败启动预算不重置。
+- 本次定向修复按用户指定范围与时间盒执行；仅本地候选 commit，不执行 gate/approval/merge/push/sign/release 或权限/配置变更；历史失败启动预算不重置。
 
 ## 经验系统交付检查
 
-- 采纳：`LESSON-GEN-001`（测试目标与独立判据）——以靶向正反例与冻结矩阵独立判定恢复结果。
+- 采纳：`LESSON-GEN-001`（测试目标与独立判据）——以每处 hole 正反例与冻结矩阵独立判定修复结果。
 - 未采纳：`OP-003`（按冻结任务包经验选择保留）。
 - 新增：无新增经验、知识或规则候选（未创建 `GEN-PF-SLICE-01.md`）。
 
