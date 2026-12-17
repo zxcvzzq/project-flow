@@ -1,0 +1,37 @@
+✔ F01 slice template actual Markdown satisfies required clauses and rejects keyword-preserving semantic mutations (1.292417ms)
+✔ F01 repair template actual Markdown satisfies required clauses and rejects keyword-preserving semantic mutations (8.151ms)
+✔ F01 R4b: only current numbered hard rules count; retired quote examples elsewhere stay valid; R3 reversals fail (3.007458ms)
+✔ F01 adverse Markdown validation: shared mutable state query and unverified completion claims are rejected (5.585666ms)
+✔ C1 positive: two coupled transitions render one serial writer and one independent parallel query (0.544042ms)
+✔ F02 positive: dependent writer ordering follows dependency, not lexical ID order, and frozen deps resolve (0.698542ms)
+✔ F02 adverse: query claiming shared mutable writer state or wrong untouched critical section is rejected (0.303ms)
+✔ C1 positive: repair/recheck uses one real check on both synthetic before/after commits and verifies originals/hashes/diff (393.166958ms)
+✔ C2 negative slice: one critical section assigned to two writers is rejected (0.401042ms)
+✔ C2 negative slice: parallel write, read-only query claims writer/write path, missing write path, frozen query checks (0.593833ms)
+✔ C2 negative slice: dependency cycle and un-ordered coupled slices are rejected (0.687541ms)
+✔ C2 negative repair: merely restating old finding or claiming unrun completion is rejected (0.976083ms)
+✔ C2 negative repair: opportunistic refactor and same-allowed-file unrelated change are rejected (F05) (142.099417ms)
+✔ F03 negative repair: invented originals, wrong hashes and unresolvable commit refs are rejected (199.94125ms)
+✔ F04 negative repair: missing, duplicate or extra finding sections are rejected; two-finding positive is valid (366.672208ms)
+✔ F05 negative repair: executed impact evidence must exist locally; unrun impacts stay pending (228.477375ms)
+✔ F01/F03 control: missing before execution record is rejected and identical before/after originals are rejected (2.429291ms)
+✔ F02 positive: external frozen predecessor is satisfied outside local graph; dependent query is deferred (0.601125ms)
+✔ F01 repair follow-up: only operative format tokens satisfy the live clause (1.053583ms)
+✔ F02 repair follow-up: same-key forks fail and plan rows follow stable dependency order (1.650625ms)
+✔ F01 second follow-up: an inline illustration never declares the operative format (1.100125ms)
+✔ F02 second follow-up: an acyclic reversal cannot consume a state before its producer (1.954667ms)
+✔ F03/F05 controls: wrong declared output, wrong-kind log, same-line unrelated field and UNRUN impact evidence are rejected (707.613666ms)
+✔ R4a F03 new-format: controlled observation binds command/exit/output; catalog mislabel and exit 1->2 are rejected (819.191167ms)
+✔ R4a F06 preserved: frozen R2 matrix replays via explicit historical-r2 format unchanged (601.58075ms)
+✔ F06 negative: newly rendered historical-r2 legacy report is rejected outside frozen replay (0.566541ms)
+ℹ Error: A resource generated asynchronous activity after the test ended. This activity created the error "Error: ENOTDIR: not a directory, open '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/followup-0736/scratch/supplement-replay.mjs/results.json'" which triggered an uncaughtException event, caught by the test runner.
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3495.689167
+
+exit 1

@@ -1,0 +1,268 @@
+{
+  "total": 12,
+  "matched": 12,
+  "rows": [
+    {
+      "id": "F01-inline-comment",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "模板当前硬约束语义缺失或反转（historical-separation）：当前硬约束 2 必须明确命名新声明使用 `new-format`，不得把 historical-r2 写成新声明格式"
+      ],
+      "matched": true
+    },
+    {
+      "id": "F01-inline-retired-quotation",
+      "expected": true,
+      "actual": true,
+      "errors": [],
+      "matched": true
+    },
+    {
+      "id": "F01-inline-example-only",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "模板当前硬约束语义缺失或反转（historical-separation）：当前硬约束 2 必须明确命名新声明使用 `new-format`，不得把 historical-r2 写成新声明格式"
+      ],
+      "matched": true
+    },
+    {
+      "id": "F01-fenced-example-only",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "模板当前硬约束语义缺失或反转（no-refactor）：第 3 条当前硬约束缺失或被重复/引用排除；当前硬约束 3：禁止顺手重构/无关变更",
+        "模板当前硬约束语义缺失或反转（allowed-diff-lines）：第 3 条当前硬约束缺失或被重复/引用排除；当前硬约束 3：允许变更行覆盖实际 diff",
+        "模板当前硬约束语义缺失或反转（content-witness）：第 3 条当前硬约束缺失或被重复/引用排除；当前硬约束 3：变更见证覆盖唯一变更行且只含目标字段",
+        "模板当前硬约束语义缺失或反转（same-file-unrelated）：第 3 条当前硬约束缺失或被重复/引用排除；当前硬约束 3：同一允许文件内无关改动不得混入",
+        "模板当前硬约束语义缺失或反转（one-to-one）：第 4 条当前硬约束缺失或被重复/引用排除；当前硬约束 4：Finding 清单与小节一一对应",
+        "模板当前硬约束语义缺失或反转（pending）：第 5 条当前硬约束缺失或被重复/引用排除；当前硬约束 5：未执行影响面逐项标待验并登记",
+        "模板当前硬约束语义缺失或反转（no-verified-claim）：第 5 条当前硬约束缺失或被重复/引用排除；当前硬约束 5：未执行不得写成已验证",
+        "模板当前硬约束语义缺失或反转（evidence-for-done）：第 5 条当前硬约束缺失或被重复/引用排除；当前硬约束 5：已执行必须给命令与精确命名结构化执行记录",
+        "模板当前硬约束语义缺失或反转（impact-outcome）：第 5 条当前硬约束缺失或被重复/引用排除；当前硬约束 5：impact/outcome 必须匹配",
+        "模板当前硬约束语义缺失或反转（impact-observation）：第 5 条当前硬约束缺失或被重复/引用排除；当前硬约束 5：新格式影响面记录绑定精确命名检查观测",
+        "模板当前硬约束语义缺失或反转（impact-plaintext-forbid）：第 5 条当前硬约束缺失或被重复/引用排除；当前硬约束 5：新格式不得用纯文本或另一检查输出作为证据",
+        "模板当前硬约束语义缺失或反转（historical-separation）：当前硬约束 2 必须明确命名新声明使用 `new-format`，不得把 historical-r2 写成新声明格式"
+      ],
+      "matched": true
+    },
+    {
+      "id": "F02-fork-rejected",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "同一状态键必须经可达前件提供状态 published：A-PUBLISH → B-ARCHIVE（状态键 notice.state）",
+        "同一状态键的多个切片必须声明先后依赖（后序切片依赖前序切片）：B-ARCHIVE（状态键 notice.state）"
+      ],
+      "matched": true
+    },
+    {
+      "id": "F02-acyclic-reverse-rejected",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "同一状态键必须经可达前件提供状态 published：A-PUBLISH → B-ARCHIVE（状态键 notice.state）",
+        "同一状态键必须经可达前件提供状态 queued：Z-QUEUE → A-PUBLISH（状态键 notice.state）"
+      ],
+      "matched": true
+    },
+    {
+      "id": "F02-cycle-rejected",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "依赖成环或无法排序：B-ARCHIVE、A-PUBLISH、Z-QUEUE",
+        "同一状态键必须经可达前件提供状态 published：A-PUBLISH → B-ARCHIVE（状态键 notice.state）"
+      ],
+      "matched": true
+    },
+    {
+      "id": "F02-direct-ordered-rows",
+      "expected": [
+        true,
+        [
+          "Z-QUEUE",
+          "A-PUBLISH",
+          "B-ARCHIVE"
+        ],
+        [
+          "Q-INDEPENDENT"
+        ],
+        []
+      ],
+      "actual": [
+        true,
+        [
+          "Z-QUEUE",
+          "A-PUBLISH",
+          "B-ARCHIVE"
+        ],
+        [
+          "Q-INDEPENDENT"
+        ],
+        []
+      ],
+      "errors": [],
+      "matched": true
+    },
+    {
+      "id": "F02-direct-permuted-rows",
+      "expected": [
+        true,
+        [
+          "Z-QUEUE",
+          "A-PUBLISH",
+          "B-ARCHIVE"
+        ],
+        [
+          "Q-INDEPENDENT"
+        ],
+        []
+      ],
+      "actual": [
+        true,
+        [
+          "Z-QUEUE",
+          "A-PUBLISH",
+          "B-ARCHIVE"
+        ],
+        [
+          "Q-INDEPENDENT"
+        ],
+        []
+      ],
+      "errors": [],
+      "matched": true
+    },
+    {
+      "id": "F02-transitive-ordered-rows",
+      "expected": [
+        true,
+        [
+          "Z-QUEUE",
+          "A-PUBLISH",
+          "B-ARCHIVE"
+        ],
+        [
+          "Q-INDEPENDENT"
+        ],
+        [
+          "Q-BRIDGE"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "Z-QUEUE",
+          "A-PUBLISH",
+          "B-ARCHIVE"
+        ],
+        [
+          "Q-INDEPENDENT"
+        ],
+        [
+          "Q-BRIDGE"
+        ]
+      ],
+      "errors": [],
+      "matched": true
+    },
+    {
+      "id": "F02-interleaved-section-ordered-rows",
+      "expected": [
+        true,
+        [
+          "Z-QUEUE",
+          "A-PUBLISH",
+          "B-ARCHIVE"
+        ],
+        [
+          "Q-INDEPENDENT"
+        ],
+        []
+      ],
+      "actual": [
+        true,
+        [
+          "Z-QUEUE",
+          "A-PUBLISH",
+          "B-ARCHIVE"
+        ],
+        [
+          "Q-INDEPENDENT"
+        ],
+        []
+      ],
+      "errors": [],
+      "matched": true
+    },
+    {
+      "id": "F02-ready-tie-by-id",
+      "expected": [
+        true,
+        [
+          "0-READY",
+          "Z-QUEUE",
+          "A-PUBLISH",
+          "B-ARCHIVE"
+        ],
+        [
+          "Q-INDEPENDENT"
+        ],
+        []
+      ],
+      "actual": [
+        true,
+        [
+          "0-READY",
+          "Z-QUEUE",
+          "A-PUBLISH",
+          "B-ARCHIVE"
+        ],
+        [
+          "Q-INDEPENDENT"
+        ],
+        []
+      ],
+      "errors": [],
+      "matched": true
+    }
+  ]
+}
+✔ F01 slice template actual Markdown satisfies required clauses and rejects keyword-preserving semantic mutations (1.169959ms)
+✔ F01 repair template actual Markdown satisfies required clauses and rejects keyword-preserving semantic mutations (6.002292ms)
+✔ F01 R4b: only current numbered hard rules count; retired quote examples elsewhere stay valid; R3 reversals fail (2.753292ms)
+✔ F01 adverse Markdown validation: shared mutable state query and unverified completion claims are rejected (3.331416ms)
+✔ C1 positive: two coupled transitions render one serial writer and one independent parallel query (0.659416ms)
+✔ F02 positive: dependent writer ordering follows dependency, not lexical ID order, and frozen deps resolve (0.785292ms)
+✔ F02 adverse: query claiming shared mutable writer state or wrong untouched critical section is rejected (0.251542ms)
+✔ C1 positive: repair/recheck uses one real check on both synthetic before/after commits and verifies originals/hashes/diff (364.463333ms)
+✔ C2 negative slice: one critical section assigned to two writers is rejected (0.437583ms)
+✔ C2 negative slice: parallel write, read-only query claims writer/write path, missing write path, frozen query checks (0.759708ms)
+✔ C2 negative slice: dependency cycle and un-ordered coupled slices are rejected (1.658958ms)
+✔ C2 negative repair: merely restating old finding or claiming unrun completion is rejected (0.70775ms)
+✔ C2 negative repair: opportunistic refactor and same-allowed-file unrelated change are rejected (F05) (138.569875ms)
+✔ F03 negative repair: invented originals, wrong hashes and unresolvable commit refs are rejected (184.8715ms)
+✔ F04 negative repair: missing, duplicate or extra finding sections are rejected; two-finding positive is valid (341.431417ms)
+✔ F05 negative repair: executed impact evidence must exist locally; unrun impacts stay pending (218.163625ms)
+✔ F01/F03 control: missing before execution record is rejected and identical before/after originals are rejected (0.631083ms)
+✔ F02 positive: external frozen predecessor is satisfied outside local graph; dependent query is deferred (0.44925ms)
+✔ F01 repair follow-up: only operative format tokens satisfy the live clause (1.143375ms)
+✔ F02 repair follow-up: same-key forks fail and plan rows follow stable dependency order (1.021167ms)
+✔ F01 second follow-up: an inline illustration never declares the operative format (0.958208ms)
+✔ F02 second follow-up: an acyclic reversal cannot consume a state before its producer (0.726334ms)
+✔ F03/F05 controls: wrong declared output, wrong-kind log, same-line unrelated field and UNRUN impact evidence are rejected (630.368584ms)
+✔ R4a F03 new-format: controlled observation binds command/exit/output; catalog mislabel and exit 1->2 are rejected (888.835334ms)
+✔ R4a F06 preserved: frozen R2 matrix replays via explicit historical-r2 format unchanged (571.156708ms)
+✔ F06 negative: newly rendered historical-r2 legacy report is rejected outside frozen replay (0.583583ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3376.745917
+
+exit 0

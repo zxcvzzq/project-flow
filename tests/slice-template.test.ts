@@ -261,7 +261,8 @@ function extractCurrentRepairHardRules(text: string): {
       continue;
     }
     rules.set(rule.number, stripQuotedAndRetired(rule.text));
-    rawRuleMap.set(rule.number, stripQuotedAndRetired(rule.text, true));
+    // Inline examples are illustrative tails, not another declaration.
+    rawRuleMap.set(rule.number, stripQuotedAndRetired(rule.text, true).split(/(?:示例|例如|举例)\s*[:：]/u, 1)[0] ?? '');
   }
   return { rules, rawRules: rawRuleMap, errors, cleanSection };
 }
@@ -367,6 +368,8 @@ interface Slice {
   id: string;
   criticalSection: string;
   stateKey: string;
+  consumesState?: string;
+  producesState?: string;
   writePaths: string[];
   writer: string;
   execution: string;
@@ -452,6 +455,17 @@ function querySliceValues(overrides: Partial<Record<string, string>> = {}): Reco
     expected: 'exit 0；只读断言全通过',
     ...overrides,
   });
+}
+
+// Read only the explicit state form in the named contract fields. Legacy free prose is
+// kept as scope information; lexical order and slice names never imply a transition.
+function contractState(doc: string, fieldName: string, prefix: string, errors: string[]): string | undefined {
+  const value = field(doc, fieldName)?.trim();
+  if (value === undefined || !value.startsWith(prefix)) return undefined;
+  const declared = value.slice(prefix.length).trim();
+  const match = /^(?:(\x60)([\p{L}\p{N}_.-]+)\1|([\p{L}\p{N}_.-]+?))\s*[。.]?$/u.exec(declared);
+  if (match === null) errors.push(fieldName + ' 的状态声明格式无效：' + value);
+  return match?.[2] ?? match?.[3];
 }
 
 function validateSliceDoc(doc: string): { ok: boolean; errors: string[]; slice?: Slice } {
@@ -540,10 +554,14 @@ function validateSliceDoc(doc: string): { ok: boolean; errors: string[]; slice?:
   }
   if (execution === '并行只读' && queries.length > 0) errors.push('只读查询切片自身的第 4 节应写 无，不得再嵌套查询');
 
+  const consumesState = execution === '串行' ? contractState(doc, '前置契约', '仅接受状态', errors) : undefined;
+  const producesState = execution === '串行' ? contractState(doc, '观察结果', '完成后状态为', errors) : undefined;
   const slice: Slice = {
     id,
     criticalSection,
     stateKey,
+    ...(consumesState === undefined ? {} : { consumesState }),
+    ...(producesState === undefined ? {} : { producesState }),
     writePaths,
     writer,
     execution,
@@ -691,6 +709,20 @@ function buildSlicePlan(docs: string[], frozenRefs: string[] = []): SlicePlan {
     stateKeyGroups.set(slice.stateKey, group);
   }
   for (const [stateKey, group] of stateKeyGroups) {
+    // Acyclic ordering alone is insufficient. A local producer of a declared
+    // consumed state must be an actual dependency ancestor on this state key.
+    for (const consumer of group) {
+      if (consumer.consumesState === undefined) continue;
+      const producers = group.filter((producer) => producer.id !== consumer.id && producer.producesState === consumer.consumesState);
+      if (producers.length === 0) continue; // A state not produced in the batch is an external precondition.
+      const ancestors = ancestorIds(consumer.id);
+      const prior = group.filter((writer) => writer.producesState !== undefined && ancestors.has(writer.id))
+        .sort((a, b) => (topoIndex.get(a.id) ?? -1) - (topoIndex.get(b.id) ?? -1)).at(-1);
+      if (prior?.producesState !== consumer.consumesState) {
+        const ids = producers.map((producer) => producer.id).sort().join('、');
+        errors.push(`同一状态键必须经可达前件提供状态 ${consumer.consumesState}：${ids} → ${consumer.id}（状态键 ${stateKey}）`);
+      }
+    }
     if (group.length <= 1) continue;
     if (new Set(group.map((slice) => slice.criticalSection)).size <= 1) continue;
     const ordered = [...group].sort((left, right) => (topoIndex.get(left.id) ?? 0) - (topoIndex.get(right.id) ?? 0));
@@ -2857,6 +2889,48 @@ test('F02 repair follow-up: same-key forks fail and plan rows follow stable depe
   const transitiveOnly = buildSlicePlan([query, q, pub, viaQuery, bridge]);
   assert.deepEqual(transitiveOnly.errors, []);
   assert.deepEqual(transitiveOnly.writers.flatMap((row) => row.slices), ['WF-Z-queue', 'WF-A-publish', 'WF-B-archive']);
+});
+
+test('F01 second follow-up: an inline illustration never declares the operative format', () => {
+  const live = '`historical-r2` 仅用于冻结旧矩阵重放，新声明必须使用 `new-format`。';
+  const invalid = REPAIR_TEMPLATE.replace(
+    live,
+    live.replace('使用 `new-format`', '使用 `draft-format`') + ' 示例：' + live,
+  );
+  assert.notEqual(invalid, REPAIR_TEMPLATE);
+  assert.ok(checkRepairTemplateText(invalid).some((error) => error.includes('historical-separation')));
+  const valid = REPAIR_TEMPLATE.replace(live, live + ' 示例：新声明必须使用 `historical-r2`。');
+  assert.deepEqual(checkRepairTemplateText(valid), []);
+});
+
+test('F02 second follow-up: an acyclic reversal cannot consume a state before its producer', () => {
+  const write = (id: string, prerequisite: string, result: string, dependency: string) =>
+    render(SLICE_TEMPLATE, sliceValues({
+      id, allowedPaths: '`workflow.json`', dependencies: dependency, parallelQueryRows: NONE_ROW,
+      behavior: '通知状态由 ' + prerequisite + ' 转为 ' + result,
+      prerequisites: '仅接受状态 ' + prerequisite,
+      observable: '完成后状态为 ' + result,
+      criticalSectionRows: '| CS-' + id + ' | notice.state | `workflow.json` | notice-writer | 串行 | ' + dependency + ' |',
+    }));
+  const query = render(SLICE_TEMPLATE, querySliceValues({ id: 'Q-INDEPENDENT' }));
+  const queue = write('Z-QUEUE', 'draft', 'queued', '无');
+  const archiveEarly = write('B-ARCHIVE', 'published', 'archived', 'Z-QUEUE');
+  const publishLate = write('A-PUBLISH', 'queued', 'published', 'B-ARCHIVE');
+  const invalid = buildSlicePlan([archiveEarly, publishLate, query, queue]);
+  assert.equal(invalid.ok, false);
+  assert.ok(invalid.errors.some((error) => /published.*A-PUBLISH.*B-ARCHIVE/.test(error)), invalid.errors.join('\n'));
+  assert.ok(invalid.errors.every((error) => !error.includes('依赖成环')), invalid.errors.join('\n'));
+
+  const publish = write('A-PUBLISH', 'queued', 'published', 'Z-QUEUE');
+  const bridge = render(SLICE_TEMPLATE, querySliceValues({
+    id: 'Q-BRIDGE', dependencies: 'A-PUBLISH',
+    criticalSectionRows: '| 无 | 无 | 无 | 无 | 并行只读 | A-PUBLISH |',
+  }));
+  const archive = write('B-ARCHIVE', 'published', 'archived', 'Q-BRIDGE');
+  const valid = buildSlicePlan([archive, bridge, query, publish, queue]);
+  assert.deepEqual(valid.errors, []);
+  assert.deepEqual(valid.writers.flatMap((row) => row.slices), ['Z-QUEUE', 'A-PUBLISH', 'B-ARCHIVE']);
+  assert.deepEqual(valid.parallelQueries, ['Q-INDEPENDENT']);
 });
 
 test('F03/F05 controls: wrong declared output, wrong-kind log, same-line unrelated field and UNRUN impact evidence are rejected', () => {
