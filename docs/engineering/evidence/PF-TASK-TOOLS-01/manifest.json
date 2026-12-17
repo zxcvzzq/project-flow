@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TASK-TOOLS-01",
+  "role": "builder",
+  "actor": "builder-dsh-deepseek",
+  "generatedAt": "2026-12-18T01:28:00+08:00",
+  "targetCommit": "085539f490365d68a1cb3208656174a603f347e6",
+  "baseCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+  "source": "local candidate worktree at /Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate",
+  "entries": [
+    {
+      "path": "docs/engineering/evidence/PF-TASK-TOOLS-01/negative.md",
+      "size": 4176,
+      "sha256": "ab09e07ed0206b91995ad160bf2144a072b195c2090318e680f8255c443f6790",
+      "actor": "builder-dsh-deepseek",
+      "time": "2026-12-18T01:28:00+08:00",
+      "targetCommit": "085539f490365d68a1cb3208656174a603f347e6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TASK-TOOLS-01/positive.md",
+      "size": 2377,
+      "sha256": "fee0c1aa083bac3198bbfa368861562fbd42bc1d78c1b7194fec3ae2ec57cd99",
+      "actor": "builder-dsh-deepseek",
+      "time": "2026-12-18T01:28:00+08:00",
+      "targetCommit": "085539f490365d68a1cb3208656174a603f347e6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TASK-TOOLS-01/raw/check-return.log",
+      "size": 433,
+      "sha256": "63fdc74a2ad0200a272440780705198dfd820d24bc59243aded77d6953ba0d5c",
+      "actor": "builder-dsh-deepseek",
+      "time": "2026-12-18T01:28:00+08:00",
+      "targetCommit": "085539f490365d68a1cb3208656174a603f347e6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TASK-TOOLS-01/raw/negative.log",
+      "size": 15053,
+      "sha256": "815fccea830ea6ed8f85d996ee49cdae774e8ad790130174150ceaf82a5b4786",
+      "actor": "builder-dsh-deepseek",
+      "time": "2026-12-18T01:28:00+08:00",
+      "targetCommit": "085539f490365d68a1cb3208656174a603f347e6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TASK-TOOLS-01/raw/npm-check-partial.log",
+      "size": 39353,
+      "sha256": "7b32c9cb7e3b83ecaf0323f51846c16e7fc5bf0a33c5ca1577f2ba42691fd912",
+      "actor": "builder-dsh-deepseek",
+      "time": "2026-12-18T01:28:00+08:00",
+      "targetCommit": "085539f490365d68a1cb3208656174a603f347e6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TASK-TOOLS-01/raw/positive.log",
+      "size": 4907,
+      "sha256": "bf0a7d2abde1b3e1817667605b930123aba0d951cbaca5759806ea71322ef550",
+      "actor": "builder-dsh-deepseek",
+      "time": "2026-12-18T01:28:00+08:00",
+      "targetCommit": "085539f490365d68a1cb3208656174a603f347e6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TASK-TOOLS-01/raw/task-package-core.test.log",
+      "size": 1915,
+      "sha256": "6d8539458497a0134c1bbb0a779a6f138149f13b0bc2dd39e04f38528d84267a",
+      "actor": "builder-dsh-deepseek",
+      "time": "2026-12-18T01:28:00+08:00",
+      "targetCommit": "085539f490365d68a1cb3208656174a603f347e6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TASK-TOOLS-01/raw/task-tools.test.log",
+      "size": 910,
+      "sha256": "f1335b5ccdf2f2928c2931c89efe0b12486d39b5b1ce734ee399b1b7f1c9bf3e",
+      "actor": "builder-dsh-deepseek",
+      "time": "2026-12-18T01:28:00+08:00",
+      "targetCommit": "085539f490365d68a1cb3208656174a603f347e6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TASK-TOOLS-01/raw/typecheck.log",
+      "size": 55,
+      "sha256": "e1e3b70dddde4a41cae392c7a37daab061c2a7f2ddb92788e17f5f42983666a3",
+      "actor": "builder-dsh-deepseek",
+      "time": "2026-12-18T01:28:00+08:00",
+      "targetCommit": "085539f490365d68a1cb3208656174a603f347e6"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-TASK-TOOLS-01.md",
+      "size": 11023,
+      "sha256": "09516ffba808a521b083a987bd06c11f8fd68dc16386ca1e80a0b6e1bac0abe6",
+      "actor": "builder-dsh-deepseek",
+      "time": "2026-12-18T01:28:00+08:00",
+      "targetCommit": "085539f490365d68a1cb3208656174a603f347e6"
+    }
+  ],
+  "missing": [
+    {
+      "path": "docs/engineering/evidence/PF-TASK-TOOLS-01/manifest.json",
+      "reason": "self-reference: a manifest cannot contain its own size/SHA-256; listed separately as the manifest artifact"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+✔ T1: task new generates and validates builder and auditor role packages with a real commit (9784.69875ms)
+✔ T2: task new rerun on an existing filename exits nonzero and preserves the original bytes (3700.324209ms)
+✔ T3: task validate reports the acceptance field and a criteria repair example, exits 1, and writes nothing (2430.373417ms)
+✔ T4: task validate reports array experience and bad doc_impact with field-level fixes and nonzero exit (8389.332916ms)
+✔ T5: task validate rejects middle wildcards, TBD placeholders and fake commits at the field level (9108.148459ms)
+✔ T6: cross-role write paths and write-set expansion are rejected without mutating or widening the package (9977.682584ms)
+✔ T7: help documents the public task new/validate contract (1439.372292ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45444.253292
+exit=0
