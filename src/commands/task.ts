@@ -28,6 +28,7 @@ import {
   parseTaskPackageJson,
   taskEvidenceGlob,
   taskReceiptPath,
+  validateTaskPackageLegacyFields,
   validateTaskPackageRoleContract,
 } from '../core/task-package.ts';
 import type { TaskContractIssue, TaskPackageParseResult, TaskRole } from '../core/task-package.ts';
@@ -467,9 +468,9 @@ function appendCommitIssues(
   ref: unknown,
   repoDir: string,
 ): string | undefined {
-  if (typeof ref !== 'string' || ref.trim() === '') return undefined;
-  if (/(?:^|[^A-Za-z0-9_])(?:TBD|TODO)(?:$|[^A-Za-z0-9_])/i.test(ref)) {
-    // Placeholder scan already produced a field-level finding; do not duplicate with git.
+  if (typeof ref !== 'string') return undefined;
+  // Skip Git only when the shared package validator already rejected this exact field.
+  if (issues.some((issue) => issue.code === 'PLACEHOLDER_NOT_ALLOWED' && issue.field === field)) {
     return undefined;
   }
   const resolved = resolveCommit(repoDir, ref);
@@ -527,26 +528,13 @@ export function validateTaskFile(options: ValidateTaskOptions): ValidateTaskResu
   }
   const rawObject = raw as Record<string, unknown>;
 
-  // Always surface a legacy acceptance field even when the parser also rejects the missing criteria.
-  if (Object.hasOwn(rawObject, 'acceptance') || Object.hasOwn(rawObject, 'acceptance_criteria')) {
-    for (const legacy of ['acceptance', 'acceptance_criteria']) {
-      if (!Object.hasOwn(rawObject, legacy)) continue;
-      result.errors.push({
-        severity: 'error',
-        code: 'FIELD_UNSUPPORTED',
-        field: legacy,
-        message: `field \`${legacy}\` is not a supported task-package field; acceptance criteria belong in \`criteria\``,
-        fix: fixForTaskField('criteria'),
-      });
-    }
-  }
-
   let parsed: TaskPackageParseResult;
   try {
     parsed = parseTaskPackageJson(text);
     result.warnings.push(...parsed.warnings);
   } catch (error) {
     if (error instanceof TaskPackageError) {
+      result.errors.push(...validateTaskPackageLegacyFields(rawObject));
       const diagnosis = diagnoseTaskPackageParseError(error.message);
       result.errors.push({
         severity: 'error',
@@ -564,6 +552,7 @@ export function validateTaskFile(options: ValidateTaskOptions): ValidateTaskResu
   try {
     briefTask = parseBriefTaskPackage(text).task;
   } catch (error) {
+    result.errors.push(...validateTaskPackageLegacyFields(rawObject));
     const message = error instanceof Error ? error.message : String(error);
     const match = /Task package field ([^\s]+)/.exec(message);
     const field = match?.[1] ?? '(root)';

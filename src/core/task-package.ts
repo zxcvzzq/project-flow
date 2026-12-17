@@ -771,6 +771,8 @@ export function fixForTaskField(field: string, detail = ''): string {
 }
 
 const PLACEHOLDER_TOKEN = /(?:^|[^A-Za-z0-9_])(TBD|TODO)(?:$|[^A-Za-z0-9_])/;
+// Commit refs must use the same placeholder policy before static and Git validation.
+const COMMIT_PLACEHOLDER_TOKEN = new RegExp(PLACEHOLDER_TOKEN.source, 'i');
 
 function placeholderFix(field: string): string {
   if (field === 'repo.head' || field.endsWith('.head')) {
@@ -799,8 +801,8 @@ function placeholderFix(field: string): string {
 /** Recursively reject TBD/TODO placeholder strings anywhere in the declared package. */
 function collectPlaceholderIssues(value: unknown, path: string, issues: TaskContractIssue[]): void {
   if (typeof value === 'string') {
-    PLACEHOLDER_TOKEN.lastIndex = 0;
-    const match = PLACEHOLDER_TOKEN.exec(value);
+    const isCommitField = path === 'repo.head' || path === 'delivery.base';
+    const match = (isCommitField ? COMMIT_PLACEHOLDER_TOKEN : PLACEHOLDER_TOKEN).exec(value);
     if (match !== null) {
       const field = path === '' ? '(root)' : path;
       issues.push(
@@ -869,6 +871,26 @@ function isEvidenceArea(normalized: string): boolean {
   return normalized === 'docs/engineering/evidence' || normalized.startsWith('docs/engineering/evidence/');
 }
 
+/** Report legacy field names independently of whether the rest of the package parses. */
+export function validateTaskPackageLegacyFields(raw: JsonObject): TaskContractIssue[] {
+  const issues: TaskContractIssue[] = [];
+  // Wrong/legacy acceptance field name: always name it and point at the canonical `criteria`.
+  for (const legacy of ['acceptance', 'acceptance_criteria']) {
+    if (has(raw, legacy)) {
+      issues.push(
+        contractError(
+          'FIELD_UNSUPPORTED',
+          legacy,
+          `field \`${legacy}\` is not a supported task-package field; acceptance criteria live in \`criteria\` as a non-empty array of {id, statement, evidence}`,
+          fixForTaskField('criteria'),
+        ),
+      );
+    }
+  }
+
+  return issues;
+}
+
 /**
  * Static role-bound contract validation on a parsed task package snapshot.
  *
@@ -886,22 +908,8 @@ export function validateTaskPackageRoleContract(
   task: TaskPackageCommon,
   role: TaskRole,
 ): TaskContractIssue[] {
-  const issues: TaskContractIssue[] = [];
+  const issues = validateTaskPackageLegacyFields(raw);
   const id = task.id;
-
-  // Wrong/legacy acceptance field name: always name it and point at the canonical `criteria`.
-  for (const legacy of ['acceptance', 'acceptance_criteria']) {
-    if (has(raw, legacy)) {
-      issues.push(
-        contractError(
-          'FIELD_UNSUPPORTED',
-          legacy,
-          `field \`${legacy}\` is not a supported task-package field; acceptance criteria live in \`criteria\` as a non-empty array of {id, statement, evidence}`,
-          fixForTaskField('criteria'),
-        ),
-      );
-    }
-  }
 
   // Placeholder scan covers every declared string, including repo.head and delivery.base.
   collectPlaceholderIssues(raw, '', issues);

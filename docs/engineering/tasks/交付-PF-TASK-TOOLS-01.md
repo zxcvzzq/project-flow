@@ -52,14 +52,21 @@ verified_against: 085539f490365d68a1cb3208656174a603f347e6
 - `node --test tests/task-tools.test.ts` → exit 0，`tests 7 / pass 7 / fail 0`（`raw/task-tools.test.log`）。
 - `node --test tests/task-package-core.test.ts` → exit 0（`raw/task-package-core.test.log`）。
 - 会话内定向相关回归 `node --test tests/task-package-core.test.ts tests/task-package.test.ts tests/brief.test.ts tests/brief-core.test.ts tests/cli.test.ts` → exit 0，`tests 93 / pass 93 / fail 0`（命令实际执行；未单独落盘原始日志，受时间预算限制）。
-- `npm run check`（typecheck + 全量 tests）：在软预算压力下中途终止，未得到完整最终退出码；已观察到 104 个测试输出，其中 10 个既有 `tests/agent-runs.test.ts` 非 git 临时目录/损坏仓库用例失败，原因是本会话 `TMPDIR` 位于 `/Users/zhuzhaoqi/.../scratch`（`/Users/zhuzhaoqi` 本身是 git 仓库），不是本包改动路径。部分原始日志保留于 `raw/npm-check-partial.log`；完整全量回归登记为未验证。
+- `npm run check`（typecheck + 全量 tests）：在软预算压力下中途终止，未得到完整最终退出码；原始输出 `docs/engineering/evidence/PF-TASK-TOOLS-01/raw/npm-check-partial.log` 第 298–299 行记载 9 项失败、58 项取消；第 306–422 行列出 9 个 `tests/agent-runs.test.ts` 失败条目。保留原始日志（包括原写的 10 项）；临时目录归因及完整全量回归均未验证。
 
 **check-return 自检**：命令 `node src/cli.ts check-return --task=/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/input/PF-TASK-TOOLS-01.task.json --receipt=docs/engineering/tasks/交付-PF-TASK-TOOLS-01.md --repo=. --base=1a682b60a2e49841a7cb8d91f397b1dea0b154f6`，实际输出与退出码见 `raw/check-return.log`（exit 0，errors=0）。
+
+### 回执修订：B1-FIX-01
+
+- F01：`repo.head` 和 `delivery.base` 均由共享合同检查大小写混合的占位符；命令仅在该字段已有占位符错误时跳过 Git 校验。普通错误引用报告具体字段，有效引用返回完整提交 OID。
+- F02：合法 `criteria` 搭配单一旧字段，只为该旧字段返回一次 `FIELD_UNSUPPORTED`；缺 `criteria` 时另报必填错误。保留原生成包和读路径兼容。
+- F03：修正历史失败计数，原日志字节未修改。旧表述可按直接父提交 `cc25c98072a16516e77b18bfb089c1377180026b` 的原回执回放。
+- 本轮证据独立保存，Builder 先红后绿对照不计独审；59 项原独审重放、全量回归及历史临时目录归因仍待验证。
 
 ## 未验证
 
 - 独立审计/AST 审核与正式 gate、签批、发布均未执行（本席是 builder，不设置正式状态，不运行 gate/audit/push/merge）。
-- `npm run check` 全量套件未完成（时间预算；且本会话 `TMPDIR` 位于 home git 仓库导致既有 `tests/agent-runs.test.ts` 10 例环境性失败）；需在 `TMPDIR` 为真正非 git 目录的宿主重跑全量并记录最终退出码。补全人：lead/独立审计。
+- `npm run check` 全量套件未完成（历史日志显示 9 项失败、58 项取消；临时目录归因未验证）；需在 `TMPDIR` 为真正非 git 目录的宿主重跑全量并记录最终退出码。补全人：lead/独立审计。
 - 生成包对既有 `brief` 的兼容仅在 T1 定向验证（exit 0），未纳入全量回归日志。
 - 历史 SHA `c435a7b` 在本仓库不存在（`git cat-file -t c435a7b` exit 128），未恢复、未声称恢复；此前未签复检记录未作为证据使用；无历史审计结论可适用。
 - 未验证 `task new`/`task validate` 在非 macOS/不同 Node minor 版本、真实外部 auditor 会话、以及隐藏边界（超大文件/并发写同名）下的表现；并发覆盖由 `wx` 独占创建实现，未做并发压力测试。
@@ -69,12 +76,12 @@ verified_against: 085539f490365d68a1cb3208656174a603f347e6
 - 接口采用 `task new --id --role --commit [--dir --out --allowed ...]` 与 `task validate --task [--dir --role]`，并支持 `--head` 作为 `--commit` 别名；理由：冻结合同只命名命令未冻结 flag，沿用仓内 `brief`/`check-return` 的 `--task/--out/--dir/--json` 习惯并显式传 commit；影响：后续如需统一 flag 名可保持别名兼容。
 - `task new` 不提供 `--force`，以 `wx` 独占创建保证同名重跑保留原件；理由：C1 明确要求保留原件；影响：替换旧包需人工移除或换路径。
 - 校验失败退出码取 1（报告对象，与 doc check/check-return findings 一致），读/用参错误取 2；理由：验证发现不是工具崩溃；影响：调用方按非零即可判定失败。
-- 依赖证据：`raw/npm-check-partial.log` 如实保留中止时输出并标注基线环境原因，未把未完成全量测试写成通过。
+- 依赖证据：`raw/npm-check-partial.log` 保留中止时输出；基线环境归因待复核，未把未完成全量测试写成通过。
 - 未改 `docs/DESIGN.md`/README（写集外）；新增命令帮助已写入 `src/cli.ts` 的 `USAGE`。
 
 ## 需要人工复核
 
-- 全量 `npm run check` 需在非 home-git 的 `TMPDIR` 环境重跑并补日志（至少确认既有 agent-runs 10 例失败确属环境因素）。
+- 全量 `npm run check` 需在非 home-git 的 `TMPDIR` 环境重跑并补日志（验证 9 项失败及 58 项取消的影响，不能预设临时目录归因）。
 - `task new`/`validate` 的 flag 命名与退出码（validate=1 findings、new=2 conflict/input）是否符合后续批次约定，请 lead/Dot 复核。
 - 若独立审计认为应把 `--repo` 等别名或 `task validate --json` 字段加入正式合同，需下一轮新包决定；本包未扩写集外的既有合同文档。
 
@@ -82,9 +89,9 @@ verified_against: 085539f490365d68a1cb3208656174a603f347e6
 
 - needs: lead
 - blocking: false
-- question: 是否接受将全量 `npm run check` 未完成（环境性基线失败 + 时间盒）登记为未验证，并在非 home-git 的 `TMPDIR` 下补跑全量，而不是退回本包？
+- question: 是否接受将全量 `npm run check` 未完成（原始失败归因待证 + 时间盒）登记为未验证，并在非 home-git 的 `TMPDIR` 下补跑全量，而不是退回本包？
 - options: (A) 接受本候选并按补跑清单重跑全量后交 Sol；(B) 退回补齐全量日志后再送审；(C) 要求扩展 `task new/validate` flag 合同（需另开包）。
-- recommendation: A——本包 C1/C2 已有可复算正反例、T1–T7 与相关 93 例通过，未验证项与环境原因已精确登记；全量补跑可独立完成且不改变实现。
+- recommendation: A——本包 C1/C2 已有可复算正反例、T1–T7 与相关 93 例通过，未验证项与原始失败记录已列明；全量补跑可独立完成且不改变实现。
 - consequence: 选 B 会消耗一次退修/测试预算；选 C 会扩大本包冻结范围；选 A 则独立审计需在自身隔离环境重跑全量与反例。
 
 ## 经验系统交付检查
