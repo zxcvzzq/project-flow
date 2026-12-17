@@ -157,7 +157,7 @@ function checkSliceTemplateText(text: string): string[] {
   return errors;
 }
 
-function stripQuotedAndRetired(text: string): string {
+function stripQuotedAndRetired(text: string, preserveInlineCode = false): string {
   let out = text;
   out = out.replace(/<!--[\s\S]*?-->/g, ' ');
   const quotePatterns = [
@@ -167,7 +167,6 @@ function stripQuotedAndRetired(text: string): string {
     /"[^"\n]*"/g,
     /'[^'\n]*'/g,
     /‘[^’\n]*’/g,
-    /`[^`\n]*`/g,
   ];
   for (const pattern of quotePatterns) out = out.replace(pattern, ' ');
   out = out.replace(
@@ -175,7 +174,7 @@ function stripQuotedAndRetired(text: string): string {
     ' ',
   );
   out = out.replace(/[^。；;\n]*(?:已废止|已废弃|历史引文|旧要求|原要求|旧版示例)[^。；;\n]*/g, ' ');
-  return out;
+  return preserveInlineCode ? out : out.replace(/\x60[^\x60\n]*\x60/g, ' ');
 }
 
 function extractCurrentRepairHardRules(text: string): {
@@ -185,7 +184,7 @@ function extractCurrentRepairHardRules(text: string): {
   cleanSection: string;
 } {
   const errors: string[] = [];
-  const lines = text.split('\n');
+  const lines = text.replace(/<!--[\s\S]*?(?:-->|$)/g, ' ').split('\n');
   let fence: string | undefined;
   let sectionStart = -1;
   let sectionEnd = lines.length;
@@ -262,7 +261,7 @@ function extractCurrentRepairHardRules(text: string): {
       continue;
     }
     rules.set(rule.number, stripQuotedAndRetired(rule.text));
-    rawRuleMap.set(rule.number, rule.text);
+    rawRuleMap.set(rule.number, stripQuotedAndRetired(rule.text, true));
   }
   return { rules, rawRules: rawRuleMap, errors, cleanSection };
 }
@@ -565,6 +564,7 @@ function dependencyCycleCheck(slices: Slice[], edges: Map<string, Set<string>>, 
   const queue = slices.filter((slice) => (indegree.get(slice.id) ?? 0) === 0).map((slice) => slice.id);
   const order: string[] = [];
   while (queue.length > 0) {
+    queue.sort();
     const current = queue.shift();
     if (current === undefined) break;
     order.push(current);
@@ -676,8 +676,8 @@ function buildSlicePlan(docs: string[], frozenRefs: string[] = []): SlicePlan {
       entry.slices.forEach((slice, index) => {
         if (index === 0) return;
         const ancestors = ancestorIds(slice.id);
-        const earlier = entry.slices.slice(0, index).map((item) => item.id);
-        if (!earlier.some((id) => ancestors.has(id))) {
+        const predecessor = entry.slices[index - 1];
+        if (predecessor !== undefined && !ancestors.has(predecessor.id)) {
           errors.push(`同一临界区的多个切片必须声明先后依赖（后序切片依赖前序切片）：${slice.id}`);
         }
       });
@@ -697,8 +697,8 @@ function buildSlicePlan(docs: string[], frozenRefs: string[] = []): SlicePlan {
     ordered.forEach((slice, index) => {
       if (index === 0) return;
       const ancestors = ancestorIds(slice.id);
-      const earlier = ordered.slice(0, index).map((item) => item.id);
-      if (!earlier.some((id) => ancestors.has(id))) {
+      const predecessor = ordered[index - 1];
+      if (predecessor !== undefined && !ancestors.has(predecessor.id)) {
         errors.push(`同一状态键的多个切片必须声明先后依赖（后序切片依赖前序切片）：${slice.id}（状态键 ${stateKey}）`);
       }
     });
@@ -733,15 +733,19 @@ function buildSlicePlan(docs: string[], frozenRefs: string[] = []): SlicePlan {
       }
     }
   }
-  const writers = [...writerMap.values()]
-    .map((entry) => ({
-      criticalSection: entry.criticalSection,
-      stateKey: entry.stateKey,
-      writer: entry.writer,
-      slices: entry.slices.map((slice) => slice.id),
-      serial: true,
-    }))
-    .sort((left, right) => left.criticalSection.localeCompare(right.criticalSection));
+  // Emit writer rows in execution order. A section can recur after another section; grouping
+  // all of its transitions into one row would move a later transition ahead of its predecessor.
+  const writers: SlicePlan['writers'] = [];
+  for (const id of topoOrder) {
+    const slice = byId.get(id);
+    if (slice === undefined || slice.execution !== '串行') continue;
+    const last = writers.at(-1);
+    if (last?.criticalSection === slice.criticalSection && last.stateKey === slice.stateKey && last.writer === slice.writer) {
+      last.slices.push(id);
+    } else {
+      writers.push({ criticalSection: slice.criticalSection, stateKey: slice.stateKey, writer: slice.writer, slices: [id], serial: true });
+    }
+  }
   return { ok: errors.length === 0, errors, writers, parallelQueries: [...queryIds].sort(), deferredQueries: [...deferredQuerySet].sort() };
 }
 
@@ -2798,6 +2802,61 @@ test('F02 positive: external frozen predecessor is satisfied outside local graph
   const rejected = buildSlicePlan([publishClaimsDependent, queue, independent, dependent], ['WF-FROZEN-EXT']);
   assert.equal(rejected.ok, false);
   assert.ok(rejected.errors.some((error) => /依赖批内写者的只读查询必须延后，不得列为可并行查询：WF-QUERY-dependent/.test(error)), rejected.errors.join('\n'));
+});
+
+test('F01 repair follow-up: only operative format tokens satisfy the live clause', () => {
+  const live = '`historical-r2` 仅用于冻结旧矩阵重放，新声明必须使用 `new-format`。';
+  assert.ok(REPAIR_TEMPLATE.includes(live));
+  const commentOnly = REPAIR_TEMPLATE.replace(
+    live,
+    live.replace('使用 `new-format`', '使用 `draft-format`') + ' <!-- ' + live + ' -->',
+  );
+  assert.ok(checkRepairTemplateText(commentOnly).some((error) => error.includes('historical-separation')));
+  const retiredInline = REPAIR_TEMPLATE.replace(live, live + '（已废止历史引文：“新声明必须使用 `historical-r2`”）');
+  assert.deepEqual(checkRepairTemplateText(retiredInline), []);
+});
+
+test('F02 repair follow-up: same-key forks fail and plan rows follow stable dependency order', () => {
+  const write = (id: string, section: string, deps: string) =>
+    render(SLICE_TEMPLATE, sliceValues({
+      id, dependencies: deps, allowedPaths: '`workflow.json`', parallelQueryRows: NONE_ROW,
+      criticalSectionRows: '| ' + section + ' | workflow.state | `workflow.json` | W-notify | 串行 | ' + deps + ' |',
+    }));
+  const query = render(SLICE_TEMPLATE, querySliceValues({ id: 'WF-QUERY-independent' }));
+  const q = write('WF-Z-queue', 'CS-Z-queue', '无');
+  const pub = write('WF-A-publish', 'CS-A-publish', 'WF-Z-queue');
+  const fork = write('WF-B-archive', 'CS-B-archive', 'WF-Z-queue');
+  const bad = buildSlicePlan([pub, fork, q, query]);
+  assert.ok(bad.errors.some((error) => /同一状态键的多个切片必须声明先后依赖/.test(error)), bad.errors.join('\n'));
+
+  // The same section can recur after a different section; flattening writer rows must not move its last transition ahead of publish.
+  const archive = write('WF-B-archive', 'CS-Z-queue', 'WF-A-publish');
+  const reversed = write('WF-Z-queue', 'CS-Z-queue', 'WF-B-archive');
+  const valid = buildSlicePlan([archive, query, pub, q]);
+  assert.deepEqual(valid.errors, []);
+  assert.deepEqual(valid.writers.flatMap((row) => row.slices), ['WF-Z-queue', 'WF-A-publish', 'WF-B-archive']);
+  assert.deepEqual(valid.parallelQueries, ['WF-QUERY-independent']);
+  assert.deepEqual(buildSlicePlan([q, pub, query, archive]), valid);
+  assert.ok(buildSlicePlan([reversed, pub, archive, query]).errors.some((error) => /依赖成环/.test(error)));
+
+  const alternate = render(SLICE_TEMPLATE, sliceValues({
+    id: 'WF-0-independent', allowedPaths: '`other.json`', parallelQueryRows: NONE_ROW,
+    criticalSectionRows: '| CS-ZZ-other | other.state | `other.json` | W-other | 串行 | 无 |',
+  }));
+  const tie = buildSlicePlan([archive, q, query, alternate, pub]);
+  assert.deepEqual(tie.errors, []);
+  assert.deepEqual(tie.writers.flatMap((row) => row.slices), ['WF-0-independent', 'WF-Z-queue', 'WF-A-publish', 'WF-B-archive']);
+  const bridge = render(SLICE_TEMPLATE, querySliceValues({
+    id: 'WF-QUERY-bridge', dependencies: 'WF-A-publish',
+    criticalSectionRows: '| 无 | 无 | 无 | 无 | 并行只读 | WF-A-publish |',
+  }));
+  const transitive = buildSlicePlan([archive, query, pub, q, bridge,
+    write('WF-C-finish', 'CS-C-finish', 'WF-B-archive、WF-QUERY-bridge')]);
+  assert.deepEqual(transitive.errors, []);
+  const viaQuery = write('WF-B-archive', 'CS-B-archive', 'WF-QUERY-bridge');
+  const transitiveOnly = buildSlicePlan([query, q, pub, viaQuery, bridge]);
+  assert.deepEqual(transitiveOnly.errors, []);
+  assert.deepEqual(transitiveOnly.writers.flatMap((row) => row.slices), ['WF-Z-queue', 'WF-A-publish', 'WF-B-archive']);
 });
 
 test('F03/F05 controls: wrong declared output, wrong-kind log, same-line unrelated field and UNRUN impact evidence are rejected', () => {

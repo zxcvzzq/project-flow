@@ -1,0 +1,52 @@
+Command: node --test --test-name-pattern=F01 repair follow-up|F02 repair follow-up tests/slice-template.test.ts
+✖ F01 repair follow-up: only operative format tokens satisfy the live clause (5.812042ms)
+✖ F02 repair follow-up: same-key forks fail and plan rows follow stable dependency order (8.884333ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.118291
+
+✖ failing tests:
+
+test at tests/slice-template.test.ts:2803:1
+✖ F01 repair follow-up: only operative format tokens satisfy the live clause (5.812042ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(checkRepairTemplateText(commentOnly).some((error) => error.includes('historical-separation')))
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/scratch/red-base/tests/slice-template.test.ts:2810:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/slice-template.test.ts:2815:1
+✖ F02 repair follow-up: same-key forks fail and plan rows follow stable dependency order (8.884333ms)
+  AssertionError [ERR_ASSERTION]
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/scratch/red-base/tests/slice-template.test.ts:2826:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+exit 1

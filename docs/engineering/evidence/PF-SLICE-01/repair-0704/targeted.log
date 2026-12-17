@@ -1,0 +1,33 @@
+✔ F01 slice template actual Markdown satisfies required clauses and rejects keyword-preserving semantic mutations (1.112583ms)
+✔ F01 repair template actual Markdown satisfies required clauses and rejects keyword-preserving semantic mutations (6.284708ms)
+✔ F01 R4b: only current numbered hard rules count; retired quote examples elsewhere stay valid; R3 reversals fail (3.023208ms)
+✔ F01 adverse Markdown validation: shared mutable state query and unverified completion claims are rejected (4.502208ms)
+✔ C1 positive: two coupled transitions render one serial writer and one independent parallel query (0.864292ms)
+✔ F02 positive: dependent writer ordering follows dependency, not lexical ID order, and frozen deps resolve (0.605375ms)
+✔ F02 adverse: query claiming shared mutable writer state or wrong untouched critical section is rejected (0.294084ms)
+✔ C1 positive: repair/recheck uses one real check on both synthetic before/after commits and verifies originals/hashes/diff (460.905167ms)
+✔ C2 negative slice: one critical section assigned to two writers is rejected (0.394333ms)
+✔ C2 negative slice: parallel write, read-only query claims writer/write path, missing write path, frozen query checks (0.568792ms)
+✔ C2 negative slice: dependency cycle and un-ordered coupled slices are rejected (0.639667ms)
+✔ C2 negative repair: merely restating old finding or claiming unrun completion is rejected (0.686958ms)
+✔ C2 negative repair: opportunistic refactor and same-allowed-file unrelated change are rejected (F05) (159.238417ms)
+✔ F03 negative repair: invented originals, wrong hashes and unresolvable commit refs are rejected (198.386167ms)
+✔ F04 negative repair: missing, duplicate or extra finding sections are rejected; two-finding positive is valid (375.216708ms)
+✔ F05 negative repair: executed impact evidence must exist locally; unrun impacts stay pending (229.119792ms)
+✔ F01/F03 control: missing before execution record is rejected and identical before/after originals are rejected (0.65875ms)
+✔ F02 positive: external frozen predecessor is satisfied outside local graph; dependent query is deferred (0.447ms)
+✔ F01 repair follow-up: only operative format tokens satisfy the live clause (0.974208ms)
+✔ F02 repair follow-up: same-key forks fail and plan rows follow stable dependency order (1.114083ms)
+✔ F03/F05 controls: wrong declared output, wrong-kind log, same-line unrelated field and UNRUN impact evidence are rejected (662.660583ms)
+✔ R4a F03 new-format: controlled observation binds command/exit/output; catalog mislabel and exit 1->2 are rejected (884.45575ms)
+✔ R4a F06 preserved: frozen R2 matrix replays via explicit historical-r2 format unchanged (739.928291ms)
+✔ F06 negative: newly rendered historical-r2 legacy report is rejected outside frozen replay (0.420417ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3830.624958
+exit 0
