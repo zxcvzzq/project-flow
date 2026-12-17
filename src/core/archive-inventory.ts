@@ -115,6 +115,7 @@ export interface UniqueCommitEntry {
   repository: string;
   oid: string;
   branches: string[];
+  detachedSources: Array<{ worktree: string; head: string }>;
   subject: string | null;
   classification: 'keep';
   reasons: Reason[];
@@ -158,6 +159,7 @@ export interface ExternalLedgerReferenceEntry {
   referenceId: string;
   sourceFile: string;
   sourceSha256: string;
+  targetRepository: string | null;
   targetWorktree: string | null;
   targetBranch: string | null;
   targetCommit: string | null;
@@ -319,6 +321,7 @@ interface SessionRecord {
   id: string;
   owner: string | null;
   state: string;
+  stateKnown: boolean;
   active: boolean;
   worktreeRaw: string | null;
   branchRaw: string | null;
@@ -335,6 +338,7 @@ interface LedgerRecord {
   referenceId: string;
   sourceFile: string;
   sourceSha256: string;
+  targetRepository: string | null;
   targetWorktreeRaw: string | null;
   targetWorktreeResolved: string | null;
   targetWorktreeInsideRoot: boolean;
@@ -1014,7 +1018,7 @@ function parseSessionsInputs(
         continue;
       }
       const targetRaw = asString(item.worktree);
-      const branchRaw = asString(item.branch);
+      const branchRaw = asString(item.branch)?.replace(/^refs\/heads\//, '') ?? null;
       const baseDir = sourceRoot ?? (dirname(loaded.resolved) || null);
       let targetResolved: string | null = null;
       let targetInsideRoot = false;
@@ -1033,11 +1037,13 @@ function parseSessionsInputs(
           targetDetail = 'session target worktree does not exist';
         }
       }
-      const state = asString(item.state) ?? 'active';
+      const state = asString(item.state) ?? 'unknown';
+      const stateKnown = ['active', 'inactive', 'closed', 'completed', 'ended', 'stopped', 'finished'].includes(state);
       records.push({
         id: asString(item.id) ?? `session-${sequence}`,
         owner: asString(item.owner),
         state,
+        stateKnown,
         active: state === 'active',
         worktreeRaw: targetRaw,
         branchRaw,
@@ -1100,7 +1106,9 @@ function parseLedgerInputs(
       }
       const target = isRecord(item.target) ? item.target : {};
       const worktreeRaw = asString(item.worktree) ?? asString(target.worktree);
-      const branch = asString(item.branch) ?? asString(target.branch);
+      const rawBranch = asString(item.branch) ?? asString(target.branch);
+      const branch = rawBranch?.replace(/^refs\/heads\//, '') ?? null;
+      const repositoryRaw = asString(item.repository) ?? asString(target.repository);
       const commit = asString(item.commit) ?? asString(target.commit);
       const owner = asString(item.owner);
       const ownerConfirmed = item.ownerConfirmed === true;
@@ -1112,6 +1120,18 @@ function parseLedgerInputs(
       let targetInside = false;
       let targetCode: string | null = null;
       let targetDetail: string | null = null;
+      let targetRepository: string | null = null;
+      if (repositoryRaw !== null) {
+        const sourceRoot = containingRootFor(loaded.resolved, roots);
+        const inspected = inspectPathForRoots(repositoryRaw, sourceRoot ?? dirname(loaded.resolved), roots);
+        if (inspected.allowed && inspected.exists && inspected.resolved !== null) {
+          targetRepository = inspected.resolved;
+        } else {
+          targetCode = inspected.code ?? 'reference-repository-unavailable';
+          targetDetail = inspected.detail ?? 'ledger repository identity cannot be resolved in explicit roots';
+          reasons.push(reason(targetCode, targetDetail));
+        }
+      }
       if (worktreeRaw !== null) {
         const sourceRoot = containingRootFor(loaded.resolved, roots);
         const baseDir = sourceRoot ?? dirname(loaded.resolved);
@@ -1166,7 +1186,9 @@ function parseLedgerInputs(
           if (buffer !== null) {
             artifactSize = buffer.length;
             artifactSha256 = sha256(buffer);
-            if (expectedSha256 !== null && expectedSha256 !== artifactSha256) {
+            if (expectedSha256 === null) {
+              reasons.push(reason('external-evidence-digest-missing', 'ledger artifact has no expected SHA-256'));
+            } else if (expectedSha256.toLowerCase() !== artifactSha256) {
               reasons.push(
                 reason(
                   'external-evidence-sha256-mismatch',
@@ -1197,6 +1219,7 @@ function parseLedgerInputs(
         referenceId: refId,
         sourceFile: loaded.display,
         sourceSha256: loaded.sha256,
+        targetRepository,
         targetWorktreeRaw: worktreeRaw,
         targetWorktreeResolved: targetResolved,
         targetWorktreeInsideRoot: targetInside,
@@ -1449,19 +1472,71 @@ function pushItem(
   });
 }
 
-function refMatchesWorktree(record: LedgerRecord, resolvedPath: string): boolean {
-  return record.targetWorktreeResolved !== null && record.targetWorktreeResolved === resolvedPath;
+function sessionStateUnverified(
+  sessions: SessionRecord[],
+  inputComplete: boolean,
+  paths: string[],
+  branch: string | null,
+): boolean {
+  return !inputComplete || sessions.some((record) => !record.stateKnown && (
+    (record.targetResolved !== null && paths.includes(record.targetResolved)) ||
+    (record.branchRaw !== null && record.branchRaw === branch) ||
+    (record.targetResolved === null && record.branchRaw === null)
+  ));
 }
 
-function refMatchesBranch(
-  record: LedgerRecord,
-  branch: string,
-  worktreesByBranch: Map<string, string[]>,
-): boolean {
-  if (record.targetBranch === branch) return true;
-  if (record.targetWorktreeResolved === null) return false;
-  const paths = worktreesByBranch.get(branch) ?? [];
-  return paths.includes(record.targetWorktreeResolved);
+function refMatchesWorktree(record: LedgerRecord, repo: RepoContext, scan: WorktreeScan): boolean {
+  return scan.insideExplicitRoot && scan.exists &&
+    scan.resolvedPath !== null && record.targetWorktreeResolved === scan.resolvedPath &&
+    record.targetWorktreeInsideRoot && record.targetWorktreeCode === null &&
+    (record.targetRepository === null ||
+      record.targetRepository === repo.rootWorktree || record.targetRepository === repo.commonGitDir) &&
+    (record.targetBranch === null || record.targetBranch === scan.fact.branch) &&
+    scan.fact.head !== null && record.targetCommit === scan.fact.head;
+}
+
+function refMatchesBranch(record: LedgerRecord, repo: RepoContext, raw: RawBranch): boolean {
+  if (record.targetWorktreeCode !== null || record.targetCommit !== raw.tipOid ||
+      (record.targetBranch !== null && record.targetBranch !== raw.name)) return false;
+  if (record.targetWorktreeRaw !== null) {
+    return repo.insideWorktrees.some((scan) =>
+      scan.fact.branch === raw.name && refMatchesWorktree(record, repo, scan));
+  }
+  return record.targetBranch === raw.name &&
+    (record.targetRepository === repo.commonGitDir || record.targetRepository === repo.rootWorktree);
+}
+
+interface DetachedInventory {
+  byPath: Map<string, { oids: string[]; complete: boolean }>;
+}
+
+function collectDetached(
+  repo: RepoContext,
+  diagnostics: Diagnostic[],
+): DetachedInventory {
+  const byPath: DetachedInventory['byPath'] = new Map();
+  const isShallow = runGit(repo.rootWorktree, ['rev-parse', '--is-shallow-repository']);
+  for (const scan of repo.insideWorktrees) {
+    const head = scan.fact.head;
+    if (!scan.fact.detached || !scan.insideExplicitRoot || !scan.exists || head === null) continue;
+    const revisions = runGit(repo.rootWorktree, [
+      'rev-list', head, '--not', '--glob=refs/*',
+      ...(repo.primaryOid === null ? [] : [repo.primaryOid]),
+    ]);
+    const complete = revisions.status === 0 && isShallow.status === 0 && isShallow.stdout.trim() === 'false';
+    const oids = revisions.status === 0
+      ? revisions.stdout.split('\n').map((item) => item.trim()).filter(Boolean).sort()
+      : [];
+    byPath.set(scan.path, { oids, complete });
+    if (!complete) {
+      diagnostics.push({
+        code: 'detached-history-unverified',
+        message: 'detached ancestry is incomplete; hold for manual review',
+        path: scan.path,
+      });
+    }
+  }
+  return { byPath };
 }
 
 function classifyWorktree(
@@ -1470,6 +1545,8 @@ function classifyWorktree(
   sessions: SessionRecord[],
   ledger: LedgerRecord[],
   branchByName: Map<string, BranchEntry>,
+  sessionsKnown: boolean,
+  detached: DetachedInventory,
 ): WorktreeEntry {
   const fact = scan.fact;
   const resolved = scan.resolvedPath;
@@ -1489,7 +1566,8 @@ function classifyWorktree(
     }
     return false;
   });
-  const matchingRefs = resolved === null ? [] : ledger.filter((ref) => refMatchesWorktree(ref, resolved));
+  const matchingRefs = ledger.filter((ref) => refMatchesWorktree(ref, repo, scan));
+  const unknownSessions = sessionStateUnverified(sessions, sessionsKnown, resolved === null ? [] : [resolved], branchName);
   const usableRefs = matchingRefs.filter((ref) => ref.usableExternalEvidence);
   const ownerCandidates = [
     ...matchingRefs
@@ -1503,7 +1581,8 @@ function classifyWorktree(
   const ownerConfirmed = owner !== null;
   const inUse = activeSessions.length > 0;
   const branch = branchName !== null ? branchByName.get(branchName) : undefined;
-  const uniqueCommitOids = branch?.uniqueCommitOids ?? [];
+  const detachedHistory = detached.byPath.get(scan.path);
+  const uniqueCommitOids = fact.detached ? (detachedHistory?.oids ?? []) : (branch?.uniqueCommitOids ?? []);
   const reasons: Reason[] = [];
   let classification: Classification = 'manual-review';
 
@@ -1545,7 +1624,10 @@ function classifyWorktree(
     );
     classification = 'manual-review';
   } else if (fact.detached) {
-    reasons.push(reason('detached-head', 'detached worktree needs manual ownership review'));
+    reasons.push(reason('detached-head', 'detached worktree and its reference are retained for manual review'));
+    if (detachedHistory === undefined || !detachedHistory.complete) {
+      reasons.push(reason('detached-history-unverified', 'detached ancestry is not completely verified'));
+    }
     classification = 'manual-review';
   } else if (fact.isMain) {
     reasons.push(reason('primary-worktree', 'main worktree of the repository is retained'));
@@ -1558,7 +1640,7 @@ function classifyWorktree(
       ),
     );
     classification = 'manual-review';
-  } else if (usableRefs.length === 0) {
+  } else if (usableRefs.length === 0 || !usableRefs.some((ref) => ref.ownerConfirmed && ref.owner === owner)) {
     reasons.push(
       reason(
         'external-evidence-missing',
@@ -1574,6 +1656,8 @@ function classifyWorktree(
       ),
     );
     classification = 'keep';
+  } else if (unknownSessions) {
+    reasons.push(reason('session-state-unknown', 'session evidence does not establish that the worktree is inactive'));
   } else if (branch !== undefined && branch.merged) {
     reasons.push(
       reason(
@@ -1631,28 +1715,14 @@ function classifyBranch(
   worktreesByBranch: Map<string, WorktreeEntry[]>,
   sessions: SessionRecord[],
   ledger: LedgerRecord[],
+  sessionsKnown: boolean,
 ): BranchEntry {
   const worktrees = worktreesByBranch.get(raw.name) ?? [];
-  const usableRefs = ledger.filter(
-    (ref) => ref.usableExternalEvidence && refMatchesBranch(ref, raw.name, new Map()),
-  );
-  // Also accept an external reference targeting a worktree checked out on this branch.
+  const matchingRefs = ledger.filter((ref) => refMatchesBranch(ref, repo, raw));
+  const mergedUsableRefs = matchingRefs.filter((ref) => ref.usableExternalEvidence);
+  const ownerRefs = matchingRefs.filter((ref) => ref.ownerConfirmed && ref.owner !== null);
   const worktreePaths = worktrees.map((worktree) => worktree.resolvedPath).filter((path): path is string => path !== null);
-  const allUsableRefs = ledger.filter(
-    (ref) =>
-      ref.usableExternalEvidence &&
-      (ref.targetBranch === raw.name ||
-        (ref.targetWorktreeResolved !== null && worktreePaths.includes(ref.targetWorktreeResolved))),
-  );
-  const mergedUsableRefs = [...new Map([...usableRefs, ...allUsableRefs].map((ref) => [ref.id, ref])).values()];
-  const ownerRefs = ledger.filter(
-    (ref) =>
-      ref.ownerConfirmed &&
-      ref.owner !== null &&
-      ref.targetWorktreeCode === null &&
-      (ref.targetBranch === raw.name ||
-        (ref.targetWorktreeResolved !== null && worktreePaths.includes(ref.targetWorktreeResolved))),
-  );
+  const unknownSessions = sessionStateUnverified(sessions, sessionsKnown, worktreePaths, raw.name);
   const activeSessions = sessions.filter((session) => {
     if (!session.active) return false;
     if (session.branchRaw === raw.name) return true;
@@ -1678,6 +1748,9 @@ function classifyBranch(
         `branch is used by active session(s): ${activeSessions.map((session) => session.id).join(', ') || worktrees.flatMap((worktree) => worktree.activeSessionIds).join(', ')}`,
       ),
     );
+    classification = 'keep';
+  } else if (worktrees.some((worktree) => worktree.locked)) {
+    reasons.push(reason('associated-worktree-locked', 'branch is checked out in a locked worktree'));
     classification = 'keep';
   } else if (worktrees.some((worktree) => !worktree.insideExplicitRoot)) {
     reasons.push(
@@ -1707,7 +1780,7 @@ function classifyBranch(
   } else if (!ownerConfirmed) {
     reasons.push(reason('owner-unconfirmed', 'no confirmed owner from external ledger reference'));
     classification = 'manual-review';
-  } else if (mergedUsableRefs.length === 0) {
+  } else if (mergedUsableRefs.length === 0 || !mergedUsableRefs.some((ref) => ref.ownerConfirmed && ref.owner === owner)) {
     reasons.push(
       reason(
         'external-evidence-missing',
@@ -1715,6 +1788,8 @@ function classifyBranch(
       ),
     );
     classification = 'manual-review';
+  } else if (unknownSessions) {
+    reasons.push(reason('session-state-unknown', 'session evidence does not establish that the branch is inactive'));
   } else {
     reasons.push(
       reason(
@@ -1803,12 +1878,16 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
   // First snapshot is taken before any inventory reads (only repository discovery preceded it).
   const snapshotBefore = takeSnapshot(repos, rootReals);
 
+  const sessionFiles = options.sessionsFiles ?? [];
   const sessions = parseSessionsInputs(
-    options.sessionsFiles ?? [],
+    sessionFiles,
     rootReals,
     diagnostics,
     rejectedInputs,
   );
+  const sessionsKnown = sessionFiles.length > 0 &&
+    !rejectedInputs.some((input) => input.kind === 'sessions') &&
+    !sessions.some((record) => record.active && record.targetResolved === null && record.branchRaw === null);
   const ledger = parseLedgerInputs(
     options.ledgerFiles ?? [],
     rootReals,
@@ -1826,6 +1905,7 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
   const externalLedgerReferences: ExternalLedgerReferenceEntry[] = [];
   const items: InventoryItem[] = [];
   const repositories: RepositoryInfo[] = [];
+  const boundReferences = new Set<LedgerRecord>();
 
   for (const repo of repos) {
     repositories.push({
@@ -1836,6 +1916,11 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
     });
     repo.branches = collectBranches(repo);
     repo.insideWorktrees = buildScanWorktrees(repo, rootReals);
+    const detached = collectDetached(repo, diagnostics);
+    for (const ref of ledger) {
+      if (repo.insideWorktrees.some((scan) => refMatchesWorktree(ref, repo, scan)) ||
+          repo.branches.some((raw) => refMatchesBranch(ref, repo, raw))) boundReferences.add(ref);
+    }
     const rawBranchByName = new Map(repo.branches.map((branch) => [branch.name, branch]));
 
     // Provisional branch entries are built after worktree classification needs branch facts.
@@ -1862,7 +1947,9 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
     for (const scan of repo.insideWorktrees) {
       const branchName = scan.fact.branch;
       const branchRaw = branchName !== null ? provisionalBranches.get(branchName) : undefined;
-      const uniqueCommitOids = branchRaw?.uniqueCommitOids ?? [];
+      const uniqueCommitOids = scan.fact.detached
+        ? (detached.byPath.get(scan.path)?.oids ?? [])
+        : (branchRaw?.uniqueCommitOids ?? []);
       const activeSessions = sessions.filter((session) => {
         if (!session.active) return false;
         if (
@@ -1917,13 +2004,13 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
     const branchByName = new Map<string, BranchEntry>();
     const repoBranches: BranchEntry[] = [];
     for (const raw of repo.branches) {
-      const entry = classifyBranch(raw, repo, worktreesByBranch, sessions, ledger);
+      const entry = classifyBranch(raw, repo, worktreesByBranch, sessions, ledger, sessionsKnown);
       branchByName.set(raw.name, entry);
       repoBranches.push(entry);
     }
     const finalWorktrees: WorktreeEntry[] = [];
     for (const scan of repo.insideWorktrees) {
-      const entry = classifyWorktree(scan, repo, sessions, ledger, branchByName);
+      const entry = classifyWorktree(scan, repo, sessions, ledger, branchByName, sessionsKnown, detached);
       finalWorktrees.push(entry);
     }
     // Re-run branch classification now that final worktrees (with inUse flags) are known.
@@ -1937,7 +2024,7 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
     for (let i = 0; i < repo.branches.length; i += 1) {
       const raw = repo.branches[i];
       if (raw === undefined) continue;
-      repoBranches[i] = classifyBranch(raw, repo, finalWorktreesByBranch, sessions, ledger);
+      repoBranches[i] = classifyBranch(raw, repo, finalWorktreesByBranch, sessions, ledger, sessionsKnown);
     }
     for (const entry of repoBranches) {
       branches.push(entry);
@@ -1974,31 +2061,49 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
     }
 
     // Unique commits: keep every unmerged unique commit with its OID and subject.
-    const uniqueMap = new Map<string, { branches: string[]; subject: string | null }>();
+    const uniqueMap = new Map<string, { branches: string[]; detachedSources: UniqueCommitEntry['detachedSources']; subject: string | null }>();
+    const commitInfo = (oid: string) => {
+      let info = uniqueMap.get(oid);
+      if (info === undefined) {
+        info = { branches: [], detachedSources: [], subject: commitSubject(repo, oid) };
+        uniqueMap.set(oid, info);
+      }
+      return info;
+    };
     for (const raw of repo.branches) {
       for (const oid of raw.uniqueCommitOids) {
-        const existing = uniqueMap.get(oid);
-        if (existing !== undefined) {
-          if (!existing.branches.includes(raw.name)) existing.branches.push(raw.name);
-        } else {
-          uniqueMap.set(oid, { branches: [raw.name], subject: commitSubject(repo, oid) });
-        }
+        const info = commitInfo(oid);
+        if (!info.branches.includes(raw.name)) info.branches.push(raw.name);
+      }
+    }
+    for (const scan of repo.insideWorktrees) {
+      const head = scan.fact.head;
+      if (head === null) continue;
+      const observed = detached.byPath.get(scan.path);
+      if (observed === undefined) continue;
+      for (const oid of observed.oids) {
+        commitInfo(oid).detachedSources.push({ worktree: scan.path, head });
       }
     }
     for (const [oid, info] of [...uniqueMap.entries()].sort(([a], [b]) => a.localeCompare(b))) {
       const entry: UniqueCommitEntry = {
-        id: `commit:${oid}`,
+        id: `commit:${repo.commonGitDir}:${oid}`,
         kind: 'unique-commit',
         repository: repo.commonGitDir,
         oid,
         branches: info.branches.sort(),
+        detachedSources: info.detachedSources.sort((a, b) => a.worktree.localeCompare(b.worktree)),
         subject: info.subject,
         classification: 'keep',
         reasons: [
-          reason(
+          ...(info.branches.length > 0 ? [reason(
             'unique-commit-preserve',
-            `unique unmerged commit reachable only from branch(es): ${info.branches.join(', ')}`,
-          ),
+            `unmerged commit reachable from branch(es): ${info.branches.join(', ')}`,
+          )] : []),
+          ...(info.detachedSources.length > 0 ? [reason(
+            'detached-unique-commit-preserve',
+            'observed detached-only commit and its worktree references are protected',
+          )] : []),
         ],
       };
       uniqueCommitEntries.push(entry);
@@ -2023,6 +2128,9 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
           session.targetDetail ?? 'session target is outside explicit roots or missing',
         ),
       );
+      classification = 'manual-review';
+    } else if (!session.stateKnown) {
+      reasons.push(reason('session-state-unknown', 'session state is not established'));
       classification = 'manual-review';
     } else if (session.active) {
       reasons.push(
@@ -2067,7 +2175,10 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
   for (const record of ledger) {
     const reasons = record.reasons.length > 0 ? [...record.reasons] : [];
     let classification: Classification = 'keep';
-    if (!record.usableExternalEvidence) {
+    const bound = boundReferences.has(record);
+    const usable = record.usableExternalEvidence && bound;
+    if (!bound) reasons.push(reason('reference-target-unverified', 'no exact repository, resource and current commit binding was found'));
+    if (!usable) {
       classification = 'manual-review';
       if (!reasons.some((item) => item.code === 'external-evidence-missing')) {
         if (reasons.length === 0) {
@@ -2088,6 +2199,7 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
       referenceId: record.referenceId,
       sourceFile: record.sourceFile,
       sourceSha256: record.sourceSha256,
+      targetRepository: record.targetRepository,
       targetWorktree:
         record.targetWorktreeResolved !== null
           ? (toDisplayPath(record.targetWorktreeResolved, rootReals) ?? record.targetWorktreeResolved)
@@ -2101,7 +2213,7 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
       artifactSize: record.artifactSize,
       artifactSha256: record.artifactSha256,
       expectedSha256: record.expectedSha256,
-      usableExternalEvidence: record.usableExternalEvidence,
+      usableExternalEvidence: usable,
       classification,
       reasons,
     };

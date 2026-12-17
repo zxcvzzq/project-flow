@@ -1,0 +1,47 @@
+✔ C1 positive: multi-worktree CLI reports unique commits, merged branches, untracked originals, in-use resources and OIDs (1824.184708ms)
+✔ C2 negative: unconfirmed owner, missing external evidence, dirty tree and path escape are manual-review and never deletion advice (1209.337542ms)
+✔ C2 path escape inputs: ledger/artifact outside explicit roots are rejected without reading and stay manual-review (929.720416ms)
+✔ read-only output guards: write-like CLI flags exit 2 without touching files or git state (1224.024542ms)
+✔ D3 repair: unknown session evidence leaves attributable resources for review (1788.439333ms)
+✖ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (1797.058958ms)
+✔ D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor (1263.629708ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10124.606625
+
+✖ failing tests:
+
+test at tests/archive-inventory.test.ts:805:1
+✖ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (1797.058958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      indexes: {
+  +     '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo': 'e2555dd6f70403eb3935aec217035b26696a1109d4f7a6fd8da7a8f4fdc4ef90',
+  -     '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo': '3b2f389499da4da37c80e599511d6e346e411354e9c86d983f1106097db63161',
+        '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo/.worktrees/history': 'ec39ae32a381013e2657e3c446b44216a65349971e7c8f4b41e26efc69f84e16'
+      },
+      refs: 'refs/heads/history\x0009a5a8f038dab9b3654fcd4b8d119005b97276bd\x00commit\n' +
+        'refs/heads/main\x0009a5a8f038dab9b3654fcd4b8d119005b97276bd\x00commit\n',
+      worktreeHeads: {
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/candidate/tests/archive-inventory.test.ts:840:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { refs: 'refs/heads/history\x0009a5a8f038dab9b3654fcd4b8d119005b97276bd\x00commit\nrefs/heads/main\x0009a5a8f038dab9b3654fcd4b8d119005b97276bd\x00commit\n', worktreeList: 'worktree /Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo\nHEAD 09a5a8f038dab9b3654fcd4b8d119005b97276bd\nbranch refs/heads/main\n\nworktree /Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo/.worktrees/history\nHEAD 09a5a8f038dab9b3654fcd4b8d119005b97276bd\nbranch refs/heads/history\n\n', indexes: { '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo': 'e2555dd6f70403eb3935aec217035b26696a1109d4f7a6fd8da7a8f4fdc4ef90', '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo/.worktrees/history': 'ec39ae32a381013e2657e3c446b44216a65349971e7c8f4b41e26efc69f84e16' }, worktreeHeads: { '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo': '09a5a8f038dab9b3654fcd4b8d119005b97276bd', '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo/.worktrees/history': '09a5a8f038dab9b3654fcd4b8d119005b97276bd' }, worktreeStatuses: { '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo': '', '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo/.worktrees/history': '' } },
+    expected: { refs: 'refs/heads/history\x0009a5a8f038dab9b3654fcd4b8d119005b97276bd\x00commit\nrefs/heads/main\x0009a5a8f038dab9b3654fcd4b8d119005b97276bd\x00commit\n', worktreeList: 'worktree /Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo\nHEAD 09a5a8f038dab9b3654fcd4b8d119005b97276bd\nbranch refs/heads/main\n\nworktree /Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo/.worktrees/history\nHEAD 09a5a8f038dab9b3654fcd4b8d119005b97276bd\nbranch refs/heads/history\n\n', indexes: { '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo': '3b2f389499da4da37c80e599511d6e346e411354e9c86d983f1106097db63161', '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo/.worktrees/history': 'ec39ae32a381013e2657e3c446b44216a65349971e7c8f4b41e26efc69f84e16' }, worktreeHeads: { '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo': '09a5a8f038dab9b3654fcd4b8d119005b97276bd', '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo/.worktrees/history': '09a5a8f038dab9b3654fcd4b8d119005b97276bd' }, worktreeStatuses: { '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo': '', '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/scratch/tmp/flow-archive-inv-7EU2KV/repo/.worktrees/history': '' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

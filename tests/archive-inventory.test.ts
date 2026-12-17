@@ -195,6 +195,7 @@ interface ReportLike {
   uniqueCommits: Array<{
     oid: string;
     branches: string[];
+    detachedSources: Array<{ worktree: string; head: string }>;
     subject: string | null;
     classification: string;
     reasons: Array<{ code: string; detail: string }>;
@@ -274,7 +275,7 @@ function externalState(
     indexes[path] = existsSync(gitPath) ? sha256(readFileSync(gitPath)) : 'missing';
     worktreeHeads[path] = fixture.git(path, ['rev-parse', '--verify', 'HEAD']).trim();
     worktreeStatuses[path] = fixture.git(path, [
-      'status',
+      '--no-optional-locks', 'status',
       '--porcelain=v1',
       '-z',
       '--untracked-files=all',
@@ -315,6 +316,8 @@ function buildPositiveFixture(fixture: Fixture): {
       id: 'L-wt-merged',
       worktree: '.worktrees/wt-merged',
       branch: 'archive/merged',
+      repository: '.',
+      commit: fixture.git(fixture.root, ['rev-parse', 'refs/heads/archive/merged']).trim(),
       owner: 'alice',
       ownerConfirmed: true,
       artifact: 'artifacts/wt-merged.md',
@@ -324,6 +327,8 @@ function buildPositiveFixture(fixture: Fixture): {
     {
       id: 'L-branch-merged',
       branch: 'feature/merged',
+      repository: '.',
+      commit: fixture.git(fixture.root, ['rev-parse', 'refs/heads/feature/merged']).trim(),
       owner: 'alice',
       ownerConfirmed: true,
       artifact: 'artifacts/branch-merged.md',
@@ -333,6 +338,8 @@ function buildPositiveFixture(fixture: Fixture): {
     {
       id: 'L-branch-unique',
       branch: 'feature/unique',
+      repository: '.',
+      commit: fixture.git(fixture.root, ['rev-parse', 'refs/heads/feature/unique']).trim(),
       owner: 'alice',
       ownerConfirmed: true,
       artifact: 'artifacts/branch-unique.md',
@@ -534,6 +541,8 @@ test('C2 negative: unconfirmed owner, missing external evidence, dirty tree and 
       id: 'L-wt-merged',
       worktree: '.worktrees/wt-merged',
       branch: 'archive/merged',
+      repository: '.',
+      commit: fixture.git(fixture.root, ['rev-parse', 'refs/heads/archive/merged']).trim(),
       owner: 'alice',
       ownerConfirmed: true,
       artifact: 'artifacts/wt-merged.md',
@@ -543,6 +552,8 @@ test('C2 negative: unconfirmed owner, missing external evidence, dirty tree and 
       id: 'L-noevidence',
       worktree: '.worktrees/wt-noevidence',
       branch: 'archive/noevidence',
+      repository: '.',
+      commit: fixture.git(fixture.root, ['rev-parse', 'refs/heads/archive/noevidence']).trim(),
       owner: 'bob',
       ownerConfirmed: true,
       artifact: 'artifacts/does-not-exist.md',
@@ -638,6 +649,8 @@ test('C2 path escape inputs: ledger/artifact outside explicit roots are rejected
       id: 'L-artifact-escape',
       worktree: '.worktrees/wt-merged',
       branch: 'archive/merged',
+      repository: '.',
+      commit: fixture.git(fixture.root, ['rev-parse', 'refs/heads/archive/merged']).trim(),
       owner: 'alice',
       ownerConfirmed: true,
       artifact: '../../outside-artifact.txt',
@@ -756,4 +769,129 @@ test('read-only output guards: write-like CLI flags exit 2 without touching file
     fixture.git(fixture.root, ['status', '--porcelain=v1', '--untracked-files=all']),
     rootEntriesBefore,
   );
+});
+
+test('D3 repair: unknown session evidence leaves attributable resources for review', (t) => {
+  const f = makeFixture();
+  t.after(f.cleanup);
+  const tree = addWorktree(f, 'history', 'history', 'main');
+  const artifact = writeArtifact(f, 'receipt.md', 'fixture receipt\n');
+  const ledger = writeLedger(f, [{
+    worktree: '.worktrees/history', branch: 'history', repository: '.',
+    commit: f.git(tree, ['rev-parse', 'HEAD']).trim(), owner: 'fixture', ownerConfirmed: true,
+    artifact: 'artifacts/receipt.md', sha256: artifact.sha256,
+  }]);
+  const malformed = join(f.root, '.inventory', 'malformed.json');
+  writeFileSync(malformed, '{', 'utf8');
+  const unknown = writeSessions(f, [{ id: 'unknown-fixture', worktree: '.worktrees/history', state: 'unknown' }]);
+  const before = externalState(f, [f.root, tree]);
+  for (const args of [[], ['--sessions=' + join(f.root, '.inventory', 'nonexistent.json')], ['--sessions=' + malformed], ['--sessions=' + unknown]]) {
+    const run = runCli(['--root=' + f.root, '--ledger=' + ledger, '--json', ...args]);
+    assert.equal(run.status, 0, run.stderr);
+    const report = JSON.parse(run.stdout) as ReportLike;
+    const branch = report.branches.find((b) => b.name === 'history');
+    const worktree = report.worktrees.find((w) => w.path === tree);
+    assert.ok(branch && worktree);
+    for (const entry of [branch, worktree]) {
+      assert.equal(entry.classification, 'manual-review', args.join(' '));
+      expectReason(entry, 'session-state-unknown');
+    }
+    assert.deepEqual(report.destructiveActions, []);
+    assert.equal(report.readOnlyCheck.unchanged, true);
+    assert.deepEqual(externalState(f, [f.root, tree]), before);
+  }
+});
+
+test('D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch', (t) => {
+  const f = makeFixture();
+  const second = makeFixture();
+  t.after(f.cleanup);
+  t.after(second.cleanup);
+  const tree = addWorktree(f, 'history', 'history', 'main');
+  const other = addWorktree(second, 'history', 'history', 'main');
+  const artifact = writeArtifact(f, 'receipt.md', 'fixture receipt\n');
+  const sessions = writeSessions(f, []);
+  const exact = {
+    worktree: '.worktrees/history', branch: 'history', repository: '.',
+    commit: f.git(tree, ['rev-parse', 'HEAD']).trim(), owner: 'fixture', ownerConfirmed: true,
+    artifact: 'artifacts/receipt.md', sha256: artifact.sha256,
+  };
+  const inputs = [
+    { ...exact, sha256: undefined }, { ...exact, sha256: 'f'.repeat(64) },
+    { ...exact, commit: undefined }, { ...exact, commit: '0'.repeat(40) },
+    { ...exact, branch: 'nonexistent' }, { ...exact, repository: second.root },
+    { ...exact, repository: undefined, worktree: undefined }, exact,
+  ];
+  for (const record of inputs) {
+    const ledger = writeLedger(f, [record]);
+    const before = externalState(f, [f.root, tree]);
+    const otherBefore = externalState(second, [second.root, other]);
+    const run = runCli(['--root=' + f.root, '--root=' + second.root, '--sessions=' + sessions, '--ledger=' + ledger, '--json']);
+    assert.equal(run.status, 0, run.stderr);
+    const report = JSON.parse(run.stdout) as ReportLike;
+    const own = report.worktrees.find((w) => w.path === tree);
+    assert.equal(own?.classification, record === exact ? 'pending-archive' : 'manual-review');
+    assert.equal(report.worktrees.find((w) => w.path === other)?.classification, 'manual-review');
+    assert.equal(report.branches.filter((b) => b.name === 'history' && b.classification === 'pending-archive').length, record === exact ? 1 : 0);
+    assert.equal(report.externalLedgerReferences[0]?.usableExternalEvidence, record === exact);
+    assert.equal(report.readOnlyCheck.unchanged, true);
+    assert.deepEqual(report.destructiveActions, []);
+    assert.deepEqual(externalState(f, [f.root, tree]), before);
+    assert.deepEqual(externalState(second, [second.root, other]), otherBefore);
+  }
+  f.git(f.root, ['worktree', 'lock', '--reason', 'fixture retention', tree]);
+  const ledger = writeLedger(f, [exact]);
+  const before = externalState(f, [f.root, tree]);
+  const run = runCli(['--root=' + f.root, '--sessions=' + sessions, '--ledger=' + ledger, '--json']);
+  assert.equal(run.status, 0, run.stderr);
+  const report = JSON.parse(run.stdout) as ReportLike;
+  const branch = report.branches.find((b) => b.name === 'history');
+  assert.ok(branch);
+  assert.equal(branch.classification, 'keep');
+  expectReason(branch, 'associated-worktree-locked');
+  assert.equal(report.worktrees.find((w) => w.path === tree)?.classification, 'keep');
+  assert.deepEqual(report.destructiveActions, []);
+  assert.deepEqual(externalState(f, [f.root, tree]), before);
+});
+
+test('D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor', (t) => {
+  const f = makeFixture();
+  t.after(f.cleanup);
+  const { root, git } = f;
+  const addDetached = (name: string, from: string) => {
+    const path = join(root, '.worktrees', name);
+    git(root, ['worktree', 'add', '--detach', path, from]);
+    return realpathSync(path);
+  };
+  const commit = (path: string, message: string) => {
+    git(path, ['commit', '--allow-empty', '-m', message]);
+    return git(path, ['rev-parse', 'HEAD']).trim();
+  };
+  const first = addDetached('detached-first', 'main');
+  const named = commit(first, 'named by tag');
+  git(root, ['tag', 'named-control', named]);
+  const ancestor = commit(first, 'shared detached ancestor');
+  const firstHead = commit(first, 'first detached head');
+  const second = addDetached('detached-second', ancestor);
+  const secondHead = commit(second, 'second detached head');
+  const args = ['--root=' + root, '--as-of=2026-12-18T00:00:00.000Z', '--json'];
+  const before = externalState(f, [root, first, second]);
+  const run = runCli(args);
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(runCli(args).stdout, run.stdout);
+  const report = JSON.parse(run.stdout) as ReportLike;
+  assert.deepEqual(report.uniqueCommits.map((entry) => entry.oid).sort(), [ancestor, firstHead, secondHead].sort());
+  const shared = report.uniqueCommits.find((entry) => entry.oid === ancestor);
+  assert.ok(shared);
+  assert.deepEqual(shared.detachedSources, [
+    { worktree: first, head: firstHead }, { worktree: second, head: secondHead },
+  ]);
+  for (const entry of report.uniqueCommits) {
+    assert.equal(entry.classification, 'keep');
+    expectReason(entry, 'detached-unique-commit-preserve');
+  }
+  assert.ok(report.worktrees.filter((entry) => entry.path === first || entry.path === second).every((entry) => entry.classification !== 'pending-archive'));
+  assert.equal(report.readOnlyCheck.unchanged, true);
+  assert.deepEqual(report.destructiveActions, []);
+  assert.deepEqual(externalState(f, [root, first, second]), before);
 });

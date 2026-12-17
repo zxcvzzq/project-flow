@@ -1,0 +1,15 @@
+✔ C1 positive: multi-worktree CLI reports unique commits, merged branches, untracked originals, in-use resources and OIDs (1697.119375ms)
+✔ C2 negative: unconfirmed owner, missing external evidence, dirty tree and path escape are manual-review and never deletion advice (1342.965208ms)
+✔ C2 path escape inputs: ledger/artifact outside explicit roots are rejected without reading and stay manual-review (954.119291ms)
+✔ read-only output guards: write-like CLI flags exit 2 without touching files or git state (1182.091208ms)
+✔ D3 repair: unknown session evidence leaves attributable resources for review (1731.706958ms)
+✔ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (7291.533375ms)
+✔ D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor (1320.663792ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15608.9515
