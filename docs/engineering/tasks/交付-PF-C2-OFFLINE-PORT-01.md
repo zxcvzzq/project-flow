@@ -27,12 +27,22 @@ verified_against: 2ffa9ca80761bb2eed37990f335f62ce43948b2a
 - `docs/engineering/evidence/PF-C2-OFFLINE-PORT-01/typecheck.log`
 - `docs/engineering/evidence/PF-C2-OFFLINE-PORT-01/typecheck.exit`
 
+- `src/core/role-session-ledger.ts`
+- `docs/engineering/evidence/PF-C2-OFFLINE-PORT-01/owner-gate-followup/SHA256SUMS`
+- `docs/engineering/evidence/PF-C2-OFFLINE-PORT-01/owner-gate-followup/owner-green.exit`
+- `docs/engineering/evidence/PF-C2-OFFLINE-PORT-01/owner-gate-followup/owner-green.log`
+- `docs/engineering/evidence/PF-C2-OFFLINE-PORT-01/owner-gate-followup/owner-red.exit`
+- `docs/engineering/evidence/PF-C2-OFFLINE-PORT-01/owner-gate-followup/owner-red.log`
+- `docs/engineering/evidence/PF-C2-OFFLINE-PORT-01/owner-gate-followup/owner-types.exit`
+- `docs/engineering/evidence/PF-C2-OFFLINE-PORT-01/owner-gate-followup/owner-types.log`
+
 ## 逐条判据结论
 - 关态不读账本、不调用首发或恢复端口；显式开态只接受本任务的固定合成模型、提供者与执行器。注入函数仅收合成任务角色或精确会话引用，不提供 shell、进程、文件修改、配置、真实模型或网络能力。
 - 先独占写入首发预约，再允许合成回调；可信承诺在本包仅靠独立注入的合成见证、精确 ID 与证据对象验证。安全检查点后确认合成租约并持久记录唯一续跑预约，再触发一次正确 ID；重复、冲突、错绑、busy 或 unknown 不触发续跑。
 - 合成原始 attach 的确切事件、检查回读绑定的 OID/blob、成功结果、后继和写集标志同时满足才登记唯一合成交付。有副作用不明、证据失败或模拟执行错误时停为人工对账，不自动重试。合成回调已走但缺实际 attach 证据不计续跑；已有 attach 但无完整交付则不得发布。
 
 ## 验证证据
+- 独审追加项：父版中的无权 token 仍触发一次合成外部证据回读，红测退出 1；此修订在回调前只读核对账本 owner，合法者继续，错误/空/未知 key 拒绝不暴露 token。真实事务 append 所有者校验保持不变，负例不改数据库字节。修订定向 29/29、类型退出 0；见 `owner-gate-followup/SHA256SUMS`。无 schema/正常入口改动。
 - 精确父版抽出的原模块加新测试：缺新模块，退出 1（`parent-red`）。
 - 显式本地合成入口覆盖 8 组（含许多负例），合入父版账本及纯构件 20 组共 28/28，退出 0；子进程局部 umask 077 同样 28/28；类型检查退出 0。新账本目录仅由每个测试自建；不改既有数据库。
 - 此处是 Lead 授权的新离线 ID 和精确写集，没有给出新的实际任务包。只做静态白名单和局部运行；不以旧 C2 的 `check-return` 报本段真实验收。

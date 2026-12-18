@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 import { createExactResumeProjection, type ExactResumeRecord } from '../src/core/role-session.ts';
 import {
-  initializeLocalRoleSessionLedger, inspectLocalRoleSessionLedger, reviewLocalRoleSessionLedger,
+  initializeLocalRoleSessionLedger, inspectLocalRoleSessionLedger, matchesLocalRoleSessionOwner, reviewLocalRoleSessionLedger,
 } from '../src/core/role-session-ledger.ts';
 import {
   createOfflineResumeFixture, type OfflineSyntheticEvidence, type OfflineSyntheticExecutor, type OfflineSyntheticToken,
@@ -124,6 +124,28 @@ test('missing preflight, busy/unknown, missing lease and wrong identity refuse b
     assert.equal(inspectLocalRoleSessionLedger(h.directory,key)?.state.phase.phase,'safe-interruption');
     assert.deepEqual(h.calls.map(c=>c.part),['start']);
   }
+});
+
+test('unowned tokens never read injected evidence, never mutate state and reveal no owner', async () => {
+  let evidenceReads=0;
+  const h=harness({ witnesses:{ readResume:()=>{ evidenceReads++; return ready; } } });
+  const token=await checkpoint(h);
+  const database=join(h.directory,'pf-c2-role-session-v1.sqlite');
+  const before=readFileSync(database);
+  assert.equal(matchesLocalRoleSessionOwner(h.directory,key,token.owner),true);
+  assert.equal(matchesLocalRoleSessionOwner(h.directory,key,hash('0')),false);
+  assert.equal(matchesLocalRoleSessionOwner(h.directory,hash('9'),token.owner),false);
+  for (const wrong of [{...token,owner:hash('0')},{...token,owner:''},{...token,key:hash('9')}]) {
+    const result=await h.instance.resumeFixture(wrong);
+    assert.deepEqual(result,{disposition:'refused'});
+    assert.ok(!JSON.stringify(result).includes(token.owner));
+  }
+  assert.equal(evidenceReads,0);
+  assert.deepEqual(h.calls.map(c=>c.part),['start']);
+  assert.deepEqual(readFileSync(database),before);
+  assert.equal(inspectLocalRoleSessionLedger(h.directory,key)?.state.phase.phase,'safe-interruption');
+  assert.equal((await h.instance.resumeFixture(token)).disposition,'fixture-delivery');
+  assert.equal(evidenceReads,1,'matching owner may reach evidence; durable append still decides');
 });
 
 test('two simultaneous resume requests share one durable reservation and one synthetic callback; forged owner cannot act', async () => {

@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { closeSync, constants, fstatSync, lstatSync, openSync, realpathSync, statfsSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -192,6 +192,20 @@ export function openLocalRoleSessionLedger(directory: string) {
     },
     close(): void { db.close(); },
   };
+}
+
+/**
+ * Preflight for caller evidence access only; never substitutes for the atomic
+ * owner check inside append. Returns no owner or state information.
+ */
+export function matchesLocalRoleSessionOwner(directory: string, key: string, candidate: string): boolean {
+  if (!hex.test(key) || !hex.test(candidate)) return false;
+  const db = open(directory, 'read');
+  try {
+    const owner = db.prepare('SELECT owner FROM c2_delivery WHERE logical_key = ?').get(key)?.owner;
+    return typeof owner === 'string' && hex.test(owner) &&
+      timingSafeEqual(Buffer.from(owner, 'hex'), Buffer.from(candidate, 'hex'));
+  } finally { db.close(); }
 }
 
 /** Read-only operation: no implicit startup, state promotion, or owner token disclosure. */

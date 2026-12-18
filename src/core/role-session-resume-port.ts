@@ -1,5 +1,5 @@
 import { createExactResumeProjection, type ExactResumeEvidence, type ExactResumeRecord } from './role-session.ts';
-import { inspectLocalRoleSessionLedger, openLocalRoleSessionLedger } from './role-session-ledger.ts';
+import { inspectLocalRoleSessionLedger, matchesLocalRoleSessionOwner, openLocalRoleSessionLedger } from './role-session-ledger.ts';
 
 type Request = Extract<ExactResumeEvidence, { kind: 'request-resume' }>;
 type Attach = Extract<ExactResumeEvidence, { kind: 'confirm-attach' }>;
@@ -107,7 +107,8 @@ export function createOfflineResumeFixture(options: {
     async resumeFixture(tokenInput: OfflineSyntheticToken): Promise<Result> {
       if (mode !== MODE) return { disposition: 'disabled' };
       const token = cloned(tokenInput);
-      if (!hash.test(token.key) || !hash.test(token.owner)) return { disposition: 'refused' };
+      if (!hash.test(token.key) || !hash.test(token.owner) ||
+          !matchesLocalRoleSessionOwner(directory, token.key, token.owner)) return { disposition: 'refused' };
       const source = inspectLocalRoleSessionLedger(directory, token.key)?.state;
       if (!source || !onlyFixture(source.record)) return { disposition: 'refused' };
       if (source.phase.phase === 'delivered') return { disposition: 'duplicate' };
