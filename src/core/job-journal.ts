@@ -37,6 +37,8 @@ import {
 import { dirname, join, resolve } from 'node:path';
 import { withLock } from './lock.ts';
 
+import { projectAttemptObservations } from './attempt-observation.ts';
+
 export const JOURNAL_POLICY_VERSION = '02B-contract-v1';
 export const JOURNAL_SCHEMA_VERSION = 2;
 
@@ -473,6 +475,20 @@ export class JobJournal {
   }
 
   // -- writes ---------------------------------------------------------------
+
+  /** A local marker, not a transport/outbox event. Re-evaluate while holding the same append lock. */
+  recordAttemptIdleNotices(runId: string, nowMs: number): string[] {
+    if (!Number.isFinite(new Date(nowMs).getTime())) return [];
+    return this.exclusive(() => {
+      const { events, tornLinePresent } = this.readEventsAndTail();
+      if (tornLinePresent) throw new JournalError('pending_recovery', 'Journal has a torn tail.', 'Recover the journal before writing.', this.eventsFile);
+      const attempts = projectAttemptObservations(events.filter((event) => event.runId === runId), nowMs);
+      const markers = attempts.flatMap(({ attempt, notice }) => notice?.state === 'due' && !events.some((row) => row.eventId === notice.eventId)
+        ? [buildEvent(this.projectKey, { type: 'attempt_idle_notice', attempt, runId, eventId: notice.eventId, ts: new Date(nowMs).toISOString() })] : []);
+      if (markers.length) this.appendEventLines(markers);
+      return markers.map((marker) => marker.eventId);
+    });
+  }
 
   /** Idempotent append by (projectKey, eventId); duplicates are recorded no-ops. */
   appendEvent(input: EventInput): { status: 'appended' | 'duplicate_ignored'; eventId: string } {

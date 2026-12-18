@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ATTEMPT-OBS-01",
+  "actor": "replacement-builder-c1",
+  "generatedAt": "2026-12-18T00:38:17.390340+00:00",
+  "baseCommit": "0dc1aff34a15f824b923ae7d01874780a068481b",
+  "artifacts": [
+    {
+      "path": "src/core/attempt-observation.ts",
+      "size": 6433,
+      "sha256": "107b18b37ef1f0c9db4967e8f94b36dedd9cf93de064cfcf9a3a21a118f2905e",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "src/core/job-journal.ts",
+      "size": 35816,
+      "sha256": "fb4394c412b2cc1abdd2ba1541f62a1a40a0ea0c2eaaa43e843920999cdc3351",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "src/core/managed-job.ts",
+      "size": 41756,
+      "sha256": "7fa50b2e4edace7506d798edb5c68d3a31c0a7a6d7fae5c7db206b3ac7d27886",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "src/commands/managed-job.ts",
+      "size": 73726,
+      "sha256": "23d11123decf104e6087734f5826bb6c55c22b711925a6420eb039a4106e1b49",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "tests/attempt-observation.test.ts",
+      "size": 6198,
+      "sha256": "4386228d83667cfa14d77b47125d5945a1b6ac7a5cfd2e55ec8ab05b067f8a0b",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ATTEMPT-OBS-01.md",
+      "size": 2788,
+      "sha256": "9ca36d23694fc89d0b454cc5605459bbe24e0fcca32bd4373d7771500a61872c",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/negative.md",
+      "size": 469,
+      "sha256": "a38dbff6c7d6b02f06bdfabc1ddc3401143d22ccaaa37ba6871ebcb48699b5ca",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/positive.md",
+      "size": 504,
+      "sha256": "1c68a73f72625bdcc12ba227835cef7640b203b8eb4bcd4e452d9b843eec400d",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/raw/c1-journal.log",
+      "size": 1321,
+      "sha256": "cb9980c1bdddb6b222691c24bd4165f995bf1546bec3bef63b2f90d118c34ade",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/raw/c1-red.log",
+      "size": 1666,
+      "sha256": "88608198d5a4e03d282fc313f1b399b7f6bde95e4806546f29ad41482906b0a3",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/raw/c1-tests.log",
+      "size": 498,
+      "sha256": "ab1bd96aa0c5ca6c612f964db8bcfb9679769a197a7b875554ace6615574b455",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/raw/c1-types.log",
+      "size": 83,
+      "sha256": "c4ed8d3535d011d3bcf962008448ee753279da0bd3eb6571441201059da5e48a",
+      "source": "isolated C1 candidate",
+      "time": "2026-12-18T00:38:17.390340+00:00"
+    }
+  ]
+}
