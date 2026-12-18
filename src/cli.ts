@@ -100,11 +100,14 @@ import {
 } from './commands/push.ts';
 import {
   GateInputError,
+  inspectGateApprovalDraft,
+  writeGateApprovalDraft,
   runGate,
   runGateDryRun,
   runGateFormal,
   verifyGateCredential,
 } from './commands/gate.ts';
+import { ApprovalDraftError } from './core/approval-draft.ts';
 import { renderGateDryRunHuman, renderGateHuman } from './core/gate.ts';
 import {
   EvidenceConflictError,
@@ -262,6 +265,8 @@ const GUARD_STATUS_USAGE =
 const GUARD_USAGE = `${GUARD_INSTALL_USAGE}\n${GUARD_STATUS_USAGE}`;
 const PUSH_USAGE =
   'Usage: flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]';
+const GATE_APPROVAL_DRAFT_USAGE =
+  'Usage: flow gate approval new --batch=<id> --scope=<id> [--scope=<id> ...] --environment=<id> --budget-minutes=<n> --out=<file.draft.json> [--dir=<project-dir>] [--json]\n       flow gate approval status --draft=<file.draft.json> --batch=<id> [--dir=<project-dir>] [--json]\n  Local unsigned draft only. Never signs or authorizes a gate; status exits 1 for a stale HEAD or batch.';
 const GATE_USAGE =
   'Usage: flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n       flow gate --formal --approval=<approval.json> [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--json]\n       flow gate --verify=<credential.json> [--config=<gate.json>] [--dir=<project-dir>] [--json]\n  --dry-run only previews the steps that would run; --formal signs one approved run (exclusive archive plus hash-chained index); --verify is read-only. Invalid input exits 2; a failed case or verification mismatch exits 1.';
 const EVIDENCE_ADD_USAGE =
@@ -487,6 +492,7 @@ Notes:
             one-time token, deletes it after (success or failure), and appends runs.jsonl (command=push, including the argv reason).
             --dry-run only checks and prints the command to run; it does not write a token, push or record a ledger line.
             The guard can be bypassed with --no-verify; hard guarantees should come from remote protection or human approval.
+  gate approval new|status   Create or check an UNSIGNED local review draft; never signs or runs the gate.
   gate      Read gate.json and run local commands in order; stop on failure, mark the rest skipped and write a report.
             --config defaults to <--dir>/gate.json; --report defaults to <--dir>/docs/engineering/evidence/gate-latest.json.
             --dry-run only previews the steps that would run (id/name/command/timeoutMs); it does not run commands, write a report or append runs.jsonl;
@@ -2394,7 +2400,52 @@ function renderFormalSummary(result: {
   return lines;
 }
 
+function runGateApprovalDraft(argv: string[]): number {
+  const [operation, ...args] = argv;
+  if (operation !== 'new' && operation !== 'status') fail('Use approval new or approval status.', GATE_APPROVAL_DRAFT_USAGE);
+  const common = { batch: { type: 'string' }, dir: { type: 'string' }, json: { type: 'boolean' } } as const;
+  const parserOptions = { args, strict: true, allowPositionals: false } as const;
+  const location = (batch: string | undefined, dir: string | undefined) => {
+    if (!batch || dir === '') fail('A non-empty --batch and, if provided, --dir are required.', GATE_APPROVAL_DRAFT_USAGE);
+    return { cwd: process.cwd(), batch, ...(dir !== undefined ? { dir } : {}) };
+  };
+  try {
+    // Keep these options entirely separate from formal gate flags.
+    if (operation === 'new') {
+      const { values } = parseArgs({ ...parserOptions, options: { ...common, out: { type: 'string' },
+        environment: { type: 'string' }, scope: { type: 'string', multiple: true }, 'budget-minutes': { type: 'string' } } });
+      const { out, environment, scope, 'budget-minutes': budget } = values;
+      if (!out || !environment || !scope || !budget || !/^[1-9][0-9]*$/.test(budget)) {
+        fail('--out, --environment, --scope, and integer --budget-minutes are required.', GATE_APPROVAL_DRAFT_USAGE);
+      }
+      const result = writeGateApprovalDraft({ ...location(values.batch, values.dir), draftPath: out, scope,
+        environmentTarget: environment, budgetMinutes: Number(budget) });
+      if (JSON_MODE || values.json) console.log(JSON.stringify(result));
+      else {
+        console.log(`UNSIGNED (no authorization): ${result.draftPath}`);
+        console.log(`Review HEAD ${result.draft.reviewInput.targetHead} · batch ${values.batch} · SHA-256 ${result.draft.reviewInputSha256}`);
+      }
+      return 0;
+    }
+    const { values } = parseArgs({ ...parserOptions, options: { ...common, draft: { type: 'string' } } });
+    if (!values.draft) fail('--draft is required.', GATE_APPROVAL_DRAFT_USAGE);
+    const result = inspectGateApprovalDraft({ ...location(values.batch, values.dir), draftPath: values.draft });
+    if (JSON_MODE || values.json) console.log(JSON.stringify(result));
+    else {
+      console.log(`UNSIGNED (no authorization) · ${result.state}${result.reasons.length ? `: ${result.reasons.join(', ')}` : ''}`);
+      console.log(`Draft HEAD ${result.draft.reviewInput.targetHead}; review target HEAD ${result.reviewTarget.targetHead} · batch ${result.reviewTarget.batch}`);
+      if (result.state === 'STALE') console.log('Create a new unsigned draft for review.');
+    }
+    return result.state === 'CURRENT' ? 0 : 1;
+  } catch (error) {
+    if (error instanceof GateInputError) return reportGateInputError(error);
+    if (error instanceof ApprovalDraftError) fail(error.message, GATE_APPROVAL_DRAFT_USAGE);
+    throw error;
+  }
+}
+
 function runGateCommand(argv: string[]): number {
+  if (argv[0] === 'approval') return runGateApprovalDraft(argv.slice(1));
   const { values } = parseArgs({
     args: argv,
     options: {
@@ -3558,7 +3609,7 @@ async function main(): Promise<number> {
                       : command === 'push'
                         ? PUSH_USAGE
                       : command === 'gate'
-                        ? GATE_USAGE
+                        ? rest[0] === 'approval' ? GATE_APPROVAL_DRAFT_USAGE : GATE_USAGE
                         : command === 'evidence'
                           ? rest[0] === 'add'
                             ? EVIDENCE_ADD_USAGE
