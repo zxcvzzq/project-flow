@@ -4,7 +4,7 @@ doc_type: delivery-receipt
 status: DONE_WITH_UNVERIFIED
 owner: isolated-builder
 last_verified: 2026-12-18
-verified_against: 231bd9bd4b2b52ef411bd69e9b2d6bb77386868b
+verified_against: 5ff703d2bc34fc35901286149f0d0d8d368365cf
 ---
 
 ## 一句话结果
@@ -34,6 +34,8 @@ verified_against: 231bd9bd4b2b52ef411bd69e9b2d6bb77386868b
 历史 01A Builder/AUD 两对原文只读重算 2/2，与当时封存声明相等；不代表原件授权或签发验证。合成对先红：唯一受控差异是在 checker 将正式摘要换回规划 JSON-only，测试 7/15、退出 1；后绿正式包/书 binder 15/15、退出 0，类型 0。测试明示两种摘要互不替代，首 front matter 只删对应行、正文同名/第二块/尾换行保留，原件与签发分别绑定同版原始包/书并拒绝缺项。回归证据仅合成与只读历史文件，无真实入口或模型操作。
 
 本次原件在 evidence 的 authority-repair 区；上一版 evidence/summary.txt 和 evidence/manifest.json 无改动，仍固定到父提交 `231bd9b` 的源码与原用例，不拿来作为本次绿证。
+
+此后续 commit 仅更正回执元数据，验证对象仍为 `5ff703d`。
 
 ## 未验证
 
