@@ -1,0 +1,287 @@
+{
+  "schema": "archive-cleanup-evidence.v1",
+  "fixtureOnly": true,
+  "acceptsPathArguments": false,
+  "at": "2026-04-04T01:00:00.000Z",
+  "cases": [
+    {
+      "name": "authorization: draft review is denied without authority or deletion",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-e2Yp6S",
+      "reasons": [
+        "no-bound-synthetic-review",
+        "preview-not-authorized"
+      ]
+    },
+    {
+      "name": "authorization: expired review is denied at its expiry instant",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-PcW008",
+      "reasons": [
+        "expired-or-unknown-review-time",
+        "preview-not-authorized"
+      ]
+    },
+    {
+      "name": "authorization: wrong review manifest or ref is denied",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-7jeWo2",
+      "reasons": [
+        [
+          "wrong-review-object",
+          "preview-not-authorized"
+        ],
+        [
+          "wrong-review-object",
+          "preview-not-authorized"
+        ],
+        [
+          "no-bound-synthetic-review",
+          "expired-or-unknown-review-time",
+          "preview-not-authorized"
+        ]
+      ]
+    },
+    {
+      "name": "authorization: unknown fixture objects are denied with no path fallback",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-rpkIlT",
+      "reasons": [
+        "unknown-fixture"
+      ]
+    },
+    {
+      "name": "authorization: fresh inspection rejects active session lock recorded after rehearsal",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-Ct14SE",
+      "reasons": [
+        "sessions-or-lock-state-changed",
+        "in-use-or-unknown",
+        "inventory-not-pending-archive",
+        "inventory-hash-mismatch",
+        "stale-or-unknown-exact-object",
+        "preview-not-authorized"
+      ]
+    },
+    {
+      "name": "authorization: fresh inspection rejects a branch with a new unmerged commit",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-TFB6Lp",
+      "reasons": [
+        "git-metadata-drift",
+        "target-commit-mismatch",
+        "inventory-target-mismatch",
+        "inventory-not-pending-archive",
+        "unmerged-or-unknown",
+        "inventory-external-evidence-missing",
+        "inventory-hash-mismatch",
+        "stale-or-unknown-exact-object",
+        "preview-not-authorized"
+      ],
+      "observedRef": "c3902eb2af338c4bec2fb4a4df1c7dbc651db523"
+    },
+    {
+      "name": "positive: one exact synthetic ref is removed once, with scope/poststate audit and preserved originals",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-gAheQd",
+      "authorizationId": "8f91fb95-07c6-4890-a7d7-a83ea3070c35",
+      "executionAttemptId": "e49600ec-e2c1-45cc-8264-680bcfcaf998",
+      "executionAuditSha256": "4c25c4ec2f0f898940d97e42f6421e0f2eb1422e5ad17a3881e3e8c58ed2634a",
+      "replayAttemptId": "57736e40-e2f4-40ab-ad8b-cd47bf8ab1fc",
+      "replayReasons": [
+        "authorization-consumed"
+      ],
+      "replayAuditSha256": "9dd669d7dc15533aa52ec4b6c88516db78c75a2ad582351dd9c31b7102301c2a",
+      "deleted": {
+        "kind": "git-ref",
+        "ref": "refs/heads/fixture-history",
+        "commit": "032cd14d0969d9ecbeef4b4a19e4040cf95c5829"
+      },
+      "sourceHead": "032cd14d0969d9ecbeef4b4a19e4040cf95c5829",
+      "primaryRefOid": "032cd14d0969d9ecbeef4b4a19e4040cf95c5829",
+      "auditFiles": [
+        "cleanup-audit-57736e40-e2f4-40ab-ad8b-cd47bf8ab1fc.json",
+        "cleanup-audit-e49600ec-e2c1-45cc-8264-680bcfcaf998.json"
+      ],
+      "postcheckOk": true
+    },
+    {
+      "name": "execution: null, object copy, and wrong-shape authorization are denied without consuming the bound token",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-kISWj1",
+      "deniedReasons": [
+        [
+          "invalid-or-unknown-authorization"
+        ],
+        [
+          "invalid-or-unknown-authorization"
+        ],
+        [
+          "invalid-or-unknown-authorization"
+        ],
+        [
+          "invalid-or-unknown-authorization"
+        ]
+      ],
+      "validAfterWrongAuthorization": "EXECUTED",
+      "validAttemptId": "e98689e3-fcb2-4386-9c54-dbd98afe447c",
+      "validAuditSha256": "0506f3a46b2478425312da2a6dac7b49648c0c13d981d0b5c8afb5cf73f1e434"
+    },
+    {
+      "name": "execution: unknown fixture object is denied without consuming the real fixture authorization",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-VinWNh",
+      "unknownFixtureReasons": [
+        "unknown-fixture"
+      ],
+      "validAfterUnknown": "EXECUTED",
+      "validAttemptId": "64515902-7972-46a4-bfc2-52c53455dcf6",
+      "validAuditSha256": "fb238d1ba00b4fec7d4297ffb2149c8f8f6c28691c284bcaa8cb0474b1760108"
+    },
+    {
+      "name": "execution: foreign fixture is denied without deleting there or consuming the intended fixture token",
+      "ok": true,
+      "firstRoot": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-GaOWpx",
+      "secondRoot": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-W1LpiM",
+      "foreignReasons": [
+        "foreign-fixture-authorization"
+      ],
+      "foreignAuditSha256": "b2391c64ab1a65c7436cf9d8563f32bfb48a293fa0bbe10db9e7a4e1c8c46730",
+      "validAfterForeign": "EXECUTED",
+      "validAttemptId": "feeaf584-6788-4e80-9ab1-095de3f053bf",
+      "validAuditSha256": "b46199981bc483d039cb130202459ad59b1bf37dd848694a2895ccf179cc521b"
+    },
+    {
+      "name": "execution: review expiry after authorization denies and consumes the token",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-qWHy9s",
+      "expiredReasons": [
+        "expired-or-unknown-review-time",
+        "preview-not-authorized"
+      ],
+      "retryReasons": [
+        "authorization-consumed"
+      ],
+      "targetRefStillPresent": true
+    },
+    {
+      "name": "execution: dirty tracked receipt after authorization denies, consumes, and leaves the ref in place (replay also denied)",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-5IgEVj",
+      "deniedReasons": [
+        "source-receipt-sha-mismatch",
+        "dirty-or-unknown",
+        "inventory-not-pending-archive",
+        "inventory-external-evidence-missing",
+        "inventory-hash-mismatch",
+        "stale-or-unknown-exact-object",
+        "drift-since-authorization",
+        "preview-not-authorized"
+      ],
+      "deniedAttemptId": "278e195e-ce0e-4344-bec6-f61947d90f57",
+      "deniedAuditSha256": "7eac0330251882a1d83976f2518ebabbf38c34e8033c994a92bb535f489a2655",
+      "replayAttemptId": "34241ddd-79bd-4c9c-a066-176fb1ab6615",
+      "replayAuditSha256": "4b3cebb49741efe53505c09ea98c3630d7e1ab295c39920787f85d6235b5bd7e",
+      "targetRefStillPresentAt": "09886476e94d0e239b0191af603b0fd02d2568ce"
+    },
+    {
+      "name": "execution: active session lock after authorization denies, consumes, and leaves the ref in place (replay also denied)",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-wCdFvI",
+      "deniedReasons": [
+        "sessions-or-lock-state-changed",
+        "in-use-or-unknown",
+        "inventory-not-pending-archive",
+        "inventory-hash-mismatch",
+        "stale-or-unknown-exact-object",
+        "drift-since-authorization",
+        "preview-not-authorized"
+      ],
+      "deniedAttemptId": "c6686bea-d3cf-4c40-81ba-e39f9205d76a",
+      "deniedAuditSha256": "1064259c9d9b8da42d6836d6465ed11789f67b0701e028f748c815202f344db1",
+      "replayAttemptId": "e95efdd5-eb39-45f6-b2b0-284205fe8409",
+      "replayAuditSha256": "033611a48b111c91b375f51359d97cb1d252cd1b5bac7ba3212bfd33e100e1c2",
+      "targetRefStillPresentAt": "aca6d6787866b2f002ea9082a38a271cfb4985a9"
+    },
+    {
+      "name": "execution: unmerged branch movement after authorization denies, consumes, and leaves the ref in place (replay also denied)",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-XaZeVb",
+      "deniedReasons": [
+        "git-metadata-drift",
+        "target-commit-mismatch",
+        "inventory-target-mismatch",
+        "inventory-not-pending-archive",
+        "unmerged-or-unknown",
+        "inventory-external-evidence-missing",
+        "inventory-hash-mismatch",
+        "stale-or-unknown-exact-object",
+        "drift-since-authorization",
+        "preview-not-authorized"
+      ],
+      "deniedAttemptId": "c4214afa-dd3c-4edf-8cdd-99e65228f66c",
+      "deniedAuditSha256": "3d2cab673f53c5046ec347cec1420e3544fbdbe2b9beab9935d45c5e59eeb787",
+      "replayAttemptId": "2c025ff0-aa2f-487d-9504-33fd92800d52",
+      "replayAuditSha256": "0151d240c6b3a0071cfc663e3b392649b3b1c08d227e78ece70fa44e52ccec1c",
+      "targetRefStillPresentAt": "d17baa54f26647dfc87f5de182cb5eadd4e9458e"
+    },
+    {
+      "name": "execution: archived receipt bytes changed after authorization denies, consumes, and leaves the ref in place (replay also denied)",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-UxT3wS",
+      "deniedReasons": [
+        "archive-store-mismatch",
+        "archive-object-mismatch",
+        "archive-unverified",
+        "drift-since-authorization",
+        "preview-not-authorized"
+      ],
+      "deniedAttemptId": "d5d6dd15-c653-4712-b871-349df9e623bd",
+      "deniedAuditSha256": "feb469caac8339a34193b11cbe84b681d1fea2d7d22d41de7d46f8488d6937e0",
+      "replayAttemptId": "d585334c-fbb0-4ea9-af8e-d3064ec904e9",
+      "replayAuditSha256": "18cf145262a3ce52ed6455857134d24dffb5cdd1cd3d2389f93aa3366966ff14",
+      "targetRefStillPresentAt": "6d6152d1aadd2f57028b0eded27c6200cbaddff7"
+    },
+    {
+      "name": "execution: recovered original evidence changed after authorization denies, consumes, and leaves the ref in place (replay also denied)",
+      "ok": true,
+      "root": "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-0JwXyc",
+      "deniedReasons": [
+        "recovered-original-mismatch",
+        "archive-unverified",
+        "drift-since-authorization",
+        "preview-not-authorized"
+      ],
+      "deniedAttemptId": "225008de-6fcb-4b20-addf-4fa049321cc7",
+      "deniedAuditSha256": "31b630388336e2ccdc80bddb419c639d5b4e13e5d3a26472897705af5609381c",
+      "replayAttemptId": "3774b031-2676-4ac0-8b85-9f2b30ef1725",
+      "replayAuditSha256": "86ca762dafb913a6a63c1902f07235fc8917dd4721c4b303cc650bd61a7b6f52",
+      "targetRefStillPresentAt": "f99e15088e43f04a9986c21fb5aec684062393d8"
+    }
+  ],
+  "fixtureRoots": [
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-e2Yp6S",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-PcW008",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-7jeWo2",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-rpkIlT",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-Ct14SE",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-TFB6Lp",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-gAheQd",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-kISWj1",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-VinWNh",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-GaOWpx",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-W1LpiM",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-qWHy9s",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-5IgEVj",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-wCdFvI",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-XaZeVb",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-UxT3wS",
+    "/private/tmp/pf-lead-20261219.g0bfFM/build-d4/tmp/pf-archive-restore-fixture-0JwXyc"
+  ],
+  "ok": true,
+  "summary": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0
+  }
+}

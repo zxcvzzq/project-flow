@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "taskId": "PF-ARCHIVE-RESTORE-01",
   "baseCommit": "cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3",
-  "targetCommit": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff",
+  "targetCommit": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)",
   "model": "unverified",
-  "scope": "offline synthetic archive restore, inert preview, and disposable-fixture single-item cleanup with audit",
-  "generatedAt": "2026-12-18T19:11:38.040Z",
+  "scope": "offline synthetic archive restore, inert preview, and disposable-fixture single-item cleanup with write-ahead audit intent and metadata-bound recovery observation",
+  "generatedAt": "2026-12-18T19:42:06.254Z",
   "generatedBy": "replacement-builder-d4",
   "selfReferencePolicy": "Exact candidate/manifest object are bound by outer delivery.",
   "omitted": [
@@ -22,7 +22,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/negative.md",
@@ -31,7 +31,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/positive.md",
@@ -40,7 +40,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/observe.json",
@@ -49,7 +49,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/red-sanitized.log",
@@ -58,7 +58,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/targeted.log",
@@ -67,7 +67,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/typecheck.log",
@@ -76,7 +76,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/regression.md",
@@ -85,16 +85,16 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "src/core/archive-restore.ts",
-      "size": 44268,
-      "sha256": "fc3664106ddca36cbda1ebffdd339892d1e2d8ca42b381f7d2762169197215c2",
+      "size": 66039,
+      "sha256": "319fa99c6150aa70782581f4b4fda9abe6584c8cea640df89fc99f292e3f0727",
       "actor": "replacement-builder-d4",
-      "time": "2026-12-18T18:57:58.725Z",
+      "time": "2026-12-18T19:35:41.708Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "scripts/archive-cleanup.mjs",
@@ -103,34 +103,34 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T19:00:16.250Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "tests/archive-restore.test.ts",
-      "size": 27960,
-      "sha256": "7de09fdeb0f8ef5ba0e4f73aa5592ff3c9ca13682b118ba1b278e5778d358d35",
+      "size": 44747,
+      "sha256": "1948e8ae74996ec81418aa2b11895cb70eed833b8e62e228c28064b26bdef65f",
       "actor": "replacement-builder-d4",
-      "time": "2026-12-18T19:01:23.893Z",
+      "time": "2026-12-18T19:33:15.207Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/tasks/交付-PF-ARCHIVE-RESTORE-01.md",
-      "size": 12319,
-      "sha256": "e4c4a1f9d8a1ca9f6f2b1b5ab30c46e1a2ac9b2857a260517b2b13c5e8f64dfa",
+      "size": 18020,
+      "sha256": "d14f6c8b06136e0a8ed074f0e2b721639e5c8259fcf8da17fd421455ba29fa0a",
       "actor": "replacement-builder-d4",
-      "time": "2026-12-18T19:11:38.040Z",
+      "time": "2026-12-18T19:42:00.376Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/cleanup.md",
-      "size": 4568,
-      "sha256": "70b5fbdb77358c654065877e2ac8e1b3284cd0459aa3597e2eaecffbef977a0c",
+      "size": 6963,
+      "sha256": "eaf6a7de23d31ffe83d130ca319404fb90475fbebb4a271298e1f5bae3a36a10",
       "actor": "replacement-builder-d4",
-      "time": "2026-12-18T19:08:19.928Z",
+      "time": "2026-12-18T19:41:24.990Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-args-rejected.log",
@@ -139,7 +139,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T19:08:06.221Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-baseline-project-status.log",
@@ -148,7 +148,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T19:07:58.727Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-focused-test.log",
@@ -157,7 +157,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T19:01:42.454Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-full-check.log",
@@ -166,7 +166,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T19:07:15.574Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-matrix.json",
@@ -175,7 +175,7 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T19:00:35.385Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-typecheck.log",
@@ -184,7 +184,43 @@
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T19:01:23.918Z",
       "role": "builder",
-      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/rework-matrix.json",
+      "size": 12757,
+      "sha256": "1d9b56f23a273f5847e1c9db9e462d3f3560f3713760046ffd9feb2c46ef0203",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:40:08.310Z",
+      "role": "builder",
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/rework-focused-test.log",
+      "size": 1706,
+      "sha256": "a692bdcf148cd4974e8c0d4810a9a9d96a4eeb079e82f2d17998c5ab4080fcb1",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:40:08.315Z",
+      "role": "builder",
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/rework-typecheck.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:40:11.093Z",
+      "role": "builder",
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/rework-full-check.log",
+      "size": 192549,
+      "sha256": "7ea179754f6a0e9cb80714ce592ea2a258b07f7f82d3d153de51c3c164e6582b",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:40:11.097Z",
+      "role": "builder",
+      "target": "rework source and tests fixed at commit 06f0b849ef1dbdf8140183e4624706f1bf3086a0; final delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
     }
   ]
 }
