@@ -47,12 +47,21 @@ verified_against: 845bcc57a7289c46ccde088b56bc9d866b6459ab
 - `docs/engineering/evidence/PF-RESUME-01/offline-exact-projection/typecheck.exit`
 - `docs/engineering/evidence/PF-RESUME-01/offline-exact-projection/typecheck.log`
 
+- `docs/engineering/evidence/PF-RESUME-01/offline-terminal-lease/SHA256SUMS`
+- `docs/engineering/evidence/PF-RESUME-01/offline-terminal-lease/lease-green.exit`
+- `docs/engineering/evidence/PF-RESUME-01/offline-terminal-lease/lease-green.log`
+- `docs/engineering/evidence/PF-RESUME-01/offline-terminal-lease/lease-red.exit`
+- `docs/engineering/evidence/PF-RESUME-01/offline-terminal-lease/lease-red.log`
+- `docs/engineering/evidence/PF-RESUME-01/offline-terminal-lease/lease-typecheck.exit`
+- `docs/engineering/evidence/PF-RESUME-01/offline-terminal-lease/lease-typecheck.log`
+
 ## 逐条判据结论
 - C1 未完成：14:45 的独立原生测试不经 PF 接入口，不能替代 C2 产品验收。本候选只验证精确恢复与单份交付投影。
 - C2 离线部分完成：对输入哈希、任务、角色、cwd、会话、模型、执行器、任务包 blob 精确比较，并独立拒绝缺失、错绑、在用、失效或格式错误的观测；无自动搜索、恢复或重开行为。新增稳定的逻辑交付 key 与拒绝模型字面值变更、错绑定、丢失租约、错回执与重复发布的纯判定；没有接入执行中的恢复路径。
 - C3 本轮交付证据：冻结父提交见 manifest 和原件，交付绑定由 Git 实际提交核对。正式整包 C1 尚缺，不以机械检查替代。
 
 ## 验证证据
+- 独审窄修：终态继承已验证的租约；同租约和相同证据重放不新增交付，不同租约 ID、逻辑 key 或观察摘要拒绝。只给父版增加合成测试时退出 1；修订后定向 13/13、类型退出 0。未增加任何授权查询或实际续跑。原件见 `offline-terminal-lease/SHA256SUMS`。
 - 先红 / 后绿：`node --test tests/role-session.test.ts`，父版本无模块退出 1，候选 4/4、退出 0；见证据目录 raw/base-red 与 raw/focused 两组原件。
 - 本轮追加：定向旧 4 条加新 9 条 13/13，类型检查及正常 CLI `run --dry-run --json` 进程退出 0。dry-run 预览仍是普通 wrapper 且未交付；本次没有执行该 wrapper。见 `offline-exact-projection/readout.md` 及同目录原件。
 - 上轮候选影响面：`node --test tests/role-session.test.ts tests/attempt-observation.test.ts tests/agent-runs.test.ts`，36/45、退出 1。既有运行账本用例在相同临时目录、同样未改动的回归入口及相关源码下另跑，见 raw/regression-control 和 raw/regression-control-scope，32/41、退出 1；比较两个输出确认失败的是同名 9 项，不把既有失败记成绿。

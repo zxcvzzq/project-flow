@@ -122,6 +122,14 @@ test('exact checked OID and receipt delivery replays without change; another out
   const event = {kind:'verify-delivery',lease:resume.lease,proof} as const;
   const ended = step(state,event);
   assert.deepEqual(advanceExactResume(ended,event),{accepted:true,changed:false,state:ended});
+  // Exact artifacts do not authorize replay under a different or malformed lease.
+  for (const diff of [
+    { id:'other-lease' }, { logicalKey:sha('7') }, { observationSha256:sha('7') },
+    { id:'' }, { observationSha256:'' },
+  ]) {
+    deny(ended,{...event,lease:{...resume.lease,...diff}},'lease');
+  }
+  assert.deepEqual(advanceExactResume(ended,event),{accepted:true,changed:false,state:ended});
   deny(ended,{...event,proof:{...proof,receiptBlob:oid('7'),checkReceiptBlob:oid('7')}},'delivery');
   deny(ended,resume,'phase');
   assert.equal(ended.resumeCount,1);

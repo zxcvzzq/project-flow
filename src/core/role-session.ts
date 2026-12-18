@@ -118,7 +118,7 @@ type ResumePhase =
   | { phase: 'resume-requested'; lease: ResumeLease }
   | { phase: 'resumed'; lease: ResumeLease }
   | { phase: 'uncertain' }
-  | { phase: 'delivered'; oid: string; receiptBlob: string; checkEvidenceSha256: string };
+  | { phase: 'delivered'; lease: Readonly<ResumeLease>; oid: string; receiptBlob: string; checkEvidenceSha256: string };
 
 export type ExactResumeProjection = Readonly<{
   record: Readonly<ExactResumeRecord>;
@@ -197,6 +197,7 @@ export function advanceExactResume(state: ExactResumeProjection, event: ExactRes
   }
   if (phase.phase === 'delivered') {
     if (event.kind !== 'verify-delivery') return { accepted: false, reason: 'phase' };
+    if (!sameLease(phase.lease, event.lease, key)) return { accepted: false, reason: 'lease' };
     const proof = event.proof;
     return proof.oid === phase.oid && proof.receiptBlob === phase.receiptBlob &&
       proof.checkTargetOid === phase.oid && proof.checkReceiptBlob === phase.receiptBlob &&
@@ -239,7 +240,7 @@ export function advanceExactResume(state: ExactResumeProjection, event: ExactRes
         p.checkTargetOid !== p.oid || p.checkReceiptBlob !== p.receiptBlob) {
       return { accepted: false, reason: 'delivery' };
     }
-    return next({ phase: 'delivered', oid: p.oid, receiptBlob: p.receiptBlob, checkEvidenceSha256: p.checkEvidenceSha256 });
+    return next({ phase: 'delivered', lease: phase.lease, oid: p.oid, receiptBlob: p.receiptBlob, checkEvidenceSha256: p.checkEvidenceSha256 });
   }
   return { accepted: false, reason: 'phase' };
 }
