@@ -1,0 +1,11 @@
+✔ PF-RUN-FACTS-01 repair-0805: public JSON exposes conflicting physical source lines in either input order (1408.350792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1486.158542
+
+exit=0

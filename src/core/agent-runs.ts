@@ -156,7 +156,7 @@ export interface ReadAgentRunRecordsResult {
   /** The ledger file the records primarily came from (external when it exists). */
   path: string;
   exists: boolean;
-  records: AgentRunEntry[];
+  records: PublicAgentRunEntry[];
   invalid: number;
   /** Valid queued/started rows not yet ended (always reported; strict readers ignore them). */
   openAttempts: OpenAttemptEntry[];
@@ -382,19 +382,88 @@ function projectOpenAttemptEntry(value: Record<string, unknown>): OpenAttemptEnt
 }
 
 /** Parse ledger text: skip blank lines without counting them; only count bad lines. */
+export interface AgentRunSourceLine {
+  path: string;
+  line: number;
+}
+
+type ConflictField = 'sessionRef' | 'startedAt';
+
+/** Additive read-only metadata. Records still contains ledger rows, not attempts. */
+export type PublicAgentRunEntry = AgentRunEntry & {
+  source?: AgentRunSourceLine;
+  conflict?: { fields: ConflictField[]; sources: AgentRunSourceLine[] };
+};
+
+type PublicLedgerRows = {
+  path: string;
+  sources: WeakMap<AgentRunEntry | OpenAttemptEntry, AgentRunSourceLine>;
+};
+
+/**
+ * The JSON preserves raw-shaped ledger rows, not a projected attempt. Only rows
+ * with contradictory explicit life-cycle facts get source/conflict metadata;
+ * the projected attempt and aggregate verdicts remain in project-status.
+ */
+function addPublicConflictLocators(
+  rows: AgentRunEntry[],
+  sources: WeakMap<AgentRunEntry | OpenAttemptEntry, AgentRunSourceLine>,
+): PublicAgentRunEntry[] {
+  const byAttempt = new Map<string, AgentRunEntry[]>();
+  const keyOf = (row: AgentRunEntry): string => JSON.stringify([row.taskId, row.runId, row.attempt]);
+  for (const row of rows) {
+    const key = keyOf(row);
+    const group = byAttempt.get(key);
+    if (group === undefined) byAttempt.set(key, [row]);
+    else group.push(row);
+  }
+  const annotations = new WeakMap<AgentRunEntry, NonNullable<PublicAgentRunEntry['conflict']>>();
+  for (const group of byAttempt.values()) {
+    if (group.length < 2) continue;
+    const fields: ConflictField[] = [];
+    const affected = new Set<AgentRunEntry>();
+    for (const field of ['sessionRef', 'startedAt'] as const) {
+      const explicit = group.filter((row) => typeof row[field] === 'string');
+      const values = new Set(explicit.map((row) => {
+        const value = row[field] as string;
+        const millis = field === 'startedAt' ? Date.parse(value) : Number.NaN;
+        return Number.isFinite(millis) ? millis : value;
+      }));
+      if (values.size < 2) continue;
+      fields.push(field);
+      for (const row of explicit) affected.add(row);
+    }
+    if (affected.size < 2) continue;
+    const conflictSources = [...affected].flatMap((row) => {
+      const source = sources.get(row);
+      return source === undefined ? [] : [source];
+    }).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : a.line - b.line));
+    if (conflictSources.length !== affected.size) continue;
+    for (const row of affected) annotations.set(row, { fields, sources: conflictSources });
+  }
+  return rows.map((row) => {
+    const conflict = annotations.get(row);
+    const source = sources.get(row);
+    return conflict === undefined || source === undefined ? row : { ...row, source, conflict };
+  });
+}
+
 function parseAgentRunEntries(
   text: string,
   includeModelIdentity: boolean,
   identities?: WeakMap<AgentRunEntry | OpenAttemptEntry, string>,
+  publicLedger?: PublicLedgerRows,
 ): AgentRunParseResult {
-  const rememberIdentity = (row: AgentRunEntry | OpenAttemptEntry, input: Record<string, unknown>): void => {
-    if (identities === undefined) return;
-    identities.set(row, JSON.stringify(Object.fromEntries(Object.keys(input).sort().map((key) => [key, input[key]]))));
+  const rememberIdentity = (row: AgentRunEntry | OpenAttemptEntry, input: Record<string, unknown>, line: number): void => {
+    if (identities !== undefined) {
+      identities.set(row, JSON.stringify(Object.fromEntries(Object.keys(input).sort().map((key) => [key, input[key]]))));
+    }
+    publicLedger?.sources.set(row, { path: publicLedger.path, line });
   };
   const records: AgentRunEntry[] = [];
   const openAttempts: OpenAttemptEntry[] = [];
   let invalid = 0;
-  for (const line of text.split(/\r?\n/)) {
+  for (const [index, line] of text.split(/\r?\n/).entries()) {
     if (line.trim() === '') continue;
     let parsed: unknown;
     try {
@@ -412,7 +481,7 @@ function parseAgentRunEntries(
       if (open === null) invalid += 1;
       else {
         openAttempts.push(open);
-        rememberIdentity(open, parsed);
+        rememberIdentity(open, parsed, index + 1);
       }
       continue;
     }
@@ -422,7 +491,7 @@ function parseAgentRunEntries(
       continue;
     }
     records.push(projected);
-    rememberIdentity(projected, parsed);
+    rememberIdentity(projected, parsed, index + 1);
   }
   return { records, invalid, openAttempts };
 }
@@ -866,8 +935,11 @@ export function readAgentRunRecords(
   const external = distinct ? readLedgerText(externalPath, 'external ') : null;
 
   const identities = includeModelIdentity ? undefined : new WeakMap<AgentRunEntry | OpenAttemptEntry, string>();
-  const legacyParsed = parseAgentRunEntries(legacy.text, includeModelIdentity, identities);
-  const externalParsed = external === null ? null : parseAgentRunEntries(external.text, includeModelIdentity, identities);
+  const sources = includeModelIdentity ? undefined : new WeakMap<AgentRunEntry | OpenAttemptEntry, AgentRunSourceLine>();
+  const legacyParsed = parseAgentRunEntries(legacy.text, includeModelIdentity, identities,
+    sources === undefined ? undefined : { path: legacyPath, sources });
+  const externalParsed = external === null ? null : parseAgentRunEntries(external.text, includeModelIdentity, identities,
+    sources === undefined ? undefined : { path: externalPath, sources });
 
   // Public rows use normalized raw identity before removing model details. Strict
   // readers retain their previous canonical projected cross-source matching.
@@ -907,7 +979,7 @@ export function readAgentRunRecords(
   return {
     path,
     exists,
-    records: publicRecords,
+    records: sources === undefined ? publicRecords : addPublicConflictLocators(publicRecords, sources),
     invalid: legacyParsed.invalid + (externalParsed === null ? 0 : externalParsed.invalid),
     openAttempts,
     legacyPath,

@@ -1,0 +1,14 @@
+✔ PF-EFF-04: readAgentRunRecords merges legacy in-repo rows with external rows (78.801625ms)
+✔ PF-EFF-04: runs CLI on a git project lists legacy and external rows together (247.884542ms)
+✔ PF-EFF-04-FIX C2: a normal git worktree still resolves to the external per-project ledger (61.223583ms)
+✔ PF-EFF-04-FIX2 C1: a subdirectory of a healthy repository still resolves to the external ledger (100.45675ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 568.636834
+
+exit=0

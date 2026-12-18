@@ -1,0 +1,8 @@
+Paths below are relative to candidate.
+Frozen comparison/new scoped test: node --test --test-name-pattern=repair-0805 tests/agent-runs.test.ts -> parent 0/1 exit 1; candidate 1/1 exit 0.
+Targeted: node --test --test-name-pattern=PF-RUN-FACTS-01 tests/agent-runs.test.ts tests/project-status-core.test.ts -> 12/12 exit 0.
+Projection: node --test tests/project-status-core.test.ts -> 39/39 exit 0.
+CLI compatibility: node --test --test-name-pattern=^runs: tests/agent-runs.test.ts -> 7/7 exit 0.
+Four healthy Git-ledger regressions -> 4/4 exit 0.
+npm run typecheck -> exit 0.
+All evidence here is Builder-local, using disposable fixtures. The full suite and independent final replay remain unverified.

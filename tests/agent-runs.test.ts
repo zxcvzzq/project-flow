@@ -1011,3 +1011,45 @@ test('PF-RUN-FACTS-01 repair: CLI collapses exact attempts within one ledger wit
   assert.deepEqual(data.records.map((row: {runId: string}) => row.runId), ['r-other', 'r-original']);
   assert.equal(readFileSync(fixture.ledger, 'utf8'), before);
 });
+
+
+test('PF-RUN-FACTS-01 repair-0805: public JSON exposes conflicting physical source lines in either input order', async (t) => {
+  const { dir, env } = await gitProject(t);
+  const ledger = join(dir, 'docs', 'engineering', 'evidence', 'agent-runs.jsonl');
+  const at = '2026-12-02T01:20:08.000Z';
+  const endAt = '2026-12-02T01:20:12.000Z';
+  const open = {
+    schemaVersion: 1, phase: 'started', runId: 'r-lines', taskId: 'PF-RUN-FACTS-01', role: 'builder',
+    profile: 'p', model: 'm', executor: 'e', attempt: 1, receiptPath: 'docs/engineering/tasks/交付-T1.md',
+    at, queuedAt: '2026-12-02T01:20:07.000Z', startedAt: at, sessionRef: 'session-a',
+  };
+  for (const [field, change] of [
+    ['sessionRef', { sessionRef: 'session-b' }],
+    ['startedAt', { sessionRef: 'session-a', startedAt: '2026-12-02T01:20:09.000Z' }],
+  ] as const) {
+    const ended = entry({
+      ...open, phase: 'ended', at: endAt, endedAt: endAt, durationMs: 4000, delivered: true, ...change,
+    });
+    for (const order of [[open, ended], [ended, open]]) {
+      const raw = JSON.stringify(order[0]) + '\n\n{malformed}\n' + JSON.stringify(order[1]) + '\n';
+      writeFileSync(ledger, raw);
+      for (const limit of [20, 1]) {
+        const result = spawnSync(process.execPath, [CLI, 'runs', '--dir=' + dir, '--json', '--limit=' + limit], { env, encoding: 'utf8' });
+        assert.equal(result.status, 0, result.stderr);
+        const output = parseJson(result.stdout);
+        assert.equal(output.total, 2);
+        assert.equal(output.invalid, 1);
+        assert.equal(output.records.length, Math.min(2, limit));
+        for (const row of output.records) {
+          const line = order[0]?.phase === row.phase ? 1 : 4;
+          assert.deepEqual(row.source, { path: ledger, line });
+          assert.deepEqual(row.conflict, {
+            fields: [field], sources: [{ path: ledger, line: 1 }, { path: ledger, line: 4 }],
+          });
+          if (row.phase === 'ended') assert.equal(row.durationMs, 4000);
+        }
+        assert.equal(readFileSync(ledger, 'utf8'), raw);
+      }
+    }
+  }
+});

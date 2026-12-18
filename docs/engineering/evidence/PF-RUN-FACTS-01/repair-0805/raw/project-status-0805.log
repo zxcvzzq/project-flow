@@ -1,0 +1,49 @@
+✔ facts: unknown and conflict carry value=null with a visible reason; known keeps the value (0.904458ms)
+✔ extractOutcome: line-leading token wins, inline 结论 works, code fences are ignored (0.761833ms)
+✔ extractDecisionEntries: parses needs/blocking/question per entry (0.289125ms)
+✔ missing ledger projects runs as unknown (not zero); an empty existing ledger is known [] (2.154708ms)
+✔ legacy ledger lines without delivered/ok/modelName parse fine and project unknown facts (2.233583ms)
+✔ bad ledger lines are counted, valid ones still project, runs become partial (0.413583ms)
+✔ same runId/attempt collapses duplicates and keeps one entry; conflicting copies are counted (0.3655ms)
+✔ PF-RUN-FACTS-01 C2: queued/started-only rows project partial with run-partial and never guess completion or duration (0.951667ms)
+✔ PF-RUN-FACTS-01 C2: same-key differing rows conflict and keep role ambiguity visible (0.513417ms)
+✔ PF-RUN-FACTS-01 C2: at of a legacy end row is the closing time; merged with an observed start it is not double-added (0.420167ms)
+✔ PF-RUN-FACTS-01 repair: standalone legacy terminal at remains the end, even without a duration (0.413084ms)
+✔ PF-RUN-FACTS-01 repair: explicit session or start disagreements do not produce observed merged duration (1.36325ms)
+✔ PF-RUN-FACTS-01: an ended lifecycle row without startedAt is marked inferred from endedAt - durationMs (0.249667ms)
+✔ PF-RUN-FACTS-01: a lifecycle row with no usable start/end evidence stays startSemantics unknown (0.275667ms)
+✔ explicit batch_id projects parallel batches; without batch_id the batch list is unknown (0.494083ms)
+✔ planned-but-unstarted task: planned known, delivered 0 known when receipts are complete (0.150041ms)
+✔ one blob seen in two worktrees counts the run once (0.184209ms)
+✔ two different receipt versions for one task yield a conflict fact, not a silent pick (0.607583ms)
+✔ F1 helper: front matter wins, filename token is the fallback, junk yields null (0.148208ms)
+✔ F1 helper: pickLatestByVersionDate decides by the max date and refuses silent picks (0.0725ms)
+✔ F1 latest: the newest provable date wins over content-hash order (cross-order fixture) (0.483083ms)
+✔ F1 latest: verdict entries follow the same date rule (audit F2 f3 counterexample) (0.278875ms)
+✔ F1 latest: undecidable verdicts become conflict/unknown entries without a binding (0.27775ms)
+✔ F1 latest: a missing provable date yields unknown plus a named diagnostic (0.240167ms)
+✔ F1 latest: the filename date token is the fallback and still ties when shared (0.237666ms)
+✔ same input renders byte-identical envelopes; different input changes snapshotId (0.4615ms)
+✔ ids: project/worktree ids are stable, path-sensitive and root-sensitive (0.081584ms)
+✔ cursor round-trips and rejects malformed payloads (0.118375ms)
+✔ computeSnapshotId ignores asOf but binds content (0.230709ms)
+✔ render: unknown facts print "unknown (reason)"; partial prints the value with a scope (0.3075ms)
+✔ golden: legacy timing amendments are confined to timing facts and the snapshot ID (3.079375ms)
+✔ golden: unknown vs zero semantics on the committed fixture (1.759041ms)
+✔ freshness: verified-equal, ancestor-with-unchanged-scope and self-scope unchanged are all current (0.1095ms)
+✔ freshness: superseded wins over position; changed scope without replacement is expired (0.068833ms)
+✔ freshness: missing front matter, missing scope, missing object, shallow and dirty all land in unknown with a reason (0.111625ms)
+✔ F4 freshness: a status-capped worktree (statusTruncated) is conservatively unknown (0.069041ms)
+✔ documents[]: five categories project with ids, facts and evidence references (0.607875ms)
+✔ documents[]: two versions of one path coexist; broken front matter is a diagnostic not a dropped doc (0.383542ms)
+✔ render: the documents line counts the same freshness states as the JSON (L-001) (0.22ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.069083
+
+exit=0

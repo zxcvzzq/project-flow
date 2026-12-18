@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-RUN-FACTS-01",
+  "actor": "a1-replacement-builder",
+  "baseCommit": "3af0455a5f2c8bcb3dd325da5cf0bc2d8cae5fb3",
+  "generatedAt": "2026-12-18T00:07:48.286417+00:00",
+  "priorAuditSummarySha256": "1381558169c89db6a36519e147c8fcb94a8d8dd669e9694de2b2dfb83d540f85",
+  "targetCommitNote": "This canonical round manifest belongs to the candidate direct child of baseCommit; outer Git binding is recorded after commit.",
+  "items": [
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-0805/negative.md",
+      "size": 505,
+      "sha256": "0b07fa1c623bdf6a219d86b340f7409bd6d96640682e1312c022d1c4f66d52de",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-0805/positive.md",
+      "size": 683,
+      "sha256": "6d931e9111f8508ddeacdea459e24286d8f79d279d6c77c82bdde081244cc062",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-0805/raw/cli-compat-0805.log",
+      "size": 854,
+      "sha256": "eeacf6a460785e5d56ac88c7e1e840064226d49712c4b64e9fd50a920a058635",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-0805/raw/git-healthy-0805.log",
+      "size": 536,
+      "sha256": "76938acedad798a902549771797eb37c041e655df3e3ebb1ff3da82df174886d",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-0805/raw/green-0805.log",
+      "size": 249,
+      "sha256": "933c4b8c89c2403a0abe5d945e11daae58b1cc269f0782f8a7ebd5a78c719df3",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-0805/raw/project-status-0805.log",
+      "size": 4073,
+      "sha256": "864be32949372d0f83796e254b3c4568b9bc9f307e99314c0108c4622b55b369",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-0805/raw/red-0805.log",
+      "size": 1391,
+      "sha256": "849ff8d8b6c233a6e859c55575ddddac40b1b5d993cd28f7bbc150fd71b101b8",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-0805/raw/targeted-0805.log",
+      "size": 1606,
+      "sha256": "77f4b49562f5da4f59f46acd65813e819a2d90437313504f845ee54a9fad1cbd",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-0805/raw/typecheck-0805.log",
+      "size": 56,
+      "sha256": "a2ab78adf93a4097847e1cdb0829ea770c7ed528e5d9b6d64b63e5b5cb313e7a",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-FACTS-01/repair-0805/regression.log",
+      "size": 700,
+      "sha256": "5fda505c20a2932774309539f4dba160c7aea6be21fec9129433f0221aa1031c",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUN-FACTS-01.md",
+      "size": 3895,
+      "sha256": "2e02e26a3362f6c458bd79bf416950caba8ee55ae087642ef6e709d0e993291b",
+      "source": "A1 repair-0805 builder",
+      "recordedAt": "2026-12-18T00:07:48.286417+00:00"
+    }
+  ]
+}

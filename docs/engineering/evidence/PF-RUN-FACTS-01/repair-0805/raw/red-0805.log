@@ -1,0 +1,35 @@
+✖ PF-RUN-FACTS-01 repair-0805: public JSON exposes conflicting physical source lines in either input order (238.607291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 320.943375
+
+✖ failing tests:
+
+test at tests/agent-runs.test.ts:1016:1
+✖ PF-RUN-FACTS-01 repair-0805: public JSON exposes conflicting physical source lines in either input order (238.607291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   line: 4,
+  -   path: '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/followup-0805/scratch/tmp/flow-eff04-git-YxtXvK/docs/engineering/evidence/agent-runs.jsonl'
+  - }
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/followup-0805/candidate/tests/agent-runs.test.ts:1045:18)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { path: '/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A1/followup-0805/scratch/tmp/flow-eff04-git-YxtXvK/docs/engineering/evidence/agent-runs.jsonl', line: 4 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+exit=1

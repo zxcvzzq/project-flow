@@ -1,0 +1,17 @@
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (383.294584ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (378.906167ms)
+✔ runs: --task/--role filter exactly, can combine, and a miss exits 0 (1004.075916ms)
+✔ runs: --limit truncates records but total keeps the filtered count; default is 20 (554.971167ms)
+✔ runs: bad lines count as invalid with a warning; valid records are projected onto AgentRunEntry (412.911791ms)
+✔ runs: invalid --limit and empty filter values exit 2 with usage and no stack trace (1053.131459ms)
+✔ runs: a missing directory and unknown flags exit 2; --dir defaults to the current directory (523.198166ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4400.336125
+
+exit=0
