@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ARCHIVE-INVENTORY-01",
+  "role": "builder",
+  "actor": "replacement-builder-d3-followup",
+  "generatedAt": "2026-12-18T00:42:35.818209+00:00",
+  "baseCommit": "2e22f75f2d68a1e0fece13d4cd145bb70cee5d03",
+  "targetCommit": null,
+  "targetCommitReason": "The manifest is sealed by the exact containing child Git commit reported separately after commit; self-reference would change its own OID.",
+  "items": [
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/negative.md",
+      "size": 561,
+      "sha256": "763a5d76f3d8c53fc359e62f3cdc448ca841bd45d2e66952ae8d9fb3ce5dabbc",
+      "actor": "replacement-builder-d3-followup",
+      "recordedAt": "2026-12-18T00:42:35.818209+00:00",
+      "source": "D3 0842 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/positive.md",
+      "size": 477,
+      "sha256": "b854aa2e7e15c1d08b185813e303e04fc1d140ee2cb381e7666d3667c4452779",
+      "actor": "replacement-builder-d3-followup",
+      "recordedAt": "2026-12-18T00:42:35.818209+00:00",
+      "source": "D3 0842 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/green.log",
+      "size": 2462,
+      "sha256": "6c838674178ade2f255f1f77d5da00934d472b54fd76643c242cced6428f4a66",
+      "actor": "replacement-builder-d3-followup",
+      "recordedAt": "2026-12-18T00:42:35.818209+00:00",
+      "source": "D3 0842 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/red.log",
+      "size": 1257,
+      "sha256": "e7cb4f1bcc1141932d1d53073d9c8bd56ba0edd72437a8d3699337f9363552b2",
+      "actor": "replacement-builder-d3-followup",
+      "recordedAt": "2026-12-18T00:42:35.818209+00:00",
+      "source": "D3 0842 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/regression.log",
+      "size": 1009,
+      "sha256": "8ddd586a59d9df7a373994212a67bf2c247404b3afe619ba0d37f5780551af8e",
+      "actor": "replacement-builder-d3-followup",
+      "recordedAt": "2026-12-18T00:42:35.818209+00:00",
+      "source": "D3 0842 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/typecheck-first.log",
+      "size": 241,
+      "sha256": "f0503d2ac0d86f5a56741fed8e510023ad94357ad504aed67887af1393f0ba57",
+      "actor": "replacement-builder-d3-followup",
+      "recordedAt": "2026-12-18T00:42:35.818209+00:00",
+      "source": "D3 0842 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/typecheck.log",
+      "size": 56,
+      "sha256": "a2ab78adf93a4097847e1cdb0829ea770c7ed528e5d9b6d64b63e5b5cb313e7a",
+      "actor": "replacement-builder-d3-followup",
+      "recordedAt": "2026-12-18T00:42:35.818209+00:00",
+      "source": "D3 0842 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/regression.log",
+      "size": 541,
+      "sha256": "1f1ba1812161a90c820531274364082dfea011450d177e0ce3f133d521b755e2",
+      "actor": "replacement-builder-d3-followup",
+      "recordedAt": "2026-12-18T00:42:35.818209+00:00",
+      "source": "D3 0842 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ARCHIVE-INVENTORY-01.md",
+      "size": 3821,
+      "sha256": "55ef43b4b63db9f3a338cdfddfb8f80f6e85afc0196be351038ee992a7a3892f",
+      "actor": "replacement-builder-d3-followup",
+      "recordedAt": "2026-12-18T00:42:35.818209+00:00",
+      "source": "D3 0842 isolated build evidence"
+    }
+  ]
+}

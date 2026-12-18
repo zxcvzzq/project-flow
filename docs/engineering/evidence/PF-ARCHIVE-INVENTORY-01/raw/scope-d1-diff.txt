@@ -1,0 +1,16 @@
+$ git diff --name-status 1a682b60a2e49841a7cb8d91f397b1dea0b154f6..e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4
+A	scripts/archive-inventory.mjs
+A	src/core/archive-inventory.ts
+A	tests/archive-inventory.test.ts
+$ git diff --stat 1a682b60a2e49841a7cb8d91f397b1dea0b154f6..e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4
+ scripts/archive-inventory.mjs   |  163 +++
+ src/core/archive-inventory.ts   | 2257 +++++++++++++++++++++++++++++++++++++++
+ tests/archive-inventory.test.ts |  759 +++++++++++++
+ 3 files changed, 3179 insertions(+)
+$ git rev-parse 1a682b60a2e49841a7cb8d91f397b1dea0b154f6^{commit}
+1a682b60a2e49841a7cb8d91f397b1dea0b154f6
+$ git show -s --format="%H %s" e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4
+e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4 feat(pf): rebuild read-only archive inventory candidate
+$ git cat-file -e ab1b817^{commit} 2>&1
+fatal: Not a valid object name ab1b817^{commit}
+exit=128

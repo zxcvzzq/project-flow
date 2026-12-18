@@ -1,0 +1,19 @@
+$ pwd
+/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-ARCHIVE-INVENTORY-01/candidate
+$ echo "TMPDIR=$TMPDIR"
+TMPDIR=/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-ARCHIVE-INVENTORY-01/scratch
+$ git -C /Users/zhuzhaoqi rev-parse --show-toplevel
+/Users/zhuzhaoqi
+$ TMPDIR=/tmp node --test --test-name-pattern="Q5 invalid --base" tests/check-return-diff.test.ts
+✔ Q5 invalid --base / non-git repo / empty --base: exit 2, no stack trace (5034.094125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5581.34575
+exit=0
+$ TMPDIR=/tmp node --test tests/archive-inventory.test.ts
+(see raw/targeted-tests.log)

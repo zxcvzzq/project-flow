@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ARCHIVE-INVENTORY-01",
+  "baseCommit": "0c0f46bd5b67630d8822f644490659d439476520",
+  "model": "unverified",
+  "selfReferencePolicy": "Exact delivery OID and manifest blob are recorded by the outer handoff; this file hashes only immutable other artifacts.",
+  "entries": [
+    {
+      "path": "src/core/archive-inventory.ts",
+      "size": 81427,
+      "sha256": "7d7978d4f2f8028d00119c9a11cbf505c2b659fa1b89633b807d739603cb0700",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-17T23:09:18.224459+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "tests/archive-inventory.test.ts",
+      "size": 38175,
+      "sha256": "d12b16bb67050cf73046939df591b1e8ea2470a7cf37f26ea28e642cd1886545",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-17T23:09:18.224459+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/tasks/\u4ea4\u4ed8-PF-ARCHIVE-INVENTORY-01.md",
+      "size": 4827,
+      "sha256": "f5fd4c02e1e78634d87a71a88289fe48e38d86d967193bec00295225a4dd99a5",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-17T23:09:18.224459+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-red.log",
+      "size": 3663,
+      "sha256": "fa8e314a8c2a446ad86e4c4dcb45e1478d74ccf62742723b9b8df48ecd43624a",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-17T23:09:18.224459+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-green.log",
+      "size": 994,
+      "sha256": "a880b87de06a12f7e759a8be8296ba81ed274cc2c07e40585532048631c0be2c",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-17T23:09:18.224459+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-green-final.log",
+      "size": 5947,
+      "sha256": "c7e6ca313bc48faae7db9fac5628a76ed9c9c49c6f9581e98768c2c3b1726eaf",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-17T23:09:18.224459+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-green-verified.log",
+      "size": 993,
+      "sha256": "c91ae85031732b8e882b27c891e5b2de3ac9bef6e5b5a41ca4e1b6ec4442c707",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-17T23:09:18.224459+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-typecheck-final.log",
+      "size": 48,
+      "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-17T23:09:18.224459+00:00",
+      "role": "builder"
+    }
+  ]
+}

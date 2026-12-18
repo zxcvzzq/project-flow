@@ -1,0 +1,21 @@
+D3 0842 {"label":"no live session","expected":["pending-archive","pending-archive"],"worktrees":["pending-archive","pending-archive"],"branches":["pending-archive","pending-archive"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"missing checkout","expected":["manual-review","manual-review"],"worktrees":["manual-review","manual-review"],"branches":["manual-review","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"ordinary directory","expected":["manual-review","manual-review"],"worktrees":["manual-review","manual-review"],"branches":["manual-review","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"unknown branch","expected":["manual-review","manual-review"],"worktrees":["manual-review","manual-review"],"branches":["manual-review","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"no association supplied","expected":["manual-review","manual-review"],"worktrees":["manual-review","manual-review"],"branches":["manual-review","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"named checkout plus unresolved branch","expected":["keep","manual-review"],"worktrees":["keep","manual-review"],"branches":["keep","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"named branch plus unresolved checkout","expected":["keep","manual-review"],"worktrees":["keep","manual-review"],"branches":["keep","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"known branch only","expected":["keep","pending-archive"],"worktrees":["keep","pending-archive"],"branches":["keep","pending-archive"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"known checkout only","expected":["keep","pending-archive"],"worktrees":["keep","pending-archive"],"branches":["keep","pending-archive"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"known inactive old checkout","expected":["pending-archive","pending-archive"],"worktrees":["pending-archive","pending-archive"],"branches":["pending-archive","pending-archive"],"exit":0,"unchanged":true,"destructiveActions":[]}
+✔ D3 0842: active unresolved target holds possible resources without changing the inventory inputs (5565.398125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5650.294625
+
+exit=0

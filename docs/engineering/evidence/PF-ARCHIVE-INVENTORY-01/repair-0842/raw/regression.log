@@ -1,0 +1,17 @@
+✔ C1 positive: multi-worktree CLI reports unique commits, merged branches, untracked originals, in-use resources and OIDs (1544.791834ms)
+✔ D3 repair: unknown session evidence leaves attributable resources for review (1645.027333ms)
+✔ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (6759.61075ms)
+✔ D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor (1181.667666ms)
+✔ D3 followup: malformed and unresolved session targets hold eligibility; valid conflicting associations protect both trees (2895.662417ms)
+✔ D3 followup: reject malformed or contradictory flat and nested reference fields, retaining coherent dual representations (4081.77325ms)
+✔ D3 0842: active unresolved target holds possible resources without changing the inventory inputs (5732.665125ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23928.470958
+
+exit=0

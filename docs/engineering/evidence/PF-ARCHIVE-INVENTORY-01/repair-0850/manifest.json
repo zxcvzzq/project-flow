@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ARCHIVE-INVENTORY-01",
+  "baseCommit": "c51c6bec029126c44fae0fa77c9d2b22e011e6db",
+  "model": "unverified",
+  "authority": "none",
+  "entries": [
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/matrix-observations.json",
+      "size": 115500,
+      "sha256": "280fe041abd710444eb1eaddc99d32376a16e674b235667f87c6fe3f75fc6ccb",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/negative.md",
+      "size": 671,
+      "sha256": "b61bcd66606892925f3397d666db3c9e82bba70ded24aa76888dbdba81b9b16a",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/positive.md",
+      "size": 553,
+      "sha256": "c315d54afd96bcb31b624ce1fc61dc46fef98034072f6b3870371339ecd45ea8",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/0850-baseline.log",
+      "size": 2567,
+      "sha256": "601a69ecb91d34d4584feed950f11921cff09ea4f110789dc1b25f0bfaad8e9a",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/0850-green.log",
+      "size": 1739,
+      "sha256": "db5705cfab9e8c9eecaf20761b9dbbc8808696a431d454d153e6dd076c408db0",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/0850-red.log",
+      "size": 1564,
+      "sha256": "a12e6cbdcb4fc700260cfa76f279eb5c7fdf372fa79e7a5eef73b0272179e2d3",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/0850-target.log",
+      "size": 5208,
+      "sha256": "e65d1044e84072c109f3284d187e66b44bf8ebd7094ac6789a8feaa6b740f080",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/0850-types.log",
+      "size": 77,
+      "sha256": "75f354901027aa19fb3c2bb964b5f47a2a4b525b83cb32d99646480bd5c2e933",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/criteria.log",
+      "size": 195,
+      "sha256": "dc1c23496814b859f43b7c43a6e0f125a675b492861a3634721d1692bbfddb72",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/historical.log",
+      "size": 195,
+      "sha256": "50a27dcbac95e559cc20c61bb5d042d13d2bd755ff05ff2542c6270f9b9318c7",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ARCHIVE-INVENTORY-01.md",
+      "size": 3464,
+      "sha256": "3a88c067a115bea2c085090162725d921ed3693a448531558a6ee84eef017701",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "src/core/archive-inventory.ts",
+      "size": 86388,
+      "sha256": "550ad156631f062a92275de48dd7d0badd9aaca381351cd0f6c5d35ec2c45b96",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "tests/archive-inventory.test.ts",
+      "size": 50036,
+      "sha256": "ea512ae55fcd6530ec5c06102cf697dcf8987087cad20e552fb6f7bd46040260",
+      "actor": "replacement-builder-d3-scope",
+      "time": "2026-12-18T00:48:09.311002+00:00",
+      "role": "builder"
+    }
+  ],
+  "selfReferencePolicy": "exact final commit and receipt and manifest blobs bound in outer handoff"
+}

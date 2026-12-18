@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ARCHIVE-INVENTORY-01",
+  "baseCommit": "74d01efc96c5fd1d2254d27b8afa49392c2fc620",
+  "model": "unverified",
+  "selfReferencePolicy": "Exact delivery OID and manifest blob are recorded by the outer handoff.",
+  "entries": [
+    {
+      "path": "src/core/archive-inventory.ts",
+      "size": 83988,
+      "sha256": "7bb5caf95fbb499799669d9e9c57a5606699e9ce5d9a912d87f8d01464fd9be0",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-18T00:37:28.647710+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "tests/archive-inventory.test.ts",
+      "size": 42289,
+      "sha256": "e9a918c906c0b2463e965c2b1c622d026232467cb4a9eb45ad6a36a1ead9399d",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-18T00:37:28.647710+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/tasks/\u4ea4\u4ed8-PF-ARCHIVE-INVENTORY-01.md",
+      "size": 4062,
+      "sha256": "a92264e98a103710d22e728266ed248b711c6c92c58835be8daec90dec401d7a",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-18T00:37:28.647710+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/red.log",
+      "size": 2532,
+      "sha256": "4c85b1235a5fc720d28d3585de5092524e53897f08a35eb1274c955595db7da0",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-18T00:37:28.647710+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/green-final.log",
+      "size": 1274,
+      "sha256": "475e01201444d74f90a4e2cc1a103807a33e2bd6b30172eb762ed4991bcf2ace",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-18T00:37:28.647710+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/typecheck-final.log",
+      "size": 48,
+      "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024",
+      "actor": "replacement-builder-d3",
+      "time": "2026-12-18T00:37:28.647710+00:00",
+      "role": "builder"
+    }
+  ]
+}

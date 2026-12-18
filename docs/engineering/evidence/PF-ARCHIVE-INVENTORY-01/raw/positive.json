@@ -1,0 +1,972 @@
+{
+  "mode": "positive",
+  "fixture": {
+    "root": "/private/tmp/flow-archive-probe-4BFrqi/repo",
+    "uniqueOid": "17dacc7a7e60cb8609af818a548db0af185448e3",
+    "untrackedContent": "untracked evidence\n",
+    "untrackedSha256": "2f9e9a3c201b033da439056f642117700f907aae34f4330aec8af9beb48fc2ec",
+    "expectedBlobOid": "e73dda1befff7ecaac5e86f8c07c541ee5e16549",
+    "wtMerged": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged",
+    "wtActive": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active",
+    "wtDirty": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty",
+    "artifactHashes": {
+      "wt-merged.md": "2887510fed19e45af50e853da24402b8b8daf214ff88370d475345da670f8f85",
+      "branch-merged.md": "925597772b558fa9905e5fed2723577aaa46d8961802ac3a0d503e7e6ca96310",
+      "branch-unique.md": "5f6e710f990cd30d603b336be9002e4fc7a954631b9aa097d58a6087b70619eb"
+    }
+  },
+  "command": "node scripts/archive-inventory.mjs --root=/private/tmp/flow-archive-probe-4BFrqi/repo --sessions=/private/tmp/flow-archive-probe-4BFrqi/repo/.inventory/sessions.json --ledger=/private/tmp/flow-archive-probe-4BFrqi/repo/.inventory/ledger.json --as-of=2026-12-18T00:00:00.000Z --json",
+  "exitCode": 0,
+  "stderr": "",
+  "stdoutJson": {
+    "schema": "archive-inventory.v1",
+    "schemaVersion": 1,
+    "asOf": "2026-12-18T00:00:00.000Z",
+    "readOnly": true,
+    "noDeletionRecommendation": true,
+    "destructiveActions": [],
+    "guards": {
+      "readOnly": true,
+      "fileWrites": false,
+      "gitMutations": false,
+      "followsSymlinks": false,
+      "deletionRecommended": false
+    },
+    "roots": [
+      {
+        "input": "/private/tmp/flow-archive-probe-4BFrqi/repo",
+        "resolved": "/private/tmp/flow-archive-probe-4BFrqi/repo"
+      }
+    ],
+    "repositories": [
+      {
+        "commonGitDir": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "rootWorktree": "/private/tmp/flow-archive-probe-4BFrqi/repo",
+        "primaryRef": "main",
+        "primaryOid": "988e5add32d047896b4c54642df200e079646892"
+      }
+    ],
+    "branches": [
+      {
+        "id": "branch:607a648f95d0:archive/merged",
+        "kind": "branch",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "name": "archive/merged",
+        "tipOid": "988e5add32d047896b4c54642df200e079646892",
+        "merged": true,
+        "mergedInto": "main",
+        "mergedIntoTipOid": "988e5add32d047896b4c54642df200e079646892",
+        "uniqueCommitOids": [],
+        "checkedOutIn": [
+          "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged"
+        ],
+        "inUse": false,
+        "activeSessionIds": [],
+        "ownerConfirmed": true,
+        "externalEvidencePresent": true,
+        "externalEvidenceIds": [
+          "ledger:eaf30c8a8d1d:L-wt-merged"
+        ],
+        "classification": "pending-archive",
+        "reasons": [
+          {
+            "code": "merged-confirmed-external-evidence",
+            "detail": "branch is merged into main, owner confirmed and external evidence present"
+          },
+          {
+            "code": "merged",
+            "detail": "tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "id": "branch:607a648f95d0:feature/merged",
+        "kind": "branch",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "name": "feature/merged",
+        "tipOid": "a723bd40dc6d4cf2706809885ff28c97343348c0",
+        "merged": true,
+        "mergedInto": "main",
+        "mergedIntoTipOid": "988e5add32d047896b4c54642df200e079646892",
+        "uniqueCommitOids": [],
+        "checkedOutIn": [],
+        "inUse": false,
+        "activeSessionIds": [],
+        "ownerConfirmed": true,
+        "externalEvidencePresent": true,
+        "externalEvidenceIds": [
+          "ledger:eaf30c8a8d1d:L-branch-merged"
+        ],
+        "classification": "pending-archive",
+        "reasons": [
+          {
+            "code": "merged-confirmed-external-evidence",
+            "detail": "branch is merged into main, owner confirmed and external evidence present"
+          },
+          {
+            "code": "merged",
+            "detail": "tip a723bd40dc6d4cf2706809885ff28c97343348c0 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "id": "branch:607a648f95d0:feature/unique",
+        "kind": "branch",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "name": "feature/unique",
+        "tipOid": "17dacc7a7e60cb8609af818a548db0af185448e3",
+        "merged": false,
+        "mergedInto": null,
+        "mergedIntoTipOid": null,
+        "uniqueCommitOids": [
+          "17dacc7a7e60cb8609af818a548db0af185448e3"
+        ],
+        "checkedOutIn": [],
+        "inUse": false,
+        "activeSessionIds": [],
+        "ownerConfirmed": true,
+        "externalEvidencePresent": true,
+        "externalEvidenceIds": [
+          "ledger:eaf30c8a8d1d:L-branch-unique"
+        ],
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "unique-commits",
+            "detail": "branch has 1 unique commit(s) not merged into main"
+          }
+        ]
+      },
+      {
+        "id": "branch:607a648f95d0:main",
+        "kind": "branch",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "name": "main",
+        "tipOid": "988e5add32d047896b4c54642df200e079646892",
+        "merged": true,
+        "mergedInto": "main",
+        "mergedIntoTipOid": "988e5add32d047896b4c54642df200e079646892",
+        "uniqueCommitOids": [],
+        "checkedOutIn": [
+          "/private/tmp/flow-archive-probe-4BFrqi/repo"
+        ],
+        "inUse": false,
+        "activeSessionIds": [],
+        "ownerConfirmed": false,
+        "externalEvidencePresent": false,
+        "externalEvidenceIds": [],
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "primary-branch",
+            "detail": "primary branch main is retained"
+          },
+          {
+            "code": "merged",
+            "detail": "tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "id": "branch:607a648f95d0:wip/active",
+        "kind": "branch",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "name": "wip/active",
+        "tipOid": "988e5add32d047896b4c54642df200e079646892",
+        "merged": true,
+        "mergedInto": "main",
+        "mergedIntoTipOid": "988e5add32d047896b4c54642df200e079646892",
+        "uniqueCommitOids": [],
+        "checkedOutIn": [
+          "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active"
+        ],
+        "inUse": true,
+        "activeSessionIds": [
+          "sess-active"
+        ],
+        "ownerConfirmed": true,
+        "externalEvidencePresent": false,
+        "externalEvidenceIds": [],
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "in-use-session",
+            "detail": "branch is used by active session(s): sess-active"
+          },
+          {
+            "code": "merged",
+            "detail": "tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "id": "branch:607a648f95d0:wip/dirty",
+        "kind": "branch",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "name": "wip/dirty",
+        "tipOid": "17dacc7a7e60cb8609af818a548db0af185448e3",
+        "merged": false,
+        "mergedInto": null,
+        "mergedIntoTipOid": null,
+        "uniqueCommitOids": [
+          "17dacc7a7e60cb8609af818a548db0af185448e3"
+        ],
+        "checkedOutIn": [
+          "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty"
+        ],
+        "inUse": false,
+        "activeSessionIds": [],
+        "ownerConfirmed": false,
+        "externalEvidencePresent": false,
+        "externalEvidenceIds": [],
+        "classification": "manual-review",
+        "reasons": [
+          {
+            "code": "associated-worktree-dirty",
+            "detail": "branch is checked out in a dirty or status-unknown worktree"
+          }
+        ]
+      }
+    ],
+    "mergedBranches": [
+      {
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "branch": "archive/merged",
+        "tipOid": "988e5add32d047896b4c54642df200e079646892",
+        "mergedInto": "main",
+        "mergedIntoTipOid": "988e5add32d047896b4c54642df200e079646892",
+        "reasons": [
+          {
+            "code": "merged",
+            "detail": "tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "branch": "feature/merged",
+        "tipOid": "a723bd40dc6d4cf2706809885ff28c97343348c0",
+        "mergedInto": "main",
+        "mergedIntoTipOid": "988e5add32d047896b4c54642df200e079646892",
+        "reasons": [
+          {
+            "code": "merged",
+            "detail": "tip a723bd40dc6d4cf2706809885ff28c97343348c0 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "branch": "main",
+        "tipOid": "988e5add32d047896b4c54642df200e079646892",
+        "mergedInto": "main",
+        "mergedIntoTipOid": "988e5add32d047896b4c54642df200e079646892",
+        "reasons": [
+          {
+            "code": "merged",
+            "detail": "tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "branch": "wip/active",
+        "tipOid": "988e5add32d047896b4c54642df200e079646892",
+        "mergedInto": "main",
+        "mergedIntoTipOid": "988e5add32d047896b4c54642df200e079646892",
+        "reasons": [
+          {
+            "code": "merged",
+            "detail": "tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      }
+    ],
+    "worktrees": [
+      {
+        "id": "worktree:607a648f95d0:/private/tmp/flow-archive-probe-4BFrqi/repo",
+        "kind": "worktree",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "path": "/private/tmp/flow-archive-probe-4BFrqi/repo",
+        "resolvedPath": "/private/tmp/flow-archive-probe-4BFrqi/repo",
+        "insideExplicitRoot": true,
+        "isMain": true,
+        "head": "988e5add32d047896b4c54642df200e079646892",
+        "branch": "main",
+        "detached": false,
+        "bare": false,
+        "locked": false,
+        "lockedReason": null,
+        "prunable": false,
+        "dirty": false,
+        "dirtyEntries": [],
+        "untrackedCount": 0,
+        "inUse": false,
+        "activeSessionIds": [],
+        "ownerConfirmed": false,
+        "owner": null,
+        "externalEvidencePresent": false,
+        "externalEvidenceIds": [],
+        "uniqueCommitOids": [],
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "primary-worktree",
+            "detail": "main worktree of the repository is retained"
+          }
+        ]
+      },
+      {
+        "id": "worktree:607a648f95d0:/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active",
+        "kind": "worktree",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "path": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active",
+        "resolvedPath": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active",
+        "insideExplicitRoot": true,
+        "isMain": false,
+        "head": "988e5add32d047896b4c54642df200e079646892",
+        "branch": "wip/active",
+        "detached": false,
+        "bare": false,
+        "locked": false,
+        "lockedReason": null,
+        "prunable": false,
+        "dirty": false,
+        "dirtyEntries": [],
+        "untrackedCount": 0,
+        "inUse": true,
+        "activeSessionIds": [
+          "sess-active"
+        ],
+        "ownerConfirmed": true,
+        "owner": "alice",
+        "externalEvidencePresent": false,
+        "externalEvidenceIds": [],
+        "uniqueCommitOids": [],
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "in-use-session",
+            "detail": "active session(s): sess-active(alice)"
+          }
+        ]
+      },
+      {
+        "id": "worktree:607a648f95d0:/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty",
+        "kind": "worktree",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "path": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty",
+        "resolvedPath": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty",
+        "insideExplicitRoot": true,
+        "isMain": false,
+        "head": "17dacc7a7e60cb8609af818a548db0af185448e3",
+        "branch": "wip/dirty",
+        "detached": false,
+        "bare": false,
+        "locked": false,
+        "lockedReason": null,
+        "prunable": false,
+        "dirty": true,
+        "dirtyEntries": [
+          "?? evidence.txt"
+        ],
+        "untrackedCount": 1,
+        "inUse": false,
+        "activeSessionIds": [],
+        "ownerConfirmed": false,
+        "owner": null,
+        "externalEvidencePresent": false,
+        "externalEvidenceIds": [],
+        "uniqueCommitOids": [
+          "17dacc7a7e60cb8609af818a548db0af185448e3"
+        ],
+        "classification": "manual-review",
+        "reasons": [
+          {
+            "code": "dirty-worktree",
+            "detail": "worktree has 1 changed/untracked entry(ies): ?? evidence.txt"
+          }
+        ]
+      },
+      {
+        "id": "worktree:607a648f95d0:/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged",
+        "kind": "worktree",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "path": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged",
+        "resolvedPath": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged",
+        "insideExplicitRoot": true,
+        "isMain": false,
+        "head": "988e5add32d047896b4c54642df200e079646892",
+        "branch": "archive/merged",
+        "detached": false,
+        "bare": false,
+        "locked": false,
+        "lockedReason": null,
+        "prunable": false,
+        "dirty": false,
+        "dirtyEntries": [],
+        "untrackedCount": 0,
+        "inUse": false,
+        "activeSessionIds": [],
+        "ownerConfirmed": true,
+        "owner": "alice",
+        "externalEvidencePresent": true,
+        "externalEvidenceIds": [
+          "ledger:eaf30c8a8d1d:L-wt-merged"
+        ],
+        "uniqueCommitOids": [],
+        "classification": "pending-archive",
+        "reasons": [
+          {
+            "code": "merged-clean-confirmed-external-evidence",
+            "detail": "branch archive/merged is merged into main; clean worktree, confirmed owner and external evidence present"
+          }
+        ]
+      }
+    ],
+    "uniqueCommits": [
+      {
+        "id": "commit:17dacc7a7e60cb8609af818a548db0af185448e3",
+        "kind": "unique-commit",
+        "repository": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+        "oid": "17dacc7a7e60cb8609af818a548db0af185448e3",
+        "branches": [
+          "feature/unique",
+          "wip/dirty"
+        ],
+        "subject": "unique commit",
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "unique-commit-preserve",
+            "detail": "unique unmerged commit reachable only from branch(es): feature/unique, wip/dirty"
+          }
+        ]
+      }
+    ],
+    "untrackedEvidence": [
+      {
+        "id": "untracked:.worktrees/wt-dirty:evidence.txt",
+        "kind": "untracked-evidence",
+        "worktree": ".worktrees/wt-dirty",
+        "path": "evidence.txt",
+        "resolvedPath": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty/evidence.txt",
+        "insideExplicitRoot": true,
+        "symlink": false,
+        "size": 19,
+        "sha256": "2f9e9a3c201b033da439056f642117700f907aae34f4330aec8af9beb48fc2ec",
+        "gitBlobOid": "e73dda1befff7ecaac5e86f8c07c541ee5e16549",
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "untracked-original-preserve",
+            "detail": "untracked original is preserved as evidence, never removed"
+          }
+        ]
+      }
+    ],
+    "inUseResources": [
+      {
+        "id": "session:sess-active",
+        "kind": "in-use-resource",
+        "resourceKind": "session",
+        "sessionId": "sess-active",
+        "owner": "alice",
+        "state": "active",
+        "active": true,
+        "worktree": ".worktrees/wt-active",
+        "branch": null,
+        "targetInsideExplicitRoot": true,
+        "sourceFile": ".inventory/sessions.json",
+        "sourceSha256": "7d360232e71698925f2cca8b2bb5f759d19d2311399d0c13aa91d489901a49e2",
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "in-use-session",
+            "detail": "active session sess-active owned by alice"
+          }
+        ]
+      }
+    ],
+    "externalLedgerReferences": [
+      {
+        "id": "ledger:eaf30c8a8d1d:L-wt-merged",
+        "kind": "external-ledger-reference",
+        "referenceId": "L-wt-merged",
+        "sourceFile": ".inventory/ledger.json",
+        "sourceSha256": "eaf30c8a8d1d4769c74dd541bfc7596094d52075966dd5a190d4aa1fa418557b",
+        "targetWorktree": ".worktrees/wt-merged",
+        "targetBranch": "archive/merged",
+        "targetCommit": null,
+        "owner": "alice",
+        "ownerConfirmed": true,
+        "artifact": "artifacts/wt-merged.md",
+        "artifactResolvedPath": "/private/tmp/flow-archive-probe-4BFrqi/repo/.inventory/artifacts/wt-merged.md",
+        "artifactSize": 31,
+        "artifactSha256": "2887510fed19e45af50e853da24402b8b8daf214ff88370d475345da670f8f85",
+        "expectedSha256": "2887510fed19e45af50e853da24402b8b8daf214ff88370d475345da670f8f85",
+        "usableExternalEvidence": true,
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "external-ledger-reference",
+            "detail": "valid external ledger reference L-wt-merged"
+          }
+        ]
+      },
+      {
+        "id": "ledger:eaf30c8a8d1d:L-branch-merged",
+        "kind": "external-ledger-reference",
+        "referenceId": "L-branch-merged",
+        "sourceFile": ".inventory/ledger.json",
+        "sourceSha256": "eaf30c8a8d1d4769c74dd541bfc7596094d52075966dd5a190d4aa1fa418557b",
+        "targetWorktree": null,
+        "targetBranch": "feature/merged",
+        "targetCommit": null,
+        "owner": "alice",
+        "ownerConfirmed": true,
+        "artifact": "artifacts/branch-merged.md",
+        "artifactResolvedPath": "/private/tmp/flow-archive-probe-4BFrqi/repo/.inventory/artifacts/branch-merged.md",
+        "artifactSize": 36,
+        "artifactSha256": "925597772b558fa9905e5fed2723577aaa46d8961802ac3a0d503e7e6ca96310",
+        "expectedSha256": "925597772b558fa9905e5fed2723577aaa46d8961802ac3a0d503e7e6ca96310",
+        "usableExternalEvidence": true,
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "external-ledger-reference",
+            "detail": "valid external ledger reference L-branch-merged"
+          }
+        ]
+      },
+      {
+        "id": "ledger:eaf30c8a8d1d:L-branch-unique",
+        "kind": "external-ledger-reference",
+        "referenceId": "L-branch-unique",
+        "sourceFile": ".inventory/ledger.json",
+        "sourceSha256": "eaf30c8a8d1d4769c74dd541bfc7596094d52075966dd5a190d4aa1fa418557b",
+        "targetWorktree": null,
+        "targetBranch": "feature/unique",
+        "targetCommit": null,
+        "owner": "alice",
+        "ownerConfirmed": true,
+        "artifact": "artifacts/branch-unique.md",
+        "artifactResolvedPath": "/private/tmp/flow-archive-probe-4BFrqi/repo/.inventory/artifacts/branch-unique.md",
+        "artifactSize": 36,
+        "artifactSha256": "5f6e710f990cd30d603b336be9002e4fc7a954631b9aa097d58a6087b70619eb",
+        "expectedSha256": "5f6e710f990cd30d603b336be9002e4fc7a954631b9aa097d58a6087b70619eb",
+        "usableExternalEvidence": true,
+        "classification": "keep",
+        "reasons": [
+          {
+            "code": "external-ledger-reference",
+            "detail": "valid external ledger reference L-branch-unique"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "branch:607a648f95d0:archive/merged",
+        "kind": "branch",
+        "classification": "pending-archive",
+        "oid": "988e5add32d047896b4c54642df200e079646892",
+        "path": null,
+        "ref": "archive/merged",
+        "reasons": [
+          {
+            "code": "merged-confirmed-external-evidence",
+            "detail": "branch is merged into main, owner confirmed and external evidence present"
+          },
+          {
+            "code": "merged",
+            "detail": "tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "id": "branch:607a648f95d0:feature/merged",
+        "kind": "branch",
+        "classification": "pending-archive",
+        "oid": "a723bd40dc6d4cf2706809885ff28c97343348c0",
+        "path": null,
+        "ref": "feature/merged",
+        "reasons": [
+          {
+            "code": "merged-confirmed-external-evidence",
+            "detail": "branch is merged into main, owner confirmed and external evidence present"
+          },
+          {
+            "code": "merged",
+            "detail": "tip a723bd40dc6d4cf2706809885ff28c97343348c0 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "id": "branch:607a648f95d0:feature/unique",
+        "kind": "branch",
+        "classification": "keep",
+        "oid": "17dacc7a7e60cb8609af818a548db0af185448e3",
+        "path": null,
+        "ref": "feature/unique",
+        "reasons": [
+          {
+            "code": "unique-commits",
+            "detail": "branch has 1 unique commit(s) not merged into main"
+          }
+        ]
+      },
+      {
+        "id": "branch:607a648f95d0:main",
+        "kind": "branch",
+        "classification": "keep",
+        "oid": "988e5add32d047896b4c54642df200e079646892",
+        "path": null,
+        "ref": "main",
+        "reasons": [
+          {
+            "code": "primary-branch",
+            "detail": "primary branch main is retained"
+          },
+          {
+            "code": "merged",
+            "detail": "tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "id": "branch:607a648f95d0:wip/active",
+        "kind": "branch",
+        "classification": "keep",
+        "oid": "988e5add32d047896b4c54642df200e079646892",
+        "path": null,
+        "ref": "wip/active",
+        "reasons": [
+          {
+            "code": "in-use-session",
+            "detail": "branch is used by active session(s): sess-active"
+          },
+          {
+            "code": "merged",
+            "detail": "tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892"
+          }
+        ]
+      },
+      {
+        "id": "branch:607a648f95d0:wip/dirty",
+        "kind": "branch",
+        "classification": "manual-review",
+        "oid": "17dacc7a7e60cb8609af818a548db0af185448e3",
+        "path": null,
+        "ref": "wip/dirty",
+        "reasons": [
+          {
+            "code": "associated-worktree-dirty",
+            "detail": "branch is checked out in a dirty or status-unknown worktree"
+          }
+        ]
+      },
+      {
+        "id": "worktree:607a648f95d0:/private/tmp/flow-archive-probe-4BFrqi/repo",
+        "kind": "worktree",
+        "classification": "keep",
+        "oid": "988e5add32d047896b4c54642df200e079646892",
+        "path": "/private/tmp/flow-archive-probe-4BFrqi/repo",
+        "ref": "main",
+        "reasons": [
+          {
+            "code": "primary-worktree",
+            "detail": "main worktree of the repository is retained"
+          }
+        ]
+      },
+      {
+        "id": "worktree:607a648f95d0:/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active",
+        "kind": "worktree",
+        "classification": "keep",
+        "oid": "988e5add32d047896b4c54642df200e079646892",
+        "path": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active",
+        "ref": "wip/active",
+        "reasons": [
+          {
+            "code": "in-use-session",
+            "detail": "active session(s): sess-active(alice)"
+          }
+        ]
+      },
+      {
+        "id": "worktree:607a648f95d0:/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty",
+        "kind": "worktree",
+        "classification": "manual-review",
+        "oid": "17dacc7a7e60cb8609af818a548db0af185448e3",
+        "path": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty",
+        "ref": "wip/dirty",
+        "reasons": [
+          {
+            "code": "dirty-worktree",
+            "detail": "worktree has 1 changed/untracked entry(ies): ?? evidence.txt"
+          }
+        ]
+      },
+      {
+        "id": "worktree:607a648f95d0:/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged",
+        "kind": "worktree",
+        "classification": "pending-archive",
+        "oid": "988e5add32d047896b4c54642df200e079646892",
+        "path": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged",
+        "ref": "archive/merged",
+        "reasons": [
+          {
+            "code": "merged-clean-confirmed-external-evidence",
+            "detail": "branch archive/merged is merged into main; clean worktree, confirmed owner and external evidence present"
+          }
+        ]
+      },
+      {
+        "id": "commit:17dacc7a7e60cb8609af818a548db0af185448e3",
+        "kind": "unique-commit",
+        "classification": "keep",
+        "oid": "17dacc7a7e60cb8609af818a548db0af185448e3",
+        "path": null,
+        "ref": null,
+        "reasons": [
+          {
+            "code": "unique-commit-preserve",
+            "detail": "unique unmerged commit reachable only from branch(es): feature/unique, wip/dirty"
+          }
+        ]
+      },
+      {
+        "id": "session:sess-active",
+        "kind": "in-use-resource",
+        "classification": "keep",
+        "oid": null,
+        "path": ".worktrees/wt-active",
+        "ref": null,
+        "reasons": [
+          {
+            "code": "in-use-session",
+            "detail": "active session sess-active owned by alice"
+          }
+        ]
+      },
+      {
+        "id": "ledger:eaf30c8a8d1d:L-wt-merged",
+        "kind": "external-ledger-reference",
+        "classification": "keep",
+        "oid": null,
+        "path": ".worktrees/wt-merged",
+        "ref": "archive/merged",
+        "reasons": [
+          {
+            "code": "external-ledger-reference",
+            "detail": "valid external ledger reference L-wt-merged"
+          }
+        ]
+      },
+      {
+        "id": "ledger:eaf30c8a8d1d:L-branch-merged",
+        "kind": "external-ledger-reference",
+        "classification": "keep",
+        "oid": null,
+        "path": null,
+        "ref": "feature/merged",
+        "reasons": [
+          {
+            "code": "external-ledger-reference",
+            "detail": "valid external ledger reference L-branch-merged"
+          }
+        ]
+      },
+      {
+        "id": "ledger:eaf30c8a8d1d:L-branch-unique",
+        "kind": "external-ledger-reference",
+        "classification": "keep",
+        "oid": null,
+        "path": null,
+        "ref": "feature/unique",
+        "reasons": [
+          {
+            "code": "external-ledger-reference",
+            "detail": "valid external ledger reference L-branch-unique"
+          }
+        ]
+      },
+      {
+        "id": "untracked:.worktrees/wt-dirty:evidence.txt",
+        "kind": "untracked-evidence",
+        "classification": "keep",
+        "oid": "e73dda1befff7ecaac5e86f8c07c541ee5e16549",
+        "path": "evidence.txt",
+        "ref": null,
+        "reasons": [
+          {
+            "code": "untracked-original-preserve",
+            "detail": "untracked original is preserved as evidence, never removed"
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "total": 16,
+      "byClassification": {
+        "keep": 11,
+        "pending-archive": 3,
+        "manual-review": 2
+      },
+      "byKind": {
+        "branch": {
+          "keep": 3,
+          "pending-archive": 2,
+          "manual-review": 1
+        },
+        "worktree": {
+          "keep": 2,
+          "pending-archive": 1,
+          "manual-review": 1
+        },
+        "unique-commit": {
+          "keep": 1,
+          "pending-archive": 0,
+          "manual-review": 0
+        },
+        "in-use-resource": {
+          "keep": 1,
+          "pending-archive": 0,
+          "manual-review": 0
+        },
+        "external-ledger-reference": {
+          "keep": 3,
+          "pending-archive": 0,
+          "manual-review": 0
+        },
+        "untracked-evidence": {
+          "keep": 1,
+          "pending-archive": 0,
+          "manual-review": 0
+        }
+      }
+    },
+    "readOnlyCheck": {
+      "unchanged": true,
+      "checks": [
+        {
+          "kind": "refs",
+          "target": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+          "beforeSha256": "5aeaf3d743c03fbd6d355252528e65020e1a8599373f716a09daf16d260d897d",
+          "afterSha256": "5aeaf3d743c03fbd6d355252528e65020e1a8599373f716a09daf16d260d897d",
+          "equal": true
+        },
+        {
+          "kind": "worktree-list",
+          "target": "/private/tmp/flow-archive-probe-4BFrqi/repo/.git",
+          "beforeSha256": "f77f650966f64f5b053c817b46ba37ab4f92806a18d3f83bf7f43f4351d322be",
+          "afterSha256": "f77f650966f64f5b053c817b46ba37ab4f92806a18d3f83bf7f43f4351d322be",
+          "equal": true
+        },
+        {
+          "kind": "index",
+          "target": "/private/tmp/flow-archive-probe-4BFrqi/repo",
+          "beforeSha256": "77c62905694e26982793b845c758e54cefb21137a7094ebeb0e26c9c9134f1bb",
+          "afterSha256": "77c62905694e26982793b845c758e54cefb21137a7094ebeb0e26c9c9134f1bb",
+          "equal": true
+        },
+        {
+          "kind": "index",
+          "target": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active",
+          "beforeSha256": "9436e76a6b07146297f50bbcaa7aa666db6268c8fc893b34717d9ceea8c96558",
+          "afterSha256": "9436e76a6b07146297f50bbcaa7aa666db6268c8fc893b34717d9ceea8c96558",
+          "equal": true
+        },
+        {
+          "kind": "index",
+          "target": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty",
+          "beforeSha256": "5e50b82cc3913bdbb4f09857ec8524427116066f7b5f509c40cd7c9be9d41bbe",
+          "afterSha256": "5e50b82cc3913bdbb4f09857ec8524427116066f7b5f509c40cd7c9be9d41bbe",
+          "equal": true
+        },
+        {
+          "kind": "index",
+          "target": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged",
+          "beforeSha256": "16f81929902535704c2ebd70a50bcbf48bbe208d3432fa20290135714ee1d63b",
+          "afterSha256": "16f81929902535704c2ebd70a50bcbf48bbe208d3432fa20290135714ee1d63b",
+          "equal": true
+        },
+        {
+          "kind": "worktree",
+          "target": "/private/tmp/flow-archive-probe-4BFrqi/repo",
+          "beforeSha256": "78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a",
+          "afterSha256": "78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a",
+          "equal": true
+        },
+        {
+          "kind": "worktree",
+          "target": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active",
+          "beforeSha256": "78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a",
+          "afterSha256": "78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a",
+          "equal": true
+        },
+        {
+          "kind": "worktree",
+          "target": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty",
+          "beforeSha256": "c36defddc982e96b57d0519447d22a02070a8f96ea61843dadaa3b466b0c1929",
+          "afterSha256": "c36defddc982e96b57d0519447d22a02070a8f96ea61843dadaa3b466b0c1929",
+          "equal": true
+        },
+        {
+          "kind": "worktree",
+          "target": "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged",
+          "beforeSha256": "78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a",
+          "afterSha256": "78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a",
+          "equal": true
+        }
+      ],
+      "diffs": [],
+      "beforeSnapshotSha256": "93c5e63f452b4997db86bf529615ab6ce99a9d56eaccc6358820bf2345703ea1",
+      "afterSnapshotSha256": "93c5e63f452b4997db86bf529615ab6ce99a9d56eaccc6358820bf2345703ea1"
+    },
+    "diagnostics": [],
+    "rejectedInputs": []
+  },
+  "human": {
+    "command": "node scripts/archive-inventory.mjs --root=/private/tmp/flow-archive-probe-4BFrqi/repo --sessions=/private/tmp/flow-archive-probe-4BFrqi/repo/.inventory/sessions.json --ledger=/private/tmp/flow-archive-probe-4BFrqi/repo/.inventory/ledger.json --as-of=2026-12-18T00:00:00.000Z",
+    "exitCode": 0,
+    "stderr": "",
+    "stdout": "archive-inventory.v1 (1) read-only inventory\nasOf: 2026-12-18T00:00:00.000Z\nguards: readOnly=true fileWrites=false gitMutations=false followsSymlinks=false deletionRecommended=false\nroots: /private/tmp/flow-archive-probe-4BFrqi/repo\nrepository: commonDir=/private/tmp/flow-archive-probe-4BFrqi/repo/.git primary=main@988e5add32d047896b4c54642df200e079646892\nbranches:\n  [pending-archive] archive/merged tip=988e5add32d047896b4c54642df200e079646892 merged=yes into=main@988e5add32d047896b4c54642df200e079646892 reasons=merged-confirmed-external-evidence(branch is merged into main, owner confirmed and external evidence present); merged(tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892)\n  [pending-archive] feature/merged tip=a723bd40dc6d4cf2706809885ff28c97343348c0 merged=yes into=main@988e5add32d047896b4c54642df200e079646892 reasons=merged-confirmed-external-evidence(branch is merged into main, owner confirmed and external evidence present); merged(tip a723bd40dc6d4cf2706809885ff28c97343348c0 is an ancestor of main@988e5add32d047896b4c54642df200e079646892)\n  [keep] feature/unique tip=17dacc7a7e60cb8609af818a548db0af185448e3 merged=no unique=17dacc7a7e60cb8609af818a548db0af185448e3 reasons=unique-commits(branch has 1 unique commit(s) not merged into main)\n  [keep] main tip=988e5add32d047896b4c54642df200e079646892 merged=yes into=main@988e5add32d047896b4c54642df200e079646892 reasons=primary-branch(primary branch main is retained); merged(tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892)\n  [keep] wip/active tip=988e5add32d047896b4c54642df200e079646892 merged=yes into=main@988e5add32d047896b4c54642df200e079646892 reasons=in-use-session(branch is used by active session(s): sess-active); merged(tip 988e5add32d047896b4c54642df200e079646892 is an ancestor of main@988e5add32d047896b4c54642df200e079646892)\n  [manual-review] wip/dirty tip=17dacc7a7e60cb8609af818a548db0af185448e3 merged=no unique=17dacc7a7e60cb8609af818a548db0af185448e3 reasons=associated-worktree-dirty(branch is checked out in a dirty or status-unknown worktree)\nmerged branches:\n  archive/merged tip=988e5add32d047896b4c54642df200e079646892 into=main@988e5add32d047896b4c54642df200e079646892\n  feature/merged tip=a723bd40dc6d4cf2706809885ff28c97343348c0 into=main@988e5add32d047896b4c54642df200e079646892\n  main tip=988e5add32d047896b4c54642df200e079646892 into=main@988e5add32d047896b4c54642df200e079646892\n  wip/active tip=988e5add32d047896b4c54642df200e079646892 into=main@988e5add32d047896b4c54642df200e079646892\nunique commits:\n  [keep] 17dacc7a7e60cb8609af818a548db0af185448e3 branches=feature/unique,wip/dirty subject=unique commit reasons=unique-commit-preserve(unique unmerged commit reachable only from branch(es): feature/unique, wip/dirty)\nworktrees:\n  [keep] /private/tmp/flow-archive-probe-4BFrqi/repo branch=main head=988e5add32d047896b4c54642df200e079646892 dirty=no inUse=no reasons=primary-worktree(main worktree of the repository is retained)\n  [keep] /private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active branch=wip/active head=988e5add32d047896b4c54642df200e079646892 dirty=no inUse=yes reasons=in-use-session(active session(s): sess-active(alice))\n  [manual-review] /private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty branch=wip/dirty head=17dacc7a7e60cb8609af818a548db0af185448e3 dirty=yes inUse=no reasons=dirty-worktree(worktree has 1 changed/untracked entry(ies): ?? evidence.txt)\n  [pending-archive] /private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged branch=archive/merged head=988e5add32d047896b4c54642df200e079646892 dirty=no inUse=no reasons=merged-clean-confirmed-external-evidence(branch archive/merged is merged into main; clean worktree, confirmed owner and external evidence present)\nuntracked evidence:\n  [keep] .worktrees/wt-dirty/evidence.txt size=19 sha256=2f9e9a3c201b033da439056f642117700f907aae34f4330aec8af9beb48fc2ec blobOid=e73dda1befff7ecaac5e86f8c07c541ee5e16549 reasons=untracked-original-preserve(untracked original is preserved as evidence, never removed)\nin-use resources:\n  [keep] session=sess-active owner=alice state=active worktree=.worktrees/wt-active reasons=in-use-session(active session sess-active owned by alice)\nexternal ledger references:\n  [keep] L-wt-merged worktree=.worktrees/wt-merged branch=archive/merged commit=- artifact=artifacts/wt-merged.md sha256=2887510fed19e45af50e853da24402b8b8daf214ff88370d475345da670f8f85 reasons=external-ledger-reference(valid external ledger reference L-wt-merged)\n  [keep] L-branch-merged worktree=- branch=feature/merged commit=- artifact=artifacts/branch-merged.md sha256=925597772b558fa9905e5fed2723577aaa46d8961802ac3a0d503e7e6ca96310 reasons=external-ledger-reference(valid external ledger reference L-branch-merged)\n  [keep] L-branch-unique worktree=- branch=feature/unique commit=- artifact=artifacts/branch-unique.md sha256=5f6e710f990cd30d603b336be9002e4fc7a954631b9aa097d58a6087b70619eb reasons=external-ledger-reference(valid external ledger reference L-branch-unique)\nsummary: total=16 keep=11 pending-archive=3 manual-review=2\nread-only check: unchanged=yes checks=10 before=93c5e63f452b4997db86bf529615ab6ce99a9d56eaccc6358820bf2345703ea1 after=93c5e63f452b4997db86bf529615ab6ce99a9d56eaccc6358820bf2345703ea1\n  refs /private/tmp/flow-archive-probe-4BFrqi/repo/.git equal=yes before=5aeaf3d743c03fbd6d355252528e65020e1a8599373f716a09daf16d260d897d after=5aeaf3d743c03fbd6d355252528e65020e1a8599373f716a09daf16d260d897d\n  worktree-list /private/tmp/flow-archive-probe-4BFrqi/repo/.git equal=yes before=f77f650966f64f5b053c817b46ba37ab4f92806a18d3f83bf7f43f4351d322be after=f77f650966f64f5b053c817b46ba37ab4f92806a18d3f83bf7f43f4351d322be\n  index /private/tmp/flow-archive-probe-4BFrqi/repo equal=yes before=77c62905694e26982793b845c758e54cefb21137a7094ebeb0e26c9c9134f1bb after=77c62905694e26982793b845c758e54cefb21137a7094ebeb0e26c9c9134f1bb\n  index /private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active equal=yes before=9436e76a6b07146297f50bbcaa7aa666db6268c8fc893b34717d9ceea8c96558 after=9436e76a6b07146297f50bbcaa7aa666db6268c8fc893b34717d9ceea8c96558\n  index /private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty equal=yes before=5e50b82cc3913bdbb4f09857ec8524427116066f7b5f509c40cd7c9be9d41bbe after=5e50b82cc3913bdbb4f09857ec8524427116066f7b5f509c40cd7c9be9d41bbe\n  index /private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged equal=yes before=16f81929902535704c2ebd70a50bcbf48bbe208d3432fa20290135714ee1d63b after=16f81929902535704c2ebd70a50bcbf48bbe208d3432fa20290135714ee1d63b\n  worktree /private/tmp/flow-archive-probe-4BFrqi/repo equal=yes before=78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a after=78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a\n  worktree /private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active equal=yes before=78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a after=78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a\n  worktree /private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty equal=yes before=c36defddc982e96b57d0519447d22a02070a8f96ea61843dadaa3b466b0c1929 after=c36defddc982e96b57d0519447d22a02070a8f96ea61843dadaa3b466b0c1929\n  worktree /private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged equal=yes before=78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a after=78db9d9be485aadf64db2382c22dfe8aa4a67e5cad55329e760a888589969a6a\n"
+  },
+  "before": {
+    "refsSha256": "5aeaf3d743c03fbd6d355252528e65020e1a8599373f716a09daf16d260d897d",
+    "worktreeListSha256": "f77f650966f64f5b053c817b46ba37ab4f92806a18d3f83bf7f43f4351d322be",
+    "indexes": {
+      "/private/tmp/flow-archive-probe-4BFrqi/repo": "77c62905694e26982793b845c758e54cefb21137a7094ebeb0e26c9c9134f1bb",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged": "16f81929902535704c2ebd70a50bcbf48bbe208d3432fa20290135714ee1d63b",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active": "9436e76a6b07146297f50bbcaa7aa666db6268c8fc893b34717d9ceea8c96558",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty": "5e50b82cc3913bdbb4f09857ec8524427116066f7b5f509c40cd7c9be9d41bbe"
+    },
+    "statuses": {
+      "/private/tmp/flow-archive-probe-4BFrqi/repo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty": "fa78f9904fab251499047bd8236e6bf35790505776ab8c8e93faa0d74b4eb9dc"
+    },
+    "combinedSha256": "9b1ea09357f054e975be6c0222044baa24b1ad0161360254ea5f4aa59c5428b6"
+  },
+  "after": {
+    "refsSha256": "5aeaf3d743c03fbd6d355252528e65020e1a8599373f716a09daf16d260d897d",
+    "worktreeListSha256": "f77f650966f64f5b053c817b46ba37ab4f92806a18d3f83bf7f43f4351d322be",
+    "indexes": {
+      "/private/tmp/flow-archive-probe-4BFrqi/repo": "77c62905694e26982793b845c758e54cefb21137a7094ebeb0e26c9c9134f1bb",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged": "16f81929902535704c2ebd70a50bcbf48bbe208d3432fa20290135714ee1d63b",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active": "9436e76a6b07146297f50bbcaa7aa666db6268c8fc893b34717d9ceea8c96558",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty": "5e50b82cc3913bdbb4f09857ec8524427116066f7b5f509c40cd7c9be9d41bbe"
+    },
+    "statuses": {
+      "/private/tmp/flow-archive-probe-4BFrqi/repo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-merged": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-active": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/private/tmp/flow-archive-probe-4BFrqi/repo/.worktrees/wt-dirty": "fa78f9904fab251499047bd8236e6bf35790505776ab8c8e93faa0d74b4eb9dc"
+    },
+    "combinedSha256": "9b1ea09357f054e975be6c0222044baa24b1ad0161360254ea5f4aa59c5428b6"
+  },
+  "stateIdentical": true
+}

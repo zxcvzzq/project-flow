@@ -1,0 +1,25 @@
+argv:
+node
+--test
+--test-name-pattern=D3 0850:
+tests/archive-inventory.test.ts
+exit: 0
+stdout:
+D3 0850 {"label":"outside absolute","expected":["pending-archive","pending-archive"],"actualWorktrees":["pending-archive","pending-archive"],"actualBranches":["pending-archive","pending-archive"]}
+D3 0850 {"label":"outside relative","expected":["pending-archive","pending-archive"],"actualWorktrees":["pending-archive","pending-archive"],"actualBranches":["pending-archive","pending-archive"]}
+D3 0850 {"label":"outside plus known local branch","expected":["keep","manual-review"],"actualWorktrees":["keep","manual-review"],"actualBranches":["keep","manual-review"]}
+D3 0850 {"label":"outside plus unresolved branch","expected":["manual-review","manual-review"],"actualWorktrees":["manual-review","manual-review"],"actualBranches":["manual-review","manual-review"]}
+D3 0850 {"label":"outside plus malformed association","expected":["manual-review","manual-review"],"actualWorktrees":["manual-review","manual-review"],"actualBranches":["manual-review","manual-review"]}
+D3 0850 {"label":"outside plus unknown state itself","expected":["manual-review","manual-review"],"actualWorktrees":["manual-review","manual-review"],"actualBranches":["manual-review","manual-review"]}
+D3 0850 {"label":"outside alongside a separate unresolved active row","expected":["manual-review","manual-review"],"actualWorktrees":["manual-review","manual-review"],"actualBranches":["manual-review","manual-review"]}
+✔ D3 0850: exclusively external paths do not taint local history, but any ambiguous association still holds it (3987.693042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4075.113083
+
+stderr:
