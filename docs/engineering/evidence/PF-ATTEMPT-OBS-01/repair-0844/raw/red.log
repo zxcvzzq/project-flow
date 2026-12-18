@@ -1,0 +1,63 @@
+command: node --test --test-name-pattern='C1 repair:' tests/attempt-observation.test.ts
+exit: 1
+--- stdout ---
+✖ C1 repair: durable policy observation is visible in public status without mutation (202.917542ms)
+✖ C1 repair: uncommitted WAL start cannot leave a phantom idle marker after rollback (52.230167ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 378.5765
+
+✖ failing tests:
+
+test at tests/attempt-observation.test.ts:104:1
+✖ C1 repair: durable policy observation is visible in public status without mutation (202.917542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'running'
+  - 'needs_assignment'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/C1/followup-0844/candidate/tests/attempt-observation.test.ts:118:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'running',
+    expected: 'needs_assignment',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/attempt-observation.test.ts:128:1
+✖ C1 repair: uncommitted WAL start cannot leave a phantom idle marker after rollback (52.230167ms)
+  AssertionError [ERR_ASSERTION]: rows
+  + actual - expected
+  
+  + [
+  +   'attempt-idle-b44485f9bb8f29e55b8bfdf7cdfc7f609c258555421d95c5d0dfabebb25c3ba6'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/C1/followup-0844/candidate/tests/attempt-observation.test.ts:139:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'attempt-idle-b44485f9bb8f29e55b8bfdf7cdfc7f609c258555421d95c5d0dfabebb25c3ba6' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+--- stderr ---

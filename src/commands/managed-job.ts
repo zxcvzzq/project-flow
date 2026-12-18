@@ -53,6 +53,7 @@ import {
 import { basename, dirname, join, resolve } from 'node:path';
 import { JobJournal, resolveProjectKey } from '../core/job-journal.ts';
 import type { EventInput, JournalEvent, OutboxRecord } from '../core/job-journal.ts';
+import { projectAttemptObservations, type AttemptObservation } from '../core/attempt-observation.ts';
 import { NotificationSender } from '../core/job-notifications.ts';
 import { RunReducer, isoToMs, msToIso } from '../core/managed-job.ts';
 import type { NormalizedEvent, RunProjection } from '../core/managed-job.ts';
@@ -771,29 +772,37 @@ export interface JobStatusResult {
   decisions: RunProjection['decisions'];
   needsAssignmentReason: string | null;
   deadlines: Array<{ attempt: number; soft: string | null; hard: string | null }>;
+  attemptObservations: AttemptObservation[];
   notifications: Array<{ eventId: string; kind: string; state: string; outboxPending: boolean }>;
   journal: { events: number; outboxPending: string[]; acksEffective: number; ledgerRoot: string };
   activePolls: 0;
 }
+
+const POLICY_REVIEW_REASON = 'policy_observation:human_review';
 
 export function normalizeRunId(value: string): string {
   const trimmed = value.trim();
   return trimmed.startsWith('JOB-') ? trimmed.slice(4) : trimmed;
 }
 
-export function jobStatus(input: { runId: string; ledgerRoot?: string }): JobStatusResult {
+export function jobStatus(input: { runId: string; ledgerRoot?: string; observedAtMs?: number }): JobStatusResult {
   const ledgerRoot = input.ledgerRoot !== undefined ? resolve(input.ledgerRoot) : defaultLedgerRoot();
   const runId = normalizeRunId(input.runId);
   if (!/^[0-9a-fA-F-]{8,64}$/.test(runId)) {
     throw new ManagedJobInputError(`Invalid run id ${input.runId}.`, 'Pass the runId (or JOB-<runId>) returned by flow run --managed.');
   }
   const ledger = findRun(ledgerRoot, runId);
-  return statusFrom(ledger, ledgerRoot, runId);
+  return statusFrom(ledger, ledgerRoot, runId, input.observedAtMs);
 }
 
-function statusFrom(ledger: ManagedLedger, ledgerRoot: string, runId: string): JobStatusResult {
+function statusFrom(ledger: ManagedLedger, ledgerRoot: string, runId: string, nowMs = Date.now()): JobStatusResult {
   const events = ledger.runEvents(runId);
   const projection = ledger.reducerFor(runId).project();
+  const attemptObservations = projectAttemptObservations(events, nowMs);
+  // Overlay a read-only human-review status from original durable evidence.
+  // Never manufacture a transition/version or supersede a recorded ending.
+  const pausedForPolicy = projection.state !== 'succeeded' && projection.state !== 'stopped_auth' &&
+    projection.state !== 'cancelled' && attemptObservations.some((row) => row.finished?.outcome === 'policy');
   const deadlines: JobStatusResult['deadlines'] = [];
   for (const event of events) {
     if (event.type === 'attempt_started' && event.attempt !== null) {
@@ -831,7 +840,7 @@ function statusFrom(ledger: ManagedLedger, ledgerRoot: string, runId: string): J
     runId,
     taskId: projection.taskId,
     projectKey: projection.projectKey,
-    state: String(projection.state),
+    state: pausedForPolicy ? 'needs_assignment' : String(projection.state),
     stateVersion: ledger.runVersion(runId),
     versionSource: 'events',
     counts,
@@ -839,8 +848,9 @@ function statusFrom(ledger: ManagedLedger, ledgerRoot: string, runId: string): J
     admission: projection.admission,
     tokens: projection.tokens,
     decisions: projection.decisions,
-    needsAssignmentReason: projection.needsAssignmentReason,
+    needsAssignmentReason: projection.needsAssignmentReason ?? (pausedForPolicy ? POLICY_REVIEW_REASON : null),
     deadlines,
+    attemptObservations,
     notifications,
     journal: {
       events: events.length,
@@ -892,6 +902,15 @@ async function recoverPass(
   // decisions are made on top of it (contract §5 recovery).
   ledger.recoverJournal();
   const events = ledger.runEvents(runId);
+  // A durable policy stop requires human handling. This observer does not
+  // interpret it as quota, mutate the evidence, or invoke the existing driver.
+  if (projectAttemptObservations(events, isoToMs(now)).some((row) => row.finished?.outcome === 'policy')) {
+    const recordedState = String(ledger.reducerFor(runId).project().state);
+    const terminal = isTerminalState(recordedState);
+    return { ok: true, runId, state: terminal ? recordedState : 'needs_assignment',
+      decided: terminal ? [] : [POLICY_REVIEW_REASON],
+      launches: [], quarantined: [], notifications: [], fsyncs: ledger.fsyncCount };
+  }
   const plan = fullPlan(events);
   if (plan.repoDir === '' || !existsSync(plan.repoDir)) plan.repoDir = process.cwd();
   const decided: string[] = [];

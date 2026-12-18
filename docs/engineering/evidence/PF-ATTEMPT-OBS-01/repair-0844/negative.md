@@ -1,0 +1,3 @@
+# C1 repair baseline and negative controls
+
+The two new local fixture tests ran against untouched `f30f7197` product source before applying any repair: 0/2, exit 1. The durable policy stop left top-level `running`; a rows-phase crash behind a prepared WAL generated a local idle event for the uncommitted start. The repaired path defers all idle marker appends while a transition marker in the partition is unsettled; normal WAL recovery, not this observer, owns settlement. The tests assert both prepared/no-rows and prepared/rows remain byte-stable before recovery, then assert no phantom after actual synthetic rollback. No driver, process signal, retry or external delivery was triggered.

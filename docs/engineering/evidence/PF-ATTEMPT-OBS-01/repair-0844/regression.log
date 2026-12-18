@@ -1,0 +1,1 @@
+Focused exact-base 0/2 exit 1; patched 2/2 exit 0. Observation 5/5 exit 0. Six inspected journal CAS/rollback/truncation cases 6/6 exit 0. Typecheck exit 0. Full suite and real runtime were not run.

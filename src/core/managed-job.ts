@@ -17,6 +17,8 @@ import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import type { DeliveryFailure } from './delivery.ts';
 
+import { isObservationOnly } from './attempt-observation.ts';
+
 export const JOB_POLICY_VERSION = '02B-contract-v1';
 export const JOB_EVENT_SCHEMA_VERSION = 2;
 
@@ -502,7 +504,7 @@ export class RunReducer {
 
   /** Idempotent append (contract §5): a repeat (projectKey, eventId) is a no-op. */
   private recordDuplicate(event: NormalizedEvent): boolean {
-    if (!KNOWN_TYPES.has(event.type)) {
+    if (!KNOWN_TYPES.has(event.type) && !isObservationOnly(event.type)) {
       this.fail('unknown_event', `unknown event type ${event.type}`, event.eventId);
     }
     if (LIFECYCLE_EXEMPT.has(event.type)) return false;
@@ -879,7 +881,7 @@ export class RunReducer {
         break;
       }
       default: {
-        this.fail('unknown_event', `unknown event type ${event.type}`, event.eventId);
+        if (!isObservationOnly(event.type)) this.fail('unknown_event', `unknown event type ${event.type}`, event.eventId);
       }
     }
   }
