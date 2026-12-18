@@ -1,0 +1,19 @@
+✔ B10: independent review records counter-evidence and rejects while receipt claims pass -> exit 1 / CR-16 (641.650583ms)
+✔ G03: same actualModel with two distinct non-nested sessions, verified blindInputRef and shared service principal -> exit 0 (independent) (589.906458ms)
+✔ G04: document check reviewed by independent human with blob, paragraph and counterEvidence (no fake model/command) -> exit 0 (581.598417ms)
+✔ G05: initial quota failure then fallback seat succeeds; all attempts retained in attemptsConsidered -> exit 0 (593.561166ms)
+✔ G06: DSH native session audit without flow-run row keeps kind=session and passes with independent inventory (623.775375ms)
+✔ C2 CR16-ROW REJECT-WITH-PASS: rejected row degrades, independent control stays pass/independent (561.05125ms)
+✔ A3 replay: same receipt path at D1 and D2 binds distinct versions, captured command and output line (2704.303833ms)
+✔ A3 replay: absent or mismatched archived command and output do not confirm a check (3967.81425ms)
+✔ A3 replay: legacy provenance remains readable, but exact archived replay is not inferred (562.550667ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10919.738
+
+exit=0

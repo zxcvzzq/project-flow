@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-EVID-01",
+  "role": "builder",
+  "actor": "replacement-a3-builder",
+  "generatedAt": "2026-12-18T00:39:32.292423+00:00",
+  "baseCommit": "0dc1aff34a15f824b923ae7d01874780a068481b",
+  "targetCommit": null,
+  "targetCommitReason": "The containing Git commit provides the candidate seal; the manifest cannot embed its own containing OID. Explicit full OID, receipt blob and manifest blob are handed off from Git after committing.",
+  "items": [
+    {
+      "path": "docs/engineering/evidence/PF-EVID-01/negative.md",
+      "size": 882,
+      "sha256": "514f1dd0791c1874d01c4906429c63586c5c0590e46ecce74e2528ba23139022",
+      "actor": "replacement-a3-builder",
+      "recordedAt": "2026-12-18T00:39:32.292423+00:00",
+      "source": "A3 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EVID-01/positive.md",
+      "size": 1397,
+      "sha256": "115f5e6695a405d2492ae2a85ba0b5083eadf5ce288b536249c6a3444f12759c",
+      "actor": "replacement-a3-builder",
+      "recordedAt": "2026-12-18T00:39:32.292423+00:00",
+      "source": "A3 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EVID-01/raw/a3-green.log",
+      "size": 5175,
+      "sha256": "b982d9f3be523461403d1b03c382da680b4937f20b6cbf4b0dd79422435000d0",
+      "actor": "replacement-a3-builder",
+      "recordedAt": "2026-12-18T00:39:32.292423+00:00",
+      "source": "A3 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EVID-01/raw/a3-red.log",
+      "size": 4359,
+      "sha256": "ef7711b160ab926ae9b55506bf0736a3b89d706688f43eef2755cbc68d96df54",
+      "actor": "replacement-a3-builder",
+      "recordedAt": "2026-12-18T00:39:32.292423+00:00",
+      "source": "A3 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EVID-01/raw/a3-regression.log",
+      "size": 1246,
+      "sha256": "da5e8319d26101246801e6a54132621a6f1bb1a1cf445427fd0bdd3b683168c0",
+      "actor": "replacement-a3-builder",
+      "recordedAt": "2026-12-18T00:39:32.292423+00:00",
+      "source": "A3 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EVID-01/raw/a3-typecheck.log",
+      "size": 56,
+      "sha256": "a2ab78adf93a4097847e1cdb0829ea770c7ed528e5d9b6d64b63e5b5cb313e7a",
+      "actor": "replacement-a3-builder",
+      "recordedAt": "2026-12-18T00:39:32.292423+00:00",
+      "source": "A3 isolated build evidence"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EVID-01.md",
+      "size": 3817,
+      "sha256": "95e796e176b608ee4467fb3b15d517cd8178d6cac4ba984e5561ef648230d8fc",
+      "actor": "replacement-a3-builder",
+      "recordedAt": "2026-12-18T00:39:32.292423+00:00",
+      "source": "A3 isolated build evidence"
+    }
+  ]
+}

@@ -1396,6 +1396,20 @@ function runFormalCheckContract(args: {
     throw error;
   }
 
+  const resolvedBase = authoritativeFacts.base === undefined
+    ? undefined : resolveCommitSha(sealing, authoritativeFacts.base);
+  const committedReceiptBlob = receiptRel === undefined || currentHead === ''
+    ? undefined : readGitRegularFileBlob(args.repo, currentHead, receiptRel);
+  const sealedReceipt = committedCopy.state === 'ok' && committedReceiptBlob?.state === 'ok' &&
+    committedReceiptBlob.blob === committedSha && receiptRel !== undefined && resolvedBase !== undefined
+    ? {
+        base: resolvedBase,
+        commit: currentHead,
+        path: receiptRel,
+        blob: committedReceiptBlob.blob,
+        sha256: createHash('sha256').update(committedReceiptBlob.bytes).digest('hex'),
+      }
+    : undefined;
   const cr16_17 = evaluateCheckProvenance({
     contract,
     taskId: args.task.id,
@@ -1403,6 +1417,7 @@ function runFormalCheckContract(args: {
     objectVersion: resolvedObjectVersion,
     ...(args.task.dispatchContract !== undefined ? { dispatchSealSha256: args.task.dispatchContract.sealSha256 } : {}),
     receiptPath: args.receiptPath,
+    ...(sealedReceipt !== undefined ? { sealedReceipt } : {}),
     ...(parsedResults.blockLine !== undefined ? { resultLine: parsedResults.blockLine } : {}),
     rowByCheckId: cr14.rowByCheckId,
     invalidCheckIds: cr14.invalidCheckIds,
@@ -1423,6 +1438,7 @@ function runFormalCheckContract(args: {
         setupSha: args.setupSha,
         objectVersion: resolvedObjectVersion,
         ...(args.task.dispatchContract !== undefined ? { sealSha256: args.task.dispatchContract.sealSha256 } : {}),
+        ...(sealedReceipt !== undefined ? { receipt: sealedReceipt } : {}),
         manifestPath: manifestState.path,
         manifestClosed: cr16_17.manifestClosed,
       },

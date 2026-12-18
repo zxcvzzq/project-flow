@@ -39,6 +39,8 @@ export interface CheckContract {
   schemaVersion: 1;
   planVersion: number;
   objectVersion: 'facts.head';
+  /** Require a receipt-sealed external execution and its exact captured output line. */
+  reviewReplay?: 'required';
   checks: CheckContractItem[];
 }
 
@@ -52,7 +54,7 @@ export class CheckContractValidationError extends Error {
 const UPPER_ID_PATTERN = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$/;
 const CRITERION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
-const CHECK_CONTRACT_KEYS = new Set(['schemaVersion', 'planVersion', 'objectVersion', 'checks']);
+const CHECK_CONTRACT_KEYS = new Set(['schemaVersion', 'planVersion', 'objectVersion', 'reviewReplay', 'checks']);
 const CHECK_ITEM_KEYS = new Set([
   'checkId',
   'criterionId',
@@ -156,6 +158,10 @@ export function parseCheckContract(input: unknown, context: ParseCheckContractCo
 
   if (contractObj.objectVersion !== 'facts.head') {
     throw new CheckContractValidationError('Task package field check_contract.objectVersion must be "facts.head".');
+  }
+
+  if (Object.hasOwn(contractObj, 'reviewReplay') && contractObj.reviewReplay !== 'required') {
+    throw new CheckContractValidationError('Task package field check_contract.reviewReplay must be "required" when present.');
   }
 
   // Validate formal criteria invariants strictly on raw values (no silent trimming or case folding).
@@ -306,6 +312,7 @@ export function parseCheckContract(input: unknown, context: ParseCheckContractCo
     schemaVersion: 1,
     planVersion,
     objectVersion: 'facts.head',
+    ...(contractObj.reviewReplay === 'required' ? { reviewReplay: 'required' as const } : {}),
     checks,
   };
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { runnerLedgerPaths } from '../src/core/agent-runs.ts';
@@ -61,14 +61,15 @@ interface ProvHarness {
   sourcesRoot: string;
   ledgerPath: string;
   writeSources: (files: Record<string, string>) => Array<{ id: string; path: string; sha256: string }>;
-  writeManifest: (manifest: Record<string, unknown>) => void;
+  writeManifest: (manifest: Record<string, unknown>, version?: string) => void;
   writeLedger: (rows: Array<Record<string, unknown> | string>) => void;
-  commitReceipt: (results: Array<Record<string, unknown>>) => void;
+  commitReceipt: (results: Array<Record<string, unknown>>, version?: { deliverySha: string; docBlob: string }) => void;
 }
 
 function setupProvenanceRepo(
   t: { after: (fn: () => void) => void },
   mode: 'automated-and-doc' | 'manual-only' | 'doc-only' = 'automated-and-doc',
+  reviewReplay = false,
 ): ProvHarness {
   const dir = makeTempDir(t, 'pf-prov-');
   const repo = join(dir, 'repo');
@@ -166,6 +167,7 @@ function setupProvenanceRepo(
       schemaVersion: 1,
       planVersion: 1,
       objectVersion: 'facts.head',
+      ...(reviewReplay ? { reviewReplay: 'required' } : {}),
       checks,
     },
     experience: { note: 'operator ledger: no match; project ledger: no match; generic library: no match' },
@@ -233,8 +235,8 @@ function setupProvenanceRepo(
     return out;
   };
 
-  const writeManifest = (manifest: Record<string, unknown>) => {
-    writeFileSync(join(sourcesRoot, `${deliverySha}.json`), JSON.stringify(manifest, null, 2), 'utf8');
+  const writeManifest = (manifest: Record<string, unknown>, version = deliverySha) => {
+    writeFileSync(join(sourcesRoot, `${version}.json`), JSON.stringify(manifest, null, 2), 'utf8');
   };
 
   const writeLedger = (rows: Array<Record<string, unknown> | string>) => {
@@ -242,19 +244,22 @@ function setupProvenanceRepo(
     writeFileSync(ledgerPaths.agentRuns, content, 'utf8');
   };
 
-  const commitReceipt = (results: Array<Record<string, unknown>>) => {
+  const commitReceipt = (
+    results: Array<Record<string, unknown>>,
+    version = { deliverySha, docBlob },
+  ) => {
     const evList =
       mode === 'manual-only'
         ? [{ path: manualRel, blob: manualBlob }]
         : mode === 'doc-only'
-          ? [{ path: docRel, blob: docBlob }]
+          ? [{ path: docRel, blob: version.docBlob }]
           : [
               { path: obsRel, blob: obsBlob },
-              { path: docRel, blob: docBlob },
+              { path: docRel, blob: version.docBlob },
             ];
     const facts = {
       base: setupSha,
-      head: deliverySha,
+      head: version.deliverySha,
       changedCount: mode === 'automated-and-doc' ? 4 : 4,
       commands: [{ command: 'npm run check', exitCode: 0 }],
       evidence: evList,
@@ -265,7 +270,7 @@ doc_type: delivery_receipt
 status: READY_FOR_REVIEW
 owner: builder-seat
 last_verified: 2026-12-06
-verified_against: ${deliverySha}
+verified_against: ${version.deliverySha}
 ---
 
 ## 一句话结果
@@ -321,7 +326,7 @@ ${JSON.stringify(facts, null, 2)}
 ## 检查结果
 
 \`\`\`json
-${JSON.stringify({ schemaVersion: 1, taskId: 'T-PROV', planVersion: 1, objectVersion: deliverySha, results }, null, 2)}
+${JSON.stringify({ schemaVersion: 1, taskId: 'T-PROV', planVersion: 1, objectVersion: version.deliverySha, results }, null, 2)}
 \`\`\`
 `;
     writeFileSync(receiptAbs, md, 'utf8');
@@ -378,6 +383,7 @@ interface ReviewCase {
 function setupReviewCase(
   t: { after: (fn: () => void) => void },
   opts: {
+    reviewReplay?: boolean;
     reviewerRole?: string;
     reviewerSeat?: string;
     reviewerKind?: 'session' | 'human';
@@ -385,7 +391,7 @@ function setupReviewCase(
     mutate?: (c: ReviewCase) => void;
   } = {},
 ): ReviewCase {
-  const h = setupProvenanceRepo(t, 'doc-only');
+  const h = setupProvenanceRepo(t, 'doc-only', opts.reviewReplay);
   const reviewerRole = opts.reviewerRole ?? 'auditor';
   const reviewerSeat = opts.reviewerSeat ?? 'lead';
   const reviewerKind = opts.reviewerKind ?? 'session';
@@ -595,6 +601,10 @@ interface CoverageItem {
   checkId: string;
   outcome: string;
   independence: string;
+  replay?: {
+    state: string; reasonCode?: string; command?: string; exitCode?: number;
+    outputPath?: string; outputSha256?: string; line?: number;
+  };
   reasonCodes: string[];
 }
 
@@ -1716,4 +1726,158 @@ test('CR-17 rejects symlink source outside trust root and handles bounded vs unb
   const boundedJson = JSON.parse(rBounded.stdout) as { ok: boolean; findings: Array<{ rule: string; severity: string }> };
   assert.equal(boundedJson.ok, true);
   assert.ok(boundedJson.findings.some((f) => f.rule === 'CR-17' && f.severity === 'warning'));
+});
+
+function collectBenignReplay(c: ReviewCase, version: { deliverySha: string; docBlob: string }, tag: string) {
+  const { h } = c;
+  const commandArgs = [
+    '-e',
+    'const {execFileSync}=require("node:child_process");const s=execFileSync("git",["show",process.argv[1]+":"+process.argv[2]],{encoding:"utf8"}); console.log("replay header"); console.log("Observed "+s.split(/\\r?\\n/).filter(Boolean).at(-1));',
+    version.deliverySha,
+    h.docRel,
+  ];
+  // Capture a real, read-only command against this disposable Git fixture.
+  const executed = spawnSync(process.execPath, commandArgs, { cwd: h.repo, env: h.env, encoding: 'utf8' });
+  assert.equal(executed.status, 0, executed.stderr);
+  const observed = executed.stdout.split(/\r?\n/)[1];
+  assert.ok(observed?.startsWith('Observed'));
+  const review: Record<string, unknown> = {
+    ...c.review, evidenceBlob: version.docBlob, objectVersion: version.deliverySha, observed,
+    sourceRef: 'execution-' + tag, locator: 'output-' + tag + '.json:2',
+  };
+  const commit = git(h.repo, ['rev-parse', 'HEAD']);
+  const blob = git(h.repo, ['rev-parse', commit + ':' + h.receiptRel]);
+  const record = {
+    schemaVersion: 1, state: 'executed', taskId: 'T-PROV', planVersion: 1, base: h.setupSha,
+    objectVersion: version.deliverySha, receiptCommit: commit, receiptPath: h.receiptRel, receiptBlob: blob,
+    actorRef: review.actorRef, reviewRef: review.reviewRef, checkId: review.checkId, criterionId: review.criterionId,
+    caseId: review.caseId, evidencePath: h.docRel, evidenceBlob: version.docBlob,
+    command: JSON.stringify([process.execPath, ...commandArgs]), exitCode: executed.status,
+    outputRef: 'output-' + tag, outputLine: 2, outputSha256: sha256(executed.stdout),
+  };
+  return { review, record, output: executed.stdout, commit, blob };
+}
+
+function publishBenignReplay(
+  c: ReviewCase, tag: string, replay: ReturnType<typeof collectBenignReplay>,
+  opts: { record?: unknown; output?: string | null; review?: typeof replay.review; version?: string } = {},
+) {
+  const files: Record<string, string> = { ['execution-' + tag]: JSON.stringify(opts.record ?? replay.record) };
+  if (opts.output !== null) files['output-' + tag] = opts.output ?? replay.output;
+  const sources = [...c.sources, ...c.h.writeSources(files)];
+  const version = opts.version ?? replay.record.objectVersion;
+  c.h.writeManifest({ ...c.manifest, objectVersion: version, reviews: [opts.review ?? replay.review], sources }, version);
+}
+
+test('A3 replay: same receipt path at D1 and D2 binds distinct versions, captured command and output line', (t) => {
+  const c = setupReviewCase(t, { reviewReplay: true });
+  const d1 = collectBenignReplay(c, c.h, 'one');
+  publishBenignReplay(c, 'one', d1);
+  const assertVerified = (r: ReturnType<typeof collectBenignReplay>) => {
+    const before = git(c.h.repo, ['status', '--porcelain']);
+    const raw = runCheck(c.h);
+    assert.equal(raw.status, 0, raw.stdout + raw.stderr);
+    const report = parseReport(raw);
+    const item = itemFor(report, 'DOC-CHECK');
+    assert.equal(item.outcome, 'pass');
+    assert.equal(item.independence, 'independent');
+    assert.equal(item.replay?.state, 'verified');
+    assert.equal(item.replay?.command, r.record.command);
+    assert.equal(item.replay?.exitCode, 0);
+    assert.equal(item.replay?.outputSha256, sha256(r.output));
+    assert.equal(item.replay?.line, 2);
+    assert.equal(item.replay?.outputPath, r.record.outputRef + '.json');
+    const binding = JSON.parse(raw.stdout).checkCoverage.binding;
+    assert.equal(binding.receipt.commit, r.commit);
+    assert.equal(binding.receipt.path, c.h.receiptRel);
+    assert.equal(binding.receipt.blob, r.blob);
+    assert.equal(binding.receipt.sha256, sha256(readFileSync(c.h.receiptAbs)));
+    assert.equal(binding.objectVersion, r.record.objectVersion);
+    assert.equal(git(c.h.repo, ['status', '--porcelain']), before);
+    if (process.env.PF_A3_TRACE === '1') {
+      console.log('A3 verified replay', JSON.stringify({
+        objectVersion: binding.objectVersion, receipt: binding.receipt,
+        evidenceBlob: r.record.evidenceBlob, checkId: item.checkId, replay: item.replay,
+      }));
+    }
+  };
+  assertVerified(d1);
+
+  writeFileSync(join(c.h.repo, c.h.docRel), 'Observed sample in the second delivery\n');
+  git(c.h.repo, ['add', c.h.docRel]);
+  git(c.h.repo, ['commit', '-qm', 'second delivery content']);
+  const second = {
+    deliverySha: git(c.h.repo, ['rev-parse', 'HEAD']),
+    docBlob: git(c.h.repo, ['rev-parse', 'HEAD:' + c.h.docRel]),
+  };
+  c.h.commitReceipt([c.row], second);
+  const d2 = collectBenignReplay(c, second, 'two');
+  assert.notEqual(d1.record.objectVersion, d2.record.objectVersion);
+  assert.notEqual(d1.blob, d2.blob);
+  assert.notEqual(d1.record.evidenceBlob, d2.record.evidenceBlob);
+  assert.notEqual(d1.record.outputSha256, d2.record.outputSha256);
+  publishBenignReplay(c, 'two', d2, { record: d1.record });
+  const stale = runCheck(c.h);
+  assert.equal(stale.status, 1, stale.stdout + stale.stderr);
+  assert.ok(itemFor(parseReport(stale), 'DOC-CHECK').reasonCodes.includes('REPLAY_VERSION_OR_ID_MISMATCH'));
+  publishBenignReplay(c, 'two', d2);
+  assertVerified(d2);
+
+  git(c.h.repo, ['checkout', '--quiet', '--detach', d1.commit]);
+  assertVerified(d1);
+  git(c.h.repo, ['checkout', '--quiet', '--detach', d2.commit]);
+  assertVerified(d2);
+
+  // Same facts.head and evidence, yet a later committed receipt is a new carrier.
+  writeFileSync(c.h.receiptAbs, readFileSync(c.h.receiptAbs, 'utf8') + '\nReplacement receipt note.\n');
+  git(c.h.repo, ['add', c.h.receiptRel]);
+  git(c.h.repo, ['commit', '-qm', 'receipt-only update']);
+  const oldCarrier = runCheck(c.h);
+  assert.equal(oldCarrier.status, 1, oldCarrier.stdout + oldCarrier.stderr);
+  assert.ok(itemFor(parseReport(oldCarrier), 'DOC-CHECK').reasonCodes.includes('REPLAY_VERSION_OR_ID_MISMATCH'));
+});
+
+test('A3 replay: absent or mismatched archived command and output do not confirm a check', (t) => {
+  const c = setupReviewCase(t, { reviewReplay: true });
+  const replay = collectBenignReplay(c, c.h, 'only');
+  const bad: Array<[string, Parameters<typeof publishBenignReplay>[3]]> = [
+    ['REPLAY_VERSION_OR_ID_MISMATCH', { record: { ...replay.record, receiptBlob: c.h.docBlob } }],
+    ['REPLAY_VERSION_OR_ID_MISMATCH', { record: { ...replay.record, evidenceBlob: replay.blob } }],
+    ['REPLAY_OUTPUT_DIGEST_MISMATCH', { record: { ...replay.record, outputSha256: sha256('different normal sample') } }],
+    ['REPLAY_OUTPUT_LINE_MISMATCH', { record: { ...replay.record, outputLine: 1 } }],
+    ['REPLAY_OUTPUT_UNAVAILABLE', { output: null }],
+    ['REPLAY_COMMAND_OR_EXIT_INVALID', { record: { ...replay.record, command: '' } }],
+    ['REPLAY_COMMAND_OR_EXIT_INVALID', { record: { ...replay.record, exitCode: 1 } }],
+    ['REPLAY_EXECUTION_INVALID', { record: { exitCode: 0 } }],
+    ['REPLAY_CHECK_CASE_MISMATCH', { review: { ...replay.review, caseId: 'DIFFERENT-CASE' },
+      record: { ...replay.record, caseId: 'DIFFERENT-CASE' } }],
+  ];
+  for (const [code, options] of bad) {
+    publishBenignReplay(c, 'only', replay, options);
+    const raw = runCheck(c.h);
+    assert.equal(raw.status, 1, raw.stdout + raw.stderr);
+    const item = itemFor(parseReport(raw), 'DOC-CHECK');
+    assert.equal(item.outcome, 'unverified', code);
+    assert.equal(item.independence, 'unverified', code);
+    assert.equal(item.replay?.reasonCode, code);
+  }
+  // A Builder's raw evidence can be traceable without becoming independent.
+  const builderReview = { ...replay.review, actorRef: 'builder-1' };
+  publishBenignReplay(c, 'only', replay, { review: builderReview, record: { ...replay.record, actorRef: 'builder-1' } });
+  const builderOnly = runCheck(c.h);
+  assert.equal(builderOnly.status, 1, builderOnly.stdout + builderOnly.stderr);
+  const item = itemFor(parseReport(builderOnly), 'DOC-CHECK');
+  assert.equal(item.replay?.state, 'verified');
+  assert.equal(item.outcome, 'unverified');
+  assert.equal(item.independence, 'conflict');
+});
+
+test('A3 replay: legacy provenance remains readable, but exact archived replay is not inferred', (t) => {
+  const c = setupReviewCase(t);
+  const raw = runCheck(c.h);
+  assert.equal(raw.status, 0, raw.stdout + raw.stderr);
+  const item = itemFor(parseReport(raw), 'DOC-CHECK');
+  assert.equal(item.independence, 'independent', 'historical CR-16/17 evaluation stays readable');
+  assert.equal(item.replay?.state, 'unverified');
+  assert.equal(item.replay?.reasonCode, 'REVIEW_REPLAY_NOT_REQUIRED');
 });

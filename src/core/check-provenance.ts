@@ -88,6 +88,28 @@ export type ManifestLoadState =
   | { state: 'unreadable'; path: string; reason: string }
   | { state: 'ok'; path: string; raw: unknown; sourceSnapshots: ReadonlyMap<string, ProvenanceSourceSnapshot> };
 
+export interface SealedReviewReceipt {
+  base: string;
+  commit: string;
+  path: string;
+  blob: string;
+  sha256: string;
+}
+
+export type ReviewReplayEvidence =
+  | { state: 'unverified'; reasonCode: string }
+  | {
+      state: 'verified';
+      executionRef: string;
+      executionSha256: string;
+      command: string;
+      exitCode: number;
+      outputRef: string;
+      outputPath: string;
+      outputSha256: string;
+      line: number;
+    };
+
 export interface CheckCoverageBinding {
   schemaVersion: 1;
   taskId: string;
@@ -97,6 +119,7 @@ export interface CheckCoverageBinding {
   sealSha256?: string;
   manifestPath?: string;
   manifestClosed?: boolean;
+  receipt?: SealedReviewReceipt;
 }
 
 export interface CheckCoverageItem {
@@ -108,6 +131,8 @@ export interface CheckCoverageItem {
   executorRef: string | null;
   reviewerRef: string | null;
   independence: IndependenceVerdict;
+  /** Facts only. A verified output line does not establish reviewer independence. */
+  replay?: ReviewReplayEvidence;
   reasonCodes: string[];
 }
 
@@ -139,6 +164,7 @@ export interface EvaluateCheckProvenanceArgs {
   objectVersion: string;
   dispatchSealSha256?: string;
   receiptPath: string;
+  sealedReceipt?: SealedReviewReceipt;
   resultLine?: number;
   rowByCheckId: ReadonlyMap<string, CheckResultRow>;
   invalidCheckIds: ReadonlySet<string>;
@@ -531,6 +557,76 @@ function verifySourceSnapshot(
     return { ok: false, reason: `source "${id}" (${snap.path}) is invalid: ${snap.state}` };
   }
   return { ok: true, snap };
+}
+
+/**
+ * The collector records a completed read-only replay outside the delivery tree.
+ * Nothing here launches, expands or interprets the recorded command. Its binding
+ * is separate from CR-17's verdict about who produced/reviewed it.
+ */
+function verifyReviewReplay(
+  args: EvaluateCheckProvenanceArgs,
+  review: ProvenanceReviewRecord,
+  evidence: CheckEvidenceVerdict | undefined,
+  expectedCaseId: string,
+): ReviewReplayEvidence {
+  const unknown = (reasonCode: string): ReviewReplayEvidence => ({ state: 'unverified', reasonCode });
+  if (args.contract.reviewReplay !== 'required') return unknown('REVIEW_REPLAY_NOT_REQUIRED');
+  if (review.caseId !== expectedCaseId) return unknown('REPLAY_CHECK_CASE_MISMATCH');
+  if (args.sealedReceipt === undefined) return unknown('REPLAY_RECEIPT_UNAVAILABLE');
+  if (args.manifestState.state !== 'ok' || review.sourceRef === undefined) return unknown('REPLAY_EXECUTION_UNAVAILABLE');
+  if (evidence?.evidenceBlob === undefined) return unknown('REPLAY_EVIDENCE_UNAVAILABLE');
+  const snapshots = args.manifestState.sourceSnapshots;
+  const execution = verifySourceSnapshot(snapshots, review.sourceRef);
+  if (!execution.ok) return unknown('REPLAY_EXECUTION_UNAVAILABLE');
+  const record = tryParseJson(execution.snap.content);
+  if (record === undefined || record.schemaVersion !== 1 || record.state !== 'executed') {
+    return unknown('REPLAY_EXECUTION_INVALID');
+  }
+  const receipt = args.sealedReceipt;
+  const expected = {
+    taskId: args.taskId,
+    planVersion: args.contract.planVersion,
+    ...(args.dispatchSealSha256 !== undefined ? { sealSha256: args.dispatchSealSha256 } : {}),
+    actorRef: review.actorRef,
+    reviewRef: review.reviewRef,
+    checkId: review.checkId,
+    criterionId: review.criterionId,
+    caseId: review.caseId,
+    base: receipt.base,
+    objectVersion: args.objectVersion,
+    receiptCommit: receipt.commit,
+    receiptPath: receipt.path,
+    receiptBlob: receipt.blob,
+    evidencePath: review.evidencePath,
+    evidenceBlob: evidence.evidenceBlob,
+  };
+  if (Object.entries(expected).some(([key, value]) => record[key] !== value)) {
+    return unknown('REPLAY_VERSION_OR_ID_MISMATCH');
+  }
+  const command = nonEmptyStr(record.command);
+  const exitCode = record.exitCode;
+  if (command === undefined || !isSubstantiveText(command) || command.includes('\0') ||
+      typeof exitCode !== 'number' || !Number.isSafeInteger(exitCode) || exitCode < 0 ||
+      (review.decision === 'confirm' && exitCode !== 0)) {
+    return unknown('REPLAY_COMMAND_OR_EXIT_INVALID');
+  }
+  const outputRef = nonEmptyStr(record.outputRef);
+  if (outputRef === undefined || outputRef === review.sourceRef) return unknown('REPLAY_OUTPUT_UNAVAILABLE');
+  const output = verifySourceSnapshot(snapshots, outputRef);
+  if (!output.ok || output.snap.content === undefined || output.snap.path === execution.snap.path) {
+    return unknown('REPLAY_OUTPUT_UNAVAILABLE');
+  }
+  if (record.outputSha256 !== output.snap.declaredSha256) return unknown('REPLAY_OUTPUT_DIGEST_MISMATCH');
+  const line = record.outputLine;
+  if (typeof line !== 'number' || !Number.isSafeInteger(line) || line < 1 ||
+      output.snap.content.split(/\r?\n/)[line - 1] !== review.observed) {
+    return unknown('REPLAY_OUTPUT_LINE_MISMATCH');
+  }
+  return {
+    state: 'verified', executionRef: execution.snap.id, executionSha256: execution.snap.declaredSha256,
+    command, exitCode, outputRef, outputPath: output.snap.path, outputSha256: output.snap.declaredSha256, line,
+  };
 }
 
 function checkSourceMetadataConsistency(
@@ -1057,6 +1153,15 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
 
     reviewerRef = review.actorRef;
 
+    const replay = verifyReviewReplay(args, review, evVerdict, check.counterexample.caseId);
+    if (args.contract.reviewReplay === 'required' && replay.state !== 'verified') {
+      addCr16(replay.reasonCode);
+      pushCr16(
+        'review "' + rRef + '" exact replay is unverified: ' + replay.reasonCode,
+        'Provide the externally collected executed command, matching version and exact output source/line.',
+      );
+    }
+
     if (review.checkId !== check.checkId || review.criterionId !== check.criterionId) {
       addCr16('REVIEW_CHECK_MISMATCH');
       pushCr16(
@@ -1312,6 +1417,7 @@ export function evaluateCheckProvenance(args: EvaluateCheckProvenanceArgs): Eval
       executorRef,
       reviewerRef,
       independence,
+      replay,
       reasonCodes: [...reasonCodes],
     });
   }

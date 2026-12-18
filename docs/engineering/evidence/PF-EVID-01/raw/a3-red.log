@@ -1,0 +1,81 @@
+✖ A3 replay: same receipt path at D1 and D2 binds distinct versions, captured command and output line (456.598208ms)
+✖ A3 replay: absent or mismatched archived command and output do not confirm a check (428.90325ms)
+✖ A3 replay: legacy provenance remains readable, but exact archived replay is not inferred (578.191375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1569.153375
+
+✖ failing tests:
+
+test at tests/check-provenance.test.ts:1772:1
+✖ A3 replay: same receipt path at D1 and D2 binds distinct versions, captured command and output line (456.598208ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"03673c93","error":{"code":"input","message":"Invalid task package: Task package field check_contract.reviewReplay is unknown.","hint":"Fix the --task file to follow the flat top-level task package model: id and criteria[].id are required and criteria must not be empty; legacy access.*/review.* still parses with a migration warning.","path":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A3/scratch/tmp/pf-prov-AWmmYZ/repo/docs/engineering/tasks/T-PROV.task.json"}}
+  
+  
+  2 !== 0
+  
+      at assertVerified (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A3/scratch/a3-base/tests/check-provenance.test.ts:1779:12)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A3/scratch/a3-base/tests/check-provenance.test.ts:1804:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1840:1
+✖ A3 replay: absent or mismatched archived command and output do not confirm a check (428.90325ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"99ea6055","error":{"code":"input","message":"Invalid task package: Task package field check_contract.reviewReplay is unknown.","hint":"Fix the --task file to follow the flat top-level task package model: id and criteria[].id are required and criteria must not be empty; legacy access.*/review.* still parses with a migration warning.","path":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A3/scratch/tmp/pf-prov-FbKCDN/repo/docs/engineering/tasks/T-PROV.task.json"}}
+  
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A3/scratch/a3-base/tests/check-provenance.test.ts:1858:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-provenance.test.ts:1875:1
+✖ A3 replay: legacy provenance remains readable, but exact archived replay is not inferred (578.191375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'unverified'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A3/scratch/a3-base/tests/check-provenance.test.ts:1881:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'unverified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+exit=1
