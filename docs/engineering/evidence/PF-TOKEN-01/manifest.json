@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TOKEN-01",
+  "role": "builder",
+  "actor": "replacement-a2-builder",
+  "baseCommit": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f",
+  "targetCommit": null,
+  "binding": "Exact containing Git commit and receipt/manifest blobs handed off after commit",
+  "items": [
+    {
+      "path": "src/core/agent-runs.ts",
+      "size": 42097,
+      "sha256": "dcd99891c6463ace983f871ea19246de7948377909dbbba153fed99c38f90674",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "size": 47617,
+      "sha256": "28ea66295f64f07dae46cd487ffe59cdea1fcf8f69c844f11222a86cbef1afa3",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "src/commands/agent-runs.ts",
+      "size": 3561,
+      "sha256": "97240730f2dbd782379635511c796416a4dfdf17b840f03faf1620db6670aee5",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "src/core/run-usage.ts",
+      "size": 14903,
+      "sha256": "02d14ead8da96c710e1c1fa017cf92df21295d35158a8a5186fe720b12259d78",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "tests/agent-runs.test.ts",
+      "size": 53679,
+      "sha256": "b3553fadbcda191a395337ee44e5e9aa5a601883d9482c7efcc031dfc010124f",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "tests/run-usage.test.ts",
+      "size": 8080,
+      "sha256": "668f6838a815ae209f16d6a9ba09bcb3f43a6c8bf42c482e7489919e4cfa97af",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TOKEN-01/positive.md",
+      "size": 1274,
+      "sha256": "31f627d59a24a9dd07b7d3f2e4bcb0a345c56134e0a4214dc33f324ffb894d41",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TOKEN-01/negative.md",
+      "size": 1015,
+      "sha256": "f1ae7e508fd43d5d35b2e6601f1a204c0daddbabab2699da789a2a5f360de9ee",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TOKEN-01/raw/final-docs-check.log",
+      "size": 157,
+      "sha256": "eb5a34c9555bc0f435297e5413cac248d29d1474387352f437b9ed7782018445",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TOKEN-01/raw/final-targeted.log",
+      "size": 2932,
+      "sha256": "0308658d8307b2f627b8a199cd9c4a272db15f208d85d12a8eea03c81b39eb87",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TOKEN-01/raw/final-typecheck.log",
+      "size": 83,
+      "sha256": "67089985c0494a712c929cc4b0e8da4a0c9135328b6d590da31779c95a757800",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TOKEN-01/raw/red-cli.log",
+      "size": 1008,
+      "sha256": "d67e9dabd31724f50aeb8d2c7a2b47c30cac4c57c79fddd3a009bd0c713a28c4",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-TOKEN-01.md",
+      "size": 4017,
+      "sha256": "fd07f7ad5380acfe1f0347857f569b10fdd85adeeac075f129a0cd6c4fc6fe38",
+      "sourceActor": "replacement-a2-builder",
+      "recordedAt": "2026-12-18T00:47:14.570085+00:00",
+      "targetBase": "8f7df0fdc7c1bbdd200756ae920441bde1fd005f"
+    }
+  ]
+}

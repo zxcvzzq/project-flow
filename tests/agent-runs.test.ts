@@ -1053,3 +1053,40 @@ test('PF-RUN-FACTS-01 repair-0805: public JSON exposes conflicting physical sour
     }
   }
 });
+
+test('PF-TOKEN-01: synthetic local Codex observation is carried by run and runs without changing the public envelope', async (t) => {
+  const f=factsRepo(t,'T-USAGE',[]);
+  const codex=join(f.root,'codex');
+  const event={type:'turn.completed',resolved_provider:'fixture-resolved',resolved_model:'fixture-model',
+    usage:{input_tokens:11,output_tokens:7,cached_input_tokens:3}};
+  writeFileSync(codex,"#!/usr/bin/env node\nconst {writeFileSync}=require('node:fs');const args=process.argv.slice(2);"+
+    "writeFileSync(args[args.indexOf('-o')+1],"+JSON.stringify(factsReceipt())+");"+
+    "for(const value of "+JSON.stringify([
+      {type:'thread.started',thread_id:'synthetic-only'}, {type:'turn.started'}, event,
+    ])+")console.log(JSON.stringify(value));\n",{mode:0o700});
+  writeFileSync(f.modelsPath,JSON.stringify({schemaVersion:1,
+    executors:{probe:{agent:'codex',command:[codex,'exec','--json','-m','{model}','-o','{receipt}','-']}},
+    models:{alias:{executor:'probe',model:'configured-fixture'}},profiles:{probe:{prefer:['alias']}},retry:{maxAttempts:1},
+  }));
+  const run=spawnSync(process.execPath,[CLI,'run','--task='+f.taskPath,'--models='+f.modelsPath,'--dir='+f.dir,'--profile=probe','--json'],
+    {cwd:f.dir,env:f.env,encoding:'utf8'});
+  assert.equal(run.status,0,String(run.stderr)+String(run.stdout));
+  const report=parseJson(String(run.stdout));
+  assert.equal(report.schemaVersion,1);
+  assert.equal(report.attempts[0].usage.requested.model,'configured-fixture');
+  assert.equal(report.attempts[0].usage.resolved.model,'fixture-model');
+  assert.equal(report.usageSummary.metrics.total.known,0);
+  assert.equal(report.usageSummary.metrics.total.unknown,1);
+  assert.equal(report.usageSummary.metrics.input.sumKnown,11);
+  const runs=spawnSync(process.execPath,[CLI,'runs','--dir='+f.dir,'--json'],{cwd:f.dir,env:f.env,encoding:'utf8'});
+  assert.equal(runs.status,0,String(runs.stderr));
+  const read=parseJson(String(runs.stdout));
+  assert.deepEqual(Object.keys(read),['schemaVersion','ok','path','total','invalid','records']);
+  assert.equal(read.total,1);
+  assert.deepEqual(read.records[0].usage,report.attempts[0].usage);
+  assert.equal(read.records[0].sessionRef,'facts-session-1');
+  assert.equal(read.records[0].usage.source.sessionRef,'synthetic-only');
+  const output=spawnSync(process.execPath,[CLI,'runs','--dir='+f.dir],{cwd:f.dir,env:f.env,encoding:'utf8'});
+  assert.equal(output.status,0,String(output.stderr));
+  assert.match(String(output.stdout),/cacheRead=3,cacheWrite=unknown,total=unknown/);
+});
