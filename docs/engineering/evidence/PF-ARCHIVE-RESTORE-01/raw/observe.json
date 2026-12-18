@@ -1,0 +1,51 @@
+{
+  "binding": {
+    "mode": "DISPOSABLE_PROJECT_FLOW_FIXTURE",
+    "targetRef": "refs/heads/fixture-history",
+    "sourceHead": "fac4fc820ea3bba9f0520fa925594f44c9c13f4c",
+    "targetCommit": "fac4fc820ea3bba9f0520fa925594f44c9c13f4c",
+    "targetTree": "2aa3d2e5696a584c115123f5303a787bfe388a8e",
+    "receiptBlob": "778579415b10173bf72198945d49116f64f649c6",
+    "inventorySha256": "68cf7e0b5ad98de77252f3f15a941f885c6b32b8e1938290f3be725964360feb",
+    "manifestSha256": "e84a562bb915911ae3ddc5df6a6217ccceef2f3c129ea4e3ec5e0cd8100983ba",
+    "bundleSha256": "8050f2fe8884948578beee352160752d3ceb7c9ee582aac35ba3db35738e928c",
+    "receiptSha256": "fc2179573a26b5f2a8181213580e9d2b719f741a3a7c38c43f88520153ea36dd",
+    "evidenceSha256": "a92f60276d20b48bf54518c84ae2e17ca06a3c583ee565ac445735ea0b39d3ba",
+    "sourceMerged": true,
+    "recovered": true
+  },
+  "nominal": {
+    "mode": "PREVIEW_ONLY",
+    "authorization": "NONE",
+    "deletions": 0,
+    "destructiveActions": [],
+    "reasons": [],
+    "proposal": {
+      "targetRef": "refs/heads/fixture-history",
+      "targetCommit": "fac4fc820ea3bba9f0520fa925594f44c9c13f4c",
+      "manifestSha256": "e84a562bb915911ae3ddc5df6a6217ccceef2f3c129ea4e3ec5e0cd8100983ba",
+      "inventorySha256": "68cf7e0b5ad98de77252f3f15a941f885c6b32b8e1938290f3be725964360feb",
+      "nextAction": "HUMAN_REVIEW_ONLY"
+    }
+  },
+  "stale": {
+    "mode": "PREVIEW_ONLY",
+    "authorization": "NONE",
+    "deletions": 0,
+    "destructiveActions": [],
+    "reasons": [
+      "stale-or-unknown-exact-object"
+    ],
+    "proposal": null
+  },
+  "draft": {
+    "mode": "PREVIEW_ONLY",
+    "authorization": "NONE",
+    "deletions": 0,
+    "destructiveActions": [],
+    "reasons": [
+      "no-bound-synthetic-review"
+    ],
+    "proposal": null
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ARCHIVE-RESTORE-01",
+  "baseCommit": "559cd9ae084789aff1b2b587ac3d0e8aa773db03",
+  "model": "unverified",
+  "scope": "offline synthetic archive restore and inert preview only",
+  "selfReferencePolicy": "Exact candidate/manifest object are bound by outer delivery.",
+  "entries": [
+    {
+      "path": "src/core/archive-restore.ts",
+      "size": 11734,
+      "sha256": "c0f3811e17b3e99842d02eca57cb652b8283ce521c61cfee63b616d574835aa9",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "tests/archive-restore.test.ts",
+      "size": 8825,
+      "sha256": "998d1eb647ff2f92ba1ecbb993f3eff4d2edde9f58ad47cb577a71e2179dc784",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/fixture-observe.mjs",
+      "size": 908,
+      "sha256": "8b14ac6d9b763e1ac9193c3e08dd69a08e02ac4cb84672be5432da8edd203250",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/negative.md",
+      "size": 774,
+      "sha256": "57b2bdc7ae8e80445acef2d0d41b80bd1f5725262105b048870d331b0cdf319d",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/positive.md",
+      "size": 759,
+      "sha256": "c366792d19fd0cec99e7f0a3262fcf688ddd89b316e5234a455f641b3813f171",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/observe.json",
+      "size": 1786,
+      "sha256": "028573ca900764dbdf74fb7a2dcb8f5cd57a9337033a09a212e4391fee7847e9",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/red-sanitized.log",
+      "size": 1375,
+      "sha256": "6026d66aa3ca85473440f698657859377590928108b239bb988c1393a194c3e7",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/targeted.log",
+      "size": 1946,
+      "sha256": "0860aedb3af41a254c7af64b802b60421098d8a24f78179b7a7e1106cbbc1b1b",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/typecheck.log",
+      "size": 48,
+      "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/regression.md",
+      "size": 318,
+      "sha256": "71e17c1fec0a2ed8c496ee1fb6ce6abcc982fe0f4f86abc0bd23ef69e09871fe",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ARCHIVE-RESTORE-01.md",
+      "size": 4150,
+      "sha256": "d51040bb1e687c31b80c4ecb59e0e863b00cc5ad749373bd8e4702a8aae5dec1",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder"
+    }
+  ]
+}
