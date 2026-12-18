@@ -1,0 +1,59 @@
+Evidence display: blank-line trailing spaces normalized; original stdout retained in Builder scratch.
+✖ C1: local new writes reproducible exact-HEAD draft, visibly unsigned in both output forms (428.735333ms)
+✖ C1: status is read-only, current then stale on new HEAD, reports new exact review target (408.655375ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 918.007209
+
+✖ failing tests:
+
+test at tests/approval-draft.test.ts:38:1
+✖ C1: local new writes reproducible exact-HEAD draft, visibly unsigned in both output forms (428.735333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 1
+
+      at file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D1/followup-0835/candidate/tests/approval-draft.test.ts:55:10
+      at fixture (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D1/followup-0835/candidate/tests/approval-draft.test.ts:18:5)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D1/followup-0835/candidate/tests/approval-draft.test.ts:38:105)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/approval-draft.test.ts:60:1
+✖ C1: status is read-only, current then stale on new HEAD, reports new exact review target (408.655375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 1
+
+      at file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D1/followup-0835/candidate/tests/approval-draft.test.ts:69:10
+      at fixture (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D1/followup-0835/candidate/tests/approval-draft.test.ts:18:5)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D1/followup-0835/candidate/tests/approval-draft.test.ts:60:104)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+baseline_exit=1

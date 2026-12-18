@@ -51,7 +51,9 @@ test('C1: local new writes reproducible exact-HEAD draft, visibly unsigned in bo
   assert.equal(draft.reviewInputSha256, createHash('sha256').update(JSON.stringify(draft.reviewInput)).digest('hex'));
   const second = cli(dir, 'new', '--out=two.draft.json', ...fields.toReversed(), '--json');
   assert.equal(second.status, 0, second.stderr);
-  assert.deepEqual(JSON.parse(second.stdout).draft, draft);
+  const report = JSON.parse(second.stdout);
+  assert.equal(report.schemaVersion, 1);
+  assert.deepEqual(report.draft, draft);
   assert.equal(readFileSync(join(dir, 'two.draft.json'), 'utf8'), raw);
 }));
 
@@ -63,11 +65,14 @@ test('C1: status is read-only, current then stale on new HEAD, reports new exact
   const args = ['status', '--draft=one.draft.json', '--batch=batch-1', '--json'];
   const current = cli(dir, ...args);
   assert.equal(current.status, 0, current.stderr);
-  assert.equal(JSON.parse(current.stdout).state, 'CURRENT');
+  const currentReport = JSON.parse(current.stdout);
+  assert.equal(currentReport.schemaVersion, 1);
+  assert.equal(currentReport.state, 'CURRENT');
   git(dir, 'commit', '--allow-empty', '-m', 'plain fixture successor');
   const stale = cli(dir, ...args);
   assert.equal(stale.status, 1, stale.stderr);
   const report = JSON.parse(stale.stdout);
+  assert.equal(report.schemaVersion, 1);
   assert.equal(report.state, 'STALE');
   assert.deepEqual(report.reasons, ['HEAD_CHANGED']);
   assert.deepEqual(report.reviewTarget, { targetHead: git(dir, 'rev-parse', 'HEAD'), batch: 'batch-1' });

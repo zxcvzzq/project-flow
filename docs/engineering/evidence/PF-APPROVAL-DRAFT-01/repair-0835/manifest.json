@@ -1,0 +1,38 @@
+{
+  "taskId": "PF-APPROVAL-DRAFT-01",
+  "actor": "D1 Builder",
+  "baseCommit": "e2eebd29dd5c94b4c8506383ba37b95f840e9d3b",
+  "binding": "final containing commit pinned by external readback",
+  "entries": [
+    {
+      "path": "src/cli.ts",
+      "size": 167158,
+      "sha256": "e1ab7fafe333f5d8d4f677fd2845b248f5f50fe9338a4fc5aa7f01858f1e23fe",
+      "blob": "7f84a061f030435ca52b7ce46c488ceafa46ad56"
+    },
+    {
+      "path": "tests/approval-draft.test.ts",
+      "size": 5679,
+      "sha256": "0d6e3c04e0a1040d698153e76f9fb47b32a0bb0751d2409206b608167647972f",
+      "blob": "9fc39f41a2faddd1020c0e8b5ac0eefcb1f0a3d6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-APPROVAL-DRAFT-01/repair-0835/receipt.md",
+      "size": 2248,
+      "sha256": "0b66e6505b2c40a9f9fa3476be09a205e791c912ac69eef3809ac3cfeef6ca8d",
+      "blob": "94f8285767cbda60312c851f4257ec195d5e95da"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-APPROVAL-DRAFT-01/repair-0835/red.log",
+      "size": 2827,
+      "sha256": "c591ba51680e6944a1085e6294bdb958c7c001dfd8cab0e829f2b99ac06a5525",
+      "blob": "5c6e4dd87f574b700263e1d307bdd37d8ee12cbc"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-APPROVAL-DRAFT-01/repair-0835/green.log",
+      "size": 2044,
+      "sha256": "0ec57d691d58092446d17494b5a0243bd98e15d55260fd701f9320f192535b15",
+      "blob": "42b46e497bf7d6026c997fd9571e9767cec44e05"
+    }
+  ]
+}

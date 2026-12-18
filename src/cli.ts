@@ -2420,7 +2420,7 @@ function runGateApprovalDraft(argv: string[]): number {
       }
       const result = writeGateApprovalDraft({ ...location(values.batch, values.dir), draftPath: out, scope,
         environmentTarget: environment, budgetMinutes: Number(budget) });
-      if (JSON_MODE || values.json) console.log(JSON.stringify(result));
+      if (JSON_MODE || values.json) console.log(JSON.stringify(withSchema(result)));
       else {
         console.log(`UNSIGNED (no authorization): ${result.draftPath}`);
         console.log(`Review HEAD ${result.draft.reviewInput.targetHead} · batch ${values.batch} · SHA-256 ${result.draft.reviewInputSha256}`);
@@ -2430,7 +2430,7 @@ function runGateApprovalDraft(argv: string[]): number {
     const { values } = parseArgs({ ...parserOptions, options: { ...common, draft: { type: 'string' } } });
     if (!values.draft) fail('--draft is required.', GATE_APPROVAL_DRAFT_USAGE);
     const result = inspectGateApprovalDraft({ ...location(values.batch, values.dir), draftPath: values.draft });
-    if (JSON_MODE || values.json) console.log(JSON.stringify(result));
+    if (JSON_MODE || values.json) console.log(JSON.stringify(withSchema(result)));
     else {
       console.log(`UNSIGNED (no authorization) · ${result.state}${result.reasons.length ? `: ${result.reasons.join(', ')}` : ''}`);
       console.log(`Draft HEAD ${result.draft.reviewInput.targetHead}; review target HEAD ${result.reviewTarget.targetHead} · batch ${result.reviewTarget.batch}`);
