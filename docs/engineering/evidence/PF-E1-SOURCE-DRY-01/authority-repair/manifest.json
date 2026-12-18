@@ -1,0 +1,103 @@
+{
+  "task": "PF-E1-SOURCE-DRY-01",
+  "parent": "231bd9bd4b2b52ef411bd69e9b2d6bb77386868b",
+  "status": "SYNTHETIC_ONLY_UNSIGNED",
+  "releaseAuthorized": false,
+  "results": {
+    "red": {
+      "exit": 1,
+      "tests": 15,
+      "pass": 7,
+      "fail": 8
+    },
+    "green": {
+      "exit": 0,
+      "tests": 15,
+      "pass": 15,
+      "fail": 0
+    },
+    "typecheck": {
+      "exit": 0
+    },
+    "compat": {
+      "exit": 0,
+      "tests": 13,
+      "pass": 13,
+      "fail": 0
+    }
+  },
+  "candidateFiles": [
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "size": 14605,
+      "sha256": "49a2fa14570ca2c29a1ef32a5e23c39d340afcde498a30d542e72d5078df7595"
+    },
+    {
+      "path": "tests/authoring-source-evidence.test.ts",
+      "size": 12959,
+      "sha256": "e227eb274284082c1904639128f6b262ac69e08fd57cfb5b958181d07494e06b"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-SOURCE-DRY-01/authority-repair/summary.txt",
+      "size": 615,
+      "sha256": "546f18de9b71b1749a2d7be910ae1f0350f6c59dcee650e927a8e4b1c6151c8c"
+    }
+  ],
+  "rawScratch": [
+    {
+      "filename": "red-control.diff",
+      "size": 710,
+      "sha256": "c33bf60478d086809844bf5491d1e786557ff5f830f3d0f96b9d9b668cad8832"
+    },
+    {
+      "filename": "red.log",
+      "size": 12260,
+      "sha256": "3bc31a55e827df5f2efb2dafd2027312e6ef306c39c295f1f6923aaa7dd3151b"
+    },
+    {
+      "filename": "red.exit",
+      "size": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "filename": "green.log",
+      "size": 1775,
+      "sha256": "c57424d4a0a0c1e3c8492a83082bdbe5f9d6afcd74aeb0c9c026cfdb2d27d4ed"
+    },
+    {
+      "filename": "green.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "filename": "typecheck.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "filename": "typecheck.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "filename": "compat-filter.txt",
+      "size": 161,
+      "sha256": "856a43e6183b61dc422a943f2d5fbe988f761d5ca5aa956fe1797104719fcbc7"
+    },
+    {
+      "filename": "compat.log",
+      "size": 1317,
+      "sha256": "f20dc18b71c9870427561902387b72c82c791cb126cb5242d50e770cee78d4f3"
+    },
+    {
+      "filename": "compat.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "filename": "node.txt",
+      "size": 9,
+      "sha256": "50956a2c27b1a442408131f86103ff1df8a7f4a29502df81d216ba19e2c2f4a6"
+    }
+  ]
+}

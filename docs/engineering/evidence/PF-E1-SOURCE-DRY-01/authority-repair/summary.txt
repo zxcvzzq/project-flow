@@ -1,0 +1,10 @@
+PF-E1-SOURCE-DRY-01 authoritative pair revision
+parent 231bd9bd4b2b52ef411bd69e9b2d6bb77386868b; scope synthetic-only unsigned
+historical book 01A declared contract recomputed read-only: Builder and AUD 2/2 equality
+planning JSON-only algorithm was toggled for one red control, not a change to historical bytes
+no live entry point, source authenticity, privileges, or release permission validated
+node v24.14.1, TypeScript 7.0.2
+red: {"exit": 1, "fail": 8, "pass": 7, "tests": 15}
+green: {"exit": 0, "fail": 0, "pass": 15, "tests": 15}
+typecheck: {"exit": 0}
+compat: {"exit": 0, "fail": 0, "pass": 13, "tests": 13}
