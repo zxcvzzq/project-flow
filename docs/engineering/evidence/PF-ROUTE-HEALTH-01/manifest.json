@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ROUTE-HEALTH-01",
+  "actor": "replacement-e2-builder",
+  "baseCommit": "877536cc124c82e67146d77625d5ba8382e1bc05",
+  "targetBinding": "containing commit pinned by outer readback",
+  "items": [
+    {
+      "path": "src/core/model-routing.ts",
+      "size": 18579,
+      "sha256": "f93ccefbb9446ba30d0a44d98622ac16f2cb9c2c366b40a69b1554fdef949a22",
+      "blob": "2061f8c3cee703edbcd9a332124c42f08f835b86"
+    },
+    {
+      "path": "tests/route-health.test.ts",
+      "size": 5632,
+      "sha256": "0f875a1c92816242c641f24c33abb67d2495b911ee2df5b01840a52614f77756",
+      "blob": "1b826d920b709e72727c7a6f94d52aa9e239ff54"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTE-HEALTH-01.md",
+      "size": 3217,
+      "sha256": "af8c76c713fd888685bdaefe87027476459aa2cbfff742ba104042d14355f991",
+      "blob": "29aa223ccf44f2d06244a2be1a29798b2c02e0c8"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-HEALTH-01/red.log",
+      "size": 955,
+      "sha256": "aa20a70906bad5c5cb56bf4a56f534d08c5d7e9c70499e40459800ae5fb834cf",
+      "blob": "7c8a05a13f1f485279cfd42a248432cac0a52bca"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-HEALTH-01/green.log",
+      "size": 1469,
+      "sha256": "c8f17f6dbdc74647f2b1fe943880a601ee27c7dc699bbedd93eb1af804daf5f9",
+      "blob": "135d6dba9b26cbef00f230d796ddc7d369900a23"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-HEALTH-01/positive.md",
+      "size": 284,
+      "sha256": "feaab443c0c302a7bf0e99938a76e236d8cbd2a4c0ed8b7c83f6d462b7439ba6",
+      "blob": "b01d42e0387e11b0acaf86573050799b354effdd"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-HEALTH-01/negative.md",
+      "size": 321,
+      "sha256": "c12b0ba0b4eed692e9298c020a6895c34dbb7fc594d1ee0a21d512755ebfee34",
+      "blob": "4b471014303b1d9e8a11102edbd03b3ec276a834"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-HEALTH-01/positive.json",
+      "size": 2062,
+      "sha256": "19058765bb7caa3135edeb189522a44ef99efe21691828eac100e74c93dbd94a",
+      "blob": "eb19687c9215d2a75f5a5ae452bd0aea0ba49a3e"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-HEALTH-01/negative.json",
+      "size": 2340,
+      "sha256": "6f2b3facdd68868e162b9d14f621e259581134803d655f21ec47823ac86fd34b",
+      "blob": "8bd25016afa0430fcdbde1f703fb8223f4764f9d"
+    }
+  ]
+}
