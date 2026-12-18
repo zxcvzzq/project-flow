@@ -1,0 +1,3 @@
+check-return: passed (no formal issues).
+errors=0 warnings=0
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.

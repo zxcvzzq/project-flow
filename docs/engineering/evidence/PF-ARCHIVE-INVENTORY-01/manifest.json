@@ -1,0 +1,254 @@
+{
+  "schema": "evidence-manifest.v1",
+  "schemaVersion": 1,
+  "taskId": "PF-ARCHIVE-INVENTORY-01",
+  "generatedAt": "2026-12-17T17:29:45.775Z",
+  "actor": "deveco-ds-flash",
+  "source": "isolated builder candidate (read-only fixture self-check)",
+  "baseCommit": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+  "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4",
+  "targetCommitRole": "implementation-and-tests candidate commit (e4b09986) verified by evidence; receipt and evidence are committed as its descendant",
+  "entries": [
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/negative.md",
+      "role": "evidence",
+      "size": 6340,
+      "sha256": "73d4f09752163696ce61800829eeefa017ea4617b10a92021e48fe645e239a83",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/positive.md",
+      "role": "evidence",
+      "size": 5880,
+      "sha256": "63709026f863a76132ddf28b08d029f0c74143617fb938fc791e99e96daab27f",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/probe.mjs",
+      "role": "evidence",
+      "size": 12395,
+      "sha256": "3cccea6467105d062fea8a8f5c17c680113c82da02bf762a4c1368e94761548e",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/check-return.log",
+      "role": "evidence",
+      "size": 173,
+      "sha256": "07e2b108edd517d1502b7220dcdc94d1548539547ba9df8018d66d50037ca43b",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/check-return.red.log",
+      "role": "evidence",
+      "size": 4020,
+      "sha256": "75305fd6c06a3982c94419bef27b7bb284acfa40a48a00c3317d706f2a5817e1",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/check-return.stderr",
+      "role": "evidence",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/docs-check.json",
+      "role": "evidence",
+      "size": 163,
+      "sha256": "502cb3a797e2460f5a8c1d8f547563f4c405cb09d5ccfa53c53a1eac72f8f03f",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/env-control.log",
+      "role": "evidence",
+      "size": 687,
+      "sha256": "c3d64241138041894ec151c49fca3fa53dd237b797b543a152a7a745f80f8feb",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/guards.json",
+      "role": "evidence",
+      "size": 3692,
+      "sha256": "5792427896db7e992eb88d5d223a8dbc97f9da879f79faca4c041c8c517bf4cc",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/guards.stderr",
+      "role": "evidence",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/negative.json",
+      "role": "evidence",
+      "size": 42824,
+      "sha256": "83f1648587b435bd12cfb0c08f04a92aaf83d1b2a9962e2fc9a6ec5fdb71a1d3",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/negative.stderr",
+      "role": "evidence",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/npm-check.log",
+      "role": "evidence",
+      "size": 188008,
+      "sha256": "883152d226516b973f9b09ccd4f7cd2a05fef96828953d40a260be154c8302da",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/positive.json",
+      "role": "evidence",
+      "size": 44370,
+      "sha256": "5cd02cf77230d7cf52293cacfbc56c45f58935f2d5d42d6d0323a998199b02e2",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/positive.stderr",
+      "role": "evidence",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/scope-d1-diff.txt",
+      "role": "evidence",
+      "size": 895,
+      "sha256": "1c881c2999ec1ddf11343b27c410d7e597dc6b1fef0e0a54ff3585b331267417",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/targeted-tests.log",
+      "role": "evidence",
+      "size": 647,
+      "sha256": "88038cafafed901ee22beac5b62a8cb630052acfcbe624d1be3c662a5e588515",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/raw/typecheck.log",
+      "role": "evidence",
+      "size": 48,
+      "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/scope.md",
+      "role": "evidence",
+      "size": 3504,
+      "sha256": "be03eab8c1590d61630ff61635ba904eae3a34e1ce64c78a29e017a368c3491f",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ARCHIVE-INVENTORY-01.md",
+      "role": "receipt",
+      "size": 14831,
+      "sha256": "f4f8a91fff9f618d613f792f39618390f7e4e0f05337add6ca50248e30678063",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "scripts/archive-inventory.mjs",
+      "role": "source",
+      "size": 5058,
+      "sha256": "703a71c259436d06c6576dc084df10f8c5ac3dc273bffd048235c97ee95c8824",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "src/core/archive-inventory.ts",
+      "role": "source",
+      "size": 75088,
+      "sha256": "dce18372be477911b8ee0a5507003c50d1ecd9544758869c1e76b2f423dfb583",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    },
+    {
+      "path": "tests/archive-inventory.test.ts",
+      "role": "test",
+      "size": 30585,
+      "sha256": "8c50f2de7e7dc2e865585c4aa3c0187578d660736813e8cffa5ea8266e9d0307",
+      "source": "isolated builder candidate (read-only fixture self-check)",
+      "actor": "deveco-ds-flash",
+      "recordedAt": "2026-12-17T17:29:45.775Z",
+      "targetCommit": "e4b0998625daea5b32e5a3fe52bf2b752ae2f5f4"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/manifest.json",
+      "reason": "manifest cannot include its own size/SHA-256 (self-reference); listed here and bound by the commit/receipt instead"
+    }
+  ],
+  "notes": [
+    "All paths are repository-relative.",
+    "recordedAt is the manifest generation timestamp; file content hashes/sizes were computed from the working tree immediately before the evidence/receipt commit.",
+    "targetCommit is the locatable implementation/test candidate commit; the evidence/receipt commit is its local descendant."
+  ]
+}

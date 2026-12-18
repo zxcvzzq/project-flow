@@ -1,0 +1,6 @@
+node --test --test-name-pattern='D3 0842' tests/archive-inventory.test.ts
+Exact parent with new assertions: exit 1, 0/1. Candidate: exit 0, 1/1, ten separately logged ordinary CLI cases, no mutation.
+node --test --test-name-pattern='D3 0842|C1 positive|D3 followup:|D3 repair:' tests/archive-inventory.test.ts
+Candidate representative regression: exit 0, 7/7.
+npm run typecheck: final exit 0; original local typecheck diagnostic with exit 1 retained.
+No claim on original independent matrices or full tests, and no real inventory operation.

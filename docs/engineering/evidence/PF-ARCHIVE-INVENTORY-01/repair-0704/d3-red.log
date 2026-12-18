@@ -1,0 +1,84 @@
+✖ D3 repair: unknown session evidence leaves attributable resources for review (994.065125ms)
+✖ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (1829.157958ms)
+✖ D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor (1734.48375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4695.531334
+
+✖ failing tests:
+
+test at tests/archive-inventory.test.ts:774:1
+✖ D3 repair: unknown session evidence leaves attributable resources for review (994.065125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'pending-archive'
+  - 'manual-review'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/candidate/tests/archive-inventory.test.ts:796:14)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pending-archive',
+    expected: 'manual-review',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/archive-inventory.test.ts:805:1
+✖ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (1829.157958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'pending-archive'
+  - 'manual-review'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/candidate/tests/archive-inventory.test.ts:833:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pending-archive',
+    expected: 'manual-review',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/archive-inventory.test.ts:857:1
+✖ D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor (1734.48375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   '480ab9e590ee58ca24f79dc6d56004955c655c5e',
+  -   '92933e49f51db1893422ba3eeb2dcfed1425cd48',
+  -   'a3fca25b4d20e2609c28a1542f2e71ca9ed1acab'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/candidate/tests/archive-inventory.test.ts:883:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ '480ab9e590ee58ca24f79dc6d56004955c655c5e', '92933e49f51db1893422ba3eeb2dcfed1425cd48', 'a3fca25b4d20e2609c28a1542f2e71ca9ed1acab' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

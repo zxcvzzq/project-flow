@@ -1,0 +1,2 @@
+# D3 0850 scoped read-only inventory
+Known-active records with a worktree spelling lexically outside every explicitly scanned root and no branch hint remain manual-review themselves. Neither absolute nor relative spelling blocks separately verified in-scope historical resources. The deliberately excluded path is not stat-probed. Existing local file and Git observations stayed byte-identical; report has no destructive actions. Full suite of existing and new targeted cases, historical reconstructed 24, and 17 reconstructed criterion cases all pass.

@@ -1,0 +1,108 @@
+{
+  "mode": "guards",
+  "fixture": {
+    "root": "/private/tmp/flow-archive-probe-sdjTt8/repo",
+    "uniqueOid": "d0e7ffab7bf579342fb58b0bf8e0bdaad91b0f95",
+    "wtMerged": "/private/tmp/flow-archive-probe-sdjTt8/repo/.worktrees/wt-merged",
+    "shouldNotExist": false
+  },
+  "results": [
+    {
+      "flag": "--out=/private/tmp/flow-archive-probe-sdjTt8/repo/should-not-exist.json",
+      "exitCode": 2,
+      "stdout": {
+        "schemaVersion": 1,
+        "ok": false,
+        "error": {
+          "code": "usage",
+          "message": "unknown option: --out=/private/tmp/flow-archive-probe-sdjTt8/repo/should-not-exist.json",
+          "hint": "Run with --help for usage."
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "flag": "--write",
+      "exitCode": 2,
+      "stdout": {
+        "schemaVersion": 1,
+        "ok": false,
+        "error": {
+          "code": "usage",
+          "message": "unknown option: --write",
+          "hint": "Run with --help for usage."
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "flag": "--fix",
+      "exitCode": 2,
+      "stdout": {
+        "schemaVersion": 1,
+        "ok": false,
+        "error": {
+          "code": "usage",
+          "message": "unknown option: --fix",
+          "hint": "Run with --help for usage."
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "flag": "--prune",
+      "exitCode": 2,
+      "stdout": {
+        "schemaVersion": 1,
+        "ok": false,
+        "error": {
+          "code": "usage",
+          "message": "unknown option: --prune",
+          "hint": "Run with --help for usage."
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "flag": "--delete",
+      "exitCode": 2,
+      "stdout": {
+        "schemaVersion": 1,
+        "ok": false,
+        "error": {
+          "code": "usage",
+          "message": "unknown option: --delete",
+          "hint": "Run with --help for usage."
+        }
+      },
+      "stderr": ""
+    }
+  ],
+  "before": {
+    "refsSha256": "c3acdb0dfce78d7c0be0a957dc3a385ad9bab5286c6c2eed5e21d447f20b57c8",
+    "worktreeListSha256": "cb246a98582b8273760b6b6e3a604ccc5bfdd206a8ac7a6ebfcacc89efb73bbf",
+    "indexes": {
+      "/private/tmp/flow-archive-probe-sdjTt8/repo": "fc32b10ec6d46e1d10a88e7f022157c18d2a0479d87dde69b580ecded27f20aa",
+      "/private/tmp/flow-archive-probe-sdjTt8/repo/.worktrees/wt-merged": "416d50e16f05bd8a3546d26336c2d43e95e6fe5d977f46f818f23a6f25f4b626"
+    },
+    "statuses": {
+      "/private/tmp/flow-archive-probe-sdjTt8/repo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/private/tmp/flow-archive-probe-sdjTt8/repo/.worktrees/wt-merged": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combinedSha256": "8cd2f76c032d615f59138cf49c32a6427465efaaa009d63e87f7ea10007bb178"
+  },
+  "after": {
+    "refsSha256": "c3acdb0dfce78d7c0be0a957dc3a385ad9bab5286c6c2eed5e21d447f20b57c8",
+    "worktreeListSha256": "cb246a98582b8273760b6b6e3a604ccc5bfdd206a8ac7a6ebfcacc89efb73bbf",
+    "indexes": {
+      "/private/tmp/flow-archive-probe-sdjTt8/repo": "fc32b10ec6d46e1d10a88e7f022157c18d2a0479d87dde69b580ecded27f20aa",
+      "/private/tmp/flow-archive-probe-sdjTt8/repo/.worktrees/wt-merged": "416d50e16f05bd8a3546d26336c2d43e95e6fe5d977f46f818f23a6f25f4b626"
+    },
+    "statuses": {
+      "/private/tmp/flow-archive-probe-sdjTt8/repo": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/private/tmp/flow-archive-probe-sdjTt8/repo/.worktrees/wt-merged": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combinedSha256": "8cd2f76c032d615f59138cf49c32a6427465efaaa009d63e87f7ea10007bb178"
+  },
+  "stateIdentical": true
+}
