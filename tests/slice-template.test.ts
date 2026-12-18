@@ -266,6 +266,27 @@ function extractCurrentRepairHardRules(text: string): {
   return { rules, rawRules: rawRuleMap, errors, cleanSection };
 }
 
+// Distinguish the subject (a new declaration), selection predicate and the
+// selected value. A mandatory business prerequisite is not itself a format.
+function isFormatDeclaration(clause: string): boolean {
+  const prose = clause.replace(/(\x60+)(?!\x60)[\s\S]*?\1(?!\x60)/gu, (span) => ' '.repeat(span.length));
+  const subjects = /新(?:增|提交的)?声明|(?:新声明的)?复验证据格式/gu;
+  for (const subject of prose.matchAll(subjects)) {
+    const rest = clause.slice(subject.index + subject[0].length);
+    // A qualified subject and different selection verbs still impose a format.
+    // The value must be the predicate's object, not a later code sample/mention.
+    const selection = /^\s*(?<formatField>(?:的|所用)?\s*(?:复验证据)?格式)?\s*[,，:：]?\s*(?<modal>只允许|仅允许|只接受|仅接受|必须|务必|只能|仅能|只可|仅可|应当|应|须|需|不得|统一)?\s*(?<verb>使用|采用|选用|选择|指定|接受|支持|改用|切换为|切换到|设置为|设为|定为|写成|绑定为|遵循|适用|取值为|为|是|以|用)?\s*(?<formatLead>(?:复验证据)?格式\s*[:：]?)?\s*(?:\x60+)?(?<value>[A-Za-z][A-Za-z0-9_-]*)(?:\x60+)?(?![A-Za-z0-9_-])/u.exec(rest);
+    if (selection === null) continue;
+    const { formatField, modal, verb, formatLead, value = '' } = selection.groups ?? {};
+    const explicitFormat = subject[0].endsWith('格式') || formatField !== undefined ||
+      formatLead !== undefined || /^\s*(?:证据)?格式/u.test(rest.slice(selection[0].length));
+    const selectsValue = modal !== undefined || verb !== undefined;
+    if ((explicitFormat || selectsValue) &&
+        (explicitFormat || /^(?:historical-r[0-9]+|[a-z0-9][a-z0-9_-]*-format)$/i.test(value))) return true;
+  }
+  return false;
+}
+
 // Read a single standalone format declaration in the operative portion of rule 2.
 // Mask inline code when locating prose boundaries, preserving positions in the source:
 // a field value containing "示例：" is data, not the start of an example.
@@ -282,7 +303,7 @@ function hasOperativeFormatDeclaration(rule: string): boolean {
     start = boundary.index + 1;
   }
   clauses.push(operative.slice(start).trim());
-  const declarations = clauses.filter((clause) => /^(?:\x60historical-r2\x60\s*仅用于冻结旧矩阵重放，新声明必须使用|新声明必须使用)/u.test(clause));
+  const declarations = clauses.filter(isFormatDeclaration);
   return declarations.length === 1 &&
     /^\x60historical-r2\x60\s*仅用于冻结旧矩阵重放，新声明必须使用\s*\x60new-format\x60$/u.test(declarations[0] ?? '');
 }
@@ -2941,6 +2962,29 @@ test('F01 format boundary respects ordinary business wording and only standalone
   assert.ok(checkRepairTemplateText(missingLive).some((error) => error.includes('historical-separation')));
   const conflicts = REPAIR_TEMPLATE.replace(liveFormatClause, liveFormatClause + '新声明必须使用 `draft-format`。');
   assert.ok(checkRepairTemplateText(conflicts).some((error) => error.includes('historical-separation')));
+});
+
+for (const [label, statement, accepted] of [
+  ['business obligation', '新声明必须使用审批编号才能进入复验队列。', true],
+  ['qualified format subject', '本条的新声明必须使用 draft-format。', false],
+  ['alternative format verb', '新声明只能使用 historical-r2 格式。', false],
+] as const) {
+  test('F01 semantic declaration: ' + label, () => {
+    const template = REPAIR_TEMPLATE.replace(liveFormatClause, liveFormatClause + statement);
+    assert.notEqual(template, REPAIR_TEMPLATE);
+    const errors = checkRepairTemplateText(template);
+    if (accepted) assert.deepEqual(errors, []);
+    else assert.ok(errors.some((error) => error.includes('historical-separation')), errors.join('\n'));
+  });
+}
+
+test('F01 semantic declaration keeps a format mention inert but rejects explicit replacement', () => {
+  const mention = REPAIR_TEMPLATE.replace(liveFormatClause,
+    liveFormatClause + '新声明 `new-format` 行只用于定位审批编号。');
+  assert.deepEqual(checkRepairTemplateText(mention), []);
+  const changed = REPAIR_TEMPLATE.replace(liveFormatClause,
+    liveFormatClause + '本条的新声明的复验证据格式应当改用 `historical-r2`。');
+  assert.ok(checkRepairTemplateText(changed).some((error) => error.includes('historical-separation')));
 });
 
 test('F02 second follow-up: an acyclic reversal cannot consume a state before its producer', () => {
