@@ -228,15 +228,15 @@
             "signal": "",
             "failure": "none",
             "startedAt": {
-              "value": "2026-11-29T08:00:00.000Z",
-              "state": "known",
-              "reason": null,
+              "value": "2026-11-29T07:29:30.000Z",
+              "state": "partial",
+              "reason": "inferred from endedAt - durationMs (start not observed)",
               "evidenceIds": [
                 "ev-prj-golden0001-run-r-0001-1"
               ]
             },
             "endedAt": {
-              "value": "2026-11-29T08:30:30.000Z",
+              "value": "2026-11-29T08:00:00.000Z",
               "state": "known",
               "reason": null,
               "evidenceIds": [
@@ -294,7 +294,23 @@
             "worktreeId": "wt-golden",
             "evidenceIds": [
               "ev-prj-golden0001-run-r-0001-1"
-            ]
+            ],
+            "durationMs": {
+              "value": 1830000,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            },
+            "startSemantics": {
+              "value": "inferred",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0001-1"
+              ]
+            }
           },
           {
             "taskId": "T-B",
@@ -348,15 +364,15 @@
             "signal": "",
             "failure": "none",
             "startedAt": {
-              "value": "2026-11-29T09:00:00.000Z",
-              "state": "known",
-              "reason": null,
+              "value": "2026-11-29T08:50:00.000Z",
+              "state": "partial",
+              "reason": "inferred from endedAt - durationMs (start not observed)",
               "evidenceIds": [
                 "ev-prj-golden0001-run-r-0002-1"
               ]
             },
             "endedAt": {
-              "value": "2026-11-29T09:10:00.000Z",
+              "value": "2026-11-29T09:00:00.000Z",
               "state": "known",
               "reason": null,
               "evidenceIds": [
@@ -412,7 +428,23 @@
             "worktreeId": "wt-golden",
             "evidenceIds": [
               "ev-prj-golden0001-run-r-0002-1"
-            ]
+            ],
+            "durationMs": {
+              "value": 600000,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            },
+            "startSemantics": {
+              "value": "inferred",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0002-1"
+              ]
+            }
           },
           {
             "taskId": "T-B",
@@ -468,7 +500,7 @@
             "startedAt": {
               "value": null,
               "state": "unknown",
-              "reason": "ledger at is not a parseable time",
+              "reason": "no observed or inferable start timestamp",
               "evidenceIds": [
                 "ev-prj-golden0001-run-r-0004-1"
               ]
@@ -476,7 +508,7 @@
             "endedAt": {
               "value": null,
               "state": "unknown",
-              "reason": "no parseable end: at unparseable (durationMs present but start unknown)",
+              "reason": "no parseable end event; end is unknown (duration is never stacked onto at)",
               "evidenceIds": [
                 "ev-prj-golden0001-run-r-0004-1"
               ]
@@ -530,7 +562,23 @@
             "worktreeId": "wt-golden",
             "evidenceIds": [
               "ev-prj-golden0001-run-r-0004-1"
-            ]
+            ],
+            "durationMs": {
+              "value": 120000,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            },
+            "startSemantics": {
+              "value": "unknown",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0004-1"
+              ]
+            }
           },
           {
             "taskId": "T-C",
@@ -584,15 +632,15 @@
             "signal": "",
             "failure": "quota",
             "startedAt": {
-              "value": "2026-11-29T10:00:00.000Z",
-              "state": "known",
-              "reason": null,
+              "value": "2026-11-29T09:55:00.000Z",
+              "state": "partial",
+              "reason": "inferred from endedAt - durationMs (start not observed)",
               "evidenceIds": [
                 "ev-prj-golden0001-run-r-0003-1"
               ]
             },
             "endedAt": {
-              "value": "2026-11-29T10:05:00.000Z",
+              "value": "2026-11-29T10:00:00.000Z",
               "state": "known",
               "reason": null,
               "evidenceIds": [
@@ -648,7 +696,23 @@
             "worktreeId": "wt-golden",
             "evidenceIds": [
               "ev-prj-golden0001-run-r-0003-1"
-            ]
+            ],
+            "durationMs": {
+              "value": 300000,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            },
+            "startSemantics": {
+              "value": "inferred",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-1"
+              ]
+            }
           },
           {
             "taskId": "T-C",
@@ -702,15 +766,15 @@
             "signal": "",
             "failure": "none",
             "startedAt": {
-              "value": "2026-11-29T11:00:00.000Z",
-              "state": "known",
-              "reason": null,
+              "value": "2026-11-29T10:53:00.000Z",
+              "state": "partial",
+              "reason": "inferred from endedAt - durationMs (start not observed)",
               "evidenceIds": [
                 "ev-prj-golden0001-run-r-0003-2"
               ]
             },
             "endedAt": {
-              "value": "2026-11-29T11:07:00.000Z",
+              "value": "2026-11-29T11:00:00.000Z",
               "state": "known",
               "reason": null,
               "evidenceIds": [
@@ -766,7 +830,23 @@
             "worktreeId": "wt-golden",
             "evidenceIds": [
               "ev-prj-golden0001-run-r-0003-2"
-            ]
+            ],
+            "durationMs": {
+              "value": 420000,
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            },
+            "startSemantics": {
+              "value": "inferred",
+              "state": "known",
+              "reason": null,
+              "evidenceIds": [
+                "ev-prj-golden0001-run-r-0003-2"
+              ]
+            }
           }
         ],
         "state": "partial",
