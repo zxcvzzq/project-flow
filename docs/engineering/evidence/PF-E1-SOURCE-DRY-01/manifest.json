@@ -1,0 +1,103 @@
+{
+  "task": "PF-E1-SOURCE-DRY-01",
+  "parent": "937497708e9e10753f53eed8f9e969550b926e37",
+  "status": "SYNTHETIC_ONLY_UNSIGNED",
+  "releaseAuthorized": false,
+  "results": {
+    "red": {
+      "exit": 1,
+      "tests": 9,
+      "pass": 0,
+      "fail": 9
+    },
+    "green": {
+      "exit": 0,
+      "tests": 9,
+      "pass": 9,
+      "fail": 0
+    },
+    "typecheck": {
+      "exit": 0
+    },
+    "compat": {
+      "exit": 0,
+      "tests": 13,
+      "pass": 13,
+      "fail": 0
+    }
+  },
+  "candidateFiles": [
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "size": 9298,
+      "sha256": "f6c3d48ed69cf99ea02e9ebfd252115cf41367713b8cc35ed93b5e069c2e50a2"
+    },
+    {
+      "path": "tests/authoring-source-evidence.test.ts",
+      "size": 7886,
+      "sha256": "04a16f7d791077889b36948e7d47460c5acb60599b5703c8b82dbf0cad90a128"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-SOURCE-DRY-01/summary.txt",
+      "size": 414,
+      "sha256": "8a0259847df17aa2a08ebc749c43384fcde4049b9dbb3c6f46f4fa0c657c6ad6"
+    }
+  ],
+  "rawScratch": [
+    {
+      "filename": "red-stub.ts",
+      "size": 320,
+      "sha256": "e2d009640b54184bcd7fec2e7b4d86d737435d6a71a518c58d8a38980fb48b72"
+    },
+    {
+      "filename": "red.log",
+      "size": 12979,
+      "sha256": "65cb3ca4153b65df1c3cbe2b489f5b4b759d91516debadded4c02386005ddfc9"
+    },
+    {
+      "filename": "red.exit",
+      "size": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "filename": "green.log",
+      "size": 1139,
+      "sha256": "44a0c94c54af043a66c45f75b1b2ac88195baf813d7bc58b30d7928b18623f9f"
+    },
+    {
+      "filename": "green.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "filename": "typecheck.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "filename": "typecheck.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "filename": "compat-filter.txt",
+      "size": 161,
+      "sha256": "856a43e6183b61dc422a943f2d5fbe988f761d5ca5aa956fe1797104719fcbc7"
+    },
+    {
+      "filename": "compat.log",
+      "size": 1321,
+      "sha256": "0dcdc7e5228f188423d619638253e8640686909e5d328ba7cb2244d0b2dc4085"
+    },
+    {
+      "filename": "compat.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "filename": "node.txt",
+      "size": 9,
+      "sha256": "50956a2c27b1a442408131f86103ff1df8a7f4a29502df81d216ba19e2c2f4a6"
+    }
+  ]
+}

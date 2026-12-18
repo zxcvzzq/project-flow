@@ -1,0 +1,9 @@
+base 937497708e9e10753f53eed8f9e969550b926e37
+node v24.14.1
+tool TypeScript 7.0.2
+isolated synthetic fixture only; no network, runner, host or gate
+red stub is a pre-implementation negative control, not historical product behavior
+red: {"exit": 1, "fail": 9, "pass": 0, "tests": 9}
+green: {"exit": 0, "fail": 0, "pass": 9, "tests": 9}
+typecheck: {"exit": 0}
+compat: {"exit": 0, "fail": 0, "pass": 13, "tests": 13}
