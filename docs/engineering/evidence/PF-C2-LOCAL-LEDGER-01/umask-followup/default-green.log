@@ -1,0 +1,30 @@
+(node:39533) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ read/open never initialize a missing ledger; initialization is explicit and exclusive (16.574667ms)
+✔ owner-only canonical directory and approved filesystem required (0.435125ms)
+✔ two separate ordinary writers racing one key allow only one accepted claim and delivery (161.389209ms)
+✔ same logical key cannot be reclaimed by switching native session ID, and wrong owner cannot append (27.053167ms)
+✔ crash after reservation, attach, or terminal commit is inspected, never restarted or reclaimed (531.915792ms)
+✔ exact reconciliation evidence is only reviewable; conflicts and unproved terminal attempts do not publish (89.069458ms)
+✔ interrupted uncommitted SQLite mutation does not promote a requested resume to attached (102.1225ms)
+✔ exact explicit binding yields a non-acting snapshot match only (1.801792ms)
+✔ each binding change independently blocks a metadata match (0.236291ms)
+✔ missing, unavailable, or busy observation never serves as implicit fallback (0.166208ms)
+✔ incomplete and noncanonical records fail closed (0.152709ms)
+✔ stable delivery identity ignores native session ID and binds approval generation, package, role and clone (1.297459ms)
+✔ route absence or mismatched literal cannot create resume state (0.095458ms)
+✔ missing or unsafe checkpoint cannot queue same-session request (0.577208ms)
+✔ wrong task, role, cwd, session, executor, input and package fail closed (0.271666ms)
+✔ native availability, real-workspace snapshot and lease observation must agree (0.199708ms)
+✔ requested attach is not proof of resume; profile, provider, literal or lease drift still fail (0.418875ms)
+✔ unverified, stale or non-successful artifact cannot become a C2 delivery (0.229875ms)
+✔ exact checked OID and receipt delivery replays without change; another output cannot fork (0.247917ms)
+✔ ambiguous crash before or after native attach stops rather than retrying or registering delivery (0.152667ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1019.326125

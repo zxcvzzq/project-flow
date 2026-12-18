@@ -1,0 +1,38 @@
+(node:39425) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ read/open never initialize a missing ledger; initialization is explicit and exclusive (18.581792ms)
+✖ owner-only canonical directory and approved filesystem required (14.312208ms)
+✔ two separate ordinary writers racing one key allow only one accepted claim and delivery (157.746ms)
+✔ same logical key cannot be reclaimed by switching native session ID, and wrong owner cannot append (30.7835ms)
+✔ crash after reservation, attach, or terminal commit is inspected, never restarted or reclaimed (537.9665ms)
+✔ exact reconciliation evidence is only reviewable; conflicts and unproved terminal attempts do not publish (85.825083ms)
+✔ interrupted uncommitted SQLite mutation does not promote a requested resume to attached (100.476833ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1033.171375
+
+✖ failing tests:
+
+test at tests/role-session-ledger.test.ts:83:1
+✖ owner-only canonical directory and approved filesystem required (14.312208ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1431/C2-local-ledger-umask/candidate/tests/role-session-ledger.test.ts:86:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /owner-only directory/,
+    operator: 'throws',
+    diff: 'simple'
+  }

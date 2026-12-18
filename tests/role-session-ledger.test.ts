@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -82,8 +82,12 @@ test('read/open never initialize a missing ledger; initialization is explicit an
 
 test('owner-only canonical directory and approved filesystem required', () => {
   const root=fixture(false);
-  mkdirSync(join(root,'open-directory'),{mode:0o755});
-  assert.throws(()=>initializeLocalRoleSessionLedger(join(root,'open-directory')),/owner-only directory/);
+  const openDirectory=join(root,'open-directory');
+  mkdirSync(openDirectory,{mode:0o700});
+  // Only this disposable fixture: the rejection must not depend on process umask.
+  chmodSync(openDirectory,0o755);
+  assert.equal(statSync(openDirectory).mode & 0o777,0o755);
+  assert.throws(()=>initializeLocalRoleSessionLedger(openDirectory),/owner-only directory/);
   assert.throws(()=>initializeLocalRoleSessionLedger(root+'/.'),/noncanonical/);
 });
 
