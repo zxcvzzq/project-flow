@@ -1,0 +1,38 @@
+✖ D3 0842: active unresolved target holds possible resources without changing the inventory inputs (1136.229125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1223.659291
+
+✖ failing tests:
+
+test at tests/archive-inventory.test.ts:969:1
+✖ D3 0842: active unresolved target holds possible resources without changing the inventory inputs (1136.229125ms)
+  AssertionError [ERR_ASSERTION]: missing checkout
+  + actual - expected
+  
+    [
+  +   'pending-archive',
+  +   'pending-archive'
+  -   'manual-review',
+  -   'manual-review'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0842/candidate/tests/archive-inventory.test.ts:1012:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'pending-archive', 'pending-archive' ],
+    expected: [ 'manual-review', 'manual-review' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+exit=1

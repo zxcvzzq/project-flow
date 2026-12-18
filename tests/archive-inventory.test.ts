@@ -965,3 +965,65 @@ test('D3 followup: reject malformed or contradictory flat and nested reference f
     assert.deepEqual(externalState(f, [f.root, tree]), before);
   }
 });
+
+test('D3 0842: active unresolved target holds possible resources without changing the inventory inputs', (t) => {
+  const f = makeFixture();
+  t.after(f.cleanup);
+  const a = addWorktree(f, 'history-a', 'history-a', 'main');
+  const b = addWorktree(f, 'history-b', 'history-b', 'main');
+  const plain = join(f.root, '.worktrees', 'plain-directory');
+  mkdirSync(plain);
+  writeFileSync(join(plain, 'other.txt'), 'ordinary directory, not a checkout\n');
+  const artifact = writeArtifact(f, 'paired.md', 'fixture evidence\n');
+  const watched = [a, b] as const;
+  const ledger = writeLedger(f, watched.map((path, index) => {
+    const branch = index === 0 ? 'history-a' : 'history-b';
+    return {
+      id: branch, worktree: '.worktrees/' + branch, branch, repository: '.',
+      commit: f.git(path, ['rev-parse', 'HEAD']).trim(),
+      owner: 'fixture', ownerConfirmed: true, artifact: 'artifacts/paired.md', sha256: artifact.sha256,
+    };
+  }));
+  const pending = 'pending-archive';
+  const review = 'manual-review';
+  const keep = 'keep';
+  const cases: ReadonlyArray<readonly [
+    string, unknown[], readonly [string, string], boolean
+  ]> = [
+    ['no live session', [], [pending, pending], false],
+    ['missing checkout', [{ id: 'm', state: 'active', worktree: '.worktrees/not-on-disk' }], [review, review], true],
+    ['ordinary directory', [{ id: 'p', state: 'active', worktree: '.worktrees/plain-directory' }], [review, review], true],
+    ['unknown branch', [{ id: 'b', state: 'active', branch: 'not-a-local-branch' }], [review, review], true],
+    ['no association supplied', [{ id: 'n', state: 'active' }], [review, review], true],
+    ['named checkout plus unresolved branch', [{ id: 'mix', state: 'active', worktree: '.worktrees/history-a', branch: 'unknown' }], [keep, review], true],
+    ['named branch plus unresolved checkout', [{ id: 'mix', state: 'active', worktree: '.worktrees/plain-directory', branch: 'history-a' }], [keep, review], true],
+    ['known branch only', [{ id: 'b', state: 'active', branch: 'history-a' }], [keep, pending], false],
+    ['known checkout only', [{ id: 'a', state: 'active', worktree: '.worktrees/history-a' }], [keep, pending], false],
+    ['known inactive old checkout', [{ id: 'i', state: 'inactive', worktree: '.worktrees/gone' }], [pending, pending], false],
+  ];
+  for (const [label, entries, expected, unresolved] of cases) {
+    const sessions = writeSessions(f, entries);
+    const before = externalState(f, [f.root, a, b]);
+    const fileSamples = [sessions, ledger, artifact.path, join(plain, 'other.txt'), join(a, 'README.md'), join(b, 'README.md')];
+    const bytesBefore = fileSamples.map((path) => readFileSync(path));
+    const run = runCli(['--root=' + f.root, '--ledger=' + ledger, '--sessions=' + sessions, '--json']);
+    assert.equal(run.status, 0, label + ': ' + run.stderr);
+    const report = JSON.parse(run.stdout) as ReportLike;
+    const worktrees = watched.map((path) => report.worktrees.find((row) => row.path === path)?.classification);
+    const branches = ['history-a', 'history-b'].map((name) => report.branches.find((row) => row.name === name)?.classification);
+    assert.deepEqual(worktrees, expected, label);
+    assert.deepEqual(branches, expected, label);
+    if (unresolved) {
+      for (const row of report.worktrees.filter((item) => watched.some((path) => item.path === path) && item.classification === review)) {
+        expectReason(row, 'session-state-unknown');
+      }
+      assert.ok(report.diagnostics.some((item) => item.code === 'session-association-unresolved'), label);
+    }
+    assert.equal(report.readOnlyCheck.unchanged, true, label);
+    assert.deepEqual(report.destructiveActions, [], label);
+    assert.deepEqual(externalState(f, [f.root, a, b]), before, label);
+    assert.deepEqual(fileSamples.map((path) => readFileSync(path)), bytesBefore, label);
+    if (process.env.D3_TRACE === '1') console.log('D3 0842', JSON.stringify({ label, expected, worktrees, branches,
+      exit: run.status, unchanged: report.readOnlyCheck.unchanged, destructiveActions: report.destructiveActions }));
+  }
+});

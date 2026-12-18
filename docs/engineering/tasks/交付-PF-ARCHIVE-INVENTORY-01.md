@@ -1,65 +1,62 @@
 ---
-title: 交付记录 · PF-ARCHIVE-INVENTORY-01 · 补充独审返工
+title: 交付记录 · PF-ARCHIVE-INVENTORY-01 · 活跃会话关联修订
 doc_type: delivery_receipt
 status: DONE_WITH_UNVERIFIED
-owner: replacement-builder-d3
+owner: replacement-builder-d3-followup
 last_verified: 2026-12-18
-verified_against: 74d01efc96c5fd1d2254d27b8afa49392c2fc620
+verified_against: 2e22f75f2d68a1e0fece13d4cd145bb70cee5d03
 ---
 
 ## 一句话结果
 
-对独审补充意见做狭义返工：会话关联字段不合法或未知且目标无法绑定时，不认为资源已确认闲置；合法冲突线索同时保护两个资源；外部账本不接受不合法或互相矛盾的目标数据；测试观测器不刷新索引。
+活跃或状态未知的会话如无法将线索归到本次清单中的工作树和本地分支，不再将可能相关的可归档资源当成已确认闲置。可清楚归属的活跃目标仍保留，确认为非活跃的旧会话不额外拦截。此次只是分类修复，没有执行归档、清理或删除。
 
 ## 变更文件
 
 - `src/core/archive-inventory.ts`
 - `tests/archive-inventory.test.ts`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/red.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/green-final.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/typecheck-final.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/manifest.json`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/manifest.json`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/negative.md`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/positive.md`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/green.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/red.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/regression.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/typecheck-first.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/typecheck.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/regression.log`
 
 ## 逐条判据结论
 
-- C1：未变更 detached 对象枚举与输出；原 7 项定向测试全部保留并通过，包含固定时钟、两条 detached 线共祖及具名 tag 对照。
-- C2，F01/F02：缺少可信关联或未知未解析目标时阻止待归档；active 明确给出不同 checkout 与 branch 时，保留两条可能的关联。已确认为闲置且证据匹配的历史正例保持。
-- C2，F03：扁平和嵌套值都验证类型与一致性，不合法的显式值不被当作字段缺失；路径和 ref 的等价形式可以并列给出；仓库、资源、当前 OID、摘要及原所有者规则保留。
-- C2，F04：所有夹具 Git 观察禁用可选锁，避免测试里的只读状态命令自己的 stat 刷新写回索引。前后覆盖 Git refs、索引、工作树登记、HEAD、状态和无删除动作。
-- C3：基线 `74d01efc96c5fd1d2254d27b8afa49392c2fc620`；上一版回执和证据均仍从准确父提交读回。本次釆用实际替换 Builder 身份；历史 `deveco-ds-flash` 声称与同次 DSH headless 启动记录并存，历史真实模型仍未证实。本回执不构成签署。
+- C1：本轮未改 detached 历史枚举与原始对象规则。正常多工作树的对照及已选范围回归通过。
+- C2：无目录、普通目录、无法解析的本地分支及未提供任何线索均使可能相关的候选待人工核实。混合明确与不明确线索时，已命中的资源保留，其余不能因不完整全局归属而放行。所有 10 个新对照实际 CLI 退出 0，引用、索引、登记、HEAD、样本文件内容和输入不变，destructiveActions 为空。
+- C3：实际变更只含核心、同包测试、独占证据和本回执；对照基线 `2e22f75f2d68a1e0fece13d4cd145bb70cee5d03`。原有回执和证据仍可从各自 Git 对象读取。此次是替换 Builder 交付，不是独立验收。
 
 ## 验证证据
 
-- 先红：`node --test --test-name-pattern='D3 followup' tests/archive-inventory.test.ts`，在 `74d01efc96c5fd1d2254d27b8afa49392c2fc620` 的未改源码上新增两组夹具，实际 0/2、退出 1（`docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/red.log`）。
-- 后绿：`node --test tests/archive-inventory.test.ts`，退出 0、9/9（含七项旧定向和两项新场景循环），原件 `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/green-final.log`。
-- `npm run typecheck` 退出 0，原件 `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/typecheck-final.log`。
-- 对唯一父提交的机械 `check-return` 独立于 Git diff 和哈希；执行原冻结任务包与确切本次修复基线对照。
+- 先红：精确未改父版本，新测试 0/1、exit 1。第一项问题保留了待归档的历史工作树而非待人工核实。后绿：同一测试在候选 1/1、exit 0，测试内的十组实际 CLI 输出全部符合预期。
+- 代表性正常和边界回归 7/7、exit 0；最终类型检查 exit 0。首次实现检查发现诊断路径的 null 类型错误，输出保留，已改为有路径才赋值。
+- 命令、退出码和快照结果在该包的 repair-0842。旧独审的历史矩阵 24/24 及 17 项补充原件是历史对象证据，不作为本次 Builder 复验。历史 deveco-ds-flash 声称与 DSH headless 启动记录均不改，实际服务模型未验证。
 
 ## 未验证
 
-冻结父版本的原场景独审 24/24、补充 11/17 与索引观测器的失败记录保留。新版不声称已复跑原独立 24 项或补充 17 项；新全量、真实会话与账本、真实归档、并发变更仍未验证。
+本候选的独立原 24 项与补充 17 项矩阵、全量测试、真实会话或真实账本未验证。未归档、未删除，未执行正式 gate 或签署。
 
 ## 自决记录
 
-将合法冲突提示看作多个可能归属，不把一条有效线索覆盖为另一条。显式非法字段或平面/嵌套冲突不得使关联弱化；合法规范化别名保持可用。只测一次性本地临时 Git 仓。
+对归档资格使用同一次、既有工作树读取的 canonical 登记清单，不增加其他仓库探测。会话状态的可读性与关联的可解析性分别判断；不能根据一个未关联上的活跃目标反证其他资料闲置。已明确的工作树或分支线索继续保护其目标。
 
 ## 需要人工复核
 
-请在只读固定子提交复验原 24 项历史矩阵与补充 17 项、核对本回执 blob 和证据 SHA-256，并确认夹具观察不写 Git index。
+按精确当前子提交、原回执 blob 与证据清单逐项复验；确认十项普通配置及原冻结矩阵，观察 Git 和样本字节均保持不变。
 
 ## 需要决定
 
-- needs: lead
-- blocking: false
-- question: 是否将本子提交送独立只读复审？
-- options: (A) 精确绑定后复审；(B) 保留并补证。
-- recommendation: A，复用原冻结矩阵，但不执行历史日志内容。
-- consequence: 在确切新版独审未通过前，不作正式接收或下游放行。
+无新增
 
 ## 经验系统交付检查
 
-- 采纳 LESSON-GEN-009：在临时仓内验证只读与不清理约束，保全旧失败和真实退出码。
+采纳 LESSON-GEN-009：用无写操作的读取器和一次性仓快照证明事实；保留旧失败与真实退出码。
 
 ## 本次发现
 
-无新增
+无新增经验

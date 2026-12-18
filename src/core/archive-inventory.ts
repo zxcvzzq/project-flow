@@ -1912,19 +1912,43 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
     diagnostics,
     rejectedInputs,
   );
-  for (const repo of repos) repo.branches = collectBranches(repo);
+  for (const repo of repos) {
+    repo.branches = collectBranches(repo);
+    repo.insideWorktrees = buildScanWorktrees(repo, rootReals);
+  }
   const knownBranches = new Set(repos.flatMap((repo) => repo.branches.map((branch) => branch.name)));
-  const workingPaths = new Set(repos.flatMap((repo) => repo.worktrees
-    .filter((worktree) => rootReals.some((root) => isPathInside(root, resolve(worktree.path))))
-    .map((worktree) => resolve(worktree.path))));
+  const workingPaths = new Set(repos.flatMap((repo) => repo.insideWorktrees.flatMap((scan) => (
+    scan.insideExplicitRoot && scan.exists && !scan.fact.bare && !scan.fact.prunable && scan.resolvedPath !== null
+      ? [scan.resolvedPath]
+      : []
+  ))));
+  // Only a legibly inactive session can be ignored even when old targets have
+  // disappeared. An active/unknown session whose supplied hints do not resolve
+  // does not prove that unrelated-looking inventory resources are idle.
+  const unresolvedSessions = new Map<SessionRecord, string>();
+  for (const record of sessions) {
+    if (record.stateKnown && !record.active) continue;
+    const missing: string[] = [];
+    if (record.worktreeRaw !== null && (
+      record.targetCode !== null || record.targetResolved === null || !workingPaths.has(record.targetResolved)
+    )) {
+      missing.push('worktree is not a usable registered checkout within the inventory roots');
+    }
+    if (record.branchRaw !== null && !knownBranches.has(record.branchRaw)) {
+      missing.push('branch is not a discovered local branch');
+    }
+    if (record.worktreeRaw === null && record.branchRaw === null) {
+      missing.push('neither worktree nor branch is available');
+    }
+    if (missing.length === 0) continue;
+    const detail = 'session ' + record.id + ': ' + missing.join('; ');
+    unresolvedSessions.set(record, detail);
+    diagnostics.push({ code: 'session-association-unresolved', message: detail,
+      ...(record.sourceFile !== null ? { path: record.sourceFile } : {}) });
+  }
   const sessionsKnown = sessionFiles.length > 0 &&
     !rejectedInputs.some((input) => input.kind === 'sessions') &&
-    !sessions.some((record) =>
-      (record.active && record.targetResolved === null && record.branchRaw === null) ||
-      (!record.stateKnown && (
-        (record.worktreeRaw !== null &&
-          (record.targetCode !== null || record.targetResolved === null || !workingPaths.has(record.targetResolved))) ||
-        (record.branchRaw !== null && !knownBranches.has(record.branchRaw)))));
+    unresolvedSessions.size === 0;
   const ledger = parseLedgerInputs(
     options.ledgerFiles ?? [],
     rootReals,
@@ -1951,7 +1975,6 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
       primaryRef: repo.primaryRef,
       primaryOid: repo.primaryOid,
     });
-    repo.insideWorktrees = buildScanWorktrees(repo, rootReals);
     const detached = collectDetached(repo, diagnostics);
     for (const ref of ledger) {
       if (repo.insideWorktrees.some((scan) => refMatchesWorktree(ref, repo, scan)) ||
@@ -2143,6 +2166,7 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
 
   // In-use session resources.
   for (const session of sessions) {
+    const unresolvedAssociation = unresolvedSessions.get(session);
     const reasons: Reason[] = [];
     let classification: Classification = 'keep';
     if (session.targetCode !== null) {
@@ -2152,6 +2176,9 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
           session.targetDetail ?? 'session target is outside explicit roots or missing',
         ),
       );
+      classification = 'manual-review';
+    } else if (unresolvedAssociation !== undefined) {
+      reasons.push(reason('session-association-unresolved', unresolvedAssociation));
       classification = 'manual-review';
     } else if (!session.stateKnown) {
       reasons.push(reason('session-state-unknown', 'session state is not established'));
