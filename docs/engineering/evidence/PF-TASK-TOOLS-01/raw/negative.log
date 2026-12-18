@@ -1,0 +1,124 @@
+setup task new clean exit=0 stdout={"schemaVersion":1,"ok":true,"path":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/clean-builder.task.json","id":"PF-TOOLS-NEG-01","role":"builder","commit":"085539f490365d68a1cb3208656174a603f347e6","task":{"id":"PF-TOOLS-NEG-01","plan_version":1,"title":"任务 PF-TOOLS-NEG-01","role":"builder","objective":"完成 PF-TOOLS-NEG-01 的冻结判据并提交可复核证据（由 flow task new 生成的最小角色包）。","read_only":false,"allowed_paths":["docs/engineering/tasks/交付-PF-TOOLS-NEG-01.md","docs/engineering/evidence/PF-TOOLS-NEG-01/**"],"forbidden_paths":[".flow.json","gate.json","package.json","package-lock.json","models.json","models.example.json","docs/kit/**","docs/engineering/plans/**","docs/engineering/tasks/PF-TOOLS-NEG-01.task.json","docs/engineering/evidence/agent-runs.jsonl","docs/engineering/evidence/quota.jsonl"],"reviewer":"Dot","risk":"L2","review_level":"L2","repo":{"path":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate","head":"085539f490365d68a1cb3208656174a603f347e6"},"criteria":[{"id":"C1","statement":"完成 PF-TOOLS-NEG-01 的冻结判据并提交可复核证据","evidence":"docs/engineering/evidence/PF-TOOLS-NEG-01/"}],"doc_impact":{"note":"由 flow task new 生成的最小角色包；如涉及文档更新，请显式声明 doc_impact.update。"},"delivery":{"requireCommit":true,"checkReturn":true,"base":"085539f490365d68a1cb3208656174a603f347e6"},"experience":{"note":"flow task new 生成时尚未执行经验检索；领单前请完成三源检索并更新 candidates/rejected/added。"}}}
+
+=== acceptance (wrong criteria field) ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/acceptance-wrong-criteria-field-.task.json","errors":[{"severity":"error","code":"FIELD_UNSUPPORTED","field":"acceptance","message":"field `acceptance` is not a supported task-package field; acceptance criteria belong in `criteria`","fix":"\"criteria\": [{\"id\": \"C1\", \"statement\": \"...\", \"evidence\": \"...\"}] (non-empty array)"},{"severity":"error","code":"PARSE_ERROR","field":"criteria","message":"Task package field criteria must be an array.","fix":"\"criteria\": [{\"id\": \"C1\", \"statement\": \"...\", \"evidence\": \"...\"}] (non-empty array)"}],"warnings":[]}
+stderr=
+input_sha256_before=ea9a51e2f7cf00ad2fc230d8548b34adc168d320f43e15087624cb7153288e17
+input_sha256_after=ea9a51e2f7cf00ad2fc230d8548b34adc168d320f43e15087624cb7153288e17
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== array experience ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/array-experience.task.json","errors":[{"severity":"error","code":"PARSE_ERROR","field":"experience","message":"Task package field experience must be an object.","fix":"\"experience\": {\"note\": \"三源检索结论\", \"candidates\": [{\"id\": \"LESSON-GEN-000\", \"hit\": \"kit/06-通用经验\", \"rule\": \"...\", \"why\": \"...\", \"evidence\": \"...\"}], \"rejected\": [], \"added\": []}"}],"warnings":[]}
+stderr=
+input_sha256_before=e917efec98221921bc2b082cd170793b08e281c80fd25abc6a926eb9f39a8bf9
+input_sha256_after=e917efec98221921bc2b082cd170793b08e281c80fd25abc6a926eb9f39a8bf9
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== middle wildcard src/*.ts ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/middle-wildcard-src-ts.task.json","id":"PF-TOOLS-NEG-01","role":"builder","head":"085539f490365d68a1cb3208656174a603f347e6","base":"085539f490365d68a1cb3208656174a603f347e6","errors":[{"severity":"error","code":"UNSUPPORTED_PATH_DECLARATION","field":"allowed_paths[2]","message":"unsupported path declaration `src/*.ts`: middle wildcards such as `tool*.ts` or `src/*.ts` are never matched; use an exact path, `<dir>/**`, `<dir>/*` or a trailing `*`","fix":"\"allowed_paths\": [\"src/commands/task.ts\"] or [\"docs/engineering/evidence/PF-TOOLS-NEG-01/**\"] (replace the middle wildcard `src/*.ts` with a supported form)"}],"warnings":[]}
+stderr=
+input_sha256_before=e155e85743815d82a563c8c59303c9c51cdb5b765f1810f95086ede5169206fa
+input_sha256_after=e155e85743815d82a563c8c59303c9c51cdb5b765f1810f95086ede5169206fa
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== bad doc_impact empty update ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/bad-doc-impact-empty-update.task.json","errors":[{"severity":"error","code":"PARSE_ERROR","field":"doc_impact.update","message":"Task package field doc_impact.update must not be empty; use note when no update is needed.","fix":"\"doc_impact\": {\"update\": [\"docs/DESIGN.md\"]} (non-empty array of repository-relative file paths)"}],"warnings":[]}
+stderr=
+input_sha256_before=9b796d2964de2b6ff531b595bae5eab9fcad07dc21a881488420a8ed358d859a
+input_sha256_after=9b796d2964de2b6ff531b595bae5eab9fcad07dc21a881488420a8ed358d859a
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== bad doc_impact absolute path ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/bad-doc-impact-absolute-path.task.json","errors":[{"severity":"error","code":"PARSE_ERROR","field":"doc_impact.update[0]","message":"Task package field doc_impact.update[0] must be a repo-relative path, not an absolute path.","fix":"\"doc_impact\": {\"update\": [\"docs/DESIGN.md\"]} (use a concrete repository-relative path, not an absolute path, `..`, or a wildcard)"}],"warnings":[]}
+stderr=
+input_sha256_before=f3ea050c133c4a34aad881586cc3ed7a9a6e7b8de0d8da9bd694f6f02eac7ddf
+input_sha256_after=f3ea050c133c4a34aad881586cc3ed7a9a6e7b8de0d8da9bd694f6f02eac7ddf
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== TBD objective ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/TBD-objective.task.json","id":"PF-TOOLS-NEG-01","role":"builder","head":"085539f490365d68a1cb3208656174a603f347e6","base":"085539f490365d68a1cb3208656174a603f347e6","errors":[{"severity":"error","code":"PLACEHOLDER_NOT_ALLOWED","field":"objective","message":"field `objective` contains unresolved placeholder `TBD`","fix":"\"objective\": \"写出一句具体、可验证的目标，不要用 TBD/TODO 占位\""}],"warnings":[]}
+stderr=
+input_sha256_before=430f6655211737a327a322d56d5651f3fe10ffa1d904ef61df9d82da51cbc197
+input_sha256_after=430f6655211737a327a322d56d5651f3fe10ffa1d904ef61df9d82da51cbc197
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== TBD repo.head ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/TBD-repo-head.task.json","id":"PF-TOOLS-NEG-01","role":"builder","base":"085539f490365d68a1cb3208656174a603f347e6","errors":[{"severity":"error","code":"PLACEHOLDER_NOT_ALLOWED","field":"repo.head","message":"field `repo.head` contains unresolved placeholder `TBD`","fix":"\"repo\": {\"head\": \"<run git rev-parse --verify HEAD^{commit}>\"} (a real existing commit)"}],"warnings":[]}
+stderr=
+input_sha256_before=4dc918defe5f38b48ab0a0ff664d4e54e754ae661c513d0ea1b8a072ae67cfb1
+input_sha256_after=4dc918defe5f38b48ab0a0ff664d4e54e754ae661c513d0ea1b8a072ae67cfb1
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== cross-role writer receipt (builder declares -AUD receipt) ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/cross-role-writer-receipt-builder-declares-AUD-receipt-.task.json","id":"PF-TOOLS-NEG-01","role":"builder","head":"085539f490365d68a1cb3208656174a603f347e6","base":"085539f490365d68a1cb3208656174a603f347e6","errors":[{"severity":"error","code":"CROSS_ROLE_WRITE_PATH","field":"allowed_paths[2]","message":"allowed path `docs/engineering/tasks/交付-PF-TOOLS-NEG-01-AUD.md` is not this role's receipt bound to task PF-TOOLS-NEG-01 (`docs/engineering/tasks/交付-PF-TOOLS-NEG-01.md`); only the explicitly bound receipt and this task's evidence directory may be declared","fix":"\"allowed_paths\": [\"docs/engineering/tasks/交付-PF-TOOLS-NEG-01.md\", \"docs/engineering/evidence/PF-TOOLS-NEG-01/**\"]"}],"warnings":[]}
+stderr=
+input_sha256_before=9afffe49149c14b36aa3bdb2b616754e5f6ff952304dc8efc1f4731dfa45d0f8
+input_sha256_after=9afffe49149c14b36aa3bdb2b616754e5f6ff952304dc8efc1f4731dfa45d0f8
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== cross-role evidence (builder declares -AUD evidence) ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/cross-role-evidence-builder-declares-AUD-evidence-.task.json","id":"PF-TOOLS-NEG-01","role":"builder","head":"085539f490365d68a1cb3208656174a603f347e6","base":"085539f490365d68a1cb3208656174a603f347e6","errors":[{"severity":"error","code":"CROSS_ROLE_WRITE_PATH","field":"allowed_paths[2]","message":"allowed path `docs/engineering/evidence/PF-TOOLS-NEG-01-AUD/**` is a cross-role/other-task evidence path or broad evidence root; only this task's evidence directory `docs/engineering/evidence/PF-TOOLS-NEG-01/**` may be declared","fix":"\"allowed_paths\": [\"docs/engineering/tasks/交付-PF-TOOLS-NEG-01.md\", \"docs/engineering/evidence/PF-TOOLS-NEG-01/**\"]"}],"warnings":[]}
+stderr=
+input_sha256_before=e5c89557530d14755a75f4180c4109f426e57ae591e88f98eac68f4ca1d41f44
+input_sha256_after=e5c89557530d14755a75f4180c4109f426e57ae591e88f98eac68f4ca1d41f44
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== auditor declares builder receipt ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/auditor-declares-builder-receipt.task.json","id":"PF-TOOLS-NEG-01-AUD","role":"auditor","head":"085539f490365d68a1cb3208656174a603f347e6","base":"085539f490365d68a1cb3208656174a603f347e6","errors":[{"severity":"error","code":"CROSS_ROLE_WRITE_PATH","field":"allowed_paths[2]","message":"allowed path `docs/engineering/tasks/交付-PF-TOOLS-NEG-01.md` is not this role's receipt bound to task PF-TOOLS-NEG-01-AUD (`docs/engineering/tasks/交付-PF-TOOLS-NEG-01-AUD.md`); only the explicitly bound receipt and this task's evidence directory may be declared","fix":"\"allowed_paths\": [\"docs/engineering/tasks/交付-PF-TOOLS-NEG-01-AUD.md\", \"docs/engineering/evidence/PF-TOOLS-NEG-01-AUD/**\"]"}],"warnings":[]}
+stderr=
+input_sha256_before=4336acca7918103965793d96169239e101c1d9865cf2590279085ba16588071b
+input_sha256_after=4336acca7918103965793d96169239e101c1d9865cf2590279085ba16588071b
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== auditor declares src path ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/auditor-declares-src-path.task.json","id":"PF-TOOLS-NEG-01-AUD","role":"auditor","head":"085539f490365d68a1cb3208656174a603f347e6","base":"085539f490365d68a1cb3208656174a603f347e6","errors":[{"severity":"error","code":"ROLE_READ_ONLY_PATH","field":"allowed_paths[2]","message":"role auditor is read-only and may declare only its own receipt `docs/engineering/tasks/交付-PF-TOOLS-NEG-01-AUD.md` and evidence `docs/engineering/evidence/PF-TOOLS-NEG-01-AUD/**`; `src/cli.ts` would expand the write set outside the role contract","fix":"\"allowed_paths\": [\"docs/engineering/tasks/交付-PF-TOOLS-NEG-01-AUD.md\", \"docs/engineering/evidence/PF-TOOLS-NEG-01-AUD/**\"] (remove `src/cli.ts`; auditor/reviewer source trees stay read-only)"}],"warnings":[]}
+stderr=
+input_sha256_before=f164914699b6dd134ac20bdf7679dc2d7bbf7e5b360aaa6372f7d4e5ae5ea2db
+input_sha256_after=f164914699b6dd134ac20bdf7679dc2d7bbf7e5b360aaa6372f7d4e5ae5ea2db
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== write-set expansion docs/engineering/** ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/write-set-expansion-docs-engineering-.task.json","id":"PF-TOOLS-NEG-01","role":"builder","head":"085539f490365d68a1cb3208656174a603f347e6","base":"085539f490365d68a1cb3208656174a603f347e6","errors":[{"severity":"error","code":"WRITE_SET_EXPANSION","field":"allowed_paths[2]","message":"allowed declaration `docs/engineering/**` overlaps forbidden declaration `docs/engineering/plans/**`; validation refuses to expand or leave ambiguous the write set","fix":"narrow allowed_paths[2] to a concrete path that does not match `docs/engineering/plans/**`, or remove the conflicting declaration"}],"warnings":[]}
+stderr=
+input_sha256_before=7a3a092ce1284e73ea86767e5d8f8fa27f5ff59016e9c3c762c115fa0d5c429d
+input_sha256_after=7a3a092ce1284e73ea86767e5d8f8fa27f5ff59016e9c3c762c115fa0d5c429d
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== fake commit repo.head ===
+exit=1
+stdout={"schemaVersion":1,"ok":false,"taskPath":"/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/scratch/negative-matrix-gEM4hm/fake-commit-repo-head.task.json","id":"PF-TOOLS-NEG-01","role":"builder","base":"085539f490365d68a1cb3208656174a603f347e6","errors":[{"severity":"error","code":"INVALID_COMMIT","field":"repo.head","message":"`0000000000000000000000000000000000000000` does not resolve to an existing git commit in /Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate: git rev-parse could not resolve the commit","fix":"Run `git rev-parse --verify <ref>^{commit}` in the repository and put the resulting full OID in `repo.head`, or point --dir at the repository that contains the commit."}],"warnings":[]}
+stderr=
+input_sha256_before=531512c4995887c13be66769c4d74aa5eae4b623d2975c32dacf0f9a1ebabf05
+input_sha256_after=531512c4995887c13be66769c4d74aa5eae4b623d2975c32dacf0f9a1ebabf05
+write_set_unchanged=true
+dir_files_unchanged=true
+
+=== task new nonexistent commit ===
+exit=2
+stdout={"schemaVersion":1,"ok":false,"runId":"7e4e9dcb","error":{"code":"input","message":"Commit `0000000000000000000000000000000000000000` does not resolve to an existing git commit in /Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate: git rev-parse could not resolve the commit","hint":"Specify an existing commit with --commit=<oid or ref>; verify with git rev-parse --verify <ref>^{commit}. No file was written."}}
+stderr=
+output_created=false

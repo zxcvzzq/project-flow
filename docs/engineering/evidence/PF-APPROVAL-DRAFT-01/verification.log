@@ -1,0 +1,36 @@
++ node --test tests/approval-draft.test.ts tests/cli.test.ts
+✔ C1: local new writes reproducible exact-HEAD draft, visibly unsigned in both output forms (427.281542ms)
+✔ C1: status is read-only, current then stale on new HEAD, reports new exact review target (629.244417ms)
+✔ C2: rejects missing environment, invalid budget, duplicate scope, and unrecognized signing option without output (936.375167ms)
+✔ C2: exclusive output leaves existing bytes unchanged and cross-batch status is stale (619.012209ms)
+✔ C2: altered review fields cannot retain an earlier review digest (0.381042ms)
+✔ C1 index --check without --out: exits 2, stderr names --out, prints no index table (199.550333ms)
+✔ C2 scaffold --kit (space form) points to a missing path: exits 2, target dir not created (176.292375ms)
+✔ C3 index unknown flag: exits 2, stderr contains --nope (170.027708ms)
+✔ C4 index --write and --check are mutually exclusive: exits 2 (175.217542ms)
+✔ C5 version: exits 0 and prints the version (168.257333ms)
+✔ C5b version --json: schemaVersion 1 + name/version (192.026792ms)
+✔ C6 scaffold --kit=<valid kit>: exits 0, directory created (176.336541ms)
+✔ C13 scaffold prints appended managed block, silent when idempotent, no false appended line on fresh create (529.872833ms)
+✔ C7 index --out --write then --check: both exit 0 (352.0695ms)
+✔ C8 scaffold without --kit or FLOW_KIT: exits 2, asks for the kit, creates no target dir (168.333833ms)
+✔ C8 scaffold with empty FLOW_KIT: treated as unspecified, exits 2 and creates no dir (182.38525ms)
+✔ C9 FLOW_KIT / --kit: both work, explicit --kit wins over FLOW_KIT (344.286958ms)
+✔ C10 help documents scaffold --kit / FLOW_KIT and no built-in personal path (169.809083ms)
+✔ C11 help lists the review change-batch review pack and does not claim stage/phase exists (166.469125ms)
+✔ C12 help lists guard/push and says the default guard is not a hard guarantee (164.395292ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3415.515125
+targeted_tests_exit=0
++ npm run typecheck
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+typecheck_exit=0

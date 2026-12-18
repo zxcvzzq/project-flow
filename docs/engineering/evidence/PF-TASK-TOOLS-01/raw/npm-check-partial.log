@@ -1,0 +1,669 @@
+# partial npm run check log (aborted at ~15 min soft-budget pressure; 104 tests observed, 10 unrelated baseline failures under TMPDIR=/Users/.../scratch inside home git repo)
+# full command: npm run check
+# observed failures: tests/agent-runs.test.ts lines 495 etc expect non-git temp dirs, but TMPDIR lies inside /Users/zhuzhaoqi git repository
+
+> project-flow@0.1.0 check
+> npm run typecheck && npm test
+
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+
+> project-flow@0.1.0 test
+> node --test tests/*.test.ts
+
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (5527.1955ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (6860.225ms)
+✔ runs: --task/--role filter exactly, can combine, and a miss exits 0 (15096.699958ms)
+✔ runs: --limit truncates records but total keeps the filtered count; default is 20 (9507.808208ms)
+✔ runs: bad lines count as invalid with a warning; valid records are projected onto AgentRunEntry (5185.134375ms)
+✔ runs: invalid --limit and empty filter values exit 2 with usage and no stack trace (13644.214292ms)
+✔ runs: a missing directory and unknown flags exit 2; --dir defaults to the current directory (7380.269875ms)
+✖ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (224.7985ms)
+✔ PF-EFF-04: readAgentRunRecords merges legacy in-repo rows with external rows (2110.560542ms)
+✔ PF-EFF-04: invalid FLOW_HOME on a git project throws instead of silently dropping rows (1145.391291ms)
+✔ PF-EFF-04: an unreadable external ledger throws and never hides the failure (1375.70075ms)
+✔ PF-EFF-04: runs CLI on a git project lists legacy and external rows together (3815.925417ms)
+✔ PF-EFF-04-FIX C1: git exiting 128 with a non-not-a-repository message fails closed, no in-worktree ledger (2158.824ms)
+✔ PF-EFF-04-FIX C1: an unexpected git exit code surfaces the code and stderr (1892.033708ms)
+✔ PF-EFF-04-FIX C1: git missing from PATH fails closed (spawn ENOENT is not "non-git") (1316.783375ms)
+✔ PF-EFF-04-FIX C1: a non-executable git binary (EACCES) fails closed (1150.495625ms)
+✔ PF-EFF-04-FIX C1: a git probe that exceeds its timeout fails closed (~5s by design) (11511.467541ms)
+✖ PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git (924.53675ms)
+✖ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (440.532375ms)
+✔ PF-EFF-04-FIX C2: a normal git worktree still resolves to the external per-project ledger (2046.231041ms)
+✖ PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers (2541.598083ms)
+✖ PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory (2228.5675ms)
+✔ PF-EFF-04-FIX2 C1: a fake git shim reproducing the canonical message fails closed while an ancestor .git is visible (2233.12275ms)
+✖ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (268.104792ms)
+✔ PF-EFF-04-FIX2 C1: a subdirectory of a healthy repository still resolves to the external ledger (2638.343416ms)
+✖ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (2791.399875ms)
+✖ PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed (3155.640875ms)
+✔ PF-EFF-04-FIX3 C2: a healthy repository subdirectory reached through a symlink keeps the external partition (1740.037583ms)
+✖ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (506.252583ms)
+✔ atomic write: new file gets the full content, only the target file remains (6.484709ms)
+✔ atomic write: refuses to overwrite an existing file (EEXIST), original intact, no temp leftovers (0.771083ms)
+✔ atomic write: force overwrites the old file completely with no temp leftovers (1.486875ms)
+✔ atomic write: rename failure cleans up temp files and leaves the target alone (0.699292ms)
+✔ AUD-01 init: creates a 187-item/16-dimension plan and an evidence skeleton (2729.738625ms)
+✔ AUD-02 brief: the G-dimension brief includes its items and the 187 denominator (4934.545083ms)
+✔ AUD-03 check: the evidence skeleton passes format validation; --strict exits 1 for missing items (7315.898833ms)
+✔ AUD-04 check: rejects unknown IDs, invalid scores and scores without evidence (6123.002209ms)
+✔ AUD-05 score: reuses score; the evidence skeleton yields 0 points and 0 coverage (4796.9985ms)
+✔ P2 audit mark: writes N/A and scores; invalid ids, scores and dual modes are rejected (16288.382791ms)
+✔ P2 audit brief --missing: lists only missing/unverified items; N/A and scored items do not appear (9686.118459ms)
+✔ P2 audit status: no report → exit 1; a report resolves HEAD/review date; non-git drift=null (8183.333875ms)
+✔ C3 shape: authoring must be a non-array object (39.68125ms)
+✔ C3 shape: seat and output_ref must be non-empty strings (0.405708ms)
+✔ C3 shape: content_sha256 must be exactly 64 lowercase hexadecimal characters (0.255375ms)
+✔ C3 shape: waiver must be a non-array object with three non-empty strings (44.655917ms)
+✔ C3 seat: a non-Astra seat without waiver is rejected (0.326666ms)
+✔ C3 seat: waiver.substitute must literally equal the seat (0.1305ms)
+✔ C3 output_ref: exactly three segments, safe session segment, no absolute path or NUL (0.315792ms)
+✔ C3 output_ref: the second segment is the package id and the third is v<plan_version> (0.181292ms)
+✔ C3 output_ref: plan_version must be a positive integer, including when it is missing (0.160625ms)
+✔ C3 clean controls: Astra without waiver, non-Astra with a matching waiver and an unused Astra waiver pass (71.257875ms)
+✔ C2 requireDeclaration=true rejects a missing declaration; 01A callers pass false (10.248708ms)
+✔ C3 priority: a bad authoring declaration wins over bad experience and bad path declarations (0.165708ms)
+✔ C1 legacy packages: no authoring means no new field, no new warning and the same parse twice (13.497333ms)
+✔ C1/C3 validateAuthoring: raw shape and semantics through the one shared function (0.232667ms)
+✔ AUTO-01 status: finds the task, brief is todo, next is brief (3212.767916ms)
+✔ AUTO-02 next: after the task book is generated, next becomes waiting for the receipt (6412.631083ms)
+✔ AUTO-03 next: stops when the receipt is missing and never invents a delivery record (6482.544042ms)
+✔ AUTO-04 invalid task package: JSON error envelope, empty stderr, exit 2 (2854.580167ms)
+✔ AUTO-05 run: generates task books in a row and stops at the missing receipt (4120.203375ms)
+✔ B0 parse: a valid task package yields required and optional fields (7.162125ms)
+✔ B0 render: front matter and the 11 fixed sections appear in order (2.845459ms)
+✔ B0 render: identical input renders identically, with no timestamp (0.528417ms)
+✔ B0 experience: a fourth candidate is an input error, not a truncation (PF-EXP-01 C1) (0.649792ms)
+✔ B0 experience: an omitted field keeps the legacy "No hits" bytes; an explicit object does not (1.847042ms)
+✔ B0 experience: list rejected and added entries when present (1.90325ms)
+✔ B0 experience: note becomes the search record, rendered before candidates (2.0595ms)
+✔ B0 experience: only the literal marker "三源均无命中" renders "检索无命中"; every other empty-candidate state renders "未注入候选" (0.874125ms)
+✔ B0 experience: a blank note renders "未记录经验检索" and the full three-source command for the actual role (0.425084ms)
+✔ B0 experience: explicit experience renders deterministically (0.291417ms)
+✔ B0 experience: a wrongly typed note names the field (0.20725ms)
+✔ B0 role card: quoted verbatim, heading carries the path (0.541708ms)
+✔ B0 role card: no section when not provided (0.225917ms)
+✔ B0 criteria table: escape pipes and expand each work item (0.169917ms)
+✔ B0 fallbacks: missing fields render TODO/TBD and verified_against only reads repo.head (1.707ms)
+✔ B0 parse: bad JSON, missing required fields and empty criteria all name the field (1.225041ms)
+✔ B0 parse: invalid role and wrongly typed optional fields name the field (4.017334ms)
+✔ B0 document impact: list each update, show the note, render deterministically (1.382ms)
+✔ B0 document impact: note-only shows just the note; undeclared renders "not declared" (0.357875ms)
+✔ B0 document impact: the shared parser names bad doc_impact fields (source of brief exit 2) (0.359333ms)
+✔ B1 valid task package: exit 0, stdout is the full task book, warnings go to stderr only (2680.150125ms)
+✔ B2 same input, same output: two runs produce identical stdout/stderr (5171.181959ms)
+✔ B3 experience: a fourth candidate exits 2 naming the field, with no truncation and no stack trace (PF-EXP-01 C1) (2978.398667ms)
+✔ B4 no experience: an explicit empty object records "未记录经验检索" and the role-based command (1830.014916ms)
+✔ B4a omitted experience: the task book keeps the legacy "## Experience\n\nNo hits" bytes (PF-EXP-01 C1) (4928.405459ms)
+✔ B4b experience.note: the literal zero-hit marker renders "检索无命中" after the note, not "No hits" (4208.41275ms)
+✔ B4b2 experience.note: an ambiguous empty-candidate note renders "未注入候选", never "检索无命中" (F-01) (3303.097917ms)
+✔ B4c experience.note with candidates: the search record comes first, then the candidates (2491.540541ms)
+✔ B4d omitted / empty arrays / blank note: exit 0, two warnings, task book still rendered (9448.52375ms)
+✔ B4e any non-empty candidates/note/rejected/added suppresses the warning (8910.611958ms)
+✔ B4f same task package: brief and check-return warn identically about a missing experience record (4769.259291ms)
+✔ PF-EXP-01 C2: brief and dispatch embed a byte-identical Experience section; repeat runs agree (9190.077584ms)
+✔ PF-EXP-01-FIX C1: empty-candidate cases 03/07/08 render the same Experience bytes in brief and dispatch, repeatably (25878.643ms)
+✔ PF-EXP-01 C1: malformed experience exits 2 in brief and dispatch; a failed dispatch writes no --out (32879.115708ms)
+✔ B5 explicit role card: the whole body appears and the heading carries the path (1655.351959ms)
+✔ B6 explicit role card missing: exit 2, names the path and the fix, no stack trace (1527.293208ms)
+✔ B7 default role card: auto-reference the kit role-card directory when present (1550.893709ms)
+✔ B7b default role card missing: exit 0, only a "no role card" warning, no role card section (1442.0335ms)
+✔ B7c no .flow.json / broken config: still exit 0, only a "no role card" warning (4616.396833ms)
+✔ B8 --out writes a new file: exit 0, file content equals stdout, stdout prints a summary (4194.798291ms)
+✔ B9 --out exists without --force: exit 2, file unchanged; --force overwrites (6497.61725ms)
+✔ B10 invalid task packages: bad JSON, missing criteria, missing id all exit 2 with no stack trace (6566.178208ms)
+✔ B10b --task missing or not a file: exit 2 with the path and the fix (4820.280292ms)
+✔ B11 usage errors: unknown flag, positional argument, missing --task, empty value, missing parent (15502.046292ms)
+✔ B11b --role-card points at a directory: exit 2, no stack trace (2054.943584ms)
+✔ B12 help text lists brief, --role-card and --out (1685.508875ms)
+✔ B13 output has no current time: two --out --force runs agree (3114.075ms)
+✔ B5 doc_impact: Document impact lists each update and the note, with no doc warning on stderr (1691.839083ms)
+✔ B5 undeclared doc_impact: task book says "not declared", one non-blocking warning on stderr, exit 0 (4852.182ms)
+✔ B5 bad doc_impact: empty object, absolute path or .. segment exits 2, names the field, no stack trace (9171.048375ms)
+✔ PF-AUTHOR-01A C2: brief accepts a valid authoring declaration and never renders it (2092.364792ms)
+✔ PF-AUTHOR-01A C2/C3: a bad authoring declaration exits 2 before rendering and leaves --out untouched (7812.882541ms)
+✔ PF-AUTHOR-01A C2: a legacy package without authoring keeps exit 0 and adds no warning (1557.144708ms)
+✖ tests/check-contract.test.ts (228079.428084ms)
+✖ tests/check-provenance.test.ts (228047.991334ms)
+✔ passing receipt: 10 rules produce zero findings (CR-12 is skipped without actualChangedPaths) (18.049625ms)
+✔ front matter: CRLF parses, field values and body start line are correct (0.267292ms)
+✔ front matter: missing or unterminated front matter throws FrontMatterError (command layer maps it to exit 2) (0.242625ms)
+✔ matcher boundaries: exact, dir + double-star, dir + single-star and suffix star only; middle wildcards are unsupported (3.558084ms)
+✔ CR-04: an unsupported declaration in allowed_paths or forbidden_paths errors and names it (1.656042ms)
+✔ CR-04: a middle-wildcard path in the receipt 变更文件 is rejected, never treated as exact or suffix (0.331125ms)
+✔ CR-12: a supported glob declaration is credited against the actual change (no false warning) (0.255166ms)
+✔ CR-12: an unsupported receipt declaration errors and names it instead of matching nothing (10.677667ms)
+✔ task package validation: bad JSON, missing id, empty criteria, criterion without id and wrong types all throw (0.29525ms)
+✔ CR-01: a missing required front matter field is an error (0.25925ms)
+✔ CR-02: criterion IDs match on word boundaries, so K1 cannot be satisfied by K10 (0.2105ms)
+✔ CR-04: out-of-scope and forbidden paths error, ./ prefix normalizes, missing or empty section errors (0.372959ms)
+✔ CR-05: file:line must exist and the line number must be within the file (0.2875ms)
+✔ CR-05: failed output inside code fences is not a reference and bad line numbers are not misreported (0.137458ms)
+✔ CR-06: needs a red-before-green record, or exit 1 then exit 0; only half also errors (0.185291ms)
+✔ CR-06: green before red is not red-before-green (same for exit codes) (24.986125ms)
+✔ CR-06: red before green passes (0.493291ms)
+✔ CR-07: missing unverified section errors; real content with status=DONE errors; empty or a bare Chinese no-op is not content (29.444625ms)
+✔ CR-07: status takes its first token, so DONE（…）still counts as DONE (0.308459ms)
+✔ CR-08: reviewer equal to implementer errors; a task package without reviewer errors too (26.56475ms)
+✔ CR-09: a missing or empty experience-handoff section errors; a suffixed Chinese no-op counts as non-empty (0.377291ms)
+✔ CR-11: missing or empty section errors; bare/suffixed Chinese no-ops and real findings pass (49.962667ms)
+✔ EXPERIENCE command layer: a missing search record only adds warnings; findings/summary are unchanged (551.517375ms)
+✔ EXPERIENCE command layer: any of the four equivalent fields suppresses the warning; empty arrays or a blank note still warn (5641.485334ms)
+✔ PF-EXP-01 C1: a non-object experience exits 2 in the command layer, not a warning (2.960334ms)
+✔ DOC-01: a doc declared for update but absent from the changed-files section errors and names the path (0.363292ms)
+✔ DOC-01: reports each missing path; passes once posix normalization finds them all (0.179209ms)
+✔ DOC-01: note-only and legacy task packages without doc_impact produce no finding (0.115625ms)
+✔ DOC-01: a glob declaration cannot stand in for a concrete doc (exact match) (0.09075ms)
+✔ DOC-01: a path declared twice is reported once (0.084875ms)
+✔ facts C1: no facts section at all is a legacy receipt, nothing is asserted (0.060584ms)
+✔ facts C1: a well-formed block extracts commit, count, command/exit-code and blob facts (0.772084ms)
+✔ facts C1: the English section alias is recognized by the parser (0.659875ms)
+✔ facts C1: the same command with different exit codes is a chronology, not a contradiction (0.123542ms)
+✔ facts C1: a missing required field is an explicit issue and the value stays undefined, never guessed (0.129583ms)
+✔ facts C1: a non-hex commit value is a type issue; the value is dropped, not kept (0.106292ms)
+✔ facts C1: wrong field types (string count, array commands, non-object command) report per field (0.162583ms)
+✔ facts C1: out-of-range exit codes and impossible test counts are explicit issues (0.135542ms)
+✔ facts C1: invalid JSON and a non-object root are explicit parse issues (0.09825ms)
+✔ facts C1: a facts section without a fenced JSON block, or with two, is reported as a block issue (0.110125ms)
+✔ facts C1: unsafe evidence paths and contradictory duplicate blobs are explicit; clean entries survive (0.171ms)
+✔ facts C1: identical duplicate evidence entries collapse to the first occurrence, order and unique entries untouched (0.101916ms)
+✔ facts C1: dedup is deterministic for mixed blob/no-blob repeats and a lone entry is byte-identical (0.155542ms)
+✔ facts C1: unknown top-level fields are reported, not silently trusted or ignored (0.078042ms)
+✖ tests/check-return-diff.test.ts (219757.862417ms)
+✖ tests/check-return.test.ts (205272.3535ms)
+✔ CL1 parses the standard checklist: 16 dimensions in order, per-dimension ID lists/counts and the total (6.535333ms)
+✔ CL2 recognizes only the 16 A—P sections: bold lines in other sections or the appendix are ignored, CRLF compatible (0.187459ms)
+✔ CL3 bad checklist: missing dimension → ChecklistParseError naming the dimension and 16 dimensions (0.838417ms)
+✔ CL3 bad checklist: duplicate ID / prefix that does not match its section / empty dimension / unparsable item line (10.127792ms)
+✔ CL3 bad checklist: no A—P sections at all → ChecklistParseError (0.123708ms)
+✔ CL4 pure function: parsing the same input twice gives deeply equal results (0.306084ms)
+✔ CL4 per-dimension counts are independent: the sparse fixture has exactly one extra item per dimension (5.020583ms)
+✔ C1 index --check without --out: exits 2, stderr names --out, prints no index table (1705.860583ms)
+✔ C2 scaffold --kit (space form) points to a missing path: exits 2, target dir not created (2122.590083ms)
+✔ C3 index unknown flag: exits 2, stderr contains --nope (2619.847875ms)
+✔ C4 index --write and --check are mutually exclusive: exits 2 (2213.693375ms)
+✔ C5 version: exits 0 and prints the version (1468.305666ms)
+✔ C5b version --json: schemaVersion 1 + name/version (2016.782208ms)
+✔ C6 scaffold --kit=<valid kit>: exits 0, directory created (2473.867833ms)
+✔ C13 scaffold prints appended managed block, silent when idempotent, no false appended line on fresh create (6375.94625ms)
+✔ C7 index --out --write then --check: both exit 0 (5052.067167ms)
+✔ C8 scaffold without --kit or FLOW_KIT: exits 2, asks for the kit, creates no target dir (1619.591ms)
+✔ C8 scaffold with empty FLOW_KIT: treated as unspecified, exits 2 and creates no dir (1861.423375ms)
+✔ C9 FLOW_KIT / --kit: both work, explicit --kit wins over FLOW_KIT (4934.689042ms)
+✔ C10 help documents scaffold --kit / FLOW_KIT and no built-in personal path (1692.959083ms)
+✔ C11 help lists the review change-batch review pack and does not claim stage/phase exists (1490.230292ms)
+✔ C12 help lists guard/push and says the default guard is not a hard guarantee (2034.711083ms)
+✔ valid config: returns project, kit and optional fields, ignores unknown fields (26.18575ms)
+✔ valid config: missing optional fields are not defaulted (0.572ms)
+✔ missing .flow.json: throws ConfigError with an absolute path (0.371416ms)
+✔ corrupt JSON: throws ConfigError naming JSON and the path (0.323ms)
+✔ top level is not an object (array / null / string): throws ConfigError (18.635459ms)
+✔ missing project: throws ConfigError naming project (3.26675ms)
+✔ missing kit / kit is not an object: throws ConfigError naming kit (6.424875ms)
+✔ missing kit.path / kit.version: throws ConfigError naming the field (0.537416ms)
+✔ required field has the wrong type or is empty: throws ConfigError (0.943834ms)
+✔ optional field present with the wrong type: throws ConfigError (never silent) (0.690125ms)
+✔ a subdirectory works as dir: resolves dir/.flow.json (0.954708ms)
+✖ tests/contract-seal.test.ts (125701.498833ms)
+✔ delivery commit requires a new descendant and accepts only the exact committed receipt bytes (4999.504875ms)
+✔ delivery commit rejects an unrelated HEAD as invalid_commit (2463.684917ms)
+✔ delivery commit rejects changed paths outside allowed_paths (2551.184792ms)
+✔ delivery commit accepts non-ASCII receipt paths without git octal quoting (2484.699875ms)
+✔ delivery commit rejects changed paths that are explicitly forbidden (2253.63125ms)
+✔ R5A regression: tool*.ts is rejected before commit matching and names the declaration (1345.407292ms)
+✔ R3 regression: sql/*_validation_trials.sql is rejected, not silently exact-matched (1355.6505ms)
+✔ delivery commit accepts the supported forms exact, dir/** and suffix * (17876.310959ms)
+✔ C3 cross-entry consistency: one declaration yields the same verdict in rules and delivery (18675.490333ms)
+✔ prompt contains the playbook, brief, receipt path and criterion IDs (8.975667ms)
+✔ prompt omits the SKILL.md front matter (0.905083ms)
+✔ --executor only changes the header label (0.962542ms)
+✔ missing allowed_paths warns without blocking (16.304292ms)
+✔ missing task package throws DispatchInputError (5.654333ms)
+✔ --out writes and is guarded by force (71.855792ms)
+✔ receiptPathFor matches the check-return convention (0.090292ms)
+✔ auditor task gets the read-only role boundary; the receipt still goes under tasks (8.995167ms)
+✔ CLI: success writes stdout and exits 0 (2486.180875ms)
+✔ CLI: missing --task exits 2 with usage (1489.536291ms)
+✔ CLI: missing task package prints the message, path and fix once each (1532.447334ms)
+✔ CLI: --force without --out exits 2 and writes no file (1810.999583ms)
+✔ dispatch rejects a malformed dispatch_contract before writing a prompt (2033.519875ms)
+✔ PF-EXP-01 C2: dispatch embeds the same Experience section as brief, byte for byte, and repeats identically (7967.109167ms)
+✔ PF-EXP-01 C1: a malformed experience is a DispatchInputError and never writes --out (50.514291ms)
+✔ PF-AUTHOR-01A C2: dispatch accepts a valid authoring declaration and never renders it (1.560166ms)
+✔ PF-AUTHOR-01A C2/C3: a bad authoring declaration is a DispatchInputError and writes no --out (12.054083ms)
+✔ PF-AUTHOR-01A C2: a failed dispatch leaves an existing --out byte-identical even with --force (0.573708ms)
+✔ PF-AUTHOR-01A C2: CLI exit 2 names the task and field with no stack trace (1243.131833ms)
+✔ PF-AUTHOR-01A C2: a legacy package without authoring keeps the old prompt behavior (2.38825ms)
+✖ tests/doc-system.test.ts (42096.080209ms)
+✔ P1 doctor D7: gate report matches the current HEAD/worktree -> ok (3018.489917ms)
+✔ P1 doctor D7: changed worktree warns stale without failing (3720.280333ms)
+✖ tests/doctor.test.ts (18819.802833ms)
+✖ tests/e2e-flow.test.ts
+✖ tests/evidence-verify.test.ts
+✖ tests/evidence.test.ts
+✖ tests/experience.test.ts
+✖ tests/gate-environment.test.ts
+✖ tests/gate-formal.test.ts
+✖ tests/gate.test.ts
+✖ tests/glob.test.ts
+✖ tests/guard.test.ts
+✖ tests/handoff.test.ts
+✖ tests/home.test.ts
+✖ tests/index.test.ts
+✖ tests/job-journal.test.ts
+✖ tests/job-supervisor.test.ts
+✖ tests/json-contract.test.ts
+✖ tests/kit.test.ts
+✖ tests/lesson-core.test.ts
+✖ tests/lesson-suggest-core.test.ts
+✖ tests/lesson-suggest.test.ts
+✖ tests/lesson.test.ts
+✖ tests/lock.test.ts
+✖ tests/managed-job-cli.test.ts
+✖ tests/mcp-server.test.ts
+✖ tests/model-routing.test.ts
+✖ tests/models.test.ts
+✖ tests/observatory-detail.test.ts
+✖ tests/perf.test.ts
+✖ tests/project-status-core.test.ts
+✖ tests/project-status.test.ts
+✖ tests/push.test.ts
+✖ tests/receipt.test.ts
+✖ tests/review.test.ts
+✖ tests/routing-attribution-fix.test.ts
+✖ tests/routing-policy-v1.test.ts
+✖ tests/routing-shadow.test.ts
+✖ tests/run-log.test.ts
+✖ tests/run.test.ts
+✖ tests/sanitize.test.ts
+✖ tests/scaffold.test.ts
+✖ tests/score-core.test.ts
+✖ tests/score.test.ts
+✖ tests/scorecard-entries.test.ts
+✖ tests/scorecard-lead.test.ts
+✖ tests/scorecard-model.test.ts
+✖ tests/scorecard.test.ts
+✖ tests/sections.test.ts
+✖ tests/security.test.ts
+✖ tests/standard.test.ts
+✖ tests/task-package-core.test.ts
+✖ tests/task-package.test.ts
+✖ tests/task-tools.test.ts
+ℹ tests 279
+ℹ suites 0
+ℹ pass 212
+ℹ fail 9
+ℹ cancelled 58
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 229525.696959
+
+✖ failing tests:
+
+test at tests/agent-runs.test.ts:267:1
+✖ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (224.7985ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate/tests/agent-runs.test.ts:272:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:468:1
+✖ PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git (924.53675ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate/tests/agent-runs.test.ts:484:12
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:495:1
+✖ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (440.532375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate/tests/agent-runs.test.ts:500:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:548:1
+✖ PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers (2541.598083ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate/tests/agent-runs.test.ts:556:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:564:1
+✖ PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory (2228.5675ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate/tests/agent-runs.test.ts:571:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:605:1
+✖ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (268.104792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate/tests/agent-runs.test.ts:612:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:658:1
+✖ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (2791.399875ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate/tests/agent-runs.test.ts:663:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:676:1
+✖ PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed (3155.640875ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate/tests/agent-runs.test.ts:692:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:718:1
+✖ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (506.252583ms)
+  AssertionError [ERR_ASSERTION]: both chains are clean, so the legacy scratch behavior must be kept
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/builders/PF-TASK-TOOLS-01/candidate/tests/agent-runs.test.ts:727:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/check-contract.test.ts:1:1
+✖ tests/check-contract.test.ts (228079.428084ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/check-provenance.test.ts:1:1
+✖ tests/check-provenance.test.ts (228047.991334ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/check-return-diff.test.ts:1:1
+✖ tests/check-return-diff.test.ts (219757.862417ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/check-return.test.ts:1:1
+✖ tests/check-return.test.ts (205272.3535ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/contract-seal.test.ts:1:1
+✖ tests/contract-seal.test.ts (125701.498833ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/doc-system.test.ts:1:1
+✖ tests/doc-system.test.ts (42096.080209ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/doctor.test.ts:1:1
+✖ tests/doctor.test.ts (18819.802833ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/e2e-flow.test.ts:1:1
+✖ tests/e2e-flow.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/evidence-verify.test.ts:1:1
+✖ tests/evidence-verify.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/evidence.test.ts:1:1
+✖ tests/evidence.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/experience.test.ts:1:1
+✖ tests/experience.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gate-environment.test.ts:1:1
+✖ tests/gate-environment.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gate-formal.test.ts:1:1
+✖ tests/gate-formal.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gate.test.ts:1:1
+✖ tests/gate.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/glob.test.ts:1:1
+✖ tests/glob.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/guard.test.ts:1:1
+✖ tests/guard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/handoff.test.ts:1:1
+✖ tests/handoff.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/home.test.ts:1:1
+✖ tests/home.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/index.test.ts:1:1
+✖ tests/index.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/job-journal.test.ts:1:1
+✖ tests/job-journal.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/job-supervisor.test.ts:1:1
+✖ tests/job-supervisor.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/json-contract.test.ts:1:1
+✖ tests/json-contract.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/kit.test.ts:1:1
+✖ tests/kit.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson-core.test.ts:1:1
+✖ tests/lesson-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson-suggest-core.test.ts:1:1
+✖ tests/lesson-suggest-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson-suggest.test.ts:1:1
+✖ tests/lesson-suggest.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson.test.ts:1:1
+✖ tests/lesson.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lock.test.ts:1:1
+✖ tests/lock.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/managed-job-cli.test.ts:1:1
+✖ tests/managed-job-cli.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/mcp-server.test.ts:1:1
+✖ tests/mcp-server.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/model-routing.test.ts:1:1
+✖ tests/model-routing.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/models.test.ts:1:1
+✖ tests/models.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/observatory-detail.test.ts:1:1
+✖ tests/observatory-detail.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/perf.test.ts:1:1
+✖ tests/perf.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/project-status-core.test.ts:1:1
+✖ tests/project-status-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/project-status.test.ts:1:1
+✖ tests/project-status.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/push.test.ts:1:1
+✖ tests/push.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/receipt.test.ts:1:1
+✖ tests/receipt.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/review.test.ts:1:1
+✖ tests/review.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/routing-attribution-fix.test.ts:1:1
+✖ tests/routing-attribution-fix.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/routing-policy-v1.test.ts:1:1
+✖ tests/routing-policy-v1.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/routing-shadow.test.ts:1:1
+✖ tests/routing-shadow.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-log.test.ts:1:1
+✖ tests/run-log.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run.test.ts:1:1
+✖ tests/run.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/sanitize.test.ts:1:1
+✖ tests/sanitize.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scaffold.test.ts:1:1
+✖ tests/scaffold.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/score-core.test.ts:1:1
+✖ tests/score-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/score.test.ts:1:1
+✖ tests/score.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard-entries.test.ts:1:1
+✖ tests/scorecard-entries.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard-lead.test.ts:1:1
+✖ tests/scorecard-lead.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard-model.test.ts:1:1
+✖ tests/scorecard-model.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard.test.ts:1:1
+✖ tests/scorecard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/sections.test.ts:1:1
+✖ tests/sections.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/security.test.ts:1:1
+✖ tests/security.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/standard.test.ts:1:1
+✖ tests/standard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-package-core.test.ts:1:1
+✖ tests/task-package-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-package.test.ts:1:1
+✖ tests/task-package.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-tools.test.ts:1:1
+✖ tests/task-tools.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'

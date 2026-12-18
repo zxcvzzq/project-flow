@@ -1,0 +1,43 @@
++ node --test --test-name-pattern=C1: tests/approval-draft.test.ts
+✔ C1: local new writes reproducible exact-HEAD draft, visibly unsigned in both output forms (417.792916ms)
+✔ C1: status is read-only, current then stale on new HEAD, reports new exact review target (605.131916ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1101.740541
+draft_report_tests_exit=0
++ node --test tests/cli.test.ts
+✔ C1 index --check without --out: exits 2, stderr names --out, prints no index table (171.212958ms)
+✔ C2 scaffold --kit (space form) points to a missing path: exits 2, target dir not created (162.715209ms)
+✔ C3 index unknown flag: exits 2, stderr contains --nope (172.658917ms)
+✔ C4 index --write and --check are mutually exclusive: exits 2 (162.308375ms)
+✔ C5 version: exits 0 and prints the version (170.072625ms)
+✔ C5b version --json: schemaVersion 1 + name/version (164.0995ms)
+✔ C6 scaffold --kit=<valid kit>: exits 0, directory created (169.402208ms)
+✔ C13 scaffold prints appended managed block, silent when idempotent, no false appended line on fresh create (499.668541ms)
+✔ C7 index --out --write then --check: both exit 0 (354.221334ms)
+✔ C8 scaffold without --kit or FLOW_KIT: exits 2, asks for the kit, creates no target dir (186.547833ms)
+✔ C8 scaffold with empty FLOW_KIT: treated as unspecified, exits 2 and creates no dir (180.183709ms)
+✔ C9 FLOW_KIT / --kit: both work, explicit --kit wins over FLOW_KIT (344.149167ms)
+✔ C10 help documents scaffold --kit / FLOW_KIT and no built-in personal path (162.217584ms)
+✔ C11 help lists the review change-batch review pack and does not claim stage/phase exists (164.348791ms)
+✔ C12 help lists guard/push and says the default guard is not a hard guarantee (165.091458ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3303.00125
+ordinary_cli_tests_exit=0
++ npm run typecheck
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+typecheck_exit=0

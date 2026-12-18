@@ -1,0 +1,12 @@
++ git rev-parse HEAD
+da9ec16ca8bab227c26c72ea8177db09cdab512e
++ node src/cli.ts gate approval new --batch=fixture --scope=doc --environment=isolated-fixture --budget-minutes=1 --out=before.draft.json
+Unexpected argument 'approval'. This command does not take positional arguments
+
+Usage: flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]
+       flow gate --formal --approval=<approval.json> [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--json]
+       flow gate --verify=<credential.json> [--config=<gate.json>] [--dir=<project-dir>] [--json]
+  --dry-run only previews the steps that would run; --formal signs one approved run (exclusive archive plus hash-chained index); --verify is read-only. Invalid input exits 2; a failed case or verification mismatch exits 1.
+Fix: retry with corrected arguments; run flow help for full usage.
+before_exit=2
+before_output_created=false

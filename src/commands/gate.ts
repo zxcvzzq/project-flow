@@ -28,6 +28,7 @@ import {
 } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { approvalDraftStatus, createApprovalDraft, readApprovalDraft } from '../core/approval-draft.ts';
 import { writeFileAtomic } from '../core/atomic.ts';
 import { withLock, LockError } from '../core/lock.ts';
 import {
@@ -139,6 +140,66 @@ function gitText(dir: string, args: readonly string[]): string | null {
   if (result.error !== undefined) return null;
   if (result.status !== 0) return null;
   return result.stdout ?? '';
+}
+
+/** Read the exact HEAD of the named project without loading gate configuration. */
+function approvalDraftHead(projectDir: string): string {
+  const root = gitText(projectDir, ['--no-replace-objects', 'rev-parse', '--show-toplevel'])?.trim();
+  const head = gitText(projectDir, ['--no-replace-objects', 'rev-parse', '--verify', 'HEAD^{commit}'])?.trim();
+  if (root === undefined || head === undefined || !/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(head) ||
+      realpathSync(root) !== realpathSync(projectDir)) {
+    throw new GateInputError('Draft target is not an exact project HEAD.', 'Use --dir for the Git worktree root with an existing commit.');
+  }
+  return head;
+}
+
+interface ApprovalDraftLocation {
+  cwd: string;
+  dir?: string;
+  draftPath: string;
+  batch: string;
+}
+
+function resolveApprovalDraftPath(cwd: string, file: string): string {
+  if (!file.endsWith('.draft.json') || basename(file) === '.draft.json') {
+    throw new GateInputError('Draft path must end in .draft.json.', 'Use a distinct file such as review.draft.json.');
+  }
+  return resolveFrom(cwd, file);
+}
+
+/** Exclusive creation is the only write in the draft workflow. No gate can run here. */
+export function writeGateApprovalDraft(options: ApprovalDraftLocation & {
+  scope: string[];
+  environmentTarget: string;
+  budgetMinutes: number;
+}) {
+  const path = resolveApprovalDraftPath(options.cwd, options.draftPath);
+  const targetHead = approvalDraftHead(resolveProjectDir(options.cwd, options.dir));
+  const draft = createApprovalDraft({ targetHead, batch: options.batch, scope: options.scope,
+    environmentTarget: options.environmentTarget, budgetMinutes: options.budgetMinutes });
+  try {
+    writeFileSync(path, `${JSON.stringify(draft, null, 2)}\n`, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    throw new GateInputError(code === 'EEXIST' ? 'Draft output already exists; nothing was overwritten.' :
+      `Cannot create draft output${code === undefined ? '' : ` (${code})`}.`,
+    'Choose a new .draft.json file in an existing writable directory.', path);
+  }
+  return { draftPath: path, draft };
+}
+
+/** Read and compare an unsigned draft; does not run or verify a gate. */
+export function inspectGateApprovalDraft(options: ApprovalDraftLocation) {
+  const path = resolveApprovalDraftPath(options.cwd, options.draftPath);
+  const currentHead = approvalDraftHead(resolveProjectDir(options.cwd, options.dir));
+  let text: string;
+  try {
+    if (!statSync(path).isFile()) throw new Error('not a regular file');
+    text = readFileSync(path, 'utf8');
+  } catch {
+    throw new GateInputError('Cannot read the draft document.', 'Use --draft for an existing .draft.json file.', path);
+  }
+  return { draftPath: path, ...approvalDraftStatus(readApprovalDraft(text), currentHead, options.batch) };
 }
 
 interface GitBinding {

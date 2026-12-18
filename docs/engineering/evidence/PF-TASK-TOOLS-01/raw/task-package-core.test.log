@@ -1,0 +1,27 @@
+✔ F0 flat task package: the shared parser reads every top-level field and reports no warnings (1.790291ms)
+✔ F0 legacy nesting: normalized to top-level fields with a visible migration warning per field (3.126667ms)
+✔ F0 conflicts: top level wins, nested values are ignored, and each one gets a conflict warning (0.652875ms)
+✔ F0 parser is repeatable: same input twice gives the same result (0.337042ms)
+✔ F0 flat parsing: parseTaskPackageCommon reads both flat and legacy packages (0.235208ms)
+✔ F0 type errors: name the field and do not silently treat it as empty (0.572791ms)
+✔ DOC-IMPACT parsing: update is posix-normalized, note is trimmed; legacy packages have no field (0.827292ms)
+✔ DOC-IMPACT parsing: update-only and note-only are both valid; at least one is required (0.20775ms)
+✔ DOC-IMPACT validation: empty object/empty array/bad types/blank items are each named (0.482083ms)
+✔ DOC-IMPACT validation: absolute paths and .. segments are rejected (0.459292ms)
+✔ DOC-IMPACT parsing is deterministic: same input twice is byte-identical (0.1205ms)
+✔ dispatch_contract is optional and parses supported protected path declarations (0.718834ms)
+✔ dispatch_contract rejects malformed fields and names each field (0.574834ms)
+✔ PF-EXP-01 C1: an omitted experience stays absent; an explicit object keeps the four existing field types (0.30425ms)
+✔ PF-EXP-01 C1: invalid experience shapes exit 2 via the shared parser, naming the field (0.354375ms)
+✔ PF-AUTHOR-01A C1: the shared parser exposes a valid authoring declaration and plan_version (0.249667ms)
+✔ PF-AUTHOR-01A C1: authoring shape errors name authoring.<field> through the shared parser (0.207625ms)
+✔ PF-AUTHOR-01A C1: a legacy package keeps no authoring field and no new warning (0.162041ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 996.812625
+exit=0

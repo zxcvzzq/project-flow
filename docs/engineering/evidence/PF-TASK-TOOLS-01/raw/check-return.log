@@ -1,0 +1,4 @@
+[warning] CR-12 declared in ## 变更文件 but not actually changed: `docs/engineering/evidence/PF-TASK-TOOLS-01/manifest.json` (docs/engineering/tasks/交付-PF-TASK-TOOLS-01.md:24) (fix: Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point)
+errors=0 warnings=1
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.
+exit=0

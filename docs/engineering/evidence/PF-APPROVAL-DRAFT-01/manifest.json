@@ -1,0 +1,63 @@
+{
+  "taskId": "PF-APPROVAL-DRAFT-01",
+  "sourceActor": "D1 Builder",
+  "recordedAt": "2026-12-18T00:08:28.666557+00:00",
+  "baseCommit": "da9ec16ca8bab227c26c72ea8177db09cdab512e",
+  "targetCommit": "containing commit; external seal binds target OID to manifest blob without self-reference",
+  "entries": [
+    {
+      "path": "src/cli.ts",
+      "size": 167134,
+      "sha256": "ae9c545bad6c32bc3802e96f3c0c9c4f9c9e2f63fd9819c1d29cf5b0c269dd88",
+      "blob": "31bd236deeef748ee61c33f305a172c754ed0c15"
+    },
+    {
+      "path": "src/commands/gate.ts",
+      "size": 70447,
+      "sha256": "c9100545981d5f1ed5ee768b88b850b709b30200beb5a5dc7a3f9a58cb5a6ece",
+      "blob": "8b8a6bab607382417880a7656455d3d2b5be6163"
+    },
+    {
+      "path": "src/core/approval-draft.ts",
+      "size": 4244,
+      "sha256": "1340f52d48690b44719e02677f14f62432fc145949dd8ed1365e9d35f18fffa8",
+      "blob": "29a1269413cfa7532ee6722d3f2221980bcf3cca"
+    },
+    {
+      "path": "tests/approval-draft.test.ts",
+      "size": 5485,
+      "sha256": "f13449be24bb55cca62972803c730f278f9784816b19020e787241c3892a3bb2",
+      "blob": "38cc683d8f2c1e0fce841456562a36e7139022ec"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-APPROVAL-DRAFT-01.md",
+      "size": 3628,
+      "sha256": "ef2fe6c2b87d9ae95d8898046c3b1021642408a83b06826ef68a7cf6b65af439",
+      "blob": "d0d6ce3c2081fe2cbef72153864d60c21e96b839"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-APPROVAL-DRAFT-01/positive.md",
+      "size": 3198,
+      "sha256": "8a596e943516678173078df05d86eab67f2b7d69f93c2c792c09da3793cb3966",
+      "blob": "e55845fb8c8de21b761c1a12361babf5bf8ea99c"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-APPROVAL-DRAFT-01/negative.md",
+      "size": 2701,
+      "sha256": "fae71be8b530acb85012027aa76d9723a8cfbb14562f264080da78abe5c9ff11",
+      "blob": "7d9906bf4eb0f1218ac3bfd91f910dd3f639be3f"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-APPROVAL-DRAFT-01/verification.log",
+      "size": 2178,
+      "sha256": "9eb9762fc05f177cd087a305954d55233e8914f182ffdcd61ba0e2205cfcd687",
+      "blob": "270465255380da0d1bcef860a98973f566a58190"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-APPROVAL-DRAFT-01/baseline.log",
+      "size": 937,
+      "sha256": "599b8d6753d00f1038a724ea43b3fba1b543b5728f82216b20568474c85eccab",
+      "blob": "e02cfca0fbbd5b4340fbae4db0da6a038e63f06a"
+    }
+  ]
+}
