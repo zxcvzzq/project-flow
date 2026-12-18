@@ -1,0 +1,22 @@
+✔ C1 positive: multi-worktree CLI reports unique commits, merged branches, untracked originals, in-use resources and OIDs (2251.344916ms)
+✔ C2 negative: unconfirmed owner, missing external evidence, dirty tree and path escape are manual-review and never deletion advice (1375.624083ms)
+✔ C2 path escape inputs: ledger/artifact outside explicit roots are rejected without reading and stay manual-review (922.107375ms)
+✔ read-only output guards: write-like CLI flags exit 2 without touching files or git state (1203.627125ms)
+✔ D3 repair: unknown session evidence leaves attributable resources for review (1645.076333ms)
+✔ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (7176.257167ms)
+✔ D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor (1164.466708ms)
+✔ D3 followup: malformed and unresolved session targets hold eligibility; valid conflicting associations protect both trees (2854.311708ms)
+✔ D3 followup: reject malformed or contradictory flat and nested reference fields, retaining coherent dual representations (4068.366834ms)
+✔ D3 0842: active unresolved target holds possible resources without changing the inventory inputs (5942.071209ms)
+✔ D3 0850: exclusively external paths do not taint local history, but any ambiguous association still holds it (4074.109334ms)
+✔ archive restore: verify the real bundle, immutable object addresses, old receipt, and untracked evidence in a separate disposable root (850.365542ms)
+✔ archive restore: exact synthetic fixture review yields one inert target and no authority or filesystem changes (815.459209ms)
+✔ archive restore: stale versions, missing evidence, work in use, dirty state and drafts all hold without side effects (618.587459ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32863.808542

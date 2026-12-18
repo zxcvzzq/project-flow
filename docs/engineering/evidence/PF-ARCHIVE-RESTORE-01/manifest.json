@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ARCHIVE-RESTORE-01",
+  "baseCommit": "cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3",
+  "targetCommit": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)",
+  "model": "unverified",
+  "scope": "offline synthetic archive restore, inert preview, and disposable-fixture single-item cleanup with write-ahead audit intent, metadata-bound recovery observation, and explicit non-clean final reconciliation classification",
+  "generatedAt": "2026-12-18T19:59:23.361Z",
+  "generatedBy": "replacement-builder-d4",
+  "selfReferencePolicy": "Exact candidate/manifest object are bound by outer delivery.",
+  "omitted": [
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/manifest.json",
+      "reason": "Self-referential manifest is excluded from its own entries; exact manifest bytes are bound externally by parent handoff and final local commit."
+    }
+  ],
+  "entries": [
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/fixture-observe.mjs",
+      "size": 908,
+      "sha256": "8b14ac6d9b763e1ac9193c3e08dd69a08e02ac4cb84672be5432da8edd203250",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/negative.md",
+      "size": 774,
+      "sha256": "57b2bdc7ae8e80445acef2d0d41b80bd1f5725262105b048870d331b0cdf319d",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/positive.md",
+      "size": 759,
+      "sha256": "c366792d19fd0cec99e7f0a3262fcf688ddd89b316e5234a455f641b3813f171",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/observe.json",
+      "size": 1786,
+      "sha256": "028573ca900764dbdf74fb7a2dcb8f5cd57a9337033a09a212e4391fee7847e9",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/red-sanitized.log",
+      "size": 1375,
+      "sha256": "6026d66aa3ca85473440f698657859377590928108b239bb988c1393a194c3e7",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/targeted.log",
+      "size": 1946,
+      "sha256": "0860aedb3af41a254c7af64b802b60421098d8a24f78179b7a7e1106cbbc1b1b",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/typecheck.log",
+      "size": 48,
+      "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/regression.md",
+      "size": 318,
+      "sha256": "71e17c1fec0a2ed8c496ee1fb6ce6abcc982fe0f4f86abc0bd23ef69e09871fe",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T01:07:09.260050+00:00",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "src/core/archive-restore.ts",
+      "size": 67474,
+      "sha256": "ddf488b0304df2620daec6226538ea41a9dffdca34969f70e2f864170b356d47",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:53:45.850Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "scripts/archive-cleanup.mjs",
+      "size": 20623,
+      "sha256": "ebbe144d132fea3bae933a7179e4bfd9ac8ae202aeceb541fc758b90fc0d1c5f",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:00:16.250Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "tests/archive-restore.test.ts",
+      "size": 48911,
+      "sha256": "cfe038e4cfc3c48a2e8f001a669f8b310b403395867a1bb90fa6826db01b3f54",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:53:54.993Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ARCHIVE-RESTORE-01.md",
+      "size": 14882,
+      "sha256": "2dab40db533dd063b518d2364ed7b27d0415af476f4e013b2dce992cdc903b96",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:59:23.285Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/cleanup.md",
+      "size": 10137,
+      "sha256": "e64db42c68999549787a166058cb88c43de26fbed407754ee275067c2f2e4030",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:58:26.105Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-args-rejected.log",
+      "size": 111,
+      "sha256": "f38f70d5144d6ec7cf273c000bbdff8eb87fcbd033ee39efd7eb0a2f5da3926a",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:08:06.221Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-baseline-project-status.log",
+      "size": 45819,
+      "sha256": "9fd566dc40ddaa4aab21f88c8f7757f4075126f5af3e08c66470ab51b1ff2445",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:07:58.727Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-focused-test.log",
+      "size": 1314,
+      "sha256": "3861d314c6965466722ed600f88319322c8108d332de4e7498221fd0363c788f",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:01:42.454Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-full-check.log",
+      "size": 192195,
+      "sha256": "ca1f4613fe267142cd988ef25912a573ec6e06d6161131b280e560a1829f77ac",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:07:15.574Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-matrix.json",
+      "size": 12697,
+      "sha256": "64f37ab9fa9540ca4908053d1d721fc4e5e26624585c387ca17db044307cb022",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:00:35.385Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-typecheck.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:01:23.918Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/rework-matrix.json",
+      "size": 12757,
+      "sha256": "1d9b56f23a273f5847e1c9db9e462d3f3560f3713760046ffd9feb2c46ef0203",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:40:08.310Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/rework-focused-test.log",
+      "size": 1706,
+      "sha256": "a692bdcf148cd4974e8c0d4810a9a9d96a4eeb079e82f2d17998c5ab4080fcb1",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:40:08.315Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/rework-typecheck.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:40:11.093Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/rework-full-check.log",
+      "size": 192549,
+      "sha256": "7ea179754f6a0e9cb80714ce592ea2a258b07f7f82d3d153de51c3c164e6582b",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:40:11.097Z",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-f3-typecheck.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actor": "replacement-builder-d4",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)",
+      "time": "2026-12-18T19:55:08.443Z"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-f3-focused-test.log",
+      "size": 1849,
+      "sha256": "a58ed73eb11c86b0533ed0676d0e1ae6d0738cbd596efc0ba32f1de1d9cbd3a6",
+      "actor": "replacement-builder-d4",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)",
+      "time": "2026-12-18T19:54:44.911Z"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-f3-matrix.json",
+      "size": 12757,
+      "sha256": "78317c585d08ced6b836446362620e19c4c5106233520416c2545fe67bc0f4a6",
+      "actor": "replacement-builder-d4",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)",
+      "time": "2026-12-18T19:55:03.268Z"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-f3-full-check.log",
+      "size": 192718,
+      "sha256": "9ce2a20c652ff2847dd1febe961a58f567cc0f4f7ee08020f369760dbf828e4d",
+      "actor": "replacement-builder-d4",
+      "role": "builder",
+      "target": "F3 source and tests fixed at commit f1964fe8fdf8b86b55bf9b5cf615517fb9fd4a3c; final docs delivery commit adds this receipt, evidence, and manifest, and its SHA is supplied externally (not self-embedded)",
+      "time": "2026-12-18T19:58:18.781Z"
+    }
+  ]
+}

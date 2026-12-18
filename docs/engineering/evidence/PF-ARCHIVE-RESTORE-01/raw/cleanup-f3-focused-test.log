@@ -1,0 +1,21 @@
+✔ archive restore: verify the real bundle, immutable object addresses, old receipt, and untracked evidence in a separate disposable root (500.3885ms)
+✔ archive restore: exact synthetic fixture review yields one inert target and no authority or filesystem changes (534.540291ms)
+✔ archive restore: stale versions, missing evidence, work in use, dirty state and drafts all hold without side effects (540.536625ms)
+✔ archive cleanup: authorization requires an exact current review and rechecks session locks before granting authority (2795.261584ms)
+✔ archive cleanup: removes exactly one authorized fixture ref, writes bound audit and consumes the token once (1521.553709ms)
+✔ archive cleanup: forged, copied and caller-edited authorizations are denied without consuming the real token (1503.60725ms)
+✔ archive cleanup: an unknown fixture cannot use a valid token and foreign fixture attempts do not spend it (1971.2655ms)
+✔ archive cleanup: every post-authorization state drift consumes the token without deleting anything (5807.824458ms)
+✔ archive cleanup: a review that expires after authorization denies execution, consumes the token and preserves the fixture (1095.936542ms)
+✔ archive cleanup: physical Git metadata substitution is denied before and after authorization without touching refs (13650.010708ms)
+✔ archive cleanup: an unavailable fixture root cannot persist an intent and deletes nothing (1107.971042ms)
+✔ archive cleanup: a prepared intent survives final-audit failure and recovery reports observed target state without replaying (3831.364291ms)
+✔ archive cleanup: a failed post-deletion check requires reconciliation in the result, persisted audit and read-only recovery (2154.27775ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37122.642625
