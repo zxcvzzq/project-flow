@@ -1,0 +1,2 @@
+Usage: flow ready --why --snapshot=<local-json> [--task=<id>] [--json]
+Projects declared facts only; does not dispatch or authorize.

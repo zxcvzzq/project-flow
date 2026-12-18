@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { ReadyInputError, readReady } from './commands/ready.ts';
 import { recordAdjudication, readAdjudication } from './commands/adjudicate.ts';
 import { AdjudicationError } from './core/adjudication.ts';
 import { parseArgs } from 'node:util';
@@ -321,6 +322,7 @@ Notes:
             No personal path is built in; projects that already have .flow.json are unaffected.
   index     Scan first-level Markdown files and produce a "file + title" index table.
             --write writes to --out; --check exits 1 when the index is stale (for gates).
+  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.
   check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.
             With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.
             --repo is the resolution root for file:line (default: current directory).
@@ -1360,6 +1362,44 @@ function runRuns(argv: string[]): number {
   }
   return 0;
 }
+
+
+const READY_USAGE = 'Usage: flow ready --why --snapshot=<local-json> [--task=<id>] [--json]';
+
+function runReady(args: string[]): number {
+  if (args.length === 1 && (args[0] === '--help' || args[0] === '-h')) {
+    console.log(READY_USAGE + '\nProjects declared facts only; does not dispatch or authorize.');
+    return 0;
+  }
+  try {
+    const { values } = parseArgs({ args, strict: true, allowPositionals: false,
+      options: { why: { type: 'boolean' }, snapshot: { type: 'string' },
+        task: { type: 'string' }, json: { type: 'boolean' } } });
+    if (!values.why || !values.snapshot?.trim() || values.task === '') {
+      throw new ReadyInputError('Provide --why and an explicit local --snapshot; --task cannot be empty.');
+    }
+    const report = readReady(values.snapshot);
+    const rows = values.task === undefined ? report.rows : report.rows.filter(row => row.task === values.task);
+    if (values.task !== undefined && !rows.length) throw new ReadyInputError('Requested task is absent from the snapshot.');
+    if (values.json === true || JSON_MODE) console.log(JSON.stringify(withSchema({ authority: report.authority, rows })));
+    else {
+      console.log('Advisory only. No dispatch, authorization or reservation.');
+      for (const row of rows) {
+        console.log(row.task + ': ' + row.status + ' (candidate: ' + (row.candidate ?? 'unknown') +
+          '; wait since: ' + (row.waitSince ?? 'unknown') + ')');
+        for (const reason of row.reasons) console.log('  ' + reason.code + ' [' + reason.subject + ']: ' +
+          reason.basis + ' (observed: ' + (reason.observedAt ?? 'unknown') + ')');
+      }
+    }
+    return 0;
+  } catch (error) {
+    const message = error instanceof ReadyInputError ? error.message : 'Invalid readiness query options.';
+    if (JSON_MODE) return emitJsonError('input', message, 2, READY_USAGE);
+    console.error(message + '\n' + READY_USAGE);
+    return 2;
+  }
+}
+
 
 const ADJUDICATE_USAGE =
   'Usage: flow adjudicate record --ledger=<file> --record=<json> [--dir=<repo>] [--json]\n' +
@@ -3305,6 +3345,8 @@ async function main(): Promise<number> {
         return await runJob(rest);
       case 'runs':
         return runRuns(rest);
+      case 'ready':
+        return runReady(rest);
       case 'adjudicate':
         return runAdjudicate(rest);
       case 'model-feedback':

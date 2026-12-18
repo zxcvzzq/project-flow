@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-READY-01",
+  "baseCommit": "10e10c8036c0dd9e3ed8672d9cee0af3f1159a69",
+  "selfReferencePolicy": "Manifest and exact target Git object are bound externally after commit.",
+  "entries": [
+    {
+      "path": "docs/engineering/evidence/PF-READY-01/contract.md",
+      "size": 2569,
+      "sha256": "dec32c16df34c6ca48b0995b09340d391b5d671a2cedca4b44b38f09a4948d30",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-READY-01/negative.md",
+      "size": 701,
+      "sha256": "4afdabb38ca9cec8740cf8d76e2403bf040e6eacbb12e12e610ef596d578c864",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-READY-01/positive.md",
+      "size": 483,
+      "sha256": "80cc024458f4f5526d82613fd0be308ec38edce375b3d51d79a16216cc0cf916",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-READY-01/raw/base.log",
+      "size": 27223,
+      "sha256": "fb229a195fe783f57b7a8c1f2dd8e6b970d8697b1ef3f300e07cc45fdfbeb890",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-READY-01/raw/check-return.log",
+      "size": 87,
+      "sha256": "092817739b4440027f78c59ba5a7cb3b2840d99fc41abe657039efc3c16207e7",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-READY-01/raw/help.log",
+      "size": 133,
+      "sha256": "7195716fb2f61458438d780ac099d8efc9323affe47a3f87ac5450229587e84c",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-READY-01/raw/regression.log",
+      "size": 6183,
+      "sha256": "5fd7807d30a9ac9c10907f96a22295fb26905e93b7910fc85ce1e84feef65fef",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-READY-01/raw/targeted.log",
+      "size": 1192,
+      "sha256": "09a6f26ba506b506b61c9e3c25ea243080a8f069607c488dfbfd8e4d6b77f2c9",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-READY-01/raw/typecheck.log",
+      "size": 7,
+      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-READY-01.md",
+      "size": 3323,
+      "sha256": "2359f889608e42dbf85fd055ecf1052a665fbf016ff31e56c4ab1b671b305269",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "src/cli.ts",
+      "size": 159487,
+      "sha256": "acbc9680d4ca875396f7c415055e13d88579cb74b7a8292e03dba01bae6ac473",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "src/commands/ready.ts",
+      "size": 4050,
+      "sha256": "cd82cf2b85bb32dcbe15e92bd8c5d861bb89f6341061b450f19a18a201d1c76e",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "src/core/ready.ts",
+      "size": 6921,
+      "sha256": "988c81ad9e9502901e5b3a8387219454b52a523881041a4872d12091827b0d2f",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    },
+    {
+      "path": "tests/ready.test.ts",
+      "size": 7582,
+      "sha256": "68838535e3d194e78edbaa76a0a8febe1a0389a30974ecd7c172689f418a35c4",
+      "actor": "replacement-c4-builder",
+      "role": "builder",
+      "time": "2026-12-18T01:07:13.347832+00:00"
+    }
+  ]
+}

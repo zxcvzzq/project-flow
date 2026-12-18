@@ -1,0 +1,3 @@
+# C2 · bounded synthetic negative cases
+
+raw/targeted.log covers stale and conflicting exact decisions, missing dependency/OID/current decision, cyclic and self-cyclic dependencies, missing/cyclic ancestors, declarations that collide by port/database/critical-section labels, unrelated labels, unknown versus empty occupancy and malformed snapshot fields. The CLI fixture shows identical contents and directory entries and rejects absent inputs. No real ports, DB, task or claim registries, locks, processes from the query itself, notifications or writes were accessed. Projection has no I/O; adapter allows one explicit read-only file and standard output/error. This tests declared comparison only.

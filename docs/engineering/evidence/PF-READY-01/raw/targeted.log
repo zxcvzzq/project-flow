@@ -1,0 +1,20 @@
+✔ B independently ready with A pending, while C observes a sourced wait (1.310584ms)
+✔ old candidate acceptance is not used for current A or C (2.272333ms)
+✔ missing fact types distinguish absent dependency, OID, and exact decision (0.163084ms)
+✔ cycles, including self cycles, never appear ready even with accepted facts (0.152083ms)
+✔ accepted direct dependency does not hide invalid deeper graph structure (0.100666ms)
+✔ one exact current candidate with conflicting statuses never gives ready (0.132375ms)
+✔ port/database/critical-section comparisons are literal, typed and observational (0.257917ms)
+✔ unknown occupancy is distinct from an observed complete empty list; demands unknown is separate (0.095292ms)
+✔ without a recorded time projection does not synthesize one; matching candidates require full OID (14.941291ms)
+✔ projection does not mutate its snapshot and resolves repeated wait evidence conservatively (0.26075ms)
+✔ actual CLI reads only explicit literal data, emits advice, and leaves synthetic files unchanged (1230.487875ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1360.9165
+exit=0
