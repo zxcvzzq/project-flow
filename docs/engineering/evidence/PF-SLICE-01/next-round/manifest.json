@@ -1,0 +1,199 @@
+{
+  "schema": "pf-slice-next-round-evidence-manifest.v1",
+  "task_id": "PF-SLICE-01",
+  "kind": "fresh Builder next-round repair evidence (not independent verification, not accepted)",
+  "repair_base_candidate": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+  "frozen_lineage_base": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+  "target_commit": "self-referential child candidate commit; see final git rev-parse HEAD (not written into the commit)",
+  "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+  "generated_at": "2026-12-17T17:30:17.405Z",
+  "hash_algorithm": "sha256",
+  "scope": {
+    "code_changes": [
+      "tests/slice-template.test.ts"
+    ],
+    "fresh_evidence": "docs/engineering/evidence/PF-SLICE-01/next-round/**",
+    "historical_replay_inputs_preserved": "docs/engineering/evidence/PF-SLICE-01/r2/* (unchanged frozen replay inputs)",
+    "prior_recovery_evidence_preserved": "docs/engineering/evidence/PF-SLICE-01/recovery/** (unchanged old recovery evidence)",
+    "excluded_self": "this manifest is not listed in its own items to avoid self-reference"
+  },
+  "items": [
+    {
+      "path": "tests/slice-template.test.ts",
+      "size": 172367,
+      "sha256": "9763a697ec8b344158e5be8bef70a03579b9f2ca861de04d4ecbb6d63f66c603",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-changed-test"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-SLICE-01.md",
+      "size": 11564,
+      "sha256": "4d7a6393d02e83e2c5da7cfa154dabfda74b927c964467cdabf5d2b908d95971",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-receipt"
+    },
+    {
+      "path": "docs/engineering/templates/行为切片.md",
+      "size": 3444,
+      "sha256": "d1ffc53d99043c5d6534541e43c9084db0e614aab378f975cb574e89645e5524",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "candidate-template-input-unchanged"
+    },
+    {
+      "path": "docs/engineering/templates/退修复验.md",
+      "size": 5625,
+      "sha256": "0cef270767d430f05cb8bc249ae7f0c651d8c6a904d7cbb5d9cd164df47643ed",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "candidate-template-input-unchanged"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/next-round/findings.md",
+      "size": 4501,
+      "sha256": "2bda0e63702a8acf8954c1d9c2f55cd53186979fd41eb9a3ec9028645b11554e",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/next-round/positive.md",
+      "size": 4725,
+      "sha256": "8af165ad978b27a9f2024ee8b9e4e6384604f9faa8133cdd8c291e385ec75d88",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/next-round/negative.md",
+      "size": 2889,
+      "sha256": "9f2a7c94d913f267d726e420a5036e37b2bf837c28c49d825c7aef09d0f0c2f4",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-fresh-evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/next-round/logs/targeted.log",
+      "size": 2770,
+      "sha256": "dc053604e32b0179d6f02508e0fd2b163ad398594f7569c7ca3e416f3fc03816",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-fresh-raw-log"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/next-round/logs/r2-matrix.log",
+      "size": 11290,
+      "sha256": "5b36b5dea9b68f9e8dc6f2f5ebcf012920b3376ea1dafb064548e0e97d8110a9",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-fresh-raw-log"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/next-round/logs/typecheck.log",
+      "size": 48,
+      "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-fresh-raw-log"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/next-round/logs/docs-check.log",
+      "size": 121,
+      "sha256": "bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-fresh-raw-log"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/next-round/logs/npm-test.log",
+      "size": 145099,
+      "sha256": "626b7943ffccc4f72adcca792730240fc10e374b31fe8fadc6ff41c4ca2d0166",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-fresh-raw-log"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/next-round/logs/npm-test-attempt1-timing-fail.log",
+      "size": 146220,
+      "sha256": "d3aaa9ff4576358f41726a14b13831fee5cb33b1c7522b7483c1c896f95efd73",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-fresh-raw-log"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/next-round/logs/m4-isolated-rerun.log",
+      "size": 236,
+      "sha256": "d9f80864d05a4671233e43bf7e0b214b4517509b5659dff862bd0adea6590cb8",
+      "source_actor": "DSH Builder repair next-round (root lead, child candidate of 58a0b91)",
+      "time": "2026-12-17T17:30:17.405Z",
+      "target_base": "58a0b919ed2647f3e3796314dc3a105876359c1f",
+      "frozen_lineage": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+      "role": "next-round-fresh-raw-log"
+    }
+  ],
+  "preserved_inputs": [
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/workflow-cases.json",
+      "size": 3826,
+      "sha256": "150121eebc4702d87e442331646886f0e70940210737f972aee05cbfbf4bd158",
+      "source_actor": "frozen historical replay input preserved from 58a0b91 (not modified in next-round)",
+      "role": "frozen-replay-input-preserved"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/workflow-matrix.mjs",
+      "size": 16482,
+      "sha256": "73a36065f0f4eba51c938beb8fd6fe81807f8b2593a41b929360eba801c5f159",
+      "source_actor": "frozen historical replay input preserved from 58a0b91 (not modified in next-round)",
+      "role": "frozen-replay-input-preserved"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/positive.md",
+      "size": 4738,
+      "sha256": "b1c6209bcd01ae093f5c3279ba9b2d3049c9ec7bf26d89313cf26773f595108f",
+      "source_actor": "frozen historical replay input preserved from 58a0b91 (not modified in next-round)",
+      "role": "frozen-replay-input-preserved"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/negative.md",
+      "size": 6071,
+      "sha256": "25e5853e6fa9ac899a31a52aa4aec80fea1f0d22db762678b7110e5e118ff21c",
+      "source_actor": "frozen historical replay input preserved from 58a0b91 (not modified in next-round)",
+      "role": "frozen-replay-input-preserved"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/r2/findings.md",
+      "size": 5738,
+      "sha256": "0ce7497cd551d5ec91ac1169e0294cacd56cd34437986a201cbf9d76b3a443c4",
+      "source_actor": "frozen historical replay input preserved from 58a0b91 (not modified in next-round)",
+      "role": "frozen-replay-input-preserved"
+    }
+  ]
+}

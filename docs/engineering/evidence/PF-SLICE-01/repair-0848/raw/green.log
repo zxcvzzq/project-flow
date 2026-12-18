@@ -1,0 +1,12 @@
+✔ F01 modal format property: a standalone selection modality rejects a contradictory value (2.799125ms)
+✔ F01 modal format property: ordinary typed fields and examples remain inert (1.075ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.216792
+
+exit=0

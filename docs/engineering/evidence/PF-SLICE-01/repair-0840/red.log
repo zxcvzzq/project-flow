@@ -1,0 +1,74 @@
+✖ F01 semantic declaration: business obligation (2.724125ms)
+✖ F01 semantic declaration: qualified format subject (0.743334ms)
+✖ F01 semantic declaration: alternative format verb (0.602041ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.453416
+
+✖ failing tests:
+
+test at tests/slice-template.test.ts:2951:3
+✖ F01 semantic declaration: business obligation (2.724125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   '模板当前硬约束语义缺失或反转（historical-separation）：当前硬约束 2 必须明确命名新声明使用 `new-format`，不得把 historical-r2 写成新声明格式'
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/followup-0840/candidate/tests/slice-template.test.ts:2955:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '模板当前硬约束语义缺失或反转（historical-separation）：当前硬约束 2 必须明确命名新声明使用 `new-format`，不得把 historical-r2 写成新声明格式' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/slice-template.test.ts:2951:3
+✖ F01 semantic declaration: qualified format subject (0.743334ms)
+  AssertionError [ERR_ASSERTION]
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/followup-0840/candidate/tests/slice-template.test.ts:2956:17)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/slice-template.test.ts:2951:3
+✖ F01 semantic declaration: alternative format verb (0.602041ms)
+  AssertionError [ERR_ASSERTION]
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/followup-0840/candidate/tests/slice-template.test.ts:2956:17)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+baseline_exit=1

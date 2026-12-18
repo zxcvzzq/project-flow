@@ -1,0 +1,79 @@
+{
+  "schema": "pf-slice-repair-evidence.v1",
+  "target_base": "08268a8f262fa152a58b62b82e90e12082160ffe",
+  "exclusion": "manifest itself",
+  "items": [
+    {
+      "path": "docs/engineering/templates/行为切片.md",
+      "size": 3751,
+      "sha256": "438e9e5262ebf19236278c7ca50a25f9fcc51db103f5b9f0813208dc2a10d1e3",
+      "source_actor": "Replacement Builder B2",
+      "time": "2026-12-17T23:07:16.642087+00:00",
+      "target_base": "08268a8f262fa152a58b62b82e90e12082160ffe"
+    },
+    {
+      "path": "docs/engineering/templates/退修复验.md",
+      "size": 5725,
+      "sha256": "bf17e5ef5fe90d824c9dbe8dd5940519a45e72a0ca508f42974d37410a58c35f",
+      "source_actor": "Replacement Builder B2",
+      "time": "2026-12-17T23:07:16.642087+00:00",
+      "target_base": "08268a8f262fa152a58b62b82e90e12082160ffe"
+    },
+    {
+      "path": "tests/slice-template.test.ts",
+      "size": 176444,
+      "sha256": "faa9937834b37b719e2ac96ea65590ca125704afc08a695b52e3dc3ac1778d59",
+      "source_actor": "Replacement Builder B2",
+      "time": "2026-12-17T23:07:16.642087+00:00",
+      "target_base": "08268a8f262fa152a58b62b82e90e12082160ffe"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0704/docs-check.log",
+      "size": 157,
+      "sha256": "eb5a34c9555bc0f435297e5413cac248d29d1474387352f437b9ed7782018445",
+      "source_actor": "Replacement Builder B2",
+      "time": "2026-12-17T23:07:16.642087+00:00",
+      "target_base": "08268a8f262fa152a58b62b82e90e12082160ffe"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0704/r2-matrix.log",
+      "size": 11485,
+      "sha256": "477db15cdc901393ddbe33b471b408f59a3500b7493e24471ed50dd4760bbe36",
+      "source_actor": "Replacement Builder B2",
+      "time": "2026-12-17T23:07:16.642087+00:00",
+      "target_base": "08268a8f262fa152a58b62b82e90e12082160ffe"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0704/red-exact.log",
+      "size": 2218,
+      "sha256": "5fa57618b50f3e7e54fffbcafc7455607f905dd0986edf89e1f5fd3a89b990c7",
+      "source_actor": "Replacement Builder B2",
+      "time": "2026-12-17T23:07:16.642087+00:00",
+      "target_base": "08268a8f262fa152a58b62b82e90e12082160ffe"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0704/targeted.log",
+      "size": 2970,
+      "sha256": "64c633439fbc9d57fd45ef5963f6560107fb95d15f20796ca47b3e603e64c7de",
+      "source_actor": "Replacement Builder B2",
+      "time": "2026-12-17T23:07:16.642087+00:00",
+      "target_base": "08268a8f262fa152a58b62b82e90e12082160ffe"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0704/typecheck.log",
+      "size": 83,
+      "sha256": "67089985c0494a712c929cc4b0e8da4a0c9135328b6d590da31779c95a757800",
+      "source_actor": "Replacement Builder B2",
+      "time": "2026-12-17T23:07:16.642087+00:00",
+      "target_base": "08268a8f262fa152a58b62b82e90e12082160ffe"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-SLICE-01.md",
+      "size": 4263,
+      "sha256": "0acc84d4a0f8329bf7511f0b8e1fd8eb8e3a02d3248f45352f059f5a46731ae3",
+      "source_actor": "Replacement Builder B2",
+      "time": "2026-12-17T23:07:16.642087+00:00",
+      "target_base": "08268a8f262fa152a58b62b82e90e12082160ffe"
+    }
+  ]
+}

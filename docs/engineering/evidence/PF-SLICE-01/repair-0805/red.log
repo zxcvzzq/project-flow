@@ -1,0 +1,128 @@
+✔ F01 format boundary 示例： cannot rescue draft or defeat valid live text (2.645667ms)
+✖ F01 format boundary 例如， cannot rescue draft or defeat valid live text (2.936417ms)
+✖ F01 format boundary **示例**： cannot rescue draft or defeat valid live text (0.673208ms)
+✖ F01 format boundary __示例__﹕ cannot rescue draft or defeat valid live text (0.60375ms)
+✔ F01 format boundary 举例: cannot rescue draft or defeat valid live text (0.981417ms)
+✖ F01 format boundary ***例如***， cannot rescue draft or defeat valid live text (0.582542ms)
+✖ F01 format boundary respects ordinary business wording and only standalone declarations (0.845625ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 2
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.08275
+
+✖ failing tests:
+
+test at tests/slice-template.test.ts:2909:3
+✖ F01 format boundary 例如， cannot rescue draft or defeat valid live text (2.936417ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(checkRepairTemplateText(templ).some((error) => error.includes('historical-separation')))
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/followup-0805/candidate/tests/slice-template.test.ts:2912:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/slice-template.test.ts:2909:3
+✖ F01 format boundary **示例**： cannot rescue draft or defeat valid live text (0.673208ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(checkRepairTemplateText(templ).some((error) => error.includes('historical-separation')))
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/followup-0805/candidate/tests/slice-template.test.ts:2912:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/slice-template.test.ts:2909:3
+✖ F01 format boundary __示例__﹕ cannot rescue draft or defeat valid live text (0.60375ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(checkRepairTemplateText(templ).some((error) => error.includes('historical-separation')))
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/followup-0805/candidate/tests/slice-template.test.ts:2912:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/slice-template.test.ts:2909:3
+✖ F01 format boundary ***例如***， cannot rescue draft or defeat valid live text (0.582542ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(checkRepairTemplateText(templ).some((error) => error.includes('historical-separation')))
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/followup-0805/candidate/tests/slice-template.test.ts:2912:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/slice-template.test.ts:2918:1
+✖ F01 format boundary respects ordinary business wording and only standalone declarations (0.845625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '模板当前硬约束语义缺失或反转（historical-separation）：当前硬约束 2 必须明确命名新声明使用 `new-format`，不得把 historical-r2 写成新声明格式'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B2/followup-0805/candidate/tests/slice-template.test.ts:2923:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '模板当前硬约束语义缺失或反转（historical-separation）：当前硬约束 2 必须明确命名新声明使用 `new-format`，不得把 historical-r2 写成新声明格式' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+exit 1

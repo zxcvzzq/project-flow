@@ -1,0 +1,5 @@
+$ node src/cli.ts check-return --task=/Users/zhuzhaoqi/Documents/PF-SLICE-Recovery-20261218/input/PF-SLICE-01.task.json --receipt=docs/engineering/tasks/交付-PF-SLICE-01.md --base=1a682b60a2e49841a7cb8d91f397b1dea0b154f6
+check-return: passed (no formal issues).
+errors=0 warnings=0
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.
+exit=0

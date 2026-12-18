@@ -1,0 +1,55 @@
+✔ F01 slice template actual Markdown satisfies required clauses and rejects keyword-preserving semantic mutations (1.345208ms)
+✔ F01 repair template actual Markdown satisfies required clauses and rejects keyword-preserving semantic mutations (7.383584ms)
+✔ F01 R4b: only current numbered hard rules count; retired quote examples elsewhere stay valid; R3 reversals fail (2.908291ms)
+✔ F01 adverse Markdown validation: shared mutable state query and unverified completion claims are rejected (4.628583ms)
+✔ C1 positive: two coupled transitions render one serial writer and one independent parallel query (0.461292ms)
+✔ F02 positive: dependent writer ordering follows dependency, not lexical ID order, and frozen deps resolve (0.879ms)
+✔ F02 adverse: query claiming shared mutable writer state or wrong untouched critical section is rejected (0.340291ms)
+✔ C1 positive: repair/recheck uses one real check on both synthetic before/after commits and verifies originals/hashes/diff (372.298334ms)
+✔ C2 negative slice: one critical section assigned to two writers is rejected (0.442166ms)
+✔ C2 negative slice: parallel write, read-only query claims writer/write path, missing write path, frozen query checks (0.458583ms)
+✔ C2 negative slice: dependency cycle and un-ordered coupled slices are rejected (0.846459ms)
+✔ C2 negative repair: merely restating old finding or claiming unrun completion is rejected (1.1535ms)
+✔ C2 negative repair: opportunistic refactor and same-allowed-file unrelated change are rejected (F05) (157.366959ms)
+✔ F03 negative repair: invented originals, wrong hashes and unresolvable commit refs are rejected (188.5615ms)
+✔ F04 negative repair: missing, duplicate or extra finding sections are rejected; two-finding positive is valid (351.97ms)
+✔ F05 negative repair: executed impact evidence must exist locally; unrun impacts stay pending (228.209125ms)
+✔ F01/F03 control: missing before execution record is rejected and identical before/after originals are rejected (0.710334ms)
+✔ F02 positive: external frozen predecessor is satisfied outside local graph; dependent query is deferred (0.545708ms)
+✔ F01 repair follow-up: only operative format tokens satisfy the live clause (1.083083ms)
+✔ F02 repair follow-up: same-key forks fail and plan rows follow stable dependency order (1.219667ms)
+✔ F01 second follow-up: an inline illustration never declares the operative format (1.058916ms)
+✔ F01 format boundary 示例： cannot rescue draft or defeat valid live text (1.255042ms)
+✔ F01 format boundary 例如， cannot rescue draft or defeat valid live text (0.991583ms)
+✔ F01 format boundary **示例**： cannot rescue draft or defeat valid live text (1.122542ms)
+✔ F01 format boundary __示例__﹕ cannot rescue draft or defeat valid live text (1.051667ms)
+✔ F01 format boundary 举例: cannot rescue draft or defeat valid live text (1.007709ms)
+✔ F01 format boundary ***例如***， cannot rescue draft or defeat valid live text (0.976209ms)
+✔ F01 format boundary respects ordinary business wording and only standalone declarations (1.704875ms)
+✔ F01 semantic declaration: business obligation (0.527542ms)
+✔ F01 semantic declaration: qualified format subject (0.574375ms)
+✔ F01 semantic declaration: alternative format verb (0.709875ms)
+✔ F01 semantic declaration keeps a format mention inert but rejects explicit replacement (1.0775ms)
+✔ F01 operand role: typed field duty (0.603333ms)
+✔ F01 operand role: named evidence format property (0.525666ms)
+✔ F01 operand role: format modifier and action (0.533458ms)
+✔ F01 operand role: same operand typed as a format (0.546709ms)
+✔ F01 operand role: known format spelling typed as a field (0.557ms)
+✔ F01 operand role: unknown suffix is not a format name (0.495667ms)
+✔ F01 modal format property: a standalone selection modality rejects a contradictory value (0.560583ms)
+✔ F01 modal format property: ordinary typed fields and examples remain inert (0.515375ms)
+✔ F02 second follow-up: an acyclic reversal cannot consume a state before its producer (1.2855ms)
+✔ F03/F05 controls: wrong declared output, wrong-kind log, same-line unrelated field and UNRUN impact evidence are rejected (661.703916ms)
+✔ R4a F03 new-format: controlled observation binds command/exit/output; catalog mislabel and exit 1->2 are rejected (906.483125ms)
+✔ R4a F06 preserved: frozen R2 matrix replays via explicit historical-r2 format unchanged (650.801875ms)
+✔ F06 negative: newly rendered historical-r2 legacy report is rejected outside frozen replay (0.376334ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3656.5365
+
+exit=0
