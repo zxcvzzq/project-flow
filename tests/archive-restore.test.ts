@@ -2,10 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
 import {
-  authorizeDisposableArchiveCleanup, executeDisposableArchiveCleanup, previewDisposableArchive, rehearseDisposableArchiveRestore,
+  appendFileSync, chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
+  readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative } from 'node:path';
+import {
+  authorizeDisposableArchiveCleanup, executeDisposableArchiveCleanup, inspectDisposableArchiveCleanupRecovery,
+  previewDisposableArchive, rehearseDisposableArchiveRestore,
   type ArchiveRestoreFixtureBinding, type DisposableArchiveCleanupAuthorization, type FixtureArchiveCurrent, type SyntheticArchiveDecision,
 } from '../src/core/archive-restore.ts';
 
@@ -76,6 +81,27 @@ function authorizeFixture(fixture: ReturnType<typeof rehearseDisposableArchiveRe
 }
 function storeMap(fixture: ReturnType<typeof rehearseDisposableArchiveRestore>): Array<[string, string]> {
   return readdirSync(fixture.store).sort().map((name) => [name, sha256(readFileSync(join(fixture.store, name)))]);
+}
+function intentFileNames(root: string): string[] {
+  return readdirSync(root).filter((name) => name.startsWith('cleanup-intent-')).sort();
+}
+function treeDigest(path: string): string {
+  const rows: string[] = [];
+  const walk = (absolute: string, label: string): void => {
+    const info = lstatSync(absolute);
+    if (info.isSymbolicLink()) {
+      rows.push(label + ':link:' + readlinkSync(absolute));
+      return;
+    }
+    if (info.isDirectory()) {
+      rows.push(label + ':dir');
+      for (const name of readdirSync(absolute).sort()) walk(join(absolute, name), label + '/' + name);
+      return;
+    }
+    rows.push(label + ':file:' + sha256(readFileSync(absolute)));
+  };
+  walk(path, '.');
+  return sha256(Buffer.from(rows.sort().join('\n') + '\n'));
 }
 test('archive restore: verify the real bundle, immutable object addresses, old receipt, and untracked evidence in a separate disposable root', (t) => {
   const restored = rehearseDisposableArchiveRestore();
@@ -274,6 +300,21 @@ test('archive cleanup: removes exactly one authorized fixture ref, writes bound 
   assert.equal(audit.postcheck.storeEntriesUnchanged, true);
   assert.equal(audit.postcheck.bundleVerified, true);
   assert.deepEqual(audit.postcheck.reasons, []);
+  assert.equal(result.intentPersisted, true);
+  assert.ok(result.intent);
+  const intentBytes = readFileSync(join(fixture.root, 'cleanup-intent-' + result.attemptId + '.json'));
+  assert.equal(sha256(intentBytes), result.intentSha256);
+  assert.deepEqual(JSON.parse(intentBytes.toString('utf8')), result.intent);
+  assert.equal(result.intent.phase, 'PREPARED');
+  assert.deepEqual(audit.writeAhead, { schema: 'archive-cleanup-intent.v1', sha256: result.intentSha256 });
+  assert.equal(intentBytes.includes(Buffer.from(fixture.root)), false);
+  assert.equal(intentFileNames(fixture.root).length, 1);
+  const recoveredReport = inspectDisposableArchiveCleanupRecovery(fixture);
+  assert.equal(recoveredReport.readOnly, true);
+  assert.equal(recoveredReport.attempts.length, 1);
+  assert.equal(recoveredReport.attempts[0]?.status, 'FINAL_PRESENT');
+  assert.equal(recoveredReport.attempts[0]?.intentSha256, result.intentSha256);
+  assert.equal(recoveredReport.attempts[0]?.finalAuditSha256, result.auditSha256);
   assert.equal(JSON.stringify(audit).includes(fixture.root), false);
   assert.deepEqual(auditFileNames(fixture.root), ['cleanup-audit-' + result.attemptId + '.json']);
   const replay = executeDisposableArchiveCleanup(fixture, auth, reviewAt);
@@ -395,7 +436,7 @@ test('archive cleanup: every post-authorization state drift consumes the token w
         readGit(fixture.source, ['update-ref', b.targetRef, next, b.targetCommit]);
         return next;
       },
-      reasons: ['target-commit-mismatch', 'unmerged-or-unknown', 'drift-since-authorization'],
+      reasons: ['git-metadata-drift', 'drift-since-authorization'],
     },
     {
       name: 'changed addressed receipt bytes',
@@ -475,3 +516,285 @@ test('archive cleanup: a review that expires after authorization denies executio
   assert.equal(auditFileNames(fixture.root).length, 2);
 });
 
+test('archive cleanup: physical Git metadata substitution is denied before and after authorization without touching refs', (t) => {
+  type MetadataAttack = {
+    name: string; failure: string | null; packed?: boolean;
+    mutate: (fixture: ReturnType<typeof rehearseDisposableArchiveRestore>, outside: string) => void;
+  };
+  const attacks: MetadataAttack[] = [
+    {
+      name: 'refs absolute symlink outside fixture', failure: 'symlink-in-git-metadata',
+      mutate: (fixture, outside) => {
+        const gitDir = join(fixture.source, '.git');
+        const refs = join(gitDir, 'refs');
+        const external = join(outside, 'refs');
+        cpSync(refs, external, { recursive: true });
+        rmSync(refs, { recursive: true, force: true });
+        symlinkSync(external, refs);
+      },
+    },
+    {
+      name: 'refs relative symlink outside fixture', failure: 'symlink-in-git-metadata',
+      mutate: (fixture, outside) => {
+        const gitDir = join(fixture.source, '.git');
+        const refs = join(gitDir, 'refs');
+        const external = join(outside, 'refs');
+        cpSync(refs, external, { recursive: true });
+        rmSync(refs, { recursive: true, force: true });
+        symlinkSync(relative(gitDir, external), refs);
+      },
+    },
+    {
+      name: 'nested refs/heads relative symlink outside fixture', failure: 'symlink-in-git-metadata',
+      mutate: (fixture, outside) => {
+        const heads = join(fixture.source, '.git', 'refs', 'heads');
+        const external = join(outside, 'heads');
+        cpSync(heads, external, { recursive: true });
+        rmSync(heads, { recursive: true, force: true });
+        symlinkSync(relative(dirname(heads), external), heads);
+      },
+    },
+    {
+      name: 'objects directory absolute symlink outside fixture', failure: 'symlink-in-git-metadata',
+      mutate: (fixture, outside) => {
+        const objects = join(fixture.source, '.git', 'objects');
+        const external = join(outside, 'objects');
+        cpSync(objects, external, { recursive: true });
+        rmSync(objects, { recursive: true, force: true });
+        symlinkSync(external, objects);
+      },
+    },
+    {
+      name: 'fixture-owned packed refs layout', failure: null, packed: true,
+      mutate: (fixture) => { readGit(fixture.source, ['pack-refs', '--all']); },
+    },
+    {
+      name: 'packed-refs absolute symlink outside fixture', failure: 'symlink-in-git-metadata',
+      mutate: (fixture, outside) => {
+        const packed = join(fixture.source, '.git', 'packed-refs');
+        readGit(fixture.source, ['pack-refs', '--all']);
+        const external = join(outside, 'packed-refs');
+        renameSync(packed, external);
+        symlinkSync(external, packed);
+      },
+    },
+    {
+      name: 'commondir points to an outside Git directory', failure: 'commondir-present',
+      mutate: (fixture, outside) => {
+        const gitDir = join(fixture.source, '.git');
+        const external = join(outside, 'common-git');
+        cpSync(gitDir, external, { recursive: true });
+        writeFileSync(join(gitDir, 'commondir'), relative(gitDir, external) + '\n');
+      },
+    },
+    {
+      name: 'objects alternates names outside fixture object storage', failure: 'git-object-alternates-present',
+      mutate: (fixture, outside) => {
+        writeFileSync(join(fixture.source, '.git', 'objects', 'info', 'alternates'), join(outside, 'objects') + '\n');
+      },
+    },
+    {
+      name: 'repository config includes an outside config file', failure: null,
+      mutate: (fixture, outside) => {
+        appendFileSync(join(fixture.source, '.git', 'config'), '\n[include]\n\tpath = ' + join(outside, 'included-config') + '\n');
+      },
+    },
+    {
+      name: '.git is an absolute symlink outside fixture', failure: 'gitdir-not-real-directory',
+      mutate: (fixture, outside) => {
+        const gitDir = join(fixture.source, '.git');
+        const external = join(outside, 'gitdir');
+        cpSync(gitDir, external, { recursive: true });
+        rmSync(gitDir, { recursive: true, force: true });
+        symlinkSync(external, gitDir);
+      },
+    },
+    {
+      name: '.git is a gitfile pointing outside fixture', failure: 'gitdir-not-real-directory',
+      mutate: (fixture, outside) => {
+        const gitDir = join(fixture.source, '.git');
+        const external = join(outside, 'gitdir');
+        cpSync(gitDir, external, { recursive: true });
+        rmSync(gitDir, { recursive: true, force: true });
+        writeFileSync(gitDir, 'gitdir: ' + external + '\n');
+      },
+    },
+  ];
+  const roots: string[] = [];
+  t.after(() => { for (const root of roots) rmSync(root, { recursive: true, force: true }); });
+  for (const attack of attacks) for (const phase of ['before-authorization', 'after-authorization'] as const) {
+    const label = phase + ': ' + attack.name;
+    const fixture = rehearseDisposableArchiveRestore();
+    roots.push(fixture.root);
+    const b = fixture.binding;
+    const auth = phase === 'after-authorization' ? authorizeFixture(fixture) : null;
+    const outside = mkdtempSync(join(tmpdir(), 'pf-metadata-outside-'));
+    roots.push(outside);
+    attack.mutate(fixture, outside);
+    const outsideBefore = treeDigest(outside);
+    const expectedStructuralReason = attack.failure === null ? 'git-metadata-drift' : 'git-metadata-boundary-invalid';
+    if (phase === 'before-authorization') {
+      const deniedAuth = authorizeDisposableArchiveCleanup(fixture, decisionFor(b), reviewAt);
+      assert.equal(deniedAuth.ok, false, label);
+      assert.equal(deniedAuth.authorization, null, label);
+      assert.ok(deniedAuth.reasons.includes(expectedStructuralReason), label + ': ' + deniedAuth.reasons.join(', '));
+      assert.ok(deniedAuth.reasons.includes('preview-not-authorized'), label);
+      assert.equal(auditFileNames(fixture.root).length, 0, label);
+      assert.equal(intentFileNames(fixture.root).length, 0, label);
+    } else {
+      assert.ok(auth, label);
+      const denied = executeDisposableArchiveCleanup(fixture, auth, reviewAt);
+      assert.equal(denied.ok, false, label);
+      assert.equal(denied.result, 'DENIED', label);
+      assert.equal(denied.deletions, 0, label);
+      assert.equal(denied.deleted, null, label);
+      assert.ok(denied.reasons.includes(expectedStructuralReason), label + ': ' + denied.reasons.join(', '));
+      assert.ok(denied.reasons.includes('drift-since-authorization'), label);
+      assert.ok(denied.reasons.includes('preview-not-authorized'), label);
+      assert.equal(denied.intentPersisted, false, label);
+      assert.equal(denied.intent, null, label);
+      const audit = assertPersistedAudit(fixture, denied);
+      assert.equal(audit.execution.result, 'DENIED', label);
+      assert.equal(audit.execution.deletions, 0, label);
+      assert.equal(audit.postcheck, null, label);
+      assert.equal(audit.writeAhead, null, label);
+      const observedMetadata = audit.execution.observed.snapshot.gitMetadata.source;
+      assert.equal(observedMetadata.failure, attack.failure, label);
+      assert.equal(observedMetadata.valid, attack.failure === null, label);
+      if (attack.packed === true) assert.equal(observedMetadata.packedRefsPresent, true, label);
+      assert.equal(intentFileNames(fixture.root).length, 0, label);
+      assert.equal(auditFileNames(fixture.root).length, 1, label);
+    }
+    assert.equal(treeDigest(outside), outsideBefore, label);
+    assert.equal(refOrNull(fixture.source, b.targetRef), b.targetCommit, label);
+    assert.equal(refOrNull(fixture.source, 'refs/heads/fixture-primary'), b.targetCommit, label);
+    assert.equal(readGit(fixture.source, ['cat-file', '-t', b.targetCommit]), 'commit', label);
+    assert.equal(treeDigest(outside), outsideBefore, label);
+  }
+});
+
+test('archive cleanup: an unavailable fixture root cannot persist an intent and deletes nothing', (t) => {
+  const fixture = rehearseDisposableArchiveRestore();
+  t.after(() => { chmodSync(fixture.root, 0o700); rmSync(fixture.root, { recursive: true, force: true }); });
+  const b = fixture.binding;
+  const auth = authorizeFixture(fixture);
+  let denied: ReturnType<typeof executeDisposableArchiveCleanup>;
+  chmodSync(fixture.root, 0o500);
+  try {
+    denied = executeDisposableArchiveCleanup(fixture, auth, reviewAt);
+  } finally {
+    chmodSync(fixture.root, 0o700);
+  }
+  assert.equal(denied.ok, false);
+  assert.equal(denied.result, 'DENIED');
+  assert.equal(denied.deletions, 0);
+  assert.equal(denied.deleted, null);
+  assert.equal(denied.intentPersisted, false);
+  assert.equal(denied.intent, null);
+  assert.equal(denied.auditPersisted, false);
+  assert.ok(denied.reasons.includes('audit-intent-persistence-failed'), denied.reasons.join(', '));
+  assert.ok(denied.reasons.includes('audit-persistence-failed'), denied.reasons.join(', '));
+  assert.equal((denied.audit?.execution as Record<string, unknown>).deletions, 0);
+  assert.equal(refOrNull(fixture.source, b.targetRef), b.targetCommit);
+  assert.equal(refOrNull(fixture.source, 'refs/heads/fixture-primary'), b.targetCommit);
+  assert.equal(auditFileNames(fixture.root).length, 0);
+  assert.equal(intentFileNames(fixture.root).length, 0);
+  assert.deepEqual(inspectDisposableArchiveCleanupRecovery(fixture).attempts, []);
+});
+
+test('archive cleanup: a prepared intent survives final-audit failure and recovery reports observed target state without replaying', (t) => {
+  const located = spawnSync('which', ['git'], { encoding: 'utf8' });
+  assert.equal(located.status, 0, String(located.stderr));
+  const realGit = located.stdout.trim();
+  const roots: string[] = [];
+  t.after(() => { for (const root of roots) rmSync(root, { recursive: true, force: true }); });
+  for (const mode of ['after-delete', 'before-delete'] as const) {
+    const fixture = rehearseDisposableArchiveRestore();
+    roots.push(fixture.root);
+    const b = fixture.binding;
+    const auth = authorizeFixture(fixture);
+    const bin = join(fixture.root, 'fixture-test-bin');
+    const wrapper = join(bin, 'git');
+    mkdirSync(bin, { mode: 0o700 });
+    const gitAction = mode === 'after-delete'
+      ? `    '${realGit}' "$@"; status=$?; /bin/chmod 500 '${fixture.root}'; exit $status`
+      : `    /bin/chmod 500 '${fixture.root}'; exit 1`;
+    writeFileSync(wrapper, [
+      '#!/bin/sh',
+      'case " $* " in',
+      '  *" update-ref -d "*)',
+      gitAction,
+      '    ;;',
+      `  *) exec '${realGit}' "$@" ;;`,
+      'esac',
+      '',
+    ].join('\n'));
+    chmodSync(wrapper, 0o700);
+    const previousPath = process.env.PATH ?? '';
+    let result: ReturnType<typeof executeDisposableArchiveCleanup>;
+    try {
+      process.env.PATH = bin + ':' + previousPath;
+      result = executeDisposableArchiveCleanup(fixture, auth, reviewAt);
+    } finally {
+      process.env.PATH = previousPath;
+      chmodSync(fixture.root, 0o700);
+    }
+    assert.equal(result.ok, false, mode);
+    assert.equal(result.result, 'RECOVERY_REQUIRED', mode);
+    assert.equal(result.intentPersisted, true, mode);
+    assert.equal(result.auditPersisted, false, mode);
+    assert.ok(result.intent && result.intentSha256, mode);
+    assert.ok(result.reasons.includes('final-audit-persistence-failed'), mode + ': ' + result.reasons.join(', '));
+    const intentPath = join(fixture.root, 'cleanup-intent-' + result.attemptId + '.json');
+    const intentBytes = readFileSync(intentPath);
+    assert.equal(sha256(intentBytes), result.intentSha256, mode);
+    assert.deepEqual(JSON.parse(intentBytes.toString('utf8')), result.intent, mode);
+    assert.equal(intentBytes.includes(Buffer.from(fixture.root)), false, mode);
+    assert.equal(result.intent.phase, 'PREPARED', mode);
+    assert.equal((result.intent.execution as Record<string, unknown>).result, 'PENDING', mode);
+    assert.deepEqual(intentFileNames(fixture.root), ['cleanup-intent-' + result.attemptId + '.json'], mode);
+    assert.equal(existsSync(join(fixture.root, 'cleanup-audit-' + result.attemptId + '.json')), false, mode);
+    assert.equal(auditFileNames(fixture.root).length, 0, mode);
+    const observedAudit = result.audit;
+    assert.ok(observedAudit, mode);
+    assert.equal((observedAudit.execution as Record<string, unknown>).result, 'RECOVERY_REQUIRED', mode);
+    if (mode === 'after-delete') {
+      assert.equal(result.deletions, 1, mode);
+      assert.deepEqual(result.deleted, auth.item, mode);
+      assert.equal(refOrNull(fixture.source, b.targetRef), null, mode);
+      assert.equal((observedAudit.postcheck as Record<string, unknown> | null)?.ok, true, mode);
+    } else {
+      assert.equal(result.deletions, 0, mode);
+      assert.equal(result.deleted, null, mode);
+      assert.equal(refOrNull(fixture.source, b.targetRef), b.targetCommit, mode);
+      assert.equal(observedAudit.postcheck, null, mode);
+      assert.ok(result.reasons.includes('target-ref-delete-rejected'), mode);
+    }
+    assert.equal(refOrNull(fixture.source, 'refs/heads/fixture-primary'), b.targetCommit, mode);
+    const recovery = inspectDisposableArchiveCleanupRecovery(fixture);
+    assert.equal(recovery.schema, 'archive-cleanup-recovery.v1', mode);
+    assert.equal(recovery.readOnly, true, mode);
+    assert.equal(recovery.reasons.length, 0, mode);
+    assert.equal(recovery.attempts.length, 1, mode);
+    assert.equal(recovery.attempts[0]?.attemptId, result.attemptId, mode);
+    assert.equal(recovery.attempts[0]?.status, mode === 'after-delete' ? 'PREPARED_TARGET_ABSENT' : 'PREPARED_TARGET_PRESENT', mode);
+    assert.equal(recovery.attempts[0]?.intentSha256, result.intentSha256, mode);
+    assert.equal(recovery.attempts[0]?.finalAuditSha256, null, mode);
+    assert.equal(recovery.attempts[0]?.targetRefOid, mode === 'after-delete' ? null : b.targetCommit, mode);
+    assert.ok(recovery.attempts[0]?.reasons.includes('final-audit-absent'), mode);
+    assert.ok(recovery.attempts[0]?.reasons.includes('human-reconciliation-required'), mode);
+    assert.equal(existsSync(intentPath), true, mode);
+    assert.equal(auditFileNames(fixture.root).length, 0, mode);
+    assert.equal(existsSync(join(fixture.root, 'cleanup-audit-' + result.attemptId + '.json')), false, mode);
+    const replay = executeDisposableArchiveCleanup(fixture, auth, reviewAt);
+    assert.equal(replay.result, 'DENIED', mode);
+    assert.equal(replay.deletions, 0, mode);
+    assert.deepEqual(replay.reasons, ['authorization-consumed'], mode);
+    assert.equal(refOrNull(fixture.source, b.targetRef), mode === 'after-delete' ? null : b.targetCommit, mode);
+    assert.equal(intentFileNames(fixture.root).length, 1, mode);
+    assert.equal(auditFileNames(fixture.root).length, 1, mode);
+    const afterReplay = inspectDisposableArchiveCleanupRecovery(fixture);
+    assert.equal(afterReplay.attempts.length, 1, mode);
+    assert.equal(afterReplay.attempts[0]?.status, mode === 'after-delete' ? 'PREPARED_TARGET_ABSENT' : 'PREPARED_TARGET_PRESENT', mode);
+  }
+});

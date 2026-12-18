@@ -1,6 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import {
+  closeSync, fsyncSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync,
+  realpathSync, unlinkSync, writeFileSync, writeSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { scanArchiveInventory } from './archive-inventory.ts';
@@ -16,6 +19,9 @@ const fixtureScope = 'DISPOSABLE_PROJECT_FLOW_FIXTURE';
 const cleanupMode = 'DISPOSABLE_FIXTURE_SINGLE_ITEM_CLEANUP' as const;
 const authorizationMode = 'DISPOSABLE_FIXTURE_SINGLE_ITEM_AUTHORIZATION' as const;
 const auditPrefix = 'cleanup-audit-';
+const intentPrefix = 'cleanup-intent-';
+const intentSchema = 'archive-cleanup-intent.v1' as const;
+const recoverySchema = 'archive-cleanup-recovery.v1' as const;
 const maxFixtureFileBytes = 16 * 1024 * 1024;
 const oid = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const sha = /^[0-9a-f]{64}$/;
@@ -83,6 +89,26 @@ export interface DisposableArchiveRestoreFixture {
   readonly binding: ArchiveRestoreFixtureBinding;
 }
 
+/** Sanitized topology of one real .git directory. All paths are fixture-relative. */
+export interface FixtureGitMetadataLayout {
+  readonly valid: boolean;
+  readonly failure: string | null;
+  readonly treeSha256: string | null;
+  readonly entryCount: number;
+  readonly entries: readonly string[] | null;
+  readonly gitDir: string | null;
+  readonly refsDir: string | null;
+  readonly objectsDir: string | null;
+  readonly targetRefPath: string | null;
+  readonly packedRefsPresent: boolean;
+  readonly commondirPresent: boolean;
+}
+
+export interface FixtureGitMetadataPair {
+  readonly source: FixtureGitMetadataLayout;
+  readonly recovered: FixtureGitMetadataLayout;
+}
+
 interface RegisteredCleanupFixture {
   readonly fixtureId: string;
   readonly root: string;
@@ -94,6 +120,7 @@ interface RegisteredCleanupFixture {
   readonly sessionsSha256: string;
   readonly ledgerSha256: string;
   readonly expectedStoreEntries: readonly string[];
+  readonly initialGitMetadata: FixtureGitMetadataPair;
 }
 
 // Only the exact frozen object returned below is a fixture handle. Paths and binding
@@ -211,9 +238,15 @@ export function rehearseDisposableArchiveRestore(): DisposableArchiveRestoreFixt
     evidenceSha256 + '.evidence.txt:' + evidenceSha256,
     manifestSha256 + '.manifest.json:' + manifestSha256,
   ].sort();
+  const rootReal = realpathSync(root);
+  const initialGitMetadata = captureFixtureGitMetadataPair(rootReal);
+  if (!initialGitMetadata.source.valid || !initialGitMetadata.recovered.valid) {
+    throw new Error('Disposable fixture Git metadata did not have the expected real-directory layout');
+  }
   cleanupFixtures.set(fixture, {
-    fixtureId: randomUUID(), root, rootReal: realpathSync(root), source, store, recoveredRoot, binding,
+    fixtureId: randomUUID(), root, rootReal, source, store, recoveredRoot, binding,
     sessionsSha256: digest(readFileSync(sessions)), ledgerSha256: digest(readFileSync(ledger)), expectedStoreEntries,
+    initialGitMetadata,
   });
   return fixture;
 }
@@ -346,6 +379,7 @@ export interface DisposableArchiveCleanupSnapshot {
     readonly primaryRef: string | null;
     readonly primaryOid: string | null;
   };
+  readonly gitMetadata: FixtureGitMetadataPair;
 }
 
 const uniqueReasons = (values: readonly string[]): string[] => [...new Set(values)];
@@ -354,6 +388,110 @@ const sameJson = (left: unknown, right: unknown): boolean => JSON.stringify(left
 function insideFixture(rootReal: string, candidate: string): boolean {
   const rel = relative(rootReal, candidate);
   return rel !== '' && rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel);
+}
+
+function invalidGitMetadata(failure: string): FixtureGitMetadataLayout {
+  return {
+    valid: false, failure, treeSha256: null, entryCount: 0, entries: null, gitDir: null, refsDir: null,
+    objectsDir: null, targetRefPath: null, packedRefsPresent: false, commondirPresent: false,
+  };
+}
+
+/**
+ * Rejects Git layouts that could redirect a later fixture command outside this
+ * allocated root. The tree digest covers every name, type, mode and file byte.
+ */
+function captureFixtureGitMetadata(rootReal: string, worktreeName: 'source' | 'recovered'): FixtureGitMetadataLayout {
+  const worktree = join(rootReal, worktreeName);
+  const dotGit = join(worktree, '.git');
+  try {
+    const rootInfo = lstatSync(rootReal);
+    const worktreeInfo = lstatSync(worktree);
+    if (!rootInfo.isDirectory() || rootInfo.isSymbolicLink() || !worktreeInfo.isDirectory() ||
+        worktreeInfo.isSymbolicLink() || realpathSync(worktree) !== worktree) return invalidGitMetadata('worktree-not-a-real-directory');
+    const dotInfo = lstatSync(dotGit);
+    if (!dotInfo.isDirectory() || dotInfo.isSymbolicLink() || !insideFixture(rootReal, dotGit)) {
+      return invalidGitMetadata('gitdir-not-real-directory');
+    }
+    if (realpathSync(dotGit) !== dotGit) return invalidGitMetadata('gitdir-path-alias');
+    const lines: string[] = [];
+    const walk = (absolute: string): string | null => {
+      const info = lstatSync(absolute);
+      if (info.isSymbolicLink()) return 'symlink-in-git-metadata';
+      if (!insideFixture(rootReal, absolute)) return 'git-metadata-outside-root';
+      if (realpathSync(absolute) !== absolute) return 'git-metadata-path-alias';
+      const rel = relative(rootReal, absolute).split(sep).join('/');
+      const mode = (info.mode & 0o777).toString(8);
+      if (info.isDirectory()) {
+        lines.push([rel, 'dir', mode].join('|'));
+        for (const name of readdirSync(absolute).sort()) {
+          const failure = walk(join(absolute, name));
+          if (failure !== null) return failure;
+        }
+        return null;
+      }
+      if (info.isFile()) {
+        if (info.nlink > 1) return 'hardlinked-git-metadata';
+        lines.push([rel, 'file', mode, String(info.size), digest(readFileSync(absolute))].join('|'));
+        return null;
+      }
+      return 'non-regular-git-metadata-entry';
+    };
+    const failure = walk(dotGit);
+    if (failure !== null) return invalidGitMetadata(failure);
+    const relGit = relative(rootReal, dotGit).split(sep).join('/');
+    const hasDir = (suffix: string): boolean => lines.some((line) => line.startsWith(relGit + '/' + suffix + '|dir|'));
+    const hasFile = (suffix: string): boolean => lines.some((line) => line.startsWith(relGit + '/' + suffix + '|file|'));
+    for (const suffix of ['refs', 'refs/heads', 'objects', 'objects/info', 'objects/pack']) {
+      if (!hasDir(suffix)) return invalidGitMetadata('missing-git-metadata-layout');
+    }
+    for (const suffix of ['HEAD', 'config']) {
+      if (!hasFile(suffix)) return invalidGitMetadata('missing-git-metadata-layout');
+    }
+    const commondirPresent = lines.some((line) => line.startsWith(relGit + '/commondir|'));
+    if (commondirPresent) return invalidGitMetadata('commondir-present');
+    if (lines.some((line) => line.startsWith(relGit + '/objects/info/alternates|') ||
+        line.startsWith(relGit + '/objects/info/http-alternates|'))) return invalidGitMetadata('git-object-alternates-present');
+    const targetRefPath = hasFile('refs/heads/fixture-history') ? relGit + '/refs/heads/fixture-history' : null;
+    return {
+      valid: true, failure: null, treeSha256: digest(lines.join('\n') + '\n'), entryCount: lines.length, entries: lines,
+      gitDir: relGit, refsDir: relGit + '/refs', objectsDir: relGit + '/objects', targetRefPath,
+      packedRefsPresent: lines.some((line) => line.startsWith(relGit + '/packed-refs|')),
+      commondirPresent: false,
+    };
+  } catch {
+    return invalidGitMetadata('git-metadata-unreadable');
+  }
+}
+
+function captureFixtureGitMetadataPair(rootReal: string): FixtureGitMetadataPair {
+  return {
+    source: captureFixtureGitMetadata(rootReal, 'source'),
+    recovered: captureFixtureGitMetadata(rootReal, 'recovered'),
+  };
+}
+
+function sameGitMetadataBaseline(initial: FixtureGitMetadataPair, current: FixtureGitMetadataPair): boolean {
+  return initial.source.valid && initial.recovered.valid && current.source.valid && current.recovered.valid &&
+    initial.source.treeSha256 === current.source.treeSha256 &&
+    initial.recovered.treeSha256 === current.recovered.treeSha256;
+}
+
+function onlyMutableRefsDrifted(initial: FixtureGitMetadataPair, current: FixtureGitMetadataPair): boolean {
+  if (!initial.source.valid || !initial.recovered.valid || !current.source.valid || !current.recovered.valid) return false;
+  if (initial.recovered.treeSha256 !== current.recovered.treeSha256) return false;
+  const before = new Map(initial.source.entries!.map((line) => [line.split('|')[0], line]));
+  const after = new Map(current.source.entries!.map((line) => [line.split('|')[0], line]));
+  const prefix = initial.source.gitDir + '/';
+  for (const name of new Set([...before.keys(), ...after.keys()])) {
+    if (before.get(name) === after.get(name)) continue;
+    if (typeof name !== 'string' || !name.startsWith(prefix)) return false;
+    const suffix = name.slice(prefix.length);
+    const ordinaryData = suffix.startsWith('refs/') || suffix.startsWith('logs/') ||
+      /^objects\/[0-9a-f]{2}$/.test(suffix) || /^objects\/[0-9a-f]{2}\/[0-9a-f]{38,62}$/.test(suffix);
+    if (!ordinaryData) return false;
+  }
+  return true;
 }
 
 function registeredFixtureBoundaryValid(state: RegisteredCleanupFixture): boolean {
@@ -414,7 +552,51 @@ interface CleanupInspection {
   readonly reasons: readonly string[];
 }
 
-function inspectRegisteredFixture(state: RegisteredCleanupFixture): CleanupInspection {
+function blockedCleanupInspection(metadata: FixtureGitMetadataPair, reasons: readonly string[]): CleanupInspection {
+  const snapshot: DisposableArchiveCleanupSnapshot = {
+    source: {
+      head: null, headRef: null, tree: null, receiptBlob: null, clean: false, receiptSha256: null,
+      evidenceSha256: null, evidenceUntracked: false, sessionsSha256: null, ledgerSha256: null,
+    },
+    target: { ref: targetRef, commit: null, tree: null, receiptBlob: null },
+    recovered: {
+      head: null, headRef: null, tree: null, receiptBlob: null, targetRefOid: null, clean: false,
+      receiptSha256: null, evidenceSha256: null, evidenceUntracked: false,
+    },
+    archive: {
+      manifestSha256: null, manifestMatchesBinding: false, inventorySha256: null, bundleSha256: null,
+      receiptSha256: null, evidenceSha256: null, storeEntries: null, bundleVerified: false, bundleHeads: null,
+    },
+    inventory: {
+      reportSha256: null, branchTipOid: null, classification: null, merged: null, inUse: null, activeSessionIds: [],
+      checkedOutCount: null, ownerConfirmed: null, externalEvidencePresent: null, inUseResources: null,
+      readOnlyUnchanged: null, noDeletionRecommendation: null, destructiveActions: null, diagnostics: null,
+      rejectedInputs: null, primaryRef: null, primaryOid: null,
+    },
+    gitMetadata: metadata,
+  };
+  return {
+    snapshot, snapshotSha256: digest(encode(snapshot)),
+    current: {
+      candidateRef: null, sourceHead: null, targetCommit: null, inventorySha256: null, archiveManifestSha256: null,
+      merged: null, inUse: null, dirty: null, archiveRecoverable: false,
+    },
+    reasons: uniqueReasons(reasons),
+  };
+}
+
+function inspectRegisteredFixture(state: RegisteredCleanupFixture, allowBaselineDrift = false): CleanupInspection {
+  const metadata = captureFixtureGitMetadataPair(state.rootReal);
+  if (!metadata.source.valid || !metadata.recovered.valid) {
+    return blockedCleanupInspection(metadata, ['git-metadata-boundary-invalid']);
+  }
+  const baselineDrift = !sameGitMetadataBaseline(state.initialGitMetadata, metadata);
+  // Ordinary refs, reflogs and newly written in-root Git objects may vary before
+  // Git reads state again. Fixed metadata (config, HEAD, packed-refs, objects/info,
+  // directory layout) must remain byte-identical or Git is not invoked at all.
+  if (baselineDrift && !onlyMutableRefsDrifted(state.initialGitMetadata, metadata)) {
+    return blockedCleanupInspection(metadata, ['git-metadata-drift']);
+  }
   const binding = state.binding;
   const sourceHead = gitValue(state.source, 'HEAD');
   const sourceHeadRef = gitHeadRef(state.source);
@@ -487,6 +669,13 @@ function inspectRegisteredFixture(state: RegisteredCleanupFixture): CleanupInspe
   const reportSha256 = report === null ? null : digest(encode(report));
   const branch = report?.branches.find((item) => item.name === 'fixture-history') ?? null;
   const repository = report?.repositories[0] ?? null;
+  const finalMetadata = captureFixtureGitMetadataPair(state.rootReal);
+  const metadataReasons: string[] = [];
+  if (!allowBaselineDrift && baselineDrift) metadataReasons.push('git-metadata-drift');
+  if (!finalMetadata.source.valid || !finalMetadata.recovered.valid) metadataReasons.push('git-metadata-boundary-invalid');
+  if (!allowBaselineDrift && !sameGitMetadataBaseline(state.initialGitMetadata, finalMetadata)) metadataReasons.push('git-metadata-drift');
+  if (finalMetadata.source.treeSha256 !== metadata.source.treeSha256 ||
+      finalMetadata.recovered.treeSha256 !== metadata.recovered.treeSha256) metadataReasons.push('git-metadata-changed-during-inspection');
   const snapshot: DisposableArchiveCleanupSnapshot = {
     source: {
       head: sourceHead, headRef: sourceHeadRef, tree: sourceTree, receiptBlob: sourceReceiptBlob, clean: sourceClean,
@@ -517,11 +706,13 @@ function inspectRegisteredFixture(state: RegisteredCleanupFixture): CleanupInspe
       rejectedInputs: report?.rejectedInputs.length ?? null, primaryRef: repository?.primaryRef ?? null,
       primaryOid: repository?.primaryOid ?? null,
     },
+    gitMetadata: finalMetadata,
   };
   const reasons: string[] = [];
   const addReason = (reason: string): void => {
     if (!reasons.includes(reason)) reasons.push(reason);
   };
+  for (const reason of metadataReasons) addReason(reason);
   if (binding.mode !== fixtureScope || binding.targetRef !== targetRef || binding.sourceMerged !== true || binding.recovered !== true ||
       ![binding.sourceHead, binding.targetCommit, binding.targetTree, binding.receiptBlob].every((n) => oid.test(n)) ||
       ![binding.inventorySha256, binding.manifestSha256, binding.bundleSha256, binding.receiptSha256, binding.evidenceSha256].every((n) => sha.test(n))) {
@@ -692,6 +883,7 @@ export interface DisposableArchiveCleanupPostcheck {
   readonly source: DisposableArchiveCleanupSnapshot['source'];
   readonly recovered: DisposableArchiveCleanupSnapshot['recovered'];
   readonly archive: DisposableArchiveCleanupSnapshot['archive'];
+  readonly gitMetadata: FixtureGitMetadataPair;
   readonly sourceHead: string | null;
   readonly sourceHeadRef: string | null;
   readonly sourceClean: boolean;
@@ -709,7 +901,7 @@ function buildCleanupPostcheck(
   record: CleanupAuthorizationRecord,
   checkedAt: string,
 ): DisposableArchiveCleanupPostcheck {
-  const inspected = inspectRegisteredFixture(state);
+  const inspected = inspectRegisteredFixture(state, true);
   const snapshot = inspected.snapshot;
   const before = record.precheckSnapshot;
   const reasons: string[] = [];
@@ -719,6 +911,13 @@ function buildCleanupPostcheck(
   if (!sameJson(snapshot.source, before.source)) addReason('post-source-drift');
   if (!sameJson(snapshot.recovered, before.recovered)) addReason('post-recovered-drift');
   if (!sameJson(snapshot.archive, before.archive)) addReason('post-archive-drift');
+  if (!snapshot.gitMetadata.source.valid || !snapshot.gitMetadata.recovered.valid) addReason('post-git-metadata-invalid');
+  if (snapshot.gitMetadata.recovered.treeSha256 !== before.gitMetadata.recovered.treeSha256) {
+    addReason('post-recovered-git-metadata-drift');
+  }
+  if (snapshot.gitMetadata.source.treeSha256 === before.gitMetadata.source.treeSha256) {
+    addReason('post-source-git-metadata-unchanged');
+  }
   const targetRefAbsent = snapshot.target.commit === null && snapshot.target.tree === null && snapshot.target.receiptBlob === null;
   if (!targetRefAbsent) addReason('target-ref-still-present');
   const primaryRefOid = gitValue(state.source, primaryRef);
@@ -729,7 +928,7 @@ function buildCleanupPostcheck(
   if (snapshot.inventory.readOnlyUnchanged !== true || snapshot.inventory.diagnostics !== 0 || snapshot.inventory.rejectedInputs !== 0) addReason('post-inventory-check-failed');
   return {
     ok: reasons.length === 0, checkedAt, targetRefAbsent, primaryRef, primaryRefOid, source: snapshot.source,
-    recovered: snapshot.recovered, archive: snapshot.archive, sourceHead: snapshot.source.head,
+    recovered: snapshot.recovered, archive: snapshot.archive, gitMetadata: snapshot.gitMetadata, sourceHead: snapshot.source.head,
     sourceHeadRef: snapshot.source.headRef, sourceClean: snapshot.source.clean,
     sourceReceiptSha256: snapshot.source.receiptSha256, sourceEvidenceSha256: snapshot.source.evidenceSha256,
     storeEntriesUnchanged: sameJson(snapshot.archive.storeEntries, before.archive.storeEntries),
@@ -737,22 +936,71 @@ function buildCleanupPostcheck(
   };
 }
 
-function persistCleanupAudit(state: RegisteredCleanupFixture, attemptId: string, audit: Record<string, unknown>): boolean {
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(attemptId)) return false;
+function persistExclusiveDurable(state: RegisteredCleanupFixture, fileName: string, bytes: Buffer): boolean {
   if (!registeredFixtureBoundaryValid(state)) return false;
+  const target = join(state.rootReal, fileName);
+  const temporary = join(state.rootReal, '.cleanup-write-' + randomUUID() + '.tmp');
+  let descriptor: number | null = null;
+  let temporaryExists = false;
+  let targetLinked = false;
   try {
-    writeFileSync(join(state.root, auditPrefix + attemptId + '.json'), encode(audit), { flag: 'wx', mode: 0o600 });
+    descriptor = openSync(temporary, 'wx', 0o600);
+    temporaryExists = true;
+    let written = 0;
+    while (written < bytes.length) {
+      const count = writeSync(descriptor, bytes, written, bytes.length - written);
+      if (count <= 0) throw new Error('short fixture audit write');
+      written += count;
+    }
+    fsyncSync(descriptor);
+    closeSync(descriptor);
+    descriptor = null;
+    if (!readFileSync(temporary).equals(bytes)) throw new Error('staged audit readback mismatch');
+    linkSync(temporary, target);
+    targetLinked = true;
+    unlinkSync(temporary);
+    temporaryExists = false;
+    const directory = openSync(state.rootReal, 'r');
+    try {
+      fsyncSync(directory);
+    } finally {
+      closeSync(directory);
+    }
+    if (!readFileSync(target).equals(bytes)) throw new Error('complete audit readback mismatch');
     return true;
   } catch {
+    if (descriptor !== null) {
+      try { closeSync(descriptor); } catch { /* already failing */ }
+    }
+    if (targetLinked) {
+      try { unlinkSync(target); } catch { /* leave only our complete file for recovery if needed */ }
+    }
+    if (temporaryExists) {
+      try { unlinkSync(temporary); } catch { /* temp is never considered an audit */ }
+    }
     return false;
   }
+}
+
+function validAttemptId(attemptId: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(attemptId);
+}
+
+function persistCleanupAudit(state: RegisteredCleanupFixture, attemptId: string, audit: Record<string, unknown>): boolean {
+  if (!validAttemptId(attemptId)) return false;
+  return persistExclusiveDurable(state, auditPrefix + attemptId + '.json', encode(audit));
+}
+
+function persistCleanupIntent(state: RegisteredCleanupFixture, attemptId: string, intent: Record<string, unknown>): boolean {
+  if (!validAttemptId(attemptId)) return false;
+  return persistExclusiveDurable(state, intentPrefix + attemptId + '.json', encode(intent));
 }
 
 export interface DisposableArchiveCleanupResult {
   readonly mode: 'DISPOSABLE_FIXTURE_SINGLE_ITEM_CLEANUP';
   readonly attemptId: string;
   readonly ok: boolean;
-  readonly result: 'EXECUTED' | 'DENIED';
+  readonly result: 'EXECUTED' | 'DENIED' | 'RECOVERY_REQUIRED';
   readonly deletions: 0 | 1;
   readonly deleted: DisposableArchiveCleanupItem | null;
   readonly reasons: readonly string[];
@@ -760,6 +1008,9 @@ export interface DisposableArchiveCleanupResult {
   readonly audit: Record<string, unknown> | null;
   readonly auditSha256: string | null;
   readonly auditPersisted: boolean;
+  readonly intentPersisted: boolean;
+  readonly intentSha256: string | null;
+  readonly intent: Record<string, unknown> | null;
 }
 
 export function executeDisposableArchiveCleanup(
@@ -770,7 +1021,7 @@ export function executeDisposableArchiveCleanup(
   const attemptId = randomUUID();
   const negative = (message: string, audit: Record<string, unknown> | null = null, auditSha256: string | null = null, auditPersisted = false): DisposableArchiveCleanupResult => ({
     mode: cleanupMode, attemptId, ok: false, result: 'DENIED', deletions: 0, deleted: null, reasons: [message],
-    authorizationId: null, audit, auditSha256, auditPersisted,
+    authorizationId: null, audit, auditSha256, auditPersisted, intentPersisted: false, intentSha256: null, intent: null,
   });
   const state = typeof fixture === 'object' && fixture !== null ? cleanupFixtures.get(fixture) : undefined;
   if (state === undefined) return negative('unknown-fixture');
@@ -785,6 +1036,9 @@ export function executeDisposableArchiveCleanup(
   let inspection: CleanupInspection | null = null;
   let deleted: DisposableArchiveCleanupItem | null = null;
   let postcheck: DisposableArchiveCleanupPostcheck | null = null;
+  let intent: Record<string, unknown> | null = null;
+  let intentSha256: string | null = null;
+  let intentPersisted = false;
   if (record !== undefined) {
     if (record.consumed) reasons.push('authorization-consumed');
     else {
@@ -804,10 +1058,41 @@ export function executeDisposableArchiveCleanup(
       if (record.item.kind !== 'git-ref' || record.item.ref !== targetRef || record.item.commit !== record.binding.targetCommit) {
         reasons.push('authorization-binding-mismatch');
       }
+      const observed = inspection === null ? null : {
+        evaluatedAt: now, snapshot: inspection.snapshot, snapshotSha256: inspection.snapshotSha256,
+        current: inspection.current, reasons: [...inspection.reasons],
+      };
+      const scope = {
+        fixtureId: state.fixtureId, itemKind: 'git-ref', targetRef, targetCommit: state.binding.targetCommit,
+        binding: state.binding,
+      };
+      const precheck = record === undefined ? null : {
+        checkedAt: record.issuedAt, snapshot: record.precheckSnapshot, snapshotSha256: record.precheckSnapshotSha256,
+        review: record.review, preview: record.preview,
+      };
       if (uniqueReasons(reasons).length === 0) {
-        const deletion = runFixtureGit(state.source, ['update-ref', '-d', targetRef, record.item.commit]);
-        if (deletion.ok) deleted = record.item;
-        else reasons.push('target-ref-delete-rejected');
+        const planned: Record<string, unknown> = {
+          schema: intentSchema,
+          phase: 'PREPARED',
+          attemptId,
+          mode: cleanupMode,
+          fixtureId: state.fixtureId,
+          scope,
+          authorization: record.authorization,
+          precheck,
+          execution: { at: now, result: 'PENDING', deletions: 0, deleted: null, observed },
+          finalAudit: { schema: 'archive-cleanup-audit.v1', fileName: auditPrefix + attemptId + '.json' },
+        };
+        if (persistCleanupIntent(state, attemptId, planned)) {
+          intent = planned;
+          intentSha256 = digest(encode(planned));
+          intentPersisted = true;
+          const deletion = runFixtureGit(state.source, ['update-ref', '-d', targetRef, record.item.commit]);
+          if (deletion.ok) deleted = record.item;
+          else reasons.push('target-ref-delete-rejected');
+        } else {
+          reasons.push('audit-intent-persistence-failed');
+        }
       }
       if (deleted !== null) {
         postcheck = buildCleanupPostcheck(state, record, now);
@@ -836,6 +1121,7 @@ export function executeDisposableArchiveCleanup(
       checkedAt: record.issuedAt, snapshot: record.precheckSnapshot, snapshotSha256: record.precheckSnapshotSha256,
       review: record.review, preview: record.preview,
     },
+    writeAhead: intentSha256 === null ? null : { schema: intentSchema, sha256: intentSha256 },
     execution: {
       at: now, result: ok ? 'EXECUTED' : 'DENIED', deletions: deletionCount, deleted,
       reasons: finalReasons, observed,
@@ -844,16 +1130,145 @@ export function executeDisposableArchiveCleanup(
   };
   let auditSha256 = digest(encode(audit));
   let auditPersisted = persistCleanupAudit(state, attemptId, audit);
-  if (ok && !auditPersisted) {
+  let result: 'EXECUTED' | 'DENIED' | 'RECOVERY_REQUIRED' = ok ? 'EXECUTED' : 'DENIED';
+  if (!auditPersisted) {
     ok = false;
-    finalReasons.push('audit-persistence-failed');
+    finalReasons.push(intentPersisted ? 'final-audit-persistence-failed' : 'audit-persistence-failed');
     const execution = audit.execution as Record<string, unknown>;
-    execution.result = 'DENIED';
+    result = intentPersisted ? 'RECOVERY_REQUIRED' : 'DENIED';
+    execution.result = result;
     execution.reasons = finalReasons;
     auditSha256 = digest(encode(audit));
   }
   return {
-    mode: cleanupMode, attemptId, ok, result: ok ? 'EXECUTED' : 'DENIED', deletions: deletionCount, deleted,
-    reasons: finalReasons, authorizationId: record?.id ?? null, audit, auditSha256, auditPersisted,
+    mode: cleanupMode, attemptId, ok, result, deletions: deletionCount, deleted, reasons: finalReasons,
+    authorizationId: record?.id ?? null, audit, auditSha256, auditPersisted, intentPersisted, intentSha256, intent,
   };
+}
+
+export type DisposableArchiveCleanupRecoveryStatus =
+  'FINAL_PRESENT' | 'FINAL_INVALID' | 'INTENT_INVALID' | 'TARGET_UNOBSERVABLE' |
+  'PREPARED_TARGET_PRESENT' | 'PREPARED_TARGET_ABSENT' | 'PREPARED_TARGET_CHANGED';
+
+export interface DisposableArchiveCleanupRecoveryAttempt {
+  readonly attemptId: string;
+  readonly intentFile: string;
+  readonly intentSha256: string | null;
+  readonly finalAuditFile: string;
+  readonly finalAuditSha256: string | null;
+  readonly status: DisposableArchiveCleanupRecoveryStatus;
+  readonly targetRef: string;
+  readonly targetRefOid: string | null;
+  readonly reasons: readonly string[];
+}
+
+export interface DisposableArchiveCleanupRecoveryReport {
+  readonly schema: 'archive-cleanup-recovery.v1';
+  readonly fixtureId: string | null;
+  readonly readOnly: true;
+  readonly attempts: readonly DisposableArchiveCleanupRecoveryAttempt[];
+  readonly reasons: readonly string[];
+  readonly notes: readonly string[];
+}
+
+/**
+ * Reads immutable intent/final files and observes the fixture's one target ref.
+ * It never completes, repeats or repairs an attempt and never attributes an
+ * observed target state to a particular actor.
+ */
+export function inspectDisposableArchiveCleanupRecovery(
+  fixture: DisposableArchiveRestoreFixture,
+): DisposableArchiveCleanupRecoveryReport {
+  const notes = [
+    'Read-only observation only; this function never deletes, repairs, authorizes or replays an action.',
+    'A prepared intent without a final audit requires human reconciliation; the observed ref state does not prove which actor changed it.',
+    'Only registered-fixture intents are inspected; Git target observation is withheld when physical metadata is not a valid real-directory layout.',
+  ];
+  const state = typeof fixture === 'object' && fixture !== null ? cleanupFixtures.get(fixture) : undefined;
+  const report = (attempts: DisposableArchiveCleanupRecoveryAttempt[], reasons: string[]): DisposableArchiveCleanupRecoveryReport => ({
+    schema: recoverySchema, fixtureId: state?.fixtureId ?? null, readOnly: true, attempts, reasons: uniqueReasons(reasons), notes,
+  });
+  if (state === undefined) return report([], ['unknown-fixture']);
+  if (!registeredFixtureBoundaryValid(state)) return report([], ['fixture-boundary-invalid']);
+  let names: string[];
+  try {
+    names = readdirSync(state.rootReal).sort();
+  } catch {
+    return report([], ['fixture-root-unreadable']);
+  }
+  const objectValue = (value: unknown): Record<string, unknown> | null =>
+    typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : null;
+  const attempts: DisposableArchiveCleanupRecoveryAttempt[] = [];
+  for (const name of names) {
+    if (!name.startsWith(intentPrefix) || !name.endsWith('.json')) continue;
+    const attemptId = name.slice(intentPrefix.length, -'.json'.length);
+    const finalName = auditPrefix + attemptId + '.json';
+    const base = {
+      attemptId, intentFile: name, intentSha256: null as string | null, finalAuditFile: finalName,
+      finalAuditSha256: null as string | null, targetRef, targetRefOid: null as string | null,
+    };
+    if (!validAttemptId(attemptId)) {
+      attempts.push({ ...base, status: 'INTENT_INVALID', reasons: ['intent-filename-invalid'] });
+      continue;
+    }
+    const intentBytes = readFixtureRegularFile(join(state.rootReal, name), state.rootReal);
+    if (intentBytes === null) {
+      attempts.push({ ...base, status: 'INTENT_INVALID', reasons: ['intent-unreadable-or-not-regular'] });
+      continue;
+    }
+    const intentDigest = digest(intentBytes);
+    let intentValue: Record<string, unknown> | null = null;
+    try { intentValue = objectValue(JSON.parse(intentBytes.toString('utf8'))); } catch { intentValue = null; }
+    const scope = objectValue(intentValue?.scope);
+    const authorization = objectValue(intentValue?.authorization);
+    const item = objectValue(authorization?.item);
+    const intentValid = intentValue !== null && intentValue.schema === intentSchema && intentValue.phase === 'PREPARED' &&
+      intentValue.mode === cleanupMode && intentValue.attemptId === attemptId && intentValue.fixtureId === state.fixtureId &&
+      scope !== null && scope.fixtureId === state.fixtureId && scope.itemKind === 'git-ref' &&
+      scope.targetRef === targetRef && scope.targetCommit === state.binding.targetCommit &&
+      sameJson(scope.binding, state.binding) && authorization !== null && authorization.id !== undefined &&
+      typeof authorization.id === 'string' && authorization.fixtureId === state.fixtureId &&
+      authorization.mode === authorizationMode && item !== null && item.kind === 'git-ref' &&
+      item.ref === targetRef && item.commit === state.binding.targetCommit;
+    if (!intentValid || intentValue === null) {
+      attempts.push({ ...base, intentSha256: intentDigest, status: 'INTENT_INVALID', reasons: ['intent-content-invalid'] });
+      continue;
+    }
+    const withIntent = { ...base, intentSha256: intentDigest };
+    const finalBytes = readFixtureRegularFile(join(state.rootReal, finalName), state.rootReal);
+    if (finalBytes !== null) {
+      const finalDigest = digest(finalBytes);
+      let finalValue: Record<string, unknown> | null = null;
+      try { finalValue = objectValue(JSON.parse(finalBytes.toString('utf8'))); } catch { finalValue = null; }
+      const writeAhead = objectValue(finalValue?.writeAhead);
+      const execution = objectValue(finalValue?.execution);
+      const finalScope = objectValue(finalValue?.scope);
+      const finalValid = finalValue !== null && finalValue.schema === 'archive-cleanup-audit.v1' &&
+        finalValue.attemptId === attemptId && finalValue.fixtureId === state.fixtureId &&
+        writeAhead !== null && writeAhead.schema === intentSchema && writeAhead.sha256 === intentDigest &&
+        execution !== null && (execution.result === 'EXECUTED' || execution.result === 'DENIED') &&
+        (execution.deletions === 0 || execution.deletions === 1) && finalScope !== null &&
+        sameJson(finalScope.binding, state.binding);
+      attempts.push({
+        ...withIntent, finalAuditSha256: finalDigest, status: finalValid ? 'FINAL_PRESENT' : 'FINAL_INVALID',
+        reasons: finalValid ? [] : ['final-audit-does-not-bind-to-valid-intent'],
+      });
+      continue;
+    }
+    const metadata = captureFixtureGitMetadata(state.rootReal, 'source');
+    if (!metadata.valid) {
+      attempts.push({ ...withIntent, status: 'TARGET_UNOBSERVABLE', reasons: ['git-metadata-boundary-invalid'] });
+      continue;
+    }
+    if (!onlyMutableRefsDrifted(state.initialGitMetadata, { source: metadata, recovered: state.initialGitMetadata.recovered })) {
+      attempts.push({ ...withIntent, status: 'TARGET_UNOBSERVABLE', reasons: ['git-metadata-drift'] });
+      continue;
+    }
+    const observed = gitValue(state.source, targetRef);
+    const status: DisposableArchiveCleanupRecoveryStatus = observed === state.binding.targetCommit
+      ? 'PREPARED_TARGET_PRESENT' : observed === null ? 'PREPARED_TARGET_ABSENT' : 'PREPARED_TARGET_CHANGED';
+    attempts.push({ ...withIntent, targetRefOid: observed, status,
+      reasons: ['final-audit-absent', 'human-reconciliation-required'] });
+  }
+  return report(attempts, []);
 }
