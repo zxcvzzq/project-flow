@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-SLICE-01",
+  "role": "builder",
+  "actor": "replacement-b2-builder",
+  "generatedAt": "2026-12-18T00:45:10.360241+00:00",
+  "baseCommit": "0d0e42b7b4d4b43ace39c76861d1760d572a7a6d",
+  "targetCommit": null,
+  "targetCommitReason": "The exact containing commit OID is recorded after Git commit; it cannot be self-included in this manifest.",
+  "items": [
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0848/negative.md",
+      "size": 224,
+      "sha256": "1090c13704d16366751b18d5e2646830e2ee56e2bec8782d60b06065cf168523",
+      "actor": "replacement-b2-builder",
+      "recordedAt": "2026-12-18T00:45:10.360241+00:00",
+      "source": "B2 0848 isolated build"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0848/positive.md",
+      "size": 220,
+      "sha256": "ed6b703bb0bf40f3fd75480731e71144e47ae5070d4707203c48000617908d6e",
+      "actor": "replacement-b2-builder",
+      "recordedAt": "2026-12-18T00:45:10.360241+00:00",
+      "source": "B2 0848 isolated build"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0848/raw/green.log",
+      "size": 317,
+      "sha256": "1fc7c183d9329f675d4807e3903dd4e3ae07a7d19aa35015cf6446ddbafafdba",
+      "actor": "replacement-b2-builder",
+      "recordedAt": "2026-12-18T00:45:10.360241+00:00",
+      "source": "B2 0848 isolated build"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0848/raw/matrix.log",
+      "size": 11410,
+      "sha256": "8eb2d9f324d1362dc1b7161e6d12f34138b535e44b8aa67b921f4b92caed8496",
+      "actor": "replacement-b2-builder",
+      "recordedAt": "2026-12-18T00:45:10.360241+00:00",
+      "source": "B2 0848 isolated build"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0848/raw/red.log",
+      "size": 1087,
+      "sha256": "942fea09a71b9bcdb0fa617f1ae5fcac84907626b84b78af26f6395c38424332",
+      "actor": "replacement-b2-builder",
+      "recordedAt": "2026-12-18T00:45:10.360241+00:00",
+      "source": "B2 0848 isolated build"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0848/raw/targeted.log",
+      "size": 4722,
+      "sha256": "85899db4f510517832adfa4b64f1e3530a8229ce77d89d14dfd816c43af14876",
+      "actor": "replacement-b2-builder",
+      "recordedAt": "2026-12-18T00:45:10.360241+00:00",
+      "source": "B2 0848 isolated build"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0848/raw/typecheck.log",
+      "size": 56,
+      "sha256": "a2ab78adf93a4097847e1cdb0829ea770c7ed528e5d9b6d64b63e5b5cb313e7a",
+      "actor": "replacement-b2-builder",
+      "recordedAt": "2026-12-18T00:45:10.360241+00:00",
+      "source": "B2 0848 isolated build"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0848/regression.log",
+      "size": 211,
+      "sha256": "7275326d3c98a3e84b5586f7f3c208c3804dc521120556b61f86e3064e3b6237",
+      "actor": "replacement-b2-builder",
+      "recordedAt": "2026-12-18T00:45:10.360241+00:00",
+      "source": "B2 0848 isolated build"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-SLICE-01.md",
+      "size": 3189,
+      "sha256": "9d1d7ce7b16c4ba5d55665f1a251b5e27a4dcca0c797aedc779fb012ad5d3717",
+      "actor": "replacement-b2-builder",
+      "recordedAt": "2026-12-18T00:45:10.360241+00:00",
+      "source": "B2 0848 isolated build"
+    }
+  ]
+}

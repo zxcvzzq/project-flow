@@ -1,60 +1,61 @@
 ---
-title: 交付记录 · PF-SLICE-01（B2 格式槽与字段类型）
+title: 交付记录 · PF-SLICE-01（B2 显式格式属性与独立选择情态）
 doc_type: delivery_receipt
 status: DONE_WITH_UNVERIFIED
-owner: Replacement Builder B2
+owner: replacement-b2-builder
 last_verified: 2026-12-18
-verified_against: 013c2ef6890a7af1d55071db03f967279e8e3200
+verified_against: 0d0e42b7b4d4b43ace39c76861d1760d572a7a6d
 ---
 
 ## 一句话结果
 
-只复修 F01。格式属性、格式选择对象和业务字段按语义槽区分，同一字面名可有不同角色。
+只补修 F01 的一个边界：显式格式属性的独立选择情态可直接引入格式值，不强制重复写“使用”。普通业务字段、例句、退休引用和状态排序逻辑均未扩修。
 
 ## 变更文件
 
 - `tests/slice-template.test.ts`
-- `docs/engineering/evidence/PF-SLICE-01/repair-0843/red.log`
-- `docs/engineering/evidence/PF-SLICE-01/repair-0843/green.log`
-- `docs/engineering/evidence/PF-SLICE-01/repair-0843/manifest.json`
+- `docs/engineering/evidence/PF-SLICE-01/repair-0848/manifest.json`
+- `docs/engineering/evidence/PF-SLICE-01/repair-0848/negative.md`
+- `docs/engineering/evidence/PF-SLICE-01/repair-0848/positive.md`
+- `docs/engineering/evidence/PF-SLICE-01/repair-0848/raw/green.log`
+- `docs/engineering/evidence/PF-SLICE-01/repair-0848/raw/matrix.log`
+- `docs/engineering/evidence/PF-SLICE-01/repair-0848/raw/red.log`
+- `docs/engineering/evidence/PF-SLICE-01/repair-0848/raw/targeted.log`
+- `docs/engineering/evidence/PF-SLICE-01/repair-0848/raw/typecheck.log`
+- `docs/engineering/evidence/PF-SLICE-01/repair-0848/regression.log`
 
 ## 逐条判据结论
 
-- C1：不改状态、可达性和排序；原状态覆盖及冻结矩阵保留。
-- C2：明确写成字段的标识不构成格式声明。格式属性和按某格式填写都识别为选择格式，与有效主条款冲突即报告。未限定词只认明确的固定格式字面值，不靠词尾猜。原注释、退休引文、示例边界保持惰性。
-- C3：冻结写集内仅改 checker 和回执，并新增专属证据。前一版回执 SHA-256 `d965392af3dfd3d3473b349b55f6d781b23696d9940032fa8c060d2edbabaefd` 可在父提交复算；以前证据保持原样。
+- C1：不改状态发生条件、依赖或拓扑排序；旧 43 项定向覆盖全部保留，冻结流程矩阵 17/17。
+- C2：仅当已有显式格式属性且下一操作数可按现有标识规则解析时识别独立选择情态。原样的“复验证据格式仅允许 draft-format。”在有效主条款之后属于冲突；另测普通 approval-format 字段以及示例中的同一句仍然惰性，原有字段/格式角色对照保持。
+- C3：精确父版本 `0d0e42b7b4d4b43ace39c76861d1760d572a7a6d`。只改 checker 与本包回执，新增 repair-0848 专属证据，其它原始证据、样例与模板对象不变。此为 Builder 自检，而非独立签审。
 
 ## 验证证据
 
-**先红**：在固定父提交仅加入测试，`node --test --test-name-pattern='F01 operand role:' tests/slice-template.test.ts` 1/6、退出 1，最新三个原样对照均失败。原始输出在同轮 scratch，提交版只规范化尾空格；见 `docs/engineering/evidence/PF-SLICE-01/repair-0843/red.log`。
-
-**后绿**：`node --test tests/slice-template.test.ts` 43/43、退出 0（保留原 37；新 6 含最新三例和三项对照），冻结矩阵 17/17、类型和文档检查退出 0；见 `docs/engineering/evidence/PF-SLICE-01/repair-0843/green.log`。
+- 先红：在冻结父版本先加入两项验收，使用 node --test --test-name-pattern='F01 modal format property:' tests/slice-template.test.ts，1/2、退出 1；只剩独立选择情态的新反例未拒绝。
+- 后绿：同两项 2/2、退出 0；完整切片定向 45/45、退出 0（原 43 + 新 2）；冻结离线工作流矩阵 17/17、退出 0；类型检查退出 0。见 repair-0848/raw 下各原始证据。
+- 上轮独审原 16/17 边界对照、43/43、17/17 和未计入缺陷的超范围探索结果按原版保留；不得作为本次新版本独立证据。
 
 ## 未验证
 
-未重跑独立矩阵、整库回归和真实 Planner/并发/业务，未正式验收。
+最新独立复验、整库回归、真实 Planner 派发、并发和业务本地化运行未验证。未正式验收。
 
 ## 自决记录
 
-以属性、选择谓词和操作数为单位解析；明确字段类型优先于字面拼写，未限定时使用固定格式名而非后缀推断。模板和状态图未改。
+先保留原有带动词解析，当有显式格式属性且不存在成功的动词匹配时才尝试明确列出的限定选择情态。后续标识与字段类型检查不变；不通过词尾猜格式，不重写模板 parser。
 
 ## 需要人工复核
 
-固定候选独立重验最新三例、操作数对照及原基线规则。
+在只读精确版本上复验原爭议表达及同类操作数对照，核对标注的冻结基线、回执和清单。
 
 ## 需要决定
 
-- needs: lead
-- blocking: false
-- question: 固定候选的最新 F01 对照是否满足独立复验？
-- options: A. 复验；B. 对未闭问题退修。
-- recommendation: A，不提前验收。
-- consequence: 仅独审结论可供后续采用。
+无新增
 
 ## 经验系统交付检查
 
-- 采纳 LESSON-GEN-001：同字面值按字段和格式分别留正反证。
+采纳 LESSON-GEN-001：用同样输入区分格式值与字段，并保留真实先红后绿。
 
 ## 本次发现
 
-无新增
+无新增经验

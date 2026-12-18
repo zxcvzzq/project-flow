@@ -278,8 +278,15 @@ function isFormatDeclaration(clause: string): boolean {
     let rest = clause.slice(subject.index + subject[0].length);
     const property = /^\s*(?:的|所用)?\s*(?:复验证据|证据)?格式/u.exec(rest);
     if (property !== null) rest = rest.slice(property[0].length);
-    const selector = /^\s*[,，:：]?\s*(?:只允许|仅允许|只接受|仅接受|必须|务必|只能|仅能|只可|仅可|应当|应|须|需|不得|统一)?\s*(?:使用|采用|选用|选择|指定|接受|支持|改用|切换为|切换到|设置为|设为|定为|写成|绑定为|遵循|适用|取值为|按照|按|为|是|以|用)/u.exec(rest);
     const formatSubject = subject[0].endsWith('格式') || property !== null;
+    const verbSelector = /^\s*[,，:：]?\s*(?:只允许|仅允许|只接受|仅接受|必须|务必|只能|仅能|只可|仅可|应当|应|须|需|不得|统一)?\s*(?:使用|采用|选用|选择|指定|接受|支持|改用|切换为|切换到|设置为|设为|定为|写成|绑定为|遵循|适用|取值为|按照|按|为|是|以|用)/u.exec(rest);
+    // An exclusive selection modal can directly introduce a value only when
+    // the subject is already an explicit format property. Else keep requiring
+    // a verb, so ordinary business identifiers do not turn into format rules.
+    const modalSelector = verbSelector === null && formatSubject
+      ? /^\s*[,，:：]?\s*(?:只允许|仅允许|只接受|仅接受|只能|仅能|只可|仅可)/u.exec(rest)
+      : null;
+    const selector = verbSelector ?? modalSelector;
     if (selector === null && !formatSubject) continue;
     if (selector !== null) rest = rest.slice(selector[0].length);
     const formatPrefix = /^\s*(?:复验证据|证据)?格式\s*[:：]?/u.exec(rest);
@@ -3013,6 +3020,21 @@ for (const [label, statement, accepted] of [
     else assert.ok(errors.some((error) => error.includes('historical-separation')), errors.join('\n'));
   });
 }
+
+test('F01 modal format property: a standalone selection modality rejects a contradictory value', () => {
+  const supplementary = '复验证据格式仅允许 `draft-format`。';
+  const fixture = REPAIR_TEMPLATE.replace(liveFormatClause, liveFormatClause + supplementary);
+  assert.notEqual(fixture, REPAIR_TEMPLATE);
+  const errors = checkRepairTemplateText(fixture);
+  assert.ok(errors.some((error) => error.includes('historical-separation')), errors.join('\n'));
+});
+
+test('F01 modal format property: ordinary typed fields and examples remain inert', () => {
+  const control = REPAIR_TEMPLATE.replace(liveFormatClause,
+    liveFormatClause + '新声明仅允许 `approval-format` 字段记录审批编号。 示例：复验证据格式仅允许 `draft-format`。');
+  assert.notEqual(control, REPAIR_TEMPLATE);
+  assert.deepEqual(checkRepairTemplateText(control), []);
+});
 
 test('F02 second follow-up: an acyclic reversal cannot consume a state before its producer', () => {
   const write = (id: string, prerequisite: string, result: string, dependency: string) =>
