@@ -445,8 +445,8 @@ test('O3: parallel batches, two attempts, exit-0-without-receipt and legacy line
     const data = parse(r.stdout);
     const project = data.projects[0] as Record<string, { value: Array<Record<string, { state: string; value: unknown }>> | null; state: string }>;
     assert.deepEqual(project.currentBatchIds.value, ['W1', 'W2']);
-    interface ProjFact { state: string; value: unknown }
-    interface ProjRun { runId: string; attempt: number; delivered: ProjFact; ok: ProjFact; receiptPresence: ProjFact; startedAt: ProjFact }
+    interface ProjFact { state: string; value: unknown; reason?: string | null }
+    interface ProjRun { runId: string; attempt: number; delivered: ProjFact; ok: ProjFact; receiptPresence: ProjFact; startedAt: ProjFact; endedAt: ProjFact; startSemantics: ProjFact }
     interface ProjBudget { scope: { taskId: string }; softMinutes: ProjFact; cost: ProjFact }
     const runs = (project.runs.value ?? []) as unknown as ProjRun[];
     const rra = runs.filter((x) => x.runId === 'rr');
@@ -459,7 +459,12 @@ test('O3: parallel batches, two attempts, exit-0-without-receipt and legacy line
     assert.equal((plain?.receiptPresence as { value: string }).value, 'missing');
     const old = runs.find((x) => x.runId === 'r-old');
     assert.equal((old?.ok as { state: string }).state, 'unknown', 'legacy line has no ok field');
-    assert.equal((old?.startedAt as { value: string }).value, '2026-11-30T09:00:00.000Z');
+    assert.equal(old?.endedAt.value, '2026-11-30T09:00:00.000Z', 'legacy v1 at records the observed end');
+    assert.equal(old?.endedAt.state, 'known');
+    assert.equal(old?.startedAt.value, '2026-11-30T08:58:30.000Z', 'legacy start is inferred from end minus 90 seconds');
+    assert.equal(old?.startedAt.state, 'partial');
+    assert.match(old?.startedAt.reason ?? '', /inferred from endedAt - durationMs \(start not observed\)/);
+    assert.equal(old?.startSemantics.value, 'inferred');
     // budget rows for both tasks with known soft/hard from defaults, unknown cost
     const budget = (project.budget.value ?? []) as unknown as ProjBudget[];
     assert.equal(budget.length, 2);
