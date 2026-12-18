@@ -1,0 +1,20 @@
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (386.126875ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (386.286708ms)
+✔ runs: --task/--role filter exactly, can combine, and a miss exits 0 (971.230042ms)
+✔ runs: --limit truncates records but total keeps the filtered count; default is 20 (562.877292ms)
+✔ runs: bad lines count as invalid with a warning; valid records are projected onto AgentRunEntry (368.188833ms)
+✔ runs: invalid --limit and empty filter values exit 2 with usage and no stack trace (1042.008333ms)
+✔ runs: a missing directory and unknown flags exit 2; --dir defaults to the current directory (533.638333ms)
+✔ A3 replay: same receipt path at D1 and D2 binds distinct versions, captured command and output line (3066.884334ms)
+✔ A3 replay: absent or mismatched archived command and output do not confirm a check (4106.764833ms)
+✔ A3 replay: legacy provenance remains readable, but exact archived replay is not inferred (560.622916ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7829.771958
+
+exit=0

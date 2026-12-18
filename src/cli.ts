@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { recordAdjudication, readAdjudication } from './commands/adjudicate.ts';
+import { AdjudicationError } from './core/adjudication.ts';
 import { parseArgs } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -386,6 +388,7 @@ Notes:
             --json outputs {schemaVersion:1,ok:true,path,total,invalid,records}:
             total is the filtered match count (before truncation), records is the truncated AgentRunEntry projection.
             Exit 0 (read/empty) / 2 (usage or read error).
+  adjudicate  Record/show local candidate-bound finding dispositions; no release authorization.
   model-feedback  Record one reviewer-confirmed result for a successful dispatch. Find its ID with flow runs.
             --outcome accepted adds 4 review points; changes-requested subtracts 4. --reason is required.
             --file appends attribution events (verdict/defect/finding/bonus/revoke with by/state, delivery/audit
@@ -1356,6 +1359,56 @@ function runRuns(argv: string[]): number {
     }
   }
   return 0;
+}
+
+const ADJUDICATE_USAGE =
+  'Usage: flow adjudicate record --ledger=<file> --record=<json> [--dir=<repo>] [--json]\n' +
+  '       flow adjudicate show --ledger=<file> --task=<id> --candidate=<full-oid> [--dir=<repo>] [--json]';
+
+function runAdjudicate(args: string[]): number {
+  const [action, ...rest] = args;
+  if (action === '--help' || action === '-h' || action === 'help') { console.log(ADJUDICATE_USAGE); return 0; }
+  if (action !== 'record' && action !== 'show') return fail('Unknown adjudicate action.', ADJUDICATE_USAGE);
+  const { values } = parseArgs({
+    args: rest, allowPositionals: false, strict: true,
+    options: {
+      dir: { type: 'string' }, ledger: { type: 'string' },
+      record: { type: 'string' }, task: { type: 'string' }, candidate: { type: 'string' }, json: { type: 'boolean' },
+    },
+  });
+  const repo = values.dir ?? process.cwd();
+  const ledger = values.ledger;
+  if (!ledger?.trim() || !repo.trim()) return fail('Provide --ledger and a nonempty repository path.', ADJUDICATE_USAGE);
+  try {
+    if (action === 'record') {
+      if (!values.record?.trim() || values.task !== undefined || values.candidate !== undefined) {
+        return fail('record requires --record and accepts no task/candidate filters.', ADJUDICATE_USAGE);
+      }
+      const data = recordAdjudication({ repo, ledger, record: values.record });
+      if (values.json === true) console.log(JSON.stringify(withSchema(data)));
+      else console.log((data.replayed ? 'Already recorded' : 'Recorded') + ': ' + data.decision.taskId + ' / ' +
+        data.decision.findingId + ' (' + data.decision.disposition + '). No release authorization.');
+      return 0;
+    }
+    if (!values.task?.trim() || !values.candidate?.trim() || values.record !== undefined) {
+      return fail('show requires --task and --candidate and accepts no --record.', ADJUDICATE_USAGE);
+    }
+    const data = readAdjudication({ repo, ledger, taskId: values.task, candidate: values.candidate });
+    if (values.json === true) console.log(JSON.stringify(withSchema(data)));
+    else {
+      console.log(data.taskId + ' @ ' + data.candidate + ': ' + data.state + '. No release authorization.');
+      for (const row of data.history) console.log('  ' + row.findingId + ' #' + row.sequence + ' ' + row.disposition +
+        ' (' + row.actor.id + '; unverified metadata), audit ' + row.auditDetails.original.commit + ':' + row.auditDetails.original.path);
+    }
+    return 0;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const exitCode = error instanceof AdjudicationError ? error.exitCode : 2;
+    const hint = 'Use exact Git evidence objects and an explicit local ledger; no authorization is issued.';
+    if (values.json === true || JSON_MODE) return emitJsonError(exitCode === 1 ? 'conflict' : 'input', message, exitCode, hint);
+    console.error('adjudicate: ' + message);
+    return exitCode;
+  }
 }
 
 const CONFIG_HINT =
@@ -3252,6 +3305,8 @@ async function main(): Promise<number> {
         return await runJob(rest);
       case 'runs':
         return runRuns(rest);
+      case 'adjudicate':
+        return runAdjudicate(rest);
       case 'model-feedback':
         return runModelFeedback(rest);
       case 'model':

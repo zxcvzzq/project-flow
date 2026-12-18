@@ -1,0 +1,4 @@
+Usage: flow adjudicate record --ledger=<file> --record=<json> [--dir=<repo>] [--json]
+       flow adjudicate show --ledger=<file> --task=<id> --candidate=<full-oid> [--dir=<repo>] [--json]
+
+exit=0

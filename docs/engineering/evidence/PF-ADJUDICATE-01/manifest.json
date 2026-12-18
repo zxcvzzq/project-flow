@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ADJUDICATE-01",
+  "role": "builder",
+  "actor": "replacement-d2-builder",
+  "generatedAt": "2026-12-18T00:53:04.666407+00:00",
+  "baseCommit": "0013ecf27c06886fe88d5b1ee2d17f205b11a616",
+  "targetCommit": null,
+  "targetCommitReason": "The exact containing child Git object is handed off separately so the manifest is not self-referential.",
+  "items": [
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/negative.md",
+      "size": 580,
+      "sha256": "f2cfaa55d0f6a08e0c0759ce41e272a139a28f9386404bec0fc4d5ed44c11f3b",
+      "actor": "replacement-d2-builder",
+      "recordedAt": "2026-12-18T00:53:04.666407+00:00",
+      "source": "D2 scoped isolated CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/positive.md",
+      "size": 1258,
+      "sha256": "12d330c5f764b8f009b030a74994325cefe40862d452673269e0a4c4aed6e3a6",
+      "actor": "replacement-d2-builder",
+      "recordedAt": "2026-12-18T00:53:04.666407+00:00",
+      "source": "D2 scoped isolated CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/raw/green.log",
+      "size": 8173,
+      "sha256": "91f4e312ca643e2266a35546c8a183842fc0c87ed17b6af9dce2519974054e52",
+      "actor": "replacement-d2-builder",
+      "recordedAt": "2026-12-18T00:53:04.666407+00:00",
+      "source": "D2 scoped isolated CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/raw/help-final.log",
+      "size": 197,
+      "sha256": "f5ff44d6664b865ad69f8c160e1d739937d1f7d4352719372a832b341eb6026c",
+      "actor": "replacement-d2-builder",
+      "recordedAt": "2026-12-18T00:53:04.666407+00:00",
+      "source": "D2 scoped isolated CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/raw/red.log",
+      "size": 2684,
+      "sha256": "419d2a665cc992ee5b7adb2b7720dba8d1e015a00d897ecec71632c847e677ce",
+      "actor": "replacement-d2-builder",
+      "recordedAt": "2026-12-18T00:53:04.666407+00:00",
+      "source": "D2 scoped isolated CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/raw/regression.log",
+      "size": 1186,
+      "sha256": "6468743e58bb13f2b60d2c08d5d5e2ba9d0147b7bb9b569a11e93b7ead71b2cc",
+      "actor": "replacement-d2-builder",
+      "recordedAt": "2026-12-18T00:53:04.666407+00:00",
+      "source": "D2 scoped isolated CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/raw/typecheck.log",
+      "size": 56,
+      "sha256": "a2ab78adf93a4097847e1cdb0829ea770c7ed528e5d9b6d64b63e5b5cb313e7a",
+      "actor": "replacement-d2-builder",
+      "recordedAt": "2026-12-18T00:53:04.666407+00:00",
+      "source": "D2 scoped isolated CLI evidence"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ADJUDICATE-01.md",
+      "size": 3362,
+      "sha256": "967904e2e150a8e6395d6e68cb32f17ef73ce997c6e4e6112be32ce69a8a5f3f",
+      "actor": "replacement-d2-builder",
+      "recordedAt": "2026-12-18T00:53:04.666407+00:00",
+      "source": "D2 scoped isolated CLI evidence"
+    }
+  ]
+}
