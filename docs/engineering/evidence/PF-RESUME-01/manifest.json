@@ -1,0 +1,131 @@
+{
+  "schema": "pf-evidence-manifest.v1",
+  "taskId": "PF-RESUME-01",
+  "scope": "offline metadata preflight only",
+  "base": "845bcc57a7289c46ccde088b56bc9d866b6459ab",
+  "target": "containing Git commit; separately verified after commit to avoid hash self-reference",
+  "capturedAt": "2026-12-18T04:30:14.214015+00:00",
+  "actor": "isolated-builder",
+  "items": [
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/negative.md",
+      "size": 842,
+      "sha256": "ecd8eeabcf2b315d86011f3cbf894845ef5cf1db7c89ceb1bf2143d80677fa52",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/positive.md",
+      "size": 609,
+      "sha256": "43a966419bb14f20fb956752a211d3088f1c1c0719c84a837b9a586c4acab174",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/acting-path-control.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/acting-path-control.stdout",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/base-red.exit",
+      "size": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/base-red.stdout",
+      "size": 1552,
+      "sha256": "45416997391b306a0b241163e4fba67e6f0c1ce982fb444325b2b7ef60ac2a04",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/candidate-tests.exit",
+      "size": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/candidate-tests.stdout",
+      "size": 11134,
+      "sha256": "4946d05a73e933df137c3a5594271f29b1a5ee66327edd539e202687db19a7a7",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/focused.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/focused.stdout",
+      "size": 427,
+      "sha256": "d2dd7010db2518ce26efe9937cb743152a496730d87dcd07d940d132cdc8f52b",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/frozen-parent.oid",
+      "size": 41,
+      "sha256": "98b37e6f9d751eaa50718063bae7e467f142702b317b581004578080ef8085b1",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/regression-control-scope.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/regression-control-scope.stdout",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/regression-control.exit",
+      "size": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/regression-control.stdout",
+      "size": 10829,
+      "sha256": "d8d7a3af624a79b4549258455b247ea901ed8fccfbf2792cc8df580da6cb196f",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/typecheck.exit",
+      "size": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RESUME-01/raw/typecheck.stdout",
+      "size": 48,
+      "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024",
+      "actor": "isolated-builder",
+      "capturedAt": "2026-12-18T04:30:14.214015+00:00"
+    }
+  ],
+  "missing": "C1 real named task/session/checkpoint and actual resume not executed; no release authority"
+}
