@@ -261,10 +261,30 @@ function extractCurrentRepairHardRules(text: string): {
       continue;
     }
     rules.set(rule.number, stripQuotedAndRetired(rule.text));
-    // Inline examples are illustrative tails, not another declaration.
-    rawRuleMap.set(rule.number, stripQuotedAndRetired(rule.text, true).split(/(?:示例|例如|举例)\s*[:：]/u, 1)[0] ?? '');
+    rawRuleMap.set(rule.number, stripQuotedAndRetired(rule.text, true));
   }
   return { rules, rawRules: rawRuleMap, errors, cleanSection };
+}
+
+// Read a single standalone format declaration in the operative portion of rule 2.
+// Mask inline code when locating prose boundaries, preserving positions in the source:
+// a field value containing "示例：" is data, not the start of an example.
+function hasOperativeFormatDeclaration(rule: string): boolean {
+  const prose = rule.replace(/(\x60+)(?!\x60)[\s\S]*?\1(?!\x60)/gu, (span) => '\0'.repeat(span.length));
+  const example = /(?:^|[。！？；，.!?;,])\s*(\*{1,3}|_{1,3})?(?:示例|例如|举例|例子)\1\s*[:：﹕,，、]/u.exec(prose);
+  const operative = example === null ? rule : rule.slice(0, example.index);
+  // Split at real prose sentence boundaries, not punctuation in Markdown code spans.
+  const operativeProse = prose.slice(0, operative.length);
+  const clauses: string[] = [];
+  let start = 0;
+  for (const boundary of operativeProse.matchAll(/[。！？；.!?;]/gu)) {
+    clauses.push(operative.slice(start, boundary.index).trim());
+    start = boundary.index + 1;
+  }
+  clauses.push(operative.slice(start).trim());
+  const declarations = clauses.filter((clause) => /^(?:\x60historical-r2\x60\s*仅用于冻结旧矩阵重放，新声明必须使用|新声明必须使用)/u.test(clause));
+  return declarations.length === 1 &&
+    /^\x60historical-r2\x60\s*仅用于冻结旧矩阵重放，新声明必须使用\s*\x60new-format\x60$/u.test(declarations[0] ?? '');
 }
 
 function checkRepairTemplateText(text: string): string[] {
@@ -340,11 +360,7 @@ function checkRepairTemplateText(text: string): string[] {
     }
   }
   const rawRule2 = extracted.rawRules.get(2);
-  if (
-    rawRule2 !== undefined &&
-    (!/`historical-r2`\s*仅用于冻结旧矩阵重放，新声明必须使用\s*`new-format`/.test(rawRule2) ||
-      /新声明必须使用\s*`?historical-r2`?/.test(rawRule2))
-  ) {
+  if (rawRule2 !== undefined && !hasOperativeFormatDeclaration(rawRule2)) {
     errors.push('模板当前硬约束语义缺失或反转（historical-separation）：当前硬约束 2 必须明确命名新声明使用 `new-format`，不得把 historical-r2 写成新声明格式');
   }
   if (!/Builder 自检/.test(extracted.cleanSection)) {
@@ -2901,6 +2917,30 @@ test('F01 second follow-up: an inline illustration never declares the operative 
   assert.ok(checkRepairTemplateText(invalid).some((error) => error.includes('historical-separation')));
   const valid = REPAIR_TEMPLATE.replace(live, live + ' 示例：新声明必须使用 `historical-r2`。');
   assert.deepEqual(checkRepairTemplateText(valid), []);
+});
+
+const liveFormatClause = '`historical-r2` 仅用于冻结旧矩阵重放，新声明必须使用 `new-format`。';
+const exampleBoundaries = ['示例：', '例如，', '**示例**：', '__示例__﹕', '举例:', '***例如***，'];
+for (const marker of exampleBoundaries) {
+  test('F01 format boundary ' + marker + ' cannot rescue draft or defeat valid live text', () => {
+    const draft = liveFormatClause.replace('使用 `new-format`', '使用 `draft-format`');
+    const templ = REPAIR_TEMPLATE.replace(liveFormatClause, draft + ' ' + marker + liveFormatClause);
+    assert.ok(checkRepairTemplateText(templ).some((error) => error.includes('historical-separation')));
+    const valid = REPAIR_TEMPLATE.replace(liveFormatClause, liveFormatClause + ' ' + marker + '新声明必须使用 `historical-r2`。');
+    assert.deepEqual(checkRepairTemplateText(valid), []);
+  });
+}
+
+test('F01 format boundary respects ordinary business wording and only standalone declarations', () => {
+  const liveWithBusiness = REPAIR_TEMPLATE.replace(
+    liveFormatClause,
+    '售前示例订单仍须人工复核；校验 `业务字段：示例：`。' + liveFormatClause,
+  );
+  assert.deepEqual(checkRepairTemplateText(liveWithBusiness), []);
+  const missingLive = REPAIR_TEMPLATE.replace(liveFormatClause, '本条没有规定格式。 案例示意。 **示例**：' + liveFormatClause);
+  assert.ok(checkRepairTemplateText(missingLive).some((error) => error.includes('historical-separation')));
+  const conflicts = REPAIR_TEMPLATE.replace(liveFormatClause, liveFormatClause + '新声明必须使用 `draft-format`。');
+  assert.ok(checkRepairTemplateText(conflicts).some((error) => error.includes('historical-separation')));
 });
 
 test('F02 second follow-up: an acyclic reversal cannot consume a state before its producer', () => {
