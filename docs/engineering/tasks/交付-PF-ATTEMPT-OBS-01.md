@@ -1,56 +1,56 @@
 ---
-title: 交付记录 · PF-ATTEMPT-OBS-01 中断留证与等待状态
+title: 交付记录 · PF-ATTEMPT-OBS-01 两项审计返工
 doc_type: delivery_receipt
 status: READY_FOR_REVIEW
-owner: replacement-builder-c1
+owner: replacement-builder-c1-followup
 last_verified: 2026-12-18
-verified_against: 0dc1aff34a15f824b923ae7d01874780a068481b
+verified_against: f30f7197ce166b4380683214de0086ad7341227d
 ---
 
 # 交付记录 · PF-ATTEMPT-OBS-01
 
 ## 一句话结果
 
-managed journal 回放分列等待、实测活动、checkpoint、终态与本地提醒；普通运行事实未更改，不把静默、中间回执或合成结果当成真实失败或最终交付。
+有效的持久策略停止在公开状态查询中显示 `needs_assignment` 和稳定原因 `policy_observation:human_review`；未结 WAL 事务暂缓本地闲置标记，回滚后不遗留标记。原始日志、正常状态及已有终态继续保留。
 
 ## 变更文件
 
-- `src/core/attempt-observation.ts`
-- `src/core/job-journal.ts`
-- `src/core/managed-job.ts`
 - `src/commands/managed-job.ts`
+- `src/core/job-journal.ts`
 - `tests/attempt-observation.test.ts`
-- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/positive.md`
-- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/negative.md`
-- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/raw/c1-tests.log`
-- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/raw/c1-journal.log`
-- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/raw/c1-red.log`
-- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/raw/c1-types.log`
-- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/manifest.json`
+- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/negative.md`
+- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/positive.md`
+- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/raw/green.log`
+- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/raw/journal.log`
+- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/raw/red.log`
+- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/raw/target.log`
+- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/raw/types.log`
+- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/regression.log`
+- `docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/manifest.json`
 
 ## 逐条判据结论
 
 | 判据 | 自验范围 |
 | --- | --- |
-| C1 | 事件过程跨重新打开可重复回放；实际 CLI JSON 和受控时钟对照通过。30/60 分钟边界及本地一次标记通过；事实与来源分列。 |
-| C2 | 静默、不实用的日志和中间回执不推导失败或交付；证据绑定的策略观察在恢复入口转人工处理，原事件不变。 |
-| C3 | 仅本包允许路径；证据清单按原始日志和提交内容封存。精确版本交 Lead 独审。 |
+| C1 | 实际本地 `job status --json` 与 API 对齐；普通时间边界不变，已提交启动仍只写一次本地标记。 |
+| C2 | 有效策略停止的原事件/证据、版本、outbox 均不变；在同一登记锁内遇未结事务先不追加，合成回滚不留事件；无真实执行、通知或补派。 |
+| C3 | 只改本包状态展示、登记保护测试和专属证据；精确父版本、已提交内容及哈希由本次交付绑定，既有原件仍保留。 |
 
 ## 验证证据
 
-先红：精确父提交对本轮测试没有观察入口，退出 1。后绿：定向 3/3，既有 M2 和部分 M3 回归 12/12，类型检查退出 0。定向包含操作入口 JSON status。见 raw 文件与清单。
+先红：固定基线 f30f7197ce166b4380683214de0086ad7341227d 上两个新增断言 0/2，退出 1。一个仍报告 running，另一个对 WAL 写入阶段的未提交启动误写闲置标记。后绿：定向 2/2，观察套件 5/5，六项 journal 存储回归 6/6，类型检查均退出 0。见 repair-0844/raw 和清单；未运行任何实际驱动操作。
 
 ## 未验证
 
-仅用普通合成事件和临时目录，不拉起实际执行器。提醒为管理端可记录的本地标记，未配置定时调用、发送或 ACK，未验真实 runtime 提供者、真实停止取证及全量套件。checkpoint 保存引用摘要，不代表验证外部原件。旧流程的绝对 deadline 与本轮观察阈值是不同输入；本轮观察没有终止进程或启动替代执行器。
+只用隔离的普通合成 journal、指定时钟、状态查询与本地存储函数。未跑全量套件、生产/真实执行器、真实策略停止或外部发送。WAL 有未结标记时仅暂缓本地观察写入，不替代正常恢复。父提交 12/14 独审结果仍按原状保留；最终独立复验待做。
 
 ## 自决记录
 
-使用本地确定性键对应 attempt，并在登记锁内复核写入。观察不提高 CAS 版本，状态查询不写事件。只消费受控摘要，不覆盖已保存原始日志。
+使用已有公开状态与原因字段，不另造转换、版本、终态或通知；未结事务保护仅用于本地闲置标记写入，保持普通生命周期规则和历史格式。
 
 ## 需要人工复核
 
-复验固定子提交和回执，检查独立项目与策略停止边界。
+需独立用同样的合法临时资料复核两个新增负例，以及实际 CLI 输出和原日志字节。
 
 ## 需要决定
 
@@ -58,9 +58,9 @@ managed journal 回放分列等待、实测活动、checkpoint、终态与本地
 
 ## 经验系统交付检查
 
-- 采纳 LESSON-GEN-012：按实际命令、原始输出和退出码绑定证据。
-- 新增：无新增。
+- LESSON-GEN-012：保存固定基线和修复后的原始命令、退出码与输出。
+- 无新增。
 
 ## 本次发现
 
-无新增
+无新增经验候选。

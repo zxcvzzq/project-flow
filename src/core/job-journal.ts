@@ -482,6 +482,10 @@ export class JobJournal {
     return this.exclusive(() => {
       const { events, tornLinePresent } = this.readEventsAndTail();
       if (tornLinePresent) throw new JournalError('pending_recovery', 'Journal has a torn tail.', 'Recover the journal before writing.', this.eventsFile);
+      // Physical JSONL rows can precede the WAL commit point. A pending marker
+      // makes this partition's snapshot provisional until journal recovery
+      // settles it; do not append an unrelated marker behind tentative rows.
+      if (existsSync(this.txDir) && readdirSync(this.txDir).some((name) => name.endsWith('.json'))) return [];
       const attempts = projectAttemptObservations(events.filter((event) => event.runId === runId), nowMs);
       const markers = attempts.flatMap(({ attempt, notice }) => notice?.state === 'due' && !events.some((row) => row.eventId === notice.eventId)
         ? [buildEvent(this.projectKey, { type: 'attempt_idle_notice', attempt, runId, eventId: notice.eventId, ts: new Date(nowMs).toISOString() })] : []);

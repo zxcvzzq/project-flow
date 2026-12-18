@@ -1,0 +1,18 @@
+command: node --test tests/attempt-observation.test.ts
+exit: 0
+--- stdout ---
+✔ observations replay across reopen: queue/start/useful progress/checkpoint and idle boundaries (240.718792ms)
+✔ only observed outcomes finish attempts; auth, quota, timeout and crash remain distinct (104.992ms)
+✔ policy evidence pauses recovery before process, assignment or notification operations (44.813209ms)
+✔ C1 repair: durable policy observation is visible in public status without mutation (193.2425ms)
+✔ C1 repair: uncommitted WAL start cannot leave a phantom idle marker after rollback (55.242791ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 763.232333
+
+--- stderr ---

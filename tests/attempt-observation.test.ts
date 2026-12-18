@@ -100,3 +100,51 @@ test('policy evidence pauses recovery before process, assignment or notification
   assert.deepEqual(readFileSync(f.journal.eventsFile), before);
   assert.equal(f.replay(100).finished?.evidenceRef, evidence);
 });
+
+test('C1 repair: durable policy observation is visible in public status without mutation', (t) => {
+  const f = fixture(t); f.submit(); f.start();
+  f.push('attempt_observed_stop', 2, { payload: { reason: 'policy' } });
+  const input = { runId, ledgerRoot: f.root, observedAtMs: minutes(90) };
+  assert.equal(jobStatus(input).state, 'running');
+  f.push('attempt_observed_stop', 3, { digestRef: evidence, payload: { reason: 'policy' } });
+  const before = readFileSync(f.journal.eventsFile);
+  const reopened = JobJournal.open(f.root, f.project);
+  const status = jobStatus(input);
+  const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+  const observed = spawnSync(process.execPath, [cli, 'job', 'status', '--run', runId, '--ledger-root', f.root, '--json'], { encoding: 'utf8' });
+  assert.equal(observed.status, 0, observed.stderr + observed.stdout);
+  const output = JSON.parse(observed.stdout);
+  for (const row of [status, output]) {
+    assert.equal(row.state, 'needs_assignment');
+    assert.equal(row.needsAssignmentReason, 'policy_observation:human_review');
+    assert.equal(row.attemptObservations[0].finished.outcome, 'policy');
+    assert.equal(row.attemptObservations[0].finished.evidenceRef, evidence);
+    assert.equal(row.stateVersion, 2);
+  }
+  assert.deepEqual(readFileSync(reopened.eventsFile), before);
+  assert.deepEqual(reopened.readOutboxRecords(), []);
+});
+
+test('C1 repair: uncommitted WAL start cannot leave a phantom idle marker after rollback', (t) => {
+  for (const crashAfter of ['prepared', 'rows'] as const) {
+    const f = fixture(t); f.submit();
+    const baselineBytes = readFileSync(f.journal.eventsFile);
+    assert.throws(() => f.journal.commitTransition({ runId, expectedStateVersion: 1, txId: 'open-start', crashAfter,
+      events: [{ type: 'attempt_started', eventId: 'pending-start', runId, attempt: 1, ts: new Date(minutes(1)).toISOString() }] }));
+    const reopened = JobJournal.open(f.root, f.project);
+    const prior = readFileSync(reopened.eventsFile);
+    const markers = reopened.recordAttemptIdleNotices(runId, minutes(90));
+    const afterAttempt = readFileSync(reopened.eventsFile);
+    const rollback = reopened.recover();
+    assert.deepEqual(markers, [], crashAfter);
+    assert.deepEqual(afterAttempt, prior, crashAfter);
+    assert.equal(rollback.markersDiscarded, 1);
+    assert.deepEqual(readFileSync(reopened.eventsFile), baselineBytes, crashAfter);
+    assert.equal(reopened.readEvents().some((row) => row.type === 'attempt_idle_notice'), false);
+    assert.deepEqual(reopened.readOutboxRecords(), []);
+    f.start();
+    assert.equal(reopened.recordAttemptIdleNotices(runId, minutes(90)).length, 1);
+    assert.deepEqual(reopened.recordAttemptIdleNotices(runId, minutes(90)), []);
+    assert.deepEqual(reopened.readOutboxRecords(), []);
+  }
+});

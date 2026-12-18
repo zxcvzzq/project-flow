@@ -778,6 +778,8 @@ export interface JobStatusResult {
   activePolls: 0;
 }
 
+const POLICY_REVIEW_REASON = 'policy_observation:human_review';
+
 export function normalizeRunId(value: string): string {
   const trimmed = value.trim();
   return trimmed.startsWith('JOB-') ? trimmed.slice(4) : trimmed;
@@ -796,6 +798,11 @@ export function jobStatus(input: { runId: string; ledgerRoot?: string; observedA
 function statusFrom(ledger: ManagedLedger, ledgerRoot: string, runId: string, nowMs = Date.now()): JobStatusResult {
   const events = ledger.runEvents(runId);
   const projection = ledger.reducerFor(runId).project();
+  const attemptObservations = projectAttemptObservations(events, nowMs);
+  // Overlay a read-only human-review status from original durable evidence.
+  // Never manufacture a transition/version or supersede a recorded ending.
+  const pausedForPolicy = projection.state !== 'succeeded' && projection.state !== 'stopped_auth' &&
+    projection.state !== 'cancelled' && attemptObservations.some((row) => row.finished?.outcome === 'policy');
   const deadlines: JobStatusResult['deadlines'] = [];
   for (const event of events) {
     if (event.type === 'attempt_started' && event.attempt !== null) {
@@ -833,7 +840,7 @@ function statusFrom(ledger: ManagedLedger, ledgerRoot: string, runId: string, no
     runId,
     taskId: projection.taskId,
     projectKey: projection.projectKey,
-    state: String(projection.state),
+    state: pausedForPolicy ? 'needs_assignment' : String(projection.state),
     stateVersion: ledger.runVersion(runId),
     versionSource: 'events',
     counts,
@@ -841,9 +848,9 @@ function statusFrom(ledger: ManagedLedger, ledgerRoot: string, runId: string, no
     admission: projection.admission,
     tokens: projection.tokens,
     decisions: projection.decisions,
-    needsAssignmentReason: projection.needsAssignmentReason,
+    needsAssignmentReason: projection.needsAssignmentReason ?? (pausedForPolicy ? POLICY_REVIEW_REASON : null),
     deadlines,
-    attemptObservations: projectAttemptObservations(events, nowMs),
+    attemptObservations,
     notifications,
     journal: {
       events: events.length,
@@ -898,7 +905,7 @@ async function recoverPass(
   // A durable policy stop requires human handling. This observer does not
   // interpret it as quota, mutate the evidence, or invoke the existing driver.
   if (projectAttemptObservations(events, isoToMs(now)).some((row) => row.finished?.outcome === 'policy')) {
-    return { ok: true, runId, state: 'needs_assignment', decided: ['policy_observation:human_review'],
+    return { ok: true, runId, state: 'needs_assignment', decided: [POLICY_REVIEW_REASON],
       launches: [], quarantined: [], notifications: [], fsyncs: ledger.fsyncCount };
   }
   const plan = fullPlan(events);
