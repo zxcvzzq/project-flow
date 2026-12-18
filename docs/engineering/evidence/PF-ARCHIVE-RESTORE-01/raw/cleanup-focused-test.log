@@ -1,0 +1,17 @@
+✔ archive restore: verify the real bundle, immutable object addresses, old receipt, and untracked evidence in a separate disposable root (532.942ms)
+✔ archive restore: exact synthetic fixture review yields one inert target and no authority or filesystem changes (548.682916ms)
+✔ archive restore: stale versions, missing evidence, work in use, dirty state and drafts all hold without side effects (593.166125ms)
+✔ archive cleanup: authorization requires an exact current review and rechecks session locks before granting authority (3162.352167ms)
+✔ archive cleanup: removes exactly one authorized fixture ref, writes bound audit and consumes the token once (1621.015958ms)
+✔ archive cleanup: forged, copied and caller-edited authorizations are denied without consuming the real token (1643.274625ms)
+✔ archive cleanup: an unknown fixture cannot use a valid token and foreign fixture attempts do not spend it (2177.022208ms)
+✔ archive cleanup: every post-authorization state drift consumes the token without deleting anything (6414.933334ms)
+✔ archive cleanup: a review that expires after authorization denies execution, consumes the token and preserves the fixture (1272.58875ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18080.337125

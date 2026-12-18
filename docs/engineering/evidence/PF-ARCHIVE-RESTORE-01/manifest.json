@@ -1,34 +1,28 @@
 {
   "schemaVersion": 1,
   "taskId": "PF-ARCHIVE-RESTORE-01",
-  "baseCommit": "559cd9ae084789aff1b2b587ac3d0e8aa773db03",
+  "baseCommit": "cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3",
+  "targetCommit": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff",
   "model": "unverified",
-  "scope": "offline synthetic archive restore and inert preview only",
+  "scope": "offline synthetic archive restore, inert preview, and disposable-fixture single-item cleanup with audit",
+  "generatedAt": "2026-12-18T19:10:10.829Z",
+  "generatedBy": "replacement-builder-d4",
   "selfReferencePolicy": "Exact candidate/manifest object are bound by outer delivery.",
+  "omitted": [
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/manifest.json",
+      "reason": "Self-referential manifest is excluded from its own entries; exact manifest bytes are bound externally by parent handoff and final local commit."
+    }
+  ],
   "entries": [
-    {
-      "path": "src/core/archive-restore.ts",
-      "size": 11734,
-      "sha256": "c0f3811e17b3e99842d02eca57cb652b8283ce521c61cfee63b616d574835aa9",
-      "actor": "replacement-builder-d4",
-      "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
-    },
-    {
-      "path": "tests/archive-restore.test.ts",
-      "size": 8825,
-      "sha256": "998d1eb647ff2f92ba1ecbb993f3eff4d2edde9f58ad47cb577a71e2179dc784",
-      "actor": "replacement-builder-d4",
-      "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
-    },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/fixture-observe.mjs",
       "size": 908,
       "sha256": "8b14ac6d9b763e1ac9193c3e08dd69a08e02ac4cb84672be5432da8edd203250",
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/negative.md",
@@ -36,7 +30,8 @@
       "sha256": "57b2bdc7ae8e80445acef2d0d41b80bd1f5725262105b048870d331b0cdf319d",
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/positive.md",
@@ -44,7 +39,8 @@
       "sha256": "c366792d19fd0cec99e7f0a3262fcf688ddd89b316e5234a455f641b3813f171",
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/observe.json",
@@ -52,7 +48,8 @@
       "sha256": "028573ca900764dbdf74fb7a2dcb8f5cd57a9337033a09a212e4391fee7847e9",
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/red-sanitized.log",
@@ -60,7 +57,8 @@
       "sha256": "6026d66aa3ca85473440f698657859377590928108b239bb988c1393a194c3e7",
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/targeted.log",
@@ -68,7 +66,8 @@
       "sha256": "0860aedb3af41a254c7af64b802b60421098d8a24f78179b7a7e1106cbbc1b1b",
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/typecheck.log",
@@ -76,7 +75,8 @@
       "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024",
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
     },
     {
       "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/regression.md",
@@ -84,15 +84,107 @@
       "sha256": "71e17c1fec0a2ed8c496ee1fb6ce6abcc982fe0f4f86abc0bd23ef69e09871fe",
       "actor": "replacement-builder-d4",
       "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+    },
+    {
+      "path": "src/core/archive-restore.ts",
+      "size": 44268,
+      "sha256": "fc3664106ddca36cbda1ebffdd339892d1e2d8ca42b381f7d2762169197215c2",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T18:57:58.725Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+    },
+    {
+      "path": "scripts/archive-cleanup.mjs",
+      "size": 20623,
+      "sha256": "ebbe144d132fea3bae933a7179e4bfd9ac8ae202aeceb541fc758b90fc0d1c5f",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:00:16.250Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+    },
+    {
+      "path": "tests/archive-restore.test.ts",
+      "size": 27960,
+      "sha256": "7de09fdeb0f8ef5ba0e4f73aa5592ff3c9ca13682b118ba1b278e5778d358d35",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:01:23.893Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
     },
     {
       "path": "docs/engineering/tasks/交付-PF-ARCHIVE-RESTORE-01.md",
-      "size": 4150,
-      "sha256": "d51040bb1e687c31b80c4ecb59e0e863b00cc5ad749373bd8e4702a8aae5dec1",
+      "size": 11983,
+      "sha256": "9f58c6881041a67cc20792f566e3ea40d799fc8f46c10504fe2a600341cf77e0",
       "actor": "replacement-builder-d4",
-      "time": "2026-12-18T01:07:09.260050+00:00",
-      "role": "builder"
+      "time": "2026-12-18T19:10:10.815Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/cleanup.md",
+      "size": 4568,
+      "sha256": "70b5fbdb77358c654065877e2ac8e1b3284cd0459aa3597e2eaecffbef977a0c",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:08:19.928Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-args-rejected.log",
+      "size": 111,
+      "sha256": "f38f70d5144d6ec7cf273c000bbdff8eb87fcbd033ee39efd7eb0a2f5da3926a",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:08:06.221Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-baseline-project-status.log",
+      "size": 45819,
+      "sha256": "9fd566dc40ddaa4aab21f88c8f7757f4075126f5af3e08c66470ab51b1ff2445",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:07:58.727Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-focused-test.log",
+      "size": 1314,
+      "sha256": "3861d314c6965466722ed600f88319322c8108d332de4e7498221fd0363c788f",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:01:42.454Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-full-check.log",
+      "size": 192195,
+      "sha256": "ca1f4613fe267142cd988ef25912a573ec6e06d6161131b280e560a1829f77ac",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:07:15.574Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-matrix.json",
+      "size": 12697,
+      "sha256": "64f37ab9fa9540ca4908053d1d721fc4e5e26624585c387ca17db044307cb022",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:00:35.385Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/raw/cleanup-typecheck.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actor": "replacement-builder-d4",
+      "time": "2026-12-18T19:01:23.918Z",
+      "role": "builder",
+      "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
     }
   ]
 }
