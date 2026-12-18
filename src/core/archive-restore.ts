@@ -1123,14 +1123,14 @@ export function executeDisposableArchiveCleanup(
     },
     writeAhead: intentSha256 === null ? null : { schema: intentSchema, sha256: intentSha256 },
     execution: {
-      at: now, result: ok ? 'EXECUTED' : 'DENIED', deletions: deletionCount, deleted,
-      reasons: finalReasons, observed,
+      at: now, result: ok ? 'EXECUTED' : deletionCount === 1 ? 'RECOVERY_REQUIRED' : 'DENIED',
+      deletions: deletionCount, deleted, reasons: finalReasons, observed,
     },
     postcheck,
   };
   let auditSha256 = digest(encode(audit));
   let auditPersisted = persistCleanupAudit(state, attemptId, audit);
-  let result: 'EXECUTED' | 'DENIED' | 'RECOVERY_REQUIRED' = ok ? 'EXECUTED' : 'DENIED';
+  let result: 'EXECUTED' | 'DENIED' | 'RECOVERY_REQUIRED' = ok ? 'EXECUTED' : deletionCount === 1 ? 'RECOVERY_REQUIRED' : 'DENIED';
   if (!auditPersisted) {
     ok = false;
     finalReasons.push(intentPersisted ? 'final-audit-persistence-failed' : 'audit-persistence-failed');
@@ -1147,7 +1147,7 @@ export function executeDisposableArchiveCleanup(
 }
 
 export type DisposableArchiveCleanupRecoveryStatus =
-  'FINAL_PRESENT' | 'FINAL_INVALID' | 'INTENT_INVALID' | 'TARGET_UNOBSERVABLE' |
+  'FINAL_PRESENT' | 'FINAL_RECONCILIATION_REQUIRED' | 'FINAL_INVALID' | 'INTENT_INVALID' | 'TARGET_UNOBSERVABLE' |
   'PREPARED_TARGET_PRESENT' | 'PREPARED_TARGET_ABSENT' | 'PREPARED_TARGET_CHANGED';
 
 export interface DisposableArchiveCleanupRecoveryAttempt {
@@ -1242,16 +1242,28 @@ export function inspectDisposableArchiveCleanupRecovery(
       try { finalValue = objectValue(JSON.parse(finalBytes.toString('utf8'))); } catch { finalValue = null; }
       const writeAhead = objectValue(finalValue?.writeAhead);
       const execution = objectValue(finalValue?.execution);
+      const postcheck = objectValue(finalValue?.postcheck);
       const finalScope = objectValue(finalValue?.scope);
       const finalValid = finalValue !== null && finalValue.schema === 'archive-cleanup-audit.v1' &&
         finalValue.attemptId === attemptId && finalValue.fixtureId === state.fixtureId &&
         writeAhead !== null && writeAhead.schema === intentSchema && writeAhead.sha256 === intentDigest &&
-        execution !== null && (execution.result === 'EXECUTED' || execution.result === 'DENIED') &&
+        execution !== null && (execution.result === 'EXECUTED' || execution.result === 'DENIED' || execution.result === 'RECOVERY_REQUIRED') &&
         (execution.deletions === 0 || execution.deletions === 1) && finalScope !== null &&
         sameJson(finalScope.binding, state.binding);
+      const intendedItem = { kind: 'git-ref', ref: targetRef, commit: state.binding.targetCommit };
+      const cleanExecutedFinal = finalValid && finalValue?.mode === cleanupMode && finalScope?.targetRef === targetRef &&
+        finalScope?.targetCommit === state.binding.targetCommit && execution !== null && execution.result === 'EXECUTED' &&
+        execution.deletions === 1 && sameJson(execution.deleted, intendedItem) && Array.isArray(execution.reasons) &&
+        execution.reasons.length === 0 && postcheck !== null && postcheck.ok === true && postcheck.targetRefAbsent === true &&
+        postcheck.primaryRefOid === state.binding.targetCommit && Array.isArray(postcheck.reasons) && postcheck.reasons.length === 0;
+      const cleanDeniedFinal = finalValid && execution !== null && execution.result === 'DENIED' &&
+        execution.deletions === 0 && execution.deleted === null && finalValue?.postcheck === null;
+      const finalStatus: DisposableArchiveCleanupRecoveryStatus = !finalValid
+        ? 'FINAL_INVALID' : cleanExecutedFinal || cleanDeniedFinal ? 'FINAL_PRESENT' : 'FINAL_RECONCILIATION_REQUIRED';
       attempts.push({
-        ...withIntent, finalAuditSha256: finalDigest, status: finalValid ? 'FINAL_PRESENT' : 'FINAL_INVALID',
-        reasons: finalValid ? [] : ['final-audit-does-not-bind-to-valid-intent'],
+        ...withIntent, finalAuditSha256: finalDigest, status: finalStatus,
+        reasons: !finalValid ? ['final-audit-does-not-bind-to-valid-intent']
+          : finalStatus === 'FINAL_RECONCILIATION_REQUIRED' ? ['human-reconciliation-required', 'final-audit-non-clean'] : [],
       });
       continue;
     }

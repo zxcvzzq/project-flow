@@ -798,3 +798,78 @@ test('archive cleanup: a prepared intent survives final-audit failure and recove
     assert.equal(afterReplay.attempts[0]?.status, mode === 'after-delete' ? 'PREPARED_TARGET_ABSENT' : 'PREPARED_TARGET_PRESENT', mode);
   }
 });
+
+test('archive cleanup: a failed post-deletion check requires reconciliation in the result, persisted audit and read-only recovery', (t) => {
+  const located = spawnSync('which', ['git'], { encoding: 'utf8' });
+  assert.equal(located.status, 0, String(located.stderr));
+  const realGit = located.stdout.trim();
+  const fixture = rehearseDisposableArchiveRestore();
+  t.after(() => rmSync(fixture.root, { recursive: true, force: true }));
+  const b = fixture.binding;
+  const auth = authorizeFixture(fixture);
+  const bin = join(fixture.root, 'fixture-test-bin');
+  const wrapper = join(bin, 'git');
+  const recoveredEvidence = join(fixture.recoveredRoot, 'fixture-evidence.txt');
+  mkdirSync(bin, { mode: 0o700 });
+  writeFileSync(wrapper, [
+    '#!/bin/sh',
+    'case " $* " in',
+    '  *" update-ref -d "*)',
+    `    '${realGit}' "$@"; status=$?; if [ "$status" -eq 0 ]; then printf 'post-delete fixture drift\n' >> '${recoveredEvidence}'; fi; exit $status`,
+    '    ;;',
+    `  *) exec '${realGit}' "$@" ;;`,
+    'esac',
+    '',
+  ].join('\n'));
+  chmodSync(wrapper, 0o700);
+  const previousPath = process.env.PATH ?? '';
+  let result: ReturnType<typeof executeDisposableArchiveCleanup>;
+  try {
+    process.env.PATH = bin + ':' + previousPath;
+    result = executeDisposableArchiveCleanup(fixture, auth, reviewAt);
+  } finally {
+    process.env.PATH = previousPath;
+  }
+  assert.equal(result.ok, false);
+  assert.equal(result.result, 'RECOVERY_REQUIRED');
+  assert.equal(result.deletions, 1);
+  assert.deepEqual(result.deleted, auth.item);
+  assert.equal(result.authorizationId, auth.id);
+  assert.ok(result.reasons.includes('post-recovered-drift'), result.reasons.join(', '));
+  assert.equal(result.intentPersisted, true);
+  assert.ok(result.intent && result.intentSha256);
+  assert.equal(result.intent.phase, 'PREPARED');
+  assert.equal(result.auditPersisted, true);
+  const audit = assertPersistedAudit(fixture, result);
+  assert.equal(audit.execution.result, 'RECOVERY_REQUIRED');
+  assert.equal(audit.execution.deletions, 1);
+  assert.deepEqual(audit.execution.deleted, auth.item);
+  assert.deepEqual(audit.execution.reasons, result.reasons);
+  assert.equal(audit.postcheck.ok, false);
+  assert.equal(audit.postcheck.targetRefAbsent, true);
+  assert.equal(audit.postcheck.primaryRefOid, b.targetCommit);
+  assert.ok(audit.postcheck.reasons.includes('post-recovered-drift'), audit.postcheck.reasons.join(', '));
+  assert.deepEqual(audit.writeAhead, { schema: 'archive-cleanup-intent.v1', sha256: result.intentSha256 });
+  assert.equal(refOrNull(fixture.source, b.targetRef), null);
+  assert.equal(refOrNull(fixture.source, 'refs/heads/fixture-primary'), b.targetCommit);
+  assert.equal(refOrNull(fixture.recoveredRoot, b.targetRef), b.targetCommit);
+  assert.match(readFileSync(recoveredEvidence, 'utf8'), /post-delete fixture drift/);
+  assert.equal(intentFileNames(fixture.root).length, 1);
+  assert.equal(auditFileNames(fixture.root).length, 1);
+  const auditBytes = readFileSync(join(fixture.root, 'cleanup-audit-' + result.attemptId + '.json'));
+  const intentBytes = readFileSync(join(fixture.root, 'cleanup-intent-' + result.attemptId + '.json'));
+  const beforeRecovery = treeDigest(fixture.root);
+  const recovery = inspectDisposableArchiveCleanupRecovery(fixture);
+  const afterRecovery = treeDigest(fixture.root);
+  assert.equal(afterRecovery, beforeRecovery);
+  assert.equal(recovery.readOnly, true);
+  assert.equal(recovery.attempts.length, 1);
+  assert.equal(recovery.attempts[0]?.attemptId, result.attemptId);
+  assert.equal(recovery.attempts[0]?.status, 'FINAL_RECONCILIATION_REQUIRED');
+  assert.deepEqual(recovery.attempts[0]?.reasons, ['human-reconciliation-required', 'final-audit-non-clean']);
+  assert.equal(recovery.attempts[0]?.finalAuditSha256, result.auditSha256);
+  assert.equal(recovery.attempts[0]?.intentSha256, result.intentSha256);
+  assert.equal(recovery.attempts[0]?.targetRefOid, null);
+  assert.deepEqual(readFileSync(join(fixture.root, 'cleanup-audit-' + result.attemptId + '.json')), auditBytes);
+  assert.deepEqual(readFileSync(join(fixture.root, 'cleanup-intent-' + result.attemptId + '.json')), intentBytes);
+});
