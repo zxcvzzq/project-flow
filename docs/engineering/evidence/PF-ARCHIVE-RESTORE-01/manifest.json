@@ -5,7 +5,7 @@
   "targetCommit": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff",
   "model": "unverified",
   "scope": "offline synthetic archive restore, inert preview, and disposable-fixture single-item cleanup with audit",
-  "generatedAt": "2026-12-18T19:10:10.829Z",
+  "generatedAt": "2026-12-18T19:11:38.040Z",
   "generatedBy": "replacement-builder-d4",
   "selfReferencePolicy": "Exact candidate/manifest object are bound by outer delivery.",
   "omitted": [
@@ -116,10 +116,10 @@
     },
     {
       "path": "docs/engineering/tasks/交付-PF-ARCHIVE-RESTORE-01.md",
-      "size": 11983,
-      "sha256": "9f58c6881041a67cc20792f566e3ea40d799fc8f46c10504fe2a600341cf77e0",
+      "size": 12319,
+      "sha256": "e4c4a1f9d8a1ca9f6f2b1b5ab30c46e1a2ac9b2857a260517b2b13c5e8f64dfa",
       "actor": "replacement-builder-d4",
-      "time": "2026-12-18T19:10:10.815Z",
+      "time": "2026-12-18T19:11:38.040Z",
       "role": "builder",
       "target": "local delivery commit with parent cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3; final SHA is not self-embedded and is supplied in the parent handoff"
     },
