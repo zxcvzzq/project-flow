@@ -1,0 +1,188 @@
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (443.340625ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (428.394875ms)
+✔ runs: --task/--role filter exactly, can combine, and a miss exits 0 (1045.670833ms)
+✔ runs: --limit truncates records but total keeps the filtered count; default is 20 (588.902417ms)
+✔ runs: bad lines count as invalid with a warning; valid records are projected onto AgentRunEntry (392.263459ms)
+✔ runs: invalid --limit and empty filter values exit 2 with usage and no stack trace (1136.842917ms)
+✔ runs: a missing directory and unknown flags exit 2; --dir defaults to the current directory (592.15575ms)
+✖ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (18.812625ms)
+✔ PF-EFF-04: readAgentRunRecords merges legacy in-repo rows with external rows (78.473375ms)
+✔ PF-EFF-04: invalid FLOW_HOME on a git project throws instead of silently dropping rows (69.096708ms)
+✔ PF-EFF-04: an unreadable external ledger throws and never hides the failure (75.025834ms)
+✔ PF-EFF-04: runs CLI on a git project lists legacy and external rows together (283.027625ms)
+✔ PF-EFF-04-FIX C1: git exiting 128 with a non-not-a-repository message fails closed, no in-worktree ledger (359.050209ms)
+✔ PF-EFF-04-FIX C1: an unexpected git exit code surfaces the code and stderr (338.710084ms)
+✔ PF-EFF-04-FIX C1: git missing from PATH fails closed (spawn ENOENT is not "non-git") (72.341667ms)
+✔ PF-EFF-04-FIX C1: a non-executable git binary (EACCES) fails closed (67.193625ms)
+✔ PF-EFF-04-FIX C1: a git probe that exceeds its timeout fails closed (~5s by design) (10076.509708ms)
+✖ PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git (22.45125ms)
+✖ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (8.323583ms)
+✔ PF-EFF-04-FIX C2: a normal git worktree still resolves to the external per-project ledger (69.868958ms)
+✖ PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers (109.59775ms)
+✖ PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory (101.33475ms)
+✔ PF-EFF-04-FIX2 C1: a fake git shim reproducing the canonical message fails closed while an ancestor .git is visible (360.642583ms)
+✖ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (8.779167ms)
+✔ PF-EFF-04-FIX2 C1: a subdirectory of a healthy repository still resolves to the external ledger (115.693584ms)
+✖ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (99.436084ms)
+✖ PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed (118.5825ms)
+✔ PF-EFF-04-FIX3 C2: a healthy repository subdirectory reached through a symlink keeps the external partition (110.816833ms)
+✖ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (8.248ms)
+✔ PF-RUN-FACTS-01 C1: temp clone with two worktrees, two runs (one two-candidate); key-by-key readback and legacy v1 compatibility (927.088083ms)
+✔ PF-RUN-FACTS-01 C2: an interrupted process leaves only the started row; read models report partial, never completed (1130.142041ms)
+✔ PF-RUN-FACTS-01 C2: an unwritable agent-run ledger produces explicit write diagnostics and no fabricated row (341.667083ms)
+✔ PF-RUN-FACTS-01 repair: CLI collapses exact attempts within one ledger without rewriting it (258.91775ms)
+✔ PF-RUN-FACTS-01 repair-0805: public JSON exposes conflicting physical source lines in either input order (1746.384834ms)
+✔ PF-TOKEN-01: synthetic local Codex observation is carried by run and runs without changing the public envelope (1033.871792ms)
+✔ observations replay across reopen: queue/start/useful progress/checkpoint and idle boundaries (271.086917ms)
+✔ only observed outcomes finish attempts; auth, quota, timeout and crash remain distinct (110.537292ms)
+✔ policy evidence pauses recovery before process, assignment or notification operations (33.83975ms)
+✔ C1 repair: durable policy observation is visible in public status without mutation (242.269917ms)
+✔ C1 repair: uncommitted WAL start cannot leave a phantom idle marker after rollback (56.774292ms)
+✔ C1 follow-up: recovery report preserves an already committed cancellation after a policy stop (23.320667ms)
+✔ exact explicit binding yields a non-acting snapshot match only (1.124292ms)
+✔ each binding change independently blocks a metadata match (0.253792ms)
+✔ missing, unavailable, or busy observation never serves as implicit fallback (0.945709ms)
+✔ incomplete and noncanonical records fail closed (0.192709ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 36
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22729.549625
+
+✖ failing tests:
+
+test at tests/agent-runs.test.ts:267:1
+✖ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (18.812625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1227/C2/candidate/tests/agent-runs.test.ts:272:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:468:1
+✖ PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git (22.45125ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1227/C2/candidate/tests/agent-runs.test.ts:484:12
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:495:1
+✖ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (8.323583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1227/C2/candidate/tests/agent-runs.test.ts:500:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:548:1
+✖ PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers (109.59775ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1227/C2/candidate/tests/agent-runs.test.ts:556:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:564:1
+✖ PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory (101.33475ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1227/C2/candidate/tests/agent-runs.test.ts:571:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:605:1
+✖ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (8.779167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1227/C2/candidate/tests/agent-runs.test.ts:612:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:658:1
+✖ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (99.436084ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1227/C2/candidate/tests/agent-runs.test.ts:663:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:676:1
+✖ PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed (118.5825ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1227/C2/candidate/tests/agent-runs.test.ts:692:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/agent-runs.test.ts:718:1
+✖ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (8.248ms)
+  AssertionError [ERR_ASSERTION]: both chains are clean, so the legacy scratch behavior must be kept
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1227/C2/candidate/tests/agent-runs.test.ts:727:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

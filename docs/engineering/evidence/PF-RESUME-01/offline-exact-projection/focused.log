@@ -1,0 +1,21 @@
+✔ exact explicit binding yields a non-acting snapshot match only (1.048ms)
+✔ each binding change independently blocks a metadata match (0.229958ms)
+✔ missing, unavailable, or busy observation never serves as implicit fallback (0.167583ms)
+✔ incomplete and noncanonical records fail closed (0.154958ms)
+✔ stable delivery identity ignores native session ID and binds approval generation, package, role and clone (1.4835ms)
+✔ route absence or mismatched literal cannot create resume state (0.099208ms)
+✔ missing or unsafe checkpoint cannot queue same-session request (0.592333ms)
+✔ wrong task, role, cwd, session, executor, input and package fail closed (0.2555ms)
+✔ native availability, real-workspace snapshot and lease observation must agree (0.187083ms)
+✔ requested attach is not proof of resume; profile, provider, literal or lease drift still fail (0.200459ms)
+✔ unverified, stale or non-successful artifact cannot become a C2 delivery (0.161834ms)
+✔ exact checked OID and receipt delivery replays without change; another output cannot fork (0.133833ms)
+✔ ambiguous crash before or after native attach stops rather than retrying or registering delivery (0.132792ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.587583

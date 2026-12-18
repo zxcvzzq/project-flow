@@ -1,0 +1,79 @@
+✔ stable delivery identity ignores native session ID and binds approval generation, package, role and clone (1.437625ms)
+✔ route absence or mismatched literal cannot create resume state (0.096208ms)
+✔ missing or unsafe checkpoint cannot queue same-session request (0.604625ms)
+✔ wrong task, role, cwd, session, executor, input and package fail closed (0.278208ms)
+✔ native availability, real-workspace snapshot and lease observation must agree (0.578417ms)
+✔ requested attach is not proof of resume; profile, provider, literal or lease drift still fail (0.680667ms)
+✔ unverified, stale or non-successful artifact cannot become a C2 delivery (0.722583ms)
+✖ exact checked OID and receipt delivery replays without change; another output cannot fork (3.95225ms)
+✔ ambiguous crash before or after native attach stops rather than retrying or registering delivery (0.289917ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 274.068375
+
+✖ failing tests:
+
+test at tests/run-resume.test.ts:120:1
+✖ exact checked OID and receipt delivery replays without change; another output cannot fork (3.95225ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   accepted: true,
+  +   changed: false,
+  +   state: {
+  +     key: '3f8e4ae63a8e22f2425284861260ced9fe9a5eb024151608e7884e085b5c02d9',
+  +     phase: {
+  +       checkEvidenceSha256: '3333333333333333333333333333333333333333333333333333333333333333',
+  +       oid: '1111111111111111111111111111111111111111',
+  +       phase: 'delivered',
+  +       receiptBlob: '2222222222222222222222222222222222222222'
+  +     },
+  +     record: {
+  +       approvedGeneration: 'approved-01',
+  +       binding: {
+  +         cwd: '/isolated/repo',
+  +         executor: 'dsh',
+  +         inputSha256: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  +         model: 'deepseek-v4-flash',
+  +         packageBlob: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +         role: 'builder',
+  +         sessionRef: 'session-c2',
+  +         taskId: 'C2-DEMO'
+  +       },
+  +       deliveryBase: 'ffffffffffffffffffffffffffffffffffffffff',
+  +       repoKey: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+  +       route: {
+  +         observationSha256: 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+  +         profileSha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+  +         provider: 'deepseek',
+  +         requestedModel: 'deepseek-v4-flash',
+  +         selectedModel: 'deepseek-v4-flash'
+  +       }
+  +     },
+  +     resumeCount: 1
+  +   }
+  -   accepted: false,
+  -   reason: 'lease'
+    }
+  
+      at deny (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1431/C2-terminal-lease/candidate/tests/run-resume.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1431/C2-terminal-lease/candidate/tests/run-resume.test.ts:130:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { accepted: true, changed: false, state: { record: [Object], key: '3f8e4ae63a8e22f2425284861260ced9fe9a5eb024151608e7884e085b5c02d9', resumeCount: 1, phase: [Object] } },
+    expected: { accepted: false, reason: 'lease' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

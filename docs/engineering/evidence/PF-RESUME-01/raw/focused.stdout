@@ -1,0 +1,12 @@
+✔ exact explicit binding yields a non-acting snapshot match only (1.066458ms)
+✔ each binding change independently blocks a metadata match (0.239333ms)
+✔ missing, unavailable, or busy observation never serves as implicit fallback (0.166541ms)
+✔ incomplete and noncanonical records fail closed (0.150583ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.243542

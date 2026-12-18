@@ -1,0 +1,41 @@
+(node:63994) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ read/open never initialize a missing ledger; initialization is explicit and exclusive (18.822458ms)
+✔ owner-only canonical directory and approved filesystem required (2.354959ms)
+✔ two separate ordinary writers racing one key allow only one accepted claim and delivery (242.96225ms)
+✔ same logical key cannot be reclaimed by switching native session ID, and wrong owner cannot append (45.522875ms)
+✔ crash after reservation, attach, or terminal commit is inspected, never restarted or reclaimed (678.195458ms)
+✔ exact reconciliation evidence is only reviewable; conflicts and unproved terminal attempts do not publish (134.3655ms)
+✔ interrupted uncommitted SQLite mutation does not promote a requested resume to attached (155.980916ms)
+(node:63995) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ disabled is inert even without a database; actual-model fixture input denied at gate (24.397417ms)
+✔ local synthetic entry starts once, resumes exactly original ID, independently checks and registers once (93.125125ms)
+✔ no first checkpoint from wrong session, mismatch, missing or unsafe evidence; claim never auto-forks (247.297375ms)
+✔ missing preflight, busy/unknown, missing lease and wrong identity refuse before resume call (929.050084ms)
+✔ unowned tokens never read injected evidence, never mutate state and reveal no owner (82.878542ms)
+✔ two simultaneous resume requests share one durable reservation and one synthetic callback; forged owner cannot act (88.522708ms)
+✔ unknown exception after reservation stays manual and never attempts another attach (72.811125ms)
+✔ no attached count for stale/wrong source, reused model evidence or wrong original session (387.088958ms)
+✔ an exact attach without one independently checked successful result never publishes an unverified delivery (704.5885ms)
+✔ exact explicit binding yields a non-acting snapshot match only (3.208625ms)
+✔ each binding change independently blocks a metadata match (0.741458ms)
+✔ missing, unavailable, or busy observation never serves as implicit fallback (1.122458ms)
+✔ incomplete and noncanonical records fail closed (0.208041ms)
+✔ stable delivery identity ignores native session ID and binds approval generation, package, role and clone (1.371792ms)
+✔ route absence or mismatched literal cannot create resume state (0.100666ms)
+✔ missing or unsafe checkpoint cannot queue same-session request (1.538625ms)
+✔ wrong task, role, cwd, session, executor, input and package fail closed (0.290083ms)
+✔ native availability, real-workspace snapshot and lease observation must agree (0.300167ms)
+✔ requested attach is not proof of resume; profile, provider, literal or lease drift still fail (0.241166ms)
+✔ unverified, stale or non-successful artifact cannot become a C2 delivery (0.201625ms)
+✔ exact checked OID and receipt delivery replays without change; another output cannot fork (0.206458ms)
+✔ ambiguous crash before or after native attach stops rather than retrying or registering delivery (0.142958ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2757.321
