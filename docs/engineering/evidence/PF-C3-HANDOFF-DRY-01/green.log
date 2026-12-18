@@ -1,0 +1,48 @@
+✔ four distinct synthetic events link first candidate, return, revision and checked exact artifacts (8.385208ms)
+✔ requires explicit synthetic mode and the same frozen package/input in every stage (1.066125ms)
+✔ complete stages and genuine-looking evidence IDs required; roles are never interchangeable (0.216417ms)
+✔ each role must independently reuse its own actor, exact session and route fact (0.258875ms)
+✔ rejects lookalike, old or different receipt blob for the same Git object (0.514417ms)
+✔ original findings all need revision and recheck; zero, missing, extra, duplicate and stale runs fail (0.220208ms)
+✔ rejects repeated evidence, unchanged result or audit, and replay under re-labelled corroboration (0.261709ms)
+(node:85616) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ read/open never initialize a missing ledger; initialization is explicit and exclusive (25.050833ms)
+✔ owner-only canonical directory and approved filesystem required (2.676334ms)
+✔ two separate ordinary writers racing one key allow only one accepted claim and delivery (229.179ms)
+✔ same logical key cannot be reclaimed by switching native session ID, and wrong owner cannot append (48.679416ms)
+✔ crash after reservation, attach, or terminal commit is inspected, never restarted or reclaimed (735.753333ms)
+✔ exact reconciliation evidence is only reviewable; conflicts and unproved terminal attempts do not publish (143.38475ms)
+✔ interrupted uncommitted SQLite mutation does not promote a requested resume to attached (136.545708ms)
+(node:85617) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ disabled is inert even without a database; actual-model fixture input denied at gate (24.213708ms)
+✔ local synthetic entry starts once, resumes exactly original ID, independently checks and registers once (93.850792ms)
+✔ no first checkpoint from wrong session, mismatch, missing or unsafe evidence; claim never auto-forks (245.325375ms)
+✔ missing preflight, busy/unknown, missing lease and wrong identity refuse before resume call (951.833542ms)
+✔ unowned tokens never read injected evidence, never mutate state and reveal no owner (80.977083ms)
+✔ two simultaneous resume requests share one durable reservation and one synthetic callback; forged owner cannot act (81.330167ms)
+✔ unknown exception after reservation stays manual and never attempts another attach (69.241958ms)
+✔ no attached count for stale/wrong source, reused model evidence or wrong original session (355.547333ms)
+✔ an exact attach without one independently checked successful result never publishes an unverified delivery (705.481209ms)
+✔ exact explicit binding yields a non-acting snapshot match only (2.844792ms)
+✔ each binding change independently blocks a metadata match (0.577292ms)
+✔ missing, unavailable, or busy observation never serves as implicit fallback (0.458584ms)
+✔ incomplete and noncanonical records fail closed (0.445709ms)
+✔ stable delivery identity ignores native session ID and binds approval generation, package, role and clone (1.455125ms)
+✔ route absence or mismatched literal cannot create resume state (0.119292ms)
+✔ missing or unsafe checkpoint cannot queue same-session request (0.801792ms)
+✔ wrong task, role, cwd, session, executor, input and package fail closed (0.267708ms)
+✔ native availability, real-workspace snapshot and lease observation must agree (0.191375ms)
+✔ requested attach is not proof of resume; profile, provider, literal or lease drift still fail (0.215083ms)
+✔ unverified, stale or non-successful artifact cannot become a C2 delivery (0.168291ms)
+✔ exact checked OID and receipt delivery replays without change; another output cannot fork (0.190208ms)
+✔ ambiguous crash before or after native attach stops rather than retrying or registering delivery (0.140917ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2759.49425
