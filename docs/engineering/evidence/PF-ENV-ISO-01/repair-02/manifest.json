@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ENV-ISO-01",
+  "actor": "replacement-builder-b3",
+  "generatedAt": "2026-12-18T00:07:01.127689+00:00",
+  "repairBase": "f658f7b475eaeb4e48a962a60a3fb2bdf3ca51d9",
+  "sourceHashes": {
+    "parent-environment.ts": "21a71b79fb31aab3ec269d6b2ef495bafa00d8a61e29d14ede5160e8347f4359",
+    "standin.mjs": "492fcec661f333195a67a521c730f6573ab4507e2e59d2e45384b440db9731a1",
+    "cutover.mjs": "60c286dfb38103150e57ed2ba7de60b30bdf7f62fbfb08f25ba856a6ad25873c"
+  },
+  "artifacts": [
+    {
+      "path": "docs/engineering/tasks/交付-PF-ENV-ISO-01.md",
+      "size": 2668,
+      "sha256": "9487d0efe1a5900180439bd057196b10f142728aa259f6d7cb514a1bcbcb740a",
+      "source": "replace B3 cutover evidence",
+      "time": "2026-12-18T00:07:01.127689+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-02/cutover.md",
+      "size": 2233,
+      "sha256": "4ee847d3e23cd7e14eab3221f95da6edb8865e9e54ed77c55c7ca74b63a2c300",
+      "source": "replace B3 cutover evidence",
+      "time": "2026-12-18T00:07:01.127689+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-02/raw/cutover.log",
+      "size": 740,
+      "sha256": "ec9380d8917b3b123a4897b859dd30acc10566c2db022da104d0f43ac7b6bd47",
+      "source": "replace B3 cutover evidence",
+      "time": "2026-12-18T00:07:01.127689+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-02/raw/suite.log",
+      "size": 1818,
+      "sha256": "85175a34982c65089f9951d2232e95abe00e883d0ff233c7f267f0b06ade9b84",
+      "source": "replace B3 cutover evidence",
+      "time": "2026-12-18T00:07:01.127689+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ENV-ISO-01/repair-02/raw/types.log",
+      "size": 83,
+      "sha256": "c4ed8d3535d011d3bcf962008448ee753279da0bd3eb6571441201059da5e48a",
+      "source": "replace B3 cutover evidence",
+      "time": "2026-12-18T00:07:01.127689+00:00"
+    }
+  ]
+}

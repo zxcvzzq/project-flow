@@ -1,56 +1,50 @@
 ---
-title: 交付记录 · PF-ENV-ISO-01 配置一致性退修
+title: 交付记录 · PF-ENV-ISO-01 登记格式切换说明
 doc_type: delivery_receipt
 status: READY_FOR_REVIEW
 owner: replacement-builder-b3
 last_verified: 2026-12-18
-verified_against: 6bf50bc88c27c1984fe5e25b27131f669f6269d9
+verified_against: f658f7b475eaeb4e48a962a60a3fb2bdf3ca51d9
 ---
 
-# 交付记录 · PF-ENV-ISO-01 配置一致性退修
+# 交付记录 · PF-ENV-ISO-01 登记格式切换说明
 
 ## 一句话结果
 
-替换施工修复跨次目录登记的父子冲突判断和日历时钟严格校验；本地替身及 CLI 回归通过，待独立复验。
+B3-R1 无法从旧版登记可靠还原目录，保留保守拒绝。交付有序清空和单版本切换步骤，已用精确旧版、新版与私有无网络夹具验证；不是混合版本支持。
 
 ## 变更文件
 
-- `src/core/environment.ts`
-- `tests/environment-isolation.test.ts`
-- `docs/engineering/evidence/PF-ENV-ISO-01/repair-01/manifest.json`
-- `docs/engineering/evidence/PF-ENV-ISO-01/repair-01/positive.md`
-- `docs/engineering/evidence/PF-ENV-ISO-01/repair-01/negative.md`
-- `docs/engineering/evidence/PF-ENV-ISO-01/repair-01/regression.log`
-- `docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/calendar-red.log`
-- `docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/lease-red.log`
-- `docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/calendar-green.log`
-- `docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/green.log`
-- `docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/green-sealed.log`
-- `docs/engineering/evidence/PF-ENV-ISO-01/repair-01/raw/typecheck-sealed.log`
+- `docs/engineering/evidence/PF-ENV-ISO-01/repair-02/cutover.md`
+- `docs/engineering/evidence/PF-ENV-ISO-01/repair-02/manifest.json`
+- `docs/engineering/evidence/PF-ENV-ISO-01/repair-02/raw/cutover.log`
+- `docs/engineering/evidence/PF-ENV-ISO-01/repair-02/raw/suite.log`
+- `docs/engineering/evidence/PF-ENV-ISO-01/repair-02/raw/types.log`
 
 ## 逐条判据结论
 
-| 判据 | 本轮结论 |
+| 判据 | 结论 |
 | --- | --- |
-| C1 | 本地临时根及端口替身下独立目录、数据和释放行为通过。原生端口未重验。 |
-| C2 | 同目录、父子两方向及普通时钟错误在临时夹具中被拒绝；保留联合作业的对照。独立复验另计。 |
-| C3 | 本轮差异仅限原合同授权文件及新证据。按精确基线的回执、测试和类型检查留有原件。 |
+| B3-R1 | 不能兼容未经核实的活动旧记录。明确文档支持有序切换，不支持混合版本。临时夹具验证原所有者释放后接收恢复，仍拒绝重叠且不影响其他所有者。 |
+| C1 | 本轮隔离测试 19/19，端口为替身。此前独审跨进程登记结果的代码无变化；本轮未重跑跨进程或原生 TCP。 |
+| C2 | 原有日历与目录校验实现不变；回归保持。 |
+| C3 | 仅追加证据和更新本包回执，旧回执可由基线取回，原证据均未改动。 |
 
 ## 验证证据
 
-先红：在基线运行新增正常配置用例，目录矩阵和日历用例分别退出 1。后绿：同一套环境隔离测试在纯内存 TCP 替身下运行，19/19，退出 0；实际 CLI D9 拒绝非法日期；类型检查退出 0。先红、后绿和首次不完整替身输出均在证据清单中。旧回执保持可由基线提交定位，旧原生、替身和全量验证原件从未改动。
+先红：旧所有者活动时不重叠的新请求仍受阻，混合可用性的原独审结果仍成立，本轮不冒充修复。后绿：按顺序由夹具的旧所有者正常释放后，分别验证不重叠的登记及释放隔离；该切换验证退出 0。环境套件内存替身 19/19 和类型检查均退出 0。详见原始输出及清单。
 
 ## 未验证
 
-未跑真实端口、独立跨进程争用和全项目全量回归；旧独审核对中原生 loopback 受 EPERM，旧替身 4/6，旧全量 1,189 过、37 败，原因未独立核实。本轮新替身结果不能代替上述实测与独审。不接真实 DB、密钥或外部服务。
+未操作真实环境、旧用户资源或生产切换。原生 TCP、全量项目回归、崩溃后登记恢复未验证。混合版本放行不在可交付证明中，需独立审核认可切换条件，未签审计或正式门禁。
 
 ## 自决记录
 
-用短时目录登记锁串联判定和写入，对活动目录元数据不明及登记冲突保守拒绝。现有锁所有者的操作不被接管，异常残留须由环境负责人另行处理。严格日期比较保留合法 UTC 声明和毫秒截断。未修改 doctor、重写原始证据，或操作正式 gate、push、签署。
+旧键仅提供路径的不可逆摘要，owner.json 不储存路径。不能凭猜测重建关系，也不能让旧写入者绕过新登记锁。维持原实现，不在本任务内代所有者释放或改写记录。
 
 ## 需要人工复核
 
-以新的确切提交、对应回执及清单固定独审，原生与替身证据分别记账。
+核对实际部署能否停发旧版任务、由各自所有者有序释放并确认写入者停止；未满足不得切换。
 
 ## 需要决定
 
@@ -58,7 +52,7 @@ verified_against: 6bf50bc88c27c1984fe5e25b27131f669f6269d9
 
 ## 经验系统交付检查
 
-- 采纳 LESSON-GEN-005：保持临时资源和证据分别归属，不接入真实业务服务。
+- 采纳 LESSON-GEN-005：使用一次性资源和所有者分离的正常操作。
 - 新增：无新增。
 
 ## 本次发现

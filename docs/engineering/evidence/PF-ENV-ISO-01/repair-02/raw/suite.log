@@ -1,0 +1,30 @@
+$ node --import ../scratch/standin.mjs --test tests/environment-isolation.test.ts
+✔ C1: two tasks in independent temp roots, dynamic ports, DB doubles and injected clocks do not cross-talk (13.616875ms)
+✔ C2: reused declared port is rejected before startup and writes nothing (0.872042ms)
+✔ C2: a port bound by another owner is rejected without terminating it (0.788291ms)
+✔ C2: a port leased by an active task cannot be reused by a second task (2.531875ms)
+✔ C2: the same database key is rejected before startup (0.74325ms)
+✔ C2: a shared or outside-workspace writable dependency directory is rejected before startup (1.435875ms)
+✔ C2: a missing required variable is rejected and only source/presence is reported (0.504167ms)
+✔ C2: target root drift, head drift and unverifiable head are rejected before startup (1.30225ms)
+✔ invalid isolation declarations fail closed with a hint (0.438875ms)
+✔ doctor CLI runs environment preflight read-only and never prints a runtime secret (178.737625ms)
+✔ doctor CLI rejects each unsafe declaration in D9 with exit 1 and no socket/path side effects (1038.112208ms)
+✔ doctor CLI reports malformed isolation JSON as D9 fail without a stack trace (162.581417ms)
+▶ separately registered directory claims reject active ancestry overlaps without taking leases
+  ✔ equal (7.075958ms)
+  ✔ parent first (7.531917ms)
+  ✔ child first (8.007875ms)
+  ✔ siblings (10.19625ms)
+  ✔ shared spelling prefix only (7.890125ms)
+✔ separately registered directory claims reject active ancestry overlaps without taking leases (41.285208ms)
+✔ calendar dates are checked without UTC normalization, including doctor D9 (503.0095ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2038.109042
+[exit code: 0]
