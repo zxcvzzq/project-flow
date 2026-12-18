@@ -1,0 +1,30 @@
+(node:51553) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1431/C2-offline-entry/scratch/parent-tests.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/zhuzhaoqi/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1431/C2-offline-entry/scratch/parent-tests.ts:3
+import { advanceExactResume, createExactResumeProjection } from './parent-role-session.ts';
+         ^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module './parent-role-session.ts' does not provide an export named 'advanceExactResume'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:319:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:422:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.14.1
+✖ /Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1431/C2-offline-entry/scratch/parent-tests.ts (71.712208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.699292
+
+✖ failing tests:
+
+test at ../scratch/parent-tests.ts:1:1
+✖ /Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/resume-1431/C2-offline-entry/scratch/parent-tests.ts (71.712208ms)
+  'test failed'
