@@ -1,0 +1,26 @@
+{
+  "task": "DEMO-REJECT",
+  "experience": "DEMO-EXP-001",
+  "fixture": true,
+  "operations": [
+    {
+      "id": "queue",
+      "changes": "item.state"
+    },
+    {
+      "id": "publish",
+      "changes": "item.state"
+    },
+    {
+      "id": "state-read",
+      "reads": "item.state"
+    }
+  ],
+  "serial": [
+    "queue",
+    "publish",
+    "state-read"
+  ],
+  "parallelQueries": [],
+  "querySharesMutableState": true
+}

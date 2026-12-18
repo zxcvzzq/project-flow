@@ -1,0 +1,27 @@
+{
+  "task": "DEMO-ADOPT",
+  "experience": "DEMO-EXP-001",
+  "fixture": true,
+  "operations": [
+    {
+      "id": "queue",
+      "changes": "item.state"
+    },
+    {
+      "id": "publish",
+      "changes": "item.state"
+    },
+    {
+      "id": "view",
+      "reads": "catalog.state"
+    }
+  ],
+  "serial": [
+    "queue",
+    "publish"
+  ],
+  "parallelQueries": [
+    "view"
+  ],
+  "querySharesMutableState": false
+}

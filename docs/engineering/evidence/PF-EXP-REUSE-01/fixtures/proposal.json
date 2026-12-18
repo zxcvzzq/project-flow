@@ -1,0 +1,10 @@
+{
+  "schema": "pf-experience-manual-proposal.example.v1",
+  "status": "proposed-not-approved",
+  "exposure": "synthetic-only",
+  "experience": "DEMO-EXP-001",
+  "sourceTask": "DEMO-SRC",
+  "receivingTask": "DEMO-ADOPT",
+  "nextAction": "human-review-only",
+  "writesGlobalLibrary": false
+}

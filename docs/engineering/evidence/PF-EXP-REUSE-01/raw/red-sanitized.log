@@ -1,0 +1,26 @@
+✖ experience reuse template defines separate link slots, a provenance chain and a manual-only promotion decision (0.514041ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.123208
+
+✖ failing tests:
+
+test at tests/experience-reuse.test.ts:86:1
+✖ experience reuse template defines separate link slots, a provenance chain and a manual-only promotion decision (0.514041ms)
+  Error: ENOENT: no such file or directory, open '<isolated-E5-checkout>/docs/engineering/templates/经验复用与晋升.md'
+      at readFileSync (node:fs:440:20)
+      at TestContext.<anonymous> (file://<isolated-E5-checkout>/tests/experience-reuse.test.ts:87:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<isolated-E5-checkout>/docs/engineering/templates/经验复用与晋升.md'
+  }

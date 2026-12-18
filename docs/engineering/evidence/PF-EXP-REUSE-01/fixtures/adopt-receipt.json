@@ -1,0 +1,12 @@
+{
+  "task": "DEMO-ADOPT",
+  "experience": "DEMO-EXP-001",
+  "decision": "adopted",
+  "hasDelivery": true,
+  "applicable": "两个写者共享目标状态；视图依赖不触及该目标",
+  "invalidWhen": "视图与目标共享可变状态时需重审",
+  "reason": "接收 A 的隔离只读查询与来源一致，实际产物证明了顺序，采用串行约束。",
+  "artifactSha256": "5f4d4ad0956a8b0d2193492089325771ed377b85ef1afc5c1a1d5c103a6efaac",
+  "disclosure": "synthetic-only",
+  "sourceTask": "DEMO-SRC"
+}
