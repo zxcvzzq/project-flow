@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ATTEMPT-OBS-01",
+  "actor": "replacement-builder-c1",
+  "generatedAt": "2026-12-18T00:46:52.544002+00:00",
+  "baseCommit": "01bc4985aaa0f77cc2153b553bbf881e2f3dc33f",
+  "artifacts": [
+    {
+      "path": "src/commands/managed-job.ts",
+      "size": 74441,
+      "sha256": "3de65463e1e6896da87dc87d0e9d9d9299686ebe8d032e8f0b02f4d0dc4919c4",
+      "source": "C1 isolated follow-up",
+      "time": "2026-12-18T00:46:52.544002+00:00"
+    },
+    {
+      "path": "tests/attempt-observation.test.ts",
+      "size": 10926,
+      "sha256": "756ee684c4ca1ba7546ad1888c1388eab22068f941a3704a7c48be56749c1d49",
+      "source": "C1 isolated follow-up",
+      "time": "2026-12-18T00:46:52.544002+00:00"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ATTEMPT-OBS-01.md",
+      "size": 2512,
+      "sha256": "1fa5421fea63e0f317100bd979a91ebb603cfd6bf4b597925f5c772985930b9f",
+      "source": "C1 isolated follow-up",
+      "time": "2026-12-18T00:46:52.544002+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0850/raw/green.log",
+      "size": 816,
+      "sha256": "de7b1b9696bba6fe005e720dc0745889aa31c0f48a608f736c4f17c9b6051038",
+      "source": "C1 isolated follow-up",
+      "time": "2026-12-18T00:46:52.544002+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0850/raw/journal.log",
+      "size": 1448,
+      "sha256": "e4cc538c7426188df7bb6df7b81373ce3758ffce5c28d0e6721ff19113a1f72c",
+      "source": "C1 isolated follow-up",
+      "time": "2026-12-18T00:46:52.544002+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0850/raw/red.log",
+      "size": 1152,
+      "sha256": "341eeec9b5066ad57c4064b218924c1199823731d5f3170479ee2ff198abbb35",
+      "source": "C1 isolated follow-up",
+      "time": "2026-12-18T00:46:52.544002+00:00"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0850/raw/typecheck.log",
+      "size": 83,
+      "sha256": "c4ed8d3535d011d3bcf962008448ee753279da0bd3eb6571441201059da5e48a",
+      "source": "C1 isolated follow-up",
+      "time": "2026-12-18T00:46:52.544002+00:00"
+    }
+  ]
+}

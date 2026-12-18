@@ -1,0 +1,23 @@
+$ node --test --test-name-pattern=M2|M3 duplicate event append|M4 v1-compatible projection tests/job-journal.test.ts
+✔ M2 terminal state and pending delivery share one txId in a single CAS commit (11.348791ms)
+✔ M2 re-committing an already-committed tx is idempotent (8.046833ms)
+✔ M2 CAS mismatch writes nothing (events/outbox byte-identical) (9.991667ms)
+✔ M2 crash after the prepare marker rolls back: no terminal, no outbox (9.310166ms)
+✔ M2 crash mid-append rolls the torn batch back fully (12.621375ms)
+✔ M2 crash right after the commit mark: recovery rebuilds the outbox by txId (I8 pair restored) (11.44425ms)
+✔ M2 orphan outbox (no committed terminal) is removed by recovery — never delivers a phantom (12.844ms)
+✔ M2 truncation: torn trailing line is dropped, rebuild equals pre-crash projection (19.390375ms)
+✔ M2 rebuild from shuffled stored events is identical (non-causal order independence) (128.529458ms)
+✔ M2 second terminal notification for one run is rejected (I4 mutual exclusion) (10.618375ms)
+✔ M2 invalid event input throws a structured JournalError without partial writes (1.857917ms)
+✔ M3 duplicate event append is a recorded no-op (idempotency key) (7.048417ms)
+✔ M4 v1-compatible projection: exit 0 missing_receipt reads as exitCode=0/failure=other (0.164542ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 342.44075
+[exit code: 0]

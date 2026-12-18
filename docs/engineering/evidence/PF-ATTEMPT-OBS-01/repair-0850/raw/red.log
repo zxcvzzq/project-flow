@@ -1,0 +1,32 @@
+$ node --test --test-name-pattern="already committed cancellation" tests/attempt-observation.test.ts
+✖ C1 follow-up: recovery report preserves an already committed cancellation after a policy stop (28.662917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 166.954292
+
+✖ failing tests:
+
+test at tests/attempt-observation.test.ts:153:1
+✖ C1 follow-up: recovery report preserves an already committed cancellation after a policy stop (28.662917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'needs_assignment'
+  - 'cancelled'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/C1/followup-0850/candidate/tests/attempt-observation.test.ts:171:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'needs_assignment',
+    expected: 'cancelled',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[exit code: 1]

@@ -905,7 +905,10 @@ async function recoverPass(
   // A durable policy stop requires human handling. This observer does not
   // interpret it as quota, mutate the evidence, or invoke the existing driver.
   if (projectAttemptObservations(events, isoToMs(now)).some((row) => row.finished?.outcome === 'policy')) {
-    return { ok: true, runId, state: 'needs_assignment', decided: [POLICY_REVIEW_REASON],
+    const recordedState = String(ledger.reducerFor(runId).project().state);
+    const terminal = isTerminalState(recordedState);
+    return { ok: true, runId, state: terminal ? recordedState : 'needs_assignment',
+      decided: terminal ? [] : [POLICY_REVIEW_REASON],
       launches: [], quarantined: [], notifications: [], fsyncs: ledger.fsyncCount };
   }
   const plan = fullPlan(events);

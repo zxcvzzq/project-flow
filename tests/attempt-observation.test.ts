@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { JobJournal, type EventInput } from '../src/core/job-journal.ts';
 import { projectAttemptObservations } from '../src/core/attempt-observation.ts';
-import { jobRecover, jobStatus } from '../src/commands/managed-job.ts';
+import { ManagedLedger, jobRecover, jobStatus } from '../src/commands/managed-job.ts';
 
 const baseline = Date.parse('2025-04-02T00:00:00.000Z');
 const minutes = (n: number) => baseline + n * 60_000;
@@ -29,6 +29,13 @@ function fixture(t: { after(fn: () => void): void }) {
   const start = () => journal.commitTransition({ runId, expectedStateVersion: 1, txId: 'started', events: [event('attempt_started', 1)] });
   const replay = (minute: number) => projectAttemptObservations(JobJournal.open(root, project).readEvents(), minutes(minute))[0]!;
   return { root, project, journal, submit, start, push, replay };
+}
+
+function disableRecoveryDriver(t: TestContext) {
+  t.mock.method(ManagedLedger.prototype, 'recoverJournal', () => {});
+  t.mock.method(ManagedLedger.prototype, 'sender', () => { throw new Error('must not reach notification driver'); });
+  t.mock.method(ManagedLedger.prototype, 'appendEvents', () => { throw new Error('must not append in driver'); });
+  t.mock.method(ManagedLedger.prototype, 'commitState', () => { throw new Error('must not transition in driver'); });
 }
 
 test('observations replay across reopen: queue/start/useful progress/checkpoint and idle boundaries', (t) => {
@@ -92,6 +99,7 @@ test('policy evidence pauses recovery before process, assignment or notification
   f.push('process_exit', 3, { payload: { exitCode: 1 } });
   f.push('attempt_observed_stop', 4, { digestRef: evidence, payload: { reason: 'policy' } });
   const before = readFileSync(f.journal.eventsFile);
+  disableRecoveryDriver(t);
   const result = await jobRecover({ runId, ledgerRoot: f.root, now: new Date(minutes(100)).toISOString() });
   assert.equal(result.state, 'needs_assignment');
   assert.deepEqual(result.decided, ['policy_observation:human_review']);
@@ -147,4 +155,28 @@ test('C1 repair: uncommitted WAL start cannot leave a phantom idle marker after 
     assert.deepEqual(reopened.recordAttemptIdleNotices(runId, minutes(90)), []);
     assert.deepEqual(reopened.readOutboxRecords(), []);
   }
+});
+
+
+test('C1 follow-up: recovery report preserves an already committed cancellation after a policy stop', async (t) => {
+  const f = fixture(t); f.submit(); f.start();
+  f.push('attempt_observed_stop', 2, { digestRef: evidence, payload: { reason: 'policy' } });
+  f.journal.commitTransition({ runId, expectedStateVersion: 2, txId: 'cancelled',
+    events: [{ eventId: 'cancelled-3', runId, type: 'terminal_recorded', ts: new Date(minutes(3)).toISOString(),
+      attempt: 1, payload: { finalState: 'cancelled' } }] });
+  const prior = readFileSync(f.journal.eventsFile);
+  const status = jobStatus({ runId, ledgerRoot: f.root, observedAtMs: minutes(90) });
+  assert.equal(status.state, 'cancelled');
+  assert.equal(status.stateVersion, 3);
+  assert.equal(status.attemptObservations[0]?.finished?.evidenceRef, evidence);
+
+  // No actual recovery, launch, transport, or writable driver operation.
+  disableRecoveryDriver(t);  const result = await jobRecover({ runId, ledgerRoot: f.root, now: new Date(minutes(90)).toISOString() });
+  assert.equal(result.state, status.state);
+  assert.deepEqual(result.decided, []);
+  assert.deepEqual(result.launches, []);
+  assert.deepEqual(result.notifications, []);
+  assert.deepEqual(result.quarantined, []);
+  assert.deepEqual(readFileSync(f.journal.eventsFile), prior);
+  assert.deepEqual(f.journal.readOutboxRecords(), []);
 });
