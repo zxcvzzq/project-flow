@@ -186,3 +186,53 @@ test('D2 CLI binds the pinned Markdown declaration to the selected candidate bef
   assert.deepEqual(selected.history.map((row: { auditDetails: { originalCandidateBinding: string } }) =>
     row.auditDetails.originalCandidateBinding), ['verified', 'not-verified', 'not-verified', 'not-verified', 'not-verified']);
 });
+
+// Fixture-only metadata. These local records cannot issue or verify authorization.
+function alignedOriginalCase(t: Parameters<typeof fixture>[0], declaration: (a: string, b: string) => string) {
+  const f=fixture(t,false);
+  const {fixCommit:candidate,...context}=f.base;
+  const text='\uFEFF\r\n---\r\n'+declaration(f.candidate,candidate)+'\r\n---\r\n# Fictional observation\r\n';
+  f.save('aligned-review.md',text);
+  const source=f.commit('metadata-only review');
+  f.save('aligned-index.json',{
+    schema:'pf-finding-audit.v1',taskId:context.taskId,candidate,role:'auditor',reviewerId:'fixture-reviewer',
+    original:f.pin(source,'aligned-review.md'),findings:[{id:'F-1',criterionId:'C1'}],
+  });
+  const audit=f.pin(f.commit('local bookkeeping metadata only'),'aligned-index.json');
+  const head=f.git('rev-parse','HEAD');
+  const status=f.git('status','--porcelain');
+  return { f, record:()=>f.record({...context,candidate,audit,disposition:'accepted'}), head, status };
+}
+
+test('D2 margin: aligned flat matching original is verified, without authorizing anything',(t)=>{
+  const x=alignedOriginalCase(t,(_old,candidate)=>'  title: fictional\r\n# note\r\n  verified_against: "'+candidate+'" # original');
+  const value=json(x.record(),0);
+  assert.equal(value.auditDetails.originalCandidateBinding,'verified');
+  assert.equal(value.releaseAuthorization,'not-issued');
+  assert.equal(value.actorIdentity,'unverified-metadata');
+  assert.equal(x.f.git('rev-parse','HEAD'),x.head);
+  assert.equal(x.f.git('status','--porcelain'),x.status);
+});
+
+test('D2 margin: aligned flat old candidate refuses append even with a current index',(t)=>{
+  const x=alignedOriginalCase(t,(old)=>'  title: fictional\r\n  verified_against: '+old);
+  assert.match(json(x.record(),1).error.message,/original.*candidate/i);
+  assert.equal(existsSync(x.f.ledger),false);
+  assert.equal(x.f.git('rev-parse','HEAD'),x.head);
+  assert.equal(x.f.git('status','--porcelain'),x.status);
+});
+
+test('D2 margin: nested, multiline, duplicate and short controls stay unverified',(t)=>{
+  for(const decl of [
+    (old:string)=>'  audit:\r\n    verified_against: '+old+'\r\n  title: fictional',
+    (old:string)=>'  note: |\r\n    verified_against: '+old+'\r\n  title: fictional',
+    (_old:string,candidate:string)=>'  title: fictional\r\n  verified_against: '+candidate+'\r\n  verified_against: '+candidate,
+    (_old:string,candidate:string)=>'  title: fictional\r\n  verified_against: '+candidate.slice(0,12),
+  ]){
+   const x=alignedOriginalCase(t,decl);
+   const value=json(x.record(),0);
+   assert.equal(value.auditDetails.originalCandidateBinding,'not-verified');
+   assert.equal(value.releaseAuthorization,'not-issued');
+   assert.equal(value.actorIdentity,'unverified-metadata');
+  }
+});

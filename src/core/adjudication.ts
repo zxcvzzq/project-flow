@@ -163,11 +163,26 @@ function originalCandidateBinding(report: string, candidate: string): AuditIndex
 
   const lines = report.replace(/^\uFEFF/u, '').split(/\r?\n/u);
   const open = lines.findIndex((line) => line.trim() !== '');
-  const declarations = lines.slice(open + 1, bodyStartLine - 2)
-    .flatMap((line) => {
-      const match = /^verified_against[ \t]*:[ \t]*(.*)$/u.exec(line);
-      return match === null ? [] : [match[1]!.trim()];
-    });
+  const header = lines.slice(open + 1, bodyStartLine - 2);
+  // The canonical parser accepts uniformly indented flat fields. Remove only
+  // the common margin, preserving relative indentation in nested/block text.
+  // Blank and comment lines do not establish a declaration column.
+  let margin: string | undefined;
+  for (const line of header) {
+    if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
+    const indentation = /^[ \t]*/u.exec(line)![0];
+    if (margin === undefined) margin = indentation;
+    else {
+      let common = 0;
+      while (common < margin.length && margin[common] === indentation[common]) common++;
+      margin = margin.slice(0, common);
+    }
+  }
+  const declarations = header.flatMap((line) => {
+    const content = line.startsWith(margin ?? '') ? line.slice(margin?.length ?? 0) : line;
+    const match = /^verified_against[ \t]*:[ \t]*(.*)$/u.exec(content);
+    return match === null ? [] : [match[1]!.trim()];
+  });
   const exact = declarations.map((value) => {
     const match = /^(?:"([a-f0-9]+)"|'([a-f0-9]+)'|([a-f0-9]+))(?:[ \t]+#.*)?$/iu.exec(value);
     const id = (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').toLowerCase();

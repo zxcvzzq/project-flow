@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ADJUDICATE-01",
+  "actor": "replacement-d2-builder",
+  "baseCommit": "a1aa3c96146fade638d9287b2f8c00f722f93465",
+  "binding": "containing commit pinned by outer readback",
+  "entries": [
+    {
+      "path": "src/core/adjudication.ts",
+      "size": 15375,
+      "sha256": "7ed7ca2885f995098f034da26a35a3beff3d1aa79f6e752fc29d552c26aa3631",
+      "blob": "7cab3a19bb4b02ca6b6fb96cd3bc322efcf72564"
+    },
+    {
+      "path": "tests/adjudicate.test.ts",
+      "size": 14156,
+      "sha256": "d21ec14e857964b66a93aae28f217890edf7c66b6e5c836566fa5c1af41a975f",
+      "blob": "d6f827d2fdc7bbf50a726c54e1d78660bd7bb5b5"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ADJUDICATE-01.md",
+      "size": 2614,
+      "sha256": "ac0f1c619af6a7842403e293b399f29770d644e1eaff296e356b54a451788a90",
+      "blob": "848cd2db001673c00bdfed3f22fb0dae7fc3af87"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/repair-0900/red.log",
+      "size": 3350,
+      "sha256": "f9e0f83414a62b42c2c74afea9729b6b8ec1f9f806048cf1d1dc7fa63b1b9951",
+      "blob": "4661a2cc39ae0c0981b85f30145ef6d594efbc6b"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/repair-0900/green.log",
+      "size": 923,
+      "sha256": "e427d87015aad2031f2672df5e18e3f6ea9424c419fafcefab6702cebed9e3a8",
+      "blob": "39bcde0b98c23504a553cc717b4978ca94173b71"
+    }
+  ]
+}

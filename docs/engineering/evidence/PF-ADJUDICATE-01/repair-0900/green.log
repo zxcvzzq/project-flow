@@ -1,0 +1,22 @@
++ PF_D2_BOOKKEEPING_ONLY=1 node --test tests/adjudicate.test.ts
+✔ D2 CLI pins fixed, accepted and deferred findings with exact coverage and history, never authorization (3103.134167ms)
+✔ D2 CLI rejects unsupported, stale and conflicting dispositions without rewriting ledger bytes (2081.45725ms)
+✔ D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping (3366.981875ms)
+✔ D2 margin: aligned flat matching original is verified, without authorizing anything (521.884875ms)
+✔ D2 margin: aligned flat old candidate refuses append even with a current index (534.366459ms)
+✔ D2 margin: nested, multiline, duplicate and short controls stay unverified (2130.681625ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11819.12275
+targeted_exit=0
++ npm run typecheck
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+typecheck_exit=0

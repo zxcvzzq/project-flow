@@ -1,0 +1,59 @@
+✖ D2 margin: aligned flat matching original is verified, without authorizing anything (526.960375ms)
+✖ D2 margin: aligned flat old candidate refuses append even with a current index (520.249792ms)
+✔ D2 margin: nested, multiline, duplicate and short controls stay unverified (2058.20875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3183.447708
+
+✖ failing tests:
+
+test at tests/adjudicate.test.ts:207:1
+✖ D2 margin: aligned flat matching original is verified, without authorizing anything (526.960375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'not-verified'
+  - 'verified'
+
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D2/followup-0900/candidate/tests/adjudicate.test.ts:210:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'not-verified',
+    expected: 'verified',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/adjudicate.test.ts:217:1
+✖ D2 margin: aligned flat old candidate refuses append even with a current index (520.249792ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":true,"releaseAuthorization":"not-issued","actorIdentity":"unverified-metadata","replayed":false,"recordCount":1,"decision":{"taskId":"FIXTURE-D2","candidate":"b963da2b988978511a417865cd505f8d2df58343","findingId":"F-1","sequence":1,"at":"2026-12-18T01:00:00.000Z","disposition":"accepted","actor":{"id":"synthetic-owner","role":"owner","ref":"fixture-note-only"},"reason":"Synthetic finding now has a later revision.","audit":{"commit":"46ebf75848dfb007ed7892e3ef5662796392a114","path":"aligned-index.json","blob":"8b679848a45816e4a5084e2c169eedae19d1519b","sha256":"510f68661797be13bed3c610f28777f65c40fbcefb85ad294bc35c2b26c39957"}},"auditDetails":{"original":{"commit":"4178324570c9880bcdcd8a2ad7e38b4be2a8534d","path":"aligned-review.md","blob":"4c68059c153946f2058b47fc0bcb467c8ea42758","sha256":"11fed729b4b3e6238c79846e0570f18aa73ba4c10ddd142fefd4a2e039ef1c72"},"originalCandidateBinding":"not-verified","reviewerId":"fixture-reviewer","findings":[{"id":"F-1","criterionId":"C1"}]}}
+
+
+  0 !== 1
+
+      at json (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D2/followup-0900/candidate/tests/adjudicate.test.ts:63:10)
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D2/followup-0900/candidate/tests/adjudicate.test.ts:219:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+baseline_exit=1
