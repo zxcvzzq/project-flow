@@ -1,0 +1,12 @@
+{
+  "task": "DEMO-REJECT",
+  "experience": "DEMO-EXP-001",
+  "decision": "rejected",
+  "hasDelivery": true,
+  "applicable": "要求视图与被写对象隔离；本接收任务不满足",
+  "invalidWhen": "查询和写者访问同一可变目标",
+  "reason": "接收 B 的查询读到同一可变状态；拒绝来源的独立查询规则，改为把查询放在串行链最后。",
+  "artifactSha256": "c230643ab7202e13ee23dc3eb2a7357dc5917190d64dc056d278e39e655dd95a",
+  "disclosure": "synthetic-only",
+  "sourceTask": "DEMO-SRC"
+}

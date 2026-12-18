@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-EXP-REUSE-01",
+  "baseCommit": "a92421ca2769b83a0389e4c3b7d540fd0bc7dd46",
+  "model": "unverified",
+  "selfReferencePolicy": "Exact delivery commit and manifest blob bound externally; this manifest hashes every other scoped artifact, not itself.",
+  "entries": [
+    {
+      "path": "docs/engineering/templates/经验复用与晋升.md",
+      "size": 3553,
+      "sha256": "8fab2bf3aa2b65d9a1bed2b6f9274dd89cb14fb4aaa07b6d341dc57c957eda3f",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "tests/experience-reuse.test.ts",
+      "size": 9572,
+      "sha256": "441ffff136171cdd5a222aa3c435685532bb3d0eee8fef5dd6d0b6cba4fbcba1",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/adopt-artifact.json",
+      "size": 415,
+      "sha256": "5f4d4ad0956a8b0d2193492089325771ed377b85ef1afc5c1a1d5c103a6efaac",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/adopt-receipt.json",
+      "size": 521,
+      "sha256": "5fd24bbf86967e2b491f416d44840da6f5a5c7b9edda6b73922d73275a992944",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/adopt-taskbook.md",
+      "size": 325,
+      "sha256": "9a5961533ac4f54ea634cfc2afc380b4c4c5748e0dde30f0ebc4705595aba135",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/index.md",
+      "size": 620,
+      "sha256": "51bcb519dc86db83c3da152607176673018161e982a740372f3ed7021d8d0b0f",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/proposal.json",
+      "size": 290,
+      "sha256": "db90cea65fbed5c6ff550866ad7695fbe4f020efdd891472f4b469bf3661203e",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/reject-artifact.json",
+      "size": 422,
+      "sha256": "c230643ab7202e13ee23dc3eb2a7357dc5917190d64dc056d278e39e655dd95a",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/reject-receipt.json",
+      "size": 535,
+      "sha256": "205effc1db9778fa8fc7668b98e822b4ea930a351a2ffeddd0f102925dc8c2fd",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/reject-taskbook.md",
+      "size": 317,
+      "sha256": "29c18644b45af848a571f9d4b00a46641d2a28e5aea90ca35b83799f1bb2134b",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/source-artifact.json",
+      "size": 413,
+      "sha256": "4214c8ce49ae008d69ef269bcd4af00b9745d21d04d3007df92c938fbbc2467a",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/source-receipt.json",
+      "size": 502,
+      "sha256": "7b48e3d6873732680b4e3b1e39f9c0646bc743667e8778faa39fc72cb19b229b",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/source-taskbook.md",
+      "size": 356,
+      "sha256": "1fef0361f6f4c0bc2cfff698142214a15d039a2211834ed706e4d508b7c9af38",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/fixtures/source-verification.json",
+      "size": 385,
+      "sha256": "0dd91348023420dbcfef0bcd054bab548fa254d0b9a35ff0418dee9a1222a381",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/negative.md",
+      "size": 715,
+      "sha256": "698d4cab9545e039aaf86ae20f0de44d378813cb66582c21917239ac361f5dd7",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/positive.md",
+      "size": 630,
+      "sha256": "82dd606641a285890bb017c89cb7db9ab881f751d2f7a91b38340dccd073821e",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/raw/red-sanitized.log",
+      "size": 1106,
+      "sha256": "284370143100bc70d9774dda566a78da884c0516d46f9be4d9d2a3717746e7f6",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/raw/targeted.log",
+      "size": 5227,
+      "sha256": "7a445a5666294b82975507e2beedc71b16199518402cdbf4f9e172ec4c1aeb33",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/raw/typecheck.log",
+      "size": 48,
+      "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-EXP-REUSE-01/regression.md",
+      "size": 352,
+      "sha256": "5826fe41f2f782579318afedb054913228280f27ebc9ec7f65670b6c51657db2",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EXP-REUSE-01.md",
+      "size": 4939,
+      "sha256": "632bd1e75799afe1d2394dbaccdd16fa10207f67553caf636b492146b5056843",
+      "actor": "replacement-builder-e5",
+      "time": "2026-12-18T00:51:57.996106+00:00",
+      "role": "builder"
+    }
+  ]
+}

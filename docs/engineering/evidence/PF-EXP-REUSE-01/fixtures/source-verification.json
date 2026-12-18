@@ -1,0 +1,9 @@
+{
+  "mode": "independent-synthetic",
+  "status": "verified",
+  "task": "DEMO-SRC",
+  "experience": "DEMO-EXP-001",
+  "artifactSha256": "4214c8ce49ae008d69ef269bcd4af00b9745d21d04d3007df92c938fbbc2467a",
+  "check": "只读重算合成产物的排序及隔离，来源摘要一致。此为可重放的合成验证记录，不是正式独审签名。",
+  "disclosure": "synthetic-only"
+}

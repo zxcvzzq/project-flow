@@ -1,0 +1,11 @@
+{
+  "task": "DEMO-SRC",
+  "experience": "DEMO-EXP-001",
+  "decision": "source",
+  "hasDelivery": true,
+  "applicable": "同仓、两个耦合写者和一个独立只读查询",
+  "invalidWhen": "来源摘要变化、并发写者变化或输入隔离事实不可独立核实时失效",
+  "reason": "两个阻塞写者被串行化；独立只读查询不进入这条写序列。",
+  "artifactSha256": "4214c8ce49ae008d69ef269bcd4af00b9745d21d04d3007df92c938fbbc2467a",
+  "disclosure": "synthetic-only"
+}
