@@ -1,0 +1,70 @@
+$ node --import ../scratch/loopback-standin.mjs --test tests/environment-isolation.test.ts
+✖ C1: two tasks in independent temp roots, dynamic ports, DB doubles and injected clocks do not cross-talk (7.582083ms)
+✔ C2: reused declared port is rejected before startup and writes nothing (1.19925ms)
+✖ C2: a port bound by another owner is rejected without terminating it (1.169792ms)
+✔ C2: a port leased by an active task cannot be reused by a second task (5.106333ms)
+✔ C2: the same database key is rejected before startup (1.206625ms)
+✔ C2: a shared or outside-workspace writable dependency directory is rejected before startup (1.1815ms)
+✔ C2: a missing required variable is rejected and only source/presence is reported (0.573917ms)
+✔ C2: target root drift, head drift and unverifiable head are rejected before startup (2.138125ms)
+✔ invalid isolation declarations fail closed with a hint (0.457667ms)
+✔ doctor CLI runs environment preflight read-only and never prints a runtime secret (194.155666ms)
+✔ doctor CLI rejects each unsafe declaration in D9 with exit 1 and no socket/path side effects (1138.490417ms)
+✔ doctor CLI reports malformed isolation JSON as D9 fail without a stack trace (165.191542ms)
+▶ separately registered directory claims reject active ancestry overlaps without taking leases
+  ✔ equal (5.965042ms)
+  ✔ parent first (5.42575ms)
+  ✔ child first (5.204916ms)
+  ✔ siblings (6.90275ms)
+  ✔ shared spelling prefix only (8.207291ms)
+✔ separately registered directory claims reject active ancestry overlaps without taking leases (32.199291ms)
+✔ calendar dates are checked without UTC normalization, including doctor D9 (505.943584ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 17
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2153.587416
+
+✖ failing tests:
+
+test at tests/environment-isolation.test.ts:148:1
+✖ C1: two tasks in independent temp roots, dynamic ports, DB doubles and injected clocks do not cross-talk (7.582083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B3/candidate/tests/environment-isolation.test.ts:230:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/environment-isolation.test.ts:307:1
+✖ C2: a port bound by another owner is rejected without terminating it (1.169792ms)
+  AssertionError [ERR_ASSERTION]: preflight must not terminate the process holding the port
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B3/candidate/tests/environment-isolation.test.ts:322:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[exit code: 1]

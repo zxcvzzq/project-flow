@@ -1,0 +1,57 @@
+$ node --import ../loopback-standin.mjs --test --test-name-pattern="separately registered" tests/environment-isolation.test.ts
+▶ separately registered directory claims reject active ancestry overlaps without taking leases
+  ✔ equal (8.637583ms)
+  ✖ parent first (5.699208ms)
+  ✖ child first (5.609583ms)
+  ✔ siblings (7.513959ms)
+  ✔ shared spelling prefix only (8.213ms)
+✖ separately registered directory claims reject active ancestry overlaps without taking leases (36.384708ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 3
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.014167
+
+✖ failing tests:
+
+test at tests/environment-isolation.test.ts:717:64
+✖ parent first (5.699208ms)
+  AssertionError [ERR_ASSERTION]: []
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B3/scratch/baseline/tests/environment-isolation.test.ts:733:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B3/scratch/baseline/tests/environment-isolation.test.ts:717:56)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/environment-isolation.test.ts:717:64
+✖ child first (5.609583ms)
+  AssertionError [ERR_ASSERTION]: []
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B3/scratch/baseline/tests/environment-isolation.test.ts:733:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/B3/scratch/baseline/tests/environment-isolation.test.ts:717:56)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[exit code: 1]
