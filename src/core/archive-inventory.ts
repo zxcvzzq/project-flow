@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { devNull, tmpdir } from 'node:os';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 export const ARCHIVE_INVENTORY_SCHEMA = 'archive-inventory.v1';
 export const ARCHIVE_INVENTORY_SCHEMA_VERSION = 1;
@@ -329,6 +329,7 @@ interface SessionRecord {
   sourceSha256: string | null;
   targetResolved: string | null;
   targetInsideRoot: boolean;
+  targetExplicitlyOutside: boolean;
   targetCode: string | null;
   targetDetail: string | null;
 }
@@ -515,7 +516,8 @@ function inspectPath(rawPath: string, baseDir: string | null, roots: string[]): 
       allowed: false,
       inside: false,
       resolved: absolute,
-      exists: existsSync(absolute),
+      // An out-of-scope declaration must not cause even an existence probe.
+      exists: false,
       symlink: false,
       code: 'path-escape',
       detail: 'path escapes every explicit root',
@@ -1034,12 +1036,22 @@ function parseSessionsInputs(
       const baseDir = sourceRoot ?? (dirname(loaded.resolved) || null);
       let targetResolved: string | null = null;
       let targetInsideRoot = false;
+      let targetExplicitlyOutside = false;
       let targetCode: string | null = null;
       let targetDetail: string | null = null;
       if (targetRaw !== null) {
         const inspected = inspectPathForRoots(targetRaw, baseDir, roots);
         targetResolved = inspected.resolved;
         targetInsideRoot = inspected.inside && inspected.allowed;
+        const declaredPath = inspected.resolved;
+        // Only a lexical outside-root declaration can be excluded from local
+        // attribution. A path starting inside a root and escaping via a symlink
+        // stays ambiguous. Potential case/Unicode aliases likewise stay held.
+        targetExplicitlyOutside = !inspected.lexicalInside && inspected.code === 'path-escape' &&
+          declaredPath !== null && roots.every((root) => {
+            const scoped = relative(root.normalize('NFC').toLowerCase(), declaredPath.normalize('NFC').toLowerCase());
+            return scoped === '..' || scoped.startsWith('..' + sep) || isAbsolute(scoped);
+          });
         if (!inspected.allowed) {
           targetCode = inspected.code ?? 'path-escape';
           targetDetail = inspected.detail ?? 'session worktree path is outside explicit roots';
@@ -1063,6 +1075,7 @@ function parseSessionsInputs(
         sourceSha256: loaded.sha256,
         targetResolved,
         targetInsideRoot,
+        targetExplicitlyOutside,
         targetCode,
         targetDetail,
       });
@@ -1928,6 +1941,10 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
   const unresolvedSessions = new Map<SessionRecord, string>();
   for (const record of sessions) {
     if (record.stateKnown && !record.active) continue;
+    // This active row is still reported as manual-review for path-escape; it
+    // cannot establish any local association on its own. Conflicting/missing
+    // local hints, unknown states and malformed records still trigger holds.
+    if (record.active && record.targetExplicitlyOutside && record.branchRaw === null) continue;
     const missing: string[] = [];
     if (record.worktreeRaw !== null && (
       record.targetCode !== null || record.targetResolved === null || !workingPaths.has(record.targetResolved)

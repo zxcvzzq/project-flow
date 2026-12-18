@@ -1,62 +1,67 @@
 ---
-title: 交付记录 · PF-ARCHIVE-INVENTORY-01 · 活跃会话关联修订
+title: 交付记录 · PF-ARCHIVE-INVENTORY-01 范围证据返工
 doc_type: delivery_receipt
-status: DONE_WITH_UNVERIFIED
-owner: replacement-builder-d3-followup
+status: READY_FOR_REVIEW
+owner: replacement-builder-d3-scope
 last_verified: 2026-12-18
-verified_against: 2e22f75f2d68a1e0fece13d4cd145bb70cee5d03
+verified_against: c51c6bec029126c44fae0fa77c9d2b22e011e6db
 ---
+
+# 交付记录 · PF-ARCHIVE-INVENTORY-01
 
 ## 一句话结果
 
-活跃或状态未知的会话如无法将线索归到本次清单中的工作树和本地分支，不再将可能相关的可归档资源当成已确认闲置。可清楚归属的活跃目标仍保留，确认为非活跃的旧会话不额外拦截。此次只是分类修复，没有执行归档、清理或删除。
+仅针对明确在扫描根外、已知活跃且无分支提示的会话声明，把其自身留在人工复核，不再阻塞无关且证据齐备的扫描内条目；扫描仍只读，不核查范围外路径存在性。
 
 ## 变更文件
 
 - `src/core/archive-inventory.ts`
 - `tests/archive-inventory.test.ts`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/manifest.json`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/negative.md`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/positive.md`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/green.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/red.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/regression.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/typecheck-first.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/raw/typecheck.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0842/regression.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/matrix-observations.json`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/negative.md`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/positive.md`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/0850-baseline.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/0850-green.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/0850-red.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/0850-target.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/0850-types.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/criteria.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/raw/historical.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0850/manifest.json`
 
 ## 逐条判据结论
 
-- C1：本轮未改 detached 历史枚举与原始对象规则。正常多工作树的对照及已选范围回归通过。
-- C2：无目录、普通目录、无法解析的本地分支及未提供任何线索均使可能相关的候选待人工核实。混合明确与不明确线索时，已命中的资源保留，其余不能因不完整全局归属而放行。所有 10 个新对照实际 CLI 退出 0，引用、索引、登记、HEAD、样本文件内容和输入不变，destructiveActions 为空。
-- C3：实际变更只含核心、同包测试、独占证据和本回执；对照基线 `2e22f75f2d68a1e0fece13d4cd145bb70cee5d03`。原有回执和证据仍可从各自 Git 对象读取。此次是替换 Builder 交付，不是独立验收。
+| 判据 | 自验范围 |
+| --- | --- |
+| C1 | 合成多 worktree 的独有对象、已合入、活跃及原件记录继续通过。原模拟矩阵 24/24。 |
+| C2 | 根外资源保持 `manual-review` 并标记路径范围；明确根外且无竞争归属时，独立有证域内对象可保持 `pending-archive`。无法确定或相互矛盾的本地提示、未知状态及其他未解析记录保持保护；17/17 判据回放和新增七场景验证。 |
+| C3 | 冻结允许范围及本轮清单；旧证据、Git refs、索引、工作树内容保留。 |
 
 ## 验证证据
 
-- 先红：精确未改父版本，新测试 0/1、exit 1。第一项问题保留了待归档的历史工作树而非待人工核实。后绿：同一测试在候选 1/1、exit 0，测试内的十组实际 CLI 输出全部符合预期。
-- 代表性正常和边界回归 7/7、exit 0；最终类型检查 exit 0。首次实现检查发现诊断路径的 null 类型错误，输出保留，已改为有路径才赋值。
-- 命令、退出码和快照结果在该包的 repair-0842。旧独审的历史矩阵 24/24 及 17 项补充原件是历史对象证据，不作为本次 Builder 复验。历史 deveco-ds-flash 声称与 DSH headless 启动记录均不改，实际服务模型未验证。
+先红：精确父提交 c51c6bec029126c44fae0fa77c9d2b22e011e6db 未改源代码运行原目标套件 9/10，退出 1；新增目标 0/1，退出 1。后绿：完整当前目标套件 11/11，包含原 10/10 和新增七子场景；历史重建 24/24、独立判据重建 17/17，类型检查退出 0。日志记录实际入口命令、退出和原件，见 repair-0850/raw。先前的历史审计不替换。
 
 ## 未验证
 
-本候选的独立原 24 项与补充 17 项矩阵、全量测试、真实会话或真实账本未验证。未归档、未删除，未执行正式 gate 或签署。
+合成Git与局部范围判断；未运行真实台账关联、外部目录访问、归档/删除/恢复、全量回归、生产动作或模型身份验证。领域外路径是按已声明根的字面权限范围判断，不对其实际内容、存在性或身份做任何证明。提供者和实际服务模型未经验证。
 
 ## 自决记录
 
-对归档资格使用同一次、既有工作树读取的 canonical 登记清单，不增加其他仓库探测。会话状态的可读性与关联的可解析性分别判断；不能根据一个未关联上的活跃目标反证其他资料闲置。已明确的工作树或分支线索继续保护其目标。
+根外声明在上游路径检查退出时不尝试探测是否存在；只对明确不占用扫描内归属的活跃声明避免全局 hold。其他不完整材料继续让潜在相关资源停在人工复核。
 
 ## 需要人工复核
 
-按精确当前子提交、原回执 blob 与证据清单逐项复验；确认十项普通配置及原冻结矩阵，观察 Git 和样本字节均保持不变。
+核对确切提交、范围对照和读回原件；仅独立复验可以解除本次退修。
 
 ## 需要决定
 
-无新增
+无
 
 ## 经验系统交付检查
 
-采纳 LESSON-GEN-009：用无写操作的读取器和一次性仓快照证明事实；保留旧失败与真实退出码。
+- 采纳 LESSON-GEN-009：边界夹具固定在一次性本地根，并逐项对照查询前后状态。
+- 无新增。
 
 ## 本次发现
 
-无新增经验
+无新增经验候选。

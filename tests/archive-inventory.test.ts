@@ -1027,3 +1027,57 @@ test('D3 0842: active unresolved target holds possible resources without changin
       exit: run.status, unchanged: report.readOnlyCheck.unchanged, destructiveActions: report.destructiveActions }));
   }
 });
+
+test('D3 0850: exclusively external paths do not taint local history, but any ambiguous association still holds it', (t) => {
+  const f = makeFixture();
+  t.after(f.cleanup);
+  const a = addWorktree(f, 'local-a', 'local-a', 'main');
+  const b = addWorktree(f, 'local-b', 'local-b', 'main');
+  const external = join(f.base, 'fixture-external-sentinel');
+  const sentinel = 'synthetic outside contents should not be in the inventory\n';
+  writeFileSync(external, sentinel);
+  const artifact = writeArtifact(f, 'scope.md', 'exact local evidence\n');
+  const ledger = writeLedger(f, [a, b].map((path, index) => {
+    const branch = index === 0 ? 'local-a' : 'local-b';
+    return { id: branch, repository: '.', branch, worktree: '.worktrees/' + branch,
+      commit: f.git(path, ['rev-parse', 'HEAD']).trim(), owner: 'fixture', ownerConfirmed: true,
+      artifact: 'artifacts/scope.md', sha256: artifact.sha256 };
+  }));
+  const externalAbsolute = { id: 'external', state: 'active', worktree: external };
+  const pending = 'pending-archive';
+  const review = 'manual-review';
+  const cases: ReadonlyArray<readonly [string, unknown[], readonly string[]]> = [
+    ['outside absolute', [externalAbsolute], [pending, pending]],
+    ['outside relative', [{ ...externalAbsolute, worktree: '../fixture-external-sentinel' }], [pending, pending]],
+    ['outside plus known local branch', [{ ...externalAbsolute, branch: 'local-a' }], ['keep', review]],
+    ['outside plus unresolved branch', [{ ...externalAbsolute, branch: 'unresolved' }], [review, review]],
+    ['outside plus malformed association', [{ ...externalAbsolute, branch: 14 }], [review, review]],
+    ['outside plus unknown state itself', [{ ...externalAbsolute, state: 'unknown' }], [review, review]],
+    ['outside alongside a separate unresolved active row',
+      [externalAbsolute, { id: 'missing', state: 'active', worktree: '.worktrees/missing' }], [review, review]],
+  ];
+  for (const [label, rows, expected] of cases) {
+    const sessions = writeSessions(f, rows);
+    const before = externalState(f, [f.root, a, b]);
+    const immutable = [sessions, ledger, artifact.path, external].map((p) => readFileSync(p));
+    const result = runCli(['--root=' + f.root, '--sessions=' + sessions, '--ledger=' + ledger, '--json']);
+    assert.equal(result.status, 0, label + ': ' + result.stderr);
+    assert.ok(!result.stdout.includes(sentinel.trim()), label);
+    const report = JSON.parse(result.stdout) as ReportLike;
+    const actualWorktrees = [a, b].map((path) => report.worktrees.find((row) => row.path === path)?.classification);
+    const actualBranches = ['local-a', 'local-b'].map((name) => report.branches.find((row) => row.name === name)?.classification);
+    if (process.env.D3_TRACE === '1') console.log('D3 0850', JSON.stringify({ label, expected, actualWorktrees, actualBranches }));
+    assert.deepEqual(actualWorktrees, expected, label);
+    assert.deepEqual(actualBranches, expected, label);
+    const row = report.inUseResources.find((entry) => entry.sessionId === 'external');
+    assert.ok(row);
+    assert.equal(row.targetInsideExplicitRoot, false, label);
+    assert.equal(row.classification, review, label);
+    expectReason(row, 'path-escape');
+    assert.ok(report.externalLedgerReferences.every((entry) => entry.usableExternalEvidence), label);
+    assert.equal(report.readOnlyCheck.unchanged, true, label);
+    assert.deepEqual(report.destructiveActions, [], label);
+    assert.deepEqual(externalState(f, [f.root, a, b]), before, label);
+    assert.deepEqual([sessions, ledger, artifact.path, external].map((p) => readFileSync(p)), immutable, label);
+  }
+});

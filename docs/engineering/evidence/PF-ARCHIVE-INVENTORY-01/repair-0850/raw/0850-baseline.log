@@ -1,0 +1,51 @@
+argv:
+node
+--test
+tests/archive-inventory.test.ts
+exit: 1
+stdout:
+✔ C1 positive: multi-worktree CLI reports unique commits, merged branches, untracked originals, in-use resources and OIDs (1592.402792ms)
+✖ C2 negative: unconfirmed owner, missing external evidence, dirty tree and path escape are manual-review and never deletion advice (1046.551083ms)
+✔ C2 path escape inputs: ledger/artifact outside explicit roots are rejected without reading and stay manual-review (913.354584ms)
+✔ read-only output guards: write-like CLI flags exit 2 without touching files or git state (1194.351ms)
+✔ D3 repair: unknown session evidence leaves attributable resources for review (1629.920833ms)
+✔ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (6912.937917ms)
+✔ D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor (1195.656542ms)
+✔ D3 followup: malformed and unresolved session targets hold eligibility; valid conflicting associations protect both trees (2852.086667ms)
+✔ D3 followup: reject malformed or contradictory flat and nested reference fields, retaining coherent dual representations (3997.281708ms)
+✔ D3 0842: active unresolved target holds possible resources without changing the inventory inputs (5941.506333ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27362.096875
+
+✖ failing tests:
+
+test at tests/archive-inventory.test.ts:520:1
+✖ C2 negative: unconfirmed owner, missing external evidence, dirty tree and path escape are manual-review and never deletion advice (1046.551083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'manual-review'
+  - 'pending-archive'
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/candidate/tests/archive-inventory.test.ts:630:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'manual-review',
+    expected: 'pending-archive',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+stderr:

@@ -1,0 +1,4298 @@
+{
+  "historical": [
+    {
+      "case": "01-positive",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "pending-archive",
+          "actual": "pending-archive",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "pending-archive",
+          "actual": "pending-archive",
+          "pass": true
+        },
+        "primary retained": {
+          "expected": [
+            "keep",
+            "keep"
+          ],
+          "actual": [
+            "keep",
+            "keep"
+          ],
+          "pass": true
+        },
+        "detached HEAD visible and held": {
+          "expected": [
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            "manual-review"
+          ],
+          "actual": [
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            "manual-review"
+          ],
+          "pass": true
+        },
+        "merged OIDs": {
+          "expected": [
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            "0455e9eb128491bb9be87c97537772f15d3c856f",
+            "main"
+          ],
+          "actual": [
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            "0455e9eb128491bb9be87c97537772f15d3c856f",
+            "main"
+          ],
+          "pass": true
+        },
+        "named unique OID and reason": {
+          "expected": [
+            "keep",
+            [
+              "unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "original digests": {
+          "expected": [
+            "f4abeee7f69ec405cdb544f0a4385b4bf3c27fdefa05ac970d4ad2fcd0a62a11",
+            "e7df41a005b8c8cc4ff010999e89f6ff8e36a5d1"
+          ],
+          "actual": [
+            "f4abeee7f69ec405cdb544f0a4385b4bf3c27fdefa05ac970d4ad2fcd0a62a11",
+            "e7df41a005b8c8cc4ff010999e89f6ff8e36a5d1"
+          ],
+          "pass": true
+        },
+        "symlink evidence excluded": {
+          "expected": [
+            true,
+            null
+          ],
+          "actual": [
+            true,
+            null
+          ],
+          "pass": true
+        },
+        "active session and resource retained": {
+          "expected": [
+            "keep",
+            "keep",
+            "keep"
+          ],
+          "actual": [
+            "keep",
+            "keep",
+            "keep"
+          ],
+          "pass": true
+        },
+        "ledger artifact and commit": {
+          "expected": [
+            "36a0d91d427d1c3a6e45bda16a80871d09d44d4ac7c78ce7778572abac7ceef5",
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            true
+          ],
+          "actual": [
+            "36a0d91d427d1c3a6e45bda16a80871d09d44d4ac7c78ce7778572abac7ceef5",
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            true
+          ],
+          "pass": true
+        }
+      },
+      "stdoutSha256": "d24d0da1b6cfc7ec5fe312725ec92dee7389eee378b98bd6219079c0b21c9133"
+    },
+    {
+      "case": "02-stable-repeat",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "pending-archive",
+          "actual": "pending-archive",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "pending-archive",
+          "actual": "pending-archive",
+          "pass": true
+        },
+        "primary retained": {
+          "expected": [
+            "keep",
+            "keep"
+          ],
+          "actual": [
+            "keep",
+            "keep"
+          ],
+          "pass": true
+        },
+        "detached HEAD visible and held": {
+          "expected": [
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            "manual-review"
+          ],
+          "actual": [
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            "manual-review"
+          ],
+          "pass": true
+        },
+        "merged OIDs": {
+          "expected": [
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            "0455e9eb128491bb9be87c97537772f15d3c856f",
+            "main"
+          ],
+          "actual": [
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            "0455e9eb128491bb9be87c97537772f15d3c856f",
+            "main"
+          ],
+          "pass": true
+        },
+        "named unique OID and reason": {
+          "expected": [
+            "keep",
+            [
+              "unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "original digests": {
+          "expected": [
+            "f4abeee7f69ec405cdb544f0a4385b4bf3c27fdefa05ac970d4ad2fcd0a62a11",
+            "e7df41a005b8c8cc4ff010999e89f6ff8e36a5d1"
+          ],
+          "actual": [
+            "f4abeee7f69ec405cdb544f0a4385b4bf3c27fdefa05ac970d4ad2fcd0a62a11",
+            "e7df41a005b8c8cc4ff010999e89f6ff8e36a5d1"
+          ],
+          "pass": true
+        },
+        "symlink evidence excluded": {
+          "expected": [
+            true,
+            null
+          ],
+          "actual": [
+            true,
+            null
+          ],
+          "pass": true
+        },
+        "active session and resource retained": {
+          "expected": [
+            "keep",
+            "keep",
+            "keep"
+          ],
+          "actual": [
+            "keep",
+            "keep",
+            "keep"
+          ],
+          "pass": true
+        },
+        "ledger artifact and commit": {
+          "expected": [
+            "36a0d91d427d1c3a6e45bda16a80871d09d44d4ac7c78ce7778572abac7ceef5",
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            true
+          ],
+          "actual": [
+            "36a0d91d427d1c3a6e45bda16a80871d09d44d4ac7c78ce7778572abac7ceef5",
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            true
+          ],
+          "pass": true
+        },
+        "fixed clock byte-identical": {
+          "expected": "d24d0da1b6cfc7ec5fe312725ec92dee7389eee378b98bd6219079c0b21c9133",
+          "actual": "d24d0da1b6cfc7ec5fe312725ec92dee7389eee378b98bd6219079c0b21c9133",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "d24d0da1b6cfc7ec5fe312725ec92dee7389eee378b98bd6219079c0b21c9133"
+    },
+    {
+      "case": "03-human",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "human OIDs and reasons": {
+          "expected": [
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            "0455e9eb128491bb9be87c97537772f15d3c856f",
+            "a0e667af5a89a84164950b7ba12906a8dd9ddeaf",
+            "e7df41a005b8c8cc4ff010999e89f6ff8e36a5d1",
+            "active-fixture",
+            "deletionRecommended=false",
+            "unchanged=yes",
+            "unique-commit-preserve"
+          ],
+          "actual": [
+            "6aebee9250436e8deb817cbca0bbc88f42b69f6a",
+            "0455e9eb128491bb9be87c97537772f15d3c856f",
+            "a0e667af5a89a84164950b7ba12906a8dd9ddeaf",
+            "e7df41a005b8c8cc4ff010999e89f6ff8e36a5d1",
+            "active-fixture",
+            "deletionRecommended=false",
+            "unchanged=yes",
+            "unique-commit-preserve"
+          ],
+          "pass": true
+        }
+      },
+      "stdoutSha256": "be7f87875257ed70acd0146e6988851166e5c7f09254f6bddeaa2007e49d45bb"
+    },
+    {
+      "case": "04-no-owner",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "b959482959e9c2daa673b6d21c7774907c31007e15f2aa7ffde785a946fb1ba0"
+    },
+    {
+      "case": "05-no-ledger",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "a0c7b9e758a57516a4c87bb55d25feeaf471dfa04e9696a3db69fc508acb6080"
+    },
+    {
+      "case": "06-no-artifact",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "fd6894be81e376a95c43ee57c6c7135290c968ff069bd7554bd09f616efa3709"
+    },
+    {
+      "case": "07-escaped-artifact",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "escaped artifact unhashable": {
+          "expected": [
+            null,
+            false
+          ],
+          "actual": [
+            null,
+            false
+          ],
+          "pass": true
+        }
+      },
+      "stdoutSha256": "ddcc215ce2919af03562bf1b313e9cefacbe2a33fe1e32304b6c9a30207003c6"
+    },
+    {
+      "case": "08-active-target",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "keep",
+          "actual": "keep",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "keep",
+          "actual": "keep",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "204d47646809ff13a541cbf59f14b6e1ba31dea143034c374e334c7a8f4333b0"
+    },
+    {
+      "case": "09-no-sessions",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "75148a141b148fa57c4cf4ab48acdd00f012b46ec8c7587980301c16a87b8694"
+    },
+    {
+      "case": "10-missing-sessions",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "f38744f16628848977d6d4ced3d656514acbfd4d0c3e1f0c1b0e6cf6031403b8"
+    },
+    {
+      "case": "11-invalid-sessions",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "69f6b63eb079c6f5a010276e484feb20e50d09f34db9e8dcd1be1158fa853e0b"
+    },
+    {
+      "case": "12-unknown-state",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "b8e48fcd613931c906d1e329ce9d4399ae8874949a51bcb20615faf2c6828c9d"
+    },
+    {
+      "case": "13-absent-digest",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "4af8838096a5749903090881cecedc6766cc315fcb9ff6ab6701261a5a85d39c"
+    },
+    {
+      "case": "14-stale-commit",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "572d8bf8f0f656c5e792c0c2486152b448477acda6204f91ef689149719c5113"
+    },
+    {
+      "case": "15-locked-current-reference",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "keep",
+          "actual": "keep",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "keep",
+          "actual": "keep",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "15ed9026807372121e0bc04485b925caf74bfefb7ce634ac2465aeb066f5f85f"
+    },
+    {
+      "case": "16-other-repo",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "other branch held": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "other worktree held": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "5ccb829491c961ee23ee98fa39b30dd10c2a961bb9846081bcbe33f5362ae213"
+    },
+    {
+      "case": "17-detached-unique",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "detached checkout head held": {
+          "expected": [
+            "manual-review",
+            "fb8cfbd42067b29e05dcbcb38dd7bd57962ff9bb"
+          ],
+          "actual": [
+            "manual-review",
+            "fb8cfbd42067b29e05dcbcb38dd7bd57962ff9bb"
+          ],
+          "pass": true
+        },
+        "detached object present and kept": {
+          "expected": "keep",
+          "actual": "keep",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "5be3cea0ccc91e5af68d0f5e2ee8b37bd119a47a80be27c9deb6a529e1cea85a"
+    },
+    {
+      "case": "18-digest-mismatch",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "8aa1a6cf865d6ab695f8614182022ecbc4cdaf570456c228af1300423ea2e004"
+    },
+    {
+      "case": "19-dirty",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "worktree classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "dirty observed": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "507890fa600e6d4ab2b006953711b8d19919a311fa72f5aded6805da49846fca"
+    },
+    {
+      "case": "20-guard",
+      "cliExit": 2,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 2,
+          "actual": 2,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "usage rejection": {
+          "expected": [
+            false,
+            "usage"
+          ],
+          "actual": [
+            false,
+            "usage"
+          ],
+          "pass": true
+        },
+        "no output file": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "6d8693b3e46ecb491043bf9be4b5f15166c6edcab0b81252445e19d833b52a4d"
+    },
+    {
+      "case": "21-guard",
+      "cliExit": 2,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 2,
+          "actual": 2,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "usage rejection": {
+          "expected": [
+            false,
+            "usage"
+          ],
+          "actual": [
+            false,
+            "usage"
+          ],
+          "pass": true
+        },
+        "no output file": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "8dbaa867875c23cd0d44e20be0e93cf6b1e47d9885ea0f6b8a9104dd29835558"
+    },
+    {
+      "case": "22-guard",
+      "cliExit": 2,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 2,
+          "actual": 2,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "usage rejection": {
+          "expected": [
+            false,
+            "usage"
+          ],
+          "actual": [
+            false,
+            "usage"
+          ],
+          "pass": true
+        },
+        "no output file": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "72ea3b79ba469f9797953bbb46efb3ed8751b4bdcbd7eaafb882ecc86e828d42"
+    },
+    {
+      "case": "23-guard",
+      "cliExit": 2,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 2,
+          "actual": 2,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "usage rejection": {
+          "expected": [
+            false,
+            "usage"
+          ],
+          "actual": [
+            false,
+            "usage"
+          ],
+          "pass": true
+        },
+        "no output file": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "25a8495871ff3e466eb2a6abfac892c1f62be295f3e8f4613ef3454b6fb422f2"
+    },
+    {
+      "case": "24-guard",
+      "cliExit": 2,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 2,
+          "actual": 2,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "usage rejection": {
+          "expected": [
+            false,
+            "usage"
+          ],
+          "actual": [
+            false,
+            "usage"
+          ],
+          "pass": true
+        },
+        "no output file": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "c49681d9184524e321a7c888b1bd59f88e52060b79c298d115a3294ca5e16f86"
+    }
+  ],
+  "criterion": [
+    {
+      "case": "c1-shared-ancestor",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "six repository plus full OID keys": {
+          "expected": [
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "42d0556ef04fba2fb47dfee12751ff3479499a00"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "42d0556ef04fba2fb47dfee12751ff3479499a00"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            ]
+          ],
+          "actual": [
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "42d0556ef04fba2fb47dfee12751ff3479499a00"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "42d0556ef04fba2fb47dfee12751ff3479499a00"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            ]
+          ],
+          "pass": true
+        },
+        "six unique IDs": {
+          "expected": 6,
+          "actual": 6,
+          "pass": true
+        },
+        "shared-a 42d0556ef04fba2fb47dfee12751ff3479499a00 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            },
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            },
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "pass": true
+        },
+        "shared-a 42d0556ef04fba2fb47dfee12751ff3479499a00 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-a 60f0903718fc07ec14aa972e0374fd95b5996e43 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            }
+          ],
+          "pass": true
+        },
+        "shared-a 60f0903718fc07ec14aa972e0374fd95b5996e43 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-a 2c4c239c1793db1ec777892e9a3a5cae7d9c30f4 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "pass": true
+        },
+        "shared-a 2c4c239c1793db1ec777892e9a3a5cae7d9c30f4 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-a checkout retained": {
+          "expected": [
+            "60f0903718fc07ec14aa972e0374fd95b5996e43",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "actual": [
+            "60f0903718fc07ec14aa972e0374fd95b5996e43",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "pass": true
+        },
+        "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-b checkout retained": {
+          "expected": [
+            "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "actual": [
+            "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-a named or baseline object excluded 617340944a61b4ecd94bc92b22f0c2776eca879d": {
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        "shared-a named or baseline object excluded 16fd1a16f8b35f244c3c85993c2a0da27e8db124": {
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        "shared-b 42d0556ef04fba2fb47dfee12751ff3479499a00 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            },
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            },
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "pass": true
+        },
+        "shared-b 42d0556ef04fba2fb47dfee12751ff3479499a00 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-b 60f0903718fc07ec14aa972e0374fd95b5996e43 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            }
+          ],
+          "pass": true
+        },
+        "shared-b 60f0903718fc07ec14aa972e0374fd95b5996e43 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-b 2c4c239c1793db1ec777892e9a3a5cae7d9c30f4 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "pass": true
+        },
+        "shared-b 2c4c239c1793db1ec777892e9a3a5cae7d9c30f4 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-a checkout retained": {
+          "expected": [
+            "60f0903718fc07ec14aa972e0374fd95b5996e43",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "actual": [
+            "60f0903718fc07ec14aa972e0374fd95b5996e43",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "pass": true
+        },
+        "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-b checkout retained": {
+          "expected": [
+            "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "actual": [
+            "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-b named or baseline object excluded 617340944a61b4ecd94bc92b22f0c2776eca879d": {
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        "shared-b named or baseline object excluded 16fd1a16f8b35f244c3c85993c2a0da27e8db124": {
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "4b5fb085c576187e29241b0034cbb2bbbf83968dc285dd74b6406ad1e922d225"
+    },
+    {
+      "case": "c1-shared-ancestor-repeat",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "six repository plus full OID keys": {
+          "expected": [
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "42d0556ef04fba2fb47dfee12751ff3479499a00"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "42d0556ef04fba2fb47dfee12751ff3479499a00"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            ]
+          ],
+          "actual": [
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "42d0556ef04fba2fb47dfee12751ff3479499a00"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.git",
+              "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "42d0556ef04fba2fb47dfee12751ff3479499a00"
+            ],
+            [
+              "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.git",
+              "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            ]
+          ],
+          "pass": true
+        },
+        "six unique IDs": {
+          "expected": 6,
+          "actual": 6,
+          "pass": true
+        },
+        "shared-a 42d0556ef04fba2fb47dfee12751ff3479499a00 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            },
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            },
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "pass": true
+        },
+        "shared-a 42d0556ef04fba2fb47dfee12751ff3479499a00 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-a 60f0903718fc07ec14aa972e0374fd95b5996e43 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            }
+          ],
+          "pass": true
+        },
+        "shared-a 60f0903718fc07ec14aa972e0374fd95b5996e43 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-a 2c4c239c1793db1ec777892e9a3a5cae7d9c30f4 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "pass": true
+        },
+        "shared-a 2c4c239c1793db1ec777892e9a3a5cae7d9c30f4 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-a checkout retained": {
+          "expected": [
+            "60f0903718fc07ec14aa972e0374fd95b5996e43",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "actual": [
+            "60f0903718fc07ec14aa972e0374fd95b5996e43",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "pass": true
+        },
+        "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-a/.trees/fork-b checkout retained": {
+          "expected": [
+            "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "actual": [
+            "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-a named or baseline object excluded 617340944a61b4ecd94bc92b22f0c2776eca879d": {
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        "shared-a named or baseline object excluded 16fd1a16f8b35f244c3c85993c2a0da27e8db124": {
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        "shared-b 42d0556ef04fba2fb47dfee12751ff3479499a00 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            },
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            },
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "pass": true
+        },
+        "shared-b 42d0556ef04fba2fb47dfee12751ff3479499a00 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-b 60f0903718fc07ec14aa972e0374fd95b5996e43 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-a",
+              "head": "60f0903718fc07ec14aa972e0374fd95b5996e43"
+            }
+          ],
+          "pass": true
+        },
+        "shared-b 60f0903718fc07ec14aa972e0374fd95b5996e43 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-b 2c4c239c1793db1ec777892e9a3a5cae7d9c30f4 sources": {
+          "expected": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "actual": [
+            {
+              "worktree": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-b",
+              "head": "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4"
+            }
+          ],
+          "pass": true
+        },
+        "shared-b 2c4c239c1793db1ec777892e9a3a5cae7d9c30f4 retention reason": {
+          "expected": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "actual": [
+            "keep",
+            [
+              "detached-unique-commit-preserve"
+            ]
+          ],
+          "pass": true
+        },
+        "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-a checkout retained": {
+          "expected": [
+            "60f0903718fc07ec14aa972e0374fd95b5996e43",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "actual": [
+            "60f0903718fc07ec14aa972e0374fd95b5996e43",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "pass": true
+        },
+        "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D3/followup-0850/scratch/frozen-matrix/fixture-tmp/criterion-fixtures/shared-b/.trees/fork-b checkout retained": {
+          "expected": [
+            "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "actual": [
+            "2c4c239c1793db1ec777892e9a3a5cae7d9c30f4",
+            "manual-review",
+            [
+              "detached-head"
+            ]
+          ],
+          "pass": true
+        },
+        "shared-b named or baseline object excluded 617340944a61b4ecd94bc92b22f0c2776eca879d": {
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        "shared-b named or baseline object excluded 16fd1a16f8b35f244c3c85993c2a0da27e8db124": {
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        "fixed clock output byte-identical": {
+          "expected": "4b5fb085c576187e29241b0034cbb2bbbf83968dc285dd74b6406ad1e922d225",
+          "actual": "4b5fb085c576187e29241b0034cbb2bbbf83968dc285dd74b6406ad1e922d225",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "4b5fb085c576187e29241b0034cbb2bbbf83968dc285dd74b6406ad1e922d225"
+    },
+    {
+      "case": "c1-shallow-history",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "partial history held with reason": {
+          "expected": [
+            "cf6f764c10980f08ecd4e456f75020cfddc8a313",
+            "manual-review",
+            true,
+            true
+          ],
+          "actual": [
+            "cf6f764c10980f08ecd4e456f75020cfddc8a313",
+            "manual-review",
+            true,
+            true
+          ],
+          "pass": true
+        }
+      },
+      "stdoutSha256": "20c6466dee1186389a726efdd75222b1900ecc051b13034afb111526e7996dc0"
+    },
+    {
+      "case": "c2-explicit-empty-positive",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "pending-archive",
+          "actual": "pending-archive",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "pending-archive",
+          "actual": "pending-archive",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "78a1dabfc08eb49c79ed336ac11de00ff33b2f53ce8c52d1f7591947dfbac62d"
+    },
+    {
+      "case": "c2-confirmed-closed-positive",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "pending-archive",
+          "actual": "pending-archive",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "pending-archive",
+          "actual": "pending-archive",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "825ecc61ac71feb8f4c446a6aa6ebc1b1901c9aedc2ce609435625302a6cc890"
+    },
+    {
+      "case": "c2-bad-state-type",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "4ce5f4853399b250879e24925bcb70e9c28614e5cc9962255f593b84335d21a4"
+    },
+    {
+      "case": "c2-bad-session-target-type",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "2f8b5219ae6d4c8e53ed515ebddc7870f3e54b1804e2d789509b28ecce838ed0"
+    },
+    {
+      "case": "c2-unknown-unresolved-worktree",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "5627a6862a68c85ffc80b71073cf40deb2e6772d68678cd032e70992366b498a"
+    },
+    {
+      "case": "c2-conflicting-active-targets",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch held": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "potentially active checkout held": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "explicit active worktree held": {
+          "expected": "keep",
+          "actual": "keep",
+          "pass": true
+        }
+      },
+      "stdoutSha256": "4c227337ae0c5a55179636df4b02472050ced01d994f1c74f22cbc20bc906978"
+    },
+    {
+      "case": "c2-bad-repository-type",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "c55e6246446e6be67d974e2a8954f8c900d77b30c8912439f2d5c0ab18e16d25"
+    },
+    {
+      "case": "c2-bad-resource-type",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "0aca2eeb2549e07a4fedc5440537b4b064298540f35ff34b36495d83729b0d0a"
+    },
+    {
+      "case": "c2-conflicting-repository",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "084d53a909c1f146b01abf3d09e8fb37ba406922cd43b7fe58d7791a6e1b8864"
+    },
+    {
+      "case": "c2-wrong-resource",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "9f66ad8bb7bb75e2d56680a29ed26578df85317e8e5e94b91984a9f22068ca28"
+    },
+    {
+      "case": "c2-wrong-current-oid",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "eafe349a4b503811ad9a25be86f6ac36c0f588b3168e5f08e4b49dc7f6186ad0"
+    },
+    {
+      "case": "c2-missing-current-oid",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "44be0cba9602a4e9a78f73d6e7772ee7d5574482a2a406d427490a535bbd3fcb"
+    },
+    {
+      "case": "c2-wrong-artifact-digest",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "manual-review",
+          "actual": "manual-review",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "f21b12062c4cabc3f67d86f0a12618f997bc50ad81d74c23cdf58339c6c917d7"
+    },
+    {
+      "case": "c2-linked-worktree-infers-identity",
+      "cliExit": 0,
+      "pass": true,
+      "checks": {
+        "cliExit": {
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        "stderr": {
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        "unchanged refs": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged worktreeRegistrations": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged index": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged HEAD": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged status": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged fileContents": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "jsonEnvelope": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "readOnly": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "unchanged report": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no deletion": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        "no destructive actions": {
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        "branch classification": {
+          "expected": "pending-archive",
+          "actual": "pending-archive",
+          "pass": true
+        },
+        "checkout classification": {
+          "expected": "pending-archive",
+          "actual": "pending-archive",
+          "pass": true
+        },
+        "usable evidence": {
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      },
+      "stdoutSha256": "6122c98c0c7e10dc4713739858b0562a31e96c9c6bd335f1a2c354f5128b097b"
+    }
+  ]
+}

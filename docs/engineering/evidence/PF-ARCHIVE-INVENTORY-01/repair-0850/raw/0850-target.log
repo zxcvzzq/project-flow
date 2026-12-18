@@ -1,0 +1,44 @@
+argv:
+node
+--test
+tests/archive-inventory.test.ts
+exit: 0
+stdout:
+D3 0842 {"label":"no live session","expected":["pending-archive","pending-archive"],"worktrees":["pending-archive","pending-archive"],"branches":["pending-archive","pending-archive"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"missing checkout","expected":["manual-review","manual-review"],"worktrees":["manual-review","manual-review"],"branches":["manual-review","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"ordinary directory","expected":["manual-review","manual-review"],"worktrees":["manual-review","manual-review"],"branches":["manual-review","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"unknown branch","expected":["manual-review","manual-review"],"worktrees":["manual-review","manual-review"],"branches":["manual-review","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"no association supplied","expected":["manual-review","manual-review"],"worktrees":["manual-review","manual-review"],"branches":["manual-review","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"named checkout plus unresolved branch","expected":["keep","manual-review"],"worktrees":["keep","manual-review"],"branches":["keep","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"named branch plus unresolved checkout","expected":["keep","manual-review"],"worktrees":["keep","manual-review"],"branches":["keep","manual-review"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"known branch only","expected":["keep","pending-archive"],"worktrees":["keep","pending-archive"],"branches":["keep","pending-archive"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"known checkout only","expected":["keep","pending-archive"],"worktrees":["keep","pending-archive"],"branches":["keep","pending-archive"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0842 {"label":"known inactive old checkout","expected":["pending-archive","pending-archive"],"worktrees":["pending-archive","pending-archive"],"branches":["pending-archive","pending-archive"],"exit":0,"unchanged":true,"destructiveActions":[]}
+D3 0850 {"label":"outside absolute","expected":["pending-archive","pending-archive"],"actualWorktrees":["pending-archive","pending-archive"],"actualBranches":["pending-archive","pending-archive"]}
+D3 0850 {"label":"outside relative","expected":["pending-archive","pending-archive"],"actualWorktrees":["pending-archive","pending-archive"],"actualBranches":["pending-archive","pending-archive"]}
+D3 0850 {"label":"outside plus known local branch","expected":["keep","manual-review"],"actualWorktrees":["keep","manual-review"],"actualBranches":["keep","manual-review"]}
+D3 0850 {"label":"outside plus unresolved branch","expected":["manual-review","manual-review"],"actualWorktrees":["manual-review","manual-review"],"actualBranches":["manual-review","manual-review"]}
+D3 0850 {"label":"outside plus malformed association","expected":["manual-review","manual-review"],"actualWorktrees":["manual-review","manual-review"],"actualBranches":["manual-review","manual-review"]}
+D3 0850 {"label":"outside plus unknown state itself","expected":["manual-review","manual-review"],"actualWorktrees":["manual-review","manual-review"],"actualBranches":["manual-review","manual-review"]}
+D3 0850 {"label":"outside alongside a separate unresolved active row","expected":["manual-review","manual-review"],"actualWorktrees":["manual-review","manual-review"],"actualBranches":["manual-review","manual-review"]}
+✔ C1 positive: multi-worktree CLI reports unique commits, merged branches, untracked originals, in-use resources and OIDs (1728.287208ms)
+✔ C2 negative: unconfirmed owner, missing external evidence, dirty tree and path escape are manual-review and never deletion advice (1218.015708ms)
+✔ C2 path escape inputs: ledger/artifact outside explicit roots are rejected without reading and stay manual-review (985.492417ms)
+✔ read-only output guards: write-like CLI flags exit 2 without touching files or git state (1164.01775ms)
+✔ D3 repair: unknown session evidence leaves attributable resources for review (1658.951375ms)
+✔ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (7321.966042ms)
+✔ D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor (1251.292416ms)
+✔ D3 followup: malformed and unresolved session targets hold eligibility; valid conflicting associations protect both trees (3018.2055ms)
+✔ D3 followup: reject malformed or contradictory flat and nested reference fields, retaining coherent dual representations (4262.995042ms)
+✔ D3 0842: active unresolved target holds possible resources without changing the inventory inputs (6129.637208ms)
+✔ D3 0850: exclusively external paths do not taint local history, but any ambiguous association still holds it (4226.042708ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33046.24525
+
+stderr:
