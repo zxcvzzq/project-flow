@@ -1,0 +1,19 @@
+command: node --test --test-name-pattern=M2 (re-committing|CAS mismatch|crash after the prepare marker|crash mid-append|truncation|invalid event input) tests/job-journal.test.ts
+exit: 0
+--- stdout ---
+✔ M2 re-committing an already-committed tx is idempotent (12.944708ms)
+✔ M2 CAS mismatch writes nothing (events/outbox byte-identical) (8.757417ms)
+✔ M2 crash after the prepare marker rolls back: no terminal, no outbox (8.385958ms)
+✔ M2 crash mid-append rolls the torn batch back fully (11.658041ms)
+✔ M2 truncation: torn trailing line is dropped, rebuild equals pre-crash projection (17.575167ms)
+✔ M2 invalid event input throws a structured JournalError without partial writes (1.942375ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150.401667
+
+--- stderr ---

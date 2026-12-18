@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ATTEMPT-OBS-01",
+  "baseCommit": "f30f7197ce166b4380683214de0086ad7341227d",
+  "model": "unverified",
+  "authority": "none",
+  "selfReferencePolicy": "Outer receipt binds final exact commit, receipt blob and manifest blob.",
+  "entries": [
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/negative.md",
+      "size": 693,
+      "sha256": "e42bb32de0c6bc83cbd12226cbd9e736685e52338e51827858e30d524f95db86",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/positive.md",
+      "size": 575,
+      "sha256": "597e329eab4262d7a28e43b8723332602c1564c83b28864c668f0ca35dd1c603",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/raw/green.log",
+      "size": 442,
+      "sha256": "4b25978379b3fb707bf9c116688b9eb1a55301e59484380232f1d44429807b96",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/raw/journal.log",
+      "size": 836,
+      "sha256": "4e397fe5a9dd9919ae27a6cc94ca186912fdc94e1a02670478e218bcfe7b3fe2",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/raw/red.log",
+      "size": 2467,
+      "sha256": "549b660bb6c6273d0b503be35a09750769310f2374a7a8ac1cb377595e3a65d8",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/raw/target.log",
+      "size": 730,
+      "sha256": "a22a42ebe384a2f36a3bccf65497812aef40aa9cb31e92b1116d128936b8fd25",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/raw/types.log",
+      "size": 94,
+      "sha256": "9bd45d720c1c2979b2df3948af4d695d08cd7aa150fe5269a27feb4d04eabc6c",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ATTEMPT-OBS-01/repair-0844/regression.log",
+      "size": 199,
+      "sha256": "a503c9573302178221cedba4c3942f1f3abb6a08ee1af31cb9d1a118d413addf",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ATTEMPT-OBS-01.md",
+      "size": 3156,
+      "sha256": "e2e3384cc9feac1edc859f69ff9712acc8adf58e3c0821b8ae27b12c2cc77d5c",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "src/commands/managed-job.ts",
+      "size": 74263,
+      "sha256": "744f8d3809a4af3eda778110b4094df17c9355df96b313ce2d771776e2635e73",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "src/core/job-journal.ts",
+      "size": 36161,
+      "sha256": "66b49b3bfead160e3e626de3e8586581a78ce0a4c28ea74026bd7923fd445b93",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    },
+    {
+      "path": "tests/attempt-observation.test.ts",
+      "size": 9027,
+      "sha256": "33c98a9cc379bb719d5258f4f52424a06b1417b9b3a05d690ca23712aaa4c2fa",
+      "actor": "replacement-builder-c1-followup",
+      "time": "2026-12-18T00:43:03.077082+00:00",
+      "role": "builder"
+    }
+  ]
+}

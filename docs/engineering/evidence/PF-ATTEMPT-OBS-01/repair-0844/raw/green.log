@@ -1,0 +1,15 @@
+command: node --test --test-name-pattern=C1 repair: tests/attempt-observation.test.ts
+exit: 0
+--- stdout ---
+✔ C1 repair: durable policy observation is visible in public status without mutation (214.740125ms)
+✔ C1 repair: uncommitted WAL start cannot leave a phantom idle marker after rollback (57.316208ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 395.32875
+
+--- stderr ---

@@ -64,6 +64,15 @@ export function renderAgentRunLine(record: AgentRunEntry | OpenAttemptEntry): st
   } else {
     parts.push(`exitCode=${record.exitCode}`);
     if (record.failure !== 'none') parts.push(`failure=${record.failure}`);
+    if (record.usage !== undefined) {
+      const { source, requested, resolved, tokens, cacheAccounting } = record.usage;
+      const known = (value: string | number | null) => value === null ? 'unknown' : String(value);
+      parts.push(`requested=${known(requested.provider)}/${known(requested.model)}`,
+        `resolved=${known(resolved.provider)}/${known(resolved.model)}`,
+        `usage[input=${known(tokens.input)},output=${known(tokens.output)},cacheRead=${known(tokens.cacheRead)},cacheWrite=${known(tokens.cacheWrite)},total=${known(tokens.total)}]`,
+        `cacheAccounting=${cacheAccounting}`);
+      if (source !== null) parts.push(`usageSession=${source.sessionRef}`, `usageEvent=${source.eventId}`);
+    }
   }
   for (const key of ['project', 'cwdId', 'sessionSource', 'queuedAt', 'startedAt', 'endedAt']) {
     const value = raw[key];

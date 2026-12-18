@@ -1,0 +1,23 @@
+Command: node --test --test-name-pattern=^PF-TOKEN-01: tests/agent-runs.test.ts
+✖ PF-TOKEN-01: synthetic local Codex observation is carried by run and runs without changing the public envelope (605.502125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 716.782167
+
+✖ failing tests:
+
+test at tests/agent-runs.test.ts:1057:1
+✖ PF-TOKEN-01: synthetic local Codex observation is carried by run and runs without changing the public envelope (605.502125ms)
+  TypeError: Cannot read properties of undefined (reading 'requested')
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/A2/scratch/red-base/tests/agent-runs.test.ts:1076:41)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+exit 1

@@ -40,6 +40,8 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { FlowHomeError, resolveFlowHome } from './home.ts';
 import { LockError, withLock } from './lock.ts';
 import type { FailureKind } from './models.ts';
+import { readRunUsage } from './run-usage.ts';
+import type { RunUsage } from './run-usage.ts';
 
 export const AGENT_RUN_LOG_RELATIVE = join('docs', 'engineering', 'evidence', 'agent-runs.jsonl');
 
@@ -111,6 +113,8 @@ export interface AgentRunEntry extends AgentRunLifecycleFields {
   delivered?: boolean;
   ok?: boolean;
   deliveryFailure?: string;
+  /** Additive captured facts only; older rows without usage remain unchanged. */
+  usage?: RunUsage;
 }
 
 /**
@@ -292,6 +296,7 @@ function projectAgentRunEntry(
     if (modelName !== undefined && !Number.isFinite(Date.parse(at))) return null;
   }
 
+  const usage = readRunUsage(value.usage);
   const projected: AgentRunEntry = {
     schemaVersion: 1,
     at,
@@ -314,6 +319,7 @@ function projectAgentRunEntry(
     ...(typeof value.delivered === 'boolean' ? { delivered: value.delivered } : {}),
     ...(typeof value.ok === 'boolean' ? { ok: value.ok } : {}),
     ...(isNonEmptyString(value.deliveryFailure) ? { deliveryFailure: value.deliveryFailure } : {}),
+    ...(usage !== undefined ? { usage } : {}),
     ...lifecycle,
   };
   return projected;

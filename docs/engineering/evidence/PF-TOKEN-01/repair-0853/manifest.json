@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TOKEN-01",
+  "actor": "replacement-a2-builder",
+  "baseCommit": "e54442fdf8a109f093b97e58c622bae774693c4a",
+  "targetBinding": "containing commit fixed by outer readback",
+  "items": [
+    {
+      "path": "src/core/run-usage.ts",
+      "size": 15053,
+      "sha256": "fa95bee06acd13f9ecb015bb0890c7dea7f1d9a514dd11a610eaf803a4a5f74a",
+      "blob": "4d8b05f0f0a3256ae2bd4d2bae329a8700ce2904"
+    },
+    {
+      "path": "tests/run-usage.test.ts",
+      "size": 9813,
+      "sha256": "4acf06e4483fdafe0054cde738c0bd9a23139f0cabb969eeebe9b2633c0e81ab",
+      "blob": "d7f99eacfd6002ff1bfa8c7476d2ec4ca159ade0"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-TOKEN-01.md",
+      "size": 2603,
+      "sha256": "663e34b841ca275d0afc812c7e01739d0402915cb149345c7e09fdf536212043",
+      "blob": "3ef0d959cc63aa95937e0fecaa11bca73ef1263c"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TOKEN-01/repair-0853/red.log",
+      "size": 1065,
+      "sha256": "a2959b267f01d14f7734d1789c63b3d6568a3e79204b37b9d08ebc538ef0cb6f",
+      "blob": "3c752ef66bf8b14a40659c21f4261c76fd3a3647"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TOKEN-01/repair-0853/green.log",
+      "size": 1172,
+      "sha256": "a2a6fa81b3ed94dc9f644effa5a43acc706fe7d49515dfd50fbe9c4fa87a5f0e",
+      "blob": "97d8154d42b6cd3e0183cc9ae21e15959ab07860"
+    }
+  ]
+}

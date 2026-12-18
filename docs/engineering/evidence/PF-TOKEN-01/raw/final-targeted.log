@@ -1,0 +1,35 @@
+Command: node --test --test-name-pattern=^A2 |^PF-TOKEN-01:|^runs:|^PF-RUN-FACTS-01|^A3 replay: tests/run-usage.test.ts tests/agent-runs.test.ts tests/check-provenance.test.ts
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (439.69975ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (363.799417ms)
+✔ runs: --task/--role filter exactly, can combine, and a miss exits 0 (893.69925ms)
+✔ runs: --limit truncates records but total keeps the filtered count; default is 20 (542.773333ms)
+✔ runs: bad lines count as invalid with a warning; valid records are projected onto AgentRunEntry (370.235833ms)
+✔ runs: invalid --limit and empty filter values exit 2 with usage and no stack trace (1052.97075ms)
+✔ runs: a missing directory and unknown flags exit 2; --dir defaults to the current directory (539.711334ms)
+✔ PF-RUN-FACTS-01 C1: temp clone with two worktrees, two runs (one two-candidate); key-by-key readback and legacy v1 compatibility (765.504ms)
+✔ PF-RUN-FACTS-01 C2: an interrupted process leaves only the started row; read models report partial, never completed (857.347792ms)
+✔ PF-RUN-FACTS-01 C2: an unwritable agent-run ledger produces explicit write diagnostics and no fabricated row (287.657167ms)
+✔ PF-RUN-FACTS-01 repair: CLI collapses exact attempts within one ledger without rewriting it (182.24375ms)
+✔ PF-RUN-FACTS-01 repair-0805: public JSON exposes conflicting physical source lines in either input order (1484.444625ms)
+✔ PF-TOKEN-01: synthetic local Codex observation is carried by run and runs without changing the public envelope (821.843083ms)
+✔ A3 replay: same receipt path at D1 and D2 binds distinct versions, captured command and output line (2982.375125ms)
+✔ A3 replay: absent or mismatched archived command and output do not confirm a check (4195.346834ms)
+✔ A3 replay: legacy provenance remains readable, but exact archived replay is not inferred (583.28ms)
+✔ A2 requested versus captured identity, cache subset and missing total are not inferred (1.611625ms)
+✔ A2 quoted output and structured-looking prompt content cannot attest model or tokens (0.170084ms)
+✔ A2 only one complete session event can be attributed and resume needs its own id (0.205875ms)
+✔ A2 absent or malformed run usage provenance keeps unknown identity and usage (0.218042ms)
+✔ A2 measured denominators separate duration, unknowns, and one shared event (7.678ms)
+✔ A2 conflicting copies do not manufacture billable evidence or prefer input order (0.284292ms)
+✔ A2 shared cross-task events count globally once without awarding task-level attribution (0.202458ms)
+✔ A2 adapter events cannot be attributed to a different observed thread or arrive before its start (0.102667ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8693.213292
+
+exit 0

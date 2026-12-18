@@ -53,6 +53,8 @@ import { findUnsupportedPathDeclarations, unsupportedPathDeclarationsMessage } f
 import { resolveGitSha, validateAttemptReceipt, validateEscalationTemplate, verifyDeliveryCommit } from '../core/delivery.ts';
 import type { DeliveryFailure } from '../core/delivery.ts';
 import { checkReturn } from './check-return.ts';
+import { captureRunUsage, summarizeRunUsage } from '../core/run-usage.ts';
+import type { RunUsage } from '../core/run-usage.ts';
 
 export { AGENT_RUN_LOG_RELATIVE, QUOTA_LOG_RELATIVE } from '../core/agent-runs.ts';
 
@@ -139,6 +141,7 @@ export interface RunAttempt {
   command?: string[];
   identity?: RoutingIdentity;
   dryRun?: boolean;
+  usage?: RunUsage;
 }
 
 interface ModelSelection {
@@ -168,6 +171,8 @@ export interface RunResult {
   model?: string;
   selection?: ModelSelection;
   attempts: RunAttempt[];
+  /** Attempted-run totals, not evidence of task acceptance. */
+  usageSummary?: ReturnType<typeof summarizeRunUsage>;
   /** True when every candidate failed; an auth problem also stops here. */
   exhausted: boolean;
   authBlocked: boolean;
@@ -1022,7 +1027,14 @@ export function runTask(options: RunOptions): RunResult {
     }
     if (failure === 'none' && delivered) runOk = true;
     const outcome = { exitCode, failure, signal, durationMs };
-    attempts.push({ index: attemptNumber, model: modelId, executor, ...outcome });
+    const usage = captureRunUsage({
+      alias: modelId,
+      requestedModel: config.executors[executor]?.command.some((arg) => arg.includes('{model}'))
+        ? identity.modelName : null,
+      adapter: identity.agent,
+      argv: rendered.argv, stdout: result.stdout ?? '',
+    });
+    attempts.push({ index: attemptNumber, model: modelId, executor, ...outcome, usage });
 
     const lifecycleFields = {
       project: projectLabel,
@@ -1053,6 +1065,7 @@ export function runTask(options: RunOptions): RunResult {
         ...lifecycleFields,
         phase: 'ended',
         at: endedAt,
+        usage,
         model: modelId,
         executor,
         ...outcome,
@@ -1096,6 +1109,12 @@ export function runTask(options: RunOptions): RunResult {
     ...(successModel !== undefined ? { model: successModel } : {}),
     ...(selection !== undefined ? { selection } : {}),
     attempts,
+    ...(!options.dryRun ? {
+      usageSummary: summarizeRunUsage(attempts.map((attempt) => ({
+        taskId, runId, attempt: attempt.index, durationMs: attempt.durationMs,
+        ...(attempt.usage !== undefined ? { usage: attempt.usage } : {}),
+      }))),
+    } : {}),
     exhausted: !authBlocked && successModel === undefined,
     authBlocked,
     estimate,
