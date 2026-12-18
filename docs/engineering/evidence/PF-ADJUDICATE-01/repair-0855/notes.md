@@ -1,0 +1,6 @@
+# D2-F01 · candidate binding (local fictional records only)
+
+- Parent source and package metadata are from the exact base commit; the final test file is projected byte-for-byte for the red run. Red 0/1 exit 1: current index + exact old Markdown original was wrongly recorded with CLI exit 0.
+- Green 3/3 exit 0 with `PF_D2_BOOKKEEPING_ONLY=1`: wrong exact candidate is rejected before the ledger is created; existing ledger remains byte-identical on contradictory and duplicate-conflicting declarations. Matching quoted declaration with comment is verified; absent, empty, abbreviated and repeated matching declarations remain not verified. Fixed/deferred/accepted metadata, pinned follow-up, candidate isolation, later history, duplicate, and not-issued controls stay intact.
+- The public JSON state verifies only that one canonical, exact `verified_against` matches the selected candidate. This proves neither identity nor the truth of the report. An unverified legacy binding can remain local bookkeeping. An explicit full contradiction fails before record; a historical contradictory entry is not silently treated as verified on read.
+- Ordinary commands only. No waiver-reference scenario, real or simulated authority, issuer credential, signatures, gate, network, mainline, or merge operation.

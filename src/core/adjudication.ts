@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { isCanonicalRepoRelativeFilePath } from './check-contract.ts';
+import { FrontMatterError, parseFrontMatter } from './frontmatter.ts';
 
 export class AdjudicationError extends Error {
   readonly exitCode: 1 | 2;
@@ -31,6 +32,7 @@ export interface Decision {
 type Dict = Record<string, unknown>;
 interface AuditIndex {
   original: ObjectPin;
+  originalCandidateBinding: 'verified' | 'not-verified';
   reviewerId: string;
   findings: Array<{ id: string; criterionId: string }>;
 }
@@ -148,6 +150,35 @@ function readPin(repo: string, value: ObjectPin, key: string): Buffer {
 const readPinnedJson = (repo: string, source: ObjectPin, key: string): Dict =>
   dict(parseJson(readPin(repo, source, key), key), key);
 
+// Use only flat, top-level verified_against declarations in the original
+// report. The generic parser keeps the last value, so inspect every declaration
+// here rather than treating duplicate fields or prose as proof of binding.
+function originalCandidateBinding(report: string, candidate: string): AuditIndex['originalCandidateBinding'] {
+  let bodyStartLine: number;
+  try { ({ bodyStartLine } = parseFrontMatter(report)); }
+  catch (error) {
+    if (error instanceof FrontMatterError) return 'not-verified';
+    throw error;
+  }
+
+  const lines = report.replace(/^\uFEFF/u, '').split(/\r?\n/u);
+  const open = lines.findIndex((line) => line.trim() !== '');
+  const declarations = lines.slice(open + 1, bodyStartLine - 2)
+    .flatMap((line) => {
+      const match = /^verified_against[ \t]*:[ \t]*(.*)$/u.exec(line);
+      return match === null ? [] : [match[1]!.trim()];
+    });
+  const exact = declarations.map((value) => {
+    const match = /^(?:"([a-f0-9]+)"|'([a-f0-9]+)'|([a-f0-9]+))(?:[ \t]+#.*)?$/iu.exec(value);
+    const id = (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').toLowerCase();
+    return oidPattern.test(id) ? id : undefined;
+  });
+  if (exact.some((id) => id !== undefined && id !== candidate)) {
+    throw new AdjudicationError('Audit original declared candidate does not match the selected candidate.', 1);
+  }
+  return exact.length === 1 && exact[0] === candidate ? 'verified' : 'not-verified';
+}
+
 export function verifyDecision(repo: string, item: Decision): AuditIndex {
   requireCommit(repo, item.candidate, 'candidate');
   const audit = readPinnedJson(repo, item.audit, 'audit');
@@ -160,9 +191,11 @@ export function verifyDecision(repo: string, item: Decision): AuditIndex {
   if (original.path === item.audit.path || !original.path.endsWith('.md')) {
     throw new AdjudicationError('Audit original must reference a separate committed Markdown report.', 1);
   }
-  if (readPin(repo, original, 'audit.original').toString('utf8').trim() === '') {
+  const originalText = readPin(repo, original, 'audit.original').toString('utf8');
+  if (originalText.trim() === '') {
     throw new AdjudicationError('Audit original must not be empty.', 1);
   }
+  const binding = originalCandidateBinding(originalText, item.candidate);
   if (!Array.isArray(audit.findings) || audit.findings.length === 0 || audit.findings.length > 1000) {
     throw new AdjudicationError('Audit index must contain a bounded, nonempty finding list.', 1);
   }
@@ -188,7 +221,7 @@ export function verifyDecision(repo: string, item: Decision): AuditIndex {
       throw new AdjudicationError('Waiver reference must explicitly match the finding, candidate, task, and recorded issuer.', 1);
     }
   }
-  return { original, reviewerId, findings: findings.sort((a,b) => orderText(a.id,b.id)) };
+  return { original, originalCandidateBinding: binding, reviewerId, findings: findings.sort((a,b) => orderText(a.id,b.id)) };
 }
 
 const keyOf = (r: Decision): string => JSON.stringify([r.taskId,r.candidate,r.findingId]);

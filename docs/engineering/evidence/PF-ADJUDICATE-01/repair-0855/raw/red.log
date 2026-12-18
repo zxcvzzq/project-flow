@@ -1,0 +1,32 @@
+✖ D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping (558.121167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 645.609917
+
+✖ failing tests:
+
+test at tests/adjudicate.test.ts:133:1
+✖ D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping (558.121167ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":true,"releaseAuthorization":"not-issued","actorIdentity":"unverified-metadata","replayed":false,"recordCount":1,"decision":{"taskId":"FIXTURE-D2","candidate":"b963da2b988978511a417865cd505f8d2df58343","findingId":"F-1","sequence":1,"at":"2026-12-18T01:00:00.000Z","disposition":"accepted","actor":{"id":"synthetic-owner","role":"owner","ref":"fixture-note-only"},"reason":"Synthetic finding now has a later revision.","audit":{"commit":"a93ddaa58977ffbad97b5257d123c23e4eaf7a46","path":"new-index.json","blob":"65ddc1adccdfe0b32fae63f1613e640f3cb560b3","sha256":"ee85007f1d2851815645d122861c365aa9e4985c51820f14fce27a3fa0a59745"}},"auditDetails":{"original":{"commit":"aa9c989e977e25cbaa5430379b0380a132cdf294","path":"new-review.md","blob":"3e2f617fb4ad23613f795aae9941938fbabf3b83","sha256":"e4cd883156d98b82c1e067416381793d54d297b9a7dc2a402747ac8fed9a3073"},"reviewerId":"synthetic-auditor","findings":[{"id":"F-1","criterionId":"C1"},{"id":"F-2","criterionId":"C1"},{"id":"F-3","criterionId":"C1"},{"id":"F-4","criterionId":"C1"}]}}
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D2/followup-0855/candidate/tests/adjudicate.test.ts:150:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

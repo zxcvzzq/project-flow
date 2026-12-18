@@ -8,9 +8,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+const bookkeepingOnly = process.env.PF_D2_BOOKKEEPING_ONLY === '1';
 const sha = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 
-function fixture(t: { after: (cleanup: () => void) => void }) {
+function fixture(t: { after: (cleanup: () => void) => void }, includeWaiver = !bookkeepingOnly) {
   const root = mkdtempSync(join(tmpdir(), 'd2-adjudicate-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const repo = join(root, 'repo');
@@ -36,10 +37,10 @@ function fixture(t: { after: (cleanup: () => void) => void }) {
   const fixCommit = commit('second candidate');
   save('audit.md','# Synthetic independent review\n\nOriginal finding observations.\n');
   save('followup.json',{ id: 'FOLLOW-2' });
-  save('waiver.json',{ schema:'pf-waiver-reference.v1', taskId:'FIXTURE-D2', candidate, findingId:'F-2', issuerId:'synthetic-owner' });
+  if (includeWaiver) save('waiver.json',{ schema:'pf-waiver-reference.v1', taskId:'FIXTURE-D2', candidate, findingId:'F-2', issuerId:'synthetic-owner' });
   const source = commit('fixture originals');
   const nextTask = { taskId: 'FOLLOW-2', source: pin(source, 'followup.json') };
-  const waiver = pin(source, 'waiver.json');
+  const waiver = includeWaiver ? pin(source, 'waiver.json') : undefined;
   save('audit-index.json',{
     schema:'pf-finding-audit.v1', taskId:'FIXTURE-D2', candidate, role:'auditor', reviewerId:'synthetic-auditor',
     original:pin(source,'audit.md'), findings:[{id:'F-3',criterionId:'C2'},{id:'F-1',criterionId:'C1'},{id:'F-2',criterionId:'C1'}],
@@ -55,7 +56,7 @@ function fixture(t: { after: (cleanup: () => void) => void }) {
     [CLI,'adjudicate',action,'--dir='+repo,'--ledger='+ledger,...args], { cwd:repo, env, encoding:'utf8' });
   const record = (data: object) => { writeFileSync(input,JSON.stringify(data)); return run('record',['--record='+input,'--json']); };
   const show = (version = candidate, human = false) => run('show',['--task=FIXTURE-D2','--candidate='+version, ...(human ? [] : ['--json'])]);
-  return { repo, git, pin, candidate, fixCommit, base, nextTask, waiver, record, show, ledger };
+  return { repo, git, pin, save, commit, candidate, fixCommit, base, nextTask, waiver, record, show, ledger };
 }
 
 function json(result: ReturnType<ReturnType<typeof fixture>['show']>, exit: number) {
@@ -74,7 +75,7 @@ test('D2 CLI pins fixed, accepted and deferred findings with exact coverage and 
   assert.deepEqual(coverage,[{findingId:'F-1',recorded:true},{findingId:'F-2',recorded:false},{findingId:'F-3',recorded:false}]);
   const { fixCommit: _ignored, ...plain } = f.base;
   for (const input of [
-    { ...plain, findingId:'F-2', disposition:'accepted', waiver:f.waiver },
+    { ...plain, findingId:'F-2', disposition:'accepted', ...(f.waiver ? { waiver:f.waiver } : {}) },
     { ...plain, findingId:'F-3', disposition:'deferred', nextTask:f.nextTask },
     { ...plain, findingId:'F-3', sequence:2, at:'2026-12-18T01:00:01.000Z', disposition:'deferred',
       reason:'Preserve the initial decision and update the follow-up note.', nextTask:f.nextTask },
@@ -90,11 +91,13 @@ test('D2 CLI pins fixed, accepted and deferred findings with exact coverage and 
   assert.deepEqual(result.coverage,[{findingId:'F-1',recorded:true},{findingId:'F-2',recorded:true},{findingId:'F-3',recorded:true}]);
   assert.deepEqual(result.current.map((r: {disposition:string})=>r.disposition),['fixed','accepted','deferred']);
   assert.equal(result.current[0].fixCommit,f.fixCommit);
-  assert.equal(result.current[1].waiver.blob,f.waiver.blob);
+  if (f.waiver) assert.equal(result.current[1].waiver.blob, f.waiver.blob);
+  else assert.equal(result.current[1].waiver, undefined);
   assert.equal(result.current[2].nextTask.source.blob,f.nextTask.source.blob);
   assert.deepEqual(result.history.map((r: {sequence:number})=>r.sequence),[1,1,1,2]);
   assert.equal(result.history[0].auditDetails.reviewerId,'synthetic-auditor');
   assert.equal(result.history[0].auditDetails.original.path,'audit.md');
+  assert.equal(result.history[0].auditDetails.originalCandidateBinding,'not-verified');
   assert.equal(result.history[0].actor.id,'synthetic-owner');
   assert.match(f.show(f.candidate,true).stdout,/audit .*:audit\.md/);
   assert.equal(f.git('rev-parse','HEAD'),head);
@@ -110,8 +113,10 @@ test('D2 CLI rejects unsupported, stale and conflicting dispositions without rew
   const failures = [
     { record:{...f.base,findingId:'MISSING'}, exit:1, error:/finding absent/ },
     { record:{...plain,findingId:'F-2',disposition:'deferred'}, exit:2, error:/nextTask.*required/ },
-    { record:{...plain,findingId:'F-2',disposition:'accepted',waiver:{...f.waiver, path:'missing.json'}}, exit:1,error:/committed file\/blob/ },
-    { record:{...plain,findingId:'F-2',disposition:'accepted',waiver:'not-a-source'}, exit:2,error:/waiver.*object/ },
+    ...(f.waiver ? [
+      { record:{...plain,findingId:'F-2',disposition:'accepted',waiver:{...f.waiver, path:'missing.json'}}, exit:1,error:/committed file\/blob/ },
+      { record:{...plain,findingId:'F-2',disposition:'accepted',waiver:'not-a-source'}, exit:2,error:/waiver.*object/ },
+    ] : []),
     { record:{...f.base,reason:'different content at same key'}, exit:1,error:/Conflicting decision/ },
     { record:{...f.base,sequence:3}, exit:1,error:/advance by one/ },
     { record:{...f.base,sequence:2,at:'2026-12-18T00:00:01.000Z'}, exit:1,error:/moving backward/ },
@@ -128,4 +133,56 @@ test('D2 CLI rejects unsupported, stale and conflicting dispositions without rew
   assert.equal(latest.state,'unrecorded');
   assert.deepEqual(latest.history,[]);
   assert.deepEqual(readFileSync(f.ledger),baseline);
+});
+
+test('D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping', (t) => {
+  const f = fixture(t, false);
+  const { fixCommit: candidate, ...previous } = f.base;
+  const index = (report: string) => {
+    f.save('new-review.md', report);
+    const source = f.commit('exact fictional review');
+    f.save('new-index.json', {
+      schema: 'pf-finding-audit.v1', taskId: previous.taskId, candidate, role: 'auditor',
+      reviewerId: 'synthetic-auditor', original: f.pin(source, 'new-review.md'),
+      findings: ['F-1', 'F-2', 'F-3', 'F-4', 'F-5'].map((id) => ({ id, criterionId: 'C1' })),
+    });
+    return f.pin(f.commit('exact fictional index'), 'new-index.json');
+  };
+  const report = (declaration: string) => '---\n' + declaration + '\n---\n# Independent fictional review\n';
+  const accepted = { ...previous, candidate, disposition: 'accepted' };
+  const old = { ...accepted, audit: index(report('verified_against: ' + f.candidate)) };
+  const pristine = f.record(old);
+  assert.equal(pristine.status, 1, pristine.stdout + pristine.stderr);
+  assert.match(JSON.parse(pristine.stdout).error.message, /original.*candidate/i);
+  assert.equal(existsSync(f.ledger), false);
+  const current = { ...accepted, audit: index(report('verified_against: "' + candidate + '" # exact candidate')) };
+  const stored = json(f.record(current), 0);
+  assert.equal(stored.releaseAuthorization, 'not-issued');
+  assert.equal(stored.actorIdentity, 'unverified-metadata');
+  assert.equal(stored.auditDetails.originalCandidateBinding, 'verified');
+  assert.equal(json(f.record(current), 0).replayed, true);
+  const before = readFileSync(f.ledger);
+  for (const decl of [
+    'verified_against: ' + f.candidate,
+    'verified_against: ' + f.candidate + '\nverified_against: ' + candidate,
+  ]) {
+    assert.equal(f.record({ ...old, audit: index(report(decl + '\ntitle: another report')) }).status, 1);
+    assert.deepEqual(readFileSync(f.ledger), before);
+  }
+  for (const [i, declaration] of [
+    'title: absent',
+    'verified_against: ' + candidate + '\nverified_against: ' + candidate,
+    'verified_against: ' + candidate.slice(0, 12),
+    'verified_against:',
+  ].entries()) {
+    const unknown = json(f.record({
+      ...accepted, findingId: 'F-' + (i + 2), audit: index(report(declaration)),
+    }), 0);
+    assert.equal(unknown.releaseAuthorization, 'not-issued');
+    assert.equal(unknown.auditDetails.originalCandidateBinding, 'not-verified');
+  }
+  const selected = json(f.show(candidate), 0);
+  assert.equal(selected.releaseAuthorization, 'not-issued');
+  assert.deepEqual(selected.history.map((row: { auditDetails: { originalCandidateBinding: string } }) =>
+    row.auditDetails.originalCandidateBinding), ['verified', 'not-verified', 'not-verified', 'not-verified', 'not-verified']);
 });

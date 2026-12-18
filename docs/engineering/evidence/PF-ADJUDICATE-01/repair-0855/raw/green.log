@@ -1,0 +1,13 @@
+PF_D2_BOOKKEEPING_ONLY=1 node --test tests/adjudicate.test.ts
+✔ D2 CLI pins fixed, accepted and deferred findings with exact coverage and history, never authorization (3118.89075ms)
+✔ D2 CLI rejects unsupported, stale and conflicting dispositions without rewriting ledger bytes (2104.930041ms)
+✔ D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping (3356.223417ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8664.149208
+exit=0

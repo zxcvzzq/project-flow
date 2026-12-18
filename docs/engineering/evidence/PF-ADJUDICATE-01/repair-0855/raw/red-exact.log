@@ -1,0 +1,34 @@
+PF_D2_BOOKKEEPING_ONLY=1 node --test --test-name-pattern=binds-the-pinned tests/adjudicate.test.ts (filter is "binds the pinned"; byte-identical final test projected onto exact parent src/package.json)
+parent_source=b66dde59f3165001036777741ce864b69ed23023
+✖ D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping (493.390625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 568.881834
+
+✖ failing tests:
+
+test at ../scratch/parent-source/tests/adjudicate.test.ts:138:1
+✖ D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping (493.390625ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":true,"releaseAuthorization":"not-issued","actorIdentity":"unverified-metadata","replayed":false,"recordCount":1,"decision":{"taskId":"FIXTURE-D2","candidate":"b963da2b988978511a417865cd505f8d2df58343","findingId":"F-1","sequence":1,"at":"2026-12-18T01:00:00.000Z","disposition":"accepted","actor":{"id":"synthetic-owner","role":"owner","ref":"fixture-note-only"},"reason":"Synthetic finding now has a later revision.","audit":{"commit":"e30e21e7212803eb1cb2fe7e5adf7b73afddfffa","path":"new-index.json","blob":"d4e83ca13064a3ec3d3a76a0b825abf5b2863357","sha256":"c3d7fe44f8e9a1c6b5e62ecb9c155b2b62094dc0d4dc29f7e8f3548b5ae8a09b"}},"auditDetails":{"original":{"commit":"aa9c989e977e25cbaa5430379b0380a132cdf294","path":"new-review.md","blob":"3e2f617fb4ad23613f795aae9941938fbabf3b83","sha256":"e4cd883156d98b82c1e067416381793d54d297b9a7dc2a402747ac8fed9a3073"},"reviewerId":"synthetic-auditor","findings":[{"id":"F-1","criterionId":"C1"},{"id":"F-2","criterionId":"C1"},{"id":"F-3","criterionId":"C1"},{"id":"F-4","criterionId":"C1"},{"id":"F-5","criterionId":"C1"}]}}
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/D2/followup-0855/scratch/parent-source/tests/adjudicate.test.ts:155:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

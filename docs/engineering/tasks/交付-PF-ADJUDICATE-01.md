@@ -1,54 +1,50 @@
 ---
-title: 交付记录 · PF-ADJUDICATE-01 逐 finding 与版本的结构化记录
+title: 交付记录 · PF-ADJUDICATE-01 D2-F01 原报告候选版本绑定
 doc_type: delivery_receipt
 status: DONE_WITH_UNVERIFIED
-owner: replacement-d2-builder
+owner: replacement-d2-repair-builder
 last_verified: 2026-12-18
-verified_against: 0013ecf27c06886fe88d5b1ee2d17f205b11a616
+verified_against: b66dde59f3165001036777741ce864b69ed23023
 ---
 
 ## 一句话结果
 
-新增本地 flow adjudicate record/show。明确选择临时账本，逐 finding 按完整候选 OID 记录处置、独审原件和后续对象；查询保留旧记录、覆盖范围和处置人文字。角色、签发者及出处只作为未验证元数据，任何结果都不签发或授权发布。
+D2-F01：独立 Markdown 原件在顶层 `verified_against` 明确指向别的完整候选 OID 时，在写入本地账本前拒绝。唯一完整匹配才显示 `verified`；缺失、非完整和重复的元数据不继承索引结论，显示 `not-verified`。始终不签发发布授权。
 
 ## 变更文件
 
-- `src/cli.ts`
+- `docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/manifest.json`
+- `docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/notes.md`
+- `docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/raw/green.log`
+- `docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/raw/red-exact.log`
+- `docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/raw/red.log`
+- `docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/raw/typecheck.log`
 - `src/core/adjudication.ts`
-- `src/commands/adjudicate.ts`
 - `tests/adjudicate.test.ts`
-- `docs/engineering/evidence/PF-ADJUDICATE-01/manifest.json`
-- `docs/engineering/evidence/PF-ADJUDICATE-01/negative.md`
-- `docs/engineering/evidence/PF-ADJUDICATE-01/positive.md`
-- `docs/engineering/evidence/PF-ADJUDICATE-01/raw/green.log`
-- `docs/engineering/evidence/PF-ADJUDICATE-01/raw/help-final.log`
-- `docs/engineering/evidence/PF-ADJUDICATE-01/raw/red.log`
-- `docs/engineering/evidence/PF-ADJUDICATE-01/raw/regression.log`
-- `docs/engineering/evidence/PF-ADJUDICATE-01/raw/typecheck.log`
 
 ## 逐条判据结论
 
-- C1：普通 CLI 在一次性 Git 仓记录 fixed、accepted、deferred 及后续提交/任务；给定 OID 可读完全覆盖情况、来源 Markdown、操作者与逐条历史。两次读取完全相同，幂等写不变更账本字节。
-- C2：缺 finding、缺延期目标、例外缺来源、冲突重复键、跳序或倒时间、提交版本不符以及只有 auditor 意见均未产生新记录或授权。在后来版本查询不会继承旧版本处置。所有成功结果依然明确未签发授权。
-- C3：实际改动限本包核心、CLI、同包测试、回执与证据。根基固定为 0013ecf27c06886fe88d5b1ee2d17f205b11a616，冻结 A3 8f7df0f 与 B2 a92421c 的离线依赖只用于隔离构建。
+- C1：本地 fixed、accepted、deferred、延期原件、历史与重复结果正常；JSON 区分原件候选绑定与不确定。
+- C2：用新版本索引精确引用旧候选报告被拒绝；不存在的账本不创建，已有账本字节不改；重复相同声明不假装确定，冲突中的明确旧 OID 仍拒绝。候选隔离、幂等、跳序和所有 not-issued 不变。
+- C3：基于精确父提交，只有核心、同包测试、回执与 repair-0855 新证据；历史证据未改。
 
 ## 验证证据
 
-- 先红：冻结父源的两项新 CLI 测试 0/2、exit 1（尚无 adjudicate）；后绿：同样两项 2/2、exit 0。
-- A1 公共 runs 与 A3 版本绑定的代表回归 10/10、exit 0；类型检查和实际 help exit 0。
-- 已比较原账本输入、幂等重放、拒绝前后、Git HEAD 和工作树状态。日志与夹具完整对象见包内 raw 与 manifest；未使用实际身份、真实授权、或线上工作流。
+- 先红：`node --test --test-name-pattern='binds the pinned' tests/adjudicate.test.ts`：相同最终试验在父源上 0/1，退出 1，原错误实际记录返回 0。
+- 后绿：`PF_D2_BOOKKEEPING_ONLY=1 node --test tests/adjudicate.test.ts`：3/3，退出 0；未创建 waiver 相关夹具。
+- `npm run typecheck`：退出 0。此交付仅本地修复和证据，不是独审或者验收。
 
 ## 未验证
 
-未进行独立复验、全量 suite、真实记录人身份或持久化任务编排接入。示例签发者只是夹具文字，未使用密钥、签名、授权签发或正式 gate。人工仍可阅读原 Markdown，未假造历史签发。
+未进行独立复验、真实身份、签名、授权、正式 gate、发布、全仓全量测试或 waiver 相关夹具。没有匹配头部声明的旧 Markdown 仍保留，但只能算未验证元数据。
 
 ## 自决记录
 
-完整 OID、路径、Git blob 与 SHA-256 四元组定位原件。记录区分固定的候选、报告索引、原报告、修复提交和延期任务。账本只有明确本地路径，写入同目录原子替换，冲突时不能成功；查不到候选历史时返回未记录，而非新一轮通过。
+固定的原件四元组保持不变；只读取仓内现有 flat front matter 约定的顶层字段，不从 Markdown 正文或缩写推测，且不由最后一项覆写冲突声明。原报告候选版本一致并不验证审阅者身份。
 
 ## 需要人工复核
 
-从只读精确候选重复普通本地 CLI fixtures，核对 coverage 与 current/history，确认不接入正式签发或发布，复核回执和清单对象。
+从隔离只读的精确子提交复跑本地无授权夹具，检查退出码、账本未改、无发布授权及全部文件对象。
 
 ## 需要决定
 
@@ -56,8 +52,8 @@ verified_against: 0013ecf27c06886fe88d5b1ee2d17f205b11a616
 
 ## 经验系统交付检查
 
-采纳 LESSON-GEN-003：保留真实 CLI 先红后绿、独立原件对象和未验证边界。
+采纳 LESSON-GEN-003：依据父版真实失败和修复版实际正反例。L-001 沿冻结任务的说明不另采用。
 
 ## 本次发现
 
-无新增经验
+- 采纳 LESSON-GEN-003：原件字节与索引都精确并不代表两份文档描述同一版本，需各自验证后再比较声明。

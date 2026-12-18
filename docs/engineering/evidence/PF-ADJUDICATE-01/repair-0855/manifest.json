@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ADJUDICATE-01",
+  "role": "builder",
+  "actor": "replacement-d2-repair-builder",
+  "generatedAt": "2026-12-18T00:57:31.309761+00:00",
+  "baseCommit": "b66dde59f3165001036777741ce864b69ed23023",
+  "targetCommit": null,
+  "targetCommitReason": "Exact containing object sealed and checked in outer handoff; no self-reference.",
+  "items": [
+    {
+      "path": "src/core/adjudication.ts",
+      "size": 14628,
+      "sha256": "a5e5779fbbbb270e5da3c201b4218b3bd7022b33601e741ca80f7ee74514cb62",
+      "actor": "replacement-d2-repair-builder",
+      "recordedAt": "2026-12-18T00:57:31.309761+00:00",
+      "source": "D2 isolated ordinary source/CLI evidence"
+    },
+    {
+      "path": "tests/adjudicate.test.ts",
+      "size": 11387,
+      "sha256": "a89cc9e795aff526bd945cebf27ebb56de6b74bb37937861f12f1200b1a921cd",
+      "actor": "replacement-d2-repair-builder",
+      "recordedAt": "2026-12-18T00:57:31.309761+00:00",
+      "source": "D2 isolated ordinary source/CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/notes.md",
+      "size": 1301,
+      "sha256": "6c04ed5cdb4571bf43a6f5f7d1b78efcdf60bad3331826b06a7d70afac21221f",
+      "actor": "replacement-d2-repair-builder",
+      "recordedAt": "2026-12-18T00:57:31.309761+00:00",
+      "source": "D2 isolated ordinary source/CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/raw/green.log",
+      "size": 531,
+      "sha256": "c0b76c4b5daa88df6a53e59d593fb70c86bb9e5b37b70c6e39b1df3908d9e23d",
+      "actor": "replacement-d2-repair-builder",
+      "recordedAt": "2026-12-18T00:57:31.309761+00:00",
+      "source": "D2 isolated ordinary source/CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/raw/red-exact.log",
+      "size": 2401,
+      "sha256": "f54b90c04f79671e8638ace240294b7fdebb1142a9461569acc56847bdf8365a",
+      "actor": "replacement-d2-repair-builder",
+      "recordedAt": "2026-12-18T00:57:31.309761+00:00",
+      "source": "D2 isolated ordinary source/CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/raw/red.log",
+      "size": 2075,
+      "sha256": "c95ac5c44aacbc15ed33ea812b6335f190aabb4786a4956bec4c128d4a68e403",
+      "actor": "replacement-d2-repair-builder",
+      "recordedAt": "2026-12-18T00:57:31.309761+00:00",
+      "source": "D2 isolated ordinary source/CLI evidence"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ADJUDICATE-01/repair-0855/raw/typecheck.log",
+      "size": 55,
+      "sha256": "e1e3b70dddde4a41cae392c7a37daab061c2a7f2ddb92788e17f5f42983666a3",
+      "actor": "replacement-d2-repair-builder",
+      "recordedAt": "2026-12-18T00:57:31.309761+00:00",
+      "source": "D2 isolated ordinary source/CLI evidence"
+    }
+  ]
+}
