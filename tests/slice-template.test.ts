@@ -266,23 +266,33 @@ function extractCurrentRepairHardRules(text: string): {
   return { rules, rawRules: rawRuleMap, errors, cleanSection };
 }
 
-// Distinguish the subject (a new declaration), selection predicate and the
-// selected value. A mandatory business prerequisite is not itself a format.
+// An explicitly typed field/key is a business operand even if its name is
+// identical to a format. Without an explicit format slot, only the exact
+// format literals used by this template and its contradictory controls count.
+const UNQUALIFIED_FORMAT_LITERALS = new Set(['new-format', 'historical-r2', 'draft-format']);
+
 function isFormatDeclaration(clause: string): boolean {
   const prose = clause.replace(/(\x60+)(?!\x60)[\s\S]*?\1(?!\x60)/gu, (span) => ' '.repeat(span.length));
-  const subjects = /新(?:增|提交的)?声明|(?:新声明的)?复验证据格式/gu;
+  const subjects = /新(?:增|提交的)?声明|(?:复验证据|证据)格式/gu;
   for (const subject of prose.matchAll(subjects)) {
-    const rest = clause.slice(subject.index + subject[0].length);
-    // A qualified subject and different selection verbs still impose a format.
-    // The value must be the predicate's object, not a later code sample/mention.
-    const selection = /^\s*(?<formatField>(?:的|所用)?\s*(?:复验证据)?格式)?\s*[,，:：]?\s*(?<modal>只允许|仅允许|只接受|仅接受|必须|务必|只能|仅能|只可|仅可|应当|应|须|需|不得|统一)?\s*(?<verb>使用|采用|选用|选择|指定|接受|支持|改用|切换为|切换到|设置为|设为|定为|写成|绑定为|遵循|适用|取值为|为|是|以|用)?\s*(?<formatLead>(?:复验证据)?格式\s*[:：]?)?\s*(?:\x60+)?(?<value>[A-Za-z][A-Za-z0-9_-]*)(?:\x60+)?(?![A-Za-z0-9_-])/u.exec(rest);
-    if (selection === null) continue;
-    const { formatField, modal, verb, formatLead, value = '' } = selection.groups ?? {};
-    const explicitFormat = subject[0].endsWith('格式') || formatField !== undefined ||
-      formatLead !== undefined || /^\s*(?:证据)?格式/u.test(rest.slice(selection[0].length));
-    const selectsValue = modal !== undefined || verb !== undefined;
-    if ((explicitFormat || selectsValue) &&
-        (explicitFormat || /^(?:historical-r[0-9]+|[a-z0-9][a-z0-9_-]*-format)$/i.test(value))) return true;
+    let rest = clause.slice(subject.index + subject[0].length);
+    const property = /^\s*(?:的|所用)?\s*(?:复验证据|证据)?格式/u.exec(rest);
+    if (property !== null) rest = rest.slice(property[0].length);
+    const selector = /^\s*[,，:：]?\s*(?:只允许|仅允许|只接受|仅接受|必须|务必|只能|仅能|只可|仅可|应当|应|须|需|不得|统一)?\s*(?:使用|采用|选用|选择|指定|接受|支持|改用|切换为|切换到|设置为|设为|定为|写成|绑定为|遵循|适用|取值为|按照|按|为|是|以|用)/u.exec(rest);
+    const formatSubject = subject[0].endsWith('格式') || property !== null;
+    if (selector === null && !formatSubject) continue;
+    if (selector !== null) rest = rest.slice(selector[0].length);
+    const formatPrefix = /^\s*(?:复验证据|证据)?格式\s*[:：]?/u.exec(rest);
+    if (formatPrefix !== null) rest = rest.slice(formatPrefix[0].length);
+
+    // The identifier is the next operand, not a later mention in the clause.
+    const operand = /^\s*(?:\x60([A-Za-z][A-Za-z0-9_-]*)\x60|([A-Za-z][A-Za-z0-9_-]*))(?![A-Za-z0-9_-])/u.exec(rest);
+    if (operand === null) continue;
+    const value = (operand[1] ?? operand[2] ?? '').toLowerCase();
+    const qualifier = rest.slice(operand[0].length);
+    if (/^\s*(?:[（(]\s*)?(?:格式(?:设置)?字段|字段|键名|数据键|键|列名|列|属性|参数|标识符|标识|名称|编号|标记)/u.test(qualifier)) continue;
+    const formatSuffix = /^\s*(?:[（(]\s*)?(?:复验证据|证据)?格式/u.test(qualifier);
+    if (formatSubject || formatPrefix !== null || formatSuffix || UNQUALIFIED_FORMAT_LITERALS.has(value)) return true;
   }
   return false;
 }
@@ -2986,6 +2996,23 @@ test('F01 semantic declaration keeps a format mention inert but rejects explicit
     liveFormatClause + '本条的新声明的复验证据格式应当改用 `historical-r2`。');
   assert.ok(checkRepairTemplateText(changed).some((error) => error.includes('historical-separation')));
 });
+
+for (const [label, statement, accepted] of [
+  ['typed field duty', '新声明必须使用 approval-format 字段记录审批编号。', true],
+  ['named evidence format property', '新声明的证据格式必须使用 draft-format。', false],
+  ['format modifier and action', '新声明必须按 draft-format 格式填写。', false],
+  ['same operand typed as a format', '新声明必须使用 approval-format 格式填写。', false],
+  ['known format spelling typed as a field', '新声明必须使用 `draft-format` 字段记录审批编号。', true],
+  ['unknown suffix is not a format name', '新声明必须使用 approval-format 记录审批编号。', true],
+] as const) {
+  test('F01 operand role: ' + label, () => {
+    const template = REPAIR_TEMPLATE.replace(liveFormatClause, liveFormatClause + statement);
+    assert.notEqual(template, REPAIR_TEMPLATE);
+    const errors = checkRepairTemplateText(template);
+    if (accepted) assert.deepEqual(errors, []);
+    else assert.ok(errors.some((error) => error.includes('historical-separation')), errors.join('\n'));
+  });
+}
 
 test('F02 second follow-up: an acyclic reversal cannot consume a state before its producer', () => {
   const write = (id: string, prerequisite: string, result: string, dependency: string) =>

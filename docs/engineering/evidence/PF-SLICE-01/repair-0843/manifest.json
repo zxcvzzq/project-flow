@@ -1,0 +1,32 @@
+{
+  "taskId": "PF-SLICE-01",
+  "actor": "Replacement Builder B2",
+  "baseCommit": "013c2ef6890a7af1d55071db03f967279e8e3200",
+  "binding": "final containing commit pinned by independent readback",
+  "entries": [
+    {
+      "path": "tests/slice-template.test.ts",
+      "size": 188752,
+      "sha256": "d93ddb0f033af526ad3d0962c839f7eaba0b240787fdf861543553df2dab409e",
+      "blob": "457cc315f2b90eca8c8194e5f6b7f0e7b9e35246"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-SLICE-01.md",
+      "size": 2628,
+      "sha256": "d497e5119efb8a65c5e66764c089d8352d73749c4c969d480ea8e0aed1c5bdec",
+      "blob": "9da272be0ba090a82a9a2cbf462281c7baa6edd6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0843/red.log",
+      "size": 6068,
+      "sha256": "0d9b5a64a2fec4d63d941d3123f49c7a619e8def881db02670373f00cd8e1b51",
+      "blob": "9ab7884268ef0ce61ec1796df09b7b878229f64d"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-SLICE-01/repair-0843/green.log",
+      "size": 16310,
+      "sha256": "1f7bde4251decb5fdc08743423041d8f3fa7673f44d2d7292aeb160e1d71d5a7",
+      "blob": "b1dbd018a7209bcb45fd60f9974057082db5e1f5"
+    }
+  ]
+}
