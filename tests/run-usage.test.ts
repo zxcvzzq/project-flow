@@ -128,6 +128,34 @@ test('A2 shared cross-task events count globally once without awarding task-leve
   }
 });
 
+test('A2 mixed acceptance: pending observations block task attribution without expanding accepted totals', () => {
+  const shared=usage('mixed-acceptance-event',{resolved_provider:'fixture',resolved_model:'mixed',usage:{input_tokens:40}});
+  const pendingOnly=usage('pending-only-event',{usage:{input_tokens:900}});
+  const ignoredStart=usage('accepted-only-event',{usage:{input_tokens:7}});
+  const rows=[
+    row('A','accepted-shared',shared), row('B','pending-shared',shared), row('A','duplicate-export',shared),
+    row('B','pending-only',pendingOnly), row('C','pending-copy',pendingOnly),
+    row('D','accepted-only',ignoredStart), {...row('C','pending-start',ignoredStart),phase:'started' as const},
+    row('U','unknown'),
+  ];
+  const accepted=new Set(['A','D','U','empty']);
+  const report=summarizeAcceptedTaskUsage(rows,accepted);
+  assert.deepEqual(summarizeAcceptedTaskUsage([...rows].reverse(),accepted),report);
+  assert.equal(report.crossTaskEvents,1);
+  assert.equal(report.acceptedTasks,4);
+  assert.equal(report.attempts,4);
+  assert.equal(report.usageEvents,3);
+  assert.equal(report.duplicateEvents,1);
+  assert.equal(report.metrics.input.sumKnown,47);
+  const a=report.byTask.find((task)=>task.taskId==='A')!;
+  assert.deepEqual(a.metrics.input,{sumKnown:null,known:0,unknown:1,sumOverflow:false});
+  assert.equal(a.byResolvedIdentity[0]?.provider,null);
+  assert.equal(report.byTask.find((task)=>task.taskId==='D')?.metrics.input.sumKnown,7);
+  assert.equal(report.byTask.find((task)=>task.taskId==='U')?.metrics.input.sumKnown,null);
+  assert.equal(report.byTask.find((task)=>task.taskId==='empty')?.usageEvents,0);
+  assert.equal(report.byTask.some((task)=>task.taskId==='B'||task.taskId==='C'),false);
+});
+
 test('A2 adapter events cannot be attributed to a different observed thread or arrive before its start', () => {
   const base={alias:'a',requestedModel:null,adapter:'codex',argv:args};
   const conflicting=stream('fixture',{thread_id:'other-thread',usage:{input_tokens:12}});

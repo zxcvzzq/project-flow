@@ -1,67 +1,60 @@
 ---
-title: 交付记录 · PF-TOKEN-01 用量和来源
+title: 交付记录 · PF-TOKEN-01 A2 混合归属
 doc_type: delivery_receipt
 status: DONE_WITH_UNVERIFIED
 owner: replacement-a2-builder
 last_verified: 2026-12-18
-verified_against: 8f7df0fdc7c1bbdd200756ae920441bde1fd005f
+verified_against: e54442fdf8a109f093b97e58c622bae774693c4a
 ---
-
-# PF-TOKEN-01 · A2
 
 ## 一句话结果
 
-普通 runner 可以在已配置 JSON 的 native Codex 调用上登记消费观察。账本和 runs CLI 保留别名、requested 与 adapter-reported resolved 的区别、源定位、缓存口径及 null。用户未供真实脱敏原件，C1 真实对账保留未验证，不作完成或验收声明。
+先从全部可观察记录确定事件归属是否跨任务，再按已验收集合汇总。待验记录能证明归属不明，不能替已验收任务累计用量。
 
 ## 变更文件
 
-- `src/core/agent-runs.ts`
-- `src/commands/run.ts`
-- `src/commands/agent-runs.ts`
 - `src/core/run-usage.ts`
-- `tests/agent-runs.test.ts`
 - `tests/run-usage.test.ts`
-- `docs/engineering/evidence/PF-TOKEN-01/positive.md`
-- `docs/engineering/evidence/PF-TOKEN-01/negative.md`
-- `docs/engineering/evidence/PF-TOKEN-01/raw/final-docs-check.log`
-- `docs/engineering/evidence/PF-TOKEN-01/raw/final-targeted.log`
-- `docs/engineering/evidence/PF-TOKEN-01/raw/final-typecheck.log`
-- `docs/engineering/evidence/PF-TOKEN-01/raw/red-cli.log`
-- `docs/engineering/evidence/PF-TOKEN-01/manifest.json`
+- `docs/engineering/evidence/PF-TOKEN-01/repair-0853/red.log`
+- `docs/engineering/evidence/PF-TOKEN-01/repair-0853/green.log`
+- `docs/engineering/evidence/PF-TOKEN-01/repair-0853/manifest.json`
 
 ## 逐条判据结论
 
-| 判据 | Builder 自检 | 证据 |
-|---|---|---|
-| C1 | **部分，真实对账未验证。** 本地合成 real CLI 入口的已知用量及缓存口径可逐项核对；每字段已知数分母、未知数、时长和轮次独立；已验收任务集合由外层明确提供。 | docs/engineering/evidence/PF-TOKEN-01/positive.md、docs/engineering/evidence/PF-TOKEN-01/raw/final-targeted.log |
-| C2 | 同 alias 分别核对独立合成 resolved、字段缺失为 null、普通模型文字不产生身份、同事件不重复记费、冲突与跨任务归属不明均保守。A2 不授予独立审阅学分。 | docs/engineering/evidence/PF-TOKEN-01/negative.md、docs/engineering/evidence/PF-TOKEN-01/raw/final-targeted.log |
-| C3 | 使用已验证 A3 提交为直接父对象，A1 在其祖先链上；六处代码/测试、任务专属回执及证据受冻结写界。 | docs/engineering/evidence/PF-TOKEN-01/manifest.json |
+- C1：本地合成数据中，已验收整体按同一来源事件去重，待验独有事件不进入已验收汇总；真实渠道逐项对账仍未验证。
+- C2：跨已验收和待验任务的共同观察不归到任意单任务；该单任务用量及身份为未知。相同来源在全局有证据的部分只计一次，纯待验冲突不增加已验收事件数量；输入倒序、重复导出、排队/开始和未知值对照通过。不生成信用或实际计费。
+- C3：直接父对象为本次冻结基线；仅核心汇总、定向测试和交付物改变，CLI 外层和旧原件不改。
 
 ## 验证证据
 
-- 先红：在实际基线投影仅增加新的普通 CLI 测试，exit 1，尝试输出无 usage，见 docs/engineering/evidence/PF-TOKEN-01/raw/red-cli.log。
-- 后绿：A2 合成测试、公开 runs 回归和 A1/A3 定向共 24/24，exit 0；npm run typecheck、npm run docs:check 均 exit 0。见 docs/engineering/evidence/PF-TOKEN-01/raw/final-targeted.log、docs/engineering/evidence/PF-TOKEN-01/raw/final-typecheck.log、docs/engineering/evidence/PF-TOKEN-01/raw/final-docs-check.log。
-- 明确保留三种层次：普通 CLI 的原外层不变（runs 仅增行内数据）；run 的尝试总结不代表验收；由调用者传入已验收任务集合的只读聚合 helper 不更改冻结 CLI 外层。源摘要、行号和事件/session 引用可对应原件，但不复制原始 prompt 或 stdout。
+**先红**：`node --test --test-name-pattern='A2 mixed acceptance' tests/run-usage.test.ts` 在固定基线上对合成归属用例退出 1；0/1，见 `docs/engineering/evidence/PF-TOKEN-01/repair-0853/red.log`（原始 stdout 同轮 scratch 保留，入库版仅规范尾空格）。
+
+**后绿**：`node --test tests/run-usage.test.ts` 9/9，`npm run typecheck` 两者退出 0；见 `docs/engineering/evidence/PF-TOKEN-01/repair-0853/green.log`。
 
 ## 未验证
 
-真实渠道、真实用量/实际服务模型、授权供应商冒烟、完整测试套件、真实签审与资金成本都未验证。支持范围为显式 native Codex JSONL 的无歧义单轮；其它适配器或格式、管理任务、没有稳定事件 ID 的恢复保持未知。标准 Codex 未报告 resolved 时留 null，未假定配置等于实际。未改 cli.ts，不提供 runs 全局聚合外层，不修改收据或路由评分语义。
+无真实渠道试验或实际费用，未重跑完整套件或独立审计，不作正式验收。
 
 ## 自决记录
 
-缺失总量不从分项补算，cache read 不与含缓存的 input 重复合计；事件与尝试分别去重计数，冲突不选较好版本。用户未授权或提供实际渠道原件，保持未验证。
+将归属与集合分母拆开，保持原全局去重和字段缺失语义，无 CLI 更改。
 
 ## 需要人工复核
 
-检查精确新提交的来源、CLI 保持及定向回归。C1 真实渠道逐项对账需要有权共享的脱敏结果才能关闭。
+按固定新提交独立复验当前混合归属用例；真实渠道对账仍需相应材料。
 
 ## 需要决定
 
-无新增
+- needs: lead
+- blocking: false
+- question: 本地独立复验是否关闭 A2 的混合归属发现？
+- options: （A）复验固定候选；（B）对剩余问题退修。
+- recommendation: A，区分本地用量聚合和实际渠道待验。
+- consequence: 未验证项目不能按通过处理。
 
 ## 经验系统交付检查
 
-采纳 LESSON-GEN-003：保留原始先红后绿与真实命令退出；不将合成结果当真实证明。
+- 采纳 LESSON-GEN-003：保留先红后绿原始退出及无真实用量的限制。
 
 ## 本次发现
 

@@ -1,0 +1,25 @@
++ node --test tests/run-usage.test.ts
+✔ A2 requested versus captured identity, cache subset and missing total are not inferred (1.459375ms)
+✔ A2 quoted output and structured-looking prompt content cannot attest model or tokens (0.162083ms)
+✔ A2 only one complete session event can be attributed and resume needs its own id (0.20325ms)
+✔ A2 absent or malformed run usage provenance keeps unknown identity and usage (0.190459ms)
+✔ A2 measured denominators separate duration, unknowns, and one shared event (7.648542ms)
+✔ A2 conflicting copies do not manufacture billable evidence or prefer input order (0.3085ms)
+✔ A2 shared cross-task events count globally once without awarding task-level attribution (0.21025ms)
+✔ A2 mixed acceptance: pending observations block task attribution without expanding accepted totals (0.490125ms)
+✔ A2 adapter events cannot be attributed to a different observed thread or arrive before its start (0.101875ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.989375
+targeted_exit=0
++ npm run typecheck
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+typecheck_exit=0

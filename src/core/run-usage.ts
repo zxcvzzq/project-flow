@@ -272,9 +272,9 @@ export function summarizeRunUsage(rows: readonly UsageRow[]) {
  * across tasks remains one global event; its task-level attribution is unknown.
  */
 export function summarizeAcceptedTaskUsage(rows: readonly UsageRow[], acceptedTaskIds: ReadonlySet<string>) {
-  const selected = rows.filter((row) => acceptedTaskIds.has(row.taskId));
   const taskBySource = new Map<string, Set<string>>();
-  for (const row of selected) {
+  // A pending task is evidence about attribution, not part of the accepted totals.
+  for (const row of rows) {
     if (row.phase === 'queued' || row.phase === 'started') continue;
     const source = readRunUsage(row.usage)?.source;
     if (!source) continue;
@@ -283,7 +283,10 @@ export function summarizeAcceptedTaskUsage(rows: readonly UsageRow[], acceptedTa
     tasks.add(row.taskId);
     taskBySource.set(key, tasks);
   }
-  const ambiguousSources = new Set([...taskBySource].filter(([, tasks]) => tasks.size > 1).map(([key]) => key));
+  const ambiguousSources = new Set([...taskBySource]
+    .filter(([, tasks]) => tasks.size > 1 && [...tasks].some((taskId) => acceptedTaskIds.has(taskId)))
+    .map(([key]) => key));
+  const selected = rows.filter((row) => acceptedTaskIds.has(row.taskId));
   const attributable = selected.map((row) => {
     const usage = readRunUsage(row.usage);
     if (!usage?.source || !ambiguousSources.has(sourceKey(usage.source))) return row;
