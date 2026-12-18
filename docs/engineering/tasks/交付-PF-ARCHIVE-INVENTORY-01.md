@@ -1,64 +1,64 @@
 ---
-title: 交付记录 · PF-ARCHIVE-INVENTORY-01 · 07:04 换席返工
+title: 交付记录 · PF-ARCHIVE-INVENTORY-01 · 补充独审返工
 doc_type: delivery_receipt
 status: DONE_WITH_UNVERIFIED
 owner: replacement-builder-d3
 last_verified: 2026-12-18
-verified_against: 0c0f46bd5b67630d8822f644490659d439476520
+verified_against: 74d01efc96c5fd1d2254d27b8afa49392c2fc620
 ---
 
 ## 一句话结果
 
-基于独审退修版本完成只读清单的六类反馈处置：未知会话不列待归档、外证绑定同仓资源及当前 OID/摘要、锁定 checkout 保护其分支、完整列出可判定的 detached-only 祖先并保留所有来源与理由、明确旧候选的席位归属矛盾。未执行任何归档/清理，未完成新版独立验收。
+对独审补充意见做狭义返工：会话关联字段不合法或未知且目标无法绑定时，不认为资源已确认闲置；合法冲突线索同时保护两个资源；外部账本不接受不合法或互相矛盾的目标数据；测试观测器不刷新索引。
 
 ## 变更文件
 
 - `src/core/archive-inventory.ts`
 - `tests/archive-inventory.test.ts`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-red.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-green.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-green-final.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-green-verified.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-typecheck-final.log`
-- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/manifest.json`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/red.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/green-final.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/typecheck-final.log`
+- `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/manifest.json`
 
 ## 逐条判据结论
 
-- C1 自测：原具名分支与合入明细保持；两条 detached 历史共祖仅列一次，两个 HEAD 都保留来源；具名 tag 可达对象不误列。临时多工作树同一时间参数的重复查询逐字节相同。浅历史或读失败标为待人工核实。
-- C2 自测：会话输入省略、同仓文件缺失、JSON 无效、明确 unknown 均将原本可归档的候选保留待核。缺摘要、错摘要、缺 OID、旧 OID、不匹配资源、同名跨仓与未绑定仓库均不可提供归档资格。确切证据的正例保留，锁定 checkout 及其 branch 保留。四个原测试继续覆盖脏树、未知使用者、缺证、路径边界和五项写类参数拒绝；测试夹具比较 refs、工作树登记、HEAD、index 和工作区状态；删除动作始终为空。
-- C3 自测：唯一直接父版本 `0c0f46bd5b67630d8822f644490659d439476520`，保留旧回执 blob `c57ea92732a8cccdccec3c2272deb2cbf14fa30b`。原清单声称 `deveco-ds-flash`，但同次启动记录为 DSH headless；历史实际模型未知。本次为独立替换 Builder，历史原件不变。新版制品的内容哈希由独立者按此次子提交复核；Git 自引用原因不把将生成的提交哈希写入自身。
+- C1：未变更 detached 对象枚举与输出；原 7 项定向测试全部保留并通过，包含固定时钟、两条 detached 线共祖及具名 tag 对照。
+- C2，F01/F02：缺少可信关联或未知未解析目标时阻止待归档；active 明确给出不同 checkout 与 branch 时，保留两条可能的关联。已确认为闲置且证据匹配的历史正例保持。
+- C2，F03：扁平和嵌套值都验证类型与一致性，不合法的显式值不被当作字段缺失；路径和 ref 的等价形式可以并列给出；仓库、资源、当前 OID、摘要及原所有者规则保留。
+- C2，F04：所有夹具 Git 观察禁用可选锁，避免测试里的只读状态命令自己的 stat 刷新写回索引。前后覆盖 Git refs、索引、工作树登记、HEAD、状态和无删除动作。
+- C3：基线 `74d01efc96c5fd1d2254d27b8afa49392c2fc620`；上一版回执和证据均仍从准确父提交读回。本次釆用实际替换 Builder 身份；历史 `deveco-ds-flash` 声称与同次 DSH headless 启动记录并存，历史真实模型仍未证实。本回执不构成签署。
 
 ## 验证证据
 
-- 先红：在未修正的基线源码上运行 `node --test --test-name-pattern='D3 repair' tests/archive-inventory.test.ts`，退出 1，新增 3 个用例皆失败，保留 `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-red.log`。
-- 后绿：`node --test tests/archive-inventory.test.ts`，最终退出 0、7/7（原四项和本轮三项，每个新用例包含独立场景循环）；原始 `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-green-verified.log`。保留首次通过以及并跑时限内记录到的 fixture 观测器自身刷新 Git index 的失败；已把 fixture 的 Git status 明确改成禁止可选锁再复跑，未把失败原件覆盖为通过。
-- `npm run typecheck` 退出 0，原始 `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0704/d3-typecheck-final.log`。
-- 修订外层与相对基线的机械核验使用 `flow check-return`（通过 Node CLI），独立者需从精确子提交覆验。
+- 先红：`node --test --test-name-pattern='D3 followup' tests/archive-inventory.test.ts`，在 `74d01efc96c5fd1d2254d27b8afa49392c2fc620` 的未改源码上新增两组夹具，实际 0/2、退出 1（`docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/red.log`）。
+- 后绿：`node --test tests/archive-inventory.test.ts`，退出 0、9/9（含七项旧定向和两项新场景循环），原件 `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/green-final.log`。
+- `npm run typecheck` 退出 0，原件 `docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/repair-0835/typecheck-final.log`。
+- 对唯一父提交的机械 `check-return` 独立于 Git diff 和哈希；执行原冻结任务包与确切本次修复基线对照。
 
 ## 未验证
 
-旧独审 15/24 保留且没有在 Builder 侧冒充新版 24/24。原独审的 Git 2.34 首次探针失败与全套未验证保持。新全套未运行；真实 session、ledger、档案动作、历史实际模型未知。没有调整真实凭据、仓库或环境。
+冻结父版本的原场景独审 24/24、补充 11/17 与索引观测器的失败记录保留。新版不声称已复跑原独立 24 项或补充 17 项；新全量、真实会话与账本、真实归档、并发变更仍未验证。
 
 ## 自决记录
 
-明确的空会话清单区别于缺失证据；有确切 active 则保留，可能未知不当作无活动。外证可用与 owner 须收口到匹配的事实；仓库身份可用显式仓库或属该仓已登记的工作树来绑定。也不把仅由 Git 命名引用可达的对象重复算成 detached-only；不可完整枚举时记录人工复核理由。
+将合法冲突提示看作多个可能归属，不把一条有效线索覆盖为另一条。显式非法字段或平面/嵌套冲突不得使关联弱化；合法规范化别名保持可用。只测一次性本地临时 Git 仓。
 
 ## 需要人工复核
 
-在只读的确切子提交上按原 24 项矩阵独立复验，并复查 Git 状态与证据摘要；确认普通输出消费者兼容新增 detached 来源与仓库绑定。
+请在只读固定子提交复验原 24 项历史矩阵与补充 17 项、核对本回执 blob 和证据 SHA-256，并确认夹具观察不写 Git index。
 
 ## 需要决定
 
 - needs: lead
 - blocking: false
-- question: 是否从此次单一子提交进入独立只读复验？
-- options: (A) 进入独立复验；(B) 退回补证。
-- recommendation: A，使用原矩阵复验并核对外层版本与证据哈希。
-- consequence: 在新版独立复验完成前不得将结果当作正式验收或放行。
+- question: 是否将本子提交送独立只读复审？
+- options: (A) 精确绑定后复审；(B) 保留并补证。
+- recommendation: A，复用原冻结矩阵，但不执行历史日志内容。
+- consequence: 在确切新版独审未通过前，不作正式接收或下游放行。
 
 ## 经验系统交付检查
 
-采用 LESSON-GEN-009 的可逆只读守卫与脱离真实资源的临时夹具。
+- 采纳 LESSON-GEN-009：在临时仓内验证只读与不清理约束，保全旧失败和真实退出码。
 
 ## 本次发现
 

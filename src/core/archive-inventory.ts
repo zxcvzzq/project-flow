@@ -385,6 +385,10 @@ function asString(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
+function isAssociationString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && !value.includes('\0');
+}
+
 function safeRealpath(path: string): string | null {
   try {
     return realpathSync(path);
@@ -1017,8 +1021,16 @@ function parseSessionsInputs(
         });
         continue;
       }
-      const targetRaw = asString(item.worktree);
-      const branchRaw = asString(item.branch)?.replace(/^refs\/heads\//, '') ?? null;
+      const malformed = ['worktree', 'branch'].filter((field) =>
+        Object.hasOwn(item, field) && !isAssociationString(item[field]));
+      if (malformed.length > 0) {
+        const detail = `session association field(s) must be nonempty strings: ${malformed.join(', ')}`;
+        rejectedInputs.push({ kind: 'sessions', input: `${file}#${sequence}`, code: 'session-association-invalid', detail });
+        diagnostics.push({ code: 'session-association-invalid', message: detail, path: loaded.display });
+      }
+      // Preserve any valid association even when a second supplied field is malformed.
+      const targetRaw = isAssociationString(item.worktree) ? item.worktree : null;
+      const branchRaw = isAssociationString(item.branch) ? item.branch.replace(/^refs\/heads\//, '') : null;
       const baseDir = sourceRoot ?? (dirname(loaded.resolved) || null);
       let targetResolved: string | null = null;
       let targetInsideRoot = false;
@@ -1105,11 +1117,29 @@ function parseLedgerInputs(
         continue;
       }
       const target = isRecord(item.target) ? item.target : {};
+      const sourceRoot = containingRootFor(loaded.resolved, roots) ?? dirname(loaded.resolved);
+      const malformedAssociation: string[] = [];
+      if (Object.hasOwn(item, 'target') && !isRecord(item.target)) malformedAssociation.push('target');
+      for (const field of ['worktree', 'branch', 'repository', 'commit']) {
+        const flat = item[field];
+        const nested = target[field];
+        if ((Object.hasOwn(item, field) && !isAssociationString(flat)) ||
+            (Object.hasOwn(target, field) && !isAssociationString(nested))) {
+          malformedAssociation.push(field);
+          continue;
+        }
+        if (isAssociationString(flat) && isAssociationString(nested)) {
+          const normalize = (value: string): string => field === 'branch'
+            ? value.replace(/^refs\/heads\//, '')
+            : (field === 'commit' ? value.toLowerCase() : resolve(sourceRoot, value));
+          if (normalize(flat) !== normalize(nested)) malformedAssociation.push(field);
+        }
+      }
       const worktreeRaw = asString(item.worktree) ?? asString(target.worktree);
       const rawBranch = asString(item.branch) ?? asString(target.branch);
       const branch = rawBranch?.replace(/^refs\/heads\//, '') ?? null;
       const repositoryRaw = asString(item.repository) ?? asString(target.repository);
-      const commit = asString(item.commit) ?? asString(target.commit);
+      const commit = (asString(item.commit) ?? asString(target.commit))?.toLowerCase() ?? null;
       const owner = asString(item.owner);
       const ownerConfirmed = item.ownerConfirmed === true;
       const artifact = asString(item.artifact);
@@ -1148,6 +1178,13 @@ function parseLedgerInputs(
         targetCode = 'path-escape';
         targetDetail = 'ledger target worktree contains NUL';
         reasons.push(reason(targetCode, targetDetail));
+      }
+      if (malformedAssociation.length > 0) {
+        const detail = `ledger association is malformed or contradictory: ${malformedAssociation.join(', ')}`;
+        targetCode = targetCode ?? 'reference-association-invalid';
+        targetDetail = targetDetail ?? detail;
+        reasons.push(reason('reference-association-invalid', detail));
+        rejectedInputs.push({ kind: 'ledger', input: `${file}#${sequence}`, code: 'reference-association-invalid', detail });
       }
       let artifactResolved: string | null = null;
       let artifactSize: number | null = null;
@@ -1551,21 +1588,11 @@ function classifyWorktree(
   const fact = scan.fact;
   const resolved = scan.resolvedPath;
   const branchName = fact.branch;
-  const activeSessions = sessions.filter((session) => {
-    if (!session.active) return false;
-    if (session.targetResolved !== null && resolved !== null && session.targetResolved === resolved) {
-      return true;
-    }
-    if (
-      session.targetResolved === null &&
-      branchName !== null &&
-      session.branchRaw !== null &&
-      session.branchRaw === branchName
-    ) {
-      return true;
-    }
-    return false;
-  });
+  // Disagreeing valid hints name two possible resources, not one authoritative target.
+  const activeSessions = sessions.filter((session) =>
+    session.active &&
+    ((resolved !== null && session.targetResolved === resolved) ||
+      (branchName !== null && session.branchRaw === branchName)));
   const matchingRefs = ledger.filter((ref) => refMatchesWorktree(ref, repo, scan));
   const unknownSessions = sessionStateUnverified(sessions, sessionsKnown, resolved === null ? [] : [resolved], branchName);
   const usableRefs = matchingRefs.filter((ref) => ref.usableExternalEvidence);
@@ -1885,9 +1912,19 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
     diagnostics,
     rejectedInputs,
   );
+  for (const repo of repos) repo.branches = collectBranches(repo);
+  const knownBranches = new Set(repos.flatMap((repo) => repo.branches.map((branch) => branch.name)));
+  const workingPaths = new Set(repos.flatMap((repo) => repo.worktrees
+    .filter((worktree) => rootReals.some((root) => isPathInside(root, resolve(worktree.path))))
+    .map((worktree) => resolve(worktree.path))));
   const sessionsKnown = sessionFiles.length > 0 &&
     !rejectedInputs.some((input) => input.kind === 'sessions') &&
-    !sessions.some((record) => record.active && record.targetResolved === null && record.branchRaw === null);
+    !sessions.some((record) =>
+      (record.active && record.targetResolved === null && record.branchRaw === null) ||
+      (!record.stateKnown && (
+        (record.worktreeRaw !== null &&
+          (record.targetCode !== null || record.targetResolved === null || !workingPaths.has(record.targetResolved))) ||
+        (record.branchRaw !== null && !knownBranches.has(record.branchRaw)))));
   const ledger = parseLedgerInputs(
     options.ledgerFiles ?? [],
     rootReals,
@@ -1914,7 +1951,6 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
       primaryRef: repo.primaryRef,
       primaryOid: repo.primaryOid,
     });
-    repo.branches = collectBranches(repo);
     repo.insideWorktrees = buildScanWorktrees(repo, rootReals);
     const detached = collectDetached(repo, diagnostics);
     for (const ref of ledger) {
@@ -1950,22 +1986,10 @@ export function scanArchiveInventory(options: ScanOptions): ArchiveInventoryRepo
       const uniqueCommitOids = scan.fact.detached
         ? (detached.byPath.get(scan.path)?.oids ?? [])
         : (branchRaw?.uniqueCommitOids ?? []);
-      const activeSessions = sessions.filter((session) => {
-        if (!session.active) return false;
-        if (
-          session.targetResolved !== null &&
-          scan.resolvedPath !== null &&
-          session.targetResolved === scan.resolvedPath
-        ) {
-          return true;
-        }
-        return (
-          session.targetResolved === null &&
-          branchName !== null &&
-          session.branchRaw !== null &&
-          session.branchRaw === branchName
-        );
-      });
+      const activeSessions = sessions.filter((session) =>
+        session.active &&
+        ((scan.resolvedPath !== null && session.targetResolved === scan.resolvedPath) ||
+          (branchName !== null && session.branchRaw === branchName)));
       provisionalWorktrees.push({
         id: `worktree:${repo.key}:${scan.path}`,
         kind: 'worktree',

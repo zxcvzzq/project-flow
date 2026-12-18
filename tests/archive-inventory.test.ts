@@ -37,6 +37,7 @@ function fixtureGitEnv(home: string): NodeJS.ProcessEnv {
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_ATTR_NOSYSTEM: '1',
     GIT_TERMINAL_PROMPT: '0',
+    GIT_OPTIONAL_LOCKS: '0',
     GIT_PAGER: 'cat',
     LC_ALL: 'C',
     LANG: 'C',
@@ -894,4 +895,73 @@ test('D3 repair: detached-only ancestor coverage retains all source worktrees wi
   assert.equal(report.readOnlyCheck.unchanged, true);
   assert.deepEqual(report.destructiveActions, []);
   assert.deepEqual(externalState(f, [root, first, second]), before);
+});
+
+test('D3 followup: malformed and unresolved session targets hold eligibility; valid conflicting associations protect both trees', (t) => {
+  const f = makeFixture();
+  t.after(f.cleanup);
+  const a = addWorktree(f, 'history-a', 'history-a', 'main');
+  const b = addWorktree(f, 'history-b', 'history-b', 'main');
+  const artifact = writeArtifact(f, 'coherent.md', 'fixture evidence\n');
+  const ledger = writeLedger(f, [a, b].map((path, i) => ({
+    id: String(i), worktree: '.worktrees/history-' + (i === 0 ? 'a' : 'b'),
+    branch: i === 0 ? 'history-a' : 'history-b', repository: '.',
+    commit: f.git(path, ['rev-parse', 'HEAD']).trim(),
+    owner: 'fixture', ownerConfirmed: true, artifact: 'artifacts/coherent.md', sha256: artifact.sha256,
+  })));
+  for (const [entry, expected] of [
+    [null, 'pending-archive'],
+    [{ id: 'bad', state: 'unknown', worktree: 42 }, 'manual-review'],
+    [{ id: 'missing', state: 'unknown', worktree: '.worktrees/unresolved' }, 'manual-review'],
+    [{ id: 'missing-branch', state: 'unknown', branch: 'unresolved-historical' }, 'manual-review'],
+    [{ id: 'conflict', state: 'active', worktree: '.worktrees/history-b', branch: 'refs/heads/history-a' }, 'keep'],
+  ] as const) {
+    const sessions = writeSessions(f, entry === null ? [] : [entry]);
+    const before = externalState(f, [f.root, a, b]);
+    const run = runCli(['--root=' + f.root, '--ledger=' + ledger, '--sessions=' + sessions, '--json']);
+    assert.equal(run.status, 0, run.stderr);
+    const report = JSON.parse(run.stdout) as ReportLike;
+    assert.deepEqual(report.worktrees.filter((row) => [a,b].includes(row.path)).map((row) => row.classification), [expected, expected]);
+    assert.deepEqual(report.branches.filter((row) => row.name === 'history-a' || row.name === 'history-b').map((row) => row.classification), [expected, expected]);
+    assert.deepEqual(report.destructiveActions, []);
+    assert.equal(report.readOnlyCheck.unchanged, true);
+    assert.deepEqual(externalState(f, [f.root, a, b]), before);
+  }
+});
+
+test('D3 followup: reject malformed or contradictory flat and nested reference fields, retaining coherent dual representations', (t) => {
+  const f = makeFixture();
+  t.after(f.cleanup);
+  const tree = addWorktree(f, 'history', 'history', 'main');
+  const artifact = writeArtifact(f, 'coherent.md', 'fixture evidence\n');
+  const sessions = writeSessions(f, []);
+  const association = {
+    repository: '.', worktree: '.worktrees/history', branch: 'history',
+    commit: f.git(tree, ['rev-parse', 'HEAD']).trim(),
+  };
+  const coherent = { ...association, target: { ...association, repository: f.root, branch: 'refs/heads/history' } };
+  for (const data of [
+    coherent,
+    { ...association, repository: 17 },
+    { ...association, branch: 17 },
+    { ...association, target: { repository: '.worktrees/history' } },
+    { ...association, target: { branch: 'other' } },
+    { ...association, target: { worktree: '.worktrees/other' } },
+    { ...association, target: { commit: '0'.repeat(40) } },
+    { ...association, target: false },
+    { ...association, target: { branch: null } },
+  ]) {
+    const ledger = writeLedger(f, [{ ...data, owner: 'fixture', ownerConfirmed: true, artifact: 'artifacts/coherent.md', sha256: artifact.sha256 }]);
+    const before = externalState(f, [f.root, tree]);
+    const run = runCli(['--root=' + f.root, '--ledger=' + ledger, '--sessions=' + sessions, '--json']);
+    assert.equal(run.status, 0, run.stderr);
+    const report = JSON.parse(run.stdout) as ReportLike;
+    const expected = data === coherent ? 'pending-archive' : 'manual-review';
+    assert.equal(report.worktrees.find((row) => row.path === tree)?.classification, expected);
+    assert.equal(report.branches.find((row) => row.name === 'history')?.classification, expected);
+    assert.equal(report.externalLedgerReferences[0]?.usableExternalEvidence, data === coherent);
+    assert.deepEqual(report.destructiveActions, []);
+    assert.equal(report.readOnlyCheck.unchanged, true);
+    assert.deepEqual(externalState(f, [f.root, tree]), before);
+  }
 });
