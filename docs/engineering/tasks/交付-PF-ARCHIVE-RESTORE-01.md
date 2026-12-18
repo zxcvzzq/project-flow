@@ -4,8 +4,10 @@ doc_type: delivery_receipt
 status: DONE_WITH_UNVERIFIED
 owner: replacement-builder-d4
 last_verified: 2026-12-19
-verified_against: cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3
+verified_against: f726c007a7e652ff18dabb04a4f1f49fae4ed019
 ---
+
+> 元数据纠错说明：此后续 commit 仅更正回执元数据，验证对象仍为 `f726c007a7e652ff18dabb04a4f1f49fae4ed019`（实际包含被测源码、测试与证据的提交）；父提交 `cd8a0b8a0561a6e76adcecd45cf93fd2826d93f3` 仅作比较基线。本次不修改正文事实、源码、测试、证据或 manifest。
 
 ## 一句话结果
 
