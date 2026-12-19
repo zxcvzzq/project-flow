@@ -1,0 +1,148 @@
+✖ C1 registry: 122 original rows, policy/role validation, 92 resolvable / 30 describe-only, copies and contract (1.32525ms)
+✖ C2 positive paths: all 92 resolvable rows round-trip, stable repeats, boundaries and required examples (0.23425ms)
+✖ C3 generator negatives: raw invalid names, types, ranges, reserved slots and describe-only refusals (0.425625ms)
+✖ C3 classifier negatives: raw checks before normalization, boundaries, reserved names and mismatch (0.18675ms)
+✖ C4 real temp non-bare Git: four start positions, linked worktree identity and existing APIs (89.718667ms)
+✖ C5 real failures and controllable probe doubles fail closed and name a stage and reason (70.166042ms)
+✖ C6 isolation: pure import/locator leave trees, git metadata, sentinels and directories byte-identical (158.060958ms)
+✔ C7 independent temp restore: removing only this slice leaves baseline S byte-identical (1689.250209ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2120.376042
+
+✖ failing tests:
+
+test at tests/fixed-layout.test.ts:177:1
+✖ C1 registry: 122 original rows, policy/role validation, 92 resolvable / 30 describe-only, copies and contract (1.32525ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-layout-01.xK9dbP/repo/tests/fixed-layout.test.ts:179:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/fixed-layout.test.ts:288:1
+✖ C2 positive paths: all 92 resolvable rows round-trip, stable repeats, boundaries and required examples (0.23425ms)
+  Error [LayoutPathError]: PF-LAYOUT-01 generate is not implemented yet.
+      at generateLayoutPath (file:///private/tmp/pf-layout-01.xK9dbP/repo/src/core/fixed-layout.ts:25:113)
+      at TestContext.<anonymous> (file:///private/tmp/pf-layout-01.xK9dbP/repo/tests/fixed-layout.test.ts:335:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'NOT_IMPLEMENTED',
+    stage: 'generate'
+  }
+
+test at tests/fixed-layout.test.ts:388:1
+✖ C3 generator negatives: raw invalid names, types, ranges, reserved slots and describe-only refusals (0.425625ms)
+  AssertionError [ERR_ASSERTION]: non-string id: PF-LAYOUT-01 generate is not implemented yet.
+  + actual - expected
+  
+  + 'NOT_IMPLEMENTED'
+  - 'INVALID_TEMPLATE_ID'
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-layout-01.xK9dbP/repo/tests/fixed-layout.test.ts:442:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'INVALID_TEMPLATE_ID',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/fixed-layout.test.ts:446:1
+✖ C3 classifier negatives: raw checks before normalization, boundaries, reserved names and mismatch (0.18675ms)
+  Error [LayoutPathError]: PF-LAYOUT-01 classify is not implemented yet.
+      at classifyLayoutPath (file:///private/tmp/pf-layout-01.xK9dbP/repo/src/core/fixed-layout.ts:26:100)
+      at TestContext.<anonymous> (file:///private/tmp/pf-layout-01.xK9dbP/repo/tests/fixed-layout.test.ts:508:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    code: 'NOT_IMPLEMENTED',
+    stage: 'classify'
+  }
+
+test at tests/fixed-layout.test.ts:523:1
+✖ C4 real temp non-bare Git: four start positions, linked worktree identity and existing APIs (89.718667ms)
+  Error [LayoutLocatorError]: locator: PF-LAYOUT-01 location is not implemented yet.
+      at locateLayoutWorkspace (file:///private/tmp/pf-layout-01.xK9dbP/repo/src/core/fixed-layout.ts:37:128)
+      at TestContext.<anonymous> (file:///private/tmp/pf-layout-01.xK9dbP/repo/tests/fixed-layout.test.ts:535:23)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    code: 'NOT_IMPLEMENTED',
+    stage: 'locator',
+    reason: 'PF-LAYOUT-01 location is not implemented yet.'
+  }
+
+test at tests/fixed-layout.test.ts:597:1
+✖ C5 real failures and controllable probe doubles fail closed and name a stage and reason (70.166042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'NOT_IMPLEMENTED'
+  - 'NOT_A_REPOSITORY'
+         ^
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-layout-01.xK9dbP/repo/tests/fixed-layout.test.ts:604:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'NOT_A_REPOSITORY',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/fixed-layout.test.ts:697:1
+✖ C6 isolation: pure import/locator leave trees, git metadata, sentinels and directories byte-identical (158.060958ms)
+  Error [LayoutLocatorError]: locator: PF-LAYOUT-01 location is not implemented yet.
+      at locateLayoutWorkspace (file:///private/tmp/pf-layout-01.xK9dbP/repo/src/core/fixed-layout.ts:37:128)
+      at TestContext.<anonymous> (file:///private/tmp/pf-layout-01.xK9dbP/repo/tests/fixed-layout.test.ts:715:23)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    code: 'NOT_IMPLEMENTED',
+    stage: 'locator',
+    reason: 'PF-LAYOUT-01 location is not implemented yet.'
+  }
+
+[exit code: 1]

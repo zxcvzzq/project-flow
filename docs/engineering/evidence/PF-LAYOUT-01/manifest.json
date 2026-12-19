@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-LAYOUT-01",
+  "kind": "pf-layout-evidence-manifest",
+  "contract": "PF-FIXED-LAYOUT-v2",
+  "generatedAt": "2026-12-19T10:26:34+08:00",
+  "generatedBy": "layout01-builder (DSH subagent; parent lead; runtime model deepseek-flash; session e85ed0fe-7bcd-499f-8eee-befaf1b73208; profile desktop)",
+  "repository": "/private/tmp/pf-layout-01.xK9dbP/repo",
+  "branch": "layout/pf-layout-01-setup",
+  "targetBaseline": {
+    "setupCommit": "fe9446e924012c45ef198c2519c08fdb071712c9",
+    "setupParent": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+    "note": "S is the literal frozen setup commit from the external issuance; I is its parent recorded in the task book and is not used as the delivery diff baseline."
+  },
+  "includedEvidenceRoot": "docs/engineering/evidence/PF-LAYOUT-01",
+  "excludedFromManifest": [
+    "docs/engineering/evidence/PF-LAYOUT-01/manifest.json"
+  ],
+  "selfDigestPolicy": "This manifest does not contain its own digest or size; the final receipt records them and lead retains the final check-return and independent manifest-check records outside the evidence tree.",
+  "countsByKind": {
+    "markdown": 6,
+    "logs": 14,
+    "total": 20
+  },
+  "finalSourceDigests": {
+    "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+    "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
+    "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+  },
+  "authorityDigests": {
+    "PF-PATH-REGISTRY-v2.json": "e09726f97760ec50def7bf09c01d1b031e6c6fd4871fc8e3ba3e96e3073a193d",
+    "PF-FIXED-LAYOUT-v2.md": "801ad18c771a80a8ac793b703bb249ee57a67f724f42f1421cb69e732bcf2d8c"
+  },
+  "finalSourceVerification": {
+    "testedBy": [
+      "logs/targeted-green-04.log",
+      "logs/full-check-03.log",
+      "logs/docs-check-02.log"
+    ],
+    "note": "Final content hashes listed in finalSourceDigests were confirmed before manifest generation. Historical raw logs with unavailable intermediate snapshots are not retroactively attributed to final digests; see testedSourceDigests per record."
+  },
+  "files": [
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/isolation.md",
+      "type": "regular",
+      "size": 2441,
+      "sha256": "4dc2e244965786ab12da42a9861d878bbe2207f3e6995db891f8dccf912c8438",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:24:51+08:00",
+      "command": "node --test tests/fixed-layout.test.ts (C6) ; evidence authored with tools.write",
+      "exitCode": 0,
+      "phase": "final-evidence",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
+        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/docs-check-01.log",
+      "type": "regular",
+      "size": 136,
+      "sha256": "6046c0ead8bc9ca3078140d0b7f158bec45f9041890eee41e812831a3864f2f9",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:16:19+08:00",
+      "command": "npm run docs:check",
+      "exitCode": 0,
+      "phase": "document-check-before-test-isolation-fix",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4"
+      },
+      "note": "Docs check reads documents only; module/tests were not exercised by this run."
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/docs-check-02.log",
+      "type": "regular",
+      "size": 137,
+      "sha256": "91774deb8c3cb497dc8f126b30857e759f0fe20fdfd0ce359f675f5e7aa74c1f",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:25:21+08:00",
+      "command": "npm run docs:check",
+      "exitCode": 0,
+      "phase": "final-document-check",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4"
+      },
+      "note": "Docs check reads documents only; module/tests were not exercised by this run."
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/first-red.log",
+      "type": "regular",
+      "size": 7616,
+      "sha256": "06a5fc55baea308dfe2febd08eac2a03c7f40d4402e7c0ffed7da6211a19e22d",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:09:22+08:00",
+      "command": "node --test tests/fixed-layout.test.ts",
+      "exitCode": 1,
+      "phase": "initial-red-skeleton",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Initial untracked skeleton had behavioral NOT_IMPLEMENTED assertions; its bytes were overwritten during implementation and no snapshot digest was captured. Log is retained verbatim."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/full-check-01.log",
+      "type": "regular",
+      "size": 215335,
+      "sha256": "b055e4fffb5cf7fbf68ae530c2e986d18464f9ef9e4ea8d307491bb05012d4c6",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:18:37+08:00",
+      "command": "npm run check",
+      "exitCode": 1,
+      "phase": "first-full-check-before-C7-isolation-fix",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "First full check exposed our C7 test copying ambient .scratch test artifacts. Module and contract were final; test file was then changed solely to make the temp-copy source-based. The earlier test digest was not captured, so final digests are not attributed to this failure log."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/full-check-02-interrupted-harness-timeout.log",
+      "type": "regular",
+      "size": 137231,
+      "sha256": "de41c87d9cab4b8ee8e9ba7972d0c4e01d141d1b99e0e5ac6705569f672db36f",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:21:26+08:00",
+      "command": "npm run check",
+      "exitCode": null,
+      "phase": "interrupted-harness-timeout",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
+        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+      },
+      "note": "Process was interrupted by the run_code outer 120000 ms execution limit; no command exit code was captured, so no pass/fail exit is asserted. Final source digests correspond to the run started after C7 fix."
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/full-check-03.log",
+      "type": "regular",
+      "size": 140524,
+      "sha256": "3de30af8a7129eed2ff47a4ce631aae6fdfab708943a319edeb45de23c93c85c",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:23:31+08:00",
+      "command": "npm run check",
+      "exitCode": 0,
+      "phase": "final-source-full-green",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
+        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/targeted-green-01.log",
+      "type": "regular",
+      "size": 5874,
+      "sha256": "303ca27f0a2a21d804744cc8bee729498a8186ed75989975a5687f25787f6d7d",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:12:26+08:00",
+      "command": "node --test tests/fixed-layout.test.ts",
+      "exitCode": 1,
+      "phase": "intermediate-implementation",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Intermediate source snapshot was changed after this captured rerun and its digest was not recorded."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/targeted-green-02.log",
+      "type": "regular",
+      "size": 3861,
+      "sha256": "49162dcf1c33abd31df1fde007bcd92d8c67ec221655b0da82566137fa01d8ba",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:14:08+08:00",
+      "command": "node --test tests/fixed-layout.test.ts",
+      "exitCode": 1,
+      "phase": "intermediate-implementation",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Intermediate source snapshot was changed after this captured rerun and its digest was not recorded."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/targeted-green-03.log",
+      "type": "regular",
+      "size": 1056,
+      "sha256": "ad100236e144e00d0c835f471f1f2d644618f28a444af4538a56a691154e45a9",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:16:16+08:00",
+      "command": "node --test tests/fixed-layout.test.ts",
+      "exitCode": 0,
+      "phase": "pre-C7-fix-tests-green",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Targeted green before C7 full-suite isolation fix; the test file was subsequently changed, so final digests are not attributed to this historical log."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/targeted-green-04.log",
+      "type": "regular",
+      "size": 1053,
+      "sha256": "4e833fedca24124d18e3847f91668c1a92e256a482916bcec3288f3899a7802d",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:19:18+08:00",
+      "command": "node --test tests/fixed-layout.test.ts",
+      "exitCode": 0,
+      "phase": "final-source-targeted-green",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
+        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/typecheck-01.log",
+      "type": "regular",
+      "size": 597,
+      "sha256": "932a3674057f0c2e8527361123541bb13f48009affb62866359fc33a4391a8f2",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:24:16+08:00",
+      "command": "npm run typecheck",
+      "exitCode": 1,
+      "phase": "intermediate-implementation",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Intermediate source snapshot was changed after this captured rerun and its digest was not recorded."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/typecheck-02.log",
+      "type": "regular",
+      "size": 64,
+      "sha256": "7e3e316c1566b17b9b9c8f6eff60fdf26d2de0a1740f0a828d5e5a85b21175bd",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:24:16+08:00",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "phase": "intermediate-implementation",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Intermediate source snapshot was changed after this captured rerun and its digest was not recorded."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/typecheck-03.log",
+      "type": "regular",
+      "size": 64,
+      "sha256": "7e3e316c1566b17b9b9c8f6eff60fdf26d2de0a1740f0a828d5e5a85b21175bd",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:24:16+08:00",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "phase": "intermediate-implementation",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Intermediate source snapshot was changed after this captured rerun and its digest was not recorded."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/typecheck-04.log",
+      "type": "regular",
+      "size": 63,
+      "sha256": "1be42dfb2c43a9073825ae366575f5f742353ebaaa933113bfe5e66a3045e41b",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:16:10+08:00",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "phase": "pre-C7-fix-typecheck-green",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Typecheck green before final C7 test-only isolation fix; original snapshot digest was not recorded."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/negative.md",
+      "type": "regular",
+      "size": 3236,
+      "sha256": "444b23e46808389f3cfe38526e3b3ba13bfb8ed7bebd33602f94bc92d29a02a3",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:24:51+08:00",
+      "command": "node --test tests/fixed-layout.test.ts (C3, two tests) ; evidence authored with tools.write",
+      "exitCode": 0,
+      "phase": "final-evidence",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
+        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/paths.md",
+      "type": "regular",
+      "size": 3622,
+      "sha256": "5cde366bf3263c829477c74b849c14f45ff05056c07cb3f6c526b0bf467f982f",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:24:51+08:00",
+      "command": "node --test tests/fixed-layout.test.ts (C2) ; evidence authored with tools.write",
+      "exitCode": 0,
+      "phase": "final-evidence",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
+        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/registry.md",
+      "type": "regular",
+      "size": 3663,
+      "sha256": "e0f1426fa3aa800fb5f2bf682713e6f9ba91464f54542ea45288f7ab2e7940bf",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:24:51+08:00",
+      "command": "node --test tests/fixed-layout.test.ts (C1) ; evidence authored with tools.write",
+      "exitCode": 0,
+      "phase": "final-evidence",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
+        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/verification.md",
+      "type": "regular",
+      "size": 9025,
+      "sha256": "348b1bddd40521c475d78ecf88dac1d0bee94d8a981b89d4a0b097c44ef2c28d",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:26:31+08:00",
+      "command": "node --test tests/fixed-layout.test.ts; npm run typecheck; npm run check; npm run docs:check; git diff --check S; evidence authored with tools.write",
+      "exitCode": 0,
+      "phase": "final-evidence",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
+        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/worktrees.md",
+      "type": "regular",
+      "size": 3968,
+      "sha256": "539da69160d9f7d6f432543468aa2051e320621b3b710ff47b1641e350d6af62",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:24:51+08:00",
+      "command": "node --test tests/fixed-layout.test.ts (C4/C5) ; evidence authored with tools.write",
+      "exitCode": 0,
+      "phase": "final-evidence",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
+        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+      }
+    }
+  ]
+}
