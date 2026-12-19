@@ -1,0 +1,15 @@
+✔ M3 ack loss, reconnect redelivery, duplicate ack: one terminal, version frozen, times and ids saved (37.113542ms)
+✔ M3 duplicate event append is a recorded no-op (idempotency key) (7.966166ms)
+✔ M3 ack/delivery for an unknown notification is refused without writes (10.082458ms)
+✔ M3 supervisor restart in an independent process: outbox scan redelivers the same eventId (103.803959ms)
+✔ M3 with no named receiver the closure is BLOCKED: nothing delivered, nothing faked, record stays pending (1234.149375ms)
+✔ M3 protocol receiver: receive → same-eventId ACK; disconnect keeps in_flight; reconnect redelivers once (2895.486458ms)
+✔ M3 the wiring schedules nothing: no timer/poll in transport or command layer (0.501667ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4321.629666

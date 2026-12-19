@@ -1,0 +1,14 @@
+--- /private/tmp/pf-c7-bridge.I5HnM3/harness/run-c7.mjs	2026-12-19 17:52:36
++++ harness/run-c7.mjs	2026-12-20 03:20:52
+@@ -20 +20 @@
+-const PF_REPO = '/private/tmp/pf-lead-20261219.g0bfFM/integration/repo';
++const PF_REPO = '/private/tmp/pf-real-cycle.UOL4YI/repo';
+@@ -22 +22 @@
+-const PF_EXPECTED_HEAD = '7acce50c39e66a6fc0ca7613b5c868f138696af4';
++const PF_EXPECTED_HEAD = '2054f42019b688ba3e06ff8b0572d30ae60844e7';
+@@ -250 +250 @@
+-    { name: 'pf source branch equals expected', passed: pf.branch === 'integration/latest-offline-candidates', detail: pf.branch },
++    { name: 'pf source branch equals expected', passed: pf.branch === 'layout/pf-dsh-ack-01-setup', detail: pf.branch },
+@@ -1425 +1425 @@
+-    { name: 'pf source branch remains expected', passed: pf.branch === 'integration/latest-offline-candidates', detail: pf.branch },
++    { name: 'pf source branch remains expected', passed: pf.branch === 'layout/pf-dsh-ack-01-setup', detail: pf.branch },
