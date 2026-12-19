@@ -1,0 +1,63 @@
+{
+  "taskId": "PF-LAYOUT-02",
+  "planVersion": 1,
+  "setup": "a5d5733e8547f565785550a633964d882a3def80",
+  "sourceSha256": {
+    "src/core/fixed-layout-init.ts": "d9e39c061f94753f787a39db67a8756fc819c359f0b07c02834cbf998ba8c4ff",
+    "tests/fixed-layout-init.test.ts": "b047936964ce30d14dcbeae297c0ca34daa08b47f9e34dec3a561f619d9bc6ea"
+  },
+  "executor": {
+    "name": "DSH subagent layout02-builder",
+    "runtimeModel": "deepseek-flash",
+    "sessionId": "7719544c-f5c3-4f39-94f4-16419661faf1",
+    "profile": "desktop",
+    "role": "builder"
+  },
+  "files": [
+    {
+      "path": "scope.md",
+      "bytes": 5351,
+      "sha256": "60efa6f3f325e616e1a546f1789de01b7f3f73bfc257ae61221e6b854d136f81"
+    },
+    {
+      "path": "identity.md",
+      "bytes": 5762,
+      "sha256": "eb7d516b7ff451003403b0405ae4602cffc2284dc23fc4fa67028c9510d1446f"
+    },
+    {
+      "path": "boundary.md",
+      "bytes": 5651,
+      "sha256": "626f89a30bf8bf9a8f3e5945612806c16390b2cc9a747223cd00dde13a45dcfa"
+    },
+    {
+      "path": "exclude.md",
+      "bytes": 4759,
+      "sha256": "14340ee18cc04f8cb72db196017173622a8ee5ed82ec81a9850b9c393c83382c"
+    },
+    {
+      "path": "transaction.md",
+      "bytes": 6181,
+      "sha256": "f94056a3c3a4c112a911f1c090280fc9a6fb2a858755ecdd0595c4dbcccf59c5"
+    },
+    {
+      "path": "legacy.md",
+      "bytes": 5471,
+      "sha256": "94db9b3796ecbeff53f0bb01ca07080013aece667b3a579d09208d7c4efedf81"
+    },
+    {
+      "path": "isolation.md",
+      "bytes": 5091,
+      "sha256": "f9b844fa777ad3f56365ed90ad1acc3a6fe969137569c1d0c47cc2c7ad586aff"
+    },
+    {
+      "path": "verification.md",
+      "bytes": 17873,
+      "sha256": "6059eaee05088ae411b285156e1956d03dd405a4e30c6123eabd0a1e2d5b467b"
+    },
+    {
+      "path": "attempts.jsonl",
+      "bytes": 1152858,
+      "sha256": "cdb17cc993471649816d20c889484c93fc36ff9b3b77f6a9f3cc51f750a69137"
+    }
+  ]
+}

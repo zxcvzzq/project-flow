@@ -1,0 +1,292 @@
+{
+  "id": "PF-LAYOUT-02",
+  "title": "固定布局 2b · 夹具内可逆初始化、身份绑定、本地排除与旧引用只读核验",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/private/tmp/pf-layout-02.gDbciC/repo",
+    "head": "ef530433d8c5b1f76b9ad902b8813803d16472c7"
+  },
+  "planning_source": {
+    "project": "project-flow",
+    "observed_path": "/private/tmp/pf-layout-02.gDbciC/repo",
+    "observed_branch": "layout/pf-layout-02-setup",
+    "observed_head": "ef530433d8c5b1f76b9ad902b8813803d16472c7",
+    "accepted_input": "/private/tmp/pf-layout-01.xK9dbP/repo @ layout/pf-layout-01-setup，01 隔离技术交付经独审 ACCEPTED 并获 lead 采纳。合同仍标 draft_unsigned。",
+    "target_binding": "I 仅为已知输入。lead 另审、提交精确包书形成 S，再由仓外 issuance 绑定。草案不含 S，不授权执行。",
+    "inputs": [
+      {
+        "name": "docs/engineering/plans/PF-FIXED-LAYOUT.md",
+        "sha256": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4"
+      },
+      {
+        "name": "src/core/fixed-layout.ts",
+        "sha256": "53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a"
+      },
+      {
+        "name": "tests/fixed-layout.test.ts",
+        "sha256": "8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1"
+      },
+      {
+        "name": "/private/tmp/pf-layout-01.xK9dbP/audit/PF-LAYOUT-01-AUD.unsigned.md",
+        "sha256": "069a8e3479f8af6d3c4cd2de916492669c89454fb34b2f9d0e61dd45e8341163"
+      },
+      {
+        "name": "/private/tmp/pf-layout-01.xK9dbP/LEAD-ACCEPTANCE.md",
+        "sha256": "e8b893c3531be6bbc4000931dc6f0ac55bb170f589ad873af4247766a09167e0"
+      }
+    ]
+  },
+  "objective": "仅落实 PF-FIXED-LAYOUT-v2 第 6 节第 2b 片。新增不接线的核心协议和测试，核心决定身份、边界、只读引用、增补、验证与撤销顺序。唯一实际写盘适配器限测试私有自建夹具，证明可逆、无污染、排除可核验且越界拒绝。缺证保持关闭，真实项目无写入口。",
+  "dependencies": [
+    "Astra 起草，owner=builder 只占角色，具体人选由 lead/负责人另定。lead 核对范围、判据、依赖、输入原字节、单写者和独审分离。起草者和施工者均不得充任独审。",
+    "另有授权后由 lead 在 I 上仅提交精确包书形成干净 S，仓外 issuance 绑定 id、版本、路径、分支、S 完整 OID、原件引用及各自 SHA-256、执行席、夹具范围和本地提交权限。施工席不能替换权威输入。缺项或漂移即停。",
+    "外部提供 PF_LAYOUT_BASE=S。delivery.base 的 HEAD 仅为启动解析表达式，开工对照外部 S 全值并一次冻结。不得以 I、01 的 setup、交付 HEAD 或分支名替代 S。最终 check-return 显式传 S。",
+    "lead 另备仓外私有验证环境、可信离线依赖、完整历史验证副本和隔离的 Git/Node 环境。施工席仅在另获明确授权后可在指定分支按白名单本地提交内容与回执。无授权即停，不借 requireCommit 推定权限。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md"
+    },
+    {
+      "path": ".flow.json"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-FIXED-LAYOUT.md"
+    },
+    {
+      "path": "src/core/fixed-layout.ts"
+    },
+    {
+      "path": "tests/fixed-layout.test.ts"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-LAYOUT-02.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-LAYOUT-02.md"
+    },
+    {
+      "path": "docs/kit/08-角色卡/builder.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/任务状态与完成定义.md"
+    },
+    {
+      "path": "docs/kit/01-模板/交付记录.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/回执与证据规范.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/工程质量与风险分级.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/安全与可信输入.md"
+    },
+    {
+      "path": "src/core/agent-runs.ts"
+    },
+    {
+      "path": "src/core/job-journal.ts"
+    },
+    {
+      "path": "src/core/authoring.ts"
+    },
+    {
+      "path": "src/core/task-package.ts"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "src/core/rules.ts"
+    },
+    {
+      "path": "package.json"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/fixed-layout-init.ts",
+    "tests/fixed-layout-init.test.ts",
+    "docs/engineering/tasks/交付-PF-LAYOUT-02.md",
+    "docs/engineering/evidence/PF-LAYOUT-02/scope.md",
+    "docs/engineering/evidence/PF-LAYOUT-02/identity.md",
+    "docs/engineering/evidence/PF-LAYOUT-02/boundary.md",
+    "docs/engineering/evidence/PF-LAYOUT-02/exclude.md",
+    "docs/engineering/evidence/PF-LAYOUT-02/transaction.md",
+    "docs/engineering/evidence/PF-LAYOUT-02/legacy.md",
+    "docs/engineering/evidence/PF-LAYOUT-02/isolation.md",
+    "docs/engineering/evidence/PF-LAYOUT-02/verification.md",
+    "docs/engineering/evidence/PF-LAYOUT-02/manifest.json",
+    "docs/engineering/evidence/PF-LAYOUT-02/attempts.jsonl"
+  ],
+  "forbidden_paths": [
+    "HANDOFF.md",
+    "AGENTS.md",
+    ".flow.json",
+    ".gitignore",
+    ".git/**",
+    ".pf/**",
+    ".scratch/**",
+    ".worktrees/**",
+    ".backups/**",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "node_modules/**",
+    "dist/**",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/core/fixed-layout.ts",
+    "tests/fixed-layout.test.ts",
+    "src/core/agent-runs.ts",
+    "src/core/job-journal.ts",
+    "src/core/authoring.ts",
+    "src/core/contract-seal.ts",
+    "src/core/task-package.ts",
+    "src/core/home.ts",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/tasks/PF-LAYOUT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-LAYOUT-01.md",
+    "docs/engineering/tasks/交付-PF-LAYOUT-01.md",
+    "docs/engineering/tasks/PF-LAYOUT-02.task.json",
+    "docs/engineering/tasks/任务书-PF-LAYOUT-02.md",
+    "docs/engineering/tasks/README.md",
+    "docs/engineering/evidence/PF-LAYOUT-01/**",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/model-feedback/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/review/**",
+    "docs/engineering/audit/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "核准仓外绑定、I→S 仅新增同版包书、两个 blob、施工路径/分支和单写者。新进程导入无副作用，无现有入口接线。用合成错值验证缺凭据、错根、过期、伪造及重放在目标探测前拒绝，记录原因和零写调用，不改真实输入。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-02/scope.md"
+    },
+    {
+      "id": "C2",
+      "statement": "真实无远端临时 Git 主树与 linked 树各取根及子目录，含中文与空格。独立核对 C、W、gitDir、commonDir 和两种既有键，四起点对应同一份规范元数据。换项目、换克隆、同路径重建、错键、坏版本、重复或多余字段、截断及异树复制均拒绝，不重绑、不覆盖。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-02/identity.md"
+    },
+    {
+      "id": "C3",
+      "statement": "只让固定目标及逐件绑定的旧文件通过。逐项拒绝错误根、近似前缀、点段、盘符/UNC、反斜杠、控制字符含 U+0080–U+009F、链接父级或末端、硬链接文件、特殊文件及预检后替换。记录打开和变更轨迹，界外哨兵不读载荷也不改写。AUD-R01 原模块另案。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-02/boundary.md"
+    },
+    {
+      "id": "C4",
+      "statement": "用 Git 解析并交叉核验实际 info/exclude。保留原字节和权限，仅按需增补一次 /.pf/。两树用 check-ignore 的来源、行号、模式、命中路径及正常 status 证明根命中、相似名与嵌套不命中。覆盖已有规则、缺末尾换行、重复调用、冲突、已跟踪/暂存、异常管理路径与 Git 失败，缺证不发布元数据。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-02/exclude.md"
+    },
+    {
+      "id": "C5",
+      "statement": "从主树或 linked 起步，先证排除再发布唯一 W/.pf/layout.json，复读一致，再次调用零写。凭本次变更记录撤销，恢复字节、模式与缺失状态，保留原规则。逐阶段注入失败验证逆序补偿。遇并发漂移或恢复失败返回需人工恢复，保留现场，禁止覆盖、强删或自动重试。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-02/transaction.md"
+    },
+    {
+      "id": "C6",
+      "statement": "无 .pf 时也能按独立绑定读取合成旧引用。覆盖 C 两类、W 三类、O 一类，实读具名普通文件并核对大小与摘要。无绑定、身份或摘要漂移、跨域、超限、坏链接及伪旧包拒绝，不猜目录、不迁移、不返回写句柄或审批，零旧包放行。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-02/legacy.md"
+    },
+    {
+      "id": "C7",
+      "statement": "比较装置建好后的完整快照和操作轨迹。拒绝、只读、幂等零变更调用，成功仅有声明的 W/G 差异，正常撤销及可恢复故障回到基准。异常补偿单列残留。两树、Git 管理数据、隔离 HOME/FLOW_HOME、旧件与界外哨兵无非预期改动，无锁、临时物或第二个 .pf 遗留。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-02/isolation.md"
+    },
+    {
+      "id": "C8",
+      "statement": "保存首败、可执行的行为红例、每次复跑及最终通过证据。定向、01 回归、typecheck、完整 check 和 docs:check 在隔离验证副本退出 0，不弱化或跳过。逐提交、暂存、未跟踪及忽略项均核对，写集外零差异，受测字节与交付一致。缺依赖、超时、污染或版本漂移不得报通过。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-02/verification.md"
+    },
+    {
+      "id": "C9",
+      "statement": "逐件复算证据清单，在临时副本证明漏件、多件、改字节或越界可检出。十节回执绑定实测内容提交与清单摘要，核对 CR-12 实际路径。最终对外部冻结 S 运行 check-return，要求退出 0、ok=true、错误及警告均为零且 stderr 无警告。自检不代替独审、启写授权或正式 gate。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-02/manifest.json"
+    }
+  ],
+  "non_goals": [
+    "不改 01 合同、登记表、分类器、定位器或测试。AUD-R01 P2 的原模块修复另案。不开通用路径读写、初始化命令或真实 Git 排除安装。",
+    "不做第 3 片作者原件、批准、备份或签发流水。E1 保持 BLOCKED，不改 brief、dispatch、run、run --managed 四入口，不批准旧包、补签或豁免。",
+    "不接 CLI、plugin、MCP、观察端、普通或受管运行，不改账本算法、写路、在飞状态或非 Git 语义。不做证据产品、导出、备份恢复、清理或迁移存量。"
+  ],
+  "red_lines": [
+    "施工白名单只限全新普通文件，其他一律只读。禁动 main、原候选、01、包书、真实仓库、共享配置、模型、账本、HANDOFF、生产和真实交易。禁止在施工树、验证副本根或用户项目建 .pf、安装排除或改 Git 配置。",
+    "被测写入仅限测试私有适配器持有的本轮自建临时夹具。授权前零写，缺证或边界不明即拒绝。路径前缀、环境变量、开关、元数据、摘要或 Git 定位均不能授权。禁止触及真实凭据、远端或网络。",
+    "禁止真实派单、gate、push、合入、发布、自动提交、清理共享目录或改写历史。R1—R6 命中、目标冲突、身份漂移、不可证回滚或越权立即停报 lead，保留首败和现场，不扩权自修。",
+    "不补造经验、签名、waiver、OID 或审计结论。须交 GEN 时先记六字段并停报，另包或由 Astra 升版经审核后处理。"
+  ],
+  "self_check": [
+    "node --test tests/fixed-layout-init.test.ts",
+    "node --test tests/fixed-layout.test.ts",
+    "npm run typecheck",
+    "npm run check",
+    "npm run docs:check",
+    "git diff --check \"$PF_LAYOUT_BASE\"",
+    "git diff --name-status --no-renames \"$PF_LAYOUT_BASE\"",
+    "git diff --cached --name-only",
+    "git status --porcelain=v1 --untracked-files=all --ignored",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-LAYOUT-02.task.json --receipt=docs/engineering/tasks/交付-PF-LAYOUT-02.md --base=\"${PF_LAYOUT_BASE:?}\" --json"
+  ],
+  "experience": {
+    "note": "lead 已执行 node src/cli.ts lesson suggest --include-kit --role=builder --limit=3 --json。合并 entries=[]，operator.state=ok，operator.entries=7（库条目数），project 无命中，kit.state=unavailable（06-通用经验目录不存在，未检索通用库）。无候选注入。",
+    "candidates": []
+  },
+  "doc_impact": {
+    "note": "仅新增未接线的 2b 核心协议、夹具测试、专属回执和证据。沿用固定布局合同，无用户入口或现行配置变化，不更新既有文档、包书、索引或 HANDOFF。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  },
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 45,
+    "confidence": "low",
+    "basis": "L3 文件边界、真实双工作树、补偿与证据复核，含完整回归，未实测。独审和环境准备另计。"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "01a28c55-f08d-7751-87ae-e99cba598c2c/PF-LAYOUT-02/v1",
+    "content_sha256": "9664b53fe94d579bb5c930233bd782b756633811bfb497bef8d3ea35870ec97f"
+  }
+}

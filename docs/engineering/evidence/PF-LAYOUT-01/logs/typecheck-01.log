@@ -1,0 +1,14 @@
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+tests/fixed-layout.test.ts(5,95): error TS6133: 'statSync' is declared but its value is never read.
+tests/fixed-layout.test.ts(313,41): error TS2339: Property 'kind' does not exist on type 'LayoutRegistryEntry'.
+tests/fixed-layout.test.ts(643,5): error TS2322: Type 'null' is not assignable to type 'string | undefined'.
+npm notice
+npm notice New minor version of npm available! 11.11.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+
+[exit code: 1]
