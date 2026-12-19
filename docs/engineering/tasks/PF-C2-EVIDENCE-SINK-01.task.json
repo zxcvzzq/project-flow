@@ -1,0 +1,806 @@
+{
+  "id": "PF-C2-EVIDENCE-SINK-01",
+  "title": "C2 · PF 侧完成观察的本地持久证据接收器（离线、未接线）",
+  "objective": "独立实现 PF 的同步持久化回调，只追加受信调用方已产生的三字段完成观察，供后续接入前独审。交付止于本地单写者证据，C2 保持关闭。",
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "plan_version": 1,
+  "read_only": false,
+  "repo": {
+    "head": "14de2fe92abf77c6541bb01d6cf2d0239b2ebd21",
+    "tree": "fb4e69fd5217d1baa8363a85a62f5e2178fe34b4"
+  },
+  "planning_source": {
+    "project": "project-flow",
+    "observed_path": "/private/tmp/pf-c2-evidence.ve8Mmy/repo",
+    "observed_branch": "layout/pf-e1-preflight-01-rework",
+    "inputs": [
+      {
+        "name": "AGENTS.md",
+        "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+      },
+      {
+        "name": "docs/kit/08-角色卡/builder.md",
+        "sha256": "7787df3bdec7217a84051148bc60342f555e981e1643596eee324734da81876f"
+      },
+      {
+        "name": "docs/kit/00-核心规范/任务状态与完成定义.md",
+        "sha256": "65c3d4f9fb455951883e00a22471f6849f948b37418b9a68ac21490fab4ca651"
+      },
+      {
+        "name": "docs/kit/00-核心规范/回执与证据规范.md",
+        "sha256": "6dd29b5683e34a9e4df7f95d9a3444e8edef27d35e939f9fb5b704ebae025291"
+      },
+      {
+        "name": "docs/kit/00-核心规范/工程质量与风险分级.md",
+        "sha256": "73b2c6b0a32e46f462b2eee707ea01d8c1c57da3a2b076cd9b75f3d08c0303d0"
+      },
+      {
+        "name": "docs/kit/01-模板/交付记录.md",
+        "sha256": "0f9ee109c9c2abdf960bf200169c9114b413be744947bed4109c329cdae88684"
+      },
+      {
+        "name": "docs/DESIGN.md",
+        "sha256": "4eb87f42b5e637cc852ba540ebc11dd246b6acd8740c31f42a730fd7243ddd97"
+      },
+      {
+        "name": "docs/engineering/plans/PF-FIXED-LAYOUT.md",
+        "sha256": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4"
+      },
+      {
+        "name": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+        "sha256": "a8d482ad0e01797942cd645af18b423f7535989824e816bad626ac0e0fcd16bd"
+      },
+      {
+        "name": "docs/engineering/tasks/交付-PF-C2-LOCAL-LEDGER-01.md",
+        "sha256": "589d14707221727608c50c7d5d0e5eeb02997dbef459003601b463cd7307bfb0"
+      },
+      {
+        "name": "docs/engineering/tasks/交付-PF-C2-OFFLINE-PORT-01.md",
+        "sha256": "30945a448c8c88b901bfdfeb2c8bf646ef47b62d391b35b3a4ba1fe6de049467"
+      },
+      {
+        "name": "src/core/role-session.ts",
+        "sha256": "656a04ef8152290cdbf36c0f627ed8893ab128037c070b0f67295e61dabc7fe3"
+      },
+      {
+        "name": "src/core/role-session-ledger.ts",
+        "sha256": "5d6ca09a9469aaee39d026b62de01fff0feb93449509c93c1fbdb1983affbbbf"
+      },
+      {
+        "name": "src/core/role-session-resume-port.ts",
+        "sha256": "4e34b21ef6d1dd1c38e63b2054e368dd863dc1ae145655fa3d49cb55329e34fd"
+      },
+      {
+        "name": "tests/role-session-ledger.test.ts",
+        "sha256": "dd4c6e2574170fdee2fef67607b2767ab2a405eb24cd41cf91f52095b9ebc633"
+      },
+      {
+        "name": "tests/role-session-resume-port.test.ts",
+        "sha256": "81029615ebe49dfe7c5bd2bd33c42f4cff0bf6f23234fc12fbc48bf9c1707ed1"
+      },
+      {
+        "name": "src/core/glob.ts",
+        "sha256": "6023fa61ef49cdd2848d9d2c6fb65906e73852547f583259fc6000efd9f4f9dc"
+      },
+      {
+        "name": "src/core/rules.ts",
+        "sha256": "df3882e3afa7858c57818e91f0209e56d71cf5a645ff3cb14ea6cbb7b181929f"
+      },
+      {
+        "name": "src/commands/check-return.ts",
+        "sha256": "0da3ed33ab3208feac5fc0498edc102ee89383b8b3e076dcc27c5c58df026d1f"
+      },
+      {
+        "name": "package.json",
+        "sha256": "34c543089b57cd8c622c0d0fc18d7db3b01aebb237a599f08d96515efc02c426"
+      },
+      {
+        "name": "tsconfig.json",
+        "sha256": "b088aa810a8c429ab3f57c011690d91ab0df463974fd279c04aad73be70fdf9d"
+      },
+      {
+        "name": ".nvmrc",
+        "sha256": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53"
+      },
+      {
+        "name": "/private/tmp/pf-c2-adapter-session-bound.ci5a_v00/review/adapter.patch",
+        "sha256": "c33a14ac2ae36387d9622ae05030274ad9db72fee96a8808a94d050ab36167d3"
+      },
+      {
+        "name": "/private/tmp/pf-c2-adapter-session-bound.ci5a_v00/review/READOUT.md",
+        "sha256": "583905c729ff3c8a73d754c31e2d48f42ee3c53a6593ff399611ed16daf0e6c1"
+      },
+      {
+        "name": "/private/tmp/pf-c2-rc5-static-bundle.acyx9c3r/READOUT.md",
+        "sha256": "3b1e180103704c71cfbabd40a6aba3811b885caee9f4944260cd363cd42bbc0b"
+      },
+      {
+        "name": "/private/tmp/pf-c2-synthetic-plan.LqG6gW/READOUT.md",
+        "sha256": "39be8cfc1557f260e74713c20d7d920c113da523466da7c667438b778ed796cb"
+      },
+      {
+        "name": "/private/tmp/pf-c2-synthetic-plan.LqG6gW/RUN-REPORT.md",
+        "sha256": "1a1816c494fdc110a77bb0280b55a8628048008d4af6ba49f75013f59f9d9347"
+      },
+      {
+        "name": "/private/tmp/pf-c2-evidence.ve8Mmy/experience-suggest.json",
+        "sha256": "955f3e213910d911986b96a31d6dcfae9eb28c5fa3ee93fd706f9497a2f118dc"
+      }
+    ],
+    "target_binding": "I 是隔离输入。获权 lead 在独立副本以 I 为单父原字节新增包书，实得 setup S 后另行仓外绑定。不得预填后继对象，终检显式以实得 S 为基线。"
+  },
+  "dependencies": [
+    "先由 lead 核对 I、只读输入、作者引用、规划摘要、两件原始指纹和同步阻塞边界。原件未签发，prepared 不授权开工。",
+    "须另获有效隔离施工授权，核对唯一副本、分支、实际 S、单写者、执行者、时窗、撤销状态及独审安排。本地提交另需明确授权。",
+    "离线 Node 24、本地预置依赖、可独立丢弃的验证副本和自建私有临时目录均就绪。不得安装或借共享配置。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md"
+    },
+    {
+      "path": "docs/kit/08-角色卡/builder.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/任务状态与完成定义.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/回执与证据规范.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/工程质量与风险分级.md"
+    },
+    {
+      "path": "docs/kit/01-模板/交付记录.md"
+    },
+    {
+      "path": "docs/DESIGN.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-FIXED-LAYOUT.md"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-C2-LOCAL-LEDGER-01.md"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-C2-OFFLINE-PORT-01.md"
+    },
+    {
+      "path": "src/core/role-session.ts"
+    },
+    {
+      "path": "src/core/role-session-ledger.ts"
+    },
+    {
+      "path": "src/core/role-session-resume-port.ts"
+    },
+    {
+      "path": "tests/role-session-ledger.test.ts"
+    },
+    {
+      "path": "tests/role-session-resume-port.test.ts"
+    },
+    {
+      "path": "src/core/glob.ts"
+    },
+    {
+      "path": "src/core/rules.ts"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "tsconfig.json"
+    },
+    {
+      "path": ".nvmrc"
+    },
+    {
+      "path": "/private/tmp/pf-c2-adapter-session-bound.ci5a_v00/review/adapter.patch"
+    },
+    {
+      "path": "/private/tmp/pf-c2-adapter-session-bound.ci5a_v00/review/READOUT.md"
+    },
+    {
+      "path": "/private/tmp/pf-c2-rc5-static-bundle.acyx9c3r/READOUT.md"
+    },
+    {
+      "path": "/private/tmp/pf-c2-synthetic-plan.LqG6gW/READOUT.md"
+    },
+    {
+      "path": "/private/tmp/pf-c2-synthetic-plan.LqG6gW/RUN-REPORT.md"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-C2-EVIDENCE-SINK-01.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-C2-EVIDENCE-SINK-01.md"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/completion-evidence-sink.ts",
+    "tests/completion-evidence-sink.test.ts",
+    "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/matrix.md",
+    "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/verification.md",
+    "docs/engineering/tasks/交付-PF-C2-EVIDENCE-SINK-01.md"
+  ],
+  "forbidden_paths": [
+    ".backups/**",
+    ".flow.json",
+    ".git/**",
+    ".github/**",
+    ".gitignore",
+    ".nvmrc",
+    ".pf/**",
+    ".scratch/**",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "DESIGN.md",
+    "HANDOFF.md",
+    "README.md",
+    "astra-draft/**",
+    "dist/**",
+    "docs/.doc-system.json",
+    "docs/DESIGN.md",
+    "docs/README.md",
+    "docs/RUNBOOK.md",
+    "docs/TECH-DEBT.md",
+    "docs/design/**",
+    "docs/engineering/README.md",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/PF-ADJUDICATE-01/**",
+    "docs/engineering/evidence/PF-APPROVAL-DRAFT-01/**",
+    "docs/engineering/evidence/PF-ARCHIVE-INVENTORY-01/**",
+    "docs/engineering/evidence/PF-ARCHIVE-RESTORE-01/**",
+    "docs/engineering/evidence/PF-ATTEMPT-OBS-01/**",
+    "docs/engineering/evidence/PF-AUTHOR-01A-AUD/**",
+    "docs/engineering/evidence/PF-AUTHOR-01A/**",
+    "docs/engineering/evidence/PF-C2-LOCAL-LEDGER-01/**",
+    "docs/engineering/evidence/PF-C2-OFFLINE-PORT-01/**",
+    "docs/engineering/evidence/PF-C3-HANDOFF-DRY-01/**",
+    "docs/engineering/evidence/PF-CHECK-01-AUD/**",
+    "docs/engineering/evidence/PF-CHECK-01-FIX/**",
+    "docs/engineering/evidence/PF-CHECK-01/**",
+    "docs/engineering/evidence/PF-CI-REPAIR-01/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-AUD/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-FIX-AUD/**",
+    "docs/engineering/evidence/PF-CONTRACT-01-FIX/**",
+    "docs/engineering/evidence/PF-E1-PREFLIGHT-01/**",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/**",
+    "docs/engineering/evidence/PF-E1-SOURCE-DRY-01/**",
+    "docs/engineering/evidence/PF-EFF-01-FIX-AUD/**",
+    "docs/engineering/evidence/PF-EFF-01-FIX/**",
+    "docs/engineering/evidence/PF-EFF-01/**",
+    "docs/engineering/evidence/PF-EFF-02-AUD/**",
+    "docs/engineering/evidence/PF-EFF-02/**",
+    "docs/engineering/evidence/PF-EFF-03-AUD/**",
+    "docs/engineering/evidence/PF-EFF-03/**",
+    "docs/engineering/evidence/PF-EFF-04-AUD/**",
+    "docs/engineering/evidence/PF-EFF-04-FIX-AUD/**",
+    "docs/engineering/evidence/PF-EFF-04-FIX/**",
+    "docs/engineering/evidence/PF-EFF-04-FIX2/**",
+    "docs/engineering/evidence/PF-EFF-04-FIX3-AUD/**",
+    "docs/engineering/evidence/PF-EFF-04-FIX3/**",
+    "docs/engineering/evidence/PF-EFF-04/**",
+    "docs/engineering/evidence/PF-EFF-05-AUD/**",
+    "docs/engineering/evidence/PF-EFF-05-FIX-AUD/**",
+    "docs/engineering/evidence/PF-EFF-05-FIX/**",
+    "docs/engineering/evidence/PF-EFF-05/**",
+    "docs/engineering/evidence/PF-EFF-06/**",
+    "docs/engineering/evidence/PF-EFF-07-AUD/**",
+    "docs/engineering/evidence/PF-EFF-07/**",
+    "docs/engineering/evidence/PF-EFF-08-FIX/**",
+    "docs/engineering/evidence/PF-EFF-08-FIX2-AUD/**",
+    "docs/engineering/evidence/PF-EFF-08-FIX2/**",
+    "docs/engineering/evidence/PF-EFF-08/**",
+    "docs/engineering/evidence/PF-ENV-ISO-01/**",
+    "docs/engineering/evidence/PF-EVID-01/**",
+    "docs/engineering/evidence/PF-EXP-01-AUD/**",
+    "docs/engineering/evidence/PF-EXP-01-FIX-AUD/**",
+    "docs/engineering/evidence/PF-EXP-01-FIX/**",
+    "docs/engineering/evidence/PF-EXP-01/**",
+    "docs/engineering/evidence/PF-EXP-REUSE-01/**",
+    "docs/engineering/evidence/PF-GATE-01A-AUD/**",
+    "docs/engineering/evidence/PF-GATE-01A/**",
+    "docs/engineering/evidence/PF-GATE-01B-AUD/**",
+    "docs/engineering/evidence/PF-GATE-01B-FIX-AUD/**",
+    "docs/engineering/evidence/PF-GATE-01B-FIX/**",
+    "docs/engineering/evidence/PF-GATE-01B-RECOVERY.md",
+    "docs/engineering/evidence/PF-GATE-01B/**",
+    "docs/engineering/evidence/PF-LAYOUT-01/**",
+    "docs/engineering/evidence/PF-LAYOUT-02/**",
+    "docs/engineering/evidence/PF-LAYOUT-03/**",
+    "docs/engineering/evidence/PF-LINK-01-AUD/**",
+    "docs/engineering/evidence/PF-MODEL-01-2026-12-03.json",
+    "docs/engineering/evidence/PF-OBS-01A1-AUD/**",
+    "docs/engineering/evidence/PF-OBS-01A2-AUD/**",
+    "docs/engineering/evidence/PF-OBS-01A3-AUD2/**",
+    "docs/engineering/evidence/PF-OBS-01A3-F2/**",
+    "docs/engineering/evidence/PF-OBS-01A3-FIX-AUD/**",
+    "docs/engineering/evidence/PF-OBS-01A3-FIX/**",
+    "docs/engineering/evidence/PF-OBS-01A3-FOLLOWUP/**",
+    "docs/engineering/evidence/PF-OBS-01A3/**",
+    "docs/engineering/evidence/PF-OBS-01A4-AUD/**",
+    "docs/engineering/evidence/PF-OBS-01A4-FIX-AUD/**",
+    "docs/engineering/evidence/PF-OBS-01A4-FIX/**",
+    "docs/engineering/evidence/PF-OBS-01A4/**",
+    "docs/engineering/evidence/PF-OBS-01A4V-AUD/**",
+    "docs/engineering/evidence/PF-OBS-01A4V/**",
+    "docs/engineering/evidence/PF-OBS-01B1-FIX-AUD/**",
+    "docs/engineering/evidence/PF-OBS-01B1-FIX/**",
+    "docs/engineering/evidence/PF-OBS-01B1-L-AUD/**",
+    "docs/engineering/evidence/PF-OBS-01B1-L/**",
+    "docs/engineering/evidence/PF-OBS-01B1-M-AUD/**",
+    "docs/engineering/evidence/PF-OBS-01B1-M/**",
+    "docs/engineering/evidence/PF-OBS-01B1/**",
+    "docs/engineering/evidence/PF-OBS-02S-FIX-AUD/**",
+    "docs/engineering/evidence/PF-OBS-02S/**",
+    "docs/engineering/evidence/PF-READY-01/**",
+    "docs/engineering/evidence/PF-RESUME-01/**",
+    "docs/engineering/evidence/PF-ROUTE-HEALTH-01/**",
+    "docs/engineering/evidence/PF-ROUTING-02-2026-12-03.json",
+    "docs/engineering/evidence/PF-ROUTING-02B0-FIX-AUD/**",
+    "docs/engineering/evidence/PF-ROUTING-02B0-FIX/**",
+    "docs/engineering/evidence/PF-ROUTING-02B0/**",
+    "docs/engineering/evidence/PF-ROUTING-02B1-AUD/**",
+    "docs/engineering/evidence/PF-ROUTING-02B1/**",
+    "docs/engineering/evidence/PF-ROUTING-02B2-AUD/**",
+    "docs/engineering/evidence/PF-ROUTING-02B2/**",
+    "docs/engineering/evidence/PF-ROUTING-02B3-AUD/**",
+    "docs/engineering/evidence/PF-ROUTING-02B3/**",
+    "docs/engineering/evidence/PF-ROUTING-02C-IMPL-AUD/**",
+    "docs/engineering/evidence/PF-ROUTING-02C-IMPL/**",
+    "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX-AUD/**",
+    "docs/engineering/evidence/PF-ROUTING-02C-JOIN-FIX/**",
+    "docs/engineering/evidence/PF-ROUTING-02C-JOIN/**",
+    "docs/engineering/evidence/PF-ROUTING-02C0-AUD/**",
+    "docs/engineering/evidence/PF-ROUTING-02C0/**",
+    "docs/engineering/evidence/PF-RUN-FACTS-01/**",
+    "docs/engineering/evidence/PF-RUN-TIMEOUT-01-AUD/**",
+    "docs/engineering/evidence/PF-RUN-TIMEOUT-01/**",
+    "docs/engineering/evidence/PF-SLICE-01/**",
+    "docs/engineering/evidence/PF-STAGE-AUD-01/**",
+    "docs/engineering/evidence/PF-TASK-TOOLS-01/**",
+    "docs/engineering/evidence/PF-TOKEN-01/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/dogfood-version-json-2026-10-25.log",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/perf-baseline-2026-10-26.json",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/restore-drill-2026-10-26.log",
+    "docs/engineering/experience/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/ledger/经验台账.md",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/risk-exceptions.md",
+    "docs/engineering/tasks/AUDIT-01.task.json",
+    "docs/engineering/tasks/CLEAN-PLUGIN-01.task.json",
+    "docs/engineering/tasks/DOCSYS-01.task.json",
+    "docs/engineering/tasks/DOCSYS-02.task.json",
+    "docs/engineering/tasks/DOGFOOD-01.task.json",
+    "docs/engineering/tasks/DSH-INT-01.task.json",
+    "docs/engineering/tasks/EXP-MCP-01.task.json",
+    "docs/engineering/tasks/EXP-TOOL-01.task.json",
+    "docs/engineering/tasks/FIX-CI-01.task.json",
+    "docs/engineering/tasks/GATE-DRY-01.task.json",
+    "docs/engineering/tasks/IMPROVE-P0-01.task.json",
+    "docs/engineering/tasks/IMPROVE-P1-01.task.json",
+    "docs/engineering/tasks/IMPROVE-P2-01.task.json",
+    "docs/engineering/tasks/OPHOME-01.task.json",
+    "docs/engineering/tasks/P0A-01-工具链与类型检查.md",
+    "docs/engineering/tasks/P0A-02-CLI解析与静默bug.md",
+    "docs/engineering/tasks/P0B-01-check-return-v0.1.md",
+    "docs/engineering/tasks/P0B-02-CR-11.md",
+    "docs/engineering/tasks/P0C-01-doctor.md",
+    "docs/engineering/tasks/P0C-02-brief.md",
+    "docs/engineering/tasks/P0C-03-score.md",
+    "docs/engineering/tasks/P0C-04-lesson.md",
+    "docs/engineering/tasks/P0C-05-score-v1.1.md",
+    "docs/engineering/tasks/P0D-01-P1交付层.md",
+    "docs/engineering/tasks/P0F-01-任务包单一模型.md",
+    "docs/engineering/tasks/P0G-01-评分分母.md",
+    "docs/engineering/tasks/P0H-01-门禁报告绑定.md",
+    "docs/engineering/tasks/P1A-01-覆盖率与版本.md",
+    "docs/engineering/tasks/P1B-01-原子写与路径.md",
+    "docs/engineering/tasks/P1C-01-diff与案例.md",
+    "docs/engineering/tasks/P2A-01-经验检索.md",
+    "docs/engineering/tasks/P2C-01-JSON契约.md",
+    "docs/engineering/tasks/PF-AUTHOR-*",
+    "docs/engineering/tasks/PF-C2-EVIDENCE-SINK-01.task.json",
+    "docs/engineering/tasks/PF-CHECK-*",
+    "docs/engineering/tasks/PF-CI-*",
+    "docs/engineering/tasks/PF-CONTRACT-*",
+    "docs/engineering/tasks/PF-E1-*",
+    "docs/engineering/tasks/PF-EFF-*",
+    "docs/engineering/tasks/PF-EN-*",
+    "docs/engineering/tasks/PF-EXP-*",
+    "docs/engineering/tasks/PF-GATE-*",
+    "docs/engineering/tasks/PF-LAYOUT-*",
+    "docs/engineering/tasks/PF-LINK-*",
+    "docs/engineering/tasks/PF-MODEL-*",
+    "docs/engineering/tasks/PF-OBS-*",
+    "docs/engineering/tasks/PF-ROUTING-*",
+    "docs/engineering/tasks/PF-RUN-*",
+    "docs/engineering/tasks/PF-RUNS-*",
+    "docs/engineering/tasks/PF-STAGE-*",
+    "docs/engineering/tasks/PILOT-BRIEF-01.task.json",
+    "docs/engineering/tasks/POLISH-EXP-01.task.json",
+    "docs/engineering/tasks/PUSH-01.task.json",
+    "docs/engineering/tasks/README.md",
+    "docs/engineering/tasks/REVIEW-01.task.json",
+    "docs/engineering/tasks/SCAFFOLD-02.task.json",
+    "docs/engineering/tasks/交付-AUDIT-01.md",
+    "docs/engineering/tasks/交付-CLEAN-PLUGIN-01.md",
+    "docs/engineering/tasks/交付-DOCSYS-01.md",
+    "docs/engineering/tasks/交付-DOCSYS-02.md",
+    "docs/engineering/tasks/交付-DOGFOOD-01.md",
+    "docs/engineering/tasks/交付-DSH-INT-01.md",
+    "docs/engineering/tasks/交付-EXP-MCP-01.md",
+    "docs/engineering/tasks/交付-EXP-TOOL-01.md",
+    "docs/engineering/tasks/交付-FIX-CI-01.md",
+    "docs/engineering/tasks/交付-GATE-DRY-01.md",
+    "docs/engineering/tasks/交付-IMPROVE-P0-01.md",
+    "docs/engineering/tasks/交付-IMPROVE-P1-01.md",
+    "docs/engineering/tasks/交付-IMPROVE-P2-01.md",
+    "docs/engineering/tasks/交付-OPHOME-01.md",
+    "docs/engineering/tasks/交付-P0A-01-工具链.md",
+    "docs/engineering/tasks/交付-P0A-02-CLI.md",
+    "docs/engineering/tasks/交付-P0B-01-check-return.md",
+    "docs/engineering/tasks/交付-P0B-02-CR-11.md",
+    "docs/engineering/tasks/交付-P0C-01-doctor.md",
+    "docs/engineering/tasks/交付-P0C-02-brief.md",
+    "docs/engineering/tasks/交付-P0C-03-score.md",
+    "docs/engineering/tasks/交付-P0C-04-lesson.md",
+    "docs/engineering/tasks/交付-P0C-05-score-v1.1.md",
+    "docs/engineering/tasks/交付-P0D-01-P1交付层.md",
+    "docs/engineering/tasks/交付-P0F-01-任务包单一模型.md",
+    "docs/engineering/tasks/交付-P0G-01-评分分母.md",
+    "docs/engineering/tasks/交付-P0H-01-门禁报告绑定.md",
+    "docs/engineering/tasks/交付-P1A-01-覆盖率与版本.md",
+    "docs/engineering/tasks/交付-P1B-01-原子写与路径.md",
+    "docs/engineering/tasks/交付-P1C-01-diff与案例.md",
+    "docs/engineering/tasks/交付-P2A-01-经验检索.md",
+    "docs/engineering/tasks/交付-P2C-01-JSON契约.md",
+    "docs/engineering/tasks/交付-PF-ADJUDICATE-*",
+    "docs/engineering/tasks/交付-PF-APPROVAL-*",
+    "docs/engineering/tasks/交付-PF-ARCHIVE-*",
+    "docs/engineering/tasks/交付-PF-ATTEMPT-*",
+    "docs/engineering/tasks/交付-PF-AUTHOR-*",
+    "docs/engineering/tasks/交付-PF-C2-LOCAL-LEDGER-01.md",
+    "docs/engineering/tasks/交付-PF-C2-OFFLINE-PORT-01.md",
+    "docs/engineering/tasks/交付-PF-C3-*",
+    "docs/engineering/tasks/交付-PF-CHECK-*",
+    "docs/engineering/tasks/交付-PF-CI-*",
+    "docs/engineering/tasks/交付-PF-CONTRACT-*",
+    "docs/engineering/tasks/交付-PF-E1-*",
+    "docs/engineering/tasks/交付-PF-EFF-*",
+    "docs/engineering/tasks/交付-PF-EN-*",
+    "docs/engineering/tasks/交付-PF-ENV-*",
+    "docs/engineering/tasks/交付-PF-EVID-*",
+    "docs/engineering/tasks/交付-PF-EXP-*",
+    "docs/engineering/tasks/交付-PF-GATE-*",
+    "docs/engineering/tasks/交付-PF-LAYOUT-*",
+    "docs/engineering/tasks/交付-PF-LINK-*",
+    "docs/engineering/tasks/交付-PF-MODEL-*",
+    "docs/engineering/tasks/交付-PF-OBS-*",
+    "docs/engineering/tasks/交付-PF-READY-*",
+    "docs/engineering/tasks/交付-PF-RESUME-*",
+    "docs/engineering/tasks/交付-PF-ROUTE-*",
+    "docs/engineering/tasks/交付-PF-ROUTING-*",
+    "docs/engineering/tasks/交付-PF-RUN-*",
+    "docs/engineering/tasks/交付-PF-RUNS-*",
+    "docs/engineering/tasks/交付-PF-SLICE-*",
+    "docs/engineering/tasks/交付-PF-STAGE-*",
+    "docs/engineering/tasks/交付-PF-TASK-*",
+    "docs/engineering/tasks/交付-PF-TOKEN-*",
+    "docs/engineering/tasks/交付-PILOT-BRIEF-01.md",
+    "docs/engineering/tasks/交付-POLISH-EXP-01.md",
+    "docs/engineering/tasks/交付-PUSH-01.md",
+    "docs/engineering/tasks/交付-REVIEW-01.md",
+    "docs/engineering/tasks/交付-SCAFFOLD-02.md",
+    "docs/engineering/tasks/任务书-AUDIT-01.md",
+    "docs/engineering/tasks/任务书-CLEAN-PLUGIN-01.md",
+    "docs/engineering/tasks/任务书-DOCSYS-01.md",
+    "docs/engineering/tasks/任务书-DOCSYS-02.md",
+    "docs/engineering/tasks/任务书-DOGFOOD-01.md",
+    "docs/engineering/tasks/任务书-DSH-INT-01.md",
+    "docs/engineering/tasks/任务书-EXP-MCP-01.md",
+    "docs/engineering/tasks/任务书-EXP-TOOL-01.md",
+    "docs/engineering/tasks/任务书-FIX-CI-01.md",
+    "docs/engineering/tasks/任务书-GATE-DRY-01.md",
+    "docs/engineering/tasks/任务书-IMPROVE-P0-01.md",
+    "docs/engineering/tasks/任务书-IMPROVE-P1-01.md",
+    "docs/engineering/tasks/任务书-IMPROVE-P2-01.md",
+    "docs/engineering/tasks/任务书-OPHOME-01.md",
+    "docs/engineering/tasks/任务书-PF-AUTHOR-*",
+    "docs/engineering/tasks/任务书-PF-C2-EVIDENCE-SINK-01.md",
+    "docs/engineering/tasks/任务书-PF-CHECK-*",
+    "docs/engineering/tasks/任务书-PF-CI-*",
+    "docs/engineering/tasks/任务书-PF-CONTRACT-*",
+    "docs/engineering/tasks/任务书-PF-E1-*",
+    "docs/engineering/tasks/任务书-PF-EFF-*",
+    "docs/engineering/tasks/任务书-PF-EXP-*",
+    "docs/engineering/tasks/任务书-PF-GATE-*",
+    "docs/engineering/tasks/任务书-PF-LAYOUT-*",
+    "docs/engineering/tasks/任务书-PF-LINK-*",
+    "docs/engineering/tasks/任务书-PF-MODEL-*",
+    "docs/engineering/tasks/任务书-PF-OBS-*",
+    "docs/engineering/tasks/任务书-PF-ROUTING-*",
+    "docs/engineering/tasks/任务书-PF-RUN-*",
+    "docs/engineering/tasks/任务书-PF-RUNS-*",
+    "docs/engineering/tasks/任务书-PF-STAGE-*",
+    "docs/engineering/tasks/任务书-PILOT-BRIEF-01.md",
+    "docs/engineering/tasks/任务书-POLISH-EXP-01.md",
+    "docs/engineering/tasks/任务书-PUSH-01.md",
+    "docs/engineering/tasks/任务书-REVIEW-01.md",
+    "docs/engineering/tasks/任务书-SCAFFOLD-02.md",
+    "docs/engineering/templates/**",
+    "docs/kit/**",
+    "docs/summaries/**",
+    "docs/已装Agent与模型清单-2026-12-03.md",
+    "gate.json",
+    "main",
+    "main/**",
+    "models.example.json",
+    "models.json",
+    "node_modules/**",
+    "package-lock.json",
+    "package.json",
+    "plugin/**",
+    "plugin/mcp-server.mjs",
+    "scripts/**",
+    "skills/**",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/commands/run.ts",
+    "src/core/adjudication.ts",
+    "src/core/agent-runs.ts",
+    "src/core/approval-draft.ts",
+    "src/core/archive-inventory.ts",
+    "src/core/archive-restore.ts",
+    "src/core/atomic.ts",
+    "src/core/attempt-observation.ts",
+    "src/core/audit.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/authoring.ts",
+    "src/core/brief.ts",
+    "src/core/check-contract.ts",
+    "src/core/check-provenance.ts",
+    "src/core/checklist.ts",
+    "src/core/config.ts",
+    "src/core/contract-seal.ts",
+    "src/core/delivery.ts",
+    "src/core/doc-system.ts",
+    "src/core/e1-preflight.ts",
+    "src/core/e1-projection.ts",
+    "src/core/environment.ts",
+    "src/core/evidence.ts",
+    "src/core/experience.ts",
+    "src/core/findings.ts",
+    "src/core/fixed-layout-custody.ts",
+    "src/core/fixed-layout-init.ts",
+    "src/core/fixed-layout.ts",
+    "src/core/frontmatter.ts",
+    "src/core/gate.ts",
+    "src/core/glob.ts",
+    "src/core/handoff.ts",
+    "src/core/home.ts",
+    "src/core/hook.ts",
+    "src/core/job-dsh-transport.ts",
+    "src/core/job-journal.ts",
+    "src/core/job-notifications.ts",
+    "src/core/lesson.ts",
+    "src/core/lock.ts",
+    "src/core/managed-job.ts",
+    "src/core/model-routing.ts",
+    "src/core/models.ts",
+    "src/core/project-status.ts",
+    "src/core/push.ts",
+    "src/core/ready.ts",
+    "src/core/receipt.ts",
+    "src/core/review.ts",
+    "src/core/role-revision-evidence.ts",
+    "src/core/role-session-ledger.ts",
+    "src/core/role-session-resume-port.ts",
+    "src/core/role-session.ts",
+    "src/core/routing-attribution.ts",
+    "src/core/routing-policy-v1.ts",
+    "src/core/rules.ts",
+    "src/core/run-log.ts",
+    "src/core/run-usage.ts",
+    "src/core/sanitize.ts",
+    "src/core/score.ts",
+    "src/core/scorecard-lead.ts",
+    "src/core/scorecard-model.ts",
+    "src/core/scorecard.ts",
+    "src/core/sections.ts",
+    "src/core/standard.ts",
+    "src/core/task-package.ts",
+    "src/kit.ts",
+    "src/version.ts",
+    "tests/adjudicate.test.ts",
+    "tests/agent-runs.test.ts",
+    "tests/approval-draft.test.ts",
+    "tests/archive-inventory.test.ts",
+    "tests/archive-restore.test.ts",
+    "tests/atomic.test.ts",
+    "tests/attempt-observation.test.ts",
+    "tests/audit.test.ts",
+    "tests/authoring-source-evidence.test.ts",
+    "tests/authoring.test.ts",
+    "tests/auto.test.ts",
+    "tests/brief-core.test.ts",
+    "tests/brief.test.ts",
+    "tests/check-contract.test.ts",
+    "tests/check-provenance.test.ts",
+    "tests/check-return-core.test.ts",
+    "tests/check-return-diff.test.ts",
+    "tests/check-return.test.ts",
+    "tests/checklist.test.ts",
+    "tests/cli.test.ts",
+    "tests/config.test.ts",
+    "tests/contract-seal.test.ts",
+    "tests/delivery.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/doc-system.test.ts",
+    "tests/doctor-gate.test.ts",
+    "tests/doctor.test.ts",
+    "tests/e1-preflight.test.ts",
+    "tests/e1-projection.test.ts",
+    "tests/e2e-flow.test.ts",
+    "tests/environment-isolation.test.ts",
+    "tests/evidence-verify.test.ts",
+    "tests/evidence.test.ts",
+    "tests/experience-reuse.test.ts",
+    "tests/experience.test.ts",
+    "tests/fixed-layout-custody.test.ts",
+    "tests/fixed-layout-init.test.ts",
+    "tests/fixed-layout.test.ts",
+    "tests/fixtures/**",
+    "tests/gate-environment.test.ts",
+    "tests/gate-formal.test.ts",
+    "tests/gate.test.ts",
+    "tests/glob.test.ts",
+    "tests/guard.test.ts",
+    "tests/handoff.test.ts",
+    "tests/home.test.ts",
+    "tests/index.test.ts",
+    "tests/job-journal.test.ts",
+    "tests/job-supervisor.test.ts",
+    "tests/json-contract.test.ts",
+    "tests/kit.test.ts",
+    "tests/lesson-core.test.ts",
+    "tests/lesson-suggest-core.test.ts",
+    "tests/lesson-suggest.test.ts",
+    "tests/lesson.test.ts",
+    "tests/lock.test.ts",
+    "tests/managed-job-cli.test.ts",
+    "tests/mcp-server.test.ts",
+    "tests/model-routing.test.ts",
+    "tests/models.test.ts",
+    "tests/observatory-detail.test.ts",
+    "tests/perf.test.ts",
+    "tests/project-status-core.test.ts",
+    "tests/project-status.test.ts",
+    "tests/push.test.ts",
+    "tests/ready.test.ts",
+    "tests/receipt.test.ts",
+    "tests/review.test.ts",
+    "tests/role-revision-evidence.test.ts",
+    "tests/role-session-ledger.test.ts",
+    "tests/role-session-resume-port.test.ts",
+    "tests/role-session.test.ts",
+    "tests/route-health.test.ts",
+    "tests/routing-attribution-fix.test.ts",
+    "tests/routing-policy-v1.test.ts",
+    "tests/routing-shadow.test.ts",
+    "tests/run-log.test.ts",
+    "tests/run-resume.test.ts",
+    "tests/run-usage.test.ts",
+    "tests/run.test.ts",
+    "tests/sanitize.test.ts",
+    "tests/scaffold.test.ts",
+    "tests/score-core.test.ts",
+    "tests/score.test.ts",
+    "tests/scorecard-entries.test.ts",
+    "tests/scorecard-lead.test.ts",
+    "tests/scorecard-model.test.ts",
+    "tests/scorecard.test.ts",
+    "tests/sections.test.ts",
+    "tests/security.test.ts",
+    "tests/slice-template.test.ts",
+    "tests/standard.test.ts",
+    "tests/task-package-core.test.ts",
+    "tests/task-package.test.ts",
+    "tests/task-tools.test.ts",
+    "tsconfig.build.json",
+    "tsconfig.json"
+  ],
+  "non_goals": [
+    "不接 DSH 观察器、PF run、角色会话、账本、恢复端口、CLI、plugin、MCP 或 E1。无启用入口、独立读取 API、迁移或全量历史认证。",
+    "不复验流、请求、模型、原生身份或服务端证明。rc.5 未来要求非阻塞，本同步模块不能直接上线，非阻塞交接、丢失处置及接线另案。",
+    "不启动真实会话或 C2/C7，不动用预算或窗口，不验收、合入或发布。"
+  ],
+  "red_lines": [
+    "原基线、main、真实项目、共享配置、安装、模板、既有文件、包书、旧证据与各账本只读。禁越权、改历史、代审或代填结论。",
+    "一次打包和一次容器试验授权均已用完。禁止再打包、Docker、变更或加载 bundle、复跑合成传输、联网、真实模型及任何真实敏感数据。",
+    "授权或输入漂移、R1–R6 命中、隔离不足、需扩写集或改变合同即停报 lead。"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "关态与签名。只新增未接线的 PF 核心模块和 node:test。导入无业务 I/O，只有显式 createCompletionEvidenceSink(directory) 才能构造。工厂返回同步 void 回调，类型可直接赋给 rc.5 的 (record: CompletionEvidence) => void | Promise<void>，无 DSH 依赖、开关或既有调用者。",
+      "evidence": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/matrix.md · 类型赋值、冷导入观察、入口引用和差异核查"
+    },
+    {
+      "id": "C2",
+      "statement": "三字段与零写入拒绝。仅收本域普通对象的三个自有可枚举数据属性。requestModel 精确为 deepseek-v4-flash，nativeSessionDigest 恰为 64 个小写十六进制字符，completionStatus 精确为 validated-stream-terminal。拒绝缺键、多键、访问器、非普通对象、类型或值错，先验后写，不执行 getter、代理陷阱或转换钩子。新目录无文件，旧日志逐字节不变。",
+      "evidence": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/matrix.md · 正反例、钩子计数、空目录与已有日志前后字节"
+    },
+    {
+      "id": "C3",
+      "statement": "固定目录与文件。仅支持受信单写者的本机私有目录。显式既存规范绝对目录，调用者所有且 0700。仅可追加其直属 completion-evidence.jsonl，所属相同、0600、普通单链接文件。路径、权限、链接、可见身份漂移或坏尾不符均在追加前拒绝，禁止修复、越界及旁写。",
+      "evidence": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/matrix.md · 路径与模式反例、替换、坏尾和外部哨兵"
+    },
+    {
+      "id": "C4",
+      "statement": "同步成功与重复保留。每次合法完成仅以固定键序新建 UTF-8 紧凑 JSON 加一个 LF，单次同步追加全部字节，检查写长，再对该文件 fsyncSync 并成功关闭才返回 undefined。连续 A、A、B 和顺序重开后再写 A，四行原样有序保留。",
+      "evidence": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/matrix.md · 真实临时日志、独立期望字节和调用顺序"
+    },
+    {
+      "id": "C5",
+      "statement": "故障与持久性边界。打开、检查、短写、写入、文件同步或关闭出错均同步抛出脱敏错误，释放已获资源，不重试、不补写、不伪造成功。I/O 故障后该实例停止追加，保留现场供人工核对。区分零写入拒绝与可能已留字节的失败，不承诺断电、并发、原子性或实时性。",
+      "evidence": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/matrix.md · 可控故障逐项留证，核调用次数、残留、后续停写"
+    },
+    {
+      "id": "C6",
+      "statement": "数据与副作用。实现与新增测试仅用 Node 内置能力和自建离线夹具。禁用真实网络、模型、原会话、子进程及新增敏感数据。日志仅三字段，不收原文、不改账本或流程状态。运行时固定日志外零写入，无遥测、输出或错误回显。",
+      "evidence": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/matrix.md · 导入闭包、测试哨兵、目录快照、无泄漏与未接线复核"
+    },
+    {
+      "id": "C7",
+      "statement": "可复核交付。独立隔离副本先红后绿，定向、类型与隔离回归留实证，按白名单仅新增实现、测试、两份脱敏证据和十节回执。按实际 setup 对照差异及 check-return，终检与独审另留仓外，未做项不得写通过。",
+      "evidence": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/verification.md · 命令、退出码、关键输出、指纹、差异及外部待核项"
+    }
+  ],
+  "doc_impact": {
+    "note": "未接线的隔离持久化原型不改变既有命令、配置、角色流程或公开行为。边界和验证仅记本次新增证据与回执，既有文档、模板和 docs/kit 全部保持原样。"
+  },
+  "experience": {
+    "note": "lead 三源查询 entries=[]。operator state=ok，entries=7 为库条目数。project 无候选。kit state=unavailable，目录不存在，未检索。未注入候选。",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "01a28f5a-1619-7da2-856d-c786a171a3ed/PF-C2-EVIDENCE-SINK-01/v1",
+    "content_sha256": "490ab5cc23d08332ba7f20e7d7514269f9f64436ab28f7b80330f7b7e73d49e5"
+  }
+}
