@@ -1,0 +1,616 @@
+{
+  "id": "PF-CI-REPAIR-01",
+  "title": "修复集成候选的五组普通 CI 失败并保留布局安全回归",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "head": "ed11982f46e3ae92cb749dbf67a728ed01fcfa16",
+    "tree": "0e2fb0d5a970b26a14f0bbb784adc823fcbac6c0"
+  },
+  "planning_source": {
+    "project": "project-flow",
+    "slice": "离线集成 CI 修复，E1 之前独立交付",
+    "observed_path": "/private/tmp/pf-integration-layouts.LiIY5E/repo",
+    "observed_branch": "integration/accepted-layouts-01-03",
+    "observed_head": "ed11982f46e3ae92cb749dbf67a728ed01fcfa16",
+    "observed_tree": "0e2fb0d5a970b26a14f0bbb784adc823fcbac6c0",
+    "inputs": [
+      {
+        "name": "/private/tmp/pf-ci-repair.2ittb1/OWNER-DECISION-20261219.md",
+        "sha256": "526f6b77c965fd9c20f5d51eeeb2f6fbe67ae560d8605f3b91fa47cc28e1dedb"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/INTEGRATION-LAYOUTS-REPORT.md",
+        "sha256": "6288f29f552ee43674abd83fb5e82696ad8c26aacccd117a8e9cad28756d980f"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/LEAD-INTEGRATION-REVIEW.md",
+        "sha256": "ae213e151e98d657c319a44a7d3e4d1152bf8b42806bef5e52a0e1854c6ad96e"
+      },
+      {
+        "name": "/private/tmp/pf-e1-draft.RutU3e/LEAD-REVIEW-E1-PROJECTION.md",
+        "sha256": "0915acac6b35abfa441c67b418ba2f1233f6b56e1bc4c78a989a552deb67ca72"
+      },
+      {
+        "name": "/private/tmp/pf-e1-draft.RutU3e/astra-draft/PF-E1-PROJECTION-01.task.json",
+        "sha256": "0c2f4c49b007036e2d6a11865068320f1d693d317e06c1ba6ecac5a421542b49"
+      },
+      {
+        "name": "/private/tmp/pf-e1-draft.RutU3e/astra-draft/任务书-PF-E1-PROJECTION-01.md",
+        "sha256": "9dc613706faa91de7e62015f0a810cb252d73272604a7bf7ecf2e2bd7da9eb62"
+      },
+      {
+        "name": "/private/tmp/pf-e1-draft.RutU3e/astra-draft/AUTHOR-NOTE.md",
+        "sha256": "b78162f9d02fd5c38c15a26aeb5195258429ffd9152c4750acef74375afbb3c4"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/logs/12-plain-npm-run-check.stdout",
+        "sha256": "51fe678c142076a2983197bc5f4e4f4592ed2ed5381d047465d5346419e766ca"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/logs/12-plain-npm-run-check.exit.txt",
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/logs/14-targeted-archive-restore-canonical-tmpdir.stdout",
+        "sha256": "cfa77956725642db421906df8af4b01454e8d689e21a97defeabf396d4650961"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/logs/15-targeted-fixed-layout-init-approved-fixture.stdout",
+        "sha256": "2afe1d8a45d4c8e79d7e33c904cc68a503f3f4eea5ee48715a969e9b3b7e9931"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/logs/16-targeted-fixed-layout-merged-tree.stdout",
+        "sha256": "16306f61af37cbb6eb90af6394d209aa76a40964567b784ea71bea6b2c9cec4f"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/logs/22-v-layout03-targeted-run.stdout",
+        "sha256": "a35536bd810968bf2ea757f60f6a53b59235a465a1299aec78e1a8f3603307c9"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/logs/23-v-layout01-regression-run.stdout",
+        "sha256": "35d876ff25b1b6f658c42a8a9da710c715f201497b679d005020b30164eb09bb"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/logs/24-v-layout02-regression-run.stdout",
+        "sha256": "f12ca287120b904375aca543f52df6c7645e8f4ca2e1fa226eb454102dd74a8c"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/logs/25-fixed-layout-baseline-divergence.stdout",
+        "sha256": "5ce51c13ee113019c19a182f161d41a171ca755c18fef2f9a42e84b51f8a712b"
+      },
+      {
+        "name": "/private/tmp/pf-integration-layouts.LiIY5E/logs/26-environment-facts.stdout",
+        "sha256": "42738374365a348198cd550c2a7dbe4a7e33cb21b889eec09814fd67d8d1dd22"
+      },
+      {
+        "name": "AGENTS.md",
+        "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+      },
+      {
+        "name": ".flow.json",
+        "sha256": "e17838e787f56512cc5319e906af09b7fd565b3b1e09e02437e888f3dea5962d"
+      },
+      {
+        "name": "docs/kit/08-角色卡/builder.md",
+        "sha256": "7787df3bdec7217a84051148bc60342f555e981e1643596eee324734da81876f"
+      },
+      {
+        "name": "docs/kit/00-核心规范/任务状态与完成定义.md",
+        "sha256": "65c3d4f9fb455951883e00a22471f6849f948b37418b9a68ac21490fab4ca651"
+      },
+      {
+        "name": "docs/kit/00-核心规范/回执与证据规范.md",
+        "sha256": "6dd29b5683e34a9e4df7f95d9a3444e8edef27d35e939f9fb5b704ebae025291"
+      },
+      {
+        "name": "docs/kit/00-核心规范/工程质量与风险分级.md",
+        "sha256": "73b2c6b0a32e46f462b2eee707ea01d8c1c57da3a2b076cd9b75f3d08c0303d0"
+      },
+      {
+        "name": "docs/kit/00-核心规范/安全与可信输入.md",
+        "sha256": "2abf5d37dff730ee588a540847b51aa90543288f9c6880f1bdc8eb8ed16b27d4"
+      },
+      {
+        "name": "docs/kit/01-模板/交付记录.md",
+        "sha256": "0f9ee109c9c2abdf960bf200169c9114b413be744947bed4109c329cdae88684"
+      },
+      {
+        "name": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md",
+        "sha256": "a8d482ad0e01797942cd645af18b423f7535989824e816bad626ac0e0fcd16bd"
+      },
+      {
+        "name": "docs/engineering/plans/PF-FIXED-LAYOUT.md",
+        "sha256": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4"
+      },
+      {
+        "name": "docs/engineering/tasks/PF-LAYOUT-01.task.json",
+        "sha256": "8811037c370111a37a0419492439b0548878352352566dec629dc489bb953dec"
+      },
+      {
+        "name": "docs/engineering/tasks/任务书-PF-LAYOUT-01.md",
+        "sha256": "3259b87020aa89f8ef7d3ce4a17612e9a27eaa0b806a5edad7ba04ffa0b4d3ba"
+      },
+      {
+        "name": "docs/engineering/tasks/PF-LAYOUT-02.task.json",
+        "sha256": "e585ca5cf8e0947ba52d998481ec28138aea9c32643d8edd8f2d8d6cf9591047"
+      },
+      {
+        "name": "docs/engineering/tasks/任务书-PF-LAYOUT-02.md",
+        "sha256": "85466d217b23a2fe38d8db4320dd5e201024cb80a1f737cccb85edfa409da14a"
+      },
+      {
+        "name": "docs/engineering/tasks/PF-LAYOUT-03.task.json",
+        "sha256": "948a172c44c8f958d19c82d9b854bcf260ea2c63097d66f76c29021fe695b85b"
+      },
+      {
+        "name": "docs/engineering/tasks/任务书-PF-LAYOUT-03.md",
+        "sha256": "731fab5736fa716d92afb1c5c28bb1860383536774a66bf9f61a54062d2a19f2"
+      },
+      {
+        "name": "docs/engineering/tasks/交付-PF-ARCHIVE-RESTORE-01.md",
+        "sha256": "2dab40db533dd063b518d2364ed7b27d0415af476f4e013b2dce992cdc903b96"
+      },
+      {
+        "name": "docs/engineering/tasks/任务书-PF-ROUTING-02B3.md",
+        "sha256": "feab312b7d25923471a9ba193d99bdeb3b3b9a3d215e07c2cfb6a177beb14e60"
+      },
+      {
+        "name": "docs/engineering/tasks/交付-PF-ATTEMPT-OBS-01.md",
+        "sha256": "1fa5421fea63e0f317100bd979a91ebb603cfd6bf4b597925f5c772985930b9f"
+      },
+      {
+        "name": "docs/engineering/evidence/PF-LAYOUT-03/scope.md",
+        "sha256": "aaae25f190f0fe76f8920cb247507578337ad59c2ed00808a2b9fca39823686f"
+      },
+      {
+        "name": "package.json",
+        "sha256": "34c543089b57cd8c622c0d0fc18d7db3b01aebb237a599f08d96515efc02c426"
+      },
+      {
+        "name": ".github/workflows/ci.yml",
+        "sha256": "00b0b72601884eb85bb2b1bdf85b630b69826eed57e2f8dddd60987933850be8"
+      },
+      {
+        "name": "scripts/check-docs.mjs",
+        "sha256": "d8e72376194ea19cd2e2c0400f228a1798b1bdfccb97db708e0a58f5a389a33b"
+      },
+      {
+        "name": "src/core/archive-restore.ts",
+        "sha256": "ddf488b0304df2620daec6226538ea41a9dffdca34969f70e2f864170b356d47"
+      },
+      {
+        "name": "tests/archive-restore.test.ts",
+        "sha256": "cfe038e4cfc3c48a2e8f001a669f8b310b403395867a1bb90fa6826db01b3f54"
+      },
+      {
+        "name": "tests/fixed-layout.test.ts",
+        "sha256": "8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1"
+      },
+      {
+        "name": "tests/fixed-layout-init.test.ts",
+        "sha256": "b047936964ce30d14dcbeae297c0ca34daa08b47f9e34dec3a561f619d9bc6ea"
+      },
+      {
+        "name": "tests/fixed-layout-custody.test.ts",
+        "sha256": "339669be68d415919da3841892f3691aaa8275ae45cef920a2f2576785e486d2"
+      },
+      {
+        "name": "tests/managed-job-cli.test.ts",
+        "sha256": "09d61771f2136f11b72f2b4b8c3afa017744a9dbb38e8bedee30b05ac16b0ab1"
+      },
+      {
+        "name": "src/core/archive-inventory.ts",
+        "sha256": "550ad156631f062a92275de48dd7d0badd9aaca381351cd0f6c5d35ec2c45b96"
+      },
+      {
+        "name": "tests/archive-inventory.test.ts",
+        "sha256": "ea512ae55fcd6530ec5c06102cf697dcf8987087cad20e552fb6f7bd46040260"
+      },
+      {
+        "name": "src/core/fixed-layout.ts",
+        "sha256": "53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a"
+      },
+      {
+        "name": "src/core/fixed-layout-init.ts",
+        "sha256": "d9e39c061f94753f787a39db67a8756fc819c359f0b07c02834cbf998ba8c4ff"
+      },
+      {
+        "name": "src/core/fixed-layout-custody.ts",
+        "sha256": "15ae2e284b558b34d1e3ac0531d5b878ab4fb8fde5dd98beeaee32e543e2ef5c"
+      },
+      {
+        "name": "src/core/attempt-observation.ts",
+        "sha256": "107b18b37ef1f0c9db4967e8f94b36dedd9cf93de064cfcf9a3a21a118f2905e"
+      },
+      {
+        "name": "src/commands/managed-job.ts",
+        "sha256": "3de65463e1e6896da87dc87d0e9d9d9299686ebe8d032e8f0b02f4d0dc4919c4"
+      },
+      {
+        "name": "src/cli.ts",
+        "sha256": "491ba38721a46f695fd48a8a690429dc6033e4ca8fec891012e24c6c23b31fde"
+      },
+      {
+        "name": "tests/attempt-observation.test.ts",
+        "sha256": "756ee684c4ca1ba7546ad1888c1388eab22068f941a3704a7c48be56749c1d49"
+      },
+      {
+        "name": "tests/job-journal.test.ts",
+        "sha256": "4edd8abb0ddb80039d42acb4e94cd79fb754552c8a610cc9010ba058dda3a876"
+      },
+      {
+        "name": "src/core/authoring.ts",
+        "sha256": "13f2745d641755981ee8e9c2d66c78859abdeb11a78261681a14ebd7ad0907ba"
+      },
+      {
+        "name": "src/core/task-package.ts",
+        "sha256": "83689150e7ab45f3bf69039d3abba380e6bfe10e0b73253d0cb09772ab0ad2bd"
+      },
+      {
+        "name": "src/commands/task.ts",
+        "sha256": "f87b4882069cfbd7f8fdb3bd3d240ec700d3ceb7981f835b081fa9f8ae5f5e27"
+      },
+      {
+        "name": "src/commands/check-return.ts",
+        "sha256": "0da3ed33ab3208feac5fc0498edc102ee89383b8b3e076dcc27c5c58df026d1f"
+      },
+      {
+        "name": "src/core/rules.ts",
+        "sha256": "df3882e3afa7858c57818e91f0209e56d71cf5a645ff3cb14ea6cbb7b181929f"
+      }
+    ],
+    "target_binding": "相对路径按 I，绝对路径只供核对原始材料。另建全新隔离尝试，lead 按原字节仅落包书得 S。外部签发绑定实际路径、分支、S、执行席及有效范围。比较基线只能取外部完整 S，禁用解析默认 HEAD。"
+  },
+  "objective": "从 I 派生的独立候选只改一个夹具创建点和五个测试文件。干净克隆直接 npm run check 通过，保留精确归档、布局身份与只读观测合同，消除机器身份、路径别名、过时快照与墙钟造成的不可重复失败。",
+  "dependencies": [
+    "负责人决定记录经 lead 解释为先修集成 CI，本轮仅授权 Astra 一次隔离起草。技术设计待审。E1 仍 BLOCKED，PF-E1-PAIR-1 仅作下一版前置约束。",
+    "lead 审范围、判据、输入原件、经验检索、预算和权限。获权后从干净 I 新建隔离分支，以精确包书得 S，另在仓外签发，提供可核原件、有效租约、基线及本地 D/F 提交许可。builder 不得兼签或自批。",
+    "准备隔离离线依赖、独立验证副本、合成数据及日志保管。开工前核对签发与 S。交付后由不同于起草、施工及签发席的只读独审复算、复跑并提意见。"
+  ],
+  "release_criteria": "本版未签发。C1–C9 全部有证且独审通过后仅供 lead 裁决 CI 技术就绪度。负责人和 lead 另定 E1 基线。无正式验收、合入或发布权限。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md"
+    },
+    {
+      "path": ".flow.json"
+    },
+    {
+      "path": "docs/kit/08-角色卡/builder.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/任务状态与完成定义.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/回执与证据规范.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/工程质量与风险分级.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/安全与可信输入.md"
+    },
+    {
+      "path": "docs/kit/01-模板/交付记录.md"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-FIXED-LAYOUT.md"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-LAYOUT-01.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-LAYOUT-01.md"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-LAYOUT-02.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-LAYOUT-02.md"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-LAYOUT-03.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-LAYOUT-03.md"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ARCHIVE-RESTORE-01.md"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-ROUTING-02B3.md"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ATTEMPT-OBS-01.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-03/scope.md"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "path": "scripts/check-docs.mjs"
+    },
+    {
+      "path": "src/core/archive-restore.ts"
+    },
+    {
+      "path": "tests/archive-restore.test.ts"
+    },
+    {
+      "path": "tests/fixed-layout.test.ts"
+    },
+    {
+      "path": "tests/fixed-layout-init.test.ts"
+    },
+    {
+      "path": "tests/fixed-layout-custody.test.ts"
+    },
+    {
+      "path": "tests/managed-job-cli.test.ts"
+    },
+    {
+      "path": "src/core/archive-inventory.ts"
+    },
+    {
+      "path": "tests/archive-inventory.test.ts"
+    },
+    {
+      "path": "src/core/fixed-layout.ts"
+    },
+    {
+      "path": "src/core/fixed-layout-init.ts"
+    },
+    {
+      "path": "src/core/fixed-layout-custody.ts"
+    },
+    {
+      "path": "src/core/attempt-observation.ts"
+    },
+    {
+      "path": "src/commands/managed-job.ts"
+    },
+    {
+      "path": "src/cli.ts"
+    },
+    {
+      "path": "tests/attempt-observation.test.ts"
+    },
+    {
+      "path": "tests/job-journal.test.ts"
+    },
+    {
+      "path": "src/core/authoring.ts"
+    },
+    {
+      "path": "src/core/task-package.ts"
+    },
+    {
+      "path": "src/commands/task.ts"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "src/core/rules.ts"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CI-REPAIR-01.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-CI-REPAIR-01.md"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/archive-restore.ts",
+    "tests/archive-restore.test.ts",
+    "tests/fixed-layout.test.ts",
+    "tests/fixed-layout-init.test.ts",
+    "tests/fixed-layout-custody.test.ts",
+    "tests/managed-job-cli.test.ts",
+    "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md",
+    "docs/engineering/evidence/PF-CI-REPAIR-01/manifest.json",
+    "docs/engineering/tasks/交付-PF-CI-REPAIR-01.md"
+  ],
+  "forbidden_paths": [
+    "AGENTS.md",
+    "HANDOFF.md",
+    ".git/**",
+    ".github/**",
+    ".gitignore",
+    ".pf/**",
+    ".flow.json",
+    ".nvmrc",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "node_modules/**",
+    "dist/**",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/mcp/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "src/core/fixed-layout.ts",
+    "src/core/fixed-layout-init.ts",
+    "src/core/fixed-layout-custody.ts",
+    "src/core/archive-inventory.ts",
+    "src/core/attempt-observation.ts",
+    "src/core/managed-job.ts",
+    "src/core/job-journal.ts",
+    "src/core/authoring.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/contract-seal.ts",
+    "src/core/delivery.ts",
+    "src/core/task-package.ts",
+    "src/core/rules.ts",
+    "src/core/agent-runs.ts",
+    "src/core/e1-projection.ts",
+    "tests/attempt-observation.test.ts",
+    "tests/job-journal.test.ts",
+    "tests/archive-inventory.test.ts",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/review/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/PF-CI-REPAIR-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CI-REPAIR-01.md",
+    "docs/engineering/tasks/PF-LAYOUT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-LAYOUT-01.md",
+    "docs/engineering/tasks/PF-LAYOUT-02.task.json",
+    "docs/engineering/tasks/任务书-PF-LAYOUT-02.md",
+    "docs/engineering/tasks/PF-LAYOUT-03.task.json",
+    "docs/engineering/tasks/任务书-PF-LAYOUT-03.md",
+    "docs/engineering/tasks/README.md",
+    "docs/engineering/tasks/PF-E1-*",
+    "docs/engineering/tasks/任务书-PF-E1-*",
+    "docs/engineering/evidence/PF-LAYOUT-*",
+    "docs/engineering/evidence/PF-E1-*",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/model-feedback/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "开工前核实外部签发、I→S 单父仅新增同版包书、原字节与 blob、实际新树/分支、执行席、时窗及权限。确认 S 干净，独立复算旧 03 的 J、S03、两件及七项仓内原件。绑定缺失、漂移、撤销或过期时写入前停止。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md"
+    },
+    {
+      "id": "C2",
+      "statement": "在未修副本保留五组首败，区分文件装载失败与用例失败。逐组给出源码因果链、可复现行为、修复前后原始输出和每次复跑。归档新增别名用例须先打到真实资格拒绝。历史与本次运行分列。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md"
+    },
+    {
+      "id": "C3",
+      "statement": "只在归档函数自建夹具起点统一物理路径。真实目录和自建父别名均能完成精确只读盘点及恢复。原 13 例和 inventory 全过，越界、元数据替换、令牌身份与单次消费、删除前拒绝、删除后对账均不变。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md"
+    },
+    {
+      "id": "C4",
+      "statement": "01 保留原 9 例。C7 独立冻结当前 Git 树的非切片基线，在临时副本仅移除原五项，逐路径、类型、大小和摘要比较。非切片改字节、增删及多删均检出。保留两树定位、无副作用和拒绝检查。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md"
+    },
+    {
+      "id": "C5",
+      "statement": "02/03 在默认套件内自建分离私有根，创建时绑定并在使用和清理前独立复核身份。错误路径、互换、链接、替换或元组漂移均拒绝。02 原 33 例实际执行，覆盖排除、补偿、旧件只读、哨兵及零越界。清理限自建且身份未变的对象。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md"
+    },
+    {
+      "id": "C6",
+      "statement": "03 原 27 例实际执行。在独立临时 Git 验证树按书中要求重建精确身份、包书及七项来源校验，错根、错父/树/提交、错字节或写集污染必败。当前模块仍实测纯度、未接线、权限、恢复、撤销和故障拒绝。无真实签发效力。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md"
+    },
+    {
+      "id": "C7",
+      "statement": "M1 保留真实 CLI 与存活进程。在同一事件快照和固定观测时刻两次读取均成功、完整 stdout 字节相等。推进时间精确核对 idleSinceMs 与 30/60 分钟边界。事件、状态版本、通知存储不变，保留恢复流程。观测与 journal 回归通过。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md"
+    },
+    {
+      "id": "C8",
+      "statement": "定向、npm run typecheck、npm run docs:check 和普通 npm run check 均 exit 0。D 的全新离线干净克隆无 PF_LAYOUT_*、无共享配置及旧夹具依赖。全套 fail/cancelled/skipped/todo 均 0，逐案映射原覆盖，禁删减、过滤、放宽或改脚本。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md"
+    },
+    {
+      "id": "C9",
+      "statement": "独立枚举并复算清单，漏件、多件、换字节及越界负例均拒绝。S→D 为六项修改和两件证据，D→F 仅新增十节回执，verified_against 为受测 D 全值。核每提交、暂存、忽略及未跟踪项。F 上 check-return 显式对 S 退出 0，ok=true、零错误和警告。另席独审后交 lead 裁决。",
+      "evidence": "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md、docs/engineering/evidence/PF-CI-REPAIR-01/manifest.json、docs/engineering/tasks/交付-PF-CI-REPAIR-01.md"
+    }
+  ],
+  "non_goals": [
+    "不改固定布局核心、不实现或启用 2b/3 功能，不新增 API 或入口。无 E1、旧包批准、真实签章、开关或新门禁。",
+    "不修无关故障，不修改 CI、工具链、合同或历史证据。异常保留原件并隔离候选。"
+  ],
+  "red_lines": [
+    "单写者只在获签新分支改六件、增三件。禁止改源集成、主线、原候选、共享配置、历史 B02/B03 或其他实仓。测试只用自建私有夹具和一次性副本，清理不得越界。",
+    "仅离线，严禁真实远端、模型、凭据、生产数据、正式 gate、push、merge、发布及自动提交。不得伪造批准、签发或通过记录。",
+    "不删测试、不跳测、不设待办或条件短路、不放宽安全断言，不借环境、改命令或选择性复跑求绿。命中 R1–R6、超预算、越界或缺证停报。"
+  ],
+  "self_check": [
+    "node src/cli.ts auto status --task=docs/engineering/tasks/PF-CI-REPAIR-01.task.json --json",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-CI-REPAIR-01.task.json --role=builder --dir=. --json",
+    "test \"$(git rev-parse HEAD)\" = \"${PF_CI_BASE:?}\" && test \"$(git show -s --format=%P HEAD)\" = \"ed11982f46e3ae92cb749dbf67a728ed01fcfa16\" && test -z \"$(git status --porcelain=v1 --untracked-files=all)\"",
+    "git -c core.quotePath=false diff --name-status --no-renames ed11982f46e3ae92cb749dbf67a728ed01fcfa16 \"${PF_CI_BASE:?}\"",
+    "node --input-type=module -e 'import {execFileSync} from \"node:child_process\";import {createHash} from \"node:crypto\";import assert from \"node:assert/strict\";const g=(...a)=>execFileSync(\"git\",[\"--no-replace-objects\",\"-c\",\"core.quotePath=false\",...a]),s=\"e05f023aefb3c1ed70d040018f72cec584133ad6\",j=\"2d1f2252f17ccc98700ae0c8317a38fcff89bd99\",a=\"docs/engineering/tasks/PF-LAYOUT-03.task.json\",b=\"docs/engineering/tasks/任务书-PF-LAYOUT-03.md\",h=x=>createHash(\"sha256\").update(x).digest(\"hex\");assert.equal(g(\"show\",\"-s\",\"--format=%T %P\",s).toString().trim(),\"f4b662f12bd8aa69805c178eba1e1976433a0380 \"+j);assert.equal(g(\"rev-parse\",j+\"^{tree}\").toString().trim(),\"70ef2b51d546bcb37cab97b47cb0b04fb3727f94\");assert.deepEqual(g(\"diff\",\"--name-status\",\"--no-renames\",j,s).toString().trimEnd().split(\"\\n\"),[\"A\\t\"+a,\"A\\t\"+b]);const raw=g(\"show\",s+\":\"+a);assert.equal(h(raw),\"948a172c44c8f958d19c82d9b854bcf260ea2c63097d66f76c29021fe695b85b\");assert.equal(h(g(\"show\",s+\":\"+b)),\"731fab5736fa716d92afb1c5c28bb1860383536774a66bf9f61a54062d2a19f2\");const rows=JSON.parse(raw).planning_source.inputs.filter(x=>!x.name.startsWith(\"/\"));assert.equal(rows.length,7);for(const x of rows)assert.equal(h(g(\"show\",s+\":\"+x.name)),x.sha256,x.name);console.log(\"03 historical inputs\",rows.length)'",
+    "node -e 'if(Object.keys(process.env).some(k=>k.startsWith(\"PF_LAYOUT_\")))process.exit(1)'",
+    "node --test tests/archive-restore.test.ts tests/archive-inventory.test.ts",
+    "node --test tests/fixed-layout.test.ts tests/fixed-layout-init.test.ts tests/fixed-layout-custody.test.ts",
+    "node --test tests/managed-job-cli.test.ts tests/attempt-observation.test.ts tests/job-journal.test.ts",
+    "npm run typecheck",
+    "npm run docs:check",
+    "npm run check",
+    "node --input-type=module -e 'import fs from \"node:fs\";import {createHash} from \"node:crypto\";import assert from \"node:assert/strict\";const read=p=>fs.readFileSync(p),sha=p=>createHash(\"sha256\").update(read(p)).digest(\"hex\"),pkg=JSON.parse(read(\"docs/engineering/tasks/PF-CI-REPAIR-01.task.json\")),m=\"docs/engineering/evidence/PF-CI-REPAIR-01/manifest.json\",x=JSON.parse(read(m)),paths=pkg.allowed_paths.filter(p=>p!==m&&p!==pkg.output_schema.receipt).sort();assert.equal(x.taskId,pkg.id);assert.equal(x.planVersion,1);assert.equal(x.setup,process.env.PF_CI_BASE);assert.equal(paths.length,7);assert.deepEqual(fs.readdirSync(\"docs/engineering/evidence/PF-CI-REPAIR-01/\").sort(),[\"manifest.json\",\"verification.md\"]);assert.deepEqual(x.files.map(f=>f.path).sort(),paths);for(const f of x.files){const st=fs.lstatSync(f.path);assert.ok(st.isFile()&&st.nlink===1);assert.equal(fs.realpathSync(f.path),process.cwd()+\"/\"+f.path);assert.equal(st.size,f.bytes);assert.equal(sha(f.path),f.sha256)}console.log(\"manifest\",sha(m))'",
+    "git diff --check \"${PF_CI_BASE:?}\"",
+    "git -c core.quotePath=false diff --name-status --no-renames \"${PF_CI_BASE:?}\"",
+    "git -c core.quotePath=false diff --cached --name-status --no-renames",
+    "git -c core.quotePath=false status --porcelain=v1 --untracked-files=all --ignored",
+    "git -c core.quotePath=false log --format=\"%H %T %P\" --name-status --no-renames \"${PF_CI_BASE:?}..HEAD\"",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-CI-REPAIR-01.task.json --receipt=docs/engineering/tasks/交付-PF-CI-REPAIR-01.md --base=\"${PF_CI_BASE:?}\" --json"
+  ],
+  "experience": {
+    "note": "据 lead 提供的此前三次三源检索记录，合并 entries=[]。operator.state=ok，entries=7 是库条数，project 无命中。kit.state=unavailable，06-通用经验目录不存在，未能检索。无注入项，派发前由 lead 核对本任务检索。",
+    "candidates": []
+  },
+  "doc_impact": {
+    "note": "修复内部一次性夹具构造与回归装置，既有入口、授权、状态语义、布局合同及配置不变。依据、迁移对照与验证只写本任务证据和回执。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-CI-REPAIR-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 30,
+    "confidence": "low",
+    "basis": "五组复现、两套私有夹具与验证树、红绿矩阵和清单。历史全套约 187 秒，隔离、并发及复跑成本未实测。延期先报 lead，setup 和独审另计。"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "01a28e86-7a79-7940-bc85-ad5715ffce92/PF-CI-REPAIR-01/v1",
+    "content_sha256": "01637566053bb51c6def45b3ee81179121325fa7562883df69161c2adb479da4"
+  }
+}
