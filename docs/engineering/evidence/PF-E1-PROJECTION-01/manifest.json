@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task_id": "PF-E1-PROJECTION-01",
+  "task_plan_version": 2,
+  "base_commit": "973ccd46c7a01e9fab448bf7e94290854797cc51",
+  "executor": "layout-e1-projection-builder",
+  "generated_at": "2026-12-19T23:43:22+08:00",
+  "items": [
+    {
+      "path": "src/core/e1-projection.ts",
+      "bytes": 17034,
+      "sha256": "30ebbe2855d519041cdf7825b04bf010ada8dd22b53afae552c0a93976a2dc42"
+    },
+    {
+      "path": "tests/e1-projection.test.ts",
+      "bytes": 41893,
+      "sha256": "49e402bf40509a94ec0db592f1d1dee17ed639635701c431235b6dc3b55b443f"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-PROJECTION-01/vectors.md",
+      "bytes": 23921,
+      "sha256": "c55931d32812fefe0b5d4349f1dbbecf92a640f71cf0dddb3635040221a56f93"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-PROJECTION-01/verification.md",
+      "bytes": 13570,
+      "sha256": "14bfbca785d9cdf7f2ac586e7eb0373e7449f442eae9fe4a17baa878de338538"
+    }
+  ]
+}
