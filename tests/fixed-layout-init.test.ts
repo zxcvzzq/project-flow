@@ -2344,3 +2344,157 @@ test('C7: preview, apply, idempotence and rollback change only the declared main
   assert.equal(gitOk(fx.ctx.L, ['status', '--porcelain=v1', '--untracked-files=all'], fx.ctx.env), statusBefore.linked);
   approveCleanup(fx);
 });
+
+// ------------------------------------------------------- F1 root-boundary rework
+
+test('F1/C2: canonical roots reject dot segments and spelling aliases without rejecting ordinary dot-containing names', () => {
+  const fx = createFixture();
+  const W = fx.ctx.W;
+  const b = fx.binding;
+  const combining = String.fromCodePoint(0x301);
+  const backslash = String.fromCharCode(92);
+  const outsideAlias = fx.ctx.outsideRoot + '/../' + basename(W);
+  const badRoots = [
+    W + '/.', W + '/..', W + '/nested/../main', W + '/.hidden/../x', W + '/.../../x',
+    W + '/', W + '//child', W + backslash + 'child', W + ':stream', W + '/e' + combining,
+    outsideAlias,
+  ];
+  for (const bad of badRoots) {
+    for (const field of ['workspaceRoot', 'commonDir'] as const) {
+      expectFixedError(() => createFixedLayoutMetadata({ ...b, [field]: bad }), 'INVALID_BINDING', 'metadata');
+    }
+    expectFixedError(() => assertLayoutBinding({ ...b, linkedCheckoutRoot: bad }), 'INVALID_BINDING', 'binding');
+    expectFixedError(() => authorityFor(fx, { allowedRoots: [bad] }), 'INVALID_BINDING', 'authority');
+    expectFixedError(() => authorityFor(fx, { rootPath: bad }), 'INVALID_BINDING', 'authority');
+  }
+  for (const commonDir of [b.linkedCheckoutRoot, b.linkedCheckoutRoot + '/.git', fx.ctx.X]) {
+    expectFixedError(() => assertLayoutBinding({ ...b, commonDir }), 'INVALID_BINDING', 'binding');
+  }
+  const namedRoot = '/tmp/pf-layout-f1-root/.../é 名';
+  assert.doesNotThrow(() => assertLayoutBinding({
+    ...b, workspaceRoot: namedRoot, commonDir: namedRoot + '/.git', linkedCheckoutRoot: '/tmp/pf-layout-f1-linked',
+  }));
+  assert.doesNotThrow(() => assertLayoutBinding({ ...b, commonDir: b.linkedCheckoutRoot + '-git' }));
+  assert.equal(isWithinDirectory('/a/b', '/a/b'), true);
+  assert.equal(isWithinDirectory('/a/b', '/a/b/c'), true);
+  assert.equal(isWithinDirectory('/a/b', '/a/b/...'), true);
+  assert.equal(isWithinDirectory('/a/b', '/a/b/.hidden'), true);
+  for (const alias of ['/a/b/.', '/a/b/..', '/a/b/../b', '/a/b/../c', '/a/b//c', '/a/b/', '/a/bc/../b']) {
+    assert.equal(isWithinDirectory('/a/b', alias), false, alias);
+  }
+  assert.equal(isWithinDirectory('/a/b/..', '/a/b'), false);
+  approveCleanup(fx);
+});
+
+test('F1/C3: authority and observation reject root aliases and only accept canonical path segments', () => {
+  const fx = createFixture();
+  const auth = authorityFor(fx);
+  const observation = fx.io.observe(auth);
+  const baseline = snapshotTree(fx.ctx.X);
+  const W = fx.ctx.W;
+  const b = fx.binding;
+  const combining = String.fromCodePoint(0x301);
+  assert.doesNotThrow(() => assertObservationIdentity(b, auth, observation));
+  const badRequested = [
+    W + '/../outside', W + '/nested/..', W + '/.', fx.ctx.outsideRoot + '/../' + basename(W),
+    W + String.fromCharCode(92) + 'child', W + '/e' + combining,
+  ];
+  for (const root of badRequested) {
+    expectFixedError(() => assertAuthority(auth, { now: Date.now(), action: 'init', roots: [root] }), 'CAPABILITY_ROOT_DENIED', 'authority');
+    assert.equal(isFixtureAuthorityUsable(auth, { now: Date.now(), action: 'init', roots: [root] }), false);
+  }
+  let clone = structuredClone(observation) as any;
+  clone.runnerLedgerRoot = fx.ctx.outsideRoot + '/../' + basename(W) + '/.project-flow/runner-ledger/' + b.cloneKey;
+  expectFixedError(() => assertObservationIdentity(b, auth, clone), 'INVALID_BINDING', 'identity');
+  clone = structuredClone(observation) as any;
+  clone.runnerLedgerRoot = W + '/.project-flow/runner-ledger/' + b.cloneKey;
+  expectFixedError(() => assertObservationIdentity(b, auth, clone), 'CLONE_KEY_MISMATCH', 'identity');
+  clone = structuredClone(observation) as any;
+  clone.runnerLedgerRoot = W + '-near/.project-flow/runner-ledger/' + b.cloneKey;
+  assert.doesNotThrow(() => assertObservationIdentity(b, auth, clone));
+  clone = structuredClone(observation) as any;
+  const badLinkedGitDir = b.commonDir + '/worktrees/alias/../branch';
+  clone.linkedRoot.gitDir = badLinkedGitDir;
+  clone.linkedSubdir.gitDir = badLinkedGitDir;
+  expectFixedError(() => assertObservationIdentity(b, auth, clone), 'WORKSPACE_BINDING_MISMATCH', 'identity');
+  assert.deepEqual(snapshotDifferences(baseline, snapshotTree(fx.ctx.X)), []);
+  assert.equal(fx.io.writeCalls, 0);
+  approveCleanup(fx);
+});
+
+test('F1/C3: preview and init reject a canonical commonDir overlapping the linked tree before target I/O', () => {
+  const fx = createFixture();
+  const auth = authorityFor(fx);
+  const baseline = snapshotTree(fx.ctx.X);
+  for (const commonDir of [fx.ctx.L, fx.ctx.L + '/.git', fx.ctx.X]) {
+    for (const preview of [true, false]) {
+      const callsBefore = fx.io.calls.length;
+      const outcome = initializeFixedLayout({
+        binding: { ...fx.binding, commonDir }, authority: auth, now: Date.now(), io: fx.io, preview,
+      });
+      assert.equal(outcome.state, 'refused');
+      assert.equal(outcome.code, 'INVALID_BINDING');
+      assert.equal(outcome.stage, 'binding');
+      assert.equal(outcome.change, null);
+      assert.deepEqual(stageNames(outcome.steps), []);
+      assert.equal(fx.io.calls.length, callsBefore);
+      assert.equal(fx.io.writeCalls, 0);
+      assert.deepEqual(snapshotDifferences(baseline, snapshotTree(fx.ctx.X)), []);
+    }
+  }
+  approveCleanup(fx);
+});
+
+test('F1/C6: O-domain point-segment aliases cannot reach a real fixture file and a genuine sibling prefix still reads', () => {
+  const fx = createFixture();
+  const W = fx.ctx.W;
+  const secretText = 'O-domain secret must never be read through an alias\n';
+  writeFileSync(join(W, 'secret.txt'), secretText);
+  const nearRoot = W + '-near';
+  mkdirSync(join(nearRoot, 'legacy'), { recursive: true });
+  const nearText = 'near-prefix external legacy receipt\n';
+  writeFileSync(join(nearRoot, 'legacy', 'old-receipt.json'), nearText);
+  const baseline = snapshotTree(fx.ctx.X);
+  const secretBinding = makeLegacyBinding(fx, 'old-external', 'O', W, 'secret.txt', secretText);
+  const reads: Array<{ readonly rootPath: string; readonly relativeFile: string; readonly maxBytes: number }> = [];
+  const resolvingIo: LegacyReadIo = {
+    readBoundFile(input) {
+      reads.push(input);
+      return { bytes: readFileSync(join(resolve(input.rootPath), input.relativeFile)) };
+    },
+  };
+  const readWith = (rootPath: string, binding: LegacyReferenceBinding, rootIdentity: string): unknown => readLegacyReference({
+    binding, identity: fx.binding, rootKind: 'O', rootPath, rootIdentity, io: resolvingIo,
+  });
+  const aliases = [
+    fx.ctx.externalRoot + '/../' + basename(W),
+    fx.ctx.externalRoot + '/../' + basename(W) + '/./',
+    fx.ctx.externalRoot + '/../' + basename(W) + '/子 目录/..',
+    fx.ctx.X + '/./' + basename(W),
+    fx.ctx.X + '/' + basename(W) + '/.',
+    fx.ctx.externalRoot + '/../' + basename(W) + '/.git/..',
+    fx.ctx.externalRoot + '/..//' + basename(W),
+    fx.ctx.externalRoot + '/../' + basename(W) + '/',
+    fx.ctx.externalRoot + '/../' + basename(W) + String.fromCharCode(92) + 'child',
+    fx.ctx.externalRoot + '/../' + basename(W) + '/e' + String.fromCodePoint(0x301),
+  ];
+  for (const alias of aliases) {
+    expectFixedError(() => readWith(alias, secretBinding, legacyRootIdentity(W)), 'INVALID_BINDING', 'legacy:boundary');
+    assert.equal(reads.length, 0, 'no legacy adapter call is allowed for alias ' + JSON.stringify(alias));
+  }
+  assert.deepEqual(snapshotDifferences(baseline, snapshotTree(fx.ctx.X)), []);
+  for (const root of [W, fx.ctx.L, fx.binding.commonDir, W + '/.git/info', fx.ctx.mainSub, fx.ctx.linkedSub, fx.ctx.X]) {
+    const binding = makeLegacyBinding(fx, 'old-external', 'O', root, 'secret.txt', secretText);
+    expectFixedError(() => readWith(root, binding, legacyRootIdentity(root)), 'LEGACY_DOMAIN_MISMATCH', 'legacy');
+    assert.equal(reads.length, 0);
+  }
+  const nearBinding = makeLegacyBinding(fx, 'old-external', 'O', nearRoot, 'legacy/old-receipt.json', nearText);
+  const nearIdentity = legacyRootIdentity(nearRoot);
+  const result = readWith(nearRoot, nearBinding, nearIdentity);
+  assert.deepEqual(result, {
+    kind: 'old-external', matched: true, bytes: Buffer.byteLength(nearText), sha256: sha256Hex(nearText),
+  });
+  assert.deepEqual(reads, [{ rootPath: nearRoot, relativeFile: 'legacy/old-receipt.json', maxBytes: FIXED_LAYOUT_LEGACY_MAX_BYTES }]);
+  assert.deepEqual(snapshotDifferences(baseline, snapshotTree(fx.ctx.X)), []);
+  approveCleanup(fx);
+});

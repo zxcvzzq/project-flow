@@ -1,6 +1,6 @@
 # C6 — 独立绑定的六类合成旧引用只读核对
 
-本文件是 builder 自检证据。核心为 `src/core/fixed-layout-init.ts` 的 `readLegacyReference`、`assertSafeRelativeName` 和只读端口；测试 `tests/fixed-layout-init.test.ts:2083–2286` 三个 C6 例。最终 attempt 25 定向 29/29、attempt 29 全量 1252/1252 均 exit 0；原始轨迹见 attempts 1–6、23–29。
+本文件是 builder 自检证据。核心为 `src/core/fixed-layout-init.ts` 的 `readLegacyReference`、`assertSafeRelativeName` 和只读端口；初版 `tests/fixed-layout-init.test.ts:2083–2286` 三个 C6 例（历史）；初版 F attempt 25 定向 29/29、attempt 29 全量 1252/1252 均 exit 0。F1 后新增 `:2448` 例，最终 attempt 33 定向 33/33、attempt 36 全量 1256/1256 均 exit 0；见下节与 attempts 30–36。
 
 ## 六类正例与只读边界
 
@@ -18,3 +18,9 @@
 ## 未覆盖声明
 
 这是合成旧引用的只读切片；未打开或迁移任何真实旧包，未改旧文件/权限/索引，未接线 CLI/MCP，也未验证跨主机/跨文件系统竞态、恶意替换与崩溃。AUD-R01 原模块未改，属于另案。
+
+## F1 返修：O 域逐段包含与真实别名探针
+
+- `readLegacyReference` 仍先 `assertLayoutBinding`、域与身份核对，再对 `rootPath` 调严格 `assertCanonicalRoot`；O 域必须与 `workspaceRoot`、`commonDir`、`linkedCheckoutRoot` 互不相等且逐段互不包含。点段 alias 在读取前因 canonical 不合法返回 `INVALID_BINDING`/`legacy:boundary`；合法的 W/L/commonDir/git info/两子目录/X 仍为 `LEGACY_DOMAIN_MISMATCH`，不会调用只读端口。
+- F1/C6 的 `:2448` 在 W 写真实 `secret.txt`，另建合法兄弟前缀 `W-near/legacy/old-receipt.json`。10 个全解析到 W secret 的点/重复斜线/尾斜线/反斜杠/NFD 别名都必须 `INVALID_BINDING`/`legacy:boundary` 且 `reads.length===0`；7 个合法但域内根均 `LEGACY_DOMAIN_MISMATCH`/legacy，reads=0；真正外部同前缀兄弟可按显式绑定读一 次（maxBytes=65536）并返回冻结四字段，全树快照前后相同。测试使用解析真实路径的私有可记录端口证明拒绝发生在任何适配器 I/O 前，不以读后拒绝冒充边界。
+- F1 的真实行为红在 attempt 30（新 C6 例在旧核心实读别名后失败）；修后在 attempt 33/36 绿。未修改旧引用内容、未将其视为已批准包，仍零迁移/零放行。

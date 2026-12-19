@@ -1,6 +1,6 @@
 # C3 — 固定目标、逐件身份与边界拒绝
 
-本文件是 builder 的自检证据，不是独立审计或接受结论。核心 `src/core/fixed-layout-init.ts` 的 `assertSafeRelativeName`、`assertFixedLayoutTarget`、`assertObservationIdentity` 与实际适配器 refuse 路径由 `tests/fixed-layout-init.test.ts` 的 C3 四例执行；最终 attempt 25（定向 29/29）和 attempt 29（全量 1252/1252）均退出 0。行为修复轨迹见 `attempts.jsonl` 的 attempts 1–6；最终证据以 24–29 的最终字节为准。
+本文件是 builder 的自检证据，不是独立审计或接受结论。核心 `src/core/fixed-layout-init.ts` 的 `assertSafeRelativeName`、`assertFixedLayoutTarget`、`assertObservationIdentity` 与实际适配器 refuse 路径由 `tests/fixed-layout-init.test.ts` 的 C3 四例执行；初版 F 的 attempt 25（定向 29/29）和 attempt 29（全量 1252/1252）均退出 0（历史）。F1 返修后的最终尝试为 33（定向 33/33）、36（全量 1256/1256），见下节与 attempts 30–36。
 
 ## 固定目标面
 
@@ -18,3 +18,10 @@
 ## 真实装置与边界说明
 
 所有路径都位于 `PF_LAYOUT_FIXTURE_PARENT=/private/tmp/pf-layout-02.gDbciC/fixtures` 下新建的 mode 0700 合成 X，含空格和中文目录名，两个真实 Git 树由 `git init`/`git worktree add` 建立。没有打开真实项目、旧引用、凭据或网络目标；`DiskLayoutIo` 只存在测试文件并显式注入，核心没有真实磁盘适配器。AUD-R01 原模块、CLI/MCP、E1 未改。对本机会话用户/系统级恶意并发、内核级重命名竞争、跨平台文件语义与真实项目路径的覆盖仍属未验证（见回执）。
+
+## F1 返修：根边界与同实树别名
+
+- F1/C2 的 `:2350` 例把 `workspaceRoot`/`commonDir`/`linkedCheckoutRoot` 中的点段、双斜线、尾斜线、反斜杠、冒号、NFC 不稳定名及解析到 W 的外部别名逐个送进 metadata/authority/binding；均须 `INVALID_BINDING` 或 authority 的 `CAPABILITY_ROOT_DENIED`。同时验证真正合法、含 `...`/隐藏段及中文空格合成根通过，`isWithinDirectory` 仅以严格规范的路径段判包含（`/a/bc`、`/a/b/../`、点段等为 false，`/a/b/...` 为 true）。
+- `assertAuthority` 对非规范请求 root 在 observe 前拒绝；`assertLayoutBinding` 另拒 commonDir 与 linked 树相等/互相包含；`assertObservationIdentity` 对 linked gitDir 检查 canonical 与 `commonDir/worktrees` 的逐段包含（`worktrees/alias/../branch`→`WORKSPACE_BINDING_MISMATCH`），并让 runnerLedger 别名在 `assertCanonicalRoot` 被 `INVALID_BINDING` 拒绝、规范仓内路径仍为 `CLONE_KEY_MISMATCH`、外部同前缀兄弟合法通过。相关新增例在 `:2389`、`:2425`。
+- `:2425` 对 commonDir=L、L+`/.git`、X 的 preview/init 双轮（preview=true/false）均在调用适配器前返回 `refused/INVALID_BINDING/binding`、change=null、steps=[]、io.calls 不变、writeCalls=0、X 快照不变。
+- 真红 attempt 30 在旧核心上四例行为断言失败（exit 1，29 pass/4 fail）；实现严格规则后 attempt 32 仅因既有静态顺序断言误命中 helper 的同一 NFC 表达式失败（32 pass/1 fail），改为局部变量写法不改语义；attempt 33 定向 33/33 exit 0，attempt 36 全量 1256/1256 exit 0，原始记录在 attempts 30–36 中。

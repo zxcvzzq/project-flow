@@ -43,15 +43,15 @@
 | 28 | 显式夹具环境切换后的全量 check | 0 | 1252 / 1252 pass，0 fail/cancelled/skipped/todo，duration 163453.056917 ms |
 | 29 | **最终全量 check / 终检** | 0 | 1252 / 1252 pass，0 fail/cancelled/skipped/todo，duration 214087.456833 ms；含 typecheck 与全部既有测试 |
 
-`attempts.jsonl` 最终 29 行、967251 字节、SHA-256 `64db730177cc0a848022eedfd9b1a518bf3dbbde4875f372dac88c6747c14496`。attempts 1–29 的全部输出已保存，不依赖易丢的外部日志；初始 1–4 的原始输出也 JSON 转义内嵌。
+初版 F 的 `attempts.jsonl` 为 29 行、967251 字节、SHA-256 `64db730177cc0a848022eedfd9b1a518bf3dbbde4875f372dac88c6747c14496`（历史）。attempts 1–29 的全部输出已保存且未改；F1 只在尾部追加 30–36（随后追加 docs:check 最后尝试），当前摘要见 manifest/回执。
 
 ## 受测摘要、进程隔离与 V 前后事实
 
-- 最终 `src/core/fixed-layout-init.ts` SHA-256 `f89ca1564f79479fee3a10795a0f98a065c478ea142777acc8e55c67c348a76f`。最终 `tests/fixed-layout-init.test.ts` SHA-256 `a3e6448a37eec2bda64f5a5e557933b2be79746bada9415f98ec3fb60d15830d`。R 与 V 在最终尝试前逐件复算一致；未修改 01 模块/测试、合同、包书、`.flow.json`、main 或外部原件。
+- 初版 F 的 `src/core/fixed-layout-init.ts` SHA-256 `f89ca1564f79479fee3a10795a0f98a065c478ea142777acc8e55c67c348a76f`、`tests/fixed-layout-init.test.ts` SHA-256 `a3e6448a37eec2bda64f5a5e557933b2be79746bada9415f98ec3fb60d15830d`（历史）。F1 返修后最终 SHA-256 分别 `d9e39c061f94753f787a39db67a8756fc819c359f0b07c02834cbf998ba8c4ff`、`b047936964ce30d14dcbeae297c0ca34daa08b47f9e34dec3a561f619d9bc6ea`。R 与 V 在尝试前逐件复算一致；未修改 01 模块/测试、合同、包书、`.flow.json`、main 或外部原件。
 - 最终定向例覆盖 C1 导入/导出与静态接线检查、C2 元数据/绑定/能力拒绝、C3 路径/边界/身份/链接与替换攻击拒绝、C4 排除规则纯函数与真实两树 `git check-ignore -v --no-index`、C5 预览/两树起点/幂等/各阶段故障补偿及显式撤回/漂移、C6 六类旧引用只读核对与域/身份/尺寸/摘要拒绝、C7 全树快照与隔离、C8 重试/证据。具体行号与结果在 scope/identity/boundary/exclude/transaction/legacy/isolation 文档。
 - attempt 29 前/后的受控记录位于 E 外置工作区：`head-before/after-attempt29.txt` 均为 S；`tracked-before/after-attempt29.txt` 均 0 字节。V 的全状态清点前 1388 行（2 个 `??` 是两受测新文件；1386 个 `!!` 中 `.scratch` 660、`node_modules` 726），后 1520 行（仍 2 个 `??`；`.scratch` 792、`node_modules` 726）。新增 132 条全部是现有全量测试在一次性 V 生成的忽略 `.scratch` 项，删除 0，V 外路径新增 0，受控源码/Git 被跟踪内容差异 0。R 没有运行全量，只有许可文件变更。V 的忽略缓存不是交付物。
 - 环境路径变量已显式落地并经最终 attempts 25/26/27/29 验证；没有发现影响判据结果的路径偏差。无网络访问；真实项目的写入口保持关闭（模块只有纯函数/类型与显式注入适配器接口，无生产适配器、无 CLI/MCP 接线）。
-- 定向最终例有意保留失败恢复现场 15 个合成 X 在 B（供人工查）；其余自建成功/正常拒绝夹具已逐路径验证父目录、前缀、uid/device 后清理：`pf-layout-02-16J32w,1xJfBK,2EZ396,7UaBaa,A0uYXa,D72Gwy,EbFycX,HE1Cjw,JKvyZ6,SjNpPc,U4exIl,YETqhD,foZFBP,tJggLi,wJAHXF`。B 父目录属性保持 0700/501/16777233/154808440。保留目录不属于仓写集、不含真实数据，测试不会自动删除 recovery_required 现场。
+- 初版 F 定向最终例有意保留失败恢复现场 15 个合成 X 在 B（供人工查）；其余自建成功/正常拒绝夹具已逐路径验证父目录、前缀、uid/device 后清理：`pf-layout-02-16J32w,1xJfBK,2EZ396,7UaBaa,A0uYXa,D72Gwy,EbFycX,HE1Cjw,JKvyZ6,SjNpPc,U4exIl,YETqhD,foZFBP,tJggLi,wJAHXF`。B 父目录属性保持 0700/501/16777233/154808440。保留目录不属于仓写集、不含真实数据，测试不会自动删除 recovery_required 现场。F1 追加保留与 B 终态见下节。
 
 ## C8 的界限与最终清单核对
 
@@ -71,6 +71,20 @@
 | `changed-byte`（副本 `scope.md` 追加 1 字节，清单不变） | accepted=false，`bytes mismatch: scope.md` |
 | `path-traversal-with-matching-outside-bytes`（清单首项改 `../escaped.md`，并在证据目录外写入与该被改清单 bytes/SHA 相符的文件，以排除只是摘要不符） | accepted=false，`invalid or unknown relative file name: ../escaped.md` |
 
-5 个临时 X 在演练后用显式父目录/前缀/非链接校验核实并全部删除，retained=0；B 只保留前述 intentional recovery fixtures 15 个。
+5 个临时 X 在演练后用显式父目录/前缀/非链接校验核实并全部删除，retained=0；初版 F 时 B 只保留前述 intentional recovery fixtures 15 个（历史）。
 
-另以任务书 §5.3 的只读复算脚本对 R 最终实际清单运行（stdout/stderr/退出记入回执）；它只读最终 11 个证据文件与两受测源，不在写集造日志。C9 的独立留存与对应 F 复核仍待外部 lead。
+另以任务书 §5.3 的只读复算脚本对 R 的初版实际清单运行（历史）；F1 后重新按同逻辑复算最终清单，摘要与结果记回执。它只读最终 9 个证据文件与两受测源，不在写集造日志。C9 的独立留存与对应最终提交复核仍待外部 lead。
+
+## F1 返修：规范根、同义别名与漏审边界（builder 复测，不是验收）
+
+- 触发：外部独立审计对初版 F 提出 CHANGES_REQUESTED/F1。只在原 allowed_paths 的两个受测文件、八个判据 md、attempts 与回执内返修；没有新增源文件、改 01、合同、任务包/书、main、配置或真实项目。未做 gate/独审/验收/push/merge。
+- 核心：`isCanonicalAbsoluteRoot` 对绝对目录先作长度/首尾/重复斜线/反斜杠/冒号/控制码/NFC 检查，再逐段拒绝 `.`、`..`；正常含空格、中文、隐藏或 `...` 名称保留。`isWithinDirectory` 只在两个参数都规范时逐段全等/包含，非规范一律 false。authority 的请求根先 canonical 验，不合法给 `CAPABILITY_ROOT_DENIED`（authority）；metadata/allowedRoots、binding、runner ledger 根等不合法统一 `INVALID_BINDING` 相应阶段。`assertLayoutBinding` 除 W/L 不外，再拒 commonDir 与 linked 根相等或互相包含。`assertObservationIdentity` 要求 linked gitDir 为 canonical 且是 `commonDir/worktrees` 严格后代；runnerLedger 的 W 内检查改逐段包含。`readLegacyReference` O 域 canonical 不合法在适配器前拒为 `INVALID_BINDING`/`legacy:boundary`，规范但域内（W/L/commonDir/其子或父/X）给 `LEGACY_DOMAIN_MISMATCH`/legacy，合法的外部同前缀兄弟可读。
+- 新测试（都在 `tests/fixed-layout-init.test.ts`，旧 29 例未改）：`:2350` F1/C2 规范根、dot/alias、authority/binding/metadata 非法及合法 dot 名称/段判；`:2389` F1/C3 请求 root 别名、runnerLedger 别名/仓内/外部同前缀、linkedGitDir dot alias、快照不变；`:2425` F1/C3 commonDir=L、L/.git、X 的 preview/init 都须在适配器调用前 `INVALID_BINDING`/binding、change=null、steps=[]、io.calls 不变、writeCalls=0、快照不变；`:2448` F1/C6 为真实 W/secret.txt 设解析性可记录只读端口，10 个解析到 W 的 alias 都无适配器 I/O（reads=0）且 `INVALID_BINDING`/legacy:boundary，7 个 canonical 但域内根 `LEGACY_DOMAIN_MISMATCH`/legacy、reads=0，外部兄弟 W-near 的具名文件恰读一次并回四字段、快照不变。
+- 真实先红：attempt 30 用旧核心跑 33 tests，`29 pass / 4 fail / exit 1`，四个新例分别在旧 canonical/binding/authority/legacy 行为处失败（不是导入或模块缺失）；输出 10279 B，19 个保留夹具。该轮之后才改核心。attempt 31 typecheck exit 0。attempt 32 第一次修后定向：33 tests、32 pass、1 fail/exit 1：旧 C3 静态断言要求 NFC 子串首次出现须晚于 C1 循环，新 helper 的同名子串位于其前；把 helper 改为先存入 `normalized` 局部变量再比较（语义不变，C1 断言原样），随后 attempt 33 定向 33/33 exit 0。两项失败均留存，不删旧日志。
+- 最终字节在独立 V 的完整复核：attempt 34 `npm run typecheck` exit 0；attempt 35 `node --test tests/fixed-layout.test.ts` 9/9 exit 0；attempt 36 `npm run check` exit 0，合计 tests 1256 / pass 1256 / fail 0 / cancelled 0 / skipped 0 / todo 0，duration_ms 183331.00125，包含 typecheck。attempt 33 定向 duration 80036.136583ms。测试/核心逐件哈希与 R 相同，见上。
+- attempts：旧 1–29 字节未改；30–36 逐行追加完整命令、隔离环境 cwdCode V、S、受测两源 SHA、阶段、起止 UTC（来自合并日志文件的 birth/mtime）、退出码、信号 null、失败原因/关键输出与完整原始 merged stdout/stderr 文本。截至 attempt 36：36 行、1,150,324 B、SHA-256 `66d1440b4f7e672205d22a5f650d541560fd30cd577c5901ffb0daf84c79e580`。随后 `npm run docs:check` 的实际退出/输出先记为 attempt 37；本文件补记下方 C9 复测结果后再做最终文档复跑并追加为 attempt 38。最终 attempts/manifest 字节摘要以 manifest 与回执为准，不回写造成自引用。
+- V 状态前后：E/tmp/f1-head-before.txt/after.txt 都为 S；tracked diff SHA-256 两为空（e3b0c442…b855）；status 行 1520→1652：2 个 `??` 仍是受测新文件，`.scratch` 792→924，`node_modules` 726 不变；新增 132 条全部在 `.scratch/`，移除 0，`.scratch`/`node_modules` 外新增 0。全量测试只在一次性 V 生成/更新忽略缓存，R 不跑全量且不接收缓存。
+- 夹具：B 终态 184 个直接子目录（mode0700/uid501/dev16777233/inode154808440），无直接文件。F1 四次实际建夹具的运行新增并保留 65 个（attempt 30 的 19=15 有意恢复/漂移+4 首红失败；attempt 32 的 16=15+1 静态顺序红失败；attempt 33 的 15；attempt 36 的 15）；未删除任何既有（含审计留下）或本轮记录的拒绝/恢复现场。成功且正常拒绝的夹具由既有 after hook 按 approve 清理；未把异常/恢复现场或 V/交付仓作为 X。
+- F1 验证覆盖仍属单进程/单写者合成夹具；不声称真实入口受保护、跨 fs/Windows 大小写、并发恶意修改、断电持久性、C1 控制码在其他路径、审计/验收已完成。初版流程 F2 偏离仍如实披露；AUD-R01 原 01 模块未改，仍独立待办。
+- C9 清单复算（同一 builder 实测，不是独立审计）：F1 最终 manifest 已仅按最终 9 项证据与两份受测字节重算；逐级普通父目录/单层普通文件 nlink=1、字段集、重复/缺失/额外/路径分隔符、bytes/SHA/sourceSha256 检查通过，任务书 §5.3 只读脚本 exit 0、stderr 空。随后在显式 B 下用 `pf-layout-02-manifest-*` 新建 5 个合成 X 复用同一逻辑：有效副本 accepted（files=9），删除 verification.md 与新增 raw.log 均因 file set mismatch 拒绝，改 scope.md 一字节因 bytes mismatch 拒绝，清单首项改 `../escaped.md`且目录外内容摘要匹配仍被路径名拒绝；5 个 X 按父目录/前缀/非链接核验后全部清理 retained=0，未改真证据造反例。以上为本次返修后的复测；最终 manifest SHA 与摘要记在回执，最终校验在追加 attempt 38 后重跑并交 lead 仓外留存。
+- 独立审计 C9 对最终提交（G=内容，H=仅回执）的复核仍由外部 lead 执行；本记录不是通过/接受声明。

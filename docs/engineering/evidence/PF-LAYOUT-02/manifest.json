@@ -3,8 +3,8 @@
   "planVersion": 1,
   "setup": "a5d5733e8547f565785550a633964d882a3def80",
   "sourceSha256": {
-    "src/core/fixed-layout-init.ts": "f89ca1564f79479fee3a10795a0f98a065c478ea142777acc8e55c67c348a76f",
-    "tests/fixed-layout-init.test.ts": "a3e6448a37eec2bda64f5a5e557933b2be79746bada9415f98ec3fb60d15830d"
+    "src/core/fixed-layout-init.ts": "d9e39c061f94753f787a39db67a8756fc819c359f0b07c02834cbf998ba8c4ff",
+    "tests/fixed-layout-init.test.ts": "b047936964ce30d14dcbeae297c0ca34daa08b47f9e34dec3a561f619d9bc6ea"
   },
   "executor": {
     "name": "DSH subagent layout02-builder",
@@ -16,48 +16,48 @@
   "files": [
     {
       "path": "scope.md",
-      "bytes": 4307,
-      "sha256": "5dca3ae74369557bda6d39b230b064c52da35570f7ed0867887241a7fb8286dc"
+      "bytes": 5351,
+      "sha256": "60efa6f3f325e616e1a546f1789de01b7f3f73bfc257ae61221e6b854d136f81"
     },
     {
       "path": "identity.md",
-      "bytes": 3911,
-      "sha256": "bc22e100c2241b45910270d261be93c3dd8df7702d03a69339415d2de8e4388b"
+      "bytes": 5762,
+      "sha256": "eb7d516b7ff451003403b0405ae4602cffc2284dc23fc4fa67028c9510d1446f"
     },
     {
       "path": "boundary.md",
-      "bytes": 3953,
-      "sha256": "1400ab6c0c3afea2ab73b05762e375b38701ea0b42e77a3ab58c7484b77720a7"
+      "bytes": 5651,
+      "sha256": "626f89a30bf8bf9a8f3e5945612806c16390b2cc9a747223cd00dde13a45dcfa"
     },
     {
       "path": "exclude.md",
-      "bytes": 4303,
-      "sha256": "76fdec3d4b56ea437a2c7dee3251b71f957585d3a5bf9bc0159547958b5a2227"
+      "bytes": 4759,
+      "sha256": "14340ee18cc04f8cb72db196017173622a8ee5ed82ec81a9850b9c393c83382c"
     },
     {
       "path": "transaction.md",
-      "bytes": 5630,
-      "sha256": "e0643007fe4c7f92d5de6a8303d7d63f22bb6cd65918fee30423eb297bb055ba"
+      "bytes": 6181,
+      "sha256": "f94056a3c3a4c112a911f1c090280fc9a6fb2a858755ecdd0595c4dbcccf59c5"
     },
     {
       "path": "legacy.md",
-      "bytes": 4079,
-      "sha256": "f9992b96b6cdc4a7504860a97ccdbc6d565d48aab3bc3009d47af8b738d0df13"
+      "bytes": 5471,
+      "sha256": "94db9b3796ecbeff53f0bb01ca07080013aece667b3a579d09208d7c4efedf81"
     },
     {
       "path": "isolation.md",
-      "bytes": 4518,
-      "sha256": "676f9e393c130774c185b413d5085214bc9ba294ef3cf9b8a4eb237d0440fd2b"
+      "bytes": 5091,
+      "sha256": "f9b844fa777ad3f56365ed90ad1acc3a6fe969137569c1d0c47cc2c7ad586aff"
     },
     {
       "path": "verification.md",
-      "bytes": 11305,
-      "sha256": "562399270a31aa434b18c0e0dec297c3ba6f86d24d8ed5306b7bd7bcca80eac7"
+      "bytes": 17873,
+      "sha256": "6059eaee05088ae411b285156e1956d03dd405a4e30c6123eabd0a1e2d5b467b"
     },
     {
       "path": "attempts.jsonl",
-      "bytes": 967251,
-      "sha256": "64db730177cc0a848022eedfd9b1a518bf3dbbde4875f372dac88c6747c14496"
+      "bytes": 1152858,
+      "sha256": "cdb17cc993471649816d20c889484c93fc36ff9b3b77f6a9f3cc51f750a69137"
     }
   ]
 }

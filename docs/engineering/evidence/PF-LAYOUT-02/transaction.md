@@ -1,6 +1,6 @@
 # C5 — 唯一布局、先排后发、幂等、撤回与故障补偿
 
-本文件是 builder 自检证据。核心为 `src/core/fixed-layout-init.ts` 的 `initializeFixedLayout`、`previewFixedLayoutInit`、`rollbackFixedLayout` 及私有 change 记录；六例在 `tests/fixed-layout-init.test.ts:1503–1993`。最终 attempt 25 定向 29/29、attempt 29 全量 1252/1252 退出 0；阶段注入只用于失败模拟，正常应用仍走真实双树 Git 与私有测试适配器的真实文件操作。
+本文件是 builder 自检证据。核心为 `src/core/fixed-layout-init.ts` 的 `initializeFixedLayout`、`previewFixedLayoutInit`、`rollbackFixedLayout` 及私有 change 记录；六例在 `tests/fixed-layout-init.test.ts:1503–1993`。初版 F attempt 25 定向 29/29、attempt 29 全量 1252/1252 exit 0（历史）；F1 未改事务/补偿逻辑，新增 commonDir-L 绑定拒绝在 observe 前零写，最终 attempt 33 定向 33/33、attempt 36 全量 1256/1256 exit 0；阶段注入只用于失败模拟，正常应用仍走真实双树 Git 与私有测试适配器的真实文件操作。
 
 ## 计划、先排除后发布、复读与幂等
 
@@ -26,3 +26,7 @@
 ## 局限
 
 运行是单进程、单写者、私有合成夹具；注入点和钩子位于私有适配器，不证明真实多点恶意并发、断电/内核崩溃后的持久性、跨文件系统或正式入口的自动恢复。没有真实迁移、CLI/MCP 接线、E1 或后续阶段。
+
+## F1 返修核对
+
+F1 只收紧 root/commonDir 绑定的别名与重叠检查：新增 `:2425` 例证明 preview/init 在 commonDir=L、L/.git 或 X 时都在 `io.observe` 前 `refused/INVALID_BINDING/binding`，零 I/O、steps=[]、零写、无快照差异。既有 preview/apply/idempotence/逐阶段补偿/失败现场断言未放宽，最终字节在 attempt 33、36 exit 0。

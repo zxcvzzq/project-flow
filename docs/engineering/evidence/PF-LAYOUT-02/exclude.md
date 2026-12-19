@@ -1,6 +1,6 @@
 # C4 — 真实 Git info/exclude、双树验证与冲突拒绝
 
-本文件是 builder 自检证据。实现位于 `src/core/fixed-layout-init.ts` 的 `planExcludeEdit`、`parseCheckIgnoreVerbose` 与 `initializeFixedLayout` 的排除预检/阶段；测试为 `tests/fixed-layout-init.test.ts` 的八个 C4 例。最终 attempt 25（29/29）和 attempt 29（1252/1252）均 exit 0；早期行为红/修正见 attempts 1–6。
+本文件是 builder 自检证据。实现位于 `src/core/fixed-layout-init.ts` 的 `planExcludeEdit`、`parseCheckIgnoreVerbose` 与 `initializeFixedLayout` 的排除预检/阶段；测试为 `tests/fixed-layout-init.test.ts` 的八个 C4 例。初版 F 的 attempt 25（29/29）和 attempt 29（1252/1252）exit 0（历史）；F1 未改排除逻辑或既有 C4 断言，最终 attempt 33 定向 33/33、attempt 36 全量 1256/1256 均 exit 0；早期行为红/修正见 attempts 1–6、30–36。
 
 ## 纯规划与真实 Git 正例
 
@@ -20,3 +20,7 @@
 ## 范围
 
 Git 证据只由测试适配器的 `git` 子进程在隔离 X 的两棵真实树得到，隔离 `HOME` 配置、禁 system/global config、无 remote；核心自身不调用真实磁盘/Git。未验证 NFS/Windows 大小写语义、外部并发修改、全局 excludesFile 配置污染；Git `info/exclude` 是本片合同规定的唯一配置面。没有修改真实仓库 exclude，也没有迁移旧排除文件。
+
+## F1 返修核对
+
+F1 未改 `planExcludeEdit`/`parseCheckIgnoreVerbose`/排除步骤及其断言；新增的绑定别名拒绝发生在初始化 observe 之前（`:2425`），真实 C4 双树与八个原例仍在最终 attempt 33/36 全部通过。最终受测字节摘要见 manifest 与 verification F1 节。

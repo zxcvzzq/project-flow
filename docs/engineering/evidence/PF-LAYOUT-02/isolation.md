@@ -1,6 +1,6 @@
 # C7 — 完整快照、调用轨迹与隔离边界
 
-本文件是 builder 自检证据。C7 定向例为 `tests/fixed-layout-init.test.ts:2290`；其余各例在自己的操作前后复用同一快照/差异工具和私有适配器轨迹。最终 attempt 25 定向 29/29、attempt 29 全量 1252/1252 均退出 0（attempts 23–29 为最终字节轨迹；首轮红与修正见 1–6）。
+本文件是 builder 自检证据。C7 定向例为 `tests/fixed-layout-init.test.ts:2290`；其余各例在自己的操作前后复用同一快照/差异工具和私有适配器轨迹。初版 F 的 attempt 25 定向 29/29、attempt 29 全量 1252/1252 退出 0（历史；首轮红与修正见 1–6）。F1 后最终 attempt 33 定向 33/33、attempt 36 全量 1256/1256 均 exit 0（F1 轨迹见 30–36）。
 
 ## 比较什么、如何比较
 
@@ -21,4 +21,4 @@
 
 隔离装置：`PF_LAYOUT_FIXTURE_PARENT` 显式指向 B，`mkdtemp(B/pf-layout-02-XXXXXX)` 新 X；W=`主 树` 由真实 `git init -q -b main` 建立，L=`链 接` 由真实 `git worktree add -q --detach` 建立，四个含中文空格子目录起点只读定位。隔离子进程环境清除其它 HOME/XDG/GIT 变量后指向 X 私有 home/flow-home/xdg/npm-cache/tmp，`GIT_CONFIG_NOSYSTEM=1`、`GIT_CONFIG_GLOBAL=/dev/null`、无 remote。测试进程只对显式 B 下自己新建的 X 操作，V/交付仓/P/生产/真实项目/共享配置/凭据/网络不是夹具目标。
 
-最终保留现场仅在 B 的 15 个合成目录（成功/正常拒绝夹具已自动清理；有意 recovery_required/替换拒绝的保留），名称记录在 `verification.md`；它们不进入交付仓、V 或清单，不含真实数据。对系统崩溃、断电后持久化、多个恶意进程并发、跨 fs 原子性与真实入口的隔离不作已验证声明。
+初版 F 结束时 B 的合成目录以当时的 15 个 intentional recovery/drift 现场为准（成功/正常拒绝夹具已自动清理；有意 recovery_required/替换拒绝的保留），名称记录在 `verification.md` 初版节；它们不进入交付仓、V 或清单，不含真实数据。F1 的四次实际建夹具运行又留下 65 个未清理的拒绝/恢复现场（attempt 30：19，含 4 个首红失败；attempt 32：16，含 1 个静态顺序红失败；attempt 33/36 各 15 个有意 recovery/drift），不删除、留给 lead 查；F1 新增的 `:2389/:2425/:2448` 例也以快照/零写或只读端口核对 X、两树、隔离环境与哨兵不变。B 最终 184 个目录，详见 verification F1 节与回执。对系统崩溃、断电后持久化、多个恶意进程并发、跨 fs 原子性与真实入口的隔离不作已验证声明。

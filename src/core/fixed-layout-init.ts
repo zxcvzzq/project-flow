@@ -95,18 +95,28 @@ export const FIXED_LAYOUT_METADATA_FIELDS = [
   'projectKey',
 ] as const;
 
+function isCanonicalAbsoluteRoot(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 4096) return false;
+  if (!value.startsWith('/') || value === '/' || value.endsWith('/')) return false;
+  if (value.includes('//') || value.includes('\\') || value.includes(':') || hasControlCharacters(value)) return false;
+  const normalized = value.normalize('NFC');
+  if (normalized !== value) return false;
+  return value.slice(1).split('/').every((segment) => segment.length > 0 && segment !== '.' && segment !== '..');
+}
+
 function assertCanonicalRoot(value: unknown, field: string, stage: string): string {
-  if (typeof value !== 'string' || value.length === 0) fail('INVALID_BINDING', stage, field + ' must be a non-empty string');
-  if (value.length > 4096) fail('INVALID_BINDING', stage, field + ' exceeds the path length limit');
-  if (!value.startsWith('/') || value === '/' || value.endsWith('/')) fail('INVALID_BINDING', stage, field + ' must be a normalized absolute directory');
-  if (value.includes('//') || hasControlCharacters(value)) fail('INVALID_BINDING', stage, field + ' contains forbidden characters');
+  if (!isCanonicalAbsoluteRoot(value)) {
+    fail('INVALID_BINDING', stage, field + ' must be a normalized absolute directory without dot segments, spelling aliases or forbidden characters');
+  }
   return value;
 }
 
 export function isWithinDirectory(root: string, candidate: string): boolean {
-  if (candidate === root) return true;
-  const prefix = root.endsWith('/') ? root : root + '/';
-  return candidate.startsWith(prefix);
+  if (!isCanonicalAbsoluteRoot(root) || !isCanonicalAbsoluteRoot(candidate)) return false;
+  const rootSegments = root.slice(1).split('/');
+  const candidateSegments = candidate.slice(1).split('/');
+  if (rootSegments.length > candidateSegments.length) return false;
+  return rootSegments.every((segment, index) => segment === candidateSegments[index]);
 }
 
 function assertWorkspaceId(value: unknown, stage: string): string {
@@ -291,7 +301,7 @@ export function assertAuthority(authority: unknown, check: AuthorityCheck): asse
   if (!Number.isFinite(check.now) || !Number.isFinite(candidate.expiresAt) || check.now > candidate.expiresAt) fail('CAPABILITY_EXPIRED', 'authority', 'the authority capability is outside its validity window');
   if (!candidate.actions.includes(check.action)) fail('CAPABILITY_ACTION_DENIED', 'authority', 'the authority capability does not allow this action');
   for (const root of check.roots) {
-    if (typeof root !== 'string' || root.length === 0) fail('CAPABILITY_ROOT_DENIED', 'authority', 'a requested root is not covered by the authority');
+    if (typeof root !== 'string' || !isCanonicalAbsoluteRoot(root)) fail('CAPABILITY_ROOT_DENIED', 'authority', 'a requested root is not a canonical directory covered by the authority');
     const covered = candidate.allowedRoots.some((allowed) => isWithinDirectory(allowed, root));
     if (!covered) fail('CAPABILITY_ROOT_DENIED', 'authority', 'a requested root is outside the authority allowlist');
   }
@@ -331,6 +341,9 @@ export function assertLayoutBinding(binding: unknown): asserts binding is Layout
   assertCloneKey(binding.cloneKey, 'binding');
   assertProjectKey(binding.projectKey, 'binding');
   if (commonDir === workspaceRoot) fail('INVALID_BINDING', 'binding', 'commonDir cannot equal workspaceRoot');
+  if (isWithinDirectory(commonDir, linkedCheckoutRoot) || isWithinDirectory(linkedCheckoutRoot, commonDir)) {
+    fail('INVALID_BINDING', 'binding', 'commonDir must not overlap the linked checkout root');
+  }
 }
 
 export interface FixtureRootObservation {
@@ -405,7 +418,8 @@ export function assertObservationIdentity(binding: LayoutBinding, authority: Fix
   checkWorkspaceLocation(observation.mainRoot, { checkoutRoot: binding.workspaceRoot, workspaceRoot: binding.workspaceRoot, commonDir: binding.commonDir, isLinked: false, gitDir: mainGitDir }, 'mainRoot');
   checkWorkspaceLocation(observation.mainSubdir, { checkoutRoot: binding.workspaceRoot, workspaceRoot: binding.workspaceRoot, commonDir: binding.commonDir, isLinked: false, gitDir: mainGitDir }, 'mainSubdir');
   const linkedGitDir = observation.linkedRoot?.gitDir;
-  if (typeof linkedGitDir !== 'string' || linkedGitDir === binding.commonDir || !linkedGitDir.startsWith(binding.commonDir + '/worktrees/')) {
+  const linkedWorktreesRoot = binding.commonDir + '/worktrees';
+  if (typeof linkedGitDir !== 'string' || !isCanonicalAbsoluteRoot(linkedGitDir) || linkedGitDir === linkedWorktreesRoot || !isWithinDirectory(linkedWorktreesRoot, linkedGitDir)) {
     fail('WORKSPACE_BINDING_MISMATCH', 'identity', 'the linked checkout gitDir is not a linked worktree gitdir under commonDir');
   }
   checkWorkspaceLocation(observation.linkedRoot, { checkoutRoot: binding.linkedCheckoutRoot, workspaceRoot: binding.workspaceRoot, commonDir: binding.commonDir, isLinked: true, gitDir: linkedGitDir }, 'linkedRoot');

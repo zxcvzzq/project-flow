@@ -20,6 +20,12 @@
 
 ## 尝试绑定与边界
 
-- C1 的 authority/导入两例包含在最终定向运行 attempt 25（29/29）与完整 `npm run check` attempt 29（1252/1252，最终字节；attempt 28 是同一最终字节的重复全量运行）；首次实施后行为红见 attempt 1，其 C2 例暴露了一条过强空 roots 断言，随后测试纠正，未放宽授权判定。
+- 初版 F 的 authority/导入两例包含在历史最终定向运行 attempt 25（29/29）与完整 `npm run check` attempt 29（1252/1252；attempt 28 是同一旧最终字节的重复全量运行）；首次实施后行为红见 attempt 1，其 C2 例暴露了一条过强空 roots 断言，随后测试纠正，未放宽授权判定。F1 返修后的最终结果见下节。
 - 所有测试只在显式 `PF_LAYOUT_FIXTURE_PARENT=/private/tmp/pf-layout-02.gDbciC/fixtures` 下新建 X；真实仓、真实用户 HOME/FLOW_HOME、凭据和网络均未作为输入或目标。签发不是密码签名，能力是进程内对象校验，不认证真实用户身份；本片未接线，因此不声称任何真实入口已受保护。
 - 原始日志不另列文件，全部转义保存在本目录 `attempts.jsonl`；复算与最终绑定步骤见 `verification.md` 和回执。
+
+## F1 返修：许可与范围未扩
+
+- F1 只修改原授权的两份受测文件及原证据/回执；新增四个定向回归例，不新增源模块、不接 CLI/MCP。最终核心 SHA-256 `d9e39c061f94753f787a39db67a8756fc819c359f0b07c02834cbf998ba8c4ff`，测试 `b047936964ce30d14dcbeae297c0ca34daa08b47f9e34dec3a561f619d9bc6ea`。
+- F1 先保存真实行为红 attempt 30（33 tests，29 pass，4 fail，exit 1；四个新边界断言在旧核心上失败），修核心后 attempt 31 typecheck exit 0，attempt 32 因旧静态顺序断言误命中新增 helper 的同名 NFC 表达式退出 1，改 helper 写法后 attempt 33 定向 33/33 exit 0；最终 attempt 34 typecheck exit 0、attempt 35 01 回归 9/9 exit 0、attempt 36 全量 1256/1256 exit 0（含 typecheck）。原始输出均内嵌在 attempts 30–36。
+- 新例仍只在显式 B 下建 X、经私有测试适配器；无网络、真实凭据/项目或提权。C1 新进程导入与无现有入口接线断言未变并通过。
