@@ -3,7 +3,7 @@
   "taskId": "PF-LAYOUT-01",
   "kind": "pf-layout-evidence-manifest",
   "contract": "PF-FIXED-LAYOUT-v2",
-  "generatedAt": "2026-12-19T10:26:34+08:00",
+  "generatedAt": "2026-12-19T10:38:49+08:00",
   "generatedBy": "layout01-builder (DSH subagent; parent lead; runtime model deepseek-flash; session e85ed0fe-7bcd-499f-8eee-befaf1b73208; profile desktop)",
   "repository": "/private/tmp/pf-layout-01.xK9dbP/repo",
   "branch": "layout/pf-layout-01-setup",
@@ -19,13 +19,13 @@
   "selfDigestPolicy": "This manifest does not contain its own digest or size; the final receipt records them and lead retains the final check-return and independent manifest-check records outside the evidence tree.",
   "countsByKind": {
     "markdown": 6,
-    "logs": 14,
-    "total": 20
+    "logs": 24,
+    "total": 30
   },
   "finalSourceDigests": {
     "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
-    "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
-    "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+    "src/core/fixed-layout.ts": "53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a",
+    "tests/fixed-layout.test.ts": "8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1"
   },
   "authorityDigests": {
     "PF-PATH-REGISTRY-v2.json": "e09726f97760ec50def7bf09c01d1b031e6c6fd4871fc8e3ba3e96e3073a193d",
@@ -33,11 +33,12 @@
   },
   "finalSourceVerification": {
     "testedBy": [
-      "logs/targeted-green-04.log",
-      "logs/full-check-03.log",
-      "logs/docs-check-02.log"
+      "logs/f01-targeted-green-03.log",
+      "logs/f01-typecheck-green-02.log",
+      "logs/f01-full-check-green-02.log",
+      "logs/f01-docs-check-green-01.log"
     ],
-    "note": "Final content hashes listed in finalSourceDigests were confirmed before manifest generation. Historical raw logs with unavailable intermediate snapshots are not retroactively attributed to final digests; see testedSourceDigests per record."
+    "note": "Final F-01 narrow-guard source hashes were confirmed before manifest generation. Earlier and intermediate logs keep their historical availability/digests; rejected temporary broad-guard snapshots are not attributed to final source. docs-check tests the document only."
   },
   "files": [
     {
@@ -88,6 +89,169 @@
         "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4"
       },
       "note": "Docs check reads documents only; module/tests were not exercised by this run."
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/f01-docs-check-green-01.log",
+      "type": "regular",
+      "size": 137,
+      "sha256": "91774deb8c3cb497dc8f126b30857e759f0fe20fdfd0ce359f675f5e7aa74c1f",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:38:34+08:00",
+      "command": "npm run docs:check",
+      "exitCode": 0,
+      "phase": "f01-final-evidence-docs-check",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4"
+      },
+      "note": "Docs check reads documents; module/tests were not exercised by this run. It ran before the final receipt-only metadata update."
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/f01-full-check-green-01.log",
+      "type": "regular",
+      "size": 140661,
+      "sha256": "f09b0b6b9f09803f76ac0ece6da7680c8bee8443f5b48e08229e808b27c5e096",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:34:57+08:00",
+      "command": "npm run check",
+      "exitCode": 0,
+      "phase": "f01-intermediate-broad-guard-full-check",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Temporary broad dot guard snapshot was rejected by lead and changed; its digest was not captured."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/f01-full-check-green-02.log",
+      "type": "regular",
+      "size": 140585,
+      "sha256": "c4e91a039c9b68cd62f28c3f79e5dcd2704c9ed815bdcbd80d5117fb9a61389e",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:37:27+08:00",
+      "command": "npm run check",
+      "exitCode": 0,
+      "phase": "f01-final-narrow-guard-full-check",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a",
+        "tests/fixed-layout.test.ts": "8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1"
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/f01-targeted-green-01.log",
+      "type": "regular",
+      "size": 2237,
+      "sha256": "b4c85b9798e1b9de50f349ed5aa71ed49594c88f041c2f29d15f98c4056f6a0b",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:31:39+08:00",
+      "command": "node --test tests/fixed-layout.test.ts",
+      "exitCode": 1,
+      "phase": "f01-intermediate-red-unconditional-priority",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "First F-01 implementation snapshot was changed after this failing rerun; its digest was not captured."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/f01-targeted-green-02.log",
+      "type": "regular",
+      "size": 1153,
+      "sha256": "5eac9a549e6bbc053148c80472d547f8acb6470531a41262970f5504b2d45a4d",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:32:24+08:00",
+      "command": "node --test tests/fixed-layout.test.ts",
+      "exitCode": 0,
+      "phase": "f01-intermediate-broad-guard-tests",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Temporary broad dot guard snapshot was rejected by lead and changed; its digest was not captured."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/f01-targeted-green-03.log",
+      "type": "regular",
+      "size": 1148,
+      "sha256": "1e121f532e9e7f60b612800c501a87df1b40dbf357c38029af2dd8a07a9e124f",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:35:20+08:00",
+      "command": "node --test tests/fixed-layout.test.ts",
+      "exitCode": 0,
+      "phase": "f01-final-narrow-guard-targeted-green",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a",
+        "tests/fixed-layout.test.ts": "8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1"
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/f01-targeted-red-01.log",
+      "type": "regular",
+      "size": 2213,
+      "sha256": "f2725a9caecbc8c4e275eca45d87be77ae9f51940d09cd388019860c57af2bca",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:31:26+08:00",
+      "command": "node --test tests/fixed-layout.test.ts",
+      "exitCode": 1,
+      "phase": "f01-red-priority",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "F-01 red input snapshot differed from final and its digest was not captured before implementation changed. Log is retained verbatim."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/f01-targeted-red-02.log",
+      "type": "regular",
+      "size": 2215,
+      "sha256": "1271c7ea80a4df678f51914b031915c60e4bff18ddf70978af9670a1e646bc8e",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:35:09+08:00",
+      "command": "node --test tests/fixed-layout.test.ts",
+      "exitCode": 1,
+      "phase": "f01-red-dotted-worktree-tmp-combinations",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Red run over the rejected broad dot guard snapshot; bytes changed before final and no snapshot digest was captured."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/f01-typecheck-green-01.log",
+      "type": "regular",
+      "size": 64,
+      "sha256": "7e3e316c1566b17b9b9c8f6eff60fdf26d2de0a1740f0a828d5e5a85b21175bd",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:31:40+08:00",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "phase": "f01-intermediate-broad-guard-typecheck",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "availability": "unavailable",
+        "reason": "Temporary broad dot guard snapshot was rejected and changed; its digest was not captured."
+      }
+    },
+    {
+      "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/f01-typecheck-green-02.log",
+      "type": "regular",
+      "size": 64,
+      "sha256": "7e3e316c1566b17b9b9c8f6eff60fdf26d2de0a1740f0a828d5e5a85b21175bd",
+      "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
+      "time": "2026-12-19T10:35:21+08:00",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "phase": "f01-final-narrow-guard-typecheck",
+      "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
+      "testedSourceDigests": {
+        "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
+        "src/core/fixed-layout.ts": "53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a",
+        "tests/fixed-layout.test.ts": "8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1"
+      }
     },
     {
       "path": "docs/engineering/evidence/PF-LAYOUT-01/logs/first-red.log",
@@ -288,18 +452,18 @@
     {
       "path": "docs/engineering/evidence/PF-LAYOUT-01/negative.md",
       "type": "regular",
-      "size": 3236,
-      "sha256": "444b23e46808389f3cfe38526e3b3ba13bfb8ed7bebd33602f94bc92d29a02a3",
+      "size": 6032,
+      "sha256": "a28e05c2cfb559fec5b0cd62b77313d601d40ebec867f504d894f5cb12ff624c",
       "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
-      "time": "2026-12-19T10:24:51+08:00",
-      "command": "node --test tests/fixed-layout.test.ts (C3, two tests) ; evidence authored with tools.write",
+      "time": "2026-12-19T10:38:02+08:00",
+      "command": "node --test tests/fixed-layout.test.ts (C3, three tests); F-01 evidence authored with tools.write",
       "exitCode": 0,
-      "phase": "final-evidence",
+      "phase": "f01-final-evidence",
       "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
       "testedSourceDigests": {
         "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
-        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
-        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+        "src/core/fixed-layout.ts": "53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a",
+        "tests/fixed-layout.test.ts": "8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1"
       }
     },
     {
@@ -339,18 +503,18 @@
     {
       "path": "docs/engineering/evidence/PF-LAYOUT-01/verification.md",
       "type": "regular",
-      "size": 9025,
-      "sha256": "348b1bddd40521c475d78ecf88dac1d0bee94d8a981b89d4a0b097c44ef2c28d",
+      "size": 13259,
+      "sha256": "ce29df9c161eb3793e7652ab20732a8035aad3d82f67af6b2fbadd27bf0b211a",
       "executedBy": "layout01-builder (DSH subagent, parent lead, runtime model deepseek-flash, session e85ed0fe-7bcd-499f-8eee-befaf1b73208, profile desktop)",
-      "time": "2026-12-19T10:26:31+08:00",
-      "command": "node --test tests/fixed-layout.test.ts; npm run typecheck; npm run check; npm run docs:check; git diff --check S; evidence authored with tools.write",
+      "time": "2026-12-19T10:38:16+08:00",
+      "command": "node --test tests/fixed-layout.test.ts; npm run typecheck; npm run check; npm run docs:check; F-01 evidence authored with tools.write",
       "exitCode": 0,
-      "phase": "final-evidence",
+      "phase": "f01-final-evidence",
       "targetBaseline": "fe9446e924012c45ef198c2519c08fdb071712c9",
       "testedSourceDigests": {
         "docs/engineering/plans/PF-FIXED-LAYOUT.md": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4",
-        "src/core/fixed-layout.ts": "78cc5d3190d6389a9c14f13807e2f0254ec50152845ad2b8f8bf68113ab34c3f",
-        "tests/fixed-layout.test.ts": "d93b732138699a6247c5ec6aad520a9159e7755a3d3def8ffbe2a90e71307bc1"
+        "src/core/fixed-layout.ts": "53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a",
+        "tests/fixed-layout.test.ts": "8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1"
       }
     },
     {

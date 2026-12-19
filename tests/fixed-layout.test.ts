@@ -520,6 +520,34 @@ test('C3 classifier negatives: raw checks before normalization, boundaries, rese
   assert.equal((classifyLayoutPath as any)('C', undefined).code, 'INVALID_PATH');
 });
 
+test('C3 matched directory negatives without trailing slash preserve invalid reasons', () => {
+  type Case = { label: string; root: string; path: string; reason: 'invalid' | 'unknown'; code: string };
+  const cases: Case[] = [
+    { label: 'missing slash plus zero attempt', root: 'W', path: '.pf/worktrees/r-1/0', reason: 'invalid', code: 'INVALID_PARAM_VALUE' },
+    { label: 'missing slash plus leading-zero attempt', root: 'W', path: '.pf/worktrees/r-1/02', reason: 'invalid', code: 'INVALID_PARAM_VALUE' },
+    { label: 'missing slash plus reserved evidence task id', root: 'C', path: 'docs/engineering/evidence/model-feedback', reason: 'invalid', code: 'RESERVED_NAME' },
+    { label: 'missing slash plus reserved tmp run id', root: 'W', path: '.pf/tmp/operations/2', reason: 'invalid', code: 'RESERVED_NAME' },
+    { label: 'unmatched issued version without slash stays unknown', root: 'W', path: '.pf/authoring/issued/PF-LAYOUT-01/v02', reason: 'unknown', code: 'UNKNOWN_PATH' },
+    { label: 'unmatched issued path with slash stays unknown', root: 'W', path: '.pf/authoring/issued/PF-LAYOUT-01/v02/', reason: 'unknown', code: 'UNKNOWN_PATH' },
+    { label: 'dotted illegal attempt in worktrees', root: 'W', path: '.pf/worktrees/r-1/a.b', reason: 'invalid', code: 'INVALID_PARAM_VALUE' },
+    { label: 'fractional attempt in worktrees', root: 'W', path: '.pf/worktrees/r-1/2.5', reason: 'invalid', code: 'INVALID_PARAM_VALUE' },
+    { label: 'dotted illegal run id in tmp', root: 'W', path: '.pf/tmp/r-1/a.b', reason: 'invalid', code: 'INVALID_PARAM_VALUE' },
+  ];
+  for (const item of cases) {
+    const result = classifyLayoutPath(item.root, item.path);
+    assert.equal(result.ok, false, item.label);
+    if (result.ok) continue;
+    assert.equal(result.reason, item.reason, item.label + ': ' + result.message);
+    assert.equal(result.code, item.code, item.label + ': ' + result.message);
+    assert.equal('path' in result, false, item.label + ' no usable path');
+    assert.equal('template' in result, false, item.label + ' no usable template');
+    assert.equal('params' in result, false, item.label + ' no usable params');
+  }
+  const withSlash = classifyLayoutPath('W', '.pf/tmp/operations/2/');
+  assert.equal(withSlash.ok, true, 'reserved generic run id is still usable through operation-tmp with its slash');
+  if (withSlash.ok) assert.equal(withSlash.id, 'operation-tmp');
+});
+
 test('C4 real temp non-bare Git: four start positions, linked worktree identity and existing APIs', () => {
   const fx = makeGitFixture('C4');
   const mainRoot = realpathSync(fx.mainRoot);

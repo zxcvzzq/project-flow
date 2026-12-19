@@ -1,0 +1,44 @@
+✔ C1 registry: 122 original rows, policy/role validation, 92 resolvable / 30 describe-only, copies and contract (7.034542ms)
+✔ C2 positive paths: all 92 resolvable rows round-trip, stable repeats, boundaries and required examples (8.740125ms)
+✔ C3 generator negatives: raw invalid names, types, ranges, reserved slots and describe-only refusals (1.641ms)
+✖ C3 classifier negatives: raw checks before normalization, boundaries, reserved names and mismatch (0.857084ms)
+✔ C3 matched directory negatives without trailing slash preserve invalid reasons (0.156416ms)
+✔ C4 real temp non-bare Git: four start positions, linked worktree identity and existing APIs (1847.325708ms)
+✔ C5 real failures and controllable probe doubles fail closed and name a stage and reason (302.032208ms)
+✔ C6 isolation: pure import/locator leave trees, git metadata, sentinels and directories byte-identical (1046.607916ms)
+✔ C7 independent temp restore: removing only this slice leaves baseline S byte-identical (1792.268792ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5124.5955
+
+✖ failing tests:
+
+test at tests/fixed-layout.test.ts:446:1
+✖ C3 classifier negatives: raw checks before normalization, boundaries, reserved names and mismatch (0.857084ms)
+  AssertionError [ERR_ASSERTION]: invalid evidence ext: Slot <taskId> must be a non-empty ASCII identifier of at most 128 letters, digits, underscore or hyphen. (template task-evidence)
+  + actual - expected
+  
+  + 'invalid'
+  - 'unknown'
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-layout-01.xK9dbP/repo/tests/fixed-layout.test.ts:517:43)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+[exit code: 1]

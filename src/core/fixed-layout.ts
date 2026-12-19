@@ -3012,6 +3012,7 @@ export function classifyLayoutPath(root: string, inputPath: string): LayoutPathC
     return success(staticMatch, body + (staticMatch.directory ? '/' : ''), {});
   }
   let firstInvalid: { readonly code: string; readonly message: string } | undefined;
+  let firstMissingSlash: { readonly code: string; readonly message: string } | undefined;
   const wins: Array<{ readonly template: CompiledTemplate; readonly values: Map<string, string | number> }> = [];
   for (const template of DYNAMIC_TEMPLATES) {
     if (template.entry.root !== root) continue;
@@ -3019,6 +3020,11 @@ export function classifyLayoutPath(root: string, inputPath: string): LayoutPathC
     const match = template.regex.exec(body);
     if (match === null) continue;
     const missingDirectorySlash = template.directory && !dirRequested;
+    // Only the broad task-evidence directory wildcard shares its namespace with
+    // unregistered file-shaped paths (for example an unsupported extension or a
+    // missing date). Worktrees and tmp have no such file-family ambiguity and keep
+    // INVALID_PARAM_VALUE even when their invalid slot contains a dot.
+    const ambiguousEvidenceFileShape = missingDirectorySlash && template.entry.id === 'task-evidence' && /\.[^/]+$/u.test(body);
     if (template.directory !== dirRequested && !template.directory) {
       if (firstInvalid === undefined) {
         firstInvalid = { code: 'TRAILING_SLASH_FOR_FILE', message: 'Registered file path must not end with a slash.' };
@@ -3039,7 +3045,7 @@ export function classifyLayoutPath(root: string, inputPath: string): LayoutPathC
       if (prior === undefined) rawCaptures.set(token.name, raw);
     }
     if (bad !== undefined) {
-      if (!missingDirectorySlash && firstInvalid === undefined) firstInvalid = bad;
+      if (!ambiguousEvidenceFileShape && firstInvalid === undefined) firstInvalid = bad;
       continue;
     }
     const values = new Map<string, string | number>();
@@ -3052,16 +3058,16 @@ export function classifyLayoutPath(root: string, inputPath: string): LayoutPathC
       values.set(slot, verdict.value);
     }
     if (bad !== undefined) {
-      if (!missingDirectorySlash && firstInvalid === undefined) firstInvalid = bad;
+      if (!ambiguousEvidenceFileShape && firstInvalid === undefined) firstInvalid = bad;
       continue;
     }
     const reserved = reservedProblem(template, values);
     if (reserved !== undefined) {
-      if (!missingDirectorySlash && firstInvalid === undefined) firstInvalid = { code: reserved.code, message: reserved.message };
+      if (!ambiguousEvidenceFileShape && firstInvalid === undefined) firstInvalid = { code: reserved.code, message: reserved.message };
       continue;
     }
     if (missingDirectorySlash) {
-      if (firstInvalid === undefined) firstInvalid = { code: 'MISSING_TRAILING_SLASH', message: 'Registered directory path requires exactly one trailing slash.' };
+      if (firstMissingSlash === undefined) firstMissingSlash = { code: 'MISSING_TRAILING_SLASH', message: 'Registered directory path requires exactly one trailing slash.' };
       continue;
     }
     wins.push({ template, values });
@@ -3076,6 +3082,7 @@ export function classifyLayoutPath(root: string, inputPath: string): LayoutPathC
     return success(win.template, body + (win.template.directory ? '/' : ''), resultParams);
   }
   if (firstInvalid !== undefined) return failure('invalid', firstInvalid.code, firstInvalid.message);
+  if (firstMissingSlash !== undefined) return failure('invalid', firstMissingSlash.code, firstMissingSlash.message);
   return failure('unknown', 'UNKNOWN_PATH', 'Path is not registered by a resolvable template; describe-only entries and similar prefixes are never expanded.');
 }
 
