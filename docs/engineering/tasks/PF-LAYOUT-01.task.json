@@ -1,0 +1,250 @@
+{
+  "id": "PF-LAYOUT-01",
+  "title": "固定布局合同、规范路径登记表与只读工作区定位",
+  "plan_version": 2,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/private/tmp/pf-layout-01.xK9dbP/repo",
+    "head": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6"
+  },
+  "planning_source": {
+    "project": "project-flow",
+    "observed_path": "/Applications/My_everything/dsh/project-flow",
+    "observed_head": "1a682b60a2e49841a7cb8d91f397b1dea0b154f6",
+    "target_binding": "施工分支 layout/pf-layout-01-setup。repo.head 记录已知输入 I。setup S 由 lead 提交包书后写入外部 issuance。",
+    "inputs": [
+      {
+        "name": "PF-FIXED-LAYOUT-v2.md",
+        "sha256": "801ad18c771a80a8ac793b703bb249ee57a67f724f42f1421cb69e732bcf2d8c"
+      },
+      {
+        "name": "PF-PATH-REGISTRY-v2.json",
+        "sha256": "e09726f97760ec50def7bf09c01d1b031e6c6fd4871fc8e3ba3e96e3073a193d"
+      }
+    ]
+  },
+  "objective": "以受审布局稿及其登记表为输入，新增一份自足合同、一个不接线的 TypeScript 核心模块和一组 node:test。按根类型登记资产，纯函数生成与分类相对路径，另以只读 Git 探测区分当前 checkout 与主项目工作区。证明成功与拒绝都不改变受测状态。",
+  "dependencies": [
+    "Astra 只起草。DSH 的 PF 主会话 lead 审核范围、路径、判据、依赖及两份只读输入，核实隔离与单写者安排，另派独立只读审计。lead 在 I 上提交精确包书形成干净 setup S，核对两个 blob 后另行审签，在外部 issuance 绑定任务版本、路径、分支、S 完整 OID、包书原字节摘要与两份输入的引用及摘要。",
+    "lead 签发后通过 DSH subagent 派工，不走 flow run，不改 models.json。lead 从外部 issuance 提供 PF_LAYOUT_BASE=S 的完整 OID。执行器启动时将 delivery.base=HEAD 一次解析并冻结，须等于该 S。缺失、漂移或无法证明绑定即停。最终 check-return 显式使用 --base=\"$PF_LAYOUT_BASE\"，禁止改用 I 或交付时的 HEAD。",
+    "用户与 lead 的单独提交授权仅供获派 builder 在 /private/tmp/pf-layout-01.xK9dbP/repo 的 layout/pf-layout-01-setup 分支按五项写集做本地提交。先提交新增仓内合同、代码、测试与证据，再提交绑定实测版本的回执元数据。不得改包书或两份输入，不动 main、原候选、主仓或其他分支，禁止 push、merge、发布。无本次提交不能满足 requireCommit。",
+    "本片独立于 E1 的强校验、旧包审批与迁移，不依赖任何未签 E1 输入。完成本片不解除 E1 BLOCKED，不放行后续接入。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md"
+    },
+    {
+      "path": ".flow.json"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-LAYOUT-01.md"
+    },
+    {
+      "path": "docs/kit/08-角色卡/builder.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/任务状态与完成定义.md"
+    },
+    {
+      "path": "docs/kit/01-模板/交付记录.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/回执与证据规范.md"
+    },
+    {
+      "path": "src/core/agent-runs.ts"
+    },
+    {
+      "path": "src/core/job-journal.ts"
+    },
+    {
+      "path": "src/core/authoring.ts"
+    },
+    {
+      "path": "src/core/contract-seal.ts"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "src/commands/gate.ts"
+    },
+    {
+      "path": "src/commands/run.ts"
+    },
+    {
+      "path": "src/commands/managed-job.ts"
+    },
+    {
+      "path": "src/commands/job-supervisor.ts"
+    },
+    {
+      "path": "src/commands/evidence.ts"
+    },
+    {
+      "path": "tests/agent-runs.test.ts"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/plans/PF-FIXED-LAYOUT.md",
+    "src/core/fixed-layout.ts",
+    "tests/fixed-layout.test.ts",
+    "docs/engineering/tasks/交付-PF-LAYOUT-01.md",
+    "docs/engineering/evidence/PF-LAYOUT-01/**"
+  ],
+  "forbidden_paths": [
+    "HANDOFF.md",
+    "AGENTS.md",
+    ".flow.json",
+    ".gitignore",
+    ".git/**",
+    ".pf/**",
+    ".scratch/**",
+    ".worktrees/**",
+    ".backups/**",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/core/agent-runs.ts",
+    "src/core/job-journal.ts",
+    "src/core/authoring.ts",
+    "src/core/contract-seal.ts",
+    "src/core/task-package.ts",
+    "src/core/home.ts",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "docs/kit/**",
+    "docs/engineering/tasks/PF-LAYOUT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-LAYOUT-01.md",
+    "docs/engineering/tasks/README.md",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/model-feedback/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/review/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "合同在仓内自足，区分现行、兼容与目标。模块按受审清单逐项登记稳定 ID、根、模板、阶段、责任席、读写角色、Git 边界、版本、保留/备份/清理策略及可解析性。允许共享策略表，须可展开核对。无漏项、重号、未定义策略或跨域混用。仅描述项不可展开。覆盖两种账本身份、仓外保管、作者 session、普通与受管运行分界、旧包、E1 阻塞和分批停止点。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-01/registry.md"
+    },
+    {
+      "id": "C2",
+      "statement": "纯解析与分类不读环境、磁盘或 Git。至少实现 task、book、receipt、latest-gate、draft-task、issued-task、tree、attempt、operation、review-pack、runner、events 的带根相对模板。每个可解析项都以独立期望值验证生成及反向分类，参数与路径可往返，重复结果稳定，输入和登记表不被修改。区分同名异根、静态优先和目录边界。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-01/paths.md"
+    },
+    {
+      "id": "C3",
+      "statement": "生成和分类在归一化前拒绝空值/空段、点段、父段、NUL、反斜杠、绝对/盘符/UNC 路径、非法或矛盾 ID、缺参/多参、错误类型、零/负/非整数/前导零版本或尝试号。测试越界、保留名、未知模板、仅描述项、相似前缀与跨根错配。非法输入给可判读原因，合法但未登记路径明确未知，均不返回可用落点。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-01/negative.md"
+    },
+    {
+      "id": "C4",
+      "statement": "在真正的临时非 bare Git 仓库创建一次本地提交及 linked worktree。从主树根、主树子目录、linked 根与子目录重复探测。断言 checkoutRoot 各自正确、workspaceRoot 同为主树、gitDir 各异、commonDir 相同、isLinked 正确。以真实 Git 结果和夹具已知根交叉验证，处理空格及非 ASCII 路径。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-01/worktrees.md"
+    },
+    {
+      "id": "C5",
+      "statement": "非仓库、bare、损坏的 .git 指针以及 Git 启动失败必须显式失败。用可控探测替身补测超时、非零退出、空/畸形输出、主树不可证和身份矛盾。错误标明探测阶段及原因，不能静默使用 cwd、父目录、临时目录、第二套 .pf 或旧账本。保留现有 API，不修改或复制账本身份算法。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-01/worktrees.md"
+    },
+    {
+      "id": "C6",
+      "statement": "模块导入无副作用，仅定位函数允许有界只读 Git 与必要的只读路径查询。正反例前后比较两树文件清单、HEAD、完整状态、工作树登记、Git 配置/排除/索引、隔离 FLOW_HOME 与哨兵字节。核对无 .pf、锁或额外目录，既有文件未改。故障解除后同一健康输入可再定位；测试收尾仅移除自建临时夹具。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-01/isolation.md"
+    },
+    {
+      "id": "C7",
+      "statement": "用 node:test 先红后绿，保存首败与每次复跑。定向测试、npm run typecheck、npm run check、npm run docs:check 均需退出 0。只在获准隔离环境执行，不跳过、删减或弱化用例。相对冻结 setup 核对已跟踪、暂存和全部未跟踪变化，五项写集之外零改动，无入口接线。独立临时副本排除本片新增物后基线清单及内容可还原，不在实仓执行回退。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-01/verification.md"
+    },
+    {
+      "id": "C8",
+      "statement": "回执按指定章节逐条给出实测结论、命令、退出码、关键输出、版本、证据与未验证项。任务证据清单逐文件重算大小和 SHA-256，检查漏项、额外项和路径越界，清单自身另在回执记录摘要。DOC-01 精确列合同路径，check-return 对 lead 冻结的实际 setup 完整 OID 退出 0。不得据此声称后续布局已生效。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-01/manifest.json"
+    }
+  ],
+  "non_goals": [
+    "不新增或接入 CLI、plugin、MCP、自动调度、观察端或写盘 API。不读取或创建 layout.json，不安装排除规则、初始化或迁移项目。",
+    "不改 run、managed-job、authoring、gate、来源证明、证据、导出、备份、清理或账本读写路径。新模块不承担实路径授权、防篡改或独立来源证明。",
+    "不实施 E1，不批准旧包或豁免。后续写入、接入与独立审计另起任务包。"
+  ],
+  "red_lines": [
+    "写集为封闭白名单，其他一律只读。严禁修改既有源码、测试、配置、包书、HANDOFF.md、共享 Git 元数据、真实项目与真实账本，禁止在施工 checkout 或主项目生成 .pf/。",
+    "只在独立施工树开发。新测试的 Git 写操作与故障注入仅限自建临时夹具。隔离 HOME、FLOW_HOME、TMPDIR、Git 配置和缓存，禁止触及真实远端、密钥或用户配置。",
+    "不运行项目 gate、发布、push、合入、真实派单或破坏性清理。未单独授权不得提交。R1—R6 命中、隔离无法证明、原件漂移、写集冲突或基线不明即停，保留现场交 lead。",
+    "无新增候选不得虚构。若产生必须另交的 GEN 提案，先记六字段并停报 lead，由 Astra 升版扩写集或另包处理，不越界。"
+  ],
+  "self_check": [
+    "node --test tests/fixed-layout.test.ts",
+    "npm run typecheck",
+    "npm run check",
+    "npm run docs:check",
+    "git diff --check \"$PF_LAYOUT_BASE\"",
+    "git diff --name-only \"$PF_LAYOUT_BASE\"",
+    "git diff --cached --name-only",
+    "git status --short --untracked-files=all",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-LAYOUT-01.task.json --receipt=docs/engineering/tasks/交付-PF-LAYOUT-01.md --base=\"$PF_LAYOUT_BASE\" --json"
+  ],
+  "experience": {
+    "note": "已查 node src/cli.ts lesson suggest --include-kit --role=builder --path=src/core/fixed-layout.ts --limit=3 --json。合并 entries=[]。operator 状态 ok，无候选；project 无候选，命令未单列其状态；kit 状态 unavailable，配置的 06-通用经验 目录不存在，未检索通用库。未注入候选。"
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/plans/PF-FIXED-LAYOUT.md"
+    ],
+    "note": "新增固定布局合同，内含完整路径表、权限和生命周期、现行兼容约束、未接入能力与逐层停止点。回执逐字列该路径。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ]
+  },
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 30,
+    "confidence": "low",
+    "basis": "首片纯核心模块、122 项登记核对与真实临时 Git/负例测试，尚未实测耗时，低置信估计"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "01a28bfb-b8da-71f0-a4e0-6fbd110f61a2/PF-LAYOUT-01/v2",
+    "content_sha256": "9240cac6fb18beef91f8c9075600c9ecce83886f74de8a97ea4ede3fb99fb32c"
+  }
+}
