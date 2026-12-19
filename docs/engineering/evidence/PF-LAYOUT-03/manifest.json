@@ -1,0 +1,63 @@
+{
+  "taskId": "PF-LAYOUT-03",
+  "planVersion": 1,
+  "setup": "e05f023aefb3c1ed70d040018f72cec584133ad6",
+  "sourceSha256": {
+    "src/core/fixed-layout-custody.ts": "15ae2e284b558b34d1e3ac0531d5b878ab4fb8fde5dd98beeaee32e543e2ef5c",
+    "tests/fixed-layout-custody.test.ts": "339669be68d415919da3841892f3691aaa8275ae45cef920a2f2576785e486d2"
+  },
+  "executor": {
+    "name": "DSH subagent layout03-builder",
+    "runtimeModel": "deepseek-flash",
+    "sessionId": "68a965d0-9736-4df9-807e-d9f44abd5581",
+    "profile": "desktop",
+    "role": "builder"
+  },
+  "files": [
+    {
+      "path": "scope.md",
+      "bytes": 3762,
+      "sha256": "aaae25f190f0fe76f8920cb247507578337ad59c2ed00808a2b9fca39823686f"
+    },
+    {
+      "path": "binding.md",
+      "bytes": 4065,
+      "sha256": "e8610541ac51e2f94c33dcbd5392d11c072046da099f39e112d2c387d568dd2f"
+    },
+    {
+      "path": "integrity.md",
+      "bytes": 3397,
+      "sha256": "33d00731d924a736faaac83d58e6ddb1346ebd80df3f542f731bc48a7edbda75"
+    },
+    {
+      "path": "issue.md",
+      "bytes": 4337,
+      "sha256": "63b2fc52cf2fc2baec11e84019ec90f7132f77636b0259da251794cbedbf1da1"
+    },
+    {
+      "path": "recovery.md",
+      "bytes": 5653,
+      "sha256": "0ac69ecfa1c80a385e5d375a39b654d352aa31b756bab8dd339f52815f42e207"
+    },
+    {
+      "path": "revocation.md",
+      "bytes": 5492,
+      "sha256": "adffe9b117906dbecc70649d52798ae48f639c5cc7dc7b4883b593da2b746bdd"
+    },
+    {
+      "path": "effects.md",
+      "bytes": 3652,
+      "sha256": "504da1aa8ca7f51a3470f27eb073097ea73fb3e6d955f9cc4b0a58240663b105"
+    },
+    {
+      "path": "verification.md",
+      "bytes": 10675,
+      "sha256": "6acf953fb8871785569e354aa523fa86619cb1a5290b8111f33f4c9239f5a7a2"
+    },
+    {
+      "path": "attempts.jsonl",
+      "bytes": 27677,
+      "sha256": "cdcc63a73493d2c8af1293b3c7122462ccd2c97f03958f1bb1a2eb2c5d92db6c"
+    }
+  ]
+}
