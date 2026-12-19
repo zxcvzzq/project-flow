@@ -1,0 +1,297 @@
+{
+  "id": "PF-E1-PROJECTION-01",
+  "title": "E1 前置 · 作者包书与封本任务投影的无环复算",
+  "plan_version": 2,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "head": "5c34ffc1daa03df14aec121e5712f9b954333dbf",
+    "tree": "75d63d8941427932e9d160ff050498aee330985f"
+  },
+  "planning_source": {
+    "project": "project-flow",
+    "slice": "E1 前置，PF-CI-REPAIR-01 R1 隔离候选 F2 上的 v2 草案",
+    "observed_path": "/private/tmp/pf-ci-repair.2ittb1/rework-r1/repo",
+    "observed_branch": "repair/pf-ci-repair-01-rework",
+    "observed_head": "5c34ffc1daa03df14aec121e5712f9b954333dbf",
+    "observed_tree": "75d63d8941427932e9d160ff050498aee330985f",
+    "inputs": [
+      {
+        "name": "docs/engineering/plans/PF-FIXED-LAYOUT.md",
+        "sha256": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4"
+      },
+      {
+        "name": "docs/engineering/tasks/任务书-PF-AUTHOR-01A.md",
+        "sha256": "acff1357398a70ab0c2e4cdef93b0065e8ca8b1780e63c4ad8c9c1fd6f7dbfab"
+      },
+      {
+        "name": "src/core/authoring.ts",
+        "sha256": "13f2745d641755981ee8e9c2d66c78859abdeb11a78261681a14ebd7ad0907ba"
+      },
+      {
+        "name": "src/core/authoring-source-evidence.ts",
+        "sha256": "49a2fa14570ca2c29a1ef32a5e23c39d340afcde498a30d542e72d5078df7595"
+      },
+      {
+        "name": "src/core/contract-seal.ts",
+        "sha256": "7c5cd28dec609f2db6913207bf2e12329276b25cd8b4bc25ef2a3a051f9a6644"
+      },
+      {
+        "name": "src/core/fixed-layout-custody.ts",
+        "sha256": "15ae2e284b558b34d1e3ac0531d5b878ab4fb8fde5dd98beeaee32e543e2ef5c"
+      },
+      {
+        "name": "docs/engineering/tasks/交付-PF-E1-SOURCE-DRY-01.md",
+        "sha256": "06090078e96fbc5748d6148be54cc7a0c29963437fba0e97e363a7d0a5221688"
+      },
+      {
+        "name": "/private/tmp/pf-plan-20261215-0227/output/packages/E/E1/PF-AUTHOR-01B.task.json",
+        "sha256": "1c2340985064ece825e57888879a87f1f853578616a785a3c8f9d9d864bdf68e"
+      },
+      {
+        "name": "/private/tmp/pf-plan-20261215-0227/output/packages/E/E1/任务书-PF-AUTHOR-01B.md",
+        "sha256": "035d3c3a8be7bb84ce412e60ca41aea0e64324e32e4ac40c3fe538b404b80093"
+      },
+      {
+        "name": "/private/tmp/pf-plan-20261215-0227/output/packages/E/E1/PF-AUTHOR-01B-AUD.task.json",
+        "sha256": "a6414d61d4ef93977bae40835e3e998ea98c1b195da69256cd9bf5ccd96a10c5"
+      },
+      {
+        "name": "/private/tmp/pf-lead-20261219.g0bfFM/E1-OWNER-DECISIONS-RECORD-20261219.md",
+        "sha256": "1ce69bfec2b856bf6e4e6bc6e07d1cf3f74023bbea718b90c582b95aa863f190"
+      },
+      {
+        "name": "/private/tmp/pf-lead-20261219.g0bfFM/E1-OWNER-DECISION-SHEET-DRAFT.md",
+        "sha256": "73e4887203001acb4802ee5842064cd6618af2ad7644cc77de9ded4dd9729a64"
+      },
+      {
+        "name": "/private/tmp/pf-lead-20261219.g0bfFM/LEGACY-INVENTORY-v1.md",
+        "sha256": "653d87bc35f0a752997d6c10f1e1720946f157c4ab8bef4fe49ff0051dc15aaf"
+      }
+    ],
+    "target_binding": "I 仅为只读规划输入 F2，未合入主线。负责人另行确认本版隔离绑定、setup 与权限，DSH 核定新尝试树及分支。仅获权 lead 可在新树以 I 为唯一父原样落两件包书得 S。S 后另行外部签发，delivery.base 与 PF_E1_BASE 只能取该 S 的完整 OID。包内不预填施工路径、分支或交付基线。换 I 或须内嵌目标时退回升版。"
+  },
+  "objective": "只新增一个无 I/O 的 TypeScript 函数及 node:test。对显式隔离向量按 PF-E1-PAIR-1 依次复算包书联合摘要、封本 task_package 投影与封本片段原字节摘要，并比对独立给定的原字节指纹。所有结果 releaseAuthorized=false。E1 保持 BLOCKED。",
+  "dependencies": [
+    "据 /private/tmp/pf-ci-repair.2ittb1/OWNER-DECISION-20261219.md，负责人已同意 PF-E1-PAIR-1 限定格式、删字段顺序、两组向量及先修集成 CI 再定 E1 前置的路径。旧投影 v1 未采信、未签发，原全量 27 项失败保留。此决定不授予本版施工权。",
+    "DSH 核对 planning_source.inputs 原字节、PF-TASK-TOOLS-01、01A、E1 合成、布局 01/02/03-R1 及 PF-CI-REPAIR-01 R1 在 I 的实际版本与采纳范围。见 /private/tmp/pf-ci-repair.2ittb1/LEAD-ACCEPTANCE-CI-R1.md。F2 仅获隔离技术采纳，既有通过记录不能抵扣 C4。历史 PF-AUTHOR-01B 材料仅供追溯。",
+    "负责人另定本版基线绑定、setup 和施工权限。lead 复核包书原字节、规划摘要和向量，落实执行席、独审席、时窗与单写租约。仅在 S 产生后由获权 DSH lead 另行外部签发，绑定实际目标、S 与 tree、两 blob 和原字节、会话、权限及有效期。缺项停报，不以本片验证自身。",
+    "受控离线副本与专用验证环境就绪后才可启动。npm run check 仅在 lead 核准的专用隔离环境完整执行。交付前另核本地提交授权。"
+  ],
+  "release_criteria": "本稿未签发。无有效外部授权不得启动。未来 C1–C4 证据完整且经另席独立复验后，只交 lead 裁决本片技术结果。正式 E1 基线、完整封本、来源与四入口另案，负责人保留最终 gate。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md"
+    },
+    {
+      "path": "docs/kit/08-角色卡/builder.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/回执与证据规范.md"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-FIXED-LAYOUT.md"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-AUTHOR-01A.md"
+    },
+    {
+      "path": "src/core/authoring.ts"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts"
+    },
+    {
+      "path": "src/core/contract-seal.ts"
+    },
+    {
+      "path": "src/core/fixed-layout-custody.ts"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-E1-SOURCE-DRY-01.md"
+    },
+    {
+      "path": "src/core/task-package.ts"
+    },
+    {
+      "path": "src/core/fixed-layout.ts"
+    },
+    {
+      "path": "src/core/fixed-layout-init.ts"
+    },
+    {
+      "path": "tests/authoring-source-evidence.test.ts"
+    },
+    {
+      "path": "tests/contract-seal.test.ts"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-E1-PROJECTION-01.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-E1-PROJECTION-01.md"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/e1-projection.ts",
+    "tests/e1-projection.test.ts",
+    "docs/engineering/tasks/交付-PF-E1-PROJECTION-01.md",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/vectors.md",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/verification.md",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/manifest.json"
+  ],
+  "forbidden_paths": [
+    "AGENTS.md",
+    "HANDOFF.md",
+    ".git/**",
+    ".gitignore",
+    ".pf/**",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "node_modules/**",
+    "dist/**",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/mcp/**",
+    "plugin/**",
+    "scripts/**",
+    "skills/**",
+    "src/core/authoring.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/contract-seal.ts",
+    "src/core/task-package.ts",
+    "src/core/fixed-layout.ts",
+    "src/core/fixed-layout-init.ts",
+    "src/core/fixed-layout-custody.ts",
+    "src/core/delivery.ts",
+    "src/core/rules.ts",
+    "src/core/agent-runs.ts",
+    "src/core/job-journal.ts",
+    "tests/authoring.test.ts",
+    "tests/authoring-source-evidence.test.ts",
+    "tests/contract-seal.test.ts",
+    "tests/fixed-layout.test.ts",
+    "tests/fixed-layout-init.test.ts",
+    "tests/fixed-layout-custody.test.ts",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/tasks/PF-E1-PROJECTION-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-PROJECTION-01.md",
+    "docs/engineering/tasks/README.md",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/model-feedback/**",
+    "docs/engineering/evidence/PF-E1-SOURCE-DRY-01/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "开工前由外部记录对照 I→S 单父、两新增路径及 blob/原字节、实际新尝试树、分支、洁净状态和租约。缺失、漂移、撤销或过期停在写入前。保留核对事实与拒绝条件，不生成签发件。",
+      "evidence": "docs/engineering/evidence/PF-E1-PROJECTION-01/verification.md"
+    },
+    {
+      "id": "C2",
+      "statement": "按书中 V1/V2 逐字节独立复算 A→T→R 及包书原始摘要。两向量规范值相同，原始包指纹不同，换用旧指纹拒绝。每一项均和冻结常量对照，不从被测返回值生成期望。",
+      "evidence": "docs/engineering/evidence/PF-E1-PROJECTION-01/vectors.md"
+    },
+    {
+      "id": "C3",
+      "statement": "分别击中格式、身份、作者、任务资产、封本指针和外部指纹拒绝分支。保留同名嵌套字段与正文，改字节后即使全链重算仍与旧指纹不符。所有路径无授权、无输入变更、无外部动作。",
+      "evidence": "docs/engineering/evidence/PF-E1-PROJECTION-01/vectors.md"
+    },
+    {
+      "id": "C4",
+      "statement": "记录定向与既有回归、类型、文档及隔离全量检查的实际结果，复算清单及相对 S 的完整写集。D 受测，F 只增回执。缺环境或证据列未验证并阻断。终检和独审结果另存，不预报。",
+      "evidence": "docs/engineering/evidence/PF-E1-PROJECTION-01/verification.md、docs/engineering/evidence/PF-E1-PROJECTION-01/manifest.json 和 docs/engineering/tasks/交付-PF-E1-PROJECTION-01.md"
+    }
+  ],
+  "non_goals": [
+    "不接入或运行真实 brief、dispatch、run、run --managed。不实现真实签名、密钥管理、签发、身份认证、授权库、完整封本、无封本分支、legacy 或 waiver。不得以合成结果替代来源证明。",
+    "不启用布局、不迁移、不更改既有代码或测试。禁用本片只需停止引用隔离候选，保留证据与失败版本。"
+  ],
+  "red_lines": [
+    "单写者，仅允许在另获授权的新尝试树新增六个白名单普通文件。禁改包书、旧件、主仓/main、输入树、生产、真实数据、共享配置、账本、审核与证据历史。",
+    "禁止真实 gate、网络、真实模型、凭据与密钥访问、push、merge、发布、自动提交、跨仓提交。隔离本地提交须另获明确授权。",
+    "禁止伪造签名、签发、批准、在册旧包、waiver、恢复或通过记录。禁止擅改摘要版本、额外删字段、放宽断言、跳测或越权补环境。分歧、超时或缺证停报 DSH。"
+  ],
+  "self_check": [
+    "node --test tests/e1-projection.test.ts",
+    "node --test tests/authoring.test.ts tests/authoring-source-evidence.test.ts tests/contract-seal.test.ts",
+    "npm run typecheck",
+    "npm run docs:check",
+    "npm run check",
+    "git diff --check \"${PF_E1_BASE:?}\"",
+    "git diff --name-status --no-renames \"${PF_E1_BASE:?}\"",
+    "git status --porcelain=v1 --untracked-files=all --ignored",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-E1-PROJECTION-01.task.json --receipt=docs/engineering/tasks/交付-PF-E1-PROJECTION-01.md --base=\"${PF_E1_BASE:?}\" --json"
+  ],
+  "experience": {
+    "note": "据 lead 三源查询记录，合并 entries=[]，operator.state=ok、operator.entries=7 为库条目数，project 无命中，kit.state=unavailable（目录不存在，未检索，不能记为无命中）。无候选注入。",
+    "candidates": []
+  },
+  "doc_impact": {
+    "note": "仅新增未接线的复算模块、测试、本片证据及回执。无用户接口、现行合同或配置变化，既有文档不改。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-E1-PROJECTION-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 25,
+    "extensionMinutes": 5,
+    "confidence": "low",
+    "basis": "沿用历史单次时间盒作为建议，仅估纯函数与定向向量。环境、全量回归和独审另核预算，超限停报，不自行展期。"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "01a28ee6-dd51-7042-a253-85ac1a90d771/PF-E1-PROJECTION-01/v2",
+    "content_sha256": "5e5c4dd0dc48da784cc989edac3a2fa8587bcced0c9beebffc1826140f1b7693"
+  }
+}
