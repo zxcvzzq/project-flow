@@ -1,0 +1,346 @@
+{
+  "id": "PF-LAYOUT-03",
+  "title": "固定布局第 3 片 · 作者原件、审批、独立副本与签发撤销的隔离核验",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/private/tmp/pf-layout-03.CFfQxm/repo",
+    "branch": "layout/pf-layout-03-setup",
+    "head": "2d1f2252f17ccc98700ae0c8317a38fcff89bd99",
+    "tree": "70ef2b51d546bcb37cab97b47cb0b04fb3727f94"
+  },
+  "planning_source": {
+    "project": "project-flow",
+    "observed_path": "/private/tmp/pf-layout-02.gDbciC/repo",
+    "observed_branch": "layout/pf-layout-02-setup",
+    "observed_head": "2d1f2252f17ccc98700ae0c8317a38fcff89bd99",
+    "observed_tree": "70ef2b51d546bcb37cab97b47cb0b04fb3727f94",
+    "inputs": [
+      {
+        "name": "docs/engineering/plans/PF-FIXED-LAYOUT.md",
+        "sha256": "7b099ee1a0413ec33fad512686ea090ee085dfa876b01bcc26f856635301e7b4"
+      },
+      {
+        "name": "src/core/fixed-layout.ts",
+        "sha256": "53540ad74681f0c57a12309ef2864b8e311ed2cecc3b55f57a0ab3265cf4340a"
+      },
+      {
+        "name": "src/core/fixed-layout-init.ts",
+        "sha256": "d9e39c061f94753f787a39db67a8756fc819c359f0b07c02834cbf998ba8c4ff"
+      },
+      {
+        "name": "tests/fixed-layout.test.ts",
+        "sha256": "8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1"
+      },
+      {
+        "name": "tests/fixed-layout-init.test.ts",
+        "sha256": "b047936964ce30d14dcbeae297c0ca34daa08b47f9e34dec3a561f619d9bc6ea"
+      },
+      {
+        "name": "docs/engineering/tasks/PF-LAYOUT-02.task.json",
+        "sha256": "e585ca5cf8e0947ba52d998481ec28138aea9c32643d8edd8f2d8d6cf9591047"
+      },
+      {
+        "name": "docs/engineering/tasks/任务书-PF-LAYOUT-02.md",
+        "sha256": "85466d217b23a2fe38d8db4320dd5e201024cb80a1f737cccb85edfa409da14a"
+      },
+      {
+        "name": "/private/tmp/pf-layout-02.gDbciC/audit/PF-LAYOUT-02-AUD-followup.unsigned.md",
+        "sha256": "e953442c398976dcbd0b00df45ae429035ef2b7358ae5b677e7fae6462fdde5c"
+      },
+      {
+        "name": "/private/tmp/pf-layout-02.gDbciC/LEAD-ACCEPTANCE-02.md",
+        "sha256": "f9baac1dd5ff8a244b6cdf34b4ae21b4f7e62dfc1e05a7832d94ea5b90b8cd64"
+      }
+    ],
+    "target_binding": "03 隔离候选与 02 基线同 J。repo.head 仅是已知输入。lead 另行提交包书后由仓外 issuance 冻结 S。本草案不能开工。"
+  },
+  "objective": "只做合同 §6 第 3 行的单对象、单写者合成核验核心。以独立预置事实和当前检查点复算原件与决定链，以两次隔离恢复分别约束模拟签发和模拟使用，撤销优先。未满足不签不启用。所有结果仅限夹具。",
+  "dependencies": [
+    "01、02 仅隔离技术审计 ACCEPTED 且经 lead 采纳，均未接线。先核对 planning_source.inputs 原字节，含仓外 unsigned 复审及 lead 采纳记录。缺原件或漂移停报。",
+    "本包与原书合读。lead 审范围、版本、来源、依赖和席位后，另获授权仅在 J 上提交精确包书为 S。由仓外 issuance 绑定 S、tree、两个路径/blob/原字节 SHA-256、任务版次、分支、执行者、权限时窗及夹具。缺失、过期、撤销、冲突即停。禁止用模拟签发自举。",
+    "外部 PF_LAYOUT_BASE 必须是已核实 S 全值，开工一次冻结。禁止依赖工具默认 HEAD 或用 J 代替。实际施工、白名单本地提交须另获授权，单写者，独审席与起草、施工及采纳席分离。",
+    "lead 另备仓外离线验证副本、可信完整历史与依赖、隔离环境和核准的 03 临时父目录。02 固定父目录需单独核准，不能推定可复用。环境不符不弱化测试。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md"
+    },
+    {
+      "path": ".flow.json"
+    },
+    {
+      "path": "docs/engineering/plans/57-PF合同冻结与门禁证据链.md"
+    },
+    {
+      "path": "docs/engineering/plans/PF-FIXED-LAYOUT.md"
+    },
+    {
+      "path": "src/core/fixed-layout.ts"
+    },
+    {
+      "path": "tests/fixed-layout.test.ts"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-LAYOUT-02.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-LAYOUT-02.md"
+    },
+    {
+      "path": "docs/kit/08-角色卡/builder.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/任务状态与完成定义.md"
+    },
+    {
+      "path": "docs/kit/01-模板/交付记录.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/回执与证据规范.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/工程质量与风险分级.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/安全与可信输入.md"
+    },
+    {
+      "path": "src/core/agent-runs.ts"
+    },
+    {
+      "path": "src/core/job-journal.ts"
+    },
+    {
+      "path": "src/core/authoring.ts"
+    },
+    {
+      "path": "src/core/task-package.ts"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "src/core/rules.ts"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "src/core/fixed-layout-init.ts"
+    },
+    {
+      "path": "tests/fixed-layout-init.test.ts"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-LAYOUT-03.task.json"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-LAYOUT-03.md"
+    },
+    {
+      "path": "src/core/contract-seal.ts"
+    },
+    {
+      "path": "src/core/delivery.ts"
+    },
+    {
+      "path": "src/core/glob.ts"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/fixed-layout-custody.ts",
+    "tests/fixed-layout-custody.test.ts",
+    "docs/engineering/tasks/交付-PF-LAYOUT-03.md",
+    "docs/engineering/evidence/PF-LAYOUT-03/scope.md",
+    "docs/engineering/evidence/PF-LAYOUT-03/binding.md",
+    "docs/engineering/evidence/PF-LAYOUT-03/integrity.md",
+    "docs/engineering/evidence/PF-LAYOUT-03/issue.md",
+    "docs/engineering/evidence/PF-LAYOUT-03/recovery.md",
+    "docs/engineering/evidence/PF-LAYOUT-03/revocation.md",
+    "docs/engineering/evidence/PF-LAYOUT-03/effects.md",
+    "docs/engineering/evidence/PF-LAYOUT-03/verification.md",
+    "docs/engineering/evidence/PF-LAYOUT-03/manifest.json",
+    "docs/engineering/evidence/PF-LAYOUT-03/attempts.jsonl"
+  ],
+  "forbidden_paths": [
+    "HANDOFF.md",
+    "AGENTS.md",
+    ".flow.json",
+    ".gitignore",
+    ".git/**",
+    ".pf/**",
+    ".scratch/**",
+    ".worktrees/**",
+    ".backups/**",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "node_modules/**",
+    "dist/**",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/core/fixed-layout.ts",
+    "tests/fixed-layout.test.ts",
+    "src/core/agent-runs.ts",
+    "src/core/job-journal.ts",
+    "src/core/authoring.ts",
+    "src/core/contract-seal.ts",
+    "src/core/task-package.ts",
+    "src/core/home.ts",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/tasks/PF-LAYOUT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-LAYOUT-01.md",
+    "docs/engineering/tasks/交付-PF-LAYOUT-01.md",
+    "docs/engineering/tasks/PF-LAYOUT-02.task.json",
+    "docs/engineering/tasks/任务书-PF-LAYOUT-02.md",
+    "docs/engineering/tasks/README.md",
+    "docs/engineering/evidence/PF-LAYOUT-01/**",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/model-feedback/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/review/**",
+    "docs/engineering/audit/**",
+    "src/core/fixed-layout-init.ts",
+    "tests/fixed-layout-init.test.ts",
+    "docs/engineering/tasks/交付-PF-LAYOUT-02.md",
+    "docs/engineering/evidence/PF-LAYOUT-02/**",
+    "docs/engineering/tasks/PF-LAYOUT-03.task.json",
+    "docs/engineering/tasks/任务书-PF-LAYOUT-03.md",
+    "src/core/delivery.ts",
+    "src/core/rules.ts",
+    "src/core/glob.ts",
+    "src/mcp/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "核对外部施工授权、J→S 单父仅新增包书、目标树与两 blob、原件 SHA、席位、环境和夹具。正常导入无外部动作。错根、缺权、冒用能力、过期或链接替换拒绝，越界载荷读取数和变更调用数均为零。无入口接线。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-03/scope.md"
+    },
+    {
+      "id": "C2",
+      "statement": "一份全新合成包书从 A 原件、P 决定原文到 L 精确目标逐字节绑定。独立重算 canonical、原字节 SHA-256、Git blob 及对象摘要。逐换工作区、根、键、版本、用途、范围、引用、base、目标提交/路径/blob、书或决定来源，即使重做内部摘要链仍拒绝。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-03/binding.md"
+    },
+    {
+      "id": "C3",
+      "statement": "按固定向量独立解码、逐项重算并核对外部锚。追加只产生新记录，输入及历史不变。改一字节、截断、重排、重复键/编号、缺项/多项、错类型、未知版本、同版覆盖、跨对象拼接、自洽重写及回滚旧头均可检出。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-03/integrity.md"
+    },
+    {
+      "id": "C4",
+      "statement": "分席实测 A→P→K 预备副本 B0→V 隔离复验 R0→L 一次模拟签发。签后未具 B1/R1 不可用，齐备时仅对当前精确对象给出当次模拟可用。角色冒认、同主体换标签、缺批准、拒批、缺保管/演练、过期及重复签发均拒绝，无副作用。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-03/issue.md"
+    },
+    {
+      "id": "C5",
+      "statement": "K 在主库之外实写独立副本 B1。隔离主库并断开原字节和缓存，用新读取实例仅从副本恢复至空根，独立对照外部事实复核全链，证明只读历史。漏件、多件、错保管/时间/位置、链接、假证明、换源或读写失败不出成功证明，不回灌有效批准。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-03/recovery.md"
+    },
+    {
+      "id": "C6",
+      "statement": "P 授权撤批或 L 撤发后立即封死该版，独立复核含撤销的副本。覆盖签前、签后、重复撤销、无权撤销、同 ID 冲突、旧快照/旧许可重放、时钟回退、失联和版本推进。旧授权不可用也不可再签，其他对象不受污染，备份失败不得撤回拒绝。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-03/revocation.md"
+    },
+    {
+      "id": "C7",
+      "statement": "逐阶段记录状态、变更调用与前后快照。全部签发/使用前置失败零写零发布，不产生可复用授权。注入短读、写入中断、回读不符、换头及恢复失败，仅保全隔离残留并拒绝，绝无假成功、旧头回退或越界污染。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-03/effects.md"
+    },
+    {
+      "id": "C8",
+      "statement": "首个行为红例先于对应实现，保留首败和每次复跑。核准副本定向、01、02、类型、全套及文档检查均正常退出 0，无跳过或弱化。缺环境、超时、污染或字节漂移停报，逐提交核对精确写集及受测内容。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-03/verification.md"
+    },
+    {
+      "id": "C9",
+      "statement": "独立枚举并复算交付证据清单，样本缺漏、额外、改字节和越界均失败。十节回执绑定实测提交与清单。对仓外冻结 S 终检 check-return 退出 0、ok=true、errors=warnings=0、stderr 无警告，另留终检证据，等待独审。",
+      "evidence": "docs/engineering/evidence/PF-LAYOUT-03/manifest.json"
+    }
+  ],
+  "non_goals": [
+    "不引入真实 DSH/Dot 签章、密钥或信任根，不作真实负责人审批、签发、启用或撤销，不承诺物理异地容灾、生产安全及防同 UID 改写。",
+    "不接 CLI、plugin、MCP、gate、run、managed-job、配置、索引或账本。不做 E1 双模式四入口、封本投影、legacy、waiver、迁移、通用导出/备份/清理。E1 保持 BLOCKED。",
+    "不改 01/02 及其测试，不补修 AUD-R01，不改 F2 旧记录或 O1 环境闸门。无主线、真实项目、真实 .pf、生产、交易、共享配置或远端操作。"
+  ],
+  "red_lines": [
+    "施工只准清单内全新普通文件，未列即禁。禁止改原候选、包书、任何既有文件、HANDOFF、models.json、.flow.json、共用账本和 Git 配置。禁止自动提交、派单、推送、合入、发布、正式验收。",
+    "核心零 I/O，不导出默认写入口。被测磁盘操作只在测试私有适配器核准后自建的临时夹具内。不以文件名、目录前缀、环境变量、自报角色、布尔值或同源哈希授权。禁止接触真实凭据和网络。",
+    "前置不明即拒绝并零副作用。异常残留保全并停报。禁止假造恢复、首红、签名、豁免、未来 OID 或经验。需改合同、扩写集、提交 GEN 或触及 R1–R6 时停交 lead。"
+  ],
+  "self_check": [
+    "node --test tests/fixed-layout-custody.test.ts",
+    "node --test tests/fixed-layout.test.ts",
+    "node --test tests/fixed-layout-init.test.ts",
+    "npm run typecheck",
+    "npm run check",
+    "npm run docs:check",
+    "git diff --check \"${PF_LAYOUT_BASE:?}\"",
+    "git diff --name-status --no-renames \"${PF_LAYOUT_BASE:?}\"",
+    "git diff --cached --name-only",
+    "git status --porcelain=v1 --untracked-files=all --ignored",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-LAYOUT-03.task.json --receipt=docs/engineering/tasks/交付-PF-LAYOUT-03.md --base=\"${PF_LAYOUT_BASE:?}\" --json"
+  ],
+  "experience": {
+    "note": "lead 已执行 node src/cli.ts lesson suggest --include-kit --role=builder --limit=3 --json。合并 entries=[]，operator.state=ok，operator.entries=7（库条目数），project 无命中，kit.state=unavailable（06-通用经验目录不存在，未检索通用库）。无候选注入。",
+    "candidates": []
+  },
+  "doc_impact": {
+    "note": "仅新增未接线的合成记录核心、私有测试、专属证据和回执。生产接口、布局登记、配置与用户流程不变，无既有文档需同步。包书由 lead 另行冻结，施工不得改写。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-LAYOUT-03.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 210,
+    "extensionMinutes": 60,
+    "confidence": "low",
+    "basis": "L3。对象及时间绑定、重放负例、两阶段恢复、隔离回归与证据复算的规划估计，未实测。环境准备和另席审计另计。"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "01a28cf8-3449-7322-bc93-ddc4a6c20ea5/PF-LAYOUT-03/v1",
+    "content_sha256": "0de89c0a82f1ff3d1e77524bd3dd3a4cbff874769acd3135e6870a115559244f"
+  }
+}
