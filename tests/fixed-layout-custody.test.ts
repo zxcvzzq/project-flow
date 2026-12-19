@@ -1,9 +1,11 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { generateLayoutPath } from '../src/core/fixed-layout.ts';
 import {
   CUSTODY_MANIFEST_EXCLUSIONS, CUSTODY_MAX_BYTES,
@@ -713,21 +715,130 @@ function snapOf(h: Harness): { chain: string; authority: string } {
 // C1 scope, authorization, capability, fixture identity and absence of wiring
 // ---------------------------------------------------------------------------
 
-function fixtureGuard(envName: string, approved: { path: string; uid: number; dev: number; ino: number; mode: number }): void {
-  const raw = process.env[envName];
-  assert.ok(typeof raw === 'string' && raw.length > 0, envName + ' must be set');
-  const real = realpathSync(raw as string);
-  assert.equal(real, approved.path, 'fixture root must be the approved canonical path');
-  const st = lstatSync(real);
-  assert.ok(st.isDirectory() && !st.isSymbolicLink(), 'fixture root must be a directory, not a link');
-  assert.equal(st.uid, approved.uid);
-  assert.equal(st.dev, approved.dev);
-  assert.equal(st.ino, approved.ino);
-  assert.equal(st.mode & 0o7777, approved.mode);
+interface FrozenFixtureId {
+  readonly path: string;
+  readonly parentReal: string;
+  readonly uid: number;
+  readonly dev: number;
+  readonly ino: number;
+  readonly mode: number;
 }
 
-const FIXTURE_03 = { path: '/private/tmp/pf-layout-03.CFfQxm/fixtures-03', uid: 501, dev: 16777233, ino: 155819141, mode: 0o700 };
-const FIXTURE_02 = { path: '/private/tmp/pf-layout-02.gDbciC/fixtures', uid: 501, dev: 16777233, ino: 154808440, mode: 0o700 };
+const TMP_PARENT_REAL = realpathSync(tmpdir());
+const OWNER_UID = typeof process.getuid === 'function' ? process.getuid() : (() => {
+  throw new Error('PF-LAYOUT-03 requires POSIX uid support for fixture identity binding');
+})();
+const CANDIDATE_ROOT = realpathSync(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
+
+// Historical PF-LAYOUT-03 delivery anchors (read-only verification of original package & book bytes).
+const HISTORICAL_03_TASK_PATH = 'docs/engineering/tasks/PF-LAYOUT-03.task.json';
+const HISTORICAL_03_BOOK_PATH = 'docs/engineering/tasks/任务书-PF-LAYOUT-03.md';
+const HISTORICAL_03_TASK_SHA256 = '948a172c44c8f958d19c82d9b854bcf260ea2c63097d66f76c29021fe695b85b';
+const HISTORICAL_03_BOOK_SHA256 = '731fab5736fa716d92afb1c5c28bb1860383536774a66bf9f61a54062d2a19f2';
+const HISTORICAL_01_MANIFEST_PATH = 'docs/engineering/evidence/PF-LAYOUT-01/manifest.json';
+const HISTORICAL_02_MANIFEST_PATH = 'docs/engineering/evidence/PF-LAYOUT-02/manifest.json';
+// Reviewed historical digests of the two test inputs migrated by PF-CI-REPAIR-01.
+const HISTORICAL_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
+  'tests/fixed-layout.test.ts': '8e271525de24c51847e76001c96b2c6e60a0f0c829d47152bc526cee70cd5ac1',
+  'tests/fixed-layout-init.test.ts': 'b047936964ce30d14dcbeae297c0ca34daa08b47f9e34dec3a561f619d9bc6ea',
+});
+// Reviewed new SHA-256 bindings for the migrated 01/02 tests inside private V' only.
+// Never refreshed dynamically from the candidate file at runtime.
+const MIGRATED_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
+  'tests/fixed-layout.test.ts': '5c3d5e3752fad419953d4516c7b60c9c10313b3a740b8feb63309eacdda32898',
+  'tests/fixed-layout-init.test.ts': 'd6c8aab7520778dcafb80ed81d69d9a1d82823ba1a07bbe3b87090affcbc3365',
+});
+
+function captureFrozenFixtureId(targetPath: string, parentReal: string, mode = 0o700): FrozenFixtureId {
+  assert.notEqual(targetPath, parentReal, 'system temporary parent itself cannot be a fixture write root');
+  const st = lstatSync(targetPath);
+  assert.ok(st.isDirectory() && !st.isSymbolicLink(), 'fixture root must be a plain directory, not a link');
+  const real = realpathSync(targetPath);
+  assert.equal(real, targetPath, 'fixture root must be canonical');
+  assert.equal(dirname(real), parentReal, 'fixture root must be a direct child of its parent');
+  assert.equal(realpathSync(dirname(real)), parentReal, 'fixture parent realpath must match');
+  assert.equal(st.uid, OWNER_UID, 'fixture root uid mismatch');
+  assert.equal(st.mode & 0o7777, mode, 'fixture root mode mismatch');
+  return Object.freeze({
+    path: real,
+    parentReal,
+    uid: st.uid,
+    dev: Number(st.dev),
+    ino: Number(st.ino),
+    mode: st.mode & 0o7777,
+  });
+}
+
+function fixtureGuard(candidatePath: string, approved: FrozenFixtureId): void {
+  assert.ok(typeof candidatePath === 'string' && candidatePath.length > 0, 'fixture path must be non-empty');
+  assert.notEqual(candidatePath, approved.parentReal, 'a system/parent tmp path must not satisfy the fixture guard');
+  const st = lstatSync(candidatePath);
+  assert.ok(st.isDirectory() && !st.isSymbolicLink(), 'fixture root must be a directory, not a link');
+  const real = realpathSync(candidatePath);
+  assert.equal(real, approved.path, 'fixture root must be the approved canonical path');
+  assert.equal(candidatePath, approved.path, 'fixture input must equal the approved canonical path');
+  assert.equal(dirname(real), approved.parentReal, 'fixture parent mismatch');
+  assert.equal(realpathSync(dirname(real)), approved.parentReal, 'fixture parent realpath mismatch');
+  assert.equal(st.uid, approved.uid, 'fixture uid mismatch');
+  assert.equal(Number(st.dev), approved.dev, 'fixture device mismatch');
+  assert.equal(Number(st.ino), approved.ino, 'fixture inode mismatch');
+  assert.equal(st.mode & 0o7777, approved.mode, 'fixture mode mismatch');
+}
+
+// Self-owned isolated roots created per suite run (no PF_LAYOUT_* env vars read or trusted).
+const PRIVATE_BASE = mkdtempSync(join(TMP_PARENT_REAL, 'pf-layout-03-owned-'));
+chmodSync(PRIVATE_BASE, 0o700);
+const PRIVATE_BASE_ID = captureFrozenFixtureId(PRIVATE_BASE, TMP_PARENT_REAL, 0o700);
+
+const b03Path = mkdtempSync(join(PRIVATE_BASE, 'b03-'));
+chmodSync(b03Path, 0o700);
+const FIXTURE_03: FrozenFixtureId = captureFrozenFixtureId(b03Path, PRIVATE_BASE, 0o700);
+
+const b02Path = mkdtempSync(join(PRIVATE_BASE, 'b02-'));
+chmodSync(b02Path, 0o700);
+const FIXTURE_02: FrozenFixtureId = captureFrozenFixtureId(b02Path, PRIVATE_BASE, 0o700);
+
+const sentinelDirPath = mkdtempSync(join(PRIVATE_BASE, 'sentinel-'));
+chmodSync(sentinelDirPath, 0o700);
+const SENTINEL_DIR_ID: FrozenFixtureId = captureFrozenFixtureId(sentinelDirPath, PRIVATE_BASE, 0o700);
+const SENTINEL_FILE = join(sentinelDirPath, 'keep.txt');
+writeFileSync(SENTINEL_FILE, 'pf-layout-03 outside sentinel\n');
+
+const ownedTempDirs: FrozenFixtureId[] = [];
+function registerOwnedTempDir(id: FrozenFixtureId): void {
+  ownedTempDirs.push(id);
+}
+
+after(() => {
+  const residuals: string[] = [];
+  for (const id of [...ownedTempDirs].reverse()) {
+    try {
+      fixtureGuard(id.path, id);
+      rmSync(id.path, { recursive: true, force: true });
+    } catch (err) {
+      residuals.push(`refused cleanup for ${id.path}: ${String(err)}`);
+    }
+  }
+  for (const id of [SENTINEL_DIR_ID, FIXTURE_02, FIXTURE_03]) {
+    try {
+      fixtureGuard(id.path, id);
+      rmSync(id.path, { recursive: true, force: true });
+    } catch (err) {
+      residuals.push(`refused cleanup for ${id.path}: ${String(err)}`);
+    }
+  }
+  try {
+    fixtureGuard(PRIVATE_BASE, PRIVATE_BASE_ID);
+    const remaining = readdirSync(PRIVATE_BASE);
+    if (remaining.length > 0) residuals.push(`PRIVATE_BASE not empty: ${remaining.join(', ')}`);
+    else rmSync(PRIVATE_BASE, { recursive: true, force: true });
+  } catch (err) {
+    residuals.push(`refused PRIVATE_BASE cleanup (${PRIVATE_BASE}): ${String(err)}`);
+  }
+  if (residuals.length > 0) {
+    throw new Error('PF-LAYOUT-03 fixture cleanup blocked: ' + residuals.join(' | '));
+  }
+});
 
 function walkFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -744,30 +855,255 @@ function formatCode(fn: () => unknown): string {
   return 'NO_ERROR';
 }
 
+interface VPrimeExpectation {
+  readonly root: string;
+  readonly parentCommit: string;
+  readonly parentTree: string;
+  readonly setupCommit: string;
+  readonly setupTree: string;
+  readonly packagePath: string;
+  readonly bookPath: string;
+  readonly packageSha256: string;
+  readonly bookSha256: string;
+  readonly addedPaths: readonly string[];
+  readonly sevenInputs: ReadonlyArray<{ readonly name: string; readonly expectedSha256: string; readonly historicalSha256: string; readonly migrated: boolean }>;
+  readonly untrackedFiles: Readonly<Record<string, string>>;
+}
+
+function isolatedGitEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+  return {
+    PATH: process.env.PATH ?? '/usr/bin:/bin',
+    TMPDIR: TMP_PARENT_REAL,
+    GIT_CONFIG_NOSYSTEM: '1',
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_TERMINAL_PROMPT: '0',
+    LC_ALL: 'C',
+    GIT_AUTHOR_NAME: 'PF Layout 03 Fixture',
+    GIT_AUTHOR_EMAIL: 'layout03-fixture@example.invalid',
+    GIT_AUTHOR_DATE: '2026-12-19T00:00:00Z',
+    GIT_COMMITTER_NAME: 'PF Layout 03 Fixture',
+    GIT_COMMITTER_EMAIL: 'layout03-fixture@example.invalid',
+    GIT_COMMITTER_DATE: '2026-12-19T00:00:00Z',
+    ...extra,
+  };
+}
+
+function gitIn(cwd: string, args: readonly string[], extraEnv: NodeJS.ProcessEnv = {}): string {
+  return execFileSync('git', ['--no-optional-locks', '-c', 'core.quotePath=false', '-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', ...args], {
+    cwd,
+    env: isolatedGitEnv(extraEnv),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+}
+
+function createVPrimeRepo(label: string): { id: FrozenFixtureId; expected: VPrimeExpectation } {
+  const pkgBytes = readFileSync(join(CANDIDATE_ROOT, HISTORICAL_03_TASK_PATH));
+  const bookBytes = readFileSync(join(CANDIDATE_ROOT, HISTORICAL_03_BOOK_PATH));
+  assert.equal(ownSha256Hex(pkgBytes), HISTORICAL_03_TASK_SHA256, 'historical 03 task package sha256 mismatch');
+  assert.equal(ownSha256Hex(bookBytes), HISTORICAL_03_BOOK_SHA256, 'historical 03 task book sha256 mismatch');
+  const pkg = JSON.parse(pkgBytes.toString('utf8')) as {
+    id: string; plan_version: number; allowed_paths: string[]; criteria: { id: string }[];
+    planning_source: { inputs: { name: string; sha256: string }[] }; experience: { candidates: unknown[] };
+  };
+  const inRepoInputs = pkg.planning_source.inputs.filter((item) => !item.name.startsWith('/'));
+  assert.equal(inRepoInputs.length, 7, 'exact 7 in-repo inputs required');
+  const sevenInputs = inRepoInputs.map((item) => {
+    const migrated = Object.hasOwn(MIGRATED_TEST_SHA256, item.name);
+    const bytes = readFileSync(join(CANDIDATE_ROOT, item.name));
+    const currentSha = ownSha256Hex(bytes);
+    if (migrated) {
+      assert.equal(item.sha256, HISTORICAL_TEST_SHA256[item.name], 'historical digest mismatch for ' + item.name);
+      assert.equal(currentSha, MIGRATED_TEST_SHA256[item.name], 'migrated digest mismatch for ' + item.name);
+    } else {
+      assert.equal(currentSha, item.sha256, 'unchanged historical input mismatch for ' + item.name);
+    }
+    return Object.freeze({ name: item.name, expectedSha256: currentSha, historicalSha256: item.sha256, migrated });
+  });
+
+  fixtureGuard(PRIVATE_BASE, PRIVATE_BASE_ID);
+  const root = mkdtempSync(join(PRIVATE_BASE, 'vprime-' + label + '-'));
+  chmodSync(root, 0o700);
+  const id = captureFrozenFixtureId(root, PRIVATE_BASE, 0o700);
+  registerOwnedTempDir(id);
+
+  gitIn(root, ['init', '-q', '-b', 'main']);
+  for (const input of sevenInputs) {
+    const target = join(root, input.name);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, readFileSync(join(CANDIDATE_ROOT, input.name)));
+  }
+  gitIn(root, ['add', '-A']);
+  gitIn(root, ['commit', '-qm', 'synthetic parent J-prime']);
+  const parentCommit = gitIn(root, ['rev-parse', 'HEAD']);
+  const parentTree = gitIn(root, ['rev-parse', 'HEAD^{tree}']);
+
+  for (const [rel, data] of [[HISTORICAL_03_TASK_PATH, pkgBytes], [HISTORICAL_03_BOOK_PATH, bookBytes]] as const) {
+    const target = join(root, rel);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, data);
+  }
+  gitIn(root, ['add', '--', HISTORICAL_03_TASK_PATH, HISTORICAL_03_BOOK_PATH]);
+  gitIn(root, ['commit', '-qm', 'synthetic setup S-prime']);
+  const setupCommit = gitIn(root, ['rev-parse', 'HEAD']);
+  const setupTree = gitIn(root, ['rev-parse', 'HEAD^{tree}']);
+
+  const untrackedFiles: Record<string, string> = {};
+  for (const rel of ['src/core/fixed-layout-custody.ts', 'tests/fixed-layout-custody.test.ts']) {
+    const bytes = readFileSync(join(CANDIDATE_ROOT, rel));
+    const target = join(root, rel);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, bytes);
+    untrackedFiles[rel] = ownSha256Hex(bytes);
+  }
+
+  const expected: VPrimeExpectation = Object.freeze({
+    root,
+    parentCommit,
+    parentTree,
+    setupCommit,
+    setupTree,
+    packagePath: HISTORICAL_03_TASK_PATH,
+    bookPath: HISTORICAL_03_BOOK_PATH,
+    packageSha256: HISTORICAL_03_TASK_SHA256,
+    bookSha256: HISTORICAL_03_BOOK_SHA256,
+    addedPaths: Object.freeze(['A\t' + HISTORICAL_03_TASK_PATH, 'A\t' + HISTORICAL_03_BOOK_PATH]),
+    sevenInputs: Object.freeze(sevenInputs),
+    untrackedFiles: Object.freeze(untrackedFiles),
+  });
+  return { id, expected };
+}
+
+const VPRIME_VERIFIER_SCRIPT = [
+  "import assert from 'node:assert/strict';",
+  "import { execFileSync } from 'node:child_process';",
+  "import { createHash } from 'node:crypto';",
+  "import { lstatSync, readFileSync, realpathSync } from 'node:fs';",
+  "import { join } from 'node:path';",
+  "const input = JSON.parse(readFileSync(0, 'utf8'));",
+  "const { expectedRoot, expected } = input;",
+  "const cwdReal = realpathSync(process.cwd());",
+  "const rootReal = realpathSync(expectedRoot);",
+  "assert.equal(cwdReal, rootReal, 'cwd-mismatch');",
+  "assert.equal(rootReal, expected.root, 'root-mismatch');",
+  "const git = (...args) => execFileSync('git', ['--no-optional-locks', '-c', 'core.quotePath=false', ...args], { cwd: rootReal, encoding: 'utf8', env: { PATH: process.env.PATH ?? '/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' } }).trim();",
+  "const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');",
+  "assert.equal(git('remote'), '', 'remote-present');",
+  "assert.equal(git('rev-parse', 'HEAD'), expected.setupCommit, 'setup-commit-mismatch');",
+  "assert.equal(git('rev-parse', 'HEAD^{tree}'), expected.setupTree, 'setup-tree-mismatch');",
+  "assert.equal(git('log', '-1', '--format=%P', 'HEAD'), expected.parentCommit, 'parent-commit-mismatch');",
+  "assert.equal(git('rev-parse', expected.parentCommit + '^{tree}'), expected.parentTree, 'parent-tree-mismatch');",
+  "const added = git('diff', '--name-status', '--no-renames', expected.parentCommit, 'HEAD').split('\\n').filter(Boolean);",
+  "assert.deepEqual(added, expected.addedPaths, 'added-paths-mismatch');",
+  "assert.equal(git('diff', '--cached', '--name-status', 'HEAD'), '', 'index-dirty');",
+  "assert.equal(git('diff', '--name-status'), '', 'tracked-worktree-dirty');",
+  "const status = git('status', '--porcelain=v1', '--untracked-files=all').split('\\n').filter(Boolean).sort();",
+  "const wantUntracked = Object.keys(expected.untrackedFiles).sort().map((p) => '?? ' + p);",
+  "assert.deepEqual(status, wantUntracked, 'untracked-set-mismatch');",
+  "assert.equal(sha(join(rootReal, expected.packagePath)), expected.packageSha256, 'package-sha-mismatch');",
+  "assert.equal(sha(join(rootReal, expected.bookPath)), expected.bookSha256, 'book-sha-mismatch');",
+  "for (const row of expected.sevenInputs) { const fp = join(rootReal, row.name); let bytes; try { bytes = readFileSync(fp); } catch (err) { const code = err && typeof err === 'object' ? err.code : undefined; if (code === 'ENOENT') assert.fail('input-missing:' + row.name); if (code === 'EACCES' || code === 'EPERM') assert.fail('input-unreadable:' + row.name); throw err; } assert.equal(createHash('sha256').update(bytes).digest('hex'), row.expectedSha256, 'input-sha-mismatch:' + row.name); }",
+  "for (const [rel, want] of Object.entries(expected.untrackedFiles)) { const fp = join(rootReal, rel); const st = lstatSync(fp); assert.ok(st.isFile() && !st.isSymbolicLink(), 'untracked-not-regular:' + rel); assert.equal(sha(fp), want, 'untracked-sha-mismatch:' + rel); }",
+  "process.stdout.write('OK');",
+].join('\n');
+
+function runVPrimeVerifier(childCwd: string, expectedRoot: string, expected: VPrimeExpectation): { ok: boolean; stderr: string } {
+  try {
+    execFileSync(process.execPath, ['--input-type=module', '-e', VPRIME_VERIFIER_SCRIPT], {
+      cwd: childCwd,
+      input: JSON.stringify({ expectedRoot, expected }),
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+      timeout: 30_000,
+    });
+    return { ok: true, stderr: '' };
+  } catch (error) {
+    const err = error as { stderr?: string | Buffer; message?: string };
+    return { ok: false, stderr: String(err.stderr ?? err.message ?? '') };
+  }
+}
+
+function cloneVPrimeCopy(src: { id: FrozenFixtureId; expected: VPrimeExpectation }, label: string): { id: FrozenFixtureId; expected: VPrimeExpectation } {
+  fixtureGuard(PRIVATE_BASE, PRIVATE_BASE_ID);
+  const dest = mkdtempSync(join(PRIVATE_BASE, 'vprime-mut-' + label + '-'));
+  cpSync(src.id.path, dest, { recursive: true });
+  chmodSync(dest, 0o700);
+  const id = captureFrozenFixtureId(dest, PRIVATE_BASE, 0o700);
+  registerOwnedTempDir(id);
+  return { id, expected: Object.freeze({ ...src.expected, root: id.path }) };
+}
+
 test('C1: verification checkout equals the frozen S identity and the single-parent package setup', () => {
-  const root = process.env.PF_LAYOUT_VERIFY_ROOT;
-  assert.ok(typeof root === 'string' && root.length > 0, 'PF_LAYOUT_VERIFY_ROOT must be set');
-  assert.equal(realpathSync(process.cwd()), realpathSync(root as string), 'cwd must be the verification checkout');
-  assert.equal(process.env.PF_LAYOUT_BASE, 'e05f023aefb3c1ed70d040018f72cec584133ad6', 'PF_LAYOUT_BASE must import the externally issued S');
-  const git = (...args: string[]): string => execFileSync('git', ['-C', root as string, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8' }).trim();
-  assert.equal(git('rev-parse', 'HEAD'), 'e05f023aefb3c1ed70d040018f72cec584133ad6');
-  assert.equal(git('rev-parse', 'HEAD^{tree}'), 'f4b662f12bd8aa69805c178eba1e1976433a0380');
-  assert.equal(git('log', '-1', '--format=%P', 'HEAD'), '2d1f2252f17ccc98700ae0c8317a38fcff89bd99');
-  assert.equal(git('rev-parse', '2d1f2252f17ccc98700ae0c8317a38fcff89bd99^{tree}'), '70ef2b51d546bcb37cab97b47cb0b04fb3727f94');
-  const added = git('diff', '--name-status', '--no-renames', '2d1f2252f17ccc98700ae0c8317a38fcff89bd99', 'HEAD').split('\n').filter(Boolean);
-  assert.deepEqual(added, [
-    'A\tdocs/engineering/tasks/PF-LAYOUT-03.task.json',
-    'A\tdocs/engineering/tasks/任务书-PF-LAYOUT-03.md',
-  ]);
-  assert.equal(git('diff', '--name-status', 'HEAD'), '', 'no tracked file differs from the frozen S tree');
-  const status = git('status', '--porcelain').split('\n').filter(Boolean).sort();
-  assert.deepEqual(status, ['?? src/core/fixed-layout-custody.ts', '?? tests/fixed-layout-custody.test.ts'], 'only the two test-session files may be untracked in V; no extra temp artifacts');
+  const vp = createVPrimeRepo('c1-setup');
+  const good = runVPrimeVerifier(vp.id.path, vp.id.path, vp.expected);
+  assert.equal(good.ok, true, good.stderr);
+
+  // Non-destructive expectation/cwd negatives.
+  assert.match(runVPrimeVerifier(FIXTURE_03.path, vp.id.path, vp.expected).stderr, /cwd-mismatch/);
+  assert.match(runVPrimeVerifier(FIXTURE_03.path, FIXTURE_03.path, vp.expected).stderr, /root-mismatch/);
+  assert.match(runVPrimeVerifier(vp.id.path, vp.id.path, { ...vp.expected, setupCommit: '0'.repeat(40) }).stderr, /setup-commit-mismatch/);
+  assert.match(runVPrimeVerifier(vp.id.path, vp.id.path, { ...vp.expected, setupTree: '1'.repeat(40) }).stderr, /setup-tree-mismatch/);
+  assert.match(runVPrimeVerifier(vp.id.path, vp.id.path, { ...vp.expected, parentCommit: '2'.repeat(40) }).stderr, /parent-commit-mismatch/);
+  assert.match(runVPrimeVerifier(vp.id.path, vp.id.path, { ...vp.expected, parentTree: '3'.repeat(40) }).stderr, /parent-tree-mismatch/);
+
+  // Same tree, different commit OID (amended message/date).
+  const sameTree = cloneVPrimeCopy(vp, 'same-tree');
+  gitIn(sameTree.id.path, ['commit', '--amend', '-qm', 'synthetic setup S-prime different oid'], {
+    GIT_COMMITTER_DATE: '2026-12-19T00:00:01Z',
+  });
+  assert.equal(gitIn(sameTree.id.path, ['rev-parse', 'HEAD^{tree}']), vp.expected.setupTree);
+  assert.notEqual(gitIn(sameTree.id.path, ['rev-parse', 'HEAD']), vp.expected.setupCommit);
+  assert.match(runVPrimeVerifier(sameTree.id.path, sameTree.id.path, sameTree.expected).stderr, /setup-commit-mismatch/);
+
+  // Tampered package byte, tampered book byte.
+  const badPkg = cloneVPrimeCopy(vp, 'bad-pkg');
+  const pkgFp = join(badPkg.id.path, HISTORICAL_03_TASK_PATH);
+  const pkgBuf = Buffer.from(readFileSync(pkgFp));
+  pkgBuf[pkgBuf.length - 1] = pkgBuf[pkgBuf.length - 1]! === 0x0a ? 0x20 : 0x0a;
+  writeFileSync(pkgFp, pkgBuf);
+  assert.match(runVPrimeVerifier(badPkg.id.path, badPkg.id.path, badPkg.expected).stderr, /tracked-worktree-dirty|package-sha-mismatch/);
+  gitIn(badPkg.id.path, ['add', HISTORICAL_03_TASK_PATH]);
+  gitIn(badPkg.id.path, ['commit', '--amend', '-qm', 'tampered pkg commit']);
+  const badPkgNewHead = gitIn(badPkg.id.path, ['rev-parse', 'HEAD']);
+  const badPkgNewTree = gitIn(badPkg.id.path, ['rev-parse', 'HEAD^{tree}']);
+  assert.match(runVPrimeVerifier(badPkg.id.path, badPkg.id.path, { ...badPkg.expected, setupCommit: badPkgNewHead, setupTree: badPkgNewTree }).stderr, /package-sha-mismatch/);
+
+  const badBook = cloneVPrimeCopy(vp, 'bad-book');
+  const bookFp = join(badBook.id.path, HISTORICAL_03_BOOK_PATH);
+  writeFileSync(bookFp, Buffer.concat([readFileSync(bookFp), Buffer.from(' ')]));
+  gitIn(badBook.id.path, ['add', HISTORICAL_03_BOOK_PATH]);
+  gitIn(badBook.id.path, ['commit', '--amend', '-qm', 'tampered book commit']);
+  assert.match(runVPrimeVerifier(badBook.id.path, badBook.id.path, {
+    ...badBook.expected,
+    setupCommit: gitIn(badBook.id.path, ['rev-parse', 'HEAD']),
+    setupTree: gitIn(badBook.id.path, ['rev-parse', 'HEAD^{tree}']),
+  }).stderr, /book-sha-mismatch/);
+
+  // Tracked worktree dirty and staged index pollution.
+  const dirtyWork = cloneVPrimeCopy(vp, 'dirty-work');
+  writeFileSync(join(dirtyWork.id.path, HISTORICAL_03_BOOK_PATH), Buffer.concat([readFileSync(join(dirtyWork.id.path, HISTORICAL_03_BOOK_PATH)), Buffer.from('x')]));
+  assert.match(runVPrimeVerifier(dirtyWork.id.path, dirtyWork.id.path, dirtyWork.expected).stderr, /tracked-worktree-dirty/);
+
+  const dirtyIndex = cloneVPrimeCopy(vp, 'dirty-index');
+  writeFileSync(join(dirtyIndex.id.path, 'extra-staged.txt'), 'staged\n');
+  gitIn(dirtyIndex.id.path, ['add', 'extra-staged.txt']);
+  assert.match(runVPrimeVerifier(dirtyIndex.id.path, dirtyIndex.id.path, dirtyIndex.expected).stderr, /index-dirty/);
+
+  // Extra 3rd untracked file and missing 1 of the 2 required untracked files.
+  const extraUntracked = cloneVPrimeCopy(vp, 'extra-untracked');
+  writeFileSync(join(extraUntracked.id.path, 'stray.txt'), 'stray\n');
+  assert.match(runVPrimeVerifier(extraUntracked.id.path, extraUntracked.id.path, extraUntracked.expected).stderr, /untracked-set-mismatch/);
+
+  const missingUntracked = cloneVPrimeCopy(vp, 'missing-untracked');
+  rmSync(join(missingUntracked.id.path, 'tests/fixed-layout-custody.test.ts'));
+  assert.match(runVPrimeVerifier(missingUntracked.id.path, missingUntracked.id.path, missingUntracked.expected).stderr, /untracked-set-mismatch/);
 });
 
 test('C1: planning-source originals match recorded SHA-256 and the task package stays frozen', () => {
-  const root = process.env.PF_LAYOUT_VERIFY_ROOT as string;
-  const pkgPath = join(root, 'docs/engineering/tasks/PF-LAYOUT-03.task.json');
-  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
+  const pkgBytes = readFileSync(join(CANDIDATE_ROOT, HISTORICAL_03_TASK_PATH));
+  assert.equal(ownSha256Hex(pkgBytes), HISTORICAL_03_TASK_SHA256);
+  assert.equal(ownSha256Hex(readFileSync(join(CANDIDATE_ROOT, HISTORICAL_03_BOOK_PATH))), HISTORICAL_03_BOOK_SHA256);
+  const pkg = JSON.parse(pkgBytes.toString('utf8')) as {
     id: string; plan_version: number; allowed_paths: string[]; criteria: { id: string }[];
     planning_source: { inputs: { name: string; sha256: string }[] }; experience: { candidates: unknown[] };
   };
@@ -776,23 +1112,131 @@ test('C1: planning-source originals match recorded SHA-256 and the task package 
   assert.deepEqual(pkg.criteria.map((c) => c.id), ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9']);
   assert.equal(pkg.allowed_paths.length, 13);
   assert.equal(pkg.experience.candidates.length, 0);
-  let inRepo = 0;
-  for (const input of pkg.planning_source.inputs) {
-    if (input.name.startsWith('/')) continue;
-    inRepo += 1;
-    assert.equal(ownSha256Hex(readFileSync(join(root, input.name))), input.sha256, 'original sha256 drift: ' + input.name);
+
+  // Verify the 2 old digests against original 01/02 manifests.
+  const m01 = JSON.parse(readFileSync(join(CANDIDATE_ROOT, HISTORICAL_01_MANIFEST_PATH), 'utf8')) as {
+    finalSourceDigests: Record<string, string>;
+  };
+  const m02 = JSON.parse(readFileSync(join(CANDIDATE_ROOT, HISTORICAL_02_MANIFEST_PATH), 'utf8')) as {
+    sourceSha256: Record<string, string>;
+  };
+  assert.equal(m01.finalSourceDigests['tests/fixed-layout.test.ts'], HISTORICAL_TEST_SHA256['tests/fixed-layout.test.ts']);
+  assert.equal(m02.sourceSha256['tests/fixed-layout-init.test.ts'], HISTORICAL_TEST_SHA256['tests/fixed-layout-init.test.ts']);
+
+  const inRepo = pkg.planning_source.inputs.filter((item) => !item.name.startsWith('/'));
+  assert.equal(inRepo.length, 7);
+  for (const input of inRepo) {
+    const currentSha = ownSha256Hex(readFileSync(join(CANDIDATE_ROOT, input.name)));
+    if (Object.hasOwn(MIGRATED_TEST_SHA256, input.name)) {
+      assert.equal(input.sha256, HISTORICAL_TEST_SHA256[input.name], 'historical digest drift: ' + input.name);
+      assert.equal(currentSha, MIGRATED_TEST_SHA256[input.name], 'migrated test digest drift: ' + input.name);
+    } else {
+      assert.equal(currentSha, input.sha256, 'original sha256 drift: ' + input.name);
+    }
   }
-  assert.ok(inRepo >= 7, 'at least the in-repo planning originals were checked');
-  assert.equal(ownSha256Hex(readFileSync(join(root, 'docs/engineering/tasks/任务书-PF-LAYOUT-03.md'))).length, 64);
+
+  // Every single one of the 7 inputs must fail verification if 1 byte is swapped (clean J'->S' rebuild) or omitted inside V'.
+  const vp = createVPrimeRepo('c1-inputs');
+  for (let i = 0; i < vp.expected.sevenInputs.length; i += 1) {
+    const row = vp.expected.sevenInputs[i]!;
+    const mutated = cloneVPrimeCopy(vp, 'inp-' + i);
+    // Reset to J', flip 1 byte in input i, commit clean J'', re-add exact pkg/book as clean S''.
+    gitIn(mutated.id.path, ['reset', '--hard', vp.expected.parentCommit]);
+    const target = join(mutated.id.path, row.name);
+    const buf = Buffer.from(readFileSync(target));
+    buf[0] = buf[0]! ^ 0x01;
+    writeFileSync(target, buf);
+    gitIn(mutated.id.path, ['add', row.name]);
+    gitIn(mutated.id.path, ['commit', '--amend', '-qm', 'tampered parent J-double-prime ' + i]);
+    const newParent = gitIn(mutated.id.path, ['rev-parse', 'HEAD']);
+    const newParentTree = gitIn(mutated.id.path, ['rev-parse', 'HEAD^{tree}']);
+    for (const rel of [HISTORICAL_03_TASK_PATH, HISTORICAL_03_BOOK_PATH]) {
+      const dst = join(mutated.id.path, rel);
+      mkdirSync(dirname(dst), { recursive: true });
+      writeFileSync(dst, readFileSync(join(CANDIDATE_ROOT, rel)));
+    }
+    gitIn(mutated.id.path, ['add', '--', HISTORICAL_03_TASK_PATH, HISTORICAL_03_BOOK_PATH]);
+    gitIn(mutated.id.path, ['commit', '-qm', 'clean setup S-double-prime ' + i]);
+    const newSetup = gitIn(mutated.id.path, ['rev-parse', 'HEAD']);
+    const newSetupTree = gitIn(mutated.id.path, ['rev-parse', 'HEAD^{tree}']);
+    const res = runVPrimeVerifier(mutated.id.path, mutated.id.path, {
+      ...mutated.expected,
+      parentCommit: newParent,
+      parentTree: newParentTree,
+      setupCommit: newSetup,
+      setupTree: newSetupTree,
+    });
+    assert.equal(res.ok, false, 'tampered input must fail: ' + row.name);
+    assert.match(res.stderr, new RegExp('input-sha-mismatch:' + row.name.replaceAll('.', '\\.')), row.name);
+  }
+  // Clean J''->S'' omission of input 0 must hit the verifier's dedicated missing-input branch (not tracked-worktree-dirty).
+  const omittedRow = vp.expected.sevenInputs[0]!;
+  const omitted = cloneVPrimeCopy(vp, 'inp-omit');
+  gitIn(omitted.id.path, ['reset', '--hard', vp.expected.parentCommit]);
+  gitIn(omitted.id.path, ['rm', '--', omittedRow.name]);
+  gitIn(omitted.id.path, ['commit', '--amend', '-qm', 'omitted input parent J-double-prime']);
+  const omitParent = gitIn(omitted.id.path, ['rev-parse', 'HEAD']);
+  const omitParentTree = gitIn(omitted.id.path, ['rev-parse', 'HEAD^{tree}']);
+  for (const rel of [HISTORICAL_03_TASK_PATH, HISTORICAL_03_BOOK_PATH]) {
+    const dst = join(omitted.id.path, rel);
+    mkdirSync(dirname(dst), { recursive: true });
+    writeFileSync(dst, readFileSync(join(CANDIDATE_ROOT, rel)));
+  }
+  gitIn(omitted.id.path, ['add', '--', HISTORICAL_03_TASK_PATH, HISTORICAL_03_BOOK_PATH]);
+  gitIn(omitted.id.path, ['commit', '-qm', 'clean setup S-double-prime omitted input']);
+  const omitSetup = gitIn(omitted.id.path, ['rev-parse', 'HEAD']);
+  const omitSetupTree = gitIn(omitted.id.path, ['rev-parse', 'HEAD^{tree}']);
+  const omitRes = runVPrimeVerifier(omitted.id.path, omitted.id.path, {
+    ...omitted.expected,
+    parentCommit: omitParent,
+    parentTree: omitParentTree,
+    setupCommit: omitSetup,
+    setupTree: omitSetupTree,
+  });
+  assert.equal(omitRes.ok, false, 'omitted input must fail: ' + omittedRow.name);
+  assert.match(omitRes.stderr, new RegExp('input-missing:' + omittedRow.name.replaceAll('.', '\\.')), omittedRow.name);
 });
 
 test('C1: B03 and B02 fixture roots pass only their independently approved identity tuples', () => {
-  fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', FIXTURE_03);
-  fixtureGuard('PF_LAYOUT_FIXTURE_PARENT', FIXTURE_02);
+  const sentinelBefore = readFileSync(SENTINEL_FILE, 'utf8');
+  fixtureGuard(FIXTURE_03.path, FIXTURE_03);
+  fixtureGuard(FIXTURE_02.path, FIXTURE_02);
+  assert.notEqual(FIXTURE_03.path, FIXTURE_02.path);
   assert.notEqual(FIXTURE_03.ino, FIXTURE_02.ino);
-  assert.throws(() => fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', FIXTURE_02), 'B02 inode must not satisfy the B03 guard');
-  assert.throws(() => fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', { ...FIXTURE_03, path: '/private/tmp' }), 'a system tmp path must not satisfy the approved guard');
-  assert.throws(() => fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', { ...FIXTURE_03, mode: 0o755 }), 'a wrong mode tuple must not satisfy the guard');
+  assert.throws(() => fixtureGuard(FIXTURE_03.path, FIXTURE_02), 'B02 identity must not satisfy the B03 guard');
+  assert.throws(() => fixtureGuard(FIXTURE_02.path, FIXTURE_03), 'B03 identity must not satisfy the B02 guard');
+  assert.throws(() => fixtureGuard(TMP_PARENT_REAL, FIXTURE_03), 'system tmp path must not satisfy the guard');
+  assert.throws(() => fixtureGuard(PRIVATE_BASE, FIXTURE_03), 'parent path must not satisfy the guard');
+  assert.throws(() => fixtureGuard(FIXTURE_03.path, { ...FIXTURE_03, path: TMP_PARENT_REAL }));
+  assert.throws(() => fixtureGuard(FIXTURE_03.path, { ...FIXTURE_03, mode: 0o755 }), 'wrong mode tuple must not satisfy the guard');
+  assert.throws(() => fixtureGuard(FIXTURE_03.path, { ...FIXTURE_03, uid: FIXTURE_03.uid + 1 }));
+  assert.throws(() => fixtureGuard(FIXTURE_03.path, { ...FIXTURE_03, dev: FIXTURE_03.dev + 1 }));
+  assert.throws(() => fixtureGuard(FIXTURE_03.path, { ...FIXTURE_03, ino: FIXTURE_03.ino + 1 }));
+  assert.throws(() => fixtureGuard(FIXTURE_03.path, { ...FIXTURE_03, parentReal: TMP_PARENT_REAL }));
+
+  // Symlink and same-name directory replacement must both fail.
+  const alias = join(PRIVATE_BASE, 'alias-b03');
+  symlinkSync(FIXTURE_03.path, alias);
+  try {
+    assert.throws(() => fixtureGuard(alias, FIXTURE_03));
+  } finally {
+    unlinkSync(alias);
+  }
+  const probe = join(PRIVATE_BASE, 'replace-probe');
+  mkdirSync(probe, { mode: 0o700 });
+  const probeId = captureFrozenFixtureId(probe, PRIVATE_BASE, 0o700);
+  fixtureGuard(probe, probeId);
+  chmodSync(probe, 0o755);
+  assert.throws(() => fixtureGuard(probe, probeId));
+  chmodSync(probe, 0o700);
+  rmdirSync(probe);
+  mkdirSync(probe, { mode: 0o700 });
+  try {
+    assert.throws(() => fixtureGuard(probe, probeId));
+  } finally {
+    rmSync(probe, { recursive: true, force: true });
+  }
+  assert.equal(readFileSync(SENTINEL_FILE, 'utf8'), sentinelBefore);
 });
 
 test('C1: wrong seat, principal, capability scope, object or window is rejected with no state change and no payload read', () => {
@@ -855,7 +1299,7 @@ test('C1: wrong seat, principal, capability scope, object or window is rejected 
 });
 
 test('C1: the new core is pure, un-wired and import causes no external action or write', async () => {
-  const root = process.env.PF_LAYOUT_VERIFY_ROOT as string;
+  const root = CANDIDATE_ROOT;
   const corePath = join(root, 'src/core/fixed-layout-custody.ts');
   const coreSource = readFileSync(corePath, 'utf8');
   assert.doesNotMatch(coreSource, /from\s+['"](?:node:)?(?:fs|fs\/promises|child_process|net|http|https|worker_threads|os|process|readline)['"]/, 'core must not import I/O modules');
@@ -1437,18 +1881,13 @@ function emitEvidence(name: string, value: unknown): void {
 }
 
 function createB03Workdir(label: string): { x: string; cleanup: () => void } {
-  fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', FIXTURE_03);
+  fixtureGuard(FIXTURE_03.path, FIXTURE_03);
   const x = mkdtempSync(join(FIXTURE_03.path, 'pf03-' + label + '-'));
   chmodSync(x, 0o700);
-  const st = lstatSync(x);
-  assert.ok(st.isDirectory() && !st.isSymbolicLink(), 'X must be a plain directory');
-  assert.equal(st.uid, FIXTURE_03.uid);
-  assert.equal(st.dev, FIXTURE_03.dev);
-  assert.equal(st.mode & 0o7777, 0o700);
-  assert.equal(realpathSync(x), x);
+  const childId = captureFrozenFixtureId(x, FIXTURE_03.path, 0o700);
   const cleanup = (): void => {
     if (existsSync(x)) {
-      assert.equal(realpathSync(x), x);
+      fixtureGuard(x, childId);
       rmSync(x, { recursive: true, force: true });
     }
   };
@@ -1706,7 +2145,7 @@ function mkdirPlain(root: string, name: string): string {
 }
 
 test('C5: independent B1 copy restores from an empty root after main is isolated; read-source audit and independent full-chain recomputation', () => {
-  fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', FIXTURE_03);
+  fixtureGuard(FIXTURE_03.path, FIXTURE_03);
   const work = createB03Workdir('c5-isolated');
   try {
     const x = work.x;
@@ -1828,7 +2267,7 @@ test('C5: independent B1 copy restores from an empty root after main is isolated
 });
 
 test('C5: wrong custody/time/location/link/source/fake proof and disk faults never yield success or backfill authority', () => {
-  fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', FIXTURE_03);
+  fixtureGuard(FIXTURE_03.path, FIXTURE_03);
   const h = makeHarness('c5-negative');
   prepareIssued(h);
   doBackup(h, 'B1');
@@ -1996,7 +2435,7 @@ test('C5: wrong custody/time/location/link/source/fake proof and disk faults nev
 // ---------------------------------------------------------------------------
 
 test('C6: pre-issuance approval revocation seals the version, conflicts fail loudly, and old views cannot bypass the current checkpoint', () => {
-  fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', FIXTURE_03);
+  fixtureGuard(FIXTURE_03.path, FIXTURE_03);
   const h = makeHarness('c6-pre-issue');
   prepareB0R0(h);
   assert.equal(h.authority.state, 'approved');
@@ -2076,7 +2515,7 @@ test('C6: pre-issuance approval revocation seals the version, conflicts fail lou
 });
 
 test('C6: post-issuance issuer revocation seals use, the disconnected B2 copy independently restores the revocation, and old snapshots stay unprivileged', () => {
-  fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', FIXTURE_03);
+  fixtureGuard(FIXTURE_03.path, FIXTURE_03);
   const h = makeHarness('c6-post-issue');
   prepareB1R1(h);
   assert.equal(h.authority.state, 'issued'); assert.equal(h.chain.length, 3);
@@ -2172,7 +2611,7 @@ test('C6: post-issuance issuer revocation seals use, the disconnected B2 copy in
 });
 
 test('C6: post-issuance approval revocation seals both roles, duplicate/conflict/unauthorized paths leave state untouched, and sibling objects stay healthy', () => {
-  fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', FIXTURE_03);
+  fixtureGuard(FIXTURE_03.path, FIXTURE_03);
   const h = makeHarness('c6-post-approval');
   prepareB1R1(h);
   const oldCp = checkpointOf(h);
@@ -2306,7 +2745,7 @@ function casPublishHead(root: string, expectedHeadDigest: string, candidate: Buf
 }
 
 test('C7: issuance and use precondition failures are zero-write, zero-publish, and leave current heads and states untouched', () => {
-  fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', FIXTURE_03);
+  fixtureGuard(FIXTURE_03.path, FIXTURE_03);
   const work = createB03Workdir('c7-preconditions');
   try {
     const x = work.x;
@@ -2386,7 +2825,7 @@ test('C7: issuance and use precondition failures are zero-write, zero-publish, a
 });
 
 test('C7: injected short reads, interrupted writes, readback mismatch and a head-swap race leave only isolated residue or a rejected publish, never a fake success or rollback', () => {
-  fixtureGuard('PF_LAYOUT_03_FIXTURE_PARENT', FIXTURE_03);
+  fixtureGuard(FIXTURE_03.path, FIXTURE_03);
   const beforeB03 = readdirSync(FIXTURE_03.path).sort();
   const work = createB03Workdir('c7-disk-faults');
   let evidence: Record<string, unknown> | null = null;

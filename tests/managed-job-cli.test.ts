@@ -32,9 +32,10 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ManagedLedger, replayScenarioMerged } from '../src/commands/managed-job.ts';
+import { ManagedLedger, jobStatus, replayScenarioMerged } from '../src/commands/managed-job.ts';
 import { JobJournal } from '../src/core/job-journal.ts';
 import { replayScenario } from '../src/core/managed-job.ts';
+import { NOTICE_IDLE_MS, SUSPECTED_IDLE_MS, idleNoticeId } from '../src/core/attempt-observation.ts';
 import { DshNotifyTransport, probeReceiver, resolveNomination } from '../src/core/job-dsh-transport.ts';
 
 const here = dirnameOf(import.meta.url);
@@ -285,16 +286,21 @@ function writePackage(h: Harness, id: string, overrides: Record<string, unknown>
   return rel;
 }
 
-function flow(h: Harness, args: string[], cwd = h.repo): {
+function flow(
+  h: Harness,
+  args: string[],
+  cwd = h.repo,
+  opts?: { nodeArgs?: string[]; env?: NodeJS.ProcessEnv },
+): {
   status: number | null;
   stdout: string;
   stderr: string;
   json: <T>() => T;
 } {
-  const result = spawnSync(process.execPath, [CLI, ...args], {
+  const result = spawnSync(process.execPath, [...(opts?.nodeArgs ?? []), CLI, ...args], {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, FLOW_HOME: h.home, GIT_TERMINAL_PROMPT: '0' },
+    env: { ...process.env, FLOW_HOME: h.home, GIT_TERMINAL_PROMPT: '0', ...(opts?.env ?? {}) },
     timeout: 30_000,
   });
   return {
@@ -363,9 +369,19 @@ function findWorktree(h: Harness, runId: string, attempt: number): string {
 test('M1 flow run --managed persists-first and returns immediately; status is a deterministic read of the journal', (t) => {
   const h = makeHarness(t);
   const pkg = writePackage(h, 'B3-M1');
-  const accept = flow(h, ['run', '--managed', '--task', pkg, '--cmd', `node ${h.scripts.hang}`, ...ledgerArgs(h), '--json']);
+  const m1Hold = join(h.root, 'scripts', 'executor-m1-hold.mjs');
+  writeFileSync(m1Hold, 'setTimeout(() => process.exit(0), 15000);\n');
+  let acceptedPid: number | null = null;
+  t.after(() => {
+    if (acceptedPid !== null) {
+      killGroup(acceptedPid);
+      groupGone(acceptedPid, 5000);
+    }
+  });
+  const accept = flow(h, ['run', '--managed', '--task', pkg, '--cmd', `node ${m1Hold}`, ...ledgerArgs(h), '--json']);
   assert.equal(accept.status, 0, accept.stderr);
   const a = accept.json<{ ok: boolean; accepted: boolean; runId: string; jobId: string; state: string; launched: boolean; pid: number }>();
+  acceptedPid = a.pid;
   assert.equal(a.ok, true);
   assert.equal(a.accepted, true);
   assert.equal(a.state, 'running');
@@ -379,15 +395,76 @@ test('M1 flow run --managed persists-first and returns immediately; status is a 
   assert.ok(!text.includes('"type":"process_exit"'));
   // recovery cannot depend on the original CLI: that process is gone while the child still runs
   assert.equal(groupGone(a.pid, 80), false, 'child should outlive the accepting CLI process');
-  const s1 = flow(h, ['job', 'status', '--run', a.runId, ...ledgerArgs(h), '--json']);
-  const s2 = flow(h, ['job', 'status', '--run', a.runId, ...ledgerArgs(h), '--json']);
-  assert.equal(s1.stdout, s2.stdout, 'status must be a pure function of persisted events');
-  const st = s1.json<{ state: string; versionSource: string; activePolls: number }>();
+
+  const runEvents = text.split('\n')
+    .filter((line) => line.trim() !== '')
+    .map((line) => JSON.parse(line) as { runId: string; type: string; attempt?: number | null; ts: string })
+    .filter((event) => event.runId === a.runId);
+  const started = runEvents.find((event) => event.type === 'attempt_started' && event.attempt === 1);
+  assert.ok(started, 'attempt_started event must exist');
+  const latestEventMs = Math.max(...runEvents.map((event) => Date.parse(event.ts)));
+  const activityEvents = runEvents.filter((event) => event.type === 'progress_reported' || event.type === 'attempt_checkpoint');
+  assert.equal(activityEvents.length, 0, 'fresh hold run has no prior activity events');
+  const baseActivityMs = Date.parse(started.ts);
+  const fixedNowMs = latestEventMs + 1234;
+  const fixedClockPreload = join(h.root, 'scripts', 'fixed-now-preload.mjs');
+  writeFileSync(fixedClockPreload, [
+    'const fixed = Number(process.env.PF_TEST_FIXED_NOW_MS);',
+    "if (!Number.isFinite(fixed)) throw new Error('PF_TEST_FIXED_NOW_MS required');",
+    'Date.now = () => fixed;',
+    '',
+  ].join('\n'));
+  const clockOpts = { nodeArgs: ['--import', fixedClockPreload], env: { PF_TEST_FIXED_NOW_MS: String(fixedNowMs) } };
+  const s1 = flow(h, ['job', 'status', '--run', a.runId, ...ledgerArgs(h), '--json'], h.repo, clockOpts);
+  const s2 = flow(h, ['job', 'status', '--run', a.runId, ...ledgerArgs(h), '--json'], h.repo, clockOpts);
+  assert.equal(s1.status, 0, s1.stderr);
+  assert.equal(s2.status, 0, s2.stderr);
+  assert.equal(s1.stdout, s2.stdout, 'status must be a pure function of persisted events at the same observed instant');
+  const st = s1.json<{
+    projectKey: string;
+    state: string;
+    stateVersion: number;
+    versionSource: string;
+    activePolls: number;
+    attemptObservations: Array<{ attempt: number; idleSinceMs: number | null; suspectedIdle: boolean; notice: { eventId: string; state: string } | null }>;
+    journal: { events: number; outboxPending: string[]; acksEffective: number };
+  }>();
   assert.equal(st.state, 'running');
   assert.equal(st.versionSource, 'events');
   assert.equal(st.activePolls, 0);
+  assert.equal(st.attemptObservations.length, 1);
+  assert.equal(st.attemptObservations[0]!.idleSinceMs, fixedNowMs - baseActivityMs);
+  assert.equal(st.attemptObservations[0]!.suspectedIdle, false);
+  assert.equal(st.attemptObservations[0]!.notice, null);
+
+  // Verify exact idle thresholds (30m and 60m, -1ms and exact) without modifying storage.
+  const storageBefore = ledgerDigest(h.ledger);
+  const expectedNoticeId = idleNoticeId(st.projectKey, a.runId, 1);
+  const thresholds: Array<{ atMs: number; idleMs: number; suspected: boolean; notice: { eventId: string; state: 'due' } | null }> = [
+    { atMs: baseActivityMs + SUSPECTED_IDLE_MS - 1, idleMs: SUSPECTED_IDLE_MS - 1, suspected: false, notice: null },
+    { atMs: baseActivityMs + SUSPECTED_IDLE_MS, idleMs: SUSPECTED_IDLE_MS, suspected: true, notice: null },
+    { atMs: baseActivityMs + NOTICE_IDLE_MS - 1, idleMs: NOTICE_IDLE_MS - 1, suspected: true, notice: null },
+    { atMs: baseActivityMs + NOTICE_IDLE_MS, idleMs: NOTICE_IDLE_MS, suspected: true, notice: { eventId: expectedNoticeId, state: 'due' } },
+  ];
+  for (const tc of thresholds) {
+    const obs = jobStatus({ runId: a.runId, ledgerRoot: h.ledger, observedAtMs: tc.atMs });
+    assert.equal(obs.state, 'running');
+    assert.equal(obs.stateVersion, st.stateVersion);
+    assert.equal(obs.versionSource, 'events');
+    assert.equal(obs.activePolls, 0);
+    assert.equal(obs.journal.events, st.journal.events);
+    assert.deepEqual(obs.journal.outboxPending, st.journal.outboxPending);
+    assert.equal(obs.journal.acksEffective, st.journal.acksEffective);
+    const row = obs.attemptObservations[0]!;
+    assert.equal(row.idleSinceMs, tc.idleMs);
+    assert.equal(row.suspectedIdle, tc.suspected);
+    assert.deepEqual(row.notice, tc.notice);
+  }
+  assert.equal(ledgerDigest(h.ledger), storageBefore, 'status observations must not mutate events, outbox, or acks');
+
   killGroup(a.pid);
   assert.equal(groupGone(a.pid, 5000), true);
+  acceptedPid = null;
   // a fresh process finalizes the killed attempt; nothing depends on the first CLI
   const rec = flow(h, ['job', 'recover', '--run', a.runId, ...ledgerArgs(h), '--json']);
   assert.equal(rec.status, 0, rec.stdout);

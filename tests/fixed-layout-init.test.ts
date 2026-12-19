@@ -4,9 +4,10 @@ import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   chmodSync, closeSync, constants as fsConstants, existsSync, fstatSync, fsyncSync, linkSync, lstatSync,
-  mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, renameSync,
+  mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync,
   rmdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync, writeSync,
 } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Stats } from 'node:fs';
 import {
@@ -31,11 +32,62 @@ import { runnerLedgerPaths } from '../src/core/agent-runs.ts';
 import { deriveProjectKey } from '../src/core/job-journal.ts';
 
 // PF-LAYOUT-02 test fixtures. The ONLY real-disk adapter lives in this private test file.
-// It writes exclusively beneath one fresh mkdtemp directory under the explicit fixture parent.
-const configuredFixtureParent = process.env.PF_LAYOUT_FIXTURE_PARENT;
-if (configuredFixtureParent === undefined) throw new Error('PF_LAYOUT_FIXTURE_PARENT is required for PF-LAYOUT-02 tests');
-const FIXTURE_BASE: string = configuredFixtureParent;
-const FIXTURE_BASE_ID = { uid: 501, device: 16777233, inode: 154808440 } as const;
+// It ignores external PF_LAYOUT_* env vars and creates its own exclusive 0700 root beneath realpathSync(tmpdir()).
+interface FrozenDirIdentity {
+  readonly path: string;
+  readonly parentReal: string;
+  readonly uid: number;
+  readonly device: number;
+  readonly inode: number;
+  readonly mode: number;
+}
+
+const TMP_PARENT_REAL = realpathSync(tmpdir());
+const OWNER_UID = typeof process.getuid === 'function' ? process.getuid() : (() => {
+  throw new Error('PF-LAYOUT-02 requires POSIX uid support for fixture identity binding');
+})();
+
+function captureFrozenDirIdentity(targetPath: string, parentReal: string, expectedMode = 0o700): FrozenDirIdentity {
+  assert.notEqual(targetPath, parentReal, 'system temporary parent itself cannot be a fixture write root');
+  const st = lstatSync(targetPath);
+  assert.equal(st.isDirectory(), true, 'fixture root must be a directory');
+  assert.equal(st.isSymbolicLink(), false, 'fixture root must not be a symbolic link');
+  const real = realpathSync(targetPath);
+  assert.equal(real, targetPath, 'fixture root must be canonical');
+  assert.equal(dirname(real), parentReal, 'fixture root must be a direct child of its parent');
+  assert.equal(realpathSync(dirname(real)), parentReal, 'fixture parent realpath must match');
+  assert.equal(st.uid, OWNER_UID, 'fixture root owner uid mismatch');
+  assert.equal(st.mode & 0o7777, expectedMode, 'fixture root mode mismatch');
+  return Object.freeze({
+    path: real,
+    parentReal,
+    uid: st.uid,
+    device: Number(st.dev),
+    inode: Number(st.ino),
+    mode: st.mode & 0o7777,
+  });
+}
+
+function assertFrozenDirIdentity(candidatePath: string, expected: FrozenDirIdentity): void {
+  assert.ok(typeof candidatePath === 'string' && candidatePath.length > 0, 'fixture path must be non-empty');
+  assert.notEqual(candidatePath, expected.parentReal, 'parent directory itself cannot satisfy fixture guard');
+  const st = lstatSync(candidatePath);
+  assert.equal(st.isDirectory(), true, 'fixture path must be a directory');
+  assert.equal(st.isSymbolicLink(), false, 'fixture path must not be a symbolic link');
+  const real = realpathSync(candidatePath);
+  assert.equal(real, expected.path, 'fixture path must equal frozen canonical path');
+  assert.equal(candidatePath, expected.path, 'fixture input must equal frozen canonical path');
+  assert.equal(dirname(real), expected.parentReal, 'fixture parent mismatch');
+  assert.equal(realpathSync(dirname(real)), expected.parentReal, 'fixture parent realpath mismatch');
+  assert.equal(st.uid, expected.uid, 'fixture uid mismatch');
+  assert.equal(Number(st.dev), expected.device, 'fixture device mismatch');
+  assert.equal(Number(st.ino), expected.inode, 'fixture inode mismatch');
+  assert.equal(st.mode & 0o7777, expected.mode, 'fixture mode mismatch');
+}
+
+const FIXTURE_BASE: string = mkdtempSync(join(TMP_PARENT_REAL, 'pf-layout-02-root-'));
+chmodSync(FIXTURE_BASE, 0o700);
+const FIXTURE_BASE_ID: FrozenDirIdentity = captureFrozenDirIdentity(FIXTURE_BASE, TMP_PARENT_REAL, 0o700);
 const PROJECT_NAME = 'pf-layout-02-synthetic';
 
 function sha256Hex(data: Uint8Array | string): string {
@@ -171,6 +223,7 @@ interface FixtureContext {
 }
 
 const fixtureRoots: string[] = [];
+const ownedChildIdentities = new Map<string, FrozenDirIdentity>();
 const cleanupApproved = new Set<string>();
 const keptRoots = new Set<string>();
 
@@ -183,12 +236,44 @@ function approveCleanup(fx: Fixture): void {
 }
 
 after(() => {
+  const residuals: string[] = [];
+  let baseOk = false;
+  try {
+    assertFrozenDirIdentity(FIXTURE_BASE, FIXTURE_BASE_ID);
+    baseOk = true;
+  } catch (err) {
+    residuals.push(`FIXTURE_BASE identity drift (${FIXTURE_BASE}): ${String(err)}`);
+  }
   for (const root of fixtureRoots) {
-    if (cleanupApproved.has(root) && !keptRoots.has(root)) {
-      rmSync(root, { recursive: true, force: true });
-    } else {
-      console.error('PF-LAYOUT-02 fixture kept for inspection: ' + root);
+    const id = ownedChildIdentities.get(root);
+    if (!baseOk || id === undefined) {
+      residuals.push(`kept unverified child: ${root}`);
+      continue;
     }
+    try {
+      // Both approved fixtures and kept recovery_required fixtures are owned by this suite
+      // and have already had their state/residue assertions completed by each test.
+      assertFrozenDirIdentity(root, id);
+      rmSync(root, { recursive: true, force: true });
+    } catch (err) {
+      residuals.push(`refused cleanup for ${root}: ${String(err)}`);
+    }
+  }
+  if (baseOk) {
+    try {
+      assertFrozenDirIdentity(FIXTURE_BASE, FIXTURE_BASE_ID);
+      const remaining = readdirSync(FIXTURE_BASE);
+      if (remaining.length > 0) {
+        residuals.push(`FIXTURE_BASE not empty: ${remaining.join(', ')}`);
+      } else {
+        rmSync(FIXTURE_BASE, { recursive: true, force: true });
+      }
+    } catch (err) {
+      residuals.push(`refused FIXTURE_BASE cleanup (${FIXTURE_BASE}): ${String(err)}`);
+    }
+  }
+  if (residuals.length > 0) {
+    throw new Error('PF-LAYOUT-02 fixture cleanup blocked: ' + residuals.join(' | '));
   }
 });
 
@@ -219,14 +304,13 @@ function isolatedEnvironment(dirs: { home: string; flowHome: string; xdgCache: s
 }
 
 function createFixtureContext(): FixtureContext {
-  const base = lstatSync(FIXTURE_BASE);
-  assert.equal(base.isDirectory(), true, 'fixture base must be a directory');
-  assert.equal(base.uid, FIXTURE_BASE_ID.uid);
-  assert.equal(Number(base.dev), FIXTURE_BASE_ID.device);
-  assert.equal(Number(base.ino), FIXTURE_BASE_ID.inode);
-  assert.equal(base.mode & 0o777, 0o700);
+  assertFrozenDirIdentity(FIXTURE_BASE, FIXTURE_BASE_ID);
   const X = mkdtempSync(join(FIXTURE_BASE, 'pf-layout-02-'));
-  assert.equal(lstatSync(X).mode & 0o777, 0o700);
+  chmodSync(X, 0o700);
+  const childId = captureFrozenDirIdentity(X, FIXTURE_BASE, 0o700);
+  // Register immediately at allocation so partial initialization failures are still tracked for cleanup.
+  fixtureRoots.push(X);
+  ownedChildIdentities.set(X, childId);
   const home = join(X, 'home');
   const flowHome = join(X, 'flow-home');
   const xdgCache = join(X, 'xdg-cache');
@@ -595,7 +679,6 @@ function createFixture(): Fixture {
   const ctx = createFixtureContext();
   const binding = makeBinding(ctx);
   const io = new DiskLayoutIo(ctx, binding);
-  fixtureRoots.push(ctx.X);
   return { ctx, binding, io };
 }
 
@@ -2497,4 +2580,56 @@ test('F1/C6: O-domain point-segment aliases cannot reach a real fixture file and
   assert.deepEqual(reads, [{ rootPath: nearRoot, relativeFile: 'legacy/old-receipt.json', maxBytes: FIXED_LAYOUT_LEGACY_MAX_BYTES }]);
   assert.deepEqual(snapshotDifferences(baseline, snapshotTree(fx.ctx.X)), []);
   approveCleanup(fx);
+});
+
+test('C5: self-owned fixture root guard rejects identity drift, swaps, symlinks, wrong modes, and tmp parent', () => {
+  assertFrozenDirIdentity(FIXTURE_BASE, FIXTURE_BASE_ID);
+  const fxA = createFixture();
+  const fxB = createFixture();
+  const idA = ownedChildIdentities.get(fxA.ctx.X)!;
+  const idB = ownedChildIdentities.get(fxB.ctx.X)!;
+  assert.notEqual(idA.path, idB.path);
+  assert.notEqual(idA.inode, idB.inode);
+  const sentinelPath = join(fxA.ctx.outsideRoot, 'sentinel.txt');
+  const sentinelBefore = readFileSync(sentinelPath, 'utf8');
+  const writesBefore = fxA.io.writeCalls;
+
+  assertFrozenDirIdentity(fxA.ctx.X, idA);
+  // System tmp parent itself must be refused.
+  assert.throws(() => assertFrozenDirIdentity(TMP_PARENT_REAL, FIXTURE_BASE_ID));
+  assert.throws(() => assertFrozenDirIdentity(FIXTURE_BASE, { ...FIXTURE_BASE_ID, path: TMP_PARENT_REAL }));
+  // Swapped identity between two distinct owned directories.
+  assert.throws(() => assertFrozenDirIdentity(fxA.ctx.X, idB));
+  assert.throws(() => assertFrozenDirIdentity(fxB.ctx.X, idA));
+  // Mutated tuple fields: uid, device, inode, mode, parentReal.
+  assert.throws(() => assertFrozenDirIdentity(fxA.ctx.X, { ...idA, uid: idA.uid + 1 }));
+  assert.throws(() => assertFrozenDirIdentity(fxA.ctx.X, { ...idA, device: idA.device + 1 }));
+  assert.throws(() => assertFrozenDirIdentity(fxA.ctx.X, { ...idA, inode: idA.inode + 1 }));
+  assert.throws(() => assertFrozenDirIdentity(fxA.ctx.X, { ...idA, mode: 0o755 }));
+  assert.throws(() => assertFrozenDirIdentity(fxA.ctx.X, { ...idA, parentReal: TMP_PARENT_REAL }));
+  // Symlink pointing to a real directory is refused.
+  const alias = join(fxA.ctx.X, 'alias-link');
+  symlinkSync(fxA.ctx.outsideRoot, alias);
+  const outsideId = captureFrozenDirIdentity(fxA.ctx.outsideRoot, fxA.ctx.X, 0o700);
+  assert.throws(() => assertFrozenDirIdentity(alias, outsideId));
+  unlinkSync(alias);
+  // Wrong mode on disk is refused without updating frozen identity.
+  const probeDir = join(fxA.ctx.X, 'mode-probe');
+  mkdirSync(probeDir, { mode: 0o700 });
+  const probeId = captureFrozenDirIdentity(probeDir, fxA.ctx.X, 0o700);
+  assertFrozenDirIdentity(probeDir, probeId);
+  chmodSync(probeDir, 0o755);
+  assert.throws(() => assertFrozenDirIdentity(probeDir, probeId));
+  chmodSync(probeDir, 0o700);
+  // Same-name directory replacement (new inode) is refused.
+  const replaced = join(fxA.ctx.X, 'replace-probe');
+  mkdirSync(replaced, { mode: 0o700 });
+  const replacedId = captureFrozenDirIdentity(replaced, fxA.ctx.X, 0o700);
+  rmdirSync(replaced);
+  mkdirSync(replaced, { mode: 0o700 });
+  assert.throws(() => assertFrozenDirIdentity(replaced, replacedId));
+  assert.equal(readFileSync(sentinelPath, 'utf8'), sentinelBefore);
+  assert.equal(fxA.io.writeCalls, writesBefore);
+  approveCleanup(fxA);
+  approveCleanup(fxB);
 });

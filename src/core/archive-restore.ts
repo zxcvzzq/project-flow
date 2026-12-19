@@ -5,7 +5,7 @@ import {
   realpathSync, unlinkSync, writeFileSync, writeSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join, relative, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { scanArchiveInventory } from './archive-inventory.ts';
 
 const targetRef = 'refs/heads/fixture-history';
@@ -134,7 +134,16 @@ const cleanupFixtures = new WeakMap<object, RegisteredCleanupFixture>();
  * exact synthetic Git ref. No real repository, path, or external resource is accepted.
  */
 export function rehearseDisposableArchiveRestore(): DisposableArchiveRestoreFixture {
-  const root = mkdtempSync(join(tmpdir(), 'pf-archive-restore-fixture-'));
+  const rootParent = realpathSync(tmpdir());
+  const parentInfo = lstatSync(rootParent);
+  if (!parentInfo.isDirectory() || parentInfo.isSymbolicLink()) {
+    throw new Error('Disposable fixture temporary parent is not a real directory');
+  }
+  const root = mkdtempSync(join(rootParent, 'pf-archive-restore-fixture-'));
+  const rootInfo = lstatSync(root);
+  if (!rootInfo.isDirectory() || rootInfo.isSymbolicLink() || dirname(root) !== rootParent || realpathSync(root) !== root) {
+    throw new Error('Disposable fixture root is not a direct real subdirectory of the temporary parent');
+  }
   const source = join(root, 'source');
   const store = join(root, 'addressed');
   const recoveredRoot = join(root, 'recovered');
@@ -239,6 +248,9 @@ export function rehearseDisposableArchiveRestore(): DisposableArchiveRestoreFixt
     manifestSha256 + '.manifest.json:' + manifestSha256,
   ].sort();
   const rootReal = realpathSync(root);
+  if (rootReal !== root) {
+    throw new Error('Disposable fixture root realpath drifted');
+  }
   const initialGitMetadata = captureFixtureGitMetadataPair(rootReal);
   if (!initialGitMetadata.source.valid || !initialGitMetadata.recovered.valid) {
     throw new Error('Disposable fixture Git metadata did not have the expected real-directory layout');

@@ -1,0 +1,50 @@
+{
+  "taskId": "PF-CI-REPAIR-01",
+  "planVersion": 1,
+  "setup": "f08b1a53f00d38b1a5574c6e36484ebc538a1ece",
+  "executor": {
+    "seat": "Helium builder",
+    "runtime": "agy CLI",
+    "model": "Gemini Helium (High)",
+    "conversationId": "1e8ceb0b-015d-403b-b8a8-35f03145bc40",
+    "priorReworkConversationId": "66addb5d-9cbf-4501-8940-2b66eec9bb6d"
+  },
+  "generatedAt": "2026-12-19T14:50:38Z",
+  "files": [
+    {
+      "path": "docs/engineering/evidence/PF-CI-REPAIR-01/verification.md",
+      "bytes": 14380,
+      "sha256": "56cba901ecb2d4ac773572492a82068708b5717433c4fda374f38a6afed077bc"
+    },
+    {
+      "path": "src/core/archive-restore.ts",
+      "bytes": 68095,
+      "sha256": "c38df0b2da61ceb1f07d80b9dfcb71d06cccf006f00531dd2091b5406ef9bdc5"
+    },
+    {
+      "path": "tests/archive-restore.test.ts",
+      "bytes": 54688,
+      "sha256": "c3e25b510248eb0da101e0f701f337221d36a2321c688e6de737a0ee5b3ca8e9"
+    },
+    {
+      "path": "tests/fixed-layout-custody.test.ts",
+      "bytes": 182205,
+      "sha256": "ae55519a33caaa46f9b8793ebc02e7a6bd8c5a08cce401d21ca5ff91e3700425"
+    },
+    {
+      "path": "tests/fixed-layout-init.test.ts",
+      "bytes": 138344,
+      "sha256": "d6c8aab7520778dcafb80ed81d69d9a1d82823ba1a07bbe3b87090affcbc3365"
+    },
+    {
+      "path": "tests/fixed-layout.test.ts",
+      "bytes": 57319,
+      "sha256": "5c3d5e3752fad419953d4516c7b60c9c10313b3a740b8feb63309eacdda32898"
+    },
+    {
+      "path": "tests/managed-job-cli.test.ts",
+      "bytes": 60976,
+      "sha256": "b7220848da114fb77997d78dd8782582ec3a0e833ca73b68fad84be496ca541c"
+    }
+  ]
+}

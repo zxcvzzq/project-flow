@@ -24,8 +24,19 @@ import { runnerLedgerPaths } from '../src/core/agent-runs.ts';
 import { deriveProjectKey } from '../src/core/job-journal.ts';
 
 const repoRoot = realpathSync(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
-const S = 'fe9446e924012c45ef198c2519c08fdb071712c9';
-const fixtureSandbox = mkdtempSync(join(tmpdir(), 'pf-layout-01-test-'));
+// Historical PF-LAYOUT-01 baseline S01 was fe9446e924012c45ef198c2519c08fdb071712c9.
+// C7 binds to the current clone's resolved commit/tree snapshot instead of S01.
+const originalTmpdirReal = realpathSync(tmpdir());
+const originalOwnerUid = typeof process.getuid === 'function' ? process.getuid() : null;
+const changedEnvKeys = ['HOME', 'FLOW_HOME', 'TMPDIR', 'XDG_CACHE_HOME', 'GIT_CONFIG_NOSYSTEM', 'GIT_CONFIG_GLOBAL', 'GIT_TERMINAL_PROMPT'] as const;
+const deletedEnvKeys = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG_COUNT'] as const;
+const savedProcessEnv = new Map<string, string | undefined>();
+for (const key of [...changedEnvKeys, ...deletedEnvKeys]) savedProcessEnv.set(key, process.env[key]);
+const fixtureSandbox = mkdtempSync(join(originalTmpdirReal, 'pf-layout-01-test-'));
+const sandboxInitStat = lstatSync(fixtureSandbox);
+assert.equal(sandboxInitStat.isDirectory() && !sandboxInitStat.isSymbolicLink(), true);
+assert.equal(realpathSync(fixtureSandbox), fixtureSandbox);
+assert.equal(dirname(fixtureSandbox), originalTmpdirReal);
 const isoHome = join(fixtureSandbox, 'home');
 const isoFlow = join(fixtureSandbox, 'flow-home');
 const isoCache = join(fixtureSandbox, 'cache');
@@ -42,16 +53,37 @@ const isoEnv: NodeJS.ProcessEnv = {
   GIT_TERMINAL_PROMPT: '0',
   LC_ALL: 'C',
 };
-for (const key of ['HOME', 'FLOW_HOME', 'TMPDIR', 'XDG_CACHE_HOME', 'GIT_CONFIG_NOSYSTEM', 'GIT_CONFIG_GLOBAL', 'GIT_TERMINAL_PROMPT']) {
+for (const key of changedEnvKeys) {
   process.env[key] = isoEnv[key];
 }
-for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG_COUNT']) {
+for (const key of deletedEnvKeys) {
   delete process.env[key];
 }
+const snapshotCommit = runGit(repoRoot, ['rev-parse', 'HEAD^{commit}']);
+const snapshotTree = runGit(repoRoot, ['rev-parse', snapshotCommit + '^{tree}']);
 
 after(() => {
-  if (basename(fixtureSandbox).startsWith('pf-layout-01-test-') && realpathSync(dirname(fixtureSandbox)) === realpathSync(tmpdir())) {
-    rmSync(fixtureSandbox, { recursive: true, force: true });
+  try {
+    if (existsSync(fixtureSandbox)) {
+      const st = lstatSync(fixtureSandbox);
+      const valid = basename(fixtureSandbox).startsWith('pf-layout-01-test-')
+        && st.isDirectory()
+        && !st.isSymbolicLink()
+        && realpathSync(fixtureSandbox) === fixtureSandbox
+        && realpathSync(dirname(fixtureSandbox)) === originalTmpdirReal
+        && Number(st.dev) === Number(sandboxInitStat.dev)
+        && Number(st.ino) === Number(sandboxInitStat.ino)
+        && (originalOwnerUid === null || st.uid === originalOwnerUid);
+      if (!valid) {
+        throw new Error('Refusing to clean pf-layout-01 sandbox: identity drift detected at ' + fixtureSandbox);
+      }
+      rmSync(fixtureSandbox, { recursive: true, force: true });
+    }
+  } finally {
+    for (const [key, value] of savedProcessEnv) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
   }
 });
 
@@ -790,23 +822,11 @@ test('C6 isolation: pure import/locator leave trees, git metadata, sentinels and
 });
 
 test('C7 independent temp restore: removing only this slice leaves baseline S byte-identical', () => {
-  assert.equal(runGit(repoRoot, ['rev-parse', S + '^{commit}']), S);
-  const work = mkdtempSync(join(fixtureSandbox, 'C7-'));
-  const tarPath = join(work, 'baseline.tar');
-  const baselineDir = join(work, 'baseline');
-  const copyDir = join(work, 'copy');
-  mkdirSync(baselineDir);
-  mkdirSync(copyDir);
-  const archive = execFileSync('git', ['--no-optional-locks', '-C', repoRoot, 'archive', '--format=tar', S], {
-    env: isoEnv, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  writeFileSync(tarPath, archive);
-  execFileSync('tar', ['-xf', tarPath, '-C', baselineDir], { stdio: ['ignore', 'pipe', 'pipe'] });
-  // The complete suite runs test files concurrently, and unrelated baseline tests
-  // create untracked .scratch fixtures in the repository. Copy the actual working
-  // bytes of every baseline path plus only this slice's allowed additions, so the
-  // restore assertion still checks baseline preservation without claiming those
-  // other tests' transient files as part of this slice.
+  assert.match(snapshotCommit, /^[0-9a-f]{40}$/);
+  assert.match(snapshotTree, /^[0-9a-f]{40}$/);
+  assert.equal(runGit(repoRoot, ['rev-parse', snapshotCommit + '^{commit}']), snapshotCommit);
+  assert.equal(runGit(repoRoot, ['rev-parse', snapshotCommit + '^{tree}']), snapshotTree);
+
   const slicePaths = [
     'docs/engineering/plans/PF-FIXED-LAYOUT.md',
     'src/core/fixed-layout.ts',
@@ -814,29 +834,149 @@ test('C7 independent temp restore: removing only this slice leaves baseline S by
     'docs/engineering/tasks/交付-PF-LAYOUT-01.md',
     'docs/engineering/evidence/PF-LAYOUT-01',
   ];
-  const baselineTracked = runGit(repoRoot, ['ls-tree', '-r', '-z', '--name-only', S]).split('\0').filter(Boolean);
-  for (const path of baselineTracked) {
-    const source = join(repoRoot, path);
-    assert.equal(existsSync(source), true, 'baseline working file exists: ' + path);
-    const target = join(copyDir, path);
-    mkdirSync(dirname(target), { recursive: true });
-    cpSync(source, target);
+  const isInSlice = (relPath: string): boolean => slicePaths.some((item) =>
+    item === 'docs/engineering/evidence/PF-LAYOUT-01'
+      ? relPath === item || relPath.startsWith(item + '/')
+      : relPath === item,
+  );
+  // Boundary self-check: sibling names with the same prefix are never part of the slice.
+  assert.equal(isInSlice('docs/engineering/evidence/PF-LAYOUT-01'), true);
+  assert.equal(isInSlice('docs/engineering/evidence/PF-LAYOUT-01/manifest.json'), true);
+  assert.equal(isInSlice('docs/engineering/evidence/PF-LAYOUT-01-other/manifest.json'), false);
+  assert.equal(isInSlice('docs/engineering/tasks/PF-LAYOUT-01.task.json'), false);
+
+  // Independently derive the expected non-slice tree directly from Git objects and blobs.
+  const rawTree = execFileSync('git', ['--no-optional-locks', '-C', repoRoot, '-c', 'core.quotePath=false', 'ls-tree', '-r', '-z', snapshotTree], {
+    env: isoEnv, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const treeRecords = rawTree.toString('utf8').split('\0').filter(Boolean).map((entry) => {
+    const tab = entry.indexOf('\t');
+    assert.ok(tab > 0, 'valid ls-tree record');
+    const meta = entry.slice(0, tab).split(' ');
+    const path = entry.slice(tab + 1);
+    return { mode: meta[0]!, kind: meta[1]!, oid: meta[2]!, path };
+  });
+  const matchedSlice = new Set<string>();
+  const nonSliceRecords: typeof treeRecords = [];
+  for (const record of treeRecords) {
+    if (isInSlice(record.path)) {
+      for (const item of slicePaths) {
+        if (item === 'docs/engineering/evidence/PF-LAYOUT-01'
+          ? record.path === item || record.path.startsWith(item + '/')
+          : record.path === item) matchedSlice.add(item);
+      }
+      continue;
+    }
+    nonSliceRecords.push(record);
   }
+  assert.deepEqual([...matchedSlice].sort(), [...slicePaths].sort(), 'all 5 original slice items must be present in snapshot');
+
+  // Batch-read every non-slice Git blob once without extracting via the restore path.
+  const batchInput = nonSliceRecords.map((r) => r.oid + '\n').join('');
+  const batchBuf = execFileSync('git', ['--no-optional-locks', '-C', repoRoot, 'cat-file', '--batch'], {
+    env: isoEnv, input: batchInput, maxBuffer: 128 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  const expected = new Map<string, { type: string; size?: number; sha?: string }>();
+  let offset = 0;
+  for (const record of nonSliceRecords) {
+    const nl = batchBuf.indexOf(0x0a, offset);
+    assert.ok(nl > offset, 'cat-file header newline');
+    const header = batchBuf.subarray(offset, nl).toString('utf8');
+    const parts = header.split(' ');
+    assert.equal(parts[0], record.oid, 'cat-file oid order');
+    assert.equal(parts[1], 'blob', 'expected blob object for ' + record.path);
+    const size = Number(parts[2]);
+    assert.ok(Number.isSafeInteger(size) && size >= 0, 'valid blob size for ' + record.path);
+    const contentStart = nl + 1;
+    const contentEnd = contentStart + size;
+    const bytes = batchBuf.subarray(contentStart, contentEnd);
+    assert.equal(batchBuf[contentEnd], 0x0a, 'cat-file trailing LF');
+    offset = contentEnd + 1;
+    // Track ancestor directories derived from expected non-slice files (matching git archive extraction).
+    const segments = record.path.split('/');
+    for (let i = 1; i < segments.length; i += 1) {
+      const dirRel = segments.slice(0, i).join('/');
+      if (!expected.has(dirRel)) expected.set(dirRel, { type: 'dir' });
+    }
+    if (record.mode === '120000') {
+      expected.set(record.path, { type: 'other' });
+    } else {
+      expected.set(record.path, { type: 'file', size: bytes.length, sha: sha256(bytes) });
+    }
+  }
+  assert.equal(offset, batchBuf.length, 'consumed full cat-file batch output');
+  for (const keepPath of [
+    'src/cli.ts',
+    'docs/engineering/tasks/PF-LAYOUT-01.task.json',
+    'docs/engineering/tasks/任务书-PF-LAYOUT-01.md',
+    'src/core/fixed-layout-init.ts',
+    'src/core/fixed-layout-custody.ts',
+  ]) {
+    assert.equal(expected.has(keepPath), true, 'non-slice path must remain in expected baseline: ' + keepPath);
+  }
+
+  const compareMaps = (exp: Map<string, { type: string; size?: number; sha?: string }>, act: Map<string, { type: string; size?: number; sha?: string }>): string[] => {
+    const diffs: string[] = [];
+    for (const key of new Set([...exp.keys(), ...act.keys()])) {
+      const a = exp.get(key);
+      const b = act.get(key);
+      if (a === undefined) diffs.push('extra:' + key);
+      else if (b === undefined) diffs.push('missing:' + key);
+      else if (a.type !== b.type || a.size !== b.size || a.sha !== b.sha) diffs.push('changed:' + key);
+    }
+    return diffs.sort();
+  };
+
+  // Materialize the complete snapshot into an empty private copy, verify all 5 exist, then remove only those 5.
+  const work = mkdtempSync(join(fixtureSandbox, 'C7-'));
+  const tarPath = join(work, 'snapshot.tar');
+  const copyDir = join(work, 'copy');
+  mkdirSync(copyDir);
+  const archive = execFileSync('git', ['--no-optional-locks', '-C', repoRoot, 'archive', '--format=tar', snapshotCommit], {
+    env: isoEnv, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  writeFileSync(tarPath, archive);
+  execFileSync('tar', ['-xf', tarPath, '-C', copyDir], { stdio: ['ignore', 'pipe', 'pipe'] });
   for (const path of slicePaths) {
-    const source = join(repoRoot, path);
-    if (!existsSync(source)) continue;
-    const target = join(copyDir, path);
-    mkdirSync(dirname(target), { recursive: true });
-    cpSync(source, target, { recursive: true });
+    assert.equal(existsSync(join(copyDir, path)), true, 'slice item exists in materialized snapshot: ' + path);
   }
   for (const path of slicePaths) rmSync(join(copyDir, path), { recursive: true, force: true });
-  const baseline = fileMap(baselineDir);
+
   const restored = fileMap(copyDir);
-  assert.deepEqual([...restored.keys()].sort(), [...baseline.keys()].sort());
-  for (const [path, expected] of baseline) {
-    assert.deepEqual(restored.get(path), expected, 'restored byte identity ' + path);
-  }
+  assert.deepEqual(compareMaps(expected, restored), []);
   assert.equal(restored.has('src/core/fixed-layout.ts'), false);
   assert.equal(restored.has('tests/fixed-layout.test.ts'), false);
   assert.equal(restored.has('docs/engineering/plans/PF-FIXED-LAYOUT.md'), false);
+  assert.equal(restored.has('docs/engineering/tasks/交付-PF-LAYOUT-01.md'), false);
+  assert.equal(restored.has('docs/engineering/evidence/PF-LAYOUT-01'), false);
+
+  // Negative checks on separate temporary copies: 1-byte edit, extra file, missing file, over-deleted neighbor.
+  const makeMutated = (label: string, mutate: (dir: string) => void): string[] => {
+    const dir = join(work, 'mut-' + label);
+    cpSync(copyDir, dir, { recursive: true });
+    mutate(dir);
+    return compareMaps(expected, fileMap(dir));
+  };
+  const byteEditDiffs = makeMutated('byte-edit', (dir) => {
+    const target = join(dir, 'src/cli.ts');
+    const buf = Buffer.from(readFileSync(target));
+    buf[0] = buf[0]! ^ 0x01;
+    writeFileSync(target, buf);
+  });
+  assert.ok(byteEditDiffs.includes('changed:src/cli.ts'), JSON.stringify(byteEditDiffs));
+
+  const extraFileDiffs = makeMutated('extra-file', (dir) => {
+    writeFileSync(join(dir, 'unexpected-extra.txt'), 'extra\n');
+  });
+  assert.ok(extraFileDiffs.includes('extra:unexpected-extra.txt'), JSON.stringify(extraFileDiffs));
+
+  const missingFileDiffs = makeMutated('missing-file', (dir) => {
+    rmSync(join(dir, 'src/cli.ts'));
+  });
+  assert.ok(missingFileDiffs.includes('missing:src/cli.ts'), JSON.stringify(missingFileDiffs));
+
+  const neighborDiffs = makeMutated('over-deleted-neighbor', (dir) => {
+    rmSync(join(dir, 'docs/engineering/tasks/PF-LAYOUT-01.task.json'));
+  });
+  assert.ok(neighborDiffs.includes('missing:docs/engineering/tasks/PF-LAYOUT-01.task.json'), JSON.stringify(neighborDiffs));
 });

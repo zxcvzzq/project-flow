@@ -4,10 +4,11 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
   appendFileSync, chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
-  readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync,
+  readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   authorizeDisposableArchiveCleanup, executeDisposableArchiveCleanup, inspectDisposableArchiveCleanupRecovery,
   previewDisposableArchive, rehearseDisposableArchiveRestore,
@@ -872,4 +873,99 @@ test('archive cleanup: a failed post-deletion check requires reconciliation in t
   assert.equal(recovery.attempts[0]?.targetRefOid, null);
   assert.deepEqual(readFileSync(join(fixture.root, 'cleanup-audit-' + result.attemptId + '.json')), auditBytes);
   assert.deepEqual(readFileSync(join(fixture.root, 'cleanup-intent-' + result.attemptId + '.json')), intentBytes);
+});
+
+test('archive restore: canonical and symlink-aliased temporary parents both produce verified physical fixtures', (t) => {
+  const outerParent = realpathSync(tmpdir());
+  const base = mkdtempSync(join(outerParent, 'pf-archive-alias-'));
+  chmodSync(base, 0o700);
+  const baseInfo = lstatSync(base);
+  assert.equal(baseInfo.isDirectory() && !baseInfo.isSymbolicLink(), true);
+  assert.equal(realpathSync(base), base);
+  const realParent = join(base, 'real-parent');
+  const aliasParent = join(base, 'alias-parent');
+  mkdirSync(realParent, { mode: 0o700 });
+  chmodSync(realParent, 0o700);
+  symlinkSync(realParent, aliasParent);
+  t.after(() => {
+    const info = lstatSync(base);
+    assert.equal(info.isDirectory() && !info.isSymbolicLink(), true);
+    assert.equal(Number(info.dev), Number(baseInfo.dev));
+    assert.equal(Number(info.ino), Number(baseInfo.ino));
+    assert.equal(realpathSync(base), base);
+    rmSync(base, { recursive: true, force: true });
+  });
+
+  const moduleUrl = pathToFileURL(join(dirname(dirname(new URL(import.meta.url).pathname)), 'src/core/archive-restore.ts')).href;
+  const probeScript = [
+    "import { createHash } from 'node:crypto';",
+    "import { spawnSync } from 'node:child_process';",
+    "import { lstatSync, readFileSync, realpathSync } from 'node:fs';",
+    "import { dirname, join } from 'node:path';",
+    "const mod = await import(" + JSON.stringify(moduleUrl) + ");",
+    "const fx = mod.rehearseDisposableArchiveRestore();",
+    "const st = lstatSync(fx.root);",
+    "const inv = JSON.parse(readFileSync(join(fx.store, fx.binding.inventorySha256 + '.inventory.json'), 'utf8'));",
+    "const branch = inv.branches.find((item) => item.name === 'fixture-history' && item.tipOid === fx.binding.targetCommit);",
+    "const git = (cwd, args) => spawnSync('git', ['--no-optional-locks', '-C', cwd, ...args], { env: { PATH: process.env.PATH, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0', LC_ALL: 'C' }, encoding: 'utf8' });",
+    "const bundlePath = join(fx.store, fx.binding.bundleSha256 + '.bundle');",
+    "const bv = git(fx.recoveredRoot, ['bundle', 'verify', bundlePath]);",
+    "const bl = git(fx.recoveredRoot, ['bundle', 'list-heads', bundlePath]);",
+    "const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');",
+    "const out = {",
+    "  root: fx.root,",
+    "  rootReal: realpathSync(fx.root),",
+    "  rootParent: dirname(fx.root),",
+    "  rootIsRealDir: st.isDirectory() && !st.isSymbolicLink(),",
+    "  sourceParent: dirname(fx.source),",
+    "  storeParent: dirname(fx.store),",
+    "  recoveredParent: dirname(fx.recoveredRoot),",
+    "  readOnly: inv.readOnly,",
+    "  readOnlyUnchanged: inv.readOnlyCheck.unchanged,",
+    "  noDeletionRecommendation: inv.noDeletionRecommendation,",
+    "  destructiveCount: inv.destructiveActions.length,",
+    "  branchMerged: branch?.merged ?? null,",
+    "  branchClassification: branch?.classification ?? null,",
+    "  bundleVerifyOk: bv.status === 0,",
+    "  bundleHeads: bl.stdout.trim(),",
+    "  targetCommit: fx.binding.targetCommit,",
+    "  targetRef: fx.binding.targetRef,",
+    "  recoveredReceiptSha: sha(join(fx.recoveredRoot, 'fixture-receipt.md')),",
+    "  recoveredEvidenceSha: sha(join(fx.recoveredRoot, 'fixture-evidence.txt')),",
+    "  recoveredEvidenceUntracked: git(fx.recoveredRoot, ['ls-files', '--', 'fixture-evidence.txt']).stdout.trim() === '',",
+    "  expectedReceiptSha: fx.binding.receiptSha256,",
+    "  expectedEvidenceSha: fx.binding.evidenceSha256,",
+    "};",
+    "process.stdout.write(JSON.stringify(out));",
+  ].join('\n');
+
+  const runWithTmpdir = (label: string, tmp: string) => {
+    const res = spawnSync(process.execPath, ['--input-type=module', '-e', probeScript], {
+      env: { ...process.env, TMPDIR: tmp },
+      encoding: 'utf8',
+      timeout: 30_000,
+    });
+    assert.equal(res.status, 0, label + ' failed: ' + res.stderr);
+    const data = JSON.parse(res.stdout) as Record<string, unknown>;
+    assert.equal(data.rootIsRealDir, true, label + ' root must be a real non-symlink dir');
+    assert.equal(data.rootReal, data.root, label + ' root must be canonical physical path');
+    assert.equal(data.rootParent, realParent, label + ' root must be direct child of realParent');
+    assert.equal(data.sourceParent, data.root, label + ' source derived from physical root');
+    assert.equal(data.storeParent, data.root, label + ' store derived from physical root');
+    assert.equal(data.recoveredParent, data.root, label + ' recoveredRoot derived from physical root');
+    assert.equal(data.readOnly, true, label + ' inventory readOnly');
+    assert.equal(data.readOnlyUnchanged, true, label + ' inventory readOnlyCheck.unchanged');
+    assert.equal(data.noDeletionRecommendation, true, label + ' noDeletionRecommendation');
+    assert.equal(data.destructiveCount, 0, label + ' destructiveActions empty');
+    assert.equal(data.branchMerged, true, label + ' branch merged');
+    assert.equal(data.branchClassification, 'pending-archive', label + ' classification pending-archive');
+    assert.equal(data.bundleVerifyOk, true, label + ' bundle verify');
+    assert.equal(data.bundleHeads, String(data.targetCommit) + ' ' + String(data.targetRef), label + ' bundle heads');
+    assert.equal(data.recoveredReceiptSha, data.expectedReceiptSha, label + ' receipt sha');
+    assert.equal(data.recoveredEvidenceSha, data.expectedEvidenceSha, label + ' evidence sha');
+    assert.equal(data.recoveredEvidenceUntracked, true, label + ' evidence untracked');
+  };
+
+  runWithTmpdir('canonical', realParent);
+  runWithTmpdir('symlink-alias', aliasParent);
 });
