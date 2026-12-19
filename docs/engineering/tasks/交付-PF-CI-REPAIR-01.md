@@ -21,7 +21,8 @@ verified_against: 4a1a6b8bc9e9ffa70ec8a5c9046d9fbcf1060d93
 - `tests/managed-job-cli.test.ts`
 - `docs/engineering/evidence/PF-CI-REPAIR-01/verification.md`
 - `docs/engineering/evidence/PF-CI-REPAIR-01/manifest.json`
-- `docs/engineering/tasks/交付-PF-CI-REPAIR-01.md`
+
+（注：本回执在 D2 之后独立提交，S..F2 共九个允许路径；此处按 verified_against=D2 的 S..D2 实际变更列出八项。）
 
 ## 逐条判据结论
 
@@ -37,7 +38,7 @@ verified_against: 4a1a6b8bc9e9ffa70ec8a5c9046d9fbcf1060d93
   先红 `01-red-custody-aud01-aud02`（exit 1，25/27 pass，AUD-01 实报 `cwd-mismatch`，AUD-02 实报 `tracked-worktree-dirty`），修复后 `02-green-custody`（exit 0，27/27 pass，stderr 空）。无真实签发效力声明不变。
 - **C7**：通过。`tests/managed-job-cli.test.ts`（sha256 `b7220848…`）与旧 F 逐字节相同；本轮管理组 `03-group-managed` 复跑 59/59 通过（exit 0，stderr 空）。
 - **C8**：通过。隔离环境无 `PF_LAYOUT_*`、无共享配置与旧夹具依赖，未删减/跳过/放宽任何测试或修改脚本：`verify/repo` 全量 `03-full-npm-run-check`（1493/1493，exit 0，stderr 空，`duration_ms` 189697.295042）、`03-typecheck`（exit 0，stderr 空）、`03-docs-check`（exit 0，stderr 空）。D2 独立干净克隆（`R/builder-work/clean-clone-d2`，`--no-local --no-hardlinks`，无 remote/alternates，复制独立 `node_modules` 共检查 725 个普通文件、0 硬链接）执行 `npm run check`（`05-clean-npm-run-check`）exit 0，**1493/1493 pass、0 fail/cancelled/skipped/todo、stderr 空**（`duration_ms` 196338.122208，wall 198.899s）；`05-clean-docs-check` exit 0、stderr 空；工作区洁净且 `git diff --check` exit 0。
-- **C9**：通过（待 F2 后终检日志）。`docs/engineering/evidence/PF-CI-REPAIR-01/manifest.json`（1602 B，sha256 `c90727c3ed8ff4a000d207140a8a2a4418cf2f346f4bc94c8b371169ae107425`）恰含 6 个受测文件与 `verification.md`（排除自身与本回执），`04-manifest-verify` 与任务包 `self_check` #13（`04-selfcheck-13-manifest`）均 exit 0，8 组负例（漏项/多项/重复/改字节/穿越/绝对越界/符号链接/证据目录额外文件）全部拒绝（`04-manifest-negatives` exit 0）。`S..D2` 恰 6 M + 2 A、`git diff --check S D2` exit 0；`D2..F2` 仅新增本回执，`verified_against` 为 D2 全值 `4a1a6b8bc9e9ffa70ec8a5c9046d9fbcf1060d93`。F2 提交后显式 `--base=S` 的 `check-return` 终检结果由仓外 `R/builder-logs/05-check-return.*` 承载。
+- **C9**：通过（待 F2 后终检日志）。`docs/engineering/evidence/PF-CI-REPAIR-01/manifest.json`（1602 B，sha256 `c90727c3ed8ff4a000d207140a8a2a4418cf2f346f4bc94c8b371169ae107425`）恰含 6 个受测文件与 `verification.md`（排除自身与本回执），`04-manifest-verify` 与任务包 `self_check` #13（`04-selfcheck-13-manifest`）均 exit 0，8 组负例（漏项/多项/重复/改字节/穿越/绝对越界/符号链接/证据目录额外文件）全部拒绝（`04-manifest-negatives` exit 0）。`S..D2` 恰 6 M + 2 A、`git diff --check S D2` exit 0；`D2..F2` 仅新增本回执，`verified_against` 为 D2 全值 `4a1a6b8bc9e9ffa70ec8a5c9046d9fbcf1060d93`。F2 提交后显式 `--base=S` 的 `check-return` 终检结果由仓外 `R/builder-logs/06-check-return.*` 承载（首版 `c3244bf2…` 触发 `CR-12`/`EXP-01` 的记录留存于 `05-check-return.*`）。
 
 ## 验证证据
 
@@ -62,6 +63,7 @@ verified_against: 4a1a6b8bc9e9ffa70ec8a5c9046d9fbcf1060d93
    - `04-selfcheck-13-manifest.stdout`：exit **0**，stderr 0 B。
    - `04-manifest-negatives.stdout`：exit **0**，positive=0，8 负例全部拒绝，sha256 `942fb2f4b01a93e167bef11697d457a475268f2a2706e8ff2e0f52e398558864`。
    - `D2`：`4a1a6b8bc9e9ffa70ec8a5c9046d9fbcf1060d93`（tree `dc2ea15c6da2f76176275b7c0c4bbdb017b2e6a0`，单父 `S=f08b1a53f00d38b1a5574c6e36484ebc538a1ece`）；`04-d2-commit.meta.json`。
+   - 注：F2 首版回执提交 `c3244bf273fb9df07cbe27852d3f0fcff0a3c5d2` 运行 `check-return` 时报 1 条 `CR-12` 警告（因 `## 变更文件` 含回执自身）及 `EXP-01` 提示（`05-check-return.*`）；本修订仅调整该两节措辞，以追加提交落地并保留原记录，不改写历史。
 3. **D2 干净克隆验证**（`R/builder-work/clean-clone-d2`，离线无 remote/alternates，独立 `cp -R` `node_modules` 共 725 个普通文件 `nlink=1`）：
    - `05-clean-clone-create` / `05-clean-remote-rm` / `05-clean-checkout-d2` / `05-clean-no-pf-env`：均 exit **0**。
    - `05-clean-npm-run-check.stdout`：exit **0**，**1493/1493 pass**，0 fail/cancelled/skipped/todo（`duration_ms` 196338.122208，wall 198.899s），stderr 0 B，sha256 `676213b352469ef87560f384b2cd3be79954f21e83528357ec3b4d36af3ede24`。
@@ -76,7 +78,7 @@ verified_against: 4a1a6b8bc9e9ffa70ec8a5c9046d9fbcf1060d93
 ## 未验证
 
 - 独立复审（Grok 4.7）与 lead 正式裁决尚未执行，不由本 builder 代理或预判。
-- F2 提交后显式 `--base=S` 的 `check-return` 终检结果保存在仓外 `R/builder-logs/05-check-return.*`，未回填至已提交回执。
+- F2 提交后显式 `--base=S` 的 `check-return` 终检结果保存在仓外 `R/builder-logs/06-check-return.*`（首版记录 `05-check-return.*` 保留），未回填至已提交回执。
 - `VPRIME_VERIFIER_SCRIPT` 新增的 `input-unreadable:`（`EACCES`/`EPERM`）分支未另建独立权限拒绝夹具用例（AUD-02 目标漏件分支 `input-missing:` 已独立先红再绿覆盖）。
 - 外部 R1 签发 JSON 明确无密码学签名，仅为程序性签发，原件与交付仓同处 `/private/tmp` 隔离尝试下。
 - 本机外层沙箱禁用 PTY（`run_command` 失败），所有命令经由 `run_workflow` Python `subprocess.run` 执行；未在带交互 PTY 终端的外部环境或其他 OS / Node 版本复跑。
@@ -103,8 +105,7 @@ verified_against: 4a1a6b8bc9e9ffa70ec8a5c9046d9fbcf1060d93
 
 ## 本次发现
 
-- AUD-01（P2，已在本 R1 返修中关闭，待复审）：`tests/fixed-layout-custody.test.ts:1043` 原或正则被前置 `cwd-mismatch` 掩盖，已改为同一非 `V′` 目录作 `cwd`/`expectedRoot` 并只断言 `/root-mismatch/`。
-- AUD-02（P2，已在本 R1 返修中关闭，待复审）：`tests/fixed-layout-custody.test.ts:1172-1174` 原或正则被前置 `tracked-worktree-dirty` 掩盖，已构造干净 `J″→S″` 漏来源提交并显式检出 `input-missing:<name>`。
+无新增
 
 ## 需要决定
 
