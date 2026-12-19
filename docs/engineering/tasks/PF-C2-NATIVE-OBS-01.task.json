@@ -1,0 +1,267 @@
+{
+  "id": "PF-C2-NATIVE-OBS-01",
+  "title": "C2 原生会话观测与持久留证—隔离 loopback 第一片",
+  "objective": "在实装 DSH 的独立 headless 会话中只旁观原生请求和已验证译流，将两次合格观察经进程外单写者交给既有 createCompletionEvidenceSink(directory)，交付可离线核验的原始双方证据。仅证明本机实际收到的请求字面值和终态观察。",
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "plan_version": 1,
+  "read_only": false,
+  "repo": {
+    "head": "da712a2938cdfdebf52d09bb8fd799274f69a571",
+    "tree": "79ec317dc1acb270af4f98edd8b0f507a200aed9"
+  },
+  "planning_source": {
+    "project": "project-flow",
+    "observed_path": "/private/tmp/pf-c2-native.myExZC/repo",
+    "observed_branch": "layout/pf-c2-native-01-setup",
+    "inputs": [
+      {
+        "name": "AGENTS.md",
+        "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+      },
+      {
+        "name": "docs/kit/08-角色卡/builder.md",
+        "sha256": "7787df3bdec7217a84051148bc60342f555e981e1643596eee324734da81876f"
+      },
+      {
+        "name": "docs/kit/00-核心规范/任务状态与完成定义.md",
+        "sha256": "65c3d4f9fb455951883e00a22471f6849f948b37418b9a68ac21490fab4ca651"
+      },
+      {
+        "name": "docs/kit/00-核心规范/回执与证据规范.md",
+        "sha256": "6dd29b5683e34a9e4df7f95d9a3444e8edef27d35e939f9fb5b704ebae025291"
+      },
+      {
+        "name": "docs/kit/00-核心规范/工程质量与风险分级.md",
+        "sha256": "73b2c6b0a32e46f462b2eee707ea01d8c1c57da3a2b076cd9b75f3d08c0303d0"
+      },
+      {
+        "name": "docs/kit/01-模板/交付记录.md",
+        "sha256": "0f9ee109c9c2abdf960bf200169c9114b413be744947bed4109c329cdae88684"
+      },
+      {
+        "name": "docs/DESIGN.md",
+        "sha256": "4eb87f42b5e637cc852ba540ebc11dd246b6acd8740c31f42a730fd7243ddd97"
+      },
+      {
+        "name": "src/core/completion-evidence-sink.ts",
+        "sha256": "0bff9bd20747bea633cb0392c51e97af2fd566447ab67060d73c0d92c9c0da28"
+      },
+      {
+        "name": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/matrix.md",
+        "sha256": "f855cf3818c62f58427ace8c448eb26c34c160cced83d75b1fdd14a075f64075"
+      },
+      {
+        "name": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/verification.md",
+        "sha256": "f32a6ca9f69f9609d71b53dc39a887d6073e4cd9ab7496d2db1cb3742eccfc74"
+      },
+      {
+        "name": "docs/engineering/tasks/交付-PF-C2-EVIDENCE-SINK-01.md",
+        "sha256": "39a165c3eab41d3781474c3b1ae0224939803c543249431a3dbfd5980ddc6ab3"
+      },
+      {
+        "name": "src/commands/check-return.ts",
+        "sha256": "0da3ed33ab3208feac5fc0498edc102ee89383b8b3e076dcc27c5c58df026d1f"
+      },
+      {
+        "name": "package.json",
+        "sha256": "34c543089b57cd8c622c0d0fc18d7db3b01aebb237a599f08d96515efc02c426"
+      },
+      {
+        "name": "tsconfig.json",
+        "sha256": "b088aa810a8c429ab3f57c011690d91ab0df463974fd279c04aad73be70fdf9d"
+      },
+      {
+        "name": "/private/tmp/pf-c2-evidence.ve8Mmy/owner-decisions/OWNER-DECISION-20261220-AUTHORIZATIONS-C2-C7-E1-MERGE-PUSH.md",
+        "sha256": "649204baa08c0441df417f7fd689b53725fce350a7a97e21ca92edd8376662c8"
+      },
+      {
+        "name": "/private/tmp/pf-c2-adapter-session-bound.ci5a_v00/review/READOUT.md",
+        "sha256": "583905c729ff3c8a73d754c31e2d48f42ee3c53a6593ff399611ed16daf0e6c1"
+      },
+      {
+        "name": "/private/tmp/pf-c2-adapter-session-bound.ci5a_v00/review/adapter.patch",
+        "sha256": "c33a14ac2ae36387d9622ae05030274ad9db72fee96a8808a94d050ab36167d3"
+      },
+      {
+        "name": "/private/tmp/pf-c7-bridge.I5HnM3/harness/run-c7.mjs",
+        "sha256": "b3ce1293ce15bfea93ae6177890bdeafdf3881024c289a37d0eb848d770b709e"
+      },
+      {
+        "name": "/private/tmp/pf-c7-bridge.I5HnM3/harness/host-plugin.mjs",
+        "sha256": "d06fcb6b8095d342355ca6d1e94723402a52cd652582053c224b0585701dce4a"
+      }
+    ]
+  },
+  "dependencies": [
+    "lead 补齐三源经验并同步包书摘要、签发 setup S，绑定隔离根、实际执行者和窗口。prepared 不启动施工。",
+    "只读安装 DSH NEXT、Node 24、现有本地依赖、可限制外联的私有运行环境与空白 profile 可用。rc.5 草稿只提供语义，C7 旧脚本只供阅读。",
+    "开窗前固定时限、次数、观测项、彻底停机方式与独审席。实装入口不可证即 BLOCKED。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md"
+    },
+    {
+      "path": "docs/kit/08-角色卡/builder.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/任务状态与完成定义.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/回执与证据规范.md"
+    },
+    {
+      "path": "docs/kit/00-核心规范/工程质量与风险分级.md"
+    },
+    {
+      "path": "docs/kit/01-模板/交付记录.md"
+    },
+    {
+      "path": "docs/DESIGN.md"
+    },
+    {
+      "path": "src/core/completion-evidence-sink.ts"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/matrix.md"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/verification.md"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-C2-EVIDENCE-SINK-01.md"
+    },
+    {
+      "path": "src/commands/check-return.ts"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "tsconfig.json"
+    }
+  ],
+  "allowed_paths": [
+    "scripts/c2-native-observer.ts",
+    "scripts/c2-native-loader.mjs",
+    "scripts/c2-native-harness.mjs",
+    "tests/c2-native-observer.test.ts",
+    "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/READOUT.md",
+    "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/cases.jsonl",
+    "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/isolation.md",
+    "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/manifest.json",
+    "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/raw.tar.gz",
+    "docs/engineering/tasks/交付-PF-C2-NATIVE-OBS-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".github/**",
+    ".flow.json",
+    ".gitignore",
+    ".nvmrc",
+    ".pf/**",
+    ".scratch/**",
+    "AGENTS.md",
+    "README.md",
+    "HANDOFF.md",
+    "models.json",
+    "models.example.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "node_modules/**",
+    "dist/**",
+    "plugin/**",
+    "skills/**",
+    "src/**",
+    "docs/kit/**",
+    "docs/DESIGN.md",
+    "docs/engineering/audit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/templates/**",
+    "docs/engineering/evidence/*",
+    "docs/engineering/evidence/PF-C2-EVIDENCE-SINK-01/**",
+    "docs/engineering/tasks/PF-C2-NATIVE-OBS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-C2-NATIVE-OBS-01.md",
+    "docs/engineering/tasks/交付-PF-C2-EVIDENCE-SINK-01.md",
+    "tests/completion-evidence-sink.test.ts",
+    "tests/fixtures/**",
+    "tests/role-session*",
+    "scripts/check-docs.mjs"
+  ],
+  "non_goals": [
+    "不改产品入口、共享配置、PF 账本、生产或交易，不做 C7、全量、gate、验收、合并、发布或推送。",
+    "不证明实际服务模型、应用成功、计费、持久性上界、会话所有权或正式 C2 通过。"
+  ],
+  "red_lines": [
+    "精确白名单以外全禁，所有既有文件只读。禁止改旧测试或证据、改装 DSH、复制共享 runtime、复制或重打包 rc.5 静态 bundle、再次离线打包。",
+    "禁止真实凭据、外部模型或其他外联、真实用户数据、工具执行、自动续跑、重开窗口、代审、代写或改写历史。",
+    "授权、加载来源、隔离、协议、计数或证据异常，或命中 R1–R6，立即停止、保全安全诊断并报 lead。不得改写出站请求、模拟 DSH、伪造 finish 或离线补证。"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "真实原生会话与持久记录。一次隔离窗口中 A、B 各由实装 DSH 新建独立原生会话并实际 POST 到本机桩。接收体精确前缀和顶层 model 均为约定值 deepseek-v4-flash，原生 session、options、requestIdentity 和最终实收头逐字相等。仅同次未取消的原译流拉取 finish 后准入。既有同步 sink 成功两次，退出后独立读回恰两行规范三字段、不同摘要，内容与终态和关态对照一致。",
+      "evidence": "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/READOUT.md · A/B、OFF、请求与流、摘要复算、回调返回和文件读回"
+    },
+    {
+      "id": "C2",
+      "statement": "拒绝与隔离。关态、坏流、缺终态、断流、会话不符、模型不符均零写。观察器和真实 sink 分别故障可见，均不冒成功、不改 DSH 对外结果。仅显式隔离进程启用，真实 DSH 仅连动态 loopback，10 分钟一次、10 个一次性会话各至多一次请求，无重试或外联，越界停报。",
+      "evidence": "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/cases.jsonl · 十例逐项定位 raw.tar.gz 内原始双方读数、故障和零增量"
+    },
+    {
+      "id": "C3",
+      "statement": "仅 builder 在签发的 S 后作两次本地单父提交。D 仅新增白名单前九件，F 仅新增十节回执，verified_against 为实际 D 完整 OID。实测源码与 D 同字节，manifest 逐物理条目核归档。S 到 F 仅十个 A，树干净，以 S 为 base 的 check-return 及父链终检仓外留存。",
+      "evidence": "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/manifest.json · 与 READOUT、D 文件、回执及仓外终检交叉核验"
+    },
+    {
+      "id": "C4",
+      "statement": "可重复离线复核。先自然红再绿，新增定向测试、类型检查、加载脚本语法检查、只读归档复算均有命令、退出码和原始输出。离线模式不启 DSH、不监听、不发送。独审可从提交对象重算两行并检出错配、缺件或篡改。",
+      "evidence": "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/READOUT.md · 红绿、复核命令、失败样本、受测字节和归档索引"
+    },
+    {
+      "id": "C5",
+      "statement": "始末指纹与收尾。记录启动前授权和限额、私有环境、主仓、共享边界、安装指纹、实际加载来源、计数及清理后进程和端口。披露阻塞、残留、敏感性与未验证，任何装载、协议或隔离不成立立即停报，不以合成结果补位。正式采纳待独审和 lead 裁决。",
+      "evidence": "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/isolation.md · 前后实测、清理、停止原因和未验证"
+    }
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/READOUT.md",
+      "docs/engineering/evidence/PF-C2-NATIVE-OBS-01/isolation.md"
+    ],
+    "note": "仅新增隔离观测说明与未验证边界，原有文档和公开入口不动。"
+  },
+  "experience": {
+    "note": "三源检索（role=builder，path=scripts/c2-native-observer.ts，tag=evidence）：operator 账本可读（共 7 条），本次匹配 0 条；project 无候选；starter-kit 通用经验目录不存在，状态 unavailable，不能记作无命中。因此本次无候选可注入、无采用或拒绝项、无新增；未写入或晋升经验账本。",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "01a28fcf-af78-7160-be03-7fe8b7fff0f5/PF-C2-NATIVE-OBS-01/v1",
+    "content_sha256": "db1436e38b55b6fe33bd5cbf54996437065e6966a9e131dce6007ca7937027ce"
+  }
+}
