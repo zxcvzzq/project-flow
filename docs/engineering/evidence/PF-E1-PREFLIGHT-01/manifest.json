@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "PF-E1-PREFLIGHT-01",
+  "plan_version": 1,
+  "base_commit": "48abed144184fd0ca54a5e4659858db52f05422f",
+  "executor": "e1-preflight-builder",
+  "files": [
+    {
+      "path": "src/core/e1-preflight.ts",
+      "bytes": 12518,
+      "sha256": "4029be3f3c9725966484f973cc28beed8695666b57134400a308ba9f8d2c408c"
+    },
+    {
+      "path": "tests/e1-preflight.test.ts",
+      "bytes": 58122,
+      "sha256": "488463f782da44d2026cf5355be6e455930f6b78e7cdd69ff6b5125a4f3c4c73"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-PREFLIGHT-01/matrix.md",
+      "bytes": 33931,
+      "sha256": "b372f9d35e7adf9581fb3ccaef46ec255176b534a5e1fcd78557d0d03f366925"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-PREFLIGHT-01/verification.md",
+      "bytes": 28427,
+      "sha256": "bc7fab77dcbc842f447d060e3aea11351d7e7ba2bab1d4dc43d9d4c21d636d06"
+    }
+  ]
+}
