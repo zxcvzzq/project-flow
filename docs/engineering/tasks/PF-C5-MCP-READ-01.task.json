@@ -1,0 +1,209 @@
+{
+  "id": "PF-C5-MCP-READ-01",
+  "title": "C5 首片 · 只读 MCP 列表到详情的快照与历史版本核验",
+  "plan_version": 2,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "d9ea245c5cad604114c5b77deab113b27fcc78a4",
+    "tree": "a6c9a9fa63f44af128ff63d7a0f5534bed178f11"
+  },
+  "objective": "用同一合成项目的两次真实内容快照，贯通现有 MCP 列表、按索引取详情与过期快照拒绝混用的验证。纠正两份观测 skill 文档的返回字段和刷新指令，新增离线回归。只交这条读链的证据。",
+  "planning_source": {
+    "slice": "C5",
+    "parent_intent": "PF-PANEL-01",
+    "scope": "lead 已确认本片仅覆盖现有 flow_project_status、flow_document_body 两个只读 MCP 工具与两份观测 skill 的数据链回归。本片不替代 PF-PANEL-01 或完整 C5，不关闭 M3/M4，不减免旧任务的三项前件。现行规则仅允许 MCP + skill，pilot 的 UI 插件及自定义桥与之冲突。真实宿主片继续 BLOCKED，须由负责人就具体架构例外或受支持的原生通道另决。本片不授权真实宿主、UI 插件、自定义桥、Chromium、profile 或安装。",
+    "basis": "d9ea245c5cad604114c5b77deab113b27fcc78a4",
+    "parent_dependencies": [
+      "PF-ATTEMPT-OBS-01",
+      "PF-READY-01",
+      "PF-DSH-ACK-01"
+    ],
+    "historical_package_sha256": "9b28527bd25e4fa3c0d6bc58bba88b8595b17999f504433ae1b9a3bf1390080d",
+    "pilot_manifest_sha256": "3e68442f93f879b4c18111e2c272287469dccad6b8d284c7494db28e17b8c3d1",
+    "owner_record_sha256": "879edda090ae882f4422fded16090079b387efd03dbb57b6a11043a338c9ca6d",
+    "isolation": {
+      "exclusive_root": "/private/tmp/pf-c5-mcp-read.WNqBf5",
+      "prep_repo": "/private/tmp/pf-c5-mcp-read.WNqBf5/prep/repo",
+      "setup_branch": "layout/pf-c5-mcp-read-01-setup",
+      "usage": "lead 准备区。实际 S 形成后，builder 与独审各用独立副本。独审须核对从 S 固定的实际候选、差异与回执 blob。"
+    }
+  },
+  "dependencies": [],
+  "release_criteria": "prepared 仅表示定稿待审、待签发，未授权开工。lead 已确认分片、三源结果与取舍、隔离安排和预算。待 lead 审核 v2 后将包书原字节提交为 setup，记录实际 S，再从 S 建独立副本。核对包书、冻结输入、环境白名单、只读依赖及可撤销写租约，另行签发后方可派发。repo.path 只定位来源，禁止在来源仓或准备仓施工。check-return 必须以实际 S 的完整 OID 为 base。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "交付、角色、经验、DSH 硬规则",
+      "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "工作区、回执与自检",
+      "sha256": "0e9fbef5be074583acdc97a096db985a3ba800cef289c578693f87c097d0651e"
+    },
+    {
+      "path": "skills/project-flow/observatory/SKILL.md",
+      "section": "只读卡片、显式详情和局部降级",
+      "sha256": "43811bf7eb28c6d99f920d8a8daa9bac81e0824bc1e7f906228ee6b0a7def871"
+    },
+    {
+      "path": "skills/project-flow/observatory/card-format.md",
+      "section": "字段映射与保留键",
+      "sha256": "bd564798defab68b818952a94e1803f0a133557cd2fdae76078a10bde2f60932"
+    },
+    {
+      "path": "src/core/project-status.ts",
+      "section": "文档身份、版本和快照",
+      "sha256": "dc016242b00a23794bc6c15b03673dde8d61837faead5f844b92a52240a5d4ed"
+    },
+    {
+      "path": "plugin/mcp-server.mjs",
+      "section": "两个只读工具的参数及返回",
+      "sha256": "5b783efece35371ecdc28f55a340044938d3f0410008be2d0ebc5cbdf4959366"
+    },
+    {
+      "path": "plugin/observatory-detail.mjs",
+      "section": "索引、历史、准入与 retained",
+      "sha256": "461bfd015beb7afe2365e194bfcafcb5164e5adfdeac3376aed9027621c2bb08"
+    },
+    {
+      "path": "tests/mcp-server.test.ts",
+      "section": "既有 MCP 传输和错误格式",
+      "sha256": "e239b5767dbecd8313c4dc3c628676f0162c2f01b99c8ddd8909c9dff1cb7e61"
+    },
+    {
+      "path": "tests/observatory-detail.test.ts",
+      "section": "既有详情、历史与 stale 测试",
+      "sha256": "bf025b31057a500391cc91a4f6eb60f5234c82b41850340ae90528851233b960"
+    }
+  ],
+  "allowed_paths": [
+    "skills/project-flow/observatory/SKILL.md",
+    "skills/project-flow/observatory/card-format.md",
+    "tests/c5-mcp-read.test.ts",
+    "docs/engineering/evidence/PF-C5-MCP-READ-01/**",
+    "docs/engineering/tasks/交付-PF-C5-MCP-READ-01.md",
+    "docs/engineering/experience/GEN-PF-C5-MCP-READ-01.md"
+  ],
+  "forbidden_paths": [
+    "AGENTS.md",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    "src/**",
+    "plugin/**",
+    "dsh-plugin/**",
+    "scripts/**",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/tasks/PF-C5-MCP-READ-01.task.json",
+    "docs/engineering/tasks/任务书-PF-C5-MCP-READ-01.md",
+    "tests/mcp-server.test.ts",
+    "tests/observatory-detail.test.ts",
+    "skills/project-flow/SKILL.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "首片自包含。隔离临时 Git 夹具造两个同相对路径的合成项目，显式根，真实 stdio MCP 只调用 flow_project_status 和 flow_document_body。以 A 快照的索引键验证当前正文、项目隔离、批次及观测时间，列表无正文。固定输入对照 CLI 与详情适配器，只豁免指定墙钟字段。",
+      "evidence": "docs/engineering/evidence/PF-C5-MCP-READ-01/positive.md"
+    },
+    {
+      "id": "C2",
+      "statement": "同路径产生已提交新正文得到 B，A 与 B 快照和版本均不同。显式请求旧三元组须返回 A 的历史正文及来源提交，retained.snapshotIdRequested=A、顶层 snapshotId=B、snapshotStale=true。再从 B 索引独立请求，确认当前正文和非过期。不得将历史意见、交付或局部接受数当当前独验。",
+      "evidence": "docs/engineering/evidence/PF-C5-MCP-READ-01/positive.md"
+    },
+    {
+      "id": "C3",
+      "statement": "覆盖 evidence 与敏感名当前和历史拒绝、未知 ID、错误定位、非法路径参数、缺授权根及惰性主动内容。按层断言具体拒绝、无正文泄漏、会话仍可读，核夹具只读和无外发边界。",
+      "evidence": "docs/engineering/evidence/PF-C5-MCP-READ-01/negative.md"
+    },
+    {
+      "id": "C4",
+      "statement": "同步两份 skill 的请求与响应快照键、历史标识、返回筛选与显式刷新规则，给出 A/B 字段示例和拒绝处理。将旧文歧义、修后行号逐项对照真实响应。保留未知原因、版本边界与只读约束。按 OP-006 在 mapping.md 与回执中逐项对照 doc_impact.update、真实差异及变更文件。",
+      "evidence": "docs/engineering/evidence/PF-C5-MCP-READ-01/mapping.md"
+    },
+    {
+      "id": "C5",
+      "statement": "定向回归、差异及清理可复核。逐案保留命令、退出码、实际读数和全部失败，清单含来源与 SHA-256。回执按实际差异通过 check-return，列明未验宿主及前件，交独立席。",
+      "evidence": "docs/engineering/evidence/PF-C5-MCP-READ-01/manifest.json"
+    }
+  ],
+  "non_goals": [
+    "不交 GUI、宿主桥、插件或安装包。不实现 ready 汇总、独验裁决器、通知或 ACK。本片不得结转为宿主通过、旧任务完成或里程碑关闭。",
+    "不改产品逻辑、现有 MCP 或 CLI、权限或依赖。仅以 CLI 作独立结果对照。"
+  ],
+  "red_lines": [
+    "只准一个隔离 builder，单次执行，不重试、不换席。只准本地 stdio 与临时合成数据。模型、付费、外网、端口、真实宿主、浏览器、profile、插件、安装、生产、共享配置及真实数据预算全为 0。禁自定义桥、自动刷新、心跳、写工具、通知、重连、ACK 和凭据。",
+    "隔离单写者，写集外只准在签发指定的私有临时根内生成和清理自建运行文件。禁止触碰原仓、旧材料或共享缓存，不复制 pilot 代码，不提权、不装依赖、不代审、不运行 gate、不合入、推送或发布。lead 提供私有 HOME、FLOW_HOME、XDG、TMPDIR、npm 缓存和 Git 配置白名单包装器、只读依赖与可撤销写租约。builder 不提交施工仓，lead 根据实际差异与回执固定候选。",
+    "遇到输入漂移、权限不足、需要扩大写集、产品缺陷或超时，保留原件并停止，交 lead 裁决。宿主阶段必须另编合同，本包不可解锁。"
+  ],
+  "doc_impact": {
+    "update": [
+      "skills/project-flow/observatory/SKILL.md",
+      "skills/project-flow/observatory/card-format.md"
+    ],
+    "note": "当前卡片文档误述 retained 键，操作指引对过期后刷新有歧义。仅同步现有观测 skill 的两份说明，保留历史验收记录。"
+  },
+  "estimate": {
+    "minutes": 20,
+    "extensionMinutes": 5,
+    "confidence": "medium",
+    "basis": "一次离线施工，20 分钟软限，进度可核时最多延长 5 分钟。25 分钟硬停，含自检、回执和清理。独立席另约。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true
+  },
+  "experience": {
+    "note": "lead 在 main 干净工作树执行 node src/cli.ts lesson suggest --role=builder --path=skills/project-flow/observatory/SKILL.md --tag=mcp --tag=文档 --limit=8 --include-kit --json，exit 0。operator ledger 状态 ok，共 7 条，命中 OP-005、OP-006。project 无命中。kit unavailable，因目录 /Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在而未检索，不能判为无匹配。lead 选入 OP-006，拒绝 OP-005，本次检索无新增。stdout /private/tmp/pf-c5-formal.x51QYc/logs/lesson-suggest-c5-mcp-read.json（1680 B，SHA-256 89694067c6afa723cc4f47f3036cd4c84f4894fb8cd202f94f83abfdc772a01b），stderr /private/tmp/pf-c5-formal.x51QYc/logs/lesson-suggest-c5-mcp-read.stderr（242 B，SHA-256 4be87303942cf1ed8164de855bbddc54ec6c9c68cb3530714d60378122edf2ce）。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 文档",
+        "rule": "把文档影响做成任务包的可选可校验声明。任务书固定展示，回执对声明与实际变更文件作交叉核对。缺失声明只提醒，声明了却没改才报错。",
+        "why": "doc_impact 已声明两份观测 skill。回执和 mapping.md 必须逐项核对声明路径、实际差异和证据，防止漏改或虚报。",
+        "evidence": "/private/tmp/pf-c5-formal.x51QYc/logs/lesson-suggest-c5-mcp-read.json 的 entries[1]（id=OP-006，source=operator）"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-005",
+        "reason": "本片不改文档检查器、链接规则或章节检查，只校正两份现有观测说明并增加回归，故不采用。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "01a2931d-26ed-70b0-8ad2-215cc2feddf7/PF-C5-MCP-READ-01/v2",
+    "content_sha256": "029c1e6f2240bf87291209b367d50b29fe097ebacd068535f1c2e921c9b2a9bf"
+  }
+}
