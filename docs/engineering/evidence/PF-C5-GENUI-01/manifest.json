@@ -1,0 +1,198 @@
+{
+  "schema": "pf-c5-genui-evidence-manifest.v1",
+  "taskId": "PF-C5-GENUI-01",
+  "attempt": "attempt01",
+  "actor": "c5-genui-builder",
+  "generatedAt": "2026-12-20T16:52:52Z",
+  "baseline": {
+    "setupCommit": "0d6aafded6eda91025a7dd2a593cbcc620b89162",
+    "tree": "6fd69bad7e6d2244d32029a01d177f429e2af528",
+    "parent": "9f6d4115b8590c4a48a2e91432fc452181b090d2",
+    "branch": "layout/pf-c5-genui-01-setup",
+    "clone": "isolated write clone (impl/repo); main repo untouched",
+    "commitCreated": false,
+    "note": "No commit, push, merge or gate was run. All node/npm/git commands went through impl/env/pf-env. Candidate is uncommitted on top of S."
+  },
+  "environment": {
+    "node": "v24.14.1",
+    "npm": "11.11.0",
+    "git": "git version 2.34.0",
+    "platform": "macOS local host (Darwin)",
+    "wrapper": "impl/env/pf-env — attempt01 lease wrapper; private HOME/FLOW_HOME/XDG/TMPDIR, proxy-cleared, no network/install/profile/browser/host access used",
+    "timezone": "UTC",
+    "scope": "targeted suites only (tests/c5-genui-panel.test.ts, tests/project-status-core.test.ts) + npm run typecheck; no full-suite run"
+  },
+  "originals": [
+    {
+      "path": "skills/project-flow/observatory/SKILL.md",
+      "bytes": 6621,
+      "sha256": "6e34aaff368801f2271dbf126ce8117910ff6d594faf3ff9617b181a5afe9175",
+      "lines": 88,
+      "source": "git object at S=0d6aafded6eda91025a7dd2a593cbcc620b89162 (pre-edit original; already sanitized observability skill)",
+      "actor": "lead (setup commit S; unmodified baseline)",
+      "collectedAt": "2026-12-20T16:38:46Z",
+      "targetVersion": "S baseline (pre-edit)",
+      "criteria": [
+        "C1",
+        "C2",
+        "C4"
+      ]
+    },
+    {
+      "path": "skills/project-flow/observatory/card-format.md",
+      "bytes": 4389,
+      "sha256": "28e2c37b25c524376b5c1035b92cf399ebb5905ca9ae75a5a0420741a26316cb",
+      "lines": 54,
+      "source": "git object at S=0d6aafded6eda91025a7dd2a593cbcc620b89162 (pre-edit original; already sanitized observability skill)",
+      "actor": "lead (setup commit S; unmodified baseline)",
+      "collectedAt": "2026-12-20T16:38:46Z",
+      "targetVersion": "S baseline (pre-edit)",
+      "criteria": [
+        "C1",
+        "C2",
+        "C4"
+      ]
+    },
+    {
+      "path": "docs/engineering/tasks/PF-C5-GENUI-01.task.json",
+      "bytes": 13727,
+      "sha256": "5e29844421352f7c56317eaf5b3e637b2cf7395331a678be707f977cb23bde73",
+      "source": "git object at S=0d6aafded6eda91025a7dd2a593cbcc620b89162 (task package original; not edited)",
+      "actor": "lead / Astra (setup commit S)",
+      "collectedAt": "2026-12-20T16:38:46Z",
+      "targetVersion": "S baseline (frozen contract)",
+      "criteria": [
+        "C4"
+      ]
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-C5-GENUI-01.md",
+      "bytes": 21046,
+      "sha256": "3fcc2254b31905d101b3dfa73376bcc32385ee89b0103f4922e98fc96b30442c",
+      "source": "git object at S=0d6aafded6eda91025a7dd2a593cbcc620b89162 (task book original; not edited)",
+      "actor": "lead / Astra (setup commit S)",
+      "collectedAt": "2026-12-20T16:38:46Z",
+      "targetVersion": "S baseline (frozen contract)",
+      "criteria": [
+        "C4"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "skills/project-flow/observatory/SKILL.md",
+      "bytes": 13042,
+      "sha256": "bd1d7f437e9ead389b8db853a4fac8bb80cd8611f5db846e21945c0919141dad",
+      "lines": 157,
+      "source": "builder edit in isolated clone; append-only new lines 89–157 over S original (R2 modified §5.4 inside the appended block to make project_id/batch conditional and added no new file)",
+      "actor": "c5-genui-builder",
+      "collectedAt": "2026-12-20T16:52:52Z",
+      "targetVersion": "uncommitted candidate on S=0d6aafded6eda91025a7dd2a593cbcc620b89162 (attempt01)",
+      "criteria": [
+        "C1",
+        "C4",
+        "C2 doc cross-links checked by C1-docs"
+      ]
+    },
+    {
+      "path": "skills/project-flow/observatory/card-format.md",
+      "bytes": 13843,
+      "sha256": "4c79192151d778f59affdfb470b9df3fa2f0c6ee095805be5b6017b91ebaec72",
+      "lines": 277,
+      "source": "builder edit in isolated clone; append-only new lines 55–277 over S original (R2 inserted explicit anchors at lines 89 and 184 before the A/B example headings)",
+      "actor": "c5-genui-builder",
+      "collectedAt": "2026-12-20T16:52:52Z",
+      "targetVersion": "uncommitted candidate on S=0d6aafded6eda91025a7dd2a593cbcc620b89162 (attempt01)",
+      "criteria": [
+        "C1",
+        "C2",
+        "C4",
+        "C3 via mutated in-memory copies"
+      ]
+    },
+    {
+      "path": "tests/c5-genui-panel.test.ts",
+      "bytes": 39162,
+      "sha256": "f456fc4796d6170cd4557be9263f3c9b15e4f3fe6c62ce6aeb730f9420b74b80",
+      "lines": 702,
+      "source": "new self-contained node:test file written by builder in isolated clone; builds minimal synthetic ScanInput in memory and imports ../src/core/project-status.ts; reads only repo-relative Markdown; no historical tmp/install/live data (R2 strengthened C1-docs anchor checks and added the conditional-batch test)",
+      "actor": "c5-genui-builder",
+      "collectedAt": "2026-12-20T16:52:52Z",
+      "targetVersion": "uncommitted candidate on S=0d6aafded6eda91025a7dd2a593cbcc620b89162 (attempt01)",
+      "criteria": [
+        "C2",
+        "C3",
+        "C4"
+      ]
+    }
+  ],
+  "fences": [
+    {
+      "path": "skills/project-flow/observatory/card-format.md",
+      "example": "A",
+      "headingLine": 90,
+      "openFenceLine": 94,
+      "jsonLines": [
+        95,
+        179
+      ],
+      "closeFenceLine": 180,
+      "jsonStartByte": 7151,
+      "jsonEndByte": 9821,
+      "bytes": 2670,
+      "sha256": "f81480244ad7bf4c863f42a7357de4a35c676bce0161536e5b2e957b8bb85e7c",
+      "topLevelKeys": [
+        "title",
+        "panel",
+        "items"
+      ],
+      "panel": true,
+      "items": 19,
+      "itemTypes": {
+        "text": 16,
+        "callout": 2,
+        "button": 1
+      },
+      "snapshotId": "184e8441e23a52be",
+      "syntheticOnly": true,
+      "anchor": "synthetic-a",
+      "anchorLine": 89
+    },
+    {
+      "path": "skills/project-flow/observatory/card-format.md",
+      "example": "B",
+      "headingLine": 185,
+      "openFenceLine": 189,
+      "jsonLines": [
+        190,
+        274
+      ],
+      "closeFenceLine": 275,
+      "jsonStartByte": 10743,
+      "jsonEndByte": 13576,
+      "bytes": 2833,
+      "sha256": "d3a69101a92f349d8566f2429f2bc4062c8cd128b95d24d9932b73f5f214572b",
+      "topLevelKeys": [
+        "title",
+        "panel",
+        "items"
+      ],
+      "panel": true,
+      "items": 19,
+      "itemTypes": {
+        "text": 16,
+        "callout": 2,
+        "button": 1
+      },
+      "snapshotId": "05dfad7c5ec99c1d",
+      "syntheticOnly": true,
+      "anchor": "synthetic-b",
+      "anchorLine": 184
+    }
+  ],
+  "notes": [
+    "This manifest lists only sanitized originals (task package, task book, pre-edit docs from S) plus the two checked docs and the new test; it does not list itself, the receipt, or sibling evidence prose. The receipt records this manifest's bytes and SHA-256.",
+    "Fence byte ranges are 0-based half-open offsets of the JSON text between the opening and closing dsh-ui fence lines in card-format.md; byte counts exclude the fence lines and the joining newlines' outer edges, SHA-256 is over the exact JSON text. R2 anchor lines shifted byte offsets and line numbers; JSON bytes/digests are unchanged.",
+    "No live PF status, real project data, host/browser/profile access or real click was used. Verification readings and the final overall check live in the receipt and in the orchestrator's separately saved final-check result."
+  ]
+}
