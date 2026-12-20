@@ -1,0 +1,437 @@
+# PF-COST-ESTIMATE-01 Evidence Checks Log (R2 Rework)
+# task_id: PF-COST-ESTIMATE-01
+# attempt: PF-COST-ESTIMATE-01-attempt02 (R2 offline rework; R1 judged CHANGES_REQUESTED, not adopted)
+# role: builder (agy Hydrogen-high, offline isolated)
+# work_root: /private/tmp/pf-cost-estimate.DP6phA/rework-r2/repo
+# setup_oid: 2606c18dc6dcde8b1131a23fc1c22e4260a14748
+# setup_tree: 6e9197b029b718975240e24b7f6ef204ef9629e2
+# node_version: v24.14.1
+# price_version: DS-TEXT-20261221
+# snapshot_sha256: c6d16c2e547d00dd07afa29ec566e606829c0b89e0667f587529324d36bb9b7b
+# r2_start_utc: 2026-12-20T19:08:31Z
+# r2_verified_utc: 2026-12-20T19:10:58Z
+# r2_local_date_shanghai: 2026-12-21 (Asia/Shanghai)
+# timeline:
+#   1. Started from S=2606c18dc6dcde8b1131a23fc1c22e4260a14748 with R1 five untracked files.
+#   2. Updated deepseek-cost-fixture.test.mjs first (added reasoning/total reported sources to positives + P1-1 missing/non-reported source negatives + P2 -0 negatives), leaving R1 fixture unmodified.
+#   3. Captured R2 regression First-Red directly to logs/r2-first-red.raw.txt (exit 1; 17 tests: 14 pass, 3 fail).
+#   4. Fixed deepseek-cost-fixture.mjs (require own reasoning/total === 'reported' -> USAGE_SOURCE_INVALID; reject -0 via !Object.is(v, -0) in isNonNegSafeInt -> RANGE_INVALID_INTEGER).
+#   5. Captured R2 Post-Green Run 1 & Run 2 (both exit 0; 17/17 pass), C1-C4 filtered runs (all exit 0), npm run typecheck (exit 0), and npm run docs:check (exit 0).
+
+================================================================================
+SECTION: C1 — Frozen Unit Prices & Independent Hand Calculation
+================================================================================
+Snapshot Version : DS-TEXT-20261221
+Snapshot SHA-256 : c6d16c2e547d00dd07afa29ec566e606829c0b89e0667f587529324d36bb9b7b
+Unit             : 1 u = 10^-8 CNY (1 token * 1 fen / 1,000,000)
+
+Frozen Price Table (fen per 1,000,000 tokens):
+- deepseek-flash  | peak    | H=4,  M=200, O=800
+- deepseek-flash  | offpeak | H=2,  M=100, O=400
+- deepseek-v4-pro | peak    | H=30, M=900, O=2700
+- deepseek-v4-pro | offpeak | H=15, M=450, O=1350
+
+Independent Hand Calculation (H=1000, M=2000, O=500, Wc=0, total=3500):
+- deepseek-flash  peak    : 1000*4  + 2000*200 + 500*800  = 4000  + 400000  + 400000  = 804000 u  = 0.00804 CNY
+- deepseek-flash  offpeak : 1000*2  + 2000*100 + 500*400  = 2000  + 200000  + 200000  = 402000 u  = 0.00402 CNY
+- deepseek-v4-pro peak    : 1000*30 + 2000*900 + 500*2700 = 30000 + 1800000 + 1350000 = 3180000 u = 0.0318 CNY
+- deepseek-v4-pro offpeak : 1000*15 + 2000*450 + 500*1350 = 15000 + 900000  + 675000  = 1590000 u = 0.0159 CNY
+
+Single-Token Isolation (1 token in H / M / O):
+- deepseek-flash  peak    : H=4 u,  M=200 u, O=800 u
+- deepseek-flash  offpeak : H=2 u,  M=100 u, O=400 u
+- deepseek-v4-pro peak    : H=30 u, M=900 u, O=2700 u
+- deepseek-v4-pro offpeak : H=15 u, M=450 u, O=1350 u
+
+MAX_SAFE_INTEGER BigInt Exactness (O = 9007199254740991):
+- deepseek-v4-pro peak : 9007199254740991n * 2700n = 24319437987800675700 u (243194379878.006757 CNY)
+- deepseek-flash  peak : 9007199254740991n * 800n  = 7205759403792792800 u  (72057594037.927928 CNY)
+
+Command: node --test --test-name-pattern='^C1 ' docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs
+Exit: 0
+Stdout Bytes: 411 | Stderr Bytes: 0 | Raw SHA-256: a10ef9f10dfb9003c3460861ff52c5fa2f604308efcfc99353e519b79c9a71ad
+Raw Output (verbatim):
+<<<RAW_BEGIN: r2-c1.raw.txt>>>
+✔ C1 frozen snapshot version and fixed vector across all 4 model-band pairs (1.874ms)
+✔ C1 single-token bucket isolation preserves 10^-8 CNY minimum unit without loss (1.334167ms)
+✔ C1 MAX_SAFE_INTEGER output tokens use exact BigInt multiplication without Number precision loss (0.243125ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.721708
+<<<RAW_END: r2-c1.raw.txt>>>
+
+================================================================================
+SECTION: C2 — Asia/Shanghai Calendar, Cutovers & Uncertainty Intervals
+================================================================================
+Frozen Synthetic Beijing Dates (UTC+08:00, pure civil integer conversion):
+- 2026-01-01 : holiday (Thursday, New Year's Day -> all day offpeak)
+- 2026-12-18 : workday (Friday -> [09:00,12:00) & [14:00,18:00) peak, else offpeak)
+- 2026-12-19 : weekend (Saturday -> all day offpeak)
+- 2026-12-20 : weekend (Sunday -> all day offpeak)
+
+Cutover Readings on 2026-12-18 (Flash fixed vector):
+- 08:59:59+08:00 -> offpeak (402000 u) | 09:00:00+08:00 (01:00:00Z) -> peak (804000 u) | 09:00:01+08:00 -> peak (804000 u)
+- 11:59:59+08:00 -> peak    (804000 u) | 12:00:00+08:00 (04:00:00Z) -> offpeak (402000 u) | 12:00:01+08:00 -> offpeak (402000 u)
+- 13:59:59+08:00 -> offpeak (402000 u) | 14:00:00+08:00 (06:00:00Z) -> peak (804000 u) | 14:00:01+08:00 -> peak (804000 u)
+- 17:59:59+08:00 -> peak    (804000 u) | 18:00:00+08:00 (10:00:00Z) -> offpeak (402000 u) | 18:00:01+08:00 -> offpeak (402000 u)
+
+UTC Rollover & Cross-Day:
+- 2026-12-17T16:00:00Z -> Beijing 2026-12-18 00:00:00 -> offpeak (402000 u)
+- 2026-12-18T16:00:00Z -> Beijing 2026-12-19 00:00:00 -> offpeak (402000 u)
+- 2026-12-18T23:59:59+08:00 .. 2026-12-19T00:00:01+08:00 -> dates ['2026-12-18','2026-12-19'], offpeak (402000 u), upperBound=false
+
+Cross-Band & Error Touching [start-errorSec, end+errorSec]:
+- 11:59:59..14:00:01 (err=0) : upper -> peak 804000 u (upperBound=true, CROSS_BAND); exact -> UNKNOWN / BAND_AMBIGUOUS_EXACT
+- 08:59:00..12:01:00 (err=0) : upper -> peak 804000 u (upperBound=true, CROSS_BAND); exact -> UNKNOWN / BAND_AMBIGUOUS_EXACT
+- 11:59:59..12:00:00 (err=0) : upper -> peak 804000 u (upperBound=true, CROSS_BAND); exact -> UNKNOWN / BAND_AMBIGUOUS_EXACT
+- 08:59:59..08:59:59 (err=1) : upper -> peak 804000 u (upperBound=true, CROSS_BAND); exact -> UNKNOWN / BAND_AMBIGUOUS_EXACT
+- Invalid format / missing tz / non-Z|+08:00 / roll-over date / reverse interval / out-of-calendar / dayType conflict / missing or unbounded errorSec -> UNKNOWN in both modes.
+
+Command: node --test --test-name-pattern='^C2 ' docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs
+Exit: 0
+Stdout Bytes: 515 | Stderr Bytes: 0 | Raw SHA-256: d30653bbebda3e3e2808cebe3630526741925c07f63884dfc2e0ccfeded53a42
+Raw Output (verbatim):
+<<<RAW_BEGIN: r2-c2.raw.txt>>>
+✔ C2 four cutover boundaries (-1s, at, +1s) on 2026-12-18 Beijing time and UTC (4.453084ms)
+✔ C2 UTC day rollover, cross-day midnight, weekend, and 2026-01-01 holiday (0.3215ms)
+✔ C2 cross-band intervals and errorSec boundary touching (upper vs exact) (0.456583ms)
+✔ C2 rejects invalid timestamps, out-of-calendar dates, dayType conflict, and missing/unbounded time in both modes (0.708625ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.589833
+<<<RAW_END: r2-c2.raw.txt>>>
+
+================================================================================
+SECTION: C3 — Per-Attempt Estimation, Deduplication & Batch Rejection
+================================================================================
+Validation Order (deterministic):
+1. SHAPE_*     : validatePlainJsonNode (circular, symbols, non-plain prototype, __proto__/constructor/prototype, accessors, sparse array, non-JSON) + whitelisted keys
+2. PRICE_/BAND_: priceVersion === 'DS-TEXT-20261221', mode in {'upper','exact'}
+3. COVERAGE_* / CONFLICT_*: expected non-empty, single (task,role,session), unique key/eventId/6-tuple, contiguous attempts 1..k, valid retryOf chain
+4. Per-record :
+   a. identity/scope/kind (CONFLICT_CUMULATIVE_SNAPSHOT for turn-summary/session-snapshot; RANGE_INVALID_INTEGER for attempt < 1 or non-safe-int)
+   b. ROUTE_* (provider=deepseek, channel=official-text, no mixed/unsplittable routes, exact model, no legacy aliases, no codex/agy/codebuddy/third-party)
+   c. EXTRA_* (extras === 'none', rejects search/fetch/ocr/voice/unknown/missing)
+   d. TERMINAL_* (startEvent=true, endEvent=true, streamComplete=true, terminal in {success,failed,rejected,cancelled})
+   e. USAGE_* / WRITE_* / TOTAL_* / RANGE_* (usageComplete=true, safe non-neg ints rejecting -0 via !Object.is(v,-0) -> RANGE_INVALID_INTEGER, bucketSources own H/M/O/reasoning/total strictly === 'reported', Wc strictly 'reported'|'notApplicable', Wc=0, reasoning<=O, H+M+O+Wc=total)
+   f. TIME_* / BAND_* (strict timestamp, errorSec >= 0 safe int rejecting -0 -> RANGE_INVALID_INTEGER, frozen calendar, band resolution)
+5. Replay / Conflict: exact canonical replay deduplicated (ignoring key order); same key w/ diff content -> CONFLICT_DUPLICATE_KEY; same eventId/tuple w/ diff key -> CONFLICT_DUPLICATE_EVENT/TUPLE. Note: -0 in any numeric field is rejected in step 4e/4f BEFORE canonicalEqual, so +0 followed by same-key -0 returns RANGE_INVALID_INTEGER (never ESTIMATED 0 and never CONFLICT_DUPLICATE_KEY).
+6. Coverage vs expected: COVERAGE_MISSING_ATTEMPT / COVERAGE_EXTRA_RECORD / CONFLICT_IDENTITY_MISMATCH
+7. Cumulative token sum <= 9007199254740991n -> else RANGE_CUMULATIVE_TOKEN_OVERFLOW
+
+Reason Category Mapping (stable, reproducible):
+- SHAPE     : SHAPE_NON_JSON, SHAPE_CIRCULAR, SHAPE_UNSAFE_SYMBOL, SHAPE_UNSAFE_PROTOTYPE, SHAPE_POLLUTION, SHAPE_SPARSE_OR_POLLUTED_ARRAY, SHAPE_ACCESSOR, SHAPE_INVALID_ROOT, SHAPE_UNKNOWN_KEY, SHAPE_TYPE_ERROR
+- RANGE     : RANGE_INVALID_INTEGER (negatives, floats, unsafe ints, NaN, Infinity, non-numeric strings, and -0 across H/M/O/Wc/total/reasoning/errorSec/attempt/P/Q/contextCap/outputCap/maxRetries/attemptBounds/L/C/R/T/S/nowSec/marginSec/deadlineSec), RANGE_CUMULATIVE_TOKEN_OVERFLOW
+- CONFLICT  : CONFLICT_DUPLICATE_KEY, CONFLICT_DUPLICATE_EVENT, CONFLICT_DUPLICATE_TUPLE, CONFLICT_CUMULATIVE_SNAPSHOT, CONFLICT_IDENTITY_MISMATCH
+- COVERAGE  : COVERAGE_EMPTY_EXPECTED, COVERAGE_INVALID_EXPECTED, COVERAGE_SCOPE_MISMATCH, COVERAGE_ATTEMPT_GAP, COVERAGE_RETRY_ORPHAN, COVERAGE_RETRY_MISMATCH, COVERAGE_INVALID_RECORD, COVERAGE_MISSING_ATTEMPT, COVERAGE_EXTRA_RECORD
+- TERMINAL  : TERMINAL_INVALID_KIND, TERMINAL_MISSING_BOUNDARY, TERMINAL_INCOMPLETE_STREAM, TERMINAL_INVALID_STATUS
+- USAGE     : USAGE_UNKNOWN, USAGE_MISSING, USAGE_SOURCE_MISSING (missing H/M/O or bucketSources), USAGE_SOURCE_INVALID (non-'reported' H/M/O, or missing/inherited/non-'reported' reasoning or total in bucketSources)
+- WRITE     : WRITE_MISSING, WRITE_SOURCE_UNKNOWN, WRITE_NONZERO_UNSUPPORTED
+- TOTAL     : TOTAL_REASONING_EXCEEDS_O, TOTAL_MISMATCH
+- ROUTE     : ROUTE_UNKNOWN_PROVIDER, ROUTE_MISSING_CHANNEL, ROUTE_MIXED_UNSPLITTABLE, ROUTE_UNKNOWN_CHANNEL, ROUTE_MISSING_MODEL, ROUTE_LEGACY_ALIAS, ROUTE_UNKNOWN_MODEL
+- EXTRA     : EXTRA_MISSING, EXTRA_CHARGED_OR_UNKNOWN
+- TIME      : TIME_INVALID_FORMAT, TIME_MISSING, TIME_REVERSE_INTERVAL, TIME_OUT_OF_CALENDAR, TIME_CALENDAR_CONFLICT
+- BAND      : BAND_INVALID_MODE, BAND_AMBIGUOUS_EXACT
+- PRICE     : PRICE_UNFROZEN
+- BOUND     : BOUND_UNSUPPORTED_LAYER, BOUND_NOT_ENFORCED, BOUND_HIDDEN_RETRIES, BOUND_MISSING, BOUND_NON_POSITIVE, BOUND_RETRY_LIMIT_EXCEEDED, BOUND_CAP_EXCEEDED, BOUND_ATTEMPT_NOT_COVERED
+- BUDGET    : BUDGET_LAYER_MISMATCH, BUDGET_UNIT_INVALID, BUDGET_MISSING
+- TAIL      : TAIL_UNKNOWN, TAIL_CANCEL_UNCONFIRMED
+- STOP      : EQUAL, OVER, EXPIRED (under status=STOP)
+
+Safety Invariant: ALL outputs (including UNKNOWN and STOP) enforce syntheticOnly=true, sendAuthorized=false. Rejected outputs omit amountU/attempts/singleU/totalU.
+
+Positive & Negative Readings Verified (R2):
+- Exact replay w/ reordered keys (with all 6 bucketSources reported) -> dedupedCount=1, 804000 u
+- failed + retry success -> dedupedCount=2, 1608000 u
+- rejected + cancelled + retry success -> dedupedCount=3, 2412000 u
+- peak + offpeak -> 1206000 u
+- Flash + Pro per-attempt allocated models -> 3984000 u
+- Explicit all-zero (Wc notApplicable, reasoning & total reported) -> 0 u
+- R2 P1-1 bucketSources negatives: missing reasoning -> UNKNOWN / USAGE_SOURCE_INVALID; missing total -> UNKNOWN / USAGE_SOURCE_INVALID; missing both -> UNKNOWN / USAGE_SOURCE_INVALID; inherited reasoning/total -> UNKNOWN / SHAPE_UNSAFE_PROTOTYPE; reasoning/total set to unknown/notApplicable/''/projected/null -> UNKNOWN / USAGE_SOURCE_INVALID (all omit amountU/attempts/singleU/totalU and preserve syntheticOnly=true, sendAuthorized=false).
+- R2 P2 -0 negatives (estimate): H/M/O/Wc/total/reasoning/errorSec/attempt=-0 -> UNKNOWN / RANGE_INVALID_INTEGER; all-zero with H=-0,total=-0 -> UNKNOWN / RANGE_INVALID_INTEGER (never ESTIMATED 0); +0 followed by same-key -0 -> UNKNOWN / RANGE_INVALID_INTEGER (never CONFLICT_DUPLICATE_KEY).
+- Other negative classes tested: SHAPE, RANGE, CONFLICT, COVERAGE, TERMINAL, USAGE, TOTAL, WRITE, ROUTE, EXTRA, PRICE.
+
+Command: node --test --test-name-pattern='^C3 ' docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs
+Exit: 0
+Stdout Bytes: 688 | Stderr Bytes: 0 | Raw SHA-256: 3d5e065614d7a2fc6b1e3132547b3f04ca60243cd4dcb32ee397c4ae8f7f6a03
+Raw Output (verbatim):
+<<<RAW_BEGIN: r2-c3.raw.txt>>>
+✔ C3 exact replay deduplication, retry billing, mixed bands/models, and explicit all-zero (3.165375ms)
+✔ C3 rejects SHAPE & RANGE defects (prototype pollution, accessors, extra keys, bad numbers, overflow) (1.059666ms)
+✔ C3 rejects CONFLICT & COVERAGE defects (0.464375ms)
+✔ C3 rejects TERMINAL, USAGE, TOTAL, WRITE, ROUTE, EXTRA, and PRICE defects (0.833208ms)
+✔ C3 rejects missing, inherited, or non-reported reasoning/total bucketSources without leaking amounts (0.33ms)
+✔ C3 rejects negative zero (-0) across estimate numeric fields and replays (0.314833ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.633542
+<<<RAW_END: r2-c3.raw.txt>>>
+
+================================================================================
+SECTION: C4 — Worst-Case Reservation & Strict < Budget Comparison
+================================================================================
+Reserve Math: singleU = P * peak_M + Q * peak_O, totalU = singleU * (1 + maxRetries)
+- Flash (P=3000, Q=500, contextCap=3500, outputCap=500, maxRetries=0) -> singleU=1000000, attempts=1, totalU=1000000 (0.01 CNY)
+- Flash (P=3000, Q=500, contextCap=3500, outputCap=500, maxRetries=5) -> singleU=1000000, attempts=6, totalU=6000000 (0.06 CNY)
+- Pro   (P=3000, Q=500, contextCap=3500, outputCap=500, maxRetries=0) -> singleU=4050000, attempts=1, totalU=4050000 (0.0405 CNY)
+
+Compare Math (BigInt): C + R + N + T + S < L  AND  nowSec + marginSec < deadlineSec
+- Fixed vector C=100, R=200, T=30, S=70, N=6000000 -> sum = 6000400 u; nowSec=10, marginSec=2, deadlineSec=13:
+  - L=6000401 -> status=BELOW (syntheticOnly=true, sendAuthorized=false)
+  - L=6000400 -> status=STOP, reason=EQUAL
+  - L=6000399 -> status=STOP, reason=OVER
+  - deadlineSec=12 -> status=STOP, reason=EXPIRED
+  - deadlineSec=11 -> status=STOP, reason=EXPIRED
+- BigInt no-wrap check: C=9007199254740991, R=9007199254740991, L=9007199254740991 -> STOP / OVER
+- Negative rejections: BOUND (enforced=false, hiddenRetries=true, maxRetries>5, P=0, Q=0, P+Q>contextCap, Q>outputCap, layer='session', missing bound fields, attemptBounds>P/Q), BUDGET (missing L/C/R/S/nowSec/marginSec/deadlineSec), TAIL (tailKnown=false, cancelConfirmed=false, missing T), SHAPE (external N on budget, __proto__), RANGE (maxRetries=-1, unsafe integer), and R2 P2 -0 across reserve (P/Q/contextCap/outputCap/maxRetries/attemptBounds) & compare (L/C/R/T/S/nowSec/marginSec/deadlineSec) -> UNKNOWN / RANGE_INVALID_INTEGER.
+
+Command: node --test --test-name-pattern='^C4 ' docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs
+Exit: 0
+Stdout Bytes: 539 | Stderr Bytes: 0 | Raw SHA-256: 39db551a4985653b61b84496456be7a43753946a2e1a3fe314db2fcc1609a9e9
+Raw Output (verbatim):
+<<<RAW_BEGIN: r2-c4.raw.txt>>>
+✔ C4 reserve computes exact worst-case N for Flash (0 and 5 retries) and Pro (1.314791ms)
+✔ C4 compare enforces strict C+R+N+T+S < L and nowSec+marginSec < deadlineSec (0.298791ms)
+✔ C4 rejects missing bounds, unenforceable/hidden retries, layer/cap violations, tail/cancel gaps, pollution, and overflow without wrap (0.561292ms)
+✔ C4 rejects negative zero (-0) across reserve and compare numeric fields (0.780166ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.423916
+<<<RAW_END: r2-c4.raw.txt>>>
+
+================================================================================
+SECTION: C5 — R2 Regression First-Red, Post-Green Runs, Supplemental Checks & Purity
+================================================================================
+
+--- R1 HISTORICAL DISCLOSURE (NOT R2 EVIDENCE; R1 NOT ADOPTED) ---
+- R1 candidate (D=aec2de3bf13df9bf52bd7a2bd78541d42416cacc, F=fae1974023fcee38fe299a981730c94e0e3c703a) was judged CHANGES_REQUESTED by independent final audit (sha256 9c27c83571d9db3a18327e64e746cb5111c496d1b869dd6e63bb3b8d673ea802).
+- R1 defects disclosed: P1-1 (hasOwn bypass on bucketSources.reasoning/total), P1-2 (R1 checks.txt preserved only 112 of 336 raw stdout lines + 2 summarized diff lines; external impl step output not sealed in deliverable).
+- R1 truncated raw excerpt is NOT reused as R2 complete evidence.
+
+--- PHASE 1 (R2): REGRESSION FIRST-RED AGAINST UNMODIFIED R1 IMPLEMENTATION ---
+Note: This is the R2 regression First-Red obtained after updating deepseek-cost-fixture.test.mjs (adding reasoning/total reported sources to positive vectors + P1-1 and P2 negative regression tests) while keeping the R1 deepseek-cost-fixture.mjs unmodified (not a from-scratch greenfield First-Red).
+Command: node --test docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs
+Exit: 1
+Captured directly to: /private/tmp/pf-cost-estimate.DP6phA/rework-r2/logs/r2-first-red.raw.txt
+Stdout Bytes: 5431 | Stderr Bytes: 0 | Raw SHA-256: cf9f109983051bc605102a8c99ba09120308b751c6810462957588d4396733c3
+
+[SUMMARY / NON-RAW — 摘要/非原始]
+- tests=17, suites=0, pass=14, fail=3, cancelled=0, skipped=0, todo=0, duration_ms=80.922167
+- 3 genuine business assertion failures against unmodified R1 fixture:
+  1) C3 missing/non-reported reasoning/total bucketSources -> got 'ESTIMATED', expected 'UNKNOWN'
+  2) C3 negative zero (-0) in estimate -> got 'TOTAL_MISMATCH', expected 'RANGE_INVALID_INTEGER'
+  3) C4 negative zero (-0) in reserve/compare -> got 'BOUND_NON_POSITIVE', expected 'RANGE_INVALID_INTEGER'
+
+Raw Output (verbatim byte-for-byte from r2-first-red.raw.txt; trailing spaces in Node diff block preserved untouched):
+<<<RAW_BEGIN: r2-first-red.raw.txt>>>
+✔ C1 frozen snapshot version and fixed vector across all 4 model-band pairs (1.945334ms)
+✔ C1 single-token bucket isolation preserves 10^-8 CNY minimum unit without loss (1.125125ms)
+✔ C1 MAX_SAFE_INTEGER output tokens use exact BigInt multiplication without Number precision loss (0.457584ms)
+✔ C2 four cutover boundaries (-1s, at, +1s) on 2026-12-18 Beijing time and UTC (1.646041ms)
+✔ C2 UTC day rollover, cross-day midnight, weekend, and 2026-01-01 holiday (0.308209ms)
+✔ C2 cross-band intervals and errorSec boundary touching (upper vs exact) (0.407625ms)
+✔ C2 rejects invalid timestamps, out-of-calendar dates, dayType conflict, and missing/unbounded time in both modes (0.908375ms)
+✔ C3 exact replay deduplication, retry billing, mixed bands/models, and explicit all-zero (0.558291ms)
+✔ C3 rejects SHAPE & RANGE defects (prototype pollution, accessors, extra keys, bad numbers, overflow) (0.580583ms)
+✔ C3 rejects CONFLICT & COVERAGE defects (0.917291ms)
+✔ C3 rejects TERMINAL, USAGE, TOTAL, WRITE, ROUTE, EXTRA, and PRICE defects (2.689333ms)
+✖ C3 rejects missing, inherited, or non-reported reasoning/total bucketSources without leaking amounts (1.189125ms)
+✖ C3 rejects negative zero (-0) across estimate numeric fields and replays (0.195625ms)
+✔ C4 reserve computes exact worst-case N for Flash (0 and 5 retries) and Pro (0.225ms)
+✔ C4 compare enforces strict C+R+N+T+S < L and nowSec+marginSec < deadlineSec (0.245917ms)
+✔ C4 rejects missing bounds, unenforceable/hidden retries, layer/cap violations, tail/cancel gaps, pollution, and overflow without wrap (0.4905ms)
+✖ C4 rejects negative zero (-0) across reserve and compare numeric fields (0.178084ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 14
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.922167
+
+✖ failing tests:
+
+test at docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs:943:1
+✖ C3 rejects missing, inherited, or non-reported reasoning/total bucketSources without leaking amounts (1.189125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'ESTIMATED'
+  - 'UNKNOWN'
+  
+      at assertRejected (file:///private/tmp/pf-cost-estimate.DP6phA/rework-r2/repo/docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs:147:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-cost-estimate.DP6phA/rework-r2/repo/docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs:948:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ESTIMATED',
+    expected: 'UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs:991:1
+✖ C3 rejects negative zero (-0) across estimate numeric fields and replays (0.195625ms)
+  AssertionError [ERR_ASSERTION]: Expected reason starting with "RANGE_INVALID_INTEGER", got "TOTAL_MISMATCH"
+      at assertRejected (file:///private/tmp/pf-cost-estimate.DP6phA/rework-r2/repo/docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs:153:12)
+      at TestContext.<anonymous> (file:///private/tmp/pf-cost-estimate.DP6phA/rework-r2/repo/docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs:995:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs:1174:1
+✖ C4 rejects negative zero (-0) across reserve and compare numeric fields (0.178084ms)
+  AssertionError [ERR_ASSERTION]: Expected reason starting with "RANGE_INVALID_INTEGER", got "BOUND_NON_POSITIVE"
+      at assertRejected (file:///private/tmp/pf-cost-estimate.DP6phA/rework-r2/repo/docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs:153:12)
+      at TestContext.<anonymous> (file:///private/tmp/pf-cost-estimate.DP6phA/rework-r2/repo/docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs:1177:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+<<<RAW_END: r2-first-red.raw.txt>>>
+
+--- PHASE 2 (R2): POST-GREEN RUN 1 (FULL RAW STDOUT) ---
+Command: node --test docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs
+Exit: 0
+Captured directly to: /private/tmp/pf-cost-estimate.DP6phA/rework-r2/logs/r2-green-1.raw.txt
+Stdout Bytes: 1819 | Stderr Bytes: 0 | Raw SHA-256: fe9169f23990beb26d9136aabd8b5060a18181521f396a6e2e580a3c9fad4237
+Raw Output (verbatim byte-for-byte from r2-green-1.raw.txt):
+<<<RAW_BEGIN: r2-green-1.raw.txt>>>
+✔ C1 frozen snapshot version and fixed vector across all 4 model-band pairs (1.917666ms)
+✔ C1 single-token bucket isolation preserves 10^-8 CNY minimum unit without loss (1.188666ms)
+✔ C1 MAX_SAFE_INTEGER output tokens use exact BigInt multiplication without Number precision loss (0.191375ms)
+✔ C2 four cutover boundaries (-1s, at, +1s) on 2026-12-18 Beijing time and UTC (0.867083ms)
+✔ C2 UTC day rollover, cross-day midnight, weekend, and 2026-01-01 holiday (0.267334ms)
+✔ C2 cross-band intervals and errorSec boundary touching (upper vs exact) (0.3965ms)
+✔ C2 rejects invalid timestamps, out-of-calendar dates, dayType conflict, and missing/unbounded time in both modes (0.618416ms)
+✔ C3 exact replay deduplication, retry billing, mixed bands/models, and explicit all-zero (0.413375ms)
+✔ C3 rejects SHAPE & RANGE defects (prototype pollution, accessors, extra keys, bad numbers, overflow) (0.534292ms)
+✔ C3 rejects CONFLICT & COVERAGE defects (0.640375ms)
+✔ C3 rejects TERMINAL, USAGE, TOTAL, WRITE, ROUTE, EXTRA, and PRICE defects (1.237917ms)
+✔ C3 rejects missing, inherited, or non-reported reasoning/total bucketSources without leaking amounts (0.388292ms)
+✔ C3 rejects negative zero (-0) across estimate numeric fields and replays (0.319834ms)
+✔ C4 reserve computes exact worst-case N for Flash (0 and 5 retries) and Pro (0.217167ms)
+✔ C4 compare enforces strict C+R+N+T+S < L and nowSec+marginSec < deadlineSec (0.212666ms)
+✔ C4 rejects missing bounds, unenforceable/hidden retries, layer/cap violations, tail/cancel gaps, pollution, and overflow without wrap (0.301958ms)
+✔ C4 rejects negative zero (-0) across reserve and compare numeric fields (0.196334ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.90725
+<<<RAW_END: r2-green-1.raw.txt>>>
+
+--- PHASE 2 (R2): POST-GREEN RUN 2 (RE-RUN CONFIRMATION, FULL RAW STDOUT) ---
+Command: node --test docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs
+Exit: 0
+Captured directly to: /private/tmp/pf-cost-estimate.DP6phA/rework-r2/logs/r2-green-2.raw.txt
+Stdout Bytes: 1815 | Stderr Bytes: 0 | Raw SHA-256: 43f6bae98ee796cdf10e008da057a74cd4d381fa2ba08d6565f168c9b3e161c6
+Raw Output (verbatim byte-for-byte from r2-green-2.raw.txt):
+<<<RAW_BEGIN: r2-green-2.raw.txt>>>
+✔ C1 frozen snapshot version and fixed vector across all 4 model-band pairs (1.964375ms)
+✔ C1 single-token bucket isolation preserves 10^-8 CNY minimum unit without loss (1.671458ms)
+✔ C1 MAX_SAFE_INTEGER output tokens use exact BigInt multiplication without Number precision loss (0.373667ms)
+✔ C2 four cutover boundaries (-1s, at, +1s) on 2026-12-18 Beijing time and UTC (1.026167ms)
+✔ C2 UTC day rollover, cross-day midnight, weekend, and 2026-01-01 holiday (0.30875ms)
+✔ C2 cross-band intervals and errorSec boundary touching (upper vs exact) (0.408709ms)
+✔ C2 rejects invalid timestamps, out-of-calendar dates, dayType conflict, and missing/unbounded time in both modes (0.60175ms)
+✔ C3 exact replay deduplication, retry billing, mixed bands/models, and explicit all-zero (0.417333ms)
+✔ C3 rejects SHAPE & RANGE defects (prototype pollution, accessors, extra keys, bad numbers, overflow) (0.5105ms)
+✔ C3 rejects CONFLICT & COVERAGE defects (0.65675ms)
+✔ C3 rejects TERMINAL, USAGE, TOTAL, WRITE, ROUTE, EXTRA, and PRICE defects (0.784583ms)
+✔ C3 rejects missing, inherited, or non-reported reasoning/total bucketSources without leaking amounts (0.469458ms)
+✔ C3 rejects negative zero (-0) across estimate numeric fields and replays (0.333834ms)
+✔ C4 reserve computes exact worst-case N for Flash (0 and 5 retries) and Pro (0.2395ms)
+✔ C4 compare enforces strict C+R+N+T+S < L and nowSec+marginSec < deadlineSec (0.315958ms)
+✔ C4 rejects missing bounds, unenforceable/hidden retries, layer/cap violations, tail/cancel gaps, pollution, and overflow without wrap (0.383833ms)
+✔ C4 rejects negative zero (-0) across reserve and compare numeric fields (0.237375ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.013209
+<<<RAW_END: r2-green-2.raw.txt>>>
+
+--- SUPPLEMENTAL LOCAL CHECKS (typecheck & docs:check, FULL RAW STDOUT) ---
+Command 1: npm run typecheck
+Exit: 0
+Stdout Bytes: 48 | Stderr Bytes: 0 | Raw SHA-256: a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024
+Raw Output (verbatim):
+<<<RAW_BEGIN: r2-typecheck.raw.txt>>>
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+<<<RAW_END: r2-typecheck.raw.txt>>>
+
+Command 2: npm run docs:check
+Exit: 0
+Stdout Bytes: 121 | Stderr Bytes: 0 | Raw SHA-256: bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880
+Raw Output (verbatim):
+<<<RAW_BEGIN: r2-docs-check.raw.txt>>>
+
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+<<<RAW_END: r2-docs-check.raw.txt>>>
+
+--- WHITESPACE HYGIENE & SELF-CONTAINMENT / PURITY CHECK ---
+- Raw whitespace preservation: r2-first-red.raw.txt contains 2 blank lines inside Node's AssertionError diff block with two trailing spaces ('  ', lines 33 and 36 of the 5431-byte raw capture). Those raw bytes are preserved verbatim here without trimming.
+- Worktree git diff --check (untracked files): exit 0 (no tracked modifications).
+- Direct git diff --no-index --check /dev/null on source/test: deepseek-cost-fixture.mjs (0 whitespace errors, exit 1 = diff only); deepseek-cost-fixture.test.mjs (0 whitespace errors, exit 1 = diff only); r2-first-red.raw.txt (2 trailing-whitespace lines at raw lines 33 & 36, exit 3).
+- Fixture imports: none (0 import/require statements; no fs/process/Date/Math.random/fetch/http).
+- Test imports: node:test, node:assert/strict, ./deepseek-cost-fixture.mjs only.
+- Tracked diff vs SETUP_OID (2606c18dc6dcde8b1131a23fc1c22e4260a14748): empty (package.json, tsconfig.json, scripts/check-docs.mjs, tasks untouched).
+- Unverified scope: real DeepSeek API billing/settlement/effective-date/discounts/taxes, real provider cross-band billing authority, real served model identity, full live China holiday/adjusted-workday calendar, real send authorization / hard billing gate / Meter / A2/B2/A3 product integration, full repository suite (npm run check / tests/*.test.ts intentionally not run), and independent read-only audit.

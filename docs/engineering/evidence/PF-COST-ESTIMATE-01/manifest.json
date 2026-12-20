@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-COST-ESTIMATE-01",
+  "attemptId": "PF-COST-ESTIMATE-01-attempt02",
+  "role": "builder",
+  "setupOid": "2606c18dc6dcde8b1131a23fc1c22e4260a14748",
+  "setupTree": "6e9197b029b718975240e24b7f6ef204ef9629e2",
+  "nodeVersion": "v24.14.1",
+  "priceSnapshot": {
+    "version": "DS-TEXT-20261221",
+    "sha256": "c6d16c2e547d00dd07afa29ec566e606829c0b89e0667f587529324d36bb9b7b",
+    "sourceRef": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing (offline frozen snapshot 2026-12-21; URL not fetched)"
+  },
+  "docImpact": [
+    "docs/engineering/evidence/PF-COST-ESTIMATE-01/checks.txt",
+    "docs/engineering/evidence/PF-COST-ESTIMATE-01/manifest.json"
+  ],
+  "experienceAdopted": [
+    "OP-006"
+  ],
+  "reworkContext": {
+    "priorAttempt": "PF-COST-ESTIMATE-01-attempt01",
+    "priorAuditVerdict": "CHANGES_REQUESTED",
+    "priorAuditSha256": "9c27c83571d9db3a18327e64e746cb5111c496d1b869dd6e63bb3b8d673ea802",
+    "priorAdopted": false,
+    "reworkScope": [
+      "P1-1: enforce own reported bucketSources for reasoning and total (USAGE_SOURCE_INVALID on missing/inherited/non-reported) and update all positive vectors/helpers + negative tests",
+      "P1-2: capture and seal verbatim R2 regression First-Red and Post-Green 1/2 raw stdout in checks.txt without truncation or manual rewriting",
+      "P2: conservatively reject -0 across all numeric entry points via !Object.is(v, -0) (RANGE_INVALID_INTEGER) and report raw whitespace observations honestly"
+    ]
+  },
+  "files": [
+    {
+      "path": "docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.mjs",
+      "purpose": "Pure offline synthetic DeepSeek cost estimation, worst-case reservation, and strict budget-comparison fixture (BigInt u=10^-8 CNY).",
+      "bytes": 31561,
+      "sha256": "11c75e6f402d88739b5930584b094248197d543b8df87a93574de84eaffe821d"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs",
+      "purpose": "Independent synthetic unit tests for C1-C4 importing only node:test, node:assert/strict, and ./deepseek-cost-fixture.mjs.",
+      "bytes": 42162,
+      "sha256": "314526042245d524975723568bc6318fff469b4db983812de5f1b4be0e82f844"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-COST-ESTIMATE-01/checks.txt",
+      "purpose": "Preserved verbatim R2 regression First-Red, Post-Green runs, C1-C4 filtered runs, typecheck/docs:check outputs, independent hand calculations, reason mappings, negative readings, whitespace observation, and purity checks.",
+      "bytes": 30943,
+      "sha256": "1edca4b352eca02ff6c595f9aa951fa498707da2756445162a36dc41821b5d6d"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-COST-ESTIMATE-01/manifest.json",
+      "purpose": "Evidence index and upstream file checksums (self-size and self-hash omitted to avoid circularity)."
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-COST-ESTIMATE-01.md",
+      "purpose": "Builder delivery receipt (size and hash omitted to avoid circularity)."
+    }
+  ],
+  "criteriaEvidence": {
+    "C1": {
+      "command": "node --test --test-name-pattern='^C1 ' docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs",
+      "exitCode": 0,
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "rawBytes": 411,
+      "rawSha256": "a10ef9f10dfb9003c3460861ff52c5fa2f604308efcfc99353e519b79c9a71ad",
+      "evidenceFile": "docs/engineering/evidence/PF-COST-ESTIMATE-01/checks.txt",
+      "evidenceSection": "SECTION: C1"
+    },
+    "C2": {
+      "command": "node --test --test-name-pattern='^C2 ' docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs",
+      "exitCode": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "rawBytes": 515,
+      "rawSha256": "d30653bbebda3e3e2808cebe3630526741925c07f63884dfc2e0ccfeded53a42",
+      "evidenceFile": "docs/engineering/evidence/PF-COST-ESTIMATE-01/checks.txt",
+      "evidenceSection": "SECTION: C2"
+    },
+    "C3": {
+      "command": "node --test --test-name-pattern='^C3 ' docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs",
+      "exitCode": 0,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "rawBytes": 688,
+      "rawSha256": "3d5e065614d7a2fc6b1e3132547b3f04ca60243cd4dcb32ee397c4ae8f7f6a03",
+      "evidenceFile": "docs/engineering/evidence/PF-COST-ESTIMATE-01/checks.txt",
+      "evidenceSection": "SECTION: C3"
+    },
+    "C4": {
+      "command": "node --test --test-name-pattern='^C4 ' docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs",
+      "exitCode": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "rawBytes": 539,
+      "rawSha256": "39db551a4985653b61b84496456be7a43753946a2e1a3fe314db2fcc1609a9e9",
+      "evidenceFile": "docs/engineering/evidence/PF-COST-ESTIMATE-01/checks.txt",
+      "evidenceSection": "SECTION: C4"
+    },
+    "C5": {
+      "firstRed": {
+        "kind": "R2 regression First-Red against unmodified R1 deepseek-cost-fixture.mjs (not greenfield First-Red)",
+        "command": "node --test docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs",
+        "exitCode": 1,
+        "tests": 17,
+        "pass": 14,
+        "fail": 3,
+        "rawBytes": 5431,
+        "rawSha256": "cf9f109983051bc605102a8c99ba09120308b751c6810462957588d4396733c3"
+      },
+      "postGreenRun1": {
+        "command": "node --test docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs",
+        "exitCode": 0,
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "rawBytes": 1819,
+        "rawSha256": "fe9169f23990beb26d9136aabd8b5060a18181521f396a6e2e580a3c9fad4237"
+      },
+      "postGreenRun2": {
+        "command": "node --test docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs",
+        "exitCode": 0,
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "rawBytes": 1815,
+        "rawSha256": "43f6bae98ee796cdf10e008da057a74cd4d381fa2ba08d6565f168c9b3e161c6"
+      },
+      "supplementalChecks": {
+        "typecheck": {
+          "command": "npm run typecheck",
+          "exitCode": 0,
+          "rawBytes": 48,
+          "rawSha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024"
+        },
+        "docsCheck": {
+          "command": "npm run docs:check",
+          "exitCode": 0,
+          "rawBytes": 121,
+          "rawSha256": "bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880"
+        }
+      },
+      "evidenceFiles": [
+        "docs/engineering/evidence/PF-COST-ESTIMATE-01/checks.txt",
+        "docs/engineering/evidence/PF-COST-ESTIMATE-01/manifest.json",
+        "docs/engineering/tasks/交付-PF-COST-ESTIMATE-01.md"
+      ]
+    }
+  },
+  "unverified": [
+    "Real DeepSeek API billing, real payment settlement, discounts, taxes, or effective-date changes beyond DS-TEXT-20261221",
+    "Real provider cross-band attribution, real served model identity, or live China holiday/adjusted-workday calendar",
+    "Real send authorization, hard billing gates, live Meter/A2/B2/A3 product integration, or real request rejection",
+    "Full repository checks (npm run check, tests/*.test.ts) intentionally not executed in this isolated R2 rework",
+    "Independent read-only audit of R2 candidate (lead / auditor outside this builder attempt)"
+  ]
+}
