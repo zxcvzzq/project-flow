@@ -1,0 +1,232 @@
+{
+  "id": "PF-C5-GENUI-01",
+  "title": "C5 原生 GenUI 面板 · 显式刷新与快照示例回归",
+  "plan_version": 2,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "9f6d4115b8590c4a48a2e91432fc452181b090d2",
+    "tree": "541ab0ecdb87cfdd84075e51cad513ca037e06fb"
+  },
+  "objective": "在两份 observatory 说明中写明如何用现有 GenUI 会话 Panel 展示 PF 只读摘要，交付可复制的合成 A、B 完整 spec，说明刷新带来的模型回合、过期和局部未知。用一个自包含离线测试直接核对文中示例与真实 buildProjectStatus 合成投影，保留可复算的正反例证据。",
+  "planning_source": {
+    "slice": "C5",
+    "parent_intent": "PF-PANEL-01",
+    "scope": "仅交付两份说明、一份自包含静态回归和本片交付记录。复用来源树已有投影核、只读接口和 PF-C5-MCP-READ-01 R2 成果，遵守 MCP + skill 边界，不新增产品代码。无需运行 ready、attempt 或 ACK，不改 PF-PANEL-01 的 ID、判据或依赖，不关闭 PF-PANEL-01、C5、M3、M4。 lead 已完成本片两次三源查询并选入 OP-006。kit 不可用，未检索。",
+    "parent_dependencies": [
+      "PF-ATTEMPT-OBS-01",
+      "PF-READY-01",
+      "PF-DSH-ACK-01"
+    ],
+    "experience_lookup_status": "completed",
+    "native_reference": "当前已安装的 dsh-genui 0.18.2，限定已观察环境。约定见任务书，施工和复核无需访问安装目录。",
+    "isolation": {
+      "exclusive_root": "/private/tmp/pf-c5-genui-slice.XvLng1",
+      "prep_repo": "/private/tmp/pf-c5-genui-slice.XvLng1/prep/repo",
+      "setup_branch": "layout/pf-c5-genui-01-setup",
+      "usage": "仅供 lead 准备。实际 setup 提交 S 尚未形成。施工从 S 建独立副本，独审从固定候选另建只读副本，均不得在来源仓或准备仓施工。"
+    }
+  },
+  "dependencies": [],
+  "release_criteria": "prepared 仅表示 Astra 完成 v2 定稿，未签发、未派工。repo.path 只定位来源 I。lead 复核包书原字节、联合摘要、写集和冻结输入后，在准备区固定 setup 提交 S 并登记实际完整 OID 与包书摘要。再从 S 建独立施工副本，核验环境白名单、只读依赖、隔离边界和可撤销写租约后另行签发、派发。独审另用固定候选的独立只读副本。无签发、租约失效、起点不符或权限不足即停，不用 I 或浮动 HEAD 代替 S。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、交付、三源经验、DSH 集成硬规则",
+      "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "施工、自检、回执和经验交付",
+      "sha256": "0e9fbef5be074583acdc97a096db985a3ba800cef289c578693f87c097d0651e"
+    },
+    {
+      "path": "skills/project-flow/observatory/SKILL.md",
+      "section": "§1–4 首屏、显式详情、降级和只读边界",
+      "sha256": "6e34aaff368801f2271dbf126ce8117910ff6d594faf3ff9617b181a5afe9175"
+    },
+    {
+      "path": "skills/project-flow/observatory/card-format.md",
+      "section": "显示映射、Fact 与 retained",
+      "sha256": "28e2c37b25c524376b5c1035b92cf399ebb5905ca9ae75a5a0420741a26316cb"
+    },
+    {
+      "path": "src/core/project-status.ts",
+      "section": "Fact、ProjectInput、acceptedCountOf、buildProjectStatus 和 computeSnapshotId",
+      "sha256": "dc016242b00a23794bc6c15b03673dde8d61837faead5f844b92a52240a5d4ed"
+    },
+    {
+      "path": "src/commands/project-status.ts",
+      "section": "显式根和快照绑定分页",
+      "sha256": "fcfa315b80bded557851c6e2a38ad12c7697dd73b7646bbd2449b8255c603ce4"
+    },
+    {
+      "path": "plugin/mcp-server.mjs",
+      "section": "两项只读工具的输入与响应",
+      "sha256": "5b783efece35371ecdc28f55a340044938d3f0410008be2d0ebc5cbdf4959366"
+    },
+    {
+      "path": "plugin/observatory-detail.mjs",
+      "section": "索引、retained、历史及拒绝",
+      "sha256": "461bfd015beb7afe2365e194bfcafcb5164e5adfdeac3376aed9027621c2bb08"
+    },
+    {
+      "path": "tests/project-status-core.test.ts",
+      "section": "合成 ScanInput、无批次、已知零和冲突",
+      "sha256": "7ca978065d4055dd4ef1828295813faeff5c5702483fdf2a5fff4c7b5029d1bd"
+    },
+    {
+      "path": "tests/c5-mcp-read.test.ts",
+      "section": "已覆盖的 stdio 读链与 A/B 语义，仅读源码",
+      "sha256": "1a375ed90d663128c1f84feda5a5709fcd1ae258f18048fe44ecb2c26ce11489"
+    },
+    {
+      "path": "docs/engineering/review/PF-OWNER-DECISIONS-2026-12-06.md",
+      "section": "§1–2 独验完成与观测边界",
+      "sha256": "2a00a3782abf487071a38a56aafc81c512bd997c1c1821eef4d79c3cb220e547"
+    }
+  ],
+  "allowed_paths": [
+    "skills/project-flow/observatory/SKILL.md",
+    "skills/project-flow/observatory/card-format.md",
+    "tests/c5-genui-panel.test.ts",
+    "docs/engineering/evidence/PF-C5-GENUI-01/mapping.md",
+    "docs/engineering/evidence/PF-C5-GENUI-01/cases.md",
+    "docs/engineering/evidence/PF-C5-GENUI-01/manifest.json",
+    "docs/engineering/tasks/交付-PF-C5-GENUI-01.md",
+    "docs/engineering/experience/GEN-PF-C5-GENUI-01.md"
+  ],
+  "forbidden_paths": [
+    "AGENTS.md",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    "tsconfig.json",
+    "src/**",
+    "plugin/**",
+    "dsh-plugin/**",
+    "scripts/**",
+    "dist/**",
+    "node_modules/**",
+    "skills/project-flow/SKILL.md",
+    "skills/project-flow-builder/**",
+    "tests/fixtures/**",
+    "tests/c5-mcp-read.test.ts",
+    "tests/project-status-core.test.ts",
+    "tests/project-status.test.ts",
+    "tests/mcp-server.test.ts",
+    "tests/observatory-detail.test.ts",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/tasks/PF-C5-GENUI-01.task.json",
+    "docs/engineering/tasks/任务书-PF-C5-GENUI-01.md",
+    "docs/engineering/tasks/PF-PANEL-01.task.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "两份说明互链，写清 spec 顶层 panel:true、整面替换且不 append。明确 refresh-pf-status 点击由宿主将 [genui-action] 作为用户消息回给模型，可能触发推理、外发和费用，不能承诺本地直读、零外发或免费。只有匹配当前授权上下文的显式刷新才由模型同根重读一次。按事件走查失败与返回、过期和惰性详情，不轮询、不自动重试、不将点击当 ACK 或通知。",
+      "evidence": "docs/engineering/evidence/PF-C5-GENUI-01/mapping.md"
+    },
+    {
+      "id": "C2",
+      "statement": "用自包含合成输入调用真实 buildProjectStatus，逐字段核对 card-format.md 的 A、B 两份完整 dsh-ui JSON。校验形状、唯一动作及可见的模型费用提示、已知零、partial 的实值与覆盖原因、局部未知、截尾、HEAD 前缀、时间和快照。只显示快照能证明的事实，禁止推断全树干净、独验完成、实际用量或全局枚举完整。",
+      "evidence": "docs/engineering/evidence/PF-C5-GENUI-01/cases.md"
+    },
+    {
+      "id": "C3",
+      "statement": "核同输入确定性、仅改观察时间的 A′ 和内容变化的 B。逐一破坏 HEAD、未知状态、partial 原因、快照归属、替换约束、按钮动作及模型费用提示，断言各自被拒。自动断言只验静态 spec、文案及投影对应，不证明真实点击、驻留、原位更新、网络隔离或模型副作用。",
+      "evidence": "docs/engineering/evidence/PF-C5-GENUI-01/cases.md"
+    },
+    {
+      "id": "C4",
+      "statement": "留存专项与投影核回归的命令、退出码、读数和失败。按 OP-006 逐项核对 doc_impact.update 两份说明、实际 S 上的差异与回执，交可复算清单和 check-return 结果。lead 固定实际候选后另交独审。",
+      "evidence": "docs/engineering/evidence/PF-C5-GENUI-01/manifest.json"
+    }
+  ],
+  "non_goals": [
+    "不加生产渲染器、CLI、MCP 工具、运行时依赖或宿主适配层。测试只核文档与投影，不模拟宿主验收。",
+    "不交独验完成、待审计算、实时执行人、最近错误归因、ETA、30/60 分钟策略或重连去重 ACK。"
+  ],
+  "red_lines": [
+    "只能在签发隔离副本内按白名单施工。禁改主仓、准备仓、旧包书、共享配置或缓存。禁接触真实项目数据、凭据、个人环境与既有试点源码。只用本地既有只读依赖和内存合成输入。",
+    "禁 live、宿主操作、profile、浏览器、安装、模型调用、付费、联网、监听端口、页面插件、注入、自定义桥、写工具、心跳、通知、轮询、自动重试和自动干预。禁 gate、提交、推送、合入、发布或代审。示例与测试不依赖历史临时目录、安装路径、真实快照、外部服务或私有配置。",
+    "起点或输入漂移、写集冲突、需扩大权限、依赖缺失或产品缺陷时保留失败并停交 lead，不得通过改期望或删负例消除失败。"
+  ],
+  "doc_impact": {
+    "update": [
+      "skills/project-flow/observatory/SKILL.md",
+      "skills/project-flow/observatory/card-format.md"
+    ],
+    "note": "仅补齐现有观测说明中的会话面板操作与合成示例。两份均须出现在实际差异和回执中。"
+  },
+  "estimate": {
+    "minutes": 25,
+    "extensionMinutes": 5,
+    "confidence": "medium",
+    "basis": "一次离线施工，软限 25 分钟，进度可核时最多延长 5 分钟，30 分钟硬停，含自检、回执及清理。预算不授予执行权限。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true
+  },
+  "experience": {
+    "note": "主查由 lead 在 main 执行 `node src/cli.ts lesson suggest --role=builder --path=skills/project-flow/observatory/SKILL.md --tag=mcp --tag=文档 --limit=8 --include-kit --json`，exit 0。stdout /private/tmp/pf-c5-genui-contract.FbN6UD/logs/lesson-suggest-c5-genui-2.json（1680 B，SHA-256 89694067c6afa723cc4f47f3036cd4c84f4894fb8cd202f94f83abfdc772a01b），stderr /private/tmp/pf-c5-genui-contract.FbN6UD/logs/lesson-suggest-c5-genui-2.stderr.log（242 B，SHA-256 4be87303942cf1ed8164de855bbddc54ec6c9c68cb3530714d60378122edf2ce）。operator ok，共 7 条，命中 OP-005、OP-006。project 无命中。kit unavailable，目录 /Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不能记为无匹配。\n\n补充查由 lead 在 main 执行 `node src/cli.ts lesson suggest --role=builder --path=skills/project-flow/observatory/card-format.md --tag=genui --tag=文档 --tag=测试 --limit=8 --include-kit --json`，exit 0。stdout /private/tmp/pf-c5-genui-contract.FbN6UD/logs/lesson-suggest-c5-genui.json（1464 B，SHA-256 7a12016788967d457d3eae8604143d49d2828d570a0416e4be178e5e924a475e），stderr /private/tmp/pf-c5-genui-contract.FbN6UD/logs/lesson-suggest-c5-genui.stderr.log（242 B，SHA-256 4be87303942cf1ed8164de855bbddc54ec6c9c68cb3530714d60378122edf2ce）。operator ok，共 7 条，命中 OP-003。project 命中 L-001。kit unavailable，目录 /Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不能记为无匹配。\n\nlead 已完成本范围的两次三源查询。仅选入 OP-006，未选 OP-005、OP-003、L-001。本次检索无新增经验，未写台账。日志仅供追溯，施工及测试不依赖其路径。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 文档",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "依照 OP-006，在 mapping.md 逐一核对 doc_impact.update 中的两份 observatory 说明、相对实际 S 的差异和回执变更文件，防止漏改、漏报或虚报。",
+        "evidence": "/private/tmp/pf-c5-genui-contract.FbN6UD/logs/lesson-suggest-c5-genui-2.json 的 entries[1]，source=operator，id=OP-006。原件字节与 SHA-256 见主查记录。"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-005",
+        "reason": "本片不改文档检查器、链接规则或章节检查，只补齐两份现有观测说明及示例。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "本片不安装 Git hooks，也不处理 linked worktree 的 hooks 路径。"
+      },
+      {
+        "id": "L-001",
+        "reason": "本片没有跨多个入口共享或分别实现的判定规则。只新增一个自包含静态测试，直接读取现有投影核输出。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "01a2943b-b3c6-7d41-a6de-9a96a9c141b8/PF-C5-GENUI-01/v2",
+    "content_sha256": "bb604ad266cbf84767a079b9c8dffede01a6ce1f8bbee64d1a242c1465b5d691"
+  }
+}
