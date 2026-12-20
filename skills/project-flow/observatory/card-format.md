@@ -30,10 +30,21 @@ envelope field → card render → detail render.
 
 ## Retention keys (the "back to the card" contract)
 
-`retained = { projectId, batch, snapshotId }` — the detail entry echoes them verbatim
-(`observatory-detail.v1 → retained`) and binds content to the scan's **current** `snapshotId`
-plus `snapshotStale`. A detail view that keeps these three returns to the identical card state;
-nothing else is remembered across entries (no hidden session state).
+`observatory-detail.v1 → retained` carries four keys — never `snapshotId`:
+
+| retained key | source | meaning |
+|---|---|---|
+| `projectId` | request `project_id` / resolved project | the detail's project; content never crosses projects |
+| `batch` | request `batch` if given, else the document's `batchId`, else `null` | filter context; echoed, not guessed |
+| `snapshotIdRequested` | request `snapshot_id`, else `null` | the snapshot of the card the detail was opened from |
+| `locator` | resolved indexed locator (the requested locator in a refusal's `retained`) | index anchor the body was resolved against |
+
+The current scan's snapshot is the **top-level** `snapshotId`; `snapshotStale` is true only when
+`snapshotIdRequested` differs from it (false when `snapshot_id` was omitted). A detail view that
+keeps these values restores the original card and filter context only — when the snapshot changed,
+the old card is marked stale and content from the two snapshots is never merged. On a refusal
+envelope use only keys actually present: do not fill missing `retained` or error fields with
+guesses. Nothing else is remembered across entries (no hidden session state).
 
 ## What replaced the A4V placeholder
 

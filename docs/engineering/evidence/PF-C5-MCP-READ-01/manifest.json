@@ -1,0 +1,773 @@
+{
+  "schema": "pf-c5-mcp-read-evidence-manifest.v1",
+  "taskId": "PF-C5-MCP-READ-01",
+  "attempt": "attempt01",
+  "actor": "c5-mcp-read-builder",
+  "generatedAt": "2026-12-20T13:25:03Z",
+  "baseline": {
+    "setupCommit": "122fa217584d5fc98f56ba363b251794456758e4",
+    "tree": "5d7ea041b0593802610e8b3ddb78514a5c1b2c02",
+    "parent": "d9ea245c5cad604114c5b77deab113b27fcc78a4",
+    "branch": "layout/pf-c5-mcp-read-01",
+    "clone": "/private/tmp/pf-c5-mcp-read.WNqBf5/impl/repo",
+    "commitCreated": false,
+    "commitPushGateMerge": "forbidden by dispatch (requireCommit=false); none performed"
+  },
+  "environment": {
+    "node": "v24.14.1",
+    "git": "git version 2.50.1 (Apple Git-155)",
+    "wrapper": "/private/tmp/pf-c5-mcp-read.WNqBf5/impl/env/pf-env",
+    "wrapperSha256": "7928643a60bff357cf497c06bb80f280c48e1d064a42a740b8e2b8cf957c5880",
+    "allNodeGitCommandsViaWrapper": true,
+    "network": "none (offline fixture; external references use reserved .invalid TLD and stay text)",
+    "hostBrowserProfileInstall": "none"
+  },
+  "inputVersions": {
+    "taskPackage": {
+      "path": "docs/engineering/tasks/PF-C5-MCP-READ-01.task.json",
+      "sha256": "ad8e9030eca4ba1792941e7586da027ec91cf79814a68cedecc55fdde4320e97",
+      "matchesDispatch": true
+    },
+    "taskBook": {
+      "path": "docs/engineering/tasks/任务书-PF-C5-MCP-READ-01.md",
+      "sha256": "2be20e77e5f1ce34121316ace15613bded7ae9437d2f3323c61b9b09f24cf7ef",
+      "matchesDispatch": true
+    },
+    "preEditDocs": {
+      "skills/project-flow/observatory/SKILL.md": "43811bf7eb28c6d99f920d8a8daa9bac81e0824bc1e7f906228ee6b0a7def871",
+      "skills/project-flow/observatory/card-format.md": "bd564798defab68b818952a94e1803f0a133557cd2fdae76078a10bde2f60932"
+    },
+    "priorTaskEvidence": "not used as current evidence; only this attempt's committed S base is used"
+  },
+  "files": [
+    {
+      "path": "skills/project-flow/observatory/SKILL.md",
+      "bytes": 6621,
+      "sha256": "6e34aaff368801f2271dbf126ce8117910ff6d594faf3ff9617b181a5afe9175",
+      "actor": "c5-mcp-read-builder",
+      "modifiedAt": "2026-12-20T12:51:44Z",
+      "inputVersion": "S 122fa217584d5fc98f56ba363b251794456758e4; pre-edit sha256 43811bf7eb28c6d99f920d8a8daa9bac81e0824bc1e7f906228ee6b0a7def871",
+      "change": "modified (doc_impact.update 1/2)",
+      "cases": [
+        "C4",
+        "mapping S1-S5"
+      ],
+      "commands": [
+        "c5-test-final",
+        "c5-regressions",
+        "c5-diff-check"
+      ]
+    },
+    {
+      "path": "skills/project-flow/observatory/card-format.md",
+      "bytes": 4389,
+      "sha256": "28e2c37b25c524376b5c1035b92cf399ebb5905ca9ae75a5a0420741a26316cb",
+      "actor": "c5-mcp-read-builder",
+      "modifiedAt": "2026-12-20T12:51:37Z",
+      "inputVersion": "S 122fa217584d5fc98f56ba363b251794456758e4; pre-edit sha256 bd564798defab68b818952a94e1803f0a133557cd2fdae76078a10bde2f60932",
+      "change": "modified (doc_impact.update 2/2)",
+      "cases": [
+        "C4",
+        "mapping F1"
+      ],
+      "commands": [
+        "c5-test-final",
+        "c5-regressions",
+        "c5-diff-check"
+      ]
+    },
+    {
+      "path": "tests/c5-mcp-read.test.ts",
+      "bytes": 37512,
+      "sha256": "1a375ed90d663128c1f84feda5a5709fcd1ae258f18048fe44ecb2c26ce11489",
+      "actor": "c5-mcp-read-builder",
+      "modifiedAt": "2026-12-20T13:04:35Z",
+      "inputVersion": "S 122fa217584d5fc98f56ba363b251794456758e4",
+      "change": "added",
+      "cases": [
+        "C1",
+        "C2",
+        "C3",
+        "C5"
+      ],
+      "commands": [
+        "c5-test-first",
+        "c5-test-run2",
+        "c5-test-run3",
+        "c5-test-run4",
+        "c5-test-final"
+      ],
+      "rework01Revised": true
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C5-MCP-READ-01/positive.md",
+      "bytes": 16213,
+      "sha256": "c9bfac0ddacea3401c485e5db8f6ec1ebed0aebb40126eef4dbb6663c35ab12c",
+      "actor": "c5-mcp-read-builder",
+      "modifiedAt": "2026-12-20T13:24:35Z",
+      "inputVersion": "S 122fa217584d5fc98f56ba363b251794456758e4",
+      "change": "added",
+      "cases": [
+        "C1",
+        "C2"
+      ],
+      "commands": [
+        "c5-test-final",
+        "c5-test-run4"
+      ],
+      "rework01Revised": true,
+      "r2Revised": true
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C5-MCP-READ-01/negative.md",
+      "bytes": 10107,
+      "sha256": "ddadb5b5b49c853d48df552b67255b654dfbc026d6c5103aa7ecb35b7b018ca3",
+      "actor": "c5-mcp-read-builder",
+      "modifiedAt": "2026-12-20T13:24:35Z",
+      "inputVersion": "S 122fa217584d5fc98f56ba363b251794456758e4",
+      "change": "added",
+      "cases": [
+        "C3"
+      ],
+      "commands": [
+        "c5-test-final"
+      ],
+      "rework01Revised": true,
+      "r2Revised": true
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C5-MCP-READ-01/mapping.md",
+      "bytes": 10940,
+      "sha256": "b5e7cdbd6015d96a75dd0457463c0a8440af99781a84c8fa3bcb9c93a5f26450",
+      "actor": "c5-mcp-read-builder",
+      "modifiedAt": "2026-12-20T13:24:46Z",
+      "inputVersion": "S 122fa217584d5fc98f56ba363b251794456758e4",
+      "change": "added",
+      "cases": [
+        "C4"
+      ],
+      "commands": [
+        "c5-test-final"
+      ],
+      "rework01Revised": true,
+      "r2Revised": true
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C5-MCP-READ-01/selfcheck.md",
+      "bytes": 13176,
+      "sha256": "6416534865704a88a284887c27dae4311dcb5c41d968aef598c77727c04bb0e9",
+      "actor": "c5-mcp-read-builder",
+      "modifiedAt": "2026-12-20T13:24:46Z",
+      "inputVersion": "S 122fa217584d5fc98f56ba363b251794456758e4",
+      "change": "added",
+      "cases": [
+        "C5"
+      ],
+      "commands": [
+        "c5-test-final",
+        "c5-regressions",
+        "c5-diff-check",
+        "c5-status",
+        "c5-baseline-check"
+      ],
+      "rework01Revised": true,
+      "r2Revised": true
+    }
+  ],
+  "notSelfHashed": {
+    "manifest": {
+      "path": "docs/engineering/evidence/PF-C5-MCP-READ-01/manifest.json",
+      "note": "manifest is not self-hashed by contract; its sha256 is recorded in the delivery receipt"
+    },
+    "receipt": {
+      "path": "docs/engineering/tasks/交付-PF-C5-MCP-READ-01.md",
+      "note": "receipt blob is bound by lead after candidate freeze; not hashed here to avoid circularity"
+    }
+  },
+  "docImpactReconciliation": {
+    "declaredUpdate": [
+      "skills/project-flow/observatory/SKILL.md",
+      "skills/project-flow/observatory/card-format.md"
+    ],
+    "mapping": "docs/engineering/evidence/PF-C5-MCP-READ-01/mapping.md",
+    "actualTrackedDiff": [
+      "skills/project-flow/observatory/SKILL.md",
+      "skills/project-flow/observatory/card-format.md"
+    ],
+    "receiptChangedFiles": "docs/engineering/tasks/交付-PF-C5-MCP-READ-01.md#变更文件 (lists both docs, test, all evidence files)",
+    "result": "declared = mapping = actual diff = receipt list for both docs; no omitted or invented path; OP-006 adopted, OP-005 rejected (not needed for this slice)",
+    "rework01": "no change to doc_impact docs in rework; line anchors preserved (822 lines); declared = mapping = actual diff = receipt list still holds"
+  },
+  "commandRecords": [
+    {
+      "id": "c5-baseline-check",
+      "command": "wrapper git rev-parse HEAD; wrapper git rev-parse HEAD^{tree}; wrapper git rev-parse HEAD^; wrapper git branch --show-current; wrapper git status --porcelain=v1; shasum wrapper/task package/book; wrapper node --version; wrapper git --version",
+      "exitCode": 0,
+      "log": "impl/logs/c5-baseline-check.log",
+      "result": "HEAD/tree/parent/branch match S; revocation absent; hashes match; 0 flow-c5-mcp-* leftovers; run root empty"
+    },
+    {
+      "id": "c5-test-first",
+      "command": "pf-env node --test tests/c5-mcp-read.test.ts",
+      "exitCode": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "skipped": 0
+      },
+      "log": "impl/logs/c5-test-first.log",
+      "note": "first red: ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX (parameter property in strip-only mode)"
+    },
+    {
+      "id": "c5-test-run2",
+      "command": "pf-env node --test tests/c5-mcp-read.test.ts",
+      "exitCode": 1,
+      "counts": {
+        "tests": 3,
+        "pass": 2,
+        "fail": 1,
+        "skipped": 0
+      },
+      "log": "impl/logs/c5-test-run2.log",
+      "note": "C3 wording assertion expected /不接受/, actual message uses 不被 … 接受; assertion fixed, product untouched"
+    },
+    {
+      "id": "c5-test-run3",
+      "command": "pf-env node --test tests/c5-mcp-read.test.ts",
+      "exitCode": 1,
+      "counts": {
+        "tests": 3,
+        "pass": 2,
+        "fail": 1,
+        "skipped": 0
+      },
+      "log": "impl/logs/c5-test-run3.log",
+      "note": "C3 asserted snapshotStale=false while still requesting snapshot A after B; request changed to current B snapshot; actual true was correct"
+    },
+    {
+      "id": "c5-test-run4",
+      "command": "pf-env node --test tests/c5-mcp-read.test.ts",
+      "exitCode": 0,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "durationMs": 29260.338959
+      },
+      "log": "impl/logs/c5-test-run4.log"
+    },
+    {
+      "id": "c5-regressions",
+      "command": "pf-env node --test tests/mcp-server.test.ts tests/observatory-detail.test.ts tests/project-status.test.ts tests/project-status-core.test.ts",
+      "exitCode": 0,
+      "counts": {
+        "tests": 109,
+        "pass": 109,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 133077.506083
+      },
+      "log": "impl/logs/c5-regressions.log",
+      "note": "an earlier foreground attempt was cut by the 120s tool harness budget (not an assertion failure); complete rerun is this record"
+    },
+    {
+      "id": "c5-test-final",
+      "command": "pf-env node --test tests/c5-mcp-read.test.ts",
+      "exitCode": 0,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 45684.1475
+      },
+      "log": "impl/logs/c5-test-final.log"
+    },
+    {
+      "id": "c5-diff-check",
+      "command": "pf-env git diff --check",
+      "exitCode": 0,
+      "log": "impl/logs/c5-diff-check.log",
+      "note": "empty output"
+    },
+    {
+      "id": "c5-status",
+      "command": "pf-env git status --porcelain=v1; pf-env git diff --stat",
+      "exitCode": 0,
+      "log": "impl/logs/c5-status.txt; impl/logs/c5-diff-stat.txt",
+      "note": "only 2 modified docs + new test/evidence/receipt; no forbidden path"
+    },
+    {
+      "id": "c5-check-return",
+      "command": "PF_C5_BASE=122fa217584d5fc98f56ba363b251794456758e4 pf-env node src/cli.ts check-return --task=docs/engineering/tasks/PF-C5-MCP-READ-01.task.json --receipt=docs/engineering/tasks/交付-PF-C5-MCP-READ-01.md --base=122fa217584d5fc98f56ba363b251794456758e4 --json",
+      "exitCode": null,
+      "log": "impl/logs/c5-check-return.log",
+      "note": "exit code and result recorded in receipt §验证证据; this manifest is finalized before the receipt run and not rewritten after it"
+    },
+    {
+      "id": "c5-rework-typecheck-before",
+      "command": "pf-env npm run typecheck",
+      "exitCode": 1,
+      "log": "impl/logs/c5-rework-typecheck-before.log",
+      "note": "reproduced lead TS6133 on pre-fix working tree: tests/c5-mcp-read.test.ts(684,11): beta declared but never read"
+    },
+    {
+      "id": "c5-rework-typecheck",
+      "command": "pf-env npm run typecheck",
+      "exitCode": 0,
+      "log": "impl/logs/c5-rework-typecheck.log",
+      "note": "after test-only line-684 fix"
+    },
+    {
+      "id": "c5-rework-test",
+      "command": "pf-env node --test tests/c5-mcp-read.test.ts",
+      "exitCode": 0,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 40740.574333
+      },
+      "log": "impl/logs/c5-rework-test.log"
+    },
+    {
+      "id": "c5-rework-regressions",
+      "command": "pf-env node --test tests/mcp-server.test.ts tests/observatory-detail.test.ts tests/project-status.test.ts tests/project-status-core.test.ts",
+      "exitCode": 0,
+      "counts": {
+        "tests": 109,
+        "pass": 109,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 94650.661875
+      },
+      "log": "impl/logs/c5-rework-regressions.log"
+    },
+    {
+      "id": "c5-rework-diff-check",
+      "command": "pf-env git diff --check",
+      "exitCode": 0,
+      "log": "impl/logs/c5-rework-diff-check.log",
+      "note": "empty output"
+    },
+    {
+      "id": "c5-rework-status",
+      "command": "pf-env git status --porcelain=v1; pf-env git diff --stat",
+      "exitCode": 0,
+      "log": "impl/logs/c5-rework-status.txt; impl/logs/c5-rework-diff-stat.txt",
+      "note": "only the allowed two modified docs + new test/evidence/receipt"
+    },
+    {
+      "id": "c5-rework-check-return",
+      "command": "PF_C5_BASE=122fa217584d5fc98f56ba363b251794456758e4 pf-env node src/cli.ts check-return --task=docs/engineering/tasks/PF-C5-MCP-READ-01.task.json --receipt=docs/engineering/tasks/交付-PF-C5-MCP-READ-01.md --base=122fa217584d5fc98f56ba363b251794456758e4 --json",
+      "exitCode": null,
+      "log": "impl/logs/c5-rework-check-return.log",
+      "note": "manifest is finalized before receipt confirmation; final exit code and result are recorded in receipt §验证证据; old first-round c5-check-return entry refers to pre-rework bytes"
+    },
+    {
+      "id": "c5-r2-typecheck",
+      "command": "pf-env npm run typecheck",
+      "exitCode": 0,
+      "log": "impl/logs/c5-r2-typecheck.log",
+      "note": "after R2 evidence edits"
+    },
+    {
+      "id": "c5-r2-targeted",
+      "command": "pf-env node --test tests/c5-mcp-read.test.ts",
+      "exitCode": 0,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 37912.858042
+      },
+      "log": "impl/logs/c5-r2-targeted.log"
+    },
+    {
+      "id": "c5-r2-regressions",
+      "command": "pf-env node --test tests/mcp-server.test.ts tests/observatory-detail.test.ts tests/project-status.test.ts tests/project-status-core.test.ts",
+      "exitCode": 0,
+      "counts": {
+        "tests": 109,
+        "pass": 109,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 85816.361625
+      },
+      "log": "impl/logs/c5-r2-regressions.log"
+    },
+    {
+      "id": "c5-r2-diagnostic-run",
+      "command": "pf-env node --test impl/runs/c5-r2-capture/c5-mcp-read-diagnostic.test.ts (diagnostic copy; candidate test untouched)",
+      "exitCode": 0,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "durationMs": 38285.305917
+      },
+      "log": "impl/logs/c5-r2-diagnostic-run.log",
+      "note": "passive capture to impl/logs/c5-r2-capture.json; copy preserved at impl/logs/c5-r2-diagnostic-copy.ts"
+    },
+    {
+      "id": "c5-r2-diff-check",
+      "command": "pf-env git diff --check",
+      "exitCode": 0,
+      "log": "impl/logs/c5-r2-diff-check.log",
+      "note": "empty output (exit stored in c5-r2-diff-check.exit)"
+    },
+    {
+      "id": "c5-r2-status",
+      "command": "pf-env git status --porcelain=v1; pf-env git diff --stat",
+      "exitCode": 0,
+      "log": "impl/logs/c5-r2-status.txt; impl/logs/c5-r2-diff-stat.txt",
+      "note": "only allowed evidence/receipt changed in R2; same 2 modified skills + untracked test/evidence/receipt overall"
+    },
+    {
+      "id": "c5-r2-check-return",
+      "command": "PF_C5_BASE=122fa217584d5fc98f56ba363b251794456758e4 pf-env node src/cli.ts check-return --task=docs/engineering/tasks/PF-C5-MCP-READ-01.task.json --receipt=docs/engineering/tasks/交付-PF-C5-MCP-READ-01.md --base=122fa217584d5fc98f56ba363b251794456758e4 --json",
+      "exitCode": null,
+      "log": "impl/logs/c5-r2-check-return.log",
+      "note": "manifest finalized before final receipt confirmation; exit code and result recorded in receipt §验证证据"
+    }
+  ],
+  "failures": [
+    {
+      "id": "c5-test-first",
+      "exitCode": 1,
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "skipped": 0
+      },
+      "failure": "ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX: TypeScript parameter property is not supported in strip-only mode at constructor(private readonly env: …)",
+      "fix": "explicit field + constructor assignment in tests/c5-mcp-read.test.ts (test-only)",
+      "log": "impl/logs/c5-test-first.log"
+    },
+    {
+      "id": "c5-test-run2",
+      "exitCode": 1,
+      "counts": {
+        "tests": 3,
+        "pass": 2,
+        "fail": 1,
+        "skipped": 0
+      },
+      "failure": "AssertionError: expected /不接受/ but message is 参数 path 不被 flow_document_body 接受（只接受 root/doc_id/revision/locator/snapshot_id/project_id/batch）",
+      "fix": "test assertion matches actual product message; product unchanged",
+      "log": "impl/logs/c5-test-run2.log"
+    },
+    {
+      "id": "c5-test-run3",
+      "exitCode": 1,
+      "counts": {
+        "tests": 3,
+        "pass": 2,
+        "fail": 1,
+        "skipped": 0
+      },
+      "failure": "AssertionError: true !== false at snapshotStale assertion — test requested active detail with snapshot A after committing B",
+      "fix": "request active detail through the current B snapshot; assert snapshotStale=false there",
+      "log": "impl/logs/c5-test-run3.log"
+    },
+    {
+      "id": "c5-regressions-foreground-cut",
+      "exitCode": null,
+      "counts": {
+        "pass": 76,
+        "cancelled": 1
+      },
+      "failure": "first foreground run was interrupted by the tool harness 120s limit while project-status.test.ts was still running; no assertion failure shown",
+      "fix": "rerun four suites as a background job to completion: exit 0, tests 109 / pass 109 / fail 0 / skipped 0",
+      "log": "impl/logs/c5-regressions.log (complete rerun)"
+    },
+    {
+      "id": "lead-typecheck-F",
+      "exitCode": 1,
+      "candidate": "F bfc65f6d2d7d6ce7b984d8cd0aa8f53326d9b9e5",
+      "failure": "npm run typecheck: tests/c5-mcp-read.test.ts(684,11): error TS6133: beta is declared but its value is never read.",
+      "discoveredBy": "lead independent run on frozen candidate F",
+      "reproduced": "pf-env npm run typecheck exit 1 in this worktree before the fix",
+      "fix": "same-line test-only assertion using beta.projectId !== alpha.projectId; no assertion relaxed; no product change",
+      "log": "impl/logs/c5-rework-typecheck-before.log; lead: lead/final-prep/logs/lead-typecheck.log",
+      "after": "impl/logs/c5-rework-typecheck.log exit 0"
+    }
+  ],
+  "negativeCases": {
+    "file": "docs/engineering/evidence/PF-C5-MCP-READ-01/negative.md",
+    "rows": 12,
+    "codes": [
+      "evidence_metadata_only (current)",
+      "sensitive_path (current)",
+      "not_indexed",
+      "locator_mismatch",
+      "JSON-RPC -32602 doc_id",
+      "JSON-RPC -32602 extra path",
+      "JSON-RPC -32602 revision",
+      "JSON-RPC -32602 flow_project_status extra path",
+      "usage / exit 2 no-root list (MCP isError)",
+      "input / exit 2 no-root detail (MCP isError)",
+      "evidence_metadata_only (historical)",
+      "sensitive_path (historical)"
+    ],
+    "noLeak": "Only rows 1–4 and 11–12 go through expectDetailRefusal, which uses toolText single text block, assertNoStack (called at tests:456) and all 10 markers. RPC rows 5–8 (:718–738) assert result undefined and error.code -32602 plus listed message/excerpt checks (row 5: !JSON.stringify(badDoc).includes(root:x:)); no assertNoStack/single-text/all-marker loop. No-root rows 9–10 (:740–756) use toolText and assert isError/ok:false/message; only row 9 checks !toolText.includes(BODY-ALPHA); row 10 has no marker check; neither calls assertNoStack. No uniform full-table no-stack guarantee is claimed.",
+    "sessionStaysReadable": "valid detail + list succeed after refusals; list succeeds after historical refusals",
+    "activeContent": "body verbatim with script/iframe/external link/image; activeContent.renderHint=inert; htmlActiveElements=true; externalLinks>=1; remoteImages>=1; fixture state unchanged; adapter has no network modules/fetch",
+    "assertionCoverageCorrectedInR2": true
+  },
+  "cleanup": {
+    "c5FixturePrefix": "flow-c5-mcp-",
+    "c5FixtureLeftoversInTmpdir": 0,
+    "runRootEntriesAfterScratchCleanup": 0,
+    "sessionsClosed": "each test try/finally awaits McpSession.close(): stdin end, wait <=2s, kill own child if needed",
+    "fixturesRemoved": "each test try/finally rmSync(fx.base, recursive+force) removes root + private env under wrapper TMPDIR",
+    "scratchRemoved": [
+      "impl/runs/inspect-voE7vX",
+      "impl/runs/inspect-y7WFhw",
+      "impl/runs/inspect-c5.mjs"
+    ],
+    "existingSuiteLeftovers": "flow-a4d-*/flow-mcp-*/flow-obs-* directories in wrapper TMPDIR are produced by the pre-existing suites during regression; not C5 fixtures and not deleted",
+    "r2CaptureCleanup": "diagnostic copy moved to impl/logs/c5-r2-diagnostic-copy.ts; impl/runs/c5-r2-capture removed; runs 0 entries; TMPDIR flow-c5-mcp-* 0"
+  },
+  "revocation": {
+    "path": "/private/tmp/pf-c5-mcp-read.WNqBf5/lead/REVOCATION-PF-C5-MCP-READ-01-attempt01.md",
+    "everPresent": false,
+    "checkedAt": [
+      "2026-12-20T12:47:47Z",
+      "before each write/run",
+      "2026-12-20T12:57:08Z",
+      "rework 2026-12-20T13:04:07Z, 13:04:19Z, 13:04:40Z, 13:06:32Z, 13:06:36Z, before each rework write/run",
+      "final rework check before 2026-12-20T13:25:00Z",
+      "r2 2026-12-20T13:20:44Z, 13:23:55Z, 13:24:11Z, 13:24:35Z, before each R2 write/run",
+      "final R2 check before 2026-12-20T13:45:00Z"
+    ],
+    "deadline": "2026-12-20T13:25:00Z",
+    "deadlineReached": false,
+    "reworkDeadlineReached": false,
+    "r2Deadline": "2026-12-20T13:45:00Z",
+    "r2DeadlineReached": false
+  },
+  "unverified": [
+    "No real DSH host, GUI, browser, plugin, profile, installation, network, credentials, model or paid service (budget 0).",
+    "No independent review/acceptance/gate/commit/push/merge by instruction; receipt is READY_FOR_REVIEW only.",
+    "Machine evidence is local stdio MCP + CLI + detail adapter on macOS Node v24.14.1 / git 2.50.1; other OS not tested.",
+    "Inert/activeContent checks do not prove browser sandbox safety; only static adapter no-network/no-fetch + unchanged fixture + reserved .invalid URLs observed.",
+    "Prior tasks' runtime/ready/ACK/M3/M4 closure is out of scope and remains for separate adjudication."
+  ],
+  "rework": {
+    "id": "C5-REWORK-REQUEST-01",
+    "attempt": "attempt01",
+    "scope": "same attempt and same lease; no new attempt/seat",
+    "trigger": "lead independently ran npm run typecheck on frozen candidate F -> exit 1: tests/c5-mcp-read.test.ts(684,11): error TS6133: beta is declared but its value is never read.",
+    "priorSelfCheckGap": "the first self-check did not run typecheck; candidate F never passed typecheck",
+    "candidateF": "bfc65f6d2d7d6ce7b984d8cd0aa8f53326d9b9e5",
+    "candidateD": "191607c47f0b30fe1e7959b2ebfd5084bd61c9ef",
+    "reproducedBeforeFix": "pf-env npm run typecheck exit 1, same TS6133 (impl/logs/c5-rework-typecheck-before.log)",
+    "fix": "tests/c5-mcp-read.test.ts:684 same-line addition: assert.notEqual(beta.projectId, alpha.projectId, C3: same-path projects stay isolated); beta now used; 822 lines unchanged; no product change, no assertion relaxed",
+    "afterFix": {
+      "typecheck": "exit 0 (impl/logs/c5-rework-typecheck.log)",
+      "targetedTest": "exit 0, tests 3 / pass 3 / fail 0 / cancelled 0 / skipped 0 / todo 0, duration 40740.574333 ms (impl/logs/c5-rework-test.log)",
+      "regressions": "exit 0, tests 109 / pass 109 / fail 0 / cancelled 0 / skipped 0 / todo 0, duration 94650.661875 ms (impl/logs/c5-rework-regressions.log)",
+      "diffCheck": "exit 0 (impl/logs/c5-rework-diff-check.log)"
+    },
+    "oldLogsPreserved": true,
+    "oldReworkLogNames": "c5-rework-* (new); first-round c5-* logs not overwritten",
+    "allowedReworkWrites": "tests/c5-mcp-read.test.ts; docs/engineering/evidence/PF-C5-MCP-READ-01/*; docs/engineering/tasks/交付-PF-C5-MCP-READ-01.md; impl/logs",
+    "noCommitOrGate": true
+  },
+  "r2": {
+    "id": "C5-R2-EVIDENCE-REWORK",
+    "attempt": "attempt01",
+    "trigger": "lead independent R1 final audit verdict CHANGES_REQUESTED: P2 evidence text/actual-readings gaps only; no remaining code P0/P1",
+    "auditReport": {
+      "path": "/private/tmp/pf-c5-mcp-read.WNqBf5/lead/r1-audit/PF-C5-MCP-READ-01-R1-INDEPENDENT-FINAL-AUDIT.md",
+      "sha256": "948db76268f7f71fc47a53910924d359e9b0318dc049567b3d0aa90744229a04"
+    },
+    "authorization": {
+      "path": "/private/tmp/pf-c5-mcp-read.WNqBf5/lead/C5-R2-EVIDENCE-REWORK-AUTHORIZATION.md",
+      "sha256": "8f75e73732981d302caf76a80a26fdd20430e603c2b51dee5ad62130315f6ee8",
+      "deadline": "2026-12-20T13:45:00Z"
+    },
+    "scope": "pure evidence: positive.md, negative.md, selfcheck.md, mapping.md, manifest.json, receipt; both skills, candidate test, product, task package/book untouched",
+    "unchangedCandidate": {
+      "testPath": "tests/c5-mcp-read.test.ts",
+      "lines": 822,
+      "bytes": 37512,
+      "sha256": "1a375ed90d663128c1f84feda5a5709fcd1ae258f18048fe44ecb2c26ce11489"
+    },
+    "corrections": [
+      "positive.md buildFixture line ~150 -> tests/c5-mcp-read.test.ts:169; C1 470–579 -> 470–581; C2 587–673 -> 587–670",
+      "negative.md:4 and receipt C3 676–824 -> 676–822 (file is 822 lines; resolves conflict with Rework 01 note)",
+      "negative.md:7/:24 overstatement removed; exact assertion coverage: helper rows 1–4/11–12 (toolText single text block :360–367, assertNoStack :373–375 called at :456, exact code, all 10 markers); JSON-RPC rows 5–8 (:718–738: result undefined + error.code -32602 plus listed message checks; no assertNoStack/single-text/all-marker loop); no-root rows 9–10 (:740–756: toolText + isError/ok/message; no assertNoStack; only row 9 checks BODY-ALPHA; row 10 has no marker assertion)",
+      "negative.md makeCleanEnv ~55 -> tests/c5-mcp-read.test.ts:67; table rows 6/9/10 no-leak cells aligned to actual assertions"
+    ],
+    "capture": {
+      "method": "read-only observation via private diagnostic copy of candidate test; candidate bytes never modified; copy changes only absolute ROOT, passive capture writes at C1/C2/C3 end, and one extra read-only observe(fx) in C2 for B tree digest; no assertion/request/env/product change",
+      "copyPathAtRun": "impl/runs/c5-r2-capture/c5-mcp-read-diagnostic.test.ts (scratch cleaned; preserved copy below)",
+      "copyPreservedPath": "impl/logs/c5-r2-diagnostic-copy.ts",
+      "copySha256": "cda3f80316c6c65eaa20b658b5178dc1dd65a4064d02e27338acaec56ddeede2",
+      "copyLines": 832,
+      "captureJson": "impl/logs/c5-r2-capture.json",
+      "captureSha256": "5d2c742c1c406bd6e4ce51785172f6a4d98d9fa17a8702a6e1bed5974f88d430",
+      "diagnosticRun": {
+        "exitCode": 0,
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "durationMs": 38285.305917,
+        "log": "impl/logs/c5-r2-diagnostic-run.log"
+      },
+      "candidateTargetedRun": {
+        "exitCode": 0,
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "durationMs": 37912.858042,
+        "log": "impl/logs/c5-r2-targeted.log"
+      },
+      "cleanup": "diagnostic copy moved to logs; impl/runs entry removed; runs 0 entries; TMPDIR flow-c5-mcp-* 0"
+    },
+    "actualReadings": {
+      "c1": {
+        "snapshotA": "32e508b4c020e0b8",
+        "alphaProjectId": "prj-48c212bc54",
+        "betaProjectId": "prj-25ac950592",
+        "alphaP1DocId": "doc-5fb4cec3a9",
+        "alphaP1Revision": "dfd9572fb2192734ef108c8b27ecc61d42328c2f01389039235e1a6a8349f9f3",
+        "betaP1DocId": "doc-f04397155b",
+        "betaP1Revision": "48912591d1b253788b33ad093a5b026379d821c6039759aea2b728a39593f995",
+        "treeBefore": {
+          "files": 14,
+          "digest": "8316277814004e0255417b30598c87e5403fdf73b57ea423374e4cbc5ac6fa8b"
+        },
+        "treeAfter": {
+          "files": 14,
+          "digest": "8316277814004e0255417b30598c87e5403fdf73b57ea423374e4cbc5ac6fa8b"
+        },
+        "readA": {
+          "snapshotId": "32e508b4c020e0b8",
+          "snapshotStale": false,
+          "retainedSnapshotIdRequested": "32e508b4c020e0b8",
+          "sourceKind": "working-copy",
+          "sourceCommit": null,
+          "bodySha256": "dfd9572fb2192734ef108c8b27ecc61d42328c2f01389039235e1a6a8349f9f3"
+        },
+        "requestIds": "1 initialize, 2 tools/list, 3 list, 4/5/6 details"
+      },
+      "c2": {
+        "snapshotA": "f2e45744597e0e4e",
+        "snapshotB": "7c23a997cce05334",
+        "commitA": "31896ccae75813d3f5fc84fe447626f47b9dc0ad",
+        "commitBHead": "f03e026279b43ad4ea918715c89e0d53b011f338",
+        "treeB": {
+          "files": 14,
+          "digest": "c698c06d3f95c81c1cad9399664897dbcdad2ddc3b4d31193966d86d256eac83"
+        },
+        "p1DocIdA": "doc-5fb4cec3a9",
+        "p1RevisionA": "dfd9572fb2192734ef108c8b27ecc61d42328c2f01389039235e1a6a8349f9f3",
+        "p1DocIdB": "doc-57e08f2138",
+        "p1RevisionB": "3a4fb417ed6e7593a4021039405fa231678f3b9eee2de88bcc88cbf18ae4728b",
+        "oldArgs": {
+          "doc_id": "doc-5fb4cec3a9",
+          "revision": "dfd9572fb2192734ef108c8b27ecc61d42328c2f01389039235e1a6a8349f9f3",
+          "locator": "docs/engineering/plans/P1.md",
+          "snapshot_id": "f2e45744597e0e4e",
+          "project_id": "prj-48c212bc54",
+          "batch": "C5-SYNTH-B1"
+        },
+        "oldDetail": {
+          "snapshotId": "7c23a997cce05334",
+          "snapshotStale": true,
+          "retainedSnapshotIdRequested": "f2e45744597e0e4e",
+          "documentDocId": "doc-5fb4cec3a9",
+          "documentRevision": "dfd9572fb2192734ef108c8b27ecc61d42328c2f01389039235e1a6a8349f9f3",
+          "indexedRevision": null,
+          "source": {
+            "kind": "git",
+            "commit": "31896ccae75813d3f5fc84fe447626f47b9dc0ad"
+          },
+          "bodySha256": "dfd9572fb2192734ef108c8b27ecc61d42328c2f01389039235e1a6a8349f9f3",
+          "bodyHasV1": true,
+          "bodyHasV2": false,
+          "renderHint": "inert"
+        },
+        "readA": {
+          "snapshotId": "f2e45744597e0e4e",
+          "snapshotStale": false,
+          "retainedSnapshotIdRequested": "f2e45744597e0e4e",
+          "sourceKind": "working-copy",
+          "sourceCommit": null,
+          "bodySha256": "dfd9572fb2192734ef108c8b27ecc61d42328c2f01389039235e1a6a8349f9f3"
+        },
+        "readB": {
+          "snapshotId": "7c23a997cce05334",
+          "snapshotStale": false,
+          "retainedSnapshotIdRequested": "7c23a997cce05334",
+          "documentDocId": "doc-57e08f2138",
+          "documentRevision": "3a4fb417ed6e7593a4021039405fa231678f3b9eee2de88bcc88cbf18ae4728b",
+          "indexedRevision": "3a4fb417ed6e7593a4021039405fa231678f3b9eee2de88bcc88cbf18ae4728b",
+          "sourceKind": "working-copy",
+          "sourceCommit": null,
+          "bodySha256": "3a4fb417ed6e7593a4021039405fa231678f3b9eee2de88bcc88cbf18ae4728b"
+        },
+        "toolCallIds": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "toolCallNames": [
+          "flow_project_status",
+          "flow_document_body",
+          "flow_project_status",
+          "flow_document_body",
+          "flow_project_status",
+          "flow_document_body"
+        ]
+      },
+      "c3": {
+        "snapshotA": "aec0fe1a1c749cc5",
+        "snapshotB": "15d216ce373f8008",
+        "treeBeforeActive": {
+          "files": 14,
+          "digest": "c698c06d3f95c81c1cad9399664897dbcdad2ddc3b4d31193966d86d256eac83"
+        },
+        "treeAfterActive": {
+          "files": 14,
+          "digest": "c698c06d3f95c81c1cad9399664897dbcdad2ddc3b4d31193966d86d256eac83"
+        },
+        "activeRead": {
+          "snapshotId": "15d216ce373f8008",
+          "snapshotStale": false,
+          "renderHint": "inert",
+          "bodySha256": "50b4da97c1de40942bc4fd2eef21f09e884b44c80663047650e936ac03100d16"
+        },
+        "toolCallIds": "2–19 continuous"
+      }
+    },
+    "result": "evidence text corrected and actual per-run readings recorded; candidate code/mtime unchanged; R2 final checks in receipt",
+    "status": "READY_FOR_REVIEW"
+  }
+}
