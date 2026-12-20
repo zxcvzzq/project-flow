@@ -1,0 +1,2 @@
+# Preserve verbatim captured command output; this file affects whitespace checks only.
+raw/offline/* whitespace=-blank-at-eof
