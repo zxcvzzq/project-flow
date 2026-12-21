@@ -1,0 +1,122 @@
+{
+  "$schema": "https://example.invalid/pf-models-synthetic-v1.json",
+  "schemaVersion": 1,
+  "x-custom-top": {
+    "env": "synthetic-isolated",
+    "preserveOrder": ["first", "second"]
+  },
+  "executors": {
+    "synth-rw": {
+      "agent": "synth-agent",
+      "command": ["synth-cli", "--dir", "{dir}", "--model", "{model}", "--effort", "{effort}"],
+      "promptVia": "stdin",
+      "timeoutMs": 600000,
+      "x-ext": "keep-exec-rw"
+    },
+    "synth-ro": {
+      "agent": "synth-agent",
+      "command": ["synth-cli", "--read-only", "--dir", "{dir}", "--model", "{model}", "-o", "{receipt}"],
+      "promptVia": "stdin",
+      "readOnly": true,
+      "timeoutMs": 600000,
+      "x-ext": "keep-exec-ro"
+    },
+    "synth-ro-stdout": {
+      "agent": "alt-agent",
+      "command": ["alt-cli", "--ro", "--model", "{model}", "--prompt", "{prompt}"],
+      "receiptVia": "stdout",
+      "readOnly": true,
+      "timeoutMs": 900000
+    }
+  },
+  "models": {
+    "alpha-high": {
+      "executor": "synth-rw",
+      "model": "synth-alpha-1",
+      "effort": "high",
+      "tier": "high",
+      "note": "Synthetic writable high model",
+      "x-cost-tier": 3
+    },
+    "beta-std": {
+      "executor": "synth-rw",
+      "model": "synth-beta-2",
+      "effort": "medium",
+      "tier": "standard",
+      "note": "Synthetic writable standard model"
+    },
+    "gamma-fast": {
+      "executor": "synth-rw",
+      "model": "synth-gamma-3",
+      "effort": "low",
+      "tier": "fast"
+    },
+    "alpha-ro": {
+      "executor": "synth-ro",
+      "model": "synth-alpha-1",
+      "effort": "high",
+      "tier": "high",
+      "note": "Synthetic read-only high model"
+    },
+    "delta-ro": {
+      "executor": "synth-ro-stdout",
+      "model": "synth-delta-4",
+      "tier": "standard",
+      "note": "Synthetic stdout read-only model"
+    }
+  },
+  "profiles": {
+    "builder": {
+      "prefer": ["alpha-high", "beta-std", "gamma-fast"],
+      "adaptive": true,
+      "strategy": "weighted",
+      "note": "Synthetic builder weighted pool",
+      "x-profile-tag": "keep-builder"
+    },
+    "builder-strong": {
+      "prefer": ["alpha-high", "beta-std"],
+      "note": "Synthetic builder-strong fixed pool"
+    },
+    "auditor": {
+      "prefer": ["alpha-ro", "delta-ro"],
+      "note": "Synthetic auditor pool"
+    },
+    "auditor-strong": {
+      "prefer": ["delta-ro", "alpha-ro"],
+      "adaptive": true,
+      "note": "Synthetic auditor-strong adaptive pool"
+    },
+    "reviewer": {
+      "prefer": ["alpha-ro", "delta-ro"],
+      "note": "Synthetic reviewer pool"
+    },
+    "ops": {
+      "prefer": ["beta-std", "gamma-fast"],
+      "adaptive": true,
+      "note": "Synthetic ops pool"
+    },
+    "planner": {
+      "prefer": ["alpha-high", "alpha-ro"],
+      "note": "Synthetic planner pool"
+    },
+    "custom-audit-target": {
+      "prefer": ["alpha-ro"],
+      "note": "Target mapped by auditor-custom role"
+    }
+  },
+  "roles": {
+    "builder": "builder",
+    "builder-strong": "builder-strong",
+    "auditor": "auditor",
+    "auditor-strong": "auditor-strong",
+    "reviewer": "reviewer",
+    "ops": "ops",
+    "planner": "planner",
+    "auditor-custom": "custom-audit-target"
+  },
+  "retry": {
+    "maxAttempts": 2,
+    "quotaPatterns": ["rate limit", "quota exceeded"],
+    "authPatterns": ["unauthorized", "invalid api key"]
+  }
+}

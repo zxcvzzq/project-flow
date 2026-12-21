@@ -1,0 +1,50 @@
+{
+  "name": "@local/dsh-pf-route-config",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isolated DSH Web PF model-routing panel with diff preview, explicit confirmation, and safe rollback.",
+  "icon": "./icon.svg",
+  "type": "module",
+  "license": "MIT",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./docs/DETAIL.md": "./docs/DETAIL.md",
+    "./README.md": "./README.md",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "icon.svg",
+    "locale/*.json",
+    "docs/DETAIL.md",
+    "README.md",
+    "cordis.patch.yml",
+    "index.js",
+    "client.js",
+    "src/*.js"
+  ],
+  "engines": {
+    "node": ">=24",
+    "dsh": "0.3.0-rc.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-react"
+      ]
+    }
+  }
+}

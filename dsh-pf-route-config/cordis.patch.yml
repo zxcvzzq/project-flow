@@ -1,0 +1,3 @@
+- insert:
+    - id: pf-route-config
+      name: '@local/dsh-pf-route-config'

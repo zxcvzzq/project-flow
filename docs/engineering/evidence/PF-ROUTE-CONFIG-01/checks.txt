@@ -1,0 +1,72 @@
+# PF-ROUTE-CONFIG-01 Verification Evidence (checks.txt)
+Baseline S: edef7c37df00db56a3136f760baaf4320efc32f5
+Node: v24.14.1 (Host Electron Node: v24.22.3, DSH: 0.3.0-rc.3)
+
+## 1. Red-Before-Green (C5)
+
+### RED Run (prior to implementation, minimal stubs only)
+Command: `node --test dsh-pf-route-config/test/*.test.mjs`
+Exit code: 1
+Key output:
+- `dsh-pf-route-config/test/bundle.test.mjs`: 3 failed (`ENOENT package.json`, `ENOENT cordis.patch.yml`, `PF_ROUTE_MODELS_PATH` missing on stub `index.js`)
+- `dsh-pf-route-config/test/routing.test.mjs`: failed (`SyntaxError: The requested module '../src/routing.js' does not provide an export named 'ModelsRoutingError'`)
+- `dsh-pf-route-config/test/service.test.mjs`: failed (`SyntaxError: The requested module '../src/service.js' does not provide an export named 'createRouteConfigService'`)
+Summary: tests 5, pass 0, fail 5
+
+### GREEN Run 1 & RERUN (C1, C2, C3, C5)
+Command 1: `node --test dsh-pf-route-config/test/bundle.test.mjs`
+Exit code: 0 (pass 3, fail 0, skipped 0)
+
+Command 2: `node --test dsh-pf-route-config/test/routing.test.mjs`
+Exit code: 0 (pass 4, fail 0, skipped 0)
+
+Command 3: `node --test dsh-pf-route-config/test/service.test.mjs`
+Exit code: 0 (pass 4, fail 0, skipped 0)
+
+Command 4 (GREEN Run 1): `node --test dsh-pf-route-config/test/*.test.mjs`
+Exit code: 0 (tests 11, pass 11, fail 0, skipped 0)
+
+Command 5 (GREEN Rerun 2): `node --test dsh-pf-route-config/test/*.test.mjs`
+Exit code: 0 (tests 11, pass 11, fail 0, skipped 0)
+
+## 2. Repository Checks (C5)
+
+Command: `npm run typecheck` (`tsc --noEmit`)
+Exit code: 0
+
+Command: `npm test` (`node --test tests/*.test.ts`)
+Exit code: 0 (tests 1922, pass 1922, fail 0, cancelled 0, skipped 0, todo 0)
+
+Command: `npm run docs:check` (`node scripts/check-docs.mjs`)
+Exit code: 0
+Output: `文档校验通过（启动包 v4.6，工具 0.1.0）。`
+
+## 3. Isolated Real DSH 0.3.0-rc.3 Host & Browser E2E (C4)
+
+Isolation domain: `/private/tmp/pf-route-panel-slice.sFx0nY/impl/runtime/c4-host`
+Isolated `PF_ROUTE_MODELS_PATH`: `/private/tmp/pf-route-panel-slice.sFx0nY/impl/runtime/c4-config/models.json`
+Initial & restored SHA-256: `6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32` (`0600`)
+Proxy: loopback-only (`HTTP_PROXY=http://127.0.0.1:9`, `NO_PROXY=127.0.0.1,localhost,::1`), zero model credentials.
+
+### Application & Install / Uninstall Logs
+1. Initial install without `-w` failed as expected due to DSH profile `pnpm-workspace.yaml`:
+   `dsh plugin --profile web add <pkg>` -> exit 1 (`ERR_PNPM_ADDING_TO_ROOT`).
+2. Install with `-w`:
+   `dsh plugin --profile web add -w /private/tmp/pf-route-panel-slice.sFx0nY/impl/repo/dsh-pf-route-config` -> exit 0 (`+ @local/dsh-pf-route-config 0.1.0`, added to `dsh.profile.bundles` in `c4-host/dsh-home/profiles/web/package.json`).
+3. Host boot (`--profile web --no-open --host 127.0.0.1 --port 0`):
+   stdout: `dsh web: http://127.0.0.1:52127/?token=[REDACTED]`
+   stderr: empty (0 warnings, 0 errors).
+4. Uninstall cleanup after Host stop:
+   `dsh plugin --profile web remove -w @local/dsh-pf-route-config` -> exit 0 (`- @local/dsh-pf-route-config 0.1.0`); profile `package.json` restored to `["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app"]`; `pgrep -fl "pf-route-panel-slice.*c4-host"` -> none; `c4-config/models.json` SHA-256 restored to `6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32` with zero leftover `.pf-route-*` files.
+
+### Playwright Real Browser E2E (`e2e-c4.mjs`)
+Exit code: 0 (`C4_E2E_PASS`), `requestsCount=183`, `externalBlocked=0`, `pageErrors=[]`, unexpected `consoleErrors=[]`.
+- Plugins detail (`c4-01-plugins-detail.png`): `@local/dsh-pf-route-config` visible under 已安装插件 with icon, zh/en metadata, and rendered `docs/DETAIL.md`.
+- Dock placement: `[data-testid="pf-route-config-panel"]` mounted in `conversation.input.dock` directly above composer (`panelBottom=485 <= editorTop=507`).
+- Preview & Cancel (`c4-02-zh-preview.png`): zero disk write (`6de9e050...`), zero backup files created, zero token leakage in DOM/localStorage/sessionStorage.
+- Re-preview & Explicit Confirm (`c4-03-zh-saved.png`): `builder` weighted -> fixed saved atomically (`70292defa80eb0d6186ede0988caeb0174ca50757d071f71adb5a59bb3b78976`), `0600` backup created (`6de9e050...`).
+- Apply replay rejected: `409 TOKEN_REPLAYED`.
+- Negative security checks on live Host: missing UI marker header -> `403`, writable model in `auditor` -> `400 READ_ONLY_EXECUTOR_REQUIRED`, unauthenticated -> `401`.
+- Explicit Rollback (`c4-04-zh-rollback-preview.png`): re-confirmation restored byte-for-byte (`6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32`), rollback replay rejected (`409 TOKEN_REPLAYED`).
+- Keyboard: `Enter` toggles panel, `Escape` collapses panel (`aria-expanded="false"`).
+- Locale & Theme (`c4-05-en-light.png`, `c4-05-en-dark.png`): `zh-CN` and `en-US` verified live; light theme (`bg: rgba(252, 253, 254, 0.7)`, `color: rgb(15, 17, 21)`) and dark theme (`bg: rgba(48, 49, 54, 0.64)`, `color: rgb(249, 250, 251)`) verified live.

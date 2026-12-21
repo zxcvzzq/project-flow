@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ROUTE-CONFIG-01",
+  "baseline": "edef7c37df00db56a3136f760baaf4320efc32f5",
+  "allowedCount": 18,
+  "selfExcluded": [
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-01/manifest.json",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-01.md"
+  ],
+  "docImpact": [
+    "dsh-pf-route-config/README.md",
+    "dsh-pf-route-config/docs/DETAIL.md",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-01/checks.txt",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-01/manifest.json"
+  ],
+  "c4ModelsCopy": {
+    "path": "ROOT/impl/runtime/c4-config/models.json",
+    "initialSha256": "6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32",
+    "savedSha256": "70292defa80eb0d6186ede0988caeb0174ca50757d071f71adb5a59bb3b78976",
+    "restoredSha256": "6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32"
+  },
+  "repoFiles": [
+    {
+      "path": "dsh-pf-route-config/package.json",
+      "bytes": 1238,
+      "sha256": "6afb943c51844c777585289238f163aeb2e5ff34d1727fcdb2417c04a42678ea"
+    },
+    {
+      "path": "dsh-pf-route-config/cordis.patch.yml",
+      "bytes": 77,
+      "sha256": "3997ceb3f06c158fca31f14e75e728ce1e0f90799129748db790dca8de55fb28"
+    },
+    {
+      "path": "dsh-pf-route-config/index.js",
+      "bytes": 6377,
+      "sha256": "6c9f017524f4f4b308ab51f0f498a0145b264d34fe003072b66c86720a7462d1"
+    },
+    {
+      "path": "dsh-pf-route-config/client.js",
+      "bytes": 33992,
+      "sha256": "c9870d1e0a22e3d27c28831aa865208178e969de65ca820d82b1d907b7548858"
+    },
+    {
+      "path": "dsh-pf-route-config/locale/en.json",
+      "bytes": 225,
+      "sha256": "8e2a3d91157a0bae52023e124c70acf8bf15886d576f5b7af7838b841ade6a86"
+    },
+    {
+      "path": "dsh-pf-route-config/locale/zh.json",
+      "bytes": 251,
+      "sha256": "5fe9d30384e606c164fc245d1c8220d474bd60ff6cad422b7b43fd16be7b3a56"
+    },
+    {
+      "path": "dsh-pf-route-config/icon.svg",
+      "bytes": 376,
+      "sha256": "0507ce3d4a6d0301db07e1102a9a15458cf0a0cf96aa6a719e73b79089f9dff7"
+    },
+    {
+      "path": "dsh-pf-route-config/docs/DETAIL.md",
+      "bytes": 3684,
+      "sha256": "45a533489d8f56a579efb19048c873350018e2a63bdcf2b74aa3565c62bfa22a"
+    },
+    {
+      "path": "dsh-pf-route-config/README.md",
+      "bytes": 2333,
+      "sha256": "d4190ae10161dc5c4e54fd7e4596a98f61f73727b4ce2322fc56fd2f572520dd"
+    },
+    {
+      "path": "dsh-pf-route-config/src/routing.js",
+      "bytes": 26598,
+      "sha256": "40e593efba51fd1ea2d04452ab31126a22f0750a11823c5d07c28bdff5646f17"
+    },
+    {
+      "path": "dsh-pf-route-config/src/service.js",
+      "bytes": 26239,
+      "sha256": "80aa02d4f3ee4296b2ba94d24fb61e0c14cf62ee3c4740d9269db8c347d7922b"
+    },
+    {
+      "path": "dsh-pf-route-config/test/bundle.test.mjs",
+      "bytes": 4088,
+      "sha256": "d287d420ae1b1b6d9162191a60b0fa6306f450f5a3f2973bd643a9cdc82bbf84"
+    },
+    {
+      "path": "dsh-pf-route-config/test/routing.test.mjs",
+      "bytes": 8326,
+      "sha256": "290c7f7bb9b4a5e5a62ca7dfbd9bee7500dabe2ca042b8848748bb06c34d5a60"
+    },
+    {
+      "path": "dsh-pf-route-config/test/service.test.mjs",
+      "bytes": 10878,
+      "sha256": "f4d3e42e3a66093b19ea1a44e2673e20e4167ca2f2dec466582efd951899fa42"
+    },
+    {
+      "path": "dsh-pf-route-config/test/fixtures/routes.json",
+      "bytes": 3336,
+      "sha256": "f79c88dfc0dbe4baed26440902554c26be859dbbd42255584e5b54ca0f15c09c"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-01/checks.txt",
+      "bytes": 5065,
+      "sha256": "6cbc2ed1b9ba096e8bf6044d5fe5110b600887d116a9d3729a283818e80ca781"
+    }
+  ],
+  "runtimeArtifacts": [
+    {
+      "name": "c4-01-plugins-detail.png",
+      "location": "ROOT/impl/runtime/c4-host/evidence/c4-01-plugins-detail.png",
+      "bytes": 195501,
+      "sha256": "458399e2538dce20af09a26ec7425e830f9bd44490d47d365deebb2622420960"
+    },
+    {
+      "name": "c4-02-zh-preview.png",
+      "location": "ROOT/impl/runtime/c4-host/evidence/c4-02-zh-preview.png",
+      "bytes": 133306,
+      "sha256": "3db7456e5cfcc8371ab60511bd3a6582d60bac4cd13015b78e8333ad3b250212"
+    },
+    {
+      "name": "c4-03-zh-saved.png",
+      "location": "ROOT/impl/runtime/c4-host/evidence/c4-03-zh-saved.png",
+      "bytes": 115224,
+      "sha256": "6758f4355bed41f486c2121faf85ff03aa1575454dc74744d02af0b441e3f024"
+    },
+    {
+      "name": "c4-04-zh-rollback-preview.png",
+      "location": "ROOT/impl/runtime/c4-host/evidence/c4-04-zh-rollback-preview.png",
+      "bytes": 123063,
+      "sha256": "6f07b28f057b768f65277b72cb8da5e32276a10020e72870ffe16c72dec5d178"
+    },
+    {
+      "name": "c4-05-en-light.png",
+      "location": "ROOT/impl/runtime/c4-host/evidence/c4-05-en-light.png",
+      "bytes": 103132,
+      "sha256": "9a696087090eeb2501e9346a4b17f08e492b55f72f718e48ff0d1e4af61c83ba"
+    },
+    {
+      "name": "c4-05-en-dark.png",
+      "location": "ROOT/impl/runtime/c4-host/evidence/c4-05-en-dark.png",
+      "bytes": 103946,
+      "sha256": "17d3f2233342a7084958218cf88bbcd3868757f62853d78cf597561715df4186"
+    },
+    {
+      "name": "c4-e2e-report.json",
+      "location": "ROOT/impl/runtime/c4-host/evidence/c4-e2e-report.json",
+      "bytes": 2285,
+      "sha256": "18814b7eae8a9ce0777c8d6f4ac25f345e9446ef3337569bc8afdd79bd083eb5"
+    }
+  ]
+}

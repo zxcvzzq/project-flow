@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PF Model Routing",
+    "description": "Inspect, preview diff, confirm save, and safely roll back project-flow model routing above the web conversation input.",
+    "detail": "docs/DETAIL.md"
+  }
+}
