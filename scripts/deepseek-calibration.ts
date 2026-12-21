@@ -16,6 +16,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   MAX_REQUEST_DURATION_MS,
+  checkTransparentResponseEncoding,
   evaluateSettlementTierProof,
   parseCalibrationCliArgs,
   runCalibrationCommand,
@@ -215,23 +216,26 @@ function createDirectHttpsTransport(): CalibrationTransport {
           const statusCode = res.statusCode ?? 0;
           const headerBytesLength = measureRawHeadersBytes(res.rawHeaders ?? []);
           // P1-07: capture the response representation at the real HTTPS
-          // callback boundary. The gate rejects any unsupported or
-          // contradictory encoding before usage is parsed or settled.
-          const rawContentEncoding = res.headers['content-encoding'];
-          const rawTransferEncoding = res.headers['transfer-encoding'];
-          const contentEncoding = Array.isArray(rawContentEncoding) ? rawContentEncoding[0] : rawContentEncoding;
-          const transferEncoding = Array.isArray(rawTransferEncoding) ? rawTransferEncoding[0] : rawTransferEncoding;
-          if (contentEncoding !== undefined || transferEncoding !== undefined) {
-            // Non-identity encodings cannot be represented by the fixed
-            // non-streaming JSON contract; stop immediately and keep HELD.
+          // callback boundary. Only transparent representations are accepted:
+          // absent, Content-Encoding identity, or Transfer-Encoding
+          // chunked/identity (single HTTP token, case-insensitive). Node 24
+          // legitimately surfaces Transfer-Encoding: chunked for a complete
+          // de-chunked 200 JSON body, so rejecting header presence alone would
+          // freeze the sole live attempt on a legal response. The closed
+          // vocabulary is shared with the gate guard (no boundary drift);
+          // unsupported/duplicate/contradictory values are refused before
+          // body bytes are trusted or parsed. No claim is made about the real
+          // provider's framing.
+          const encodingVerdict = checkTransparentResponseEncoding(
+            res.headers['content-encoding'],
+            res.headers['transfer-encoding'],
+          );
+          if (!encodingVerdict.ok) {
             res.destroy();
             req.destroy();
             finish({
               ok: false,
-              reasonCode:
-                contentEncoding !== undefined && contentEncoding.toLowerCase() !== 'identity'
-                  ? 'TRANSPORT_UNSUPPORTED_CONTENT_ENCODING'
-                  : 'TRANSPORT_UNSUPPORTED_TRANSFER_ENCODING',
+              reasonCode: encodingVerdict.reasonCode,
               statusCode,
               headerBytesLength,
             });

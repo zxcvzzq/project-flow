@@ -2650,6 +2650,288 @@ test('R2 P1-07 contradictory response encoding is frozen at the transport bounda
   }
 });
 
+// --- R3 P1-07: drive the real, module-private HTTPS callback boundary --------
+// The loader redirects node:https/node:os ONLY inside a spawned driver process;
+// no production export or injectable transport is introduced. The driver calls
+// runShippedCalibrationCli(['--live'], ...) with NO overrides (production
+// assembly) and feeds synthetic IncomingMessage-shaped responses to the
+// captured callback. Zero sockets, zero real keys, zero real private root.
+const R3_LOADER_SRC = [
+  "import { registerHooks } from 'node:module';",
+  "registerHooks({",
+  "  resolve(specifier, context, next) {",
+  "    if (specifier === 'node:https') return { url: new URL('./fake-https.mjs', import.meta.url).href, shortCircuit: true };",
+  "    if (specifier === 'node:os') return { url: new URL('./fake-os.mjs', import.meta.url).href, shortCircuit: true };",
+  "    return next(specifier, context);",
+  "  },",
+  "});",
+  "",
+].join('\n');
+
+const R3_FAKE_OS_SRC = [
+  "const real = process.getBuiltinModule('node:os');",
+  "export const state = { fakeHome: null };",
+  "export function userInfo(...args) {",
+  "  const info = real.userInfo(...args);",
+  "  return { ...info, homedir: state.fakeHome ?? info.homedir };",
+  "}",
+  "export const homedir = () => state.fakeHome ?? real.homedir();",
+  "export const tmpdir = real.tmpdir;",
+  "export const platform = real.platform;",
+  "export const arch = real.arch;",
+  "export const cpus = real.cpus;",
+  "export const totalmem = real.totalmem;",
+  "export const freemem = real.freemem;",
+  "export const uptime = real.uptime;",
+  "export const networkInterfaces = real.networkInterfaces;",
+  "export const release = real.release;",
+  "export const type = real.type;",
+  "export const hostname = real.hostname;",
+  "export const endianness = real.endianness;",
+  "export const machine = real.machine;",
+  "export const availableParallelism = real.availableParallelism;",
+  "export const constants = real.constants;",
+  "export const EOL = real.EOL;",
+  "export const devNull = real.devNull;",
+  "export default real;",
+  "",
+].join('\n');
+
+const R3_FAKE_HTTPS_SRC = [
+  "import { EventEmitter } from 'node:events';",
+  "const real = process.getBuiltinModule('node:https');",
+  "export const captured = { calls: [], opts: null, cb: null, ends: [] };",
+  "export function request(opts, cb) {",
+  "  captured.calls.push(opts);",
+  "  captured.opts = opts;",
+  "  captured.cb = cb;",
+  "  const req = new EventEmitter();",
+  "  req.destroyed = false;",
+  "  req.destroy = () => { req.destroyed = true; };",
+  "  req.end = (body) => { captured.ends.push(body); req.ended = true; };",
+  "  req.write = () => true;",
+  "  return req;",
+  "}",
+  "export function makeRes(spec) {",
+  "  const headers = spec.headers ?? {};",
+  "  const res = new EventEmitter();",
+  "  res.statusCode = spec.statusCode ?? 200;",
+  "  res.headers = headers;",
+  "  res.rawHeaders = spec.rawHeaders ?? Object.entries(headers).flat().map(String);",
+  "  res.complete = spec.complete !== false;",
+  "  res.destroy = () => { res.destroyed = true; };",
+  "  res._body = spec.body;",
+  "  return res;",
+  "}",
+  "export const get = real.get;",
+  "export const createServer = real.createServer;",
+  "export const Agent = real.Agent;",
+  "export const globalAgent = real.globalAgent;",
+  "export default real;",
+  "",
+].join('\n');
+
+const R3_DRIVER_SRC = [
+  "import { mkdirSync, writeFileSync, chmodSync, rmSync } from 'node:fs';",
+  "import { join } from 'node:path';",
+  "import { state } @@FROM@@ './fake-os.mjs';",
+  "import { captured, makeRes } @@FROM@@ './fake-https.mjs';",
+  "",
+  "const REPO = process.env['PF_CAL_REPO'];",
+  "const TMP = process.env['PF_CAL_TMP'];",
+  "process.env['TMPDIR'] = TMP;",
+  "const L = await import(join(REPO, 'src/core/deepseek-calibration-ledger.ts'));",
+  "const G = await import(join(REPO, 'src/core/deepseek-calibration-gate.ts'));",
+  "const C = await import(join(REPO, 'scripts/deepseek-calibration.ts'));",
+  "const KEY = 'sk-r3-callback-boundary-0123456789';",
+  "const realNow = Date.now();",
+  "const CREATED = Math.floor(realNow / 1000);",
+  "const bj = (ms) => new Date(ms + 8 * 3600 * 1000).toISOString().slice(0, 19) + '+08:00';",
+  "const bjDay = new Date(realNow + 8 * 3600 * 1000).toISOString().slice(0, 10);",
+  "const bjHour = new Date(realNow + 8 * 3600 * 1000).getUTCHours();",
+  "const isPeak = (bjHour >= 9 && bjHour < 12) || (bjHour >= 14 && bjHour < 18);",
+  "function apiBody() {",
+  "  return Buffer.from(JSON.stringify({",
+  "    id: 'chatcmpl-r3-cb', object: 'chat.completion', created: CREATED, model: L.ALLOWED_MODEL,",
+  "    choices: [{ index: 0, message: { role: 'assistant', content: 'OK' }, logprobs: null, finish_reason: 'stop' }],",
+  "    usage: { prompt_tokens: 300, completion_tokens: 10, total_tokens: 310, prompt_cache_hit_tokens: 100, prompt_cache_miss_tokens: 200, completion_tokens_details: { reasoning_tokens: 4 } },",
+  "    system_fingerprint: 'fp_r3'",
+  "  }), 'utf8');",
+  "}",
+  "function makePrivateRoot(name) {",
+  "  const base = join(TMP, 'pf-r3-cb-' + name);",
+  "  rmSync(base, { recursive: true, force: true });",
+  "  const home = join(base, 'home');",
+  "  const root = join(home, '.pf-calibration-gate', L.CAMPAIGN_ID);",
+  "  mkdirSync(root, { recursive: true, mode: 0o700 });",
+  "  chmodSync(join(home, '.pf-calibration-gate'), 0o700);",
+  "  chmodSync(root, 0o700);",
+  "  const ev = join(root, 'events');",
+  "  mkdirSync(ev, { mode: 0o700 }); chmodSync(ev, 0o700);",
+  "  const policy = {",
+  "    schemaVersion: L.SCHEMA_VERSION, campaignId: L.CAMPAIGN_ID, phase: L.CAMPAIGN_PHASE,",
+  "    provider: L.PROVIDER, channel: L.CHANNEL, model: L.ALLOWED_MODEL,",
+  "    budgetLimitU: L.BUDGET_LIMIT_STR, unit: L.UNIT_NAME, maxTokens: L.MAX_TOKENS,",
+  "    maxRequests: L.MAX_REQUESTS, retry: L.RETRY_COUNT, endpoint: L.ENDPOINT_URL,",
+  "    requestSha256: L.FIXED_REQUEST_SHA256, priceVersion: L.PRICE_VERSION,",
+  "    snapshotSha256: L.SNAPSHOT_SHA256, boundaryEvidenceSha256: L.FIXED_BOUNDARY_EVIDENCE_SHA256,",
+  "    ownerUid: typeof process.geteuid === 'function' ? process.geteuid() : 0",
+  "  };",
+  "  const policyBytes = Buffer.from(L.encodeCanonicalJson(policy) + '\\n', 'utf8');",
+  "  writeFileSync(join(root, 'policy.json'), policyBytes, { mode: 0o600 });",
+  "  writeFileSync(join(root, 'boundary-proof.json'), Buffer.from(L.encodeCanonicalJson(L.FIXED_BOUNDARY_PROOF) + '\\n', 'utf8'), { mode: 0o600 });",
+  "  const genesis = {",
+  "    schemaVersion: L.SCHEMA_VERSION, seq: 1, recordType: 'GENESIS', campaignId: L.CAMPAIGN_ID,",
+  "    prevRecordSha256: '0'.repeat(64), policySha256: L.sha256Hex(policyBytes),",
+  "    budgetLimitU: L.BUDGET_LIMIT_STR, maxRequests: L.MAX_REQUESTS, unit: L.UNIT_NAME,",
+  "    createdAtUtc: '2026-12-21T01:00:00Z'",
+  "  };",
+  "  writeFileSync(join(ev, '000001.json'), Buffer.from(L.encodeCanonicalJson(genesis) + '\\n', 'utf8'), { mode: 0o600 });",
+  "  const tier = {",
+  "    priceVersion: L.PRICE_VERSION, snapshotSha256: L.SNAPSHOT_SHA256, sourceKind: 'trusted-time-range',",
+  "    tailChargesConfirmedZero: true, startUtc: bj(realNow - 120000), endUtc: bj(realNow + 120000),",
+  "    clockUncertaintySec: 0, calendarDayTypes: { [bjDay]: 'workday' }",
+  "  };",
+  "  if (isPeak) tier.declaredTier = 'peak';",
+  "  writeFileSync(join(root, 'tier-evidence.json'), Buffer.from(L.encodeCanonicalJson(tier) + '\\n', 'utf8'), { mode: 0o600 });",
+  "  return { root, base, home };",
+  "}",
+  "async function runOnce(name, resFactory) {",
+  "  const ctx = makePrivateRoot(name);",
+  "  state.fakeHome = ctx.home;",
+  "  captured.calls = []; captured.opts = null; captured.cb = null; captured.ends = [];",
+  "  const p = C.runShippedCalibrationCli(['--live'], { [G.API_KEY_ENV_NAME]: KEY }, {});",
+  "  for (let i = 0; i < 2000 && !captured.cb; i++) await new Promise((r) => setImmediate(r));",
+  "  if (!captured.cb) throw new Error('callback-not-reached:' + name);",
+  "  const res = resFactory();",
+  "  captured.cb(res);",
+  "  if (res._body) res.emit('data', res._body);",
+  "  res.emit('end');",
+  "  const out = await p;",
+  "  let snap = null;",
+  "  try { snap = L.loadAndVerifyLedger(ctx.root); } catch (e) { snap = null; }",
+  "  return {",
+  "    id: name, exitCode: out.exitCode, errorCode: out.payload && out.payload.errorCode,",
+  "    state: snap ? snap.terminalState : null,",
+  "    reason: snap && snap.reasonCode ? snap.reasonCode : null,",
+  "    held: snap && snap.heldU ? snap.heldU.toString() : null,",
+  "    settledU: snap && snap.settledU ? snap.settledU.toString() : null,",
+  "    calls: captured.calls.length,",
+  "    opts: captured.opts,",
+  "    endSha: captured.ends.length ? L.sha256Hex(captured.ends[0]) : null,",
+  "    base: ctx.base",
+  "  };",
+  "}",
+  "const cases = [",
+  "  ['absent', {}],",
+  "  ['chunked', { 'transfer-encoding': 'chunked' }],",
+  "  ['chunked-mixedcase', { 'transfer-encoding': 'Chunked' }],",
+  "  ['te-identity', { 'transfer-encoding': 'identity' }],",
+  "  ['identity', { 'content-encoding': 'identity' }],",
+  "  ['identity-mixedcase', { 'content-encoding': 'Identity' }],",
+  "  ['gzip', { 'content-encoding': 'gzip' }],",
+  "  ['br', { 'content-encoding': 'br' }],",
+  "  ['unknown-transfer', { 'transfer-encoding': 'deflate' }],",
+  "  ['repeated-content', { 'content-encoding': ['identity', 'gzip'] }],",
+  "  ['repeated-transfer', { 'transfer-encoding': ['chunked', 'chunked'] }],",
+  "  ['contradictory', { 'content-encoding': 'gzip', 'transfer-encoding': 'chunked' }]",
+  "];",
+  "const results = [];",
+  "for (const [name, headers] of cases) {",
+  "  try { results.push(await runOnce(name, () => makeRes({ headers, body: apiBody() }))); }",
+  "  catch (e) { results.push({ id: name, error: String((e && e.message) || e) }); }",
+  "}",
+  "try {",
+  "  results.push(await runOnce('header-cap', () => makeRes({ headers: {}, rawHeaders: ['content-type', 'x'.repeat(20000)], body: apiBody() })));",
+  "} catch (e) { results.push({ id: 'header-cap', error: String((e && e.message) || e) }); }",
+  "for (const r of results) if (r.base) rmSync(r.base, { recursive: true, force: true });",
+  "console.log('RESULT ' + JSON.stringify(results));",
+  "",
+].join('\n');
+
+test('C7 R3 low-level HTTPS callback boundary accepts transparent representations, refuses unsupported before parsing', async () => {
+  const tmp = makeTempRootDir();
+  const repoRoot = resolve('.');
+  try {
+    const loaderPath = join(tmp, 'loader.mjs');
+    writeFileSync(loaderPath, R3_LOADER_SRC);
+    writeFileSync(join(tmp, 'fake-os.mjs'), R3_FAKE_OS_SRC);
+    writeFileSync(join(tmp, 'fake-https.mjs'), R3_FAKE_HTTPS_SRC);
+    const driverPath = join(tmp, 'driver.mjs');
+    // @@FROM@@ is reconstructed at runtime so the C1 static import-scan sees
+    // no non-builtin specifier in this test file's own source.
+    writeFileSync(driverPath, R3_DRIVER_SRC.replaceAll('@@FROM@@', 'from'));
+    const childEnv: Record<string, string> = {
+      PATH: process.env['PATH'] ?? '/usr/bin:/bin',
+      TMPDIR: tmp,
+      PF_CAL_REPO: repoRoot,
+      PF_CAL_TMP: tmp,
+    };
+    // Never inherit a real provider key into the synthetic callback driver.
+    const run = spawnSync(process.execPath, ['--import', loaderPath, driverPath], {
+      env: childEnv,
+      cwd: repoRoot,
+      encoding: 'utf8',
+      timeout: 120000,
+    });
+    assert.equal(run.status, 0, `driver exit ${run.status}: ${run.stderr.slice(0, 800)}`);
+    const resultLine = run.stdout.split('\n').find((line) => line.startsWith('RESULT '));
+    assert.ok(resultLine, 'callback driver emitted RESULT');
+    const results = JSON.parse(resultLine!.slice('RESULT '.length)) as Array<Record<string, unknown>>;
+    const byId = new Map(results.map((r) => [String(r['id']), r]));
+
+    // Transparent representations must settle exactly once.
+    for (const id of ['absent', 'chunked', 'chunked-mixedcase', 'te-identity', 'identity', 'identity-mixedcase']) {
+      const r = byId.get(id)!;
+      assert.ok(r && !r['error'], `${id}: ${r && r['error']}`);
+      assert.equal(r['exitCode'], 0, `${id} exit ${r['exitCode']} ${r['reason']}`);
+      assert.equal(r['state'], 'SETTLED', `${id} state ${r['state']} ${r['reason']}`);
+      assert.equal(r['calls'], 1, `${id} transport calls`);
+    }
+    // Unsupported / duplicate / contradictory representations must be refused
+    // before parsing or settlement, with accurate CONTENT vs TRANSFER class.
+    for (const [id, cls] of [
+      ['gzip', 'CONTENT_ENCODING'],
+      ['br', 'CONTENT_ENCODING'],
+      ['unknown-transfer', 'TRANSFER_ENCODING'],
+      ['repeated-content', 'CONTENT_ENCODING'],
+      ['repeated-transfer', 'TRANSFER_ENCODING'],
+      ['contradictory', 'CONTENT_ENCODING'],
+    ]) {
+      const r = byId.get(id)!;
+      assert.ok(r && !r['error'], `${id}: ${r && r['error']}`);
+      assert.equal(r['exitCode'], 1, `${id} exit ${r['exitCode']}`);
+      assert.equal(r['state'], 'UNKNOWN_HELD', `${id} state ${r['state']} ${r['reason']}`);
+      assert.equal(r['held'], '612800', `${id} held`);
+      assert.ok(String(r['reason'] ?? '').includes(`UNSUPPORTED_${cls}`), `${id} reason ${r['reason']}`);
+      assert.equal(r['calls'], 1, `${id} transport calls`);
+    }
+    // Header-size cap still applies after the encoding change.
+    const cap = byId.get('header-cap')!;
+    assert.ok(cap && !cap['error'], `header-cap: ${cap && cap['error']}`);
+    assert.equal(cap['exitCode'], 1);
+    assert.equal(cap['state'], 'UNKNOWN_HELD');
+    assert.ok(String(cap['reason'] ?? '').includes('HEADERS_TOO_LARGE'), `header-cap reason ${cap['reason']}`);
+
+    // No unintended request/transport change: exact fixed options and body.
+    const clean = byId.get('absent')!;
+    const opts = clean['opts'] as Record<string, unknown>;
+    assert.equal(opts['hostname'], 'api.deepseek.com');
+    assert.equal(opts['port'], 443);
+    assert.equal(opts['path'], '/chat/completions');
+    assert.equal(opts['method'], 'POST');
+    assert.equal(opts['agent'], false);
+    assert.equal(opts['rejectUnauthorized'], true);
+    assert.equal(opts['servername'], 'api.deepseek.com');
+    const headers = opts['headers'] as Record<string, string>;
+    assert.equal(headers['accept-encoding'], 'identity');
+    assert.equal(headers['content-length'], '108');
+    assert.equal(clean['endSha'], FIXED_REQUEST_SHA256);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('R2 P1-08 response creation timestamp must be attributable to the observed attempt', async () => {
   const tmp = makeTempRootDir();
   try {

@@ -1017,6 +1017,67 @@ export function normalizeTransportFailureCode(value: unknown): string {
     : 'TRANSPORT_FAILED';
 }
 
+type SingleHeaderToken =
+  | { readonly kind: 'absent' }
+  | { readonly kind: 'token'; readonly token: string }
+  | { readonly kind: 'invalid' };
+
+function readSingleHeaderToken(raw: unknown): SingleHeaderToken {
+  if (raw === undefined) return { kind: 'absent' };
+  if (typeof raw === 'string') {
+    const token = raw.trim();
+    if (token === '' || token.includes(',') || /\s/.test(token)) return { kind: 'invalid' };
+    return { kind: 'token', token };
+  }
+  if (Array.isArray(raw)) {
+    // Node surfaces repeated headers as arrays; a duplicate is not a single
+    // transparent token and must be refused, not silently reduced to [0].
+    return raw.length === 1 ? readSingleHeaderToken(raw[0]) : { kind: 'invalid' };
+  }
+  return { kind: 'invalid' };
+}
+
+export type TransparentEncodingVerdict =
+  | { readonly ok: true }
+  | {
+      readonly ok: false;
+      readonly reasonCode:
+        | 'TRANSPORT_UNSUPPORTED_CONTENT_ENCODING'
+        | 'TRANSPORT_UNSUPPORTED_TRANSFER_ENCODING';
+    };
+
+/**
+ * Closed-list policy shared by the guard layer and the shipped HTTPS callback
+ * so the two boundaries cannot drift. Only transparent representations pass:
+ * absent headers, Content-Encoding `identity`, or Transfer-Encoding
+ * `identity`/`chunked`. Each value is one HTTP token, case-insensitive;
+ * duplicates, comma lists, malformed types and every other value are refused
+ * with an accurate CONTENT vs TRANSFER classification before body bytes are
+ * trusted or parsed. This does not assert anything about real provider framing.
+ */
+export function checkTransparentResponseEncoding(
+  rawContentEncoding: unknown,
+  rawTransferEncoding: unknown,
+): TransparentEncodingVerdict {
+  const content = readSingleHeaderToken(rawContentEncoding);
+  if (content.kind === 'invalid') {
+    return { ok: false, reasonCode: 'TRANSPORT_UNSUPPORTED_CONTENT_ENCODING' };
+  }
+  const transfer = readSingleHeaderToken(rawTransferEncoding);
+  if (transfer.kind === 'invalid') {
+    return { ok: false, reasonCode: 'TRANSPORT_UNSUPPORTED_TRANSFER_ENCODING' };
+  }
+  const contentToken = content.kind === 'absent' ? 'identity' : content.token.toLowerCase();
+  if (contentToken !== 'identity') {
+    return { ok: false, reasonCode: 'TRANSPORT_UNSUPPORTED_CONTENT_ENCODING' };
+  }
+  const transferToken = transfer.kind === 'absent' ? 'identity' : transfer.token.toLowerCase();
+  if (transferToken !== 'identity' && transferToken !== 'chunked') {
+    return { ok: false, reasonCode: 'TRANSPORT_UNSUPPORTED_TRANSFER_ENCODING' };
+  }
+  return { ok: true };
+}
+
 function isBoundedStatusCode(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 999;
 }
@@ -1131,21 +1192,16 @@ export async function executeTransportWithGuards(
             }
             // P1-07: the response representation must be consistent with the
             // declared identity negotiation. A contradictory/encoded envelope
-            // is frozen before any usage is parsed.
-            const contentEncoding = (rawContentEncoding ?? 'identity').toLowerCase();
-            const transferEncoding = (rawTransferEncoding ?? 'identity').toLowerCase();
-            if (contentEncoding !== 'identity') {
+            // is frozen before any usage is parsed. The closed vocabulary is
+            // shared with the shipped HTTPS callback (no boundary drift).
+            const encodingVerdict = checkTransparentResponseEncoding(
+              rawContentEncoding,
+              rawTransferEncoding,
+            );
+            if (!encodingVerdict.ok) {
               finish({
                 ok: false,
-                reasonCode: 'TRANSPORT_UNSUPPORTED_CONTENT_ENCODING',
-                statusCode: rawStatusCode,
-              });
-              return;
-            }
-            if (transferEncoding !== 'identity' && transferEncoding !== 'chunked') {
-              finish({
-                ok: false,
-                reasonCode: 'TRANSPORT_UNSUPPORTED_TRANSFER_ENCODING',
+                reasonCode: encodingVerdict.reasonCode,
                 statusCode: rawStatusCode,
               });
               return;
