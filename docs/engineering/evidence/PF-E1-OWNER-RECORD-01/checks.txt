@@ -1,0 +1,999 @@
+# PF-E1-OWNER-RECORD-01 Verification Evidence (checks.txt)
+
+## [META] Setup Baseline & Tool Versions
+- Task: PF-E1-OWNER-RECORD-01
+- Setup OID (S): 763bce4559de1d9a811d3e63a7947229bb1d12e1
+- Repo Base (M): 42f38c527f0478f63057d18f78b3bfbbf3ecdc44
+- Scope: pure-memory synthetic evaluator only (fixtureOnly=true, releaseAuthorized=false)
+
+```text
+node=v24.14.1
+npm=11.11.0
+tsc=Version 7.0.2
+git=git version 2.34.0
+head=763bce4559de1d9a811d3e63a7947229bb1d12e1
+```
+
+## [RED] Stage 1: RED Baseline Before Core Implementation
+- Command: `node --test tests/e1-owner-record.test.ts`
+- Exit code: 1 (19 tests: 2 pass [static export & purity], 17 fail on real behavioral assertions)
+- Raw hashes at RED:
+```text
+a247dc53162c80d403dbde83a426da3d3f7c10f913ff47fc545645b4bd6d2607  src/core/e1-owner-record.ts
+f9a05e7b82ffc9188ff80f28c2867fbcfdb903eaf3aa895b6256f0e7cf767224  tests/e1-owner-record.test.ts
+```
+- Initial diagnostic fixes prior to final RED lock:
+  1. Fixed 3 test-fixture bugs in tests/e1-owner-record.test.ts (lastSeq=128 for 129-event LIMIT stimulus, depth-5 request literal, removed non-configurable index 0 redefinition on Uint8Array) and re-verified RED on the final unchanged test SHA-256 f9a05e7b82ffc9188ff80f28c2867fbcfdb903eaf3aa895b6256f0e7cf767224.
+  2. Fixed TS2345 in src/core/e1-owner-record.ts by explicitly typing baseEv as Omit<ParsedEventInternal, "canonicalJson">.
+- Raw RED output:
+```text
+✔ C1 runtime exports only evaluateE1OwnerRecord and v1 types compile cleanly (2.575ms)
+✖ C1 all four operations brief/dispatch/run/managed match only exact operation (2.534167ms)
+✖ C1 snapshot byte bounds: 0 (LIMIT), 1 (FORMAT), 262144 valid & invalid, 262145 (LIMIT) (0.81225ms)
+✖ C1 events count bounds: 0 (LIMIT), 1 (MATCH), 128 (MATCH), 129 (LIMIT) (0.637ms)
+✖ C1 requestJson and anchorJson byte bounds and adjacent out-of-bounds (0.469042ms)
+✖ C1 container depth <= 4 allowed, depth 5 rejected as LIMIT (0.893ms)
+✖ C1 safe integer bounds, atMs bounds, and lexical number rejections (0.89ms)
+✖ C1 encoding, strict key set/order, duplicate/escaped keys, version, and fake flags (0.309958ms)
+✖ C1 identifier regex bounds, sha256 format, and event kind field shapes (0.255334ms)
+✖ C2 valid chains: issue, issue->change, issue->change->change (0.226708ms)
+✖ C2 single-field authority mutations return AUTHORITY (0.180333ms)
+✖ C2 chain violations: non-issue first, non-null first prev, re-issue, replay, broken link, fork, drift, expired change, revoke mutations, post-revoke append (0.222542ms)
+✖ C2 interval violations return INTERVAL while valid boundaries return MATCH (0.10725ms)
+✖ C3 reference schedule: point boundaries, change replacement, revoke termination, cross-window (0.14225ms)
+✖ C3 stale anchor, prefix truncation, equal-length substitution, future event, missing evidence, and window errors (0.174ms)
+✖ C4 failure precedence table from top to bottom and intra-row order (0.190333ms)
+✖ C4 adversarial snapshot views, proxies, hooks, circular/sentinel inputs, offset slices, and zero mutation (0.199584ms)
+✔ C4 static purity: zero I/O, zero external state, zero legacy E1 imports, zero entry-point wiring (35.566541ms)
+✖ C5 independent digest recomputation, chained lifecycle replay, revoke, and full rollback boundary (0.3775ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 2
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 172.465209
+
+✖ failing tests:
+
+test at tests/e1-owner-record.test.ts:259:1
+✖ C1 all four operations brief/dispatch/run/managed match only exact operation (2.534167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      fixtureOnly: true,
+  +   outcome: 'unknown',
+  +   reason: 'UNREADABLE',
+  -   outcome: 'fixture-match',
+  -   reason: 'MATCH',
+      releaseAuthorized: false
+    }
+
+      at expectMatch (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:237:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:263:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: 'unknown', reason: 'UNREADABLE', fixtureOnly: true, releaseAuthorized: false },
+    expected: { outcome: 'fixture-match', reason: 'MATCH', fixtureOnly: true, releaseAuthorized: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:267:1
+✖ C1 snapshot byte bounds: 0 (LIMIT), 1 (FORMAT), 262144 valid & invalid, 262145 (LIMIT) (0.81225ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unknown'
+  - 'invalid'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:225:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:271:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:331:1
+✖ C1 events count bounds: 0 (LIMIT), 1 (MATCH), 128 (MATCH), 129 (LIMIT) (0.637ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unknown'
+  - 'invalid'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:225:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:335:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:360:1
+✖ C1 requestJson and anchorJson byte bounds and adjacent out-of-bounds (0.469042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unknown'
+  - 'invalid'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:225:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:364:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:376:1
+✖ C1 container depth <= 4 allowed, depth 5 rejected as LIMIT (0.893ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      fixtureOnly: true,
+  +   outcome: 'unknown',
+  +   reason: 'UNREADABLE',
+  -   outcome: 'fixture-match',
+  -   reason: 'MATCH',
+      releaseAuthorized: false
+    }
+
+      at expectMatch (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:237:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:379:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: 'unknown', reason: 'UNREADABLE', fixtureOnly: true, releaseAuthorized: false },
+    expected: { outcome: 'fixture-match', reason: 'MATCH', fixtureOnly: true, releaseAuthorized: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:394:1
+✖ C1 safe integer bounds, atMs bounds, and lexical number rejections (0.89ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      fixtureOnly: true,
+  +   outcome: 'unknown',
+  +   reason: 'UNREADABLE',
+  -   outcome: 'fixture-match',
+  -   reason: 'MATCH',
+      releaseAuthorized: false
+    }
+
+      at expectMatch (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:237:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:403:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: 'unknown', reason: 'UNREADABLE', fixtureOnly: true, releaseAuthorized: false },
+    expected: { outcome: 'fixture-match', reason: 'MATCH', fixtureOnly: true, releaseAuthorized: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:461:1
+✖ C1 encoding, strict key set/order, duplicate/escaped keys, version, and fake flags (0.309958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unknown'
+  - 'invalid'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:225:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:465:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:606:1
+✖ C1 identifier regex bounds, sha256 format, and event kind field shapes (0.255334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      fixtureOnly: true,
+  +   outcome: 'unknown',
+  +   reason: 'UNREADABLE',
+  -   outcome: 'fixture-match',
+  -   reason: 'MATCH',
+      releaseAuthorized: false
+    }
+
+      at expectMatch (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:237:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:616:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: 'unknown', reason: 'UNREADABLE', fixtureOnly: true, releaseAuthorized: false },
+    expected: { outcome: 'fixture-match', reason: 'MATCH', fixtureOnly: true, releaseAuthorized: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:661:1
+✖ C2 valid chains: issue, issue->change, issue->change->change (0.226708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      fixtureOnly: true,
+  +   outcome: 'unknown',
+  +   reason: 'UNREADABLE',
+  -   outcome: 'fixture-match',
+  -   reason: 'MATCH',
+      releaseAuthorized: false
+    }
+
+      at expectMatch (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:237:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:664:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: 'unknown', reason: 'UNREADABLE', fixtureOnly: true, releaseAuthorized: false },
+    expected: { outcome: 'fixture-match', reason: 'MATCH', fixtureOnly: true, releaseAuthorized: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:689:1
+✖ C2 single-field authority mutations return AUTHORITY (0.180333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unknown'
+  - 'invalid'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:225:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:701:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:724:1
+✖ C2 chain violations: non-issue first, non-null first prev, re-issue, replay, broken link, fork, drift, expired change, revoke mutations, post-revoke append (0.222542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unknown'
+  - 'invalid'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:225:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:747:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:828:1
+✖ C2 interval violations return INTERVAL while valid boundaries return MATCH (0.10725ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unknown'
+  - 'invalid'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:225:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:831:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:850:1
+✖ C3 reference schedule: point boundaries, change replacement, revoke termination, cross-window (0.14225ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unknown'
+  - 'invalid'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:225:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:863:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:899:1
+✖ C3 stale anchor, prefix truncation, equal-length substitution, future event, missing evidence, and window errors (0.174ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'UNREADABLE'
+  - 'STALE_ANCHOR'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:226:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:907:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'UNREADABLE',
+    expected: 'STALE_ANCHOR',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:940:1
+✖ C4 failure precedence table from top to bottom and intra-row order (0.190333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'UNREADABLE'
+  - 'TIME_UNKNOWN'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:226:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:945:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'UNREADABLE',
+    expected: 'TIME_UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:1062:1
+✖ C4 adversarial snapshot views, proxies, hooks, circular/sentinel inputs, offset slices, and zero mutation (0.199584ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'UNREADABLE'
+  - 'SNAPSHOT_UNREADABLE'
+
+      at expectResult (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:226:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:1077:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'UNREADABLE',
+    expected: 'SNAPSHOT_UNREADABLE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-record.test.ts:1251:1
+✖ C5 independent digest recomputation, chained lifecycle replay, revoke, and full rollback boundary (0.3775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      fixtureOnly: true,
+  +   outcome: 'unknown',
+  +   reason: 'UNREADABLE',
+  -   outcome: 'fixture-match',
+  -   reason: 'MATCH',
+      releaseAuthorized: false
+    }
+
+      at expectMatch (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:237:10)
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-root-slice.LSxwx4/impl/repo/tests/e1-owner-record.test.ts:1304:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { outcome: 'unknown', reason: 'UNREADABLE', fixtureOnly: true, releaseAuthorized: false },
+    expected: { outcome: 'fixture-match', reason: 'MATCH', fixtureOnly: true, releaseAuthorized: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+RED_EXIT_CODE=1
+```
+
+## [GREEN] Stage 2: GREEN Full Runs (Run 1 & Run 2)
+- Command (Run 1): `node --test tests/e1-owner-record.test.ts` (exit 0, 19/19 pass)
+```text
+✔ C1 runtime exports only evaluateE1OwnerRecord and v1 types compile cleanly (0.797125ms)
+✔ C1 all four operations brief/dispatch/run/managed match only exact operation (1.723375ms)
+✔ C1 snapshot byte bounds: 0 (LIMIT), 1 (FORMAT), 262144 valid & invalid, 262145 (LIMIT) (14.806875ms)
+✔ C1 events count bounds: 0 (LIMIT), 1 (MATCH), 128 (MATCH), 129 (LIMIT) (4.78025ms)
+✔ C1 requestJson and anchorJson byte bounds and adjacent out-of-bounds (0.447458ms)
+✔ C1 container depth <= 4 allowed, depth 5 rejected as LIMIT (0.289834ms)
+✔ C1 safe integer bounds, atMs bounds, and lexical number rejections (1.715791ms)
+✔ C1 encoding, strict key set/order, duplicate/escaped keys, version, and fake flags (1.576417ms)
+✔ C1 identifier regex bounds, sha256 format, and event kind field shapes (1.827ms)
+✔ C2 valid chains: issue, issue->change, issue->change->change (0.496417ms)
+✔ C2 single-field authority mutations return AUTHORITY (0.250708ms)
+✔ C2 chain violations: non-issue first, non-null first prev, re-issue, replay, broken link, fork, drift, expired change, revoke mutations, post-revoke append (1.908459ms)
+✔ C2 interval violations return INTERVAL while valid boundaries return MATCH (0.654458ms)
+✔ C3 reference schedule: point boundaries, change replacement, revoke termination, cross-window (3.055958ms)
+✔ C3 stale anchor, prefix truncation, equal-length substitution, future event, missing evidence, and window errors (0.420083ms)
+✔ C4 failure precedence table from top to bottom and intra-row order (1.117166ms)
+✔ C4 adversarial snapshot views, proxies, hooks, circular/sentinel inputs, offset slices, and zero mutation (1.082083ms)
+✔ C4 static purity: zero I/O, zero external state, zero legacy E1 imports, zero entry-point wiring (12.865167ms)
+✔ C5 independent digest recomputation, chained lifecycle replay, revoke, and full rollback boundary (0.797209ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.298833
+```
+- Command (Run 2): `node --test tests/e1-owner-record.test.ts` (exit 0, 19/19 pass)
+```text
+✔ C1 runtime exports only evaluateE1OwnerRecord and v1 types compile cleanly (0.833958ms)
+✔ C1 all four operations brief/dispatch/run/managed match only exact operation (1.711708ms)
+✔ C1 snapshot byte bounds: 0 (LIMIT), 1 (FORMAT), 262144 valid & invalid, 262145 (LIMIT) (14.78475ms)
+✔ C1 events count bounds: 0 (LIMIT), 1 (MATCH), 128 (MATCH), 129 (LIMIT) (4.344791ms)
+✔ C1 requestJson and anchorJson byte bounds and adjacent out-of-bounds (0.437834ms)
+✔ C1 container depth <= 4 allowed, depth 5 rejected as LIMIT (0.309542ms)
+✔ C1 safe integer bounds, atMs bounds, and lexical number rejections (1.557958ms)
+✔ C1 encoding, strict key set/order, duplicate/escaped keys, version, and fake flags (1.425209ms)
+✔ C1 identifier regex bounds, sha256 format, and event kind field shapes (1.700625ms)
+✔ C2 valid chains: issue, issue->change, issue->change->change (0.421875ms)
+✔ C2 single-field authority mutations return AUTHORITY (0.252542ms)
+✔ C2 chain violations: non-issue first, non-null first prev, re-issue, replay, broken link, fork, drift, expired change, revoke mutations, post-revoke append (2.501834ms)
+✔ C2 interval violations return INTERVAL while valid boundaries return MATCH (0.4065ms)
+✔ C3 reference schedule: point boundaries, change replacement, revoke termination, cross-window (2.759417ms)
+✔ C3 stale anchor, prefix truncation, equal-length substitution, future event, missing evidence, and window errors (0.47225ms)
+✔ C4 failure precedence table from top to bottom and intra-row order (1.184125ms)
+✔ C4 adversarial snapshot views, proxies, hooks, circular/sentinel inputs, offset slices, and zero mutation (1.446792ms)
+✔ C4 static purity: zero I/O, zero external state, zero legacy E1 imports, zero entry-point wiring (7.404ms)
+✔ C5 independent digest recomputation, chained lifecycle replay, revoke, and full rollback boundary (0.679083ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.6195
+```
+
+## [C1] Stage 3a: C1 Interfaces, Byte/Count/Depth/Int/Regex Bounds & Strict JSON
+- Command: `node --test --test-name-pattern="^C1 " tests/e1-owner-record.test.ts` (exit 0, 9/9 pass)
+```text
+✔ C1 runtime exports only evaluateE1OwnerRecord and v1 types compile cleanly (0.83675ms)
+✔ C1 all four operations brief/dispatch/run/managed match only exact operation (2.174209ms)
+✔ C1 snapshot byte bounds: 0 (LIMIT), 1 (FORMAT), 262144 valid & invalid, 262145 (LIMIT) (14.676917ms)
+✔ C1 events count bounds: 0 (LIMIT), 1 (MATCH), 128 (MATCH), 129 (LIMIT) (4.244459ms)
+✔ C1 requestJson and anchorJson byte bounds and adjacent out-of-bounds (0.420458ms)
+✔ C1 container depth <= 4 allowed, depth 5 rejected as LIMIT (0.283375ms)
+✔ C1 safe integer bounds, atMs bounds, and lexical number rejections (1.498958ms)
+✔ C1 encoding, strict key set/order, duplicate/escaped keys, version, and fake flags (1.9745ms)
+✔ C1 identifier regex bounds, sha256 format, and event kind field shapes (1.576125ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.337834
+```
+
+## [C2] Stage 3b: C2 Unique Decision Chain & Authority/Interval
+- Command: `node --test --test-name-pattern="^C2 " tests/e1-owner-record.test.ts` (exit 0, 4/4 pass)
+```text
+✔ C2 valid chains: issue, issue->change, issue->change->change (3.208959ms)
+✔ C2 single-field authority mutations return AUTHORITY (0.559333ms)
+✔ C2 chain violations: non-issue first, non-null first prev, re-issue, replay, broken link, fork, drift, expired change, revoke mutations, post-revoke append (3.556417ms)
+✔ C2 interval violations return INTERVAL while valid boundaries return MATCH (0.333833ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.85575
+```
+
+## [C3] Stage 3c: C3 Freshness, Valid Window [validFromMs,expiresMs), Superseded & Revoke
+- Command: `node --test --test-name-pattern="^C3 " tests/e1-owner-record.test.ts` (exit 0, 2/2 pass)
+```text
+✔ C3 reference schedule: point boundaries, change replacement, revoke termination, cross-window (5.340083ms)
+✔ C3 stale anchor, prefix truncation, equal-length substitution, future event, missing evidence, and window errors (0.520375ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.76375
+```
+
+## [C4] Stage 3d: C4 Result Shape, Precedence, Hook/Proxy Safety & Static Purity
+- Command: `node --test --test-name-pattern="^C4 " tests/e1-owner-record.test.ts` (exit 0, 3/3 pass)
+```text
+✔ C4 failure precedence table from top to bottom and intra-row order (5.318375ms)
+✔ C4 adversarial snapshot views, proxies, hooks, circular/sentinel inputs, offset slices, and zero mutation (1.313292ms)
+✔ C4 static purity: zero I/O, zero external state, zero legacy E1 imports, zero entry-point wiring (7.653042ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.560625
+```
+
+## [C5] Stage 3e: C5 Independent Digest Recomputation & Lifecycle Replay
+- Command: `node --test --test-name-pattern="^C5 " tests/e1-owner-record.test.ts` (exit 0, 1/1 pass)
+```text
+✔ C5 independent digest recomputation, chained lifecycle replay, revoke, and full rollback boundary (3.01575ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.182
+```
+
+## [STATIC-AND-REGRESSIONS] Stage 4: Typecheck, Existing E1 Regressions & Docs Check
+- Command: `npm run typecheck` (exit 0)
+```text
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+```
+- Command: `node --test tests/e1-originals.test.ts tests/e1-projection.test.ts tests/e1-preflight.test.ts` (exit 0, 312/312 pass)
+```text
+✔ frozen vectors: independent lengths, hashes, planning and joint digests (4.222958ms)
+✔ positive A: exact frozen fixture returns only the material verdict (3.808625ms)
+✔ positive B: exact frozen fixture returns only the material verdict (0.506208ms)
+✔ positive: nonzero-offset views copy only effective ranges and preserve backings (0.721292ms)
+✔ positive: minimum 1 and maximum 262144 byte note boundaries are accepted (3.039875ms)
+✔ positive: note is opaque bytes and is not UTF-8 decoded (0.375459ms)
+✔ RAW A only-note change: equal length/hash differs while planning digest is unchanged (0.099458ms)
+✔ RAW A only-book body change: front declaration/planning digest unchanged (0.0925ms)
+✔ RAW A equivalent JSON reorder: semantic and canonical digests same, raw rejected (0.347916ms)
+✔ RAW A one byte changed in task (0.20675ms)
+✔ RAW A trailing LF removed from task (0.144875ms)
+✔ RAW A trailing LF added to task (0.141917ms)
+✔ RAW A expected byte length off by one for task (0.149375ms)
+✔ RAW A one byte changed in book (0.13825ms)
+✔ RAW A trailing LF removed from book (0.122791ms)
+✔ RAW A trailing LF added to book (0.13275ms)
+✔ RAW A expected byte length off by one for book (0.108667ms)
+✔ RAW A one byte changed in note (0.131833ms)
+✔ RAW A trailing LF removed from note (0.148084ms)
+✔ RAW A trailing LF added to note (0.103333ms)
+✔ RAW A expected byte length off by one for note (0.099167ms)
+✔ RAW A swap task and book roles (0.127375ms)
+✔ RAW A missing note field (0.092417ms)
+✔ RAW A extra submitted field (0.107667ms)
+✔ SNAPSHOT A plain ArrayBuffer for task (0.558291ms)
+✔ SNAPSHOT A Uint8ClampedArray for task (0.144583ms)
+✔ SNAPSHOT A DataView for task (0.1165ms)
+✔ SNAPSHOT A plain array for task (0.091875ms)
+✔ SNAPSHOT A plain ArrayBuffer for book (0.460125ms)
+✔ SNAPSHOT A Uint8ClampedArray for book (0.465667ms)
+✔ SNAPSHOT A DataView for book (0.113083ms)
+✔ SNAPSHOT A plain array for book (0.095333ms)
+✔ SNAPSHOT A plain ArrayBuffer for note (0.086375ms)
+✔ SNAPSHOT A Uint8ClampedArray for note (0.091959ms)
+✔ SNAPSHOT A DataView for note (0.088625ms)
+✔ SNAPSHOT A plain array for note (0.090292ms)
+✔ RAW B one byte changed in task (0.097292ms)
+✔ RAW B trailing LF removed from task (0.10175ms)
+✔ RAW B trailing LF added to task (0.365333ms)
+✔ RAW B expected byte length off by one for task (0.249542ms)
+✔ RAW B one byte changed in book (0.102084ms)
+✔ RAW B trailing LF removed from book (0.087792ms)
+✔ RAW B trailing LF added to book (0.085542ms)
+✔ RAW B expected byte length off by one for book (0.086666ms)
+✔ RAW B one byte changed in note (0.090584ms)
+✔ RAW B trailing LF removed from note (0.083917ms)
+✔ RAW B trailing LF added to note (0.08325ms)
+✔ RAW B expected byte length off by one for note (0.081792ms)
+✔ RAW B swap task and book roles (0.084875ms)
+✔ RAW B missing note field (0.073125ms)
+✔ RAW B extra submitted field (0.085084ms)
+✔ SNAPSHOT B plain ArrayBuffer for task (0.077209ms)
+✔ SNAPSHOT B Uint8ClampedArray for task (0.084042ms)
+✔ SNAPSHOT B DataView for task (0.076625ms)
+✔ SNAPSHOT B plain array for task (0.14475ms)
+✔ SNAPSHOT B plain ArrayBuffer for book (0.108625ms)
+✔ SNAPSHOT B Uint8ClampedArray for book (0.098084ms)
+✔ SNAPSHOT B DataView for book (0.092834ms)
+✔ SNAPSHOT B plain array for book (0.080875ms)
+✔ SNAPSHOT B plain ArrayBuffer for note (0.123125ms)
+✔ SNAPSHOT B Uint8ClampedArray for note (0.099083ms)
+✔ SNAPSHOT B DataView for note (0.074333ms)
+✔ SNAPSHOT B plain array for note (0.072167ms)
+✔ RAW A only note body changed keeps planning digest but rejects (0.167209ms)
+✔ RAW A only book body changed keeps planning digest but rejects (0.260333ms)
+✔ RAW A semantically equivalent JSON key reorder rejects without normalization (0.494209ms)
+✔ RAW cross-group A task with B book and B note (0.249541ms)
+✔ RAW cross-group B task with A book and A note (0.136542ms)
+✔ SNAPSHOT submitted record is an array (0.21525ms)
+✔ SNAPSHOT submitted is null (0.095458ms)
+✔ SNAPSHOT submitted fields are inherited not own (0.087291ms)
+✔ SNAPSHOT all submitted views share a SharedArrayBuffer (0.137584ms)
+✔ SNAPSHOT detached ArrayBuffer view for note (0.187ms)
+✔ valid null-prototype expected record is accepted without mutation (0.21275ms)
+✔ EXPECTED missing key profile (0.107ms)
+✔ EXPECTED missing key taskId (0.08125ms)
+✔ EXPECTED missing key planVersion (0.080167ms)
+✔ EXPECTED missing key outputRef (0.077333ms)
+✔ EXPECTED missing key head (0.075875ms)
+✔ EXPECTED missing key tree (0.073625ms)
+✔ EXPECTED missing key planningSha256 (0.072708ms)
+✔ EXPECTED missing key task (0.081916ms)
+✔ EXPECTED missing key book (0.075375ms)
+✔ EXPECTED missing key note (0.07575ms)
+✔ EXPECTED extra own key carries a sentinel (0.0905ms)
+✔ EXPECTED null root (0.075875ms)
+✔ EXPECTED undefined root (0.071083ms)
+✔ EXPECTED array root containing a valid record (0.094791ms)
+✔ EXPECTED string root (0.07975ms)
+✔ EXPECTED all fields inherited instead of own (0.081958ms)
+✔ EXPECTED bad profile value #0 (0.081791ms)
+✔ EXPECTED bad profile value #1 (0.079709ms)
+✔ EXPECTED bad profile value #2 (0.088959ms)
+✔ EXPECTED bad profile value #3 (0.075333ms)
+✔ EXPECTED bad profile value #4 (0.073417ms)
+✔ EXPECTED bad profile value #5 (0.075292ms)
+✔ EXPECTED bad profile value #6 (0.140583ms)
+✔ EXPECTED bad taskId value #0 (0.096167ms)
+✔ EXPECTED bad taskId value #1 (0.082291ms)
+✔ EXPECTED bad taskId value #2 (0.079541ms)
+✔ EXPECTED bad taskId value #3 (0.079916ms)
+✔ EXPECTED bad taskId value #4 (0.0725ms)
+✔ EXPECTED bad taskId value #5 (0.077583ms)
+✔ EXPECTED bad taskId value #6 (0.074291ms)
+✔ EXPECTED bad taskId value #7 (0.680834ms)
+✔ EXPECTED bad planVersion value #0 (0.123292ms)
+✔ EXPECTED bad planVersion value #1 (0.071208ms)
+✔ EXPECTED bad planVersion value #2 (0.068083ms)
+✔ EXPECTED bad planVersion value #3 (0.067ms)
+✔ EXPECTED bad planVersion value #4 (0.098792ms)
+✔ EXPECTED bad planVersion value #5 (0.085375ms)
+✔ EXPECTED bad planVersion value #6 (0.073125ms)
+✔ EXPECTED bad outputRef value #0 (0.096375ms)
+✔ EXPECTED bad outputRef value #1 (0.073958ms)
+✔ EXPECTED bad outputRef value #2 (0.079125ms)
+✔ EXPECTED bad outputRef value #3 (0.101834ms)
+✔ EXPECTED bad outputRef value #4 (0.067709ms)
+✔ EXPECTED bad outputRef value #5 (0.093833ms)
+✔ EXPECTED bad outputRef value #6 (0.070834ms)
+✔ EXPECTED bad outputRef value #7 (0.067834ms)
+✔ EXPECTED bad outputRef value #8 (0.081209ms)
+✔ EXPECTED bad outputRef value #9 (0.071584ms)
+✔ EXPECTED bad outputRef value #10 (0.073916ms)
+✔ EXPECTED bad outputRef value #11 (1.177416ms)
+✔ EXPECTED bad outputRef value #12 (0.283583ms)
+✔ EXPECTED bad head value #0 (0.292833ms)
+✔ EXPECTED bad head value #1 (0.120917ms)
+✔ EXPECTED bad head value #2 (0.080541ms)
+✔ EXPECTED bad head value #3 (0.0735ms)
+✔ EXPECTED bad head value #4 (0.072ms)
+✔ EXPECTED bad head value #5 (0.072625ms)
+✔ EXPECTED bad tree value #0 (0.095ms)
+✔ EXPECTED bad tree value #1 (0.080292ms)
+✔ EXPECTED bad tree value #2 (0.074416ms)
+✔ EXPECTED bad tree value #3 (0.096084ms)
+✔ EXPECTED bad tree value #4 (0.070875ms)
+✔ EXPECTED bad tree value #5 (0.079917ms)
+✔ EXPECTED bad planningSha256 value #0 (0.081375ms)
+✔ EXPECTED bad planningSha256 value #1 (0.068791ms)
+✔ EXPECTED bad planningSha256 value #2 (0.088167ms)
+✔ EXPECTED bad planningSha256 value #3 (0.073375ms)
+✔ EXPECTED bad planningSha256 value #4 (0.08475ms)
+✔ EXPECTED bad planningSha256 value #5 (0.069958ms)
+✔ EXPECTED bad planningSha256 value #6 (0.068333ms)
+✔ EXPECTED task bad bytes #0 (0.0855ms)
+✔ EXPECTED task bad bytes #1 (0.07175ms)
+✔ EXPECTED task bad bytes #2 (0.078584ms)
+✔ EXPECTED task bad bytes #3 (0.078792ms)
+✔ EXPECTED task bad bytes #4 (0.070167ms)
+✔ EXPECTED task bad bytes #5 (0.072667ms)
+✔ EXPECTED task bad bytes #6 (0.066833ms)
+✔ EXPECTED task bad bytes #7 (0.065041ms)
+✔ EXPECTED task bad sha256 #0 (0.074292ms)
+✔ EXPECTED task bad sha256 #1 (0.066875ms)
+✔ EXPECTED task bad sha256 #2 (0.067167ms)
+✔ EXPECTED task bad sha256 #3 (0.085083ms)
+✔ EXPECTED task bad sha256 #4 (0.066292ms)
+✔ EXPECTED task bad sha256 #5 (0.066458ms)
+✔ EXPECTED task bad sha256 #6 (0.0725ms)
+✔ EXPECTED task fingerprint missing bytes (0.091459ms)
+✔ EXPECTED task fingerprint missing sha256 (0.080292ms)
+✔ EXPECTED task fingerprint extra sentinel field (0.0775ms)
+✔ EXPECTED task fingerprint null (0.079541ms)
+✔ EXPECTED task fingerprint array (0.073416ms)
+✔ EXPECTED book bad bytes #0 (0.080791ms)
+✔ EXPECTED book bad bytes #1 (0.076375ms)
+✔ EXPECTED book bad bytes #2 (0.064416ms)
+✔ EXPECTED book bad bytes #3 (0.074792ms)
+✔ EXPECTED book bad bytes #4 (0.06625ms)
+✔ EXPECTED book bad bytes #5 (0.087792ms)
+✔ EXPECTED book bad bytes #6 (0.085583ms)
+✔ EXPECTED book bad bytes #7 (0.077417ms)
+✔ EXPECTED book bad sha256 #0 (0.463459ms)
+✔ EXPECTED book bad sha256 #1 (0.148542ms)
+✔ EXPECTED book bad sha256 #2 (0.082959ms)
+✔ EXPECTED book bad sha256 #3 (0.813458ms)
+✔ EXPECTED book bad sha256 #4 (0.138875ms)
+✔ EXPECTED book bad sha256 #5 (0.098416ms)
+✔ EXPECTED book bad sha256 #6 (0.077625ms)
+✔ EXPECTED book fingerprint missing bytes (0.07925ms)
+✔ EXPECTED book fingerprint missing sha256 (0.074667ms)
+✔ EXPECTED book fingerprint extra sentinel field (0.088375ms)
+✔ EXPECTED book fingerprint null (0.071625ms)
+✔ EXPECTED book fingerprint array (0.067291ms)
+✔ EXPECTED note bad bytes #0 (0.072292ms)
+✔ EXPECTED note bad bytes #1 (0.065542ms)
+✔ EXPECTED note bad bytes #2 (0.0835ms)
+✔ EXPECTED note bad bytes #3 (0.072292ms)
+✔ EXPECTED note bad bytes #4 (0.083459ms)
+✔ EXPECTED note bad bytes #5 (0.069ms)
+✔ EXPECTED note bad bytes #6 (0.066708ms)
+✔ EXPECTED note bad bytes #7 (0.064625ms)
+✔ EXPECTED note bad sha256 #0 (0.068084ms)
+✔ EXPECTED note bad sha256 #1 (0.067458ms)
+✔ EXPECTED note bad sha256 #2 (0.066ms)
+✔ EXPECTED note bad sha256 #3 (0.117125ms)
+✔ EXPECTED note bad sha256 #4 (0.135875ms)
+✔ EXPECTED note bad sha256 #5 (0.081459ms)
+✔ EXPECTED note bad sha256 #6 (0.073417ms)
+✔ EXPECTED note fingerprint missing bytes (0.072708ms)
+✔ EXPECTED note fingerprint missing sha256 (0.070459ms)
+✔ EXPECTED note fingerprint extra sentinel field (0.068083ms)
+✔ EXPECTED note fingerprint null (0.06675ms)
+✔ EXPECTED note fingerprint array (0.064875ms)
+✔ accessors are rejected without invoking getters; expected failure never touches submitted (0.188667ms)
+✔ throwing proxies become typed rejects and no exception escapes (0.133334ms)
+✔ clean Proxy expected is read only through descriptors and never via get traps (0.294167ms)
+✔ PRIORITY EXPECTED before invalid submitted (0.05825ms)
+✔ PRIORITY SNAPSHOT before TASK_RAW (0.08925ms)
+✔ PRIORITY SNAPSHOT extra key before TASK_RAW (0.106666ms)
+✔ PRIORITY TASK_RAW before BOOK_RAW (0.104625ms)
+✔ PRIORITY BOOK_RAW before NOTE_RAW (0.102834ms)
+✔ PRIORITY TASK_RAW before invalid UTF-8 FORMAT (0.110917ms)
+✔ PRIORITY NOTE_RAW before invalid UTF-8 FORMAT (0.109625ms)
+✔ PRIORITY FORMAT before IDENTITY (0.241708ms)
+✔ PRIORITY IDENTITY before PLANNING (0.239209ms)
+✔ INNER FORMAT invalid UTF-8 task bytes (0.158375ms)
+✔ INNER FORMAT invalid UTF-8 book bytes (0.115084ms)
+✔ INNER FORMAT task UTF-8 BOM prefix (0.092083ms)
+✔ INNER FORMAT book UTF-8 BOM prefix (0.088541ms)
+✔ INNER FORMAT invalid JSON task truncated (0.140792ms)
+✔ INNER FORMAT task JSON root is array (0.106291ms)
+✔ INNER FORMAT task authoring absent (0.120166ms)
+✔ INNER FORMAT task authoring null (0.129958ms)
+✔ INNER FORMAT task authoring array (0.113708ms)
+✔ INNER FORMAT task duplicate decoded plain JSON key (0.1655ms)
+✔ INNER FORMAT task duplicate decoded escaped JSON key (0.200292ms)
+✔ INNER FORMAT book CRLF line endings (0.197459ms)
+✔ INNER FORMAT book contains NUL (0.169709ms)
+✔ INNER FORMAT book authoring opening removed (0.173083ms)
+✔ INNER FORMAT book inline authoring rather than narrow block (0.771125ms)
+✔ INNER FORMAT book authoring key quoted (0.243541ms)
+✔ INNER FORMAT book extra indented child under authoring (0.216291ms)
+✔ INNER FORMAT book duplicate authoring block (0.178625ms)
+✔ INNER FORMAT book duplicate seat line (0.194916ms)
+✔ INNER FORMAT book seat missing colon space (0.248458ms)
+✔ INNER FORMAT book seat trailing whitespace (0.17675ms)
+✔ INNER FORMAT book seat quoted key (0.171ms)
+✔ INNER FORMAT book seat empty value (0.181ms)
+✔ INNER FORMAT book output_ref empty value (0.182583ms)
+✔ INNER FORMAT book authoring fields wrong order (0.168333ms)
+✔ INNER FORMAT book authoring seat wrong indentation (0.1895ms)
+✔ INNER FORMAT book content_sha256 uppercase (0.168083ms)
+✔ INNER FORMAT book duplicate content_sha256 line (0.161083ms)
+✔ INNER FORMAT book missing content_sha256 line (0.169625ms)
+✔ INNER IDENTITY old version both task and book plan_version 0 (0.174708ms)
+✔ INNER IDENTITY task plan_version 2 only (0.16725ms)
+✔ INNER IDENTITY book plan_version 2 only (0.272292ms)
+✔ INNER IDENTITY wrong task id (0.280667ms)
+✔ INNER IDENTITY task outputRef different safe session (0.221666ms)
+✔ INNER IDENTITY book outputRef different safe session (0.275ms)
+✔ INNER IDENTITY book output_ref wrong shape (0.186ms)
+✔ INNER IDENTITY task and book substituted seat Writer without waiver (0.176917ms)
+✔ INNER IDENTITY writer seat with matching waiver passed inside task (0.208709ms)
+✔ INNER IDENTITY Astra seat with unused waiver (0.194375ms)
+✔ INNER IDENTITY authoring extra sentinel field (0.204542ms)
+✔ INNER IDENTITY authoring object empty (0.193333ms)
+✔ INNER IDENTITY authoring seat missing (0.176667ms)
+✔ INNER IDENTITY task has projection_profile (0.176792ms)
+✔ INNER IDENTITY task projection_profile is present but null (0.563167ms)
+✔ INNER IDENTITY task has dispatch_contract seal (0.196084ms)
+✔ INNER IDENTITY task dispatch_contract is present but null (0.167625ms)
+✔ INNER IDENTITY task repo missing (0.160167ms)
+✔ INNER IDENTITY task repo head wrong only (0.163541ms)
+✔ INNER IDENTITY book verified_against head wrong only (0.179208ms)
+✔ INNER IDENTITY task and book both name a new coherent head but not expected (0.162375ms)
+✔ INNER IDENTITY task repo tree wrong (0.160625ms)
+✔ INNER IDENTITY book plan_version missing (0.167167ms)
+✔ INNER IDENTITY book plan_version duplicate (0.212ms)
+✔ INNER IDENTITY book plan_version has leading zero (0.419583ms)
+✔ INNER IDENTITY book verified_against missing (0.21575ms)
+✔ INNER IDENTITY book verified_against duplicate (0.193ms)
+✔ INNER IDENTITY book verified_against different lowercase hex (0.185833ms)
+✔ INNER IDENTITY book verified_against uppercase hex (0.199833ms)
+✔ INNER PLANNING task declaration only wrong (0.21725ms)
+✔ INNER PLANNING book declaration only wrong (0.207292ms)
+✔ INNER PLANNING task and book declarations same wrong digest expected old (0.491125ms)
+✔ INNER PLANNING task book expected all point to wrong digest while computed is original (0.377625ms)
+✔ INNER PLANNING correct task and book but external expected planning digest wrong (0.297041ms)
+✔ INNER PLANNING only task notes changed planning and declarations stale (0.284333ms)
+✔ INNER PLANNING task notes and book body both edited declarations stale (0.415292ms)
+✔ INNER PLANNING task and book coherently rewritten with new internal digest but expected old (0.292666ms)
+✔ inner fixture anchors have the malformed properties under test (0.301542ms)
+✔ existing checkSyntheticAuthoringSource with valid synthetic-only catalogue refuses both planning fixtures as digest-mismatch (0.789834ms)
+✔ positive: 1 and 128 length safe taskId and session boundaries with recomputed coherent planning (1.333041ms)
+✔ observer calibration: a decision followed by four triggerable actions is counted and ordered (0.898959ms)
+✔ positive: frozen calibration vector and two independent seeded Astra identities allow (13.932ms)
+✔ capture once: every boundary field is read once, repeats are equal and a shared buffer is re-captured (3.809875ms)
+✔ mode boundary: explicit fixture mode and synthetic-only directory gate the payload with zero reads (0.390375ms)
+✔ snapshot boundary: shape, bounds, shared buffers, strict UTF-8 and read failures reject before the cores (4.17425ms)
+✔ legacy and waiver: genuinely eligible source positives are still rejected as out of joint scope (9.757209ms)
+✔ source-side identity and approval records: missing, duplicated or tampered records reject at source while projection stays consistent (8.180916ms)
+✔ independent expected approval ref: missing, empty, whitespace, non-string and mismatched refs reject at issuance (7.534125ms)
+✔ identity mutation: changed output_ref/version/book identity or consistent re-versioning (10.239667ms)
+✔ digest and raw bytes: declaration contradictions, planning self-digest, body or trailing-LF changes, stale catalogues and pins (6.432458ms)
+✔ projection unilateral: profile, fragment bytes, and each missing or altered pin reject at the projection stage (15.8275ms)
+✔ first-failure precedence: the earliest failing stage wins when later stages would also fail (2.724375ms)
+✔ alignment: projection digests must match the selected issuance record (defensive second read) (2.141375ms)
+✔ static purity: one synchronous runtime export, direct reuse of both existing cores, no entry-point wiring (10.225875ms)
+✔ frozen vectors: independent transcript matches A/T/R/J/M; V1 and V2 consistent; swapped J is PIN (5.949042ms)
+✔ rebuilt positive with different id, version, body, extension fields and book trailing-LF variants (1.468791ms)
+✔ FORMAT: profile, strict UTF-8, BOM, shared buffer, byte limits (16.694333ms)
+✔ FORMAT: narrow JSON lexeme, depth boundary, duplicates, index keys, surrogates, numbers (4.294ms)
+✔ FORMAT: book front matter exactness and digest pointer presence/shape (1.420875ms)
+✔ IDENTITY: bindings, authoring, dispatch contract, book cross-binding (2.314209ms)
+✔ AUTHOR: unilateral/paired declarations, canonical coverage, planning digest substitution (1.709125ms)
+✔ ASSET: recomputed A with stale asset rejects ASSET; refreshed fragment rejects POINTER; new pins consistent (1.342625ms)
+✔ ASSET: fragment must be byte-exact canonical E (role/path/version/id/sha/count/extra/whitespace/duplicates) (4.116625ms)
+✔ POINTER: pointer-only change rejects while A/T are independent of R; raw fragment change stops at ASSET (0.95925ms)
+✔ PIN: independent pins, missing/invalid pins, key reorder, full-chain rebuild (3.067958ms)
+✔ result shapes and input discipline: exact keys, frozen/proxy inputs, no caching, pins read only at PIN (0.989792ms)
+✔ static purity: allowed imports only, no forbidden APIs or clock/env, and no entry references (11.605875ms)
+ℹ tests 312
+ℹ suites 0
+ℹ pass 312
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 216.126875
+```
+- Command: `npm run docs:check` (exit 0)
+```text
+
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+```
+
+## [BOUNDARY-AND-RECOMPUTE] Stage 5: Boundary Vectors & Independent Recomputation Notes
+- Snapshot bytes: 0 -> LIMIT; 1 (invalid JSON) -> FORMAT; 262144 (invalid JSON) -> FORMAT; 262145 -> LIMIT; 128 chained valid events -> MATCH.
+- Events count: 0 -> LIMIT; 1 -> MATCH; 128 -> MATCH; 129 (with valid anchor lastSeq=128) -> LIMIT.
+- Request bytes: 0 -> LIMIT; 1 -> FORMAT; 4096 (invalid JSON) -> FORMAT; 4097 -> LIMIT.
+- Anchor bytes: 0, 1, 1024, 1025 (invalid JSON) -> ANCHOR_UNKNOWN.
+- Container depth: depth 4 -> MATCH; depth 5 in snapshot/request -> LIMIT; depth 5 in anchor -> ANCHOR_UNKNOWN.
+- Safe integers & timestamps: atMs 0 and 9007199254740991-1 -> MATCH; -0/-1/1.5/9007199254740992/NaN/Infinity/boxed -> TIME_UNKNOWN; JSON -0/01/1.5/1e2/+1 -> FORMAT; -1/9007199254740992/planVersion=0/seq=0/seq=129/decisionSeq=0/decisionSeq=129 -> LIMIT.
+- C3 schedule: issue recorded=90 [100,200) at 99=NOT_YET, 100=MATCH, 101=MATCH, 199=MATCH, 200=EXPIRED, 201=EXPIRED; change recorded=150 [160,220) at 150(seq=1)=SUPERSEDED, 159(seq=2)=NOT_YET, 160(seq=2)=MATCH, [149,160]=CROSSED; revoke recorded=150 at 149(seq=1 snapshot)=MATCH, 150=REVOKED, 151=REVOKED, [149,151]=REVOKED.
+- Independent SHA-256 recomputation: test helper encodes canonical event JSON independently via node:crypto SHA-256 without calling SUT; full rollback replay demonstrates pure evaluator returns MATCH with fixtureOnly=true and releaseAuthorized=false and cannot disprove unseen later revocation.
