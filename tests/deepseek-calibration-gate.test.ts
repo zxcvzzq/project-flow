@@ -48,6 +48,7 @@ import {
   encodeCanonicalJson,
   loadAndVerifyLedger,
   parseLexicalUnsignedInt,
+  readTrustedPrivateFileBytes,
   sha256Hex,
 } from '../src/core/deepseek-calibration-ledger.ts';
 import type { LedgerIoAdapter } from '../src/core/deepseek-calibration-ledger.ts';
@@ -73,7 +74,12 @@ import type {
 import * as cliModule from '../scripts/deepseek-calibration.ts';
 import { resolveOsUserPrivateRoot } from '../scripts/deepseek-calibration.ts';
 
-const VALID_TEST_NOW_MS = Date.parse('2026-12-21T10:00:00Z');
+// Contract-aligned observation: 10:00 Beijing (02:00 UTC) inside the peak
+// declaration window. The response `created` is the same UTC second.
+const VALID_TEST_NOW_MS = Date.parse('2026-12-21T10:00:00+08:00');
+const VALID_TEST_CREATED_SEC = 1797818400;
+const VALID_OFFPEAK_NOW_MS = Date.parse('2026-12-21T20:00:00+08:00');
+const VALID_OFFPEAK_CREATED_SEC = 1797854400;
 const SYNTH_KEY = 'sk-synth-offline-calibration-key-0123456789';
 
 function makeTempRootDir(): string {
@@ -140,7 +146,8 @@ function makePrivateRoot(
   }
 
   if (!options.skipGenesisFile) {
-    const policySha256 = sha256Hex(Buffer.from(encodeCanonicalJson(policyObj), 'utf8'));
+    // P2-03: bind the exact reviewed on-disk bytes, not a reserialization.
+    const policySha256 = sha256Hex(policyBytes);
     const genesisObj: Record<string, unknown> = {
       schemaVersion: SCHEMA_VERSION,
       seq: 1,
@@ -169,7 +176,7 @@ function makePeakTierEvidence(overrides: Partial<SettlementTierEvidence> = {}): 
     sourceKind: 'trusted-time-range',
     tailChargesConfirmedZero: true,
     startUtc: '2026-12-21T10:00:00+08:00',
-    endUtc: '2026-12-21T10:00:02+08:00',
+    endUtc: '2026-12-21T10:01:00+08:00',
     clockUncertaintySec: 1,
     calendarDayTypes: { '2026-12-21': 'workday' },
     declaredTier: 'peak',
@@ -184,7 +191,7 @@ function makeOffpeakTierEvidence(overrides: Partial<SettlementTierEvidence> = {}
     sourceKind: 'trusted-time-range',
     tailChargesConfirmedZero: true,
     startUtc: '2026-12-21T20:00:00+08:00',
-    endUtc: '2026-12-21T20:00:02+08:00',
+    endUtc: '2026-12-21T20:01:00+08:00',
     clockUncertaintySec: 1,
     calendarDayTypes: { '2026-12-21': 'workday' },
     declaredTier: 'offpeak',
@@ -210,7 +217,7 @@ function makeValidApiResponseBytes(
   const body = {
     id: 'chatcmpl-synth-1',
     object: 'chat.completion',
-    created: 1797840000,
+    created: VALID_TEST_CREATED_SEC,
     model: ALLOWED_MODEL,
     choices: [
       {
@@ -310,10 +317,10 @@ test('C1 default, --dry-run, --status, and bad args never read key, touch networ
     let transportCalls = 0;
     const countingIo: LedgerIoAdapter = {
       ...DEFAULT_LEDGER_IO,
-      readFileSync: ((...args: Parameters<typeof DEFAULT_LEDGER_IO.readFileSync>) => {
+      readSync: ((...args: Parameters<typeof DEFAULT_LEDGER_IO.readSync>) => {
         diskReads += 1;
-        return DEFAULT_LEDGER_IO.readFileSync(...args);
-      }) as typeof DEFAULT_LEDGER_IO.readFileSync,
+        return DEFAULT_LEDGER_IO.readSync(...args);
+      }) as typeof DEFAULT_LEDGER_IO.readSync,
       writeSync: ((...args: Parameters<typeof DEFAULT_LEDGER_IO.writeSync>) => {
         diskWrites += 1;
         return DEFAULT_LEDGER_IO.writeSync(...args);
@@ -420,7 +427,9 @@ test('C1 default, --dry-run, --status, and bad args never read key, touch networ
       assert.equal(transportCalls, 0);
     }
 
-    // Real CLI subprocess smoke tests (default, --dry-run, bad arg, --live missing/bad key)
+    // P2-04: no subprocess may launch the real --live switch. Default/dry-run
+    // smoke tests stay in permitted modes; bad-key cases go through the
+    // injected runner with a synthetic root and synthetic transport only.
     const cliScript = resolve('scripts/deepseek-calibration.ts');
     const cleanChildEnv = { PATH: process.env['PATH'] ?? '/usr/bin:/bin' };
     const cliDefault = spawnSync(process.execPath, [cliScript], { env: cleanChildEnv, encoding: 'utf8' });
@@ -437,16 +446,27 @@ test('C1 default, --dry-run, --status, and bad args never read key, touch networ
     });
     assert.equal(cliBad.status, 2);
 
-    const cliNoKey = spawnSync(process.execPath, [cliScript, '--live'], { env: cleanChildEnv, encoding: 'utf8' });
-    assert.equal(cliNoKey.status, 2);
-    assert.equal(JSON.parse(cliNoKey.stderr)['errorCode'], 'AUTH_KEY_MISSING');
-
-    const cliCtrlKey = spawnSync(process.execPath, [cliScript, '--live'], {
-      env: { ...cleanChildEnv, [API_KEY_ENV_NAME]: 'sk-bad\r\nkey-123456' },
-      encoding: 'utf8',
-    });
-    assert.equal(cliCtrlKey.status, 2);
-    assert.equal(JSON.parse(cliCtrlKey.stderr)['errorCode'], 'AUTH_KEY_CONTROL_CHARS');
+    const shipped = cliModule['runShippedCalibrationCli'] as (
+      a: readonly string[],
+      e: Readonly<Record<string, string | undefined>>,
+      o: Record<string, unknown>,
+    ) => Promise<CalibrationCommandOutput>;
+    let badKeySends = 0;
+    const badKeyTransport: CalibrationTransport = async () => {
+      badKeySends += 1;
+      return { ok: false, reasonCode: 'TRANSPORT_FAILED' };
+    };
+    const noKey = await shipped(['--live'], {}, { privateRoot, transport: badKeyTransport });
+    assert.equal(noKey.exitCode, 2);
+    assert.equal(noKey.payload['errorCode'], 'AUTH_KEY_MISSING');
+    const ctrlKey = await shipped(
+      ['--live'],
+      { [API_KEY_ENV_NAME]: 'sk-bad\r\nkey-123456' },
+      { privateRoot, transport: badKeyTransport },
+    );
+    assert.equal(ctrlKey.exitCode, 2);
+    assert.equal(ctrlKey.payload['errorCode'], 'AUTH_KEY_CONTROL_CHARS');
+    assert.equal(badKeySends, 0);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -1059,18 +1079,19 @@ test('C5 fault injection across short-write, fsync, rename, readback, half-write
           }
           return DEFAULT_LEDGER_IO.renameSync(oldP, newP);
         },
-        readFileSync: ((pOrFd: Parameters<typeof DEFAULT_LEDGER_IO.readFileSync>[0], ...rest: unknown[]) => {
-          const res = (DEFAULT_LEDGER_IO.readFileSync as (...a: unknown[]) => Buffer)(pOrFd, ...rest);
+        readSync: ((fd: number, buf: NodeJS.ArrayBufferView, offset: number, length: number, position: number | null) => {
+          const n = DEFAULT_LEDGER_IO.readSync(fd, buf, offset, length, position);
           if (
             faultKind === 'readback-corrupt' &&
             sawHeldTmp &&
-            Buffer.isBuffer(res) &&
-            res.toString('utf8').includes('"recordType":"HELD"')
+            Buffer.isBuffer(buf) &&
+            Buffer.from(buf.subarray(offset, offset + n)).toString('utf8').includes('"recordType":"HELD"')
           ) {
-            return Buffer.from('{"corrupt":true}', 'utf8');
+            Buffer.from('{"corrupt":true}', 'utf8').copy(buf, offset);
+            return 15;
           }
-          return res;
-        }) as typeof DEFAULT_LEDGER_IO.readFileSync,
+          return n;
+        }) as typeof DEFAULT_LEDGER_IO.readSync,
       };
       const res = await runCalibrationCommand({
         argv: ['--live'],
@@ -1151,8 +1172,11 @@ test('C6 persists HELD before transport and blocks all requestId/attemptId/fresh
         env: {},
         privateRoot: root,
       });
+      // P2-01: an in-flight lock is explicit contention (nonzero), not an
+      // unstable canSend:true; the frozen HELD facts remain visible.
       inHookStatusOk =
-        statusOut.exitCode === 0 &&
+        statusOut.exitCode === 1 &&
+        statusOut.payload['contention'] === true &&
         statusOut.payload['terminalState'] === 'HELD' &&
         statusOut.payload['heldU'] === '612800' &&
         statusOut.payload['consumedRequests'] === 1 &&
@@ -1471,13 +1495,13 @@ test('C9 settles A<reserve, A==reserve, records OVER_RESERVED (<=limit and >limi
       argv: ['--live'],
       env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
       privateRoot: rootOff,
-      nowMs: () => VALID_TEST_NOW_MS,
+      nowMs: () => VALID_OFFPEAK_NOW_MS,
       tierEvidence: makeOffpeakTierEvidence(),
       transport: async () => ({
         ok: true,
         statusCode: 200,
         headerBytesLength: 64,
-        bodyBytes: makeValidApiResponseBytes(),
+        bodyBytes: makeValidApiResponseBytes({}, { created: VALID_OFFPEAK_CREATED_SEC }),
       }),
     });
     assert.equal(rOff.exitCode, 0);
@@ -1548,6 +1572,7 @@ test('C9 settles A<reserve, A==reserve, records OVER_RESERVED (<=limit and >limi
           requestId: snapOver.slotConsumed!.requestId,
           attemptId: snapOver.slotConsumed!.attemptId,
           responseSha256: 'a'.repeat(64),
+          responseByteCount: 1,
           tier: 'peak',
           usage: snapOver.usage!,
           reportedModel: ALLOWED_MODEL,
@@ -1825,11 +1850,11 @@ test('C8 R1-01 strict terminal response schema rejects missing, null, typed, out
     ['oversized-fingerprint', makeMutatedBuf((o) => { o['system_fingerprint'] = 'f'.repeat(129); })],
     ['created-zero', makeMutatedBuf((o) => { o['created'] = 0; })],
     ['created-negative', makeMutatedBuf((o) => { o['created'] = -1; })],
-    ['created-string', makeMutatedBuf((o) => { o['created'] = '1797840000'; })],
+    ['created-string', makeMutatedBuf((o) => { o['created'] = '1797818400'; })],
     ['created-float', makeMutatedBuf((o) => { o['created'] = 1797840000.5; })],
     ['created-huge', makeMutatedBuf((o) => { o['created'] = 253402300800; })],
-    ['created-noncanon-float', Buffer.from(makeValidApiResponseBytes().toString().replace('1797840000', '1797840000.0'))],
-    ['created-noncanon-exp', Buffer.from(makeValidApiResponseBytes().toString().replace('1797840000', '179784e4'))],
+    ['created-noncanon-float', Buffer.from(makeValidApiResponseBytes().toString().replace('1797818400', '1797818400.0'))],
+    ['created-noncanon-exp', Buffer.from(makeValidApiResponseBytes().toString().replace('1797818400', '17978184e2'))],
     // Choices structure & index
     ['choices-empty', makeMutatedBuf((o) => { o['choices'] = []; })],
     ['choices-two', makeMutatedBuf((o) => { const c = (o['choices'] as unknown[])[0]; o['choices'] = [c, c]; })],
@@ -1953,10 +1978,10 @@ test('C1 C2 C4 C9 R1-02 shipped CLI settles via operator-preset tier-evidence.js
     let offCalls = 0;
     const resOff = await runner!(['--live'], { [API_KEY_ENV_NAME]: SYNTH_KEY }, {
       privateRoot: rootOff,
-      nowMs: () => VALID_TEST_NOW_MS,
+      nowMs: () => VALID_OFFPEAK_NOW_MS,
       transport: async () => {
         offCalls += 1;
-        return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+        return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes({}, { created: VALID_OFFPEAK_CREATED_SEC }) };
       },
     });
     assert.equal(resOff.exitCode, 0);
@@ -2296,6 +2321,465 @@ test('C10 P2-03 transport reasonCode is strictly closed-set mapped to TRANSPORT_
       ].join('\n');
       assert.ok(!allDiskAndOut.includes(sntl), 'synthetic sentinel leaked into output or persisted data');
     }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// R2 isolated rework regressions (P1-01 .. P1-08, P2-01 .. P2-05)
+// All assertions exercise shipped behavior through pre-existing exports; no
+// newly added export is imported, so the same file is replayable on F2 source.
+// ---------------------------------------------------------------------------
+
+test('R2 P1-04 fixed request literal is pinned byte-for-byte (independent of exports)', () => {
+  // Hard-coded from the task book, deliberately NOT derived from implementation.
+  const expected = Buffer.from(
+    '{"model":"deepseek-flash","messages":[{"role":"user","content":"Reply OK."}],"stream":false,"max_tokens":16}',
+    'utf8',
+  );
+  assert.equal(expected.length, 108);
+  assert.equal(sha256Hex(expected), 'a3b85d02d2d349713d1256efb3b2de727f59a6d04ad82c312eae476c867ac9de');
+  assert.deepEqual(FIXED_REQUEST_BODY_BYTES, expected);
+  assert.equal(FIXED_REQUEST_SHA256, 'a3b85d02d2d349713d1256efb3b2de727f59a6d04ad82c312eae476c867ac9de');
+  const text = expected.toString('utf8');
+  assert.equal(text.includes('temperature'), false);
+  assert.equal(text.includes('PF-CALIBRATION'), false);
+  assert.equal(text.includes('probe'), false);
+});
+
+test('R2 P1-01 tier declaration must cover observed attempt before reservation', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const cases: Array<[string, Partial<SettlementTierEvidence>]> = [
+      ['stale-peak-window', { startUtc: '2026-12-21T09:00:00+08:00', endUtc: '2026-12-21T09:09:00+08:00' }],
+      ['uncertainty-crosses-band', { startUtc: '2026-12-21T11:59:30+08:00', endUtc: '2026-12-21T12:00:30+08:00' }],
+      ['no-limit-declaration', { clockUncertaintySec: 100000 }],
+    ];
+    for (const [name, overrides] of cases) {
+      const root = makeSubRoot(tmp, name);
+      let sends = 0;
+      const res = await runCalibrationCommand({
+        argv: ['--live'],
+        env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+        privateRoot: root,
+        transport: async () => {
+          sends += 1;
+          return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+        },
+        nowMs: () => VALID_TEST_NOW_MS,
+        tierEvidence: makePeakTierEvidence(overrides),
+      });
+      assert.equal(res.exitCode, 1, name);
+      assert.equal(sends, 0, name);
+      assert.equal(loadAndVerifyLedger(root).terminalState, 'NONE', name);
+    }
+    // A covering declaration at the observed time still settles once.
+    const rootOk = makeSubRoot(tmp, 'covering');
+    let okSends = 0;
+    const okRes = await runCalibrationCommand({
+      argv: ['--live'],
+      env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+      privateRoot: rootOk,
+      transport: async () => {
+        okSends += 1;
+        return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+      },
+      nowMs: () => VALID_TEST_NOW_MS,
+      tierEvidence: makePeakTierEvidence(),
+    });
+    assert.equal(okRes.exitCode, 0);
+    assert.equal(okSends, 1);
+    assert.equal(loadAndVerifyLedger(rootOk).settledU, 48400n);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R2 P1-02 terminal confirmation is independent and reconciled on read', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const settle = async (root: string, bodyBytes: Buffer): Promise<void> => {
+      const res = await runCalibrationCommand({
+        argv: ['--live'],
+        env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+        privateRoot: root,
+        transport: async () => ({ ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes }),
+        nowMs: () => VALID_TEST_NOW_MS,
+        tierEvidence: makePeakTierEvidence(),
+      });
+      // Over-limit cases legitimately exit 1 (OVER_RESERVED); callers assert
+      // the exact terminal state they expect.
+      assert.ok(res.exitCode === 0 || res.exitCode === 1);
+    };
+    // 1) Normal publication creates a bound confirmation.
+    const rootA = makeSubRoot(tmp, 'bound');
+    await settle(rootA, makeValidApiResponseBytes());
+    const confirmPath = join(rootA, 'terminal.confirm');
+    const confirmRaw = readFileSync(confirmPath, 'utf8');
+    const confirm = JSON.parse(confirmRaw) as Record<string, unknown>;
+    const eventSha = sha256Hex(readFileSync(join(rootA, 'events', '000003.json')));
+    assert.equal(confirm['eventSha256'], eventSha);
+    assert.equal(confirm['terminalType'], 'SETTLED');
+
+    // 2) Lost confirmation after rename -> fail closed, never SETTLED/zero-held.
+    const rootB = makeSubRoot(tmp, 'lost-confirm');
+    await settle(rootB, makeValidApiResponseBytes());
+    unlinkSync(join(rootB, 'terminal.confirm'));
+    assert.throws(() => loadAndVerifyLedger(rootB), (e: unknown) =>
+      (e as { code?: string }).code === 'TERMINAL_CONFIRMATION_MISSING',
+    );
+
+    // 3) Lost final event after a confirmed OVER_RESERVED -> never downgrade to HELD.
+    const rootC = makeSubRoot(tmp, 'lost-event');
+    await settle(
+      rootC,
+      makeValidApiResponseBytes({
+        prompt_tokens: 2500000,
+        prompt_cache_hit_tokens: 2500000,
+        prompt_cache_miss_tokens: 0,
+        completion_tokens: 1,
+        total_tokens: 2500001,
+        completion_tokens_details: { reasoning_tokens: 0 },
+      }),
+    );
+    assert.equal(loadAndVerifyLedger(rootC).terminalState, 'OVER_RESERVED');
+    unlinkSync(join(rootC, 'events', '000003.json'));
+    assert.throws(() => loadAndVerifyLedger(rootC), (e: unknown) =>
+      (e as { code?: string }).code === 'TERMINAL_CONFIRMATION_WITHOUT_EVENT',
+    );
+
+    // 4) Tampered confirmation digest -> fail closed.
+    const rootD = makeSubRoot(tmp, 'tampered');
+    await settle(rootD, makeValidApiResponseBytes());
+    const tampered = JSON.parse(readFileSync(join(rootD, 'terminal.confirm'), 'utf8')) as Record<string, unknown>;
+    tampered['eventSha256'] = '0'.repeat(64);
+    writeFileSync(join(rootD, 'terminal.confirm'), `${JSON.stringify(tampered)}\n`, { mode: 0o600 });
+    assert.throws(() => loadAndVerifyLedger(rootD), (e: unknown) =>
+      (e as { code?: string }).code === 'TERMINAL_CONFIRMATION_MISMATCH',
+    );
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R2 P1-03 input/output bounds are checked independently of total amount', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const cases: Array<[string, Record<string, unknown>, bigint]> = [
+      [
+        'prompt-over-P',
+        {
+          prompt_tokens: 3001,
+          prompt_cache_hit_tokens: 0,
+          prompt_cache_miss_tokens: 3001,
+          completion_tokens: 8,
+          total_tokens: 3009,
+          completion_tokens_details: { reasoning_tokens: 2 },
+        },
+        606600n,
+      ],
+      [
+        'completion-over-Q',
+        {
+          prompt_tokens: 30,
+          prompt_cache_hit_tokens: 10,
+          prompt_cache_miss_tokens: 20,
+          completion_tokens: 17,
+          total_tokens: 47,
+          completion_tokens_details: { reasoning_tokens: 3 },
+        },
+        17640n,
+      ],
+    ];
+    for (const [name, usage, expectedA] of cases) {
+      const root = makeSubRoot(tmp, name);
+      const res = await runCalibrationCommand({
+        argv: ['--live'],
+        env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+        privateRoot: root,
+        transport: async () => ({
+          ok: true,
+          statusCode: 200,
+          headerBytesLength: 64,
+          bodyBytes: makeValidApiResponseBytes(usage),
+        }),
+        nowMs: () => VALID_TEST_NOW_MS,
+        tierEvidence: makePeakTierEvidence(),
+      });
+      assert.equal(res.exitCode, 1, name);
+      const snap = loadAndVerifyLedger(root);
+      assert.equal(snap.terminalState, 'OVER_RESERVED', name);
+      assert.equal(snap.pqBoundViolation, true, name);
+      assert.equal(snap.overReservedU, expectedA, name);
+      assert.equal(snap.spendableBalanceAvailable, false, name);
+      assert.ok(snap.reasonCode.includes('PQ_BOUND'), name);
+    }
+    // Control: within both bounds settles normally.
+    const rootOk = makeSubRoot(tmp, 'within');
+    const okRes = await runCalibrationCommand({
+      argv: ['--live'],
+      env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+      privateRoot: rootOk,
+      transport: async () => ({ ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() }),
+      nowMs: () => VALID_TEST_NOW_MS,
+      tierEvidence: makePeakTierEvidence(),
+    });
+    assert.equal(okRes.exitCode, 0);
+    assert.equal(loadAndVerifyLedger(rootOk).terminalState, 'SETTLED');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R2 P1-05 boundary/tier revalidated immediately before transport; hold frozen', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const root = makeSubRoot(tmp, 'clock-jump');
+    let sends = 0;
+    let clockCalls = 0;
+    const res = await runCalibrationCommand({
+      argv: ['--live'],
+      env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+      privateRoot: root,
+      transport: async () => {
+        sends += 1;
+        return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+      },
+      nowMs: () => {
+        clockCalls += 1;
+        return clockCalls === 1 ? VALID_TEST_NOW_MS : VALID_TEST_NOW_MS + 120000;
+      },
+      tierEvidence: makePeakTierEvidence(),
+    });
+    assert.equal(res.exitCode, 1);
+    assert.equal(sends, 0);
+    assert.ok(String(res.payload['errorCode']).startsWith('PRE_TRANSPORT_'));
+    const snap = loadAndVerifyLedger(root);
+    assert.equal(snap.terminalState, 'HELD');
+    assert.equal(snap.heldU, 612800n);
+    // Restart with a valid clock still cannot reopen the consumed slot.
+    let restartSends = 0;
+    const restart = await runCalibrationCommand({
+      argv: ['--live'],
+      env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+      privateRoot: root,
+      transport: async () => {
+        restartSends += 1;
+        return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+      },
+      nowMs: () => VALID_TEST_NOW_MS,
+      tierEvidence: makePeakTierEvidence(),
+    });
+    assert.equal(restart.exitCode, 1);
+    assert.equal(restartSends, 0);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R2 P1-06 synthetic assembly can never select the production transport', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const root = makeSubRoot(tmp, 'coupling');
+    writeTierEvidenceFile(root, makePeakTierEvidence() as unknown as Record<string, unknown>);
+    const runner = (cliModule as Record<string, unknown>)['runShippedCalibrationCli'] as ShippedCliRunner;
+    let sends = 0;
+    const res = await runner(['--live'], { [API_KEY_ENV_NAME]: SYNTH_KEY }, {
+      privateRoot: root,
+      nowMs: () => VALID_TEST_NOW_MS,
+      transport: async () => {
+        sends += 1;
+        return { ok: false, reasonCode: 'TRANSPORT_FAILED' };
+      },
+    });
+    // With a synthetic transport supplied the assembly is allowed; without one
+    // it must refuse rather than falling back to the production constructor.
+    assert.equal(res.exitCode, 1);
+    const noTransport = await runner(['--live'], { [API_KEY_ENV_NAME]: SYNTH_KEY }, {
+      privateRoot: root,
+      nowMs: () => VALID_TEST_NOW_MS,
+    });
+    assert.equal(noTransport.exitCode, 2);
+    assert.equal(noTransport.payload['errorCode'], 'SYNTHETIC_ASSEMBLY_REQUIRES_SYNTHETIC_TRANSPORT');
+    assert.equal(sends, 1);
+    const src = readFileSync(resolve('scripts/deepseek-calibration.ts'), 'utf8');
+    assert.equal(src.includes('export function createDirectHttpsTransport'), false);
+    assert.equal(src.includes('export async function runProductionSend'), false);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R2 P1-07 contradictory response encoding is frozen at the transport boundary', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const cases: Array<[string, string, string]> = [
+      ['content', 'contentEncoding', 'gzip'],
+      ['transfer', 'transferEncoding', 'br'],
+    ];
+    for (const [name, field, value] of cases) {
+      const root = makeSubRoot(tmp, name);
+      let sends = 0;
+      const res = await runCalibrationCommand({
+        argv: ['--live'],
+        env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+        privateRoot: root,
+        transport: async () => {
+          sends += 1;
+          return {
+            ok: true,
+            statusCode: 200,
+            headerBytesLength: 64,
+            [field]: value,
+            bodyBytes: makeValidApiResponseBytes(),
+          } as Awaited<ReturnType<CalibrationTransport>>;
+        },
+        nowMs: () => VALID_TEST_NOW_MS,
+        tierEvidence: makePeakTierEvidence(),
+      });
+      assert.equal(res.exitCode, 1, name);
+      assert.equal(sends, 1, name);
+      const snap = loadAndVerifyLedger(root);
+      assert.equal(snap.terminalState, 'UNKNOWN_HELD', name);
+      assert.equal(snap.heldU, 612800n, name);
+      assert.ok(snap.reasonCode.includes('UNSUPPORTED_'), name);
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R2 P1-08 response creation timestamp must be attributable to the observed attempt', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    for (const [name, created] of [
+      ['far-past', 1],
+      ['far-future', VALID_TEST_CREATED_SEC + 100000],
+    ] as const) {
+      const root = makeSubRoot(tmp, name);
+      const res = await runCalibrationCommand({
+        argv: ['--live'],
+        env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+        privateRoot: root,
+        transport: async () => ({
+          ok: true,
+          statusCode: 200,
+          headerBytesLength: 64,
+          bodyBytes: makeValidApiResponseBytes({}, { created }),
+        }),
+        nowMs: () => VALID_TEST_NOW_MS,
+        tierEvidence: makePeakTierEvidence(),
+      });
+      assert.equal(res.exitCode, 1, name);
+      const snap = loadAndVerifyLedger(root);
+      assert.equal(snap.terminalState, 'UNKNOWN_HELD', name);
+      assert.equal(snap.heldU, 612800n, name);
+      assert.ok(snap.reasonCode.includes('RESPONSE_CREATED_UNATTRIBUTABLE'), name);
+    }
+    const rootOk = makeSubRoot(tmp, 'within-tolerance');
+    const okRes = await runCalibrationCommand({
+      argv: ['--live'],
+      env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+      privateRoot: rootOk,
+      transport: async () => ({
+        ok: true,
+        statusCode: 200,
+        headerBytesLength: 64,
+        bodyBytes: makeValidApiResponseBytes({}, { created: VALID_TEST_CREATED_SEC + 60 }),
+      }),
+      nowMs: () => VALID_TEST_NOW_MS,
+      tierEvidence: makePeakTierEvidence(),
+    });
+    assert.equal(okRes.exitCode, 0);
+    assert.equal(loadAndVerifyLedger(rootOk).terminalState, 'SETTLED');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R2 P2-01 status reports explicit contention instead of unstable canSend:true', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const root = makeSubRoot(tmp, 'contended');
+    const euid = typeof process.geteuid === 'function' ? process.geteuid() : 0;
+    const lock = `${encodeCanonicalJson({ schemaVersion: 1, pid: process.pid, uid: euid, token: 'contender' })}\n`;
+    writeFileSync(join(root, 'exclusive.lock'), lock, { mode: 0o600 });
+    chmodSync(join(root, 'exclusive.lock'), 0o600);
+    const res = await runCalibrationCommand({ argv: ['--status'], env: {}, privateRoot: root });
+    assert.equal(res.exitCode, 1);
+    assert.equal(res.payload['contention'], true);
+    assert.equal(res.payload['canSend'], false);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R2 P2-02 truncated prefix carries bounded provenance, never a complete digest', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const root = makeSubRoot(tmp, 'prefix');
+    const prefix = Buffer.from('{"id":"chatcmpl-trunc"', 'utf8');
+    const res = await runCalibrationCommand({
+      argv: ['--live'],
+      env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+      privateRoot: root,
+      transport: async () => ({ ok: false, reasonCode: 'TRANSPORT_ABORTED', statusCode: 200, headerBytesLength: 64, bodyBytes: prefix }),
+      nowMs: () => VALID_TEST_NOW_MS,
+      tierEvidence: makePeakTierEvidence(),
+    });
+    assert.equal(res.exitCode, 1);
+    const snap = loadAndVerifyLedger(root);
+    assert.equal(snap.terminalState, 'UNKNOWN_HELD');
+    assert.equal(snap.responseSha256, null);
+    assert.equal(snap.responsePrefixSha256, sha256Hex(prefix));
+    assert.equal(snap.responseByteCount, prefix.length);
+    assert.equal(snap.responseComplete, false);
+    assert.ok(snap.requestId !== null);
+    assert.ok(snap.attemptId !== null);
+    assert.ok(snap.observedStartUtc !== null);
+    const status = await runCalibrationCommand({ argv: ['--status'], env: {}, privateRoot: root });
+    assert.equal(status.payload['responseSha256'], null);
+    assert.equal(status.payload['responsePrefixSha256'], sha256Hex(prefix));
+    assert.equal(status.payload['responseComplete'], false);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R2 P2-03 raw policy bytes are bound to genesis', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const root = makeSubRoot(tmp, 'raw-policy');
+    const policyPath = join(root, 'policy.json');
+    writeFileSync(policyPath, `${readFileSync(policyPath, 'utf8')}\n`, { mode: 0o600 });
+    assert.throws(() => loadAndVerifyLedger(root), (e: unknown) =>
+      (e as { code?: string }).code === 'GENESIS_POLICY_HASH_MISMATCH',
+    );
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R2 P2-05 trusted file read is bounded to limit+1 before allocation', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const p = join(tmp, 'big.bin');
+    writeFileSync(p, 'x'.repeat(100), { mode: 0o600 });
+    chmodSync(p, 0o600);
+    let maxRequested = 0;
+    const io: LedgerIoAdapter = {
+      ...DEFAULT_LEDGER_IO,
+      readSync: ((fd: number, buf: NodeJS.ArrayBufferView, offset: number, length: number, position: number | null) => {
+        maxRequested = Math.max(maxRequested, length);
+        return DEFAULT_LEDGER_IO.readSync(fd, buf, offset, length, position);
+      }) as typeof DEFAULT_LEDGER_IO.readSync,
+    };
+    const euid = typeof process.geteuid === 'function' ? process.geteuid() : 0;
+    assert.throws(() => readTrustedPrivateFileBytes(p, euid, io, 16), (e: unknown) =>
+      (e as { code?: string }).code === 'FS_FILE_TOO_LARGE',
+    );
+    assert.ok(maxRequested <= 17, `requested ${maxRequested} bytes`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

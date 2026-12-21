@@ -60,6 +60,10 @@ export const DEFAULT_CLOCK_MARGIN_MS = 60_000;
 export const MAX_RESPONSE_TEXT_CHARS = 65_536;
 export const MAX_RESPONSE_ID_CHARS = 128;
 export const MAX_RESPONSE_CREATED_UNIX_SEC = 253402300799;
+// Documented conservative tolerance for self-reported response creation time
+// versus the locally observed attempt window. Beyond this the completion cannot
+// be attributed to this attempt and the full reserve stays UNKNOWN_HELD.
+export const RESPONSE_CREATED_TOLERANCE_SEC = 300;
 
 export const TIER_EVIDENCE_TRUST_NOTE =
   'Operator-preset declaration only: the shipped CLI reads tier-evidence.json for --live from the same private root; it is an operator-declared file, not a cryptographic proof, signature, or independent verification of real prices, calendar, clock, account, or tail fees. reportedModel is self-reported, not proof of the served model.';
@@ -114,6 +118,8 @@ export type TransportOutcome =
       readonly ok: true;
       readonly statusCode: number;
       readonly headerBytesLength: number;
+      readonly contentEncoding?: string;
+      readonly transferEncoding?: string;
       readonly bodyBytes: Uint8Array;
       readonly redirected?: boolean;
       readonly upgraded?: boolean;
@@ -647,6 +653,80 @@ function parseStrictUtcIsoOrBjSec(ts: unknown): bigint | null {
   return parseStrictTimestampToUtcSec(ts);
 }
 
+/**
+ * P1-01/P1-05: bind the operator declaration to the OBSERVED attempt. A
+ * declaration that is merely internally classified is NOT enough: its
+ * uncertainty-inclusive interval must cover the whole bounded request window
+ * as measured by the local clock, both before reservation and again at
+ * completion. This is a trust boundary, not proof of provider behavior.
+ */
+export function evaluateTierEvidenceForAttempt(
+  evidence: unknown,
+  observedStartMs: number,
+  observedEndMs: number,
+  maxRequestDurationMs: number = MAX_REQUEST_DURATION_MS,
+): { readonly ok: true; readonly tier: PriceTier } | { readonly ok: false; readonly reasonCode: string } {
+  const proof = evaluateSettlementTierProof(evidence);
+  if (!proof.ok) return proof;
+  const ev = evidence as SettlementTierEvidence;
+  const startSec = parseStrictTimestampToUtcSec(ev.startUtc);
+  const endSec = parseStrictUtcIsoOrBjSec(ev.endUtc);
+  if (startSec === null || endSec === null || !isNonNegSafeInt(ev.clockUncertaintySec)) {
+    return { ok: false, reasonCode: 'TIER_OBSERVATION_INVALID_DECLARATION' };
+  }
+  if (
+    !Number.isFinite(observedStartMs) ||
+    !Number.isFinite(observedEndMs) ||
+    !Number.isSafeInteger(observedStartMs) ||
+    !Number.isSafeInteger(observedEndMs) ||
+    observedEndMs < observedStartMs ||
+    !Number.isSafeInteger(maxRequestDurationMs) ||
+    maxRequestDurationMs <= 0 ||
+    maxRequestDurationMs > MAX_REQUEST_DURATION_MS
+  ) {
+    return { ok: false, reasonCode: 'TIER_OBSERVATION_INVALID_CLOCK' };
+  }
+  const errSec = BigInt(ev.clockUncertaintySec);
+  const loSec = startSec - errSec;
+  const hiSec = endSec + errSec;
+  const obsStartSec = BigInt(Math.floor(observedStartMs / 1000));
+  const obsEndSec = BigInt(Math.floor(observedEndMs / 1000));
+  const fullWindowSec = BigInt(Math.ceil(maxRequestDurationMs / 1000));
+  if (obsStartSec < loSec || obsStartSec + fullWindowSec > hiSec || obsEndSec > hiSec || obsEndSec < obsStartSec) {
+    return { ok: false, reasonCode: 'TIER_OBSERVATION_UNCOVERED' };
+  }
+  return { ok: true, tier: proof.tier };
+}
+
+/**
+ * P1-08: a self-reported response creation time must be attributable to the
+ * observed attempt window under a documented conservative tolerance.
+ */
+export function evaluateResponseCreatedAttribution(
+  createdSec: number,
+  observedStartSec: number,
+  observedEndSec: number,
+  toleranceSec: number = RESPONSE_CREATED_TOLERANCE_SEC,
+): { readonly ok: true } | { readonly ok: false; readonly reasonCode: string } {
+  if (
+    !Number.isSafeInteger(createdSec) ||
+    !Number.isSafeInteger(observedStartSec) ||
+    !Number.isSafeInteger(observedEndSec) ||
+    !Number.isSafeInteger(toleranceSec) ||
+    toleranceSec < 0 ||
+    observedEndSec < observedStartSec
+  ) {
+    return { ok: false, reasonCode: 'RESPONSE_CREATED_UNATTRIBUTABLE' };
+  }
+  const lo = BigInt(observedStartSec - toleranceSec);
+  const hi = BigInt(observedEndSec + toleranceSec);
+  const created = BigInt(createdSec);
+  if (created < lo || created > hi) {
+    return { ok: false, reasonCode: 'RESPONSE_CREATED_UNATTRIBUTABLE' };
+  }
+  return { ok: true };
+}
+
 // ---------------------------------------------------------------------------
 // C8 & C10: Strict Response & Closed Usage Validation (Zero Sentinel Leakage)
 // ---------------------------------------------------------------------------
@@ -702,6 +782,7 @@ function containsNestedKeyNamed(
 export type ResponseValidationResult =
   | {
       readonly ok: true;
+      readonly created: number;
       readonly reportedModel: typeof ALLOWED_MODEL;
       readonly usage: WhitelistedUsage;
     }
@@ -895,6 +976,7 @@ export function parseAndValidateApiResponse(bodyBytes: Uint8Array): ResponseVali
 
   return {
     ok: true,
+    created: createdAt,
     reportedModel: ALLOWED_MODEL,
     usage: validatedUsage,
   };
@@ -924,6 +1006,8 @@ const KNOWN_TRANSPORT_FAILURE_CODES = new Set<string>([
   'TRANSPORT_RESPONSE_ERROR',
   'TRANSPORT_INVALID_ENDPOINT',
   'TRANSPORT_UNCONFIGURED',
+  'TRANSPORT_UNSUPPORTED_CONTENT_ENCODING',
+  'TRANSPORT_UNSUPPORTED_TRANSFER_ENCODING',
 ]);
 
 // Injected transports are untrusted: only the fixed, closed vocabulary is persisted or printed.
@@ -994,6 +1078,8 @@ export async function executeTransportWithGuards(
             const rawOk = envelope['ok'];
             const rawStatusCode = envelope['statusCode'];
             const rawHeaderBytesLength = envelope['headerBytesLength'];
+            const rawContentEncoding = envelope['contentEncoding'];
+            const rawTransferEncoding = envelope['transferEncoding'];
             const rawBodyBytes = envelope['bodyBytes'];
             const rawReasonCode = envelope['reasonCode'];
             const rawRedirected = envelope['redirected'];
@@ -1034,6 +1120,34 @@ export async function executeTransportWithGuards(
               !(rawBodyBytes instanceof Uint8Array)
             ) {
               malformed();
+              return;
+            }
+            if (
+              (rawContentEncoding !== undefined && typeof rawContentEncoding !== 'string') ||
+              (rawTransferEncoding !== undefined && typeof rawTransferEncoding !== 'string')
+            ) {
+              malformed();
+              return;
+            }
+            // P1-07: the response representation must be consistent with the
+            // declared identity negotiation. A contradictory/encoded envelope
+            // is frozen before any usage is parsed.
+            const contentEncoding = (rawContentEncoding ?? 'identity').toLowerCase();
+            const transferEncoding = (rawTransferEncoding ?? 'identity').toLowerCase();
+            if (contentEncoding !== 'identity') {
+              finish({
+                ok: false,
+                reasonCode: 'TRANSPORT_UNSUPPORTED_CONTENT_ENCODING',
+                statusCode: rawStatusCode,
+              });
+              return;
+            }
+            if (transferEncoding !== 'identity' && transferEncoding !== 'chunked') {
+              finish({
+                ok: false,
+                reasonCode: 'TRANSPORT_UNSUPPORTED_TRANSFER_ENCODING',
+                statusCode: rawStatusCode,
+              });
               return;
             }
             if (
@@ -1141,6 +1255,14 @@ export function buildStatusPayload(snapshot: VerifiedLedgerSnapshot): Readonly<R
     snapshotSha256: SNAPSHOT_SHA256,
     requestSha256: snapshot.requestSha256,
     responseSha256: snapshot.responseSha256,
+    responsePrefixSha256: snapshot.responsePrefixSha256,
+    responseByteCount: snapshot.responseByteCount,
+    responseComplete: snapshot.responseComplete,
+    requestId: snapshot.requestId,
+    attemptId: snapshot.attemptId,
+    observedStartUtc: snapshot.observedStartUtc,
+    observedEndUtc: snapshot.observedEndUtc,
+    pqBoundViolation: snapshot.pqBoundViolation,
     reportedModel: snapshot.reportedModel,
     reportedModelProvenAsServed: false,
     reportedModelNote:
@@ -1211,12 +1333,47 @@ export async function runCalibrationCommand(
 
   if (mode === 'status') {
     try {
-      const snapshot = loadAndVerifyLedger(options.privateRoot, io);
+      // P2-01: take a stable snapshot. A lock that appears between two reads,
+      // or any changed terminal/balance fact, is explicit contention (nonzero)
+      // and never an unstable canSend:true.
+      const first = loadAndVerifyLedger(options.privateRoot, io);
+      const second = loadAndVerifyLedger(options.privateRoot, io);
+      const unstable =
+        first.lockPresent ||
+        second.lockPresent ||
+        first.terminalState !== second.terminalState ||
+        first.canSend !== second.canSend ||
+        first.consumedRequests !== second.consumedRequests ||
+        first.settledU !== second.settledU ||
+        first.heldU !== second.heldU ||
+        first.lastRecordSha256 !== second.lastRecordSha256;
+      if (unstable) {
+        return {
+          exitCode: 1,
+          ok: false,
+          mode: 'status',
+          payload: {
+            ok: false,
+            contention: true,
+            campaignId: CAMPAIGN_ID,
+            canSend: false,
+            lockPresent: true,
+            terminalState: second.terminalState,
+            heldU: second.heldU.toString(),
+            settledU: second.settledU.toString(),
+            consumedRequests: second.consumedRequests,
+            requestSha256: second.requestSha256,
+            spendableBalanceAvailable: false,
+            remainingBudgetU: null,
+            errorCode: 'LEDGER_CONTENTION_UNSTABLE',
+          },
+        };
+      }
       return {
         exitCode: 0,
         ok: true,
         mode: 'status',
-        payload: buildStatusPayload(snapshot),
+        payload: buildStatusPayload(second),
       };
     } catch (err) {
       const code = err instanceof LedgerIntegrityError ? err.code : 'LEDGER_CORRUPT_OR_UNTRUSTED';
@@ -1342,6 +1499,27 @@ export async function runCalibrationCommand(
       };
     }
 
+    // P1-01: before consuming the slot, prove the declaration's uncertainty
+    // interval covers the observed attempt and the full bounded request window.
+    // An internally-classified but stale/uncovering declaration is rejected
+    // with ZERO send and ZERO reservation.
+    if (options.tierEvidence !== undefined) {
+      const tierPre = evaluateTierEvidenceForAttempt(options.tierEvidence, currentMs, currentMs);
+      if (!tierPre.ok) {
+        return {
+          exitCode: 1,
+          ok: false,
+          mode: 'live',
+          payload: {
+            ok: false,
+            campaignId: CAMPAIGN_ID,
+            errorCode: tierPre.reasonCode,
+            sent: false,
+          },
+        };
+      }
+    }
+
     const budgetCheck = evaluateBudgetAvailability({
       limitU: BUDGET_LIMIT_U,
       settledU: snapshot.settledU,
@@ -1397,13 +1575,53 @@ export async function runCalibrationCommand(
       return await options.transport!(req);
     };
 
+    // P1-05: revalidate the boundary and tier coverage immediately before the
+    // transport handoff. HELD is already durable; on any late failure we keep
+    // the hold frozen and never send or refund.
+    const sendStartMs = nowFn();
+    if (options.tierEvidence !== undefined) {
+      const preSend = evaluateTierEvidenceForAttempt(options.tierEvidence, sendStartMs, sendStartMs);
+      if (!preSend.ok) {
+        return {
+          exitCode: 1,
+          ok: false,
+          mode: 'live',
+          payload: {
+            ok: false,
+            campaignId: CAMPAIGN_ID,
+            errorCode: `PRE_TRANSPORT_${preSend.reasonCode}`,
+            terminalState: 'HELD',
+            heldU: WORST_CASE_RESERVE_U.toString(),
+            sent: false,
+          },
+        };
+      }
+    }
+    const finalBoundaryCheck = validateBoundaryProof(snapshot.boundaryProof, sendStartMs);
+    if (!finalBoundaryCheck.ok) {
+      return {
+        exitCode: 1,
+        ok: false,
+        mode: 'live',
+        payload: {
+          ok: false,
+          campaignId: CAMPAIGN_ID,
+          errorCode: `PRE_TRANSPORT_${finalBoundaryCheck.reasonCode}`,
+          terminalState: 'HELD',
+          heldU: WORST_CASE_RESERVE_U.toString(),
+          sent: false,
+        },
+      };
+    }
+
     const transportResult = await executeTransportWithGuards(
       singleShotTransport,
       keyCheck.apiKey,
       options.requestTimeoutMs ?? MAX_REQUEST_DURATION_MS,
     );
 
-    const terminalTimeUtc = formatUtcFromMs(nowFn());
+    const completionMs = nowFn();
+    const terminalTimeUtc = formatUtcFromMs(completionMs);
 
     if (!transportResult.ok) {
       const partialSha =
@@ -1416,7 +1634,10 @@ export async function runCalibrationCommand(
           {
             requestId,
             attemptId,
-            responseSha256: partialSha,
+            responseSha256: null,
+            responsePrefixSha256: partialSha,
+            responseByteCount: transportResult.bodyBytes?.length ?? 0,
+            responseComplete: false,
             reasonCode: transportResult.reasonCode,
             reportedModel: null,
             createdAtUtc: terminalTimeUtc,
@@ -1457,6 +1678,9 @@ export async function runCalibrationCommand(
             requestId,
             attemptId,
             responseSha256,
+            responsePrefixSha256: null,
+            responseByteCount: transportResult.bodyBytes.length,
+            responseComplete: true,
             reasonCode: parsedResp.reasonCode,
             reportedModel: parsedResp.reportedModel,
             usage: parsedResp.usage,
@@ -1497,6 +1721,9 @@ export async function runCalibrationCommand(
             requestId,
             attemptId,
             responseSha256,
+            responsePrefixSha256: null,
+            responseByteCount: transportResult.bodyBytes.length,
+            responseComplete: true,
             reasonCode: tierEval.reasonCode,
             reportedModel: parsedResp.reportedModel,
             usage: parsedResp.usage,
@@ -1528,6 +1755,58 @@ export async function runCalibrationCommand(
       }
     }
 
+    // P1-01/P1-05/P1-08: re-evaluate the OBSERVED send/completion interval and
+    // the response's self-reported creation time before settling. Any lost
+    // coverage or irreconcilable timestamp keeps the entire reserve UNKNOWN.
+    const post = options.tierEvidence !== undefined
+      ? evaluateTierEvidenceForAttempt(options.tierEvidence, sendStartMs, completionMs)
+      : { ok: true as const, tier: tierEval.tier };
+    const attribution = evaluateResponseCreatedAttribution(
+      parsedResp.created,
+      Math.floor(sendStartMs / 1000),
+      Math.floor(completionMs / 1000),
+    );
+    if (!post.ok || !attribution.ok) {
+      let reasonCode: string;
+      if (!post.ok) reasonCode = post.reasonCode;
+      else if (!attribution.ok) reasonCode = attribution.reasonCode;
+      else reasonCode = 'UNEXPECTED_ATTRIBUTION_FAILURE';
+      try {
+        const afterUnknown = commitTerminalUnknownHeld(
+          options.privateRoot,
+          {
+            requestId,
+            attemptId,
+            responseSha256,
+            responsePrefixSha256: null,
+            responseByteCount: transportResult.bodyBytes.length,
+            responseComplete: true,
+            reasonCode,
+            reportedModel: parsedResp.reportedModel,
+            usage: parsedResp.usage,
+            createdAtUtc: terminalTimeUtc,
+          },
+          io,
+        );
+        return { exitCode: 1, ok: false, mode: 'live', payload: buildStatusPayload(afterUnknown) };
+      } catch (err) {
+        const code = err instanceof LedgerIntegrityError ? err.code : 'TERMINAL_UNKNOWN_COMMIT_FAILED';
+        return {
+          exitCode: 1,
+          ok: false,
+          mode: 'live',
+          payload: {
+            ok: false,
+            campaignId: CAMPAIGN_ID,
+            terminalState: 'HELD',
+            heldU: WORST_CASE_RESERVE_U.toString(),
+            errorCode: `${reasonCode}__${code}`,
+            sent: true,
+          },
+        };
+      }
+    }
+
     try {
       const settledSnapshot = commitTerminalSettled(
         options.privateRoot,
@@ -1535,6 +1814,7 @@ export async function runCalibrationCommand(
           requestId,
           attemptId,
           responseSha256,
+          responseByteCount: transportResult.bodyBytes.length,
           tier: tierEval.tier,
           usage: parsedResp.usage,
           reportedModel: parsedResp.reportedModel,

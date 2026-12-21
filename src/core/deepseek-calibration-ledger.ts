@@ -15,6 +15,7 @@ import {
   linkSync,
   lstatSync,
   openSync,
+  readSync,
   readdirSync,
   readFileSync,
   renameSync,
@@ -45,6 +46,7 @@ export const WORST_CASE_P = 3000n;
 export const WORST_CASE_Q = 16n;
 export const WORST_CASE_RESERVE_U = 612_800n;
 export const WORST_CASE_RESERVE_STR = '612800' as const;
+export const TERMINAL_CONFIRMATION_FILE = 'terminal.confirm' as const;
 export const GENESIS_PREV_HASH = '0'.repeat(64);
 export const MAX_DECIMAL_DIGITS = 32;
 export const MAX_JSON_BYTES = 256 * 1024;
@@ -71,21 +73,13 @@ export const FROZEN_FLASH_PRICES_U = Object.freeze({
   offpeak: Object.freeze({ H: 2n, M: 100n, O: 400n }),
 });
 
-export const FIXED_REQUEST_BODY_OBJECT = Object.freeze({
-  model: ALLOWED_MODEL,
-  messages: Object.freeze([
-    Object.freeze({
-      role: 'user',
-      content: 'PF-CALIBRATION-GATE-01 probe: reply OK.',
-    }),
-  ]),
-  max_tokens: MAX_TOKENS,
-  temperature: 0,
-  stream: false,
-});
-
-export const FIXED_REQUEST_BODY_JSON = JSON.stringify(FIXED_REQUEST_BODY_OBJECT);
-export const FIXED_REQUEST_BODY_BYTES = Buffer.from(FIXED_REQUEST_BODY_JSON, 'utf8');
+// P1-04: the exact UTF-8 literal authorized by the task book (108 bytes, no
+// BOM/whitespace/trailing newline). This is pinned verbatim; it is NOT derived
+// from an object whose property order or optional fields can drift.
+export const FIXED_REQUEST_BODY_LITERAL =
+  '{"model":"deepseek-flash","messages":[{"role":"user","content":"Reply OK."}],"stream":false,"max_tokens":16}' as const;
+export const FIXED_REQUEST_BODY_JSON = FIXED_REQUEST_BODY_LITERAL;
+export const FIXED_REQUEST_BODY_BYTES = Buffer.from(FIXED_REQUEST_BODY_LITERAL, 'utf8');
 export const FIXED_REQUEST_SHA256 = createHash('sha256')
   .update(FIXED_REQUEST_BODY_BYTES)
   .digest('hex');
@@ -241,6 +235,7 @@ export interface SettledEventRecord {
   readonly attemptId: string;
   readonly requestSha256: string;
   readonly responseSha256: string;
+  readonly responseByteCount: number;
   readonly priceVersion: typeof PRICE_VERSION;
   readonly snapshotSha256: typeof SNAPSHOT_SHA256;
   readonly tier: PriceTier;
@@ -264,6 +259,7 @@ export interface OverReservedEventRecord {
   readonly attemptId: string;
   readonly requestSha256: string;
   readonly responseSha256: string;
+  readonly responseByteCount: number;
   readonly priceVersion: typeof PRICE_VERSION;
   readonly snapshotSha256: typeof SNAPSHOT_SHA256;
   readonly tier: PriceTier;
@@ -272,10 +268,21 @@ export interface OverReservedEventRecord {
   readonly confirmedU: string;
   readonly overageU: string;
   readonly exceedsCampaignLimit: boolean;
+  readonly pqBoundViolation: boolean;
   readonly permanentStop: true;
   readonly reportedModel: typeof ALLOWED_MODEL;
   readonly reportedModelProvenAsServed: false;
   readonly usage: WhitelistedUsage;
+  readonly createdAtUtc: string;
+}
+
+/** P1-02: independent durable confirmation of a published terminal event. */
+export interface TerminalConfirmationRecord {
+  readonly schemaVersion: 1;
+  readonly campaignId: typeof CAMPAIGN_ID;
+  readonly recordType: 'TERMINAL_CONFIRMATION';
+  readonly eventSha256: string;
+  readonly terminalType: 'SETTLED' | 'OVER_RESERVED' | 'UNKNOWN_HELD';
   readonly createdAtUtc: string;
 }
 
@@ -289,6 +296,9 @@ export interface UnknownHeldEventRecord {
   readonly attemptId: string;
   readonly requestSha256: string;
   readonly responseSha256: string | null;
+  readonly responsePrefixSha256: string | null;
+  readonly responseByteCount: number;
+  readonly responseComplete: boolean;
   readonly priceVersion: typeof PRICE_VERSION;
   readonly snapshotSha256: typeof SNAPSHOT_SHA256;
   readonly unit: typeof UNIT_NAME;
@@ -318,6 +328,7 @@ export interface LedgerIoAdapter {
   unlinkSync: typeof unlinkSync;
   lstatSync: typeof lstatSync;
   fstatSync: typeof fstatSync;
+  readSync: typeof readSync;
   readFileSync: typeof readFileSync;
   readdirSync: typeof readdirSync;
   getUid: () => number;
@@ -334,6 +345,7 @@ export const DEFAULT_LEDGER_IO: LedgerIoAdapter = {
   unlinkSync,
   lstatSync,
   fstatSync,
+  readSync,
   readFileSync,
   readdirSync,
   getUid: () => (typeof process.getuid === 'function' ? process.getuid() : 0),
@@ -362,6 +374,14 @@ export interface VerifiedLedgerSnapshot {
   readonly reasonCode: string;
   readonly requestSha256: string;
   readonly responseSha256: string | null;
+  readonly responsePrefixSha256: string | null;
+  readonly responseByteCount: number;
+  readonly responseComplete: boolean;
+  readonly requestId: string | null;
+  readonly attemptId: string | null;
+  readonly observedStartUtc: string | null;
+  readonly observedEndUtc: string | null;
+  readonly pqBoundViolation: boolean;
   readonly reportedModel: typeof ALLOWED_MODEL | '<unrecognized>' | null;
   readonly usage: WhitelistedUsage | null;
   readonly tier: PriceTier | null;
@@ -828,11 +848,19 @@ export function readTrustedPrivateFileBytes(
       throw new LedgerIntegrityError('FS_TOCTOU_FILE_MISMATCH');
     }
     if (fst.size > maxBytes) throw new LedgerIntegrityError('FS_FILE_TOO_LARGE');
-    const bytes = io.readFileSync(fd);
-    // Bound the bytes actually returned, not only the stat size (the file can
-    // grow after fstat; a trusted reader must never hand back oversized data).
-    if (bytes.length > maxBytes) throw new LedgerIntegrityError('FS_FILE_TOO_LARGE');
-    return bytes;
+    // P2-05: read AT MOST maxBytes+1 bytes from the verified descriptor. The
+    // file may grow after fstat; a trusted reader must bound allocation before
+    // it happens, never allocate a whole grown file and reject afterwards.
+    const cap = maxBytes + 1;
+    const buf = Buffer.allocUnsafe(cap);
+    let total = 0;
+    while (total < cap) {
+      const read = io.readSync(fd, buf, total, cap - total, null);
+      if (!Number.isInteger(read) || read <= 0) break;
+      total += read;
+    }
+    if (total > maxBytes) throw new LedgerIntegrityError('FS_FILE_TOO_LARGE');
+    return Buffer.from(buf.subarray(0, total));
   } catch (err) {
     if (err instanceof LedgerIntegrityError) throw err;
     throw new LedgerIntegrityError('FS_FILE_READ_FAILED');
@@ -1175,6 +1203,7 @@ const SETTLED_KEYS = new Set([
   'attemptId',
   'requestSha256',
   'responseSha256',
+  'responseByteCount',
   'priceVersion',
   'snapshotSha256',
   'tier',
@@ -1198,6 +1227,7 @@ const OVER_RESERVED_KEYS = new Set([
   'attemptId',
   'requestSha256',
   'responseSha256',
+  'responseByteCount',
   'priceVersion',
   'snapshotSha256',
   'tier',
@@ -1206,10 +1236,20 @@ const OVER_RESERVED_KEYS = new Set([
   'confirmedU',
   'overageU',
   'exceedsCampaignLimit',
+  'pqBoundViolation',
   'permanentStop',
   'reportedModel',
   'reportedModelProvenAsServed',
   'usage',
+  'createdAtUtc',
+]);
+
+const TERMINAL_CONFIRMATION_KEYS = new Set([
+  'schemaVersion',
+  'campaignId',
+  'recordType',
+  'eventSha256',
+  'terminalType',
   'createdAtUtc',
 ]);
 
@@ -1223,6 +1263,9 @@ const UNKNOWN_HELD_KEYS = new Set([
   'attemptId',
   'requestSha256',
   'responseSha256',
+  'responsePrefixSha256',
+  'responseByteCount',
+  'responseComplete',
   'priceVersion',
   'snapshotSha256',
   'unit',
@@ -1375,9 +1418,11 @@ export function loadAndVerifyLedger(
     'events',
     'slot.consumed',
     'exclusive.lock',
+    TERMINAL_CONFIRMATION_FILE,
   ]);
   let lockPresent = false;
   let slotConsumedPresent = false;
+  let terminalConfirmPresent = false;
   for (const name of rootEntries) {
     if (!allowedRootFiles.has(name)) {
       throw new LedgerIntegrityError('FS_UNEXPECTED_ROOT_ENTRY');
@@ -1388,6 +1433,7 @@ export function loadAndVerifyLedger(
       lockPresent = true;
     }
     if (name === 'slot.consumed') slotConsumedPresent = true;
+    if (name === TERMINAL_CONFIRMATION_FILE) terminalConfirmPresent = true;
   }
 
   // Policy
@@ -1395,7 +1441,9 @@ export function loadAndVerifyLedger(
   const policyScan = scanStrictJsonBytes(policyBytes, { requireAllNumbersCanonicalInt: true });
   if (!policyScan.ok) throw new LedgerIntegrityError(`POLICY_${policyScan.errorCode}`);
   const policy = validatePolicyRecord(policyScan.value, euid);
-  const policySha256 = sha256Hex(Buffer.from(encodeCanonicalJson(policy), 'utf8'));
+  // P2-03: bind the EXACT reviewed on-disk bytes, not a reserialization. A
+  // newline-only or equivalent canonical-JSON rewrite must fail genesis check.
+  const policySha256 = sha256Hex(policyBytes);
 
   // Boundary proof
   const boundaryBytes = readTrustedPrivateFileBytes(join(privateRoot, 'boundary-proof.json'), euid, io);
@@ -1428,6 +1476,7 @@ export function loadAndVerifyLedger(
   let prevRawSha = GENESIS_PREV_HASH;
   let heldEvent: HeldEventRecord | null = null;
   let terminalEvent: SettledEventRecord | OverReservedEventRecord | UnknownHeldEventRecord | null = null;
+  let terminalEventSha: string | null = null;
   const seenRequestIds = new Set<string>();
   const seenAttemptIds = new Set<string>();
 
@@ -1515,6 +1564,9 @@ export function loadAndVerifyLedger(
         if (typeof rec['responseSha256'] !== 'string' || !SHA256_HEX_RE.test(rec['responseSha256'])) {
           throw new LedgerIntegrityError('SETTLED_INVALID_RESPONSE_HASH');
         }
+        if (!isNonNegSafeInt(rec['responseByteCount']) || rec['responseByteCount'] === 0) {
+          throw new LedgerIntegrityError('SETTLED_INVALID_RESPONSE_BYTE_COUNT');
+        }
         if (rec['tier'] !== 'peak' && rec['tier'] !== 'offpeak') {
           throw new LedgerIntegrityError('SETTLED_INVALID_TIER');
         }
@@ -1544,6 +1596,12 @@ export function loadAndVerifyLedger(
         if (typeof rec['responseSha256'] !== 'string' || !SHA256_HEX_RE.test(rec['responseSha256'])) {
           throw new LedgerIntegrityError('OVER_RESERVED_INVALID_RESPONSE_HASH');
         }
+        if (!isNonNegSafeInt(rec['responseByteCount']) || rec['responseByteCount'] === 0) {
+          throw new LedgerIntegrityError('OVER_RESERVED_INVALID_RESPONSE_BYTE_COUNT');
+        }
+        if (typeof rec['pqBoundViolation'] !== 'boolean') {
+          throw new LedgerIntegrityError('OVER_RESERVED_INVALID_PQ_FLAG');
+        }
         if (rec['tier'] !== 'peak' && rec['tier'] !== 'offpeak') {
           throw new LedgerIntegrityError('OVER_RESERVED_INVALID_TIER');
         }
@@ -1560,10 +1618,12 @@ export function loadAndVerifyLedger(
           throw new LedgerIntegrityError('OVER_RESERVED_INVALID_AMOUNTS');
         }
         const recomputed = computeConfirmedAmountU(usage, rec['tier']);
+        const amountOver = confirmedU > WORST_CASE_RESERVE_U;
+        const expectedOverage = amountOver ? confirmedU - WORST_CASE_RESERVE_U : 0n;
         if (
           confirmedU !== recomputed ||
-          confirmedU <= WORST_CASE_RESERVE_U ||
-          confirmedU - WORST_CASE_RESERVE_U !== overageU ||
+          (!amountOver && rec['pqBoundViolation'] !== true) ||
+          overageU !== expectedOverage ||
           rec['exceedsCampaignLimit'] !== (confirmedU > BUDGET_LIMIT_U)
         ) {
           throw new LedgerIntegrityError('OVER_RESERVED_RECOMPUTE_MISMATCH');
@@ -1577,6 +1637,25 @@ export function loadAndVerifyLedger(
           (typeof rec['responseSha256'] !== 'string' || !SHA256_HEX_RE.test(rec['responseSha256']))
         ) {
           throw new LedgerIntegrityError('UNKNOWN_HELD_INVALID_RESPONSE_HASH');
+        }
+        if (
+          rec['responsePrefixSha256'] !== null &&
+          (typeof rec['responsePrefixSha256'] !== 'string' || !SHA256_HEX_RE.test(rec['responsePrefixSha256']))
+        ) {
+          throw new LedgerIntegrityError('UNKNOWN_HELD_INVALID_PREFIX_HASH');
+        }
+        if (!isNonNegSafeInt(rec['responseByteCount'])) {
+          throw new LedgerIntegrityError('UNKNOWN_HELD_INVALID_RESPONSE_BYTE_COUNT');
+        }
+        if (typeof rec['responseComplete'] !== 'boolean') {
+          throw new LedgerIntegrityError('UNKNOWN_HELD_INVALID_COMPLETENESS');
+        }
+        // A truncated prefix must never be published as a complete digest.
+        if (rec['responseComplete'] === false && rec['responseSha256'] !== null) {
+          throw new LedgerIntegrityError('UNKNOWN_HELD_PREFIX_AS_COMPLETE');
+        }
+        if (rec['responseComplete'] === true && rec['responsePrefixSha256'] !== null) {
+          throw new LedgerIntegrityError('UNKNOWN_HELD_COMPLETE_WITH_PREFIX');
         }
         if (rec['heldU'] !== WORST_CASE_RESERVE_STR || rec['permanentStop'] !== true) {
           throw new LedgerIntegrityError('UNKNOWN_HELD_INVALID_FLAGS');
@@ -1608,8 +1687,55 @@ export function loadAndVerifyLedger(
       throw new LedgerIntegrityError('LEDGER_SEQUENCE_EXCEEDS_ONE_SHOT');
     }
 
+    if (i === 2) terminalEventSha = fileSha;
     prevRawSha = fileSha;
   }
+
+  // P1-02: reconcile the independently published terminal confirmation against
+  // the terminal event. A single visible final event is NOT sufficient proof of
+  // durable publication; a lost confirmation or a lost event fails closed and
+  // never downgrades an overage/held outcome to a spendable balance.
+  if (terminalEvent !== null) {
+    if (!terminalConfirmPresent) {
+      throw new LedgerIntegrityError('TERMINAL_CONFIRMATION_MISSING');
+    }
+    const confirmBytes = readTrustedPrivateFileBytes(
+      join(privateRoot, TERMINAL_CONFIRMATION_FILE),
+      euid,
+      io,
+    );
+    const confirmScan = scanStrictJsonBytes(confirmBytes, { requireAllNumbersCanonicalInt: true });
+    if (!confirmScan.ok) throw new LedgerIntegrityError('TERMINAL_CONFIRMATION_INVALID');
+    const c = confirmScan.value;
+    if (
+      !isPlainObject(c) ||
+      !checkClosedKeys(c, TERMINAL_CONFIRMATION_KEYS) ||
+      c['schemaVersion'] !== SCHEMA_VERSION ||
+      c['campaignId'] !== CAMPAIGN_ID ||
+      c['recordType'] !== 'TERMINAL_CONFIRMATION' ||
+      c['eventSha256'] !== terminalEventSha ||
+      c['terminalType'] !== terminalEvent.recordType ||
+      typeof c['createdAtUtc'] !== 'string' ||
+      !SAFE_UTC_RE.test(c['createdAtUtc'])
+    ) {
+      throw new LedgerIntegrityError('TERMINAL_CONFIRMATION_MISMATCH');
+    }
+  } else if (terminalConfirmPresent) {
+    throw new LedgerIntegrityError('TERMINAL_CONFIRMATION_WITHOUT_EVENT');
+  }
+
+  // P2-02: bounded provenance and correlation fields (defaults; terminal/held
+  // branches override the fields they can actually prove).
+  const noProvenance = {
+    responsePrefixSha256: null,
+    responseByteCount: 0,
+    responseComplete: false,
+    requestId: null,
+    attemptId: null,
+    observedStartUtc: null,
+    observedEndUtc: null,
+    pqBoundViolation: false,
+  };
 
   // Cross-check slot.consumed against event history
   if (heldEvent === null && slotConsumed !== null) {
@@ -1631,6 +1757,7 @@ export function loadAndVerifyLedger(
   if (heldEvent === null) {
     return {
       ok: true,
+      ...noProvenance,
       privateRoot,
       policy,
       policySha256,
@@ -1661,6 +1788,7 @@ export function loadAndVerifyLedger(
   if (terminalEvent === null) {
     return {
       ok: true,
+      ...noProvenance,
       privateRoot,
       policy,
       policySha256,
@@ -1674,6 +1802,9 @@ export function loadAndVerifyLedger(
       heldU: WORST_CASE_RESERVE_U,
       overReservedU: null,
       consumedRequests: 1,
+      requestId: heldEvent.requestId,
+      attemptId: heldEvent.attemptId,
+      observedStartUtc: heldEvent.createdAtUtc,
       terminalState: 'HELD',
       canSend: false,
       spendableBalanceAvailable: false,
@@ -1692,6 +1823,7 @@ export function loadAndVerifyLedger(
     const settledBig = BigInt(terminalEvent.settledU);
     return {
       ok: true,
+      ...noProvenance,
       privateRoot,
       policy,
       policySha256,
@@ -1712,6 +1844,12 @@ export function loadAndVerifyLedger(
       reasonCode: 'SETTLED_QUOTA_EXHAUSTED',
       requestSha256: terminalEvent.requestSha256,
       responseSha256: terminalEvent.responseSha256,
+      responseByteCount: terminalEvent.responseByteCount,
+      responseComplete: true,
+      requestId: terminalEvent.requestId,
+      attemptId: terminalEvent.attemptId,
+      observedStartUtc: heldEvent.createdAtUtc,
+      observedEndUtc: terminalEvent.createdAtUtc,
       reportedModel: terminalEvent.reportedModel,
       usage: terminalEvent.usage,
       tier: terminalEvent.tier,
@@ -1723,6 +1861,7 @@ export function loadAndVerifyLedger(
     const confirmedBig = BigInt(terminalEvent.confirmedU);
     return {
       ok: true,
+      ...noProvenance,
       privateRoot,
       policy,
       policySha256,
@@ -1742,9 +1881,18 @@ export function loadAndVerifyLedger(
       remainingBudgetU: null,
       reasonCode: terminalEvent.exceedsCampaignLimit
         ? 'OVER_RESERVED_EXCEEDS_CAMPAIGN_LIMIT_STOP'
-        : 'OVER_RESERVED_PERMANENT_STOP',
+        : terminalEvent.pqBoundViolation
+          ? 'OVER_RESERVED_PQ_BOUND_VIOLATION_STOP'
+          : 'OVER_RESERVED_PERMANENT_STOP',
+      pqBoundViolation: terminalEvent.pqBoundViolation,
       requestSha256: terminalEvent.requestSha256,
       responseSha256: terminalEvent.responseSha256,
+      responseByteCount: terminalEvent.responseByteCount,
+      responseComplete: true,
+      requestId: terminalEvent.requestId,
+      attemptId: terminalEvent.attemptId,
+      observedStartUtc: heldEvent.createdAtUtc,
+      observedEndUtc: terminalEvent.createdAtUtc,
       reportedModel: terminalEvent.reportedModel,
       usage: terminalEvent.usage,
       tier: terminalEvent.tier,
@@ -1754,6 +1902,7 @@ export function loadAndVerifyLedger(
 
   return {
     ok: true,
+    ...noProvenance,
     privateRoot,
     policy,
     policySha256,
@@ -1774,6 +1923,13 @@ export function loadAndVerifyLedger(
     reasonCode: `UNKNOWN_HELD_${terminalEvent.reasonCode}`,
     requestSha256: terminalEvent.requestSha256,
     responseSha256: terminalEvent.responseSha256,
+    responsePrefixSha256: terminalEvent.responsePrefixSha256,
+    responseByteCount: terminalEvent.responseByteCount,
+    responseComplete: terminalEvent.responseComplete,
+    requestId: terminalEvent.requestId,
+    attemptId: terminalEvent.attemptId,
+    observedStartUtc: heldEvent.createdAtUtc,
+    observedEndUtc: terminalEvent.createdAtUtc,
     reportedModel: terminalEvent.reportedModel,
     usage: terminalEvent.usage,
     tier: null,
@@ -1843,12 +1999,37 @@ export function commitReservationHeld(
   return { snapshot: reloaded, heldEvent };
 }
 
+function publishTerminalConfirmation(
+  privateRoot: string,
+  eventObj: SettledEventRecord | OverReservedEventRecord | UnknownHeldEventRecord,
+  euid: number,
+  io: LedgerIoAdapter,
+): void {
+  const eventBytes = `${encodeCanonicalJson(eventObj)}\n`;
+  const confirm: TerminalConfirmationRecord = {
+    schemaVersion: SCHEMA_VERSION,
+    campaignId: CAMPAIGN_ID,
+    recordType: 'TERMINAL_CONFIRMATION',
+    eventSha256: sha256Hex(Buffer.from(eventBytes, 'utf8')),
+    terminalType: eventObj.recordType,
+    createdAtUtc: eventObj.createdAtUtc,
+  };
+  atomicWriteImmutableSeqFile(
+    privateRoot,
+    TERMINAL_CONFIRMATION_FILE,
+    Buffer.from(`${encodeCanonicalJson(confirm)}\n`, 'utf8'),
+    euid,
+    io,
+  );
+}
+
 export function commitTerminalSettled(
   privateRoot: string,
   params: {
     readonly requestId: string;
     readonly attemptId: string;
     readonly responseSha256: string;
+    readonly responseByteCount: number;
     readonly tier: PriceTier;
     readonly usage: WhitelistedUsage;
     readonly reportedModel: typeof ALLOWED_MODEL;
@@ -1873,8 +2054,11 @@ export function commitTerminalSettled(
   const usage = validateWhitelistedUsageObject(params.usage);
   const confirmedU = computeConfirmedAmountU(usage, params.tier);
 
+  // P1-03: the per-input/output bounds are independent of the total amount.
+  const pqBoundViolation =
+    usage.prompt_tokens > Number(WORST_CASE_P) || usage.completion_tokens > Number(WORST_CASE_Q);
   let eventObj: SettledEventRecord | OverReservedEventRecord;
-  if (confirmedU <= WORST_CASE_RESERVE_U) {
+  if (confirmedU <= WORST_CASE_RESERVE_U && !pqBoundViolation) {
     eventObj = {
       schemaVersion: SCHEMA_VERSION,
       seq: 3,
@@ -1885,6 +2069,7 @@ export function commitTerminalSettled(
       attemptId: params.attemptId,
       requestSha256: FIXED_REQUEST_SHA256,
       responseSha256: params.responseSha256,
+      responseByteCount: params.responseByteCount,
       priceVersion: PRICE_VERSION,
       snapshotSha256: SNAPSHOT_SHA256,
       tier: params.tier,
@@ -1908,14 +2093,16 @@ export function commitTerminalSettled(
       attemptId: params.attemptId,
       requestSha256: FIXED_REQUEST_SHA256,
       responseSha256: params.responseSha256,
+      responseByteCount: params.responseByteCount,
       priceVersion: PRICE_VERSION,
       snapshotSha256: SNAPSHOT_SHA256,
       tier: params.tier,
       unit: UNIT_NAME,
       reservedU: WORST_CASE_RESERVE_STR,
       confirmedU: confirmedU.toString(),
-      overageU: (confirmedU - WORST_CASE_RESERVE_U).toString(),
+      overageU: confirmedU > WORST_CASE_RESERVE_U ? (confirmedU - WORST_CASE_RESERVE_U).toString() : '0',
       exceedsCampaignLimit: confirmedU > BUDGET_LIMIT_U,
+      pqBoundViolation,
       permanentStop: true,
       reportedModel: params.reportedModel,
       reportedModelProvenAsServed: false,
@@ -1932,6 +2119,7 @@ export function commitTerminalSettled(
     snapshot.policy.ownerUid,
     io,
   );
+  publishTerminalConfirmation(privateRoot, eventObj, snapshot.policy.ownerUid, io);
   return loadAndVerifyLedger(privateRoot, io);
 }
 
@@ -1941,6 +2129,9 @@ export function commitTerminalUnknownHeld(
     readonly requestId: string;
     readonly attemptId: string;
     readonly responseSha256: string | null;
+    readonly responsePrefixSha256: string | null;
+    readonly responseByteCount: number;
+    readonly responseComplete: boolean;
     readonly reasonCode: string;
     readonly reportedModel: typeof ALLOWED_MODEL | '<unrecognized>' | null;
     readonly usage?: WhitelistedUsage | null;
@@ -1962,6 +2153,21 @@ export function commitTerminalUnknownHeld(
   if (params.responseSha256 !== null && !SHA256_HEX_RE.test(params.responseSha256)) {
     throw new LedgerIntegrityError('UNKNOWN_HELD_INVALID_RESPONSE_HASH');
   }
+  if (
+    params.responsePrefixSha256 !== null &&
+    !SHA256_HEX_RE.test(params.responsePrefixSha256)
+  ) {
+    throw new LedgerIntegrityError('UNKNOWN_HELD_INVALID_PREFIX_HASH');
+  }
+  if (!isNonNegSafeInt(params.responseByteCount)) {
+    throw new LedgerIntegrityError('UNKNOWN_HELD_INVALID_RESPONSE_BYTE_COUNT');
+  }
+  if (typeof params.responseComplete !== 'boolean') {
+    throw new LedgerIntegrityError('UNKNOWN_HELD_INVALID_COMPLETENESS');
+  }
+  if (params.responseComplete === false && params.responseSha256 !== null) {
+    throw new LedgerIntegrityError('UNKNOWN_HELD_PREFIX_AS_COMPLETE');
+  }
   if (!SAFE_UTC_RE.test(params.createdAtUtc)) {
     throw new LedgerIntegrityError('UNKNOWN_HELD_INVALID_TIMESTAMP');
   }
@@ -1976,6 +2182,9 @@ export function commitTerminalUnknownHeld(
     attemptId: params.attemptId,
     requestSha256: FIXED_REQUEST_SHA256,
     responseSha256: params.responseSha256,
+    responsePrefixSha256: params.responsePrefixSha256,
+    responseByteCount: params.responseByteCount,
+    responseComplete: params.responseComplete,
     priceVersion: PRICE_VERSION,
     snapshotSha256: SNAPSHOT_SHA256,
     unit: UNIT_NAME,
@@ -1996,5 +2205,6 @@ export function commitTerminalUnknownHeld(
     snapshot.policy.ownerUid,
     io,
   );
+  publishTerminalConfirmation(privateRoot, eventObj, snapshot.policy.ownerUid, io);
   return loadAndVerifyLedger(privateRoot, io);
 }

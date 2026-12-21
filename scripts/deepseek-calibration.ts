@@ -214,6 +214,29 @@ function createDirectHttpsTransport(): CalibrationTransport {
         (res) => {
           const statusCode = res.statusCode ?? 0;
           const headerBytesLength = measureRawHeadersBytes(res.rawHeaders ?? []);
+          // P1-07: capture the response representation at the real HTTPS
+          // callback boundary. The gate rejects any unsupported or
+          // contradictory encoding before usage is parsed or settled.
+          const rawContentEncoding = res.headers['content-encoding'];
+          const rawTransferEncoding = res.headers['transfer-encoding'];
+          const contentEncoding = Array.isArray(rawContentEncoding) ? rawContentEncoding[0] : rawContentEncoding;
+          const transferEncoding = Array.isArray(rawTransferEncoding) ? rawTransferEncoding[0] : rawTransferEncoding;
+          if (contentEncoding !== undefined || transferEncoding !== undefined) {
+            // Non-identity encodings cannot be represented by the fixed
+            // non-streaming JSON contract; stop immediately and keep HELD.
+            res.destroy();
+            req.destroy();
+            finish({
+              ok: false,
+              reasonCode:
+                contentEncoding !== undefined && contentEncoding.toLowerCase() !== 'identity'
+                  ? 'TRANSPORT_UNSUPPORTED_CONTENT_ENCODING'
+                  : 'TRANSPORT_UNSUPPORTED_TRANSFER_ENCODING',
+              statusCode,
+              headerBytesLength,
+            });
+            return;
+          }
 
           if (headerBytesLength > reqConfig.maxHeaderBytes) {
             res.destroy();
@@ -337,6 +360,16 @@ export async function runShippedCalibrationCli(
 ): Promise<CalibrationCommandOutput> {
   const io = overrides.io ?? DEFAULT_LEDGER_IO;
   const parsed = parseCalibrationCliArgs(argv);
+  // P1-06: the production root and the production HTTPS transport are an
+  // inseparable pair. Any assembly that replaces the root, I/O or clock must
+  // inject a synthetic transport and can never select the production one.
+  const syntheticAssembly =
+    overrides.privateRoot !== undefined ||
+    overrides.io !== undefined ||
+    overrides.nowMs !== undefined ||
+    overrides.requestId !== undefined ||
+    overrides.attemptId !== undefined ||
+    overrides.requestTimeoutMs !== undefined;
   let privateRoot: string;
   try {
     privateRoot = overrides.privateRoot ?? resolveOsUserPrivateRoot();
@@ -354,6 +387,19 @@ export async function runShippedCalibrationCli(
     };
   }
   if (parsed.ok && parsed.mode === 'live') {
+    if (syntheticAssembly && typeof overrides.transport !== 'function') {
+      return {
+        exitCode: 2,
+        ok: false,
+        mode: 'live',
+        payload: {
+          ok: false,
+          campaignId: CAMPAIGN_ID,
+          errorCode: 'SYNTHETIC_ASSEMBLY_REQUIRES_SYNTHETIC_TRANSPORT',
+          sent: false,
+        },
+      };
+    }
     // Preserve the established live CLI error ordering: missing/invalid operator
     // credentials fail with exit 2 before any disk/ledger/evidence access.
     if (!validateCalibrationApiKey(env).ok) {
@@ -380,7 +426,7 @@ export async function runShippedCalibrationCli(
       env,
       privateRoot,
       io,
-      transport: overrides.transport ?? createDirectHttpsTransport(),
+      transport: syntheticAssembly ? overrides.transport! : createDirectHttpsTransport(),
       nowMs: overrides.nowMs,
       requestId: overrides.requestId,
       attemptId: overrides.attemptId,
@@ -405,18 +451,11 @@ export async function runShippedCalibrationCli(
 
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
-  let privateRoot = '';
-  try {
-    privateRoot = resolveOsUserPrivateRoot();
-  } catch {
-    process.stderr.write(`${JSON.stringify({ ok: false, campaignId: CAMPAIGN_ID, errorCode: 'UNRESOLVABLE_OS_USER_HOME' })}\n`);
-    process.exitCode = 2;
-    return;
-  }
-
   let result: CalibrationCommandOutput;
   try {
-    result = await runShippedCalibrationCli(argv, process.env, { privateRoot });
+    // No overrides: the real CLI path keeps the fixed OS-user root and the
+    // production HTTPS transport bound together and unreachable from tests.
+    result = await runShippedCalibrationCli(argv, process.env);
   } catch {
     process.stderr.write(
       `${JSON.stringify({ ok: false, campaignId: CAMPAIGN_ID, errorCode: 'CALIBRATION_COMMAND_FAILED', sent: false })}\n`,
