@@ -1,0 +1,69 @@
+{
+  "task": "PF-E1-OWNER-RECORD-01",
+  "setupCommit": "763bce4559de1d9a811d3e63a7947229bb1d12e1",
+  "criteriaSections": {
+    "C1": {
+      "section": "## [C1] Stage 3a: C1 Interfaces, Byte/Count/Depth/Int/Regex Bounds & Strict JSON",
+      "command": "node --test --test-name-pattern='^C1 ' tests/e1-owner-record.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/checks.txt"
+    },
+    "C2": {
+      "section": "## [C2] Stage 3b: C2 Unique Decision Chain & Authority/Interval",
+      "command": "node --test --test-name-pattern='^C2 ' tests/e1-owner-record.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/checks.txt"
+    },
+    "C3": {
+      "section": "## [C3] Stage 3c: C3 Freshness, Valid Window [validFromMs,expiresMs), Superseded & Revoke",
+      "command": "node --test --test-name-pattern='^C3 ' tests/e1-owner-record.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/checks.txt"
+    },
+    "C4": {
+      "section": "## [C4] Stage 3d: C4 Result Shape, Precedence, Hook/Proxy Safety & Static Purity",
+      "command": "node --test --test-name-pattern='^C4 ' tests/e1-owner-record.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/checks.txt"
+    },
+    "C5": {
+      "section": "## [C5] Stage 3e: C5 Independent Digest Recomputation & Lifecycle Replay",
+      "command": "node --test --test-name-pattern='^C5 ' tests/e1-owner-record.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/checks.txt"
+    }
+  },
+  "deliverables": [
+    {
+      "path": "src/core/e1-owner-record.ts",
+      "purpose": "Pure-memory synthetic evaluator core and v1 readonly types",
+      "bytes": 35071,
+      "sha256": "a17d731b8da1c6904c4577777314af0f57568df6c7ba1863bfb6718f5218d5ff"
+    },
+    {
+      "path": "tests/e1-owner-record.test.ts",
+      "purpose": "Node built-in synthetic tests covering C1-C5, independent SHA-256 recomputation, precedence, and static purity",
+      "bytes": 59099,
+      "sha256": "f9a05e7b82ffc9188ff80f28c2867fbcfdb903eaf3aa895b6256f0e7cf767224"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/checks.txt",
+      "purpose": "Staged raw verification evidence for RED, GREENx2, C1-C5 filters, typecheck, E1 regressions, docs:check, and boundary vectors",
+      "bytes": 52187,
+      "sha256": "f42eda092df751be76c688cac0acb301c2fc8aef3b6fbab86dae61591ea19d65"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/manifest.json",
+      "purpose": "Evidence index and upstream deliverable byte/SHA-256 record (self path only; bytes/sha256 recorded in receipt)"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-E1-OWNER-RECORD-01.md",
+      "purpose": "Builder delivery receipt (path only)"
+    }
+  ],
+  "docImpact": [
+    "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/checks.txt",
+    "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/manifest.json"
+  ],
+  "unverified": [
+    "真实私有渠道 ~/.project-flow/owner/ 读写、来源固定、文件归属与权限、唯一原件与存在性未验（本片纯内存核心禁止任何 I/O 与环境访问）",
+    "真实签名/加密、可信独立墙钟、全局历史连续性及使用前撤销完整性未验（同源全量回滚仍返回 fixtureOnly=true / releaseAuthorized=false）",
+    "brief、dispatch、run、managed、cli 与 MCP 入口接线未实现亦未验",
+    "全仓库测试 npm test（非 E1 用例）、gate、独立 reviewer 独审与正式验收未执行"
+  ]
+}
