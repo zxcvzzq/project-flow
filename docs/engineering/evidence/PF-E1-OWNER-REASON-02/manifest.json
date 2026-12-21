@@ -1,0 +1,720 @@
+{
+  "task": "PF-E1-OWNER-REASON-02",
+  "attempt": "attempt02",
+  "state": "READY_FOR_REVIEW",
+  "verifiedAgainst": "44a59f8a50eb516b3130427124adca394d88c8b2",
+  "H": "d94d985ab287f5e98f130d160f539823e2f4413d",
+  "S": "44a59f8a50eb516b3130427124adca394d88c8b2",
+  "tools": {
+    "node": "v24.14.1",
+    "npm": "11.11.0"
+  },
+  "files": [
+    {
+      "path": "src/core/e1-owner-record.ts",
+      "action": "modify",
+      "purpose": "Row3 rejecting cause selection",
+      "absentAtS": false,
+      "bytes": 46708,
+      "sha256": "b12216db5655dfc275fdf336b160021219259d44dc4ce732ae35d26936b68d12"
+    },
+    {
+      "path": "tests/e1-owner-reason-02.test.ts",
+      "action": "add",
+      "purpose": "Synthetic criteria and regression vectors",
+      "absentAtS": true,
+      "bytes": 72123,
+      "sha256": "d909a36cd24d9a3b671d5143f408056e668a5d2384cfaae1ea3a3de3db788e6d"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt",
+      "action": "add",
+      "purpose": "Reversible raw evidence and rerun records",
+      "absentAtS": true,
+      "bytes": 372469,
+      "sha256": "2c22e26b73a63bf08c25e38a95b46915829bd23f466925d7acf103798205c9cc"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-OWNER-REASON-02/manifest.json",
+      "action": "add",
+      "purpose": "Evidence index and digest bindings",
+      "absentAtS": true,
+      "digestOmission": "Self-reference, manifest bytes and SHA-256 are in the receipt."
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md",
+      "action": "add",
+      "purpose": "Chinese builder delivery receipt and manifest digest",
+      "absentAtS": true,
+      "digestOmission": "Receipt embeds the manifest digest. Both are fingerprinted independently by final-byte checks."
+    }
+  ],
+  "baselineCore": {
+    "path": "src/core/e1-owner-record.ts",
+    "gitBlob": "599ef408c7121ff5b75269549aedb2b4ac2211aa",
+    "bytes": 35071,
+    "sha256": "a17d731b8da1c6904c4577777314af0f57568df6c7ba1863bfb6718f5218d5ff"
+  },
+  "frozenInputs": [
+    {
+      "path": "docs/engineering/tasks/PF-E1-OWNER-REASON-02.task.json",
+      "bytes": 16048,
+      "sha256": "30e85e5003ee7de0e316baf9f6e474ccdf02bf544550d0562312fc42439a56aa"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-E1-OWNER-REASON-02.md",
+      "bytes": 26765,
+      "sha256": "6daa9cf3e1dbea9d32d2c1a9016b3d880a67455b171820ebb2139219f9084853"
+    }
+  ],
+  "criteria": {
+    "C1": {
+      "test": "tests/e1-owner-reason-02.test.ts",
+      "checksSection": "§C1",
+      "count": 4
+    },
+    "C2": {
+      "test": "tests/e1-owner-reason-02.test.ts",
+      "checksSection": "§C2",
+      "count": 5
+    },
+    "C3": {
+      "test": "tests/e1-owner-reason-02.test.ts",
+      "checksSection": "§C3",
+      "count": 4
+    },
+    "C4": {
+      "test": "tests/e1-owner-reason-02.test.ts",
+      "checksSection": "§C4",
+      "count": 2
+    },
+    "C5": {
+      "test": "tests/e1-owner-reason-02.test.ts",
+      "checksSection": "§C5"
+    }
+  },
+  "runs": {
+    "red": {
+      "command": "node --test tests/e1-owner-reason-02.test.ts",
+      "cwd": "impl/tmp/reason-attempt02.6LJIIw/red-tree",
+      "exit": 1,
+      "counts": {
+        "tests": 15,
+        "pass": 6,
+        "fail": 9,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "frames": [
+        "red.stdout",
+        "red.stderr",
+        "red.exit"
+      ],
+      "core": {
+        "bytes": 35071,
+        "sha256": "a17d731b8da1c6904c4577777314af0f57568df6c7ba1863bfb6718f5218d5ff"
+      },
+      "test": {
+        "bytes": 72123,
+        "sha256": "d909a36cd24d9a3b671d5143f408056e668a5d2384cfaae1ea3a3de3db788e6d"
+      }
+    },
+    "inherited-replay": {
+      "command": "node --test tests/e1-owner-reason-02.test.ts",
+      "cwd": "impl/repo",
+      "exit": 1,
+      "counts": {
+        "tests": 15,
+        "pass": 14,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "frames": [
+        "inherited-replay.stdout",
+        "inherited-replay.stderr",
+        "inherited-replay.exit"
+      ],
+      "core": {
+        "bytes": 46914,
+        "sha256": "8f8f7ad3e33cb3663ef6a13c51813ef548ca2c0eb1b4aa65d0f5e9c36155d532"
+      },
+      "test": {
+        "bytes": 72123,
+        "sha256": "d909a36cd24d9a3b671d5143f408056e668a5d2384cfaae1ea3a3de3db788e6d"
+      }
+    },
+    "green1": {
+      "command": "node --test tests/e1-owner-reason-02.test.ts",
+      "cwd": "impl/repo",
+      "exit": 0,
+      "counts": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "frames": [
+        "green1.stdout",
+        "green1.stderr",
+        "green1.exit"
+      ],
+      "core": {
+        "bytes": 46708,
+        "sha256": "b12216db5655dfc275fdf336b160021219259d44dc4ce732ae35d26936b68d12"
+      },
+      "test": {
+        "bytes": 72123,
+        "sha256": "d909a36cd24d9a3b671d5143f408056e668a5d2384cfaae1ea3a3de3db788e6d"
+      }
+    },
+    "green2": {
+      "command": "node --test tests/e1-owner-reason-02.test.ts",
+      "cwd": "impl/repo",
+      "exit": 0,
+      "counts": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "frames": [
+        "green2.stdout",
+        "green2.stderr",
+        "green2.exit"
+      ],
+      "core": {
+        "bytes": 46708,
+        "sha256": "b12216db5655dfc275fdf336b160021219259d44dc4ce732ae35d26936b68d12"
+      },
+      "test": {
+        "bytes": 72123,
+        "sha256": "d909a36cd24d9a3b671d5143f408056e668a5d2384cfaae1ea3a3de3db788e6d"
+      }
+    },
+    "old-e1": {
+      "command": "node --test tests/e1-owner-record.test.ts tests/e1-originals.test.ts tests/e1-projection.test.ts tests/e1-preflight.test.ts tests/e1-owner-seal.test.ts",
+      "cwd": "impl/repo",
+      "exit": 0,
+      "counts": {
+        "tests": 344,
+        "pass": 344,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "frames": [
+        "old-e1.stdout",
+        "old-e1.stderr",
+        "old-e1.exit"
+      ]
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "cwd": "impl/repo",
+      "exit": 0,
+      "frames": [
+        "typecheck.stdout",
+        "typecheck.stderr",
+        "typecheck.exit"
+      ]
+    },
+    "docs-initial": {
+      "command": "npm run docs:check",
+      "cwd": "impl/repo",
+      "exit": 0,
+      "frames": [
+        "docs-initial.stdout",
+        "docs-initial.stderr",
+        "docs-initial.exit"
+      ]
+    }
+  },
+  "groups": {
+    "C1": {
+      "command": "node --test --test-name-pattern='^C1 ' tests/e1-owner-reason-02.test.ts",
+      "cwd": "impl/repo",
+      "exit": 0,
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "frames": [
+        "C1.stdout",
+        "C1.stderr",
+        "C1.exit"
+      ]
+    },
+    "C2": {
+      "command": "node --test --test-name-pattern='^C2 ' tests/e1-owner-reason-02.test.ts",
+      "cwd": "impl/repo",
+      "exit": 0,
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "frames": [
+        "C2.stdout",
+        "C2.stderr",
+        "C2.exit"
+      ]
+    },
+    "C3": {
+      "command": "node --test --test-name-pattern='^C3 ' tests/e1-owner-reason-02.test.ts",
+      "cwd": "impl/repo",
+      "exit": 0,
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "frames": [
+        "C3.stdout",
+        "C3.stderr",
+        "C3.exit"
+      ]
+    },
+    "C4": {
+      "command": "node --test --test-name-pattern='^C4 ' tests/e1-owner-reason-02.test.ts",
+      "cwd": "impl/repo",
+      "exit": 0,
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "frames": [
+        "C4.stdout",
+        "C4.stderr",
+        "C4.exit"
+      ]
+    }
+  },
+  "frameIndex": {
+    "C1.stdout": {
+      "bytes": 547,
+      "sha256": "6649e9c6d3cc09f1bb24c6980dd02d1ce4cdc064bebc469420471b263851e54b"
+    },
+    "C1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "C1.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "C2.stdout": {
+      "bytes": 581,
+      "sha256": "392e79c3c0818952d8dd25e1108b2a9fe3a309a34b904be5ae7082575a39ddc3"
+    },
+    "C2.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "C2.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "C3.stdout": {
+      "bytes": 520,
+      "sha256": "dfa4c03f07d6b9040d893a25b8301d972b769edc1fbccc6d16428338e200d143"
+    },
+    "C3.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "C3.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "C4.stdout": {
+      "bytes": 294,
+      "sha256": "733bd163a843e80a143cbd61d749f4522f86ada22f07a23d042f7fa49760e3fb"
+    },
+    "C4.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "C4.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "red.core.ts": {
+      "bytes": 35071,
+      "sha256": "a17d731b8da1c6904c4577777314af0f57568df6c7ba1863bfb6718f5218d5ff"
+    },
+    "red.test.ts": {
+      "bytes": 72123,
+      "sha256": "d909a36cd24d9a3b671d5143f408056e668a5d2384cfaae1ea3a3de3db788e6d"
+    },
+    "inherited.core.ts": {
+      "bytes": 46914,
+      "sha256": "8f8f7ad3e33cb3663ef6a13c51813ef548ca2c0eb1b4aa65d0f5e9c36155d532"
+    },
+    "red.stdout": {
+      "bytes": 14194,
+      "sha256": "cc3cc72a11d87bfae20e5546eb450ad0bd05e4cfa6caeb3de6d742c020d80213"
+    },
+    "red.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "red.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "inherited-replay.stdout": {
+      "bytes": 2977,
+      "sha256": "01b16752335f5c986b3a4d5de05135798ab10a2fa39190291bc7b3c01f725cd9"
+    },
+    "inherited-replay.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "inherited-replay.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "green1.stdout": {
+      "bytes": 1604,
+      "sha256": "6009c1d3f0671941cc7aa743097fdd8deef4ca88d21e47756f8cdaeacec692d8"
+    },
+    "green1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "green1.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "green2.stdout": {
+      "bytes": 1609,
+      "sha256": "fd61514ced6191fb73fe751951101c574a84b4ae167558720eb6ea906b12b1fd"
+    },
+    "green2.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "green2.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "old-e1.stdout": {
+      "bytes": 22326,
+      "sha256": "fe4d65ffacaa0729b7ca8aa1692ef7d542efe53da179c7f55ed180ef38056b0a"
+    },
+    "old-e1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "old-e1.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "typecheck.stdout": {
+      "bytes": 48,
+      "sha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024"
+    },
+    "typecheck.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "typecheck.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "docs-initial.stdout": {
+      "bytes": 121,
+      "sha256": "bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880"
+    },
+    "docs-initial.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs-initial.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "initial-head": {
+      "bytes": 41,
+      "sha256": "edb6f9014435dbe2798dc212c8b1c7e6bd851d494abdfc5ffd66857b73ce8f2f"
+    },
+    "initial-status": {
+      "bytes": 268,
+      "sha256": "cb8deef05bade909aeaa6bcd74ffa97f4a9f2af4664ee1e1e828dbfa7d6ba66f"
+    },
+    "setup-delta": {
+      "bytes": 146,
+      "sha256": "f6f192f1d3463fcc6fd4a9f0abca24f6bceb4089a5cb364a08365c247a68cad7"
+    },
+    "original-core-blob": {
+      "bytes": 41,
+      "sha256": "a97fa42246a7e3d4cc27bc6156d30e67dfcf85d770062ef506899503858a732f"
+    },
+    "contract.stdout": {
+      "bytes": 177,
+      "sha256": "3b3b98842b4954a92355fcf6360031dad583b74bcce59979705dc525f9ee1f11"
+    },
+    "contract.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "contract.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "prior/red.stdout": {
+      "bytes": 13619,
+      "sha256": "7f3a6edcb9e8a365369022a29408cbb9bc1aea9ace3552e53a2e8acccb119e36"
+    },
+    "prior/red.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prior/red.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "prior/green1.stdout": {
+      "bytes": 1602,
+      "sha256": "3155e099946c242ec538eb39e1ed92fd31da6f11394d230598da6e3ce3c98660"
+    },
+    "prior/green1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prior/green1.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "prior/green2.stdout": {
+      "bytes": 1598,
+      "sha256": "fdc1dee337f2183d7ea08c613fd194e2b25a254e57d65af9579fe4b9266e61d8"
+    },
+    "prior/green2.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prior/green2.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "prior/check-initial.stdout": {
+      "bytes": 2114,
+      "sha256": "2ec75f6dca4912af1949458d26c3cd0f71c006fc819965decf4afdc0668fb4cb"
+    },
+    "prior/check-initial.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prior/check-initial.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "prior/check-scaffold-draft-error.stdout": {
+      "bytes": 2114,
+      "sha256": "2ec75f6dca4912af1949458d26c3cd0f71c006fc819965decf4afdc0668fb4cb"
+    },
+    "prior/check-scaffold-draft-error.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prior/check-scaffold-draft-error.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "prior/hygiene-attempt1-wrapper-error.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prior/hygiene-attempt1-wrapper-error.stderr": {
+      "bytes": 645,
+      "sha256": "6eea218da55b01604e40434e74d60b8b3d2e837fbee5c2128f1424ac3e5f09c1"
+    },
+    "prior/hygiene-attempt1-wrapper-error.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "receipt-initial.stdout": {
+      "bytes": 426,
+      "sha256": "5b71b7e17fb237b3cf5e94b0c1b0002024f78a11ab205317a4b08a87180be734"
+    },
+    "receipt-initial.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipt-initial.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "initial-diff-check.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "initial-diff-check.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "initial-diff-check.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "initial-name-status.stdout": {
+      "bytes": 30,
+      "sha256": "013395015aacf4676a85f8ecf57f8b649cbdb4b0eab675aa3926ff65795c126c"
+    },
+    "initial-name-status.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "initial-name-status.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "initial-status-check.stdout": {
+      "bytes": 268,
+      "sha256": "cb8deef05bade909aeaa6bcd74ffa97f4a9f2af4664ee1e1e828dbfa7d6ba66f"
+    },
+    "initial-status-check.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "initial-status-check.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "initial-cached.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "initial-cached.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "initial-cached.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "initial-scope.stdout": {
+      "bytes": 850,
+      "sha256": "7207347afbbe1ddf3c881ae4d47e11528da1a09eb66ce0a50705f848d2c807f1"
+    },
+    "initial-scope.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "initial-scope.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    }
+  },
+  "replay": [
+    "Use Node and npm versions above. Extract S with git archive into a private isolated directory. Preserve paths and the five old test files for C4.",
+    "Decode checks red.core.ts and red.test.ts; validate lengths and hashes and compare core to Git blob at S.",
+    "Install the decoded new test at tests/e1-owner-reason-02.test.ts, then run node --test tests/e1-owner-reason-02.test.ts (exit 1, 9 behavioral assertion failures).",
+    "Replace only the isolated core with the candidate file, verify its bytes and SHA-256 above, then run node --test tests/e1-owner-reason-02.test.ts twice (exit 0 each)."
+  ],
+  "oldGates": {
+    "tests": [
+      "tests/e1-owner-record.test.ts",
+      "tests/e1-originals.test.ts",
+      "tests/e1-projection.test.ts",
+      "tests/e1-preflight.test.ts",
+      "tests/e1-owner-seal.test.ts"
+    ],
+    "counts": {
+      "tests": 344,
+      "pass": 344,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "staticRecordAndSealRuntimeGatesRetained": true
+  },
+  "sourceImpact": {
+    "before": "Unknown version could hide an independent limit; strict numeric prefix could report LIMIT without a delimiter.",
+    "after": "After strict rejection, pick only independently evidenced LIMIT, ENCODING, VERSION, FORMAT in rank order.",
+    "consumer": "Existing evaluateE1OwnerSeal propagates the selected reason into owner.reason and the outer reason.",
+    "constraints": "Strict success and all later rows are unchanged; production source keeps existing imports, API, sampling and fixtures-only flags."
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt",
+      "docs/engineering/evidence/PF-E1-OWNER-REASON-02/manifest.json",
+      "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md"
+    ],
+    "allDeclaredInReceipt": true
+  },
+  "scope": {
+    "modified": [
+      "src/core/e1-owner-record.ts"
+    ],
+    "added": [
+      "tests/e1-owner-reason-02.test.ts",
+      "docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt",
+      "docs/engineering/evidence/PF-E1-OWNER-REASON-02/manifest.json",
+      "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md"
+    ],
+    "preExistingIgnored": [
+      "node_modules"
+    ],
+    "staged": [],
+    "head": "44a59f8a50eb516b3130427124adca394d88c8b2"
+  },
+  "unverified": [
+    "Real identity, origin, authority, clock, rollback, recency, revocation and dual seat",
+    "C6/B4, business entry points and production",
+    "Full npm test, gate and independent audit",
+    "Other runtimes and platforms"
+  ],
+  "initialCheckReturn": {
+    "command": "node src/cli.ts check-return --task=docs/engineering/tasks/PF-E1-OWNER-REASON-02.task.json --receipt=docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md --base=44a59f8a50eb516b3130427124adca394d88c8b2 --json",
+    "cwd": "impl/repo",
+    "exit": 0,
+    "frames": [
+      "receipt-initial.stdout",
+      "receipt-initial.stderr",
+      "receipt-initial.exit"
+    ],
+    "summary": {
+      "errors": 0,
+      "warnings": 1
+    },
+    "warning": {
+      "rule": "CR-12",
+      "severity": "warning",
+      "message": "declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md`",
+      "hint": "Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point",
+      "path": "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md",
+      "line": 22
+    },
+    "doc01Findings": 0
+  },
+  "finalVerification": {
+    "rawCaptureDirectory": "impl/tmp/reason-attempt02.6LJIIw",
+    "filePrefix": "final-",
+    "disposition": "Lead freezes candidate and reviews CR-12 self-listing."
+  }
+}
