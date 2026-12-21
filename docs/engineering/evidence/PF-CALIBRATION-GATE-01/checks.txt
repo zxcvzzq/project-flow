@@ -1,0 +1,167 @@
+PF-CALIBRATION-GATE-01 — R3 bounded rework evidence (callback boundary + evidence honesty)
+Setup base S    = e1a68b13f1fd03f93ce7ade2f235618f6e271cd4
+Frozen R2 F3    = d58e2378d364935465987a328b599a22b0559ed8 (R3 starting point; history untouched)
+R1/R2 raw logs  = immutable git history at F2 cbd1d6c and F3 d58e237
+All R3 commands below ran with TMPDIR=/private/tmp/pf-calibration-gate.ATvheYl7/impl-r3/tmp.
+Zero real --live, zero real credentials, zero real campaign/private root, zero external network.
+R3 raw logs live outside the repository under ROOT/impl-r3/logs/ (r3-*.out/.err, r3-red-fixture/).
+
+R3 closes three CHANGES_REQUESTED P2 items from the independent F3 audit:
+  P2-A  shipped HTTPS callback over-rejected legal transparent representations:
+        absent / Content-Encoding identity / Transfer-Encoding chunked are now
+        accepted; unsupported, duplicate and contradictory values are refused
+        before body parsing with accurate CONTENT vs TRANSFER classification.
+        The closed vocabulary is a single shared predicate used by both the
+        guard layer and the real callback (no boundary drift).
+  P2-B  C8 named-group count corrected from 3 to the replayable 2; every group
+        count recomputed against the final suite.
+  P2-C  a real low-level HTTPS callback-boundary test was added (loader-injected
+        fake inside a spawned driver; no production export, no network).
+
+INDEX
+C1  CLI/import side effects, dependency scope, synthetic-only live args
+C2  Fixed identity, policy, genesis, raw policy bytes, closed records
+C3  BigInt money, budget inequality, lexical rejection
+C4  Boundary/pricing proof, 612800 u reservation, attempt-time coverage
+C5  Filesystem trust, atomic durable persistence, terminal confirmation
+C6  Pre-transport HELD, single-shot replay, freeze on failure
+C7  Fixed HTTPS request, response encoding boundary, transport guards
+C8  Strict closed response/usage, response created attribution
+C9  Settlement, P/Q independent violation, OVER_RESERVED, no refund
+C10 Status provenance, contention, zero sentinel leakage
+C11 RED->GREEN x2, named groups, typecheck, docs, E1, check-return, hashes
+
+---------------------------------------------------------------------------
+C1 — CLI / import side effects / dependency scope
+---------------------------------------------------------------------------
+Command: node --test --test-name-pattern="^C1 " tests/deepseek-calibration-gate.test.ts
+Result: exit 0; 3 pass / 0 fail.
+- Import, default, --dry-run, --status, duplicate/mixed/unknown args: zero key reads, zero disk writes, zero transport calls (counting IoAdapter counts readSync, the bounded read primitive).
+- Bad/missing/control-char keys exercised through runShippedCalibrationCli with a synthetic root and injected transport: exit 2, zero sends. No test launches the real CLI with --live (P2-04).
+- Only Node 24 built-ins; no new dependency; no agent/route/SDK/MCP/old-fixture/billing coupling. The R3 callback-boundary test injects its fakes via a node:module registerHooks loader in a spawned driver; its source strings carry no non-builtin static import (C1 static scan passes).
+- Production root and production HTTPS transport remain inseparable: any override of privateRoot/io/nowMs/ids/timeout requires an injected synthetic transport (SYNTHETIC_ASSEMBLY_REQUIRES_SYNTHETIC_TRANSPORT), and the production constructor is not exported (P1-06).
+Raw: logs/r3-group-C1.out (sha f6f174f55ba569d2ef8d7aaf8af06ddadb99e07f59b72968fa679b4fb74751b3).
+
+---------------------------------------------------------------------------
+C2 — Fixed identity / policy / genesis / raw policy bytes
+---------------------------------------------------------------------------
+Command: node --test --test-name-pattern="^C2 " tests/deepseek-calibration-gate.test.ts
+Result: exit 0; 1 pass / 0 fail.
+Pinned: PF-CALIBRATION-GATE-01 / phase3 / deepseek / official-text / deepseek-flash /
+500000000 u (5 CNY) / max_tokens=16 / maxRequests=1 / retry=0 /
+https://api.deepseek.com/chat/completions / DS-TEXT-20261221 / snapshot
+c6d16c2e547d00dd07afa29ec566e606829c0b89e0667f587529324d36bb9b7b.
+OS-user fixed root independent of cwd/HOME/env. No init/reset/override entrypoint.
+P2-03: policySha256 binds exact on-disk bytes; appending a newline to an unchanged policy fails GENESIS_POLICY_HASH_MISMATCH.
+Closed field sets and hash-chained sequence records are re-verified on every load.
+Raw: logs/r3-group-C2.out (sha 466d5d4303eb18765dc0d9a6b319cc2329e6ad6c5a92c9bbc6e3cc06e2e16bfe).
+
+---------------------------------------------------------------------------
+C3 — BigInt money / budget inequality / lexical rejection
+---------------------------------------------------------------------------
+Command: node --test --test-name-pattern="^C3 " tests/deepseek-calibration-gate.test.ts
+Result: exit 0; 2 pass / 0 fail.
+Unit u = 10^-8 CNY. All amounts/prices/product/comparison are BigInt; persisted amounts are canonical unsigned decimal strings. 499387200 + 612800 == 500000000 authorizes with zero remaining; one extra unit rejects. Non-lexical, negative, fractional, exponent, non-finite, out-of-range, type-confused and >MAX_SAFE_INTEGER cases reject. Pure arithmetic is separated from the one-shot state machine.
+Raw: logs/r3-group-C3.out (sha 8a7102a452d7245c8345212ae6cd0f5f847b555490a41ee9724f6946cd2186ea).
+
+---------------------------------------------------------------------------
+C4 — Boundary / pricing proof / reservation / attempt-time coverage
+---------------------------------------------------------------------------
+Command: node --test --test-name-pattern="^C4 " tests/deepseek-calibration-gate.test.ts
+Result: exit 0; 1 pass / 0 fail.
+3000*200 + 16*800 = 612800 u. Revoked bounds, changed prices, expired windows, hidden retries, unknown fees and old-fixture/local-estimate inputs all block before transport.
+P1-01: a declaration is accepted only when its uncertainty-inclusive UTC interval covers the OBSERVED attempt and the full bounded request window; stale 09:00 window, uncertainty crossing 12:00 band, and unlimited clock uncertainty produce zero sends and zero holds. Operator-declared trust boundary remains disclosed, not proof of provider behavior.
+Raw: logs/r3-group-C4.out (sha dda2767cbb631e99c6f0fdec2e125a7d5554b2acd29809a3fa97ad31d5ac5d20).
+
+---------------------------------------------------------------------------
+C5 — Filesystem trust / atomic persistence / terminal confirmation
+---------------------------------------------------------------------------
+Command: node --test --test-name-pattern="^C5 " tests/deepseek-calibration-gate.test.ts
+Result: exit 0; 3 pass / 0 fail.
+Ancestor/private-dir trust, 0700 dirs, 0600 files, nlink=1, no symlinks/hardlinks/identity drift, O_EXCL lock, exclusive tmp write + fsync file + atomic rename + fsync dir + reopen/readback digest/semantic verification. Short-write, fsync, rename, readback, half-write and truncated-tail faults leave the old ledger safe; multi-process barrier race allows one sender.
+P1-02: after a terminal event is published, an INDEPENDENT root-level terminal.confirm durably binds the event digest; missing confirmation, lost final event, or tampered digest fail closed (TERMINAL_CONFIRMATION_MISSING / _WITHOUT_EVENT / _MISMATCH).
+P2-05: readTrustedPrivateFileBytes reads at most maxBytes+1 before rejecting; a 100-byte file with maxBytes=16 throws FS_FILE_TOO_LARGE with readSync length <= 17.
+Raw: logs/r3-group-C5.out (sha 239b83152a6149100c10828df551595047cd98bb41457ccebc18fead9d3cd3ab).
+
+---------------------------------------------------------------------------
+C6 — Pre-transport HELD / single-shot replay / freeze on failure
+---------------------------------------------------------------------------
+Command: node --test --test-name-pattern="^C6 " tests/deepseek-calibration-gate.test.ts
+Result: exit 0; 1 pass / 0 fail.
+slot.consumed + 000002.json HELD (612800 u) are durably published before transport. Only the call that won the slot may send; same/fresh requestId/attemptId replays in SETTLED/HELD/UNKNOWN_HELD states produce zero extra sends. Failed/aborted/timeout/terminal-write-failure keeps the full hold; no refund.
+P1-05: boundary/tier coverage is revalidated immediately before transport handoff using the observed clock; a clock jump during HELD publication yields PRE_TRANSPORT_TIER_OBSERVATION_UNCOVERED with zero sends and HELD preserved.
+Raw: logs/r3-group-C6.out (sha bbddd926a08221fa6c50cdcf7ed30b4805ebd28ed65ee2643a0c3db58bd0a6b2).
+
+---------------------------------------------------------------------------
+C7 — Fixed HTTPS request / response encoding / transport guards
+---------------------------------------------------------------------------
+Command: node --test --test-name-pattern="^C7 " tests/deepseek-calibration-gate.test.ts
+Result: exit 0; 3 pass / 0 fail. (R3 added one test; count corrected 2 -> 3.)
+Exact literal request bytes (P1-04) reused for reservation and send; single POST, fixed origin/443/path, certificate validation, no redirect/proxy/upgrade/retry/background resend, header <=16 KiB, body <=64 KiB, <=15 s. Fulfillment/getter throws map to closed reasons without unhandledRejection or exception leakage.
+P1-04: fixed request literal pinned to the book's 108 bytes, SHA-256 a3b85d02d2d349713d1256efb3b2de727f59a6d04ad82c312eae476c867ac9de (independent hard-coded bytes test).
+P1-07 (guard layer): the R2 test injects contentEncoding/transferEncoding envelopes through runCalibrationCommand's guard and asserts UNKNOWN_HELD. It does NOT enter the production callback; that fact is now stated honestly.
+R3 P2-A / P2-C (real callback boundary): the added C7 R3 test spawns a driver under `node --import <loader>` whose node:module registerHooks redirects node:https and node:os to test-only fakes. The driver calls runShippedCalibrationCli(['--live'], syntheticKey, {}) with NO overrides (production assembly) and feeds synthetic IncomingMessage-shaped responses to the captured callback. Asserted: absent, Transfer-Encoding chunked (+ mixed-case), Transfer-Encoding identity, Content-Encoding identity (+ mixed-case) all SETTLED once; gzip, br, deflate-transfer, repeated Content-Encoding, repeated Transfer-Encoding, and contradictory gzip+chunked refused before parsing/settlement to UNKNOWN_HELD 612800 u with accurate UNSUPPORTED_CONTENT_ENCODING / UNSUPPORTED_TRANSFER_ENCODING classification; header-size cap still yields TRANSPORT_HEADERS_TOO_LARGE; captured request options (host/port/path/method/agent:false/rejectUnauthorized/SNI/accept-encoding:identity/content-length:108) and the 108-byte body SHA-256 are unchanged; exactly one request per case. No exported bypass, no injectable production transport, no socket, no real key/root.
+Raw: logs/r3-group-C7.out (sha eb8a3cef35c417962d7ff848c7ee74b9557cb45c7ce2ca598ab67f42e0af63a1); driver RED at logs/r3-red-full.out.
+
+---------------------------------------------------------------------------
+C8 — Strict response / usage / created attribution
+---------------------------------------------------------------------------
+Command: node --test --test-name-pattern="^C8 " tests/deepseek-calibration-gate.test.ts
+Result: exit 0; 2 pass / 0 fail. (P2-B: corrected from the non-replayable 3 to the actual 2; both C8 tests pass.)
+Closed top-level/choice/message/usage field sets; prompt = hit + miss; total = prompt + completion; reasoning is a subset of completion; only H/M/O charged once; duplicate/nested/forged/negative/non-canonical/out-of-range/mismatched usage goes UNKNOWN_HELD.
+P1-08: response created (self-reported) must fall within observed attempt start/end +/- RESPONSE_CREATED_TOLERANCE_SEC (300 s); Unix second 1 and far-future values keep the full hold as UNKNOWN_HELD_RESPONSE_CREATED_UNATTRIBUTABLE; within tolerance settles.
+Raw: logs/r3-group-C8.out (sha cc5de52e1a3eaf46bd8fef33fb85099507b2045a2241ce7da4319e02a20a8a65).
+
+---------------------------------------------------------------------------
+C9 — Settlement / P-Q violation / OVER_RESERVED / no refund
+---------------------------------------------------------------------------
+Command: node --test --test-name-pattern="^C9 " tests/deepseek-calibration-gate.test.ts
+Result: exit 0; 1 pass / 0 fail.
+A=H*h+M*m+O*o under the proved tier; A<=reserve releases only the difference, slot never restored; reliable A>reserve records OVER_RESERVED with real A, overage and campaign-limit flag, permanent stop. Duplicate settlement, mixed IDs, terminal overwrite and UNKNOWN->success transitions reject.
+P1-03: prompt_tokens>P=3000 or completion_tokens>Q=16 is checked independently of A; injected P/Q violations record OVER_RESERVED with pqBoundViolation=true and permanent stop.
+Raw: logs/r3-group-C9.out (sha dfbf08fc06ce67ad89a9fd0cc5e9f245cd3e526eab902ca177d5a82dd908dee3).
+
+---------------------------------------------------------------------------
+C10 — Status provenance / contention / zero sentinel leakage
+---------------------------------------------------------------------------
+Command: node --test --test-name-pattern="^C10 " tests/deepseek-calibration-gate.test.ts
+Result: exit 0; 2 pass / 0 fail.
+P2-01: status revalidates the inventory across two reads; a lock present or any changed terminal/balance fact returns exit 1 with contention=true and canSend=false.
+P2-02: a truncated prefix is stored as responsePrefixSha256 with responseByteCount and responseComplete=false; responseSha256 stays null and status never presents a prefix as a complete digest; requestId/attemptId/observed times exposed.
+Synthetic sentinels in headers/meta/errors/model/body never appear in stdout/stderr, exceptions or persisted files; corrupt reads fail closed.
+Raw: logs/r3-group-C10.out (sha 99cca1386ed4ddcea7ec2e5e3efb95f98667f46153c96a98ef9fe9d28ab57171).
+
+---------------------------------------------------------------------------
+C11 — RED, GREEN x2, groups, static checks, E1, check-return
+---------------------------------------------------------------------------
+RED (real behavioral, not import error) — isolated F3 fixture logs/r3-red-fixture:
+  F3 ledger 77333 b4dcf2b2d8afe5abbce00ba9865542bc818293232c932243d1a618ba18d37344
+  F3 gate   64326 a3b4a4ea2240aa3ce9e7655402d567e6f3012eab828c867a38a567a90bf0a66b
+  F3 script 16737 ef225b9f1ee9756664f029205ec2a85d94f12526ec654d5b02c52ad8360e9c93
+  final test 129453 3f0976cef8924507898ac1acf46d6540a3f43c0c54fbecd88ba79121261096a6
+  Command: node --test tests/deepseek-calibration-gate.test.ts
+  Exit 1; 31 tests / 30 pass / 1 fail; stdout 4664 bytes SHA-256 f1c6619e240ecb9352651460d866f014b65f900dd07f0ef7a3324c4386db59e1; stderr 0 bytes (SHA-256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855). Zero ERR_MODULE_NOT_FOUND / SyntaxError / "is not a function". The single failure is the new C7 R3 callback-boundary test: `chunked exit 1 UNKNOWN_HELD_TRANSPORT_UNSUPPORTED_TRANSFER_ENCODING` (legal chunked framing wrongly frozen on F3).
+GREEN (same command on final candidate, two independent runs):
+  Run 1: exit 0; 31 tests / 31 pass / 0 fail; stdout 3640 bytes SHA-256 5ebacdf890d188040e08d1954e9ac8d7077493c0c84f63f3094da8c9ca4f8e57; stderr 0.
+  Run 2: exit 0; 31 tests / 31 pass / 0 fail; stdout 3640 bytes SHA-256 eeb295557d04c08913f09c6b910c844bb26f122efcc369e30913ff144481e908; stderr 0.
+Named groups (all exit 0, stderr 0): see manifest.json criteriaEvidence for per-group SHA-256.
+  C1..C10 pass counts: 3,1,2,1,3,1,3,2,1,2 (total 19). C7 = 3 (R3 added one); C8 = 2 (P2-B correction).
+  "R2 P1-" 8/8; "R2 P2-" 4/4.
+Static:
+  npm run typecheck -> exit 0; stdout 48 bytes SHA-256 a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024.
+  npm run docs:check -> exit 0; stdout 121 bytes SHA-256 bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880.
+  git diff --check -> clean.
+E1 regression suites present in this clone (all exit 0, stderr 0):
+  tests/e1-originals.test.ts 285/285; e1-owner-record.test.ts 19/19; e1-preflight.test.ts 14/14; e1-projection.test.ts 13/13 (331/331 total).
+  NOT RUN: tests/e1-owner-seal.test.ts (the fifth suite recorded on the main baseline) is absent from this clone's lineage; lead must run it on actual main. Not claimed here.
+check-return -> see manifest.json criteriaEvidence.C11.checkReturn (run after receipt freeze).
+Not executed: full repository npm test, gate, commit, push, real --live, real network.
+
+Final seven-file bytes/SHA-256 (receipt/manifest self-reference omitted per prior convention):
+  src/core/deepseek-calibration-ledger.ts      77333  b4dcf2b2d8afe5abbce00ba9865542bc818293232c932243d1a618ba18d37344
+  src/core/deepseek-calibration-gate.ts        66622  9f6f5d6080285e91ba993271c72b126e8ce1734072439e9002358a1524e341ca
+  scripts/deepseek-calibration.ts              16767  64032378fb43ddb1aa4b6e56b458d464abef39bd65e0db21ada68eed71c0b995
+  tests/deepseek-calibration-gate.test.ts     129453  3f0976cef8924507898ac1acf46d6540a3f43c0c54fbecd88ba79121261096a6
+  checks.txt (this file)                        see manifest.json
+  manifest.json                                 see final lead answer
+  交付-PF-CALIBRATION-GATE-01.md                self-reference omitted

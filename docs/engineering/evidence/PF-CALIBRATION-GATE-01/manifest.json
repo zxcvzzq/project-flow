@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-CALIBRATION-GATE-01",
+  "role": "builder",
+  "round": "R3",
+  "deliveryStatus": "READY_FOR_REVIEW",
+  "model": "Codebuddy hy4flash-free (offline synthetic builder)",
+  "setupOid": "e1a68b13f1fd03f93ce7ade2f235618f6e271cd4",
+  "reworkOfOid": "d58e2378d364935465987a328b599a22b0559ed8",
+  "reworkFindings": "independent F3 audit: P0=0, P1=0, P2=3 (P2-A callback over-rejection, P2-B C8 count, P2-C callback-boundary coverage); all three closed in R3",
+  "nodeVersion": "v24.14.1",
+  "priceSnapshot": {
+    "version": "DS-TEXT-20261221",
+    "sha256": "c6d16c2e547d00dd07afa29ec566e606829c0b89e0667f587529324d36bb9b7b"
+  },
+  "docImpact": [
+    "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+    "docs/engineering/evidence/PF-CALIBRATION-GATE-01/manifest.json"
+  ],
+  "experienceAdopted": [
+    "OP-006",
+    "L-002 (partial)"
+  ],
+  "experienceRejected": [
+    "OP-002"
+  ],
+  "files": [
+    {
+      "path": "src/core/deepseek-calibration-ledger.ts",
+      "purpose": "Persistent ledger, filesystem trust, exclusive lock, atomic durable sequencing. Unchanged in R3 (kept in the seven-file list only for scope continuity).",
+      "bytes": 77333,
+      "sha256": "b4dcf2b2d8afe5abbce00ba9865542bc818293232c932243d1a618ba18d37344"
+    },
+    {
+      "path": "src/core/deepseek-calibration-gate.ts",
+      "purpose": "Pre-send BigInt gate, fixed request, strict response/usage validation, single-shot orchestration. R3 adds the shared closed-list transparent-encoding predicate and reuses it in the guard (no boundary drift).",
+      "bytes": 66622,
+      "sha256": "9f6f5d6080285e91ba993271c72b126e8ce1734072439e9002358a1524e341ca"
+    },
+    {
+      "path": "scripts/deepseek-calibration.ts",
+      "purpose": "Shipped CLI entrypoint; production root+HTTPS transport remain inseparable. R3 replaces the callback's header-presence rejection with the shared transparent-representation predicate (absent/identity/chunked accepted; unsupported/duplicate/contradictory refused before parsing).",
+      "bytes": 16767,
+      "sha256": "64032378fb43ddb1aa4b6e56b458d464abef39bd65e0db21ada68eed71c0b995"
+    },
+    {
+      "path": "tests/deepseek-calibration-gate.test.ts",
+      "purpose": "Offline synthetic suite C1-C11 (now 31 tests). R3 adds a loader-injected low-level HTTPS callback-boundary test that drives the real module-private callback with zero sockets; corrects the C8 group count claim and the callback-coverage attribution.",
+      "bytes": 129453,
+      "sha256": "3f0976cef8924507898ac1acf46d6540a3f43c0c54fbecd88ba79121261096a6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "purpose": "R3 evidence log: index C1-C11, real F3 RED, two GREEN runs, named group counts (C7=3, C8=2), typecheck/docs, four present E1 suites, final file hashes; R1/R2 raw archives remain in git history.",
+      "bytes": 17189,
+      "sha256": "4c86df4b13877d4158644fad79885279a293beddc00e3bfb9887821b50428172"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/manifest.json",
+      "purpose": "R3 evidence index (manifest self-size/hash omitted to avoid circularity)."
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md",
+      "purpose": "R3 builder delivery receipt status READY_FOR_REVIEW (self-size/hash omitted).",
+      "bytes": 13255,
+      "sha256": "d2d4326bee9b1f38378f8b7742966c2175cbb4f451ff575b4331a4f23706dc5a"
+    }
+  ],
+  "criteriaEvidence": {
+    "C1": { "command": "node --test --test-name-pattern=\"^C1 \" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "pass": 3, "fail": 0, "rawBytes": 487, "rawSha256": "f6f174f55ba569d2ef8d7aaf8af06ddadb99e07f59b72968fa679b4fb74751b3", "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt", "evidenceSection": "C1" },
+    "C2": { "command": "node --test --test-name-pattern=\"^C2 \" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "pass": 1, "fail": 0, "rawBytes": 240, "rawSha256": "466d5d4303eb18765dc0d9a6b319cc2329e6ad6c5a92c9bbc6e3cc06e2e16bfe", "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt", "evidenceSection": "C2" },
+    "C3": { "command": "node --test --test-name-pattern=\"^C3 \" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "pass": 2, "fail": 0, "rawBytes": 345, "rawSha256": "8a7102a452d7245c8345212ae6cd0f5f847b555490a41ee9724f6946cd2186ea", "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt", "evidenceSection": "C3" },
+    "C4": { "command": "node --test --test-name-pattern=\"^C4 \" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "pass": 1, "fail": 0, "rawBytes": 249, "rawSha256": "dda2767cbb631e99c6f0fdec2e125a7d5554b2acd29809a3fa97ad31d5ac5d20", "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt", "evidenceSection": "C4" },
+    "C5": { "command": "node --test --test-name-pattern=\"^C5 \" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "pass": 3, "fail": 0, "rawBytes": 462, "rawSha256": "239b83152a6149100c10828df551595047cd98bb41457ccebc18fead9d3cd3ab", "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt", "evidenceSection": "C5" },
+    "C6": { "command": "node --test --test-name-pattern=\"^C6 \" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "pass": 1, "fail": 0, "rawBytes": 243, "rawSha256": "bbddd926a08221fa6c50cdcf7ed30b4805ebd28ed65ee2643a0c3db58bd0a6b2", "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt", "evidenceSection": "C6" },
+    "C7": { "command": "node --test --test-name-pattern=\"^C7 \" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "pass": 3, "fail": 0, "rawBytes": 557, "rawSha256": "eb8a3cef35c417962d7ff848c7ee74b9557cb45c7ce2ca598ab67f42e0af63a1", "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt", "evidenceSection": "C7", "note": "R3 callback-boundary test added (2->3); drives real module-private callback via loader-injected fake." },
+    "C8": { "command": "node --test --test-name-pattern=\"^C8 \" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "pass": 2, "fail": 0, "rawBytes": 411, "rawSha256": "cc5de52e1a3eaf46bd8fef33fb85099507b2045a2241ce7da4319e02a20a8a65", "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt", "evidenceSection": "C8", "note": "P2-B correction: actual replay is 2 pass, was overstated as 3." },
+    "C9": { "command": "node --test --test-name-pattern=\"^C9 \" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "pass": 1, "fail": 0, "rawBytes": 246, "rawSha256": "dfbf08fc06ce67ad89a9fd0cc5e9f245cd3e526eab902ca177d5a82dd908dee3", "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt", "evidenceSection": "C9" },
+    "C10": { "command": "node --test --test-name-pattern=\"^C10 \" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "pass": 2, "fail": 0, "rawBytes": 358, "rawSha256": "99cca1386ed4ddcea7ec2e5e3efb95f98667f46153c96a98ef9fe9d28ab57171", "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt", "evidenceSection": "C10" },
+    "C11": {
+      "red": {
+        "command": "node --test tests/deepseek-calibration-gate.test.ts",
+        "target": "isolated F3 fixture at impl-r3/logs/r3-red-fixture: ledger b4dcf2b2d8afe5abbce00ba9865542bc818293232c932243d1a618ba18d37344 (77333), gate a3b4a4ea2240aa3ce9e7655402d567e6f3012eab828c867a38a567a90bf0a66b (64326), script ef225b9f1ee9756664f029205ec2a85d94f12526ec654d5b02c52ad8360e9c93 (16737), final test 3f0976cef8924507898ac1acf46d6540a3f43c0c54fbecd88ba79121261096a6 (129453)",
+        "exitCode": 1,
+        "tests": 31,
+        "pass": 30,
+        "fail": 1,
+        "rawBytes": 4664,
+        "rawSha256": "f1c6619e240ecb9352651460d866f014b65f900dd07f0ef7a3324c4386db59e1",
+        "stderrBytes": 0,
+        "note": "Single behavioral failure is the new C7 R3 callback test: legal Transfer-Encoding chunked wrongly frozen on F3 (UNKNOWN_HELD_TRANSPORT_UNSUPPORTED_TRANSFER_ENCODING). Zero import/syntax errors."
+      },
+      "greenRun1": { "command": "node --test tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "tests": 31, "pass": 31, "fail": 0, "rawBytes": 3640, "rawSha256": "5ebacdf890d188040e08d1954e9ac8d7077493c0c84f63f3094da8c9ca4f8e57", "stderrBytes": 0 },
+      "greenRun2": { "command": "node --test tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "tests": 31, "pass": 31, "fail": 0, "rawBytes": 3640, "rawSha256": "eeb295557d04c08913f09c6b910c844bb26f122efcc369e30913ff144481e908", "stderrBytes": 0 },
+      "groupP1": { "command": "node --test --test-name-pattern=\"R2 P1-\" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "tests": 8, "pass": 8, "fail": 0, "rawBytes": 858, "rawSha256": "b9b0090c3253d9f6d6ff6129bf74e2e4d779383d7452ad1962ef068a09ba3a70" },
+      "groupP2": { "command": "node --test --test-name-pattern=\"R2 P2-\" tests/deepseek-calibration-gate.test.ts", "exitCode": 0, "tests": 4, "pass": 4, "fail": 0, "rawBytes": 453, "rawSha256": "66e0faf1ac3f55ebc8dd011210f1a8467cef818781b4ffcf9b4bba468ac194c3" },
+      "typecheck": { "command": "npm run typecheck", "exitCode": 0, "rawBytes": 48, "rawSha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024" },
+      "docsCheck": { "command": "npm run docs:check", "exitCode": 0, "rawBytes": 121, "rawSha256": "bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880" },
+      "e1SuitesPresent": {
+        "e1-originals.test.ts": { "exitCode": 0, "tests": 285, "pass": 285, "fail": 0 },
+        "e1-owner-record.test.ts": { "exitCode": 0, "tests": 19, "pass": 19, "fail": 0 },
+        "e1-preflight.test.ts": { "exitCode": 0, "tests": 14, "pass": 14, "fail": 0 },
+        "e1-projection.test.ts": { "exitCode": 0, "tests": 13, "pass": 13, "fail": 0 },
+        "total": 331,
+        "notRun": "tests/e1-owner-seal.test.ts is absent from this clone's lineage; lead must run it on actual main. Not claimed."
+      },
+      "checkReturn": {
+        "command": "node src/cli.ts check-return --task=docs/engineering/tasks/PF-CALIBRATION-GATE-01.task.json --receipt=docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md --base=e1a68b13f1fd03f93ce7ade2f235618f6e271cd4 --json",
+        "exitCode": 0,
+        "ok": true,
+        "errors": 0,
+        "warnings": 1,
+        "warningNote": "CR-12 only, for listing the receipt itself in ## 变更文件; left for lead adjudication, check-return rules unchanged.",
+        "rawBytes": 428,
+        "rawSha256": "6398615e15b58c51ab7275cbf20953e62150ce4d4679717d381face207196277"
+      }
+    }
+  },
+  "unverified": [
+    "Real provider Content-Encoding/Transfer-Encoding representations were not observed; the transparent-representation whitelist is covered only by synthetic tests. A mismatch on the single live attempt conservatively freezes the full 612800 u as UNKNOWN_HELD (slot consumed, permanent stop), awaiting manual reconciliation; no claim is made about real provider framing.",
+    "Real --live network/TLS to https://api.deepseek.com/chat/completions, real API key authentication, real DeepSeek billing/settlement and real response packets were not exercised; only offline fakes and isolated private temp roots were used. This delivery is not proof of real TLS, provider, account or billing.",
+    "Operator-preset tier-evidence.json is a declaration only, not cryptographic proof/signature/independent verification; real DS-TEXT-20261221 prices, peak/offpeak/holiday attribution, clock uncertainty, account balance, tail fees, upstream retry billing and actual served model remain unverified.",
+    "The 300s response-created tolerance is a local conservative convention, not proof of provider clock accuracy; irreconcilable timestamps hold the full reserve for manual reconciliation.",
+    "terminal.confirm durability assumes trusted local filesystem/fsync semantics; real power-loss behavior, same-uid hostile path swapping, other hosts/clients, manual ledger deletion and whole-disk rollback are out of scope.",
+    "Full repository test suite (npm test), gate command, commit/push and independent final audit were not executed by this builder; the fifth E1 seal suite is absent from this clone and was not run (lead must run on actual main). Delivery is READY_FOR_REVIEW."
+  ]
+}
