@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-CALIBRATION-GATE-01",
+  "role": "builder",
+  "setupOid": "e1a68b13f1fd03f93ce7ade2f235618f6e271cd4",
+  "nodeVersion": "v24.14.1",
+  "priceSnapshot": {
+    "version": "DS-TEXT-20261221",
+    "sha256": "c6d16c2e547d00dd07afa29ec566e606829c0b89e0667f587529324d36bb9b7b"
+  },
+  "docImpact": [
+    "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+    "docs/engineering/evidence/PF-CALIBRATION-GATE-01/manifest.json"
+  ],
+  "experienceAdopted": [
+    "OP-006",
+    "L-002 (partial)"
+  ],
+  "experienceRejected": [
+    "OP-002"
+  ],
+  "files": [
+    {
+      "path": "src/core/deepseek-calibration-ledger.ts",
+      "purpose": "Persistent ledger, OS filesystem trust verification, cross-process exclusive locking, atomic durable sequencing, and state machine.",
+      "bytes": 67796,
+      "sha256": "2a16bd57f29fcd07fd4035e7bae0a44826849a10ba76831086ef4ebe3b64e7ff"
+    },
+    {
+      "path": "src/core/deepseek-calibration-gate.ts",
+      "purpose": "Pre-send budget BigInt gate, fixed request contract, boundary proof validation, strict response/usage validation, and single-shot orchestration.",
+      "bytes": 44257,
+      "sha256": "82ff993eb5a380eb5d73f2dda2017c9e71c1f48510adc8c409b7f92653ceceda"
+    },
+    {
+      "path": "scripts/deepseek-calibration.ts",
+      "purpose": "Standalone real HTTPS POST CLI entrypoint bound to OS user fixed private root with zero test overrides.",
+      "bytes": 7538,
+      "sha256": "47d448bc64df28a17ea59def9ef3fc36d5ab4392a5d39cabb07111605618b813"
+    },
+    {
+      "path": "tests/deepseek-calibration-gate.test.ts",
+      "purpose": "Offline synthetic verification suite covering C1-C11 (including real multi-process barrier race, fault injection, and sentinel scan).",
+      "bytes": 65715,
+      "sha256": "44075df16a664de6254132104cb602ae319bab18a857ad40b48013b54d206c18"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "purpose": "Preserved verbatim First-Red, double-Green, C1-C10 filtered test runs, typecheck, and docs:check outputs.",
+      "bytes": 17318,
+      "sha256": "a9d9045e061c1ec4a759d58ea6cba920a20cbbc5bbb2afb7a7f14359d1d2cbf5"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/manifest.json",
+      "purpose": "Evidence index and final deliverable checksums (self-size and self-hash omitted to avoid circularity)."
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md",
+      "purpose": "Builder delivery receipt (size and hash omitted to avoid circularity)."
+    }
+  ],
+  "criteriaEvidence": {
+    "C1": {
+      "command": "node --test --test-name-pattern=\"^C1 \" tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "rawBytes": 322,
+      "rawSha256": "66b699642fc951b19db525752d74e0f4df5798c180a02c036a013070d2ef781e",
+      "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "evidenceSection": "SECTION: C1"
+    },
+    "C2": {
+      "command": "node --test --test-name-pattern=\"^C2 \" tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "rawBytes": 237,
+      "rawSha256": "c55499fbb82b1be3c3a95152ef8388793f01a8498dd716286e76239e6a9bfd2e",
+      "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "evidenceSection": "SECTION: C2"
+    },
+    "C3": {
+      "command": "node --test --test-name-pattern=\"^C3 \" tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "rawBytes": 345,
+      "rawSha256": "3e15ffb2fc07ed6efea0da9e04b64c614fbf6c8c6a945237d46d0116fcc3b894",
+      "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "evidenceSection": "SECTION: C3"
+    },
+    "C4": {
+      "command": "node --test --test-name-pattern=\"^C4 \" tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "rawBytes": 249,
+      "rawSha256": "285071051a9efea99cc14724aed034da2d2b9da8ec8fb3109026e40d6ae241ab",
+      "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "evidenceSection": "SECTION: C4"
+    },
+    "C5": {
+      "command": "node --test --test-name-pattern=\"^C5 \" tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "rawBytes": 462,
+      "rawSha256": "59b5ead4a57088cb5bdad3b9009a61dae9ce27f8097cde4e276fd938efa46fd9",
+      "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "evidenceSection": "SECTION: C5"
+    },
+    "C6": {
+      "command": "node --test --test-name-pattern=\"^C6 \" tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "rawBytes": 243,
+      "rawSha256": "afefbe52106c7be8198f44682ff960db08541ca17d274b1df605de93c8275e99",
+      "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "evidenceSection": "SECTION: C6"
+    },
+    "C7": {
+      "command": "node --test --test-name-pattern=\"^C7 \" tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "rawBytes": 282,
+      "rawSha256": "7c55869daa1f1c82f003054aed3ef199afb6aea1d75b914af997beb0644e85e4",
+      "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "evidenceSection": "SECTION: C7"
+    },
+    "C8": {
+      "command": "node --test --test-name-pattern=\"^C8 \" tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "rawBytes": 259,
+      "rawSha256": "aa7be2348af4596a61554fd6c33a2bf5d624a065bcb6aa6da0bd3b43e46cbb78",
+      "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "evidenceSection": "SECTION: C8"
+    },
+    "C9": {
+      "command": "node --test --test-name-pattern=\"^C9 \" tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "rawBytes": 246,
+      "rawSha256": "d32b5bf7489acf7f4e0a81130ef37f743acb952fd63e7720051144e79c4fc218",
+      "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "evidenceSection": "SECTION: C9"
+    },
+    "C10": {
+      "command": "node --test --test-name-pattern=\"^C10 \" tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "rawBytes": 231,
+      "rawSha256": "9d22a407a9b418c44e80ce7a4b0ea191c9b3feacfa2529ff24104e785eaa7d54",
+      "evidenceFile": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "evidenceSection": "SECTION: C10"
+    },
+    "C11": {
+      "firstRed": {
+        "command": "node --test tests/deepseek-calibration-gate.test.ts",
+        "exitCode": 1,
+        "rawBytes": 2906,
+        "rawSha256": "16373fff35a02add16365192f4712ead4bdcb81970e30c0863039b2523c1039c"
+      },
+      "postGreenRun1": {
+        "command": "node --test tests/deepseek-calibration-gate.test.ts",
+        "exitCode": 0,
+        "rawBytes": 1840,
+        "rawSha256": "0746d085673ed1072d4f399da9dbd8c9fd01ebd069491ba39cc19efbcc32f8ca"
+      },
+      "postGreenRun2": {
+        "command": "node --test tests/deepseek-calibration-gate.test.ts",
+        "exitCode": 0,
+        "rawBytes": 1839,
+        "rawSha256": "3cfd92546821549ef502446c86e1477f3762bc3c5ea633e5dd27e0368710e591"
+      },
+      "typecheck": {
+        "command": "npm run typecheck",
+        "exitCode": 0,
+        "rawBytes": 48,
+        "rawSha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024"
+      },
+      "docsCheck": {
+        "command": "npm run docs:check",
+        "exitCode": 0,
+        "rawBytes": 121,
+        "rawSha256": "bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880"
+      },
+      "checkReturn": {
+        "command": "node src/cli.ts check-return --task=docs/engineering/tasks/PF-CALIBRATION-GATE-01.task.json --receipt=docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md --base=e1a68b13f1fd03f93ce7ade2f235618f6e271cd4 --json",
+        "exitCode": 0,
+        "errors": 0,
+        "warnings": 1,
+        "warningNote": "CR-12 warning solely for listing the receipt itself in ## 变更文件",
+        "rawBytes": 428,
+        "rawSha256": "6398615e15b58c51ab7275cbf20953e62150ce4d4679717d381face207196277"
+      }
+    }
+  },
+  "unverified": [
+    "Real --live network call to https://api.deepseek.com/chat/completions, real API key, real TLS handshake, and real DeepSeek billing/settlement.",
+    "Real DeepSeek DS-TEXT-20261221 effective pricing, holiday/workday tier proof, actual served model identity, and tail-fee absence outside offline synthetic contracts.",
+    "Platform/external host limits: manual ledger deletion, whole-disk rollback, code modification, other OS users/hosts, or direct client API calls.",
+    "Full repository test suite (npm test) and gate command intentionally not executed per C11.",
+    "Independent read-only audit of the seven new deliverables (lead / auditor outside this builder attempt)."
+  ]
+}

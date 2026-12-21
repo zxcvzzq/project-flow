@@ -1,0 +1,343 @@
+# PF-CALIBRATION-GATE-01 Evidence Checks Log
+# task_id: PF-CALIBRATION-GATE-01
+# role: builder (offline isolated)
+# setup_oid: e1a68b13f1fd03f93ce7ade2f235618f6e271cd4
+# node_version: v24.14.1
+# price_version: DS-TEXT-20261221
+# snapshot_sha256: c6d16c2e547d00dd07afa29ec566e606829c0b89e0667f587529324d36bb9b7b
+# budget_limit_u: 500000000 (1 u = 10^-8 CNY)
+# worst_case_reserve_u: 612800 (P=3000 * 200 + Q=16 * 800 = 600000 + 12800 = 612800 u)
+# equal_threshold_c_u: 499387200 (499387200 + 612800 = 500000000, remaining = 0)
+
+Final Deliverable Source Checksums:
+- src/core/deepseek-calibration-ledger.ts | bytes=67796 | sha256=2a16bd57f29fcd07fd4035e7bae0a44826849a10ba76831086ef4ebe3b64e7ff
+- src/core/deepseek-calibration-gate.ts | bytes=44257 | sha256=82ff993eb5a380eb5d73f2dda2017c9e71c1f48510adc8c409b7f92653ceceda
+- scripts/deepseek-calibration.ts | bytes=7538 | sha256=47d448bc64df28a17ea59def9ef3fc36d5ab4392a5d39cabb07111605618b813
+- tests/deepseek-calibration-gate.test.ts | bytes=65715 | sha256=44075df16a664de6254132104cb602ae319bab18a857ad40b48013b54d206c18
+
+================================================================================
+SECTION: C1
+================================================================================
+Command: node --test --test-name-pattern="^C1 " tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Stdout Bytes: 322 | Raw SHA-256: 66b699642fc951b19db525752d74e0f4df5798c180a02c036a013070d2ef781e
+<<<RAW_BEGIN: C1.raw.txt>>>
+✔ C1 modules use Node 24 built-ins only with zero coupling to forbidden subsystems (2.01025ms)
+✔ C1 default, --dry-run, --status, and bad args never read key, touch network, or write disk (493.674375ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 595.150041
+<<<RAW_END: C1.raw.txt>>>
+
+================================================================================
+SECTION: C2
+================================================================================
+Command: node --test --test-name-pattern="^C2 " tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Stdout Bytes: 237 | Raw SHA-256: c55499fbb82b1be3c3a95152ef8388793f01a8498dd716286e76239e6a9bfd2e
+<<<RAW_BEGIN: C2.raw.txt>>>
+✔ C2 OS fixed root ignores cwd/HOME/env and ledger rejects tampering, gaps, duplicates, and policy overrides (75.616ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 174.637958
+<<<RAW_END: C2.raw.txt>>>
+
+================================================================================
+SECTION: C3
+================================================================================
+Command: node --test --test-name-pattern="^C3 " tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Stdout Bytes: 345 | Raw SHA-256: 3e15ffb2fc07ed6efea0da9e04b64c614fbf6c8c6a945237d46d0116fcc3b894
+<<<RAW_BEGIN: C3.raw.txt>>>
+✔ C3 exact equality C=499387200 + reserve=612800 <= 500000000 must authorize with 0 remaining (0.691375ms)
+✔ C3 pure BigInt arithmetic rejects non-lexical inputs, handles multiple held items and >MAX_SAFE_INTEGER (0.159834ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.952584
+<<<RAW_END: C3.raw.txt>>>
+
+================================================================================
+SECTION: C4
+================================================================================
+Command: node --test --test-name-pattern="^C4 " tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Stdout Bytes: 249 | Raw SHA-256: 285071051a9efea99cc14724aed034da2d2b9da8ec8fb3109026e40d6ae241ab
+<<<RAW_BEGIN: C4.raw.txt>>>
+✔ C4 blocks any revoked bound, price change, expiry, hidden retry, unknown fee, or old-fixture proof before transport (59.246167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160.345416
+<<<RAW_END: C4.raw.txt>>>
+
+================================================================================
+SECTION: C5
+================================================================================
+Command: node --test --test-name-pattern="^C5 " tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Stdout Bytes: 462 | Raw SHA-256: 59b5ead4a57088cb5bdad3b9009a61dae9ce27f8097cde4e276fd938efa46fd9
+<<<RAW_BEGIN: C5.raw.txt>>>
+✔ C5 rejects untrusted permissions, symlinks, hardlinks, stale locks, and identity drift (10.665542ms)
+✔ C5 same-process concurrency and real multi-process OS barrier race authorize at most 1 send (286.278209ms)
+✔ C5 fault injection across short-write, fsync, rename, readback, half-write, and truncated tail preserves safety (101.638208ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 494.866917
+<<<RAW_END: C5.raw.txt>>>
+
+================================================================================
+SECTION: C6
+================================================================================
+Command: node --test --test-name-pattern="^C6 " tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Stdout Bytes: 243 | Raw SHA-256: afefbe52106c7be8198f44682ff960db08541ca17d274b1df605de93c8275e99
+<<<RAW_BEGIN: C6.raw.txt>>>
+✔ C6 persists HELD before transport and blocks all requestId/attemptId/fresh replays across states (POST <= 1) (106.031584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.372208
+<<<RAW_END: C6.raw.txt>>>
+
+================================================================================
+SECTION: C7
+================================================================================
+Command: node --test --test-name-pattern="^C7 " tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Stdout Bytes: 282 | Raw SHA-256: 7c55869daa1f1c82f003054aed3ef199afb6aea1d75b914af997beb0644e85e4
+<<<RAW_BEGIN: C7.raw.txt>>>
+✔ C7 captures exact request bytes/URL and freezes HELD on 3xx, upgrade, 4xx/429, 5xx, truncation, empty, slow/timeout, cancel, oversized, late events (454.102459ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 590.332791
+<<<RAW_END: C7.raw.txt>>>
+
+================================================================================
+SECTION: C8
+================================================================================
+Command: node --test --test-name-pattern="^C8 " tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Stdout Bytes: 259 | Raw SHA-256: aa7be2348af4596a61554fd6c33a2bf5d624a065bcb6aa6da0bd3b43e46cbb78
+<<<RAW_BEGIN: C8.raw.txt>>>
+✔ C8 validates explicit zero, reasoning subset bounds, rejects mutated/duplicate/nested/Wc/model/tier-ambiguous to UNKNOWN_HELD (44.967709ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.154041
+<<<RAW_END: C8.raw.txt>>>
+
+================================================================================
+SECTION: C9
+================================================================================
+Command: node --test --test-name-pattern="^C9 " tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Stdout Bytes: 246 | Raw SHA-256: d32b5bf7489acf7f4e0a81130ef37f743acb952fd63e7720051144e79c4fc218
+<<<RAW_BEGIN: C9.raw.txt>>>
+✔ C9 settles A<reserve, A==reserve, records OVER_RESERVED (<=limit and >limit), and prevents double-deduct/refund (229.649708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 332.446458
+<<<RAW_END: C9.raw.txt>>>
+
+================================================================================
+SECTION: C10
+================================================================================
+Command: node --test --test-name-pattern="^C10 " tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Stdout Bytes: 231 | Raw SHA-256: 9d22a407a9b418c44e80ce7a4b0ea191c9b3feacfa2529ff24104e785eaa7d54
+<<<RAW_BEGIN: C10.raw.txt>>>
+✔ C10 verifies request/response SHA-256 linkage, --status corrupt safety, and zero sentinel leakage (80.253625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.958708
+<<<RAW_END: C10.raw.txt>>>
+
+================================================================================
+SECTION: C11 — First-Red, Double-Green & Static Checks
+================================================================================
+1) First-Red (legacy compare STOP/EQUAL rejection on C=499387200 + 612800 == 500000000):
+Command: node --test tests/deepseek-calibration-gate.test.ts
+Exit: 1
+Bytes: 2906 | Raw SHA-256: 16373fff35a02add16365192f4712ead4bdcb81970e30c0863039b2523c1039c
+<<<RAW_BEGIN: c11-red.raw.txt>>>
+✔ C1 modules use Node 24 built-ins only with zero coupling to forbidden subsystems (2.350667ms)
+✔ C1 default, --dry-run, --status, and bad args never read key, touch network, or write disk (494.186041ms)
+✔ C2 OS fixed root ignores cwd/HOME/env and ledger rejects tampering, gaps, duplicates, and policy overrides (76.412833ms)
+✖ C3 exact equality C=499387200 + reserve=612800 <= 500000000 must authorize with 0 remaining (1.488334ms)
+✔ C3 pure BigInt arithmetic rejects non-lexical inputs, handles multiple held items and >MAX_SAFE_INTEGER (0.3035ms)
+✔ C4 blocks any revoked bound, price change, expiry, hidden retry, unknown fee, or old-fixture proof before transport (52.596625ms)
+✔ C5 rejects untrusted permissions, symlinks, hardlinks, stale locks, and identity drift (8.365792ms)
+✔ C5 same-process concurrency and real multi-process OS barrier race authorize at most 1 send (307.720333ms)
+✔ C5 fault injection across short-write, fsync, rename, readback, half-write, and truncated tail preserves safety (105.23025ms)
+✔ C6 persists HELD before transport and blocks all requestId/attemptId/fresh replays across states (POST <= 1) (112.858208ms)
+✔ C7 captures exact request bytes/URL and freezes HELD on 3xx, upgrade, 4xx/429, 5xx, truncation, empty, slow/timeout, cancel, oversized, late events (461.765875ms)
+✔ C8 validates explicit zero, reasoning subset bounds, rejects mutated/duplicate/nested/Wc/model/tier-ambiguous to UNKNOWN_HELD (55.944333ms)
+✔ C9 settles A<reserve, A==reserve, records OVER_RESERVED (<=limit and >limit), and prevents double-deduct/refund (232.94875ms)
+✔ C10 verifies request/response SHA-256 linkage, --status corrupt safety, and zero sentinel leakage (82.039208ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2110.1335
+
+✖ failing tests:
+
+test at tests/deepseek-calibration-gate.test.ts:569:1
+✖ C3 exact equality C=499387200 + reserve=612800 <= 500000000 must authorize with 0 remaining (1.488334ms)
+  AssertionError [ERR_ASSERTION]: New calibration gate requires equality (499387200 + 612800 == 500000000) to be authorized, but legacy compare returned STOP/EQUAL
+  
+  'STOP' !== 'BELOW'
+  
+      at TestContext.<anonymous> (file:///private/tmp/pf-calibration-gate.ATvheYl7/impl/repo/tests/deepseek-calibration-gate.test.ts:620:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'STOP',
+    expected: 'BELOW',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+<<<RAW_END: c11-red.raw.txt>>>
+
+2) Post-Green Run 1 (old-fixture import removed; testing final gate comparator):
+Command: node --test tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Bytes: 1840 | Raw SHA-256: 0746d085673ed1072d4f399da9dbd8c9fd01ebd069491ba39cc19efbcc32f8ca
+<<<RAW_BEGIN: c11-green-1.raw.txt>>>
+✔ C1 modules use Node 24 built-ins only with zero coupling to forbidden subsystems (1.870125ms)
+✔ C1 default, --dry-run, --status, and bad args never read key, touch network, or write disk (491.112708ms)
+✔ C2 OS fixed root ignores cwd/HOME/env and ledger rejects tampering, gaps, duplicates, and policy overrides (86.53825ms)
+✔ C3 exact equality C=499387200 + reserve=612800 <= 500000000 must authorize with 0 remaining (0.367333ms)
+✔ C3 pure BigInt arithmetic rejects non-lexical inputs, handles multiple held items and >MAX_SAFE_INTEGER (0.193125ms)
+✔ C4 blocks any revoked bound, price change, expiry, hidden retry, unknown fee, or old-fixture proof before transport (58.244208ms)
+✔ C5 rejects untrusted permissions, symlinks, hardlinks, stale locks, and identity drift (6.707625ms)
+✔ C5 same-process concurrency and real multi-process OS barrier race authorize at most 1 send (292.5735ms)
+✔ C5 fault injection across short-write, fsync, rename, readback, half-write, and truncated tail preserves safety (110.41ms)
+✔ C6 persists HELD before transport and blocks all requestId/attemptId/fresh replays across states (POST <= 1) (116.171417ms)
+✔ C7 captures exact request bytes/URL and freezes HELD on 3xx, upgrade, 4xx/429, 5xx, truncation, empty, slow/timeout, cancel, oversized, late events (485.537625ms)
+✔ C8 validates explicit zero, reasoning subset bounds, rejects mutated/duplicate/nested/Wc/model/tier-ambiguous to UNKNOWN_HELD (45.685166ms)
+✔ C9 settles A<reserve, A==reserve, records OVER_RESERVED (<=limit and >limit), and prevents double-deduct/refund (220.114292ms)
+✔ C10 verifies request/response SHA-256 linkage, --status corrupt safety, and zero sentinel leakage (81.505042ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2097.535583
+<<<RAW_END: c11-green-1.raw.txt>>>
+
+3) Post-Green Run 2:
+Command: node --test tests/deepseek-calibration-gate.test.ts
+Exit: 0
+Bytes: 1839 | Raw SHA-256: 3cfd92546821549ef502446c86e1477f3762bc3c5ea633e5dd27e0368710e591
+<<<RAW_BEGIN: c11-green-2.raw.txt>>>
+✔ C1 modules use Node 24 built-ins only with zero coupling to forbidden subsystems (1.832375ms)
+✔ C1 default, --dry-run, --status, and bad args never read key, touch network, or write disk (486.77125ms)
+✔ C2 OS fixed root ignores cwd/HOME/env and ledger rejects tampering, gaps, duplicates, and policy overrides (70.227875ms)
+✔ C3 exact equality C=499387200 + reserve=612800 <= 500000000 must authorize with 0 remaining (0.305417ms)
+✔ C3 pure BigInt arithmetic rejects non-lexical inputs, handles multiple held items and >MAX_SAFE_INTEGER (0.182167ms)
+✔ C4 blocks any revoked bound, price change, expiry, hidden retry, unknown fee, or old-fixture proof before transport (69.133208ms)
+✔ C5 rejects untrusted permissions, symlinks, hardlinks, stale locks, and identity drift (9.878375ms)
+✔ C5 same-process concurrency and real multi-process OS barrier race authorize at most 1 send (302.205834ms)
+✔ C5 fault injection across short-write, fsync, rename, readback, half-write, and truncated tail preserves safety (106.687042ms)
+✔ C6 persists HELD before transport and blocks all requestId/attemptId/fresh replays across states (POST <= 1) (109.602125ms)
+✔ C7 captures exact request bytes/URL and freezes HELD on 3xx, upgrade, 4xx/429, 5xx, truncation, empty, slow/timeout, cancel, oversized, late events (501.13ms)
+✔ C8 validates explicit zero, reasoning subset bounds, rejects mutated/duplicate/nested/Wc/model/tier-ambiguous to UNKNOWN_HELD (57.259ms)
+✔ C9 settles A<reserve, A==reserve, records OVER_RESERVED (<=limit and >limit), and prevents double-deduct/refund (235.816125ms)
+✔ C10 verifies request/response SHA-256 linkage, --status corrupt safety, and zero sentinel leakage (85.013709ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2134.620625
+<<<RAW_END: c11-green-2.raw.txt>>>
+
+4) TypeScript Check:
+Command: npm run typecheck
+Exit: 0
+Bytes: 48 | Raw SHA-256: a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024
+<<<RAW_BEGIN: typecheck.raw.txt>>>
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+<<<RAW_END: typecheck.raw.txt>>>
+
+5) Docs Check:
+Command: npm run docs:check
+Exit: 0
+Bytes: 121 | Raw SHA-256: bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880
+<<<RAW_BEGIN: docs-check.raw.txt>>>
+
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+<<<RAW_END: docs-check.raw.txt>>>
+
+6) Check-Return Self-Check:
+Command: node src/cli.ts check-return --task=docs/engineering/tasks/PF-CALIBRATION-GATE-01.task.json --receipt=docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md --base=e1a68b13f1fd03f93ce7ade2f235618f6e271cd4 --json
+Exit: 0
+Bytes: 428 | Raw SHA-256: 6398615e15b58c51ab7275cbf20953e62150ce4d4679717d381face207196277
+<<<RAW_BEGIN: check-return.raw.txt>>>
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md","line":24}]}
+<<<RAW_END: check-return.raw.txt>>>
