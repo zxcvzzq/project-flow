@@ -1,0 +1,83 @@
+{
+  "task": "PF-E1-OWNER-SEAL-01",
+  "setupCommit": "bc63e3c90bdbede508509e968ecbca14660e215b",
+  "criteriaSections": {
+    "C1": {
+      "section": "## [C1] Criterion C1: Inputs, Bounds, Capture Safety, Purity & Static Import Disclosure",
+      "command": "node --test --test-name-pattern='^C1 ' tests/e1-owner-seal.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    "C2": {
+      "section": "## [C2] Criterion C2: Originals Reuse & Cross-Layer Binding",
+      "command": "node --test --test-name-pattern='^C2 ' tests/e1-owner-seal.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    "C3": {
+      "section": "## [C3] Criterion C3: Owner Record Reuse, Anchor, Chain, Operations & Rollback Boundary",
+      "command": "node --test --test-name-pattern='^C3 ' tests/e1-owner-seal.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    "C4": {
+      "section": "## [C4] Criterion C4: Full Output Deep Equality, Precedence, P2-01, 2x3x2 Table & V8 Runtime Proof",
+      "command": "node --test --test-name-pattern='^C4 ' tests/e1-owner-seal.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    "C5": {
+      "section": "## [C5] Criterion C5: Independent Recomputation, Lifecycle Replay & Repo Checks",
+      "command": "node --test --test-name-pattern='^C5 ' tests/e1-owner-seal.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    }
+  },
+  "deliverables": [
+    {
+      "path": "src/core/e1-owner-seal.ts",
+      "purpose": "Pure-memory synchronous combination verifier core and readonly v1 result types",
+      "bytes": 22568,
+      "sha256": "6c654c37d7a0c067f763cfc123aec92e42b86d5604ba87bb3c3a7d3bc512336e"
+    },
+    {
+      "path": "tests/e1-owner-seal.test.ts",
+      "purpose": "Node built-in synthetic tests covering C1-C5, 2x3x2 truth table, P2-01 precedence, V8 coverage call observation, and static purity",
+      "bytes": 90353,
+      "sha256": "f7d47115689edbeffa0f2e855f81953d4c37243d63b702ee5792f64855643820"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt",
+      "purpose": "Verification evidence covering RED, dual GREEN, C1-C5 groups, decoded ESM import disclosure, V8 runtime observation, regressions, typecheck, and docs:check",
+      "bytes": 14164,
+      "sha256": "d604e3ebbe3f9be2671563a3e2885cd78e166d375c6fe7621315167bb0b58f26"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json",
+      "purpose": "Evidence index, docImpact reconciliation, write-set audit, and upstream deliverable byte/SHA-256 record (path only; bytes/sha256 recorded in receipt)"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md",
+      "purpose": "Builder delivery receipt (path only)"
+    }
+  ],
+  "docImpact": {
+    "declaredUpdate": [
+      "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt",
+      "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json",
+      "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md"
+    ],
+    "setupReadOnly": [
+      "docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json",
+      "docs/engineering/tasks/任务书-PF-E1-OWNER-SEAL-01.md"
+    ],
+    "reconciled": true
+  },
+  "writeSetAudit": {
+    "head": "bc63e3c90bdbede508509e968ecbca14660e215b",
+    "matchesSetupCommit": true,
+    "allDeliverablesRegularFilesInAllowedPaths": true,
+    "forbiddenPathsUntouched": true,
+    "extraFiles": []
+  },
+  "unverified": [
+    "真实文件系统来源、权限、真实 Astra 原件、真实 ~/.project-flow/owner/ 通道、真实密码学签名/加密、独立可信墙钟、全局历史连续性与使用前撤销完整性未验（纯内存核心禁止任何 I/O 与环境访问）",
+    "brief、dispatch、run、managed、CLI 与 MCP 入口接线未实现亦未验",
+    "全仓库测试 npm test（非 E1 用例）、gate、外部独立 reviewer 独审与正式验收未执行"
+  ]
+}
