@@ -92,3 +92,31 @@ test('C1: JS files pass node --check syntax validation and contain zero forbidde
   assert.match(clientSrc, /conversation\.input\.dock/);
   assert.match(clientSrc, /exports\.inject\s*=/);
 });
+
+test('C1/C4-R1 (P2-03, P2-07): client.js confirms cancel with Host (including rollback-cancel), clears stale confirm UI on failure, and offers Refresh when unwritable', () => {
+  const clientSrc = readText('client.js');
+
+  // Must expose rollback cancellation endpoint integration and check cancellation response before reporting cancelled.
+  assert.match(clientSrc, /\/rollback-cancel/);
+  assert.match(clientSrc, /handleCancelRollback/);
+  assert.equal(/setNotice\(\{\s*kind:\s*'info',\s*text:\s*t\('panel\.status\.cancelled'\)\s*\}\);\s*\}\s*catch\s*\{/.test(clientSrc), false,
+    'handleCancelPreview must not falsely report cancelled when Host call throws');
+
+  // Static check: catch blocks in handlePreview/handleConfirmSave/handleConfirmRollback must clear previewInfo/rollbackInfo.
+  const previewBlock = clientSrc.slice(clientSrc.indexOf('const handlePreview'), clientSrc.indexOf('const handleCancelPreview'));
+  assert.match(previewBlock, /catch[\s\S]*setPreviewInfo\(null\)/, 'handlePreview catch must clear stale previewInfo');
+
+  const saveBlock = clientSrc.slice(clientSrc.indexOf('const handleConfirmSave'), clientSrc.indexOf('const handleRollbackPreview'));
+  assert.match(saveBlock, /!data\.ok[\s\S]*setPreviewInfo\(null\)/, 'handleConfirmSave failure must clear stale previewInfo');
+  assert.match(saveBlock, /catch[\s\S]*setPreviewInfo\(null\)/, 'handleConfirmSave catch must clear stale previewInfo');
+
+  // Refresh button must be rendered outside the state.writable-only block so !state or !state.writable users can retry.
+  const idxDisableAlert = clientSrc.indexOf("t('panel.status.writeDisabled'");
+  const idxWritableFrag = clientSrc.indexOf('state && state.writable && h(');
+  const idxRefresh = clientSrc.lastIndexOf("t('panel.refreshBtn')");
+  assert.ok(idxDisableAlert > 0 && idxWritableFrag > idxDisableAlert);
+  assert.ok(idxRefresh > idxDisableAlert, 'Refresh button must exist');
+  // Ensure there is a Refresh action available when !state or !state.writable.
+  const betweenLoadAndWritable = clientSrc.slice(clientSrc.indexOf('expanded && h('), idxWritableFrag);
+  assert.match(betweenLoadAndWritable, /panel\.refreshBtn/, 'Refresh retry button must render even when state is null or not writable');
+});

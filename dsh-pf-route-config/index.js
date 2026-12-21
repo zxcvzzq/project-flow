@@ -122,7 +122,13 @@ export function apply(ctx) {
           if (req.method === 'POST' && subpath === '/cancel') {
             const body = await readJsonBody(req);
             const result = await service.cancelPreview(caller, body);
-            sendJson(res, 200, result);
+            sendJson(res, result.ok ? 200 : (result.status ?? 400), result);
+            return;
+          }
+          if (req.method === 'POST' && subpath === '/rollback-cancel') {
+            const body = await readJsonBody(req);
+            const result = await service.cancelRollback(caller, body);
+            sendJson(res, result.ok ? 200 : (result.status ?? 400), result);
             return;
           }
           if (req.method === 'POST' && subpath === '/apply') {

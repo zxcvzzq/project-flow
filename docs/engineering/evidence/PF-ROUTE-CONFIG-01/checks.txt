@@ -1,72 +1,82 @@
-# PF-ROUTE-CONFIG-01 Verification Evidence (checks.txt)
-Baseline S: edef7c37df00db56a3136f760baaf4320efc32f5
-Node: v24.14.1 (Host Electron Node: v24.22.3, DSH: 0.3.0-rc.3)
+# PF-ROUTE-CONFIG-01 Verification Evidence (checks.txt · Rework R1)
+Scope Baseline S: edef7c37df00db56a3136f760baaf4320efc32f5
+Prior Candidate F: 54b9b7e6f18d9500fea774c1add94814df2ae0f0
+Node: v24.14.1 (DSH: 0.3.0-rc.3)
 
-## 1. Red-Before-Green (C5)
+## 1. Behavioral Red-Before-Green & Rerun (C1, C2, C3, C5)
 
-### RED Run (prior to implementation, minimal stubs only)
+### Behavioral RED Run (new R1 regression tests run against unmodified candidate F)
 Command: `node --test dsh-pf-route-config/test/*.test.mjs`
+Log: `ROOT/impl-r1/logs/red-run.txt`
 Exit code: 1
-Key output:
-- `dsh-pf-route-config/test/bundle.test.mjs`: 3 failed (`ENOENT package.json`, `ENOENT cordis.patch.yml`, `PF_ROUTE_MODELS_PATH` missing on stub `index.js`)
-- `dsh-pf-route-config/test/routing.test.mjs`: failed (`SyntaxError: The requested module '../src/routing.js' does not provide an export named 'ModelsRoutingError'`)
-- `dsh-pf-route-config/test/service.test.mjs`: failed (`SyntaxError: The requested module '../src/service.js' does not provide an export named 'createRouteConfigService'`)
-Summary: tests 5, pass 0, fail 5
+Summary: tests 17, pass 11, fail 6, cancelled 0, skipped 0, todo 0
+Failing behavioral regression assertions on F:
+- `C1/C4-R1 (P2-03, P2-07)`: `client.js` lacked `/rollback-cancel`, falsely reported cancelled on catch, kept stale preview/rollback confirm boxes on failure, and lacked Refresh button when unwritable.
+- `C2-R1 (P1-02)`: single-line input expanded to multiline; integer-like keys `"2","1","10"` reordered; `-0` mutated to `0`; `1.0`/`1e2`/escapes rewritten; `1.0000000000000001`/`hugeFloat` accepted instead of `LOSSY_INPUT`.
+- `C2-R1 (P2-01)`: `auditor2`/`reviewers`/`reviewer2` allowed writable executors instead of `READ_ONLY_EXECUTOR_REQUIRED`.
+- `C3-R1 (P1-01, P2-02)`: deleted backup reported `POST_WRITE_RESTORED` instead of `POST_WRITE_RECOVERY_FAILED`; valid external write after rename overwritten instead of `POST_WRITE_EXTERNAL_CONFLICT`; post-rename exception reported `WRITE_ABORTED` and dropped `lastWrite`.
+- `C3-R1 (P1-03)`: `beforeRename` external write silently overwritten with `APPLIED` / `ROLLED_BACK`.
+- `C3-R1 (P2-03, P2-04, P2-05, P2-06)`: exact `120000` ms accepted instead of `TOKEN_EXPIRED`; `cancelPreview` accepted unknown/foreign/rollback tokens; `0777`/symlinked parent dir allowed; orphaned backups accumulated.
 
-### GREEN Run 1 & RERUN (C1, C2, C3, C5)
-Command 1: `node --test dsh-pf-route-config/test/bundle.test.mjs`
-Exit code: 0 (pass 3, fail 0, skipped 0)
+### GREEN Run 1 & RERUN 2 (after R1 fixes)
+Command 1: `node --test dsh-pf-route-config/test/bundle.test.mjs` (`ROOT/impl-r1/logs/bundle.test.txt`)
+Exit code: 0 (tests 4, pass 4, fail 0, skipped 0)
 
-Command 2: `node --test dsh-pf-route-config/test/routing.test.mjs`
-Exit code: 0 (pass 4, fail 0, skipped 0)
+Command 2: `node --test dsh-pf-route-config/test/routing.test.mjs` (`ROOT/impl-r1/logs/routing.test.txt`)
+Exit code: 0 (tests 6, pass 6, fail 0, skipped 0)
 
-Command 3: `node --test dsh-pf-route-config/test/service.test.mjs`
-Exit code: 0 (pass 4, fail 0, skipped 0)
+Command 3: `node --test dsh-pf-route-config/test/service.test.mjs` (`ROOT/impl-r1/logs/service.test.txt`)
+Exit code: 0 (tests 7, pass 7, fail 0, skipped 0)
 
-Command 4 (GREEN Run 1): `node --test dsh-pf-route-config/test/*.test.mjs`
-Exit code: 0 (tests 11, pass 11, fail 0, skipped 0)
+Command 4 (GREEN Run 1): `node --test dsh-pf-route-config/test/*.test.mjs` (`ROOT/impl-r1/logs/green-run-1.txt`)
+Exit code: 0 (tests 17, pass 17, fail 0, skipped 0)
 
-Command 5 (GREEN Rerun 2): `node --test dsh-pf-route-config/test/*.test.mjs`
-Exit code: 0 (tests 11, pass 11, fail 0, skipped 0)
+Command 5 (GREEN Rerun 2): `node --test dsh-pf-route-config/test/*.test.mjs` (`ROOT/impl-r1/logs/green-run-2.txt`)
+Exit code: 0 (tests 17, pass 17, fail 0, skipped 0)
 
 ## 2. Repository Checks (C5)
 
-Command: `npm run typecheck` (`tsc --noEmit`)
+Command: `npm run typecheck` (`tsc --noEmit`, `ROOT/impl-r1/logs/typecheck.txt`)
 Exit code: 0
 
-Command: `npm test` (`node --test tests/*.test.ts`)
+Command: `npm test` (`node --test tests/*.test.ts`, `ROOT/impl-r1/logs/npm-test.txt`)
 Exit code: 0 (tests 1922, pass 1922, fail 0, cancelled 0, skipped 0, todo 0)
 
-Command: `npm run docs:check` (`node scripts/check-docs.mjs`)
+Command: `npm run docs:check` (`node scripts/check-docs.mjs`, `ROOT/impl-r1/logs/docs-check.txt`)
 Exit code: 0
 Output: `文档校验通过（启动包 v4.6，工具 0.1.0）。`
 
-## 3. Isolated Real DSH 0.3.0-rc.3 Host & Browser E2E (C4)
+## 3. Isolated Real DSH 0.3.0-rc.3 Host & Browser E2E (C4 · Rework R1)
 
-Isolation domain: `/private/tmp/pf-route-panel-slice.sFx0nY/impl/runtime/c4-host`
-Isolated `PF_ROUTE_MODELS_PATH`: `/private/tmp/pf-route-panel-slice.sFx0nY/impl/runtime/c4-config/models.json`
+Isolation domain: `/private/tmp/pf-route-panel-slice.sFx0nY/impl-r1/runtime/c4-host`
+Isolated `PF_ROUTE_MODELS_PATH`: `/private/tmp/pf-route-panel-slice.sFx0nY/impl-r1/runtime/c4-config/models.json`
 Initial & restored SHA-256: `6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32` (`0600`)
 Proxy: loopback-only (`HTTP_PROXY=http://127.0.0.1:9`, `NO_PROXY=127.0.0.1,localhost,::1`), zero model credentials.
 
 ### Application & Install / Uninstall Logs
-1. Initial install without `-w` failed as expected due to DSH profile `pnpm-workspace.yaml`:
-   `dsh plugin --profile web add <pkg>` -> exit 1 (`ERR_PNPM_ADDING_TO_ROOT`).
-2. Install with `-w`:
-   `dsh plugin --profile web add -w /private/tmp/pf-route-panel-slice.sFx0nY/impl/repo/dsh-pf-route-config` -> exit 0 (`+ @local/dsh-pf-route-config 0.1.0`, added to `dsh.profile.bundles` in `c4-host/dsh-home/profiles/web/package.json`).
-3. Host boot (`--profile web --no-open --host 127.0.0.1 --port 0`):
-   stdout: `dsh web: http://127.0.0.1:52127/?token=[REDACTED]`
-   stderr: empty (0 warnings, 0 errors).
-4. Uninstall cleanup after Host stop:
-   `dsh plugin --profile web remove -w @local/dsh-pf-route-config` -> exit 0 (`- @local/dsh-pf-route-config 0.1.0`); profile `package.json` restored to `["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app"]`; `pgrep -fl "pf-route-panel-slice.*c4-host"` -> none; `c4-config/models.json` SHA-256 restored to `6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32` with zero leftover `.pf-route-*` files.
+1. Install with `-w`:
+   `dsh plugin --profile web add -w /private/tmp/pf-route-panel-slice.sFx0nY/impl-r1/repo/dsh-pf-route-config` -> exit 0 (`+ @local/dsh-pf-route-config 0.1.0`).
+2. Host boot (`--profile web --no-open --host 127.0.0.1 --port 0`):
+   stdout: `http://127.0.0.1:57108/?token=[REDACTED]`
+   stderr: empty (0 bytes, 0 warnings, 0 errors).
+3. Uninstall cleanup after Host stop:
+   `dsh plugin --profile web remove -w @local/dsh-pf-route-config` -> exit 0 (`- @local/dsh-pf-route-config 0.1.0`); profile `package.json` restored to `["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app"]`; `pgrep -fl "impl-r1/runtime/c4-host"` -> none; `c4-config/models.json` SHA-256 restored to `6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32` with zero leftover `.pf-route-*` files.
 
 ### Playwright Real Browser E2E (`e2e-c4.mjs`)
-Exit code: 0 (`C4_E2E_PASS`), `requestsCount=183`, `externalBlocked=0`, `pageErrors=[]`, unexpected `consoleErrors=[]`.
+Exit code: 0 (`C4_E2E_PASS`), `requestsCount=195`, `externalBlocked=0`, `pageErrors=[]`, unexpected `consoleErrors=[]`.
 - Plugins detail (`c4-01-plugins-detail.png`): `@local/dsh-pf-route-config` visible under 已安装插件 with icon, zh/en metadata, and rendered `docs/DETAIL.md`.
 - Dock placement: `[data-testid="pf-route-config-panel"]` mounted in `conversation.input.dock` directly above composer (`panelBottom=485 <= editorTop=507`).
 - Preview & Cancel (`c4-02-zh-preview.png`): zero disk write (`6de9e050...`), zero backup files created, zero token leakage in DOM/localStorage/sessionStorage.
+- Cancel failure feedback (R1): simulated Host 500 on `/cancel` does NOT show cancelled, displays `未能向宿主确认取消`, and clears stale confirm UI.
 - Re-preview & Explicit Confirm (`c4-03-zh-saved.png`): `builder` weighted -> fixed saved atomically (`70292defa80eb0d6186ede0988caeb0174ca50757d071f71adb5a59bb3b78976`), `0600` backup created (`6de9e050...`).
 - Apply replay rejected: `409 TOKEN_REPLAYED`.
 - Negative security checks on live Host: missing UI marker header -> `403`, writable model in `auditor` -> `400 READ_ONLY_EXECUTOR_REQUIRED`, unauthenticated -> `401`.
-- Explicit Rollback (`c4-04-zh-rollback-preview.png`): re-confirmation restored byte-for-byte (`6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32`), rollback replay rejected (`409 TOKEN_REPLAYED`).
+- Explicit Rollback with `/rollback-cancel` check (`c4-04-zh-rollback-preview.png`): rollback cancel hits `/rollback-cancel` (`rollbackCancelHits=1`) with zero disk write; re-preview & confirm restores byte-for-byte (`6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32`), rollback replay rejected (`409 TOKEN_REPLAYED`), zero leftover `.pf-route-backup`/`.pf-route-lock` files.
+- Unwritable Refresh retry (R1): simulated unwritable state shows `当前已禁写` with active `刷新` button; unrouting and clicking `刷新` restores writable controls.
 - Keyboard: `Enter` toggles panel, `Escape` collapses panel (`aria-expanded="false"`).
-- Locale & Theme (`c4-05-en-light.png`, `c4-05-en-dark.png`): `zh-CN` and `en-US` verified live; light theme (`bg: rgba(252, 253, 254, 0.7)`, `color: rgb(15, 17, 21)`) and dark theme (`bg: rgba(48, 49, 54, 0.64)`, `color: rgb(249, 250, 251)`) verified live.
+- Locale & Theme (`c4-05-en-light.png`, `c4-05-en-dark.png`): `zh-CN` and `en-US` verified live; light theme (`bg: rgba(252, 253, 254, 0.7)`, `color: rgb(15, 17, 21)`) and dark theme (`bg: rgba(48, 49, 54, 0.64)`, `color: rgb(249, 250, 251)`, triggered via Playwright `colorScheme='dark'` + DOM `data-theme="dark"`/`.dark`) verified live.
+
+## 4. Disclosed Residual Boundaries
+- Uncooperative external writers: POSIX `rename(2)` offers no unconditional compare-and-swap if an uncooperative external process writes `models.json` in the OS kernel window between the pre-rename SHA-256 re-check and `rename(2)`. Cooperative writers serialize via `.models.json.pf-route-lock`, and post-write verification preserves valid external edits (`POST_WRITE_EXTERNAL_CONFLICT`) rather than overwriting them with backups.
+- POSIX file/parent permissions do not cover OS ACLs or privileged root writers.
+- Dark theme verification in Playwright used `colorScheme='dark'` + root `data-theme="dark"`/`.dark` rather than clicking the DSH Settings appearance toggle.

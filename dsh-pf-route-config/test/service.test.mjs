@@ -219,3 +219,304 @@ test('C3: fault injection (pre-rename untouched, post-rename verification failur
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('C3-R1 (P1-01, P2-02): post-write recovery verifies backup & disk state, preserves external valid writes, and never emits false POST_WRITE_RESTORED or WRITE_ABORTED', async () => {
+  const caller = ownerCaller('peer-r1-recovery');
+
+  // 1. P1-01a: Corrupted target + missing backup -> POST_WRITE_RECOVERY_FAILED (never POST_WRITE_RESTORED).
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      const svc = createRouteConfigService({
+        modelsPath,
+        _testFaultHook: (stage, file) => {
+          if (stage === 'afterRenameCorrupt') {
+            fs.writeFileSync(file, '{"corrupted":true}', { mode: 0o600 });
+            for (const f of fs.readdirSync(dir)) {
+              if (f.includes('.pf-route-backup')) fs.unlinkSync(path.join(dir, f));
+            }
+          }
+        },
+      });
+      const p = await svc.preview(caller, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const res = await svc.apply(caller, { token: p.token, confirm: true });
+      assert.equal(res.ok, false);
+      assert.equal(res.code, 'POST_WRITE_RECOVERY_FAILED');
+      assert.equal(res.message.toLowerCase().includes('restored original'), false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 2. P1-01b: Valid external write right after rename -> preserve external bytes & backup, return POST_WRITE_EXTERNAL_CONFLICT.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      const extObj = JSON.parse(fixtureRaw);
+      extObj['x-custom-top'].env = 'EXTERNAL-AFTER-RENAME';
+      extObj.profiles.planner.prefer = ['alpha-ro'];
+      const extText = JSON.stringify(extObj, null, 2) + '\n';
+
+      const svc = createRouteConfigService({
+        modelsPath,
+        _testFaultHook: (stage, file) => {
+          if (stage === 'afterRenameCorrupt') {
+            fs.writeFileSync(file, extText, { mode: 0o600 });
+          }
+        },
+      });
+      const p = await svc.preview(caller, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const res = await svc.apply(caller, { token: p.token, confirm: true });
+      assert.equal(res.ok, false);
+      assert.equal(res.code, 'POST_WRITE_EXTERNAL_CONFLICT');
+      assert.equal(fs.readFileSync(modelsPath, 'utf8'), extText, 'external valid write must NOT be overwritten');
+      assert.equal(fs.readdirSync(dir).filter((f) => f.includes('.pf-route-backup')).length, 1, 'backup must be kept');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 2b. P1-01c: Corrupted target + valid backup + recovery write failure -> POST_WRITE_RECOVERY_FAILED & backup preserved.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    let dirLocked = false;
+    try {
+      const svc = createRouteConfigService({
+        modelsPath,
+        _testFaultHook: (stage, file) => {
+          if (stage === 'afterRenameCorrupt') {
+            fs.writeFileSync(file, '{"corrupted":true}', { mode: 0o600 });
+            fs.chmodSync(dir, 0o500);
+            dirLocked = true;
+          }
+        },
+      });
+      const p = await svc.preview(caller, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const res = await svc.apply(caller, { token: p.token, confirm: true });
+      assert.equal(res.ok, false);
+      assert.equal(res.code, 'POST_WRITE_RECOVERY_FAILED');
+      assert.equal(res.message.toLowerCase().includes('verified restoration'), false);
+    } finally {
+      if (dirLocked) fs.chmodSync(dir, 0o700);
+      assert.equal(fs.readdirSync(dir).filter((f) => f.includes('.pf-route-backup')).length, 1, 'intact backup must remain on recovery failure');
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 3. P2-02: Exception thrown AFTER renameSync committed -> never WRITE_ABORTED, preserves backup & registers rollback.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      const svc = createRouteConfigService({
+        modelsPath,
+        _testFaultHook: (stage) => {
+          if (stage === 'afterRenameCorrupt') {
+            throw new Error(`injected post-rename fault at ${dir}/secret`);
+          }
+        },
+      });
+      const p = await svc.preview(caller, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const res = await svc.apply(caller, { token: p.token, confirm: true });
+      assert.equal(res.ok, false);
+      assert.notEqual(res.code, 'WRITE_ABORTED', 'must not claim WRITE_ABORTED when disk already changed');
+      assert.equal(res.code, 'WRITE_COMMITTED_UNVERIFIED');
+      const st = await svc.getState(caller);
+      assert.equal(st.canRollback, true, 'must register rollback capability when committed write is on disk');
+      assert.equal(fs.readdirSync(dir).filter((f) => f.includes('.pf-route-backup')).length, 1);
+
+      const rp = await svc.previewRollback(caller);
+      assert.equal(rp.ok, true);
+      const rb = await svc.rollback(caller, { token: rp.token, confirm: true });
+      assert.equal(rb.ok, true);
+      assert.equal(fs.readFileSync(modelsPath, 'utf8'), fixtureRaw);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('C3-R1 (P1-03): detects pre-rename external edits on both apply and rollback, and respects cooperative file lock', async () => {
+  const caller = ownerCaller('peer-r1-lock');
+
+  // 1. Apply beforeRename external write -> aborts before rename, keeps external bytes.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      const extObj = JSON.parse(fixtureRaw);
+      extObj['x-custom-top'].env = 'EXTERNAL-BEFORE-RENAME-APPLY';
+      const extText = JSON.stringify(extObj, null, 2) + '\n';
+
+      const svc = createRouteConfigService({
+        modelsPath,
+        _testFaultHook: (stage) => {
+          if (stage === 'beforeRename') {
+            fs.writeFileSync(modelsPath, extText, { mode: 0o600 });
+          }
+        },
+      });
+      const p = await svc.preview(caller, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const res = await svc.apply(caller, { token: p.token, confirm: true });
+      assert.equal(res.ok, false);
+      assert.equal(res.code, 'CONFLICT_BASE_CHANGED');
+      assert.equal(fs.readFileSync(modelsPath, 'utf8'), extText, 'external write before rename must survive');
+      assert.equal(fs.readdirSync(dir).some((f) => f.includes('.pf-route-tmp') || f.includes('.pf-route-lock')), false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 2. Rollback beforeRename external write -> aborts before rename, keeps external bytes & backup.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      let injectRbConflict = false;
+      const extObj = JSON.parse(fixtureRaw);
+      extObj['x-custom-top'].env = 'EXTERNAL-BEFORE-RENAME-ROLLBACK';
+      const extText = JSON.stringify(extObj, null, 2) + '\n';
+
+      const svc = createRouteConfigService({
+        modelsPath,
+        _testFaultHook: (stage) => {
+          if (injectRbConflict && stage === 'beforeRename') {
+            fs.writeFileSync(modelsPath, extText, { mode: 0o600 });
+          }
+        },
+      });
+      const p = await svc.preview(caller, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const applied = await svc.apply(caller, { token: p.token, confirm: true });
+      assert.equal(applied.ok, true);
+
+      const rp = await svc.previewRollback(caller);
+      assert.equal(rp.ok, true);
+      injectRbConflict = true;
+      const rb = await svc.rollback(caller, { token: rp.token, confirm: true });
+      assert.equal(rb.ok, false);
+      assert.equal(rb.code, 'ROLLBACK_CONFLICT_EXTERNAL_WRITE');
+      assert.equal(fs.readFileSync(modelsPath, 'utf8'), extText, 'external write before rollback rename must survive');
+      assert.equal(fs.readdirSync(dir).filter((f) => f.includes('.pf-route-backup')).length, 1);
+      assert.equal(fs.readdirSync(dir).some((f) => f.includes('.pf-route-tmp') || f.includes('.pf-route-lock')), false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 3. Cooperative sibling lock held by another writer -> fails closed without modifying target or deleting foreign lock.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      const svc = createRouteConfigService({ modelsPath });
+      const p = await svc.preview(caller, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const lockPath = path.join(dir, '.models.json.pf-route-lock');
+      fs.writeFileSync(lockPath, JSON.stringify({ pid: 999999, token: 'foreign' }), { mode: 0o600 });
+
+      const res = await svc.apply(caller, { token: p.token, confirm: true });
+      assert.equal(res.ok, false);
+      assert.equal(res.code, 'LOCK_CONTENDED');
+      assert.equal(fs.readFileSync(modelsPath, 'utf8'), fixtureRaw);
+      assert.equal(fs.existsSync(lockPath), true, 'must not delete lock owned by another writer');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('C3-R1 (P2-03, P2-04, P2-05, P2-06): strict cancel semantics, exact 120000ms TTL, parent dir/symlink safety, and bounded cleanup', async () => {
+  const alice = ownerCaller('peer-alice');
+  const bob = ownerCaller('peer-bob');
+
+  // 1. P2-04: Exact [start, end) TTL boundary: 119999ms valid, 120000ms expired.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      let nowMs = 1_700_000_000_000;
+      const svc = createRouteConfigService({ modelsPath, now: () => nowMs });
+      const pExact = await svc.preview(alice, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      nowMs += 120_000;
+      const aExact = await svc.apply(alice, { token: pExact.token, confirm: true });
+      assert.equal(aExact.ok, false);
+      assert.equal(aExact.code, 'TOKEN_EXPIRED');
+
+      const pOk = await svc.preview(alice, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      nowMs += 119_999;
+      const aOk = await svc.apply(alice, { token: pOk.token, confirm: true });
+      assert.equal(aOk.ok, true);
+
+      const rpExact = await svc.previewRollback(alice);
+      nowMs += 120_000;
+      const rbExact = await svc.rollback(alice, { token: rpExact.token, confirm: true });
+      assert.equal(rbExact.ok, false);
+      assert.equal(rbExact.code, 'TOKEN_EXPIRED');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 2. P2-03: Strict cancelPreview & cancelRollback (rejects missing/unknown/foreign/wrong-kind without deleting).
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      const svc = createRouteConfigService({ modelsPath });
+      const p = await svc.preview(alice, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      assert.equal((await svc.cancelPreview(alice, { token: 'nonexistent' })).ok, false);
+      assert.equal((await svc.cancelPreview(bob, { token: p.token })).ok, false);
+      assert.equal((await svc.apply(alice, { token: p.token, confirm: true })).ok, true);
+
+      const rp = await svc.previewRollback(alice);
+      const wrongKind = await svc.cancelPreview(alice, { token: rp.token });
+      assert.equal(wrongKind.ok, false);
+      assert.equal(wrongKind.code, 'TOKEN_KIND_MISMATCH');
+
+      const cancelRb = await svc.cancelRollback(alice, { token: rp.token });
+      assert.equal(cancelRb.ok, true);
+      assert.equal(cancelRb.code, 'ROLLBACK_CANCELLED');
+      assert.equal((await svc.rollback(alice, { token: rp.token, confirm: true })).ok, false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 3. P2-05: Unsafe parent dir permissions (0777) and symlinked parent dir disable writes.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    const linkDir = `${dir}-symlink-parent`;
+    try {
+      fs.chmodSync(dir, 0o777);
+      const svcDirPerm = createRouteConfigService({ modelsPath });
+      const stPerm = await svcDirPerm.getState(alice);
+      assert.equal(stPerm.writable, false);
+      assert.equal(stPerm.statusCode, 'MODELS_PATH_UNSAFE');
+      fs.chmodSync(dir, 0o700);
+
+      fs.symlinkSync(dir, linkDir);
+      const svcLinkParent = createRouteConfigService({ modelsPath: path.join(linkDir, 'models.json') });
+      const stLink = await svcLinkParent.getState(alice);
+      assert.equal(stLink.writable, false);
+      assert.equal(stLink.statusCode, 'MODELS_PATH_UNSAFE');
+    } finally {
+      if (fs.existsSync(linkDir)) fs.unlinkSync(linkDir);
+      fs.chmodSync(dir, 0o700);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 4. P2-06: Repeated writes clean up superseded backup, keeping at most 1 active backup and 0 after rollback.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      const svc = createRouteConfigService({ modelsPath });
+      const p1 = await svc.preview(alice, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      assert.equal((await svc.apply(alice, { token: p1.token, confirm: true })).ok, true);
+      assert.equal(fs.readdirSync(dir).filter((f) => f.includes('.pf-route-backup')).length, 1);
+
+      const p2 = await svc.preview(alice, { target: 'ops', prefer: ['gamma-fast'], mode: 'fixed' });
+      assert.equal((await svc.apply(alice, { token: p2.token, confirm: true })).ok, true);
+      assert.equal(fs.readdirSync(dir).filter((f) => f.includes('.pf-route-backup')).length, 1, 'superseded backup must be cleaned');
+
+      const rp = await svc.previewRollback(alice);
+      assert.equal((await svc.rollback(alice, { token: rp.token, confirm: true })).ok, true);
+      assert.equal(fs.readdirSync(dir).filter((f) => f.includes('.pf-route-backup')).length, 0);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});

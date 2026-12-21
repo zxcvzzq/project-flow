@@ -176,3 +176,135 @@ test('C2: rejects malformed structures, dangerous keys, non-own/unknown refs, bl
     assert.equal(res.ok, false, `expected failure for ${JSON.stringify(req)}`);
   }
 });
+
+test('C2-R1 (P1-02): preserves single-line layout, integer-like key order, string escapes, and -0/1.0/1e2 byte-for-byte outside target fields', () => {
+  // 1. Single-line minified input stays single-line and preserves non-target substrings verbatim.
+  const singleLine = JSON.stringify(JSON.parse(fixtureRaw));
+  const singleRes = previewRouteChange(singleLine, {
+    target: 'builder',
+    prefer: ['gamma-fast', 'alpha-high'],
+    mode: 'fixed',
+  });
+  assert.equal(singleRes.ok, true);
+  assert.equal(singleRes.nextText.includes('\n'), false, 'single-line input must stay single-line');
+  assert.equal(singleRes.nextText.includes('"preserveOrder":["first","second"]'), true);
+
+  // 2. Integer-style keys ("2", "1", "10") keep source order both outside and inside target profile.
+  const withIntKeys = fixtureRaw
+    .replace(
+      '"env": "synthetic-isolated",',
+      '"2": "two",\n    "1": "one",\n    "10": "ten",\n    "env": "synthetic-isolated",',
+    )
+    .replace(
+      '"x-profile-tag": "keep-builder"',
+      '"2": "p-two",\n      "1": "p-one",\n      "10": "p-ten",\n      "x-profile-tag": "keep-builder"',
+    );
+  const intKeyRes = previewRouteChange(withIntKeys, {
+    target: 'builder',
+    prefer: ['beta-std', 'alpha-high'],
+    mode: 'adaptive',
+  });
+  assert.equal(intKeyRes.ok, true);
+  const topSnippet = '"2": "two",\n    "1": "one",\n    "10": "ten",\n    "env": "synthetic-isolated",';
+  assert.equal(intKeyRes.nextText.includes(topSnippet), true, 'top-level integer-style key order must be preserved');
+  const profSnippet = '"2": "p-two",\n      "1": "p-one",\n      "10": "p-ten",\n      "x-profile-tag": "keep-builder"';
+  assert.equal(intKeyRes.nextText.includes(profSnippet), true, 'target-profile integer-style key order must be preserved');
+
+  // 3. String escapes and non-canonical safe numbers (-0, 1.0, 1e2, 600000.0, 6e5) keep exact raw tokens & Object.is(-0, -0).
+  const withLiterals = fixtureRaw
+    .replace(
+      '"env": "synthetic-isolated",',
+      [
+        '"env": "synthetic-isolated",',
+        '    "minusZero": -0,',
+        '    "onePointZero": 1.0,',
+        '    "sci": 1e2,',
+        '    "escaped": "caf\\u00e9\\/x",',
+        '    "tab": "a\\u0009b",',
+      ].join('\n'),
+    )
+    .replace('"timeoutMs": 600000,', '"timeoutMs": 600000.0,')
+    .replace('"timeoutMs": 900000', '"timeoutMs": 9e5')
+    .replace('"x-ext": "keep-exec-rw"', '"x-ext": "keep-exec-rw",\n      "minusZero": -0')
+    .replace('"x-profile-tag": "keep-builder"', '"x-profile-tag": "keep-builder",\n      "x-minusZero": -0');
+
+  const litRes = previewRouteChange(withLiterals, {
+    target: 'builder',
+    prefer: ['gamma-fast', 'alpha-high'],
+    mode: 'fixed',
+  });
+  assert.equal(litRes.ok, true, `expected ok for PF-compatible literals: ${litRes.message ?? ''}`);
+  for (const exactSub of [
+    '"minusZero": -0,',
+    '"onePointZero": 1.0,',
+    '"sci": 1e2,',
+    '"escaped": "caf\\u00e9\\/x",',
+    '"tab": "a\\u0009b",',
+    '"timeoutMs": 600000.0,',
+    '"timeoutMs": 9e5',
+    '"x-minusZero": -0',
+  ]) {
+    assert.equal(litRes.nextText.includes(exactSub), true, `literal lost or rewritten: ${exactSub}`);
+  }
+  const reparsed = JSON.parse(litRes.nextText);
+  assert.equal(Object.is(reparsed['x-custom-top'].minusZero, -0), true, 'top-level -0 value must stay -0');
+  assert.equal(Object.is(reparsed.executors['synth-rw'].minusZero, -0), true, 'executor -0 value must stay -0');
+  assert.equal(Object.is(reparsed.profiles.builder['x-minusZero'], -0), true, 'target profile non-target -0 value must stay -0');
+
+  // 4. Precision-losing numbers must fail closed with LOSSY_INPUT.
+  const lossyPayloads = [
+    fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "precise": 1.0000000000000001,'),
+    fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "bigFloat": 9007199254740993.0,'),
+    fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "hugeFloat": 9007199254740993000000000000000000000000.0,'),
+    fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "underflow": 1e-400,'),
+    fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "overflow": 1e400,'),
+  ];
+  for (const payload of lossyPayloads) {
+    assert.throws(
+      () => parseModelsConfigStrict(payload),
+      (err) => err instanceof ModelsRoutingError && err.code === 'LOSSY_INPUT',
+      'precision-losing number must throw LOSSY_INPUT',
+    );
+    const res = previewRouteChange(payload, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+    assert.equal(res.ok, false);
+    assert.equal(res.code, 'LOSSY_INPUT');
+  }
+});
+
+test('C2-R1 (P2-01): enforces readOnly===true across all auditor* and reviewer* wildcard names (auditor2, reviewers, reviewer2)', () => {
+  const extended = JSON.parse(fixtureRaw);
+  extended.profiles.auditor2 = { prefer: ['alpha-ro'] };
+  extended.profiles.reviewer2 = { prefer: ['delta-ro'] };
+  extended.roles.reviewers = 'custom-audit-target';
+  const extendedRaw = JSON.stringify(extended, null, 2) + '\n';
+
+  for (const target of ['auditor2', 'reviewer2', 'reviewers', 'auditorX']) {
+    if (target === 'auditorX') {
+      const withX = JSON.parse(extendedRaw);
+      withX.profiles.auditorX = { prefer: ['alpha-ro'] };
+      const res = previewRouteChange(JSON.stringify(withX, null, 2), {
+        target: 'auditorX',
+        prefer: ['beta-std'],
+        mode: 'fixed',
+      });
+      assert.equal(res.ok, false);
+      assert.equal(res.code, 'READ_ONLY_EXECUTOR_REQUIRED');
+      continue;
+    }
+    const res = previewRouteChange(extendedRaw, {
+      target,
+      prefer: ['alpha-high'],
+      mode: 'fixed',
+    });
+    assert.equal(res.ok, false, `must reject writable executor for ${target}`);
+    assert.equal(res.code, 'READ_ONLY_EXECUTOR_REQUIRED');
+  }
+
+  // Tampered existing config with writable executor on auditor2/reviewers must also fail parse.
+  const tampered = JSON.parse(extendedRaw);
+  tampered.profiles.auditor2.prefer = ['alpha-high'];
+  assert.throws(
+    () => parseModelsConfigStrict(JSON.stringify(tampered)),
+    (err) => err instanceof ModelsRoutingError && err.code === 'READ_ONLY_EXECUTOR_REQUIRED',
+  );
+});

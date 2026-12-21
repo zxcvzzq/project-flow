@@ -42,6 +42,7 @@ window.__ModuleLoader__.load({
       'panel.rollbackTitle': 'Confirm Rollback to Previous Bytes',
       'panel.confirmRollbackBtn': 'Confirm Rollback',
       'panel.status.cancelled': 'Preview cancelled; zero bytes written.',
+      'panel.status.cancelFailed': 'Cancellation could not be confirmed ({reason}); please refresh and retry.',
       'panel.status.saved': 'Saved atomically with 0600 backup.',
       'panel.status.rolledBack': 'Rolled back to exact pre-write bytes.',
       'panel.status.writeDisabled': 'Writes disabled: {reason}',
@@ -79,6 +80,7 @@ window.__ModuleLoader__.load({
       'panel.rollbackTitle': '确认撤回至上次写入前原字节',
       'panel.confirmRollbackBtn': '确认撤回',
       'panel.status.cancelled': '已取消预览，未执行任何写入。',
+      'panel.status.cancelFailed': '未能向宿主确认取消（{reason}）；请刷新重试。',
       'panel.status.saved': '已原子保存并生成 0600 备份。',
       'panel.status.rolledBack': '已精确撤回至写入前原字节。',
       'panel.status.writeDisabled': '当前已禁写：{reason}',
@@ -96,7 +98,12 @@ window.__ModuleLoader__.load({
         init.body = JSON.stringify(body ?? {});
       }
       const response = await window.fetch(API_BASE + path, init);
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        data = { ok: false, code: `HTTP_${response.status}`, message: `Non-JSON response (HTTP ${response.status})` };
+      }
       return { httpStatus: response.status, data };
     }
 
@@ -131,11 +138,12 @@ window.__ModuleLoader__.load({
         setAddChoice(candidates[0] || '');
       }, []);
 
-      const loadState = useCallback(async () => {
+      const loadState = useCallback(async ({ preserveNotice = false } = {}) => {
         setBusy(true);
+        if (!preserveNotice) setNotice(null);
         try {
-          const { data } = await callHost('/state', 'GET');
-          if (data.ok && data.state) {
+          const { httpStatus, data } = await callHost('/state', 'GET');
+          if (httpStatus >= 200 && httpStatus < 300 && data.ok && data.state) {
             setState(data.state);
             syncDraftToProfile(data.state, selectedTarget);
           } else {
@@ -202,12 +210,12 @@ window.__ModuleLoader__.load({
         setRollbackInfo(null);
         rollbackTokenRef.current = null;
         try {
-          const { data } = await callHost('/preview', 'POST', {
+          const { httpStatus, data } = await callHost('/preview', 'POST', {
             target: selectedTarget,
             prefer: draftPrefer,
             mode: draftMode,
           });
-          if (!data.ok) {
+          if (httpStatus < 200 || httpStatus >= 300 || !data.ok) {
             previewTokenRef.current = null;
             setPreviewInfo(null);
             setNotice({ kind: 'error', text: t('panel.errorPrefix', { code: data.code || 'PREVIEW_ERROR', message: data.message || 'Preview failed' }) });
@@ -222,6 +230,8 @@ window.__ModuleLoader__.load({
             expiresInSeconds: data.expiresInSeconds,
           });
         } catch (err) {
+          previewTokenRef.current = null;
+          setPreviewInfo(null);
           setNotice({ kind: 'error', text: String(err instanceof Error ? err.message : err) });
         } finally {
           setBusy(false);
@@ -231,13 +241,25 @@ window.__ModuleLoader__.load({
       const handleCancelPreview = async () => {
         const token = previewTokenRef.current;
         previewTokenRef.current = null;
-        setPreviewInfo(null);
+        if (!token) {
+          setPreviewInfo(null);
+          setNotice({ kind: 'info', text: t('panel.status.cancelled') });
+          return;
+        }
         setBusy(true);
         try {
-          await callHost('/cancel', 'POST', token ? { token } : {});
-          setNotice({ kind: 'info', text: t('panel.status.cancelled') });
-        } catch {
-          setNotice({ kind: 'info', text: t('panel.status.cancelled') });
+          const { httpStatus, data } = await callHost('/cancel', 'POST', { token });
+          setPreviewInfo(null);
+          if (httpStatus >= 200 && httpStatus < 300 && data.ok) {
+            setNotice({ kind: 'info', text: t('panel.status.cancelled') });
+          } else {
+            const reason = `${data.code || `HTTP_${httpStatus}`}: ${data.message || 'Host rejected cancel'}`;
+            setNotice({ kind: 'error', text: t('panel.status.cancelFailed', { reason }) });
+          }
+        } catch (err) {
+          setPreviewInfo(null);
+          const reason = String(err instanceof Error ? err.message : err);
+          setNotice({ kind: 'error', text: t('panel.status.cancelFailed', { reason }) });
         } finally {
           setBusy(false);
         }
@@ -249,8 +271,13 @@ window.__ModuleLoader__.load({
         setBusy(true);
         setNotice(null);
         try {
-          const { data } = await callHost('/apply', 'POST', { token: token || '', confirm: true });
-          if (!data.ok) {
+          const { httpStatus, data } = await callHost('/apply', 'POST', { token: token || '', confirm: true });
+          if (httpStatus < 200 || httpStatus >= 300 || !data.ok) {
+            setPreviewInfo(null);
+            if (data.state) {
+              setState(data.state);
+              syncDraftToProfile(data.state, selectedTarget);
+            }
             setNotice({ kind: 'error', text: t('panel.errorPrefix', { code: data.code || 'APPLY_ERROR', message: data.message || 'Apply failed' }) });
             return;
           }
@@ -261,6 +288,7 @@ window.__ModuleLoader__.load({
           }
           setNotice({ kind: 'success', text: t('panel.status.saved') });
         } catch (err) {
+          setPreviewInfo(null);
           setNotice({ kind: 'error', text: String(err instanceof Error ? err.message : err) });
         } finally {
           setBusy(false);
@@ -273,8 +301,8 @@ window.__ModuleLoader__.load({
         setPreviewInfo(null);
         previewTokenRef.current = null;
         try {
-          const { data } = await callHost('/rollback-preview', 'POST', {});
-          if (!data.ok) {
+          const { httpStatus, data } = await callHost('/rollback-preview', 'POST', {});
+          if (httpStatus < 200 || httpStatus >= 300 || !data.ok) {
             rollbackTokenRef.current = null;
             setRollbackInfo(null);
             setNotice({ kind: 'error', text: t('panel.errorPrefix', { code: data.code || 'ROLLBACK_PREVIEW_ERROR', message: data.message || 'Rollback preview failed' }) });
@@ -288,16 +316,39 @@ window.__ModuleLoader__.load({
             expiresInSeconds: data.expiresInSeconds,
           });
         } catch (err) {
+          rollbackTokenRef.current = null;
+          setRollbackInfo(null);
           setNotice({ kind: 'error', text: String(err instanceof Error ? err.message : err) });
         } finally {
           setBusy(false);
         }
       };
 
-      const handleCancelRollback = () => {
+      const handleCancelRollback = async () => {
+        const token = rollbackTokenRef.current;
         rollbackTokenRef.current = null;
-        setRollbackInfo(null);
-        setNotice({ kind: 'info', text: t('panel.status.cancelled') });
+        if (!token) {
+          setRollbackInfo(null);
+          setNotice({ kind: 'info', text: t('panel.status.cancelled') });
+          return;
+        }
+        setBusy(true);
+        try {
+          const { httpStatus, data } = await callHost('/rollback-cancel', 'POST', { token });
+          setRollbackInfo(null);
+          if (httpStatus >= 200 && httpStatus < 300 && data.ok) {
+            setNotice({ kind: 'info', text: t('panel.status.cancelled') });
+          } else {
+            const reason = `${data.code || `HTTP_${httpStatus}`}: ${data.message || 'Host rejected cancel'}`;
+            setNotice({ kind: 'error', text: t('panel.status.cancelFailed', { reason }) });
+          }
+        } catch (err) {
+          setRollbackInfo(null);
+          const reason = String(err instanceof Error ? err.message : err);
+          setNotice({ kind: 'error', text: t('panel.status.cancelFailed', { reason }) });
+        } finally {
+          setBusy(false);
+        }
       };
 
       const handleConfirmRollback = async () => {
@@ -306,8 +357,9 @@ window.__ModuleLoader__.load({
         setBusy(true);
         setNotice(null);
         try {
-          const { data } = await callHost('/rollback', 'POST', { token: token || '', confirm: true });
-          if (!data.ok) {
+          const { httpStatus, data } = await callHost('/rollback', 'POST', { token: token || '', confirm: true });
+          if (httpStatus < 200 || httpStatus >= 300 || !data.ok) {
+            setRollbackInfo(null);
             setNotice({ kind: 'error', text: t('panel.errorPrefix', { code: data.code || 'ROLLBACK_ERROR', message: data.message || 'Rollback failed' }) });
             return;
           }
@@ -318,6 +370,7 @@ window.__ModuleLoader__.load({
           }
           setNotice({ kind: 'success', text: t('panel.status.rolledBack') });
         } catch (err) {
+          setRollbackInfo(null);
           setNotice({ kind: 'error', text: String(err instanceof Error ? err.message : err) });
         } finally {
           setBusy(false);
@@ -331,7 +384,7 @@ window.__ModuleLoader__.load({
             void handleCancelPreview();
           } else if (rollbackInfo) {
             event.stopPropagation();
-            handleCancelRollback();
+            void handleCancelRollback();
           } else if (expanded) {
             event.stopPropagation();
             setExpanded(false);
@@ -395,6 +448,20 @@ window.__ModuleLoader__.load({
               'div',
               { className: 'pf-rc-alert pf-rc-alert-error', role: 'alert' },
               t('panel.status.writeDisabled', { reason: state.statusReason || state.statusCode || 'UNSAFE' })
+            ),
+            (!state || !state.writable) && h(
+              'div',
+              { className: 'pf-rc-actions' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'pf-rc-btn',
+                  disabled: busy,
+                  onClick: () => { void loadState(); },
+                },
+                t('panel.refreshBtn')
+              )
             ),
             state && state.writable && h(
               React.Fragment,
@@ -633,7 +700,7 @@ window.__ModuleLoader__.load({
                     type: 'button',
                     className: 'pf-rc-btn',
                     disabled: busy,
-                    onClick: handleCancelRollback,
+                    onClick: () => { void handleCancelRollback(); },
                   },
                   t('panel.cancelBtn')
                 )

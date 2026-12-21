@@ -5,6 +5,7 @@ import { parseModelsConfigStrict, previewRouteChange, sha256Hex } from './routin
 
 const TOKEN_TTL_MS = 120_000;
 const MAX_AUDIT_ENTRIES = 50;
+const MAX_CONSUMED_TOKENS = 4096;
 
 export class RouteServiceAuthError extends Error {
   /**
@@ -35,6 +36,43 @@ function assertAuthorizedCaller(caller) {
   }
 }
 
+function isAllowedSystemRootSymlink(ancestorPath, st) {
+  // On macOS, /tmp -> /private/tmp and /var -> /private/var are root-owned system symlinks.
+  if ((ancestorPath === '/tmp' || ancestorPath === '/var') && st.uid === 0) {
+    return true;
+  }
+  return false;
+}
+
+function hasUnsafeAncestorSymlink(targetDir) {
+  const resolved = path.resolve(targetDir);
+  const parsed = path.parse(resolved);
+  const rel = resolved.slice(parsed.root.length);
+  const parts = rel.split(path.sep).filter(Boolean);
+  let cur = parsed.root;
+  for (const part of parts) {
+    cur = path.join(cur, part);
+    let st;
+    try {
+      st = fs.lstatSync(cur);
+    } catch {
+      return { unsafe: true, reason: 'Ancestor path is inaccessible.' };
+    }
+    if (st.isSymbolicLink()) {
+      if (!isAllowedSystemRootSymlink(cur, st)) {
+        return { unsafe: true, reason: 'Ancestor directory must not be a symbolic link.' };
+      }
+      // Follow system root symlink cleanly via realpath for subsequent segment checks.
+      try {
+        cur = fs.realpathSync(cur);
+      } catch {
+        return { unsafe: true, reason: 'Failed to resolve system root directory.' };
+      }
+    }
+  }
+  return { unsafe: false };
+}
+
 function inspectModelsPath(modelsPath) {
   if (typeof modelsPath !== 'string' || modelsPath.trim() === '' || modelsPath.includes('\0')) {
     return { safe: false, code: 'MODELS_PATH_MISSING', reason: 'PF_ROUTE_MODELS_PATH is not configured.' };
@@ -57,16 +95,35 @@ function inspectModelsPath(modelsPath) {
   if ((st.mode & 0o022) !== 0) {
     return { safe: false, code: 'MODELS_PATH_UNSAFE', reason: 'Configured models.json permissions are too permissive (group/world writable).' };
   }
+  const currentUid = typeof process.getuid === 'function' ? process.getuid() : null;
+  if (currentUid !== null && st.uid !== currentUid) {
+    return { safe: false, code: 'MODELS_PATH_UNSAFE', reason: 'Configured models.json is not owned by the current Host user.' };
+  }
+
   const parentDir = path.dirname(modelsPath);
   let dirStat;
   try {
-    dirStat = fs.statSync(parentDir);
+    dirStat = fs.lstatSync(parentDir);
   } catch {
     return { safe: false, code: 'MODELS_PATH_UNSAFE', reason: 'Parent directory of models.json is inaccessible.' };
+  }
+  if (dirStat.isSymbolicLink()) {
+    return { safe: false, code: 'MODELS_PATH_UNSAFE', reason: 'Parent directory of models.json must not be a symbolic link.' };
   }
   if (!dirStat.isDirectory()) {
     return { safe: false, code: 'MODELS_PATH_UNSAFE', reason: 'Parent path is not a directory.' };
   }
+  if ((dirStat.mode & 0o022) !== 0) {
+    return { safe: false, code: 'MODELS_PATH_UNSAFE', reason: 'Parent directory permissions are too permissive (group/world writable).' };
+  }
+  if (currentUid !== null && dirStat.uid !== currentUid) {
+    return { safe: false, code: 'MODELS_PATH_UNSAFE', reason: 'Parent directory is not owned by the current Host user.' };
+  }
+  const ancestorCheck = hasUnsafeAncestorSymlink(parentDir);
+  if (ancestorCheck.unsafe) {
+    return { safe: false, code: 'MODELS_PATH_UNSAFE', reason: ancestorCheck.reason };
+  }
+
   return { safe: true, fileName: path.basename(modelsPath) };
 }
 
@@ -96,24 +153,96 @@ function fsyncDirectoryBestEffort(dirPath) {
   }
 }
 
-function atomicReplaceVerified(targetPath, bytes, faultHook) {
+/**
+ * Acquire an exclusive cooperative lockfile in the target directory via O_CREAT | O_EXCL.
+ * Only the owner that created the lockfile may release it (verified via lock token).
+ * @param {string} targetPath
+ * @param {() => number} now
+ */
+function acquireCooperativeLock(targetPath, now) {
+  const dir = path.dirname(targetPath);
+  const base = path.basename(targetPath);
+  const lockPath = path.join(dir, `.${base}.pf-route-lock`);
+  const lockToken = crypto.randomBytes(16).toString('hex');
+  const payload = Buffer.from(
+    JSON.stringify({ pid: process.pid, token: lockToken, acquiredAt: new Date(now()).toISOString() }),
+    'utf8',
+  );
+  try {
+    writeFile0600Fsync(lockPath, payload);
+  } catch (err) {
+    if (err && typeof err === 'object' && 'code' in err && err.code === 'EEXIST') {
+      return { acquired: false, code: 'LOCK_CONTENDED' };
+    }
+    throw err;
+  }
+
+  return {
+    acquired: true,
+    release() {
+      try {
+        const st = fs.lstatSync(lockPath);
+        if (!st.isFile() || st.isSymbolicLink()) return;
+        const data = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+        if (data && data.token === lockToken) {
+          fs.unlinkSync(lockPath);
+        }
+      } catch {
+        // Best-effort release; never delete an unverified foreign lock.
+      }
+    },
+  };
+}
+
+/**
+ * Write temp file (0600 + fsync), re-verify target SHA-256 right before renameSync,
+ * and report accurately whether renameSync committed before any post-rename fault.
+ */
+function atomicReplaceVerified(targetPath, bytes, expectedCurrentSha256, faultHook) {
   const dir = path.dirname(targetPath);
   const base = path.basename(targetPath);
   const tmpName = `.${base}.pf-route-tmp-${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
   const tmpPath = path.join(dir, tmpName);
-  writeFile0600Fsync(tmpPath, bytes);
+  let committed = false;
+
   try {
+    writeFile0600Fsync(tmpPath, bytes);
     if (faultHook) faultHook('beforeRename', tmpPath, targetPath);
+
+    if (expectedCurrentSha256 !== null) {
+      const preCheck = inspectModelsPath(targetPath);
+      if (!preCheck.safe) {
+        return { committed: false, conflict: true, reason: preCheck.reason };
+      }
+      const latestBytes = fs.readFileSync(targetPath);
+      if (sha256Hex(latestBytes) !== expectedCurrentSha256) {
+        return { committed: false, conflict: true, reason: 'Target modified immediately prior to rename.' };
+      }
+    }
+
     fs.renameSync(tmpPath, targetPath);
+    committed = true;
     fsyncDirectoryBestEffort(dir);
     if (faultHook) faultHook('afterRenameCorrupt', targetPath);
+    return { committed: true, conflict: false, postRenameError: null };
   } catch (err) {
-    try {
-      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
-    } catch {
-      // ignore cleanup error
+    if (!committed) {
+      try {
+        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+      } catch {
+        // ignore cleanup error
+      }
+      return { committed: false, conflict: false, error: err };
     }
-    throw err;
+    return { committed: true, conflict: false, postRenameError: err };
+  } finally {
+    if (!committed) {
+      try {
+        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+      } catch {
+        // ignore cleanup error
+      }
+    }
   }
 }
 
@@ -134,8 +263,8 @@ export function createRouteConfigService(options = {}) {
 
   /** @type {Map<string, any>} */
   const activeTokens = new Map();
-  /** @type {Set<string>} */
-  const consumedTokens = new Set();
+  /** @type {Map<string, number>} digest -> expiresAt */
+  const consumedTokens = new Map();
   /** @type {any} */
   let lastWrite = null;
   /** @type {Array<any>} */
@@ -161,9 +290,19 @@ export function createRouteConfigService(options = {}) {
   function pruneExpiredTokens() {
     const current = now();
     for (const [digest, rec] of activeTokens.entries()) {
-      if (current > rec.expiresAt) {
+      if (current >= rec.expiresAt) {
         activeTokens.delete(digest);
       }
+    }
+    for (const [digest, expiresAt] of consumedTokens.entries()) {
+      if (current >= expiresAt) {
+        consumedTokens.delete(digest);
+      }
+    }
+    while (consumedTokens.size > MAX_CONSUMED_TOKENS) {
+      const oldestKey = consumedTokens.keys().next().value;
+      if (oldestKey === undefined) break;
+      consumedTokens.delete(oldestKey);
     }
   }
 
@@ -171,14 +310,42 @@ export function createRouteConfigService(options = {}) {
     pruneExpiredTokens();
     const rawToken = crypto.randomBytes(32).toString('base64url');
     const digest = sha256Hex(rawToken);
+    const createdAt = now();
     activeTokens.set(digest, {
       ...payload,
       digest,
-      createdAt: now(),
-      expiresAt: now() + TOKEN_TTL_MS,
+      createdAt,
+      expiresAt: createdAt + TOKEN_TTL_MS,
       consumed: false,
     });
     return { rawToken, digest };
+  }
+
+  function cancelTypedToken(caller, payload, expectedKind, auditAction, successCode) {
+    assertAuthorizedCaller(caller);
+    pruneExpiredTokens();
+    const token = payload?.token;
+    if (typeof token !== 'string' || token.length === 0) {
+      recordAudit({ action: auditAction, ok: false, code: 'INVALID_TOKEN' });
+      return { ok: false, status: 400, code: 'INVALID_TOKEN', message: 'Cancellation token is required.' };
+    }
+    const digest = sha256Hex(token);
+    const rec = activeTokens.get(digest);
+    if (!rec) {
+      recordAudit({ action: auditAction, ok: false, code: 'TOKEN_NOT_FOUND' });
+      return { ok: false, status: 404, code: 'TOKEN_NOT_FOUND', message: 'Preview token not found, expired, or already consumed.' };
+    }
+    if (rec.callerId !== caller.callerId) {
+      recordAudit({ action: auditAction, ok: false, code: 'CALLER_MISMATCH', profileId: rec.profileId });
+      return { ok: false, status: 403, code: 'CALLER_MISMATCH', message: 'Cannot cancel a token belonging to another session.' };
+    }
+    if (rec.kind !== expectedKind) {
+      recordAudit({ action: auditAction, ok: false, code: 'TOKEN_KIND_MISMATCH', profileId: rec.profileId });
+      return { ok: false, status: 409, code: 'TOKEN_KIND_MISMATCH', message: `Token kind mismatch; expected ${expectedKind}.` };
+    }
+    activeTokens.delete(digest);
+    recordAudit({ action: auditAction, ok: true, code: successCode, profileId: rec.profileId });
+    return { ok: true, code: successCode };
   }
 
   function readSafeCurrentState() {
@@ -295,6 +462,53 @@ export function createRouteConfigService(options = {}) {
     };
   }
 
+  function inspectPostWriteDisk(expectedSha256) {
+    try {
+      const postBytes = fs.readFileSync(modelsPath);
+      const postSha = sha256Hex(postBytes);
+      let valid = false;
+      try {
+        parseModelsConfigStrict(postBytes.toString('utf8'));
+        valid = true;
+      } catch {
+        valid = false;
+      }
+      return { readable: true, postBytes, postSha, valid, matchesExpected: postSha === expectedSha256 && valid };
+    } catch {
+      return { readable: false, postBytes: null, postSha: null, valid: false, matchesExpected: false };
+    }
+  }
+
+  function tryVerifiedRestoreFromBackup(backupPath, expectedBackupSha256) {
+    const backupCheck = inspectModelsPath(backupPath);
+    if (!backupCheck.safe) {
+      return { restored: false };
+    }
+    let backupBytes;
+    try {
+      backupBytes = fs.readFileSync(backupPath);
+      if (sha256Hex(backupBytes) !== expectedBackupSha256) {
+        return { restored: false };
+      }
+      parseModelsConfigStrict(backupBytes.toString('utf8'));
+    } catch {
+      return { restored: false };
+    }
+    const restoreRes = atomicReplaceVerified(modelsPath, backupBytes, null, null);
+    if (!restoreRes.committed) {
+      return { restored: false };
+    }
+    try {
+      const verifyBytes = fs.readFileSync(modelsPath);
+      if (sha256Hex(verifyBytes) !== expectedBackupSha256) {
+        return { restored: false };
+      }
+      return { restored: true };
+    } catch {
+      return { restored: false };
+    }
+  }
+
   return {
     async getState(caller) {
       assertAuthorizedCaller(caller);
@@ -355,17 +569,11 @@ export function createRouteConfigService(options = {}) {
     },
 
     async cancelPreview(caller, payload = {}) {
-      assertAuthorizedCaller(caller);
-      const token = payload?.token;
-      if (typeof token === 'string' && token.length > 0) {
-        const digest = sha256Hex(token);
-        const rec = activeTokens.get(digest);
-        if (rec && rec.callerId === caller.callerId) {
-          activeTokens.delete(digest);
-        }
-      }
-      recordAudit({ action: 'cancel', ok: true, code: 'PREVIEW_CANCELLED' });
-      return { ok: true, code: 'PREVIEW_CANCELLED' };
+      return cancelTypedToken(caller, payload, 'apply', 'cancel', 'PREVIEW_CANCELLED');
+    },
+
+    async cancelRollback(caller, payload = {}) {
+      return cancelTypedToken(caller, payload, 'rollback', 'cancel_rollback', 'ROLLBACK_CANCELLED');
     },
 
     async apply(caller, payload) {
@@ -375,11 +583,18 @@ export function createRouteConfigService(options = {}) {
         return { ok: false, status: 400, code: 'CONFIRMATION_REQUIRED', message: 'Explicit confirmation and token are required.' };
       }
       const digest = sha256Hex(payload.token);
+      const rec = activeTokens.get(digest);
+      if (rec && rec.kind === 'apply' && now() >= rec.expiresAt) {
+        activeTokens.delete(digest);
+        pruneExpiredTokens();
+        recordAudit({ action: 'apply', ok: false, code: 'TOKEN_EXPIRED', profileId: rec.profileId });
+        return { ok: false, status: 410, code: 'TOKEN_EXPIRED', message: 'Confirmation token expired (120s TTL). Please preview again.' };
+      }
+      pruneExpiredTokens();
       if (consumedTokens.has(digest)) {
         recordAudit({ action: 'apply', ok: false, code: 'TOKEN_REPLAYED' });
         return { ok: false, status: 409, code: 'TOKEN_REPLAYED', message: 'Confirmation token has already been used.' };
       }
-      const rec = activeTokens.get(digest);
       if (!rec || rec.kind !== 'apply') {
         recordAudit({ action: 'apply', ok: false, code: 'INVALID_OR_CONSUMED_TOKEN' });
         return { ok: false, status: 403, code: 'INVALID_OR_CONSUMED_TOKEN', message: 'Invalid or already consumed confirmation token.' };
@@ -387,11 +602,6 @@ export function createRouteConfigService(options = {}) {
       if (rec.callerId !== caller.callerId) {
         recordAudit({ action: 'apply', ok: false, code: 'CALLER_MISMATCH', profileId: rec.profileId });
         return { ok: false, status: 403, code: 'CALLER_MISMATCH', message: 'Confirmation token belongs to a different session.' };
-      }
-      if (now() > rec.expiresAt) {
-        activeTokens.delete(digest);
-        recordAudit({ action: 'apply', ok: false, code: 'TOKEN_EXPIRED', profileId: rec.profileId });
-        return { ok: false, status: 410, code: 'TOKEN_EXPIRED', message: 'Confirmation token expired (120s TTL). Please preview again.' };
       }
       if (rec.consumed) {
         recordAudit({ action: 'apply', ok: false, code: 'TOKEN_REPLAYED', profileId: rec.profileId });
@@ -401,7 +611,7 @@ export function createRouteConfigService(options = {}) {
       // Synchronously consume token before entering async lock so concurrent replays fail immediately.
       rec.consumed = true;
       activeTokens.delete(digest);
-      consumedTokens.add(digest);
+      consumedTokens.set(digest, rec.expiresAt);
 
       return withLock(async () => {
         const state = readSafeCurrentState();
@@ -419,7 +629,6 @@ export function createRouteConfigService(options = {}) {
           };
         }
 
-        // Re-validate candidate text before writing backup or temp file.
         try {
           parseModelsConfigStrict(rec.nextText);
         } catch (err) {
@@ -427,97 +636,187 @@ export function createRouteConfigService(options = {}) {
           return { ok: false, status: 400, code: 'CANDIDATE_INVALID', message: redactErrorMessage(err) };
         }
 
+        let coopLock;
+        try {
+          coopLock = acquireCooperativeLock(modelsPath, now);
+        } catch (err) {
+          recordAudit({ action: 'apply', ok: false, code: 'LOCK_FAILED', profileId: rec.profileId });
+          return { ok: false, status: 500, code: 'LOCK_FAILED', message: redactErrorMessage(err) };
+        }
+        if (!coopLock.acquired) {
+          recordAudit({ action: 'apply', ok: false, code: 'LOCK_CONTENDED', profileId: rec.profileId });
+          return {
+            ok: false,
+            status: 409,
+            code: 'LOCK_CONTENDED',
+            message: 'Another cooperative writer holds the route lock; write aborted.',
+          };
+        }
+
         const dir = path.dirname(modelsPath);
         const base = path.basename(modelsPath);
         const backupPath = path.join(dir, `.${base}.pf-route-backup-${now()}-${crypto.randomBytes(4).toString('hex')}`);
 
         try {
-          writeFile0600Fsync(backupPath, state.rawBytes);
-          const backupRead = fs.readFileSync(backupPath);
-          if (sha256Hex(backupRead) !== state.sha256) {
-            throw new Error('Backup digest verification failed.');
+          // Re-read inside cooperative file lock before writing backup.
+          const lockedState = readSafeCurrentState();
+          if (!lockedState.writable) {
+            recordAudit({ action: 'apply', ok: false, code: lockedState.code, profileId: rec.profileId });
+            return { ok: false, status: 423, code: lockedState.code, message: lockedState.reason };
           }
-        } catch (err) {
-          try {
-            if (fs.existsSync(backupPath)) fs.unlinkSync(backupPath);
-          } catch {
-            // ignore
+          if (lockedState.sha256 !== rec.baseSha256) {
+            recordAudit({ action: 'apply', ok: false, code: 'CONFLICT_BASE_CHANGED', profileId: rec.profileId });
+            return {
+              ok: false,
+              status: 409,
+              code: 'CONFLICT_BASE_CHANGED',
+              message: 'models.json changed since preview; write aborted without modifying the file.',
+            };
           }
-          recordAudit({ action: 'apply', ok: false, code: 'BACKUP_FAILED', profileId: rec.profileId });
-          return { ok: false, status: 500, code: 'BACKUP_FAILED', message: redactErrorMessage(err) };
-        }
 
-        const nextBytes = Buffer.from(rec.nextText, 'utf8');
-        try {
-          atomicReplaceVerified(modelsPath, nextBytes, faultHook);
-        } catch (err) {
           try {
-            if (fs.existsSync(backupPath)) fs.unlinkSync(backupPath);
-          } catch {
-            // ignore
-          }
-          recordAudit({ action: 'apply', ok: false, code: 'WRITE_ABORTED', profileId: rec.profileId });
-          return { ok: false, status: 500, code: 'WRITE_ABORTED', message: redactErrorMessage(err) };
-        }
-
-        // Read-back verification after rename.
-        let readBackOk = false;
-        try {
-          const postBytes = fs.readFileSync(modelsPath);
-          const postSha = sha256Hex(postBytes);
-          if (postSha === rec.afterSha256) {
-            parseModelsConfigStrict(postBytes.toString('utf8'));
-            readBackOk = true;
-          }
-        } catch {
-          readBackOk = false;
-        }
-
-        if (!readBackOk) {
-          // Attempt safe restoration from our verified 0600 backup if file was corrupted during write.
-          try {
-            const backupBytes = fs.readFileSync(backupPath);
-            if (sha256Hex(backupBytes) === rec.baseSha256) {
-              atomicReplaceVerified(modelsPath, backupBytes, null);
+            writeFile0600Fsync(backupPath, lockedState.rawBytes);
+            const backupRead = fs.readFileSync(backupPath);
+            if (sha256Hex(backupRead) !== lockedState.sha256) {
+              throw new Error('Backup digest verification failed.');
             }
-          } catch {
-            // fall through to failure
+          } catch (err) {
+            try {
+              if (fs.existsSync(backupPath)) fs.unlinkSync(backupPath);
+            } catch {
+              // ignore
+            }
+            recordAudit({ action: 'apply', ok: false, code: 'BACKUP_FAILED', profileId: rec.profileId });
+            return { ok: false, status: 500, code: 'BACKUP_FAILED', message: redactErrorMessage(err) };
           }
-          recordAudit({ action: 'apply', ok: false, code: 'POST_WRITE_RESTORED', profileId: rec.profileId });
+
+          const nextBytes = Buffer.from(rec.nextText, 'utf8');
+          const replaceRes = atomicReplaceVerified(modelsPath, nextBytes, rec.baseSha256, faultHook);
+
+          if (replaceRes.conflict) {
+            try {
+              if (fs.existsSync(backupPath)) fs.unlinkSync(backupPath);
+            } catch {
+              // ignore
+            }
+            recordAudit({ action: 'apply', ok: false, code: 'CONFLICT_BASE_CHANGED', profileId: rec.profileId });
+            return {
+              ok: false,
+              status: 409,
+              code: 'CONFLICT_BASE_CHANGED',
+              message: 'models.json changed externally before rename; write aborted without overwriting external file.',
+            };
+          }
+
+          if (!replaceRes.committed) {
+            try {
+              if (fs.existsSync(backupPath)) fs.unlinkSync(backupPath);
+            } catch {
+              // ignore
+            }
+            recordAudit({ action: 'apply', ok: false, code: 'WRITE_ABORTED', profileId: rec.profileId });
+            return { ok: false, status: 500, code: 'WRITE_ABORTED', message: redactErrorMessage(replaceRes.error) };
+          }
+
+          const disk = inspectPostWriteDisk(rec.afterSha256);
+
+          if (disk.matchesExpected) {
+            const prevWrite = lastWrite;
+            lastWrite = {
+              writeId: crypto.randomUUID(),
+              profileId: rec.profileId,
+              callerId: caller.callerId,
+              backupPath,
+              backupSha256: rec.baseSha256,
+              targetSha256: rec.afterSha256,
+              writtenAt: new Date(now()).toISOString(),
+              rolledBack: false,
+            };
+            if (prevWrite && !prevWrite.rolledBack && prevWrite.backupPath && prevWrite.backupPath !== backupPath) {
+              try {
+                if (fs.existsSync(prevWrite.backupPath)) fs.unlinkSync(prevWrite.backupPath);
+              } catch {
+                // Non-fatal superseded backup cleanup.
+              }
+            }
+
+            if (replaceRes.postRenameError) {
+              recordAudit({
+                action: 'apply',
+                ok: false,
+                code: 'WRITE_COMMITTED_UNVERIFIED',
+                profileId: rec.profileId,
+                afterHashPrefix: rec.afterSha256.slice(0, 12),
+              });
+              const updated = readSafeCurrentState();
+              return {
+                ok: false,
+                status: 500,
+                code: 'WRITE_COMMITTED_UNVERIFIED',
+                message: 'File replacement committed on disk, but a post-rename fault occurred; 0600 backup preserved and rollback is available.',
+                state: buildPublicState(updated, caller.callerId),
+              };
+            }
+
+            recordAudit({
+              action: 'apply',
+              ok: true,
+              code: 'APPLIED',
+              profileId: rec.profileId,
+              beforeHashPrefix: rec.baseSha256.slice(0, 12),
+              afterHashPrefix: rec.afterSha256.slice(0, 12),
+            });
+            const updated = readSafeCurrentState();
+            return {
+              ok: true,
+              code: 'APPLIED',
+              state: buildPublicState(updated, caller.callerId),
+            };
+          }
+
+          // Disk does not match expected target bytes. If an external writer wrote a valid config, preserve it!
+          if (disk.readable && disk.valid && disk.postSha !== rec.afterSha256) {
+            recordAudit({
+              action: 'apply',
+              ok: false,
+              code: 'POST_WRITE_EXTERNAL_CONFLICT',
+              profileId: rec.profileId,
+            });
+            return {
+              ok: false,
+              status: 409,
+              code: 'POST_WRITE_EXTERNAL_CONFLICT',
+              message: 'Post-write verification detected a concurrent valid external modification; preserved external file and kept 0600 backup.',
+            };
+          }
+
+          // Target is unreadable or corrupted: attempt verified restoration from our 0600 backup.
+          const restoreOutcome = tryVerifiedRestoreFromBackup(backupPath, rec.baseSha256);
+          if (restoreOutcome.restored) {
+            try {
+              if (fs.existsSync(backupPath)) fs.unlinkSync(backupPath);
+            } catch {
+              // ignore cleanup error after verified restoration
+            }
+            recordAudit({ action: 'apply', ok: false, code: 'POST_WRITE_RESTORED', profileId: rec.profileId });
+            return {
+              ok: false,
+              status: 500,
+              code: 'POST_WRITE_RESTORED',
+              message: 'Post-write verification failed; verified restoration of original models.json bytes from 0600 backup.',
+            };
+          }
+
+          recordAudit({ action: 'apply', ok: false, code: 'POST_WRITE_RECOVERY_FAILED', profileId: rec.profileId });
           return {
             ok: false,
             status: 500,
-            code: 'POST_WRITE_RESTORED',
-            message: 'Post-write verification failed; restored original models.json bytes from 0600 backup.',
+            code: 'POST_WRITE_RECOVERY_FAILED',
+            message: 'Post-write verification failed and automatic backup restoration could not be verified; manual recovery required.',
           };
+        } finally {
+          coopLock.release();
         }
-
-        lastWrite = {
-          writeId: crypto.randomUUID(),
-          profileId: rec.profileId,
-          callerId: caller.callerId,
-          backupPath,
-          backupSha256: rec.baseSha256,
-          targetSha256: rec.afterSha256,
-          writtenAt: new Date(now()).toISOString(),
-          rolledBack: false,
-        };
-
-        recordAudit({
-          action: 'apply',
-          ok: true,
-          code: 'APPLIED',
-          profileId: rec.profileId,
-          beforeHashPrefix: rec.baseSha256.slice(0, 12),
-          afterHashPrefix: rec.afterSha256.slice(0, 12),
-        });
-
-        const updated = readSafeCurrentState();
-        return {
-          ok: true,
-          code: 'APPLIED',
-          state: buildPublicState(updated, caller.callerId),
-        };
       });
     },
 
@@ -594,11 +893,18 @@ export function createRouteConfigService(options = {}) {
         return { ok: false, status: 400, code: 'CONFIRMATION_REQUIRED', message: 'Explicit rollback confirmation and token are required.' };
       }
       const digest = sha256Hex(payload.token);
+      const rec = activeTokens.get(digest);
+      if (rec && rec.kind === 'rollback' && now() >= rec.expiresAt) {
+        activeTokens.delete(digest);
+        pruneExpiredTokens();
+        recordAudit({ action: 'rollback', ok: false, code: 'TOKEN_EXPIRED', profileId: rec.profileId });
+        return { ok: false, status: 410, code: 'TOKEN_EXPIRED', message: 'Rollback token expired (120s TTL).' };
+      }
+      pruneExpiredTokens();
       if (consumedTokens.has(digest)) {
         recordAudit({ action: 'rollback', ok: false, code: 'TOKEN_REPLAYED' });
         return { ok: false, status: 409, code: 'TOKEN_REPLAYED', message: 'Rollback token has already been used.' };
       }
-      const rec = activeTokens.get(digest);
       if (!rec || rec.kind !== 'rollback') {
         recordAudit({ action: 'rollback', ok: false, code: 'INVALID_OR_CONSUMED_TOKEN' });
         return { ok: false, status: 403, code: 'INVALID_OR_CONSUMED_TOKEN', message: 'Invalid or consumed rollback token.' };
@@ -607,11 +913,6 @@ export function createRouteConfigService(options = {}) {
         recordAudit({ action: 'rollback', ok: false, code: 'CALLER_MISMATCH', profileId: rec.profileId });
         return { ok: false, status: 403, code: 'CALLER_MISMATCH', message: 'Rollback token belongs to a different session.' };
       }
-      if (now() > rec.expiresAt) {
-        activeTokens.delete(digest);
-        recordAudit({ action: 'rollback', ok: false, code: 'TOKEN_EXPIRED', profileId: rec.profileId });
-        return { ok: false, status: 410, code: 'TOKEN_EXPIRED', message: 'Rollback token expired (120s TTL).' };
-      }
       if (rec.consumed) {
         recordAudit({ action: 'rollback', ok: false, code: 'TOKEN_REPLAYED', profileId: rec.profileId });
         return { ok: false, status: 409, code: 'TOKEN_REPLAYED', message: 'Rollback token has already been consumed.' };
@@ -619,76 +920,122 @@ export function createRouteConfigService(options = {}) {
 
       rec.consumed = true;
       activeTokens.delete(digest);
-      consumedTokens.add(digest);
+      consumedTokens.set(digest, rec.expiresAt);
 
       return withLock(async () => {
         if (!lastWrite || lastWrite.rolledBack || lastWrite.writeId !== rec.writeId) {
           recordAudit({ action: 'rollback', ok: false, code: 'NO_ROLLBACK_AVAILABLE', profileId: rec.profileId });
           return { ok: false, status: 409, code: 'NO_ROLLBACK_AVAILABLE', message: 'This write has already been rolled back or superseded.' };
         }
-        const state = readSafeCurrentState();
-        if (!state.writable) {
-          return { ok: false, status: 423, code: state.code, message: state.reason };
+
+        let coopLock;
+        try {
+          coopLock = acquireCooperativeLock(modelsPath, now);
+        } catch (err) {
+          recordAudit({ action: 'rollback', ok: false, code: 'LOCK_FAILED', profileId: rec.profileId });
+          return { ok: false, status: 500, code: 'LOCK_FAILED', message: redactErrorMessage(err) };
         }
-        if (state.sha256 !== rec.expectedCurrentSha256) {
-          recordAudit({ action: 'rollback', ok: false, code: 'ROLLBACK_CONFLICT_EXTERNAL_WRITE', profileId: rec.profileId });
+        if (!coopLock.acquired) {
+          recordAudit({ action: 'rollback', ok: false, code: 'LOCK_CONTENDED', profileId: rec.profileId });
           return {
             ok: false,
             status: 409,
-            code: 'ROLLBACK_CONFLICT_EXTERNAL_WRITE',
-            message: 'models.json changed externally after the last write; rollback stopped.',
+            code: 'LOCK_CONTENDED',
+            message: 'Another cooperative writer holds the route lock; rollback aborted.',
           };
         }
 
-        const backupCheck = inspectModelsPath(lastWrite.backupPath);
-        if (!backupCheck.safe) {
-          recordAudit({ action: 'rollback', ok: false, code: 'BACKUP_INTEGRITY_FAILED', profileId: rec.profileId });
-          return { ok: false, status: 409, code: 'BACKUP_INTEGRITY_FAILED', message: 'Backup file missing or unsafe.' };
-        }
-        let backupBytes;
         try {
-          backupBytes = fs.readFileSync(lastWrite.backupPath);
-          if (sha256Hex(backupBytes) !== rec.expectedBackupSha256) {
-            throw new Error('Backup SHA-256 mismatch');
+          const state = readSafeCurrentState();
+          if (!state.writable) {
+            return { ok: false, status: 423, code: state.code, message: state.reason };
           }
-          parseModelsConfigStrict(backupBytes.toString('utf8'));
-        } catch {
-          recordAudit({ action: 'rollback', ok: false, code: 'BACKUP_INTEGRITY_FAILED', profileId: rec.profileId });
-          return { ok: false, status: 409, code: 'BACKUP_INTEGRITY_FAILED', message: 'Backup verification failed.' };
-        }
-
-        try {
-          atomicReplaceVerified(modelsPath, backupBytes, null);
-          const restored = fs.readFileSync(modelsPath);
-          if (sha256Hex(restored) !== rec.expectedBackupSha256) {
-            throw new Error('Post-rollback read-back mismatch');
+          if (state.sha256 !== rec.expectedCurrentSha256) {
+            recordAudit({ action: 'rollback', ok: false, code: 'ROLLBACK_CONFLICT_EXTERNAL_WRITE', profileId: rec.profileId });
+            return {
+              ok: false,
+              status: 409,
+              code: 'ROLLBACK_CONFLICT_EXTERNAL_WRITE',
+              message: 'models.json changed externally after the last write; rollback stopped.',
+            };
           }
-        } catch (err) {
-          recordAudit({ action: 'rollback', ok: false, code: 'ROLLBACK_WRITE_FAILED', profileId: rec.profileId });
-          return { ok: false, status: 500, code: 'ROLLBACK_WRITE_FAILED', message: redactErrorMessage(err) };
+
+          const backupCheck = inspectModelsPath(lastWrite.backupPath);
+          if (!backupCheck.safe) {
+            recordAudit({ action: 'rollback', ok: false, code: 'BACKUP_INTEGRITY_FAILED', profileId: rec.profileId });
+            return { ok: false, status: 409, code: 'BACKUP_INTEGRITY_FAILED', message: 'Backup file missing or unsafe.' };
+          }
+          let backupBytes;
+          try {
+            backupBytes = fs.readFileSync(lastWrite.backupPath);
+            if (sha256Hex(backupBytes) !== rec.expectedBackupSha256) {
+              throw new Error('Backup SHA-256 mismatch');
+            }
+            parseModelsConfigStrict(backupBytes.toString('utf8'));
+          } catch {
+            recordAudit({ action: 'rollback', ok: false, code: 'BACKUP_INTEGRITY_FAILED', profileId: rec.profileId });
+            return { ok: false, status: 409, code: 'BACKUP_INTEGRITY_FAILED', message: 'Backup verification failed.' };
+          }
+
+          const replaceRes = atomicReplaceVerified(modelsPath, backupBytes, rec.expectedCurrentSha256, faultHook);
+          if (replaceRes.conflict) {
+            recordAudit({ action: 'rollback', ok: false, code: 'ROLLBACK_CONFLICT_EXTERNAL_WRITE', profileId: rec.profileId });
+            return {
+              ok: false,
+              status: 409,
+              code: 'ROLLBACK_CONFLICT_EXTERNAL_WRITE',
+              message: 'models.json changed externally before rollback rename; rollback stopped and external bytes preserved.',
+            };
+          }
+          if (!replaceRes.committed) {
+            recordAudit({ action: 'rollback', ok: false, code: 'ROLLBACK_WRITE_FAILED', profileId: rec.profileId });
+            return { ok: false, status: 500, code: 'ROLLBACK_WRITE_FAILED', message: redactErrorMessage(replaceRes.error) };
+          }
+
+          const disk = inspectPostWriteDisk(rec.expectedBackupSha256);
+          if (!disk.matchesExpected) {
+            if (disk.readable && disk.valid && disk.postSha !== rec.expectedBackupSha256) {
+              recordAudit({ action: 'rollback', ok: false, code: 'POST_WRITE_EXTERNAL_CONFLICT', profileId: rec.profileId });
+              return {
+                ok: false,
+                status: 409,
+                code: 'POST_WRITE_EXTERNAL_CONFLICT',
+                message: 'Post-rollback verification detected an external valid modification; preserved external file and kept backup.',
+              };
+            }
+            recordAudit({ action: 'rollback', ok: false, code: 'ROLLBACK_WRITE_FAILED', profileId: rec.profileId });
+            return {
+              ok: false,
+              status: 500,
+              code: 'ROLLBACK_WRITE_FAILED',
+              message: 'Post-rollback read-back verification failed; 0600 backup preserved.',
+            };
+          }
+
+          lastWrite.rolledBack = true;
+          try {
+            if (fs.existsSync(lastWrite.backupPath)) fs.unlinkSync(lastWrite.backupPath);
+          } catch {
+            // Non-fatal if backup cleanup fails
+          }
+
+          recordAudit({
+            action: 'rollback',
+            ok: true,
+            code: 'ROLLED_BACK',
+            profileId: rec.profileId,
+            restoredHashPrefix: rec.expectedBackupSha256.slice(0, 12),
+          });
+
+          const updated = readSafeCurrentState();
+          return {
+            ok: true,
+            code: 'ROLLED_BACK',
+            state: buildPublicState(updated, caller.callerId),
+          };
+        } finally {
+          coopLock.release();
         }
-
-        lastWrite.rolledBack = true;
-        try {
-          if (fs.existsSync(lastWrite.backupPath)) fs.unlinkSync(lastWrite.backupPath);
-        } catch {
-          // Non-fatal if backup cleanup fails
-        }
-
-        recordAudit({
-          action: 'rollback',
-          ok: true,
-          code: 'ROLLED_BACK',
-          profileId: rec.profileId,
-          restoredHashPrefix: rec.expectedBackupSha256.slice(0, 12),
-        });
-
-        const updated = readSafeCurrentState();
-        return {
-          ok: true,
-          code: 'ROLLED_BACK',
-          state: buildPublicState(updated, caller.callerId),
-        };
       });
     },
   };

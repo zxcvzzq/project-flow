@@ -4,6 +4,8 @@ export const VALID_MODES = new Set(['fixed', 'adaptive', 'weighted']);
 export const VALID_TIERS = new Set(['high', 'standard', 'fast']);
 export const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
+const MAX_SAFE_INT_BIG = BigInt(Number.MAX_SAFE_INTEGER);
+
 export class ModelsRoutingError extends Error {
   /**
    * @param {string} code
@@ -17,12 +19,34 @@ export class ModelsRoutingError extends Error {
 }
 
 /**
- * Scan raw JSON strictly to guarantee lossless round-trip and reject duplicate keys,
- * dangerous keys, unpaired UTF-16 surrogates, and precision-losing/non-finite numbers.
- * @param {string} text
- * @returns {unknown}
+ * Normalize a JSON number token into canonical decimal digits + base-10 exponent
+ * so precision loss during IEEE-754 float64 parsing can be detected reliably.
+ * @param {string} numStr
  */
-export function parseStrictJsonLossless(text) {
+function canonicalDecimalParts(numStr) {
+  const m = /^(-)?([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/.exec(numStr);
+  if (!m) return null;
+  const neg = Boolean(m[1]);
+  const intPart = m[2];
+  const fracPart = m[3] ?? '';
+  const allDigits = intPart + fracPart;
+  const firstNonZero = allDigits.search(/[1-9]/);
+  if (firstNonZero === -1) {
+    return { zero: true, neg, sigDigits: '0', exp10: 0 };
+  }
+  const exp = m[4] ? Number.parseInt(m[4], 10) : 0;
+  const sigDigits = allDigits.slice(firstNonZero).replace(/0+$/, '');
+  const exp10 = exp + (intPart.length - firstNonZero - 1);
+  return { zero: false, neg, sigDigits, exp10 };
+}
+
+/**
+ * Scan raw JSON strictly with CST byte/char spans to guarantee lossless round-trip
+ * and reject duplicate keys, dangerous keys, unpaired UTF-16 surrogates, and
+ * precision-losing/non-finite numbers.
+ * @param {string} text
+ */
+function parseStrictJsonWithCst(text) {
   if (typeof text !== 'string' || text.trim() === '') {
     throw new ModelsRoutingError('INVALID_JSON', 'Configuration must be a non-empty JSON string.');
   }
@@ -41,15 +65,16 @@ export function parseStrictJsonLossless(text) {
     throw new ModelsRoutingError(code, `${msg} (at offset ${pos})`);
   }
 
-  function readString() {
+  function readStringToken() {
     if (text.charCodeAt(pos) !== 0x22) fail('INVALID_JSON', 'Expected string');
+    const start = pos;
     pos += 1;
     let out = '';
     while (pos < len) {
       const code = text.charCodeAt(pos);
       if (code === 0x22) {
         pos += 1;
-        return out;
+        return { type: 'string', start, end: pos, value: out };
       }
       if (code < 0x20) {
         fail('INVALID_JSON', 'Unescaped control character in string');
@@ -114,7 +139,7 @@ export function parseStrictJsonLossless(text) {
     fail('INVALID_JSON', 'Unterminated string');
   }
 
-  function readNumber() {
+  function readNumberNode() {
     const start = pos;
     if (text[pos] === '-') pos += 1;
     if (pos >= len) fail('INVALID_JSON', 'Invalid number');
@@ -153,25 +178,41 @@ export function parseStrictJsonLossless(text) {
     if (num === 0 && /[1-9]/.test(token)) {
       fail('LOSSY_INPUT', `Number underflows to zero: ${token}`);
     }
-    return num;
+    const rawParts = canonicalDecimalParts(token);
+    if (!rawParts) {
+      fail('INVALID_JSON', `Invalid number token: ${token}`);
+    }
+    if (!rawParts.zero) {
+      if (rawParts.sigDigits.length > 16 || BigInt(rawParts.sigDigits) > MAX_SAFE_INT_BIG) {
+        fail('LOSSY_INPUT', `JSON number exceeds IEEE-754 53-bit significand precision: ${token}`);
+      }
+      const jsParts = canonicalDecimalParts(String(num));
+      if (!jsParts || jsParts.neg !== rawParts.neg || jsParts.sigDigits !== rawParts.sigDigits || jsParts.exp10 !== rawParts.exp10) {
+        fail('LOSSY_INPUT', `JSON number loses decimal precision during IEEE-754 parsing: ${token}`);
+      }
+    }
+    return { type: 'number', start, end: pos, value: num };
   }
 
-  function readValue() {
+  function readNode() {
     skipWs();
     if (pos >= len) fail('INVALID_JSON', 'Unexpected end of JSON');
     const ch = text[pos];
     if (ch === '{') {
+      const start = pos;
       pos += 1;
       skipWs();
       const obj = {};
+      const entries = [];
       const seen = new Set();
       if (pos < len && text[pos] === '}') {
         pos += 1;
-        return obj;
+        return { type: 'object', start, end: pos, value: obj, entries };
       }
       while (true) {
         skipWs();
-        const key = readString();
+        const keyNode = readStringToken();
+        const key = keyNode.value;
         if (DANGEROUS_KEYS.has(key)) {
           throw new ModelsRoutingError('DANGEROUS_KEY', `Forbidden dangerous JSON key "${key}".`);
         }
@@ -181,54 +222,88 @@ export function parseStrictJsonLossless(text) {
         seen.add(key);
         skipWs();
         if (text[pos] !== ':') fail('INVALID_JSON', 'Expected ":" after object key');
+        const colonPos = pos;
         pos += 1;
-        const val = readValue();
+        const valNode = readNode();
         Object.defineProperty(obj, key, {
-          value: val,
+          value: valNode.value,
           enumerable: true,
           writable: true,
           configurable: true,
         });
+        entries.push({
+          key,
+          keyStart: keyNode.start,
+          keyEnd: keyNode.end,
+          colonPos,
+          valueNode: valNode,
+        });
         skipWs();
         if (text[pos] === '}') {
           pos += 1;
-          return obj;
+          return { type: 'object', start, end: pos, value: obj, entries };
         }
         if (text[pos] !== ',') fail('INVALID_JSON', 'Expected "," or "}" in object');
         pos += 1;
       }
     }
     if (ch === '[') {
+      const start = pos;
       pos += 1;
       skipWs();
       const arr = [];
+      const items = [];
       if (pos < len && text[pos] === ']') {
         pos += 1;
-        return arr;
+        return { type: 'array', start, end: pos, value: arr, items };
       }
       while (true) {
-        arr.push(readValue());
+        const itemNode = readNode();
+        arr.push(itemNode.value);
+        items.push(itemNode);
         skipWs();
         if (text[pos] === ']') {
           pos += 1;
-          return arr;
+          return { type: 'array', start, end: pos, value: arr, items };
         }
         if (text[pos] !== ',') fail('INVALID_JSON', 'Expected "," or "]" in array');
         pos += 1;
       }
     }
-    if (ch === '"') return readString();
-    if (ch === 't' && text.slice(pos, pos + 4) === 'true') { pos += 4; return true; }
-    if (ch === 'f' && text.slice(pos, pos + 5) === 'false') { pos += 5; return false; }
-    if (ch === 'n' && text.slice(pos, pos + 4) === 'null') { pos += 4; return null; }
-    if (ch === '-' || (ch >= '0' && ch <= '9')) return readNumber();
+    if (ch === '"') return readStringToken();
+    if (ch === 't' && text.slice(pos, pos + 4) === 'true') {
+      const start = pos;
+      pos += 4;
+      return { type: 'boolean', start, end: pos, value: true };
+    }
+    if (ch === 'f' && text.slice(pos, pos + 5) === 'false') {
+      const start = pos;
+      pos += 5;
+      return { type: 'boolean', start, end: pos, value: false };
+    }
+    if (ch === 'n' && text.slice(pos, pos + 4) === 'null') {
+      const start = pos;
+      pos += 4;
+      return { type: 'null', start, end: pos, value: null };
+    }
+    if (ch === '-' || (ch >= '0' && ch <= '9')) return readNumberNode();
     fail('INVALID_JSON', `Unexpected token "${ch}"`);
   }
 
-  const parsed = readValue();
+  const root = readNode();
   skipWs();
   if (pos !== len) fail('INVALID_JSON', 'Trailing content after JSON value');
-  return parsed;
+  return root;
+}
+
+/**
+ * Scan raw JSON strictly to guarantee lossless round-trip and reject duplicate keys,
+ * dangerous keys, unpaired UTF-16 surrogates, and precision-losing/non-finite numbers.
+ * @param {string} text
+ * @returns {unknown}
+ */
+export function parseStrictJsonLossless(text) {
+  return parseStrictJsonWithCst(text).value;
 }
 
 function isPlainObject(v) {
@@ -266,8 +341,13 @@ function assertStrictAliasList(value, field, { rejectDuplicates = false, rejectU
   return out;
 }
 
+/**
+ * All profile or role names matching `auditor*` or `reviewer*` (case-insensitive)
+ * are constrained to readOnly===true executors across the entire prefer chain.
+ * @param {string} name
+ */
 export function isReadOnlyRoleOrProfileName(name) {
-  return typeof name === 'string' && /^(?:auditor|reviewer)(?:[-_]|$)/i.test(name);
+  return typeof name === 'string' && /^(?:auditor|reviewer)/i.test(name);
 }
 
 /**
@@ -290,13 +370,8 @@ export function getReadOnlyConstrainedProfiles(profiles, roles) {
   return constrained;
 }
 
-/**
- * Validate a models.json payload strictly against PF parseModelsConfig rules,
- * lossless JSON constraints, and auditor/reviewer read-only executor guarantees.
- * @param {string} text
- */
-export function parseModelsConfigStrict(text) {
-  const raw = parseStrictJsonLossless(text);
+function parseModelsConfigFromRoot(root) {
+  const raw = root.value;
   if (!isPlainObject(raw)) {
     throw new ModelsRoutingError('INVALID_SCHEMA', 'Configuration top level must be an object.');
   }
@@ -474,96 +549,145 @@ export function parseModelsConfigStrict(text) {
   };
 }
 
-function detectIndentAndEol(text) {
-  const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  const trailingNewline = text.endsWith('\n') ? eol : '';
-  const match = /\n([ \t]+)"/.exec(text);
-  const indent = match ? match[1] : '  ';
-  return { indent, eol, trailingNewline };
+/**
+ * Validate a models.json payload strictly against PF parseModelsConfig rules,
+ * lossless JSON constraints, and auditor/reviewer read-only executor guarantees.
+ * @param {string} text
+ */
+export function parseModelsConfigStrict(text) {
+  const root = parseStrictJsonWithCst(text);
+  return parseModelsConfigFromRoot(root);
 }
 
-function rebuildProfileObject(origProfile, prefer, mode) {
-  const next = {};
+function findObjectEntry(objNode, key) {
+  return objNode.entries.find((e) => e.key === key);
+}
+
+function lineIndentBefore(text, pos) {
+  const lineStart = Math.max(text.lastIndexOf('\n', pos - 1), text.lastIndexOf('\r', pos - 1)) + 1;
+  const slice = text.slice(lineStart, pos);
+  const m = /^[ \t]*/.exec(slice);
+  return m ? m[0] : '';
+}
+
+function formatPreferArray(rawText, preferValueNode, cleanPrefer, isMultilineProfile, propIndent, eol) {
+  const origSlice = rawText.slice(preferValueNode.start, preferValueNode.end);
+  if (!isMultilineProfile) {
+    const hasSpacedComma = /,\s+/.test(origSlice);
+    return hasSpacedComma
+      ? `[${cleanPrefer.map((s) => JSON.stringify(s)).join(', ')}]`
+      : JSON.stringify(cleanPrefer);
+  }
+  if (origSlice.includes('\n')) {
+    const firstItem = preferValueNode.items?.[0];
+    const itemIndent = firstItem ? lineIndentBefore(rawText, firstItem.start) : `${propIndent}  `;
+    return `[${eol}${itemIndent}${cleanPrefer.map((s) => JSON.stringify(s)).join(`,${eol}${itemIndent}`)}${eol}${propIndent}]`;
+  }
+  return `[${cleanPrefer.map((s) => JSON.stringify(s)).join(', ')}]`;
+}
+
+function patchTargetProfileText(rawText, profileNode, cleanPrefer, mode) {
+  const eol = rawText.includes('\r\n') ? '\r\n' : '\n';
+  const profileSlice = rawText.slice(profileNode.start, profileNode.end);
+  const isMultiline = profileSlice.includes('\n');
+  const firstEntry = profileNode.entries[0];
+  const colonSep = firstEntry ? rawText.slice(firstEntry.keyEnd, firstEntry.valueNode.start) : ': ';
+  const propIndent = isMultiline && firstEntry ? lineIndentBefore(rawText, firstEntry.keyStart) : '';
+  const closeIndent = isMultiline ? lineIndentBefore(rawText, profileNode.end - 1) : '';
+
+  const entryParts = [];
   let insertedAdaptive = false;
   let insertedStrategy = false;
 
-  for (const [key, val] of Object.entries(origProfile)) {
-    if (key === 'prefer') {
-      next.prefer = [...prefer];
+  for (const entry of profileNode.entries) {
+    if (entry.key === 'prefer') {
+      const keyAndColon = rawText.slice(entry.keyStart, entry.valueNode.start);
+      const formattedPrefer = formatPreferArray(rawText, entry.valueNode, cleanPrefer, isMultiline, propIndent, eol);
+      entryParts.push(`${keyAndColon}${formattedPrefer}`);
       continue;
     }
-    if (key === 'adaptive') {
+    if (entry.key === 'adaptive') {
       if (mode === 'adaptive' || mode === 'weighted') {
-        next.adaptive = true;
+        entryParts.push(`${rawText.slice(entry.keyStart, entry.valueNode.start)}true`);
         insertedAdaptive = true;
       }
       continue;
     }
-    if (key === 'strategy') {
+    if (entry.key === 'strategy') {
       if (mode === 'weighted') {
-        next.strategy = 'weighted';
+        entryParts.push(`${rawText.slice(entry.keyStart, entry.valueNode.start)}"weighted"`);
         insertedStrategy = true;
       }
       continue;
     }
-    Object.defineProperty(next, key, {
-      value: val,
-      enumerable: true,
-      writable: true,
-      configurable: true,
-    });
+    // Preserve non-target entry key, formatting, escapes, numbers, and order verbatim.
+    entryParts.push(rawText.slice(entry.keyStart, entry.valueNode.end));
   }
 
   if ((mode === 'adaptive' || mode === 'weighted') && !insertedAdaptive) {
-    next.adaptive = true;
+    entryParts.push(`"adaptive"${colonSep}true`);
   }
   if (mode === 'weighted' && !insertedStrategy) {
-    next.strategy = 'weighted';
+    entryParts.push(`"strategy"${colonSep}"weighted"`);
   }
-  return next;
+
+  let rebuiltProfile;
+  if (isMultiline) {
+    rebuiltProfile = `{${eol}${propIndent}${entryParts.join(`,${eol}${propIndent}`)}${eol}${closeIndent}}`;
+  } else {
+    const openPad = firstEntry ? rawText.slice(profileNode.start + 1, firstEntry.keyStart) : '';
+    const lastEntry = profileNode.entries[profileNode.entries.length - 1];
+    const closePad = lastEntry ? rawText.slice(lastEntry.valueNode.end, profileNode.end - 1) : '';
+    let commaSep = ',';
+    if (profileNode.entries.length > 1) {
+      commaSep = rawText.slice(profileNode.entries[0].valueNode.end, profileNode.entries[1].keyStart);
+    }
+    rebuiltProfile = `{${openPad}${entryParts.join(commaSep)}${closePad}}`;
+  }
+
+  return `${rawText.slice(0, profileNode.start)}${rebuiltProfile}${rawText.slice(profileNode.end)}`;
 }
 
-function assertOnlyTargetRouteMutated(origRaw, nextRaw, targetProfileId) {
-  if (typeof origRaw !== 'object' || origRaw === null || typeof nextRaw !== 'object' || nextRaw === null) {
-    throw new ModelsRoutingError('INTERNAL_DIFF_ERROR', 'Expected object roots.');
+function assertOnlyTargetRouteMutated(origText, origRoot, nextText, nextRoot, targetProfileId) {
+  const origProfilesEntry = findObjectEntry(origRoot, 'profiles');
+  const nextProfilesEntry = findObjectEntry(nextRoot, 'profiles');
+  if (!origProfilesEntry || !nextProfilesEntry) {
+    throw new ModelsRoutingError('INTERNAL_DIFF_ERROR', 'Missing profiles section.');
   }
-  const origKeys = Object.keys(origRaw);
-  const nextKeys = Object.keys(nextRaw);
-  if (origKeys.length !== nextKeys.length || origKeys.some((k, i) => k !== nextKeys[i])) {
-    throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Top-level key order changed unexpectedly.');
+  const origProfileEntry = findObjectEntry(origProfilesEntry.valueNode, targetProfileId);
+  const nextProfileEntry = findObjectEntry(nextProfilesEntry.valueNode, targetProfileId);
+  if (!origProfileEntry || !nextProfileEntry) {
+    throw new ModelsRoutingError('INTERNAL_DIFF_ERROR', `Missing target profile "${targetProfileId}".`);
   }
-  for (const k of origKeys) {
-    if (k !== 'profiles') {
-      if (JSON.stringify(origRaw[k]) !== JSON.stringify(nextRaw[k])) {
-        throw new ModelsRoutingError('INVARIANT_VIOLATION', `Top-level section "${k}" mutated unexpectedly.`);
-      }
+
+  const origNode = origProfileEntry.valueNode;
+  const nextNode = nextProfileEntry.valueNode;
+
+  // Byte-for-byte guarantee outside the target profile object.
+  if (origText.slice(0, origNode.start) !== nextText.slice(0, nextNode.start)) {
+    throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Bytes before target profile mutated unexpectedly.');
+  }
+  if (origText.slice(origNode.end) !== nextText.slice(nextNode.end)) {
+    throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Bytes after target profile mutated unexpectedly.');
+  }
+
+  // Within the target profile object, all non-target entries must retain exact order and raw text.
+  const isTargetField = (k) => k === 'prefer' || k === 'adaptive' || k === 'strategy';
+  const origOther = origNode.entries.filter((e) => !isTargetField(e.key));
+  const nextOther = nextNode.entries.filter((e) => !isTargetField(e.key));
+  if (origOther.length !== nextOther.length) {
+    throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Non-target field count inside target profile changed.');
+  }
+  for (let i = 0; i < origOther.length; i += 1) {
+    const a = origOther[i];
+    const b = nextOther[i];
+    if (a.key !== b.key) {
+      throw new ModelsRoutingError('INVARIANT_VIOLATION', `Non-target field order inside target profile changed at index ${i}.`);
     }
-  }
-  const origProfKeys = Object.keys(origRaw.profiles);
-  const nextProfKeys = Object.keys(nextRaw.profiles);
-  if (origProfKeys.length !== nextProfKeys.length || origProfKeys.some((k, i) => k !== nextProfKeys[i])) {
-    throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Profiles key order changed unexpectedly.');
-  }
-  for (const pKey of origProfKeys) {
-    if (pKey !== targetProfileId) {
-      if (JSON.stringify(origRaw.profiles[pKey]) !== JSON.stringify(nextRaw.profiles[pKey])) {
-        throw new ModelsRoutingError('INVARIANT_VIOLATION', `Unrelated profile "${pKey}" mutated unexpectedly.`);
-      }
-    } else {
-      const origP = origRaw.profiles[pKey];
-      const nextP = nextRaw.profiles[pKey];
-      for (const field of Object.keys(origP)) {
-        if (field !== 'prefer' && field !== 'adaptive' && field !== 'strategy') {
-          if (JSON.stringify(origP[field]) !== JSON.stringify(nextP[field])) {
-            throw new ModelsRoutingError('INVARIANT_VIOLATION', `Extension field "${field}" on target profile mutated.`);
-          }
-        }
-      }
-      for (const field of Object.keys(nextP)) {
-        if (field !== 'prefer' && field !== 'adaptive' && field !== 'strategy' && !Object.hasOwn(origP, field)) {
-          throw new ModelsRoutingError('INVARIANT_VIOLATION', `Unexpected field "${field}" added to target profile.`);
-        }
-      }
+    const origEntryRaw = origText.slice(a.keyStart, a.valueNode.end);
+    const nextEntryRaw = nextText.slice(b.keyStart, b.valueNode.end);
+    if (origEntryRaw !== nextEntryRaw) {
+      throw new ModelsRoutingError('INVARIANT_VIOLATION', `Non-target field "${a.key}" inside target profile mutated.`);
     }
   }
 }
@@ -574,13 +698,15 @@ export function sha256Hex(textOrBytes) {
 
 /**
  * Pure preview & validation of a proposed routing update.
- * Mutates only target profile's `prefer`, `adaptive`, `strategy`.
+ * Mutates only target profile's `prefer`, `adaptive`, `strategy` via surgical text patching,
+ * preserving all other bytes, key orders (including integer-like keys), string escapes, and numbers.
  * @param {string} rawText
  * @param {{ target: string, prefer: string[], mode: 'fixed'|'adaptive'|'weighted' }} request
  */
 export function previewRouteChange(rawText, request) {
   try {
-    const parsed = parseModelsConfigStrict(rawText);
+    const origRoot = parseStrictJsonWithCst(rawText);
+    const parsed = parseModelsConfigFromRoot(origRoot);
     if (!isPlainObject(request)) {
       return { ok: false, code: 'INVALID_REQUEST', message: 'Preview request must be an object.' };
     }
@@ -592,7 +718,7 @@ export function previewRouteChange(rawText, request) {
       return { ok: false, code: 'DANGEROUS_KEY', message: `Target "${target}" is forbidden.` };
     }
     if (!VALID_MODES.has(mode)) {
-      return { ok: false, code: 'INVALID_MODE', message: `Mode must be one of fixed, adaptive, weighted.` };
+      return { ok: false, code: 'INVALID_MODE', message: 'Mode must be one of fixed, adaptive, weighted.' };
     }
 
     let profileId;
@@ -627,31 +753,13 @@ export function previewRouteChange(rawText, request) {
       }
     }
 
+    const profilesEntry = findObjectEntry(origRoot, 'profiles');
+    const targetProfileEntry = profilesEntry ? findObjectEntry(profilesEntry.valueNode, profileId) : null;
+    if (!targetProfileEntry) {
+      return { ok: false, code: 'UNKNOWN_TARGET', message: `Profile "${profileId}" not found in AST.` };
+    }
+
     const beforeProfile = parsed.profiles[profileId];
-    const nextProfiles = {};
-    for (const [k, v] of Object.entries(parsed.raw.profiles)) {
-      nextProfiles[k] = k === profileId ? rebuildProfileObject(v, cleanPrefer, mode) : v;
-    }
-    const nextRaw = {};
-    for (const [k, v] of Object.entries(parsed.raw)) {
-      Object.defineProperty(nextRaw, k, {
-        value: k === 'profiles' ? nextProfiles : v,
-        enumerable: true,
-        writable: true,
-        configurable: true,
-      });
-    }
-
-    assertOnlyTargetRouteMutated(parsed.raw, nextRaw, profileId);
-
-    const { indent, eol, trailingNewline } = detectIndentAndEol(rawText);
-    let nextText = JSON.stringify(nextRaw, null, indent);
-    if (eol === '\r\n') nextText = nextText.replace(/\n/g, '\r\n');
-    nextText += trailingNewline;
-
-    // Re-validate serialized candidate JSON.
-    parseModelsConfigStrict(nextText);
-
     const beforePrefer = [...beforeProfile.prefer];
     const beforeMode = beforeProfile.mode;
     const beforeSet = new Set(beforePrefer);
@@ -667,6 +775,16 @@ export function previewRouteChange(rawText, request) {
       beforeMode === mode &&
       beforePrefer.length === cleanPrefer.length &&
       cleanPrefer.every((m, i) => beforePrefer[i] === m);
+
+    const nextText = isNoOp
+      ? rawText
+      : patchTargetProfileText(rawText, targetProfileEntry.valueNode, cleanPrefer, mode);
+
+    if (!isNoOp) {
+      const nextRoot = parseStrictJsonWithCst(nextText);
+      parseModelsConfigFromRoot(nextRoot);
+      assertOnlyTargetRouteMutated(rawText, origRoot, nextText, nextRoot, profileId);
+    }
 
     const affectedRoles = Object.entries(parsed.roles)
       .filter(([, mappedProfile]) => mappedProfile === profileId)
