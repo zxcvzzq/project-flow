@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ROUTE-CONFIG-02",
+  "baseCommit": "b084d8ef845f7ad4f682e43319d21235555bff24",
+  "headCommit": "b084d8ef845f7ad4f682e43319d21235555bff24",
+  "environment": "darwin arm64 / node v24.14.1 / offline synthetic fixture",
+  "allowedCount": 7,
+  "selfExcluded": [
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json",
+      "reason": "A file cannot store its own SHA-256 without a self-reference cycle; follows the selfExcluded pattern of the accepted PF-ROUTE-CONFIG-01 manifest. The verifier recomputes it after final bytes are fixed."
+    }
+  ],
+  "docImpact": [
+    "dsh-pf-route-config/README.md",
+    "dsh-pf-route-config/docs/DETAIL.md",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md"
+  ],
+  "files": [
+    {
+      "path": "dsh-pf-route-config/src/routing.js",
+      "bytes": 43392,
+      "sha256": "374559e58fceb31e4743f6f960f6bedb26d6570281d0d8a339adc866a6eda9e8"
+    },
+    {
+      "path": "dsh-pf-route-config/test/routing.test.mjs",
+      "bytes": 40163,
+      "sha256": "fbc739be52a7b66d61c02d2dd535267b9b79daba9a7a78fa63e1866668f4020e"
+    },
+    {
+      "path": "dsh-pf-route-config/README.md",
+      "bytes": 5603,
+      "sha256": "36019d392c5d563eb80560f2033c438c2ea4446b3efef8ab4850b30a86392451"
+    },
+    {
+      "path": "dsh-pf-route-config/docs/DETAIL.md",
+      "bytes": 8691,
+      "sha256": "a54f3ad84751b085337090ba1f145b725e496e706291433bbd2304e3d2ef8186"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt",
+      "bytes": 11987,
+      "sha256": "08c9f860b861cfb336090fb660a5b6607707e409cba64cfb8b89da8fdfac7fc8"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md",
+      "bytes": 10597,
+      "sha256": "da49728370fb65b5bdf912c47203d7d29d6c1d83959e5faa58532662037b76f4"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json",
+      "bytes": null,
+      "sha256": null,
+      "selfExcluded": true
+    }
+  ],
+  "chainRule": "F[i] = sha256(F[i-1] ASCII hex || bytes(file_i)) for i=1..6 with F[0]=empty; step 7 (manifest) is intentionally excluded so the chain stays acyclic. Recompute F[1..6] to verify.",
+  "chain": [
+    { "step": 1, "path": "dsh-pf-route-config/src/routing.js", "fingerprint": "374559e58fceb31e4743f6f960f6bedb26d6570281d0d8a339adc866a6eda9e8" },
+    { "step": 2, "path": "dsh-pf-route-config/test/routing.test.mjs", "fingerprint": "f2d24dfe594a3c11e06f0a66b3f003eed6b7df1a0882dede6a0249dc6393ab19" },
+    { "step": 3, "path": "dsh-pf-route-config/README.md", "fingerprint": "4a69bd73d5be18bac3112e5c16c495b2704a4de3d019ca3880e55f68be51226e" },
+    { "step": 4, "path": "dsh-pf-route-config/docs/DETAIL.md", "fingerprint": "d82cdccfbbc4fa8e9475f0628f5d31c6e38901140e17fb97b99343a2524258de" },
+    { "step": 5, "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt", "fingerprint": "8197f96dd62ca4a43f19b5d2e69ce963ee17e1a8c927e8258c3f2c0e242045c8" },
+    { "step": 6, "path": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md", "fingerprint": "3268606a422522734eb90192344673c89738892a8bc723e09f51033ea853496a" },
+    { "step": 7, "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json", "fingerprint": null, "note": "self-excluded (see chainRule and selfExcluded)" }
+  ],
+  "evidence": {
+    "red": {
+      "command": "node --test --test-name-pattern='^RC02 ' dsh-pf-route-config/test/routing.test.mjs",
+      "source": "unmodified setup source S",
+      "exitCode": 1,
+      "tests": 4,
+      "pass": 1,
+      "fail": 3
+    },
+    "greenRun1": {
+      "command": "node --test --test-name-pattern='^RC02 ' dsh-pf-route-config/test/routing.test.mjs",
+      "source": "fixed source",
+      "exitCode": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0
+    },
+    "greenRun2": {
+      "command": "node --test --test-name-pattern='^RC02 ' dsh-pf-route-config/test/routing.test.mjs",
+      "source": "fixed source, consecutive replay",
+      "exitCode": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0
+    },
+    "criterionGroups": {
+      "C1": "exit 0, 1 pass / 0 fail",
+      "C2": "exit 0, 1 pass / 0 fail",
+      "C3": "exit 0, 1 pass / 0 fail",
+      "C4": "exit 0, 1 pass / 0 fail"
+    },
+    "routingFull": "exit 0, 12 pass / 0 fail",
+    "pluginSuite": "exit 0, 25 pass / 0 fail",
+    "nodeCheck": "exit 0",
+    "typecheck": "exit 0",
+    "docsCheck": "exit 0",
+    "gitDiffCheck": "exit 0",
+    "checkReturn": {
+      "command": "flow check-return --task=docs/engineering/tasks/PF-ROUTE-CONFIG-02.task.json --receipt=docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md --base=b084d8ef845f7ad4f682e43319d21235555bff24 --json",
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 1,
+      "warningRule": "CR-12 receipt self-listing (left to lead for explicit waiver)"
+    }
+  },
+  "notRun": [
+    "real DSH host / browser UI / real C4 (task non-goal)",
+    "multi-OS / multi-Node-version matrix (only darwin arm64 / node v24.14.1)",
+    "commit / gate / push / issuance (explicitly forbidden)",
+    "full-repository npm test (red line; only plugin suite run)"
+  ]
+}

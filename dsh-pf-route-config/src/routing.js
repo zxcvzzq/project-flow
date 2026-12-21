@@ -4,27 +4,37 @@ export const VALID_MODES = new Set(['fixed', 'adaptive', 'weighted']);
 export const VALID_TIERS = new Set(['high', 'standard', 'fast']);
 export const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-const MAX_SAFE_INT_BIG = BigInt(Number.MAX_SAFE_INTEGER);
-
 /**
- * Verify whether a finite non-zero JS number is mathematically equal to its
- * decimal JSON token (used when significant digits exceed 2^53 - 1, e.g., 2^53 = 9007199254740992.0).
+ * Branch (B): decide whether a finite non-zero JS number is mathematically
+ * equal to the exact real value of its decimal JSON token. A canonical token
+ * dSig * 10^dExp is compared against sig * 2^binExp with BigInt rational
+ * arithmetic, so there is no tolerance and no per-value special case.
+ *
+ * Every finite binary64 has sig < 2^53 and -1074 <= binExp <= 971. For a
+ * canonical (trailing-zero-free) decimal dSig * 10^dExp to equal such a value
+ * it must hold that -1074 <= dExp <= 308: a smaller dExp drops below the least
+ * subnormal and a larger one exceeds the greatest finite number, so neither
+ * can be a finite binary64 real value. Then dSig <= 2^1024 * 10^1074 < 10^1383.
+ * These bounds keep every intermediate power bounded (at most 10^1074 / 2^1074)
+ * while never excluding a genuine exact binary64 decimal expansion, including
+ * the long exact decimals of normal and subnormal values.
  * @param {number} num
  * @param {{ zero: boolean, neg: boolean, sigDigits: string, exp10: number }} rawParts
  */
 function isExactBinary64(num, rawParts) {
   if (rawParts.zero) return num === 0;
-  const buf = new ArrayBuffer(8);
-  const dv = new DataView(buf);
+  const dv = new DataView(new ArrayBuffer(8));
   dv.setFloat64(0, num, false);
   const bits = dv.getBigUint64(0, false);
   const expBits = Number((bits >> 52n) & 0x7ffn);
   if (expBits === 0x7ff) return false;
   const mant = bits & ((1n << 52n) - 1n);
   const sig = expBits === 0 ? mant : ((1n << 52n) | mant);
-  const binExp = expBits === 0 ? -1074 : expBits - 1023 - 52;
+  if (sig === 0n) return false;
+  const binExp = expBits === 0 ? -1074 : expBits - 1075;
   const dExp = rawParts.exp10 - (rawParts.sigDigits.length - 1);
-  if (Math.abs(dExp) > 400) return false;
+  if (dExp < -1074 || dExp > 308) return false;
+  if (rawParts.sigDigits.length > 1383) return false;
   const dSig = BigInt(rawParts.sigDigits);
   const lhs = dSig * (dExp >= 0 ? 10n ** BigInt(dExp) : 1n) * (binExp < 0 ? 2n ** BigInt(-binExp) : 1n);
   const rhs = sig * (binExp >= 0 ? 2n ** BigInt(binExp) : 1n) * (dExp < 0 ? 10n ** BigInt(-dExp) : 1n);
@@ -178,15 +188,12 @@ function parseStrictJsonWithCst(text) {
     } else {
       fail('INVALID_JSON', 'Invalid number');
     }
-    let isFloat = false;
     if (pos < len && text[pos] === '.') {
-      isFloat = true;
       pos += 1;
       if (pos >= len || text[pos] < '0' || text[pos] > '9') fail('INVALID_JSON', 'Invalid fraction');
       while (pos < len && text[pos] >= '0' && text[pos] <= '9') pos += 1;
     }
     if (pos < len && (text[pos] === 'e' || text[pos] === 'E')) {
-      isFloat = true;
       pos += 1;
       if (pos < len && (text[pos] === '+' || text[pos] === '-')) pos += 1;
       if (pos >= len || text[pos] < '0' || text[pos] > '9') fail('INVALID_JSON', 'Invalid exponent');
@@ -205,17 +212,16 @@ function parseStrictJsonWithCst(text) {
       if (num === 0) {
         fail('LOSSY_INPUT', `Number underflows to zero: ${token}`);
       }
-      if (rawParts.sigDigits.length > 21) {
-        fail('LOSSY_INPUT', `JSON number exceeds IEEE-754 decimal precision: ${token}`);
-      }
+      // (A) normalized shortest-roundtrip form: the token's exact decimal value
+      // equals the exact decimal value of String(num) (no float rounding here).
       const jsParts = canonicalDecimalParts(String(num));
-      if (!jsParts || jsParts.neg !== rawParts.neg || jsParts.sigDigits !== rawParts.sigDigits || jsParts.exp10 !== rawParts.exp10) {
-        fail('LOSSY_INPUT', `JSON number loses decimal precision during IEEE-754 parsing: ${token}`);
-      }
-      const sigBig = BigInt(rawParts.sigDigits);
-      if ((!isFloat && !Number.isSafeInteger(num) && !isExactBinary64(num, rawParts)) ||
-          (sigBig > MAX_SAFE_INT_BIG && !isExactBinary64(num, rawParts))) {
-        fail('LOSSY_INPUT', `JSON number exceeds IEEE-754 53-bit significand precision: ${token}`);
+      const canonicalRoundTrip = Boolean(jsParts) &&
+        jsParts.neg === rawParts.neg &&
+        jsParts.sigDigits === rawParts.sigDigits &&
+        jsParts.exp10 === rawParts.exp10;
+      // (B) the token equals the exact binary64 real value of num.
+      if (!canonicalRoundTrip && !isExactBinary64(num, rawParts)) {
+        fail('LOSSY_INPUT', `JSON number is neither a canonical IEEE-754 round-trip nor an exact binary64 value: ${token}`);
       }
     }
     return { type: 'number', start, end: pos, value: num };
