@@ -1,0 +1,236 @@
+{
+  "id": "PF-ROUTE-CONFIG-01",
+  "title": "DSH Web 模型路由配置面板与安全保存（仅隔离）",
+  "plan_version": 2,
+  "preparation_status": "prepared",
+  "status": "PREPARED_AWAITING_LEAD",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/private/tmp/pf-route-panel-slice.sFx0nY/prep/repo",
+    "head": "42f38c527f0478f63057d18f78b3bfbbf3ecdc44",
+    "tree": "2da00fe0a6cf01f2e06b6b74aa317869ca4d7458"
+  },
+  "objective": "交付独立 DSH Web 插件，让用户在会话输入框上方选择 PF 路由、预览差异、取消或明确确认保存，并能安全撤回最近一次写入。施工和验收仅操作隔离合成副本。",
+  "planning_source": {
+    "slice": "PF-ROUTE-CONFIG-01",
+    "parent_intent": "m19774",
+    "scope": "lead/PF-ROUTE-CONFIG-01-LEAD-SCOPE.md",
+    "scope_sha256": "5b0063f0213152cd43f2018ae60e7f4fc4d0ba083a49047dcad035c56e5db495",
+    "experience_lookup_status": "pending_lead",
+    "isolation": {
+      "exclusive_root": "/private/tmp/pf-route-panel-slice.sFx0nY",
+      "prep_repo": "/private/tmp/pf-route-panel-slice.sFx0nY/prep/repo",
+      "usage": "M 仅为只读观察点。S 由 lead 后续冻结，施工须从 S 另建干净副本。与 E1 及旧原型独立。"
+    }
+  },
+  "dependencies": [],
+  "release_criteria": "待 lead 审签，禁止直接派发。lead 须明确本片对 AGENTS.md 中 MCP + skill 限制的单项例外，完成三源经验注入与包书复核、复算，核可用执行器与隔离边界，冻结 setup 提交 S、树和包书原件摘要后另行授权。变更须重新核版、审签。无有效 S、授权或隔离即停。真实安装另待用户明确确认。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、setup、经验和 DSH 集成硬规则",
+      "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "施工边界、回执、自检",
+      "sha256": "0e9fbef5be074583acdc97a096db985a3ba800cef289c578693f87c097d0651e"
+    },
+    {
+      "path": "src/core/models.ts",
+      "section": "parseModelsConfig、resolveRoleProfile、ModelProfile",
+      "sha256": "a1d683521cd6cf091b67a0cc4e95d88f64a7c1dbc4beaf92c754337ea2268891"
+    },
+    {
+      "path": "models.example.json",
+      "section": "只读对照别名、七个 profile 与 executor 结构，不复制为夹具",
+      "sha256": "6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "冻结主选与备用、只读约束及 adaptive 选择",
+      "sha256": "28ea66295f64f07dae46cd487ffe59cdea1fcf8f69c844f11222a86cbef1afa3"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "section": "CR-04、06、07、09、11、12 及 DOC-01",
+      "sha256": "df3882e3afa7858c57818e91f0209e56d71cf5a645ff3cb14ea6cbb7b181929f"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "实际变化、未跟踪文件和回执自身的处理",
+      "sha256": "0da3ed33ab3208feac5fc0498edc102ee89383b8b3e076dcc27c5c58df026d1f"
+    },
+    {
+      "path": "package.json",
+      "section": "Node 与回归脚本",
+      "sha256": "34c543089b57cd8c622c0d0fc18d7db3b01aebb237a599f08d96515efc02c426"
+    }
+  ],
+  "allowed_paths": [
+    "dsh-pf-route-config/package.json",
+    "dsh-pf-route-config/cordis.patch.yml",
+    "dsh-pf-route-config/index.js",
+    "dsh-pf-route-config/client.js",
+    "dsh-pf-route-config/locale/en.json",
+    "dsh-pf-route-config/locale/zh.json",
+    "dsh-pf-route-config/icon.svg",
+    "dsh-pf-route-config/docs/DETAIL.md",
+    "dsh-pf-route-config/README.md",
+    "dsh-pf-route-config/src/routing.js",
+    "dsh-pf-route-config/src/service.js",
+    "dsh-pf-route-config/test/bundle.test.mjs",
+    "dsh-pf-route-config/test/routing.test.mjs",
+    "dsh-pf-route-config/test/service.test.mjs",
+    "dsh-pf-route-config/test/fixtures/routes.json",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-01/checks.txt",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-01/manifest.json",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".github/**",
+    ".flow.json",
+    ".gitignore",
+    ".nvmrc",
+    "AGENTS.md",
+    "README.md",
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "src/**",
+    "scripts/**",
+    "tests/**",
+    "plugin/**",
+    "dsh-plugin/**",
+    "skills/**",
+    "node_modules/**",
+    "dist/**",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/review/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-ROUTE-CONFIG-01.task.json",
+    "docs/engineering/tasks/任务书-*",
+    "docs/engineering/tasks/PF-E1-*",
+    "docs/engineering/tasks/交付-PF-E1-*",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/PF-E1-ORIGINALS-01/**",
+    "docs/engineering/evidence/PF-E1-PREFLIGHT-01/**",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/**",
+    "docs/engineering/evidence/PF-E1-SOURCE-DRY-01/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "在独立副本新增可直接本地安装的 @local/dsh-pf-route-config。Node 24、DSH 0.3.0-rc.3，bundle patch 插入独立 Host，web Client 与导出、资源、中英元数据齐全。仅 Host 从显式 PF_ROUTE_MODELS_PATH 解析现有 models.json，缺失或不安全即禁写。README 和 DETAIL 写清安装、配置、入口、作用范围、停用与恢复。node --test dsh-pf-route-config/test/bundle.test.mjs 须 exit 0 并核语法、文件闭包及无外部原型、CLI 或新增依赖。实际加载另按 C4 取证。",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-01/checks.txt"
+    },
+    {
+      "id": "C2",
+      "statement": "node --test dsh-pf-route-config/test/routing.test.mjs 须 exit 0。纯函数按 PF parseModelsConfig 或等价全量规则校验原文和候选，逐测 builder、builder-strong、auditor、auditor-strong、reviewer、ops、planner 及 fixed/adaptive/weighted 转换。拒非法结构、危险键、非自有或未知引用、空白或重复别名、错误模式及越权角色。所有 auditor*/reviewer* 名称和这些角色映射的目标全链仅可用 readOnly===true 的 executor。只改目标 prefer/adaptive/strategy，以独立深比较证明其它值、扩展字段与顺序语义保留，拒绝无损性不明的输入。",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-01/checks.txt"
+    },
+    {
+      "id": "C3",
+      "statement": "node --test dsh-pf-route-config/test/service.test.mjs 须 exit 0。唯一 Host 服务仅经已鉴权且活跃的同源 Web 用户面板申请写权限，模型无写入口、无令牌。实测无写预览和取消、绑定与一次消费、120 秒到期、跨调用者拒绝、并发单胜、锁内复核 SHA-256、0600 原字节备份及同目录临时文件、fsync/rename/回读。故障注入证明替换前不改、替换后校验失败安全恢复或冲突停写。显式回滚须再确认并核本次写入和备份，两方向防重放、防覆盖后来写入，审计与错误无泄漏。",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-01/checks.txt"
+    },
+    {
+      "id": "C4",
+      "statement": "仅在全新私有 HOME、DSH_HOME、独立 web profile、loopback 和合成副本上按任务书 C4 实装实测。记录 application、warnings、真实会话 conversation.input.dock 的 React 面板、Host 结果与独立文件摘要。须见预览、取消零写、再次预览后明确确认、重放拒绝、显式回滚字节复原，核中英、明暗、键盘、风险反馈、宿主无崩溃及卸载清场。留脱敏实页证据和日志。无宿主、可信接口、页面控制或缺环节即标 BLOCKED 或 DONE_WITH_UNVERIFIED，C4 不得通过，禁用静态 spec、模拟页或单测替代。",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-01/checks.txt"
+    },
+    {
+      "id": "C5",
+      "statement": "node --test dsh-pf-route-config/test/*.test.mjs 记录真实先红、同命令后绿和复跑。npm run typecheck、npm test、npm run docs:check 逐项实录。按 S 核仅 18 件新增、四项 doc_impact、证据索引与 SHA-256、零越界及十节回执。运行 node src/cli.ts check-return --task=docs/engineering/tasks/PF-ROUTE-CONFIG-01.task.json --receipt=docs/engineering/tasks/交付-PF-ROUTE-CONFIG-01.md --base=\"$SETUP_OID\" --json，要求 exit 0、无错误，回执自列 CR-12 警告原样交 lead 裁定。红项、跳过、缺证或未验必须逐项披露，不得以表单通过替代产品验收。",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-01/manifest.json"
+    }
+  ],
+  "non_goals": [
+    "不恢复旧页面插件，不修改 PF CLI、MCP、路由算法、任务级冻结链、运行中任务或 E1。无真实模型可用性、额度或费用实验。",
+    "不发布、不装入真实 profile、不默认启用，不承诺 Desktop 的 file/IPC 入口或跨进程重启后一键撤回。"
+  ],
+  "red_lines": [
+    "仓内仅准新增白名单文件。禁止改动任何既有文件、依赖与锁文件、主仓、准备仓、lead 材料、真实或共享配置及 profile。禁提交、gate、push、代签、派生代理或改包书。",
+    "仓外只准在获签私有临时域运行隔离测试。禁公网、非回环监听、联网探针、真实凭据、发聊天消息、供应商调用、生产或交易操作。除已授权施工执行器推理外零新增付费路由实验。",
+    "禁止浏览器直写、模型代确认、匿名写接口、执行配置命令、旧原型依赖和泄密。权限不明即关写。重名、基线漂移、越界、授权失效或硬限到达立即停报，保留现场。"
+  ],
+  "doc_impact": {
+    "update": [
+      "dsh-pf-route-config/README.md",
+      "dsh-pf-route-config/docs/DETAIL.md",
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-01/checks.txt",
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-01/manifest.json"
+    ],
+    "note": "同步用户安装说明、配置与恢复细则、检查原始记录和证据清单。四项逐一对照实际新增与回执。回执自身单列，包书属 setup，既有仓库文档不改。"
+  },
+  "estimate": {
+    "minutes": 30,
+    "extensionMinutes": 5,
+    "confidence": "low",
+    "primary": "agy-hydrogen-high",
+    "basis": "明确 Hydrogen-high 主选。Helium-high 仅作 lead 另核别名和授权的备用，未核前不填自动 fallback。真实 Host、页面和故障注入均计时。30 分钟软限，仅有可核恢复进展时加 5 分钟一次，余时只清场、自检与回执，累计 40 分钟硬停，切换和恢复不重置。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true
+  },
+  "experience": {
+    "note": "2026-12-21 08:06 CST，lead 在只读隔离准备仓 ROOT/prep/repo（M=42f38c527f0478f63057d18f78b3bfbbf3ecdc44）完成三源只读 lookup，完整 stdout/stderr 与退出码见 ROOT/lead/lessons-builder-*.json/stderr，均 exit 0。主查 --role=builder --limit=20 --json JSON sha256 fdea7fb1377fd2c3ec6478d0cae47b4dc9d0e007c248521fa18b0a75e895c81f：operator state=ok 共 7 条，project 无命中，kit state=unavailable（通用经验目录不存在），未检索，不能写成无匹配。补查 --tag=配置 --tag=回执 JSON sha256 27b9fd535a240f1b9cd81f82857d4ec7a1a9da5ea2d7de7f56f26c1589787853，命中 OP-006(operator; tag 回执) 与 L-002(project; tag 回执)；第三查 --tag=配置 --tag=测试 --tag=权限 JSON 与主查同摘要且零命中。两条命中选择性注入，无拒绝项；lead 只在作者副本注入，Astra 原件未改，无新增 accepted 经验，不写账本，不改变作者归属。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 回执",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "用 doc_impact.update 四项逐一对照 S 后实际 18 件新增、回执逐行变更文件和 manifest，防止漏报、虚报或把 setup 与仓外运行物计入。",
+        "evidence": "ROOT/lead/lessons-builder-supplement.json entries[0]，source=operator，id=OP-006。"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag 回执",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并让非阻断格式 warning 复用 lesson add 的字段/列表/占位口径，用正反用例同时锁住“会红/不会红”。",
+        "why": "在路由/权限/冲突/过期等分支固定 fail-closed 结果，正反与 RED→GREEN 证据同时覆盖；仅部分采纳其 unknown 与正反对照做法，本片不修改 PF 共享判据或 warning，也不把新插件测试说成已接共享纯函数。",
+        "evidence": "ROOT/lead/lessons-builder-supplement.json entries[1]，source=project，id=L-002。"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "pf-route-panel-slice.sFx0nY/PF-ROUTE-CONFIG-01/v2",
+    "content_sha256": "9f40ead74873831759f2e16c18b8b6a4bd86d650e824e6ec142e1bb3e58c46fa"
+  }
+}
