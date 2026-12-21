@@ -520,3 +520,140 @@ test('C3-R1 (P2-03, P2-04, P2-05, P2-06): strict cancel semantics, exact 120000m
     }
   }
 });
+
+test('C3-R2 (P2-01, P2-02, P2-03): strict UTF-8 rejection, bounded stale-lock recovery + release failure visibility, and conflict backup cleanup', async () => {
+  const alice = ownerCaller('peer-r2-alice');
+
+  // 1. P2-01: Invalid UTF-8 bytes (0x80) must mark writable:false and refuse preview token issuance.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      const rawBuf = Buffer.from(fixtureRaw, 'utf8');
+      const idx = rawBuf.indexOf(Buffer.from('synthetic-isolated'));
+      const badUtf8 = Buffer.concat([rawBuf.subarray(0, idx + 4), Buffer.from([0x80]), rawBuf.subarray(idx + 4)]);
+      fs.writeFileSync(modelsPath, badUtf8, { mode: 0o600 });
+
+      const svc = createRouteConfigService({ modelsPath });
+      const st = await svc.getState(alice);
+      assert.equal(st.writable, false);
+      assert.equal(st.statusCode, 'MODELS_INVALID_UTF8');
+
+      const prev = await svc.preview(alice, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      assert.equal(prev.ok, false);
+      assert.equal(prev.code, 'MODELS_INVALID_UTF8');
+      assert.equal(prev.token, undefined);
+      assert.equal(Buffer.compare(fs.readFileSync(modelsPath), badUtf8), 0);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 2. P2-02: Bounded stale-lock recovery (dead PID + aged >= 300s reclaimed; live PID or young lock protected; release failure audited).
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      let nowMs = 1_700_000_000_000;
+      const svc = createRouteConfigService({ modelsPath, now: () => nowMs });
+      const lockPath = path.join(dir, '.models.json.pf-route-lock');
+
+      // 2a. Live PID even with old acquiredAt must NEVER be reclaimed.
+      fs.writeFileSync(lockPath, JSON.stringify({
+        pid: process.pid,
+        token: 'live-foreign',
+        acquiredAt: new Date(nowMs - 3_600_000).toISOString(),
+      }), { mode: 0o600 });
+      const pLive = await svc.preview(alice, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const aLive = await svc.apply(alice, { token: pLive.token, confirm: true });
+      assert.equal(aLive.ok, false);
+      assert.equal(aLive.code, 'LOCK_CONTENDED');
+      assert.equal(fs.readFileSync(lockPath, 'utf8').includes('live-foreign'), true);
+
+      // 2b. Dead PID (999999) with young acquiredAt (60s) must NOT be reclaimed yet.
+      fs.writeFileSync(lockPath, JSON.stringify({
+        pid: 999999,
+        token: 'young-dead',
+        acquiredAt: new Date(nowMs - 60_000).toISOString(),
+      }), { mode: 0o600 });
+      const pYoung = await svc.preview(alice, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const aYoung = await svc.apply(alice, { token: pYoung.token, confirm: true });
+      assert.equal(aYoung.ok, false);
+      assert.equal(aYoung.code, 'LOCK_CONTENDED');
+      assert.equal(fs.readFileSync(lockPath, 'utf8').includes('young-dead'), true);
+
+      // 2c. Advance clock >= 300_000ms -> dead PID stale lock is safely reclaimed & audited.
+      nowMs += 300_000;
+      const pStale = await svc.preview(alice, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const aStale = await svc.apply(alice, { token: pStale.token, confirm: true });
+      assert.equal(aStale.ok, true);
+      assert.equal(fs.existsSync(lockPath), false);
+      const stAfter = await svc.getState(alice);
+      assert.equal(stAfter.audit.some((e) => e.code === 'STALE_LOCK_RECLAIMED'), true, 'stale lock reclaim must be audited');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 2d. P2-02: Lock release failure must be recorded in audit/state instead of silently swallowed.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    let dirLocked = false;
+    try {
+      const svc = createRouteConfigService({
+        modelsPath,
+        _testFaultHook: (stage, file) => {
+          if (stage === 'afterRenameCorrupt') {
+            fs.writeFileSync(file, '{"corrupted":true}', { mode: 0o600 });
+            fs.chmodSync(dir, 0o500);
+            dirLocked = true;
+          }
+        },
+      });
+      const p = await svc.preview(alice, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const a = await svc.apply(alice, { token: p.token, confirm: true });
+      assert.equal(a.ok, false);
+      fs.chmodSync(dir, 0o700);
+      dirLocked = false;
+      const st = await svc.getState(alice);
+      assert.equal(st.audit.some((e) => e.code === 'LOCK_RELEASE_FAILED'), true, 'lock release failure must be visible in audit');
+      assert.equal(Boolean(st.lockStatus?.present), true, 'lingering lock must be visible in state');
+    } finally {
+      if (dirLocked) fs.chmodSync(dir, 0o700);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 3. P2-03: Owned backup created during POST_WRITE_EXTERNAL_CONFLICT is cleaned up on subsequent successful apply.
+  {
+    const { dir, modelsPath } = setupTempModels();
+    try {
+      let injectConflict = true;
+      const extObj = JSON.parse(fixtureRaw);
+      extObj['x-custom-top'].env = 'EXTERNAL-CONFLICT-1';
+      const extText = JSON.stringify(extObj, null, 2) + '\n';
+
+      const svc = createRouteConfigService({
+        modelsPath,
+        _testFaultHook: (stage, file) => {
+          if (injectConflict && stage === 'afterRenameCorrupt') {
+            fs.writeFileSync(file, extText, { mode: 0o600 });
+          }
+        },
+      });
+
+      const p1 = await svc.preview(alice, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+      const a1 = await svc.apply(alice, { token: p1.token, confirm: true });
+      assert.equal(a1.ok, false);
+      assert.equal(a1.code, 'POST_WRITE_EXTERNAL_CONFLICT');
+      assert.equal(fs.readdirSync(dir).filter((f) => f.includes('.pf-route-backup')).length, 1);
+
+      injectConflict = false;
+      const p2 = await svc.preview(alice, { target: 'ops', prefer: ['gamma-fast'], mode: 'fixed' });
+      assert.equal(p2.ok, true);
+      const a2 = await svc.apply(alice, { token: p2.token, confirm: true });
+      assert.equal(a2.ok, true);
+      assert.equal(fs.readdirSync(dir).filter((f) => f.includes('.pf-route-backup')).length, 1, 'superseded owned conflict backup must be cleaned up');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});

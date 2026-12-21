@@ -39,10 +39,12 @@ window.__ModuleLoader__.load({
       'panel.noOpNotice': 'Selection matches current configuration; no changes to save.',
       'panel.confirmSaveBtn': 'Confirm Save',
       'panel.cancelBtn': 'Cancel',
+      'panel.retryCancelBtn': 'Retry Cancel',
+      'panel.dismissBtn': 'Dismiss (wait TTL)',
       'panel.rollbackTitle': 'Confirm Rollback to Previous Bytes',
       'panel.confirmRollbackBtn': 'Confirm Rollback',
       'panel.status.cancelled': 'Preview cancelled; zero bytes written.',
-      'panel.status.cancelFailed': 'Cancellation could not be confirmed ({reason}); please refresh and retry.',
+      'panel.status.cancelFailed': 'Cancellation could not be confirmed ({reason}); token retained in memory—retry cancel or wait 120s TTL.',
       'panel.status.saved': 'Saved atomically with 0600 backup.',
       'panel.status.rolledBack': 'Rolled back to exact pre-write bytes.',
       'panel.status.writeDisabled': 'Writes disabled: {reason}',
@@ -77,10 +79,12 @@ window.__ModuleLoader__.load({
       'panel.noOpNotice': '当前选择与现有配置一致，无需保存。',
       'panel.confirmSaveBtn': '确认保存',
       'panel.cancelBtn': '取消',
+      'panel.retryCancelBtn': '重试取消',
+      'panel.dismissBtn': '关闭提示（等待到期）',
       'panel.rollbackTitle': '确认撤回至上次写入前原字节',
       'panel.confirmRollbackBtn': '确认撤回',
       'panel.status.cancelled': '已取消预览，未执行任何写入。',
-      'panel.status.cancelFailed': '未能向宿主确认取消（{reason}）；请刷新重试。',
+      'panel.status.cancelFailed': '未能向宿主确认取消（{reason}）；令牌仅保留在内存以便重试取消，或等待 120 秒自动过期。',
       'panel.status.saved': '已原子保存并生成 0600 备份。',
       'panel.status.rolledBack': '已精确撤回至写入前原字节。',
       'panel.status.writeDisabled': '当前已禁写：{reason}',
@@ -240,7 +244,6 @@ window.__ModuleLoader__.load({
 
       const handleCancelPreview = async () => {
         const token = previewTokenRef.current;
-        previewTokenRef.current = null;
         if (!token) {
           setPreviewInfo(null);
           setNotice({ kind: 'info', text: t('panel.status.cancelled') });
@@ -249,15 +252,23 @@ window.__ModuleLoader__.load({
         setBusy(true);
         try {
           const { httpStatus, data } = await callHost('/cancel', 'POST', { token });
-          setPreviewInfo(null);
           if (httpStatus >= 200 && httpStatus < 300 && data.ok) {
+            previewTokenRef.current = null;
+            setPreviewInfo(null);
             setNotice({ kind: 'info', text: t('panel.status.cancelled') });
+          } else if (httpStatus === 404 || httpStatus === 410 || data.code === 'TOKEN_NOT_FOUND' || data.code === 'TOKEN_EXPIRED') {
+            previewTokenRef.current = null;
+            setPreviewInfo(null);
+            const reason = `${data.code || `HTTP_${httpStatus}`}: ${data.message || 'Token expired or already removed'}`;
+            setNotice({ kind: 'error', text: t('panel.status.cancelFailed', { reason }) });
           } else {
+            // Keep transient token in JS ref so user can retry cancel without reload; hide confirm button.
+            setPreviewInfo((prev) => (prev ? { ...prev, cancelPendingRetry: true } : prev));
             const reason = `${data.code || `HTTP_${httpStatus}`}: ${data.message || 'Host rejected cancel'}`;
             setNotice({ kind: 'error', text: t('panel.status.cancelFailed', { reason }) });
           }
         } catch (err) {
-          setPreviewInfo(null);
+          setPreviewInfo((prev) => (prev ? { ...prev, cancelPendingRetry: true } : prev));
           const reason = String(err instanceof Error ? err.message : err);
           setNotice({ kind: 'error', text: t('panel.status.cancelFailed', { reason }) });
         } finally {
@@ -326,7 +337,6 @@ window.__ModuleLoader__.load({
 
       const handleCancelRollback = async () => {
         const token = rollbackTokenRef.current;
-        rollbackTokenRef.current = null;
         if (!token) {
           setRollbackInfo(null);
           setNotice({ kind: 'info', text: t('panel.status.cancelled') });
@@ -335,15 +345,22 @@ window.__ModuleLoader__.load({
         setBusy(true);
         try {
           const { httpStatus, data } = await callHost('/rollback-cancel', 'POST', { token });
-          setRollbackInfo(null);
           if (httpStatus >= 200 && httpStatus < 300 && data.ok) {
+            rollbackTokenRef.current = null;
+            setRollbackInfo(null);
             setNotice({ kind: 'info', text: t('panel.status.cancelled') });
+          } else if (httpStatus === 404 || httpStatus === 410 || data.code === 'TOKEN_NOT_FOUND' || data.code === 'TOKEN_EXPIRED') {
+            rollbackTokenRef.current = null;
+            setRollbackInfo(null);
+            const reason = `${data.code || `HTTP_${httpStatus}`}: ${data.message || 'Token expired or already removed'}`;
+            setNotice({ kind: 'error', text: t('panel.status.cancelFailed', { reason }) });
           } else {
+            setRollbackInfo((prev) => (prev ? { ...prev, cancelPendingRetry: true } : prev));
             const reason = `${data.code || `HTTP_${httpStatus}`}: ${data.message || 'Host rejected cancel'}`;
             setNotice({ kind: 'error', text: t('panel.status.cancelFailed', { reason }) });
           }
         } catch (err) {
-          setRollbackInfo(null);
+          setRollbackInfo((prev) => (prev ? { ...prev, cancelPendingRetry: true } : prev));
           const reason = String(err instanceof Error ? err.message : err);
           setNotice({ kind: 'error', text: t('panel.status.cancelFailed', { reason }) });
         } finally {
@@ -654,7 +671,7 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { className: 'pf-rc-actions' },
-                !previewInfo.noOp && h(
+                !previewInfo.noOp && !previewInfo.cancelPendingRetry && h(
                   'button',
                   {
                     type: 'button',
@@ -672,7 +689,20 @@ window.__ModuleLoader__.load({
                     disabled: busy,
                     onClick: () => { void handleCancelPreview(); },
                   },
-                  t('panel.cancelBtn')
+                  previewInfo.cancelPendingRetry ? t('panel.retryCancelBtn') : t('panel.cancelBtn')
+                ),
+                previewInfo.cancelPendingRetry && h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'pf-rc-btn',
+                    disabled: busy,
+                    onClick: () => {
+                      previewTokenRef.current = null;
+                      setPreviewInfo(null);
+                    },
+                  },
+                  t('panel.dismissBtn')
                 )
               )
             ),
@@ -684,7 +714,7 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { className: 'pf-rc-actions' },
-                h(
+                !rollbackInfo.cancelPendingRetry && h(
                   'button',
                   {
                     type: 'button',
@@ -702,7 +732,20 @@ window.__ModuleLoader__.load({
                     disabled: busy,
                     onClick: () => { void handleCancelRollback(); },
                   },
-                  t('panel.cancelBtn')
+                  rollbackInfo.cancelPendingRetry ? t('panel.retryCancelBtn') : t('panel.cancelBtn')
+                ),
+                rollbackInfo.cancelPendingRetry && h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'pf-rc-btn',
+                    disabled: busy,
+                    onClick: () => {
+                      rollbackTokenRef.current = null;
+                      setRollbackInfo(null);
+                    },
+                  },
+                  t('panel.dismissBtn')
                 )
               )
             ),

@@ -4,8 +4,15 @@ import path from 'node:path';
 import { parseModelsConfigStrict, previewRouteChange, sha256Hex } from './routing.js';
 
 const TOKEN_TTL_MS = 120_000;
+const STALE_LOCK_MS = 300_000;
 const MAX_AUDIT_ENTRIES = 50;
 const MAX_CONSUMED_TOKENS = 4096;
+
+const strictUtf8Decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+function decodeStrictUtf8(bytes) {
+  return strictUtf8Decoder.decode(bytes);
+}
 
 export class RouteServiceAuthError extends Error {
   /**
@@ -153,13 +160,69 @@ function fsyncDirectoryBestEffort(dirPath) {
   }
 }
 
+function isPidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return true;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    if (err && typeof err === 'object' && 'code' in err && err.code === 'ESRCH') {
+      return false;
+    }
+    return true;
+  }
+}
+
+function inspectCooperativeLock(targetPath, now) {
+  const dir = path.dirname(targetPath);
+  const base = path.basename(targetPath);
+  const lockPath = path.join(dir, `.${base}.pf-route-lock`);
+  let st;
+  try {
+    st = fs.lstatSync(lockPath);
+  } catch {
+    return { present: false, lockPath };
+  }
+  if (!st.isFile() || st.isSymbolicLink()) {
+    return { present: true, lockPath, stale: false, safeFormat: false, pid: null, ageMs: null, st };
+  }
+  const currentUid = typeof process.getuid === 'function' ? process.getuid() : null;
+  const uidMatches = currentUid === null || st.uid === currentUid;
+  try {
+    const raw = decodeStrictUtf8(fs.readFileSync(lockPath));
+    const data = JSON.parse(raw);
+    const hasPid = Number.isInteger(data?.pid) && data.pid > 0;
+    const hasToken = typeof data?.token === 'string' && data.token.length > 0;
+    const acquiredMs = typeof data?.acquiredAt === 'string' ? Date.parse(data.acquiredAt) : NaN;
+    const ageMs = Number.isFinite(acquiredMs) ? Math.max(0, now() - acquiredMs) : null;
+    const alive = hasPid ? isPidAlive(data.pid) : true;
+    const stale = Boolean(uidMatches && hasPid && hasToken && !alive && ageMs !== null && ageMs >= STALE_LOCK_MS);
+    return {
+      present: true,
+      lockPath,
+      stale,
+      safeFormat: hasPid && hasToken,
+      pid: hasPid ? data.pid : null,
+      ageMs,
+      st,
+    };
+  } catch {
+    return { present: true, lockPath, stale: false, safeFormat: false, pid: null, ageMs: null, st };
+  }
+}
+
 /**
  * Acquire an exclusive cooperative lockfile in the target directory via O_CREAT | O_EXCL.
  * Only the owner that created the lockfile may release it (verified via lock token).
+ * Reclaims a foreign lock at most once per attempt ONLY when same-UID, valid JSON with
+ * acquiredAt aged >= STALE_LOCK_MS, and OS confirms the owning PID no longer exists (ESRCH).
+ * Records any lock release failure in the audit log instead of swallowing silently.
  * @param {string} targetPath
  * @param {() => number} now
+ * @param {(entry: any) => void} recordAudit
+ * @param {(msg: string | null) => void} setLockWarning
  */
-function acquireCooperativeLock(targetPath, now) {
+function acquireCooperativeLock(targetPath, now, recordAudit, setLockWarning) {
   const dir = path.dirname(targetPath);
   const base = path.basename(targetPath);
   const lockPath = path.join(dir, `.${base}.pf-route-lock`);
@@ -168,13 +231,43 @@ function acquireCooperativeLock(targetPath, now) {
     JSON.stringify({ pid: process.pid, token: lockToken, acquiredAt: new Date(now()).toISOString() }),
     'utf8',
   );
+
   try {
     writeFile0600Fsync(lockPath, payload);
   } catch (err) {
-    if (err && typeof err === 'object' && 'code' in err && err.code === 'EEXIST') {
-      return { acquired: false, code: 'LOCK_CONTENDED' };
+    if (!err || typeof err !== 'object' || !('code' in err) || err.code !== 'EEXIST') {
+      throw err;
     }
-    throw err;
+    const info = inspectCooperativeLock(targetPath, now);
+    if (!info.present || !info.stale) {
+      return { acquired: false, code: 'LOCK_CONTENDED', lockInfo: info };
+    }
+    // Bounded single-attempt stale lock reclaim after verifying inode/device stability.
+    try {
+      const latestStat = fs.lstatSync(lockPath);
+      if (!latestStat.isFile() || latestStat.isSymbolicLink() ||
+          latestStat.dev !== info.st.dev || latestStat.ino !== info.st.ino) {
+        return { acquired: false, code: 'LOCK_CONTENDED', lockInfo: inspectCooperativeLock(targetPath, now) };
+      }
+      fs.unlinkSync(lockPath);
+      recordAudit({
+        action: 'lock_reclaim',
+        ok: true,
+        code: 'STALE_LOCK_RECLAIMED',
+        stalePid: info.pid,
+        ageMs: info.ageMs,
+      });
+    } catch {
+      return { acquired: false, code: 'LOCK_CONTENDED', lockInfo: inspectCooperativeLock(targetPath, now) };
+    }
+    try {
+      writeFile0600Fsync(lockPath, payload);
+    } catch (retryErr) {
+      if (retryErr && typeof retryErr === 'object' && 'code' in retryErr && retryErr.code === 'EEXIST') {
+        return { acquired: false, code: 'LOCK_CONTENDED', lockInfo: inspectCooperativeLock(targetPath, now) };
+      }
+      throw retryErr;
+    }
   }
 
   return {
@@ -182,13 +275,25 @@ function acquireCooperativeLock(targetPath, now) {
     release() {
       try {
         const st = fs.lstatSync(lockPath);
-        if (!st.isFile() || st.isSymbolicLink()) return;
-        const data = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+        if (!st.isFile() || st.isSymbolicLink()) {
+          const msg = 'Cooperative lock path is no longer a regular file during release.';
+          setLockWarning(msg);
+          recordAudit({ action: 'lock_release', ok: false, code: 'LOCK_RELEASE_FAILED', message: msg });
+          return;
+        }
+        const data = JSON.parse(decodeStrictUtf8(fs.readFileSync(lockPath)));
         if (data && data.token === lockToken) {
           fs.unlinkSync(lockPath);
+          setLockWarning(null);
+        } else {
+          const msg = 'Cooperative lock token mismatch during release; foreign lock preserved.';
+          setLockWarning(msg);
+          recordAudit({ action: 'lock_release', ok: false, code: 'LOCK_RELEASE_FAILED', message: msg });
         }
-      } catch {
-        // Best-effort release; never delete an unverified foreign lock.
+      } catch (err) {
+        const msg = `Failed to release cooperative lock: ${redactErrorMessage(err)}`;
+        setLockWarning(msg);
+        recordAudit({ action: 'lock_release', ok: false, code: 'LOCK_RELEASE_FAILED', message: msg });
       }
     },
   };
@@ -267,9 +372,38 @@ export function createRouteConfigService(options = {}) {
   const consumedTokens = new Map();
   /** @type {any} */
   let lastWrite = null;
+  /** @type {Array<{ backupPath: string, backupSha256: string }>} */
+  const pendingConflictBackups = [];
+  /** @type {string | null} */
+  let lastLockWarning = null;
   /** @type {Array<any>} */
   const auditLog = [];
   let lockChain = Promise.resolve();
+
+  function setLockWarning(msg) {
+    lastLockWarning = msg;
+  }
+
+  function cleanupOwnedBackup(backupPath, expectedSha256) {
+    if (!backupPath) return;
+    try {
+      const check = inspectModelsPath(backupPath);
+      if (!check.safe) {
+        if (check.code !== 'MODELS_PATH_MISSING') {
+          recordAudit({ action: 'backup_cleanup', ok: false, code: 'BACKUP_CLEANUP_UNSAFE', message: check.reason });
+        }
+        return;
+      }
+      const bytes = fs.readFileSync(backupPath);
+      if (sha256Hex(bytes) !== expectedSha256) {
+        recordAudit({ action: 'backup_cleanup', ok: false, code: 'BACKUP_CLEANUP_DIGEST_MISMATCH' });
+        return;
+      }
+      fs.unlinkSync(backupPath);
+    } catch (err) {
+      recordAudit({ action: 'backup_cleanup', ok: false, code: 'BACKUP_CLEANUP_FAILED', message: redactErrorMessage(err) });
+    }
+  }
 
   function withLock(fn) {
     const run = lockChain.then(fn, fn);
@@ -369,7 +503,26 @@ export function createRouteConfigService(options = {}) {
         fileName: check.fileName,
       };
     }
-    const rawText = rawBytes.toString('utf8');
+    let rawText;
+    try {
+      rawText = decodeStrictUtf8(rawBytes);
+    } catch {
+      return {
+        writable: false,
+        code: 'MODELS_INVALID_UTF8',
+        reason: 'Configured models.json contains invalid UTF-8 byte sequences.',
+        fileName: check.fileName,
+      };
+    }
+    const rawSha256 = sha256Hex(rawBytes);
+    if (sha256Hex(Buffer.from(rawText, 'utf8')) !== rawSha256) {
+      return {
+        writable: false,
+        code: 'MODELS_INVALID_UTF8',
+        reason: 'Configured models.json UTF-8 round-trip digest mismatch.',
+        fileName: check.fileName,
+      };
+    }
     try {
       const parsed = parseModelsConfigStrict(rawText);
       return {
@@ -377,7 +530,7 @@ export function createRouteConfigService(options = {}) {
         fileName: check.fileName,
         rawBytes,
         rawText,
-        sha256: sha256Hex(rawBytes),
+        sha256: rawSha256,
         parsed,
       };
     } catch (err) {
@@ -390,6 +543,18 @@ export function createRouteConfigService(options = {}) {
     }
   }
 
+  function getPublicLockStatus() {
+    if (typeof modelsPath !== 'string' || !path.isAbsolute(modelsPath)) return null;
+    const info = inspectCooperativeLock(modelsPath, now);
+    if (!info.present) return null;
+    return {
+      present: true,
+      stale: Boolean(info.stale),
+      pid: info.pid,
+      ageMs: info.ageMs,
+    };
+  }
+
   function buildPublicState(state, callerId) {
     const rollbackEligible = Boolean(
       state.writable &&
@@ -398,6 +563,7 @@ export function createRouteConfigService(options = {}) {
       state.sha256 === lastWrite.targetSha256 &&
       lastWrite.callerId === callerId,
     );
+    const lockStatus = getPublicLockStatus();
 
     if (!state.writable) {
       return {
@@ -410,6 +576,8 @@ export function createRouteConfigService(options = {}) {
         roles: {},
         canRollback: false,
         lastWrite: null,
+        lockStatus,
+        lockWarning: lastLockWarning,
         audit: auditLog.slice(-10),
       };
     }
@@ -458,6 +626,8 @@ export function createRouteConfigService(options = {}) {
             writtenAt: lastWrite.writtenAt,
           }
         : null,
+      lockStatus,
+      lockWarning: lastLockWarning,
       audit: auditLog.slice(-10),
     };
   }
@@ -468,7 +638,8 @@ export function createRouteConfigService(options = {}) {
       const postSha = sha256Hex(postBytes);
       let valid = false;
       try {
-        parseModelsConfigStrict(postBytes.toString('utf8'));
+        const postText = decodeStrictUtf8(postBytes);
+        parseModelsConfigStrict(postText);
         valid = true;
       } catch {
         valid = false;
@@ -490,7 +661,7 @@ export function createRouteConfigService(options = {}) {
       if (sha256Hex(backupBytes) !== expectedBackupSha256) {
         return { restored: false };
       }
-      parseModelsConfigStrict(backupBytes.toString('utf8'));
+      parseModelsConfigStrict(decodeStrictUtf8(backupBytes));
     } catch {
       return { restored: false };
     }
@@ -638,7 +809,7 @@ export function createRouteConfigService(options = {}) {
 
         let coopLock;
         try {
-          coopLock = acquireCooperativeLock(modelsPath, now);
+          coopLock = acquireCooperativeLock(modelsPath, now, recordAudit, setLockWarning);
         } catch (err) {
           recordAudit({ action: 'apply', ok: false, code: 'LOCK_FAILED', profileId: rec.profileId });
           return { ok: false, status: 500, code: 'LOCK_FAILED', message: redactErrorMessage(err) };
@@ -649,7 +820,7 @@ export function createRouteConfigService(options = {}) {
             ok: false,
             status: 409,
             code: 'LOCK_CONTENDED',
-            message: 'Another cooperative writer holds the route lock; write aborted.',
+            message: 'Another cooperative writer holds the route lock; write aborted (check lockStatus or remove stale lock manually if foreign process crashed).',
           };
         }
 
@@ -733,10 +904,12 @@ export function createRouteConfigService(options = {}) {
               rolledBack: false,
             };
             if (prevWrite && !prevWrite.rolledBack && prevWrite.backupPath && prevWrite.backupPath !== backupPath) {
-              try {
-                if (fs.existsSync(prevWrite.backupPath)) fs.unlinkSync(prevWrite.backupPath);
-              } catch {
-                // Non-fatal superseded backup cleanup.
+              cleanupOwnedBackup(prevWrite.backupPath, prevWrite.backupSha256);
+            }
+            while (pendingConflictBackups.length > 0) {
+              const oldConflict = pendingConflictBackups.shift();
+              if (oldConflict && oldConflict.backupPath !== backupPath) {
+                cleanupOwnedBackup(oldConflict.backupPath, oldConflict.backupSha256);
               }
             }
 
@@ -776,6 +949,7 @@ export function createRouteConfigService(options = {}) {
 
           // Disk does not match expected target bytes. If an external writer wrote a valid config, preserve it!
           if (disk.readable && disk.valid && disk.postSha !== rec.afterSha256) {
+            pendingConflictBackups.push({ backupPath, backupSha256: rec.baseSha256 });
             recordAudit({
               action: 'apply',
               ok: false,
@@ -793,11 +967,7 @@ export function createRouteConfigService(options = {}) {
           // Target is unreadable or corrupted: attempt verified restoration from our 0600 backup.
           const restoreOutcome = tryVerifiedRestoreFromBackup(backupPath, rec.baseSha256);
           if (restoreOutcome.restored) {
-            try {
-              if (fs.existsSync(backupPath)) fs.unlinkSync(backupPath);
-            } catch {
-              // ignore cleanup error after verified restoration
-            }
+            cleanupOwnedBackup(backupPath, rec.baseSha256);
             recordAudit({ action: 'apply', ok: false, code: 'POST_WRITE_RESTORED', profileId: rec.profileId });
             return {
               ok: false,
@@ -807,6 +977,7 @@ export function createRouteConfigService(options = {}) {
             };
           }
 
+          pendingConflictBackups.push({ backupPath, backupSha256: rec.baseSha256 });
           recordAudit({ action: 'apply', ok: false, code: 'POST_WRITE_RECOVERY_FAILED', profileId: rec.profileId });
           return {
             ok: false,
@@ -854,7 +1025,7 @@ export function createRouteConfigService(options = {}) {
         if (sha256Hex(backupBytes) !== lastWrite.backupSha256) {
           throw new Error('Backup SHA-256 mismatch');
         }
-        parseModelsConfigStrict(backupBytes.toString('utf8'));
+        parseModelsConfigStrict(decodeStrictUtf8(backupBytes));
       } catch {
         recordAudit({ action: 'preview_rollback', ok: false, code: 'BACKUP_INTEGRITY_FAILED' });
         return { ok: false, status: 409, code: 'BACKUP_INTEGRITY_FAILED', message: 'Backup integrity check failed.' };
@@ -930,7 +1101,7 @@ export function createRouteConfigService(options = {}) {
 
         let coopLock;
         try {
-          coopLock = acquireCooperativeLock(modelsPath, now);
+          coopLock = acquireCooperativeLock(modelsPath, now, recordAudit, setLockWarning);
         } catch (err) {
           recordAudit({ action: 'rollback', ok: false, code: 'LOCK_FAILED', profileId: rec.profileId });
           return { ok: false, status: 500, code: 'LOCK_FAILED', message: redactErrorMessage(err) };
@@ -941,7 +1112,7 @@ export function createRouteConfigService(options = {}) {
             ok: false,
             status: 409,
             code: 'LOCK_CONTENDED',
-            message: 'Another cooperative writer holds the route lock; rollback aborted.',
+            message: 'Another cooperative writer holds the route lock; rollback aborted (check lockStatus or remove stale lock manually if foreign process crashed).',
           };
         }
 
@@ -971,7 +1142,7 @@ export function createRouteConfigService(options = {}) {
             if (sha256Hex(backupBytes) !== rec.expectedBackupSha256) {
               throw new Error('Backup SHA-256 mismatch');
             }
-            parseModelsConfigStrict(backupBytes.toString('utf8'));
+            parseModelsConfigStrict(decodeStrictUtf8(backupBytes));
           } catch {
             recordAudit({ action: 'rollback', ok: false, code: 'BACKUP_INTEGRITY_FAILED', profileId: rec.profileId });
             return { ok: false, status: 409, code: 'BACKUP_INTEGRITY_FAILED', message: 'Backup verification failed.' };
@@ -1013,11 +1184,7 @@ export function createRouteConfigService(options = {}) {
           }
 
           lastWrite.rolledBack = true;
-          try {
-            if (fs.existsSync(lastWrite.backupPath)) fs.unlinkSync(lastWrite.backupPath);
-          } catch {
-            // Non-fatal if backup cleanup fails
-          }
+          cleanupOwnedBackup(lastWrite.backupPath, rec.expectedBackupSha256);
 
           recordAudit({
             action: 'rollback',

@@ -308,3 +308,193 @@ test('C2-R1 (P2-01): enforces readOnly===true across all auditor* and reviewer* 
     (err) => err instanceof ModelsRoutingError && err.code === 'READ_ONLY_EXECUTOR_REQUIRED',
   );
 });
+
+test('C2-R2 (P1-01): preserves non-target formatting verbatim inside target profile across blank lines, trailing spaces, irregular indents, same-line entries, comma spacing, and mixed EOLs', () => {
+  const builderOld = [
+    '    "builder": {',
+    '      "prefer": ["alpha-high", "beta-std", "gamma-fast"],',
+    '      "adaptive": true,',
+    '      "strategy": "weighted",',
+    '      "note": "Synthetic builder weighted pool",',
+    '      "x-profile-tag": "keep-builder"',
+    '    },',
+  ].join('\n');
+
+  const reqFixed = { target: 'builder', prefer: ['beta-std', 'alpha-high', 'gamma-fast'], mode: 'fixed' };
+  const reqWeighted = { target: 'builder', prefer: ['beta-std', 'alpha-high', 'gamma-fast'], mode: 'weighted' };
+
+  const cases = [
+    {
+      name: 'blankLineInside',
+      inputBlock: [
+        '    "builder": {',
+        '      "prefer": ["alpha-high", "beta-std", "gamma-fast"],',
+        '      "adaptive": true,',
+        '      "strategy": "weighted",',
+        '      "note": "Synthetic builder weighted pool",',
+        '',
+        '      "x-profile-tag": "keep-builder"',
+        '    },',
+      ].join('\n'),
+      expectedFixedBlock: [
+        '    "builder": {',
+        '      "prefer": ["beta-std", "alpha-high", "gamma-fast"],',
+        '      "note": "Synthetic builder weighted pool",',
+        '',
+        '      "x-profile-tag": "keep-builder"',
+        '    },',
+      ].join('\n'),
+    },
+    {
+      name: 'trailingSpaces',
+      inputBlock: [
+        '    "builder": {' + '  ',
+        '      "prefer": ["alpha-high", "beta-std", "gamma-fast"],' + '  ',
+        '      "adaptive": true,',
+        '      "strategy": "weighted",',
+        '      "note": "Synthetic builder weighted pool",' + '   ',
+        '      "x-profile-tag": "keep-builder"' + '  ',
+        '    },' + '  ',
+      ].join('\n'),
+      expectedFixedBlock: [
+        '    "builder": {' + '  ',
+        '      "prefer": ["beta-std", "alpha-high", "gamma-fast"],' + '  ',
+        '      "note": "Synthetic builder weighted pool",' + '   ',
+        '      "x-profile-tag": "keep-builder"' + '  ',
+        '    },' + '  ',
+      ].join('\n'),
+    },
+    {
+      name: 'irregularIndent',
+      inputBlock: [
+        '    "builder": {',
+        '      "prefer": ["alpha-high", "beta-std", "gamma-fast"],',
+        '    "adaptive": true,',
+        '          "strategy": "weighted",',
+        '            "note": "Synthetic builder weighted pool",',
+        '  "x-profile-tag": "keep-builder"',
+        '    },',
+      ].join('\n'),
+      expectedFixedBlock: [
+        '    "builder": {',
+        '      "prefer": ["beta-std", "alpha-high", "gamma-fast"],',
+        '            "note": "Synthetic builder weighted pool",',
+        '  "x-profile-tag": "keep-builder"',
+        '    },',
+      ].join('\n'),
+    },
+    {
+      name: 'someEntriesSameLine',
+      inputBlock: [
+        '    "builder": {',
+        '      "prefer": ["alpha-high", "beta-std", "gamma-fast"], "adaptive": true, "strategy": "weighted",',
+        '      "note": "Synthetic builder weighted pool", "x-profile-tag": "keep-builder"',
+        '    },',
+      ].join('\n'),
+      expectedFixedBlock: [
+        '    "builder": {',
+        '      "prefer": ["beta-std", "alpha-high", "gamma-fast"],',
+        '      "note": "Synthetic builder weighted pool", "x-profile-tag": "keep-builder"',
+        '    },',
+      ].join('\n'),
+    },
+    {
+      name: 'singleLineCommaSpacing',
+      inputBlock:
+        '    "builder": { "prefer": ["alpha-high", "beta-std", "gamma-fast"],"adaptive": true,   "strategy": "weighted","note": "Synthetic builder weighted pool",    "x-profile-tag": "keep-builder" },',
+      expectedFixedBlock:
+        '    "builder": { "prefer": ["beta-std", "alpha-high", "gamma-fast"],"note": "Synthetic builder weighted pool",    "x-profile-tag": "keep-builder" },',
+    },
+  ];
+
+  for (const tc of cases) {
+    const input = fixtureRaw.replace(builderOld, tc.inputBlock);
+    assert.notEqual(input, fixtureRaw, `fixture replacement failed for ${tc.name}`);
+
+    // Fixed mode (removes adaptive & strategy without touching non-target formatting)
+    const fixedRes = previewRouteChange(input, reqFixed);
+    assert.equal(fixedRes.ok, true, `${tc.name} fixed preview failed: ${fixedRes.message ?? ''}`);
+    assert.equal(fixedRes.nextText, fixtureRaw.replace(builderOld, tc.expectedFixedBlock), `${tc.name} fixed output must preserve all non-target formatting verbatim`);
+
+    // Weighted mode (updates prefer in-place, keeps adaptive/strategy & all non-target formatting)
+    const weightedRes = previewRouteChange(input, reqWeighted);
+    assert.equal(weightedRes.ok, true, `${tc.name} weighted preview failed: ${weightedRes.message ?? ''}`);
+    const expectedWeightedBlock = tc.inputBlock.replace(
+      '["alpha-high", "beta-std", "gamma-fast"]',
+      '["beta-std", "alpha-high", "gamma-fast"]',
+    );
+    assert.equal(weightedRes.nextText, fixtureRaw.replace(builderOld, expectedWeightedBlock), `${tc.name} weighted output must preserve every non-target byte verbatim`);
+  }
+
+  // Mixed EOLs: CRLF target inside LF file, and LF target inside CRLF file
+  const crlfTargetInput = fixtureRaw.replace(builderOld, builderOld.split('\n').join('\r\n'));
+  const crlfFixedExpected = fixtureRaw.replace(
+    builderOld,
+    [
+      '    "builder": {',
+      '      "prefer": ["beta-std", "alpha-high", "gamma-fast"],',
+      '      "note": "Synthetic builder weighted pool",',
+      '      "x-profile-tag": "keep-builder"',
+      '    },',
+    ].join('\r\n'),
+  );
+  const crlfRes = previewRouteChange(crlfTargetInput, reqFixed);
+  assert.equal(crlfRes.ok, true);
+  assert.equal(crlfRes.nextText, crlfFixedExpected, 'CRLF target block inside LF file must preserve EOLs per-region');
+
+  const crlfFile = fixtureRaw.replace(/\n/g, '\r\n');
+  const lfInsideCrlfInput = crlfFile.replace(builderOld.replace(/\n/g, '\r\n'), builderOld);
+  const lfInsideCrlfExpected = crlfFile.replace(
+    builderOld.replace(/\n/g, '\r\n'),
+    [
+      '    "builder": {',
+      '      "prefer": ["beta-std", "alpha-high", "gamma-fast"],',
+      '      "note": "Synthetic builder weighted pool",',
+      '      "x-profile-tag": "keep-builder"',
+      '    },',
+    ].join('\n'),
+  );
+  const lfInCrlfRes = previewRouteChange(lfInsideCrlfInput, reqFixed);
+  assert.equal(lfInCrlfRes.ok, true);
+  assert.equal(lfInCrlfRes.nextText, lfInsideCrlfExpected, 'LF target block inside CRLF file must preserve EOLs per-region');
+
+  // Inserting adaptive/strategy into builder-strong with blank line & trailing spaces must preserve them
+  const bsOld = [
+    '    "builder-strong": {',
+    '      "prefer": ["alpha-high", "beta-std"],',
+    '      "note": "Synthetic builder-strong fixed pool"',
+    '    },',
+  ].join('\n');
+  const bsCustom = [
+    '    "builder-strong": {',
+    '      "prefer": ["alpha-high", "beta-std"],' + '  ',
+    '',
+    '        "note": "Synthetic builder-strong fixed pool"' + '   ',
+    '    },',
+  ].join('\n');
+  const bsInput = fixtureRaw.replace(bsOld, bsCustom);
+  const bsRes = previewRouteChange(bsInput, { target: 'builder-strong', prefer: ['beta-std', 'alpha-high'], mode: 'adaptive' });
+  assert.equal(bsRes.ok, true);
+  assert.equal(bsRes.nextText.includes('\n\n        "note": "Synthetic builder-strong fixed pool"' + '   '), true, 'blank line, custom indent, and trailing spaces on note must survive insertion');
+});
+
+test('C2-R2 (P2-04): accepts lossless zero-exponent and exact binary64 literals (0e5, 0.0e10, 9007199254740992.0) while still rejecting lossy numbers', () => {
+  const losslessLiterals = ['0e5', '0.0e10', '-0e5', '9007199254740992.0', '9007199254740992', '9007199254740994.0', '1.5e20', '1e300', '5e-324', '0.3'];
+  for (const lit of losslessLiterals) {
+    const payload = fixtureRaw.replace('"env": "synthetic-isolated",', `"env": "synthetic-isolated",\n    "numProbe": ${lit},`);
+    parseModelsConfigStrict(payload);
+    const res = previewRouteChange(payload, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+    assert.equal(res.ok, true, `expected lossless acceptance for ${lit}: ${res.message ?? ''}`);
+    assert.equal(res.nextText.includes(`"numProbe": ${lit},`), true, `literal ${lit} must be preserved verbatim`);
+  }
+
+  const lossyLiterals = ['1.0000000000000001', '9007199254740993', '9007199254740993.0', '9007199254740993000000000000000000000000.0', '1e-400', '1e400'];
+  for (const lit of lossyLiterals) {
+    const payload = fixtureRaw.replace('"env": "synthetic-isolated",', `"env": "synthetic-isolated",\n    "numProbe": ${lit},`);
+    assert.throws(
+      () => parseModelsConfigStrict(payload),
+      (err) => err instanceof ModelsRoutingError && err.code === 'LOSSY_INPUT',
+      `expected LOSSY_INPUT for ${lit}`,
+    );
+  }
+});

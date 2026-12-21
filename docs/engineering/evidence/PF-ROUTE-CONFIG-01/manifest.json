@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "taskId": "PF-ROUTE-CONFIG-01",
   "baseline": "edef7c37df00db56a3136f760baaf4320efc32f5",
-  "reworkBase": "54b9b7e6f18d9500fea774c1add94814df2ae0f0",
+  "reworkBase": "c8598c14c91085ca0113fe1c7ed3dccbeda3e535",
   "allowedCount": 18,
   "selfExcluded": [
     "docs/engineering/evidence/PF-ROUTE-CONFIG-01/manifest.json",
@@ -15,7 +15,7 @@
     "docs/engineering/evidence/PF-ROUTE-CONFIG-01/manifest.json"
   ],
   "c4ModelsCopy": {
-    "path": "ROOT/impl-r1/runtime/c4-config/models.json",
+    "path": "ROOT/impl-r2/runtime/c4-config/models.json",
     "initialSha256": "6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32",
     "savedSha256": "70292defa80eb0d6186ede0988caeb0174ca50757d071f71adb5a59bb3b78976",
     "restoredSha256": "6de9e0508a3589faf989897a92f069c8722b11024459d32b337591e1389c4f32"
@@ -38,8 +38,8 @@
     },
     {
       "path": "dsh-pf-route-config/client.js",
-      "bytes": 37120,
-      "sha256": "c8c6226eeba4f87f6c64b4cd142f4ac7307b343cb60a6a7df010085744eae3b2"
+      "bytes": 39795,
+      "sha256": "74a2906dd814549b3fe8e651149e28b919dc64e4955a266126217c6fda59df03"
     },
     {
       "path": "dsh-pf-route-config/locale/en.json",
@@ -58,38 +58,38 @@
     },
     {
       "path": "dsh-pf-route-config/docs/DETAIL.md",
-      "bytes": 5481,
-      "sha256": "93e37ff81e44705997b04d1e1c5324eaf252daa725e41fa2cded99a77f9c2a39"
+      "bytes": 6696,
+      "sha256": "6f35d40a02927b928e9dd50b5bdef484b64cf2a4e67c67114df723b8845414b6"
     },
     {
       "path": "dsh-pf-route-config/README.md",
-      "bytes": 3508,
-      "sha256": "4fee5feaa15027caa76dfa8f6cbb0d31511e19d7601643fb28ed43223773fafb"
+      "bytes": 4459,
+      "sha256": "f93e9af1aaf401e3454a263f02183a0cbfec2297fc834468df057269e523974e"
     },
     {
       "path": "dsh-pf-route-config/src/routing.js",
-      "bytes": 32530,
-      "sha256": "9778a46a1f5f1c2209c85967b28235f559723bd5984d3d22ce28fa157399e454"
+      "bytes": 42809,
+      "sha256": "6fec2c93659135cb052488f04d5c19a64b2241269e77986c09b2e133de98c62b"
     },
     {
       "path": "dsh-pf-route-config/src/service.js",
-      "bytes": 40629,
-      "sha256": "ef4fd5394c4c11fe57a518638e39bb327790c393370f2c919929dfcc9893631c"
+      "bytes": 47327,
+      "sha256": "4336a0743a191eac5118ed2adca8115c60cdafde85764fc1ac032c16af96ee26"
     },
     {
       "path": "dsh-pf-route-config/test/bundle.test.mjs",
-      "bytes": 6329,
-      "sha256": "fcbaa005499ec7d66efae8a137ded3f28fb7511edd8d4cdaaa3395faaed6d64b"
+      "bytes": 7779,
+      "sha256": "b7a44e91c58e1837c13a02f314df105d2002f31e442a6419c2e3c22c51b5d0ad"
     },
     {
       "path": "dsh-pf-route-config/test/routing.test.mjs",
-      "bytes": 14598,
-      "sha256": "106e929ccc79aeb24a05ac5f20e3f7aebb9ebdf584fa476be92b23e5b61dd869"
+      "bytes": 23385,
+      "sha256": "f4d39fadc72d11e621a8506363dd553ae21c0ba88d86d5d8386d9b70e85eb852"
     },
     {
       "path": "dsh-pf-route-config/test/service.test.mjs",
-      "bytes": 24628,
-      "sha256": "c3e4f083256bed59cf90345fa1649b8ccba887b0ec2f01f1d0fda092c6b5b81a"
+      "bytes": 30960,
+      "sha256": "8bc80adc95b88540d0cf64427dafed3c07f38608014487825618987473851cd6"
     },
     {
       "path": "dsh-pf-route-config/test/fixtures/routes.json",
@@ -98,52 +98,52 @@
     },
     {
       "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-01/checks.txt",
-      "bytes": 7315,
-      "sha256": "b8f1239f874096b06bfb444a7cb6acffb67f0fbf927dda56ac8b3627543e35f9"
+      "bytes": 8717,
+      "sha256": "45ea73c9e9b7596f3a5a0f21249d24283014cebb7ccba888eff3cb7b7e83b5cf"
     }
   ],
   "runtimeArtifacts": [
     {
       "name": "c4-01-plugins-detail.png",
-      "location": "ROOT/impl-r1/runtime/c4-host/evidence/c4-01-plugins-detail.png",
-      "bytes": 209991,
-      "sha256": "e36116fcd99e73cfe32a720267f66f1ea4ed9b868ebf2457434b0c10531baa17"
+      "location": "ROOT/impl-r2/runtime/c4-host/evidence/c4-01-plugins-detail.png",
+      "bytes": 215984,
+      "sha256": "6c0c55db0554033af6c591825ebadf3c3b71554aa39bcffc0c2dd494143de456"
     },
     {
       "name": "c4-02-zh-preview.png",
-      "location": "ROOT/impl-r1/runtime/c4-host/evidence/c4-02-zh-preview.png",
+      "location": "ROOT/impl-r2/runtime/c4-host/evidence/c4-02-zh-preview.png",
       "bytes": 133306,
       "sha256": "3db7456e5cfcc8371ab60511bd3a6582d60bac4cd13015b78e8333ad3b250212"
     },
     {
       "name": "c4-03-zh-saved.png",
-      "location": "ROOT/impl-r1/runtime/c4-host/evidence/c4-03-zh-saved.png",
+      "location": "ROOT/impl-r2/runtime/c4-host/evidence/c4-03-zh-saved.png",
       "bytes": 115186,
       "sha256": "0c805a8090dd9c0edc0015c38f80fa9fe9ecc88bc60df95553aa1344ce18f503"
     },
     {
       "name": "c4-04-zh-rollback-preview.png",
-      "location": "ROOT/impl-r1/runtime/c4-host/evidence/c4-04-zh-rollback-preview.png",
+      "location": "ROOT/impl-r2/runtime/c4-host/evidence/c4-04-zh-rollback-preview.png",
       "bytes": 123027,
       "sha256": "1bf679695df69c7616a31ba583db38dc5f85c82875b0c039f8d0f97d413a13e7"
     },
     {
       "name": "c4-05-en-light.png",
-      "location": "ROOT/impl-r1/runtime/c4-host/evidence/c4-05-en-light.png",
+      "location": "ROOT/impl-r2/runtime/c4-host/evidence/c4-05-en-light.png",
       "bytes": 103132,
       "sha256": "9a696087090eeb2501e9346a4b17f08e492b55f72f718e48ff0d1e4af61c83ba"
     },
     {
       "name": "c4-05-en-dark.png",
-      "location": "ROOT/impl-r1/runtime/c4-host/evidence/c4-05-en-dark.png",
+      "location": "ROOT/impl-r2/runtime/c4-host/evidence/c4-05-en-dark.png",
       "bytes": 103946,
       "sha256": "17d3f2233342a7084958218cf88bbcd3868757f62853d78cf597561715df4186"
     },
     {
       "name": "c4-e2e-report.json",
-      "location": "ROOT/impl-r1/runtime/c4-host/evidence/c4-e2e-report.json",
-      "bytes": 2648,
-      "sha256": "3232433242117800523b4cb97f3c523e2c78aa334a7efef593b31da2371e9cc8"
+      "location": "ROOT/impl-r2/runtime/c4-host/evidence/c4-e2e-report.json",
+      "bytes": 2856,
+      "sha256": "af092acc92d182ea3d7f16a382fe48ee17ffc8e6f529589cf65a0314eda66f33"
     }
   ]
 }

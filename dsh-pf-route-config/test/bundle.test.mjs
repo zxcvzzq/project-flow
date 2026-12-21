@@ -120,3 +120,21 @@ test('C1/C4-R1 (P2-03, P2-07): client.js confirms cancel with Host (including ro
   const betweenLoadAndWritable = clientSrc.slice(clientSrc.indexOf('expanded && h('), idxWritableFrag);
   assert.match(betweenLoadAndWritable, /panel\.refreshBtn/, 'Refresh retry button must render even when state is null or not writable');
 });
+
+test('C1/C4-R2 (P2-05): client.js retains in-memory token on transient cancel failure so user can retry cancel without refresh', () => {
+  const clientSrc = readText('client.js');
+
+  const cancelPreviewBlock = clientSrc.slice(clientSrc.indexOf('const handleCancelPreview'), clientSrc.indexOf('const handleConfirmSave'));
+  const beforeFetchPreview = cancelPreviewBlock.slice(0, cancelPreviewBlock.indexOf('callHost('));
+  assert.equal(/previewTokenRef\.current\s*=\s*null/.test(beforeFetchPreview), false,
+    'handleCancelPreview must not discard previewTokenRef.current before Host confirms cancellation');
+  assert.match(cancelPreviewBlock, /cancelPendingRetry/, 'handleCancelPreview must track cancelPendingRetry state on failure');
+
+  const cancelRollbackBlock = clientSrc.slice(clientSrc.indexOf('const handleCancelRollback'), clientSrc.indexOf('const handleConfirmRollback'));
+  const beforeFetchRollback = cancelRollbackBlock.slice(0, cancelRollbackBlock.indexOf('callHost('));
+  assert.equal(/rollbackTokenRef\.current\s*=\s*null/.test(beforeFetchRollback), false,
+    'handleCancelRollback must not discard rollbackTokenRef.current before Host confirms cancellation');
+  assert.match(cancelRollbackBlock, /cancelPendingRetry/, 'handleCancelRollback must track cancelPendingRetry state on failure');
+
+  assert.match(clientSrc, /panel\.retryCancelBtn/, 'client.js must expose a Retry Cancel button label when cancel fails transiently');
+});

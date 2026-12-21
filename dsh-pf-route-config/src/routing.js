@@ -6,6 +6,31 @@ export const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 
 const MAX_SAFE_INT_BIG = BigInt(Number.MAX_SAFE_INTEGER);
 
+/**
+ * Verify whether a finite non-zero JS number is mathematically equal to its
+ * decimal JSON token (used when significant digits exceed 2^53 - 1, e.g., 2^53 = 9007199254740992.0).
+ * @param {number} num
+ * @param {{ zero: boolean, neg: boolean, sigDigits: string, exp10: number }} rawParts
+ */
+function isExactBinary64(num, rawParts) {
+  if (rawParts.zero) return num === 0;
+  const buf = new ArrayBuffer(8);
+  const dv = new DataView(buf);
+  dv.setFloat64(0, num, false);
+  const bits = dv.getBigUint64(0, false);
+  const expBits = Number((bits >> 52n) & 0x7ffn);
+  if (expBits === 0x7ff) return false;
+  const mant = bits & ((1n << 52n) - 1n);
+  const sig = expBits === 0 ? mant : ((1n << 52n) | mant);
+  const binExp = expBits === 0 ? -1074 : expBits - 1023 - 52;
+  const dExp = rawParts.exp10 - (rawParts.sigDigits.length - 1);
+  if (Math.abs(dExp) > 400) return false;
+  const dSig = BigInt(rawParts.sigDigits);
+  const lhs = dSig * (dExp >= 0 ? 10n ** BigInt(dExp) : 1n) * (binExp < 0 ? 2n ** BigInt(-binExp) : 1n);
+  const rhs = sig * (binExp >= 0 ? 2n ** BigInt(binExp) : 1n) * (dExp < 0 ? 10n ** BigInt(-dExp) : 1n);
+  return lhs === rhs;
+}
+
 export class ModelsRoutingError extends Error {
   /**
    * @param {string} code
@@ -172,23 +197,25 @@ function parseStrictJsonWithCst(text) {
     if (!Number.isFinite(num)) {
       fail('LOSSY_INPUT', `Non-finite JSON number: ${token}`);
     }
-    if (!isFloat && !Number.isSafeInteger(num)) {
-      fail('LOSSY_INPUT', `Unsafe integer exceeds IEEE-754 safe precision: ${token}`);
-    }
-    if (num === 0 && /[1-9]/.test(token)) {
-      fail('LOSSY_INPUT', `Number underflows to zero: ${token}`);
-    }
     const rawParts = canonicalDecimalParts(token);
     if (!rawParts) {
       fail('INVALID_JSON', `Invalid number token: ${token}`);
     }
     if (!rawParts.zero) {
-      if (rawParts.sigDigits.length > 16 || BigInt(rawParts.sigDigits) > MAX_SAFE_INT_BIG) {
-        fail('LOSSY_INPUT', `JSON number exceeds IEEE-754 53-bit significand precision: ${token}`);
+      if (num === 0) {
+        fail('LOSSY_INPUT', `Number underflows to zero: ${token}`);
+      }
+      if (rawParts.sigDigits.length > 21) {
+        fail('LOSSY_INPUT', `JSON number exceeds IEEE-754 decimal precision: ${token}`);
       }
       const jsParts = canonicalDecimalParts(String(num));
       if (!jsParts || jsParts.neg !== rawParts.neg || jsParts.sigDigits !== rawParts.sigDigits || jsParts.exp10 !== rawParts.exp10) {
         fail('LOSSY_INPUT', `JSON number loses decimal precision during IEEE-754 parsing: ${token}`);
+      }
+      const sigBig = BigInt(rawParts.sigDigits);
+      if ((!isFloat && !Number.isSafeInteger(num) && !isExactBinary64(num, rawParts)) ||
+          (sigBig > MAX_SAFE_INT_BIG && !isExactBinary64(num, rawParts))) {
+        fail('LOSSY_INPUT', `JSON number exceeds IEEE-754 53-bit significand precision: ${token}`);
       }
     }
     return { type: 'number', start, end: pos, value: num };
@@ -570,82 +597,261 @@ function lineIndentBefore(text, pos) {
   return m ? m[0] : '';
 }
 
-function formatPreferArray(rawText, preferValueNode, cleanPrefer, isMultilineProfile, propIndent, eol) {
+function isAtLineStart(text, pos) {
+  const lineStart = Math.max(text.lastIndexOf('\n', pos - 1), text.lastIndexOf('\r', pos - 1)) + 1;
+  return /^[ \t]*$/.test(text.slice(lineStart, pos));
+}
+
+function findFirstNewlineIdx(str) {
+  for (let i = 0; i < str.length; i += 1) {
+    const ch = str[i];
+    if (ch === '\r' || ch === '\n') return i;
+  }
+  return -1;
+}
+
+function detectLineEolNear(text, pos, boundsStart, boundsEnd) {
+  for (let i = pos; i < boundsEnd; i += 1) {
+    if (text[i] === '\r' && text[i + 1] === '\n') return '\r\n';
+    if (text[i] === '\n') return '\n';
+  }
+  for (let i = pos - 1; i >= boundsStart; i -= 1) {
+    if (text[i] === '\n') {
+      return i > boundsStart && text[i - 1] === '\r' ? '\r\n' : '\n';
+    }
+  }
+  return '\n';
+}
+
+function formatPreferArray(rawText, preferValueNode, cleanPrefer) {
   const origSlice = rawText.slice(preferValueNode.start, preferValueNode.end);
-  if (!isMultilineProfile) {
-    const hasSpacedComma = /,\s+/.test(origSlice);
-    return hasSpacedComma
-      ? `[${cleanPrefer.map((s) => JSON.stringify(s)).join(', ')}]`
-      : JSON.stringify(cleanPrefer);
+  if (!origSlice.includes('\n') && !origSlice.includes('\r')) {
+    const items = preferValueNode.items ?? [];
+    const openPad = items.length > 0 ? rawText.slice(preferValueNode.start + 1, items[0].start) : '';
+    const closePad = items.length > 0 ? rawText.slice(items[items.length - 1].end, preferValueNode.end - 1) : '';
+    const commaSep = items.length > 1
+      ? rawText.slice(items[0].end, items[1].start)
+      : (/,\s+/.test(origSlice) ? ', ' : ',');
+    return `[${openPad}${cleanPrefer.map((s) => JSON.stringify(s)).join(commaSep)}${closePad}]`;
   }
-  if (origSlice.includes('\n')) {
-    const firstItem = preferValueNode.items?.[0];
-    const itemIndent = firstItem ? lineIndentBefore(rawText, firstItem.start) : `${propIndent}  `;
-    return `[${eol}${itemIndent}${cleanPrefer.map((s) => JSON.stringify(s)).join(`,${eol}${itemIndent}`)}${eol}${propIndent}]`;
+  const eol = origSlice.includes('\r\n') ? '\r\n' : '\n';
+  const firstItem = preferValueNode.items?.[0];
+  const propIndent = lineIndentBefore(rawText, preferValueNode.start);
+  const itemIndent = firstItem ? lineIndentBefore(rawText, firstItem.start) : `${propIndent}  `;
+  const closeIndent = lineIndentBefore(rawText, preferValueNode.end - 1);
+  return `[${eol}${itemIndent}${cleanPrefer.map((s) => JSON.stringify(s)).join(`,${eol}${itemIndent}`)}${eol}${closeIndent}]`;
+}
+
+function applyTextEdits(rawText, edits) {
+  const sorted = [...edits].sort((a, b) => (a.start - b.start) || (a.end - b.end));
+  for (let i = 1; i < sorted.length; i += 1) {
+    if (sorted[i - 1].end > sorted[i].start) {
+      throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Overlapping CST patch edits detected.');
+    }
   }
-  return `[${cleanPrefer.map((s) => JSON.stringify(s)).join(', ')}]`;
+  let out = '';
+  let cursor = 0;
+  for (const edit of sorted) {
+    out += rawText.slice(cursor, edit.start);
+    out += edit.replacement;
+    cursor = edit.end;
+  }
+  out += rawText.slice(cursor);
+  return out;
 }
 
 function patchTargetProfileText(rawText, profileNode, cleanPrefer, mode) {
-  const eol = rawText.includes('\r\n') ? '\r\n' : '\n';
-  const profileSlice = rawText.slice(profileNode.start, profileNode.end);
-  const isMultiline = profileSlice.includes('\n');
-  const firstEntry = profileNode.entries[0];
-  const colonSep = firstEntry ? rawText.slice(firstEntry.keyEnd, firstEntry.valueNode.start) : ': ';
-  const propIndent = isMultiline && firstEntry ? lineIndentBefore(rawText, firstEntry.keyStart) : '';
-  const closeIndent = isMultiline ? lineIndentBefore(rawText, profileNode.end - 1) : '';
+  const entries = profileNode.entries;
+  const n = entries.length;
+  const preferEntry = findObjectEntry(profileNode, 'prefer');
+  const adaptiveEntry = findObjectEntry(profileNode, 'adaptive');
+  const strategyEntry = findObjectEntry(profileNode, 'strategy');
+  if (!preferEntry) {
+    throw new ModelsRoutingError('INTERNAL_DIFF_ERROR', 'Missing prefer entry in target profile.');
+  }
 
-  const entryParts = [];
-  let insertedAdaptive = false;
-  let insertedStrategy = false;
+  const shouldRemove = (key) => (
+    (key === 'adaptive' && mode === 'fixed') ||
+    (key === 'strategy' && (mode === 'fixed' || mode === 'adaptive'))
+  );
 
-  for (const entry of profileNode.entries) {
-    if (entry.key === 'prefer') {
-      const keyAndColon = rawText.slice(entry.keyStart, entry.valueNode.start);
-      const formattedPrefer = formatPreferArray(rawText, entry.valueNode, cleanPrefer, isMultiline, propIndent, eol);
-      entryParts.push(`${keyAndColon}${formattedPrefer}`);
+  /** @type {Array<{ start: number, end: number, replacement: string }>} */
+  const edits = [];
+
+  // 1. Update `prefer` value span in-place.
+  const newPreferText = formatPreferArray(rawText, preferEntry.valueNode, cleanPrefer);
+  if (newPreferText !== rawText.slice(preferEntry.valueNode.start, preferEntry.valueNode.end)) {
+    edits.push({
+      start: preferEntry.valueNode.start,
+      end: preferEntry.valueNode.end,
+      replacement: newPreferText,
+    });
+  }
+
+  // 2. Update kept `adaptive` / `strategy` values in-place if needed.
+  if (adaptiveEntry && !shouldRemove('adaptive')) {
+    if (rawText.slice(adaptiveEntry.valueNode.start, adaptiveEntry.valueNode.end) !== 'true') {
+      edits.push({
+        start: adaptiveEntry.valueNode.start,
+        end: adaptiveEntry.valueNode.end,
+        replacement: 'true',
+      });
+    }
+  }
+  if (strategyEntry && !shouldRemove('strategy')) {
+    if (rawText.slice(strategyEntry.valueNode.start, strategyEntry.valueNode.end) !== '"weighted"') {
+      edits.push({
+        start: strategyEntry.valueNode.start,
+        end: strategyEntry.valueNode.end,
+        replacement: '"weighted"',
+      });
+    }
+  }
+
+  // 3. Remove contiguous runs of deprecated target keys (`adaptive` / `strategy`) without disturbing non-target gaps.
+  let idx = 0;
+  while (idx < n) {
+    if (!shouldRemove(entries[idx].key)) {
+      idx += 1;
       continue;
     }
-    if (entry.key === 'adaptive') {
-      if (mode === 'adaptive' || mode === 'weighted') {
-        entryParts.push(`${rawText.slice(entry.keyStart, entry.valueNode.start)}true`);
-        insertedAdaptive = true;
+    const rStart = idx;
+    while (idx + 1 < n && shouldRemove(entries[idx + 1].key)) {
+      idx += 1;
+    }
+    const rEnd = idx;
+    idx += 1;
+
+    if (rStart === 0) {
+      // Removing leading entries [0 .. rEnd]; rEnd + 1 < n is guaranteed because `prefer` is never removed.
+      const openGap = rawText.slice(profileNode.start + 1, entries[0].keyStart);
+      const afterGap = rawText.slice(entries[rEnd].valueNode.end, entries[rEnd + 1].keyStart);
+      const afterNl = findFirstNewlineIdx(afterGap);
+      if (afterNl !== -1) {
+        const openNl = findFirstNewlineIdx(openGap);
+        const delStart = openNl !== -1 ? (profileNode.start + 1 + openNl) : entries[0].keyStart;
+        const delEnd = entries[rEnd].valueNode.end + afterNl;
+        edits.push({ start: delStart, end: delEnd, replacement: '' });
+      } else {
+        edits.push({ start: entries[0].keyStart, end: entries[rEnd + 1].keyStart, replacement: '' });
       }
-      continue;
-    }
-    if (entry.key === 'strategy') {
-      if (mode === 'weighted') {
-        entryParts.push(`${rawText.slice(entry.keyStart, entry.valueNode.start)}"weighted"`);
-        insertedStrategy = true;
+    } else if (rEnd === n - 1) {
+      // Removing trailing entries [rStart .. n - 1]; rStart > 0 is guaranteed.
+      const beforeGap = rawText.slice(entries[rStart - 1].valueNode.end, entries[rStart].keyStart);
+      const closeGap = rawText.slice(entries[rEnd].valueNode.end, profileNode.end - 1);
+      const commaInBefore = beforeGap.indexOf(',');
+      if (commaInBefore === -1) {
+        throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Missing comma separator before trailing entry.');
       }
-      continue;
+      const beforeNl = findFirstNewlineIdx(beforeGap);
+      const closeNl = findFirstNewlineIdx(closeGap);
+      if (beforeNl !== -1) {
+        const commaAbs = entries[rStart - 1].valueNode.end + commaInBefore;
+        edits.push({ start: commaAbs, end: commaAbs + 1, replacement: '' });
+        const delStart = entries[rStart - 1].valueNode.end + beforeNl;
+        const delEnd = closeNl !== -1 ? (entries[rEnd].valueNode.end + closeNl) : entries[rEnd].valueNode.end;
+        edits.push({ start: delStart, end: delEnd, replacement: '' });
+      } else {
+        edits.push({
+          start: entries[rStart - 1].valueNode.end + commaInBefore,
+          end: entries[rEnd].valueNode.end,
+          replacement: '',
+        });
+      }
+    } else {
+      // Removing middle entries [rStart .. rEnd] between kept rStart - 1 and rEnd + 1.
+      const beforeGap = rawText.slice(entries[rStart - 1].valueNode.end, entries[rStart].keyStart);
+      const afterGap = rawText.slice(entries[rEnd].valueNode.end, entries[rEnd + 1].keyStart);
+      const commaInBefore = beforeGap.indexOf(',');
+      const commaInAfter = afterGap.indexOf(',');
+      if (commaInBefore === -1 || commaInAfter === -1) {
+        throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Missing comma separator around middle entry.');
+      }
+      const beforeNl = findFirstNewlineIdx(beforeGap);
+      const afterNl = findFirstNewlineIdx(afterGap);
+      if (beforeNl !== -1 && afterNl !== -1) {
+        edits.push({
+          start: entries[rStart - 1].valueNode.end + beforeNl,
+          end: entries[rEnd].valueNode.end + afterNl,
+          replacement: '',
+        });
+      } else if (beforeNl === -1 && afterNl !== -1) {
+        edits.push({
+          start: entries[rStart - 1].valueNode.end + commaInBefore + 1,
+          end: entries[rEnd].valueNode.end + afterNl,
+          replacement: '',
+        });
+      } else if (beforeNl !== -1 && afterNl === -1) {
+        edits.push({
+          start: entries[rStart].keyStart,
+          end: entries[rEnd + 1].keyStart,
+          replacement: '',
+        });
+      } else {
+        edits.push({
+          start: entries[rStart - 1].valueNode.end + commaInBefore + 1,
+          end: entries[rEnd].valueNode.end + commaInAfter + 1,
+          replacement: '',
+        });
+      }
     }
-    // Preserve non-target entry key, formatting, escapes, numbers, and order verbatim.
-    entryParts.push(rawText.slice(entry.keyStart, entry.valueNode.end));
   }
 
-  if ((mode === 'adaptive' || mode === 'weighted') && !insertedAdaptive) {
-    entryParts.push(`"adaptive"${colonSep}true`);
+  // 4. Insert missing `adaptive` / `strategy` entries anchored at `adaptive` (if kept) or `prefer`.
+  /** @type {Array<[string, string]>} */
+  const missingPairs = [];
+  if ((mode === 'adaptive' || mode === 'weighted') && !adaptiveEntry) {
+    missingPairs.push(['adaptive', 'true']);
   }
-  if (mode === 'weighted' && !insertedStrategy) {
-    entryParts.push(`"strategy"${colonSep}"weighted"`);
+  if (mode === 'weighted' && !strategyEntry) {
+    missingPairs.push(['strategy', '"weighted"']);
   }
 
-  let rebuiltProfile;
-  if (isMultiline) {
-    rebuiltProfile = `{${eol}${propIndent}${entryParts.join(`,${eol}${propIndent}`)}${eol}${closeIndent}}`;
-  } else {
-    const openPad = firstEntry ? rawText.slice(profileNode.start + 1, firstEntry.keyStart) : '';
-    const lastEntry = profileNode.entries[profileNode.entries.length - 1];
-    const closePad = lastEntry ? rawText.slice(lastEntry.valueNode.end, profileNode.end - 1) : '';
-    let commaSep = ',';
-    if (profileNode.entries.length > 1) {
-      commaSep = rawText.slice(profileNode.entries[0].valueNode.end, profileNode.entries[1].keyStart);
+  if (missingPairs.length > 0) {
+    const anchorEntry = (adaptiveEntry && !shouldRemove('adaptive') && missingPairs[0][0] === 'strategy')
+      ? adaptiveEntry
+      : preferEntry;
+    const anchorIdx = entries.indexOf(anchorEntry);
+    const colonSep = rawText.slice(anchorEntry.keyEnd, anchorEntry.valueNode.start);
+    const profileSlice = rawText.slice(profileNode.start, profileNode.end);
+    const isMultiline = profileSlice.includes('\n') || profileSlice.includes('\r');
+
+    let sameLineWithNext = false;
+    let inlineCommaSep = ', ';
+    if (!isMultiline) {
+      inlineCommaSep = n > 1
+        ? rawText.slice(entries[0].valueNode.end, entries[1].keyStart)
+        : (colonSep.includes(' ') ? ', ' : ',');
+      sameLineWithNext = true;
+    } else if (anchorIdx < n - 1) {
+      const nextGap = rawText.slice(anchorEntry.valueNode.end, entries[anchorIdx + 1].keyStart);
+      if (findFirstNewlineIdx(nextGap) === -1) {
+        sameLineWithNext = true;
+        inlineCommaSep = nextGap;
+      }
     }
-    rebuiltProfile = `{${openPad}${entryParts.join(commaSep)}${closePad}}`;
+
+    let insertText;
+    if (sameLineWithNext) {
+      insertText = missingPairs
+        .map(([k, v]) => `${inlineCommaSep}${JSON.stringify(k)}${colonSep}${v}`)
+        .join('');
+    } else {
+      const anchorIndent = lineIndentBefore(rawText, anchorEntry.keyStart);
+      const eol = detectLineEolNear(rawText, anchorEntry.valueNode.end, profileNode.start, profileNode.end);
+      insertText = missingPairs
+        .map(([k, v]) => `,${eol}${anchorIndent}${JSON.stringify(k)}${colonSep}${v}`)
+        .join('');
+    }
+
+    edits.push({
+      start: anchorEntry.valueNode.end,
+      end: anchorEntry.valueNode.end,
+      replacement: insertText,
+    });
   }
 
-  return `${rawText.slice(0, profileNode.start)}${rebuiltProfile}${rawText.slice(profileNode.end)}`;
+  return applyTextEdits(rawText, edits);
 }
 
 function assertOnlyTargetRouteMutated(origText, origRoot, nextText, nextRoot, targetProfileId) {
@@ -671,10 +877,13 @@ function assertOnlyTargetRouteMutated(origText, origRoot, nextText, nextRoot, ta
     throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Bytes after target profile mutated unexpectedly.');
   }
 
-  // Within the target profile object, all non-target entries must retain exact order and raw text.
+  // Within the target profile object, all non-target entries must retain exact order, raw text,
+  // adjacent inter-entry gaps, outer padding, and line-level indentation.
   const isTargetField = (k) => k === 'prefer' || k === 'adaptive' || k === 'strategy';
-  const origOther = origNode.entries.filter((e) => !isTargetField(e.key));
-  const nextOther = nextNode.entries.filter((e) => !isTargetField(e.key));
+  const origEntriesWithIdx = origNode.entries.map((e, i) => ({ ...e, origIdx: i }));
+  const nextEntriesWithIdx = nextNode.entries.map((e, i) => ({ ...e, nextIdx: i }));
+  const origOther = origEntriesWithIdx.filter((e) => !isTargetField(e.key));
+  const nextOther = nextEntriesWithIdx.filter((e) => !isTargetField(e.key));
   if (origOther.length !== nextOther.length) {
     throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Non-target field count inside target profile changed.');
   }
@@ -688,6 +897,41 @@ function assertOnlyTargetRouteMutated(origText, origRoot, nextText, nextRoot, ta
     const nextEntryRaw = nextText.slice(b.keyStart, b.valueNode.end);
     if (origEntryRaw !== nextEntryRaw) {
       throw new ModelsRoutingError('INVARIANT_VIOLATION', `Non-target field "${a.key}" inside target profile mutated.`);
+    }
+    if (isAtLineStart(origText, a.keyStart)) {
+      if (!isAtLineStart(nextText, b.keyStart) || lineIndentBefore(origText, a.keyStart) !== lineIndentBefore(nextText, b.keyStart)) {
+        throw new ModelsRoutingError('INVARIANT_VIOLATION', `Non-target field "${a.key}" indentation mutated.`);
+      }
+    }
+    if (i > 0) {
+      const prevA = origOther[i - 1];
+      const prevB = nextOther[i - 1];
+      if (a.origIdx === prevA.origIdx + 1 && b.nextIdx === prevB.nextIdx + 1) {
+        const origGap = origText.slice(prevA.valueNode.end, a.keyStart);
+        const nextGap = nextText.slice(prevB.valueNode.end, b.keyStart);
+        if (origGap !== nextGap) {
+          throw new ModelsRoutingError('INVARIANT_VIOLATION', `Gap between non-target fields "${prevA.key}" and "${a.key}" mutated.`);
+        }
+      }
+    }
+  }
+
+  if (origNode.entries.length > 0 && nextNode.entries.length > 0) {
+    if (!isTargetField(origNode.entries[0].key) && origNode.entries[0].key === nextNode.entries[0].key) {
+      const origOpen = origText.slice(origNode.start + 1, origNode.entries[0].keyStart);
+      const nextOpen = nextText.slice(nextNode.start + 1, nextNode.entries[0].keyStart);
+      if (origOpen !== nextOpen) {
+        throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Opening padding before first non-target entry mutated.');
+      }
+    }
+    const origLast = origNode.entries[origNode.entries.length - 1];
+    const nextLast = nextNode.entries[nextNode.entries.length - 1];
+    if (!isTargetField(origLast.key) && origLast.key === nextLast.key) {
+      const origClose = origText.slice(origLast.valueNode.end, origNode.end - 1);
+      const nextClose = nextText.slice(nextLast.valueNode.end, nextNode.end - 1);
+      if (origClose !== nextClose) {
+        throw new ModelsRoutingError('INVARIANT_VIOLATION', 'Closing padding after last non-target entry mutated.');
+      }
     }
   }
 }
