@@ -1,0 +1,883 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ROUTE-CONFIG-02-REWORK-02",
+  "sealingState": "final-after-checks-frozen",
+  "authorization": {
+    "record": "Owner amendment recorded by lead on 2026-12-21 (Asia/Shanghai); owner m27305 directly chose dsflash after the original free Codebuddy hy4flash-free calls hit 429 and did not deliver; original failed attempt records are not rolled back or altered.",
+    "originalCodebuddySession": "62b9d66c-6abd-44f2-aa6f-1d1e6bed617e",
+    "originalSessionReused": false,
+    "replacementRoute": "New independent isolated DSH headless builder session launched by lead via isolated PF runner profile builder-c3-dsflash (same repository execution route as scripts/executors/dsh-headless.sh, model dsh-deepseek / DSH headless default DeepSeek Flash); uses only isolated ROOT models.private and isolated DSH_HOME; builder did not read models.private or credentials and did not launch runner/subagents/other models.",
+    "builderNotSelfReview": true,
+    "auditorSeatUnchanged": "6130eb05-4439-4ea0-b21b-eff88cc5171c (original auditor session, not contacted by builder)"
+  },
+  "sessions": {
+    "flowRunnerSessionId": "ab89335e-a00f-4984-802d-f1cdb022602c",
+    "flowRunnerSessionIdSource": "FLOW_SESSION_ID environment variable and owner amendment / PF runner run record session id",
+    "dshSessionId": "session-d0a05d22-869b-459e-b767-cd4d58a8ee36",
+    "dshSessionIdSource": "DSH_SESSION_ID environment variable injected by this DSH headless session (additional read-only identifier; not fabricated)",
+    "dshProfile": "headless"
+  },
+  "baselines": {
+    "H": "dc47fc8798a4f9ba8f117de384fbe08c35f77558",
+    "S": "b084d8ef845f7ad4f682e43319d21235555bff24",
+    "F1": "ceb6f69cec5be5f305f67c57c6fd9eae5e56d029",
+    "S_audit": "ad699608fa353e71f6b479db5676976e5b07a07c",
+    "A1": "794905a715def73d7e341e7f874d4181902a7c28",
+    "S_rework": "b68c36eb723c56bf36fc47c862349560f3a321f7",
+    "F2": "27d7e70fc64f3214489111d93005e66e61c7c621",
+    "S_rereview": "03e933877d407d7e76ef1ea8b1222b7e6af19cc0",
+    "A2": "312113d10dec1169cf67860d42c7f7534cfcf479",
+    "S_rework2": "48b9e01dc7d44abead80c3bc4327da57585d6713"
+  },
+  "environment": {
+    "node": "v24.14.1",
+    "platform": "darwin arm64",
+    "isolatedRepo": "/private/tmp/pf-route-number-01.OJTUhx/impl/repo",
+    "branch": "layout/pf-route-config-02-setup",
+    "taskPackage": "docs/engineering/tasks/PF-ROUTE-CONFIG-02-REWORK-02.task.json",
+    "taskBook": "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02-REWORK-02.md",
+    "offline": true
+  },
+  "allowedPaths": [
+    "dsh-pf-route-config/README.md",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/**",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md"
+  ],
+  "allowedCount": 4,
+  "docImpact": {
+    "update": [
+      "dsh-pf-route-config/README.md",
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md"
+    ],
+    "note": "DOC-01 covers README and this round receipt only; the two new evidence files are itemized in manifest.files and the four-file write set."
+  },
+  "docImpactCheck": {
+    "checkReturnRecordSeq": 30,
+    "errors": 0,
+    "note": "DOC-01 passed in initial check-return round 1: both update paths appear in receipt ## 变更文件; no DOC-01 finding."
+  },
+  "correctionOfOldManifest": {
+    "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/manifest.json",
+    "bytes": 7682,
+    "sha256": "f7df7634213f3c842bd899f1a15d1bacdee57479bd3bbccefcdaa86134c2d65d",
+    "oldBytesFrozen": true,
+    "issues": [
+      "old manifest baselines.S_audit (lines 8-9) recorded only the short hash ad69960",
+      "old manifest baselines omitted A1",
+      "old manifest listed the four pre-existing files with AtS/AtF1 fingerprints but did not explicitly list them at AtS_rework (even though S_rework==F1 for those four files)"
+    ],
+    "resolution": "this new manifest lists all ten baselines as full 40-hex commit ids and an explicit 12-path x 10-baseline history table including AtS_rework for every path; old bytes remain unchanged"
+  },
+  "history": {
+    "sourceRecordSeq": 20,
+    "columns": [
+      "H",
+      "S",
+      "F1",
+      "S_audit",
+      "A1",
+      "S_rework",
+      "F2",
+      "S_rereview",
+      "A2",
+      "S_rework2"
+    ],
+    "commits": {
+      "H": "dc47fc8798a4f9ba8f117de384fbe08c35f77558",
+      "S": "b084d8ef845f7ad4f682e43319d21235555bff24",
+      "F1": "ceb6f69cec5be5f305f67c57c6fd9eae5e56d029",
+      "S_audit": "ad699608fa353e71f6b479db5676976e5b07a07c",
+      "A1": "794905a715def73d7e341e7f874d4181902a7c28",
+      "S_rework": "b68c36eb723c56bf36fc47c862349560f3a321f7",
+      "F2": "27d7e70fc64f3214489111d93005e66e61c7c621",
+      "S_rereview": "03e933877d407d7e76ef1ea8b1222b7e6af19cc0",
+      "A2": "312113d10dec1169cf67860d42c7f7534cfcf479",
+      "S_rework2": "48b9e01dc7d44abead80c3bc4327da57585d6713"
+    },
+    "paths": [
+      "dsh-pf-route-config/src/routing.js",
+      "dsh-pf-route-config/test/routing.test.mjs",
+      "dsh-pf-route-config/README.md",
+      "dsh-pf-route-config/docs/DETAIL.md",
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/checks.txt",
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/manifest.json",
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01.md",
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt",
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json",
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md",
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-AUDIT.md",
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01-AUDIT.md"
+    ],
+    "cellFormat": "each cell is either {blob, bytes, sha256} read from git ls-tree/cat-file at that baseline commit, or the string \"absent\" when the path did not exist at that commit",
+    "table": {
+      "dsh-pf-route-config/src/routing.js": {
+        "H": {
+          "blob": "a62e803e11d49b0c2689740345aeff14f37d589a",
+          "bytes": 42809,
+          "sha256": "6fec2c93659135cb052488f04d5c19a64b2241269e77986c09b2e133de98c62b"
+        },
+        "S": {
+          "blob": "a62e803e11d49b0c2689740345aeff14f37d589a",
+          "bytes": 42809,
+          "sha256": "6fec2c93659135cb052488f04d5c19a64b2241269e77986c09b2e133de98c62b"
+        },
+        "F1": {
+          "blob": "24d20cba1ed4251f17bb77f1e2cb389ceea3f35b",
+          "bytes": 43392,
+          "sha256": "374559e58fceb31e4743f6f960f6bedb26d6570281d0d8a339adc866a6eda9e8"
+        },
+        "S_audit": {
+          "blob": "24d20cba1ed4251f17bb77f1e2cb389ceea3f35b",
+          "bytes": 43392,
+          "sha256": "374559e58fceb31e4743f6f960f6bedb26d6570281d0d8a339adc866a6eda9e8"
+        },
+        "A1": {
+          "blob": "24d20cba1ed4251f17bb77f1e2cb389ceea3f35b",
+          "bytes": 43392,
+          "sha256": "374559e58fceb31e4743f6f960f6bedb26d6570281d0d8a339adc866a6eda9e8"
+        },
+        "S_rework": {
+          "blob": "24d20cba1ed4251f17bb77f1e2cb389ceea3f35b",
+          "bytes": 43392,
+          "sha256": "374559e58fceb31e4743f6f960f6bedb26d6570281d0d8a339adc866a6eda9e8"
+        },
+        "F2": {
+          "blob": "c5160e5b2ebbad0adb2572b439cdd3d176658c7b",
+          "bytes": 43779,
+          "sha256": "f2ee86a96cf9b6b8996bc8ef90aee0015dbd8d450324229689c015cde5c72596"
+        },
+        "S_rereview": {
+          "blob": "c5160e5b2ebbad0adb2572b439cdd3d176658c7b",
+          "bytes": 43779,
+          "sha256": "f2ee86a96cf9b6b8996bc8ef90aee0015dbd8d450324229689c015cde5c72596"
+        },
+        "A2": {
+          "blob": "c5160e5b2ebbad0adb2572b439cdd3d176658c7b",
+          "bytes": 43779,
+          "sha256": "f2ee86a96cf9b6b8996bc8ef90aee0015dbd8d450324229689c015cde5c72596"
+        },
+        "S_rework2": {
+          "blob": "c5160e5b2ebbad0adb2572b439cdd3d176658c7b",
+          "bytes": 43779,
+          "sha256": "f2ee86a96cf9b6b8996bc8ef90aee0015dbd8d450324229689c015cde5c72596"
+        }
+      },
+      "dsh-pf-route-config/test/routing.test.mjs": {
+        "H": {
+          "blob": "3262cf0dcd5bb623b96d3f0ca0ff0a75ab6f8aef",
+          "bytes": 23385,
+          "sha256": "f4d39fadc72d11e621a8506363dd553ae21c0ba88d86d5d8386d9b70e85eb852"
+        },
+        "S": {
+          "blob": "3262cf0dcd5bb623b96d3f0ca0ff0a75ab6f8aef",
+          "bytes": 23385,
+          "sha256": "f4d39fadc72d11e621a8506363dd553ae21c0ba88d86d5d8386d9b70e85eb852"
+        },
+        "F1": {
+          "blob": "e7451b1418de0f721dc624b5a74d045f7d8b18e4",
+          "bytes": 40163,
+          "sha256": "fbc739be52a7b66d61c02d2dd535267b9b79daba9a7a78fa63e1866668f4020e"
+        },
+        "S_audit": {
+          "blob": "e7451b1418de0f721dc624b5a74d045f7d8b18e4",
+          "bytes": 40163,
+          "sha256": "fbc739be52a7b66d61c02d2dd535267b9b79daba9a7a78fa63e1866668f4020e"
+        },
+        "A1": {
+          "blob": "e7451b1418de0f721dc624b5a74d045f7d8b18e4",
+          "bytes": 40163,
+          "sha256": "fbc739be52a7b66d61c02d2dd535267b9b79daba9a7a78fa63e1866668f4020e"
+        },
+        "S_rework": {
+          "blob": "e7451b1418de0f721dc624b5a74d045f7d8b18e4",
+          "bytes": 40163,
+          "sha256": "fbc739be52a7b66d61c02d2dd535267b9b79daba9a7a78fa63e1866668f4020e"
+        },
+        "F2": {
+          "blob": "26998c0e774bd16262d65875e7ffb10fb8e0eb73",
+          "bytes": 41658,
+          "sha256": "976d177cd628a5c64575cf56c573ca461876d7ff11ea54e8e0570668ec337966"
+        },
+        "S_rereview": {
+          "blob": "26998c0e774bd16262d65875e7ffb10fb8e0eb73",
+          "bytes": 41658,
+          "sha256": "976d177cd628a5c64575cf56c573ca461876d7ff11ea54e8e0570668ec337966"
+        },
+        "A2": {
+          "blob": "26998c0e774bd16262d65875e7ffb10fb8e0eb73",
+          "bytes": 41658,
+          "sha256": "976d177cd628a5c64575cf56c573ca461876d7ff11ea54e8e0570668ec337966"
+        },
+        "S_rework2": {
+          "blob": "26998c0e774bd16262d65875e7ffb10fb8e0eb73",
+          "bytes": 41658,
+          "sha256": "976d177cd628a5c64575cf56c573ca461876d7ff11ea54e8e0570668ec337966"
+        }
+      },
+      "dsh-pf-route-config/README.md": {
+        "H": {
+          "blob": "bb700c2a66713c40ec8d90d75b83f3ec4a294274",
+          "bytes": 4459,
+          "sha256": "f93e9af1aaf401e3454a263f02183a0cbfec2297fc834468df057269e523974e"
+        },
+        "S": {
+          "blob": "bb700c2a66713c40ec8d90d75b83f3ec4a294274",
+          "bytes": 4459,
+          "sha256": "f93e9af1aaf401e3454a263f02183a0cbfec2297fc834468df057269e523974e"
+        },
+        "F1": {
+          "blob": "c6632dfe0817399199b09800de0c20d598ff7e6c",
+          "bytes": 5603,
+          "sha256": "36019d392c5d563eb80560f2033c438c2ea4446b3efef8ab4850b30a86392451"
+        },
+        "S_audit": {
+          "blob": "c6632dfe0817399199b09800de0c20d598ff7e6c",
+          "bytes": 5603,
+          "sha256": "36019d392c5d563eb80560f2033c438c2ea4446b3efef8ab4850b30a86392451"
+        },
+        "A1": {
+          "blob": "c6632dfe0817399199b09800de0c20d598ff7e6c",
+          "bytes": 5603,
+          "sha256": "36019d392c5d563eb80560f2033c438c2ea4446b3efef8ab4850b30a86392451"
+        },
+        "S_rework": {
+          "blob": "c6632dfe0817399199b09800de0c20d598ff7e6c",
+          "bytes": 5603,
+          "sha256": "36019d392c5d563eb80560f2033c438c2ea4446b3efef8ab4850b30a86392451"
+        },
+        "F2": {
+          "blob": "fd4e74165ea2a8625c53333d4cf37ff5e112454c",
+          "bytes": 6128,
+          "sha256": "ad92b06b141f84ecc30e4d274cd6be0abbe5293edb47d567af709b8ce98499ae"
+        },
+        "S_rereview": {
+          "blob": "fd4e74165ea2a8625c53333d4cf37ff5e112454c",
+          "bytes": 6128,
+          "sha256": "ad92b06b141f84ecc30e4d274cd6be0abbe5293edb47d567af709b8ce98499ae"
+        },
+        "A2": {
+          "blob": "fd4e74165ea2a8625c53333d4cf37ff5e112454c",
+          "bytes": 6128,
+          "sha256": "ad92b06b141f84ecc30e4d274cd6be0abbe5293edb47d567af709b8ce98499ae"
+        },
+        "S_rework2": {
+          "blob": "fd4e74165ea2a8625c53333d4cf37ff5e112454c",
+          "bytes": 6128,
+          "sha256": "ad92b06b141f84ecc30e4d274cd6be0abbe5293edb47d567af709b8ce98499ae"
+        }
+      },
+      "dsh-pf-route-config/docs/DETAIL.md": {
+        "H": {
+          "blob": "964c69db864eb1931f5a55362b2818e201906c40",
+          "bytes": 6696,
+          "sha256": "6f35d40a02927b928e9dd50b5bdef484b64cf2a4e67c67114df723b8845414b6"
+        },
+        "S": {
+          "blob": "964c69db864eb1931f5a55362b2818e201906c40",
+          "bytes": 6696,
+          "sha256": "6f35d40a02927b928e9dd50b5bdef484b64cf2a4e67c67114df723b8845414b6"
+        },
+        "F1": {
+          "blob": "f2e1efc57b607d3860bc39b3fdae360f1f08634e",
+          "bytes": 8691,
+          "sha256": "a54f3ad84751b085337090ba1f145b725e496e706291433bbd2304e3d2ef8186"
+        },
+        "S_audit": {
+          "blob": "f2e1efc57b607d3860bc39b3fdae360f1f08634e",
+          "bytes": 8691,
+          "sha256": "a54f3ad84751b085337090ba1f145b725e496e706291433bbd2304e3d2ef8186"
+        },
+        "A1": {
+          "blob": "f2e1efc57b607d3860bc39b3fdae360f1f08634e",
+          "bytes": 8691,
+          "sha256": "a54f3ad84751b085337090ba1f145b725e496e706291433bbd2304e3d2ef8186"
+        },
+        "S_rework": {
+          "blob": "f2e1efc57b607d3860bc39b3fdae360f1f08634e",
+          "bytes": 8691,
+          "sha256": "a54f3ad84751b085337090ba1f145b725e496e706291433bbd2304e3d2ef8186"
+        },
+        "F2": {
+          "blob": "78b7350f57ae3fc08049c24384132becb4a055d4",
+          "bytes": 9222,
+          "sha256": "3aae81c84098a1b3803a6a8e6f37d163165063f25cb9e2e8d2f6fd16d1b511ad"
+        },
+        "S_rereview": {
+          "blob": "78b7350f57ae3fc08049c24384132becb4a055d4",
+          "bytes": 9222,
+          "sha256": "3aae81c84098a1b3803a6a8e6f37d163165063f25cb9e2e8d2f6fd16d1b511ad"
+        },
+        "A2": {
+          "blob": "78b7350f57ae3fc08049c24384132becb4a055d4",
+          "bytes": 9222,
+          "sha256": "3aae81c84098a1b3803a6a8e6f37d163165063f25cb9e2e8d2f6fd16d1b511ad"
+        },
+        "S_rework2": {
+          "blob": "78b7350f57ae3fc08049c24384132becb4a055d4",
+          "bytes": 9222,
+          "sha256": "3aae81c84098a1b3803a6a8e6f37d163165063f25cb9e2e8d2f6fd16d1b511ad"
+        }
+      },
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/checks.txt": {
+        "H": "absent",
+        "S": "absent",
+        "F1": "absent",
+        "S_audit": "absent",
+        "A1": "absent",
+        "S_rework": "absent",
+        "F2": {
+          "blob": "a86c303529ca303982086225d9b8e18fc3b2a9d3",
+          "bytes": 12443,
+          "sha256": "16f3136c69654dd026b849e66b18b6d6ad003a128e9fcee7adb9beb5d5695630"
+        },
+        "S_rereview": {
+          "blob": "a86c303529ca303982086225d9b8e18fc3b2a9d3",
+          "bytes": 12443,
+          "sha256": "16f3136c69654dd026b849e66b18b6d6ad003a128e9fcee7adb9beb5d5695630"
+        },
+        "A2": {
+          "blob": "a86c303529ca303982086225d9b8e18fc3b2a9d3",
+          "bytes": 12443,
+          "sha256": "16f3136c69654dd026b849e66b18b6d6ad003a128e9fcee7adb9beb5d5695630"
+        },
+        "S_rework2": {
+          "blob": "a86c303529ca303982086225d9b8e18fc3b2a9d3",
+          "bytes": 12443,
+          "sha256": "16f3136c69654dd026b849e66b18b6d6ad003a128e9fcee7adb9beb5d5695630"
+        }
+      },
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/manifest.json": {
+        "H": "absent",
+        "S": "absent",
+        "F1": "absent",
+        "S_audit": "absent",
+        "A1": "absent",
+        "S_rework": "absent",
+        "F2": {
+          "blob": "eb666c7e7451e5e29f0925e8d4f9bab12260f5f1",
+          "bytes": 7682,
+          "sha256": "f7df7634213f3c842bd899f1a15d1bacdee57479bd3bbccefcdaa86134c2d65d"
+        },
+        "S_rereview": {
+          "blob": "eb666c7e7451e5e29f0925e8d4f9bab12260f5f1",
+          "bytes": 7682,
+          "sha256": "f7df7634213f3c842bd899f1a15d1bacdee57479bd3bbccefcdaa86134c2d65d"
+        },
+        "A2": {
+          "blob": "eb666c7e7451e5e29f0925e8d4f9bab12260f5f1",
+          "bytes": 7682,
+          "sha256": "f7df7634213f3c842bd899f1a15d1bacdee57479bd3bbccefcdaa86134c2d65d"
+        },
+        "S_rework2": {
+          "blob": "eb666c7e7451e5e29f0925e8d4f9bab12260f5f1",
+          "bytes": 7682,
+          "sha256": "f7df7634213f3c842bd899f1a15d1bacdee57479bd3bbccefcdaa86134c2d65d"
+        }
+      },
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01.md": {
+        "H": "absent",
+        "S": "absent",
+        "F1": "absent",
+        "S_audit": "absent",
+        "A1": "absent",
+        "S_rework": "absent",
+        "F2": {
+          "blob": "d1e6a456c568c24cb8010fb3db0acbcc9f5be778",
+          "bytes": 11532,
+          "sha256": "9604d4f36c158aed4973dbf704c0a7800be4a05ea8ac0fc43a2021dd19a74602"
+        },
+        "S_rereview": {
+          "blob": "d1e6a456c568c24cb8010fb3db0acbcc9f5be778",
+          "bytes": 11532,
+          "sha256": "9604d4f36c158aed4973dbf704c0a7800be4a05ea8ac0fc43a2021dd19a74602"
+        },
+        "A2": {
+          "blob": "d1e6a456c568c24cb8010fb3db0acbcc9f5be778",
+          "bytes": 11532,
+          "sha256": "9604d4f36c158aed4973dbf704c0a7800be4a05ea8ac0fc43a2021dd19a74602"
+        },
+        "S_rework2": {
+          "blob": "d1e6a456c568c24cb8010fb3db0acbcc9f5be778",
+          "bytes": 11532,
+          "sha256": "9604d4f36c158aed4973dbf704c0a7800be4a05ea8ac0fc43a2021dd19a74602"
+        }
+      },
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt": {
+        "H": "absent",
+        "S": "absent",
+        "F1": {
+          "blob": "b220ad8af0fd46986ac697e6f31831f1c56eadbe",
+          "bytes": 11987,
+          "sha256": "08c9f860b861cfb336090fb660a5b6607707e409cba64cfb8b89da8fdfac7fc8"
+        },
+        "S_audit": {
+          "blob": "b220ad8af0fd46986ac697e6f31831f1c56eadbe",
+          "bytes": 11987,
+          "sha256": "08c9f860b861cfb336090fb660a5b6607707e409cba64cfb8b89da8fdfac7fc8"
+        },
+        "A1": {
+          "blob": "b220ad8af0fd46986ac697e6f31831f1c56eadbe",
+          "bytes": 11987,
+          "sha256": "08c9f860b861cfb336090fb660a5b6607707e409cba64cfb8b89da8fdfac7fc8"
+        },
+        "S_rework": {
+          "blob": "b220ad8af0fd46986ac697e6f31831f1c56eadbe",
+          "bytes": 11987,
+          "sha256": "08c9f860b861cfb336090fb660a5b6607707e409cba64cfb8b89da8fdfac7fc8"
+        },
+        "F2": {
+          "blob": "b220ad8af0fd46986ac697e6f31831f1c56eadbe",
+          "bytes": 11987,
+          "sha256": "08c9f860b861cfb336090fb660a5b6607707e409cba64cfb8b89da8fdfac7fc8"
+        },
+        "S_rereview": {
+          "blob": "b220ad8af0fd46986ac697e6f31831f1c56eadbe",
+          "bytes": 11987,
+          "sha256": "08c9f860b861cfb336090fb660a5b6607707e409cba64cfb8b89da8fdfac7fc8"
+        },
+        "A2": {
+          "blob": "b220ad8af0fd46986ac697e6f31831f1c56eadbe",
+          "bytes": 11987,
+          "sha256": "08c9f860b861cfb336090fb660a5b6607707e409cba64cfb8b89da8fdfac7fc8"
+        },
+        "S_rework2": {
+          "blob": "b220ad8af0fd46986ac697e6f31831f1c56eadbe",
+          "bytes": 11987,
+          "sha256": "08c9f860b861cfb336090fb660a5b6607707e409cba64cfb8b89da8fdfac7fc8"
+        }
+      },
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json": {
+        "H": "absent",
+        "S": "absent",
+        "F1": {
+          "blob": "b4019e3a8450555e77e02fa5d96b0bca6e0a7247",
+          "bytes": 5253,
+          "sha256": "ee4c807a6a0b9130e18e5231b16a5b35bf63df2e5f1aa1f9b13c7f9738b744a3"
+        },
+        "S_audit": {
+          "blob": "b4019e3a8450555e77e02fa5d96b0bca6e0a7247",
+          "bytes": 5253,
+          "sha256": "ee4c807a6a0b9130e18e5231b16a5b35bf63df2e5f1aa1f9b13c7f9738b744a3"
+        },
+        "A1": {
+          "blob": "b4019e3a8450555e77e02fa5d96b0bca6e0a7247",
+          "bytes": 5253,
+          "sha256": "ee4c807a6a0b9130e18e5231b16a5b35bf63df2e5f1aa1f9b13c7f9738b744a3"
+        },
+        "S_rework": {
+          "blob": "b4019e3a8450555e77e02fa5d96b0bca6e0a7247",
+          "bytes": 5253,
+          "sha256": "ee4c807a6a0b9130e18e5231b16a5b35bf63df2e5f1aa1f9b13c7f9738b744a3"
+        },
+        "F2": {
+          "blob": "b4019e3a8450555e77e02fa5d96b0bca6e0a7247",
+          "bytes": 5253,
+          "sha256": "ee4c807a6a0b9130e18e5231b16a5b35bf63df2e5f1aa1f9b13c7f9738b744a3"
+        },
+        "S_rereview": {
+          "blob": "b4019e3a8450555e77e02fa5d96b0bca6e0a7247",
+          "bytes": 5253,
+          "sha256": "ee4c807a6a0b9130e18e5231b16a5b35bf63df2e5f1aa1f9b13c7f9738b744a3"
+        },
+        "A2": {
+          "blob": "b4019e3a8450555e77e02fa5d96b0bca6e0a7247",
+          "bytes": 5253,
+          "sha256": "ee4c807a6a0b9130e18e5231b16a5b35bf63df2e5f1aa1f9b13c7f9738b744a3"
+        },
+        "S_rework2": {
+          "blob": "b4019e3a8450555e77e02fa5d96b0bca6e0a7247",
+          "bytes": 5253,
+          "sha256": "ee4c807a6a0b9130e18e5231b16a5b35bf63df2e5f1aa1f9b13c7f9738b744a3"
+        }
+      },
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md": {
+        "H": "absent",
+        "S": "absent",
+        "F1": {
+          "blob": "a177c7c27e83dc7f1cbb5c99111a8e33290928ef",
+          "bytes": 10597,
+          "sha256": "da49728370fb65b5bdf912c47203d7d29d6c1d83959e5faa58532662037b76f4"
+        },
+        "S_audit": {
+          "blob": "a177c7c27e83dc7f1cbb5c99111a8e33290928ef",
+          "bytes": 10597,
+          "sha256": "da49728370fb65b5bdf912c47203d7d29d6c1d83959e5faa58532662037b76f4"
+        },
+        "A1": {
+          "blob": "a177c7c27e83dc7f1cbb5c99111a8e33290928ef",
+          "bytes": 10597,
+          "sha256": "da49728370fb65b5bdf912c47203d7d29d6c1d83959e5faa58532662037b76f4"
+        },
+        "S_rework": {
+          "blob": "a177c7c27e83dc7f1cbb5c99111a8e33290928ef",
+          "bytes": 10597,
+          "sha256": "da49728370fb65b5bdf912c47203d7d29d6c1d83959e5faa58532662037b76f4"
+        },
+        "F2": {
+          "blob": "a177c7c27e83dc7f1cbb5c99111a8e33290928ef",
+          "bytes": 10597,
+          "sha256": "da49728370fb65b5bdf912c47203d7d29d6c1d83959e5faa58532662037b76f4"
+        },
+        "S_rereview": {
+          "blob": "a177c7c27e83dc7f1cbb5c99111a8e33290928ef",
+          "bytes": 10597,
+          "sha256": "da49728370fb65b5bdf912c47203d7d29d6c1d83959e5faa58532662037b76f4"
+        },
+        "A2": {
+          "blob": "a177c7c27e83dc7f1cbb5c99111a8e33290928ef",
+          "bytes": 10597,
+          "sha256": "da49728370fb65b5bdf912c47203d7d29d6c1d83959e5faa58532662037b76f4"
+        },
+        "S_rework2": {
+          "blob": "a177c7c27e83dc7f1cbb5c99111a8e33290928ef",
+          "bytes": 10597,
+          "sha256": "da49728370fb65b5bdf912c47203d7d29d6c1d83959e5faa58532662037b76f4"
+        }
+      },
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-AUDIT.md": {
+        "H": "absent",
+        "S": "absent",
+        "F1": "absent",
+        "S_audit": "absent",
+        "A1": {
+          "blob": "2bcfe580ba3b110ec8c675bbdf5f39eb028c5ffc",
+          "bytes": 17261,
+          "sha256": "04fd87a46216a9ebd3262df0e05dbfff2d285d4e717c925b95935c7da91185cc"
+        },
+        "S_rework": {
+          "blob": "2bcfe580ba3b110ec8c675bbdf5f39eb028c5ffc",
+          "bytes": 17261,
+          "sha256": "04fd87a46216a9ebd3262df0e05dbfff2d285d4e717c925b95935c7da91185cc"
+        },
+        "F2": {
+          "blob": "2bcfe580ba3b110ec8c675bbdf5f39eb028c5ffc",
+          "bytes": 17261,
+          "sha256": "04fd87a46216a9ebd3262df0e05dbfff2d285d4e717c925b95935c7da91185cc"
+        },
+        "S_rereview": {
+          "blob": "2bcfe580ba3b110ec8c675bbdf5f39eb028c5ffc",
+          "bytes": 17261,
+          "sha256": "04fd87a46216a9ebd3262df0e05dbfff2d285d4e717c925b95935c7da91185cc"
+        },
+        "A2": {
+          "blob": "2bcfe580ba3b110ec8c675bbdf5f39eb028c5ffc",
+          "bytes": 17261,
+          "sha256": "04fd87a46216a9ebd3262df0e05dbfff2d285d4e717c925b95935c7da91185cc"
+        },
+        "S_rework2": {
+          "blob": "2bcfe580ba3b110ec8c675bbdf5f39eb028c5ffc",
+          "bytes": 17261,
+          "sha256": "04fd87a46216a9ebd3262df0e05dbfff2d285d4e717c925b95935c7da91185cc"
+        }
+      },
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01-AUDIT.md": {
+        "H": "absent",
+        "S": "absent",
+        "F1": "absent",
+        "S_audit": "absent",
+        "A1": "absent",
+        "S_rework": "absent",
+        "F2": "absent",
+        "S_rereview": "absent",
+        "A2": {
+          "blob": "8cb86a4970c2153d87475bc169fda60db5b9d8c9",
+          "bytes": 15090,
+          "sha256": "f35e167c363d93d8f39db9273f5cff2a89cac3e4eced4eaf60c0e4455b33a37e"
+        },
+        "S_rework2": {
+          "blob": "8cb86a4970c2153d87475bc169fda60db5b9d8c9",
+          "bytes": 15090,
+          "sha256": "f35e167c363d93d8f39db9273f5cff2a89cac3e4eced4eaf60c0e4455b33a37e"
+        }
+      }
+    },
+    "errors": [],
+    "absentCount": 36,
+    "diskVerification": {
+      "sourceRecordSeq": 19,
+      "allElevenNonReadmeHistoricalFilesUnchangedVsA2": true,
+      "frozenCountChecked": 11,
+      "readmeBefore": {
+        "blob": "fd4e74165ea2a8625c53333d4cf37ff5e112454c",
+        "bytes": 6128,
+        "sha256": "ad92b06b141f84ecc30e4d274cd6be0abbe5293edb47d567af709b8ce98499ae"
+      },
+      "readmeAfter": {
+        "bytes": 6123,
+        "sha256": "6f97d093642bd05e17386d987fd4009e59595d2a4388beb6b18339cb1d739ef7"
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "dsh-pf-route-config/README.md",
+      "action": "modified",
+      "purpose": "AUD2-F2: only the Scope sentence on line 25 changes \"formerly rejected exact forms such as\" to \"formerly rejected tokens such as\"; branch labels, 0.3 A-only note, shortest-round-trip not exact-real-value note, 2^60 B-only wording reference, linear normalization, arithmetic bounds and no-wall-clock guarantee retained",
+      "atS_rework2": {
+        "existed": true,
+        "blob": "fd4e74165ea2a8625c53333d4cf37ff5e112454c",
+        "bytes": 6128,
+        "sha256": "ad92b06b141f84ecc30e4d274cd6be0abbe5293edb47d567af709b8ce98499ae"
+      },
+      "bytes": 6123,
+      "sha256": "6f97d093642bd05e17386d987fd4009e59595d2a4388beb6b18339cb1d739ef7",
+      "sealed": true
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/checks.txt",
+      "action": "added",
+      "purpose": "this round append-only JSONL raw streams, historical correction, readable summaries, criterion/finding index, scope and freeze metadata",
+      "atS_rework2": {
+        "existed": false
+      },
+      "bytes": 158007,
+      "sha256": "7a0a03fb8099107ef12c6f019e64d1d0e75f53132a1e1d2ea54872e967cb89a7",
+      "sealed": true
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/manifest.json",
+      "action": "added",
+      "purpose": "this manifest; seals README and frozen checks; self and receipt verified externally only",
+      "atS_rework2": {
+        "existed": false
+      },
+      "externalVerification": {
+        "location": "isolated PF runner session ab89335e-a00f-4984-802d-f1cdb022602c run record and lead external final-check storage (dispatch env PF_DSFLASH_RAW_DIR=/private/tmp/pf-route-number-01.OJTUhx/lead/dsflash-raw; pointer only, builder did not read/write lead area)",
+        "note": "verifier recomputes sha256 of the final on-disk file; no final bytes or digest embedded here"
+      }
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md",
+      "action": "added",
+      "purpose": "this round delivery receipt; records manifest bytes/SHA-256 and initial-check facts; final disk receipt verified externally only",
+      "atS_rework2": {
+        "existed": false
+      },
+      "externalVerification": {
+        "location": "isolated PF runner session ab89335e-a00f-4984-802d-f1cdb022602c with base S_rework2=48b9e01dc7d44abead80c3bc4327da57585d6713; lead stores final-check evidence externally (dispatch env PF_DSFLASH_RAW_DIR=/private/tmp/pf-route-number-01.OJTUhx/lead/dsflash-raw; pointer only)",
+        "note": "final disk receipt verified externally; no self bytes or digest embedded here"
+      }
+    }
+  ],
+  "sealingRule": "checks.txt -> manifest.json -> receipt -> external final check. This manifest embeds final bytes and lowercase SHA-256 for README and frozen checks only; for itself and the receipt it stores external verification pointers only, with no final bytes/digests and no chain-digest self-reference. The receipt records this manifest bytes and SHA-256. No cycle.",
+  "checksIndex": {
+    "checksFile": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/checks.txt",
+    "format": "append-only JSONL; each run record has seq, phase, iteration, command, argv, expanded args when applicable, cwd, env.SETUP_OID, node/platform, startedAt/endedAt, durationMs, exitCode/signal/spawnError, original stdout/stderr byte counts, lossless base64 and UTF-8 when valid",
+    "records": {
+      "header": 1,
+      "historyCorrection": 2,
+      "aStartRuns": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "aStartSummary": 10,
+      "aStartSummaryRefsCorrection": 11,
+      "b0PreEdit": 12,
+      "bReadmeFixedRuns": [
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "bSummary": 18,
+      "bVerify": 19,
+      "historyTable": 20,
+      "c1Summary": 21,
+      "historySummary": 22,
+      "aInitialRuns": [
+        23,
+        24
+      ],
+      "cInitialRuns": [
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "dInitialRun": 30,
+      "initialCheckSummary": 31,
+      "index": 32,
+      "checksFreeze": 33
+    },
+    "criteria": {
+      "C1": [
+        12,
+        19,
+        21,
+        25,
+        26,
+        29
+      ],
+      "C2": [
+        19,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "C3": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "C4": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "C5": [
+        2,
+        10,
+        18,
+        19,
+        20,
+        21,
+        22,
+        30,
+        31
+      ]
+    },
+    "aud2Findings": {
+      "AUD2-F1": [
+        2,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "AUD2-F2": [
+        12,
+        19,
+        21,
+        29
+      ],
+      "AUD2-F3": [
+        19,
+        20,
+        22,
+        31
+      ]
+    }
+  },
+  "initialCheck": {
+    "status": "passed-valid-round",
+    "rounds": [
+      {
+        "round": 1,
+        "iteration": 1,
+        "records": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "summaryRecord": 31,
+        "exitCode": 0,
+        "ok": true,
+        "errors": 0,
+        "warnings": 1,
+        "warningDetail": "single CR-12 receipt self-listing warning (receipt path declared in ## 变更文件; actual diff excludes receipt); left to lead for explicit disposition",
+        "stderrBytes": 0,
+        "failures": [],
+        "retries": 0,
+        "receiptStatusAtRound": "DONE_WITH_UNVERIFIED",
+        "note": "No failure or retry occurred in initial check round 1. All A/C/D commands exited 0 and no other warnings appeared."
+      }
+    ]
+  },
+  "finalCheckPointer": {
+    "note": "External final check runs read-only on the frozen four files after receipt freeze and is stored by lead outside the repository; no final-check result is embedded in any repository file. A failure must be preserved and reported, not overwritten.",
+    "runnerSessionId": "ab89335e-a00f-4984-802d-f1cdb022602c",
+    "leadExternalLocation": "/private/tmp/pf-route-number-01.OJTUhx/lead/dsflash-raw (dispatch env PF_DSFLASH_RAW_DIR; pointer only)",
+    "expectedFinalCommands": [
+      "git rev-parse HEAD",
+      "git -c core.quotePath=false status --porcelain=v1 --untracked-files=all --ignored=matching",
+      "git diff --check \"${SETUP_OID:?}\"",
+      "git -c core.quotePath=false diff --name-status --no-renames \"${SETUP_OID:?}\"",
+      "git diff --cached --exit-code \"${SETUP_OID:?}\"",
+      "git -c core.quotePath=false ls-files --others --exclude-standard",
+      "git -c core.quotePath=false diff \"${SETUP_OID:?}\" -- dsh-pf-route-config/README.md",
+      "wc -c dsh-pf-route-config/README.md docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/checks.txt docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/manifest.json docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md",
+      "shasum -a 256 dsh-pf-route-config/README.md docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/checks.txt docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/manifest.json docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md",
+      "node src/cli.ts check-return --task=docs/engineering/tasks/PF-ROUTE-CONFIG-02-REWORK-02.task.json --receipt=docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md --base=\"${SETUP_OID:?}\" --json"
+    ]
+  },
+  "unverified": [
+    "External final check after freeze (A/C/E/D on final bytes) and lead custody of final-check evidence: executed outside the repository after this manifest/receipt freeze; not embedded here",
+    "Original auditor same-session independent rereview (auditor session 6130eb05-4439-4ea0-b21b-eff88cc5171c; builder must not call, simulate or self-review)",
+    "Real DSH host/browser UI/real C4/models configuration and multi-OS/multi-Node matrix (excluded by task non-goals)",
+    "Full-repository npm test (red line; only plugin routing full-file, plugin full suite, specified JS syntax check, root typecheck and docs:check run)",
+    "commit/gate/push/issuance/self-acceptance (forbidden; four files left uncommitted for lead)",
+    "Historical REWORK-01 events 361/381/387/390/397 raw stdout/stderr and lengths were not preserved at the time; marked missing and not reconstructed"
+  ],
+  "replayMethod": "Replay from clean S_rework2=48b9e01dc7d44abead80c3bc4327da57585d6713: apply the single README line-25 phrase replacement, run group B commands, reproduce initial drafts, run initial A/C/D with --base=S_rework2; checks records 3-33 contain every command, argv, SETUP_OID environment, timestamps, exit status and raw streams. After freeze, run read-only A/C/E/D on the final four files and emit raw streams externally without writing the repository."
+}
