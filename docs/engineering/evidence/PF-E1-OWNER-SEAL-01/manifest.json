@@ -1,0 +1,85 @@
+{
+  "task": "PF-E1-OWNER-SEAL-01",
+  "attempt": "attempt02-rework-r1",
+  "setupCommit": "bc63e3c90bdbede508509e968ecbca14660e215b",
+  "reworkBaseCommit": "66cc39b086ab757c490c9805b7717d0d50c68075",
+  "criteriaSections": {
+    "C1": {
+      "section": "## [C1] Criterion C1: Inputs, Bounds, Capture Safety, Purity & Static Import Disclosure",
+      "command": "node --test --test-name-pattern='^C1 ' tests/e1-owner-seal.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    "C2": {
+      "section": "## [C2] Criterion C2: Originals Reuse & Cross-Layer Binding",
+      "command": "node --test --test-name-pattern='^C2 ' tests/e1-owner-seal.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    "C3": {
+      "section": "## [C3] Criterion C3: Owner Record Reuse, Anchor, Chain, Operations & Rollback Boundary",
+      "command": "node --test --test-name-pattern='^C3 ' tests/e1-owner-seal.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    "C4": {
+      "section": "## [C4] Criterion C4: Full Output Deep Equality, Precedence, P2-01, 2x3x2 Table & V8 Runtime Proof",
+      "command": "node --test --test-name-pattern='^C4 ' tests/e1-owner-seal.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    "C5": {
+      "section": "## [C5] Criterion C5: Independent Recomputation, Lifecycle Replay & Repo Checks",
+      "command": "node --test --test-name-pattern='^C5 ' tests/e1-owner-seal.test.ts",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    }
+  },
+  "deliverables": [
+    {
+      "path": "src/core/e1-owner-seal.ts",
+      "purpose": "Pure-memory synchronous combination verifier core and readonly v1 result types (P1 hookless prototype check)",
+      "bytes": 23132,
+      "sha256": "9ee0154a763589b89ceb3243a674dc90c68379a5d3e1639b3f86dff82df7e78e"
+    },
+    {
+      "path": "tests/e1-owner-seal.test.ts",
+      "purpose": "Node built-in synthetic tests covering C1-C5, P1 Proxy [[Prototype]] trap regressions, 2x3x2 truth table, P2-01 precedence, V8 coverage call observation, and static purity",
+      "bytes": 96462,
+      "sha256": "93b0c8db80e477ba41763bdef1f91c4470e0aad31f4985fe2a1a4f36b62ea706"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt",
+      "purpose": "Verification evidence covering P1 RED against F_old, dual GREEN, C1-C5 groups, decoded ESM import disclosure, V8 runtime observation, regressions, typecheck, and docs:check",
+      "bytes": 15654,
+      "sha256": "52a963ac46d9a0cdb4a6acc6fda69211f21f58dce541ace14e0cac23d47764e8"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json",
+      "purpose": "Evidence index, docImpact reconciliation, write-set audit, and upstream deliverable byte/SHA-256 record (path only; bytes/sha256 recorded in receipt)"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md",
+      "purpose": "Builder delivery receipt (path only)"
+    }
+  ],
+  "docImpact": {
+    "declaredUpdate": [
+      "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt",
+      "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json",
+      "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md"
+    ],
+    "setupReadOnly": [
+      "docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json",
+      "docs/engineering/tasks/任务书-PF-E1-OWNER-SEAL-01.md"
+    ],
+    "reconciled": true
+  },
+  "writeSetAudit": {
+    "setupCommit": "bc63e3c90bdbede508509e968ecbca14660e215b",
+    "head": "66cc39b086ab757c490c9805b7717d0d50c68075",
+    "allDeliverablesRegularFilesInAllowedPaths": true,
+    "forbiddenPathsUntouched": true,
+    "extraFiles": []
+  },
+  "unverified": [
+    "真实文件系统来源、权限、真实 Astra 原件、真实 ~/.project-flow/owner/ 通道、真实密码学签名/加密、独立可信墙钟、全局历史连续性与使用前撤销完整性未验（纯内存核心禁止任何 I/O 与环境访问）",
+    "brief、dispatch、run、managed、CLI 与 MCP 入口接线未实现亦未验",
+    "全仓库测试 npm test（非 E1 用例）、gate、外部独立 reviewer 独审与正式验收未执行"
+  ]
+}

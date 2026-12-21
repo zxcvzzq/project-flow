@@ -1,0 +1,276 @@
+{
+  "id": "PF-E1-OWNER-SEAL-01",
+  "title": "E1 合成负责人记录与 Astra 原件的绑定核验",
+  "plan_version": 2,
+  "preparation_status": "prepared",
+  "status": "PREPARED_AWAITING_LEAD",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "head": "ff31c83a8e69a689d739e1896d02de4778e3f699",
+    "tree": "278081c7d2d2700a286a8d79d83d60daea714843"
+  },
+  "objective": "仅新增一个纯内存核验核心，确认给定合成负责人当前决定、独立请求与所呈 Astra 规划原件一致。成功只表示在给定清单、基准和时刻下材料匹配，绝不授权发布。",
+  "planning_source": {
+    "project": "project-flow",
+    "slice": "PF-E1-OWNER-SEAL-01",
+    "scope": "lead/PF-E1-OWNER-SEAL-01-LEAD-SCOPE.md",
+    "scope_sha256": "b79bf036beab08dbd0aa3e77e0ae7f93507ee2c4ffce00e465ec86b7900b85b9",
+    "experience_lookup_status": "completed-see-experience-note",
+    "isolation": {
+      "exclusive_root": "/private/tmp/pf-e1-seal.uZnT8mGl",
+      "prep_repo": "/private/tmp/pf-e1-seal.uZnT8mGl/prep/repo",
+      "usage": "M 只读。作者稿仅在 astra-final/。实际 setup S、隔离施工副本及独审副本由 lead 指定。"
+    }
+  },
+  "dependencies": [],
+  "release_criteria": "草案待 lead 审签，不得据此开工。lead 复核 ID、三源经验、包书及说明原件、联合摘要和旧 C4 静态扫描兼容性后，另定 setup S、隔离副本、依赖、唯一 builder 及授权窗口。候选由 lead 冻结后另席独审，builder 不得自签、自审或放行。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、交付与经验流程，服从本片五件写集",
+      "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "施工自检与回执",
+      "sha256": "0e9fbef5be074583acdc97a096db985a3ba800cef289c578693f87c097d0651e"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "section": "CR、DOC-01 与决定项格式",
+      "sha256": "df3882e3afa7858c57818e91f0209e56d71cf5a645ff3cb14ea6cbb7b181929f"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "base 与实际变更集剔除回执的处理",
+      "sha256": "0da3ed33ab3208feac5fc0498edc102ee89383b8b3e076dcc27c5c58df026d1f"
+    },
+    {
+      "path": "src/core/e1-originals.ts",
+      "section": "compareE1Originals 的 v1 结构、顺序与拒绝码",
+      "sha256": "88132ee794534e20f02ea837a752b86a40155fcb4162129b01c2185fb62c4dd3"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "section": "规划自摘要与包书联合摘要的不同覆盖面",
+      "sha256": "49a2fa14570ca2c29a1ef32a5e23c39d340afcde498a30d542e72d5078df7595"
+    },
+    {
+      "path": "src/core/authoring.ts",
+      "section": "validateAuthoring 与版本引用",
+      "sha256": "13f2745d641755981ee8e9c2d66c78859abdeb11a78261681a14ebd7ad0907ba"
+    },
+    {
+      "path": "src/core/e1-owner-record.ts",
+      "section": "evaluateE1OwnerRecord 的精确编码、链、时窗与现行优先级",
+      "sha256": "a17d731b8da1c6904c4577777314af0f57568df6c7ba1863bfb6718f5218d5ff"
+    },
+    {
+      "path": "tests/e1-owner-record.test.ts",
+      "section": "C4 多错优先级及 1228–1244 行全 src 字面扫描",
+      "sha256": "f9a05e7b82ffc9188ff80f28c2867fbcfdb903eaf3aa895b6256f0e7cf767224"
+    },
+    {
+      "path": "tests/e1-originals.test.ts",
+      "section": "冻结样本与负向量的构造原则",
+      "sha256": "9d0ae487f1b220afac5fa166118a9de3ab401b318d43e8dfbe8682d07c617b13"
+    },
+    {
+      "path": "src/core/e1-preflight.ts",
+      "section": "仅查静态 ESM 兼容先例，不引入该核",
+      "sha256": "4029be3f3c9725966484f973cc28beed8695666b57134400a308ba9f8d2c408c"
+    },
+    {
+      "path": "tests/e1-preflight.test.ts",
+      "section": "只读核实解码后真实引用与入口隔离检查",
+      "sha256": "488463f782da44d2026cf5355be6e455930f6b78e7cdd69ff6b5125a4f3c4c73"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/e1-owner-seal.ts",
+    "tests/e1-owner-seal.test.ts",
+    "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt",
+    "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".github/**",
+    ".project-flow/**",
+    ".flow.json",
+    ".gitignore",
+    ".nvmrc",
+    ".env*",
+    "models.json",
+    "models.example.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "node_modules/**",
+    "dist/**",
+    "scripts/**",
+    "skills/**",
+    "plugin/**",
+    "dsh-pf-route-config/**",
+    "AGENTS.md",
+    "README.md",
+    "CHANGELOG.md",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/core/managed-job.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/authoring.ts",
+    "src/core/task-package.ts",
+    "src/core/rules.ts",
+    "src/core/e1-originals.ts",
+    "tests/e1-originals.test.ts",
+    "docs/engineering/evidence/PF-E1-ORIGINALS-01/**",
+    "src/core/e1-projection.ts",
+    "tests/e1-projection.test.ts",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/**",
+    "src/core/e1-preflight.ts",
+    "tests/e1-preflight.test.ts",
+    "docs/engineering/evidence/PF-E1-PREFLIGHT-01/**",
+    "src/core/e1-owner-record.ts",
+    "tests/e1-owner-record.test.ts",
+    "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/**",
+    "docs/kit/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-SEAL-01.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "导出同步 evaluateE1OwnerSeal。严格核定六个输入、精确键集、编码、整数、字节和深度边界。代理、访问器、子类、别名及不可读值受控拒绝，哨兵钩子零调用。验证不改输入、无共享可变状态、无抛错或泄漏、零 I/O 和无入口接线。 分组命令为 node --test --test-name-pattern='^C1 ' tests/e1-owner-seal.test.ts。",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    {
+      "id": "C2",
+      "statement": "直接复用 compareE1Originals 核三件长度、原字节 SHA-256、Astra v1 身份与规划自摘要。再独立以实际包书原字节及任务、计划绑定已核请求与末件。覆盖单字节、错序、错配、新旧混用、两核各自通过却跨层不符，逐码断言。 分组命令为 node --test --test-name-pattern='^C2 ' tests/e1-owner-seal.test.ts。",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    {
+      "id": "C3",
+      "statement": "直接复用 evaluateE1OwnerRecord 并保留完整结果。独立核当前快照摘要、尾序号和显式时刻，覆盖整链、对象、工作摘要、原件、操作、范围、变更、撤销与区间边界。所有 invalid 或 unknown 永不匹配，演示一致回滚的局限。 分组命令为 node --test --test-name-pattern='^C3 ' tests/e1-owner-seal.test.ts。",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    {
+      "id": "C4",
+      "statement": "逐例深比完整输出及两项固定布尔值。独立构造材料、owner 与跨层条件的笛卡尔积，锁住多错优先级、原有原因和独立绑定码，含 P2-01 继承偏差。只有全通过才给 fixture-match，始终 fixtureOnly:true、releaseAuthorized:false。 分组命令为 node --test --test-name-pattern='^C4 ' tests/e1-owner-seal.test.ts。",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt"
+    },
+    {
+      "id": "C5",
+      "statement": "先行为 RED 再同命令 GREEN 并复跑，保留命令、退出码与关键输出。独立重放向量，实跑全部分组、四项 E1 回归、typecheck、docs:check 和以实际 S 为 base 的 check-return，errors=0，仅容回执自列 CR-12 警告待裁。复算字节及 SHA-256、核五件写集与 DOC-01、提交十节 READY_FOR_REVIEW 回执供复核，禁止 Git 提交。 分组命令为 node --test --test-name-pattern='^C5 ' tests/e1-owner-seal.test.ts。 另逐项核任务书 C5 人工证据。",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json"
+    }
+  ],
+  "non_goals": [
+    "不构建真实封本、签名、加密、签发、撤销、读取器或写入器。不接 CLI、MCP、brief、dispatch、run、managed，不替换 owner-record 现有门禁。",
+    "不扩展旧 profile，不修改旧核、旧测试或证据。P2-01 原因顺序偏差另案处理。"
+  ],
+  "red_lines": [
+    "仅在 lead 指定隔离 clone 新增五个普通文件。白名单外全部禁写，含 setup 包书、主仓、真实目录和配置。禁止链接、安装、暂存、提交、gate、合并、push、转派和全仓 npm test。",
+    "不得访问真实 home、~/.project-flow/owner/、凭据、真实环境资料或生产项目。禁止输出凭据、联网、模型调用及运行四入口。仅用内存合成样本。",
+    "基线或授权漂移、ID 冲突、存在旧文件、隔离失效、旧静态断言冲突未裁定或证据无法核实时停报 lead。不得跳测、改旧断言、隐匿依赖、伪造结果或放宽匹配。"
+  ],
+  "self_check": [
+    "node --test tests/e1-owner-seal.test.ts",
+    "node --test --test-name-pattern='^C1 ' tests/e1-owner-seal.test.ts",
+    "node --test --test-name-pattern='^C2 ' tests/e1-owner-seal.test.ts",
+    "node --test --test-name-pattern='^C3 ' tests/e1-owner-seal.test.ts",
+    "node --test --test-name-pattern='^C4 ' tests/e1-owner-seal.test.ts",
+    "node --test --test-name-pattern='^C5 ' tests/e1-owner-seal.test.ts",
+    "npm run typecheck",
+    "node --test tests/e1-owner-record.test.ts tests/e1-originals.test.ts tests/e1-projection.test.ts tests/e1-preflight.test.ts",
+    "npm run docs:check",
+    "git rev-parse HEAD",
+    "git diff --check \"${SETUP_OID:?}\"",
+    "git diff --name-status --no-renames \"${SETUP_OID:?}\"",
+    "git -c core.quotePath=false status --porcelain=v1 --untracked-files=all --ignored",
+    "wc -c src/core/e1-owner-seal.ts tests/e1-owner-seal.test.ts docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md",
+    "shasum -a 256 src/core/e1-owner-seal.ts tests/e1-owner-seal.test.ts docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json --receipt=docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md --base=\"${SETUP_OID:?}\" --json"
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt",
+      "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json",
+      "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md"
+    ],
+    "note": "S 后新增两份证据和 builder 回执，三件均在变更文件中逐行列明。docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json 与 docs/engineering/tasks/任务书-PF-E1-OWNER-SEAL-01.md 由 lead 在 setup 固定，builder 只读。未接用户入口，无需更新既有文档。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true
+  },
+  "experience": {
+    "note": "2026-12-21 15:22 CST，lead 在主仓隔离只读基线（ff31c83a8e69a689d739e1896d02de4778e3f699）完成三源只读 lookup，完整 stdout/stderr 与退出码见 ROOT/lead/logs/lesson-suggest-*.json/stderr，均 exit 0。主查 --role=builder --tag=原件 --include-kit --limit=10 --json：entries=[]；operator state=ok（账本共 7 条），project 该查询无命中，kit state=unavailable（通用经验目录不存在），未检索，不能写成三源均无匹配。补查 --tag=回执 命中 OP-006(operator)、L-002(project)；--tag=纯函数 命中 OP-001(operator)、L-001(project)、L-002(project)。两条命中选择性注入 OP-006、L-002；OP-001（外部共享状态与脱敏）和 L-001（跨入口共享判据）不适用于本片明确禁止 I/O、只新增一核心的任务，列入 rejected。lead 只在作者副本注入并更新经验状态，Astra 原件未改，无新增 accepted 经验，不写账本，不改变作者归属。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 回执",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "用 doc_impact.update 三项逐一对照 S 后实际五件新增、回执逐行变更文件和 manifest，防止漏报或把 setup 包书计入施工。",
+        "evidence": "ROOT/lead/logs/lesson-suggest-reports.json entries[0]，source=operator，id=OP-006。"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag 回执",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并让非阻断格式 warning 复用 lesson add 的字段/列表/占位口径，用正反用例同时锁住“会红/不会红”。",
+        "why": "采用 unknown/fail-closed 永不匹配与正反对照测试的做法锁住双核交叉和两项固定布尔值；仅部分采纳其测试与 unknown 做法，本片不改共享纯函数、warning 或旧核，也不声称新核心已接入口。",
+        "evidence": "ROOT/lead/logs/lesson-suggest-reports.json entries[1]，source=project，id=L-002。"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-001",
+        "source": "operator",
+        "hit": "operator; tag 纯函数",
+        "reason": "针对外部共享状态的路径、来源域与脱敏；本片明确禁止 I/O，只做内存交叉核验，不适用。"
+      },
+      {
+        "id": "L-001",
+        "source": "project",
+        "hit": "project; tag 纯函数",
+        "reason": "针对两个入口复用同一判据；本片新增单一内存核心且不接任何入口，不适用。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "pf-e1-seal.uZnT8mGl/PF-E1-OWNER-SEAL-01/v2",
+    "content_sha256": "fe9a09d6a73e42390d00ecee151ae678db8d69c322aa3ea4f3007bcca75bc09b"
+  }
+}

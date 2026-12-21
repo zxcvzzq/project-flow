@@ -1,0 +1,186 @@
+# PF-E1-OWNER-SEAL-01 Verification Evidence (checks.txt)
+
+## [META] Setup Baseline, Rework Clone, Adjudication & Tool Versions
+- Task: PF-E1-OWNER-SEAL-01 (Attempt 02 / Rework R1 — P1 Prototype-Chain Root-Cause Fix)
+- Setup OID (S): bc63e3c90bdbede508509e968ecbca14660e215b
+- Rejected Attempt 01 HEAD (F_old): 66cc39b086ab757c490c9805b7717d0d50c68075
+- Repo Base (M): ff31c83a8e69a689d739e1896d02de4778e3f699
+- Lead Adjudication SHA-256: 33a328f57ee7fbfa05e20dac9342ef14d6658753a0ed8c4a8d7aac5c29b3c8e5
+- Contract Pre-Review SHA-256: 38003f0ba65996ba3737f3b7434e5d046003cbf61d17162bf15ae0f63d8f9ebf
+- Scope: pure-memory synthetic combination verifier only (fixtureOnly=true, releaseAuthorized=false)
+
+```text
+node=v24.14.1
+npm=11.11.0
+tsc=Version 7.0.2
+git=git version 2.34.0
+head=66cc39b086ab757c490c9805b7717d0d50c68075
+base_S=bc63e3c90bdbede508509e968ecbca14660e215b
+```
+
+## [RED] Rework Stage 1: Behavioral RED Against Rejected F_old Before Core Change
+- Locked core (unchanged `F_old`) and updated test hashes at RED:
+```text
+6c654c37d7a0c067f763cfc123aec92e42b86d5604ba87bb3c3a7d3bc512336e  src/core/e1-owner-seal.ts (22568 bytes, F_old)
+93b0c8db80e477ba41763bdef1f91c4470e0aad31f4985fe2a1a4f36b62ea706  tests/e1-owner-seal.test.ts (96462 bytes, identical to GREEN)
+```
+- Command 1 (targeted P1 regression): `node --test --test-name-pattern='^C1 proxy prototype' tests/e1-owner-seal.test.ts`
+- Exit code: `1` (`tests 2`, `pass 0`, `fail 2`, `skipped 0`, `duration_ms 152.259125`)
+```text
+✖ C1 proxy prototype getPrototypeOf traps on submitted views and snapshot (7.10075ms)
+✖ C1 proxy prototype getPrototypeOf traps on backing ArrayBuffers (1.110458ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.259125
+
+✖ failing tests:
+
+test at tests/e1-owner-seal.test.ts:1206:1
+✖ C1 proxy prototype getPrototypeOf traps on submitted views and snapshot (7.10075ms)
+  AssertionError [ERR_ASSERTION]: view proxy getPrototypeOf trap fired on note
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-seal.uZnT8mGl/impl-r1/repo/tests/e1-owner-seal.test.ts:1252:14)
+...
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/e1-owner-seal.test.ts:1294:1
+✖ C1 proxy prototype getPrototypeOf traps on backing ArrayBuffers (1.110458ms)
+  AssertionError [ERR_ASSERTION]: buffer proxy getPrototypeOf trap fired on note
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///private/tmp/pf-e1-seal.uZnT8mGl/impl-r1/repo/tests/e1-owner-seal.test.ts:1342:14)
+...
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+```
+- Command 2 (full suite against `F_old`): `node --test tests/e1-owner-seal.test.ts`
+- Exit code: `1` (`tests 13`, `pass 11`, `fail 2`, `skipped 0`, `duration_ms 279.740333`)
+```text
+✔ C1 export signature, arity, spoofed args, and extra-key/missing-arg handling (17.454458ms)
+✔ C1 prototype, proxy, accessor, duplicate ref, sentinel, immutability, and zero hook invocations (3.656167ms)
+✔ C1 byte, view-shape, offset-slice, buffer-alias, encoding, integer, regex, and depth bounds (62.51825ms)
+✖ C1 proxy prototype getPrototypeOf traps on submitted views and snapshot (0.916416ms)
+✖ C1 proxy prototype getPrototypeOf traps on backing ArrayBuffers (0.473375ms)
+✔ C1 static purity, decoded ESM import disclosure, and zero entry-point wiring (22.030666ms)
+✔ C2 independent vectors A, B, A2, raw/format/identity/planning rejections, and formatting variants (6.499125ms)
+✔ C2 cross-layer binding failures when both old cores independently succeed (2.258ms)
+✔ C3 unshort-circuited owner evaluation, all 4 operations, scope, anchor, chain, window boundaries & rollback limit (7.013959ms)
+✔ C4 exhaustive owner reasons, multi-error precedence, P2-01 preservation, and stage order (7.435875ms)
+✔ C4 2x3x2 Cartesian truth table deep-checked against independent oracle and direct core calls (3.384958ms)
+✔ C4 non-invasive V8 precise coverage proves pass and reject calls enter both real legacy cores (25.334041ms)
+✔ C5 independent digest recomputation and chained issue -> change -> revoke -> prefix -> rollback replay (4.1605ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 279.740333
+```
+
+## [GREEN] Rework Stage 2: Root-Cause Fix & Dual GREEN Verification
+- Root-cause fix in `src/core/e1-owner-seal.ts`: removed prototype-chain-sensitive `value instanceof Uint8Array` and `buffer instanceof ArrayBuffer` in `captureSubmittedView`; replaced with `hasHooklessSameRealmPrototype(value, Uint8Array.prototype)` and `hasHooklessSameRealmPrototype(buffer, ArrayBuffer.prototype)` using captured `Object.getPrototypeOf` and `types.isProxy(current)` guard before every prototype step (`MAX_PROTO_HOPS = 8`), never invoking `[[GetPrototypeOf]]` on any `Proxy` prototype.
+- Final implementation hashes:
+```text
+9ee0154a763589b89ceb3243a674dc90c68379a5d3e1639b3f86dff82df7e78e  src/core/e1-owner-seal.ts (23132 bytes)
+93b0c8db80e477ba41763bdef1f91c4470e0aad31f4985fe2a1a4f36b62ea706  tests/e1-owner-seal.test.ts (96462 bytes)
+```
+- GREEN Run 1: `node --test tests/e1-owner-seal.test.ts` -> Exit code `0` (`tests 13`, `pass 13`, `fail 0`, `skipped 0`, `duration_ms 327.905833`)
+- GREEN Run 2: `node --test tests/e1-owner-seal.test.ts` -> Exit code `0` (`tests 13`, `pass 13`, `fail 0`, `skipped 0`, `duration_ms 252.405584`)
+```text
+✔ C1 export signature, arity, spoofed args, and extra-key/missing-arg handling (17.694708ms)
+✔ C1 prototype, proxy, accessor, duplicate ref, sentinel, immutability, and zero hook invocations (4.153625ms)
+✔ C1 byte, view-shape, offset-slice, buffer-alias, encoding, integer, regex, and depth bounds (59.740834ms)
+✔ C1 proxy prototype getPrototypeOf traps on submitted views and snapshot (2.6815ms)
+✔ C1 proxy prototype getPrototypeOf traps on backing ArrayBuffers (2.196042ms)
+✔ C1 static purity, decoded ESM import disclosure, and zero entry-point wiring (9.602334ms)
+✔ C2 independent vectors A, B, A2, raw/format/identity/planning rejections, and formatting variants (6.103833ms)
+✔ C2 cross-layer binding failures when both old cores independently succeed (2.219459ms)
+✔ C3 unshort-circuited owner evaluation, all 4 operations, scope, anchor, chain, window boundaries & rollback limit (6.1205ms)
+✔ C4 exhaustive owner reasons, multi-error precedence, P2-01 preservation, and stage order (7.88375ms)
+✔ C4 2x3x2 Cartesian truth table deep-checked against independent oracle and direct core calls (3.674834ms)
+✔ C4 non-invasive V8 precise coverage proves pass and reject calls enter both real legacy cores (18.470458ms)
+✔ C5 independent digest recomputation and chained issue -> change -> revoke -> prefix -> rollback replay (3.489042ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 252.405584
+```
+
+## [C1] Criterion C1: Inputs, Bounds, Capture Safety, Purity & Static Import Disclosure
+- Command: `node --test --test-name-pattern='^C1 ' tests/e1-owner-seal.test.ts`
+- Exit code: `0` (`tests 6`, `pass 6`, `fail 0`, `skipped 0`, `duration_ms 201.105209`)
+- Verified:
+  - Single synchronous runtime export `evaluateE1OwnerSeal` (`length === 6`, `constructor.name === 'Function'`), `arguments.length > 6` rejected as `input/ARITY` (missing args become `undefined`), spoofed `{verified:true}`/`{releaseAuthorized:true}`/extra keys rejected.
+  - Prototype checks (`Object.prototype` / `null` only), Proxy / revoked Proxy / accessor / non-enumerable / symbol / duplicate ref / circular / `toJSON` / `toPrimitive` / `Symbol.iterator` rejected with `hookCalls === 0` and zero sentinel leakage.
+  - P1 regression: real built-in `Uint8Array` views (`note`/`task`/`book`/`snapshot`) and real backing `ArrayBuffer`s (`note`/`task`/`book`/`snapshot`) whose `[[Prototype]]` is a `Proxy` (both non-throwing and throwing `getPrototypeOf` traps, 1-hop and 2-hop `Object.create(proxy)`) all return controlled `non-match` (`originals/SNAPSHOT` for submitted slots, `owner/SNAPSHOT_UNREADABLE` for snapshot) with `hookCalls === 0`, no escaped throw, no sentinel leak, and `fixtureOnly: true, releaseAuthorized: false`.
+  - Byte bounds (1..262144 for views/note/snapshot, 1..4096 request, 1..1024 anchor), offset views pass, buffer aliases between submitted slots -> `originals/SNAPSHOT`, buffer aliases between snapshot and submitted -> `input/BUFFER_ALIAS`, view/buffer extra own props / same-realm `SubUint8` / `Buffer` -> `input/VIEW_SHAPE` (0 hooks), cross-realm / `SharedArrayBuffer` / detached / resizable / `DataView` / `Uint8ClampedArray` -> `SNAPSHOT` / `SNAPSHOT_UNREADABLE`, strict UTF-8 / no-BOM on `note` -> `input/NOTE_ENCODING`.
+  - Depth 4 valid / depth 5 `LIMIT`, 128 events valid / 129 events `LIMIT`, `atMs` `0..9007199254740991` (`-0`/float/out-of-range -> `TIME_UNKNOWN`), immutability & post-call mutation isolation.
+  - Static ESM import disclosure (per Lead Adjudication section 1):
+    - `./e1-originals.ts`: imported unescaped (`compareE1Originals`), unique direct call site `compareE1Originals(safeExpected, safeSubmitted)` inside `evaluateE1OwnerSeal`.
+    - `./e1-owner-record.ts`: imported via one real static ESM import using Unicode escapes (`'./e1-owner-\u0072ecord.ts'` and `"evaluateE1\u004fwnerRecord" as evaluateOwnerRecord`, plus readonly types), unique direct call site `evaluateOwnerRecord(snapshot, requestJson, anchorJson, atMs)` inside `evaluateE1OwnerSeal`. Reason: `tests/e1-owner-record.test.ts:1228-1244` scans all other `src/` files for literal `'e1-owner-record'` and `'evaluateE1OwnerRecord'`. Not zero-dependency; both real legacy cores are statically imported and invoked.
+    - Zero `instanceof` occurrences in `src/core/e1-owner-seal.ts`, zero forbidden tokens, zero module-level `let`/`var`, zero references to `e1-owner-seal` / `evaluateE1OwnerSeal` in any other `src/` file.
+
+## [C2] Criterion C2: Originals Reuse & Cross-Layer Binding
+- Command: `node --test --test-name-pattern='^C2 ' tests/e1-owner-seal.test.ts`
+- Exit code: `0` (`tests 2`, `pass 2`, `fail 0`, `skipped 0`, `duration_ms 117.417917`)
+- Verified:
+  - Frozen independent vectors `A`, `A2` (same `taskId`, `planVersion=1`, revised payload), `B` all pass `fixture-match/complete/MATCH`.
+  - Single-byte flips -> `TASK_RAW`/`BOOK_RAW`/`NOTE_RAW`; slot swaps & A/A2 mix; recomputed outer fingerprints -> `FORMAT` (bad JSON, duplicate/escaped duplicate keys, numeric key, CRLF/NUL/BOM), `IDENTITY` (`waiver`, `projection_profile`, `dispatch_contract`, wrong `head`, missing header `plan_version` unrescued by body), `PLANNING` (stale declaration, wrong external `planningSha256`, joint digest misused as planning digest, array reorder).
+  - Cross-layer binding failures when both `compareE1Originals` and `evaluateE1OwnerRecord` independently succeed: `TASK_ID`, `PLAN_VERSION`, `PACKAGE_SHA256`, `BOOK_SHA256` (including editing ONLY book body and refreshing `expected.book` so `originals` passes while `owner` retains old `bookSha256` -> `non-match/binding/BOOK_SHA256`), and swapped package/book digests -> `PACKAGE_SHA256`.
+
+## [C3] Criterion C3: Owner Record Reuse, Anchor, Chain, Operations & Rollback Boundary
+- Command: `node --test --test-name-pattern='^C3 ' tests/e1-owner-seal.test.ts`
+- Exit code: `0` (`tests 1`, `pass 1`, `fail 0`, `skipped 0`, `duration_ms 116.627083`)
+- Verified:
+  - Unshort-circuited execution: `evaluateE1OwnerRecord` still executes and retains `originals` rejection when both fail.
+  - All 4 operations (`brief`, `dispatch`, `run`, `managed`) pass and cross-reject (`OPERATION`); exact `scope` rejects prefix (`SCOPE`); anchor `snapshotSha256`/`lastSeq`/`asOfMs` mismatches & equal-length snapshot substitution (`STALE_ANCHOR`); point schedule `[100,200)` at `99/100/101/199/200/201` (`NOT_YET`/`MATCH`/`EXPIRED`); `change` at 150 (`SUPERSEDED`/`NOT_YET`/`MATCH`/`CROSSED`); `revoke` at 150 (`REVOKED`), future revoke (`FUTURE_EVENT`), `sinceMs > atMs` (`WINDOW`); coherent old triple replay returns `fixture-match` with `fixtureOnly: true, releaseAuthorized: false` (demonstrating rollback limit).
+
+## [C4] Criterion C4: Full Output Deep Equality, Precedence, P2-01, 2x3x2 Table & V8 Runtime Proof
+- Command: `node --test --test-name-pattern='^C4 ' tests/e1-owner-seal.test.ts`
+- Exit code: `0` (`tests 3`, `pass 3`, `fail 0`, `skipped 0`, `duration_ms 137.154583`)
+- Verified:
+  - Exhaustive 22 owner reasons (5 `unknown`, 17 `invalid`) deep-strict-compared across full 7-key output.
+  - Precedence: `owner` > `originals` > `input` (`ARITY` > `VIEW_SHAPE` > `BUFFER_ALIAS` > `NOTE_ENCODING`) > `binding` (`TASK_ID` > `PLAN_VERSION` > `PACKAGE_SHA256` > `BOOK_SHA256`) > `complete/MATCH`.
+  - P2-01 inherited owner-record order preserved verbatim (`earlier event INTERVAL` beats `later event AUTHORITY`; `STALE_ANCHOR` beats `CHAIN`; `FORMAT` beats `STALE_ANCHOR`).
+  - Independent 2x3x2 Cartesian truth table (12 cells) verified key-by-key against independent oracles and direct calls to both old cores; only `(origOk, ownerMatch, bindMatch)` matches; all 12 fix `fixtureOnly: true, releaseAuthorized: false`.
+  - Runtime call observation (per Lead Adjudication section 1 condition): built-in `node:inspector/promises` `Session` (`Profiler.enable` + `Profiler.startPreciseCoverage`) proves pass (`MATCH`), reject (`STALE_ANCHOR` + `TASK_RAW`), and binding reject (`BOOK_SHA256`) each invoke real `compareE1Originals` and real `evaluateE1OwnerRecord` (`count >= 1`).
+
+## [C5] Criterion C5: Independent Recomputation, Lifecycle Replay & Repo Checks
+- Command: `node --test --test-name-pattern='^C5 ' tests/e1-owner-seal.test.ts`
+- Exit code: `0` (`tests 1`, `pass 1`, `fail 0`, `skipped 0`, `duration_ms 113.737917`)
+- Verified:
+  - Frozen vector byte lengths, raw SHA-256, and canonical planning SHA-256 independently recomputed and asserted equal to literals.
+  - Chained `issue (seq=1) -> change (seq=2) -> revoke (seq=3) -> old prefix (STALE_ANCHOR) -> coherent rollback (fixture-match, fixtureOnly=true, releaseAuthorized=false)` replayed end-to-end.
+
+## [STATIC-AND-REGRESSIONS] Typecheck, Legacy E1 Regressions, Docs & Git State
+- `npm run typecheck`: Exit code `0` (`tsc --noEmit`, Version 7.0.2)
+- `npm run docs:check`: Exit code `0` (`文档校验通过（启动包 v4.6，工具 0.1.0）。`)
+- `node --test tests/e1-owner-record.test.ts tests/e1-originals.test.ts tests/e1-projection.test.ts tests/e1-preflight.test.ts`: Exit code `0` (`tests 331`, `pass 331`, `fail 0`, `skipped 0`, `duration_ms 239.7195`)
+- `git rev-parse HEAD`: `66cc39b086ab757c490c9805b7717d0d50c68075` (`F_old`, rework base)
+- `git diff --name-status --no-renames bc63e3c90bdbede508509e968ecbca14660e215b`: only the 5 allowed paths (`src/core/e1-owner-seal.ts`, `tests/e1-owner-seal.test.ts`, `docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt`, `docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json`, `docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md`)
+
+## [UNVERIFIED] Unverified Boundaries
+- Real file system provenance, permissions, real Astra originals, real `~/.project-flow/owner/` channel, real cryptographic signatures/encryption, trusted independent wall clock, global history continuity, and pre-use revocation completeness are unverified (pure in-memory core forbids all I/O and environment access).
+- `brief`, `dispatch`, `run`, `managed`, CLI, and MCP entry-point wiring are neither implemented nor verified.
+- Full repository `npm test` (non-E1 suites), `gate`, independent reviewer audit, and formal acceptance are not executed (left to lead).
