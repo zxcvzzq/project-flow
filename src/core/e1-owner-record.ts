@@ -154,6 +154,22 @@ export type E1OwnerRecordResult =
 type Row3Reason = 'LIMIT' | 'ENCODING' | 'VERSION' | 'FORMAT';
 type JsonRecord = Record<string, unknown>;
 
+type Row3ScanMode = 'snapshot' | 'request';
+type Row3ScanRole = 'root' | 'event' | 'events' | 'other';
+type Row3ScanObjectRole = 'root' | 'event' | 'other';
+
+type Row3ScannedValue =
+  | { readonly kind: 'object' }
+  | { readonly kind: 'array'; readonly count: number }
+  | { readonly kind: 'string' }
+  | { readonly kind: 'literal' }
+  | { readonly kind: 'number'; readonly integer: boolean; readonly value: number };
+
+interface Row3ScannedKey {
+  readonly decoded: string;
+  readonly canonical: boolean;
+}
+
 interface ParsedEventInternal {
   readonly seq: number;
   readonly kind: 'issue' | 'change' | 'revoke';
@@ -722,7 +738,7 @@ function captureSnapshot(
   }
 }
 
-function parseSnapshotRow3(
+function parseSnapshotRow3Strict(
   bytes: Uint8Array,
 ): { readonly ok: true; readonly events: readonly ParsedEventInternal[] } | { readonly ok: false; readonly reason: Row3Reason } {
   const decoded = decodeAsciiBytes(bytes);
@@ -856,12 +872,9 @@ function parseSnapshotRow3(
   return { ok: true, events };
 }
 
-function parseRequestRow3(
-  requestJson: unknown,
+function parseRequestRow3Strict(
+  requestJson: string,
 ): { readonly ok: true; readonly request: E1OwnerRecordRequest } | { readonly ok: false; readonly reason: Row3Reason } {
-  if (typeof requestJson !== 'string') return { ok: false, reason: 'FORMAT' };
-  const byteLen = utf8ByteLength(requestJson);
-  if (byteLen < 1 || byteLen > MAX_REQUEST_BYTES) return { ok: false, reason: 'LIMIT' };
   if (hasNonAsciiOrBomString(requestJson)) return { ok: false, reason: 'ENCODING' };
   const parsed = parseStrictCompactJson(requestJson);
   if (!parsed.ok) return parsed;
@@ -932,6 +945,348 @@ function parseRequestRow3(
     return { ok: false, reason: 'FORMAT' };
   }
   return { ok: true, request: req };
+}
+
+function parseSnapshotRow3(
+  bytes: Uint8Array,
+): { readonly ok: true; readonly events: readonly ParsedEventInternal[] } | { readonly ok: false; readonly reason: Row3Reason } {
+  const strict = parseSnapshotRow3Strict(bytes);
+  return strict.ok ? strict : { ok: false, reason: scanRow3Diagnostic(bytes, 'snapshot', strict.reason) };
+}
+
+function parseRequestRow3(
+  requestJson: unknown,
+): { readonly ok: true; readonly request: E1OwnerRecordRequest } | { readonly ok: false; readonly reason: Row3Reason } {
+  if (typeof requestJson !== 'string') return { ok: false, reason: 'FORMAT' };
+  if (requestJson.length === 0 || requestJson.length > MAX_REQUEST_BYTES || utf8ByteLength(requestJson) > MAX_REQUEST_BYTES) {
+    return { ok: false, reason: 'LIMIT' };
+  }
+  const strict = parseRequestRow3Strict(requestJson);
+  return strict.ok ? strict : { ok: false, reason: scanRow3Diagnostic(requestJson, 'request', strict.reason) };
+}
+
+/**
+ * Diagnose rejected, length-bounded Row 3 inputs. The strict parser can return
+ * LIMIT before checking a number's delimiter, so confirm it from the input.
+ * Only the strict parser supplies values to the accepting path.
+ */
+function scanRow3Diagnostic(
+  input: Uint8Array | string,
+  mode: Row3ScanMode,
+  strictReason: Row3Reason,
+): Row3Reason {
+  const total = input.length;
+  const isText = typeof input === 'string';
+  const at = (index: number): number =>
+    isText ? (input as string).charCodeAt(index) : (input as Uint8Array)[index]!;
+  let pos = 0;
+  let limit = false;
+  let versionOccurrences = 0;
+  let versionCandidate = false;
+
+  if (isText) {
+    if (total > 0 && at(0) === 0xfeff) pos = 1;
+  } else if (total >= 3 && at(0) === 0xef && at(1) === 0xbb && at(2) === 0xbf) {
+    pos = 3;
+  }
+
+  function skipWhitespace(): void {
+    while (pos < total) {
+      const code = at(pos);
+      if (code === 0x20 || code === 0x09 || code === 0x0a || code === 0x0d) pos += 1;
+      else break;
+    }
+  }
+
+  function tokenBoundary(code: number): boolean {
+    return (
+      code === 0x20 ||
+      code === 0x09 ||
+      code === 0x0a ||
+      code === 0x0d ||
+      code === 0x2c ||
+      code === 0x7d ||
+      code === 0x5d
+    );
+  }
+
+  function scanString(): Row3ScannedKey | null {
+    if (pos >= total || at(pos) !== 0x22) return null;
+    pos += 1;
+    let decoded = '';
+    let truncated = false;
+    let canonical = true;
+    let valid = true;
+    const append = (code: number): void => {
+      if (decoded.length < 16) decoded += String.fromCharCode(code);
+      else truncated = true;
+    };
+    while (pos < total) {
+      const code = at(pos);
+      if (code === 0x22) {
+        pos += 1;
+        return { decoded: valid && !truncated ? decoded : '', canonical: valid && canonical };
+      }
+      if (code === 0x5c) {
+        canonical = false;
+        pos += 1;
+        if (pos >= total) return null;
+        const escaped = at(pos);
+        pos += 1;
+        if (escaped === 0x75) {
+          let unit = 0;
+          let digits = 0;
+          for (; digits < 4 && pos + digits < total; digits += 1) {
+            const hex = at(pos + digits);
+            let digit = -1;
+            if (hex >= 0x30 && hex <= 0x39) digit = hex - 0x30;
+            else if (hex >= 0x61 && hex <= 0x66) digit = hex - 0x61 + 10;
+            else if (hex >= 0x41 && hex <= 0x46) digit = hex - 0x41 + 10;
+            if (digit < 0) break;
+            unit = unit * 16 + digit;
+          }
+          pos += digits;
+          if (digits === 4) append(unit);
+          else valid = false;
+          continue;
+        }
+        if (escaped === 0x22) append(0x22);
+        else if (escaped === 0x5c) append(0x5c);
+        else if (escaped === 0x2f) append(0x2f);
+        else if (escaped === 0x62) append(0x08);
+        else if (escaped === 0x66) append(0x0c);
+        else if (escaped === 0x6e) append(0x0a);
+        else if (escaped === 0x72) append(0x0d);
+        else if (escaped === 0x74) append(0x09);
+        else valid = false;
+        continue;
+      }
+      if (code < 0x20) valid = false;
+      append(code);
+      pos += 1;
+    }
+    return null;
+  }
+
+  function scanNumber(): Row3ScannedValue | null {
+    let negative = false;
+    let positive = false;
+    const sign = at(pos);
+    if (sign === 0x2d) {
+      negative = true;
+      pos += 1;
+    } else if (sign === 0x2b) {
+      positive = true;
+      pos += 1;
+    }
+    if (pos >= total) return null;
+    const first = at(pos);
+    if (first < 0x30 || first > 0x39) return null;
+    let digits = 0;
+    let firstDigit = 0;
+    let magnitude = 0;
+    let tooManyDigits = false;
+    while (pos < total) {
+      const code = at(pos);
+      if (code < 0x30 || code > 0x39) break;
+      const digit = code - 0x30;
+      if (digits === 0) firstDigit = digit;
+      digits += 1;
+      if (digits <= 16) magnitude = magnitude * 10 + digit;
+      else tooManyDigits = true;
+      pos += 1;
+    }
+    // Even a malformed decimal or exponent can be skipped at a known
+    // delimiter. It contributes no numeric evidence.
+    let fractional = false;
+    if (pos < total && at(pos) === 0x2e) {
+      fractional = true;
+      pos += 1;
+      while (pos < total) {
+        const code = at(pos);
+        if (code < 0x30 || code > 0x39) break;
+        pos += 1;
+      }
+    }
+    let exponent = false;
+    if (pos < total && (at(pos) === 0x65 || at(pos) === 0x45)) {
+      exponent = true;
+      pos += 1;
+      if (pos < total && (at(pos) === 0x2b || at(pos) === 0x2d)) pos += 1;
+      while (pos < total) {
+        const code = at(pos);
+        if (code < 0x30 || code > 0x39) break;
+        pos += 1;
+      }
+    }
+    if (pos < total && !tokenBoundary(at(pos))) return null;
+    const leadingZero = digits > 1 && firstDigit === 0;
+    const integer = !positive && !fractional && !exponent && !leadingZero;
+    if (integer) {
+      if (negative) {
+        if (magnitude === 0) return { kind: 'number', integer: false, value: 0 };
+        limit = true;
+        return null;
+      }
+      if (tooManyDigits || magnitude > 9007199254740991) {
+        limit = true;
+        return null;
+      }
+      return { kind: 'number', integer: true, value: magnitude };
+    }
+    return { kind: 'number', integer: false, value: 0 };
+  }
+
+  function scanWord(word: string): boolean {
+    if (pos + word.length > total) return false;
+    for (let i = 0; i < word.length; i += 1) {
+      if (at(pos + i) !== word.charCodeAt(i)) return false;
+    }
+    pos += word.length;
+    return pos === total || tokenBoundary(at(pos));
+  }
+
+  function scanValue(depth: number, role: Row3ScanRole): Row3ScannedValue | null {
+    skipWhitespace();
+    if (pos >= total) return null;
+    const code = at(pos);
+    if (code === 0x7b) {
+      const nextDepth = depth + 1;
+      if (nextDepth > MAX_CONTAINER_DEPTH) {
+        limit = true;
+        return null;
+      }
+      pos += 1;
+      const objectRole: Row3ScanObjectRole = role === 'root' ? 'root' : role === 'event' ? 'event' : 'other';
+      return scanObject(nextDepth, objectRole);
+    }
+    if (code === 0x5b) {
+      const nextDepth = depth + 1;
+      if (nextDepth > MAX_CONTAINER_DEPTH) {
+        limit = true;
+        return null;
+      }
+      pos += 1;
+      return scanArray(nextDepth, role === 'events' ? 'events' : 'other');
+    }
+    if (code === 0x22) {
+      if (scanString() === null) return null;
+      return { kind: 'string' };
+    }
+    if (code === 0x74) return scanWord('true') ? { kind: 'literal' } : null;
+    if (code === 0x66) return scanWord('false') ? { kind: 'literal' } : null;
+    if (code === 0x6e) return scanWord('null') ? { kind: 'literal' } : null;
+    if (code === 0x2d || code === 0x2b || (code >= 0x30 && code <= 0x39)) return scanNumber();
+    return null;
+  }
+
+  function scanObject(depth: number, role: Row3ScanObjectRole): Row3ScannedValue | null {
+    skipWhitespace();
+    if (pos < total && at(pos) === 0x7d) {
+      pos += 1;
+      return { kind: 'object' };
+    }
+    for (;;) {
+      skipWhitespace();
+      if (pos >= total || at(pos) !== 0x22) return null;
+      const key = scanString();
+      if (key === null) return null;
+      if (role === 'root' && key.decoded === 'version') {
+        versionOccurrences += 1;
+        if (versionOccurrences > 1) versionCandidate = false;
+      }
+      skipWhitespace();
+      if (pos >= total || at(pos) !== 0x3a) return null;
+      pos += 1;
+      let field: 'version' | 'events' | 'decisionSeq' | 'planVersion' | 'seq' | null = null;
+      let valueRole: Row3ScanRole = 'other';
+      if (role === 'root') {
+        if (key.canonical && key.decoded === 'version') field = 'version';
+        else if (key.decoded === 'events') {
+          field = 'events';
+          valueRole = 'events';
+        } else if (mode === 'request' && key.decoded === 'decisionSeq') field = 'decisionSeq';
+        else if (mode === 'request' && key.decoded === 'planVersion') field = 'planVersion';
+      } else if (role === 'event') {
+        if (key.decoded === 'seq') field = 'seq';
+        else if (key.decoded === 'planVersion') field = 'planVersion';
+      }
+      const value = scanValue(depth, valueRole);
+      if (value === null) return null;
+      if (field === 'version' && versionOccurrences === 1 && value.kind === 'number' && value.integer && value.value !== 1) {
+        versionCandidate = true;
+      }
+      if (field === 'events' && value.kind === 'array' && (value.count < 1 || value.count > MAX_EVENTS)) {
+        limit = true;
+        return null;
+      }
+      if (
+        field === 'decisionSeq' &&
+        value.kind === 'number' &&
+        value.integer &&
+        (value.value < 1 || value.value > MAX_EVENTS)
+      ) {
+        limit = true;
+        return null;
+      }
+      if (field === 'planVersion' && value.kind === 'number' && value.integer && value.value < 1) {
+        limit = true;
+        return null;
+      }
+      if (field === 'seq' && value.kind === 'number' && value.integer && (value.value < 1 || value.value > MAX_EVENTS)) {
+        limit = true;
+        return null;
+      }
+      skipWhitespace();
+      if (pos >= total) return null;
+      const separator = at(pos);
+      if (separator === 0x2c) {
+        pos += 1;
+        continue;
+      }
+      if (separator === 0x7d) {
+        pos += 1;
+        return { kind: 'object' };
+      }
+      return null;
+    }
+  }
+
+  function scanArray(depth: number, role: 'events' | 'other'): Row3ScannedValue | null {
+    skipWhitespace();
+    if (pos < total && at(pos) === 0x5d) {
+      pos += 1;
+      return { kind: 'array', count: 0 };
+    }
+    let count = 0;
+    for (;;) {
+      const item = scanValue(depth, role === 'events' ? 'event' : 'other');
+      if (item === null) return null;
+      count += 1;
+      skipWhitespace();
+      if (pos >= total) return null;
+      const separator = at(pos);
+      if (role === 'events' && count > MAX_EVENTS && (separator === 0x2c || separator === 0x5d)) {
+        limit = true;
+        return null;
+      }
+      if (separator === 0x2c) {
+        pos += 1;
+        continue;
+      }
+      if (separator === 0x5d) {
+        pos += 1;
+        return { kind: 'array', count };
+      }
+      return null;
+    }
+  }
+
+  scanValue(0, 'root');
+  if (limit) return 'LIMIT';
+  if (strictReason === 'ENCODING') return 'ENCODING';
+  if (versionOccurrences === 1 && versionCandidate) return 'VERSION';
+  return 'FORMAT';
 }
 
 function validateChainAndIntervals(
