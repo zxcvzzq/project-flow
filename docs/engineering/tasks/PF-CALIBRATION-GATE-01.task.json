@@ -1,0 +1,288 @@
+{
+  "id": "PF-CALIBRATION-GATE-01",
+  "title": "DeepSeek 单次校准的发送前预算闸、持久账本与独立 CLI（仅离线施工）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "status": "PREPARED_AWAITING_LEAD",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/private/tmp/pf-calibration-gate.ATvheYl7/prep/repo",
+    "head": "ff31c83a8e69a689d739e1896d02de4778e3f699",
+    "tree": "278081c7d2d2700a286a8d79d83d60daea714843"
+  },
+  "objective": "为 phase3 calibration 提供独立可审的本地控制。仅面向现有获授权 DSH 同一 DeepSeek 账号的 deepseek-flash，整场共享 5 元、至多一次 POST。先持久冻结，后发，按严格最终 usage 与已证价格入账，保存响应自报 model。当前只定义待审施工范围，builder 只做离线合成验证。",
+  "planning_source": {
+    "slice": "PF-CALIBRATION-GATE-01",
+    "scope": "lead/PF-CALIBRATION-GATE-01-LEAD-SCOPE.md",
+    "scope_sha256": "fdcd2487afa71748392f5755cfa31ec464711886caabc9d6552331589db7163a",
+    "experience_lookup_status": "completed-see-experience-note",
+    "isolation": {
+      "exclusive_root": "/private/tmp/pf-calibration-gate.ATvheYl7",
+      "prep_repo": "/private/tmp/pf-calibration-gate.ATvheYl7/prep/repo",
+      "usage": "M 仅为作者观察点。由 lead 另冻 setup S，施工只在从 S 建立的隔离干净副本。"
+    }
+  },
+  "dependencies": [],
+  "release_criteria": "prepared 待 lead，禁止直接派发。lead 先做三源检索并同步包书副本，复算、复核、签发并冻结 setup S、树和包书原字节摘要，核 Hydrogen-high 席位、隔离及只读工具后另行派工。E1 seal 和 C3 reason 修复与真实双席归 lead 管，不断言完成。进入真实校准须由 lead 核前两阶段、独立审查通过的精确候选、同账号授权、价格与上界证据、唯一 campaign 和凭据注入条件，另行控制。本任务不含任何真实执行许可。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、经验、setup、交付及硬规则",
+      "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "施工、回执和自检边界",
+      "sha256": "0e9fbef5be074583acdc97a096db985a3ba800cef289c578693f87c097d0651e"
+    },
+    {
+      "path": "docs/kit/08-角色卡/builder.md",
+      "section": "施工员职责与红线",
+      "sha256": "7787df3bdec7217a84051148bc60342f555e981e1643596eee324734da81876f"
+    },
+    {
+      "path": "docs/kit/00-核心规范/任务状态与完成定义.md",
+      "section": "状态与验收权限",
+      "sha256": "65c3d4f9fb455951883e00a22471f6849f948b37418b9a68ac21490fab4ca651"
+    },
+    {
+      "path": "docs/kit/00-核心规范/工程质量与风险分级.md",
+      "section": "R1–R6，仅作停工规则，不执行真实复现",
+      "sha256": "73b2c6b0a32e46f462b2eee707ea01d8c1c57da3a2b076cd9b75f3d08c0303d0"
+    },
+    {
+      "path": "docs/kit/00-核心规范/回执与证据规范.md",
+      "section": "回执字段与证据",
+      "sha256": "6dd29b5683e34a9e4df7f95d9a3444e8edef27d35e939f9fb5b704ebae025291"
+    },
+    {
+      "path": "docs/kit/01-模板/交付记录.md",
+      "section": "验证与经验格式",
+      "sha256": "0f9ee109c9c2abdf960bf200169c9114b413be744947bed4109c329cdae88684"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "section": "CR-04、06–09、11–13 和 DOC-01",
+      "sha256": "df3882e3afa7858c57818e91f0209e56d71cf5a645ff3cb14ea6cbb7b181929f"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "readActualChangedPaths 与回执排除",
+      "sha256": "0da3ed33ab3208feac5fc0498edc102ee89383b8b3e076dcc27c5c58df026d1f"
+    },
+    {
+      "path": "package.json",
+      "section": "Node 版本及离线脚本",
+      "sha256": "34c543089b57cd8c622c0d0fc18d7db3b01aebb237a599f08d96515efc02c426"
+    },
+    {
+      "path": "tsconfig.json",
+      "section": "严格选项与 include 边界",
+      "sha256": "b088aa810a8c429ab3f57c011690d91ab0df463974fd279c04aad73be70fdf9d"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.mjs",
+      "section": "只读旧行为、单位、常量、reserve 与 compare",
+      "sha256": "11c75e6f402d88739b5930584b094248197d543b8df87a93574de84eaffe821d"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-COST-ESTIMATE-01/deepseek-cost-fixture.test.mjs",
+      "section": "只读 makeGroup、makeBudget 和边界向量",
+      "sha256": "314526042245d524975723568bc6318fff469b4db983812de5f1b4be0e82f844"
+    },
+    {
+      "path": "scripts/c2-native-observer.ts",
+      "section": "只对照旧流式模型常量、重复键拒绝，禁沿用身份或接入",
+      "sha256": "df1d9643848133e46a7d27652a15578ada3389bc5f37916aa56417d9aaabc721"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/deepseek-calibration-gate.ts",
+    "src/core/deepseek-calibration-ledger.ts",
+    "scripts/deepseek-calibration.ts",
+    "tests/deepseek-calibration-gate.test.ts",
+    "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+    "docs/engineering/evidence/PF-CALIBRATION-GATE-01/manifest.json",
+    "docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".github/**",
+    ".flow.json",
+    ".gitignore",
+    ".nvmrc",
+    "AGENTS.md",
+    "README.md",
+    "CHANGELOG.md",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "node_modules/**",
+    "dist/**",
+    "plugin/**",
+    "skills/**",
+    "dsh-pf-route-config/**",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/core/rules.ts",
+    "src/core/models.ts",
+    "src/core/task-package.ts",
+    "src/core/completion-evidence-sink.ts",
+    "scripts/c2-native-observer.ts",
+    "scripts/c2-native-harness.mjs",
+    "tests/fixtures/**",
+    "docs/kit/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/evidence/PF-E1-*",
+    "docs/engineering/evidence/PF-COST-ESTIMATE-01/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/tasks/PF-CALIBRATION-GATE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CALIBRATION-GATE-01.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "仅新增七件，Node 24 内置模块，无新增依赖。gate 负责预算、固定请求、响应校验和单次编排，ledger 管持久状态，script 是唯一真实传输入口。不得挂接 agent、模型路由、SDK、MCP、旧夹具或计费入口。导入、默认、--dry-run、--status 不取密钥、零 DNS/网络、零写。拒重复、混合、未知参数和覆盖项。仅显式 --live 且 PF_CALIBRATION_DEEPSEEK_API_KEY 有效并通过全部前置检查才可能发。",
+      "evidence": "检查依赖和启动副作用。合成 CLI 逐模式计读取、落盘、传输次数，缺钥、空白、控制字符、参数污染都为零发送。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt 的 C1 索引。"
+    },
+    {
+      "id": "C2",
+      "statement": "固定 campaign PF-CALIBRATION-GATE-01、phase3、deepseek 官方文本、仅 deepseek-flash、500000000 u、max_tokens=16、maxRequests=1、retry=0、固定 endpoint、正文摘要、定价与边界证据身份。只认 OS 用户固定私有根及预置策略与创世记录，正常入口无 init/reset、换目录、换 ID、改价提额或补账。锁内按固定版本和闭合字段集重验全部策略、序号、前链、摘要、计数、金额及合法迁移。",
+      "evidence": "改 cwd、HOME、env、路径、ID、重启及复用旧请求均不能开新额度。缺件、截断、旧版、错链、重排、重复键、未知字段、自洽重算却违反固定策略或总账均拒发。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt 的 C2 索引。"
+    },
+    {
+      "id": "C3",
+      "statement": "1 u=10^-8 元。金额、单价、乘加及比较全用 BigInt，持久金额为规范无符号十进制字符串。原词法拒负零、负数、小数、指数、非有限、超界、类型混淆、精度丢失与隐式截断。锁内由历史重算 settled + Σheld + newReserve ≤ 500000000，等额余额为零，超 1 u 即拒。未知、冻结、已耗名额独立否决。",
+      "evidence": "独立算例覆盖差 1、恰好、超 1、多个冻结项、超安全整数乘积及超长输入。分开验证纯算术与一次性状态机，禁止构造非法 live 历史来放行。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt 的 C3 索引。"
+    },
+    {
+      "id": "C4",
+      "statement": "锁定 DS-TEXT-20261221 快照 SHA-256 c6d16c2e547d00dd07afa29ec566e606829c0b89e0667f587529324d36bb9b7b及 Flash H/M/O 两档整数单价。按全部可计费输入上界 P=3000、含推理的输出上界 Q=16，以 P×最高输入价 200 + Q×最高输出价 800 得 612800 u，仅接受已证无其它费用的单次文本合同。须证明封装、隐含上下文、模型映射、输出约束、价格上界、有效期及尾费覆盖。旧夹具或本地估词不能单独授权。无法排除超预留即发送前拒绝。",
+      "evidence": "手算对照，逐个撤销上界、变价、过期、隐藏重发、未知收费类别均在 transport 前阻断。测试同一编排有证可达一次，无证零次。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt 的 C4 索引。"
+    },
+    {
+      "id": "C5",
+      "statement": "在可信本地文件系统逐级验 owner、权限和类型，拒组或全局可写、符号链接、异常硬链接及身份漂移。私有目录 0700、普通文件 0600。跨进程独占，争用者不发。唯一持久占位与根内独立耗次标记不可盲删或接管。不可变分序记录用同目录排他临时文件、完整写、fsync 文件、原子 rename、fsync 目录、重新打开回读验摘要与语义。失败不清旧账。",
+      "evidence": "真实独立 Node 子进程屏障竞跑，同进程并发、同异 ID、旧锁、链接与权限负例。注入短写、同步、rename 前后、回读、半写、尾部丢失和崩溃，重启核占用与发送次数。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt 的 C5 索引。"
+    },
+    {
+      "id": "C6",
+      "statement": "在接触传输前落盘回读唯一 requestId、attemptId、请求字节摘要、价格、最坏额、时序和消耗唯一名额的 HELD。只有本次成功占位的调用可立即使用一次，不从磁盘恢复发送许可。前置失败仅在可证未进入传输且未提交预留时可不占款。失败、断网、超时、取消、无响应、崩溃、持久终态失败均不退款，保持整笔冻结或更严阻塞，须人工核账。",
+      "evidence": "首个假传输钩子用独立读者核完整落盘，故障前后比对调用序列、重启状态。已结、未知、发送中分别重放 requestId、attemptId 和全新组合，累计 POST ≤1。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt 的 C6 索引。"
+    },
+    {
+      "id": "C7",
+      "statement": "仅 https://api.deepseek.com/chat/completions 的一次直连 POST，校验证书与主机，禁重定向、代理切换、升级重发、自动重试、后台续发与外部 URL。固定单条短合成探针、非流式、无工具或附带数据。响应头 ≤16 KiB、体 ≤64 KiB、全程 ≤15 秒。测试只注入不触网的底层 fake，真实入口绝无测试 override。",
+      "evidence": "在实际请求构造和响应处理边界捕获字节与次数。覆盖 3xx、升级、4xx/429、5xx、断流、空体、慢流、超时、取消、超长和迟到事件，失败保持 HELD，无第二次请求。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt 的 C7 索引。"
+    },
+    {
+      "id": "C8",
+      "statement": "仅完整成功的非流式终包、有效模型、可归属价格与封闭 usage 可结。prompt_tokens=prompt_cache_hit_tokens+prompt_cache_miss_tokens，total_tokens=prompt_tokens+completion_tokens。completion_tokens_details.reasoning_tokens 必有，是 completion_tokens 子集。仅 H、M、O 各乘一次，禁止叠加总桶、缺省补零、倒推或忽略额外桶。缺失、未知、畸形、重复、负值、超解析界、矛盾或价格不明转 UNKNOWN/HELD。",
+      "evidence": "逐桶变异，含明示零、推理边界、脱离总数、Wc、额外费用、重复或伪造嵌套 usage、模型不符、无终态与档位不明。对照独立金额及冻结读数。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt 的 C8 索引。"
+    },
+    {
+      "id": "C9",
+      "statement": "保存原预留。最终有效 usage 的确认金额 A 按已证适用档计算，持久终态成功才用 A 替代本笔冻结。A≤预留仅释放差额，名额永不恢复。若可靠计量 A>预留，记录 OVER_RESERVED、真实 A、差额及是否破总限，永久停发，不截断、不再报可花余额。数据不可靠保留 UNKNOWN 全额冻结。",
+      "evidence": "在解析安全界内注入供应商突破约定上界的完整用量，验证小于、等于、大于预留和超过总限，持久复读、终态写失败及重复终态不二扣不退款。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt 的 C9 索引。"
+    },
+    {
+      "id": "C10",
+      "statement": "持久关联请求和响应原始字节 SHA-256、已验证白名单原始 usage、响应自报 model、状态、时序、价格和单位。--status 只读重验，列 campaign、上限、已结、冻结、余额可用性、可否再发、终态及原因。损坏安全报错。严禁密钥、令牌、请求头、用户信息、任意正文或异常细节进入输出、日志、账本、证据。自报 model 不证明实际 served model，预留非实账。",
+      "evidence": "独立复算摘要与重放余额。用合成哨兵污染 header、meta、错误、model 与正文，扫描 stdout/stderr、异常及全部持久物。损坏状态不得假报空账。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt 的 C10 索引。"
+    },
+    {
+      "id": "C11",
+      "statement": "先在旧 compare 的等额拒绝行为上取得真实断言 RED，再以同命令 node --test tests/deepseek-calibration-gate.test.ts 在新语义上 GREEN 两次。保留全部原始输出及退出码。运行 npm run typecheck、npm run docs:check 和以实际 setup HEAD 为 --base 的 node src/cli.ts check-return --task=docs/engineering/tasks/PF-CALIBRATION-GATE-01.task.json --receipt=docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md --base=\"$SETUP_OID\" --json。逐条核证、七件 diff、两份文档和回执，披露全部未验，不跑全仓 npm test 或 gate。",
+      "evidence": "checks.txt 保存原始过程，manifest.json 索引判据与哈希，回执留最终核验与风险。禁止以缺模块、假失败、跳过或摘要代替行为证据。 见 docs/engineering/evidence/PF-CALIBRATION-GATE-01/manifest.json 的 C11 索引。"
+    }
+  ],
+  "non_goals": [
+    "不做 E1、C3、C5、生产路由、普通用户收费、通用余额服务、自动恢复或供应商身份鉴定。禁止另开账号、模型、渠道、用途或追加预算。",
+    "只约束可信本机、单一 OS 身份、唯一完整账本及未改动入口。无法阻止手动删库、整体回滚、改代码、其它主机或客户端直连，也不能强制供应商定价或保证远程恰好一次、账户级封顶。"
+  ],
+  "red_lines": [
+    "只新增七件，未列路径一律禁写。禁改主仓、准备仓、已有文件、真实 profile/配置、凭据、授权安装、旧 E1、成本夹具、包书、依赖、锁文件和规则。禁安装、提交、gate、push、派工、代审或签发。",
+    "builder 与测试不跑真实 --live，不读真实密钥、用户目录或会话，不联网、不向真实或本地模型发请求、不付费。仅合成环境、私有临时根和进程内假传输。不得打开旧 DSH 默认五次重试的 agent loop。",
+    "隔离、授权、基线、写集或证据异常即停报 lead。R1–R6 命中停工。禁止补造证据、改旧行为、删失败或降级检查。"
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
+      "docs/engineering/evidence/PF-CALIBRATION-GATE-01/manifest.json"
+    ],
+    "note": "只同步本片两份证据文档，逐一核实际新增、清单与回执。回执自身另列，包书属于 setup，不改现有文档。"
+  },
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 15,
+    "confidence": "low",
+    "primary": "agy-hydrogen-high",
+    "basis": "Hydrogen-high 单 builder 的离线工程估计，含跨进程与故障验证、取证和回执。仅供 lead 安排，别名与可用性待核，不作授权或付费额度，无自动后备。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true
+  },
+  "experience": {
+    "note": "2026-12-21 15:15–15:29 CST，lead 在隔离只读主仓副本（基线 ff31c83a8e69a689d739e1896d02de4778e3f699）完成三源只读 lookup，完整 stdout/stderr 与退出码见 ROOT/lead/logs/lesson-suggest-*.json/stderr，均 exit 0。主查及补查标签 cost/ledger/reports/budget：operator state=ok（总账 7 条），kit state=unavailable（通用经验目录不存在），未检索，不能称三源无匹配。cost 命中 OP-002，reports 命中 OP-006(operator)、L-002(project)，ledger/budget 无命中；project 非全无命中。选择性注入 OP-006 与 L-002：前者用于 doc_impact、实际七件、声明清单与回执逐项对账；后者仅部分采纳 unknown 永不当作可用余额、受控失败与正反行为测试的做法，本片的金额/账本专用状态机和固定策略仍由独立合同决定。OP-002 拒收：它针对新增非阻断 warning 的 stderr 消费者，本片是硬闸/只读状态输出，不新增非阻断检查提示。lead 只在作者副本注入并更新经验状态，Astra 原件未改，无新增 accepted 经验，不写账本，不改变作者归属。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 回执",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "doc_impact.update 两项对照实际 checks.txt/manifest.json，回执逐行列七件新增并与 manifest/实际范围对账，包书属 lead setup 单列。",
+        "evidence": "ROOT/lead/logs/lesson-suggest-reports.json entries[0]，source=operator，id=OP-006。"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag 回执",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并让非阻断格式 warning 复用 lesson add 的字段/列表/占位口径，用正反用例同时锁住“会红/不会红”。",
+        "why": "采用 unknown/held 永不视为可用余额或成功账单，以及正反行为测试锁住会红/不会红；仅部分采纳，不照搬共享纯函数/格式 warning 做法，不修改旧核或入口，本片内部安全边界与真实发送上界仍按合同另验。",
+        "evidence": "ROOT/lead/logs/lesson-suggest-reports.json entries[1]，source=project，id=L-002。"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-002",
+        "source": "operator",
+        "hit": "operator; tag 成本",
+        "reason": "针对新增非阻断 warning 的 stderr 透传消费者；本片是发送前硬闸、只读状态和受控报错，不新增非阻断 warning，不直接适用。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现",
+      "建议"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "pf-calibration-gate.ATvheYl7/PF-CALIBRATION-GATE-01/v1",
+    "content_sha256": "98d17ef1371e701bd95753bffbc481deaeec29833ecd4a8edec7410c3ea5b152"
+  }
+}
