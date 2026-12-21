@@ -165,3 +165,109 @@ Final seven-file bytes/SHA-256 (receipt/manifest self-reference omitted per prio
   checks.txt (this file)                        see manifest.json
   manifest.json                                 see final lead answer
   交付-PF-CALIBRATION-GATE-01.md                self-reference omitted
+
+===========================================================================
+R4 DELTA — test-fixture portability remediation only (attempt06)
+===========================================================================
+Everything above this marker is the preserved R3 raw HISTORY; it is NOT
+rewritten. R4 changes exactly four paths: the test fixture, this checks.txt
+(append-only), the manifest, and the receipt. No src/core/**, no scripts/**,
+no task package/book, no old logs, no commit, no gate, no full npm test.
+
+Context: the official formal gate on candidate M4 9e47de63299beefc4257d0d4f0bda83c80a97ca9
+had ALREADY FAILED earlier (mainline runId 84300a77, ok:false, exit 1): npm run
+check failed after ~290.5 s because tests/deepseek-calibration-gate.test.ts
+created its temp fixture under a raw, symlinked TMPDIR and the product ledger
+trust check (verifyTrustedAncestorDir) correctly refused the symlinked
+ancestor. That gate report/exit/merge were preserved; this delta is a NEW
+attempt after the official failure, not a rerun of the unchanged candidate.
+
+Root cause (test fixture only): makeTempRootDir() used raw process.env.TMPDIR
+(or os.tmpdir()) as mkdtemp base. Under the default noncanonical user temp
+that base is a symlink: env -u TMPDIR node -e "console.log(require('node:os').tmpdir())"
+prints /tmp, and realpathSync('/tmp') = /private/tmp (macOS /var/folders/...
+likewise resolves to /private/var/folders/...). Fixture ROOT change only:
+canonicalize the EXISTING base with realpathSync BEFORE mkdtemp, then take the
+realpath of the created directory. All 31 test assertions, all product source
+and all behavior are unchanged. No trust weakening, no override, no production
+edit. If any defect beyond fixture setup had been found, work would stop and
+report rather than widen scope — none was found.
+
+R4 RED — on M4 BEFORE the fixture fix, default noncanonical user temp
+---------------------------------------------------------------------------
+Command: env -u TMPDIR node --test tests/deepseek-calibration-gate.test.ts
+Exit: 1
+Result: 31 tests / 5 pass / 26 fail / 0 cancelled / 0 skipped / 0 todo.
+Duration: 774.646292 ms.
+Error classes observed: FS_SYMLINK_FORBIDDEN (22 occurrences) and
+FS_WRITABLE_ANCESTOR_FORBIDDEN (2 occurrences) from the product ledger trust
+check on the symlinked fixture ancestors — NOT import/syntax errors, NOT a
+behavior change. This is the same failure family as the prior default-TMPDIR
+triage (5 pass / 26 fail).
+stdout: 27130 bytes, SHA-256 b9effbc12e9c972d926b7ca0eca73146f6c74ece06f2354e2bf855e01f678e5e
+stderr: 0 bytes.
+Raw (unreduced, un-fabricated): ROOT/impl-r4/r4-attempt06-logs/red-unset-tmpdir.stdout,
+red-unset-tmpdir.stderr, red-unset-tmpdir.exit (=1).
+
+R4 GREEN — after fix, SAME command, two independent runs
+---------------------------------------------------------------------------
+Command: env -u TMPDIR node --test tests/deepseek-calibration-gate.test.ts
+Run 1: exit 0; 31 tests / 31 pass / 0 fail / 0 cancelled / 0 skipped / 0 todo;
+       duration 4493.723375 ms; stdout 3647 bytes SHA-256
+       17da41eb8289b6fa66305b337ecc786429c68700412f44d379930e571bfa4233; stderr 0.
+Run 2: exit 0; 31 tests / 31 pass / 0 fail / 0 cancelled / 0 skipped / 0 todo;
+       duration 4527.834375 ms; stdout 3643 bytes SHA-256
+       03f0c4a7457249316db7fda717b1c38e956d3007449bf6d08a7b899e7639955e; stderr 0.
+Raw: ROOT/impl-r4/r4-attempt06-logs/green1-unset-tmpdir.stdout/.stderr/.exit,
+green2-unset-tmpdir.stdout/.stderr/.exit.
+Optional canonical-TMPDIR sanity (NOT a substitute for the default-env runs):
+  TMPDIR=/private/tmp/pf-calibration-gate.ATvheYl7/impl-r4/tmp node --test
+  tests/deepseek-calibration-gate.test.ts -> exit 0, 31/31; stdout 3642 bytes
+  SHA-256 1c156932509a6ac78b450145e4978c25d960e752fe0f143c715a5436e736151b;
+  raw green-canonical-tmpdir.stdout/.stderr/.exit.
+
+R4 static / document / receipt checks
+---------------------------------------------------------------------------
+npm run typecheck -> exit 0; stdout 48 bytes SHA-256
+  a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024; stderr 0.
+npm run docs:check -> exit 0; stdout 121 bytes SHA-256
+  bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880; stderr 0.
+  (docs:check message: 文档校验通过（启动包 v4.6，工具 0.1.0）。)
+Raw: ROOT/impl-r4/r4-attempt06-logs/r4-typecheck.* and r4-docscheck.*.
+
+check-return (existing task package + receipt, explicit bases):
+- Explicit base S e1a68b13f1fd03f93ce7ade2f235618f6e271cd4: exit 1, ok:false,
+  errors 14, warnings 1. ALL 14 errors are CR-12 "actual change not declared"
+  for PF-E1-OWNER-REASON-02 / PF-E1-OWNER-SEAL-01 evidence, task packages,
+  books and src/core/e1-owner-*.ts / tests/e1-owner-*.test.ts. These files were
+  added on the parallel E1 branch and merged into M4 (9e47de6); they were
+  ABSENT from the original R3 clone lineage, which is why the R3 receipt could
+  record base S as errors 0. In this rework lineage S is NOT an appropriate
+  base for the whole-candidate diff — the errors are unrelated to this delta.
+  Disclosed honestly; no declaration was widened and no rule was changed.
+- Appropriate formal base = candidate M4 9e47de63299beefc4257d0d4f0bda83c80a97ca9:
+  first run (before R4 doc edits) exit 0, ok:true, errors 0, warnings 6. Final
+  run after all R4 doc edits: exit 0, ok:true, errors 0, warnings 4; the four
+  CR-12 warnings are "declared but not actually changed" for the three unchanged
+  source files (ledger/gate/script; untouched in this delta and in R4) plus the
+  receipt self-list warning. The R4 test/checks/manifest are tracked working-tree
+  modifications and are picked up via git status --porcelain. Worktree is
+  intentionally uncommitted (lead freezes), so check-return sees no committed
+  M4..HEAD delta. Raw JSON for both bases: ROOT/impl-r4/r4-attempt06-logs/cr-*.json/.err
+  and r4-checkreturn-final-M4.json/.err (final, 1417 bytes, SHA-256
+  98cd81326a94bd733c3f25fdcf87bd79a0071e9288bf12faec11ba1a3f13c11e).
+  The CR-12 self-list warning is left for lead adjudication; check-return
+  rules were not touched.
+
+R4 changed-file bytes / SHA-256 (R4 scope = 4 paths):
+  tests/deepseek-calibration-gate.test.ts  129920
+    2609875a1f9e10ae6e6989ddc1694206570e3c6f4789330cce8e8cf1c83ddc01
+  docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt  self-reference omitted
+  docs/engineering/evidence/PF-CALIBRATION-GATE-01/manifest.json  self-reference omitted
+  docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md  self-reference omitted
+  (Self-referential checks/manifest/receipt hashes cannot be mutually stable;
+   the above three are disclosed as self-references per the prior convention.)
+
+R4 not executed: full repository npm test, official gate, commit, push, real
+--live, real network/credentials/payment, independent final audit. This R4
+delta is READY_FOR_REVIEW only; it makes NO independent acceptance claim.

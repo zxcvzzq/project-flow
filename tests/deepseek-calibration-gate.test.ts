@@ -15,6 +15,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   unlinkSync,
@@ -84,7 +85,13 @@ const SYNTH_KEY = 'sk-synth-offline-calibration-key-0123456789';
 
 function makeTempRootDir(): string {
   const base = process.env['TMPDIR'] && process.env['TMPDIR'].startsWith('/') ? process.env['TMPDIR'] : tmpdir();
-  return mkdtempSync(join(base, 'pf-cal-gate-'));
+  // R4 fixture portability: the supplied temp base may be a symlink (e.g. /tmp
+  // -> /private/tmp, or /var/folders/... -> /private/var/folders/...). The
+  // product ledger trust check rejects symlinked ancestors, so canonicalize
+  // the existing base before mkdtemp and use the canonical real path of the
+  // created directory. Product source and all assertions stay unchanged.
+  const canonicalBase = realpathSync(base);
+  return realpathSync(mkdtempSync(join(canonicalBase, 'pf-cal-gate-')));
 }
 
 function makeSubRoot(tmp: string, name: string): string {
