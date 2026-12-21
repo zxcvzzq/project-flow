@@ -57,6 +57,12 @@ export const MAX_RESPONSE_HEADER_BYTES = 16 * 1024;
 export const MAX_RESPONSE_BODY_BYTES = 64 * 1024;
 export const MAX_REQUEST_DURATION_MS = 15_000;
 export const DEFAULT_CLOCK_MARGIN_MS = 60_000;
+export const MAX_RESPONSE_TEXT_CHARS = 65_536;
+export const MAX_RESPONSE_ID_CHARS = 128;
+export const MAX_RESPONSE_CREATED_UNIX_SEC = 253402300799;
+
+export const TIER_EVIDENCE_TRUST_NOTE =
+  'Operator-preset declaration only: the shipped CLI reads tier-evidence.json for --live from the same private root; it is an operator-declared file, not a cryptographic proof, signature, or independent verification of real prices, calendar, clock, account, or tail fees. reportedModel is self-reported, not proof of the served model.';
 
 export type CalibrationCliMode = 'default' | 'dry-run' | 'status' | 'live';
 
@@ -584,9 +590,22 @@ export function evaluateSettlementTierProof(
 
   let hasPeak = false;
   let hasOffpeak = false;
+  const windowDays: Array<{ day: bigint; dateStr: string }> = [];
   for (let day = loDay; day <= hiDay; day += 1n) {
     const [y, m, d] = civilFromDays(Number(day));
-    const dateStr = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    windowDays.push({
+      day,
+      dateStr: `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+    });
+  }
+  const allowedCalendarDates = new Set(windowDays.map((item) => item.dateStr));
+  // The declaration is closed: extra calendar dates are not ignored.
+  for (const key of Object.getOwnPropertyNames(cal)) {
+    if (!allowedCalendarDates.has(key)) {
+      return { ok: false, reasonCode: 'TIER_EVIDENCE_UNKNOWN_FIELD' };
+    }
+  }
+  for (const { day, dateStr } of windowDays) {
     if (!Object.prototype.hasOwnProperty.call(cal, dateStr)) {
       return { ok: false, reasonCode: 'TIER_CALENDAR_DATE_MISSING' };
     }
@@ -641,7 +660,22 @@ const RESPONSE_ALLOWED_KEYS = new Set([
   'system_fingerprint',
 ]);
 const CHOICE_ALLOWED_KEYS = new Set(['index', 'message', 'logprobs', 'finish_reason']);
+const MESSAGE_ALLOWED_KEYS = new Set(['role', 'content', 'reasoning_content']);
+const MESSAGE_REQUIRED_KEYS = new Set(['role', 'content']);
 const VALID_TERMINAL_FINISH_REASONS = new Set(['stop', 'length']);
+
+function hasOwnKey(obj: Record<string, unknown>, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function isBoundedResponseId(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length >= 1 &&
+    value.length <= MAX_RESPONSE_ID_CHARS &&
+    /^[\x21-\x7e]+$/.test(value)
+  );
+}
 
 function containsNestedKeyNamed(
   node: unknown,
@@ -679,11 +713,22 @@ export type ResponseValidationResult =
     };
 
 export function parseAndValidateApiResponse(bodyBytes: Uint8Array): ResponseValidationResult {
-  const scan = scanStrictJsonBytes(bodyBytes, { maxBytes: MAX_RESPONSE_BODY_BYTES });
+  const scan = scanStrictJsonBytes(bodyBytes, {
+    maxBytes: MAX_RESPONSE_BODY_BYTES,
+    requireAllNumbersCanonicalInt: true,
+  });
   if (!scan.ok) {
+    let reasonCode = 'RESPONSE_INVALID_JSON';
+    if (scan.errorCode === 'JSON_DUPLICATE_KEY') {
+      reasonCode = 'RESPONSE_DUPLICATE_JSON_KEY';
+    } else if (scan.errorCode === 'JSON_NON_CANONICAL_NUMBER') {
+      reasonCode = scan.nonCanonicalNumberPaths.some((path) => path.startsWith('/usage/'))
+        ? 'RESPONSE_USAGE_NON_CANONICAL_NUMBER'
+        : 'RESPONSE_NON_CANONICAL_NUMBER';
+    }
     return {
       ok: false,
-      reasonCode: scan.errorCode === 'JSON_DUPLICATE_KEY' ? 'RESPONSE_DUPLICATE_JSON_KEY' : 'RESPONSE_INVALID_JSON',
+      reasonCode,
       reportedModel: null,
       usage: null,
     };
@@ -710,6 +755,12 @@ export function parseAndValidateApiResponse(bodyBytes: Uint8Array): ResponseVali
       reportedModel: safeReportedModel,
       usage: null,
     };
+  }
+
+  for (const key of RESPONSE_ALLOWED_KEYS) {
+    if (!hasOwnKey(root, key)) {
+      return { ok: false, reasonCode: 'RESPONSE_MISSING_FIELD', reportedModel: safeReportedModel, usage: null };
+    }
   }
 
   for (const key of Object.getOwnPropertyNames(root)) {
@@ -741,6 +792,17 @@ export function parseAndValidateApiResponse(bodyBytes: Uint8Array): ResponseVali
     };
   }
 
+  if (!isBoundedResponseId(root['id'])) {
+    return { ok: false, reasonCode: 'RESPONSE_INVALID_ID', reportedModel: safeReportedModel, usage: null };
+  }
+  if (!isBoundedResponseId(root['system_fingerprint'])) {
+    return { ok: false, reasonCode: 'RESPONSE_INVALID_SYSTEM_FINGERPRINT', reportedModel: safeReportedModel, usage: null };
+  }
+  const createdAt = root['created'];
+  if (!isNonNegSafeInt(createdAt) || createdAt < 1 || createdAt > MAX_RESPONSE_CREATED_UNIX_SEC) {
+    return { ok: false, reasonCode: 'RESPONSE_INVALID_CREATED', reportedModel: safeReportedModel, usage: null };
+  }
+
   const choices = root['choices'];
   if (!Array.isArray(choices) || choices.length !== 1 || !isPlainObject(choices[0])) {
     return {
@@ -751,6 +813,11 @@ export function parseAndValidateApiResponse(bodyBytes: Uint8Array): ResponseVali
     };
   }
   const choice = choices[0];
+  for (const key of CHOICE_ALLOWED_KEYS) {
+    if (!hasOwnKey(choice, key)) {
+      return { ok: false, reasonCode: 'RESPONSE_MISSING_CHOICE_FIELD', reportedModel: safeReportedModel, usage: null };
+    }
+  }
   for (const key of Object.getOwnPropertyNames(choice)) {
     if (DANGEROUS_KEYS.has(key) || !CHOICE_ALLOWED_KEYS.has(key)) {
       return {
@@ -760,6 +827,10 @@ export function parseAndValidateApiResponse(bodyBytes: Uint8Array): ResponseVali
         usage: null,
       };
     }
+  }
+  const choiceIndex = choice['index'];
+  if (typeof choiceIndex !== 'number' || !Number.isSafeInteger(choiceIndex) || choiceIndex !== 0 || Object.is(choiceIndex, -0)) {
+    return { ok: false, reasonCode: 'RESPONSE_INVALID_CHOICE_INDEX', reportedModel: safeReportedModel, usage: null };
   }
   const finishReason = choice['finish_reason'];
   if (typeof finishReason !== 'string' || !VALID_TERMINAL_FINISH_REASONS.has(finishReason)) {
@@ -771,15 +842,41 @@ export function parseAndValidateApiResponse(bodyBytes: Uint8Array): ResponseVali
     };
   }
 
-  // Enforce canonical integer lexemes on all numbers inside /usage
-  for (const path of scan.nonCanonicalNumberPaths) {
-    if (path.startsWith('/usage/')) {
-      return {
-        ok: false,
-        reasonCode: 'RESPONSE_USAGE_NON_CANONICAL_NUMBER',
-        reportedModel: safeReportedModel,
-        usage: null,
-      };
+  const message = choice['message'];
+  if (!isPlainObject(message)) {
+    return { ok: false, reasonCode: 'RESPONSE_INVALID_MESSAGE', reportedModel: safeReportedModel, usage: null };
+  }
+  for (const key of MESSAGE_REQUIRED_KEYS) {
+    if (!hasOwnKey(message, key)) {
+      return { ok: false, reasonCode: 'RESPONSE_INVALID_MESSAGE', reportedModel: safeReportedModel, usage: null };
+    }
+  }
+  for (const key of Object.getOwnPropertyNames(message)) {
+    if (DANGEROUS_KEYS.has(key) || !MESSAGE_ALLOWED_KEYS.has(key)) {
+      return { ok: false, reasonCode: 'RESPONSE_UNKNOWN_MESSAGE_FIELD', reportedModel: safeReportedModel, usage: null };
+    }
+  }
+  if (message['role'] !== 'assistant') {
+    return { ok: false, reasonCode: 'RESPONSE_INVALID_MESSAGE', reportedModel: safeReportedModel, usage: null };
+  }
+  const messageContent = message['content'];
+  if (typeof messageContent !== 'string' || messageContent.length > MAX_RESPONSE_TEXT_CHARS) {
+    return { ok: false, reasonCode: 'RESPONSE_INVALID_MESSAGE', reportedModel: safeReportedModel, usage: null };
+  }
+  if (hasOwnKey(message, 'reasoning_content')) {
+    const reasoning = message['reasoning_content'];
+    if (reasoning !== null && (typeof reasoning !== 'string' || reasoning.length > MAX_RESPONSE_TEXT_CHARS)) {
+      return { ok: false, reasonCode: 'RESPONSE_INVALID_MESSAGE', reportedModel: safeReportedModel, usage: null };
+    }
+  }
+  const logprobs = choice['logprobs'];
+  if (logprobs !== null) {
+    if (!isPlainObject(logprobs)) {
+      return { ok: false, reasonCode: 'RESPONSE_INVALID_LOGPROBS', reportedModel: safeReportedModel, usage: null };
+    }
+    const logprobKeys = Object.getOwnPropertyNames(logprobs);
+    if (logprobKeys.length !== 1 || logprobKeys[0] !== 'content' || logprobs['content'] !== null) {
+      return { ok: false, reasonCode: 'RESPONSE_INVALID_LOGPROBS', reportedModel: safeReportedModel, usage: null };
     }
   }
 
@@ -806,6 +903,40 @@ export function parseAndValidateApiResponse(bodyBytes: Uint8Array): ResponseVali
 // ---------------------------------------------------------------------------
 // C7: Transport Envelope & Single-Shot Wall-Clock Guard
 // ---------------------------------------------------------------------------
+const KNOWN_TRANSPORT_FAILURE_CODES = new Set<string>([
+  'TRANSPORT_INVALID_TIMEOUT',
+  'TRANSPORT_TIMEOUT',
+  'TRANSPORT_ERROR',
+  'TRANSPORT_FAILED',
+  'TRANSPORT_MALFORMED_RESPONSE',
+  'TRANSPORT_REDIRECT_FORBIDDEN',
+  'TRANSPORT_UPGRADE_FORBIDDEN',
+  'TRANSPORT_TRUNCATED_STREAM',
+  'TRANSPORT_HEADERS_TOO_LARGE',
+  'TRANSPORT_EMPTY_BODY',
+  'TRANSPORT_BODY_TOO_LARGE',
+  'TRANSPORT_HTTP_429',
+  'TRANSPORT_HTTP_4XX',
+  'TRANSPORT_HTTP_5XX',
+  'TRANSPORT_HTTP_OTHER',
+  'TRANSPORT_ABORTED',
+  'TRANSPORT_NETWORK_ERROR',
+  'TRANSPORT_RESPONSE_ERROR',
+  'TRANSPORT_INVALID_ENDPOINT',
+  'TRANSPORT_UNCONFIGURED',
+]);
+
+// Injected transports are untrusted: only the fixed, closed vocabulary is persisted or printed.
+export function normalizeTransportFailureCode(value: unknown): string {
+  return typeof value === 'string' && KNOWN_TRANSPORT_FAILURE_CODES.has(value)
+    ? value
+    : 'TRANSPORT_FAILED';
+}
+
+function isBoundedStatusCode(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 999;
+}
+
 export async function executeTransportWithGuards(
   transport: CalibrationTransport,
   apiKey: string,
@@ -852,63 +983,126 @@ export async function executeTransportWithGuards(
       .then(
         (res) => {
           if (settled) return;
-          if (!res.ok) {
+          try {
+            if (typeof res !== 'object' || res === null || Array.isArray(res)) {
+              finish({ ok: false, reasonCode: 'TRANSPORT_MALFORMED_RESPONSE' });
+              return;
+            }
+            // Read each getter once inside the try block: a throwing getter or a malformed
+            // envelope is a stable local failure, never an unhandled rejection.
+            const envelope = res as unknown as Record<string, unknown>;
+            const rawOk = envelope['ok'];
+            const rawStatusCode = envelope['statusCode'];
+            const rawHeaderBytesLength = envelope['headerBytesLength'];
+            const rawBodyBytes = envelope['bodyBytes'];
+            const rawReasonCode = envelope['reasonCode'];
+            const rawRedirected = envelope['redirected'];
+            const rawUpgraded = envelope['upgraded'];
+            const rawTruncated = envelope['truncated'];
+            if (typeof rawOk !== 'boolean') {
+              finish({ ok: false, reasonCode: 'TRANSPORT_MALFORMED_RESPONSE' });
+              return;
+            }
+            const malformed = (): void => {
+              finish({ ok: false, reasonCode: 'TRANSPORT_MALFORMED_RESPONSE' });
+            };
+            if (!rawOk) {
+              if (rawStatusCode !== undefined && !isBoundedStatusCode(rawStatusCode)) {
+                malformed();
+                return;
+              }
+              if (rawHeaderBytesLength !== undefined && !isNonNegSafeInt(rawHeaderBytesLength)) {
+                malformed();
+                return;
+              }
+              if (rawBodyBytes !== undefined && !(rawBodyBytes instanceof Uint8Array)) {
+                malformed();
+                return;
+              }
+              finish({
+                ok: false,
+                reasonCode: normalizeTransportFailureCode(rawReasonCode),
+                ...(rawStatusCode !== undefined ? { statusCode: rawStatusCode } : {}),
+                ...(rawHeaderBytesLength !== undefined ? { headerBytesLength: rawHeaderBytesLength } : {}),
+                ...(rawBodyBytes !== undefined ? { bodyBytes: rawBodyBytes } : {}),
+              });
+              return;
+            }
+            if (
+              !isBoundedStatusCode(rawStatusCode) ||
+              !isNonNegSafeInt(rawHeaderBytesLength) ||
+              !(rawBodyBytes instanceof Uint8Array)
+            ) {
+              malformed();
+              return;
+            }
+            if (
+              (rawRedirected !== undefined && typeof rawRedirected !== 'boolean') ||
+              (rawUpgraded !== undefined && typeof rawUpgraded !== 'boolean') ||
+              (rawTruncated !== undefined && typeof rawTruncated !== 'boolean')
+            ) {
+              malformed();
+              return;
+            }
+            if (rawRedirected === true || (rawStatusCode >= 300 && rawStatusCode < 400)) {
+              finish({ ok: false, reasonCode: 'TRANSPORT_REDIRECT_FORBIDDEN', statusCode: rawStatusCode });
+              return;
+            }
+            if (rawUpgraded === true || (rawStatusCode >= 100 && rawStatusCode < 200)) {
+              finish({ ok: false, reasonCode: 'TRANSPORT_UPGRADE_FORBIDDEN', statusCode: rawStatusCode });
+              return;
+            }
+            if (rawTruncated === true) {
+              finish({ ok: false, reasonCode: 'TRANSPORT_TRUNCATED_STREAM', bodyBytes: rawBodyBytes });
+              return;
+            }
+            if (rawHeaderBytesLength > MAX_RESPONSE_HEADER_BYTES) {
+              finish({ ok: false, reasonCode: 'TRANSPORT_HEADERS_TOO_LARGE' });
+              return;
+            }
+            if (rawStatusCode !== 200) {
+              const codeClass =
+                rawStatusCode === 429
+                  ? 'HTTP_429'
+                  : rawStatusCode >= 400 && rawStatusCode < 500
+                    ? 'HTTP_4XX'
+                    : rawStatusCode >= 500
+                      ? 'HTTP_5XX'
+                      : 'HTTP_OTHER';
+              finish({
+                ok: false,
+                reasonCode: `TRANSPORT_${codeClass}`,
+                statusCode: rawStatusCode,
+                bodyBytes: rawBodyBytes,
+              });
+              return;
+            }
+            if (rawBodyBytes.length === 0) {
+              finish({ ok: false, reasonCode: 'TRANSPORT_EMPTY_BODY' });
+              return;
+            }
+            if (rawBodyBytes.length > MAX_RESPONSE_BODY_BYTES) {
+              finish({ ok: false, reasonCode: 'TRANSPORT_BODY_TOO_LARGE' });
+              return;
+            }
+            // Return a fresh, closed envelope rather than the transport-controlled object.
             finish({
-              ok: false,
-              reasonCode: res.reasonCode || 'TRANSPORT_FAILED',
-              statusCode: res.statusCode,
-              headerBytesLength: res.headerBytesLength,
-              bodyBytes: res.bodyBytes,
+              ok: true,
+              statusCode: rawStatusCode,
+              headerBytesLength: rawHeaderBytesLength,
+              bodyBytes: rawBodyBytes,
             });
-            return;
+          } catch {
+            finish({ ok: false, reasonCode: 'TRANSPORT_MALFORMED_RESPONSE' });
           }
-          if (res.redirected === true || (res.statusCode >= 300 && res.statusCode < 400)) {
-            finish({ ok: false, reasonCode: 'TRANSPORT_REDIRECT_FORBIDDEN', statusCode: res.statusCode });
-            return;
-          }
-          if (res.upgraded === true || (res.statusCode >= 100 && res.statusCode < 200)) {
-            finish({ ok: false, reasonCode: 'TRANSPORT_UPGRADE_FORBIDDEN', statusCode: res.statusCode });
-            return;
-          }
-          if (res.truncated === true) {
-            finish({ ok: false, reasonCode: 'TRANSPORT_TRUNCATED_STREAM', bodyBytes: res.bodyBytes });
-            return;
-          }
-          if (res.headerBytesLength > MAX_RESPONSE_HEADER_BYTES) {
-            finish({ ok: false, reasonCode: 'TRANSPORT_HEADERS_TOO_LARGE' });
-            return;
-          }
-          if (res.statusCode !== 200) {
-            const codeClass =
-              res.statusCode === 429
-                ? 'HTTP_429'
-                : res.statusCode >= 400 && res.statusCode < 500
-                  ? 'HTTP_4XX'
-                  : res.statusCode >= 500
-                    ? 'HTTP_5XX'
-                    : 'HTTP_OTHER';
-            finish({
-              ok: false,
-              reasonCode: `TRANSPORT_${codeClass}`,
-              statusCode: res.statusCode,
-              bodyBytes: res.bodyBytes,
-            });
-            return;
-          }
-          if (res.bodyBytes.length === 0) {
-            finish({ ok: false, reasonCode: 'TRANSPORT_EMPTY_BODY' });
-            return;
-          }
-          if (res.bodyBytes.length > MAX_RESPONSE_BODY_BYTES) {
-            finish({ ok: false, reasonCode: 'TRANSPORT_BODY_TOO_LARGE' });
-            return;
-          }
-          finish(res);
         },
         () => {
           finish({ ok: false, reasonCode: 'TRANSPORT_ERROR' });
         },
-      );
+      )
+      .catch(() => {
+        finish({ ok: false, reasonCode: 'TRANSPORT_MALFORMED_RESPONSE' });
+      });
   });
 }
 
@@ -951,6 +1145,7 @@ export function buildStatusPayload(snapshot: VerifiedLedgerSnapshot): Readonly<R
     reportedModelProvenAsServed: false,
     reportedModelNote:
       'Self-reported response model does not prove actual served model; reservation is not settled spend.',
+    tierEvidenceTrustNote: TIER_EVIDENCE_TRUST_NOTE,
     tier: snapshot.tier,
     usage: snapshot.usage,
   };
@@ -1245,7 +1440,7 @@ export async function runCalibrationCommand(
             campaignId: CAMPAIGN_ID,
             terminalState: 'HELD',
             heldU: WORST_CASE_RESERVE_U.toString(),
-            errorCode: `${transportResult.reasonCode}__${code}`,
+            errorCode: `${normalizeTransportFailureCode(transportResult.reasonCode)}__${code}`,
             sent: true,
           },
         };

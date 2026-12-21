@@ -93,6 +93,7 @@ export const FIXED_REQUEST_SHA256 = createHash('sha256')
 export const FIXED_BOUNDARY_PROOF_VALID_FROM_UTC = '2026-12-21T00:00:00Z' as const;
 export const FIXED_BOUNDARY_PROOF_VALID_UNTIL_UTC = '2026-12-28T00:00:00Z' as const;
 
+// Operator-preset declarative boundary contract snapshot (NOT cryptographic or server-attested proof).
 export const FIXED_BOUNDARY_PROOF = Object.freeze({
   schemaVersion: SCHEMA_VERSION,
   priceVersion: PRICE_VERSION,
@@ -794,10 +795,11 @@ function verifyPrivateDir(dirPath: string, currentEuid: number, io: LedgerIoAdap
   return st;
 }
 
-function readTrustedPrivateFileBytes(
+export function readTrustedPrivateFileBytes(
   filePath: string,
   currentEuid: number,
   io: LedgerIoAdapter,
+  maxBytes: number = MAX_JSON_BYTES,
 ): Buffer {
   let lst: Stats;
   try {
@@ -825,8 +827,12 @@ function readTrustedPrivateFileBytes(
     ) {
       throw new LedgerIntegrityError('FS_TOCTOU_FILE_MISMATCH');
     }
-    if (fst.size > MAX_JSON_BYTES) throw new LedgerIntegrityError('FS_FILE_TOO_LARGE');
-    return io.readFileSync(fd);
+    if (fst.size > maxBytes) throw new LedgerIntegrityError('FS_FILE_TOO_LARGE');
+    const bytes = io.readFileSync(fd);
+    // Bound the bytes actually returned, not only the stat size (the file can
+    // grow after fstat; a trusted reader must never hand back oversized data).
+    if (bytes.length > maxBytes) throw new LedgerIntegrityError('FS_FILE_TOO_LARGE');
+    return bytes;
   } catch (err) {
     if (err instanceof LedgerIntegrityError) throw err;
     throw new LedgerIntegrityError('FS_FILE_READ_FAILED');
@@ -1365,6 +1371,7 @@ export function loadAndVerifyLedger(
   const allowedRootFiles = new Set([
     'policy.json',
     'boundary-proof.json',
+    'tier-evidence.json',
     'events',
     'slot.consumed',
     'exclusive.lock',

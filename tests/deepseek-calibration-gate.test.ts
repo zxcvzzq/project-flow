@@ -58,6 +58,7 @@ import {
   computeWorstCaseReserveU,
   evaluateBudgetAvailability,
   evaluateSettlementTierProof,
+  executeTransportWithGuards,
   parseAndValidateApiResponse,
   parseCalibrationCliArgs,
   runCalibrationCommand,
@@ -65,9 +66,11 @@ import {
   validateCalibrationApiKey,
 } from '../src/core/deepseek-calibration-gate.ts';
 import type {
+  CalibrationCommandOutput,
   CalibrationTransport,
   SettlementTierEvidence,
 } from '../src/core/deepseek-calibration-gate.ts';
+import * as cliModule from '../scripts/deepseek-calibration.ts';
 import { resolveOsUserPrivateRoot } from '../scripts/deepseek-calibration.ts';
 
 const VALID_TEST_NOW_MS = Date.parse('2026-12-21T10:00:00Z');
@@ -1716,6 +1719,583 @@ test('C10 verifies request/response SHA-256 linkage, --status corrupt safety, an
     assert.equal(statusCorrupt.payload['canSend'], false);
     assert.equal(statusCorrupt.payload['spendableBalanceAvailable'], false);
     assert.equal(statusCorrupt.payload['remainingBudgetU'], null);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// R1 Regression Suite: R1-01, R1-02, P2-02, P2-03
+// ---------------------------------------------------------------------------
+function writeTierEvidenceFile(
+  privateRoot: string,
+  payload: Record<string, unknown> | string,
+  mode = 0o600,
+): string {
+  const filePath = join(privateRoot, 'tier-evidence.json');
+  const raw = typeof payload === 'string' ? payload : `${encodeCanonicalJson(payload)}\n`;
+  writeFileSync(filePath, raw, { mode });
+  chmodSync(filePath, mode);
+  return filePath;
+}
+
+type ShippedCliRunner = (
+  argv: readonly string[],
+  env: Readonly<Record<string, string | undefined>>,
+  overrides?: {
+    privateRoot?: string;
+    transport?: CalibrationTransport;
+    io?: LedgerIoAdapter;
+    nowMs?: () => number;
+    requestId?: string;
+    attemptId?: string;
+    requestTimeoutMs?: number;
+  },
+) => Promise<CalibrationCommandOutput>;
+
+test('C8 R1-01 strict terminal response schema rejects missing, null, typed, out-of-range, wrong-choice, forged-fee fields to UNKNOWN_HELD', async () => {
+  // Explicitly accepted full response schema:
+  // - Root closed keys: id (1..128 non-empty printable string), object ('chat.completion'),
+  //   created (canonical unsigned int in [1, 253402300799]), model ('deepseek-flash'),
+  //   system_fingerprint (1..128 non-empty printable string), choices (length === 1),
+  //   usage (closed 6-key usage object).
+  // - choices[0] closed keys: index (canonical int === 0),
+  //   message (closed { role: 'assistant', content: string (<=65536), reasoning_content?: string | null }),
+  //   logprobs (null or closed { content: null } only),
+  //   finish_reason ('stop' | 'length').
+  const validStop = makeValidApiResponseBytes();
+  assert.equal(parseAndValidateApiResponse(validStop).ok, true);
+
+  const validLengthWithReasoningAndLogprobsNull = makeValidApiResponseBytes(
+    {
+      prompt_tokens: 100,
+      completion_tokens: 16,
+      total_tokens: 116,
+      prompt_cache_hit_tokens: 40,
+      prompt_cache_miss_tokens: 60,
+      completion_tokens_details: { reasoning_tokens: 16 },
+    },
+    {
+      choices: [
+        {
+          index: 0,
+          message: { role: 'assistant', content: '', reasoning_content: 'step' },
+          logprobs: { content: null },
+          finish_reason: 'length',
+        },
+      ],
+    },
+  );
+  assert.equal(parseAndValidateApiResponse(validLengthWithReasoningAndLogprobsNull).ok, true);
+
+  const baseObj = JSON.parse(makeValidApiResponseBytes().toString('utf8')) as Record<string, unknown>;
+  const makeMutatedBuf = (mutator: (obj: Record<string, unknown>) => void): Buffer => {
+    const clone = JSON.parse(JSON.stringify(baseObj)) as Record<string, unknown>;
+    mutator(clone);
+    return Buffer.from(JSON.stringify(clone), 'utf8');
+  };
+
+  const malformedCases: Array<[string, Buffer]> = [
+    // Missing required root fields
+    ['missing-id', makeMutatedBuf((o) => { delete o['id']; })],
+    ['missing-object', makeMutatedBuf((o) => { delete o['object']; })],
+    ['missing-created', makeMutatedBuf((o) => { delete o['created']; })],
+    ['missing-model', makeMutatedBuf((o) => { delete o['model']; })],
+    ['missing-choices', makeMutatedBuf((o) => { delete o['choices']; })],
+    ['missing-usage', makeMutatedBuf((o) => { delete o['usage']; })],
+    ['missing-system_fingerprint', makeMutatedBuf((o) => { delete o['system_fingerprint']; })],
+    // Null required root fields
+    ['null-id', makeMutatedBuf((o) => { o['id'] = null; })],
+    ['null-object', makeMutatedBuf((o) => { o['object'] = null; })],
+    ['null-created', makeMutatedBuf((o) => { o['created'] = null; })],
+    ['null-model', makeMutatedBuf((o) => { o['model'] = null; })],
+    ['null-choices', makeMutatedBuf((o) => { o['choices'] = null; })],
+    ['null-usage', makeMutatedBuf((o) => { o['usage'] = null; })],
+    ['null-system_fingerprint', makeMutatedBuf((o) => { o['system_fingerprint'] = null; })],
+    // Wrong types / values / bounds on top-level fields
+    ['empty-id', makeMutatedBuf((o) => { o['id'] = ''; })],
+    ['whitespace-id', makeMutatedBuf((o) => { o['id'] = '   '; })],
+    ['number-id', makeMutatedBuf((o) => { o['id'] = 123; })],
+    ['ctrl-id', makeMutatedBuf((o) => { o['id'] = 'chat\x01id'; })],
+    ['oversized-id', makeMutatedBuf((o) => { o['id'] = 'a'.repeat(129); })],
+    ['empty-fingerprint', makeMutatedBuf((o) => { o['system_fingerprint'] = ''; })],
+    ['whitespace-fingerprint', makeMutatedBuf((o) => { o['system_fingerprint'] = '  '; })],
+    ['number-fingerprint', makeMutatedBuf((o) => { o['system_fingerprint'] = 999; })],
+    ['ctrl-fingerprint', makeMutatedBuf((o) => { o['system_fingerprint'] = 'fp\n1'; })],
+    ['oversized-fingerprint', makeMutatedBuf((o) => { o['system_fingerprint'] = 'f'.repeat(129); })],
+    ['created-zero', makeMutatedBuf((o) => { o['created'] = 0; })],
+    ['created-negative', makeMutatedBuf((o) => { o['created'] = -1; })],
+    ['created-string', makeMutatedBuf((o) => { o['created'] = '1797840000'; })],
+    ['created-float', makeMutatedBuf((o) => { o['created'] = 1797840000.5; })],
+    ['created-huge', makeMutatedBuf((o) => { o['created'] = 253402300800; })],
+    ['created-noncanon-float', Buffer.from(makeValidApiResponseBytes().toString().replace('1797840000', '1797840000.0'))],
+    ['created-noncanon-exp', Buffer.from(makeValidApiResponseBytes().toString().replace('1797840000', '179784e4'))],
+    // Choices structure & index
+    ['choices-empty', makeMutatedBuf((o) => { o['choices'] = []; })],
+    ['choices-two', makeMutatedBuf((o) => { const c = (o['choices'] as unknown[])[0]; o['choices'] = [c, c]; })],
+    ['choices-not-array', makeMutatedBuf((o) => { o['choices'] = {}; })],
+    ['choice-missing-index', makeMutatedBuf((o) => { delete ((o['choices'] as Record<string, unknown>[])[0]!)['index']; })],
+    ['choice-null-index', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['index'] = null; })],
+    ['choice-index-1', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['index'] = 1; })],
+    ['choice-index-neg', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['index'] = -1; })],
+    ['choice-index-str', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['index'] = '0'; })],
+    ['choice-index-noncanon', Buffer.from(makeValidApiResponseBytes().toString().replace('"index":0', '"index":0.0'))],
+    ['choice-index-negzero', Buffer.from(makeValidApiResponseBytes().toString().replace('"index":0', '"index":-0'))],
+    // Message structure
+    ['choice-missing-message', makeMutatedBuf((o) => { delete ((o['choices'] as Record<string, unknown>[])[0]!)['message']; })],
+    ['choice-null-message', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['message'] = null; })],
+    ['message-missing-role', makeMutatedBuf((o) => { delete (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['role']; })],
+    ['message-role-user', makeMutatedBuf((o) => { (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['role'] = 'user'; })],
+    ['message-role-null', makeMutatedBuf((o) => { (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['role'] = null; })],
+    ['message-missing-content', makeMutatedBuf((o) => { delete (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['content']; })],
+    ['message-content-null', makeMutatedBuf((o) => { (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['content'] = null; })],
+    ['message-content-num', makeMutatedBuf((o) => { (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['content'] = 123; })],
+    ['message-tool-calls', makeMutatedBuf((o) => { (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['tool_calls'] = []; })],
+    ['message-extra-key', makeMutatedBuf((o) => { (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['extra'] = true; })],
+    ['message-bad-reasoning-content', makeMutatedBuf((o) => { (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['reasoning_content'] = 42; })],
+    ['message-array-not-object', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['message'] = []; })],
+    ['message-content-oversized', makeMutatedBuf((o) => { (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['content'] = 'x'.repeat(65537); })],
+    ['message-reasoning-oversized', makeMutatedBuf((o) => { (((o['choices'] as Record<string, unknown>[])[0]!)['message'] as Record<string, unknown>)['reasoning_content'] = 'r'.repeat(65537); })],
+    // Logprobs & finish_reason
+    ['choice-missing-logprobs', makeMutatedBuf((o) => { delete ((o['choices'] as Record<string, unknown>[])[0]!)['logprobs']; })],
+    ['choice-logprobs-num', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['logprobs'] = 123; })],
+    ['choice-logprobs-empty-obj', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['logprobs'] = {}; })],
+    ['choice-logprobs-extra-key', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['logprobs'] = { content: null, extra: 1 }; })],
+    ['choice-logprobs-bad-content', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['logprobs'] = { content: 'bad' }; })],
+    ['choice-logprobs-array', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['logprobs'] = []; })],
+    ['choice-logprobs-token-entries', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['logprobs'] = { content: [] }; })],
+    ['choice-missing-finish', makeMutatedBuf((o) => { delete ((o['choices'] as Record<string, unknown>[])[0]!)['finish_reason']; })],
+    ['choice-finish-tool-calls', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['finish_reason'] = 'tool_calls'; })],
+    ['choice-extra-key', makeMutatedBuf((o) => { ((o['choices'] as Record<string, unknown>[])[0]!)['extra'] = 'x'; })],
+    // Forged top-level tier/fee fields & usage > MAX_SAFE_INTEGER
+    ['forged-top-tier', makeMutatedBuf((o) => { o['tier'] = 'offpeak'; })],
+    ['forged-top-tail-zero', makeMutatedBuf((o) => { o['tailChargesConfirmedZero'] = true; })],
+    ['forged-top-cost', makeMutatedBuf((o) => { o['settledU'] = '1'; })],
+    ['usage-over-max-safe-int', Buffer.from(makeValidApiResponseBytes().toString().replace('"total_tokens":310', '"total_tokens":9007199254740992'))],
+  ];
+
+  for (const [label, buf] of malformedCases) {
+    if (parseAndValidateApiResponse(buf).ok !== false) {
+      throw new Error(`Expected parse rejection for ${label}`);
+    }
+  }
+
+  // End-to-end check: malformed responses must result in UNKNOWN_HELD with full 612800 u frozen
+  const tmp = makeTempRootDir();
+  try {
+    const cliChecks: Array<[string, Buffer]> = [
+      ['missing-id', malformedCases.find((c) => c[0] === 'missing-id')![1]],
+      ['choice-index-1', malformedCases.find((c) => c[0] === 'choice-index-1')![1]],
+      ['choice-logprobs-empty-obj', malformedCases.find((c) => c[0] === 'choice-logprobs-empty-obj')![1]],
+      ['forged-top-tier', malformedCases.find((c) => c[0] === 'forged-top-tier')![1]],
+    ];
+    for (const [label, buf] of cliChecks) {
+      const root = makeSubRoot(tmp, `r101-${label}`);
+      const res = await runCalibrationCommand({
+        argv: ['--live'],
+        env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+        privateRoot: root,
+        nowMs: () => VALID_TEST_NOW_MS,
+        tierEvidence: makePeakTierEvidence(),
+        transport: async () => ({
+          ok: true,
+          statusCode: 200,
+          headerBytesLength: 64,
+          bodyBytes: buf,
+        }),
+      });
+      assert.equal(res.exitCode, 1, label);
+      const snap = loadAndVerifyLedger(root);
+      assert.equal(snap.terminalState, 'UNKNOWN_HELD', label);
+      assert.equal(snap.heldU, 612800n, label);
+      assert.equal(snap.settledU, 0n, label);
+      assert.equal(snap.canSend, false, label);
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('C1 C2 C4 C9 R1-02 shipped CLI settles via operator-preset tier-evidence.json, fails closed pre-send on missing/bad evidence, and freezes snapshot', async () => {
+  const runner = (cliModule as Record<string, unknown>)['runShippedCalibrationCli'] as ShippedCliRunner | undefined;
+  if (typeof runner !== 'function') {
+    throw new Error('scripts/deepseek-calibration.ts must export runShippedCalibrationCli as the shipped main/loader entrypoint');
+  }
+
+  const tmp = makeTempRootDir();
+  try {
+    // 1) Positive peak settlement through shipped CLI + preset <privateRoot>/tier-evidence.json
+    const rootPeak = makeSubRoot(tmp, 'cli-peak');
+    writeTierEvidenceFile(rootPeak, makePeakTierEvidence() as unknown as Record<string, unknown>);
+    let peakCalls = 0;
+    const resPeak = await runner!(['--live'], { [API_KEY_ENV_NAME]: SYNTH_KEY }, {
+      privateRoot: rootPeak,
+      nowMs: () => VALID_TEST_NOW_MS,
+      transport: async () => {
+        peakCalls += 1;
+        return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+      },
+    });
+    assert.equal(resPeak.exitCode, 0);
+    assert.equal(resPeak.ok, true);
+    assert.equal(peakCalls, 1);
+    const snapPeak = loadAndVerifyLedger(rootPeak);
+    assert.equal(snapPeak.terminalState, 'SETTLED');
+    assert.equal(snapPeak.settledU, 48400n);
+    assert.equal(snapPeak.heldU, 0n);
+    assert.equal(snapPeak.canSend, false);
+    assert.equal(typeof resPeak.payload['tierEvidenceTrustNote'], 'string');
+    assert.match(String(resPeak.payload['tierEvidenceTrustNote']), /operator-preset|declaration/i);
+
+    // 2) Positive offpeak settlement through shipped CLI
+    const rootOff = makeSubRoot(tmp, 'cli-offpeak');
+    writeTierEvidenceFile(rootOff, makeOffpeakTierEvidence() as unknown as Record<string, unknown>);
+    let offCalls = 0;
+    const resOff = await runner!(['--live'], { [API_KEY_ENV_NAME]: SYNTH_KEY }, {
+      privateRoot: rootOff,
+      nowMs: () => VALID_TEST_NOW_MS,
+      transport: async () => {
+        offCalls += 1;
+        return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+      },
+    });
+    assert.equal(resOff.exitCode, 0);
+    assert.equal(offCalls, 1);
+    assert.equal(loadAndVerifyLedger(rootOff).settledU, 24200n);
+
+    // 3) Pre-send fail-closed negatives: 0 transport, 0 slot.consumed, 0 HELD
+    const preSendNegatives: Array<[string, (root: string) => void]> = [
+      ['missing-file', () => {}],
+      ['empty-file', (r) => { writeTierEvidenceFile(r, ''); }],
+      ['bad-json', (r) => { writeTierEvidenceFile(r, '{"priceVersion":'); }],
+      ['duplicate-key', (r) => {
+        const raw = `${encodeCanonicalJson(makePeakTierEvidence())}\n`;
+        writeTierEvidenceFile(r, raw.replace('"clockUncertaintySec":1', '"clockUncertaintySec":1,"clockUncertaintySec":2'));
+      }],
+      ['non-canonical-number', (r) => {
+        const raw = `${encodeCanonicalJson(makePeakTierEvidence())}\n`;
+        writeTierEvidenceFile(r, raw.replace('"clockUncertaintySec":1', '"clockUncertaintySec":1.0'));
+      }],
+      ['bad-mode-0644', (r) => {
+        writeTierEvidenceFile(r, makePeakTierEvidence() as unknown as Record<string, unknown>, 0o644);
+      }],
+      ['symlink', (r) => {
+        const target = join(tmp, 'sym-tier-target.json');
+        writeFileSync(target, `${encodeCanonicalJson(makePeakTierEvidence())}\n`, { mode: 0o600 });
+        symlinkSync(target, join(r, 'tier-evidence.json'));
+      }],
+      ['hardlink-nlink2', (r) => {
+        const p = writeTierEvidenceFile(r, makePeakTierEvidence() as unknown as Record<string, unknown>);
+        linkSync(p, join(tmp, 'tier-extra-hardlink.json'));
+      }],
+      ['unknown-override-field', (r) => {
+        writeTierEvidenceFile(r, {
+          ...(makePeakTierEvidence() as unknown as Record<string, unknown>),
+          budgetLimitU: '999999999',
+        });
+      }],
+      ['tail-unconfirmed', (r) => {
+        writeTierEvidenceFile(r, makePeakTierEvidence({ tailChargesConfirmedZero: false }) as unknown as Record<string, unknown>);
+      }],
+      ['untrusted-sourceKind', (r) => {
+        writeTierEvidenceFile(r, makePeakTierEvidence({ sourceKind: 'response-time-self-report' }) as unknown as Record<string, unknown>);
+      }],
+      ['cross-band-ambiguous', (r) => {
+        writeTierEvidenceFile(
+          r,
+          makePeakTierEvidence({
+            startUtc: '2026-12-21T08:59:59+08:00',
+            endUtc: '2026-12-21T08:59:59+08:00',
+            clockUncertaintySec: 1,
+          }) as unknown as Record<string, unknown>,
+        );
+      }],
+      ['extra-calendar-key', (r) => {
+        writeTierEvidenceFile(
+          r,
+          makePeakTierEvidence({
+            calendarDayTypes: { '2026-12-21': 'workday', '2026-12-22': 'workday' },
+          }) as unknown as Record<string, unknown>,
+        );
+      }],
+      ['oversized-file', (r) => { writeTierEvidenceFile(r, ' '.repeat(20000)); }],
+    ];
+
+    for (const [label, setupFn] of preSendNegatives) {
+      const root = makeSubRoot(tmp, `neg-${label}`);
+      setupFn(root);
+      let calls = 0;
+      const res = await runner!(['--live'], { [API_KEY_ENV_NAME]: SYNTH_KEY }, {
+        privateRoot: root,
+        nowMs: () => VALID_TEST_NOW_MS,
+        transport: async () => {
+          calls += 1;
+          return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+        },
+      });
+      assert.equal(res.exitCode, 1, label);
+      assert.equal(res.payload['sent'], false, label);
+      assert.equal(calls, 0, label);
+      if (label !== 'symlink' && label !== 'hardlink-nlink2' && label !== 'bad-mode-0644') {
+        const snap = loadAndVerifyLedger(root);
+        assert.equal(snap.terminalState, 'NONE', label);
+        assert.equal(snap.consumedRequests, 0, label);
+        assert.equal(snap.heldU, 0n, label);
+      } else {
+        // slot.consumed must not have been created
+        assert.equal(readdirSync(root).includes('slot.consumed'), false, label);
+      }
+    }
+
+    // 4) Existing exclusive.lock remains untouched when tier-evidence.json is missing
+    const rootLocked = makeSubRoot(tmp, 'locked-no-tier');
+    const existingLock = join(rootLocked, 'exclusive.lock');
+    writeFileSync(
+      existingLock,
+      `${JSON.stringify({ schemaVersion: 1, pid: 888888, uid: process.geteuid!(), token: 'keep-me' })}\n`,
+      { mode: 0o600 },
+    );
+    chmodSync(existingLock, 0o600);
+    let lockedCalls = 0;
+    const resLocked = await runner!(['--live'], { [API_KEY_ENV_NAME]: SYNTH_KEY }, {
+      privateRoot: rootLocked,
+      nowMs: () => VALID_TEST_NOW_MS,
+      transport: async () => {
+        lockedCalls += 1;
+        return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+      },
+    });
+    assert.equal(resLocked.exitCode, 1);
+    // Evidence is validated before any lock/reservation: a missing declaration fails
+    // before the occupied lock is even inspected, and never displaces it.
+    assert.equal(resLocked.payload['errorCode'], 'FS_FILE_MISSING');
+    assert.equal(lockedCalls, 0);
+    assert.equal(readFileSync(existingLock, 'utf8').includes('keep-me'), true);
+
+    // 4b) With valid tier evidence, an existing exclusive.lock still blocks occupancy.
+    const rootLockedValid = makeSubRoot(tmp, 'locked-valid-tier');
+    writeTierEvidenceFile(rootLockedValid, makePeakTierEvidence() as unknown as Record<string, unknown>);
+    const existingLockValid = join(rootLockedValid, 'exclusive.lock');
+    writeFileSync(
+      existingLockValid,
+      `${JSON.stringify({ schemaVersion: 1, pid: 888888, uid: process.geteuid!(), token: 'keep-me' })}\n`,
+      { mode: 0o600 },
+    );
+    chmodSync(existingLockValid, 0o600);
+    let lockedValidCalls = 0;
+    const resLockedValid = await runner!(['--live'], { [API_KEY_ENV_NAME]: SYNTH_KEY }, {
+      privateRoot: rootLockedValid,
+      nowMs: () => VALID_TEST_NOW_MS,
+      transport: async () => {
+        lockedValidCalls += 1;
+        return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+      },
+    });
+    assert.equal(resLockedValid.exitCode, 1);
+    assert.equal(resLockedValid.payload['errorCode'], 'LOCK_OCCUPIED');
+    assert.equal(lockedValidCalls, 0);
+    assert.equal(readFileSync(existingLockValid, 'utf8').includes('keep-me'), true);
+
+    // 5) Forged tier/tail/fee inside 200 response body never authorizes settlement
+    const rootForgedResp = makeSubRoot(tmp, 'forged-resp');
+    writeTierEvidenceFile(rootForgedResp, makePeakTierEvidence() as unknown as Record<string, unknown>);
+    const forgedRespBytes = makeValidApiResponseBytes({}, { tier: 'offpeak', tailChargesConfirmedZero: true });
+    const resForged = await runner!(['--live'], { [API_KEY_ENV_NAME]: SYNTH_KEY }, {
+      privateRoot: rootForgedResp,
+      nowMs: () => VALID_TEST_NOW_MS,
+      transport: async () => ({ ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: forgedRespBytes }),
+    });
+    assert.equal(resForged.exitCode, 1);
+    const snapForged = loadAndVerifyLedger(rootForgedResp);
+    assert.equal(snapForged.terminalState, 'UNKNOWN_HELD');
+    assert.equal(snapForged.heldU, 612800n);
+
+    // 6) Mutating tier-evidence.json on disk AFTER pre-send load (inside transport) cannot flip tier
+    const rootMutate = makeSubRoot(tmp, 'mutate-in-flight');
+    writeTierEvidenceFile(rootMutate, makePeakTierEvidence() as unknown as Record<string, unknown>);
+    const resMutate = await runner!(['--live'], { [API_KEY_ENV_NAME]: SYNTH_KEY }, {
+      privateRoot: rootMutate,
+      nowMs: () => VALID_TEST_NOW_MS,
+      transport: async () => {
+        // Attempt to flip file from peak to offpeak mid-flight
+        writeTierEvidenceFile(rootMutate, makeOffpeakTierEvidence() as unknown as Record<string, unknown>);
+        return { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: makeValidApiResponseBytes() };
+      },
+    });
+    assert.equal(resMutate.exitCode, 0);
+    const snapMutate = loadAndVerifyLedger(rootMutate);
+    assert.equal(snapMutate.terminalState, 'SETTLED');
+    assert.equal(snapMutate.tier, 'peak');
+    assert.equal(snapMutate.settledU, 48400n);
+
+    // 7) default, --dry-run, and --status NEVER read tier-evidence.json, NEVER read key, NEVER write
+    const rootNoRead = makeSubRoot(tmp, 'no-read-tier');
+    writeTierEvidenceFile(rootNoRead, makePeakTierEvidence() as unknown as Record<string, unknown>, 0o644);
+    let touchedTierFile = false;
+    let keyReads = 0;
+    let writes = 0;
+    const envProxy = new Proxy<Record<string, string | undefined>>(
+      { [API_KEY_ENV_NAME]: SYNTH_KEY },
+      {
+        get(target, prop) {
+          if (prop === API_KEY_ENV_NAME) keyReads += 1;
+          return target[prop as string];
+        },
+      },
+    );
+    const spyIo: LedgerIoAdapter = {
+      ...DEFAULT_LEDGER_IO,
+      lstatSync: ((p, ...rest) => {
+        if (String(p).includes('tier-evidence.json')) touchedTierFile = true;
+        return (DEFAULT_LEDGER_IO.lstatSync as (...a: unknown[]) => ReturnType<typeof DEFAULT_LEDGER_IO.lstatSync>)(p, ...rest);
+      }) as typeof DEFAULT_LEDGER_IO.lstatSync,
+      openSync: ((p, ...rest) => {
+        if (String(p).includes('tier-evidence.json')) touchedTierFile = true;
+        return (DEFAULT_LEDGER_IO.openSync as (...a: unknown[]) => number)(p, ...rest);
+      }) as typeof DEFAULT_LEDGER_IO.openSync,
+      writeSync: ((...args: Parameters<typeof DEFAULT_LEDGER_IO.writeSync>) => {
+        writes += 1;
+        return DEFAULT_LEDGER_IO.writeSync(...args);
+      }) as typeof DEFAULT_LEDGER_IO.writeSync,
+    };
+    for (const argv of [[], ['--dry-run'], ['--status']]) {
+      const r: CalibrationCommandOutput = await runner!(argv, envProxy, { privateRoot: rootNoRead, io: spyIo });
+      assert.equal(r.exitCode, 0, JSON.stringify(argv));
+    }
+    assert.equal(touchedTierFile, false);
+    assert.equal(keyReads, 0);
+    assert.equal(writes, 0);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('C7 P2-02 executeTransportWithGuards wraps fulfillment/getter throws without unhandledRejection, timeout wait, or exception leak', async () => {
+  const unhandled: unknown[] = [];
+  const onUnhandled = (reason: unknown): void => {
+    unhandled.push(reason);
+  };
+  process.on('unhandledRejection', onUnhandled);
+  const tmp = makeTempRootDir();
+  try {
+    const SNTL_GETTER_ERR = 'SNTL_GETTER_ERR_SECRET_42';
+    const throwingOkRes = {};
+    Object.defineProperty(throwingOkRes, 'ok', {
+      get() {
+        throw new Error(SNTL_GETTER_ERR);
+      },
+    });
+    const throwingBodyRes = { ok: true, statusCode: 200, headerBytesLength: 64 };
+    Object.defineProperty(throwingBodyRes, 'bodyBytes', {
+      get() {
+        throw new Error(SNTL_GETTER_ERR);
+      },
+    });
+
+    const malformedPayloads: unknown[] = [
+      null,
+      undefined,
+      'not-an-object',
+      throwingOkRes,
+      throwingBodyRes,
+      { ok: true, statusCode: 200, headerBytesLength: 64, bodyBytes: 'not-uint8array' },
+    ];
+
+    for (const bad of malformedPayloads) {
+      const started = Date.now();
+      const outcome = await executeTransportWithGuards(
+        async () => bad as Awaited<ReturnType<CalibrationTransport>>,
+        SYNTH_KEY,
+        10_000,
+      );
+      const elapsed = Date.now() - started;
+      assert.equal(outcome.ok, false);
+      if (!outcome.ok) {
+        assert.equal(outcome.reasonCode, 'TRANSPORT_MALFORMED_RESPONSE');
+      }
+      assert.ok(elapsed < 1000, `Expected immediate termination instead of waiting for timeout (elapsed=${elapsed}ms)`);
+    }
+
+    // Full command integration with throwing getter in transport
+    const root = makeSubRoot(tmp, 'p202-full');
+    let calls = 0;
+    const startedFull = Date.now();
+    const res = await runCalibrationCommand({
+      argv: ['--live'],
+      env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+      privateRoot: root,
+      nowMs: () => VALID_TEST_NOW_MS,
+      requestTimeoutMs: 10_000,
+      tierEvidence: makePeakTierEvidence(),
+      transport: async () => {
+        calls += 1;
+        return throwingOkRes as Awaited<ReturnType<CalibrationTransport>>;
+      },
+    });
+    const elapsedFull = Date.now() - startedFull;
+    assert.equal(calls, 1);
+    assert.equal(res.exitCode, 1);
+    assert.ok(elapsedFull < 1000);
+    const snap = loadAndVerifyLedger(root);
+    assert.equal(snap.terminalState, 'UNKNOWN_HELD');
+    assert.equal(snap.heldU, 612800n);
+    assert.equal(snap.reasonCode, 'UNKNOWN_HELD_TRANSPORT_MALFORMED_RESPONSE');
+
+    // Allow microtasks to flush and verify zero unhandled rejections and zero exception leak
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(unhandled.length, 0);
+    const serialized = [JSON.stringify(res), ...collectAllStringsFromDir(root)].join('\n');
+    assert.equal(serialized.includes(SNTL_GETTER_ERR), false);
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('C10 P2-03 transport reasonCode is strictly closed-set mapped to TRANSPORT_FAILED with zero sentinel leakage', async () => {
+  const tmp = makeTempRootDir();
+  try {
+    const sentinels = ['SNTL_REASON_UPPER_9988', 'sntl-reason-lower\nsecret'];
+    for (let i = 0; i < sentinels.length; i += 1) {
+      const sntl = sentinels[i]!;
+      const direct = await executeTransportWithGuards(
+        async () => ({ ok: false, reasonCode: sntl }),
+        SYNTH_KEY,
+        1000,
+      );
+      assert.equal(direct.ok, false);
+      if (!direct.ok) {
+        assert.ok(direct.reasonCode === 'TRANSPORT_FAILED', 'direct transport reasonCode must be normalized to TRANSPORT_FAILED');
+      }
+
+      const root = makeSubRoot(tmp, `p203-${i}`);
+      const res = await runCalibrationCommand({
+        argv: ['--live'],
+        env: { [API_KEY_ENV_NAME]: SYNTH_KEY },
+        privateRoot: root,
+        nowMs: () => VALID_TEST_NOW_MS,
+        tierEvidence: makePeakTierEvidence(),
+        transport: async () => ({ ok: false, reasonCode: sntl }),
+      });
+      assert.equal(res.exitCode, 1);
+
+      const statusRes = await runCalibrationCommand({
+        argv: ['--status'],
+        env: {},
+        privateRoot: root,
+      });
+      assert.equal(statusRes.exitCode, 0);
+      assert.equal(statusRes.payload['terminalState'], 'UNKNOWN_HELD');
+      assert.ok(statusRes.payload['reasonCode'] === 'UNKNOWN_HELD_TRANSPORT_FAILED', 'status reasonCode must be normalized to UNKNOWN_HELD_TRANSPORT_FAILED');
+
+      const allDiskAndOut = [
+        JSON.stringify(direct),
+        JSON.stringify(res),
+        JSON.stringify(statusRes),
+        ...collectAllStringsFromDir(root),
+      ].join('\n');
+      assert.ok(!allDiskAndOut.includes(sntl), 'synthetic sentinel leaked into output or persisted data');
+    }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
