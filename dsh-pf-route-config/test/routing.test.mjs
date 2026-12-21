@@ -847,3 +847,34 @@ test('RC02 C4: bounded exact-check survives hostile long digits, extreme exponen
   }
   assert.ok(checked >= 300);
 });
+
+// PF-ROUTE-CONFIG-02-REWORK-01 · AUD-F1: append-only worst-case regression.
+// The F1 self-tests never exercised "long zero run followed by a nonzero
+// digit" at the end of replace(/0+$/,''), which is quadratic on that shape.
+// This case is RED on F1 source solely because of the 8000 ms timing bound;
+// its semantic verdict (LOSSY_INPUT) is identical on both sources. Scales are
+// measured individually and the worst case is asserted on its own, never via
+// an average.
+test('RC02 RW01 C4: worst-case trailing-zero strip — "1."+200000 zeros+"1" rejects LOSSY_INPUT under 8000 ms', () => {
+  const scales = [1000, 10000, 200000];
+  const timings = [];
+  for (const zeros of scales) {
+    const lit = `1.${'0'.repeat(zeros)}1`;
+    const payload = rc02PayloadWith(lit);
+    const t0 = performance.now();
+    assert.throws(
+      () => parseModelsConfigStrict(payload),
+      (err) => {
+        assert.equal(err instanceof ModelsRoutingError, true, 'must be ModelsRoutingError, not TypeError');
+        assert.equal(err.code, 'LOSSY_INPUT', `unexpected code ${err.code}`);
+        return true;
+      },
+      `scale ${zeros}: expected LOSSY_INPUT`,
+    );
+    const elapsed = performance.now() - t0;
+    timings.push({ zeros, elapsedMs: Number(elapsed.toFixed(3)) });
+    assert.ok(elapsed < 8000, `scale ${zeros} parse took ${elapsed.toFixed(1)} ms (must be < 8000 ms)`);
+  }
+  assert.equal(timings.length, scales.length);
+  assert.equal(timings[timings.length - 1].zeros, 200000);
+});

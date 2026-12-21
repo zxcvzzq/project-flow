@@ -70,7 +70,13 @@ function canonicalDecimalParts(numStr) {
     return { zero: true, neg, sigDigits: '0', exp10: 0 };
   }
   const exp = m[4] ? Number.parseInt(m[4], 10) : 0;
-  const sigDigits = allDigits.slice(firstNonZero).replace(/0+$/, '');
+  // Strip trailing zeros by a single backward index scan. The previous
+  // /0+$/ replacement backtracked quadratically on a long zero run followed
+  // by a nonzero digit; this is linear in the token length and identical in
+  // result (firstNonZero always points at a nonzero digit).
+  let sigEnd = allDigits.length;
+  while (sigEnd > firstNonZero && allDigits[sigEnd - 1] === '0') sigEnd -= 1;
+  const sigDigits = allDigits.slice(firstNonZero, sigEnd);
   const exp10 = exp + (intPart.length - firstNonZero - 1);
   return { zero: false, neg, sigDigits, exp10 };
 }

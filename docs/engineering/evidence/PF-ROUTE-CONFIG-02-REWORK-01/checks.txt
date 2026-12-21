@@ -1,0 +1,180 @@
+PF-ROUTE-CONFIG-02-REWORK-01 · verification raw streams
+S_rework = b68c36eb723c56bf36fc47c862349560f3a321f7 (HEAD, clean at dispatch)
+F1       = ceb6f69cec5be5f305f67c57c6fd9eae5e56d029 (frozen product content)
+S        = b084d8ef845f7ad4f682e43319d21235555bff24 (original first-round setup)
+H        = dc47fc8798a4f9ba8f117de384fbe08c35f77558 (original authoring baseline)
+env      = darwin arm64 / node v24.14.1 / offline / synthetic fixture only
+note     = stdout and stderr captured separately; "(0 bytes)" means empty file.
+          Historical F1 evidence below is quoted read-only and is NOT this round's record.
+
+================================================================================
+[A] HISTORICAL SUPPLEMENT (AUD-F2/F4) — read-only from frozen F1 checks.txt
+    These blocks are quoted verbatim from docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt
+    and are kept separate from this round's [B]–[F] records. No claim is made that
+    they were generated during this session.
+================================================================================
+[A1] F1 historical RED (pattern command on S source), exit 1, stderr 0 bytes:
+Command: node --test --test-name-pattern='^RC02 ' dsh-pf-route-config/test/routing.test.mjs
+ℹ tests 4 / ℹ pass 1 / ℹ fail 3
+✖ RC02 C1: numeric union confined to routing.js — exports, strict guards, diagnostics and no new I/O
+  Error [ModelsRoutingError]: JSON number exceeds IEEE-754 53-bit significand precision: 9007199254740993000000000000000000000000.0 (at offset 203)
+    code: 'LOSSY_INPUT'
+✖ RC02 C2: A-or-B acceptance domain verified by an independent BigInt oracle (three-line comparison, full matrix)
+  Error [ModelsRoutingError]: JSON number exceeds IEEE-754 53-bit significand precision: 1.0000000000000002 (at offset 179)
+    code: 'LOSSY_INPUT'
+✖ RC02 C3: preview preserves accepted numeric bytes (inside/outside target, mixed EOL, insert/delete/no-op) and rejects before issuance
+  AssertionError [ERR_ASSERTION]: preview failed for 9007199254740993000000000000000000000000: JSON number exceeds IEEE-754 53-bit significand precision: 9007199254740993000000000000000000000000.0 (at offset 203)
+✔ RC02 C4: bounded exact-check survives hostile long digits, extreme exponents, malformed JSON and proves its caps
+
+[A2] F1 historical GREEN ×2 (same pattern command on F1 source), both exit 0, tests 4 / pass 4 / fail 0:
+Run 1: ✔ RC02 C1 / ✔ RC02 C2 / ✔ RC02 C3 / ✔ RC02 C4 (duration_ms 110.6445)
+Run 2: ✔ RC02 C1 / ✔ RC02 C2 / ✔ RC02 C3 / ✔ RC02 C4 (duration_ms 110.795833)
+
+[A3] Two authorized equal-length substitutions (S → F1), independently recomputed from git blobs:
+  path: dsh-pf-route-config/test/routing.test.mjs
+  S bytes: 23385 ; F1 bytes: 40163 ; common prefix length: 23385
+  old 42-char value: 9007199254740993000000000000000000000000.0
+  new 42-char value: 9007199254740993000000000000000000000001.0
+  differing byte offsets: 12371 and 22992, each 0x30 -> 0x31 (only the ones digit)
+  S full SHA-256: f4d39fadc72d11e621a8506363dd553ae21c0ba88d86d5d8386d9b70e85eb852
+  F1 common-prefix SHA-256: 3590d384048e59fc0bd58de975f732b82183f096e14dc302fa343a93ddb9bb70
+  appended segment starts at byte 23385 and is append-only; F1 appended bytes: 16778
+
+[A4] Ordering fact (AUD-F4): the F1 historical RED [A1] was produced after the production
+    edit in the original session by temporary source swap, not before it. This round
+    corrects the ordering in [B1] below (RED captured before any production edit).
+
+================================================================================
+[B] THIS ROUND — genuine RED BEFORE production edit, then GREEN ×2
+================================================================================
+[B0] Ordering and preconditions (verified before the first production edit):
+  - HEAD == S_rework == b68c36eb... ; worktree clean at dispatch.
+  - routing.test.mjs: only the new RC02 RW01 C4 test appended; first 23385 bytes
+    byte-identical to F1 (verified via head -c 23385 + cmp, sha 3590d384...).
+  - routing.js byte-identical to F1 (sha 374559e58f...) at RED time.
+  - Command used for RED is the task-book first-line command (full file), not a pattern.
+
+[B1] RED — full-file command on F1 source, before any production edit:
+Command: node --test dsh-pf-route-config/test/routing.test.mjs
+Exit code: 1
+--- raw stdout (key lines, full text retained in this file) ---
+✔ C2: parseModelsConfigStrict accepts synthetic fixture and summarizes all profiles and roles (3.406375ms)
+✔ C2: supports fixed, adaptive, and weighted conversions across all 7 PF profiles while preserving extensions and key order (8.612375ms)
+✔ C2: enforces readOnly===true across full prefer chain for auditor*, reviewer*, and role-mapped targets (1.048084ms)
+✔ C2: rejects malformed structures, dangerous keys, non-own/unknown refs, blank/duplicate aliases, invalid modes, and lossy inputs (3.243125ms)
+✔ C2-R1 (P1-02): preserves single-line layout, integer-like key order, string escapes, and -0/1.0/1e2 byte-for-byte outside target fields (1.699334ms)
+✔ C2-R1 (P2-01): enforces readOnly===true across all auditor* and reviewer* wildcard names (auditor2, reviewers, reviewer2) (0.717166ms)
+✔ C2-R2 (P1-01): preserves non-target formatting verbatim inside target profile across blank lines, trailing spaces, irregular indents, same-line entries, comma spacing, and mixed EOLs (2.82125ms)
+✔ C2-R2 (P2-04): accepts lossless zero-exponent and exact binary64 literals (0e5, 0.0e10, 9007199254740992.0) while still rejecting lossy numbers (3.869792ms)
+✔ RC02 C1: numeric union confined to routing.js — exports, strict guards, diagnostics and no new I/O (1.575875ms)
+✔ RC02 C2: A-or-B acceptance domain verified by an independent BigInt oracle (three-line comparison, full matrix) (13.43625ms)
+✔ RC02 C3: preview preserves accepted numeric bytes (inside/outside target, mixed EOL, insert/delete/no-op) and rejects before issuance (5.110333ms)
+✔ RC02 C4: bounded exact-check survives hostile long digits, extreme exponents, malformed JSON and proves its caps (25.394ms)
+✖ RC02 RW01 C4: worst-case trailing-zero strip — "1."+200000 zeros+"1" rejects LOSSY_INPUT under 8000 ms (60894.743ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61056.502958
+
+✖ failing tests:
+
+test at dsh-pf-route-config/test/routing.test.mjs:858:1
+✖ RC02 RW01 C4: worst-case trailing-zero strip — "1."+200000 zeros+"1" rejects LOSSY_INPUT under 8000 ms (60894.743ms)
+  AssertionError [ERR_ASSERTION]: scale 200000 parse took 60745.0 ms (must be < 8000 ms)
+      at TestContext.<anonymous> (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/test/routing.test.mjs:876:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+--- raw stderr ---
+(0 bytes)
+
+Interpretation: the only RED is the newly appended worst-shape test; its semantic
+assertion (LOSSY_INPUT) passed but the 8000 ms bound failed at 60745 ms on F1
+source. All 12 F1 tests remained green. This is a behavioral timing RED, not a
+source swap or a fabricated failure.
+
+[B2] GREEN Run 1 — same full-file command, after the single linear-strip edit:
+Command: node --test dsh-pf-route-config/test/routing.test.mjs
+Exit code: 0
+--- raw stdout (key lines) ---
+✔ RC02 C4: bounded exact-check survives hostile long digits, extreme exponents, malformed JSON and proves its caps (31.001375ms)
+✔ RC02 RW01 C4: worst-case trailing-zero strip — "1."+200000 zeros+"1" rejects LOSSY_INPUT under 8000 ms (1.834ms)
+ℹ tests 13 / ℹ pass 13 / ℹ fail 0 / ℹ duration_ms (full output retained; see manifest)
+--- raw stderr ---
+(0 bytes)
+
+[B3] GREEN Run 2 — same command, consecutive replay:
+Command: node --test dsh-pf-route-config/test/routing.test.mjs
+Exit code: 0
+ℹ tests 13 / ℹ pass 13 / ℹ fail 0
+--- raw stderr ---
+(0 bytes)
+
+================================================================================
+[C] GROUP COUNTS, PLUGIN SUITE, STATIC CHECKS
+================================================================================
+Command: node --test --test-name-pattern='^RC02 C1: ' dsh-pf-route-config/test/routing.test.mjs -> exit 0, 1 pass / 0 fail
+Command: node --test --test-name-pattern='^RC02 C2: ' dsh-pf-route-config/test/routing.test.mjs -> exit 0, 1 pass / 0 fail
+Command: node --test --test-name-pattern='^RC02 C3: ' dsh-pf-route-config/test/routing.test.mjs -> exit 0, 1 pass / 0 fail
+Command: node --test --test-name-pattern='^RC02 C4: ' dsh-pf-route-config/test/routing.test.mjs -> exit 0, 1 pass / 0 fail
+Command: node --test --test-name-pattern='^RC02 RW01 C4: ' dsh-pf-route-config/test/routing.test.mjs -> exit 0, 1 pass / 0 fail
+Command: node --test dsh-pf-route-config/test/routing.test.mjs -> exit 0, 13 pass / 0 fail
+Command: node --test dsh-pf-route-config/test/*.test.mjs -> exit 0, 26 pass / 0 fail (routing 13 + service 8 + bundle 5)
+Command: node --check dsh-pf-route-config/src/routing.js -> exit 0
+Command: npm run typecheck -> exit 0
+Command: npm run docs:check -> exit 0 ("文档校验通过（启动包 v4.6，工具 0.1.0）。")
+
+================================================================================
+[D] RESOURCE EVIDENCE (AUD-F1) — worst case, multi-scale, equivalence
+================================================================================
+F1 worst-shape measurement (from audit): 25k/50k/100k/200k zeros -> 0.9/3.6/14.7/57.5 s (quadratic).
+This round RED measurement on F1 source: zeros=200000 -> 60745.0 ms (single worst case, not averaged).
+
+Fixed source, individual scales via one-off in-memory script (no averaging):
+  zeros=1000    elapsedMs=0.990  code=LOSSY_INPUT
+  zeros=10000   elapsedMs=0.449  code=LOSSY_INPUT
+  zeros=25000   elapsedMs=1.879  code=LOSSY_INPUT
+  zeros=50000   elapsedMs=0.455  code=LOSSY_INPUT
+  zeros=100000  elapsedMs=1.258  code=LOSSY_INPUT
+  zeros=200000  elapsedMs=1.878  code=LOSSY_INPUT
+  zeros=500000  elapsedMs=4.850  code=LOSSY_INPUT
+Linear complexity claim: trailing zeros are stripped by one backward index scan plus
+one slice; no regex backtracking. The only exponent/pow work is bounded by the
+binary64-derived dExp in [-1074,308] and sigDigits <= 1383.
+Semantic equivalence (old regex vs new index scan): 19956 random digit strings
+checked, 0 mismatches.
+
+================================================================================
+[E] SCOPE / CHECK-RETURN
+================================================================================
+Initial baseline: git rev-parse HEAD == S_rework b68c36eb... ; git status --porcelain empty.
+Command: git diff --check b68c36eb... -> exit 0
+Command: git -c core.quotePath=false diff --name-status --no-renames b68c36eb... ->
+  M README.md, M DETAIL.md, M routing.js, M routing.test.mjs (plus three new files in porcelain)
+Command: git diff --cached --exit-code b68c36eb... -> exit 0
+Command: git -c core.quotePath=false status --porcelain=v1 --untracked-files=all --ignored ->
+  exactly seven delivered files + ignored node_modules
+Command: flow check-return --task=docs/engineering/tasks/PF-ROUTE-CONFIG-02-REWORK-01.task.json --receipt=docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01.md --base=b68c36eb723c56bf36fc47c862349560f3a321f7 --json
+  final: exit 0, ok=true, errors=0, warnings=1 (CR-12 receipt self-listing only), stderr 0 bytes.
+  The single CR-12 warning is left to lead for explicit waiver.
+
+================================================================================
+[F] REPLAY STEPS
+================================================================================
+1. At clean S_rework (routing.js == F1, test prefix == F1 first 23385 bytes), append only
+   the RC02 RW01 C4 test; run [B1] full-file command -> exit 1, single behavioral RED.
+2. After RED is captured, edit ONLY canonicalDecimalParts to linear trailing-zero strip.
+3. Run [B2] and [B3] -> both exit 0, 13/13.
+4. Apply the three documentation corrections (AUD-F1/F5/F6); run [C] -> all exit 0.
+5. Run [D] multi-scale + equivalence; run [E] scope and check-return -> all pass.
+No commit, gate, push, network, real DSH, full-repo npm test, or production path write.

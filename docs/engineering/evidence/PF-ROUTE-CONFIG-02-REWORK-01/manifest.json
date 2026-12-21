@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-ROUTE-CONFIG-02-REWORK-01",
+  "baselines": {
+    "H": "dc47fc8798a4f9ba8f117de384fbe08c35f77558",
+    "S": "b084d8ef845f7ad4f682e43319d21235555bff24",
+    "F1": "ceb6f69cec5be5f305f67c57c6fd9eae5e56d029",
+    "S_audit": "ad69960",
+    "S_rework": "b68c36eb723c56bf36fc47c862349560f3a321f7"
+  },
+  "environment": "darwin arm64 / node v24.14.1 / offline synthetic fixture",
+  "allowedCount": 7,
+  "docImpact": [
+    "dsh-pf-route-config/README.md",
+    "dsh-pf-route-config/docs/DETAIL.md",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01.md"
+  ],
+  "sealingRule": "checks.txt -> manifest.json -> receipt -> external final check. This manifest embeds the byte count and SHA-256 of the five product/evidence files it seals, but for itself and the receipt it stores only the external verification location (no final bytes or digests). The receipt records this manifest's bytes and SHA-256 instead. No cycle.",
+  "files": [
+    {
+      "path": "dsh-pf-route-config/src/routing.js",
+      "action": "modified",
+      "purpose": "linear trailing-zero strip in canonicalDecimalParts (AUD-F1); A∨B contract unchanged",
+      "existedAtH": true,
+      "sha256AtS": "6fec2c93659135cb052488f04d5c19a64b2241269e77986c09b2e133de98c62b",
+      "sha256AtF1": "374559e58fceb31e4743f6f960f6bedb26d6570281d0d8a339adc866a6eda9e8",
+      "bytes": 43779,
+      "sha256": "f2ee86a96cf9b6b8996bc8ef90aee0015dbd8d450324229689c015cde5c72596"
+    },
+    {
+      "path": "dsh-pf-route-config/test/routing.test.mjs",
+      "action": "modified",
+      "purpose": "append-only RC02 RW01 C4 worst-shape regression; F1 first 23385 bytes unchanged",
+      "existedAtH": true,
+      "sha256AtS": "f4d39fadc72d11e621a8506363dd553ae21c0ba88d86d5d8386d9b70e85eb852",
+      "sha256AtF1": "fbc739be52a7b66d61c02d2dd535267b9b79daba9a7a78fa63e1866668f4020e",
+      "bytes": 41658,
+      "sha256": "976d177cd628a5c64575cf56c573ca461876d7ff11ea54e8e0570668ec337966"
+    },
+    {
+      "path": "dsh-pf-route-config/README.md",
+      "action": "modified",
+      "purpose": "English docs: 0.3 A-only note (AUD-F6), bounded linear normalization, no unconditional timing guarantee",
+      "existedAtH": true,
+      "sha256AtS": "f93e9af1aaf401e3454a263f02183a0cbfec2297fc834468df057269e523974e",
+      "sha256AtF1": "36019d392c5d563eb80560f2033c438c2ea4446b3efef8ab4850b30a86392451",
+      "bytes": 6128,
+      "sha256": "ad92b06b141f84ecc30e4d274cd6be0abbe5293edb47d567af709b8ce98499ae"
+    },
+    {
+      "path": "dsh-pf-route-config/docs/DETAIL.md",
+      "action": "modified",
+      "purpose": "Chinese docs: 2^60 moved to B (AUD-F5), 0.3 A-only note, O(n) scope and arithmetic bounds (AUD-F1)",
+      "existedAtH": true,
+      "sha256AtS": "6f35d40a02927b928e9dd50b5bdef484b64cf2a4e67c67114df723b8845414b6",
+      "sha256AtF1": "a54f3ad84751b085337090ba1f145b725e496e706291433bbd2304e3d2ef8186",
+      "bytes": 9222,
+      "sha256": "3aae81c84098a1b3803a6a8e6f37d163165063f25cb9e2e8d2f6fd16d1b511ad"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/checks.txt",
+      "action": "added",
+      "purpose": "this round's raw RED/GREEN streams, historical supplementary evidence, scope and resource facts",
+      "existedAtH": false,
+      "existedAtS": false,
+      "existedAtS_rework": false,
+      "bytes": 12443,
+      "sha256": "16f3136c69654dd026b849e66b18b6d6ad003a128e9fcee7adb9beb5d5695630"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/manifest.json",
+      "action": "added",
+      "purpose": "this manifest; seals the five files above; self and receipt verified externally only",
+      "existedAtH": false,
+      "existedAtS": false,
+      "existedAtS_rework": false,
+      "bytes": null,
+      "sha256": null,
+      "externalVerification": "verifier recomputes sha256 of the final committed file; no digest embedded here"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01.md",
+      "action": "added",
+      "purpose": "delivery receipt; records this manifest's bytes and sha256; verified externally only",
+      "existedAtH": false,
+      "existedAtS": false,
+      "existedAtS_rework": false,
+      "bytes": null,
+      "sha256": null,
+      "externalVerification": "verified by reviewer via sha256 of the final committed receipt; no digest embedded here"
+    }
+  ],
+  "chainRule": "F[i] = sha256(F[i-1] ASCII hex || bytes(file_i)), i=1..5, F[0]=empty. Steps 6 (manifest) and 7 (receipt) carry no embedded fingerprint and are sealed by the external final check, preserving checks -> manifest -> receipt -> external with no cycle.",
+  "chain": [
+    { "step": 1, "path": "dsh-pf-route-config/src/routing.js", "fingerprint": "f2ee86a96cf9b6b8996bc8ef90aee0015dbd8d450324229689c015cde5c72596" },
+    { "step": 2, "path": "dsh-pf-route-config/test/routing.test.mjs", "fingerprint": "f65e994b28f13f75c01cc3c4e31e150bfd80df23a07420d07a89d3675684eb9f" },
+    { "step": 3, "path": "dsh-pf-route-config/README.md", "fingerprint": "c56d067ad40c6868b0edd67d77308d14eb5a75505ab47fcc55172b065080fa93" },
+    { "step": 4, "path": "dsh-pf-route-config/docs/DETAIL.md", "fingerprint": "849efdac4694021a3b6013e2cb2a3d0c23ebb090d463e6145c59c18b824176e1" },
+    { "step": 5, "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/checks.txt", "fingerprint": "c0563c812a038ad5cb665bf40dda6464659b86f0d2d475f4191cd59eb96b92dd" },
+    { "step": 6, "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/manifest.json", "fingerprint": null, "note": "external final check only (see chainRule)" },
+    { "step": 7, "path": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01.md", "fingerprint": null, "note": "external final check only (see chainRule)" }
+  ],
+  "evidence": {
+    "red": {
+      "command": "node --test dsh-pf-route-config/test/routing.test.mjs",
+      "source": "F1 source + appended test, before production edit",
+      "exitCode": 1,
+      "tests": 13, "pass": 12, "fail": 1,
+      "failure": "RC02 RW01 C4 scale 200000 parse took 60745.0 ms (must be < 8000 ms)"
+    },
+    "greenRun1": { "command": "node --test dsh-pf-route-config/test/routing.test.mjs", "exitCode": 0, "tests": 13, "pass": 13, "fail": 0 },
+    "greenRun2": { "command": "node --test dsh-pf-route-config/test/routing.test.mjs", "exitCode": 0, "tests": 13, "pass": 13, "fail": 0 },
+    "groups": { "C1": "0/1", "C2": "0/1", "C3": "0/1", "C4": "0/1", "RW01 C4": "0/1" },
+    "pluginSuite": "node --test dsh-pf-route-config/test/*.test.mjs -> exit 0, 26 pass / 0 fail",
+    "static": ["node --check exit 0", "npm run typecheck exit 0", "npm run docs:check exit 0", "git diff --check exit 0"],
+    "multiScaleFixedSourceMs": { "1000": 0.990, "10000": 0.449, "25000": 1.879, "50000": 0.455, "100000": 1.258, "200000": 1.878, "500000": 4.850 },
+    "equivalenceRandomTokens": { "checked": 19956, "mismatches": 0 },
+    "checkReturn": {
+      "command": "flow check-return --task=docs/engineering/tasks/PF-ROUTE-CONFIG-02-REWORK-01.task.json --receipt=docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01.md --base=b68c36eb723c56bf36fc47c862349560f3a321f7 --json",
+      "base": "b68c36eb723c56bf36fc47c862349560f3a321f7",
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 1,
+      "warningRule": "CR-12 receipt self-listing (left to lead for explicit waiver)"
+    }
+  },
+  "notRun": [
+    "real DSH host / browser UI / real C4 (non-goal)",
+    "multi-OS / multi-Node matrix (only darwin arm64 / node v24.14.1)",
+    "commit / gate / push / issuance / self-acceptance (forbidden)",
+    "full-repository npm test (red line; only plugin suite run)"
+  ]
+}
