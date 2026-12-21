@@ -1203,6 +1203,184 @@ test('C1 byte, view-shape, offset-slice, buffer-alias, encoding, integer, regex,
   );
 });
 
+test('C1 proxy prototype getPrototypeOf traps on submitted views and snapshot', () => {
+  const fx = makeSealFixture();
+  let hookCalls = 0;
+
+  const assertNoSentinelLeak = (res: unknown): void => {
+    const serialized = JSON.stringify(res);
+    assert.strictEqual(serialized.includes('SENTINEL'), false);
+    assert.strictEqual(serialized.includes('/etc/passwd'), false);
+    assert.strictEqual(serialized.includes('Error'), false);
+  };
+
+  const makeViewWithProto = (bytes: Uint8Array, proto: object): Uint8Array => {
+    const view = new Uint8Array(bytes);
+    Object.setPrototypeOf(view, proto);
+    return view;
+  };
+
+  const nonThrowViewProto = new Proxy(
+    {},
+    {
+      getPrototypeOf() {
+        hookCalls += 1;
+        return Uint8Array.prototype;
+      },
+    },
+  );
+  const throwViewProto = new Proxy(
+    {},
+    {
+      getPrototypeOf() {
+        hookCalls += 1;
+        throw new Error('SENTINEL_VIEW_GETPROTO_/etc/passwd');
+      },
+    },
+  );
+
+  // Real Uint8Array view whose [[Prototype]] is a Proxy (non-throwing & throwing, direct & 2-hop)
+  for (const slot of ['note', 'task', 'book'] as const) {
+    for (const proto of [
+      nonThrowViewProto,
+      throwViewProto,
+      Object.create(nonThrowViewProto),
+      Object.create(throwViewProto),
+    ]) {
+      const sub = { ...fx.submitted, [slot]: makeViewWithProto(fx.submitted[slot], proto) };
+      const res = evaluateE1OwnerSeal(fx.expected, sub, fx.owner.snapshot, fx.owner.requestJson, fx.owner.anchorJson, fx.owner.atMs);
+      assert.strictEqual(hookCalls, 0, `view proxy getPrototypeOf trap fired on ${slot}`);
+      assertSealedShape(res);
+      assert.deepStrictEqual(res, {
+        outcome: 'non-match',
+        stage: 'originals',
+        reason: 'SNAPSHOT',
+        originals: originalsReject('SNAPSHOT'),
+        owner: { ...OWNER_MATCH },
+        fixtureOnly: true,
+        releaseAuthorized: false,
+      });
+      assert.strictEqual(res.fixtureOnly, true);
+      assert.strictEqual(res.releaseAuthorized, false);
+      assertNoSentinelLeak(res);
+    }
+  }
+
+  // Real Uint8Array snapshot with Proxy [[Prototype]] reaching evaluateE1OwnerRecord
+  for (const snap of [
+    makeViewWithProto(fx.owner.snapshot, nonThrowViewProto),
+    makeViewWithProto(fx.owner.snapshot, throwViewProto),
+  ]) {
+    const res = evaluateE1OwnerSeal(fx.expected, fx.submitted, snap, fx.owner.requestJson, fx.owner.anchorJson, fx.owner.atMs);
+    assert.strictEqual(hookCalls, 0, 'snapshot view proxy getPrototypeOf trap fired');
+    assertSealedShape(res);
+    assert.deepStrictEqual(res, {
+      outcome: 'non-match',
+      stage: 'owner',
+      reason: 'SNAPSHOT_UNREADABLE',
+      originals: { ...ORIGINALS_MATCH },
+      owner: ownerFail('unknown', 'SNAPSHOT_UNREADABLE'),
+      fixtureOnly: true,
+      releaseAuthorized: false,
+    });
+    assert.strictEqual(res.fixtureOnly, true);
+    assert.strictEqual(res.releaseAuthorized, false);
+    assertNoSentinelLeak(res);
+  }
+
+  assert.strictEqual(hookCalls, 0);
+});
+
+test('C1 proxy prototype getPrototypeOf traps on backing ArrayBuffers', () => {
+  const fx = makeSealFixture();
+  let hookCalls = 0;
+
+  const assertNoSentinelLeak = (res: unknown): void => {
+    const serialized = JSON.stringify(res);
+    assert.strictEqual(serialized.includes('SENTINEL'), false);
+    assert.strictEqual(serialized.includes('/etc/passwd'), false);
+    assert.strictEqual(serialized.includes('Error'), false);
+  };
+
+  const makeNoteWithBufferProto = (bytes: Uint8Array, proto: object): Uint8Array => {
+    const ab = new ArrayBuffer(bytes.byteLength);
+    const view = new Uint8Array(ab);
+    view.set(bytes);
+    Object.setPrototypeOf(ab, proto);
+    return view;
+  };
+
+  const nonThrowAbProto = new Proxy(
+    {},
+    {
+      getPrototypeOf() {
+        hookCalls += 1;
+        return ArrayBuffer.prototype;
+      },
+    },
+  );
+  const throwAbProto = new Proxy(
+    {},
+    {
+      getPrototypeOf() {
+        hookCalls += 1;
+        throw new Error('SENTINEL_AB_GETPROTO_/etc/passwd');
+      },
+    },
+  );
+
+  // Real ArrayBuffer backing submitted.note (and task/book) whose [[Prototype]] is a Proxy (non-throwing & throwing, direct & 2-hop)
+  for (const slot of ['note', 'task', 'book'] as const) {
+    for (const proto of [
+      nonThrowAbProto,
+      throwAbProto,
+      Object.create(nonThrowAbProto),
+      Object.create(throwAbProto),
+    ]) {
+      const sub = { ...fx.submitted, [slot]: makeNoteWithBufferProto(fx.submitted[slot], proto) };
+      const res = evaluateE1OwnerSeal(fx.expected, sub, fx.owner.snapshot, fx.owner.requestJson, fx.owner.anchorJson, fx.owner.atMs);
+      assert.strictEqual(hookCalls, 0, `buffer proxy getPrototypeOf trap fired on ${slot}`);
+      assertSealedShape(res);
+      assert.deepStrictEqual(res, {
+        outcome: 'non-match',
+        stage: 'originals',
+        reason: 'SNAPSHOT',
+        originals: originalsReject('SNAPSHOT'),
+        owner: { ...OWNER_MATCH },
+        fixtureOnly: true,
+        releaseAuthorized: false,
+      });
+      assert.strictEqual(res.fixtureOnly, true);
+      assert.strictEqual(res.releaseAuthorized, false);
+      assertNoSentinelLeak(res);
+    }
+  }
+
+  // Real ArrayBuffer backing snapshot with Proxy [[Prototype]] reaching evaluateE1OwnerRecord
+  for (const snap of [
+    makeNoteWithBufferProto(fx.owner.snapshot, nonThrowAbProto),
+    makeNoteWithBufferProto(fx.owner.snapshot, throwAbProto),
+  ]) {
+    const res = evaluateE1OwnerSeal(fx.expected, fx.submitted, snap, fx.owner.requestJson, fx.owner.anchorJson, fx.owner.atMs);
+    assert.strictEqual(hookCalls, 0, 'snapshot buffer proxy getPrototypeOf trap fired');
+    assertSealedShape(res);
+    assert.deepStrictEqual(res, {
+      outcome: 'non-match',
+      stage: 'owner',
+      reason: 'SNAPSHOT_UNREADABLE',
+      originals: { ...ORIGINALS_MATCH },
+      owner: ownerFail('unknown', 'SNAPSHOT_UNREADABLE'),
+      fixtureOnly: true,
+      releaseAuthorized: false,
+    });
+    assert.strictEqual(res.fixtureOnly, true);
+    assert.strictEqual(res.releaseAuthorized, false);
+    assertNoSentinelLeak(res);
+  }
+
+  assert.strictEqual(hookCalls, 0);
+});
+
 test('C1 static purity, decoded ESM import disclosure, and zero entry-point wiring', () => {
   const repoRoot = resolve(process.cwd());
   const srcRoot = join(repoRoot, 'src');

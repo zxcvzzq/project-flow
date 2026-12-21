@@ -1,6 +1,8 @@
 {
   "task": "PF-E1-OWNER-SEAL-01",
+  "attempt": "attempt02-rework-r1",
   "setupCommit": "bc63e3c90bdbede508509e968ecbca14660e215b",
+  "reworkBaseCommit": "66cc39b086ab757c490c9805b7717d0d50c68075",
   "criteriaSections": {
     "C1": {
       "section": "## [C1] Criterion C1: Inputs, Bounds, Capture Safety, Purity & Static Import Disclosure",
@@ -31,21 +33,21 @@
   "deliverables": [
     {
       "path": "src/core/e1-owner-seal.ts",
-      "purpose": "Pure-memory synchronous combination verifier core and readonly v1 result types",
-      "bytes": 22568,
-      "sha256": "6c654c37d7a0c067f763cfc123aec92e42b86d5604ba87bb3c3a7d3bc512336e"
+      "purpose": "Pure-memory synchronous combination verifier core and readonly v1 result types (P1 hookless prototype check)",
+      "bytes": 23132,
+      "sha256": "9ee0154a763589b89ceb3243a674dc90c68379a5d3e1639b3f86dff82df7e78e"
     },
     {
       "path": "tests/e1-owner-seal.test.ts",
-      "purpose": "Node built-in synthetic tests covering C1-C5, 2x3x2 truth table, P2-01 precedence, V8 coverage call observation, and static purity",
-      "bytes": 90353,
-      "sha256": "f7d47115689edbeffa0f2e855f81953d4c37243d63b702ee5792f64855643820"
+      "purpose": "Node built-in synthetic tests covering C1-C5, P1 Proxy [[Prototype]] trap regressions, 2x3x2 truth table, P2-01 precedence, V8 coverage call observation, and static purity",
+      "bytes": 96462,
+      "sha256": "93b0c8db80e477ba41763bdef1f91c4470e0aad31f4985fe2a1a4f36b62ea706"
     },
     {
       "path": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/checks.txt",
-      "purpose": "Verification evidence covering RED, dual GREEN, C1-C5 groups, decoded ESM import disclosure, V8 runtime observation, regressions, typecheck, and docs:check",
-      "bytes": 14164,
-      "sha256": "d604e3ebbe3f9be2671563a3e2885cd78e166d375c6fe7621315167bb0b58f26"
+      "purpose": "Verification evidence covering P1 RED against F_old, dual GREEN, C1-C5 groups, decoded ESM import disclosure, V8 runtime observation, regressions, typecheck, and docs:check",
+      "bytes": 15654,
+      "sha256": "52a963ac46d9a0cdb4a6acc6fda69211f21f58dce541ace14e0cac23d47764e8"
     },
     {
       "path": "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/manifest.json",
@@ -69,8 +71,8 @@
     "reconciled": true
   },
   "writeSetAudit": {
-    "head": "bc63e3c90bdbede508509e968ecbca14660e215b",
-    "matchesSetupCommit": true,
+    "setupCommit": "bc63e3c90bdbede508509e968ecbca14660e215b",
+    "head": "66cc39b086ab757c490c9805b7717d0d50c68075",
     "allDeliverablesRegularFilesInAllowedPaths": true,
     "forbiddenPathsUntouched": true,
     "extraFiles": []

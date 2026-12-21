@@ -136,7 +136,9 @@ const OWNER_INVALID_REASONS = new Set<string>([
 type PlainRecord = Record<string, unknown>;
 type IntrinsicGetter = (this: unknown) => unknown;
 
-const typedArrayPrototype: object = Object.getPrototypeOf(Uint8Array.prototype) as object;
+const MAX_PROTO_HOPS = 8;
+const getPrototypeOf = Object.getPrototypeOf;
+const typedArrayPrototype: object = getPrototypeOf(Uint8Array.prototype) as object;
 const typedArrayBufferGetter = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'buffer')!.get as IntrinsicGetter;
 const typedArrayByteOffsetGetter = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'byteOffset')!.get as IntrinsicGetter;
 const typedArrayByteLengthGetter = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'byteLength')!.get as IntrinsicGetter;
@@ -147,6 +149,17 @@ const arrayBufferDetachedGetter = Object.getOwnPropertyDescriptor(ArrayBuffer.pr
 const arrayBufferResizableGetter = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'resizable')?.get as
   | IntrinsicGetter
   | undefined;
+
+function hasHooklessSameRealmPrototype(value: object, expectedProto: object): boolean {
+  let current: unknown = getPrototypeOf(value);
+  for (let hop = 0; hop < MAX_PROTO_HOPS; hop += 1) {
+    if (current === expectedProto) return true;
+    if (typeof current !== 'object' || current === null) return false;
+    if (types.isProxy(current)) return false;
+    current = getPrototypeOf(current);
+  }
+  return false;
+}
 
 interface ExpectedFingerprint {
   readonly bytes: number;
@@ -306,12 +319,16 @@ function captureSubmittedView(
     if (typeof value !== 'object' || value === null) return null;
     if (types.isProxy(value)) return null;
     if (seenObjects.has(value)) return null;
-    if (!types.isUint8Array(value) || !(value instanceof Uint8Array)) return null;
+    if (!types.isUint8Array(value) || !hasHooklessSameRealmPrototype(value, Uint8Array.prototype)) return null;
     seenObjects.add(value);
 
     const buffer = typedArrayBufferGetter.call(value);
     if (typeof buffer !== 'object' || buffer === null || types.isProxy(buffer)) return null;
-    if (!types.isArrayBuffer(buffer) || types.isSharedArrayBuffer(buffer) || !(buffer instanceof ArrayBuffer)) {
+    if (
+      !types.isArrayBuffer(buffer) ||
+      types.isSharedArrayBuffer(buffer) ||
+      !hasHooklessSameRealmPrototype(buffer, ArrayBuffer.prototype)
+    ) {
       return null;
     }
     if (arrayBufferDetachedGetter !== undefined && arrayBufferDetachedGetter.call(buffer) === true) return null;
