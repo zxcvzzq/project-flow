@@ -1,0 +1,299 @@
+{
+  "id": "PF-E1-OWNER-REASON-02",
+  "title": "E1 负责人记录 Row3 多错原因优先级修复",
+  "plan_version": 2,
+  "preparation_status": "prepared",
+  "status": "PREPARED_AWAITING_LEAD",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "head": "d94d985ab287f5e98f130d160f539823e2f4413d",
+    "tree": "f9f53541d6944a9a13948a077e337b8efc7d637b"
+  },
+  "objective": "只修改既有合成核的 Row3 reason 选择，修复 P2-01。快照、请求各自及跨输入按 LIMIT > ENCODING > VERSION > FORMAT 取首因。P2-02 仅澄清逐事件顺序。",
+  "planning_source": {
+    "project": "project-flow",
+    "slice": "PF-E1-OWNER-REASON-02",
+    "scope": "lead/PF-E1-OWNER-REASON-02-LEAD-SCOPE.md",
+    "scope_sha256": "55178776f06ddc1bdcce335f80246dacedf4dfcd41412931f85fb3b7012d2804",
+    "experience_lookup_status": "completed-see-experience-note",
+    "isolation": {
+      "exclusive_root": "/private/tmp/pf-e1-reason.w2YfqTBs",
+      "prep_repo": "/private/tmp/pf-e1-reason.w2YfqTBs/prep/repo",
+      "usage": "H 只读。作者原件限 astra-final/，lead 另备注入版 setup S 和隔离施工副本。"
+    }
+  },
+  "dependencies": [],
+  "release_criteria": "作者稿待 lead 复核 ID、三源 lookup、原件与注入版差异及联合摘要。仅在 lead 另行明确完整 S、隔离路径、依赖、唯一 builder、授权窗口与未撤销状态后开工。由 lead 冻结候选并交独立审计，独审 ACCEPTED 且 lead 采纳后方可另议后续阶段。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、隔离、经验与交付，受本片写集限制",
+      "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工与证据要求",
+      "sha256": "0e9fbef5be074583acdc97a096db985a3ba800cef289c578693f87c097d0651e"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "平铺合同和路径约束",
+      "sha256": "83689150e7ab45f3bf69039d3abba380e6bfe10e0b73253d0cb09772ab0ad2bd"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "section": "包书联合摘要与原字节指纹",
+      "sha256": "49a2fa14570ca2c29a1ef32a5e23c39d340afcde498a30d542e72d5078df7595"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "section": "CR、DOC-01、经验和决定项",
+      "sha256": "df3882e3afa7858c57818e91f0209e56d71cf5a645ff3cb14ea6cbb7b181929f"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "显式 base、未跟踪文件和回执自身排除",
+      "sha256": "0da3ed33ab3208feac5fc0498edc102ee89383b8b3e076dcc27c5c58df026d1f"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-E1-OWNER-RECORD-01.md",
+      "section": "原 C1–C4，Row3 与 Row5 按本书澄清",
+      "sha256": "56cb2878faba260c5f673717de7166cce9d1a3429e3e144768028b078ac859a2"
+    },
+    {
+      "path": "src/core/e1-owner-record.ts",
+      "section": "数值词法、采样、两侧 Row3、Row5 与总体聚合",
+      "sha256": "a17d731b8da1c6904c4577777314af0f57568df6c7ba1863bfb6718f5218d5ff"
+    },
+    {
+      "path": "tests/e1-owner-record.test.ts",
+      "section": "单错、边界、优先级、纯度与静态门禁",
+      "sha256": "f9a05e7b82ffc9188ff80f28c2867fbcfdb903eaf3aa895b6256f0e7cf767224"
+    },
+    {
+      "path": "src/core/e1-owner-seal.ts",
+      "section": "静态导入及 owner 结果透传",
+      "sha256": "9ee0154a763589b89ceb3243a674dc90c68379a5d3e1639b3f86dff82df7e78e"
+    },
+    {
+      "path": "tests/e1-owner-seal.test.ts",
+      "section": "C4 原因表及运行时调用证据",
+      "sha256": "93b0c8db80e477ba41763bdef1f91c4470e0aad31f4985fe2a1a4f36b62ea706"
+    },
+    {
+      "path": "tests/e1-originals.test.ts",
+      "section": "既有完整回归及隔离约束",
+      "sha256": "9d0ae487f1b220afac5fa166118a9de3ab401b318d43e8dfbe8682d07c617b13"
+    },
+    {
+      "path": "tests/e1-projection.test.ts",
+      "section": "既有完整回归及隔离约束",
+      "sha256": "49e402bf40509a94ec0db592f1d1dee17ed639635701c431235b6dc3b55b443f"
+    },
+    {
+      "path": "tests/e1-preflight.test.ts",
+      "section": "既有完整回归及隔离约束",
+      "sha256": "488463f782da44d2026cf5355be6e455930f6b78e7cdd69ff6b5125a4f3c4c73"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/e1-owner-record.ts",
+    "tests/e1-owner-reason-02.test.ts",
+    "docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt",
+    "docs/engineering/evidence/PF-E1-OWNER-REASON-02/manifest.json",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".github/**",
+    ".project-flow/**",
+    ".flow.json",
+    ".gitignore",
+    ".nvmrc",
+    ".env*",
+    "models.json",
+    "models.example.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "node_modules/**",
+    "dist/**",
+    "scripts/**",
+    "skills/**",
+    "plugin/**",
+    "dsh-pf-route-config/**",
+    "AGENTS.md",
+    "README.md",
+    "CHANGELOG.md",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/core/managed-job.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/authoring.ts",
+    "src/core/task-package.ts",
+    "src/core/rules.ts",
+    "src/core/e1-originals.ts",
+    "tests/e1-originals.test.ts",
+    "docs/engineering/evidence/PF-E1-ORIGINALS-01/**",
+    "src/core/e1-projection.ts",
+    "tests/e1-projection.test.ts",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/**",
+    "src/core/e1-preflight.ts",
+    "tests/e1-preflight.test.ts",
+    "docs/engineering/evidence/PF-E1-PREFLIGHT-01/**",
+    "tests/e1-owner-record.test.ts",
+    "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/**",
+    "docs/kit/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-SEAL-01.md",
+    "src/core/e1-owner-seal.ts",
+    "tests/e1-owner-seal.test.ts",
+    "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/**",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md",
+    "docs/engineering/tasks/PF-E1-OWNER-RECORD-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-RECORD-01.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-RECORD-01.md",
+    "docs/engineering/tasks/PF-E1-OWNER-REASON-02.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-REASON-02.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "在 evaluateE1OwnerRecord 的 snapshot 和 request 各自 Row3 及两侧聚合中统一 LIMIT > ENCODING > VERSION > FORMAT。覆盖字节、深度、数值词法、解析早退与编码并发。只认能独立确定的证据，负整数或非安全整数 LIMIT，唯一规范未知非负安全整数版本 VERSION，缺失、错型、无法判定先记版本 FORMAT 再归其他 FORMAT。 分组命令为 node --test --test-name-pattern='^C1 ' tests/e1-owner-reason-02.test.ts。",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt"
+    },
+    {
+      "id": "C2",
+      "statement": "执行任务书两侧版本向量与各自每个限额、格式、编码变体的全交叉及单错对照。含 version=1.5 与后置越界、坏键和多事件，断言精确原因与完整结果。跨侧四码双向全表及高层 unknown 不变。 分组命令为 node --test --test-name-pattern='^C2 ' tests/e1-owner-reason-02.test.ts。",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt"
+    },
+    {
+      "id": "C3",
+      "statement": "只允许原 invalid 的 Row3 首因纠正。原有输出形状、常量、unknown、fixture-match、链、撤销、时窗、Row5 event-major 及 seal 透传不变。每次 fixtureOnly:true、releaseAuthorized:false。核早 INTERVAL 胜晚 AUTHORITY 和 seal 真实调用。 分组命令为 node --test --test-name-pattern='^C3 ' tests/e1-owner-reason-02.test.ts。",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt"
+    },
+    {
+      "id": "C4",
+      "statement": "维持纯内存、有界、零副作用与原采样。无新增依赖、入口、I/O、环境、网络、时钟、随机、getter 或反射钩子。敌意输入不抛错、不泄漏、不变异、零钩子执行。旧门禁全部保留。 分组命令为 node --test --test-name-pattern='^C4 ' tests/e1-owner-reason-02.test.ts。",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt"
+    },
+    {
+      "id": "C5",
+      "statement": "以 S 原核和冻结新测试取得真实优先级断言 RED，同一命令 GREEN 至少两次。保存原字节、全日志和退出码。实跑分组、typecheck、五套旧 E1、docs:check、check-return --base=完整S，核一改四增、源码影响、DOC-01、manifest 与十节回执，保留 CR-12 自列告警交 lead。 行为及证据命令为 node --test tests/e1-owner-reason-02.test.ts，另逐项执行 C5 清单。",
+      "evidence": "docs/engineering/evidence/PF-E1-OWNER-REASON-02/manifest.json"
+    }
+  ],
+  "non_goals": [
+    "不改接受集合、语义、Row5、anchor、seal、旧测试、旧合同或旧证据。不重构通用解析器，不引入新接口。",
+    "不做真实 owner 签发、读取、存储、验证或撤销，不作 C6/B4、真实双席或发布授权。"
+  ],
+  "red_lines": [
+    "唯一写集为 allowed_paths 一改四增。其余一律只读，不改配置、models、旧回执、审计或门禁，不建链接、额外日志或仓内产物。禁止安装、暂存、提交、合并、push、gate、全仓 npm test、自审自签或转派。",
+    "禁止访问真实项目、用户目录、凭据、环境资料和 owner 记录，禁止输出秘密、联网、调用模型或运行 brief、dispatch、run、managed、MCP 等业务入口。仅合成内存向量。",
+    "遇 ID 冲突、范围或授权漂移、隔离失效、旧断言冲突、无法保存原始证据时停报 lead。禁止跳测、放松断言、伪造或覆盖失败。"
+  ],
+  "self_check": [
+    "node --test tests/e1-owner-reason-02.test.ts",
+    "node --test --test-name-pattern='^C1 ' tests/e1-owner-reason-02.test.ts",
+    "node --test --test-name-pattern='^C2 ' tests/e1-owner-reason-02.test.ts",
+    "node --test --test-name-pattern='^C3 ' tests/e1-owner-reason-02.test.ts",
+    "node --test --test-name-pattern='^C4 ' tests/e1-owner-reason-02.test.ts",
+    "npm run typecheck",
+    "node --test tests/e1-owner-record.test.ts tests/e1-originals.test.ts tests/e1-projection.test.ts tests/e1-preflight.test.ts tests/e1-owner-seal.test.ts",
+    "npm run docs:check",
+    "git rev-parse HEAD",
+    "git diff --check \"${SETUP_OID:?}\"",
+    "git diff --name-status --no-renames \"${SETUP_OID:?}\"",
+    "git -c core.quotePath=false status --porcelain=v1 --untracked-files=all --ignored",
+    "wc -c src/core/e1-owner-record.ts tests/e1-owner-reason-02.test.ts docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt docs/engineering/evidence/PF-E1-OWNER-REASON-02/manifest.json docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md",
+    "shasum -a 256 src/core/e1-owner-record.ts tests/e1-owner-reason-02.test.ts docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt docs/engineering/evidence/PF-E1-OWNER-REASON-02/manifest.json docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-E1-OWNER-REASON-02.task.json --receipt=docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md --base=\"${SETUP_OID:?}\" --json"
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/evidence/PF-E1-OWNER-REASON-02/checks.txt",
+      "docs/engineering/evidence/PF-E1-OWNER-REASON-02/manifest.json",
+      "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md"
+    ],
+    "note": "实际源码变化仅为 owner-record 对既有 invalid 的 Row3 首因纠正，seal 原样传递新原因。无接口或信任变化。新增两份证据和施工回执，逐项核对 DOC-01。新包书由 lead 固定于 S，旧文档不改。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true
+  },
+  "experience": {
+    "note": "2026-12-21 16:20 CST，lead 在只读主仓基线 H=d94d985ab287f5e98f130d160f539823e2f4413d（PF-E1-OWNER-SEAL-01 R1 已正式推送）完成三源 lookup，完整输出与退出码见 ROOT/logs/lesson-suggest-*.json/stderr，均 exit 0。operator state=ok（账本共 7 条）；project 在回执/纯函数/回归查询有命中；kit state=unavailable（配置的通用经验目录不存在），未检索，不能写成三源无匹配。选择性选用 OP-006(operator) 与 L-002(project)。OP-006：按 doc_impact、实际五件、回执清单、manifest 逐项对账，防漏报。L-002：部分采纳 fail-closed/unknown 不冒充成功与正反测试的做法，用于 reason 组合矩阵和旧行为不回归；本片不新增 warning、不改共享 warning/旧测试。不采用 OP-001（外部共享状态/脱敏，不适用禁 I/O 的纯函数片）、L-001（针对跨入口复用判据，本片只修单一公开纯函数不接入口）、OP-002（针对新增非阻断 warning，本片不改 warning）。0 added，无新增经验入账；不写账本；lead 只在作者副本注入经验，不改 Astra 原件、不改作者归属。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 回执",
+        "rule": "用 doc_impact、实际改动、回执变更文件与 manifest 互核，避免漏报 setup 包书或把 setup 当施工。",
+        "why": "采用逐项对账做法：doc_impact.update 三项、五个 allowed/实际文件、回执与 manifest 相互对应；S 的两件包书属于 lead setup，不计施工。",
+        "evidence": "ROOT/logs/lesson-suggest-回执.json，source=operator，id=OP-006。"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag 回执/纯函数/回归",
+        "rule": "把 unknown/fail-closed 与正反行为测试作为边界，不让 warning 代替硬判据。",
+        "why": "部分采纳：新 reason 组合用正反矩阵锁住，invalid/unknown/fixture-match 边界不放宽，旧行为与 P2-02 event-major 回归；本片不改共享 warning/旧测试，不增 warning。",
+        "evidence": "ROOT/logs/lesson-suggest-纯函数.json、lesson-suggest-回归.json，source=project，id=L-002。"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-001",
+        "source": "operator",
+        "hit": "operator; tag 纯函数",
+        "reason": "针对外部共享状态的路径/来源/脱敏；本片禁 I/O，仅内存 reason 修复，不适用。"
+      },
+      {
+        "id": "L-001",
+        "source": "project",
+        "hit": "project; tag 纯函数",
+        "reason": "针对跨入口共享判据；本片只修已公开的单一纯函数、无入口接线或新增共享判据，不适用。"
+      },
+      {
+        "id": "OP-002",
+        "source": "operator",
+        "hit": "operator; tag cost",
+        "reason": "针对新增非阻断 warning 与 stderr 消费者；本片不改 warning 或消费格式，不采用。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "pf-e1-reason.w2YfqTBs/PF-E1-OWNER-REASON-02/v2",
+    "content_sha256": "eb849fda9d1dc6b2eca3cb02bfd377fb572d031668b7e435bf8fa50f2b744438"
+  }
+}
