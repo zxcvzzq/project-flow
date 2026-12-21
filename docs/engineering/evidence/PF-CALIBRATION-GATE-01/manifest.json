@@ -2,12 +2,22 @@
   "schemaVersion": 1,
   "taskId": "PF-CALIBRATION-GATE-01",
   "role": "builder",
-  "round": "R3",
+  "round": "R4",
   "deliveryStatus": "READY_FOR_REVIEW",
   "model": "Codebuddy hy4flash-free (offline synthetic builder)",
   "setupOid": "e1a68b13f1fd03f93ce7ade2f235618f6e271cd4",
   "reworkOfOid": "d58e2378d364935465987a328b599a22b0559ed8",
-  "reworkFindings": "independent F3 audit: P0=0, P1=0, P2=3 (P2-A callback over-rejection, P2-B C8 count, P2-C callback-boundary coverage); all three closed in R3",
+  "reworkFindings": "independent F3 audit: P0=0, P1=0, P2=3 (P2-A callback over-rejection, P2-B C8 count, P2-C callback-boundary coverage); all three closed in R3. R4 is a NEW attempt after the official formal gate failed: test-fixture symlink base only; product source/behavior unchanged.",
+  "r4BaseOid": "9e47de63299beefc4257d0d4f0bda83c80a97ca9",
+  "r4Scope": "test-fixture portability remediation only: tests/deepseek-calibration-gate.test.ts plus append-only checks.txt, this manifest and the receipt. No src/core/**, no scripts/**, no task package/book, no old logs, no commit, no gate, no full npm test.",
+  "formalGateFailure": {
+    "runId": "84300a77",
+    "candidate": "9e47de63299beefc4257d0d4f0bda83c80a97ca9",
+    "ok": false,
+    "exitCode": 1,
+    "note": "Official mainline gate npm run check failed after ~290.5 s; doc-check skipped per fail-fast. Gate report/exit/merge preserved. Root cause: test fixture mkdtemp under raw symlinked TMPDIR; product ledger trust correctly rejects symlinked ancestors. This R4 delta is a new attempt after that failure, not a rerun of the unchanged candidate.",
+    "triageDoc": "lead/r4-triage/FORMAL-GATE-FAILURE-TRIAGE-AND-R4-SCOPE.md"
+  },
   "nodeVersion": "v24.14.1",
   "priceSnapshot": {
     "version": "DS-TEXT-20261221",
@@ -45,25 +55,27 @@
     },
     {
       "path": "tests/deepseek-calibration-gate.test.ts",
-      "purpose": "Offline synthetic suite C1-C11 (now 31 tests). R3 adds a loader-injected low-level HTTPS callback-boundary test that drives the real module-private callback with zero sockets; corrects the C8 group count claim and the callback-coverage attribution.",
-      "bytes": 129453,
-      "sha256": "3f0976cef8924507898ac1acf46d6540a3f43c0c54fbecd88ba79121261096a6"
+      "purpose": "Offline synthetic suite C1-C11 (31 tests). R3 added a loader-injected low-level HTTPS callback-boundary test. R4 changes ONLY makeTempRootDir(): canonicalize the existing temp base with realpathSync before mkdtemp and take the realpath of the created directory, so the fixture is portable under a symlinked default temp (e.g. /tmp -> /private/tmp). All 31 assertions and all product/behavior are unchanged; no trust weakening or override.",
+      "bytes": 129920,
+      "sha256": "2609875a1f9e10ae6e6989ddc1694206570e3c6f4789330cce8e8cf1c83ddc01"
     },
     {
       "path": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/checks.txt",
-      "purpose": "R3 evidence log: index C1-C11, real F3 RED, two GREEN runs, named group counts (C7=3, C8=2), typecheck/docs, four present E1 suites, final file hashes; R1/R2 raw archives remain in git history.",
+      "purpose": "Preserved R3 raw HISTORY plus an appended R4 delta section: formal-gate failure runId 84300a77, RED on M4 under default noncanonical temp (5 pass/26 fail), two GREEN runs (31/31), canonical-TMPDIR sanity, typecheck/docs, check-return on both bases, and R4 file hashes. R3 bytes/hash below remain the historical value; current size/hash are self-referential and omitted.",
       "bytes": 17189,
-      "sha256": "4c86df4b13877d4158644fad79885279a293beddc00e3bfb9887821b50428172"
+      "sha256": "4c86df4b13877d4158644fad79885279a293beddc00e3bfb9887821b50428172",
+      "note": "bytes/sha256 above describe the preserved R3 version; R4 appended, current self-size/hash omitted to avoid circularity."
     },
     {
       "path": "docs/engineering/evidence/PF-CALIBRATION-GATE-01/manifest.json",
-      "purpose": "R3 evidence index (manifest self-size/hash omitted to avoid circularity)."
+      "purpose": "R3 evidence index plus R4 delta metadata (formal gate failure, RED/GREEN, check-return bases, disclosed self-reference). Manifest self-size/hash omitted to avoid circularity."
     },
     {
       "path": "docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md",
-      "purpose": "R3 builder delivery receipt status READY_FOR_REVIEW (self-size/hash omitted).",
+      "purpose": "Builder delivery receipt status READY_FOR_REVIEW; R3 criteria preserved and R4 fixture-remediation verification appended. Self-size/hash omitted.",
       "bytes": 13255,
-      "sha256": "d2d4326bee9b1f38378f8b7742966c2175cbb4f451ff575b4331a4f23706dc5a"
+      "sha256": "d2d4326bee9b1f38378f8b7742966c2175cbb4f451ff575b4331a4f23706dc5a",
+      "note": "bytes/sha256 above describe the preserved R3 receipt; R4 updated, current self-size/hash omitted."
     }
   ],
   "criteriaEvidence": {
@@ -116,12 +128,102 @@
       }
     }
   },
+  "r4Delta": {
+    "description": "Test-fixture portability remediation only, after the official formal gate failed on M4 (runId 84300a77). No product source, behavior, assertion, trust rule or override changed. No commit.",
+    "fixtureFix": {
+      "file": "tests/deepseek-calibration-gate.test.ts",
+      "function": "makeTempRootDir",
+      "change": "canonicalize the existing temp base with realpathSync(base) before mkdtempSync, and return realpathSync of the created directory; only the import of realpathSync from node:fs was added",
+      "rootCause": "raw TMPDIR/os.tmpdir() may be a symlink (/tmp -> /private/tmp, /var/folders/... -> /private/var/folders/...); product verifyTrustedAncestorDir correctly rejects symlinked ancestors"
+    },
+    "red": {
+      "command": "env -u TMPDIR node --test tests/deepseek-calibration-gate.test.ts",
+      "when": "on M4 candidate BEFORE the fixture fix",
+      "exitCode": 1,
+      "tests": 31,
+      "pass": 5,
+      "fail": 26,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 774.646292,
+      "errorClasses": { "FS_SYMLINK_FORBIDDEN": 22, "FS_WRITABLE_ANCESTOR_FORBIDDEN": 2 },
+      "stdoutBytes": 27130,
+      "stdoutSha256": "b9effbc12e9c972d926b7ca0eca73146f6c74ece06f2354e2bf855e01f678e5e",
+      "stderrBytes": 0,
+      "rawLog": "ROOT/impl-r4/r4-attempt06-logs/red-unset-tmpdir.stdout/.stderr/.exit",
+      "note": "Real behavioral fixture failures from product ledger trust checks, not import/syntax errors. Same family as prior default-TMPDIR triage (5 pass/26 fail). Full unreduced log saved."
+    },
+    "greenRun1": {
+      "command": "env -u TMPDIR node --test tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "durationMs": 4493.723375,
+      "stdoutBytes": 3647,
+      "stdoutSha256": "17da41eb8289b6fa66305b337ecc786429c68700412f44d379930e571bfa4233",
+      "stderrBytes": 0,
+      "rawLog": "ROOT/impl-r4/r4-attempt06-logs/green1-unset-tmpdir.stdout/.stderr/.exit"
+    },
+    "greenRun2": {
+      "command": "env -u TMPDIR node --test tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "durationMs": 4527.834375,
+      "stdoutBytes": 3643,
+      "stdoutSha256": "03f0c4a7457249316db7fda717b1c38e956d3007449bf6d08a7b899e7639955e",
+      "stderrBytes": 0,
+      "rawLog": "ROOT/impl-r4/r4-attempt06-logs/green2-unset-tmpdir.stdout/.stderr/.exit"
+    },
+    "canonicalTmpdirSanity": {
+      "command": "TMPDIR=/private/tmp/pf-calibration-gate.ATvheYl7/impl-r4/tmp node --test tests/deepseek-calibration-gate.test.ts",
+      "exitCode": 0,
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "stdoutBytes": 3642,
+      "stdoutSha256": "1c156932509a6ac78b450145e4978c25d960e752fe0f143c715a5436e736151b",
+      "note": "Optional sanity only; NOT a substitute for the default-env RED/GREEN above."
+    },
+    "staticChecks": {
+      "typecheck": { "command": "npm run typecheck", "exitCode": 0, "stdoutBytes": 48, "stdoutSha256": "a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024", "stderrBytes": 0 },
+      "docsCheck": { "command": "npm run docs:check", "exitCode": 0, "stdoutBytes": 121, "stdoutSha256": "bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880", "stderrBytes": 0 }
+    },
+    "checkReturn": {
+      "command": "node src/cli.ts check-return --task=docs/engineering/tasks/PF-CALIBRATION-GATE-01.task.json --receipt=docs/engineering/tasks/交付-PF-CALIBRATION-GATE-01.md --base=<base> --json",
+      "explicitBaseS": {
+        "base": "e1a68b13f1fd03f93ce7ade2f235618f6e271cd4",
+        "exitCode": 1,
+        "ok": false,
+        "errors": 14,
+        "warnings": 1,
+        "note": "All 14 CR-12 errors are PF-E1-OWNER-REASON-02 / PF-E1-OWNER-SEAL-01 evidence, task packages, books and src/core/e1-owner-*.ts / tests/e1-owner-*.test.ts, added on the parallel E1 branch and merged into M4. They were absent from the original R3 clone lineage (hence R3 recorded errors 0). S is not an appropriate whole-candidate base in this rework lineage; errors are unrelated to this delta. Disclosed honestly, not suppressed."
+      },
+      "appropriateBaseM4": {
+        "base": "9e47de63299beefc4257d0d4f0bda83c80a97ca9",
+        "exitCode": 0,
+        "ok": true,
+        "errors": 0,
+        "warnings": 6,
+        "finalAfterDocEdits": { "exitCode": 0, "ok": true, "errors": 0, "warnings": 4, "rawBytes": 1417, "rawSha256": "98cd81326a94bd733c3f25fdcf87bd79a0071e9288bf12faec11ba1a3f13c11e", "rawLog": "ROOT/impl-r4/r4-attempt06-logs/r4-checkreturn-final-M4.json/.err" },
+        "note": "Run before the R4 doc edits (only the test file was then modified) produced 6 CR-12 'declared but not actually changed' warnings. With R4 doc edits applied, checks.txt/manifest.json become tracked working-tree modifications and are seen via git status --porcelain; the final run is ok:true/errors 0 with 4 CR-12 warnings: the three untouched source files (ledger/gate/script) plus the receipt self-list warning. Worktree is intentionally uncommitted, so check-return sees no committed M4..HEAD delta."
+      },
+      "selfListWarning": "CR-12 warns that the receipt lists itself in ## 变更文件; the receipt is excluded from actual changes by design. Left for lead adjudication; check-return rules unchanged."
+    },
+    "rawLogsDir": "ROOT/impl-r4/r4-attempt06-logs/",
+    "selfReference": "checks.txt, manifest.json and the receipt cannot carry mutually stable self hashes; their bytes/hashes are disclosed as self-references (R3 historical values retained, R4 current values omitted)."
+  },
   "unverified": [
     "Real provider Content-Encoding/Transfer-Encoding representations were not observed; the transparent-representation whitelist is covered only by synthetic tests. A mismatch on the single live attempt conservatively freezes the full 612800 u as UNKNOWN_HELD (slot consumed, permanent stop), awaiting manual reconciliation; no claim is made about real provider framing.",
     "Real --live network/TLS to https://api.deepseek.com/chat/completions, real API key authentication, real DeepSeek billing/settlement and real response packets were not exercised; only offline fakes and isolated private temp roots were used. This delivery is not proof of real TLS, provider, account or billing.",
     "Operator-preset tier-evidence.json is a declaration only, not cryptographic proof/signature/independent verification; real DS-TEXT-20261221 prices, peak/offpeak/holiday attribution, clock uncertainty, account balance, tail fees, upstream retry billing and actual served model remain unverified.",
     "The 300s response-created tolerance is a local conservative convention, not proof of provider clock accuracy; irreconcilable timestamps hold the full reserve for manual reconciliation.",
     "terminal.confirm durability assumes trusted local filesystem/fsync semantics; real power-loss behavior, same-uid hostile path swapping, other hosts/clients, manual ledger deletion and whole-disk rollback are out of scope.",
-    "Full repository test suite (npm test), gate command, commit/push and independent final audit were not executed by this builder; the fifth E1 seal suite is absent from this clone and was not run (lead must run on actual main). Delivery is READY_FOR_REVIEW."
+    "Full repository test suite (npm test), gate command, commit/push and independent final audit were not executed by this builder; the fifth E1 seal suite is absent from this clone and was not run (lead must run on actual main). Delivery is READY_FOR_REVIEW.",
+    "R4: the official gate had already failed earlier on M4 (runId 84300a77) for the test-fixture symlink base; this builder did NOT rerun the gate, did NOT run full npm test, did NOT commit, and makes NO independent acceptance claim. Lead runs the official gate only after delta review.",
+    "R4: check-return with the explicitly requested base S reports 14 CR-12 errors from E1-branch files merged into M4 (unrelated to this delta); with the appropriate formal base M4 it is ok:true/errors 0 with CR-12 'declared but not actually changed' and self-list warnings. The worktree is intentionally uncommitted, so check-return cannot validate the R4 working-tree delta as committed; lead must re-run after freezing."
   ]
 }
