@@ -1,0 +1,338 @@
+{
+  "id": "PF-ROUTE-CONFIG-02",
+  "title": "路由预览中 JSON 数值的无损判定与原文保留",
+  "plan_version": 2,
+  "preparation_status": "prepared",
+  "status": "PREPARED_AWAITING_LEAD",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "head": "dc47fc8798a4f9ba8f117de384fbe08c35f77558",
+    "tree": "bd68d847bd36f3ec5f91a852f3f212036b9c9662"
+  },
+  "objective": "独立修复已验收 R2 遗留的数值误拒 P2-01。仅在既有路由解析中放行有限 Number 的规范最短往返形式或与该 binary64 实值精确相等的十进制形式，保留原文和所有非数值守卫，同步双语说明。",
+  "planning_source": {
+    "project": "project-flow",
+    "slice": "PF-ROUTE-CONFIG-02",
+    "scope": "lead/PF-ROUTE-CONFIG-02-LEAD-SCOPE.md",
+    "scope_sha256": "cd50cf475ffa869fb73f074c969bfb67f7398a00f3a78a1ff6b20a9b92a60dda",
+    "experience_lookup_status": "completed-see-experience-note",
+    "isolation": "H 仅供只读对照。未来只在 lead 指定的隔离施工副本以 setup 提交 S 为基准。",
+    "revision": "r1",
+    "ruling": "lead/LEAD-RULING-NUMERIC-CONFLICT-01.md",
+    "ruling_sha256": "7f770900f694248e6e3df1e25d74bdc432931d7e09b5317c3a8895252db2f94a",
+    "ruling_effect": "裁决 01 已解决旧测试输入与并集的冲突。仅下列两处数值替换优先于 scope 原测试限制，七条路径不变。范围文件和裁决为作者区来源，施工所需条款已写入包书。"
+  },
+  "dependencies": [],
+  "release_criteria": "裁决 01 已确定两处替换范围。派工前由 lead 在副本完成三源经验注入、包书复算、独立合同预审及签发，固定干净隔离副本、预置工具与完整 setup 提交 S。验收须 C1–C5 全满足，原测试文件仅两处指定输入变化，其余新增内容在末尾追加，三行独立判定、字节保真、资源上界和双语说明经只读复核。S 原核行为 RED 可重放，同测最终核连续两次 GREEN，分组、插件全套、语法、typecheck、docs:check 和写集核对通过。显式 S 的 check-return 零错误，至多一条仅因回执自列产生的 CR-12 警告交 lead 明示处置。七件证据链及 READY_FOR_REVIEW 十节回执齐备，由 lead 根据独审结果决定验收。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、setup、经验、交付与集成边界",
+      "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "施工范围、决定项和回执要求",
+      "sha256": "0e9fbef5be074583acdc97a096db985a3ba800cef289c578693f87c097d0651e"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "平铺包、路径和角色校验",
+      "sha256": "83689150e7ab45f3bf69039d3abba380e6bfe10e0b73253d0cb09772ab0ad2bd"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "section": "包书联合摘要",
+      "sha256": "49a2fa14570ca2c29a1ef32a5e23c39d340afcde498a30d542e72d5078df7595"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "section": "CR 与 DOC-01",
+      "sha256": "df3882e3afa7858c57818e91f0209e56d71cf5a645ff3cb14ea6cbb7b181929f"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "实际差异、回执自排除与警告",
+      "sha256": "0da3ed33ab3208feac5fc0498edc102ee89383b8b3e076dcc27c5c58df026d1f"
+    },
+    {
+      "path": "package.json",
+      "section": "typecheck 与 docs:check",
+      "sha256": "34c543089b57cd8c622c0d0fc18d7db3b01aebb237a599f08d96515efc02c426"
+    },
+    {
+      "path": "tsconfig.json",
+      "section": "检查范围",
+      "sha256": "b088aa810a8c429ab3f57c011690d91ab0df463974fd279c04aad73be70fdf9d"
+    },
+    {
+      "path": "scripts/check-docs.mjs",
+      "section": "版本校验的边界",
+      "sha256": "d8e72376194ea19cd2e2c0400f228a1798b1bdfccb97db708e0a58f5a389a33b"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-01.md",
+      "section": "仅对照原 C2 的范围，其他旧授权及命令不继承",
+      "sha256": "7557d6f563ff0dfa530120063e31d073672c923e0096eac7283369a88111cc32"
+    },
+    {
+      "path": "dsh-pf-route-config/package.json",
+      "section": "Node 版本及导出",
+      "sha256": "6afb943c51844c777585289238f163aeb2e5ff34d1727fcdb2417c04a42678ea"
+    },
+    {
+      "path": "dsh-pf-route-config/src/routing.js",
+      "section": "数值扫描、CST、严格模型校验及预览",
+      "sha256": "6fec2c93659135cb052488f04d5c19a64b2241269e77986c09b2e133de98c62b"
+    },
+    {
+      "path": "dsh-pf-route-config/test/routing.test.mjs",
+      "section": "原八组及第 258、491 行旧反例",
+      "sha256": "f4d39fadc72d11e621a8506363dd553ae21c0ba88d86d5d8386d9b70e85eb852"
+    },
+    {
+      "path": "dsh-pf-route-config/README.md",
+      "section": "Entry & Scope",
+      "sha256": "f93e9af1aaf401e3454a263f02183a0cbfec2297fc834468df057269e523974e"
+    },
+    {
+      "path": "dsh-pf-route-config/docs/DETAIL.md",
+      "section": "第 2、3、4 节",
+      "sha256": "6f35d40a02927b928e9dd50b5bdef484b64cf2a4e67c67114df723b8845414b6"
+    },
+    {
+      "path": "dsh-pf-route-config/test/fixtures/routes.json",
+      "section": "只读合成夹具",
+      "sha256": "f79c88dfc0dbe4baed26440902554c26be859dbbd42255584e5b54ca0f15c09c"
+    },
+    {
+      "path": "dsh-pf-route-config/src/service.js",
+      "section": "仅静读 preview、issueToken、apply 与候选复验",
+      "sha256": "4336a0743a191eac5118ed2adca8115c60cdafde85764fc1ac032c16af96ee26"
+    },
+    {
+      "path": "dsh-pf-route-config/test/service.test.mjs",
+      "section": "合成临时目录及确认、取消、回滚边界",
+      "sha256": "8bc80adc95b88540d0cf64427dafed3c07f38608014487825618987473851cd6"
+    },
+    {
+      "path": "dsh-pf-route-config/test/bundle.test.mjs",
+      "section": "静态闭包与文档约束",
+      "sha256": "b7a44e91c58e1837c13a02f314df105d2002f31e442a6419c2e3c22c51b5d0ad"
+    }
+  ],
+  "allowed_paths": [
+    "dsh-pf-route-config/src/routing.js",
+    "dsh-pf-route-config/test/routing.test.mjs",
+    "dsh-pf-route-config/README.md",
+    "dsh-pf-route-config/docs/DETAIL.md",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".github/**",
+    ".project-flow/**",
+    ".flow.json",
+    ".gitignore",
+    ".nvmrc",
+    ".env*",
+    ".dsh/**",
+    "profiles/**",
+    "config/**",
+    "models.json",
+    "models.example.json",
+    "models.private.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "tsconfig*",
+    "node_modules/**",
+    "dist/**",
+    "scripts/**",
+    "bin/**",
+    "wrappers/**",
+    "skills/**",
+    "plugin/**",
+    "src/**",
+    "tests/**",
+    "AGENTS.md",
+    "README.md",
+    "CHANGELOG.md",
+    "docs/kit/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/templates/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-01/**",
+    "docs/engineering/tasks/PF-ROUTE-CONFIG-01.task.json",
+    "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-01.md",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-01.md",
+    "docs/engineering/tasks/PF-ROUTE-CONFIG-02.task.json",
+    "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02.md",
+    "dsh-pf-route-config/src/service.js",
+    "dsh-pf-route-config/src/auth*",
+    "dsh-pf-route-config/src/locator*",
+    "dsh-pf-route-config/src/host*",
+    "dsh-pf-route-config/src/routing.js.map",
+    "dsh-pf-route-config/client.js",
+    "dsh-pf-route-config/index.js",
+    "dsh-pf-route-config/auth*",
+    "dsh-pf-route-config/locator*",
+    "dsh-pf-route-config/host*",
+    "dsh-pf-route-config/icon.svg",
+    "dsh-pf-route-config/locale/**",
+    "dsh-pf-route-config/cordis.patch.yml",
+    "dsh-pf-route-config/package.json",
+    "dsh-pf-route-config/package-lock.json",
+    "dsh-pf-route-config/yarn.lock",
+    "dsh-pf-route-config/pnpm-lock.yaml",
+    "dsh-pf-route-config/node_modules/**",
+    "dsh-pf-route-config/dist/**",
+    "dsh-pf-route-config/scripts/**",
+    "dsh-pf-route-config/wrappers/**",
+    "dsh-pf-route-config/c4*",
+    "dsh-pf-route-config/C4*",
+    "dsh-pf-route-config/models.json",
+    "dsh-pf-route-config/profiles/**",
+    "dsh-pf-route-config/test/service.test.mjs",
+    "dsh-pf-route-config/test/bundle.test.mjs",
+    "dsh-pf-route-config/test/fixtures/**",
+    "dsh-pf-route-config/test/c4*",
+    "dsh-pf-route-config/docs/C4*"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "生产仅改 routing.js 数值判定及诊断，保持导出、严格 JSON、模型校验、只读链和原错误码，不增 I/O。核危险键、重复键、代理项、非法语法。README、DETAIL 同步并集、正反例、负零、拒绝域、原文和剩余限制。明确旧版从严拒绝的 9007199254740993000000000000000000000000.0 修复后按最短往返接受，数学实值不同，不能笼统称其必然丢精度。 node --test --test-name-pattern='^RC02 C1 ' dsh-pf-route-config/test/routing.test.mjs",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt"
+    },
+    {
+      "id": "C2",
+      "statement": "合法 JSON 数须有限，零保符号，非零下溢到零拒绝。其余当且仅当原文与 String(Number(t)) 无舍入十进制规范化相同（A）或等于实际 binary64 精确有理值（B）才接受。合法数域外（非有限、非零下溢到零或 A/B 双否）均为 LOSSY_INPUT，非法语法仍为 INVALID_JSON。禁容差和特判。按裁决 01 仅替换旧测第 258、491 行的指定输入，保留全部断言。新增同一 Number 三行独立对照，9007199254740993000000000000000000000000.0 仅 A、9007199254740993057810092162800527867904 仅 B 均接受并原样保留，9007199254740993000000000000000000000001.0 双否拒绝。用 Number、String 和独立 BigInt 有理数 oracle 核任务书全矩阵，含 2^60、2^64、长展开、正规与次正规边界、最大有限、同舍入邻值、正负和上下溢。 node --test --test-name-pattern='^RC02 C2 ' dsh-pf-route-config/test/routing.test.mjs",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt"
+    },
+    {
+      "id": "C3",
+      "statement": "合成原文经严格解析、previewRouteChange、最小 CST 编辑和候选复验。三行对照检查解析和预览。对接受项及目标内外新数字独立比对整份 nextText、UTF-8、前后哈希和 diff，含混合 EOL、插删改与无操作。拒绝发生在签发前，无候选、令牌或写入。静核服务消费及原回归。 node --test --test-name-pattern='^RC02 C3 ' dsh-pf-route-config/test/routing.test.mjs",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt"
+    },
+    {
+      "id": "C4",
+      "statement": "证明规范化、指数抵消、有效位、幂、移位及 BigInt 中间量的上界，限额不漏 A 或 B，禁止按原串长度截断。500000 位、200000 位、极端指数、长零抵消和畸形 JSON 在任务书时限内正确返回或按原码拒绝，无挂起、崩溃、无界幂或灾难性回溯。 node --test --test-name-pattern='^RC02 C4 ' dsh-pf-route-config/test/routing.test.mjs",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt"
+    },
+    {
+      "id": "C5",
+      "statement": "先核 S 原八组，再逐项披露两处等长替换、核旧前缀和追加段。S 原核加冻结测试真实行为 RED，最终核同测连续两次 GREEN。分组计数、插件全套、语法、typecheck、docs:check、范围及显式 S 的 check-return 均核验，零错误，仅 CR-12 回执自列一条警告可交 lead 豁免。原始双流、退出码、重放步骤、DOC-01、十节回执与七件无环指纹链可独立复核。 node --test dsh-pf-route-config/test/routing.test.mjs",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json"
+    }
+  ],
+  "non_goals": [
+    "不重跑 E1、旧 R2 交付或真实 C4，不新增入口、依赖、权限、路由模式或通用解析器，不改 Host、服务、客户端、认证、定位及保存策略。",
+    "不改真实配置、模型、用户 profile、安装实例、公共模板或 PF-ROUTE-CONFIG-01 历史源码快照、文档、回执、证据等材料。仅同步本片当前 README、DETAIL 与新测试、证据和回执。"
+  ],
+  "red_lines": [
+    "四改三增且仅限 allowed_paths。裁决 01 授权未来 builder 在 H 的 routing.test.mjs:258（hugeFloat）和 :491（lossyLiterals）各将 9007199254740993000000000000000000000000.0 换成 9007199254740993000000000000000000000001.0 一次，仅改整数个位。保留两处原拒绝断言、强度和 LOSSY_INPUT，其他旧测试、输入、断言及原文件其余字节不动。新增内容仅在末尾追加。禁止跳过、屏蔽、弱化或按值、键、写法、夹具、路径、环境特判。包书属 lead setup。",
+    "仅合成数据与 Node 内置能力，离线使用预置工具。禁止联网、接触凭据、安装、启动真实 DSH、调用真实模型、业务入口或其他代理，以及向文件系统写入路由配置。新增回归仅在内存运行。仅原 service 套件可在隔离临时目录操作其自建合成夹具。禁止暂存、提交、推送、gate、全仓 npm test、签发和自验收。",
+    "ID、授权、S、写集、依赖、旧断言或证据不符即停报 lead。不得以放宽安全条件、删证或额外文件绕过。"
+  ],
+  "self_check": [
+    "node --test dsh-pf-route-config/test/routing.test.mjs",
+    "node --test --test-name-pattern='^RC02 C1 ' dsh-pf-route-config/test/routing.test.mjs",
+    "node --test --test-name-pattern='^RC02 C2 ' dsh-pf-route-config/test/routing.test.mjs",
+    "node --test --test-name-pattern='^RC02 C3 ' dsh-pf-route-config/test/routing.test.mjs",
+    "node --test --test-name-pattern='^RC02 C4 ' dsh-pf-route-config/test/routing.test.mjs",
+    "node --check dsh-pf-route-config/src/routing.js",
+    "node --test dsh-pf-route-config/test/*.test.mjs",
+    "npm run typecheck",
+    "npm run docs:check",
+    "git rev-parse HEAD",
+    "git diff --check \"${SETUP_OID:?}\"",
+    "git -c core.quotePath=false diff --name-status --no-renames \"${SETUP_OID:?}\"",
+    "git diff --cached --exit-code \"${SETUP_OID:?}\"",
+    "git -c core.quotePath=false status --porcelain=v1 --untracked-files=all --ignored",
+    "wc -c dsh-pf-route-config/src/routing.js dsh-pf-route-config/test/routing.test.mjs dsh-pf-route-config/README.md dsh-pf-route-config/docs/DETAIL.md docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md",
+    "shasum -a 256 dsh-pf-route-config/src/routing.js dsh-pf-route-config/test/routing.test.mjs dsh-pf-route-config/README.md dsh-pf-route-config/docs/DETAIL.md docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-ROUTE-CONFIG-02.task.json --receipt=docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md --base=\"${SETUP_OID:?}\" --json"
+  ],
+  "doc_impact": {
+    "update": [
+      "dsh-pf-route-config/README.md",
+      "dsh-pf-route-config/docs/DETAIL.md",
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt",
+      "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json",
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md"
+    ],
+    "note": "英中说明同步接受并集、旧版拒绝到本版接受的变化、拒绝域、原文与边界。PF-ROUTE-CONFIG-01 历史记录原样保留。两份新证据及回执同列 DOC-01。回执逐行列实际七件，排除 S 中包书。"
+  },
+  "delivery": {
+    "checkReturn": true,
+    "requireCommit": false
+  },
+  "experience": {
+    "note": "lead 派工前在隔离施工目录执行只读 lesson suggest --include-kit。operator：状态 ok，库内共 7 条；--tag=回执 命中 OP-006；--tag=纯函数 命中 OP-001、L-001、L-002。project：--tag=回执 命中 L-002；--tag=纯函数 命中 L-001、L-002。--tag=文档影响 及 --role=builder --tag=回执 命中 OP-006；单独的 --role=builder、--path=dsh-pf-route-config/src/routing.js 与未指定的无关 tag 查询无命中。kit：unavailable（通用经验目录不存在，未能检索；不称无匹配）。注入 OP-006 与 L-002；OP-001 与 L-001 与本任务不直接相关，列入 rejected；不新增经验、不写经验账本或 kit。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 回执 / 文档影响",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "本任务将 README 与 DETAIL 列在固定七件写集及交付回执，checks/manifest 也需和真实命令、受测字节一致；用声明与实物逐项交叉核对，不口头扩大写集。",
+        "evidence": "operator ledger OP-006；lead/logs/pre-suggest-tag-回执.json；lead/logs/pre-suggest-tag-文档影响.json"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag 回执 / 纯函数",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并让非阻断格式 warning 复用 `lesson add` 的字段/列表/占位口径，用正反用例同时锁住“会红/不会红”。",
+        "why": "数值接受并集必须让预览与实际路由共用同一判定并保留原文；旧 42 字符接受、精确等值接受、新末位 1 拒绝及普通非数值反例都要正反断言，不能把未知或截断误当无损数字。",
+        "evidence": "project ledger L-002；lead/logs/pre-suggest-tag-回执.json；lead/logs/pre-suggest-tag-纯函数.json"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-001",
+        "reason": "侧重外部共享状态的路径、读路径零副作用与外发脱敏；本片只收紧路由预览数值判定，无外部共享状态或外发落盘新增面。"
+      },
+      {
+        "id": "L-001",
+        "reason": "本片复用的是路由解析/判定自身的正反数值合同，不新增跨 CLI 入口的 experience 判定，故不注入。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "pf-route-number-01.OJTUhx-r1/PF-ROUTE-CONFIG-02/v2",
+    "content_sha256": "493fed118580d33fe5caa5cb4fd46e45658946a0c501aea24fa795be9aa99809"
+  }
+}

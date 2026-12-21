@@ -255,7 +255,7 @@ test('C2-R1 (P1-02): preserves single-line layout, integer-like key order, strin
   const lossyPayloads = [
     fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "precise": 1.0000000000000001,'),
     fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "bigFloat": 9007199254740993.0,'),
-    fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "hugeFloat": 9007199254740993000000000000000000000000.0,'),
+    fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "hugeFloat": 9007199254740993000000000000000000000001.0,'),
     fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "underflow": 1e-400,'),
     fixtureRaw.replace('"env": "synthetic-isolated",', '"env": "synthetic-isolated",\n    "overflow": 1e400,'),
   ];
@@ -488,7 +488,7 @@ test('C2-R2 (P2-04): accepts lossless zero-exponent and exact binary64 literals 
     assert.equal(res.nextText.includes(`"numProbe": ${lit},`), true, `literal ${lit} must be preserved verbatim`);
   }
 
-  const lossyLiterals = ['1.0000000000000001', '9007199254740993', '9007199254740993.0', '9007199254740993000000000000000000000000.0', '1e-400', '1e400'];
+  const lossyLiterals = ['1.0000000000000001', '9007199254740993', '9007199254740993.0', '9007199254740993000000000000000000000001.0', '1e-400', '1e400'];
   for (const lit of lossyLiterals) {
     const payload = fixtureRaw.replace('"env": "synthetic-isolated",', `"env": "synthetic-isolated",\n    "numProbe": ${lit},`);
     assert.throws(
@@ -497,4 +497,384 @@ test('C2-R2 (P2-04): accepts lossless zero-exponent and exact binary64 literals 
       `expected LOSSY_INPUT for ${lit}`,
     );
   }
+});
+
+// ============================================================================
+// PF-ROUTE-CONFIG-02 · RC02 focused regressions (append-only; original 8 groups
+// above are untouched). The reference oracle below is written independently in
+// this test file and is never imported from production code.
+// ============================================================================
+
+function rc02PayloadWith(lit) {
+  return fixtureRaw.replace('"env": "synthetic-isolated",', `"env": "synthetic-isolated",\n    "numProbe": ${lit},`);
+}
+
+function rc02Canonical(token) {
+  const m = /^(-)?([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/.exec(token);
+  if (!m) return null;
+  const neg = Boolean(m[1]);
+  const intPart = m[2];
+  const all = intPart + (m[3] ?? '');
+  const first = all.search(/[1-9]/);
+  if (first === -1) return { zero: true, neg };
+  const exp = m[4] ? Number.parseInt(m[4], 10) : 0;
+  const sig = all.slice(first).replace(/0+$/, '');
+  return { zero: false, neg, sig, exp10: exp + (intPart.length - first - 1) };
+}
+
+function rc02BinaryParts(num) {
+  const dv = new DataView(new ArrayBuffer(8));
+  dv.setFloat64(0, num, false);
+  const bits = dv.getBigUint64(0, false);
+  const e = Number((bits >> 52n) & 0x7ffn);
+  if (e === 0x7ff) return null;
+  const mant = bits & ((1n << 52n) - 1n);
+  const sig = e === 0 ? mant : ((1n << 52n) | mant);
+  return { sig, binExp: e === 0 ? -1074 : e - 1075 };
+}
+
+// Independent exact rational check: dSig * 10^dExp === sig * 2^binExp.
+function rc02OracleExact(num, cp) {
+  if (cp.zero) return num === 0;
+  const bp = rc02BinaryParts(num);
+  if (!bp || bp.sig === 0n) return false;
+  const dExp = cp.exp10 - (cp.sig.length - 1);
+  if (dExp < -1074 || dExp > 308) return false;
+  const dSig = BigInt(cp.sig);
+  const decNum = dSig * (dExp >= 0 ? 10n ** BigInt(dExp) : 1n);
+  const decDen = dExp < 0 ? 10n ** BigInt(-dExp) : 1n;
+  const binNum = bp.sig * (bp.binExp >= 0 ? 2n ** BigInt(bp.binExp) : 1n);
+  const binDen = bp.binExp < 0 ? 2n ** BigInt(-bp.binExp) : 1n;
+  return decNum * binDen === binNum * decDen;
+}
+
+function rc02OracleAccept(token) {
+  const num = Number(token);
+  if (!Number.isFinite(num)) return false;
+  const cp = rc02Canonical(token);
+  if (!cp) return false;
+  if (cp.zero) return true;
+  if (num === 0) return false;
+  const js = rc02Canonical(String(num));
+  const canonicalRoundTrip = Boolean(js) && js.neg === cp.neg && js.sig === cp.sig && js.exp10 === cp.exp10;
+  return canonicalRoundTrip || rc02OracleExact(num, cp);
+}
+
+// Exact decimal expansion of a finite binary64, built with BigInt only.
+function rc02ExactDecimalString(num) {
+  const dv = new DataView(new ArrayBuffer(8));
+  dv.setFloat64(0, num, false);
+  const bits = dv.getBigUint64(0, false);
+  const sign = bits >> 63n ? '-' : '';
+  const e = Number((bits >> 52n) & 0x7ffn);
+  if (e === 0x7ff) throw new Error('not finite');
+  const mant = bits & ((1n << 52n) - 1n);
+  const sig = e === 0 ? mant : ((1n << 52n) | mant);
+  const binExp = e === 0 ? -1074 : e - 1075;
+  let digits;
+  let scale;
+  if (binExp >= 0) {
+    digits = sig << BigInt(binExp);
+    scale = 0;
+  } else {
+    digits = sig * (5n ** BigInt(-binExp));
+    scale = -binExp;
+  }
+  let s = digits.toString();
+  if (scale > 0) {
+    s = s.padStart(scale + 1, '0');
+    s = `${s.slice(0, s.length - scale)}.${s.slice(s.length - scale)}`;
+  }
+  return sign + s;
+}
+
+test('RC02 C1: numeric union confined to routing.js — exports, strict guards, diagnostics and no new I/O', async () => {
+  const mod = await import('../src/routing.js');
+  for (const name of [
+    'parseModelsConfigStrict', 'previewRouteChange', 'ModelsRoutingError',
+    'isReadOnlyRoleOrProfileName', 'getReadOnlyConstrainedProfiles', 'sha256Hex',
+    'VALID_MODES', 'VALID_TIERS', 'DANGEROUS_KEYS',
+  ]) {
+    assert.ok(mod[name] !== undefined, `public export missing: ${name}`);
+  }
+
+  // Non-numeric guards are unchanged: dangerous keys, duplicate keys, unpaired
+  // surrogates and invalid syntax keep their original error codes.
+  const guardCases = [
+    ['{bad json', 'INVALID_JSON'],
+    ['[1,]', 'INVALID_JSON'],
+    ['{"__proto__":1}', 'DANGEROUS_KEY'],
+    ['{"constructor":1}', 'DANGEROUS_KEY'],
+    ['{"prototype":1}', 'DANGEROUS_KEY'],
+    ['{"a":1,"a":2}', 'LOSSY_INPUT'],
+    ['{"a":"\\uD800"}', 'LOSSY_INPUT'],
+    ['{"a":"\\uDC00"}', 'LOSSY_INPUT'],
+    ['{"a":01}', 'INVALID_JSON'],
+  ];
+  for (const [payload, code] of guardCases) {
+    assert.throws(
+      () => mod.parseModelsConfigStrict(payload),
+      (err) => err instanceof mod.ModelsRoutingError && err.code === code,
+      `guard changed for ${payload}`,
+    );
+  }
+
+  // Behaviorally red on the frozen baseline: the old 42-character literal is
+  // now accepted by the canonical-shortest-roundtrip branch and kept verbatim.
+  const legacy = '9007199254740993000000000000000000000000.0';
+  const payload = rc02PayloadWith(legacy);
+  const parsed = mod.parseModelsConfigStrict(payload);
+  assert.equal(Object.is(parsed.raw['x-custom-top']['numProbe'], Number(legacy)), true);
+  const preview = mod.previewRouteChange(payload, { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+  assert.equal(preview.ok, true, `legacy literal must be accepted: ${preview.message ?? ''}`);
+  assert.equal(preview.nextText.includes(`"numProbe": ${legacy},`), true, 'legacy literal must be byte-preserved');
+
+  // Diagnostics must not claim precision loss for a value that is actually
+  // rejected only because it is outside both acceptance branches.
+  const rejected = '9007199254740993000000000000000000000001.0';
+  assert.throws(
+    () => mod.parseModelsConfigStrict(rc02PayloadWith(rejected)),
+    (err) => {
+      assert.equal(err.code, 'LOSSY_INPUT');
+      assert.equal(/loses decimal precision|exceeds IEEE-754 decimal precision/.test(err.message), false);
+      assert.match(err.message, /neither a canonical IEEE-754 round-trip nor an exact binary64 value/);
+      return true;
+    },
+  );
+
+  // No new I/O surface: routing.js still imports only node:crypto.
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'routing.js'), 'utf8');
+  assert.match(src, /^import crypto from 'node:crypto';/);
+  assert.equal(/node:fs|from 'fs'|require\(|\bfetch\s*\(/.test(src), false);
+});
+
+test('RC02 C2: A-or-B acceptance domain verified by an independent BigInt oracle (three-line comparison, full matrix)', async () => {
+  const mod = await import('../src/routing.js');
+  const aOnly = ['9007199254740993000000000000000000000000.0'];
+  const bOnly = ['9007199254740993057810092162800527867904'];
+  const doubleNegative = ['9007199254740993000000000000000000000001.0'];
+
+  // Explicit three-row independent comparison for the same real Number.
+  assert.equal(rc02OracleAccept(aOnly[0]), true);
+  assert.equal(rc02OracleExact(Number(aOnly[0]), rc02Canonical(aOnly[0])), false, 'legacy token is A-only');
+  assert.equal(rc02OracleAccept(bOnly[0]), true);
+  assert.equal(rc02OracleExact(Number(bOnly[0]), rc02Canonical(bOnly[0])), true, 'exact token is B-only');
+  assert.equal(rc02OracleAccept(doubleNegative[0]), false, 'last-digit-1 token is double-negative');
+  assert.equal(rc02OracleExact(Number(doubleNegative[0]), rc02Canonical(doubleNegative[0])), false);
+
+  const accepted = [
+    // previously accepted canonical / shortest-roundtrip forms
+    '0e5', '0.0e10', '-0e5', '-0', '1.0', '1e2', '1.5', '0.3', '1e300', '5e-324',
+    '9007199254740992.0', '9007199254740992', '9007199254740994.0', '1e23',
+    '1.5e20', '600000.0', '9e5', '1.0000000000000002',
+    // 2^60 / 2^64 / 2^100, same-rounding neighbours, signed and long forms
+    '1152921504606846976', '1152921504606846976.0', '1152921504606847000',
+    '-1152921504606846976', '18446744073709551616', '18446744073709551616.0',
+    '18446744073709552000', '1267650600228229401496703205376',
+    '1267650600228229401496703205376.0', '99999999999999991611392',
+    // normal / subnormal boundaries, max finite, exact decimal expansions
+    '1.7976931348623157e308', '1.7976931348623157e+308', '2.2250738585072014e-308',
+    '0.299999999999999988897769753748434595763683319091796875',
+    '1.0000000000000002220446049250313080847263336181640625',
+    ...aOnly, ...bOnly,
+    rc02ExactDecimalString(Number.MAX_VALUE),
+    rc02ExactDecimalString(Number.MIN_VALUE),
+    rc02ExactDecimalString(2.2250738585072014e-308),
+  ];
+  const rejected = [
+    ...doubleNegative, '1.0000000000000001', '9007199254740993', '9007199254740993.0',
+    '1e-400', '1e400', '-1e400', '-1e-400', '1.00000000000000011',
+    '9007199254740993000000000000000000000002',
+  ];
+
+  for (const lit of accepted) {
+    const oracle = rc02OracleAccept(lit);
+    assert.equal(oracle, true, `oracle must accept ${lit.slice(0, 48)}`);
+    const parsed = mod.parseModelsConfigStrict(rc02PayloadWith(lit));
+    assert.equal(Object.is(parsed.raw['x-custom-top']['numProbe'], Number(lit)), true, `value mismatch for ${lit.slice(0, 48)}`);
+    const res = mod.previewRouteChange(rc02PayloadWith(lit), { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+    assert.equal(res.ok, true, `preview must accept ${lit.slice(0, 48)}: ${res.message ?? ''}`);
+    assert.equal(res.nextText.includes(`"numProbe": ${lit},`), true, `token not preserved: ${lit.slice(0, 48)}`);
+  }
+  for (const lit of rejected) {
+    assert.equal(rc02OracleAccept(lit), false, `oracle must reject ${lit.slice(0, 48)}`);
+    assert.throws(
+      () => mod.parseModelsConfigStrict(rc02PayloadWith(lit)),
+      (err) => err instanceof mod.ModelsRoutingError && err.code === 'LOSSY_INPUT',
+      `expected LOSSY_INPUT for ${lit.slice(0, 48)}`,
+    );
+    const res = mod.previewRouteChange(rc02PayloadWith(lit), { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+    assert.equal(res.ok, false);
+    assert.equal(res.code, 'LOSSY_INPUT');
+  }
+});
+
+test('RC02 C3: preview preserves accepted numeric bytes (inside/outside target, mixed EOL, insert/delete/no-op) and rejects before issuance', async () => {
+  const crypto = await import('node:crypto');
+  const mod = await import('../src/routing.js');
+  const tokens = [
+    '9007199254740993000000000000000000000000.0',
+    '9007199254740993057810092162800527867904',
+    '1152921504606846976', '-0e5', '0.3', '5e-324',
+  ];
+  const req = { target: 'builder', prefer: ['gamma-fast', 'alpha-high'], mode: 'fixed' };
+  for (const lit of tokens) {
+    const payload = rc02PayloadWith(lit)
+      .replace('"x-profile-tag": "keep-builder"', `"x-profile-tag": "keep-builder",\n      "x-num": ${lit}`);
+    const res = mod.previewRouteChange(payload, req);
+    assert.equal(res.ok, true, `preview failed for ${lit.slice(0, 40)}: ${res.message ?? ''}`);
+    assert.equal(res.nextText.includes(`"numProbe": ${lit},`), true, 'outside-target token changed');
+    assert.equal(res.nextText.includes(`"x-num": ${lit}`), true, 'inside-target token changed');
+    assert.equal(Buffer.from(res.nextText, 'utf8').toString('utf8'), res.nextText, 'UTF-8 round-trip failed');
+    const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
+    assert.equal(res.beforeHash, hash(payload));
+    assert.equal(res.afterHash, hash(res.nextText));
+    assert.notEqual(res.beforeHash, res.afterHash);
+    assert.equal(res.diff.isNoOp, false);
+    assert.equal(res.diff.afterMode, 'fixed');
+    const reparsed = JSON.parse(res.nextText);
+    assert.equal(Object.is(reparsed['x-custom-top']['numProbe'], Number(lit)), true);
+    assert.equal(Object.is(reparsed.profiles.builder['x-num'], Number(lit)), true);
+    mod.parseModelsConfigStrict(res.nextText);
+
+    // Mixed EOL: CRLF file must keep the numeric token and its EOLs verbatim.
+    const crlf = payload.split('\n').join('\r\n');
+    const crlfRes = mod.previewRouteChange(crlf, req);
+    assert.equal(crlfRes.ok, true);
+    assert.equal(crlfRes.nextText.includes(`"env": "synthetic-isolated",\r\n    "numProbe": ${lit},\r\n`), true);
+    assert.equal(crlfRes.nextText.includes('\r\n'), true);
+    mod.parseModelsConfigStrict(crlfRes.nextText);
+  }
+
+  // Insert / delete / modify are unchanged and never touch numeric tokens.
+  const bsOld = [
+    '    "builder-strong": {',
+    '      "prefer": ["alpha-high", "beta-std"],',
+    '      "note": "Synthetic builder-strong fixed pool"',
+    '    },',
+  ].join('\n');
+  const bsWithNum = rc02PayloadWith('1.0000000000000002').replace(bsOld, bsOld.replace('"prefer"', '"n": 1.0000000000000002,\n      "prefer"'));
+  const inserted = mod.previewRouteChange(bsWithNum, { target: 'builder-strong', prefer: ['beta-std', 'alpha-high'], mode: 'adaptive' });
+  assert.equal(inserted.ok, true);
+  assert.equal(inserted.nextText.includes('"n": 1.0000000000000002,'), true);
+  const deleted = mod.previewRouteChange(bsWithNum, { target: 'builder-strong', prefer: ['beta-std'], mode: 'fixed' });
+  assert.equal(deleted.ok, true);
+  assert.equal(deleted.nextText.includes('"n": 1.0000000000000002,'), true);
+
+  // No-op produces the exact original bytes and identical hashes.
+  const noopReq = { target: 'builder', prefer: ['alpha-high', 'beta-std', 'gamma-fast'], mode: 'weighted' };
+  const noop = mod.previewRouteChange(fixtureRaw, noopReq);
+  assert.equal(noop.ok, true);
+  assert.equal(noop.diff.isNoOp, true);
+  assert.equal(noop.nextText, fixtureRaw);
+  assert.equal(noop.beforeHash, noop.afterHash);
+
+  // Rejection happens before token issuance: no candidate, no nextText.
+  for (const lit of ['9007199254740993000000000000000000000001.0', '9007199254740993', '1e-400', '1e400']) {
+    const res = mod.previewRouteChange(rc02PayloadWith(lit), { target: 'builder', prefer: ['beta-std'], mode: 'fixed' });
+    assert.equal(res.ok, false);
+    assert.equal(res.code, 'LOSSY_INPUT');
+    assert.equal('nextText' in res, false);
+    assert.equal('afterHash' in res, false);
+  }
+
+  // Static service consumption: service gates token issuance on preview.ok.
+  const serviceSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'service.js'), 'utf8');
+  assert.match(serviceSrc, /previewRouteChange/);
+  assert.match(serviceSrc, /const preview = previewRouteChange\([\s\S]{0,200}?if \(!preview\.ok\)/);
+});
+
+test('RC02 C4: bounded exact-check survives hostile long digits, extreme exponents, malformed JSON and proves its caps', async () => {
+  const hostile = [
+    '1'.repeat(500000),
+    '0.' + '0'.repeat(199998) + '1',
+    '1e999999999',
+    '1e-999999999',
+    '0.' + '0'.repeat(200000) + '1' + '0'.repeat(200000),
+    '9'.repeat(500000) + '.0',
+  ];
+  for (const lit of hostile) {
+    const t0 = performance.now();
+    assert.throws(
+      () => parseModelsConfigStrict(rc02PayloadWith(lit)),
+      (err) => {
+        assert.equal(err instanceof ModelsRoutingError, true, 'must be ModelsRoutingError, not TypeError');
+        assert.ok(err.code === 'LOSSY_INPUT' || err.code === 'INVALID_JSON', `unexpected code ${err.code}`);
+        return true;
+      },
+      `hostile token of length ${lit.length} did not fail closed`,
+    );
+    assert.ok(performance.now() - t0 < 8000, `hostile token of length ${lit.length} took too long`);
+  }
+
+  const malformed = '{"schemaVersion":1,"executors":{"e":{"command":["x"]}},"models":{"m":{"executor":"e","model":"x"}},"profiles":{"p":{"prefer":["m"]}},"x":1' + '0'.repeat(500000);
+  const tMalformed = performance.now();
+  assert.throws(
+    () => parseModelsConfigStrict(malformed),
+    (err) => {
+      assert.equal(err instanceof ModelsRoutingError, true);
+      assert.ok(err.code === 'INVALID_JSON' || err.code === 'LOSSY_INPUT', `unexpected code ${err.code}`);
+      return true;
+    },
+  );
+  assert.ok(performance.now() - tMalformed < 8000);
+
+  // Cap proof: for every boundary value and a deterministic sample of finite
+  // doubles, the exact decimal expansion stays within dExp in [-1074, 308]
+  // and significand length <= 1383, and the independent oracle accepts it.
+  const samples = [
+    Number.MAX_VALUE, Number.MIN_VALUE, 2.2250738585072014e-308,
+    5e-324, 1, 0.3, 9007199254740992, 1e300, 1e-300, -0.3, -Number.MAX_VALUE,
+  ];
+  let seed = 0x12345678;
+  const next = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  for (let i = 0; i < 300; i += 1) {
+    const n = (next() * 2 - 1) * (10 ** (Math.floor(next() * 620) - 310));
+    if (Number.isFinite(n) && n !== 0) samples.push(n);
+  }
+  let checked = 0;
+  for (const n of samples) {
+    const dec = rc02ExactDecimalString(n);
+    const cp = rc02Canonical(dec);
+    const dExp = cp.exp10 - (cp.sig.length - 1);
+    assert.ok(dExp >= -1074 && dExp <= 308, `dExp out of bound: ${dExp}`);
+    assert.ok(cp.sig.length <= 1383, `significand too long: ${cp.sig.length}`);
+    assert.equal(rc02OracleAccept(dec), true, `exact decimal must be accepted: ${dec.slice(0, 40)}`);
+    checked += 1;
+  }
+  assert.ok(checked >= 300);
+});
+
+// PF-ROUTE-CONFIG-02-REWORK-01 · AUD-F1: append-only worst-case regression.
+// The F1 self-tests never exercised "long zero run followed by a nonzero
+// digit" at the end of replace(/0+$/,''), which is quadratic on that shape.
+// This case is RED on F1 source solely because of the 8000 ms timing bound;
+// its semantic verdict (LOSSY_INPUT) is identical on both sources. Scales are
+// measured individually and the worst case is asserted on its own, never via
+// an average.
+test('RC02 RW01 C4: worst-case trailing-zero strip — "1."+200000 zeros+"1" rejects LOSSY_INPUT under 8000 ms', () => {
+  const scales = [1000, 10000, 200000];
+  const timings = [];
+  for (const zeros of scales) {
+    const lit = `1.${'0'.repeat(zeros)}1`;
+    const payload = rc02PayloadWith(lit);
+    const t0 = performance.now();
+    assert.throws(
+      () => parseModelsConfigStrict(payload),
+      (err) => {
+        assert.equal(err instanceof ModelsRoutingError, true, 'must be ModelsRoutingError, not TypeError');
+        assert.equal(err.code, 'LOSSY_INPUT', `unexpected code ${err.code}`);
+        return true;
+      },
+      `scale ${zeros}: expected LOSSY_INPUT`,
+    );
+    const elapsed = performance.now() - t0;
+    timings.push({ zeros, elapsedMs: Number(elapsed.toFixed(3)) });
+    assert.ok(elapsed < 8000, `scale ${zeros} parse took ${elapsed.toFixed(1)} ms (must be < 8000 ms)`);
+  }
+  assert.equal(timings.length, scales.length);
+  assert.equal(timings[timings.length - 1].zeros, 200000);
 });

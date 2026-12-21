@@ -1,0 +1,178 @@
+PF-ROUTE-CONFIG-02 · verification raw streams
+base S = b084d8ef845f7ad4f682e43319d21235555bff24
+HEAD   = b084d8ef845f7ad4f682e43319d21235555bff24
+env    = darwin arm64 / node v24.14.1 / offline, synthetic fixture only
+note   = stdout and stderr captured separately; "stderr 0 bytes" means empty file
+
+================================================================================
+[1] RED — frozen RC02 tests on UNMODIFIED setup source S
+================================================================================
+Command: node --test --test-name-pattern='^RC02 ' dsh-pf-route-config/test/routing.test.mjs
+Exit code: 1
+--- raw stdout ---
+✖ RC02 C1: numeric union confined to routing.js — exports, strict guards, diagnostics and no new I/O (1.592125ms)
+✖ RC02 C2: A-or-B acceptance domain verified by an independent BigInt oracle (three-line comparison, full matrix) (8.907542ms)
+✖ RC02 C3: preview preserves accepted numeric bytes (inside/outside target, mixed EOL, insert/delete/no-op) and rejects before issuance (0.927084ms)
+✔ RC02 C4: bounded exact-check survives hostile long digits, extreme exponents, malformed JSON and proves its caps (30.549459ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.596625
+
+✖ failing tests:
+
+test at dsh-pf-route-config/test/routing.test.mjs:591:1
+✖ RC02 C1: numeric union confined to routing.js — exports, strict guards, diagnostics and no new I/O (1.592125ms)
+  Error [ModelsRoutingError]: JSON number exceeds IEEE-754 53-bit significand precision: 9007199254740993000000000000000000000000.0 (at offset 203)
+      at fail (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:90:11)
+      at readNumberNode (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:218:9)
+      at readNode (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:316:56)
+      at readNode (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:254:25)
+      at readNode (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:254:25)
+      at parseStrictJsonWithCst (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:320:16)
+      at Module.parseModelsConfigStrict (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:585:16)
+      at TestContext.<anonymous> (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/test/routing.test.mjs:626:22)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'LOSSY_INPUT'
+  }
+
+test at dsh-pf-route-config/test/routing.test.mjs:651:1
+✖ RC02 C2: A-or-B acceptance domain verified by an independent BigInt oracle (three-line comparison, full matrix) (8.907542ms)
+  Error [ModelsRoutingError]: JSON number exceeds IEEE-754 53-bit significand precision: 1.0000000000000002 (at offset 179)
+      at fail (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:90:11)
+      at readNumberNode (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:218:9)
+      at readNode (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:316:56)
+      at readNode (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:254:25)
+      at readNode (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:254:25)
+      at parseStrictJsonWithCst (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:320:16)
+      at Module.parseModelsConfigStrict (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/src/routing.js:585:16)
+      at TestContext.<anonymous> (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/test/routing.test.mjs:693:24)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/harness:787:7) {
+    code: 'LOSSY_INPUT'
+  }
+
+test at dsh-pf-route-config/test/routing.test.mjs:712:1
+✖ RC02 C3: preview preserves accepted numeric bytes (inside/outside target, mixed EOL, insert/delete/no-op) and rejects before issuance (0.927084ms)
+  AssertionError [ERR_ASSERTION]: preview failed for 9007199254740993000000000000000000000000: JSON number exceeds IEEE-754 53-bit significand precision: 9007199254740993000000000000000000000000.0 (at offset 203)
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///private/tmp/pf-route-number-01.OJTUhx/impl/repo/dsh-pf-route-config/test/routing.test.mjs:725:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/harness:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+--- raw stderr ---
+(0 bytes)
+
+Interpretation: 3 behavioral RED failures (C1/C2/C3) because S rejects the newly
+accepted exact tokens as LOSSY_INPUT; C4 is resource-safety and passes on both
+sources by design. This is the genuine frozen-test RED for the RED->GREEN pair.
+
+================================================================================
+[2] GREEN Run 1 — same command, fixed source
+================================================================================
+Command: node --test --test-name-pattern='^RC02 ' dsh-pf-route-config/test/routing.test.mjs
+Exit code: 0
+--- raw stdout ---
+✔ RC02 C1: numeric union confined to routing.js — exports, strict guards, diagnostics and no new I/O (4.234666ms)
+✔ RC02 C2: A-or-B acceptance domain verified by an independent BigInt oracle (three-line comparison, full matrix) (14.034584ms)
+✔ RC02 C3: preview preserves accepted numeric bytes (inside/outside target, mixed EOL, insert/delete/no-op) and rejects before issuance (5.859333ms)
+✔ RC02 C4: bounded exact-check survives hostile long digits, extreme exponents, malformed JSON and proves its caps (32.518625ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.6445
+--- raw stderr ---
+(0 bytes)
+
+================================================================================
+[3] GREEN Run 2 — same command, consecutive replay on fixed source
+================================================================================
+Command: node --test --test-name-pattern='^RC02 ' dsh-pf-route-config/test/routing.test.mjs
+Exit code: 0
+--- raw stdout ---
+✔ RC02 C1: numeric union confined to routing.js — exports, strict guards, diagnostics and no new I/O (3.697667ms)
+✔ RC02 C2: A-or-B acceptance domain verified by an independent BigInt oracle (three-line comparison, full matrix) (14.082417ms)
+✔ RC02 C3: preview preserves accepted numeric bytes (inside/outside target, mixed EOL, insert/delete/no-op) and rejects before issuance (4.918792ms)
+✔ RC02 C4: bounded exact-check survives hostile long digits, extreme exponents, malformed JSON and proves its caps (33.02825ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.795833
+--- raw stderr ---
+(0 bytes)
+
+================================================================================
+[4] Per-criterion group counts (fixed source)
+================================================================================
+Command: node --test --test-name-pattern='^RC02 C1 ' dsh-pf-route-config/test/routing.test.mjs -> exit 0, tests 1 / pass 1 / fail 0
+Command: node --test --test-name-pattern='^RC02 C2 ' dsh-pf-route-config/test/routing.test.mjs -> exit 0, tests 1 / pass 1 / fail 0
+Command: node --test --test-name-pattern='^RC02 C3 ' dsh-pf-route-config/test/routing.test.mjs -> exit 0, tests 1 / pass 1 / fail 0
+Command: node --test --test-name-pattern='^RC02 C4 ' dsh-pf-route-config/test/routing.test.mjs -> exit 0, tests 1 / pass 1 / fail 0
+Command: node --test dsh-pf-route-config/test/routing.test.mjs -> exit 0, tests 12 / pass 12 / fail 0 (S original 8 groups 8/8 + RC02 4/4)
+Command: node --test dsh-pf-route-config/test/*.test.mjs -> exit 0, tests 25 / pass 25 / fail 0 (plugin suite: routing 12 + service 8 + bundle 5)
+
+================================================================================
+[5] Static / repo checks (fixed source)
+================================================================================
+Command: node --check dsh-pf-route-config/src/routing.js -> exit 0 (stdout/stderr empty)
+Command: npm run typecheck -> exit 0 (tsc --noEmit; stdout: "> project-flow@0.1.0 typecheck" / "> tsc --noEmit")
+Command: npm run docs:check -> exit 0 (stdout: "文档校验通过（启动包 v4.6，工具 0.1.0）。")
+Command: git rev-parse HEAD -> b084d8ef845f7ad4f682e43319d21235555bff24
+Command: git diff --check b084d8ef845f7ad4f682e43319d21235555bff24 -> exit 0 (no whitespace errors)
+Command: git -c core.quotePath=false diff --name-status --no-renames b084d8e... -> 4 modified tracked files: M README.md, M DETAIL.md, M routing.js, M routing.test.mjs (the three new files are untracked and appear in porcelain status below)
+Command: git diff --cached --exit-code b084d8e... -> exit 0 (nothing staged)
+Command: git -c core.quotePath=false status --porcelain=v1 --untracked-files=all --ignored -> exactly the seven delivered files (4 " M" + 3 "??") + ignored node_modules
+
+================================================================================
+[6] check-return against explicit setup base S
+================================================================================
+Command: flow check-return --task=docs/engineering/tasks/PF-ROUTE-CONFIG-02.task.json --receipt=docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md --base=b084d8ef845f7ad4f682e43319d21235555bff24 --json
+Exit code: 0
+stdout (compact): {"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},
+  findings:[{rule:"CR-12",severity:"warning",path:"...交付-PF-ROUTE-CONFIG-02.md",
+  message:"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md`"}]}
+stderr: (0 bytes)
+DOC-01: all five doc_impact.update paths present in receipt ## 变更文件; zero errors.
+The single CR-12 warning is the receipt self-listing (check-return excludes the
+receipt itself from the actual-change set) and is left to lead for explicit waiver.
+
+================================================================================
+[7] Replay steps (independent reproduction)
+================================================================================
+1. From clean copy at S: run [1] before touching routing.js -> exit 1, 3 RED.
+2. Apply production change in routing.js + append-only tests in routing.test.mjs.
+3. Run [2] and [3] -> both exit 0, 4/4 GREEN.
+4. Run [4] group commands + full + plugin suite -> all exit 0.
+5. Update README.md / DETAIL.md; run [5] static/repo checks -> all exit 0.
+6. Run [6] check-return with --base=S -> exit 0, errors 0, one CR-12 waiver.
+No commit, gate, push, network, real DSH, full-repo npm test, or production path write.
+
+================================================================================
+[8] Byte/size/hash binding of the seven delivered files
+================================================================================
+See docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json for bytes and
+SHA-256 of all seven files, plus the acyclic fingerprint chain. The manifest
+itself is self-excluded (its own hash cannot be stored inside itself without a
+cycle), following the selfExcluded pattern of the accepted PF-ROUTE-CONFIG-01
+manifest; all other six files carry real, recomputable SHA-256 values.

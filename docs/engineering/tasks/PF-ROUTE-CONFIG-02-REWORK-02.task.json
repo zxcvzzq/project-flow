@@ -1,0 +1,440 @@
+{
+  "id": "PF-ROUTE-CONFIG-02-REWORK-02",
+  "title": "路由数值二审微改 · 更正 README、补齐基线并按实留证",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "status": "PREPARED_AWAITING_LEAD",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "head": "312113d10dec1169cf67860d42c7f7534cfcf479",
+    "tree": "09a80a1aca3a01717a5a812a62798efb71197982"
+  },
+  "objective": "拿到签发任务后，先核对原会话和干净的 S_rework2，读完 docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02-REWORK-02.md。只改 README 里把两类例子都叫作 exact forms 的那句话，跑现有检查，按发生顺序保存结果，再交本轮清单和回执。不要改代码、测试、DETAIL 或旧记录。",
+  "planning_source": {
+    "project": "project-flow",
+    "slice": "PF-ROUTE-CONFIG-02-REWORK-02",
+    "scope": "lead/REQUEST-AUTHOR-REWORK-02.md",
+    "scope_sha256": "35d3cc67097e19bd4150597388173c61f6d98e96889902a3654be9a8117b6bed",
+    "experience_lookup_status": "completed-see-experience-note",
+    "isolation": "/private/tmp/pf-route-number-01.OJTUhx/impl/repo",
+    "branch": "layout/pf-route-config-02-setup",
+    "baselines": {
+      "H": "dc47fc8798a4f9ba8f117de384fbe08c35f77558",
+      "S": "b084d8ef845f7ad4f682e43319d21235555bff24",
+      "F1": "ceb6f69cec5be5f305f67c57c6fd9eae5e56d029",
+      "S_audit": "ad699608fa353e71f6b479db5676976e5b07a07c",
+      "A1": "794905a715def73d7e341e7f874d4181902a7c28",
+      "S_rework": "b68c36eb723c56bf36fc47c862349560f3a321f7",
+      "F2": "27d7e70fc64f3214489111d93005e66e61c7c621",
+      "S_rereview": "03e933877d407d7e76ef1ea8b1222b7e6af19cc0",
+      "A2": "312113d10dec1169cf67860d42c7f7534cfcf479"
+    },
+    "builder_session": "62b9d66c-6abd-44f2-aa6f-1d1e6bed617e",
+    "auditor_session": "6130eb05-4439-4ea0-b21b-eff88cc5171c",
+    "source_evidence": [
+      {
+        "path": "lead/audit-rereview-facts.md",
+        "bytes": 1207,
+        "sha256": "a98cec9c91cee864054e539c34a83a6c15eade8a3d5d1f7f0f6f98186970a404"
+      },
+      {
+        "path": "lead/audit-rereview-check-raw.json",
+        "bytes": 816,
+        "sha256": "1e754c3d438b86b8327aa8c9cfac69911bdcc5089d29e0038e488542c6fbdac8"
+      },
+      {
+        "path": "lead/native-raw/auditor-inv002-6130eb05-4439-4ea0-b21b-eff88cc5171c.stdout",
+        "bytes": 16939,
+        "sha256": "db45f7b6b83dff152961693b0cb5f869032a44ab8e7b2b9ec3935a9cc2e3be7d"
+      },
+      {
+        "path": "lead/native-raw/builder-inv002-62b9d66c-6abd-44f2-aa6f-1d1e6bed617e.stdout",
+        "bytes": 1930419,
+        "sha256": "593068e6b8e4b9d3f28a20e5e958834cf4ce4a52a6fda28fd7af89a234fc9767"
+      }
+    ]
+  },
+  "dependencies": [],
+  "release_criteria": "仅在 lead 三源注入、复算、预审、签发和确认原会话后开工。以 S_rework2 对账，一改三增，除 README 外旧件冻结。C1–C5 与 AUD2-F1/F2/F3 逐项有据，初检最终有效轮与封存后终检均须 exit 0、ok=true、errors=0。保留全部失败和重试，至多一条新回执自列 CR-12 交 lead 明示处置。隔离 PF runner 须 delivered=true 且 ok=true，原 auditor 原会话独立复核，lead 裁定。无豁免，校准 HELD。",
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、经验与交付边界",
+      "sha256": "64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 自检与回执",
+      "sha256": "0e9fbef5be074583acdc97a096db985a3ba800cef289c578693f87c097d0651e"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "角色及路径合同",
+      "sha256": "83689150e7ab45f3bf69039d3abba380e6bfe10e0b73253d0cb09772ab0ad2bd"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "section": "联合摘要",
+      "sha256": "49a2fa14570ca2c29a1ef32a5e23c39d340afcde498a30d542e72d5078df7595"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "section": "CR-05、06、12、13 与 DOC-01",
+      "sha256": "df3882e3afa7858c57818e91f0209e56d71cf5a645ff3cb14ea6cbb7b181929f"
+    },
+    {
+      "path": "src/core/receipt.ts",
+      "section": "回执路径、章节及经验解析",
+      "sha256": "e0d1766ca495ed196cf965c01deffe23583bc493bf4365e5615c0a571a27f992"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "显式 base、实际差异、自列警告与 stderr",
+      "sha256": "0da3ed33ab3208feac5fc0498edc102ee89383b8b3e076dcc27c5c58df026d1f"
+    },
+    {
+      "path": "package.json",
+      "section": "typecheck 与 docs:check",
+      "sha256": "34c543089b57cd8c622c0d0fc18d7db3b01aebb237a599f08d96515efc02c426"
+    },
+    {
+      "path": "scripts/check-docs.mjs",
+      "section": "文档脚本实际覆盖范围",
+      "sha256": "d8e72376194ea19cd2e2c0400f228a1798b1bdfccb97db708e0a58f5a389a33b"
+    },
+    {
+      "path": "dsh-pf-route-config/README.md",
+      "section": "Entry & Scope，核第 25 行原文",
+      "sha256": "ad92b06b141f84ecc30e4d274cd6be0abbe5293edb47d567af709b8ce98499ae"
+    },
+    {
+      "path": "dsh-pf-route-config/docs/DETAIL.md",
+      "section": "只读对照第 3.1 节",
+      "sha256": "3aae81c84098a1b3803a6a8e6f37d163165063f25cb9e2e8d2f6fd16d1b511ad"
+    },
+    {
+      "path": "dsh-pf-route-config/src/routing.js",
+      "section": "只读对照规范化和精确值上界",
+      "sha256": "f2ee86a96cf9b6b8996bc8ef90aee0015dbd8d450324229689c015cde5c72596"
+    },
+    {
+      "path": "dsh-pf-route-config/test/routing.test.mjs",
+      "section": "现有全文件测试与 RW01 最坏例，只读",
+      "sha256": "976d177cd628a5c64575cf56c573ca461876d7ff11ea54e8e0570668ec337966"
+    },
+    {
+      "path": "dsh-pf-route-config/test/bundle.test.mjs",
+      "section": "插件文档约束",
+      "sha256": "b7a44e91c58e1837c13a02f314df105d2002f31e442a6419c2e3c22c51b5d0ad"
+    },
+    {
+      "path": "dsh-pf-route-config/test/service.test.mjs",
+      "section": "合成夹具边界",
+      "sha256": "8bc80adc95b88540d0cf64427dafed3c07f38608014487825618987473851cd6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt",
+      "section": "冻结原件，只核指纹",
+      "sha256": "08c9f860b861cfb336090fb660a5b6607707e409cba64cfb8b89da8fdfac7fc8"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json",
+      "section": "冻结原件，只核指纹",
+      "sha256": "ee4c807a6a0b9130e18e5231b16a5b35bf63df2e5f1aa1f9b13c7f9738b744a3"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/checks.txt",
+      "section": "冻结原件，核 [B1]/[B2]/[E] 或 baselines 和 files",
+      "sha256": "16f3136c69654dd026b849e66b18b6d6ad003a128e9fcee7adb9beb5d5695630"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/manifest.json",
+      "section": "冻结原件，核 [B1]/[B2]/[E] 或 baselines 和 files",
+      "sha256": "f7df7634213f3c842bd899f1a15d1bacdee57479bd3bbccefcdaa86134c2d65d"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-ROUTE-CONFIG-02.task.json",
+      "section": "历史签发包，只读核归属",
+      "sha256": "83266aaa49117fe3157ee12249634d078765342dcf86406c740e7170cca68343"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02.md",
+      "section": "历史任务范围与证据约定，不继承写权",
+      "sha256": "17e2d9762d1ab8eebf4e62834f7e14ed3360527e3d94a4319e3eb46f08d7310c"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md",
+      "section": "冻结历史结论与指纹",
+      "sha256": "da49728370fb65b5bdf912c47203d7d29d6c1d83959e5faa58532662037b76f4"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-ROUTE-CONFIG-02-AUDIT.task.json",
+      "section": "历史签发包，只读核归属",
+      "sha256": "8b05d3c43e4e32fec05ffeeab49d38bdd4011b2236611f103375f35f05070055"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02-AUDIT.md",
+      "section": "历史任务范围与证据约定，不继承写权",
+      "sha256": "262928eaf9ad65556b9830f4725fd054d50dbf063043beb7f22ad6401b06ff5d"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-AUDIT.md",
+      "section": "冻结历史结论与指纹",
+      "sha256": "04fd87a46216a9ebd3262df0e05dbfff2d285d4e717c925b95935c7da91185cc"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-ROUTE-CONFIG-02-REWORK-01.task.json",
+      "section": "历史签发包，只读核归属",
+      "sha256": "0e1008c9c3d0232ed70ab5af3e0426545302911cbe2037c61df9c5dee8608168"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02-REWORK-01.md",
+      "section": "历史任务范围与证据约定，不继承写权",
+      "sha256": "61c4300b354b383b56e21112559dcf66644516c8e218e858cdbaa6a52dd22b38"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01.md",
+      "section": "冻结原件，核范围、指纹与自检一节",
+      "sha256": "9604d4f36c158aed4973dbf704c0a7800be4a05ea8ac0fc43a2021dd19a74602"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-ROUTE-CONFIG-02-REWORK-01-AUDIT.task.json",
+      "section": "历史签发包，只读核归属",
+      "sha256": "8b5b7349d33366fcbc5c42b98b9940a0556f687612f29fb5c4715856ce2002d6"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02-REWORK-01-AUDIT.md",
+      "section": "历史任务范围与证据约定，不继承写权",
+      "sha256": "ab6943223cd3c37405a7b46b8916fa98f70b271a02bed6e308ef35a8dd9a2af8"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01-AUDIT.md",
+      "section": "全文，重点 Findings 三项 P2 与真实结论",
+      "sha256": "f35e167c363d93d8f39db9273f5cff2a89cac3e4eced4eaf60c0e4455b33a37e"
+    }
+  ],
+  "allowed_paths": [
+    "dsh-pf-route-config/README.md",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/**",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".github/**",
+    ".project-flow/**",
+    ".flow.json",
+    ".gitignore",
+    ".nvmrc",
+    ".env*",
+    ".dsh/**",
+    "profiles/**",
+    "config/**",
+    "models.json",
+    "models.example.json",
+    "models.private.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "tsconfig*",
+    "node_modules/**",
+    "dist/**",
+    "scripts/**",
+    "bin/**",
+    "wrappers/**",
+    "skills/**",
+    "plugin/**",
+    "src/**",
+    "tests/**",
+    "AGENTS.md",
+    "README.md",
+    "CHANGELOG.md",
+    "docs/kit/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/templates/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-01/**",
+    "docs/engineering/tasks/PF-ROUTE-CONFIG-01.task.json",
+    "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-01.md",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-01.md",
+    "docs/engineering/tasks/PF-ROUTE-CONFIG-02.task.json",
+    "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02.md",
+    "dsh-pf-route-config/client.js",
+    "dsh-pf-route-config/index.js",
+    "dsh-pf-route-config/auth*",
+    "dsh-pf-route-config/locator*",
+    "dsh-pf-route-config/host*",
+    "dsh-pf-route-config/icon.svg",
+    "dsh-pf-route-config/locale/**",
+    "dsh-pf-route-config/cordis.patch.yml",
+    "dsh-pf-route-config/package.json",
+    "dsh-pf-route-config/package-lock.json",
+    "dsh-pf-route-config/yarn.lock",
+    "dsh-pf-route-config/pnpm-lock.yaml",
+    "dsh-pf-route-config/node_modules/**",
+    "dsh-pf-route-config/dist/**",
+    "dsh-pf-route-config/scripts/**",
+    "dsh-pf-route-config/wrappers/**",
+    "dsh-pf-route-config/c4*",
+    "dsh-pf-route-config/C4*",
+    "dsh-pf-route-config/models.json",
+    "dsh-pf-route-config/profiles/**",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02/**",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02-AUDIT/**",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02.md",
+    "docs/engineering/tasks/PF-ROUTE-CONFIG-02-AUDIT.task.json",
+    "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02-AUDIT.md",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-AUDIT.md",
+    "docs/engineering/tasks/PF-ROUTE-CONFIG-02-REWORK-01.task.json",
+    "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02-REWORK-01.md",
+    "dsh-pf-route-config/src/**",
+    "dsh-pf-route-config/test/**",
+    "dsh-pf-route-config/docs/**",
+    "dsh-pf-route-config/src/routing.js",
+    "dsh-pf-route-config/test/routing.test.mjs",
+    "dsh-pf-route-config/docs/DETAIL.md",
+    "dsh-pf-route-config/src/service.js",
+    "docs/engineering/plans/**",
+    "docs/engineering/knowledge/**",
+    "kit/**",
+    "experience/**",
+    "ledger/**",
+    "install/**",
+    "release/**",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01.md",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/**",
+    "docs/engineering/tasks/PF-ROUTE-CONFIG-02-REWORK-01-AUDIT.task.json",
+    "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02-REWORK-01-AUDIT.md",
+    "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-01-AUDIT.md",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01-AUDIT/**",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02/checks.txt",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02/manifest.json",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/checks.txt",
+    "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-01/manifest.json",
+    "docs/engineering/tasks/PF-ROUTE-CONFIG-02-REWORK-02.task.json",
+    "docs/engineering/tasks/任务书-PF-ROUTE-CONFIG-02-REWORK-02.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "AUD2-F2。仅改 README 的 Scope 原句，用 formerly rejected tokens 等中性表述区分仅 A 和仅 B。保留 0.3 仅 A、最短往返不保证实值精确，沿用 DETAIL 中 2^60 完整整数仅 B 的口径，保留线性规范化、算术界及无墙钟保证。留改前后原文与差异。",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/checks.txt"
+    },
+    {
+      "id": "C2",
+      "statement": "AUD2-F3。新 manifest.json 补正旧清单遗漏。baselines 全列 H/S/F1/S_audit/A1/S_rework/F2/S_rereview/A2/S_rework2 完整提交号。四既有件逐列显式 AtS_rework 等指纹，旧原件不变。files 逐列四件动作、基线、用途，内封 README 和 checks，清单自身及回执仅指外部终检。",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/manifest.json"
+    },
+    {
+      "id": "C3",
+      "statement": "AUD2-F1。区分历史更正和本轮实测。运行结束才记录命令、环境、时间、退出状态、完整双流和各自原字节数。checks.txt 按次追加，保留初检、失败、修正及重试，不预写、不制造失败。先冻结 checks，再定清单和回执，终检只在外部留证。",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/checks.txt"
+    },
+    {
+      "id": "C4",
+      "statement": "README 改后实跑 routing 全文件、JS 语法、插件全套、typecheck、docs:check。核差异、索引、未跟踪项和忽略项，显式 S_rework2 做 check-return，区分初稿检查和冻结后终检。仅报告真实覆盖范围。",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/checks.txt"
+    },
+    {
+      "id": "C5",
+      "statement": "新回执十节覆盖五条判据、三项 P2、经验处置、未验及外部指针。四件与 allowed_paths 展开、checks、manifest、实际 Git 差异和 DOC-01 对账。只报待独立复核，保留 A2 验证失败事实。",
+      "evidence": "docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/manifest.json"
+    }
+  ],
+  "non_goals": [
+    "本轮仅补 C3 验收中的三项 P2。原成品状态不回退，已关闭的 AUD-F1 不重开，不复跑 F1 慢例、历史探针或 RED，不新增测试。",
+    "不改 A2 或修 runner，不编写下轮审核合同，不扩大到 C4、DSH、UI、真实配置、部署或全仓 npm test。"
+  ],
+  "red_lines": [
+    "仅原 builder --resume 在签发的隔离仓施工。三条声明只许一改三增，证据目录只准 checks.txt、manifest.json。forbidden_paths 与其余所有未列路径禁写，含旧证据、回执、包书及新 setup 两件。",
+    "禁止改生产、服务、测试、夹具、DETAIL、工具链和规则。不得触碰主仓、真实 models、凭据、作者区、lead 区、账本或 kit，禁止联网、付费模型、安装、发布和启动宿主。仅既有测试可用隔离合成临时夹具。",
+    "不新增经验 ID，不另起会话、派工或调用 auditor，不暂存、commit、push、gate、review、签发或自验收。不得用 stdout 摘要覆盖磁盘回执。",
+    "禁止预写结果、覆盖失败、编造重试、借旧记录冒充本轮实测或缩减声明消警。会话、授权、基线、工具、证据或边界不符即停报 lead。"
+  ],
+  "self_check": [
+    "git rev-parse HEAD",
+    "git -c core.quotePath=false status --porcelain=v1 --untracked-files=all --ignored=matching",
+    "node --test dsh-pf-route-config/test/routing.test.mjs",
+    "node --check dsh-pf-route-config/src/routing.js",
+    "node --test dsh-pf-route-config/test/*.test.mjs",
+    "npm run typecheck",
+    "npm run docs:check",
+    "git diff --check \"${SETUP_OID:?}\"",
+    "git -c core.quotePath=false diff --name-status --no-renames \"${SETUP_OID:?}\"",
+    "git diff --cached --exit-code \"${SETUP_OID:?}\"",
+    "git -c core.quotePath=false ls-files --others --exclude-standard",
+    "git -c core.quotePath=false diff \"${SETUP_OID:?}\" -- dsh-pf-route-config/README.md",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-ROUTE-CONFIG-02-REWORK-02.task.json --receipt=docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md --base=\"${SETUP_OID:?}\" --json",
+    "wc -c dsh-pf-route-config/README.md docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/checks.txt docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/manifest.json docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md",
+    "shasum -a 256 dsh-pf-route-config/README.md docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/checks.txt docs/engineering/evidence/PF-ROUTE-CONFIG-02-REWORK-02/manifest.json docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md"
+  ],
+  "doc_impact": {
+    "update": [
+      "dsh-pf-route-config/README.md",
+      "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md"
+    ],
+    "note": "DOC-01 仅 README 与本轮回执。两件新证据在四件清单中逐项对账。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true
+  },
+  "experience": {
+    "note": "lead 派工前在隔离仓实跑只读 lesson suggest --include-kit 并留日志 lead/logs/rework2-suggest-*.json/stderr。operator=ok 共7条；--role=builder 无命中；--path=README.md 无命中；--tag=留证 无命中；--tag=证据 命中 OP-006；--tag=回执 命中 OP-006 与 L-002；--tag=文档影响 命中 OP-006；--tag=清单 命中 OP-004。project 仅回执命中 L-002。kit=unavailable（Starter-kit 通用经验目录不存在，CLI 明确未检索，不称无匹配）。只选 OP-006（operator）：把回执/证据/实际变更与任务契约逐项对账，直接用于本轮新 checks/manifest/回执不预写、不循环和三项 AUD2 关闭证据。拒 OP-004（托管块幂等合并/安装器配置，与本轮无关），拒 L-002（共享校验器/lesson add warning，本轮不改共用判定）。added=[]，不新增经验、不写经验账本或 kit。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 证据 / tag 回执",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "第二轮真审 AUD2-F1/F3 暴露证据文件先于检查被写、旧清单基线与产物不全；本轮新 checks/manifest/回执须真实后写、把失败/重试与外部终检标注清楚，不提前写结果、不修改冻结旧件。此经验只用于交付对账，不授权扩大改动或跳过角色审查。",
+        "evidence": "operator ledger OP-006；lead/logs/rework2-suggest-tag-证据.json；lead/logs/rework2-suggest-tag-回执.json"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-004",
+        "reason": "讲托管配置块幂等合并；本轮只更正路由插件文档措辞和新增交付留证，不涉及配置块/安装器。"
+      },
+      {
+        "id": "L-002",
+        "reason": "讲共享纯函数对 unknown 及 lesson add 格式 warning 的收敛；本次不改共享判定或 lesson add，故不相关。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-ROUTE-CONFIG-02-REWORK-02.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "pf-route-number-01.OJTUhx-rework2/PF-ROUTE-CONFIG-02-REWORK-02/v1",
+    "content_sha256": "99c2f4530118f22260846a85e1bf9faf4b0fc80ae1907abc555a5266b710be1a"
+  }
+}
