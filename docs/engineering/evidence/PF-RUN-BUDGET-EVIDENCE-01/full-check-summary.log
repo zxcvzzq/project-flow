@@ -1,0 +1,12 @@
+$ npm run check   # single exclusive run, OP-008 (see note in C5.md)
+ℹ tests 2410
+ℹ suites 0
+ℹ pass 2410
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 306265.806792
+FULL_EXIT=0
+
+Note: an earlier invocation was cut off by the parent tool 120s window before completion; its pending-promise lines are not a verdict. After confirming no residual node --test process, the full check was rerun alone with enough window.
