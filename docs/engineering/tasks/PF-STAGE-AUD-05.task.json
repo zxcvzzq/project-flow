@@ -1,0 +1,368 @@
+{
+  "id": "PF-STAGE-AUD-05",
+  "title": "E1-B 第一片前台预算接线独立交付审计：PF-RUN-BUDGET-01",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-RUN-BUDGET-01"
+  ],
+  "role": "auditor",
+  "owner": "independent-auditor",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "773b8f618f1f3efdde016c98a2396b8ce0a3d0e1",
+    "tree": "e85769d72a40323ca92bce13e22a65028f1d31d0"
+  },
+  "objective": "对 E1-B 第一片 PF-RUN-BUDGET-01 做单包独立只读交付审计：固定 S4、S4→I→D 单链、final tree/clean 与 verified_against=I；复算 task/book 的 canonical 联合摘要与字节；按 21 路径核 allowed_paths/forbidden、doc_impact 与只读边界；在 final worktree 重跑被审 check-return、24 项新增测试、24+既有 run 的 80 项定向测试及 typecheck/docs:check，逐条抽验 C1–C6；独立读回 builder 已提交的 full-check.log 自报哈希/数值并审慎区分其与审核席独立全量重跑；只审此一包给一个 ACCEPTED / CHANGES_REQUESTED / BLOCKED 结论与 P0/P1/P2 Findings。仅写本审计回执/证据，不改被审内容；单包结论不外推为完整 E1-B 或 E1 已收口。",
+  "required_reading": [
+    {
+      "path": "skills/project-flow-auditor/SKILL.md",
+      "section": "auditor 只读职责、三选一结论与回执必需节"
+    },
+    {
+      "path": "AGENTS.md",
+      "section": "仓库角色、路径、交付、经验、硬规则"
+    },
+    {
+      "path": "docs/engineering/plans/PF-FIXED-LAYOUT.md",
+      "section": "E1 固定布局与 E1-B 第一片的边界背景"
+    },
+    {
+      "path": ".scratch/next-phase-20261222/lead/dispatch-PF-RUN-BUDGET-01.md",
+      "section": "lead 对被审包的派工/范围背景（只读，不凌驾 task JSON）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-STAGE-AUD-04.task.json",
+      "section": "此前独立审计任务格式"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-STAGE-AUD-04.md",
+      "section": "此前独立审计任务书格式"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-STAGE-AUD-04.md",
+      "section": "此前独立审计回执格式"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-STAGE-AUD-04/**",
+      "section": "此前独立审计证据结构"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-STAGE-AUD-03.task.json",
+      "section": "前一轮独立审计任务格式参照"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-STAGE-AUD-03.md",
+      "section": "前一轮独立审计任务书格式参照"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-STAGE-AUD-03.md",
+      "section": "前一轮独立审计回执格式参照"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-STAGE-AUD-03/**",
+      "section": "前一轮独立审计证据参照"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-RUN-BUDGET-01.task.json",
+      "section": "被审任务包（唯一机器判据，S4 原文）"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md",
+      "section": "被审任务书（S4 原文）"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md",
+      "section": "被审 final 回执（status=DONE_WITH_UNVERIFIED，verified_against=I）"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-BUDGET-01/**",
+      "section": "被审六条 C1–C6 证据、退出/测试/full-check 等附件（final worktree）"
+    },
+    {
+      "path": "src/core/run-budget.ts",
+      "section": "新增纯 helper：requestId 与 usage 映射（final worktree/D）"
+    },
+    {
+      "path": "src/commands/run-budget.ts",
+      "section": "新增预算接线 helper：resolve/reserve/settle（final worktree/D）"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "被改：前台 run attempt 循环 reserve/settle 与异常收尾（final worktree/D）"
+    },
+    {
+      "path": "src/cli.ts",
+      "section": "被改：两个显式预算选项、--managed 混用拒绝与 help（final worktree/D）"
+    },
+    {
+      "path": "tests/run-budget.test.ts",
+      "section": "被审新增 24 项离线测试（final worktree/D）"
+    },
+    {
+      "path": "tests/run.test.ts",
+      "section": "已允许但未改的既有前台 run 回归测试（仅作对照）"
+    },
+    {
+      "path": "src/core/budget-gate.ts",
+      "section": "既有已验收预算闸的 reserve/settle/replay 合同（只读前置）"
+    },
+    {
+      "path": "src/core/run-usage.ts",
+      "section": "captureRunUsage 的 RunUsage/tokens.total 形状（只读对照）"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "section": "canonicalAuthoringTaskBookDigest 与 planning-only 区别"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "task 解析与 allowed/forbidden/doc_impact 语义"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "check-return 合同（审计席和被审包使用）"
+    },
+    {
+      "path": "src/commands/managed-job.ts",
+      "section": "明确未改的 managed 入口边界（只读对照）"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log",
+      "section": "builder 随 D 提交的全量自检原始日志（需核 SHA/数值/绑定限制）"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-BUDGET-01/targeted-tests.log",
+      "section": "定向测试原始输出（需自行实跑对照）"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-05.md",
+    "docs/engineering/evidence/PF-STAGE-AUD-05/**"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/**",
+    "tests/**",
+    "skills/**",
+    "scripts/**",
+    "plugin/**",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/PF-STAGE-AUD-01/**",
+    "docs/engineering/evidence/PF-STAGE-AUD-02/**",
+    "docs/engineering/evidence/PF-AUTHOR-ROLE-02/**",
+    "docs/engineering/evidence/PF-EXEC-BRIEF-01/**",
+    "docs/engineering/evidence/PF-RECEIPT-HELPER-01/**",
+    "docs/engineering/evidence/PF-TOKEN-02/**",
+    "docs/engineering/evidence/PF-BUDGET-GATE-01/**",
+    "docs/engineering/evidence/PF-RUN-EVIDENCE-01/**",
+    "docs/engineering/evidence/PF-RUN-CONTINUE-01/**",
+    "docs/engineering/tasks/PF-AUTHOR-ROLE-02.task.json",
+    "docs/engineering/tasks/任务书-PF-AUTHOR-ROLE-02.md",
+    "docs/engineering/tasks/交付-PF-AUTHOR-ROLE-02.md",
+    "docs/engineering/tasks/PF-EXEC-BRIEF-01.task.json",
+    "docs/engineering/tasks/任务书-PF-EXEC-BRIEF-01.md",
+    "docs/engineering/tasks/交付-PF-EXEC-BRIEF-01.md",
+    "docs/engineering/tasks/PF-RECEIPT-HELPER-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RECEIPT-HELPER-01.md",
+    "docs/engineering/tasks/交付-PF-RECEIPT-HELPER-01.md",
+    "docs/engineering/tasks/PF-TOKEN-02.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02.md",
+    "docs/engineering/tasks/交付-PF-TOKEN-02.md",
+    "docs/engineering/tasks/PF-BUDGET-GATE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-BUDGET-GATE-01.md",
+    "docs/engineering/tasks/交付-PF-BUDGET-GATE-01.md",
+    "docs/engineering/tasks/PF-RUN-EVIDENCE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-01.md",
+    "docs/engineering/tasks/交付-PF-RUN-EVIDENCE-01.md",
+    "docs/engineering/tasks/PF-RUN-CONTINUE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-01.md",
+    "docs/engineering/tasks/交付-PF-RUN-CONTINUE-01.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-01.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-01.md",
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-01.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-03.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-03.md",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    ".scratch/**",
+    "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/**",
+    "docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md",
+    "docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-02.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-02.md",
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-02.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-04.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-04.md",
+    "docs/engineering/evidence/PF-STAGE-AUD-03/**",
+    "docs/engineering/evidence/PF-STAGE-AUD-04/**",
+    "docs/engineering/evidence/PF-RUN-BUDGET-01/**",
+    "docs/engineering/tasks/PF-RUN-BUDGET-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md",
+    "docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-05.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-05.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "固定水位、提交图与字节绑定。只用只读 git/Node 命令独立复核：S4=773b8f618f1f3efdde016c98a2396b8ce0a3d0e1 对象存在且 tree=e85769d72a40323ca92bce13e22a65028f1d31d0；branch pf-run-budget-01 的 final D=d5895a4607facd818103dab4c772ad8ebe0a226b，tree=80be1a127d5316a08a380b28eedf18dc2ca4a78c；`git log --reverse --format='%H %P %s' S4..FINAL` 应为唯一链 S4→I=1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc→D=d5895a46…，与固定表逐项一致，S4 是祖先，I/D 对象存在且为 commit，worktree `git status --porcelain -uall` 为空。写出 final 回执 `verified_against` 的实值：1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc（I），核可达且不得把 D 或 final 当该字段。明确区分作者观察 H：该包 task JSON 的 repo.head=377e1c74ca7f99a0f44a535042c89bd9d2daee20、repo.tree=42d0536f3dfbe9b09e480be2e5c6d93230d53f38，均不是 S4，不得拿 H 代替 S4 做 diff/check-return。对 PF-RUN-BUDGET-01.task.json 和任务书在 S4 与 final 的字节分别求 SHA-256 并确认相同；用当前 canonicalAuthoringTaskBookDigest(taskRaw,bookRaw) 独立复算，须等于 task.authoring.content_sha256 与书 frontmatter 同值（起草时 4a32e1672cce45fe2b3afdd19711825d38a418ed437af707af97e16dcb059644，须自行复算），确认 seat=Astra、output_ref=astra-01/PF-RUN-BUDGET-01/v1、无 waiver。对每个 final 用 `git show FINAL:<path>` 与 worktree 读回（至少 task/book、回执、C1–C6 证据、新增测试）记录 blob/SHA-256 对照。退出码不接管道；任何不匹配、悬空、不可达、缺对象写 Findings，不得以回执自报替代。证据 docs/engineering/evidence/PF-STAGE-AUD-05/chain-integrity.md。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-05/chain-integrity.md"
+    },
+    {
+      "id": "C2",
+      "statement": "范围、allowed_paths/forbidden、doc_impact 与只读边界。在 final worktree cwd 记录完整 `git -c core.quotePath=false diff --name-status --no-renames S4..HEAD`、`--stat` 与 `git diff --check S4`：实际应 21 路径，恰为修改 `src/cli.ts`、`src/commands/run.ts`，新增 `src/core/run-budget.ts`、`src/commands/run-budget.ts`、`tests/run-budget.test.ts`，以及 16 个文档新增（`docs/engineering/evidence/PF-RUN-BUDGET-01/` 下 C1–C6.md、check-return.log、docs-check.log、full-check.log、help.log、red-before-green.log、scope-check.log、targeted-tests.log、task-validate.log、typecheck.log 与 `docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md`）；`tests/run.test.ts` 虽在 allowed_paths 但未改。逐路径对照该包 task JSON 的 allowed_paths/forbidden_paths 与 doc_impact，不得有未声明/禁止改动，无异常模式/二进制/重命名且无新依赖。特别核 21 路径都在该包 allowed_paths 内、没有改 task/book（S4 字节）、旧 `src/core/budget-gate.ts`、`src/commands/managed-job.ts`、其它入口/核心/任务/证据/配置；核对 doc_impact 的 note 与实际 diff/回执一致。执行 `git diff --check S4` 与 `node src/cli.ts task validate --task=docs/engineering/tasks/PF-RUN-BUDGET-01.task.json --json`，记录退出码、errors/warnings；读回 worktree clean。审核席自己的写集仅 `docs/engineering/tasks/交付-PF-STAGE-AUD-05.md` 与 `docs/engineering/evidence/PF-STAGE-AUD-05/**`；不修改被审 worktree/main，不 checkout/reset/stash/commit/push/gate，并记录前后允许域内实际写入。证据 docs/engineering/evidence/PF-STAGE-AUD-05/scope-and-boundaries.md。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-05/scope-and-boundaries.md"
+    },
+    {
+      "id": "C3",
+      "statement": "被审回执形式与 check-return。在 final worktree cwd 独立执行 `node src/cli.ts check-return --task=docs/engineering/tasks/PF-RUN-BUDGET-01.task.json --receipt=docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md --base=773b8f618f1f3efdde016c98a2396b8ce0a3d0e1 --json`，保留原始退出码与完整 JSON 摘要。如实记录 exit（lead 起草时复核为 exit 0、errors 0、warnings 0，须实际重跑，不能照抄），任何 warning/error 逐条评估。读回 final 实际文件：回执 frontmatter 六项（title、doc_type=delivery_receipt、status=DONE_WITH_UNVERIFIED、owner=builder-run-budget-01、last_verified=2026-12-23、verified_against=1cafb42e…），`## 变更文件`（按 CR-12 排除回执自身的边界核对 20 条与走查）、doc_impact、逐条 C1–C6 结论、`## 未验证`、`## 自决记录`、`## 需要人工复核`、`## 需要决定`、`## 本次发现`、`## 经验系统交付检查` 是否齐全且无自相矛盾；核对 verified_against 与 C1 一致；不得把 builder 的 DONE_WITH_UNVERIFIED 写成已被审计通过。审核席自己的回执另按本包 delivery 对当前交付 base 运行 check-return 并记结果；不要把被审链的 S4 当成本审计交付 base。证据 docs/engineering/evidence/PF-STAGE-AUD-05/check-return.md。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-05/check-return.md"
+    },
+    {
+      "id": "C4",
+      "statement": "被审包 6 条 C1–C6 逐条抽验与两档定向测试。对 PF-RUN-BUDGET-01.task.json 的 C1–C6 原文、回执逐条结论、criterion.evidence 指向的 C1.md–C6.md 及实际 diff 逐条读回，产出 1×6 行核对表：声明/定位（file:line）、本席执行的只读命令或读回、退出码/关键输出、met/not met/unverified。必须实际在 final worktree cwd 运行 `node --test tests/run-budget.test.ts`（申报 24/24）与 `node --test tests/run-budget.test.ts tests/run.test.ts`（申报 80/80），以及 `npm run typecheck`、`npm run docs:check`；逐一记 exit、tests/pass/fail/skipped/todo，不能只跑一个或只抄回执。抽验至少覆盖：只在真实前台 `flow run` 接线（`--managed` 混用 exit 2；无预算选项 legacy JSON 无 `budget`；显式成对 flag、无默认 cap、不自动 init/recharge/reset）；每次非 dry-run attempt 在 queue/start 与 spawn 之前 reserve，requestId 按 runId+attempt 唯一，拒绝不写 attempt 账本、不 spawn、不 fallback；每个成功预留必须且只 settle 一次（同 ledger/requestId）；仅 unit=tokens 且 `RunUsage.tokens.total` 为已知非负安全整数才按实际，否则按 per-request 最坏，timeout/spawn error 为 incomplete；预留后本地异常仍结清，账本损坏/锁/写失败 fail closed，不二次扣；输入/账本预检失败为 RunInputError exit 2，运行期预算拒绝/结算失败/超支为 RunResult.budget（ok=false、CLI exit 1、稳定 `budget.error.code` 与每 attempt 摘要）且停止后续候选；测试以临时目录/账本与假本地 executor 运行、无真实模型/网络。不得改文件修复；发现缺陷照 Findings 记。证据 docs/engineering/evidence/PF-STAGE-AUD-05/criterion-evidence.md。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-05/criterion-evidence.md"
+    },
+    {
+      "id": "C5",
+      "statement": "全量日志复核、未验证与单包三选一裁决。只读核对 builder 回执 `交付-PF-RUN-BUDGET-01.md` 与其 C5 证据：回执自报 `npm run check` 独占 exit 0、tests 2246/pass 2246/fail 0/cancelled 0/skipped 0/todo 0、duration_ms 276660.735666；最终回执 frontmatter 为 status=DONE_WITH_UNVERIFIED、verified_against=I，并披露首次工具层 120s 中断后确认无残留再独占重跑。`docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log` 已随 D 提交（不是外部 /tmp）：须独立 ls/wc/sha256 与 tail 读回，起草时 280960 B、SHA-256=682d9538cdb6857bca3583de93c0659194cc135266afc6c5d5918649db09caa8、summary 与自报一致；检查其是否含命令、环境、退出码、commit/时间绑定及 I→D 仅 16 个文档（C1–C6、九份 log、回执）的 diff；日志无绑定/无显式 exit 则保留该限制，不得靠猜测补全。lead 未另跑全量，审核席也不要求重跑 `npm run check`（如自愿只能独占，OP-008，并如实记成功/失败/权限原因）。无论读回日志多完整，都只能写 builder 已提交日志/自报，不得写成审核席独立重跑或已独立验证 exit（除非实跑）。本审计只审 PF-RUN-BUDGET-01 单包（E1-B 第一片）：`## Review conclusion` 首行只能三选一 ACCEPTED —— / CHANGES_REQUESTED —— / BLOCKED ——，给出该包理由；逐条 C1–C5 met/not met/unverified 必须与 Findings/未验证一致，不得 ACCEPTED_WITH_UNVERIFIED。写清 E1-B 仅审前台 run 显式本地预算接线这一片；不认证完整 E1-B、--managed、run-evidence、run-continue、真实模型/计费对账/宿主或完整 E1，不把单包结论外推。`## 独立性记录` 记实际只读写入范围、前后 git status、可证/不能证的席位独立性；output_schema 14 节齐全。证据 docs/engineering/evidence/PF-STAGE-AUD-05/full-check-and-verdict.md。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-05/full-check-and-verdict.md"
+    }
+  ],
+  "non_goals": [
+    "不修改任何被审内容（PF-RUN-BUDGET-01 的 task/book、源码、测试、回执、证据）和 lead 的 main；不修缺陷、不改判据、不补证据、不改写被审结论。",
+    "不重做前台 flow run 预算接线实现/交付，不运行 flow gate / flow auto run / flow run / flow push，不 commit、不 push、不接触真实远端、不新增依赖、不调用真实模型。",
+    "不把全量 npm run check 重跑作为必做（耗时且只读权限可能不允许）；只按 C5 复核 builder 已提交 full-check.log 的自报与读回，若自愿尝试须原样记成功/失败/权限原因，不得绕过；不并发全量（OP-008）。",
+    "不写 docs/engineering/experience/GEN-*.md、不写经验账本或其它台账，不晋升经验；只写本审计的回执与证据。",
+    "不把 PF-RUN-BUDGET-01 单包 ACCEPTED 说成完整 E1-B 或完整 E1 已验收；--managed、run-evidence、run-continue、真实模型/计费对账/宿主不在本包，也不对模型能力作评价。",
+    "不把未找到、不可读、不可复算或无日志绑定写成已排除/已独立核对/已通过。"
+  ],
+  "red_lines": [
+    "写入仅限 allowed_paths：docs/engineering/tasks/交付-PF-STAGE-AUD-05.md 与 docs/engineering/evidence/PF-STAGE-AUD-05/**；其它一切（含本任务包/书、PF-RUN-BUDGET-01 的 task/book/源码/测试/回执/证据、main 与 worktree、docs/kit、配置、账本）只读。",
+    "审计必须自己执行命令；不得把 builder/lead 的回执、证据文件或日志摘要当本席独立复算，每条结论给 file:line 或完整 OID/commit、命令原文、退出码与关键输出。",
+    "退出码原样取得（形如 command; echo exit=$? 或先保存再看），不得被 head/tail/tee 一类管道吞掉；stdout/stderr 的失败分别记录。",
+    "不虚构、不涂改：读不到或未实际执行就写 unverified，不写 ACCEPTED_WITH_UNVERIFIED 之类合同外结论；不满足如实记 Findings 并按 C5 三选一，不越权修复、不放宽判据、不修改本任务包。",
+    "不 checkout/reset/stash/commit/push/gate，不在被审 worktree 写文件；权限不足、对象缺失、基线冲突时停下记 BLOCKED 或报告 lead。",
+    "不得把 lead/builder 的自报写成审核席已独立复跑；不得把已提交 full-check.log 的读回写成审核席已独立重跑 npm run check；独立性/模型血缘不能证者交人工复核。"
+  ],
+  "doc_impact": {
+    "note": "只新增本审计任务的回执与证据文件，不改产品/设计文档、既有任务包、任务书、回执、证据或经验账本。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "estimate": {
+    "minutes": 60,
+    "extensionMinutes": 20,
+    "confidence": "medium",
+    "basis": "单包 PF-RUN-BUDGET-01 改动 21 路径：5 个源码/测试与 16 个证据/回执文档；需核提交链/联合摘要、范围与 check-return，实跑 24 与 80 项定向测试及 typecheck/docs:check，逐条抽验 C1–C6，并读回已提交 full-check.log；不把全量重跑作为必做。时间为估算，不是新的调用、权限或花费授权。",
+    "calls": null,
+    "tokens": null
+  },
+  "output_schema": {
+    "sections": [
+      "Review conclusion",
+      "一句话结果",
+      "逐条判据结论",
+      "变更文件",
+      "验证证据",
+      "Findings",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定",
+      "独立性记录"
+    ],
+    "max_words": 3000
+  },
+  "experience": {
+    "note": "2026-12-23 在本仓 cwd 实际运行只读三源检索：`node src/cli.ts lesson suggest --include-kit --role=auditor --tag=<审计|独立|证据|哈希|交付|复核|门禁|测试|回执|校验|预算|账本|储备|结算|范围|基线|提交|风险|失败|并发|超时|退出码> --limit=5 --json`（各 tag 单独运行，exit 0）。命中：独立→L-001；证据/交付→OP-006；门禁→OP-008；测试→OP-003、OP-008、OP-009、L-001；回执→OP-006、L-002；校验→OP-002、OP-006、OP-009；预算/账本/结算→OP-010；范围→OP-007；提交→L-001；失败→OP-005、OP-008、OP-010、L-002；并发/超时→OP-008；退出码→OP-002；审计/哈希/复核/储备/基线/风险无命中。operator.state=ok（10 条），project 返回 L-001/L-002，kit.state=unavailable（目录不存在，未检索，不能写“无匹配”）。注入 OP-006、OP-008、OP-010；其余 rejected；added=[]，未改账本/kit/GEN。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 证据/交付",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "C2/C3 要把被审 task 的 doc_impact、21 路径实际 diff 与回执 `## 变更文件` 逐路径核对，不能只看声明存在。",
+        "evidence": "operator ledger OP-006；2026-12-23 lesson suggest --include-kit --role=auditor --tag=证据/交付"
+      },
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 门禁/并发/超时",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C5 要区分 builder 已提交 full-check.log 的自报/读回与审核席独立复跑；如自愿重跑全量必须独占，并如实记录超时/中断。",
+        "evidence": "operator ledger OP-008；2026-12-23 lesson suggest --include-kit --role=auditor --tag=门禁/并发/超时"
+      },
+      {
+        "id": "OP-010",
+        "hit": "operator; tag 预算/账本/结算",
+        "rule": "输入与账本预检失败用 RunInputError（exit 2、input 错误结构）；reserve 拒绝与 settle 失败/超支折叠进 RunResult.budget（ok=false、CLI exit 1、保留 budget.error.code 与每 attempt 记录）并停止后续候选，避免把运行期拒绝误报成参数错误或丢失稳定 code。",
+        "why": "C4 需核对 CLI 输入/账本预检 exit 2 与运行期预算拒绝/结算失败/超支 exit 1、稳定 gate code 的边界，避免把预算拒绝误当参数错误。",
+        "evidence": "operator ledger OP-010；2026-12-23 lesson suggest --include-kit --role=auditor --tag=预算/账本/结算"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-002",
+        "reason": "新增非阻断 warning 的 stderr 消费者属于实现侧；本审计只读。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "不安装 git hook；linked worktree hook 路径不属本审计动作。"
+      },
+      {
+        "id": "OP-005",
+        "reason": "文档检查器实现经验不属于本次只读交付审计的写作/核验动作。"
+      },
+      {
+        "id": "OP-007",
+        "reason": "dev-server 监听/profiles 目录的 HMR 配置不在本审计范围。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "临时锁/封存顺序属既有实现；本审计只读核验预算闸语义，不改封存流程。"
+      },
+      {
+        "id": "L-001",
+        "reason": "共享纯函数做法属于实现侧；本审计只读复核，不写实现。"
+      },
+      {
+        "id": "L-002",
+        "reason": "接受 unknown 的共享纯函数属实现侧；本审计只读复核，不写实现。"
+      }
+    ],
+    "added": []
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-STAGE-AUD-05/v1",
+    "content_sha256": "264c529ea3995e091ffe7b9694e39d139e5bd8534288c54765da095234f48539"
+  }
+}
