@@ -9,7 +9,7 @@ verified_against: 63f4c0e1452446d4e9514ea874b1b5ffa540753f
 
 ## 一句话结果
 
-新增离线本地预算预留/结算/账本核心与独立 CLI：显式批准参数（无默认额度）、按单次帽预留且单活动、仅明确 complete+合法 usage 才按实际结算、其余按最坏预留全额结算、usage 超 cap 如实记录并标 exceeded 阻断后续预留、账本 append-only JSONL + 独占锁 + fsync + 纯重放 fail closed；定向测试 37/37、typecheck、docs:check、task validate 均通过。全量 `npm run check` 被 lead 因并发检查终止、未取得通过，状态 DONE_WITH_UNVERIFIED，待 lead 独占代跑。
+新增离线本地预算预留/结算/账本核心与独立 CLI：显式批准参数（无默认额度）、按单次帽预留且单活动、仅明确 complete+合法 usage 才按实际结算、其余按最坏预留全额结算、usage 超 cap 如实记录并标 exceeded 阻断后续预留、账本 append-only JSONL + 独占锁 + fsync + 纯重放 fail closed；定向测试 37/37、typecheck、docs:check、task validate 均通过，全量 `npm run check` 已由 lead 独占全权限在受测实现提交上代跑通过（exit 0，2091 tests / 2091 pass / 0 fail）。仍保留平台/真实计费等未验证项，状态 DONE_WITH_UNVERIFIED。
 
 ## 变更文件
 
@@ -38,7 +38,7 @@ verified_against: 63f4c0e1452446d4e9514ea874b1b5ffa540753f
 | C2 预留、单活动与本地拒绝 | 满足 | `docs/engineering/evidence/PF-BUDGET-GATE-01/C2.md` |
 | C3 流完成才结算与最坏情形 | 满足 | `docs/engineering/evidence/PF-BUDGET-GATE-01/C3.md` |
 | C4 fsync、重启重放与故障边界 | 满足 | `docs/engineering/evidence/PF-BUDGET-GATE-01/C4.md` |
-| C5 离线测试与全量自检 | 定向测试/typecheck/docs:check/task validate 通过；全量 `npm run check` 未取得通过（未验证） | `docs/engineering/evidence/PF-BUDGET-GATE-01/C5.md` |
+| C5 离线测试与全量自检 | 满足：定向测试 37/37、typecheck、docs:check、task validate 通过；全量 `npm run check` 由 lead 独占全权限代跑 exit 0（2091/2091 pass） | `docs/engineering/evidence/PF-BUDGET-GATE-01/C5.md` |
 | C6 范围、交付门与只读输入 | 满足（仅 allowed_paths 新增普通文件、本地提交、task validate 通过）；check-return 结果见验证证据 | `docs/engineering/evidence/PF-BUDGET-GATE-01/C6.md` |
 
 ## 验证证据
@@ -51,13 +51,12 @@ verified_against: 63f4c0e1452446d4e9514ea874b1b5ffa540753f
 - `npm run docs:check` → exit 0，见 `docs/engineering/evidence/PF-BUDGET-GATE-01/docs-check.log`。
 - `node src/cli.ts task validate --task=docs/engineering/tasks/PF-BUDGET-GATE-01.task.json --json` → exit 0，`ok:true, errors:[], warnings:[]`，见 `docs/engineering/evidence/PF-BUDGET-GATE-01/task-validate.log`。
 - 真实 CLI 场景逐命令退出码/输出及坏账本前后 sha256：`docs/engineering/evidence/PF-BUDGET-GATE-01/cli-scenario-transcript.txt`。
+- 全量 `npm run check`（lead 独占全权限代跑，事实来自 lead 通知）：在受测实现提交 D=`63f4c0e1452446d4e9514ea874b1b5ffa540753f`（当时 HEAD=`9c7502646297edcda5d54b681ef64328aa102274`，worktree clean、无其他全量进程）上 → exit 0，`tests 2091 / pass 2091 / fail 0 / cancelled 0 / skipped 0`，`duration_ms 270091.398583`；日志 `/tmp/pf-lead-recheck-pf-budget-gate-01.log`，退出码文件 `/tmp/pf-lead-recheck-pf-budget-gate-01.exit`（内容 0）。此前并发争用下的误红未在独占复跑重现，详见 `docs/engineering/evidence/PF-BUDGET-GATE-01/C5.md`（历史中断日志保留在 `full-check-not-passed.txt`）。
 - 范围与空白检查：见 `docs/engineering/evidence/PF-BUDGET-GATE-01/C6.md` 的实际 `git diff --name-status --no-renames S` 与 `git diff --check S` 输出（exit 0，仅 allowed_paths 内新增普通文件）。
-- check-return 自检：对 `--repo . --base=1e8f2db8b210d851b3f1fec68984d0da6196a7fe` 运行 `node src/cli.ts check-return --task docs/engineering/tasks/PF-BUDGET-GATE-01.task.json --receipt docs/engineering/tasks/交付-PF-BUDGET-GATE-01.md --repo . --base=1e8f2db8b210d851b3f1fec68984d0da6196a7fe`；本回执写入后先在工作树自检、提交证据/回执后再对最终 HEAD 复跑确认（结果随交付消息报 lead；本回执不再改写以免 blob 漂移）。
+- check-return 自检：对 `--repo . --base=1e8f2db8b210d851b3f1fec68984d0da6196a7fe` 运行 `node src/cli.ts check-return --task docs/engineering/tasks/PF-BUDGET-GATE-01.task.json --receipt docs/engineering/tasks/交付-PF-BUDGET-GATE-01.md --repo . --base=1e8f2db8b210d851b3f1fec68984d0da6196a7fe --json`；本回执写入后先在工作树自检、提交证据/回执后再对最终 HEAD 复跑确认 exit 0（结果随交付消息报 lead）。
 
 ## 未验证
 
-- 全量 `npm run check` 未取得通过（未验证）：曾在 worktree 启动，lead 通知有 3 个 worktree 并发跑全量 check 导致 load ~227、时序/flaky 测试误红并终止了本支进程组（后台任务状态 killed/SIGTERM，日志无 `FULL_CHECK_EXIT` 行）。中断前日志出现 `tests/fixed-layout-init.test.ts`、`tests/project-status.test.ts` 的 `Promise resolution is still pending but the event loop has already resolved` 及 `tests/managed-job-cli.test.ts` M4 restart recovery 断言不一致；这些在并发争用下发生，不声称通过，也不归因为本实现。按 lead 明确指示未重跑全量，留待 lead 独占、全权限在 `${D}` 上代跑。详见 `full-check-not-passed.txt`。
-- 未在当前沙箱验证 c2-native-observer watchdog 是否受 `/bin/ps` EPERM 影响（全量在跑完前被终止）；需 lead 全权限代跑确认。
 - 未接 `src/cli.ts`、run/dispatch/managed-job 或任何真实执行器；未做真实费用/token 测量、官方计费对账或供应商强制限额验证（任务明确 non-goal）。未在 Linux/Windows 或其他 Node 版本实跑（仅 macOS + Node v24.14.1）。
 
 ## 自决记录
@@ -74,16 +73,16 @@ verified_against: 63f4c0e1452446d4e9514ea874b1b5ffa540753f
 
 ## 需要人工复核
 
-无新增；独立复核、gate 与全量检查由 lead 按流程执行。
+无新增；独立复核与 gate 由 lead 按流程执行（全量检查已由 lead 独占全权限代跑通过）。
 
 ## 需要决定
 
 - needs: lead
-- blocking: true
-- question: 请在独占、全权限环境对本交付（受测实现提交 63f4c0e1452446d4e9514ea874b1b5ffa540753f）代跑 `npm run check`，确认全量检查是否通过（typecheck + tests/*.test.ts 全部测试，含 c2-native-observer watchdog 与并发下曾误红的用例）？
-- options: （A）lead 独占全权限在受测提交上代跑 `npm run check`，通过后通知 builder 最小更新 C5/回执并提交；（B）若失败，返回具体失败项给 builder 修复后重新验证。
-- recommendation: A：本支定向测试 37/37、typecheck、docs:check、task validate 均 exit 0；全量检查因并发争用被 lead 终止，未取得终态，需在无并发负载下由 lead 单独复跑。
-- consequence: 全量检查当前未验证；本交付不得按 DONE/ACCEPTED 或正式验收处理，是否继续验收由 lead 决定。
+- blocking: false
+- question: lead 已于 2026-12-22 在独占、全权限环境对受测实现提交 63f4c0e1452446d4e9514ea874b1b5ffa540753f 代跑 `npm run check`，结果为 exit 0、2091 tests / 2091 pass / 0 fail；据此是否裁决 PF-BUDGET-GATE-01 交付通过并进入后续验收/合并流程？
+- options: （A）依据本次独占全量通过与 C1–C6 证据接受交付并继续流程；（B）要求补充某项验证或修复。
+- recommendation: A：全量已在受测提交上独占通过（先前失败为并发争用误红、未重现），无需 builder 修复；平台/真实计费等未验证项属任务 non-goal，已如实保留。
+- consequence: 无需 builder 再改代码或重跑全量；接受与否由 lead 裁决，若后续发现真实失败仍可退回修复。
 
 ## 派单预算
 
