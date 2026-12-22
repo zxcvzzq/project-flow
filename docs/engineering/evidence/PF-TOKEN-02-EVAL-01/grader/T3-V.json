@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TOKEN-02-EVAL-01-T3",
+  "ok": false,
+  "checks": [
+    {
+      "name": "export parseDiffStats",
+      "ok": false,
+      "error": "Cannot find module '/private/tmp/pf-token-02-eval-01/clones/T3-V/src/core/diff-stats.ts' imported from /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01/docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs"
+    },
+    {
+      "name": "empty and arbitrary text",
+      "ok": false,
+      "error": "Cannot read properties of undefined (reading 'parseDiffStats')"
+    },
+    {
+      "name": "multi-file counts and header exclusions",
+      "ok": false,
+      "error": "Cannot read properties of undefined (reading 'parseDiffStats')"
+    },
+    {
+      "name": "CRLF works",
+      "ok": false,
+      "error": "Cannot read properties of undefined (reading 'parseDiffStats')"
+    }
+  ]
+}

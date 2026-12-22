@@ -1,0 +1,991 @@
+{
+  "schemaVersion": 1,
+  "kind": "pf-eval-harness-run-result",
+  "runLabel": "pf-token-02-eval-01",
+  "configPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/config.json",
+  "configSha256": "dc4e6cd61310ed16e9d4ae6fd52902088c88c0d1d863d4fc1585d5426ea2214b",
+  "manifestPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prepared-manifest.json",
+  "manifestSha256": "3651bef508ea8460040403d927fb6b03d221c738eb52268c41c694f58996288b",
+  "startedAt": "2026-12-22T20:57:07.014Z",
+  "endedAt": "2026-12-22T21:02:26.511Z",
+  "durationMs": 319496,
+  "globalStop": null,
+  "arms": [
+    {
+      "key": "T1-F",
+      "taskLabel": "T1",
+      "arm": "FULL_DISPATCH",
+      "status": "budget_truncated",
+      "errors": [],
+      "startedAt": "2026-12-22T20:57:07.143Z",
+      "endedAt": "2026-12-22T20:57:35.785Z",
+      "durationMs": 28642,
+      "prompt": {
+        "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T1-F.txt",
+        "bytes": 14482,
+        "sha256": "db9d6b292bf1a281fe88e158123ddd9ccd41d07bb8231742646cf60c384a7e1d",
+        "roleGuidancePresent": null
+      },
+      "executor": {
+        "command": "/usr/local/bin/node",
+        "args": [
+          "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs"
+        ],
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "spawnError": null,
+        "durationMs": 28339,
+        "stdoutBytes": 48,
+        "stderrBytes": 97,
+        "stdoutSha256": "d4866d829683f9cbe59eb91ae62746d3a36f37c2e3f623224284a96cd7e378d2",
+        "stderrSha256": "44eb2466222801f32bd5025b98a7c326d56b0761f85a9dfb30d4fa9f99ac23e1",
+        "stdoutPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T1-F/stdout",
+        "stderrPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T1-F/stderr"
+      },
+      "isolation": {
+        "home": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T1-F/home",
+        "dshHome": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T1-F/dsh-home",
+        "tmpDir": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T1-F/tmp",
+        "session": "session-T1-F-86dec790-e517-42fc-a7bd-8065a9aad7ff"
+      },
+      "runEvidence": {
+        "label": "pf-token-02-eval-01-T1-F",
+        "pack": "/private/tmp/pf-token-02-eval-01/run-evidence/pf-token-02-eval-01-T1-F",
+        "manifestSha256": "b7827eaddde6644bdea05fa481828f77e7507b3a6bd9626850629331bcf911d9",
+        "verificationStatus": "verified",
+        "classification": "failure",
+        "verifyExitCode": 0,
+        "verifyOk": true,
+        "reasons": [
+          "exit-code-nonzero:1"
+        ],
+        "verificationErrors": []
+      },
+      "budget": {
+        "before": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 0,
+          "remaining": 360444000,
+          "exceeded": false,
+          "events": 1,
+          "active": null
+        },
+        "after": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 29639916,
+          "remaining": 330804084,
+          "exceeded": false,
+          "events": 47,
+          "active": null
+        },
+        "armSettledU": 29639916,
+        "armSettledRequests": 23,
+        "armReserveCount": 23
+      },
+      "metrics": {
+        "requestsTotal": 24,
+        "forwarded": 23,
+        "localRejected": 1,
+        "localRejectReasons": {
+          "arm_budget_truncated": 1
+        },
+        "tokens": {
+          "status": "known",
+          "input": 58217,
+          "output": 5402,
+          "cacheRead": 948736,
+          "cacheWrite": 0,
+          "source": "upstream-usage",
+          "unknownRequests": 0
+        },
+        "chargeEstimateU": 29639916,
+        "locallyComputedChargeEstimateU": 29639916,
+        "settleChargedU": 29639916,
+        "settleReasons": {
+          "complete-usage": 23
+        },
+        "usageUnknownRequests": 0,
+        "httpStatuses": {
+          "200": 23
+        },
+        "upstreamDurationMs": 20178,
+        "localEstimateAuthority": "local-estimate-not-official-bill"
+      },
+      "proxyGlobalStop": null,
+      "repeatReads": {
+        "status": "unknown",
+        "value": null,
+        "reason": "executor session trace is a harness-level invocation observation without read events; duplicate reads stay unknown, never 0"
+      },
+      "grader": {
+        "diff": null,
+        "status": "not-run-by-harness",
+        "note": "diff/grade is filled by the external grader after invocation; the harness never runs the grader and never copies it into a clone, prompt or env"
+      },
+      "localEstimateAuthority": "local-estimate-not-official-bill"
+    },
+    {
+      "key": "T1-V",
+      "taskLabel": "T1",
+      "arm": "ROLE_VIEW",
+      "status": "budget_truncated",
+      "errors": [],
+      "startedAt": "2026-12-22T20:57:35.926Z",
+      "endedAt": "2026-12-22T20:57:49.854Z",
+      "durationMs": 13928,
+      "prompt": {
+        "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T1-V.txt",
+        "bytes": 12737,
+        "sha256": "cd540de1aa31fa5c28e70770b84b14e1342e12d802052f9183716bc64431d898",
+        "roleGuidancePresent": true
+      },
+      "executor": {
+        "command": "/usr/local/bin/node",
+        "args": [
+          "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs"
+        ],
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "spawnError": null,
+        "durationMs": 13639,
+        "stdoutBytes": 143,
+        "stderrBytes": 83,
+        "stdoutSha256": "6f757fa3a712c68c37d24db4716cc6e32d83e68340811ea692cd3ccd8db3d7df",
+        "stderrSha256": "6ca7171e221b89ffc0f92f455cf4e0bb29fa38ace66a45fe8b956e2688a3bcd3",
+        "stdoutPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T1-V/stdout",
+        "stderrPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T1-V/stderr"
+      },
+      "isolation": {
+        "home": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T1-V/home",
+        "dshHome": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T1-V/dsh-home",
+        "tmpDir": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T1-V/tmp",
+        "session": "session-T1-V-c9f75f75-76d7-4e26-829b-b29b27619df1"
+      },
+      "runEvidence": {
+        "label": "pf-token-02-eval-01-T1-V",
+        "pack": "/private/tmp/pf-token-02-eval-01/run-evidence/pf-token-02-eval-01-T1-V",
+        "manifestSha256": "3390fb03cd70126026dcf180111675c4581acfa3c18edc711324bfd2c9a28ab4",
+        "verificationStatus": "verified",
+        "classification": "failure",
+        "verifyExitCode": 0,
+        "verifyOk": true,
+        "reasons": [
+          "exit-code-nonzero:1"
+        ],
+        "verificationErrors": []
+      },
+      "budget": {
+        "before": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 29639916,
+          "remaining": 330804084,
+          "exceeded": false,
+          "events": 47,
+          "active": null
+        },
+        "after": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 45384564,
+          "remaining": 315059436,
+          "exceeded": false,
+          "events": 73,
+          "active": null
+        },
+        "armSettledU": 15744648,
+        "armSettledRequests": 13,
+        "armReserveCount": 13
+      },
+      "metrics": {
+        "requestsTotal": 14,
+        "forwarded": 13,
+        "localRejected": 1,
+        "localRejectReasons": {
+          "arm_budget_truncated": 1
+        },
+        "tokens": {
+          "status": "known",
+          "input": 36454,
+          "output": 2592,
+          "cacheRead": 283008,
+          "cacheWrite": 0,
+          "source": "upstream-usage",
+          "unknownRequests": 0
+        },
+        "chargeEstimateU": 15744648,
+        "locallyComputedChargeEstimateU": 15744648,
+        "settleChargedU": 15744648,
+        "settleReasons": {
+          "complete-usage": 13
+        },
+        "usageUnknownRequests": 0,
+        "httpStatuses": {
+          "200": 13
+        },
+        "upstreamDurationMs": 9852,
+        "localEstimateAuthority": "local-estimate-not-official-bill"
+      },
+      "proxyGlobalStop": null,
+      "repeatReads": {
+        "status": "unknown",
+        "value": null,
+        "reason": "executor session trace is a harness-level invocation observation without read events; duplicate reads stay unknown, never 0"
+      },
+      "grader": {
+        "diff": null,
+        "status": "not-run-by-harness",
+        "note": "diff/grade is filled by the external grader after invocation; the harness never runs the grader and never copies it into a clone, prompt or env"
+      },
+      "localEstimateAuthority": "local-estimate-not-official-bill"
+    },
+    {
+      "key": "T2-F",
+      "taskLabel": "T2",
+      "arm": "FULL_DISPATCH",
+      "status": "budget_truncated",
+      "errors": [],
+      "startedAt": "2026-12-22T20:57:49.984Z",
+      "endedAt": "2026-12-22T20:58:29.626Z",
+      "durationMs": 39642,
+      "prompt": {
+        "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T2-F.txt",
+        "bytes": 15428,
+        "sha256": "8f074a68aca84b24f70d277a5557c0588951212bb7dc471c429cebd15cc85d89",
+        "roleGuidancePresent": null
+      },
+      "executor": {
+        "command": "/usr/local/bin/node",
+        "args": [
+          "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs"
+        ],
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "spawnError": null,
+        "durationMs": 39362,
+        "stdoutBytes": 19,
+        "stderrBytes": 66,
+        "stdoutSha256": "5d74b1ff9930e8c84ac81bd6c559a89978e543b1930ffe58130f31bf38cb1ea4",
+        "stderrSha256": "e3a4b3436d2e6d5ad3b4dec463a0990e3c635062ea79c575ba93d12e596e2509",
+        "stdoutPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T2-F/stdout",
+        "stderrPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T2-F/stderr"
+      },
+      "isolation": {
+        "home": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T2-F/home",
+        "dshHome": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T2-F/dsh-home",
+        "tmpDir": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T2-F/tmp",
+        "session": "session-T2-F-892fa477-dc88-4f02-b2f0-9a3bea3d52fc"
+      },
+      "runEvidence": {
+        "label": "pf-token-02-eval-01-T2-F",
+        "pack": "/private/tmp/pf-token-02-eval-01/run-evidence/pf-token-02-eval-01-T2-F",
+        "manifestSha256": "c4850f0f37c4d3cf1d957baff4352e0e087fbcc98e3f6cf2987fc155bfdacdba",
+        "verificationStatus": "verified",
+        "classification": "failure",
+        "verifyExitCode": 0,
+        "verifyOk": true,
+        "reasons": [
+          "exit-code-nonzero:1"
+        ],
+        "verificationErrors": []
+      },
+      "budget": {
+        "before": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 45384564,
+          "remaining": 315059436,
+          "exceeded": false,
+          "events": 73,
+          "active": null
+        },
+        "after": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 76005996,
+          "remaining": 284438004,
+          "exceeded": false,
+          "events": 137,
+          "active": null
+        },
+        "armSettledU": 30621432,
+        "armSettledRequests": 32,
+        "armReserveCount": 32
+      },
+      "metrics": {
+        "requestsTotal": 33,
+        "forwarded": 32,
+        "localRejected": 1,
+        "localRejectReasons": {
+          "arm_budget_truncated": 1
+        },
+        "tokens": {
+          "status": "known",
+          "input": 44062,
+          "output": 8359,
+          "cacheRead": 1228672,
+          "cacheWrite": 0,
+          "source": "upstream-usage",
+          "unknownRequests": 0
+        },
+        "chargeEstimateU": 30621432,
+        "locallyComputedChargeEstimateU": 30621432,
+        "settleChargedU": 30621432,
+        "settleReasons": {
+          "complete-usage": 32
+        },
+        "usageUnknownRequests": 0,
+        "httpStatuses": {
+          "200": 32
+        },
+        "upstreamDurationMs": 29265,
+        "localEstimateAuthority": "local-estimate-not-official-bill"
+      },
+      "proxyGlobalStop": null,
+      "repeatReads": {
+        "status": "unknown",
+        "value": null,
+        "reason": "executor session trace is a harness-level invocation observation without read events; duplicate reads stay unknown, never 0"
+      },
+      "grader": {
+        "diff": null,
+        "status": "not-run-by-harness",
+        "note": "diff/grade is filled by the external grader after invocation; the harness never runs the grader and never copies it into a clone, prompt or env"
+      },
+      "localEstimateAuthority": "local-estimate-not-official-bill"
+    },
+    {
+      "key": "T2-V",
+      "taskLabel": "T2",
+      "arm": "ROLE_VIEW",
+      "status": "budget_truncated",
+      "errors": [],
+      "startedAt": "2026-12-22T20:58:29.756Z",
+      "endedAt": "2026-12-22T20:59:18.895Z",
+      "durationMs": 49139,
+      "prompt": {
+        "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T2-V.txt",
+        "bytes": 13215,
+        "sha256": "a2241fd28be9fbd4c605eda8117baba9541735f1693ec130be3d22c122d24bb9",
+        "roleGuidancePresent": true
+      },
+      "executor": {
+        "command": "/usr/local/bin/node",
+        "args": [
+          "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs"
+        ],
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "spawnError": null,
+        "durationMs": 48811,
+        "stdoutBytes": 60,
+        "stderrBytes": 66,
+        "stdoutSha256": "4de6a7d9bd0ee62cd05b8abb84fc76993a3e86bd0197d5e38dd2067cb0da5f1e",
+        "stderrSha256": "e3a4b3436d2e6d5ad3b4dec463a0990e3c635062ea79c575ba93d12e596e2509",
+        "stdoutPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T2-V/stdout",
+        "stderrPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T2-V/stderr"
+      },
+      "isolation": {
+        "home": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T2-V/home",
+        "dshHome": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T2-V/dsh-home",
+        "tmpDir": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T2-V/tmp",
+        "session": "session-T2-V-8a02a540-eabe-4fc5-80e1-29dbc50c5b60"
+      },
+      "runEvidence": {
+        "label": "pf-token-02-eval-01-T2-V",
+        "pack": "/private/tmp/pf-token-02-eval-01/run-evidence/pf-token-02-eval-01-T2-V",
+        "manifestSha256": "21d353e38745ba1f07bfb91115597ffeb27fdba52c5f5d4737f07747fe3f321d",
+        "verificationStatus": "verified",
+        "classification": "failure",
+        "verifyExitCode": 0,
+        "verifyOk": true,
+        "reasons": [
+          "exit-code-nonzero:1"
+        ],
+        "verificationErrors": []
+      },
+      "budget": {
+        "before": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 76005996,
+          "remaining": 284438004,
+          "exceeded": false,
+          "events": 137,
+          "active": null
+        },
+        "after": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 107683896,
+          "remaining": 252760104,
+          "exceeded": false,
+          "events": 201,
+          "active": null
+        },
+        "armSettledU": 31677900,
+        "armSettledRequests": 32,
+        "armReserveCount": 32
+      },
+      "metrics": {
+        "requestsTotal": 33,
+        "forwarded": 32,
+        "localRejected": 1,
+        "localRejectReasons": {
+          "arm_budget_truncated": 1
+        },
+        "tokens": {
+          "status": "known",
+          "input": 43957,
+          "output": 9105,
+          "cacheRead": 1260800,
+          "cacheWrite": 0,
+          "source": "upstream-usage",
+          "unknownRequests": 0
+        },
+        "chargeEstimateU": 31677900,
+        "locallyComputedChargeEstimateU": 31677900,
+        "settleChargedU": 31677900,
+        "settleReasons": {
+          "complete-usage": 32
+        },
+        "usageUnknownRequests": 0,
+        "httpStatuses": {
+          "200": 32
+        },
+        "upstreamDurationMs": 29946,
+        "localEstimateAuthority": "local-estimate-not-official-bill"
+      },
+      "proxyGlobalStop": null,
+      "repeatReads": {
+        "status": "unknown",
+        "value": null,
+        "reason": "executor session trace is a harness-level invocation observation without read events; duplicate reads stay unknown, never 0"
+      },
+      "grader": {
+        "diff": null,
+        "status": "not-run-by-harness",
+        "note": "diff/grade is filled by the external grader after invocation; the harness never runs the grader and never copies it into a clone, prompt or env"
+      },
+      "localEstimateAuthority": "local-estimate-not-official-bill"
+    },
+    {
+      "key": "T3-V",
+      "taskLabel": "T3",
+      "arm": "ROLE_VIEW",
+      "status": "budget_truncated",
+      "errors": [],
+      "startedAt": "2026-12-22T20:59:19.067Z",
+      "endedAt": "2026-12-22T21:00:42.704Z",
+      "durationMs": 83637,
+      "prompt": {
+        "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T3-V.txt",
+        "bytes": 12812,
+        "sha256": "fdf87ab44aa1729a8c95ceca4229ffb4a577ac0f79e437b273093fe95b03eda3",
+        "roleGuidancePresent": true
+      },
+      "executor": {
+        "command": "/usr/local/bin/node",
+        "args": [
+          "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs"
+        ],
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "spawnError": null,
+        "durationMs": 82782,
+        "stdoutBytes": 62,
+        "stderrBytes": 66,
+        "stdoutSha256": "6e4603081d6b47be3d9c0bc19ff52a3fc5ae173a195af79217e147e94988bdb0",
+        "stderrSha256": "e3a4b3436d2e6d5ad3b4dec463a0990e3c635062ea79c575ba93d12e596e2509",
+        "stdoutPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T3-V/stdout",
+        "stderrPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T3-V/stderr"
+      },
+      "isolation": {
+        "home": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T3-V/home",
+        "dshHome": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T3-V/dsh-home",
+        "tmpDir": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T3-V/tmp",
+        "session": "session-T3-V-9158e2a4-1001-4472-9d39-835baee53700"
+      },
+      "runEvidence": {
+        "label": "pf-token-02-eval-01-T3-V",
+        "pack": "/private/tmp/pf-token-02-eval-01/run-evidence/pf-token-02-eval-01-T3-V",
+        "manifestSha256": "3ae96d9d53c9d68c73f3fb93955404c6f8a3a27c969f413268aa227a3427483b",
+        "verificationStatus": "verified",
+        "classification": "failure",
+        "verifyExitCode": 0,
+        "verifyOk": true,
+        "reasons": [
+          "exit-code-nonzero:1"
+        ],
+        "verificationErrors": []
+      },
+      "budget": {
+        "before": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 107683896,
+          "remaining": 252760104,
+          "exceeded": false,
+          "events": 201,
+          "active": null
+        },
+        "after": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 131043204,
+          "remaining": 229400796,
+          "exceeded": false,
+          "events": 265,
+          "active": null
+        },
+        "armSettledU": 23359308,
+        "armSettledRequests": 32,
+        "armReserveCount": 32
+      },
+      "metrics": {
+        "requestsTotal": 33,
+        "forwarded": 32,
+        "localRejected": 1,
+        "localRejectReasons": {
+          "arm_budget_truncated": 1
+        },
+        "tokens": {
+          "status": "known",
+          "input": 44497,
+          "output": 3506,
+          "cacheRead": 967168,
+          "cacheWrite": 0,
+          "source": "upstream-usage",
+          "unknownRequests": 0
+        },
+        "chargeEstimateU": 23359308,
+        "locallyComputedChargeEstimateU": 23359308,
+        "settleChargedU": 23359308,
+        "settleReasons": {
+          "complete-usage": 32
+        },
+        "usageUnknownRequests": 0,
+        "httpStatuses": {
+          "200": 32
+        },
+        "upstreamDurationMs": 18164,
+        "localEstimateAuthority": "local-estimate-not-official-bill"
+      },
+      "proxyGlobalStop": null,
+      "repeatReads": {
+        "status": "unknown",
+        "value": null,
+        "reason": "executor session trace is a harness-level invocation observation without read events; duplicate reads stay unknown, never 0"
+      },
+      "grader": {
+        "diff": null,
+        "status": "not-run-by-harness",
+        "note": "diff/grade is filled by the external grader after invocation; the harness never runs the grader and never copies it into a clone, prompt or env"
+      },
+      "localEstimateAuthority": "local-estimate-not-official-bill"
+    },
+    {
+      "key": "T3-F",
+      "taskLabel": "T3",
+      "arm": "FULL_DISPATCH",
+      "status": "budget_truncated",
+      "errors": [],
+      "startedAt": "2026-12-22T21:00:42.851Z",
+      "endedAt": "2026-12-22T21:01:31.750Z",
+      "durationMs": 48899,
+      "prompt": {
+        "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T3-F.txt",
+        "bytes": 14644,
+        "sha256": "d4fdcf6d8b888ad4c53f7042a968750088ee984c4bf5d59f0c9dba78b8b36691",
+        "roleGuidancePresent": null
+      },
+      "executor": {
+        "command": "/usr/local/bin/node",
+        "args": [
+          "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs"
+        ],
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "spawnError": null,
+        "durationMs": 48602,
+        "stdoutBytes": 17,
+        "stderrBytes": 66,
+        "stdoutSha256": "0b4eac50ffa8e822e196d6e689f8d9ed0db2539b5356014a1bae1a9e3e45a519",
+        "stderrSha256": "e3a4b3436d2e6d5ad3b4dec463a0990e3c635062ea79c575ba93d12e596e2509",
+        "stdoutPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T3-F/stdout",
+        "stderrPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T3-F/stderr"
+      },
+      "isolation": {
+        "home": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T3-F/home",
+        "dshHome": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T3-F/dsh-home",
+        "tmpDir": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T3-F/tmp",
+        "session": "session-T3-F-94005f38-a1c9-4a72-bb53-84dba87a6262"
+      },
+      "runEvidence": {
+        "label": "pf-token-02-eval-01-T3-F",
+        "pack": "/private/tmp/pf-token-02-eval-01/run-evidence/pf-token-02-eval-01-T3-F",
+        "manifestSha256": "8ab07db2d88729cc4374cbb1252cf34dc18b203f7620d90218ee07957690bb86",
+        "verificationStatus": "verified",
+        "classification": "failure",
+        "verifyExitCode": 0,
+        "verifyOk": true,
+        "reasons": [
+          "exit-code-nonzero:1"
+        ],
+        "verificationErrors": []
+      },
+      "budget": {
+        "before": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 131043204,
+          "remaining": 229400796,
+          "exceeded": false,
+          "events": 265,
+          "active": null
+        },
+        "after": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 162493860,
+          "remaining": 197950140,
+          "exceeded": false,
+          "events": 329,
+          "active": null
+        },
+        "armSettledU": 31450656,
+        "armSettledRequests": 32,
+        "armReserveCount": 32
+      },
+      "metrics": {
+        "requestsTotal": 33,
+        "forwarded": 32,
+        "localRejected": 1,
+        "localRejectReasons": {
+          "arm_budget_truncated": 1
+        },
+        "tokens": {
+          "status": "known",
+          "input": 37804,
+          "output": 11515,
+          "cacheRead": 1048576,
+          "cacheWrite": 0,
+          "source": "upstream-usage",
+          "unknownRequests": 0
+        },
+        "chargeEstimateU": 31450656,
+        "locallyComputedChargeEstimateU": 31450656,
+        "settleChargedU": 31450656,
+        "settleReasons": {
+          "complete-usage": 32
+        },
+        "usageUnknownRequests": 0,
+        "httpStatuses": {
+          "200": 32
+        },
+        "upstreamDurationMs": 38621,
+        "localEstimateAuthority": "local-estimate-not-official-bill"
+      },
+      "proxyGlobalStop": null,
+      "repeatReads": {
+        "status": "unknown",
+        "value": null,
+        "reason": "executor session trace is a harness-level invocation observation without read events; duplicate reads stay unknown, never 0"
+      },
+      "grader": {
+        "diff": null,
+        "status": "not-run-by-harness",
+        "note": "diff/grade is filled by the external grader after invocation; the harness never runs the grader and never copies it into a clone, prompt or env"
+      },
+      "localEstimateAuthority": "local-estimate-not-official-bill"
+    },
+    {
+      "key": "T4-V",
+      "taskLabel": "T4",
+      "arm": "ROLE_VIEW",
+      "status": "budget_truncated",
+      "errors": [],
+      "startedAt": "2026-12-22T21:01:31.902Z",
+      "endedAt": "2026-12-22T21:02:04.468Z",
+      "durationMs": 32566,
+      "prompt": {
+        "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T4-V.txt",
+        "bytes": 13192,
+        "sha256": "3f8f0b8f4b1a31434806477440d8942ea137987ad1617308896b9c857fa38bb0",
+        "roleGuidancePresent": true
+      },
+      "executor": {
+        "command": "/usr/local/bin/node",
+        "args": [
+          "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs"
+        ],
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "spawnError": null,
+        "durationMs": 32261,
+        "stdoutBytes": 15,
+        "stderrBytes": 97,
+        "stdoutSha256": "74ff404e9ec07515f292812bbcdfa16c0829b23f1b043e68ff073c92256976d9",
+        "stderrSha256": "44eb2466222801f32bd5025b98a7c326d56b0761f85a9dfb30d4fa9f99ac23e1",
+        "stdoutPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T4-V/stdout",
+        "stderrPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T4-V/stderr"
+      },
+      "isolation": {
+        "home": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T4-V/home",
+        "dshHome": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T4-V/dsh-home",
+        "tmpDir": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T4-V/tmp",
+        "session": "session-T4-V-6d5f8702-bc74-43b2-8abd-41c9aa62906a"
+      },
+      "runEvidence": {
+        "label": "pf-token-02-eval-01-T4-V",
+        "pack": "/private/tmp/pf-token-02-eval-01/run-evidence/pf-token-02-eval-01-T4-V",
+        "manifestSha256": "00d85912ff9d3aede941f81b9f79042ed5a169c4a819b8ae899e3440ae9fa710",
+        "verificationStatus": "verified",
+        "classification": "failure",
+        "verifyExitCode": 0,
+        "verifyOk": true,
+        "reasons": [
+          "exit-code-nonzero:1"
+        ],
+        "verificationErrors": []
+      },
+      "budget": {
+        "before": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 162493860,
+          "remaining": 197950140,
+          "exceeded": false,
+          "events": 329,
+          "active": null
+        },
+        "after": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 191011248,
+          "remaining": 169432752,
+          "exceeded": false,
+          "events": 375,
+          "active": null
+        },
+        "armSettledU": 28517388,
+        "armSettledRequests": 23,
+        "armReserveCount": 23
+      },
+      "metrics": {
+        "requestsTotal": 24,
+        "forwarded": 23,
+        "localRejected": 1,
+        "localRejectReasons": {
+          "arm_budget_truncated": 1
+        },
+        "tokens": {
+          "status": "known",
+          "input": 42825,
+          "output": 9288,
+          "cacheRead": 754048,
+          "cacheWrite": 0,
+          "source": "upstream-usage",
+          "unknownRequests": 0
+        },
+        "chargeEstimateU": 28517388,
+        "locallyComputedChargeEstimateU": 28517388,
+        "settleChargedU": 28517388,
+        "settleReasons": {
+          "complete-usage": 23
+        },
+        "usageUnknownRequests": 0,
+        "httpStatuses": {
+          "200": 23
+        },
+        "upstreamDurationMs": 28081,
+        "localEstimateAuthority": "local-estimate-not-official-bill"
+      },
+      "proxyGlobalStop": null,
+      "repeatReads": {
+        "status": "unknown",
+        "value": null,
+        "reason": "executor session trace is a harness-level invocation observation without read events; duplicate reads stay unknown, never 0"
+      },
+      "grader": {
+        "diff": null,
+        "status": "not-run-by-harness",
+        "note": "diff/grade is filled by the external grader after invocation; the harness never runs the grader and never copies it into a clone, prompt or env"
+      },
+      "localEstimateAuthority": "local-estimate-not-official-bill"
+    },
+    {
+      "key": "T4-F",
+      "taskLabel": "T4",
+      "arm": "FULL_DISPATCH",
+      "status": "budget_truncated",
+      "errors": [],
+      "startedAt": "2026-12-22T21:02:04.614Z",
+      "endedAt": "2026-12-22T21:02:26.510Z",
+      "durationMs": 21896,
+      "prompt": {
+        "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T4-F.txt",
+        "bytes": 15358,
+        "sha256": "cd4a8cd757a0e2d1cafea2285d3056fec5a12988d42221f80683ec767b35ad05",
+        "roleGuidancePresent": null
+      },
+      "executor": {
+        "command": "/usr/local/bin/node",
+        "args": [
+          "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs"
+        ],
+        "exitCode": 1,
+        "signal": null,
+        "timedOut": false,
+        "spawnError": null,
+        "durationMs": 21608,
+        "stdoutBytes": 124,
+        "stderrBytes": 97,
+        "stdoutSha256": "94b04b48e5219a4cf340ce09a9f37c3d35f22529bc219bfcdd3c0b114af7efd7",
+        "stderrSha256": "44eb2466222801f32bd5025b98a7c326d56b0761f85a9dfb30d4fa9f99ac23e1",
+        "stdoutPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T4-F/stdout",
+        "stderrPath": "/private/tmp/pf-token-02-eval-01/captures/pf-token-02-eval-01-T4-F/stderr"
+      },
+      "isolation": {
+        "home": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T4-F/home",
+        "dshHome": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T4-F/dsh-home",
+        "tmpDir": "/private/tmp/pf-token-02-eval-01/isolations/pf-token-02-eval-01-T4-F/tmp",
+        "session": "session-T4-F-18fdf519-4a6d-4412-9c1c-25d4280c4ae3"
+      },
+      "runEvidence": {
+        "label": "pf-token-02-eval-01-T4-F",
+        "pack": "/private/tmp/pf-token-02-eval-01/run-evidence/pf-token-02-eval-01-T4-F",
+        "manifestSha256": "e678aae5395130127801d06391f0604c5cb61393489f359a7f2900a7a7f583c1",
+        "verificationStatus": "verified",
+        "classification": "failure",
+        "verifyExitCode": 0,
+        "verifyOk": true,
+        "reasons": [
+          "exit-code-nonzero:1"
+        ],
+        "verificationErrors": []
+      },
+      "budget": {
+        "before": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 191011248,
+          "remaining": 169432752,
+          "exceeded": false,
+          "events": 375,
+          "active": null
+        },
+        "after": {
+          "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+          "unit": "u",
+          "totalCap": 360444000,
+          "perRequestCap": 80000000,
+          "spent": 217976136,
+          "remaining": 142467864,
+          "exceeded": false,
+          "events": 413,
+          "active": null
+        },
+        "armSettledU": 26964888,
+        "armSettledRequests": 19,
+        "armReserveCount": 19
+      },
+      "metrics": {
+        "requestsTotal": 20,
+        "forwarded": 19,
+        "localRejected": 1,
+        "localRejectReasons": {
+          "arm_budget_truncated": 1
+        },
+        "tokens": {
+          "status": "known",
+          "input": 55982,
+          "output": 5345,
+          "cacheRead": 626048,
+          "cacheWrite": 0,
+          "source": "upstream-usage",
+          "unknownRequests": 0
+        },
+        "chargeEstimateU": 26964888,
+        "locallyComputedChargeEstimateU": 26964888,
+        "settleChargedU": 26964888,
+        "settleReasons": {
+          "complete-usage": 19
+        },
+        "usageUnknownRequests": 0,
+        "httpStatuses": {
+          "200": 19
+        },
+        "upstreamDurationMs": 16983,
+        "localEstimateAuthority": "local-estimate-not-official-bill"
+      },
+      "proxyGlobalStop": null,
+      "repeatReads": {
+        "status": "unknown",
+        "value": null,
+        "reason": "executor session trace is a harness-level invocation observation without read events; duplicate reads stay unknown, never 0"
+      },
+      "grader": {
+        "diff": null,
+        "status": "not-run-by-harness",
+        "note": "diff/grade is filled by the external grader after invocation; the harness never runs the grader and never copies it into a clone, prompt or env"
+      },
+      "localEstimateAuthority": "local-estimate-not-official-bill"
+    }
+  ],
+  "ledger": {
+    "path": "/private/tmp/pf-token-02-eval-01/ledger.jsonl",
+    "summary": {
+      "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+      "unit": "u",
+      "totalCap": 360444000,
+      "perRequestCap": 80000000,
+      "spent": 217976136,
+      "remaining": 142467864,
+      "exceeded": false,
+      "events": 413,
+      "active": null
+    }
+  },
+  "localEstimateAuthority": "local-estimate-not-official-bill",
+  "note": "offline evaluation harness run only; local conservative estimates are not official bills; real D2 calls need separate approval under the preregistration"
+}

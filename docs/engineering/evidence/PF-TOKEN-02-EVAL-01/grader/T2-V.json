@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TOKEN-02-EVAL-01-T2",
+  "ok": true,
+  "checks": [
+    {
+      "name": "export summarizeJsonl",
+      "ok": true
+    },
+    {
+      "name": "valid/invalid line classification",
+      "ok": true
+    },
+    {
+      "name": "CRLF and empty input",
+      "ok": true
+    },
+    {
+      "name": "top-level keys only and sort",
+      "ok": true
+    },
+    {
+      "name": "CLI JSON success",
+      "ok": true
+    },
+    {
+      "name": "CLI usage exit 2 without stack",
+      "ok": true
+    },
+    {
+      "name": "CLI unreadable file exit 2",
+      "ok": true
+    }
+  ]
+}

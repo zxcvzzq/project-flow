@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TOKEN-02-EVAL-01-T1",
+  "ok": true,
+  "checks": [
+    {
+      "name": "export parseCsvLine",
+      "ok": true
+    },
+    {
+      "name": "plain fields",
+      "ok": true
+    },
+    {
+      "name": "quoted comma and escaped quote",
+      "ok": true
+    },
+    {
+      "name": "empty and trailing fields",
+      "ok": true
+    },
+    {
+      "name": "no trimming or backslash unescaping",
+      "ok": true
+    },
+    {
+      "name": "invalid inputs throw",
+      "ok": true
+    }
+  ]
+}
