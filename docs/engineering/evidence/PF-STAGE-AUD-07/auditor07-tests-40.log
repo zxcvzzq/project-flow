@@ -1,0 +1,48 @@
+✔ C1: help lists both run-continue options and advisory/mutual-exclusion semantics (210.15875ms)
+✔ C1: state without observation exits 2 as a usage error before reading anything or spawning (210.61875ms)
+✔ C1: observation without state exits 2 as a usage error before reading anything or spawning (208.783333ms)
+✔ C1: empty and whitespace-only run-continue values exit 2 without side effects (802.682458ms)
+✔ C1: --dry-run cannot combine with run-continue and no state is read (210.524833ms)
+✔ C1: --budget-ledger/--budget-approval-ref cannot combine with run-continue and create no ledger (410.809584ms)
+✔ C1: --run-evidence-root/--run-evidence-label cannot combine with run-continue and create no pack (407.87325ms)
+✔ C1: --managed cannot combine with run-continue and no job is accepted before failure (211.496792ms)
+✔ C1: a legacy run without run-continue options emits no runContinue and no nextState (540.283167ms)
+✔ C1: a legacy quota fallback is unchanged without run-continue options (315.964625ms)
+✔ C2: a missing state file exits 2 as an input error before spawn/ledger (211.29025ms)
+✔ C2: an unreadable state path (directory) exits 2 before spawn/ledger (209.951125ms)
+✔ C2: malformed state JSON exits 2 before spawn/ledger (211.31875ms)
+✔ C2: state missing a required field exits 2 before spawn/ledger (213.227292ms)
+✔ C2: state wrong types / unknown enums exit 2 before spawn/ledger (632.761125ms)
+✔ C2: relative state and observation paths resolve against the cwd (277.992125ms)
+✔ C2: pre-run invalid observation JSON is not parsed; the sidecar written by the fake during invocation is used (268.791292ms)
+✔ C2: a stale pre-run continue observation is not used; the fake-written stop observation controls (262.029584ms)
+✔ C2: observation written by the fake during invocation yields continue_same_session (267.025208ms)
+✔ C2: a missing observation after the run gives unknown/stop without changing ok or exit (272.149667ms)
+✔ C2: an unreadable observation (directory) gives unknown/stop (269.421834ms)
+✔ C2: malformed observation JSON gives unknown/stop without an uncaught exception (266.339ms)
+✔ C2: observation missing a required field gives unknown/stop (270.795125ms)
+✔ C2: observation with an unknown enum gives unknown/stop (268.219125ms)
+✔ C2: contradictory complete+truncated observation gives unknown/stop (282.748375ms)
+✔ C3: valid state and observation yield continue_same_session equal to core decide fields without nextState (268.0965ms)
+✔ C3: runContinue is present even when runTask returns ok=false (exit 1 unchanged) (266.943625ms)
+✔ C3: human output shows the advisory/not-executed summary fields (267.797792ms)
+✔ C3: the decision action does not change ok/delivered/attempts/exit; only the summary differs (534.241791ms)
+✔ C4: action=continue_same_session does not spawn again or add attempts (267.3435ms)
+✔ C4: run-continue options do not change the executor argv relative to a legacy run (533.296875ms)
+✔ C4: state and observation bytes stay unchanged and no nextState is persisted anywhere (271.604959ms)
+✔ C4: state.sessionId=null with a non-null observation session stops without bootstrap (273.335917ms)
+✔ C4: mismatched state/observation sessionId stops with SESSION_UNVERIFIED (269.217166ms)
+✔ C4: a halted state stops and preserves the halt reason (272.038ms)
+✔ C4: unknown usage or caps stop with CAP_UNKNOWN (803.348666ms)
+✔ C4: hard stop signals for quota/auth/timeout outrank truncation (805.598209ms)
+✔ C4: budget stop signals and reached hard caps yield budget_cutoff stop (1335.356791ms)
+✔ C4: quota fallback still runs its normal candidates and the decision stays advisory (317.227083ms)
+✔ C5: --profile/--policy legacy path still works without runContinue (538.647917ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14847.685209

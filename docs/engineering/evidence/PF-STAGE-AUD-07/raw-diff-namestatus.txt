@@ -1,0 +1,10 @@
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md
+A	docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md
+M	src/cli.ts
+M	src/commands/run.ts
+A	tests/run-continue-runner.test.ts

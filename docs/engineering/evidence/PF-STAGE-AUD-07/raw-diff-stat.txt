@@ -1,0 +1,11 @@
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md |  13 +
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md |  11 +
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md |  10 +
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md |  17 +
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md |  15 +
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md |  12 +
+ .../engineering/tasks/交付-PF-RUN-CONTINUE-02.md | 113 +++
+ src/cli.ts                                         |  20 +-
+ src/commands/run.ts                                | 170 +++++
+ tests/run-continue-runner.test.ts                  | 847 +++++++++++++++++++++
+ 10 files changed, 1226 insertions(+), 2 deletions(-)

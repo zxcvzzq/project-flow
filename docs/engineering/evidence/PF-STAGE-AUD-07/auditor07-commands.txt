@@ -1,0 +1,123 @@
+date=2026-12-23 03:23:50 +0800
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-run-continue-02
+== git log --reverse --format="%H %P %s" S6..D
+762f431c0d57eac77df7a06487720c392cd44c24 0b81fe08c5f3294eb130714141d9d494e0c0b795 feat(pf): wire explicit run-continue decision into foreground run (PF-RUN-CONTINUE-02)
+5f107de0fae926fed8c6780ad19a7197fffdfcac 762f431c0d57eac77df7a06487720c392cd44c24 docs(pf): add PF-RUN-CONTINUE-02 evidence and delivery receipt
+== object types / trees
+0b81fe08c5f3294eb130714141d9d494e0c0b795 type=commit tree=f6b7723328556665aefdc43abfda38d0e9e2fa6c commit=0b81fe08c5f3294eb130714141d9d494e0c0b795
+762f431c0d57eac77df7a06487720c392cd44c24 type=commit tree=f67b037437e5c18d25bf8b634560ab36ff423a46 commit=762f431c0d57eac77df7a06487720c392cd44c24
+5f107de0fae926fed8c6780ad19a7197fffdfcac type=commit tree=3961b591e37a32416536ac36f522349ac8003e6c commit=5f107de0fae926fed8c6780ad19a7197fffdfcac
+== ancestry
+S6_ancestor_I_exit=0
+I_ancestor_D_exit=0
+merge_base_S6_D=0b81fe08c5f3294eb130714141d9d494e0c0b795
+ref_pf-run-continue-02=5f107de0fae926fed8c6780ad19a7197fffdfcac
+worktree_HEAD=5f107de0fae926fed8c6780ad19a7197fffdfcac branch=pf-run-continue-02
+== worktree git status --porcelain -uall
+status_exit=0
+== git diff --name-status --no-renames S6..HEAD
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md
+A	docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md
+M	src/cli.ts
+M	src/commands/run.ts
+A	tests/run-continue-runner.test.ts
+name_status_exit=0
+== git diff --stat --no-renames S6..HEAD
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md |  13 +
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md |  11 +
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md |  10 +
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md |  17 +
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md |  15 +
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md |  12 +
+ .../engineering/tasks/交付-PF-RUN-CONTINUE-02.md | 113 +++
+ src/cli.ts                                         |  20 +-
+ src/commands/run.ts                                | 170 +++++
+ tests/run-continue-runner.test.ts                  | 847 +++++++++++++++++++++
+ 10 files changed, 1226 insertions(+), 2 deletions(-)
+== git diff --numstat --no-renames S6..HEAD
+13	0	docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md
+11	0	docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md
+10	0	docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md
+17	0	docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md
+15	0	docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md
+12	0	docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md
+113	0	docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md
+18	2	src/cli.ts
+170	0	src/commands/run.ts
+847	0	tests/run-continue-runner.test.ts
+== git diff --summary --no-renames S6..HEAD
+ create mode 100644 docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md
+ create mode 100644 docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md
+ create mode 100644 tests/run-continue-runner.test.ts
+== git diff --check S6
+diff_check_exit=0
+== git diff --name-status I..D
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md
+A	docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md
+A	docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md
+== git diff --stat I..D
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md |  13 +++
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md |  11 ++
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md |  10 ++
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md |  17 ++++
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md |  15 +++
+ docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md |  12 +++
+ .../engineering/tasks/交付-PF-RUN-CONTINUE-02.md | 113 +++++++++++++++++++++
+ 7 files changed, 191 insertions(+)
+== task validate (with pipe via file; exit captured directly)
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json","id":"PF-RUN-CONTINUE-02","role":"builder","head":"5d17b0e1ebbf7a3fff13e939e57bfee15597b9c3","base":"8be4c312e79440c928761ebb4a079998509b4aae","errors":[],"warnings":[]}
+task_validate_exit=0
+== check-return audited package
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}
+check_return_exit=0
+== CLI negative probes (stdout+stderr, exit captured per probe)
+-- probe missing-observation
+{"schemaVersion":1,"ok":false,"runId":"d74ac6b3","error":{"code":"usage","message":"--run-continue-state and --run-continue-observation must be given together (explicit state and explicit observation sidecar; no executor was started and no ledger row was written).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+probe_missing-observation_exit=2
+-- probe empty-state
+{"schemaVersion":1,"ok":false,"runId":"ef26a81e","error":{"code":"usage","message":"--run-continue-state and --run-continue-observation require non-empty values (no executor was started and no ledger row was written).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+probe_empty-state_exit=2
+-- probe whitespace-observation
+{"schemaVersion":1,"ok":false,"runId":"ecf84e20","error":{"code":"usage","message":"--run-continue-state and --run-continue-observation require non-empty values (no executor was started and no ledger row was written).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+probe_whitespace-observation_exit=2
+-- probe dry-run-mix
+{"schemaVersion":1,"ok":false,"runId":"0597211a","error":{"code":"usage","message":"--run-continue-state/--run-continue-observation cannot combine with --dry-run (no state was read and no executor was started).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+probe_dry-run-mix_exit=2
+-- probe budget-mix
+{"schemaVersion":1,"ok":false,"runId":"19df1fe9","error":{"code":"usage","message":"--run-continue-state/--run-continue-observation cannot combine with --budget-ledger/--budget-approval-ref (no ledger was read or created and no executor was started).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+probe_budget-mix_exit=2
+-- probe evidence-mix
+{"schemaVersion":1,"ok":false,"runId":"97bf6b91","error":{"code":"usage","message":"--run-continue-state/--run-continue-observation cannot combine with --run-evidence-root/--run-evidence-label (no evidence directory was created and no executor was started).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+probe_evidence-mix_exit=2
+-- probe managed-mix
+{"schemaVersion":1,"ok":false,"runId":"4d55d67c","error":{"code":"usage","message":"--managed cannot combine with --run-continue-state/--run-continue-observation (run-continue is wired to the foreground run only; no managed job was accepted).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+probe_managed-mix_exit=2
+-- probe missing-state-file
+{"schemaVersion":1,"ok":false,"runId":"9c67ed2c","error":{"code":"input","message":"cannot read --run-continue-state /tmp/aud07-no-such-state.json: ENOENT: no such file or directory, open '/tmp/aud07-no-such-state.json'","hint":"Provide an explicit readable state JSON file; no executor was started and no ledger row was written.","path":"docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json"}}
+probe_missing-state-file_exit=2
+-- probe bad-json-state
+{"schemaVersion":1,"ok":false,"runId":"646a6c73","error":{"code":"input","message":"--run-continue-state /tmp/aud07-bad.json is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)","hint":"Provide an explicit state JSON file matching the accepted run-continue state schema; no executor was started and no ledger row was written.","path":"docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json"}}
+probe_bad-json-state_exit=2
+-- probe schema-bad-state
+{"schemaVersion":1,"ok":false,"runId":"786b97d7","error":{"code":"input","message":"--run-continue-state schema invalid: state.schemaVersion must be 1; state.sampleId must be a non-empty string; state.attemptId must be a non-empty string; state.sessionId is required (string or null); state.continuationCount must be a non-negative integer; state.used must be an object; state.caps must be an object; state.continuationLog must be an array; state.halted must be a boolean; state.haltReason is required (string or null)","hint":"Provide a complete explicit run-continue state JSON; no default or inferred value is used; no executor was started and no ledger row was written.","path":"docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json"}}
+probe_schema-bad-state_exit=2
+== probe side effects check
+ls: /tmp/aud07-ev-root: No such file or directory
+ls: /tmp/aud07-ledger.jsonl: No such file or directory
+ls_probe_paths_exit=1
+== after-probes worktree status
+status_after_probes_exit=0

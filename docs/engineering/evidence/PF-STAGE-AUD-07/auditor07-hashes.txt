@@ -1,0 +1,49 @@
+== /tmp/aud07-hashes.out
+docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json S6sha=f4f13a2518e3f10cadb04c3082656d64cf76a2eec4859345983eba68da3f97bc Dsha=f4f13a2518e3f10cadb04c3082656d64cf76a2eec4859345983eba68da3f97bc WTsha=f4f13a2518e3f10cadb04c3082656d64cf76a2eec4859345983eba68da3f97bc eq=true S6blob=acc63d344a9c94c6c0ea28a46d8a787852924dac Dblob=acc63d344a9c94c6c0ea28a46d8a787852924dac
+docs/engineering/tasks/任务书-PF-RUN-CONTINUE-02.md S6sha=06f52a2f1ee92e5f7729277641bbeaf29722d8a0c1dee1ace55f8d5c88071e02 Dsha=06f52a2f1ee92e5f7729277641bbeaf29722d8a0c1dee1ace55f8d5c88071e02 WTsha=06f52a2f1ee92e5f7729277641bbeaf29722d8a0c1dee1ace55f8d5c88071e02 eq=true S6blob=fd2b1e3880aca929454c6c1ea7e21a8ebfa54b2a Dblob=fd2b1e3880aca929454c6c1ea7e21a8ebfa54b2a
+canonical=18a10a105e6cda07012d49388a1deaf63a9fa4d18480f884e9601610178fd1b3
+task.authoring={"seat":"Astra","output_ref":"astra-01/PF-RUN-CONTINUE-02/v1","content_sha256":"18a10a105e6cda07012d49388a1deaf63a9fa4d18480f884e9601610178fd1b3"}
+BOOKFM16: authoring:
+BOOKFM17:   seat: Astra
+BOOKFM18:   output_ref: astra-01/PF-RUN-CONTINUE-02/v1
+BOOKFM19:   content_sha256: 18a10a105e6cda07012d49388a1deaf63a9fa4d18480f884e9601610178fd1b3
+waiver=undefined waiverKeys=[]
+topKeys=id,title,plan_version,preparation_status,depends_on_steps,role,owner,reviewer,risk,review_level,read_only,repo,planning_source,objective,dependencies,required_reading,allowed_paths,forbidden_paths,criteria,non_goals,red_lines,self_check,experience,doc_impact,output_schema,estimate,delivery,authoring
+reviewer="lead" role=builder read_only=false
+FILE docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json Dblob=acc63d344a9c94c6c0ea28a46d8a787852924dac Dsha=f4f13a2518e3f10cadb04c3082656d64cf76a2eec4859345983eba68da3f97bc WTsha=f4f13a2518e3f10cadb04c3082656d64cf76a2eec4859345983eba68da3f97bc D==WT:true S==D:true
+FILE docs/engineering/tasks/任务书-PF-RUN-CONTINUE-02.md Dblob=fd2b1e3880aca929454c6c1ea7e21a8ebfa54b2a Dsha=06f52a2f1ee92e5f7729277641bbeaf29722d8a0c1dee1ace55f8d5c88071e02 WTsha=06f52a2f1ee92e5f7729277641bbeaf29722d8a0c1dee1ace55f8d5c88071e02 D==WT:true S==D:true
+
+== /tmp/aud07-filetable.out
+FILE docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json | Dblob=acc63d344a9c94c6c0ea28a46d8a787852924dac | Dsha=f4f13a2518e3f10cadb04c3082656d64cf76a2eec4859345983eba68da3f97bc | WTsha=f4f13a2518e3f10cadb04c3082656d64cf76a2eec4859345983eba68da3f97bc | D==WT:true | S6:blob=acc63d344a9c94c6c0ea28a46d8a787852924dac,sha=f4f13a2518e3f10cadb04c3082656d64cf76a2eec4859345983eba68da3f97bc,S==D:true
+FILE docs/engineering/tasks/任务书-PF-RUN-CONTINUE-02.md | Dblob=fd2b1e3880aca929454c6c1ea7e21a8ebfa54b2a | Dsha=06f52a2f1ee92e5f7729277641bbeaf29722d8a0c1dee1ace55f8d5c88071e02 | WTsha=06f52a2f1ee92e5f7729277641bbeaf29722d8a0c1dee1ace55f8d5c88071e02 | D==WT:true | S6:blob=fd2b1e3880aca929454c6c1ea7e21a8ebfa54b2a,sha=06f52a2f1ee92e5f7729277641bbeaf29722d8a0c1dee1ace55f8d5c88071e02,S==D:true
+FILE docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md | Dblob=d7ee229c3bb20d96258f60bb29046a400ffb0ef8 | Dsha=200ca76f799915a7466b55dacfa44f0e9c88490fbf088c7518e2cf1cce560bf6 | WTsha=200ca76f799915a7466b55dacfa44f0e9c88490fbf088c7518e2cf1cce560bf6 | D==WT:true | S6:absent
+FILE docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md | Dblob=c4dc82898fb9a495d341f3bc9c9c622ace85a6b0 | Dsha=79c5f0a0c7442746c2e53457d8d5bb0689bdb982e028a29e044ac2900b4fc240 | WTsha=79c5f0a0c7442746c2e53457d8d5bb0689bdb982e028a29e044ac2900b4fc240 | D==WT:true | S6:absent
+FILE docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md | Dblob=3087cfb51f71dfa51fc83559a62a91481c27b8ff | Dsha=6476c6126aa73a07901516d5c50fabc92fa61bf0bec3dd7b78a9d495dd2bfa3b | WTsha=6476c6126aa73a07901516d5c50fabc92fa61bf0bec3dd7b78a9d495dd2bfa3b | D==WT:true | S6:absent
+FILE docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md | Dblob=4cb70428868ec0f58fff9d1ca37733181e23b0ae | Dsha=e1831a1c66c3cf31dde4b4e77d6639b4376ab7870a1259ea0a328d131e027072 | WTsha=e1831a1c66c3cf31dde4b4e77d6639b4376ab7870a1259ea0a328d131e027072 | D==WT:true | S6:absent
+FILE docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md | Dblob=b6500f8b58cc8d750d6f9aa812fcf5cb1bf660e1 | Dsha=030d8c20b9feef13d7f078a5700ed65b7f3adbbcfb12e77d71c41f674e322e37 | WTsha=030d8c20b9feef13d7f078a5700ed65b7f3adbbcfb12e77d71c41f674e322e37 | D==WT:true | S6:absent
+FILE docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md | Dblob=beaa43c0d5498c9ee664de30943f9329586eb8e5 | Dsha=03f51be932b75d6feb00c41d1ae5627ac6978bcd95a6461196daf24bb7ed8900 | WTsha=03f51be932b75d6feb00c41d1ae5627ac6978bcd95a6461196daf24bb7ed8900 | D==WT:true | S6:absent
+FILE docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md | Dblob=547fea62c1a7e936741d1e05e2c9790797739c1e | Dsha=56baec54307db1c9eb188febd965649fc2d10d42265723afad5e464af0afe39e | WTsha=56baec54307db1c9eb188febd965649fc2d10d42265723afad5e464af0afe39e | D==WT:true | S6:absent
+FILE tests/run-continue-runner.test.ts | Dblob=0c03f7cd1528a6d525d22550c1d99fbe3fe4c27d | Dsha=87b102314c727ee2c489a45f6b9f2ed2a31e2b396a6549df2b0c2b3b68896c80 | WTsha=87b102314c727ee2c489a45f6b9f2ed2a31e2b396a6549df2b0c2b3b68896c80 | D==WT:true | S6:absent
+FILE src/commands/run.ts | Dblob=89b75b7964d7c203fbea082ee2fbc8b061b64471 | Dsha=403a48b2837fde3683d3eb3e067681337a5c004e1d4721debe2aec654ee1730f | WTsha=403a48b2837fde3683d3eb3e067681337a5c004e1d4721debe2aec654ee1730f | D==WT:true | S6:blob=e526b27da8ed435a1b3a169781d2511762d90847,sha=15de563a127b24fc195d200f8aba7fed88c2a553fac568a06c4968abf1864d3b,S==D:false
+FILE src/cli.ts | Dblob=36b8aea6637d77f4b7628147497cdecca58bc458 | Dsha=890c0b93fffa8d5bf0140cb3ff4b2ea9e689898abd10746db76d1bb3d52ab9b5 | WTsha=890c0b93fffa8d5bf0140cb3ff4b2ea9e689898abd10746db76d1bb3d52ab9b5 | D==WT:true | S6:blob=68ba10515d1df2b39edce629b7484afa36e24679,sha=f12efc100f1e43c7673dcde15f080e586b30ca7c6fc646cc2f74d8eb0bd5b2f9,S==D:false
+FILE src/core/run-continue.ts | Dblob=708c07ce423d6d67987c6915bf8c85bf64055b16 | Dsha=97ad21aceb552d67a6b68cd4e5b42d6a70e959aed0cd28b167b4a2d3b3fa6a20 | WTsha=97ad21aceb552d67a6b68cd4e5b42d6a70e959aed0cd28b167b4a2d3b3fa6a20 | D==WT:true | S6:blob=708c07ce423d6d67987c6915bf8c85bf64055b16,sha=97ad21aceb552d67a6b68cd4e5b42d6a70e959aed0cd28b167b4a2d3b3fa6a20,S==D:true
+FILE tests/run-continue.test.ts | Dblob=615e0da9ee304bf66e1f2b363e53c8c5f658fd1b | Dsha=f41a0d6b3d7c0641c8ba6ac0cc4473904a92feaa7ad87c7e4360e35f44a9ed6d | WTsha=f41a0d6b3d7c0641c8ba6ac0cc4473904a92feaa7ad87c7e4360e35f44a9ed6d | D==WT:true | S6:blob=615e0da9ee304bf66e1f2b363e53c8c5f658fd1b,sha=f41a0d6b3d7c0641c8ba6ac0cc4473904a92feaa7ad87c7e4360e35f44a9ed6d,S==D:true
+FILE src/tools/run-continue.ts | Dblob=29f1fd312ec91f4d98899efe80d7a7a8a6e55174 | Dsha=721e095e3f8da2bb72f64aedd3b50d7a60d2b87d022915c47e4576e64be27953 | WTsha=721e095e3f8da2bb72f64aedd3b50d7a60d2b87d022915c47e4576e64be27953 | D==WT:true | S6:blob=29f1fd312ec91f4d98899efe80d7a7a8a6e55174,sha=721e095e3f8da2bb72f64aedd3b50d7a60d2b87d022915c47e4576e64be27953,S==D:true
+FILE src/commands/managed-job.ts | Dblob=dd5d09956bc3b6b8f377a962d94731c817e79068 | Dsha=d6956a2897e335178441ad223c10a12b0d0e061c4908dcff994c12e0d6ca1cb3 | WTsha=d6956a2897e335178441ad223c10a12b0d0e061c4908dcff994c12e0d6ca1cb3 | D==WT:true | S6:blob=dd5d09956bc3b6b8f377a962d94731c817e79068,sha=d6956a2897e335178441ad223c10a12b0d0e061c4908dcff994c12e0d6ca1cb3,S==D:true
+FILE src/commands/run-evidence.ts | Dblob=58fd3736167064869ce59aeaf1844818feeaa2cb | Dsha=a0a61e1577fa4f25c7671440d6d02077ae6e621a5e45faec59e48893c67ac08a | WTsha=a0a61e1577fa4f25c7671440d6d02077ae6e621a5e45faec59e48893c67ac08a | D==WT:true | S6:blob=58fd3736167064869ce59aeaf1844818feeaa2cb,sha=a0a61e1577fa4f25c7671440d6d02077ae6e621a5e45faec59e48893c67ac08a,S==D:true
+FILE src/commands/run-budget.ts | Dblob=dc234603370e788aa154ae554ba62b877da4c443 | Dsha=8b7a6fd97b8a5f79d35b8663d37d857b48443f74cd413b4f47110c85555d5631 | WTsha=8b7a6fd97b8a5f79d35b8663d37d857b48443f74cd413b4f47110c85555d5631 | D==WT:true | S6:blob=dc234603370e788aa154ae554ba62b877da4c443,sha=8b7a6fd97b8a5f79d35b8663d37d857b48443f74cd413b4f47110c85555d5631,S==D:true
+
+== scope matcher output
+diff_paths=10
+docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md allowed=true forbidden=false
+docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md allowed=true forbidden=false
+docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md allowed=true forbidden=false
+docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md allowed=true forbidden=false
+docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md allowed=true forbidden=false
+docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md allowed=true forbidden=false
+docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md allowed=true forbidden=false
+src/cli.ts allowed=true forbidden=false
+src/commands/run.ts allowed=true forbidden=false
+tests/run-continue-runner.test.ts allowed=true forbidden=false
+allowed_patterns=["src/cli.ts","src/commands/run.ts","tests/run-continue-runner.test.ts","docs/engineering/evidence/PF-RUN-CONTINUE-02/**","docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md"]
+forbidden_count=111
