@@ -1,0 +1,415 @@
+{
+  "id": "PF-TOKEN-02-EVAL-HARNESS-01",
+  "title": "B4 D2 离线评估 harness：上游计量代理与隔离矩阵执行器",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-EXEC-BRIEF-01",
+    "PF-TOKEN-02",
+    "PF-BUDGET-GATE-01",
+    "PF-RUN-EVIDENCE-01",
+    "PF-RUN-EVIDENCE-02",
+    "PF-RECEIPT-HELPER-01",
+    "PF-RUN-CONTINUE-01"
+  ],
+  "role": "builder",
+  "owner": "builder-eval-harness-01",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+    "tree": "a83656aba98232b438eb17b6d41430a1e27f6c7d"
+  },
+  "planning_source": {
+    "proposal": "docs/engineering/plans/next-phase-20261222/PROPOSAL.md",
+    "plan": "docs/engineering/plans/next-phase-20261222/PLAN.md",
+    "preregistration": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/预登记-PF-TOKEN-02-EVAL-01.md",
+    "note": "Astra 2026-12-23 起草；lead/agy 复核后拆出，作为 PF-TOKEN-02-EVAL-01 必需的离线前置。lead 审签并复制到 tracked docs 前为未派工草案。"
+  },
+  "objective": "为 PF-TOKEN-02-EVAL-01 实现完全离线、独立验收的评估 harness：loopback 上游计量代理逐请求用已验收 budget gate 做 reserve/settle 并解析 usage/cache；矩阵执行器预创建/验证固定绝对路径 8 个隔离 clone 与预先算好 hash 的 FULL_DISPATCH/ROLE_VIEW 提示，按臂隔离 HOME/DSH_HOME/session 注入提示，调用 run-evidence begin/seal/verify 并输出不可伪造的计量数据。只用假上游/假 executor 自测；不发真实调用、不改产品 runner；真实调用仍由 D2 预登记另行签发。",
+  "dependencies": [
+    "当前 main 没有 eval harness：flow run 无法注入外部完整 prompt/role-view，B1 预算与 B2 证据互斥，B1 仅 per-attempt 而非逐 upstream 请求计量；本包补该缺口，不改 runner。",
+    "已验收模块只读复用：PF-BUDGET-GATE-01、PF-RUN-EVIDENCE-01（含 B2 已验收 begin/seal I/O 服务）、PF-EXEC-BRIEF-01、PF-TOKEN-02、PF-RECEIPT-HELPER-01、PF-RUN-CONTINUE-01。",
+    "D2 四道评估题与判分器由 Astra 起草、lead 审签，见 docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/ 与 graders/；不是本 harness builder 的写作范围；本包只读消费。",
+    "真实调用预算/批准见 lead/LEAD-DECISION-P3-BUDGET-2026-12-23.md：approvalRef=LEAD-P3-BUDGET-2026-12-23，上限360,444,000u；本包不消耗它。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、路径、交付、经验与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 离线实现与交付流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261222/PROPOSAL.md",
+      "section": "§D B4、§E 运行/证据/预算工具"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261222/PLAN.md",
+      "section": "§3.3 D2、§7 预算与边界"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261222/LEAD-DECISION-P3-BUDGET-2026-12-23.md",
+      "section": "预算授权与 approvalRef"
+    },
+    {
+      "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/预登记-PF-TOKEN-02-EVAL-01.md",
+      "section": "D2 修订预算/caps/停止语义与 pre-freeze 要求"
+    },
+    {
+      "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/MANIFEST.json",
+      "section": "四题/隐藏 grader 清单；题面和 grader 由 lead 审签，harness 只消费"
+    },
+    {
+      "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs",
+      "section": "外部判分器（仅在 clone 外执行；不得复制进 clone/prompt）"
+    },
+    {
+      "path": "src/core/budget-gate.ts",
+      "section": "init/reserve/settle/replayLedger 与额度单位语义（只读）"
+    },
+    {
+      "path": "src/tools/budget-gate.ts",
+      "section": "预算 gate CLI 用法（只读）"
+    },
+    {
+      "path": "src/core/run-evidence.ts",
+      "section": "证据包/verify 语义（只读）"
+    },
+    {
+      "path": "src/tools/run-evidence.ts",
+      "section": "begin/seal/verify CLI（只读）"
+    },
+    {
+      "path": "src/commands/run-evidence.ts",
+      "section": "B2 begin/seal I/O 服务接口（只读）"
+    },
+    {
+      "path": "src/core/exec-contract.ts",
+      "section": "执行合同/ runtime 形状（absolute workdir、dispatchId、budget.approvalRef）"
+    },
+    {
+      "path": "src/tools/exec-contract.ts",
+      "section": "compile/check CLI"
+    },
+    {
+      "path": "src/core/role-view.ts",
+      "section": "无损 role view 语义"
+    },
+    {
+      "path": "src/tools/role-view.ts",
+      "section": "compile/check CLI"
+    },
+    {
+      "path": "src/commands/dispatch.ts",
+      "section": "完整 dispatch prompt 的构造与 readRoleSkill"
+    },
+    {
+      "path": "src/core/run-continue.ts",
+      "section": "只读判定/unknown（若 harness 记录分类）"
+    },
+    {
+      "path": "models.json",
+      "section": "dsh-deepseek/DSH 绑定，仅参考；不得写回"
+    },
+    {
+      "path": "/private/tmp/pf-c6b4-final-eval.NN0th1/bin/dsh-tool-deepseek-flash.mjs",
+      "section": "旧 DSH 包装/loopback 代理参考，不直接复制的临时实现"
+    },
+    {
+      "path": "/private/tmp/pf-c6b4-formal.HFv6sf",
+      "section": "R1–R4 只读预算/请求规模历史，不能改写"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/eval-harness.ts",
+    "src/tools/eval-meter-proxy.ts",
+    "src/tools/eval-matrix.ts",
+    "tests/eval-harness.test.ts",
+    "tests/eval-meter-proxy.test.ts",
+    "tests/eval-matrix.test.ts",
+    "docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/**",
+    "docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-HARNESS-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "models.json",
+    "models.example.json",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md",
+    "src/core/authoring.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/task-package.ts",
+    "src/core/brief.ts",
+    "src/core/contract-seal.ts",
+    "src/core/exec-contract.ts",
+    "src/core/e1-projection.ts",
+    "src/core/e1-preflight.ts",
+    "src/core/e1-originals.ts",
+    "src/core/e1-owner-record.ts",
+    "src/core/e1-owner-seal.ts",
+    "src/core/role-view.ts",
+    "src/core/budget-gate.ts",
+    "src/core/run-continue.ts",
+    "src/commands/auto.ts",
+    "src/commands/check-return.ts",
+    "src/commands/task.ts",
+    "src/commands/gate.ts",
+    "src/commands/doc.ts",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "AGENTS.md",
+    "docs/DESIGN.md",
+    "tests/authoring.test.ts",
+    "tests/authoring-source-evidence.test.ts",
+    "tests/exec-contract.test.ts",
+    "tests/e1-projection.test.ts",
+    "tests/e1-preflight.test.ts",
+    "tests/e1-originals.test.ts",
+    "tests/e1-owner-record.test.ts",
+    "tests/e1-owner-seal.test.ts",
+    "tests/managed-job-cli.test.ts",
+    "tests/auto.test.ts",
+    "tests/mcp-server.test.ts",
+    "tests/task-package-core.test.ts",
+    "tests/role-view.test.ts",
+    "tests/budget-gate.test.ts",
+    "tests/run-continue.test.ts",
+    "docs/engineering/tasks/PF-E1-ORIGINALS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-ORIGINALS-01.md",
+    "docs/engineering/tasks/交付-PF-E1-ORIGINALS-01.md",
+    "docs/engineering/evidence/PF-E1-ORIGINALS-01/**",
+    "docs/engineering/tasks/PF-E1-OWNER-REASON-02.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-REASON-02.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md",
+    "docs/engineering/evidence/PF-E1-OWNER-REASON-02/**",
+    "docs/engineering/tasks/PF-E1-OWNER-RECORD-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-RECORD-01.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-RECORD-01.md",
+    "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/**",
+    "docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-SEAL-01.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md",
+    "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/**",
+    "docs/engineering/tasks/PF-E1-PREFLIGHT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-PREFLIGHT-01.md",
+    "docs/engineering/tasks/交付-PF-E1-PREFLIGHT-01.md",
+    "docs/engineering/evidence/PF-E1-PREFLIGHT-01/**",
+    "docs/engineering/tasks/PF-E1-PROJECTION-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-PROJECTION-01.md",
+    "docs/engineering/tasks/交付-PF-E1-PROJECTION-01.md",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/**",
+    "docs/engineering/evidence/PF-E1-SOURCE-DRY-01/**",
+    "docs/engineering/tasks/PF-RUN-BUDGET-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md",
+    "docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md",
+    "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/**",
+    "docs/engineering/evidence/PF-STAGE-AUD-04/**",
+    "docs/engineering/tasks/PF-STAGE-AUD-04.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-04.md",
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-04.md",
+    "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-01.md",
+    ".worktrees/**",
+    ".scratch/**",
+    "src/core/run-budget.ts",
+    "src/commands/run-budget.ts",
+    "tests/run.test.ts",
+    "tests/run-budget.test.ts",
+    "docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md",
+    "docs/engineering/tasks/PF-RUN-EVIDENCE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-01.md",
+    "docs/engineering/tasks/交付-PF-RUN-EVIDENCE-01.md",
+    "docs/engineering/evidence/PF-RUN-EVIDENCE-01/**",
+    "docs/engineering/evidence/PF-RUN-BUDGET-01/**",
+    "docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-02.md",
+    "docs/engineering/evidence/PF-RUN-EVIDENCE-02/**",
+    "docs/engineering/tasks/PF-RUN-CONTINUE-01.task.json",
+    "docs/engineering/tasks/PF-TOKEN-02-EVAL-HARNESS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-HARNESS-01.md",
+    "docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01/预登记-PF-TOKEN-02-EVAL-01.md",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01/PF-TOKEN-02-EVAL-01.lock.json",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/**",
+    ".scratch/next-phase-20261222/astra/wave-07/**",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/**",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "独立离线 harness 与边界。只新增本包 allowed_paths 内的 eval harness 代码/测试/证据/回执；不改 src/cli.ts、src/commands/**、src/core/budget-gate.ts、src/core/run-evidence.ts、src/commands/run-evidence.ts、既有工具/测试/配置/文档。入口为 `node src/tools/eval-meter-proxy.ts` 与 `node src/tools/eval-matrix.ts`（可用子命令）的独立可执行 CLI，需有 help/usage、JSON 错误无堆栈、参数/IO 错误 exit2；不新增依赖（只用 Node 内置和本仓已验收模块）。任何 caps、上游 URL/allowlist、模型、approvalRef、rate、路径等必须来自显式 config/frozen manifest，不得内置默认额度或默认真实 provider；缺项/冲突必须 exit2/在副作用前拒绝。本包只做离线实现/假上游/假 executor 测试，绝不发真实模型或外网请求。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "上游计量代理（逐请求 reserve/settle）。实现只 loopback 的代理：对每个匹配的 POST 读取完整 bodyBytes/max_tokens，转发前必须用已验收 PF-BUDGET-GATE-01 对新 ledger（显式 totalCap/perRequestCap/unit/approvalRef）成功 reserve；拒绝/额度不足绝不转发。仅成功 reserve 后转发配置的 upstream；响应后解析 SSE usage（input/output/cache_read/cache_creation；缺任一必需读数/非2xx/超时/断连按最坏 reservation settle），按冻结保守率（D2 当前为 inputMiss 300、cacheHit 6、cacheWrite 300、output 1200 u/token）计算 chargeEstimateU，并立即用同一 request id settle。不得双扣/重放、active 未清继续、默认 retry/充值；缺失 usage 不得当 0。为每个请求留不可覆盖的原始计量记录（id、arm、status、bodyBytes/maxTokens、reservation、settle、usage 来源、timings），凭证绝不写回显/文件。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "矩阵执行器（固定 clone/提示/隔离/注入）。实现 prepare/run 语义：prepare 从不可变冻结输入创建或验证 4 题×2 臂共 8 个固定绝对路径 clean clone、各臂 runtime（绝对 workdir、固定 dispatchId、baseline、非空 approvalRef）并用已验收 flow dispatch、exec-contract、role-view 生成全部 8 份实际 prompt，写每份字节/SHA-256；run 首调用前重验全部文件/提示/模型工具配置哈希，任何漂移拒绝启动。每臂一个全新隔离 HOME/DSH_HOME/session，同一 cwd 只读沙箱/工具权限配置；把对应 prompt 原字节经 stdin 交给显式冻结的 executor 命令，不得追加/删改提示或提示内容，不复制答案/grader/预期 diff 到 clone、prompt 或 env。必须接受假的本地 executor 做全离线测试，真实 DSH 只作为显式可配置的外部命令（本包不执行）。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "证据、计量输出与停止语义。每次真实 invocation 前用已验收 run-evidence service/CLI begin 唯一 label（workspace=该臂固定 clone，baseline 固定）；结束后 seal 恰一次并独立 `src/tools/run-evidence.ts verify --pack=... --json` exit0/verified，保存实际原始 prompt、stdout/stderr、final、预算前后、trace 与 usage 原始记录；缺角色显式 missing/reason，不伪造。聚合输出每臂 actual prompt bytes/SHA、token/cache（来源与 unknown）、上游请求数、重复 read（可从 trace 时）、本地估计 U、duration、diff? 由外部 grader 填、状态/错误；本地估计不得写官方账单。单臂金额 cap=40,000,000u 以已结算口径累计（不含当前预占；当前预占由总数/预算 gate 计）；单臂 32 请求或达到/越过该线只记该臂 `budget_truncated` 并不再发该臂请求，其他臂可继续；单请求预占 >80,000,000u 也只该臂 budget_truncated；全局总帽不足、认证/供应商额度失败、run-evidence 完整性失败才停整个矩阵。所有结果含失败，无自动 retry/补跑/换模型/改 caps。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "离线测试充分性。新增 node:test + node:assert/strict 测试（tests/eval-harness.test.ts、tests/eval-meter-proxy.test.ts、tests/eval-matrix.test.ts；合计至少 24 个）。假上游 HTTP server 覆盖：成功 SSE usage/cache 计量、完整 reserve-before-forward、缺 usage/非2xx/超时按最坏 settle、总帽/per-request/单臂额/请求数拒绝且不转发、重复 request 不双扣、不自动 retry；假本地 executor 覆盖：8 项准备和 prompt 哈希、任何预调用漂移拒绝且无 begin/spawn、prompt stdin 原字节、隔离 HOME/DSH_HOME、begin→executor→seal→verify 顺序、seal 失败、单臂 budget_truncated 只停该臂、全局 cap/auth/evidence failure 整体停、metrics unknown 与输出。不得真实网络/模型/凭据/旧账参与测试。`node --test tests/eval-harness.test.ts tests/eval-meter-proxy.test.ts tests/eval-matrix.test.ts`、`npm run typecheck`、`npm run docs:check`、`npm run check`（独占 OP-008）均 exit0 并记实际数字。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C5.md"
+    },
+    {
+      "id": "C6",
+      "statement": "范围与交付。以 PF_SETUP_OID 为 base，实际 diff 只含 allowed_paths 内普通文件且无依赖/符号链接/越界；task validate exit0；十节 delivery receipt 与 evidence C1–C6 齐全；check-return 用自己的回执和 base exit0（json errors0 warnings0）；本地提交 D（requireCommit true）后不 push/不 gate/不 merge。不得把本 harness 说成 D2 已执行、不得改 D2 题集/判分器/预登记或其它任务/证据/测试/配置。/private/tmp 只读，不改旧账本；所有验证为离线。交付说明须写清真实 D2 调用仍须 D2 预登记另签并遵守其预算/停止规则。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C6.md"
+    }
+  ],
+  "non_goals": [
+    "不实际调用真实模型/网络/凭据/DSH 用户会话；只做离线假上游与假 executor 测试。不消耗或修改任何预算账本。",
+    "不改 src/cli.ts / src/commands/run.ts 或其它产品 runner；不改已验收 budget-gate/run-evidence/role-view/exec-contract 语义；不改 wave-07 预登记或 wave-08 评估题/判分器。",
+    "不写四道评估题或 grader；不把答案/预期 diff 放进 clone/prompt；不做判分结论/正式验收。",
+    "不把 harness 自测当 D2 的真实多题对照；不声称任何真实模型/账单/served-model/外部宿主已被验证。"
+  ],
+  "red_lines": [
+    "写集仅 allowed_paths；task/book/预登记/题集/grader 和其它文件只读，不改预算/证据/经验/评审/配置。",
+    "无显式 config/冻结 hash 不启动；不默认 caps、不默认真实 provider、不把 rate 常量写成新的授权；任何 caps 由调用方显式传入。",
+    "所有真实/测试网络只允许 loopback 假上游；本任务不得访问任何真实外网端点或生成真实调用。",
+    "缺 usage 按最坏 reservation，失败不重试；单臂 budget_truncated 只记该臂，总帽/认证/额度/证据不变量失败才全局停。",
+    "不改旧 /private/tmp 账本或 artifacts；不 push/gate/merge；不伪造测试数、evidence、回执或哈希。"
+  ],
+  "self_check": [
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-TOKEN-02-EVAL-HARNESS-01.task.json --json",
+    "node --test tests/eval-harness.test.ts tests/eval-meter-proxy.test.ts tests/eval-matrix.test.ts",
+    "npm run typecheck && npm run docs:check && npm run check",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-TOKEN-02-EVAL-HARNESS-01.task.json --receipt=docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-HARNESS-01.md --base=\"${PF_SETUP_OID:?}\" --json",
+    "git -c core.quotePath=false diff --name-status --no-renames \"${PF_SETUP_OID:?}\"",
+    "git diff --check \"${PF_SETUP_OID:?}\" && git status --short"
+  ],
+  "experience": {
+    "note": "2026-12-23 本轮 D2/Harness 已运行 lesson suggest --role=builder --include-kit；命中 operator OP-006/008/009/010 等、project L-001/L-002，kit.states=unavailable（目录不存在未检索，非无匹配）。本 harness 采用 OP-008（全量独占）、OP-009（先写 manifest/后自验与锁清理）、OP-010（预检/失败稳定 code）与 OP-006（变更声明），其余 rejected；added=[]，未写账本/GEN。",
+    "candidates": [
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 门禁/并发",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C5/C6 要跑新增套件、typecheck 和全量，独占避免互相污染。",
+        "evidence": "operator ledger OP-008；2026-12-23 lesson suggest --include-kit --role=ops --tag=门禁/并发"
+      },
+      {
+        "id": "OP-009",
+        "hit": "operator; tag manifest/封存/真实",
+        "rule": "临时锁文件必须在写 manifest 之后、读取最终快照/自验之前删除（finally 保留兜底），并用真实封存到 verify 的回归测试固定该顺序。",
+        "why": "harness 的 begin/seal 必须复用已验收 run-evidence 顺序，不能改坏 manifest 验证。",
+        "evidence": "operator ledger OP-009；2026-12-23 lesson suggest --include-kit --role=ops --tag=manifest/封存"
+      },
+      {
+        "id": "OP-010",
+        "hit": "operator; tag 预算/账本",
+        "rule": "输入与账本预检失败用 RunInputError（exit 2、input 错误结构）；reserve 拒绝与 settle 失败/超支折叠进 RunResult.budget（ok=false、CLI exit 1、保留 budget.error.code 与每 attempt 记录）并停止后续候选，避免把运行期拒绝误报成参数错误或丢失稳定 code。",
+        "why": "harness 需清晰区分配置/输入失败与预算运行期拒绝，并保留 stable code。",
+        "evidence": "operator ledger OP-010；2026-12-23 lesson suggest --include-kit --role=ops --tag=预算/账本"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-002",
+        "reason": "warning stderr 不属机器接口，本包只做 CLI/代理。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "git hook 不在 harness。"
+      },
+      {
+        "id": "OP-005",
+        "reason": "docs 检查器不在 harness。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 由任务/回执机制管理，不实现新文档机制。"
+      },
+      {
+        "id": "OP-007",
+        "reason": "dev-server HMR 不在本包。"
+      },
+      {
+        "id": "L-001",
+        "reason": "共享判定从已验收模块复用；harness 不复制决策。"
+      },
+      {
+        "id": "L-002",
+        "reason": "unknown 分类复用已验收工具，不新建。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "只新增本评估 harness 的代码/测试/证据/回执；不改产品文档、既有任务/回执/证据、预登记、评估题/grader、配置或经验账本。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-HARNESS-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 240,
+    "extensionMinutes": 120,
+    "confidence": "medium",
+    "basis": "两个新 CLI（loopback 计量代理、隔离矩阵执行器）共享 core、假上游 HTTP/假 executor 测试至少 24 例，并跑 typecheck/docs:check/全量；无真实调用。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-TOKEN-02-EVAL-HARNESS-01/v1",
+    "content_sha256": "e1bad45bc2d4c64cba547c96097c5484d0d3174e5fae2ae3825ff7149de4bd7c"
+  }
+}

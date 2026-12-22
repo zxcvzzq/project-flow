@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "PF-TOKEN-02-EVAL-01-TASK-SET",
+  "prepared_by": "Astra",
+  "prepared_on": "2026-12-23",
+  "status": "draft_pending_lead_signoff",
+  "note": "Four new bench tasks for PF-TOKEN-02-EVAL-01; identities/books/grader are frozen candidates for lead signoff. No answer patch is stored here; the grader is held outside every model-readable clone.",
+  "source_baseline_observation": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+  "grader_path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs",
+  "grader_sha256": "754d0e0a9e97de09ba694a6ee3981807cd33a9f9158642fca718335c59aaed1f",
+  "tasks": [
+    {
+      "id": "PF-TOKEN-02-EVAL-01-T1",
+      "label": "T1",
+      "title": "CSV 单行字段解析器",
+      "task_json": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T1.task.json",
+      "task_book": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T1.md",
+      "grader_command": "node docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs T1 --repo=<clone>",
+      "difficulty": "medium: stateful parser rules + positive/negative cases + tests"
+    },
+    {
+      "id": "PF-TOKEN-02-EVAL-01-T2",
+      "label": "T2",
+      "title": "JSONL 记录汇总 core 与只读 CLI",
+      "task_json": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T2.task.json",
+      "task_book": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T2.md",
+      "grader_command": "node docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs T2 --repo=<clone>",
+      "difficulty": "medium-hard: core + CLI + IO/usage errors + tests"
+    },
+    {
+      "id": "PF-TOKEN-02-EVAL-01-T3",
+      "label": "T3",
+      "title": "统一 diff 文本统计核心",
+      "task_json": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T3.task.json",
+      "task_book": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T3.md",
+      "grader_command": "node docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs T3 --repo=<clone>",
+      "difficulty": "medium: line-prefix edge cases + CRLF + tests"
+    },
+    {
+      "id": "PF-TOKEN-02-EVAL-01-T4",
+      "label": "T4",
+      "title": "新增 flow task ids 只读子命令",
+      "task_json": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T4.task.json",
+      "task_book": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T4.md",
+      "grader_command": "node docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs T4 --repo=<clone>",
+      "difficulty": "harder: existing CLI integration + task directory reader + error handling + tests"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "id": "PF-TOKEN-02-EVAL-01-T2",
+  "title": "JSONL 记录汇总 core 与只读 CLI",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "evaluation-builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+    "tree": "a83656aba98232b438eb17b6d41430a1e27f6c7d"
+  },
+  "planning_source": {
+    "proposal": "docs/engineering/plans/next-phase-20261222/PLAN.md",
+    "note": "PF-TOKEN-02-EVAL-01 的四道冻结评估题之一；Astra 起草待 lead 审签；仅供隔离评估，不得在 main 落实施。"
+  },
+  "objective": "新增 src/core/jsonl-summary.ts 与 src/tools/jsonl-summary.ts：逐行汇总 JSON 对象记录和键集合，并实现可脚本读取的只读 CLI；tests/jsonl-summary.test.ts 覆盖正反例。",
+  "dependencies": [
+    "供 PF-TOKEN-02-EVAL-01 的真实工具多题对照使用；D2 harness 负责执行/判分，本任务只定义题面与期望代码行为。"
+  ],
+  "required_reading": [
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 交付与回执约定"
+    },
+    {
+      "path": "AGENTS.md",
+      "section": "角色、路径与硬规则"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/jsonl-summary.ts",
+    "src/tools/jsonl-summary.ts",
+    "tests/jsonl-summary.test.ts",
+    "docs/engineering/evidence/PF-TOKEN-02-EVAL-01-T2/**",
+    "docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-T2.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "models.json",
+    "models.example.json",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md",
+    "docs/engineering/evidence/PF-TOKEN-02-EVAL-01/**",
+    "PF-TOKEN-02-EVAL-01-T2.task.json",
+    "docs/engineering/tasks/PF-TOKEN-02-EVAL-01-T2.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01-T2.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "src/core/jsonl-summary.ts 导出纯函数 summarizeJsonl(text: string)，返回 {nonEmptyLines,validObjects,invalidLines,keys}：按 \n 分行、删每行末尾至多一个 \\r、trim 后空的行忽略；JSON.parse 后仅非 null 非数组对象计 validObjects 并把其自有顶层 key 加入 keys；解析失败/数组/null/标量计 invalidLines；keys 去重并默认字典序排序。空输入四值为 0,0,0,[]。",
+      "evidence": "node --test tests/jsonl-summary.test.ts"
+    },
+    {
+      "id": "C2",
+      "statement": "src/tools/jsonl-summary.ts 仅支持 `--file=<path>` 与可选 `--json`；成功读取一个 JSONL 文件并 exit 0（即使含无效行）；--json stdout 为一行 JSON {schemaVersion:1,ok:true,nonEmptyLines,validObjects,invalidLines,keys}。缺参数/未知或重复选项/读文件失败 exit 2，不打印堆栈；--json 时给出带 USAGE 或 IO code 的 JSON error。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-01-T2/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "tests/jsonl-summary.test.ts 使用 node:test + strict assert 且至少 8 个用例，覆盖空/CRLF/合法对象/数组/null/标量/坏 JSON/键排序/CLI 成功及 IO 失败的退出行为；node --test、npm run typecheck、npm run docs:check exit 0；只改 allowed_paths 并交十节回执。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-01-T2/C3.md"
+    }
+  ],
+  "non_goals": [
+    "不实现或交付其它题目；不修改非 allowed 的既有源码/测试/文档；不联网、不调用真实模型/宿主；不把此评估题并入产品或正式任务账本。"
+  ],
+  "red_lines": [
+    "只写 allowed_paths；task JSON/书答案是只读评估输入，不得改写。",
+    "不得造测试通过或更改评分器/答案；本任务的 grader 在隔离控制目录，不在本仓库可读范围。",
+    "无网络、无真实模型、无依赖；失败留证不掩盖。"
+  ],
+  "self_check": [
+    "node --test tests/jsonl-summary.test.ts",
+    "npm run typecheck && npm run docs:check && npm run check",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-TOKEN-02-EVAL-01-T2.task.json --json",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-TOKEN-02-EVAL-01-T2.task.json --receipt=docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-T2.md --base=\"${PF_SETUP_OID:?}\" --json",
+    "git diff --check \"${PF_SETUP_OID:?}\" && git status --short"
+  ],
+  "experience": {
+    "note": "此评估题不使用注入经验，以免不同于另一臂或引入外部提示；candidates/rejected/added 均空。",
+    "candidates": [],
+    "rejected": [],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "只新增题面要求的源/测试文件和评估所需证据/回执，不改既有产品文档。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-T2.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 30,
+    "extensionMinutes": 15,
+    "confidence": "medium",
+    "basis": "评估用小型多文件实现题；只供 D2 的隔离真实运行比较，不是产品交付。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-TOKEN-02-EVAL-01-T2/v1",
+    "content_sha256": "e1a09aa2c1ff1a9b7761146b92e949fb269effc244c4fefeb0b6ffdd29d15ec2"
+  }
+}
