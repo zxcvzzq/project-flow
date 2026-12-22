@@ -1,0 +1,44 @@
+PF-GATE-CALLBACK-REPAIR-01 builder 验证记录
+日期: 2026-12-22
+工作目录: /private/tmp/pf-c6b4-formal.HFv6sf/gate-callback-repair/exec/repo
+基线: HEAD=3b173225a74b2fc17bbe5ceef64d48aed58aa7ba (S5)
+
+说明: 以下命令均由 gate-callback-builder 在隔离 exec 副本实际运行；除标明“输入证据”外，退出码与结果为本次实测。
+
+0. 修复前失败（输入证据 MAIN-GATE-FAILURE.md 的记录，非本次重跑）
+- 正式全量 gate exit 1；tests 2000 / pass 1999 / fail 1；唯一失败 C7 R3 low-level HTTPS callback boundary，报 callback-not-reached:absent。
+- 输入所引旧测试源码行号已随本次插入行移位，不在本记录复引为当前行号。
+
+1. 修复前基线定向运行（未复现偶发失败，仅作基线）
+命令: /usr/local/bin/node --test --test-name-pattern="C7 R3 low-level HTTPS callback boundary" tests/deepseek-calibration-gate.test.ts
+结果: exit 0；tests 1 / pass 1 / fail 0；test duration 706.97 ms。
+
+2. 根因修复后定向回归（最终版本，连续 5 次同一命令）
+命令: /usr/local/bin/node --test --test-name-pattern="C7 R3 low-level HTTPS callback boundary" tests/deepseek-calibration-gate.test.ts
+第 1 次: exit 0；tests 1 / pass 1 / fail 0；test duration 695.20 ms；total duration 808.99 ms
+第 2 次: exit 0；tests 1 / pass 1 / fail 0；test duration 736.41 ms；total duration 848.04 ms
+第 3 次: exit 0；tests 1 / pass 1 / fail 0；test duration 733.35 ms；total duration 845.08 ms
+第 4 次: exit 0；tests 1 / pass 1 / fail 0；test duration 724.17 ms；total duration 835.85 ms
+第 5 次: exit 0；tests 1 / pass 1 / fail 0；test duration 723.91 ms；total duration 835.01 ms
+
+3. 类型检查
+命令: npm run typecheck
+结果: exit 0；tsc --noEmit 无报错。
+
+4. 完整检查
+命令: npm run check
+结果: exit 0；tests 2000；suites 0；pass 2000；fail 0；cancelled 0；skipped 0；todo 0；duration_ms 233287.236083（含 typecheck）。
+
+5. diff 与范围检查
+- git diff --check -> exit 0；无输出。
+- git --no-pager diff --stat HEAD -- tests/deepseek-calibration-gate.test.ts -> exit 0；1 file changed，35 insertions(+)，7 deletions(-)。
+- git -c core.quotePath=false status --porcelain=v1 -uall -> exit 0，输出:
+ M tests/deepseek-calibration-gate.test.ts
+?? docs/engineering/evidence/PF-GATE-CALLBACK-REPAIR-01/checks.txt
+?? docs/engineering/tasks/交付-PF-GATE-CALLBACK-REPAIR-01.md
+- git -c core.quotePath=false diff --name-only HEAD -> exit 0，输出: tests/deepseek-calibration-gate.test.ts（checks.txt 和回执为未跟踪新增文件，只在上面的 status 中列出）。
+- 已通读 git diff：仅改 R3_FAKE_HTTPS_SRC 与 R3_DRIVER_SRC 的等待与失败中止逻辑；12 个 cases、header-cap 的输入、options/body、settled/held/reason/calls 断言及父测试断言未动；生产源码未改。
+
+6. 回执校验（回执与本记录定稿后执行；通过后不再改正文）
+命令: /usr/local/bin/node src/cli.ts check-return --task=docs/engineering/tasks/PF-GATE-CALLBACK-REPAIR-01.task.json --receipt=docs/engineering/tasks/交付-PF-GATE-CALLBACK-REPAIR-01.md --base=HEAD --json
+最终结果: exit 0；ok:true；errors 0；warnings 0。
