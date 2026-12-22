@@ -1,0 +1,25 @@
+$ git -c core.quotePath=false diff --name-status --no-renames 735161787ad170bc553649532a9416cc30f68cb3
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/C1.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/C2.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/C3.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/C4.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/C5.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/C6.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/docs-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/full-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/help.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/red-before-green.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/scope-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/targeted-tests.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/task-validate.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-02/typecheck.log
+A	docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md
+M	src/cli.ts
+M	src/commands/managed-job.ts
+M	src/commands/run-budget.ts
+M	src/core/run-budget.ts
+A	tests/managed-job-budget.test.ts
+M	tests/run-budget.test.ts
+
+$ git diff --check 735161787ad170bc553649532a9416cc30f68cb3
+EXIT=0

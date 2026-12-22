@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -28,7 +28,7 @@ function cli(args: string[], cwd: string): CliRun {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-function writeTask(dir: string, id: string): string {
+function writeTask(dir: string, id: string, options: { estimate?: boolean } = {}): string {
   const path = join(dir, 'task.json');
   writeFileSync(path, `${JSON.stringify({
     id,
@@ -42,6 +42,7 @@ function writeTask(dir: string, id: string): string {
     experience: { note: 'project and generic experience search completed.' },
     doc_impact: { note: 'No documentation changes are required.' },
     delivery: { requireCommit: false, checkReturn: false },
+    ...(options.estimate === true ? { estimate: { minutes: 1, extensionMinutes: 1, confidence: 'low', basis: 'test', source: 'package', primary: 'cmd-primary', fallback: ['cmd-fallback'], calls: 1, tokens: null } } : {}),
   }, null, 2)}\n`, 'utf8');
   return path;
 }
@@ -338,20 +339,50 @@ test('C1: an approvalRef mismatch exits 2 without changing the ledger or spawnin
   assertStackless(run);
 });
 
-test('C1: --managed mixed with budget flags exits 2 before accepting a job', () => {
+test('C1: --managed now accepts the explicit budget pair, freezes it and reserves nothing while queued', () => {
   const dir = tempDir();
   const id = 'T-BUD-C1-MANAGED';
-  const taskPath = writeTask(dir, id);
+  const taskPath = writeTask(dir, id, { estimate: true });
+  execFileSync('git', ['init', '--quiet', '-b', 'main'], { cwd: dir });
+  execFileSync('git', ['config', 'user.name', 'budget-test'], { cwd: dir });
+  execFileSync('git', ['config', 'user.email', 'budget-test@example.invalid'], { cwd: dir });
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  execFileSync('git', ['commit', '--quiet', '-m', 'setup'], { cwd: dir });
   const sentinel = join(dir, 'spawned');
   const models = writeModels(dir, { beads: [{ receipt: true, script: `${receiptScript(id)}require('node:fs').writeFileSync(${JSON.stringify(sentinel)}, 'x');` }] });
   const ledger = join(dir, 'budget.jsonl');
   initLedger(ledger);
   const before = readFileSync(ledger, 'utf8');
-  const run = cli(['run', '--managed', `--task=${taskPath}`, `--models=${models}`, `--dir=${dir}`, `--budget-ledger=${ledger}`, '--budget-approval-ref=APR-1'], dir);
-  assert.equal(run.status, 2, `${run.stdout}\n${run.stderr}`);
-  assert.match(run.stderr, /cannot combine with --budget-ledger\/--budget-approval-ref/);
+  const run = cli(['run', '--managed', `--task=${taskPath}`, `--models=${models}`, `--dir=${dir}`, `--budget-ledger=${ledger}`, '--budget-approval-ref=APR-1', '--json'], dir);
+  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+  const payload = JSON.parse(run.stdout) as { ok: boolean; accepted: boolean; state: string; budget?: { authority: string; approvalRef: string; unit: string; ledger: string; attempts: unknown[] } };
+  assert.equal(payload.ok, true);
+  assert.equal(payload.accepted, true);
+  assert.equal(payload.state, 'queued');
+  assert.equal(payload.budget?.authority, 'local-only');
+  assert.equal(payload.budget?.approvalRef, 'APR-1');
+  assert.equal(payload.budget?.unit, 'tokens');
+  assert.equal(payload.budget?.ledger, ledger);
+  assert.deepEqual(payload.budget?.attempts, [], 'queued acceptance must not reserve before job start');
   assert.equal(existsSync(sentinel), false);
-  assert.equal(readFileSync(ledger, 'utf8'), before);
+  assert.equal(readFileSync(ledger, 'utf8'), before, 'queued accept reads the ledger but never appends to it');
+});
+
+test('C1: legacy --managed without budget flags keeps the old shape and exposes no budget field', () => {
+  const dir = tempDir();
+  const id = 'T-BUD-C1-MANAGED-LEGACY';
+  const taskPath = writeTask(dir, id, { estimate: true });
+  execFileSync('git', ['init', '--quiet', '-b', 'main'], { cwd: dir });
+  execFileSync('git', ['config', 'user.name', 'budget-test'], { cwd: dir });
+  execFileSync('git', ['config', 'user.email', 'budget-test@example.invalid'], { cwd: dir });
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  execFileSync('git', ['commit', '--quiet', '-m', 'setup'], { cwd: dir });
+  const run = cli(['run', '--managed', `--task=${taskPath}`, `--dir=${dir}`, '--json'], dir);
+  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+  const payload = JSON.parse(run.stdout) as Record<string, unknown>;
+  assert.equal(payload.ok, true);
+  assert.equal(payload.accepted, true);
+  assert.equal('budget' in payload, false, 'legacy managed output shape must stay unchanged');
 });
 
 test('C1: legacy run without budget flags keeps its output shape and exposes no budget summary', () => {

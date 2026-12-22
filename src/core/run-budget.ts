@@ -16,6 +16,13 @@ export interface RunBudgetErrorSummary {
   message: string;
 }
 
+/** Frozen explicit budget binding persisted with a managed plan (absolute ledger path). */
+export interface ManagedRunBudgetBinding {
+  ledger: string;
+  approvalRef: string;
+  unit: string;
+}
+
 export interface RunBudgetAttemptSummary {
   attempt: number;
   requestId: string;

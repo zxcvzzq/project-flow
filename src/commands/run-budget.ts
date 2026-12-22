@@ -12,10 +12,15 @@ import {
   runBudgetReserve,
   runBudgetSettle,
 } from '../core/budget-gate.ts';
-import type { BudgetState, CommandOutcome } from '../core/budget-gate.ts';
+import type { BudgetState, CommandOutcome, LedgerEvent } from '../core/budget-gate.ts';
 import type { RunUsage } from '../core/run-usage.ts';
-import { runBudgetUsageArg } from '../core/run-budget.ts';
-import type { RunBudgetAttemptSummary, RunBudgetErrorSummary } from '../core/run-budget.ts';
+import { RUN_BUDGET_AUTHORITY, runBudgetRequestId, runBudgetUsageArg } from '../core/run-budget.ts';
+import type {
+  ManagedRunBudgetBinding,
+  RunBudgetAttemptSummary,
+  RunBudgetErrorSummary,
+  RunBudgetSummary,
+} from '../core/run-budget.ts';
 
 export interface RunBudgetInputProblem {
   code: string;
@@ -202,4 +207,85 @@ export function settleRunBudgetAttempt(input: {
       message: body.error?.message ?? 'budget settle failed without an error code',
     },
   };
+}
+
+export interface ManagedRunBudgetIssue {
+  attempt: number;
+  requestId: string;
+  code: string;
+  message: string;
+  exceeded: boolean;
+}
+
+/** Read-only: find the reserved amount recorded for one request id (null when absent/unreadable). */
+export function lookupRunBudgetReserved(ledger: string, requestId: string): number | null {
+  try {
+    const replayed = replayLedger(readFileSync(ledger, 'utf8'));
+    if (!replayed.ok) return null;
+    for (const event of replayed.events) {
+      if (event.type === 'reserve' && event.requestId === requestId) return event.reserved;
+    }
+  } catch {
+    // unreadable ledger: settle itself surfaces the gate's stable error code
+  }
+  return null;
+}
+
+/**
+ * Read-only summary of one managed run's persisted budget records. Never locks or
+ * writes: it re-derives per-attempt reserved/charged/reason from the ledger and
+ * merges gate issues observed in this invocation (rejected reserve, failed
+ * settle, exceeded settlement).
+ */
+export function managedRunBudgetSummary(input: {
+  binding: ManagedRunBudgetBinding;
+  runId: string;
+  attempts: number;
+  issues?: ManagedRunBudgetIssue[];
+}): RunBudgetSummary {
+  const issues = input.issues ?? [];
+  const summary: RunBudgetSummary = {
+    authority: RUN_BUDGET_AUTHORITY,
+    approvalRef: input.binding.approvalRef,
+    unit: input.binding.unit,
+    ledger: input.binding.ledger,
+    attempts: [],
+  };
+  let events: LedgerEvent[] = [];
+  let state: BudgetState | undefined;
+  try {
+    const replayed = replayLedger(readFileSync(input.binding.ledger, 'utf8'));
+    if (replayed.ok) {
+      state = replayed.state;
+      events = replayed.events;
+    } else {
+      summary.error = { code: replayed.error.code, message: `Budget ledger replay failed: ${replayed.error.message}` };
+    }
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'LEDGER_NOT_FOUND' : 'LEDGER_READ_FAILED';
+    summary.error = { code, message: `Cannot read budget ledger ${input.binding.ledger}: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  const maxAttempt = Math.max(input.attempts, ...issues.map((issue) => issue.attempt), 0);
+  for (let attempt = 1; attempt <= maxAttempt; attempt += 1) {
+    const requestId = runBudgetRequestId(input.runId, attempt);
+    const reservedEvent = events.find((event) => event.type === 'reserve' && event.requestId === requestId);
+    const settlement = state?.settlements.find((record) => record.requestId === requestId);
+    const issue = issues.find((candidate) => candidate.attempt === attempt);
+    if (reservedEvent === undefined && settlement === undefined && issue === undefined) continue;
+    const record: RunBudgetAttemptSummary = {
+      attempt,
+      requestId,
+      reserved: reservedEvent !== undefined && reservedEvent.type === 'reserve' ? reservedEvent.reserved : null,
+      charged: settlement !== undefined ? settlement.charged : null,
+      reason: settlement !== undefined ? settlement.reason : null,
+      exceeded: settlement !== undefined ? settlement.exceeded : issue?.exceeded === true,
+    };
+    if (issue !== undefined) record.error = { code: issue.code, message: issue.message };
+    summary.attempts.push(record);
+  }
+  if (issues.length > 0 && summary.error === undefined) {
+    const first = issues[0]!;
+    summary.error = { code: first.code, message: first.message };
+  }
+  return summary;
 }

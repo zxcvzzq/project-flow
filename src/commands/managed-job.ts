@@ -66,6 +66,16 @@ import { ContractSealError, verifyContractSeal } from '../core/contract-seal.ts'
 import { loadFlowConfig, ConfigError } from '../core/config.ts';
 import { resolveFlowHome } from '../core/home.ts';
 import { DshNotifyTransport, resolveNomination } from '../core/job-dsh-transport.ts';
+import { runBudgetRequestId } from '../core/run-budget.ts';
+import type { ManagedRunBudgetBinding, RunBudgetSummary } from '../core/run-budget.ts';
+import {
+  lookupRunBudgetReserved,
+  managedRunBudgetSummary,
+  reserveRunBudgetAttempt,
+  resolveRunBudget,
+  settleRunBudgetAttempt,
+} from './run-budget.ts';
+import type { ManagedRunBudgetIssue } from './run-budget.ts';
 import {
   captureE1Admission,
   e1RefusalHint,
@@ -96,6 +106,22 @@ export class ManagedJobRuntimeError extends Error {
   }
 }
 
+/** Budget gate failure: runtime exit 1 that preserves the stable gate code and per-attempt evidence. */
+export class ManagedBudgetError extends ManagedJobRuntimeError {
+  readonly gateCode: string;
+  readonly phase: 'reserve' | 'settle';
+  readonly issue: ManagedRunBudgetIssue;
+  readonly budget: RunBudgetSummary | undefined;
+  constructor(phase: 'reserve' | 'settle', gateCode: string, message: string, issue: ManagedRunBudgetIssue, budget?: RunBudgetSummary) {
+    super(gateCode, message);
+    this.name = 'ManagedBudgetError';
+    this.gateCode = gateCode;
+    this.phase = phase;
+    this.issue = issue;
+    this.budget = budget;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // plan snapshot (persisted in plan_frozen; recovery reads it back)
 // ---------------------------------------------------------------------------
@@ -122,6 +148,8 @@ export interface ManagedRunPlan {
   /** Task package path as seen at accept time (repo-relative when inside). */
   taskPackageRel: string;
   stateDir: string;
+  /** Explicit local budget binding frozen with the plan; absent = budget disabled (legacy plans). */
+  budget?: ManagedRunBudgetBinding;
 }
 
 // ---------------------------------------------------------------------------
@@ -419,6 +447,18 @@ function fullPlan(events: JournalEvent[]): ManagedRunPlan {
   const frozen = events.find((e) => e.type === 'plan_frozen');
   const payload = (frozen?.payload ?? {}) as Record<string, unknown>;
   const runId = events[0]?.runId ?? '';
+  const rawBudget = payload.budget;
+  let budget: ManagedRunBudgetBinding | undefined;
+  if (rawBudget !== null && typeof rawBudget === 'object' && !Array.isArray(rawBudget)) {
+    const record = rawBudget as Record<string, unknown>;
+    if (
+      typeof record.ledger === 'string' && record.ledger !== '' &&
+      typeof record.approvalRef === 'string' && record.approvalRef !== '' &&
+      typeof record.unit === 'string' && record.unit !== ''
+    ) {
+      budget = { ledger: record.ledger, approvalRef: record.approvalRef, unit: record.unit };
+    }
+  }
   const plan: ManagedRunPlan = {
     runId,
     taskId: String(payload.taskId ?? ''),
@@ -439,6 +479,7 @@ function fullPlan(events: JournalEvent[]): ManagedRunPlan {
     cmd: String(payload.cmd ?? ''),
     taskPackageRel: String(payload.taskPackageRel ?? ''),
     stateDir: String(payload.stateDir ?? ''),
+    ...(budget !== undefined ? { budget } : {}),
   };
   // a deferred launch (flow job start --cmd) binds the executor on the
   // attempt_started rows; later attempts inherit the newest binding.
@@ -522,6 +563,9 @@ export interface AcceptInput {
   ledgerRoot?: string;
   cmd?: string;
   now?: string;
+  /** Explicit budget pair (both or neither): `--budget-ledger` / `--budget-approval-ref`. */
+  budgetLedger?: string;
+  budgetApprovalRef?: string;
 }
 
 export interface AcceptResult {
@@ -537,11 +581,24 @@ export interface AcceptResult {
   ledgerRoot: string;
   receiptPath: string;
   plan: Pick<ManagedRunPlan, 'taskId' | 'chain' | 'minutes' | 'extensionMinutes' | 'requireCommit' | 'checkReturn' | 'baseSha'>;
+  budget?: RunBudgetSummary;
 }
 
 export function acceptManagedRun(input: AcceptInput): AcceptResult {
   const dir = resolve(input.dir);
   const taskPath = resolve(input.taskPath);
+  // Explicit budget input errors exit 2 before any stateDir/journal/worktree/spawn
+  // or budget-ledger write: resolveRunBudget only reads and replays the ledger.
+  let budgetBinding: ManagedRunBudgetBinding | undefined;
+  if (input.budgetLedger !== undefined || input.budgetApprovalRef !== undefined) {
+    const resolved = resolveRunBudget({ ledger: input.budgetLedger, approvalRef: input.budgetApprovalRef, cwd: process.cwd() });
+    if (resolved.kind === 'error') {
+      throw new ManagedJobInputError(resolved.error.message, resolved.error.hint, resolved.error.path);
+    }
+    if (resolved.kind === 'enabled') {
+      budgetBinding = { ledger: resolved.ledger, approvalRef: resolved.approvalRef, unit: resolved.state.unit };
+    }
+  }
   let admission;
   try {
     admission = captureE1Admission({
@@ -654,24 +711,49 @@ export function acceptManagedRun(input: AcceptInput): AcceptResult {
     cmd: input.cmd ?? '',
     taskPackageRel: taskPath.startsWith(dir + '/') ? taskPath.slice(dir.length + 1) : taskPath,
     stateDir,
+    ...(budgetBinding !== undefined ? { budget: budgetBinding } : {}),
   };
-  const ledger = new ManagedLedger(ledgerRoot, projectKey);
-  mkdirSync(stateDir, { recursive: true });
   const events: NormalizedEvent[] = [
     { eventId: randomUUID(), ts: now, type: 'job_submitted', data: { jobId: `JOB-${runId}` } },
     { eventId: randomUUID(), ts: now, type: 'plan_frozen', data: { ...plan, policyVersion: MANAGED_POLICY_VERSION, extensionQuota: 1 } },
   ];
-  ledger.commitState(runId, `TX-${runId}-accept`, events);
   let launched = false;
   let pid: number | null = null;
   let worktree: string | null = null;
   let softDeadline: string | null = null;
-  if (plan.cmd !== '') {
-    const start = launchAttempt(ledger, plan, 1, now);
-    launched = true;
-    pid = start.pid;
-    worktree = start.worktree;
-    softDeadline = start.softDeadline;
+  let reserved = false;
+  try {
+    // Reserve BEFORE the acceptance journal exists: a rejected reserve leaves no
+    // listable accepted job, no participant stateDir, no worktree, and no
+    // attempt_started row (not even an empty job-ledger partition is created).
+    if (plan.cmd !== '' && plan.budget !== undefined) {
+      reserveAttemptBudget(plan, 1);
+      reserved = true;
+    }
+    const ledger = new ManagedLedger(ledgerRoot, projectKey);
+    mkdirSync(stateDir, { recursive: true });
+    ledger.commitState(runId, `TX-${runId}-accept`, events);
+    if (plan.cmd !== '') {
+      const start = launchReservedAttempt(ledger, plan, 1, now);
+      launched = true;
+      pid = start.pid;
+      worktree = start.worktree;
+      softDeadline = start.softDeadline;
+    }
+  } catch (error) {
+    if (reserved) {
+      const issue = settleAttemptBudget(plan, 1);
+      if (issue !== undefined) {
+        throw new ManagedBudgetError(
+          'settle',
+          issue.code,
+          `Managed accept failed after reserving attempt 1 (${error instanceof Error ? error.message : String(error)}) and the worst-case settle also failed [${issue.code}]: ${issue.message}`,
+          issue,
+          budgetSummaryFor(plan, 1, [issue]),
+        );
+      }
+    }
+    throw error;
   }
   return {
     ok: true,
@@ -694,14 +776,83 @@ export function acceptManagedRun(input: AcceptInput): AcceptResult {
       checkReturn: plan.checkReturn,
       baseSha: plan.baseSha,
     },
+    ...(plan.budget !== undefined ? { budget: budgetSummaryFor(plan, launched ? 1 : 0) } : {}),
   };
+}
+
+// ---------------------------------------------------------------------------
+// managed budget gate wiring (explicit ledger only: no defaults, no init)
+// ---------------------------------------------------------------------------
+
+function budgetIssueFor(plan: ManagedRunPlan, attempt: number, code: string, message: string, exceeded = false): ManagedRunBudgetIssue {
+  return { attempt, requestId: runBudgetRequestId(plan.runId, attempt), code, message, exceeded };
+}
+
+function budgetSummaryFor(plan: ManagedRunPlan, attempts: number, issues: ManagedRunBudgetIssue[] = []): RunBudgetSummary | undefined {
+  if (plan.budget === undefined) return undefined;
+  return managedRunBudgetSummary({ binding: plan.budget, runId: plan.runId, attempts, issues });
+}
+
+function budgetSettleFailureReason(issue: ManagedRunBudgetIssue): string {
+  return `${issue.exceeded ? 'budget_exceeded' : 'budget_settle_failed'}:${issue.code}`;
+}
+
+/** One reserve per attempt, strictly before worktree/attempt_started/spawn. */
+function reserveAttemptBudget(plan: ManagedRunPlan, attempt: number): void {
+  if (plan.budget === undefined) return;
+  const requestId = runBudgetRequestId(plan.runId, attempt);
+  const reservation = reserveRunBudgetAttempt(plan.budget.ledger, requestId, attempt);
+  if (reservation.ok) return;
+  const error = reservation.error ?? { code: 'BUDGET_RESERVE_FAILED', message: 'budget reserve was rejected without an error code' };
+  const issue = budgetIssueFor(plan, attempt, error.code, error.message);
+  throw new ManagedBudgetError(
+    'reserve',
+    error.code,
+    `Budget reserve rejected for attempt ${attempt} [${error.code}]: ${error.message}`,
+    issue,
+    budgetSummaryFor(plan, attempt, [issue]),
+  );
+}
+
+/**
+ * Settle one reserved attempt with missing usage + incomplete so the accepted gate
+ * charges the worst-case per-request cap. Managed paths have no trusted structured
+ * RunUsage/wait status: logs and durations are never converted into token guesses.
+ * Returns an issue on settle error or exceeded; repeated calls rely on the gate's
+ * own idempotent/conflict semantics (no ledger reconstruction here).
+ */
+function settleAttemptBudget(plan: ManagedRunPlan, attempt: number): ManagedRunBudgetIssue | undefined {
+  if (plan.budget === undefined) return undefined;
+  const requestId = runBudgetRequestId(plan.runId, attempt);
+  const reserved = lookupRunBudgetReserved(plan.budget.ledger, requestId);
+  const settled = settleRunBudgetAttempt({
+    ledger: plan.budget.ledger,
+    requestId,
+    attempt,
+    unit: plan.budget.unit,
+    completed: false,
+    reserved,
+  });
+  if (settled.error !== undefined) {
+    return budgetIssueFor(plan, attempt, settled.error.code, settled.error.message);
+  }
+  if (settled.exceeded) {
+    return budgetIssueFor(
+      plan,
+      attempt,
+      'BUDGET_EXCEEDED',
+      `Budget settlement for attempt ${attempt} exceeded the per-request cap (charged=${String(settled.charged)}).`,
+      true,
+    );
+  }
+  return undefined;
 }
 
 // ---------------------------------------------------------------------------
 // attempt launch: persist-first, then one detached spawn (contract §2)
 // ---------------------------------------------------------------------------
 
-export function launchAttempt(
+function launchReservedAttempt(
   ledger: ManagedLedger,
   plan: ManagedRunPlan,
   attempt: number,
@@ -731,6 +882,37 @@ export function launchAttempt(
   const pid = spawnExecutor(plan, attempt, worktree);
   ledger.appendEvents(plan.runId, [{ eventId: randomUUID(), ts: now, type: 'attempt_process_observed', attempt, data: { pid } }]);
   return { pid, worktree, softDeadline };
+}
+
+/**
+ * Launch one attempt with its budget reserved first (before any worktree/journal/
+ * spawn side effect). If a local failure happens after a successful reserve, the
+ * attempt is settled worst-case (incomplete) before the original error is rethrown.
+ */
+export function launchAttempt(
+  ledger: ManagedLedger,
+  plan: ManagedRunPlan,
+  attempt: number,
+  now: string,
+): { pid: number; worktree: string; softDeadline: string } {
+  reserveAttemptBudget(plan, attempt);
+  try {
+    return launchReservedAttempt(ledger, plan, attempt, now);
+  } catch (error) {
+    if (plan.budget !== undefined) {
+      const issue = settleAttemptBudget(plan, attempt);
+      if (issue !== undefined) {
+        throw new ManagedBudgetError(
+          'settle',
+          issue.code,
+          `Local launch failed for attempt ${attempt} (${error instanceof Error ? error.message : String(error)}) and the worst-case settle also failed [${issue.code}]: ${issue.message}`,
+          issue,
+          budgetSummaryFor(plan, attempt, [issue]),
+        );
+      }
+    }
+    throw error;
+  }
 }
 
 function createWorktree(plan: ManagedRunPlan, attempt: number): string {
@@ -799,6 +981,8 @@ export interface JobStatusResult {
   notifications: Array<{ eventId: string; kind: string; state: string; outboxPending: boolean }>;
   journal: { events: number; outboxPending: string[]; acksEffective: number; ledgerRoot: string };
   activePolls: 0;
+  /** Present only for plans frozen with an explicit budget binding; derived read-only from the budget ledger. */
+  budget?: RunBudgetSummary;
 }
 
 const POLICY_REVIEW_REASON = 'policy_observation:human_review';
@@ -821,6 +1005,10 @@ export function jobStatus(input: { runId: string; ledgerRoot?: string; observedA
 function statusFrom(ledger: ManagedLedger, ledgerRoot: string, runId: string, nowMs = Date.now()): JobStatusResult {
   const events = ledger.runEvents(runId);
   const projection = ledger.reducerFor(runId).project();
+  const statusPlan = fullPlan(events);
+  const statusBudget = statusPlan.budget !== undefined
+    ? managedRunBudgetSummary({ binding: statusPlan.budget, runId, attempts: projection.counts.attempts })
+    : undefined;
   const attemptObservations = projectAttemptObservations(events, nowMs);
   // Overlay a read-only human-review status from original durable evidence.
   // Never manufacture a transition/version or supersede a recorded ending.
@@ -882,6 +1070,7 @@ function statusFrom(ledger: ManagedLedger, ledgerRoot: string, runId: string, no
       ledgerRoot,
     },
     activePolls: 0,
+    ...(statusBudget !== undefined ? { budget: statusBudget } : {}),
   };
 }
 
@@ -898,6 +1087,8 @@ export interface RecoverResult {
   quarantined: string[];
   notifications: Array<{ eventId: string; status: string; detail: string }>;
   fsyncs: number;
+  /** Present only when the frozen plan carries an explicit budget binding. */
+  budget?: RunBudgetSummary;
 }
 
 export interface RecoverInput {
@@ -930,9 +1121,22 @@ async function recoverPass(
   if (projectAttemptObservations(events, isoToMs(now)).some((row) => row.finished?.outcome === 'policy')) {
     const recordedState = String(ledger.reducerFor(runId).project().state);
     const terminal = isTerminalState(recordedState);
+    const policyPlan = fullPlan(events);
+    const policyAttempts = ledger.reducerFor(runId).project().counts.attempts;
+    const policyIssues: ManagedRunBudgetIssue[] = [];
+    // A finished attempt still settles its reservation even when delivery needs
+    // human policy review; the journal result stays untouched (no new state).
+    if (!terminal && policyPlan.budget !== undefined && policyAttempts >= 1) {
+      const settleIssue = settleAttemptBudget(policyPlan, policyAttempts);
+      if (settleIssue !== undefined) policyIssues.push(settleIssue);
+    }
+    const policyBudget = policyPlan.budget !== undefined
+      ? managedRunBudgetSummary({ binding: policyPlan.budget, runId, attempts: policyAttempts, issues: policyIssues })
+      : undefined;
     return { ok: true, runId, state: terminal ? recordedState : 'needs_assignment',
       decided: terminal ? [] : [POLICY_REVIEW_REASON],
-      launches: [], quarantined: [], notifications: [], fsyncs: ledger.fsyncCount };
+      launches: [], quarantined: [], notifications: [], fsyncs: ledger.fsyncCount,
+      ...(policyBudget !== undefined ? { budget: policyBudget } : {}) };
   }
   const plan = fullPlan(events);
   if (plan.repoDir === '' || !existsSync(plan.repoDir)) plan.repoDir = process.cwd();
@@ -940,6 +1144,7 @@ async function recoverPass(
   const launches: Array<{ attempt: number; pid: number }> = [];
   const quarantined: string[] = [];
   const notifications: RecoverResult['notifications'] = [];
+  const budgetIssues: ManagedRunBudgetIssue[] = [];
 
   let state = ledger.reducerFor(runId).project();
   let activeAttempt = state.counts.attempts;
@@ -965,23 +1170,26 @@ async function recoverPass(
         ledger.appendEvents(runId, [mkEvent('deadline_hard', now, activeAttempt, { note: 'sealed timely result takes precedence', via: 'recovered_same_instant' })]);
         decided.push(`hard@${String(hardDue)}:superseded_by_exit`);
       }
-      const outcome = await handleRecoveredExit(ledger, plan, activeAttempt, now);
+      const outcome = await handleRecoveredExit(ledger, plan, activeAttempt, now, budgetIssues);
       decided.push(...outcome.decided);
       launches.push(...outcome.launches);
+      budgetIssues.push(...outcome.budgetIssues);
     } else if (dueSoft) {
-      const outcome = await softDeadlinePass(ledger, plan, state, activeAttempt, now);
+      const outcome = await softDeadlinePass(ledger, plan, state, activeAttempt, now, budgetIssues);
       decided.push(`soft@${String(softDue)}`);
       decided.push(...outcome.decided);
       launches.push(...outcome.launches);
+      budgetIssues.push(...outcome.budgetIssues);
     } else if (dueHard) {
       ledger.appendEvents(runId, [
         mkEvent('deadline_hard', now, activeAttempt, { note: 'no new grace period' }),
         mkEvent('write_token_revoked', now, activeAttempt, {}),
       ]);
       decided.push(`hard@${String(hardDue)}`);
-      const outcome = await takeoverSequence(ledger, plan, activeAttempt, now);
+      const outcome = await takeoverSequence(ledger, plan, activeAttempt, now, budgetIssues);
       decided.push(...outcome.decided);
       launches.push(...outcome.launches);
+      budgetIssues.push(...outcome.budgetIssues);
     }
     state = ledger.reducerFor(runId).project();
     activeAttempt = state.counts.attempts;
@@ -1011,7 +1219,11 @@ async function recoverPass(
   }
 
   state = ledger.reducerFor(runId).project();
-  return { ok: true, runId, state: String(state.state), decided, launches, quarantined, notifications, fsyncs: ledger.fsyncCount };
+  const finalBudget = plan.budget !== undefined
+    ? managedRunBudgetSummary({ binding: plan.budget, runId, attempts: state.counts.attempts, issues: budgetIssues })
+    : undefined;
+  return { ok: true, runId, state: String(state.state), decided, launches, quarantined, notifications, fsyncs: ledger.fsyncCount,
+    ...(finalBudget !== undefined ? { budget: finalBudget } : {}) };
 }
 
 function mkEvent(type: string, ts: string, attempt: number | undefined, data: Record<string, unknown>): NormalizedEvent {
@@ -1068,13 +1280,38 @@ function deadlineFromEvents(events: JournalEvent[], attempt: number, kind: 'soft
 interface RecoveredExitOutcome {
   decided: string[];
   launches: Array<{ attempt: number; pid: number }>;
+  budgetIssues: ManagedRunBudgetIssue[];
 }
 
-async function handleRecoveredExit(
+function launchHandoffAttempt(
   ledger: ManagedLedger,
   plan: ManagedRunPlan,
   attempt: number,
+  next: number,
   now: string,
+  budgetIssues: ManagedRunBudgetIssue[],
+): { pid: number } | { park: string } {
+  try {
+    const start = launchAttempt(ledger, plan, next, now);
+    return { pid: start.pid };
+  } catch (error) {
+    // A reserve rejection during a handoff parks the run for intervention with
+    // the stable gate code; it never creates worktree/attempt_started/spawn.
+    if (error instanceof ManagedBudgetError && error.phase === 'reserve') {
+      budgetIssues.push(error.issue);
+      const reason = `budget_reserve_rejected:${error.gateCode}`;
+      parkIntervention(ledger, plan, attempt, now, reason);
+      return { park: `park:${reason}` };
+    }
+    throw error;
+  }
+}
+
+async function handleRecoveredExit(  ledger: ManagedLedger,
+  plan: ManagedRunPlan,
+  attempt: number,
+  now: string,
+  budgetIssues: ManagedRunBudgetIssue[],
 ): Promise<RecoveredExitOutcome> {
   let output = '';
   if (plan.stateDir !== '') {
@@ -1087,6 +1324,19 @@ async function handleRecoveredExit(
   if (kind === 'auth') exitData.authSignal = 'auth_output';
   ledger.appendEvents(plan.runId, [mkEvent('process_exit', now, attempt, exitData)]);
 
+  // Every reserved managed attempt settles exactly once on the observed exit,
+  // before any success terminal, handoff or intervention is decided. There is
+  // no trusted structured usage here: settle incomplete (missing usage) so the
+  // gate charges the worst-case per-request cap. A settle error or exceeded
+  // settlement fails closed (park, never succeeded, never the next candidate).
+  const settleIssue = settleAttemptBudget(plan, attempt);
+  if (settleIssue !== undefined) {
+    budgetIssues.push(settleIssue);
+    const reason = budgetSettleFailureReason(settleIssue);
+    parkIntervention(ledger, plan, attempt, now, reason);
+    return { decided: [`park:${reason}`], launches: [], budgetIssues };
+  }
+
   if (kind === 'auth') {
     // auth stops immediately; never switch executors (contract §2)
     const txId = `TX-${plan.runId}-auth`;
@@ -1095,7 +1345,7 @@ async function handleRecoveredExit(
       withTx(mkEvent('terminal_recorded', now, attempt, { finalState: 'stopped_auth' }), txId),
       withTx(mkEvent('notification_enqueued', now, undefined, { notificationEventId, kind: 'terminal', reason: 'auth_stop_fix_login_first' }), txId),
     ]);
-    return { decided: [`auth_stopped:a${attempt}`], launches: [] };
+    return { decided: [`auth_stopped:a${attempt}`], launches: [], budgetIssues };
   }
 
   if (kind === 'quota') {
@@ -1113,11 +1363,12 @@ async function handleRecoveredExit(
       ledger.appendEvents(plan.runId, [
         mkEvent('handoff_planned', now, undefined, { next: plan.chain[next - 1], outerDispatchDelta: 1, extensionQuotaUnchanged: ledger.reducerFor(plan.runId).project().admission.extensionQuotaLeft }),
       ]);
-      const start = launchAttempt(ledger, plan, next, now);
-      return { decided: [`quota_handoff:a${next}`], launches: [{ attempt: next, pid: start.pid }] };
+      const attempted = launchHandoffAttempt(ledger, plan, attempt, next, now, budgetIssues);
+      if ('park' in attempted) return { decided: [attempted.park], launches: [], budgetIssues };
+      return { decided: [`quota_handoff:a${next}`], launches: [{ attempt: next, pid: attempted.pid }], budgetIssues };
     }
     parkIntervention(ledger, plan, attempt, now, hasNext ? 'budget_exhausted' : 'candidates_exhausted_after_timeout');
-    return { decided: ['park:quota_exhausted'], launches: [] };
+    return { decided: ['park:quota_exhausted'], launches: [], budgetIssues };
   }
 
   const verification = verifyAttemptDelivery(plan, attempt, ledger.runEvents(plan.runId));
@@ -1136,7 +1387,7 @@ async function handleRecoveredExit(
       withTx(mkEvent('terminal_recorded', now, attempt, { finalState: 'succeeded' }), txId),
       withTx(mkEvent('notification_enqueued', now, undefined, { notificationEventId, kind: 'terminal' }), txId),
     ]);
-    return { decided: [`succeeded:a${attempt}`], launches: [] };
+    return { decided: [`succeeded:a${attempt}`], launches: [], budgetIssues };
   }
   const failure = verification.failure ?? 'verification_failed';
   parkIntervention(
@@ -1148,7 +1399,7 @@ async function handleRecoveredExit(
     { delivered: verification.delivered, ok: false, failure },
     verification.checkReturnInfo,
   );
-  return { decided: [`park:delivery_failed:${failure}`], launches: [] };
+  return { decided: [`park:delivery_failed:${failure}`], launches: [], budgetIssues };
 }
 
 /**
@@ -1277,7 +1528,8 @@ async function softDeadlinePass(
   state: RunProjection,
   attempt: number,
   now: string,
-): Promise<{ decided: string[]; launches: Array<{ attempt: number; pid: number }> }> {
+  budgetIssues: ManagedRunBudgetIssue[],
+): Promise<{ decided: string[]; launches: Array<{ attempt: number; pid: number }>; budgetIssues: ManagedRunBudgetIssue[] }> {
   const events = ledger.runEvents(plan.runId);
   const pid = latestPid(events, attempt);
   const alive = pid !== null && groupAlive(pid);
@@ -1297,14 +1549,14 @@ async function softDeadlinePass(
         sameTx: ['progress_evidence_sealed', 'demotion_immediate_recorded'],
       }), txId),
     ]);
-    return { decided: ['extension:once'], launches: [] };
+    return { decided: ['extension:once'], launches: [], budgetIssues };
   }
   ledger.appendEvents(plan.runId, [
     mkEvent('deadline_soft', now, attempt, {}),
     mkEvent('supervisor_snapshot', now, attempt, { alive, validEvidenceCount: evidence, extensionQuotaLeft: quotaLeft }),
     mkEvent('write_token_revoked', now, attempt, {}),
   ]);
-  return takeoverSequence(ledger, plan, attempt, now);
+  return takeoverSequence(ledger, plan, attempt, now, budgetIssues);
 }
 
 async function takeoverSequence(
@@ -1312,7 +1564,17 @@ async function takeoverSequence(
   plan: ManagedRunPlan,
   attempt: number,
   now: string,
-): Promise<{ decided: string[]; launches: Array<{ attempt: number; pid: number }> }> {
+  budgetIssues: ManagedRunBudgetIssue[],
+): Promise<{ decided: string[]; launches: Array<{ attempt: number; pid: number }>; budgetIssues: ManagedRunBudgetIssue[] }> {
+  // A deadline takeover (safe reap or unsafe park) ends the reserved attempt:
+  // settle it worst-case before freezing/reaping/handoff decisions.
+  const settleIssue = settleAttemptBudget(plan, attempt);
+  if (settleIssue !== undefined) {
+    budgetIssues.push(settleIssue);
+    const reason = budgetSettleFailureReason(settleIssue);
+    parkIntervention(ledger, plan, attempt, now, reason);
+    return { decided: [`park:${reason}`], launches: [], budgetIssues };
+  }
   const events = ledger.runEvents(plan.runId);
   const pid = latestPid(events, attempt);
   const seal = pid !== null ? await reapProcessGroup(pid) : 'confirmed';
@@ -1320,7 +1582,7 @@ async function takeoverSequence(
     // isolation not provable: park, keep the tree, never start a fallback
     ledger.appendEvents(plan.runId, [mkEvent('process_group_reap_check_failed', now, attempt, { pidStillAlive: true, revocationProvable: false })]);
     parkIntervention(ledger, plan, attempt, now, 'takeover_unsafe');
-    return { decided: ['park:takeover_unsafe'], launches: [] };
+    return { decided: ['park:takeover_unsafe'], launches: [], budgetIssues };
   }
   ledger.appendEvents(plan.runId, [
     mkEvent('process_group_reaped', now, attempt, { confirmed: true }),
@@ -1337,11 +1599,12 @@ async function takeoverSequence(
         budgetFormula: `${plan.minutes}*${String(plan.chain.length)}+${plan.extensionMinutes}`,
       }),
     ]);
-    const start = launchAttempt(ledger, plan, next, now);
-    return { decided: [`handoff:a${next}`], launches: [{ attempt: next, pid: start.pid }] };
+    const attempted = launchHandoffAttempt(ledger, plan, attempt, next, now, budgetIssues);
+    if ('park' in attempted) return { decided: [attempted.park], launches: [], budgetIssues };
+    return { decided: [`handoff:a${next}`], launches: [{ attempt: next, pid: attempted.pid }], budgetIssues };
   }
   parkIntervention(ledger, plan, attempt, now, hasNext ? 'budget_exhausted' : 'candidates_exhausted_after_timeout');
-  return { decided: ['park:exhausted'], launches: [] };
+  return { decided: ['park:exhausted'], launches: [], budgetIssues };
 }
 
 /** §4 step 5: late outputs of revoked attempts become isolated evidence only. */
@@ -1462,7 +1725,7 @@ export function jobProgress(input: { runId: string; progressSeq: number; kind: s
   return { ok: true, runId };
 }
 
-export async function jobCancel(input: { runId: string; ledgerRoot?: string; now?: string; receiverCmd?: string }): Promise<{ ok: true; runId: string; state: string }> {
+export async function jobCancel(input: { runId: string; ledgerRoot?: string; now?: string; receiverCmd?: string }): Promise<{ ok: true; runId: string; state: string; budget?: RunBudgetSummary }> {
   const ledgerRoot = input.ledgerRoot !== undefined ? resolve(input.ledgerRoot) : defaultLedgerRoot();
   const now = input.now ?? new Date().toISOString();
   const runId = normalizeRunId(input.runId);
@@ -1471,7 +1734,12 @@ export async function jobCancel(input: { runId: string; ledgerRoot?: string; now
   const plan = fullPlan(events);
   if (plan.repoDir === '' || !existsSync(plan.repoDir)) plan.repoDir = process.cwd();
   const state = ledger.reducerFor(runId).project();
-  if (isTerminalState(String(state.state))) return { ok: true, runId, state: String(state.state) };
+  const budgetIssues: ManagedRunBudgetIssue[] = [];
+  const finishBudget = (attempts: number): RunBudgetSummary | undefined => budgetSummaryFor(plan, attempts, budgetIssues);
+  if (isTerminalState(String(state.state))) {
+    const terminalBudget = finishBudget(state.counts.attempts);
+    return { ok: true, runId, state: String(state.state), ...(terminalBudget !== undefined ? { budget: terminalBudget } : {}) };
+  }
   const attempt = state.counts.attempts;
   if (attempt >= 1) {
     const revoked = state.tokens.some((t) => t.attempt === attempt && t.state === 'revoked');
@@ -1482,13 +1750,27 @@ export async function jobCancel(input: { runId: string; ledgerRoot?: string; now
       const seal = pid !== null && groupAlive(pid) ? await reapProcessGroup(pid) : 'confirmed';
       if (seal === 'failed') {
         ledger.appendEvents(runId, [mkEvent('process_group_reap_check_failed', now, attempt, { pidStillAlive: true, revocationProvable: false })]);
-        parkIntervention(ledger, plan, attempt, now, 'takeover_unsafe');
-        return { ok: true, runId, state: 'needs_assignment' };
+        const settleIssue = settleAttemptBudget(plan, attempt);
+        if (settleIssue !== undefined) budgetIssues.push(settleIssue);
+        const reason = settleIssue !== undefined ? budgetSettleFailureReason(settleIssue) : 'takeover_unsafe';
+        parkIntervention(ledger, plan, attempt, now, reason);
+        const budget = finishBudget(attempt);
+        return { ok: true, runId, state: 'needs_assignment', ...(budget !== undefined ? { budget } : {}) };
       }
       ledger.appendEvents(runId, [
         mkEvent('process_group_reaped', now, attempt, { confirmed: true, via: 'cancel' }),
         mkEvent('worktree_frozen', now, attempt, freezeRecord(ledger, plan, attempt, now) as unknown as Record<string, unknown>),
       ]);
+    }
+    // Cancel ends the reserved attempt: settle worst-case (incomplete) before
+    // recording the cancelled terminal. Settle error/exceeded fails closed.
+    const settleIssue = settleAttemptBudget(plan, attempt);
+    if (settleIssue !== undefined) {
+      budgetIssues.push(settleIssue);
+      const reason = budgetSettleFailureReason(settleIssue);
+      parkIntervention(ledger, plan, attempt, now, reason);
+      const budget = finishBudget(attempt);
+      return { ok: true, runId, state: 'needs_assignment', ...(budget !== undefined ? { budget } : {}) };
     }
   }
   const txId = `TX-${runId}-cancel`;
@@ -1497,7 +1779,8 @@ export async function jobCancel(input: { runId: string; ledgerRoot?: string; now
     withTx(mkEvent('terminal_recorded', now, attempt >= 1 ? attempt : undefined, { finalState: 'cancelled' }), txId),
     withTx(mkEvent('notification_enqueued', now, undefined, { notificationEventId, kind: 'terminal', reason: 'cancelled' }), txId),
   ]);
-  return { ok: true, runId, state: 'cancelled' };
+  const budget = finishBudget(attempt);
+  return { ok: true, runId, state: 'cancelled', ...(budget !== undefined ? { budget } : {}) };
 }
 
 export interface StopInput {
@@ -1509,11 +1792,11 @@ export interface StopInput {
   reason?: string;
 }
 
-export async function jobStop(input: StopInput): Promise<{ ok: true; accepting: false; drained: Array<{ runId: string; state: string }> }> {
+export async function jobStop(input: StopInput): Promise<{ ok: true; accepting: false; drained: Array<{ runId: string; state: string; budget?: RunBudgetSummary }> }> {
   const ledgerRoot = input.ledgerRoot !== undefined ? resolve(input.ledgerRoot) : defaultLedgerRoot();
   const now = input.now ?? new Date().toISOString();
   writeAccepting(ledgerRoot, false, input.reason ?? 'flow job stop', now);
-  const drained: Array<{ runId: string; state: string }> = [];
+  const drained: Array<{ runId: string; state: string; budget?: RunBudgetSummary }> = [];
   if (!input.drain) return { ok: true, accepting: false, drained };
   const deadlineAt = Date.now() + input.maxWaitMs;
   for (const ledger of scanPartitions(ledgerRoot, undefined)) {
@@ -1528,10 +1811,20 @@ export async function jobStop(input: StopInput): Promise<{ ok: true; accepting: 
       }
       if (!isTerminalState(pass.state)) {
         // rollback rule: freeze in-flight instead of leaving a half-run
-        await jobCancel({ runId, ledgerRoot, ...(input.receiverCmd !== undefined ? { receiverCmd: input.receiverCmd } : {}) });
+        const cancelled = await jobCancel({ runId, ledgerRoot, ...(input.receiverCmd !== undefined ? { receiverCmd: input.receiverCmd } : {}) });
         pass = await recoverPass(ledger, ledgerRoot, { runId, now: new Date().toISOString(), ...(input.receiverCmd !== undefined ? { receiverCmd: input.receiverCmd } : {}) });
+        // A settle failure observed by cancel is not re-derivable from the ledger
+        // afterwards: carry its issue/error into the drained summary.
+        if (cancelled.budget !== undefined && pass.budget !== undefined) {
+          if (cancelled.budget.error !== undefined && pass.budget.error === undefined) pass.budget.error = cancelled.budget.error;
+          for (const row of cancelled.budget.attempts) {
+            if (row.error === undefined) continue;
+            const target = pass.budget.attempts.find((candidate) => candidate.attempt === row.attempt);
+            if (target !== undefined && target.error === undefined) target.error = row.error;
+          }
+        }
       }
-      drained.push({ runId, state: pass.state });
+      drained.push({ runId, state: pass.state, ...(pass.budget !== undefined ? { budget: pass.budget } : {}) });
     }
   }
   return { ok: true, accepting: false, drained };
@@ -1548,7 +1841,7 @@ export function jobResume(input: { ledgerRoot?: string }): { ok: true; accepting
  * first launch). The executor command must already live in the frozen plan
  * snapshot; an unfrozen plan stays queued and reports no_executor.
  */
-export function jobStart(input: { runId: string; ledgerRoot?: string; now?: string; cmd?: string }): { ok: true; runId: string; attempt: number; pid: number; softDeadline: string; worktree: string } {
+export function jobStart(input: { runId: string; ledgerRoot?: string; now?: string; cmd?: string }): { ok: true; runId: string; attempt: number; pid: number; softDeadline: string; worktree: string; budget?: RunBudgetSummary } {
   const ledgerRoot = input.ledgerRoot !== undefined ? resolve(input.ledgerRoot) : defaultLedgerRoot();
   const now = input.now ?? new Date().toISOString();
   const runId = normalizeRunId(input.runId);
@@ -1567,7 +1860,8 @@ export function jobStart(input: { runId: string; ledgerRoot?: string; now?: stri
   const attempt = state.counts.attempts + 1;
   if (attempt > plan.chain.length) throw new ManagedJobRuntimeError('no_candidates', 'Candidate chain exhausted without a launch; nothing was started.');
   const start = launchAttempt(ledger, plan, attempt, now);
-  return { ok: true, runId, attempt, pid: start.pid, softDeadline: start.softDeadline, worktree: start.worktree };
+  const budget = budgetSummaryFor(plan, attempt);
+  return { ok: true, runId, attempt, pid: start.pid, softDeadline: start.softDeadline, worktree: start.worktree, ...(budget !== undefined ? { budget } : {}) };
 }
 
 export function jobList(input: { ledgerRoot?: string }): { ok: true; runs: Array<{ runId: string; taskId: string; state: string; acceptedAt: string | null }> } {
