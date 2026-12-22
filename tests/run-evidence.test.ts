@@ -1142,7 +1142,11 @@ test('C5: core is pure and path scope reuses src/core/glob.ts semantics', () => 
   const toolText = readFileSync(TOOL, 'utf8');
   const toolImports = [...toolText.matchAll(/from ['"]([^'"]+)['"]/g)].map((m) => m[1]);
   for (const spec of toolImports) {
-    assert.ok(spec.startsWith('node:') || spec === '../core/run-evidence.ts', 'unexpected tool import ' + spec);
+    // PF-RUN-EVIDENCE-02 C3: the CLI adapter calls the shared I/O service in-process.
+    assert.ok(
+      spec.startsWith('node:') || spec === '../core/run-evidence.ts' || spec === '../commands/run-evidence.ts',
+      'unexpected tool import ' + spec,
+    );
   }
   const metadata = evaluateCaptureMetadata(Buffer.from(JSON.stringify(defaultMetadata())));
   const changes = [
