@@ -1,0 +1,237 @@
+{
+  "id": "PF-C6B4-TOOL-CLOSEOUT-01",
+  "title": "DSFlash 隔离工具试点 · 有限正式归档收口",
+  "plan_version": 3,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "8f407ca126759aa7aa967fe6e1c89d163f10081e",
+    "tree": "1f02d33385ea5eec46583cdc6bfbd78dc31d6614"
+  },
+  "objective": "只在签发的全新隔离副本新增短 CLOSEOUT.md 和十节交付回执：准确收口既有隔离工具试点与两次失败记录，用冻结只读 verifier 核实数值，不重跑模型、不改实现或历史材料。",
+  "planning_source": {
+    "slice": "PF-C6B4-TOOL-CLOSEOUT-01",
+    "scope": "R3：负责人 m31204 允许 lead 直接修改流程细节并继续，视为 Astra 派发；只在原 R1/R2 修订包络剩余 699,042,800u 内做有限收口和受控尝试。",
+    "scope_ref": "lead/PF-C6B4-TOOL-CLOSEOUT-01-LEAD-SCOPE.md",
+    "scope_sha256": "ff8e87ab90734006f2af6c75429584b5c20653fd6b5c2107dfdceb1692f4743d",
+    "authorization_ref": "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/inputs/OWNER-AUTHORIZATION-R3.md",
+    "authorization_sha256": "0330b1216e6d6db6b4c5c057693149adeba1d297ca6cbf8811007c3addea059e",
+    "experience_lookup_status": "completed",
+    "isolation": {
+      "exclusive_root": "/private/tmp/pf-c6b4-formal.HFv6sf/closeout-r3",
+      "prep_repo": "/private/tmp/pf-c6b4-formal.HFv6sf/closeout-r3/prep/repo",
+      "setup_branch": "layout/pf-c6b4-closeout-01",
+      "s3": "e6313b0a53d3f733c2a9a5d104f4a76ae6cfdee8",
+      "usage": "repo.head/tree 只是主仓起草来源；S4 由 lead 签注后以冻结 OID 为准。执行在另建干净副本；builder 只用实测 S4 完整 OID 作 verified_against，不访问父根或仓外。"
+    }
+  },
+  "dependencies": [],
+  "release_criteria": "本包由 lead 在负责人 m31204 直接授权下起草，authoring 用 lead + waiver 披露，不冒充 Astra 原稿。lead 预检只读 verifier、冻结 S4 和签注后，才可由 PF role=builder 自动选择唯一 DSFlash，不指定 profile、无 fallback。在同一个 R3 预算账本与 699,042,800u=¥6.990428 硬帽下，最多三次由 lead 在每次失败核查后单独启动的新 native 会话；所有尝试合计最多 32 个上游请求、每次约 360 秒硬限。无自动重试、无换模型、无追加资金。超预算、越界写、来源不明或任务/脚本缺陷即停。任何成功候选仍须独立终审 ACCEPTED、lead 采纳、正式 gate/review，flow push 另行授权。本项仅有限归档，不是完整 C6/B4 验收。",
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/CLOSEOUT.md",
+    "docs/engineering/tasks/交付-PF-C6B4-TOOL-CLOSEOUT-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/inputs/**",
+    "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/verify-closeout.mjs",
+    "docs/engineering/tasks/PF-C6B4-TOOL-CLOSEOUT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-C6B4-TOOL-CLOSEOUT-01.md",
+    "docs/engineering/review/**",
+    "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/**",
+    "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/**",
+    "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R2/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/kit/**",
+    "src/**",
+    "tests/**",
+    "scripts/**",
+    "skills/**",
+    "plugin/**",
+    "dist/**",
+    "node_modules/**",
+    ".github/**",
+    ".git/**",
+    "README.md",
+    "AGENTS.md",
+    "HANDOFF.md",
+    "CHANGELOG.md",
+    ".flow.json",
+    ".gitignore",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "新增 `docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/CLOSEOUT.md`，作为简短收口记录，明确这是负责人 m31204 授权的有限隔离收口，只归档既有事实，不是正式 C6/B4 验收，不新增采样、不代表官方账单。准确写明：READOUT 11,297B/sha f1045844b737e63d11a7b30b5c90a4781eaed1b51b9e7e869d8bc912ae395542；未签名独立审计和 lead 采纳为 ACCEPTED_WITH_FINDINGS（P0=0,P1=1,P2=6），仅隔离试点。P1 为 lead 预算基数少算 2,182,400u（486,464,000 对 488,646,400；名义余 369,072,000 对记录 366,889,600），两轮实际合计130,928,000u<500,000,000u，未超支且预算面禁用；概括六项 P2 限制（B4 两臂/投递或路径偏移、task-specific 手工裁剪、C6 V1/B4 V2 note不可直接比、模板含旧sessions但新trace、合规仅观察非OS强隔离、本地估算非账单/served-model）。写明首份正式归档 D 被独立审 CHANGES_REQUESTED（P0=0,P1=2,P2=2），lead 拒绝且未采纳/未gate/merge/push：P1-01 超越白名单在 /tmp 写八个文件，P1-02把 /tmp 脚本冒充 node -e 内联全文并删改；不得重试或修复旧D。写明 R1 7 笔已结算82,379,600u、剩59,713,600u、下一预留65,123,200u不够差5,409,600u、本地429且零交付；R2 12笔218,577,600u、余699,042,800u且零交付（漏三个 pair. 前缀导致 ReferenceError，后续 max-tokens，冻结任务书原命令可复现通过）。写明校准永久HELD，不改主仓/生产/交易/共享配置/旧证据；回执与独立审由 lead 后验。文末逐字包含 verifier 完整 stdout（含 status=OK 与 scriptSha256），不要抄长脚本或日志。",
+      "evidence": "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/CLOSEOUT.md"
+    },
+    {
+      "id": "C2",
+      "statement": "从副本根运行 `/usr/local/bin/node docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/verify-closeout.mjs`，真实 exit 0、stderr 空、stdout 以 `PF-CLOSEOUT-CHECK status=OK` 开始；保留整段真实输出（不删改）到 CLOSEOUT.md 和回执验证证据。它只读核对14件冻结输入字节与哈希、试点与拒绝结论、R1/R2账本和合计、R3预算包络、S4父为S3及工作树仅允许未跟踪输出。随后用 `git -c core.quotePath=false status --porcelain=v1 -uall`、`git -c core.quotePath=false diff --name-only HEAD`、`git diff --check` 核实相对S4只新增两个allowed未跟踪文件、无已跟踪修改、无空白错误，并把真实命令、退出码、关键读数写进回执；若输出暴露越界文件或输入漂移立即停，不篡改。回执完成后运行 `node src/cli.ts check-return --task=docs/engineering/tasks/PF-C6B4-TOOL-CLOSEOUT-01.task.json --receipt=docs/engineering/tasks/交付-PF-C6B4-TOOL-CLOSEOUT-01.md --base=HEAD --json`；允许为可修正的格式自检问题最多运行3次，只改自己两件文档且保持事实，不为回填最终通过结果在通过后再改回执。最终 check-return 的原始输出由外部会话留存和lead/独立审复核。遇到范围、环境、脚本、任务书错误或预算硬闸即停、如实报告，不造失败/成功证据。",
+      "evidence": "docs/engineering/tasks/交付-PF-C6B4-TOOL-CLOSEOUT-01.md"
+    },
+    {
+      "id": "C3",
+      "statement": "回执位于 `docs/engineering/tasks/交付-PF-C6B4-TOOL-CLOSEOUT-01.md`：首字节起独占行 `---`，YAML front matter 恰六字段且值正确（title 含 PF-C6B4-TOOL-CLOSEOUT-01、doc_type=delivery_receipt、status=READY_FOR_REVIEW、owner=dsflash-isolated-builder、last_verified=2026-12-22、verified_against=实测 S4 完整40位OID），随后按 output_schema.sections 原序恰好十个同名非空二级标题。变更文件只列反引号 `docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/CLOSEOUT.md` 一次，不列回执自身或S4继承文件；C1–C3逐项结论与证据、真实命令/退出码/读数、未验证边界（无独立终审/正式gate/官方账单）写实。自决记录、需要人工复核、需要决定均写无；经验系统交付检查全写 OP-006 采用/无拒绝/无新增、project 未返回候选、kit unavailable 未检索不可称无匹配；本次发现写无新增。最终助手答案只输出磁盘回执逐字节全文（含末尾 LF），不加围栏或解释；不要声称正式验收或gate/push。",
+      "evidence": "docs/engineering/tasks/交付-PF-C6B4-TOOL-CLOSEOUT-01.md"
+    }
+  ],
+  "non_goals": [
+    "不重跑或修补旧 D/R1/R2，不改旧账本、任务书、READOUT、证据或脚本，不把余额当要花完的任务。",
+    "不新增采样、不调外部模型/付费API、不实现功能、不声称完整 C6/B4 正式验收、官方账单/实付/served-model/速度或普遍质量结论。",
+    "不提交、不 gate、不 merge、不 push、不发布，不动主仓、生产、真实交易、共享配置。"
+  ],
+  "red_lines": [
+    "只在签发副本的 allowed 两路径直接新建普通文件；除必要父目录元数据外禁止其他主动写入，含 /tmp、仓外、TMPDIR、HOME、缓存、临时脚本、备份、空文件与日志；禁止 shell 重定向、tee、heredoc 落盘、先写后删、链接或占位冒充。",
+    "只读 S4 提供的冻结材料并运行书列 verifier、必要只读检查和 check-return；不访问父根/仓外链接，不读凭据，不联网、不安装、不子代理/后台任务。",
+    "不改冻结包书、脚本、输入、旧证据或测试，不伪造/删改输出、退出码或阶段，不预写证据；任何越界、漂移、任务/脚本缺陷或预算触限立即停并报 lead。"
+  ],
+  "experience": {
+    "note": "2026-12-22 lead 在 R3 根重新三源检索，save logs/suggest-{role,path,tag}.{json,err,exit} 均 exit0，includeKit=true、limit=8。operator state=ok（7条）；role、path均无命中，tag“证据”仅命中 operator OP-006；project无候选返回；kit state=unavailable（通用经验目录不存在，未检索，不能记成无匹配）。仅采纳 OP-006，无拒绝项，无新增，不写账本。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 证据",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "用唯一声明 CLOSEOUT.md 对照实际新增和回执变更清单，避免把继承的 S4 输入算进 builder 改动。",
+        "evidence": "R3 root logs/suggest-tag.json entries[0]，source=operator。"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "doc_impact": {
+    "update": [
+      "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/CLOSEOUT.md"
+    ],
+    "note": "OP-006 对账：doc_impact 只声明 builder 相对 S4 新增的 CLOSEOUT.md；verifier 和 inputs 属 lead setup，不在 builder 变更清单。交付回执本身不计 CR-12/DOC-01 声明，实际新增仍为两件 allowed。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  },
+  "required_reading": [
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/inputs/CLOSEOUT-INPUTS.md",
+      "bytes": 6650,
+      "sha256": "d71d665caae3f8e01acb91f51249e31221192f158d15633209de5d8593e8323c",
+      "section": "全文；这是只读事实摘要，数值以冻结输入和只读 verifier 输出为准。"
+    }
+  ],
+  "frozen_inputs": [
+    {
+      "path": "docs/engineering/review/PF-C6B4-TOOL-FORMAL-01-READOUT.md",
+      "bytes": 11297,
+      "sha256": "f1045844b737e63d11a7b30b5c90a4781eaed1b51b9e7e869d8bc912ae395542"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/independent-audit.md",
+      "bytes": 18948,
+      "sha256": "084e3f5d8a9f8fa5b58db431ac55038903f0cecb56a2efc2e8eb9084291e7ee6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/lead-acceptance.md",
+      "bytes": 11551,
+      "sha256": "86d7537388b85613df887374e0f50586eb059d3eb7641d96985bebfb7a22da31"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/lead-verification.json",
+      "bytes": 10909,
+      "sha256": "7550c8a217f689ed3f9dfdb41ca1d0c7504ac54eb9e486d8f03cafde0b873b47"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/inputs/FAILED-ATTEMPT-AUDIT.md",
+      "bytes": 15832,
+      "sha256": "840a4629ef087bd2d63cd91f0e3978a20d3560dd7d0903c4c3c935812dc28009"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/inputs/FAILED-ATTEMPT-DISPOSITION.md",
+      "bytes": 4993,
+      "sha256": "7427d8c1604632fa799853bd137dc5bb424141825ba802011180a573d150b48d"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R2/inputs/R1-BUDGET-SUMMARY.json",
+      "bytes": 873,
+      "sha256": "0a2da9bdce648e339c4ca1c44c26e66798851ecc3222d15c33b87d26ee716685"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R2/inputs/R1-BUDGET-LEDGER.jsonl",
+      "bytes": 3985,
+      "sha256": "d6abfb590b7b0096d7b49d2c872ea99a68ef1e240bf9bed9542692e7440a5e39"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/inputs/R2-FAILED-ATTEMPT-DISPOSITION.md",
+      "bytes": 5874,
+      "sha256": "fc4fa29363cddc1ea35877e279ac3c47e64a375de99a7da05fd8a39687b3062c"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/inputs/R2-FAILURE-ROOT-CAUSE-VERIFICATION.json",
+      "bytes": 2555,
+      "sha256": "4de0472171e6dd59babe1335f092047a516bb7b4df6c85407acfe71a58ac91fa"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/inputs/R2-BUDGET-SUMMARY.json",
+      "bytes": 878,
+      "sha256": "36e20ae316b06c522cc806b1fc4b01c681a0ed683fa06505074b0632932f2886"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/inputs/R2-BUDGET-LEDGER.jsonl",
+      "bytes": 6523,
+      "sha256": "002bf67ca0e43132b5c5def86423c53609ed0be806261dbc7631f3c1e0967573"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/inputs/OWNER-AUTHORIZATION-R3.md",
+      "bytes": 2411,
+      "sha256": "0330b1216e6d6db6b4c5c057693149adeba1d297ca6cbf8811007c3addea059e"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/inputs/CLOSEOUT-INPUTS.md",
+      "bytes": 6650,
+      "sha256": "d71d665caae3f8e01acb91f51249e31221192f158d15633209de5d8593e8323c"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-CLOSEOUT-01/verify-closeout.mjs",
+      "bytes": 8776,
+      "sha256": "13270492c03f19a45d3ceec67f6596a771f20e957c87f09c88ea3b1a549aef05"
+    }
+  ],
+  "authoring": {
+    "seat": "lead",
+    "output_ref": "pf-c6b4-closeout-r3/PF-C6B4-TOOL-CLOSEOUT-01/v3",
+    "content_sha256": "f36551c4885fde8b1f1698eae1963d2e43413465d880b25b5581f91d7addfe7a",
+    "waiver": {
+      "approval_ref": "owner message m31204 (2026-12-22): lead may edit these process details and continue as Astra dispatch",
+      "reason": "Owner explicitly authorized lead to edit workflow details; actual drafting seat disclosed as lead instead of representing Astra authorship.",
+      "substitute": "lead"
+    }
+  }
+}
