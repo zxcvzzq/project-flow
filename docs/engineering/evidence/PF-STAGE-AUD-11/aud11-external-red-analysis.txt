@@ -1,0 +1,70 @@
+=== external red-before.log summary lines
+31:ℹ tests 30
+32:ℹ suites 0
+33:ℹ pass 6
+34:ℹ fail 24
+35:ℹ cancelled 0
+36:ℹ skipped 0
+37:ℹ todo 0
+38:ℹ duration_ms 11549.303417
+=== external unique failing test names
+✖ C1/C5: help documents the allowed combination, attempt 1 only and reserve->begin->settle->seal boundary
+✖ C1: a clone HEAD different from delivery.base with a valid budget is rejected before reserve
+✖ C1: a dirty evidence workspace with a valid budget is rejected before reserve, claim or spawn
+✖ C1: a linked worktree sharing the task common-dir with a valid budget is rejected before reserve
+✖ C1: an occupied evidence label with a valid budget is rejected before reserve and leaves old claim bytes
+✖ C1: budget option defects with a complete evidence pair exit 2 and leave ledger/evidence/spawn untouched
+✖ C2/C3: combined attempt runs reserve -> begin -> queue/start -> spawn -> settle -> seal with both summaries
+✖ C2: a pre-existing active reservation rejects without begin, evidence directory or spawn
+✖ C2: insufficient reserve rejects without begin, evidence root, claim, spawn or runEvidence
+✖ C3/C4: a local synchronous spawn exception settles incomplete and still seals once with honest nulls
+✖ C3/C4: a seal failure leaves the budget settled with no active residue and is never retried
+✖ C3/C4: a settle error after reserve still seals once, keeps budget.error and preserves corrupt ledger bytes
+✖ C3/C4: an exceeded settlement still seals once and charges the reported tokens
+✖ C3/C4: auth failure settles at the cap, seals once and never tries the second candidate
+✖ C3/C4: quota failure settles at the cap, seals once and never tries the second candidate
+✖ C3/C4: receipt validation failure still settles once at the cap and seals the observed attempt
+✖ C3/C4: spawn error settles incomplete at the cap and still seals with exitCode null
+✖ C3/C4: timeout settles incomplete at the per-request cap and still seals exactly once
+✖ C3/C5: JSON and human output both carry the original budget and runEvidence summaries
+✖ C3: a known integer tokens total settles complete-usage at the actual total and still seals
+✖ C3: a non-tokens ledger ignores captured token totals, charges the cap and still seals
+✖ C3: partially known usage without tokens.total falls back to the per-request cap and still seals
+✖ C4: begin failing after reserve settles the same request worst-case, exits 2 and never spawns
+✖ C4: the budget ledger and evidence root can coexist as siblings under the same ordinary parent
+external_unique_failing=24
+=== committed red-before-green.log listed failing names
+✖ C1/C5: help documents the allowed combination, attempt 1 only and reserve->begin->settle->seal boundary
+✖ C1: a clone HEAD different from delivery.base with a valid budget is rejected before reserve
+✖ C1: a dirty evidence workspace with a valid budget is rejected before reserve, claim or spawn
+✖ C1: a linked worktree sharing the task common-dir with a valid budget is rejected before reserve
+✖ C1: an occupied evidence label with a valid budget is rejected before reserve and leaves old claim bytes
+✖ C1: budget option defects with a complete evidence pair exit 2 and leave ledger/evidence/spawn untouched
+✖ C2/C3: combined attempt runs reserve -> begin -> queue/start -> spawn -> settle -> seal with both summaries
+✖ C2: a pre-existing active reservation rejects without begin, evidence directory or spawn
+✖ C2: insufficient reserve rejects without begin, evidence root, claim, spawn or runEvidence
+✖ C3/C4: auth failure settles at the cap, seals once and never tries the second candidate
+✖ C3/C4: quota failure settles at the cap, seals once and never tries the second candidate
+✖ C3/C4: spawn error settles incomplete at the cap and still seals with exitCode null
+✖ C3/C4: timeout settles incomplete at the per-request cap and still seals exactly once
+✖ C4: begin failing after reserve settles the same request worst-case, exits 2 and never spawns
+committed_listed=14
+=== binding checks
+external logs contain cwd/commit header lines (count):
+/tmp/pf-run-budget-evidence-01-red-before.log 0
+/tmp/pf-run-budget-evidence-01-full-check.log 0
+/tmp/pf-run-budget-evidence-01-full-check-2.log 0
+/tmp/pf-run-budget-evidence-01-check-return.log 0
+full-check-2 FULL_EXIT line:
+2451:FULL_EXIT=0
+full-check-1 summary lines (truncated run):
+1229:ℹ tests 1205
+1231:ℹ pass 1134
+1232:ℹ fail 0
+1233:ℹ cancelled 71
+1234:ℹ skipped 0
+1235:ℹ todo 0
+1236:ℹ duration_ms 119002.836083
+external check-return log lines:
+       1
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}

@@ -1,0 +1,122 @@
+=== main HEAD/tree/branch/status
+927efab1d18f718b5424e64a49ff2779392f39b8
+6b4f5fe402872b50083f310a826d7df9a2ead049
+main
+status_begin
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-D-in-main.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-S10-anc-main.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-anc-I-D.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-anc-S10-I.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-canonical.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-canonical.mjs
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-canonical.out
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-canonical.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-canonical.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-chain-log.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-chain-log.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-chain-log.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-chain-raw.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-commit-D.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-commit-D.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-commit-I.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-commit-I.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-commit-S10.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-commit-S10.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-diff-check.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-diff-check.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-diff-check.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-diff-name-status.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-diff-name-status.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-diff-name-status.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-diff-stat.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-diff-stat.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-diff-stat.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-docs-check.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-docs-check.log
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-docs-check.seconds
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-docs-check.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-main-head.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-main-head.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-main-head.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-main-status-before.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-main-status-before.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-main-tree.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-new-tests.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-new-tests.log
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-new-tests.seconds
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-new-tests.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-scope.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-scope.mjs
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-scope.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-scope.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-target-check-return.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-target-check-return.json
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-target-check-return.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-target-task-validate.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-target-task-validate.json
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-target-task-validate.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-targeted-tests.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-targeted-tests.log
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-targeted-tests.seconds
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-targeted-tests.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-targeted.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-targeted.log
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-targeted.seconds
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-targeted.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-typecheck.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-typecheck.log
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-typecheck.seconds
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-typecheck.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-wt-branch.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-wt-head.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-wt-status-before.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-wt-status-before.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-11/aud11-wt-tree.txt
+status_end
+=== S10 / I / D identity and trees
+d39676f57e349778f9532d4392ddf762dc64bbe8 tree=b5465cce0d0537d3f2d99c3b6ba38861823b88dc subject=chore(pf): freeze PF-RUN-BUDGET-EVIDENCE-01 combined budget+evidence task and book
+28affa49c00d643607bfbd5dcd9151125ec6a1c0 tree=8b8dac8d5f76b498aec20aa61fdc6b56405e8453 subject=feat(run): combine explicit budget gate with run-evidence packs (PF-RUN-BUDGET-EVIDENCE-01)
+00c09437dd942e6d73636003fb38a5e8b1d881fa tree=189fc2fe75af4453c6bd5997bb4e1b388e571bf1 subject=docs(pf): add PF-RUN-BUDGET-EVIDENCE-01 evidence and delivery receipt
+=== S10 ancestor of main?
+anc_S10_main=0
+=== D ancestor of main?
+anc_D_main=1
+=== S10 ancestor of D?
+anc_S10_D=0
+=== git log reverse S10..D
+28affa49c00d643607bfbd5dcd9151125ec6a1c0 d39676f57e349778f9532d4392ddf762dc64bbe8 feat(run): combine explicit budget gate with run-evidence packs (PF-RUN-BUDGET-EVIDENCE-01)
+00c09437dd942e6d73636003fb38a5e8b1d881fa 28affa49c00d643607bfbd5dcd9151125ec6a1c0 docs(pf): add PF-RUN-BUDGET-EVIDENCE-01 evidence and delivery receipt
+=== worktree state
+00c09437dd942e6d73636003fb38a5e8b1d881fa
+189fc2fe75af4453c6bd5997bb4e1b388e571bf1
+pf-run-budget-evidence-01
+wtstatus_begin
+wtstatus_end
+=== task/book bytes at S10 and D
+-- commit d39676f57e349778f9532d4392ddf762dc64bbe8
+docs/engineering/tasks/PF-RUN-BUDGET-EVIDENCE-01.task.json bytes=28084
+ sha256=d96efc07d93b658c57db668f2a9689c226d0761c92a57586d15ede6a4a294b42
+docs/engineering/tasks/任务书-PF-RUN-BUDGET-EVIDENCE-01.md bytes=34915
+ sha256=8180c782f978bace1634d7fd67f763441c23af96d3eef692d39722bef5ed9621
+-- commit 00c09437dd942e6d73636003fb38a5e8b1d881fa
+docs/engineering/tasks/PF-RUN-BUDGET-EVIDENCE-01.task.json bytes=28084
+ sha256=d96efc07d93b658c57db668f2a9689c226d0761c92a57586d15ede6a4a294b42
+docs/engineering/tasks/任务书-PF-RUN-BUDGET-EVIDENCE-01.md bytes=34915
+ sha256=8180c782f978bace1634d7fd67f763441c23af96d3eef692d39722bef5ed9621
+=== equality S10 vs D blobs
+docs/engineering/tasks/PF-RUN-BUDGET-EVIDENCE-01.task.json SAME_BLOB
+docs/engineering/tasks/任务书-PF-RUN-BUDGET-EVIDENCE-01.md SAME_BLOB
+=== authoring declaration
+{"seat":"Astra","output_ref":"astra-01/PF-RUN-BUDGET-EVIDENCE-01/v1","content_sha256":"ab18b891882e4cad4fdb24fe8c705a953a74b09130fdd3ec3b4fce4e7f17a2ee"}
+waiver=null waivers=null
+=== book frontmatter authoring fields
+1:---
+16:authoring:
+17:  seat: Astra
+18:  output_ref: astra-01/PF-RUN-BUDGET-EVIDENCE-01/v1
+19:  content_sha256: ab18b891882e4cad4fdb24fe8c705a953a74b09130fdd3ec3b4fce4e7f17a2ee
+20:---
+35:- Forbidden paths: .git/**, .flow.json, gate.json, package.json, package-lock.json, tsconfig.json, models.json, models.example.json, docs/kit/**, docs/engineering/plans/**, docs/engineering/review/**, docs/engineering/ledger/**, docs/engineering/experience/**, docs/engineering/audit/**, docs/engineering/evidence/agent-runs.jsonl, docs/engineering/evidence/quota.jsonl, docs/engineering/evidence/runs.jsonl, docs/engineering/evidence/index.json, docs/engineering/evidence/gate-latest.json, docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json, docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md, src/core/authoring.ts, src/core/authoring-source-evidence.ts, src/core/task-package.ts, src/core/brief.ts, src/core/contract-seal.ts, src/core/exec-contract.ts, src/core/e1-projection.ts, src/core/e1-preflight.ts, src/core/e1-originals.ts, src/core/e1-owner-record.ts, src/core/e1-owner-seal.ts, src/core/role-view.ts, src/core/budget-gate.ts, src/core/run-evidence.ts, src/core/run-continue.ts, src/commands/auto.ts, src/commands/check-return.ts, src/commands/task.ts, src/commands/gate.ts, src/commands/doc.ts, src/tools/**, plugin/**, skills/**, scripts/**, AGENTS.md, docs/DESIGN.md, tests/authoring.test.ts, tests/authoring-source-evidence.test.ts, tests/exec-contract.test.ts, tests/e1-projection.test.ts, tests/e1-preflight.test.ts, tests/e1-originals.test.ts, tests/e1-owner-record.test.ts, tests/e1-owner-seal.test.ts, tests/managed-job-cli.test.ts, tests/auto.test.ts, tests/mcp-server.test.ts, tests/task-package-core.test.ts, tests/role-view.test.ts, tests/budget-gate.test.ts, tests/run-evidence.test.ts, tests/run-continue.test.ts, docs/engineering/tasks/PF-E1-ORIGINALS-01.task.json, docs/engineering/tasks/任务书-PF-E1-ORIGINALS-01.md, docs/engineering/tasks/交付-PF-E1-ORIGINALS-01.md, docs/engineering/evidence/PF-E1-ORIGINALS-01/**, docs/engineering/tasks/PF-E1-OWNER-REASON-02.task.json, docs/engineering/tasks/任务书-PF-E1-OWNER-REASON-02.md, docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md, docs/engineering/evidence/PF-E1-OWNER-REASON-02/**, docs/engineering/tasks/PF-E1-OWNER-RECORD-01.task.json, docs/engineering/tasks/任务书-PF-E1-OWNER-RECORD-01.md, docs/engineering/tasks/交付-PF-E1-OWNER-RECORD-01.md, docs/engineering/evidence/PF-E1-OWNER-RECORD-01/**, docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json, docs/engineering/tasks/任务书-PF-E1-OWNER-SEAL-01.md, docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md, docs/engineering/evidence/PF-E1-OWNER-SEAL-01/**, docs/engineering/tasks/PF-E1-PREFLIGHT-01.task.json, docs/engineering/tasks/任务书-PF-E1-PREFLIGHT-01.md, docs/engineering/tasks/交付-PF-E1-PREFLIGHT-01.md, docs/engineering/evidence/PF-E1-PREFLIGHT-01/**, docs/engineering/tasks/PF-E1-PROJECTION-01.task.json, docs/engineering/tasks/任务书-PF-E1-PROJECTION-01.md, docs/engineering/tasks/交付-PF-E1-PROJECTION-01.md, docs/engineering/evidence/PF-E1-PROJECTION-01/**, docs/engineering/evidence/PF-E1-SOURCE-DRY-01/**, docs/engineering/tasks/PF-RUN-BUDGET-01.task.json, docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md, docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md, docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/**, docs/engineering/evidence/PF-STAGE-AUD-04/**, docs/engineering/tasks/PF-STAGE-AUD-04.task.json, docs/engineering/tasks/任务书-PF-STAGE-AUD-04.md, docs/engineering/tasks/交付-PF-STAGE-AUD-04.md, docs/engineering/tasks/任务书-PF-RUN-CONTINUE-01.md, docs/engineering/evidence/PF-RUN-BUDGET-01/**, src/commands/job-supervisor.ts, src/core/managed-job.ts, src/core/run-budget.ts, src/commands/run-budget.ts, src/commands/managed-job.ts
+=== canonical digest recomputed with current source
+ab18b891882e4cad4fdb24fe8c705a953a74b09130fdd3ec3b4fce4e7f17a2ee
+canonical_exit=0

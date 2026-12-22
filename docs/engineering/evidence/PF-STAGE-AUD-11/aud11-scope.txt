@@ -1,0 +1,96 @@
+task allowed_paths=["src/commands/run.ts","src/commands/run-evidence.ts","src/cli.ts","tests/run-evidence-runner.test.ts","tests/run-budget-evidence-runner.test.ts","docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/**","docs/engineering/tasks/交付-PF-RUN-BUDGET-EVIDENCE-01.md"]
+task forbidden_paths count=103
+## diff entries 19 (A/M)
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C1.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C2.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C3.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C4.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C5.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C6.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/docs-check.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/full-check-summary.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/new-combined-tests.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/red-before-green.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/targeted-tests.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/task-validate.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/typecheck.log
+A | allowed=true forbiddenMatch=false | docs/engineering/tasks/交付-PF-RUN-BUDGET-EVIDENCE-01.md
+M | allowed=true forbiddenMatch=false | src/cli.ts
+M | allowed=true forbiddenMatch=false | src/commands/run-evidence.ts
+M | allowed=true forbiddenMatch=false | src/commands/run.ts
+A | allowed=true forbiddenMatch=false | tests/run-budget-evidence-runner.test.ts
+M | allowed=true forbiddenMatch=false | tests/run-evidence-runner.test.ts
+A=15 M=4 notAllowed=0 forbiddenHit=0
+## diff --summary
+create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C1.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C2.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C3.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C4.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C5.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C6.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/docs-check.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/full-check-summary.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/new-combined-tests.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/red-before-green.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/targeted-tests.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/task-validate.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/typecheck.log
+ create mode 100644 docs/engineering/tasks/交付-PF-RUN-BUDGET-EVIDENCE-01.md
+ create mode 100644 tests/run-budget-evidence-runner.test.ts
+ls-tree modes: {"100644":18,"100755":1}
+100755: ["src/cli.ts"]
+
+## receipt ## 变更文件 list
+listed count=18
+diffMinusReceipt count=18
+missingFromReceipt=[]
+extraInReceipt=[]
+doc_impact keys=note update=undefined
+doc_impact.note=本包只新增/修改前台预算×证据组合接线、测试、证据与回执；run usage/help 文字在 src/cli.ts 内更新。按 B1/B2 口径不改 docs/DESIGN.md、AGENTS.md、skills 或既有文档，因此无必须更新的既有文档。
+
+## binary check
+binaryCount=0
+
+## protected untouched check (git diff --name-only S10..D -- <path>)
+UNCHANGED src/core/run-evidence.ts
+UNCHANGED src/core/run-budget.ts
+UNCHANGED src/core/budget-gate.ts
+UNCHANGED src/commands/run-budget.ts
+UNCHANGED src/commands/managed-job.ts
+UNCHANGED src/commands/job-supervisor.ts
+UNCHANGED src/core/run-continue.ts
+UNCHANGED docs/DESIGN.md
+UNCHANGED AGENTS.md
+UNCHANGED package.json
+UNCHANGED package-lock.json
+UNCHANGED gate.json
+UNCHANGED .flow.json
+UNCHANGED tsconfig.json
+UNCHANGED models.json
+UNCHANGED models.example.json
+UNCHANGED docs/kit
+UNCHANGED skills
+UNCHANGED docs/engineering/plans
+UNCHANGED docs/engineering/review
+UNCHANGED docs/engineering/ledger
+UNCHANGED docs/engineering/experience
+UNCHANGED docs/engineering/audit
+UNCHANGED docs/engineering/tasks/PF-RUN-BUDGET-01.task.json
+UNCHANGED docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md
+UNCHANGED docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md
+UNCHANGED docs/engineering/tasks/PF-RUN-BUDGET-02.task.json
+UNCHANGED docs/engineering/tasks/任务书-PF-RUN-BUDGET-02.md
+UNCHANGED docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md
+UNCHANGED docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json
+UNCHANGED docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md
+UNCHANGED docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md
+UNCHANGED docs/engineering/evidence/agent-runs.jsonl
+UNCHANGED docs/engineering/evidence/quota.jsonl
+UNCHANGED docs/engineering/evidence/runs.jsonl
+UNCHANGED docs/engineering/evidence/index.json
+UNCHANGED docs/engineering/evidence/gate-latest.json
+UNCHANGED docs/engineering/evidence/PF-RUN-BUDGET-01
+UNCHANGED docs/engineering/evidence/PF-RUN-BUDGET-02
+UNCHANGED docs/engineering/evidence/PF-RUN-EVIDENCE-01
+UNCHANGED docs/engineering/evidence/PF-RUN-EVIDENCE-02
+UNCHANGED docs/engineering/evidence/PF-RUN-CONTINUE-01

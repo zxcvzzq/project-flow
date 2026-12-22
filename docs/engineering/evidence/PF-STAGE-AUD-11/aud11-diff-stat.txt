@@ -1,0 +1,20 @@
+ .../evidence/PF-RUN-BUDGET-EVIDENCE-01/C1.md       |    9 +
+ .../evidence/PF-RUN-BUDGET-EVIDENCE-01/C2.md       |   11 +
+ .../evidence/PF-RUN-BUDGET-EVIDENCE-01/C3.md       |   10 +
+ .../evidence/PF-RUN-BUDGET-EVIDENCE-01/C4.md       |   11 +
+ .../evidence/PF-RUN-BUDGET-EVIDENCE-01/C5.md       |   14 +
+ .../evidence/PF-RUN-BUDGET-EVIDENCE-01/C6.md       |   13 +
+ .../PF-RUN-BUDGET-EVIDENCE-01/docs-check.log       |    7 +
+ .../full-check-summary.log                         |   12 +
+ .../new-combined-tests.log                         |   40 +
+ .../PF-RUN-BUDGET-EVIDENCE-01/red-before-green.log |   27 +
+ .../PF-RUN-BUDGET-EVIDENCE-01/targeted-tests.log   |  223 ++++
+ .../PF-RUN-BUDGET-EVIDENCE-01/task-validate.log    |    1 +
+ .../PF-RUN-BUDGET-EVIDENCE-01/typecheck.log        |    6 +
+ .../tasks/交付-PF-RUN-BUDGET-EVIDENCE-01.md      |  127 +++
+ src/cli.ts                                         |    4 +-
+ src/commands/run-evidence.ts                       |    4 +-
+ src/commands/run.ts                                |   84 +-
+ tests/run-budget-evidence-runner.test.ts           | 1190 ++++++++++++++++++++
+ tests/run-evidence-runner.test.ts                  |   22 +-
+ 19 files changed, 1769 insertions(+), 46 deletions(-)

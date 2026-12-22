@@ -1,0 +1,39 @@
+## task/book/receipt bytes at S10 and D
+S10 docs/engineering/tasks/PF-RUN-BUDGET-EVIDENCE-01.task.json bytes=28084 sha256=d96efc07d93b658c57db668f2a9689c226d0761c92a57586d15ede6a4a294b42 blob=87bf44bde3348c4fe418594d63b57d83df7d44ff
+S10 docs/engineering/tasks/任务书-PF-RUN-BUDGET-EVIDENCE-01.md bytes=34915 sha256=8180c782f978bace1634d7fd67f763441c23af96d3eef692d39722bef5ed9621 blob=6c98f28d3c40ef3d00cd98c369bb435fd15dac09
+S10 docs/engineering/tasks/交付-PF-RUN-BUDGET-EVIDENCE-01.md ERROR Command failed: git show d39676f57e349778f9532d4392ddf762dc64bbe8:docs/engineering/tasks/交付-PF-RUN-BUDGET-EVIDENCE-01.md
+D docs/engineering/tasks/PF-RUN-BUDGET-EVIDENCE-01.task.json bytes=28084 sha256=d96efc07d93b658c57db668f2a9689c226d0761c92a57586d15ede6a4a294b42 blob=87bf44bde3348c4fe418594d63b57d83df7d44ff
+D docs/engineering/tasks/任务书-PF-RUN-BUDGET-EVIDENCE-01.md bytes=34915 sha256=8180c782f978bace1634d7fd67f763441c23af96d3eef692d39722bef5ed9621 blob=6c98f28d3c40ef3d00cd98c369bb435fd15dac09
+D docs/engineering/tasks/交付-PF-RUN-BUDGET-EVIDENCE-01.md bytes=17062 sha256=9f0e2e1f8e5a4676460aab6af5f7acf04a441f35b74fa3c2f41c0b063c9424d8 blob=af57555eebabcace014e7bd8e6e8836c4cd870c7
+task S10==D bytes: true
+book S10==D bytes: true
+canonical digest: ab18b891882e4cad4fdb24fe8c705a953a74b09130fdd3ec3b4fce4e7f17a2ee
+task.authoring.content_sha256: ab18b891882e4cad4fdb24fe8c705a953a74b09130fdd3ec3b4fce4e7f17a2ee match=true
+book frontmatter content_sha256: ab18b891882e4cad4fdb24fe8c705a953a74b09130fdd3ec3b4fce4e7f17a2ee match=true
+seat=Astra output_ref=astra-01/PF-RUN-BUDGET-EVIDENCE-01/v1
+waiver present in task JSON: false
+repo.head=7d3adfeae7d41668f83f23c857e1dd8362f4cc7c repo.tree=3fe521dc999925a50f59e74fba9b4f53983b420e
+S10=d39676f57e349778f9532d4392ddf762dc64bbe8 I=28affa49c00d643607bfbd5dcd9151125ec6a1c0 D=00c09437dd942e6d73636003fb38a5e8b1d881fa
+book has verified_against: 7d3adfeae7d41668f83f23c857e1dd8362f4cc7c
+
+## D:path blob/sha256 vs worktree at D for 19 paths
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C1.md blob=dd00eb4018ea47dc1884ec9a4e451d50769ae2c7 sha256=de1609642867290f26112920da14e44885301940055b7587fc49c7097e5d0b3d bytes=2601 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C2.md blob=cc7c217488e63a245f51b82b95a475af9210c2c9 sha256=127d9f432992ce018d2f91c8af0b15700cebc3c3ad62864d15df4e176752bdd6 bytes=2238 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C3.md blob=93b82d2625271057a340031daa18e8e031b20a4e sha256=b3c818320b51bf24c514a27ba4a0563d082fa19c029dd28ff3f5c0e59d5855ee bytes=2572 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C4.md blob=c0b9ce71f91b29063ce0c1498773b93c3f8c2562 sha256=fe900e8d1a11b8d925f28678da9557d6f1563f0b59342f9fd19a89b5a13ac613 bytes=2370 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C5.md blob=2dc478295126aad462e842ad0703d74bf3454262 sha256=131022a46b57bad5c4f9006432bf00a3267576410adababd3bd2bb16fb39a9ca bytes=2884 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/C6.md blob=c0cf2a6f05815f51bf3193f659db0a810ba67f36 sha256=f4869aca9b149eb69fb347b23dc217a6380d17c33edba6a31f17b71b6d4a87a9 bytes=2770 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/docs-check.log blob=4cd1ce5da63779e86a0694c263c88bf0e30adda7 sha256=cc913676f0fbc90532257ede496aad2e723da01af8b8a7ab412fc98f0962a494 bytes=160 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/full-check-summary.log blob=b92e9a7b784f0556f518e45222f998b0dc6a2906 sha256=12f4bde99b85c9df5900d78c0efa53fbb18b830bdeedaa61774531a43a3966fe bytes=442 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/new-combined-tests.log blob=303299fae93f29ac76576e31c6487762ee9d7121 sha256=262f2d9c0e07fcb168aaad839051ecb91f572cfb7a09bb5c0589d43d1f39fd6f bytes=3569 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/red-before-green.log blob=f38f27ae89ee6c7a24ccdc2ee5531c666b819ee7 sha256=87139fc1fdcf5ad5f02dcdc2de094893b903d582c4caa7d26b16a407a04e582c bytes=2066 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/targeted-tests.log blob=718b5aa2470294284451a395e6cd1fa9bdd297e7 sha256=4eb78c49eaf588bd08368a45915cd7f2065be7b2de55c5ba3fd726822c369041 bytes=21809 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/task-validate.log blob=c86e49bbad739fce97429b501a455a01de949b7d sha256=d3d8d50904a350221ee5bdb32626481a69260c997db020b73c9a2c15f0633263 bytes=278 wtMatch=true
+OK A docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/typecheck.log blob=95268de1a1978006124ad78aa470c1d6fad4ed1f sha256=c5f985eb295a46f66fe2506a38fdef4a3b33a69529e92b4ef30ff6a25b9070e8 bytes=85 wtMatch=true
+OK A docs/engineering/tasks/交付-PF-RUN-BUDGET-EVIDENCE-01.md blob=af57555eebabcace014e7bd8e6e8836c4cd870c7 sha256=9f0e2e1f8e5a4676460aab6af5f7acf04a441f35b74fa3c2f41c0b063c9424d8 bytes=17062 wtMatch=true
+OK M src/cli.ts blob=2b1f554c9c6f87ea4227fc9ecc554b90a8e23a19 sha256=e5392a9fc601466a9c9d7ae9d3c6483f6d5119362d0932b1aab14536f9c32fd0 bytes=181521 wtMatch=true
+OK M src/commands/run-evidence.ts blob=7b5d1a940d7a66d121c470af88e7f94780b2dd47 sha256=cff4a49fc51fef5161aedafdb5c89cb2aac0c785938e2a1b4e53c8973bb27078 bytes=35614 wtMatch=true
+OK M src/commands/run.ts blob=11ec95309fca41035ef707bf887308a07032ec0b sha256=0d18b4546e5a01e20af3c086a5cea94b8c87a75525e46f7cff723f9bb645c1df bytes=75719 wtMatch=true
+OK A tests/run-budget-evidence-runner.test.ts blob=2a0b18ada0fd72ba6febbb89359200125097e6ba sha256=834d0c60888f881fe6f8396e80cd53c33b16f4adbd42bf9e8147bb9b6b47031f bytes=62976 wtMatch=true
+OK M tests/run-evidence-runner.test.ts blob=b4353159ab9241cce62bc3b5594fe37d87269072 sha256=090003b9508912bf0ac0d343f4d98039308ebfe0b4e3a66e47f350c5af34d17c bytes=49437 wtMatch=true
+paths=19 mismatch=0

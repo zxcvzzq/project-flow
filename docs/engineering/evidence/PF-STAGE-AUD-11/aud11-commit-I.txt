@@ -1,0 +1,6 @@
+tree 8b8dac8d5f76b498aec20aa61fdc6b56405e8453
+parent d39676f57e349778f9532d4392ddf762dc64bbe8
+author demo <945713330@qq.com> 1797979635 +0800
+committer demo <945713330@qq.com> 1797979635 +0800
+
+feat(run): combine explicit budget gate with run-evidence packs (PF-RUN-BUDGET-EVIDENCE-01)

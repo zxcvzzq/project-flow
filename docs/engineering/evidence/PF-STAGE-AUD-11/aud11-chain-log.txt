@@ -1,0 +1,2 @@
+28affa49c00d643607bfbd5dcd9151125ec6a1c0 d39676f57e349778f9532d4392ddf762dc64bbe8 feat(run): combine explicit budget gate with run-evidence packs (PF-RUN-BUDGET-EVIDENCE-01)
+00c09437dd942e6d73636003fb38a5e8b1d881fa 28affa49c00d643607bfbd5dcd9151125ec6a1c0 docs(pf): add PF-RUN-BUDGET-EVIDENCE-01 evidence and delivery receipt

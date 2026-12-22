@@ -1,0 +1,8 @@
+task S10==D bytes: true
+book S10==D bytes: true
+canonical digest: ab18b891882e4cad4fdb24fe8c705a953a74b09130fdd3ec3b4fce4e7f17a2ee
+task.authoring.content_sha256: ab18b891882e4cad4fdb24fe8c705a953a74b09130fdd3ec3b4fce4e7f17a2ee match=true
+book frontmatter content_sha256: ab18b891882e4cad4fdb24fe8c705a953a74b09130fdd3ec3b4fce4e7f17a2ee match=true
+seat=Astra output_ref=astra-01/PF-RUN-BUDGET-EVIDENCE-01/v1
+waiver present in task JSON: false
+paths=19 mismatch=0

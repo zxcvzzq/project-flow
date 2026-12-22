@@ -1,0 +1,13 @@
+=== committed target logs
+docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/docs-check.log bytes=160 sha256=cc913676f0fbc90532257ede496aad2e723da01af8b8a7ab412fc98f0962a494
+docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/full-check-summary.log bytes=442 sha256=12f4bde99b85c9df5900d78c0efa53fbb18b830bdeedaa61774531a43a3966fe
+docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/new-combined-tests.log bytes=3569 sha256=262f2d9c0e07fcb168aaad839051ecb91f572cfb7a09bb5c0589d43d1f39fd6f
+docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/red-before-green.log bytes=2066 sha256=87139fc1fdcf5ad5f02dcdc2de094893b903d582c4caa7d26b16a407a04e582c
+docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/targeted-tests.log bytes=21809 sha256=4eb78c49eaf588bd08368a45915cd7f2065be7b2de55c5ba3fd726822c369041
+docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/task-validate.log bytes=278 sha256=d3d8d50904a350221ee5bdb32626481a69260c997db020b73c9a2c15f0633263
+docs/engineering/evidence/PF-RUN-BUDGET-EVIDENCE-01/typecheck.log bytes=85 sha256=c5f985eb295a46f66fe2506a38fdef4a3b33a69529e92b4ef30ff6a25b9070e8
+=== external /tmp logs
+/tmp/pf-run-budget-evidence-01-red-before.log bytes=55538 sha256=f7bbcfc0cf0e8dff1ddad7bd04e6f87f899469884ae98e0ed0f2df959b98b0b7
+/tmp/pf-run-budget-evidence-01-full-check.log bytes=162944 sha256=d341aaebe7a277fc75819fe561133d88b8c8eff00e283f6fad3eab038148746c
+/tmp/pf-run-budget-evidence-01-full-check-2.log bytes=298997 sha256=ebcc3b2fdcef987cab084b571f3923be3c92ef3fbc7952204d8b2115c2f6e995
+/tmp/pf-run-budget-evidence-01-check-return.log bytes=80 sha256=97f8a0e219531420c965a64a31b5be3cfd0d6634334e2474e3f12e8cb47c3236

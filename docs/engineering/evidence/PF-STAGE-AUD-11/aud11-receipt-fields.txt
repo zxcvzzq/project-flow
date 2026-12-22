@@ -1,0 +1,36 @@
+=== target receipt fields
+--- frontmatter
+---
+title: 交付记录 · PF-RUN-BUDGET-EVIDENCE-01 前台 flow run 的显式预算闸与 run-evidence 组合（离线）
+doc_type: delivery_receipt
+status: DONE
+owner: builder-run-budget-evidence-01
+last_verified: 2026-12-23
+verified_against: 28affa49c00d643607bfbd5dcd9151125ec6a1c0
+---
+--- top-level headings
+12:## 一句话结果
+16:## 变更文件
+37:## 逐条判据结论
+48:## 验证证据
+67:## 未验证
+71:## 自决记录
+80:## 需要人工复核
+84:## 需要决定
+93:## 派单预算
+110:## 经验系统交付检查
+119:## 本次发现
+--- criterion verdicts (first 60 chars)
+41:| C1 | 通过 | `docs/engineering/evidence/PF-RUN-BUDGET-EVID
+42:| C2 | 通过 | `docs/engineering/evidence/PF-RUN-BUDGET-EVID
+43:| C3 | 通过 | `docs/engineering/evidence/PF-RUN-BUDGET-EVID
+44:| C4 | 通过 | `docs/engineering/evidence/PF-RUN-BUDGET-EVID
+45:| C5 | 通过 | `docs/engineering/evidence/PF-RUN-BUDGET-EVID
+46:| C6 | 通过 | `docs/engineering/evidence/PF-RUN-BUDGET-EVID
+--- unverified section raw
+## 未验证
+
+无
+
+--- changed files count
+changed_entries=18
