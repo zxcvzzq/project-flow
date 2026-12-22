@@ -671,13 +671,9 @@ export function runTask(options: RunOptions): RunResult {
           options.taskPath,
         );
       }
-      if (options.budgetLedger !== undefined || options.budgetApprovalRef !== undefined) {
-        throw new RunInputError(
-          '--run-evidence-root/--run-evidence-label cannot combine with --budget-ledger/--budget-approval-ref.',
-          'Run evidence and the local budget gate are mutually exclusive in this first slice; no ledger was reserved and no executor was started.',
-          options.taskPath,
-        );
-      }
+      // PF-RUN-BUDGET-EVIDENCE-01 C1: the explicit budget pair may now be combined
+      // with the explicit run-evidence pair on the foreground run; the budget
+      // input validation below still runs before any evidence claim or reserve.
       evidenceOption = { root: rootRaw, label: labelRaw };
     }
   }
@@ -1057,7 +1053,12 @@ export function runTask(options: RunOptions): RunResult {
     }
   };
 
-  if (evidenceOption !== undefined && evidencePrecheck !== undefined && baseSha !== undefined) {
+  // PF-RUN-BUDGET-EVIDENCE-01 C2: begin is called once per attempt. Without an
+  // enabled budget (B2-only) it remains before the loop as before; with an
+  // enabled budget (combined mode) it runs inside the attempt only after that
+  // attempt's reserve succeeded and before its queue/start rows and spawn.
+  const beginEvidenceForAttempt = (): void => {
+    if (evidenceOption === undefined || evidencePrecheck === undefined || baseSha === undefined) return;
     const admittedTaskSha256 = sha256Hex(admission.taskBytes);
     try {
       const begun = beginRunEvidence({
@@ -1090,6 +1091,10 @@ export function runTask(options: RunOptions): RunResult {
       }
       throw error;
     }
+  };
+
+  if (evidenceOption !== undefined && budgetContext === undefined) {
+    beginEvidenceForAttempt();
   }
 
   // First evidence slice observes exactly one invocation: attempt 1 only, no fallback.
@@ -1202,6 +1207,14 @@ export function runTask(options: RunOptions): RunResult {
         break;
       }
       unsettledBudgetAttempt = reservation.record;
+    }
+
+    // PF-RUN-BUDGET-EVIDENCE-01 C2: in combined mode begin runs only after this
+    // attempt's reserve succeeded and before its queue/start rows and spawn. A
+    // begin failure throws inside the try; the outer catch settles the pending
+    // reservation worst-case before rethrowing (no queue/start row, no spawn).
+    if (evidenceOption !== undefined && budgetContext !== undefined) {
+      beginEvidenceForAttempt();
     }
 
     // PF-RUN-FACTS-01: persist the queue and observed start before spawning so an
@@ -1522,24 +1535,11 @@ export function runTask(options: RunOptions): RunResult {
       argv: rendered.argv, stdout: stdoutText,
     });
     attempts.push({ index: attemptNumber, model: modelId, executor, ...outcome, usage });
-    // PF-RUN-EVIDENCE-02 C4: seal exactly once after this attempt, over real
-    // observations. Unknown/failure or a failed seal makes RunResult.ok false
-    // before the end ledger row is written; a seal failure is never retried.
-    if (evidenceOption !== undefined && evidenceContext !== undefined && evidenceObservation !== undefined) {
-      sealEvidenceOnce(evidenceObservation);
-      if (
-        evidenceSummary === undefined ||
-        evidenceSummary.verification.status !== 'verified' ||
-        evidenceSummary.classification !== 'success'
-      ) {
-        runOk = false;
-      }
-    }
-
-    // PF-RUN-BUDGET-01 C3/C4: settle the reservation created for this attempt
-    // before any next attempt/reserve. Only a normally terminated process may
-    // report complete=true; usage is passed only for a strict tokens ledger with
-    // a known non-negative safe-integer total (otherwise the gate charges the cap).
+    // PF-RUN-BUDGET-EVIDENCE-01 C3: settle the reservation created for this attempt
+    // before any next attempt/reserve AND before the evidence seal. Only a normally
+    // terminated process may report complete=true; usage is passed only for a strict
+    // tokens ledger with a known non-negative safe-integer total (otherwise the gate
+    // charges the cap).
     if (budgetContext !== undefined && unsettledBudgetAttempt !== undefined) {
       const pending = unsettledBudgetAttempt;
       unsettledBudgetAttempt = undefined;
@@ -1561,6 +1561,21 @@ export function runTask(options: RunOptions): RunResult {
       }
       if (settled.exceeded) {
         budgetStop = true;
+        runOk = false;
+      }
+    }
+
+    // PF-RUN-EVIDENCE-02 C4 + PF-RUN-BUDGET-EVIDENCE-01 C3: seal exactly once after
+    // settle, over real observations, even when settle errored or exceeded. Unknown/
+    // failure or a failed seal makes RunResult.ok false before the end ledger row is
+    // written; a seal failure is never retried.
+    if (evidenceOption !== undefined && evidenceContext !== undefined && evidenceObservation !== undefined) {
+      sealEvidenceOnce(evidenceObservation);
+      if (
+        evidenceSummary === undefined ||
+        evidenceSummary.verification.status !== 'verified' ||
+        evidenceSummary.classification !== 'success'
+      ) {
         runOk = false;
       }
     }
@@ -1636,14 +1651,9 @@ export function runTask(options: RunOptions): RunResult {
     }
   }
   } catch (error) {
-    // A local exception after begin still takes the single seal attempt over
-    // whatever observation exists; nothing is retried, overwritten or hidden.
-    if (evidenceOption !== undefined && evidenceContext !== undefined && !evidenceSealAttempted) {
-      sealEvidenceOnce(evidenceObservation ?? noObservation('local exception before any process observation was recorded'));
-      runOk = false;
-    }
-    // A local failure after a successful reserve must settle as the worst-case
-    // incomplete attempt before the error reaches the caller; never leave active.
+    // PF-RUN-BUDGET-EVIDENCE-01 C4: a local failure after a successful reserve
+    // must settle as the worst-case incomplete attempt BEFORE any seal or the
+    // error reaches the caller; never leave active and never charge twice.
     if (budgetContext !== undefined && unsettledBudgetAttempt !== undefined) {
       const pending = unsettledBudgetAttempt;
       unsettledBudgetAttempt = undefined;
@@ -1657,6 +1667,12 @@ export function runTask(options: RunOptions): RunResult {
       });
       Object.assign(pending, settled);
       if (settled.error !== undefined && budgetSummary !== undefined) budgetSummary.error = settled.error;
+    }
+    // A local exception after begin still takes the single seal attempt over
+    // whatever observation exists; nothing is retried, overwritten or hidden.
+    if (evidenceOption !== undefined && evidenceContext !== undefined && !evidenceSealAttempted) {
+      sealEvidenceOnce(evidenceObservation ?? noObservation('local exception before any process observation was recorded'));
+      runOk = false;
     }
     throw error;
   }

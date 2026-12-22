@@ -333,23 +333,27 @@ test('C1: --dry-run with evidence options exits 2 without creating evidence or s
   assertNoAttemptLedger(fx.clone);
 });
 
-test('C1: either budget option combined with evidence exits 2 before any reserve, claim or spawn', () => {
+test('C1: an incomplete or missing budget pair combined with evidence still exits 2 before any reserve, claim or spawn', () => {
   const fx = makeFixture();
   const taskPath = writeTask(fx.base, fx.origin);
   const marker = join(fx.base, 'spawned.marker');
   const models = writeModels(fx.base, [{ spec: { pre: `fs.writeFileSync(${JSON.stringify(marker)}, 'x');` } }]);
   const root = join(fx.base, 'evidence-root');
   const ledger = join(fx.base, 'budget.jsonl');
+  // PF-RUN-BUDGET-EVIDENCE-01 C1 removed the valid-pair mutual exclusion; an
+  // incomplete pair and a missing ledger are still RunInputError exit 2 before
+  // any evidence root/label, reserve, ledger or spawn side effect.
   const onlyLedger = runCli(fx.base, evidenceArgs(taskPath, models, fx.clone, root, 'lab1', [`--budget-ledger=${ledger}`]));
   assert.equal(onlyLedger.status, 2, `${onlyLedger.stdout}\n${onlyLedger.stderr}`);
   assert.equal(errorEnvelope(onlyLedger).error.code, 'input');
   const onlyApproval = runCli(fx.base, evidenceArgs(taskPath, models, fx.clone, root, 'lab1', ['--budget-approval-ref=APR-1']));
   assert.equal(onlyApproval.status, 2, `${onlyApproval.stdout}\n${onlyApproval.stderr}`);
   assert.equal(errorEnvelope(onlyApproval).error.code, 'input');
-  const both = runCli(fx.base, evidenceArgs(taskPath, models, fx.clone, root, 'lab1', [`--budget-ledger=${ledger}`, '--budget-approval-ref=APR-1']));
-  assert.equal(both.status, 2, `${both.stdout}\n${both.stderr}`);
-  assert.equal(errorEnvelope(both).error.code, 'input');
-  assertStackless(both);
+  const missingLedger = runCli(fx.base, evidenceArgs(taskPath, models, fx.clone, root, 'lab1', [`--budget-ledger=${ledger}`, '--budget-approval-ref=APR-1']));
+  assert.equal(missingLedger.status, 2, `${missingLedger.stdout}\n${missingLedger.stderr}`);
+  assert.equal(errorEnvelope(missingLedger).error.code, 'input');
+  assert.match(errorEnvelope(missingLedger).error.message, /LEDGER_NOT_FOUND/);
+  assertStackless(missingLedger);
   assert.equal(existsSync(root), false);
   assert.equal(existsSync(ledger), false);
   assert.equal(existsSync(marker), false);
@@ -393,15 +397,17 @@ test('C1: legacy run without evidence options has no runEvidence field, creates 
   assert.equal(existsSync(join(fx.base, 'repo', 'evidence-root')), false);
 });
 
-test('C1: help and RUN_USAGE list both evidence options and their mutual exclusions', () => {
+test('C1: help and RUN_USAGE list both evidence options, kept exclusions and the budget combination boundary', () => {
   const run = spawnSync(process.execPath, [CLI, 'help'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /--run-evidence-root=<dir>/);
   assert.match(run.stdout, /--run-evidence-label=<id>/);
-  assert.match(run.stdout, /mutually exclusive with --dry-run, --budget-ledger\/--budget-approval-ref and --managed/);
+  assert.match(run.stdout, /mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs/);
+  assert.match(run.stdout, /attempt 1 only; reserve -> begin -> executor -> settle -> seal/);
   const src = readFileSync(join(ROOT, 'src/cli.ts'), 'utf8');
   assert.match(src, /--run-evidence-root=<dir> and --run-evidence-label=<id> must be given together with non-empty values/);
-  assert.match(src, /mutually exclusive with --dry-run, --budget-ledger\/--budget-approval-ref and --managed/);
+  assert.match(src, /mutually exclusive with --dry-run and --managed; on the foreground run it may be combined/);
+  assert.match(src, /budget never turns an evidence unknown into success/);
 });
 
 // ---------------------------------------------------------------------------
