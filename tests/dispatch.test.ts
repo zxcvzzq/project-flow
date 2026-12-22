@@ -10,6 +10,7 @@ import {
   buildDispatchPrompt,
   receiptPathFor,
 } from '../src/commands/dispatch.ts';
+import { canonicalAuthoringTaskBookDigest } from '../src/core/authoring-source-evidence.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
@@ -270,7 +271,14 @@ function authoringTask(overrides: Record<string, unknown> = {}): Record<string, 
 
 test('PF-AUTHOR-01A C2: dispatch accepts a valid authoring declaration and never renders it', () => {
   const dir = tempDir();
-  const taskPath = writeTask(dir, authoringTask());
+  const task = authoringTask();
+  const placeholder = '0'.repeat(64);
+  const draft = JSON.stringify(task);
+  const book = `---\ntitle: Auth\nplan_version: 1\nauthoring:\n  seat: Astra\n  output_ref: session-01/D-01/v1\n  content_sha256: ${placeholder}\n---\n\n# Auth\n`;
+  const digest = canonicalAuthoringTaskBookDigest(draft, book);
+  (task.authoring as Record<string, unknown>).content_sha256 = digest;
+  const taskPath = writeTask(dir, task);
+  writeFileSync(join(dir, '任务书-D-01.md'), book.replace(placeholder, digest), 'utf8');
   const result = buildDispatchPrompt({ taskPath, force: false, cwd: dir });
   assert.doesNotMatch(result.prompt, /authoring/i, '01A must not render the declaration');
   assert.doesNotMatch(result.warnings.join('\n'), /authoring/i);

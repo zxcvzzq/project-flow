@@ -10,18 +10,22 @@
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BriefInputError, generateBrief } from './brief.ts';
-import { BriefPackageError, parseBriefTaskPackage, renderBrief } from '../core/brief.ts';
-import type { BriefRoleCard, BriefTaskPackage } from '../core/brief.ts';
-import { assertAuthoringDeclaration, AuthoringError } from '../core/authoring.ts';
-import { loadFlowConfig } from '../core/config.ts';
+import { BriefPackageError, parseBriefTaskPackage } from '../core/brief.ts';
+import type { BriefTaskPackage } from '../core/brief.ts';
 import { ContractSealError, verifyContractSeal } from '../core/contract-seal.ts';
-import { hasExperienceRecord } from '../core/experience.ts';
 import { findUnsupportedPathDeclarations, unsupportedPathDeclarationsMessage } from '../core/glob.ts';
 import { parseTaskPackageJson, TaskPackageError } from '../core/task-package.ts';
 import type { TaskPackageCommon, TaskPackageParseResult } from '../core/task-package.ts';
+import {
+  captureE1Admission,
+  e1RefusalHint,
+  e1RefusalMessage,
+  E1AdmissionError,
+} from './e1-admission.ts';
+import type { E1AdmissionSnapshot } from './e1-admission.ts';
 
 export class DispatchInputError extends Error {
   readonly hint: string;
@@ -40,6 +44,8 @@ export interface DispatchOptions {
   taskPath: string;
   /** `--role-card`; passed through to brief. */
   roleCardPath?: string;
+  /** `--book=<file>` optional explicit task book; default is beside the task, 任务书-<task.id>.md. */
+  bookPath?: string;
   /** `--out`; write the prompt to a file when given, otherwise only return it. */
   outPath?: string;
   /** `--force`: allow overwriting an existing `--out`. */
@@ -50,6 +56,8 @@ export interface DispatchOptions {
   cwd: string;
   /** For run, validate against the repository where the executor will start. */
   executionDir?: string;
+  /** Internal reuse: a snapshot already captured by runTask (same bytes). */
+  snapshot?: E1AdmissionSnapshot;
 }
 
 export interface DispatchResult {
@@ -134,19 +142,6 @@ function readRoleSkill(role: BriefTaskPackage['role']): string {
   return isReviewRole(role)
     ? readSkill(AUDITOR_SKILL_PATH, 'auditor playbook skills/project-flow-auditor/SKILL.md')
     : readSkill(BUILDER_SKILL_PATH, 'builder playbook skills/project-flow-builder/SKILL.md');
-}
-
-function readTaskText(cwd: string, taskPath: string): string {
-  const absolute = resolveFrom(cwd, taskPath);
-  try {
-    return readFileSync(absolute, 'utf8');
-  } catch {
-    throw new DispatchInputError(
-      'Task package is missing or unreadable.',
-      'Point --task at an existing task package JSON; check the path spelling.',
-      taskPath,
-    );
-  }
 }
 
 function listOrNone(items: readonly string[] | undefined, empty = 'not declared'): string {
@@ -316,47 +311,36 @@ function renderPrompt(
  */
 export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
   const executor = executorLabel(options.executor);
-  const taskAbsolute = resolveFrom(options.cwd, options.taskPath);
-  let snapshot: { bytes: Buffer; text: string; parsed: TaskPackageParseResult } | undefined;
-  try {
-    if (statSync(taskAbsolute).isFile()) {
-      const bytes = readFileSync(taskAbsolute);
-      const text = bytes.toString('utf8');
-      const parsed = parseTaskPackageJson(text);
-      if (parsed.task.dispatchContract !== undefined) snapshot = { bytes, text, parsed };
-    }
-  } catch {
-    // generateBrief below retains the legacy task input diagnostics.
-  }
-
-  let brief;
-  if (snapshot === undefined) {
+  let captured: E1AdmissionSnapshot;
+  if (options.snapshot !== undefined) {
+    captured = options.snapshot;
+  } else {
     try {
-      brief = generateBrief({
-        taskPath: options.taskPath,
-        ...(options.roleCardPath !== undefined ? { roleCardPath: options.roleCardPath } : {}),
-        force: false,
+      captured = captureE1Admission({
         cwd: options.cwd,
+        taskPath: options.taskPath,
+        ...(options.bookPath !== undefined ? { bookPath: options.bookPath } : {}),
       });
     } catch (error) {
-      if (error instanceof BriefInputError) {
+      if (error instanceof E1AdmissionError) {
         throw new DispatchInputError(error.message, error.hint, error.path);
       }
       throw error;
     }
   }
+  if (!captured.decision.allowed) {
+    throw new DispatchInputError(
+      e1RefusalMessage(captured.decision),
+      e1RefusalHint(captured.decision),
+      options.taskPath,
+    );
+  }
 
-  let task: BriefTaskPackage;
+  let parsedTask: TaskPackageParseResult;
   try {
-    const taskText = snapshot?.text ?? readTaskText(options.cwd, options.taskPath);
-    // If the file changed into a sealed package during the legacy brief read, never
-    // emit that brief as an approved dispatch. Retry from a fresh snapshot.
-    if (snapshot === undefined && parseTaskPackageJson(taskText).task.dispatchContract !== undefined) {
-      throw new DispatchInputError('Task package changed during dispatch.', 'Retry with the committed task package.', options.taskPath);
-    }
-    task = parseBriefTaskPackage(taskText).task;
+    parsedTask = parseTaskPackageJson(captured.taskRaw);
   } catch (error) {
-    if (error instanceof BriefPackageError || error instanceof TaskPackageError) {
+    if (error instanceof TaskPackageError) {
       throw new DispatchInputError(
         `Invalid task package: ${error.message}`,
         'Fix the --task file to the flat top-level task package model: id, role, objective and criteria are required.',
@@ -365,20 +349,32 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
     }
     throw error;
   }
-
-  // PF-AUTHOR-01A: validate the same parsed snapshot before the path preflight, seal check,
-  // brief render, prompt composition or `--out`. PF-AUTHOR-01B will flip requireDeclaration.
+  const verifiedTask = parsedTask.task;
+  let brief;
   try {
-    assertAuthoringDeclaration(task.authoring, {
-      id: task.id,
-      planVersion: task.planVersion,
-      requireDeclaration: false,
+    brief = generateBrief({
+      taskPath: options.taskPath,
+      ...(options.roleCardPath !== undefined ? { roleCardPath: options.roleCardPath } : {}),
+      ...(options.bookPath !== undefined ? { bookPath: options.bookPath } : {}),
+      force: false,
+      cwd: options.cwd,
+      snapshot: captured,
     });
   } catch (error) {
-    if (error instanceof AuthoringError) {
+    if (error instanceof BriefInputError) {
+      throw new DispatchInputError(error.message, error.hint, error.path);
+    }
+    throw error;
+  }
+
+  let task: BriefTaskPackage;
+  try {
+    task = parseBriefTaskPackage(captured.taskRaw).task;
+  } catch (error) {
+    if (error instanceof BriefPackageError || error instanceof TaskPackageError) {
       throw new DispatchInputError(
         `Invalid task package: ${error.message}`,
-        'Fix the authoring declaration: seat must be "Astra" or equal waiver.substitute, output_ref must be <session>/<task id>/v<plan_version>, and content_sha256 must be 64 lowercase hexadecimal characters. No dispatch prompt was produced and no --out file was written.',
+        'Fix the --task file to the flat top-level task package model: id, role, objective and criteria are required.',
         options.taskPath,
       );
     }
@@ -401,15 +397,14 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
     );
   }
 
-  const verifiedTask = snapshot?.parsed.task;
-  if (snapshot !== undefined && verifiedTask?.dispatchContract !== undefined) {
+  if (verifiedTask.dispatchContract !== undefined) {
     try {
       verifyContractSeal({
         cwd: options.executionDir ?? options.cwd,
-        taskPath: taskAbsolute,
-        taskBytes: snapshot.bytes,
+        taskPath: captured.taskAbsolute,
+        taskBytes: captured.taskBytes,
         task: { ...verifiedTask, dispatchContract: verifiedTask.dispatchContract },
-        raw: snapshot.parsed.raw,
+        raw: parsedTask.raw,
       });
     } catch (error) {
       if (error instanceof ContractSealError) {
@@ -423,9 +418,7 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
     }
   }
 
-  // For a sealed task render the checked snapshot, without asking brief to reread
-  // the package path. Keep the legacy brief path and its diagnostics intact.
-  const preparedBrief = brief ?? renderSealedBrief(task, options, snapshot?.parsed.warnings ?? []);
+  const preparedBrief = brief;
   const skill = readRoleSkill(task.role);
   const prompt = renderPrompt(task, preparedBrief.markdown, skill, executor, options.taskPath);
 
@@ -443,34 +436,10 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
     receiptPath: receiptPathFor(task.id, task.role),
     executor,
     ...(reviewer !== undefined ? { reviewer } : {}),
-    ...(verifiedTask !== undefined ? { verifiedTask } : {}),
+    verifiedTask,
   };
   if (options.outPath !== undefined) {
     result.outPath = writeOutput(options.cwd, options.outPath, prompt, options.force);
   }
   return result;
-}
-
-function renderSealedBrief(task: BriefTaskPackage, options: DispatchOptions, taskWarnings: string[]) {
-  const warnings = [...taskWarnings];
-  let card: BriefRoleCard | undefined;
-  try {
-    const path = options.roleCardPath ?? join(
-      resolveFrom(options.cwd, loadFlowConfig(options.cwd).kit.path),
-      '08-角色卡',
-      `${task.role}.md`,
-    );
-    const absolute = resolveFrom(options.cwd, path);
-    if (!statSync(absolute).isFile()) throw new Error('Role card must be a regular file.');
-    card = { path, content: readFileSync(absolute, 'utf8') };
-  } catch (error) {
-    if (options.roleCardPath !== undefined) {
-      throw new DispatchInputError('Cannot read role card.', 'Point --role-card at a readable regular file.', options.roleCardPath);
-    }
-    warnings.push(`Warning: no role card (${error instanceof Error ? error.message : String(error)}); the task book was generated without one.`);
-  }
-
-  if (!hasExperienceRecord(task.experience)) warnings.push('Warning: task package has no experience record.');
-  if (task.docImpact === undefined) warnings.push('Warning: task package has no doc_impact.');
-  return { markdown: renderBrief(task, card), warnings };
 }

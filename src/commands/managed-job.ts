@@ -66,6 +66,12 @@ import { ContractSealError, verifyContractSeal } from '../core/contract-seal.ts'
 import { loadFlowConfig, ConfigError } from '../core/config.ts';
 import { resolveFlowHome } from '../core/home.ts';
 import { DshNotifyTransport, resolveNomination } from '../core/job-dsh-transport.ts';
+import {
+  captureE1Admission,
+  e1RefusalHint,
+  e1RefusalMessage,
+  E1AdmissionError,
+} from './e1-admission.ts';
 
 export const MANAGED_POLICY_VERSION = '02B-contract-v1';
 
@@ -511,6 +517,8 @@ function taskIdValid(value: string): boolean {
 export interface AcceptInput {
   dir: string;
   taskPath: string;
+  /** `--book=<file>` optional explicit task book; default is beside the task, 任务书-<task.id>.md. */
+  bookPath?: string;
   ledgerRoot?: string;
   cmd?: string;
   now?: string;
@@ -534,21 +542,36 @@ export interface AcceptResult {
 export function acceptManagedRun(input: AcceptInput): AcceptResult {
   const dir = resolve(input.dir);
   const taskPath = resolve(input.taskPath);
+  let admission;
+  try {
+    admission = captureE1Admission({
+      cwd: process.cwd(),
+      taskPath,
+      ...(input.bookPath !== undefined ? { bookPath: input.bookPath } : {}),
+    });
+  } catch (error) {
+    if (error instanceof E1AdmissionError) {
+      const message = error.code.startsWith('task-') ? `Cannot read task package: ${taskPath}` : error.message;
+      throw new ManagedJobInputError(message, 'Pass --task=<file> with a readable task package JSON; no managed run was accepted and nothing was written.');
+    }
+    throw error;
+  }
+  if (!admission.decision.allowed) {
+    throw new ManagedJobInputError(
+      e1RefusalMessage(admission.decision),
+      e1RefusalHint(admission.decision),
+      taskPath,
+    );
+  }
   const ledgerRoot = input.ledgerRoot !== undefined ? resolve(input.ledgerRoot) : defaultLedgerRoot();
   const now = input.now ?? new Date().toISOString();
   const gate = readAccepting(ledgerRoot);
   if (!gate.accepting) {
     throw new ManagedJobRuntimeError('intake_closed', `Managed intake is closed${gate.reason !== null && gate.reason !== '' ? ` (${gate.reason})` : ''}; new submissions are refused until flow job resume.`);
   }
-  let pkgBytes: Buffer;
-  try {
-    pkgBytes = readFileSync(taskPath);
-  } catch {
-    throw new ManagedJobInputError(`Cannot read task package: ${taskPath}`, 'Pass --task=<file> with a readable task package JSON.');
-  }
   let parsedTask: ReturnType<typeof parseTaskPackageJson>;
   try {
-    parsedTask = parseTaskPackageJson(pkgBytes.toString('utf8'));
+    parsedTask = parseTaskPackageJson(admission.taskRaw);
   } catch (error) {
     if (error instanceof TaskPackageError) {
       throw new ManagedJobInputError(`Invalid task package: ${error.message}`, 'Fix the task package; managed acceptance uses the same parse as brief/check-return.', taskPath);
@@ -564,7 +587,7 @@ export function acceptManagedRun(input: AcceptInput): AcceptResult {
       verifyContractSeal({
         cwd: dir,
         taskPath,
-        taskBytes: pkgBytes,
+        taskBytes: admission.taskBytes,
         task: { ...parsedTask.task, dispatchContract: parsedTask.task.dispatchContract },
         raw: parsedTask.raw,
       });

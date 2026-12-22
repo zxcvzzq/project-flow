@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BriefInputError, generateBrief } from '../src/commands/brief.ts';
+import { canonicalAuthoringTaskBookDigest } from '../src/core/authoring-source-evidence.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CLI = join(ROOT, 'src/cli.ts');
@@ -786,7 +787,14 @@ function authoringTask(overrides: Record<string, unknown> = {}): Record<string, 
 test('PF-AUTHOR-01A C2: brief accepts a valid authoring declaration and never renders it', () => {
   const project = makeProject();
   const taskPath = join(project, 'auth-valid.json');
-  writeFileSync(taskPath, JSON.stringify(authoringTask()), 'utf8');
+  const task = authoringTask();
+  const placeholder = '0'.repeat(64);
+  const draft = JSON.stringify(task);
+  const book = `---\ntitle: Auth\nplan_version: 1\nauthoring:\n  seat: Astra\n  output_ref: session-01/${String(task.id)}/v1\n  content_sha256: ${placeholder}\n---\n\n# Auth\n`;
+  const digest = canonicalAuthoringTaskBookDigest(draft, book);
+  (task.authoring as Record<string, unknown>).content_sha256 = digest;
+  writeFileSync(taskPath, JSON.stringify(task), 'utf8');
+  writeFileSync(join(project, `任务书-${String(task.id)}.md`), book.replace(placeholder, digest), 'utf8');
 
   const result = run(['brief', `--task=${taskPath}`], project);
   assert.equal(result.status, 0, result.stderr);
