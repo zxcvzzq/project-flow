@@ -1,0 +1,40 @@
+$ node --test tests/run-budget-evidence-runner.test.ts
+✔ C1: missing one side of the evidence pair with a valid budget exits 2 before reserve, claim or spawn (514.485333ms)
+✔ C1: empty or invalid evidence selector values with a valid budget exit 2 without ledger change or spawn (1098.034208ms)
+✔ C1: budget option defects with a complete evidence pair exit 2 and leave ledger/evidence/spawn untouched (1521.443042ms)
+✔ C1: a dirty evidence workspace with a valid budget is rejected before reserve, claim or spawn (336.224292ms)
+✔ C1: a linked worktree sharing the task common-dir with a valid budget is rejected before reserve (372.062042ms)
+✔ C1: a clone HEAD different from delivery.base with a valid budget is rejected before reserve (437.886875ms)
+✔ C1: an occupied evidence label with a valid budget is rejected before reserve and leaves old claim bytes (368.645917ms)
+✔ C1: --dry-run and --managed still reject the combined evidence+budget options before side effects (523.1605ms)
+✔ C1/C5: help documents the allowed combination, attempt 1 only and reserve->begin->settle->seal boundary (218.779ms)
+✔ C2/C3: combined attempt runs reserve -> begin -> queue/start -> spawn -> settle -> seal with both summaries (564.861084ms)
+✔ C2: insufficient reserve rejects without begin, evidence root, claim, spawn or runEvidence (383.066917ms)
+✔ C2: a pre-existing active reservation rejects without begin, evidence directory or spawn (362.584833ms)
+✔ C4: begin failing after reserve settles the same request worst-case, exits 2 and never spawns (423.43625ms)
+✔ C3/C4: timeout settles incomplete at the per-request cap and still seals exactly once (621.847708ms)
+✔ C3/C4: spawn error settles incomplete at the cap and still seals with exitCode null (474.909375ms)
+✔ C3/C4: quota failure settles at the cap, seals once and never tries the second candidate (517.948ms)
+✔ C3/C4: auth failure settles at the cap, seals once and never tries the second candidate (517.5315ms)
+✔ C3/C4: receipt validation failure still settles once at the cap and seals the observed attempt (523.223333ms)
+✔ C3/C4: a local synchronous spawn exception settles incomplete and still seals once with honest nulls (469.51075ms)
+✔ C3/C4: a settle error after reserve still seals once, keeps budget.error and preserves corrupt ledger bytes (515.382917ms)
+✔ C3/C4: an exceeded settlement still seals once and charges the reported tokens (540.581958ms)
+✔ C3/C4: a seal failure leaves the budget settled with no active residue and is never retried (471.687458ms)
+✔ C3: a known integer tokens total settles complete-usage at the actual total and still seals (551.60875ms)
+✔ C3: a non-tokens ledger ignores captured token totals, charges the cap and still seals (533.75275ms)
+✔ C3: partially known usage without tokens.total falls back to the per-request cap and still seals (530.779334ms)
+✔ C4: the budget ledger and evidence root can coexist as siblings under the same ordinary parent (505.201875ms)
+✔ C3/C5: JSON and human output both carry the original budget and runEvidence summaries (1017.549709ms)
+✔ C5: legacy run without budget/evidence flags still falls back and exposes neither summary (394.228834ms)
+✔ C5: B1-only budget run keeps its legacy success shape and exposes no runEvidence (378.042458ms)
+✔ C5: B2-only evidence run keeps begin -> one attempt -> seal unknown and exposes no budget (492.288ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16298.166666
+NEW_TEST_EXIT=0

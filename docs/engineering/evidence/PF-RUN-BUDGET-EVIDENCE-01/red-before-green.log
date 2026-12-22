@@ -1,0 +1,27 @@
+RED (frozen baseline S=d39676f57e349778f9532d4392ddf762dc64bbe8 source + current new test file, run in /tmp copy):
+✖ C1: budget option defects with a complete evidence pair exit 2 and leave ledger/evidence/spawn untouched (1094.024208ms)
+✖ C1: a dirty evidence workspace with a valid budget is rejected before reserve, claim or spawn (291.223084ms)
+✖ C1: a linked worktree sharing the task common-dir with a valid budget is rejected before reserve (310.981167ms)
+✖ C1: a clone HEAD different from delivery.base with a valid budget is rejected before reserve (391.16225ms)
+✖ C1: an occupied evidence label with a valid budget is rejected before reserve and leaves old claim bytes (284.757209ms)
+✖ C1/C5: help documents the allowed combination, attempt 1 only and reserve->begin->settle->seal boundary (200.138833ms)
+✖ C2/C3: combined attempt runs reserve -> begin -> queue/start -> spawn -> settle -> seal with both summaries (292.808375ms)
+✖ C2: insufficient reserve rejects without begin, evidence root, claim, spawn or runEvidence (295.809709ms)
+✖ C2: a pre-existing active reservation rejects without begin, evidence directory or spawn (285.36725ms)
+✖ C4: begin failing after reserve settles the same request worst-case, exits 2 and never spawns (294.948292ms)
+✖ C3/C4: timeout settles incomplete at the per-request cap and still seals exactly once (283.670375ms)
+✖ C3/C4: spawn error settles incomplete at the cap and still seals with exitCode null (286.9595ms)
+✖ C3/C4: quota failure settles at the cap, seals once and never tries the second candidate (285.103ms)
+✖ C3/C4: auth failure settles at the cap, seals once and never tries the second candidate (288.426708ms)
+RED_EXIT=1
+
+GREEN (current worktree implementation commit 28affa49c00d643607bfbd5dcd9151125ec6a1c0):
+ℹ tests 213
+ℹ suites 0
+ℹ pass 213
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36063.782708
+single new-file GREEN: node --test tests/run-budget-evidence-runner.test.ts -> exit 0; tests 30 / pass 30 / fail 0 / duration_ms 19723.589083

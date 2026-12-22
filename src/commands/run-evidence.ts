@@ -101,8 +101,8 @@ export type RunEvidenceSealResult = RunEvidenceSummary & { pack: string };
 
 export const RUNNER_CAPTURE_MISSING_REASONS: Readonly<Record<string, string>> = {
   final: 'no structured final observation is produced by the foreground runner',
-  'budget-before': 'no raw budget-before snapshot is observed (budget options are exclusive with run evidence)',
-  'budget-after': 'no raw budget-after snapshot is observed (budget options are exclusive with run evidence)',
+  'budget-before': 'no raw budget-before snapshot role is produced by the foreground runner (the local budget gate records reserve/settle events but emits no raw before snapshot)',
+  'budget-after': 'no raw budget-after snapshot role is produced by the foreground runner (the local budget gate records reserve/settle events but emits no raw after snapshot)',
   'session-trace': 'no native session trace is observed by the foreground runner',
 };
 
