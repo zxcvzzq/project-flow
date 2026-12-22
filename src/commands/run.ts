@@ -34,7 +34,13 @@ import { buildAttributionFacts } from '../core/routing-attribution.ts';
 import type { RunFact } from '../core/routing-attribution.ts';
 import { createRunId } from '../core/run-log.ts';
 import { DispatchInputError, buildDispatchPrompt } from './dispatch.ts';
-import { assertAuthoringDeclaration, AuthoringError } from '../core/authoring.ts';
+import {
+  captureE1Admission,
+  e1RefusalHint,
+  e1RefusalMessage,
+  E1AdmissionError,
+} from './e1-admission.ts';
+import type { E1AdmissionSnapshot } from './e1-admission.ts';
 import { ModelFeedbackError, readAttributionRecords, readModelReviewScore } from './model-feedback.ts';
 import {
   MODELS_FILE,
@@ -116,6 +122,8 @@ export interface RunOptions {
   /** `--dir`: executor working directory, also the root for ledgers and receipts. */
   dir: string;
   roleCardPath?: string;
+  /** `--book=<file>` optional explicit task book; default is beside the task, 任务书-<task.id>.md. */
+  bookPath?: string;
   /** `--dry-run`: print the commands and candidate order only; start no process and write no ledger. */
   dryRun: boolean;
   /**
@@ -127,6 +135,8 @@ export interface RunOptions {
    */
   policy?: 'off' | 'shadow' | 'v1';
   cwd: string;
+  /** Internal reuse: a snapshot already captured by the caller (same bytes). */
+  snapshot?: E1AdmissionSnapshot;
 }
 
 export interface RunAttempt {
@@ -432,6 +442,30 @@ function applyV1Chain(candidates: string[], order: readonly string[]): string[] 
  * failures are recorded in attempts, not thrown.
  */
 export function runTask(options: RunOptions): RunResult {
+  let admission: E1AdmissionSnapshot;
+  if (options.snapshot !== undefined) {
+    admission = options.snapshot;
+  } else {
+    try {
+      admission = captureE1Admission({
+        cwd: options.cwd,
+        taskPath: options.taskPath,
+        ...(options.bookPath !== undefined ? { bookPath: options.bookPath } : {}),
+      });
+    } catch (error) {
+      if (error instanceof E1AdmissionError) {
+        throw new RunInputError(error.message, error.hint, error.path);
+      }
+      throw error;
+    }
+  }
+  if (!admission.decision.allowed) {
+    throw new RunInputError(
+      e1RefusalMessage(admission.decision),
+      e1RefusalHint(admission.decision),
+      options.taskPath,
+    );
+  }
   const dir = resolveFrom(options.cwd, options.dir);
   let config: ModelsConfig;
   try {
@@ -461,30 +495,18 @@ export function runTask(options: RunOptions): RunResult {
     const dispatch = buildDispatchPrompt({
       taskPath: options.taskPath,
       ...(options.roleCardPath !== undefined ? { roleCardPath: options.roleCardPath } : {}),
+      ...(options.bookPath !== undefined ? { bookPath: options.bookPath } : {}),
       force: false,
       cwd: options.cwd,
       executionDir: dir,
+      snapshot: admission,
     });
     prompt = dispatch.prompt;
     taskId = dispatch.taskId;
     role = dispatch.role;
     reviewer = dispatch.reviewer;
     receiptPath = dispatch.receiptPath;
-    const taskAbsolute = isAbsolute(options.taskPath)
-      ? options.taskPath
-      : resolve(options.cwd, options.taskPath);
-    const task = dispatch.verifiedTask ?? parseTaskPackageJson(readFileSync(taskAbsolute, 'utf8')).task;
-    if (dispatch.verifiedTask === undefined && task.dispatchContract !== undefined) {
-      throw new RunInputError('Task package changed during dispatch.', 'Retry with the committed task package.', options.taskPath);
-    }
-    // PF-AUTHOR-01A: the run entry point re-runs the same shared semantic check on the exact snapshot it
-    // consumes, before candidate parsing, executor start or any agent-runs/quota row. 01A keeps
-    // requireDeclaration false so legacy packages are untouched.
-    assertAuthoringDeclaration(task.authoring, {
-      id: task.id,
-      planVersion: task.planVersion,
-      requireDeclaration: false,
-    });
+    const task = dispatch.verifiedTask ?? parseTaskPackageJson(admission.taskRaw).task;
     estimate = task.estimate ?? {
       minutes: 30, extensionMinutes: 15, confidence: 'medium', basis: 'default estimate',
       source: 'default', fallback: [], calls: null, tokens: null,
@@ -496,13 +518,6 @@ export function runTask(options: RunOptions): RunResult {
   } catch (error) {
     if (error instanceof DispatchInputError) {
       throw new RunInputError(error.message, error.hint, error.path);
-    }
-    if (error instanceof AuthoringError) {
-      throw new RunInputError(
-        `Invalid task package: ${error.message}`,
-        'Fix the authoring declaration: seat must be "Astra" or equal waiver.substitute, output_ref must be <session>/<task id>/v<plan_version>, and content_sha256 must be 64 lowercase hexadecimal characters. No model was started and no ledger row was written.',
-        options.taskPath,
-      );
     }
     if (error instanceof TaskPackageError) {
       throw new RunInputError(error.message, 'Fix the task package fields and retry.', options.taskPath);
@@ -1207,4 +1222,3 @@ export function renderRunReport(result: RunResult, dir: string, dryRun: boolean)
 export function serializeRunResult(result: RunResult): string {
   return JSON.stringify({ schemaVersion: 1, ...result });
 }
-

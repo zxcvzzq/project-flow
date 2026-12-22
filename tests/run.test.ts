@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { AGENT_RUN_LOG_RELATIVE, QUOTA_LOG_RELATIVE, RunInputError, renderRunReport, runTask } from '../src/commands/run.ts';
 import { readAgentRunRecords, runnerLedgerPaths } from '../src/core/agent-runs.ts';
+import { canonicalAuthoringTaskBookDigest } from '../src/core/authoring-source-evidence.ts';
 import type { RunResult } from '../src/commands/run.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -1805,7 +1806,14 @@ function authoringRunTask(
   overrides: Record<string, unknown> = {},
   extra: Record<string, unknown> = {},
 ): string {
-  return writeTask(dir, {
+  const placeholder = '0'.repeat(64);
+  const authoring: Record<string, unknown> = {
+    seat: 'Astra',
+    output_ref: `session-01/${id}/v1`,
+    content_sha256: placeholder,
+    ...overrides,
+  };
+  const task = {
     id,
     title: `Task ${id}`,
     role: 'builder',
@@ -1817,14 +1825,23 @@ function authoringRunTask(
     experience: { note: 'project and generic experience search completed.' },
     doc_impact: { note: 'No documentation changes are required.' },
     plan_version: 1,
-    authoring: {
-      seat: 'Astra',
-      output_ref: `session-01/${id}/v1`,
-      content_sha256: 'a'.repeat(64),
-      ...overrides,
-    },
+    authoring,
     ...extra,
-  });
+  };
+  if (!Object.hasOwn(overrides, 'content_sha256')) {
+    const draft = `${JSON.stringify(task, null, 2)}\n`;
+    const book = `---\ntitle: Task ${id}\nplan_version: 1\nauthoring:\n  seat: Astra\n  output_ref: session-01/${id}/v1\n  content_sha256: ${placeholder}\n---\n\n# Task ${id}\n`;
+    try {
+      const digest = canonicalAuthoringTaskBookDigest(draft, book);
+      authoring.content_sha256 = digest;
+      const taskPath = writeTask(dir, task);
+      writeFileSync(join(dir, `任务书-${id}.md`), book.replace(placeholder, digest), 'utf8');
+      return taskPath;
+    } catch {
+      // Invalid shape fixtures still exercise the pre-book authoring refusal.
+    }
+  }
+  return writeTask(dir, task);
 }
 
 test('PF-AUTHOR-01A C2: run accepts a valid authoring declaration and delivers', () => {

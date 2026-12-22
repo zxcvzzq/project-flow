@@ -11,9 +11,15 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { ConfigError, loadFlowConfig } from '../core/config.ts';
 import { hasExperienceRecord } from '../core/experience.ts';
 import { BriefPackageError, parseBriefTaskPackage, renderBrief } from '../core/brief.ts';
-import { assertAuthoringDeclaration, AuthoringError } from '../core/authoring.ts';
 import { hasDocImpactDeclaration } from '../core/task-package.ts';
 import type { BriefRole, BriefRoleCard, BriefTaskPackage } from '../core/brief.ts';
+import {
+  captureE1Admission,
+  e1RefusalHint,
+  e1RefusalMessage,
+  E1AdmissionError,
+} from './e1-admission.ts';
+import type { E1AdmissionSnapshot } from './e1-admission.ts';
 
 export class BriefInputError extends Error {
   readonly hint: string;
@@ -32,12 +38,16 @@ export interface BriefOptions {
   taskPath: string;
   /** `--role-card`; must exist when given, otherwise looked up by role under the kit's `08-角色卡/`. */
   roleCardPath?: string;
+  /** `--book=<file>` optional explicit task book; default is beside the task, 任务书-<task.id>.md. */
+  bookPath?: string;
   /** `--out`; write a file when given, otherwise return Markdown only. */
   outPath?: string;
   /** `--force`: allow overwriting an existing `--out`. */
   force: boolean;
   /** Root for relative paths and `.flow.json`; the CLI passes the current directory. */
   cwd: string;
+  /** Internal reuse: a snapshot already captured by buildDispatchPrompt (same bytes). */
+  snapshot?: E1AdmissionSnapshot;
 }
 
 export interface BriefResult {
@@ -237,12 +247,31 @@ const MISSING_DOC_IMPACT_WARNING =
  * anything else is left to the CLI; no stack traces either way.
  */
 export function generateBrief(options: BriefOptions): BriefResult {
-  const taskAbsolute = resolveFrom(options.cwd, options.taskPath);
-  const taskText = readTextFile(
-    taskAbsolute,
-    'task package',
-    'Point --task at an existing task package JSON; check the path spelling.',
-  );
+  let captured: E1AdmissionSnapshot;
+  if (options.snapshot !== undefined) {
+    captured = options.snapshot;
+  } else {
+    try {
+      captured = captureE1Admission({
+        cwd: options.cwd,
+        taskPath: options.taskPath,
+        ...(options.bookPath !== undefined ? { bookPath: options.bookPath } : {}),
+      });
+    } catch (error) {
+      if (error instanceof E1AdmissionError) {
+        throw new BriefInputError(error.message, error.hint, error.path);
+      }
+      throw error;
+    }
+  }
+  if (!captured.decision.allowed) {
+    throw new BriefInputError(
+      e1RefusalMessage(captured.decision),
+      e1RefusalHint(captured.decision),
+      options.taskPath,
+    );
+  }
+  const taskText = captured.taskRaw;
 
   let task: BriefTaskPackage;
   let warnings: string[];
@@ -255,25 +284,6 @@ export function generateBrief(options: BriefOptions): BriefResult {
       throw new BriefInputError(
         `Invalid task package: ${error.message}`,
         'Fix the --task file to follow the flat top-level task package model: id, role, objective and criteria are required; criteria must be non-empty and each entry needs an id; legacy access.*/review.* still parses with a migration warning.',
-        options.taskPath,
-      );
-    }
-    throw error;
-  }
-
-  // PF-AUTHOR-01A: the same shared semantic check runs on the parsed snapshot before the role card,
-  // any warning, rendering or `--out`. `requireDeclaration` stays false for 01A (legacy packages unchanged).
-  try {
-    assertAuthoringDeclaration(task.authoring, {
-      id: task.id,
-      planVersion: task.planVersion,
-      requireDeclaration: false,
-    });
-  } catch (error) {
-    if (error instanceof AuthoringError) {
-      throw new BriefInputError(
-        `Invalid task package: ${error.message}`,
-        'Fix the authoring declaration: seat must be "Astra" or equal waiver.substitute, output_ref must be <session>/<task id>/v<plan_version>, and content_sha256 must be 64 lowercase hexadecimal characters. No task book was rendered or written.',
         options.taskPath,
       );
     }

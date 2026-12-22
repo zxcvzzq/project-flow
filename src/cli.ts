@@ -227,11 +227,11 @@ const INDEX_USAGE =
 const CHECK_RETURN_USAGE =
   'Usage: flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]';
 const BRIEF_USAGE =
-  'Usage: flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]';
+  'Usage: flow brief --task=<task.json> [--role-card=<role-card.md>] [--book=<task-book.md>] [--out=<file>] [--force]';
 const DISPATCH_USAGE =
-  'Usage: flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--out=<file>] [--force]\n  Assemble the task book, role boundary and role playbook into a prompt that can be pasted directly to codex/mimo/copilot/a human; review roles load the auditor playbook; no dispatch, no receipt write.';
+  'Usage: flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--book=<task-book.md>] [--executor=<name>] [--out=<file>] [--force]\n  Assemble the task book, role boundary and role playbook into a prompt that can be pasted directly to codex/mimo/copilot/a human; review roles load the auditor playbook; no dispatch, no receipt write.';
 const RUN_USAGE =
-  'Usage: flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--role-card=<role-card.md>] [--dry-run] [--policy=off|shadow|v1] [--json]\n  Select a profile by task-package role (roles mapping or same-name profile; --profile overrides), generate the dispatch prompt and invoke the executor; on quota failure try the next candidate, on login problems stop immediately. --dry-run shows identities and scores for adaptive profiles, plus first-choice shares for weighted profiles.\n  --policy=shadow compares the frozen PF-ROUTING-02C0/v1 scorer on the same input without changing the dispatched chain; --policy=v1 additionally opts the builder/ops adaptive pool into the v1 draw order (auditor/reviewer pools and explicit estimate.primary frozen chains are never rewritten). Default off: unchanged behavior.\n  --managed accepts the ticket through the 02B job journal (persists job_submitted + plan_frozen, optionally launches --cmd as a detached short local executor and returns; no resident supervisor). Foreground behavior without --managed is unchanged; --managed rejects --dry-run/--profile.';
+  'Usage: flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--role-card=<role-card.md>] [--book=<task-book.md>] [--dry-run] [--policy=off|shadow|v1] [--json]\n  Select a profile by task-package role (roles mapping or same-name profile; --profile overrides), generate the dispatch prompt and invoke the executor; on quota failure try the next candidate, on login problems stop immediately. --dry-run shows identities and scores for adaptive profiles, plus first-choice shares for weighted profiles.\n  --policy=shadow compares the frozen PF-ROUTING-02C0/v1 scorer on the same input without changing the dispatched chain; --policy=v1 additionally opts the builder/ops adaptive pool into the v1 draw order (auditor/reviewer pools and explicit estimate.primary frozen chains are never rewritten). Default off: unchanged behavior.\n  --managed accepts the ticket through the 02B job journal (persists job_submitted + plan_frozen, optionally launches --cmd as a detached short local executor and returns; no resident supervisor). Foreground behavior without --managed is unchanged; --managed rejects --dry-run/--profile.';
 const JOB_USAGE =
   'Usage: flow job <status|list|recover|start|progress|notify|cancel|stop|resume> [--run=<runId>] [--ledger-root=<dir>] [--cmd=<shell>] [--receiver-cmd=<shell>] [--seq=<n>] [--kind=<text>] [--now=<iso>] [--drain] [--max-wait=<ms>] [--json]\n  Managed-job console (02B3): status/list derive only from persisted events (no memory); recover is a one-shot driver pass (drains missed exits before deadline work, decides each reached deadline once, revoke → confirmed reap → freeze → replacement, quarantines late old outputs); notify uses the fail-closed DSH transport — without a named receiver it reports blocked and never fakes an ACK; stop closes intake (rollback point, --drain runs or freezes in-flight). activePolls=0 by construction: nothing polls on a timer.';
 const MODEL_FEEDBACK_USAGE =
@@ -770,6 +770,7 @@ function runBrief(argv: string[]): number {
     options: {
       task: { type: 'string' },
       'role-card': { type: 'string' },
+      book: { type: 'string' },
       out: { type: 'string' },
       force: { type: 'boolean' },
     },
@@ -783,6 +784,8 @@ function runBrief(argv: string[]): number {
 
   const roleCardPath = values['role-card'];
   if (roleCardPath === '') fail('--role-card requires a non-empty path.', BRIEF_USAGE);
+  const bookPath = values.book;
+  if (bookPath === '') fail('--book requires a non-empty path.', BRIEF_USAGE);
   const outPath = values.out;
   if (outPath === '') fail('--out requires a non-empty file path.', BRIEF_USAGE);
   if (values.force === true && outPath === undefined) {
@@ -793,6 +796,7 @@ function runBrief(argv: string[]): number {
     const result = generateBrief({
       taskPath,
       ...(roleCardPath !== undefined ? { roleCardPath } : {}),
+      ...(bookPath !== undefined ? { bookPath } : {}),
       ...(outPath !== undefined ? { outPath } : {}),
       force: values.force === true,
       cwd: process.cwd(),
@@ -839,6 +843,7 @@ function runDispatch(argv: string[]): number {
     options: {
       task: { type: 'string' },
       'role-card': { type: 'string' },
+      book: { type: 'string' },
       executor: { type: 'string' },
       out: { type: 'string' },
       force: { type: 'boolean' },
@@ -853,6 +858,8 @@ function runDispatch(argv: string[]): number {
 
   const roleCardPath = values['role-card'];
   if (roleCardPath === '') fail('--role-card requires a non-empty path.', DISPATCH_USAGE);
+  const bookPath = values.book;
+  if (bookPath === '') fail('--book requires a non-empty path.', DISPATCH_USAGE);
   const executor = values.executor;
   if (executor === '') fail('--executor requires a non-empty name.', DISPATCH_USAGE);
   const outPath = values.out;
@@ -865,6 +872,7 @@ function runDispatch(argv: string[]): number {
     const result = buildDispatchPrompt({
       taskPath,
       ...(roleCardPath !== undefined ? { roleCardPath } : {}),
+      ...(bookPath !== undefined ? { bookPath } : {}),
       ...(executor !== undefined ? { executor } : {}),
       ...(outPath !== undefined ? { outPath } : {}),
       force: values.force === true,
@@ -914,6 +922,7 @@ function runRun(argv: string[]): number {
       models: { type: 'string' },
       dir: { type: 'string' },
       'role-card': { type: 'string' },
+      book: { type: 'string' },
       'dry-run': { type: 'boolean' },
       policy: { type: 'string' },
       managed: { type: 'boolean' },
@@ -938,6 +947,7 @@ function runRun(argv: string[]): number {
     ['--models', values.models],
     ['--dir', values.dir],
     ['--role-card', values['role-card']],
+    ['--book', values.book],
     ['--ledger-root', values['ledger-root']],
   ] as const) {
     if (value === '') fail(`${flag} requires a non-empty path.`, RUN_USAGE);
@@ -951,6 +961,7 @@ function runRun(argv: string[]): number {
       const result = acceptManagedRun({
         dir: values.dir ?? '.',
         taskPath: taskPath as string,
+        ...(values.book !== undefined ? { bookPath: values.book as string } : {}),
         ...(values['ledger-root'] !== undefined ? { ledgerRoot: values['ledger-root'] as string } : {}),
         ...(values.cmd !== undefined ? { cmd: values.cmd as string } : {}),
       });
@@ -977,6 +988,7 @@ function runRun(argv: string[]): number {
       ...(values.models !== undefined ? { modelsPath: values.models } : {}),
       dir: values.dir ?? '.',
       ...(values['role-card'] !== undefined ? { roleCardPath: values['role-card'] } : {}),
+      ...(values.book !== undefined ? { bookPath: values.book } : {}),
       dryRun: values['dry-run'] === true,
       ...(policy !== undefined ? { policy } : {}),
       cwd: process.cwd(),
