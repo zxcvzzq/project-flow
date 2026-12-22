@@ -1,0 +1,28 @@
+lock sha256 99a1db5b49c1ea526779570b9210bdd221a1114582f2378da5a48714d39bfdb8 bytes 40759
+evalSourceBase b2a25d567ec485b719eb5f4426d7b8f4795c12d2 approvalRef LEAD-P3-BUDGET-2026-12-23
+--- frozenFiles ---
+OK /Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/models-eval.json bytes=1441 sha=2d29e3858a2c5dd0afe5c3ac13259643417f9744a2722cd2d29474c6c251fe00
+OK /Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs bytes=5993 sha=4bc81e1aa7ac00ce048dabdf1ec2bca117b151abba747f66c865d62535657da3
+OK /Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/headless-profile.patch.yml bytes=1542 sha=1f6d51bdd367fc95e1db19674aca27ddf7e62a947fa4b963a956ccd341a03f1c
+OK /Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/upstream-relay.mjs bytes=4742 sha=ea1fbef0cb7033a3339d0491454b6f77518a8be3b9345e96cfa20cdd8695169b
+OK /Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/README.md bytes=7273 sha=1bd96e5438438f43dae948762b0ea37ad53d57e3595f5a73aa98431f5483412a
+OK /Applications/My_everything/dsh/project-flow/models.json bytes=20757 sha=f1121ed64d8ae40dcfe32cff77ddde9935c662de3adaad000d3f72f04dfade9e
+--- arms prompt/runtime ---
+T1-F runtime=OK prompt=OK runtimeSha=86ffe879cc22ce289af5d4526b409aefcc5b2e07456e7b01d7ca0c531bdf5507 promptSha=db9d6b292bf1a281fe88e158123ddd9ccd41d07bb8231742646cf60c384a7e1d cloneHeadAtLock=b2a25d567ec485b719eb5f4426d7b8f4795c12d2 cloneCleanAtLock=true
+T1-V runtime=OK prompt=OK runtimeSha=59c83a314d5669c746f08e6acd41692b144a72b187cc3c9edf1600e8b883733f promptSha=cd540de1aa31fa5c28e70770b84b14e1342e12d802052f9183716bc64431d898 cloneHeadAtLock=b2a25d567ec485b719eb5f4426d7b8f4795c12d2 cloneCleanAtLock=true
+T2-F runtime=OK prompt=OK runtimeSha=f14f356695acf3a2b9ad6ea3d28b686029e54c1b99614c63a03107c1050c0323 promptSha=8f074a68aca84b24f70d277a5557c0588951212bb7dc471c429cebd15cc85d89 cloneHeadAtLock=b2a25d567ec485b719eb5f4426d7b8f4795c12d2 cloneCleanAtLock=true
+T2-V runtime=OK prompt=OK runtimeSha=fcd74717f2cd586b9928fa8c25b37f18772059e44dd44657b67ed5db82836197 promptSha=a2241fd28be9fbd4c605eda8117baba9541735f1693ec130be3d22c122d24bb9 cloneHeadAtLock=b2a25d567ec485b719eb5f4426d7b8f4795c12d2 cloneCleanAtLock=true
+T3-F runtime=OK prompt=OK runtimeSha=e1d75ea6e9db5c6f0a46f7d934ae4a5af9f1b99ef1161da47e7d9dd7588a092c promptSha=d4fdcf6d8b888ad4c53f7042a968750088ee984c4bf5d59f0c9dba78b8b36691 cloneHeadAtLock=b2a25d567ec485b719eb5f4426d7b8f4795c12d2 cloneCleanAtLock=true
+T3-V runtime=OK prompt=OK runtimeSha=34a4f0af7f0c943f590ed71dac35114b418aa3b83efae2a9e13f6ea435580d9a promptSha=fdf87ab44aa1729a8c95ceca4229ffb4a577ac0f79e437b273093fe95b03eda3 cloneHeadAtLock=b2a25d567ec485b719eb5f4426d7b8f4795c12d2 cloneCleanAtLock=true
+T4-F runtime=OK prompt=OK runtimeSha=8f1ed10b83a5b326c1c589684f2df97549e74511bbf7f805d15d1b3fddfbdb63 promptSha=cd4a8cd757a0e2d1cafea2285d3056fec5a12988d42221f80683ec767b35ad05 cloneHeadAtLock=b2a25d567ec485b719eb5f4426d7b8f4795c12d2 cloneCleanAtLock=true
+T4-V runtime=OK prompt=OK runtimeSha=e9a445c3f82773965ac9143fc5fcca45bb39d452ad33264dfe2c52aaf58d67be promptSha=3f8f0b8f4b1a31434806477440d8942ea137987ad1617308896b9c857fa38bb0 cloneHeadAtLock=b2a25d567ec485b719eb5f4426d7b8f4795c12d2 cloneCleanAtLock=true
+--- referenced files ---
+OK preregistration path=/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/预登记-PF-TOKEN-02-EVAL-01.md bytes=21088 sha=3fe5728d12e2aa42de623e930f4f0720bf587801f2458532f763ba30d6f180a0
+OK config path=/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/config.json bytes=11342 sha=dc4e6cd61310ed16e9d4ae6fd52902088c88c0d1d863d4fc1585d5426ea2214b
+OK preparedManifest path=/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prepared-manifest.json bytes=17422 sha=3651bef508ea8460040403d927fb6b03d221c738eb52268c41c694f58996288b
+OK grader path=/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs bytes=7210 sha=754d0e0a9e97de09ba694a6ee3981807cd33a9f9158642fca718335c59aaed1f
+--- activation ---
+activation.createdAt=2026-12-22T20:56:57Z approvalRef=LEAD-P3-BUDGET-2026-12-23 lock.sha256=99a1db5b49c1ea526779570b9210bdd221a1114582f2378da5a48714d39bfdb8 lockShaMatches=true
+ledger.admittedBeforeFirstRequest=0 settledBeforeFirstRequest=0 existsAtActivation=false
+results.startedAt=2026-12-22T20:57:07.014Z activationEarlier=true deltaMs=10014
+bad=0

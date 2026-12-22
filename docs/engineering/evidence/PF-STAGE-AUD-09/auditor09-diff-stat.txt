@@ -1,0 +1,69 @@
+ .../PF-TOKEN-02-EVAL-01/C1-preregistration.md      |   48 +
+ .../PF-TOKEN-02-EVAL-01/C2-task-set-and-arms.md    |   45 +
+ .../PF-TOKEN-02-EVAL-01/C3-metrics-and-scoring.md  |   61 ++
+ .../evidence/PF-TOKEN-02-EVAL-01/C4-budget.md      |   49 +
+ .../PF-TOKEN-02-EVAL-01/C5-evidence-and-report.md  |   60 ++
+ .../evidence/PF-TOKEN-02-EVAL-01/C6-delivery.md    |   49 +
+ .../evidence/PF-TOKEN-02-EVAL-01/activation.json   |   62 ++
+ .../evidence/PF-TOKEN-02-EVAL-01/grader/T1-F.json  |   31 +
+ .../PF-TOKEN-02-EVAL-01/grader/T1-F.stderr         |    0
+ .../evidence/PF-TOKEN-02-EVAL-01/grader/T1-V.json  |   36 +
+ .../PF-TOKEN-02-EVAL-01/grader/T1-V.stderr         |    0
+ .../evidence/PF-TOKEN-02-EVAL-01/grader/T2-F.json  |   42 +
+ .../PF-TOKEN-02-EVAL-01/grader/T2-F.stderr         |    0
+ .../evidence/PF-TOKEN-02-EVAL-01/grader/T2-V.json  |   35 +
+ .../PF-TOKEN-02-EVAL-01/grader/T2-V.stderr         |    0
+ .../evidence/PF-TOKEN-02-EVAL-01/grader/T3-F.json  |   23 +
+ .../PF-TOKEN-02-EVAL-01/grader/T3-F.stderr         |    0
+ .../evidence/PF-TOKEN-02-EVAL-01/grader/T3-V.json  |   27 +
+ .../PF-TOKEN-02-EVAL-01/grader/T3-V.stderr         |    0
+ .../evidence/PF-TOKEN-02-EVAL-01/grader/T4-F.json  |   40 +
+ .../PF-TOKEN-02-EVAL-01/grader/T4-F.stderr         |    0
+ .../evidence/PF-TOKEN-02-EVAL-01/grader/T4-V.json  |   35 +
+ .../PF-TOKEN-02-EVAL-01/grader/T4-V.stderr         |    0
+ .../evidence/PF-TOKEN-02-EVAL-01/ledger.jsonl      |  413 ++++++++
+ .../evidence/PF-TOKEN-02-EVAL-01/metrics.json      | 1049 ++++++++++++++++++++
+ .../receipt-checks/T1-F.check-return.json          |    1 +
+ .../receipt-checks/T1-F.check-return.stderr        |    0
+ .../receipt-checks/T1-F.receipt-helper.json        |    1 +
+ .../receipt-checks/T1-V.check-return.json          |    1 +
+ .../receipt-checks/T1-V.check-return.stderr        |    0
+ .../receipt-checks/T1-V.receipt-helper.json        |    1 +
+ .../receipt-checks/T2-F.check-return.json          |    1 +
+ .../receipt-checks/T2-F.check-return.stderr        |    0
+ .../receipt-checks/T2-F.receipt-helper.json        |    1 +
+ .../receipt-checks/T2-V.check-return.json          |    1 +
+ .../receipt-checks/T2-V.check-return.stderr        |    0
+ .../receipt-checks/T2-V.receipt-helper.json        |    1 +
+ .../receipt-checks/T3-F.check-return.json          |    1 +
+ .../receipt-checks/T3-F.check-return.stderr        |    0
+ .../receipt-checks/T3-F.receipt-helper.json        |   11 +
+ .../receipt-checks/T3-F.receipt-helper.stderr      |    0
+ .../receipt-checks/T3-V.check-return.json          |    1 +
+ .../receipt-checks/T3-V.check-return.stderr        |    0
+ .../receipt-checks/T3-V.receipt-helper.json        |    1 +
+ .../receipt-checks/T4-F.check-return.json          |    1 +
+ .../receipt-checks/T4-F.check-return.stderr        |    0
+ .../receipt-checks/T4-F.receipt-helper.json        |    1 +
+ .../receipt-checks/T4-V.check-return.json          |    1 +
+ .../receipt-checks/T4-V.check-return.stderr        |    0
+ .../receipt-checks/T4-V.receipt-helper.json        |    1 +
+ .../evidence/PF-TOKEN-02-EVAL-01/results.json      |  991 ++++++++++++++++++
+ .../run-evidence-verify/T1-F.json                  |    1 +
+ .../run-evidence-verify/T1-F.stderr                |    0
+ .../run-evidence-verify/T1-V.json                  |    1 +
+ .../run-evidence-verify/T1-V.stderr                |    0
+ .../run-evidence-verify/T2-F.json                  |    1 +
+ .../run-evidence-verify/T2-F.stderr                |    0
+ .../run-evidence-verify/T2-V.json                  |    1 +
+ .../run-evidence-verify/T2-V.stderr                |    0
+ .../run-evidence-verify/T3-F.json                  |    1 +
+ .../run-evidence-verify/T3-F.stderr                |    0
+ .../run-evidence-verify/T3-V.json                  |    1 +
+ .../run-evidence-verify/T3-V.stderr                |    0
+ .../run-evidence-verify/T4-F.json                  |    1 +
+ .../run-evidence-verify/T4-F.stderr                |    0
+ .../run-evidence-verify/T4-V.json                  |    1 +
+ .../run-evidence-verify/T4-V.stderr                |    0
+ .../tasks/交付-PF-TOKEN-02-EVAL-01.md            |  164 +++
+ 68 files changed, 3294 insertions(+)

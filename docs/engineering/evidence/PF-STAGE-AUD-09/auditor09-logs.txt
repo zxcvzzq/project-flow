@@ -1,0 +1,240 @@
+=== ops-d2 log candidates (read-only, outside repo) ===
+-rw-r--r--@ 1 zhuzhaoqi  wheel  164518 Dec 23 05:06 /private/tmp/ops-d2-check.txt
+-rw-r--r--@ 1 zhuzhaoqi  wheel       2 Dec 23 05:11 /private/tmp/ops-d2-check2.exit
+-rw-r--r--@ 1 zhuzhaoqi  wheel  292385 Dec 23 05:11 /private/tmp/ops-d2-check2.txt
+-rw-r--r--@ 1 zhuzhaoqi  wheel       2 Dec 23 05:16 /private/tmp/ops-d2-check3.exit
+-rw-r--r--@ 1 zhuzhaoqi  wheel  292450 Dec 23 05:16 /private/tmp/ops-d2-check3.txt
+-rw-r--r--@ 1 zhuzhaoqi  wheel     121 Dec 23 05:12 /private/tmp/ops-d2-docscheck2.txt
+-rw-r--r--@ 1 zhuzhaoqi  wheel      48 Dec 23 05:12 /private/tmp/ops-d2-typecheck2.txt
+-rw-r--r--@ 1 zhuzhaoqi  wheel     262 Dec 23 05:04 /private/tmp/ops-d2-validate.txt
+--- sha256 ---
+a5eb8efb713bdce7dbb6298e1b680821cf18a1de471218a1706683b6d04c965b  /private/tmp/ops-d2-check.txt
+dea37f7583f6d6339079cba009f4dc6b6443dfc71cc30d7eee13b67e473f144f  /private/tmp/ops-d2-check2.txt
+03e66fe601d8735f7fa69c60fb1fc746dd4b1402442e209b41aaa1e1d5b30618  /private/tmp/ops-d2-check3.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  /private/tmp/ops-d2-check2.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  /private/tmp/ops-d2-check3.exit
+a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024  /private/tmp/ops-d2-typecheck2.txt
+bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880  /private/tmp/ops-d2-docscheck2.txt
+f4f3a166fa00a6f78c22cce3d46b579596de038ba9b96590a7f77eb7f31fda7a  /private/tmp/ops-d2-validate.txt
+--- bytes (wc -c) ---
+  164518 /private/tmp/ops-d2-check.txt
+  292385 /private/tmp/ops-d2-check2.txt
+  292450 /private/tmp/ops-d2-check3.txt
+       2 /private/tmp/ops-d2-check2.exit
+       2 /private/tmp/ops-d2-check3.exit
+      48 /private/tmp/ops-d2-typecheck2.txt
+     121 /private/tmp/ops-d2-docscheck2.txt
+     262 /private/tmp/ops-d2-validate.txt
+  749788 total
+--- exit files content (od) ---
+0000000    0  \n   0  \n                                                
+0000004
+--- check2 head (200 lines) ---
+
+> project-flow@0.1.0 check
+> npm run typecheck && npm test
+
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+
+> project-flow@0.1.0 test
+> node --test tests/*.test.ts
+
+✔ D2 CLI pins fixed, accepted and deferred findings with exact coverage and history, never authorization (9490.3165ms)
+✔ D2 CLI rejects unsupported, stale and conflicting dispositions without rewriting ledger bytes (6022.532791ms)
+✔ D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping (6617.994292ms)
+✔ D2 margin: aligned flat matching original is verified, without authorizing anything (1123.739958ms)
+✔ D2 margin: aligned flat old candidate refuses append even with a current index (1201.172125ms)
+✔ D2 margin: nested, multiline, duplicate and short controls stay unverified (5072.122334ms)
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (906.509542ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (953.631292ms)
+--- check2 tail (40) ---
+✔ F0 flat task package: the shared parser reads every top-level field and reports no warnings (2.861625ms)
+✔ F0 legacy nesting: normalized to top-level fields with a visible migration warning per field (1.326958ms)
+✔ F0 conflicts: top level wins, nested values are ignored, and each one gets a conflict warning (0.544625ms)
+✔ F0 parser is repeatable: same input twice gives the same result (0.249792ms)
+✔ F0 flat parsing: parseTaskPackageCommon reads both flat and legacy packages (0.197084ms)
+✔ F0 type errors: name the field and do not silently treat it as empty (0.398084ms)
+✔ DOC-IMPACT parsing: update is posix-normalized, note is trimmed; legacy packages have no field (0.231583ms)
+✔ DOC-IMPACT parsing: update-only and note-only are both valid; at least one is required (0.089917ms)
+✔ DOC-IMPACT validation: empty object/empty array/bad types/blank items are each named (0.266125ms)
+✔ DOC-IMPACT validation: absolute paths and .. segments are rejected (0.253333ms)
+✔ DOC-IMPACT parsing is deterministic: same input twice is byte-identical (0.090916ms)
+✔ dispatch_contract is optional and parses supported protected path declarations (0.370791ms)
+✔ dispatch_contract rejects malformed fields and names each field (0.492583ms)
+✔ PF-EXP-01 C1: an omitted experience stays absent; an explicit object keeps the four existing field types (0.239208ms)
+✔ PF-EXP-01 C1: invalid experience shapes exit 2 via the shared parser, naming the field (0.237042ms)
+✔ PF-AUTHOR-01A C1: the shared parser exposes a valid authoring declaration and plan_version (0.215542ms)
+✔ PF-AUTHOR-01A C1: authoring shape errors name authoring.<field> through the shared parser (0.862041ms)
+✔ PF-AUTHOR-01A C1: a legacy package keeps no authoring field and no new warning (0.706166ms)
+✔ F1 one flat task.json: brief and check-return both succeed and every field takes effect (701.587125ms)
+✔ F2 legacy nested task.json: both commands work and stderr carries migration warnings (569.956167ms)
+✔ F3 top-level vs nested conflicts: top level wins and stderr reports the conflict (728.856ms)
+✔ F4 type errors: both commands exit 2, name the field, and print no stack (686.329917ms)
+✔ F5 --json: migration warnings go to stderr only and stdout stays pure JSON (377.750166ms)
+✔ F6 help text: documents the flat top-level model and legacy nesting migration (389.008458ms)
+✔ F7 doc_impact in one task.json: brief rendering and check-return DOC-01 share the same parse (1420.509083ms)
+✔ T1: task new generates and validates builder and auditor role packages with a real commit (1995.899958ms)
+✔ T2: task new rerun on an existing filename exits nonzero and preserves the original bytes (581.113792ms)
+✔ T3: task validate reports the acceptance field and a criteria repair example, exits 1, and writes nothing (545.410416ms)
+✔ T4: task validate reports array experience and bad doc_impact with field-level fixes and nonzero exit (1319.557125ms)
+✔ T5: task validate rejects middle wildcards, TBD placeholders and fake commits at the field level (1443.541ms)
+✔ T6: cross-role write paths and write-set expansion are rejected without mutating or widening the package (1910.179125ms)
+✔ T7: help documents the public task new/validate contract (235.544959ms)
+ℹ tests 2355
+ℹ suites 0
+ℹ pass 2355
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 289982.693542
+--- check3 tail (40) ---
+✔ F0 flat task package: the shared parser reads every top-level field and reports no warnings (2.229583ms)
+✔ F0 legacy nesting: normalized to top-level fields with a visible migration warning per field (0.697041ms)
+✔ F0 conflicts: top level wins, nested values are ignored, and each one gets a conflict warning (0.357709ms)
+✔ F0 parser is repeatable: same input twice gives the same result (0.254375ms)
+✔ F0 flat parsing: parseTaskPackageCommon reads both flat and legacy packages (0.185125ms)
+✔ F0 type errors: name the field and do not silently treat it as empty (0.368375ms)
+✔ DOC-IMPACT parsing: update is posix-normalized, note is trimmed; legacy packages have no field (0.227708ms)
+✔ DOC-IMPACT parsing: update-only and note-only are both valid; at least one is required (0.106208ms)
+✔ DOC-IMPACT validation: empty object/empty array/bad types/blank items are each named (2.135292ms)
+✔ DOC-IMPACT validation: absolute paths and .. segments are rejected (0.410458ms)
+✔ DOC-IMPACT parsing is deterministic: same input twice is byte-identical (0.117666ms)
+✔ dispatch_contract is optional and parses supported protected path declarations (0.672833ms)
+✔ dispatch_contract rejects malformed fields and names each field (1.028916ms)
+✔ PF-EXP-01 C1: an omitted experience stays absent; an explicit object keeps the four existing field types (0.302583ms)
+✔ PF-EXP-01 C1: invalid experience shapes exit 2 via the shared parser, naming the field (0.307458ms)
+✔ PF-AUTHOR-01A C1: the shared parser exposes a valid authoring declaration and plan_version (0.223125ms)
+✔ PF-AUTHOR-01A C1: authoring shape errors name authoring.<field> through the shared parser (0.196459ms)
+✔ PF-AUTHOR-01A C1: a legacy package keeps no authoring field and no new warning (0.131042ms)
+✔ F1 one flat task.json: brief and check-return both succeed and every field takes effect (814.294041ms)
+✔ F2 legacy nested task.json: both commands work and stderr carries migration warnings (741.957792ms)
+✔ F3 top-level vs nested conflicts: top level wins and stderr reports the conflict (765.638916ms)
+✔ F4 type errors: both commands exit 2, name the field, and print no stack (731.176958ms)
+✔ F5 --json: migration warnings go to stderr only and stdout stays pure JSON (384.692542ms)
+✔ F6 help text: documents the flat top-level model and legacy nesting migration (251.978ms)
+✔ F7 doc_impact in one task.json: brief rendering and check-return DOC-01 share the same parse (965.131125ms)
+✔ T1: task new generates and validates builder and auditor role packages with a real commit (1936.793416ms)
+✔ T2: task new rerun on an existing filename exits nonzero and preserves the original bytes (602.587708ms)
+✔ T3: task validate reports the acceptance field and a criteria repair example, exits 1, and writes nothing (544.403167ms)
+✔ T4: task validate reports array experience and bad doc_impact with field-level fixes and nonzero exit (1500.706417ms)
+✔ T5: task validate rejects middle wildcards, TBD placeholders and fake commits at the field level (1256.061542ms)
+✔ T6: cross-role write paths and write-set expansion are rejected without mutating or widening the package (1849.543959ms)
+✔ T7: help documents the public task new/validate contract (232.461583ms)
+ℹ tests 2355
+ℹ suites 0
+ℹ pass 2355
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 285665.312084
+--- check1 tail (30) ---
+✖ tests/scorecard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/sections.test.ts:1:1
+✖ tests/sections.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/security.test.ts:1:1
+✖ tests/security.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/slice-template.test.ts:1:1
+✖ tests/slice-template.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/standard.test.ts:1:1
+✖ tests/standard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-package-core.test.ts:1:1
+✖ tests/task-package-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-package.test.ts:1:1
+✖ tests/task-package.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-tools.test.ts:1:1
+✖ tests/task-tools.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+--- typecheck2 ---
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+--- docscheck2 ---
+
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+--- validate ---
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json","id":"PF-TOKEN-02-EVAL-01","role":"ops","head":"b2a25d567ec485b719eb5f4426d7b8f4795c12d2","base":"2c717a0d0781cfa841da0c39ed29c2086a1dedd1","errors":[],"warnings":[]}
+--- grep binding markers ---
+1385:✔ M2 terminal state and pending delivery share one txId in a single CAS commit (10.789333ms)
+1386:✔ M2 re-committing an already-committed tx is idempotent (12.388709ms)
+1390:✔ M2 crash right after the commit mark: recovery rebuilds the outbox by txId (I8 pair restored) (18.105625ms)
+1391:✔ M2 orphan outbox (no committed terminal) is removed by recovery — never delivers a phantom (21.665916ms)
+1559:✔ PF-CONTRACT-01-FIX C1: a committed sealed package whose plan_version diverges is rejected by dispatch and run --managed with no ledger side effect (2073.269417ms)
+1561:✔ PF-CONTRACT-01-FIX C3: verification consumes the committed bytes before any state directory and fails as ManagedJobInputError/exit 2 (1686.407625ms)
+1565:✔ M2 requireCommit: committed attempt delivers; silent attempt misses with missing_commit (2764.444208ms)
+1597:✔ MCP flow_project_status: out-of-root symlinks stay unseen and no root never defaults to cwd (978.739667ms)
+1687:✔ golden: unknown vs zero semantics on the committed fixture (2.163083ms)
+1710:✔ O5 M2: verified at HEAD is current; HEAD advancing with only a verdict commit stays current, never expired (957.4895ms)
+1715:✔ O5 M3: same logical path in two worktrees keeps both versions, each bound to its own commit/blob; no silent overwrite (705.716167ms)
+1716:✔ O5 M3: receipt and verdict locators point at the right section and verdict line; latest bindings carry commit/blob (520.032ms)
+1719:✔ O4: CLI over the golden fixture matches the committed golden envelope (facts, not timings) (249.356916ms)
+1734:✔ P2b no as_of line / as_of does not match HEAD -> exit 1; full or prefix match passes (dry-run) (2368.258916ms)
+1802:✔ crash after reservation, attach, or terminal commit is inspected, never restarted or reclaimed (726.416834ms)
+1804:✔ interrupted uncommitted SQLite mutation does not promote a requested resume to attached (162.042958ms)
+1928:✔ C2: relative state and observation paths resolve against the cwd (523.354875ms)
+2008:✔ C2: clone HEAD not equal to the resolved delivery.base OID is rejected (895.209625ms)
+2048:✔ C3: committed, staged, unstaged, untracked, deleted and renamed changes all come from git (951.502333ms)
+2069:✔ wrong task, role, cwd, session, executor, input and package fail closed (0.284625ms)
+2095:✔ requireCommit end-to-end: committed receipt delivers; missing commit and blob mismatch do not (1324.98375ms)
+2097:✔ nonzero exit with requireCommit and an uncommitted receipt records delivered=false (276.891166ms)
+2221:✔ M3 extra parameters rejected on both entries; no roots never defaults to cwd (817.717292ms)
+2296:✔ C1 positive: repair/recheck uses one real check on both synthetic before/after commits and verifies originals/hashes/diff (967.818667ms)
+2302:✔ F03 negative repair: invented originals, wrong hashes and unresolvable commit refs are rejected (530.723792ms)
+2380:✔ T1: task new generates and validates builder and auditor role packages with a real commit (1995.899958ms)
+2384:✔ T5: task validate rejects middle wildcards, TBD placeholders and fake commits at the field level (1443.541ms)
+2387:ℹ tests 2355
+2389:ℹ pass 2355
+2394:ℹ duration_ms 289982.693542
+--- grep binding markers check3 ---
+1385:✔ M2 terminal state and pending delivery share one txId in a single CAS commit (17.470375ms)
+1386:✔ M2 re-committing an already-committed tx is idempotent (17.837417ms)
+1390:✔ M2 crash right after the commit mark: recovery rebuilds the outbox by txId (I8 pair restored) (35.316167ms)
+1391:✔ M2 orphan outbox (no committed terminal) is removed by recovery — never delivers a phantom (30.038166ms)
+1559:✔ PF-CONTRACT-01-FIX C1: a committed sealed package whose plan_version diverges is rejected by dispatch and run --managed with no ledger side effect (1829.296792ms)
+1561:✔ PF-CONTRACT-01-FIX C3: verification consumes the committed bytes before any state directory and fails as ManagedJobInputError/exit 2 (2067.724375ms)
+1565:✔ M2 requireCommit: committed attempt delivers; silent attempt misses with missing_commit (2894.696417ms)
+1597:✔ MCP flow_project_status: out-of-root symlinks stay unseen and no root never defaults to cwd (1014.2065ms)
+1687:✔ golden: unknown vs zero semantics on the committed fixture (2.124625ms)
+1710:✔ O5 M2: verified at HEAD is current; HEAD advancing with only a verdict commit stays current, never expired (946.762667ms)
+1715:✔ O5 M3: same logical path in two worktrees keeps both versions, each bound to its own commit/blob; no silent overwrite (894.736125ms)
+1716:✔ O5 M3: receipt and verdict locators point at the right section and verdict line; latest bindings carry commit/blob (626.53025ms)
+1719:✔ O4: CLI over the golden fixture matches the committed golden envelope (facts, not timings) (259.761292ms)
+1734:✔ P2b no as_of line / as_of does not match HEAD -> exit 1; full or prefix match passes (dry-run) (2605.989584ms)
+1802:✔ crash after reservation, attach, or terminal commit is inspected, never restarted or reclaimed (747.010209ms)
+1804:✔ interrupted uncommitted SQLite mutation does not promote a requested resume to attached (124.356ms)
+1928:✔ C2: relative state and observation paths resolve against the cwd (422.772042ms)
+2008:✔ C2: clone HEAD not equal to the resolved delivery.base OID is rejected (797.135625ms)
+2048:✔ C3: committed, staged, unstaged, untracked, deleted and renamed changes all come from git (1008.989375ms)
+2069:✔ wrong task, role, cwd, session, executor, input and package fail closed (0.279375ms)
+2095:✔ requireCommit end-to-end: committed receipt delivers; missing commit and blob mismatch do not (1381.73225ms)
+2097:✔ nonzero exit with requireCommit and an uncommitted receipt records delivered=false (280.36425ms)
+2221:✔ M3 extra parameters rejected on both entries; no roots never defaults to cwd (883.078625ms)
+2296:✔ C1 positive: repair/recheck uses one real check on both synthetic before/after commits and verifies originals/hashes/diff (868.374291ms)
+2302:✔ F03 negative repair: invented originals, wrong hashes and unresolvable commit refs are rejected (474.100125ms)
+2380:✔ T1: task new generates and validates builder and auditor role packages with a real commit (1936.793416ms)
+2384:✔ T5: task validate rejects middle wildcards, TBD placeholders and fake commits at the field level (1256.061542ms)
+2387:ℹ tests 2355
+2389:ℹ pass 2355
+2394:ℹ duration_ms 285665.312084

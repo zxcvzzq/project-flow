@@ -1,0 +1,27 @@
+T1-F fileBytes=523 keys=schemaVersion,taskId,ok,checks checks=6 ok=6 fail=0 stderrBytes=0 allHaveOk=true
+  failedNames: 
+  sample {"schemaVersion":1,"taskId":"PF-TOKEN-02-EVAL-01-T1","ok":true,"checks":[{"name":"export parseCsvLine","ok":true},{"name":"plain fields","ok":true},{"name":"quoted comma and escaped quote","ok":true},{"name":"empty and trailing fields","ok":true},{"name":"no trimming or backslash unescaping","ok":true},{"name":"invalid inputs throw","ok":true}]}
+T1-V fileBytes=1112 keys=schemaVersion,taskId,ok,checks checks=6 ok=1 fail=5 stderrBytes=0 allHaveOk=true
+  failedNames: export parseCsvLine | plain fields | quoted comma and escaped quote | empty and trailing fields | no trimming or backslash unescaping
+T2-F fileBytes=2462 keys=schemaVersion,taskId,ok,checks checks=7 ok=0 fail=7 stderrBytes=0 allHaveOk=true
+  failedNames: export summarizeJsonl | valid/invalid line classification | CRLF and empty input | top-level keys only and sort | CLI JSON success | CLI usage exit 2 without stack | CLI unreadable file exit 2
+T2-V fileBytes=604 keys=schemaVersion,taskId,ok,checks checks=7 ok=7 fail=0 stderrBytes=0 allHaveOk=true
+  failedNames: 
+T3-V fileBytes=897 keys=schemaVersion,taskId,ok,checks checks=4 ok=0 fail=4 stderrBytes=0 allHaveOk=true
+  failedNames: export parseDiffStats | empty and arbitrary text | multi-file counts and header exclusions | CRLF works
+T3-F fileBytes=380 keys=schemaVersion,taskId,ok,checks checks=4 ok=4 fail=0 stderrBytes=0 allHaveOk=true
+  failedNames: 
+T4-V fileBytes=600 keys=schemaVersion,taskId,ok,checks checks=7 ok=7 fail=0 stderrBytes=0 allHaveOk=true
+  failedNames: 
+T4-F fileBytes=1271 keys=schemaVersion,taskId,ok,checks checks=7 ok=2 fail=5 stderrBytes=0 allHaveOk=true
+  failedNames: export listTaskIds | sorted ids, ignores non-task files | duplicate ids retained | CLI JSON success | malformed task throws
+node_exit=0
+--- sha256 grader dir ---
+da8e53cfe010e459e649dad2df8a6277df49f9dc9ea2e2525242b2bfaf614b23  docs/engineering/evidence/PF-TOKEN-02-EVAL-01/grader/T1-F.json
+581bd05da620a61550406f87f26e85b67c5e171435eaee4f21c116372925bd2b  docs/engineering/evidence/PF-TOKEN-02-EVAL-01/grader/T1-V.json
+c49be763c0410def5dc575ac667b8be27843bb9d53adaa677db295c1777aeb18  docs/engineering/evidence/PF-TOKEN-02-EVAL-01/grader/T2-F.json
+590c332540ab6a9ac601262e719e1ea5bf5c8d3b5c934d67d3ef27ceeeeadccd  docs/engineering/evidence/PF-TOKEN-02-EVAL-01/grader/T2-V.json
+99b05ebdf7007569104e8fc44fd3b8a853675216ed7a4bca175fd41185cb99b6  docs/engineering/evidence/PF-TOKEN-02-EVAL-01/grader/T3-F.json
+4180fb2172f45cf4fff8aa34896dbf53661248645d8e01d457ba58c0d9d40bbf  docs/engineering/evidence/PF-TOKEN-02-EVAL-01/grader/T3-V.json
+cf2a04c412a2b924e8bcdc5615e807463cbfc6bc2c0e0848be5ac5b0b95757c1  docs/engineering/evidence/PF-TOKEN-02-EVAL-01/grader/T4-F.json
+e0ff851a98ec99760c258cf3be82a2aaf2e20bd7e26a31522524002168448ea3  docs/engineering/evidence/PF-TOKEN-02-EVAL-01/grader/T4-V.json

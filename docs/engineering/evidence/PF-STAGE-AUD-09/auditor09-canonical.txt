@@ -1,0 +1,7 @@
+ref 2c717a0d canonical ecc2056edd4f83cd9c29711b9b706bdf98c60e71d7a76b20a9d916e930450544 task.authoring.content_sha256 ecc2056edd4f83cd9c29711b9b706bdf98c60e71d7a76b20a9d916e930450544 equal true
+seat Astra output_ref astra-01/PF-TOKEN-02-EVAL-01/v1 waiver undefined
+book frontmatter content_sha256 ecc2056edd4f83cd9c29711b9b706bdf98c60e71d7a76b20a9d916e930450544 equal true
+ref bb16722f canonical ecc2056edd4f83cd9c29711b9b706bdf98c60e71d7a76b20a9d916e930450544 task.authoring.content_sha256 ecc2056edd4f83cd9c29711b9b706bdf98c60e71d7a76b20a9d916e930450544 equal true
+seat Astra output_ref astra-01/PF-TOKEN-02-EVAL-01/v1 waiver undefined
+book frontmatter content_sha256 ecc2056edd4f83cd9c29711b9b706bdf98c60e71d7a76b20a9d916e930450544 equal true
+node_exit=0

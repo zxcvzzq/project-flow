@@ -1,0 +1,29 @@
+== docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json ==
+2c717a0d blob=a5f7ba7e80779aaed62b9f95b5531c94037b3b69 bytes=32018 sha256=3bee863ce580f32823ecf5ea4605597103e60bf51024c258c8e9c9045861aa3a
+bb16722f blob=a5f7ba7e80779aaed62b9f95b5531c94037b3b69 bytes=32018 sha256=3bee863ce580f32823ecf5ea4605597103e60bf51024c258c8e9c9045861aa3a
+== docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md ==
+2c717a0d blob=bc9cab8d6929f648ff6665519803cc74e420776d bytes=23429 sha256=dfe4f0625ef72f7e822f193075d8eca4d3fde767cf870fa753969b515dd0b1ee
+bb16722f blob=bc9cab8d6929f648ff6665519803cc74e420776d bytes=23429 sha256=dfe4f0625ef72f7e822f193075d8eca4d3fde767cf870fa753969b515dd0b1ee
+== docs/engineering/plans/PF-TOKEN-02-EVAL-01/预登记-PF-TOKEN-02-EVAL-01.md ==
+2c717a0d blob=bb296de33bd91c3f3bfca22e240ddd2d61b89df3 bytes=21088 sha256=3fe5728d12e2aa42de623e930f4f0720bf587801f2458532f763ba30d6f180a0
+bb16722f blob=bb296de33bd91c3f3bfca22e240ddd2d61b89df3 bytes=21088 sha256=3fe5728d12e2aa42de623e930f4f0720bf587801f2458532f763ba30d6f180a0
+== docs/engineering/plans/PF-TOKEN-02-EVAL-01/PF-TOKEN-02-EVAL-01.lock.json ==
+2c717a0d blob=b44d69a1342dc3814a7327e141f8451fd67318e5 bytes=40759 sha256=99a1db5b49c1ea526779570b9210bdd221a1114582f2378da5a48714d39bfdb8
+bb16722f blob=b44d69a1342dc3814a7327e141f8451fd67318e5 bytes=40759 sha256=99a1db5b49c1ea526779570b9210bdd221a1114582f2378da5a48714d39bfdb8
+== docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/config.json ==
+2c717a0d blob=e20d181c1af3f4d67ed184346327558246d6fa65 bytes=11342 sha256=dc4e6cd61310ed16e9d4ae6fd52902088c88c0d1d863d4fc1585d5426ea2214b
+bb16722f blob=e20d181c1af3f4d67ed184346327558246d6fa65 bytes=11342 sha256=dc4e6cd61310ed16e9d4ae6fd52902088c88c0d1d863d4fc1585d5426ea2214b
+== docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prepared-manifest.json ==
+2c717a0d blob=a01ac6e3cf26128ee394646ace31eb311a726fa7 bytes=17422 sha256=3651bef508ea8460040403d927fb6b03d221c738eb52268c41c694f58996288b
+bb16722f blob=a01ac6e3cf26128ee394646ace31eb311a726fa7 bytes=17422 sha256=3651bef508ea8460040403d927fb6b03d221c738eb52268c41c694f58996288b
+== docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs ==
+2c717a0d blob=ee009fd5b897231c1b525f390a7f10b8f11153b9 bytes=7210 sha256=754d0e0a9e97de09ba694a6ee3981807cd33a9f9158642fca718335c59aaed1f
+bb16722f blob=ee009fd5b897231c1b525f390a7f10b8f11153b9 bytes=7210 sha256=754d0e0a9e97de09ba694a6ee3981807cd33a9f9158642fca718335c59aaed1f
+== byte equality via cmp (process substitution) ==
+docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json cmp_exit=0
+docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md cmp_exit=0
+docs/engineering/plans/PF-TOKEN-02-EVAL-01/预登记-PF-TOKEN-02-EVAL-01.md cmp_exit=0
+docs/engineering/plans/PF-TOKEN-02-EVAL-01/PF-TOKEN-02-EVAL-01.lock.json cmp_exit=0
+docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/config.json cmp_exit=0
+docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prepared-manifest.json cmp_exit=0
+docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs cmp_exit=0

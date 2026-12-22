@@ -1,0 +1,33 @@
+== cwd ==
+/Applications/My_everything/dsh/project-flow
+== types ==
+commit
+commit
+== S8 tree ==
+50ae6589f3f5ab5bb41166143065112c957e5066
+== D tree ==
+84ec95b013b0a60ddd9515e9d28ff714fed5e1e4
+== S8..D log ==
+bb16722f49d661e0fd5e95584fe13daad461e815 2c717a0d0781cfa841da0c39ed29c2086a1dedd1 docs(pf): deliver PF-TOKEN-02-EVAL-01 D2 real-call evidence and receipt
+== S8 is ancestor of D ==
+exit=0
+== D is ancestor of main/HEAD ==
+exit=1
+== branch contains D ==
++ pf-token-02-eval-01
+== main HEAD ==
+c534803911480751ac7fcbe60d82d2f5dca3a1d3
+?? docs/engineering/evidence/PF-STAGE-AUD-09/auditor09-chain.txt
+status_exit=0
+== main log last 2 ==
+c534803911480751ac7fcbe60d82d2f5dca3a1d3 2c717a0d0781cfa841da0c39ed29c2086a1dedd1 chore(pf): freeze PF-STAGE-AUD-09 D2 independent audit task and book
+2c717a0d0781cfa841da0c39ed29c2086a1dedd1 15b433e6a6adf7a9744f63a4a482bfcc6c1718e0 chore(pf): freeze D2 eval setup (lock, eight prompts, runtimes, executor, relay)
+== worktree branch/head ==
+pf-token-02-eval-01
+bb16722f49d661e0fd5e95584fe13daad461e815
+wt_status_exit=0
+== worktree HEAD tree ==
+84ec95b013b0a60ddd9515e9d28ff714fed5e1e4
+== main diff S8..HEAD ==
+A	docs/engineering/tasks/PF-STAGE-AUD-09.task.json
+A	"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-STAGE-AUD-09.md"

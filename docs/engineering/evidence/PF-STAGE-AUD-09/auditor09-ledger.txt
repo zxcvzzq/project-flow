@@ -1,0 +1,13 @@
+ledger orig bytes 50512 sha a68d12d75eb5e244aa78d10fceae9d9fea0cdc9e3c294f4e061fcd4811d1da09
+ledger copy bytes 50512 sha a68d12d75eb5e244aa78d10fceae9d9fea0cdc9e3c294f4e061fcd4811d1da09 identical true
+byType {"init":1,"reserve":206,"settle":206}
+init {"v":1,"seq":1,"type":"init","authority":"local-only","approvalRef":"LEAD-P3-BUDGET-2026-12-23","unit":"u","totalCap":360444000,"perRequestCap":80000000}
+reserve unique 206 settle unique 206 all reserved settled true
+sumCharged 217976136 remaining 142467864
+all complete true true any incomplete true false all reason complete-usage true any exceeded false
+active unresolved 0 []
+max reserved 80000000 init perRequestCap 80000000
+perArm T1-F=29639916 T1-V=15744648 T2-F=30621432 T2-V=31677900 T3-V=23359308 T3-F=31450656 T4-V=28517388 T4-F=26964888
+perArm counts T1-F=23 T1-V=13 T2-F=32 T2-V=32 T3-V=32 T3-F=32 T4-V=23 T4-F=19
+seq contiguous true first seq 1 last seq 413
+node_exit=0

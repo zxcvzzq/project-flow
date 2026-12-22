@@ -1,0 +1,7 @@
+count 68 statusSet ["A"]
+notAllowed [] inForbidden []
+buckets {"C1-C6":6,"files4":4,"grader":8,"grader-stderr":8,"receipt-checks":16,"receipt-checks-stderr":9,"run-evidence-verify":8,"run-evidence-verify-stderr":8,"receipt":1}
+modes {"000000->100644":68}
+numstatLines 68 binaryCount 0 sumAdd 3294 sumDel 0
+docImpactNote 只新增本评估证据与回执；预登记、lock、题集、grader 在首次调用前由 lead 在 setup/forbidden 路径冻结。不改产品/设计文档、既有任务包/书/回执/证据、经验账本或配置。
+receiptPathInDiff true
