@@ -1,0 +1,39 @@
+== cwd ==
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-e1-four-entry-01
+== captureE1Admission call sites in four command modules ==
+src/commands/brief.ts:17:  captureE1Admission,
+src/commands/brief.ts:255:      captured = captureE1Admission({
+src/commands/dispatch.ts:23:  captureE1Admission,
+src/commands/dispatch.ts:319:      captured = captureE1Admission({
+src/commands/run.ts:38:  captureE1Admission,
+src/commands/run.ts:450:      admission = captureE1Admission({
+src/commands/managed-job.ts:70:  captureE1Admission,
+src/commands/managed-job.ts:547:    admission = captureE1Admission({
+== decideE1Admission definition and call ==
+114:export function decideE1Admission(input: E1AdmissionInput): E1AdmissionDecision {
+12:import { decideE1Admission } from '../core/e1-admission.ts';
+161:  const decision = decideE1Admission({
+== direct canonical/planning digest or exec-contract refs in four command modules (expect none) ==
+NO_MATCHES
+== pure core imports / IO tokens (expect only authoring imports) ==
+8:import { assertAuthoringDeclaration, validateAuthoring } from './authoring.ts';
+9:import type { TaskPackageAuthoring } from './authoring.ts';
+10:import { canonicalAuthoringTaskBookDigest } from './authoring-source-evidence.ts';
+== verifyContractSeal call sites ==
+src/commands/dispatch.ts:402:      verifyContractSeal({
+src/commands/managed-job.ts:587:      verifyContractSeal({
+== auto next alias ==
+406:        const result = generateBrief({
+== model explain alias (final) ==
+1258:function runModelExplain(argv: string[]): number {
+1278:    const result = runTask({
+== MCP flow_brief argv ==
+484:    case 'flow_brief': {
+485-      argv.push('brief', `--task=${requireString(args, 'task')}`);
+486-      const roleCard = optionalString(args, 'role_card');
+487-      if (roleCard !== undefined) argv.push(`--role-card=${roleCard}`);
+488-      break;
+489-    }
+== distinct test() count in e1-four-entry.test.ts ==
+26
+== end ==

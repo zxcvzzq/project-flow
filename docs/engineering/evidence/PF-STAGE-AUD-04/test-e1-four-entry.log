@@ -1,0 +1,34 @@
+✔ C5 pure decision: legacy allow and authoring allow require both canonical digests (5.619916ms)
+✔ C2/C5 pure decision: missing, unreadable, CRLF, wrong declaration, wrong task digest and bad shape have distinct stable codes (1.842166ms)
+✔ C5 pure decision: no cache — allow then one changed byte immediately refuses, then restoring allows again in any order (1.633334ms)
+✔ C5 source check: pure core has no IO/clock/process, four command modules do not call canonical digest or exec-contract (1.032709ms)
+✔ C2 brief: valid authoring task/book succeeds by default and explicit --book; legacy plus --book stays unchanged (614.048333ms)
+✔ C3 brief rejection: missing book or CRLF writes nothing and preserves --out sentinel (598.084708ms)
+✔ C2/C4 dispatch: valid authoring task/book renders prompt; legacy unchanged; explicit --book works (401.555333ms)
+✔ C3 dispatch rejection: canonical mismatch and book mismatch leave existing --out untouched and stdout empty (197.067ms)
+✔ C2 canonical correct but old dispatch seal wrong: dispatch still verifies seal and rejects (279.888084ms)
+✔ C2 old dispatch seal correct but canonical wrong: admission refuses canonical before seal (245.670458ms)
+✔ C2 sealed dispatch with canonical correct and intact seal succeeds (old seal remains an independent check) (327.620167ms)
+✔ C2 foreground run: canonical correct + bad seal rejects seal; canonical wrong + good seal rejects canonical (532.520875ms)
+✔ C2 managed run: canonical correct + bad seal rejects; canonical wrong + good seal rejects before ledger or stateDir (519.675375ms)
+✔ C1/C2 all four real entries give the identical stable reason code for one failing snapshot (828.363375ms)
+✔ C3 foreground run rejection: canonical mismatch and missing book create no runId, ledger row, worktree, attempt or marker (896.380042ms)
+✔ C3 managed rejection: canonical mismatch and missing book write no ledger/stateDir/runId/PID and never call --cmd (493.629667ms)
+✔ C4 brief and dispatch positive: --out writes the task book and dispatch prompt (399.825541ms)
+✔ C4 foreground run positive with valid authoring/book: dry-run completes the original run path (251.298625ms)
+✔ C4 managed run positive with valid authoring/book: accepts into temp ledger with no --cmd and no process (296.1805ms)
+✔ C4 alias MCP flow_brief: same brief CLI argv (--task/optional --role-card) works positively and refuses book missing (587.964709ms)
+✔ C4 alias auto next: real brief branch refuses an authoring task without book and writes nothing; generateBrief with auto options shape allows valid fixture (213.989583ms)
+✔ C4 alias model explain: dryRun through runTask allows valid authoring and refuses canonical mismatch with shared code (501.43875ms)
+✔ C2 one snapshot: after capture, overwriting task and book on disk does not change brief/dispatch/run results (244.973708ms)
+✔ C5 one snapshot: capture reads default book beside the task and explicit book path overrides it (2.174583ms)
+✔ C2 same task/book snapshot: task raw bytes and book raw bytes are reused, not path strings (1.281292ms)
+✔ C2/C4 explicit --book=<file> works at all four real entry points without a default-name book (889.939792ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9482.962292

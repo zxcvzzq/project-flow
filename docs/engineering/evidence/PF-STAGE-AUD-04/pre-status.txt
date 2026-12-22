@@ -1,0 +1,14 @@
+== date ==
+2026-12-22T16:41:36Z
+== main HEAD ==
+55c0b5d5aee9c5cbfb294d48c558de83645a271b
+== main status ==
+?? docs/engineering/evidence/PF-STAGE-AUD-04/e1-check-return.json
+?? docs/engineering/evidence/PF-STAGE-AUD-04/e1-check-return.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-04/pre-status.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-04/test-e1-four-entry.log
+?? docs/engineering/evidence/PF-STAGE-AUD-04/test-four-files.log
+== worktree HEAD ==
+5fe580ea3c87d4b4cd52a19873b0c0747d91fa04
+== worktree status ==
+== end ==

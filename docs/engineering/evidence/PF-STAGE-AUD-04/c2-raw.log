@@ -1,0 +1,134 @@
+== cwd ==
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-e1-four-entry-01
+== HEAD ==
+5fe580ea3c87d4b4cd52a19873b0c0747d91fa04
+== diff --name-status --no-renames S3..HEAD ==
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md
+A	docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md
+M	src/cli.ts
+M	src/commands/brief.ts
+M	src/commands/dispatch.ts
+A	src/commands/e1-admission.ts
+M	src/commands/managed-job.ts
+M	src/commands/run.ts
+A	src/core/e1-admission.ts
+M	tests/brief.test.ts
+M	tests/dispatch.test.ts
+A	tests/e1-four-entry.test.ts
+M	tests/run.test.ts
+name-status-exit=0
+== diff --stat S3..HEAD ==
+ .../engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md |  26 +
+ .../engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md |  25 +
+ .../engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md |  16 +
+ .../engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md |  20 +
+ .../engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md |  20 +
+ .../engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md |  30 +
+ .../tasks/交付-PF-E1-FOUR-ENTRY-01.md            | 117 +++
+ src/cli.ts                                         |  18 +-
+ src/commands/brief.ts                              |  62 +-
+ src/commands/dispatch.ts                           | 149 ++--
+ src/commands/e1-admission.ts                       | 197 +++++
+ src/commands/managed-job.ts                        |  39 +-
+ src/commands/run.ts                                |  62 +-
+ src/core/e1-admission.ts                           | 199 +++++
+ tests/brief.test.ts                                |  10 +-
+ tests/dispatch.test.ts                             |  10 +-
+ tests/e1-four-entry.test.ts                        | 799 +++++++++++++++++++++
+ tests/run.test.ts                                  |  33 +-
+ 18 files changed, 1671 insertions(+), 161 deletions(-)
+stat-exit=0
+== diff --numstat S3..HEAD ==
+26	0	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md
+25	0	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md
+16	0	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md
+20	0	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md
+20	0	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md
+30	0	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md
+117	0	docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md
+15	3	src/cli.ts
+36	26	src/commands/brief.ts
+59	90	src/commands/dispatch.ts
+197	0	src/commands/e1-admission.ts
+31	8	src/commands/managed-job.ts
+38	24	src/commands/run.ts
+199	0	src/core/e1-admission.ts
+9	1	tests/brief.test.ts
+9	1	tests/dispatch.test.ts
+799	0	tests/e1-four-entry.test.ts
+25	8	tests/run.test.ts
+numstat-exit=0
+== diff --summary S3..HEAD ==
+ create mode 100644 docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md
+ create mode 100644 docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md
+ create mode 100644 docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md
+ create mode 100644 docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md
+ create mode 100644 docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md
+ create mode 100644 docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md
+ create mode 100644 docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md
+ create mode 100644 src/commands/e1-admission.ts
+ create mode 100644 src/core/e1-admission.ts
+ create mode 100644 tests/e1-four-entry.test.ts
+summary-exit=0
+== diff --raw S3..HEAD ==
+:000000 100644 0000000 c415ecb A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md
+:000000 100644 0000000 b322060 A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md
+:000000 100644 0000000 c9a9085 A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md
+:000000 100644 0000000 aa7d437 A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md
+:000000 100644 0000000 a79c7fd A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md
+:000000 100644 0000000 4995f1f A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md
+:000000 100644 0000000 3967543 A	docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md
+:100755 100755 27fc98e b81b134 M	src/cli.ts
+:100644 100644 0ff9dc7 b31be27 M	src/commands/brief.ts
+:100644 100644 5ddd7b1 c12e014 M	src/commands/dispatch.ts
+:000000 100644 0000000 dc6a435 A	src/commands/e1-admission.ts
+:100644 100644 3adbe4d dd5d099 M	src/commands/managed-job.ts
+:100644 100644 4ba14f6 dd7bd6e M	src/commands/run.ts
+:000000 100644 0000000 7a4f2c5 A	src/core/e1-admission.ts
+:100644 100644 14dad8a f3701fd M	tests/brief.test.ts
+:100644 100644 91748e2 02522bc M	tests/dispatch.test.ts
+:000000 100644 0000000 b6617e3 A	tests/e1-four-entry.test.ts
+:100644 100644 aed058e 8b48489 M	tests/run.test.ts
+raw-exit=0
+== path count ==
+      18
+== diff --check S3 ==
+diff-check-exit=0
+== dependency/config files touched ==
+dep-check-exit=0
+== task/book bytes unchanged S3 vs HEAD ==
+taskbook-diff-exit=0
+== allowed/forbidden membership ==
+ALLOWED not-forbidden docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md
+ALLOWED not-forbidden docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md
+ALLOWED not-forbidden docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md
+ALLOWED not-forbidden docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md
+ALLOWED not-forbidden docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md
+ALLOWED not-forbidden docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md
+ALLOWED not-forbidden docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md
+ALLOWED not-forbidden src/cli.ts
+ALLOWED not-forbidden src/commands/brief.ts
+ALLOWED not-forbidden src/commands/dispatch.ts
+ALLOWED not-forbidden src/commands/e1-admission.ts
+ALLOWED not-forbidden src/commands/managed-job.ts
+ALLOWED not-forbidden src/commands/run.ts
+ALLOWED not-forbidden src/core/e1-admission.ts
+ALLOWED not-forbidden tests/brief.test.ts
+ALLOWED not-forbidden tests/dispatch.test.ts
+ALLOWED not-forbidden tests/e1-four-entry.test.ts
+ALLOWED not-forbidden tests/run.test.ts
+{"count":18,"badCount":0,"docImpact":{"note":"本包只改四入口、共享准入模块、CLI 的 --book 选项与相关测试，并新增证据和回执；不更新 docs/DESIGN.md、AGENTS.md、skills 或 docs/kit。E1-A 的说明由冻结任务书和回执承载；完整文档同步留给后续任务。"}}
+membership-exit=0
+== task validate ==
+task-validate-exit=0
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json","id":"PF-E1-FOUR-ENTRY-01","role":"builder","head":"2f4b30a05359e3a2e5bcbe9f9e15f894bfb8315c","base":"55c0b5d5aee9c5cbfb294d48c558de83645a271b","errors":[],"warnings":[]}
+
+-- stderr --
+== worktree status after checks ==
+status-lines= 0
+== end ==

@@ -1,0 +1,80 @@
+== cwd ==
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-e1-four-entry-01
+== node ==
+v24.14.1
+== final head ==
+5fe580ea3c87d4b4cd52a19873b0c0747d91fa04
+== final tree ==
+b60f2dfa0399516fa71125cc627ac5db5b981689
+== S3 meta ==
+commit
+57be611f5a123b63412788102b21eb8c640be92e
+90bc811cef164a1ec2b49f194d9e4b87fae34c64 57be611f5a123b63412788102b21eb8c640be92e 2f4b30a05359e3a2e5bcbe9f9e15f894bfb8315c chore(pf): freeze PF-E1-FOUR-ENTRY-01 four-entry admission task and book
+== I meta ==
+commit
+68ca02e66b387a10133272926e44e291f5e342ac
+91073294f0454e08817bce2e90bae15cc0fe4755 68ca02e66b387a10133272926e44e291f5e342ac 90bc811cef164a1ec2b49f194d9e4b87fae34c64 feat(pf): wire shared E1-A admission into four entry points
+== D meta ==
+commit
+b60f2dfa0399516fa71125cc627ac5db5b981689
+5fe580ea3c87d4b4cd52a19873b0c0747d91fa04 b60f2dfa0399516fa71125cc627ac5db5b981689 91073294f0454e08817bce2e90bae15cc0fe4755 docs(pf): deliver PF-E1-FOUR-ENTRY-01 evidence and receipt
+== log reverse S3..FINAL ==
+91073294f0454e08817bce2e90bae15cc0fe4755 90bc811cef164a1ec2b49f194d9e4b87fae34c64 feat(pf): wire shared E1-A admission into four entry points
+5fe580ea3c87d4b4cd52a19873b0c0747d91fa04 91073294f0454e08817bce2e90bae15cc0fe4755 docs(pf): deliver PF-E1-FOUR-ENTRY-01 evidence and receipt
+== log graph ==
+5fe580e 9107329 docs(pf): deliver PF-E1-FOUR-ENTRY-01 evidence and receipt
+9107329 90bc811 feat(pf): wire shared E1-A admission into four entry points
+== ancestor checks ==
+S3-ancestor-of-FINAL exit=0
+I-ancestor-of-FINAL exit=0
+D-ancestor-of-FINAL exit=0
+== worktree status porcelain -uall ==
+status-lines=0
+== branch ref ==
+pf-e1-four-entry-01
+pf-e1-four-entry-01 5fe580ea3c87d4b4cd52a19873b0c0747d91fa04
+== I..D diff names ==
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md
+A	docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md
+== verified_against in final receipt ==
+---
+title: "PF-E1-FOUR-ENTRY-01 交付回执"
+doc_type: delivery_receipt
+status: READY_FOR_REVIEW
+owner: builder
+last_verified: 2026-12-23
+verified_against: 91073294f0454e08817bce2e90bae15cc0fe4755
+---
+== task repo observation H ==
+{"head":"2f4b30a05359e3a2e5bcbe9f9e15f894bfb8315c","tree":"400e17f984824fac729f6833cf9fca66205f75d7","branch":"main","path":"/Applications/My_everything/dsh/project-flow","authoring":{"seat":"Astra","output_ref":"astra-01/PF-E1-FOUR-ENTRY-01/v1","content_sha256":"10817ed508410309d002878ae3f73bd5a59a8003d2ae03be7324013fd173d492"},"hasWaiver":false}
+== S3 vs FINAL SHA-256 (task/book) ==
+90bc811cef164a1ec2b49f194d9e4b87fae34c64 docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json afb933e8ee1419594ac6b6a3ca16ccbb1f4d08da363b97f92de68c825c32eae5
+90bc811cef164a1ec2b49f194d9e4b87fae34c64 docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md 611eb0950660497cdf090ac684b6df2e72e0bc3b252a13bf58d58103780f2e43
+5fe580ea3c87d4b4cd52a19873b0c0747d91fa04 docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json afb933e8ee1419594ac6b6a3ca16ccbb1f4d08da363b97f92de68c825c32eae5
+5fe580ea3c87d4b4cd52a19873b0c0747d91fa04 docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md 611eb0950660497cdf090ac684b6df2e72e0bc3b252a13bf58d58103780f2e43
+WORKTREE docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json afb933e8ee1419594ac6b6a3ca16ccbb1f4d08da363b97f92de68c825c32eae5
+WORKTREE docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md 611eb0950660497cdf090ac684b6df2e72e0bc3b252a13bf58d58103780f2e43
+== canonical digest recompute ==
+{"digest":"10817ed508410309d002878ae3f73bd5a59a8003d2ae03be7324013fd173d492","taskDeclared":"10817ed508410309d002878ae3f73bd5a59a8003d2ae03be7324013fd173d492","bookDeclared":null,"taskMatch":true,"bookMatch":false,"seat":"Astra","output_ref":"astra-01/PF-E1-FOUR-ENTRY-01/v1","waiver":null,"hasWaiver":false}
+== final blob vs worktree SHA-256 (11 required files) ==
+docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json blob=5aae0ea1ad8d6abe1ef619b0642ff2da63c10559 sha256_git=afb933e8ee1419594ac6b6a3ca16ccbb1f4d08da363b97f92de68c825c32eae5 sha256_wt=afb933e8ee1419594ac6b6a3ca16ccbb1f4d08da363b97f92de68c825c32eae5 SAME
+docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md blob=4d7d7458fb78f15988b76da4111d035bd9816e51 sha256_git=611eb0950660497cdf090ac684b6df2e72e0bc3b252a13bf58d58103780f2e43 sha256_wt=611eb0950660497cdf090ac684b6df2e72e0bc3b252a13bf58d58103780f2e43 SAME
+docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md blob=3967543551687f4c18221c191c9aa3af9a4a6836 sha256_git=0bc221276407443084c4500ce0991f89ed3835ddea73dabf529f75bf6e95dd84 sha256_wt=0bc221276407443084c4500ce0991f89ed3835ddea73dabf529f75bf6e95dd84 SAME
+docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md blob=c415ecb8c2dddd1a968ee3150caa31e1df09d3ca sha256_git=dd31fcd84ac580d20206e3c1452ad95addb7dada363cbee387b821451b941c8e sha256_wt=dd31fcd84ac580d20206e3c1452ad95addb7dada363cbee387b821451b941c8e SAME
+docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md blob=b3220609a1c5f65a84265582b30dfaf3d558dd1f sha256_git=22aecf0ebd08b8020d908e9f680858a256c9de820088745bdb0d5ff877b957c9 sha256_wt=22aecf0ebd08b8020d908e9f680858a256c9de820088745bdb0d5ff877b957c9 SAME
+docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md blob=c9a9085558f6b99db8ad62b1bd846a5cdeed361e sha256_git=d5d87ef9bd755b13ae110f1e901a6992ae1a6f000b00357d695b800d5fb54f4d sha256_wt=d5d87ef9bd755b13ae110f1e901a6992ae1a6f000b00357d695b800d5fb54f4d SAME
+docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md blob=aa7d437ee7e443038ea3e7f06cda54278b17ad6b sha256_git=c18710747a9de28ef60187132ab54a631188419cbefd9652c9cc6793f372bb3c sha256_wt=c18710747a9de28ef60187132ab54a631188419cbefd9652c9cc6793f372bb3c SAME
+docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md blob=a79c7fdf8789fdb344288a2cee5569eec5b72f2a sha256_git=e02e949de8f9e399a4c31794470ebf990e2349cd37be634e20d9dad3446643cf sha256_wt=e02e949de8f9e399a4c31794470ebf990e2349cd37be634e20d9dad3446643cf SAME
+docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md blob=4995f1f3ea1b4aeeaa97632ccd88cec6c1e65fb2 sha256_git=d310af14ce02ccded56998ea64744371114888e9db736edd938851df9b0eefa6 sha256_wt=d310af14ce02ccded56998ea64744371114888e9db736edd938851df9b0eefa6 SAME
+tests/e1-four-entry.test.ts blob=b6617e3a888159f680a654a87597da007135e86c sha256_git=3008a903d69e77cacb15b84f75857b2f5e41f725c51348706a84f837e66a245e sha256_wt=3008a903d69e77cacb15b84f75857b2f5e41f725c51348706a84f837e66a245e SAME
+== end ==
+== canonical digest recompute (book decl fixed regex) ==
+{"digest":"10817ed508410309d002878ae3f73bd5a59a8003d2ae03be7324013fd173d492","taskDeclared":"10817ed508410309d002878ae3f73bd5a59a8003d2ae03be7324013fd173d492","bookDeclared":"10817ed508410309d002878ae3f73bd5a59a8003d2ae03be7324013fd173d492","digestIs64LowerHex":true,"taskMatch":true,"bookMatch":true,"seat":"Astra","output_ref":"astra-01/PF-E1-FOUR-ENTRY-01/v1","hasWaiver":false,"waiverValue":null,"bookAuthoringSeat":"Astra","bookAuthoringOutputRef":"astra-01/PF-E1-FOUR-ENTRY-01/v1"}
+== book frontmatter lines 1-20 sha-bound ==
+96a3a612f949e019751775d2ec450a80c7cd688db193157dd8371be169c27dd3  -
+== end ==

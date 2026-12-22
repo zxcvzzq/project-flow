@@ -1,0 +1,68 @@
+== cwd ==
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-e1-four-entry-01
+== lead full-check log/exit ls ==
+-rw-r--r--@ 1 zhuzhaoqi  wheel       2 Dec 23 00:34 /tmp/pf-lead-recheck-pf-e1-four-entry-01.exit
+-rw-r--r--@ 1 zhuzhaoqi  wheel  278704 Dec 23 00:34 /tmp/pf-lead-recheck-pf-e1-four-entry-01.log
+== lead exit raw ==
+0000000    0  \n                                                        
+0000002
+== lead sha256 ==
+27feb09b5959a9f58756783db553469ca267d4da5ecf0e04c9741d45f246d12a  /tmp/pf-lead-recheck-pf-e1-four-entry-01.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  /tmp/pf-lead-recheck-pf-e1-four-entry-01.exit
+== lead byte sizes ==
+  278704 /tmp/pf-lead-recheck-pf-e1-four-entry-01.log
+       2 /tmp/pf-lead-recheck-pf-e1-four-entry-01.exit
+  278706 total
+== lead log tail 14 ==
+✔ T2: task new rerun on an existing filename exits nonzero and preserves the original bytes (825.486875ms)
+✔ T3: task validate reports the acceptance field and a criteria repair example, exits 1, and writes nothing (809.553542ms)
+✔ T4: task validate reports array experience and bad doc_impact with field-level fixes and nonzero exit (1750.212ms)
+✔ T5: task validate rejects middle wildcards, TBD placeholders and fake commits at the field level (1893.721458ms)
+✔ T6: cross-role write paths and write-set expansion are rejected without mutating or widening the package (2356.548875ms)
+✔ T7: help documents the public task new/validate contract (247.25025ms)
+ℹ tests 2222
+ℹ suites 0
+ℹ pass 2222
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 271736.960417
+== /bin/ps count in lead log ==
+0
+== lead log head 8 ==
+
+> project-flow@0.1.0 check
+> npm run typecheck && npm test
+
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+== builder receipt line 58 ==
+58: - `npm run check`（独占完整运行）→ exit `0`；`ℹ tests 2222 / pass 2222 / fail 0 / cancelled 0 / skipped 0 / todo 0`，`duration_ms 275272.485042`；未出现 `/bin/ps` watchdog 失败，无需 lead 代跑。
+== builder receipt check log path search ==
+12:已在 `flow brief`、`flow dispatch`、`flow run` 前台、`flow run --managed` 四条真实入口（及 `auto next`、`model explain` dryRun、MCP `flow_brief` 共享函数别名）接入同一 `src/commands/e1-admission.ts` 单次 task/book 原始字节快照与 `src/core/e1-admission.ts` 纯函数 `decideE1Admission`：显式 authoring 重算 `canonicalAuthoringTaskBookDigest` 并与任务包/任务书声明双比对、fail closed 且拒绝先于任何输出/落盘/runId/账本/stateDir/进程副作用；无 authoring 旧包保持原行为；旧 `dispatch_contract` seal 仍独立完整核验，未接入新 `exec-contract`；新增 26 项测试并跑通定向 135/135、全量 `npm run check` 2222/2222、typecheck、docs:check 与 task validate。
+58:- `npm run check`（独占完整运行）→ exit `0`；`ℹ tests 2222 / pass 2222 / fail 0 / cancelled 0 / skipped 0 / todo 0`，`duration_ms 275272.485042`；未出现 `/bin/ps` watchdog 失败，无需 lead 代跑。
+100:- recommendation: 采用 (a)：26 项新测试、定向 135/135、全量 `npm run check` 2222/2222、typecheck、docs:check、task validate、范围与 check-return 均通过，无未验证阻塞项。
+107:- adopted OP-008：全量 `npm run check` 独占运行，未并发其他全量检查；exit 0（2222/2222），未出现 `/bin/ps` watchdog 失败。
+== I..D diff --name-status ==
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md
+A	docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md
+A	"docs/engineering/tasks/\344\272\244\344\273\230-PF-E1-FOUR-ENTRY-01.md"
+i-d-name-exit=0
+== I..D diff --stat ==
+ .../engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md |  30 ++++++
+ ...344\272\244\344\273\230-PF-E1-FOUR-ENTRY-01.md" | 117 +++++++++++++++++++++
+ 7 files changed, 254 insertions(+)
+i-d-stat-exit=0
+== I..D src/test changes (expect empty) ==
+i-d-src-test-exit=0
+== commits ==
+91073294f0454e08817bce2e90bae15cc0fe4755 90bc811cef164a1ec2b49f194d9e4b87fae34c64 feat(pf): wire shared E1-A admission into four entry points
+5fe580ea3c87d4b4cd52a19873b0c0747d91fa04 91073294f0454e08817bce2e90bae15cc0fe4755 docs(pf): deliver PF-E1-FOUR-ENTRY-01 evidence and receipt
+== end ==
