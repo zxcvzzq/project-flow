@@ -1,0 +1,21 @@
+date=2026-12-23T07:20:35+08:00
+pwd=/Applications/My_everything/dsh/project-flow
+HEAD=57f35af885076df1d8e399daa048603d88b9c825
+TREE=65c854cd67186a1172db18d69ae24b7491be9ee9
+--- status --porcelain=v1 ---
+?? docs/engineering/evidence/PF-E1-CLOSEOUT-01/
+--- tracked-modified (diff HEAD --name-only) ---
+--- review verified_against ancestry (git merge-base --is-ancestor <oid> HEAD; 0=ancestor) ---
+55c0b5d5aee9c5cbfb294d48c558de83645a271b type_rc=0 ancestor_of_HEAD_rc=0 | 55c0b5d 2026-12-23T00:39:38+08:00 chore(pf): freeze PF-STAGE-AUD-04 independent audit task and book
+74c5fea7a7e463a6709641a071da65b4b5b0f2bd type_rc=0 ancestor_of_HEAD_rc=0 | 74c5fea 2026-12-23T01:28:23+08:00 chore(pf): freeze PF-STAGE-AUD-05 independent audit task and book
+72552388ec9f6a8a5a165c15aa9475850d0d21f4 type_rc=0 ancestor_of_HEAD_rc=0 | 7255238 2026-12-23T02:21:26+08:00 chore(pf): freeze PF-STAGE-AUD-06 independent audit task and book
+8be4c312e79440c928761ebb4a079998509b4aae type_rc=0 ancestor_of_HEAD_rc=0 | 8be4c31 2026-12-23T03:14:58+08:00 chore(pf): freeze PF-STAGE-AUD-07 independent audit task and book
+422bd1e4595fcf27ba3014b28d1b0cd851f26ba0 type_rc=0 ancestor_of_HEAD_rc=0 | 422bd1e 2026-12-23T06:09:30+08:00 chore(pf): freeze PF-STAGE-AUD-10 managed-budget audit task and book
+927efab1d18f718b5424e64a49ff2779392f39b8 type_rc=0 ancestor_of_HEAD_rc=0 | 927efab 2026-12-23T06:53:51+08:00 chore(pf): freeze PF-STAGE-AUD-11 E1-D independent audit task and book
+--- subject main (HEAD^) ---
+SUBJECT_MAIN=9a93f99430a6f7bc52c80a367af9254d89f5dc77
+SUBJECT_TREE=65c854cd67186a1172db18d69ae24b7491be9ee9
+SETUP_HEAD=57f35af885076df1d8e399daa048603d88b9c825
+SETUP_TREE=65c854cd67186a1172db18d69ae24b7491be9ee9
+DIFF_SUBJECT_TO_SETUP=docs/engineering/tasks/PF-E1-CLOSEOUT-01.task.json,"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-E1-CLOSEOUT-01.md", 
+CORRECTED_SUBJECT_TREE=d5bbd5423295e8b1b51c301bb3b106390dfb39ca (HEAD^ tree); earlier SUBJECT_TREE line was setup tree and is corrected here

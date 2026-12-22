@@ -1,0 +1,11 @@
+[error] CR-06 No red-before-green record: need "先红" before "后绿", or exit 1 before exit 0 (docs/engineering/tasks/交付-PF-E1-CLOSEOUT-01.md) (fix: In ## 验证证据 write the failing output before the fix (exit 1), then the passing output after it (exit 0))
+[warning] CR-12 declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-E1-CLOSEOUT-01.md` (docs/engineering/tasks/交付-PF-E1-CLOSEOUT-01.md:30) (fix: Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point)
+[error] CR-13 needs must be user, lead or astra (docs/engineering/tasks/交付-PF-E1-CLOSEOUT-01.md) (fix: Use needs: user, needs: lead or needs: astra)
+[error] CR-13 missing field blocking in ## 需要决定 (docs/engineering/tasks/交付-PF-E1-CLOSEOUT-01.md) (fix: Add - blocking: with a non-empty value)
+[error] CR-13 missing field question in ## 需要决定 (docs/engineering/tasks/交付-PF-E1-CLOSEOUT-01.md) (fix: Add - question: with a non-empty value)
+[error] CR-13 missing field options in ## 需要决定 (docs/engineering/tasks/交付-PF-E1-CLOSEOUT-01.md) (fix: Add - options: with a non-empty value)
+[error] CR-13 missing field recommendation in ## 需要决定 (docs/engineering/tasks/交付-PF-E1-CLOSEOUT-01.md) (fix: Add - recommendation: with a non-empty value)
+[error] CR-13 missing field consequence in ## 需要决定 (docs/engineering/tasks/交付-PF-E1-CLOSEOUT-01.md) (fix: Add - consequence: with a non-empty value)
+errors=7 warnings=1
+CR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.
+exit=1

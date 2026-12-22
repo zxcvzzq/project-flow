@@ -1,0 +1,36 @@
+# C2 · 六个 E1 验收记录 × 当前 main 的一致性与适用范围
+
+## 1. 当前 main 与 gate 读回（本席实读，2026-12-23）
+
+- `git rev-parse HEAD HEAD^ HEAD^{tree} HEAD^^{tree}`（cwd=/Applications/My_everything/dsh/project-flow）：HEAD=57f35af885076df1d8e399daa048603d88b9c825、HEAD^=9a93f99430a6f7bc52c80a367af9254d89f5dc77、HEAD tree=65c854cd67186a1172db18d69ae24b7491be9ee9、HEAD^ tree=d5bbd5423295e8b1b51c301bb3b106390dfb39ca。
+- `git diff --name-only 9a93f99 57f35af` 只见本审计任务包/任务书（logs/git-state.log 的 DIFF_SUBJECT_TO_SETUP 行）；subject main 源码树未被 setup 改动。审计前 tracked-modified（git diff HEAD --name-only）为空；`git status --porcelain -uall` 只显示本审计新增的未跟踪证据目录 docs/engineering/evidence/PF-E1-CLOSEOUT-01/（logs/git-state.log）。
+- `docs/engineering/evidence/gate-latest.json`（5,175 字节）实读：head=9a93f99430a6f7bc52c80a367af9254d89f5dc77（=subject main）、worktreeDirty=false、ok=true、runId=c9a1a476、ranAt=2026-12-22T23:03:36.026Z（=2026-12-23 07:03:36 +08:00）。steps[0]：command="npm run check"、name="类型检查 + 全部测试"、status="passed"、exitCode=0、durationMs=301927；其 stdoutTail 末尾实读含 `ℹ tests 2410`、`ℹ pass 2410`、`ℹ fail 0`、`ℹ cancelled 0`、`ℹ skipped 0`、`ℹ todo 0`、`ℹ duration_ms 300813.083583`。steps[1]："node src/cli.ts doc check --json" passed/exitCode=0/durationMs=222。提取件见 logs/gate-readback.json。
+- 2410/2410 的 readback 来源：gate-latest.json steps[0].stdoutTail（gate 运行记录）。本席只把它标作 lead/gate 记录，没有重跑 `npm run check`，不写成自己复算。
+
+## 2. 六份 lead 验收记录逐份读回
+
+六份文件均在 /Applications/My_everything/dsh/project-flow/docs/engineering/review/ 下，逐份 grep/read 实读。
+
+| 审查文件 | 对应切片任务 | frontmatter（行号） | verified_against（行 7）与可达性 | 结论/限定行（实读） | 接受范围（采纳/范围行） | 未验证行与一致性备注 |
+|---|---|---|---|---|---|---|
+| 审查-PF-E1-A-2026-12-23.md | PF-E1-FOUR-ENTRY-01（E1-A 四入口统一准入） | doc_type: review（:3）；status: ACCEPTED_WITH_LIMITATION（:4）；owner: lead（:5） | 55c0b5d5aee9c5cbfb294d48c558de83645a271b；git cat-file -t=commit（type_rc=0），merge-base --is-ancestor HEAD rc=0 | :14 “PF-E1-FOUR-ENTRY-01：ACCEPTED（仅 E1-A 离线四入口统一准入）”；:16 “E1 整项仍未收口、仍 BLOCKED。本包只交付 E1-A…E1-B…真实模型/宿主、E1 owner 签发/信任根/原件库/旧包政策等均未做” | :35 接受为 E1-A 离线统一准入片（四入口共用单次 task/book 原始字节快照与 decideE1Admission；覆盖 auto next / model explain dryRun / MCP flow_brief 别名）；:34-37 采纳审计并保留全量限制 | :41-46 未验证保留（真实模型/宿主、E1-B、owner 信任根、非 macOS 等）；其中“E1-B 未做”已被后续 B1/B2/B3 与 E1-D/E1-C 各自验收在相应范围替代，不当作当前缺口，也不扩写为整项已收 |
+| 审查-PF-RUN-BUDGET-01-2026-12-23.md | PF-RUN-BUDGET-01（E1-B1 前台 run 显式预算） | doc_type: review（:3）；status: ACCEPTED_WITH_LIMITATION（:4）；owner: lead（:5） | 74c5fea7a7e463a6709641a071da65b4b5b0f2bd；type_rc=0，ancestor rc=0 | :14 “PF-RUN-BUDGET-01：ACCEPTED（E1-B 第一片：前台 flow run 的显式本地预算接线）”；:16 “本记录不外推为完整 E1-B 或完整 E1：E1-B 的 run-evidence、run-continue、managed 预算片未做，E1 仍 BLOCKED” | :34 接受 B1 先交付该范围，B2/B3 另案；:35-37 lead 复核与验证限制 | :41-45 未验证（外部 SIGKILL 恢复、真实计费/对账、managed/evidence/continue/宿主等）；其中“run-evidence/run-continue/managed 预算未做”已被 B2/B3/E1-C 后续验收按各自范围替代，不当作当前缺口 |
+| 审查-PF-RUN-EVIDENCE-02-2026-12-23.md | PF-RUN-EVIDENCE-02（E1-B2 前台 run-evidence 接线） | doc_type: review（:3）；status: ACCEPTED_WITH_LIMITATION（:4）；owner: lead（:5） | 72552388ec9f6a8a5a165c15aa9475850d0d21f4；type_rc=0，ancestor rc=0 | :14 “PF-RUN-EVIDENCE-02：ACCEPTED（仅 E1-B2 首片：前台 flow run 的 run-evidence 接线）”；:22 回执状态实读 DONE | :37 只接受 E1-B2 首片（显式 --run-evidence-root/--label；独立 clean clone+baseline；begin/seal；与 B1 预算选项/--managed 互斥；缺观察→unknown；ok 需 verified+success；只 attempt 1 不 fallback） | :46 未验证：“真实模型/网络/宿主/provider session/计费、managed、B1 组合、B3（run-continue）未验证”；其中“B1 组合”后由 E1-D 以“前台 B1+B2、attempt 1/no fallback”验收（仅此组合），managed 预算由 E1-C 验收，B3 组合与 managed evidence 仍未支持/未验证 |
+| 审查-PF-RUN-CONTINUE-02-2026-12-23.md | PF-RUN-CONTINUE-02（E1-B3 前台 run-continue 接线） | doc_type: review（:3）；status: ACCEPTED_WITH_LIMITATION（:4）；owner: lead（:5） | 8be4c312e79440c928761ebb4a079998509b4aae；type_rc=0，ancestor rc=0 | :14 “PF-RUN-CONTINUE-02：ACCEPTED（仅 E1-B3：前台 flow run 的 run-continue 离线判定接线）”；:35 “advisory/not executed；不重新 spawn、不改 argv、不写 nextState、不接真实 provider。E1 整项仍 BLOCKED” | :35-37 仅前台显式 sidecar 判定；全量由 lead 代跑；:38 记录来源未确认的 raw-* 文件为 P2 观察，不作结论依据 | :42-47 未验证保留；其中“managed/预算/证据组合”现仍明确互斥（cli.ts:970-973），未被后续验收解决 |
+| 审查-PF-RUN-BUDGET-02-2026-12-23.md | PF-RUN-BUDGET-02（E1-C managed 预算闸，离线） | doc_type: review（:3）；status: ACCEPTED_WITH_LIMITATION（:4）；owner: lead（:5） | 422bd1e4595fcf27ba3014b28d1b0cd851f26ba0；type_rc=0，ancestor rc=0 | :14 “PF-RUN-BUDGET-02：ACCEPTED（E1-C：managed 路径的显式本地预算闸，离线实现）”；全文无整项收口宣称 | :36 只认 managed 预算离线实现（全生命周期预留/结算、无可信 usage 最坏结算、只在显式 recover/cancel/stop --drain 结算，无 supervisor）；“E1 整项仍待剩余前件；不改 B1/B2/B3/D2 的既有验收” | :44-47 未验证（外部硬杀/SIGKILL 自动恢复、exceeded=true 的 incomplete settle 注入、LOCK_*/LIMIT* CLI 故障注入、真实模型/网络/凭据/官方账单、仅 macOS arm64 + Node v24.14.1）；:36 的“仍待剩余前件”与后续 E1-D 不冲突：E1-D 只补前台预算×证据 |
+| 审查-PF-RUN-BUDGET-EVIDENCE-01-2026-12-23.md | PF-RUN-BUDGET-EVIDENCE-01（E1-D 前台预算×证据组合，离线） | doc_type: review（:3）；status: ACCEPTED_WITH_LIMITATION（:4）；owner: lead（:5） | 927efab1d18f718b5424e64a49ff2779392f39b8；type_rc=0，ancestor rc=0 | :14 “PF-RUN-BUDGET-EVIDENCE-01：ACCEPTED（仅 E1-D：前台 flow run 的显式预算闸与 run-evidence 组合离线片）”；:16 “整项 E1 仍未收口（真实宿主/模型、owner 签发/信任根/原件库/旧包政策、managed 组合仍未做）；本包也不代表 B4 闭合” | :36 只认 E1-D 离线组合片（reserve 成功后、queue/start/spawn 之前 begin；外层 catch 先 worst-case incomplete settle 再 seal；attempt1/no fallback；fake 普通证据仍 unknown/ok=false；不伪造 budget-before/after；reserve 被拒无 runEvidence） | :43-47 未验证（全量/红侧未独立复现、真实凭据/账单/预算批准/provider/宿主、仅 macOS+Node v24.14.1、未认证整项 E1/B4）；:39 记录红侧日志不足为已披露 P2 限制 |
+
+### 可达性命令输出摘录（logs/git-state.log）
+
+- 六份 verified_against OID 均 `git cat-file -t`=commit（type_rc=0），`git merge-base --is-ancestor <oid> HEAD`=0（ancestor_of_HEAD_rc=0），按时间分别为 55c0b5d（00:39:38）、74c5fea（01:28:23）、7255238（02:21:26）、8be4c31（03:14:58）、422bd1e（06:09:30）、927efab（06:53:51），全为 setup HEAD 57f35af 的严格祖先（即 subject main 9a93f99 的祖先）。
+
+## 3. 一致性结论
+
+1. **六份刚好覆盖 lead 裁定的六个已验收切片**：E1-A（PF-E1-FOUR-ENTRY-01）、E1-B1（PF-RUN-BUDGET-01）、E1-B2（PF-RUN-EVIDENCE-02）、E1-B3（PF-RUN-CONTINUE-02）、E1-C（PF-RUN-BUDGET-02）、E1-D（PF-RUN-BUDGET-EVIDENCE-01）；无第七份 E1 验收，也没有把 B4/D2/C3/C5/C6/D5/E3/E4 算入。
+2. 每份 frontmatter 均为 doc_type=review、status=ACCEPTED_WITH_LIMITATION、owner=lead；正文均写明“本切片 ACCEPTED/已验收”的限定与“E1 整项未收口/仍 BLOCKED（或仍待剩余前件）”。没有任何单份可读作 E1 整项已签收。
+3. 未被写进接受范围的组合：managed+run-evidence（E1-C 范围仅预算；E1-D 仅前台）；managed+run-continue；前台含 B3 的预算/证据组合；真实模型/宿主/计费/官方账单与旧 E1 owner 信任根均未写入任何一份接受范围。
+4. 已被后续更晚验收解决的早期“未做”陈述（不得当当前缺口）：A:16 的“E1-B 未做”→ B1/B2/B3 已验收；B1:16/:34 的“B2/B3/managed 预算未做”→ B2/B3 已验收、managed 预算由 E1-C 验收；B2:46 的“managed、B1 组合…未验证”→ managed 预算由 E1-C 验收、B1 组合由 E1-D 仅在“前台 B1+B2、attempt1/no fallback”范围验收。B3:46 的“managed/预算/证据组合不在范围”与现状一致（仍互斥）。
+5. 更晚验收不得扩写：E1-C/E1-D 的验收记录本身仍写整项未收口；仍未支持 managed evidence、managed continue 与含 B3 的组合；E1-D 的 P2 限制（红侧日志仅列失败名、未独立复现红侧）原样保留。
+6. **e3e4-readiness 是旧快照**：docs/engineering/plans/next-phase-20261222/e3e4-readiness.md 开头记“核对时 main = b2a25d567ec485b719eb5f4426d7b8f4795c12d2（tree a83656a…）”；只列 E1-A/B1/B2/B3 为已接受切片（:19）；git log 最后触碰提交 79bcb30（2026-12-23 03:44:16 +08:00），早于 E1-C 审查记录提交 7d3adfe（06:16:52）与 E1-D 审查记录提交 9a93f99（07:03:35）。只作历史参照，不能充当当前验收依据，也不与当前 main 冲突。
+7. **旧 synthetic PF-E1-* 回执不是验收**：实查 7 个旧回执（PREFLIGHT-01、PROJECTION-01、OWNER-RECORD-01、OWNER-REASON-02、OWNER-SEAL-01、ORIGINALS-01、SOURCE-DRY-01）状态分别为 READY_FOR_REVIEW ×6 与 DONE_WITH_UNVERIFIED ×1；docs/engineering/review 下无文件名或正文提及这些任务 ID；仅为自留/未采纳材料，未计入六份接受范围。
+8. 未发现六份验收记录与当前 main 源码/测试存在验收范围冲突；发现的是早期范围的时序替代（第 4 点），不是缺陷。
