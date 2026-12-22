@@ -1,0 +1,274 @@
+{
+  "id": "PF-RUN-EVIDENCE-01",
+  "title": "一次写入的隔离运行原始证据包与范围核验",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "128c63bcb475ac3f60a39f9a5426a53a6c8bfaa4",
+    "tree": "96cdc056b565c9fa64d6a49949adb0f1d5eb4432"
+  },
+  "planning_source": {
+    "proposal": ".scratch/next-phase-20261222/astra/PLAN.md#3.2",
+    "handoff": ".scratch/next-phase-20261222/astra/wave-02/README.md",
+    "note": "Astra 2026-12-22 按 lead 第二批预备派工起草；仅草案，不签、不落 tracked。"
+  },
+  "objective": "落实 PLAN §3.2 E2（E 的证据半）：新增离线 run evidence 核心与独立 CLI。先用独占标签 claim 绑定一次 invocation 与干净独立仓库副本/会话，再保存不可覆盖的原始请求、stdout/stderr、最终回复、预算前后、session trace 及哈希清单；verify 从原始字节重验。用真实 git diff 与 task 的 allowed/forbidden 比较实际写入，另列 temp/toolPermissions 并如实标 observation-only。状态分为 success/failure/unknown，不把缺数据、分析或声明当通过；不接 runner、不真实调用。",
+  "dependencies": [
+    "PF-STAGE-AUD-02 已正式接受且首批三包没有未闭环的 CHANGES_REQUESTED；审签前不派工。",
+    "lead 已在 setup 提交中冻结含本任务包与任务书的完整 S（PF_SETUP_OID）；无本地提交授权就不提交。",
+    "本包全部离线，无网络、真实模型、密钥或外部测量权限；estimate 只是时间估算，不是花费授权。"
+  ],
+  "depends_on_steps": [
+    "PF-STAGE-AUD-02"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、路径、交付与硬线"
+    },
+    {
+      "path": "skills/project-flow/SKILL.md",
+      "section": "PF 流程与交接"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 操作与回执"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-01.md",
+      "section": "本任务书（派工冻结版）"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "现有 runner 的真实调用/usage/timeout/台账边界（只读，不改）"
+    },
+    {
+      "path": "src/core/run-usage.ts",
+      "section": "RunUsage 的 nullable 字段与未知语义（只读）"
+    },
+    {
+      "path": "src/core/run-log.ts",
+      "section": "现有运行台账字段与只读边界（只读）"
+    },
+    {
+      "path": "src/commands/evidence.ts",
+      "section": "已有 evidence add/verify 的索引先例（只读，不复用其状态）"
+    },
+    {
+      "path": "src/core/evidence.ts",
+      "section": "已有证据索引纯函数（只读）"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "allowed_paths/forbidden_paths 与任务身份类型"
+    },
+    {
+      "path": "src/core/glob.ts",
+      "section": "matchPathDeclaration/matchesAny 语义，必须复用不得另写"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "现有命令、输出契约和边界（以现行源码为准）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/run-evidence.ts",
+    "src/tools/run-evidence.ts",
+    "tests/run-evidence.test.ts",
+    "docs/engineering/evidence/PF-RUN-EVIDENCE-01/**",
+    "docs/engineering/tasks/交付-PF-RUN-EVIDENCE-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "docs/kit/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/tasks/PF-RUN-EVIDENCE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-01.md",
+    "docs/engineering/tasks/PF-EXEC-BRIEF-01.task.json",
+    "docs/engineering/tasks/任务书-PF-EXEC-BRIEF-01.md",
+    "docs/engineering/tasks/交付-PF-EXEC-BRIEF-01.md",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/core/exec-contract.ts",
+    "tests/exec-contract.test.ts",
+    "src/core/run-usage.ts",
+    "src/core/run-log.ts",
+    "src/core/task-package.ts",
+    "src/core/glob.ts",
+    "src/core/role-session.ts",
+    "src/core/role-session-ledger.ts",
+    "src/core/role-session-resume-port.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/agent-runs.ts",
+    "src/core/evidence.ts",
+    "src/core/rules.ts",
+    "src/core/receipt.ts",
+    "AGENTS.md",
+    "docs/DESIGN.md",
+    "skills/**",
+    "src/core/role-view.ts",
+    "src/tools/role-view.ts",
+    "tests/role-view.test.ts",
+    "src/core/budget-gate.ts",
+    "src/tools/budget-gate.ts",
+    "tests/budget-gate.test.ts",
+    "src/core/run-continue.ts",
+    "src/tools/run-continue.ts",
+    "tests/run-continue.test.ts"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "标签一次性与原始写一次。新增 `src/core/run-evidence.ts` 与 `src/tools/run-evidence.ts`，至少提供独立 CLI：`begin --root=<dir> --label=<id> --workspace=<clean-copy> --task=<task.json> --baseline=<oid> --session=<id> [--json]`、`seal --pack=<root>/<label> --capture=<dir> [--json]`、`verify --pack=<dir> [--json]`。begin 必须在启动任何 invocation 前以独占创建占用 root+label（第二次或将路径复用作 label 必须失败且不破坏原 claim）；并发 begin 只能一个成功。claim 绑定唯一 invocationId、sessionId、workspace 绝对路径、baseline 与 task sha256。seal 对同一 claim 至多成功一次：封存后再次 seal 或任何重写尝试必须拒绝且原字节不变；无 claim、无 manifest 的残包或 label 路径逃逸不得当成功。证据 `docs/engineering/evidence/PF-RUN-EVIDENCE-01/C1.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-EVIDENCE-01/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "完整原始证据与可重验清单。封存后的 manifest 必须逐项列出（至少）request、stdout、stderr、final、budget-before、budget-after、session-trace 这七种原始角色的相对路径、byteLength、sha256；缺失角色可显式 missing 并带原因，不得静默略过。保存的是原始字节（不做换行/编码归一化；无效 UTF-8 也按字节复制），并带 label、invocationId、sessionId、exitCode、completion 与 manifest 摘要。verify 必须从磁盘原件重算全部长度、sha256 和文件集合，缺失、多出未列文件、改一字节、路径逃逸或 manifest 与原件不一致都 exit 非 0；不能信任 manifest 自报 hash/状态而不复算。分析输出是派生件（标明 derived 及其 manifest sha256），不得写回或成为原始件。测试对 stdout 改一字节、增删文件、删 manifest、改 manifest 哈希、换行/编码字节差异逐一验拒。证据 `docs/engineering/evidence/PF-RUN-EVIDENCE-01/C2.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-EVIDENCE-01/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "真实 diff、写范围与隔离诚实。begin 必须用 git 只读事实核对 workspace 是独立 checkout（realpath 与 task.repo.path 不同）、HEAD==baseline 且 status 干净；seal/verify 用实际 git diff（含 committed/staged/untracked，--no-renames）计算变更路径，并用当前 `src/core/glob.ts` 的路径匹配语义对照 task 的 allowed_paths/forbidden_paths（forbidden 优先），不符必须显式列出出界路径，不能采信“本次只改了…”自报。capture 元数据必须分开给出 tempWrites、tempAllowlist、toolPermissions：任何 tempWrites 不在 allowlist 记为违规，缺失/未知写 unknown/unverified；工具权限声明不能冒充 OS 证明。没有 OS 强制证据只能标 `observation-only`（enforced:false），不得写安全证明。测试覆盖 allowed 内通过、allowed 外新增/修改/删除、forbidden 命中、temp 未列、toolPermissions 缺失与未知。证据 `docs/engineering/evidence/PF-RUN-EVIDENCE-01/C3.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-EVIDENCE-01/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "状态分类与派生分析。seal/verify 的 `classification` 只能是 `success|failure|unknown` 且从原件重算，不读取 capture 自报的 claimedSuccess。只有 manifest 与必需原件完整且哈希通过、exitCode 为零、completion 等于 complete、输出完整、usage/关键指标有明确读数且无范围违规才是 success；非零退出、明确 incomplete 或写范围违规但证据完整是 failure；缺必需角色、缺/非法 exitCode/completion/usage、清单不一致或证据不足一律 unknown，绝不从缺失数据推成功（缺 usage 不得当 0）。summary 至少含 classification、verification、scope、isolation（observation-only）、reasons、manifestSha256；`verify` 不改原件，若用 `--out` 产出分析则标 derived、引用 manifestSha256 且不得覆盖原包。success 只说明这次被观察运行的成功，不是 task acceptance。证据 `docs/engineering/evidence/PF-RUN-EVIDENCE-01/C4.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-EVIDENCE-01/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "离线 fake harness 测试与全量自检。新增 `tests/run-evidence.test.ts`（node:test/assert、临时目录，不依赖网络/真实模型/凭据/当前时间）；用临时 git 仓库/干净副本与假本地 harness 覆盖 begin→seal→verify 全流程、label 重复与并发、缺/多/篡改/字节保留、路径范围（含删除/新增/forbidden）、temp/toolPermissions 的已知/未知、success/failure/unknown 分类边界、失败也保留不可覆盖、分析不改原件、退出码和 --out 覆盖保护；至少 20 个测试。cwd 仓库根：`node --test tests/run-evidence.test.ts` exit 0，`npm run typecheck`、`npm run docs:check`、`npm run check` exit 0。若沙箱限制全量，原样记退出/错误为未验证，交 lead；不得绕过。证据 `docs/engineering/evidence/PF-RUN-EVIDENCE-01/C5.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-EVIDENCE-01/C5.md"
+    },
+    {
+      "id": "C6",
+      "statement": "范围、交付门与只读输入。相对 lead 派工中冻结的 setup S，`git -c core.quotePath=false diff --name-status --no-renames S` 与 `git diff --check S` 只显示 allowed_paths 内的普通文件：新增 `src/core/run-evidence.ts`、`src/tools/run-evidence.ts`、`tests/run-evidence.test.ts`、本任务证据与回执；不得修改 `src/cli.ts`、`src/commands/**`、`src/core/run-usage.ts`、`src/core/task-package.ts`、`src/core/glob.ts`、既有测试/规则/任务包/任务书/证据/文档/配置，无新依赖、无符号链接。`node src/cli.ts task validate --task=docs/engineering/tasks/PF-RUN-EVIDENCE-01.task.json --json` exit 0。按 delivery 合同形成本地受测提交 D 和十节完整回执；不 push、不 gate；若派工未给本地提交授权、前置依赖未验收或基线不一致就停报 lead。证据 `docs/engineering/evidence/PF-RUN-EVIDENCE-01/C6.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-EVIDENCE-01/C6.md"
+    }
+  ],
+  "non_goals": [
+    "不接 `src/cli.ts`、run/dispatch/managed-job 或现有 evidence 索引；不改现有 runner、run-usage、台账与规则。",
+    "不实现/不声称 OS 级安全沙箱、容器隔离或真模型运行；只在本地临时 git 副本和假 harness 上验证观察与证据。",
+    "不重定义 gate/acceptance/评分，不把 run 的 success 当任务验收；不改 docs/DESIGN.md、AGENTS.md、skills、docs/kit。",
+    "不调用网络、真实模型、凭据，不安装依赖。"
+  ],
+  "red_lines": [
+    "只能写 allowed_paths；task JSON、任务书、既有 runner/证据/台账/测试/文档只读。",
+    "原始证据封存后不可改、不可覆盖、标签至多一次 invocation；不得用分析件替换原件、不得把缺失当通过，也不得把观察范围写成安全证明。",
+    "真实 diff 必须由 git 实际核对而非采信自报；写集外、temp 未列或 unknown 一律如实列，不掩盖。",
+    "不得调用网络/真实模型/凭据/安装依赖，不改 `src/cli.ts`、`src/commands/**` 或既有规则/测试/配置；不直接 push、不 gate。"
+  ],
+  "self_check": [
+    "node --test tests/run-evidence.test.ts",
+    "npm run typecheck",
+    "npm run docs:check",
+    "npm run check",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-RUN-EVIDENCE-01.task.json --json",
+    "git diff --check \"${PF_SETUP_OID:?}\"",
+    "git -c core.quotePath=false diff --name-status --no-renames \"${PF_SETUP_OID:?}\"",
+    "git status --short"
+  ],
+  "experience": {
+    "note": "2026-12-22 在本仓 cwd 实际运行只读三源检索：`node src/cli.ts lesson suggest --include-kit --role=builder --tag=写入 --limit=8 --json` 命中 OP-001、OP-007；`--tag=证据 --limit=8 --json` 命中 OP-006；`--tag=纯函数 --limit=8 --json` 命中 OP-001、L-001、L-002；`--tag=测试 --limit=8 --json` 命中 OP-003、L-001；另逐标签查 `隔离` 无命中。operator=ok（7 条），project 返回 L-001/L-002，kit=unavailable（通用经验目录不存在，未检索，不能写“无匹配”）。注入 OP-001、L-001、L-002，其余 rejected。未改账本/kit，added=[]。",
+    "candidates": [
+      {
+        "id": "OP-001",
+        "hit": "operator; tag 写入",
+        "rule": "外部共享状态要同时锁定路径纯函数、读路径零副作用、来源域/合并后上限、写前脱敏四件事；缺一件就会把“看不见的状态”带进契约。",
+        "why": "证据包是跨次运行持久化的共享状态：采用显式路径限制、verify 纯读不改、原字节域与写边界分离；不以未声明路径可写为默认。",
+        "evidence": "operator ledger OP-001；2026-12-22 node src/cli.ts lesson suggest --include-kit --role=builder --tag=写入 --limit=8 --json"
+      },
+      {
+        "id": "L-001",
+        "hit": "project; tag 纯函数",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "seal/verify 的核心分类和 CLI 必须同源；用同一输入比较纯函数与 CLI 的同意/拒绝和 scope 结果。",
+        "evidence": "docs/engineering/ledger/经验台账.md L-001；上述 2026-12-22 检索"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag 纯函数",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并让非阻断格式 warning 复用 `lesson add` 的字段/列表/占位口径，用正反用例同时锁住“会红/不会红”。",
+        "why": "缺 usage/完成标记/范围信息必须是 unknown 而非 success；集中分类函数、正反测试一起锁。",
+        "evidence": "docs/engineering/ledger/经验台账.md L-002；上述 2026-12-22 检索"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-007",
+        "reason": "dev-server HMR 忽略策略与证据包无关。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 核对由现有 check-return 管；本包仅有 note，不改该机制。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "不安装 git hook、不涉及 worktree hook 路径。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "本包只新增内部 run evidence 核心、独立 CLI、测试、证据与回执；不改 docs/DESIGN.md、AGENTS.md、skills 或既有文档，帮助/四入口接线留给后续任务，所以无必须更新的既有文档。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-RUN-EVIDENCE-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 135,
+    "extensionMinutes": 75,
+    "confidence": "medium",
+    "basis": "新增证据包/标签 claim/哈希清单/verify/真实 git diff 范围与 unknown 分类核心，加上临时 git 仓与假 harness 的正反测试；不接 runner、无真实调用。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-RUN-EVIDENCE-01/v1",
+    "content_sha256": "797354fbbcfd91c081a4a25e64549a703e625b11ccbf6ecf922f1eef25836bfa"
+  }
+}

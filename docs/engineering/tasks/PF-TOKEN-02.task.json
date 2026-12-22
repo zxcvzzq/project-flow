@@ -1,0 +1,273 @@
+{
+  "id": "PF-TOKEN-02",
+  "title": "从执行合同确定性生成无损角色视图",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "128c63bcb475ac3f60a39f9a5426a53a6c8bfaa4",
+    "tree": "96cdc056b565c9fa64d6a49949adb0f1d5eb4432"
+  },
+  "planning_source": {
+    "proposal": ".scratch/next-phase-20261222/astra/PLAN.md#3.2",
+    "handoff": ".scratch/next-phase-20261222/astra/wave-02/README.md",
+    "note": "Astra 2026-12-22 按 lead 第二批预备派工起草；仅草案，不签、不落 tracked。"
+  },
+  "objective": "落实 PLAN §3.2 D1（B4 产品化前半）：在 PF-EXEC-BRIEF-01 已交付的完整执行合同之上，新增纯函数核心与独立 CLI，为 builder/auditor/reviewer/ops 生成同一合同来源的确定性角色视图。视图必须完整保留目标、全部 criteria 及条件、allowed/forbidden、经验、停止规则、回执义务和源完整性哈希，角色只能追加非权威展示指导。不接 src/cli.ts 或 runner，不调用网络/真实模型，不测量也不声称 token/费用节省。",
+  "dependencies": [
+    "PF-STAGE-AUD-02 已正式接受且首批三包没有未闭环的 CHANGES_REQUESTED；审签前不派工。",
+    "PF-EXEC-BRIEF-01 已正式验收并合入派工基线；必须按被验基线实际 `src/core/exec-contract.ts` 的合同形状和哈希字段实现，若基线不一致或缺失就停报 lead，不自行改其代码。",
+    "lead 已在 setup 提交中冻结含本任务包与任务书的完整 S（PF_SETUP_OID）；无本地提交授权就不提交。",
+    "本包全部离线，无网络、真实模型、密钥或外部测量权限；estimate 只是时间估算，不是花费授权。"
+  ],
+  "depends_on_steps": [
+    "PF-STAGE-AUD-02",
+    "PF-EXEC-BRIEF-01"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、路径、交付与硬线"
+    },
+    {
+      "path": "skills/project-flow/SKILL.md",
+      "section": "PF 流程与交接"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 操作与回执"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-TOKEN-02.md",
+      "section": "本任务书（派工冻结版）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-EXEC-BRIEF-01.task.json",
+      "section": "被依赖的完整执行合同任务（正式验收版）"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-EXEC-BRIEF-01.md",
+      "section": "唯一合同来源与验收边界"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-EXEC-BRIEF-01.md",
+      "section": "合同/退出码/回执习惯"
+    },
+    {
+      "path": "src/core/exec-contract.ts",
+      "section": "compileExecContract/checkExecContract 与 contract JSON/source hashes（只读）"
+    },
+    {
+      "path": "src/tools/exec-contract.ts",
+      "section": "CLI 参数、原子写、退出码先例（只读）"
+    },
+    {
+      "path": "tests/exec-contract.test.ts",
+      "section": "合同形状与哈希/篡改回归"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "section": "canonicalAuthoringTaskBookDigest 与 planning-only 摘要区别"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "role/authoring/allowed_paths 类型与校验"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "现有命令、输出契约和只读边界（以现行源码为准）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/role-view.ts",
+    "src/tools/role-view.ts",
+    "tests/role-view.test.ts",
+    "docs/engineering/evidence/PF-TOKEN-02/**",
+    "docs/engineering/tasks/交付-PF-TOKEN-02.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "docs/kit/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/tasks/PF-TOKEN-02.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02.md",
+    "docs/engineering/tasks/PF-EXEC-BRIEF-01.task.json",
+    "docs/engineering/tasks/任务书-PF-EXEC-BRIEF-01.md",
+    "docs/engineering/tasks/交付-PF-EXEC-BRIEF-01.md",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/core/exec-contract.ts",
+    "src/core/run-usage.ts",
+    "src/core/run-log.ts",
+    "src/core/task-package.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/glob.ts",
+    "src/core/agent-runs.ts",
+    "src/core/evidence.ts",
+    "src/core/rules.ts",
+    "src/core/receipt.ts",
+    "AGENTS.md",
+    "docs/DESIGN.md",
+    "skills/**",
+    "src/core/budget-gate.ts",
+    "src/tools/budget-gate.ts",
+    "tests/budget-gate.test.ts",
+    "src/core/run-evidence.ts",
+    "src/tools/run-evidence.ts",
+    "tests/run-evidence.test.ts",
+    "src/core/run-continue.ts",
+    "src/tools/run-continue.ts",
+    "tests/run-continue.test.ts"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "纯核心与无损合同视图。新增 `src/core/role-view.ts`，导出纯函数 `compileRoleView(contractRaw, role)` 与 `checkRoleView(contractRaw, role, viewRaw)`。输入是 PF-EXEC-BRIEF-01 已验收的 `project-flow-exec-contract` 原始文本（`schemaVersion:1`、`contractKind:'project-flow-exec-contract'`）和 `builder|auditor|reviewer|ops` 之一。成功 view 必须是 JSON 对象，含 `schemaVersion:1`、`kind:'project-flow-role-view'`、`role`、`contractSha256`（`sha256(contractRaw 原 UTF-8 字节)`）、`contractByteLength`、`contract`、非空且声明为“非权威、不得覆盖合同”的 `roleGuidance`；`contract` 与解析后的源合同逐值 `deepEqual`，完整保留全部顶层/嵌套字段（含 objective、全部 criteria 对象、allowed/forbidden、non_goals、red_lines、experience、stopping_rules、receipt_obligations、output_schema、delivery、authoring、runtime、sources 的 task/book/integrity 哈希等），不得只留摘要。至少用分别覆盖 objective、一条判据、allowed、forbidden、experience、一条 stopping rule、一条回执义务、`sources.integrity` 的哨兵值做比对，证明一条不丢不改。证据 `docs/engineering/evidence/PF-TOKEN-02/C1.md`。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "角色差异只在叠层。四种角色均可从同一 contract 成功编译；四个 view 的 `contract` JSON 值、`contractSha256`、`contractByteLength` 必须完全一致。只有 `role`、非权威的 `roleGuidance` 或展示顺序可不同：每种角色的 guidance 非空，并准确说明该角色能否写（builder/ops 按合同写，auditor/reviewer 只读）以及“不得用视图改变合同、权限或证据要求”。`checkRoleView` 必须从源合同与 role 重新编译并进行整份逐字节比较，任一合同字段被删改、增加条件、role 不符、guidance 被改或 source hash 伪造都返回 `ok:false` 并给出稳定 `ROLE_VIEW_DRIFT`（至少一种明确码），不得信任 view 自报 hash。测试对四角色逐一比较合同值，并分别篡改上述字段确认拒绝。证据 `docs/engineering/evidence/PF-TOKEN-02/C2.md`。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "来源完整性与旧摘要拒绝。compile/check 只接受 `contractKind='project-flow-exec-contract'`、`schemaVersion:1` 且必填形状完整、无未展开 `{{...}}` 占位的合同；坏 JSON、缺字段、未知 role、空输入须失败且不产生 out。必须核对 `sources.integrity.digest_function==='canonicalAuthoringTaskBookDigest'`、`joint_digest===declared_digest===authoring.content_sha256`、`planning_only_authority===false`、`legacy_planning_only_accepted===false`；仅 `planning_digest` 相等或联合/声明不符时明确 `LEGACY_PLANNING_DIGEST` / `AUTHORING_DIGEST_MISMATCH` 失败且不出成功 view，不得把旧 planning-only 摘要当联合权威。成功 view 原样带所有源 hash；本包只消费上游已验合同，不重算/不独立认证 task/book 原字节，这一限制须写入 `roleGuidance` 或结果说明。测试需有上述每种反例及“错误不产 out”。证据 `docs/engineering/evidence/PF-TOKEN-02/C3.md`。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "确定性与独立 CLI。`node src/tools/role-view.ts compile --contract=<file> --role=<role> --out=<file> [--force] [--json]` 与 `check --contract=<file> --role=<role> --view=<file> [--json]`：成功 exit 0，语义拒绝 exit 1，参数/IO 错误 exit 2（或等价明确分级，但须在帮助/证据中锁住）。同 contract+role 重跑输出字节一致，不写时钟、cwd、uid、随机数或环境默认值。compile 无 `--force` 拒绝覆盖已有 out，失败不得留下半成品；写文件用同目录临时文件后 rename 的原子方式。成功 JSON 摘要含 role、contractSha256、viewSha256、ok。check 不写仓库文件，任何 view 字节改动（含仅空白/尾换行）都必须失败。命令必须可脱离 runner 单独运行。证据 `docs/engineering/evidence/PF-TOKEN-02/C4.md`。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "测试与全量自检。新增 `tests/role-view.test.ts`（Node 内置 node:test/assert，临时目录，不依赖网络、当前时间或用户目录），至少覆盖：四角色合同同值、各类哨兵不丢、只 planning 摘要拒绝、malformed/缺字段/占位/未知 role 拒绝、check 对 view 改一字节/改角色/删或加条件/改 hash 均拒绝、确定性、覆盖保护、失败不留 out 和 CLI 退出码；不得只断言自报摘要。cwd 为仓库根：`node --test tests/role-view.test.ts` exit 0（至少 18 个测试，记录实际 tests/pass/fail/skip/todo），`npm run typecheck`、`npm run docs:check`、`npm run check` exit 0；既有 `tests/exec-contract.test.ts` 及全量套件保持通过。若沙箱导致全量无法完成（如 /bin/ps 权限），原样记录错误和退出码并写未验证，交 lead 复核，不得绕沙箱或把旧结果当新结果。证据 `docs/engineering/evidence/PF-TOKEN-02/C5.md`。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02/C5.md"
+    },
+    {
+      "id": "C6",
+      "statement": "范围、交付门与只读输入。相对 lead 派工中冻结的 setup S，`git -c core.quotePath=false diff --name-status --no-renames S` 与 `git diff --check S` 只显示 allowed_paths 内的普通文件：新增 `src/core/role-view.ts`、`src/tools/role-view.ts`、`tests/role-view.test.ts`、本任务证据与回执；不得修改 `src/cli.ts`、`src/commands/**`、`src/core/exec-contract.ts`、既有测试/规则/任务包/任务书/证据/文档/配置，无新依赖、无符号链接。`node src/cli.ts task validate --task=docs/engineering/tasks/PF-TOKEN-02.task.json --json` exit 0。按 delivery 合同形成本地受测提交 D 和十节完整回执（逐条 C1–C6、真实命令/退出码/证据、未验证、自决记录、需要人工复核、需要决定、经验检查、本次发现）；不 push、不 gate；若派工未给本地提交授权、前置依赖未验收或基线不一致就停报 lead。证据 `docs/engineering/evidence/PF-TOKEN-02/C6.md`。",
+      "evidence": "docs/engineering/evidence/PF-TOKEN-02/C6.md"
+    }
+  ],
+  "non_goals": [
+    "不接 `src/cli.ts`、run/dispatch/brief/check-return 等现有入口；不改 runner、执行合同或既有校验器。",
+    "不生成新合同、不重算 authoring 原字节认证、不替代上游 `PF-EXEC-BRIEF-01` 的验证；本包只消费并保真投影已验合同。",
+    "不调用真实模型/网络/凭据，不安装依赖，不做 token/成本测量，不声称节省。",
+    "不改 docs/DESIGN.md、AGENTS.md、skills、docs/kit、旧任务/回执/证据；对外文档与四入口接线留给后续任务。"
+  ],
+  "red_lines": [
+    "只能写 allowed_paths；task JSON、任务书、上游合同及所有既有源码/文档是只读输入，不得改以凑摘要。",
+    "视图不得删、改、弱化任何目标/判据条件/路径/经验/停止规则/回执义务/source hash；不得把 planning-only 摘要冒充联合权威，也不得把本包视图当新合同。",
+    "不得调用网络、真实模型、凭据或安装依赖；不得读取环境默认值作预算/身份；遇到无法验证的结构/哈希/依赖即失败并停。",
+    "不得改 `src/cli.ts`、`src/commands/**`、`src/core/exec-contract.ts`、既有测试或配置；不直接 push、不 gate。"
+  ],
+  "self_check": [
+    "node --test tests/role-view.test.ts",
+    "npm run typecheck",
+    "npm run docs:check",
+    "npm run check",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-TOKEN-02.task.json --json",
+    "git diff --check \"${PF_SETUP_OID:?}\"",
+    "git -c core.quotePath=false diff --name-status --no-renames \"${PF_SETUP_OID:?}\"",
+    "git status --short"
+  ],
+  "experience": {
+    "note": "2026-12-22 在本仓 cwd 实际运行只读三源检索：`node src/cli.ts lesson suggest --include-kit --role=builder --tag=纯函数 --limit=8 --json` 命中 OP-001、L-001、L-002；`--tag=测试 --limit=8 --json` 命中 OP-003、L-001；`--tag=校验 --limit=8 --json` 命中 OP-002、OP-006。operator=ok（7 条），project 返回 L-001/L-002，kit=unavailable（通用经验目录不存在，未检索，不能写“无匹配”）。注入 L-001、L-002；其他 rejected。未改账本/kit，added=[]。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; tag 纯函数",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "角色视图的纯净核心 compile/check 与独立 CLI 必须给同一拒绝/成功结果；测试用同输入锁共享判定。",
+        "evidence": "docs/engineering/ledger/经验台账.md L-001；2026-12-22 node src/cli.ts lesson suggest --include-kit --role=builder --tag=纯函数 --limit=8 --json"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag 纯函数",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并让非阻断格式 warning 复用 `lesson add` 的字段/列表/占位口径，用正反用例同时锁住“会红/不会红”。",
+        "why": "合同/字段缺失、未知 role 和冲突摘要必须统一 fail-closed，不能因为展示层而把未知默认成 success；正反用例同时锁。",
+        "evidence": "docs/engineering/ledger/经验台账.md L-002；上述 2026-12-22 检索"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-001",
+        "reason": "针对用户级共享状态的合并/脱敏；本任务只读一份合同并写显式输出，无共享状态合并。"
+      },
+      {
+        "id": "OP-002",
+        "reason": "本任务不新增非阻断 warning，无 stderr 消费者兼容问题。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "不安装 git hook，也不涉及 linked worktree hook 路径。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 声明↔实际文件的机制已由现有 check-return 管；本包只有 note，不改该机制。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "本包只新增内部角色视图核心、独立工具、测试、证据与回执；不改 docs/DESIGN.md、AGENTS.md、skills 或既有文档，帮助与四入口接线留给后续任务，所以无必须更新的既有文档。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-TOKEN-02.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "新增纯函数合同投影/校验核心、独立 CLI、四角色矩阵与哨兵/漂移/错误 fixture 测试；不改 runner，但合同字段深保真与稳定字节需要完整正反测试。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-TOKEN-02/v1",
+    "content_sha256": "b54ea601a9e188316cc3219a3b5bf341ed1c5b1d78143821d6fec5b0818934ec"
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "id": "PF-RUN-CONTINUE-01",
+  "title": "截断识别与同原生会话续写的纯决策状态机",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "128c63bcb475ac3f60a39f9a5426a53a6c8bfaa4",
+    "tree": "96cdc056b565c9fa64d6a49949adb0f1d5eb4432"
+  },
+  "planning_source": {
+    "proposal": ".scratch/next-phase-20261222/astra/PLAN.md#3.2",
+    "handoff": ".scratch/next-phase-20261222/astra/wave-02/README.md",
+    "note": "Astra 2026-12-22 按 lead 第二批预备派工起草；仅草案，不签、不落 tracked。"
+  },
+  "objective": "落实 PLAN §3.2 F：在核对当前 PF runner 的真实能力后，新增离线纯分类/状态转移核心与独立 CLI。把 success、明确输出截断、格式无效、仅进度、预算/次数/时间硬帽、额度、认证、超时与 unknown 分开；只有确属输出截断、未触任何硬帽、同一原生 session 且未超续写上限时才可同一 session/同一样本/同一 attempt 继续，并累计次数/原因/用量。额度/认证/硬帽立即停，不新开样本、不重置尝试、不自动重试、不换模型。本包不接 run.ts/CLI、不调用真实模型；不能宣称已具备真实续跑。",
+  "dependencies": [
+    "PF-STAGE-AUD-02 已正式接受且首批三包没有未闭环的 CHANGES_REQUESTED；审签前不派工。",
+    "lead 已在 setup 提交中冻结含本任务包与任务书的完整 S（PF_SETUP_OID）；无本地提交授权就不提交。",
+    "本包全部离线，无网络、真实模型、密钥或外部测量权限；estimate 只是时间估算，不是花费授权。"
+  ],
+  "depends_on_steps": [
+    "PF-STAGE-AUD-02"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、路径、交付与硬线"
+    },
+    {
+      "path": "skills/project-flow/SKILL.md",
+      "section": "PF 流程与交接"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 操作与回执"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-01.md",
+      "section": "本任务书（派工冻结版）"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "现有 runner 的 fresh invocation、timeout/quota/失败分类与 ledger（只读，不改）"
+    },
+    {
+      "path": "src/core/run-usage.ts",
+      "section": "Usage 的 nullable/未知语义（只读）"
+    },
+    {
+      "path": "src/core/models.ts",
+      "section": "FailureKind 与 timeout/retry 默认真相（只读）"
+    },
+    {
+      "path": "src/core/role-session.ts",
+      "section": "既有 exact-resume 预检语义（未整体验收、只读）"
+    },
+    {
+      "path": "src/core/role-session-ledger.ts",
+      "section": "既有本地 session ledger（未接入，只读）"
+    },
+    {
+      "path": "src/core/role-session-resume-port.ts",
+      "section": "既有 offline resume port（未接入，只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RESUME-01.md",
+      "section": "既有离线预检 DONE_WITH_UNVERIFIED 的限制先例"
+    },
+    {
+      "path": "tests/run-resume.test.ts",
+      "section": "既有 resume 状态机测试边界"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "现有命令、输出契约和边界（以现行源码为准）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/run-continue.ts",
+    "src/tools/run-continue.ts",
+    "tests/run-continue.test.ts",
+    "docs/engineering/evidence/PF-RUN-CONTINUE-01/**",
+    "docs/engineering/tasks/交付-PF-RUN-CONTINUE-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "docs/kit/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/tasks/PF-RUN-CONTINUE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-01.md",
+    "docs/engineering/tasks/PF-EXEC-BRIEF-01.task.json",
+    "docs/engineering/tasks/任务书-PF-EXEC-BRIEF-01.md",
+    "docs/engineering/tasks/交付-PF-EXEC-BRIEF-01.md",
+    "src/cli.ts",
+    "src/commands/**",
+    "src/core/exec-contract.ts",
+    "tests/exec-contract.test.ts",
+    "src/core/run-usage.ts",
+    "src/core/run-log.ts",
+    "src/core/models.ts",
+    "src/core/task-package.ts",
+    "src/core/glob.ts",
+    "src/core/role-session.ts",
+    "src/core/role-session-ledger.ts",
+    "src/core/role-session-resume-port.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/agent-runs.ts",
+    "src/core/evidence.ts",
+    "src/core/rules.ts",
+    "src/core/receipt.ts",
+    "AGENTS.md",
+    "docs/DESIGN.md",
+    "skills/**",
+    "src/core/role-view.ts",
+    "src/tools/role-view.ts",
+    "tests/role-view.test.ts",
+    "src/core/budget-gate.ts",
+    "src/tools/budget-gate.ts",
+    "tests/budget-gate.test.ts",
+    "src/core/run-evidence.ts",
+    "src/tools/run-evidence.ts",
+    "tests/run-evidence.test.ts"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "现状核对与诚实边界。C1.md 必须记录在此派工基线实际读到的能力：至少 `src/commands/run.ts` 的 runnerSessionSource（约 270–281 行）/调用点证明普通 runner 永远 fresh invocation、`FLOW_SESSION_ID` 仅被记录不是续接；`src/core/models.ts` 的 FailureKind 仅 quota|auth|other，timeout 目前归 other（run.ts 839–848 附近）；并核对 `role-session*.ts` 是否被 `src/commands/run.ts` 引用（实查、如实写，不能把存在等同接入）。结论须写：本包只新增离线分类/状态转移核心与独立工具，不修改 `src/commands/run.ts` 或 `src/cli.ts`，不运行真实模型，不能宣称已有真实同会话续写；`git diff S -- src/commands/run.ts src/cli.ts` 必须为空。证据 `docs/engineering/evidence/PF-RUN-CONTINUE-01/C1.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-01/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "完整分类状态识别。新增 `src/core/run-continue.ts`，必须能据显式观察字段分别判出至少：`success`（exitCode 0、completion 等于 complete、输出完整格式有效）、`output_truncated`（只有明确截断证据：观测输出状态为 truncated，不得只从 exit0/缺字段/进度推断）、`format_invalid`、`progress_only`、`budget_cutoff`、`quota_error`、`auth_error`、`timeout`、`failed`（非零退出但无已列信号）和 `unknown`（缺字段/类型错/矛盾/无法判断）。输入 schema 必须显式给 exitCode、completion(complete/incomplete/missing)、output(complete/truncated/invalid-format/progress-only/unknown)、信号（quota/auth/timeout/budgetCutoff/hardCap）、sessionId、累计/本次 usage 与硬帽；缺任何必要项不能按默认值或成功。优先级：quota/auth/timeout/硬帽优先于 output_truncated；未知枚举和矛盾 fail closed。至少逐一构造这 10 类输出及证据。证据 `docs/engineering/evidence/PF-RUN-CONTINUE-01/C2.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-01/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "只有同一 session 的截断可续写且不得重置尝试。仅当 classification=output_truncated、所有必要 caps/累计用量已知且未触顶（时间、tokens、turns 的 used+本次delta 必须严格小于各自 cap，continuationCount 严格小于 maxContinuations）、没有 quota/auth/timeout/budget 信号、原生 sessionId 非空且等于状态中的 sessionId 时，才可输出 action=`continue_same_session`；否则 action=`stop` 并给明确 reason（如 SESSION_UNVERIFIED、CAP_UNKNOWN、LIMIT_REACHED）。此时输出必须保持 sampleId/attemptId/sessionId 原值（不新开样本、不重置尝试），continuationCount+1，累计 elapsed/tokens/turns 为加总且 caps 不变，并记录本次续写原因及累计上限；返回的 nextState 可再次判定。测试对允许例断言这些字段，且对 progress_only/format_invalid/unknown/缺 session/上限边界/未知 usage 均 action stop。证据 `docs/engineering/evidence/PF-RUN-CONTINUE-01/C3.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-01/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "硬帽、额度、认证、超时立即停且停止粘滞。auth_error、quota_error、timeout、budget_cutoff（含任一硬帽达到/超过、请求前预算闸拒绝）一律 action=stop，reason 指明类别；即使同时有截断也不得续写、换模型、自动重试、重放或开新样本。缺 usage/完成/上限证明时不得猜测未触帽，至少 unknown/stop；没有自动循环、自动回退或重置入口。停止或已达上限的同一 state 再次 classify 也不能重新开启续写（必须仍 stop）；无 reset/recharge 路径。测试覆盖每个错误、与截断共存的优先级、等于 cap 的边界、连续续写直到上限、停止后重复调用、缺失 caps。证据 `docs/engineering/evidence/PF-RUN-CONTINUE-01/C4.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-01/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "独立离线 CLI 与全量自检。`node src/tools/run-continue.ts decide --state=<state.json> --observation=<observation.json> --json`：输入合法 exit 0，输出含 `classification`、`action`、`reason`、`sameSession`、`sampleId`、`attemptId`、`sessionId`、`continuationCount`、used/caps 和 `nextState`（仅 continue）；schema 缺失/类型错/未知枚举 exit 2 且不产生任何文件。工具只读 state/observation、只 print JSON，不 spawn 真/假 executor、不写账本、不发网络。`tests/run-continue.test.ts`（node:test/assert、离线 fake local stream）至少 20 用例覆盖 C2–C4 全部分类和边界、累计/重复/优先级、CLI 退出与只读；cwd 仓库根 `node --test tests/run-continue.test.ts` exit 0，`npm run typecheck`、`npm run docs:check`、`npm run check` exit 0；若沙箱不能全量，照实写未验证，不绕。证据 `docs/engineering/evidence/PF-RUN-CONTINUE-01/C5.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-01/C5.md"
+    },
+    {
+      "id": "C6",
+      "statement": "范围、交付门与只读输入。相对 lead 派工中冻结的 setup S，`git -c core.quotePath=false diff --name-status --no-renames S` 与 `git diff --check S` 只显示 allowed_paths 内的普通文件：新增 `src/core/run-continue.ts`、`src/tools/run-continue.ts`、`tests/run-continue.test.ts`、本任务证据与回执；不得修改 `src/cli.ts`、`src/commands/**`、`src/core/run-usage.ts`、`src/core/role-session*.ts`、既有测试/规则/任务包/任务书/证据/文档/配置，无新依赖、无符号链接。`node src/cli.ts task validate --task=docs/engineering/tasks/PF-RUN-CONTINUE-01.task.json --json` exit 0。按 delivery 合同形成本地受测提交 D 和十节完整回执；不 push、不 gate；若派工未给本地提交授权、前置依赖未验收或基线不一致就停报 lead。证据 `docs/engineering/evidence/PF-RUN-CONTINUE-01/C6.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-01/C6.md"
+    }
+  ],
+  "non_goals": [
+    "不接 `src/cli.ts`、run/dispatch 等入口，不修改 `src/commands/run.ts`；本包不执行真实续写、不调用任何供应商。",
+    "不新增/修改 role-session*.ts、run-usage、失败分类或其他既有源码；不把既有离线原型宣称已接入或已验收。",
+    "不自动重试/换模型/自动回退，不自动重置/充值预算，不新增审批、不真实测量 token。",
+    "不改 docs/DESIGN.md、AGENTS.md、skills、docs/kit、旧任务/证据/回执/配置。"
+  ],
+  "red_lines": [
+    "只能写 allowed_paths；task JSON、任务书、runner、role-session 模块、旧证据/回执/文档只读。",
+    "只有明确截断且未触任何硬帽、同 session、同 attempt/样本、上限允许才可继续；任何 quota/auth/timeout/硬帽/未知/缺字段立即 stop，绝不盲重试。",
+    "不得新开样本、重置尝试/累计、换模型或伪造 session；不得把进度/exit0/缺字段当成功或截断。",
+    "不调用网络/真实模型/凭据/安装依赖；不改 `src/cli.ts`、`src/commands/**` 或既有规则/测试/配置；不直接 push、不 gate。"
+  ],
+  "self_check": [
+    "node --test tests/run-continue.test.ts",
+    "npm run typecheck",
+    "npm run docs:check",
+    "npm run check",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-RUN-CONTINUE-01.task.json --json",
+    "git diff --check \"${PF_SETUP_OID:?}\"",
+    "git -c core.quotePath=false diff --name-status --no-renames \"${PF_SETUP_OID:?}\"",
+    "git status --short"
+  ],
+  "experience": {
+    "note": "2026-12-22 在本仓 cwd 实际运行只读三源检索：`node src/cli.ts lesson suggest --include-kit --role=builder --tag=纯函数 --limit=8 --json` 命中 OP-001、L-001、L-002；`--tag=测试 --limit=8 --json` 命中 OP-003、L-001；`--tag=校验 --limit=8 --json` 命中 OP-002、OP-006；`--tag=续写 --limit=8 --json` 命中 OP-007（不相关）；`--tag=超时/重试/会话` 各无命中。operator=ok（7 条），project 返回 L-001/L-002，kit=unavailable（通用经验目录不存在，未检索，不能写“无匹配”）。注入 L-001、L-002，其余 rejected。未改账本/kit，added=[]。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; tag 纯函数",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "核心分类/状态转移与独立 CLI 必须共用同一判定；同一观察序列经两入口应得到同样 action 与 reason，用测试锁住。",
+        "evidence": "docs/engineering/ledger/经验台账.md L-001；2026-12-22 node src/cli.ts lesson suggest --include-kit --role=builder --tag=纯函数 --limit=8 --json"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag 纯函数",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并让非阻断格式 warning 复用 `lesson add` 的字段/列表/占位口径，用正反用例同时锁住“会红/不会红”。",
+        "why": "缺 usage/完成/上限证明不能被判 success 或 allow continue；未知用显式 unknown/stop 表示，正反用例同时锁。",
+        "evidence": "docs/engineering/ledger/经验台账.md L-002；上述 2026-12-22 检索"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-001",
+        "reason": "不管理用户级共享状态或合并/脱敏；本包只做内存中的纯决策。"
+      },
+      {
+        "id": "OP-002",
+        "reason": "本包不新增依赖 stderr 的 warning。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "不安装 git hook、不涉及 linked worktree 路径。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 核对由现有 check-return 管，本包只有 note，不改该机制。"
+      },
+      {
+        "id": "OP-007",
+        "reason": "dev-server HMR 忽略策略与续写决策无关。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "本包只新增内部纯状态识别/续写决策核心、独立 CLI、测试、证据与回执；不改 docs/DESIGN.md、AGENTS.md、skills 或既有文档，帮助/四入口接线留给后续任务，所以无必须更新的既有文档。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-RUN-CONTINUE-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "新增纯分类/状态转移核心、独立只读 CLI 与全离线 fake local stream 测试；要覆盖 10 类分类、同 session/上限累计和错误优先级，不接 runner、无真实调用。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-RUN-CONTINUE-01/v1",
+    "content_sha256": "45ec8fb01e44a17a0b0a53674951a1e8bad855aaf6bc0dc32ce02fdd6fec2418"
+  }
+}
