@@ -1,0 +1,177 @@
+{
+  "id": "PF-GATE-CALLBACK-REPAIR-01",
+  "title": "C7 回调边界合成测试等待时序修复",
+  "plan_version": 3,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "2bf39a39b95dd651721bf8d2e3c8fd098bd7654d",
+    "tree": "84228ae6054e0b5026e6e5e55a01ecd2f84ad044"
+  },
+  "objective": "只在全新隔离副本最小修复 C7 R3 HTTPS callback boundary 合成测试的等待竞态：用条件驱动的等待取代固定 2000 次 setImmediate 猜测，保留全部既有被检验行为和断言，并用真实重复运行与全量检查证明稳定性，不改变生产逻辑。",
+  "planning_source": {
+    "slice": "PF-GATE-CALLBACK-REPAIR-01",
+    "scope": "用户 m32067 批准有限归档的落地与成功 gate 后的 push；最终 main gate 在同一测试 1/2000 失败后，用户 m32093 选 A，授权另开独立隔离小修解决测试等待时序脆弱性。沿用 m31204 的 owner waiver 由 lead 以 seat=lead 如实起草，不冒充 Astra 原稿。",
+    "scope_ref": "docs/engineering/evidence/PF-GATE-CALLBACK-REPAIR-01/inputs/OWNER-AUTHORIZATION.md",
+    "scope_sha256": "628eb24c6ab45b22fcf24d8aac32433d8f5df6b1df6a24e2bdb653fddfd68c6a",
+    "authorization_ref": "docs/engineering/evidence/PF-GATE-CALLBACK-REPAIR-01/inputs/OWNER-AUTHORIZATION.md",
+    "authorization_sha256": "628eb24c6ab45b22fcf24d8aac32433d8f5df6b1df6a24e2bdb653fddfd68c6a",
+    "experience_lookup_status": "completed",
+    "isolation": {
+      "exclusive_root": "/private/tmp/pf-c6b4-formal.HFv6sf/gate-callback-repair",
+      "prep_repo": "/private/tmp/pf-c6b4-formal.HFv6sf/gate-callback-repair/prep/repo",
+      "exec_repo": "/private/tmp/pf-c6b4-formal.HFv6sf/gate-callback-repair/exec/repo",
+      "setup_branch": "fix/pf-gate-callback-01",
+      "usage": "repo.head/tree 为主仓起草基线 D2；实际执行在 clone 的独立副本，以冻结提交 S5 的完整 OID 为 verified_against。"
+    }
+  },
+  "dependencies": [],
+  "release_criteria": "本包由 lead 在 owner waiver 下起草并在 S5 冻结；仅在隔离 exec 副本修改 allowed 路径，不提交、不 gate、不 merge、不 push。builder 完成后须由 lead 检查真实 diff、独立只读审计、重新 commit 候选并跑正式 gate/review，成功后方可按已有 owner 授权 push；失败立即停报告，不自行重试或放宽测试。",
+  "allowed_paths": [
+    "tests/deepseek-calibration-gate.test.ts",
+    "docs/engineering/evidence/PF-GATE-CALLBACK-REPAIR-01/checks.txt",
+    "docs/engineering/tasks/交付-PF-GATE-CALLBACK-REPAIR-01.md"
+  ],
+  "forbidden_paths": [
+    "docs/engineering/evidence/PF-GATE-CALLBACK-REPAIR-01/inputs/**",
+    "docs/engineering/tasks/PF-GATE-CALLBACK-REPAIR-01.task.json",
+    "docs/engineering/tasks/任务书-PF-GATE-CALLBACK-REPAIR-01.md",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/kit/**",
+    "src/**",
+    "scripts/**",
+    "skills/**",
+    "plugin/**",
+    "dist/**",
+    "node_modules/**",
+    ".github/**",
+    ".git/**",
+    "README.md",
+    "AGENTS.md",
+    "HANDOFF.md",
+    "CHANGELOG.md",
+    ".flow.json",
+    ".gitignore",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "只修改 tests/deepseek-calibration-gate.test.ts（以及新增证据/回执）。用根因修复 C7 R3 HTTPS callback boundary 合成测试：原 driver 的 runOnce 只用 2000 次 setImmediate 轮询 captured.cb，在全量套件竞争下尚未到达异步 import/request 就抛 callback-not-reached。改为条件本身驱动的等待（例如 fake-https 在 request 捕获 callback 时 resolve 一个等待者/等价机制），正常路径不依赖任意轮询次数或固定 sleep；只可设置足够长且真实时间的安全超时用于清晰失败诊断。超时或异常时不得遗留并发 driver 继续修改共享 captured 状态。保留原有 12 个 cases（absent/chunked/chunked-mixedcase/te-identity/identity/identity-mixedcase/gzip/br/unknown-transfer/repeated-content/repeated-transfer/contradictory）与 header-cap 的输入、拒绝/接受语义、settlement/held/reason/calls、options/body 断言，全部不得删除、跳过、放宽或改期待值；不改生产源码。",
+      "evidence": "tests/deepseek-calibration-gate.test.ts"
+    },
+    {
+      "id": "C2",
+      "statement": "在 exec 副本真实运行并记录：至少连续 5 次定向命令 `/usr/local/bin/node --test --test-name-pattern=\"C7 R3 low-level HTTPS callback boundary\" tests/deepseek-calibration-gate.test.ts`（或等价只筛该测试但不放宽断言的真实命令），均 exit0 且该测试通过；`npm run typecheck` exit0；完整 `npm run check` exit0 且输出了 0 fail。保存真实命令、退出码、测试数/关键结果到 checks.txt（不要虚构、不粘贴 megabytes 原始日志）。检查 `git diff --check` exit0、`git -c core.quotePath=false status --porcelain=v1 -uall` 和 `git -c core.quotePath=false diff --name-only HEAD`：相对 S5 只有 allowed 的测试文件已修改、checks.txt 与回执是新增普通文件，无其他改动。回执完成后运行 `node src/cli.ts check-return --task=docs/engineering/tasks/PF-GATE-CALLBACK-REPAIR-01.task.json --receipt=docs/engineering/tasks/交付-PF-GATE-CALLBACK-REPAIR-01.md --base=HEAD --json`，允许最多 3 次纯格式修正，最终必须 exit0、ok:true、errors 0、warnings 0；不得为回填结果再改正文。",
+      "evidence": "docs/engineering/evidence/PF-GATE-CALLBACK-REPAIR-01/checks.txt"
+    },
+    {
+      "id": "C3",
+      "statement": "`docs/engineering/tasks/交付-PF-GATE-CALLBACK-REPAIR-01.md` 从首字符起是独占行 `---` 的六字段 YAML front matter：title `PF-GATE-CALLBACK-REPAIR-01 交付回执`、doc_type `delivery_receipt`、status `READY_FOR_REVIEW`、owner `dsh-subagent-builder`、last_verified `2026-12-22`、verified_against 实测 S5 完整 40 位 OID。之后按 output_schema.sections 原序恰好十个同名非空二级标题。变更文件只列真实修改/新增的 tests/deepseek-calibration-gate.test.ts 与 checks.txt（用反引号路径），不列回执自身、S5 继承包书/输入。逐项写 C1-C3 结论和真实证据，不声称正式验收/gate/独立审计已通过。自决记录、需要人工复核、需要决定如实写无或具体决定；未验证列独立终审/正式 gate/review/push。经验系统交付检查：OP-006 已采用、OP-003/L-001 不采用（与本修复无关）、无新增；operator ok 7 条，project 返回候选，kit unavailable 未检索不得写成无匹配。本次发现写无新增。最终回答与磁盘回执一致即可，不需由工具另造回执。",
+      "evidence": "docs/engineering/tasks/交付-PF-GATE-CALLBACK-REPAIR-01.md"
+    }
+  ],
+  "non_goals": [
+    "不改 src、scripts、配置、任务包/书、冻结输入、旧证据或候选历史；不修改测试断言去迁就偶发失败。",
+    "不新增真实模型或付费调用，不重跑旧 C6/B4 预算试点，不重做已永久 HELD 的校准。",
+    "不提交、不 gate、不 merge、不 push，不碰主仓工作树、生产、交易、共享配置或凭据。"
+  ],
+  "red_lines": [
+    "只在 /private/tmp/pf-c6b4-formal.HFv6sf/gate-callback-repair/exec/repo 内工作，不写主仓；只改 allowed 路径，禁其他主动写入（缓存/临时脚本也禁；运行测试自身产生的临时目录除外由测试清理）。",
+    "不跳测、不扩大 timeout 掩盖失败、不删除或放宽输出断言；若修复需改生产源码或无法解释根因，停并报告。",
+    "命令失败先诊断；不得伪造通过证据、不得自行 commit/gate/merge/push/联网/子代理/读取凭据。"
+  ],
+  "required_reading": [
+    {
+      "path": "tests/deepseek-calibration-gate.test.ts",
+      "bytes": 129920,
+      "sha256": "2609875a1f9e10ae6e6989ddc1694206570e3c6f4789330cce8e8cf1c83ddc01",
+      "section": "至少完整阅读 2660-2940 行的 R3_FAKE_HTTPS_SRC、R3_DRIVER_SRC 和 C7 R3 test；理解 captured.cb 写入与 runOnce 等待的关系。"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-CALLBACK-REPAIR-01/inputs/MAIN-GATE-FAILURE.md",
+      "bytes": 4393,
+      "sha256": "6b4f93def4a7d09ae08ebf4d966737acc83cd4f935b6725e138abc71b2d6d8ab",
+      "section": "全文，理解两次全量失败、隔离通过和授权边界。"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-GATE-CALLBACK-REPAIR-01/inputs/OWNER-AUTHORIZATION.md",
+      "bytes": 1248,
+      "sha256": "628eb24c6ab45b22fcf24d8aac32433d8f5df6b1df6a24e2bdb653fddfd68c6a",
+      "section": "全文，authoring waiver 和 m32093 选 A 的来源。"
+    }
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/evidence/PF-GATE-CALLBACK-REPAIR-01/checks.txt"
+    ],
+    "note": "唯一文档变更是新增 checks.txt；tests/deepseek-calibration-gate.test.ts 是代码修复不属于文档同步；回执自身由 CR-12 排除；任务包/书和 inputs 属 lead setup，不得改也不列入 builder 的变更文件。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "experience": {
+    "note": "2026-12-22 lead 在真实 operator ledger 和项目执行过 `node src/cli.ts lesson suggest --include-kit --role=builder --path=tests/deepseek-calibration-gate.test.ts --tag=测试 --json` 及 `--tag=证据 --json`，均 exit0；operator state=ok（7条），project 返回 L-001；kit state=unavailable（通用经验目录不存在，未检索，不可称无匹配）。tag=测试 命中 OP-003/L-001 与本次测试时序修复无关，拒绝；tag=证据 命中 OP-006 并采用其文档影响对账方法。无新增，不写账本。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 证据",
+        "rule": "把文档影响做成任务包里的可选可校验声明，任务书固定展示、回执做声明与实际变更的交叉核对。",
+        "why": "用 checks.txt 唯一文档声明核对实际改动和回执清单。",
+        "evidence": "lead-r5-suggest-evidence.json entries[0], source=operator"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "描述 linked worktree hooks，与 callback 等待修复无关。"
+      },
+      {
+        "id": "L-001",
+        "reason": "描述跨入口一致性测试，与本次测试时序竞态无关。"
+      }
+    ],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  },
+  "authoring": {
+    "seat": "lead",
+    "output_ref": "pf-gate-callback-repair-20261222/PF-GATE-CALLBACK-REPAIR-01/v3",
+    "content_sha256": "73f80c88f9ebc26b0623373e9932f29b1a18c959a644a41ce1cfbda2e170e438",
+    "waiver": {
+      "approval_ref": "owner message m32093 (A, 2026-12-22) and earlier workflow waiver m31204; bounded gate-callback repair",
+      "reason": "Owner directed the lead to adjust workflow details without another Astra pass and selected A for this isolated corrective repair; actual draft seat is disclosed as lead.",
+      "substitute": "lead"
+    }
+  }
+}
