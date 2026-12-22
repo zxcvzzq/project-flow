@@ -45,6 +45,10 @@ reviewer output uses only `ACCEPTED / CHANGES_REQUESTED / BLOCKED`; a red-line h
 - If the main session finds that "I have to change it myself", stop and dispatch first; do not bypass the "assign, don't implement" rule with self-review.
 - Not reminding about experience hand-in at dispatch = the main session missed an item; if a review finds the experience section or GEN file missing, send it back to the sub-session — do not fill it in yourself.
 
+### Author role book
+
+- The Astra author seat loads `skills/project-flow-author/SKILL.md` when drafting or checking task packages and task books, and works through `skills/project-flow-author/references/author-checklist.md`. That role book is a work method only: it does not add or change any role permission in the table above, does not replace lead review/sign-off, independent audit or gate, and does not implement changes. Current `authoring` validation (PF-AUTHOR-01A) checks declaration shape and package-internal binding only; PF-AUTHOR-01B and automatic provenance enforcement are still unimplemented.
+
 ## Path rules
 
 The MCP server's default cwd is the project-flow repository itself. **When working on another project, pass `dir` explicitly to every tool, or pass absolute paths for `task`/`receipt`/`evidence`.** Do not assume cwd is the user's current project.
