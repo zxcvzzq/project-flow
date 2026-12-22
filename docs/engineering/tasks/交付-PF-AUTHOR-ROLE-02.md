@@ -9,7 +9,7 @@ verified_against: e6c2f19818ea8702c69fc6eafbaecef264368b89
 
 ## 一句话结果
 
-已交付可发现的 Astra 作者角色书、27 项 `- [ ]` 作者自检清单（4 主题）、两处不改权限的入口引用和 4 项 `node:test` 测试（最终 4/4 通过）；`npm run typecheck`、`npm run docs:check` 与既有 authoring-source-evidence 测试（15/15）exit 0。**C5 要求的 `npm run check` 仍 exit 1**：2004 个测试中 4 个 `tests/c2-native-observer.test.ts` watchdog 测试失败（2000 pass / 4 fail），在冻结基线 S 的干净归档隔离对照中同样 4 项失败；本任务按红线未改 src 或既有测试，回执为 `DONE_WITH_UNVERIFIED`，请 lead 裁决（见 `## 需要决定`）。
+已交付可发现的 Astra 作者角色书、27 项 `- [ ]` 作者自检清单（4 主题）、两处不改权限的入口引用和 4 项 `node:test` 测试（最终 4/4 通过）；`npm run typecheck`、`npm run docs:check`、既有 authoring-source-evidence 测试（15/15）与全量 `npm run check` 均通过（全量：exit 0，tests 2004 / pass 2004 / fail 0；由 lead 在 danger-full-access 下代跑，日志 `/tmp/pf-lead-recheck-pf-author-role-02.log`）。C1–C6 判据全部满足；`## 未验证` 仅保留跨平台/Node 版本未复验，状态仍为 `DONE_WITH_UNVERIFIED`。
 
 ## 变更文件
 
@@ -35,7 +35,7 @@ verified_against: e6c2f19818ea8702c69fc6eafbaecef264368b89
 | C2 | 通过 | 六步作者流程 `skills/project-flow-author/SKILL.md:45` 起（已批准范围→核当前源码/schema/help/测试→任务包 JSON 为唯一机器事实源→authoring/canonical→只读自检→交 lead 审签）；`:51`/`:59` 禁止 lead 摘要替代与漏写 C1；每条判据执行路线字段 `:64`–`:95`（角色/工具/cwd/输入/精确命令或发现方法/退出码/关键输出/证据路径/失败记停）；工具计划表 `:97`–`:119` 分必须 M1–M7 与可选 O1–O3 七列；冻结长夹具 `:121`–`:131` 给路径/sha256/完整调用命令/验证范围/不验证范围；自检须运行命令并读回 `:181`，不得口头声明。测试断言见 `tests/project-flow-author-skill.test.ts:45`、`:70`。详见 `docs/engineering/evidence/PF-AUTHOR-ROLE-02/C2.md`。 |
 | C3 | 通过 | `skills/project-flow-author/SKILL.md:133` 给出七个连续编号真实教训，`:137`/`:143`/`:149`/`:155`/`:161`/`:167`/`:173` 起分别覆盖：旧任务证据目录与任务 id 不符、output_ref 版本段对 plan_version（v1 vs v3）、书说 3 个文件而写集 4 个、给只读 reviewer/auditor 派写源码或测试、lead 压缩提示漏掉任务包 C1、planning-only 冒充联合/权威摘要、长脚本摘要冒充全文；每例均有“错在哪/怎么改/机检/门”。测试 `tests/project-flow-author-skill.test.ts:72`、`:99` 断言恰 7 块、编号连续、三字段与每组关键词；实读 4/4 通过。详见 `docs/engineering/evidence/PF-AUTHOR-ROLE-02/C3.md`。 |
 | C4 | 通过 | `skills/project-flow-author/references/author-checklist.md` 43 行、27 个 `- [ ]`、4 个主题（`:6` 范围与授权 5 项、`:14` 单一来源与摘要 8 项、`:25` 路径角色与命令可执行 6 项、`:34` 预算停止点与交付自检 8 项）；含真实 `node src/cli.ts task validate --task=<file> --json`（`:9`）与 `node src/cli.ts brief --task=<file> --out=<scratch-file> --force`（`:18`）、canonical 摘要（`:22`）、output_ref 与 plan_version 段数一致（`:21`）、allowed_paths/forbidden_paths（`:9`/`:11`/`:29`）、判据命令与 cwd（`:27`/`:28`）、冻结输入 sha256（`:31`）、无占位/旧任务路径（`:10`/`:32`）、doc_impact 交叉核对（`:19`）、先红后绿（`:38`）。测试 `tests/project-flow-author-skill.test.ts:101`、`:124` 断言计数、主题、真命令；实际读回 checkboxes=27、themes 5/8/6/8。详见 `docs/engineering/evidence/PF-AUTHOR-ROLE-02/C4.md`。 |
-| C5 | 未完全满足（基线阻塞） | 新增 `tests/project-flow-author-skill.test.ts` 只读真实文件、C1–C4 四项断言，先红 exit 1（产物缺失 ENOENT，tests 1/pass 0/fail 1）后后绿 exit 0（tests 4/pass 4/fail 0，无 skip/todo，未弱化断言）；`npm run typecheck` exit 0、`npm run docs:check` exit 0、`node --test tests/authoring-source-evidence.test.ts` exit 0（15/15）。但 `npm run check` exit 1：2004 tests、2000 pass、4 fail，全部为 `tests/c2-native-observer.test.ts` 既有 watchdog 测试；冻结 S 归档隔离复现同 4 失败（87 tests/83 pass/4 fail）。C5 要求的 npm run check exit 0 未达成，不能标“满足”。详见 `docs/engineering/evidence/PF-AUTHOR-ROLE-02/C5.md`。 |
+| C5 | 通过（lead 全权限代跑全量 `npm run check`） | 新增 `tests/project-flow-author-skill.test.ts` 只读真实文件、C1–C4 四项断言，先红 exit 1（产物缺失 ENOENT，tests 1/pass 0/fail 1）后后绿 exit 0（tests 4/pass 4/fail 0，无 skip/todo，未弱化断言）；`npm run typecheck` exit 0、`npm run docs:check` exit 0、`node --test tests/authoring-source-evidence.test.ts` exit 0（15/15）。builder 子会话的 workspace-write 沙箱判 `/bin/ps` 为 Operation not permitted，曾使 4 个 watchdog 测试失败；lead 在 danger-full-access 下于同一 worktree、HEAD `f87943df84c2271a1510a49e28ac5f7025b61f57`（worktree clean）代跑 `npm run check`：exit 0，tests 2004 / pass 2004 / fail 0 / cancelled 0 / skipped 0，duration_ms 261277.670166（日志 `/tmp/pf-lead-recheck-pf-author-role-02.log`，exit 文件 `/tmp/pf-lead-recheck-pf-author-role-02.exit` 内容 `0`）。C5 满足。详见 `docs/engineering/evidence/PF-AUTHOR-ROLE-02/C5.md`。 |
 | C6 | 通过（边界与交付核验） | 相对 S 的实际变更仅 allowed_paths 内普通文件：5 个实现/文档/测试文件 + 6 个本任务证据文件 + 回执；未改 `docs/kit/**`、`src/**` 运行时代码、既有测试、旧任务/证据/回执、账本、配置或依赖；`git diff --check S` 无输出 exit 0；`node src/cli.ts task validate --task=docs/engineering/tasks/PF-AUTHOR-ROLE-02.task.json --json` exit 0（`ok:true, errors:[], warnings:[]`）；`git diff --name-status --no-renames S` 的 12 路径与清单一致（除 CR-12 排除的回执外 11 项全在 `## 变更文件`）；无网络/真实模型/凭据/外部写入。证据提交 D1=`e6c2f19818ea8702c69fc6eafbaecef264368b89`，证据+回执提交 D2 随后本地提交（OID 见最终回报）。详见 `docs/engineering/evidence/PF-AUTHOR-ROLE-02/C6.md`。 |
 
 ## 验证证据
@@ -75,40 +75,41 @@ $ npm run docs:check                                                  → exit 0
 $ node --test tests/authoring-source-evidence.test.ts                → exit 0; tests 15 / pass 15 / fail 0
 $ node src/cli.ts task validate --task=docs/engineering/tasks/PF-AUTHOR-ROLE-02.task.json --json
   → exit 0; schemaVersion=1, ok=true, errors=[], warnings=[], id=PF-AUTHOR-ROLE-02, role=builder
-$ npm run check                                                      → exit 1; ℹ tests 2004 / pass 2000 / fail 4
-  4 failures all tests/c2-native-observer.test.ts: W7 F03 (lines 1320,1428), W20 F06 (3958,4060)
-  baseline S archive `node --test tests/c2-native-observer.test.ts` → exit 1; tests 87 / pass 83 / fail 4 (same four)
+$ npm run check  # lead 在 danger-full-access shell 代跑；HEAD f87943df84c2271a1510a49e28ac5f7025b61f57，worktree clean
+  → exit 0; ℹ tests 2004 / suites 0 / pass 2004 / fail 0 / cancelled 0 / skipped 0 / todo 0 / duration_ms 261277.670166
+  log: /tmp/pf-lead-recheck-pf-author-role-02.log; exit file: /tmp/pf-lead-recheck-pf-author-role-02.exit（内容 0）
+  根因（先前 builder 沙箱失败）：workspace-write 下 /bin/ps → Operation not permitted 使 watchdog ps 探针失败；全权限同 HEAD 通过，不是代码缺陷
 ```
 
-详细日志与基线对照见 `docs/engineering/evidence/PF-AUTHOR-ROLE-02/C5.md`；目录/路径/提交边界命令与结果见 `docs/engineering/evidence/PF-AUTHOR-ROLE-02/C6.md`。`git diff --check S` exit 0（无输出）；`git diff --name-status --no-renames S` 为 12 条 allowed 普通文件路径（5 实现 + 6 证据 + 回执）。
+详细日志、历史沙箱失败与 lead 全权限复跑结果见 `docs/engineering/evidence/PF-AUTHOR-ROLE-02/C5.md`；目录/路径/提交边界命令与结果见 `docs/engineering/evidence/PF-AUTHOR-ROLE-02/C6.md`。`git diff --check S` exit 0（无输出）；`git diff --name-status --no-renames S` 为 12 条 allowed 普通文件路径（5 实现 + 6 证据 + 回执），本轮 C5/回执最小更新只改本任务 allowed 的证据/回执。
 
 ## 未验证
 
-- **C5 的 `npm run check` 未 exit 0**：全量 2004 测试中 4 个既有 `tests/c2-native-observer.test.ts` watchdog 测试失败（2000 pass / 4 fail），在冻结 S 的干净归档中同样 4/87 失败。因此 C5 的“npm run check exit 0”未验证通过；本任务状态 `DONE_WITH_UNVERIFIED`，不能声称 C5 满足，待 lead 裁决。
-- 全量 `npm run check` 失败来自本机 macOS + Node v24.14.1 的实际运行；未在其它平台/Node 版本复验（本任务未获网络/依赖安装授权）。
-- 最终证据+回执提交 D2 之后的 `check-return` 结果由最终回报给出；证据文件内不伪填尚未发生的提交后结果。
+- 平台范围：全量 `npm run check` 仅在 macOS arm64 + Node v24.14.1 实测（由 lead 在 danger-full-access 下代跑），未在其它平台或 Node 版本复验（本任务未获网络/依赖安装授权）。
+- 本更新提交后的 `check-return` 由提交后命令复跑，退出码与 JSON 摘要见最终回报；本文件不伪填尚未发生的提交后结果。
 
 ## 自决记录
 
-- 用 D1=`e6c2f198...` 作为实现提交（5 个实现/规范文件），证据与回执作为 D2 随后提交；`verified_against` 指向 D1，符合仓内 PF-AUTHOR-01A 的“实现与证据提交于 X；本回执随后提交”惯例；提交对象不能在自身内容中自引其 OID，D2 完整 OID 在最终回报给出。
+- 用 D1=`e6c2f198...` 作为实现提交（5 个实现/规范文件），证据与回执作为 D2=`f87943df84c2271a1510a49e28ac5f7025b61f57` 提交；lead 全权限代跑全量通过后，本轮 D3 仅更新 C5 证据与回执（不改实现/测试），`verified_against` 仍指向 D1；提交对象不能在自身内容中自引其 OID，D3 完整 OID 在最终回报给出。
 - 先红通过将新增作者文档目录临时移出工作树还原“实现产物缺失”状态取得（exit 1 ENOENT），再恢复并以同一命令全绿（exit 0）；测试断言未删弱，红/绿日志留存 /tmp 并在 C5 记录 sha256。
 - 采纳 OP-006：在角色书流程（`skills/project-flow-author/SKILL.md:54`）、清单（`skills/project-flow-author/references/author-checklist.md:19`）和测试（`tests/project-flow-author-skill.test.ts:115`）加入 doc_impact 与任务书/回执/实际 diff 的交叉核对；未新增 GEN 文件（allowed_paths 不含 experience），未改 ledger/kit。
-- 对 `npm run check` 的 4 个基线失败不作代码修复：它们不在本任务 allowed_paths、不属于目标任务；原样留证、标未验证并在 `## 需要决定` 请 lead 裁决。
+- 对 `npm run check` 最初的 4 个失败不作代码修复：根因是 workspace-write 沙箱拒绝 `/bin/ps`（Operation not permitted），不是代码缺陷；lead 在 danger-full-access 下于 HEAD `f87943df84c2271a1510a49e28ac5f7025b61f57` 代跑 `npm run check` exit 0（tests 2004 / pass 2004 / fail 0），并裁决接受全量通过、不派基线修复。
+- 因 `## 未验证` 仍保留跨平台/Node 版本未复验及提交后 check-return 的读回，status 保持 `DONE_WITH_UNVERIFIED`，未改为 DONE/ACCEPTED/MERGED。
 - 未运行 gate/push/合并；未联网、未调用真实模型、未读凭据、未安装依赖、未写外部状态；所有写入在 allowed_paths 内。
 
 ## 需要人工复核
 
-- lead 复核 C1–C4 文档定位与测试断言、C5 基线失败的隔离对照、C6 范围/提交；确认是否接受 `DONE_WITH_UNVERIFIED` 与 C5 未完全满足这一状态。
-- 复核 `verified_against` 指向实现提交 D1（`e6c2f198...`），以及最终证据+回执提交 D2 的完整 OID（见最终回报）。
+- lead 复核 C1–C4 文档定位与测试断言、C5 的 lead 全权限复跑记录与 C6 范围/提交；确认更新后的 `DONE_WITH_UNVERIFIED` 口径（仅跨平台/Node 版本未复验保留）。
+- 复核 `verified_against` 指向实现提交 D1（`e6c2f198...`），以及本轮更新提交 D3 的完整 OID（见最终回报）。
 
 ## 需要决定
 
 - needs: lead
-- blocking: true
-- question: C5 要求 `npm run check` exit 0，但基线 S 已有 4 个 `tests/c2-native-observer.test.ts` watchdog 测试失败，本任务实际 exit 1（2004 tests / 2000 pass / 4 fail；S 归档隔离复现同 4 失败），如何裁决？
-- options: A. 接受基线既有失败例外并另行派任务修复 watchdog，C1–C4/C6 与 C5 的定向检查按现证据验收；B. 另派修复该 4 个测试的任务（需要新的 allowed_paths，本 builder 不越界改既有测试/src）；C. 退回本任务等待基线修复后重跑全量检查。
-- recommendation: 推荐 A 或先另派基线修复任务；本任务保持 DONE_WITH_UNVERIFIED，不把 C5 标为满足，不改现有测试断言或弱化检查。
-- consequence: 未裁决前 C5 不能关闭为通过（npm run check 未绿），但 C1–C4、C6 的实现、证据与本地提交已可复核；若选 B，当前回执仍需保持未验证状态直至修复后重跑。
+- blocking: false
+- question: 已裁决（lead，2026-12-22）：C5 的 `npm run check` 原先因 workspace-write 沙箱拒绝 `/bin/ps` 失败，lead 在 danger-full-access 下于 HEAD `f87943df84c2271a1510a49e28ac5f7025b61f57` 代跑 `npm run check` exit 0（tests 2004 / pass 2004 / fail 0），接受为全量通过且不派基线修复。
+- options: A. 接受 lead 全权限重跑的 exit 0 为全量通过，不派基线修复；B. 另派基线修复任务；C. 退回等待基线修复。lead 已选 A，A/B/C 原问题关闭。
+- recommendation: lead 已裁决 A：接受全量通过，不派基线修复；本任务无待决事项。
+- consequence: C5 记为满足，不再为 watchdog 派修复任务；回执因仅剩跨平台/Node 版本未复验仍保持 DONE_WITH_UNVERIFIED。
 
 ## 经验系统交付检查
 
