@@ -22,7 +22,8 @@ verified_against: cf89ba85ccb04005f604f6a0d47148e1ff32ec2f
 - `docs/engineering/evidence/PF-RUN-CONTINUE-01/C4.md`
 - `docs/engineering/evidence/PF-RUN-CONTINUE-01/C5.md`
 - `docs/engineering/evidence/PF-RUN-CONTINUE-01/C6.md`
-- `docs/engineering/tasks/交付-PF-RUN-CONTINUE-01.md`
+
+（本回执文件自身按 CR-12 不计入实际变更，故不列入本清单。）
 
 ## 逐条判据结论
 | Criterion | Verdict | Evidence |
@@ -31,7 +32,7 @@ verified_against: cf89ba85ccb04005f604f6a0d47148e1ff32ec2f
 | C2 | 通过：十类分类逐一构造，显式 schema/校验器，缺字段/类型错/未知枚举/矛盾 fail closed，quota/auth/timeout/硬帽优先于截断 | `docs/engineering/evidence/PF-RUN-CONTINUE-01/C2.md` |
 | C3 | 通过：仅 output_truncated + 无信号 + sessionId 非空相等 + caps/usage 已知且严格小于 + continuationCount<max 时 continue_same_session；sampleId/attemptId/sessionId 原值、次数+1、用量加总、caps 不变、记录原因与上限、nextState 可再判；其余全 stop | `docs/engineering/evidence/PF-RUN-CONTINUE-01/C3.md` |
 | C4 | 通过：quota/auth/timeout/budget（含等于 cap、budgetGate denied、任一硬帽、未知 budget gate）立即 stop 且粘滞；haltState 不覆盖旧锁存；无 reset/recharge/retry/换模型路径；每个错误与截断共存及重复调用均有测试 | `docs/engineering/evidence/PF-RUN-CONTINUE-01/C4.md` |
-| C5 | 通过：独立 CLI `decide --state= --observation= --json` 合法 exit 0 且字段齐全、nextState 仅 continue；schema 错 exit 2 无 stack 不写文件；工具只读/只打印 JSON/不 spawn/不写账本/不联网；42 用例全过；typecheck/docs:check/task validate 均 exit 0；全量 `npm run check` 见验证证据 | `docs/engineering/evidence/PF-RUN-CONTINUE-01/C5.md` |
+| C5 | 通过：独立 CLI `decide --state= --observation= --json` 合法 exit 0 且字段齐全、nextState 仅 continue；schema 错 exit 2 无 stack 不写文件；工具只读/只打印 JSON/不 spawn/不写账本/不联网；42 用例全过；typecheck/docs:check/task validate 均 exit 0；全量 `npm run check` 由 lead 在 worktree HEAD `f4790ba05615cdc33b4dfc55cfa4f12af8f913fe` 独占代跑 exit 0（tests 2096 / pass 2096 / fail 0，duration_ms 263501.110583），C5 满足 | `docs/engineering/evidence/PF-RUN-CONTINUE-01/C5.md` |
 | C6 | 通过：相对 S 仅新增 allowed_paths 内普通文件，`git diff --check S` 空，`git diff S -- run.ts src/cli.ts` 空，无新依赖/符号链接；task validate exit 0；实现提交 I=cf89ba85ccb04005f604f6a0d47148e1ff32ec2f，证据/回执随后的本地交付提交；未 push/未 gate | `docs/engineering/evidence/PF-RUN-CONTINUE-01/C6.md` |
 
 ## 验证证据
@@ -74,16 +75,16 @@ GREEN_EXIT=0
 | `git diff S -- src/commands/run.ts src/cli.ts` | 0 | 空 |
 | `git diff --check S` | 0 | 空 |
 
-### 全量 `npm run check`（未取得通过 / 未验证）
+### 全量 `npm run check`（lead 独占代跑通过，exit 0）
 
-1. 第一次全量（日志 `/tmp/pf-rc-check.log`）退出码 1：`tests 2096 / pass 2092 / fail 4 / cancelled 0 / skipped 0 / todo 0`；4 个失败项均为时序/性能敏感项：`tests/managed-job-cli.test.ts` 的 M2 takeover 与 M4 restart recovery、`tests/perf.test.ts` 的 P1 perf（2s）、`tests/run.test.ts` 的 PF-RUN-TIMEOUT-01（timed-out executor exits 0）。当时三个并发 `npm run check` 使 load 升至 227，lead 判定为并发负载导致的误红、非本包代码问题并终止了并发进程组。
-2. 第二次全量被 lead 以 SIGTERM 终止（无退出码、无汇总）；此后按 lead 指示不再重试全量，等待 lead 独占、全权限在最终 HEAD 上代跑 `npm run check`。
+- lead 独占、全权限（DSH danger-full-access）在干净 worktree 代跑：cwd `/Applications/My_everything/dsh/project-flow/.worktrees/pf-run-continue-01`，HEAD `f4790ba05615cdc33b4dfc55cfa4f12af8f913fe`（受测实现提交 `cf89ba85ccb04005f604f6a0d47148e1ff32ec2f`），`npm run check` → exit 0；`tests 2096 / suites 0 / pass 2096 / fail 0 / cancelled 0 / skipped 0 / todo 0`，`duration_ms 263501.110583`。日志 `/tmp/pf-lead-recheck-pf-run-continue-01.log`，exit 文件 `/tmp/pf-lead-recheck-pf-run-continue-01.exit` 内容 `0`。
+- 此前（2026-12-22）三个并发 full check 使 load 227：第一次全量 exit 1（tests 2096 / pass 2092 / fail 4，失败为 managed-job-cli M2 takeover/M4 restart recovery、perf P1、run PF-RUN-TIMEOUT-01 时序/性能敏感项；日志 `/tmp/pf-rc-check.log`），第二次全量被 lead 以 SIGTERM 终止（日志 `/tmp/pf-rc-full2.log`，无汇总）。lead 判定为并发负载误红、非本包代码问题；上述 4 个失败未在 lead 独占复跑中重现。
 
 定向结果：`node --test tests/run-continue.test.ts`（42 pass / 0 fail）、`npm run typecheck`、`npm run docs:check`、`node src/cli.ts task validate ...`、`git diff --check S` 均 exit 0。
 
 ## 未验证
-1. 全量 `npm run check` 未取得通过：第一次全量 exit 1（tests 2096 / pass 2092 / fail 4），失败项为 `tests/managed-job-cli.test.ts` 的 M2 takeover、M4 restart recovery，`tests/perf.test.ts` 的 P1 perf（2s），`tests/run.test.ts` 的 PF-RUN-TIMEOUT-01；当时三个并发 full check 令 load 升至 227，lead 判定为并发负载导致的误红、非本包代码问题并终止并发进程组。第二次全量被 lead 以 SIGTERM 终止（无汇总）。按 lead 指示不再重试，等待 lead 独占、全权限在最终 HEAD 上代跑。
-2. 本包明确不运行真实模型/供应商/网络/凭据，不执行真实同会话续写，也不接 `src/commands/run.ts`、`src/cli.ts` 或任何 dispatch 入口；真实续跑能力、真实观测字段来源与后续接线留给后续任务，不在本包验收范围。
+1. 本包明确不运行真实模型/供应商/网络/凭据，不执行真实同会话续写，也不接 `src/commands/run.ts`、`src/cli.ts` 或任何 dispatch 入口；真实续跑能力、真实观测字段来源与后续接线留给后续任务，不在本包验收范围。
+2. （已消解）此前并发负载下的全量 `npm run check` 失败已由 lead 在该 worktree HEAD `f4790ba05615cdc33b4dfc55cfa4f12af8f913fe` 独占代跑通过（exit 0，tests 2096 / pass 2096 / fail 0，duration_ms 263501.110583，日志 `/tmp/pf-lead-recheck-pf-run-continue-01.log`）；不再属于未验证项。
 
 ## 自决记录
 - 预检：范围仅 allowed_paths，task JSON/任务书/runner/role-session/旧证据只读；副作用仅新增文件与本地提交，不 push/不 gate；纯函数无写副作用且幂等；拒绝路径覆盖坏 JSON/文件找不到/未知选项/未知子命令/类型错/未知枚举；红线未触。
@@ -96,11 +97,11 @@ GREEN_EXIT=0
 
 ## 需要决定
 - needs: lead
-- blocking: true
-- question: 请 lead 独占全权限在本 worktree 最终 HEAD（受测实现提交 cf89ba85ccb04005f604f6a0d47148e1ff32ec2f + 本回执/证据交付提交，以 git rev-parse HEAD 为准）上代跑 `npm run check` 并回传退出码与汇总。
-- options: A) lead 独占、全权限在最终 HEAD 运行 `npm run check` 并回传结果；B) 保持未验证不以此收口。
-- recommendation: A：先由 lead 独占跑全量，通过后通知我最小更新 C5/回执再提交。
-- consequence: 全量通过前本包保持 DONE_WITH_UNVERIFIED；若全量出现本包相关失败则返工，无关基线失败由 lead 记录例外。
+- blocking: false
+- question: lead 裁决：独占复跑 `npm run check` 是否通过、是否需要修复？
+- options: A) 已通过、无需修复（采纳）；B) 失败、返工修复。
+- recommendation: 采纳 A：lead 已在 worktree HEAD `f4790ba05615cdc33b4dfc55cfa4f12af8f913fe` 独占、全权限代跑 `npm run check`，exit 0，tests 2096 / pass 2096 / fail 0，duration_ms 263501.110583；此前并发负载下的失败未重现，无需修复。
+- consequence: 无阻塞待决事项；C5 记为满足。status 按约定保持 DONE_WITH_UNVERIFIED（未验证项仅剩本包范围外的真实模型/接线）。
 
 ## 经验系统交付检查
 - adopted L-001（project，纯函数）：核心与独立 CLI 共用同一 `decide()`，并以 `C5: CLI and core agree on the same valid inputs and the same continue sequence` 一致性测试锁住同一输入序列的 action/reason/nextState。
