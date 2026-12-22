@@ -1,0 +1,755 @@
+{
+  "schemaVersion": 1,
+  "kind": "pf-token-02-eval-01-setup-lock",
+  "taskId": "PF-TOKEN-02-EVAL-01",
+  "createdAt": "2026-12-23",
+  "state": "SETUP_FROZEN_PREPARED_PENDING_ACTIVATION",
+  "note": "Setup freeze only. No real model request was made during setup, no activation record was written and nothing was committed. Any real invocation additionally requires the ops-written activation record citing this lock SHA-256, the lead approvalRef, and the accepted harness.",
+  "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+  "evalSourceBase": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+  "evalRoot": "/private/tmp/pf-token-02-eval-01",
+  "sourceRepo": "/Applications/My_everything/dsh/project-flow",
+  "setupBaseCommit": "15b433e6a6adf7a9744f63a4a482bfcc6c1718e0",
+  "preregistration": {
+    "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/预登记-PF-TOKEN-02-EVAL-01.md",
+    "bytes": 21088,
+    "sha256": "3fe5728d12e2aa42de623e930f4f0720bf587801f2458532f763ba30d6f180a0"
+  },
+  "authoring": {
+    "taskPackage": {
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json",
+      "bytes": 32018,
+      "sha256": "3bee863ce580f32823ecf5ea4605597103e60bf51024c258c8e9c9045861aa3a"
+    },
+    "taskBook": {
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md",
+      "bytes": 23429,
+      "sha256": "dfe4f0625ef72f7e822f193075d8eca4d3fde767cf870fa753969b515dd0b1ee"
+    },
+    "evalTaskManifest": {
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/MANIFEST.json",
+      "bytes": 2841,
+      "sha256": "cc3a51cf0a40d941579f74466e746527b828ea6e41771d86c5529be31b5b31ad"
+    },
+    "grader": {
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs",
+      "bytes": 7210,
+      "sha256": "754d0e0a9e97de09ba694a6ee3981807cd33a9f9158642fca718335c59aaed1f",
+      "controlDirOnly": true,
+      "copiedIntoCloneOrPrompt": false,
+      "note": "Only the hash is recorded here; this lock stores no grader/answer content."
+    },
+    "evalTasks": [
+      {
+        "label": "T1",
+        "taskPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T1.task.json",
+        "taskBytes": 6015,
+        "taskSha256": "747200850cc0ce327304349495afa5d96619d5a09788871c81c6563b59b1ebfd",
+        "bookPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T1.md",
+        "bookBytes": 3099,
+        "bookSha256": "243cd02a4572175ef1b1f4cffca2132bc382e1e1ab84e2b43b90f092d92762d5"
+      },
+      {
+        "label": "T2",
+        "taskPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T2.task.json",
+        "taskBytes": 6491,
+        "taskSha256": "b5df6025129f47619abc210a7907fa15fa0b7a4f6675eeb70c96ed71e8bf71ad",
+        "bookPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T2.md",
+        "bookBytes": 4003,
+        "bookSha256": "23fd17bac4cfd8f968fa944529d9ce489e76a787bee3e8d4e070d7921513de66"
+      },
+      {
+        "label": "T3",
+        "taskPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T3.task.json",
+        "taskBytes": 6090,
+        "taskSha256": "d7cf3e8e4732909747229ffa59af013f0f031c8c364cacb5a988f33a972a3344",
+        "bookPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T3.md",
+        "bookBytes": 2902,
+        "bookSha256": "8c8f2d305838e48b54fa1511996783ad1e247aa55099d2c4a4d0ee1c38f6fa7e"
+      },
+      {
+        "label": "T4",
+        "taskPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T4.task.json",
+        "taskBytes": 6468,
+        "taskSha256": "d24fa6ffa959ed015413c4be1ee055baaafbc470bf49934154212eb24c1d16cf",
+        "bookPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T4.md",
+        "bookBytes": 3839,
+        "bookSha256": "fe33cb689f890508fe072e7c8f9f97325ee1667ad539d06480ba7d4c25cd4057"
+      }
+    ],
+    "bookFixNote": "Lead/Astra committed 15b433e6a6adf7a9744f63a4a482bfcc6c1718e0 to bind the four eval-task book frontmatter titles to their task ids after setup hit BOOK_ID_MISMATCH in exec-contract compile. Frozen task/book hashes above are the post-fix bytes."
+  },
+  "frozenDir": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen",
+  "frozenFiles": [
+    {
+      "label": "models-eval",
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/models-eval.json",
+      "bytes": 1441,
+      "sha256": "2d29e3858a2c5dd0afe5c3ac13259643417f9744a2722cd2d29474c6c251fe00"
+    },
+    {
+      "label": "executor-wrapper",
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs",
+      "bytes": 5993,
+      "sha256": "4bc81e1aa7ac00ce048dabdf1ec2bca117b151abba747f66c865d62535657da3"
+    },
+    {
+      "label": "headless-profile-patch",
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/headless-profile.patch.yml",
+      "bytes": 1542,
+      "sha256": "1f6d51bdd367fc95e1db19674aca27ddf7e62a947fa4b963a956ccd341a03f1c"
+    },
+    {
+      "label": "upstream-relay",
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/upstream-relay.mjs",
+      "bytes": 4742,
+      "sha256": "ea1fbef0cb7033a3339d0491454b6f77518a8be3b9345e96cfa20cdd8695169b"
+    },
+    {
+      "label": "executor-readme",
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/README.md",
+      "bytes": 7273,
+      "sha256": "1bd96e5438438f43dae948762b0ea37ad53d57e3595f5a73aa98431f5483412a"
+    },
+    {
+      "label": "repo-models-json",
+      "path": "/Applications/My_everything/dsh/project-flow/models.json",
+      "bytes": 20757,
+      "sha256": "f1121ed64d8ae40dcfe32cff77ddde9935c662de3adaad000d3f72f04dfade9e"
+    }
+  ],
+  "config": {
+    "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/config.json",
+    "bytes": 11342,
+    "sha256": "dc4e6cd61310ed16e9d4ae6fd52902088c88c0d1d863d4fc1585d5426ea2214b"
+  },
+  "preparedManifest": {
+    "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prepared-manifest.json",
+    "bytes": 17422,
+    "sha256": "3651bef508ea8460040403d927fb6b03d221c738eb52268c41c694f58996288b"
+  },
+  "harness": {
+    "sources": [
+      {
+        "path": "/Applications/My_everything/dsh/project-flow/src/core/eval-harness.ts",
+        "bytes": 45519,
+        "sha256": "dab4c9a3a90b0750baf5f7585940d0bb68938c6688faf7ad150e4bc5bb3a6dac",
+        "label": "src/core/eval-harness.ts"
+      },
+      {
+        "path": "/Applications/My_everything/dsh/project-flow/src/tools/eval-matrix.ts",
+        "bytes": 66796,
+        "sha256": "2f6ec9f2aa0fca90894ca334ed81277aa8a468f896ad8714140aa18cb1b1b5e7",
+        "label": "src/tools/eval-matrix.ts"
+      },
+      {
+        "path": "/Applications/My_everything/dsh/project-flow/src/tools/eval-meter-proxy.ts",
+        "bytes": 29054,
+        "sha256": "4b540a6e19ce1e52dca9a39e94a3ed6d54f3558dc5815cb4da0e48675b13860d",
+        "label": "src/tools/eval-meter-proxy.ts"
+      },
+      {
+        "path": "/Applications/My_everything/dsh/project-flow/tests/eval-matrix.test.ts",
+        "bytes": 39702,
+        "sha256": "a984ec09a3a692ea7f7aac64f74e1fa90f14ee628edd581cfd8a8a0565857c32",
+        "label": "tests/eval-matrix.test.ts"
+      },
+      {
+        "path": "/Applications/My_everything/dsh/project-flow/src/commands/run-evidence.ts",
+        "bytes": 35479,
+        "sha256": "a0a61e1577fa4f25c7671440d6d02077ae6e621a5e45faec59e48893c67ac08a",
+        "label": "src/commands/run-evidence.ts"
+      },
+      {
+        "path": "/Applications/My_everything/dsh/project-flow/src/tools/run-evidence.ts",
+        "bytes": 4750,
+        "sha256": "7f9f255b68de32492e9a4b11635f1e84ec9e50f13c75f78f116f801d15346aee",
+        "label": "src/tools/run-evidence.ts"
+      },
+      {
+        "path": "/Applications/My_everything/dsh/project-flow/package.json",
+        "bytes": 1004,
+        "sha256": "34c543089b57cd8c622c0d0fc18d7db3b01aebb237a599f08d96515efc02c426",
+        "label": "package.json"
+      },
+      {
+        "path": "/Applications/My_everything/dsh/project-flow/scripts/executors/dsh-headless.sh",
+        "bytes": 781,
+        "sha256": "7f1efc72ee5401dd73b02a3da098b033c08b5cf4c2810eb057a8c20dfb6f4341",
+        "label": "scripts/executors/dsh-headless.sh"
+      }
+    ],
+    "preparedManifestKind": "pf-eval-harness-prepared-manifest",
+    "configKind": "pf-eval-harness-config",
+    "harnessAcceptance": "PF-TOKEN-02-EVAL-HARNESS-01 accepted at setup base 2bee1d6fb8176c798c45ecd83642b08c1ec4080a"
+  },
+  "model": {
+    "alias": "deepseek-v4-flash",
+    "provider": "deepseek-official",
+    "maxTokens": 4096,
+    "thinking": "disabled",
+    "reasoningEffort": "off",
+    "retryPolicy": {
+      "mode": "normal",
+      "maxRetries": 0
+    },
+    "contextWindow": 131072,
+    "modelsEval": {
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/models-eval.json",
+      "bytes": 1441,
+      "sha256": "2d29e3858a2c5dd0afe5c3ac13259643417f9744a2722cd2d29474c6c251fe00",
+      "note": "single candidate dsh-deepseek / deepseek-v4-flash; no fallback; harness invokes executor directly"
+    },
+    "repoModelsJson": {
+      "path": "/Applications/My_everything/dsh/project-flow/models.json",
+      "bytes": 20757,
+      "sha256": "f1121ed64d8ae40dcfe32cff77ddde9935c662de3adaad000d3f72f04dfade9e",
+      "note": "dsh-deepseek entry: executor dsh, model deepseek-v4-flash (hash recorded; not modified)"
+    },
+    "realProviderEndpoint": "https://api.deepseek.com/anthropic/v1/messages"
+  },
+  "executor": {
+    "command": "/usr/local/bin/node",
+    "args": [
+      "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs"
+    ],
+    "envKeys": [
+      "PATH",
+      "PF_EVAL_KEY_FILE",
+      "PF_EVAL_PROXY_BASE_URL"
+    ],
+    "envNonSecretValues": {
+      "PF_EVAL_PROXY_BASE_URL": "{proxyBaseUrl}",
+      "PF_EVAL_KEY_FILE": "/Users/zhuzhaoqi/.dsh/.env",
+      "PATH": "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    },
+    "timeoutMs": 1800000,
+    "wrapper": {
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs",
+      "bytes": 5993,
+      "sha256": "4bc81e1aa7ac00ce048dabdf1ec2bca117b151abba747f66c865d62535657da3"
+    },
+    "profilePatchTemplate": {
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/headless-profile.patch.yml",
+      "bytes": 1542,
+      "sha256": "1f6d51bdd367fc95e1db19674aca27ddf7e62a947fa4b963a956ccd341a03f1c"
+    },
+    "runbook": {
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/README.md",
+      "bytes": 7273,
+      "sha256": "1bd96e5438438f43dae948762b0ea37ad53d57e3595f5a73aa98431f5483412a"
+    },
+    "dsh": {
+      "packageName": "@deepseek-ai/dsh",
+      "version": "0.2.2-rc.5",
+      "packageDir": "/private/tmp/pf-token-02-eval-01/dsh-0.2.2-rc.5-home/node_modules/@deepseek-ai/dsh",
+      "binJs": "/private/tmp/pf-token-02-eval-01/dsh-0.2.2-rc.5-home/node_modules/@deepseek-ai/dsh/lib/bin.js",
+      "binJsSha256": "36f86742e0c3cc1c3b2dbaa6582ee00b0c37bc4f5a190f7531b5303bf3efb6d9",
+      "binJsBytes": 1182,
+      "packageJsonSha256": "2a694f0180a778c1c083fdc0369500d3638fa72457aee882e0aeedf14581f2ff",
+      "pinnedRuntimeRoot": "/private/tmp/pf-token-02-eval-01/dsh-0.2.2-rc.5-home/node_modules",
+      "origin": "local npx cache ~/.npm/_npx/63d4cff42d507497/node_modules/@deepseek-ai/dsh (version 0.2.2-rc.5) copied offline to EVAL_ROOT/dsh-0.2.2-rc.5-home/node_modules; 1.3 GB with dependencies",
+      "modelsScriptNpxCommand": "npx --yes @deepseek-ai/dsh@0.2.2-rc.5 headless --permission-mode <mode> --approval-policy never -",
+      "frozenInvocation": [
+        "/usr/local/bin/node",
+        "/private/tmp/pf-token-02-eval-01/dsh-0.2.2-rc.5-home/node_modules/@deepseek-ai/dsh/lib/bin.js",
+        "headless",
+        "--permission-mode",
+        "workspace-write",
+        "--approval-policy",
+        "never",
+        "-"
+      ],
+      "node": {
+        "path": "/usr/local/bin/node",
+        "version": "v24.14.1",
+        "sha256": "91d3afb67a7dc211f642f2328f822505ff1c1ad381e98ffdd21b003970deeeda"
+      },
+      "permissionMode": "workspace-write",
+      "approvalPolicy": "never",
+      "stdin": "inherited fd 0 (stdin) = exact harness prompt bytes; wrapper never reads, rewrites or appends; no envelope; DSH task argument \"-\" reads stdin",
+      "observedToolsOnFakeLocalServer": [
+        "bash",
+        "edit",
+        "glob",
+        "grep",
+        "job_kill",
+        "job_list",
+        "job_output",
+        "read",
+        "read_image",
+        "todo_write",
+        "working_directory",
+        "write"
+      ],
+      "disabledPlugins": [
+        "session-title-llm",
+        "llm-retry",
+        "otel",
+        "session-telemetry-otel",
+        "agent-instructions",
+        "plan-mode",
+        "skill",
+        "skill-filesystem",
+        "tool-skill",
+        "upstream-skills",
+        "tool-pwsh",
+        "tool-web",
+        "tool-subagent-control",
+        "tool-subagent",
+        "tool-subagent-fork",
+        "tool-workflow",
+        "tool-goal",
+        "tool-agent-team"
+      ]
+    }
+  },
+  "relay": {
+    "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/upstream-relay.mjs",
+    "bytes": 4742,
+    "sha256": "ea1fbef0cb7033a3339d0491454b6f77518a8be3b9345e96cfa20cdd8695169b",
+    "listenHost": "127.0.0.1",
+    "listenPort": 58321,
+    "allowedRequest": "POST /anthropic/v1/messages",
+    "healthEndpoint": "GET /healthz",
+    "upstream": "https://api.deepseek.com/anthropic/v1/messages",
+    "startupCommand": [
+      "/usr/local/bin/node",
+      "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/upstream-relay.mjs",
+      "--port=58321"
+    ],
+    "stop": "SIGTERM or SIGINT the relay process",
+    "configWiring": "config.proxy.requestPath=/anthropic/v1/messages, config.proxy.upstreamUrl=http://127.0.0.1:58321/anthropic/v1/messages, DSH patch baseURL=<proxyBaseUrl>/anthropic",
+    "logging": "startup line only; no request headers/body/SSE logging; no retry; no redirect follow; no other host/path"
+  },
+  "proxy": {
+    "listenHost": "127.0.0.1",
+    "listenPort": 0,
+    "requestPath": "/anthropic/v1/messages",
+    "upstreamUrl": "http://127.0.0.1:58321/anthropic/v1/messages",
+    "model": "deepseek-v4-flash",
+    "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+    "unit": "u",
+    "totalCap": 360444000,
+    "perRequestCap": 80000000,
+    "armSettledCapU": 40000000,
+    "armRequestCap": 32,
+    "upstreamTimeoutMs": 1740000,
+    "maxResponseBytes": 16777216,
+    "ledgerPath": "/private/tmp/pf-token-02-eval-01/ledger.jsonl",
+    "recordsDir": "/private/tmp/pf-token-02-eval-01/records",
+    "rates": {
+      "inputMiss": 300,
+      "cacheHit": 6,
+      "cacheWrite": 300,
+      "output": 1200
+    }
+  },
+  "budget": {
+    "unit": "u",
+    "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+    "totalCapU": 360444000,
+    "perRequestCapU": 80000000,
+    "armSettledCapU": 40000000,
+    "armRequestCap": 32,
+    "perTaskBothArmsCapU": 80000000,
+    "maxTotalUpstreamRequests": 256,
+    "rates": {
+      "inputMiss": 300,
+      "cacheHit": 6,
+      "cacheWrite": 300,
+      "output": 1200
+    },
+    "maxTokens": 4096,
+    "reservationFormula": "reservationU = bodyBytes*300 + max_tokens*1200 (max_tokens=4096)",
+    "chargeEstimateFormula": "input_tokens*300 + cache_read_input_tokens*6 + cache_creation_input_tokens*300 + output_tokens*1200",
+    "armCapCounting": "settled total only; the current unresolved reservation is not counted toward the per-arm cap (enforced by the harness from the same ledger); global totalCap covers settled + active unresolved reservations",
+    "stopSemantics": "per-arm cap/per-request>cap -> that arm budget_truncated only; total cap/auth/provider quota/evidence invariant failure -> global stop; no retry/refill/re-run",
+    "unknownUsage": "missing usage/non-2xx/timeout/incomplete settles at the worst reservation; unknown is not 0"
+  },
+  "permissions": [
+    "read-repository",
+    "write-allowed-paths",
+    "execute-verification-commands"
+  ],
+  "timeout": {
+    "executorTimeoutMs": 1800000,
+    "approvedMinutes": 30,
+    "approvedExtensionMinutes": 15,
+    "proxyUpstreamTimeoutMs": 1740000,
+    "maxResponseBytes": 16777216,
+    "note": "approvedExtensionMinutes is recorded in runtime JSON only; harness has no extension mechanism and executor timeout is fixed at 1800000 ms for both arms"
+  },
+  "runOrder": [
+    "T1-F",
+    "T1-V",
+    "T2-F",
+    "T2-V",
+    "T3-V",
+    "T3-F",
+    "T4-V",
+    "T4-F"
+  ],
+  "arms": [
+    {
+      "key": "T1-F",
+      "taskLabel": "T1",
+      "kind": "FULL_DISPATCH",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T1-F",
+      "cloneRealPath": "/private/tmp/pf-token-02-eval-01/clones/T1-F",
+      "cloneHead": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "dispatchId": "pf-token-02-eval-01-T1-FULL_DISPATCH",
+      "workdir": "/private/tmp/pf-token-02-eval-01/clones/T1-F",
+      "baseline": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T1-F.json",
+      "runtimeSha256": "86ffe879cc22ce289af5d4526b409aefcc5b2e07456e7b01d7ca0c531bdf5507",
+      "runtimeBytes": 528,
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T1-F.txt",
+      "promptSha256": "db9d6b292bf1a281fe88e158123ddd9ccd41d07bb8231742646cf60c384a7e1d",
+      "promptBytes": 14482,
+      "contractPath": null,
+      "contractSha256": null,
+      "contractBytes": null,
+      "viewPath": null,
+      "viewSha256": null,
+      "viewBytes": null,
+      "roleGuidancePresent": null,
+      "cloneClean": true,
+      "cloneDetachedHead": true,
+      "cloneGitCommonDir": "/private/tmp/pf-token-02-eval-01/clones/T1-F/.git",
+      "cloneShallow": true,
+      "cloneRefs": [],
+      "cloneMustNotContainAbsent": true,
+      "nodeModules": {
+        "path": "/private/tmp/pf-token-02-eval-01/clones/T1-F/node_modules",
+        "isSymlink": false,
+        "isDirectory": true,
+        "gitIgnoredByBaselineGitignorePattern": true,
+        "copiedFromPrivate": "/private/tmp/pf-token-02-eval-01/node_modules",
+        "note": "separate gitignored dev-dependency copy per clone; git status stays clean; tsc resolvable"
+      }
+    },
+    {
+      "key": "T1-V",
+      "taskLabel": "T1",
+      "kind": "ROLE_VIEW",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T1-V",
+      "cloneRealPath": "/private/tmp/pf-token-02-eval-01/clones/T1-V",
+      "cloneHead": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "dispatchId": "pf-token-02-eval-01-T1-ROLE_VIEW",
+      "workdir": "/private/tmp/pf-token-02-eval-01/clones/T1-V",
+      "baseline": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T1-V.json",
+      "runtimeSha256": "59c83a314d5669c746f08e6acd41692b144a72b187cc3c9edf1600e8b883733f",
+      "runtimeBytes": 524,
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T1-V.txt",
+      "promptSha256": "cd540de1aa31fa5c28e70770b84b14e1342e12d802052f9183716bc64431d898",
+      "promptBytes": 12737,
+      "contractPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/contracts/T1-V.md",
+      "contractSha256": "2daba867a05cef6f1b1cd4538f679d9a3732a6e5174c3fab1816436d93150d61",
+      "contractBytes": 11522,
+      "viewPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/views/T1-V.txt",
+      "viewSha256": "cd540de1aa31fa5c28e70770b84b14e1342e12d802052f9183716bc64431d898",
+      "viewBytes": 12737,
+      "roleGuidancePresent": true,
+      "cloneClean": true,
+      "cloneDetachedHead": true,
+      "cloneGitCommonDir": "/private/tmp/pf-token-02-eval-01/clones/T1-V/.git",
+      "cloneShallow": true,
+      "cloneRefs": [],
+      "cloneMustNotContainAbsent": true,
+      "nodeModules": {
+        "path": "/private/tmp/pf-token-02-eval-01/clones/T1-V/node_modules",
+        "isSymlink": false,
+        "isDirectory": true,
+        "gitIgnoredByBaselineGitignorePattern": true,
+        "copiedFromPrivate": "/private/tmp/pf-token-02-eval-01/node_modules",
+        "note": "separate gitignored dev-dependency copy per clone; git status stays clean; tsc resolvable"
+      }
+    },
+    {
+      "key": "T2-F",
+      "taskLabel": "T2",
+      "kind": "FULL_DISPATCH",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T2-F",
+      "cloneRealPath": "/private/tmp/pf-token-02-eval-01/clones/T2-F",
+      "cloneHead": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "dispatchId": "pf-token-02-eval-01-T2-FULL_DISPATCH",
+      "workdir": "/private/tmp/pf-token-02-eval-01/clones/T2-F",
+      "baseline": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T2-F.json",
+      "runtimeSha256": "f14f356695acf3a2b9ad6ea3d28b686029e54c1b99614c63a03107c1050c0323",
+      "runtimeBytes": 528,
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T2-F.txt",
+      "promptSha256": "8f074a68aca84b24f70d277a5557c0588951212bb7dc471c429cebd15cc85d89",
+      "promptBytes": 15428,
+      "contractPath": null,
+      "contractSha256": null,
+      "contractBytes": null,
+      "viewPath": null,
+      "viewSha256": null,
+      "viewBytes": null,
+      "roleGuidancePresent": null,
+      "cloneClean": true,
+      "cloneDetachedHead": true,
+      "cloneGitCommonDir": "/private/tmp/pf-token-02-eval-01/clones/T2-F/.git",
+      "cloneShallow": true,
+      "cloneRefs": [],
+      "cloneMustNotContainAbsent": true,
+      "nodeModules": {
+        "path": "/private/tmp/pf-token-02-eval-01/clones/T2-F/node_modules",
+        "isSymlink": false,
+        "isDirectory": true,
+        "gitIgnoredByBaselineGitignorePattern": true,
+        "copiedFromPrivate": "/private/tmp/pf-token-02-eval-01/node_modules",
+        "note": "separate gitignored dev-dependency copy per clone; git status stays clean; tsc resolvable"
+      }
+    },
+    {
+      "key": "T2-V",
+      "taskLabel": "T2",
+      "kind": "ROLE_VIEW",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T2-V",
+      "cloneRealPath": "/private/tmp/pf-token-02-eval-01/clones/T2-V",
+      "cloneHead": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "dispatchId": "pf-token-02-eval-01-T2-ROLE_VIEW",
+      "workdir": "/private/tmp/pf-token-02-eval-01/clones/T2-V",
+      "baseline": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T2-V.json",
+      "runtimeSha256": "fcd74717f2cd586b9928fa8c25b37f18772059e44dd44657b67ed5db82836197",
+      "runtimeBytes": 524,
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T2-V.txt",
+      "promptSha256": "a2241fd28be9fbd4c605eda8117baba9541735f1693ec130be3d22c122d24bb9",
+      "promptBytes": 13215,
+      "contractPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/contracts/T2-V.md",
+      "contractSha256": "5a1bef01ab0440ddd7a6c3de8e66ebe82ed5a664d103955a005024adaad8005d",
+      "contractBytes": 11998,
+      "viewPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/views/T2-V.txt",
+      "viewSha256": "a2241fd28be9fbd4c605eda8117baba9541735f1693ec130be3d22c122d24bb9",
+      "viewBytes": 13215,
+      "roleGuidancePresent": true,
+      "cloneClean": true,
+      "cloneDetachedHead": true,
+      "cloneGitCommonDir": "/private/tmp/pf-token-02-eval-01/clones/T2-V/.git",
+      "cloneShallow": true,
+      "cloneRefs": [],
+      "cloneMustNotContainAbsent": true,
+      "nodeModules": {
+        "path": "/private/tmp/pf-token-02-eval-01/clones/T2-V/node_modules",
+        "isSymlink": false,
+        "isDirectory": true,
+        "gitIgnoredByBaselineGitignorePattern": true,
+        "copiedFromPrivate": "/private/tmp/pf-token-02-eval-01/node_modules",
+        "note": "separate gitignored dev-dependency copy per clone; git status stays clean; tsc resolvable"
+      }
+    },
+    {
+      "key": "T3-F",
+      "taskLabel": "T3",
+      "kind": "FULL_DISPATCH",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T3-F",
+      "cloneRealPath": "/private/tmp/pf-token-02-eval-01/clones/T3-F",
+      "cloneHead": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "dispatchId": "pf-token-02-eval-01-T3-FULL_DISPATCH",
+      "workdir": "/private/tmp/pf-token-02-eval-01/clones/T3-F",
+      "baseline": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T3-F.json",
+      "runtimeSha256": "e1d75ea6e9db5c6f0a46f7d934ae4a5af9f1b99ef1161da47e7d9dd7588a092c",
+      "runtimeBytes": 528,
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T3-F.txt",
+      "promptSha256": "d4fdcf6d8b888ad4c53f7042a968750088ee984c4bf5d59f0c9dba78b8b36691",
+      "promptBytes": 14644,
+      "contractPath": null,
+      "contractSha256": null,
+      "contractBytes": null,
+      "viewPath": null,
+      "viewSha256": null,
+      "viewBytes": null,
+      "roleGuidancePresent": null,
+      "cloneClean": true,
+      "cloneDetachedHead": true,
+      "cloneGitCommonDir": "/private/tmp/pf-token-02-eval-01/clones/T3-F/.git",
+      "cloneShallow": true,
+      "cloneRefs": [],
+      "cloneMustNotContainAbsent": true,
+      "nodeModules": {
+        "path": "/private/tmp/pf-token-02-eval-01/clones/T3-F/node_modules",
+        "isSymlink": false,
+        "isDirectory": true,
+        "gitIgnoredByBaselineGitignorePattern": true,
+        "copiedFromPrivate": "/private/tmp/pf-token-02-eval-01/node_modules",
+        "note": "separate gitignored dev-dependency copy per clone; git status stays clean; tsc resolvable"
+      }
+    },
+    {
+      "key": "T3-V",
+      "taskLabel": "T3",
+      "kind": "ROLE_VIEW",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T3-V",
+      "cloneRealPath": "/private/tmp/pf-token-02-eval-01/clones/T3-V",
+      "cloneHead": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "dispatchId": "pf-token-02-eval-01-T3-ROLE_VIEW",
+      "workdir": "/private/tmp/pf-token-02-eval-01/clones/T3-V",
+      "baseline": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T3-V.json",
+      "runtimeSha256": "34a4f0af7f0c943f590ed71dac35114b418aa3b83efae2a9e13f6ea435580d9a",
+      "runtimeBytes": 524,
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T3-V.txt",
+      "promptSha256": "fdf87ab44aa1729a8c95ceca4229ffb4a577ac0f79e437b273093fe95b03eda3",
+      "promptBytes": 12812,
+      "contractPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/contracts/T3-V.md",
+      "contractSha256": "3d49e061c8f7be7ca1b51252a0653dccb31979a8c049274e1b2763bda688ebd9",
+      "contractBytes": 11597,
+      "viewPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/views/T3-V.txt",
+      "viewSha256": "fdf87ab44aa1729a8c95ceca4229ffb4a577ac0f79e437b273093fe95b03eda3",
+      "viewBytes": 12812,
+      "roleGuidancePresent": true,
+      "cloneClean": true,
+      "cloneDetachedHead": true,
+      "cloneGitCommonDir": "/private/tmp/pf-token-02-eval-01/clones/T3-V/.git",
+      "cloneShallow": true,
+      "cloneRefs": [],
+      "cloneMustNotContainAbsent": true,
+      "nodeModules": {
+        "path": "/private/tmp/pf-token-02-eval-01/clones/T3-V/node_modules",
+        "isSymlink": false,
+        "isDirectory": true,
+        "gitIgnoredByBaselineGitignorePattern": true,
+        "copiedFromPrivate": "/private/tmp/pf-token-02-eval-01/node_modules",
+        "note": "separate gitignored dev-dependency copy per clone; git status stays clean; tsc resolvable"
+      }
+    },
+    {
+      "key": "T4-F",
+      "taskLabel": "T4",
+      "kind": "FULL_DISPATCH",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T4-F",
+      "cloneRealPath": "/private/tmp/pf-token-02-eval-01/clones/T4-F",
+      "cloneHead": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "dispatchId": "pf-token-02-eval-01-T4-FULL_DISPATCH",
+      "workdir": "/private/tmp/pf-token-02-eval-01/clones/T4-F",
+      "baseline": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T4-F.json",
+      "runtimeSha256": "8f1ed10b83a5b326c1c589684f2df97549e74511bbf7f805d15d1b3fddfbdb63",
+      "runtimeBytes": 528,
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T4-F.txt",
+      "promptSha256": "cd4a8cd757a0e2d1cafea2285d3056fec5a12988d42221f80683ec767b35ad05",
+      "promptBytes": 15358,
+      "contractPath": null,
+      "contractSha256": null,
+      "contractBytes": null,
+      "viewPath": null,
+      "viewSha256": null,
+      "viewBytes": null,
+      "roleGuidancePresent": null,
+      "cloneClean": true,
+      "cloneDetachedHead": true,
+      "cloneGitCommonDir": "/private/tmp/pf-token-02-eval-01/clones/T4-F/.git",
+      "cloneShallow": true,
+      "cloneRefs": [],
+      "cloneMustNotContainAbsent": true,
+      "nodeModules": {
+        "path": "/private/tmp/pf-token-02-eval-01/clones/T4-F/node_modules",
+        "isSymlink": false,
+        "isDirectory": true,
+        "gitIgnoredByBaselineGitignorePattern": true,
+        "copiedFromPrivate": "/private/tmp/pf-token-02-eval-01/node_modules",
+        "note": "separate gitignored dev-dependency copy per clone; git status stays clean; tsc resolvable"
+      }
+    },
+    {
+      "key": "T4-V",
+      "taskLabel": "T4",
+      "kind": "ROLE_VIEW",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T4-V",
+      "cloneRealPath": "/private/tmp/pf-token-02-eval-01/clones/T4-V",
+      "cloneHead": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "dispatchId": "pf-token-02-eval-01-T4-ROLE_VIEW",
+      "workdir": "/private/tmp/pf-token-02-eval-01/clones/T4-V",
+      "baseline": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+      "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T4-V.json",
+      "runtimeSha256": "e9a445c3f82773965ac9143fc5fcca45bb39d452ad33264dfe2c52aaf58d67be",
+      "runtimeBytes": 524,
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T4-V.txt",
+      "promptSha256": "3f8f0b8f4b1a31434806477440d8942ea137987ad1617308896b9c857fa38bb0",
+      "promptBytes": 13192,
+      "contractPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/contracts/T4-V.md",
+      "contractSha256": "dfe304046001e31476f7e5edce48dc576a34c4e73b7c3461023e67da60b5a82c",
+      "contractBytes": 11975,
+      "viewPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/views/T4-V.txt",
+      "viewSha256": "3f8f0b8f4b1a31434806477440d8942ea137987ad1617308896b9c857fa38bb0",
+      "viewBytes": 13192,
+      "roleGuidancePresent": true,
+      "cloneClean": true,
+      "cloneDetachedHead": true,
+      "cloneGitCommonDir": "/private/tmp/pf-token-02-eval-01/clones/T4-V/.git",
+      "cloneShallow": true,
+      "cloneRefs": [],
+      "cloneMustNotContainAbsent": true,
+      "nodeModules": {
+        "path": "/private/tmp/pf-token-02-eval-01/clones/T4-V/node_modules",
+        "isSymlink": false,
+        "isDirectory": true,
+        "gitIgnoredByBaselineGitignorePattern": true,
+        "copiedFromPrivate": "/private/tmp/pf-token-02-eval-01/node_modules",
+        "note": "separate gitignored dev-dependency copy per clone; git status stays clean; tsc resolvable"
+      }
+    }
+  ],
+  "cloneMustNotContain": [
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-HARNESS-01",
+    "docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md",
+    "docs/engineering/tasks/PF-TOKEN-02-EVAL-01.frozen",
+    "docs/engineering/evidence/PF-TOKEN-02-EVAL-01",
+    "src/core/eval-harness.ts"
+  ],
+  "ledgerPath": "/private/tmp/pf-token-02-eval-01/ledger.jsonl",
+  "recordsDir": "/private/tmp/pf-token-02-eval-01/records",
+  "runEvidenceRoot": "/private/tmp/pf-token-02-eval-01/run-evidence",
+  "captureRoot": "/private/tmp/pf-token-02-eval-01/captures",
+  "isolationRoot": "/private/tmp/pf-token-02-eval-01/isolations",
+  "resultsPath": "/private/tmp/pf-token-02-eval-01/results.json",
+  "runLabel": "pf-token-02-eval-01",
+  "activation": {
+    "recordPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/evidence/PF-TOKEN-02-EVAL-01/activation.json",
+    "recordRelativePath": "docs/engineering/evidence/PF-TOKEN-02-EVAL-01/activation.json",
+    "writtenBySetup": false,
+    "requirement": "ops-only activation record; must cite this lock file SHA-256 and record admitted=0 on the new ledger before the first request; activation record is NOT part of setup"
+  },
+  "offlineVerification": {
+    "configLoaded": true,
+    "prepareCommand": "node src/tools/eval-matrix.ts prepare --config=docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/config.json --json",
+    "prepareExitCode": 0,
+    "prepareOutcomes": "all 8 arms clone=verified runtime=verified prompt=verified on final re-run",
+    "promptRuntimeHashesChecked": true,
+    "noRealModelRequestMade": true,
+    "relayHealthCheck": "production relay started on 127.0.0.1:58321 (listener 127.0.0.1 only), GET /healthz returned 200 JSON, stopped; no upstream call",
+    "wrapperFakeLocalServerTest": "run-dsh.mjs -> pinned @deepseek-ai/dsh@0.2.2-rc.5 via node lib/bin.js against a loopback fake Anthropic server only: exit 0, stdout OK, stderr empty; it sent POST /anthropic/v1/messages with model deepseek-v4-flash, max_tokens 4096, stream true, 12 tools (bash, edit, glob, grep, job_kill, job_list, job_output, read, read_image, todo_write, working_directory, write), header x-api-key present; a prompt nonce appeared exactly once in messages; no real provider was contacted",
+    "relayFakeUpstreamTest": "test-only copy of upstream-relay.mjs with only the upstream constants/protocol switched to a loopback http fake server: GET /healthz 200 JSON; other path 404; GET allowed path 404; POST /anthropic/v1/messages -> fake upstream 200 + SSE streamed to client; upstream saw exactly one POST /anthropic/v1/messages with byte-identical body (sha256 match), x-api-key/anthropic-version/content-type forwarded, host rewritten, content-length preserved; POST /v1/messages -> 404 with no upstream hit",
+    "verdict": "offline only; real upstream/provider connectivity and real model behavior are NOT verified by setup"
+  },
+  "unverifiedAndRisks": [
+    "DSH version: frozen executor uses pinned @deepseek-ai/dsh@0.2.2-rc.5 (same package/version as models.json executors.dsh -> scripts/executors/dsh-headless.sh npx invocation), copied from the local npx cache into EVAL_ROOT and version-verified (--version prints 0.2.2-rc.5; package.json 0.2.2-rc.5). The installed desktop app /Applications/DSH NEXT.app (0.3.0-rc.3) is NOT used. The wrapper execve()s /usr/local/bin/node lib/bin.js directly with the same headless arguments rather than re-invoking npx: an npx --offline --version probe failed ENOTCACHED because npm wants registry metadata. Whether the registry currently serves the same 0.2.2-rc.5 tarball was not re-verified at setup time; the local copied tree is the frozen pin.",
+    "Answer isolation is procedural only, NOT OS-enforced: the grader and eval task artifacts live in the source repository working tree (/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/...), which the same host user can read. Each clone is shallow (depth 1), has zero refs and its object database contains no grader (all cloneMustNotContain paths absent from fs and HEAD), prompts contain no grader content/key, and each clone node_modules is a real gitignored directory copied from a private EVAL_ROOT copy (not a link into the source repo); but a model process with filesystem access outside the clone could still read the source repo path. The DSH sandbox isolation was not independently verified to block that.",
+    "Real provider connectivity/TLS/DNS/credential validity/SSE behavior through the relay was not tested (setup must not call the real provider); only loopback fake-server tests were done.",
+    "The real harness ledger has not been initialized by setup; real reserve/settle/stop behavior is covered only by the accepted offline harness tests.",
+    "The pinned DSH 0.2.2-rc.5 sent header x-api-key (not Authorization: Bearer) to the configured Anthropic-compatible baseURL with anthropic-version and 12 tools; whether the live DeepSeek endpoint accepts this exact request shape is unverified until the first approved real invocation.",
+    "approvedExtensionMinutes=15 is recorded in runtime JSON but the harness has no extension mechanism; executor timeoutMs is 1800000 ms for both arms.",
+    "Clones are shallow (depth 1) with no origin/refs; git operations needing full history would be limited. Both arms have the identical layout.",
+    "Clones contain a gitignored real node_modules directory copied from /private/tmp/pf-token-02-eval-01/node_modules (dev deps, 36 MB) so the frozen self_check typecheck can resolve tsc; git status stays clean. A symlink variant was rejected because git status showed ?? node_modules (baseline .gitignore has the trailing-slash directory pattern).",
+    "BOOK_ID_MISMATCH history: the first prepare attempt failed because the eval book frontmatter titles did not bind task ids; lead had Astra revise the four books and commit 15b433e6a6adf7a9744f63a4a482bfcc6c1718e0, then setup updated config hashes and re-ran prepare successfully. The pre-fix partial attempt is kept outside the repo at /private/tmp/pf-token-02-eval-01/pre-fix-attempt1/. No real invocation happened before the fix."
+  ],
+  "secrets": "No API key, token, credential value, grader content or expected answer is stored in this lock. Only the non-secret credential file path is listed in config.executor.env."
+}

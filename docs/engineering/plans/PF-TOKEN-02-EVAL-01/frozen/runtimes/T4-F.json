@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TOKEN-02-EVAL-01-T4",
+  "planVersion": 1,
+  "dispatchId": "pf-token-02-eval-01-T4-FULL_DISPATCH",
+  "role": "builder",
+  "workdir": "/private/tmp/pf-token-02-eval-01/clones/T4-F",
+  "sourceHead": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+  "sourceTree": "a83656aba98232b438eb17b6d41430a1e27f6c7d",
+  "baseline": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+  "budget": {
+    "approvedMinutes": 30,
+    "approvedExtensionMinutes": 15,
+    "approvalRef": "LEAD-P3-BUDGET-2026-12-23"
+  }
+}

@@ -1,0 +1,62 @@
+# PF-TOKEN-02-EVAL-01 frozen headless profile patch.
+# Written by frozen/executor/run-dsh.mjs into each harness-provided fresh DSH_HOME.
+# __PF_EVAL_PROXY_BASE__ is replaced at runtime by the harness proxy base URL.
+# Enabled: bash, filesystem, search, jobs, todo, cwd context.
+# Disabled: web, skills, subagents, title, telemetry, retry, agent instructions.
+- id: llm-deepseek
+  config:
+    baseURL: __PF_EVAL_PROXY_BASE__/anthropic
+    maxTokens: 4096
+    defaultContextWindow: 131072
+    thinking: disabled
+    reasoningEffort: off
+    streamIdleTimeoutMs: 90000
+    models:
+      - id: deepseek-v4-flash
+        name: DeepSeek V4 Flash
+        contextWindow: 131072
+        maxTokens: 4096
+        inputModalities: [text]
+    retryPolicy:
+      mode: normal
+      maxRetries: 0
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: deepseek-v4-flash
+- id: session-title-llm
+  disabled: true
+- id: llm-retry
+  disabled: true
+- id: otel
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+- id: agent-instructions
+  disabled: true
+- id: plan-mode
+  disabled: true
+- id: skill
+  disabled: true
+- id: skill-filesystem
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: upstream-skills
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: tool-agent-team
+  disabled: true

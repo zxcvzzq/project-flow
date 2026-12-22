@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "kind": "pf-eval-harness-config",
+  "rootDir": "/private/tmp/pf-token-02-eval-01",
+  "sourceRepo": "/Applications/My_everything/dsh/project-flow",
+  "evalSourceBase": "b2a25d567ec485b719eb5f4426d7b8f4795c12d2",
+  "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+  "runtime": {
+    "approvedMinutes": 30,
+    "approvedExtensionMinutes": 15
+  },
+  "tasks": [
+    {
+      "label": "T1",
+      "taskPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T1.task.json",
+      "taskSha256": "747200850cc0ce327304349495afa5d96619d5a09788871c81c6563b59b1ebfd",
+      "bookPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T1.md",
+      "bookSha256": "243cd02a4572175ef1b1f4cffca2132bc382e1e1ab84e2b43b90f092d92762d5"
+    },
+    {
+      "label": "T2",
+      "taskPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T2.task.json",
+      "taskSha256": "b5df6025129f47619abc210a7907fa15fa0b7a4f6675eeb70c96ed71e8bf71ad",
+      "bookPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T2.md",
+      "bookSha256": "23fd17bac4cfd8f968fa944529d9ce489e76a787bee3e8d4e070d7921513de66"
+    },
+    {
+      "label": "T3",
+      "taskPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T3.task.json",
+      "taskSha256": "d7cf3e8e4732909747229ffa59af013f0f031c8c364cacb5a988f33a972a3344",
+      "bookPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T3.md",
+      "bookSha256": "8c8f2d305838e48b54fa1511996783ad1e247aa55099d2c4a4d0ee1c38f6fa7e"
+    },
+    {
+      "label": "T4",
+      "taskPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T4.task.json",
+      "taskSha256": "d24fa6ffa959ed015413c4be1ee055baaafbc470bf49934154212eb24c1d16cf",
+      "bookPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/任务书-PF-TOKEN-02-EVAL-01-T4.md",
+      "bookSha256": "fe33cb689f890508fe072e7c8f9f97325ee1667ad539d06480ba7d4c25cd4057"
+    }
+  ],
+  "arms": [
+    {
+      "key": "T1-F",
+      "taskLabel": "T1",
+      "kind": "FULL_DISPATCH",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T1-F",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T1-F.json",
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T1-F.txt",
+      "dispatchId": "pf-token-02-eval-01-T1-FULL_DISPATCH"
+    },
+    {
+      "key": "T1-V",
+      "taskLabel": "T1",
+      "kind": "ROLE_VIEW",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T1-V",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T1-V.json",
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T1-V.txt",
+      "dispatchId": "pf-token-02-eval-01-T1-ROLE_VIEW",
+      "contractPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/contracts/T1-V.md",
+      "viewPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/views/T1-V.txt"
+    },
+    {
+      "key": "T2-F",
+      "taskLabel": "T2",
+      "kind": "FULL_DISPATCH",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T2-F",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T2-F.json",
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T2-F.txt",
+      "dispatchId": "pf-token-02-eval-01-T2-FULL_DISPATCH"
+    },
+    {
+      "key": "T2-V",
+      "taskLabel": "T2",
+      "kind": "ROLE_VIEW",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T2-V",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T2-V.json",
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T2-V.txt",
+      "dispatchId": "pf-token-02-eval-01-T2-ROLE_VIEW",
+      "contractPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/contracts/T2-V.md",
+      "viewPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/views/T2-V.txt"
+    },
+    {
+      "key": "T3-F",
+      "taskLabel": "T3",
+      "kind": "FULL_DISPATCH",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T3-F",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T3-F.json",
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T3-F.txt",
+      "dispatchId": "pf-token-02-eval-01-T3-FULL_DISPATCH"
+    },
+    {
+      "key": "T3-V",
+      "taskLabel": "T3",
+      "kind": "ROLE_VIEW",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T3-V",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T3-V.json",
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T3-V.txt",
+      "dispatchId": "pf-token-02-eval-01-T3-ROLE_VIEW",
+      "contractPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/contracts/T3-V.md",
+      "viewPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/views/T3-V.txt"
+    },
+    {
+      "key": "T4-F",
+      "taskLabel": "T4",
+      "kind": "FULL_DISPATCH",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T4-F",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T4-F.json",
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T4-F.txt",
+      "dispatchId": "pf-token-02-eval-01-T4-FULL_DISPATCH"
+    },
+    {
+      "key": "T4-V",
+      "taskLabel": "T4",
+      "kind": "ROLE_VIEW",
+      "clonePath": "/private/tmp/pf-token-02-eval-01/clones/T4-V",
+      "runtimePath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/runtimes/T4-V.json",
+      "promptPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prompts/T4-V.txt",
+      "dispatchId": "pf-token-02-eval-01-T4-ROLE_VIEW",
+      "contractPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/contracts/T4-V.md",
+      "viewPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/views/T4-V.txt"
+    }
+  ],
+  "runOrder": [
+    "T1-F",
+    "T1-V",
+    "T2-F",
+    "T2-V",
+    "T3-V",
+    "T3-F",
+    "T4-V",
+    "T4-F"
+  ],
+  "executor": {
+    "command": "/usr/local/bin/node",
+    "args": [
+      "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs"
+    ],
+    "env": {
+      "PF_EVAL_PROXY_BASE_URL": "{proxyBaseUrl}",
+      "PF_EVAL_KEY_FILE": "/Users/zhuzhaoqi/.dsh/.env",
+      "PATH": "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    },
+    "timeoutMs": 1800000
+  },
+  "proxy": {
+    "listenHost": "127.0.0.1",
+    "listenPort": 0,
+    "requestPath": "/anthropic/v1/messages",
+    "upstreamUrl": "http://127.0.0.1:58321/anthropic/v1/messages",
+    "model": "deepseek-v4-flash",
+    "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+    "unit": "u",
+    "totalCap": 360444000,
+    "perRequestCap": 80000000,
+    "armSettledCapU": 40000000,
+    "armRequestCap": 32,
+    "upstreamTimeoutMs": 1740000,
+    "maxResponseBytes": 16777216,
+    "ledgerPath": "/private/tmp/pf-token-02-eval-01/ledger.jsonl",
+    "recordsDir": "/private/tmp/pf-token-02-eval-01/records",
+    "rates": {
+      "inputMiss": 300,
+      "cacheHit": 6,
+      "cacheWrite": 300,
+      "output": 1200
+    }
+  },
+  "permissions": [
+    "read-repository",
+    "write-allowed-paths",
+    "execute-verification-commands"
+  ],
+  "frozenFiles": [
+    {
+      "label": "models-eval",
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/models-eval.json",
+      "sha256": "2d29e3858a2c5dd0afe5c3ac13259643417f9744a2722cd2d29474c6c251fe00"
+    },
+    {
+      "label": "executor-wrapper",
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/run-dsh.mjs",
+      "sha256": "4bc81e1aa7ac00ce048dabdf1ec2bca117b151abba747f66c865d62535657da3"
+    },
+    {
+      "label": "headless-profile-patch",
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/headless-profile.patch.yml",
+      "sha256": "1f6d51bdd367fc95e1db19674aca27ddf7e62a947fa4b963a956ccd341a03f1c"
+    },
+    {
+      "label": "upstream-relay",
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/upstream-relay.mjs",
+      "sha256": "ea1fbef0cb7033a3339d0491454b6f77518a8be3b9345e96cfa20cdd8695169b"
+    },
+    {
+      "label": "executor-readme",
+      "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/executor/README.md",
+      "sha256": "1bd96e5438438f43dae948762b0ea37ad53d57e3595f5a73aa98431f5483412a"
+    },
+    {
+      "label": "repo-models-json",
+      "path": "/Applications/My_everything/dsh/project-flow/models.json",
+      "sha256": "f1121ed64d8ae40dcfe32cff77ddde9935c662de3adaad000d3f72f04dfade9e"
+    }
+  ],
+  "cloneMustNotContain": [
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen",
+    "docs/engineering/plans/PF-TOKEN-02-EVAL-HARNESS-01",
+    "docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md",
+    "docs/engineering/tasks/PF-TOKEN-02-EVAL-01.frozen",
+    "docs/engineering/evidence/PF-TOKEN-02-EVAL-01",
+    "src/core/eval-harness.ts"
+  ],
+  "runLabel": "pf-token-02-eval-01",
+  "runEvidenceRoot": "/private/tmp/pf-token-02-eval-01/run-evidence",
+  "captureRoot": "/private/tmp/pf-token-02-eval-01/captures",
+  "isolationRoot": "/private/tmp/pf-token-02-eval-01/isolations",
+  "resultsPath": "/private/tmp/pf-token-02-eval-01/results.json",
+  "preparedManifestPath": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prepared-manifest.json"
+}
