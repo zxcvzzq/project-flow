@@ -61,6 +61,13 @@ import type { DeliveryFailure } from '../core/delivery.ts';
 import { checkReturn } from './check-return.ts';
 import { captureRunUsage, summarizeRunUsage } from '../core/run-usage.ts';
 import type { RunUsage } from '../core/run-usage.ts';
+import {
+  reserveRunBudgetAttempt,
+  resolveRunBudget,
+  settleRunBudgetAttempt,
+} from './run-budget.ts';
+import { RUN_BUDGET_AUTHORITY, runBudgetRequestId } from '../core/run-budget.ts';
+import type { RunBudgetAttemptSummary, RunBudgetSummary } from '../core/run-budget.ts';
 
 export { AGENT_RUN_LOG_RELATIVE, QUOTA_LOG_RELATIVE } from '../core/agent-runs.ts';
 
@@ -126,6 +133,10 @@ export interface RunOptions {
   bookPath?: string;
   /** `--dry-run`: print the commands and candidate order only; start no process and write no ledger. */
   dryRun: boolean;
+  /** Explicit budget ledger (`--budget-ledger`); paired with budgetApprovalRef, never defaulted. */
+  budgetLedger?: string;
+  /** Explicit approval reference (`--budget-approval-ref`); must match the ledger's approvalRef. */
+  budgetApprovalRef?: string;
   /**
    * `--policy`: PF-ROUTING-02C-JOIN shadow/opt-in mode.
    * 'off' (default) never touches the v1 scorer; 'shadow' compares it read-only;
@@ -216,6 +227,8 @@ export interface RunResult {
     path: string;
     message: string;
   }>;
+  /** Present only when both explicit budget options enabled the local-only gate. */
+  budget?: RunBudgetSummary;
 }
 
 function resolveFrom(cwd: string, filePath: string): string {
@@ -442,6 +455,15 @@ function applyV1Chain(candidates: string[], order: readonly string[]): string[] 
  * failures are recorded in attempts, not thrown.
  */
 export function runTask(options: RunOptions): RunResult {
+  const budgetResolution = resolveRunBudget({
+    ...(options.budgetLedger !== undefined ? { ledger: options.budgetLedger } : {}),
+    ...(options.budgetApprovalRef !== undefined ? { approvalRef: options.budgetApprovalRef } : {}),
+    cwd: options.cwd,
+  });
+  if (budgetResolution.kind === 'error') {
+    throw new RunInputError(budgetResolution.error.message, budgetResolution.error.hint, budgetResolution.error.path);
+  }
+  const budgetContext = budgetResolution.kind === 'enabled' ? budgetResolution : undefined;
   let admission: E1AdmissionSnapshot;
   if (options.snapshot !== undefined) {
     admission = options.snapshot;
@@ -714,7 +736,19 @@ export function runTask(options: RunOptions): RunResult {
   let runOk = false;
   let deliveryFailure: DeliveryFailure | undefined;
   let terminalCheckReturn: RunResult['checkReturn'];
+  const budgetSummary: RunBudgetSummary | undefined = budgetContext === undefined
+    ? undefined
+    : {
+        authority: RUN_BUDGET_AUTHORITY,
+        approvalRef: budgetContext.approvalRef,
+        unit: budgetContext.state.unit,
+        ledger: budgetContext.ledger,
+        attempts: [],
+      };
+  let budgetStop = false;
+  let unsettledBudgetAttempt: RunBudgetAttemptSummary | undefined;
 
+  try {
   for (let index = 0; index < limit; index += 1) {
     const modelId = candidates[index] as string;
     // Delivery verdicts belong to one attempt (ledger rows too): a sealed crash must not
@@ -789,6 +823,21 @@ export function runTask(options: RunOptions): RunResult {
       attempt: attemptNumber,
       receiptPath,
     };
+
+    // PF-RUN-BUDGET-01 C2: reserve before the runner's queue/start rows and any
+    // executor spawn. A rejection stops the run without writing this attempt
+    // to the dispatch/quota ledgers or trying later candidates.
+    if (budgetContext !== undefined && budgetSummary !== undefined) {
+      const requestId = runBudgetRequestId(runId, attemptNumber);
+      const reservation = reserveRunBudgetAttempt(budgetContext.ledger, requestId, attemptNumber);
+      budgetSummary.attempts.push(reservation.record);
+      if (!reservation.ok) {
+        if (reservation.error !== undefined) budgetSummary.error = reservation.error;
+        budgetStop = true;
+        break;
+      }
+      unsettledBudgetAttempt = reservation.record;
+    }
 
     // PF-RUN-FACTS-01: persist the queue and observed start before spawning so an
     // interrupted attempt leaves a real start row behind instead of disappearing.
@@ -1051,6 +1100,35 @@ export function runTask(options: RunOptions): RunResult {
     });
     attempts.push({ index: attemptNumber, model: modelId, executor, ...outcome, usage });
 
+    // PF-RUN-BUDGET-01 C3/C4: settle the reservation created for this attempt
+    // before any next attempt/reserve. Only a normally terminated process may
+    // report complete=true; usage is passed only for a strict tokens ledger with
+    // a known non-negative safe-integer total (otherwise the gate charges the cap).
+    if (budgetContext !== undefined && unsettledBudgetAttempt !== undefined) {
+      const pending = unsettledBudgetAttempt;
+      unsettledBudgetAttempt = undefined;
+      const processCompleted = result.status !== null && !timedOut && spawnError === undefined;
+      const settled = settleRunBudgetAttempt({
+        ledger: budgetContext.ledger,
+        requestId: pending.requestId,
+        attempt: attemptNumber,
+        unit: budgetContext.state.unit,
+        usage,
+        completed: processCompleted,
+        reserved: pending.reserved,
+      });
+      Object.assign(pending, settled);
+      if (settled.error !== undefined) {
+        if (budgetSummary !== undefined) budgetSummary.error = settled.error;
+        budgetStop = true;
+        runOk = false;
+      }
+      if (settled.exceeded) {
+        budgetStop = true;
+        runOk = false;
+      }
+    }
+
     const lifecycleFields = {
       project: projectLabel,
       projectKey: activeLedger?.projectKey ?? '',
@@ -1099,6 +1177,7 @@ export function runTask(options: RunOptions): RunResult {
       }
     }
 
+    if (budgetStop) break;
     if (failure === 'none' && delivered) {
       break;
     }
@@ -1107,6 +1186,25 @@ export function runTask(options: RunOptions): RunResult {
       break;
     }
     if (failure !== 'quota') break;
+  }
+  } catch (error) {
+    // A local failure after a successful reserve must settle as the worst-case
+    // incomplete attempt before the error reaches the caller; never leave active.
+    if (budgetContext !== undefined && unsettledBudgetAttempt !== undefined) {
+      const pending = unsettledBudgetAttempt;
+      unsettledBudgetAttempt = undefined;
+      const settled = settleRunBudgetAttempt({
+        ledger: budgetContext.ledger,
+        requestId: pending.requestId,
+        attempt: pending.attempt,
+        unit: budgetContext.state.unit,
+        completed: false,
+        reserved: pending.reserved,
+      });
+      Object.assign(pending, settled);
+      if (settled.error !== undefined && budgetSummary !== undefined) budgetSummary.error = settled.error;
+    }
+    throw error;
   }
 
   return {
@@ -1152,6 +1250,7 @@ export function runTask(options: RunOptions): RunResult {
       : {}),
     ...(ledgerWarnings.length > 0 ? { ledgerWarnings } : {}),
     ...(ledgerDiagnostics.length > 0 ? { ledgerDiagnostics } : {}),
+    ...(budgetSummary !== undefined ? { budget: budgetSummary } : {}),
   };
 }
 
@@ -1213,6 +1312,21 @@ export function renderRunReport(result: RunResult, dir: string, dryRun: boolean)
       lines.push(`  ${candidate.alias} score=${candidate.score} probability=${candidate.displayPercent}`);
     }
     for (const diagnostic of result.shadow.diagnostics) lines.push(`  note: ${diagnostic}`);
+  }
+  if (result.budget !== undefined) {
+    lines.push(
+      `Budget (local-only, not provider billing): authority=${result.budget.authority}` +
+        ` approvalRef=${result.budget.approvalRef} unit=${result.budget.unit}`,
+    );
+    for (const entry of result.budget.attempts) {
+      const outcome = entry.error !== undefined
+        ? `error=${entry.error.code}: ${entry.error.message}`
+        : `charged=${String(entry.charged)} reason=${String(entry.reason)} exceeded=${String(entry.exceeded)}`;
+      lines.push(`  budget attempt ${entry.attempt}: requestId=${entry.requestId} ${outcome}`);
+    }
+    if (result.budget.error !== undefined && !result.budget.attempts.some((entry) => entry.error !== undefined)) {
+      lines.push(`  budget error [${result.budget.error.code}]: ${result.budget.error.message}`);
+    }
   }
   // PF-EFF-04: a ledger row that could not be written must be visible, not swallowed.
   for (const warning of result.ledgerWarnings ?? []) lines.push(`warning: ${warning}`);

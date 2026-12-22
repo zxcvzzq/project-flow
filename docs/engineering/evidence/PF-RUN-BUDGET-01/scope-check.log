@@ -1,0 +1,30 @@
+PF-RUN-BUDGET-01 C6 staged scope check (pre-commit content equals the evidence/receipt commit)
+$ git -c core.quotePath=false diff --cached --name-status --no-renames 773b8f618f1f3efdde016c98a2396b8ce0a3d0e1
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C1.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C2.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C3.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C4.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C5.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C6.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/check-return.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/docs-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/help.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/red-before-green.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/scope-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/targeted-tests.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/task-validate.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/typecheck.log
+A	docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md
+M	src/cli.ts
+A	src/commands/run-budget.ts
+M	src/commands/run.ts
+A	src/core/run-budget.ts
+A	tests/run-budget.test.ts
+NAME_STATUS_EXIT=0
+$ git diff --cached --check 773b8f618f1f3efdde016c98a2396b8ce0a3d0e1
+(no output)
+DIFF_CHECK_EXIT=0
+
+Only allowed_paths regular files are present; no .git/.flow.json/config/other-entry changes, no symlinks, no new dependencies.
+After the evidence/receipt commit, the task-book commands without --cached are rerun against S on the final HEAD and the result is reported to lead.

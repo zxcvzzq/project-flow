@@ -1,0 +1,35 @@
+PF-RUN-BUDGET-01 red-before-green evidence
+(actual command runs during this builder attempt; outputs quoted from the tool results)
+
+RED 1 -- first complete run of the new suite, before the CLI top-level help text was updated and before two test-script issues were corrected:
+$ node --test tests/run-budget.test.ts
+exit 1
+tests 24
+pass 21
+fail 3
+  x C1: help lists both budget options  (top-level `flow help` did not yet list --budget-ledger/--budget-approval-ref)
+  x C2/C3: reserve exists before lifecycle rows and spawn ... (observer test expected two rows; lifecycle writer replaces queued with started)
+  x C4: a downstream receipt validation failure still settles ... (test used an empty executor script, rejected as config error)
+
+GREEN 1 -- same command after the CLI help update and correcting the two test scripts:
+$ node --test tests/run-budget.test.ts
+exit 0
+tests 24
+pass 24
+fail 0
+cancelled 0
+skipped 0
+todo 0
+
+GREEN 2 -- final implementation, required combined targeted command:
+$ node --test tests/run-budget.test.ts tests/run.test.ts
+exit 0
+tests 80
+pass 80
+fail 0
+cancelled 0
+skipped 0
+todo 0
+duration_ms 20062.018375
+
+Final logs: targeted-tests.log (combined), full-check.log (full npm run check).
