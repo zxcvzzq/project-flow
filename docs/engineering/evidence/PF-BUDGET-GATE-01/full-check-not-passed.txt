@@ -1,0 +1,20 @@
+PF-BUDGET-GATE-01 全量自检未通过/未取得终态记录（如实摘录）
+============================================================================
+命令: npm run check （cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-budget-gate-01）
+已执行步骤: npm run typecheck && npm test（npm test = node --test tests/*.test.ts）
+启动后由后台任务运行；lead 通知因 3 个 worktree 同时跑全量 check 造成 load ~227、时序/性能/flaky 误红，
+lead 凭日志路径终止了含本支在内的进程组。本支未重跑（按 lead 指示）。
+实际终态: 后台任务 status=killed, signal=SIGTERM；日志中不存在 FULL_CHECK_EXIT 行。
+中断前日志行数: 约 2100 行。
+
+中断前日志中出现的失败（仅记录事实，不作为通过依据，也不在并发争用下归因于本实现）:
+- tests/fixed-layout-init.test.ts  'Promise resolution is still pending but the event loop has already resolved'
+- tests/project-status.test.ts  'Promise resolution is still pending but the event loop has already resolved'
+- tests/managed-job-cli.test.ts M4 restart recovery: AssertionError actual ['succeeded:a1'] expected []
+
+本任务新增的 tests/budget-gate.test.ts 在中断前已全部出现 ✔（37/37 行见 budget-gate.test.log 的来源日志）；
+单独运行 node --test tests/budget-gate.test.ts exit 0（37 pass / 0 fail，日志 budget-gate.test.log）。
+typecheck 单独运行 exit 0（日志 typecheck.log）。
+
+结论：全量 npm run check 未取得通过，未验证；需 lead 在独占、全权限环境于实现提交
+63f4c0e1452446d4e9514ea874b1b5ffa540753f 上复跑。

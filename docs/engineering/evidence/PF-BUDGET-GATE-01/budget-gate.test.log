@@ -1,0 +1,46 @@
+✔ init rejects a missing approval reference without creating a ledger (987.210667ms)
+✔ init rejects missing unit, missing caps and missing ledger path (2551.557834ms)
+✔ init rejects zero, negative, fractional, exponent, padded and unsafe caps (14115.313083ms)
+✔ init rejects empty or whitespace approval-ref and unit (3162.849625ms)
+✔ init writes one explicit local-only header event and reports the approved state (722.439416ms)
+✔ init refuses to re-initialize an existing ledger without changing its bytes (1509.700708ms)
+✔ status is read-only and matches pure replay of the ledger (2244.083458ms)
+✔ reserve reserves exactly the per-request cap and blocks a second active request (3086.792583ms)
+✔ reserve accepts the exact total boundary and reports zero remaining (3304.163917ms)
+✔ reserve rejects when remaining is one below the per-request cap (3531.363708ms)
+✔ reserve rejects duplicate request ids while active and after settlement (3055.467459ms)
+✔ settle with complete and zero usage releases the whole reservation (2191.9705ms)
+✔ settle with complete partial usage accumulates spend and releases the difference (4438.087667ms)
+✔ settle with complete usage equal to the cap is not exceeded (2172.670125ms)
+✔ settle without usage charges the full worst-case reservation and records the reason (1469.999875ms)
+✔ settle without completion charges the full reservation even when valid usage is supplied (2273.575666ms)
+✔ settle with explicit incomplete charges the full reservation (1878.407083ms)
+✔ settle with neither completion nor usage charges the full reservation (2246.617458ms)
+✔ settle with usage above the cap records actual spend, marks exceeded and blocks later reserves (2879.909792ms)
+✔ settle rejects invalid usage values without changing the ledger (7187.747625ms)
+✔ settle rejects when there is no active request or the request is not active (3824.174833ms)
+✔ repeating the same settle is idempotent and never charges twice (4250.337959ms)
+✔ a conflicting repeat of settle is rejected without changing state (6287.710458ms)
+✔ settle rejects conflicting flags and missing ledgers without creating state (5136.216834ms)
+✔ restart replay reconstructs the same state without re-reserving or double charging (4592.046791ms)
+✔ zero-byte ledger fails closed without repair or new events (2369.074083ms)
+✔ truncated ledger fails closed without truncation, repair or append (3495.789ms)
+✔ malformed JSON line fails closed with its line number (1701.384708ms)
+✔ missing header fails closed (1635.088875ms)
+✔ unknown event type, unknown version and unexpected fields fail closed (2611.17475ms)
+✔ conflicting duplicate events fail closed and are never skipped (10793.55975ms)
+✔ fsync failure is reported and leaves the ledger unchanged (init, reserve, settle) (7313.194542ms)
+✔ two concurrent reserve processes allow exactly one active request (2826.519125ms)
+✔ budget gate sources expose no forwarding entrypoint, env fallback or default cap (0.6815ms)
+✔ fake executor hook is never invoked for rejected reservations (8539.992208ms)
+✔ unknown commands, reset/recharge, missing flags and stray arguments exit 2 without stack traces (7652.568833ms)
+✔ human-readable success and error modes stay stackless and non-zero on rejection (2345.593084ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141111.385959
+TARGET_EXIT=0
