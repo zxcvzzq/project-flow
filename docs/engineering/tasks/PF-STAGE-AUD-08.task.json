@@ -1,0 +1,443 @@
+{
+  "id": "PF-STAGE-AUD-08",
+  "title": "B4 D2 离线评估 harness 独立交付审计：PF-TOKEN-02-EVAL-HARNESS-01",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-TOKEN-02-EVAL-HARNESS-01"
+  ],
+  "role": "auditor",
+  "owner": "independent-auditor",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "79bcb30133536a299a9332dde4ab7dfa184533b2",
+    "tree": "24b2bcf50e9c98a3f2b0dce342c9752bf910f718"
+  },
+  "objective": "对 B4 D2 离线评估 harness 单包 PF-TOKEN-02-EVAL-HARNESS-01 做独立只读交付审计：固定 S7=79bcb30133536a299a9332dde4ab7dfa184533b2、链 S7→I=80ab33f2c4f7c142d31e639448b520e5bc2b2d9e→D=4c6d504866764b36537acf0c4f97fc634383cec5，核 tree/clean、status=DONE、verified_against=I；核 task/book 的 canonical 摘要及 S7/D 字节；按 13 路径核 allowed_paths/forbidden、doc_impact 与只读边界；重跑 final check-return；逐条抽验被审包 C1–C6 证据并实际运行三份新测试（37 项）、typecheck、docs:check；独立读回 builder 的定向/全量及 ENOSPC 失败日志，明确 lead 未另跑全量；只审此一包并给一个 ACCEPTED / CHANGES_REQUESTED / BLOCKED 结论与 P0/P1/P2 Findings。仅写本审计回执/证据，不改被审内容；不把离线 harness 单包说成 D2 已执行、真实模型/外网/宿主、完整 E1 或 E3/E4 已验收。",
+  "required_reading": [
+    {
+      "path": "skills/project-flow-auditor/SKILL.md",
+      "section": "auditor 只读职责、三选一结论与回执必需节"
+    },
+    {
+      "path": "AGENTS.md",
+      "section": "仓库角色、路径、交付、经验、硬规则"
+    },
+    {
+      "path": "docs/engineering/plans/PF-FIXED-LAYOUT.md",
+      "section": "E1 固定布局与评估 harness 的边界背景"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261222/PLAN.md",
+      "section": "当前阶段计划与评估 harness 的位置"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261222/LEAD-DECISION-P3-BUDGET-2026-12-23.md",
+      "section": "D2 预算/批准范围背景（本包不执行 D2）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-STAGE-AUD-07.task.json",
+      "section": "上一独立审计任务包格式参照"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-STAGE-AUD-07.md",
+      "section": "上一独立审计任务书格式参照"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-STAGE-AUD-07.md",
+      "section": "上一审计回执格式参照"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-STAGE-AUD-07/**",
+      "section": "上一审计证据结构参照"
+    },
+    {
+      "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/预登记-PF-TOKEN-02-EVAL-01.md",
+      "section": "D2 预登记；本包只读背景，不审 D2 执行"
+    },
+    {
+      "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/MANIFEST.json",
+      "section": "D2 四题/固定输入的只读上下文（不被本 harness builder 改写）"
+    },
+    {
+      "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs",
+      "section": "D2 隐藏 grader 的只读上下文（不进 harness clone/prompt）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json",
+      "section": "D2 任务包的只读上下文（不是本审计对象）"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md",
+      "section": "D2 任务书只读上下文（不是本审计对象）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-TOKEN-02-EVAL-HARNESS-01.task.json",
+      "section": "被审任务包（唯一机器判据，S7 原文）"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-HARNESS-01.md",
+      "section": "被审任务书（S7 原文）"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-HARNESS-01.md",
+      "section": "被审 final 回执（status=DONE，verified_against=I；## 未验证=无）"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/**",
+      "section": "被审六条 C1–C6 证据（final D）"
+    },
+    {
+      "path": "src/core/eval-harness.ts",
+      "section": "被审：离线 eval harness 核心（配置/算术/usage/原始记录）"
+    },
+    {
+      "path": "src/tools/eval-meter-proxy.ts",
+      "section": "被审：loopback 上游计量代理 CLI"
+    },
+    {
+      "path": "src/tools/eval-matrix.ts",
+      "section": "被审：隔离矩阵 prepare/run CLI"
+    },
+    {
+      "path": "tests/eval-harness.test.ts",
+      "section": "被审：core 离线测试（申报 11 个）"
+    },
+    {
+      "path": "tests/eval-meter-proxy.test.ts",
+      "section": "被审：假上游计量代理测试（申报 14 个）"
+    },
+    {
+      "path": "tests/eval-matrix.test.ts",
+      "section": "被审：假 executor 矩阵测试（申报 12 个）"
+    },
+    {
+      "path": "src/core/budget-gate.ts",
+      "section": "已验收依赖：reserve/settle/replay 语义（只读）"
+    },
+    {
+      "path": "src/tools/budget-gate.ts",
+      "section": "已验收依赖 CLI（只读）"
+    },
+    {
+      "path": "src/core/run-evidence.ts",
+      "section": "已验收依赖：begin/seal/verify 与分类（只读）"
+    },
+    {
+      "path": "src/tools/run-evidence.ts",
+      "section": "已验收依赖 CLI（只读）"
+    },
+    {
+      "path": "src/commands/run-evidence.ts",
+      "section": "已验收依赖命令入口（只读）"
+    },
+    {
+      "path": "src/core/exec-contract.ts",
+      "section": "已验收依赖：prompt/runtime 合同（只读）"
+    },
+    {
+      "path": "src/tools/exec-contract.ts",
+      "section": "已验收依赖 CLI（只读）"
+    },
+    {
+      "path": "src/core/role-view.ts",
+      "section": "已验收依赖：ROLE_VIEW 生成（只读）"
+    },
+    {
+      "path": "src/tools/role-view.ts",
+      "section": "已验收依赖 CLI（只读）"
+    },
+    {
+      "path": "src/commands/dispatch.ts",
+      "section": "已验收依赖：FULL_DISPATCH 生成（只读）"
+    },
+    {
+      "path": "src/core/run-continue.ts",
+      "section": "已验收依赖/相邻模块：run-continue 判定（只读）"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "section": "canonicalAuthoringTaskBookDigest 的现行定义"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "任务包/authoring 解析校验只读依据"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "check-return 只读依据"
+    },
+    {
+      "path": "/tmp/pf-targeted-tests.out",
+      "section": "builder 定向测试日志（37/37，外部 /tmp；须独立读回）"
+    },
+    {
+      "path": "/tmp/pf-full-check.out",
+      "section": "builder 前一次全量 ENOSPC exit 1 日志（外部 /tmp；须独立读回）"
+    },
+    {
+      "path": "/tmp/pf-full-check2.out",
+      "section": "builder 成功全量 2355/2355 日志（外部 /tmp；须独立读回）"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-08.md",
+    "docs/engineering/evidence/PF-STAGE-AUD-08/**"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/**",
+    "tests/**",
+    "skills/**",
+    "scripts/**",
+    "plugin/**",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/evidence/PF-STAGE-AUD-01/**",
+    "docs/engineering/evidence/PF-STAGE-AUD-02/**",
+    "docs/engineering/evidence/PF-AUTHOR-ROLE-02/**",
+    "docs/engineering/evidence/PF-EXEC-BRIEF-01/**",
+    "docs/engineering/evidence/PF-RECEIPT-HELPER-01/**",
+    "docs/engineering/evidence/PF-TOKEN-02/**",
+    "docs/engineering/evidence/PF-BUDGET-GATE-01/**",
+    "docs/engineering/evidence/PF-RUN-EVIDENCE-01/**",
+    "docs/engineering/evidence/PF-RUN-CONTINUE-01/**",
+    "docs/engineering/tasks/PF-AUTHOR-ROLE-02.task.json",
+    "docs/engineering/tasks/任务书-PF-AUTHOR-ROLE-02.md",
+    "docs/engineering/tasks/交付-PF-AUTHOR-ROLE-02.md",
+    "docs/engineering/tasks/PF-EXEC-BRIEF-01.task.json",
+    "docs/engineering/tasks/任务书-PF-EXEC-BRIEF-01.md",
+    "docs/engineering/tasks/交付-PF-EXEC-BRIEF-01.md",
+    "docs/engineering/tasks/PF-RECEIPT-HELPER-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RECEIPT-HELPER-01.md",
+    "docs/engineering/tasks/交付-PF-RECEIPT-HELPER-01.md",
+    "docs/engineering/tasks/PF-TOKEN-02.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02.md",
+    "docs/engineering/tasks/交付-PF-TOKEN-02.md",
+    "docs/engineering/tasks/PF-BUDGET-GATE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-BUDGET-GATE-01.md",
+    "docs/engineering/tasks/交付-PF-BUDGET-GATE-01.md",
+    "docs/engineering/tasks/PF-RUN-EVIDENCE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-01.md",
+    "docs/engineering/tasks/交付-PF-RUN-EVIDENCE-01.md",
+    "docs/engineering/tasks/PF-RUN-CONTINUE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-01.md",
+    "docs/engineering/tasks/交付-PF-RUN-CONTINUE-01.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-01.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-01.md",
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-01.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-03.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-03.md",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "models.json",
+    "models.example.json",
+    ".flow.json",
+    ".scratch/**",
+    "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/**",
+    "docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md",
+    "docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-02.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-02.md",
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-02.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-04.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-04.md",
+    "docs/engineering/evidence/PF-STAGE-AUD-03/**",
+    "docs/engineering/evidence/PF-STAGE-AUD-04/**",
+    "docs/engineering/evidence/PF-RUN-BUDGET-01/**",
+    "docs/engineering/tasks/PF-RUN-BUDGET-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md",
+    "docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-05.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-05.md",
+    "docs/engineering/evidence/PF-STAGE-AUD-05/**",
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-05.md",
+    "docs/engineering/evidence/PF-RUN-EVIDENCE-02/**",
+    "docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md",
+    "docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md",
+    "docs/engineering/tasks/PF-STAGE-AUD-06.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-06.md",
+    "docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-02.md",
+    "docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md",
+    "docs/engineering/evidence/PF-RUN-CONTINUE-02/**",
+    "docs/engineering/tasks/PF-STAGE-AUD-07.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-07.md",
+    "docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/**",
+    "docs/engineering/tasks/PF-TOKEN-02-EVAL-HARNESS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-HARNESS-01.md",
+    "docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-HARNESS-01.md",
+    "docs/engineering/evidence/PF-STAGE-AUD-07/**",
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-07.md",
+    "docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md",
+    "docs/engineering/evidence/PF-TOKEN-02-EVAL-01/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "固定水位、提交图与字节绑定。只用只读 git/Node 命令独立复核：S7=79bcb30133536a299a9332dde4ab7dfa184533b2 对象存在且 tree=24b2bcf50e9c98a3f2b0dce342c9752bf910f718；git log --reverse --format='%H %P %s' S7..D 应为唯一链 S7→I=80ab33f2c4f7c142d31e639448b520e5bc2b2d9e（tree=a54c3f17b9cf7c37779d77d40aea6e3a91f5be16）→D=4c6d504866764b36537acf0c4f97fc634383cec5（tree=5b4edc8cc879a7b4f9debbcb2a86c8008581545f），父链逐项一致，S7 是祖先，I/D 对象存在且为 commit；核对 final worktree（起草时 /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-harness-01，branch pf-token-02-eval-harness-01）HEAD=D、git status --porcelain -uall 为空，main 在 S7 且 clean，D 尚未并入 main；不得把“branch contains D”说成已 merge。写出 final 回执 verified_against 实值：80ab33f2c4f7c142d31e639448b520e5bc2b2d9e（I），核可达且不得把 D 或 final 当该字段。明确区分 H：被审 task JSON 的 repo.head=b2a25d567ec485b719eb5f4426d7b8f4795c12d2、repo.tree=a83656aba98232b438eb17b6d41430a1e27f6c7d，均不是 S7，不得拿 H 代替 S7 做 diff/check-return。对 PF-TOKEN-02-EVAL-HARNESS-01.task.json 和任务书在 S7 与 final/D 字节分别求 SHA-256 并确认相同；task=6e8bfc72240ac56874252e677d96b1c719c490a06765b7bbfffa19f6f1c3b646（24028 B），book=07f82124728056e4c38e94d3632b5afad57e494a224b16b4fae64b06d94b2539（13966 B）；须自行读回重算。用当前 canonicalAuthoringTaskBookDigest(taskRaw,bookRaw) 独立复算，须等于 task.authoring.content_sha256 与书 frontmatter 同值（起草时 e1bad45bc2d4c64cba547c96097c5484d0d3174e5fae2ae3825ff7149de4bd7c，须自算），确认 seat=Astra、output_ref=astra-01/PF-TOKEN-02-EVAL-HARNESS-01/v1、无 waiver。对 final 的 13 路径（至少 task/book、回执、C1–C6 证据、6 个新增源码/测试）用 git show D:<path> 与 worktree 读回记录 blob/SHA-256 对照。退出码不接管道；任何不匹配、悬空、不可达、缺对象写 Findings，不得以回执自报替代。证据 docs/engineering/evidence/PF-STAGE-AUD-08/chain-integrity.md。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-08/chain-integrity.md"
+    },
+    {
+      "id": "C2",
+      "statement": "范围、allowed_paths/forbidden、doc_impact 与只读边界。在 final worktree cwd 记录完整 git -c core.quotePath=false diff --name-status --no-renames 79bcb30133536a299a9332dde4ab7dfa184533b2..HEAD、--stat 与 git diff --check 79bcb30133536a299a9332dde4ab7dfa184533b2：实际应 13 路径且均为 A——src/core/eval-harness.ts、src/tools/eval-matrix.ts、src/tools/eval-meter-proxy.ts、tests/eval-harness.test.ts、tests/eval-matrix.test.ts、tests/eval-meter-proxy.test.ts、docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C1.md–C6.md 六份、docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-HARNESS-01.md；起草时 --stat 为 13 files changed, 5368 insertions(+)，须自行读回。该包 task JSON 的 allowed_paths（8 条，含 docs evidence glob 与回执）覆盖全部 13 路径；逐路径对照 forbidden 与 doc_impact，不得未声明/少报/多报或禁止改动；无异常模式/二进制/符号链接/重命名且无新依赖，未改 package*.json、配置或脚本。特别核未改 task/book（与 S7 字节相同）、已验收 budget-gate/run-evidence/run-continue/exec-contract/role-view/dispatch 等既有代码/测试与 src/cli.ts、src/commands/run.ts、预登记、四道 eval task/判分器、其它任务/证据/回执/账本、skills、docs/kit；也未生成 D2 lock/frozen/8 clone/真实账本。核对 doc_impact 的 note 与实际 diff/回执一致。执行 git diff --check 79bcb30133536a299a9332dde4ab7dfa184533b2 与 node src/cli.ts task validate --task=docs/engineering/tasks/PF-TOKEN-02-EVAL-HARNESS-01.task.json --json，记录退出码、errors/warnings；读回 worktree clean。审核席自己的写集仅 docs/engineering/tasks/交付-PF-STAGE-AUD-08.md 与 docs/engineering/evidence/PF-STAGE-AUD-08/**；不修改被审 worktree/main，不 checkout/reset/stash/commit/push/gate，并记录前后允许域内实际写入。证据 docs/engineering/evidence/PF-STAGE-AUD-08/scope-and-boundaries.md。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-08/scope-and-boundaries.md"
+    },
+    {
+      "id": "C3",
+      "statement": "被审回执形式与 check-return。在 final worktree cwd 独立执行 node src/cli.ts check-return --task=docs/engineering/tasks/PF-TOKEN-02-EVAL-HARNESS-01.task.json --receipt=docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-HARNESS-01.md --base=79bcb30133536a299a9332dde4ab7dfa184533b2 --json，保留原始退出码与完整 JSON 摘要。如实记录 exit（lead 告知 exit 0、errors 0、warnings 0，须实际重跑，不能照抄），任何 warning/error 逐条评估。读回 final 实际文件：回执 frontmatter 实值应为 status=DONE、owner=builder-eval-harness-01、last_verified=2026-12-23、verified_against=80ab33f2c4f7c142d31e639448b520e5bc2b2d9e（I）；## 未验证 为“无”；十节 output_schema（一句话结果/变更文件/逐条判据结论/验证证据/未验证/自决记录/需要人工复核/需要决定/经验系统交付检查/本次发现）加 ## 派单预算 齐全且无自相矛盾。核对 C1–C6 逐条结论、## 变更文件（按 CR-12 排除回执自身的边界应核对 12 条：6 源码/测试 + 6 证据）、doc_impact 与实际 diff；不得把 builder 的 DONE 写成审计已通过，也不得照抄任何旧包状态。审核席自己的回执另按本包 delivery 对当前交付 base 运行 check-return 并记结果；不要把被审链 S7 当成本审计交付 base。证据 docs/engineering/evidence/PF-STAGE-AUD-08/check-return.md。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-08/check-return.md"
+    },
+    {
+      "id": "C4",
+      "statement": "被审包 6 条 C1–C6 逐条抽验与定向测试。对 PF-TOKEN-02-EVAL-HARNESS-01.task.json 的 C1–C6 原文、回执逐条结论、criterion.evidence 指向的 C1.md–C6.md 及实际 diff 逐条读回，产出 1×6 行核对表：声明/定位（file:line 或 evidence section）、本席执行的只读命令或读回、退出码/关键输出、met/not met/unverified。必须在 final worktree cwd 实际运行 node --test tests/eval-harness.test.ts tests/eval-meter-proxy.test.ts tests/eval-matrix.test.ts（申报 tests 11+14+12=37、pass 37、fail 0、cancelled 0、skipped 0、todo 0；builder duration 115790.972333 仅记录，实际重跑时长另记）、npm run typecheck、npm run docs:check；不能只抄回执。抽验至少覆盖：C1 仅新增 allowed 内普通文件、两个独立 CLI 的 help/usage 与 JSON 无堆栈 exit2、显式 config 无默认 caps/rate/provider、只 loopback 上游、缺项/冲突副作用前拒绝、无新依赖；C2 用已验收 PF-BUDGET-GATE-01 对新 ledger 在转发前成功 reserve（拒绝/不足不得转发）、响应后同 request id 立即 settle 一次、完整 SSE usage 四读数与完成标记才按显式冻结率计算、缺 usage/非2xx/超时/截断/断连按最坏 perRequestCap 不当 0、不重试/不双扣/不泄凭证、raw 写入一次不可覆盖；C3 prepare 的 8 固定 clean clone/8 runtime/8 实际 prompt（flow dispatch、exec-contract、role-view 原字节）及 bytes/SHA、run 前全量重验任一漂移拒绝且无 begin/ledger/spawn、逐臂隔离 HOME/DSH_HOME/TMPDIR/session、prompt stdin 原字节不增删、答案/grader/预期 diff 不入 clone/prompt/env、可假 executor 离线、不跑真实 DSH；C4 每臂 run-evidence begin→executor→seal→独立 verify、七 raw 角色/capture、usage unknown 与 0 区分及聚合字段/本地估计非官方账单、单臂已结算 40,000,000u 或 32 请求只该臂 budget_truncated、单请求预占 >80,000,000u 同样只该臂、全局总帽/认证/供应商额度/证据不完整才全局停、全失败也落结果且不 retry/不换模型/不改 caps；C5 37 项覆盖假上游成功/缺 usage/非2xx/超时/截断、总帽/per-request/单臂额/请求数拒绝不转发、重复 id 不双扣、不自动 retry；假 executor 覆盖 8 项 prepare/prompt hash/漂移无 begin or spawn/stdin 原字节/HOME 隔离/begin-seal-verify 顺序/seal 或 verify failure/单臂 vs 全局停/metrics unknown 与输出；不得真实网络/模型/凭据/旧账参与；C6 范围、task validate、十节回执+证据、check-return exit0、本地提交 I/D、不 push/不 gate/不 merge，且不把离线 harness 说成 D2 已执行/真实模型已验证。核已验收 budget-gate/run-evidence/exec-contract/role-view/dispatch 等与旧测试未改。不得改文件修复；发现缺陷照 Findings 记。证据 docs/engineering/evidence/PF-STAGE-AUD-08/criterion-evidence.md。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-08/criterion-evidence.md"
+    },
+    {
+      "id": "C5",
+      "statement": "全量检查复核、未验证与单包三选一裁决。只读核对 final 回执 交付-PF-TOKEN-02-EVAL-HARNESS-01.md 与其 C5 证据：回执自报独占 npm run check exit 0、tests 2355/pass 2355/fail 0/cancelled 0/skipped 0/todo 0、duration_ms 284536.782417；定向三文件 37/37（duration_ms 115790.972333），typecheck/docs:check exit 0。final frontmatter 实读为 status: DONE、owner: builder-eval-harness-01、verified_against=80ab33f2c4f7c142d31e639448b520e5bc2b2d9e（I），## 未验证 写“无”；不得把 DONE 当审席已通过。核对 D 的 13 路径不含日志：builder 的定向日志是 /tmp/pf-targeted-tests.out（起草时 4318 B、SHA-256 7b16a82b2655aadcacc9559349341f5a1ee932cacd7c4eca68a859e687d14d7d，含 tests 37/pass 37/fail 0/EXIT=0）；全量失败日志是 /tmp/pf-full-check.out（324293 B、SHA 53b76d1a7fcd249e19ca5841645c8b3bc8941664e369fccb8bb31adcb692c5f7，含 tests 2355/pass 2328/fail 27、52 处 ENOSPC、duration 275116.634083、FULL_EXIT=1）；全量成功日志是 /tmp/pf-full-check2.out（292886 B、SHA 7b628145255223858c95babf33a25f909218758d6509f22d0f0e44c8fb08bb2f，含 tests 2355/pass 2355/fail 0/duration 284536.782417、FULL_EXIT=0）。须独立 ls/stat/wc/sha256/grep/tail 读回并记录绑定与限制：这些 /tmp 文件是外部日志，不在 D 的 diff；检查日志是否含 cwd/commit/完整命令/显式 exit；若缺绑定就保留未绑定限制，不猜补。builder 的 C5/回执自报前一次全量被父工具 120s 窗口中断，随后 ENOSPC 那次为本次会话自建 /var/folders/.../T/pf-matrix-probe-* 等探针测试目录占满临时卷（约 5.2G）；只清本次自建目录、源码/测试零改动且无残留进程后独占重跑取得 exit0；须核对日志证据能支持到何程度、是否有残留 tmp/进程、是否改过基线/弱化断言，不能仅凭自报接受因果。lead 明确告知没有另跑全量；不得写成 lead 已复核或虚构 lead 日志。审核席不要求重跑 npm run check；若自愿只可独占（OP-008）并原样记成功/失败/中断/权限，不并发。本审计只审 PF-TOKEN-02-EVAL-HARNESS-01 单包（离线实现+假上游/假 executor 自测）：## Review conclusion 首行只能三选一 ACCEPTED —— / CHANGES_REQUESTED —— / BLOCKED ——，给出该包理由；逐条 C1–C5 的 met/not met/unverified 必须与 Findings/未验证一致，不得 ACCEPTED_WITH_UNVERIFIED。写清它不认证真实 D2 多题执行、真实模型/网络/DSH 宿主/provider/session/凭据、官方账单或完整 E1/B4/E3/E4。核对 C5 证据先红→后绿与其边界，未验证按实际缺项写；evidence 路径与 findings 逐条可定位。写清 output_schema 14 节齐全。证据 docs/engineering/evidence/PF-STAGE-AUD-08/full-check-and-verdict.md。",
+      "evidence": "docs/engineering/evidence/PF-STAGE-AUD-08/full-check-and-verdict.md"
+    }
+  ],
+  "non_goals": [
+    "不修改任何被审内容（PF-TOKEN-02-EVAL-HARNESS-01 的 task/book、源码、测试、回执、证据）和 main；不修缺陷、不改判据、不补证据、不改写被审结论。",
+    "不重做 harness 实现/交付，不运行 flow gate / auto run / flow run / flow push，不 commit、不 push、不触碰真实远端、不新增依赖、不调用真实模型或真实 provider。",
+    "不把全量 npm run check 重跑作为必做；只按 C5 复核 builder 自报、/tmp 日志及其失败记录；lead 已明确没有另跑全量，不得虚构 lead 复跑。若自愿重跑须独占（OP-008）并原样记成功/失败/中断/权限原因，不得绕过；不并发全量。",
+    "不写 docs/engineering/experience/GEN-*.md、不写经验账本或其它台账，不晋升经验；只写本审计的回执与证据。",
+    "不把本 harness 的单包审计结论说成 D2 已执行、真实模型/外网/DSH 用户会话/宿主已验证，不触真实 provider/session、预算/证据组合、B4、E3/E4 或完整 E1。",
+    "不把未找到、不可读、不可复算或没有 commit/exit 绑定的日志写成已排除/已独立核对/已通过。"
+  ],
+  "red_lines": [
+    "写入仅限 allowed_paths：docs/engineering/tasks/交付-PF-STAGE-AUD-08.md 与 docs/engineering/evidence/PF-STAGE-AUD-08/**；其它一切（含本任务包/书、PF-TOKEN-02-EVAL-HARNESS-01 的 task/book/源码/测试/回执/证据、main 与 worktree、docs/kit、配置、账本）只读。",
+    "审计必须自己执行命令；不得把 builder/lead 的回执、证据文件或日志摘要当本席独立复算，每条结论给 file:line 或完整 OID/commit、命令原文、退出码与关键输出。",
+    "退出码原样取得（形如 command; echo exit=$? 或先保存再看），不得被 head/tail/tee 一类管道吞掉；stdout/stderr 的失败分别记录。",
+    "不虚构、不涂改：读不到或未实际执行就写 unverified，不写 ACCEPTED_WITH_UNVERIFIED 之类合同外结论；不满足如实记 Findings 并按 C5 三选一，不越权修复、不放宽判据、不修改本任务包。",
+    "不 checkout/reset/stash/commit/push/gate，不在被审 worktree 写文件；权限不足、对象缺失、基线冲突时停下记 BLOCKED 或报告 lead。",
+    "不得把 builder 在 /tmp 的日志写成审计席独立重跑 npm run check；lead 未另跑全量，不得写成其已复核；不得把无 commit/显式 exit 绑定的日志写成已独立取得退出码；独立性/模型血缘不能证者交人工复核。"
+  ],
+  "doc_impact": {
+    "note": "只新增本审计任务的回执与证据文件，不改产品/设计文档、既有任务包、任务书、回执、证据或经验账本。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "estimate": {
+    "minutes": 150,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "单包 B4 D2 离线 harness 改动 13 路径：3 源码约 3,200 行、3 测试约 1,800 行、6 份证据与回执；需核 S7→I→D、树/字节/canonical、范围与 check-return，实跑 37 项三文件新测试及 typecheck/docs:check，逐条抽验 C1–C6，再读回 builder 定向/全量/ENOSPC 日志。时间为估算，不是新的调用、权限或花费授权。",
+    "calls": null,
+    "tokens": null
+  },
+  "output_schema": {
+    "sections": [
+      "Review conclusion",
+      "一句话结果",
+      "逐条判据结论",
+      "变更文件",
+      "验证证据",
+      "Findings",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定",
+      "独立性记录"
+    ],
+    "max_words": 3000
+  },
+  "experience": {
+    "note": "2026-12-23 在本仓 cwd 实际运行只读三源检索：`node src/cli.ts lesson suggest --include-kit --role=auditor --tag=<审计|独立|证据|哈希|交付|复核|门禁|测试|回执|校验|状态|观察|续写|快照|基线|提交|失败|退出码|范围|字节|离线|代理|harness>`，各 tag 单独 --limit=5 --json，exit 0。operator.state=ok（10 条），project 返回 L-001/L-002，kit.state=unavailable（目录不存在，未检索，不能写“无匹配”）。命中：独立→L-001；证据/交付/回执/校验→OP-006；门禁/状态/失败→OP-008；测试→OP-003,OP-008,OP-009,L-001；续写/范围→OP-007；快照→OP-009；退出码→OP-002,OP-010；离线→OP-010；代理→OP-004；审计/哈希/复核/观察/基线/字节/harness 无命中。注入 OP-006、OP-008、OP-010；其余 rejected；added=[]，未改账本/kit/GEN。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 证据/交付/回执/校验",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "C2/C3 要把被审 task 的 doc_impact、13 路径实际 diff 与回执“变更文件”逐路径核对，不能只看声明存在。",
+        "evidence": "operator ledger OP-006；2026-12-23 lesson suggest --include-kit --role=auditor --tag=证据/交付/回执/校验"
+      },
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 门禁/状态/失败",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C5 要区分 builder 全量成功、前一次 ENOSPC 失败与 lead 未另跑；如自愿重跑全量必须独占并如实记录超时/中断。",
+        "evidence": "operator ledger OP-008；2026-12-23 lesson suggest --include-kit --role=auditor --tag=门禁/状态/失败"
+      },
+      {
+        "id": "OP-010",
+        "hit": "operator; tag 失败/退出码/离线",
+        "rule": "输入与账本预检失败用 RunInputError（exit 2、input 错误结构）；reserve 拒绝与 settle 失败/超支折叠进 RunResult.budget（ok=false、CLI exit 1、保留 budget.error.code 与每 attempt 记录）并停止后续候选，避免把运行期拒绝误报成参数错误或丢失稳定 code。",
+        "why": "C4 要核对 config/IO/漂移等输入错误 exit2 与运行期 reserve/settle/证据失败的边界，避免把不同错误混同。",
+        "evidence": "operator ledger OP-010；2026-12-23 lesson suggest --include-kit --role=auditor --tag=失败/退出码/离线"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-001",
+        "reason": "外部共享状态路径纯函数属实现侧；本审计只读。"
+      },
+      {
+        "id": "OP-002",
+        "reason": "stderr warning 消费者属实现侧；本审计只读核验。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "git hook 安装不属于本审计动作。"
+      },
+      {
+        "id": "OP-004",
+        "reason": "托管块幂等合并属文档工具实现；与本审计无关。"
+      },
+      {
+        "id": "OP-005",
+        "reason": "文档检查器实现经验不属于本只读审计。"
+      },
+      {
+        "id": "OP-007",
+        "reason": "dev-server HMR 配置不在本审计范围。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "临时锁/封存顺序属已验收证据实现；本审计只读核验。"
+      },
+      {
+        "id": "L-001",
+        "reason": "共享纯函数做法属实现侧；本审计只读复核，不写实现。"
+      },
+      {
+        "id": "L-002",
+        "reason": "unknown 分类纯函数属实现侧；本审计只读复核，不写实现。"
+      }
+    ],
+    "added": []
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-STAGE-AUD-08/v1",
+    "content_sha256": "7f987b9e25f5fea58f25da9ff489379c5c0083c39ef0394acb6fe265e09eefc7"
+  }
+}
