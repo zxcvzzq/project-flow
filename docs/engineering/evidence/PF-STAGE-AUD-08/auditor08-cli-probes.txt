@@ -1,0 +1,28 @@
+usage:
+  node src/tools/eval-meter-proxy.ts serve --config=<config.json> --arm=<arm-key> [--json]
+  node src/tools/eval-meter-proxy.ts --help
+
+Loopback-only per-request metering proxy. Every cap, rate, upstream URL, model,
+approvalRef and path comes from the explicit frozen config; there are no defaults.
+serve creates a NEW ledger at config.proxy.ledgerPath (existing ledgers are refused)
+and prints one JSON listening line {event:"listening", baseUrl, requestUrl, ...} on stdout.
+
+exit codes: exit 0 clean shutdown; exit 2 argument/config/IO error (JSON error with --json, no stack).
+usage:
+  node src/tools/eval-matrix.ts prepare --config=<config.json> [--json]
+  node src/tools/eval-matrix.ts run --config=<config.json> [--manifest=<prepared.json>] [--json]
+  node src/tools/eval-matrix.ts --help
+
+prepare: creates/verifies the 8 fixed clean clones, builds each arm runtime, generates all 8
+         prompts through the accepted dispatch/exec-contract/role-view CLIs, writes a prepared
+         manifest with every byte length + sha256. No executor is started.
+run:     re-verifies every frozen file/clone/runtime/prompt/model-tool hash (any drift exits 2
+         before any begin or spawn), then runs the explicit runOrder with per-arm isolated
+         HOME/DSH_HOME/TMPDIR, fresh run-evidence label, loopback metering proxy, seal + verify.
+
+All caps, rates, upstream URL, model, approvalRef, paths and executor command come from the
+explicit frozen config; there are no defaults and no real provider is built in.
+exit codes: 0 success (or run finished with only arm-level failures); 1 run ended with a global stop;
+            2 argument/config/IO/drift error (JSON error with --json, no stack).
+{"schemaVersion":1,"ok":false,"command":"eval-meter-proxy","error":{"code":"USAGE","message":"missing required option --config=<config.json>; usage:\n  node src/tools/eval-meter-proxy.ts serve --config=<config.json> --arm=<arm-key> [--json]\n  node src/tools/eval-meter-proxy.ts --help\n\nLoopback-only per-request metering proxy. Every cap, rate, upstream URL, model,\napprovalRef and path comes from the explicit frozen config; there are no defaults.\nserve creates a NEW ledger at config.proxy.ledgerPath (existing ledgers are refused)\nand prints one JSON listening line {event:\"listening\", baseUrl, requestUrl, ...} on stdout.\n\nexit codes: exit 0 clean shutdown; exit 2 argument/config/IO error (JSON error with --json, no stack)."}}
+{"schemaVersion":1,"ok":false,"command":"eval-matrix","subcommand":"prepare","error":{"code":"USAGE","message":"missing required option --config=<config.json>; usage:\n  node src/tools/eval-matrix.ts prepare --config=<config.json> [--json]\n  node src/tools/eval-matrix.ts run --config=<config.json> [--manifest=<prepared.json>] [--json]\n  node src/tools/eval-matrix.ts --help\n\nprepare: creates/verifies the 8 fixed clean clones, builds each arm runtime, generates all 8\n         prompts through the accepted dispatch/exec-contract/role-view CLIs, writes a prepared\n         manifest with every byte length + sha256. No executor is started.\nrun:     re-verifies every frozen file/clone/runtime/prompt/model-tool hash (any drift exits 2\n         before any begin or spawn), then runs the explicit runOrder with per-arm isolated\n         HOME/DSH_HOME/TMPDIR, fresh run-evidence label, loopback metering proxy, seal + verify.\n\nAll caps, rates, upstream URL, model, approvalRef, paths and executor command come from the\nexplicit frozen config; there are no defaults and no real provider is built in.\nexit codes: 0 success (or run finished with only arm-level failures); 1 run ended with a global stop;\n            2 argument/config/IO/drift error (JSON error with --json, no stack)."}}

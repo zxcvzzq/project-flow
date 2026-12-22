@@ -1,0 +1,58 @@
+== objects ==
+git cat-file -t 79bcb30133536a299a9332dde4ab7dfa184533b2 -> commit
+git rev-parse S7^{tree} -> 24b2bcf50e9c98a3f2b0dce342c9752bf910f718
+git cat-file -t 80ab33f2c4f7c142d31e639448b520e5bc2b2d9e -> commit
+git rev-parse I^{tree} -> a54c3f17b9cf7c37779d77d40aea6e3a91f5be16
+git cat-file -t 4c6d504866764b36537acf0c4f97fc634383cec5 -> commit
+git rev-parse D^{tree} -> 5b4edc8cc879a7b4f9debbcb2a86c8008581545f
+== git log --reverse --format='%H %P %s' S7..D ==
+80ab33f2c4f7c142d31e639448b520e5bc2b2d9e 79bcb30133536a299a9332dde4ab7dfa184533b2 feat(pf): add offline eval harness metering proxy and isolated matrix executor
+4c6d504866764b36537acf0c4f97fc634383cec5 80ab33f2c4f7c142d31e639448b520e5bc2b2d9e docs(pf): add PF-TOKEN-02-EVAL-HARNESS-01 evidence and delivery receipt
+exit=0
+== ancestry ==
+S7 ancestor of D exit=0
+I ancestor of D exit=0
+D ancestor of main exit=1
+== main ==
+main
+current_branch_exit=0
+e3a6bb5f05e8bbfb30346bd318bb84e66458cd3d
+e3a6bb5 chore(pf): freeze PF-STAGE-AUD-08 independent audit task and book
+79bcb30 chore(pf): freeze P3 eval inputs, four eval tasks and EVAL-HARNESS-01 task
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-chain.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-check-return.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-check-return.json
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-check-return.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-cli-probes.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-diff-check.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-diff-check.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-docs-check.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-docs-check.log
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-task-validate.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-task-validate.json
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-task-validate.stderr
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-tests.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-tests.log
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-typecheck.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-08/auditor08-typecheck.log
+main_status_exit=0
+A	docs/engineering/tasks/PF-STAGE-AUD-08.task.json
+A	"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-STAGE-AUD-08.md"
+== final worktree ==
+4c6d504866764b36537acf0c4f97fc634383cec5
+pf-token-02-eval-harness-01
+worktree_status_exit=0
+== H ==
+commit
+a83656aba98232b438eb17b6d41430a1e27f6c7d
+15df1ba10813a2b7e5d0258b569c3e78ec8c1be3
+H ancestor of S7 exit=0
+== task/book sha256 (S7 vs D) ==
+docs/engineering/tasks/PF-TOKEN-02-EVAL-HARNESS-01.task.json
+  S7: bytes=24028 sha256=6e8bfc72240ac56874252e677d96b1c719c490a06765b7bbfffa19f6f1c3b646
+  D : bytes=24028 sha256=6e8bfc72240ac56874252e677d96b1c719c490a06765b7bbfffa19f6f1c3b646
+  identical_exit=0
+docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-HARNESS-01.md
+  S7: bytes=13966 sha256=07f82124728056e4c38e94d3632b5afad57e494a224b16b4fae64b06d94b2539
+  D : bytes=13966 sha256=07f82124728056e4c38e94d3632b5afad57e494a224b16b4fae64b06d94b2539
+  identical_exit=0

@@ -1,0 +1,45 @@
+✔ config requires every explicit cap, rate, model, approvalRef and path (no defaults) (13.633584ms)
+✔ config accepts only explicit loopback http upstream/listen values (1.4665ms)
+✔ config rejects conflicting approvalRef, arm matrix drift and executable-input drift (3.187416ms)
+✔ reservation and charge estimates use only the explicit frozen rates and never default missing usage to zero (0.304042ms)
+✔ SSE usage parser merges message_start/message_delta and requires message_stop plus all four readings (0.526792ms)
+✔ SSE parser treats missing reading, missing stop, error events and malformed JSON as incomplete/unknown (0.263834ms)
+✔ JSON usage parser accepts a complete explicit usage object and rejects non-2xx/incomplete bodies (0.207917ms)
+✔ arm accounting and next sequence derive strictly from the shared ledger events plus write-once records (1.301125ms)
+✔ raw meter records are write-once, never overwritten, and aggregation keeps unknown distinct from zero (2.402625ms)
+✔ write-exclusive-or-verify creates, verifies and rejects byte drift; regular-file reader rejects symlinks (4.014375ms)
+✔ both tools expose help/usage and return JSON errors without stack traces at exit 2 (537.438625ms)
+✔ prepare creates 8 fixed clean clones, runtimes and the 8 actual prompts with hash/byte records (19355.070833ms)
+✔ prepare rejects frozen input hash drift before creating any clone (2.942333ms)
+✔ prepare rejects an existing clone whose HEAD or cleanliness drifted (164.874875ms)
+✔ run preflight drift in any prompt/runtime/frozen file/clone rejects before any begin, ledger or spawn (10534.004334ms)
+✔ happy path: 8 arms get raw prompt stdin, fresh isolated HOME/DSH_HOME, begin -> executor -> seal -> verify and honest metrics (7715.642583ms)
+✔ metrics unknown: missing upstream usage settles worst-case, never zero and never success (7697.775458ms)
+✔ single-arm budget_truncated stops only that arm: every arm is still attempted and the matrix continues (7904.3365ms)
+✔ global total cap refusal before the next arm stops the whole matrix and marks remaining arms not_run (4702.594375ms)
+✔ provider auth failure stops the whole matrix; vendor quota failure stops it the same way (9405.01375ms)
+✔ executor timeout and nonzero exit are arm-level failures: every arm is attempted and the matrix does not stop (15950.6565ms)
+✔ seal failure or verify integrity failure stops the entire matrix and records the failed arm (9021.233917ms)
+✔ run refuses existing results or ledger before any begin/spawn, and the CLI prepare/run entry points work (16556.718542ms)
+✔ complete SSE usage is metered per request: reserve-before-forward, conservative charge and immediate settle (52.947833ms)
+✔ charge uses whatever explicit frozen rates the config carries (no hardcoded D2 constants) (22.67725ms)
+✔ missing usage settles the worst-case reservation (never zero) and keeps metrics unknown (25.858875ms)
+✔ non-2xx, truncated SSE and upstream timeout settle worst-case, return an honest error status and never retry (183.895958ms)
+✔ global total cap refusal never forwards, returns a budget error and marks a global stop (24.0595ms)
+✔ per-request computed reservation above the explicit cap rejects the arm without reserve or forward (9.947042ms)
+✔ arm settled cap stops only that arm: later requests are denied locally and another arm can continue on the same ledger (36.513833ms)
+✔ arm request cap stops after N settled requests and rejects the next without forwarding (37.861458ms)
+✔ an unsettled active reservation blocks serving; a replayed request id is never double-charged (40.236333ms)
+✔ provider auth and quota statuses settle worst-case and mark a global stop; ordinary errors do not (98.825666ms)
+✔ invalid requests are rejected locally without reserve or forward and still leave a raw record (11.646ms)
+✔ an unreachable upstream settles worst-case once and returns 502 without retrying (20.182167ms)
+✔ standalone serve CLI creates a fresh ledger, prints a loopback listening line and shuts down cleanly on SIGTERM (141.47ms)
+✔ serve CLI refuses an existing ledger with exit 2 JSON and no stack (107.425125ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113333.463167

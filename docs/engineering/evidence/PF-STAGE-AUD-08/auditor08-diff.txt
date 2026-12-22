@@ -1,0 +1,33 @@
+== cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-harness-01 (HEAD=4c6d504866764b36537acf0c4f97fc634383cec5, base=79bcb30133536a299a9332dde4ab7dfa184533b2) ==
+== git -c core.quotePath=false diff --name-status --no-renames S7..HEAD ==
+A	docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C1.md
+A	docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C2.md
+A	docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C3.md
+A	docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C4.md
+A	docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C5.md
+A	docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C6.md
+A	docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-HARNESS-01.md
+A	src/core/eval-harness.ts
+A	src/tools/eval-matrix.ts
+A	src/tools/eval-meter-proxy.ts
+A	tests/eval-harness.test.ts
+A	tests/eval-matrix.test.ts
+A	tests/eval-meter-proxy.test.ts
+exit=0
+== git -c core.quotePath=false diff --stat --no-renames S7..HEAD ==
+ .../evidence/PF-TOKEN-02-EVAL-HARNESS-01/C1.md     |   17 +
+ .../evidence/PF-TOKEN-02-EVAL-HARNESS-01/C2.md     |   35 +
+ .../evidence/PF-TOKEN-02-EVAL-HARNESS-01/C3.md     |   33 +
+ .../evidence/PF-TOKEN-02-EVAL-HARNESS-01/C4.md     |   31 +
+ .../evidence/PF-TOKEN-02-EVAL-HARNESS-01/C5.md     |   43 +
+ .../evidence/PF-TOKEN-02-EVAL-HARNESS-01/C6.md     |   28 +
+ .../tasks/交付-PF-TOKEN-02-EVAL-HARNESS-01.md    |  126 ++
+ src/core/eval-harness.ts                           | 1098 ++++++++++++++++
+ src/tools/eval-matrix.ts                           | 1371 ++++++++++++++++++++
+ src/tools/eval-meter-proxy.ts                      |  743 +++++++++++
+ tests/eval-harness.test.ts                         |  374 ++++++
+ tests/eval-matrix.test.ts                          |  801 ++++++++++++
+ tests/eval-meter-proxy.test.ts                     |  668 ++++++++++
+ 13 files changed, 5368 insertions(+)
+exit=0
+worktree_status_exit=0

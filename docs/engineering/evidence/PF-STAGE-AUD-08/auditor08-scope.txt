@@ -1,0 +1,38 @@
+== scope: allowed_paths(8) vs forbidden_paths; 13 actual changed paths at final D ==
+actual_paths=13 allowed_declared=8 forbidden_declared=121
+ALLOWED not_forbidden docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C1.md
+ALLOWED not_forbidden docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C2.md
+ALLOWED not_forbidden docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C3.md
+ALLOWED not_forbidden docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C4.md
+ALLOWED not_forbidden docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C5.md
+ALLOWED not_forbidden docs/engineering/evidence/PF-TOKEN-02-EVAL-HARNESS-01/C6.md
+ALLOWED not_forbidden docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-HARNESS-01.md
+ALLOWED not_forbidden src/core/eval-harness.ts
+ALLOWED not_forbidden src/tools/eval-matrix.ts
+ALLOWED not_forbidden src/tools/eval-meter-proxy.ts
+ALLOWED not_forbidden tests/eval-harness.test.ts
+ALLOWED not_forbidden tests/eval-matrix.test.ts
+ALLOWED not_forbidden tests/eval-meter-proxy.test.ts
+scope_violations=0
+== raw status/mode lines ==
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+:000000 100644 A
+== symlink changes (diff-filter=T) count ==
+       0
+== binary numstat count ==
+0
+== doc_impact in audited task ==
+{"note":"只新增本评估 harness 的代码/测试/证据/回执；不改产品文档、既有任务/回执/证据、预登记、评估题/grader、配置或经验账本。"}
+== clean status after runs (worktree) ==
+exit=0

@@ -1,0 +1,102 @@
+== builder external logs (/tmp; NOT in D diff) ==
+--- /tmp/pf-targeted-tests.out ---
+bytes=4318 mtime=2026-12-23 04:10:21
+7b16a82b2655aadcacc9559349341f5a1ee932cacd7c4eca68a859e687d14d7d  /tmp/pf-targeted-tests.out
+head:
+✔ config requires every explicit cap, rate, model, approvalRef and path (no defaults) (14.160291ms)
+✔ config accepts only explicit loopback http upstream/listen values (1.561292ms)
+✔ config rejects conflicting approvalRef, arm matrix drift and executable-input drift (3.022167ms)
+✔ reservation and charge estimates use only the explicit frozen rates and never default missing usage to zero (0.2445ms)
+tail:
+✔ serve CLI refuses an existing ledger with exit 2 JSON and no stack (105.593583ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115790.972333
+EXIT=0
+--- /tmp/pf-full-check.out ---
+bytes=324293 mtime=2026-12-23 04:15:01
+53b76d1a7fcd249e19ca5841645c8b3bc8941664e369fccb8bb31adcb692c5f7  /tmp/pf-full-check.out
+head:
+
+> project-flow@0.1.0 check
+> npm run typecheck && npm test
+
+tail:
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -28,
+    code: 'ENOSPC',
+    syscall: 'mkdtemp',
+    path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-f3-XXXXXX'
+  }
+FULL_EXIT=1
+--- /tmp/pf-full-check2.out ---
+bytes=292886 mtime=2026-12-23 04:21:27
+7b628145255223858c95babf33a25f909218758d6509f22d0f0e44c8fb08bb2f  /tmp/pf-full-check2.out
+head:
+
+> project-flow@0.1.0 check
+> npm run typecheck && npm test
+
+tail:
+✔ T7: help documents the public task new/validate contract (241.482542ms)
+ℹ tests 2355
+ℹ suites 0
+ℹ pass 2355
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 284536.782417
+FULL_EXIT=0
+== counts in failing log ==
+ENOSPC_lines=52
+2387:ℹ tests 2355
+2389:ℹ pass 2328
+2390:ℹ fail 27
+2394:ℹ duration_ms 275116.634083
+2880:FULL_EXIT=1
+== ENOSPC path families ==
+   9 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-run-evidence-XXXXXX'
+   2 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-matrix-run-XXXXXX'
+   1 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-timeout-XXXXXX'
+   1 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-symlink-XXXXXX'
+   1 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-repro-XXXXXX'
+   1 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-readonly-XXXXXX'
+   1 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-page-XXXXXX'
+   1 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-multi-gold-XXXXXX'
+   1 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-flag-XXXXXX'
+   1 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-fit-XXXXXX'
+   1 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-filter-XXXXXX'
+   1 path: '/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/sc-f3-XXXXXX'
+pf-matrix-probe mentions in failing log: 0
+== full success summary ==
+2387:ℹ tests 2355
+2389:ℹ pass 2355
+2390:ℹ fail 0
+2391:ℹ cancelled 0
+2392:ℹ skipped 0
+2393:ℹ todo 0
+2394:ℹ duration_ms 284536.782417
+2395:FULL_EXIT=0
+== binding probes ==
+/tmp/pf-targeted-tests.out: cwd_path_literal=0 commit_OID=0
+/tmp/pf-full-check.out: cwd_path_literal=62 commit_OID=0
+/tmp/pf-full-check2.out: cwd_path_literal=4 commit_OID=0
+== commit timestamps ==
+80ab33f2c4f7c142d31e639448b520e5bc2b2d9e 2026-12-23 04:23:11 +0800 feat(pf): add offline eval harness metering proxy and isolated matrix executor
+4c6d504866764b36537acf0c4f97fc634383cec5 2026-12-23 04:23:15 +0800 docs(pf): add PF-TOKEN-02-EVAL-HARNESS-01 evidence and delivery receipt
+== new tests present in full success log ==
+prepare creates 8 fixed clean clones -> 1
+complete SSE usage is metered per request -> 1
+both tools expose help/usage -> 1
+== residual tmp/procs after (read-only) ==
+ls: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-matrix-probe-*: No such file or directory
+running_test_procs=       0
