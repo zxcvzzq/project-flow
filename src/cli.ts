@@ -231,7 +231,7 @@ const BRIEF_USAGE =
 const DISPATCH_USAGE =
   'Usage: flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--book=<task-book.md>] [--executor=<name>] [--out=<file>] [--force]\n  Assemble the task book, role boundary and role playbook into a prompt that can be pasted directly to codex/mimo/copilot/a human; review roles load the auditor playbook; no dispatch, no receipt write.';
 const RUN_USAGE =
-  'Usage: flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--role-card=<role-card.md>] [--book=<task-book.md>] [--dry-run] [--policy=off|shadow|v1] [--json]\n  Select a profile by task-package role (roles mapping or same-name profile; --profile overrides), generate the dispatch prompt and invoke the executor; on quota failure try the next candidate, on login problems stop immediately. --dry-run shows identities and scores for adaptive profiles, plus first-choice shares for weighted profiles.\n  --policy=shadow compares the frozen PF-ROUTING-02C0/v1 scorer on the same input without changing the dispatched chain; --policy=v1 additionally opts the builder/ops adaptive pool into the v1 draw order (auditor/reviewer pools and explicit estimate.primary frozen chains are never rewritten). Default off: unchanged behavior.\n  --managed accepts the ticket through the 02B job journal (persists job_submitted + plan_frozen, optionally launches --cmd as a detached short local executor and returns; no resident supervisor). Foreground behavior without --managed is unchanged; --managed rejects --dry-run/--profile.';
+  'Usage: flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--role-card=<role-card.md>] [--book=<task-book.md>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--json]\n  Select a profile by task-package role (roles mapping or same-name profile; --profile overrides), generate the dispatch prompt and invoke the executor; on quota failure try the next candidate, on login problems stop immediately. --dry-run shows identities and scores for adaptive profiles, plus first-choice shares for weighted profiles.\n  --policy=shadow compares the frozen PF-ROUTING-02C0/v1 scorer on the same input without changing the dispatched chain; --policy=v1 additionally opts the builder/ops adaptive pool into the v1 draw order (auditor/reviewer pools and explicit estimate.primary frozen chains are never rewritten). Default off: unchanged behavior.\n  --budget-ledger=<file> and --budget-approval-ref=<ref> must be given together and non-empty; the ledger must already exist, replay cleanly and match the approval ref. Each non-dry-run attempt reserves before its queue/start rows and executor spawn and settles with the same ledger/request id; missing/unknown usage or an abnormal end charges the per-request worst case. Local-only conservative bookkeeping, not provider billing; --dry-run only reads the ledger, and --managed rejects both flags.\n  --managed accepts the ticket through the 02B job journal (persists job_submitted + plan_frozen, optionally launches --cmd as a detached short local executor and returns; no resident supervisor). Foreground behavior without --managed is unchanged; --managed rejects --dry-run/--profile.';
 const JOB_USAGE =
   'Usage: flow job <status|list|recover|start|progress|notify|cancel|stop|resume> [--run=<runId>] [--ledger-root=<dir>] [--cmd=<shell>] [--receiver-cmd=<shell>] [--seq=<n>] [--kind=<text>] [--now=<iso>] [--drain] [--max-wait=<ms>] [--json]\n  Managed-job console (02B3): status/list derive only from persisted events (no memory); recover is a one-shot driver pass (drains missed exits before deadline work, decides each reached deadline once, revoke → confirmed reap → freeze → replacement, quarantines late old outputs); notify uses the fail-closed DSH transport — without a named receiver it reports blocked and never fakes an ACK; stop closes intake (rollback point, --drain runs or freezes in-flight). activePolls=0 by construction: nothing polls on a timer.';
 const MODEL_FEEDBACK_USAGE =
@@ -304,7 +304,7 @@ Usage:
   flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]
   flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]
   flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--out=<file>] [--force]
-  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--dry-run] [--policy=off|shadow|v1] [--json]
+  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--json]
   flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]
   flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]
   flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]
@@ -925,6 +925,8 @@ function runRun(argv: string[]): number {
       book: { type: 'string' },
       'dry-run': { type: 'boolean' },
       policy: { type: 'string' },
+      'budget-ledger': { type: 'string' },
+      'budget-approval-ref': { type: 'string' },
       managed: { type: 'boolean' },
       cmd: { type: 'string' },
       'ledger-root': { type: 'string' },
@@ -954,6 +956,7 @@ function runRun(argv: string[]): number {
   }
 
   if (values.managed === true) {
+    if (values['budget-ledger'] !== undefined || values['budget-approval-ref'] !== undefined) fail('--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).', RUN_USAGE);
     if (values['dry-run'] === true) fail('--managed cannot combine with --dry-run (acceptance persists immediately).', RUN_USAGE);
     if (values.profile !== undefined) fail('--managed cannot combine with --profile (the frozen candidate chain comes from the task package estimate).', RUN_USAGE);
     if (values.policy !== undefined && values.policy !== 'off') fail('--managed does not accept --policy (the 02C shadow/opt-in is wired to the foreground selector only).', RUN_USAGE);
@@ -991,6 +994,8 @@ function runRun(argv: string[]): number {
       ...(values.book !== undefined ? { bookPath: values.book } : {}),
       dryRun: values['dry-run'] === true,
       ...(policy !== undefined ? { policy } : {}),
+      ...(values['budget-ledger'] !== undefined ? { budgetLedger: values['budget-ledger'] } : {}),
+      ...(values['budget-approval-ref'] !== undefined ? { budgetApprovalRef: values['budget-approval-ref'] } : {}),
       cwd: process.cwd(),
     });
   } catch (error) {
