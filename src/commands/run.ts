@@ -16,7 +16,8 @@
 
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import {
   AgentRunsInputError,
@@ -68,6 +69,16 @@ import {
 } from './run-budget.ts';
 import { RUN_BUDGET_AUTHORITY, runBudgetRequestId } from '../core/run-budget.ts';
 import type { RunBudgetAttemptSummary, RunBudgetSummary } from '../core/run-budget.ts';
+import { isValidLabel, sha256Hex } from '../core/run-evidence.ts';
+import type { RunClassification } from '../core/run-evidence.ts';
+import {
+  RunEvidenceInputError,
+  beginRunEvidence,
+  precheckRunEvidenceForRunner,
+  sealRunEvidence,
+  writeRunnerCaptureFiles,
+} from './run-evidence.ts';
+import type { RunnerCaptureObservation } from './run-evidence.ts';
 
 export { AGENT_RUN_LOG_RELATIVE, QUOTA_LOG_RELATIVE } from '../core/agent-runs.ts';
 
@@ -137,6 +148,10 @@ export interface RunOptions {
   budgetLedger?: string;
   /** Explicit approval reference (`--budget-approval-ref`); must match the ledger's approvalRef. */
   budgetApprovalRef?: string;
+  /** Explicit run-evidence pack root (`--run-evidence-root`); paired with runEvidenceLabel. */
+  runEvidenceRoot?: string;
+  /** Explicit run-evidence label (`--run-evidence-label`); paired with runEvidenceRoot. */
+  runEvidenceLabel?: string;
   /**
    * `--policy`: PF-ROUTING-02C-JOIN shadow/opt-in mode.
    * 'off' (default) never touches the v1 scorer; 'shadow' compares it read-only;
@@ -229,6 +244,23 @@ export interface RunResult {
   }>;
   /** Present only when both explicit budget options enabled the local-only gate. */
   budget?: RunBudgetSummary;
+  /** Present only in explicit run-evidence mode (PF-RUN-EVIDENCE-02). */
+  runEvidence?: RunEvidenceRunSummary;
+}
+
+export interface RunEvidenceRunSummary {
+  ok: boolean;
+  label: string;
+  pack: string;
+  baseline: string;
+  invocationId: string;
+  sessionId: string;
+  classification: RunClassification;
+  verification: { status: 'verified' | 'failed'; manifestSha256: string | null; errors: string[] };
+  manifestSha256: string | null;
+  reasons: string[];
+  /** Present when begin/seal itself failed; never silently swallowed. */
+  error?: { code: string; message: string };
 }
 
 function resolveFrom(cwd: string, filePath: string): string {
@@ -455,6 +487,51 @@ function applyV1Chain(candidates: string[], order: readonly string[]): string[] 
  * failures are recorded in attempts, not thrown.
  */
 export function runTask(options: RunOptions): RunResult {
+  // PF-RUN-EVIDENCE-02 C1: validate the explicit evidence selector before any
+  // budget read, admission claim, ledger row, evidence directory or process.
+  let evidenceOption: { root: string; label: string } | undefined;
+  {
+    const rootRaw = options.runEvidenceRoot;
+    const labelRaw = options.runEvidenceLabel;
+    if (rootRaw !== undefined || labelRaw !== undefined) {
+      if (rootRaw === undefined || labelRaw === undefined) {
+        throw new RunInputError(
+          'run evidence requires both --run-evidence-root and --run-evidence-label.',
+          'Pass both options with non-empty values, or omit both for a legacy run; no executor was started and no ledger row was written.',
+          options.taskPath,
+        );
+      }
+      if (rootRaw.trim() === '' || labelRaw.trim() === '') {
+        throw new RunInputError(
+          '--run-evidence-root and --run-evidence-label require non-empty values.',
+          'Pass both options with non-empty values, or omit both for a legacy run; no executor was started and no ledger row was written.',
+          options.taskPath,
+        );
+      }
+      if (!isValidLabel(labelRaw)) {
+        throw new RunInputError(
+          'invalid --run-evidence-label ' + JSON.stringify(labelRaw) + ': use one path segment matching [A-Za-z0-9][A-Za-z0-9._-]{0,127}.',
+          'Use a single safe label segment; no executor was started and no ledger row was written.',
+          options.taskPath,
+        );
+      }
+      if (options.dryRun) {
+        throw new RunInputError(
+          '--run-evidence-root/--run-evidence-label cannot combine with --dry-run.',
+          'Remove the evidence options or the dry-run flag; no evidence pack was begun and no executor was started.',
+          options.taskPath,
+        );
+      }
+      if (options.budgetLedger !== undefined || options.budgetApprovalRef !== undefined) {
+        throw new RunInputError(
+          '--run-evidence-root/--run-evidence-label cannot combine with --budget-ledger/--budget-approval-ref.',
+          'Run evidence and the local budget gate are mutually exclusive in this first slice; no ledger was reserved and no executor was started.',
+          options.taskPath,
+        );
+      }
+      evidenceOption = { root: rootRaw, label: labelRaw };
+    }
+  }
   const budgetResolution = resolveRunBudget({
     ...(options.budgetLedger !== undefined ? { ledger: options.budgetLedger } : {}),
     ...(options.budgetApprovalRef !== undefined ? { approvalRef: options.budgetApprovalRef } : {}),
@@ -642,13 +719,44 @@ export function runTask(options: RunOptions): RunResult {
   }
 
   let baseSha: string | undefined;
-  if (delivery.requireCommit || delivery.checkReturn) {
+  if (delivery.requireCommit || delivery.checkReturn || evidenceOption !== undefined) {
     baseSha = resolveGitSha(dir, delivery.base);
     if (baseSha === undefined) {
       throw new RunInputError(
         `Cannot resolve delivery.base "${delivery.base}" to a commit.`,
         'Use an existing git ref or commit SHA in delivery.base.',
       );
+    }
+  }
+  // PF-RUN-EVIDENCE-02 C2: pure read-only workspace/label/task prechecks run
+  // before any evidence directory, claim, ledger row or executor process.
+  let evidencePrecheck: { workspace: string; baseline: string; taskPath: string; taskSha256: string } | undefined;
+  if (evidenceOption !== undefined) {
+    if (baseSha === undefined || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(baseSha)) {
+      throw new RunInputError(
+        'Run evidence requires delivery.base to resolve to a full commit OID.',
+        'Use an existing git ref or commit SHA in delivery.base; no evidence claim was created.',
+        options.taskPath,
+      );
+    }
+    try {
+      evidencePrecheck = precheckRunEvidenceForRunner({
+        root: evidenceOption.root,
+        label: evidenceOption.label,
+        workspace: dir,
+        taskPath: admission.taskAbsolute,
+        baseline: baseSha,
+        expectedTaskSha256: sha256Hex(admission.taskBytes),
+      });
+    } catch (error) {
+      if (error instanceof RunEvidenceInputError) {
+        throw new RunInputError(
+          error.message,
+          'Fix the run-evidence workspace/options and retry; no evidence claim, ledger row or executor process was created.',
+          error.code === 'LABEL_ALREADY_CLAIMED' ? join(resolveFrom(options.cwd, evidenceOption.root), evidenceOption.label) : options.taskPath,
+        );
+      }
+      throw error;
     }
   }
 
@@ -728,7 +836,115 @@ export function runTask(options: RunOptions): RunResult {
     receiptPath,
   };
 
-  const limit = Math.min(config.retry.maxAttempts, candidates.length);
+  // PF-RUN-EVIDENCE-02 C4: the pack binds the same realpath --dir, the resolved
+  // baseSha, the explicit label, the admitted task bytes hash and sessionId=runId.
+  let evidenceContext: {
+    label: string; pack: string; baseline: string; invocationId: string; sessionId: string; taskSha256: string;
+  } | undefined;
+  let evidenceSummary: RunEvidenceRunSummary | undefined;
+  let evidenceSealAttempted = false;
+  let evidenceObservation: RunnerCaptureObservation | undefined;
+  const noObservation = (localError: string): RunnerCaptureObservation => ({
+    requestArgv: [],
+    requestStdin: '',
+    stdout: Buffer.alloc(0),
+    stderr: Buffer.alloc(0),
+    exitCode: null,
+    durationMs: 0,
+    timedOut: false,
+    signal: null,
+    spawnError: null,
+    localError,
+  });
+  const sealEvidenceOnce = (observation: RunnerCaptureObservation): void => {
+    if (evidenceContext === undefined || evidenceSealAttempted) return;
+    evidenceSealAttempted = true;
+    const context = evidenceContext;
+    let captureDir: string | undefined;
+    try {
+      captureDir = mkdtempSync(join(tmpdir(), 'flow-run-evidence-capture-'));
+      writeRunnerCaptureFiles(captureDir, observation);
+      const sealed = sealRunEvidence({ pack: context.pack, capture: captureDir });
+      evidenceSummary = {
+        ok: sealed.verification.status === 'verified' && sealed.classification === 'success',
+        label: context.label,
+        pack: context.pack,
+        baseline: context.baseline,
+        invocationId: context.invocationId,
+        sessionId: context.sessionId,
+        classification: sealed.classification,
+        verification: {
+          status: sealed.verification.status,
+          manifestSha256: sealed.verification.manifestSha256,
+          errors: [...sealed.verification.errors],
+        },
+        manifestSha256: sealed.manifestSha256,
+        reasons: [...sealed.reasons],
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const code = error instanceof RunEvidenceInputError ? error.code : 'SEAL_FAILED';
+      evidenceSummary = {
+        ok: false,
+        label: context.label,
+        pack: context.pack,
+        baseline: context.baseline,
+        invocationId: context.invocationId,
+        sessionId: context.sessionId,
+        classification: 'unknown',
+        verification: { status: 'failed', manifestSha256: null, errors: [message] },
+        manifestSha256: null,
+        reasons: [`seal-failed:${code}:${message}`],
+        error: { code, message },
+      };
+    } finally {
+      if (captureDir !== undefined) {
+        try {
+          rmSync(captureDir, { recursive: true, force: true });
+        } catch {
+          // capture cleanup is best-effort; the sealed pack never depends on it
+        }
+      }
+    }
+  };
+
+  if (evidenceOption !== undefined && evidencePrecheck !== undefined && baseSha !== undefined) {
+    const admittedTaskSha256 = sha256Hex(admission.taskBytes);
+    try {
+      const begun = beginRunEvidence({
+        root: evidenceOption.root,
+        label: evidenceOption.label,
+        workspace: evidencePrecheck.workspace,
+        taskPath: admission.taskAbsolute,
+        baseline: evidencePrecheck.baseline,
+        session: runId,
+        expectedTaskSha256: admittedTaskSha256,
+      });
+      if (begun.taskSha256 !== admittedTaskSha256) {
+        throw new RunEvidenceInputError('TASK_MISMATCH', 'claim.taskSha256 does not match the admitted task bytes');
+      }
+      evidenceContext = {
+        label: begun.label,
+        pack: dirname(begun.claimPath),
+        baseline: begun.baseline,
+        invocationId: begun.invocationId,
+        sessionId: begun.sessionId,
+        taskSha256: begun.taskSha256,
+      };
+    } catch (error) {
+      if (error instanceof RunEvidenceInputError) {
+        throw new RunInputError(
+          error.message,
+          'Run evidence begin was rejected; no attempt ledger row was written and no executor was started.',
+          error.code === 'LABEL_ALREADY_CLAIMED' ? join(resolveFrom(options.cwd, evidenceOption.root), evidenceOption.label) : options.taskPath,
+        );
+      }
+      throw error;
+    }
+  }
+
+  // First evidence slice observes exactly one invocation: attempt 1 only, no fallback.
+  const limit = evidenceOption !== undefined ? 1 : Math.min(config.retry.maxAttempts, candidates.length);
   const attempts: RunAttempt[] = [];
   let successModel: string | undefined;
   let authBlocked = false;
@@ -870,20 +1086,53 @@ export function runTask(options: RunOptions): RunResult {
         recordLedgerWriteFailure('start', attemptNumber, activeLedger.agentRuns, startedWrite.error ?? 'unknown error');
       }
     }
-    const result = spawnSync(rendered.argv[0] as string, rendered.argv.slice(1), {
-      cwd: dir,
-      encoding: 'utf8',
-      input: rendered.stdin,
-      timeout: rendered.timeoutMs,
-      maxBuffer: 64 * 1024 * 1024,
-      env: process.env,
-    });
+    // PF-RUN-EVIDENCE-02 C4: keep raw spawn bytes (no UTF-8 decode/re-encode)
+    // for the evidence capture; the text view is decoded only for legacy
+    // classification/usage and never written back into an evidence role.
+    let spawnThrew: unknown;
+    let spawnResult: {
+      status: number | null;
+      signal: NodeJS.Signals | null;
+      stdout: Buffer | string | null;
+      stderr: Buffer | string | null;
+      error?: Error;
+    };
+    try {
+      spawnResult = spawnSync(rendered.argv[0] as string, rendered.argv.slice(1), {
+        cwd: dir,
+        input: rendered.stdin,
+        timeout: rendered.timeoutMs,
+        maxBuffer: 64 * 1024 * 1024,
+        env: process.env,
+      });
+    } catch (error) {
+      // Legacy runs keep their existing exception path; evidence runs turn a
+      // local synchronous spawn exception into an observed failed attempt so
+      // the single seal still runs with honest unknown/null observations.
+      if (evidenceOption === undefined) throw error;
+      spawnThrew = error;
+      spawnResult = {
+        status: null,
+        signal: null,
+        stdout: Buffer.alloc(0),
+        stderr: Buffer.alloc(0),
+        error: error instanceof Error ? error : new Error(String(error)),
+      };
+    }
     const endedAtMs = Date.now();
     const endedAt = new Date(endedAtMs).toISOString();
     const durationMs = Math.max(0, endedAtMs - startedAt);
-    const exitCode = result.status ?? 1;
-    const combined = `${result.stdout ?? ''}\n${result.stderr ?? ''}${
-      result.error === undefined ? '' : `\n${result.error.message}`
+    const stdoutBytes: Uint8Array = Buffer.isBuffer(spawnResult.stdout)
+      ? spawnResult.stdout
+      : Buffer.from(spawnResult.stdout ?? '', 'utf8');
+    const stderrBytes: Uint8Array = Buffer.isBuffer(spawnResult.stderr)
+      ? spawnResult.stderr
+      : Buffer.from(spawnResult.stderr ?? '', 'utf8');
+    const stdoutText = Buffer.from(stdoutBytes).toString('utf8');
+    const stderrText = Buffer.from(stderrBytes).toString('utf8');
+    const exitCode = spawnResult.status ?? 1;
+    const combined = `${stdoutText}\n${stderrText}${
+      spawnResult.error === undefined ? '' : `\n${spawnResult.error.message}`
     }`;
 
     // A local timeout is not a provider quota failure. MiMo's JSON event stream
@@ -893,11 +1142,11 @@ export function runTask(options: RunOptions): RunResult {
     // fork and are independent of exitCode and result.signal — an executor may
     // catch SIGTERM and exit 0, and that attempt is still a timeout. The
     // near-limit SIGTERM tolerance is kept.
-    const spawnError = result.error as (Error & { code?: string }) | undefined;
+    const spawnError = spawnResult.error as (Error & { code?: string }) | undefined;
     const timedOut =
       spawnError?.code === 'ETIMEDOUT' ||
       durationMs >= rendered.timeoutMs ||
-      (result.signal === 'SIGTERM' && durationMs >= rendered.timeoutMs - 1000);
+      (spawnResult.signal === 'SIGTERM' && durationMs >= rendered.timeoutMs - 1000);
     let failure: RunAttempt['failure'] = exitCode === 0 ? 'none' : 'other';
     let signal = '';
     if (timedOut) {
@@ -911,10 +1160,35 @@ export function runTask(options: RunOptions): RunResult {
       failure = classifyFailure(combined, config.retry);
       signal = firstMatchingLine(combined, config.retry, failure);
     }
+    if (spawnThrew !== undefined) {
+      failure = 'other';
+      signal = spawnThrew instanceof Error ? spawnThrew.message : String(spawnThrew);
+    }
+    if (evidenceOption !== undefined) {
+      // Real observed facts only: exitCode is spawn's status (null when unknown),
+      // never the normalized exitCode above. completion/outputComplete/usage/temp/
+      // toolPermissions and non-observed roles stay explicitly null/missing.
+      evidenceObservation = {
+        requestArgv: [...rendered.argv],
+        requestStdin: rendered.stdin,
+        stdout: stdoutBytes,
+        stderr: stderrBytes,
+        exitCode: spawnResult.status,
+        durationMs,
+        timedOut,
+        signal: spawnResult.signal ?? null,
+        spawnError: spawnThrew === undefined && spawnError !== undefined
+          ? `${spawnError.name}${spawnError.code !== undefined ? `(${spawnError.code})` : ''}: ${spawnError.message}`
+          : null,
+        localError: spawnThrew !== undefined
+          ? (spawnThrew instanceof Error ? spawnThrew.message : String(spawnThrew))
+          : null,
+      };
+    }
     if (exitCode === 0 && failure === 'none') {
       let receiptText: string;
       if (rendered.receiptVia === 'stdout') {
-        receiptText = capturedReceiptText(result.stdout ?? '');
+        receiptText = capturedReceiptText(stdoutText);
         try {
           mkdirSync(dirname(receiptAbsolute), { recursive: true });
           const tempPath = `${receiptAbsolute}.${process.pid}.${randomUUID()}.tmp`;
@@ -1096,9 +1370,22 @@ export function runTask(options: RunOptions): RunResult {
       requestedModel: config.executors[executor]?.command.some((arg) => arg.includes('{model}'))
         ? identity.modelName : null,
       adapter: identity.agent,
-      argv: rendered.argv, stdout: result.stdout ?? '',
+      argv: rendered.argv, stdout: stdoutText,
     });
     attempts.push({ index: attemptNumber, model: modelId, executor, ...outcome, usage });
+    // PF-RUN-EVIDENCE-02 C4: seal exactly once after this attempt, over real
+    // observations. Unknown/failure or a failed seal makes RunResult.ok false
+    // before the end ledger row is written; a seal failure is never retried.
+    if (evidenceOption !== undefined && evidenceContext !== undefined && evidenceObservation !== undefined) {
+      sealEvidenceOnce(evidenceObservation);
+      if (
+        evidenceSummary === undefined ||
+        evidenceSummary.verification.status !== 'verified' ||
+        evidenceSummary.classification !== 'success'
+      ) {
+        runOk = false;
+      }
+    }
 
     // PF-RUN-BUDGET-01 C3/C4: settle the reservation created for this attempt
     // before any next attempt/reserve. Only a normally terminated process may
@@ -1107,7 +1394,7 @@ export function runTask(options: RunOptions): RunResult {
     if (budgetContext !== undefined && unsettledBudgetAttempt !== undefined) {
       const pending = unsettledBudgetAttempt;
       unsettledBudgetAttempt = undefined;
-      const processCompleted = result.status !== null && !timedOut && spawnError === undefined;
+      const processCompleted = spawnResult.status !== null && !timedOut && spawnError === undefined;
       const settled = settleRunBudgetAttempt({
         ledger: budgetContext.ledger,
         requestId: pending.requestId,
@@ -1187,7 +1474,25 @@ export function runTask(options: RunOptions): RunResult {
     }
     if (failure !== 'quota') break;
   }
+  // Never leave an evidence claim unsealed: a loop that ended without an
+  // observed attempt (or any early exit) still takes the one seal attempt.
+  if (evidenceOption !== undefined && evidenceContext !== undefined && !evidenceSealAttempted) {
+    sealEvidenceOnce(evidenceObservation ?? noObservation('attempt loop ended without a process observation'));
+    if (
+      evidenceSummary === undefined ||
+      evidenceSummary.verification.status !== 'verified' ||
+      evidenceSummary.classification !== 'success'
+    ) {
+      runOk = false;
+    }
+  }
   } catch (error) {
+    // A local exception after begin still takes the single seal attempt over
+    // whatever observation exists; nothing is retried, overwritten or hidden.
+    if (evidenceOption !== undefined && evidenceContext !== undefined && !evidenceSealAttempted) {
+      sealEvidenceOnce(evidenceObservation ?? noObservation('local exception before any process observation was recorded'));
+      runOk = false;
+    }
     // A local failure after a successful reserve must settle as the worst-case
     // incomplete attempt before the error reaches the caller; never leave active.
     if (budgetContext !== undefined && unsettledBudgetAttempt !== undefined) {
@@ -1207,10 +1512,15 @@ export function runTask(options: RunOptions): RunResult {
     throw error;
   }
 
+  const evidenceGateOk = evidenceOption === undefined
+    ? true
+    : evidenceSummary !== undefined &&
+      evidenceSummary.verification.status === 'verified' &&
+      evidenceSummary.classification === 'success';
   return {
     ok: options.dryRun
       ? successModel !== undefined
-      : runOk,
+      : runOk && evidenceGateOk,
     delivered,
     ...(deliveryFailure !== undefined ? { deliveryFailure } : {}),
     runId,
@@ -1251,6 +1561,7 @@ export function runTask(options: RunOptions): RunResult {
     ...(ledgerWarnings.length > 0 ? { ledgerWarnings } : {}),
     ...(ledgerDiagnostics.length > 0 ? { ledgerDiagnostics } : {}),
     ...(budgetSummary !== undefined ? { budget: budgetSummary } : {}),
+    ...(evidenceSummary !== undefined ? { runEvidence: evidenceSummary } : {}),
   };
 }
 
@@ -1327,6 +1638,20 @@ export function renderRunReport(result: RunResult, dir: string, dryRun: boolean)
     if (result.budget.error !== undefined && !result.budget.attempts.some((entry) => entry.error !== undefined)) {
       lines.push(`  budget error [${result.budget.error.code}]: ${result.budget.error.message}`);
     }
+  }
+  if (result.runEvidence !== undefined) {
+    const evidence = result.runEvidence;
+    lines.push(
+      `Run evidence: ok=${String(evidence.ok)} classification=${evidence.classification}` +
+        ` verification=${evidence.verification.status} label=${evidence.label}`,
+    );
+    lines.push(
+      `  pack=${evidence.pack} baseline=${evidence.baseline} invocationId=${evidence.invocationId}` +
+        ` sessionId=${evidence.sessionId} manifestSha256=${evidence.manifestSha256 ?? 'null'}`,
+    );
+    if (evidence.reasons.length > 0) lines.push(`  reasons: ${evidence.reasons.join('; ')}`);
+    for (const error of evidence.verification.errors) lines.push(`  verification error: ${error}`);
+    if (evidence.error !== undefined) lines.push(`  error [${evidence.error.code}]: ${evidence.error.message}`);
   }
   // PF-EFF-04: a ledger row that could not be written must be visible, not swallowed.
   for (const warning of result.ledgerWarnings ?? []) lines.push(`warning: ${warning}`);
