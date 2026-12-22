@@ -1,0 +1,87 @@
+{
+  "canonical_equals": "55d9138446a421a6ef789a701d3518738cf407e88ca3b1585cf7d3a97d1e1518",
+  "rows": [
+    {
+      "rev": "d4c47c09549aaedc3bf3c3c353fc703d82b90b0d",
+      "task_sha256": "f3ba511da029ad83e851737fe48b58a1e786bf18a0ac54cee8897ec4e043859d",
+      "book_sha256": "6bde72c3a53b7a9d94675b5af81d59383a22308e65a20ed501a1ca276f01c35d",
+      "digest": "55d9138446a421a6ef789a701d3518738cf407e88ca3b1585cf7d3a97d1e1518",
+      "digest_matches_task": true,
+      "digest_matches_book": true,
+      "task_authoring": {
+        "seat": "Astra",
+        "output_ref": "astra-01/PF-RUN-EVIDENCE-02/v1",
+        "content_sha256": "55d9138446a421a6ef789a701d3518738cf407e88ca3b1585cf7d3a97d1e1518"
+      },
+      "waiver": null,
+      "authoring_waiver": null,
+      "book_fm_excerpt": [
+        "title: \"E1-B2：前台 flow run 的 run-evidence 接线（独立 clone、显式证据包、诚实 unknown）\"",
+        "doc_type: task",
+        "status: PREPARED_AWAITING_LEAD",
+        "preparation_status: prepared",
+        "author: Astra",
+        "role: builder",
+        "owner: builder",
+        "reviewer: lead",
+        "risk: L3",
+        "review_level: L3",
+        "read_only: false",
+        "plan_version: 1",
+        "last_verified: 2026-12-23",
+        "verified_against: 875de72d2497ae75a272ab32fc353bab921a4dad",
+        "authoring:",
+        "  seat: Astra",
+        "  output_ref: astra-01/PF-RUN-EVIDENCE-02/v1",
+        "  content_sha256: 55d9138446a421a6ef789a701d3518738cf407e88ca3b1585cf7d3a97d1e1518"
+      ]
+    },
+    {
+      "rev": "3b92d9ad2d5077a183834806b152b2da7243950b",
+      "task_sha256": "f3ba511da029ad83e851737fe48b58a1e786bf18a0ac54cee8897ec4e043859d",
+      "book_sha256": "6bde72c3a53b7a9d94675b5af81d59383a22308e65a20ed501a1ca276f01c35d",
+      "digest": "55d9138446a421a6ef789a701d3518738cf407e88ca3b1585cf7d3a97d1e1518",
+      "digest_matches_task": true,
+      "digest_matches_book": true,
+      "task_authoring": {
+        "seat": "Astra",
+        "output_ref": "astra-01/PF-RUN-EVIDENCE-02/v1",
+        "content_sha256": "55d9138446a421a6ef789a701d3518738cf407e88ca3b1585cf7d3a97d1e1518"
+      },
+      "waiver": null,
+      "authoring_waiver": null,
+      "book_fm_excerpt": [
+        "title: \"E1-B2：前台 flow run 的 run-evidence 接线（独立 clone、显式证据包、诚实 unknown）\"",
+        "doc_type: task",
+        "status: PREPARED_AWAITING_LEAD",
+        "preparation_status: prepared",
+        "author: Astra",
+        "role: builder",
+        "owner: builder",
+        "reviewer: lead",
+        "risk: L3",
+        "review_level: L3",
+        "read_only: false",
+        "plan_version: 1",
+        "last_verified: 2026-12-23",
+        "verified_against: 875de72d2497ae75a272ab32fc353bab921a4dad",
+        "authoring:",
+        "  seat: Astra",
+        "  output_ref: astra-01/PF-RUN-EVIDENCE-02/v1",
+        "  content_sha256: 55d9138446a421a6ef789a701d3518738cf407e88ca3b1585cf7d3a97d1e1518"
+      ]
+    }
+  ],
+  "s5_equals_D_task": true,
+  "s5_equals_D_book": true,
+  "worktree_task_equals_D": true,
+  "worktree_book_equals_D": true,
+  "receipt_frontmatter": "title: 交付记录 · PF-RUN-EVIDENCE-02 前台 flow run 的 run-evidence 接线\ndoc_type: delivery_receipt\nstatus: DONE\nowner: builder-run-evidence-02\nlast_verified: 2026-12-23\nverified_against: e00901b20ffca12a405a503f8099af4d4fe53719",
+  "receipt_verified_against": "e00901b20ffca12a405a503f8099af4d4fe53719",
+  "receipt_verified_against_is_I": true,
+  "receipt_verified_against_is_D": false,
+  "seat": "Astra",
+  "output_ref": "astra-01/PF-RUN-EVIDENCE-02/v1",
+  "no_waiver_keys": true,
+  "all_digests_match": true
+}

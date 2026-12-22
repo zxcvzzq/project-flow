@@ -1,0 +1,13 @@
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md
+A	docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md
+M	src/cli.ts
+A	src/commands/run-evidence.ts
+M	src/commands/run.ts
+M	src/tools/run-evidence.ts
+A	tests/run-evidence-runner.test.ts
+M	tests/run-evidence.test.ts

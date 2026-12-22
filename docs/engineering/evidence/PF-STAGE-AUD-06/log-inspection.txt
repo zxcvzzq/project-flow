@@ -1,0 +1,37 @@
+FILE /tmp/pf-b2-fullcheck2.log
+SIZE 284371 MTIME 2026-12-22T18:14:07.645Z LINES 2318 SHA256 24384ac8aa9dd5033b3c3602e51ec75010c415bb9946e4361081257136092c15
+SUMMARY ["ℹ tests 2278","ℹ pass 2278","ℹ fail 0","ℹ cancelled 0","ℹ skipped 0","ℹ todo 0","ℹ duration_ms 275913.060375"]
+HEAD ["","> project-flow@0.1.0 check","> npm run typecheck && npm test","",""]
+TAIL ["ℹ suites 0","ℹ pass 2278","ℹ fail 0","ℹ cancelled 0","ℹ skipped 0","ℹ todo 0","ℹ duration_ms 275913.060375",""]
+BINDINGS {"hasExplicitExit":false,"hasHeadCommit":true,"hasTimestamp":true,"hasNodeVersion":false,"hasCommand":true}
+FILE /tmp/pf-b2-fullcheck.log
+SIZE 156799 MTIME 2026-12-22T18:09:25.565Z LINES 1457 SHA256 f2eb3ce2c97f7bbf2a54a5865b7438af6a29cb9364b993735b62180abc93d963
+SUMMARY ["ℹ tests 1151","ℹ pass 1083","ℹ fail 0","ℹ cancelled 68","ℹ skipped 0","ℹ todo 0","ℹ duration_ms 119117.432542"]
+HEAD ["","> project-flow@0.1.0 check","> npm run typecheck && npm test","",""]
+TAIL ["test at tests/task-package.test.ts:1:1","✖ tests/task-package.test.ts","  'Promise resolution is still pending but the event loop has already resolved'","","test at tests/task-tools.test.ts:1:1","✖ tests/task-tools.test.ts","  'Promise resolution is still pending but the event loop has already resolved'",""]
+BINDINGS {"hasExplicitExit":false,"hasHeadCommit":true,"hasTimestamp":false,"hasNodeVersion":false,"hasCommand":true}
+FILE /tmp/pf-b2-targeted-final.log
+SIZE 14718 MTIME 2026-12-22T18:14:54.315Z LINES 154 SHA256 34ac870962a4c44fe5c5f359062e69358c47d4b1aa2401c9356d0f7c2f3cde31
+SUMMARY ["ℹ tests 145","ℹ pass 145","ℹ fail 0","ℹ cancelled 0","ℹ skipped 0","ℹ todo 0","ℹ duration_ms 30862.787458"]
+HEAD ["✔ C1: --budget-ledger without --budget-approval-ref exits 2 as input error without side effects (307.809083ms)","✔ C1: --budget-approval-ref without --budget-ledger exits 2 as input error without side effects (288.120166ms)","✔ C1: empty budget flag values exit 2 without changing the ledger or starting a process (557.93775ms)","✔ C1: a missing or corrupt ledger fails closed with exit 2 and is never initialized or repaired (515.860375ms)","✔ C1: an approvalRef mismatch exits 2 without changing the ledger or spawning (293.449208ms)"]
+TAIL ["ℹ suites 0","ℹ pass 145","ℹ fail 0","ℹ cancelled 0","ℹ skipped 0","ℹ todo 0","ℹ duration_ms 30862.787458",""]
+BINDINGS {"hasExplicitExit":false,"hasHeadCommit":false,"hasTimestamp":false,"hasNodeVersion":false,"hasCommand":false}
+FILE /tmp/pf-b2-typecheck-final.log
+SIZE 48 MTIME 2026-12-22T18:14:22.873Z LINES 5 SHA256 a49c5e2592f30dbe130a4a477f1c1ebc4be43978f9c02d548bf255b715a5c024
+SUMMARY []
+HEAD ["","> project-flow@0.1.0 typecheck","> tsc --noEmit","",""]
+TAIL ["","> project-flow@0.1.0 typecheck","> tsc --noEmit","",""]
+BINDINGS {"hasExplicitExit":false,"hasHeadCommit":false,"hasTimestamp":false,"hasNodeVersion":false,"hasCommand":true}
+FILE /tmp/pf-lead-recheck-pf-run-evidence-02.log
+SIZE 284394 MTIME 2026-12-22T18:21:05.905Z LINES 2319 SHA256 f838a80a030a8632d07613672e05d77d24e2762ed82d244914bfcfd1c639edcc
+SUMMARY ["ℹ tests 2278","ℹ pass 2278","ℹ fail 0","ℹ cancelled 0","ℹ skipped 0","ℹ todo 0","ℹ duration_ms 289089.558542","DONE 02:21:05"]
+HEAD ["","> project-flow@0.1.0 check","> npm run typecheck && npm test","",""]
+TAIL ["ℹ pass 2278","ℹ fail 0","ℹ cancelled 0","ℹ skipped 0","ℹ todo 0","ℹ duration_ms 289089.558542","DONE 02:21:05",""]
+BINDINGS {"hasExplicitExit":false,"hasHeadCommit":true,"hasTimestamp":true,"hasNodeVersion":false,"hasCommand":true}
+FILE /tmp/pf-lead-recheck-pf-run-evidence-02.exit
+SIZE 2 MTIME 2026-12-22T18:21:05.901Z LINES 2 SHA256 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+CONTENT "0\n"
+SUMMARY []
+HEAD ["0",""]
+TAIL ["0",""]
+BINDINGS {"hasExplicitExit":false,"hasHeadCommit":false,"hasTimestamp":false,"hasNodeVersion":false,"hasCommand":false}

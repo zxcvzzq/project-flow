@@ -1,0 +1,9 @@
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md
+ create mode 100644 "docs/engineering/tasks/\344\272\244\344\273\230-PF-RUN-EVIDENCE-02.md"
+ create mode 100644 src/commands/run-evidence.ts
+ create mode 100644 tests/run-evidence-runner.test.ts

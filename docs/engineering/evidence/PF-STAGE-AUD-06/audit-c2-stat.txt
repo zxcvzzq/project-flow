@@ -1,0 +1,14 @@
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md |  14 +
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md |  16 +
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md |  14 +
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md |  16 +
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md |  14 +
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md |  13 +
+ ...\344\272\244\344\273\230-PF-RUN-EVIDENCE-02.md" | 121 +++
+ src/cli.ts                                         |  10 +-
+ src/commands/run-evidence.ts                       | 921 ++++++++++++++++++++
+ src/commands/run.ts                                | 365 +++++++-
+ src/tools/run-evidence.ts                          | 805 +----------------
+ tests/run-evidence-runner.test.ts                  | 952 +++++++++++++++++++++
+ tests/run-evidence.test.ts                         |   6 +-
+ 13 files changed, 2479 insertions(+), 788 deletions(-)

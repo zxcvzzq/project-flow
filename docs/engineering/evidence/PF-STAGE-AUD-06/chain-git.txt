@@ -1,0 +1,54 @@
+== main HEAD ==
+72552388ec9f6a8a5a165c15aa9475850d0d21f4
+main_head_exit=0
+72552388ec9f6a8a5a165c15aa9475850d0d21f4 45be37a5b0501f10780c6856d945014e5cbdb924 chore(pf): freeze PF-STAGE-AUD-06 independent audit task and book
+main_log_exit=0
+== worktree HEAD/branch ==
+3b92d9ad2d5077a183834806b152b2da7243950b
+head_exit=0
+pf-run-evidence-02
+branch_exit=0
+== objects: type and tree ==
+d4c47c09549aaedc3bf3c3c353fc703d82b90b0d type=commit type_exit=0 tree=55c2adb1fb8523fc26cacd7d344593215888e334 tree_exit=0 subject=chore(pf): freeze PF-RUN-EVIDENCE-02 run-evidence runner wiring task and book subject_exit=0
+e00901b20ffca12a405a503f8099af4d4fe53719 type=commit type_exit=0 tree=498bddf18a1bf7e0d41a26f33710d82bc4822a3e tree_exit=0 subject=feat(run-evidence): wire explicit evidence packs into foreground run subject_exit=0
+3b92d9ad2d5077a183834806b152b2da7243950b type=commit type_exit=0 tree=bd6bc4877b37a17f88f95c5935cae04ae630959a tree_exit=0 subject=docs(pf): deliver PF-RUN-EVIDENCE-02 evidence and receipt subject_exit=0
+875de72d2497ae75a272ab32fc353bab921a4dad type=commit type_exit=0 tree=8c65db3e343aad4bfbc175200abd50e61bd805cd tree_exit=0 subject=docs(pf): accept PF-RUN-BUDGET-01 foreground budget wiring and PF-STAGE-AUD-05 subject_exit=0
+== ancestry ==
+S5_is_ancestor_D_exit=0
+I_is_ancestor_D_exit=0
+S5_is_ancestor_I_exit=0
+H_is_ancestor_S5_exit=0
+H_is_ancestor_D_exit=0
+== branch pf-run-evidence-02 ==
+3b92d9ad2d5077a183834806b152b2da7243950b
+branch_ref_exit=0
+== git log --reverse --format='%H %P %s' S5..D ==
+e00901b20ffca12a405a503f8099af4d4fe53719 d4c47c09549aaedc3bf3c3c353fc703d82b90b0d feat(run-evidence): wire explicit evidence packs into foreground run
+3b92d9ad2d5077a183834806b152b2da7243950b e00901b20ffca12a405a503f8099af4d4fe53719 docs(pf): deliver PF-RUN-EVIDENCE-02 evidence and receipt
+log_exit=0
+== git rev-list --count S5..D ==
+2
+count_exit=0
+== worktree status --porcelain -uall ==
+status_exit=0
+== S5 vs D task/book diff ==
+task_book_diff_exit=0
+== I..D diff name-status ==
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md
+A	docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md
+id_diff_exit=0
+== receipt frontmatter ==
+---
+title: 交付记录 · PF-RUN-EVIDENCE-02 前台 flow run 的 run-evidence 接线
+doc_type: delivery_receipt
+status: DONE
+owner: builder-run-evidence-02
+last_verified: 2026-12-23
+verified_against: e00901b20ffca12a405a503f8099af4d4fe53719
+---
+receipt_fm_exit=0

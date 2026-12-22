@@ -1,0 +1,79 @@
+== git diff --name-status --no-renames S5..HEAD ==
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md
+A	docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md
+M	src/cli.ts
+A	src/commands/run-evidence.ts
+M	src/commands/run.ts
+M	src/tools/run-evidence.ts
+A	tests/run-evidence-runner.test.ts
+M	tests/run-evidence.test.ts
+name_status_exit=0
+== git diff --stat S5..HEAD ==
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md |  14 +
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md |  16 +
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md |  14 +
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md |  16 +
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md |  14 +
+ docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md |  13 +
+ .../engineering/tasks/交付-PF-RUN-EVIDENCE-02.md | 121 +++
+ src/cli.ts                                         |  10 +-
+ src/commands/run-evidence.ts                       | 921 ++++++++++++++++++++
+ src/commands/run.ts                                | 365 +++++++-
+ src/tools/run-evidence.ts                          | 805 +----------------
+ tests/run-evidence-runner.test.ts                  | 952 +++++++++++++++++++++
+ tests/run-evidence.test.ts                         |   6 +-
+ 13 files changed, 2479 insertions(+), 788 deletions(-)
+stat_exit=0
+== git diff --summary S5..HEAD ==
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md
+ create mode 100644 docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md
+ create mode 100644 src/commands/run-evidence.ts
+ create mode 100644 tests/run-evidence-runner.test.ts
+summary_exit=0
+== git diff --raw S5..HEAD ==
+:000000 100644 0000000 01a3fba A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md
+:000000 100644 0000000 594fadd A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md
+:000000 100644 0000000 1db1301 A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md
+:000000 100644 0000000 fdde938 A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md
+:000000 100644 0000000 c02e301 A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md
+:000000 100644 0000000 c5c3448 A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md
+:000000 100644 0000000 e175490 A	docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md
+:100755 100755 22d563f 68ba105 M	src/cli.ts
+:000000 100644 0000000 58fd373 A	src/commands/run-evidence.ts
+:100644 100644 a226402 e526b27 M	src/commands/run.ts
+:100644 100644 6b6397d 121ba65 M	src/tools/run-evidence.ts
+:000000 100644 0000000 28b67de A	tests/run-evidence-runner.test.ts
+:100644 100644 4969c32 b5fd827 M	tests/run-evidence.test.ts
+raw_exit=0
+== git diff --name-status WITHOUT --no-renames ==
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md
+A	docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md
+A	docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md
+M	src/cli.ts
+A	src/commands/run-evidence.ts
+M	src/commands/run.ts
+M	src/tools/run-evidence.ts
+A	tests/run-evidence-runner.test.ts
+M	tests/run-evidence.test.ts
+rename_detect_exit=0
+== git diff --check S5 ==
+diff_check_exit=0
+== git status ==
+status_exit=0
+== task validate ==
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json","id":"PF-RUN-EVIDENCE-02","role":"builder","head":"875de72d2497ae75a272ab32fc353bab921a4dad","base":"72552388ec9f6a8a5a165c15aa9475850d0d21f4","errors":[],"warnings":[]}
+task_validate_exit=0

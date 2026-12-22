@@ -1,0 +1,40 @@
+✔ C1: only --run-evidence-root without the paired label exits 2 as an input error without side effects (295.502375ms)
+✔ C1: only --run-evidence-label without the paired root exits 2 without side effects (286.552458ms)
+✔ C1: empty root or empty label exits 2 before any claim, ledger or spawn (497.549875ms)
+✔ C1: an invalid label exits 2 with the RunInputError input envelope (1102.101042ms)
+✔ C1: --dry-run with evidence options exits 2 without creating evidence or spawning (293.59325ms)
+✔ C1: either budget option combined with evidence exits 2 before any reserve, claim or spawn (692.34675ms)
+✔ C1: --managed rejects either evidence option with exit 2 before accepting a job (477.093625ms)
+✔ C1: legacy run without evidence options has no runEvidence field, creates no evidence directory and keeps fallback (408.344208ms)
+✔ C1: help and RUN_USAGE list both evidence options and their mutual exclusions (200.305792ms)
+✔ C2: --dir equal to the task repository is rejected before claim, ledger or spawn (300.593542ms)
+✔ C2: a subdirectory that is not the checkout root is rejected before side effects (312.797ms)
+✔ C2: a linked worktree sharing the task repository common-dir is rejected (375.233958ms)
+✔ C2: a dirty clone (untracked or modified) is rejected before claim, ledger or spawn (570.181333ms)
+✔ C2: clone HEAD not equal to the resolved delivery.base OID is rejected (430.675917ms)
+✔ C2: unresolvable delivery.base is rejected in evidence mode even without delivery flags (301.155084ms)
+✔ C2: evidence mode resolves delivery.base even when the task declares no delivery block (493.173709ms)
+✔ C2: an occupied label is rejected and leaves the old claim bytes and no ledger/spawn side effects (386.85675ms)
+✔ C2: precheckRunEvidenceForRunner is read-only and rejects a shared common-dir (121.482833ms)
+✔ C3: importing the service module performs no stdout/stderr/exit-code side effects (104.568458ms)
+✔ C3/C4: the shared service still seals a complete capture fixture and the standalone verify passes (313.718125ms)
+✔ C4: ordinary fake gets begin -> one attempt -> seal with honest unknown and a correct claim binding (509.111166ms)
+✔ C4: begin runs before queue/start/spawn and evidence mode executes attempt 1 only (no fallback) (515.022875ms)
+✔ C4: capture metadata keeps only observed process facts and marks completion/outputComplete/usage as null (503.068666ms)
+✔ C4: raw stdout and stderr bytes (CRLF and invalid UTF-8) are preserved byte-for-byte (498.419041ms)
+✔ C4: timeout still seals exactly one pack and stays unknown, never success (614.26775ms)
+✔ C4: a spawn error still seals with exitCode null and reports unknown (447.270167ms)
+✔ C4: a local synchronous spawn exception still seals once with honest null observations (454.947875ms)
+✔ C4: an auth failure seals and remains unknown without any fallback attempt (496.677458ms)
+✔ C4: a seal failure is reported in runEvidence, never retried or overwritten, and exits 1 (444.365ms)
+✔ C4: seal refuses a pre-existing manifest and leaves its bytes untouched without retrying (444.062625ms)
+✔ C4: human report exposes the evidence summary fields (499.489333ms)
+✔ C5: independent verify re-reads a runner pack, then rejects a one-byte change and a deleted role (875.100667ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14387.290833

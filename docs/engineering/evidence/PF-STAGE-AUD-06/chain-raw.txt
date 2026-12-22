@@ -1,0 +1,69 @@
+S5: d4c47c09549aaedc3bf3c3c353fc703d82b90b0d
+I: e00901b20ffca12a405a503f8099af4d4fe53719
+D: 3b92d9ad2d5077a183834806b152b2da7243950b
+H: 875de72d2497ae75a272ab32fc353bab921a4dad
+S5.type: {"status":0,"stdout":"commit\n","stderr":""}
+S5.tree: {"status":0,"stdout":"55c2adb1fb8523fc26cacd7d344593215888e334\n","stderr":""}
+I.type: {"status":0,"stdout":"commit\n","stderr":""}
+I.tree: {"status":0,"stdout":"498bddf18a1bf7e0d41a26f33710d82bc4822a3e\n","stderr":""}
+D.type: {"status":0,"stdout":"commit\n","stderr":""}
+D.tree: {"status":0,"stdout":"bd6bc4877b37a17f88f95c5935cae04ae630959a\n","stderr":""}
+H.type: {"status":0,"stdout":"commit\n","stderr":""}
+H.tree: {"status":0,"stdout":"8c65db3e343aad4bfbc175200abd50e61bd805cd\n","stderr":""}
+branch_ref: {"status":0,"stdout":"3b92d9ad2d5077a183834806b152b2da7243950b refs/heads/pf-run-evidence-02\n","stderr":""}
+is_ancestor_S5_I: {"status":0,"stdout":"","stderr":""}
+is_ancestor_I_D: {"status":0,"stdout":"","stderr":""}
+is_ancestor_S5_D: {"status":0,"stdout":"","stderr":""}
+log_reverse: {"status":0,"stdout":"e00901b20ffca12a405a503f8099af4d4fe53719 d4c47c09549aaedc3bf3c3c353fc703d82b90b0d feat(run-evidence): wire explicit evidence packs into foreground run\n3b92d9ad2d5077a183834806b152b2da7243950b e00901b20ffca12a405a503f8099af4d4fe53719 docs(pf): deliver PF-RUN-EVIDENCE-02 evidence and receipt\n","stderr":""}
+worktree_status: {"status":0,"stdout":"","stderr":""}
+worktree_head: {"status":0,"stdout":"3b92d9ad2d5077a183834806b152b2da7243950b\n","stderr":""}
+receipt_frontmatter: title: 交付记录 · PF-RUN-EVIDENCE-02 前台 flow run 的 run-evidence 接线
+doc_type: delivery_receipt
+status: DONE
+owner: builder-run-evidence-02
+last_verified: 2026-12-23
+verified_against: e00901b20ffca12a405a503f8099af4d4fe53719
+receipt_verified_against: e00901b20ffca12a405a503f8099af4d4fe53719
+receipt_verified_against_type: {"status":0,"stdout":"commit\n","stderr":""}
+receipt_verified_against_reachable_from_D: {"status":0,"stdout":"","stderr":""}
+S5:docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json:git_show_sha256: f3ba511da029ad83e851737fe48b58a1e786bf18a0ac54cee8897ec4e043859d
+S5:docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json:git_blob: {"status":0,"blob":"935254a9c178464356ab20e018d949ee49377cad"}
+S5:docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md:git_show_sha256: 6bde72c3a53b7a9d94675b5af81d59383a22308e65a20ed501a1ca276f01c35d
+S5:docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md:git_blob: {"status":0,"blob":"638d159a809c325586afb9fc6b1c13869a80bd99"}
+D:docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json:git_show_sha256: f3ba511da029ad83e851737fe48b58a1e786bf18a0ac54cee8897ec4e043859d
+D:docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json:git_blob: {"status":0,"blob":"935254a9c178464356ab20e018d949ee49377cad"}
+D:docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md:git_show_sha256: 6bde72c3a53b7a9d94675b5af81d59383a22308e65a20ed501a1ca276f01c35d
+D:docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md:git_blob: {"status":0,"blob":"638d159a809c325586afb9fc6b1c13869a80bd99"}
+S5:docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json:worktree_sha256: f3ba511da029ad83e851737fe48b58a1e786bf18a0ac54cee8897ec4e043859d
+S5:docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json:equals_worktree: true
+S5:docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md:worktree_sha256: 6bde72c3a53b7a9d94675b5af81d59383a22308e65a20ed501a1ca276f01c35d
+S5:docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md:equals_worktree: true
+D:docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json:worktree_sha256: f3ba511da029ad83e851737fe48b58a1e786bf18a0ac54cee8897ec4e043859d
+D:docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json:equals_worktree: true
+D:docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md:worktree_sha256: 6bde72c3a53b7a9d94675b5af81d59383a22308e65a20ed501a1ca276f01c35d
+D:docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md:equals_worktree: true
+task_equals_S5: true
+book_equals_S5: true
+canonical_digest: 55d9138446a421a6ef789a701d3518738cf407e88ca3b1585cf7d3a97d1e1518
+book_authoring_seat: Astra
+book_authoring_output_ref: astra-01/PF-RUN-EVIDENCE-02/v1
+book_authoring_content_sha256: 55d9138446a421a6ef789a701d3518738cf407e88ca3b1585cf7d3a97d1e1518
+task_authoring: {"seat":"Astra","output_ref":"astra-01/PF-RUN-EVIDENCE-02/v1","content_sha256":"55d9138446a421a6ef789a701d3518738cf407e88ca3b1585cf7d3a97d1e1518"}
+task_waiver: null
+digest_equal_task: true
+digest_equal_book: true
+BIND docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json: {"blob":"935254a9c178464356ab20e018d949ee49377cad","blob_status":0,"git_show_status":0,"git_show_sha256":"f3ba511da029ad83e851737fe48b58a1e786bf18a0ac54cee8897ec4e043859d","worktree_sha256":"f3ba511da029ad83e851737fe48b58a1e786bf18a0ac54cee8897ec4e043859d","equal":true}
+BIND docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md: {"blob":"638d159a809c325586afb9fc6b1c13869a80bd99","blob_status":0,"git_show_status":0,"git_show_sha256":"6bde72c3a53b7a9d94675b5af81d59383a22308e65a20ed501a1ca276f01c35d","worktree_sha256":"6bde72c3a53b7a9d94675b5af81d59383a22308e65a20ed501a1ca276f01c35d","equal":true}
+BIND docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md: {"blob":"e1754906593808fffc3a64ad59120ebefb915d91","blob_status":0,"git_show_status":0,"git_show_sha256":"49364e38e63cef05f5e33aaff815fd224d982b29e7370ab27ea59bea1ad807c2","worktree_sha256":"49364e38e63cef05f5e33aaff815fd224d982b29e7370ab27ea59bea1ad807c2","equal":true}
+BIND docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md: {"blob":"01a3fbac16a34641786988b02e173cc913221666","blob_status":0,"git_show_status":0,"git_show_sha256":"9fba8e54e8c7534001d65466bc9422113e96c208040d4061d21b6e8bff27fe07","worktree_sha256":"9fba8e54e8c7534001d65466bc9422113e96c208040d4061d21b6e8bff27fe07","equal":true}
+BIND docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md: {"blob":"594faddcd36b982131e152a867a3547b7f94544b","blob_status":0,"git_show_status":0,"git_show_sha256":"64f1de81050d460590e260b80e75af993ef40d96c469fb9bcb4e468cab21abde","worktree_sha256":"64f1de81050d460590e260b80e75af993ef40d96c469fb9bcb4e468cab21abde","equal":true}
+BIND docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md: {"blob":"1db1301fdbefbeea2015517a1e0dd198cefc2d93","blob_status":0,"git_show_status":0,"git_show_sha256":"4b218fbb30330615c3bcb374850c2a9944fecbcdd2df58ca9454ff8a8c1efa83","worktree_sha256":"4b218fbb30330615c3bcb374850c2a9944fecbcdd2df58ca9454ff8a8c1efa83","equal":true}
+BIND docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md: {"blob":"fdde9381f52edd236522c9c18ce9f40f7a353227","blob_status":0,"git_show_status":0,"git_show_sha256":"7debb75c1a64442a0f74c191321d4e1cbcd071bc7d23b1e0021c5c88ded63739","worktree_sha256":"7debb75c1a64442a0f74c191321d4e1cbcd071bc7d23b1e0021c5c88ded63739","equal":true}
+BIND docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md: {"blob":"c02e301123e2fac59d58b833926fb2cea8296012","blob_status":0,"git_show_status":0,"git_show_sha256":"16753019e1a419f0cb444b28253001d469e6c516506990eee3b21fdd83ea184f","worktree_sha256":"16753019e1a419f0cb444b28253001d469e6c516506990eee3b21fdd83ea184f","equal":true}
+BIND docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md: {"blob":"c5c3448627c5c64c50691c72fdef0ef4e9c68143","blob_status":0,"git_show_status":0,"git_show_sha256":"4f6236e93f861ac5d32b26c3a70fb574ca653a959a2b71085163c7b89a63dd74","worktree_sha256":"4f6236e93f861ac5d32b26c3a70fb574ca653a959a2b71085163c7b89a63dd74","equal":true}
+BIND src/commands/run-evidence.ts: {"blob":"58fd3736167064869ce59aeaf1844818feeaa2cb","blob_status":0,"git_show_status":0,"git_show_sha256":"a0a61e1577fa4f25c7671440d6d02077ae6e621a5e45faec59e48893c67ac08a","worktree_sha256":"a0a61e1577fa4f25c7671440d6d02077ae6e621a5e45faec59e48893c67ac08a","equal":true}
+BIND tests/run-evidence-runner.test.ts: {"blob":"28b67ded3c61c01c86f04a5301b4f5d11cd3359c","blob_status":0,"git_show_status":0,"git_show_sha256":"4df6793a6484fa494385f8db9ecd39ed933506a8cf396c3dc1382c9424f02efb","worktree_sha256":"4df6793a6484fa494385f8db9ecd39ed933506a8cf396c3dc1382c9424f02efb","equal":true}
+BIND src/commands/run.ts: {"blob":"e526b27da8ed435a1b3a169781d2511762d90847","blob_status":0,"git_show_status":0,"git_show_sha256":"15de563a127b24fc195d200f8aba7fed88c2a553fac568a06c4968abf1864d3b","worktree_sha256":"15de563a127b24fc195d200f8aba7fed88c2a553fac568a06c4968abf1864d3b","equal":true}
+BIND src/cli.ts: {"blob":"68ba10515d1df2b39edce629b7484afa36e24679","blob_status":0,"git_show_status":0,"git_show_sha256":"f12efc100f1e43c7673dcde15f080e586b30ca7c6fc646cc2f74d8eb0bd5b2f9","worktree_sha256":"f12efc100f1e43c7673dcde15f080e586b30ca7c6fc646cc2f74d8eb0bd5b2f9","equal":true}
+BIND src/tools/run-evidence.ts: {"blob":"121ba65a9f193a58e1a9eeb3cf03fc6113ac531a","blob_status":0,"git_show_status":0,"git_show_sha256":"7f9f255b68de32492e9a4b11635f1e84ec9e50f13c75f78f116f801d15346aee","worktree_sha256":"7f9f255b68de32492e9a4b11635f1e84ec9e50f13c75f78f116f801d15346aee","equal":true}
+BIND tests/run-evidence.test.ts: {"blob":"b5fd82794868b89a261566bdc6901b6cc2f83043","blob_status":0,"git_show_status":0,"git_show_sha256":"d175e359dbb0b7081d7367fc4ceb44623a273078d0e718b34575dcb2844bd3c0","worktree_sha256":"d175e359dbb0b7081d7367fc4ceb44623a273078d0e718b34575dcb2844bd3c0","equal":true}

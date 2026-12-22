@@ -1,0 +1,91 @@
+{
+  "changed_count": 13,
+  "expected_count": 13,
+  "all_allowed": true,
+  "none_forbidden": true,
+  "rows": [
+    {
+      "status": "A",
+      "path": "docs/engineering/evidence/PF-RUN-EVIDENCE-02/C1.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "A",
+      "path": "docs/engineering/evidence/PF-RUN-EVIDENCE-02/C2.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "A",
+      "path": "docs/engineering/evidence/PF-RUN-EVIDENCE-02/C3.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "A",
+      "path": "docs/engineering/evidence/PF-RUN-EVIDENCE-02/C4.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "A",
+      "path": "docs/engineering/evidence/PF-RUN-EVIDENCE-02/C5.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "A",
+      "path": "docs/engineering/evidence/PF-RUN-EVIDENCE-02/C6.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "A",
+      "path": "docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "M",
+      "path": "src/cli.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "A",
+      "path": "src/commands/run-evidence.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "M",
+      "path": "src/commands/run.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "M",
+      "path": "src/tools/run-evidence.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "A",
+      "path": "tests/run-evidence-runner.test.ts",
+      "allowed": true,
+      "forbidden": false
+    },
+    {
+      "status": "M",
+      "path": "tests/run-evidence.test.ts",
+      "allowed": true,
+      "forbidden": false
+    }
+  ],
+  "allowed_but_unchanged": [
+    "src/core/run-evidence.ts"
+  ],
+  "core_run_evidence_changed": false,
+  "package_json_changed": false
+}
