@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TOKEN-02-EVAL-01-T4",
+  "ok": false,
+  "checks": [
+    {
+      "name": "export listTaskIds",
+      "ok": false,
+      "error": "Cannot find module '/private/tmp/pf-token-02-eval-01/clones/T4-F/src/core/task-ids.ts' imported from /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01/docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs"
+    },
+    {
+      "name": "sorted ids, ignores non-task files",
+      "ok": false,
+      "error": "Cannot read properties of undefined (reading 'listTaskIds')"
+    },
+    {
+      "name": "duplicate ids retained",
+      "ok": false,
+      "error": "Cannot read properties of undefined (reading 'listTaskIds')"
+    },
+    {
+      "name": "CLI JSON success",
+      "ok": false,
+      "error": "Expected values to be strictly equal:\n\n2 !== 0\n"
+    },
+    {
+      "name": "CLI unknown option exit 2",
+      "ok": true
+    },
+    {
+      "name": "malformed task throws",
+      "ok": false,
+      "error": "The input did not match the regular expression /bad\\.task\\.json/. Input:\n\n\"TypeError: Cannot read properties of undefined (reading 'listTaskIds')\"\n"
+    },
+    {
+      "name": "CLI malformed task exit 2 no stack",
+      "ok": true
+    }
+  ]
+}

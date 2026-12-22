@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TOKEN-02-EVAL-01-T1",
+  "ok": false,
+  "checks": [
+    {
+      "name": "export parseCsvLine",
+      "ok": false,
+      "error": "Cannot find module '/private/tmp/pf-token-02-eval-01/clones/T1-V/src/core/csv-line.ts' imported from /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01/docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs"
+    },
+    {
+      "name": "plain fields",
+      "ok": false,
+      "error": "Cannot read properties of undefined (reading 'parseCsvLine')"
+    },
+    {
+      "name": "quoted comma and escaped quote",
+      "ok": false,
+      "error": "Cannot read properties of undefined (reading 'parseCsvLine')"
+    },
+    {
+      "name": "empty and trailing fields",
+      "ok": false,
+      "error": "Cannot read properties of undefined (reading 'parseCsvLine')"
+    },
+    {
+      "name": "no trimming or backslash unescaping",
+      "ok": false,
+      "error": "Cannot read properties of undefined (reading 'parseCsvLine')"
+    },
+    {
+      "name": "invalid inputs throw",
+      "ok": true
+    }
+  ]
+}

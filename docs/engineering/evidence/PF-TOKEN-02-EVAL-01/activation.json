@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "kind": "pf-token-02-eval-01-activation",
+  "taskId": "PF-TOKEN-02-EVAL-01",
+  "createdAt": "2026-12-22T20:56:57Z",
+  "createdAtLocal": "2026-12-23T04:56:57+08:00",
+  "actor": "ops-d2",
+  "approvalRef": "LEAD-P3-BUDGET-2026-12-23",
+  "lock": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01/docs/engineering/plans/PF-TOKEN-02-EVAL-01/PF-TOKEN-02-EVAL-01.lock.json",
+    "bytes": 40759,
+    "sha256": "99a1db5b49c1ea526779570b9210bdd221a1114582f2378da5a48714d39bfdb8"
+  },
+  "preregistration": {
+    "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/预登记-PF-TOKEN-02-EVAL-01.md",
+    "bytes": 21088,
+    "sha256": "3fe5728d12e2aa42de623e930f4f0720bf587801f2458532f763ba30d6f180a0"
+  },
+  "config": {
+    "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/config.json",
+    "bytes": 11342,
+    "sha256": "dc4e6cd61310ed16e9d4ae6fd52902088c88c0d1d863d4fc1585d5426ea2214b"
+  },
+  "preparedManifest": {
+    "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/prepared-manifest.json",
+    "bytes": 17422,
+    "sha256": "3651bef508ea8460040403d927fb6b03d221c738eb52268c41c694f58996288b"
+  },
+  "grader": {
+    "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs",
+    "bytes": 7210,
+    "sha256": "754d0e0a9e97de09ba694a6ee3981807cd33a9f9158642fca718335c59aaed1f"
+  },
+  "ledger": {
+    "path": "/private/tmp/pf-token-02-eval-01/ledger.jsonl",
+    "admittedBeforeFirstRequest": 0,
+    "settledBeforeFirstRequest": 0,
+    "existsAtActivation": false,
+    "note": "New independent ledger; path absent at activation, so no request has been admitted and no charge settled. eval-matrix creates it on first reserve with a wx guard (LEDGER_EXISTS refuses a pre-existing ledger)."
+  },
+  "harness": {
+    "taskId": "PF-TOKEN-02-EVAL-HARNESS-01",
+    "acceptedReview": "docs/engineering/review/审查-PF-TOKEN-02-EVAL-HARNESS-01-2026-12-23.md",
+    "command": "node src/tools/eval-matrix.ts run --config=/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/config.json --json (.worktrees/pf-token-02-eval-01)",
+    "relay": "127.0.0.1:58321 healthz checked before run"
+  },
+  "runOrder": [
+    "pf-token-02-eval-01-T1-FULL",
+    "pf-token-02-eval-01-T1-ROLE_VIEW",
+    "pf-token-02-eval-01-T2-FULL",
+    "pf-token-02-eval-01-T2-ROLE_VIEW",
+    "pf-token-02-eval-01-T3-ROLE_VIEW",
+    "pf-token-02-eval-01-T3-FULL",
+    "pf-token-02-eval-01-T4-ROLE_VIEW",
+    "pf-token-02-eval-01-T4-FULL"
+  ],
+  "statements": {
+    "preconditions": "Lock (SHA-256 above), preregistration, frozen config, prepared manifest, grader hashes and all 8 prompt hashes verified from disk before the first request; 8 clones verified clean at frozen HEAD b2a25d567ec485b719eb5f4426d7b8f4795c12d2.",
+    "budget": "Hard total cap 360,444,000u, approvalRef LEAD-P3-BUDGET-2026-12-23; per-request 80,000,000u; per-arm settled cap 40,000,000u and max 32 upstream requests; per-task two-arm settled cap 80,000,000u; global max 256 requests. No retries, no replenishment, no cap changes.",
+    "scope": "Activation record is the only ops-written pre-invocation artifact. No real upstream request existed before this record."
+  }
+}
