@@ -1,0 +1,378 @@
+{
+  "id": "PF-RUN-BUDGET-01",
+  "title": "E1-B1：前台 flow run 的预算闸离线接线（显式批准、预留、结算）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "377e1c74ca7f99a0f44a535042c89bd9d2daee20",
+    "tree": "42d0536f3dfbe9b09e480be2e5c6d93230d53f38"
+  },
+  "planning_source": {
+    "proposal": ".scratch/next-phase-20261222/astra/wave-04/README.md",
+    "handoff": ".scratch/next-phase-20261222/lead/REVIEW-E1A-2026-12-23.md",
+    "note": "E1-B 第一片（预算闸接入）。Astra 2026-12-23 按 lead 的 E1-B 清点请求起草；只写 .scratch，不签、不派工、不 commit。"
+  },
+  "objective": "落实 E1-B 第一片：在 main 377e 已验收的 E1-A 上，把已验收的 PF-BUDGET-GATE-01 预算闸离线接入前台 flow run。新增显式 --budget-ledger 与 --budget-approval-ref 选项；每次真实 attempt 首次副作用（runner 的 queue/start 行）及 executor spawn 之前按 perRequestCap 预留；attempt 结束后用同一 ledger 与 requestId 结算；缺 usage/完成信息按最坏金额；拒绝、账本坏或不匹配 fail closed；没给选项时行为完全保持旧。只做前台 flow run；run --managed、run-evidence、run-continue 不在本包。无真实模型/网络/新预算授权；localhost 账本只是本地保守记录。",
+  "dependencies": [
+    "E1-A（PF-E1-FOUR-ENTRY-01）及其审计 PF-STAGE-AUD-04 已正式接受并在 main 377e1c7（gate 2222/2222）落地；E1 整项仍未收口，本包只做 E1-B 的预算第一片。",
+    "PF-BUDGET-GATE-01 已正式验收；只读复用 src/core/budget-gate.ts 的 runBudgetStatus/runBudgetReserve/runBudgetSettle，若需改它或发现 API 不符就停报 lead，不能复制或弱化。",
+    "lead 已在 setup 提交中冻结含本任务包与任务书的完整 S（PF_SETUP_OID）；无本地提交授权就不提交。",
+    "本包仅为离线接线，无网络、真实模型、真实宿主或真实 managed executor；任何实际预算批准、额度和真实调用必须另批。"
+  ],
+  "depends_on_steps": [
+    "PF-STAGE-AUD-04",
+    "PF-E1-FOUR-ENTRY-01"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、路径、交付、经验与硬线"
+    },
+    {
+      "path": "skills/project-flow/SKILL.md",
+      "section": "PF 流程与交接"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 操作与回执"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md",
+      "section": "本任务书（派工冻结版）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-BUDGET-GATE-01.task.json",
+      "section": "已验收预算闸合同与边界"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-BUDGET-GATE-01.md",
+      "section": "预算闸判据与已知前置"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-BUDGET-GATE-01.md",
+      "section": "预算闸实际API/命令/回执先例"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-BUDGET-GATE-01/**",
+      "section": "预算闸 C1–C6 与真实 CLI 证据"
+    },
+    {
+      "path": "src/core/budget-gate.ts",
+      "section": "BudgetState / runBudgetStatus / runBudgetReserve / runBudgetSettle / replayLedger（只读，不改）"
+    },
+    {
+      "path": "src/tools/budget-gate.ts",
+      "section": "已验收独立 CLI 的选项与退出码（只读，不改）"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "runTask 生命周期：dispatch/runId、attempt 循环、queue/start、spawnSync、usage、settle 槽、fallback（只读）"
+    },
+    {
+      "path": "src/cli.ts",
+      "section": "runRun 的 parseArgs/RunOptions/异常到退出码映射（接线点）"
+    },
+    {
+      "path": "src/commands/dispatch.ts",
+      "section": "runTask 所调用的 dispatch/admission 前置与副作用顺序（只读）"
+    },
+    {
+      "path": "src/core/run-usage.ts",
+      "section": "RunUsage 字段、未知/null 与 tokens.total 语义（只读）"
+    },
+    {
+      "path": "src/core/lock.ts",
+      "section": "budget-gate 已用 withLock 的跨进程锁语义（只读）"
+    },
+    {
+      "path": "src/core/models.ts",
+      "section": "模型/executor/超时与 failure 分类（只读）"
+    },
+    {
+      "path": "src/core/e1-admission.ts",
+      "section": "E1-A 已验收的共享准入纯判定（只读）"
+    },
+    {
+      "path": "src/commands/e1-admission.ts",
+      "section": "E1-A 已验收的单快照 capture（只读）"
+    },
+    {
+      "path": "tests/run.test.ts",
+      "section": "现有 runTask 生命周期/账本/timeout/回退测试（只读，可在新任务内增补）"
+    },
+    {
+      "path": "tests/budget-gate.test.ts",
+      "section": "预算闸现有行为与临时账本测试（只读）"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "现有命令、数据流和只读边界（资料，以现行源码为准）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/run-budget.ts",
+    "src/commands/run-budget.ts",
+    "src/commands/run.ts",
+    "src/cli.ts",
+    "tests/run-budget.test.ts",
+    "tests/run.test.ts",
+    "docs/engineering/evidence/PF-RUN-BUDGET-01/**",
+    "docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "models.json",
+    "models.example.json",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md",
+    "src/core/authoring.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/task-package.ts",
+    "src/core/brief.ts",
+    "src/core/contract-seal.ts",
+    "src/core/exec-contract.ts",
+    "src/core/e1-projection.ts",
+    "src/core/e1-preflight.ts",
+    "src/core/e1-originals.ts",
+    "src/core/e1-owner-record.ts",
+    "src/core/e1-owner-seal.ts",
+    "src/core/role-view.ts",
+    "src/core/budget-gate.ts",
+    "src/core/run-evidence.ts",
+    "src/core/run-continue.ts",
+    "src/commands/auto.ts",
+    "src/commands/check-return.ts",
+    "src/commands/task.ts",
+    "src/commands/gate.ts",
+    "src/commands/doc.ts",
+    "src/tools/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "AGENTS.md",
+    "docs/DESIGN.md",
+    "tests/authoring.test.ts",
+    "tests/authoring-source-evidence.test.ts",
+    "tests/exec-contract.test.ts",
+    "tests/e1-projection.test.ts",
+    "tests/e1-preflight.test.ts",
+    "tests/e1-originals.test.ts",
+    "tests/e1-owner-record.test.ts",
+    "tests/e1-owner-seal.test.ts",
+    "tests/managed-job-cli.test.ts",
+    "tests/auto.test.ts",
+    "tests/mcp-server.test.ts",
+    "tests/task-package-core.test.ts",
+    "tests/role-view.test.ts",
+    "tests/budget-gate.test.ts",
+    "tests/run-evidence.test.ts",
+    "tests/run-continue.test.ts",
+    "docs/engineering/tasks/PF-E1-ORIGINALS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-ORIGINALS-01.md",
+    "docs/engineering/tasks/交付-PF-E1-ORIGINALS-01.md",
+    "docs/engineering/evidence/PF-E1-ORIGINALS-01/**",
+    "docs/engineering/tasks/PF-E1-OWNER-REASON-02.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-REASON-02.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md",
+    "docs/engineering/evidence/PF-E1-OWNER-REASON-02/**",
+    "docs/engineering/tasks/PF-E1-OWNER-RECORD-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-RECORD-01.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-RECORD-01.md",
+    "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/**",
+    "docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-SEAL-01.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md",
+    "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/**",
+    "docs/engineering/tasks/PF-E1-PREFLIGHT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-PREFLIGHT-01.md",
+    "docs/engineering/tasks/交付-PF-E1-PREFLIGHT-01.md",
+    "docs/engineering/evidence/PF-E1-PREFLIGHT-01/**",
+    "docs/engineering/tasks/PF-E1-PROJECTION-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-PROJECTION-01.md",
+    "docs/engineering/tasks/交付-PF-E1-PROJECTION-01.md",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/**",
+    "docs/engineering/evidence/PF-E1-SOURCE-DRY-01/**",
+    "docs/engineering/tasks/PF-RUN-BUDGET-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md",
+    "docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md",
+    "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/**",
+    "docs/engineering/evidence/PF-STAGE-AUD-04/**",
+    "docs/engineering/tasks/PF-STAGE-AUD-04.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-04.md",
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-04.md",
+    "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-01.md"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "现状、选项与兼容边界。在 main 377e1c7 的 `src/cli.ts:916` `runRun` 与 `src/commands/run.ts:444` `runTask` 上接前台 flow run 预算：新增成对选项 `--budget-ledger=<file>` 与 `--budget-approval-ref=<ref>` 并透传 `RunOptions`，只有两者都给出且非空才启用。缺一、空值、文件不可读、`replayLedger` 失败或 `state.approvalRef !== 显式 ref` 时，须在任何 attempt 账本/子进程副作用前按既有输入错误结构 exit2（无栈），不能默认 cap、自动 init/reset/recharge。不得接 `run --managed`：与 `--managed` 同时给出必须 exit2，不能静默忽略；不得修改 `src/commands/managed-job.ts`。未给这两选项时不得读写预算账本，旧 run 输出、退出码与既有测试完全保持；`--dry-run` 带有效选项时也不得 reserve/settle、加锁或改账本字节（至多只读检查）。`node src/cli.ts help` 或 flow run usage 须列出新选项。证据 `docs/engineering/evidence/PF-RUN-BUDGET-01/C1.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-BUDGET-01/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "实际预占与拒绝先于副作用。`runTask` 每次非 dry-run attempt，在现有 `writeAttemptLifecycleRow` 的 queue/start（baseline `run.ts:804`、`:819`）之前且在任何 executor `spawnSync`（`:824`）之前，调用验收的 `runBudgetReserve(ledger, requestId)`。`requestId` 必须由 runId 与 attempt 号构造、每 run×attempt 唯一且非空（在任务书冻结字面格式），不得跨 attempt 复用或让调用者自报较小金额；预留额只能由账本 perRequestCap 决定。仅当 gate `exitCode===0` 且 `ok:true` 方可继续；`INSUFFICIENT_REMAINING`、`ACTIVE_REQUEST_EXISTS`、`EXCEEDED`、重复/损坏/锁失败等拒绝必须使本次运行非 0 且含稳定 gate code，当前 attempt 不写 agent-runs/quota/runs 行、没有 queue/start、没有子进程 marker，并且不试后续候选；拒绝不得新写账本字节。成功预留后账本恰有一个 active；另一进程或先前悬挂 active 必须拒。用临时 ledger 与假本地 executor（无网络/真实模型）验证。证据 `docs/engineering/evidence/PF-RUN-BUDGET-01/C2.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-BUDGET-01/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "结束后结算、usage 映射与可审计结果。每个已成功 reserve 的 attempt 必须在同一次 runTask 返回前、且下一次 attempt/新 reserve 前，用同一 ledger 与 requestId 调用 `runBudgetSettle` 处理结果，覆盖 exit 0、非 0、quota/auth、timeout、spawn error 与 receipt/交付校验路径。只有进程正常终止（spawn 返回 status 非 null、无 timedOut、无 spawn error）才可按 `complete` 提交；超时、spawn error 或未知按 `incomplete`/缺 completion 提交。仅当账本 `unit` 严格为 `tokens` 且 `captureRunUsage(...).tokens.total` 是已知非负安全整数时，可将该 total 作为 usage；否则必须用缺失/null usage，让 gate 按 per-request-cap 最坏结算；不得用 duration、估算或部分字段自造 usage，不得把本地记录写成官方账单。若结算 `exceeded` 或失败，必须如实记录并停止后续候选，不自动重试/充值/reset。仅在启用预算时在 `RunResult` 与 `--json` 输出中给出 `budget` 摘要（至少 authority:`local-only`、approvalRef、unit、每 attempt 的 attempt、requestId、charged、reason、exceeded）。证据 `docs/engineering/evidence/PF-RUN-BUDGET-01/C3.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-BUDGET-01/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "预留后的本地失败与账本不变量。任何 reserve 成功后的正常返回或抛出路径（含后续 receipt 校验/本地写入失败、结算失败、超支）都必须 try/finally 或统一收尾，先尝试 settle 为 incomplete/缺 usage 的最坏结果，再向调用者报告；不得无条件遗留 active。预算账本 corrupt/锁或写入失败必须 fail closed：不截断、不修复、不跳过、不 re-init；不得吞掉 ledgerDiagnostics/错误。重复结算必须依赖 gate 自身的幂等或冲突拒绝，不得手工二次扣；对已拒绝的 reserve 不得留下新事件。被外部硬杀导致无法结清的情况要如实写为需人工处理，不伪称已自动恢复。测试覆盖预留后抛错/下游校验失败、settle 失败、partially known usage、0 usage 与超支阻断。证据 `docs/engineering/evidence/PF-RUN-BUDGET-01/C4.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-BUDGET-01/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "离线测试与全量自检。新增 `tests/run-budget.test.ts`（node:test/assert、临时目录/临时账本/假本地 executor，无网络/真实模型）至少覆盖：缺一 flag/空值/坏账本/approvalRef 不符/`--managed` 混用均 exit2 且不改账；预算不足边界与 another active；成功 attempt reserve→settle 后 spent/active/charged；已知 tokens total 的 complete 实结与 0 usage；未知/缺失 usage、timeout、spawn error 的最坏全额；quota fallback 每 attempt 新 requestId、不足即停；dry-run 与无 budget flag legacy 均不改账；拒绝不 spawn、不写 attempt 账本；预留后本地失败仍结清；不二次扣、不自动 retry。至少 18 个测试。cwd 仓库根：`node --test tests/run-budget.test.ts tests/run.test.ts` exit 0，`npm run typecheck`、`npm run docs:check`、`npm run check` exit 0（全量按 OP-008 独占运行；若仅因沙箱受限无法跑，原样记退出/错误为未验证交 lead 复核，不能绕过）。证据 `docs/engineering/evidence/PF-RUN-BUDGET-01/C5.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-BUDGET-01/C5.md"
+    },
+    {
+      "id": "C6",
+      "statement": "范围、交付门与只读边界。相对 lead 冻结的 setup S，`git -c core.quotePath=false diff --name-status --no-renames S` 与 `git diff --check S` 只允许 `src/core/run-budget.ts`（可选纯 helper）、`src/commands/run-budget.ts`、`src/commands/run.ts`、`src/cli.ts`、`tests/run-budget.test.ts`、`tests/run.test.ts`、`docs/engineering/evidence/PF-RUN-BUDGET-01/**`、`docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md` 的普通文件；不得改 `src/core/budget-gate.ts`、`src/commands/managed-job.ts`、其它入口/核心/旧任务/回执/证据/文档/配置，无新依赖、无符号链接。`node src/cli.ts task validate --task=docs/engineering/tasks/PF-RUN-BUDGET-01.task.json --json` exit 0。按 delivery 合同形成本地受测提交 D 与十节完整回执（真实命令/退出码/证据、未验证、自决记录、需要人工复核、需要决定、经验检查、本次发现）；不 push、不 gate；缺前置、基线不一致或范围要扩须停报 lead。证据 `docs/engineering/evidence/PF-RUN-BUDGET-01/C6.md`。",
+      "evidence": "docs/engineering/evidence/PF-RUN-BUDGET-01/C6.md"
+    }
+  ],
+  "non_goals": [
+    "不接 `flow run --managed`、`src/commands/managed-job.ts`、`src/commands/auto.ts`、`src/commands/dispatch.ts` 或 `src/commands/brief.ts` 的预算；不改 managed 生命周期。",
+    "不接 `run-evidence`、`run-continue`，不改变 `src/core/{budget-gate,run-evidence,run-continue,e1-admission}.ts` 或 `src/tools/**`。",
+    "不调用真实模型/网络/凭据/宿主，不创建真实预算批准；不把本地估算、token total 记账说成官方账单或供应商强制上限。",
+    "不实现自动充值、reset、自动重试/换模型；不新增依赖、不改文档/配置/旧任务/回执/证据；不需要真实调用或新的费用授权。"
+  ],
+  "red_lines": [
+    "只写 allowed_paths；task JSON/任务书、既有预算闸/审计/任务/证据/配置/文档只读，不得改以凑通过。",
+    "没有两个显式预算选项就不得 reserve/settle；不得用默认 cap、环境默认、旧批准池或低估 usage 的方式启动尝试；`--managed` 不能被静默加上预算。",
+    "预算闸拒绝、ledger 损坏、锁/写入失败、approvalRef 不符或不能证明 active/settle 时立即停并 fail closed；不得截断、修复、跳过、重置、重试或自动结清已超支的账。",
+    "不得把缺失 usage 当 0，不得用 duration/估算冒充 token usage，不得把本地保守记录写成官方账单；不得直接 push 或 gate。"
+  ],
+  "self_check": [
+    "node --test tests/run-budget.test.ts tests/run.test.ts",
+    "npm run typecheck",
+    "npm run docs:check",
+    "npm run check",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-RUN-BUDGET-01.task.json --json",
+    "git diff --check \"${PF_SETUP_OID:?}\"",
+    "git -c core.quotePath=false diff --name-status --no-renames \"${PF_SETUP_OID:?}\"",
+    "git status --short"
+  ],
+  "experience": {
+    "note": "2026-12-23 在本仓 cwd 实际运行只读三源检索：`node src/cli.ts lesson suggest --include-kit --role=builder --tag=<预算|账本|原子|崩溃|写入|纯函数|并发|测试|回执|校验|runner> --limit=5 --json`。operator.state=ok（9 条）；命中：写入→OP-001、OP-007；纯函数→OP-001、L-001、L-002；并发、运行→OP-008；测试→OP-003、OP-008、OP-009、L-001；回执→OP-006、L-002；校验→OP-002、OP-006、OP-009；运行→OP-005、OP-008；预算/账本/原子/崩溃/runner 无命中。project 来源可返回 L-001/L-002；kit.state=unavailable（配置的通用经验目录不存在，未检索，不能写“无匹配”）。注入 OP-001、L-002、OP-008；其余 rejected。未改账本/kit，added=[]。",
+    "candidates": [
+      {
+        "id": "OP-001",
+        "hit": "operator; tag 写入",
+        "rule": "外部共享状态要同时锁定路径纯函数、读路径零副作用、来源域/合并后上限、写前脱敏四件事；缺一件就会把“看不见的状态”带进契约。",
+        "why": "预算账本是跨 run 的持久共享状态：显式 ledger 路径/单写锁/读回重放由已验收 gate 提供，本包只在明确的开始/结束边界写它，不把读路径无副作用的 status 与 reserve/settle 混同。",
+        "evidence": "operator ledger OP-001；2026-12-23 node src/cli.ts lesson suggest --include-kit --role=builder --tag=写入 --limit=5 --json"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag 回执",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并让非阻断格式 warning 复用 `lesson add` 的字段/列表/占位口径，用正反用例同时锁住“会红/不会红”。",
+        "why": "缺 usage/缺完成标记必须按最坏 per-request-cap 结算，不能默认 0；用已验收 gate 的共享语义并以正反测试锁。",
+        "evidence": "docs/engineering/ledger/经验台账.md L-002；2026-12-23 node src/cli.ts lesson suggest --include-kit --role=builder --tag=回执 --limit=5 --json"
+      },
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 并发",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "本包 C5 要跑全量；沿已验收 op 只在独占时运行，不把并发 load 误红归因代码。",
+        "evidence": "operator ledger OP-008；2026-12-23 node src/cli.ts lesson suggest --include-kit --role=builder --tag=并发 --limit=5 --json"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-007",
+        "reason": "dev-server HMR 忽略策略与预算接线无关。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "临时锁文件与最终快照顺序属于 run-evidence 封存，本包只调用预算 gate 的既有锁。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 核对由现有 check-return 管；本包只有 note，不改该机制。"
+      },
+      {
+        "id": "OP-002",
+        "reason": "本包不新增依赖 stderr 的非阻断 warning，预算拒绝走既有输入错误。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "不安装 git hook、不涉及 linked worktree hook 路径。"
+      },
+      {
+        "id": "L-001",
+        "reason": "跨入口复用主要针对共享判定的多个实现；本包前台只调用已验收 gate，不另造第二份判定。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "本包只新增内部预算接线 helper、runner/CLI 接线改动、测试、证据与回执；run usage/help 在 src/cli.ts 内更新，但不改 docs/DESIGN.md、AGENTS.md、skills 或既有文档。四入口文档与帮助统一在后续任务同步，因此无必须更新的既有文档。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 150,
+    "extensionMinutes": 90,
+    "confidence": "medium",
+    "basis": "接入前台 run 的 reserve/settle 需改 cli 选项、RunOptions/RunTask 循环及早退/异常收尾，并写临时账本/假 executor 的正反和 multi-attempt 测试；不接 managed、evidence、continue，无真实调用。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-RUN-BUDGET-01/v1",
+    "content_sha256": "4a32e1672cce45fe2b3afdd19711825d38a418ed437af707af97e16dcb059644"
+  }
+}
