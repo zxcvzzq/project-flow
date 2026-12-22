@@ -1,0 +1,104 @@
+== ls ==
+-rw-r--r--@ 1 zhuzhaoqi  staff  280960 Dec 23 01:19 /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-budget-01/docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log
+== wc ==
+    2285  280960 /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-budget-01/docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log
+== sha256 ==
+682d9538cdb6857bca3583de93c0659194cc135266afc6c5d5918649db09caa8  /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-budget-01/docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log
+== head 25 ==
+
+> project-flow@0.1.0 check
+> npm run typecheck && npm test
+
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+
+> project-flow@0.1.0 test
+> node --test tests/*.test.ts
+
+✔ D2 CLI pins fixed, accepted and deferred findings with exact coverage and history, never authorization (9740.1905ms)
+✔ D2 CLI rejects unsupported, stale and conflicting dispositions without rewriting ledger bytes (5574.22975ms)
+✔ D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping (7855.580708ms)
+✔ D2 margin: aligned flat matching original is verified, without authorizing anything (1290.542083ms)
+✔ D2 margin: aligned flat old candidate refuses append even with a current index (1567.51375ms)
+✔ D2 margin: nested, multiline, duplicate and short controls stay unverified (5774.562333ms)
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (860.345083ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (904.94525ms)
+✔ runs: --task/--role filter exactly, can combine, and a miss exits 0 (2197.588875ms)
+✔ runs: --limit truncates records but total keeps the filtered count; default is 20 (1370.458083ms)
+✔ runs: bad lines count as invalid with a warning; valid records are projected onto AgentRunEntry (924.065084ms)
+✔ runs: invalid --limit and empty filter values exit 2 with usage and no stack trace (2406.7555ms)
+✔ runs: a missing directory and unknown flags exit 2; --dir defaults to the current directory (1216.813375ms)
+== tail 40 ==
+✔ F0 flat task package: the shared parser reads every top-level field and reports no warnings (1.747709ms)
+✔ F0 legacy nesting: normalized to top-level fields with a visible migration warning per field (0.729875ms)
+✔ F0 conflicts: top level wins, nested values are ignored, and each one gets a conflict warning (1.342542ms)
+✔ F0 parser is repeatable: same input twice gives the same result (0.328333ms)
+✔ F0 flat parsing: parseTaskPackageCommon reads both flat and legacy packages (0.683333ms)
+✔ F0 type errors: name the field and do not silently treat it as empty (0.512833ms)
+✔ DOC-IMPACT parsing: update is posix-normalized, note is trimmed; legacy packages have no field (0.261542ms)
+✔ DOC-IMPACT parsing: update-only and note-only are both valid; at least one is required (0.104708ms)
+✔ DOC-IMPACT validation: empty object/empty array/bad types/blank items are each named (0.308666ms)
+✔ DOC-IMPACT validation: absolute paths and .. segments are rejected (0.277417ms)
+✔ DOC-IMPACT parsing is deterministic: same input twice is byte-identical (0.088917ms)
+✔ dispatch_contract is optional and parses supported protected path declarations (0.441959ms)
+✔ dispatch_contract rejects malformed fields and names each field (0.581625ms)
+✔ PF-EXP-01 C1: an omitted experience stays absent; an explicit object keeps the four existing field types (0.272292ms)
+✔ PF-EXP-01 C1: invalid experience shapes exit 2 via the shared parser, naming the field (0.530166ms)
+✔ PF-AUTHOR-01A C1: the shared parser exposes a valid authoring declaration and plan_version (0.298458ms)
+✔ PF-AUTHOR-01A C1: authoring shape errors name authoring.<field> through the shared parser (0.230875ms)
+✔ PF-AUTHOR-01A C1: a legacy package keeps no authoring field and no new warning (0.141958ms)
+✔ F1 one flat task.json: brief and check-return both succeed and every field takes effect (874.092791ms)
+✔ F2 legacy nested task.json: both commands work and stderr carries migration warnings (806.817166ms)
+✔ F3 top-level vs nested conflicts: top level wins and stderr reports the conflict (650.201875ms)
+✔ F4 type errors: both commands exit 2, name the field, and print no stack (594.78475ms)
+✔ F5 --json: migration warnings go to stderr only and stdout stays pure JSON (404.409083ms)
+✔ F6 help text: documents the flat top-level model and legacy nesting migration (337.666ms)
+✔ F7 doc_impact in one task.json: brief rendering and check-return DOC-01 share the same parse (1446.261542ms)
+✔ T1: task new generates and validates builder and auditor role packages with a real commit (1974.459292ms)
+✔ T2: task new rerun on an existing filename exits nonzero and preserves the original bytes (658.719917ms)
+✔ T3: task validate reports the acceptance field and a criteria repair example, exits 1, and writes nothing (745.001709ms)
+✔ T4: task validate reports array experience and bad doc_impact with field-level fixes and nonzero exit (1514.057792ms)
+✔ T5: task validate rejects middle wildcards, TBD placeholders and fake commits at the field level (1525.3075ms)
+✔ T6: cross-role write paths and write-set expansion are rejected without mutating or widening the package (2078.267084ms)
+✔ T7: help documents the public task new/validate contract (238.009209ms)
+ℹ tests 2246
+ℹ suites 0
+ℹ pass 2246
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276660.735666
+== summary greps ==
+2016:✔ PF-EFF-04-FIX C3: flow runs (the reader) surfaces the probe failure with the project path and exits 2 (2838.82775ms)
+2018:✔ PF-EFF-04-FIX2 C1: flow run from a subdirectory of a corrupt clone root exits 2, starts no executor and writes no ledger (633.997417ms)
+2021:✔ PF-EFF-04-FIX3 C1: flow run and flow runs via a symlink alias into a corrupt clone root exit 2, start no executor and write no ledger (764.80675ms)
+2026:✔ PF-RUN-TIMEOUT-01: a timed-out executor that exits 0 is booked as a timeout, not a missing receipt (580.884ms)
+2076:✔ F1 happy path, 16 dimensions: exit 0, 16-row human table plus total/grade (454.882209ms)
+2080:✔ F4 N/A without a reason: exit 1, stderr names the item, empty stdout, no stack (304.037334ms)
+2081:✔ F5 score out of range / non-integer: exit 1, names the item (742.25425ms)
+2082:✔ F6 unknown dimension / missing dimension / item with both score and na: exit 1 (2014.254291ms)
+2087:✔ F12 every item in a dimension is N/A without a whole-dimension declaration: exit 1, suggests whole-dimension N/A (317.574917ms)
+2089:✔ F9 standard parse failure: exit 2, names the cause, empty stdout, no stack (2751.028709ms)
+2092:✔ default standard path: missing .flow.json -> exit 2; --standard overrides (1373.093791ms)
+2093:✔ evidence read failure: missing file / directory -> exit 2; malformed JSON -> exit 1 (1105.73225ms)
+2094:✔ usage errors: missing --evidence / empty value / unknown flag / positional argument -> exit 2 (2398.1065ms)
+2097:✔ M1 bad checklist: exit 2, names the cause and path, empty stdout, no stack (1827.865625ms)
+2098:✔ M1 checklist read failure: missing -> exit 2, suggests --checklist (299.154208ms)
+2099:✔ M2 item outside the checklist: exit 1, names the ID and lists available IDs (306.559792ms)
+2101:✔ default checklist path: resolved from .flow.json kit.path + audit-baseline checklist; missing -> exit 2, --checklist overrides (1335.377625ms)
+2104:✔ O3 CLI bad evidence type / empty string: exit 1, names the item, no stack (585.622209ms)
+2105:✔ O4 version mismatch: v1.0 evidence + v1.1 standard exits 1; matching versions still score (958.185042ms)
+2179:✔ P1 security: --dir pointing at a file exits 2 and writes no evidence (574.760667ms)
+2222:✔ R4a F03 new-format: controlled observation binds command/exit/output; catalog mislabel and exit 1->2 are rejected (2120.794541ms)
+2260:✔ PF-EXP-01 C1: invalid experience shapes exit 2 via the shared parser, naming the field (0.530166ms)
+2267:✔ F4 type errors: both commands exit 2, name the field, and print no stack (594.78475ms)
+2272:✔ T2: task new rerun on an existing filename exits nonzero and preserves the original bytes (658.719917ms)
+2273:✔ T3: task validate reports the acceptance field and a criteria repair example, exits 1, and writes nothing (745.001709ms)
+2274:✔ T4: task validate reports array experience and bad doc_impact with field-level fixes and nonzero exit (1514.057792ms)
+2278:ℹ tests 2246
+2280:ℹ pass 2246
+2281:ℹ fail 0
+2285:ℹ duration_ms 276660.735666

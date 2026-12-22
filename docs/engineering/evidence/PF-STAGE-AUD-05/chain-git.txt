@@ -1,0 +1,23 @@
+== rev-parse S4 ==
+773b8f618f1f3efdde016c98a2396b8ce0a3d0e1
+commit
+e85769d72a40323ca92bce13e22a65028f1d31d0
+== rev-parse I ==
+1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc
+commit
+1034cc364e06493ab7b492d9c7d861bc37cdc881
+== branch final ==
+d5895a4607facd818103dab4c772ad8ebe0a226b
+d5895a4607facd818103dab4c772ad8ebe0a226b
+80be1a127d5316a08a380b28eedf18dc2ca4a78c
+commit
+== chain reverse ==
+1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc 773b8f618f1f3efdde016c98a2396b8ce0a3d0e1 feat(run): wire explicit local budget gate into foreground flow run
+d5895a4607facd818103dab4c772ad8ebe0a226b 1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc docs(pf): add PF-RUN-BUDGET-01 evidence and delivery receipt
+== is-ancestor ==
+anc S4-I=0
+anc I-D=0
+== status ==
+status_exit=0
+== main head ==
+74c5fea7a7e463a6709641a071da65b4b5b0f2bd

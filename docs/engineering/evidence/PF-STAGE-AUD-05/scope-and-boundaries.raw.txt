@@ -1,0 +1,116 @@
+== diff --name-status --no-renames S4..HEAD ==
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C1.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C2.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C3.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C4.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C5.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C6.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/check-return.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/docs-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/help.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/red-before-green.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/scope-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/targeted-tests.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/task-validate.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/typecheck.log
+A	docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md
+M	src/cli.ts
+A	src/commands/run-budget.ts
+M	src/commands/run.ts
+A	src/core/run-budget.ts
+A	tests/run-budget.test.ts
+name_status_exit=0
+== diff --stat S4..HEAD ==
+ docs/engineering/evidence/PF-RUN-BUDGET-01/C1.md   |   28 +
+ docs/engineering/evidence/PF-RUN-BUDGET-01/C2.md   |   17 +
+ docs/engineering/evidence/PF-RUN-BUDGET-01/C3.md   |   22 +
+ docs/engineering/evidence/PF-RUN-BUDGET-01/C4.md   |   18 +
+ docs/engineering/evidence/PF-RUN-BUDGET-01/C5.md   |   34 +
+ docs/engineering/evidence/PF-RUN-BUDGET-01/C6.md   |   32 +
+ .../evidence/PF-RUN-BUDGET-01/check-return.log     |    2 +
+ .../evidence/PF-RUN-BUDGET-01/docs-check.log       |    5 +
+ .../evidence/PF-RUN-BUDGET-01/full-check.log       | 2285 ++++++++++++++++++++
+ .../engineering/evidence/PF-RUN-BUDGET-01/help.log |  256 +++
+ .../evidence/PF-RUN-BUDGET-01/red-before-green.log |   35 +
+ .../evidence/PF-RUN-BUDGET-01/scope-check.log      |   30 +
+ .../evidence/PF-RUN-BUDGET-01/targeted-tests.log   |   88 +
+ .../evidence/PF-RUN-BUDGET-01/task-validate.log    |    1 +
+ .../evidence/PF-RUN-BUDGET-01/typecheck.log        |    3 +
+ docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md  |  137 ++
+ src/cli.ts                                         |    9 +-
+ src/commands/run-budget.ts                         |  205 ++
+ src/commands/run.ts                                |  114 +
+ src/core/run-budget.ts                             |   53 +
+ tests/run-budget.test.ts                           |  794 +++++++
+ 21 files changed, 4166 insertions(+), 2 deletions(-)
+stat_exit=0
+== diff --numstat S4..HEAD ==
+28	0	docs/engineering/evidence/PF-RUN-BUDGET-01/C1.md
+17	0	docs/engineering/evidence/PF-RUN-BUDGET-01/C2.md
+22	0	docs/engineering/evidence/PF-RUN-BUDGET-01/C3.md
+18	0	docs/engineering/evidence/PF-RUN-BUDGET-01/C4.md
+34	0	docs/engineering/evidence/PF-RUN-BUDGET-01/C5.md
+32	0	docs/engineering/evidence/PF-RUN-BUDGET-01/C6.md
+2	0	docs/engineering/evidence/PF-RUN-BUDGET-01/check-return.log
+5	0	docs/engineering/evidence/PF-RUN-BUDGET-01/docs-check.log
+2285	0	docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log
+256	0	docs/engineering/evidence/PF-RUN-BUDGET-01/help.log
+35	0	docs/engineering/evidence/PF-RUN-BUDGET-01/red-before-green.log
+30	0	docs/engineering/evidence/PF-RUN-BUDGET-01/scope-check.log
+88	0	docs/engineering/evidence/PF-RUN-BUDGET-01/targeted-tests.log
+1	0	docs/engineering/evidence/PF-RUN-BUDGET-01/task-validate.log
+3	0	docs/engineering/evidence/PF-RUN-BUDGET-01/typecheck.log
+137	0	docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md
+7	2	src/cli.ts
+205	0	src/commands/run-budget.ts
+114	0	src/commands/run.ts
+53	0	src/core/run-budget.ts
+794	0	tests/run-budget.test.ts
+== diff --summary S4..HEAD (mode/create) ==
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/C1.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/C2.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/C3.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/C4.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/C5.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/C6.md
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/check-return.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/docs-check.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/help.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/red-before-green.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/scope-check.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/targeted-tests.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/task-validate.log
+ create mode 100644 docs/engineering/evidence/PF-RUN-BUDGET-01/typecheck.log
+ create mode 100644 docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md
+ create mode 100644 src/commands/run-budget.ts
+ create mode 100644 src/core/run-budget.ts
+ create mode 100644 tests/run-budget.test.ts
+== name-status I..D ==
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C1.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C2.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C3.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C4.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C5.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/C6.md
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/check-return.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/docs-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/help.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/red-before-green.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/scope-check.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/targeted-tests.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/task-validate.log
+A	docs/engineering/evidence/PF-RUN-BUDGET-01/typecheck.log
+A	docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md
+== diff --check S4 ==
+diff_check_exit=0
+== task validate --json ==
+validate_exit=0
+-- stdout --
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-RUN-BUDGET-01.task.json","id":"PF-RUN-BUDGET-01","role":"builder","head":"377e1c74ca7f99a0f44a535042c89bd9d2daee20","base":"74c5fea7a7e463a6709641a071da65b4b5b0f2bd","errors":[],"warnings":[]}
+-- stderr --
+== untracked/status ==
+status_exit=0
+== DONE ==

@@ -1,0 +1,75 @@
+== HEAD/branch ==
+d5895a4607facd818103dab4c772ad8ebe0a226b
+head_exit=0
+pf-run-budget-01
+== objects ==
+773b8f618f1f3efdde016c98a2396b8ce0a3d0e1 type=commit type_exit=0 tree=e85769d72a40323ca92bce13e22a65028f1d31d0
+1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc type=commit type_exit=0 tree=1034cc364e06493ab7b492d9c7d861bc37cdc881
+d5895a4607facd818103dab4c772ad8ebe0a226b type=commit type_exit=0 tree=80be1a127d5316a08a380b28eedf18dc2ca4a78c
+377e1c74ca7f99a0f44a535042c89bd9d2daee20 type=commit type_exit=0 tree=42d0536f3dfbe9b09e480be2e5c6d93230d53f38
+S4_is_ancestor_D_exit=0
+I_is_ancestor_D_exit=0
+== git log --reverse S4..D ==
+1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc 773b8f618f1f3efdde016c98a2396b8ce0a3d0e1 feat(run): wire explicit local budget gate into foreground flow run
+d5895a4607facd818103dab4c772ad8ebe0a226b 1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc docs(pf): add PF-RUN-BUDGET-01 evidence and delivery receipt
+log_exit=0
+== branch pf-run-budget-01 ==
+d5895a4607facd818103dab4c772ad8ebe0a226b
+== worktree status --porcelain -uall ==
+status_exit=0
+== sha256 task/book at S4 and D ==
+773b8f618f1f3efdde016c98a2396b8ce0a3d0e1 docs/engineering/tasks/PF-RUN-BUDGET-01.task.json git_show_exit=0 sha256=f95483e80a9c47bda46d15ab8ffa9df23610471b8e9eb49559e708cad06e679e
+773b8f618f1f3efdde016c98a2396b8ce0a3d0e1 docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md git_show_exit=0 sha256=31ffbe31e59304be4443cebd00fb1b799bcbaf8074ab8b170798a5b78c7a932b
+d5895a4607facd818103dab4c772ad8ebe0a226b docs/engineering/tasks/PF-RUN-BUDGET-01.task.json git_show_exit=0 sha256=f95483e80a9c47bda46d15ab8ffa9df23610471b8e9eb49559e708cad06e679e
+d5895a4607facd818103dab4c772ad8ebe0a226b docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md git_show_exit=0 sha256=31ffbe31e59304be4443cebd00fb1b799bcbaf8074ab8b170798a5b78c7a932b
+== worktree sha256 task/book ==
+f95483e80a9c47bda46d15ab8ffa9df23610471b8e9eb49559e708cad06e679e  docs/engineering/tasks/PF-RUN-BUDGET-01.task.json
+31ffbe31e59304be4443cebd00fb1b799bcbaf8074ab8b170798a5b78c7a932b  docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md
+== final HEAD blob vs worktree blob/sha256 all diff paths ==
+docs/engineering/evidence/PF-RUN-BUDGET-01/C1.md SAME blob=0e99f98b68370b908d679529d0989d52c6c24363 sha256=a11f8501986913e55508ac146fe99ede5b05983139a5066c25b676618f058e77
+docs/engineering/evidence/PF-RUN-BUDGET-01/C2.md SAME blob=647bef6dddf200194eb5e168d99e18b39ef5d2d5 sha256=99a2ca723fd93a72d765f5e022a7317f968d444f6a768c5e0b09557654e82956
+docs/engineering/evidence/PF-RUN-BUDGET-01/C3.md SAME blob=c00d3b2348b4aff67f29a19b90091a8bd68f5369 sha256=7465cde06a9e28ba8f229daeee520dbd99a1d7e762a1b1c8dfebc8c2260fa7e2
+docs/engineering/evidence/PF-RUN-BUDGET-01/C4.md SAME blob=1fee73c789a1ade4edd9354dad921f7154d514a6 sha256=60dfba8648d3c562d04812a3ef426313f2f1fbe662404881163688c06c9843a9
+docs/engineering/evidence/PF-RUN-BUDGET-01/C5.md SAME blob=e7d4be01883fd1c839222553578eea167fa74cb1 sha256=1e7a17d82d9380132bd678e4e9df81181b03ed0cf12a5d1e397e48e06e76a915
+docs/engineering/evidence/PF-RUN-BUDGET-01/C6.md SAME blob=a6b62b3f2542dabc84019ad1f285381270918cad sha256=e7abe4ff3acf0eb487b9050e03d2d315d349fb5cac06b58173f467b34128e85d
+docs/engineering/evidence/PF-RUN-BUDGET-01/check-return.log SAME blob=6501de836fa6ed712dd4213fa2efc47a86ca7b36 sha256=9ec0a78200432082cd628e1de8fd5c72389d09790238471f1a822550060cc1ef
+docs/engineering/evidence/PF-RUN-BUDGET-01/docs-check.log SAME blob=565910bf39506b8f0f1db02576cdb8ae9def0ef6 sha256=bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880
+docs/engineering/evidence/PF-RUN-BUDGET-01/full-check.log SAME blob=8819dd28af8200183921a0a89f0c02fee57632f0 sha256=682d9538cdb6857bca3583de93c0659194cc135266afc6c5d5918649db09caa8
+docs/engineering/evidence/PF-RUN-BUDGET-01/help.log SAME blob=e4c010560631aa5297c6cb122e151d9ccc3cea6b sha256=16296629206f3c686825c57063a0348a281cf099392a333d857d62ab8d3d198f
+docs/engineering/evidence/PF-RUN-BUDGET-01/red-before-green.log SAME blob=23466b547ed8c958c14d45adf4197ac62cba2bf7 sha256=c03f1e1172634bd91dae304ad208def30a8dbf88ae9c8af0cc6dbea5b89bb274
+docs/engineering/evidence/PF-RUN-BUDGET-01/scope-check.log SAME blob=0db31c5926f1148e8a4995cee3414273c4f8ee91 sha256=0272aed5743382884a1efe494d9bc6c28173855466a1c4fd4a563dad1a6afe05
+docs/engineering/evidence/PF-RUN-BUDGET-01/targeted-tests.log SAME blob=4958dcf5b539df4a5e4d40008961afbd22186d61 sha256=0478b35dc49df5c6332531df639a1816e7a163d864a2b9f5cd6298fe61c84899
+docs/engineering/evidence/PF-RUN-BUDGET-01/task-validate.log SAME blob=ee4bfdd33e4012b1b984c56d9027f7b5721c5b83 sha256=acb6c053a9922aa233a638d409c4b167cb6a200d1c67916c62cfb2c30df0e1cc
+docs/engineering/evidence/PF-RUN-BUDGET-01/typecheck.log SAME blob=90d5e2294895c27ee2e1e36e0aaedeef733bb249 sha256=141bd0818d87e2c3591fe62ad74e4ea8b8ab5e452c832c0a09eaa18394a07832
+docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md SAME blob=60264adae90de3843d93162909e9c2d6db5dcb8c sha256=99b6c49a8a3300fd2a627a2672fa1b89a264ed11cd042a2dfa4975ffe537fdc8
+src/cli.ts SAME blob=22d563f7a79e9ba94b9679d4eb538deec7f3b508 sha256=1a7e78a0f0badf02630d7fcb744324449e27ca5ec25f7b811ea53d8b3292ebb2
+src/commands/run-budget.ts SAME blob=dc234603370e788aa154ae554ba62b877da4c443 sha256=8b7a6fd97b8a5f79d35b8663d37d857b48443f74cd413b4f47110c85555d5631
+src/commands/run.ts SAME blob=a226402c8f4c3b4e1057c0cbde4f99562487caa6 sha256=6d0831217f6b93410d940827a73212ece29ca47d015cea55e680edce9195f1fd
+src/core/run-budget.ts SAME blob=24029927ec2cc1089ee6c602f2ab0533e7beab19 sha256=bee4ca76f1b171f115bf1150116a50555bfd4d0c6b8b72a646ef9b5c821e85c0
+tests/run-budget.test.ts SAME blob=977d358165da18a29f20acd260655dbf19759e1a sha256=8ca5dc6eed91f442bd2889c12fcccaab5380e0d3fcf09aa028accf483bdebbc9
+== task book frontmatter ==
+---
+title: "PF-RUN-BUDGET-01 · E1-B1：前台 flow run 的预算闸离线接线（显式批准、预留、结算）"
+doc_type: task
+status: PREPARED_AWAITING_LEAD
+preparation_status: prepared
+author: Astra
+role: builder
+owner: builder
+reviewer: lead
+risk: L3
+review_level: L3
+read_only: false
+plan_version: 1
+last_verified: 2026-12-23
+verified_against: 377e1c74ca7f99a0f44a535042c89bd9d2daee20
+authoring:
+  seat: Astra
+  output_ref: astra-01/PF-RUN-BUDGET-01/v1
+  content_sha256: 4a32e1672cce45fe2b3afdd19711825d38a418ed437af707af97e16dcb059644
+---
+
+# PF-RUN-BUDGET-01 · E1-B1：前台 flow run 的预算闸离线接线（显式批准、预留、结算）
+
+> 状态：Astra E1-B 第一片草案；**未审签、未派工、未落 tracked**，不得据此开工。lead 复核并另行 setup 后签发。本包不是 E1-B 全部，也不是完整 E1 收口。
+== DONE ==

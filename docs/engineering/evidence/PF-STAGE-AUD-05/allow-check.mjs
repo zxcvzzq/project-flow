@@ -1,0 +1,22 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+const wt='/Applications/My_everything/dsh/project-flow/.worktrees/pf-run-budget-01';
+const S='773b8f618f1f3efdde016c98a2396b8ce0a3d0e1';
+const git=(...a)=>execFileSync('git',a,{cwd:wt,encoding:'utf8'});
+const task=JSON.parse(fs.readFileSync(wt+'/docs/engineering/tasks/PF-RUN-BUDGET-01.task.json','utf8'));
+const files=git('-c','core.quotePath=false','diff','--name-only','--no-renames',S+'..HEAD').trim().split('\n');
+const glob=(p,pat)=>{ if(pat.endsWith('/**')) return p.startsWith(pat.slice(0,-2)); return p===pat; };
+const rows=files.map(f=>{
+  const allowed=task.allowed_paths.some(p=>glob(f,p));
+  const forbidden=(task.forbidden_paths||[]).some(p=>glob(f,p));
+  const st=fs.lstatSync(wt+'/'+f);
+  const type=git('cat-file','-t','HEAD:'+f).trim();
+  const mode=git('ls-tree','HEAD','--',f).trim().split(/\s+/)[0];
+  return {f,allowed,forbidden,regular:st.isFile(),symlink:st.isSymbolicLink(),gitType:type,mode};
+});
+const untracked=git('status','--porcelain','-uall').trim();
+const iDiff=git('-c','core.quotePath=false','diff','--name-only',S,'1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc').trim().split('\n');
+const dDiff=git('-c','core.quotePath=false','diff','--name-only','1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc..HEAD').trim().split('\n');
+const runTestChanged=files.includes('tests/run.test.ts');
+const result={count:files.length, allAllowed:rows.every(r=>r.allowed), anyForbidden:rows.some(r=>r.forbidden), allRegular:rows.every(r=>r.regular&&!r.symlink&&r.gitType==='blob'&&r.mode==='100644'), untracked, runTestChanged, iCommitFiles:iDiff, dCommitFiles:dDiff, dOnlyDocs:dDiff.every(f=>f.startsWith('docs/')), rows:rows.map(r=>r.f), forbiddenHits:rows.filter(r=>r.forbidden).map(r=>r.f)};
+console.log(JSON.stringify(result,null,2));

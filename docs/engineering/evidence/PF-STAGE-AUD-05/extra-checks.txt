@@ -1,0 +1,20 @@
+== H commit/tree ==
+377e1c74ca7f99a0f44a535042c89bd9d2daee20
+42d0536f3dfbe9b09e480be2e5c6d93230d53f38
+H_exit=0
+== S4 tree ==
+e85769d72a40323ca92bce13e22a65028f1d31d0
+== I tree ==
+1034cc364e06493ab7b492d9c7d861bc37cdc881
+== dependency/config diff ==
+deps_diff_exit=0
+== managed-job/budget-gate/other entry diff ==
+protected_diff_exit=0
+== runs ledger ==
+{"schemaVersion":1,"ok":true,"path":"/Users/zhuzhaoqi/.project-flow/runner-ledger/projects/project-flow-618be4ea66ffff2f/docs/engineering/evidence/agent-runs.jsonl","total":0,"invalid":0,"records":[]}
+runs_exit=0
+== main status currently ==
+non_audit_status_exit=0
+== worktree status ==
+wt_status_exit=0
+DONE

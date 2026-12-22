@@ -1,0 +1,32 @@
+✔ C1: --budget-ledger without --budget-approval-ref exits 2 as input error without side effects (234.843917ms)
+✔ C1: --budget-approval-ref without --budget-ledger exits 2 as input error without side effects (204.829083ms)
+✔ C1: empty budget flag values exit 2 without changing the ledger or starting a process (416.665334ms)
+✔ C1: a missing or corrupt ledger fails closed with exit 2 and is never initialized or repaired (404.276375ms)
+✔ C1: an approvalRef mismatch exits 2 without changing the ledger or spawning (203.379166ms)
+✔ C1: --managed mixed with budget flags exits 2 before accepting a job (200.124208ms)
+✔ C1: legacy run without budget flags keeps its output shape and exposes no budget summary (263.230375ms)
+✔ C1: dry-run with valid budget options reads only, never locks and never changes ledger bytes (205.690375ms)
+✔ C1: help lists both budget options (195.813042ms)
+✔ C2: insufficient remaining rejects before queue/start/spawn, writes nothing and tries no fallback (237.556125ms)
+✔ C2: a pre-existing active reservation rejects ACTIVE_REQUEST_EXISTS and leaves ledger bytes untouched (219.458417ms)
+✔ C2/C3: reserve exists before lifecycle rows and spawn; successful attempt settles once and clears active (284.384125ms)
+✔ C3: a known integer tokens total settles complete-usage at the actual total (299.966667ms)
+✔ C3: zero reported token usage settles at zero, never the per-request cap (292.889875ms)
+✔ C3: partially known usage without tokens.total falls back to the per-request cap (308.339166ms)
+✔ C3: a non-tokens ledger ignores captured token totals and charges the worst case (286.869958ms)
+✔ C3: timeout settles incomplete at the per-request cap (315.866208ms)
+✔ C3: spawn error settles incomplete at the per-request cap (231.49025ms)
+✔ C3/C5: quota fallback reserves a new request id per attempt and stops when remaining is insufficient (343.790791ms)
+✔ C3/C4: settle failure stops fallback, marks the run failed and preserves the corrupt ledger bytes (272.379709ms)
+✔ C3/C4: an exceeded settlement charges the reported usage and blocks later candidates (297.188084ms)
+✔ C4: a local throw after reserve settles incomplete at the worst case before escaping (29.042875ms)
+✔ C4: a downstream receipt validation failure still settles the reservation once (272.314833ms)
+✔ C4: repeating the same settle relies on gate idempotency and does not double charge (283.139083ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6459.142916

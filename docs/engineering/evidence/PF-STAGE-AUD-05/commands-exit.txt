@@ -1,0 +1,11 @@
+== cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-budget-01 ==
+== HEAD: d5895a4607facd818103dab4c772ad8ebe0a226b ==
+check-return exit=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}
+run-budget.test.ts exit=0
+run-budget+run tests exit=0
+typecheck exit=0
+docs:check exit=0
+task validate exit=0
+git diff --check S4 exit=0
+ALLDONE

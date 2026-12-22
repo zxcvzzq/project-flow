@@ -1,0 +1,5 @@
+== node src/cli.ts help (cwd final worktree) ==
+exit=0
+grep -n 'budget-ledger|budget-approval-ref' 命中（截断显示）：
+9:  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--json]
+RUN_USAGE 与顶层 USAGE 分别在 src/cli.ts:234 / :307 列出成对新选项。

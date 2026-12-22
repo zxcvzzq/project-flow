@@ -1,0 +1,16 @@
+{
+  "task_authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-RUN-BUDGET-01/v1",
+    "content_sha256": "4a32e1672cce45fe2b3afdd19711825d38a418ed437af707af97e16dcb059644"
+  },
+  "waiver": null,
+  "task_waiver": null,
+  "digest": "4a32e1672cce45fe2b3afdd19711825d38a418ed437af707af97e16dcb059644",
+  "equals_task": true,
+  "book_frontmatter": "title: \"PF-RUN-BUDGET-01 · E1-B1：前台 flow run 的预算闸离线接线（显式批准、预留、结算）\"\ndoc_type: task\nstatus: PREPARED_AWAITING_LEAD\npreparation_status: prepared\nauthor: Astra\nrole: builder\nowner: builder\nreviewer: lead\nrisk: L3\nreview_level: L3\nread_only: false\nplan_version: 1\nlast_verified: 2026-12-23\nverified_against: 377e1c74ca7f99a0f44a535042c89bd9d2daee20\nauthoring:\n  seat: Astra\n  output_ref: astra-01/PF-RUN-BUDGET-01/v1\n  content_sha256: 4a32e1672cce45fe2b3afdd19711825d38a418ed437af707af97e16dcb059644",
+  "book_has_digest_line": true,
+  "taskRaw_sha256": "f95483e80a9c47bda46d15ab8ffa9df23610471b8e9eb49559e708cad06e679e",
+  "bookRaw_sha256": "31ffbe31e59304be4443cebd00fb1b799bcbaf8074ab8b170798a5b78c7a932b",
+  "book_strict_lf": true
+}

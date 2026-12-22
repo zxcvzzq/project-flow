@@ -1,0 +1,28 @@
+== tail 10 ==
+✔ T6: cross-role write paths and write-set expansion are rejected without mutating or widening the package (2078.267084ms)
+✔ T7: help documents the public task new/validate contract (238.009209ms)
+ℹ tests 2246
+ℹ suites 0
+ℹ pass 2246
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276660.735666
+== binding grep ==
+32:✔ PF-EFF-04-FIX C1: an unexpected git exit code surfaces the code and stderr (401.435042ms)
+401:✔ CR-06: green before red is not red-before-green (same for exit codes) (0.1135ms)
+419:✔ facts C1: the same command with different exit codes is a chronology, not a contradiction (0.198667ms)
+423:✔ facts C1: out-of-range exit codes and impossible test counts are explicit issues (0.185042ms)
+478:✔ E3 task package without an experience record: stderr gains a warning; exit code and findings/summary are unchanged (684.69475ms)
+480:✔ E4 findings section is a numbered list: stderr gains a six-field warning; exit code and findings/summary are unchanged (776.670416ms)
+488:✔ PF-EXP-01 C3: CR-09 / CR-11 and input errors keep their exit codes (798.181292ms)
+490:✔ E6 receipt missing or emptying both sections: stderr warnings; exit code and findings/summary are unchanged (1713.900959ms)
+495:✔ DOC-01: a task package without doc_impact warns on stderr only; findings/summary/exit code are unchanged (999.182875ms)
+1700:✔ P3c git push fails: exit code passes through, token is still cleaned up, run log ok=false (1342.8665ms)
+1703:✔ P3f --json push failure: still a report object (ok=false), exit code is git's exit code (1175.017209ms)
+1981:✔ a nonzero local child with partial receipt keeps its exit code separate from CLI status (668.48875ms)
+grep_exit=0
+== git I commit author date ==
+1cafb42e79af8210cf0664ee8bfcf8fdfb084bfc 2026-12-23T01:22:22+08:00 2026-12-23T01:20:13+08:00
+d5895a4607facd818103dab4c772ad8ebe0a226b 2026-12-23T01:22:50+08:00 2026-12-23T01:22:50+08:00
