@@ -80,6 +80,18 @@ import {
 } from './run-evidence.ts';
 import type { RunnerCaptureObservation } from './run-evidence.ts';
 
+import {
+  decide as decideRunContinue,
+  validateState as validateRunContinueState,
+} from '../core/run-continue.ts';
+import type {
+  Caps,
+  RunContinueAction,
+  RunContinueClassification,
+  RunContinueState,
+  Usage,
+} from '../core/run-continue.ts';
+
 export { AGENT_RUN_LOG_RELATIVE, QUOTA_LOG_RELATIVE } from '../core/agent-runs.ts';
 
 export class RunInputError extends Error {
@@ -152,6 +164,10 @@ export interface RunOptions {
   runEvidenceRoot?: string;
   /** Explicit run-evidence label (`--run-evidence-label`); paired with runEvidenceRoot. */
   runEvidenceLabel?: string;
+  /** Explicit run-continue state JSON (`--run-continue-state`); paired with runContinueObservation. */
+  runContinueState?: string;
+  /** Explicit run-continue observation sidecar (`--run-continue-observation`); paired with runContinueState. */
+  runContinueObservation?: string;
   /**
    * `--policy`: PF-ROUTING-02C-JOIN shadow/opt-in mode.
    * 'off' (default) never touches the v1 scorer; 'shadow' compares it read-only;
@@ -246,6 +262,26 @@ export interface RunResult {
   budget?: RunBudgetSummary;
   /** Present only in explicit run-evidence mode (PF-RUN-EVIDENCE-02). */
   runEvidence?: RunEvidenceRunSummary;
+  /** Present only in explicit run-continue mode (PF-RUN-CONTINUE-02); advisory decision, never executed. */
+  runContinue?: RunContinueSummary;
+}
+
+/**
+ * PF-RUN-CONTINUE-02: advisory continuation decision summary copied from the
+ * accepted pure `decide` result. It deliberately excludes `nextState`: the
+ * runner only reports the decision and never persists or executes it.
+ */
+export interface RunContinueSummary {
+  classification: RunContinueClassification;
+  action: RunContinueAction;
+  reason: string;
+  sameSession: boolean;
+  sampleId: string | null;
+  attemptId: string | null;
+  sessionId: string | null;
+  continuationCount: number | null;
+  used: Usage | null;
+  caps: Caps | null;
 }
 
 export interface RunEvidenceRunSummary {
@@ -265,6 +301,70 @@ export interface RunEvidenceRunSummary {
 
 function resolveFrom(cwd: string, filePath: string): string {
   return isAbsolute(filePath) ? filePath : resolve(cwd, filePath);
+}
+
+/** PF-RUN-CONTINUE-02: read the explicit state JSON once (no defaults, no bootstrap). */
+function readRunContinueStateFile(absolute: string, taskPath: string): RunContinueState {
+  let text: string;
+  try {
+    text = readFileSync(absolute, 'utf8');
+  } catch (error) {
+    throw new RunInputError(
+      'cannot read --run-continue-state ' + absolute + ': ' + (error instanceof Error ? error.message : String(error)),
+      'Provide an explicit readable state JSON file; no executor was started and no ledger row was written.',
+      taskPath,
+    );
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text) as unknown;
+  } catch (error) {
+    throw new RunInputError(
+      '--run-continue-state ' + absolute + ' is not valid JSON: ' + (error instanceof Error ? error.message : String(error)),
+      'Provide an explicit state JSON file matching the accepted run-continue state schema; no executor was started and no ledger row was written.',
+      taskPath,
+    );
+  }
+  const validated = validateRunContinueState(raw);
+  if (!validated.ok) {
+    throw new RunInputError(
+      '--run-continue-state schema invalid: ' + validated.errors.join('; '),
+      'Provide a complete explicit run-continue state JSON; no default or inferred value is used; no executor was started and no ledger row was written.',
+      taskPath,
+    );
+  }
+  return validated.value;
+}
+
+/** PF-RUN-CONTINUE-02: read the explicit observation sidecar once; failures become an invalid raw value for decide (fail closed). */
+function readRunContinueObservationRaw(absolute: string): unknown {
+  let text: string;
+  try {
+    text = readFileSync(absolute, 'utf8');
+  } catch {
+    return undefined;
+  }
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Copy decision fields verbatim; nextState is deliberately excluded and never leaves memory. */
+function summarizeRunContinueDecision(decision: ReturnType<typeof decideRunContinue>): RunContinueSummary {
+  return {
+    classification: decision.classification,
+    action: decision.action,
+    reason: decision.reason,
+    sameSession: decision.sameSession,
+    sampleId: decision.sampleId,
+    attemptId: decision.attemptId,
+    sessionId: decision.sessionId,
+    continuationCount: decision.continuationCount,
+    used: decision.used,
+    caps: decision.caps,
+  };
 }
 
 function readModelsConfig(cwd: string, modelsPath: string | undefined): ModelsConfig {
@@ -487,6 +587,55 @@ function applyV1Chain(candidates: string[], order: readonly string[]): string[] 
  * failures are recorded in attempts, not thrown.
  */
 export function runTask(options: RunOptions): RunResult {
+  // PF-RUN-CONTINUE-02 C1/C2: validate the explicit run-continue pair and the
+  // explicit state file read-only before any budget read, admission claim,
+  // ledger row, evidence directory, queue/start or process. No defaults and no
+  // bootstrap from env/timeout/budget/observation.
+  let runContinueOption: { state: RunContinueState; observationPath: string } | undefined;
+  {
+    const stateRaw = options.runContinueState;
+    const observationRaw = options.runContinueObservation;
+    if (stateRaw !== undefined || observationRaw !== undefined) {
+      if (stateRaw === undefined || observationRaw === undefined) {
+        throw new RunInputError(
+          'run-continue requires both --run-continue-state and --run-continue-observation.',
+          'Pass both options with non-empty values, or omit both for a legacy run; no executor was started and no ledger row was written.',
+          options.taskPath,
+        );
+      }
+      if (stateRaw.trim() === '' || observationRaw.trim() === '') {
+        throw new RunInputError(
+          '--run-continue-state and --run-continue-observation require non-empty values.',
+          'Pass both options with non-empty values, or omit both for a legacy run; no executor was started and no ledger row was written.',
+          options.taskPath,
+        );
+      }
+      if (options.dryRun === true) {
+        throw new RunInputError(
+          'run-continue options cannot combine with --dry-run.',
+          'Remove the run-continue options or the dry-run flag; no state was read and no executor was started.',
+          options.taskPath,
+        );
+      }
+      if (options.budgetLedger !== undefined || options.budgetApprovalRef !== undefined) {
+        throw new RunInputError(
+          'run-continue options cannot combine with --budget-ledger/--budget-approval-ref.',
+          'Run-continue and the local budget gate are mutually exclusive in this first slice; no ledger was read or created and no executor was started.',
+          options.taskPath,
+        );
+      }
+      if (options.runEvidenceRoot !== undefined || options.runEvidenceLabel !== undefined) {
+        throw new RunInputError(
+          'run-continue options cannot combine with --run-evidence-root/--run-evidence-label.',
+          'Run-continue and run-evidence are mutually exclusive in this first slice; no evidence directory was created and no executor was started.',
+          options.taskPath,
+        );
+      }
+      const stateAbsolute = resolveFrom(options.cwd, stateRaw);
+      const state = readRunContinueStateFile(stateAbsolute, options.taskPath);
+      runContinueOption = { state, observationPath: resolveFrom(options.cwd, observationRaw) };
+    }
+  }
   // PF-RUN-EVIDENCE-02 C1: validate the explicit evidence selector before any
   // budget read, admission claim, ledger row, evidence directory or process.
   let evidenceOption: { root: string; label: string } | undefined;
@@ -1517,6 +1666,15 @@ export function runTask(options: RunOptions): RunResult {
     : evidenceSummary !== undefined &&
       evidenceSummary.verification.status === 'verified' &&
       evidenceSummary.classification === 'success';
+  // PF-RUN-CONTINUE-02 C2/C3: only after the normal attempt/fallback loop and
+  // before constructing RunResult, read the explicit observation sidecar once
+  // and hand the raw value to the accepted pure decide. Advisory only: the
+  // decision never participates in ok, delivery, attempts, ledgers or exit.
+  let runContinueSummary: RunContinueSummary | undefined;
+  if (runContinueOption !== undefined) {
+    const observationRaw = readRunContinueObservationRaw(runContinueOption.observationPath);
+    runContinueSummary = summarizeRunContinueDecision(decideRunContinue(runContinueOption.state, observationRaw));
+  }
   return {
     ok: options.dryRun
       ? successModel !== undefined
@@ -1562,6 +1720,7 @@ export function runTask(options: RunOptions): RunResult {
     ...(ledgerDiagnostics.length > 0 ? { ledgerDiagnostics } : {}),
     ...(budgetSummary !== undefined ? { budget: budgetSummary } : {}),
     ...(evidenceSummary !== undefined ? { runEvidence: evidenceSummary } : {}),
+    ...(runContinueSummary !== undefined ? { runContinue: runContinueSummary } : {}),
   };
 }
 
@@ -1652,6 +1811,17 @@ export function renderRunReport(result: RunResult, dir: string, dryRun: boolean)
     if (evidence.reasons.length > 0) lines.push(`  reasons: ${evidence.reasons.join('; ')}`);
     for (const error of evidence.verification.errors) lines.push(`  verification error: ${error}`);
     if (evidence.error !== undefined) lines.push(`  error [${evidence.error.code}]: ${evidence.error.message}`);
+  }
+  if (result.runContinue !== undefined) {
+    const runContinue = result.runContinue;
+    lines.push(
+      `Run continue (advisory, not executed): classification=${runContinue.classification} action=${runContinue.action}` +
+        ` reason=${runContinue.reason} sameSession=${String(runContinue.sameSession)} sessionId=${runContinue.sessionId ?? 'null'}`,
+    );
+    lines.push(
+      `  sampleId=${runContinue.sampleId ?? 'null'} attemptId=${runContinue.attemptId ?? 'null'}` +
+        ` continuationCount=${runContinue.continuationCount === null ? 'null' : String(runContinue.continuationCount)}`,
+    );
   }
   // PF-EFF-04: a ledger row that could not be written must be visible, not swallowed.
   for (const warning of result.ledgerWarnings ?? []) lines.push(`warning: ${warning}`);
