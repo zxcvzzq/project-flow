@@ -1,0 +1,449 @@
+{
+  "id": "PF-RUN-CONTINUE-02",
+  "title": "E1-B3：前台 flow run 的 run-continue 判定接线（显式 state/observation sidecar、只读摘要）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-RUN-CONTINUE-01",
+    "PF-RUN-EVIDENCE-02",
+    "PF-STAGE-AUD-06",
+    "PF-RUN-BUDGET-01",
+    "PF-E1-FOUR-ENTRY-01"
+  ],
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "5d17b0e1ebbf7a3fff13e939e57bfee15597b9c3",
+    "tree": "eaa683e8278d9e3c2227c9868a7d445e8f9ce7fb"
+  },
+  "planning_source": {
+    "proposal": ".scratch/next-phase-20261222/astra/e1b2-b3-options.md",
+    "handoff": "docs/engineering/review/审查-PF-RUN-EVIDENCE-02-2026-12-23.md",
+    "note": "E1-B3 离线判定首片（run-continue 判定接线）。lead 已拍板 D6–D8 全部采用 Astra 推荐 A；Astra 2026-12-23 据此起草。只写 .scratch，不签、不派工、不 commit。"
+  },
+  "objective": "落实 E1-B3 的离线判定首片：在 main 5d17b0e 已验收的 PF-RUN-CONTINUE-01 core、B1 预算与 B2 run-evidence 之上，只为前台 flow run 增加成对显式 --run-continue-state/--run-continue-observation 选项；state 由调用方显式 JSON 给出且只在运行前校验、只读；attempt 后把显式结构化 observation sidecar 交验收 core 的 decide，将 classification/action/reason/sameSession 等结论写入可选 RunResult.runContinue；不重新 spawn、不改 argv、不写 state/nextState，不接真实 provider/网络/凭据。缺字段/未知必须 unknown/stop；与 --managed、--dry-run、B1 预算选项、B2 证据选项显式互斥；无新选项时旧行为不变。",
+  "dependencies": [
+    "PF-RUN-EVIDENCE-02（E1-B2）及其独立审计 PF-STAGE-AUD-06 已在 main 5d17b0e 验收、合并、gate；本包只做其后的 B3 离线判定首片，不改 B2 已有行为。",
+    "PF-RUN-CONTINUE-01 的 core/工具/测试已验收；只读复用 src/core/run-continue.ts 的 validateState、decide 与既有类型，若需改变其语义就停报 lead，不能复制或弱化。",
+    "lead 已拍板 D6–D8 全部采用推荐 A：显式结构化 observation sidecar、缺失即 stop/unknown、先 fake；只做 state+observation→decide 摘要，不重 spawn/不改 argv/不接真实 provider；state 由调用方显式 JSON 提供、首片只读、不写 nextState。",
+    "B3 首片不是完整 E1-B3：真实 provider 解析、会话注入、自动续写、nextState 原子持久化和预算/证据组合都未获授权。lead 将在 setup 提交中冻结 PF_SETUP_OID；作者观察 H 不等于施工基线 S。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、路径、交付、经验与硬线"
+    },
+    {
+      "path": "skills/project-flow/SKILL.md",
+      "section": "PF 流程与交接"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 操作与回执"
+    },
+    {
+      "path": ".scratch/next-phase-20261222/astra/e1b2-b3-options.md",
+      "section": "lead 采纳的 D6–D8 推荐 A 与 B3 边界（只读决策资料，不是任务包）"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-RUN-EVIDENCE-02-2026-12-23.md",
+      "section": "E1-B2 验收记录与 merge/main 前置"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-RUN-BUDGET-01-2026-12-23.md",
+      "section": "E1-B1 验收记录；本包与其选项互斥"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-RUN-CONTINUE-01.task.json",
+      "section": "已验收 run-continue core 合同（只读，不改协议）"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-01.md",
+      "section": "run-continue C1–C6 与核心边界"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUN-CONTINUE-01.md",
+      "section": "run-continue 核心交付与接口"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-CONTINUE-01/**",
+      "section": "run-continue 正反证据和状态/观察夹具"
+    },
+    {
+      "path": "src/core/run-continue.ts",
+      "section": "RunContinueState、RunObservation、validateState、decide、nextState、haltState 的唯一语义来源"
+    },
+    {
+      "path": "src/tools/run-continue.ts",
+      "section": "已验收 CLI decide 的参数与 JSON 形状参考（只读）"
+    },
+    {
+      "path": "tests/run-continue.test.ts",
+      "section": "run-continue 既有测试：continue/stop/unknown/caps 边界与夹具样式"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json",
+      "section": "B2 已验收合同；本包与之显式互斥的边界"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md",
+      "section": "B2 任务书；runner 现有证据接线和选项风格"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUN-EVIDENCE-02.md",
+      "section": "B2 实际实现与测试位置"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-RUN-EVIDENCE-02/**",
+      "section": "B2 的证据与测试结构"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-RUN-BUDGET-01.task.json",
+      "section": "B1 已验收合同；预算选项互斥边界"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md",
+      "section": "B1 任务书；输入错误与运行期失败语义"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUN-BUDGET-01.md",
+      "section": "B1 实际接线与 OP-010"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "runTask 预检、runId、attempt/fallback、RunResult、renderRunReport、serializeRunResult"
+    },
+    {
+      "path": "src/cli.ts",
+      "section": "runRun 参数解析/帮助/错误映射与 RunOptions 传递"
+    },
+    {
+      "path": "src/commands/run-evidence.ts",
+      "section": "B2 服务接口与互斥先例（只读，不改）"
+    },
+    {
+      "path": "src/commands/run-budget.ts",
+      "section": "B1 接线 helper（只读，不改）"
+    },
+    {
+      "path": "src/commands/managed-job.ts",
+      "section": "--managed 入口及为何不接入（只读）"
+    },
+    {
+      "path": "tests/run-evidence-runner.test.ts",
+      "section": "B2 新套件的 fake/CLI 夹具与互斥测试样式"
+    },
+    {
+      "path": "tests/run-evidence.test.ts",
+      "section": "run-evidence 既有契约回归"
+    },
+    {
+      "path": "tests/run-budget.test.ts",
+      "section": "B1 回归"
+    },
+    {
+      "path": "tests/run.test.ts",
+      "section": "现有 runTask 生命周期/fallback/账本测试"
+    },
+    {
+      "path": "src/core/run-usage.ts",
+      "section": "既有 usage 捕获只用于原 legacy 路径，不作为 sidecar 观察（只读）"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "section": "现有数据流与边界（资料，以当前源码为准）"
+    }
+  ],
+  "allowed_paths": [
+    "src/cli.ts",
+    "src/commands/run.ts",
+    "tests/run-continue-runner.test.ts",
+    "docs/engineering/evidence/PF-RUN-CONTINUE-02/**",
+    "docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "models.json",
+    "models.example.json",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md",
+    "src/core/authoring.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/task-package.ts",
+    "src/core/brief.ts",
+    "src/core/contract-seal.ts",
+    "src/core/exec-contract.ts",
+    "src/core/e1-projection.ts",
+    "src/core/e1-preflight.ts",
+    "src/core/e1-originals.ts",
+    "src/core/e1-owner-record.ts",
+    "src/core/e1-owner-seal.ts",
+    "src/core/role-view.ts",
+    "src/core/budget-gate.ts",
+    "src/core/run-continue.ts",
+    "src/commands/auto.ts",
+    "src/commands/check-return.ts",
+    "src/commands/task.ts",
+    "src/commands/gate.ts",
+    "src/commands/doc.ts",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "AGENTS.md",
+    "docs/DESIGN.md",
+    "tests/authoring.test.ts",
+    "tests/authoring-source-evidence.test.ts",
+    "tests/exec-contract.test.ts",
+    "tests/e1-projection.test.ts",
+    "tests/e1-preflight.test.ts",
+    "tests/e1-originals.test.ts",
+    "tests/e1-owner-record.test.ts",
+    "tests/e1-owner-seal.test.ts",
+    "tests/managed-job-cli.test.ts",
+    "tests/auto.test.ts",
+    "tests/mcp-server.test.ts",
+    "tests/task-package-core.test.ts",
+    "tests/role-view.test.ts",
+    "tests/budget-gate.test.ts",
+    "tests/run-continue.test.ts",
+    "docs/engineering/tasks/PF-E1-ORIGINALS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-ORIGINALS-01.md",
+    "docs/engineering/tasks/交付-PF-E1-ORIGINALS-01.md",
+    "docs/engineering/evidence/PF-E1-ORIGINALS-01/**",
+    "docs/engineering/tasks/PF-E1-OWNER-REASON-02.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-REASON-02.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md",
+    "docs/engineering/evidence/PF-E1-OWNER-REASON-02/**",
+    "docs/engineering/tasks/PF-E1-OWNER-RECORD-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-RECORD-01.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-RECORD-01.md",
+    "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/**",
+    "docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-SEAL-01.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md",
+    "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/**",
+    "docs/engineering/tasks/PF-E1-PREFLIGHT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-PREFLIGHT-01.md",
+    "docs/engineering/tasks/交付-PF-E1-PREFLIGHT-01.md",
+    "docs/engineering/evidence/PF-E1-PREFLIGHT-01/**",
+    "docs/engineering/tasks/PF-E1-PROJECTION-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-PROJECTION-01.md",
+    "docs/engineering/tasks/交付-PF-E1-PROJECTION-01.md",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/**",
+    "docs/engineering/evidence/PF-E1-SOURCE-DRY-01/**",
+    "docs/engineering/tasks/PF-RUN-BUDGET-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-BUDGET-01.md",
+    "docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md",
+    "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/**",
+    "docs/engineering/evidence/PF-STAGE-AUD-04/**",
+    "docs/engineering/tasks/PF-STAGE-AUD-04.task.json",
+    "docs/engineering/tasks/任务书-PF-STAGE-AUD-04.md",
+    "docs/engineering/tasks/交付-PF-STAGE-AUD-04.md",
+    "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-01.md",
+    ".worktrees/**",
+    ".scratch/**",
+    "src/core/run-budget.ts",
+    "src/commands/run-budget.ts",
+    "tests/run.test.ts",
+    "tests/run-budget.test.ts",
+    "docs/engineering/tasks/PF-RUN-EVIDENCE-02.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-02.md",
+    "docs/engineering/tasks/PF-RUN-EVIDENCE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-01.md",
+    "docs/engineering/tasks/交付-PF-RUN-EVIDENCE-01.md",
+    "docs/engineering/evidence/PF-RUN-EVIDENCE-01/**",
+    "docs/engineering/evidence/PF-RUN-BUDGET-01/**",
+    "docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json",
+    "docs/engineering/tasks/任务书-PF-RUN-CONTINUE-02.md",
+    "docs/engineering/evidence/PF-RUN-EVIDENCE-02/**",
+    "docs/engineering/tasks/PF-RUN-CONTINUE-01.task.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "范围、显式选项与兼容边界。以起草时 main 5d17b0e1ebbf7a3fff13e939e57bfee15597b9c3（tree eaa683e8278d9e3c2227c9868a7d445e8f9ce7fb）的 src/cli.ts:917 runRun、src/commands/run.ts:134 RunOptions 与 :489 runTask 为锚点，只为前台 flow run 新增成对显式选项 --run-continue-state=<file> 与 --run-continue-observation=<file> 并传入 RunOptions。两者必须同时给出且非空（空或纯空白按空），缺一或空值须在 state 读取、queue/start、ledger 或 spawn 前 exit 2（无栈；JSON 模式沿用现有输入/usage 错误形状）。任一新选项与 --managed 混用须在 acceptManagedRun 前 exit 2；与 --dry-run、任一 --budget-ledger/--budget-approval-ref、任一 --run-evidence-root/--run-evidence-label 混用均须 exit 2，不读/创建 ledger、不接受 managed job、不 spawn。未给新选项时不读这两个路径、不调用 run-continue decide、不得出现 runContinue，旧 run 的 JSON/人类输出、退出码、attempt/fallback/ledger 语义与现有测试保持；其它既有选项按原语义。node src/cli.ts help、RUN_USAGE 与顶层 USAGE 列出两新选项及显式互斥/只报告不续跑语义。证据 docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-02/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "显式 state 与 observation 输入、缺失/未知 fail closed。state 文件按现有 cwd 相对路径约定读取（相对 options.cwd，绝对路径原样），在任何逐 attempt ledger/queue/start 或 spawn 前用 core `validateState` 校验；文件缺失/不可读/非 JSON/schema 不合法（缺字段、错误类型、未知枚举等）均须 RunInputError exit 2 且无副作用，不得用默认值、FLOW_SESSION_ID、timeoutMs、预算状态或观察数据补齐。有效 state 原样作为初始 state（含调用方给的 sessionId/used/caps/continuationCount、halted/continuationLog），runner 不 bootstrap，不把 observation.sessionId 学会回填 null state。observation 由 --run-continue-observation 指向的显式 sidecar 提供，运行前不解析/不预填；正常 attempt/fallback 循环结束后、构造 RunResult 前从该路径读一次并交 core `decide`。若此时文件缺失/不可读/JSON 错误，或 JSON 字段缺失、类型/枚举非法，仍须调用 `decide` 并得到 classification=unknown、action=stop、sameSession=false（reason=UNKNOWN），不得抛未捕获异常、不得得到 continue_same_session。不得用 FLOW_SESSION_ID、实际 stdout/stderr、exit code、captureRunUsage、timeoutMs 或 classifyFailure 生成/修正 observation。证据 docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-02/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "判定摘要与 RunResult 合同。必须调用已验收 `src/core/run-continue.ts` 的纯 `decide(state, observation)`，不得复制判定分支或修改 core。仅当两选项均启用且 `runTask` 正常返回时，`RunResult` 增加可选 `runContinue`，且无论原 runOk 为真或假都存在；其中逐字段保留 decision 的 classification、action、reason、sameSession、sampleId、attemptId、sessionId、continuationCount、used、caps（不得改写或 null 掉有效值，null 仍保 null）。摘要不得包含 nextState，不得包含任何声称已执行后续调用或已写入 state 的字段；nextState 只可留在 core 返回的内存值中，不得持久化。无新选项时 runContinue 必须不存在，旧 JSON 不添字段。`serializeRunResult` 的 --json 必须能读到 runContinue；human 报告须输出可读摘要（至少 classification/action/reason/sameSession/sessionId，并明确 advisory/not executed 语义）。RunResult.ok、delivered、attempts、usageSummary、ledgers、deliveryFailure、退出码和既有 fallback 仍只由原交付/执行结果决定，不因 runContinue 或 action 改变（本片只报告建议，不执行）。证据 docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-02/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "只判定不续跑与 fail-closed 行为。收到 action=continue_same_session 时，runner 不得据此再调用 spawn、增加 attempt、修改/追加 executor argv/stdin/env 或启动同 session 续写；不得自动 retry、换模型、reset/halt；正常 fresh-run 的候选顺序、重试/fallback（若原结果触发）、receipt、ledger 与无新选项时相同。不得写 state/observation 文件、不得写任何 nextState 到磁盘或其它文件，运行前后这两个输入字节必须不变；不能借 ledger/回执路径间接持久化 nextState。不得使用 FLOW_SESSION_ID 作 native session 或续写凭据；不得把 sidecar 声明称为真实 provider 观察或安全证明。必须保留 core 的硬停止优先级（quota/auth/timeout/budgetCutoff/hardCap/budgetGate denied、exitCode null、session null 或不一致、halted、usage/caps 未知、达到/超过硬帽、complete+truncated 矛盾等一律 stop/unknown；只有 core 返回 continue_same_session 才可写该 action）。即使 state.sessionId=null 且 observation.sessionId 非空，也不得 bootstrap 或 continue。缺少 observation 或畸形观察只能得出 unknown/stop。runContinue 是 advisory 判定摘要，不等于已续写/任务验收成功；不得把它纳入 RunResult.ok，也不得把 action=stop 当成新增执行失败。证据 docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-02/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "离线测试与全量自检。新增 `tests/run-continue-runner.test.ts`（node:test/assert；仅临时目录、临时 models.json/FLOW_HOME、本地 fake executable；不得真实模型、网络、宿主、凭据或预算调用），至少 22 个独立 test，覆盖：成对选项/空值、--dry-run、两个预算选项、两个证据选项、--managed 的互斥及无副作用；无新选项 legacy 无 runContinue、输出/退出/fallback 不变；state 文件缺失/不可读/坏 JSON/缺字段或非法 schema 在 spawn/ledger 前 exit 2；observation 由 fake 在 invocation 中写入的行为（不接受运行前旧值冒充自动观察）；observation 缺失/不可读/坏 JSON/字段缺失/未知枚举/矛盾 → unknown/stop 摘要且无未捕获异常；有效 state+observation 得 continue_same_session 时摘要与 core decide 字段一致；session null/不一致、halted、usage/caps 未知、硬停止信号、硬帽等停止边界；即使 action=continue_same_session 也不重 spawn、不改 argv、不写 nextState、state/observation 字节不变、RunResult.ok/退出码不变；JSON 和 human 输出可见摘要且无 legacy 字段；--policy/--profile 等既有路径不回归。cwd 仓库根实跑：node --test tests/run-continue-runner.test.ts、node --test tests/run-continue-runner.test.ts tests/run-continue.test.ts tests/run.test.ts tests/run-budget.test.ts tests/run-evidence.test.ts tests/run-evidence-runner.test.ts 均 exit 0；npm run typecheck、npm run docs:check、node src/cli.ts task validate --task=docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json --json、npm run check 均 exit 0（全量按 OP-008 独占；若工具/权限受限原样记未验证，不绕过）。证据 docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-02/C5.md"
+    },
+    {
+      "id": "C6",
+      "statement": "范围、交付门与只读边界。以 lead 冻结的 setup OID S（PF_SETUP_OID）为基线，git diff --check S 与 git -c core.quotePath=false diff --name-status --no-renames S 只能包含 allowed_paths 中的普通文件：src/cli.ts、src/commands/run.ts、tests/run-continue-runner.test.ts、docs/engineering/evidence/PF-RUN-CONTINUE-02/**（C1.md–C6.md）、docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md；无其它 tracked 修改、新依赖、符号链接或重命名。不得改 task/book（S 字节）、已验收 PF-RUN-CONTINUE-01 core/工具/旧测试、PF-RUN-EVIDENCE-02/PF-RUN-BUDGET-01 等既有任务、回执、证据、账本、配置、docs 或脚本。node src/cli.ts task validate --task=docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json --json exit 0。按 delivery 形成本地受测提交 D 与十节完整回执（一句话结果、变更文件、逐条判据结论、验证证据、未验证、自决记录、需要人工复核、需要决定、经验系统交付检查、本次发现）；真实命令/退出码/证据可复算。不 push、不 gate；缺前置、基线不一致或需扩写集须停报 lead。证据 docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md。",
+      "evidence": "docs/engineering/evidence/PF-RUN-CONTINUE-02/C6.md"
+    }
+  ],
+  "non_goals": [
+    "不实现真正同 session 续写或第二次 invocation；不生成/解析 provider 的 completion/truncation/session 事件；state 不由 timeout、预算、账本或 FLOW_SESSION_ID 自动 bootstrap。只接显式 state 与显式 observation sidecar。",
+    "不与 B1 --budget-ledger/--budget-approval-ref 组合，不接 B2 --run-evidence-root/--run-evidence-label、--managed 或 --dry-run；不改 managed-job、budget-gate、run-evidence、run-continue core 或既有 CLI 的协议。",
+    "不持久化 nextState；不写回 state 或 observation；不新增 JSON 状态文件；不改 evidence/ledger/receipt 格式来藏 nextState；内部 nextState 纯结果不进入 RunResult 摘要。",
+    "不改既有 fresh-run 的 executor argv/stdin、候选选择、重试/fallback、账本或回执逻辑；不做真实模型、网络、凭据、宿主或费用授权，也不把它说成 provider session 观察或安全证明。",
+    "不写 docs/DESIGN.md、AGENTS.md、skills、docs/kit 或其它正文文档；不改 task/book、既有任务包/回执/证据/经验账本。B3 不是完整 E1-B3 或 E1 收口。",
+    "不 push、不 gate、不合并 main、不发布；只在 lead 冻结 base 上按 delivery 做本地提交与回执。"
+  ],
+  "red_lines": [
+    "写入只限 allowed_paths 中的普通文件；不得改 docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json、任务书、PF-RUN-CONTINUE-01 包、PF-RUN-EVIDENCE-02/PF-RUN-BUDGET-01 包、预算/evidence 实现、managed-job、run-continue core/tool、旧证据、配置、docs 或经验账本。",
+    "所有证据判断取自实际执行/实际读回：退出码原样取得（不得被管道吞掉），每条判据给 file:line/命令/exit/关键输出；未实际跑就写未验证，不得照抄。",
+    "输入与观察必须 fail closed：只有显式提供的完整 state 与 observation 才能交给 core decide 得到 continue；缺失、畸形、未知枚举、矛盾、halted、session/cap/usage 不足都必须 stop/unknown，不能自造默认值、env 或文本猜测。state 预检日志必须无副作用。",
+    "首片只做判定摘要：即使 action=continue_same_session 也不能重新 spawn、改 argv/stdin/env、自动重试/换模型、写入 nextState 或状态文件；RunResult.ok 和退出码不因摘要改变。",
+    "不 checkout/reset/stash 其它 worktree，不自动 clone、不修改预置目录之外的仓库，不改 task/book；不跑真实 provider/网络；读不到/权限拒绝停下报告，不能绕过。",
+    "任何前置不符、基线不一致、需要扩大 allowed_paths、需要真实模型/网络/新预算或修改直接依赖时，停报 lead；不得自行放宽本任务包。"
+  ],
+  "self_check": [
+    "node --test tests/run-continue-runner.test.ts",
+    "node --test tests/run-continue-runner.test.ts tests/run-continue.test.ts tests/run.test.ts tests/run-budget.test.ts tests/run-evidence.test.ts tests/run-evidence-runner.test.ts",
+    "npm run typecheck",
+    "npm run docs:check",
+    "npm run check",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-RUN-CONTINUE-02.task.json --json",
+    "git diff --check \"${PF_SETUP_OID:?}\"",
+    "git -c core.quotePath=false diff --name-status --no-renames \"${PF_SETUP_OID:?}\"",
+    "git status --short"
+  ],
+  "experience": {
+    "note": "2026-12-23 在本仓 cwd 实际运行只读三源检索：各 tag 单独运行 `node src/cli.ts lesson suggest --include-kit --role=builder --tag=<tag> --limit=5 --json`（exit 0）。命中：unknown→L-002；输入→OP-005/OP-010/L-001；退出码→OP-002；状态→OP-001/OP-008；测试→OP-003/OP-008/OP-009/L-001；门禁/并发/超时→OP-008；回执→OP-006/L-002；文档→OP-005/OP-006；预算→OP-010；证据→OP-006；范围→OP-007；提交→L-001；失败→OP-005/OP-008/OP-010/L-002；幂等→OP-004；run-continue/连续性/继续/未知/摘要/只读/doc 无命中。operator.state=ok（10 条），project 返回 L-001/L-002，kit.state=unavailable（目录不存在，未检索，不能写“无匹配”）。注入 OP-010、OP-008、L-002；其余 rejected；added=[]，未改账本/kit/GEN。",
+    "candidates": [
+      {
+        "id": "OP-010",
+        "hit": "operator; tag 输入/预算/失败",
+        "rule": "输入与账本预检失败用 RunInputError（exit 2、input 错误结构）；reserve 拒绝与 settle 失败/超支折叠进 RunResult.budget（ok=false、CLI exit 1、保留 budget.error.code 与每 attempt 记录）并停止后续候选，避免把运行期拒绝误报成参数错误或丢失稳定 code。",
+        "why": "C1/C2 要区分选项/state 预检 exit 2 与 attempt 后 observation 缺失/未知的 stop/unknown 摘要，不能把后者误报为输入错误或丢掉动作。",
+        "evidence": "operator ledger OP-010；2026-12-23 lesson suggest --include-kit --role=builder --tag=输入/预算/失败"
+      },
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 门禁/并发/超时/状态/测试",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C5 的 npm run check 必须独占单进程；若工具窗口截断先确认无残留再复跑，并如实记未验证。",
+        "evidence": "operator ledger OP-008；2026-12-23 lesson suggest --include-kit --role=builder --tag=门禁/并发/超时/状态/测试"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag unknown/回执/失败",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并让非阻断格式 warning 复用 lesson add 的字段/列表/占位口径，用正反用例同时锁住“会红/不会红”。",
+        "why": "C4/C5 必须由已验收的共享 decide 统一处理 unknown/stop，不能复制判定分支；用正反 fake 测试固定“缺观察不能继续”。",
+        "evidence": "docs/engineering/ledger/经验台账.md L-002；2026-12-23 lesson suggest --include-kit --role=builder --tag=unknown/回执/失败"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-001",
+        "reason": "共享状态设计经验与本包只读 state/显式观察判定无关；不改共享预算/账本协议。"
+      },
+      {
+        "id": "OP-002",
+        "reason": "本包不新增依赖 stderr 的非阻断 warning；沿用现有 CLI 输出。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "不安装 git hook，不涉及 linked worktree hook 路径。"
+      },
+      {
+        "id": "OP-004",
+        "reason": "文档托管块幂等合并不在本包。"
+      },
+      {
+        "id": "OP-005",
+        "reason": "文档检查器实现经验不属于 B3 接线范围。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 由任务包 note 与 check-return 管；本包不新增文档更新机制。"
+      },
+      {
+        "id": "OP-007",
+        "reason": "dev-server HMR ignore 与本包无关。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "本包不改 run-evidence 锁/封存顺序，不接触 evidence 组合。"
+      },
+      {
+        "id": "L-001",
+        "reason": "本包不新建跨入口判定；复用既有纯 decide，只做 runner/CLI 接线。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "本包只新增/修改 run-continue 的 runner/CLI 接线、测试、证据与回执；帮助文字在 src/cli.ts 内更新，但不改 docs/DESIGN.md、AGENTS.md、skills 或其它既有正文文档。没有必须更新的既有文档。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-RUN-CONTINUE-02.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "新增两个显式选项、state/observation 文件合同与 core decide 摘要，接入 runTask 返回路径，写 22+ 离线 fake 测试，并跑既有 run/evidence/budget 回归、typecheck、docs:check 与独占全量；只报告判定、不接真实 provider，时间只是估算。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-RUN-CONTINUE-02/v1",
+    "content_sha256": "18a10a105e6cda07012d49388a1deaf63a9fa4d18480f884e9601610178fd1b3"
+  }
+}
