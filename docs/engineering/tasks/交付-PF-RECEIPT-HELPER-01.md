@@ -45,7 +45,7 @@ verified_against: f85df6a96075a0b14463e02c9c55bcf5be6c3382
 - `npm run docs:check` → exit 0（文档校验通过，启动包 v4.6，工具 0.1.0）。
 - `node src/cli.ts task validate --task=docs/engineering/tasks/PF-RECEIPT-HELPER-01.task.json --json` → exit 0，`ok:true`、`errors:[]`、`warnings:[]`。
 - `git diff --check f5b875e048c6954b852a9ed6ef9114367790dccd` → exit 0；`git -c core.quotePath=false diff --name-status --no-renames ...` 只列 allowed_paths 内普通新增文件（见 C6.md）。
-- `npm run check` → **exit 1**：`npm run typecheck` 通过后，全量 `node --test` 为 tests 1959 / pass 1953 / fail 4 / cancelled 2。4 个 fail 在相对 S 未改的 `tests/c2-native-observer.test.ts` watchdog 时序断言（W7 F03 ×2、W20 F06 ×2）；另 `tests/fixed-layout-init.test.ts` 与 `tests/project-status.test.ts` 以事件循环挂起取消。三个文件不在 allowed_paths、`git diff --name-only S -- ...` 为空；无法在允许写集内修，故如实留作未验证/需 lead 决定。
+- `npm run check` → **exit 1**：`npm run typecheck` 通过后，全量 `node --test` 为 tests 2024 / pass 2020 / fail 4 / cancelled 0（另一次早先全量运行 1959/1953/fail4/cancelled2）。4 个 fail 在相对 S 未改的 `tests/c2-native-observer.test.ts` watchdog 时序断言（W7 F03 ×2、W20 F06 ×2）；该文件不在 allowed_paths、`git diff --name-only S -- tests/c2-native-observer.test.ts` 为空；无法在允许写集内修，故如实留作未验证/需 lead 决定。
 - 独立进程确定性：两次 skeleton 输出 SHA-256 同为 `b99db91c…30ef7`、`cmp` exit 0；`--force` 后同字节；重复不合规 check stdout `cmp` exit 0（详见 C1/C2/C5）。
 
 ## 未验证
@@ -54,7 +54,7 @@ verified_against: f85df6a96075a0b14463e02c9c55bcf5be6c3382
 - 机械预检不判断证据真假或语义充分性，不能从回执独立检出“长脚本摘要冒充全文”之类的语义替代，也不替代 `check-return`、独立审计、gate 或最终验收。
 - 未做并发写入/跨文件系统压力测试；复用既有 `writeFileAtomic` 语义，已测存在拒绝、`--force` 替换与失败清理，不承诺高并发下等价性。
 - 未接入 `src/cli.ts`/MCP，未更新外部帮助或设计文档（明确 non-goal，后续接线任务同步）。
-- 必跑全量 `npm run check` 未通过：tests 1959 / pass 1953 / fail 4 / cancelled 2；失败在相对 S 未改的 `tests/c2-native-observer.test.ts` watchdog 时序断言与 `tests/fixed-layout-init.test.ts`、`tests/project-status.test.ts` 挂起。三个文件不在 allowed_paths，未修改；详见 C5.md。
+- 必跑全量 `npm run check` 未通过（exit 1，两次运行一致）：tests 2024 / pass 2020 / fail 4 / cancelled 0；失败在相对 S 未改的 `tests/c2-native-observer.test.ts` watchdog 时序断言（W7 F03 ×2、W20 F06 ×2），该文件不在 allowed_paths，未修改；详见 C5.md。
 
 ## 自决记录
 
