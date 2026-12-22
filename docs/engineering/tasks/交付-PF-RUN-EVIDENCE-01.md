@@ -11,7 +11,7 @@ verified_against: 52f87961b216516f52760cd87acf5768c1811475
 
 ## 一句话结果
 
-新增纯函数核心 `src/core/run-evidence.ts`、仅用 Node 内建模块的独立 CLI `src/tools/run-evidence.ts` 与 33 个离线 node:test（`tests/run-evidence.test.ts`）：begin 以独占创建占用 root+label 并把唯一 invocationId/sessionId/workspace/baseline/task sha256 绑定进 claim；seal 只成功一次，保存七种原始角色原字节并原子发布可重验 manifest（缺失角色显式 missing+原因）；verify 从磁盘字节重算长度、sha256、文件集合与真实 git diff（`--no-renames`，含 committed/staged/untracked），复用 `src/core/glob.ts` 匹配 allowed/forbidden（forbidden 优先），从原件按 success/failure/unknown 重新分类并输出 observation-only（enforced:false）的派生分析。实现与 C1–C5 证据已提交在 I=`52f87961b216516f52760cd87acf5768c1811475`，C6 与回执随后提交。定向测试（33/33）、typecheck、docs:check、task validate、git diff --check 均 exit 0；全量 `npm run check` 尚未取得通过（并发 full check 被 lead 终止，无有效退出码），按 lead 指示未重跑，待 lead 独占全权限代跑，status=DONE_WITH_UNVERIFIED。
+新增纯函数核心 `src/core/run-evidence.ts`、仅用 Node 内建模块的独立 CLI `src/tools/run-evidence.ts` 与 33 个离线 node:test（`tests/run-evidence.test.ts`）：begin 以独占创建占用 root+label 并把唯一 invocationId/sessionId/workspace/baseline/task sha256 绑定进 claim；seal 只成功一次，保存七种原始角色原字节并原子发布可重验 manifest（缺失角色显式 missing+原因）；verify 从磁盘字节重算长度、sha256、文件集合与真实 git diff（`--no-renames`，含 committed/staged/untracked），复用 `src/core/glob.ts` 匹配 allowed/forbidden（forbidden 优先），从原件按 success/failure/unknown 重新分类并输出 observation-only（enforced:false）的派生分析。实现与 C1–C5 证据已提交在 I=`52f87961b216516f52760cd87acf5768c1811475`，C6 与回执随后提交。定向测试（33/33）、typecheck、docs:check、task validate、git diff --check 与 check-return（提交 D 上 exit 0、errors=0/warnings=0）均 exit 0；全量 `npm run check` 尚未取得通过（并发 full check 被 lead 终止，无有效退出码），按 lead 指示未重跑，待 lead 独占全权限代跑，status=DONE_WITH_UNVERIFIED。
 
 ## 变更文件
 
@@ -52,7 +52,7 @@ verified_against: 52f87961b216516f52760cd87acf5768c1811475
 - `git diff --check 1e8f2db8b210d851b3f1fec68984d0da6196a7fe` → exit 0（无输出）。
 - 独立 CLI 真实样例（临时 git 仓 + 假 harness）：begin exit 0（invocationId=`b1b73926-e574-4ab4-81d9-815dfb06af15`，sessionId=`session-demo`，baseline=`6cc7d42bd04501d93235efbfaf53947fc3394d01`，taskSha256=`0e3b39e76767c287687c0682dbb4414728937caf2b705d3f9263c6a8932e8cee`）；seal exit 0、verify exit 0：classification=`success`、verification.status=`verified`、scope.status=`verified`、changes=[{status:'M',path:'allowed/base.txt',verdict:'within-allowed'}]、manifestSha256=`ddeefa9df0d8cf3c1ead2d1a29ce88b08acf3f7c32873de5a3cd3435646e6541`、isolation.mode=`observation-only`、isolation.enforced=false。
 - 负面路径（测试覆盖，exit 2 结构化 JSON、stderr 为空、无堆栈）：重复/并发 begin 失败 `LABEL_ALREADY_CLAIMED`；无 claim seal `CLAIM_MISSING`；已封存再 seal `ALREADY_SEALED`；`--out` 已存在 `OUTPUT_EXISTS`、写进 pack/覆盖原件 `OUT_PROTECTED`；用法/IO 错误 `USAGE` 等。
-- check-return（提交 D 后执行，随后将实际输出补记于本节与 C6.md）。
+- check-return：`node src/cli.ts check-return --task=docs/engineering/tasks/PF-RUN-EVIDENCE-01.task.json --receipt=docs/engineering/tasks/交付-PF-RUN-EVIDENCE-01.md --repo=. --base=1e8f2db8b210d851b3f1fec68984d0da6196a7fe --json` → exit 0，stdout `{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}`，stderr 为空。先在 D=`97e6677f89a48d68fae1644381bed016b963aae7` 上通过；提交 E（仅更新 C6/回执中的 check-return 记录）后在同一命令与最终 HEAD 上复跑 exit 0、errors=0、warnings=0。
 
 ## 未验证
 
@@ -71,7 +71,7 @@ verified_against: 52f87961b216516f52760cd87acf5768c1811475
 - 决定：`toolPermissions` 自报 `enforced:true` 等只记 `claimedEnforcement:true` 并写 reason `tool-permission-enforcement-claim-ignored`，isolation 恒为 observation-only / enforced:false / osSandbox:false；理由：声明不能冒充 OS 证明；影响：不产生任何安全证明。
 - 决定：seal 在写 manifest 后、`readPackSnapshot` 重验前删除 `.seal-lock`（finally 仍兜底清理）；理由：锁文件是本次流程的临时状态，不得被完整性校验当作“多出未列文件”；影响：seal 成功时 pack 仅含 claim/manifest/raw 文件，重验通过。
 - 决定：运行 `npm run check` 的失败/终止只如实记录、不重跑、不改基线测试；理由：lead 明确指示并发 full check 会导致误红，由 lead 独占代跑；影响：status 保持 DONE_WITH_UNVERIFIED 并在 `## 需要决定` 记 blocking needs: lead。
-- 决定：提交拆分 I=`52f87961b216516f52760cd87acf5768c1811475`（实现+测试+C1–C5 证据）、D（C6+本回执）、E（回执/C6 记录 check-return 结果的最小更新）；`verified_against` 写受测实现提交 I；理由：回执无法指向包含自身的提交；见 `## 需要决定`。
+- 决定：提交拆分 I=`52f87961b216516f52760cd87acf5768c1811475`（实现+测试+C1–C5 证据）、D=`97e6677f89a48d68fae1644381bed016b963aae7`（C6+本回执）、E（回执/C6 记录 check-return 结果的最小更新）；`verified_against` 写受测实现提交 I；理由：回执无法指向包含自身的提交；见 `## 需要决定`。
 
 ## 需要人工复核
 
