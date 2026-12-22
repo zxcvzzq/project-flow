@@ -1,0 +1,408 @@
+{
+  "id": "PF-E1-FOUR-ENTRY-01",
+  "title": "E1-A 四入口同一准入快照、canonical 绑定与别名覆盖",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "2f4b30a05359e3a2e5bcbe9f9e15f894bfb8315c",
+    "tree": "400e17f984824fac729f6833cf9fca66205f75d7"
+  },
+  "planning_source": {
+    "proposal": ".scratch/next-phase-20261222/lead/LEAD-DECISION-E1-A.md",
+    "handoff": ".scratch/next-phase-20261222/astra/e1-inventory.md",
+    "note": "Astra 2026-12-22 按 lead 的 E1-A 冻结决定起草；仅草案，不签、不落 tracked。"
+  },
+  "objective": "落实 lead 的 E1-A 范围：为 flow brief、flow dispatch、flow run（前台）、flow run --managed 四条真实入口（及 auto next、model explain dryRun、MCP flow_brief 共享函数别名）接入同一离线准入：每次使用同一份 task/book 原始字节快照；对声明 authoring 的任务重算 canonicalAuthoringTaskBookDigest，并与任务包/任务书声明双比对，无 authoring 旧包保持现状；旧 dispatch_contract seal 与新 exec-contract 保持独立；拒绝必须先于任何输出/文件/账本/stateDir/进程副作用。本包不接入 E1-B、不做真实模型/宿主/信任根，不使完整 E1 可收口（E1 仍 BLOCKED）。",
+  "dependencies": [
+    "PF-STAGE-AUD-03 已正式接受，第二波四包已验收并合入当前 main 2f4b30a；审签前不派工。",
+    "lead 已在 .scratch/next-phase-20261222/lead/LEAD-DECISION-E1-A.md 冻结四入口名单与 E1-A 边界；负责人若改名单或政策，须退 Astra 重写本包并重算摘要。",
+    "lead 已在 setup 提交中冻结含本任务包与任务书的完整 S（PF_SETUP_OID）；派工事实必须有 S，delivery.base HEAD 由入口事前解析为 S；无本地提交授权就不提交。",
+    "本包全部离线：无网络/真实模型/密钥/真实宿主/新依赖/新费用授权；E1-B、E1 信任根、真实 owner 签发与完整 E1 收口均不在本包且仍未获准。"
+  ],
+  "depends_on_steps": [
+    "PF-STAGE-AUD-03",
+    "PF-EXEC-BRIEF-01"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色、路径、交付、经验与硬规则"
+    },
+    {
+      "path": "skills/project-flow/SKILL.md",
+      "section": "PF 流程、入口和边界"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 操作与回执"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md",
+      "section": "本任务书（派工冻结版）"
+    },
+    {
+      "path": ".scratch/next-phase-20261222/lead/LEAD-DECISION-E1-A.md",
+      "section": "lead 冻结的四入口名单、legacy 政策与 E1-A 边界"
+    },
+    {
+      "path": ".scratch/next-phase-20261222/astra/e1-inventory.md",
+      "section": "当前源码入口/切片/缺口清点（设计输入，不是结论）"
+    },
+    {
+      "path": "docs/engineering/review/审查-PF-SECONDWAVE-01-2026-12-22.md",
+      "section": "P2 已验收范围与 E1 仍未收口的事实"
+    },
+    {
+      "path": "src/cli.ts",
+      "section": "runBrief/runDispatch/runRun、run --managed 分支和三大 usage"
+    },
+    {
+      "path": "src/commands/brief.ts",
+      "section": "generateBrief 的 task 读取、authoring 检查与写入次序"
+    },
+    {
+      "path": "src/commands/dispatch.ts",
+      "section": "buildDispatchPrompt 的 task 快照、旧 dispatch seal、brief 复用和 --out"
+    },
+    {
+      "path": "src/commands/run.ts",
+      "section": "runTask、buildDispatchPrompt 复用、再次读 task 与首个 runId/账本点"
+    },
+    {
+      "path": "src/commands/managed-job.ts",
+      "section": "acceptManagedRun 的 task 读取、旧 seal 与 mkdir/commit 副作用边界"
+    },
+    {
+      "path": "src/commands/auto.ts",
+      "section": "runAutoNext 的 brief 分支调用 generateBrief（别名）"
+    },
+    {
+      "path": "plugin/mcp-server.mjs",
+      "section": "flow_brief → CLI brief 的参数（别名）"
+    },
+    {
+      "path": "src/core/authoring.ts",
+      "section": "authoring 声明 shape/seat/output_ref/waiver 规则"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "section": "canonicalAuthoringTaskBookDigest、frontmatter 与 planning-only 区别"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "TaskPackageAuthoring 类型、dispatch_contract 与 parseTaskPackageJson"
+    },
+    {
+      "path": "src/core/brief.ts",
+      "section": "BriefTaskPackage 与 renderBrief（不是 canonical book）"
+    },
+    {
+      "path": "src/core/contract-seal.ts",
+      "section": "旧 dispatch_contract seal 语义（保持独立）"
+    },
+    {
+      "path": "src/core/exec-contract.ts",
+      "section": "新 exec-contract 接口；本包只读不接入、不得混同"
+    },
+    {
+      "path": "src/core/e1-projection.ts",
+      "section": "纯 fixture 投影（不是真实信任根）"
+    },
+    {
+      "path": "src/core/e1-preflight.ts",
+      "section": "纯 fixture 预检与 releaseAuthorized 边界"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-PREFLIGHT-01/verification.md",
+      "section": "E1 旧片的 fixtureOnly/未接线边界"
+    },
+    {
+      "path": "tests/brief.test.ts",
+      "section": "现有 authoring 正反例与 CLI 行为"
+    },
+    {
+      "path": "tests/dispatch.test.ts",
+      "section": "现有 authoring/dispatch_contract 正反例"
+    },
+    {
+      "path": "tests/run.test.ts",
+      "section": "runTask 正例、模型/账本/副作用相关测试"
+    },
+    {
+      "path": "tests/managed-job-cli.test.ts",
+      "section": "managed 受理入口回归（保持现有 legacy 行为）"
+    },
+    {
+      "path": "tests/auto.test.ts",
+      "section": "auto next 的现有 brief 别名测试"
+    },
+    {
+      "path": "tests/mcp-server.test.ts",
+      "section": "MCP flow_brief 的 argv/结果别名测试"
+    },
+    {
+      "path": "docs/engineering/plans/PF-FIXED-LAYOUT.md",
+      "section": "E1 历史阻塞与不得解除 BLOCKED 的背景（draft_unsigned，不是新授权）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/e1-admission.ts",
+    "src/commands/e1-admission.ts",
+    "src/commands/brief.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/run.ts",
+    "src/commands/managed-job.ts",
+    "src/cli.ts",
+    "tests/e1-four-entry.test.ts",
+    "tests/brief.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/run.test.ts",
+    "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/**",
+    "docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "models.json",
+    "models.example.json",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-FOUR-ENTRY-01.md",
+    "src/core/authoring.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/task-package.ts",
+    "src/core/brief.ts",
+    "src/core/contract-seal.ts",
+    "src/core/exec-contract.ts",
+    "src/core/e1-projection.ts",
+    "src/core/e1-preflight.ts",
+    "src/core/e1-originals.ts",
+    "src/core/e1-owner-record.ts",
+    "src/core/e1-owner-seal.ts",
+    "src/core/role-view.ts",
+    "src/core/budget-gate.ts",
+    "src/core/run-evidence.ts",
+    "src/core/run-continue.ts",
+    "src/commands/auto.ts",
+    "src/commands/check-return.ts",
+    "src/commands/task.ts",
+    "src/commands/gate.ts",
+    "src/commands/doc.ts",
+    "src/tools/**",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "AGENTS.md",
+    "docs/DESIGN.md",
+    "tests/authoring.test.ts",
+    "tests/authoring-source-evidence.test.ts",
+    "tests/exec-contract.test.ts",
+    "tests/e1-projection.test.ts",
+    "tests/e1-preflight.test.ts",
+    "tests/e1-originals.test.ts",
+    "tests/e1-owner-record.test.ts",
+    "tests/e1-owner-seal.test.ts",
+    "tests/managed-job-cli.test.ts",
+    "tests/auto.test.ts",
+    "tests/mcp-server.test.ts",
+    "tests/task-package-core.test.ts",
+    "tests/role-view.test.ts",
+    "tests/budget-gate.test.ts",
+    "tests/run-evidence.test.ts",
+    "tests/run-continue.test.ts",
+    "docs/engineering/tasks/PF-E1-ORIGINALS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-ORIGINALS-01.md",
+    "docs/engineering/tasks/交付-PF-E1-ORIGINALS-01.md",
+    "docs/engineering/evidence/PF-E1-ORIGINALS-01/**",
+    "docs/engineering/tasks/PF-E1-OWNER-REASON-02.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-REASON-02.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-REASON-02.md",
+    "docs/engineering/evidence/PF-E1-OWNER-REASON-02/**",
+    "docs/engineering/tasks/PF-E1-OWNER-RECORD-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-RECORD-01.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-RECORD-01.md",
+    "docs/engineering/evidence/PF-E1-OWNER-RECORD-01/**",
+    "docs/engineering/tasks/PF-E1-OWNER-SEAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-OWNER-SEAL-01.md",
+    "docs/engineering/tasks/交付-PF-E1-OWNER-SEAL-01.md",
+    "docs/engineering/evidence/PF-E1-OWNER-SEAL-01/**",
+    "docs/engineering/tasks/PF-E1-PREFLIGHT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-PREFLIGHT-01.md",
+    "docs/engineering/tasks/交付-PF-E1-PREFLIGHT-01.md",
+    "docs/engineering/evidence/PF-E1-PREFLIGHT-01/**",
+    "docs/engineering/tasks/PF-E1-PROJECTION-01.task.json",
+    "docs/engineering/tasks/任务书-PF-E1-PROJECTION-01.md",
+    "docs/engineering/tasks/交付-PF-E1-PROJECTION-01.md",
+    "docs/engineering/evidence/PF-E1-PROJECTION-01/**",
+    "docs/engineering/evidence/PF-E1-SOURCE-DRY-01/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "入口册与真实调用点。核对并记录 main 2f4b30a 的实际四点：`flow brief`（`src/cli.ts` 的 `runBrief` → `generateBrief`）、`flow dispatch`（`runDispatch` → `buildDispatchPrompt`）、`flow run` 前台（`runRun` → `runTask`）、`flow run --managed`（`runRun` 的 managed 分支 → `acceptManagedRun`）；每点给当前 file:line/函数名、是否经 `buildDispatchPrompt`/`runTask`、现有 authoring 与 `dispatch_contract` 检查、task/book 读取点以及首个副作用点。`flow job ...` 只是 managed 支持控制台；`flow runs`、`model explain`、`auto` 不是独立入口，但 `auto next` → `generateBrief`、`model explain` dryRun → `runTask`、MCP `flow_brief` → CLI `brief`（`plugin/mcp-server.mjs`，仅传 --task/可选 --role-card）这三个别名必须写清。改动后在 C1.md 给出从 CLI 或实际入口函数（非只测私有 helper）的验证，说明四入口都已走到共同准入，不能只列静态调用链。证据 `docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md`。",
+      "evidence": "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "同一 task/book 快照、canonical 与 legacy 政策。新增共享 snapshot capture（在 `src/commands/e1-admission.ts`，或等价命名）：每入口在任何 admission 判定及解析之前各读取 task JSON 和（有 authoring 时）配对 task-book 的原始 bytes 一次，之后所有校验/解析/canonical/下游都用同一份快照，不得按路径重读或中途换对象。book 查找：可用可选 `--book=<file>` 显式指定（brief/dispatch/run 及 `run --managed` 共用 run 选项）；缺省为 task 文件同目录 `任务书-<task.id>.md`。对声明 authoring 的任务，须以原始 taskRaw/bookRaw 重算 `canonicalAuthoringTaskBookDigest`，并使其同时等于 `task.authoring.content_sha256` 与 book frontmatter 的唯一 `content_sha256` 声明，且继续通过现有 authoring shape/seat/output_ref/waiver 校验；任一项缺失、不可读、非严格 LF、摘要不符或矛盾必须 fail closed 并有稳定可区分的原因 code，不得退回 planning digest，也不得产出允许。无 authoring 的旧包保持当前行为（parser、warning、退出码、不要求 book、不增加必填）；提供 `--book` 也不因此改 legacy。旧 `dispatch_contract` 与 canonical 独立：对声明 `dispatch_contract` 的 dispatch/run/run --managed，现有 `verifyContractSeal` 仍须用同一快照完整核验，canonical 通过不能跳过它、旧 seal 通过也不能代替 canonical；brief 不新增旧 seal 检查。PF-EXEC-BRIEF-01 的新 `exec-contract` 不进入本 admission，不得 import/call 它，也不得把其编译结果当 authoring 证明。测试要逐项覆盖两个摘要都等才 allow、缺/错 book、错 task 摘要、书声明不符、CRLF、未声明 authoring 旧包，以及“canonical 正确但旧 seal 错”与“旧 seal 正确但 canonical 错”两向。证据 `docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md`。",
+      "evidence": "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "拒绝先于副作用。用显式 authoring 被拒的快照（至少 canonical mismatch 与缺/坏 book；另可带 bad dispatch seal）对四入口做真实 CLI/入口级测试：`flow brief` 和 `flow dispatch` 的失败 stdout 无 taskbook/prompt 业务内容（只允许现有协议的结构化错误），不创建或覆盖 `--out`（已有哨兵文件字节保持）；`flow run` 前台在隔离 repo/ledger 下失败时没有 runId、agent-runs/quota/runs 账本行、worktree/attempt、子进程（fake executor marker 不存在）；`flow run --managed` 失败时不生成 runId、stateDir、job/runs ledger 事件、worktree 或 PID，也不调用 `--cmd`。退出码走现有输入错误族（非零，通常 2），错误走现有 stderr/JSON 结构且无 stack；调用前后文件树/账本快照一致（排除只读时间元数据）。拒绝点必须在首个输出/落盘/进程地点之前，不是捕获异常后回滚；用“先拒后任何副作用”的逐入口证据。证据 `docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md`。",
+      "evidence": "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "四入口正例与别名覆盖。为显式 authoring 的合法 task+book 夹具（原始字节复核满足 canonical）在隔离临时 repo/ledger 验证四入口成功越过共同准入并到各自原有边界：`flow brief` exit0 并输出/按要求写 --out；`flow dispatch` exit0 并输出 prompt；`flow run` 前台用 --dry-run 或假本地 executor（无真实模型）完成原路径；`flow run --managed` 在临时 ledger 受理（无 --cmd，或假 cmd）且不发生真实调用。别名也要正反测试：MCP `flow_brief` 只使用与 `plugin/mcp-server.mjs` 相同的 brief CLI argv（--task/可选 --role-card），不要求 DSH handshake；`auto next` 的 brief 分支调用 `generateBrief`（若现有状态机只有 taskbook 不存在才会进入 brief，不得伪造正例；以同选项函数级证明合法显式 authoring 正例，或如实写明未进入该分支并补充真实 auto 拒绝路径）；`model explain` 的 dryRun 调 `runTask`（同以共享函数/CLI 等价覆盖）。每个别名列出实际命令或调用、结果及与对应主入口同源的证明；若别名绕过共享准入，判不满足。证据 `docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md`。",
+      "evidence": "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "共享纯准入与无缓存。新增 `src/core/e1-admission.ts`，导出单一纯函数 `decideE1Admission`（及必要只读类型）；输入是同一快照的 taskRaw/bookRaw 与已解析身份，返回统一 allowed/refuse、legacy|authoring 政策、稳定 reason code 与可读 message（字段名可自定但语义必须存在）。它不读文件/环境/时钟/随机数，不启动进程或联网，不依赖 entry 身份改变结论；必须复用现有 validateAuthoring/assertAuthoringDeclaration 与 canonicalAuthoringTaskBookDigest（不得复制摘要、路径或 authoring 判定；不调用 exec-contract）。四入口只通过共享 snapshot loader 与这个纯判定，命令模块内不再各写 canonical/hash 条件分支；对同一 taskRaw/bookRaw，四入口的准入结果/原因必须完全一致（入口名只用于外层文案）。没有模块级可变缓存或跨入口持久批准缓存：测试在同一进程先 allow 后改一字节再调用立即拒，且不同 entry 顺序重复调用结果不变。给出源码检查（四个命令模块没有直接调用 canonicalAuthoringTaskBookDigest 或重复 digest 比较）和单测；共享 I/O helper 放在 `src/commands/e1-admission.ts` 属允许。证据 `docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md`。",
+      "evidence": "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C5.md"
+    },
+    {
+      "id": "C6",
+      "statement": "测试、范围与交付。新增 `tests/e1-four-entry.test.ts`（node:test/assert，临时 git repo/ledger 与临时目录，无网络/真实模型/真实宿主），至少 20 个测试，覆盖 C1–C5 的四入口与三类别名、同快照/双摘要/legacy/旧 seal/拒绝先副作用/无缓存/错误无栈；并更新 `tests/brief.test.ts`、`tests/dispatch.test.ts`、`tests/run.test.ts` 里旧的 authoring 正例夹具以提供合法书或改断言到新合同（保留 legacy 与既有断言，不删弱测试）。cwd 仓库根：`node --test tests/e1-four-entry.test.ts tests/brief.test.ts tests/dispatch.test.ts tests/run.test.ts` exit 0，`npm run typecheck`、`npm run docs:check`、`npm run check` exit 0（全量必须独占运行并交 lead 全权限处理；遇 /bin/ps 等照实写未验证，遵守 OP-008 不并发全量）。相对 lead 冻结 setup S，`git -c core.quotePath=false diff --name-status --no-renames S` 与 `git diff --check S` 只改 allowed_paths 内普通文件；`node src/cli.ts task validate --task=docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json --json` exit 0；不改既有核心/旧任务/回执/证据/配置/依赖、不弱化测试；按 delivery 形成本地提交 D 与十节完整回执，不 push/gate。证据 `docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md`。",
+      "evidence": "docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/C6.md"
+    }
+  ],
+  "non_goals": [
+    "不接 E1-B：不把 PF-BUDGET-GATE-01、PF-RUN-EVIDENCE-01、PF-RUN-CONTINUE-01 接进 `run`/`run --managed`/runner；不新增预算/证据/续写运行路径。",
+    "不做真实模型调用、网络、真实 DSH MCP host handshake、真实 managed detached executor、真实 session/usage/宿主验证；全部只用离线临时目录/假 executor/函数级等价。",
+    "不实现真实 E1 签发、原件库、owner 记录/seal、可信时间/撤销/保管或任何新信任根；不把 fixtureOnly/allow-fixture 当真实放行，也不解除 E1 BLOCKED。",
+    "不把新 exec-contract 接入四入口、不以它代替 authoring canonical；不新增对无 authoring 旧包的必填要求；不改旧 dispatch_contract 的语义或既有 authoring shape 规则。",
+    "不改已验收 core、旧任务包/任务书/回执/证据、配置或依赖；不改 docs/DESIGN.md、AGENTS.md、skills、docs/kit。"
+  ],
+  "red_lines": [
+    "只能写 allowed_paths；task JSON、任务书、被验收 core、旧任务/回执/证据、skills、配置和文档只读。",
+    "两摘要未同时对上、book 缺失/不可读/矛盾、旧 dispatch seal 不过或权限/基线不明时必须 fail closed；不得用 planning-only digest 代替 canonical，不得跳过或吞错。",
+    "不得把旧 dispatch_contract seal 与 canonical authoring 互相当证明，不得调用/接入新 exec-contract 来免除 authoring；不得让无 authoring 旧包被强制新字段。",
+    "不得在拒绝前写 --out/taskbook/prompt/账本/stateDir/runId/attempt/worktree，不得启动子进程；不得添加跨入口批准缓存或静默重读后仍当作同一快照。",
+    "不得将离线 fixture 或假 executor 的结果写成真实 E1 放行/完整 E1 收口；不得调用网络/真实模型/凭据或安装依赖；不 push、不 gate。"
+  ],
+  "self_check": [
+    "node --test tests/e1-four-entry.test.ts tests/brief.test.ts tests/dispatch.test.ts tests/run.test.ts",
+    "npm run typecheck",
+    "npm run docs:check",
+    "npm run check",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-E1-FOUR-ENTRY-01.task.json --json",
+    "git diff --check \"${PF_SETUP_OID:?}\"",
+    "git -c core.quotePath=false diff --name-status --no-renames \"${PF_SETUP_OID:?}\"",
+    "git status --short"
+  ],
+  "experience": {
+    "note": "2026-12-22 在本仓 cwd 实际运行只读三源检索：`node src/cli.ts lesson suggest --include-kit --role=builder --tag=入口 --limit=5 --json` 命中 OP-006、L-001、L-002；`--tag=测试 --limit=5 --json` 命中 OP-003、OP-008、OP-009、L-001；`--tag=函数 --limit=5 --json` 命中 OP-001、L-001、L-002；`--tag=路径 --limit=5 --json` 命中 OP-001、OP-003、OP-006、L-001；`--tag=警告 --limit=5 --json` 命中 OP-002；`--tag=校验 --limit=5 --json` 命中 OP-002、OP-006、OP-009；`--tag=证据 --limit=5 --json` 命中 OP-006。operator=ok（9 条，含 OP-008/009）；project 返回 L-001/L-002；kit=unavailable（通用经验目录不存在，未检索，不能写“无匹配”）。注入 L-001、L-002、OP-008，其余 rejected 并给理由；未改账本/kit，added=[]。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; tag 入口",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "本包核心就是四入口共享同一准入；先对同一 task/book bytes 分别过四个入口和三个别名，断言结果一致，若各抄一份 canonical 条件会立即暴露。",
+        "evidence": "docs/engineering/ledger/经验台账.md L-001；2026-12-22 node src/cli.ts lesson suggest --include-kit --role=builder --tag=入口 --limit=5 --json"
+      },
+      {
+        "id": "L-002",
+        "hit": "project; tag 入口",
+        "rule": "把判据收敛到接受 unknown 的共享纯函数，并让非阻断格式 warning 复用 `lesson add` 的字段/列表/占位口径，用正反用例同时锁住“会红/不会红”。",
+        "why": "authoring 缺失/摘要矛盾/书不可读都拒绝或降级为 legacy；统一纯判定和正反用例锁 fail-closed，不让入口私自把未知当允许。",
+        "evidence": "docs/engineering/ledger/经验台账.md L-002；上述 2026-12-22 检索"
+      },
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 测试",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "C6 要跑 npm run check；已知并发全量会制造时序/性能假红，须在独占条件下由 lead 全权限复跑，builder 沙箱受限照实记录未验证。",
+        "evidence": "operator ledger OP-008；2026-12-22 node src/cli.ts lesson suggest --include-kit --role=builder --tag=测试 --limit=5 --json"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-009",
+        "reason": "临时锁文件与 manifest/最终快照顺序是 PF-RUN-EVIDENCE-01 的实现经验；本包只读集成 shared admission，不改封存流程。"
+      },
+      {
+        "id": "OP-006",
+        "reason": "doc_impact 声明↔实际变更的检查由既有 check-return/DOC-01 管；本包只有 note，不改文档机制。"
+      },
+      {
+        "id": "OP-002",
+        "reason": "本包不改非阻断 warning 基础设施；准入拒绝走现有输入错误族，不新引入依赖 stderr 的 warning。"
+      },
+      {
+        "id": "OP-003",
+        "reason": "不安装 git hook；本包只在四个命令函数内部接入共享准入，不涉及 worktree hook。"
+      },
+      {
+        "id": "OP-001",
+        "reason": "不是用户级共享状态合并/脱敏任务；本包快照只在单次入口调用内存生命周期中使用，不新增持久状态。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "本包只改四入口、共享准入模块、CLI 的 --book 选项与相关测试，并新增证据和回执；不更新 docs/DESIGN.md、AGENTS.md、skills 或 docs/kit。E1-A 的说明由冻结任务书和回执承载；完整文档同步留给后续任务。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-E1-FOUR-ENTRY-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 180,
+    "extensionMinutes": 90,
+    "confidence": "medium",
+    "basis": "新增共享纯准入与单次快照 loader，改四条入口、CLI 的 --book 转发及三份既有 authoring 测试，补离线四入口/别名/无副作用/无缓存矩阵；不接真实模型或信任根。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-E1-FOUR-ENTRY-01/v1",
+    "content_sha256": "10817ed508410309d002878ae3f73bd5a59a8003d2ae03be7324013fd173d492"
+  }
+}
