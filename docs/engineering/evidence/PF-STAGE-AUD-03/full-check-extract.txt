@@ -1,0 +1,16 @@
+== pf-token-02
+  log bytes=265000 sha256=7609da5aaf3249bff1a465c6f6d3f4e8a641d63ea2bfc6149abe0ee81d59c284 mtime=2026-12-22T15:08:06.760Z
+  exit bytes=2 sha256=9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa content="0\n" mtime=2026-12-22T15:08:06.774Z
+  summary: ℹ tests 2084 | ℹ suites 0 | ℹ pass 2084 | ℹ fail 0 | ℹ cancelled 0 | ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 293693.984
+== pf-budget-gate-01
+  log bytes=265852 sha256=86f79d82ad682ccf0eaba3a2780aeacbbd0ec7e2d0d1c7b75d32eb8275ec6c89 mtime=2026-12-22T15:12:57.003Z
+  exit bytes=2 sha256=9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa content="0\n" mtime=2026-12-22T15:12:57.020Z
+  summary: ℹ tests 2091 | ℹ suites 0 | ℹ pass 2091 | ℹ fail 0 | ℹ cancelled 0 | ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 270091.398583
+== pf-run-evidence-01
+  log bytes=265660 sha256=1079e1a9ba2f88eefe8f34204c98d705d63952bf9dcc4877cdcee1668b4fb078 mtime=2026-12-22T15:21:55.410Z
+  exit bytes=2 sha256=9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa content="0\n" mtime=2026-12-22T15:21:55.427Z
+  summary: ℹ tests 2087 | ℹ suites 0 | ℹ pass 2087 | ℹ fail 0 | ℹ cancelled 0 | ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 264181.963292
+== pf-run-continue-01
+  log bytes=266192 sha256=dd1408e9f72af62fedcb213a1170eccefafed63d6d6021ab1a75c01f56976262 mtime=2026-12-22T15:17:24.166Z
+  exit bytes=2 sha256=9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa content="0\n" mtime=2026-12-22T15:17:24.183Z
+  summary: ℹ tests 2096 | ℹ suites 0 | ℹ pass 2096 | ℹ fail 0 | ℹ cancelled 0 | ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 263501.110583

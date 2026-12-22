@@ -1,0 +1,164 @@
+================ PF-TOKEN-02 ================
+S2 type=commit tree=508b8160544aac151275327bc4dffee1d756671b treeMatch=true
+FINAL type=commit full=cd794ce31f694797e17503005efc161a2f0d41d7 tree=fb768581935748325355c5c6ef832400e55beb8e finalMatch=true treeMatch=true
+branch head=cd794ce31f694797e17503005efc161a2f0d41d7 branch=pf-token-02
+S2 ancestor of FINAL exit=0
+-- log --reverse %H %P %s 1e8f2db8b210d851b3f1fec68984d0da6196a7fe..FINAL --
+52d236303036db1e1ac64f283c62c77794fa526f 1e8f2db8b210d851b3f1fec68984d0da6196a7fe feat(pf): add deterministic lossless role view
+9402dd476fd30b8977f7514b47fd29753665fbc4 52d236303036db1e1ac64f283c62c77794fa526f docs(pf): deliver PF-TOKEN-02 evidence and receipt
+cd794ce31f694797e17503005efc161a2f0d41d7 9402dd476fd30b8977f7514b47fd29753665fbc4 docs(pf): record lead exclusive npm check rerun for PF-TOKEN-02
+-- chain parent continuity --
+chain continuous=true count=3
+receipt doc_type=delivery_receipt status=DONE_WITH_UNVERIFIED verified_against=52d236303036db1e1ac64f283c62c77794fa526f
+verified_against type=commit subject=feat(pf): add deterministic lossless role view
+verified_against ancestor-of-FINAL exit=0 (in chain=true)
+task.repo.head=128c63bcb475ac3f60a39f9a5426a53a6c8bfaa4 tree=96cdc056b565c9fa64d6a49949adb0f1d5eb4432
+FILE docs/engineering/tasks/PF-TOKEN-02.task.json
+  S2 sha=6bac3ff1a1b5eaaa4e9f9f9aa107f19b3d23440b294dd4bfb56c43323dfa51a7 bytes=17272 exit=0
+  F  sha=6bac3ff1a1b5eaaa4e9f9f9aa107f19b3d23440b294dd4bfb56c43323dfa51a7 bytes=17272 exit=0
+  WT sha=6bac3ff1a1b5eaaa4e9f9f9aa107f19b3d23440b294dd4bfb56c43323dfa51a7 bytes=17272 equalsFinal=true equalsS2=true
+FILE docs/engineering/tasks/任务书-PF-TOKEN-02.md
+  S2 sha=c76d79565145343773553f90c0ed318a2a80696d272e632458c50bd8018ed216 bytes=14815 exit=0
+  F  sha=c76d79565145343773553f90c0ed318a2a80696d272e632458c50bd8018ed216 bytes=14815 exit=0
+  WT sha=c76d79565145343773553f90c0ed318a2a80696d272e632458c50bd8018ed216 bytes=14815 equalsFinal=true equalsS2=true
+authoring.content_sha256=b54ea601a9e188316cc3219a3b5bf341ed1c5b1d78143821d6fec5b0818934ec
+book frontmatter content_sha256=b54ea601a9e188316cc3219a3b5bf341ed1c5b1d78143821d6fec5b0818934ec
+canonical recomputed=b54ea601a9e188316cc3219a3b5bf341ed1c5b1d78143821d6fec5b0818934ec matchTask=true matchBook=true
+task contains /waiv/i=false; authoring keys=seat,output_ref,content_sha256
+-- blob/SHA-256: FINAL vs worktree --
+OK docs/engineering/evidence/PF-TOKEN-02/C1.md blob=0a2c089f94d7df97b0db6cb73b661b31af6c13b5 finalSha=7fd33c953097b955290ab050337192d79fd5de549481924334efa0b06d7d222b wtSha=7fd33c953097b955290ab050337192d79fd5de549481924334efa0b06d7d222b
+OK docs/engineering/evidence/PF-TOKEN-02/C2.md blob=3d5007ce68505a1fee84087e6130a3aaed5bbe06 finalSha=e4b7a087905219a523773853a6958789b53b6fb4e58bd751a0c74ee569905415 wtSha=e4b7a087905219a523773853a6958789b53b6fb4e58bd751a0c74ee569905415
+OK docs/engineering/evidence/PF-TOKEN-02/C3.md blob=5c0a8fda34cb243f5f26636d24a9b52485a98a28 finalSha=e3462e0aeed23e3f5f56eece816fa4298247f0dc68596736944c1d3391560ee3 wtSha=e3462e0aeed23e3f5f56eece816fa4298247f0dc68596736944c1d3391560ee3
+OK docs/engineering/evidence/PF-TOKEN-02/C4.md blob=b231c2b5d811d2bc6af266e959e85fe377168f05 finalSha=6caeff66d50f12ea8a8aaa1cf8a1a29db4f25cd6fb085a1b832de869d3d31844 wtSha=6caeff66d50f12ea8a8aaa1cf8a1a29db4f25cd6fb085a1b832de869d3d31844
+OK docs/engineering/evidence/PF-TOKEN-02/C5.md blob=ab820e3945e3b3d4e0f8e57b6a8488547e18486c finalSha=39ba58429ed2fa87ab9d1cfb78514c8010685708d123a7c288ea33943227cebb wtSha=39ba58429ed2fa87ab9d1cfb78514c8010685708d123a7c288ea33943227cebb
+OK docs/engineering/evidence/PF-TOKEN-02/C6.md blob=480485768d56778f3bd443f740a3530ff02978ef finalSha=41c33d123e52931d3fcd21fa301f906102105c0756f645396c6a6edf5ec11295 wtSha=41c33d123e52931d3fcd21fa301f906102105c0756f645396c6a6edf5ec11295
+OK docs/engineering/tasks/交付-PF-TOKEN-02.md blob=16c10bfb6d0c23869799dfcdfc2e13d895d54cc9 finalSha=db7804519b7d7f44428ffd379911f31ccde8f2adf2f4e26e4c91a7e594a68012 wtSha=db7804519b7d7f44428ffd379911f31ccde8f2adf2f4e26e4c91a7e594a68012
+OK src/core/role-view.ts blob=09fbd5fb9c8f12c613a714a7490f19c1936de049 finalSha=7bfce9ee0e028eb23640fd97aaad5bba601004d22bbed5995e8ca63d72825440 wtSha=7bfce9ee0e028eb23640fd97aaad5bba601004d22bbed5995e8ca63d72825440
+OK src/tools/role-view.ts blob=ab6e704d19d4fd7ed9ee5fab60285b258e5865d6 finalSha=888cc09dadbf4b83500fe6c42efc8f3c0c5a271543b95f82516049403defa3e0 wtSha=888cc09dadbf4b83500fe6c42efc8f3c0c5a271543b95f82516049403defa3e0
+OK tests/role-view.test.ts blob=9f27752abcd9d53150a87ad157c2de53c3250926 finalSha=91d3cc9d03a12ab3dd27d08135a5669ab6d81b5f569317fb843f68b5c361ff55 wtSha=91d3cc9d03a12ab3dd27d08135a5669ab6d81b5f569317fb843f68b5c361ff55
+mismatches=0
+================ PF-BUDGET-GATE-01 ================
+S2 type=commit tree=508b8160544aac151275327bc4dffee1d756671b treeMatch=true
+FINAL type=commit full=14ca0accd93a21eca9cefc546242c05f848b6c47 tree=07c03410171c5fbbe92bc9b853d076ab5cb13f06 finalMatch=true treeMatch=true
+branch head=14ca0accd93a21eca9cefc546242c05f848b6c47 branch=pf-budget-gate-01
+S2 ancestor of FINAL exit=0
+-- log --reverse %H %P %s 1e8f2db8b210d851b3f1fec68984d0da6196a7fe..FINAL --
+63f4c0e1452446d4e9514ea874b1b5ffa540753f 1e8f2db8b210d851b3f1fec68984d0da6196a7fe feat(pf): add local budget gate core and standalone CLI (PF-BUDGET-GATE-01)
+9c7502646297edcda5d54b681ef64328aa102274 63f4c0e1452446d4e9514ea874b1b5ffa540753f docs(pf): deliver PF-BUDGET-GATE-01 evidence and receipt
+14ca0accd93a21eca9cefc546242c05f848b6c47 9c7502646297edcda5d54b681ef64328aa102274 docs(pf): record lead full-check pass for PF-BUDGET-GATE-01
+-- chain parent continuity --
+chain continuous=true count=3
+receipt doc_type=delivery_receipt status=DONE_WITH_UNVERIFIED verified_against=63f4c0e1452446d4e9514ea874b1b5ffa540753f
+verified_against type=commit subject=feat(pf): add local budget gate core and standalone CLI (PF-BUDGET-GATE-01)
+verified_against ancestor-of-FINAL exit=0 (in chain=true)
+task.repo.head=128c63bcb475ac3f60a39f9a5426a53a6c8bfaa4 tree=96cdc056b565c9fa64d6a49949adb0f1d5eb4432
+FILE docs/engineering/tasks/PF-BUDGET-GATE-01.task.json
+  S2 sha=c41fbd7c30b58e1213db0ae3c94031c344cdaaa0e70db0c7fe264deca375942a bytes=17168 exit=0
+  F  sha=c41fbd7c30b58e1213db0ae3c94031c344cdaaa0e70db0c7fe264deca375942a bytes=17168 exit=0
+  WT sha=c41fbd7c30b58e1213db0ae3c94031c344cdaaa0e70db0c7fe264deca375942a bytes=17168 equalsFinal=true equalsS2=true
+FILE docs/engineering/tasks/任务书-PF-BUDGET-GATE-01.md
+  S2 sha=8dbeeb31a3115879d5ae01ebb58aaf4cb9b2b69b87a82ddd28b5b0605f84f110 bytes=13765 exit=0
+  F  sha=8dbeeb31a3115879d5ae01ebb58aaf4cb9b2b69b87a82ddd28b5b0605f84f110 bytes=13765 exit=0
+  WT sha=8dbeeb31a3115879d5ae01ebb58aaf4cb9b2b69b87a82ddd28b5b0605f84f110 bytes=13765 equalsFinal=true equalsS2=true
+authoring.content_sha256=f4651ee18b88d60d42857818a286c3363f4b107b97d36d55edd808e2456bc01c
+book frontmatter content_sha256=f4651ee18b88d60d42857818a286c3363f4b107b97d36d55edd808e2456bc01c
+canonical recomputed=f4651ee18b88d60d42857818a286c3363f4b107b97d36d55edd808e2456bc01c matchTask=true matchBook=true
+task contains /waiv/i=false; authoring keys=seat,output_ref,content_sha256
+-- blob/SHA-256: FINAL vs worktree --
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/C1.md blob=06b2806a0373f2b231dd46397ec74b7906c64683 finalSha=95e255a50d476145c0a78f9276ebcbc0e0a5a9b5db05e3f51f27525ebc0469c7 wtSha=95e255a50d476145c0a78f9276ebcbc0e0a5a9b5db05e3f51f27525ebc0469c7
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/C2.md blob=d0e719e9ad97211e10d611d5999e8801d8c3f174 finalSha=ded6edad97b91f9049263adaa466a2781a9cdd2893d5f50e0460a30d21d4ab43 wtSha=ded6edad97b91f9049263adaa466a2781a9cdd2893d5f50e0460a30d21d4ab43
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/C3.md blob=96a1eda7c5295efd7edc823217b925191f6535ff finalSha=ecfd57ee671e18c02f43753fb74855c100077f2d56a77eed707552bd397ad922 wtSha=ecfd57ee671e18c02f43753fb74855c100077f2d56a77eed707552bd397ad922
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/C4.md blob=e6d61a23c4e04de1cde828a57042070392953435 finalSha=054252b2051f751c2186b3fccd454519278111d2d0e6fd05e815f34b09f14119 wtSha=054252b2051f751c2186b3fccd454519278111d2d0e6fd05e815f34b09f14119
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/C5.md blob=5e713d97fbcad3b91a53642b378aff4b39045709 finalSha=16c980a1b5d92b3273cba406f1bc5eb4109664f4c9f5ebce997468b781e966d0 wtSha=16c980a1b5d92b3273cba406f1bc5eb4109664f4c9f5ebce997468b781e966d0
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/C6.md blob=75fd956d4eb589f99521f19e66f9f2f6577412cf finalSha=516958fd108cc105cd0584089679a2d76ed2e19d9fd0e1f6b064103158f9656c wtSha=516958fd108cc105cd0584089679a2d76ed2e19d9fd0e1f6b064103158f9656c
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/budget-gate.test.log blob=9d9508de0203d56dcc793363d0409624c340e1dd finalSha=84e2c111743d5ffaee382d3aeea260331065dad18d5f2d1575ccfa35940120d4 wtSha=84e2c111743d5ffaee382d3aeea260331065dad18d5f2d1575ccfa35940120d4
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/cli-scenario-transcript.txt blob=59b71927246fd7bee9a366e91b92e66317b6944b finalSha=5af9582cdb65ef8eaada5f54a5d8020616ac12983ff0b61750296a6773f1ebb8 wtSha=5af9582cdb65ef8eaada5f54a5d8020616ac12983ff0b61750296a6773f1ebb8
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/docs-check.log blob=565910bf39506b8f0f1db02576cdb8ae9def0ef6 finalSha=bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880 wtSha=bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/full-check-not-passed.txt blob=07a4ad019d711bbd1b3721e70eecfb6e28ec0f1d finalSha=a6e46ab8be66f45f85efe2705efbf126e4b9b7a75140a71e8d3e9b288b56c1b0 wtSha=a6e46ab8be66f45f85efe2705efbf126e4b9b7a75140a71e8d3e9b288b56c1b0
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/red-before-green.log blob=c81d6a315bbb8e3bd0993cacf1a08acf4ef7f058 finalSha=533915f2b50da5ff488b4254894590f441706abc861cab6a5ac2398eeefcad36 wtSha=533915f2b50da5ff488b4254894590f441706abc861cab6a5ac2398eeefcad36
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/task-validate.log blob=dead4fe447a161fca35e521aa4f9fbefab99b77e finalSha=e48c6b32a738e8b7bb25b28a7f8a4dc77fa56682b7b5b4f5de25bc779ac08c9b wtSha=e48c6b32a738e8b7bb25b28a7f8a4dc77fa56682b7b5b4f5de25bc779ac08c9b
+OK docs/engineering/evidence/PF-BUDGET-GATE-01/typecheck.log blob=52aed686a5ed1f6fc079bb2210824b3d44d18985 finalSha=96a1dc2d76d995f2821ce5a32db47ee42963871a3eba5e0733903ffda373c7a5 wtSha=96a1dc2d76d995f2821ce5a32db47ee42963871a3eba5e0733903ffda373c7a5
+OK docs/engineering/tasks/交付-PF-BUDGET-GATE-01.md blob=64991070b95e1a8d3d9160b2ac052abb04ae6f62 finalSha=d08ebaaa5ebbc013ff5df95647203b10d0f1c216a6f5e1ca2251f88c86be55e3 wtSha=d08ebaaa5ebbc013ff5df95647203b10d0f1c216a6f5e1ca2251f88c86be55e3
+OK src/core/budget-gate.ts blob=d8af10c928b217f65aa054c041c41815348d17d7 finalSha=b4e439f07179cf9d4540f543e846619b462f5001626d7c7154c1a84d6d38f966 wtSha=b4e439f07179cf9d4540f543e846619b462f5001626d7c7154c1a84d6d38f966
+OK src/tools/budget-gate.ts blob=f231690e2a80194eb44e2f303135f769483eac21 finalSha=32457adcd70b216baa3dc25d476d811ac515b4e2e965c8b4969358ade7394611 wtSha=32457adcd70b216baa3dc25d476d811ac515b4e2e965c8b4969358ade7394611
+OK tests/budget-gate.test.ts blob=ad89b7e11671882ee60fef7d18648baa2be46477 finalSha=b9abbcacf13b194908ea80a5cb50a68b86f248af6522f3936b2ea601201972f7 wtSha=b9abbcacf13b194908ea80a5cb50a68b86f248af6522f3936b2ea601201972f7
+mismatches=0
+================ PF-RUN-EVIDENCE-01 ================
+S2 type=commit tree=508b8160544aac151275327bc4dffee1d756671b treeMatch=true
+FINAL type=commit full=dd43935a557af1cf999707c924c5b84a5210b810 tree=bbee44a295e56a28ddb3a3628d2549105676ac03 finalMatch=true treeMatch=true
+branch head=dd43935a557af1cf999707c924c5b84a5210b810 branch=pf-run-evidence-01
+S2 ancestor of FINAL exit=0
+-- log --reverse %H %P %s 1e8f2db8b210d851b3f1fec68984d0da6196a7fe..FINAL --
+52f87961b216516f52760cd87acf5768c1811475 1e8f2db8b210d851b3f1fec68984d0da6196a7fe feat(pf): add one-shot run evidence pack and scope verification
+97e6677f89a48d68fae1644381bed016b963aae7 52f87961b216516f52760cd87acf5768c1811475 docs(pf): deliver PF-RUN-EVIDENCE-01 receipt and scope evidence
+db4453f91906570c1c95d18d1cd94dafb3ea1814 97e6677f89a48d68fae1644381bed016b963aae7 docs(pf): record PF-RUN-EVIDENCE-01 check-return
+dd43935a557af1cf999707c924c5b84a5210b810 db4453f91906570c1c95d18d1cd94dafb3ea1814 docs(pf): record lead full-check pass and rulings for PF-RUN-EVIDENCE-01
+-- chain parent continuity --
+chain continuous=true count=4
+receipt doc_type=delivery_receipt status=DONE_WITH_UNVERIFIED verified_against=52f87961b216516f52760cd87acf5768c1811475
+verified_against type=commit subject=feat(pf): add one-shot run evidence pack and scope verification
+verified_against ancestor-of-FINAL exit=0 (in chain=true)
+task.repo.head=128c63bcb475ac3f60a39f9a5426a53a6c8bfaa4 tree=96cdc056b565c9fa64d6a49949adb0f1d5eb4432
+FILE docs/engineering/tasks/PF-RUN-EVIDENCE-01.task.json
+  S2 sha=cd370787b8be177fd098127b01a677825aa393ee263c08907fad7513d72285fe bytes=17135 exit=0
+  F  sha=cd370787b8be177fd098127b01a677825aa393ee263c08907fad7513d72285fe bytes=17135 exit=0
+  WT sha=cd370787b8be177fd098127b01a677825aa393ee263c08907fad7513d72285fe bytes=17135 equalsFinal=true equalsS2=true
+FILE docs/engineering/tasks/任务书-PF-RUN-EVIDENCE-01.md
+  S2 sha=5d0e30012536b53368498e9146ebc95b560494d29cc0076d78731ac1a722c9fb bytes=14083 exit=0
+  F  sha=5d0e30012536b53368498e9146ebc95b560494d29cc0076d78731ac1a722c9fb bytes=14083 exit=0
+  WT sha=5d0e30012536b53368498e9146ebc95b560494d29cc0076d78731ac1a722c9fb bytes=14083 equalsFinal=true equalsS2=true
+authoring.content_sha256=797354fbbcfd91c081a4a25e64549a703e625b11ccbf6ecf922f1eef25836bfa
+book frontmatter content_sha256=797354fbbcfd91c081a4a25e64549a703e625b11ccbf6ecf922f1eef25836bfa
+canonical recomputed=797354fbbcfd91c081a4a25e64549a703e625b11ccbf6ecf922f1eef25836bfa matchTask=true matchBook=true
+task contains /waiv/i=false; authoring keys=seat,output_ref,content_sha256
+-- blob/SHA-256: FINAL vs worktree --
+OK docs/engineering/evidence/PF-RUN-EVIDENCE-01/C1.md blob=e3f0c5b6fd43f05db7a3faa3571ea8795e6184dd finalSha=e890b67e9bd72188f37f82679a5303917a9cbc17e390471f6deb395ad2525088 wtSha=e890b67e9bd72188f37f82679a5303917a9cbc17e390471f6deb395ad2525088
+OK docs/engineering/evidence/PF-RUN-EVIDENCE-01/C2.md blob=048bef709a1ff0b85ea05b5d2b75ec6eb7079146 finalSha=b6d49d0d52e4cb5293f5f5aa03eccd16fd9674bdf35709e9260f0f24b7b49079 wtSha=b6d49d0d52e4cb5293f5f5aa03eccd16fd9674bdf35709e9260f0f24b7b49079
+OK docs/engineering/evidence/PF-RUN-EVIDENCE-01/C3.md blob=a6eb34984eae654b21048874064c1bb7a73dc19c finalSha=3f006de43abccd51e5d034d0b070fe806a77b73492654ea8675659f28a560f00 wtSha=3f006de43abccd51e5d034d0b070fe806a77b73492654ea8675659f28a560f00
+OK docs/engineering/evidence/PF-RUN-EVIDENCE-01/C4.md blob=2d5de7957455241660b9a7247f3cedba82407f77 finalSha=041797f2367d782a521fe47b264ae50522999a92807a51173f757357802e4596 wtSha=041797f2367d782a521fe47b264ae50522999a92807a51173f757357802e4596
+OK docs/engineering/evidence/PF-RUN-EVIDENCE-01/C5.md blob=9dcc3752d6294c3ee4a51524cf2dbb2a53e57788 finalSha=cde09a382b62efe796b3088de74e9943eb65b79aa7f8538b967fe80d9bfa4ac3 wtSha=cde09a382b62efe796b3088de74e9943eb65b79aa7f8538b967fe80d9bfa4ac3
+OK docs/engineering/evidence/PF-RUN-EVIDENCE-01/C6.md blob=9e5cd823405e983cf8c28288b1c26a28e16aaf77 finalSha=6677ab36859bc0f6cffcc76dadb9041acda2b45f032ad43352709bf5e8668dc6 wtSha=6677ab36859bc0f6cffcc76dadb9041acda2b45f032ad43352709bf5e8668dc6
+OK docs/engineering/tasks/交付-PF-RUN-EVIDENCE-01.md blob=59e321bd763e6b831026b1f8424f080c308ef08f finalSha=367cfc82828f8f0b4dbb983cbb92130fd3c29f472f9a6f6205d8d121240cbeb1 wtSha=367cfc82828f8f0b4dbb983cbb92130fd3c29f472f9a6f6205d8d121240cbeb1
+OK src/core/run-evidence.ts blob=2da12706995f5826059ca677ed6e16e88084e26b finalSha=04f9a99c2c2d0a56a6e4a4ea0d8ed8a2a39576eba0e2de36299ccab06c7185ab wtSha=04f9a99c2c2d0a56a6e4a4ea0d8ed8a2a39576eba0e2de36299ccab06c7185ab
+OK src/tools/run-evidence.ts blob=6b6397d949716ef882c42769d41abb19d6df5f02 finalSha=11b64989660aecb8d2c903e0fd80d613b6aa9b04bb0f8918706fef2452caa45e wtSha=11b64989660aecb8d2c903e0fd80d613b6aa9b04bb0f8918706fef2452caa45e
+OK tests/run-evidence.test.ts blob=4969c32d5ea5cdd1accd479603aba1a6b93abaa4 finalSha=fb83c10f78ab041ccf270a63b08d86eea2b241cdde2be0a39a09992f2f2f03ca wtSha=fb83c10f78ab041ccf270a63b08d86eea2b241cdde2be0a39a09992f2f2f03ca
+mismatches=0
+================ PF-RUN-CONTINUE-01 ================
+S2 type=commit tree=508b8160544aac151275327bc4dffee1d756671b treeMatch=true
+FINAL type=commit full=1920a1e0e8fd801fe8cf6348e3addae1828014f3 tree=5541a689f86b4e9cd447a6f0a4128da9f8532483 finalMatch=true treeMatch=true
+branch head=1920a1e0e8fd801fe8cf6348e3addae1828014f3 branch=pf-run-continue-01
+S2 ancestor of FINAL exit=0
+-- log --reverse %H %P %s 1e8f2db8b210d851b3f1fec68984d0da6196a7fe..FINAL --
+cf89ba85ccb04005f604f6a0d47148e1ff32ec2f 1e8f2db8b210d851b3f1fec68984d0da6196a7fe feat(pf): add offline run continuation decision core (PF-RUN-CONTINUE-01)
+f4790ba05615cdc33b4dfc55cfa4f12af8f913fe cf89ba85ccb04005f604f6a0d47148e1ff32ec2f docs(pf): add PF-RUN-CONTINUE-01 evidence and delivery receipt
+1920a1e0e8fd801fe8cf6348e3addae1828014f3 f4790ba05615cdc33b4dfc55cfa4f12af8f913fe docs(pf): record lead exclusive full-check pass for PF-RUN-CONTINUE-01
+-- chain parent continuity --
+chain continuous=true count=3
+receipt doc_type=delivery_receipt status=DONE_WITH_UNVERIFIED verified_against=cf89ba85ccb04005f604f6a0d47148e1ff32ec2f
+verified_against type=commit subject=feat(pf): add offline run continuation decision core (PF-RUN-CONTINUE-01)
+verified_against ancestor-of-FINAL exit=0 (in chain=true)
+task.repo.head=128c63bcb475ac3f60a39f9a5426a53a6c8bfaa4 tree=96cdc056b565c9fa64d6a49949adb0f1d5eb4432
+FILE docs/engineering/tasks/PF-RUN-CONTINUE-01.task.json
+  S2 sha=fb94aaa733ea59df8d1777e26b86d7703d0efad9dbed684d475de7a689cf521b bytes=17066 exit=0
+  F  sha=fb94aaa733ea59df8d1777e26b86d7703d0efad9dbed684d475de7a689cf521b bytes=17066 exit=0
+  WT sha=fb94aaa733ea59df8d1777e26b86d7703d0efad9dbed684d475de7a689cf521b bytes=17066 equalsFinal=true equalsS2=true
+FILE docs/engineering/tasks/任务书-PF-RUN-CONTINUE-01.md
+  S2 sha=c1f5828b5512d97977d77114c37c84b8909bc5bcb576f3e677d6cf8d5dad6d05 bytes=14168 exit=0
+  F  sha=c1f5828b5512d97977d77114c37c84b8909bc5bcb576f3e677d6cf8d5dad6d05 bytes=14168 exit=0
+  WT sha=c1f5828b5512d97977d77114c37c84b8909bc5bcb576f3e677d6cf8d5dad6d05 bytes=14168 equalsFinal=true equalsS2=true
+authoring.content_sha256=45ec8fb01e44a17a0b0a53674951a1e8bad855aaf6bc0dc32ce02fdd6fec2418
+book frontmatter content_sha256=45ec8fb01e44a17a0b0a53674951a1e8bad855aaf6bc0dc32ce02fdd6fec2418
+canonical recomputed=45ec8fb01e44a17a0b0a53674951a1e8bad855aaf6bc0dc32ce02fdd6fec2418 matchTask=true matchBook=true
+task contains /waiv/i=false; authoring keys=seat,output_ref,content_sha256
+-- blob/SHA-256: FINAL vs worktree --
+OK docs/engineering/evidence/PF-RUN-CONTINUE-01/C1.md blob=8122026d224d727dfebe67e3c7d050230b00847a finalSha=52e160a024998cbdbdff7922a630a38adb23614f319e218db3834b481bda9f15 wtSha=52e160a024998cbdbdff7922a630a38adb23614f319e218db3834b481bda9f15
+OK docs/engineering/evidence/PF-RUN-CONTINUE-01/C2.md blob=a6d2a1e735efe53a038bfe4ad4938e82018baaf1 finalSha=728ff6ec15e558e86da46df031fb3c7945a293107b11faaa1fb2c8a7b32793a7 wtSha=728ff6ec15e558e86da46df031fb3c7945a293107b11faaa1fb2c8a7b32793a7
+OK docs/engineering/evidence/PF-RUN-CONTINUE-01/C3.md blob=7b84f037ee4d0b026d2ed0b0aefce711557e4da1 finalSha=ce4e01d8a68902516b39113f7c88c723141ca2b80f6c2d1ee9c1d8fef164ad5e wtSha=ce4e01d8a68902516b39113f7c88c723141ca2b80f6c2d1ee9c1d8fef164ad5e
+OK docs/engineering/evidence/PF-RUN-CONTINUE-01/C4.md blob=e763eda7a89ca6f7ab857b44948e34ad0b0d38bb finalSha=be06be0e0622a2630f4a646b6fbe12cd735804087cd2b15a2624c11e85d78e79 wtSha=be06be0e0622a2630f4a646b6fbe12cd735804087cd2b15a2624c11e85d78e79
+OK docs/engineering/evidence/PF-RUN-CONTINUE-01/C5.md blob=2839965fedd8c9764d042cf04a9d8f21dae3c11c finalSha=a8d8a3c630f53f30a1d6ba64da5a2b681da14d0fe25855f22b7e5c65d2ef539d wtSha=a8d8a3c630f53f30a1d6ba64da5a2b681da14d0fe25855f22b7e5c65d2ef539d
+OK docs/engineering/evidence/PF-RUN-CONTINUE-01/C6.md blob=7d38648012b62fe226b4f5ca23a32bfe1bd9bf7a finalSha=e417c886539c69bea44a1f0b7d80e3b256291fa85c96382162201089cdeea387 wtSha=e417c886539c69bea44a1f0b7d80e3b256291fa85c96382162201089cdeea387
+OK docs/engineering/tasks/交付-PF-RUN-CONTINUE-01.md blob=62d0ab30996cd4aa8177476ac4fa91f2eedac180 finalSha=7bdb4df48814528ff1e0398e6e62d09779ef10ca5abe8cc9e412d3f429af769b wtSha=7bdb4df48814528ff1e0398e6e62d09779ef10ca5abe8cc9e412d3f429af769b
+OK src/core/run-continue.ts blob=708c07ce423d6d67987c6915bf8c85bf64055b16 finalSha=97ad21aceb552d67a6b68cd4e5b42d6a70e959aed0cd28b167b4a2d3b3fa6a20 wtSha=97ad21aceb552d67a6b68cd4e5b42d6a70e959aed0cd28b167b4a2d3b3fa6a20
+OK src/tools/run-continue.ts blob=29f1fd312ec91f4d98899efe80d7a7a8a6e55174 finalSha=721e095e3f8da2bb72f64aedd3b50d7a60d2b87d022915c47e4576e64be27953 wtSha=721e095e3f8da2bb72f64aedd3b50d7a60d2b87d022915c47e4576e64be27953
+OK tests/run-continue.test.ts blob=615e0da9ee304bf66e1f2b363e53c8c5f658fd1b finalSha=f41a0d6b3d7c0641c8ba6ac0cc4473904a92feaa7ad87c7e4360e35f44a9ed6d wtSha=f41a0d6b3d7c0641c8ba6ac0cc4473904a92feaa7ad87c7e4360e35f44a9ed6d
+mismatches=0

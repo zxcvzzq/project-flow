@@ -1,0 +1,44 @@
+## main HEAD c27a62df481effa17549bf81d347949de4d64d16
+c27a62df481effa17549bf81d347949de4d64d16 chore(pf): freeze PF-STAGE-AUD-03 independent audit task and book
+## main status --porcelain -uall:
+?? docs/engineering/evidence/PF-STAGE-AUD-03/chain-integrity.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/chain-integrity.md
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return-exit.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return-pf-budget-gate-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return-pf-run-continue-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return-pf-run-evidence-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return-pf-token-02.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return.md
+?? docs/engineering/evidence/PF-STAGE-AUD-03/context.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/criterion-evidence.md
+?? docs/engineering/evidence/PF-STAGE-AUD-03/extract-fullcheck.mjs
+?? docs/engineering/evidence/PF-STAGE-AUD-03/full-check-and-verdict.md
+?? docs/engineering/evidence/PF-STAGE-AUD-03/full-check-extract.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/own-check-return-draft.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-03/own-check-return-draft.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/own-check-return-final.exit
+?? docs/engineering/evidence/PF-STAGE-AUD-03/own-check-return-final.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/post-status.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/pre-status.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/run-ledger.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/scope-and-boundaries.md
+?? docs/engineering/evidence/PF-STAGE-AUD-03/scope-pf-budget-gate-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/scope-pf-run-continue-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/scope-pf-run-evidence-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/scope-pf-token-02.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/scope-summary.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/task-validate-exit.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/task-validate-pf-budget-gate-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/task-validate-pf-run-continue-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/task-validate-pf-run-evidence-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/task-validate-pf-token-02.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/test-pf-budget-gate-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/test-pf-run-continue-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/test-pf-run-evidence-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/test-pf-token-02.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/tests-exit.txt
+?? "docs/engineering/tasks/\344\272\244\344\273\230-PF-STAGE-AUD-03.md"
+## pf-token-02 HEAD cd794ce31f694797e17503005efc161a2f0d41d7
+## pf-budget-gate-01 HEAD 14ca0accd93a21eca9cefc546242c05f848b6c47
+## pf-run-evidence-01 HEAD dd43935a557af1cf999707c924c5b84a5210b810
+## pf-run-continue-01 HEAD 1920a1e0e8fd801fe8cf6348e3addae1828014f3

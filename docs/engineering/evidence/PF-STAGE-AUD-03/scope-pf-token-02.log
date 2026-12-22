@@ -1,0 +1,38 @@
+===== PF-TOKEN-02 name-status S2..HEAD =====
+A	docs/engineering/tasks/PF-STAGE-AUD-03.task.json
+A	docs/engineering/tasks/任务书-PF-STAGE-AUD-03.md
+exit=0
+===== PF-TOKEN-02 numstat =====
+389	0	docs/engineering/tasks/PF-STAGE-AUD-03.task.json
+179	0	"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-STAGE-AUD-03.md"
+exit=0
+===== PF-TOKEN-02 raw =====
+:000000 100644 0000000 e722b19 A	docs/engineering/tasks/PF-STAGE-AUD-03.task.json
+:000000 100644 0000000 3bb76dd A	"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-STAGE-AUD-03.md"
+exit=0
+===== PF-TOKEN-02 stat =====
+ docs/engineering/tasks/PF-STAGE-AUD-03.task.json   | 389 +++++++++++++++++++++
+ ...273\345\212\241\344\271\246-PF-STAGE-AUD-03.md" | 179 ++++++++++
+ 2 files changed, 568 insertions(+)
+exit=0
+===== PF-TOKEN-02 diff-check =====
+exit=0
+===== PF-TOKEN-02 status =====
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return-exit.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return-pf-budget-gate-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return-pf-run-continue-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return-pf-run-evidence-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/check-return-pf-token-02.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/pre-status.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/scope-pf-token-02.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/task-validate-exit.txt
+?? docs/engineering/evidence/PF-STAGE-AUD-03/task-validate-pf-budget-gate-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/task-validate-pf-run-continue-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/task-validate-pf-run-evidence-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/task-validate-pf-token-02.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/test-pf-budget-gate-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/test-pf-run-continue-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/test-pf-run-evidence-01.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/test-pf-token-02.log
+?? docs/engineering/evidence/PF-STAGE-AUD-03/tests-exit.txt
+exit=0

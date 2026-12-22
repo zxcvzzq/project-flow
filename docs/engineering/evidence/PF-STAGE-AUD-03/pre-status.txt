@@ -1,0 +1,16 @@
+## main HEAD c27a62df481effa17549bf81d347949de4d64d16
+## main status --porcelain -uall:
+?? docs/engineering/evidence/PF-STAGE-AUD-03/pre-status.txt
+exit=0
+## pf-token-02 HEAD cd794ce31f694797e17503005efc161a2f0d41d7 branch pf-token-02
+## status:
+exit=0
+## pf-budget-gate-01 HEAD 14ca0accd93a21eca9cefc546242c05f848b6c47 branch pf-budget-gate-01
+## status:
+exit=0
+## pf-run-evidence-01 HEAD dd43935a557af1cf999707c924c5b84a5210b810 branch pf-run-evidence-01
+## status:
+exit=0
+## pf-run-continue-01 HEAD 1920a1e0e8fd801fe8cf6348e3addae1828014f3 branch pf-run-continue-01
+## status:
+exit=0

@@ -1,0 +1,41 @@
+✔ C1/C5: fake local harness runs begin, seal and verify end to end (560.983417ms)
+✔ C1: begin binds invocationId, sessionId, real workspace, baseline and task sha256 (455.927167ms)
+✔ C1: second begin on the same label fails and leaves the claim untouched (361.589375ms)
+✔ C1: concurrent begin attempts let exactly one claim succeed (415.202042ms)
+✔ C1: label validation rejects path escapes and unsafe labels (929.060375ms)
+✔ C1: begin rejects same repo, linked worktree, dirty workspace and wrong baseline (710.577291ms)
+✔ C1: occupied label paths and symlinks are refused without touching them (439.8045ms)
+✔ C1: seal without claim and residual packs without manifest are not success (644.3825ms)
+✔ C1: seal succeeds once; a second seal or rewrite attempt is refused with bytes unchanged (697.814209ms)
+✔ C2: manifest lists all seven raw roles with exact paths, lengths and sha256 (390.026584ms)
+✔ C2: verify recomputes and passes on an untouched pack without modifying it (498.931958ms)
+✔ C2/C4: a missing role is listed explicitly with a reason and yields unknown (608.903417ms)
+✔ C2: a missing role without an explicit reason still gets an explicit reason (388.574ms)
+✔ C2: a one-byte stdout change is rejected by verify (498.264125ms)
+✔ C2: an unlisted extra file, a deleted listed file and a deleted manifest are rejected (1489.401125ms)
+✔ C2: manifest hash edits and re-hashed manifest edits are both rejected (691.761042ms)
+✔ C2: newline or encoding normalization is rejected; raw bytes stay byte-exact (1092.65225ms)
+✔ C2: symlinks inside a pack and manifest path escapes are rejected (980.881625ms)
+✔ C3: changes inside allowed_paths pass with verified scope (506.703291ms)
+✔ C3: outside-allowed add, modify and delete list explicit out-of-bounds paths (504.129458ms)
+✔ C3: forbidden wins over allowed and is reported as forbidden-path (386.288583ms)
+✔ C3: committed, staged, unstaged, untracked, deleted and renamed changes all come from git (552.142083ms)
+✔ C3: tempWrites outside tempAllowlist violate; missing temp data is unknown (1556.416292ms)
+✔ C3/C4: tool permission declarations are observation-only and never OS proof (1159.174333ms)
+✔ C4: nonzero exit, incomplete completion and incomplete output are failures even with claimedSuccess (1792.485583ms)
+✔ C4: missing or invalid exitCode, completion and outputComplete are unknown (1961.60325ms)
+✔ C4: missing or incomplete usage is unknown, never zero or success (1952.158ms)
+✔ C4: missing capture metadata never becomes success (497.441959ms)
+✔ C4/L-001: seal, verify and the shared pure classifier agree on the same evidence (1522.427959ms)
+✔ C4: verify --out writes a derived analysis outside the pack and never overwrites (1083.95475ms)
+✔ C4: summary exposes classification, verification, scope, isolation, reasons and manifestSha256 (512.797792ms)
+✔ C5: CLI usage and IO errors exit 2 with structured JSON and no stack trace (721.259333ms)
+✔ C5: core is pure and path scope reuses src/core/glob.ts semantics (1.026292ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27459.05375

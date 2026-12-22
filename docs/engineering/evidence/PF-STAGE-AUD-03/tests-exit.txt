@@ -1,0 +1,4 @@
+PF-TOKEN-02 tests/role-view.test.ts exit=0
+PF-BUDGET-GATE-01 tests/budget-gate.test.ts exit=0
+PF-RUN-EVIDENCE-01 tests/run-evidence.test.ts exit=0
+PF-RUN-CONTINUE-01 tests/run-continue.test.ts exit=0

@@ -1,0 +1,59 @@
+==PF-TOKEN-02 diffPaths=10 nameStatusExit=0 diffCheckExit=0 badModeCount=0 binaryCount=0 outsideAllowed=[] forbiddenHits=[]
+  doc_impact.update=null noteNonEmpty=true
+  receiptChangedFilesListed=9 listedNotInDiff=[] diffNotListedExcludingReceipt=[]
+   A docs/engineering/evidence/PF-TOKEN-02/C1.md
+   A docs/engineering/evidence/PF-TOKEN-02/C2.md
+   A docs/engineering/evidence/PF-TOKEN-02/C3.md
+   A docs/engineering/evidence/PF-TOKEN-02/C4.md
+   A docs/engineering/evidence/PF-TOKEN-02/C5.md
+   A docs/engineering/evidence/PF-TOKEN-02/C6.md
+   A docs/engineering/tasks/交付-PF-TOKEN-02.md
+   A src/core/role-view.ts
+   A src/tools/role-view.ts
+   A tests/role-view.test.ts
+==PF-BUDGET-GATE-01 diffPaths=17 nameStatusExit=0 diffCheckExit=0 badModeCount=0 binaryCount=0 outsideAllowed=[] forbiddenHits=[]
+  doc_impact.update=null noteNonEmpty=true
+  receiptChangedFilesListed=16 listedNotInDiff=[] diffNotListedExcludingReceipt=[]
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/C1.md
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/C2.md
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/C3.md
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/C4.md
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/C5.md
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/C6.md
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/budget-gate.test.log
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/cli-scenario-transcript.txt
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/docs-check.log
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/full-check-not-passed.txt
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/red-before-green.log
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/task-validate.log
+   A docs/engineering/evidence/PF-BUDGET-GATE-01/typecheck.log
+   A docs/engineering/tasks/交付-PF-BUDGET-GATE-01.md
+   A src/core/budget-gate.ts
+   A src/tools/budget-gate.ts
+   A tests/budget-gate.test.ts
+==PF-RUN-EVIDENCE-01 diffPaths=10 nameStatusExit=0 diffCheckExit=0 badModeCount=0 binaryCount=0 outsideAllowed=[] forbiddenHits=[]
+  doc_impact.update=null noteNonEmpty=true
+  receiptChangedFilesListed=9 listedNotInDiff=[] diffNotListedExcludingReceipt=[]
+   A docs/engineering/evidence/PF-RUN-EVIDENCE-01/C1.md
+   A docs/engineering/evidence/PF-RUN-EVIDENCE-01/C2.md
+   A docs/engineering/evidence/PF-RUN-EVIDENCE-01/C3.md
+   A docs/engineering/evidence/PF-RUN-EVIDENCE-01/C4.md
+   A docs/engineering/evidence/PF-RUN-EVIDENCE-01/C5.md
+   A docs/engineering/evidence/PF-RUN-EVIDENCE-01/C6.md
+   A docs/engineering/tasks/交付-PF-RUN-EVIDENCE-01.md
+   A src/core/run-evidence.ts
+   A src/tools/run-evidence.ts
+   A tests/run-evidence.test.ts
+==PF-RUN-CONTINUE-01 diffPaths=10 nameStatusExit=0 diffCheckExit=0 badModeCount=0 binaryCount=0 outsideAllowed=[] forbiddenHits=[]
+  doc_impact.update=null noteNonEmpty=true
+  receiptChangedFilesListed=9 listedNotInDiff=[] diffNotListedExcludingReceipt=[]
+   A docs/engineering/evidence/PF-RUN-CONTINUE-01/C1.md
+   A docs/engineering/evidence/PF-RUN-CONTINUE-01/C2.md
+   A docs/engineering/evidence/PF-RUN-CONTINUE-01/C3.md
+   A docs/engineering/evidence/PF-RUN-CONTINUE-01/C4.md
+   A docs/engineering/evidence/PF-RUN-CONTINUE-01/C5.md
+   A docs/engineering/evidence/PF-RUN-CONTINUE-01/C6.md
+   A docs/engineering/tasks/交付-PF-RUN-CONTINUE-01.md
+   A src/core/run-continue.ts
+   A src/tools/run-continue.ts
+   A tests/run-continue.test.ts

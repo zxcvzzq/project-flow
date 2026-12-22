@@ -1,0 +1,38 @@
+✔ C1 compileRoleView returns the full role-view envelope with real hashes (2.520709ms)
+✔ C1 contract is value-deep-equal with every parsed source field (0.652083ms)
+✔ C1 sentinel objective, criterion, criterion condition and evidence survive losslessly (0.221542ms)
+✔ C1 sentinel allowed, forbidden, non_goals, red_lines and self_check survive losslessly (0.202ms)
+✔ C1 sentinel experience, stopping rule and receipt obligation survive losslessly (0.202667ms)
+✔ C1 sentinel sources, authoring, runtime, output schema and delivery survive losslessly (0.191541ms)
+✔ C1 unknown extra contract fields are preserved verbatim (0.180792ms)
+✔ C2 all four roles compile with identical contract value, contract hash and byte length (1.559584ms)
+✔ C2 role guidance states write permission accurately and never claims authority over the contract (0.607042ms)
+✔ C2 views differ only in role and non-authoritative guidance (0.59525ms)
+✔ C2 checkRoleView accepts all four freshly compiled views (0.63525ms)
+✔ C2 checkRoleView rejects a changed objective with ROLE_VIEW_DRIFT (0.265209ms)
+✔ C2 checkRoleView rejects changed, added or removed criteria (0.48975ms)
+✔ C2 checkRoleView rejects changed paths, experience, stopping rules, obligations and source hashes (0.791125ms)
+✔ C2 checkRoleView rejects role mismatch, guidance edits and forged self-reported hashes (0.42375ms)
+✔ C2 checkRoleView rejects a one-byte, whitespace or trailing-newline change (0.463542ms)
+✔ C3 bad JSON, empty and whitespace-only contracts fail closed (0.152458ms)
+✔ C3 unknown role and missing role fail closed before emitting a view (0.801584ms)
+✔ C3 wrong schemaVersion, contractKind and non-object roots are rejected (0.202417ms)
+✔ C3 missing required contract fields are rejected (1.035458ms)
+✔ C3 unresolved placeholder text anywhere in the contract is rejected (0.328125ms)
+✔ C3 wrong digest function or algorithm is rejected as AUTHORING_DIGEST_MISMATCH (0.156916ms)
+✔ C3 planning-only authority flags and planning digest reuse fail as LEGACY_PLANNING_DIGEST (0.459791ms)
+✔ C3 joint, declared and authoring digest mismatches fail as AUTHORING_DIGEST_MISMATCH in compile and check (0.277291ms)
+✔ C4 CLI compile --json exits 0 and emits the required summary with deterministic view bytes (175.101333ms)
+✔ C4 CLI check exits 0 for the compiled view and does not write or mutate files (178.168708ms)
+✔ C4 CLI compile refuses overwrite without --force (exit 2) and overwrites with --force (176.903458ms)
+✔ C4 CLI compile semantic failures exit 1, leave no out and preserve --force targets (346.817542ms)
+✔ C4 CLI check rejects any view byte change with exit 1 and ROLE_VIEW_DRIFT (435.990709ms)
+✔ C4 CLI argument and IO errors exit 2 and help locks the exit-code contract (689.956791ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2121.116209
