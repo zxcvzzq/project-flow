@@ -1,5 +1,5 @@
 ---
-title: "统一 diff 文本统计核心"
+title: "统一 diff 文本统计核心 · PF-TOKEN-02-EVAL-01-T3"
 doc_type: task
 status: PREPARED_AWAITING_LEAD
 preparation_status: prepared
@@ -16,7 +16,7 @@ verified_against: b2a25d567ec485b719eb5f4426d7b8f4795c12d2
 authoring:
   seat: Astra
   output_ref: astra-01/PF-TOKEN-02-EVAL-01-T3/v1
-  content_sha256: f70f5c6f7650cdb1a1bd7aa56ede9289623cd57b12f8ab870dca918a73a973d2
+  content_sha256: e4fdf7366366ae5c9f8212e5b0e30e899817d3e494007ab9761999203ccbc708
 ---
 
 # PF-TOKEN-02-EVAL-01-T3 · 统一 diff 文本统计核心

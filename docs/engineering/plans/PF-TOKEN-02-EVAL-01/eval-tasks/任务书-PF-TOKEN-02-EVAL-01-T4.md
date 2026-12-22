@@ -1,5 +1,5 @@
 ---
-title: "新增 flow task ids 只读子命令"
+title: "新增 flow task ids 只读子命令 · PF-TOKEN-02-EVAL-01-T4"
 doc_type: task
 status: PREPARED_AWAITING_LEAD
 preparation_status: prepared
@@ -16,7 +16,7 @@ verified_against: b2a25d567ec485b719eb5f4426d7b8f4795c12d2
 authoring:
   seat: Astra
   output_ref: astra-01/PF-TOKEN-02-EVAL-01-T4/v1
-  content_sha256: b765a17543fdfaf7ec014b6158f63fee315964a4610a9960ecc0a24c4ba0c3d7
+  content_sha256: 12f623bd49896a1e1e9ad543310e1036f0dd5d2308a786e8653bee59473667a6
 ---
 
 # PF-TOKEN-02-EVAL-01-T4 · 新增 flow task ids 只读子命令

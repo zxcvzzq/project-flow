@@ -1,5 +1,5 @@
 ---
-title: "CSV 单行字段解析器"
+title: "CSV 单行字段解析器 · PF-TOKEN-02-EVAL-01-T1"
 doc_type: task
 status: PREPARED_AWAITING_LEAD
 preparation_status: prepared
@@ -16,7 +16,7 @@ verified_against: b2a25d567ec485b719eb5f4426d7b8f4795c12d2
 authoring:
   seat: Astra
   output_ref: astra-01/PF-TOKEN-02-EVAL-01-T1/v1
-  content_sha256: c0752a8d9d4f068c65a9cb7051e1301be228f524c40241017b5be917c83843ce
+  content_sha256: 6f1dd4d53585350467a6ea17a34e7b75c90f9691a709973cf9f8316a7ec3e7cc
 ---
 
 # PF-TOKEN-02-EVAL-01-T1 · CSV 单行字段解析器
