@@ -1,0 +1,158 @@
+PF-C6B4-TOOL-FORMAL-01 · checks.txt（按执行顺序记录；仅记已执行项）
+仓库副本：/private/tmp/pf-c6b4-formal.HFv6sf/exec/repo
+日期：2026-12-22（Asia/Shanghai）
+说明：本文件是原始证据；command/exit/output 均为本副本实跑结果，不补写未执行命令。
+
+====================================================================
+[0] 起点核对（S HEAD、工作区、最近提交）
+====================================================================
+$ pwd; git rev-parse HEAD; git status --porcelain=v1 -uall; git log --oneline -3
+exit=0
+/private/tmp/pf-c6b4-formal.HFv6sf/exec/repo
+b5ac640862bfa7466383db29ff7520d40c9ecadc
+b5ac640 chore(pf): freeze PF-C6B4-TOOL-FORMAL-01 authored package and inputs
+8f407ca Merge PF-ROUTE-CONFIG-02 actual dual-seat route numeric flow
+0e8fe23 docs(pf): correct F3 audit receipt format after CR-07
+（git status --porcelain=v1 -uall 为空：起点干净）
+
+====================================================================
+[1] 三份冻结输入逐件 shasum -a 256 与 required_reading 核对
+====================================================================
+$ shasum -a 256 AGENTS.md skills/project-flow-builder/SKILL.md docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/*
+exit=0
+64c75838c9a2c6d9f33fc279e22f55a3ecd692e3b08c7266e8e1c4ca88902ab1  AGENTS.md
+0e9fbef5be074583acdc97a096db985a3ba800cef289c578693f87c097d0651e  skills/project-flow-builder/SKILL.md
+084e3f5d8a9f8fa5b58db431ac55038903f0cecb56a2efc2e8eb9084291e7ee6  docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/independent-audit.md
+86d7537388b85613df887374e0f50586eb059d3eb7641d96985bebfb7a22da31  docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/lead-acceptance.md
+7550c8a217f689ed3f9dfdb41ca1d0c7504ac54eb9e486d8f03cafde0b873b47  docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/lead-verification.json
+
+$ wc -c docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/*
+exit=0
+   18948 docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/independent-audit.md
+   11551 docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/lead-acceptance.md
+   10909 docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/lead-verification.json
+   41408 total
+
+required_reading 核对（任务包 docs/engineering/tasks/PF-C6B4-TOOL-FORMAL-01.task.json）：
+- AGENTS.md 64c75838... 一致；skills/project-flow-builder/SKILL.md 0e9fbef5... 一致；
+- lead-acceptance.md 11551B 86d75373... 一致；
+- independent-audit.md 18948B 084e3f5d... 一致；
+- lead-verification.json 10909B 7550c8a2... 一致。
+结论：三份输入逐件 SHA-256 与 required_reading 相符。
+
+====================================================================
+[2] 检查在 READOUT/回执尚未落盘时的 check-return（真实预检；exit 1）
+====================================================================
+$ node src/cli.ts check-return --task=docs/engineering/tasks/PF-C6B4-TOOL-FORMAL-01.task.json --receipt=docs/engineering/tasks/交付-PF-C6B4-TOOL-FORMAL-01.md --base=HEAD --json > /tmp/cr_red.json 2>/tmp/cr_red.err; echo "exit=$?"
+exit=2
+{"schemaVersion":1,"ok":false,"runId":"91fb940a","error":{"code":"input","message":"receipt not found.","hint":"Point the matching argument at an existing file; check the path spelling.","path":"docs/engineering/tasks/交付-PF-C6B4-TOOL-FORMAL-01.md"}}
+（stderr 空）
+
+注：这是回执尚未落盘时的真实红态预检（非零退出：error.code=input，receipt not found）；不是造绿。
+此前另有一条带 | tail 的同命令，其 $? 反映 tail（exit=0）而 CLI 输出同样为 ok:false；以本条无管道记录的真实退出码 exit=2 为准。
+
+====================================================================
+[3] 独立只读 Node 复算与断言（lead-verification.json，不改输入）
+====================================================================
+命令（内联脚本全文如下，只读解析 lead-verification.json）：
+$ node -e '<内联脚本：见下>' ; echo "exit=$?"
+脚本全文：
+const fs=require('fs');
+const p='docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/lead-verification.json';
+const j=JSON.parse(fs.readFileSync(p,'utf8'));
+const assert=(c,m)=>{if(!c){console.log('ASSERT FAIL:',m);process.exit(1);}};
+const R=j.runs, names=['C6-TOOL-01','B4-TOOL-FULL','B4-TOOL-TRIMMED'];
+const cost=u=>(BigInt(u.input_tokens)+BigInt(u.cache_read_input_tokens)+BigInt(u.cache_creation_input_tokens))*400n+BigInt(u.output_tokens)*1600n;
+for(const n of names){const r=R[n];const u=r.providerReportedUsageForRun;const c=cost(u);
+ assert(c.toString()===r.localConservativeChargeU, n+' chargeU recompute');
+ console.log(n,'requestsSent=',r.requestsSent,'statuses200=',r.providerRequestStatuses.filter(s=>s===200).length,
+   'exit=',r.processExit,'ok=',r.resultOk,'delivered=',r.delivered,'chargeU=',c.toString(),
+   'tokens=',u.input_tokens,u.output_tokens,u.cache_read_input_tokens,u.cache_creation_input_tokens);}
+assert(R['C6-TOOL-01'].processExit===1 && R['C6-TOOL-01'].resultOk===false && R['C6-TOOL-01'].delivered===true,'C6 runner flags');
+assert(R['C6-TOOL-01'].providerRequestStatuses.length===12 && R['C6-TOOL-01'].providerRequestStatuses.every(s=>s===200),'C6 12x200');
+assert(R['C6-TOOL-01'].localRejects.length===1 && R['C6-TOOL-01'].localRejects[0].reason==='per_run_request_cap' && R['C6-TOOL-01'].localRejects[0].limit===12,'C6 local cap');
+assert(R['C6-TOOL-01'].traceTurnEnd.kind==='error' && R['C6-TOOL-01'].traceTurnEnd.error.code==='RATE_LIMIT' && R['C6-TOOL-01'].traceTurnEnd.error.status===429,'C6 429');
+assert(R['C6-TOOL-01'].receipt.bytes===3530 && R['C6-TOOL-01'].receipt.rawStdoutBytes===89 && R['C6-TOOL-01'].receipt.rawStdoutEqualsDisk===false && R['C6-TOOL-01'].receipt.rawStdoutIsFinalText===false,'C6 receipt bytes');
+for(const n of ['B4-TOOL-FULL','B4-TOOL-TRIMMED']){const r=R[n];
+ assert(r.processExit===0 && r.resultOk===true && r.delivered===true,n+' flags');
+ assert(r.providerRequestStatuses.length===7 && r.providerRequestStatuses.every(s=>s===200),n+' 7x200');
+ assert(r.receipt.rawStdoutEqualsDisk===true && r.receipt.yamlDelimiter===true,n+' raw==disk');}
+assert(R['B4-TOOL-FULL'].receipt.bytes===2687 && R['B4-TOOL-TRIMMED'].receipt.bytes===2585,'B4 receipt bytes');
+const all=...; // 合计 input/output/cache_read/cache_creation
+assert(all.i===25912&&all.o===7552&&all.cr===242816&&all.cc===0,'tokens total');
+const toolsU=names.reduce((a,n)=>a+BigInt(R[n].localConservativeChargeU),0n);
+assert(toolsU.toString()==='119574400','tools total');
+const prev=11353600n, auth=500000000n, two=toolsU+prev;
+assert(two.toString()==='130928000' && two<auth,'two-round total < 5 yuan');
+chk('served prompt base',15481,7119,54.0146,8362);
+chk('normalized prompt base',15367,7119,53.6735,8248);
+chk('total prompt',18835,10473,44.3961,8362);
+// crossRun 字段与上述一致；b4 chargeU full=34884800 trimmed=23072000 delta=11812800 pct=33.8623
+// P1: budgetU=486464000(错) correct=488646400 gap=2182400; remainingU=366889600(非权威) nominalRem=369072000
+输出与 exit：
+exit=0
+C6-TOOL-01 requestsSent= 12 statuses200= 12 exit= 1 ok= false delivered= true chargeU= 61617600 tokens= 12168 3053 129664 0
+B4-TOOL-FULL requestsSent= 7 statuses200= 7 exit= 0 ok= true delivered= true chargeU= 34884800 tokens= 8984 2469 68352 0
+B4-TOOL-TRIMMED requestsSent= 7 statuses200= 7 exit= 0 ok= true delivered= true chargeU= 23072000 tokens= 4760 2030 44800 0
+totals: requests= 26 tokens= 25912 7552 242816 0 toolsU= 119574400 twoRoundU= 130928000 <authorized 500000000
+served prompt base full= 15481 trimmed= 7119 delta= 8362 reduction%= 54.0146
+normalized prompt base full= 15367 trimmed= 7119 delta= 8248 reduction%= 53.6735
+total prompt full= 18835 trimmed= 10473 delta= 8362 reduction%= 44.3961
+b4 chargeU full= 34884800 trimmed= 23072000 delta= 11812800 deltaYuan=0.118128 reduction%= 33.8623
+durationMs full= 10718 trimmed= 8547 (observation only)
+P1: summary.budgetU= 486464000 (WRONG); correct= 488646400 ; gap= 2182400 u = ¥0.021824
+P1: summary.remainingU= 366889600 (non-authoritative); nominal remaining= 369072000 u = ¥3.690720
+P1: two-round actual 130928000 u < 500000000 u => no overrun; budget surface forbidden for reuse; ledger not rewritten
+ASSERT PASS
+
+结论：逐 run 按 (input+cache_read+cache_creation)×400+output×1600 重算 chargeU 与 localConservativeChargeU 一致；
+三次运行合计 tokens 25912/7552/242816/0、chargeU 119574400u=¥1.195744；旧轮 11353600u、两轮 130928000u=¥1.309280 < 500000000u=¥5；
+FULL→TRIMMED 实际/归一/总 prompt 与费用差额及降幅（四位小数）核对 crossRun 一致；C2 中 P1 的错误基数、差额与两种余额已断言确实存在。
+
+====================================================================
+[4] 实际写集与工作区检查（回执落盘前）
+====================================================================
+$ git status --porcelain=v1 -uall
+exit=0
+?? docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/checks.txt
+?? docs/engineering/review/PF-C6B4-TOOL-FORMAL-01-READOUT.md
+
+$ git diff --name-only HEAD
+exit=0
+（空：已跟踪文件未改动）
+
+$ git diff --check
+exit=0
+（无空白错误输出）
+
+====================================================================
+[5] 回执落盘后的最终 check-return（绿态；完整 JSON + 退出码）
+====================================================================
+$ flow check-return --task=docs/engineering/tasks/PF-C6B4-TOOL-FORMAL-01.task.json --receipt=docs/engineering/tasks/交付-PF-C6B4-TOOL-FORMAL-01.md --base=HEAD --json > /tmp/cr_final.json 2>/tmp/cr_final.err; echo "exit=$?"
+exit=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}
+（stderr 空）
+
+$ node src/cli.ts check-return --task=docs/engineering/tasks/PF-C6B4-TOOL-FORMAL-01.task.json --receipt=docs/engineering/tasks/交付-PF-C6B4-TOOL-FORMAL-01.md --base=HEAD --json > /tmp/cr_final2.json 2>/tmp/cr_final2.err; echo "exit=$?"
+exit=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}
+（stderr 空）
+
+$ git status --porcelain=v1 -uall
+exit=0
+?? docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/checks.txt
+?? docs/engineering/review/PF-C6B4-TOOL-FORMAL-01-READOUT.md
+?? "docs/engineering/tasks/\344\272\244\344\273\230-PF-C6B4-TOOL-FORMAL-01.md"
+（相对 S=b5ac640862bfa7466383db29ff7520d40c9ecadc 恰新增 allowed_paths 三件普通文件；未提交、未暂存）
+
+$ git diff --name-only HEAD
+exit=0
+（空：已跟踪文件未改动）
+
+$ git diff --check
+exit=0
+（无输出）
+
+说明：本次最终 check-return 首次直接通过（exit 0，errors 0、warnings 0，无 CR-12 自列提示）；
+红态记录只有 [2] 的回执未落盘预检（exit 2）；未制造额外失败。checks.txt 与 READOUT/回执均为已封存执行证据，
+本文件不追写末次只读复核（由外层留存）。

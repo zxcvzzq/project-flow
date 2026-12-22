@@ -1,0 +1,337 @@
+{
+  "schema": "pf-c6b4-tools-lead-verification.v1",
+  "checkedAt": "2026-12-21T23:53:38.641Z",
+  "root": "/private/tmp/pf-c6b4-tools.3xzjKV",
+  "summary": {
+    "schema": "pf-c6b4-local-budget-summary.v1",
+    "generatedAt": "2026-12-21T23:48:57.468Z",
+    "budgetU": "486464000",
+    "committedU": "119574400",
+    "outstandingReservedU": "0",
+    "remainingU": "366889600",
+    "locallyComputedChargeEstimateU": "119574400",
+    "pricing": {
+      "basis": "published max-price snapshot, deliberately multiplied by safety factor",
+      "inputMissUPerToken": "200",
+      "outputUPerToken": "800",
+      "safetyMultiplier": "2",
+      "highPeakSnapshotFenPerMillion": {
+        "cacheHit": 4,
+        "inputMiss": 200,
+        "output": 800
+      }
+    },
+    "admitted": 26,
+    "maxUpstreamRequests": 32,
+    "rejected": 0,
+    "finalized": 26,
+    "heldWorstCase": 0,
+    "outstandingEntries": [],
+    "overrun": false,
+    "billingAuthoritative": false,
+    "note": "Local conservative authorization ledger only; not a provider bill, not proof of actual charge or served model."
+  },
+  "ledger": null,
+  "runs": {
+    "C6-TOOL-01": {
+      "taskId": "PILOT-TOOL-C6-01",
+      "profile": "builder",
+      "configuredModel": "dsh-deepseek-v4-flash-tools",
+      "executor": "dsh-deepseek-flash-tools",
+      "resultOk": false,
+      "delivered": true,
+      "processExit": 1,
+      "attemptDurationMs": 16670,
+      "metaDurationMs": 16576,
+      "modelsForRequests": [
+        "deepseek-v4-flash"
+      ],
+      "providerRequestStatuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "requestsSent": 12,
+      "localRejects": [
+        {
+          "reason": "per_run_request_cap",
+          "limit": 12
+        }
+      ],
+      "toolCallsInTrace": 14,
+      "toolResultsInTrace": 14,
+      "traceSteps": 13,
+      "assistantMessages": 12,
+      "traceToolNames": {
+        "read": 4,
+        "bash": 5,
+        "edit": 4,
+        "write": 1
+      },
+      "traceTurnEnd": {
+        "kind": "error",
+        "error": {
+          "message": "per-run isolated request cap reached",
+          "code": "RATE_LIMIT",
+          "status": 429
+        }
+      },
+      "promptBaseBytes": 15473,
+      "promptBytes": 18303,
+      "promptBaseSha256": "b56c5d11bb6f82d18f9194ecebf29316f811444ad5a90f241b31ce2fc0fd9e59",
+      "promptSha256": "df790a31214518abdf0a46adb3f0b307b214e85b296e84c2a49c3c85383c53a4",
+      "renderedNoteBytes": 2830,
+      "renderedNoteSha256": "1b9f5fec36f8adc07cc9d28f197d848722d77a23042cfe9ae40d7f5f9224f49b",
+      "requestBodyBytes": 594551,
+      "responseBytes": 340495,
+      "providerReportedUsageForRun": {
+        "input_tokens": 12168,
+        "output_tokens": 3053,
+        "cache_read_input_tokens": 129664,
+        "cache_creation_input_tokens": 0
+      },
+      "localConservativeChargeU": "61617600",
+      "receipt": {
+        "bytes": 3530,
+        "sha256": "532772f9231fa89a623fa64b818bc5034b84989b39bed5d82069ded35af6500e",
+        "rawStdoutBytes": 89,
+        "rawStdoutSha256": "361abff562486d90238b7310834f7e1714ea41de28ed051fe7c32cc42979647c",
+        "rawStdoutEqualsDisk": false,
+        "rawStdoutIsFinalText": false
+      },
+      "metaSha256": "20b317002a484476a86fecf5deadb0fcc7ceaff22036fa11553f1a6b48bf358a",
+      "resultSha256": "fa1bd6c65ac612ed08853c21788034a2fe0bab89d297815f4eb573367dafb47e",
+      "gateLogSha256": "bbd63f8cc6edfc5c7c99bb99d10101ae5a276524a449687a30ba1d9e51bd8f87",
+      "traceSha256": "e9d92ad0491570f42bc12d8c587bdaf5a44415a8b08052be301d5b61ad01b184"
+    },
+    "B4-TOOL-FULL": {
+      "taskId": "PILOT-TOOL-B4-01",
+      "profile": "b4-full-prompt",
+      "configuredModel": "dsh-deepseek-v4-flash-tools",
+      "executor": "dsh-deepseek-flash-tools",
+      "resultOk": true,
+      "delivered": true,
+      "processExit": 0,
+      "attemptDurationMs": 10803,
+      "metaDurationMs": 10718,
+      "modelsForRequests": [
+        "deepseek-v4-flash"
+      ],
+      "providerRequestStatuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "requestsSent": 7,
+      "localRejects": [],
+      "toolCallsInTrace": 8,
+      "toolResultsInTrace": 8,
+      "traceSteps": 7,
+      "assistantMessages": 7,
+      "traceToolNames": {
+        "read": 3,
+        "bash": 3,
+        "edit": 1,
+        "write": 1
+      },
+      "traceTurnEnd": {
+        "kind": "completed"
+      },
+      "promptBaseBytes": 15481,
+      "promptBytes": 18835,
+      "promptBaseSha256": "ebceed92afea390f0cb5cdf9ecf31789931e41c945ca1f0bf6b25dec967a23c1",
+      "promptSha256": "b9a187939d9bb099ace538bb20d5f85e57a9b8c0f393419e43caedb7c7a04de0",
+      "renderedNoteBytes": 3354,
+      "renderedNoteSha256": "f7dd76ea0830e2e97c3357a09eabaf43c305981de863ad626f3940e6afff8a2f",
+      "requestBodyBytes": 326854,
+      "responseBytes": 287800,
+      "providerReportedUsageForRun": {
+        "input_tokens": 8984,
+        "output_tokens": 2469,
+        "cache_read_input_tokens": 68352,
+        "cache_creation_input_tokens": 0
+      },
+      "localConservativeChargeU": "34884800",
+      "receipt": {
+        "bytes": 2687,
+        "sha256": "51e8b1042b14f8d1eb6f19928c599ab2a39b93926aed90b2de25ef3398fed119",
+        "rawStdoutEqualsDisk": true,
+        "yamlDelimiter": true
+      },
+      "metaSha256": "6c9bd2e47867a2e8c6754093184a66238fb48bdf3d8f27148d2661a1e9d86d4d",
+      "resultSha256": "312171c31df7594078870a6454260bd7b8968c29512e55aff9eb18376cfd5674",
+      "gateLogSha256": "749a112884fe2c499fc3695fc4116d5c3f63bf6baf523388f37babc1772871f0",
+      "traceSha256": "b0705e33c2ca196a235d6d326099a169b438115c6deb74ceeebfd9cfa314491c"
+    },
+    "B4-TOOL-TRIMMED": {
+      "taskId": "PILOT-TOOL-B4-01",
+      "profile": "b4-trimmed-prompt",
+      "configuredModel": "dsh-deepseek-v4-flash-tools-trimmed",
+      "executor": "dsh-deepseek-flash-tools-trimmed",
+      "resultOk": true,
+      "delivered": true,
+      "processExit": 0,
+      "attemptDurationMs": 8634,
+      "metaDurationMs": 8547,
+      "modelsForRequests": [
+        "deepseek-v4-flash"
+      ],
+      "providerRequestStatuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "requestsSent": 7,
+      "localRejects": [],
+      "toolCallsInTrace": 7,
+      "toolResultsInTrace": 7,
+      "traceSteps": 7,
+      "assistantMessages": 7,
+      "traceToolNames": {
+        "read": 2,
+        "bash": 3,
+        "edit": 1,
+        "write": 1
+      },
+      "traceTurnEnd": {
+        "kind": "completed"
+      },
+      "promptBaseBytes": 7119,
+      "promptBytes": 10473,
+      "promptBaseSha256": "f007dd93ce6cd420ff5dd0f8ad6e44f239c91934e916eba56c229e2f17ac4264",
+      "promptSha256": "559be12ded3b398c0db2084133edda3c0bd2838592bbb4f1a11f8e3faf881b40",
+      "renderedNoteBytes": 3354,
+      "renderedNoteSha256": "f7dd76ea0830e2e97c3357a09eabaf43c305981de863ad626f3940e6afff8a2f",
+      "requestBodyBytes": 225992,
+      "responseBytes": 232118,
+      "providerReportedUsageForRun": {
+        "input_tokens": 4760,
+        "output_tokens": 2030,
+        "cache_read_input_tokens": 44800,
+        "cache_creation_input_tokens": 0
+      },
+      "localConservativeChargeU": "23072000",
+      "receipt": {
+        "bytes": 2585,
+        "sha256": "f90442bb2904347e48f9b024e664176a7426cb93ce9d12dd936763b0b415babc",
+        "rawStdoutEqualsDisk": true,
+        "yamlDelimiter": true
+      },
+      "metaSha256": "45604111db13603852135b2cc72ddac85bd517f8d826cfb0e23d2e2ad62eab11",
+      "resultSha256": "1db3bcad8a519b5da40210fbba0e68b5d2f9982a39d9320cc8fabfd617be73b2",
+      "gateLogSha256": "9b14ece6b53f47497ead908ccd24d50bf76da59ac4b2f0ec48a287ca2b29c258",
+      "traceSha256": "683de617d29e6dd437b54758a92dfcd4b55c113683177f5a60b8c903c379947f"
+    }
+  },
+  "crossRun": {
+    "b4": {
+      "sameTask": true,
+      "sameImmediateBaseSha": true,
+      "sameTaskPackageSha": true,
+      "sameTargetDocumentDiffBytes": true,
+      "actualServedPromptBaseBytes": {
+        "full": 15481,
+        "trimmed": 7119,
+        "delta": 8362,
+        "percentReduction": 54.0146
+      },
+      "normalizedArchivedPromptBaseBytes": {
+        "full": 15367,
+        "trimmed": 7119,
+        "delta": 8248,
+        "percentReduction": 53.6735,
+        "note": "actual full prompt injected absolute task path twice (+114 bytes); trimmed came from archived relative-path dispatch; both preserve same task contract fields"
+      },
+      "actualServedTotalPromptBytes": {
+        "full": 18835,
+        "trimmed": 10473,
+        "delta": 8362,
+        "percentReduction": 44.3961
+      },
+      "fullMinusTrimPromptBytes": 8362,
+      "renderedTransportNoteBytesEach": 3354,
+      "requests": {
+        "full": 7,
+        "trimmed": 7
+      },
+      "providerTokens": {
+        "full": {
+          "input_tokens": 8984,
+          "output_tokens": 2469,
+          "cache_read_input_tokens": 68352,
+          "cache_creation_input_tokens": 0
+        },
+        "trimmed": {
+          "input_tokens": 4760,
+          "output_tokens": 2030,
+          "cache_read_input_tokens": 44800,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "localConservativeChargeU": {
+        "full": "34884800",
+        "trimmed": "23072000",
+        "delta": "11812800",
+        "percentReduction": 33.8623
+      },
+      "durationMs": {
+        "full": 10718,
+        "trimmed": 8547
+      },
+      "bothExitZero": true,
+      "bothReceiptsValid": true,
+      "bothTargetsExact": true,
+      "bothTraceLimit7": true,
+      "receiptBytes": {
+        "full": 2687,
+        "trimmed": 2585
+      },
+      "interpretation": "one deterministic pair of one tiny documentation task; descriptive only, not statistical proof or general model quality comparison"
+    },
+    "totals": {
+      "providerReportedUsage": {
+        "input_tokens": 25912,
+        "output_tokens": 7552,
+        "cache_read_input_tokens": 242816,
+        "cache_creation_input_tokens": 0
+      },
+      "localConservativeChargeU": "119574400",
+      "safeEstimateYuan": "1.195744",
+      "previousPilotLocalConservativeChargeU": "11353600",
+      "cumulativeTwoPilotsLocalConservativeChargeU": "130928000",
+      "cumulativeTwoPilotsSafeEstimateYuan": "1.309280",
+      "authorizedEverTotalBudgetU": "500000000",
+      "billingAuthoritative": false
+    },
+    "methodology": {
+      "b4PairUsesSameV2TransportNote": true,
+      "c6UsesV1NoteNotComparableForPerformance": true,
+      "leadEditedOnlyOrchestrationTransportNoteBetweenRuns": true,
+      "rawStdoutForB4ExactlyMatchesDiskReceipt": true
+    }
+  },
+  "mainRepo": {
+    "head": "8f407ca126759aa7aa967fe6e1c89d163f10081e",
+    "statusShort": [
+      "?? .models.json.pf-route-backup-1797871168610-6678c6c3"
+    ]
+  },
+  "assertionsPassed": 231
+}

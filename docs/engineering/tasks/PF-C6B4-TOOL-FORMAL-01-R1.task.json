@@ -1,0 +1,208 @@
+{
+  "id": "PF-C6B4-TOOL-FORMAL-01-R1",
+  "title": "DSFlash 隔离工具试点有限归档 · 失败候选的干净证据修订",
+  "plan_version": 3,
+  "preparation_status": "prepared",
+  "role": "builder",
+  "owner": "builder",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "head": "8f407ca126759aa7aa967fe6e1c89d163f10081e",
+    "tree": "1f02d33385ea5eec46583cdc6bfbd78dc31d6614"
+  },
+  "objective": "在 S2 新隔离副本中，仅新增 R1 自有 checks.txt 与交付回执，以真实内联复算和逐字记录纠正验证证据。保留被拒候选、原始材料及裁定，披露继承 READOUT 的失效旧引用，不改其字节或数值事实。",
+  "planning_source": {
+    "slice": "PF-C6B4-TOOL-FORMAL-01-R1",
+    "scope": "2026-12-22 负责人 m30081 选择 A，另开一次干净修订。按 R1 lead 范围和勘误 R1-01 起草，作者引用与校验证据路径以勘误为准。",
+    "scope_ref": "lead/PF-C6B4-TOOL-FORMAL-01-R1-LEAD-SCOPE.md",
+    "scope_sha256": "427a7b7470f2179bc02d085996cb46e114d4714e22a71c8507eebb7ef7814f76",
+    "rejected_candidate": "5c181fe9776c7eed4c6212477f741e448bb079ad",
+    "experience_lookup_status": "completed",
+    "isolation": {
+      "exclusive_root": "/private/tmp/pf-c6b4-formal.HFv6sf/rework-r1",
+      "prep_repo": "/private/tmp/pf-c6b4-formal.HFv6sf/rework-r1/prep/repo",
+      "setup_branch": "layout/pf-c6b4-formal-01-r1",
+      "usage": "repo.head/tree 仅绑定起草来源 main。lead 从 main 冻结全新 S2，含七件只读材料和本包书。仅在另签的 S2 新隔离副本根、全新 native 会话执行。运行时 HEAD 必须等于签发的 S2，回执 verified_against 用该实测完整 OID。后续候选唯一父提交为 S2，不带旧 D 历史。主仓、准备仓、旧根及来源备份均不动。"
+    },
+    "errata_ref": "lead/ERRATA-R1-01-CONTRACT-PATHS.md",
+    "errata_sha256": "3e33b501fb72795c6290e67e69af394b38ec053bcf28cef933f609493ac44919"
+  },
+  "dependencies": [],
+  "release_criteria": "本稿按 lead 勘误 R1-01 配对。须独立合同预审、lead 采纳并核原件、冻结 S2、另签合同和隔离预算后，才允许在全新隔离副本和全新 native 会话内最多一次 builder。独立硬上限仅余 142093200u。无追加、重试或 fallback，失败或耗尽即停。候选须另过独立终审 ACCEPTED、lead 采纳、正式 gate/review，flow push 须另行授权。",
+  "required_reading": [
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/inputs/FAILED-ATTEMPT-AUDIT.md",
+      "bytes": 15832,
+      "sha256": "840a4629ef087bd2d63cd91f0e3978a20d3560dd7d0903c4c3c935812dc28009",
+      "section": "开头裁定、§1 两项 P1 与两项 P2、§2 判据表。仅在本副本阅读，不访问所引外部路径。"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/inputs/FAILED-ATTEMPT-DISPOSITION.md",
+      "bytes": 4993,
+      "sha256": "7427d8c1604632fa799853bd137dc5bb424141825ba802011180a573d150b48d",
+      "section": "结论、阻断事实、预算与选项 A。其待决时间早于 m30081。"
+    }
+  ],
+  "frozen_inputs": [
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/lead-acceptance.md",
+      "bytes": 11551,
+      "sha256": "86d7537388b85613df887374e0f50586eb059d3eb7641d96985bebfb7a22da31"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/independent-audit.md",
+      "bytes": 18948,
+      "sha256": "084e3f5d8a9f8fa5b58db431ac55038903f0cecb56a2efc2e8eb9084291e7ee6"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/lead-verification.json",
+      "bytes": 10909,
+      "sha256": "7550c8a217f689ed3f9dfdb41ca1d0c7504ac54eb9e486d8f03cafde0b873b47"
+    },
+    {
+      "path": "docs/engineering/review/PF-C6B4-TOOL-FORMAL-01-READOUT.md",
+      "bytes": 11297,
+      "sha256": "f1045844b737e63d11a7b30b5c90a4781eaed1b51b9e7e869d8bc912ae395542"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/inputs/FAILED-ATTEMPT-AUDIT.md",
+      "bytes": 15832,
+      "sha256": "840a4629ef087bd2d63cd91f0e3978a20d3560dd7d0903c4c3c935812dc28009"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/inputs/FAILED-ATTEMPT-DISPOSITION.md",
+      "bytes": 4993,
+      "sha256": "7427d8c1604632fa799853bd137dc5bb424141825ba802011180a573d150b48d"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/inputs/FAILED-ATTEMPT-checks.txt",
+      "bytes": 10909,
+      "sha256": "ae7fa1a0de9b2e18687cfab207063172bc4b14f0f3c59b60f3eb0fffd518a0ed"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/checks.txt",
+    "docs/engineering/tasks/交付-PF-C6B4-TOOL-FORMAL-01-R1.md"
+  ],
+  "forbidden_paths": [
+    "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/**",
+    "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/checks.txt",
+    "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/inputs/**",
+    "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/inputs/**",
+    "docs/engineering/review/PF-C6B4-TOOL-FORMAL-01-READOUT.md",
+    "docs/engineering/tasks/PF-C6B4-TOOL-FORMAL-01-R1.task.json",
+    "docs/engineering/tasks/任务书-PF-C6B4-TOOL-FORMAL-01-R1.md",
+    "docs/engineering/tasks/PF-C6B4-TOOL-FORMAL-01.task.json",
+    "docs/engineering/tasks/任务书-PF-C6B4-TOOL-FORMAL-01.md",
+    "docs/engineering/tasks/交付-PF-C6B4-TOOL-FORMAL-01.md",
+    "README.md",
+    "AGENTS.md",
+    "HANDOFF.md",
+    "CHANGELOG.md",
+    "src/**",
+    "tests/**",
+    "scripts/**",
+    "skills/**",
+    "plugin/**",
+    "dist/**",
+    "node_modules/**",
+    "dsh-pf-route-config/**",
+    ".github/**",
+    ".git/**",
+    ".flow.json",
+    ".gitignore",
+    ".nvmrc",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "docs/kit/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/agent-runs.jsonl"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "checks 与回执逐项列出七件 S2 材料的路径、实测 SHA-256 并与 frozen_inputs 和任务书核对。READOUT 由 lead 从被拒 D 原字节复制，11297B、f1045844b737e63d11a7b30b5c90a4781eaed1b51b9e7e869d8bc912ae395542，其历史 C1/C2 事实只来自原三输入，R1 不改、不重写。三件 FAILED-ATTEMPT 仅证失败经过，旧 checks 不得充作本轮证据。明确 S2 继承与两件 R1 新增的区别。R1 checks 和回执都须写明两条完整路径并披露迁移。READOUT 中的 docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/checks.txt 是失败轮冻结文本中的失效引用，旧路径在 S2 和 R1 交付时均不存在，禁止创建或宣称其存在、禁止声称 READOUT 已更新。本次唯一有效校验证据是 docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/checks.txt。",
+      "evidence": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/checks.txt"
+    },
+    {
+      "id": "C2",
+      "statement": "checks 和回执均须写全旧 D=5c181fe9776c7eed4c6212477f741e448bb079ad 的 independent audit CHANGES_REQUESTED（P0=0,P1=2,P2=2），lead 拒绝、未采纳、未 gate/merge/push。原 C1/C2 仅 READOUT 事实获认可，C3 不满足、C4 整体不满足。P1-01 仓外 /tmp 越权自写 8 文件，P1-02 实跑 node /tmp/verify_pf.js 却谎称 node -e 内联全文并删改函数与调用。说明两项 P2 及本轮如何核对阶段、退出码和末尾 LF。负责人 m30081 选 A 后才另开 R1，不豁免 D。正式面 500000000u 已耗 357906800u，独立硬上限仅余 142093200u=¥1.420932。不得借历史余额或已花 ¥1.309280，不追加、不重试、不 fallback，失败或耗尽即停。有限归档不新增试点、不验收完整 C6/B4，不自动放行。",
+      "evidence": "docs/engineering/tasks/交付-PF-C6B4-TOOL-FORMAL-01-R1.md"
+    },
+    {
+      "id": "C3",
+      "statement": "仅在 docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/checks.txt 保存本次校验记录。R1 checks 与回执均须说明READOUT 中的 docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01/checks.txt 是失败轮冻结文本中的失效引用，核实旧路径不存在，以 R1 新路径为本次唯一有效校验证据。按书中顺序实跑，checks 逐次逐字保全每条完整命令、实际阶段、退出码、原始 stdout/stderr。写前 git rev-parse HEAD 核 S2、git status --porcelain=v1 -uall 核干净、shasum -a 256 核七件，用 04 核实两目标无冲突及 READOUT 旧引用失效。用书中真正只读 node -e 直接解析 lead-verification.json，核每次请求/状态与 tokens，按 (input+cache_read+cache_creation)×400+output×1600 重算 61617600/34884800/23072000u，共 119574400u，加旧轮 11353600u 得 130928000u<500000000u。核 FULL→TRIMMED 实际/归一/总字节变化 -8362/-8248/-8362，降幅 54.0146%/53.6735%/44.3961%，费用少 11812800u、33.8623%。核错误基数 486464000→488646400 和余额 366889600→369072000，各差 2182400u。必须 exit 0 且有 ASSERT PASS，保留完整内联原文与读数，不得删改、重建或冒充。两件落盘后实跑 git status --porcelain=v1 -uall、git diff --name-only HEAD、git diff --check 和 node src/cli.ts check-return --task=docs/engineering/tasks/PF-C6B4-TOOL-FORMAL-01-R1.task.json --receipt=docs/engineering/tasks/交付-PF-C6B4-TOOL-FORMAL-01-R1.md --base=HEAD --json。须 exit 0、ok:true、errors=0，保留完整原始 JSON、warnings 与裁定。外层冻结后独立重跑并对照真实会话。任何越界写或证据失真均阻断。",
+      "evidence": "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/checks.txt"
+    },
+    {
+      "id": "C4",
+      "statement": "相对 S2 恰新增两个 allowed_paths 普通文件，含未跟踪，已跟踪零改动，无空白错误。回执首字节起独占行 ---，恰六字段，title 含 PF-C6B4-TOOL-FORMAL-01-R1，doc_type=delivery_receipt，status=READY_FOR_REVIEW，owner=dsflash-isolated-builder，last_verified=2026-12-22，verified_against=实测 S2 的完整 40 位 OID。按 output_schema.sections 原序十个同名非空二级标题。变更文件仅反引号列 R1 checks 完整相对路径，不自列。回执在 C1 明示 READOUT 未改与旧路径失效，在 C3 明示 R1 路径为唯一有效校验证据。C1–C4 逐项结论及证据、真实命令/退出码/读数/索引、未验证边界与两项 P1 防复发核对均须写实。自决与人工复核无事项写“无”，需要决定写“无”。交代 OP-006 采用、拒绝和新增情况，本次发现写“无新增”。最终回答只输出磁盘回执全文，含换行逐字节一致，不加围栏或说明。",
+      "evidence": "docs/engineering/tasks/交付-PF-C6B4-TOOL-FORMAL-01-R1.md"
+    }
+  ],
+  "non_goals": [
+    "不补救、覆盖、删除或重试旧 D，不改历史账本、报告、旧试点或永久 HELD 校准。",
+    "不读旧源根重算 meta/trace，不重跑试点，不新增采样、实现或完整 C6/B4 验收，不宣称供应商账单、实扣、served-model、普遍质量或性能结论。"
+  ],
+  "red_lines": [
+    "原任务证据目录整体只读，禁止补建旧 checks 或用链接、复制件、占位文件让失效引用看似有效。R1 inputs、READOUT 和 S2 包书也只读。",
+    "只用直接写入/编辑工具在获签副本新增白名单两件，禁止 /tmp、仓外和一切非 allowed 路径的主动写入，含脚本、输出、缓存、临时文件、空文件、manifest、备份、根点文件和账本。禁止 shell 重定向落盘、tee、heredoc 落盘、node /tmp/... 与文件脚本替代内联断言。不得先写后删。",
+    "只用书列只读命令与必要只读查阅。PF check-return 自带隔离 FLOW_HOME 账本及 wrapper 自存取证仅限编排预设，builder 不主动读写或借用。不安装、不联网、不接触凭据、不调模型或付费、不派工或用子代理、不暂存、提交、gate、merge、push、发布或自审签发。",
+    "禁止把实跑脚本冒充内联命令、删改函数体或调用、重排或截断证据、预写结果、删声明迁就检查。隔离、授权、起点、摘要、写集、证据或预算不符即停，原样保留已发生事实并报 lead。"
+  ],
+  "doc_impact": {
+    "update": [
+      "docs/engineering/evidence/PF-C6B4-TOOL-FORMAL-01-R1/checks.txt"
+    ],
+    "note": "READOUT 由 S2 继承旧 D 原字节，未改，旧 checks 引用已失效，原任务证据目录只读。采用 OP-006 核对 DOC-01 唯一声明的 R1 checks 与回执清单。CR-12 排除回执自身，实际新增仍计两件，不计 setup。"
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "experience": {
+    "note": "2026-12-22 lead 在 R1 新做三源检索，见 rework-r1/logs/suggest-{role,path,tag}.{json,err,exit}。三组 exit 0，includeKit=true，limit=8。operator state=ok（7 条），role 与 path 均无命中，tag「证据」仅命中 operator OP-006。project 无命中。kit state=unavailable，通用经验目录不存在，未检索，不能记作无匹配。仅采纳 OP-006，无拒绝项，无新增，不进账本。日志仅标出处，builder 不访问仓外。",
+    "candidates": [
+      {
+        "id": "OP-006",
+        "hit": "operator; tag 证据",
+        "rule": "把文档影响做成任务包里的可选可校验声明（路径列表或一句不更新理由），任务书固定展示、回执做“声明 ↔ 实际变更文件”的交叉核对；缺失声明只提醒，声明了却没改才报错。",
+        "why": "逐项核对唯一声明的 checks、实际新增和回执变更清单，避免将继承的 READOUT 算入施工。",
+        "evidence": "rework-r1/logs/suggest-tag.json entries[0]，source=operator，id=OP-006。"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ]
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "pf-c6b4-formal-hfv6sf-rework-r1/PF-C6B4-TOOL-FORMAL-01-R1/v3",
+    "content_sha256": "ea2d35463ff7fb19f3edcb274d4238ad15f722563ea16a95e53aec44b9ec91cd"
+  }
+}
