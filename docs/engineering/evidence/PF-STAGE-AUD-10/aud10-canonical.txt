@@ -1,0 +1,84 @@
+## task/book bytes at S9 and D
+S9 docs/engineering/tasks/PF-RUN-BUDGET-02.task.json bytes=24675 sha256=84038239480a76d78a55128d0cce2b579bb5f6abbc642393d3e24dbc015728fa blob=3f5ca6734a87845549ef1a671387912d3b92bc6a
+S9 docs/engineering/tasks/任务书-PF-RUN-BUDGET-02.md bytes=27865 sha256=f6b6813f44ba1ce3108f776db90e5be916b16013f818f8d06a58a443dd073cf7 blob=08325e6fd19ee260e591cdb5ac056f145de5319b
+S9 docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md ERROR Command failed: git show 735161787ad170bc553649532a9416cc30f68cb3:docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md
+D docs/engineering/tasks/PF-RUN-BUDGET-02.task.json bytes=24675 sha256=84038239480a76d78a55128d0cce2b579bb5f6abbc642393d3e24dbc015728fa blob=3f5ca6734a87845549ef1a671387912d3b92bc6a
+D docs/engineering/tasks/任务书-PF-RUN-BUDGET-02.md bytes=27865 sha256=f6b6813f44ba1ce3108f776db90e5be916b16013f818f8d06a58a443dd073cf7 blob=08325e6fd19ee260e591cdb5ac056f145de5319b
+D docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md bytes=15813 sha256=a6a5faffcc3ffc3f65a0fd13db66fa270869e66af4a263cc9582343266ce8969 blob=1d03392f527224fa1719bdf8bc266f72d05bebd5
+WT docs/engineering/tasks/PF-RUN-BUDGET-02.task.json bytes=24675 sha256=84038239480a76d78a55128d0cce2b579bb5f6abbc642393d3e24dbc015728fa
+WT docs/engineering/tasks/任务书-PF-RUN-BUDGET-02.md bytes=27865 sha256=f6b6813f44ba1ce3108f776db90e5be916b16013f818f8d06a58a443dd073cf7
+WT docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md bytes=15813 sha256=a6a5faffcc3ffc3f65a0fd13db66fa270869e66af4a263cc9582343266ce8969
+
+## authoring
+task.authoring={"seat":"Astra","output_ref":"astra-01/PF-RUN-BUDGET-02/v1","content_sha256":"8b5d4c3433a2d23e54e056766f1b6b21d322ee68acdf0bd07860a91a43882513"}
+canonical(S9)=8b5d4c3433a2d23e54e056766f1b6b21d322ee68acdf0bd07860a91a43882513
+canonical(D) =8b5d4c3433a2d23e54e056766f1b6b21d322ee68acdf0bd07860a91a43882513
+task.authoring.content_sha256=8b5d4c3433a2d23e54e056766f1b6b21d322ee68acdf0bd07860a91a43882513
+book frontmatter:
+title: "PF-RUN-BUDGET-02 · E1 剩余片：managed run 的显式预算闸生命周期接线"
+doc_type: task
+status: PREPARED_AWAITING_LEAD
+preparation_status: prepared
+author: Astra
+role: builder
+owner: builder
+reviewer: lead
+risk: L3
+review_level: L3
+read_only: false
+plan_version: 1
+last_verified: 2026-12-23
+verified_against: 911c0561d273f643ebf07b39abd2698b76a18ed1
+authoring:
+  seat: Astra
+  output_ref: astra-01/PF-RUN-BUDGET-02/v1
+  content_sha256: 8b5d4c3433a2d23e54e056766f1b6b21d322ee68acdf0bd07860a91a43882513
+task.authoring.seat="Astra" output_ref="astra-01/PF-RUN-BUDGET-02/v1" waiver=undefined
+task.role=builder read_only=false reviewer=lead owner=builder risk=L3
+
+## task allowed_paths (8)
+  src/core/run-budget.ts
+  src/commands/run-budget.ts
+  src/commands/managed-job.ts
+  src/cli.ts
+  tests/managed-job-budget.test.ts
+  tests/run-budget.test.ts
+  docs/engineering/evidence/PF-RUN-BUDGET-02/**
+  docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md
+forum? forbidden 101
+
+## doc_impact: {"note":"本包只新增 managed 预算接线 helper/CLI/测试证据与回执；run/job help 在 src/cli.ts 内更新。按 B1 口径不改 docs/DESIGN.md、AGENTS.md、skills 或既有文档，因此无必须更新的既有文档。"}
+delivery: {"requireCommit":true,"checkReturn":true,"base":"HEAD"}
+
+## receipt frontmatter at D
+title: 交付-PF-RUN-BUDGET-02
+doc_type: delivery_receipt
+status: DONE_WITH_UNVERIFIED
+owner: builder
+last_verified: 2026-12-23
+verified_against: 33c03b34e08f0e08132104f1371d6a1d1b21b284
+
+## 21 paths at D vs worktree
+diff count=21
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/C1.md blob=5f154452214164a8ce63faaccb7687b8dbcb40eb sha256=27f90f78f4861cec164beef97c814abef4f9f7611ae6ac604006e5c662204b14 bytes=3500 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/C2.md blob=35d6d96759e1059d6a140d915dd91ef7c78047cc sha256=a469c9690a08ffe26fa932ced90d6a55454f5a83a1c4b49d22e91354c36d0b82 bytes=4851 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/C3.md blob=4ec283b4fe864f3f405f3fde5ac7aa4c9b0cb859 sha256=6afe2d9d7ec726aa17cb0f52737fc7c64a15fa0d0740c5af5abda1fcfcdd07d6 bytes=4802 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/C4.md blob=10443eca0a565de2a5bf4e86b30e85e72fff6428 sha256=bb924813925c394d8fb1a432f70caac7b548a4f8d3d59b3ecc180e11632d2684 bytes=4222 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/C5.md blob=4cd7d538416e30fb594927574b6f18cc25c556ee sha256=d5bc0003f4978e370ccec33956b421124d843d9147c64c29c85ec3ac4f34a5fa bytes=4186 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/C6.md blob=30baee8baccec3b6e99710d5277200692a51a061 sha256=f1cf81a0e064d00c16e0e4ad0b48eb19fba4c015d0bae9d6d3c21f00b1386928 bytes=2938 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/docs-check.log blob=733e7fc7d15c23b5c0261c66a84e5f2c46a28c0e sha256=ee5f6bac44dbf2554824ef56597b66e9e5c321bc3d77afcdedf6db49664878a4 bytes=128 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/full-check.log blob=f29d418d7c3335e0f632253d259e7ab254e3b4e4 sha256=ab86e554eca98b53f45baf4a65e7f565991e713ed4dee178fa4cf6bf8e0febb0 bytes=295034 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/help.log blob=429b66d4bd3058b0c319549c3446663f32ef4921 sha256=370eca882fda086ff8822c8dfc05eb4c7855c3734f71d689f277cb435eb04719 bytes=29335 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/red-before-green.log blob=aaf7b87bde4fcb010b84130d45e493cc3e988019 sha256=2101badd43edfce8ed70e4ba2d5eaf025829d00675581c2101d46afa79235778 bytes=6245 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/scope-check.log blob=13548d4cc4d782e84c232a090abb4d773e2f74d8 sha256=2549181af4dcee8421ad406b83bc565190f9d03b7d0375d918c1d7da73a005f8 bytes=1175 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/targeted-tests.log blob=6f766c9c772780dfca773ca55355b1786cfe62d2 sha256=52d977d76edcc59481eb42a7c4235c59d780d3582b3fc6b4bf7a1620a411b897 bytes=8352 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/task-validate.log blob=3431aaa4927b70f283fd7e3f741a161c28c58518 sha256=e5eb49da43247f0f3351e7776be203794b73c37723b4287453c3ee140e886b30 bytes=260 wtMatch=true
+OK docs/engineering/evidence/PF-RUN-BUDGET-02/typecheck.log blob=0801d75ff5f15943984e808e4216b00827c39fdb sha256=885451107b43ca151e649ecaccc02df3176b531782513dd683a75bfed75b4e7e bytes=55 wtMatch=true
+OK docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md blob=1d03392f527224fa1719bdf8bc266f72d05bebd5 sha256=a6a5faffcc3ffc3f65a0fd13db66fa270869e66af4a263cc9582343266ce8969 bytes=15813 wtMatch=true
+OK src/cli.ts blob=378a1cb9d8b14e3c96e9f6c1278ed00012bf5be8 sha256=20de694bc637ffecc7db2136118f3c390e5d7c695c2b853ad859e9b3849fe289 bytes=180974 wtMatch=true
+OK src/commands/managed-job.ts blob=12005b856a5686ed50e70e833ef34f64effba895 sha256=e771258e62113e9a7eb1d3daee768ce75b097ee7f78fa1fdc55cac022a60c88b bytes=89815 wtMatch=true
+OK src/commands/run-budget.ts blob=6b85e5d2c22634084f9da7dc44296b5c5eb2e531 sha256=e88b21f8466f403da6c27572c6c6b4428cb05119b4265a5b948b3f82bd18d777 bytes=10540 wtMatch=true
+OK src/core/run-budget.ts blob=7b519cf0cb24d053a05d637f6bb59e143cae0384 sha256=ef236e677b8e693a3a1692c2507dabc238efe62fe90f2350fdbc76fe9dac3e97 bytes=2058 wtMatch=true
+OK tests/managed-job-budget.test.ts blob=3de01c3344d9d779961c2c8f40132160f3fd67f7 sha256=cab270762588232da0c60de3d9437646ffeb095b1b3f41fb29d5824c6b739099 bytes=54126 wtMatch=true
+OK tests/run-budget.test.ts blob=cdf9fd91068e6faf6ad7f86723a2af85d9933934 sha256=e1be07fe34e7e5d7bf20a1ef21f8675f26f512c941ee6538ad377c53bb1e5246 bytes=40242 wtMatch=true
+mismatch=0

@@ -1,0 +1,22 @@
+ docs/engineering/evidence/PF-RUN-BUDGET-02/C1.md   |   25 +
+ docs/engineering/evidence/PF-RUN-BUDGET-02/C2.md   |   31 +
+ docs/engineering/evidence/PF-RUN-BUDGET-02/C3.md   |   33 +
+ docs/engineering/evidence/PF-RUN-BUDGET-02/C4.md   |   31 +
+ docs/engineering/evidence/PF-RUN-BUDGET-02/C5.md   |   37 +
+ docs/engineering/evidence/PF-RUN-BUDGET-02/C6.md   |   23 +
+ .../evidence/PF-RUN-BUDGET-02/docs-check.log       |    6 +
+ .../evidence/PF-RUN-BUDGET-02/full-check.log       | 2422 ++++++++++++++++++++
+ .../engineering/evidence/PF-RUN-BUDGET-02/help.log |  259 +++
+ .../evidence/PF-RUN-BUDGET-02/red-before-green.log |   77 +
+ .../evidence/PF-RUN-BUDGET-02/scope-check.log      |   25 +
+ .../evidence/PF-RUN-BUDGET-02/targeted-tests.log   |   85 +
+ .../evidence/PF-RUN-BUDGET-02/task-validate.log    |    1 +
+ .../evidence/PF-RUN-BUDGET-02/typecheck.log        |    5 +
+ docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md  |  139 ++
+ src/cli.ts                                         |   24 +-
+ src/commands/managed-job.ts                        |  376 ++-
+ src/commands/run-budget.ts                         |   92 +-
+ src/core/run-budget.ts                             |    7 +
+ tests/managed-job-budget.test.ts                   | 1076 +++++++++
+ tests/run-budget.test.ts                           |   47 +-
+ 21 files changed, 4766 insertions(+), 55 deletions(-)

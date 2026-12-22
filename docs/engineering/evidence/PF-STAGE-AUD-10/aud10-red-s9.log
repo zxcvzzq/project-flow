@@ -1,0 +1,530 @@
+fatal: not a git repository (or any of the parent directories): .git
+✖ C1 input: missing --budget-ledger exits 2 with BUDGET_OPTIONS_INCOMPLETE and no side effects (317.525208ms)
+✖ C1 input: missing --budget-approval-ref exits 2 with BUDGET_OPTIONS_INCOMPLETE and no side effects (302.875292ms)
+✖ C1 input: empty ledger path exits 2 with BUDGET_LEDGER_EMPTY and no side effects (300.390459ms)
+✖ C1 input: empty approval ref exits 2 with BUDGET_APPROVAL_REF_INVALID and no side effects (297.20975ms)
+✖ C1 input: a missing ledger file exits 2 with LEDGER_NOT_FOUND and never initializes it (288.488667ms)
+✖ C1 input: a corrupt ledger exits 2 with the replay error code and unchanged bytes (299.053375ms)
+✖ C1 input: an approvalRef mismatch exits 2 with APPROVAL_REF_MISMATCH and no side effects (293.092ms)
+✔ C1 legacy: managed without budget flags keeps its output shape and never reads a ledger (893.235667ms)
+✔ C1: managed keeps its old exclusions against dry-run/profile/policy/run-evidence/run-continue (1074.212667ms)
+✖ C3: accept --cmd reserves before spawn and recover settles worst-case incomplete (297.566583ms)
+✖ C2: queued accept reserves nothing; job start reserves before launch and recover settles (293.754959ms)
+✖ C2/C3: quota handoff settles attempt 1 before reserving attempt 2 (290.005208ms)
+✖ C2: insufficient budget at quota handoff parks with the stable gate code and starts no attempt 2 (294.728583ms)
+✖ C2/C3: soft deadline takeover settles attempt 1 then reserves attempt 2 (295.57325ms)
+✖ C2/C3: hard deadline takeover settles attempt 1 then reserves attempt 2 (300.89325ms)
+✖ C3/C4: job cancel settles the active attempt once; repeat cancel does not double-charge (298.709125ms)
+✖ C3: job stop --drain freezes a running attempt, settles it worst-case and clears active (296.739375ms)
+✖ C2/C4: a local launch failure after a successful reserve settles worst-case and clears active (80.659209ms)
+✖ C3/C4: a settle failure blocks the succeeded terminal and the next candidate, parking with a stable code (295.391792ms)
+✖ C4: an already exceeded ledger rejects the reservation before any job exists (308.610292ms)
+✖ C4: an active reservation conflict on job start rejects before worktree/attempt_started/spawn (295.819084ms)
+✖ C3: an auth exit settles its reserved attempt once and never hands off (297.922125ms)
+✖ C3: a delivery_failed outcome still settles the reserved attempt worst-case (292.05675ms)
+✖ C3: usage-like stdout is never read as tokens; reason stays incomplete and charged equals perRequestCap (299.790333ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 2
+ℹ fail 22
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8450.96575
+
+✖ failing tests:
+
+test at tests/managed-job-budget.test.ts:328:1
+✖ C1 input: missing --budget-ledger exits 2 with BUDGET_OPTIONS_INCOMPLETE and no side effects (317.525208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'usage' !== 'input'
+  
+      at assertInputRejected (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:316:10)
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:335:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:339:1
+✖ C1 input: missing --budget-approval-ref exits 2 with BUDGET_OPTIONS_INCOMPLETE and no side effects (302.875292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'usage' !== 'input'
+  
+      at assertInputRejected (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:316:10)
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:346:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:350:1
+✖ C1 input: empty ledger path exits 2 with BUDGET_LEDGER_EMPTY and no side effects (300.390459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'usage' !== 'input'
+  
+      at assertInputRejected (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:316:10)
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:357:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:361:1
+✖ C1 input: empty approval ref exits 2 with BUDGET_APPROVAL_REF_INVALID and no side effects (297.20975ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'usage' !== 'input'
+  
+      at assertInputRejected (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:316:10)
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:368:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:372:1
+✖ C1 input: a missing ledger file exits 2 with LEDGER_NOT_FOUND and never initializes it (288.488667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'usage' !== 'input'
+  
+      at assertInputRejected (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:316:10)
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:378:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:382:1
+✖ C1 input: a corrupt ledger exits 2 with the replay error code and unchanged bytes (299.053375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'usage' !== 'input'
+  
+      at assertInputRejected (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:316:10)
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:389:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:393:1
+✖ C1 input: an approvalRef mismatch exits 2 with APPROVAL_REF_MISMATCH and no side effects (293.092ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'usage' !== 'input'
+  
+      at assertInputRejected (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:316:10)
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:400:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:451:1
+✖ C3: accept --cmd reserves before spawn and recover settles worst-case incomplete (297.566583ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"5361d5f9","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:466:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:529:1
+✖ C2: queued accept reserves nothing; job start reserves before launch and recover settles (293.754959ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"f26d2fe5","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:534:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:570:1
+✖ C2/C3: quota handoff settles attempt 1 before reserving attempt 2 (290.005208ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"4324fa7f","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:575:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:620:1
+✖ C2: insufficient budget at quota handoff parks with the stable gate code and starts no attempt 2 (294.728583ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"03149cb7","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:625:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:670:1
+✖ C2/C3: soft deadline takeover settles attempt 1 then reserves attempt 2 (295.57325ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"10f23289","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:675:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:713:1
+✖ C2/C3: hard deadline takeover settles attempt 1 then reserves attempt 2 (300.89325ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"3540b619","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:730:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:777:1
+✖ C3/C4: job cancel settles the active attempt once; repeat cancel does not double-charge (298.709125ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"ba92d984","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:782:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:814:1
+✖ C3: job stop --drain freezes a running attempt, settles it worst-case and clears active (296.739375ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"88b0d029","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:819:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:850:1
+✖ C2/C4: a local launch failure after a successful reserve settles worst-case and clears active (80.659209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:882:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:894:1
+✖ C3/C4: a settle failure blocks the succeeded terminal and the next candidate, parking with a stable code (295.391792ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"7829afb1","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:899:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:938:1
+✖ C4: an already exceeded ledger rejects the reservation before any job exists (308.610292ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"353f55de","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:950:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:970:1
+✖ C4: an active reservation conflict on job start rejects before worktree/attempt_started/spawn (295.819084ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"aa6617bc","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:975:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:999:1
+✖ C3: an auth exit settles its reserved attempt once and never hands off (297.922125ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"ff212cf5","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:1004:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:1021:1
+✖ C3: a delivery_failed outcome still settles the reserved attempt worst-case (292.05675ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"72bd508e","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:1026:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/managed-job-budget.test.ts:1044:1
+✖ C3: usage-like stdout is never read as tokens; reason stays incomplete and charged equals perRequestCap (299.790333ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"132c4799","error":{"code":"usage","message":"--managed cannot combine with --budget-ledger/--budget-approval-ref (managed-run budgeting is not wired in this change).","hint":"Retry with corrected arguments; run flow help for full usage."}}
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///private/tmp/aud10-s9-PGE7pA/tests/managed-job-budget.test.ts:1058:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

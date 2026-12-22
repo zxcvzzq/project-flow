@@ -1,0 +1,47 @@
+## diff entries 21 (A/M)
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/C1.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/C2.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/C3.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/C4.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/C5.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/C6.md
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/docs-check.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/full-check.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/help.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/red-before-green.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/scope-check.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/targeted-tests.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/task-validate.log
+A | allowed=true forbiddenMatch=false | docs/engineering/evidence/PF-RUN-BUDGET-02/typecheck.log
+A | allowed=true forbiddenMatch=false | docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md
+M | allowed=true forbiddenMatch=false | src/cli.ts
+M | allowed=true forbiddenMatch=false | src/commands/managed-job.ts
+M | allowed=true forbiddenMatch=false | src/commands/run-budget.ts
+M | allowed=true forbiddenMatch=false | src/core/run-budget.ts
+A | allowed=true forbiddenMatch=false | tests/managed-job-budget.test.ts
+M | allowed=true forbiddenMatch=false | tests/run-budget.test.ts
+A=16 M=5 notAllowed=0 forbiddenHit=0
+
+## receipt ## 变更文件 list
+listed count=20
+diffMinusReceipt count=20
+missingFromReceipt=[]
+extraInReceipt=[]
+doc_impact keys=note update=undefined
+
+## suspicious checks
+ls-tree modes: {"100644":20,"100755":1}
+100755: ["src/cli.ts"]
+
+## protected untouched check
+UNCHANGED src/core/budget-gate.ts
+UNCHANGED src/core/managed-job.ts
+UNCHANGED src/commands/run.ts
+UNCHANGED src/commands/job-supervisor.ts
+UNCHANGED tests/managed-job-cli.test.ts
+UNCHANGED docs/DESIGN.md
+UNCHANGED AGENTS.md
+UNCHANGED package.json
+UNCHANGED package-lock.json
+UNCHANGED gate.json
+UNCHANGED models.json

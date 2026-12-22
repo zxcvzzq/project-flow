@@ -1,0 +1,5 @@
+Missing job subcommand (status / list / recover / start / progress / notify / cancel / stop / resume).
+
+Usage: flow job <status|list|recover|start|progress|notify|cancel|stop|resume> [--run=<runId>] [--ledger-root=<dir>] [--cmd=<shell>] [--receiver-cmd=<shell>] [--seq=<n>] [--kind=<text>] [--now=<iso>] [--drain] [--max-wait=<ms>] [--json]
+  Managed-job console (02B3): status/list derive only from persisted events (no memory); recover is a one-shot driver pass (drains missed exits before deadline work, decides each reached deadline once, revoke → confirmed reap → freeze → replacement, quarantines late old outputs); notify uses the fail-closed DSH transport — without a named receiver it reports blocked and never fakes an ACK; stop closes intake (rollback point, --drain runs or freezes in-flight). Runs accepted with an explicit budget pair keep it in the frozen plan: start/recover/cancel/stop settle the reserved attempt worst-case (incomplete) and fail closed (stable gate code) on reserve rejection, settle error or exceeded; activePolls=0 by construction: nothing polls on a timer.
+Fix: retry with corrected arguments; run flow help for full usage.

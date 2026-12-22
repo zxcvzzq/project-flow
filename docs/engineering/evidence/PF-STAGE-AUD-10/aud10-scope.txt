@@ -1,0 +1,40 @@
+allowed_paths(8): ["src/core/run-budget.ts","src/commands/run-budget.ts","src/commands/managed-job.ts","src/cli.ts","tests/managed-job-budget.test.ts","tests/run-budget.test.ts","docs/engineering/evidence/PF-RUN-BUDGET-02/**","docs/engineering/tasks/交付-PF-RUN-BUDGET-02.md"]
+forbidden_paths count 101
+diff paths 21 allowed+notForbidden 21 bad 0
+forbidden sample kinds [
+  '.git/**',
+  'docs/kit/**',
+  'docs/engineering/plans/**',
+  'docs/engineering/review/**',
+  'docs/engineering/ledger/**',
+  'docs/engineering/experience/**',
+  'docs/engineering/audit/**',
+  'src/tools/**',
+  'plugin/**',
+  'skills/**',
+  'scripts/**',
+  'docs/engineering/evidence/PF-E1-ORIGINALS-01/**',
+  'docs/engineering/evidence/PF-E1-OWNER-REASON-02/**',
+  'docs/engineering/evidence/PF-E1-OWNER-RECORD-01/**',
+  'docs/engineering/evidence/PF-E1-OWNER-SEAL-01/**',
+  'docs/engineering/evidence/PF-E1-PREFLIGHT-01/**',
+  'docs/engineering/evidence/PF-E1-PROJECTION-01/**',
+  'docs/engineering/evidence/PF-E1-SOURCE-DRY-01/**',
+  'docs/engineering/evidence/PF-E1-FOUR-ENTRY-01/**',
+  'docs/engineering/evidence/PF-STAGE-AUD-04/**'
+]
+doc_impact keys [ 'note' ] update undefined
+binary numstat lines 0
+statusCount {"A":16,"M":5}
+modes ["000000->100644","100755->100755","100644->100644"] exec files ["src/cli.ts"]
+changed? src/core/budget-gate.ts false
+changed? src/core/managed-job.ts false
+changed? src/commands/run.ts false
+changed? src/commands/job-supervisor.ts false
+changed? tests/managed-job-cli.test.ts false
+changed? package.json false
+changed? package-lock.json false
+changed? AGENTS.md false
+changed? docs/DESIGN.md false
+changed? docs/engineering/tasks/PF-RUN-BUDGET-02.task.json false
+changed? docs/engineering/tasks/任务书-PF-RUN-BUDGET-02.md false
