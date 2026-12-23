@@ -1,0 +1,16 @@
+$ git grep -l 'PF-REFRESH-PANEL-01' -- docs/engineering .flow.json
+docs/engineering/plans/next-phase-20261222/LEAD-DECISION-2026-12-23-B4-R2-GO.md
+docs/engineering/plans/next-phase-20261222/PLAN.md
+docs/engineering/plans/next-phase-20261222/e3e4-readiness-2026-12-23.md
+"docs/engineering/review/\345\256\241\346\237\245-PF-TOKEN-02-EVAL-01-2026-12-23.md"
+docs/engineering/tasks/PF-REFRESH-PANEL-01-CLOSEOUT-AUD.task.json
+"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-REFRESH-PANEL-01-CLOSEOUT-AUD.md"
+$ git grep -l 'PF-REFRESH-PANEL-01' -- docs/engineering/tasks
+docs/engineering/tasks/PF-REFRESH-PANEL-01-CLOSEOUT-AUD.task.json
+"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-REFRESH-PANEL-01-CLOSEOUT-AUD.md"
+$ find docs/engineering/tasks -maxdepth 1 -iname '*REFRESH*' -print | sort
+docs/engineering/tasks/PF-REFRESH-PANEL-01-CLOSEOUT-AUD.task.json
+docs/engineering/tasks/任务书-PF-REFRESH-PANEL-01-CLOSEOUT-AUD.md
+ABSENT docs/engineering/tasks/PF-REFRESH-PANEL-01.task.json
+ABSENT docs/engineering/tasks/任务书-PF-REFRESH-PANEL-01.md
+ABSENT docs/engineering/tasks/交付-PF-REFRESH-PANEL-01.md

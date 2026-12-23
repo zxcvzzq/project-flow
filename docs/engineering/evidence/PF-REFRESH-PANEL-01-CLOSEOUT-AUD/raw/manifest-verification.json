@@ -1,0 +1,116 @@
+{
+  "root": "/private/tmp/pf-c5-live.fuYXhG",
+  "generatedBy": "raw/verify-manifest.mjs",
+  "manifest": {
+    "schema": "pf-c5-live-evidence-manifest.v1",
+    "generatedAt": "2026-12-21T17:08:57.481Z",
+    "rootField": "/private/tmp/pf-c5-live.fuYXhG",
+    "conclusion": "TECHNICAL_PASS_ISOLATED_REAL_REFRESH_ONLY",
+    "scopeNote": "One isolated real user refresh on a synthetic PF project; not product source change, formal gate, merge, push or full official C5 acceptance.",
+    "manifestExcludesItself": true,
+    "fileCount": 95,
+    "filesLength": 95,
+    "uniquePaths": 95,
+    "duplicatePaths": 0,
+    "includesManifestItself": false,
+    "includesSha256Sums": false
+  },
+  "totals": {
+    "entries": 95,
+    "safeRelativePaths": 95,
+    "regularFiles": 95,
+    "readable": 95,
+    "bytesMatch": 95,
+    "sha256Match": 95,
+    "missingOrError": 0,
+    "badPath": 0,
+    "nonRegular": 0
+  },
+  "archive": {
+    "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/evidence/PF-C5-LIVE-20261221",
+    "bytesMatch": 95,
+    "sha256Match": 95,
+    "mismatches": []
+  },
+  "sumsFile": {
+    "entries": 95,
+    "malformed": 0,
+    "onlyInSums": [],
+    "onlyInManifest": [],
+    "hashMismatchOrMalformed": []
+  },
+  "receiptShaFile": {
+    "content": "a5c62ae235a2b001009927f626243e541d7ad7dcc363c0b975be40c685ca1d4d  C5-LIVE-REAL-REFRESH-RECEIPT.md",
+    "parsedSha": "a5c62ae235a2b001009927f626243e541d7ad7dcc363c0b975be40c685ca1d4d",
+    "parsedFile": "C5-LIVE-REAL-REFRESH-RECEIPT.md",
+    "actualReceiptSha256": "a5c62ae235a2b001009927f626243e541d7ad7dcc363c0b975be40c685ca1d4d",
+    "matches": true
+  },
+  "coverage": {
+    "topLevel": [
+      "C5-LIVE-EVIDENCE-MANIFEST.json",
+      "C5-LIVE-EVIDENCE-SHA256SUMS",
+      "C5-LIVE-REAL-REFRESH-RECEIPT.md",
+      "C5-LIVE-RECEIPT.sha256",
+      "dsh-home",
+      "host.pid",
+      "logs",
+      "prepared-second-task.json",
+      "proxy",
+      "raw",
+      "run-live.sh",
+      "synthetic-root",
+      "tmp",
+      "work"
+    ],
+    "coveredTopSegments": [
+      "C5-LIVE-REAL-REFRESH-RECEIPT.md",
+      "raw",
+      "work"
+    ],
+    "uncoveredTopLevelEntries": [
+      "C5-LIVE-EVIDENCE-SHA256SUMS",
+      "C5-LIVE-RECEIPT.sha256",
+      "dsh-home",
+      "host.pid",
+      "logs",
+      "prepared-second-task.json",
+      "proxy",
+      "run-live.sh",
+      "synthetic-root",
+      "tmp"
+    ],
+    "topDirs": {
+      "dsh-home": {
+        "manifestEntries": 0,
+        "regularFilesOnDisk": null,
+        "note": "not traversed by design (possible credentials); no contents read"
+      },
+      "logs": {
+        "manifestEntries": 0,
+        "regularFilesOnDisk": 20
+      },
+      "proxy": {
+        "manifestEntries": 0,
+        "regularFilesOnDisk": 14
+      },
+      "raw": {
+        "manifestEntries": 87,
+        "regularFilesOnDisk": 127
+      },
+      "synthetic-root": {
+        "manifestEntries": 0,
+        "regularFilesOnDisk": 40
+      },
+      "tmp": {
+        "manifestEntries": 0,
+        "regularFilesOnDisk": 1
+      },
+      "work": {
+        "manifestEntries": 7,
+        "regularFilesOnDisk": 10
+      }
+    }
+  },
+  "mismatches": []
+}

@@ -1,0 +1,1948 @@
+{
+  "schema": "pf-c5-closeout-independent-recompute.v1",
+  "auditorScript": "raw/recompute.mjs",
+  "node": "v24.14.1",
+  "sourceRootReadOnly": "/private/tmp/pf-c5-live.fuYXhG",
+  "archiveReadOnly": "docs/engineering/evidence/PF-C5-LIVE-20261221",
+  "sessions": {
+    "before": {
+      "path": "raw/session-snapshots/before-refresh-83a.jsonl",
+      "bytes": 151000,
+      "sha256": "510b154b6f1326fdc5ded8f99b991a528d7643e190e93fc2cc68221e132467e9",
+      "lines": 29,
+      "trailingNewline": true,
+      "eventTypes": {
+        "agent/inbox/spliced": 2,
+        "approval/policy": 1,
+        "assistant/message": 3,
+        "permission/preset": 1,
+        "request/context": 1,
+        "request/header": 1,
+        "sandbox/mode": 1,
+        "session": 1,
+        "session/title": 1,
+        "step/end": 3,
+        "step/start": 3,
+        "system/message": 1,
+        "tool/call": 2,
+        "tool/result": 2,
+        "turn/end": 1,
+        "turn/start": 1,
+        "user/message": 4
+      }
+    },
+    "after": {
+      "path": "raw/session-snapshots/after-refresh-83a.jsonl",
+      "bytes": 184199,
+      "sha256": "af47f7f22108322a552ea865cd7ee14d0c6a883b21770fe8c12bb456cc13a2ba",
+      "lines": 42,
+      "trailingNewline": true,
+      "eventTypes": {
+        "agent/inbox/spliced": 4,
+        "approval/policy": 1,
+        "assistant/message": 5,
+        "permission/preset": 1,
+        "request/context": 1,
+        "request/header": 1,
+        "sandbox/mode": 1,
+        "session": 1,
+        "session/title": 1,
+        "step/end": 5,
+        "step/start": 5,
+        "system/message": 1,
+        "tool/call": 3,
+        "tool/result": 3,
+        "turn/end": 2,
+        "turn/start": 2,
+        "user/message": 5
+      }
+    },
+    "reopen": {
+      "path": "raw/session-snapshots/after-reopen-83a.jsonl",
+      "bytes": 184199,
+      "sha256": "af47f7f22108322a552ea865cd7ee14d0c6a883b21770fe8c12bb456cc13a2ba",
+      "lines": 42,
+      "trailingNewline": true,
+      "rowsDeepEqualAfter": true,
+      "rawBytesEqualAfter": true
+    },
+    "countDelta": 13,
+    "afterPrefix29DeepEqualBefore": true,
+    "appendedEventTypes": {
+      "agent/inbox/spliced": 2,
+      "assistant/message": 2,
+      "step/end": 2,
+      "step/start": 2,
+      "tool/call": 1,
+      "tool/result": 1,
+      "turn/end": 1,
+      "turn/start": 1,
+      "user/message": 1
+    },
+    "nextTurnEvents": [
+      {
+        "seq": 28,
+        "type": "agent/inbox/spliced",
+        "time": 1797872573311,
+        "iso": "2026-12-21T17:02:53.311Z"
+      },
+      {
+        "seq": 29,
+        "type": "turn/start",
+        "time": 1797872573315,
+        "iso": "2026-12-21T17:02:53.315Z",
+        "turn": 2
+      },
+      {
+        "seq": 30,
+        "type": "agent/inbox/spliced",
+        "time": 1797872573316,
+        "iso": "2026-12-21T17:02:53.316Z"
+      },
+      {
+        "seq": 31,
+        "type": "step/start",
+        "time": 1797872573495,
+        "iso": "2026-12-21T17:02:53.495Z",
+        "turn": 2,
+        "step": 1
+      },
+      {
+        "seq": 32,
+        "type": "user/message",
+        "time": 1797872573496,
+        "iso": "2026-12-21T17:02:53.496Z"
+      },
+      {
+        "seq": 33,
+        "type": "assistant/message",
+        "time": 1797872574364,
+        "iso": "2026-12-21T17:02:54.364Z",
+        "turn": 2,
+        "step": 1
+      },
+      {
+        "seq": 34,
+        "type": "tool/call",
+        "time": 1797872574366,
+        "iso": "2026-12-21T17:02:54.366Z",
+        "turn": 2,
+        "step": 1,
+        "callId": "call_00_ceGqqWBWAzVGO0kkBCoK8046",
+        "name": "mcp__project-flow__flow_project_status"
+      },
+      {
+        "seq": 35,
+        "type": "tool/result",
+        "time": 1797872574865,
+        "iso": "2026-12-21T17:02:54.865Z",
+        "turn": 2,
+        "step": 1
+      },
+      {
+        "seq": 36,
+        "type": "step/end",
+        "time": 1797872574866,
+        "iso": "2026-12-21T17:02:54.866Z",
+        "turn": 2,
+        "step": 1
+      },
+      {
+        "seq": 37,
+        "type": "step/start",
+        "time": 1797872574904,
+        "iso": "2026-12-21T17:02:54.904Z",
+        "turn": 2,
+        "step": 2
+      },
+      {
+        "seq": 38,
+        "type": "assistant/message",
+        "time": 1797872577656,
+        "iso": "2026-12-21T17:02:57.656Z",
+        "turn": 2,
+        "step": 2
+      },
+      {
+        "seq": 39,
+        "type": "step/end",
+        "time": 1797872577659,
+        "iso": "2026-12-21T17:02:57.659Z",
+        "turn": 2,
+        "step": 2
+      },
+      {
+        "seq": 40,
+        "type": "turn/end",
+        "time": 1797872577661,
+        "iso": "2026-12-21T17:02:57.661Z",
+        "turn": 2,
+        "reason": {
+          "kind": "completed"
+        }
+      }
+    ],
+    "newTurn": {
+      "starts": [
+        {
+          "seq": 29,
+          "turn": 2,
+          "time": "2026-12-21T17:02:53.315Z"
+        }
+      ],
+      "ends": [
+        {
+          "seq": 40,
+          "turn": 2,
+          "reason": {
+            "kind": "completed"
+          },
+          "time": "2026-12-21T17:02:57.661Z"
+        }
+      ]
+    },
+    "userMessages": {
+      "count": 1,
+      "events": [
+        {
+          "seq": 32,
+          "time": "2026-12-21T17:02:53.496Z",
+          "id": "4b0708f4-d1cc-42e1-a53f-7e524ed667c9",
+          "role": "user",
+          "source": {
+            "kind": "user",
+            "rpcId": "fba848d9-cb25-4d5a-94d1-3b38c270e11d",
+            "clientTimeZone": "Asia/Shanghai"
+          },
+          "text": "[genui-action] refresh-pf-status。用户刚刚在面板中触发了动作 \"refresh-pf-status\"，请根据组件数据执行相应操作，只输出一个 panel:true 的 dsh-ui 围栏来更新面板，回复文本至多一行 10 字以内的确认（如\"已刷新\"），不要解释、不要普通围栏。 组件数据: {\"type\":\"button\",\"label\":\"刷新 PF 状态\"}",
+          "surfaceOp": "append"
+        }
+      ]
+    },
+    "hostInbox": [
+      {
+        "seq": 28,
+        "time": "2026-12-21T17:02:53.311Z",
+        "target": "next-turn",
+        "removedCount": 0,
+        "inserted": [
+          {
+            "id": "4b0708f4-d1cc-42e1-a53f-7e524ed667c9",
+            "role": "user",
+            "source": {
+              "kind": "user",
+              "rpcId": "fba848d9-cb25-4d5a-94d1-3b38c270e11d",
+              "clientTimeZone": "Asia/Shanghai"
+            },
+            "text": "[genui-action] refresh-pf-status。用户刚刚在面板中触发了动作 \"refresh-pf-status\"，请根据组件数据执行相应操作，只输出一个 panel:true 的 dsh-ui 围栏来更新面板，回复文本至多一行 10 字以内的确认（如\"已刷新\"），不要解释、不要普通围栏。 组件数据: {\"type\":\"button\",\"label\":\"刷新 PF 状态\"}"
+          }
+        ]
+      },
+      {
+        "seq": 30,
+        "time": "2026-12-21T17:02:53.316Z",
+        "target": "next-turn",
+        "removedCount": 1,
+        "inserted": []
+      }
+    ],
+    "toolCalls": {
+      "count": 1,
+      "events": [
+        {
+          "seq": 34,
+          "time": "2026-12-21T17:02:54.366Z",
+          "callId": "call_00_ceGqqWBWAzVGO0kkBCoK8046",
+          "name": "mcp__project-flow__flow_project_status",
+          "rawArguments": "{\"root\": [\"/private/tmp/pf-c5-live.fuYXhG/synthetic-root\"]}",
+          "parsedArguments": {
+            "root": [
+              "/private/tmp/pf-c5-live.fuYXhG/synthetic-root"
+            ]
+          }
+        }
+      ]
+    },
+    "toolResults": {
+      "count": 1,
+      "events": [
+        {
+          "seq": 35,
+          "time": "2026-12-21T17:02:54.865Z",
+          "messageSource": {
+            "kind": "tool",
+            "callId": "call_00_ceGqqWBWAzVGO0kkBCoK8046"
+          },
+          "toolCallId": "call_00_ceGqqWBWAzVGO0kkBCoK8046",
+          "isError": false,
+          "contentTypes": [
+            "text"
+          ]
+        }
+      ]
+    },
+    "appendedControlCalls": 0,
+    "assistantMessages": [
+      {
+        "seq": 33,
+        "time": "2026-12-21T17:02:54.364Z",
+        "turn": 2,
+        "step": 1,
+        "usage": {
+          "inputTokens": 204,
+          "outputTokens": 63,
+          "cacheReadTokens": 25472,
+          "cacheWriteTokens": 0,
+          "totalTokens": 25739
+        },
+        "contentTypes": [
+          "tool-call"
+        ],
+        "toolCallNames": [
+          "mcp__project-flow__flow_project_status"
+        ],
+        "text": ""
+      },
+      {
+        "seq": 38,
+        "time": "2026-12-21T17:02:57.656Z",
+        "turn": 2,
+        "step": 2,
+        "usage": {
+          "inputTokens": 3396,
+          "outputTokens": 1037,
+          "cacheReadTokens": 25728,
+          "cacheWriteTokens": 0,
+          "totalTokens": 30161
+        },
+        "contentTypes": [
+          "text"
+        ],
+        "toolCallNames": [],
+        "text": "已刷新（整面替换）\n\n```dsh-ui\n{\"title\":\"PF C5 首次状态面板\",\"panel\":true,\"items\":[{\"type\":\"text\",\"content\":\"PF C5 合成夹具，原生面板数据来自真实 flow_project_status 刷新返回。\\nschema: project-status.v1\\nasOf: 2026-12-21T17:02:54.781Z\\nsnapshotId: d356cf6b010f0494\\nprojectId: prj-e670adc236\\nname: synth-c5-live\\n首个 worktree 的 HEAD 前八位：a68d20a0（wt-acba42e9）\"},{\"type\":\"text\",\"content\":\"扫描：授权根数量 1（/private/tmp/pf-c5-live.fuYXhG/synthetic-root）；scan.truncated: false；nextCursor: null（本次响应原值）。\"},{\"type\":\"table\",\"columns\":[\"阶段\",\"计划\",\"交付\",\"接受\"],\"rows\":[[\"C5-LIVE\",\"1（plannedCount，known）\",\"0（deliveredCount，known；枚举完整）\",\"0（acceptedCount，partial；reason: no verdict token found for: T-C5-LIVE-A; counted 0 there without claiming unadjudicated）\"],[\"C5-LIVE-B\",\"1（plannedCount，known）\",\"0（deliveredCount，known；枚举完整）\",\"0（acceptedCount，partial；reason: no verdict token found for: T-C5-LIVE-B; counted 0 there without claiming unadjudicated）\"],[\"unassigned\",\"0（plannedCount，known；枚举完整）\",\"0（deliveredCount，known；枚举完整）\",\"0（acceptedCount，known；枚举完整）\"]]},{\"type\":\"text\",\"content\":\"批次：C5-LIVE（任务 T-C5-LIVE-A）与 C5-LIVE-B（任务 T-C5-LIVE-B）；batchId 与 taskIds 均为 known。每个批次的 roleCounts 为 unknown，值 1（unknown）。\\n运行：unknown；reason: dispatch ledger missing in 1 of 1 worktree(s); missing ledger means unknown, never zero runs。\\n预算：T-C5-LIVE-A / C5-LIVE 与 T-C5-LIVE-B / C5-LIVE-B；软上限均为 30 分钟、硬上限均为 45 分钟（plan 为 known）。实际分钟均为 unknown；reason: no run recorded for this task yet。\\n阻塞：partial；返回值为空数组 []；reason: blockers for 2 task(s) not fully enumerable (T-C5-LIVE-A, T-C5-LIVE-B); empty does not mean none。\\n最新回执（latestReceipts）：0（known；枚举完整）。\\n最新裁决（latestDecisions）：0（partial）；reason: no verdict token found in any enumerated receipt; unenumerated receipts may carry more。\\n文档：2 份任务包。A：doc-26d201bc11（T-C5-LIVE-A / C5-LIVE；docCommit b1200dce8b2ee06e085ccccff5967faff5635a84；targetHead a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1）；B：doc-b6160207d6（T-C5-LIVE-B / C5-LIVE-B；docCommit 与 targetHead 均为 a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1）。两份文档的 lastVerified、verifiedAgainst、freshness 均为 unknown；reason: no verified_against declared; the applicability scope is unknown。\\n证据：6 条（task-package × 2、flow-config × 1、git-head × 1、task-package × 2）。\"},{\"type\":\"callout\",\"tone\":\"warning\",\"content\":\"诊断：ledger-missing × 1。reason: no dispatch ledger found in any worktree; run absence is unknown, not zero。\\n仅限本次响应返回的诊断命中，不代表所有扫描类别已完整枚举；nextCursor=null 也不能推断全库枚举完整。\"},{\"type\":\"text\",\"content\":\"刷新面板: 整面替换（不追加）\"},{\"type\":\"button\",\"label\":\"刷新 PF 状态\",\"action\":\"refresh-pf-status\"},{\"type\":\"callout\",\"tone\":\"warning\",\"content\":\"点击会向模型发送刷新请求，可能产生推理费用，刷新结果以返回的快照为准。点击由宿主把 [genui-action] 作为用户消息交给模型，可能触发模型推理、数据外发和费用；会话忙碌或结束时动作可能丢失，点击不等于读取成功或通知。\"}]}\n```"
+      }
+    ],
+    "header": {
+      "onlyRows": 1,
+      "seq": 12,
+      "time": "2026-12-21T16:55:53.354Z",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-flash",
+      "maxTokens": 4096,
+      "reasoningEffort": "off",
+      "presentInBeforePrefix": true,
+      "newHeaderRowsInTurn2": 0,
+      "requestContext": {
+        "seq": 13,
+        "provider": "deepseek-official",
+        "model": "deepseek-v4-flash",
+        "contextWindow": 131072
+      }
+    },
+    "compressed": {
+      "before-refresh-session-83a94655-9b7b-4c0f-a5a3-696d75c81a61.zstd": {
+        "path": "raw/session-snapshots/before-refresh-session-83a94655-9b7b-4c0f-a5a3-696d75c81a61.zstd",
+        "bytes": 52257,
+        "sha256": "25d818292f5f9f76ceaff10da6b171f1650e99813dc4c7e0838707b05d0fc19b"
+      },
+      "after-refresh-83a.zstd": {
+        "path": "raw/session-snapshots/after-refresh-83a.zstd",
+        "bytes": 61802,
+        "sha256": "f84399a9a406dbf8bdc910260dcb242be5e1be2b7684e2a99455192a86f028aa"
+      },
+      "after-reopen-83a.zstd": {
+        "path": "raw/session-snapshots/after-reopen-83a.zstd",
+        "bytes": 61802,
+        "sha256": "f84399a9a406dbf8bdc910260dcb242be5e1be2b7684e2a99455192a86f028aa"
+      },
+      "afterBytesEqualReopen": true
+    }
+  },
+  "payloads": {
+    "initialFromBeforeSeq17": {
+      "asOf": "2026-12-21T16:55:54.719Z",
+      "snapshotId": "063986361bdc7fb1",
+      "schema": "project-status.v1",
+      "ok": true,
+      "nextCursor": null,
+      "scanTruncated": false,
+      "roots": [
+        "/private/tmp/pf-c5-live.fuYXhG/synthetic-root"
+      ],
+      "projectId": "prj-e670adc236",
+      "name": "synth-c5-live",
+      "head": {
+        "value": "b1200dce8b2ee06e085ccccff5967faff5635a84",
+        "state": "known",
+        "reason": null,
+        "evidenceIds": [
+          "ev-prj-e670adc236-git-head-wt-acba42e9"
+        ]
+      },
+      "worktreeObservedAt": "2026-12-21T16:55:54.719Z",
+      "stages": [
+        {
+          "id": "C5-LIVE",
+          "plannedCount": {
+            "value": 1,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-A"
+            ]
+          },
+          "deliveredCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-A"
+            ]
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "partial",
+            "reason": "no verdict token found for: T-C5-LIVE-A; counted 0 there without claiming unadjudicated",
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-A"
+            ]
+          }
+        },
+        {
+          "id": "unassigned",
+          "plannedCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": []
+          },
+          "deliveredCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": []
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": []
+          }
+        }
+      ],
+      "evidenceCount": 4,
+      "evidenceKindsAndDocIds": [
+        {
+          "kind": "task-package",
+          "docId": "doc-26d201bc11"
+        },
+        {
+          "kind": "flow-config",
+          "docId": ".flow.json"
+        },
+        {
+          "kind": "git-head",
+          "docId": null
+        },
+        {
+          "kind": "task-package",
+          "docId": "T-C5-LIVE-A"
+        }
+      ],
+      "diagnostics": [
+        {
+          "projectId": "prj-e670adc236",
+          "code": "ledger-missing",
+          "count": 1,
+          "reason": "no dispatch ledger found in any worktree; run absence is unknown, not zero",
+          "path": null
+        }
+      ]
+    },
+    "beforeClickCliAfterB": {
+      "asOf": "2026-12-21T16:59:29.794Z",
+      "snapshotId": "d356cf6b010f0494",
+      "schema": "project-status.v1",
+      "ok": true,
+      "nextCursor": null,
+      "scanTruncated": false,
+      "roots": [
+        "/private/tmp/pf-c5-live.fuYXhG/synthetic-root"
+      ],
+      "projectId": "prj-e670adc236",
+      "name": "synth-c5-live",
+      "head": {
+        "value": "a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1",
+        "state": "known",
+        "reason": null,
+        "evidenceIds": [
+          "ev-prj-e670adc236-git-head-wt-acba42e9"
+        ]
+      },
+      "worktreeObservedAt": "2026-12-21T16:59:29.794Z",
+      "stages": [
+        {
+          "id": "C5-LIVE",
+          "plannedCount": {
+            "value": 1,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-A"
+            ]
+          },
+          "deliveredCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-A"
+            ]
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "partial",
+            "reason": "no verdict token found for: T-C5-LIVE-A; counted 0 there without claiming unadjudicated",
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-A"
+            ]
+          }
+        },
+        {
+          "id": "C5-LIVE-B",
+          "plannedCount": {
+            "value": 1,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-B"
+            ]
+          },
+          "deliveredCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-B"
+            ]
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "partial",
+            "reason": "no verdict token found for: T-C5-LIVE-B; counted 0 there without claiming unadjudicated",
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-B"
+            ]
+          }
+        },
+        {
+          "id": "unassigned",
+          "plannedCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": []
+          },
+          "deliveredCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": []
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": []
+          }
+        }
+      ],
+      "evidenceCount": 6,
+      "evidenceKindsAndDocIds": [
+        {
+          "kind": "task-package",
+          "docId": "doc-26d201bc11"
+        },
+        {
+          "kind": "task-package",
+          "docId": "doc-b6160207d6"
+        },
+        {
+          "kind": "flow-config",
+          "docId": ".flow.json"
+        },
+        {
+          "kind": "git-head",
+          "docId": null
+        },
+        {
+          "kind": "task-package",
+          "docId": "T-C5-LIVE-A"
+        },
+        {
+          "kind": "task-package",
+          "docId": "T-C5-LIVE-B"
+        }
+      ],
+      "diagnostics": [
+        {
+          "projectId": "prj-e670adc236",
+          "code": "ledger-missing",
+          "count": 1,
+          "reason": "no dispatch ledger found in any worktree; run absence is unknown, not zero",
+          "path": null
+        }
+      ]
+    },
+    "refreshToolResultSeq35": {
+      "asOf": "2026-12-21T17:02:54.781Z",
+      "snapshotId": "d356cf6b010f0494",
+      "schema": "project-status.v1",
+      "ok": true,
+      "nextCursor": null,
+      "scanTruncated": false,
+      "roots": [
+        "/private/tmp/pf-c5-live.fuYXhG/synthetic-root"
+      ],
+      "projectId": "prj-e670adc236",
+      "name": "synth-c5-live",
+      "head": {
+        "value": "a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1",
+        "state": "known",
+        "reason": null,
+        "evidenceIds": [
+          "ev-prj-e670adc236-git-head-wt-acba42e9"
+        ]
+      },
+      "worktreeObservedAt": "2026-12-21T17:02:54.781Z",
+      "stages": [
+        {
+          "id": "C5-LIVE",
+          "plannedCount": {
+            "value": 1,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-A"
+            ]
+          },
+          "deliveredCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-A"
+            ]
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "partial",
+            "reason": "no verdict token found for: T-C5-LIVE-A; counted 0 there without claiming unadjudicated",
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-A"
+            ]
+          }
+        },
+        {
+          "id": "C5-LIVE-B",
+          "plannedCount": {
+            "value": 1,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-B"
+            ]
+          },
+          "deliveredCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-B"
+            ]
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "partial",
+            "reason": "no verdict token found for: T-C5-LIVE-B; counted 0 there without claiming unadjudicated",
+            "evidenceIds": [
+              "ev-prj-e670adc236-task-T-C5-LIVE-B"
+            ]
+          }
+        },
+        {
+          "id": "unassigned",
+          "plannedCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": []
+          },
+          "deliveredCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": []
+          },
+          "acceptedCount": {
+            "value": 0,
+            "state": "known",
+            "reason": null,
+            "evidenceIds": []
+          }
+        }
+      ],
+      "evidenceCount": 6,
+      "evidenceKindsAndDocIds": [
+        {
+          "kind": "task-package",
+          "docId": "doc-26d201bc11"
+        },
+        {
+          "kind": "task-package",
+          "docId": "doc-b6160207d6"
+        },
+        {
+          "kind": "flow-config",
+          "docId": ".flow.json"
+        },
+        {
+          "kind": "git-head",
+          "docId": null
+        },
+        {
+          "kind": "task-package",
+          "docId": "T-C5-LIVE-A"
+        },
+        {
+          "kind": "task-package",
+          "docId": "T-C5-LIVE-B"
+        }
+      ],
+      "diagnostics": [
+        {
+          "projectId": "prj-e670adc236",
+          "code": "ledger-missing",
+          "count": 1,
+          "reason": "no dispatch ledger found in any worktree; run absence is unknown, not zero",
+          "path": null
+        }
+      ]
+    },
+    "afterBFileEqualsToolPayload": false,
+    "refreshToolFileEqualsToolPayload": true,
+    "afterBVsToolChanged": [
+      {
+        "pointer": "/asOf",
+        "old": "2026-12-21T16:59:29.794Z",
+        "new": "2026-12-21T17:02:54.781Z"
+      },
+      {
+        "pointer": "/projects/0/worktrees/0/observedAt",
+        "old": "2026-12-21T16:59:29.794Z",
+        "new": "2026-12-21T17:02:54.781Z"
+      }
+    ],
+    "afterBVsToolChangedCount": 2,
+    "initialVsAfterBChangedCount": 40,
+    "initialVsToolChangedCount": 40,
+    "initialVsToolChangedPointersByFamily": [
+      "/asOf",
+      "/evidence/*",
+      "/evidence/*/docId",
+      "/evidence/*/id",
+      "/evidence/*/kind",
+      "/evidence/*/locator",
+      "/evidence/*/revision",
+      "/projects/*/batches/evidenceIds/*",
+      "/projects/*/batches/value/*",
+      "/projects/*/blockers/reason",
+      "/projects/*/budget/evidenceIds/*",
+      "/projects/*/budget/value/*",
+      "/projects/*/currentBatchIds/evidenceIds/*",
+      "/projects/*/currentBatchIds/value/*",
+      "/projects/*/documents/*",
+      "/projects/*/documents/*/targetHead",
+      "/projects/*/stages/*",
+      "/projects/*/stages/*/acceptedCount/evidenceIds/*",
+      "/projects/*/stages/*/acceptedCount/reason",
+      "/projects/*/stages/*/acceptedCount/state",
+      "/projects/*/stages/*/deliveredCount/evidenceIds/*",
+      "/projects/*/stages/*/evidenceIds/*",
+      "/projects/*/stages/*/id",
+      "/projects/*/stages/*/plannedCount/evidenceIds/*",
+      "/projects/*/stages/*/plannedCount/value",
+      "/projects/*/worktrees/*/head/value",
+      "/projects/*/worktrees/*/observedAt",
+      "/snapshotId"
+    ]
+  },
+  "panel": {
+    "replyTextOutsideFence": "已刷新（整面替换）",
+    "extractedFromSessionFenceEqualsSnapshottedFinalSpecJson": true,
+    "topLevelKeys": [
+      "title",
+      "panel",
+      "items"
+    ],
+    "title": "PF C5 首次状态面板",
+    "panel": true,
+    "hasOwnAppend": false,
+    "itemsCount": 8,
+    "itemTypes": [
+      "text",
+      "text",
+      "table",
+      "text",
+      "callout",
+      "text",
+      "button",
+      "callout"
+    ],
+    "table": {
+      "type": "table",
+      "columns": [
+        "阶段",
+        "计划",
+        "交付",
+        "接受"
+      ],
+      "rows": [
+        [
+          "C5-LIVE",
+          "1（plannedCount，known）",
+          "0（deliveredCount，known；枚举完整）",
+          "0（acceptedCount，partial；reason: no verdict token found for: T-C5-LIVE-A; counted 0 there without claiming unadjudicated）"
+        ],
+        [
+          "C5-LIVE-B",
+          "1（plannedCount，known）",
+          "0（deliveredCount，known；枚举完整）",
+          "0（acceptedCount，partial；reason: no verdict token found for: T-C5-LIVE-B; counted 0 there without claiming unadjudicated）"
+        ],
+        [
+          "unassigned",
+          "0（plannedCount，known；枚举完整）",
+          "0（deliveredCount，known；枚举完整）",
+          "0（acceptedCount，known；枚举完整）"
+        ]
+      ]
+    },
+    "buttons": [
+      {
+        "type": "button",
+        "label": "刷新 PF 状态",
+        "action": "refresh-pf-status"
+      }
+    ],
+    "warnings": [
+      {
+        "type": "callout",
+        "tone": "warning",
+        "content": "诊断：ledger-missing × 1。reason: no dispatch ledger found in any worktree; run absence is unknown, not zero。\n仅限本次响应返回的诊断命中，不代表所有扫描类别已完整枚举；nextCursor=null 也不能推断全库枚举完整。"
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "content": "点击会向模型发送刷新请求，可能产生推理费用，刷新结果以返回的快照为准。点击由宿主把 [genui-action] 作为用户消息交给模型，可能触发模型推理、数据外发和费用；会话忙碌或结束时动作可能丢失，点击不等于读取成功或通知。"
+      }
+    ],
+    "texts": [
+      "PF C5 合成夹具，原生面板数据来自真实 flow_project_status 刷新返回。\nschema: project-status.v1\nasOf: 2026-12-21T17:02:54.781Z\nsnapshotId: d356cf6b010f0494\nprojectId: prj-e670adc236\nname: synth-c5-live\n首个 worktree 的 HEAD 前八位：a68d20a0（wt-acba42e9）",
+      "扫描：授权根数量 1（/private/tmp/pf-c5-live.fuYXhG/synthetic-root）；scan.truncated: false；nextCursor: null（本次响应原值）。",
+      "批次：C5-LIVE（任务 T-C5-LIVE-A）与 C5-LIVE-B（任务 T-C5-LIVE-B）；batchId 与 taskIds 均为 known。每个批次的 roleCounts 为 unknown，值 1（unknown）。\n运行：unknown；reason: dispatch ledger missing in 1 of 1 worktree(s); missing ledger means unknown, never zero runs。\n预算：T-C5-LIVE-A / C5-LIVE 与 T-C5-LIVE-B / C5-LIVE-B；软上限均为 30 分钟、硬上限均为 45 分钟（plan 为 known）。实际分钟均为 unknown；reason: no run recorded for this task yet。\n阻塞：partial；返回值为空数组 []；reason: blockers for 2 task(s) not fully enumerable (T-C5-LIVE-A, T-C5-LIVE-B); empty does not mean none。\n最新回执（latestReceipts）：0（known；枚举完整）。\n最新裁决（latestDecisions）：0（partial）；reason: no verdict token found in any enumerated receipt; unenumerated receipts may carry more。\n文档：2 份任务包。A：doc-26d201bc11（T-C5-LIVE-A / C5-LIVE；docCommit b1200dce8b2ee06e085ccccff5967faff5635a84；targetHead a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1）；B：doc-b6160207d6（T-C5-LIVE-B / C5-LIVE-B；docCommit 与 targetHead 均为 a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1）。两份文档的 lastVerified、verifiedAgainst、freshness 均为 unknown；reason: no verified_against declared; the applicability scope is unknown。\n证据：6 条（task-package × 2、flow-config × 1、git-head × 1、task-package × 2）。",
+      "刷新面板: 整面替换（不追加）"
+    ],
+    "dom": [
+      {
+        "observation": "live-refresh/03-refresh-visible-before-click",
+        "chars": 4460,
+        "lines": 87,
+        "sha256": "905547fbd79bef0ae3f1bbc3c2c77b90f45dd914d452042d08f0ab390a38552a",
+        "buttonCount": 58,
+        "refreshButtons": [
+          {
+            "text": "刷新 PF 状态",
+            "aria": null,
+            "rect": [
+              461,
+              781.765625,
+              111.59375,
+              36.890625
+            ]
+          }
+        ],
+        "completedMarkers": 3,
+        "markers": {
+          "oldSnapshot": true,
+          "oldAsOf": true,
+          "newSnapshot": false,
+          "newAsOf": false,
+          "newHeadPrefix": false,
+          "newStageId": false,
+          "newStagePartialReason": false,
+          "refreshConfirmation": false,
+          "wholeReplaceText": true,
+          "clickWarning": true,
+          "oldHeadString": true
+        }
+      },
+      {
+        "observation": "live-refresh/final-observed",
+        "chars": 5161,
+        "lines": 97,
+        "sha256": "1165e80fa935299cda8cbcaea99cd528a1227a25507817b363e9019fbaabbde9",
+        "buttonCount": 69,
+        "refreshButtons": [
+          {
+            "text": "刷新 PF 状态",
+            "aria": null,
+            "rect": [
+              461,
+              781.9375,
+              111.59375,
+              36.890625
+            ]
+          }
+        ],
+        "completedMarkers": 5,
+        "markers": {
+          "oldSnapshot": false,
+          "oldAsOf": false,
+          "newSnapshot": true,
+          "newAsOf": true,
+          "newHeadPrefix": true,
+          "newStageId": true,
+          "newStagePartialReason": true,
+          "refreshConfirmation": true,
+          "wholeReplaceText": true,
+          "clickWarning": true,
+          "oldHeadString": true
+        }
+      },
+      {
+        "observation": "reopen-after-refresh/02-expanded-after-refresh",
+        "chars": 5162,
+        "lines": 97,
+        "sha256": "f783c760986667a425231ea71f9d37ea72e7d9bc19064b2a47c63f30db3a7a9e",
+        "buttonCount": 69,
+        "refreshButtons": [
+          {
+            "text": "刷新 PF 状态",
+            "aria": null,
+            "rect": [
+              461,
+              1603.9375,
+              111.59375,
+              36.890625
+            ]
+          }
+        ],
+        "completedMarkers": 5,
+        "markers": {
+          "oldSnapshot": false,
+          "oldAsOf": false,
+          "newSnapshot": true,
+          "newAsOf": true,
+          "newHeadPrefix": true,
+          "newStageId": true,
+          "newStagePartialReason": true,
+          "refreshConfirmation": true,
+          "wholeReplaceText": true,
+          "clickWarning": true,
+          "oldHeadString": true
+        }
+      }
+    ],
+    "oldHeadContextsInFinalDomText": [
+      "文档：2 份任务包。A：doc-26d201bc11（T-C5-LIVE-A / C5-LIVE；docCommit b1200dce8b2ee06e085ccccff5967faff5635a84；targetHead a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1）；B：doc-b6160207d6（T-C5-LIVE-B / C5-LIVE-B；docCommit 与 targetHead 均为 a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1）。两份文档的 lastVerified、verifiedAgainst、freshness 均为 unknown；reason: no verified_against declared; the applicability scope is unknown。"
+    ],
+    "oldHeadOnlyAsDocumentHistory": true,
+    "reopenedFreshReadbackHasNewValuesAndNoOldSnapshotOrAsOf": true,
+    "beforeHasOldAndNotNew": true
+  },
+  "images": [
+    {
+      "observation": "live-refresh/03-refresh-visible-before-click",
+      "bytes": 285999,
+      "sha256": "f41a0d76641a55a3b8dce6d7887777efc07c04cad95842194f1c3e5e20b9909f",
+      "pngSignatureHex": "89504e470d0a1a0a",
+      "width": 1680,
+      "height": 1100,
+      "colorType": 2
+    },
+    {
+      "observation": "live-refresh/final-observed",
+      "bytes": 210271,
+      "sha256": "d047102aa934b2edce512bea3d5c4c68c3aaeb73619eff1d051f63721dda1b15",
+      "pngSignatureHex": "89504e470d0a1a0a",
+      "width": 1680,
+      "height": 1100,
+      "colorType": 2
+    },
+    {
+      "observation": "reopen-after-refresh/02-expanded-after-refresh",
+      "bytes": 188028,
+      "sha256": "10d0628f97a82b94856b39ef826b903987eefa08098a37a58a6b3e8ce588b5b1",
+      "pngSignatureHex": "89504e470d0a1a0a",
+      "width": 1680,
+      "height": 1100,
+      "colorType": 2
+    }
+  ],
+  "budget": {
+    "beforeLedger": {
+      "bytes": 1623,
+      "sha256": "dcad2a99b889437efa9604b701e590a18aa87a0600b1bd3d6cc0142cd62abe7c",
+      "lines": 6,
+      "events": [
+        {
+          "seq": 1,
+          "ts": "2026-12-21T16:55:53.407Z",
+          "event": "admit",
+          "id": "req-0001",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "49323200",
+          "chargeU": null
+        },
+        {
+          "seq": 2,
+          "ts": "2026-12-21T16:55:54.230Z",
+          "event": "finalize",
+          "id": "req-0001",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "49323200",
+          "chargeU": "8772000"
+        },
+        {
+          "seq": 3,
+          "ts": "2026-12-21T16:55:54.820Z",
+          "event": "admit",
+          "id": "req-0003",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "52293600",
+          "chargeU": null
+        },
+        {
+          "seq": 4,
+          "ts": "2026-12-21T16:55:57.394Z",
+          "event": "finalize",
+          "id": "req-0003",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "52293600",
+          "chargeU": "10875200"
+        },
+        {
+          "seq": 5,
+          "ts": "2026-12-21T16:55:57.454Z",
+          "event": "admit",
+          "id": "req-0005",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "53568000",
+          "chargeU": null
+        },
+        {
+          "seq": 6,
+          "ts": "2026-12-21T16:55:59.763Z",
+          "event": "finalize",
+          "id": "req-0005",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "53568000",
+          "chargeU": "11213600"
+        }
+      ]
+    },
+    "afterLedger": {
+      "bytes": 2876,
+      "sha256": "fbbbdeaf27df9ba0859afddb5da582c82cbec2ea55a61bc9f72d0ad8a99885c9",
+      "lines": 11,
+      "events": [
+        {
+          "seq": 1,
+          "ts": "2026-12-21T16:55:53.407Z",
+          "event": "admit",
+          "id": "req-0001",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "49323200",
+          "chargeU": null
+        },
+        {
+          "seq": 2,
+          "ts": "2026-12-21T16:55:54.230Z",
+          "event": "finalize",
+          "id": "req-0001",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "49323200",
+          "chargeU": "8772000"
+        },
+        {
+          "seq": 3,
+          "ts": "2026-12-21T16:55:54.820Z",
+          "event": "admit",
+          "id": "req-0003",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "52293600",
+          "chargeU": null
+        },
+        {
+          "seq": 4,
+          "ts": "2026-12-21T16:55:57.394Z",
+          "event": "finalize",
+          "id": "req-0003",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "52293600",
+          "chargeU": "10875200"
+        },
+        {
+          "seq": 5,
+          "ts": "2026-12-21T16:55:57.454Z",
+          "event": "admit",
+          "id": "req-0005",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "53568000",
+          "chargeU": null
+        },
+        {
+          "seq": 6,
+          "ts": "2026-12-21T16:55:59.763Z",
+          "event": "finalize",
+          "id": "req-0005",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "53568000",
+          "chargeU": "11213600"
+        },
+        {
+          "seq": 7,
+          "ts": "2026-12-21T17:01:10.558Z",
+          "event": "reject",
+          "id": null,
+          "status": 405,
+          "reason": "method_not_allowed",
+          "model": null,
+          "reservationU": null,
+          "chargeU": null
+        },
+        {
+          "seq": 8,
+          "ts": "2026-12-21T17:02:53.540Z",
+          "event": "admit",
+          "id": "req-0008",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "55026800",
+          "chargeU": null
+        },
+        {
+          "seq": 9,
+          "ts": "2026-12-21T17:02:54.361Z",
+          "event": "finalize",
+          "id": "req-0008",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "55026800",
+          "chargeU": "10371200"
+        },
+        {
+          "seq": 10,
+          "ts": "2026-12-21T17:02:54.915Z",
+          "event": "admit",
+          "id": "req-0010",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "59603200",
+          "chargeU": null
+        },
+        {
+          "seq": 11,
+          "ts": "2026-12-21T17:02:57.654Z",
+          "event": "finalize",
+          "id": "req-0010",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "59603200",
+          "chargeU": "13308800"
+        }
+      ]
+    },
+    "afterPrefixBeforeEquals": true,
+    "immediatelyBeforeClick": {
+      "bytes": 1789,
+      "sha256": "005f92c8d22fdd5919070acee85d2417caaca3781e473962087831eb8f92ce3c",
+      "lines": 7,
+      "events": [
+        {
+          "seq": 1,
+          "ts": "2026-12-21T16:55:53.407Z",
+          "event": "admit",
+          "id": "req-0001",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "49323200",
+          "chargeU": null
+        },
+        {
+          "seq": 2,
+          "ts": "2026-12-21T16:55:54.230Z",
+          "event": "finalize",
+          "id": "req-0001",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "49323200",
+          "chargeU": "8772000"
+        },
+        {
+          "seq": 3,
+          "ts": "2026-12-21T16:55:54.820Z",
+          "event": "admit",
+          "id": "req-0003",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "52293600",
+          "chargeU": null
+        },
+        {
+          "seq": 4,
+          "ts": "2026-12-21T16:55:57.394Z",
+          "event": "finalize",
+          "id": "req-0003",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "52293600",
+          "chargeU": "10875200"
+        },
+        {
+          "seq": 5,
+          "ts": "2026-12-21T16:55:57.454Z",
+          "event": "admit",
+          "id": "req-0005",
+          "status": null,
+          "reason": null,
+          "model": "deepseek-v4-flash",
+          "reservationU": "53568000",
+          "chargeU": null
+        },
+        {
+          "seq": 6,
+          "ts": "2026-12-21T16:55:59.763Z",
+          "event": "finalize",
+          "id": "req-0005",
+          "status": 200,
+          "reason": null,
+          "model": null,
+          "reservationU": "53568000",
+          "chargeU": "11213600"
+        },
+        {
+          "seq": 7,
+          "ts": "2026-12-21T17:01:10.558Z",
+          "event": "reject",
+          "id": null,
+          "status": 405,
+          "reason": "method_not_allowed",
+          "model": null,
+          "reservationU": null,
+          "chargeU": null
+        }
+      ]
+    },
+    "immediatelyBeforeClickEqualsAfterPrefix7": true,
+    "recomputed": {
+      "budgetU": "200000000",
+      "chargedBeforeU": "30860800",
+      "chargedAfterU": "54540800",
+      "refreshDeltaU": "23680000",
+      "remainingU": "145459200",
+      "beforeAdmitted": 3,
+      "beforeFinalized": 3,
+      "afterAdmitted": 5,
+      "afterFinalized": 5,
+      "afterRejected": 1,
+      "outstandingReservedU": "0",
+      "heldWorstCase": 0
+    },
+    "matchesBeforeSummary": {
+      "committedU": true,
+      "remainingU": true,
+      "admitted": true,
+      "finalized": true,
+      "rejected": true
+    },
+    "matchesAfterSummary": {
+      "committedU": true,
+      "remainingU": true,
+      "admitted": true,
+      "finalized": true,
+      "rejected": true
+    },
+    "refreshAdmissions": [
+      {
+        "seq": 8,
+        "at": "2026-12-21T17:02:53.540Z",
+        "id": "req-0008",
+        "model": "deepseek-v4-flash",
+        "bodyBytes": 121183,
+        "maxTokens": 4096,
+        "reservationU": "55026800",
+        "stream": true
+      },
+      {
+        "seq": 10,
+        "at": "2026-12-21T17:02:54.915Z",
+        "id": "req-0010",
+        "model": "deepseek-v4-flash",
+        "bodyBytes": 132624,
+        "maxTokens": 4096,
+        "reservationU": "59603200",
+        "stream": true
+      }
+    ],
+    "refreshFinalizations": [
+      {
+        "seq": 9,
+        "at": "2026-12-21T17:02:54.361Z",
+        "id": "req-0008",
+        "status": 200,
+        "outcome": "usage_settled_local_upper_estimate",
+        "chargeU": "10371200",
+        "reservationU": "55026800",
+        "releasedU": "44655600",
+        "usage": {
+          "input_tokens": 204,
+          "output_tokens": 63,
+          "cache_read_input_tokens": 25472,
+          "cache_creation_input_tokens": 0
+        },
+        "stopSeen": true,
+        "overrun": false
+      },
+      {
+        "seq": 11,
+        "at": "2026-12-21T17:02:57.654Z",
+        "id": "req-0010",
+        "status": 200,
+        "outcome": "usage_settled_local_upper_estimate",
+        "chargeU": "13308800",
+        "reservationU": "59603200",
+        "releasedU": "46294400",
+        "usage": {
+          "input_tokens": 3396,
+          "output_tokens": 1037,
+          "cache_read_input_tokens": 25728,
+          "cache_creation_input_tokens": 0
+        },
+        "stopSeen": true,
+        "overrun": false
+      }
+    ],
+    "rejections": [
+      {
+        "seq": 7,
+        "ts": "2026-12-21T17:01:10.558Z",
+        "status": 405,
+        "reason": "method_not_allowed",
+        "model": null,
+        "bodyBytes": 0,
+        "reservationU": null,
+        "chargeU": null
+      }
+    ],
+    "rejectLiesAfterClickStart": [
+      {
+        "seq": 7,
+        "ts": "2026-12-21T17:01:10.558Z",
+        "insideClickToTurnEnd": false
+      }
+    ],
+    "recomputeFromUsage": [
+      {
+        "id": "req-0001",
+        "input_tokens": 21678,
+        "output_tokens": 63,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "totalInput": "21678",
+        "recordedChargeU": "8772000",
+        "highRateUncachedSafetyFormulaU": "8772000",
+        "equals": true
+      },
+      {
+        "id": "req-0003",
+        "input_tokens": 2252,
+        "output_tokens": 826,
+        "cache_read_input_tokens": 21632,
+        "cache_creation_input_tokens": 0,
+        "totalInput": "23884",
+        "recordedChargeU": "10875200",
+        "highRateUncachedSafetyFormulaU": "10875200",
+        "equals": true
+      },
+      {
+        "id": "req-0005",
+        "input_tokens": 186,
+        "output_tokens": 818,
+        "cache_read_input_tokens": 24576,
+        "cache_creation_input_tokens": 0,
+        "totalInput": "24762",
+        "recordedChargeU": "11213600",
+        "highRateUncachedSafetyFormulaU": "11213600",
+        "equals": true
+      },
+      {
+        "id": "req-0008",
+        "input_tokens": 204,
+        "output_tokens": 63,
+        "cache_read_input_tokens": 25472,
+        "cache_creation_input_tokens": 0,
+        "totalInput": "25676",
+        "recordedChargeU": "10371200",
+        "highRateUncachedSafetyFormulaU": "10371200",
+        "equals": true
+      },
+      {
+        "id": "req-0010",
+        "input_tokens": 3396,
+        "output_tokens": 1037,
+        "cache_read_input_tokens": 25728,
+        "cache_creation_input_tokens": 0,
+        "totalInput": "29124",
+        "recordedChargeU": "13308800",
+        "highRateUncachedSafetyFormulaU": "13308800",
+        "equals": true
+      }
+    ],
+    "rawSessionUsageMatchesLedger": [
+      {
+        "id": "req-0008",
+        "assistantSeq": 33,
+        "rawUsage": {
+          "inputTokens": 204,
+          "outputTokens": 63,
+          "cacheReadTokens": 25472,
+          "cacheWriteTokens": 0,
+          "totalTokens": 25739
+        },
+        "ledgerUsage": {
+          "input_tokens": 204,
+          "output_tokens": 63,
+          "cache_read_input_tokens": 25472,
+          "cache_creation_input_tokens": 0
+        },
+        "equal": true
+      },
+      {
+        "id": "req-0010",
+        "assistantSeq": 38,
+        "rawUsage": {
+          "inputTokens": 3396,
+          "outputTokens": 1037,
+          "cacheReadTokens": 25728,
+          "cacheWriteTokens": 0,
+          "totalTokens": 30161
+        },
+        "ledgerUsage": {
+          "input_tokens": 3396,
+          "output_tokens": 1037,
+          "cache_read_input_tokens": 25728,
+          "cache_creation_input_tokens": 0
+        },
+        "equal": true
+      }
+    ],
+    "sealedAfterProxyLedgerEqual": true,
+    "sealedAfterProxySummaryEqual": true,
+    "liveProxyLedgerFiledNow": {
+      "path": "proxy/budget-ledger.jsonl",
+      "bytes": 2876,
+      "sha256": "fbbbdeaf27df9ba0859afddb5da582c82cbec2ea55a61bc9f72d0ad8a99885c9"
+    },
+    "liveProxySummaryFiledNow": {
+      "path": "proxy/budget-summary.json",
+      "bytes": 843,
+      "sha256": "eb18312889808d97e4cc913ea8d2248a08673e446b0c651312a669c24d809af6"
+    },
+    "afterProxyLedgerRowsEqual": true,
+    "billingAuthoritative": false,
+    "note": "Local conservative authorization ledger only; not a provider bill, not proof of actual charge or served model.",
+    "pricing": {
+      "basis": "published max-price snapshot, deliberately multiplied by safety factor",
+      "inputMissUPerToken": "200",
+      "outputUPerToken": "800",
+      "safetyMultiplier": "2",
+      "highPeakSnapshotFenPerMillion": {
+        "cacheHit": 4,
+        "inputMiss": 200,
+        "output": 800
+      }
+    }
+  },
+  "derivatives": {
+    "evaluationTopKeys": [
+      "schema",
+      "evaluatedAt",
+      "sourceEvidence",
+      "probe",
+      "sessionEvidence",
+      "genui",
+      "ui",
+      "technicalChecksPass"
+    ],
+    "evaluationTechnicalChecksPass": true,
+    "evaluationVerdict": null,
+    "sessionAnalysisTopKeys": [
+      "schema",
+      "generatedAt",
+      "beforeSha256",
+      "afterSha256",
+      "checks",
+      "beforeToolCalls",
+      "actionMessages",
+      "flowArgs",
+      "turnsStarted",
+      "turnEnds",
+      "answerRecords",
+      "toolResultTexts",
+      "deltaSummary"
+    ],
+    "note": "derived outputs were not used as proof; raw JSONL, payloads, ledger, and DOM/image files were read above"
+  },
+  "residuals": {
+    "liveProbeResult": {
+      "schema": "pf-c5-refresh-probe.v1",
+      "startedAt": "2026-12-21T17:02:44.144Z",
+      "clicked": true,
+      "outcome": "not_started",
+      "before": {
+        "snapshotPresent": true,
+        "oldHeadPresent": true,
+        "newSnapshotPresent": false,
+        "newHeadPresent": false,
+        "completedCount": 3
+      },
+      "clickStartedAt": "2026-12-21T17:02:53.252Z",
+      "clickReturnedAt": "2026-12-21T17:02:53.302Z",
+      "immediate": {
+        "newSnapshotPresent": false,
+        "completedCount": 3
+      },
+      "endedAt": "2026-12-21T17:03:47.124Z",
+      "error": "page.waitForTimeout: Target page, context or browser has been closed"
+    },
+    "precheckResult": {
+      "schema": "pf-c5-refresh-probe.v1",
+      "startedAt": "2026-12-21T17:01:54.311Z",
+      "clicked": false,
+      "outcome": "not_started",
+      "endedAt": "2026-12-21T17:02:02.423Z",
+      "error": "expected exactly one visible refresh button, got 2"
+    },
+    "reopenSummary": {
+      "schema": "pf-c5-reopen-after-refresh.v1",
+      "observedAt": "2026-12-21T17:04:59.868Z",
+      "blocked": [],
+      "headings": {
+        "snapshot": "d356cf6b010f0494",
+        "newAsOf": "2026-12-21T17:02:54.781Z",
+        "oldSnapshot": "063986361bdc7fb1",
+        "newHeadPrefix": "a68d20a0",
+        "newStage": "C5-LIVE-B",
+        "oldSnapshotAbsent": true,
+        "refreshActionMessagePresent": true,
+        "completedCount": 5
+      },
+      "chars": 2907,
+      "expandedChars": 5162
+    },
+    "reopenSummaryHash": {
+      "path": "raw/reopen-after-refresh/summary.json",
+      "bytes": 447,
+      "sha256": "b9a20bdd1b4c0e58505057cd4e5feffffa89d6bb33eeefe2c2d64a155b209b8c"
+    },
+    "budgetComparison": {
+      "schema": "pf-c5-live-budget-comparison.v1",
+      "note": "Local conservative hard-stop credit estimate, not a provider bill, amount actually paid, served-model attestation or tail-charge proof.",
+      "budgetU": "200000000",
+      "unitYuan": "1e-8",
+      "budgetYuan": "2",
+      "beforeCommittedU": "30860800",
+      "beforeCommittedYuan": "0.308608",
+      "afterCommittedU": "54540800",
+      "afterCommittedYuan": "0.545408",
+      "refreshDeltaU": "23680000",
+      "refreshDeltaYuan": "0.2368",
+      "remainingU": "145459200",
+      "remainingYuan": "1.454592",
+      "admittedBefore": 3,
+      "admittedAfter": 5,
+      "finalizedBefore": 3,
+      "finalizedAfter": 5,
+      "outstandingReservedU": "0",
+      "heldWorstCase": 0,
+      "overrun": false,
+      "modelRequests": [
+        {
+          "seq": 1,
+          "at": "2026-12-21T16:55:53.407Z",
+          "model": "deepseek-v4-flash",
+          "maxTokens": 4096,
+          "bodyBytes": 106924,
+          "reservationU": "49323200"
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-21T16:55:54.820Z",
+          "model": "deepseek-v4-flash",
+          "maxTokens": 4096,
+          "bodyBytes": 114350,
+          "reservationU": "52293600"
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-21T16:55:57.454Z",
+          "model": "deepseek-v4-flash",
+          "maxTokens": 4096,
+          "bodyBytes": 117536,
+          "reservationU": "53568000"
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-21T17:02:53.540Z",
+          "model": "deepseek-v4-flash",
+          "maxTokens": 4096,
+          "bodyBytes": 121183,
+          "reservationU": "55026800"
+        },
+        {
+          "seq": 10,
+          "at": "2026-12-21T17:02:54.915Z",
+          "model": "deepseek-v4-flash",
+          "maxTokens": 4096,
+          "bodyBytes": 132624,
+          "reservationU": "59603200"
+        }
+      ],
+      "settledCharges": [
+        {
+          "seq": 2,
+          "status": 200,
+          "localizedUpperEstimateU": "8772000",
+          "stopSeen": true
+        },
+        {
+          "seq": 4,
+          "status": 200,
+          "localizedUpperEstimateU": "10875200",
+          "stopSeen": true
+        },
+        {
+          "seq": 6,
+          "status": 200,
+          "localizedUpperEstimateU": "11213600",
+          "stopSeen": true
+        },
+        {
+          "seq": 9,
+          "status": 200,
+          "localizedUpperEstimateU": "10371200",
+          "stopSeen": true
+        },
+        {
+          "seq": 11,
+          "status": 200,
+          "localizedUpperEstimateU": "13308800",
+          "stopSeen": true
+        }
+      ],
+      "localRejectedEvents": [
+        {
+          "seq": 7,
+          "status": 405,
+          "reason": "method_not_allowed"
+        }
+      ],
+      "billingAuthoritative": false
+    },
+    "progressRows": [
+      {
+        "t": "2026-12-21T17:02:53.252Z",
+        "stage": "preconditions_verified",
+        "collapsedChars": 2657,
+        "expandedChars": 4460,
+        "refreshCount": 1,
+        "buttonBox": {
+          "x": 461,
+          "y": 781.765625,
+          "width": 111.59375,
+          "height": 36.890625
+        },
+        "before": {
+          "snapshotPresent": true,
+          "oldHeadPresent": true,
+          "newSnapshotPresent": false,
+          "newHeadPresent": false,
+          "completedCount": 3
+        },
+        "blocked": 0
+      },
+      {
+        "t": "2026-12-21T17:02:53.302Z",
+        "stage": "click_dispatched_exactly_once",
+        "clickStartedAt": "2026-12-21T17:02:53.252Z",
+        "clickReturnedAt": "2026-12-21T17:02:53.302Z"
+      },
+      {
+        "t": "2026-12-21T17:02:54.453Z",
+        "stage": "state_change",
+        "elapsedMs": 514,
+        "pollNo": 1,
+        "newSnap": false,
+        "newHead": false,
+        "newStage": false,
+        "oldSnap": true,
+        "oldHead": true,
+        "completedCount": 3,
+        "refreshed": false,
+        "done": false,
+        "textChars": 4810
+      },
+      {
+        "t": "2026-12-21T17:02:57.997Z",
+        "stage": "state_change",
+        "elapsedMs": 4058,
+        "pollNo": 8,
+        "newSnap": true,
+        "newHead": true,
+        "newStage": true,
+        "oldSnap": false,
+        "oldHead": true,
+        "completedCount": 5,
+        "refreshed": false,
+        "done": true,
+        "textChars": 5161
+      },
+      {
+        "t": "2026-12-21T17:03:47.182Z",
+        "stage": "ERROR",
+        "clicked": true,
+        "error": "page.waitForTimeout: Target page, context or browser has been closed"
+      }
+    ],
+    "precheckIncidentMentions405": true,
+    "liveExitFileText": "2\n",
+    "precheckExitFileText": "2\n",
+    "liveStdoutEndsWithError": "{\"t\":\"2026-12-21T17:03:47.182Z\",\"stage\":\"ERROR\",\"clicked\":true,\"error\":\"page.waitForTimeout: Target page, context or browser has been closed\"}",
+    "precheckStdout": "{\"t\":\"2026-12-21T17:02:02.458Z\",\"stage\":\"ERROR\",\"clicked\":false,\"error\":\"expected exactly one visible refresh button, got 2\"}",
+    "sourceLines": {
+      "catchExitCode2": [
+        "}catch(e){",
+        "result.endedAt=new Date().toISOString(); result.error=safeText(e?.message||String(e)).slice(0,1000);",
+        "try{ if(browser) await browser.close(); }catch{}",
+        "try{writeFileSync(outdir+'/refresh-result.json',JSON.stringify(result,null,2));}catch{}",
+        "log('ERROR',{clicked:result.clicked,error:result.error});",
+        "process.exitCode=2;"
+      ],
+      "oldHeadIsASuccessCriterion": [
+        "const newSnap=text.includes('d356cf6b010f0494'), newHead=text.includes('a68d20a0'), newStage=text.includes('C5-LIVE-B'), oldSnap=text.includes('063986361bdc7fb1'), oldHead=text.includes('b1200dce');",
+        "const newSnap=f.text.includes('d356cf6b010f0494'), newHead=f.text.includes('a68d20a0'), newStage=f.text.includes('C5-LIVE-B'), oldSnap=f.text.includes('063986361bdc7fb1'), oldHead=f.text.includes('b1200dce');"
+      ]
+    }
+  },
+  "keyFileHashes": [
+    {
+      "path": "C5-LIVE-EVIDENCE-MANIFEST.json",
+      "bytes": 17492,
+      "sha256": "1756db21c631fee05d010ac729da82c5456071bfc582d7b50cf53a5879742555"
+    },
+    {
+      "path": "C5-LIVE-EVIDENCE-SHA256SUMS",
+      "bytes": 10356,
+      "sha256": "bcb5cb7e1cb87214aca7956c5c62a80112927752050cd377aa43dea28fb705fc"
+    },
+    {
+      "path": "C5-LIVE-RECEIPT.sha256",
+      "bytes": 98,
+      "sha256": "5313653d7997081ecb34b6292f81a03fd28ab745b672f2eb947725ffcf287578"
+    },
+    {
+      "path": "C5-LIVE-REAL-REFRESH-RECEIPT.md",
+      "bytes": 10863,
+      "sha256": "a5c62ae235a2b001009927f626243e541d7ad7dcc363c0b975be40c685ca1d4d"
+    },
+    {
+      "path": "raw/session-snapshots/before-refresh-83a.jsonl",
+      "bytes": 151000,
+      "sha256": "510b154b6f1326fdc5ded8f99b991a528d7643e190e93fc2cc68221e132467e9"
+    },
+    {
+      "path": "raw/session-snapshots/after-refresh-83a.jsonl",
+      "bytes": 184199,
+      "sha256": "af47f7f22108322a552ea865cd7ee14d0c6a883b21770fe8c12bb456cc13a2ba"
+    },
+    {
+      "path": "raw/session-snapshots/after-reopen-83a.jsonl",
+      "bytes": 184199,
+      "sha256": "af47f7f22108322a552ea865cd7ee14d0c6a883b21770fe8c12bb456cc13a2ba"
+    },
+    {
+      "path": "raw/session-snapshots/before-refresh-session-83a94655-9b7b-4c0f-a5a3-696d75c81a61.zstd",
+      "bytes": 52257,
+      "sha256": "25d818292f5f9f76ceaff10da6b171f1650e99813dc4c7e0838707b05d0fc19b"
+    },
+    {
+      "path": "raw/session-snapshots/after-refresh-83a.zstd",
+      "bytes": 61802,
+      "sha256": "f84399a9a406dbf8bdc910260dcb242be5e1be2b7684e2a99455192a86f028aa"
+    },
+    {
+      "path": "raw/session-snapshots/after-reopen-83a.zstd",
+      "bytes": 61802,
+      "sha256": "f84399a9a406dbf8bdc910260dcb242be5e1be2b7684e2a99455192a86f028aa"
+    },
+    {
+      "path": "raw/budget-before-refresh-ledger.jsonl",
+      "bytes": 1623,
+      "sha256": "dcad2a99b889437efa9604b701e590a18aa87a0600b1bd3d6cc0142cd62abe7c"
+    },
+    {
+      "path": "raw/budget-after-refresh-ledger.jsonl",
+      "bytes": 2876,
+      "sha256": "fbbbdeaf27df9ba0859afddb5da582c82cbec2ea55a61bc9f72d0ad8a99885c9"
+    },
+    {
+      "path": "raw/budget-before-refresh-summary.json",
+      "bytes": 843,
+      "sha256": "91dbca47000f689a99fde92ee19107e3d612a6ee703354227d47c089d0db990f"
+    },
+    {
+      "path": "raw/budget-after-refresh-summary.json",
+      "bytes": 843,
+      "sha256": "eb18312889808d97e4cc913ea8d2248a08673e446b0c651312a669c24d809af6"
+    },
+    {
+      "path": "raw/budget-immediately-before-click-observation.jsonl",
+      "bytes": 1789,
+      "sha256": "005f92c8d22fdd5919070acee85d2417caaca3781e473962087831eb8f92ce3c"
+    },
+    {
+      "path": "proxy/budget-ledger.jsonl",
+      "bytes": 2876,
+      "sha256": "fbbbdeaf27df9ba0859afddb5da582c82cbec2ea55a61bc9f72d0ad8a99885c9"
+    },
+    {
+      "path": "proxy/budget-summary.json",
+      "bytes": 843,
+      "sha256": "eb18312889808d97e4cc913ea8d2248a08673e446b0c651312a669c24d809af6"
+    },
+    {
+      "path": "raw/live-refresh/03-refresh-visible-before-click.png",
+      "bytes": 285999,
+      "sha256": "f41a0d76641a55a3b8dce6d7887777efc07c04cad95842194f1c3e5e20b9909f"
+    },
+    {
+      "path": "raw/live-refresh/final-observed.png",
+      "bytes": 210271,
+      "sha256": "d047102aa934b2edce512bea3d5c4c68c3aaeb73619eff1d051f63721dda1b15"
+    },
+    {
+      "path": "raw/reopen-after-refresh/02-expanded-after-refresh.png",
+      "bytes": 188028,
+      "sha256": "10d0628f97a82b94856b39ef826b903987eefa08098a37a58a6b3e8ce588b5b1"
+    },
+    {
+      "path": "raw/live-refresh/refresh-final-spec.json",
+      "bytes": 3992,
+      "sha256": "e066b7524281997f2bb965a7da1e45cf35a42f886dbb9cabd32e1f7234d8ac29"
+    },
+    {
+      "path": "raw/live-refresh/refresh-tool-result.json",
+      "bytes": 10026,
+      "sha256": "6f6f717659c4d3866a20c98a5428c75f6c087b409ff93c523bbdee11acb598b1"
+    },
+    {
+      "path": "raw/after-B-status.json",
+      "bytes": 10027,
+      "sha256": "c206d9ce1f2ea41d77bcba67dfea9f5acece5ec216d13fbb9cc37c0b23be5b2c"
+    },
+    {
+      "path": "raw/live-refresh/evaluation.json",
+      "bytes": 10829,
+      "sha256": "3cd7c6d1ace0a8bcaabfba1a1a75806a61ec1ea68b6d17a3d49665703765817b"
+    },
+    {
+      "path": "raw/live-refresh/session-analysis.json",
+      "bytes": 10350,
+      "sha256": "6e5397fb3fe2743553a9728bd85579ca1c4b8825970148fb6cd629b4f3fa21ed"
+    },
+    {
+      "path": "raw/reopen-after-refresh/summary.json",
+      "bytes": 447,
+      "sha256": "b9a20bdd1b4c0e58505057cd4e5feffffa89d6bb33eeefe2c2d64a155b209b8c"
+    },
+    {
+      "path": "raw/live-refresh/refresh-result.json",
+      "bytes": 592,
+      "sha256": "45b3487b6a82b0ef4a70f313baaa36a391ecb03b72b0ce2f4a185539b0f564e6"
+    },
+    {
+      "path": "raw/live-refresh-precheck-noclick/refresh-result.json",
+      "bytes": 237,
+      "sha256": "2ea952ef9d280fa1cdfb42aca3c5c92740c69f8e4e96172b522078fa0d31d56d"
+    },
+    {
+      "path": "raw/live-refresh/progress.jsonl",
+      "bytes": 1098,
+      "sha256": "61b99805812c75c1d5874224b3fabca14a95ccb7f9da02ce96970ac69153b6a3"
+    },
+    {
+      "path": "logs/refresh-live.exit",
+      "bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    {
+      "path": "logs/refresh-live-precheck-noclick.exit",
+      "bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    {
+      "path": "work/refresh-live.mjs",
+      "bytes": 7879,
+      "sha256": "adb717fd90c5e6fcda4ed8b3aeb8f0b1afa3ea77dcca5545213519d416d8c8d0"
+    },
+    {
+      "path": "proxy/budget-proxy.cjs",
+      "bytes": 16850,
+      "sha256": "3597e944a8f6472a50b67f771e9c3f282f3a4f0907793b2c7c81174f9f07dfe8"
+    }
+  ]
+}
