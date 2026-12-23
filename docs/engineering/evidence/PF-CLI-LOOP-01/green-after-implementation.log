@@ -1,0 +1,33 @@
+# Green after implementation
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+# command: node --test tests/cli-loop.test.ts
+✔ init creates an explicit journal and status exposes an honest initial snapshot (422.543958ms)
+✔ full accepted path closes only after five separately-recorded facts (1209.999958ms)
+✔ accepted review never invents requester_receipt, process_exit or closed (1247.902375ms)
+✔ process_exit may be asserted after accepted review and then requester receipt closes (1211.572583ms)
+✔ changes_requested emits one deterministic rework dispatch and makes the loop terminal (1628.932ms)
+✔ mechanical fail blocks without a review dispatch and rejects later events (1012.871625ms)
+✔ process_exit is an independent recorded fact and never merges with delivery (613.988625ms)
+✔ process_exit with null exitCode stays present with a null value (406.86825ms)
+✔ out-of-order events and repeated kinds fail closed without writing (2426.090667ms)
+✔ same eventId and same content is idempotent across independent Node processes (1085.962791ms)
+✔ same eventId with different content conflicts and leaves the journal unchanged (1236.188334ms)
+✔ restart never repeats review or rework dispatch (1830.41275ms)
+✔ status is read-only, creates nothing and never adds dispatches (1212.362917ms)
+✔ bad journals are rejected without repair, truncation or replacement (4039.021833ms)
+✔ init uses exclusive create and never overwrites an existing file (403.432417ms)
+✔ invalid arguments and bad events exit 2 with structured errors and no write (6142.719166ms)
+✔ help and usage register all three loop subcommands, event kinds and dispatch ids (812.421458ms)
+✔ five evidence kinds stay separate and missing entries stay null with a reason (1424.345958ms)
+✔ observedAt and note are preserved as asserted and never synthesized (810.20925ms)
+✔ journal is append-only JSONL with explicit records and stable dispatch ids (822.567542ms)
+✔ reviewer is a caller-supplied label checked only for equality and never authenticated (1024.297042ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31123.048583
+EXIT_CODE:0

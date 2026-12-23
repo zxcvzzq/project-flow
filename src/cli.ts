@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { ReadyInputError, readReady } from './commands/ready.ts';
+import { runLoop } from './commands/cli-loop.ts';
 import { recordAdjudication, readAdjudication } from './commands/adjudicate.ts';
 import { AdjudicationError } from './core/adjudication.ts';
 import { parseArgs } from 'node:util';
@@ -345,6 +346,12 @@ Notes:
   index     Scan first-level Markdown files and produce a "file + title" index table.
             --write writes to --out; --check exits 1 when the index is stale (for gates).
   ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.
+  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];
+             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].
+             Bounded one-round receipt -> mechanical check -> review -> rework/requester receipt state machine; five separate evidence kinds:
+             process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.
+             builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;
+             no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.
   check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.
             With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.
             --repo is the resolution root for file:line (default: current directory).
@@ -3642,6 +3649,8 @@ async function main(): Promise<number> {
         return runRuns(rest);
       case 'ready':
         return runReady(rest);
+      case 'loop':
+        return runLoop(rest);
       case 'adjudicate':
         return runAdjudicate(rest);
       case 'model-feedback':

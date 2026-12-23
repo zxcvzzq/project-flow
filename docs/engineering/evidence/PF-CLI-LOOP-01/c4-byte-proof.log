@@ -1,0 +1,35 @@
+# C4 append-only journal, idempotency, conflict and fail-closed byte proof
+# temp cwd: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/tmp.Y5hh72YzWI (every node invocation is a separate OS process)
+# record delivery
+{"ok":true,"state":"awaiting_mechanical","action":"recorded","eventId":"d","eventCount":1,"addedDispatch":null,"dispatches":[]}
+H1_after_record=5857be76db9e988604d4eed021eac4d3907cc33d833a21094941fe00be537fbf
+# same eventId, same content, fresh process -> idempotent without write
+{"ok":true,"state":"awaiting_mechanical","action":"idempotent","eventId":"d","eventCount":1,"addedDispatch":null,"dispatches":[]}
+H2_after_idempotent=5857be76db9e988604d4eed021eac4d3907cc33d833a21094941fe00be537fbf
+BYTES_UNCHANGED_AFTER_IDEMPOTENT=yes
+# status twice in fresh processes -> no write, no new dispatch
+H3_after_status=5857be76db9e988604d4eed021eac4d3907cc33d833a21094941fe00be537fbf
+BYTES_UNCHANGED_AFTER_STATUS=yes
+# same eventId, different content -> exit2 from fresh process
+{"schemaVersion":1,"ok":false,"error":{"code":"event_conflict","message":"eventId d already exists with different content"}}
+EXIT:2
+H4_after_conflict=5857be76db9e988604d4eed021eac4d3907cc33d833a21094941fe00be537fbf
+BYTES_UNCHANGED_AFTER_CONFLICT=yes
+# mechanical pass dispatches review once
+{"ok":true,"state":"awaiting_review","action":"recorded","eventId":"m","eventCount":2,"addedDispatch":{"dispatchId":"loop-c4:review:1","kind":"review","triggerEventId":"m"},"dispatches":[{"dispatchId":"loop-c4:review:1","kind":"review","triggerEventId":"m"}]}
+H5_after_mechanical=8819a266f483c1a5142a8c879ca7c08771cc91b9f6e638f4349433008a09bb6a
+# idempotent replay of mechanical event adds no dispatch
+{"ok":true,"state":"awaiting_review","action":"idempotent","eventId":"m","eventCount":2,"addedDispatch":null,"dispatches":[{"dispatchId":"loop-c4:review:1","kind":"review","triggerEventId":"m"}]}
+H6_after_replay=8819a266f483c1a5142a8c879ca7c08771cc91b9f6e638f4349433008a09bb6a
+BYTES_UNCHANGED_AFTER_DISPATCH_REPLAY=yes
+# append-only prefix proof: first H1 bytes are a prefix of the current journal
+{"bytes":327,"trailingNewline":true,"lines":3,"firstLineRecord":"init"}
+# bad journal is rejected without repair/truncation (invalid_journal, exit2)
+{"schemaVersion":1,"ok":false,"error":{"code":"invalid_journal","message":"journal line 2 is not valid JSON"}}
+EXIT:2
+BAD_H1=bd5381477297037327ac8a10cbed2f29fd0a858ab2ff5241f3a025abdbe9833b BAD_H2=bd5381477297037327ac8a10cbed2f29fd0a858ab2ff5241f3a025abdbe9833b
+BAD_JOURNAL_UNCHANGED=yes
+# init on an existing path is exclusive and leaves bytes unchanged
+{"schemaVersion":1,"ok":false,"error":{"code":"journal_exists","message":"journal already exists: loop.jsonl"}}
+EXIT:2
+INIT_EXISTING_UNCHANGED=yes

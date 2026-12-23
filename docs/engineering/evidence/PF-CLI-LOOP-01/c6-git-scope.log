@@ -1,0 +1,54 @@
+# C6 changed-files scope (staged, relative to S)
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+# command: git -c core.quotePath=false diff --cached --name-status --no-renames b6da5ccca559b980dc4d7f89508accc60420c029
+A	docs/engineering/evidence/PF-CLI-LOOP-01/C1.md
+A	docs/engineering/evidence/PF-CLI-LOOP-01/C2.md
+A	docs/engineering/evidence/PF-CLI-LOOP-01/C3.md
+A	docs/engineering/evidence/PF-CLI-LOOP-01/C4.md
+A	docs/engineering/evidence/PF-CLI-LOOP-01/C5.md
+A	docs/engineering/evidence/PF-CLI-LOOP-01/C6.md
+A	docs/engineering/evidence/PF-CLI-LOOP-01/c1-smoke.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/c2-five-evidence.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/c3-state-machine.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/c4-byte-proof.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/c5-full-check.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/c6-check-return.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/c6-diff-check.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/c6-git-scope.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/c6-receipt-helper-check.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/docs-check.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/green-after-implementation.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/red-before-green.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/task-validate.log
+A	docs/engineering/evidence/PF-CLI-LOOP-01/typecheck.log
+A	docs/engineering/tasks/交付-PF-CLI-LOOP-01.md
+M	src/cli.ts
+A	src/commands/cli-loop.ts
+A	src/core/cli-loop.ts
+A	tests/cli-loop.test.ts
+EXIT_CODE:0
+# file kinds/modes (git diff --cached --summary)
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/C1.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/C2.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/C3.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/C4.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/C5.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/C6.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/c1-smoke.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/c2-five-evidence.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/c3-state-machine.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/c4-byte-proof.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/c5-full-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/c6-check-return.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/c6-diff-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/c6-git-scope.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/c6-receipt-helper-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/docs-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/green-after-implementation.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/red-before-green.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/task-validate.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-LOOP-01/typecheck.log
+ create mode 100644 docs/engineering/tasks/交付-PF-CLI-LOOP-01.md
+ create mode 100644 src/commands/cli-loop.ts
+ create mode 100644 src/core/cli-loop.ts
+ create mode 100644 tests/cli-loop.test.ts
