@@ -1,0 +1,753 @@
+{
+  "results": [
+    {
+      "name": "C7-1 D_BATCH HEAD/tree equal binding",
+      "ok": true,
+      "detail": {
+        "head": "1528e24b68782064be8d921c2476e6e075880d4c",
+        "tree": "686379a9e239104593bff1b0ff2ba09c245abefd"
+      }
+    },
+    {
+      "name": "C7-2 every batch diff path inside union of allowed_paths",
+      "ok": true,
+      "detail": {
+        "outsideBatch": []
+      }
+    },
+    {
+      "name": "C7-2 statuses only A plus M src/cli.ts (no delete/rename/submodule)",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "A": 102,
+          "M": 1
+        },
+        "bad": []
+      }
+    },
+    {
+      "name": "C7-2 exact counts: 8 new src, src/cli.ts modified, 6 new tests, 5 receipts, 83 evidence files",
+      "ok": true,
+      "detail": {
+        "newCode": [
+          "src/commands/delivery-check.ts",
+          "src/commands/evidence-manifest.ts",
+          "src/commands/exec-contract.ts",
+          "src/commands/receipt.ts",
+          "src/commands/task-preflight.ts",
+          "src/core/delivery-check.ts",
+          "src/core/evidence-manifest.ts",
+          "src/core/task-preflight.ts"
+        ],
+        "newTests": [
+          "tests/cli-automation-wiring.test.ts",
+          "tests/delivery-check.test.ts",
+          "tests/evidence-manifest.test.ts",
+          "tests/exec-contract-cli.test.ts",
+          "tests/receipt-cli.test.ts",
+          "tests/task-preflight.test.ts"
+        ],
+        "receipts": [
+          "docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md",
+          "docs/engineering/tasks/交付-PF-CLI-AUTO-DELIVERY-01.md",
+          "docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md",
+          "docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md",
+          "docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md"
+        ],
+        "evidenceCount": 83,
+        "total": 103
+      }
+    },
+    {
+      "name": "C7-2 no symlink/gitlink; only pre-existing src/cli.ts mode 100755 unchanged; additions 100644",
+      "ok": true,
+      "detail": {
+        "rawCount": 103,
+        "badModes": []
+      }
+    },
+    {
+      "name": "C7-2 no binary file changes",
+      "ok": true,
+      "detail": {
+        "binary": []
+      }
+    },
+    {
+      "name": "C7-2 no package.json/package-lock.json change",
+      "ok": true,
+      "detail": {
+        "forbiddenDeps": ""
+      }
+    },
+    {
+      "name": "C7-2 git diff --check S_BATCH..D_BATCH exit 0",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "C7-3 Wave1 delivery parent=S_BATCH, slice strictly within own allowed_paths, zero overlap",
+      "ok": true,
+      "detail": {
+        "parent": "41516468a44798ece62f02f488a00a416d39df2d",
+        "bad": [],
+        "overlap": [],
+        "count": 15
+      }
+    },
+    {
+      "name": "C7-3 Wave1 preflight parent=S_BATCH, slice strictly within own allowed_paths, zero overlap",
+      "ok": true,
+      "detail": {
+        "parent": "41516468a44798ece62f02f488a00a416d39df2d",
+        "bad": [],
+        "overlap": [],
+        "count": 23
+      }
+    },
+    {
+      "name": "C7-3 Wave1 manifest parent=S_BATCH, slice strictly within own allowed_paths, zero overlap",
+      "ok": true,
+      "detail": {
+        "parent": "41516468a44798ece62f02f488a00a416d39df2d",
+        "bad": [],
+        "overlap": [],
+        "count": 9
+      }
+    },
+    {
+      "name": "C7-3 Wave1 adapters parent=S_BATCH, slice strictly within own allowed_paths, zero overlap",
+      "ok": true,
+      "detail": {
+        "parent": "41516468a44798ece62f02f488a00a416d39df2d",
+        "bad": [],
+        "overlap": [],
+        "count": 34
+      }
+    },
+    {
+      "name": "C7-3 Wave2 wiring parent=S_W2, slice strictly within wiring allowed_paths",
+      "ok": true,
+      "detail": {
+        "parent": "376e85834cf0da4eb1a829e046251ff7a00a5b35",
+        "bad": [],
+        "count": 22
+      }
+    },
+    {
+      "name": "C7-3 five slices union equals entire batch diff exactly",
+      "ok": true,
+      "detail": {
+        "slicePaths": 103,
+        "batchPaths": 103
+      }
+    },
+    {
+      "name": "C7-1 main HEAD remains S_BATCH at C7 time",
+      "ok": true,
+      "detail": {
+        "mainHead": "41516468a44798ece62f02f488a00a416d39df2d"
+      }
+    },
+    {
+      "name": "C7-4 temp clone created in /private/tmp for builder snapshot checks",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": ""
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-DELIVERY-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections",
+      "ok": true,
+      "detail": {
+        "status": "READY_FOR_REVIEW",
+        "docType": "delivery_receipt",
+        "missing": [],
+        "dup": [],
+        "headings": [
+          "一句话结果",
+          "变更文件",
+          "逐条判据结论",
+          "验证证据",
+          "未验证",
+          "自决记录",
+          "需要人工复核",
+          "需要决定",
+          "经验系统交付检查",
+          "本次发现"
+        ]
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-DELIVERY-01 task validate exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"taskPath\":\"docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.json\",\"id\":\"PF-CLI-AUTO-DELIVERY-01\",\"role\":\"builder\",\"head\":\"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a\",\"base\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"errors\":[],\"warnings\":[]}\n"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-DELIVERY-01 receipt-helper check exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\n  \"schemaVersion\": 1,\n  \"tool\": \"receipt-helper\",\n  \"command\": \"check\",\n  \"kind\": \"preflight\",\n  \"ok\": true,\n  \"findings\": [],\n  \"stdoutCompared\": false,\n  \"scopeNote\": \"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-DELIVERY-01 check-return exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}\n"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-DELIVERY-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"delivery-check\",\"boundary\":\"mechanical-preflight-only\",\"dir\":\"/private/tmp/pf-aud-c7-alqA5T/clone\",\"taskPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.json\",\"receiptPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/交付-PF-CLI-AUTO-DELIVERY-01.md\",\"base\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"resolvedBase\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"head\":\"8f53f762773d9c995d70f3033fef2c44f03b7067\",\"worktreeDirty\":false,\"skippedSteps\":[],\"warnings\":[],\"steps\":{\"taskValidate\":{\"ok\":true,\"taskPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.jso"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-PREFLIGHT-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections",
+      "ok": true,
+      "detail": {
+        "status": "READY_FOR_REVIEW",
+        "docType": "delivery_receipt",
+        "missing": [],
+        "dup": [],
+        "headings": [
+          "一句话结果",
+          "变更文件",
+          "逐条判据结论",
+          "验证证据",
+          "未验证",
+          "自决记录",
+          "需要人工复核",
+          "需要决定",
+          "经验系统交付检查",
+          "本次发现"
+        ]
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-PREFLIGHT-01 task validate exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"taskPath\":\"docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json\",\"id\":\"PF-CLI-AUTO-PREFLIGHT-01\",\"role\":\"builder\",\"head\":\"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a\",\"base\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"errors\":[],\"warnings\":[]}\n"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-PREFLIGHT-01 receipt-helper check exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\n  \"schemaVersion\": 1,\n  \"tool\": \"receipt-helper\",\n  \"command\": \"check\",\n  \"kind\": \"preflight\",\n  \"ok\": true,\n  \"findings\": [],\n  \"stdoutCompared\": false,\n  \"scopeNote\": \"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-PREFLIGHT-01 check-return exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}\n"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-PREFLIGHT-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"delivery-check\",\"boundary\":\"mechanical-preflight-only\",\"dir\":\"/private/tmp/pf-aud-c7-alqA5T/clone\",\"taskPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json\",\"receiptPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md\",\"base\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"resolvedBase\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"head\":\"1d77d910b843ad5d959b730976a0677ed36dbb2a\",\"worktreeDirty\":false,\"skippedSteps\":[],\"warnings\":[],\"steps\":{\"taskValidate\":{\"ok\":true,\"taskPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task."
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-MANIFEST-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections",
+      "ok": true,
+      "detail": {
+        "status": "READY_FOR_REVIEW",
+        "docType": "delivery_receipt",
+        "missing": [],
+        "dup": [],
+        "headings": [
+          "一句话结果",
+          "变更文件",
+          "逐条判据结论",
+          "验证证据",
+          "未验证",
+          "自决记录",
+          "需要人工复核",
+          "需要决定",
+          "经验系统交付检查",
+          "本次发现"
+        ]
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-MANIFEST-01 task validate exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"taskPath\":\"docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json\",\"id\":\"PF-CLI-AUTO-MANIFEST-01\",\"role\":\"builder\",\"head\":\"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a\",\"base\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"errors\":[],\"warnings\":[]}\n"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-MANIFEST-01 receipt-helper check exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\n  \"schemaVersion\": 1,\n  \"tool\": \"receipt-helper\",\n  \"command\": \"check\",\n  \"kind\": \"preflight\",\n  \"ok\": true,\n  \"findings\": [],\n  \"stdoutCompared\": false,\n  \"scopeNote\": \"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-MANIFEST-01 check-return exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}\n"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-MANIFEST-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"delivery-check\",\"boundary\":\"mechanical-preflight-only\",\"dir\":\"/private/tmp/pf-aud-c7-alqA5T/clone\",\"taskPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json\",\"receiptPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md\",\"base\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"resolvedBase\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"head\":\"103199f00d5126ba1b91486e6b2ce2c08262b319\",\"worktreeDirty\":false,\"skippedSteps\":[],\"warnings\":[],\"steps\":{\"taskValidate\":{\"ok\":true,\"taskPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.jso"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-ADAPTERS-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections",
+      "ok": true,
+      "detail": {
+        "status": "READY_FOR_REVIEW",
+        "docType": "delivery_receipt",
+        "missing": [],
+        "dup": [],
+        "headings": [
+          "一句话结果",
+          "变更文件",
+          "逐条判据结论",
+          "验证证据",
+          "未验证",
+          "自决记录",
+          "需要人工复核",
+          "需要决定",
+          "经验系统交付检查",
+          "本次发现"
+        ]
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-ADAPTERS-01 task validate exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"taskPath\":\"docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json\",\"id\":\"PF-CLI-AUTO-ADAPTERS-01\",\"role\":\"builder\",\"head\":\"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a\",\"base\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"errors\":[],\"warnings\":[]}\n"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-ADAPTERS-01 receipt-helper check exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\n  \"schemaVersion\": 1,\n  \"tool\": \"receipt-helper\",\n  \"command\": \"check\",\n  \"kind\": \"preflight\",\n  \"ok\": true,\n  \"findings\": [],\n  \"stdoutCompared\": false,\n  \"scopeNote\": \"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-ADAPTERS-01 check-return exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}\n"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-ADAPTERS-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"delivery-check\",\"boundary\":\"mechanical-preflight-only\",\"dir\":\"/private/tmp/pf-aud-c7-alqA5T/clone\",\"taskPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json\",\"receiptPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md\",\"base\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"resolvedBase\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"head\":\"b79aa8949fbd8eda242b442ca66ad825e11b2e5d\",\"worktreeDirty\":false,\"skippedSteps\":[],\"warnings\":[],\"steps\":{\"taskValidate\":{\"ok\":true,\"taskPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.jso"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-WIRING-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections",
+      "ok": true,
+      "detail": {
+        "status": "READY_FOR_REVIEW",
+        "docType": "delivery_receipt",
+        "missing": [],
+        "dup": [],
+        "headings": [
+          "一句话结果",
+          "变更文件",
+          "逐条判据结论",
+          "验证证据",
+          "未验证",
+          "自决记录",
+          "需要人工复核",
+          "需要决定",
+          "经验系统交付检查",
+          "本次发现"
+        ]
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-WIRING-01 task validate exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"taskPath\":\"docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json\",\"id\":\"PF-CLI-AUTO-WIRING-01\",\"role\":\"builder\",\"head\":\"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a\",\"base\":\"41516468a44798ece62f02f488a00a416d39df2d\",\"errors\":[],\"warnings\":[]}\n"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-WIRING-01 receipt-helper check exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\n  \"schemaVersion\": 1,\n  \"tool\": \"receipt-helper\",\n  \"command\": \"check\",\n  \"kind\": \"preflight\",\n  \"ok\": true,\n  \"findings\": [],\n  \"stdoutCompared\": false,\n  \"scopeNote\": \"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-WIRING-01 check-return exit 0 JSON",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}\n"
+      }
+    },
+    {
+      "name": "C7-4 PF-CLI-AUTO-WIRING-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": "",
+        "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"delivery-check\",\"boundary\":\"mechanical-preflight-only\",\"dir\":\"/private/tmp/pf-aud-c7-alqA5T/clone\",\"taskPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json\",\"receiptPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md\",\"base\":\"376e85834cf0da4eb1a829e046251ff7a00a5b35\",\"resolvedBase\":\"376e85834cf0da4eb1a829e046251ff7a00a5b35\",\"head\":\"1528e24b68782064be8d921c2476e6e075880d4c\",\"worktreeDirty\":false,\"skippedSteps\":[],\"warnings\":[],\"steps\":{\"taskValidate\":{\"ok\":true,\"taskPath\":\"/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json\",\"er"
+      }
+    }
+  ],
+  "deliverReports": {
+    "PF-CLI-AUTO-DELIVERY-01": {
+      "status": 0,
+      "json": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "delivery-check",
+        "boundary": "mechanical-preflight-only",
+        "dir": "/private/tmp/pf-aud-c7-alqA5T/clone",
+        "taskPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.json",
+        "receiptPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/交付-PF-CLI-AUTO-DELIVERY-01.md",
+        "base": "41516468a44798ece62f02f488a00a416d39df2d",
+        "resolvedBase": "41516468a44798ece62f02f488a00a416d39df2d",
+        "head": "8f53f762773d9c995d70f3033fef2c44f03b7067",
+        "worktreeDirty": false,
+        "skippedSteps": [],
+        "warnings": [],
+        "steps": {
+          "taskValidate": {
+            "ok": true,
+            "taskPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.json",
+            "errors": [],
+            "warnings": [],
+            "id": "PF-CLI-AUTO-DELIVERY-01",
+            "role": "builder",
+            "head": "0f67955c48917bf89e4b323fcb3cb0d5cb1a165a",
+            "base": "8f53f762773d9c995d70f3033fef2c44f03b7067",
+            "status": "passed"
+          },
+          "receiptPreflight": {
+            "schemaVersion": 1,
+            "tool": "receipt-helper",
+            "command": "check",
+            "kind": "preflight",
+            "ok": true,
+            "findings": [],
+            "stdoutCompared": false,
+            "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.",
+            "taskId": "PF-CLI-AUTO-DELIVERY-01",
+            "status": "passed"
+          },
+          "checkReturn": {
+            "ok": true,
+            "summary": {
+              "errors": 0,
+              "warnings": 0
+            },
+            "findings": [],
+            "warnings": [],
+            "status": "passed"
+          },
+          "gitDiffCheck": {
+            "status": "passed",
+            "exitCode": 0,
+            "hits": [],
+            "scopeNote": "Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."
+          }
+        }
+      }
+    },
+    "PF-CLI-AUTO-PREFLIGHT-01": {
+      "status": 0,
+      "json": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "delivery-check",
+        "boundary": "mechanical-preflight-only",
+        "dir": "/private/tmp/pf-aud-c7-alqA5T/clone",
+        "taskPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json",
+        "receiptPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md",
+        "base": "41516468a44798ece62f02f488a00a416d39df2d",
+        "resolvedBase": "41516468a44798ece62f02f488a00a416d39df2d",
+        "head": "1d77d910b843ad5d959b730976a0677ed36dbb2a",
+        "worktreeDirty": false,
+        "skippedSteps": [],
+        "warnings": [],
+        "steps": {
+          "taskValidate": {
+            "ok": true,
+            "taskPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json",
+            "errors": [],
+            "warnings": [],
+            "id": "PF-CLI-AUTO-PREFLIGHT-01",
+            "role": "builder",
+            "head": "0f67955c48917bf89e4b323fcb3cb0d5cb1a165a",
+            "base": "1d77d910b843ad5d959b730976a0677ed36dbb2a",
+            "status": "passed"
+          },
+          "receiptPreflight": {
+            "schemaVersion": 1,
+            "tool": "receipt-helper",
+            "command": "check",
+            "kind": "preflight",
+            "ok": true,
+            "findings": [],
+            "stdoutCompared": false,
+            "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.",
+            "taskId": "PF-CLI-AUTO-PREFLIGHT-01",
+            "status": "passed"
+          },
+          "checkReturn": {
+            "ok": true,
+            "summary": {
+              "errors": 0,
+              "warnings": 0
+            },
+            "findings": [],
+            "warnings": [],
+            "status": "passed"
+          },
+          "gitDiffCheck": {
+            "status": "passed",
+            "exitCode": 0,
+            "hits": [],
+            "scopeNote": "Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."
+          }
+        }
+      }
+    },
+    "PF-CLI-AUTO-MANIFEST-01": {
+      "status": 0,
+      "json": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "delivery-check",
+        "boundary": "mechanical-preflight-only",
+        "dir": "/private/tmp/pf-aud-c7-alqA5T/clone",
+        "taskPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json",
+        "receiptPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md",
+        "base": "41516468a44798ece62f02f488a00a416d39df2d",
+        "resolvedBase": "41516468a44798ece62f02f488a00a416d39df2d",
+        "head": "103199f00d5126ba1b91486e6b2ce2c08262b319",
+        "worktreeDirty": false,
+        "skippedSteps": [],
+        "warnings": [],
+        "steps": {
+          "taskValidate": {
+            "ok": true,
+            "taskPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json",
+            "errors": [],
+            "warnings": [],
+            "id": "PF-CLI-AUTO-MANIFEST-01",
+            "role": "builder",
+            "head": "0f67955c48917bf89e4b323fcb3cb0d5cb1a165a",
+            "base": "103199f00d5126ba1b91486e6b2ce2c08262b319",
+            "status": "passed"
+          },
+          "receiptPreflight": {
+            "schemaVersion": 1,
+            "tool": "receipt-helper",
+            "command": "check",
+            "kind": "preflight",
+            "ok": true,
+            "findings": [],
+            "stdoutCompared": false,
+            "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.",
+            "taskId": "PF-CLI-AUTO-MANIFEST-01",
+            "status": "passed"
+          },
+          "checkReturn": {
+            "ok": true,
+            "summary": {
+              "errors": 0,
+              "warnings": 0
+            },
+            "findings": [],
+            "warnings": [],
+            "status": "passed"
+          },
+          "gitDiffCheck": {
+            "status": "passed",
+            "exitCode": 0,
+            "hits": [],
+            "scopeNote": "Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."
+          }
+        }
+      }
+    },
+    "PF-CLI-AUTO-ADAPTERS-01": {
+      "status": 0,
+      "json": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "delivery-check",
+        "boundary": "mechanical-preflight-only",
+        "dir": "/private/tmp/pf-aud-c7-alqA5T/clone",
+        "taskPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json",
+        "receiptPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md",
+        "base": "41516468a44798ece62f02f488a00a416d39df2d",
+        "resolvedBase": "41516468a44798ece62f02f488a00a416d39df2d",
+        "head": "b79aa8949fbd8eda242b442ca66ad825e11b2e5d",
+        "worktreeDirty": false,
+        "skippedSteps": [],
+        "warnings": [],
+        "steps": {
+          "taskValidate": {
+            "ok": true,
+            "taskPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json",
+            "errors": [],
+            "warnings": [],
+            "id": "PF-CLI-AUTO-ADAPTERS-01",
+            "role": "builder",
+            "head": "0f67955c48917bf89e4b323fcb3cb0d5cb1a165a",
+            "base": "b79aa8949fbd8eda242b442ca66ad825e11b2e5d",
+            "status": "passed"
+          },
+          "receiptPreflight": {
+            "schemaVersion": 1,
+            "tool": "receipt-helper",
+            "command": "check",
+            "kind": "preflight",
+            "ok": true,
+            "findings": [],
+            "stdoutCompared": false,
+            "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.",
+            "taskId": "PF-CLI-AUTO-ADAPTERS-01",
+            "status": "passed"
+          },
+          "checkReturn": {
+            "ok": true,
+            "summary": {
+              "errors": 0,
+              "warnings": 0
+            },
+            "findings": [],
+            "warnings": [],
+            "status": "passed"
+          },
+          "gitDiffCheck": {
+            "status": "passed",
+            "exitCode": 0,
+            "hits": [],
+            "scopeNote": "Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."
+          }
+        }
+      }
+    },
+    "PF-CLI-AUTO-WIRING-01": {
+      "status": 0,
+      "json": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "delivery-check",
+        "boundary": "mechanical-preflight-only",
+        "dir": "/private/tmp/pf-aud-c7-alqA5T/clone",
+        "taskPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json",
+        "receiptPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md",
+        "base": "376e85834cf0da4eb1a829e046251ff7a00a5b35",
+        "resolvedBase": "376e85834cf0da4eb1a829e046251ff7a00a5b35",
+        "head": "1528e24b68782064be8d921c2476e6e075880d4c",
+        "worktreeDirty": false,
+        "skippedSteps": [],
+        "warnings": [],
+        "steps": {
+          "taskValidate": {
+            "ok": true,
+            "taskPath": "/private/tmp/pf-aud-c7-alqA5T/clone/docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json",
+            "errors": [],
+            "warnings": [],
+            "id": "PF-CLI-AUTO-WIRING-01",
+            "role": "builder",
+            "head": "0f67955c48917bf89e4b323fcb3cb0d5cb1a165a",
+            "base": "1528e24b68782064be8d921c2476e6e075880d4c",
+            "status": "passed"
+          },
+          "receiptPreflight": {
+            "schemaVersion": 1,
+            "tool": "receipt-helper",
+            "command": "check",
+            "kind": "preflight",
+            "ok": true,
+            "findings": [],
+            "stdoutCompared": false,
+            "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.",
+            "taskId": "PF-CLI-AUTO-WIRING-01",
+            "status": "passed"
+          },
+          "checkReturn": {
+            "ok": true,
+            "summary": {
+              "errors": 0,
+              "warnings": 0
+            },
+            "findings": [],
+            "warnings": [],
+            "status": "passed"
+          },
+          "gitDiffCheck": {
+            "status": "passed",
+            "exitCode": 0,
+            "hits": [],
+            "scopeNote": "Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,497 @@
+[
+  {
+    "name": "C2-1a flow receipt skeleton exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"receipt\",\"subcommand\":\"skeleton\",\"out\":\"/private/tmp/pf-cli-auto-batch-aud.7Hdvwa/fx-c2-PBRxMx/skeleton-flow.md\",\"replaced\":false,\"sectionCount\":10,\"criterionCo"
+    }
+  },
+  {
+    "name": "C2-1b tool receipt-helper skeleton exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C2-1c skeletons byte-identical",
+    "ok": true,
+    "detail": {
+      "len1": 418,
+      "len2": 418
+    }
+  },
+  {
+    "name": "C2-1d skeleton is all 待填 / no pre-filled verdict",
+    "ok": true,
+    "detail": {
+      "hint": "---\ntitle: 待填\ndoc_type: delivery_receipt\nstatus: 待填\nowner: 待填\nlast_verified: 待填\nverified_against: 待填\n---\n\n## 一句话结果\n\n待填\n\n## 变更文件\n\n待填\n\n## 逐条判据结论\n\n- C1: 待填\n- C2: 待填\n\n## 验证证据\n\n待填\n\n## 未验证\n\n待填\n\n## 自决记录\n\n待填\n\n## 需要人工复核\n\n待填\n\n## 需要决定\n\n待填\n\n## 经验系统交付检查\n\n待填\n\n## 本次发现\n\n待填\n"
+    }
+  },
+  {
+    "name": "C2-1e existing --out without --force exit 2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"receipt\",\"subcommand\":\"skeleton\",\"error\":{\"code\":\"OUTPUT_EXISTS\",\"message\":\"refusing to overwrite existing output without explicit --force: /private/tmp/pf-cli"
+    }
+  },
+  {
+    "name": "C2-1f existing file untouched",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C2-1g --force replaces atomically and equals tool bytes",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C2-2a receipt check unfilled skeleton exit 1",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "out": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"receipt\",\"subcommand\":\"check\",\"kind\":\"preflight\",\"taskId\":\"T-DELIVERY\",\"stdoutCompared\":false,\"findings\":[{\"code\":\"PLACEHOLDER_REMAINS\",\"line\":2,\"message\":\"unfilled placeholder 待填 remains on line 2\"},{\"code\":\"PLACEHOLDER_REMAINS\",\"line\":4,\"message\":\"unfilled "
+    }
+  },
+  {
+    "name": "C2-2b compliant receipt exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"receipt\",\"subcommand\":\"check\",\"kind\":\"preflight\",\"taskId\":\"T-DELIVERY\",\"stdoutCompared\":false,\"findings\":[],\"scopeNote\":\"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect"
+    }
+  },
+  {
+    "name": "C2-2c scopeNote equals full core RECEIPT_HELPER_SCOPE_NOTE",
+    "ok": true,
+    "detail": {
+      "keys": [
+        "schemaVersion",
+        "ok",
+        "command",
+        "subcommand",
+        "kind",
+        "taskId",
+        "stdoutCompared",
+        "findings",
+        "scopeNote"
+      ],
+      "gotLen": 306,
+      "expectedLen": 306
+    }
+  },
+  {
+    "name": "C2-2d trailing newline diff gives STDOUT_MISMATCH with 0-based offset and 1-based line",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "finding": {
+        "code": "STDOUT_MISMATCH",
+        "offset": 668,
+        "line": 42,
+        "message": "stdout differs from receipt at byte offset 668 (line 42): receipt byte EOF, stdout byte 0x0a"
+      }
+    }
+  },
+  {
+    "name": "C2-3a delivery positive exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"delivery-check\",\"boundary\":\"mechanical-preflight-only\",\"dir\":\"/private/tmp/pf-cli-auto-batch-aud.7Hdvwa/fx-c2-tKJALD\",\"taskPath\":\"/private/tmp/pf-cli-auto-batch-aud.7Hdvwa/fx-c2-tKJALD/docs/engineering/tasks/T-DELIVERY.task.json\",\"receiptPath\":\"/private/tmp/pf-cli-auto-batch-aud.7Hdvwa/fx-c2-tKJALD/docs/engineering/tasks/交付-T-DELIVERY.md\",\"base\":\"6fd79247789dddd5d84fcb474c6b30224d64e1b0\",\"resolvedBase\":\"6fd79247789dddd5d84fcb474c6b30224d64e1b0\",\"head\":\"6fd"
+    }
+  },
+  {
+    "name": "C2-3b boundary mechanical-preflight-only",
+    "ok": true,
+    "detail": {
+      "boundary": "mechanical-preflight-only"
+    }
+  },
+  {
+    "name": "C2-3c all four steps passed",
+    "ok": true,
+    "detail": {
+      "steps": {
+        "taskValidate": "passed",
+        "receiptPreflight": "passed",
+        "checkReturn": "passed",
+        "gitDiffCheck": "passed"
+      }
+    }
+  },
+  {
+    "name": "C2-3d delivery check leaves tree byte-identical",
+    "ok": true,
+    "detail": {
+      "beforeCount": 6
+    }
+  },
+  {
+    "name": "C2-3e receipt check leaves tree byte-identical",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C2-3f role/write-set violation (WRITE_SET_EXPANSION) exit 1 with later steps passing",
+    "ok": true,
+    "detail": {
+      "exit": 1,
+      "stderr": "",
+      "statuses": {
+        "taskValidate": "failed",
+        "receiptPreflight": "passed",
+        "checkReturn": "passed",
+        "gitDiffCheck": "passed"
+      },
+      "findings": {
+        "tv": [
+          "WRITE_SET_EXPANSION"
+        ],
+        "rp": [],
+        "git": 0
+      }
+    }
+  },
+  {
+    "name": "C2-3f.1 taskValidate fails WRITE_SET_EXPANSION and later steps passed",
+    "ok": true,
+    "detail": {
+      "statuses": {
+        "taskValidate": "failed",
+        "receiptPreflight": "passed",
+        "checkReturn": "passed",
+        "gitDiffCheck": "passed"
+      }
+    }
+  },
+  {
+    "name": "C2-3g missing receipt section exit 1",
+    "ok": true,
+    "detail": {
+      "exit": 1,
+      "stderr": "",
+      "statuses": {
+        "taskValidate": "passed",
+        "receiptPreflight": "failed",
+        "checkReturn": "failed",
+        "gitDiffCheck": "passed"
+      },
+      "findings": {
+        "tv": [],
+        "rp": [
+          "SECTION_MISSING",
+          "SECTION_UNEXPECTED"
+        ],
+        "git": 0
+      }
+    }
+  },
+  {
+    "name": "C2-3g.1 SECTION_MISSING + checkReturn failed + git passed",
+    "ok": true,
+    "detail": {
+      "s": [
+        "SECTION_MISSING",
+        "SECTION_UNEXPECTED"
+      ]
+    }
+  },
+  {
+    "name": "C2-3h damaged frontmatter (missing title) exit 1",
+    "ok": true,
+    "detail": {
+      "exit": 1,
+      "stderr": "",
+      "statuses": {
+        "taskValidate": "passed",
+        "receiptPreflight": "failed",
+        "checkReturn": "failed",
+        "gitDiffCheck": "passed"
+      },
+      "findings": {
+        "tv": [],
+        "rp": [
+          "FRONT_MATTER_FIELD_MISSING"
+        ],
+        "git": 0
+      }
+    }
+  },
+  {
+    "name": "C2-3h.1 receiptPreflight failed and git still passed",
+    "ok": true,
+    "detail": {
+      "rp": [
+        "FRONT_MATTER_FIELD_MISSING"
+      ]
+    }
+  },
+  {
+    "name": "C2-3i undeclared tracked change CR-12 exit 1",
+    "ok": true,
+    "detail": {
+      "exit": 1,
+      "stderr": "",
+      "statuses": {
+        "taskValidate": "passed",
+        "receiptPreflight": "passed",
+        "checkReturn": "failed",
+        "gitDiffCheck": "passed"
+      },
+      "findings": {
+        "tv": [],
+        "rp": [],
+        "git": 0
+      }
+    }
+  },
+  {
+    "name": "C2-3i.1 checkReturn failed and git still passed",
+    "ok": true,
+    "detail": {
+      "cr": [
+        "CR-12"
+      ]
+    }
+  },
+  {
+    "name": "C2-3j DOC-01 missing declared doc exit 1",
+    "ok": true,
+    "detail": {
+      "exit": 1,
+      "stderr": "",
+      "statuses": {
+        "taskValidate": "passed",
+        "receiptPreflight": "passed",
+        "checkReturn": "failed",
+        "gitDiffCheck": "passed"
+      },
+      "findings": {
+        "tv": [],
+        "rp": [],
+        "git": 0
+      }
+    }
+  },
+  {
+    "name": "C2-3j.1 checkReturn reports DOC-01",
+    "ok": true,
+    "detail": {
+      "cr": [
+        "DOC-01"
+      ]
+    }
+  },
+  {
+    "name": "C2-3k stdout byte mismatch exit 1",
+    "ok": true,
+    "detail": {
+      "exit": 1,
+      "stderr": "",
+      "statuses": {
+        "taskValidate": "passed",
+        "receiptPreflight": "passed",
+        "checkReturn": "failed",
+        "gitDiffCheck": "passed"
+      },
+      "findings": {
+        "tv": [],
+        "rp": [],
+        "git": 0
+      }
+    }
+  },
+  {
+    "name": "C2-3k.1 delivery --stdout mismatch exit 1 STDOUT_MISMATCH",
+    "ok": true,
+    "detail": {
+      "exit": 1,
+      "codes": [
+        "STDOUT_MISMATCH"
+      ]
+    }
+  },
+  {
+    "name": "C2-3l trailing whitespace mapped git exit 2 -> delivery exit 1",
+    "ok": true,
+    "detail": {
+      "exit": 1,
+      "stderr": "",
+      "statuses": {
+        "taskValidate": "passed",
+        "receiptPreflight": "passed",
+        "checkReturn": "passed",
+        "gitDiffCheck": "failed"
+      },
+      "findings": {
+        "tv": [],
+        "rp": [],
+        "git": 2
+      }
+    }
+  },
+  {
+    "name": "C2-3l.1 gitDiffCheck status failed exitCode 2; other three pass",
+    "ok": true,
+    "detail": {
+      "gd": {
+        "status": "failed",
+        "exitCode": 2,
+        "hits": [
+          {
+            "path": "src/allowed.ts",
+            "line": 1,
+            "message": "trailing whitespace."
+          }
+        ],
+        "scopeNote": "Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."
+      }
+    }
+  },
+  {
+    "name": "C2-3m conflict marker mapped git exit 2 -> delivery exit 1",
+    "ok": true,
+    "detail": {
+      "exit": 1,
+      "stderr": "",
+      "statuses": {
+        "taskValidate": "passed",
+        "receiptPreflight": "passed",
+        "checkReturn": "passed",
+        "gitDiffCheck": "failed"
+      },
+      "findings": {
+        "tv": [],
+        "rp": [],
+        "git": 2
+      }
+    }
+  },
+  {
+    "name": "C2-3m.1 gitDiffCheck conflict marker hit, exit 2, others pass",
+    "ok": true,
+    "detail": {
+      "gd": {
+        "status": "failed",
+        "exitCode": 2,
+        "hits": [
+          {
+            "path": "src/allowed.ts",
+            "line": 2,
+            "message": "leftover conflict marker"
+          }
+        ],
+        "scopeNote": "Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."
+      }
+    }
+  },
+  {
+    "name": "C2-4a legacy no output_schema -> receiptPreflight skipped, not passed, overall exit 0",
+    "ok": true,
+    "detail": {
+      "exit": 0,
+      "rp": {
+        "status": "skipped",
+        "ok": null,
+        "reason": "output_schema_absent"
+      },
+      "warnings": [
+        "receiptPreflight skipped: legacy task package has no top-level output_schema (reason: output_schema_absent); no --stdout was supplied, so stdout parity was not checked."
+      ]
+    }
+  },
+  {
+    "name": "C2-4a.1 --json stderr empty for legacy run",
+    "ok": true,
+    "detail": {
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C2-4b legacy + --stdout -> exit 2",
+    "ok": true,
+    "detail": {
+      "exit": 2,
+      "stderr": "",
+      "out": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"delivery-check\",\"error\":{\"code\":\"LEGACY_STDOUT_UNSUPPORTED\",\"message\":\"legacy task package without top-level output_schema cannot be checked with --stdout; omi"
+    }
+  },
+  {
+    "name": "C2-4c delivery warnings array present (complete passthrough object)",
+    "ok": true,
+    "detail": {
+      "warningsCount": 1
+    }
+  },
+  {
+    "name": "C2-4d direct check-return exit 0 (warnings on stderr)",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "Warning: task package has no doc_impact (update/note both missing); cannot verify that documents dec",
+      "out": "{\"schemaVersion\":1,\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}\n"
+    }
+  },
+  {
+    "name": "C2-4d2 direct check-return emits its warnings on legacy stderr (OP-002)",
+    "ok": true,
+    "detail": {
+      "cw": [
+        "Warning: task package has no doc_impact (update/note both missing); cannot verify that documents declared for update appear in the receipt ## 变更文件 (DOC-01 skipped). Not blocking: findings/summary and the exit code are unchanged.",
+        "Warning: receipt missing the \"## 自决记录\" section; have the subagent record its mid-task judgement calls in that section, and write \"无\" (or \"无新增\") when there is no content. Hint only: not a finding, findings/summary and exit code unchanged."
+      ],
+      "summary": {
+        "errors": 0,
+        "warnings": 0
+      }
+    }
+  },
+  {
+    "name": "C2-4e delivery preserves checkReturn warnings exactly",
+    "ok": true,
+    "detail": {
+      "cw": [
+        "Warning: task package has no doc_impact (update/note both missing); cannot verify that documents declared for update appear in the receipt ## 变更文件 (DOC-01 skipped). Not blocking: findings/summary and the exit code are unchanged.",
+        "Warning: receipt missing the \"## 自决记录\" section; have the subagent record its mid-task judgement calls in that section, and write \"无\" (or \"无新增\") when there is no content. Hint only: not a finding, findings/summary and exit code unchanged."
+      ],
+      "scw": [
+        "Warning: task package has no doc_impact (update/note both missing); cannot verify that documents declared for update appear in the receipt ## 变更文件 (DOC-01 skipped). Not blocking: findings/summary and the exit code are unchanged.",
+        "Warning: receipt missing the \"## 自决记录\" section; have the subagent record its mid-task judgement calls in that section, and write \"无\" (or \"无新增\") when there is no content. Hint only: not a finding, findings/summary and exit code unchanged."
+      ]
+    }
+  },
+  {
+    "name": "C2-4f delivery top-level warnings contains all checkReturn + taskValidate warnings without loss",
+    "ok": true,
+    "detail": {
+      "dw": [
+        "receiptPreflight skipped: legacy task package has no top-level output_schema (reason: output_schema_absent); no --stdout was supplied, so stdout parity was not checked.",
+        "Warning: task package has no doc_impact (update/note both missing); cannot verify that documents declared for update appear in the receipt ## 变更文件 (DOC-01 skipped). Not blocking: findings/summary and the exit code are unchanged.",
+        "Warning: receipt missing the \"## 自决记录\" section; have the subagent record its mid-task judgement calls in that section, and write \"无\" (or \"无新增\") when there is no content. Hint only: not a finding, findings/summary and exit code unchanged."
+      ],
+      "tvw": []
+    }
+  },
+  {
+    "name": "C2-4g warning delivery exits 0, --json stderr empty",
+    "ok": true,
+    "detail": {
+      "exit": 0,
+      "stderr": "",
+      "skipped": [
+        "receiptPreflight"
+      ]
+    }
+  }
+]

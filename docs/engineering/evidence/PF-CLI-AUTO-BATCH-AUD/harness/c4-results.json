@@ -1,0 +1,339 @@
+[
+  {
+    "name": "C4-1a create baseline exit 0 JSON empty stderr",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"evidence-manifest\",\"action\":\"create\",\"out\":\"/private/tmp/pf-aud-c4-wCuVKp/baseline.json\",\"fileCount\":8,\"totalBytes\":46,\"entriesSha256\":\"023748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\",\"excludes\":[],\"selfExcluded\":null}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-1b manifest identity schemaVersion=1 kind correct selfExcluded=null",
+    "ok": true,
+    "detail": {
+      "schemaVersion": 1,
+      "kind": "project-flow-evidence-manifest",
+      "selfExcluded": null
+    }
+  },
+  {
+    "name": "C4-1c nested+empty+dotfile inventory sorted correct (8 files, empty excluded)",
+    "ok": true,
+    "detail": {
+      "paths": [
+        ".hidden",
+        "a.txt",
+        "cache/sub/y.txt",
+        "cache/x.txt",
+        "keep/cache/z.txt",
+        "nested/b.txt",
+        "nested/deep/c.bin",
+        "skipme.log"
+      ],
+      "fileCount": 8,
+      "totalBytes": 46
+    }
+  },
+  {
+    "name": "C4-1d no wall-clock/absolute path/mtime fields in manifest",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C4-1e every entry sha256 matches independent hash",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C4-1f two independent create runs byte-identical",
+    "ok": true,
+    "detail": {
+      "status": 0
+    }
+  },
+  {
+    "name": "C4-2a --out inside root selfExcluded set and excluded from entries",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "json": {
+        "ok": true,
+        "selfExcluded": "nested/manifest.json",
+        "fileCount": 8
+      },
+      "selfExcluded": "nested/manifest.json",
+      "count": 8
+    }
+  },
+  {
+    "name": "C4-2b in-root existing out without --force exit 2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"create\",\"error\":{\"code\":\"OUTPUT_EXISTS\",\"message\":\"output already exists; pass --force to replace it: /private/tmp/pf-aud-c4-wCuVKp/tree-vlA2J6/nested/manifest.json\"}}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-2c original in-root manifest unchanged after refusal",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C4-2d --force regenerates identical self-excluded manifest",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-2e verify in-root self-excluded manifest exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"fileCount\":8,\"totalBytes\":46,\"entriesSha256\":\"023748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\",\"selfExcluded\":\"nested/manifest.json\",\"findings\":[]}\n"
+    }
+  },
+  {
+    "name": "C4-3a explicit excludes applied; hidden dotfile retained",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "exPaths": [
+        ".hidden",
+        "a.txt",
+        "nested/b.txt",
+        "nested/deep/c.bin"
+      ],
+      "excludes": [
+        "cache/**",
+        "keep/cache/*",
+        "skipme.log"
+      ]
+    }
+  },
+  {
+    "name": "C4-3b1 invalid exclude cache/*/x.txt exit 2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"create\",\"error\":{\"code\":\"INVALID_EXCLUDE_PATTERN\",\"message\":\"unsupported exclude pattern \\\"cache/*/x.txt\\\": supported forms are an exact path, <dir>/**, <dir>/* and a trailing *; middle wildcards, ?, absolute paths and .. are rejected\"}}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-3b1z no output written after invalid exclude",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C4-3b2 invalid exclude ../outside exit 2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"create\",\"error\":{\"code\":\"INVALID_EXCLUDE_PATTERN\",\"message\":\"exclude patterns must not contain .. segments: ../outside\"}}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-3b2z no output written after invalid exclude",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C4-3b3 invalid exclude /abs/file exit 2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"create\",\"error\":{\"code\":\"INVALID_EXCLUDE_PATTERN\",\"message\":\"absolute exclude patterns are not allowed: /abs/file\"}}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-3b3z no output written after invalid exclude",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C4-3b4 invalid exclude src/**.ts exit 2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"create\",\"error\":{\"code\":\"INVALID_EXCLUDE_PATTERN\",\"message\":\"unsupported exclude pattern \\\"src/**.ts\\\": supported forms are an exact path, <dir>/**, <dir>/* and a trailing *; middle wildcards, ?, absolute paths and .. are rejected\"}}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-3b4z no output written after invalid exclude",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C4-3c existing --out no --force exit 2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"create\",\"error\":{\"code\":\"OUTPUT_EXISTS\",\"message\":\"output already exists; pass --force to replace it: /private/tmp/pf-aud-c4-wCuVKp/overwrite.json\"}}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-3d existing --out unchanged",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C4-3e --force atomically replaces and leaves no temp residue (new inode, dir only m.json)",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "listings": [
+        "m.json"
+      ],
+      "inoChanged": true
+    }
+  },
+  {
+    "name": "C4-3f no tmp/lock remnants",
+    "ok": true,
+    "detail": {
+      "listings": [
+        "m.json"
+      ]
+    }
+  },
+  {
+    "name": "C4-4a symlink create exit 2 SYMLINK_NOT_ALLOWED",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"create\",\"error\":{\"code\":\"SYMLINK_NOT_ALLOWED\",\"message\":\"symbolic link is not allowed in the scan scope: link (SYMLINK_NOT_ALLOWED)\",\"violations\":[{\"path\":\"link\",\"code\":\"SYMLINK_NOT_ALLOWED\"}]}}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-4b symlink refusal leaves no manifest",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C4-4c baseline for verify created",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-5a verify clean exit 0 zero findings JSON empty stderr",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"fileCount\":8,\"totalBytes\":46,\"entriesSha256\":\"023748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\",\"selfExcluded\":null,\"findings\":[]}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-5b verify before/after dir snapshot 0 diff and manifest unchanged",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C4-5c missing file -> exit 1 MISSING_FILE",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"fileCount\":8,\"totalBytes\":46,\"entriesSha256\":\"023748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\",\"selfExcluded\":null,\"findings\":[{\"code\":\"MISSING_FILE\",\"path\":\"nested/b.txt\",\"message\":\"file is listed in the manifest but missing on disk\",\"expected\":6}]}\n",
+      "snapUnchanged": true
+    }
+  },
+  {
+    "name": "C4-5d extra file -> exit 1 EXTRA_FILE",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"fileCount\":8,\"totalBytes\":46,\"entriesSha256\":\"023748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\",\"selfExcluded\":null,\"findings\":[{\"code\":\"EXTRA_FILE\",\"path\":\"extra.txt\",\"message\":\"file is present on disk but not listed in the manifest\",\"actual\":6}]}\n",
+      "snapUnchanged": true
+    }
+  },
+  {
+    "name": "C4-5e size change -> exit 1 SIZE_MISMATCH",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"fileCount\":8,\"totalBytes\":46,\"entriesSha256\":\"023748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\",\"selfExcluded\":null,\"findings\":[{\"code\":\"SIZE_MISMATCH\",\"path\":\"a.txt\",\"message\":\"byte size differs from the manifest\",\"expected\":6,\"actual\":16}]}\n",
+      "snapUnchanged": true
+    }
+  },
+  {
+    "name": "C4-5f same-length content change -> exit 1 SHA256_MISMATCH",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"fileCount\":8,\"totalBytes\":46,\"entriesSha256\":\"023748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\",\"selfExcluded\":null,\"findings\":[{\"code\":\"SHA256_MISMATCH\",\"path\":\"a.txt\",\"message\":\"file content differs from the manifest (same byte size)\",\"expected\":\"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\",\"actual\":\"beb5b2eb5bae539118a69b3d87ccf37cff629b79104253d09d8c24c17eb5ae22\"}]}\n",
+      "snapUnchanged": true
+    }
+  },
+  {
+    "name": "C4-4d symlink introduced before verify -> exit 1 SYMLINK_NOT_ALLOWED",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"fileCount\":8,\"totalBytes\":46,\"entriesSha256\":\"023748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\",\"selfExcluded\":null,\"findings\":[{\"code\":\"SYMLINK_NOT_ALLOWED\",\"path\":\"newlink\",\"message\":\"symbolic links are not allowed in the scan scope\"}]}\n",
+      "snapUnchanged": true
+    }
+  },
+  {
+    "name": "C4-5g tampered entriesSha256 -> exit 1 MANIFEST_DIGEST_MISMATCH",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"fileCount\":8,\"totalBytes\":46,\"entriesSha256\":\"123748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\",\"selfExcluded\":null,\"findings\":[{\"code\":\"MANIFEST_DIGEST_MISMATCH\",\"path\":null,\"message\":\"entriesSha256 does not match the canonical entries digest\",\"expected\":\"023748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\",\"actual\":\"123748fd9c3199b4196b8cd2e8806158d2d247fdde3f99e4da406abed4c92875\"}]}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-5h0 malformed/schema invalid manifest exit 2 no stack",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"error\":{\"code\":\"MANIFEST_INVALID_JSON\",\"message\":\"manifest is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\"}}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-5h1 malformed/schema invalid manifest exit 2 no stack",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"error\":{\"code\":\"MANIFEST_INVALID_SCHEMA\",\"message\":\"manifest must be a JSON object\"}}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-5h2 malformed/schema invalid manifest exit 2 no stack",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"error\":{\"code\":\"MANIFEST_INVALID_SCHEMA\",\"message\":\"schemaVersion must be 1\"}}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C4-5h3 malformed/schema invalid manifest exit 2 no stack",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"error\":{\"code\":\"MANIFEST_INVALID_SCHEMA\",\"message\":\"kind must be \\\"project-flow-evidence-manifest\\\"\"}}\n",
+      "stderr": ""
+    }
+  }
+]

@@ -1,0 +1,43 @@
+PASS C7-1 D_BATCH HEAD/tree equal binding
+PASS C7-2 every batch diff path inside union of allowed_paths
+PASS C7-2 statuses only A plus M src/cli.ts (no delete/rename/submodule)
+PASS C7-2 exact counts: 8 new src, src/cli.ts modified, 6 new tests, 5 receipts, 83 evidence files
+FAIL C7-2 no symlink/gitlink/executable-mode changes (all modes 100644 regular files) {"rawCount":103,"badModes":[":100755 100755 1f43f42 7702757 M\tsrc/cli.ts"]}
+PASS C7-2 no binary file changes
+PASS C7-2 no package.json/package-lock.json change
+PASS C7-2 git diff --check S_BATCH..D_BATCH exit 0
+PASS C7-3 Wave1 delivery parent=S_BATCH, slice strictly within own allowed_paths, zero overlap
+PASS C7-3 Wave1 preflight parent=S_BATCH, slice strictly within own allowed_paths, zero overlap
+PASS C7-3 Wave1 manifest parent=S_BATCH, slice strictly within own allowed_paths, zero overlap
+PASS C7-3 Wave1 adapters parent=S_BATCH, slice strictly within own allowed_paths, zero overlap
+PASS C7-3 Wave2 wiring parent=S_W2, slice strictly within wiring allowed_paths
+PASS C7-3 five slices union equals entire batch diff exactly
+PASS C7-1 main HEAD remains S_BATCH at C7 time
+PASS C7-4 temp clone created in /private/tmp for builder snapshot checks
+PASS C7-4 PF-CLI-AUTO-DELIVERY-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections
+PASS C7-4 PF-CLI-AUTO-DELIVERY-01 task validate exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-DELIVERY-01 receipt-helper check exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-DELIVERY-01 check-return exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-DELIVERY-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only
+PASS C7-4 PF-CLI-AUTO-PREFLIGHT-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections
+PASS C7-4 PF-CLI-AUTO-PREFLIGHT-01 task validate exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-PREFLIGHT-01 receipt-helper check exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-PREFLIGHT-01 check-return exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-PREFLIGHT-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only
+PASS C7-4 PF-CLI-AUTO-MANIFEST-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections
+PASS C7-4 PF-CLI-AUTO-MANIFEST-01 task validate exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-MANIFEST-01 receipt-helper check exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-MANIFEST-01 check-return exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-MANIFEST-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only
+PASS C7-4 PF-CLI-AUTO-ADAPTERS-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections
+PASS C7-4 PF-CLI-AUTO-ADAPTERS-01 task validate exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-ADAPTERS-01 receipt-helper check exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-ADAPTERS-01 check-return exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-ADAPTERS-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only
+PASS C7-4 PF-CLI-AUTO-WIRING-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections
+PASS C7-4 PF-CLI-AUTO-WIRING-01 task validate exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-WIRING-01 receipt-helper check exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-WIRING-01 check-return exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-WIRING-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only
+SUMMARY {"total":41,"failed":1}
+WORK /private/tmp/pf-aud-c7-eemd5T

@@ -1,0 +1,743 @@
+[
+  {
+    "name": "C5-new task new exit 0 JSON empty stderr writes task",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":true,\"path\":\"/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json\",\"id\":\"PF-C5-FIX\",\"role\":\"builder\",\"commit\":\"aa124e2666ab7ec49dfca966c3a317149fbc338f\",\"task\":{\"id\":\"PF-C5-FIX\",\"plan_version\":1,\"title\":\"任务 PF-C5-FIX\",\"role\":\"builder\",\"objectiv"
+    }
+  },
+  {
+    "name": "C5-1 task new default JSON output/exit and file bytes identical S_W2 vs D_BATCH",
+    "ok": true,
+    "detail": {
+      "nStatus": 0,
+      "oStatus": 0,
+      "nOut": "{\"schemaVersion\":1,\"ok\":true,\"path\":\"/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json\",\"id\":\"PF-C5-FIX\",\"role\":\"builder\",\"commit\":\"aa124e2666ab7ec49dfca966c3a317149fbc338f\",\"task\":{\"id\":\"PF-C5-FIX\",\"plan_version\":1",
+      "oOut": "{\"schemaVersion\":1,\"ok\":true,\"path\":\"/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json\",\"id\":\"PF-C5-FIX\",\"role\":\"builder\",\"commit\":\"aa124e2666ab7ec49dfca966c3a317149fbc338f\",\"task\":{\"id\":\"PF-C5-FIX\",\"plan_version\":1",
+      "nErr": "",
+      "oErr": ""
+    }
+  },
+  {
+    "name": "C5-2 task validate default human output/exit equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "task validate: ok (/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json) id=PF-C5-FIX role=builder head=aa124e2666ab7ec49dfca966c3a317149fbc338f base=aa124e2666ab7ec49dfca966c3a317149fbc338f\n",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "task validate: ok (/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json) id=PF-C5-FIX role=builder head=aa124e2666ab7ec49dfca966c3a317149fbc338f base=aa124e2666ab7ec49dfca966c3a317149fbc338f\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-2 task validate default human output/exit equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "task validate: ok (/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json) id=PF-C5-FIX role=builder head=aa124e2666ab7ec49dfca966c3a317149fbc338f base=aa124e2666ab7ec49dfca966c3a317149fbc338f\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-2 task validate --json output/exit equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"ok\":true,\"taskPath\":\"/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json\",\"id\":\"PF-C5-FIX\",\"role\":\"builder\",\"head\":\"aa124e2666ab7ec49dfca966c3a317149fbc338f\",\"base\":\"aa124e2666ab7ec49dfca966c3a3171",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"ok\":true,\"taskPath\":\"/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json\",\"id\":\"PF-C5-FIX\",\"role\":\"builder\",\"head\":\"aa124e2666ab7ec49dfca966c3a317149fbc338f\",\"base\":\"aa124e2666ab7ec49dfca966c3a3171",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-2 task validate --json output/exit equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"ok\":true,\"taskPath\":\"/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json\",\"id\":\"PF-C5-FIX\",\"role\":\"builder\",\"head\":\"aa124e2666ab7ec49dfca966c3a317149fbc338f\",\"base\":\"aa124e2666ab7ec49dfca966c3a317149fbc338f\",\"errors\":[],\"warnings\":[]}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-3 evidence add new exit 0 and writes entry",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"entry\":{\"name\":\"fixture-2026-12-23.md\",\"sha256\":\"0ac693f5ab0b7c3aaa28fe41d732544c8cbaa0205e4a65eb8d9ad360eb983965\",\"size\":25,\"source\":\"/private/tmp/pf-aud-c5-C21MnM/fixture-source.md\",\"command\":\"fixture\",\"date\":\"2026-12-23\"}}\n"
+    }
+  },
+  {
+    "name": "C5-3 evidence add default JSON output/exit/files identical S_W2 vs D_BATCH",
+    "ok": true,
+    "detail": {
+      "nStatus": 0,
+      "oStatus": 0,
+      "nOut": "{\"schemaVersion\":1,\"entry\":{\"name\":\"fixture-2026-12-23.md\",\"sha256\":\"0ac693f5ab0b7c3aaa28fe41d732544c8cbaa0205e4a65eb8d9ad360eb983965\",\"size\":25,\"source\":\"/private/tmp/pf-aud-c5-C21MnM/fixture-source.md\",\"command\":\"fixture\",\"date\":\"2026-12-23\"}}\n",
+      "oOut": "{\"schemaVersion\":1,\"entry\":{\"name\":\"fixture-2026-12-23.md\",\"sha256\":\"0ac693f5ab0b7c3aaa28fe41d732544c8cbaa0205e4a65eb8d9ad360eb983965\",\"size\":25,\"source\":\"/private/tmp/pf-aud-c5-C21MnM/fixture-source.md\",\"command\":\"fixture\",\"date\":\"2026-12-23\"}}\n",
+      "nErr": "",
+      "oErr": ""
+    }
+  },
+  {
+    "name": "C5-4 evidence list --json equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"entries\":[{\"name\":\"fixture-2026-12-23.md\",\"sha256\":\"0ac693f5ab0b7c3aaa28fe41d732544c8cbaa0205e4a65eb8d9ad360eb983965\",\"size\":25,\"source\":\"/private/tmp/pf-aud-c5-C21MnM/fixture-source.md\",\"date\":\"2026-12-23\",\"command\":\"fixture\"}],\"",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"entries\":[{\"name\":\"fixture-2026-12-23.md\",\"sha256\":\"0ac693f5ab0b7c3aaa28fe41d732544c8cbaa0205e4a65eb8d9ad360eb983965\",\"size\":25,\"source\":\"/private/tmp/pf-aud-c5-C21MnM/fixture-source.md\",\"date\":\"2026-12-23\",\"command\":\"fixture\"}],\"",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-4 evidence list --json equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"entries\":[{\"name\":\"fixture-2026-12-23.md\",\"sha256\":\"0ac693f5ab0b7c3aaa28fe41d732544c8cbaa0205e4a65eb8d9ad360eb983965\",\"size\":25,\"source\":\"/private/tmp/pf-aud-c5-C21MnM/fixture-source.md\",\"date\":\"2026-12-23\",\"command\":\"fixture\"}],\"total\":1,\"truncated\":false}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-4 evidence list default human equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "fixture-2026-12-23.md  0ac693f5  25\n",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "fixture-2026-12-23.md  0ac693f5  25\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-4 evidence list default human equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "fixture-2026-12-23.md  0ac693f5  25\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-5 evidence verify --json equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"indexPath\":\"/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/evidence/index.json\",\"entries\":1,\"issues\":[],\"fixed\":false,\"fixedCount\":0}\n",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"indexPath\":\"/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/evidence/index.json\",\"entries\":1,\"issues\":[],\"fixed\":false,\"fixedCount\":0}\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-5 evidence verify --json equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"indexPath\":\"/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/evidence/index.json\",\"entries\":1,\"issues\":[],\"fixed\":false,\"fixedCount\":0}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-5 evidence verify default human equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "Evidence consistent: 1 entries\n",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "Evidence consistent: 1 entries\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-5 evidence verify default human equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "Evidence consistent: 1 entries\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-6 check-return --json output/exit equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}\n",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-6 check-return --json output/exit equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"ok\":true,\"summary\":{\"errors\":0,\"warnings\":0},\"findings\":[]}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-6 check-return default human output/exit equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "check-return: passed (no formal issues).\nerrors=0 warnings=0\nCR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.\n",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "check-return: passed (no formal issues).\nerrors=0 warnings=0\nCR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-6 check-return default human output/exit equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "check-return: passed (no formal issues).\nerrors=0 warnings=0\nCR-03 (evidence grading) and CR-10 (separate advice from conclusion) are not in v0.1; a human samples for them.\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-7 brief default output/exit equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "---\ntitle: Task book · PF-C5-FIX\ndoc_type: task\nstatus: READY\nowner: unassigned\nreviewer: Dot\nverified_against: aa124e2666ab7ec49dfca966c3a317149fbc338f\nrisk: L2\n---\n\n# Task book · PF-C5-FIX 任务 PF-C5-FIX\n\n## Basic info\n\n- Role: builder\n- Reviewer: Do",
+        "stderr": "Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json')); the task book was genera"
+      },
+      "old": {
+        "status": 0,
+        "stdout": "---\ntitle: Task book · PF-C5-FIX\ndoc_type: task\nstatus: READY\nowner: unassigned\nreviewer: Dot\nverified_against: aa124e2666ab7ec49dfca966c3a317149fbc338f\nrisk: L2\n---\n\n# Task book · PF-C5-FIX 任务 PF-C5-FIX\n\n## Basic info\n\n- Role: builder\n- Reviewer: Do",
+        "stderr": "Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json')); the task book was genera"
+      }
+    }
+  },
+  {
+    "name": "C5-7 brief default output/exit equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "---\ntitle: Task book · PF-C5-FIX\ndoc_type: task\nstatus: READY\nowner: unassigned\nreviewer: Dot\nverified_against: aa124e2666ab7ec49dfca966c3a317149fbc338f\nrisk: L2\n---\n\n# Task book · PF-C5-FIX 任务 PF-C5-FIX\n\n## Basic info\n\n- Role: builder\n- Reviewer: Dot\n- Review level: L2\n- Repository: /private/tmp/pf",
+      "stderr": "Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json')); the task book was generated without one.\n"
+    }
+  },
+  {
+    "name": "C5-8 dispatch default full output/exit equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "# Dispatch: 任务 PF-C5-FIX\n\n- Executor: external-executor\n- Task ID: PF-C5-FIX\n- Task package: /private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json\n- Receipt path: docs/engineering/tasks/交付-PF-C5-FIX.md\n- Role: builder\n\n",
+        "stderr": "Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json')); the task book was genera"
+      },
+      "old": {
+        "status": 0,
+        "stdout": "# Dispatch: 任务 PF-C5-FIX\n\n- Executor: external-executor\n- Task ID: PF-C5-FIX\n- Task package: /private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json\n- Receipt path: docs/engineering/tasks/交付-PF-C5-FIX.md\n- Role: builder\n\n",
+        "stderr": "Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json')); the task book was genera"
+      }
+    }
+  },
+  {
+    "name": "C5-8 dispatch default full output/exit equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "# Dispatch: 任务 PF-C5-FIX\n\n- Executor: external-executor\n- Task ID: PF-C5-FIX\n- Task package: /private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/docs/engineering/tasks/PF-C5-FIX.task.json\n- Receipt path: docs/engineering/tasks/交付-PF-C5-FIX.md\n- Role: builder\n\n## 1. Role playbook (read first, follow every item",
+      "stderr": "Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c5-C21MnM/repo-vwVU2V/.flow.json')); the task book was generated without one.\n"
+    }
+  },
+  {
+    "name": "C5 fixture contract compile via D_BATCH exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"contract\",\"subcommand\":\"compile\",\"contractSha256\":\"0cf3769614df77f6df158886a44a3b66d4ba92d8e7a40371f526e61d034b9cee\",\"coreSha256\":\"0cf3769614df77f6df158886a44a3b66d4ba92d8e7a40371f526e61d034b9cee\",\"coreByteLength\":21075,\"supplementSha256\":null,\"expectedContractSha256\":null,\"findings\":[]}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-9 role-view compile default human output/exit/file bytes equal",
+    "ok": true,
+    "detail": {
+      "nStatus": 0,
+      "oStatus": 0,
+      "nOut": "ok role=builder contractSha256=0cf3769614df77f6df158886a44a3b66d4ba92d8e7a40371f526e61d034b9cee viewSha256=c80c874907ed1d3e4fa0f5b7162fd01e84cf297d23c188647cd0734916bda2e5\n",
+      "oOut": "ok role=builder contractSha256=0cf3769614df77f6df158886a44a3b66d4ba92d8e7a40371f526e61d034b9cee viewSha256=c80c874907ed1d3e4fa0f5b7162fd01e84cf297d23c188647cd0734916bda2e5\n",
+      "nErr": "",
+      "oErr": "",
+      "nLen": 22472,
+      "oLen": 22472
+    }
+  },
+  {
+    "name": "C5-9 role-view compile json output/exit/file bytes equal",
+    "ok": true,
+    "detail": {
+      "nStatus": 0,
+      "oStatus": 0,
+      "nOut": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"compile\",\"role\":\"builder\",\"contractSha256\":\"0cf3769614df77f6df158886a44a3b66d4ba92d8e7a40371f526e61d034b9cee\",\"contractByteLength\":21075,\"viewSha256\":\"c80c874907ed1d3e4fa0f5b7162fd01e84cf297d23c188647cd0734916b",
+      "oOut": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"compile\",\"role\":\"builder\",\"contractSha256\":\"0cf3769614df77f6df158886a44a3b66d4ba92d8e7a40371f526e61d034b9cee\",\"contractByteLength\":21075,\"viewSha256\":\"c80c874907ed1d3e4fa0f5b7162fd01e84cf297d23c188647cd0734916b",
+      "nErr": "",
+      "oErr": "",
+      "nLen": 22472,
+      "oLen": 22472
+    }
+  },
+  {
+    "name": "C5-9b role-view check --json equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"check\",\"role\":\"builder\",\"contractSha256\":\"0cf3769614df77f6df158886a44a3b66d4ba92d8e7a40371f526e61d034b9cee\",\"viewSha256\":\"c80c874907ed1d3e4fa0f5b7162fd01e84cf297d23c188647cd0734916bda2e5\",\"expectedViewSha256\":\"",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"check\",\"role\":\"builder\",\"contractSha256\":\"0cf3769614df77f6df158886a44a3b66d4ba92d8e7a40371f526e61d034b9cee\",\"viewSha256\":\"c80c874907ed1d3e4fa0f5b7162fd01e84cf297d23c188647cd0734916bda2e5\",\"expectedViewSha256\":\"",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-9b role-view check --json equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"check\",\"role\":\"builder\",\"contractSha256\":\"0cf3769614df77f6df158886a44a3b66d4ba92d8e7a40371f526e61d034b9cee\",\"viewSha256\":\"c80c874907ed1d3e4fa0f5b7162fd01e84cf297d23c188647cd0734916bda2e5\",\"expectedViewSha256\":\"c80c874907ed1d3e4fa0f5b7162fd01e84cf297d23c188647c",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-8b dispatch default full on authoring fixture equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "# Dispatch: 单一来源执行合同编译器与漂移预检\n\n- Executor: external-executor\n- Task ID: PF-EXEC-BRIEF-01\n- Task package: /private/tmp/pf-aud-c5-C21MnM/cfwork-Q8CAqA/task.json\n- Receipt path: docs/engineering/tasks/交付-PF-EXEC-BRIEF-01.md\n- Role: builder\n\n## 1. Role pl",
+        "stderr": "Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c5-C21MnM/cfwork-Q8CAqA/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c5-C21MnM/cfwork-Q8CAqA/.flow.json')); the task book was ge"
+      },
+      "old": {
+        "status": 0,
+        "stdout": "# Dispatch: 单一来源执行合同编译器与漂移预检\n\n- Executor: external-executor\n- Task ID: PF-EXEC-BRIEF-01\n- Task package: /private/tmp/pf-aud-c5-C21MnM/cfwork-Q8CAqA/task.json\n- Receipt path: docs/engineering/tasks/交付-PF-EXEC-BRIEF-01.md\n- Role: builder\n\n## 1. Role pl",
+        "stderr": "Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c5-C21MnM/cfwork-Q8CAqA/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c5-C21MnM/cfwork-Q8CAqA/.flow.json')); the task book was ge"
+      }
+    }
+  },
+  {
+    "name": "C5-8b dispatch default full on authoring fixture equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "# Dispatch: 单一来源执行合同编译器与漂移预检\n\n- Executor: external-executor\n- Task ID: PF-EXEC-BRIEF-01\n- Task package: /private/tmp/pf-aud-c5-C21MnM/cfwork-Q8CAqA/task.json\n- Receipt path: docs/engineering/tasks/交付-PF-EXEC-BRIEF-01.md\n- Role: builder\n\n## 1. Role playbook (read first, follow every item)\n\n# project-",
+      "stderr": "Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c5-C21MnM/cfwork-Q8CAqA/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c5-C21MnM/cfwork-Q8CAqA/.flow.json')); the task book was generated without one.\n"
+    }
+  },
+  {
+    "name": "C5-10 dual-seat status --json equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 2,
+        "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"status\",\"workflowId\":null,\"status\":null,\"statePath\":\"/private/tmp/pf-aud-c5-C21MnM/dual-empty/state.json\",\"builder\":null,\"reviewer\":null,\"seatsBySeatId\":{},\"error\":{\"code\":\"state_not_found\",\"message\":\"state fi",
+        "stderr": ""
+      },
+      "old": {
+        "status": 2,
+        "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"status\",\"workflowId\":null,\"status\":null,\"statePath\":\"/private/tmp/pf-aud-c5-C21MnM/dual-empty/state.json\",\"builder\":null,\"reviewer\":null,\"seatsBySeatId\":{},\"error\":{\"code\":\"state_not_found\",\"message\":\"state fi",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-10 dual-seat status default human equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 2,
+        "stdout": "",
+        "stderr": "state_not_found: state file not found: /private/tmp/pf-aud-c5-C21MnM/dual-empty/state.json\n"
+      },
+      "old": {
+        "status": 2,
+        "stdout": "",
+        "stderr": "state_not_found: state file not found: /private/tmp/pf-aud-c5-C21MnM/dual-empty/state.json\n"
+      }
+    }
+  },
+  {
+    "name": "C5-11 version --json equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"name\":\"project-flow\",\"version\":\"0.1.0\"}\n",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "{\"schemaVersion\":1,\"name\":\"project-flow\",\"version\":\"0.1.0\"}\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-11 version --json equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "{\"schemaVersion\":1,\"name\":\"project-flow\",\"version\":\"0.1.0\"}\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-11 version default human equal",
+    "ok": true,
+    "detail": {
+      "new": {
+        "status": 0,
+        "stdout": "0.1.0\n",
+        "stderr": ""
+      },
+      "old": {
+        "status": 0,
+        "stdout": "0.1.0\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "name": "C5-11 version default human equal expected exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stdout": "0.1.0\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "C5-E1 delivery missing required flags exit2 JSON empty stderr",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"delivery-check\",\"error\":{\"code\":\"MISSING_REQUIRED_FLAG\",\"message\":\"missing required flag(s): --task, --receipt, --base\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E1 delivery unknown flag exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"delivery-check\",\"error\":{\"code\":\"UNKNOWN_FLAG\",\"message\":\"unknown flag: --unknown-flag\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E1 delivery empty value exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"delivery-check\",\"error\":{\"code\":\"EMPTY_FLAG_VALUE\",\"message\":\"flag --task must have a non-empty value.\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E1 delivery bad/missing file exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"delivery-check\",\"error\":{\"code\":\"TASK_FILE_UNREADABLE\",\"message\":\"cannot read --task file /private/tmp/pf-aud-c5-C21MnM/does-not-exist.json: ENOENT: no such file or directory, stat '/private/tmp/pf-aud-c5-C21MnM/does-not-exist.json'\",\"details\":{\"path\":\"/private/tmp/pf-aud-c5-C21MnM/does-not-exist.json\",\"causeCode\":\"ENOENT\"}}}\n"
+    }
+  },
+  {
+    "name": "C5-E1 delivery invalid JSON exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"delivery-check\",\"error\":{\"code\":\"TASK_JSON_INVALID\",\"message\":\"task package is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"details\":{\"path\":\"/private/tmp/pf-aud-c5-C21MnM/bad.json\"}}}\n"
+    }
+  },
+  {
+    "name": "C5-E2 preflight missing required flags exit2 JSON empty stderr",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"task-preflight\",\"error\":{\"code\":\"INVALID_ARGUMENTS\",\"message\":\"Missing --task (task package JSON path).\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E2 preflight unknown flag exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"task-preflight\",\"error\":{\"code\":\"INVALID_ARGUMENTS\",\"message\":\"unknown flag: --unknown-flag\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E2 preflight empty value exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"task-preflight\",\"error\":{\"code\":\"INVALID_ARGUMENTS\",\"message\":\"--task requires a non-empty value.\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E2 preflight bad/missing file exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"task-preflight\",\"error\":{\"code\":\"TASK_NOT_FOUND\",\"message\":\"task package not found: /private/tmp/pf-aud-c5-C21MnM/does-not-exist.json\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E2 preflight invalid JSON exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"task-preflight\",\"error\":{\"code\":\"TASK_JSON_INVALID\",\"message\":\"Task package is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E3 manifest create missing required flags exit2 JSON empty stderr",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"error\":{\"code\":\"MISSING_ARGUMENT\",\"message\":\"missing required --root=<dir> and --out=<manifest.json>\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E3 manifest create unknown flag exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"error\":{\"code\":\"INVALID_ARGUMENT\",\"message\":\"Unknown option '--unknown-flag'\"}}\n",
+      "forbiddenOutExists": false
+    }
+  },
+  {
+    "name": "C5-E3 manifest create empty value exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"error\":{\"code\":\"EMPTY_ARGUMENT\",\"message\":\"--root must not be empty\"}}\n",
+      "forbiddenOutExists": false
+    }
+  },
+  {
+    "name": "C5-E3 manifest verify missing required flags exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"error\":{\"code\":\"MISSING_ARGUMENT\",\"message\":\"missing required --root=<dir> and --manifest=<manifest.json>\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E3 manifest verify bad/missing file exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"error\":{\"code\":\"MANIFEST_NOT_FOUND\",\"message\":\"manifest file does not exist: /private/tmp/pf-aud-c5-C21MnM/does-not-exist.json\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E3 manifest verify invalid JSON exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"action\":\"verify\",\"error\":{\"code\":\"MANIFEST_INVALID_JSON\",\"message\":\"manifest is not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E3 manifest verify unknown flag exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"error\":{\"code\":\"INVALID_ARGUMENT\",\"message\":\"Unknown option '--unknown-flag'\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E3 manifest verify empty value exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"evidence-manifest\",\"error\":{\"code\":\"EMPTY_ARGUMENT\",\"message\":\"--root must not be empty\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E4 contract missing required flags exit2 JSON empty stderr",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"contract\",\"subcommand\":null,\"error\":{\"code\":\"USAGE_ERROR\",\"message\":\"missing required option --task=<task.json>\",\"hint\":\"Run: flow contract --help for valid flags.\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E4 contract unknown flag exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"contract\",\"subcommand\":null,\"error\":{\"code\":\"USAGE_ERROR\",\"message\":\"Unknown option '--unknown-flag'\",\"hint\":\"Run: flow contract --help for valid flags.\"}}\n",
+      "forbiddenOutExists": false
+    }
+  },
+  {
+    "name": "C5-E4 contract empty value exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"contract\",\"subcommand\":null,\"error\":{\"code\":\"USAGE_ERROR\",\"message\":\"--task requires a non-empty value\",\"hint\":\"Run: flow contract --help for valid flags.\"}}\n",
+      "forbiddenOutExists": false
+    }
+  },
+  {
+    "name": "C5-E4 contract bad/missing file exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"contract\",\"subcommand\":\"compile\",\"error\":{\"code\":\"FILE_IO_ERROR\",\"message\":\"cannot read task package file (ENOENT): /private/tmp/pf-aud-c5-C21MnM/does-not-exist.json\",\"path\":\"/private/tmp/pf-aud-c5-C21MnM/does-not-exist.json\"}}\n",
+      "forbiddenOutExists": false
+    }
+  },
+  {
+    "name": "C5-E4 contract invalid JSON exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"contract\",\"subcommand\":\"compile\",\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"task package is not valid JSON: /private/tmp/pf-aud-c5-C21MnM/bad.json\",\"path\":\"/private/tmp/pf-aud-c5-C21MnM/bad.json\"}}\n",
+      "forbiddenOutExists": false
+    }
+  },
+  {
+    "name": "C5-E4 contract check missing required flags exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"contract\",\"subcommand\":null,\"error\":{\"code\":\"USAGE_ERROR\",\"message\":\"missing required option --task=<task.json>\",\"hint\":\"Run: flow contract --help for valid flags.\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E5 receipt missing required flags exit2 JSON empty stderr",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"receipt\",\"subcommand\":null,\"error\":{\"code\":\"USAGE_ERROR\",\"message\":\"missing required option --task=<task.json>\",\"hint\":\"Run: flow receipt --help for valid flags.\"}}\n"
+    }
+  },
+  {
+    "name": "C5-E5 receipt unknown flag exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"receipt\",\"subcommand\":null,\"error\":{\"code\":\"USAGE_ERROR\",\"message\":\"Unknown option '--unknown-flag'\",\"hint\":\"Run: flow receipt --help for valid flags.\"}}\n",
+      "forbiddenOutExists": false
+    }
+  },
+  {
+    "name": "C5-E5 receipt empty value exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"receipt\",\"subcommand\":null,\"error\":{\"code\":\"USAGE_ERROR\",\"message\":\"--task requires a non-empty value\",\"hint\":\"Run: flow receipt --help for valid flags.\"}}\n",
+      "forbiddenOutExists": false
+    }
+  },
+  {
+    "name": "C5-E5 receipt bad/missing file exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"receipt\",\"subcommand\":\"skeleton\",\"error\":{\"code\":\"TASK_READ_ERROR\",\"message\":\"cannot read task file: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c5-C21MnM/does-not-exist.json'\",\"path\":\"/private/tmp/pf-aud-c5-C21MnM/does-not-exist.json\"}}\n",
+      "forbiddenOutExists": false
+    }
+  },
+  {
+    "name": "C5-E5 receipt invalid JSON exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"receipt\",\"subcommand\":\"skeleton\",\"error\":{\"code\":\"TASK_INVALID\",\"message\":\"task package is not valid JSON\",\"path\":\"/private/tmp/pf-aud-c5-C21MnM/bad.json\"}}\n",
+      "forbiddenOutExists": false
+    }
+  },
+  {
+    "name": "C5-E5 receipt check missing required flags exit2",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "stderr": "",
+      "stdout": "{\"schemaVersion\":1,\"ok\":false,\"command\":\"receipt\",\"subcommand\":null,\"error\":{\"code\":\"USAGE_ERROR\",\"message\":\"missing required option --task=<task.json>\",\"hint\":\"Run: flow receipt --help for valid flags.\"}}\n"
+    }
+  }
+]

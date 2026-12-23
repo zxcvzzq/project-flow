@@ -1,0 +1,69 @@
+PASS C5-new task new exit 0 JSON empty stderr writes task
+PASS C5-1 task new default JSON output/exit and file bytes identical S_W2 vs D_BATCH
+PASS C5-2 task validate default human output/exit equal
+PASS C5-2 task validate default human output/exit equal expected exit 0
+PASS C5-2 task validate --json output/exit equal
+PASS C5-2 task validate --json output/exit equal expected exit 0
+PASS C5-3 evidence add new exit 0 and writes entry
+PASS C5-3 evidence add default JSON output/exit/files identical S_W2 vs D_BATCH
+PASS C5-4 evidence list --json equal
+PASS C5-4 evidence list --json equal expected exit 0
+PASS C5-4 evidence list default human equal
+PASS C5-4 evidence list default human equal expected exit 0
+PASS C5-5 evidence verify --json equal
+PASS C5-5 evidence verify --json equal expected exit 0
+PASS C5-5 evidence verify default human equal
+PASS C5-5 evidence verify default human equal expected exit 0
+PASS C5-6 check-return --json output/exit equal
+FAIL C5-6 check-return --json output/exit equal expected exit 0 {"status":1,"stdout":"{\"schemaVersion\":1,\"ok\":false,\"summary\":{\"errors\":1,\"warnings\":0},\"findings\":[{\"rule\":\"CR-06\",\"severity\":\"error\",\"message\":\"No red-before-green record: need \\\"先红\\\" before \\\"后绿\\\", or exit 1 before exit 0\",\"hint\":\"In ## 验证证据 write the failing output before the fix (exit 1), then the passing output aft","stderr":""}
+PASS C5-6 check-return default human output/exit equal
+FAIL C5-6 check-return default human output/exit equal expected exit 0 {"status":1,"stdout":"[error] CR-06 No red-before-green record: need \"先红\" before \"后绿\", or exit 1 before exit 0 (/private/tmp/pf-aud-c5-p2IjQ0/repo-PG9kvs/docs/engineering/tasks/交付-PF-C5-FIX.md) (fix: In ## 验证证据 write the failing output before the fix (exit 1), then the passing output after it (exit 0))\nerrors=1 warnings=","stderr":""}
+PASS C5-7 brief default output/exit equal
+PASS C5-7 brief default output/exit equal expected exit 0
+PASS C5-8 dispatch default full output/exit equal
+PASS C5-8 dispatch default full output/exit equal expected exit 0
+PASS C5 fixture contract compile via D_BATCH exit 0
+PASS C5-9 role-view compile default human output/exit/file bytes equal
+PASS C5-9 role-view compile json output/exit/file bytes equal
+PASS C5-9b role-view check --json equal
+PASS C5-9b role-view check --json equal expected exit 0
+PASS C5-8b dispatch default full on authoring fixture equal
+PASS C5-8b dispatch default full on authoring fixture equal expected exit 0
+PASS C5-10 dual-seat status --json equal
+PASS C5-10 dual-seat status default human equal
+PASS C5-11 version --json equal
+PASS C5-11 version --json equal expected exit 0
+PASS C5-11 version default human equal
+PASS C5-11 version default human equal expected exit 0
+PASS C5-E1 delivery missing required flags exit2 JSON empty stderr
+PASS C5-E1 delivery unknown flag exit2
+PASS C5-E1 delivery empty value exit2
+PASS C5-E1 delivery bad/missing file exit2
+PASS C5-E1 delivery invalid JSON exit2
+PASS C5-E2 preflight missing required flags exit2 JSON empty stderr
+PASS C5-E2 preflight unknown flag exit2
+PASS C5-E2 preflight empty value exit2
+PASS C5-E2 preflight bad/missing file exit2
+PASS C5-E2 preflight invalid JSON exit2
+PASS C5-E3 manifest create missing required flags exit2 JSON empty stderr
+PASS C5-E3 manifest create unknown flag exit2
+PASS C5-E3 manifest create empty value exit2
+PASS C5-E3 manifest verify missing required flags exit2
+PASS C5-E3 manifest verify bad/missing file exit2
+PASS C5-E3 manifest verify invalid JSON exit2
+PASS C5-E3 manifest verify unknown flag exit2
+PASS C5-E3 manifest verify empty value exit2
+PASS C5-E4 contract missing required flags exit2 JSON empty stderr
+PASS C5-E4 contract unknown flag exit2
+PASS C5-E4 contract empty value exit2
+PASS C5-E4 contract bad/missing file exit2
+PASS C5-E4 contract invalid JSON exit2
+PASS C5-E4 contract check missing required flags exit2
+PASS C5-E5 receipt missing required flags exit2 JSON empty stderr
+PASS C5-E5 receipt unknown flag exit2
+PASS C5-E5 receipt empty value exit2
+PASS C5-E5 receipt bad/missing file exit2
+PASS C5-E5 receipt invalid JSON exit2
+PASS C5-E5 receipt check missing required flags exit2
+SUMMARY {"total":67,"failed":2}
+WORK /private/tmp/pf-aud-c5-p2IjQ0

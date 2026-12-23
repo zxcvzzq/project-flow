@@ -1,0 +1,114 @@
+PASS C7-1 D_BATCH HEAD/tree equal binding
+PASS C7-2 every batch diff path inside union of allowed_paths
+PASS C7-2 statuses only A plus M src/cli.ts (no delete/rename/submodule)
+PASS C7-2 exact counts: 8 new src, src/cli.ts modified, 6 new tests, 5 receipts, 83 evidence files
+PASS C7-2 no symlink/gitlink; only pre-existing src/cli.ts mode 100755 unchanged; additions 100644
+PASS C7-2 no binary file changes
+PASS C7-2 no package.json/package-lock.json change
+PASS C7-2 git diff --check S_BATCH..D_BATCH exit 0
+PASS C7-3 Wave1 delivery parent=S_BATCH, slice strictly within own allowed_paths, zero overlap
+PASS C7-3 Wave1 preflight parent=S_BATCH, slice strictly within own allowed_paths, zero overlap
+PASS C7-3 Wave1 manifest parent=S_BATCH, slice strictly within own allowed_paths, zero overlap
+PASS C7-3 Wave1 adapters parent=S_BATCH, slice strictly within own allowed_paths, zero overlap
+PASS C7-3 Wave2 wiring parent=S_W2, slice strictly within wiring allowed_paths
+PASS C7-3 five slices union equals entire batch diff exactly
+PASS C7-1 main HEAD remains S_BATCH at C7 time
+PASS C7-4 temp clone created in /private/tmp for builder snapshot checks
+PASS C7-4 PF-CLI-AUTO-DELIVERY-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections
+PASS C7-4 PF-CLI-AUTO-DELIVERY-01 task validate exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-DELIVERY-01 receipt-helper check exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-DELIVERY-01 check-return exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-DELIVERY-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only
+PASS C7-4 PF-CLI-AUTO-PREFLIGHT-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections
+PASS C7-4 PF-CLI-AUTO-PREFLIGHT-01 task validate exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-PREFLIGHT-01 receipt-helper check exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-PREFLIGHT-01 check-return exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-PREFLIGHT-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only
+PASS C7-4 PF-CLI-AUTO-MANIFEST-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections
+PASS C7-4 PF-CLI-AUTO-MANIFEST-01 task validate exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-MANIFEST-01 receipt-helper check exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-MANIFEST-01 check-return exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-MANIFEST-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only
+PASS C7-4 PF-CLI-AUTO-ADAPTERS-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections
+PASS C7-4 PF-CLI-AUTO-ADAPTERS-01 task validate exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-ADAPTERS-01 receipt-helper check exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-ADAPTERS-01 check-return exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-ADAPTERS-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only
+PASS C7-4 PF-CLI-AUTO-WIRING-01 receipt frontmatter READY_FOR_REVIEW and exactly the ten required sections
+PASS C7-4 PF-CLI-AUTO-WIRING-01 task validate exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-WIRING-01 receipt-helper check exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-WIRING-01 check-return exit 0 JSON
+PASS C7-4 PF-CLI-AUTO-WIRING-01 D_BATCH flow delivery check exit 0 boundary mechanical-preflight-only
+SUMMARY {"total":41,"failed":0}
+WORK /private/tmp/pf-aud-c7-alqA5T
+=== AUD SELF-CHECK 2026-12-23T17:36:05Z ===
+$ node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json --json
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json","id":"PF-CLI-AUTO-BATCH-AUD","role":"auditor","head":"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a","base":"41516468a44798ece62f02f488a00a416d39df2d","errors":[],"warnings":[]}
+SELF_TASK_VALIDATE_EXIT=0
+$ node src/tools/receipt-helper.ts check --task=docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md --json
+{
+  "schemaVersion": 1,
+  "tool": "receipt-helper",
+  "command": "check",
+  "kind": "preflight",
+  "ok": false,
+  "findings": [
+    {
+      "code": "DECISION_FIELD_MISSING",
+      "field": "needs",
+      "section": "需要决定",
+      "line": 111,
+      "message": "missing field needs in ## 需要决定"
+    }
+  ],
+  "stdoutCompared": false,
+  "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.",
+  "taskId": "PF-CLI-AUTO-BATCH-AUD"
+}
+SELF_RECEIPT_HELPER_EXIT=1
+$ node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md --base=41516468a44798ece62f02f488a00a416d39df2d --json
+{"schemaVersion":1,"ok":false,"summary":{"errors":1,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md","line":67},{"rule":"CR-13","severity":"error","message":"missing field needs in ## 需要决定","hint":"Add a six-field needs entry","path":"docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md"}]}
+SELF_CHECK_RETURN_EXIT=1
+=== AUD SELF-CHECK AFTER DECISION FIX 2026-12-23T17:36:14Z ===
+$ node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json --json
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json","id":"PF-CLI-AUTO-BATCH-AUD","role":"auditor","head":"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a","base":"41516468a44798ece62f02f488a00a416d39df2d","errors":[],"warnings":[]}
+SELF_TASK_VALIDATE_EXIT=0
+$ node src/tools/receipt-helper.ts check --task=docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md --json
+{
+  "schemaVersion": 1,
+  "tool": "receipt-helper",
+  "command": "check",
+  "kind": "preflight",
+  "ok": true,
+  "findings": [],
+  "stdoutCompared": false,
+  "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.",
+  "taskId": "PF-CLI-AUTO-BATCH-AUD"
+}
+SELF_RECEIPT_HELPER_EXIT=0
+$ node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md --base=41516468a44798ece62f02f488a00a416d39df2d --json
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md","line":67}]}
+SELF_CHECK_RETURN_EXIT=0
+=== AUD SELF-CHECK D_BATCH flow delivery check 2026-12-23T17:36:19Z ===
+$ node <D_BATCH>/src/cli.ts delivery check --task=docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md --base=41516468a44798ece62f02f488a00a416d39df2d --dir=<main> --json
+{"schemaVersion":1,"ok":true,"command":"delivery-check","boundary":"mechanical-preflight-only","dir":"/Applications/My_everything/dsh/project-flow","taskPath":"/Applications/My_everything/dsh/project-flow/docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json","receiptPath":"/Applications/My_everything/dsh/project-flow/docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md","base":"41516468a44798ece62f02f488a00a416d39df2d","resolvedBase":"41516468a44798ece62f02f488a00a416d39df2d","head":"41516468a44798ece62f02f488a00a416d39df2d","worktreeDirty":true,"skippedSteps":[],"warnings":["CR-12: declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md`"],"steps":{"taskValidate":{"ok":true,"taskPath":"/Applications/My_everything/dsh/project-flow/docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json","errors":[],"warnings":[],"id":"PF-CLI-AUTO-BATCH-AUD","role":"auditor","head":"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a","base":"41516468a44798ece62f02f488a00a416d39df2d","status":"passed"},"receiptPreflight":{"schemaVersion":1,"tool":"receipt-helper","command":"check","kind":"preflight","ok":true,"findings":[],"stdoutCompared":false,"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.","taskId":"PF-CLI-AUTO-BATCH-AUD","status":"passed"},"checkReturn":{"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"/Applications/My_everything/dsh/project-flow/docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md","line":67}],"warnings":[],"status":"passed"},"gitDiffCheck":{"status":"passed","exitCode":0,"hits":[],"scopeNote":"Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."}}}
+SELF_DELIVERY_CHECK_EXIT=0
+=== AUD FINAL SELF-CHECK 2026-12-23T17:36:31Z ===
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json","id":"PF-CLI-AUTO-BATCH-AUD","role":"auditor","head":"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a","base":"41516468a44798ece62f02f488a00a416d39df2d","errors":[],"warnings":[]}
+FINAL_TASK_VALIDATE_EXIT=0
+{
+  "schemaVersion": 1,
+  "tool": "receipt-helper",
+  "command": "check",
+  "kind": "preflight",
+  "ok": true,
+  "findings": [],
+  "stdoutCompared": false,
+  "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.",
+  "taskId": "PF-CLI-AUTO-BATCH-AUD"
+}
+FINAL_RECEIPT_HELPER_EXIT=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md","line":67}]}
+FINAL_CHECK_RETURN_EXIT=0
+{"schemaVersion":1,"ok":true,"command":"delivery-check","boundary":"mechanical-preflight-only","dir":"/Applications/My_everything/dsh/project-flow","taskPath":"/Applications/My_everything/dsh/project-flow/docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json","receiptPath":"/Applications/My_everything/dsh/project-flow/docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md","base":"41516468a44798ece62f02f488a00a416d39df2d","resolvedBase":"41516468a44798ece62f02f488a00a416d39df2d","head":"41516468a44798ece62f02f488a00a416d39df2d","worktreeDirty":true,"skippedSteps":[],"warnings":["CR-12: declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md`"],"steps":{"taskValidate":{"ok":true,"taskPath":"/Applications/My_everything/dsh/project-flow/docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json","errors":[],"warnings":[],"id":"PF-CLI-AUTO-BATCH-AUD","role":"auditor","head":"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a","base":"41516468a44798ece62f02f488a00a416d39df2d","status":"passed"},"receiptPreflight":{"schemaVersion":1,"tool":"receipt-helper","command":"check","kind":"preflight","ok":true,"findings":[],"stdoutCompared":false,"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.","taskId":"PF-CLI-AUTO-BATCH-AUD","status":"passed"},"checkReturn":{"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"/Applications/My_everything/dsh/project-flow/docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md","line":67}],"warnings":[],"status":"passed"},"gitDiffCheck":{"status":"passed","exitCode":0,"hits":[],"scopeNote":"Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."}}}
+FINAL_DELIVERY_CHECK_EXIT=0

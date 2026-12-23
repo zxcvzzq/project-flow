@@ -1,0 +1,41 @@
+PASS C4-1a create baseline exit 0 JSON empty stderr
+PASS C4-1b manifest identity schemaVersion=1 kind correct selfExcluded=null
+PASS C4-1c nested+empty+dotfile inventory sorted correct (8 files, empty excluded)
+PASS C4-1d no wall-clock/absolute path/mtime fields in manifest
+PASS C4-1e every entry sha256 matches independent hash
+PASS C4-1f two independent create runs byte-identical
+PASS C4-2a --out inside root selfExcluded set and excluded from entries
+PASS C4-2b in-root existing out without --force exit 2
+PASS C4-2c original in-root manifest unchanged after refusal
+PASS C4-2d --force regenerates identical self-excluded manifest
+PASS C4-2e verify in-root self-excluded manifest exit 0
+PASS C4-3a explicit excludes applied; hidden dotfile retained
+PASS C4-3b1 invalid exclude cache/*/x.txt exit 2
+PASS C4-3b1z no output written after invalid exclude
+PASS C4-3b2 invalid exclude ../outside exit 2
+PASS C4-3b2z no output written after invalid exclude
+PASS C4-3b3 invalid exclude /abs/file exit 2
+PASS C4-3b3z no output written after invalid exclude
+PASS C4-3b4 invalid exclude src/**.ts exit 2
+PASS C4-3b4z no output written after invalid exclude
+PASS C4-3c existing --out no --force exit 2
+PASS C4-3d existing --out unchanged
+PASS C4-3e --force atomically replaces and leaves no temp residue (new inode, dir only m.json)
+PASS C4-3f no tmp/lock remnants
+PASS C4-4a symlink create exit 2 SYMLINK_NOT_ALLOWED
+PASS C4-4b symlink refusal leaves no manifest
+PASS C4-4c baseline for verify created
+PASS C4-5a verify clean exit 0 zero findings JSON empty stderr
+PASS C4-5b verify before/after dir snapshot 0 diff and manifest unchanged
+PASS C4-5c missing file -> exit 1 MISSING_FILE
+PASS C4-5d extra file -> exit 1 EXTRA_FILE
+PASS C4-5e size change -> exit 1 SIZE_MISMATCH
+PASS C4-5f same-length content change -> exit 1 SHA256_MISMATCH
+PASS C4-4d symlink introduced before verify -> exit 1 SYMLINK_NOT_ALLOWED
+PASS C4-5g tampered entriesSha256 -> exit 1 MANIFEST_DIGEST_MISMATCH
+PASS C4-5h0 malformed/schema invalid manifest exit 2 no stack
+PASS C4-5h1 malformed/schema invalid manifest exit 2 no stack
+PASS C4-5h2 malformed/schema invalid manifest exit 2 no stack
+PASS C4-5h3 malformed/schema invalid manifest exit 2 no stack
+SUMMARY {"total":39,"failed":0}
+WORK /private/tmp/pf-aud-c4-wCuVKp

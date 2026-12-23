@@ -1,0 +1,46 @@
+PASS C3-1a valid authoring+waiver exit 0 (boundary author-preflight-only)
+FAIL C3-1a2 waiver recognized in authoring report
+{"status":"passed","seat":"builder-fixture-seat","outputRef":"builder-fixture-seat/PF-TP-AUD-01/v1","waiver":true,"declaredContentSha256":"abafe701d664a12df40377754499e6237f5bb06166c6330a5f5e23132bd2b04a","bookContentSha256":"abafe701d664a12df40377754499e6237f5bb06166c6330a5f5e23132bd2b04a","recomputedContentSha256":"abafe701d664a12df40377754499e6237f5bb06166c6330a5f5e23132bd2b04a"}
+PASS C3-1b no authoring -> skipped (not failed)
+PASS C3-1c missing book -> exit 1 BOOK_MISSING
+PASS C3-1d CRLF book -> exit 1 BOOK_ENCODING_INVALID
+PASS C3-1e duplicate digest line -> exit 1 BOOK_CONTENT_SHA256_DUPLICATE
+PASS C3-1f one-byte book tamper -> exit 1 AUTHORING_DIGEST_MISMATCH
+PASS C3-1g planning-only digest masquerade -> exit 1 LEGACY_PLANNING_DIGEST_NOT_AUTHORITATIVE
+PASS C3-1h output_ref v1 against plan_version 3 -> exit 1 AUTHORING_INVALID
+PASS C3-1h2 field authoring.output_ref pinpointed
+PASS C3-1i double-brace placeholders -> exit 1 UNRESOLVED_PLACEHOLDER
+PASS C3-1i2 both task and book placeholder fields flagged
+PASS C3-1j auditor allowed_paths write scope -> exit 1 ROLE_READ_ONLY_PATH
+PASS C3-1k borrowed prior-task evidence/receipt -> exit 1 STALE_TASK_ID
+PASS C3-1k2 stale fields pinpointed
+PASS C3-1l legal historical refs in required_reading/forbidden_paths/dependencies not misflagged
+PASS C3-2a task-declared frozen script sha256 match -> passed
+PASS C3-2a2 frozen script was NOT executed
+PASS C3-2a3 positive preflight zero write (directory snapshot before==after)
+PASS C3-2b task + --frozen-inputs merge -> passed checked=2
+PASS C3-2c conflicting dual-source sha256 -> exit 1 FROZEN_INPUT_CONFLICT
+PASS C3-2c2 conflict leaves frozenInputs status failed
+PASS C3-2d missing frozen input -> exit 1 FROZEN_INPUT_MISSING
+PASS C3-2e one-byte frozen input tamper -> exit 1 FROZEN_INPUT_SHA256_MISMATCH
+PASS C3-2f symlink frozen input -> exit 1 FROZEN_INPUT_SYMLINK
+PASS C3-2f2 symlink rejected without following/hash-mismatch
+PASS C3-2g path traversal/absolute/NUL/malformed sha -> exit 1
+PASS C3-2g2 three unsafe paths + bad sha each flagged
+PASS C3-2h frozen input inside allowed_paths -> exit 1 FROZEN_INPUT_WRITABLE
+PASS C3-2i preflight pass leaves directory snapshot 0 diff
+PASS C3-2i2 preflight fail leaves directory snapshot 0 diff
+PASS C3-3a flow contract compile exit 0 --json stderr empty
+PASS C3-3b flow contract compile bytes == node src/tools/exec-contract.ts compile bytes
+PASS C3-3c existing --out without --force exit 2 OUTPUT_EXISTS, bytes unchanged
+PASS C3-3d contract check clean exit 0
+PASS C3-3e0 core drift mutation actually changed bytes
+PASS C3-3e contract core drift -> check exit 1 CONTRACT_DRIFT
+PASS C3-3f runtime drift -> check exit 1 CONTRACT_DRIFT
+PASS C3-3g0 compile with supplement exit 0
+PASS C3-3g1 check clean with supplement exit 0
+PASS C3-3g2 edited supplement -> check exit 1 CONTRACT_DRIFT
+PASS C3-4a flow role-view compile accepts flow contract output exit 0
+FAIL C3-4b dispatch role-view exit 0 and prompt bytes == role view file bytes
+{"status":0,"stderr":"Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c3-cwork-YYYE21/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c3-cwork-YYYE21/.flow.json')); the task book was generated without one.\n","stdoutLen":22450,"viewLen":22450,"shaPrompt":"9a8106dff48302e18db029cb32d1535d204f18bd22e5a61419d5c8860fb0710b","shaView":"9a8106dff48302e18db029cb32d1535d204f18bd22e5a61419d5c8860fb0710b"}
+SUMMARY {"total":43,"failed":2}

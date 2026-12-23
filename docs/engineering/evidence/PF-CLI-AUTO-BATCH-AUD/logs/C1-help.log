@@ -1,0 +1,449 @@
+===== node src/cli.ts help
+exit=0 stdout_bytes=35108 stderr_bytes=0
+project-flow 0.1.0 — command line for applying starter-kit rules to a project
+
+Usage:
+  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]
+  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]
+  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]
+  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]
+  flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]
+  flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]
+  flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.
+  flow dual-seat run --plan=<file> --state-dir=<dir> [--models=<file>] [--dry-run] [--json]
+  flow dual-seat status --state-dir=<dir> [--json]
+  flow dual-seat: offline builder-to-read-only-reviewer workflow over the existing runTask path; isolation is a path/process/role capability layer, not an OS sandbox (it cannot prevent chmod or host-level access); no real model, network, signature identity, concurrency or automatic retry.
+  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]
+  flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).
+  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]
+  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).
+  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.
+  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]
+  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]
+  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]
+  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]
+  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]
+  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]
+  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]
+  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]
+  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]
+  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]
+  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]
+  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]
+  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]
+  flow guard install [--force] [--dir=<project-dir>] [--json]
+  flow guard status [--dir=<project-dir>] [--json]
+  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]
+  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]
+  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]
+  flow evidence list [--dir=<project-dir>] [--json]
+  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]
+  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]
+  flow log prune [--keep=500] [--dir=<project-dir>] [--json]
+  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]
+  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]
+  flow doc init [--dir=<project-dir>] [--json]
+  flow doc check [--dir=<project-dir>] [--json]
+  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]
+  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]
+  flow task preflight --task=<task.json> [--book=<book.md>] [--dir=<dir>] [--role=<role>] [--frozen-inputs=<file.json>] [--json]
+  flow evidence manifest create --root=<dir> --out=<manifest.json> [--exclude=<pattern>]... [--force] [--json]
+  flow evidence manifest verify --root=<dir> --manifest=<manifest.json> [--json]
+  flow contract compile --task=<task.json> --book=<book.md> --runtime=<runtime.json> [--supplement=<file>] --out=<file> [--force] [--json]
+  flow contract check --task=<task.json> --book=<book.md> --runtime=<runtime.json> --contract=<file> [--supplement=<file>] [--json]
+  flow receipt skeleton --task=<task.json> --out=<file> [--force] [--json]
+  flow receipt check --task=<task.json> --receipt=<file> [--stdout=<file>] [--json]
+  flow delivery check --task=<task.json> --receipt=<delivery.md> --base=<ref> [--dir=<dir>] [--stdout=<file>] [--json]
+  flow planner intake --snapshot=<file> [--json]
+  flow help | version [--json]
+
+Notes:
+  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.
+            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.
+            No personal path is built in; projects that already have .flow.json are unaffected.
+  index     Scan first-level Markdown files and produce a "file + title" index table.
+            --write writes to --out; --check exits 1 when the index is stale (for gates).
+  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.
+  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];
+             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].
+             Bounded one-round receipt -> mechanical check -> review -> rework/requester receipt state machine; five separate evidence kinds:
+             process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.
+             builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;
+             no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.
+  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],
+             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.
+             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports
+             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,
+             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).
+             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.
+             Reads only --snapshot; writes no files and calls no model, network or host.
+  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.
+            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.
+            --repo is the resolution root for file:line (default: current directory).
+            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,
+            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.
+            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.
+            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.
+            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).
+            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).
+            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件
+            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;
+            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).
+  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.
+            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;
+            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).
+            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".
+            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical output twice.
+  task package  The top-level flat model is the only canonical form: id, criteria, role, objective, allowed_paths,
+            forbidden_paths, reviewer, read_only, review_level, doc_impact and so on all live at the same level.
+            doc_impact is optional, shape {update?: string[], note?: string}: update is a non-empty array,
+            and each entry must be a repository-relative path (absolute paths and .. segments are rejected); note is a non-empty string; at least one is required;
+            a present but empty/wrong-typed field → task-package parse exits 2; old task packages without the field behave as before.
+            brief and check-return share the same parser; legacy access.{read_only,allowed_paths,
+            forbidden_paths} and review.{reviewer,level} remain readable, but stderr prints migration warnings.
+            When both top-level and legacy nested fields exist, top-level wins and a conflict warning is printed; new task packages should use top-level fields directly.
+  dispatch  Assemble the task book, role boundary and role playbook into one prompt
+            that can be pasted directly to codex / mimo / copilot / a human executor; read-only: no dispatch, no process, no receipt.
+            The prompt contains: the read-only boundary for review roles, the role playbook (auditor playbook for review roles), the task book generated by flow brief,
+            the receipt's six fields and criteria ID list, the allowed/forbidden boundary, and the check-return self-check command.
+            Receipt paths are always docs/engineering/tasks/交付-<task-id>.md for every role;
+            the role only affects prompt boundaries and permissions, not the receipt location.
+            --out writes a file (existing file needs --force). --executor is only a header label; it does not check capability.
+  run       Select a profile by task-package role, generate the dispatch prompt, invoke the executor and fall back on failure.
+            --task task package; --profile may be omitted, defaulting to models.json roles[role],
+            or to a profile with the same name as the role; --models defaults to ./models.json;
+            --dir is the executor working directory (default: current directory).
+            Each attempt writes quota.jsonl (failure reason) and agent-runs.jsonl (who did what on which task),
+            both under <--dir>/docs/engineering/evidence/.
+            Start one child process per candidate (prompt via stdin or an explicit {prompt} argument);
+            output matches a quota pattern → try the next candidate; matches a login/key pattern → stop immediately and ask to fix login first;
+            other failures → stop. Try at most retry.maxAttempts candidates.
+            --dry-run shows candidate order and commands without processes or ledger writes.
+            Adaptive builder/ops profiles also show recent execution and reviewer feedback weights.
+            It does not probe quota or switch back automatically: rerun the same command once quota recovers.
+            --policy=shadow compares the frozen policy v1 scorer (attributed from the real ledgers) without touching
+            the dispatched chain; --policy=v1 opts the builder/ops adaptive pool into its draw order — auditor/reviewer
+            pools keep the configured order, an explicit estimate.primary frozen chain is never rewritten, and the
+            default (off) path is unchanged. Rollback point: drop the flag (or use off).
+            --managed accepts the ticket through the cross-tree job journal (02B): persists the frozen plan,
+            optionally launches --cmd detached, returns immediately; foreground mode is unchanged without it.
+  job       Managed-job console: status/list derive only from persisted events (no memory); recover is a
+            one-shot driver pass (missed exits are verified before deadline work; each reached deadline is decided once;
+            revoke → confirmed reap → freeze → replacement; late old outputs are quarantined, never re-attributed);
+            notify uses the fail-closed DSH transport — without a named receiver it reports blocked, keeps the
+            outbox record pending and never fakes an ACK (redelivery reuses the same eventId, never reruns a task);
+            stop closes intake (rollback point; --drain finishes or freezes in-flight runs). activePolls=0:
+            nothing in this family polls on a timer; there is no resident supervisor, so the original CLI may be gone.
+  runs      Read-only query of the dispatch ledger docs/engineering/evidence/agent-runs.jsonl, for the lead/auditor
+            to decide who executed, who reviewed and whether it was the same model; does not write the ledger, start executors or change task packages.
+            Newest first by at (equal timestamps reverse file order), --limit defaults to 20 (positive integer);
+            --task/--role filter exactly; a missing ledger is an empty result with exit 0 and a stderr note;
+            non-JSON/missing schemaVersion/wrong field types count as invalid; stderr warns but does not block.
+            Each human line has runId/taskId/role/profile/model/executor/attempt/exitCode;
+            a non-none failure and a reviewer are shown when present.
+            --json outputs {schemaVersion:1,ok:true,path,total,invalid,records}:
+            total is the filtered match count (before truncation), records is the truncated AgentRunEntry projection.
+            Exit 0 (read/empty) / 2 (usage or read error).
+  adjudicate  Record/show local candidate-bound finding dispositions; no release authorization.
+  model-feedback  Record one reviewer-confirmed result for a successful dispatch. Find its ID with flow runs.
+            --outcome accepted adds 4 review points; changes-requested subtracts 4. --reason is required.
+            --file appends attribution events (verdict/defect/finding/bonus/revoke with by/state, delivery/audit
+            version, rootCauseId, evidence and optional supersedes corrections; append-only, replayable); confirmed
+            records must bind evidence, subject self-signing and dangling supersedes targets are rejected with a
+            named diagnostic. --preview validates without any write.
+            Exit 0 (recorded or identical review) / 2 (invalid input, conflicting review or I/O error).
+  model     explain --task=<task.json> shows the current selector's order/scores next to the frozen policy v1
+            shadow (same computation as flow run --policy=shadow --dry-run, experience L-001 dual-entry parity),
+            plus the attribution diagnostics and the reproducible draw seed. Read-only: no ledger, no processes.
+  doctor    Check .flow.json, kit path and version, engineering directories; optionally verify index drift.
+            --fix only creates empty docs/engineering/{tasks,evidence,ledger} directories; a version mismatch only warns.
+            --json outputs a report object with schemaVersion=1; exit 0 (no fail) / 1 (fail) / 2 (usage or read error).
+  score     Read the evidence JSON and compute 16-dimension weighted scores, total, grade and cap against the starter-kit standard and paired audit checklist; it computes, it does not judge.
+            --standard defaults to 07-基准/基准-软件工程质量标准-v1.0.md under the .flow.json kit.path.
+            --checklist defaults to 07-基准/基准-软件工程审计清单-v1.0.md under the .flow.json kit.path.
+            The denominator is fixed to checklist item count: evidence may only use checklist IDs; items present in the checklist but absent from evidence count as missing (0 points, still in the denominator).
+            Coverage counts only items with a score and non-empty evidence; a score without an evidence pointer is reported as missing evidence and marked provisional.
+            evidence standard.version mismatching the standard file version → exit 1 (no longer a warning only).
+            The report includes standard/checklist source sha256: full 64 hex chars with --json, first 12 chars in human output.
+            With --json, on success stdout is exactly one report object with schemaVersion=1;
+            exit 0 (computed) / 1 (invalid evidence, unknown checklist IDs or incompatible versions) / 2 (usage, read, standard or checklist parse failure).
+            Invalid evidence writes an error envelope with --json (code=evidence) instead of a report object.
+  lesson    Collect the delivery record's "## 本次发现" into the lesson ledger and generate a starter-kit promotion proposal (does not write the kit).
+            add defaults to the operator ledger $FLOW_HOME/experience/ledger.md (OP-xxx); --to=project writes the project ledger (L-xxx).
+            An explicit --ledger without --to is treated as project (legacy usage); --to=operator with --ledger exits 2.
+            Operator entries are sanitized before recording (absolute paths/Windows paths/IPv4/email/non-local URL/long hex);
+            hits are listed one by one and exit 1; --allow-unsafe overrides explicitly and prints "not redacted, needs review"; project entries are not scanned.
+            Content that is 无/无新增/无新增经验 exits 0 without writing; duplicate content hash exits 1.
+            list merges the operator ledger and project ledger by default, each line tagged [operator]/[project]; --source selects one source.
+            --json outputs {schemaVersion:1,entries:[{id,status,conclusion,source,date,hash,sourceDomain?}]}.
+            promote generates an E1_EVIDENCED / GLOBAL / PROPOSED proposal; OP-xxx reads the operator ledger and tags "operator ledger / cross-project evidence".
+            suggest searches candidates by role/path/tag and prints hit reasons; read-only, does not adopt, change ledgers or touch the kit.
+            Defaults to the operator ledger + project ledger; --include-kit adds starter-kit general lessons, and the three sources share one limit;
+            entries carry source=operator|project|kit; a missing operator ledger is not an error (JSON carries the operator state).
+            At least one of --role/--path/--tag; --limit defaults to 3 (positive integer); no hits exits 0 printing "no matches".
+            --json outputs {schemaVersion:1,entries:[...],limit,operator} by default; with --include-kit it also outputs includeKit, kit, warnings.
+            The ledger defaults to <--dir>/docs/engineering/ledger/经验台账.md; --from/--ledger/--out are relative to the current directory.
+            Exit 0 (success/no new/no matches) / 1 (missing section, missing field, duplicate, unknown ID) / 2 (usage, read, bad ledger (including operator ledger), invalid FLOW_HOME).
+  handoff   Collect handoff facts from git and project files and generate Markdown; judgement and next steps keep headings only, with no advice.
+            --dir defaults to the current directory; --out writes a file (existing file needs --force), otherwise stdout.
+            --gate-report defaults to <--dir>/docs/engineering/evidence/gate-latest.json.
+            The Markdown appends "## Delivery self-decisions and review items": only delivery records with at least one non-empty section are expanded,
+            a missing section says "not provided"; old records missing/empty in both sections are omitted and counted at the end of the section;
+            --json still outputs only the facts object with schemaVersion=1 (fields unchanged).
+            A non-git repo or git read failure exits 2 (an error envelope in JSON mode).
+  review    Aggregate a batch of task receipts into a human-readable "change-batch review pack": batch info (as_of=HEAD or unknown),
+            each task's one-line result/self-decisions/needs-human-review/unverified, latest gate facts (ok/head/ranAt
+            and current|stale|unknown against the current HEAD), and a blank "## Suggested next step (human judgement)" at the end.
+            Reads <--dir>/docs/engineering/tasks/<ID>.task.json and 交付-<ID>.md; if either is missing, exit 2 and name it;
+            IDs allow only letters, digits, underscores and hyphens. It does not invent judgement or write the current time (same input is byte-identical).
+            Writes stdout by default; --out writes a file (existing file needs --force). --json outputs
+            {schemaVersion:1, ok, asOf, tasks[], gate{state,head,ranAt,ok}}; when combined with --out,
+            JSON goes to stdout and Markdown to the file. Exit 0 success / 2 input read or --out conflict.
+  project-status  Read-only PF observation envelope (schema=project-status.v1): discover .flow.json projects inside
+            explicit --root authorized roots only (repeatable; also the comma-separated FLOW_PROJECT_STATUS_ROOTS env;
+            never defaults to cwd). Depth/project/entry/doc/file caps bound the scan; hitting a cap marks scan.truncated
+            and reports partial — it never silently shrinks the picture.
+            Reads are an allowlist: .flow.json, docs/engineering/tasks/*.task.json and 交付-*.md, and
+            docs/engineering/evidence/agent-runs.jsonl; symlinks are skipped, never followed; .env*/.local/credential
+            paths are never opened; the git probe is read-only (--no-optional-locks rev-parse); nothing is written.
+            Every derived value is a fact {value,state,reason,evidenceIds}: state=known/unknown/partial/conflict;
+            unknown/conflict carry value=null; only a fully enumerated empty collection is known []; a missing ledger,
+            unparsable receipt or truncated scan is unknown, never 0. Exit 0 (envelope) / 2 (bad --root/--limit/--cursor;
+            a stale cursor bound to another snapshot fails whole, exit 2).
+  scorecard Read-only scorecard.v1 envelope (schema=scorecard.v1; contract: docs/engineering/plans/PF-OBS-02S-scorecard-v1.md):
+            bounded scan of real receipts (docs/engineering/tasks/交付-*.md), verdicts (docs/engineering/review/审查*.md,
+            audit receipts) and the run ledger (docs/engineering/evidence/agent-runs.jsonl) plus task packages, inside
+            host-injected authorized roots. --root takes opaque ids from FLOW_SCORECARD_ROOTS (comma-separated id=path;
+            paths/URLs/extra params rejected, never defaults to cwd). A project's docs/engineering/scorecard/events.json,
+            when present, is its canonical frozen-contract input. Model cards come from scorecard-model, lead batch rows
+            from scorecard-lead; findings/missed-findings counts without a machine-readable source stay unknown, never 0.
+            Same input + same --as-of is byte-identical; long evidence lists paginate via snapshot-bound --cursor.
+            Writes nothing; symlinks skipped. Exit 0 (envelope) / 2 (bad input, expired cursor; no stack).
+  guard     Manage the local default push guard (pre-push hook): install writes to the hooks directory git actually reads
+            (0755, idempotent; a different existing hook needs --force and backs up pre-push.bak first; non-git exits 2),
+            status reports installed/outdated/missing/not-git (--json carries schemaVersion=1).
+            The hook is POSIX sh and does not depend on Node: it only allows the one-time token written by `flow push`
+            (<git-dir>/flow-push-token, one line <HEAD> <epoch>, TTL 300s).
+            The default guard is not a hard guarantee: --no-verify, an uninstalled hook or another worktree can bypass it.
+  push      Run default pre-push checks then call git push: the worktree must be clean and the gate report must pass and apply to the current
+            HEAD and worktree hash; the push basis is one of --review=<review-pack.md> (as_of must be the current
+            HEAD's full SHA or prefix) or --now --reason="reason" (skip review and leave a trace).
+            Arguments after `--` are passed to git push unchanged; git's exit code is returned unchanged; before a real push it writes a 0600
+            one-time token, deletes it after (success or failure), and appends runs.jsonl (command=push, including the argv reason).
+            --dry-run only checks and prints the command to run; it does not write a token, push or record a ledger line.
+            The guard can be bypassed with --no-verify; hard guarantees should come from remote protection or human approval.
+  gate approval new|status   Create or check an UNSIGNED local review draft; never signs or runs the gate.
+  gate      Read gate.json and run local commands in order; stop on failure, mark the rest skipped and write a report.
+            --config defaults to <--dir>/gate.json; --report defaults to <--dir>/docs/engineering/evidence/gate-latest.json.
+            --dry-run only previews the steps that would run (id/name/command/timeoutMs); it does not run commands, write a report or append runs.jsonl;
+            invalid config still exits 2; without --dry-run behaviour is unchanged.
+            --json outputs only the report object with schemaVersion=1 (with --dry-run it is {dryRun:true,configPath,reportPath,steps});
+            exit 0 (all passed/preview) / 1 (a failure) / 2 (config, read or write error).
+            A failed step still produces a report object (ok:false), not an error envelope.
+  evidence  Copy evidence files into docs/engineering/evidence/, name them <topic>-<date>.<ext> and record sha256.
+            add exits 1 when the same name exists (--force overwrites and updates the index); list prints by name ascending.
+            Date defaults to the local day; whitespace and slashes in the topic become -.
+            With --json stdout is JSON only: add is {schemaVersion:1,entry}, list is {schemaVersion:1,entries}.
+
+  evidence  verify checks index ↔ files: missing, size/hash mismatch, orphan files; --fix only makes reversible repairs (drop missing entries, register parseable orphans) and never deletes files.
+            A busy lock waits 2s by default; after confirming no process, add --break-lock to delete a stale lock.
+  log       Read the run ledger docs/engineering/evidence/runs.jsonl; defaults to the latest 20.
+            --stats reports count/success rate/P50/P95/last failure per command; --since/--actor/--command filter.
+            prune keeps the latest N entries (default 500), dropping bad lines and keeping good ones.
+  audit     Automate auditing against the starter-kit audit checklist/quality standard: init generates 187 plan items and the evidence skeleton;
+            brief --dimension=<A—P> writes that dimension's brief; check validates evidence (unknown ID/score/score without evidence);
+            score reuses the existing score. Judgement and evidence collection remain human/model work; the tool does not invent scores.
+  auto      Chain existing commands into a state machine in starter-kit order: config → task → brief → receipt → check-return → gate → evidence → handoff.
+            status is read-only: list each step as done/todo/blocked and the next step; next advances one step; run advances to a manual step.
+            next can generate the task book and run check-return; gate executes gate.json commands and needs --yes.
+            It does not change code, write receipts/evidence, or commit/push automatically.
+            --task defaults to the newest *.task.json under docs/engineering/tasks; --dir defaults to the current directory.
+            --json outputs a status/advance object with schemaVersion=1; input errors use the error envelope.
+  task      Role-bound task package contract (PF-TASK-TOOLS-01): new generates one minimal package for builder/auditor/reviewer/ops,
+            resolves --commit to an existing git commit OID via git rev-parse, explicitly binds this role's receipt and evidence,
+            and refuses to overwrite an existing output file (original preserved); validate is read-only and reuses the shared
+            parser/brief contract to report field-level findings with concrete repair examples (TBD/TODO placeholders, middle
+            wildcards, malformed doc_impact, missing/fake commit, cross-role write paths, allowed/forbidden overlap) and exits
+            nonzero; it never rewrites the package or expands the declared write set. Exit 0/1/2 (new: 0/2; validate: 0 valid,
+            1 findings, 2 read/usage error).
+  task preflight  Read-only author preflight before dispatch: task validate, authoring canonical digest and book binding, placeholder and stale-id
+            scanning, and optional frozen read-only input sha256 checks. It needs no runtime.json, never writes, never executes a task-book command,
+            never proves author provenance and never replaces lead sign-off, independent audit or acceptance. Exit 0 no error findings / 1 findings / 2 input error.
+  evidence manifest  Deterministic evidence directory manifest (create/verify): recursive regular-file scan without following symlinks, sorted POSIX paths,
+            bytes + raw sha256 per entry, entriesSha256, explicit excludes plus manifest self-exclusion only (hidden files are never skipped implicitly).
+            create writes atomically and refuses an existing --out without --force; verify is read-only and reports all missing/extra/size/sha mismatch/symlink findings.
+  contract  Offline product entry over the accepted exec-contract core: compile writes byte-identical tool output atomically (refuses existing --out without --force);
+            check recompiles from task/book/runtime sources and reports drift. No model, network or default budget is used; exit 0 pass / 1 findings / 2 usage or IO error.
+  receipt   Mechanical receipt helper CLI: skeleton writes a deterministic task-shaped receipt whose builder-supplied values are 待填 (existing --out without
+            --force exits 2 and leaves the file untouched); check reports byte/line mechanical findings only (not acceptance). Exit 0 no findings / 1 findings / 2 usage, IO or input error.
+  delivery  Read-only mechanical delivery preflight in one call: taskValidate, receiptPreflight, checkReturn and git --no-optional-locks diff --check <base>.
+            Exit 0 all executed checks pass / 1 a mechanical check failed / 2 usage, input or environment error. Mechanical preflight only: it does not
+            replace independent audit, gate or ACCEPTED.
+  doc       Minimal document system: init idempotently lays out the docs skeleton and managed manifest (existing files are skipped, not overwritten; existing documents are not scanned);
+            check validates the 9 front-matter fields, enums/dates, active current-state/contract
+            verified_against, deprecated replaced_by and local Markdown links (external/anchor/code-block examples ignored).
+            v1 does not check required doc_type sections, the three generated sections or the legacy LESSON exception; the starter-kit
+            check-doc-system.py is authoritative. --json outputs {schemaVersion:1,ok,docsDir,checked,errors[]};
+            an error still produces a report object (ok:false); exit 0 (no errors) / 1 (errors) / 2 (input or config error).
+
+JSON contract (--json):
+  Success: stdout is exactly one object with top-level schemaVersion=1; object outputs add schemaVersion to the original fields,
+        array outputs are {schemaVersion,entries}, single-item outputs are {schemaVersion,entry}.
+  Failure: stdout outputs only {schemaVersion:1,ok:false,error:{code,message,hint?,path?}},
+        stderr is empty and the exit code is still 1/2; code is usage/input/config/evidence/conflict/internal;
+        hint/path are omitted when empty.
+  A report is not an error: check-return with findings, doctor with a fail, gate with failed steps, doc check with errors
+        are still report objects (ok:false); only input/read/parse failures, invalid score evidence and non-compliant lesson content
+        use the error envelope.
+
+Arguments:
+  --kit accepts both --kit=<path> and --kit <path>; --exclude may be repeated.
+  The kit can also be set with the FLOW_KIT env var; an explicit --kit wins over FLOW_KIT.
+  Unknown flags, missing values and invalid combinations always exit 2, print usage and do not fall back to defaults.
+
+===== node src/cli.ts help delivery
+exit=0 stdout_bytes=1449 stderr_bytes=0
+Usage: flow delivery check --task=<task.json> --receipt=<delivery.md> --base=<ref> [--dir=<dir>] [--stdout=<file>] [--json]
+       flow delivery check --help | -h
+       flow delivery help
+
+boundary: "mechanical-preflight-only"
+
+Run four read-only mechanical preflight checks in one call:
+  taskValidate      validateTaskFile (the existing task package validator)
+  receiptPreflight  parseReceiptTaskSpec + checkReceiptText (optional raw --stdout comparison)
+  checkReturn       checkReturn (the existing receipt / CR / DOC checks)
+  gitDiffCheck      git --no-optional-locks diff --check <resolvedBase>
+
+Exit codes: 0 all executed checks pass (non-blocking warnings and legacy receiptPreflight skip allowed);
+            1 at least one executed mechanical check failed;
+            2 usage, input, or environment error (no stack trace).
+
+Legacy task packages without top-level output_schema skip receiptPreflight explicitly with
+status=skipped, ok=null, reason=output_schema_absent, a skippedSteps entry, and a warning.
+Passing --stdout for such a package is an input error (exit 2).
+Git scope: only tracked changes relative to the resolved base; untracked files are not scanned for whitespace.
+
+This boundary is mechanical preflight only: it does not replace independent audit, gate, or ACCEPTED.
+边界：仅机械预检，不替代独立审计、gate 或 ACCEPTED 结论。
+This command is read-only and never writes files, locks, or git state.
+
+===== node src/cli.ts help contract
+exit=0 stdout_bytes=1514 stderr_bytes=0
+Usage: flow contract compile --task=<task.json> --book=<book.md> --runtime=<runtime.json> [--supplement=<file>] --out=<file> [--force] [--json]
+       flow contract check --task=<task.json> --book=<book.md> --runtime=<runtime.json> --contract=<file> [--supplement=<file>] [--json]
+       flow contract --help
+
+Offline product entry over the accepted exec-contract core (compileExecContract /
+checkExecContract). It does NOT run models, use the network or read a default budget.
+Local git facts are gathered read-only with git --no-optional-locks, exactly as the
+standalone src/tools/exec-contract.ts tool does.
+
+compile
+  Writes the compiled contract atomically and byte-for-byte identically to
+  node src/tools/exec-contract.ts compile. Without --force an existing --out is
+  refused with OUTPUT_EXISTS (exit 2) and left untouched; --force replaces atomically.
+  A semantic failure (exit 1) writes nothing, so no partial contract is left behind.
+
+check
+  Read-only: recompiles from the supplied task/book/runtime/supplement sources and
+  compares the complete supplied contract byte for byte (contract tamper, runtime
+  drift or source drift -> CONTRACT_DRIFT). Exit 0 pass, 1 findings, 2 usage/IO.
+
+--json
+  Prints exactly one JSON object line (schemaVersion, ok, command:"contract",
+  subcommand, findings, ...) and keeps stderr empty, including on exit 2 errors.
+Exit codes: 0 success; 1 semantic rejection / findings; 2 usage, IO, invalid UTF-8 /
+JSON, or overwrite refusal. Errors never print a stack trace.
+
+===== node src/cli.ts help receipt
+exit=0 stdout_bytes=1686 stderr_bytes=0
+Mechanical receipt product CLI: deterministic skeleton and read-only preflight.
+
+Usage:
+  flow receipt skeleton --task=<task.json> --out=<file> [--force] [--json]
+  flow receipt check --task=<task.json> --receipt=<file> [--stdout=<file>] [--json]
+  flow receipt --help
+
+skeleton writes a deterministic task-shaped receipt whose every builder-supplied
+value is the placeholder 待填; it never fills evidence or a verdict. The output is
+byte-for-byte identical to node src/tools/receipt-helper.ts skeleton. It is written
+atomically. An existing --out without --force is refused with OUTPUT_EXISTS and
+exit code 2 (the same overwrite-conflict exit code as flow brief, flow role-view
+and flow contract; the standalone src/tools/receipt-helper.ts tool exits 1 here).
+The existing file is left untouched; --force replaces it atomically.
+
+check reads the receipt only and prints a preflight report. Exit 0 means no
+mechanical findings (not acceptance), 1 means findings (including STDOUT_MISMATCH
+with a 0-based offset and 1-based line), 2 means usage/input/IO error. With
+--stdout, the whole receipt file is compared byte for byte with the stdout capture;
+without --stdout no comparison is claimed.
+
+Scope limits: Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.
+
+--json prints exactly one schemaVersion/ok JSON object line and keeps stderr empty,
+including on exit 2 errors. Exit codes: 0 success; 1 findings; 2 usage/IO/overwrite.
+
+===== node src/cli.ts task preflight --help
+exit=0 stdout_bytes=2248 stderr_bytes=0
+Usage: flow task preflight --task=<task.json> [--book=<book.md>] [--dir=<dir>] [--role=<role>] [--frozen-inputs=<file.json>] [--json]
+
+Read-only author preflight for a task package before dispatch (boundary: "author-preflight-only").
+It reuses task validate, verifies the authoring declaration and the canonical joint digest of the
+task package + task book (task JSON and book frontmatter must agree), scans for unresolved
+placeholders and stale other-task ids, and can verify optional frozen read-only inputs.
+It does not require runtime.json, never writes, never executes a task-book command and never
+proves author provenance; it does not replace lead sign-off, independent audit or PF-AUTHOR-01B.
+
+Options:
+  --task=<task.json>           Task package JSON (required).
+  --book=<book.md>             Paired task book; default: 任务书-<id>.md next to --task.
+  --dir=<dir>                  Existing repository root for commit resolution and frozen inputs (default: cwd).
+  --role=<role>                Expected role: auditor | builder | reviewer | ops.
+  --frozen-inputs=<file.json>  Extra frozen read-only inputs: { "schemaVersion": 1, "inputs": [{ "path", "sha256", "note?" }] }.
+  --json                       Single-line JSON report on stdout; errors are single-line JSON envelopes.
+  -h, --help                   Show this help and exit 0.
+
+Frozen inputs may also be declared in the task package as frozen_inputs: [{ path, sha256, note? }].
+For each one: safe repository-relative path, 64 lowercase hex sha256, existing regular file that is
+not a symlink and stays inside --dir after realpath, raw-byte sha256 match, and not covered by
+allowed_paths. When neither source declares frozen inputs the report says frozenInputs.status = "skipped".
+When the task package has no authoring declaration the report says authoring.status = "skipped".
+
+Exit codes: 0 no error findings; 1 at least one error finding; 2 usage, unreadable/non-UTF-8 input,
+invalid JSON, invalid --role, missing --dir or a malformed --frozen-inputs file (no stack trace).
+Report fields (--json): schemaVersion, ok, command="task-preflight", boundary="author-preflight-only",
+taskPath, bookPath, taskId, role, planVersion, authoring, frozenInputs, findings[], warnings[].
+
+===== node src/cli.ts evidence manifest --help
+exit=0 stdout_bytes=2169 stderr_bytes=0
+Usage: flow evidence manifest create --root=<dir> --out=<manifest.json> [--exclude=<pattern>]... [--force] [--json]
+       flow evidence manifest verify --root=<dir> --manifest=<manifest.json> [--json]
+       flow evidence manifest --help
+
+Deterministic evidence-directory manifest: recursive regular-file scan using lstatSync only
+(symbolic links are never followed), relative POSIX paths sorted by Unicode codepoint, real
+byte size plus raw-byte sha256 per file, and entriesSha256 over the canonical entries array.
+No wall-clock time and no host absolute path is written into the manifest.
+
+create   Scan --root and write the manifest atomically (writeFileAtomic). Without --force an
+         existing --out is refused (exit 2) and left byte-for-byte untouched. When --out is
+         inside --root that single manifest path is selfExcluded; outside --root it is null.
+         Only explicit --exclude patterns and the manifest self path are excluded: hidden
+         dot files are never skipped implicitly.
+verify   Read-only. Validates manifest JSON/schema and recomputes entriesSha256, then rescans
+         --root with the manifest excludes plus the --manifest self path. Reports ALL findings:
+         MANIFEST_DIGEST_MISMATCH, MISSING_FILE, EXTRA_FILE, SIZE_MISMATCH, SHA256_MISMATCH,
+         SYMLINK_NOT_ALLOWED, NON_REGULAR_FILE. Writes nothing.
+
+--exclude=<pattern> may be repeated. Supported forms reuse src/core/glob.ts: an exact path,
+<dir>/** (the whole subtree), <dir>/* (direct children only) and a trailing * in the last
+segment. Middle wildcards, ?, absolute paths and .. are rejected (exit 2) before any write.
+Patterns are matched against each scanned leaf path; directories are always traversed
+(use <dir>/** to cover a whole subtree). Excludes are stored normalized, deduplicated, sorted.
+
+Exit codes: 0 ok/help; 1 verify findings; 2 usage, IO, invalid manifest schema, invalid
+exclude, existing --out without --force, or SYMLINK_NOT_ALLOWED / NON_REGULAR_FILE on create.
+--json prints a single JSON line on stdout with empty stderr; exit-2 errors are
+{schemaVersion:1,ok:false,command:"evidence-manifest",error:{code,message}} without a stack.
+

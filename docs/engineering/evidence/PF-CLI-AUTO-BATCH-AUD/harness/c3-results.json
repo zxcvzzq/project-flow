@@ -1,0 +1,981 @@
+[
+  {
+    "name": "C3-1a valid authoring+waiver exit 0 (boundary author-preflight-only)",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "json": {
+        "ok": true,
+        "authoring": {
+          "status": "passed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "b3a8ef3633d3500b5093706ff6f4697c9b15be75494841410db80db7e32ccbda",
+          "bookContentSha256": "b3a8ef3633d3500b5093706ff6f4697c9b15be75494841410db80db7e32ccbda",
+          "recomputedContentSha256": "b3a8ef3633d3500b5093706ff6f4697c9b15be75494841410db80db7e32ccbda"
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        },
+        "findings": []
+      }
+    }
+  },
+  {
+    "name": "C3-1a2 waiver recognized in authoring report",
+    "ok": true,
+    "detail": {
+      "status": "passed",
+      "seat": "builder-fixture-seat",
+      "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+      "waiver": true,
+      "declaredContentSha256": "2b3649a6ab357c593a508315ca7fadafd7f4cdd26bc6fd74629ee96087adf3e0",
+      "bookContentSha256": "2b3649a6ab357c593a508315ca7fadafd7f4cdd26bc6fd74629ee96087adf3e0",
+      "recomputedContentSha256": "2b3649a6ab357c593a508315ca7fadafd7f4cdd26bc6fd74629ee96087adf3e0"
+    }
+  },
+  {
+    "name": "C3-1b no authoring -> skipped (not failed)",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "json": {
+        "ok": true,
+        "authoring": {
+          "status": "skipped",
+          "reason": "authoring_not_declared"
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        },
+        "findings": []
+      }
+    }
+  },
+  {
+    "name": "C3-1c missing book -> exit 1 BOOK_MISSING",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "BOOK_MISSING"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "failed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "c1c2840de51f5f1b89fae069f923ffca912e5f4f5cfb94715754339b5e703dfd",
+          "bookContentSha256": null,
+          "recomputedContentSha256": null
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-1d CRLF book -> exit 1 BOOK_ENCODING_INVALID",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "BOOK_ENCODING_INVALID",
+        "BOOK_FRONTMATTER_INVALID",
+        "AUTHORING_DIGEST_INVALID"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "failed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "03fc45e2facf07b2a87416597b169244d3238dae8ee2899d6758cb03747c36e3",
+          "bookContentSha256": null,
+          "recomputedContentSha256": null
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-1e duplicate digest line -> exit 1 BOOK_CONTENT_SHA256_DUPLICATE",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "BOOK_CONTENT_SHA256_DUPLICATE",
+        "AUTHORING_DIGEST_INVALID"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "failed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "2260f76479c72f6ba5f141b799e90a900f44526507fde82a1e2ecf65d4b6d387",
+          "bookContentSha256": null,
+          "recomputedContentSha256": null
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-1f one-byte book tamper -> exit 1 AUTHORING_DIGEST_MISMATCH",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "AUTHORING_DIGEST_MISMATCH",
+        "AUTHORING_DIGEST_MISMATCH"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "failed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "eb6790b6689496386862e370083ebfb7b86833c0af0505887df37454094be167",
+          "bookContentSha256": "eb6790b6689496386862e370083ebfb7b86833c0af0505887df37454094be167",
+          "recomputedContentSha256": "eabb97ebbb2fdac167d8a575d337197e760e2bbec0534eff9bb328601037a331"
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-1g planning-only digest masquerade -> exit 1 LEGACY_PLANNING_DIGEST_NOT_AUTHORITATIVE",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "LEGACY_PLANNING_DIGEST_NOT_AUTHORITATIVE",
+        "AUTHORING_DIGEST_MISMATCH",
+        "AUTHORING_DIGEST_MISMATCH"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "failed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "a3b52cb39d6a85e4693b648cc88c36558e4dcec06919c2f9f5c13ba77a06ac2e",
+          "bookContentSha256": "a3b52cb39d6a85e4693b648cc88c36558e4dcec06919c2f9f5c13ba77a06ac2e",
+          "recomputedContentSha256": "4d126a20d76f916d873e97878b80559a3c177c6a2bda64e5c4751adb37ff1511"
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-1h output_ref v1 against plan_version 3 -> exit 1 AUTHORING_INVALID",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "PARSE_ERROR",
+        "AUTHORING_INVALID"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "failed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "e6efb09af8a01738db06ee7031933f76a95df6d0cd0935306461916d6280c166",
+          "bookContentSha256": "e6efb09af8a01738db06ee7031933f76a95df6d0cd0935306461916d6280c166",
+          "recomputedContentSha256": "e6efb09af8a01738db06ee7031933f76a95df6d0cd0935306461916d6280c166"
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-1h2 field authoring.output_ref pinpointed",
+    "ok": true,
+    "detail": {
+      "findings": [
+        {
+          "severity": "error",
+          "code": "PARSE_ERROR",
+          "field": "(root)",
+          "message": "Task package \"PF-TP-AUD-01\" field authoring.output_ref third segment \"v1\" must equal v<plan_version> (\"v3\").",
+          "fix": "Provide one JSON object, e.g. {\"id\": \"TASK-01\", \"role\": \"builder\", \"objective\": \"...\", \"criteria\": [{\"id\": \"C1\", \"statement\": \"...\", \"evidence\": \"...\"}], \"allowed_paths\": [\"docs/engineering/tasks/交付-TASK-01.md\", \"docs/engineering/evidence/TASK-01/**\"]}"
+        },
+        {
+          "severity": "error",
+          "code": "AUTHORING_INVALID",
+          "field": "authoring.output_ref",
+          "message": "Task package \"PF-TP-AUD-01\" field authoring.output_ref third segment \"v1\" must equal v<plan_version> (\"v3\")."
+        }
+      ]
+    }
+  },
+  {
+    "name": "C3-1i double-brace placeholders -> exit 1 UNRESOLVED_PLACEHOLDER",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "UNRESOLVED_PLACEHOLDER",
+        "UNRESOLVED_PLACEHOLDER"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "passed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "2162543e52cee446b9983288b88f099d1d358ec836105b56411074e51ffec1fe",
+          "bookContentSha256": "2162543e52cee446b9983288b88f099d1d358ec836105b56411074e51ffec1fe",
+          "recomputedContentSha256": "2162543e52cee446b9983288b88f099d1d358ec836105b56411074e51ffec1fe"
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-1i2 both task and book placeholder fields flagged",
+    "ok": true,
+    "detail": {
+      "findings": [
+        {
+          "severity": "error",
+          "code": "UNRESOLVED_PLACEHOLDER",
+          "field": "task",
+          "message": "unresolved double-brace placeholder in task at line 19: {{MODEL_SLOT}}",
+          "fix": "Replace {{MODEL_SLOT}} with the concrete value before dispatch."
+        },
+        {
+          "severity": "error",
+          "code": "UNRESOLVED_PLACEHOLDER",
+          "field": "book",
+          "message": "unresolved double-brace placeholder in book at line 19: {{BOOK_COMMAND}}",
+          "fix": "Replace {{BOOK_COMMAND}} with the concrete value before dispatch."
+        }
+      ]
+    }
+  },
+  {
+    "name": "C3-1j auditor allowed_paths write scope -> exit 1 ROLE_READ_ONLY_PATH",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "ROLE_READ_ONLY_PATH",
+        "ROLE_READ_ONLY_PATH"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "passed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "d8cd24547c20b2a717e1722167f8a5588e413f38050e48575f6023a6a8401105",
+          "bookContentSha256": "d8cd24547c20b2a717e1722167f8a5588e413f38050e48575f6023a6a8401105",
+          "recomputedContentSha256": "d8cd24547c20b2a717e1722167f8a5588e413f38050e48575f6023a6a8401105"
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-1k borrowed prior-task evidence/receipt -> exit 1 STALE_TASK_ID",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "STALE_TASK_ID",
+        "STALE_TASK_ID"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "failed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "4ce7413a37eb6d6c7360f7a351e3cee9cf161727fef3d2cb12fa418fab8e040a",
+          "bookContentSha256": "4ce7413a37eb6d6c7360f7a351e3cee9cf161727fef3d2cb12fa418fab8e040a",
+          "recomputedContentSha256": "4ce7413a37eb6d6c7360f7a351e3cee9cf161727fef3d2cb12fa418fab8e040a"
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-1k2 stale fields pinpointed",
+    "ok": true,
+    "detail": {
+      "findings": [
+        {
+          "severity": "error",
+          "code": "STALE_TASK_ID",
+          "field": "criteria[0].evidence",
+          "message": "criteria evidence still references another task id (PF-CLI-AUTO-DELIVERY-01); only PF-TP-AUD-01 is bound to this package.",
+          "fix": "Use the current task id PF-TP-AUD-01 for evidence, receipt and output_ref paths; keep historical references only in required_reading/forbidden_paths/dependencies."
+        },
+        {
+          "severity": "error",
+          "code": "STALE_TASK_ID",
+          "field": "output_schema.receipt",
+          "message": "output_schema.receipt still references another task id (PF-CLI-AUTO-DELIVERY-01); only PF-TP-AUD-01 is bound to this package.",
+          "fix": "Use the current task id PF-TP-AUD-01 for evidence, receipt and output_ref paths; keep historical references only in required_reading/forbidden_paths/dependencies."
+        }
+      ]
+    }
+  },
+  {
+    "name": "C3-1l legal historical refs in required_reading/forbidden_paths/dependencies not misflagged",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "json": {
+        "ok": true,
+        "authoring": {
+          "status": "passed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "d4accf76d2cfd97edfee65c915ffff5f40d35eff2150a9cd775ef6e92e7cd653",
+          "bookContentSha256": "d4accf76d2cfd97edfee65c915ffff5f40d35eff2150a9cd775ef6e92e7cd653",
+          "recomputedContentSha256": "d4accf76d2cfd97edfee65c915ffff5f40d35eff2150a9cd775ef6e92e7cd653"
+        },
+        "frozenInputs": {
+          "status": "skipped",
+          "reason": "not_declared",
+          "checked": 0,
+          "items": []
+        },
+        "findings": []
+      }
+    }
+  },
+  {
+    "name": "C3-2a task-declared frozen script sha256 match -> passed",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "frozenInputs": {
+        "status": "passed",
+        "checked": 1,
+        "items": [
+          {
+            "path": "fixtures/frozen.sh",
+            "sha256": "1793cf0884ed6c2f83a6ca68e39cbefc0810828fb27cd199aade2c4fbbbfef30",
+            "note": "frozen script",
+            "sources": [
+              "task"
+            ],
+            "status": "passed",
+            "actualSha256": "1793cf0884ed6c2f83a6ca68e39cbefc0810828fb27cd199aade2c4fbbbfef30",
+            "codes": []
+          }
+        ]
+      },
+      "err": ""
+    }
+  },
+  {
+    "name": "C3-2a2 frozen script was NOT executed",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C3-2a3 positive preflight zero write (directory snapshot before==after)",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C3-2b task + --frozen-inputs merge -> passed checked=2",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "frozenInputs": {
+        "status": "passed",
+        "checked": 2,
+        "items": [
+          {
+            "path": "fixtures/a.txt",
+            "sha256": "fedea3bbffdc98e80553dee59ad951927795fbcc4efe833e6497c56df604402e",
+            "sources": [
+              "task"
+            ],
+            "status": "passed",
+            "actualSha256": "fedea3bbffdc98e80553dee59ad951927795fbcc4efe833e6497c56df604402e",
+            "codes": []
+          },
+          {
+            "path": "fixtures/b.txt",
+            "sha256": "dda01d6ce246a7134002da5a09a7d65a83672e2f58ee25fcd0976bfea1ea917c",
+            "sources": [
+              "cli"
+            ],
+            "status": "passed",
+            "actualSha256": "dda01d6ce246a7134002da5a09a7d65a83672e2f58ee25fcd0976bfea1ea917c",
+            "codes": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "C3-2c conflicting dual-source sha256 -> exit 1 FROZEN_INPUT_CONFLICT",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "FROZEN_INPUT_CONFLICT"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "passed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "58620eb1bba2c420d6d0cf575990a3f483d6fcdc5ebf7cfb94a7521a26751558",
+          "bookContentSha256": "58620eb1bba2c420d6d0cf575990a3f483d6fcdc5ebf7cfb94a7521a26751558",
+          "recomputedContentSha256": "58620eb1bba2c420d6d0cf575990a3f483d6fcdc5ebf7cfb94a7521a26751558"
+        },
+        "frozenInputs": {
+          "status": "failed",
+          "checked": 1,
+          "items": [
+            {
+              "path": "fixtures/a.txt",
+              "sha256": null,
+              "sources": [
+                "task",
+                "cli"
+              ],
+              "status": "failed",
+              "actualSha256": null,
+              "codes": [
+                "FROZEN_INPUT_CONFLICT"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-2c2 conflict leaves frozenInputs status failed",
+    "ok": true,
+    "detail": {
+      "status": "failed",
+      "checked": 1,
+      "items": [
+        {
+          "path": "fixtures/a.txt",
+          "sha256": null,
+          "sources": [
+            "task",
+            "cli"
+          ],
+          "status": "failed",
+          "actualSha256": null,
+          "codes": [
+            "FROZEN_INPUT_CONFLICT"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "C3-2d missing frozen input -> exit 1 FROZEN_INPUT_MISSING",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "FROZEN_INPUT_MISSING"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "passed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "877f9856eba6abe8c40c2a6e18b348eb5b12f2cbd47b21537957973b68b11f46",
+          "bookContentSha256": "877f9856eba6abe8c40c2a6e18b348eb5b12f2cbd47b21537957973b68b11f46",
+          "recomputedContentSha256": "877f9856eba6abe8c40c2a6e18b348eb5b12f2cbd47b21537957973b68b11f46"
+        },
+        "frozenInputs": {
+          "status": "failed",
+          "checked": 1,
+          "items": [
+            {
+              "path": "fixtures/nope.bin",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sources": [
+                "task"
+              ],
+              "status": "failed",
+              "actualSha256": null,
+              "codes": [
+                "FROZEN_INPUT_MISSING"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-2e one-byte frozen input tamper -> exit 1 FROZEN_INPUT_SHA256_MISMATCH",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "FROZEN_INPUT_SHA256_MISMATCH"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "passed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "bf7298b5bd83cc76d7ee8d0fe1d9f8e74948b0a8a51eaad25c7f131065ee18f8",
+          "bookContentSha256": "bf7298b5bd83cc76d7ee8d0fe1d9f8e74948b0a8a51eaad25c7f131065ee18f8",
+          "recomputedContentSha256": "bf7298b5bd83cc76d7ee8d0fe1d9f8e74948b0a8a51eaad25c7f131065ee18f8"
+        },
+        "frozenInputs": {
+          "status": "failed",
+          "checked": 1,
+          "items": [
+            {
+              "path": "fixtures/data.bin",
+              "sha256": "63c1dd951ffedf6f7fd968ad4efa39b8ed584f162f46e715114ee184f8de9201",
+              "sources": [
+                "task"
+              ],
+              "status": "failed",
+              "actualSha256": "5e01d7a18db038714fcbb6de5708f3f3c36ef61c206c72ce5dd91c149ecc910c",
+              "codes": [
+                "FROZEN_INPUT_SHA256_MISMATCH"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-2f symlink frozen input -> exit 1 FROZEN_INPUT_SYMLINK",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "FROZEN_INPUT_SYMLINK"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "passed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "d3902c604c6390b7128cb74519aceb333e2dd59eb7545a2e47f774675de36cdc",
+          "bookContentSha256": "d3902c604c6390b7128cb74519aceb333e2dd59eb7545a2e47f774675de36cdc",
+          "recomputedContentSha256": "d3902c604c6390b7128cb74519aceb333e2dd59eb7545a2e47f774675de36cdc"
+        },
+        "frozenInputs": {
+          "status": "failed",
+          "checked": 1,
+          "items": [
+            {
+              "path": "fixtures/link.txt",
+              "sha256": "c97ecfda4d205190b973232dcfdb0c29748521c2534dd866bcc782f30b086738",
+              "sources": [
+                "task"
+              ],
+              "status": "failed",
+              "actualSha256": null,
+              "codes": [
+                "FROZEN_INPUT_SYMLINK"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-2f2 symlink rejected without following/hash-mismatch",
+    "ok": true,
+    "detail": {
+      "codes": [
+        "FROZEN_INPUT_SYMLINK"
+      ]
+    }
+  },
+  {
+    "name": "C3-2g path traversal/absolute/NUL/malformed sha -> exit 1",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "FROZEN_INPUT_PATH_INVALID",
+        "FROZEN_INPUT_PATH_INVALID",
+        "FROZEN_INPUT_PATH_INVALID",
+        "FROZEN_INPUT_SHA256_INVALID"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "passed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "31e6c243e8a5704a18fbea04d134c08f52c06cc7e809826dcc94b014e4ef73d3",
+          "bookContentSha256": "31e6c243e8a5704a18fbea04d134c08f52c06cc7e809826dcc94b014e4ef73d3",
+          "recomputedContentSha256": "31e6c243e8a5704a18fbea04d134c08f52c06cc7e809826dcc94b014e4ef73d3"
+        },
+        "frozenInputs": {
+          "status": "failed",
+          "checked": 4,
+          "items": [
+            {
+              "path": "../escape.txt",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sources": [
+                "task"
+              ],
+              "status": "failed",
+              "actualSha256": null,
+              "codes": [
+                "FROZEN_INPUT_PATH_INVALID"
+              ]
+            },
+            {
+              "path": "/etc/passwd",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sources": [
+                "task"
+              ],
+              "status": "failed",
+              "actualSha256": null,
+              "codes": [
+                "FROZEN_INPUT_PATH_INVALID"
+              ]
+            },
+            {
+              "path": "fixtures/a\u0000b",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sources": [
+                "task"
+              ],
+              "status": "failed",
+              "actualSha256": null,
+              "codes": [
+                "FROZEN_INPUT_PATH_INVALID"
+              ]
+            },
+            {
+              "path": "fixtures/ok.txt",
+              "sha256": "NOT-A-SHA256",
+              "sources": [
+                "task"
+              ],
+              "status": "failed",
+              "actualSha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22",
+              "codes": [
+                "FROZEN_INPUT_SHA256_INVALID"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-2g2 three unsafe paths + bad sha each flagged",
+    "ok": true,
+    "detail": {
+      "findings": [
+        {
+          "severity": "error",
+          "code": "FROZEN_INPUT_PATH_INVALID",
+          "field": "frozen_inputs[0].path",
+          "message": "frozen input path \"../escape.txt\" must be a safe repository-relative path (no absolute path, no '..' segment, no NUL)."
+        },
+        {
+          "severity": "error",
+          "code": "FROZEN_INPUT_PATH_INVALID",
+          "field": "frozen_inputs[1].path",
+          "message": "frozen input path \"/etc/passwd\" must be a safe repository-relative path (no absolute path, no '..' segment, no NUL)."
+        },
+        {
+          "severity": "error",
+          "code": "FROZEN_INPUT_PATH_INVALID",
+          "field": "frozen_inputs[2].path",
+          "message": "frozen input path \"fixtures/a\\u0000b\" must be a safe repository-relative path (no absolute path, no '..' segment, no NUL)."
+        },
+        {
+          "severity": "error",
+          "code": "FROZEN_INPUT_SHA256_INVALID",
+          "field": "frozen_inputs[3].sha256",
+          "message": "frozen input \"fixtures/ok.txt\" sha256 must be 64 lowercase hexadecimal characters."
+        }
+      ]
+    }
+  },
+  {
+    "name": "C3-2h frozen input inside allowed_paths -> exit 1 FROZEN_INPUT_WRITABLE",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "FROZEN_INPUT_WRITABLE"
+      ],
+      "json": {
+        "ok": false,
+        "authoring": {
+          "status": "passed",
+          "seat": "builder-fixture-seat",
+          "outputRef": "builder-fixture-seat/PF-TP-AUD-01/v1",
+          "waiver": true,
+          "declaredContentSha256": "b4e62f68811c5bde01a5093f22695a860c5e76d493e88dc3a08309a06e0e78ad",
+          "bookContentSha256": "b4e62f68811c5bde01a5093f22695a860c5e76d493e88dc3a08309a06e0e78ad",
+          "recomputedContentSha256": "b4e62f68811c5bde01a5093f22695a860c5e76d493e88dc3a08309a06e0e78ad"
+        },
+        "frozenInputs": {
+          "status": "failed",
+          "checked": 1,
+          "items": [
+            {
+              "path": "src/fixture-tool.ts",
+              "sha256": "e9edf18672cae394a185c2bdf7ea294f89eec18ede9b36e1a71bbd13336a22dc",
+              "sources": [
+                "task"
+              ],
+              "status": "failed",
+              "actualSha256": "e9edf18672cae394a185c2bdf7ea294f89eec18ede9b36e1a71bbd13336a22dc",
+              "codes": [
+                "FROZEN_INPUT_WRITABLE"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "C3-2i preflight pass leaves directory snapshot 0 diff",
+    "ok": true,
+    "detail": {
+      "status": 0
+    }
+  },
+  {
+    "name": "C3-2i2 preflight fail leaves directory snapshot 0 diff",
+    "ok": true,
+    "detail": {
+      "status": 1
+    }
+  },
+  {
+    "name": "C3-3a flow contract compile exit 0 --json stderr empty",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"contract\",\"subcommand\":\"compile\",\"contractSha256\":\"22c1d498e874f3e269124e04a4c6157dba42ca14b6ed9209349701447e5acc8f\",\"coreSha256\":\"22c1d498e874f3e269124e04a4c6157dba42ca14b6ed9209349701447e5acc8f\",\"co"
+    }
+  },
+  {
+    "name": "C3-3b flow contract compile bytes == node src/tools/exec-contract.ts compile bytes",
+    "ok": true,
+    "detail": {
+      "contractSha": "22c1d498e874f3e269124e04a4c6157dba42ca14b6ed9209349701447e5acc8f",
+      "toolSha": "22c1d498e874f3e269124e04a4c6157dba42ca14b6ed9209349701447e5acc8f"
+    }
+  },
+  {
+    "name": "C3-3c existing --out without --force exit 2 OUTPUT_EXISTS, bytes unchanged",
+    "ok": true,
+    "detail": {
+      "status": 2,
+      "error": {
+        "code": "OUTPUT_EXISTS",
+        "message": "refusing to overwrite existing output without explicit --force: /private/tmp/pf-aud-c3-cwork-Ivnpqm/contract.md",
+        "path": "/private/tmp/pf-aud-c3-cwork-Ivnpqm/contract.md",
+        "hint": "Choose another --out path or pass --force explicitly."
+      }
+    }
+  },
+  {
+    "name": "C3-3d contract check clean exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"contract\",\"subcommand\":\"check\",\"contractSha256\":\"22c1d498e874f3e269124e04a4c6157dba42ca14b6ed9209349701447e5acc8f\",\"coreSha256\":\"22c1d498e874f3e269124e04a4c6157"
+    }
+  },
+  {
+    "name": "C3-3e0 core drift mutation actually changed bytes",
+    "ok": true,
+    "detail": {}
+  },
+  {
+    "name": "C3-3e contract core drift -> check exit 1 CONTRACT_DRIFT",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "CONTRACT_DRIFT"
+      ],
+      "json": {
+        "ok": false
+      }
+    }
+  },
+  {
+    "name": "C3-3f runtime drift -> check exit 1 CONTRACT_DRIFT",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "CONTRACT_DRIFT"
+      ],
+      "json": {
+        "ok": false
+      }
+    }
+  },
+  {
+    "name": "C3-3g0 compile with supplement exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"contract\",\"subcommand\":\"compile\",\"contractSha256\":\"dcd553c24b340466a5a9308ea1a77499a00b4d909e457de3072fbdaa16d441b4\",\"coreSha256\":\"22c1d498e874f3e269124e04a4c61"
+    }
+  },
+  {
+    "name": "C3-3g1 check clean with supplement exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0
+    }
+  },
+  {
+    "name": "C3-3g2 edited supplement -> check exit 1 CONTRACT_DRIFT",
+    "ok": true,
+    "detail": {
+      "status": 1,
+      "stderr": "",
+      "codes": [
+        "CONTRACT_DRIFT"
+      ],
+      "json": {
+        "ok": false
+      }
+    }
+  },
+  {
+    "name": "C3-4a flow role-view compile accepts flow contract output exit 0",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "",
+      "out": "{\"schemaVersion\":1,\"ok\":true,\"command\":\"compile\",\"role\":\"builder\",\"contractSha256\":\"22c1d498e874f3e269124e04a4c6157dba42ca14b6ed9209349701447e5acc8f\",\"contractByteLength\":21053,\"viewSha256\":\"233edeceb"
+    }
+  },
+  {
+    "name": "C3-4b dispatch role-view exit 0 and prompt bytes == role view file bytes",
+    "ok": true,
+    "detail": {
+      "status": 0,
+      "stderr": "Warning: no role card (failed to read .flow.json (/private/tmp/pf-aud-c3-cwork-Ivnpqm/.flow.json: cannot read .flow.json: ENOENT: no such file or directory, open '/private/tmp/pf-aud-c3-cwork-Ivnpqm/.flow.json')); the task book was generated without one.\n",
+      "stdoutLen": 22450,
+      "viewLen": 22450,
+      "shaPrompt": "233edeceb1040d45920b861b5b34dc16dd8e71df6e75e005b6e6eeea8499c264",
+      "shaView": "233edeceb1040d45920b861b5b34dc16dd8e71df6e75e005b6e6eeea8499c264"
+    }
+  }
+]
