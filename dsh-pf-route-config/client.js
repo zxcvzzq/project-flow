@@ -15,8 +15,8 @@ window.__ModuleLoader__.load({
     const API_BASE = '/pf-route-config';
 
     const en = {
-      'panel.title': 'PF Model Routing',
-      'panel.toggle': 'Toggle PF Model Routing panel',
+      'panel.title': 'PF Routing & Progress',
+      'panel.toggle': 'Toggle PF Routing & Progress panel',
       'panel.loading': 'Loading routing config...',
       'panel.disabledBadge': 'Write Disabled',
       'panel.readOnlyBadge': 'Read-only executors enforced',
@@ -52,11 +52,56 @@ window.__ModuleLoader__.load({
       'panel.rolesLine': 'Mapped roles: {roles}',
       'panel.lastWriteLine': 'Last write: {profile} ({target}) · backup {backup}',
       'panel.errorPrefix': 'Error ({code}): {message}',
+
+      'panel.tablistLabel': 'Panel sections',
+      'panel.tabRouting': 'Routing',
+      'panel.tabProgress': 'Progress',
+      'panel.progressSummary': ' · Progress {completed}/{planned}',
+      'panel.progress.readonlyBadge': 'Read-only · flow progress',
+      'panel.progress.scopeLabel': 'Review scope',
+      'panel.progress.scopeAll': 'All reviews',
+      'panel.progress.scopePlan': 'Plan-scope reviews',
+      'panel.progress.refreshBtn': 'Refresh',
+      'panel.progress.retryBtn': 'Retry',
+      'panel.progress.loading': 'Loading progress...',
+      'panel.progress.errorLine': 'Failed to load progress ({code}): {message}',
+      'panel.progress.unknown': 'Unknown',
+      'panel.progress.completionTitle': 'Task completion',
+      'panel.progress.completionPartial': 'Includes {unknown} unknown item(s)',
+      'panel.progress.statusTitle': 'Status distribution',
+      'panel.progress.statusInReview': 'In review',
+      'panel.progress.statusReady': 'Ready',
+      'panel.progress.statusInProgress': 'In progress',
+      'panel.progress.statusChangesRequested': 'Changes requested',
+      'panel.progress.statusBlocked': 'Blocked',
+      'panel.progress.statusUnknown': 'Unknown',
+      'panel.progress.passRateTitle': 'Review pass rate',
+      'panel.progress.passRateValue': '{percent}% ({numerator}/{denominator})',
+      'panel.progress.passRatePartial': '{unknown} review file(s) without frontmatter excluded',
+      'panel.progress.planCandidates': 'Plan candidates: {candidates}',
+      'panel.progress.currentTitle': 'Current tasks',
+      'panel.progress.currentEmpty': 'No active tasks right now.',
+      'panel.progress.awaitingAdoption': 'Awaiting lead adoption · {conclusion}',
+      'panel.progress.upstreamAwaiting': 'Upstream awaiting lead adoption',
+      'panel.progress.nextTitle': 'Next task',
+      'panel.progress.nextParallel': 'Parallel · {count}',
+      'panel.progress.upcomingTitle': 'Upcoming (waiting on prerequisites)',
+      'panel.progress.waitingOn': 'Waiting on: {waiting}',
+      'panel.progress.noMoreTasks': 'No remaining tasks',
+      'panel.progress.unadoptedTitle': 'Unadopted audit receipts',
+      'panel.progress.unadoptedItem': '{taskId} · {conclusion}',
+      'panel.progress.reviewsTitle': 'Recent reviews',
+      'panel.progress.reviewsEmpty': 'No recent reviews.',
+      'panel.progress.diagnosticsTitle': 'Diagnostics',
+      'panel.progress.planPath': 'Plan: {path}',
+      'panel.progress.asOf': 'Revision: {asOfShort}',
+      'panel.progress.fetchedAt': 'Fetched: {fetchedAt}',
+      'panel.progress.readonlyNote': 'Read-only projection of flow progress --json; no files are written.',
     };
 
     const zh = {
-      'panel.title': 'PF 模型路由配置',
-      'panel.toggle': '展开或收起 PF 模型路由配置面板',
+      'panel.title': 'PF 模型路由与进度',
+      'panel.toggle': '展开或收起 PF 模型路由与进度面板',
       'panel.loading': '正在读取路由配置...',
       'panel.disabledBadge': '已禁写',
       'panel.readOnlyBadge': '强制只读执行器',
@@ -92,6 +137,51 @@ window.__ModuleLoader__.load({
       'panel.rolesLine': '关联角色：{roles}',
       'panel.lastWriteLine': '最近写入：{profile} ({target}) · 备份 {backup}',
       'panel.errorPrefix': '拒绝 ({code})：{message}',
+
+      'panel.tablistLabel': '面板分区',
+      'panel.tabRouting': '路由配置',
+      'panel.tabProgress': '进度',
+      'panel.progressSummary': ' · 进度 {completed}/{planned}',
+      'panel.progress.readonlyBadge': '只读 · flow progress',
+      'panel.progress.scopeLabel': '审核范围',
+      'panel.progress.scopeAll': '全部审核',
+      'panel.progress.scopePlan': '当前计划审核',
+      'panel.progress.refreshBtn': '刷新',
+      'panel.progress.retryBtn': '重试',
+      'panel.progress.loading': '正在读取进度...',
+      'panel.progress.errorLine': '进度加载失败（{code}）：{message}',
+      'panel.progress.unknown': '未知',
+      'panel.progress.completionTitle': '任务完成度',
+      'panel.progress.completionPartial': '含 {unknown} 项未知',
+      'panel.progress.statusTitle': '状态分布',
+      'panel.progress.statusInReview': '审核中',
+      'panel.progress.statusReady': '就绪',
+      'panel.progress.statusInProgress': '进行中',
+      'panel.progress.statusChangesRequested': '需修改',
+      'panel.progress.statusBlocked': '阻塞',
+      'panel.progress.statusUnknown': '未知',
+      'panel.progress.passRateTitle': '审核通过率',
+      'panel.progress.passRateValue': '{percent}% ({numerator}/{denominator})',
+      'panel.progress.passRatePartial': '{unknown} 份缺 frontmatter 审核单未计入',
+      'panel.progress.planCandidates': '候选计划：{candidates}',
+      'panel.progress.currentTitle': '当前任务',
+      'panel.progress.currentEmpty': '当前没有进行中的任务。',
+      'panel.progress.awaitingAdoption': '待 lead 采纳 · {conclusion}',
+      'panel.progress.upstreamAwaiting': '上游待 lead 采纳',
+      'panel.progress.nextTitle': '下一项任务',
+      'panel.progress.nextParallel': '并行 {count} 项',
+      'panel.progress.upcomingTitle': '后续待办（待前置）',
+      'panel.progress.waitingOn': '等待：{waiting}',
+      'panel.progress.noMoreTasks': '无剩余待办',
+      'panel.progress.unadoptedTitle': '未采纳审计回执',
+      'panel.progress.unadoptedItem': '{taskId} · {conclusion}',
+      'panel.progress.reviewsTitle': '最近审核单',
+      'panel.progress.reviewsEmpty': '暂无审核单记录。',
+      'panel.progress.diagnosticsTitle': '诊断提示',
+      'panel.progress.planPath': '计划：{path}',
+      'panel.progress.asOf': '版本：{asOfShort}',
+      'panel.progress.fetchedAt': '刷新时间：{fetchedAt}',
+      'panel.progress.readonlyNote': '只读展示 flow progress --json 的脱敏投影，不写入任何文件。',
     };
 
     async function callHost(path, method = 'GET', body = undefined) {
@@ -111,6 +201,336 @@ window.__ModuleLoader__.load({
       return { httpStatus: response.status, data };
     }
 
+    function PfProgressTabView({ t, progressData, progressBusy, progressError, reviewScope, onScopeChange, onRefresh }) {
+      const progress = progressData;
+      const summary = progress?.summary || null;
+      const plan = progress?.plan || null;
+      const reviews = progress?.reviews || null;
+      const completion = summary?.completionRate || null;
+      const passRate = reviews?.passRate || null;
+      const planKnown = Boolean(
+        plan
+        && plan.state === 'known'
+        && summary
+        && summary.plannedCount !== null
+        && summary.completedCount !== null
+      );
+      const completionKnown = Boolean(completion && completion.state !== 'unknown' && completion.percent !== null);
+      const passRateKnown = Boolean(passRate && passRate.state !== 'unknown' && passRate.percent !== null);
+
+      const toolbar = h(
+        'div',
+        { className: 'pf-rc-prog-toolbar' },
+        h('span', { className: 'pf-rc-badge' }, t('panel.progress.readonlyBadge')),
+        h(
+          'label',
+          { className: 'pf-rc-prog-scope' },
+          h('span', { className: 'pf-rc-label' }, t('panel.progress.scopeLabel')),
+          h(
+            'select',
+            {
+              className: 'pf-rc-select',
+              'aria-label': t('panel.progress.scopeLabel'),
+              value: reviewScope,
+              disabled: progressBusy,
+              onChange: (e) => onScopeChange(e.target.value),
+            },
+            h('option', { value: 'all' }, t('panel.progress.scopeAll')),
+            h('option', { value: 'plan' }, t('panel.progress.scopePlan'))
+          )
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'pf-rc-btn',
+            disabled: progressBusy,
+            onClick: onRefresh,
+          },
+          t('panel.progress.refreshBtn')
+        )
+      );
+
+      const parts = [];
+      if (progressError) {
+        parts.push(h(
+          'div',
+          { key: 'progress-error', className: 'pf-rc-alert pf-rc-alert-error', role: 'alert' },
+          h('div', null, t('panel.progress.errorLine', {
+            code: progressError.code || 'PROGRESS_ERROR',
+            message: progressError.message || 'Progress request failed',
+          })),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'pf-rc-btn',
+              disabled: progressBusy,
+              onClick: onRefresh,
+            },
+            t('panel.progress.retryBtn')
+          )
+        ));
+      }
+      if (!progress && !progressError) {
+        parts.push(h('div', { key: 'progress-loading', className: 'pf-rc-prog-empty' }, t('panel.progress.loading')));
+      }
+      if (progress) {
+        const completionCard = h(
+          'div',
+          { className: 'pf-rc-prog-kpi' },
+          h('div', { className: 'pf-rc-prog-kpi-title' }, t('panel.progress.completionTitle')),
+          planKnown
+            ? h(
+                React.Fragment,
+                null,
+                h('div', { className: 'pf-rc-prog-kpi-value' }, `${summary.completedCount}/${summary.plannedCount}`),
+                completionKnown ? h('div', { className: 'pf-rc-prog-kpi-sub' }, `${completion.percent}%`) : null,
+                completion && completion.state === 'partial'
+                  ? h('div', { className: 'pf-rc-prog-kpi-sub' }, t('panel.progress.completionPartial', { unknown: summary.unknownCount }))
+                  : null
+              )
+            : h(
+                React.Fragment,
+                null,
+                h('div', { className: 'pf-rc-prog-kpi-value' }, t('panel.progress.unknown')),
+                plan && plan.reason ? h('div', { className: 'pf-rc-prog-kpi-sub' }, String(plan.reason)) : null,
+                plan && Array.isArray(plan.candidates) && plan.candidates.length > 0
+                  ? h('div', { className: 'pf-rc-prog-kpi-sub' }, t('panel.progress.planCandidates', { candidates: plan.candidates.join(', ') }))
+                  : null
+              )
+        );
+        const statusRows = [
+          ['inReviewCount', 'statusInReview'],
+          ['readyCount', 'statusReady'],
+          ['inProgressCount', 'statusInProgress'],
+          ['changesRequestedCount', 'statusChangesRequested'],
+          ['blockedCount', 'statusBlocked'],
+          ['unknownCount', 'statusUnknown'],
+        ];
+        const statusCard = h(
+          'div',
+          { className: 'pf-rc-prog-kpi' },
+          h('div', { className: 'pf-rc-prog-kpi-title' }, t('panel.progress.statusTitle')),
+          h(
+            'ul',
+            { className: 'pf-rc-prog-status' },
+            statusRows.map(([field, labelKey]) => h(
+              'li',
+              { key: field, className: 'pf-rc-prog-status-item' },
+              h('span', null, t(`panel.progress.${labelKey}`)),
+              h('span', { className: 'pf-rc-prog-status-num' }, String(summary ? summary[field] : 0))
+            ))
+          )
+        );
+        const passRateCard = h(
+          'div',
+          { className: 'pf-rc-prog-kpi' },
+          h('div', { className: 'pf-rc-prog-kpi-title' }, t('panel.progress.passRateTitle')),
+          passRateKnown
+            ? h(
+                React.Fragment,
+                null,
+                h('div', { className: 'pf-rc-prog-kpi-value' }, t('panel.progress.passRateValue', {
+                  percent: passRate.percent,
+                  numerator: passRate.numerator,
+                  denominator: passRate.denominator,
+                })),
+                passRate.state === 'partial'
+                  ? h('span', { className: 'pf-rc-badge pf-rc-badge-warn' }, t('panel.progress.passRatePartial', { unknown: passRate.unknownCount }))
+                  : null
+              )
+            : h(
+                React.Fragment,
+                null,
+                h('div', { className: 'pf-rc-prog-kpi-value' }, t('panel.progress.unknown')),
+                passRate && passRate.reason ? h('div', { className: 'pf-rc-prog-kpi-sub' }, String(passRate.reason)) : null
+              )
+        );
+        parts.push(h('div', { key: 'progress-kpis', className: 'pf-rc-prog-kpis' }, completionCard, statusCard, passRateCard));
+
+        const currentList = Array.isArray(progress.current) ? progress.current : [];
+        parts.push(h(
+          'div',
+          { key: 'progress-current', className: 'pf-rc-prog-section' },
+          h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.currentTitle')),
+          currentList.length === 0
+            ? h('div', { className: 'pf-rc-prog-empty' }, t('panel.progress.currentEmpty'))
+            : h(
+                'ul',
+                { className: 'pf-rc-prog-list' },
+                currentList.map((item) => h(
+                  'li',
+                  { key: item.id, className: 'pf-rc-prog-item' },
+                  h(
+                    'div',
+                    { className: 'pf-rc-prog-item-head' },
+                    h('span', { className: 'pf-rc-prog-item-id' }, item.id),
+                    h('span', { className: 'pf-rc-badge' }, item.status),
+                    item.role ? h('span', { className: 'pf-rc-prog-item-meta' }, item.role) : null,
+                    item.wave !== null && item.wave !== undefined ? h('span', { className: 'pf-rc-prog-item-meta' }, `W${item.wave}`) : null
+                  ),
+                  item.title ? h('div', { className: 'pf-rc-prog-item-title' }, item.title) : null,
+                  item.awaitingLeadAdoption
+                    ? h('div', { className: 'pf-rc-prog-item-warn' }, t('panel.progress.awaitingAdoption', { conclusion: item.auditConclusion || '' }))
+                    : null
+                ))
+              )
+        ));
+
+        const nextList = Array.isArray(progress.next) ? progress.next : [];
+        const upcomingList = Array.isArray(progress.upcoming) ? progress.upcoming : [];
+        if (nextList.length > 0) {
+          const nextTitle = summary && summary.nextParallel
+            ? `${t('panel.progress.nextTitle')} · ${t('panel.progress.nextParallel', { count: nextList.length })}`
+            : t('panel.progress.nextTitle');
+          parts.push(h(
+            'div',
+            { key: 'progress-next', className: 'pf-rc-prog-section' },
+            h('div', { className: 'pf-rc-prog-section-title' }, nextTitle),
+            h(
+              'ul',
+              { className: 'pf-rc-prog-list' },
+              nextList.map((item) => h(
+                'li',
+                { key: item.id, className: 'pf-rc-prog-item' },
+                h(
+                  'div',
+                  { className: 'pf-rc-prog-item-head' },
+                  h('span', { className: 'pf-rc-prog-item-id' }, item.id),
+                  h('span', { className: 'pf-rc-badge' }, item.status),
+                  item.role ? h('span', { className: 'pf-rc-prog-item-meta' }, item.role) : null,
+                  item.wave !== null && item.wave !== undefined ? h('span', { className: 'pf-rc-prog-item-meta' }, `W${item.wave}`) : null
+                ),
+                item.title ? h('div', { className: 'pf-rc-prog-item-title' }, item.title) : null,
+                item.upstreamAwaitingAdoption ? h('div', { className: 'pf-rc-prog-item-warn' }, t('panel.progress.upstreamAwaiting')) : null
+              ))
+            )
+          ));
+        } else if (upcomingList.length > 0) {
+          parts.push(h(
+            'div',
+            { key: 'progress-upcoming', className: 'pf-rc-prog-section' },
+            h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.upcomingTitle')),
+            h(
+              'ul',
+              { className: 'pf-rc-prog-list' },
+              upcomingList.map((item) => h(
+                'li',
+                { key: item.id, className: 'pf-rc-prog-item' },
+                h(
+                  'div',
+                  { className: 'pf-rc-prog-item-head' },
+                  h('span', { className: 'pf-rc-prog-item-id' }, item.id),
+                  h('span', { className: 'pf-rc-badge' }, item.status),
+                  item.role ? h('span', { className: 'pf-rc-prog-item-meta' }, item.role) : null,
+                  item.wave !== null && item.wave !== undefined ? h('span', { className: 'pf-rc-prog-item-meta' }, `W${item.wave}`) : null
+                ),
+                item.title ? h('div', { className: 'pf-rc-prog-item-title' }, item.title) : null,
+                Array.isArray(item.waitingOn) && item.waitingOn.length > 0
+                  ? h('div', { className: 'pf-rc-prog-item-meta' }, t('panel.progress.waitingOn', { waiting: item.waitingOn.join(', ') }))
+                  : null
+              ))
+            )
+          ));
+        } else {
+          parts.push(h(
+            'div',
+            { key: 'progress-none', className: 'pf-rc-prog-section' },
+            h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.nextTitle')),
+            h('div', { className: 'pf-rc-prog-empty' }, t('panel.progress.noMoreTasks'))
+          ));
+        }
+
+        const unadopted = reviews && Array.isArray(reviews.unadoptedAuditReceipts) ? reviews.unadoptedAuditReceipts : [];
+        if (unadopted.length > 0) {
+          parts.push(h(
+            'div',
+            { key: 'progress-unadopted', className: 'pf-rc-prog-section pf-rc-prog-unadopted', role: 'status' },
+            h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.unadoptedTitle')),
+            h(
+              'ul',
+              { className: 'pf-rc-prog-list' },
+              unadopted.map((item, idx) => h(
+                'li',
+                { key: `${item.taskId}:${idx}`, className: 'pf-rc-prog-item' },
+                t('panel.progress.unadoptedItem', {
+                  taskId: item.taskId,
+                  conclusion: item.auditConclusion || t('panel.progress.unknown'),
+                })
+              ))
+            )
+          ));
+        }
+
+        const recent = reviews && Array.isArray(reviews.recent) ? reviews.recent : [];
+        parts.push(h(
+          'div',
+          { key: 'progress-reviews', className: 'pf-rc-prog-section' },
+          h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.reviewsTitle')),
+          recent.length === 0
+            ? h('div', { className: 'pf-rc-prog-empty' }, t('panel.progress.reviewsEmpty'))
+            : h(
+                'ul',
+                { className: 'pf-rc-prog-list' },
+                recent.map((item, idx) => h(
+                  'li',
+                  { key: `${item.fileName}:${idx}`, className: 'pf-rc-prog-item' },
+                  h(
+                    'div',
+                    { className: 'pf-rc-prog-item-head' },
+                    h('span', { className: 'pf-rc-prog-item-id' }, item.date || '—'),
+                    h('span', { className: 'pf-rc-prog-item-meta' }, item.subjectId),
+                    h('span', { className: 'pf-rc-badge' }, item.verdict)
+                  ),
+                  h('div', { className: 'pf-rc-prog-item-meta' }, item.fileName)
+                ))
+              ),
+          reviews && reviews.sameDateOrderNote
+            ? h('div', { className: 'pf-rc-prog-note' }, reviews.sameDateOrderNote)
+            : null
+        ));
+
+        const diagnostics = Array.isArray(progress.diagnostics) ? progress.diagnostics : [];
+        parts.push(h(
+          'div',
+          { key: 'progress-footer', className: 'pf-rc-prog-footer' },
+          h(
+            'div',
+            { className: 'pf-rc-prog-meta' },
+            plan && plan.planPath ? h('span', null, t('panel.progress.planPath', { path: plan.planPath })) : null,
+            h('span', null, t('panel.progress.asOf', { asOfShort: progress.asOfShort })),
+            h('span', null, t('panel.progress.fetchedAt', { fetchedAt: progress.fetchedAt }))
+          ),
+          h('div', { className: 'pf-rc-prog-note' }, t('panel.progress.readonlyNote')),
+          diagnostics.length > 0
+            ? h(
+                'div',
+                { className: 'pf-rc-prog-diagnostics' },
+                h('div', { className: 'pf-rc-prog-section-title' }, t('panel.progress.diagnosticsTitle')),
+                h(
+                  'ul',
+                  { className: 'pf-rc-prog-list' },
+                  diagnostics.map((item, idx) => h('li', { key: `diag:${idx}`, className: 'pf-rc-prog-item' }, `${item.code}: ${item.message}`))
+                )
+              )
+            : null
+        ));
+      }
+
+      return h(
+        'div',
+        {
+          role: 'tabpanel',
+          id: 'pf-rc-panel-progress',
+          'aria-labelledby': 'pf-rc-tab-progress',
+          className: 'pf-rc-tabpanel pf-rc-prog-panel',
+          'data-testid': 'pf-rc-progress-panel',
+        },
+        toolbar,
+        h('div', { className: 'pf-rc-prog-body' }, parts)
+      );
+    }
     function PfRouteConfigPanel({ t }) {
       const [expanded, setExpanded] = useState(false);
       const [state, setState] = useState(null);
@@ -126,6 +546,14 @@ window.__ModuleLoader__.load({
       // Transient JS-only confirmation tokens: never rendered to DOM, attributes, logs, or storage.
       const previewTokenRef = useRef(null);
       const rollbackTokenRef = useRef(null);
+
+      const [activeTab, setActiveTab] = useState('routing');
+      const [progressData, setProgressData] = useState(null);
+      const [progressBusy, setProgressBusy] = useState(false);
+      const [progressError, setProgressError] = useState(null);
+      const [reviewScope, setReviewScope] = useState('all');
+      const progressAutoRef = useRef(false);
+      const progressSeqRef = useRef(0);
 
       const syncDraftToProfile = useCallback((nextState, targetName) => {
         if (!nextState || !nextState.profiles) return;
@@ -167,6 +595,43 @@ window.__ModuleLoader__.load({
           rollbackTokenRef.current = null;
         };
       }, []);
+
+      const loadProgress = useCallback(async (scope) => {
+        progressSeqRef.current += 1;
+        const seq = progressSeqRef.current;
+        setProgressBusy(true);
+        setProgressError(null);
+        try {
+          const { httpStatus, data } = await callHost(`/progress?reviewScope=${encodeURIComponent(scope)}&reviewLimit=5`, 'GET');
+          if (seq !== progressSeqRef.current) return;
+          if (httpStatus >= 200 && httpStatus < 300 && data.ok && data.progress) {
+            setProgressData(data.progress);
+          } else {
+            setProgressData(null);
+            setProgressError({ code: data.code || `HTTP_${httpStatus}`, message: data.message || 'Failed to load progress' });
+          }
+        } catch (err) {
+          if (seq !== progressSeqRef.current) return;
+          setProgressData(null);
+          setProgressError({ code: 'NETWORK_ERROR', message: String(err instanceof Error ? err.message : err) });
+        } finally {
+          if (seq === progressSeqRef.current) setProgressBusy(false);
+        }
+      }, [t]);
+
+      useEffect(() => {
+        if (activeTab !== 'progress') return;
+        if (progressAutoRef.current) return;
+        if (progressData !== null || progressBusy || progressError) return;
+        progressAutoRef.current = true;
+        void loadProgress(reviewScope);
+      }, [activeTab, progressData, progressBusy, progressError, reviewScope, loadProgress]);
+
+      const handleScopeChange = (nextScope) => {
+        if (nextScope === reviewScope) return;
+        setReviewScope(nextScope);
+        void loadProgress(nextScope);
+      };
 
       const handleTargetChange = (nextTarget) => {
         previewTokenRef.current = null;
@@ -396,12 +861,17 @@ window.__ModuleLoader__.load({
 
       const handleKeyDown = (event) => {
         if (event.key === 'Escape') {
-          if (previewInfo) {
-            event.stopPropagation();
-            void handleCancelPreview();
-          } else if (rollbackInfo) {
-            event.stopPropagation();
-            void handleCancelRollback();
+          if (activeTab === 'routing') {
+            if (previewInfo) {
+              event.stopPropagation();
+              void handleCancelPreview();
+            } else if (rollbackInfo) {
+              event.stopPropagation();
+              void handleCancelRollback();
+            } else if (expanded) {
+              event.stopPropagation();
+              setExpanded(false);
+            }
           } else if (expanded) {
             event.stopPropagation();
             setExpanded(false);
@@ -417,6 +887,15 @@ window.__ModuleLoader__.load({
         : !state.writable
           ? t('panel.disabledBadge')
           : `${selectedTarget} · ${currentProfile?.mode || 'fixed'} (${currentProfile?.prefer?.[0] || ''})`;
+      const progressSummarySuffix = progressData
+        && progressData.plan
+        && progressData.plan.state === 'known'
+        && progressData.summary
+        && progressData.summary.completedCount !== null
+        && progressData.summary.plannedCount !== null
+        ? t('panel.progressSummary', { completed: progressData.summary.completedCount, planned: progressData.summary.plannedCount })
+        : '';
+      const headerSummaryText = `${summaryText}${progressSummarySuffix}`;
 
       return h(
         'section',
@@ -451,7 +930,7 @@ window.__ModuleLoader__.load({
               )
             ),
             h('span', { className: 'pf-rc-title' }, t('panel.title')),
-            h('span', { className: 'pf-rc-summary' }, summaryText),
+            h('span', { className: 'pf-rc-summary' }, headerSummaryText),
             state && !state.writable
               ? h('span', { className: 'pf-rc-badge pf-rc-badge-warn' }, t('panel.disabledBadge'))
               : null,
@@ -460,7 +939,49 @@ window.__ModuleLoader__.load({
           expanded && h(
             'div',
             { className: 'pf-rc-content' },
-            h('div', { className: 'pf-rc-risk' }, t('panel.riskNotice')),
+            h(
+              'div',
+              { className: 'pf-rc-tabs', role: 'tablist', 'aria-label': t('panel.tablistLabel') },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  role: 'tab',
+                  id: 'pf-rc-tab-routing',
+                  'data-testid': 'pf-rc-tab-routing',
+                  'aria-selected': activeTab === 'routing',
+                  'aria-controls': 'pf-rc-panel-routing',
+                  tabIndex: activeTab === 'routing' ? 0 : -1,
+                  className: `pf-rc-tab${activeTab === 'routing' ? ' pf-rc-tab-active' : ''}`,
+                  onClick: () => setActiveTab('routing'),
+                },
+                t('panel.tabRouting')
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  role: 'tab',
+                  id: 'pf-rc-tab-progress',
+                  'data-testid': 'pf-rc-tab-progress',
+                  'aria-selected': activeTab === 'progress',
+                  'aria-controls': 'pf-rc-panel-progress',
+                  tabIndex: activeTab === 'progress' ? 0 : -1,
+                  className: `pf-rc-tab${activeTab === 'progress' ? ' pf-rc-tab-active' : ''}`,
+                  onClick: () => setActiveTab('progress'),
+                },
+                t('panel.tabProgress')
+              )
+            ),
+            activeTab === 'routing' && h(
+              'div',
+              {
+                className: 'pf-rc-tabpanel',
+                role: 'tabpanel',
+                id: 'pf-rc-panel-routing',
+                'aria-labelledby': 'pf-rc-tab-routing',
+              },
+              h('div', { className: 'pf-rc-risk' }, t('panel.riskNotice')),
             state && !state.writable && h(
               'div',
               { className: 'pf-rc-alert pf-rc-alert-error', role: 'alert' },
@@ -757,6 +1278,16 @@ window.__ModuleLoader__.load({
               },
               notice.text
             )
+            ),
+            activeTab === 'progress' && h(PfProgressTabView, {
+              t,
+              progressData,
+              progressBusy,
+              progressError,
+              reviewScope,
+              onScopeChange: handleScopeChange,
+              onRefresh: () => { void loadProgress(reviewScope); },
+            })
           )
         )
       );
@@ -1001,6 +1532,167 @@ window.__ModuleLoader__.load({
 .pf-rc-alert-ok {
   color: var(--dsw-alias-state-success-primary, #16a34a);
   border: 1px solid var(--dsw-alias-state-success-primary, #16a34a);
+}
+.pf-rc-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.18));
+  padding-bottom: 4px;
+}
+.pf-rc-tab {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--dsw-radius-md, 8px);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, inherit);
+  font-size: 12px;
+  cursor: pointer;
+}
+.pf-rc-tab-active {
+  background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,0.08));
+  border-color: var(--dsw-alias-border-l1, rgba(128,128,128,0.28));
+  color: var(--dsw-alias-label-primary, inherit);
+  font-weight: 600;
+}
+.pf-rc-tab:focus-visible {
+  outline: 2px solid var(--dsw-alias-link, #2563eb);
+  outline-offset: 2px;
+}
+.pf-rc-tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pf-rc-prog-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pf-rc-prog-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pf-rc-prog-scope {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pf-rc-prog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.pf-rc-prog-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.pf-rc-prog-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--dsw-radius-md, 8px);
+  border: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.18));
+  background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,0.06));
+}
+.pf-rc-prog-kpi-title {
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary, inherit);
+}
+.pf-rc-prog-kpi-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary, inherit);
+}
+.pf-rc-prog-kpi-sub,
+.pf-rc-prog-note,
+.pf-rc-prog-item-meta {
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary, inherit);
+}
+.pf-rc-prog-status,
+.pf-rc-prog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pf-rc-prog-status-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--dsw-alias-label-secondary, inherit);
+}
+.pf-rc-prog-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pf-rc-prog-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-secondary, inherit);
+}
+.pf-rc-prog-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px;
+  border-radius: var(--dsw-radius-md, 8px);
+  background: var(--dsw-alias-bg-layer-2, rgba(128,128,128,0.06));
+  font-size: 12px;
+  color: var(--dsw-alias-label-primary, inherit);
+}
+.pf-rc-prog-item-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pf-rc-prog-item-id {
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary, inherit);
+}
+.pf-rc-prog-item-title {
+  color: var(--dsw-alias-label-secondary, inherit);
+  line-height: 17px;
+}
+.pf-rc-prog-item-warn {
+  font-size: 11px;
+  color: var(--dsw-alias-state-error-primary, #dc2626);
+}
+.pf-rc-prog-unadopted {
+  padding: 6px 8px;
+  border-radius: var(--dsw-radius-md, 8px);
+  border: 1px solid var(--dsw-alias-state-error-primary, #dc2626);
+}
+.pf-rc-prog-empty {
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary, inherit);
+}
+.pf-rc-prog-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid var(--dsw-alias-border-l1, rgba(128,128,128,0.18));
+  padding-top: 6px;
+}
+.pf-rc-prog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary, inherit);
 }
     `;
 

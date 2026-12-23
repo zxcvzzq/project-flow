@@ -1,6 +1,6 @@
 # PF 模型路由配置（@local/dsh-pf-route-config）
 
-本插件为仅在隔离环境使用的独立 DSH Web 插件包（要求 Node 24+ 与 DSH `0.3.0-rc.3`），用于在 Web 会话输入框上方（`conversation.input.dock`）查看 `project-flow` 模型路由、预览变更差异、明确确认保存并安全撤回最近一次写入。
+本插件为仅在隔离环境使用的独立 DSH Web 插件包（要求 Node 24+ 与 DSH `0.3.0-rc.3`），用于在 Web 会话输入框上方（`conversation.input.dock`）查看 `project-flow` 模型路由、预览变更差异、明确确认保存并安全撤回最近一次写入，并以只读的「进度」Tab 展示 `flow progress --json` 的脱敏投影。
 
 ## 1. 安装（Installation）
 
@@ -17,9 +17,12 @@ dsh plugin --profile <isolated-profile> add -w /abs/path/to/dsh-pf-route-config
 - **显式路径**：Host 仅从环境变量 `PF_ROUTE_MODELS_PATH` 解析目标 `models.json` 路径，绝不回退到 `~/.dsh`、仓库根目录或当前工作目录。
 - **安全检查**：当 `PF_ROUTE_MODELS_PATH` 缺失、非绝对路径、不存在、为符号链接（symlink）、非常规文件、属主非当前 Host 用户、权限包含组/全局可写位（`mode & 0o022 !== 0`）、父目录含组/全局可写位/非同属主/符号链接（含非系统级祖先符号链接，不含 macOS `/tmp`、`/var` 系统根链接）、包含非法 UTF-8 字节序列（`MODELS_INVALID_UTF8`），或原文不满足 PF 严格校验与无损 JSON 约束时，系统进入**禁写**状态，拒绝预览令牌签发与任何写操作。（POSIX 权限检查不涵盖 OS ACL 或特权 root 写者。）
 
+- **进度 Tab 显式环境变量**：进度 Tab 仅由 `PF_PROGRESS_PROJECT_DIR` 与 `PF_PROGRESS_CLI_ENTRY` 显式配置，绝不回退到 `cwd`、`~/.dsh` 或 `PF_ROUTE_MODELS_PATH` 所在目录。目录缺失返回 `PROGRESS_DIR_MISSING`，CLI 入口缺失返回 `PROGRESS_CLI_MISSING`；非绝对路径、符号链接（仅容忍 macOS root 属主的 `/tmp`、`/var` 系统链接）、非目录/非常规文件、属主非当前 Host 用户、目标或进度 CLI 的当前用户祖先目录含组/全局可写位、CLI basename 不匹配 `^cli\.(js|mjs|ts)$` 均返回 `PROGRESS_DIR_UNSAFE` / `PROGRESS_CLI_UNSAFE`（HTTP 503）。
+- **只读进度调用边界**：Host 只通过异步 `execFile`（显式 `shell: false`、默认 timeout 10s、maxBuffer 2MB、最小显式环境且 `GIT_OPTIONAL_LOCKS=0`）调用公开命令 `node <PF_PROGRESS_CLI_ENTRY> progress --dir=<PF_PROGRESS_PROJECT_DIR> --review-scope=<all|plan> --review-limit=<n> --json`；不动态导入 project-flow 内部模块、不写盘、不注册任何工具。`GET /pf-route-config/progress` 沿用同源 owner + cookie + `x-pf-route-ui` 鉴权与 `reviewScope`/`reviewLimit`（1..20）校验，非 GET 返回 405 + `Allow: GET`；错误脱敏为 503/504/502 且不含绝对路径。
+
 ## 3. 入口与作用范围（Entry & Scope）
 
-- **界面入口**：位于 Web 会话页输入框上方的 `conversation.input.dock` 折叠条；展开后可选择目标 profile/role、切换模式（`fixed` / `adaptive` / `weighted`）与调整候选模型顺序；在不可写或加载失败时可直接点击刷新重试。
+- **界面入口**：位于 Web 会话页输入框上方的 `conversation.input.dock` 折叠条，标题「PF 模型路由与进度」（en: PF Routing & Progress），展开后为 WAI-ARIA 双 Tab（`role=tablist/tab/tabpanel`）：默认「路由配置」Tab 可选择目标 profile/role、切换模式（`fixed` / `adaptive` / `weighted`）与调整候选模型顺序，在不可写或加载失败时可点击刷新重试；第二 Tab「进度」只读展示 `flow progress --json` 的脱敏投影（任务完成度、状态分布、当前/并行下一项/后续任务、未采纳审计回执、最近审核单与审核通过率），对 `unknown`/`partial` 如实显示「未知」而非 `0/0` 或 `0%`。挂载时只加载路由配置；进度仅在首次切到进度 Tab、点击刷新或切换审核范围（all/plan）时拉取，零轮询、零浏览器存储；折叠头仅在进度成功加载且 `plan.state === 'known'` 时追加「· 进度 X/Y」，失败不覆盖路由摘要、不阻塞路由 Tab。切换 Tab 不触发预览/保存/撤回，也不泄露内存令牌；`Escape` 在进度 Tab 仅收起面板。
 - **修改范围与无损保留**：采用 CST 最小原文区间编辑，仅修改目标 profile 的 `prefer`、`adaptive`、`strategy` 三个字段及其必要分隔；目标 profile 之外的所有字节，以及目标 profile 内所有非目标字段及其周围缩进、空行、行尾空白、逗号间距、逐行 EOL、`roles`/`retry`、字符串转义、键序（含整数样式键）与无损数值均逐字节原样保留；对不可保真的格式化、重复键、危险键或未配对代理项在签发预览令牌前 fail-closed 拒绝。
 
 ### 3.1 数值无损接受域（JSON Number Acceptance）
@@ -32,7 +35,7 @@ dsh plugin --profile <isolated-profile> add -w /abs/path/to/dsh-pf-route-config
 - **旧反例的变化**：旧版从严拒绝的 `9007199254740993000000000000000000000000.0` 修复后按分支 A（最短往返）接受；其数学实值与该 binary64 的精确实值不同，故不能笼统称其“必然丢精度”，只能说两分支判定不同。仅个位改为 `…0001.0` 后 A/B 双否，仍为 `LOSSY_INPUT`。
 - **原文与剩余限制**：接受只做判定，从不重写原文；精确分支使用 BigInt 有理数精确比较，无容差、无按值/键/写法特判。上界由 binary64 格式推出（十进制阶 `-1074 <= dExp <= 308`、有效数字不超过 1383 位），在 `BigInt()` 与幂运算之前拦截，不漏合法 A/B 分支。原文规范化（首尾零处理）对词元长度呈 **O(n)**——去尾零采用单次反向索引扫描，不再使用会二次回溯的 `/0+$/`；因此“长零后接非零”等最坏形状不会触发灾难性回溯。此处只声明线性复杂度与算术上界，**不对任意大输入作无条件墙钟时间保证**；实测多规模数据见本任务 `checks.txt`。
 - **只读约束**：所有以 `auditor` / `reviewer` 开头的 profile 或 role 名称（不区分大小写，即 `auditor*` / `reviewer*`）及其映射目标的全链候选模型必须全部使用 `readOnly === true` 的 executor。
-- **生效边界**：仅影响后续新建派单，不干扰运行中任务；不修改 PF CLI、MCP、路由算法或 Desktop 客户端；模型与代理无任何写入口、工具或确认令牌。
+- **生效边界**：路由写入仅影响后续新建派单，不干扰运行中任务；进度 Tab 为严格只读，只调用公开 `flow progress --json` 且无任何写操作；不修改 PF CLI、MCP、路由算法或 Desktop 客户端；不注册模型/代理工具或 MCP 端点，无任何写入口、工具或确认令牌。
 
 ## 4. 安全保存、并发边界与撤回（Preview / Confirm / Rollback）
 
@@ -42,6 +45,6 @@ dsh plugin --profile <isolated-profile> add -w /abs/path/to/dsh-pf-route-config
 
 ## 5. 停用与恢复（Disable & Restore）
 
-- **停用**：在隔离 profile 中禁用 `pf-route-config`（`dsh plugin --profile <isolated-profile> disable pf-route-config` 或在 profile patch 中设 `disabled: true`）并重启隔离 Host。
+- **停用**：在隔离 profile 中禁用 `pf-route-config`（`dsh plugin --profile <isolated-profile> disable pf-route-config` 或在 profile patch 中设 `disabled: true`）并重启隔离 Host。停用后路由配置与进度两个 Tab 一并移除；进度 Tab 无任何持久状态或写盘产物，无需清理。重新启用即恢复双 Tab，进度仍在首次打开时按需加载。
 - **卸载清场**：运行 `dsh plugin --profile <isolated-profile> remove -w @local/dsh-pf-route-config` 移除依赖与 bundle 声明；如需清理重启后遗留的备份，可核对哈希后删除同目录 `.pf-route-backup-*` 文件。
 - **文件恢复**：若进程已重启无法使用面板一键撤回，可将最近一次写入前生成的 `0o600` `.pf-route-backup-*` 原字节备份覆盖回目标 `models.json`。

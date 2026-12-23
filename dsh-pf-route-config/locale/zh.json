@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "PF 模型路由配置",
-    "description": "在 Web 会话输入框上方查看 project-flow 模型路由、预览变更差异、明确确认保存并安全撤回最近一次写入。",
+    "title": "PF 模型路由与进度",
+    "description": "在 Web 会话输入框上方查看 project-flow 模型路由、预览变更差异、明确确认保存并安全撤回最近一次写入，并只读查看 flow progress 进度投影。",
     "detail": "docs/DETAIL.md"
   }
 }

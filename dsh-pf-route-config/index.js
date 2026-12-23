@@ -1,4 +1,5 @@
 import { createRouteConfigService, RouteServiceAuthError } from './src/service.js';
+import { createProgressService } from './src/progress-service.js';
 
 export const name = 'pf-route-config';
 
@@ -97,6 +98,10 @@ export function apply(ctx) {
     const service = createRouteConfigService({
       modelsPath: process.env.PF_ROUTE_MODELS_PATH,
     });
+    const progressService = createProgressService({
+      projectDir: process.env.PF_PROGRESS_PROJECT_DIR,
+      cliEntry: process.env.PF_PROGRESS_CLI_ENTRY,
+    });
 
     webCtx.webServer.register({
       kind: 'prefix',
@@ -107,6 +112,51 @@ export function apply(ctx) {
           const caller = verifySameOriginBrowserCaller(req, peer, webCtx.webServer.protocol);
           const pathname = new URL(req.url ?? PREFIX, 'http://127.0.0.1').pathname;
           const subpath = pathname.startsWith(PREFIX) ? pathname.slice(PREFIX.length) : pathname;
+
+          if (subpath === '/progress') {
+            if (req.method !== 'GET') {
+              res.setHeader('Allow', 'GET');
+              sendJson(res, 405, { ok: false, code: 'METHOD_NOT_ALLOWED', message: 'Progress endpoint is read-only.' });
+              return;
+            }
+            const query = new URL(req.url ?? PREFIX, 'http://127.0.0.1').searchParams;
+            const scopeValues = query.getAll('reviewScope');
+            if (scopeValues.length > 1) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_QUERY', message: 'reviewScope must be all or plan.' });
+              return;
+            }
+            const reviewScope = scopeValues.length === 0 ? 'all' : scopeValues[0];
+            if (reviewScope !== 'all' && reviewScope !== 'plan') {
+              sendJson(res, 400, { ok: false, code: 'INVALID_QUERY', message: 'reviewScope must be all or plan.' });
+              return;
+            }
+            const limitValues = query.getAll('reviewLimit');
+            if (limitValues.length > 1) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_QUERY', message: 'reviewLimit must be an integer between 1 and 20.' });
+              return;
+            }
+            const limitRaw = limitValues.length === 0 ? '5' : limitValues[0];
+            if (!/^[0-9]+$/.test(limitRaw)) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_QUERY', message: 'reviewLimit must be an integer between 1 and 20.' });
+              return;
+            }
+            const reviewLimit = Number(limitRaw);
+            if (!Number.isInteger(reviewLimit) || reviewLimit < 1 || reviewLimit > 20) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_QUERY', message: 'reviewLimit must be an integer between 1 and 20.' });
+              return;
+            }
+            const result = await progressService.getProgress(caller, { reviewScope, reviewLimit });
+            if (result.ok && result.status === 200 && result.progress) {
+              sendJson(res, 200, { ok: true, progress: result.progress });
+            } else {
+              sendJson(res, result.status ?? 500, {
+                ok: false,
+                code: result.code || 'PROGRESS_ERROR',
+                message: result.message || 'Progress request failed.',
+              });
+            }
+            return;
+          }
 
           if (req.method === 'GET' && subpath === '/state') {
             const state = await service.getState(caller);
