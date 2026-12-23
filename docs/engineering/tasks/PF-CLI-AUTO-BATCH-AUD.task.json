@@ -1,0 +1,271 @@
+{
+  "id": "PF-CLI-AUTO-BATCH-AUD",
+  "title": "Wave 3 整批统一独立只读审计 · 本期 5 项 CLI 自动化合并候选验收（delivery/preflight/manifest/contract/receipt）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-CLI-AUTO-DELIVERY-01",
+    "PF-CLI-AUTO-PREFLIGHT-01",
+    "PF-CLI-AUTO-MANIFEST-01",
+    "PF-CLI-AUTO-ADAPTERS-01",
+    "PF-CLI-AUTO-WIRING-01"
+  ],
+  "role": "auditor",
+  "owner": "auditor-cli-auto-batch-01",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": true,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "0f67955c48917bf89e4b323fcb3cb0d5cb1a165a",
+    "tree": "9ed9a47c3babfa487ab07baacfc4d94d3f5e9c0b"
+  },
+  "objective": "对本期 CLI 自动化整批 5 项能力（① flow delivery check、② flow task preflight 含冻结只读脚本哈希核对、③ flow evidence manifest、④ flow contract、⑤ flow receipt）在 Wave 1 四路并行实现与 Wave 2 统一接线合并后的最终候选提交 D_BATCH 执行唯一一次整批独立只读审计。本审计与全部 5 个 builder 任务同批起草、同批审签；被审 D_BATCH、D_BATCH^{tree}、原始 setup S_BATCH、Wave 1/Wave 2 各提交、只读工作树路径与审计基线 AUDIT_SETUP_BASE 均须由 lead 在派审前显式绑定（本包起草时不填虚假 SHA、不造证据）。审计者须在干净 D_BATCH 树上亲自实跑全部 5 个真实 `node src/cli.ts` 入口的正反例与跨命令闭环链、核对跨入口一致性（L-001）与只读无副作用、核验既有命令与守卫回归、核对全部 5 包写集与回执机械校验及先红后绿原件、按 OP-008 独立独占实跑最终干净 D_BATCH 树完整 `npm run check`（必须真实 exit 0），向 lead 出具严格三选一结论（ACCEPTED_WITH_LIMITATION / CHANGES_REQUESTED / BLOCKED）。全程离线只读，仅写本 AUD 自己的回执与证据目录，绝不修改实现、测试、旧证据或调用真实模型/网络/宿主。",
+  "dependencies": [
+    "同批起草与统一验收机制：本 AUD 与 Wave 1 四包（PF-CLI-AUTO-DELIVERY-01、PF-CLI-AUTO-PREFLIGHT-01、PF-CLI-AUTO-MANIFEST-01、PF-CLI-AUTO-ADAPTERS-01）及 Wave 2 接线包（PF-CLI-AUTO-WIRING-01）同批交付 lead 审签，不为每个功能拆写单独 AUD，统一在合并后的最终候选树上一次独立验收。",
+    "派审前必须由 lead 绑定：本包起草时 D_BATCH、S_BATCH、Wave 1/2 交付提交及 AUDIT_SETUP_BASE 均尚未产生。lead 派审前必须在派审记录或冻结审计 setup 中显式绑定：PF_BATCH_D_OID（D_BATCH 完整 40 位 OID）、PF_BATCH_D_TREE（D_BATCH^{tree}）、PF_BATCH_S_OID（原始 setup S 完整 OID）、PF_W2_SETUP_OID（Wave 2 基线 S_W2）、Wave 1 四个交付提交 OID、PF_BATCH_WORKTREE（干净只读工作树绝对路径）以及 PF_BATCH_AUD_SETUP_OID（本审计自检基线 OID）。缺任一绑定、对象不可读、血缘断裂或工作树非 clean，立即报 BLOCKED，绝不得用 main 或局部未合并分支替代 D_BATCH。",
+    "独立性与角色隔离：auditor 必须独立于全部 5 个 builder、planner（agy neon xhigh）与 lead，不得参与代码/测试编写；若由 flow run 调度须经 readOnly:true 执行器；严禁获取任何 builder 写集权限，不跑 gate、不 commit/merge/push。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色权限、独立只读审计边界、经验闭环与硬规则"
+    },
+    {
+      "path": "skills/project-flow-auditor/SKILL.md",
+      "section": "独立只读审计取证、三选一结论与回执格式"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261223/PLAN.md",
+      "section": "本期 5 项范围、并行切分矩阵、统一验收与明确不做"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md",
+      "section": "全部 5 个新入口的冻结导出符号、语法、退出码与 JSON 契约"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.json",
+      "section": "Wave 1A delivery check 原合同与 allowed_paths（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json",
+      "section": "Wave 1B task preflight 原合同与 allowed_paths（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json",
+      "section": "Wave 1C evidence manifest 原合同与 allowed_paths（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json",
+      "section": "Wave 1D contract/receipt 适配层原合同与 allowed_paths（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json",
+      "section": "Wave 2 src/cli.ts 单写者接线原合同与 allowed_paths（只读）"
+    }
+  ],
+  "allowed_paths": [
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md",
+    "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/**"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/**",
+    "tests/**",
+    "skills/**",
+    "scripts/**",
+    "plugin/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-DELIVERY-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-DELIVERY-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-PREFLIGHT-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-MANIFEST-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-ADAPTERS-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-WIRING-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-BATCH-AUD.md",
+    "docs/engineering/evidence/PF-CLI-AUTO-DELIVERY-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-MANIFEST-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-ADAPTERS-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "整批基线绑定、合并拓扑、CLI 发现与只读边界核验。开工前核实 lead 显式绑定的 PF_BATCH_D_OID、PF_BATCH_D_TREE、PF_BATCH_S_OID、PF_W2_SETUP_OID、Wave 1 四提交 OID、PF_BATCH_WORKTREE 与 PF_BATCH_AUD_SETUP_OID（缺任一绑定、OID 不存在或工作树非 clean 立即报 BLOCKED）。只读核验：① `git -C ${PF_BATCH_WORKTREE:?} rev-parse HEAD HEAD^{tree}` 恰等于绑定值且 `git status --porcelain=v1` 为空；② `PF_BATCH_S_OID`、`PF_W2_SETUP_OID` 与 Wave 1 四提交均为 `D_BATCH` 的祖先；③ `D_BATCH` 尚未合入 `main`（`git merge-base --is-ancestor ${PF_BATCH_D_OID:?} main` exit 1）；④ 在 `D_BATCH` 上亲自运行 `node src/cli.ts help`、`help delivery`、`help contract`、`help receipt`、`task preflight --help`、`evidence manifest --help`，确认 5 项新能力均可发现且帮助清晰写明只读/机械边界。全程仅写本 AUD 自己的回执与证据目录，临时复现夹具只建于 `/private/tmp` 自建唯一目录。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/C1-binding-topology-help.md"
+    },
+    {
+      "id": "C2",
+      "statement": "① `flow delivery check` 与 ⑤ `flow receipt` 独立实跑复验（正向、负例、跨入口一致与只读性）。读 `D_BATCH` 的 `src/core/delivery-check.ts`、`src/commands/delivery-check.ts`、`src/commands/receipt.ts`，确认真实复用 `validateTaskFile`/`receipt-helper`/`checkReturn` 与只读 `git --no-optional-locks diff --check`，未另写漂移规则。在自建 `/private/tmp` 临时 git 仓库中亲自调用 `node src/cli.ts ...` 独立复现：① `flow receipt skeleton` 生成骨架与 `node src/tools/receipt-helper.ts skeleton` 逐字节相等（全 `待填`、无预填结论），已有 `--out` 无 `--force` exit 2 原文件不变，`--force` 原子替换；② `flow receipt check` 对未填骨架 exit 1、合规回执 exit 0、`--stdout` 尾换行差报 `STDOUT_MISMATCH` 含 0-based offset 与 1-based line、`scopeNote` 完整保留；③ `flow delivery check --base=<S>` 正向全绿 exit 0（4/4 passed，含 `boundary:\"mechanical-preflight-only\"`）；逐项负例（角色越界、回执六字段/缺节/`--stdout` 差字节、CR-12 未声明改动、DOC-01 漏文档、frontmatter 损坏、`git diff --check` 尾随空白与冲突标记）均 exit 1 且不截断后续只读子检（尤其确认 git 自身 exit 2 被准确映射为总检 exit 1）；④ 旧任务包无 `output_schema` 未传 `--stdout` 记 `skipped`（绝不记 `passed`），显式传 `--stdout` 则 exit 2；非阻断 warnings 完整透传且 `--json` 空 stderr；⑤ `delivery check` 与 `receipt check` 运行前后目录快照 0 diff（零写入副作用）。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/C2-delivery-and-receipt.md"
+    },
+    {
+      "id": "C3",
+      "statement": "② `flow task preflight` 与 ④ `flow contract` 独立实跑复验（含冻结只读脚本核对与 role-view 端到端串接）。读 `D_BATCH` 的 `src/core/task-preflight.ts`、`src/commands/task-preflight.ts`、`src/commands/exec-contract.ts`，确认 `task preflight` 不依赖 `runtime.json` 且复用 `validateTaskFile`/`validateAuthoring`/`canonicalAuthoringTaskBookDigest`/`canonicalPlanningPackageDigest`，`exec-contract` 复用 `src/core/exec-contract.ts` 且不碰 `e1-four-entry` 守卫的 4 文件。在 `/private/tmp` 独立实跑 `node src/cli.ts ...` 复现：① `flow task preflight` 对合法带 authoring+waiver 任务包/书 exit 0；对缺书、CRLF、重复摘要行、单字节篡改、planning-only 摘要冒充（`LEGACY_PLANNING_DIGEST_NOT_AUTHORITATIVE`）、`output_ref` 版本不符（v1 对 v3）、双花括号占位、角色写集越界、借用旧任务证据目录（`STALE_TASK_ID`）均 exit 1；合法历史引用在 `required_reading`/`forbidden_paths` 中不被误杀；无 `authoring` 记 `skipped`；② 冻结只读脚本/夹具核对（`task.frozen_inputs` 与 `--frozen-inputs`）：存在且 SHA-256 匹配通过，缺失/篡改一字节/符号链接/路径穿越/落入 `allowed_paths`/双源冲突均拒绝，未声明记 `skipped`；前后目录快照 0 diff；③ `flow contract compile` 与 `node src/tools/exec-contract.ts compile` 逐字节相等，无 `--force` exit 2，`flow contract check` 抓住核心/附录/运行时漂移 exit 1；④ 真实子进程跑通端到端链：`flow contract compile → flow role-view compile → flow dispatch --prompt-format=role-view --exec-contract` exit 0 且 prompt 字节等于视图原字节。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/C3-preflight-and-contract.md"
+    },
+    {
+      "id": "C4",
+      "statement": "③ `flow evidence manifest` 独立实跑复验（确定性、显式排除、符号链接与防篡改）。读 `D_BATCH` 的 `src/core/evidence-manifest.ts` 与 `src/commands/evidence-manifest.ts`，在 `/private/tmp` 独立实跑 `node src/cli.ts evidence manifest ...` 复现：① 多级嵌套目录与空目录 `create` 两次运行逐字节相等（无壁钟时间、无宿主机绝对路径）；② `--out` 位于 `--root` 内时正确 `selfExcluded` 且无自指死循环，位于 `--root` 外时 `selfExcluded=null`；③ 显式 `--exclude` 合法模式生效，非法中间通配符/`..`/绝对路径 exit 2 不写文件；隐藏点文件不被静默忽略；无 `--force` 覆写冲突 exit 2 且原文件不变，`--force` 原子替换且无临时文件残留（OP-009）；④ 符号链接在 `create` 阶段 exit 2 不落盘，在 `verify` 阶段报 `SYMLINK_NOT_ALLOWED` exit 1；⑤ `verify` 正常 exit 0，缺失文件（`MISSING_FILE`）、新增多余文件（`EXTRA_FILE`）、字节数变化（`SIZE_MISMATCH`）、同长度改内容（`SHA256_MISMATCH`）、篡改清单 `entriesSha256`（`MANIFEST_DIGEST_MISMATCH`）均 exit 1，畸形 JSON/schema exit 2 无 stack；`verify` 运行前后目录快照 0 diff。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/C4-evidence-manifest.md"
+    },
+    {
+      "id": "C5",
+      "statement": "既有命令零回归、守卫测试与统一错误契约复验。在 `D_BATCH` 上对既有命令（`task new`/`validate`、`evidence add`/`list`/`verify`、`check-return`、`brief`、`dispatch` 默认 full、`role-view`、`dual-seat status`、`version --json`）执行只读回归验证，确认默认输出、stderr 与退出码未受新入口影响（OP-002）；验证全部 5 个新命令在缺必填项、未知 flag、空值、坏文件、非法 JSON 时均 exit 2、无 stack trace 且 `--json` 下 stderr 严格为空。独立运行既有守卫与回归测试 `node --test tests/cli.test.ts tests/json-contract.test.ts tests/e1-four-entry.test.ts tests/run-evidence-runner.test.ts tests/run-budget-evidence-runner.test.ts tests/fixed-layout.test.ts tests/fixed-layout-custody.test.ts`（全部 exit 0）。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/C5-regression-and-guards.md"
+    },
+    {
+      "id": "C6",
+      "statement": "全批新测试先红后绿原件核查、定向复跑与最终合并树独立独占 `npm run check`（OP-008）。① 逐包只读核查 Wave 1 四包与 Wave 2 一包的先红后绿原始日志与断言强度（不得抄 builder 自报，不补造历史，核对是否存在空断言、弱化测试或计数矛盾）；② 在干净 `D_BATCH` 树上亲自实跑全部 6 个新测试文件 `node --test tests/delivery-check.test.ts tests/task-preflight.test.ts tests/evidence-manifest.test.ts tests/exec-contract-cli.test.ts tests/receipt-cli.test.ts tests/cli-automation-wiring.test.ts`、`npm run typecheck`、`npm run docs:check`（均须 exit 0）；③ 按 OP-008 先采样 `ps` 确认本机 0 并发 `node --test`/`npm run check`/`npm test` 进程并在运行期间持续采样，于干净最终 `D_BATCH` 工作树上**亲自独占运行完整 `npm run check`**，必须取得真实 **exit 0**（0 fail / 0 cancelled / 0 skipped / 0 todo），记录完整 cwd、argv、起止 UTC、duration_ms、实际总数与进程采样日志，结束后复核 `D_BATCH` 工作树仍 clean。若 Wave 2 提供了外置 `.scratch/next-phase-20261223/batch-postcommit/` manifest，一并核对 sha256 与 commit/tree 绑定。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/C6-tests-and-exclusive-full-check.md"
+    },
+    {
+      "id": "C7",
+      "statement": "整批 5 任务写集核验、回执机械校验、审计自检与严格三选一结论。① 在 `D_BATCH` 上独立运行 `git -c core.quotePath=false diff --name-status --no-renames ${PF_BATCH_S_OID:?} ${PF_BATCH_D_OID:?}` 与 `git diff --check ${PF_BATCH_S_OID:?} ${PF_BATCH_D_OID:?}`（exit 0），核验整批合并产物仅包含 5 个 builder `allowed_paths` 的并集（8 个新源码/命令文件 + `src/cli.ts` + 6 个新测试文件 + 5 个任务的证据目录与回执），无新依赖、无符号链接、无二进制、未触碰任何既有源码/旧测试/旧任务/旧证据/配置；并抽核 Wave 1 四包各自分片提交及 Wave 2 相对 `S_W2` 的 diff 均严格满足单写者零重叠；② 独立对 5 份交付回执实跑 `task validate`、`receipt-helper check` 与 `check-return`（及用 `D_BATCH` 自身的 `flow delivery check` 交叉验证），核对均仅标 `READY_FOR_REVIEW` 且十节完整；③ 在主仓对本 AUD 14 节回执运行 `task validate`、`receipt-helper check` 与 `check-return --base=${PF_BATCH_AUD_SETUP_OID:?}` 并核对审计前后 `D_BATCH` 与主仓只读证明；④ 向 lead 给出严格三选一结论（`## Review conclusion` 首行或下一行恰为 `ACCEPTED_WITH_LIMITATION —— <理由>` / `CHANGES_REQUESTED —— <理由>` / `BLOCKED —— <理由>`，禁用无条件 `ACCEPTED`）：仅当 C1–C6 全 met、无 P0/P1 Finding、最终 `D_BATCH` 独占 `npm run check` 真实 exit 0 且明确写出离线边界限制（不证明内容真实性/不替代独立审与 gate/不覆盖真实模型·网络·跨平台·超大仓性能·未跟踪文件空白·PF-AUTHOR-01B 外部签名、历史红态系日志核验非原时序重演）时，方可判 `ACCEPTED_WITH_LIMITATION`；任一能力违背合同、规则复制漂移、把 skipped 报 passed、git diff --check 映射错误、存在写入副作用、写集越界、破坏旧命令或守卫、全量失败或无独占证明、存在矛盾/虚假证据须判 `CHANGES_REQUESTED`；lead 绑定缺失、对象不可读、血缘不符或环境无法执行必须只读复现须判 `BLOCKED`。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/C7-scope-receipts-verdict.md"
+    }
+  ],
+  "non_goals": [
+    "不修改任何源码、测试、任务包、任务书、builder 回执/证据或历史记录；绝不获取 builder 写集权限。",
+    "不要求实现或复审上一期大头（B4/C6/C3/C5 真实评估、managed-run 只读缺口、自动续跑、OS 沙箱、多轮评测汇总器）。",
+    "不调用真实模型/网络/宿主/凭据，不替 lead 采纳结论，不运行 gate，不 commit/merge/push。"
+  ],
+  "red_lines": [
+    "只写本 AUD 的 allowed_paths 两项（AUD 回执与 AUD evidence/**）；对 D_BATCH、Wave 1/2 提交、main、旧证据一律只读。",
+    "必须亲自在最终干净 D_BATCH 树上运行全部 5 个新 CLI 入口正反例、全部新测试、既有守卫与按 OP-008 独占实跑完整 npm run check，绝不抄 builder 自报替代独立复跑。",
+    "D_BATCH/S_BATCH/工作树/AUDIT_SETUP_BASE 缺任一 lead 绑定、对象不可读或工作树非 clean 立即报 BLOCKED，绝不得用 main 或未合并分支替代。",
+    "结论严格三选一，绝不写无条件 ACCEPTED；任何 P0/P1 缺陷、越界改动、守卫破坏、全量失败或非独占运行均不得给 ACCEPTED_WITH_LIMITATION。",
+    "临时复现目录仅建于 /private/tmp 唯一目录，绝不污染 D_BATCH 或 main；不调用真实模型/网络/宿主，不跑 gate/merge/push。"
+  ],
+  "self_check": [
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json --json",
+    "node src/tools/receipt-helper.ts check --task=docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md --json",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md --base=${PF_BATCH_AUD_SETUP_OID:?} --json"
+  ],
+  "experience": {
+    "note": "2026-12-23 在项目 cwd 只读执行 lesson suggest --include-kit（role=auditor，tag=测试/门禁/证据，exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（06-通用经验 目录不存在，未检索，不称无匹配）。选入 OP-008（最终干净合并树独立独占全量 npm run check 与进程采样）、L-001（新 CLI 与既有命令/src/tools 同输入跨入口一致性复验）、OP-002（回归校验旧命令 stderr/USAGE 兼容与 --json 空 stderr）；拒绝 OP-003、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 测试",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "整批统一审计必须在最终干净 D_BATCH 树上亲自采样确认无并发并独占实跑 npm run check，不采信提交前快照或并发日志。",
+        "evidence": "operator ledger OP-008；2026-12-23 lesson suggest --include-kit --role=auditor --tag=测试 --limit=5 --json"
+      },
+      {
+        "id": "L-001",
+        "hit": "project; tag 测试",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "审计必须用同一临时夹具双向对比 flow delivery/preflight/contract/receipt 与原命令及 src/tools/*.ts 的输出与退出码，抓住任何规则复制漂移。",
+        "evidence": "project ledger L-001；2026-12-23 lesson suggest --include-kit --role=auditor --tag=测试 --limit=5 --json"
+      },
+      {
+        "id": "OP-002",
+        "hit": "operator; tag 兼容",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "审计需重点复核 src/cli.ts 接线后旧命令 stderr/USAGE 断言及新命令 --json 空 stderr 契约是否零退化。",
+        "evidence": "operator ledger OP-002；2026-12-23 lesson suggest --include-kit --role=builder --path=src/commands --tag=兼容 --limit=5 --json"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "linked worktree hooks 安装路径规则；本批次不改动 git hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "临时锁与封存清单顺序已作为 C4 对 evidence manifest 的具体被审点，不作为审计自身写操作前提。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期；本批次无预算改动。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "仅新增本整批独立只读审计的证据目录与 14 节审计回执，不修改源码、测试、任务包、任务书、builder 回执/证据、评审、计划或账本。"
+  },
+  "output_schema": {
+    "sections": [
+      "Review conclusion",
+      "一句话结果",
+      "逐条判据结论",
+      "变更文件",
+      "验证证据",
+      "Findings",
+      "派单预算",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "经验系统交付检查",
+      "本次发现",
+      "需要决定",
+      "独立性记录"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "AUDITED",
+      "BLOCKED"
+    ],
+    "max_words": 4000
+  },
+  "estimate": {
+    "minutes": 120,
+    "extensionMinutes": 60,
+    "confidence": "medium",
+    "basis": "整批统一只读验收 5 项新 CLI 能力（8 新模块 + src/cli.ts + 6 新测试文件 + 5 份交付回执）：亲自读源码与 diff、在 /private/tmp 实跑 5 项正反例与跨命令闭环、核对 5 包写集与红绿日志、跑既有守卫与独占一次最终 D_BATCH 树完整 npm run check；全离线无真实模型。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": false,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-CLI-AUTO-BATCH-AUD/v1",
+    "content_sha256": "2fa01bc72aeef7602fd23040fd653e1902af7daad662881201d20ba5ced8af7b",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}

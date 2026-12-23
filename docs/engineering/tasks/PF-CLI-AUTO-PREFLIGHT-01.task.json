@@ -1,0 +1,296 @@
+{
+  "id": "PF-CLI-AUTO-PREFLIGHT-01",
+  "title": "Wave 1 并行 · 作者与建包前只读预检模块（task preflight 含冻结只读输入哈希核对）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "role": "builder",
+  "owner": "builder-cli-auto-preflight-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "0f67955c48917bf89e4b323fcb3cb0d5cb1a165a",
+    "tree": "9ed9a47c3babfa487ab07baacfc4d94d3f5e9c0b"
+  },
+  "objective": "按冻结接口合同 docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md §3.2，在独立新文件中实现 `flow task preflight` 的纯函数核心（src/core/task-preflight.ts）、只读命令模块（src/commands/task-preflight.ts，导出 TASK_PREFLIGHT_USAGE 与 runTaskPreflight）及离线测试套件（tests/task-preflight.test.ts）。该命令不依赖 runtime.json，供作者/lead 在起草完任务包与任务书后、派单前一键只读核验：task validate、canonicalAuthoringTaskBookDigest 联合摘要与 planning-only 冒充拒绝、output_ref/plan_version 绑定、未展开占位符、角色/路径契约、书↔包身份与旧任务 ID 残留，以及可选冻结只读脚本/夹具（任务包 frozen_inputs 或 --frozen-inputs）的存在、非符号链接、SHA-256 一致性与只读边界（冻结脚本哈希不单独立 CLI）。不改 src/cli.ts 或 src/commands/task.ts，与 Wave 1 另 3 包写集零重叠。",
+  "dependencies": [
+    "本包属于 next-phase-20261223 Wave 1 并行批次，与 PF-CLI-AUTO-DELIVERY-01、PF-CLI-AUTO-MANIFEST-01、PF-CLI-AUTO-ADAPTERS-01 基于同一 lead 冻结 setup 提交 S 并行施工，写集互不重叠。",
+    "待 lead 审签并提交冻结 setup 提交 S 后派工；开工前必须核对 lead 派工提供的 PF_SETUP_OID 与独立工作树绝对路径，未绑定或工作树非 clean 立即停报 BLOCKED。",
+    "共享接口唯一权威来源：docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md §1–§2、§3.2；不得修改 src/cli.ts 与 src/commands/task.ts，由 Wave 2 的 PF-CLI-AUTO-WIRING-01 接入 `flow task preflight`。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色边界、写集、经验闭环、批次基线与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据、十节回执与自检流程"
+    },
+    {
+      "path": "skills/project-flow-author/SKILL.md",
+      "section": "§2.1–§2.2 authoring/canonical 摘要、§6 冻结长夹具规则与 §7 七类真实失误"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261223/PLAN.md",
+      "section": "本期范围、Wave 1/2/3 并行拓扑与明确不做"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md",
+      "section": "§1 通用规则、§2 冻结导出符号表、§3.2 flow task preflight 契约"
+    },
+    {
+      "path": "src/commands/task.ts",
+      "section": "validateTaskFile 参数与返回结构（直接复用，只读不改）"
+    },
+    {
+      "path": "src/core/authoring.ts",
+      "section": "validateAuthoring / AuthoringError 口径（直接复用，只读不改）"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "section": "canonicalAuthoringTaskBookDigest 与 canonicalPlanningPackageDigest（直接复用，只读不改）"
+    },
+    {
+      "path": "src/core/glob.ts",
+      "section": "matchesAny 与 normalizePath 用于校验冻结只读输入不得与 allowed_paths 重叠"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/task-preflight.ts",
+    "src/commands/task-preflight.ts",
+    "tests/task-preflight.test.ts",
+    "docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/**",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/cli.ts",
+    "src/tools/**",
+    "src/commands/task.ts",
+    "src/commands/check-return.ts",
+    "src/commands/evidence.ts",
+    "src/commands/brief.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/run.ts",
+    "src/commands/managed-job.ts",
+    "src/commands/role-view.ts",
+    "src/commands/dual-seat.ts",
+    "src/commands/delivery-check.ts",
+    "src/commands/evidence-manifest.ts",
+    "src/commands/exec-contract.ts",
+    "src/commands/receipt.ts",
+    "src/core/task-package.ts",
+    "src/core/rules.ts",
+    "src/core/receipt.ts",
+    "src/core/receipt-helper.ts",
+    "src/core/exec-contract.ts",
+    "src/core/authoring.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/evidence.ts",
+    "src/core/delivery-check.ts",
+    "src/core/evidence-manifest.ts",
+    "tests/delivery-check.test.ts",
+    "tests/evidence-manifest.test.ts",
+    "tests/exec-contract-cli.test.ts",
+    "tests/receipt-cli.test.ts",
+    "tests/cli-automation-wiring.test.ts",
+    "tests/e1-four-entry.test.ts",
+    "tests/fixed-layout.test.ts",
+    "tests/fixed-layout-custody.test.ts",
+    "tests/task-tools.test.ts",
+    "tests/authoring-source-evidence.test.ts",
+    "tests/exec-contract.test.ts",
+    "tests/cli.test.ts",
+    "tests/json-contract.test.ts",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "docs/kit/**",
+    "docs/DESIGN.md",
+    "README.md",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-DELIVERY-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-DELIVERY-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-PREFLIGHT-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-MANIFEST-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-ADAPTERS-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-WIRING-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-BATCH-AUD.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md",
+    "docs/engineering/evidence/PF-CLI-AUTO-DELIVERY-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-MANIFEST-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-ADAPTERS-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "冻结导出合同、无 runtime.json 依赖与参数/帮助契约。新增纯核心 src/core/task-preflight.ts（无 fs/child_process/网络/时钟副作用）与只读命令层 src/commands/task-preflight.ts，严格导出 `export const TASK_PREFLIGHT_USAGE: string`、`export function runTaskPreflight(argv: string[]): number` 以及 `preflightTaskPackage(options)`。支持 `--task=<task.json> [--book=<book.md>] [--dir=<dir>] [--role=<role>] [--frozen-inputs=<file.json>] [--json]` 与 `--help`/`-h`（exit 0）。全程不要求也不读取 runtime.json 或预算文件。缺 `--task`、未知 flag、重复 flag、空值、位置参数、缺失或不可读/非 UTF-8 文件、非法 JSON、非法 `--role`、不存在 `--dir` 或坏 `--frozen-inputs` 文件格式均 exit 2 无 stack trace，`--json` 下 stdout 输出单行错误信封且 stderr 为空。USAGE 与报告明示 `boundary:\"author-preflight-only\"`（不替代 lead 审签、独立审计或 PF-AUTHOR-01B 外部来源证明）。不改 src/cli.ts 与 src/commands/task.ts。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C1-contract-and-cli.md"
+    },
+    {
+      "id": "C2",
+      "statement": "task validate、authoring 声明、canonical 联合摘要与旧任务 ID/占位符机检。① 直接复用 `validateTaskFile` 校验任务包结构、角色写集边界、brief 可渲染性、`repo.head`/`delivery.base` 提交解析与英文未决占位（T-B-D / T-O-D-O）。② 额外扫描任务 JSON 与任务书原始文本中的未展开双花括号模板占位（复用 exec-contract 同口径双花括号正则，`UNRESOLVED_PLACEHOLDER`），以及任务 JSON 叶子字符串值或任务书 frontmatter 字段值等于 `待填` / `<待填>` 的未替换占位（不误杀正文 prose 说明文字）。③ 当任务包声明 `authoring` 时：复用 `validateAuthoring(..., { id, planVersion, requireDeclaration: true })` 检查 `seat`/`waiver.substitute`/`output_ref`（三段 `<session>/<id>/v<plan_version>`）；读取 `--book` 或默认同目录 `任务书-<id>.md`，要求严格 UTF-8 纯 LF 且 frontmatter 恰有一行合法 `content_sha256`；复用 `canonicalAuthoringTaskBookDigest(taskRaw, bookRaw)` 重算联合摘要，核对任务 JSON 与任务书声明三者一致；若声明值仅等于 `canonicalPlanningPackageDigest(taskRaw)`，明确报 `LEGACY_PLANNING_DIGEST_NOT_AUTHORITATIVE` 错误（绝不放行）。无 `authoring` 的旧任务包记 `authoring.status=\"skipped\"`（`reason:\"authoring_not_declared\"`，绝不报 `passed`）。④ 任务书已读时，核对书 frontmatter `title`/H1/`plan_version`/`authoring.output_ref` 绑定当前任务 id 与版本，并检出 `allowed_paths`、`criteria[].evidence`、`output_schema.receipt` 及书标题/`output_ref` 中残留的其他任务 ID（`STALE_TASK_ID` / `BOOK_ID_MISMATCH`），同时不误杀 `required_reading`/`forbidden_paths`/`dependencies` 中的合法只读历史引用。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C2-authoring-identity-placeholders.md"
+    },
+    {
+      "id": "C3",
+      "statement": "可选冻结只读脚本/夹具核对与只读零副作用。在 `task preflight` 内支持两种声明来源（不单独立 CLI 命令）：任务包 JSON 可选 `frozen_inputs: [{ path, sha256, note? }]` 与可选 CLI 选项 `--frozen-inputs=<file.json>`（`{ schemaVersion: 1, inputs: [{ path, sha256, note? }] }`）。两者均未给时记 `frozenInputs: { status: \"skipped\", reason: \"not_declared\", checked: 0, items: [] }`（绝不记 `passed`）；两者都给时合并去重，同路径不同 sha256 报 `FROZEN_INPUT_CONFLICT`（exit 1）。对每条冻结输入逐项核对：① 路径为安全仓库相对路径（拒绝绝对路径、`..`、NUL）；② sha256 为 64 位小写十六进制；③ `lstatSync` 确认目标存在且为普通文件、**非符号链接**（`FROZEN_INPUT_MISSING` / `FROZEN_INPUT_SYMLINK`），realpath 落在 `--dir` 内；④ 原始字节 SHA-256 与声明完全一致（`FROZEN_INPUT_SHA256_MISMATCH`）；⑤ 该路径不与任务包 `allowed_paths` 重叠（`FROZEN_INPUT_WRITABLE`）。运行前后目录快照与 git status 对比证明严格只读零写入副作用。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C3-frozen-inputs-and-readonly.md"
+    },
+    {
+      "id": "C4",
+      "statement": "离线测试、先红后绿、定向回归与独占全量门禁（OP-008）。新增 tests/task-preflight.test.ts（仅 Node 内置 `node:test`/`node:assert` 与临时 git 目录，无网络、无真实模型、无新依赖），至少 20 个独立 test 覆盖：合法带 authoring+waiver 任务包/书 exit 0；缺书/CRLF/重复摘要行/单字节篡改/planning-only 冒充/output_ref 版本不符（v1 对 v3）/角色写集越界/双花括号占位/借用旧任务证据目录（`STALE_TASK_ID`）均 exit 1 且定位准确；合法历史引用在 `required_reading`/`forbidden_paths` 中不被误杀；旧任务包无 authoring 记 `skipped`；冻结只读输入存在且哈希匹配通过、缺失/篡改一字节/符号链接/路径穿越/落入 `allowed_paths`/双源冲突均拒绝；输入错误 exit 2 无 stack；与 `validateTaskFile` 跨入口一致性（L-001）与零写入副作用。先写测试记录真实首红（exit 1）→ 实现后转绿（exit 0）；再跑定向回归 `node --test tests/task-preflight.test.ts tests/task-tools.test.ts tests/authoring-source-evidence.test.ts tests/exec-contract.test.ts tests/e1-four-entry.test.ts`、`npm run typecheck`、`npm run docs:check` 及 OP-008 独占 `npm run check`（exit 0 + 进程采样）。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-tests-and-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "窄写集、机械自检、十节回执与本地交付提交。相对 `${PF_SETUP_OID:?}` 仅包含 allowed_paths 五类路径，未修改 `src/cli.ts`、`src/commands/task.ts` 或任何既有代码/旧测试，无新依赖/符号链接/二进制，`git diff --check ${PF_SETUP_OID:?}` exit 0。实跑 `task validate`、`receipt-helper check`、`check-return --base=${PF_SETUP_OID:?}` 均 exit 0；十节回执写齐未验证、自决、经验与本次发现，仅标 `READY_FOR_REVIEW`，在独立交付分支本地 commit，不碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不修改 src/cli.ts 与 src/commands/task.ts（CLI 接线由 Wave 2 的 PF-CLI-AUTO-WIRING-01 单写者完成）。",
+    "不实现 PF-AUTHOR-01B 外部导出原件/签名验证，不改写 src/core/authoring.ts 或 src/core/authoring-source-evidence.ts。",
+    "不为冻结只读脚本单独创建一级 CLI 命令，仅作为 `task preflight` 的内置可选校验。",
+    "不执行任务书内任意 shell 命令，不要求 runtime.json，不自动修改任务包或重算覆盖摘要。"
+  ],
+  "red_lines": [
+    "严禁修改 allowed_paths 以外任何路径（尤其禁止改 src/cli.ts、src/commands/task.ts 与其他 Wave 1 并行包文件）。",
+    "严禁把 canonicalPlanningPackageDigest 当作联合权威放行，严禁静默把未声明 authoring 或未声明 frozen_inputs 标为 passed。",
+    "严禁跟随符号链接核对冻结脚本、严禁放行落在 allowed_paths 内的所谓只读冻结脚本、严禁执行冻结脚本本身。",
+    "严禁修改或回写任务包/任务书/目标仓库文件，严禁调用真实模型/网络/宿主或新增依赖。",
+    "仅交付 READY_FOR_REVIEW 本地提交；不自称 ACCEPTED、不改 main、不跑 gate/merge/push。"
+  ],
+  "self_check": [
+    "node --test tests/task-preflight.test.ts tests/task-tools.test.ts tests/authoring-source-evidence.test.ts tests/exec-contract.test.ts tests/e1-four-entry.test.ts",
+    "npm run typecheck && npm run docs:check",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json --json",
+    "node src/tools/receipt-helper.ts check --task=docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md --json",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md --base=${PF_SETUP_OID:?} --json",
+    "git diff --check ${PF_SETUP_OID:?} && git -c core.quotePath=false diff --name-status --no-renames ${PF_SETUP_OID:?}",
+    "npm run check"
+  ],
+  "experience": {
+    "note": "2026-12-23 在项目 cwd 只读执行 lesson suggest --include-kit（role=builder，分别查 path=src/commands + tag=兼容、path=src/core + tag=测试、tag=证据；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（06-通用经验 目录不存在，未检索，不称无匹配）。选入 L-001（复用既有 validateTaskFile/authoring/canonical 摘要并做跨入口对比）、OP-002（非阻断 warning 与 JSON stderr 纯净）、OP-008（Wave 1 并行时独占跑全量 npm run check）；拒绝 OP-003、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; tag 测试",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "task preflight 复用 validateTaskFile、validateAuthoring 与 canonicalAuthoringTaskBookDigest，须保证同份坏任务包在 task validate 与 task preflight 间结论一致不漂移。",
+        "evidence": "project ledger L-001；2026-12-23 lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=5 --json"
+      },
+      {
+        "id": "OP-002",
+        "hit": "operator; tag 兼容",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "旧任务包无 authoring 或无 frozen_inputs 时会记录显式状态/提示，须确保 --json 模式 stderr 为空且不干扰既有 task validate 夹具。",
+        "evidence": "operator ledger OP-002；2026-12-23 lesson suggest --include-kit --role=builder --path=src/commands --tag=兼容 --limit=5 --json"
+      },
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 测试",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "Wave 1 四包并行开发，跑最终 npm run check 必须先采样确认本机独占。",
+        "evidence": "operator ledger OP-008；2026-12-23 lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=5 --json"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "linked worktree hooks 安装路径经验；本任务不操作 git hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "临时锁文件与封存清单顺序；本任务严格只读无锁文件。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期；本任务不涉及预算。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "本包仅新增 task preflight 纯核心、命令模块、离线测试与本任务证据/回执；顶层 CLI help 注册由 Wave 2 的 PF-CLI-AUTO-WIRING-01 同步，不修改 README、docs/DESIGN.md、AGENTS.md 或 skills。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3000
+  },
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 45,
+    "confidence": "high",
+    "basis": "复用已有 validateTaskFile、validateAuthoring 与 canonicalAuthoringTaskBookDigest，新增纯预检核心、只读命令模块与 >=20 个离线测试（含冻结只读输入与旧任务 ID 扫描），不碰 src/cli.ts 与 task.ts；全离线无真实模型。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-CLI-AUTO-PREFLIGHT-01/v1",
+    "content_sha256": "48e310c2b82b5b9d02fd502c397ea328e2d977f39bd1348a96f55fe67376fb60",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}

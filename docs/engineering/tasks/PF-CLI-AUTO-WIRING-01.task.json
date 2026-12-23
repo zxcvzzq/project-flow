@@ -1,0 +1,282 @@
+{
+  "id": "PF-CLI-AUTO-WIRING-01",
+  "title": "Wave 2 单写者集成 · 统一注册 5 项 CLI 自动化入口到 src/cli.ts 与端到端回归测试",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-CLI-AUTO-DELIVERY-01",
+    "PF-CLI-AUTO-PREFLIGHT-01",
+    "PF-CLI-AUTO-MANIFEST-01",
+    "PF-CLI-AUTO-ADAPTERS-01"
+  ],
+  "role": "builder",
+  "owner": "builder-cli-auto-wiring-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "0f67955c48917bf89e4b323fcb3cb0d5cb1a165a",
+    "tree": "9ed9a47c3babfa487ab07baacfc4d94d3f5e9c0b"
+  },
+  "objective": "作为本期 CLI 自动化批次唯一允许修改 src/cli.ts 的单写者，在 lead 将 Wave 1 四个并行包（PF-CLI-AUTO-DELIVERY-01、PF-CLI-AUTO-PREFLIGHT-01、PF-CLI-AUTO-MANIFEST-01、PF-CLI-AUTO-ADAPTERS-01）合入集成基线 S_W2 后，按冻结接口合同 docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md §2 将 5 项已实现命令入口统一接入 src/cli.ts（flow delivery check、flow task preflight、flow evidence manifest、flow contract compile/check、flow receipt skeleton/check 及对应 help/usage），并新增真实子进程端到端集成测试 tests/cli-automation-wiring.test.ts 覆盖全部 5 项入口、跨命令串接链与既有命令零回归。严禁修改 Wave 1 的任何 src/core/** 或 src/commands/** 文件；若发现 Wave 1 模块不满足冻结合同立即停报 lead，绝不扩写。",
+  "dependencies": [
+    "硬前置：Wave 1 四个并行包（PF-CLI-AUTO-DELIVERY-01、PF-CLI-AUTO-PREFLIGHT-01、PF-CLI-AUTO-MANIFEST-01、PF-CLI-AUTO-ADAPTERS-01）均已完成本地交付，并由 lead 合并至独立集成特性分支形成 Wave 2 冻结基线 S_W2（不直接合入 main）。",
+    "开工前必须核对 lead 派工提供的 S_W2 完整 OID（PF_W2_SETUP_OID）与集成工作树绝对路径，确认 5 个 Wave 1 命令模块已存在且工作树 clean；缺绑定或文件缺失立即停报 BLOCKED。",
+    "本包完成后交由 Wave 3 整批统一独立审计 PF-CLI-AUTO-BATCH-AUD 验收；本包不得修改 Wave 1 实现、不得自称 ACCEPTED、不得跑 gate/merge/push。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色边界、写集、经验闭环、批次基线与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据、十节回执与自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261223/PLAN.md",
+      "section": "Wave 2 角色边界与依赖顺序"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md",
+      "section": "§1 通用规则、§2 冻结导出符号表与 §3.1–§3.5 全部 5 项 CLI 契约"
+    },
+    {
+      "path": "src/cli.ts",
+      "section": "顶层 main() 路由、help 快捷路由、runTaskCommand、runEvidence、USAGE 与 parseArgs 错误回退（唯一可修改源码文件）"
+    },
+    {
+      "path": "tests/cli.test.ts",
+      "section": "既有 CLI 行为与错误退出码回归基线（只读不改）"
+    },
+    {
+      "path": "tests/json-contract.test.ts",
+      "section": "既有 JSON 契约回归基线（只读不改）"
+    },
+    {
+      "path": "tests/run-evidence-runner.test.ts",
+      "section": "第 405–412 行对 src/cli.ts USAGE 文案的正则断言（只读参照，接线时不可破坏既有文案）"
+    },
+    {
+      "path": "tests/e1-four-entry.test.ts",
+      "section": "第 354–368 行源码守卫参照（只读不改）"
+    }
+  ],
+  "allowed_paths": [
+    "src/cli.ts",
+    "tests/cli-automation-wiring.test.ts",
+    "docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/**",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/core/**",
+    "src/commands/**",
+    "src/tools/**",
+    "tests/delivery-check.test.ts",
+    "tests/task-preflight.test.ts",
+    "tests/evidence-manifest.test.ts",
+    "tests/exec-contract-cli.test.ts",
+    "tests/receipt-cli.test.ts",
+    "tests/e1-four-entry.test.ts",
+    "tests/fixed-layout.test.ts",
+    "tests/fixed-layout-custody.test.ts",
+    "tests/task-tools.test.ts",
+    "tests/evidence.test.ts",
+    "tests/receipt-helper.test.ts",
+    "tests/exec-contract.test.ts",
+    "tests/role-view-wiring.test.ts",
+    "tests/check-return.test.ts",
+    "tests/cli.test.ts",
+    "tests/json-contract.test.ts",
+    "tests/run-evidence-runner.test.ts",
+    "tests/run-budget-evidence-runner.test.ts",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "docs/kit/**",
+    "docs/DESIGN.md",
+    "README.md",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-DELIVERY-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-DELIVERY-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-PREFLIGHT-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-MANIFEST-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-ADAPTERS-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-WIRING-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-BATCH-AUD.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md",
+    "docs/engineering/evidence/PF-CLI-AUTO-DELIVERY-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-MANIFEST-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-ADAPTERS-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "五项新入口统一注册到 src/cli.ts 且不触碰任何既有命令实现。在 src/cli.ts 中仅按 CLI-CONTRACT.md §2 导入 5 个 Wave 1 冻结导出并接入路由：① 顶层 `case 'delivery': return runDelivery(rest);` 与 `flow help delivery`；② `runTaskCommand` 内 `case 'preflight': return runTaskPreflight(rest);` 与 `TASK_USAGE` 补充；③ `runEvidence` 内 `case 'manifest': return runEvidenceManifest(rest);` 与 `EVIDENCE_USAGE` 补充；④ 顶层 `case 'contract': return runContract(rest);` 与 `flow help contract`；⑤ 顶层 `case 'receipt': return runReceipt(rest);` 与 `flow help receipt`。同步更新顶层 `USAGE`（新增 5 项用法与 Notes，严禁删改既有 `run-evidence`/`budget` 等 USAGE 原文以免破坏既有正则断言）以及 `main()` 底部 `isParseArgsError` usage 映射。严禁修改 `src/core/**`、`src/commands/**`、`src/tools/**` 或任何旧分支逻辑；若发现 Wave 1 模块导出签名或行为违背 CLI-CONTRACT.md，必须停报 lead，绝不自行修改 Wave 1 文件。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C1-cli-registration.md"
+    },
+    {
+      "id": "C2",
+      "statement": "真实 `node src/cli.ts` 子进程端到端集成测试覆盖全部 5 项与跨命令闭环链。新增 tests/cli-automation-wiring.test.ts（仅 Node 内置 `node:test`/`node:assert` 与临时 git 仓库，无网络、无真实模型），通过真实 `spawnSync(process.execPath, ['src/cli.ts', ...])` 至少 20 个独立 test 验证：① `flow help`、`flow help delivery/contract/receipt`、`flow task preflight --help`、`flow evidence manifest --help` 全部 exit 0 且可发现；② 跨命令闭环链 A（合同→视图→派单）：`flow contract compile` 生成合同 → `flow contract check` exit 0 → `flow role-view compile` exit 0 → `flow dispatch --prompt-format=role-view --exec-contract` exit 0 且 prompt 字节等于视图原字节；③ 跨命令闭环链 B（预检→骨架→回执→交付总检）：`flow task preflight` 含冻结只读脚本校验 exit 0 → `flow receipt skeleton` 生成 `待填` 骨架 → 填入真实内容并提交后 `flow receipt check` exit 0 → `flow delivery check --base=<S>` exit 0；④ 证据清单闭环：`flow evidence manifest create` 两次同字节 → `flow evidence manifest verify` exit 0 → 篡改/删/增文件后 verify exit 1；⑤ 全部 5 个命令的负例退出码（exit 1 机械/语义失败、exit 2 用法/输入错）均无 stack trace 且 `--json` 错误时 stderr 严格为空；⑥ 跨入口一致性（L-001）：`flow delivery check` 与单跑原命令、`flow contract`/`flow receipt` 与 `node src/tools/*` 子进程一致。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C2-e2e-cli-chains.md"
+    },
+    {
+      "id": "C3",
+      "statement": "既有 CLI 零回归与构建可打包校验。在 tests/cli-automation-wiring.test.ts 中对既有命令（`flow task new`/`validate`、`flow evidence add`/`list`/`verify`、`flow check-return`、`flow brief`、`flow dispatch` 默认 full、`flow version --json`）做同输入回归对比，确认不因新增入口改变旧命令输出、stderr 或退出码（OP-002）。运行 `npm run typecheck`（exit 0，验证全部静态导入与签名匹配）与 `npm run docs:check`（exit 0）。不得破坏 `tests/e1-four-entry.test.ts`、`tests/fixed-layout-custody.test.ts`、`tests/run-evidence-runner.test.ts`、`tests/run-budget-evidence-runner.test.ts`、`tests/cli.test.ts` 或 `tests/json-contract.test.ts`。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C3-compat-and-static.md"
+    },
+    {
+      "id": "C4",
+      "statement": "先红后绿、整批定向回归与集成树独占全量 `npm run check`（OP-008）。先写 tests/cli-automation-wiring.test.ts 在修改 src/cli.ts 前真实运行首红（exit 1，未知命令/子命令失败），完成 src/cli.ts 接线后在同一命令真实转绿（exit 0，>=20 tests）。随后实跑整批定向测试 `node --test tests/cli-automation-wiring.test.ts tests/delivery-check.test.ts tests/task-preflight.test.ts tests/evidence-manifest.test.ts tests/exec-contract-cli.test.ts tests/receipt-cli.test.ts tests/cli.test.ts tests/json-contract.test.ts tests/e1-four-entry.test.ts tests/run-evidence-runner.test.ts tests/run-budget-evidence-runner.test.ts`（全部 exit 0），再按 OP-008 先采样 `ps` 确认本机 0 并发全量进程，在集成树上独占运行完整 `npm run check`（必须真实 exit 0，记录 cwd/argv/exit/tests/pass/fail/cancelled/skipped/todo/duration 与进程采样日志）。若本包交付提交 D_BATCH 固化后需要外置 post-commit 最终树全量验证，按 REWORK-02 经验写入忽略目录 `.scratch/next-phase-20261223/batch-postcommit/` 并回报 manifest 与 sha256，不在 D_BATCH 回执内未跑先称 post-commit 已通过。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C4-tests-and-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "窄写集、机械自检、十节回执与集成候选提交。相对 lead 冻结的 Wave 2 基线 `${PF_W2_SETUP_OID:?}`，`git -c core.quotePath=false diff --name-status --no-renames ${PF_W2_SETUP_OID:?}` 仅允许包含 allowed_paths 四类路径（`src/cli.ts`、`tests/cli-automation-wiring.test.ts`、本包证据与回执），`git diff --check ${PF_W2_SETUP_OID:?}` exit 0，无新依赖/符号链接/二进制。实跑 `node src/cli.ts delivery check --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --base=${PF_W2_SETUP_OID:?} --json`（用新上线命令狗食自检！）以及 `task validate`、`receipt-helper check`、`check-return --base=${PF_W2_SETUP_OID:?}`（均 exit 0，0 error）。十节回执写齐未验证、自决、经验与本次发现，仅标 `READY_FOR_REVIEW`，在集成特性分支固化本地提交 `D_BATCH`，绝不合入 main、不跑 gate/push、不自称 ACCEPTED，移交 lead 绑定并派 Wave 3 整批统一独立审计 PF-CLI-AUTO-BATCH-AUD。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不修改 Wave 1 产出的任何 src/core/** 或 src/commands/** 文件；不修补或改写既有命令逻辑。",
+    "不新增 MCP 工具，不修改 plugin/、skills/、docs/DESIGN.md、README.md 或任何旧测试文件。",
+    "不涉及上一期大头（B4/C6/C3/C5 真实评估、managed-run 只读缺口、自动续跑、OS 沙箱、多轮评测汇总器）。",
+    "不合入 main、不跑 gate、不 push、不替代 Wave 3 整批统一独立审计。"
+  ],
+  "red_lines": [
+    "严禁修改 allowed_paths 以外任何路径（尤其严禁触碰 src/core/**、src/commands/**、src/tools/** 与既有测试）；发现 Wave 1 接口不匹配立即停报 lead。",
+    "严禁删改 src/cli.ts 既有 USAGE 断言依赖文案或旧命令分支行为；严禁破坏 e1-four-entry / fixed-layout-custody / cli / json-contract 守卫。",
+    "严禁调用真实模型、网络或宿主，严禁新增 npm 依赖，严禁把提交前快照冒充 post-commit 最终树绿证。",
+    "仅交付 READY_FOR_REVIEW 本地提交；绝不改 main、不自称 ACCEPTED、不跑 gate/push。"
+  ],
+  "self_check": [
+    "node --test tests/cli-automation-wiring.test.ts tests/delivery-check.test.ts tests/task-preflight.test.ts tests/evidence-manifest.test.ts tests/exec-contract-cli.test.ts tests/receipt-cli.test.ts tests/cli.test.ts tests/json-contract.test.ts tests/e1-four-entry.test.ts tests/run-evidence-runner.test.ts tests/run-budget-evidence-runner.test.ts",
+    "npm run typecheck && npm run docs:check",
+    "node src/cli.ts delivery check --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --base=${PF_W2_SETUP_OID:?} --json",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --json",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --base=${PF_W2_SETUP_OID:?} --json",
+    "git diff --check ${PF_W2_SETUP_OID:?} && git -c core.quotePath=false diff --name-status --no-renames ${PF_W2_SETUP_OID:?}",
+    "npm run check"
+  ],
+  "experience": {
+    "note": "2026-12-23 在项目 cwd 只读执行 lesson suggest --include-kit（role=builder，分别查 path=src/commands + tag=兼容、path=src/core + tag=测试、tag=证据；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（06-通用经验 目录不存在，未检索，不称无匹配）。选入 L-001（新旧入口同输入一致性）、OP-002（不破坏既有 CLI/stderr/USAGE 消费者）、OP-008（集成树独占运行全量 npm run check）；拒绝 OP-003、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; tag 测试",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "Wave 2 接入顶层 src/cli.ts 后，必须通过真实子进程验证 flow delivery/contract/receipt 与原单入口及 src/tools/*.ts 的输出与退出码完全一致。",
+        "evidence": "project ledger L-001；2026-12-23 lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=5 --json"
+      },
+      {
+        "id": "OP-002",
+        "hit": "operator; tag 兼容",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "src/cli.ts 是全站唯一 CLI 入口，且 run-evidence-runner.test.ts、cli.test.ts、json-contract.test.ts 均对 USAGE 与 stderr 有严格断言，必须逐项回归零退化。",
+        "evidence": "operator ledger OP-002；2026-12-23 lesson suggest --include-kit --role=builder --path=src/commands --tag=兼容 --limit=5 --json"
+      },
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 测试",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "Wave 2 是合并完 Wave 1 四包后的集成收口点，必须独占运行全量 npm run check 并留存进程采样证据。",
+        "evidence": "operator ledger OP-008；2026-12-23 lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=5 --json"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "linked worktree hooks 安装路径经验；本任务不操作 git hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "临时锁文件与封存清单顺序；本任务只改 src/cli.ts 路由与集成测试。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期；本任务不涉及预算。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "用户入口说明随 5 项新命令同步写入 src/cli.ts 的 USAGE 与子命令 help 文案；不修改 README.md、docs/DESIGN.md、AGENTS.md 或 skills。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3000
+  },
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 45,
+    "confidence": "high",
+    "basis": "唯一写者接入 src/cli.ts 的 5 处注册/help、编写 >=20 个真实子进程 E2E 集成测试与回归、用新命令狗食自检并独占运行一次全量 npm run check；全离线无真实模型。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-CLI-AUTO-WIRING-01/v1",
+    "content_sha256": "2607e0b87e89220515ef069b64ea3ade124e937828941250ea415bf1f3e584a2",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}

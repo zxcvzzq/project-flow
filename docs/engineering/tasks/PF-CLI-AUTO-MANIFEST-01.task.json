@@ -1,0 +1,291 @@
+{
+  "id": "PF-CLI-AUTO-MANIFEST-01",
+  "title": "Wave 1 并行 · 通用证据目录清单生成与重验模块（evidence manifest create/verify 核心、命令与测试）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "role": "builder",
+  "owner": "builder-cli-auto-manifest-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "0f67955c48917bf89e4b323fcb3cb0d5cb1a165a",
+    "tree": "9ed9a47c3babfa487ab07baacfc4d94d3f5e9c0b"
+  },
+  "objective": "按冻结接口合同 docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md §3.3，在独立新文件中实现 `flow evidence manifest`（`create` 与 `verify`）的纯核心（src/core/evidence-manifest.ts）、命令模块（src/commands/evidence-manifest.ts，导出 EVIDENCE_MANIFEST_USAGE 与 runEvidenceManifest）及离线测试套件（tests/evidence-manifest.test.ts）。提供确定性、可重验的通用证据目录 bytes+sha256 清单工具：递归扫描普通文件、POSIX 相对路径规范排序、无壁钟时间/宿主机绝对路径、显式 `--exclude` 与清单自排除、拒绝符号链接与非普通文件、原子落盘且无 `--force` 拒绝覆盖、只读重验缺失/多余/大小/哈希/清单自摘要篡改。不改 src/cli.ts、src/commands/evidence.ts 或 src/core/evidence.ts，与 Wave 1 另 3 包写集零重叠。",
+  "dependencies": [
+    "本包属于 next-phase-20261223 Wave 1 并行批次，与 PF-CLI-AUTO-DELIVERY-01、PF-CLI-AUTO-PREFLIGHT-01、PF-CLI-AUTO-ADAPTERS-01 基于同一 lead 冻结 setup 提交 S 并行施工，写集互不重叠。",
+    "待 lead 审签并提交冻结 setup 提交 S 后派工；开工前必须核对 lead 派工提供的 PF_SETUP_OID 与独立工作树绝对路径，未绑定或工作树非 clean 立即停报 BLOCKED。",
+    "共享接口唯一权威来源：docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md §1–§2、§3.3；不得修改 src/cli.ts 或 src/commands/evidence.ts，由 Wave 2 的 PF-CLI-AUTO-WIRING-01 接入 `flow evidence manifest`。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色边界、写集、经验闭环、批次基线与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据、十节回执与自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261223/PLAN.md",
+      "section": "本期范围、Wave 1/2/3 并行拓扑与明确不做"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md",
+      "section": "§1 通用规则、§2 冻结导出符号表、§3.3 flow evidence manifest 契约"
+    },
+    {
+      "path": "src/core/atomic.ts",
+      "section": "writeFileAtomic 原子落盘与无 --force 保护（直接复用，只读不改）"
+    },
+    {
+      "path": "src/core/glob.ts",
+      "section": "normalizePath、classifyPathDeclaration、matchesAny 显式排除模式校验与匹配（直接复用，只读不改）"
+    },
+    {
+      "path": "src/commands/evidence.ts",
+      "section": "既有 evidence add/list/verify 口径对照（只读不改，不破坏 index.json 行为）"
+    },
+    {
+      "path": "src/commands/role-view.ts",
+      "section": "独立命令模块导出 *_USAGE 与 run*(argv): number 的风格与错误处理参照"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/evidence-manifest.ts",
+    "src/commands/evidence-manifest.ts",
+    "tests/evidence-manifest.test.ts",
+    "docs/engineering/evidence/PF-CLI-AUTO-MANIFEST-01/**",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/cli.ts",
+    "src/tools/**",
+    "src/commands/task.ts",
+    "src/commands/check-return.ts",
+    "src/commands/evidence.ts",
+    "src/commands/brief.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/run.ts",
+    "src/commands/managed-job.ts",
+    "src/commands/role-view.ts",
+    "src/commands/dual-seat.ts",
+    "src/commands/delivery-check.ts",
+    "src/commands/task-preflight.ts",
+    "src/commands/exec-contract.ts",
+    "src/commands/receipt.ts",
+    "src/core/task-package.ts",
+    "src/core/rules.ts",
+    "src/core/receipt.ts",
+    "src/core/receipt-helper.ts",
+    "src/core/exec-contract.ts",
+    "src/core/authoring.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/core/evidence.ts",
+    "src/core/atomic.ts",
+    "src/core/glob.ts",
+    "src/core/delivery-check.ts",
+    "src/core/task-preflight.ts",
+    "tests/delivery-check.test.ts",
+    "tests/task-preflight.test.ts",
+    "tests/exec-contract-cli.test.ts",
+    "tests/receipt-cli.test.ts",
+    "tests/cli-automation-wiring.test.ts",
+    "tests/e1-four-entry.test.ts",
+    "tests/fixed-layout.test.ts",
+    "tests/fixed-layout-custody.test.ts",
+    "tests/evidence.test.ts",
+    "tests/cli.test.ts",
+    "tests/json-contract.test.ts",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "docs/kit/**",
+    "docs/DESIGN.md",
+    "README.md",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-DELIVERY-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-DELIVERY-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-PREFLIGHT-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-MANIFEST-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-ADAPTERS-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-WIRING-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-BATCH-AUD.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md",
+    "docs/engineering/evidence/PF-CLI-AUTO-DELIVERY-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-ADAPTERS-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "冻结导出合同、纯核心分层与参数/帮助契约。新增纯函数核心 src/core/evidence-manifest.ts（无 fs/child_process/时钟/环境变量副作用）与命令层 src/commands/evidence-manifest.ts，严格导出 `export const EVIDENCE_MANIFEST_USAGE: string`、`export function runEvidenceManifest(argv: string[]): number` 以及 `createEvidenceManifest(options)` / `verifyEvidenceManifest(options)`。支持 `create --root=<dir> --out=<manifest.json> [--exclude=<pattern>]... [--force] [--json]`、`verify --root=<dir> --manifest=<manifest.json> [--json]` 与 `--help`/`-h`/`help`（exit 0）。缺子命令、未知子命令、未知 flag、重复值 flag（`--exclude` 可重复）、空值、位置参数、缺失必填参数或不存在的 `--root`/`--manifest` 均 exit 2 无 stack trace，`--json` 下 stderr 为空。不修改 src/cli.ts、src/commands/evidence.ts 或 src/core/evidence.ts。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-MANIFEST-01/C1-contract-and-cli.md"
+    },
+    {
+      "id": "C2",
+      "statement": "确定性清单生成、显式排除、原子写与符号链接 fail-closed。`create` 递归扫描 `--root`（全程用 `lstatSync`，绝不跟随符号链接），将普通文件相对 POSIX 路径按稳定 codepoint 升序排列，计算真实 `bytes` 与原始字节 `sha256`，并生成 `entriesSha256`（对规范化 `entries` 计算的 SHA-256）。输出 JSON 固定为 `{schemaVersion:1, kind:\"project-flow-evidence-manifest\", excludes, selfExcluded, fileCount, totalBytes, entries:[{path,bytes,sha256}], entriesSha256}`，不含壁钟时间与宿主机绝对路径，同目录字节两次生成逐字节相等。排除规则严格显式：① 只排除通过 `--exclude` 传入的合法模式（复用 `src/core/glob.ts`，拒绝中间通配符、绝对路径与 `..`，非法模式 exit 2 且不写文件），以及②当 `--out` 落在 `--root` 内时对清单文件自身的单路径自排除（写入 `selfExcluded`；在 `--root` 外则为 `null`）；绝不静默跳过点文件或未声明文件。未排除范围内若发现符号链接或非普通文件，`create` 必须以 `SYMLINK_NOT_ALLOWED`/`NON_REGULAR_FILE` exit 2 且不创建 `--out`。落盘使用 `writeFileAtomic`，无 `--force` 时若 `--out` 已存在则 exit 2 且原文件零改动，`--force` 原子替换且不留临时锁/残片（遵循 OP-009 干净目录顺序）。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-MANIFEST-01/C2-create-determinism-and-excludes.md"
+    },
+    {
+      "id": "C3",
+      "statement": "只读清单重验（verify）与完整异常检出。`verify` 严格只读（绝不改 `--root` 或 `--manifest`）。校验清单 JSON 结构（`schemaVersion===1`、`kind`、唯一排序安全相对路径、非负整数 `bytes`、64 位小写十六进制 `sha256`、合法 `excludes`），非法 JSON 或畸形 schema 返回 exit 2 无 stack；先重算 `entriesSha256` 验证清单本身未被篡改（不符报 `MANIFEST_DIGEST_MISMATCH` exit 1）；再按清单内 `excludes` 与对 `--manifest` 自身的自排除重扫 `--root`，逐项检出并报告全部 findings：`MISSING_FILE`（清单有而磁盘缺）、`EXTRA_FILE`（磁盘有而清单无）、`SIZE_MISMATCH`（字节数不符）、`SHA256_MISMATCH`（同字节数或异字节内容被改）、`SYMLINK_NOT_ALLOWED` / `NON_REGULAR_FILE`（未排除处出现符号链接或非普通文件）。0 findings 返回 exit 0（`ok:true`）；>=1 findings 返回 exit 1（`ok:false`）。前后目录快照证明 `verify` 零写入副作用。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-MANIFEST-01/C3-verify-and-readonly.md"
+    },
+    {
+      "id": "C4",
+      "statement": "离线测试、先红后绿、定向回归与独占全量门禁（OP-008）。新增 tests/evidence-manifest.test.ts（仅 Node 内置 `node:test`/`node:assert` 与临时目录，无网络、无真实模型、无新依赖），至少 20 个独立 test 覆盖：空目录与多级嵌套目录 `create` 确定性（两次字节相等）；`--out` 在 `--root` 内自排除与在 `--root` 外 `selfExcluded=null`；`--exclude` 精确路径/`**`/`*`/尾`*` 生效与中间通配符/`..`/绝对路径 exit 2；无 `--force` 拒绝覆盖且原文件不变、`--force` 原子替换；隐藏点文件不被静默忽略；符号链接在 `create` 退 2 不落盘、在 `verify` 报 `SYMLINK_NOT_ALLOWED` 退 1；`verify` 正常通过 0 与缺失文件/新增多余文件/改字节大小/同长度篡改内容/篡改 `entriesSha256` 均 exit 1 报对应 code；畸形清单 JSON/非法 schema/缺失目录 exit 2 无 stack；`verify` 前后零写入副作用。先写测试记录真实首红（exit 1）→ 实现后转绿（exit 0）；再跑定向回归 `node --test tests/evidence-manifest.test.ts tests/evidence.test.ts tests/glob.test.ts tests/cli.test.ts tests/json-contract.test.ts`、`npm run typecheck`、`npm run docs:check` 及 OP-008 独占 `npm run check`（exit 0 + 进程采样）。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-MANIFEST-01/C4-tests-and-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "窄写集、机械自检、十节回执与本地交付提交。相对 `${PF_SETUP_OID:?}` 仅包含 allowed_paths 五类路径，未修改 `src/cli.ts`、`src/commands/evidence.ts`、`src/core/evidence.ts` 或任何既有代码/旧测试，无新依赖/符号链接/二进制，`git diff --check ${PF_SETUP_OID:?}` exit 0。实跑 `task validate`、`receipt-helper check`、`check-return --base=${PF_SETUP_OID:?}` 均 exit 0；十节回执写齐未验证、自决、经验与本次发现，仅标 `READY_FOR_REVIEW`，在独立交付分支本地 commit，不碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-MANIFEST-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不修改 src/cli.ts、src/commands/evidence.ts 或 src/core/evidence.ts（CLI 接线由 Wave 2 单写者完成，不改动既有 index.json add/list/verify 语义）。",
+    "不实现多轮真实模型评测汇总分析器（analyze-final-eval），不改动 run-evidence 封存格式。",
+    "不把任何文件或目录加入隐式默认忽略名单（除清单文件自身位于 --root 内时的显式 selfExcluded）。",
+    "不自动修复或重写被篡改的证据文件，不新增 MCP 工具或外部依赖。"
+  ],
+  "red_lines": [
+    "严禁修改 allowed_paths 以外任何路径（尤其禁止改 src/cli.ts、src/commands/evidence.ts 与其他 Wave 1 并行包文件）。",
+    "严禁静默忽略未声明文件（含隐藏文件）、严禁跟随符号链接读取目录外内容、严禁向 manifest 写入壁钟时间或宿主机绝对路径。",
+    "严禁在无 --force 时覆盖已有 --out，严禁在 create 失败后残留临时文件或半成品，严禁 verify 产生任何写盘副作用。",
+    "严禁调用真实模型/网络/宿主或新增依赖，仅交付 READY_FOR_REVIEW 本地提交，不改 main/不自称 ACCEPTED/不跑 gate/push。"
+  ],
+  "self_check": [
+    "node --test tests/evidence-manifest.test.ts tests/evidence.test.ts tests/glob.test.ts tests/cli.test.ts tests/json-contract.test.ts",
+    "npm run typecheck && npm run docs:check",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json --json",
+    "node src/tools/receipt-helper.ts check --task=docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md --json",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md --base=${PF_SETUP_OID:?} --json",
+    "git diff --check ${PF_SETUP_OID:?} && git -c core.quotePath=false diff --name-status --no-renames ${PF_SETUP_OID:?}",
+    "npm run check"
+  ],
+  "experience": {
+    "note": "2026-12-23 在项目 cwd 只读执行 lesson suggest --include-kit（role=builder，分别查 path=src/commands + tag=兼容、path=src/core + tag=测试、tag=证据；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（06-通用经验 目录不存在，未检索，不称无匹配）。选入 OP-009（封存清单时禁止残留临时文件导致文件集不匹配）、OP-008（并行波次独占运行全量 npm run check）、OP-002（--json 通道 stderr 纯净）；拒绝 OP-003、OP-012、L-001（单工具无双旧入口，但仍用 create→verify 闭环测试自证）。",
+    "candidates": [
+      {
+        "id": "OP-009",
+        "hit": "operator; tag 测试",
+        "rule": "临时锁文件必须在写 manifest 之后、读取最终快照/自验之前删除（finally 保留兜底），并用真实封存到 verify 的回归测试固定该顺序。",
+        "why": "evidence manifest create 将清单写进 --root 目录内部时，必须确保原子写临时文件已彻底 rename/清理，且扫描不包含临时文件或被自排除清单文件污染，并用 create->verify 回归测试锁死。",
+        "evidence": "operator ledger OP-009；2026-12-23 lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=5 --json"
+      },
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 测试",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "Wave 1 四包并行开发，跑最终 npm run check 必须先采样确认本机独占。",
+        "evidence": "operator ledger OP-008；2026-12-23 lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=5 --json"
+      },
+      {
+        "id": "OP-002",
+        "hit": "operator; tag 兼容",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "确保 manifest create/verify 在 --json 模式下 stderr 严格为空，且不影响既有 evidence add/list/verify 测试夹具。",
+        "evidence": "operator ledger OP-002；2026-12-23 lesson suggest --include-kit --role=builder --path=src/commands --tag=兼容 --limit=5 --json"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "linked worktree hooks 安装路径经验；本任务不操作 git hooks。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期；本任务不涉及预算。"
+      },
+      {
+        "id": "L-001",
+        "reason": "本任务为全新通用目录 manifest 能力（不替换既有 evidence index.json），已通过 create→verify 往返测试锁定一致性。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "本包仅新增 evidence manifest 纯核心、命令模块、离线测试与本任务证据/回执；顶层 CLI help 注册由 Wave 2 的 PF-CLI-AUTO-WIRING-01 同步，不修改 README、docs/DESIGN.md、AGENTS.md 或 skills。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3000
+  },
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 45,
+    "confidence": "high",
+    "basis": "新增纯核心 evidence-manifest、基于 writeFileAtomic 与 glob 的 create/verify 命令模块及 >=20 个离线测试，覆盖确定性、显式排除、自排除、符号链接 fail-closed 与防篡改；全离线无真实模型。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-CLI-AUTO-MANIFEST-01/v1",
+    "content_sha256": "3e2364a1a6f4b328e754738a36225ae75478d4102408fa56c8d98a688c1b5705",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}

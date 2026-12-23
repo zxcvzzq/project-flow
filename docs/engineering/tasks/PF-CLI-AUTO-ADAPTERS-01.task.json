@@ -1,0 +1,286 @@
+{
+  "id": "PF-CLI-AUTO-ADAPTERS-01",
+  "title": "Wave 1 并行 · 已验收执行合同与回执助手薄 CLI 适配层（contract 与 receipt 命令模块与双入口对账测试）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "role": "builder",
+  "owner": "builder-cli-auto-adapters-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "0f67955c48917bf89e4b323fcb3cb0d5cb1a165a",
+    "tree": "9ed9a47c3babfa487ab07baacfc4d94d3f5e9c0b"
+  },
+  "objective": "按冻结接口合同 docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md §3.4 与 §3.5，将第一波已独立验收的两个核心离线工具（PF-EXEC-BRIEF-01 的 src/core/exec-contract.ts 与 PF-RECEIPT-HELPER-01 的 src/core/receipt-helper.ts）封装为两个独立的薄产品 CLI 命令模块：src/commands/exec-contract.ts（导出 CONTRACT_USAGE 与 runContract，覆盖 compile/check）与 src/commands/receipt.ts（导出 RECEIPT_USAGE 与 runReceipt，覆盖 skeleton/check），并新增对应的离线双入口对账测试 tests/exec-contract-cli.test.ts 与 tests/receipt-cli.test.ts。严禁修改 src/core/**、src/tools/**、src/cli.ts 或 tests/e1-four-entry.test.ts 守卫的 4 个命令文件，与 Wave 1 另 3 包写集零重叠。",
+  "dependencies": [
+    "前置已验收：PF-EXEC-BRIEF-01（src/core/exec-contract.ts）与 PF-RECEIPT-HELPER-01（src/core/receipt-helper.ts）已在 docs/engineering/review/审查-PF-FIRSTWAVE-01-2026-12-22.md 独立验收；PF-ROLEVIEW-WIRING-01（src/commands/role-view.ts）已在 main 提供薄 CLI 适配层参照。",
+    "本包属于 next-phase-20261223 Wave 1 并行批次，与 PF-CLI-AUTO-DELIVERY-01、PF-CLI-AUTO-PREFLIGHT-01、PF-CLI-AUTO-MANIFEST-01 基于同一 lead 冻结 setup 提交 S 并行施工，写集互不重叠。",
+    "待 lead 审签并提交冻结 setup 提交 S 后派工；开工前必须核对 lead 派工提供的 PF_SETUP_OID 与独立工作树绝对路径，未绑定或工作树非 clean 立即停报 BLOCKED。",
+    "共享接口唯一权威来源：docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md §1–§2、§3.4–§3.5；不得修改 src/cli.ts，由 Wave 2 的 PF-CLI-AUTO-WIRING-01 统一接入。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色边界、写集、经验闭环、批次基线与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据、十节回执与自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261223/PLAN.md",
+      "section": "本期范围、Wave 1/2/3 并行拓扑与明确不做"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261223/CLI-CONTRACT.md",
+      "section": "§1 通用规则、§2 冻结导出符号表、§3.4 flow contract 与 §3.5 flow receipt 契约"
+    },
+    {
+      "path": "src/core/exec-contract.ts",
+      "section": "已验收 compileExecContract 与 checkExecContract 纯核心（直接复用，只读不改）"
+    },
+    {
+      "path": "src/tools/exec-contract.ts",
+      "section": "只读本地 git 事实采集（ExecGitFacts）与参数/错误口径参照（只读不改）"
+    },
+    {
+      "path": "src/core/receipt-helper.ts",
+      "section": "已验收 parseReceiptTaskSpec / buildReceiptSkeleton / checkReceiptText 纯核心（直接复用，只读不改）"
+    },
+    {
+      "path": "src/tools/receipt-helper.ts",
+      "section": "独立工具参数/UTF-8 校验/stdout 字节对照口径参照（只读不改；注意新产品 CLI 覆写冲突按合同统一 exit 2）"
+    },
+    {
+      "path": "src/commands/role-view.ts",
+      "section": "同型薄 CLI 适配层（导出 *_USAGE、run*、原子写与 JSON 输出）参照"
+    }
+  ],
+  "allowed_paths": [
+    "src/commands/exec-contract.ts",
+    "src/commands/receipt.ts",
+    "tests/exec-contract-cli.test.ts",
+    "tests/receipt-cli.test.ts",
+    "docs/engineering/evidence/PF-CLI-AUTO-ADAPTERS-01/**",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/cli.ts",
+    "src/core/**",
+    "src/tools/**",
+    "src/commands/task.ts",
+    "src/commands/check-return.ts",
+    "src/commands/evidence.ts",
+    "src/commands/brief.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/run.ts",
+    "src/commands/managed-job.ts",
+    "src/commands/role-view.ts",
+    "src/commands/dual-seat.ts",
+    "src/commands/delivery-check.ts",
+    "src/commands/task-preflight.ts",
+    "src/commands/evidence-manifest.ts",
+    "tests/delivery-check.test.ts",
+    "tests/task-preflight.test.ts",
+    "tests/evidence-manifest.test.ts",
+    "tests/cli-automation-wiring.test.ts",
+    "tests/e1-four-entry.test.ts",
+    "tests/fixed-layout.test.ts",
+    "tests/fixed-layout-custody.test.ts",
+    "tests/exec-contract.test.ts",
+    "tests/receipt-helper.test.ts",
+    "tests/role-view-wiring.test.ts",
+    "tests/cli.test.ts",
+    "tests/json-contract.test.ts",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "docs/kit/**",
+    "docs/DESIGN.md",
+    "README.md",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-CLI-AUTO-DELIVERY-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-DELIVERY-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-DELIVERY-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-PREFLIGHT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-PREFLIGHT-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-MANIFEST-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-MANIFEST-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-MANIFEST-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-ADAPTERS-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-WIRING-01.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md",
+    "docs/engineering/tasks/PF-CLI-AUTO-BATCH-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-AUTO-BATCH-AUD.md",
+    "docs/engineering/tasks/交付-PF-CLI-AUTO-BATCH-AUD.md",
+    "docs/engineering/evidence/PF-CLI-AUTO-DELIVERY-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-MANIFEST-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/**",
+    "docs/engineering/evidence/PF-CLI-AUTO-BATCH-AUD/**",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "`src/commands/exec-contract.ts`（`flow contract` 薄适配层）严格满足冻结合同。导出 `export const CONTRACT_USAGE: string` 与 `export function runContract(argv: string[]): number`；支持 `compile --task=<task.json> --book=<book.md> --runtime=<runtime.json> [--supplement=<file>] --out=<file> [--force] [--json]`、`check --task=<task.json> --book=<book.md> --runtime=<runtime.json> --contract=<file> [--supplement=<file>] [--json]` 与 `--help`/`-h`/`help`（exit 0）。直接调用已验收 `src/core/exec-contract.ts` 的 `compileExecContract`/`checkExecContract` 并采用与 `src/tools/exec-contract.ts` 一致的只读本地 `git --no-optional-locks` 事实采集，绝不重写合同编译逻辑，绝不从环境偷读默认预算。`compile` 输出与 `node src/tools/exec-contract.ts compile` **逐字节相等**，使用原子写，无 `--force` 时若 `--out` 已存在则 exit 2 且原文件不变，语义失败 exit 1 且不写半成品；`check` 只读从原始来源重编逐字节比对，篡改核心/附录/运行时漂移均 exit 1。支持默认人类可读输出与 `--json`（错误 exit 2 无 stack 且 stderr 为空）。产物可直接被既有 `compileRoleView` 消费通过。不改 `src/core/**`、`src/tools/**` 或 `src/cli.ts`。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-ADAPTERS-01/C1-contract-adapter.md"
+    },
+    {
+      "id": "C2",
+      "statement": "`src/commands/receipt.ts`（`flow receipt` 薄适配层）严格满足冻结合同。导出 `export const RECEIPT_USAGE: string` 与 `export function runReceipt(argv: string[]): number`；支持 `skeleton --task=<task.json> --out=<file> [--force] [--json]`、`check --task=<task.json> --receipt=<file> [--stdout=<file>] [--json]` 与 `--help`/`-h`/`help`（exit 0）。直接调用已验收 `src/core/receipt-helper.ts` 的 `parseReceiptTaskSpec`/`buildReceiptSkeleton`/`checkReceiptText`，严格 UTF-8 解码，绝不预填结论或证据。`skeleton` 输出与 `node src/tools/receipt-helper.ts skeleton` **逐字节相等**；使用 `writeFileAtomic`，无 `--force` 时若 `--out` 已存在则按冻结产品 CLI 口径返回 **exit 2**（`OUTPUT_EXISTS`，原文件零改动，并在 USAGE 与测试中明示对齐 `flow brief`/`flow role-view`/`flow contract` 冲突退出码），`--force` 原子替换；`check` 只读，0 findings 返回 exit 0，存在 findings（含 `--stdout` 差异 `STDOUT_MISMATCH` 的 0-based `offset` 与 1-based `line`）返回 exit 1，始终保留 `scopeNote` 明示不替代 `check-return` 或验收。用法/IO/非 UTF-8/坏任务包均 exit 2 无 stack，`--json` 时 stderr 为空。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-ADAPTERS-01/C2-receipt-adapter.md"
+    },
+    {
+      "id": "C3",
+      "statement": "双入口对账与下游互操作验证（L-001）。在 tests/exec-contract-cli.test.ts 与 tests/receipt-cli.test.ts 中，对同一份输入分别执行新适配层与既有独立工具（`node src/tools/exec-contract.ts`、`node src/tools/receipt-helper.ts`），断言：`compile` 与 `skeleton` 落盘文件逐字节相等；`check` 对正向与各负例（合同篡改、运行时漂移、planning-only 摘要、回执缺节/错序/空节/`待填`/六字段错/`--stdout` 尾换行差）给出一致 findings code；并断言 `runContract compile` 产出的合同可直接通过 `compileRoleView`（`src/core/role-view.ts`），验证上游断链已彻底打通。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-ADAPTERS-01/C3-dual-entry-parity.md"
+    },
+    {
+      "id": "C4",
+      "statement": "离线测试、先红后绿、定向回归与独占全量门禁（OP-008）。tests/exec-contract-cli.test.ts（>=12 test）与 tests/receipt-cli.test.ts（>=12 test）均仅用 Node 内置 `node:test`/`node:assert` 与临时目录，离线无模型/无网络。先写测试在实现缺失前真实记录首红（exit 1）→ 实现后转绿（exit 0）。随后实跑定向回归 `node --test tests/exec-contract-cli.test.ts tests/receipt-cli.test.ts tests/exec-contract.test.ts tests/receipt-helper.test.ts tests/role-view-wiring.test.ts tests/e1-four-entry.test.ts`、`npm run typecheck`、`npm run docs:check` 及 OP-008 独占 `npm run check`（exit 0 + 进程采样）。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-ADAPTERS-01/C4-tests-and-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "窄写集、机械自检、十节回执与本地交付提交。相对 `${PF_SETUP_OID:?}` 仅包含 allowed_paths 六类路径，未改 `src/cli.ts`、`src/core/**`、`src/tools/**` 或 `e1-four-entry` 守卫的 4 文件，无新依赖/符号链接/二进制，`git diff --check ${PF_SETUP_OID:?}` exit 0。实跑 `task validate`、`receipt-helper check`、`check-return --base=${PF_SETUP_OID:?}` 均 exit 0；十节回执写齐未验证、自决、经验与本次发现，仅标 `READY_FOR_REVIEW`，在独立交付分支本地 commit，不碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-CLI-AUTO-ADAPTERS-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不修改 src/cli.ts（统一注册由 Wave 2 的 PF-CLI-AUTO-WIRING-01 单写者完成）。",
+    "不修改 src/core/exec-contract.ts、src/core/receipt-helper.ts、src/tools/exec-contract.ts 或 src/tools/receipt-helper.ts 的语义与行为。",
+    "不修改 brief.ts、dispatch.ts、run.ts、managed-job.ts、check-return.ts 或任何既有测试。",
+    "不自动推断或伪造 runtime.json 预算字段，不预填回执结论/证据，不新增 MCP 工具或依赖。"
+  ],
+  "red_lines": [
+    "严禁修改 allowed_paths 以外任何路径（尤其禁止改 src/cli.ts、src/core/**、src/tools/** 与 brief/dispatch/run/managed-job.ts）。",
+    "严禁改变已验收 exec-contract / receipt-helper 核心输出字节或弱化校验规则；严禁从环境偷读预算或预填回执结论。",
+    "严禁在无 --force 时覆盖已有 --out，严禁失败后残留半成品文件，严禁打印未处理异常堆栈。",
+    "严禁调用真实模型/网络/宿主或新增依赖；仅交付 READY_FOR_REVIEW 本地提交，不改 main、不自称 ACCEPTED、不跑 gate/push。"
+  ],
+  "self_check": [
+    "node --test tests/exec-contract-cli.test.ts tests/receipt-cli.test.ts tests/exec-contract.test.ts tests/receipt-helper.test.ts tests/role-view-wiring.test.ts tests/e1-four-entry.test.ts",
+    "npm run typecheck && npm run docs:check",
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json --json",
+    "node src/tools/receipt-helper.ts check --task=docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md --json",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-AUTO-ADAPTERS-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md --base=${PF_SETUP_OID:?} --json",
+    "git diff --check ${PF_SETUP_OID:?} && git -c core.quotePath=false diff --name-status --no-renames ${PF_SETUP_OID:?}",
+    "npm run check"
+  ],
+  "experience": {
+    "note": "2026-12-23 在项目 cwd 只读执行 lesson suggest --include-kit（role=builder，分别查 path=src/commands + tag=兼容、path=src/core + tag=测试、tag=证据；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（06-通用经验 目录不存在，未检索，不称无匹配）。选入 L-001（新适配层与原 src/tools 入口同输入对账测试）、OP-002（--json 下 stderr 为空与旧工具兼容）、OP-008（Wave 1 并行时独占跑全量 npm run check）；拒绝 OP-003、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "hit": "project; tag 测试",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "本任务同时为 exec-contract 与 receipt-helper 新增正式命令层，必须对同一输入对比新命令层与原 src/tools/*.ts 的逐字节输出和 findings 一致性。",
+        "evidence": "project ledger L-001；2026-12-23 lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=5 --json"
+      },
+      {
+        "id": "OP-002",
+        "hit": "operator; tag 兼容",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "严格保证 --json 模式 stderr 为空且不改动旧 src/tools/*.ts 或既有 role-view/dispatch/run 夹具的 stderr 断言。",
+        "evidence": "operator ledger OP-002；2026-12-23 lesson suggest --include-kit --role=builder --path=src/commands --tag=兼容 --limit=5 --json"
+      },
+      {
+        "id": "OP-008",
+        "hit": "operator; tag 测试",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "Wave 1 四包并行开发，跑最终 npm run check 必须先采样确认本机独占。",
+        "evidence": "operator ledger OP-008；2026-12-23 lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=5 --json"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "linked worktree hooks 安装路径经验；本任务不操作 git hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "临时锁文件与目录 manifest 封存顺序；本任务仅为单文件原子写，不管理目录 manifest。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin 生命周期；本任务不涉及预算。"
+      }
+    ],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "本包仅新增 exec-contract 与 receipt 两个命令模块、双入口测试与本任务证据/回执；顶层 CLI help 注册由 Wave 2 的 PF-CLI-AUTO-WIRING-01 同步，不修改 README、docs/DESIGN.md、AGENTS.md 或 skills。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-CLI-AUTO-ADAPTERS-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3000
+  },
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 45,
+    "confidence": "high",
+    "basis": "参考已验收 src/commands/role-view.ts，将两个已验收纯核心封装为薄 CLI 适配层并补 >=24 个双入口对账与负例测试；不改核心或 cli.ts，与 Wave 1 其他三包工作量均衡；全离线无真实模型。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-CLI-AUTO-ADAPTERS-01/v1",
+    "content_sha256": "4b33440ee3bd4546339f4b9498aab6c72707dc5a0d9fdcf9a4c461399c7cdbb0",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}
