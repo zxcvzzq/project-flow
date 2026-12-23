@@ -1,0 +1,11 @@
+start_utc=2026-12-23T18:44:01Z
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01
+head=9594fc4d309aee813862b298e656c163a2f81bc0
+tree=e2ba990ed14797d189740baf554208381080471a
+node_version=v24.14.1
+npm_version=11.11.0
+command=/usr/bin/time -p npm run check
+pre_status_before=0
+utc=2026-12-23T18:44:01.975Z sample_pid=27735 matches=0
+pre_matches=0
+check_job_pid=27752

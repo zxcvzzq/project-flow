@@ -1,0 +1,469 @@
+=== PF-CLI-PROGRESS-01 independent AUDIT harness ===
+D_ROOT=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01
+tempRoot=/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-progress-aud-KKTRNj
+node=v24.14.1 platform=darwin
+
+--- A. lifecycle 0/6 -> 2/4 middle -> wave2 ready -> audit ready -> audit delivered -> lead adopted 6/6 ---
+PASS  A.t0 exit=0
+PASS  A.t0 stderr empty
+PASS  A.t0 one valid JSON envelope
+PASS  A.t0 plan.state=known
+PASS  A.t0 plan.source=auto-plan
+PASS  A.t0 plan.taskIds order
+PASS  A.t0 summary exact
+PASS  A.t0 current=[]
+PASS  A.t0 next=wave1
+PASS  A.t0 nextParallel=true
+PASS  A.t0 upcoming=[]
+PASS  A.t0 waves exact
+PASS  A.t0 task statuses/waves
+PASS  A.t0 W2 waitingOn wave1
+PASS  A.t0 AUD waitingOn all upstream
+PASS  A.t1 exit=0
+PASS  A.t1 stderr empty
+PASS  A.t1 one valid JSON envelope
+PASS  A.t1 summary exact (2 delivered, 2 still ready)
+PASS  A.t1 current=delivered pair
+PASS  A.t1 current rows in_review/awaitingLeadAdoption/receiptStatus
+PASS  A.t1 next=remaining wave1
+PASS  A.t1 nextParallel=true
+PASS  A.t1 upcoming=[]
+PASS  A.t2 exit=0
+PASS  A.t2 stderr empty
+PASS  A.t2 one valid JSON envelope
+PASS  A.t2 summary exact (wave2 ready)
+PASS  A.t2 current=four in_review builders
+PASS  A.t2 next=[W2]
+PASS  A.t2 W2 ready
+PASS  A.t2 W2 upstreamAwaitingAdoption=true
+PASS  A.t2 AUD waitingOn=[W2]
+PASS  A.t2 nextParallel=false
+PASS  A.t3 exit=0
+PASS  A.t3 stderr empty
+PASS  A.t3 one valid JSON envelope
+PASS  A.t3 summary exact (audit ready)
+PASS  A.t3 current=five delivered
+PASS  A.t3 next=[AUD]
+PASS  A.t3 AUD role=auditor
+PASS  A.t3 AUD upstreamAwaitingAdoption=true
+PASS  A.t3 nextParallel=false
+PASS  A.t4 exit=0
+PASS  A.t4 stderr empty
+PASS  A.t4 one valid JSON envelope
+PASS  A.t4 summary exact (audit delivered, awaiting adoption)
+PASS  A.t4 current auditor-first deterministic order
+PASS  A.t4 all current awaitingLeadAdoption=true
+PASS  A.t4 AUD auditConclusion parsed
+PASS  A.t4 W1-A auditConclusion null
+PASS  A.t4 next=[]
+PASS  A.t4 upcoming=[]
+PASS  A.t4 unadoptedAuditReceipts=[AUD]
+PASS  A.t4 passRate.state=unknown (no reviews)
+PASS  A.t4 passRate.value=null
+PASS  A.t4 passRate.reason=no_decided_reviews
+PASS  A.t5 exit=0
+PASS  A.t5 stderr empty
+PASS  A.t5 one valid JSON envelope
+PASS  A.t5 summary exact (6/6 completed)
+PASS  A.t5 waves completed 4/1/1
+PASS  A.t5 current=[]
+PASS  A.t5 next=[]
+PASS  A.t5 upcoming=[]
+PASS  A.t5 nextParallel=false
+PASS  A.t5 W1-A completed via covering audit AUD
+PASS  A.t5 W1-B completed via covering audit AUD
+PASS  A.t5 W1-C completed via covering audit AUD
+PASS  A.t5 W1-D completed via covering audit AUD
+PASS  A.t5 W2 completed via covering audit AUD
+PASS  A.t5 AUD completed via direct review
+PASS  A.t5 AUD reviewPath
+PASS  A.t5 AUD reviewDate
+PASS  A.t5 covering target has no direct reviewPath
+PASS  A.t5 passRate 1/1 accepted
+PASS  A.t5 unadoptedAuditReceipts cleared after adoption
+PASS  A.t5 recent has 1 review
+PASS  A.t5 recent subjectId=AUD
+
+--- B. paired batch reverse alignment + CHANGES_REQUESTED/BLOCKED propagation ---
+PASS  B1 exit=0
+PASS  B1 stderr empty
+PASS  B1 one valid JSON envelope
+PASS  B1 PB completed direct_review
+PASS  B1 auditor reverse-aligned completed
+PASS  B1 completedCount=2
+PASS  B1 passRate strictAcceptedCount=1
+PASS  B1 passRate denominator=1
+PASS  B2 exit=0
+PASS  B2 stderr empty
+PASS  B2 one valid JSON envelope
+PASS  B2 CB changes_requested from audit conclusion
+PASS  B2 CA own audit conclusion changes_requested
+PASS  B2 changesRequestedCount=2
+PASS  B2 current order auditor first
+PASS  B3 exit=0
+PASS  B3 stderr empty
+PASS  B3 one valid JSON envelope
+PASS  B3 BB blocked from audit conclusion
+PASS  B3 BA own audit conclusion blocked
+PASS  B3 blockedCount=2
+PASS  B4 exit=0
+PASS  B4 stderr empty
+PASS  B4 one valid JSON envelope
+PASS  B4 builder NOT completed without lead adoption of covering audit
+PASS  B4 auditor awaitingLeadAdoption=true
+PASS  B4 completedCount=0
+PASS  B4 current order auditor first
+
+--- C. --tasks / --plan file+dir / extraction / auto-discovery / plan unknown ---
+PASS  C.mix-plan exit=0
+PASS  C.mix-plan stderr empty
+PASS  C.mix-plan one valid JSON envelope
+PASS  C.mix-plan ignores fences+prose and preserves first-seen order/dedupe
+PASS  C.mix-plan planned=2 ready=2
+PASS  C.dir-readme exit=0
+PASS  C.dir-readme stderr empty
+PASS  C.dir-readme one valid JSON envelope
+PASS  C.dir-readme prefers README.md over PLAN.md
+PASS  C.dir-plain exit=0
+PASS  C.dir-plain stderr empty
+PASS  C.dir-plain one valid JSON envelope
+PASS  C.dir-plain falls back to PLAN.md when README absent
+PASS  C.tasks-arg exit=0
+PASS  C.tasks-arg stderr empty
+PASS  C.tasks-arg one valid JSON envelope
+PASS  C.tasks-arg keeps input order, dedupes, source=tasks-arg
+PASS  C.tasks-arg planned=2 ready=2
+PASS  C.explicit-zero-refs exit=0
+PASS  C.explicit-zero-refs stderr empty
+PASS  C.explicit-zero-refs one valid JSON envelope
+PASS  C.explicit-zero-refs plan unknown + reason
+PASS  C.explicit-zero-refs plannedCount/completed null, completionRate unknown/null
+PASS  C.explicit-zero-refs tasks/waves/current/next/upcoming empty
+PASS  C.no-candidates exit=0
+PASS  C.no-candidates stderr empty
+PASS  C.no-candidates one valid JSON envelope
+PASS  C.no-candidates plan unknown no_active_plan_discovered
+PASS  C.no-candidates summary nulls + completionRate unknown
+PASS  C.undated-multi exit=0
+PASS  C.undated-multi stderr empty
+PASS  C.undated-multi one valid JSON envelope
+PASS  C.undated-multi refuses to pick, lists candidates sorted
+PASS  C.undated-multi summary null
+PASS  C.date-tie exit=0
+PASS  C.date-tie stderr empty
+PASS  C.date-tie one valid JSON envelope
+PASS  C.date-tie refuses, lists candidates sorted
+PASS  C.date-tie taskIds empty, plannedCount null
+PASS  C.single-undated exit=0
+PASS  C.single-undated stderr empty
+PASS  C.single-undated one valid JSON envelope
+PASS  C.single-undated single candidate accepted (no date)
+PASS  C.unique-newest exit=0
+PASS  C.unique-newest stderr empty
+PASS  C.unique-newest one valid JSON envelope
+PASS  C.unique-newest picks unique newest dated candidate
+
+--- D. unknown state negatives (cycle, bad packages/receipt, conflict, external dep) + upcoming ---
+PASS  D.cycle exit=0
+PASS  D.cycle stderr empty
+PASS  D.cycle one valid JSON envelope
+PASS  D.cycle both unknown dependency_cycle, wave null
+PASS  D.cycle summary partial 0/2
+PASS  D.cycle no waves/next/current
+PASS  D.badpkg exit=0
+PASS  D.badpkg stderr empty
+PASS  D.badpkg one valid JSON envelope
+PASS  D.badpkg missing/invalid/nonUTF8 unknown, valid sibling ready
+PASS  D.badpkg summary + only valid sibling in wave
+PASS  D.badreceipt exit=0
+PASS  D.badreceipt stderr empty
+PASS  D.badreceipt one valid JSON envelope
+PASS  D.badreceipt task unknown
+PASS  D.badreceipt reason starts receipt_
+PASS  D.badreceipt receiptPath exposed, receiptStatus null
+PASS  D.badreceipt summary unknown + completionRate partial
+PASS  D.conflict exit=0
+PASS  D.conflict stderr empty
+PASS  D.conflict one valid JSON envelope
+PASS  D.conflict same-day ACCEPTED vs CHANGES_REQUESTED -> unknown
+PASS  D.conflict passRate counts both reviews 1/2
+PASS  D.extdep exit=0
+PASS  D.extdep stderr empty
+PASS  D.extdep one valid JSON envelope
+PASS  D.extdep unresolved outside plan -> unknown
+PASS  D.extdep unknown count
+PASS  D.upcoming exit=0
+PASS  D.upcoming stderr empty
+PASS  D.upcoming one valid JSON envelope
+PASS  D.upcoming next empty, upcoming has 1
+PASS  D.upcoming UB pending waitingOn=[UA] wave=2
+PASS  D.upcoming UA auditor in_review
+PASS  D.upcoming nextParallel=false
+
+--- E. reviews ordering (mtime independent), scope, limit, passRate, unadopted, missing dir ---
+PASS  E.default exit=0
+PASS  E.default stderr empty
+PASS  E.default one valid JSON envelope
+PASS  E.default recent ordered by provable date desc, undated last
+PASS  E.default recent dates
+PASS  E.default recent verdicts strict mapping
+PASS  E.default no-frontmatter reason=frontmatter_missing
+PASS  E.default passRate partial 2/3, 66.7, excluded1 unknown1 total5
+PASS  E.default passRate value=2/3
+PASS  E.default passRate.unknownFiles sample
+PASS  E.default scannedReviewFiles=5
+PASS  E.default newest direct review wins (ACCEPTED)
+PASS  E.default recent path POSIX
+PASS  E.limit2 exit=0
+PASS  E.limit2 stderr empty
+PASS  E.limit2 one valid JSON envelope
+PASS  E.limit2 cuts recent to first 2
+PASS  E.limit2 does not change passRate
+PASS  E.limit1 exit=0
+PASS  E.limit1 stderr empty
+PASS  E.limit1 one valid JSON envelope
+PASS  E.limit1 cuts recent to first 1
+PASS  E.scope-plan exit=0
+PASS  E.scope-plan stderr empty
+PASS  E.scope-plan one valid JSON envelope
+PASS  E.scope-plan recent only plan subject
+PASS  E.scope-plan passRate 1/2 known 50%, scanned 5
+PASS  E.mtime reversal leaves stdout byte-identical
+PASS  E.mtime reversal exit=0
+PASS  E.scope-plan-unknown exit=0
+PASS  E.scope-plan-unknown stderr empty
+PASS  E.scope-plan-unknown one valid JSON envelope
+PASS  E.scope-plan-unknown plan unknown, scoped false, recent empty
+PASS  E.scope-plan-unknown passRate unknown/plan_unknown/null
+PASS  E.scope-plan-unknown still scanned 1 review file
+PASS  E.scope-all-unknownplan exit=0
+PASS  E.scope-all-unknownplan stderr empty
+PASS  E.scope-all-unknownplan one valid JSON envelope
+PASS  E.scope-all-unknownplan scope all still computes 1/1
+PASS  E.review-dir-missing exit=0
+PASS  E.review-dir-missing stderr empty
+PASS  E.review-dir-missing one valid JSON envelope
+PASS  E.review-dir-missing passRate unknown/null/reason
+PASS  E.review-dir-missing diagnostics includes review_dir_missing
+PASS  E.zero-decided exit=0
+PASS  E.zero-decided stderr empty
+PASS  E.zero-decided one valid JSON envelope
+PASS  E.zero-decided unknown/null no_decided_reviews (only excluded)
+PASS  E.zero-decided stdout contains no NaN/Infinity
+PASS  E.unadopted-all exit=0
+PASS  E.unadopted-all stderr empty
+PASS  E.unadopted-all one valid JSON envelope
+PASS  E.unadopted-all lists AUDITED receipt awaiting adoption
+PASS  E.unadopted-all not in passRate denominator
+PASS  E.unadopted-plan exit=0
+PASS  E.unadopted-plan stderr empty
+PASS  E.unadopted-plan one valid JSON envelope
+PASS  E.unadopted-plan out-of-plan audit receipt not listed
+PASS  E.unadopted-plan passRate 1/1
+PASS  E.unadopted-adopted exit=0
+PASS  E.unadopted-adopted stderr empty
+PASS  E.unadopted-adopted one valid JSON envelope
+PASS  E.unadopted-adopted cleared after lead acceptance
+PASS  E.unadopted-adopted passRate 2/2 counts the lead review
+PASS  E.unadopted-adopted recent newest first
+
+--- F. symlink skips (review + plan candidates) ---
+PASS  F.symlink exit=0
+PASS  F.symlink stderr empty
+PASS  F.symlink one valid JSON envelope
+PASS  F.symlink valid plan still selected
+PASS  F.symlink review symlink not counted
+PASS  F.symlink recent empty
+PASS  F.symlink SYMLINK_SKIPPED for review file
+PASS  F.symlink SYMLINK_SKIPPED for plan candidate
+PASS  F.symlink task PL1 still ready
+
+--- G. exit-2 argument/input matrix, no stack, empty stderr under --json ---
+PASS  G.unknown flag exit=2
+PASS  G.unknown flag stderr empty
+PASS  G.unknown flag stdout exactly one JSON line
+PASS  G.unknown flag error envelope fields
+PASS  G.unknown flag error.code/message
+PASS  G.unknown flag no stack trace
+PASS  G.duplicate flag exit=2
+PASS  G.duplicate flag stderr empty
+PASS  G.duplicate flag stdout exactly one JSON line
+PASS  G.duplicate flag error envelope fields
+PASS  G.duplicate flag error.code/message
+PASS  G.duplicate flag no stack trace
+PASS  G.missing flag value exit=2
+PASS  G.missing flag value stderr empty
+PASS  G.missing flag value stdout exactly one JSON line
+PASS  G.missing flag value error envelope fields
+PASS  G.missing flag value error.code/message
+PASS  G.missing flag value no stack trace
+PASS  G.empty flag value exit=2
+PASS  G.empty flag value stderr empty
+PASS  G.empty flag value stdout exactly one JSON line
+PASS  G.empty flag value error envelope fields
+PASS  G.empty flag value error.code/message
+PASS  G.empty flag value no stack trace
+PASS  G.unexpected positional exit=2
+PASS  G.unexpected positional stderr empty
+PASS  G.unexpected positional stdout exactly one JSON line
+PASS  G.unexpected positional error envelope fields
+PASS  G.unexpected positional error.code/message
+PASS  G.unexpected positional no stack trace
+PASS  G.conflicting selectors exit=2
+PASS  G.conflicting selectors stderr empty
+PASS  G.conflicting selectors stdout exactly one JSON line
+PASS  G.conflicting selectors error envelope fields
+PASS  G.conflicting selectors error.code/message
+PASS  G.conflicting selectors no stack trace
+PASS  G.invalid review-scope exit=2
+PASS  G.invalid review-scope stderr empty
+PASS  G.invalid review-scope stdout exactly one JSON line
+PASS  G.invalid review-scope error envelope fields
+PASS  G.invalid review-scope error.code/message
+PASS  G.invalid review-scope no stack trace
+PASS  G.invalid review-limit 0 exit=2
+PASS  G.invalid review-limit 0 stderr empty
+PASS  G.invalid review-limit 0 stdout exactly one JSON line
+PASS  G.invalid review-limit 0 error envelope fields
+PASS  G.invalid review-limit 0 error.code/message
+PASS  G.invalid review-limit 0 no stack trace
+PASS  G.invalid review-limit abc exit=2
+PASS  G.invalid review-limit abc stderr empty
+PASS  G.invalid review-limit abc stdout exactly one JSON line
+PASS  G.invalid review-limit abc error envelope fields
+PASS  G.invalid review-limit abc error.code/message
+PASS  G.invalid review-limit abc no stack trace
+PASS  G.invalid review-limit -2 exit=2
+PASS  G.invalid review-limit -2 stderr empty
+PASS  G.invalid review-limit -2 stdout exactly one JSON line
+PASS  G.invalid review-limit -2 error envelope fields
+PASS  G.invalid review-limit -2 error.code/message
+PASS  G.invalid review-limit -2 no stack trace
+PASS  G.invalid review-limit 1.5 exit=2
+PASS  G.invalid review-limit 1.5 stderr empty
+PASS  G.invalid review-limit 1.5 stdout exactly one JSON line
+PASS  G.invalid review-limit 1.5 error envelope fields
+PASS  G.invalid review-limit 1.5 error.code/message
+PASS  G.invalid review-limit 1.5 no stack trace
+PASS  G.invalid task id space exit=2
+PASS  G.invalid task id space stderr empty
+PASS  G.invalid task id space stdout exactly one JSON line
+PASS  G.invalid task id space error envelope fields
+PASS  G.invalid task id space error.code/message
+PASS  G.invalid task id space no stack trace
+PASS  G.invalid task id traversal exit=2
+PASS  G.invalid task id traversal stderr empty
+PASS  G.invalid task id traversal stdout exactly one JSON line
+PASS  G.invalid task id traversal error envelope fields
+PASS  G.invalid task id traversal error.code/message
+PASS  G.invalid task id traversal no stack trace
+PASS  G.explicit missing task package exit=2
+PASS  G.explicit missing task package stderr empty
+PASS  G.explicit missing task package stdout exactly one JSON line
+PASS  G.explicit missing task package error envelope fields
+PASS  G.explicit missing task package error.code/message
+PASS  G.explicit missing task package no stack trace
+PASS  G.missing --dir exit=2
+PASS  G.missing --dir stderr empty
+PASS  G.missing --dir stdout exactly one JSON line
+PASS  G.missing --dir error envelope fields
+PASS  G.missing --dir error.code/message
+PASS  G.missing --dir no stack trace
+PASS  G.--dir is a file exit=2
+PASS  G.--dir is a file stderr empty
+PASS  G.--dir is a file stdout exactly one JSON line
+PASS  G.--dir is a file error envelope fields
+PASS  G.--dir is a file error.code/message
+PASS  G.--dir is a file no stack trace
+PASS  G.missing --plan exit=2
+PASS  G.missing --plan stderr empty
+PASS  G.missing --plan stdout exactly one JSON line
+PASS  G.missing --plan error envelope fields
+PASS  G.missing --plan error.code/message
+PASS  G.missing --plan no stack trace
+PASS  G.non-UTF8 --plan file exit=2
+PASS  G.non-UTF8 --plan file stderr empty
+PASS  G.non-UTF8 --plan file stdout exactly one JSON line
+PASS  G.non-UTF8 --plan file error envelope fields
+PASS  G.non-UTF8 --plan file error.code/message
+PASS  G.non-UTF8 --plan file no stack trace
+PASS  G.--plan dir without README/PLAN exit=2
+PASS  G.--plan dir without README/PLAN stderr empty
+PASS  G.--plan dir without README/PLAN stdout exactly one JSON line
+PASS  G.--plan dir without README/PLAN error envelope fields
+PASS  G.--plan dir without README/PLAN error.code/message
+PASS  G.--plan dir without README/PLAN no stack trace
+PASS  G.empty --tasks value exit=2
+PASS  G.empty --tasks value stderr empty
+PASS  G.empty --tasks value stdout exactly one JSON line
+PASS  G.empty --tasks value error envelope fields
+PASS  G.empty --tasks value error.code/message
+PASS  G.empty --tasks value no stack trace
+PASS  G.text-mode error exit=2
+PASS  G.text-mode error stdout empty
+PASS  G.text-mode error single no-stack message
+PASS  G.text-mode error one stderr line
+
+--- H. byte-identical replay, asOf git HEAD, zero-write full tree snapshots incl .git ---
+PASS  H.nongit normal exit=0
+PASS  H.nongit normal repeat stdout byte-identical
+PASS  H.nongit asOf=unknown
+PASS  H.nongit exit2 normal
+PASS  H.nongit exit2 repeat stdout byte-identical
+PASS  H.unknown-plan exit=0
+PASS  H.unknown-plan repeat stdout byte-identical
+PASS  H.git normal exit=0
+PASS  H.git normal repeat stdout byte-identical
+PASS  H.git asOf == git HEAD
+PASS  H.git normal path leaves full tree (incl .git) SHA-256 snapshot identical
+PASS  H.git git status still clean after normal run
+PASS  H.git exit2 status
+PASS  H.git exit2 path leaves full tree (incl .git) identical
+PASS  H.git unknown-plan exit=0
+PASS  H.git unknown-plan asOf == HEAD
+PASS  H.git unknown-plan path leaves full tree (incl .git) identical
+H.snapshots entries=67 digest=b191c6e63a63897b62a102c887efd411113040e470b8b77cb4d124549f842da4
+
+--- I. source invariants (static scan of D src/core/progress.ts + src/commands/progress.ts) ---
+PASS  I.core no wall-clock (new Date/Date.now/performance.now/toISOString)
+PASS  I.cmd no wall-clock
+PASS  I.core no filesystem mtime access
+PASS  I.cmd no filesystem mtime access
+PASS  I.core has no fs/child_process/network imports
+PASS  I.src has no filesystem write API
+PASS  I.src has no network APIs
+PASS  I.src has no fake progress file names
+PASS  I.cmd uses read-only fs helper lstatSync
+PASS  I.cmd uses read-only fs helper readdirSync
+PASS  I.cmd uses read-only fs helper readFileSync
+PASS  I.cmd uses read-only fs helper statSync
+PASS  I.cmd git is read-only '--no-optional-locks rev-parse HEAD'
+PASS  I.cmd sets GIT_OPTIONAL_LOCKS=0
+PASS  I.src contains none of the concrete task IDs in docs/engineering/tasks (204 ids scanned)
+PASS  I.src contains no concrete plan/task/prefix IDs
+I.src sha256 core=9ac25a3eb73c0e9b79c0ea0cd0b824734d6ec6a2b4f889046d06547ddf66a7e3 cmd=faa2ae204443d6fa40780bc57df060cabb34148d1b3e877d5febcf8b2507efc8 bytes=58288/22387 scannedTaskIds=204
+I.mtime_word_matches core=["mtime"] cmd=[]
+
+--- J. real D repository baseline: docs/engineering/plans/next-phase-20261223 ---
+PASS  J.plan README has 6 explicit task-package refs
+PASS  J.real-baseline exit=0
+PASS  J.real-baseline stderr empty
+PASS  J.real-baseline one valid JSON envelope
+PASS  J plan known plan-file
+PASS  J plan taskIds exactly the 6 refs
+PASS  J summary 6/6 completed 100%
+PASS  J no non-completed states
+PASS  J waves 4/1/1 all completed
+PASS  J AUD completed direct_review with ACCEPTED_WITH_LIMITATION
+PASS  J PF-CLI-AUTO-DELIVERY-01 completed via covering batch audit
+PASS  J PF-CLI-AUTO-PREFLIGHT-01 completed via covering batch audit
+PASS  J PF-CLI-AUTO-MANIFEST-01 completed via covering batch audit
+PASS  J PF-CLI-AUTO-ADAPTERS-01 completed via covering batch audit
+PASS  J PF-CLI-AUTO-WIRING-01 completed via covering batch audit
+PASS  J asOf == D OID
+PASS  J lead review file status ACCEPTED_WITH_LIMITATION
+PASS  J AUD reviewPath points to the batch audit lead review
+PASS  J real baseline has no diagnostics
+
+=== SUMMARY ===
+total=439 passed=439 failed=0

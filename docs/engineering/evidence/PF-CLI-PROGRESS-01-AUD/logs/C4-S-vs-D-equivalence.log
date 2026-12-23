@@ -1,0 +1,44 @@
+### brief
+argv: brief --task=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/docs/engineering/tasks/PF-CLI-PROGRESS-01.task.json
+S_exit=0 D_exit=0
+stdout_sha256 S=917d35b72a92e4f870ebea9659f1d6dc4e889f1ee613e77465a863a28565fd52 D=917d35b72a92e4f870ebea9659f1d6dc4e889f1ee613e77465a863a28565fd52
+stderr_sha256 S=74d53e003edb5f31d193d61e3286746295c49f8d925e1a7cec7bafe1830014e4 D=74d53e003edb5f31d193d61e3286746295c49f8d925e1a7cec7bafe1830014e4
+stdout_identical=0
+stderr_identical=0
+stdout_bytes=   25928 stderr_bytes=     168
+stderr_head: Warning: no role card (/Applications/My_everything/dsh/多Agent动态并行工程启动包/08-角色卡/builder.md not found); the task book was generated without one.
+stdout_head: ---
+title: Task book · PF-CLI-PROGRESS-01
+doc_type: task
+status: READY
+owner: unassigned
+reviewer: lead
+verified_against: bb8bc672c55b7d4cdb71a1672ea2e8a726f55362
+risk: L2
+---
+
+# Task book · PF-CLI-PROGRESS-01 只读离线进度概览汇总 CLI（flow progress：从真实工程产物推导完成�
+
+### task-preflight
+argv: task preflight --task=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/docs/engineering/tasks/PF-CLI-PROGRESS-01.task.json --book=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/docs/engineering/tasks/任务书-PF-CLI-PROGRESS-01.md --dir=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01 --json
+S_exit=0 D_exit=0
+stdout_sha256 S=7dd813452d39787ee063fd56e4f1eaceb3912d0af44d999825c999bbd165742b D=7dd813452d39787ee063fd56e4f1eaceb3912d0af44d999825c999bbd165742b
+stderr_sha256 S=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 D=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stdout_identical=0
+stderr_identical=0
+stdout_bytes=     941 stderr_bytes=       0
+stderr_head: 
+stdout_head: {"schemaVersion":1,"ok":true,"command":"task-preflight","boundary":"author-preflight-only","taskPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/docs/engineering/tasks/PF-CLI-PROGRESS-01.task.json","bookPath":"/Applications/My_everything/dsh/project-flow/.worktrees/p
+
+### delivery-check
+argv: delivery check --task=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/docs/engineering/tasks/PF-CLI-PROGRESS-01.task.json --receipt=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/docs/engineering/tasks/交付-PF-CLI-PROGRESS-01.md --base=2d3831d6f4eeb523e41fe1be91fdfbf9d9334698 --dir=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01 --json
+S_exit=0 D_exit=0
+stdout_sha256 S=cb53ee7cff8b76836b5ecadd6466c6b2971d857659d690a2de7169a7c3411fc7 D=cb53ee7cff8b76836b5ecadd6466c6b2971d857659d690a2de7169a7c3411fc7
+stderr_sha256 S=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 D=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stdout_identical=0
+stderr_identical=0
+stdout_bytes=    1853 stderr_bytes=       0
+stderr_head: 
+stdout_head: {"schemaVersion":1,"ok":true,"command":"delivery-check","boundary":"mechanical-preflight-only","dir":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01","taskPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/docs/engineering/tasks/PF-CLI-PROGR
+
+TMP=/tmp/pf-aud-equiv.cOoFIV

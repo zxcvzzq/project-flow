@@ -1,0 +1,8 @@
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+real 0.90
+user 2.01
+sys 0.27
+TYPECHECK_EXIT=0

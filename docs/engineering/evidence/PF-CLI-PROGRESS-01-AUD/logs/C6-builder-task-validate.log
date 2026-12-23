@@ -1,0 +1,2 @@
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-CLI-PROGRESS-01.task.json","id":"PF-CLI-PROGRESS-01","role":"builder","head":"bb8bc672c55b7d4cdb71a1672ea2e8a726f55362","base":"2d3831d6f4eeb523e41fe1be91fdfbf9d9334698","errors":[],"warnings":[]}
+TASK_VALIDATE_EXIT=0

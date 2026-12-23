@@ -1,0 +1,32 @@
+start_utc=2026-12-23T18:46:11Z
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01
+head=9594fc4d309aee813862b298e656c163a2f81bc0
+tree=e2ba990ed14797d189740baf554208381080471a
+node_version=v24.14.1
+npm_version=11.11.0
+command=/usr/bin/time -p npm run check
+pre_status_before=0
+utc=2026-12-23T18:46:11.501Z sample_pid=61562 matches=0
+pre_matches=0
+check_job_pid=61579
+wait_rc=0
+utc=2026-12-23T18:54:44.817Z sample_pid=54214 matches=0
+  7 !== 8
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/tests/eval-matrix.test.ts:704:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 8,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+real 503.25
+user 1620.38
+sys 526.51
+FULL_CHECK_EXIT=1
+post_status_after=0
+end_utc=2026-12-23T18:54:44Z
+mid_sample_files=16

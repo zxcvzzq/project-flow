@@ -1,0 +1,6 @@
+utc=2026-12-23T18:51:43.668Z sample_pid=14203 matches=5
+MATCH pid=61580 ppid=61579 etime=05:32 command=/usr/bin/time -p npm run check
+MATCH pid=61582 ppid=61580 etime=05:32 command=npm run check   
+MATCH pid=61604 ppid=61582 etime=05:32 command=sh -c npm run typecheck && npm test
+MATCH pid=61644 ppid=61604 etime=05:31 command=npm test  
+MATCH pid=61674 ppid=61644 etime=05:31 command=node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/archive-restore.test.ts tests/atomic.test.ts tests/attempt-observation.test.ts tests/audit.test.ts tests/authoring-source-evidence.test.ts tests/authoring.test.ts tests/auto.test.ts tests/brief-core.test.ts tests/brief.test.ts tests/budget-gate.test.ts tests/c2-native-observer.test.ts tests/c5-genui-panel.test.ts tests/c5-mcp-read.test.ts tests/check-contract.test.ts t
