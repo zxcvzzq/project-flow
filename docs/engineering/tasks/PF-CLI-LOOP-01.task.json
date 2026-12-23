@@ -1,0 +1,285 @@
+{
+  "id": "PF-CLI-LOOP-01",
+  "title": "E3 重新定义最小离线片：有界一次收件→独审→退修 loop（原旧规划 PF-CLI-LOOP-01 目标句，非找回原件）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [
+    "PF-READY-01-CLOSEOUT-01",
+    "PF-ROUTE-HEALTH-01-CLOSEOUT-01",
+    "PF-E1-CLOSEOUT-01"
+  ],
+  "role": "builder",
+  "owner": "builder-cli-loop-01",
+  "reviewer": "lead",
+  "risk": "L3",
+  "review_level": "L3",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "1f75d7df46eeb205ebf9f723fde35129a6109195",
+    "tree": "4f0faa06ad6d5433dc60badf82d4f68e5d7064cd"
+  },
+  "objective": "按旧规划目标句“有界推进一次收件→独审→退修闭环，重启不重复派单；进程退出/收件/机械检查/Sol 意见/Dot 接收五项分别取证”重新定义的最小离线功能片：在 flow CLI 新增显式事件驱动、文件持久化的有界 loop 投影。初始化一个 loop journal 后，可记录五类严格分开的证据事件（process_exit、delivery_received、mechanical_check、review_opinion、requester_receipt），按固定状态机仅展开一轮 receipt→mechanical→review→(退修或待 requester 接受回执) 的闭环；状态完全从 journal 重放，重复 eventId 不追加、不重复发出 review/rework dispatch，状态查询只读。**这不是旧任务的正式原定义（旧原件缺失），不调用模型/网络/真实宿主，不真正派单或改 run/managed 生命周期，不证明真实独立 reviewer 身份或 Dot 真实接收。**",
+  "dependencies": [
+    "旧夜间计划 E3 目标句与 BATCH-INDEX 只作渊源；没有旧 task JSON/任务书/判据原件，故本包是新定义，不冒充恢复旧合同。",
+    "依赖当前 main 已验收 E1 的功能基线，及本次 C4/E2 两个独立收口审阅的建议（待 lead 采纳）；不依赖 B4 完整真实对照、C3/C5/C6 或真实模型/宿主（这些仍非功能门/未验证）。",
+    "E3 使用 src/cli.ts；E4 必须在 E3 验收合并后才能修改同一文件；不得并行派工。"
+  ],
+  "required_reading": [
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 执行、证据、回执职责"
+    },
+    {
+      "path": "AGENTS.md",
+      "section": "仓库角色、路径和硬规则"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261222/e3e4-old-definition-search-2026-12-23.md",
+      "section": "E3/E4 只有旧规划目标句、无正式原件的检索结论"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261222/e3e4-readiness-2026-12-23.md",
+      "section": "当前前件矩阵"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261222/LEAD-RECORD-2026-12-23-owner-choices-and-plan-correction.md",
+      "section": "负责人功能优先与范围更正"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261222/PLAN.md",
+      "section": "阶段目标与诚实边界"
+    },
+    {
+      "path": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/astra/night-decision.md",
+      "section": "旧 24 项计划的目标句"
+    },
+    {
+      "path": "/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/astra/input/BATCH-INDEX.json",
+      "section": "旧 E3/E4 索引、前件、拟写集（只作渊源，不是已确认合同）"
+    },
+    {
+      "path": "src/cli.ts",
+      "section": "命令注册、usage/help、parser 与输出约定"
+    },
+    {
+      "path": "src/core/task-package.ts",
+      "section": "任务包字段/校验约定（只读）"
+    },
+    {
+      "path": "src/commands/check-return.ts",
+      "section": "回执 check-return 的只读定义（只读）"
+    },
+    {
+      "path": "src/core/authoring-source-evidence.ts",
+      "section": "canonical 摘要定义（只读）"
+    },
+    {
+      "path": "docs/engineering/tasks/PF-RUN-BUDGET-EVIDENCE-01.task.json",
+      "section": "已验收 builder 任务包格式参照"
+    },
+    {
+      "path": "docs/engineering/tasks/任务书-PF-RUN-BUDGET-EVIDENCE-01.md",
+      "section": "已验收 builder 任务书格式参照"
+    },
+    {
+      "path": "docs/engineering/tasks/交付-PF-RUN-BUDGET-EVIDENCE-01.md",
+      "section": "已验收 builder 回执格式参照"
+    },
+    {
+      "path": "tests/ready.test.ts",
+      "section": "小型纯投影/CLI 测试风格参照（只读）"
+    },
+    {
+      "path": "src/commands/run-evidence.ts",
+      "section": "已验收 run-evidence 的显式证据形态；本片只读参考，不改它"
+    },
+    {
+      "path": "src/tools/run-continue.ts",
+      "section": "已验收 run-continue 判定与 unknown 边界；本片不自动续写"
+    },
+    {
+      "path": "src/core/run-evidence.ts",
+      "section": "原始角色/证据边界（只读）"
+    },
+    {
+      "path": "src/core/run-continue.ts",
+      "section": "advisory 判定边界（只读）"
+    },
+    {
+      "path": "docs/engineering/evidence/PF-E1-CLOSEOUT-01/verdict-and-independence.md",
+      "section": "E1 受限整项验收的已用范围与限制"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/cli-loop.ts",
+    "src/commands/cli-loop.ts",
+    "src/cli.ts",
+    "tests/cli-loop.test.ts",
+    "docs/engineering/evidence/PF-CLI-LOOP-01/**",
+    "docs/engineering/tasks/交付-PF-CLI-LOOP-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/commands/run.ts",
+    "src/commands/managed-job.ts",
+    "src/commands/job-supervisor.ts",
+    "src/commands/run-evidence.ts",
+    "src/commands/run-continue.ts",
+    "src/commands/run-budget.ts",
+    "src/core/managed-job.ts",
+    "src/core/job-journal.ts",
+    "src/core/run-budget.ts",
+    "src/core/budget-gate.ts",
+    "src/core/run-evidence.ts",
+    "src/core/run-continue.ts",
+    "src/core/e1-admission.ts",
+    "src/core/ready.ts",
+    "src/core/model-routing.ts",
+    "skills/**",
+    "scripts/**",
+    "plugin/**",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/evidence/PF-READY-01/**",
+    "docs/engineering/evidence/PF-ROUTE-HEALTH-01/**",
+    "docs/engineering/tasks/交付-PF-READY-01.md",
+    "docs/engineering/tasks/交付-PF-ROUTE-HEALTH-01.md",
+    "docs/engineering/tasks/PF-READY-01-CLOSEOUT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-READY-01-CLOSEOUT-01.md",
+    "docs/engineering/tasks/PF-ROUTE-HEALTH-01-CLOSEOUT-01.task.json",
+    "docs/engineering/tasks/任务书-PF-ROUTE-HEALTH-01-CLOSEOUT-01.md",
+    "docs/engineering/tasks/PF-PLANNER-INTAKE-01.task.json",
+    "docs/engineering/tasks/任务书-PF-PLANNER-INTAKE-01.md",
+    ".flow.json",
+    "gate.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "models.json",
+    "models.example.json",
+    "docs/engineering/evidence/agent-runs.jsonl",
+    "docs/engineering/evidence/quota.jsonl",
+    "docs/engineering/evidence/runs.jsonl",
+    "docs/engineering/evidence/index.json",
+    "docs/engineering/evidence/gate-latest.json",
+    "tests/ready.test.ts",
+    "tests/route-health.test.ts",
+    "tests/run.test.ts"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "范围、命令入口与无副作用边界。在 main 1f75d7d 新增 flow loop 的最小 CLI：init 创建新 journal（flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json]），record 只按一个显式事件文件追加推进（flow loop record --journal=<file> --event=<file> [--json]），status 纯读回快照（flow loop status --journal=<file> [--json]）。三者须注册到 node src/cli.ts help 与相应 usage；builder 与 reviewer 作为不同非空标签记录但不声称身份认证。传参缺失/未知 flag/空 id/非法数字/坏 JSON 等输入错：exit 2、结构化错误、无 stack、无文件写入。未给 subtask 执行时不得改变旧 CLI 命令/退出码；不接 run.ts/managed/evidence/continue、不 spawn、不联网、不调用真实模型。证据 docs/engineering/evidence/PF-CLI-LOOP-01/C1.md。",
+      "evidence": "docs/engineering/evidence/PF-CLI-LOOP-01/C1.md"
+    },
+    {
+      "id": "C2",
+      "statement": "显式事件合同与五类证据分开。每个 event JSON 和输出都必须明确 schemaVersion 与 eventId/kind/sourceRef，并至少支持 kind：process_exit（exitCode 可为 null，绝不从其他事件推断）、delivery_received（有 receiptRef）、mechanical_check（pass|fail 与理由/来源）、review_opinion（reviewer 等于 init 的 reviewer 标签，opinion=accepted|changes_requested）、requester_receipt（Dot/requester 的确认引用；不得由 accepted 推断）。事件可有 asserted 的 observedAt (合法 ISO 或 null) 与来源说明，不允许伪造时间。状态输出的 evidence 区必须分别给出这五类：见到则 eventId/sourceRef（及必要事实），未见则 present:false 且缺失原因/值 null；任一 true/false 不得跨类代填。字段名可微调但语义和 CLI 文档须明确可独立测试。证据 docs/engineering/evidence/PF-CLI-LOOP-01/C2.md。",
+      "evidence": "docs/engineering/evidence/PF-CLI-LOOP-01/C2.md"
+    },
+    {
+      "id": "C3",
+      "statement": "有界状态机与一次收件→独审→退修闭环。init 后为 awaiting_delivery；delivery_received→awaiting_mechanical；mechanical_check pass→awaiting_review 并恰发一次 review dispatch，fail→blocked（不发 review）；review_opinion accepted→awaiting_requester_receipt，changes_requested→returned_for_revision 并恰发一次 rework dispatch；之后不得再 review/再次 rework（有界一轮），对终态候选的新非重复事件 exit2 且不改 journal。requester_receipt 只允许在 accepted 路径且 process_exit 已存在时把状态变为 closed；缺 process_exit 时不能伪造 closed（状态须如实显示缺失）。process_exit 可在任何未终态阶段作为只记录事实的事件出现，不改变阶段；所有其他乱序/重复 kind/非法 review→exit2 无写。状态/输出须含稳定原因 code 和缺失字段，不能以成功退出代替语义通过。证据 docs/engineering/evidence/PF-CLI-LOOP-01/C3.md。",
+      "evidence": "docs/engineering/evidence/PF-CLI-LOOP-01/C3.md"
+    },
+    {
+      "id": "C4",
+      "statement": "持久化、幂等与重启不重复派单。journal 必须是文件上的 append-only JSONL（init 用 exclusive create 不覆盖已有，后续 record 拒绝坏行/坏状态且不截断/修复/重置）；同 eventId 同内容的重复 record 必须返回幂等结果且不改 journal、不新增 dispatch（跨两个独立 Node 调用/重新启动也一样），同 eventId 不同内容 exit2 且无写。review/rework 的 dispatch 必须有确定性 id（如 loopId:review:1 / loopId:rework:1，于任务书冻结的实际格式）且只在触发转移那次出现；status 后只展示已发过的 dispatch，不产生新 dispatch；同一状态不因重启重复。fail-closed：坏 journal/冲突/IO错误 exit2 无 stack，不创建替身或继续；用字节比较证明无写入。证据 docs/engineering/evidence/PF-CLI-LOOP-01/C4.md。",
+      "evidence": "docs/engineering/evidence/PF-CLI-LOOP-01/C4.md"
+    },
+    {
+      "id": "C5",
+      "statement": "离线测试与自检。新增 tests/cli-loop.test.ts，使用 node:test/assert 和临时目录/临时 journal，不联网、不真实模型、不启动真实 worker（至少 18 个测试）：full path、accepted+requester 收口、changes_requested 只一次 rework、process_exit 不与 receipt 合并、无 process_exit 时不 closed、乱序/重复 kind、相同 eventId 幂等与不同内容冲突、跨进程重启无重复 dispatch、status 只读、坏 journal、init 不覆盖、invalid args exit2 no stack、help/usage、五类 evidence 状态独立。实跑 node --test tests/cli-loop.test.ts、npm run typecheck、npm run docs:check、npm run check，逐项记 exit/counts/duration/cwd；修复前后需有真实红→绿，不能只宣称。证据 docs/engineering/evidence/PF-CLI-LOOP-01/C5.md。",
+      "evidence": "docs/engineering/evidence/PF-CLI-LOOP-01/C5.md"
+    },
+    {
+      "id": "C6",
+      "statement": "范围、交付与禁止边界。相对 PF_SETUP_OID，git -c core.quotePath=false diff --name-status --no-renames 只含 allowed_paths：src/core/cli-loop.ts、src/commands/cli-loop.ts、src/cli.ts、tests/cli-loop.test.ts、本任务证据目录和回执；git diff --check exit0、无新依赖/符号链接/二进制。不得改 run.ts/managed-job/job-supervisor/预算/run-evidence/run-continue core 等价模块、旧任务/评审/账本/配置或其它文档；不得改 E4 的文件，不改 base 外工作树。node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-LOOP-01.task.json --json exit0；check-return 与 receipt-helper check exit0；按十节回执并记录命令/exit/原件/未验证；只做实现、测试与证据；不 push/gate/commit 由 builder 按 delivery 提交，不碰真实模型/宿主。证据 docs/engineering/evidence/PF-CLI-LOOP-01/C6.md。",
+      "evidence": "docs/engineering/evidence/PF-CLI-LOOP-01/C6.md"
+    }
+  ],
+  "non_goals": [
+    "不调用真实模型/网络/外部宿主/供应商，不调用 runTask/run/managed/local job，不执行任何真实派单或子进程；本片仅在本地用户指定 journal 中记录/重放显式事件。",
+    "不实现真正的 worker runner、不接 run-evidence/run-continue 的自动执行，不自动接第二 invocation；不声称实现完整 E3 旧需求（旧原件缺失）。",
+    "不改 src/commands/run.ts、managed-job/job-supervisor/预算/证据/续写 core、已验收任务或其它 CLI 行为；不新增依赖。",
+    "不把 caller 的 reviewer 字符串当独立身份证明，不把输入的回执/机械检查当已自动验证，不把要求人接收写成已接收。"
+  ],
+  "red_lines": [
+    "只写 allowed_paths 的普通文件；不改任何旧任务/旧回执/旧证据/配置/账本；不 commit/push/gate。",
+    "五类证据分别记录：process_exit 不得推断 delivery_received，mechanical_check 不得推断独审通过，review_opinion 不得推断 Dot 接收；缺失一律显式 missing/null。",
+    "状态机有界：至多 1 次 review dispatch、至多 1 次 rework dispatch；重复 eventId、重启、status 查询不得再发新 dispatch；无自动重试。",
+    "所有写前先验证：无效 event/顺序/冲突/损坏 journal 且无写入；退出码原样；不得用可写状态替代只读查询。",
+    "不得把本离线片说成真实托管/真实模型/真实 owner 验证、E1 全项或旧 E3 已通过；如需要扩大写集或真实能力，停报 lead。",
+    "若发现 loop 需要改 run/managed/evidence，停在本片并另报，不在本包内自行接线。"
+  ],
+  "self_check": [
+    "node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-LOOP-01.task.json --json",
+    "node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-LOOP-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-LOOP-01.md --base=\"${PF_SETUP_OID:?}\" --json",
+    "node --test tests/cli-loop.test.ts",
+    "npm run typecheck && npm run docs:check && npm run check"
+  ],
+  "experience": {
+    "note": "2026-12-23 本仓 cwd 只读检索 experience：node src/cli.ts lesson suggest --include-kit --role=builder --tag=计划/预算/状态机/重启/收件/独审/退修/幂等, --limit=5 --json，exit0；operator.state=ok，project 无直接命中，kit.state=unavailable（目录不存在，未检索）。命中 OP-004（幂等合并）与少量预算通用条目；本任务只将 OP-004 的“区分新增/未改动”思路用于事件重放测试。",
+    "candidates": [
+      {
+        "id": "OP-004",
+        "hit": "operator; tag 幂等",
+        "rule": "托管块按条目幂等合并，区分新增/未改动，不能把文件已在当成内容一致。",
+        "why": "E3 loop 需重复 eventId 不追加/不改文件、内容冲突要拒绝，且在重启后保持一致。",
+        "evidence": "operator ledger OP-004；2026-12-23 lesson suggest --include-kit --role=builder --tag=幂等"
+      }
+    ],
+    "rejected": [],
+    "added": []
+  },
+  "doc_impact": {
+    "note": "只新增 E3 离线 loop 核心/命令/测试、CLI usage 与证据回执；src/cli.ts 内更新 help 文案。不改 docs/DESIGN.md、AGENTS.md、skills 或既有文档。"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-CLI-LOOP-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ]
+  },
+  "estimate": {
+    "minutes": 150,
+    "extensionMinutes": 90,
+    "confidence": "medium",
+    "basis": "新增一个纯离线 loop reducer + journal 文件命令 + CLI 两项子命令 + 18 个以上测试；不接真实 run/model。",
+    "calls": null,
+    "tokens": null
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "authoring": {
+    "seat": "Astra",
+    "output_ref": "astra-01/PF-CLI-LOOP-01/v1",
+    "content_sha256": "e1d3a76cfaac7843de88febce6dcad56c8d699b5341b76b3c8ab8c6cf0864e3a"
+  }
+}
