@@ -1,0 +1,35 @@
+{
+  "id": "task-validate-post-fix",
+  "argv": [
+    "node",
+    "src/cli.ts",
+    "task",
+    "validate",
+    "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.task.json",
+    "--json"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+  "note": "C5 task validate for REWORK-01 task package",
+  "started_at": "2026-12-23T12:04:03.722Z",
+  "duration_ms": 272,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 0,
+  "pass": 0,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/task-validate-post-fix.stdout.log",
+    "bytes": 296,
+    "sha256": "a30af89cc0e159940e5d64cef9ad997b3bdea828935149cf3a22cc1da2d79499"
+  },
+  "stderr_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/task-validate-post-fix.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "log_normalization": "Trailing whitespace and extra trailing blank lines stripped from captured stdout/stderr logs after the run so git diff --check passes; argv, cwd, exit_code, counts and duration are unchanged."
+}

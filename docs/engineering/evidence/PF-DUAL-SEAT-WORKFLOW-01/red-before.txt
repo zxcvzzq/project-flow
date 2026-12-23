@@ -1,0 +1,707 @@
+✖ flow help and dual-seat help expose the new commands and the isolation limits (230.763542ms)
+✖ run rejects malformed plan JSON, unknown fields, bad sha and bad types with exit 2 and no state (315.577584ms)
+✖ unknown flags, missing option values and unknown subcommands exit 2 without a stack (305.762ms)
+✖ preflight rejects a builder task whose role is not builder, with no state or process (324.916209ms)
+✖ preflight rejects a reviewer task whose role is neither auditor nor reviewer (301.664625ms)
+✖ preflight rejects identical builder and reviewer task ids (319.328958ms)
+✖ preflight rejects a dirty builder workdir before any state or process (314.501584ms)
+✖ preflight rejects a builder HEAD that differs from the planned baseSha (314.877334ms)
+✖ preflight rejects an existing reviewer workdir and overlapping workdirs (362.2025ms)
+✖ preflight rejects an existing state dir and a state dir inside a workdir (312.430291ms)
+✖ successful offline run completes with two distinct seats, ordered states and handoff evidence (307.799708ms)
+✖ missing usage stays unknown/null instead of zero and each seat records its own runId and hashes (317.069333ms)
+✖ --models is forwarded to runTask and omitted --models uses the flow-run default resolution (321.202417ms)
+✖ --dry-run validates and previews without state, ledger, executor or writes (316.240459ms)
+✖ same state-dir cannot be rerun and the existing state stays byte-identical (313.492208ms)
+✖ builder failure without a delivered receipt records failed state and never starts the reviewer (309.594125ms)
+✖ builder that passes runTask but leaves uncommitted work fails clean check and does not start the reviewer (317.1915ms)
+✖ builder that commits then leaves a dirty worktree fails the clean check before reviewer starts (293.215541ms)
+✖ reviewer configured with a writable executor is rejected by the existing read-only gate and never runs (302.994584ms)
+✖ reviewer modifying a source file inside its clone fails with a stable boundary code (294.088917ms)
+✖ reviewer adding a file outside its allowed evidence/receipt fails with the same stable boundary code (301.511333ms)
+✖ reviewer tampering with the builder workdir fails with builder_workdir_mutated (297.310333ms)
+✖ reviewer receipt without or with an illegal Review conclusion fails with review_conclusion_invalid (293.152958ms)
+✖ CHANGES_REQUESTED and BLOCKED are legal completed conclusions, not execution failures or acceptance (298.837083ms)
+✖ status reads persisted success and failure states without writing and rejects missing or corrupt state with exit 2 (304.153917ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 0
+ℹ fail 25
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7815.563458
+
+✖ failing tests:
+
+test at tests/dual-seat.test.ts:431:1
+✖ flow help and dual-seat help expose the new commands and the isolation limits (230.763542ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /flow dual-seat run --plan=<file> --state-dir=<dir> \[--models=<file>\] \[--dry-run\] \[--json\]/. Input:
+
+  'project-flow 0.1.0 — command line for applying starter-kit rules to a project\n' +
+    '\n' +
+    'Usage:\n' +
+    '  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]\n' +
+    '  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]\n' +
+    '  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]\n' +
+    '  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]\n' +
+    '  flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]\n' +
+    '  flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]\n' +
+    '  flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.\n' +
+    '  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]\n' +
+    '  flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).\n' +
+    '  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n' +
+    '  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).\n' +
+    '  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.\n' +
+    '  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n' +
+    '  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]\n' +
+    '  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]\n' +
+    '  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]\n' +
+    '  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]\n' +
+    '  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]\n' +
+    '  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]\n' +
+    '  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]\n' +
+    '  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]\n' +
+    '  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]\n' +
+    '  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n' +
+    '  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]\n' +
+    '  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n' +
+    '  flow guard install [--force] [--dir=<project-dir>] [--json]\n' +
+    '  flow guard status [--dir=<project-dir>] [--json]\n' +
+    '  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]\n' +
+    '  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n' +
+    '  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]\n' +
+    '  flow evidence list [--dir=<project-dir>] [--json]\n' +
+    '  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]\n' +
+    '  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n' +
+    '  flow log prune [--keep=500] [--dir=<project-dir>] [--json]\n' +
+    '  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n' +
+    '  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]\n' +
+    '  flow doc init [--dir=<project-dir>] [--json]\n' +
+    '  flow doc check [--dir=<project-dir>] [--json]\n' +
+    '  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]\n' +
+    '  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n' +
+    '  flow planner intake --snapshot=<file> [--json]\n' +
+    '  flow help | version [--json]\n' +
+    '\n' +
+    'Notes:\n' +
+    '  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.\n' +
+    '            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.\n' +
+    '            No personal path is built in; projects that already have .flow.json are unaffected.\n' +
+    '  index     Scan first-level Markdown files and produce a "file + title" index table.\n' +
+    '            --write writes to --out; --check exits 1 when the index is stale (for gates).\n' +
+    '  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.\n' +
+    '  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];\n' +
+    '             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].\n' +
+    '             Bounded one-round receipt -> mechanical check -> review -> rework/requester receipt state machine; five separate evidence kinds:\n' +
+    '             process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.\n' +
+    '             builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;\n' +
+    '             no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.\n' +
+    '  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],\n' +
+    '             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.\n' +
+    '             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports\n' +
+    '             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,\n' +
+    '             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).\n' +
+    '             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.\n' +
+    '             Reads only --snapshot; writes no files and calls no model, network or host.\n' +
+    '  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.\n' +
+    '            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.\n' +
+    '            --repo is the resolution root for file:line (default: current directory).\n' +
+    '            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,\n' +
+    '            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.\n' +
+    '            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.\n' +
+    '            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.\n' +
+    '            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).\n' +
+    '            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).\n' +
+    '            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件\n' +
+    '            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;\n' +
+    '            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).\n' +
+    '  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.\n' +
+    '            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;\n' +
+    '            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).\n' +
+    '            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".\n' +
+    '            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical output twice.\n' +
+    '  task package  The top-level flat model is the only canonical form: id, criteria, role, objective, allowed_paths,\n' +
+    '            forbidden_paths, reviewer, read_only, review_level, doc_impact and so on all live at the same level.\n' +
+    '            doc_impact is optional, shape {update?: string[], note?: string}: update is a non-empty array,\n' +
+    '            and each entry must be a repository-relative path (absolute paths and .. s'... 21629 more characters
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:437:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'project-flow 0.1.0 — command line for applying starter-kit rules to a project\n\nUsage:\n  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]\n  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]\n  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]\n  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]\n  flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]\n  flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]\n  flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.\n  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]\n  flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).\n  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).\n  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.\n  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]\n  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]\n  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]\n  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]\n  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]\n  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]\n  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]\n  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]\n  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]\n  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]\n  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n  flow guard install [--force] [--dir=<project-dir>] [--json]\n  flow guard status [--dir=<project-dir>] [--json]\n  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]\n  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]\n  flow evidence list [--dir=<project-dir>] [--json]\n  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]\n  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n  flow log prune [--keep=500] [--dir=<project-dir>] [--json]\n  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]\n  flow doc init [--dir=<project-dir>] [--json]\n  flow doc check [--dir=<project-dir>] [--json]\n  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]\n  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n  flow planner intake --snapshot=<file> [--json]\n  flow help | version [--json]\n\nNotes:\n  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.\n            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.\n            No personal path is built in; projects that already have .flow.json are unaffected.\n  index     Scan first-level Markdown files and produce a "file + title" index table.\n            --write writes to --out; --check exits 1 when the index is stale (for gates).\n  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.\n  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];\n             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].\n             Bounded one-round receipt -> mechanical check -> review -> rework/requester receipt state machine; five separate evidence kinds:\n             process_exit, delivery_received, mechanical_check, review_opinion, requester_receipt.\n             builder/reviewer are caller-supplied labels (not authenticated); record is idempotent and fail-closed; status is read-only;\n             no spawn, no model, no network. Dispatch ids: <loopId>:review:1 and <loopId>:rework:1, each emitted at most once.\n  planner intake  Read-only projection of one explicit JSON snapshot (schemaVersion=1): requirements[],\n             approval{reference,approvedPlanSha256}, plan{id,sha256}, batch[], forks[]; digests are 64 lowercase hex.\n             Prints state=ready|blocked with stable reasons plus batchChecks/forkChecks; always reports\n             authority=advisory-reference-only, ownerConfirmationVerified=false, budgetAuthorized=false,\n             mainPlanPreserved=true. approval.reference is a caller-supplied reference only (never verified).\n             Valid snapshots exit 0 even when blocked; invalid input exits 2 without a stack trace.\n             Reads only --snapshot; writes no files and calls no model, network or host.\n  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.\n            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.\n            --repo is the resolution root for file:line (default: current directory).\n            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,\n            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.\n            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.\n            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.\n            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).\n            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).\n            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件\n            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;\n            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).\n  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.\n            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;\n            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).\n            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".\n            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical output twice.\n  task package  The top-level flat model is the only canonical form: id, criteria, role, objective, allowed_paths,\n            forbidden_paths, reviewer, read_only, review_level, doc_impact and so on all live at the same level.\n            doc_impact is optional, shape {update?: string[], note?: string}: update is a non-empty array,\n            and each entry must be a repository-relative path (absolute paths and .. s'... 21629 more characters,
+    expected: /flow dual-seat run --plan=<file> --state-dir=<dir> \[--models=<file>\] \[--dry-run\] \[--json\]/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:455:1
+✖ run rejects malformed plan JSON, unknown fields, bad sha and bad types with exit 2 and no state (315.577584ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"1c042894","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+  + actual - expected
+
+  + 'usage'
+  - 'invalid_plan_json'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:485:21
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:478:9)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'invalid_plan_json',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:493:1
+✖ unknown flags, missing option values and unknown subcommands exit 2 without a stack (305.762ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 'run'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:499:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'run',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:513:1
+✖ preflight rejects a builder task whose role is not builder, with no state or process (324.916209ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"77958c57","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+  + actual - expected
+
+  + 'usage'
+  - 'builder_role_invalid'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:519:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'builder_role_invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:525:1
+✖ preflight rejects a reviewer task whose role is neither auditor nor reviewer (301.664625ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"80431217","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+  + actual - expected
+
+  + 'usage'
+  - 'reviewer_role_invalid'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:528:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'reviewer_role_invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:533:1
+✖ preflight rejects identical builder and reviewer task ids (319.328958ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"1567d1f4","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+  + actual - expected
+
+  + 'usage'
+  - 'task_id_not_distinct'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:541:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'task_id_not_distinct',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:546:1
+✖ preflight rejects a dirty builder workdir before any state or process (314.501584ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"0b8cf312","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+  + actual - expected
+
+  + 'usage'
+  - 'builder_workdir_dirty'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:550:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'builder_workdir_dirty',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:556:1
+✖ preflight rejects a builder HEAD that differs from the planned baseSha (314.877334ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"bdbb15e7","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+  + actual - expected
+
+  + 'usage'
+  - 'builder_head_mismatch'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:562:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'builder_head_mismatch',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:567:1
+✖ preflight rejects an existing reviewer workdir and overlapping workdirs (362.2025ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"5158e1de","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+  + actual - expected
+
+  + 'usage'
+  - 'reviewer_workdir_exists'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:570:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'reviewer_workdir_exists',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:581:1
+✖ preflight rejects an existing state dir and a state dir inside a workdir (312.430291ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"0d2eb5f6","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+  + actual - expected
+
+  + 'usage'
+  - 'state_dir_exists'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:585:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'state_dir_exists',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:603:1
+✖ successful offline run completes with two distinct seats, ordered states and handoff evidence (307.799708ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"42d30637","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:606:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:718:1
+✖ missing usage stays unknown/null instead of zero and each seat records its own runId and hashes (317.069333ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"adaa5438","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:721:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:742:1
+✖ --models is forwarded to runTask and omitted --models uses the flow-run default resolution (321.202417ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"80e71d0e","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:749:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:759:1
+✖ --dry-run validates and previews without state, ledger, executor or writes (316.240459ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"8c95975c","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:763:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:779:1
+✖ same state-dir cannot be rerun and the existing state stays byte-identical (313.492208ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"118be325","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:782:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:797:1
+✖ builder failure without a delivered receipt records failed state and never starts the reviewer (309.594125ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"c95165ed","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:800:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:824:1
+✖ builder that passes runTask but leaves uncommitted work fails clean check and does not start the reviewer (317.1915ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"c19c1c0b","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:830:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:844:1
+✖ builder that commits then leaves a dirty worktree fails the clean check before reviewer starts (293.215541ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"a8fd808d","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:850:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:863:1
+✖ reviewer configured with a writable executor is rejected by the existing read-only gate and never runs (302.994584ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"82c3bc04","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:866:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:884:1
+✖ reviewer modifying a source file inside its clone fails with a stable boundary code (294.088917ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"61021ffc","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:889:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:900:1
+✖ reviewer adding a file outside its allowed evidence/receipt fails with the same stable boundary code (301.511333ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"3d904eef","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:905:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:912:1
+✖ reviewer tampering with the builder workdir fails with builder_workdir_mutated (297.310333ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"fbfb4e8f","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:917:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:925:1
+✖ reviewer receipt without or with an illegal Review conclusion fails with review_conclusion_invalid (293.152958ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"9cdfb951","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:928:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:942:1
+✖ CHANGES_REQUESTED and BLOCKED are legal completed conclusions, not execution failures or acceptance (298.837083ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"a140f008","error":{"code":"usage","message":"Unknown command: dual-seat","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:945:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:969:1
+✖ status reads persisted success and failure states without writing and rejects missing or corrupt state with exit 2 (304.153917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:971:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT_CODE=1

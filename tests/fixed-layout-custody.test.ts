@@ -745,7 +745,7 @@ const HISTORICAL_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
 // Reviewed new SHA-256 bindings for the migrated 01/02 tests inside private V' only.
 // Never refreshed dynamically from the candidate file at runtime.
 const MIGRATED_TEST_SHA256: Readonly<Record<string, string>> = Object.freeze({
-  'tests/fixed-layout.test.ts': '5c3d5e3752fad419953d4516c7b60c9c10313b3a740b8feb63309eacdda32898',
+  'tests/fixed-layout.test.ts': 'd6b24a1a9c54da02bd2596b1e1305efb9a30a200f4af902ab6c185a32060e153',
   'tests/fixed-layout-init.test.ts': 'd6c8aab7520778dcafb80ed81d69d9a1d82823ba1a07bbe3b87090affcbc3365',
 });
 

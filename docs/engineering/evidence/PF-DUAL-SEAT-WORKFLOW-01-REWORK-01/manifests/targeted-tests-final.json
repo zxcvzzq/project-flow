@@ -1,0 +1,37 @@
+{
+  "id": "targeted-tests-final",
+  "argv": [
+    "node",
+    "--test",
+    "tests/dual-seat.test.ts",
+    "tests/run.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/role-view-wiring.test.ts",
+    "tests/model-routing.test.ts",
+    "tests/routing-shadow.test.ts"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+  "note": "C5 final required targeted suite including model-routing and routing-shadow",
+  "started_at": "2026-12-23T12:20:21.287Z",
+  "duration_ms": 34874,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 148,
+  "pass": 148,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/targeted-tests-final.stdout.log",
+    "bytes": 15143,
+    "sha256": "c91f3b6d5d1a20a9a48adbafcab606e981deb2aa746365ae6704d49a1ab8546f"
+  },
+  "stderr_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/targeted-tests-final.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "log_normalization": "Trailing whitespace and extra trailing blank lines stripped from captured stdout/stderr logs after the run so git diff --check passes; argv, cwd, exit_code, counts and duration are unchanged."
+}

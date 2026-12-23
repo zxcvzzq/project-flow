@@ -1,0 +1,33 @@
+{
+  "id": "post-fix-green-targeted",
+  "argv": [
+    "node",
+    "--test",
+    "--test-name-pattern=no-estimate",
+    "tests/dual-seat.test.ts",
+    "tests/run.test.ts"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+  "started_at": "2026-12-23T11:53:38.786Z",
+  "duration_ms": 4700.39,
+  "exit_code": 0,
+  "signal": null,
+  "tests": 7,
+  "pass": 7,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/post-fix-green-targeted.stdout.log",
+    "sha256": "b306fd371c1521c193df8f0fc80c32b8923b085a7c4250cca3bebf22fd0cdd2c",
+    "bytes": 888
+  },
+  "stderr_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/post-fix-green-targeted.stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "note": "Same new-test selection after F1 guard in shared runTask. Expected green.",
+  "log_normalization": "Trailing whitespace and extra trailing blank lines stripped from captured stdout/stderr logs after the run so git diff --check passes; argv, cwd, exit_code, counts and duration are unchanged."
+}

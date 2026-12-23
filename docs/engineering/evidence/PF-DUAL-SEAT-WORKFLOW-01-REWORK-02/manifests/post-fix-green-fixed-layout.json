@@ -1,0 +1,33 @@
+{
+  "id": "post-fix-green-fixed-layout",
+  "argv": [
+    "node",
+    "--test",
+    "tests/fixed-layout.test.ts"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "Same tests/fixed-layout.test.ts after 256MiB archive buffer fix; expected green 9/9",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:02:15.967Z",
+  "ended_at": "2026-12-23T13:02:28.970Z",
+  "duration_ms": 13000,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 9,
+  "pass": 9,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/post-fix-green-fixed-layout.stdout.log",
+    "bytes": 1134,
+    "sha256": "da144f51ade050a6a892b136ba74e811ea08042151ffd2adb5b772f7e21ea24f"
+  },
+  "stderr_log": {
+    "path": "logs/post-fix-green-fixed-layout.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

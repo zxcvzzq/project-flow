@@ -1,0 +1,10 @@
+REWORK01_C3_DIAG={"exit":0,"ok":true,"payloadStatus":"completed","errorCode":null,"errorMessage":null,"stateStatus":"completed","statePhase":"done","stateCode":null,"stateMessage":null,"reviewerRunId":"7f06ef6e-000e-41b1-a47a-c90b9ffbac62","reviewerStartedEvents":1,"builderStartedEvents":1,"eventSeats":["builder","reviewer"],"reviewerResultExists":true,"stateKeys":["schemaVersion","kind","workflowId","baseSha","status","phase","code","message","error","reviewDecision","statePath","createdAt","updatedAt","endedAt","plan","builder","reviewer","handoff","protectedBaseline","seatsBySeatId"]}
+✔ REWORK-01 C3 diagnostic: no-estimate writable reviewer on this tree (882.178458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1069.877208

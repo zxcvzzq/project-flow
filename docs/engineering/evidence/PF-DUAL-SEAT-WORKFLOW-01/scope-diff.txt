@@ -1,0 +1,53 @@
+$ git diff --cached --check
+EXIT_CODE=0
+
+$ git -c core.quotePath=false diff --cached --name-status --no-renames ab1b87087837b06501fe323f6a2ffdcd9870467a
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/check-return.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/docs-check.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-after.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-attempt-1.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-attempt-2.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-attempt-3.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-attempt-4.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-attempt-5.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/npm-run-check-interrupted.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/npm-run-check.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/process-sampling-interrupted.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/process-sampling.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/receipt-helper-check.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/red-before.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/scope-diff.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/targeted-tests.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/task-validate.txt
+A	docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/typecheck.txt
+A	docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01.md
+M	src/cli.ts
+A	src/commands/dual-seat.ts
+A	src/core/dual-seat.ts
+A	tests/dual-seat.test.ts
+
+staged summary (modes):
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/check-return.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/docs-check.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-after.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-attempt-1.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-attempt-2.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-attempt-3.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-attempt-4.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/green-attempt-5.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/npm-run-check-interrupted.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/npm-run-check.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/process-sampling-interrupted.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/process-sampling.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/receipt-helper-check.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/red-before.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/scope-diff.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/targeted-tests.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/task-validate.txt
+ create mode 100644 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01/typecheck.txt
+ create mode 100644 "docs/engineering/tasks/\344\272\244\344\273\230-PF-DUAL-SEAT-WORKFLOW-01.md"
+ create mode 100644 src/commands/dual-seat.ts
+ create mode 100644 src/core/dual-seat.ts
+ create mode 100644 tests/dual-seat.test.ts
+
+binary check:

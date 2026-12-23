@@ -1,0 +1,454 @@
+✔ flow help and dual-seat help expose the new commands and the isolation limits (792.3515ms)
+✔ run rejects malformed plan JSON, unknown fields, bad sha and bad types with exit 2 and no state (2842.901791ms)
+✔ unknown flags, missing option values and unknown subcommands exit 2 without a stack (874.534084ms)
+✖ preflight rejects a builder task whose role is not builder, with no state or process (329.06625ms)
+✖ preflight rejects a reviewer task whose role is neither auditor nor reviewer (342.389792ms)
+✖ preflight rejects identical builder and reviewer task ids (316.86925ms)
+✔ preflight rejects a dirty builder workdir before any state or process (317.773625ms)
+✔ preflight rejects a builder HEAD that differs from the planned baseSha (318.043625ms)
+✔ preflight rejects an existing reviewer workdir and overlapping workdirs (663.085792ms)
+✔ preflight rejects an existing state dir and a state dir inside a workdir (621.273959ms)
+✖ successful offline run completes with two distinct seats, ordered states and handoff evidence (323.979708ms)
+✖ missing usage stays unknown/null instead of zero and each seat records its own runId and hashes (325.121875ms)
+✖ --models is forwarded to runTask and omitted --models uses the flow-run default resolution (328.082458ms)
+✖ --dry-run validates and previews without state, ledger, executor or writes (350.186292ms)
+✖ same state-dir cannot be rerun and the existing state stays byte-identical (320.512ms)
+✖ builder failure without a delivered receipt records failed state and never starts the reviewer (323.646583ms)
+✖ builder that passes runTask but leaves uncommitted work fails clean check and does not start the reviewer (341.282584ms)
+✖ builder that commits then leaves a dirty worktree fails the clean check before reviewer starts (324.024042ms)
+✖ reviewer configured with a writable executor is rejected by the existing read-only gate and never runs (323.225209ms)
+✖ reviewer modifying a source file inside its clone fails with a stable boundary code (326.186417ms)
+✖ reviewer adding a file outside its allowed evidence/receipt fails with the same stable boundary code (327.346167ms)
+✖ reviewer tampering with the builder workdir fails with builder_workdir_mutated (322.632417ms)
+✖ reviewer receipt without or with an illegal Review conclusion fails with review_conclusion_invalid (321.85725ms)
+✖ CHANGES_REQUESTED and BLOCKED are legal completed conclusions, not execution failures or acceptance (327.085833ms)
+✖ status reads persisted success and failure states without writing and rejects missing or corrupt state with exit 2 (337.969458ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 7
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12442.124083
+
+✖ failing tests:
+
+test at tests/dual-seat.test.ts:513:1
+✖ preflight rejects a builder task whose role is not builder, with no state or process (329.06625ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-1XEtnN/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-1XEtnN/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+  + actual - expected
+
+  + 'builder_task_invalid'
+  - 'builder_role_invalid'
+             ^
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:519:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'builder_task_invalid',
+    expected: 'builder_role_invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:525:1
+✖ preflight rejects a reviewer task whose role is neither auditor nor reviewer (342.389792ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-Of2YXw/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-Of2YXw/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+  + actual - expected
+
+  + 'builder_task_invalid'
+  - 'reviewer_role_invalid'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:528:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'builder_task_invalid',
+    expected: 'reviewer_role_invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:533:1
+✖ preflight rejects identical builder and reviewer task ids (316.86925ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-Wrz62Z/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-Wrz62Z/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+  + actual - expected
+
+  + 'builder_task_invalid'
+  - 'task_id_not_distinct'
+
+      at assertJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:423:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:541:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'builder_task_invalid',
+    expected: 'task_id_not_distinct',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:603:1
+✖ successful offline run completes with two distinct seats, ordered states and handoff evidence (323.979708ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-2Kr39n/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-2Kr39n/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:606:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:718:1
+✖ missing usage stays unknown/null instead of zero and each seat records its own runId and hashes (325.121875ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-60dR5F/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-60dR5F/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:721:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:742:1
+✖ --models is forwarded to runTask and omitted --models uses the flow-run default resolution (328.082458ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-66setd/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-66setd/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:749:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:759:1
+✖ --dry-run validates and previews without state, ledger, executor or writes (350.186292ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-TiBHFO/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-TiBHFO/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:763:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:779:1
+✖ same state-dir cannot be rerun and the existing state stays byte-identical (320.512ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-lfq0X2/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-lfq0X2/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:782:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:797:1
+✖ builder failure without a delivered receipt records failed state and never starts the reviewer (323.646583ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-Q6zayD/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-Q6zayD/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:800:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:824:1
+✖ builder that passes runTask but leaves uncommitted work fails clean check and does not start the reviewer (341.282584ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YZEOTI/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YZEOTI/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:830:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:844:1
+✖ builder that commits then leaves a dirty worktree fails the clean check before reviewer starts (324.024042ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7Rhtmc/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7Rhtmc/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:850:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:863:1
+✖ reviewer configured with a writable executor is rejected by the existing read-only gate and never runs (323.225209ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-vjSJaj/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-vjSJaj/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:866:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:884:1
+✖ reviewer modifying a source file inside its clone fails with a stable boundary code (326.186417ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-lNLXfM/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-lNLXfM/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:889:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:900:1
+✖ reviewer adding a file outside its allowed evidence/receipt fails with the same stable boundary code (327.346167ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-lDGHti/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-lDGHti/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:905:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:912:1
+✖ reviewer tampering with the builder workdir fails with builder_workdir_mutated (322.632417ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-TXyOuv/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-TXyOuv/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:917:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:925:1
+✖ reviewer receipt without or with an illegal Review conclusion fails with review_conclusion_invalid (321.85725ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-RXpzPJ/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-RXpzPJ/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:928:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:942:1
+✖ CHANGES_REQUESTED and BLOCKED are legal completed conclusions, not execution failures or acceptance (327.085833ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":null,"statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-XGwkkn/state/state.json","builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"builder_task_invalid","message":"invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-XGwkkn/builder-task.json: Task package field estimate.fallback must contain at least one non-empty alias."}}
+
+
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:945:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:969:1
+✖ status reads persisted success and failure states without writing and rejects missing or corrupt state with exit 2 (337.969458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:971:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,5 @@
+src/cli.ts:1069:    result = runTask({
+src/cli.ts:1386:    const result = runTask({
+src/commands/dual-seat.ts:614:      builderResult = runTask({
+src/commands/dual-seat.ts:742:      reviewerResult = runTask({
+src/commands/run.ts:615:export function runTask(options: RunOptions): RunResult {

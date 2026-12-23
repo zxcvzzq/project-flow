@@ -1,0 +1,335 @@
+✔ flow help and dual-seat help expose the new commands and the isolation limits (799.564084ms)
+✔ run rejects malformed plan JSON, unknown fields, bad sha and bad types with exit 2 and no state (2818.32975ms)
+✔ unknown flags, missing option values and unknown subcommands exit 2 without a stack (875.8265ms)
+✔ preflight rejects a builder task whose role is not builder, with no state or process (323.565459ms)
+✔ preflight rejects a reviewer task whose role is neither auditor nor reviewer (330.973125ms)
+✔ preflight rejects identical builder and reviewer task ids (327.426083ms)
+✔ preflight rejects a dirty builder workdir before any state or process (325.555125ms)
+✔ preflight rejects a builder HEAD that differs from the planned baseSha (325.3815ms)
+✔ preflight rejects an existing reviewer workdir and overlapping workdirs (650.63125ms)
+✔ preflight rejects an existing state dir and a state dir inside a workdir (654.116666ms)
+✖ successful offline run completes with two distinct seats, ordered states and handoff evidence (529.179708ms)
+✖ missing usage stays unknown/null instead of zero and each seat records its own runId and hashes (532.39725ms)
+✖ --models is forwarded to runTask and omitted --models uses the flow-run default resolution (547.860792ms)
+✔ --dry-run validates and previews without state, ledger, executor or writes (367.697792ms)
+✖ same state-dir cannot be rerun and the existing state stays byte-identical (535.25575ms)
+✔ builder failure without a delivered receipt records failed state and never starts the reviewer (392.704792ms)
+✖ builder that passes runTask but leaves uncommitted work fails clean check and does not start the reviewer (453.594625ms)
+✖ builder that commits then leaves a dirty worktree fails the clean check before reviewer starts (536.674583ms)
+✖ reviewer configured with a writable executor is rejected by the existing read-only gate and never runs (525.871458ms)
+✖ reviewer modifying a source file inside its clone fails with a stable boundary code (532.312666ms)
+✖ reviewer adding a file outside its allowed evidence/receipt fails with the same stable boundary code (525.129083ms)
+✖ reviewer tampering with the builder workdir fails with builder_workdir_mutated (518.81775ms)
+✖ reviewer receipt without or with an illegal Review conclusion fails with review_conclusion_invalid (535.370709ms)
+✖ CHANGES_REQUESTED and BLOCKED are legal completed conclusions, not execution failures or acceptance (544.106458ms)
+✖ status reads persisted success and failure states without writing and rejects missing or corrupt state with exit 2 (526.262333ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 12
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15140.123333
+
+✖ failing tests:
+
+test at tests/dual-seat.test.ts:603:1
+✖ successful offline run completes with two distinct seats, ordered states and handoff evidence (529.179708ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":"failed","phase":"builder","statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/state/state.json","baseSha":"1645edae046cf2d272c2e5d7ddab9dd9150f4e6e","reviewDecision":null,"builder":{"seatId":"seat-builder","role":"builder","taskId":"DS-FAKE-BUILD","runId":"2184b4c1-8e4a-47aa-b38e-686630863b52","profile":"builder","model":null,"modelKnown":false,"attempts":[{"index":1,"model":"builder-model","executor":"builder-exec","exitCode":0,"failure":"other","signal":"check-return reported content errors.","durationMs":79,"usage":{"schemaVersion":1,"configuredAlias":"builder-model","requested":{"provider":null,"model":null},"resolved":{"provider":null,"model":null},"tokens":{"input":null,"output":null,"cacheRead":null,"cacheWrite":null,"total":null},"source":null,"cacheAccounting":"unknown","reason":"adapter-event-stream-not-supported"}}],"usageSummary":{"attempts":1,"duplicateAttempts":0,"usageEvents":1,"duplicateEvents":0,"conflictingEvents":0,"durationMs":{"sumKnown":79,"known":1,"unknown":0,"sumOverflow":false},"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}},"cacheAccounting":{"included-in-input":0,"separate-from-input":0,"unknown":1},"byResolvedIdentity":[{"provider":null,"model":null,"usageEvents":1,"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}}}]},"usageKnown":false,"usageSource":"runTask.usageSummary","receiptPath":"docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptAbsolutePath":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder/docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptSha256":"87bec8f198ee5c18551eb92f933f4ec404c4a91872f3c638ae6c938de135555f","resultFile":"builder-result.json","resultSha256":"e48e23a7f802ddcb26e3c3a912e6ba89e3864fee45470a3eff0fc72fb1e962ef","startedAt":"2026-12-23T11:09:54.478Z","endedAt":"2026-12-23T11:09:54.676Z","workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder-book.md","gitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder/.git","head":"6bb9c2bb4da6dbb2cac5d7ba7a7f4cb64b7dbbdf","commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":"2184b4c1-8e4a-47aa-b38e-686630863b52","logicalSessionRef":"2184b4c1-8e4a-47aa-b38e-686630863b52","invocationId":null,"sessionId":null}},"reviewer":{"seatId":"seat-reviewer","role":"auditor","taskId":"DS-FAKE-REVIEW","runId":null,"profile":null,"model":null,"modelKnown":false,"attempts":[],"usageSummary":null,"usageKnown":false,"usageSource":"unavailable","receiptPath":null,"receiptAbsolutePath":null,"receiptSha256":null,"resultFile":"reviewer-result.json","resultSha256":null,"startedAt":null,"endedAt":null,"workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/reviewer","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/reviewer-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/reviewer-book.md","gitCommonDir":null,"head":null,"commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":null,"logicalSessionRef":null,"invocationId":null,"sessionId":null}},"seatsBySeatId":{"seat-builder":{"seatId":"seat-builder","role":"builder","taskId":"DS-FAKE-BUILD","runId":"2184b4c1-8e4a-47aa-b38e-686630863b52","profile":"builder","model":null,"modelKnown":false,"attempts":[{"index":1,"model":"builder-model","executor":"builder-exec","exitCode":0,"failure":"other","signal":"check-return reported content errors.","durationMs":79,"usage":{"schemaVersion":1,"configuredAlias":"builder-model","requested":{"provider":null,"model":null},"resolved":{"provider":null,"model":null},"tokens":{"input":null,"output":null,"cacheRead":null,"cacheWrite":null,"total":null},"source":null,"cacheAccounting":"unknown","reason":"adapter-event-stream-not-supported"}}],"usageSummary":{"attempts":1,"duplicateAttempts":0,"usageEvents":1,"duplicateEvents":0,"conflictingEvents":0,"durationMs":{"sumKnown":79,"known":1,"unknown":0,"sumOverflow":false},"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}},"cacheAccounting":{"included-in-input":0,"separate-from-input":0,"unknown":1},"byResolvedIdentity":[{"provider":null,"model":null,"usageEvents":1,"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}}}]},"usageKnown":false,"usageSource":"runTask.usageSummary","receiptPath":"docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptAbsolutePath":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder/docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptSha256":"87bec8f198ee5c18551eb92f933f4ec404c4a91872f3c638ae6c938de135555f","resultFile":"builder-result.json","resultSha256":"e48e23a7f802ddcb26e3c3a912e6ba89e3864fee45470a3eff0fc72fb1e962ef","startedAt":"2026-12-23T11:09:54.478Z","endedAt":"2026-12-23T11:09:54.676Z","workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder-book.md","gitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder/.git","head":"6bb9c2bb4da6dbb2cac5d7ba7a7f4cb64b7dbbdf","commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":"2184b4c1-8e4a-47aa-b38e-686630863b52","logicalSessionRef":"2184b4c1-8e4a-47aa-b38e-686630863b52","invocationId":null,"sessionId":null}},"seat-reviewer":{"seatId":"seat-reviewer","role":"auditor","taskId":"DS-FAKE-REVIEW","runId":null,"profile":null,"model":null,"modelKnown":false,"attempts":[],"usageSummary":null,"usageKnown":false,"usageSource":"unavailable","receiptPath":null,"receiptAbsolutePath":null,"receiptSha256":null,"resultFile":"reviewer-result.json","resultSha256":null,"startedAt":null,"endedAt":null,"workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/reviewer","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/reviewer-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/reviewer-book.md","gitCommonDir":null,"head":null,"commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":null,"logicalSessionRef":null,"invocationId":null,"sessionId":null}}},"handoff":{"builderCommit":null,"reviewerBaseHead":null,"reviewHead":null,"builderGitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-8XCcH5/builder/.git","reviewerGitCommonDir":null},"protectedBaseline":null,"error":{"code":"builder_not_delivered","message":"builder runTask did not deliver: ok=false delivered=true checkReturn.exitCode=1"}}
+
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:606:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:718:1
+✖ missing usage stays unknown/null instead of zero and each seat records its own runId and hashes (532.39725ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":"failed","phase":"builder","statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/state/state.json","baseSha":"1645edae046cf2d272c2e5d7ddab9dd9150f4e6e","reviewDecision":null,"builder":{"seatId":"seat-builder","role":"builder","taskId":"DS-FAKE-BUILD","runId":"9b273499-5b5a-4b0b-8bbc-6113230d0090","profile":"builder","model":null,"modelKnown":false,"attempts":[{"index":1,"model":"builder-model","executor":"builder-exec","exitCode":0,"failure":"other","signal":"check-return reported content errors.","durationMs":85,"usage":{"schemaVersion":1,"configuredAlias":"builder-model","requested":{"provider":null,"model":null},"resolved":{"provider":null,"model":null},"tokens":{"input":null,"output":null,"cacheRead":null,"cacheWrite":null,"total":null},"source":null,"cacheAccounting":"unknown","reason":"adapter-event-stream-not-supported"}}],"usageSummary":{"attempts":1,"duplicateAttempts":0,"usageEvents":1,"duplicateEvents":0,"conflictingEvents":0,"durationMs":{"sumKnown":85,"known":1,"unknown":0,"sumOverflow":false},"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}},"cacheAccounting":{"included-in-input":0,"separate-from-input":0,"unknown":1},"byResolvedIdentity":[{"provider":null,"model":null,"usageEvents":1,"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}}}]},"usageKnown":false,"usageSource":"runTask.usageSummary","receiptPath":"docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptAbsolutePath":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder/docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptSha256":"87bec8f198ee5c18551eb92f933f4ec404c4a91872f3c638ae6c938de135555f","resultFile":"builder-result.json","resultSha256":"2951109e55c20de5a626783b0f1411c6ae81f6f6ed0ac29a51d20aa31c9b1e42","startedAt":"2026-12-23T11:09:55.005Z","endedAt":"2026-12-23T11:09:55.209Z","workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder-book.md","gitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder/.git","head":"858340f91e12f3627549f99487dcfb9589e25317","commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":"9b273499-5b5a-4b0b-8bbc-6113230d0090","logicalSessionRef":"9b273499-5b5a-4b0b-8bbc-6113230d0090","invocationId":null,"sessionId":null}},"reviewer":{"seatId":"seat-reviewer","role":"auditor","taskId":"DS-FAKE-REVIEW","runId":null,"profile":null,"model":null,"modelKnown":false,"attempts":[],"usageSummary":null,"usageKnown":false,"usageSource":"unavailable","receiptPath":null,"receiptAbsolutePath":null,"receiptSha256":null,"resultFile":"reviewer-result.json","resultSha256":null,"startedAt":null,"endedAt":null,"workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/reviewer","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/reviewer-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/reviewer-book.md","gitCommonDir":null,"head":null,"commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":null,"logicalSessionRef":null,"invocationId":null,"sessionId":null}},"seatsBySeatId":{"seat-builder":{"seatId":"seat-builder","role":"builder","taskId":"DS-FAKE-BUILD","runId":"9b273499-5b5a-4b0b-8bbc-6113230d0090","profile":"builder","model":null,"modelKnown":false,"attempts":[{"index":1,"model":"builder-model","executor":"builder-exec","exitCode":0,"failure":"other","signal":"check-return reported content errors.","durationMs":85,"usage":{"schemaVersion":1,"configuredAlias":"builder-model","requested":{"provider":null,"model":null},"resolved":{"provider":null,"model":null},"tokens":{"input":null,"output":null,"cacheRead":null,"cacheWrite":null,"total":null},"source":null,"cacheAccounting":"unknown","reason":"adapter-event-stream-not-supported"}}],"usageSummary":{"attempts":1,"duplicateAttempts":0,"usageEvents":1,"duplicateEvents":0,"conflictingEvents":0,"durationMs":{"sumKnown":85,"known":1,"unknown":0,"sumOverflow":false},"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}},"cacheAccounting":{"included-in-input":0,"separate-from-input":0,"unknown":1},"byResolvedIdentity":[{"provider":null,"model":null,"usageEvents":1,"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}}}]},"usageKnown":false,"usageSource":"runTask.usageSummary","receiptPath":"docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptAbsolutePath":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder/docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptSha256":"87bec8f198ee5c18551eb92f933f4ec404c4a91872f3c638ae6c938de135555f","resultFile":"builder-result.json","resultSha256":"2951109e55c20de5a626783b0f1411c6ae81f6f6ed0ac29a51d20aa31c9b1e42","startedAt":"2026-12-23T11:09:55.005Z","endedAt":"2026-12-23T11:09:55.209Z","workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder-book.md","gitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder/.git","head":"858340f91e12f3627549f99487dcfb9589e25317","commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":"9b273499-5b5a-4b0b-8bbc-6113230d0090","logicalSessionRef":"9b273499-5b5a-4b0b-8bbc-6113230d0090","invocationId":null,"sessionId":null}},"seat-reviewer":{"seatId":"seat-reviewer","role":"auditor","taskId":"DS-FAKE-REVIEW","runId":null,"profile":null,"model":null,"modelKnown":false,"attempts":[],"usageSummary":null,"usageKnown":false,"usageSource":"unavailable","receiptPath":null,"receiptAbsolutePath":null,"receiptSha256":null,"resultFile":"reviewer-result.json","resultSha256":null,"startedAt":null,"endedAt":null,"workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/reviewer","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/reviewer-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/reviewer-book.md","gitCommonDir":null,"head":null,"commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":null,"logicalSessionRef":null,"invocationId":null,"sessionId":null}}},"handoff":{"builderCommit":null,"reviewerBaseHead":null,"reviewHead":null,"builderGitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-R6dX4b/builder/.git","reviewerGitCommonDir":null},"protectedBaseline":null,"error":{"code":"builder_not_delivered","message":"builder runTask did not deliver: ok=false delivered=true checkReturn.exitCode=1"}}
+
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:721:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:742:1
+✖ --models is forwarded to runTask and omitted --models uses the flow-run default resolution (547.860792ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":"failed","phase":"builder","statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/state/state.json","baseSha":"0ad31425fa484b17822bac419f3166cac77c5421","reviewDecision":null,"builder":{"seatId":"seat-builder","role":"builder","taskId":"DS-FAKE-BUILD","runId":"802874bc-95e8-4212-9348-0b9fa05836ac","profile":"builder","model":null,"modelKnown":false,"attempts":[{"index":1,"model":"builder-model","executor":"builder-exec","exitCode":0,"failure":"other","signal":"check-return reported content errors.","durationMs":73,"usage":{"schemaVersion":1,"configuredAlias":"builder-model","requested":{"provider":null,"model":null},"resolved":{"provider":null,"model":null},"tokens":{"input":null,"output":null,"cacheRead":null,"cacheWrite":null,"total":null},"source":null,"cacheAccounting":"unknown","reason":"adapter-event-stream-not-supported"}}],"usageSummary":{"attempts":1,"duplicateAttempts":0,"usageEvents":1,"duplicateEvents":0,"conflictingEvents":0,"durationMs":{"sumKnown":73,"known":1,"unknown":0,"sumOverflow":false},"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}},"cacheAccounting":{"included-in-input":0,"separate-from-input":0,"unknown":1},"byResolvedIdentity":[{"provider":null,"model":null,"usageEvents":1,"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}}}]},"usageKnown":false,"usageSource":"runTask.usageSummary","receiptPath":"docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptAbsolutePath":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder/docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptSha256":"87bec8f198ee5c18551eb92f933f4ec404c4a91872f3c638ae6c938de135555f","resultFile":"builder-result.json","resultSha256":"7622f2a8cb9458b6555612c4aedd4efa5d1e54b8dbf3160624a4f0f6e486e068","startedAt":"2026-12-23T11:09:55.544Z","endedAt":"2026-12-23T11:09:55.757Z","workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder-book.md","gitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder/.git","head":"8dc691fc3cd2e9a468f7afe64c1ef627d6f0e3d6","commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":"802874bc-95e8-4212-9348-0b9fa05836ac","logicalSessionRef":"802874bc-95e8-4212-9348-0b9fa05836ac","invocationId":null,"sessionId":null}},"reviewer":{"seatId":"seat-reviewer","role":"auditor","taskId":"DS-FAKE-REVIEW","runId":null,"profile":null,"model":null,"modelKnown":false,"attempts":[],"usageSummary":null,"usageKnown":false,"usageSource":"unavailable","receiptPath":null,"receiptAbsolutePath":null,"receiptSha256":null,"resultFile":"reviewer-result.json","resultSha256":null,"startedAt":null,"endedAt":null,"workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/reviewer","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/reviewer-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/reviewer-book.md","gitCommonDir":null,"head":null,"commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":null,"logicalSessionRef":null,"invocationId":null,"sessionId":null}},"seatsBySeatId":{"seat-builder":{"seatId":"seat-builder","role":"builder","taskId":"DS-FAKE-BUILD","runId":"802874bc-95e8-4212-9348-0b9fa05836ac","profile":"builder","model":null,"modelKnown":false,"attempts":[{"index":1,"model":"builder-model","executor":"builder-exec","exitCode":0,"failure":"other","signal":"check-return reported content errors.","durationMs":73,"usage":{"schemaVersion":1,"configuredAlias":"builder-model","requested":{"provider":null,"model":null},"resolved":{"provider":null,"model":null},"tokens":{"input":null,"output":null,"cacheRead":null,"cacheWrite":null,"total":null},"source":null,"cacheAccounting":"unknown","reason":"adapter-event-stream-not-supported"}}],"usageSummary":{"attempts":1,"duplicateAttempts":0,"usageEvents":1,"duplicateEvents":0,"conflictingEvents":0,"durationMs":{"sumKnown":73,"known":1,"unknown":0,"sumOverflow":false},"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}},"cacheAccounting":{"included-in-input":0,"separate-from-input":0,"unknown":1},"byResolvedIdentity":[{"provider":null,"model":null,"usageEvents":1,"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}}}]},"usageKnown":false,"usageSource":"runTask.usageSummary","receiptPath":"docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptAbsolutePath":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder/docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptSha256":"87bec8f198ee5c18551eb92f933f4ec404c4a91872f3c638ae6c938de135555f","resultFile":"builder-result.json","resultSha256":"7622f2a8cb9458b6555612c4aedd4efa5d1e54b8dbf3160624a4f0f6e486e068","startedAt":"2026-12-23T11:09:55.544Z","endedAt":"2026-12-23T11:09:55.757Z","workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder-book.md","gitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder/.git","head":"8dc691fc3cd2e9a468f7afe64c1ef627d6f0e3d6","commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":"802874bc-95e8-4212-9348-0b9fa05836ac","logicalSessionRef":"802874bc-95e8-4212-9348-0b9fa05836ac","invocationId":null,"sessionId":null}},"seat-reviewer":{"seatId":"seat-reviewer","role":"auditor","taskId":"DS-FAKE-REVIEW","runId":null,"profile":null,"model":null,"modelKnown":false,"attempts":[],"usageSummary":null,"usageKnown":false,"usageSource":"unavailable","receiptPath":null,"receiptAbsolutePath":null,"receiptSha256":null,"resultFile":"reviewer-result.json","resultSha256":null,"startedAt":null,"endedAt":null,"workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/reviewer","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/reviewer-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/reviewer-book.md","gitCommonDir":null,"head":null,"commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":null,"logicalSessionRef":null,"invocationId":null,"sessionId":null}}},"handoff":{"builderCommit":null,"reviewerBaseHead":null,"reviewHead":null,"builderGitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-7ByFrp/builder/.git","reviewerGitCommonDir":null},"protectedBaseline":null,"error":{"code":"builder_not_delivered","message":"builder runTask did not deliver: ok=false delivered=true checkReturn.exitCode=1"}}
+
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:749:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:779:1
+✖ same state-dir cannot be rerun and the existing state stays byte-identical (535.25575ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":"failed","phase":"builder","statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/state/state.json","baseSha":"adb74b9576524b911d725c1e35d2615c327ca086","reviewDecision":null,"builder":{"seatId":"seat-builder","role":"builder","taskId":"DS-FAKE-BUILD","runId":"80334301-4ed2-405b-a1b2-92229c908dcc","profile":"builder","model":null,"modelKnown":false,"attempts":[{"index":1,"model":"builder-model","executor":"builder-exec","exitCode":0,"failure":"other","signal":"check-return reported content errors.","durationMs":81,"usage":{"schemaVersion":1,"configuredAlias":"builder-model","requested":{"provider":null,"model":null},"resolved":{"provider":null,"model":null},"tokens":{"input":null,"output":null,"cacheRead":null,"cacheWrite":null,"total":null},"source":null,"cacheAccounting":"unknown","reason":"adapter-event-stream-not-supported"}}],"usageSummary":{"attempts":1,"duplicateAttempts":0,"usageEvents":1,"duplicateEvents":0,"conflictingEvents":0,"durationMs":{"sumKnown":81,"known":1,"unknown":0,"sumOverflow":false},"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}},"cacheAccounting":{"included-in-input":0,"separate-from-input":0,"unknown":1},"byResolvedIdentity":[{"provider":null,"model":null,"usageEvents":1,"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}}}]},"usageKnown":false,"usageSource":"runTask.usageSummary","receiptPath":"docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptAbsolutePath":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder/docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptSha256":"87bec8f198ee5c18551eb92f933f4ec404c4a91872f3c638ae6c938de135555f","resultFile":"builder-result.json","resultSha256":"321bd209d91ae4dca013ad2f7b860a1256716896b8067e45f21419959eae5685","startedAt":"2026-12-23T11:09:56.455Z","endedAt":"2026-12-23T11:09:56.659Z","workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder-book.md","gitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder/.git","head":"726ff0fc32135967055d5b07e159062dff76359b","commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":"80334301-4ed2-405b-a1b2-92229c908dcc","logicalSessionRef":"80334301-4ed2-405b-a1b2-92229c908dcc","invocationId":null,"sessionId":null}},"reviewer":{"seatId":"seat-reviewer","role":"auditor","taskId":"DS-FAKE-REVIEW","runId":null,"profile":null,"model":null,"modelKnown":false,"attempts":[],"usageSummary":null,"usageKnown":false,"usageSource":"unavailable","receiptPath":null,"receiptAbsolutePath":null,"receiptSha256":null,"resultFile":"reviewer-result.json","resultSha256":null,"startedAt":null,"endedAt":null,"workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/reviewer","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/reviewer-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/reviewer-book.md","gitCommonDir":null,"head":null,"commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":null,"logicalSessionRef":null,"invocationId":null,"sessionId":null}},"seatsBySeatId":{"seat-builder":{"seatId":"seat-builder","role":"builder","taskId":"DS-FAKE-BUILD","runId":"80334301-4ed2-405b-a1b2-92229c908dcc","profile":"builder","model":null,"modelKnown":false,"attempts":[{"index":1,"model":"builder-model","executor":"builder-exec","exitCode":0,"failure":"other","signal":"check-return reported content errors.","durationMs":81,"usage":{"schemaVersion":1,"configuredAlias":"builder-model","requested":{"provider":null,"model":null},"resolved":{"provider":null,"model":null},"tokens":{"input":null,"output":null,"cacheRead":null,"cacheWrite":null,"total":null},"source":null,"cacheAccounting":"unknown","reason":"adapter-event-stream-not-supported"}}],"usageSummary":{"attempts":1,"duplicateAttempts":0,"usageEvents":1,"duplicateEvents":0,"conflictingEvents":0,"durationMs":{"sumKnown":81,"known":1,"unknown":0,"sumOverflow":false},"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}},"cacheAccounting":{"included-in-input":0,"separate-from-input":0,"unknown":1},"byResolvedIdentity":[{"provider":null,"model":null,"usageEvents":1,"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}}}]},"usageKnown":false,"usageSource":"runTask.usageSummary","receiptPath":"docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptAbsolutePath":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder/docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptSha256":"87bec8f198ee5c18551eb92f933f4ec404c4a91872f3c638ae6c938de135555f","resultFile":"builder-result.json","resultSha256":"321bd209d91ae4dca013ad2f7b860a1256716896b8067e45f21419959eae5685","startedAt":"2026-12-23T11:09:56.455Z","endedAt":"2026-12-23T11:09:56.659Z","workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder-book.md","gitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder/.git","head":"726ff0fc32135967055d5b07e159062dff76359b","commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":"80334301-4ed2-405b-a1b2-92229c908dcc","logicalSessionRef":"80334301-4ed2-405b-a1b2-92229c908dcc","invocationId":null,"sessionId":null}},"seat-reviewer":{"seatId":"seat-reviewer","role":"auditor","taskId":"DS-FAKE-REVIEW","runId":null,"profile":null,"model":null,"modelKnown":false,"attempts":[],"usageSummary":null,"usageKnown":false,"usageSource":"unavailable","receiptPath":null,"receiptAbsolutePath":null,"receiptSha256":null,"resultFile":"reviewer-result.json","resultSha256":null,"startedAt":null,"endedAt":null,"workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/reviewer","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/reviewer-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/reviewer-book.md","gitCommonDir":null,"head":null,"commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":null,"logicalSessionRef":null,"invocationId":null,"sessionId":null}}},"handoff":{"builderCommit":null,"reviewerBaseHead":null,"reviewHead":null,"builderGitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-YzeP7m/builder/.git","reviewerGitCommonDir":null},"protectedBaseline":null,"error":{"code":"builder_not_delivered","message":"builder runTask did not deliver: ok=false delivered=true checkReturn.exitCode=1"}}
+
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:782:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:824:1
+✖ builder that passes runTask but leaves uncommitted work fails clean check and does not start the reviewer (453.594625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'builder_not_delivered'
+  - 'builder_workdir_not_clean'
+             ^
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:834:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'builder_not_delivered',
+    expected: 'builder_workdir_not_clean',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:844:1
+✖ builder that commits then leaves a dirty worktree fails the clean check before reviewer starts (536.674583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'builder_not_delivered'
+  - 'builder_workdir_not_clean'
+             ^
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:854:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'builder_not_delivered',
+    expected: 'builder_workdir_not_clean',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:863:1
+✖ reviewer configured with a writable executor is rejected by the existing read-only gate and never runs (525.871458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'builder_not_delivered'
+  - 'reviewer_readonly_gate'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:869:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'builder_not_delivered',
+    expected: 'reviewer_readonly_gate',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:884:1
+✖ reviewer modifying a source file inside its clone fails with a stable boundary code (532.312666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'builder_not_delivered'
+  - 'reviewer_boundary_violation'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:892:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'builder_not_delivered',
+    expected: 'reviewer_boundary_violation',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:900:1
+✖ reviewer adding a file outside its allowed evidence/receipt fails with the same stable boundary code (525.129083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'builder_not_delivered'
+  - 'reviewer_boundary_violation'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:908:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'builder_not_delivered',
+    expected: 'reviewer_boundary_violation',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:912:1
+✖ reviewer tampering with the builder workdir fails with builder_workdir_mutated (518.81775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'builder_not_delivered'
+  - 'builder_workdir_mutated'
+             ^
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:920:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'builder_not_delivered',
+    expected: 'builder_workdir_mutated',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:925:1
+✖ reviewer receipt without or with an illegal Review conclusion fails with review_conclusion_invalid (535.370709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'builder_not_delivered'
+  - 'review_conclusion_invalid'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:931:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'builder_not_delivered',
+    expected: 'review_conclusion_invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:942:1
+✖ CHANGES_REQUESTED and BLOCKED are legal completed conclusions, not execution failures or acceptance (544.106458ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"command":"run","workflowId":"wf-ds-fake-build","status":"failed","phase":"builder","statePath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/state/state.json","baseSha":"be4bea02de5d0301c010a5da6291f78e8d3481c9","reviewDecision":null,"builder":{"seatId":"seat-builder","role":"builder","taskId":"DS-FAKE-BUILD","runId":"93b13587-5058-4ae6-ae04-d7dd8bd631a9","profile":"builder","model":null,"modelKnown":false,"attempts":[{"index":1,"model":"builder-model","executor":"builder-exec","exitCode":0,"failure":"other","signal":"check-return reported content errors.","durationMs":80,"usage":{"schemaVersion":1,"configuredAlias":"builder-model","requested":{"provider":null,"model":null},"resolved":{"provider":null,"model":null},"tokens":{"input":null,"output":null,"cacheRead":null,"cacheWrite":null,"total":null},"source":null,"cacheAccounting":"unknown","reason":"adapter-event-stream-not-supported"}}],"usageSummary":{"attempts":1,"duplicateAttempts":0,"usageEvents":1,"duplicateEvents":0,"conflictingEvents":0,"durationMs":{"sumKnown":80,"known":1,"unknown":0,"sumOverflow":false},"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}},"cacheAccounting":{"included-in-input":0,"separate-from-input":0,"unknown":1},"byResolvedIdentity":[{"provider":null,"model":null,"usageEvents":1,"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}}}]},"usageKnown":false,"usageSource":"runTask.usageSummary","receiptPath":"docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptAbsolutePath":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder/docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptSha256":"87bec8f198ee5c18551eb92f933f4ec404c4a91872f3c638ae6c938de135555f","resultFile":"builder-result.json","resultSha256":"f1683d4effee9a5b22ba19c4630f4f825325b4ad53f663cb5c26312c8c4c49bf","startedAt":"2026-12-23T11:10:01.022Z","endedAt":"2026-12-23T11:10:01.226Z","workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder-book.md","gitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder/.git","head":"1c8b2028be89b51b68c05cdba0ae14d385191123","commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":"93b13587-5058-4ae6-ae04-d7dd8bd631a9","logicalSessionRef":"93b13587-5058-4ae6-ae04-d7dd8bd631a9","invocationId":null,"sessionId":null}},"reviewer":{"seatId":"seat-reviewer","role":"auditor","taskId":"DS-FAKE-REVIEW","runId":null,"profile":null,"model":null,"modelKnown":false,"attempts":[],"usageSummary":null,"usageKnown":false,"usageSource":"unavailable","receiptPath":null,"receiptAbsolutePath":null,"receiptSha256":null,"resultFile":"reviewer-result.json","resultSha256":null,"startedAt":null,"endedAt":null,"workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/reviewer","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/reviewer-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/reviewer-book.md","gitCommonDir":null,"head":null,"commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":null,"logicalSessionRef":null,"invocationId":null,"sessionId":null}},"seatsBySeatId":{"seat-builder":{"seatId":"seat-builder","role":"builder","taskId":"DS-FAKE-BUILD","runId":"93b13587-5058-4ae6-ae04-d7dd8bd631a9","profile":"builder","model":null,"modelKnown":false,"attempts":[{"index":1,"model":"builder-model","executor":"builder-exec","exitCode":0,"failure":"other","signal":"check-return reported content errors.","durationMs":80,"usage":{"schemaVersion":1,"configuredAlias":"builder-model","requested":{"provider":null,"model":null},"resolved":{"provider":null,"model":null},"tokens":{"input":null,"output":null,"cacheRead":null,"cacheWrite":null,"total":null},"source":null,"cacheAccounting":"unknown","reason":"adapter-event-stream-not-supported"}}],"usageSummary":{"attempts":1,"duplicateAttempts":0,"usageEvents":1,"duplicateEvents":0,"conflictingEvents":0,"durationMs":{"sumKnown":80,"known":1,"unknown":0,"sumOverflow":false},"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}},"cacheAccounting":{"included-in-input":0,"separate-from-input":0,"unknown":1},"byResolvedIdentity":[{"provider":null,"model":null,"usageEvents":1,"metrics":{"input":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"output":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheRead":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"cacheWrite":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false},"total":{"sumKnown":null,"known":0,"unknown":1,"sumOverflow":false}}}]},"usageKnown":false,"usageSource":"runTask.usageSummary","receiptPath":"docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptAbsolutePath":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder/docs/engineering/tasks/交付-DS-FAKE-BUILD.md","receiptSha256":"87bec8f198ee5c18551eb92f933f4ec404c4a91872f3c638ae6c938de135555f","resultFile":"builder-result.json","resultSha256":"f1683d4effee9a5b22ba19c4630f4f825325b4ad53f663cb5c26312c8c4c49bf","startedAt":"2026-12-23T11:10:01.022Z","endedAt":"2026-12-23T11:10:01.226Z","workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder-book.md","gitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder/.git","head":"1c8b2028be89b51b68c05cdba0ae14d385191123","commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":"93b13587-5058-4ae6-ae04-d7dd8bd631a9","logicalSessionRef":"93b13587-5058-4ae6-ae04-d7dd8bd631a9","invocationId":null,"sessionId":null}},"seat-reviewer":{"seatId":"seat-reviewer","role":"auditor","taskId":"DS-FAKE-REVIEW","runId":null,"profile":null,"model":null,"modelKnown":false,"attempts":[],"usageSummary":null,"usageKnown":false,"usageSource":"unavailable","receiptPath":null,"receiptAbsolutePath":null,"receiptSha256":null,"resultFile":"reviewer-result.json","resultSha256":null,"startedAt":null,"endedAt":null,"workdir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/reviewer","taskPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/reviewer-task.json","bookPath":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/reviewer-book.md","gitCommonDir":null,"head":null,"commit":null,"baseHead":null,"reviewHead":null,"invocationId":null,"sessionId":null,"session":{"source":"runId","runId":null,"logicalSessionRef":null,"invocationId":null,"sessionId":null}}},"handoff":{"builderCommit":null,"reviewerBaseHead":null,"reviewHead":null,"builderGitCommonDir":"/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/flow-dual-seat-bX7VHt/builder/.git","reviewerGitCommonDir":null},"protectedBaseline":null,"error":{"code":"builder_not_delivered","message":"builder runTask did not deliver: ok=false delivered=true checkReturn.exitCode=1"}}
+
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:945:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:969:1
+✖ status reads persisted success and failure states without writing and rejects missing or corrupt state with exit 2 (526.262333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:971:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

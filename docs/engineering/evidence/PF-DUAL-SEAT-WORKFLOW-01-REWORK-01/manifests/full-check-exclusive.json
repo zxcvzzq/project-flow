@@ -1,0 +1,32 @@
+{
+  "id": "full-check-exclusive",
+  "argv": [
+    "npm",
+    "run",
+    "check"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+  "note": "C5 exclusive npm run check (OP-008); process sampling /private/tmp/pf-rework-fullcheck-sampling.log",
+  "started_at": "2026-12-23T11:57:54.883Z",
+  "duration_ms": 341406,
+  "exit_code": 1,
+  "signal": null,
+  "error": null,
+  "tests": 2503,
+  "pass": 2500,
+  "fail": 3,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/full-check-exclusive.stdout.log",
+    "bytes": 312529,
+    "sha256": "887e90b748e336e3596a8c0df979128f2e9ca65f96f0b1688cbec79fe20ae600"
+  },
+  "stderr_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/full-check-exclusive.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "log_normalization": "Trailing whitespace and extra trailing blank lines stripped from captured stdout/stderr logs after the run so git diff --check passes; argv, cwd, exit_code, counts and duration are unchanged."
+}

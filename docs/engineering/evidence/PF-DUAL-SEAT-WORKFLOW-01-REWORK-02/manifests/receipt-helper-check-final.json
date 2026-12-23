@@ -1,0 +1,36 @@
+{
+  "id": "receipt-helper-check-final",
+  "argv": [
+    "node",
+    "src/tools/receipt-helper.ts",
+    "check",
+    "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.task.json",
+    "--receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md",
+    "--json"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "C6 receipt-helper check final preflight",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:30:03.672Z",
+  "ended_at": "2026-12-23T13:30:03.764Z",
+  "duration_ms": 90,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 0,
+  "pass": 0,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/receipt-helper-check-final.stdout.log",
+    "bytes": 532,
+    "sha256": "b96b2a90ad9b21d804e343333cad86b3a694ba049ac1f44783f5665861354b06"
+  },
+  "stderr_log": {
+    "path": "logs/receipt-helper-check-final.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

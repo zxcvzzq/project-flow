@@ -83,7 +83,8 @@ function project(t: TestContext) {
   const modelsFile = join(dir, 'explicit-models.json');
   const config = {
     schemaVersion: 1,
-    executors: { fake: { command: [process.execPath, '-e', FAKE_EXECUTOR, '{model}', '{receipt}'] } },
+    // REWORK-01 C4: audit-pool assertions use a read-only fake executor; writable review gate is covered in run/dual-seat tests.
+    executors: { fake: { readOnly: true, command: [process.execPath, '-e', FAKE_EXECUTOR, '{model}', '{receipt}'] } },
     models: {
       first: { executor: 'fake', model: 'fake-a', effort: 'low' },
       second: { executor: 'fake', model: 'fake-b' },

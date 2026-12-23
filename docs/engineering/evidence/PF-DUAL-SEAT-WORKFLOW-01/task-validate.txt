@@ -1,0 +1,5 @@
+$ node src/cli.ts task validate --task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01.task.json --json
+started: 2026-12-23T19:12:37+0800
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01.task.json","id":"PF-DUAL-SEAT-WORKFLOW-01","role":"builder","head":"5de26f6f11c7937a2bdf79627a606ea896cfef5c","base":"ab1b87087837b06501fe323f6a2ffdcd9870467a","errors":[],"warnings":[]}
+ended: 2026-12-23T19:12:38+0800
+EXIT_CODE=0

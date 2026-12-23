@@ -1,0 +1,38 @@
+{
+  "id": "targeted-6-files",
+  "argv": [
+    "node",
+    "--test",
+    "tests/dual-seat.test.ts",
+    "tests/run.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/role-view-wiring.test.ts",
+    "tests/model-routing.test.ts",
+    "tests/routing-shadow.test.ts"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "C3 six core regression files after F3 fix",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:02:29.020Z",
+  "ended_at": "2026-12-23T13:03:02.449Z",
+  "duration_ms": 33427,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 148,
+  "pass": 148,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/targeted-6-files.stdout.log",
+    "bytes": 15145,
+    "sha256": "3c993de5033fb67b3957e2ec210f79086fec1da09c70b0f37726ae346fed6e57"
+  },
+  "stderr_log": {
+    "path": "logs/targeted-6-files.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

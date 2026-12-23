@@ -1,0 +1,119 @@
+✔ flow help and dual-seat help expose the new commands and the isolation limits (777.654917ms)
+✔ run rejects malformed plan JSON, unknown fields, bad sha and bad types with exit 2 and no state (2845.610416ms)
+✔ unknown flags, missing option values and unknown subcommands exit 2 without a stack (879.301125ms)
+✔ preflight rejects a builder task whose role is not builder, with no state or process (322.850792ms)
+✔ preflight rejects a reviewer task whose role is neither auditor nor reviewer (327.203916ms)
+✔ preflight rejects identical builder and reviewer task ids (327.456333ms)
+✔ preflight rejects a dirty builder workdir before any state or process (328.976209ms)
+✔ preflight rejects a builder HEAD that differs from the planned baseSha (315.524792ms)
+✔ preflight rejects an existing reviewer workdir and overlapping workdirs (645.007375ms)
+✔ preflight rejects an existing state dir and a state dir inside a workdir (624.573208ms)
+✖ successful offline run completes with two distinct seats, ordered states and handoff evidence (782.710958ms)
+✖ missing usage stays unknown/null instead of zero and each seat records its own runId and hashes (738.43125ms)
+✔ --models is forwarded to runTask and omitted --models uses the flow-run default resolution (1502.626833ms)
+✔ --dry-run validates and previews without state, ledger, executor or writes (351.020416ms)
+✔ same state-dir cannot be rerun and the existing state stays byte-identical (1041.348ms)
+✔ builder failure without a delivered receipt records failed state and never starts the reviewer (406.2285ms)
+✔ builder that passes runTask but leaves uncommitted work fails clean check and does not start the reviewer (469.082041ms)
+✔ builder that commits then leaves a dirty worktree fails the clean check before reviewer starts (538.083833ms)
+✔ reviewer configured with a writable executor is rejected by the existing read-only gate and never runs (626.821125ms)
+✔ reviewer modifying a source file inside its clone fails with a stable boundary code (761.838333ms)
+✔ reviewer adding a file outside its allowed evidence/receipt fails with the same stable boundary code (744.46275ms)
+✔ reviewer tampering with the builder workdir fails with builder_workdir_mutated (750.0615ms)
+✔ reviewer receipt without or with an illegal Review conclusion fails with review_conclusion_invalid (1510.275583ms)
+✔ CHANGES_REQUESTED and BLOCKED are legal completed conclusions, not execution failures or acceptance (1549.568ms)
+✔ status reads persisted success and failure states without writing and rejects missing or corrupt state with exit 2 (1942.426625ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 23
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21203.707167
+
+✖ failing tests:
+
+test at tests/dual-seat.test.ts:607:1
+✖ successful offline run completes with two distinct seats, ordered states and handoff evidence (782.710958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - '17645a923e9a4ebbbb89f9abb613623a8279f5cc'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:691:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: '17645a923e9a4ebbbb89f9abb613623a8279f5cc',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/dual-seat.test.ts:722:1
+✖ missing usage stays unknown/null instead of zero and each seat records its own runId and hashes (738.43125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   {
+  +     metrics: {
+  +       cacheRead: {
+  +         known: 0,
+  +         sumKnown: null,
+  +         sumOverflow: false,
+  +         unknown: 1
+  +       },
+  +       cacheWrite: {
+  +         known: 0,
+  +         sumKnown: null,
+  +         sumOverflow: false,
+  +         unknown: 1
+  +       },
+  +       input: {
+  +         known: 0,
+  +         sumKnown: null,
+  +         sumOverflow: false,
+  +         unknown: 1
+  +       },
+  +       output: {
+  +         known: 0,
+  +         sumKnown: null,
+  +         sumOverflow: false,
+  +         unknown: 1
+  +       },
+  +       total: {
+  +         known: 0,
+  +         sumKnown: null,
+  +         sumOverflow: false,
+  +         unknown: 1
+  +       }
+  +     },
+  +     model: null,
+  +     provider: null,
+  +     usageEvents: 1
+  +   }
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01/tests/dual-seat.test.ts:736:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { provider: null, model: null, usageEvents: 1, metrics: [Object] } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,33 @@
+{
+  "id": "pre-fix-custody-red",
+  "argv": [
+    "node",
+    "--test",
+    "tests/fixed-layout-custody.test.ts"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "tests/fixed-layout-custody.test.ts on S3b tree with buffer fix but before :748 digest sync (expected red)",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:21:42.676Z",
+  "ended_at": "2026-12-23T13:21:44.080Z",
+  "duration_ms": 1399,
+  "exit_code": 1,
+  "signal": null,
+  "error": null,
+  "tests": 27,
+  "pass": 25,
+  "fail": 2,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/pre-fix-custody-red.stdout.log",
+    "bytes": 48050,
+    "sha256": "5f967d1ea08f61c2de753fc365be818c8f77f43e6ee5dcadb4b415b2a42464f2"
+  },
+  "stderr_log": {
+    "path": "logs/pre-fix-custody-red.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "c3-d2-repro",
+  "argv": [
+    "node",
+    "--test",
+    "--test-name-pattern=REWORK-01 C3 diagnostic",
+    "tests/dual-seat.test.ts"
+  ],
+  "cwd": "/private/tmp/pf-rework-c3-d2",
+  "note": "D2 working tree no-estimate writable reviewer diagnostic (reviewer must not run)",
+  "started_at": "2026-12-23T11:57:08.179Z",
+  "duration_ms": 855,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 1,
+  "pass": 1,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/c3-d2-repro.stdout.log",
+    "bytes": 986,
+    "sha256": "62997e99a1a097265b9aad9205a03e823dabadba60e915584a45cd953652f915"
+  },
+  "stderr_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/c3-d2-repro.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "log_normalization": "Trailing whitespace and extra trailing blank lines stripped from captured stdout/stderr logs after the run so git diff --check passes; argv, cwd, exit_code, counts and duration are unchanged."
+}

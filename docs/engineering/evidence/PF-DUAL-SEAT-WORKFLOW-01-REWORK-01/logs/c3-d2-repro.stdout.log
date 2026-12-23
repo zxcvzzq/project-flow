@@ -1,0 +1,10 @@
+REWORK01_C3_DIAG={"exit":1,"ok":false,"payloadStatus":"failed","errorCode":"reviewer_readonly_gate","errorMessage":"reviewer runTask threw: Resolved candidate \"reviewer-model\" is not read-only for role \"auditor\".","stateStatus":"failed","statePhase":"reviewer","stateCode":"reviewer_readonly_gate","stateMessage":"reviewer runTask threw: Resolved candidate \"reviewer-model\" is not read-only for role \"auditor\".","reviewerRunId":null,"reviewerStartedEvents":0,"builderStartedEvents":1,"eventSeats":["builder"],"reviewerResultExists":false,"stateKeys":["schemaVersion","kind","workflowId","baseSha","status","phase","code","message","error","reviewDecision","statePath","createdAt","updatedAt","endedAt","plan","builder","reviewer","handoff","protectedBaseline","seatsBySeatId"]}
+✔ REWORK-01 C3 diagnostic: no-estimate writable reviewer on this tree (709.409291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 804.1375

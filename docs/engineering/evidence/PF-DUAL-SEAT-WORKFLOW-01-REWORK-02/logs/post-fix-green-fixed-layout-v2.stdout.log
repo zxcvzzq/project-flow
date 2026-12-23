@@ -1,0 +1,17 @@
+✔ C1 registry: 122 original rows, policy/role validation, 92 resolvable / 30 describe-only, copies and contract (4.467459ms)
+✔ C2 positive paths: all 92 resolvable rows round-trip, stable repeats, boundaries and required examples (9.479125ms)
+✔ C3 generator negatives: raw invalid names, types, ranges, reserved slots and describe-only refusals (1.751333ms)
+✔ C3 classifier negatives: raw checks before normalization, boundaries, reserved names and mismatch (0.495333ms)
+✔ C3 matched directory negatives without trailing slash preserve invalid reasons (0.193834ms)
+✔ C4 real temp non-bare Git: four start positions, linked worktree identity and existing APIs (1975.557458ms)
+✔ C5 real failures and controllable probe doubles fail closed and name a stage and reason (316.143958ms)
+✔ C6 isolation: pure import/locator leave trees, git metadata, sentinels and directories byte-identical (1048.20625ms)
+✔ C7 independent temp restore: removing only this slice leaves baseline S byte-identical (6858.52875ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12604.854208
