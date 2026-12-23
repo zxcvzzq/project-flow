@@ -1,5 +1,7 @@
 # E3 / E4 前件门槛核查（2026-12-23 当前事实更新）
 
+> **2026-12-23 后续更正（lead）：** 本文“C4、E2 仍无权威定义 / C4、E2、E3、E4：仍缺定义”的表述已被旧档检索更正：C4 = 旧 `PF-READY-01`、E2 = 旧 `PF-ROUTE-HEALTH-01`，两项目标/C1–C3 的仓库外旧任务包 JSON 副本已找回；E3 = 旧 `PF-CLI-LOOP-01`、E4 = 旧 `PF-PLANNER-INTAKE-01`，只有旧夜间计划目标句与索引，无正式任务定义原件。C4/E2 的现有 replacement 回执为 `DONE_WITH_UNVERIFIED`，仍不是本轮正式验收。旧 E3 前件表里的「E1」指旧 `PF-AUTHOR-01B`，不是本轮四入口 E1 受限验收。详见 [`e3e4-old-definition-search-2026-12-23.md`](e3e4-old-definition-search-2026-12-23.md) 与 [`LEAD-RECORD-2026-12-23-owner-choices-and-plan-correction.md`](LEAD-RECORD-2026-12-23-owner-choices-and-plan-correction.md)。其余截至原核对时点的事实（E1 受限验收、B4 未闭合、C3/C5/C6 未做）保留；按负责人 Q1=A，真实模型评估非功能硬门。
+
 核对时点：2026-12-23（Asia/Shanghai）。当前 main = `2e041b769481fe55485aedfcd2055ca6885cd409`（tree `7675d8f340c0519df8385c12fcdc2e1a7220216a`，worktree clean）。`docs/engineering/evidence/gate-latest.json` 的 head 同此 main，`ok:true`、worktreeDirty=false；其中 check exit 0，2410/2410 pass，doc check exit 0。
 这是更新后的只读门槛材料，不是正式任务包、通过裁决或派工授权；不修改 PLAN/HANDOFF/旧验收记录。上一份 `e3e4-readiness.md` 写于 `b2a25d5`，其中“E1 缺 E1-C/E1-D”的现状已被本稿取代。
 
@@ -59,4 +61,3 @@
 主要依据（相对仓库根）：`docs/engineering/review/审查-PF-E1-CLOSEOUT-01-2026-12-23.md`；`docs/engineering/review/审查-PF-TOKEN-02-EVAL-01-2026-12-23.md`；`docs/engineering/plans/next-phase-20261222/PLAN.md`（27–39、111–144、165–180 等）；`docs/engineering/plans/next-phase-20261222/HANDOFF.md` §5；`docs/engineering/plans/next-phase-20261222/PROPOSAL.md`；`docs/engineering/evidence/gate-latest.json`。
 
 本次只读检查了当前 main、验收记录、PLAN/HANDOFF、任务/证据清单；没有重跑真实调用或全量测试，没有修改被审文件、没有写正式任务包或 lead 验收。所有“未做/未定义/未验证”均为当前事实，不是对旧尝试的否定重做授权。
-

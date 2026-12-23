@@ -1,5 +1,7 @@
 # E3 / E4 前件门槛核查（只读，修订稿）
 
+> **后续版本说明（lead）：** 本文件是较早的 readiness 快照，其中 E1 缺 E1-C/E1-D、C4/E2 缺定义等现状已被后续核对和本次旧档检索取代。请以 [`e3e4-readiness-2026-12-23.md`](e3e4-readiness-2026-12-23.md) 及其顶部更正、[`e3e4-old-definition-search-2026-12-23.md`](e3e4-old-definition-search-2026-12-23.md) 为准。
+
 核对时点：2026-12-23（Asia/Shanghai）。核对时 main = `b2a25d567ec485b719eb5f4426d7b8f4795c12d2`（tree `a83656aba98232b438eb17b6d41430a1e27f6c7d`），工作树干净。
 
 > 这是 readiness 材料，不是正式任务包、通过裁决或派工授权。E3/E4 的门槛按 `HANDOFF §5` 与 `PROPOSAL §H` 判定；只有任务包、独立审、lead 采纳及正式 gate 留下的记录才算正式验收。

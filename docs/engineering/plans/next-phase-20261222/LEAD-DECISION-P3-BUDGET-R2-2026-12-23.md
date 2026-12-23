@@ -1,5 +1,7 @@
 # LEAD DECISION — P3 B4 retry budget R2 (2026-12-23)
 
+> **2026-12-23 后续状态（负责人 Q2=待用）：** 720,000,000u 保留待用、**未启用**，不是冻结也不是作废。R2 不签、不 setup、不调用；本记录不构成当前调用授权。将来若使用，负责人须重新明确评估问题、预算与停止规则，lead 重新签 R2。见 [`LEAD-RECORD-2026-12-23-owner-choices-and-plan-correction.md`](LEAD-RECORD-2026-12-23-owner-choices-and-plan-correction.md)。
+
 - Source: user reply “1、另批预算吧 … 去做吧” after lead proposed 720,000,000u (about ¥7.2) for one B4 rerun. Lead's proposal was accepted by that instruction.
 - approvalRef = `LEAD-P3-BUDGET-R2-2026-12-23`.
 - Ceiling: **720,000,000u** (about ¥7.2), new budget, separate from the previous `LEAD-P3-BUDGET-2026-12-23` pool. The unused 142,467,864u of the old pool stays on the old approval and is NOT used for R2 unless the user separately approves.
