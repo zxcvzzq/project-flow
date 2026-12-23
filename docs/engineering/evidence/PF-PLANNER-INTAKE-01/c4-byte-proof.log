@@ -1,0 +1,17 @@
+# PF-PLANNER-INTAKE-01 C4 byte proof: snapshot bytes, sibling entries and mtime unchanged across CLI calls
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# temp snapshot dir:  /tmp/pf-planner-bytes.Pt0USL
+before ready.json sha256=c240cd3f8bde9d876c9d7e8ded8ad4ff199f9f1776f4b0a164b82b7c7d5b8eeb
+before blocked.json sha256=dc19f03e49ed84e910d06d818136598a1b2339435676b5d0791e8d14f0bde608
+before entries: blocked.json ready.json
+ready --json exit=0
+ready human exit=0
+blocked --json exit=0
+missing file exit=2
+after ready.json sha256=c240cd3f8bde9d876c9d7e8ded8ad4ff199f9f1776f4b0a164b82b7c7d5b8eeb
+after blocked.json sha256=dc19f03e49ed84e910d06d818136598a1b2339435676b5d0791e8d14f0bde608
+after entries: blocked.json ready.json
+READY_BYTES_UNCHANGED=yes
+BLOCKED_BYTES_UNCHANGED=yes
+ENTRIES_UNCHANGED=yes
+READY_MTIME_UNCHANGED=yes

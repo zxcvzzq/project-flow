@@ -1,0 +1,40 @@
+# command: node --test tests/planner-intake.test.ts
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# exit: 0
+# wall_ms: 14102
+✔ ready projection: consistent snapshot is READY with advisory-only honesty flags (1.290458ms)
+✔ empty requirements is a blocked semantic state with requirements-empty (0.151958ms)
+✔ empty approval.reference is blocked and does not leak into batch decisions (0.14075ms)
+✔ approval digest mismatch blocks only the approval decision (approval-plan-mismatch) (0.092208ms)
+✔ empty batch blocks with batch-empty (0.079708ms)
+✔ batch with unknown requirement is blocked with a located reason (0.088542ms)
+✔ batch plan digest mismatch blocks only that batch (batch-plan-mismatch) (1.921583ms)
+✔ duplicate batch id blocks with duplicate-batch-id in reasons and batchChecks (0.679416ms)
+✔ forks may be empty and a fork keeping the main plan digest is accepted (0.305916ms)
+✔ fork whose parent digest differs from the main plan blocks (fork-parent-mismatch) (0.167875ms)
+✔ duplicate fork id blocks with duplicate-fork-id in reasons and forkChecks (0.111ms)
+✔ invalid fork sha256 is a schema input error (exit 2), not blocked (518.93675ms)
+✔ duplicate requirement id blocks with duplicate-requirement-id (0.103625ms)
+✔ semantic empties in requirement fields block with located reasons (0.071042ms)
+✔ plan.id empty blocks with plan-id-empty (0.048292ms)
+✔ decisions are independent: changing one digest only flips its own check (0.233375ms)
+✔ repeated CLI invocations return identical bytes for --json and human output (1944.42925ms)
+✔ snapshot file bytes and directory entries are unchanged (no writes, locks or temp files) (1166.84425ms)
+✔ missing snapshot file exits 2 with a JSON error envelope and no stack (457.745333ms)
+✔ bad JSON exits 2 with invalid_snapshot and no stack (554.119166ms)
+✔ wrong top level, schemaVersion and field types are schema errors (exit 2) (1401.032167ms)
+✔ missing fields are schema errors (exit 2), while only a present empty reference is blocked (1974.498042ms)
+✔ CLI argument errors exit 2 without a stack trace (2529.97725ms)
+✔ help and usage document the schemaVersion=1 contract and honesty fields (1618.201ms)
+✔ human output shows state and reasons and never hides a blocked projection (913.031375ms)
+✔ directory snapshot path and unreadable input exit 2 with snapshot_unreadable (620.760042ms)
+✔ every blocked reason is locatable and check items stay in input order (0.204083ms)
+✔ output flags cannot be flipped by caller-supplied extra fields (0.093709ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13962.543958

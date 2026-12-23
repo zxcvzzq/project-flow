@@ -1,0 +1,7 @@
+# command: npm run typecheck
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# exit: 0
+# wall_ms: 2440
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit

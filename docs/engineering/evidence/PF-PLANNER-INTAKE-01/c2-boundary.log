@@ -1,0 +1,14 @@
+# PF-PLANNER-INTAKE-01 C2 boundary: only read snapshot; no write/spawn/network/model/config primitives in new modules
+$ grep -n "^import" src/core/planner-intake.ts
+(no imports in core: pure module)
+$ grep -n "^import" src/commands/planner-intake.ts
+5:import { readFileSync, statSync } from 'node:fs';
+6:import { parseArgs } from 'node:util';
+7:import {
+13:import type { PlannerIntakeReport } from '../core/planner-intake.ts';
+$ grep -nE "writeFile|appendFile|mkdir|rmSync|unlink|rename|truncate|spawn|execSync|execFile|fetch|https?:|models\.json|readdirSync|readFileSync|statSync" src/core/planner-intake.ts src/commands/planner-intake.ts
+src/commands/planner-intake.ts:5:import { readFileSync, statSync } from 'node:fs';
+src/commands/planner-intake.ts:81:    const stats = statSync(path);
+src/commands/planner-intake.ts:88:    contents = readFileSync(path, 'utf8');
+$ grep -nE "child_process|node:http|node:https|node:net|models\.json" src/core/planner-intake.ts src/commands/planner-intake.ts
+NO_MATCH: no process/network/model-config reference

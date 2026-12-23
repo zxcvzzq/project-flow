@@ -1,0 +1,77 @@
+# PF-PLANNER-INTAKE-01 red-before-green (command: node --test tests/planner-intake.test.ts)
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# step 1 RED: tests written before any src/core/planner-intake.ts existed; exit=1 (commander: code=$? recorded from run)
+--- red output (/tmp/pf-planner-intake-red.log, mtime 2026-12-23 15:35 +0800) ---
+node:internal/modules/esm/resolve:275
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/src/core/planner-intake.ts' imported from /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/tests/planner-intake.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:991:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+    at #resolve (node:internal/modules/esm/loader:701:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/src/core/planner-intake.ts'
+}
+
+Node.js v24.14.1
+✖ tests/planner-intake.test.ts (134.581459ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.506167
+
+✖ failing tests:
+
+test at tests/planner-intake.test.ts:1:1
+✖ tests/planner-intake.test.ts (134.581459ms)
+  'test failed'
+# step 2 GREEN: after implementation and duplicate --snapshot flag fix; exit=0
+--- green output (/tmp/pf-planner-intake-green.log, mtime 2026-12-23 15:37 +0800) ---
+✔ ready projection: consistent snapshot is READY with advisory-only honesty flags (1.404083ms)
+✔ empty requirements is a blocked semantic state with requirements-empty (0.182667ms)
+✔ empty approval.reference is blocked and does not leak into batch decisions (0.158042ms)
+✔ approval digest mismatch blocks only the approval decision (approval-plan-mismatch) (0.09075ms)
+✔ empty batch blocks with batch-empty (0.085584ms)
+✔ batch with unknown requirement is blocked with a located reason (1.043333ms)
+✔ batch plan digest mismatch blocks only that batch (batch-plan-mismatch) (0.310541ms)
+✔ duplicate batch id blocks with duplicate-batch-id in reasons and batchChecks (0.223708ms)
+✔ forks may be empty and a fork keeping the main plan digest is accepted (0.933542ms)
+✔ fork whose parent digest differs from the main plan blocks (fork-parent-mismatch) (0.283416ms)
+✔ duplicate fork id blocks with duplicate-fork-id in reasons and forkChecks (0.259791ms)
+✔ invalid fork sha256 is a schema input error (exit 2), not blocked (620.48325ms)
+✔ duplicate requirement id blocks with duplicate-requirement-id (0.0995ms)
+✔ semantic empties in requirement fields block with located reasons (0.068916ms)
+✔ plan.id empty blocks with plan-id-empty (0.04625ms)
+✔ decisions are independent: changing one digest only flips its own check (0.357ms)
+✔ repeated CLI invocations return identical bytes for --json and human output (2448.067583ms)
+✔ snapshot file bytes and directory entries are unchanged (no writes, locks or temp files) (1124.033916ms)
+✔ missing snapshot file exits 2 with a JSON error envelope and no stack (741.658334ms)
+✔ bad JSON exits 2 with invalid_snapshot and no stack (534.220083ms)
+✔ wrong top level, schemaVersion and field types are schema errors (exit 2) (1632.458417ms)
+✔ missing fields are schema errors (exit 2), while only a present empty reference is blocked (2445.455083ms)
+✔ CLI argument errors exit 2 without a stack trace (2420.575208ms)
+✔ help and usage document the schemaVersion=1 contract and honesty fields (1831.568875ms)
+✔ human output shows state and reasons and never hides a blocked projection (1094.504583ms)
+✔ directory snapshot path and unreadable input exit 2 with snapshot_unreadable (443.857625ms)
+✔ every blocked reason is locatable and check items stay in input order (0.222209ms)
+✔ output flags cannot be flipped by caller-supplied extra fields (0.095209ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15566.463625
