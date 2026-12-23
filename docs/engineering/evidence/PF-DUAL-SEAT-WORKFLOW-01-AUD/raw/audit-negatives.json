@@ -1,0 +1,408 @@
+{
+  "preflight": [
+    {
+      "name": "builder-workdir-missing",
+      "exit": 2,
+      "ok": false,
+      "code": "builder_workdir_missing",
+      "expectCode": "builder_workdir_missing",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "builder.workdir does not exist: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-PiYwbY/nope"
+    },
+    {
+      "name": "builder-not-git",
+      "exit": 2,
+      "ok": false,
+      "code": "builder_workdir_not_git",
+      "expectCode": "builder_workdir_not_git",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "builder.workdir is not a git worktree: /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-1so6CA/plain"
+    },
+    {
+      "name": "builder-wrong-head",
+      "exit": 2,
+      "ok": false,
+      "code": "builder_head_mismatch",
+      "expectCode": "builder_head_mismatch",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "builder HEAD 7540e75153d4176651f573ce410126f3b220557b does not match plan.baseSha a4368267cbd8e92384a1a7a4745d43ce58d31f1a"
+    },
+    {
+      "name": "builder-dirty",
+      "exit": 2,
+      "ok": false,
+      "code": "builder_workdir_dirty",
+      "expectCode": "builder_workdir_dirty",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "builder.workdir has tracked or untracked changes: /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-jTZ3jb/builder"
+    },
+    {
+      "name": "builder-workdir-symlink",
+      "exit": 2,
+      "ok": false,
+      "code": "builder_workdir_not_directory",
+      "expectCode": "builder_workdir_not_directory",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "builder.workdir must be an ordinary directory: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-vB4XZj/builder-link"
+    },
+    {
+      "name": "builder-workdir-not-root",
+      "exit": 2,
+      "ok": false,
+      "code": "builder_workdir_root_mismatch",
+      "expectCode": "builder_workdir_root_mismatch",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "builder.workdir must be the git worktree root: /private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-a4PVVR/builder/src"
+    },
+    {
+      "name": "reviewer-workdir-exists",
+      "exit": 2,
+      "ok": false,
+      "code": "reviewer_workdir_exists",
+      "expectCode": "reviewer_workdir_exists",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "reviewer.workdir must not exist yet: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-O01Kk2/reviewer"
+    },
+    {
+      "name": "reviewer-parent-missing",
+      "exit": 2,
+      "ok": false,
+      "code": "reviewer_workdir_parent_missing",
+      "expectCode": "reviewer_workdir_parent_missing",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "reviewer.workdir parent directory does not exist: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-DwrLtM/no-parent"
+    },
+    {
+      "name": "reviewer-parent-not-dir",
+      "exit": 2,
+      "ok": false,
+      "code": "reviewer_workdir_parent_missing",
+      "expectCode": "reviewer_workdir_parent_missing",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "reviewer.workdir parent is not a directory: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-z33t6b/plan.json"
+    },
+    {
+      "name": "reviewer-overlaps-builder",
+      "exit": 2,
+      "ok": false,
+      "code": "workdir_overlap",
+      "expectCode": "workdir_overlap",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "builder.workdir and reviewer.workdir must not be equal or nested"
+    },
+    {
+      "name": "state-dir-inside-builder",
+      "exit": 2,
+      "ok": false,
+      "code": "state_dir_inside_workdir",
+      "expectCode": "state_dir_inside_workdir",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "state-dir must not be inside builder.workdir or reviewer.workdir"
+    },
+    {
+      "name": "state-dir-exists",
+      "exit": 2,
+      "ok": false,
+      "code": "state_dir_exists",
+      "expectCode": "state_dir_exists",
+      "codeMatches": true,
+      "stateDirExists": true,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "state-dir already exists: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-tx1GHo/state"
+    },
+    {
+      "name": "builder-role-invalid",
+      "exit": 2,
+      "ok": false,
+      "code": "builder_role_invalid",
+      "expectCode": "builder_role_invalid",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "builder task role must be \"builder\", got \"auditor\""
+    },
+    {
+      "name": "reviewer-role-invalid",
+      "exit": 2,
+      "ok": false,
+      "code": "reviewer_role_invalid",
+      "expectCode": "reviewer_role_invalid",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "reviewer task role must be \"auditor\" or \"reviewer\", got \"builder\""
+    },
+    {
+      "name": "same-task-id",
+      "exit": 2,
+      "ok": false,
+      "code": "task_id_not_distinct",
+      "expectCode": "task_id_not_distinct",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "builder and reviewer tasks must have different taskIds"
+    },
+    {
+      "name": "builder-task-malformed",
+      "exit": 2,
+      "ok": false,
+      "code": "builder_task_invalid",
+      "expectCode": "builder_task_invalid",
+      "codeMatches": true,
+      "stateDirExists": false,
+      "stateJsonExists": false,
+      "events": 0,
+      "noStack": true,
+      "message": "invalid task package /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-YWdCam/builder-task.json: Failed to parse task package JSON: Expected property"
+    }
+  ],
+  "plan": [
+    {
+      "name": "bad-json",
+      "exit": 2,
+      "code": "invalid_plan_json",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "missing-field",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "unknown-field",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "schema-version-2",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "wrong-kind",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "bad-sha-upper",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "bad-sha-short",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "relative-workdir",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "relative-task",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "missing-task-file",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "task-path-is-dir",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "empty-seat-id",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "same-seat-id",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "missing-workflow-id",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    },
+    {
+      "name": "builder-not-object",
+      "exit": 2,
+      "code": "invalid_plan",
+      "stateDirExists": false,
+      "events": 0,
+      "noStack": true
+    }
+  ],
+  "dryRun": {
+    "exit": 0,
+    "ok": true,
+    "status": "dry_run",
+    "dryRun": true,
+    "stateDirExists": false,
+    "eventsFileExists": false,
+    "flowHomeFiles": [],
+    "noStack": true,
+    "builderPreview": {
+      "seatId": "seat-builder",
+      "role": "builder",
+      "taskId": "AUD-DS-BUILD",
+      "runId": null,
+      "profile": null,
+      "model": null,
+      "modelKnown": false,
+      "attempts": [],
+      "usageSummary": null,
+      "usageKnown": false,
+      "usageSource": "unavailable",
+      "receiptPath": null,
+      "receiptSha256": null,
+      "resultSha256": null,
+      "startedAt": null,
+      "endedAt": null,
+      "workdir": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-umNNnb/builder"
+    },
+    "reviewerPreview": {
+      "seatId": "seat-reviewer",
+      "role": "auditor",
+      "taskId": "AUD-DS-REVIEW",
+      "runId": null,
+      "profile": null,
+      "model": null,
+      "modelKnown": false,
+      "attempts": [],
+      "usageSummary": null,
+      "usageKnown": false,
+      "usageSource": "unavailable",
+      "receiptPath": null,
+      "receiptSha256": null,
+      "resultSha256": null,
+      "startedAt": null,
+      "endedAt": null,
+      "workdir": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-umNNnb/reviewer"
+    }
+  },
+  "writable": {
+    "withEstimate": {
+      "exit": 1,
+      "code": "reviewer_readonly_gate",
+      "status": "failed",
+      "reviewerEvents": 0,
+      "message": "reviewer runTask threw: Assignment \"reviewer-model\" is not read-only for role \"auditor\"."
+    },
+    "withoutEstimate": {
+      "exit": 0,
+      "code": null,
+      "status": "completed",
+      "ok": true,
+      "reviewDecision": "ACCEPTED_WITH_LIMITATION",
+      "reviewerEvents": 1,
+      "reviewerExecutorRan": true,
+      "root": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-6uPkCp"
+    }
+  },
+  "models": {
+    "exit": 0,
+    "ok": true,
+    "status": "completed",
+    "modelsPassedToBoth": "builder-model",
+    "note": "models.json at cwd is invalid; alternate file passed via --models must be used for both seats"
+  }
+}

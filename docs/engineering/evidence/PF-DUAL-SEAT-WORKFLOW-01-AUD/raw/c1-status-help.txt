@@ -1,0 +1,4 @@
+Usage: flow dual-seat status --state-dir=<dir> [--json]
+Read <state-dir>/state.json without running or writing anything.
+Exit 0 when the persisted state is readable; exit 2 when it is missing or invalid.
+A persisted failed workflow is reported as status=failed in an ok=true read result.

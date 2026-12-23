@@ -1,0 +1,59 @@
+[
+ {
+  "name": "task-validate",
+  "mainExit": 0,
+  "dExit": 0,
+  "sameOut": true,
+  "sameErr": true,
+  "onlyA": [],
+  "onlyB": []
+ },
+ {
+  "name": "dispatch-original",
+  "mainExit": 0,
+  "dExit": 0,
+  "sameOut": true,
+  "sameErr": true,
+  "onlyA": [],
+  "onlyB": []
+ },
+ {
+  "name": "run-dryrun-original",
+  "mainExit": 0,
+  "dExit": 2,
+  "sameOut": false,
+  "sameErr": true,
+  "onlyA": [
+   "{\"schemaVersion\":1,\"ok\":true,\"delivered\":false,\"runId\":\"23c8ecc4\",\"taskId\":\"PF-D"
+  ],
+  "onlyB": [
+   "{\"schemaVersion\":1,\"ok\":false,\"runId\":\"9e250c18\",\"error\":{\"code\":\"input\",\"messag"
+  ]
+ },
+ {
+  "name": "roleview-bad-mode",
+  "mainExit": 2,
+  "dExit": 2,
+  "sameOut": false,
+  "sameErr": true,
+  "onlyA": [
+   "{\"schemaVersion\":1,\"ok\":false,\"runId\":\"65d55933\",\"error\":{\"code\":\"usage\",\"messag"
+  ],
+  "onlyB": [
+   "{\"schemaVersion\":1,\"ok\":false,\"runId\":\"cea9b51a\",\"error\":{\"code\":\"usage\",\"messag"
+  ]
+ },
+ {
+  "name": "help",
+  "mainExit": 0,
+  "dExit": 0,
+  "sameOut": false,
+  "sameErr": true,
+  "onlyA": [],
+  "onlyB": [
+   "  flow dual-seat run --plan=<file> --state-dir=<dir> [--models=<file>] [--dry-ru",
+   "  flow dual-seat status --state-dir=<dir> [--json]",
+   "  flow dual-seat: offline builder-to-read-only-reviewer workflow over the existi"
+  ]
+ }
+]

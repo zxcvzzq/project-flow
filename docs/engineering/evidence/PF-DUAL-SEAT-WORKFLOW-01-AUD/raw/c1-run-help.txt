@@ -1,0 +1,23 @@
+Usage: flow dual-seat run --plan=<file> --state-dir=<dir> [--models=<file>] [--dry-run] [--json]
+       flow dual-seat status --state-dir=<dir> [--json]
+
+Dual-seat review workflow (offline MVP): one explicit plan binds a builder seat and an
+independent read-only auditor/reviewer seat. run validates the plan, calls the existing
+runTask success path once per seat (builder first; reviewer only after a committed builder
+handoff), and persists state under <state-dir>/state.json. status only reads that state.
+Isolation is a path/process/role capability layer, not an OS sandbox: it cannot stop an
+executor from chmod, reading outside its clone, or other host-level actions. Real models,
+network calls, signatures/identities, concurrent users and automatic retries are not part
+of this MVP.
+
+--dry-run validates the plan, task packages and workspaces and prints a preview; it creates
+no state-dir, writes no ledger, starts no executor and makes no network call.
+run exit codes: 0 completed (any legal review conclusion), 1 failed state persisted,
+2 input/conflict before any state or process. status exit codes: 0 when a persisted state is
+read (status reports completed/failed/running), 2 for a missing or invalid state.
+
+State files: <state-dir>/state.json, <state-dir>/builder-result.json,
+<state-dir>/reviewer-result.json, <state-dir>/baseline.json.
+Review conclusion: ## Review conclusion first/next line must be one of
+ACCEPTED_WITH_LIMITATION, CHANGES_REQUESTED or BLOCKED; any of them completes the loop
+and never implies lead acceptance. Overview: flow help

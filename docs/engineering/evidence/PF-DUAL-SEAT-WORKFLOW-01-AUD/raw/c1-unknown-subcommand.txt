@@ -1,0 +1,1 @@
+{"schemaVersion":1,"ok":false,"command":null,"workflowId":null,"status":null,"statePath":null,"builder":null,"reviewer":null,"seatsBySeatId":{},"error":{"code":"unknown_subcommand","message":"Unknown dual-seat subcommand: bogus. Use run or status."}}

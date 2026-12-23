@@ -1,0 +1,1084 @@
+{
+  "success": {
+    "root": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc",
+    "fixture": {
+      "builderDir": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/builder",
+      "reviewerDir": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/reviewer",
+      "stateDir": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/state",
+      "projectRoot": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc",
+      "baseSha": "db3028e1c6780a51457314ef03470b05f7119fd2"
+    },
+    "exit": 0,
+    "stdoutOk": true,
+    "command": "run",
+    "status": "completed",
+    "phase": "done",
+    "reviewDecision": "ACCEPTED_WITH_LIMITATION",
+    "noStack": true,
+    "stderr": "",
+    "observedStatusSequence": [
+      "builder_running",
+      "reviewer_running",
+      "completed"
+    ],
+    "pollReads": 249,
+    "pollParseErrors": 0,
+    "stateStatus": "completed",
+    "statePhase": "done",
+    "stateCode": null,
+    "stateReviewDecision": "ACCEPTED_WITH_LIMITATION",
+    "stateEndedAt": "2026-12-23T11:33:17.002Z",
+    "statePath": "/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/state/state.json",
+    "stateSha256": "a22c938c6e0493e47ff8e33759c59c2ae94918b113fededfc4ab5c34ffa2d07a",
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/reviewer",
+        "head": "c9a722b19eed72985d78ce44550eb7e90dbad4f5",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "c9a722b19eed72985d78ce44550eb7e90dbad4f5",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "cd0642874e7e9fd844bac73e4e58b58418381318a370bc8effc409541239ffc4"
+      }
+    ],
+    "builderSeat": {
+      "seatId": "seat-builder",
+      "role": "builder",
+      "taskId": "AUD-DS-BUILD",
+      "runId": "aafa8876-12b2-4497-914b-6195427e2469",
+      "profile": "builder",
+      "model": "builder-model",
+      "modelKnown": true,
+      "attemptsLen": 1,
+      "usageSummary": {
+        "attempts": 1,
+        "duplicateAttempts": 0,
+        "usageEvents": 1,
+        "duplicateEvents": 0,
+        "conflictingEvents": 0,
+        "durationMs": {
+          "sumKnown": 412,
+          "known": 1,
+          "unknown": 0,
+          "sumOverflow": false
+        },
+        "metrics": {
+          "input": {
+            "sumKnown": null,
+            "known": 0,
+            "unknown": 1,
+            "sumOverflow": false
+          },
+          "output": {
+            "sumKnown": null,
+            "known": 0,
+            "unknown": 1,
+            "sumOverflow": false
+          },
+          "cacheRead": {
+            "sumKnown": null,
+            "known": 0,
+            "unknown": 1,
+            "sumOverflow": false
+          },
+          "cacheWrite": {
+            "sumKnown": null,
+            "known": 0,
+            "unknown": 1,
+            "sumOverflow": false
+          },
+          "total": {
+            "sumKnown": null,
+            "known": 0,
+            "unknown": 1,
+            "sumOverflow": false
+          }
+        },
+        "cacheAccounting": {
+          "included-in-input": 0,
+          "separate-from-input": 0,
+          "unknown": 1
+        },
+        "byResolvedIdentity": [
+          {
+            "provider": null,
+            "model": null,
+            "usageEvents": 1,
+            "metrics": {
+              "input": {
+                "sumKnown": null,
+                "known": 0,
+                "unknown": 1,
+                "sumOverflow": false
+              },
+              "output": {
+                "sumKnown": null,
+                "known": 0,
+                "unknown": 1,
+                "sumOverflow": false
+              },
+              "cacheRead": {
+                "sumKnown": null,
+                "known": 0,
+                "unknown": 1,
+                "sumOverflow": false
+              },
+              "cacheWrite": {
+                "sumKnown": null,
+                "known": 0,
+                "unknown": 1,
+                "sumOverflow": false
+              },
+              "total": {
+                "sumKnown": null,
+                "known": 0,
+                "unknown": 1,
+                "sumOverflow": false
+              }
+            }
+          }
+        ]
+      },
+      "usageKnown": false,
+      "usageSource": "runTask.usageSummary",
+      "receiptPath": "docs/engineering/tasks/交付-AUD-DS-BUILD.md",
+      "receiptSha256": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+      "resultFile": "builder-result.json",
+      "resultSha256": "cd0642874e7e9fd844bac73e4e58b58418381318a370bc8effc409541239ffc4",
+      "startedAt": "2026-12-23T11:33:15.882Z",
+      "endedAt": "2026-12-23T11:33:16.426Z",
+      "workdir": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/builder",
+      "gitCommonDir": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/builder/.git",
+      "head": "c9a722b19eed72985d78ce44550eb7e90dbad4f5",
+      "commit": "c9a722b19eed72985d78ce44550eb7e90dbad4f5",
+      "baseHead": null,
+      "reviewHead": null,
+      "session": {
+        "source": "runId",
+        "runId": "aafa8876-12b2-4497-914b-6195427e2469",
+        "logicalSessionRef": "aafa8876-12b2-4497-914b-6195427e2469",
+        "invocationId": null,
+        "sessionId": null
+      },
+      "invocationId": null,
+      "sessionId": null
+    },
+    "reviewerSeat": {
+      "seatId": "seat-reviewer",
+      "role": "auditor",
+      "taskId": "AUD-DS-REVIEW",
+      "runId": "2362b131-ba07-4864-a083-1bf2e98f7d10",
+      "profile": "auditor",
+      "model": "reviewer-model",
+      "modelKnown": true,
+      "attemptsLen": 1,
+      "usageSummary": {
+        "attempts": 1,
+        "duplicateAttempts": 0,
+        "usageEvents": 1,
+        "duplicateEvents": 0,
+        "conflictingEvents": 0,
+        "durationMs": {
+          "sumKnown": 385,
+          "known": 1,
+          "unknown": 0,
+          "sumOverflow": false
+        },
+        "metrics": {
+          "input": {
+            "sumKnown": null,
+            "known": 0,
+            "unknown": 1,
+            "sumOverflow": false
+          },
+          "output": {
+            "sumKnown": null,
+            "known": 0,
+            "unknown": 1,
+            "sumOverflow": false
+          },
+          "cacheRead": {
+            "sumKnown": null,
+            "known": 0,
+            "unknown": 1,
+            "sumOverflow": false
+          },
+          "cacheWrite": {
+            "sumKnown": null,
+            "known": 0,
+            "unknown": 1,
+            "sumOverflow": false
+          },
+          "total": {
+            "sumKnown": null,
+            "known": 0,
+            "unknown": 1,
+            "sumOverflow": false
+          }
+        },
+        "cacheAccounting": {
+          "included-in-input": 0,
+          "separate-from-input": 0,
+          "unknown": 1
+        },
+        "byResolvedIdentity": [
+          {
+            "provider": null,
+            "model": null,
+            "usageEvents": 1,
+            "metrics": {
+              "input": {
+                "sumKnown": null,
+                "known": 0,
+                "unknown": 1,
+                "sumOverflow": false
+              },
+              "output": {
+                "sumKnown": null,
+                "known": 0,
+                "unknown": 1,
+                "sumOverflow": false
+              },
+              "cacheRead": {
+                "sumKnown": null,
+                "known": 0,
+                "unknown": 1,
+                "sumOverflow": false
+              },
+              "cacheWrite": {
+                "sumKnown": null,
+                "known": 0,
+                "unknown": 1,
+                "sumOverflow": false
+              },
+              "total": {
+                "sumKnown": null,
+                "known": 0,
+                "unknown": 1,
+                "sumOverflow": false
+              }
+            }
+          }
+        ]
+      },
+      "usageKnown": false,
+      "usageSource": "runTask.usageSummary",
+      "receiptPath": "docs/engineering/tasks/交付-AUD-DS-REVIEW.md",
+      "receiptSha256": "c62e2729d7476738effb47363d764c3344ac7b8f5b7bea6f42afc4b57e167d5e",
+      "resultFile": "reviewer-result.json",
+      "resultSha256": "5900017a523f3182e5f26ead509c80c6444bbadeea4d9f76b96f71604ed60a2f",
+      "startedAt": "2026-12-23T11:33:16.523Z",
+      "endedAt": "2026-12-23T11:33:16.983Z",
+      "workdir": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/reviewer",
+      "gitCommonDir": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/reviewer/.git",
+      "head": null,
+      "commit": null,
+      "baseHead": "c9a722b19eed72985d78ce44550eb7e90dbad4f5",
+      "reviewHead": "c9a722b19eed72985d78ce44550eb7e90dbad4f5",
+      "session": {
+        "source": "runId",
+        "runId": "2362b131-ba07-4864-a083-1bf2e98f7d10",
+        "logicalSessionRef": "2362b131-ba07-4864-a083-1bf2e98f7d10",
+        "invocationId": null,
+        "sessionId": null
+      },
+      "invocationId": null,
+      "sessionId": null
+    },
+    "handoff": {
+      "builderCommit": "c9a722b19eed72985d78ce44550eb7e90dbad4f5",
+      "reviewerBaseHead": "c9a722b19eed72985d78ce44550eb7e90dbad4f5",
+      "reviewHead": "c9a722b19eed72985d78ce44550eb7e90dbad4f5",
+      "builderGitCommonDir": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/builder/.git",
+      "reviewerGitCommonDir": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-fUnWBc/reviewer/.git"
+    },
+    "protectedBaseline": {
+      "file": "baseline.json",
+      "builderFileCount": 6,
+      "reviewerFileCount": 6,
+      "builderDigest": "4219ad3ed4088a6a56b9973e53b18f8152480eb570a11f5f312726b0e93a4b76",
+      "reviewerDigest": "4219ad3ed4088a6a56b9973e53b18f8152480eb570a11f5f312726b0e93a4b76"
+    },
+    "seatsBySeatIdKeys": [
+      "seat-builder",
+      "seat-reviewer"
+    ],
+    "checks": {
+      "exit0": true,
+      "stdoutOk": true,
+      "completed": true,
+      "legalDecision": true,
+      "builderResultEqualsState": true,
+      "reviewerResultEqualsState": true,
+      "builderResultShaMatches": true,
+      "reviewerResultShaMatches": true,
+      "builderReceiptShaMatches": true,
+      "reviewerReceiptShaMatches": true,
+      "builderHasCheckReturn0": true,
+      "reviewerHasCheckReturn0": true,
+      "runIdsPresentDistinct": true,
+      "taskIdsRolesReceiptsDistinct": true,
+      "builderHeadIsCommit": true,
+      "builderWorktreeClean": true,
+      "commonDirsDistinct": true,
+      "builderCommonMatches": true,
+      "reviewerCommonMatches": true,
+      "reviewerSawBuilderChange": true,
+      "reviewerStartedAfterBuilder": true,
+      "statusesAtStart": {
+        "builder": "builder_running",
+        "reviewer": "reviewer_running"
+      },
+      "reviewerSawBuilderUnchanged": true,
+      "reviewerReceiptContainsConclusion": true,
+      "modelsPassed": true,
+      "noStack": true,
+      "observedOrder": "builder_running,reviewer_running,completed"
+    }
+  },
+  "status_completed": {
+    "exit": 0,
+    "ok": true,
+    "status": "completed",
+    "command": "status",
+    "stateBytesUnchanged": true,
+    "noStack": true,
+    "hasBuilder": true,
+    "hasReviewer": true,
+    "hasSeatsBySeatId": true
+  },
+  "rerun_same_state_dir": {
+    "exit": 2,
+    "ok": false,
+    "code": "state_dir_exists",
+    "stateBytesUnchanged": true,
+    "noNewEvents": true,
+    "noStack": true
+  },
+  "success_no_models_flag": {
+    "name": "success_no_models_flag",
+    "exit": 0,
+    "stdoutOk": true,
+    "stdoutStatus": "completed",
+    "stdoutCommand": "run",
+    "error": null,
+    "stateExists": true,
+    "stateStatus": "completed",
+    "stateCode": null,
+    "statePhase": "done",
+    "reviewDecision": "ACCEPTED_WITH_LIMITATION",
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-w1zEGE/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-w1zEGE/reviewer",
+        "head": "c8f0f6f6d0d03c1a0517293be88f981f20dd3470",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "c8f0f6f6d0d03c1a0517293be88f981f20dd3470",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "e8ef2ce44c8825c03e921ebbfde1a4a2f621ff910541067ba6e2baff6758ea37"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 0,
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_role_reviewer": {
+    "name": "reviewer_role_reviewer",
+    "exit": 0,
+    "stdoutOk": true,
+    "stdoutStatus": "completed",
+    "stdoutCommand": "run",
+    "error": null,
+    "stateExists": true,
+    "stateStatus": "completed",
+    "stateCode": null,
+    "statePhase": "done",
+    "reviewDecision": "ACCEPTED_WITH_LIMITATION",
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-Dpf8AP/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-Dpf8AP/reviewer",
+        "head": "f997c1504b28b14318210f316f8e968bcca9bb59",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "f997c1504b28b14318210f316f8e968bcca9bb59",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "e4b6e78a3383409f2a0b37a7cc5aaadf003dde6c1a886823ff2eb541bf2582cc"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 0,
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "builder_no_receipt": {
+    "name": "builder_no_receipt",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "builder_not_delivered",
+      "message": "builder runTask did not deliver: ok=false delivered=false checkReturn.exitCode=missing"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "builder_not_delivered",
+    "statePhase": "builder",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-6oWvDV/builder"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "builder_not_delivered",
+      "reviewerStarted": false
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "builder_write_no_commit": {
+    "name": "builder_write_no_commit",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "builder_not_delivered",
+      "message": "builder runTask did not deliver: ok=false delivered=false checkReturn.exitCode=missing"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "builder_not_delivered",
+    "statePhase": "builder",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-4byKaq/builder"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "builder_not_delivered",
+      "reviewerStarted": false
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "builder_commit_then_dirty": {
+    "name": "builder_commit_then_dirty",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "builder_not_delivered",
+      "message": "builder runTask did not deliver: ok=false delivered=true checkReturn.exitCode=1"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "builder_not_delivered",
+    "statePhase": "builder",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-ufmc9v/builder"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "reviewerStarted": false
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_writable": {
+    "name": "reviewer_writable",
+    "exit": 0,
+    "stdoutOk": true,
+    "stdoutStatus": "completed",
+    "stdoutCommand": "run",
+    "error": null,
+    "stateExists": true,
+    "stateStatus": "completed",
+    "stateCode": null,
+    "statePhase": "done",
+    "reviewDecision": "ACCEPTED_WITH_LIMITATION",
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-W1KeDB/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-W1KeDB/reviewer",
+        "head": "67329123fc44df0e6d5818a7081f5324baa6295a",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "67329123fc44df0e6d5818a7081f5324baa6295a",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "5fed4829db7284051b7ad59eb76ab905bc9661f3422b2605389f46ddd1020a25"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "reviewer_readonly_gate",
+      "reviewerStarted": false
+    },
+    "checks": {
+      "exit": false,
+      "code": false,
+      "reviewerEvents": false
+    }
+  },
+  "reviewer_write_source": {
+    "name": "reviewer_write_source",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "reviewer_boundary_violation",
+      "message": "reviewer worktree changed outside its own allowed evidence/receipt: src/feature.ts (modified)"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "reviewer_boundary_violation",
+    "statePhase": "reviewer",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-2uuube/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-2uuube/reviewer",
+        "head": "9c1dae073786058380c0d9ba146a8c1ff28ad78b",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "9c1dae073786058380c0d9ba146a8c1ff28ad78b",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "c368b4e70a3bf54828fda425f069330b1565df345594c260d37d769c29d79a88"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "reviewer_boundary_violation",
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_write_other": {
+    "name": "reviewer_write_other",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "reviewer_boundary_violation",
+      "message": "reviewer worktree changed outside its own allowed evidence/receipt: not-allowed.txt (added)"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "reviewer_boundary_violation",
+    "statePhase": "reviewer",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-4JkRrA/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-4JkRrA/reviewer",
+        "head": "f293935036f3360ed015f72fe23684646e2d2737",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "f293935036f3360ed015f72fe23684646e2d2737",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "07f2e51aef929ee1c6b23d55593fba7e77fed0875fc3656b88ba41848363e39b"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "reviewer_boundary_violation",
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_delete_seed": {
+    "name": "reviewer_delete_seed",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "reviewer_boundary_violation",
+      "message": "reviewer worktree changed outside its own allowed evidence/receipt: README.md (deleted)"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "reviewer_boundary_violation",
+    "statePhase": "reviewer",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-PPjeqF/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-PPjeqF/reviewer",
+        "head": "e498cf28219484c8be14be754a5dcf1bd2f06134",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "e498cf28219484c8be14be754a5dcf1bd2f06134",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "27f46b78d7dd5e387b5f3d6257c23c4cab2eac7849a49fac5ebaa812796d3ad4"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "reviewer_boundary_violation",
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_mutate_builder": {
+    "name": "reviewer_mutate_builder",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "builder_workdir_mutated",
+      "message": "builder workdir changed while reviewer ran: tamper.txt (added)"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "builder_workdir_mutated",
+    "statePhase": "reviewer",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-2p0mYw/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-2p0mYw/reviewer",
+        "head": "e09ee3bca9796b73000b8142704ef7a264a4eee6",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "e09ee3bca9796b73000b8142704ef7a264a4eee6",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "0dde6c4585c6024805d1b1111d5740f62a397f890aa68fdcc596f4a8f413b264"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "builder_workdir_mutated",
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_mutate_builder_result": {
+    "name": "reviewer_mutate_builder_result",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "builder_artifact_mutated",
+      "message": "builder-result.json changed while reviewer ran"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "builder_artifact_mutated",
+    "statePhase": "handoff",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-EJtsNv/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-EJtsNv/reviewer",
+        "head": "3571811a114c4bc5cb2a316862105e176d3c58dc",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "3571811a114c4bc5cb2a316862105e176d3c58dc",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "5a22ac179dda5a88c82632790daf1e0d493c91809eb2e70b3eb9e5f55b543e6c"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "builder_artifact_mutated",
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_commits": {
+    "name": "reviewer_commits",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "reviewer_head_changed",
+      "message": "reviewer HEAD changed from e7e398e9916ba9423bcfa4593be228021b9e704b to 2c31e9f15755713d0aa97b37242c853f8893aecd"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "reviewer_head_changed",
+    "statePhase": "reviewer",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-UahCYN/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-UahCYN/reviewer",
+        "head": "e7e398e9916ba9423bcfa4593be228021b9e704b",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "e7e398e9916ba9423bcfa4593be228021b9e704b",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "26ae98ad5a43d187192adb72be7e96e6a4582398d63b1ffc0e9f87f0b2096856"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "reviewer_head_changed",
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_exit_nonzero": {
+    "name": "reviewer_exit_nonzero",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "reviewer_not_delivered",
+      "message": "reviewer runTask did not deliver: ok=false delivered=false checkReturn.exitCode=missing"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "reviewer_not_delivered",
+    "statePhase": "reviewer",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-h7TWDn/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-h7TWDn/reviewer",
+        "head": "86b5f2ec510aba37667e722937536ebeb1664b99",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "86b5f2ec510aba37667e722937536ebeb1664b99",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "9da9d254dcd38dd48432321dd65c7643fd1038d27051b80da2800255a74580d1"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "reviewer_not_delivered",
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_no_conclusion": {
+    "name": "reviewer_no_conclusion",
+    "exit": 1,
+    "stdoutOk": false,
+    "stdoutStatus": "failed",
+    "stdoutCommand": "run",
+    "error": {
+      "code": "review_conclusion_invalid",
+      "message": "receipt has no ## Review conclusion section"
+    },
+    "stateExists": true,
+    "stateStatus": "failed",
+    "stateCode": "review_conclusion_invalid",
+    "statePhase": "reviewer",
+    "reviewDecision": null,
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-ZSLdaL/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-ZSLdaL/reviewer",
+        "head": "43de6d0d903dcbb5fe5e19848b7137106706fbed",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "43de6d0d903dcbb5fe5e19848b7137106706fbed",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "8444340045eb268795fd302cf91cfb9d7612da7fb2ec5ae577f8086f40bf9752"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 1,
+      "code": "review_conclusion_invalid",
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_changes_requested": {
+    "name": "reviewer_changes_requested",
+    "exit": 0,
+    "stdoutOk": true,
+    "stdoutStatus": "completed",
+    "stdoutCommand": "run",
+    "error": null,
+    "stateExists": true,
+    "stateStatus": "completed",
+    "stateCode": null,
+    "statePhase": "done",
+    "reviewDecision": "CHANGES_REQUESTED",
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-S01Rtm/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-S01Rtm/reviewer",
+        "head": "0f832b70c6e05b871d1f6ad093b921aa4ea5ee18",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "0f832b70c6e05b871d1f6ad093b921aa4ea5ee18",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "349c2721da37b189c4bd93804308dcf5c2ecd8fe0181e62121bdc54b990fab4e"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 0,
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "reviewer_blocked": {
+    "name": "reviewer_blocked",
+    "exit": 0,
+    "stdoutOk": true,
+    "stdoutStatus": "completed",
+    "stdoutCommand": "run",
+    "error": null,
+    "stateExists": true,
+    "stateStatus": "completed",
+    "stateCode": null,
+    "statePhase": "done",
+    "reviewDecision": "BLOCKED",
+    "events": [
+      {
+        "seat": "builder",
+        "statusAtStart": "builder_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-IOc8TL/builder"
+      },
+      {
+        "seat": "reviewer",
+        "statusAtStart": "reviewer_running",
+        "cwd": "/private/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-ds-audit-IOc8TL/reviewer",
+        "head": "15d4d7982b39492a53183d9087688794598da481",
+        "seen": "built by fake builder",
+        "common": ".git",
+        "builderHead": "15d4d7982b39492a53183d9087688794598da481",
+        "builderReceiptSha": "24ec0f67ea8c8e696ce93bc2a600f2d6b216c083879f74d9c82d462140ab1aa6",
+        "builderResultSha": "97d5669c35ed2ba077d06b4755601438eee59ec6dbee4bba476e4fd43815538c"
+      }
+    ],
+    "noStack": true,
+    "stderr": "",
+    "expect": {
+      "exit": 0,
+      "reviewerStarted": true
+    },
+    "checks": {
+      "exit": true,
+      "code": true,
+      "reviewerEvents": true
+    }
+  },
+  "status_failed": {
+    "exit": 0,
+    "ok": true,
+    "status": "failed",
+    "command": "status",
+    "error": {
+      "code": "builder_not_delivered",
+      "message": "builder runTask did not deliver: ok=false delivered=false checkReturn.exitCode=missing"
+    },
+    "noStack": true,
+    "stateBytesUnchanged": true,
+    "stateCodeAfter": "builder_not_delivered"
+  },
+  "rerun_failed_state": {
+    "exit": 2,
+    "code": "state_dir_exists",
+    "stateBytesUnchanged": true,
+    "noNewEvents": true
+  },
+  "status_missing_corrupt": {
+    "missing": {
+      "exit": 2,
+      "code": "state_not_found",
+      "noStack": true
+    },
+    "badJson": {
+      "exit": 2,
+      "code": "state_invalid",
+      "noStack": true
+    },
+    "badShape": {
+      "exit": 2,
+      "code": "state_invalid",
+      "noStack": true
+    }
+  }
+}
