@@ -1,0 +1,33 @@
+{
+  "id": "pre-fix-red-fixed-layout",
+  "argv": [
+    "node",
+    "--test",
+    "tests/fixed-layout.test.ts"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "S3/D2 unmodified 64MiB archive maxBuffer; expected C7 ENOBUFS red",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:02:06.185Z",
+  "ended_at": "2026-12-23T13:02:10.710Z",
+  "duration_ms": 4523,
+  "exit_code": 1,
+  "signal": null,
+  "error": null,
+  "tests": 9,
+  "pass": 8,
+  "fail": 1,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/pre-fix-red-fixed-layout.stdout.log",
+    "bytes": 3639,
+    "sha256": "e1e6f01474f3fb85ff5b3e365868fb73cf4fe2708cc9db3b7789a45f91fc04a0"
+  },
+  "stderr_log": {
+    "path": "logs/pre-fix-red-fixed-layout.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

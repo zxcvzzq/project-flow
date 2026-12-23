@@ -932,8 +932,10 @@ test('C7 independent temp restore: removing only this slice leaves baseline S by
   const tarPath = join(work, 'snapshot.tar');
   const copyDir = join(work, 'copy');
   mkdirSync(copyDir);
+  // REWORK-02 F3: the repository archive now exceeds 64MiB because committed evidence grows the tree.
+  // Keep the same byte-level snapshot comparison and raise only this archive capture buffer headroom.
   const archive = execFileSync('git', ['--no-optional-locks', '-C', repoRoot, 'archive', '--format=tar', snapshotCommit], {
-    env: isoEnv, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+    env: isoEnv, maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
   });
   writeFileSync(tarPath, archive);
   execFileSync('tar', ['-xf', tarPath, '-C', copyDir], { stdio: ['ignore', 'pipe', 'pipe'] });

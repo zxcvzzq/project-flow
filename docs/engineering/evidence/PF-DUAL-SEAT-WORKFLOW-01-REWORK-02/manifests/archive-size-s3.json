@@ -1,0 +1,33 @@
+{
+  "id": "archive-size-s3",
+  "argv": [
+    "bash",
+    "-c",
+    "git archive --format=tar HEAD | wc -c"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "S3 archive bytes measurement (pre-fix HEAD=5667bda); >64MiB=67108864",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:02:05.854Z",
+  "ended_at": "2026-12-23T13:02:06.138Z",
+  "duration_ms": 278,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 0,
+  "pass": 0,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/archive-size-s3.stdout.log",
+    "bytes": 10,
+    "sha256": "9832a3cbe7edc4827d3965bf85be9cef0d777d6a71ef1a0d37abd64288a6f8ee"
+  },
+  "stderr_log": {
+    "path": "logs/archive-size-s3.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

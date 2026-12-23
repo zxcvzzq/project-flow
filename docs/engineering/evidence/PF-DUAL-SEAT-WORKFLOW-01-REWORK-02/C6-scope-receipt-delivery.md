@@ -1,0 +1,7 @@
+# C6 最小写集、机械自检与交付边界
+
+- 相对 S3b=`ecd7fc991489bb5c038239d8ee83f00eb83bc52d` 的写集仅允许：`tests/fixed-layout.test.ts`（C7 maxBuffer 64MiB→256MiB 最小修改）、`tests/fixed-layout-custody.test.ts`（仅 :748 `MIGRATED_TEST_SHA256['tests/fixed-layout.test.ts']` 同步为实测 `d6b24a...`）、`docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02/**`、`docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md`；无 src/、旧证据/任务/回执/审计、配置或其它测试改动，无新依赖/符号链接/二进制。
+- `git diff --check S3b D3` 实跑 exit 0（采样日志尾随空白已规范化，见 C5）；完整文件清单、SHA 与提交后 clean 状态在最终回报中给出。
+- 机械自检：`task validate` 已真实 exit 0（ok:true, errors:[], warnings:[]，214ms）；`receipt-helper-check-final`（`node src/tools/receipt-helper.ts check --task=... --receipt=... --json`）真实 exit 0，ok:true、findings:[]（90ms，`manifests/receipt-helper-check-final.json`，stdout sha256 `b96b2a90ad9b21d804e343333cad86b3a694ba049ac1f44783f5665861354b06`）；`check-return-precommit`（`--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.task.json --receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md --base=ecd7fc991489bb5c038239d8ee83f00eb83bc52d --json`）真实 exit 0，ok:true、errors:0、warnings:1（唯一 CR-12 为自列回执被 check-return 本身排除在 actual diff 之外的既有 warning，如实记录；无 error）。
+- 回执 `docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-02.md`：固定十节，逐条 C1–C6 与 F3/F4，状态 READY_FOR_REVIEW，不称 ACCEPTED；不自行 gate/merge/push，独立复审由 lead 派 `PF-DUAL-SEAT-WORKFLOW-01-REWORK-02-AUD`。
+- 提交 D3 时本文件不预称 post-commit 全量通过；post-commit 最终树证明外置于 `.scratch/next-phase-20261222/rework-02-postcommit/`。

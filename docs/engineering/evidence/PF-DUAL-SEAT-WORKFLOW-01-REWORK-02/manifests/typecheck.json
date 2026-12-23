@@ -1,0 +1,33 @@
+{
+  "id": "typecheck",
+  "argv": [
+    "npm",
+    "run",
+    "typecheck"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "C3 npm run typecheck",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:03:02.516Z",
+  "ended_at": "2026-12-23T13:03:03.245Z",
+  "duration_ms": 727,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 0,
+  "pass": 0,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/typecheck.stdout.log",
+    "bytes": 47,
+    "sha256": "141bd0818d87e2c3591fe62ad74e4ea8b8ab5e452c832c0a09eaa18394a07832"
+  },
+  "stderr_log": {
+    "path": "logs/typecheck.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

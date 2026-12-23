@@ -1,0 +1,33 @@
+{
+  "id": "post-fix-green-custody",
+  "argv": [
+    "node",
+    "--test",
+    "tests/fixed-layout-custody.test.ts"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "C3 fixed-layout-custody green after :748 digest sync",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:22:01.097Z",
+  "ended_at": "2026-12-23T13:22:06.482Z",
+  "duration_ms": 5383,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 27,
+  "pass": 27,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/post-fix-green-custody.stdout.log",
+    "bytes": 45325,
+    "sha256": "e1c91f8c2e4d646e1a5136dd45d2ddd894d02fab33a7d50a1c1045c71879e64d"
+  },
+  "stderr_log": {
+    "path": "logs/post-fix-green-custody.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

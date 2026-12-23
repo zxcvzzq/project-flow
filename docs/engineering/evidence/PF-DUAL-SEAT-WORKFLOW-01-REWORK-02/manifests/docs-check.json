@@ -1,0 +1,33 @@
+{
+  "id": "docs-check",
+  "argv": [
+    "npm",
+    "run",
+    "docs:check"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "C3 npm run docs:check",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:03:03.295Z",
+  "ended_at": "2026-12-23T13:03:03.446Z",
+  "duration_ms": 149,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 0,
+  "pass": 0,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/docs-check.stdout.log",
+    "bytes": 121,
+    "sha256": "bde2c7b4683dcac51a49250bbb221463c343833faa8a44b2e68a24fd88516880"
+  },
+  "stderr_log": {
+    "path": "logs/docs-check.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

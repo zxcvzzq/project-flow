@@ -1,0 +1,33 @@
+{
+  "id": "precommit-full-check-exclusive",
+  "argv": [
+    "npm",
+    "run",
+    "check"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "C5 pre-commit working-tree snapshot npm run check (HEAD still S3; archive=68,464,640B; not final-tree proof)",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:03:15.388Z",
+  "ended_at": "2026-12-23T13:08:51.054Z",
+  "duration_ms": 335659,
+  "exit_code": 1,
+  "signal": null,
+  "error": null,
+  "tests": 2503,
+  "pass": 2501,
+  "fail": 2,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/precommit-full-check-exclusive.stdout.log",
+    "bytes": 311381,
+    "sha256": "f6b6b70823eba00d339aaecdaf149e50dfaaa6d422ec832fa5136bfffa6b9a92"
+  },
+  "stderr_log": {
+    "path": "logs/precommit-full-check-exclusive.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

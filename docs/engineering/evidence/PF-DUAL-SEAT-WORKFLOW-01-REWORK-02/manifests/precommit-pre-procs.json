@@ -1,0 +1,33 @@
+{
+  "id": "precommit-pre-procs",
+  "argv": [
+    "ps",
+    "-axo",
+    "pid,ppid,etime,command"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-02",
+  "note": "C5 pre-commit full check process snapshot before start (full ps)",
+  "normalization": "line-trailing whitespace and trailing blank lines trimmed for git diff --check; no non-whitespace content removed",
+  "started_at": "2026-12-23T13:03:15.295Z",
+  "ended_at": "2026-12-23T13:03:15.333Z",
+  "duration_ms": 35,
+  "exit_code": 0,
+  "signal": null,
+  "error": null,
+  "tests": 0,
+  "pass": 0,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "logs/precommit-pre-procs.stdout.log",
+    "bytes": 114965,
+    "sha256": "51f633d280843b400e52c3448b99c8898f11f208b7f4a0a542141ca02a1ac017"
+  },
+  "stderr_log": {
+    "path": "logs/precommit-pre-procs.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
