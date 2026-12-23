@@ -1,0 +1,43 @@
+✔ C1: exports, USAGE boundary and --help/-h/help exit 0 (306.923708ms)
+✔ C1: missing --task, unknown flag, duplicate flag, empty value and positionals exit 2 (603.385084ms)
+✔ C1: missing, unreadable, non-UTF-8 and invalid-JSON task files exit 2 without stack (574.665333ms)
+✔ C1: invalid --role and nonexistent --dir exit 2 (533.712292ms)
+✔ C1: malformed --frozen-inputs files exit 2 (745.048792ms)
+✔ C1: core stays pure and no runtime.json or budget file is needed (183.378417ms)
+✔ C2: valid authoring+waiver package and paired book pass with the frozen report fields (202.070834ms)
+✔ C2: a missing task book is an error finding (BOOK_MISSING) and fails authoring (322.049166ms)
+✔ C2: CRLF and invalid UTF-8 task books are rejected with BOOK_ENCODING_INVALID (410.147208ms)
+✔ C2: duplicate content_sha256 lines are rejected (210.852709ms)
+✔ C2: single-byte task book tampering breaks the canonical joint digest (198.502541ms)
+✔ C2: planning-only digest impersonation is rejected with LEGACY_PLANNING_DIGEST_NOT_AUTHORITATIVE (212.339792ms)
+✔ C2: authoring.output_ref version mismatch (v1 against plan_version 3) is a finding (183.38025ms)
+✔ C2: a read-only role with a source write path is rejected through task validate (214.831791ms)
+✔ C2: double-brace placeholders in task JSON and raw task book text are rejected (189.263209ms)
+✔ C2: 待填 leaf and frontmatter values are rejected while prose mentions still pass (380.964208ms)
+✔ C2: stale other-task ids in criteria evidence and output_schema.receipt raise STALE_TASK_ID (188.752083ms)
+✔ C2: a stale other-task id in allowed_paths is reported as STALE_TASK_ID (190.056625ms)
+✔ C2: legal historical references in required_reading, forbidden_paths and dependencies are not flagged (186.9455ms)
+✔ C2: a legacy package without authoring is skipped (never passed) and needs no book (292.934917ms)
+✔ C2: book frontmatter title, plan_version and authoring.output_ref must bind the task package (854.135708ms)
+✔ C2: H1 without the current task id and stale ids in book title/output_ref are rejected (379.267208ms)
+✔ C3: task-declared frozen input with a matching sha256 passes and is never executed (183.308667ms)
+✔ C3: --frozen-inputs file declarations pass and are merged/deduped from both sources (185.296416ms)
+✔ C3: conflicting sha256 declarations for one frozen path raise FROZEN_INPUT_CONFLICT (228.041167ms)
+✔ C3: missing frozen inputs and one-byte tampering are rejected (391.928375ms)
+✔ C3: a symlinked frozen input is rejected and never followed (203.438625ms)
+✔ C3: unsafe frozen paths and malformed sha256 values are rejected (181.349417ms)
+✔ C3: a frozen input covered by allowed_paths is rejected as FROZEN_INPUT_WRITABLE (186.224042ms)
+✔ C3: frozen directories and paths resolving outside --dir via a symlinked parent are rejected (296.504041ms)
+✔ C3: preflight has zero write side effects and leaves git status untouched (357.623ms)
+✔ C4: preflight repeats validateTaskFile findings for the same package (L-001) (1360.107167ms)
+✔ C4: human output names the boundary, JSON is a single deterministic line and stderr stays empty (808.938708ms)
+✔ C4: human-mode input errors carry no stack trace and never leak to stdout (395.700459ms)
+✔ C4: the real batch task package passes preflight cleanly (266.801958ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13024.492666

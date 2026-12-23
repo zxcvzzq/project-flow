@@ -1,0 +1,44 @@
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C1-contract-and-cli.md
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C1-smoke.log
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C2-authoring-identity-placeholders.md
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C3-frozen-inputs-and-readonly.md
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-docs-check.log
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-exits.txt
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-full-check-sampling.txt
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-full-check.log
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-green.log
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-red.log
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-targeted-tests.log
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-tests-and-full-check.md
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-typecheck.log
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C5-check-return.log
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C5-receipt-helper-check.log
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C5-task-validate.log
+A	docs/engineering/tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md
+A	src/commands/task-preflight.ts
+A	src/core/task-preflight.ts
+A	tests/task-preflight.test.ts
+SCOPE_EXIT=0
+ .../C1-contract-and-cli.md                         |   18 +
+ .../evidence/PF-CLI-AUTO-PREFLIGHT-01/C1-smoke.log |   17 +
+ .../C2-authoring-identity-placeholders.md          |   34 +
+ .../C3-frozen-inputs-and-readonly.md               |   25 +
+ .../PF-CLI-AUTO-PREFLIGHT-01/C4-docs-check.log     |    5 +
+ .../evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-exits.txt |    5 +
+ .../C4-full-check-sampling.txt                     |   24 +
+ .../PF-CLI-AUTO-PREFLIGHT-01/C4-full-check.log     | 2579 ++++++++++++++++++++
+ .../evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-green.log |   43 +
+ .../evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-red.log   |   35 +
+ .../PF-CLI-AUTO-PREFLIGHT-01/C4-targeted-tests.log |  117 +
+ .../C4-tests-and-full-check.md                     |   26 +
+ .../PF-CLI-AUTO-PREFLIGHT-01/C4-typecheck.log      |    4 +
+ .../PF-CLI-AUTO-PREFLIGHT-01/C5-check-return.log   |    2 +
+ .../C5-receipt-helper-check.log                    |   12 +
+ .../C5-scope-and-delivery.md                       |   10 +
+ .../PF-CLI-AUTO-PREFLIGHT-01/C5-task-validate.log  |    2 +
+ .../tasks/交付-PF-CLI-AUTO-PREFLIGHT-01.md       |   93 +
+ src/commands/task-preflight.ts                     |  395 +++
+ src/core/task-preflight.ts                         |  821 +++++++
+ tests/task-preflight.test.ts                       |  844 +++++++
+ 21 files changed, 5111 insertions(+)
