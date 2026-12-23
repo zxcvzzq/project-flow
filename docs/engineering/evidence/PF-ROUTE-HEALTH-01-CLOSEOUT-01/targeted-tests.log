@@ -1,0 +1,13 @@
+✔ E2 deterministic passive ordering: explicit owner seat, preserved frozen weight, sourced balance, decision permission none (4.002209ms)
+✔ E2 no inferred allowance or reset: missing, invalid, future, and conflicting readings stay unknown (0.349834ms)
+✔ E2 zero allowance may affect suggestions only under explicit health preference and never outranks the owner seat (0.250041ms)
+✔ E2 auth/security/authorization/policy reports block recommendation; timeout and quota remain distinct passive facts (0.327708ms)
+✔ E2 bad time and unapproved owner choice stop without widening approved seats; unsupported failure is explicit unknown (0.172125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.7145

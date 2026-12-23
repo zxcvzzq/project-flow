@@ -1,0 +1,9 @@
+frozen_input_unchanged true
+state_authorization_recommendation ADVISORY NONE b
+order ["b","c","a"]
+backend_grouping {"distinct":1,"groups":[{"backend":"shared","aliases":["a","c"]}]}
+frozen_fields {"policyVersion":"independent/v1","sourceRef":"independent:fixture","observedAt":"2026-12-18T02:00:00Z","score":7,"relativeWeight":4,"probability":0.7,"contributions":[{"kind":"fixture","label":"frozen-contribution","value":1}]}
+balance_with_source {"remaining":0,"resetAt":null,"sourceRef":"independent:fixture","observedAt":"2026-12-18T02:00:00Z"}
+timeout_only {"outcome":"timeout","sourceRef":"independent:fixture","observedAt":"2026-12-18T02:00:00Z"}
+reset_valid_invalid_missing [{"alias":"x","balance":{"remaining":5,"resetAt":"2026-12-18T03:30:00Z","sourceRef":"independent:fixture","observedAt":"2026-12-18T02:00:00Z"}},{"alias":"y","balance":{"remaining":5,"resetAt":null,"sourceRef":"independent:fixture","observedAt":"2026-12-18T02:00:00Z"}},{"alias":"z","balance":{"remaining":null,"resetAt":null,"sourceRef":"independent:fixture","observedAt":"2026-12-18T02:00:00Z"}}]
+security_block {"state":"BLOCKED","recommendation":null,"order":[]}

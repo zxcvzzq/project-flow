@@ -1,0 +1,7 @@
+# C6 写集、只读与交付检查
+
+- 允许写集仅 `docs/engineering/tasks/交付-PF-ROUTE-HEALTH-01-CLOSEOUT-01.md` 与本目录 `docs/engineering/evidence/PF-ROUTE-HEALTH-01-CLOSEOUT-01/**`。本席只在其中写审阅回执、证据 Markdown、日志与只读 probe 脚本；没有改 src/tests/旧 E2 任务书/回执/证据、任务包、计划、账本、评审、main 或其它 worktree。
+- 审核开始 tracked worktree clean。`git diff --name-only` 为空；期间出现另一只读 C4 的 `docs/engineering/evidence/PF-READY-01-CLOSEOUT-01/` 与 `docs/engineering/tasks/交付-PF-READY-01-CLOSEOUT-01.md` 未跟踪项，非本席创建，本席未移动/删除/改写它们。本席交付物均为本任务写集内的未跟踪新文件；不 stage/commit。
+- 未执行 checkout/reset/stash/commit/push/gate，未运行完整 `npm run check`；只跑任务要求的定向测试、typecheck、docs check，加 task validate 与本地 probe。
+- 最终自检：lead 在隔离 worktree `/private/tmp/pf-audit-e2-wt`（detach 在 S=8fdfbba921622952f8c1a3c7964fc72c0bff4d66，仅本任务回执+evidence，不含 C4 文件）实跑 `node src/cli.ts check-return --task=docs/engineering/tasks/PF-ROUTE-HEALTH-01-CLOSEOUT-01.task.json --receipt=docs/engineering/tasks/交付-PF-ROUTE-HEALTH-01-CLOSEOUT-01.md --base=8fdfbba921622952f8c1a3c7964fc72c0bff4d66 --json`：修订前 EXIT=1，errors=3、warnings=1；本席仅按反馈修订回执格式后，lead 在同一隔离环境复跑修订版 **EXIT=0、ok:true、errors=0、warnings=1**。唯一 warning 为自指 CR-12（回执自身 declared but not actually changed）；本席未自行复跑 check-return。C6 最终自检已完成并 met。
+- 本席生成文件：本目录六份证据 Markdown、`targeted-tests.log`、`typecheck.log`、`docs-check.log`、`task-validate.log`、`independent-probe.mjs`、`independent-probes.log`、`models-before.sha256`、`models-after.sha256`；以及任务回执。回执的 `## 变更文件` 逐项列出。

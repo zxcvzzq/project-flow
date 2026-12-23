@@ -1,0 +1,10 @@
+# C1 基线、旧定义与当前对象
+
+- 审核日 2026-12-23；cwd `/Applications/My_everything/dsh/project-flow`。按 lead 补充，交付 HEAD 固定为 setup commit S=`8fdfbba921622952f8c1a3c7964fc72c0bff4d66`，其父 `1f75d7df46eeb205ebf9f723fde35129a6109195` 是代码基线。实读 `1f75d7d^{tree}=4f0faa06ad6d5433dc60badf82d4f68e5d7064cd`，与任务书一致；S 的 tree 为 `99d5775d155af320db151d8d6c02c24ff65fbda1`，仅因 S 加入各任务书/包。`git diff --name-only` 为空，审核开始的 tracked worktree clean。
+- 外部旧任务原件 `/Users/zhuzhaoqi/Documents/PF-Overnight-20261218/reassign-0704/E2/input/PF-ROUTE-HEALTH-01.task.json` 本席实读：6623 bytes，SHA-256 `bfda6ad6740e6e4fd08e6ae22e5f87418491f83de142a9300ffcc6001f4cefea`，与任务书一致。
+- 旧 objective 原文：“复用 model explain、已有权重、scorecard、已验证 feedback；在允许的候选中生成可解释选择，区分限额、认证、超时、策略阻断与未知重置时间。”旧 non_goals 原文含：“本包只覆盖标题所列行为与 C1–C3。相邻功能由范围矩阵中的对应包交付。”及禁止真实动作/跨渠道自动替换/写个人配置。
+- 旧回执 `docs/engineering/tasks/交付-PF-ROUTE-HEALTH-01.md` 实读：`status: DONE_WITH_UNVERIFIED`、`owner: replacement-e2-builder`、`verified_against: 877536cc124c82e67146d77625d5ba8382e1bc05`。该 OID 是旧 E2 父提交，不是 current HEAD；旧回执只作历史对象，不作本轮通过证明。
+- 旧 `manifest.json`：taskId=`PF-ROUTE-HEALTH-01`，actor=`replacement-e2-builder`，baseCommit=`877536cc124c82e67146d77625d5ba8382e1bc05`，targetBinding=`containing commit pinned by outer readback`。本席逐项实算当前文件：9/9 项的大小与 SHA-256 均匹配（model-routing.ts `f93cce…`、route-health.test.ts `0f875a…`、旧回执 `af8c76…`、red/green/positive/negative 原件均匹配；完整值见清单与原始输出）。
+- git 实读：E2 提交 `eb379f994d015c09dc159b09428a5494758c0f23`，parent=`877536cc124c82e67146d77625d5ba8382e1bc05`，是 HEAD 祖先；其单提交 diff 为 10 个文件：`src/core/model-routing.ts`、`tests/route-health.test.ts`、旧回执和旧证据 8 文件，全部在旧 allowed_paths。`git diff eb379f9 HEAD -- <这些路径>` 为空，即当前对象与 E2 提交字节一致。
+- 功能前后可取：父提交 877536 的 `model-routing.ts` 无 `explainRouteHealth`（`git grep` exit 1），E2 提交有（exit 0）；本席只读，不回放会写文件的 checkout。旧 `red.log` 展示 baseline exit 1，旧 `green.log` 展示 9/9 exit 0；均为历史，本席另跑当前 5 个测试见 spot-checks。
+- 当前源码读回入口：`src/core/model-routing.ts:1-6,251-417`；`src/core/routing-policy-v1.ts:716-757` 中 explain 直接共享 `computeRoutingPolicyV1`，并透传既有 score/weight/probability/contributions；`src/cli.ts:1335-1362` 的 `model explain` 仍是既有入口。新视图没有调用 CLI、runner 或修改 models.ts。
