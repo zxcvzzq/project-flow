@@ -1,0 +1,56 @@
+✔ C1 registry: 122 original rows, policy/role validation, 92 resolvable / 30 describe-only, copies and contract (4.377292ms)
+✔ C2 positive paths: all 92 resolvable rows round-trip, stable repeats, boundaries and required examples (8.653709ms)
+✔ C3 generator negatives: raw invalid names, types, ranges, reserved slots and describe-only refusals (1.573291ms)
+✔ C3 classifier negatives: raw checks before normalization, boundaries, reserved names and mismatch (0.485667ms)
+✔ C3 matched directory negatives without trailing slash preserve invalid reasons (0.17175ms)
+✔ C4 real temp non-bare Git: four start positions, linked worktree identity and existing APIs (1933.880875ms)
+✔ C5 real failures and controllable probe doubles fail closed and name a stage and reason (314.9905ms)
+✔ C6 isolation: pure import/locator leave trees, git metadata, sentinels and directories byte-identical (1058.09575ms)
+✖ C7 independent temp restore: removing only this slice leaves baseline S byte-identical (891.85825ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4574.298041
+
+✖ failing tests:
+
+test at tests/fixed-layout.test.ts:824:1
+✖ C7 independent temp restore: removing only this slice leaves baseline S byte-identical (891.85825ms)
+  Error: spawnSync git ENOBUFS
+      at Object.spawnSync (node:internal/child_process:1119:20)
+      at spawnSync (node:child_process:911:24)
+      at execFileSync (node:child_process:954:15)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/tests/fixed-layout.test.ts:935:19)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: -55,
+    code: 'ENOBUFS',
+    syscall: 'spawnSync git',
+    path: 'git',
+    spawnargs: [ '--no-optional-locks', '-C', '/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01', 'archive', '--format=tar', '85be21205762f76eb71fdd2bffac849f0b568ff2' ],
+    error: Error: spawnSync git ENOBUFS
+        at Object.spawnSync (node:internal/child_process:1119:20)
+        at spawnSync (node:child_process:911:24)
+        at execFileSync (node:child_process:954:15)
+        at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/tests/fixed-layout.test.ts:935:19)
+        at Test.runInAsyncScope (node:async_hooks:228:14)
+        at Test.run (node:internal/test_runner/test:1118:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+        at Test.postRun (node:internal/test_runner/test:1247:19)
+        at Test.run (node:internal/test_runner/test:1175:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:787:7),
+    status: null,
+    signal: 'SIGTERM',
+    output: [ null, <Buffer 70 61 78 5f 67 6c 6f 62 61 6c 5f 68 65 61 64 65 72 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ... 67143630 more bytes>, <Buffer > ],
+    pid: 15667,
+    stdout: <Buffer 70 61 78 5f 67 6c 6f 62 61 6c 5f 68 65 61 64 65 72 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ... 67143630 more bytes>,
+    stderr: <Buffer >
+  }

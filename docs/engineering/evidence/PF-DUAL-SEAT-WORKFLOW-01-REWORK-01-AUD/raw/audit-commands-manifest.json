@@ -1,0 +1,209 @@
+{
+  "auditor": "auditor-dual-seat-rework-01",
+  "base": "f233a63b97f459f856d7cd24c381c8dd1f881b1d",
+  "d2": "85be21205762f76eb71fdd2bffac849f0b568ff2",
+  "s2": "10991526f9bf0a04fc0051edaabe3e00877e31fb",
+  "d0": "7ecb548ac10778d6201ccdfc41cf11b5e23d5afc",
+  "d2_worktree": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+  "commands": [
+    {
+      "id": "baseline-git",
+      "cwd": "/Applications/My_everything/dsh/project-flow",
+      "exit_code": 0,
+      "note": "see C1"
+    },
+    {
+      "id": "targeted-6-files",
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+      "argv": [
+        "node",
+        "--test",
+        "tests/dual-seat.test.ts",
+        "tests/run.test.ts",
+        "tests/dispatch.test.ts",
+        "tests/role-view-wiring.test.ts",
+        "tests/model-routing.test.ts",
+        "tests/routing-shadow.test.ts"
+      ],
+      "exit_code": 0,
+      "tests": 148,
+      "pass": 148,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 34162.62,
+      "stdout_log": "raw/targeted.stdout.log",
+      "stderr_log": "raw/targeted.stderr.log"
+    },
+    {
+      "id": "red-nonestimate",
+      "cwd": "/private/tmp/aud-rew-01/redgreen-d0",
+      "argv": [
+        "node",
+        "--test",
+        "--test-name-pattern=no-estimate",
+        "tests/dual-seat.test.ts",
+        "tests/run.test.ts"
+      ],
+      "exit_code": 1,
+      "tests": 7,
+      "pass": 2,
+      "fail": 5,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 4330.45,
+      "stdout_log": "raw/red-nonestimate.log"
+    },
+    {
+      "id": "green-nonestimate",
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+      "argv": [
+        "node",
+        "--test",
+        "--test-name-pattern=no-estimate",
+        "tests/dual-seat.test.ts",
+        "tests/run.test.ts"
+      ],
+      "exit_code": 0,
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 5832.24,
+      "stdout_log": "raw/green-nonestimate.log"
+    },
+    {
+      "id": "typecheck",
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "exit_code": 0,
+      "duration_ms": 910,
+      "stdout_log": "raw/typecheck.log"
+    },
+    {
+      "id": "docs-check",
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+      "argv": [
+        "npm",
+        "run",
+        "docs:check"
+      ],
+      "exit_code": 0,
+      "duration_ms": 177,
+      "stdout_log": "raw/docscheck.log"
+    },
+    {
+      "id": "task-validate",
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+      "argv": [
+        "node",
+        "src/cli.ts",
+        "task",
+        "validate",
+        "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.task.json",
+        "--json"
+      ],
+      "exit_code": 0,
+      "duration_ms": 256,
+      "stdout_log": "raw/taskvalidate.log",
+      "stderr_log": "raw/taskvalidate.err"
+    },
+    {
+      "id": "receipt-helper-check",
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+      "argv": [
+        "node",
+        "src/tools/receipt-helper.ts",
+        "check",
+        "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.task.json",
+        "--receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.md",
+        "--json"
+      ],
+      "exit_code": 0,
+      "duration_ms": 119,
+      "stdout_log": "raw/receipthelper.log",
+      "stderr_log": "raw/receipthelper.err"
+    },
+    {
+      "id": "check-return-rework-base-s2",
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+      "argv": [
+        "node",
+        "src/cli.ts",
+        "check-return",
+        "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.task.json",
+        "--receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.md",
+        "--base=10991526f9bf0a04fc0051edaabe3e00877e31fb",
+        "--json"
+      ],
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 1,
+      "duration_ms": 395,
+      "stdout_log": "raw/checkreturn.log",
+      "stderr_log": "raw/checkreturn.err",
+      "note": "CR-12 self-listed receipt path warning"
+    },
+    {
+      "id": "full-check-exclusive",
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+      "argv": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "exit_code": 1,
+      "tests": 2503,
+      "pass": 2502,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 325937.57,
+      "started_at": "2026-12-23T12:37:09Z",
+      "ended_at": "2026-12-23T12:42:36Z",
+      "stdout_log": "raw/full-check.stdout.log",
+      "stderr_log": "raw/full-check.stderr.log",
+      "process_samples": "raw/full-check-process-samples.log",
+      "pre_process_check": "raw/pre-fullcheck-procs.log (0 concurrent)",
+      "note": "C7 fixed-layout ENOBUFS archive 68,331,520 > 64MiB"
+    },
+    {
+      "id": "fixed-layout-standalone",
+      "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+      "argv": [
+        "node",
+        "--test",
+        "tests/fixed-layout.test.ts"
+      ],
+      "exit_code": 1,
+      "tests": 9,
+      "pass": 8,
+      "fail": 1,
+      "stdout_log": "raw/fixedlayout-d2.log"
+    },
+    {
+      "id": "audit-self-check-return",
+      "cwd": "/Applications/My_everything/dsh/project-flow",
+      "argv": [
+        "node",
+        "src/cli.ts",
+        "check-return",
+        "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD.task.json",
+        "--receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD.md",
+        "--base=f233a63b97f459f856d7cd24c381c8dd1f881b1d",
+        "--json"
+      ],
+      "stdout_log": "raw/aud-check-return.json",
+      "note": "result in raw/aud-check-return.exit and C6"
+    }
+  ]
+}
