@@ -1,0 +1,23 @@
+# C5 D-worktree static checks
+2026-12-23T21:19:47Z
+HEAD=cbdbebb7139ed9a4af7acc4bb147189dc596278c
+STATUS_START
+## pf-dock-progress-tab-01
+
+## npm run typecheck
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+TYPECHECK_EXIT=0
+
+## npm run docs:check
+
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+DOCS_CHECK_EXIT=0
+
+STATUS_AFTER
+## pf-dock-progress-tab-01

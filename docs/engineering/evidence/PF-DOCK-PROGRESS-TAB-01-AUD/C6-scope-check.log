@@ -1,0 +1,49 @@
+# C6 scope verification (auditor)
+2026-12-23T21:21:50Z
+
+## S..D name-status
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C1-host-progress-service.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C2-client-dual-tab-ui.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C3-locale-docs-guards.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C4-tests-and-full-check.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-check-return.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-delivery-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-receipt-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-task-preflight.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-task-validate.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/docs-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/full-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/green-post-implementation.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-driver.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-mid.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-post.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-pre.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/plugin-all-tests.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/red-pre-implementation.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/syntax-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/typecheck.log
+A	docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01.md
+M	dsh-pf-route-config/README.md
+M	dsh-pf-route-config/client.js
+M	dsh-pf-route-config/docs/DETAIL.md
+M	dsh-pf-route-config/index.js
+M	dsh-pf-route-config/locale/en.json
+M	dsh-pf-route-config/locale/zh.json
+A	dsh-pf-route-config/src/progress-service.js
+M	dsh-pf-route-config/test/bundle.test.mjs
+A	dsh-pf-route-config/test/host-progress-endpoint.test.mjs
+A	dsh-pf-route-config/test/progress-service.test.mjs
+
+## git diff --check S D
+DIFF_CHECK_EXIT=0
+
+CHANGED_COUNT=33
+OUTSIDE_ALLOWED=[]
+FORBIDDEN_TOUCHED=[]
+CHANGED_SYMLINKS=[]
+CHANGED_NONREG=[]
+BINARY_DIFFS=[]
+DEP_PACKAGE_DIFF=""
+EVIDENCE_PATHS_DECLARABLE=22

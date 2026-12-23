@@ -1,0 +1,94 @@
+== date ==
+2026-12-23T21:11:50Z
+== main HEAD ==
+35709be90fa08549eee84c9bb0ff76b7c1eb1732
+== worktree HEAD/tree ==
+cbdbebb7139ed9a4af7acc4bb147189dc596278c
+181be4ca660eace3e9dcb864f6d71a413791953f
+== parents ==
+cbdbebb7139ed9a4af7acc4bb147189dc596278c 35709be90fa08549eee84c9bb0ff76b7c1eb1732
+== ancestor S of D ==
+exit=0
+== D ancestor of main (expected 1) ==
+exit=1
+== main contains D (expected empty) ==
++ pf-dock-progress-tab-01
+== S is main HEAD ==
+exit=0
+== worktree status ==
+## pf-dock-progress-tab-01
+== forbidden-path diff S D ==
+diff-exit=0
+== diff summary S D ==
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C1-host-progress-service.md
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C2-client-dual-tab-ui.md
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C3-locale-docs-guards.md
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C4-tests-and-full-check.md
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-check-return.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-delivery-check.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-receipt-check.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-and-delivery.md
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-check.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-task-preflight.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-task-validate.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/docs-check.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/full-check.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/green-post-implementation.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-driver.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-mid.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-post.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-pre.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/plugin-all-tests.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/red-pre-implementation.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/syntax-check.log
+ create mode 100644 docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/typecheck.log
+ create mode 100644 "docs/engineering/tasks/\344\272\244\344\273\230-PF-DOCK-PROGRESS-TAB-01.md"
+ create mode 100644 dsh-pf-route-config/src/progress-service.js
+ create mode 100644 dsh-pf-route-config/test/host-progress-endpoint.test.mjs
+ create mode 100644 dsh-pf-route-config/test/progress-service.test.mjs
+== new deps/package changes ==
+== forbidden patterns legacy 4 files ==
+-- index.js
+ZERO
+-- client.js
+ZERO
+-- src/routing.js
+ZERO
+-- src/service.js
+ZERO
+== progress-service forbidden patterns ==
+ZERO
+== progress-service child_process / execFile lines ==
+4: * Calls the public `flow progress --json` command through async execFile with an
+5: * explicit shell:false argument list, validates every configured path strictly, coalesces
+9:import { execFile } from 'node:child_process';
+71: * Strictly validate the explicit PF_PROGRESS_PROJECT_DIR and PF_PROGRESS_CLI_ENTRY paths.
+72: * Uses lstatSync and realpathSync only; there is no implicit fallback to cwd or any home directory.
+76:export function inspectProgressConfig(cfg = {}) {
+80:    return { safe: false, code: 'PROGRESS_DIR_MISSING', reason: 'PF_PROGRESS_PROJECT_DIR is not configured.' };
+83:    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR contains an invalid null byte.' };
+86:    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR must be an absolute path.' };
+92:    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR does not exist.' };
+95:    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR must not be a symbolic link.' };
+98:    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR must be a directory.' };
+102:    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR is not owned by the current Host user.' };
+105:    return { safe: false, code: 'PROGRESS_DIR_UNSAFE', reason: 'PF_PROGRESS_PROJECT_DIR permissions are too permissive (group/world writable).' };
+113:    return { safe: false, code: 'PROGRESS_CLI_MISSING', reason: 'PF_PROGRESS_CLI_ENTRY is not configured.' };
+116:    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY contains an invalid null byte.' };
+119:    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY must be an absolute path.' };
+125:    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY does not exist.' };
+128:    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY must not be a symbolic link.' };
+131:    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY must be a regular file.' };
+134:    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY is not owned by the current Host user.' };
+137:    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY permissions are too permissive (group/world writable).' };
+140:    return { safe: false, code: 'PROGRESS_CLI_UNSAFE', reason: 'PF_PROGRESS_CLI_ENTRY basename must be cli.js, cli.mjs, or cli.ts.' };
+374:    execFile(
+378:        shell: false,
+404:    if (typeof process.env[key] === 'string') env[key] = process.env[key];
+459:      projectDir: options.projectDir !== undefined ? options.projectDir : process.env.PF_PROGRESS_PROJECT_DIR,
+460:      cliEntry: options.cliEntry !== undefined ? options.cliEntry : process.env.PF_PROGRESS_CLI_ENTRY,
+521:    const config = inspectProgressConfig(resolveConfig());
+== client timers/task ids ==
+ZERO
+== client fs/storage/child_process ==
+194:      const response = await window.fetch(API_BASE + path, init);

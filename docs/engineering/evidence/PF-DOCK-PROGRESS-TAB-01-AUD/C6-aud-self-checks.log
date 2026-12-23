@@ -1,0 +1,117 @@
+# AUD self mechanical checks
+2026-12-23T21:30:28Z
+HEAD=35709be90fa08549eee84c9bb0ff76b7c1eb1732
+
+### node src/cli.ts task validate --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --json
+EXIT=0
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json","id":"PF-DOCK-PROGRESS-TAB-01-AUD","role":"auditor","head":"d503b271631c7b7622196a3ef07a7b917fbd5ca9","base":"35709be90fa08549eee84c9bb0ff76b7c1eb1732","errors":[],"warnings":[]}
+
+STDERR:
+
+### node src/cli.ts receipt check --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md --json
+EXIT=1
+{"schemaVersion":1,"ok":false,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-DOCK-PROGRESS-TAB-01-AUD","stdoutCompared":false,"findings":[{"code":"DECISION_FIELD_MISSING","field":"needs","section":"需要决定","line":110,"message":"missing field needs in ## 需要决定"}],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+
+STDERR:
+
+### node src/cli.ts check-return --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md --base=35709be90fa08549eee84c9bb0ff76b7c1eb1732 --json
+EXIT=1
+{"schemaVersion":1,"ok":false,"summary":{"errors":5,"warnings":1},"findings":[{"rule":"CR-05","severity":"error","message":"file:line file does not exist: `dsh-pf-route-config/src/progress-service.js:63`","hint":"Fix the reference path, or drop evidence that cannot be reproduced","path":"docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md","line":65},{"rule":"CR-05","severity":"error","message":"file:line file does not exist: `docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-and-delivery.md:29`","hint":"Fix the reference path, or drop evidence that cannot be reproduced","path":"docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md","line":67},{"rule":"CR-06","severity":"error","message":"No red-before-green record: need \"先红\" before \"后绿\", or exit 1 before exit 0","hint":"In ## 验证证据 write the failing output before the fix (exit 1), then the passing output after it (exit 0)","path":"docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md"},{"rule":"CR-12","severity":"error","message":"actual change not declared in ## 变更文件: `docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C6-aud-self-checks.log`","hint":"Add that path to ## 变更文件 or revert the change; confirm --base matches the actual change scope","path":"docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md"},{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md","line":33},{"rule":"CR-13","severity":"error","message":"missing field needs in ## 需要决定","hint":"Add a six-field needs entry","path":"docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md"}]}
+
+STDERR:
+
+
+===== SECOND RUN after receipt fixes =====
+2026-12-23T21:30:54Z
+### node src/cli.ts task validate --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --json
+EXIT=0
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json","id":"PF-DOCK-PROGRESS-TAB-01-AUD","role":"auditor","head":"d503b271631c7b7622196a3ef07a7b917fbd5ca9","base":"35709be90fa08549eee84c9bb0ff76b7c1eb1732","errors":[],"warnings":[]}
+
+STDERR:
+
+### node src/cli.ts receipt check --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md --json
+EXIT=0
+{"schemaVersion":1,"ok":true,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-DOCK-PROGRESS-TAB-01-AUD","stdoutCompared":false,"findings":[],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+
+STDERR:
+
+### node src/cli.ts check-return --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md --base=35709be90fa08549eee84c9bb0ff76b7c1eb1732 --json
+EXIT=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md","line":33}]}
+
+STDERR:
+
+
+===== FINAL RUN =====
+2026-12-23T21:31:06Z
+### node src/cli.ts task validate --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --json
+EXIT=0
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json","id":"PF-DOCK-PROGRESS-TAB-01-AUD","role":"auditor","head":"d503b271631c7b7622196a3ef07a7b917fbd5ca9","base":"35709be90fa08549eee84c9bb0ff76b7c1eb1732","errors":[],"warnings":[]}
+
+STDERR:
+
+### node src/cli.ts receipt check --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md --json
+EXIT=0
+{"schemaVersion":1,"ok":true,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-DOCK-PROGRESS-TAB-01-AUD","stdoutCompared":false,"findings":[],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+
+STDERR:
+
+### node src/cli.ts check-return --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md --base=35709be90fa08549eee84c9bb0ff76b7c1eb1732 --json
+EXIT=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md","line":33}]}
+
+STDERR:
+
+
+=== main status ===
+## main...origin/main [ahead 9]
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C1-binding-and-security.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C1-binding-and-security.md
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C1-commands.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C1-working-checks.sh
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C2-host-endpoint-repro.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C2-host-endpoint-repro.md
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C2-repro-script.mjs
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C3-client-tab-and-isolation.md
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C4-plugin-regression.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C4-plugin-regression.md
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C5-full-check.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C5-op008-driver.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C5-op008-ps-mid.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C5-op008-ps-post.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C5-op008-ps-pre.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C5-tests-and-exclusive-full-check.md
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C5-typecheck-docs.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C6-aud-self-checks.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C6-builder-checks.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C6-scope-check.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C6-scope-receipts-verdict.md
+?? "docs/engineering/tasks/\344\272\244\344\273\230-PF-DOCK-PROGRESS-TAB-01-AUD.md"
+=== main head ===
+35709be90fa08549eee84c9bb0ff76b7c1eb1732
+=== D worktree ===
+cbdbebb7139ed9a4af7acc4bb147189dc596278c
+## pf-dock-progress-tab-01
+=== word count ===
+     751 docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md
+
+===== FINAL RUN 2 (wording fixes only) =====
+2026-12-23T21:31:19Z
+### node src/cli.ts task validate --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --json
+EXIT=0
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json","id":"PF-DOCK-PROGRESS-TAB-01-AUD","role":"auditor","head":"d503b271631c7b7622196a3ef07a7b917fbd5ca9","base":"35709be90fa08549eee84c9bb0ff76b7c1eb1732","errors":[],"warnings":[]}
+
+STDERR:
+
+### node src/cli.ts receipt check --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md --json
+EXIT=0
+{"schemaVersion":1,"ok":true,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-DOCK-PROGRESS-TAB-01-AUD","stdoutCompared":false,"findings":[],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+
+STDERR:
+
+### node src/cli.ts check-return --task=docs/engineering/tasks/PF-DOCK-PROGRESS-TAB-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md --base=35709be90fa08549eee84c9bb0ff76b7c1eb1732 --json
+EXIT=0
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01-AUD.md","line":33}]}
+
+STDERR:
+

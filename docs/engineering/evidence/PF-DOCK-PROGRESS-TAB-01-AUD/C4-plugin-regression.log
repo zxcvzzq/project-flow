@@ -1,0 +1,91 @@
+# C4 independent syntax and plugin regression
+2026-12-23T21:19:34Z
+HEAD=cbdbebb7139ed9a4af7acc4bb147189dc596278c
+TREE=181be4ca660eace3e9dcb864f6d71a413791953f
+STATUS_START
+## pf-dock-progress-tab-01
+
+## node --check (5 plugin JS)
+dsh-pf-route-config/index.js EXIT=0
+dsh-pf-route-config/client.js EXIT=0
+dsh-pf-route-config/src/routing.js EXIT=0
+dsh-pf-route-config/src/service.js EXIT=0
+dsh-pf-route-config/src/progress-service.js EXIT=0
+
+## 5 offline plugin test files
+✔ C1: package.json declares @local/dsh-pf-route-config for Node 24 and DSH 0.3.0-rc.3 with zero extra dependencies (1.881042ms)
+✔ C1: cordis.patch.yml, locale metadata, icon.svg, README.md, and docs/DETAIL.md exist and are complete (3.192917ms)
+✔ C1: JS files pass node --check syntax validation and contain zero forbidden external prototype, CLI, or storage references (270.305708ms)
+✔ C1/C4-R1 (P2-03, P2-07): client.js confirms cancel with Host (including rollback-cancel), clears stale confirm UI on failure, and offers Refresh when unwritable (0.66975ms)
+✔ C1/C4-R2 (P2-05): client.js retains in-memory token on transient cancel failure so user can retry cancel without refresh (0.471291ms)
+✔ C1: progress-service.js passes node --check and only uses async execFile with explicit env, no write APIs, shell:true, dynamic imports or ctx.tools (56.989417ms)
+✔ C2/C3: client.js declares the default routing tab, WAI-ARIA tablist with both testids, on-demand progress loading and zero timer polling (1.322ms)
+✔ C3: plugin locale metadata titles match the dual-tab names and both plugin docs cover progress env vars and read-only boundary (0.615209ms)
+✔ registration: a single required prefix handler is registered and ctx.tools is never touched (2.823625ms)
+✔ GET /progress defaults to all/5 and returns the sanitized progress projection (84.101667ms)
+✔ GET /progress passes explicit plan scope and limit 20 through to the CLI (100.257459ms)
+✔ GET /progress rejects invalid reviewScope/reviewLimit with 400 and never invokes the CLI (1.968375ms)
+✔ non-GET /progress returns 405 with Allow: GET and never invokes the CLI (8.217375ms)
+✔ unauthenticated progress requests return 401 before running the progress service (7.731292ms)
+✔ cross-origin, wrong marker and non-owner progress requests return 403 (1.632375ms)
+✔ missing progress env config returns 503 PROGRESS_DIR_MISSING without invoking the CLI (9.648166ms)
+✔ CLI failure through the endpoint returns 502 PROGRESS_CLI_FAILED with redacted message (50.211792ms)
+✔ the existing seven routing endpoints still dispatch unchanged and work before/after a progress call (47.6945ms)
+✔ inspectProgressConfig: missing or empty projectDir returns PROGRESS_DIR_MISSING (2.022125ms)
+✔ inspectProgressConfig: missing or empty cliEntry returns PROGRESS_CLI_MISSING (1.729792ms)
+✔ inspectProgressConfig: relative paths are rejected as unsafe (0.952125ms)
+✔ inspectProgressConfig: projectDir symlink and non-system ancestor symlink are rejected (2.7735ms)
+✔ inspectProgressConfig: group/world-writable or non-directory projectDir is rejected (3.338417ms)
+✔ inspectProgressConfig: cliEntry basename, type, symlink and writable checks are enforced (8.945083ms)
+✔ inspectProgressConfig: valid config is accepted and normalized (3.281375ms)
+✔ projectProgressForPanel: known 6/6 report keeps counts, percent, asOfShort and fetchedAt (0.79275ms)
+✔ projectProgressForPanel: parallel nextParallel, current/next/upcoming stay whitelisted and complete (0.196666ms)
+✔ projectProgressForPanel: changes_requested status and plan unknown are projected honestly with nulls (0.215334ms)
+✔ projectProgressForPanel: passRate partial and unknown keep null percent and full breakdown (0.185708ms)
+✔ projectProgressForPanel: unadopted receipts and recent review shape drop raw-only fields (0.133417ms)
+✔ projectProgressForPanel: absolute paths and over-limit arrays are stripped (0.497834ms)
+✔ createProgressService: missing config returns 503 and never invokes the runner (0.241833ms)
+✔ createProgressService: default execFile args, timeout, maxBuffer and explicit env are exact (6.603833ms)
+✔ createProgressService: re-asserts owner same-origin auth before running the CLI (3.758167ms)
+✔ createProgressService: invalid reviewScope or reviewLimit returns 400 without invoking the runner (4.142333ms)
+✔ createProgressService: in-flight calls with the same scope/limit share one runner invocation (5.870792ms)
+✔ createProgressService: different scope/limit is not coalesced (7.103125ms)
+✔ createProgressService: CLI non-zero exit maps to 502 with absolute paths redacted and truncated (2.817417ms)
+✔ createProgressService: timeout maps to 504 PROGRESS_TIMEOUT (6.961042ms)
+✔ createProgressService: bad JSON and wrong report schema map to 502 PROGRESS_INVALID_OUTPUT (7.059041ms)
+✔ createProgressService: real default execFile runner parses argv and does not leak the absolute dir (63.203416ms)
+✔ createProgressService: real execFile timeout kills a slow CLI and returns 504 (210.29825ms)
+✔ integration: real node src/cli.ts progress --json on a temp git repo returns a projection and writes zero bytes (616.249625ms)
+✔ C2: parseModelsConfigStrict accepts synthetic fixture and summarizes all profiles and roles (2.253833ms)
+✔ C2: supports fixed, adaptive, and weighted conversions across all 7 PF profiles while preserving extensions and key order (12.216ms)
+✔ C2: enforces readOnly===true across full prefer chain for auditor*, reviewer*, and role-mapped targets (1.004ms)
+✔ C2: rejects malformed structures, dangerous keys, non-own/unknown refs, blank/duplicate aliases, invalid modes, and lossy inputs (5.350334ms)
+✔ C2-R1 (P1-02): preserves single-line layout, integer-like key order, string escapes, and -0/1.0/1e2 byte-for-byte outside target fields (2.656709ms)
+✔ C2-R1 (P2-01): enforces readOnly===true across all auditor* and reviewer* wildcard names (auditor2, reviewers, reviewer2) (1.161125ms)
+✔ C2-R2 (P1-01): preserves non-target formatting verbatim inside target profile across blank lines, trailing spaces, irregular indents, same-line entries, comma spacing, and mixed EOLs (7.500292ms)
+✔ C2-R2 (P2-04): accepts lossless zero-exponent and exact binary64 literals (0e5, 0.0e10, 9007199254740992.0) while still rejecting lossy numbers (5.723625ms)
+✔ RC02 C1: numeric union confined to routing.js — exports, strict guards, diagnostics and no new I/O (2.491375ms)
+✔ RC02 C2: A-or-B acceptance domain verified by an independent BigInt oracle (three-line comparison, full matrix) (18.780167ms)
+✔ RC02 C3: preview preserves accepted numeric bytes (inside/outside target, mixed EOL, insert/delete/no-op) and rejects before issuance (6.862042ms)
+✔ RC02 C4: bounded exact-check survives hostile long digits, extreme exponents, malformed JSON and proves its caps (34.20475ms)
+✔ RC02 RW01 C4: worst-case trailing-zero strip — "1."+200000 zeros+"1" rejects LOSSY_INPUT under 8000 ms (1.515042ms)
+✔ C3: missing, relative, symlink, or invalid PF_ROUTE_MODELS_PATH disables writes (5.900792ms)
+✔ C3: rejects unauthenticated, inactive, cross-origin, and non-owner (model/agent) callers (2.088917ms)
+✔ C3: preview/cancel writes zero files; apply consumes once, checks 120s TTL, caller binding, concurrency, 0600 backup, and rollback (60.935291ms)
+✔ C3: fault injection (pre-rename untouched, post-rename verification failure restores backup, external edit stops rollback/apply) & zero secret leak (72.8285ms)
+✔ C3-R1 (P1-01, P2-02): post-write recovery verifies backup & disk state, preserves external valid writes, and never emits false POST_WRITE_RESTORED or WRITE_ABORTED (101.771458ms)
+✔ C3-R1 (P1-03): detects pre-rename external edits on both apply and rollback, and respects cooperative file lock (55.67425ms)
+✔ C3-R1 (P2-03, P2-04, P2-05, P2-06): strict cancel semantics, exact 120000ms TTL, parent dir/symlink safety, and bounded cleanup (102.984167ms)
+✔ C3-R2 (P2-01, P2-02, P2-03): strict UTF-8 rejection, bounded stale-lock recovery + release failure visibility, and conflict backup cleanup (71.720709ms)
+ℹ tests 64
+ℹ suites 0
+ℹ pass 64
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1073.277834
+PLUGIN_TEST_EXIT=0
+
+STATUS_AFTER_TESTS
+## pf-dock-progress-tab-01

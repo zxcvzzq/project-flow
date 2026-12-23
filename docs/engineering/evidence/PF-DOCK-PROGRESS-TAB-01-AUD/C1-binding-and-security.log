@@ -1,0 +1,130 @@
+# C1 binding + static red-line audit
+2026-12-23T21:15:28Z
+
+--- root ---
+/Applications/My_everything/dsh/project-flow
+35709be90fa08549eee84c9bb0ff76b7c1eb1732
+969a15f5d3cd2b35e3cec1ca269d04e1c10c2bee
+## main...origin/main [ahead 9]
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C1-binding-and-security.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C1-commands.log
+?? docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01-AUD/C1-working-checks.sh
+
+--- worktree ---
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01
+cbdbebb7139ed9a4af7acc4bb147189dc596278c
+181be4ca660eace3e9dcb864f6d71a413791953f
+pf-dock-progress-tab-01
+## pf-dock-progress-tab-01
+
+HEAD_IS_D=yes
+TREE_IS_DT=yes
+PARENTS=cbdbebb7139ed9a4af7acc4bb147189dc596278c 35709be90fa08549eee84c9bb0ff76b7c1eb1732
+D_TREE=181be4ca660eace3e9dcb864f6d71a413791953f
+D_PARENTS=cbdbebb7139ed9a4af7acc4bb147189dc596278c 35709be90fa08549eee84c9bb0ff76b7c1eb1732
+D_ON_MAIN=1
+S_IS_ANCESTOR_OF_D=0
+S_TREE=969a15f5d3cd2b35e3cec1ca269d04e1c10c2bee
+main_HEAD=35709be90fa08549eee84c9bb0ff76b7c1eb1732
+
+## A. protected paths diff S D (expect empty)
+PROTECTED_DIFF_EXIT=0
+
+## B. full diff name-status S D
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C1-host-progress-service.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C2-client-dual-tab-ui.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C3-locale-docs-guards.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C4-tests-and-full-check.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-check-return.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-delivery-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-receipt-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-scope-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-task-preflight.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/C5-task-validate.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/docs-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/full-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/green-post-implementation.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-driver.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-mid.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-post.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/op008-ps-pre.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/plugin-all-tests.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/red-pre-implementation.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/syntax-check.log
+A	docs/engineering/evidence/PF-DOCK-PROGRESS-TAB-01/typecheck.log
+A	docs/engineering/tasks/交付-PF-DOCK-PROGRESS-TAB-01.md
+M	dsh-pf-route-config/README.md
+M	dsh-pf-route-config/client.js
+M	dsh-pf-route-config/docs/DETAIL.md
+M	dsh-pf-route-config/index.js
+M	dsh-pf-route-config/locale/en.json
+M	dsh-pf-route-config/locale/zh.json
+A	dsh-pf-route-config/src/progress-service.js
+M	dsh-pf-route-config/test/bundle.test.mjs
+A	dsh-pf-route-config/test/host-progress-endpoint.test.mjs
+A	dsh-pf-route-config/test/progress-service.test.mjs
+FULL_DIFF_EXIT=0
+
+## C. git diff --check S D
+DIFF_CHECK_EXIT=0
+
+## D. forbidden token scans in original four JS files
+-- index.js
+child_process=0
+src/cli.ts=0
+localStorage=0
+sessionStorage=0
+-- client.js
+child_process=0
+src/cli.ts=0
+localStorage=0
+sessionStorage=0
+-- src/routing.js
+child_process=0
+src/cli.ts=0
+localStorage=0
+sessionStorage=0
+-- src/service.js
+child_process=0
+src/cli.ts=0
+localStorage=0
+sessionStorage=0
+
+## E. progress-service.js token scans
+4: * Calls the public `flow progress --json` command through async execFile with an
+5: * explicit shell:false argument list, validates every configured path strictly, coalesces
+9:import { execFile } from 'node:child_process';
+33:  // On macOS, /tmp -> /private/tmp and /var -> /private/var are root-owned system symlinks.
+72: * Uses lstatSync and realpathSync only; there is no implicit fallback to cwd or any home directory.
+374:    execFile(
+378:        shell: false,
+SCAN_EXIT=0
+
+import lines: 9:import { execFile } from 'node:child_process';
+10:import fs from 'node:fs';
+11:import path from 'node:path';
+12:import { RouteServiceAuthError } from './service.js';
+fs API usage:    3 fs.lstatSync
+   1 fs.realpathSync
+## F. client.js timer/hardcoded-task-id scan
+CLIENT_SCAN_EXIT=0
+
+## G. execFile call site
+374:    execFile(
+375-      nodeBin,
+376-      args,
+377-      {
+378-        shell: false,
+379-        timeout: opts.timeout,
+380-        maxBuffer: opts.maxBuffer,
+381-        windowsHide: opts.windowsHide !== false,
+382-        encoding: 'utf8',
+383-        env: opts.env,
+384-      },
+385-      (error, stdout, stderr) => {
+386-        const out = typeof stdout === 'string' ? stdout : String(stdout ?? '');
+387-        const errText = typeof stderr === 'string' ? stderr : String(stderr ?? '');
+388-        if (!error) {
+
+TOTAL_ACCUM_EXIT=0

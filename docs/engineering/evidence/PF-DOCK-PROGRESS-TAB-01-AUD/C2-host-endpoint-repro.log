@@ -1,0 +1,113 @@
+C2 independent Host/endpoint reproduction
+started_at=2026-12-23T21:19:23.975Z
+node=v24.14.1 platform=darwin uid=501
+D_WORKTREE=/Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01
+realCli=/Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/src/cli.ts
+inspect(realCli)={"safe":true,"projectDir":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T","cliEntry":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/src/cli.ts"}
+
+===== Fixtures (temp git repos, real public CLI) =====
+
+===== Fixture raw flow progress facts =====
+A raw summary {"plan":"known","planned":6,"completed":6,"passRate":"partial","passPercent":100,"unknownCount":1,"unadopted":["PF-AUD-UNADOPTED:ACCEPTED_WITH_LIMITATION"],"tasks":"PF-AUD-A01:completed,PF-AUD-A02:completed,PF-AUD-A03:completed,PF-AUD-A04:completed,PF-AUD-A05:completed,PF-AUD-A06:completed"}
+B raw summary {"plan":"known","planned":3,"changesRequested":1,"ready":2,"nextParallel":true,"next":["PF-AUD-B02:ready","PF-AUD-B03:ready"],"current":["PF-AUD-B01:changes_requested"],"passRate":"known"}
+C raw summary {"plan":"unknown","planReason":"no_active_plan_discovered","planned":null,"completed":null,"completionRate":"unknown","passRate":"unknown","passReason":"review_dir_missing"}
+PASS fixture A raw: 6/6 completed
+PASS fixture A raw: passRate partial (unknown review present)
+PASS fixture A raw: unadopted audit receipt
+PASS fixture B raw: changes_requested + parallel ready
+PASS fixture C raw: plan unknown + passRate unknown
+
+===== Service projection vs direct flow progress (fixture A) =====
+PASS inspectProgressConfig accepts real repo CLI and temp project :: {"safe":true,"projectDir":"/var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/pf-aud-c2-known6-MY36hD/project","cliEntry":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-dock-progress-tab-01/src/cli.ts"}
+PASS A service getProgress ok (200)
+A projected summary: {"plan":"known","planned":6,"completed":6,"completionRate":"known","nextParallel":false,"passRate":"partial","passPercent":100,"unknownCount":1,"unadopted":[{"taskId":"PF-AUD-UNADOPTED","receiptPath":"docs/engineering/tasks/交付-PF-AUD-UNADOPTED.md","auditConclusion":"ACCEPTED_WITH_LIMITATION"}]}
+PASS A projection equals raw counts (planned/completed/inReview/changesRequested/unknown)
+PASS A projection equals raw passRate state/percent/numerator/denominator
+PASS A projection carries unadopted audit receipt fact
+PASS A projection plan/asOf facts
+PASS A projection whitelist top-level keys :: available,boundary,asOf,asOfShort,fetchedAt,plan,summary,waves,current,next,upcoming,reviews,diagnostics
+PASS A projection has no raw-only fields (tasks/dir)
+PASS A projection: no host absolute path in serialized view :: none
+PASS A temp repo full tree (incl .git) SHA-256 unchanged after CLI call :: 7fa6dc566dc425b8ba7951fea85352de82bf1c22e88c6d4d7452751184e51ebc -> 7fa6dc566dc425b8ba7951fea85352de82bf1c22e88c6d4d7452751184e51ebc
+
+===== Service projection fixture B (plan scope) and C =====
+PASS B service plan scope ok
+PASS B projection parallel ready
+PASS B projection changes_requested
+PASS B projection: no host absolute path in serialized view :: none
+PASS C service unknown plan/passRate honest nulls
+PASS C projection: no host absolute path in serialized view :: none
+
+===== GET /pf-route-config/progress positive path via real index.js =====
+PASS mount does not touch ctx.tools
+PASS registration is required prefix /pf-route-config :: {"k":"prefix","p":"/pf-route-config","a":"required"}
+PASS A temp repo full tree (incl .git) SHA-256 unchanged after endpoint GET :: 7fa6dc566dc425b8ba7951fea85352de82bf1c22e88c6d4d7452751184e51ebc -> 7fa6dc566dc425b8ba7951fea85352de82bf1c22e88c6d4d7452751184e51ebc
+PASS endpoint GET default -> 200 JSON projection :: status=200
+PASS endpoint sets no-store/nosniff content type
+PASS endpoint A response: no host absolute path in serialized view :: none
+PASS endpoint GET explicit plan/20 -> 200 scope plan
+PASS endpoint GET unknown plan fixture -> 200 honest unknown
+
+===== Endpoint 405 / 400 / 401 / 403 boundaries =====
+PASS non-GET POST -> 405 Allow: GET :: status=405 allow=GET
+PASS non-GET PUT -> 405 Allow: GET :: status=405 allow=GET
+PASS non-GET DELETE -> 405 Allow: GET :: status=405 allow=GET
+PASS invalid query reviewScope=bad -> 400 (before config 503) :: status=400
+PASS invalid query reviewScope= -> 400 (before config 503) :: status=400
+PASS invalid query reviewLimit=0 -> 400 (before config 503) :: status=400
+PASS invalid query reviewLimit=21 -> 400 (before config 503) :: status=400
+PASS invalid query reviewLimit=-1 -> 400 (before config 503) :: status=400
+PASS invalid query reviewLimit=abc -> 400 (before config 503) :: status=400
+PASS invalid query reviewLimit=1.5 -> 400 (before config 503) :: status=400
+PASS invalid query reviewScope=all&reviewScope=plan -> 400 (before config 503) :: status=400
+PASS invalid query reviewLimit=5&reviewLimit=5 -> 400 (before config 503) :: status=400
+PASS missing peer -> 401 :: status=401 code=UNAUTHORIZED
+PASS aborted peer -> 401 :: status=401 code=UNAUTHORIZED
+PASS non-owner peer -> 403 :: status=403 code=FORBIDDEN_CALLER
+PASS cross-site -> 403 :: status=403 code=CROSS_ORIGIN_REJECTED
+PASS cross-origin mismatch -> 403 :: status=403 code=CROSS_ORIGIN_REJECTED
+PASS missing x-pf-route-ui -> 403 :: status=403 code=FORBIDDEN_CALLER
+PASS missing cookie -> 401 :: status=401 code=BROWSER_COOKIE_REQUIRED
+PASS bad x-pf-route-ui -> 403 :: status=403 code=FORBIDDEN_CALLER
+
+===== Endpoint fail-closed 503 config/security negatives =====
+PASS missing PF_PROGRESS_PROJECT_DIR -> 503 PROGRESS_DIR_MISSING :: status=503 code=PROGRESS_DIR_MISSING message=PF_PROGRESS_PROJECT_DIR is not configured.
+PASS service layer same negative missing PF_PROGRESS_PROJECT_DIR -> 503 PROGRESS_DIR_MISSING :: {"ok":false,"status":503,"code":"PROGRESS_DIR_MISSING","message":"PF_PROGRESS_PROJECT_DIR is not configured."}
+PASS relative project dir -> 503 PROGRESS_DIR_UNSAFE :: status=503 code=PROGRESS_DIR_UNSAFE message=PF_PROGRESS_PROJECT_DIR must be an absolute path.
+PASS service layer same negative relative project dir -> 503 PROGRESS_DIR_UNSAFE :: {"ok":false,"status":503,"code":"PROGRESS_DIR_UNSAFE","message":"PF_PROGRESS_PROJECT_DIR must be an absolute path."}
+PASS symlink project dir -> 503 PROGRESS_DIR_UNSAFE :: status=503 code=PROGRESS_DIR_UNSAFE message=PF_PROGRESS_PROJECT_DIR must not be a symbolic link.
+PASS service layer same negative symlink project dir -> 503 PROGRESS_DIR_UNSAFE :: {"ok":false,"status":503,"code":"PROGRESS_DIR_UNSAFE","message":"PF_PROGRESS_PROJECT_DIR must not be a symbolic link."}
+PASS non-system ancestor symlink -> 503 PROGRESS_DIR_UNSAFE :: status=503 code=PROGRESS_DIR_UNSAFE message=Ancestor directory must not be a symbolic link.
+PASS service layer same negative non-system ancestor symlink -> 503 PROGRESS_DIR_UNSAFE :: {"ok":false,"status":503,"code":"PROGRESS_DIR_UNSAFE","message":"Ancestor directory must not be a symbolic link."}
+PASS 0777 project dir -> 503 PROGRESS_DIR_UNSAFE :: status=503 code=PROGRESS_DIR_UNSAFE message=PF_PROGRESS_PROJECT_DIR permissions are too permissive (group[path] writable).
+PASS service layer same negative 0777 project dir -> 503 PROGRESS_DIR_UNSAFE :: {"ok":false,"status":503,"code":"PROGRESS_DIR_UNSAFE","message":"PF_PROGRESS_PROJECT_DIR permissions are too permissive (group[path] writable)."}
+PASS missing PF_PROGRESS_CLI_ENTRY -> 503 PROGRESS_CLI_MISSING :: status=503 code=PROGRESS_CLI_MISSING message=PF_PROGRESS_CLI_ENTRY is not configured.
+PASS service layer same negative missing PF_PROGRESS_CLI_ENTRY -> 503 PROGRESS_CLI_MISSING :: {"ok":false,"status":503,"code":"PROGRESS_CLI_MISSING","message":"PF_PROGRESS_CLI_ENTRY is not configured."}
+PASS invalid cli suffix -> 503 PROGRESS_CLI_UNSAFE :: status=503 code=PROGRESS_CLI_UNSAFE message=PF_PROGRESS_CLI_ENTRY basename must be cli.js, cli.mjs, or cli.ts.
+PASS service layer same negative invalid cli suffix -> 503 PROGRESS_CLI_UNSAFE :: {"ok":false,"status":503,"code":"PROGRESS_CLI_UNSAFE","message":"PF_PROGRESS_CLI_ENTRY basename must be cli.js, cli.mjs, or cli.ts."}
+PASS symlink cli entry -> 503 PROGRESS_CLI_UNSAFE :: status=503 code=PROGRESS_CLI_UNSAFE message=PF_PROGRESS_CLI_ENTRY must not be a symbolic link.
+PASS service layer same negative symlink cli entry -> 503 PROGRESS_CLI_UNSAFE :: {"ok":false,"status":503,"code":"PROGRESS_CLI_UNSAFE","message":"PF_PROGRESS_CLI_ENTRY must not be a symbolic link."}
+PASS cli ancestor symlink -> 503 PROGRESS_CLI_UNSAFE :: status=503 code=PROGRESS_CLI_UNSAFE message=Ancestor directory must not be a symbolic link.
+PASS service layer same negative cli ancestor symlink -> 503 PROGRESS_CLI_UNSAFE :: {"ok":false,"status":503,"code":"PROGRESS_CLI_UNSAFE","message":"Ancestor directory must not be a symbolic link."}
+PASS 0666 cli entry -> 503 PROGRESS_CLI_UNSAFE :: status=503 code=PROGRESS_CLI_UNSAFE message=PF_PROGRESS_CLI_ENTRY permissions are too permissive (group[path] writable).
+PASS service layer same negative 0666 cli entry -> 503 PROGRESS_CLI_UNSAFE :: {"ok":false,"status":503,"code":"PROGRESS_CLI_UNSAFE","message":"PF_PROGRESS_CLI_ENTRY permissions are too permissive (group[path] writable)."}
+
+===== Concurrency single execution + error mapping (real child processes) =====
+PASS two concurrent identical requests both ok
+PASS two concurrent identical requests share ONE child execution :: invocations=1 elapsed_ms=388
+PASS after settle a new request executes again (inFlight cleared) :: invocations=2
+PASS different scope keys are NOT coalesced :: invocations=4
+PASS non-zero child exit with absolute stderr -> 502 PROGRESS_CLI_FAILED :: status=502 code=PROGRESS_CLI_FAILED msg=flow progress exited with code 3. boom at [path] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+PASS non-zero stderr is redacted (no host path) and truncated :: flow progress exited with code 3. boom at [path] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+PASS timeout child -> 504 PROGRESS_TIMEOUT :: status=504 code=PROGRESS_TIMEOUT msg=flow progress timed out.
+PASS bad JSON stdout -> 502 PROGRESS_INVALID_OUTPUT :: status=502 code=PROGRESS_INVALID_OUTPUT msg=flow progress did not return valid JSON.
+PASS wrong schema JSON stdout -> 502 PROGRESS_INVALID_OUTPUT :: status=502 code=PROGRESS_INVALID_OUTPUT msg=flow progress returned an unexpected report schema.
+PASS successful report with absolute paths still projects ok
+PASS projection drops absolute planPath and non-relative candidates
+PASS projection redacts absolute strings in reason/title/messages
+PASS projection omits absolute diagnostic path and nulls absolute receiptPath
+PASS projection response contains no temp/work absolute path
+
+===== Cleanup and result =====
+C2_AUDIT_RESULT passed=83 failed=0 total=83
+EXIT_CODE=0
