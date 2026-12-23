@@ -1,0 +1,23 @@
+# C1 · 基线、被审对象与只读边界
+
+- 审计会话时间：2026-12-23（Asia/Shanghai），审计者 auditor-roleview-wiring-01。
+- main（审阅起点）：`git rev-parse HEAD` = `2d0cf0f8f2f405b7d1846e60dc9e15576d8adc0e`；`git status --porcelain` 为空；相对父提交只新增本 AUD 的 task/book 两份（`git diff --stat 17cee0b..2d0cf0f`：2 files, +474）。
+- 被审 D：worktree `.worktrees/pf-roleview-wiring-01`，`git rev-parse HEAD` = `f357a8ad4615012ccad65c690f12c99dbae53cd0`，`git status --porcelain` 为空（tracked clean）。
+- `git show -s --format="%H %P %T" HEAD`：`f357a8ad4615012ccad65c690f12c99dbae53cd0 17cee0b17958ed4e477fb8ae44dafb932cbd3807 a1a958020d7d6a7617066bf09a4b77e7b20d445c`；单父 S=`17cee0b17958ed4e477fb8ae44dafb932cbd3807`，D tree 与任务书一致，subject 为 `PF-ROLEVIEW-WIRING-01: wire role-view into flow CLI, dispatch and run`。
+- 实际 diff（`git -c core.quotePath=false diff --name-status --no-renames S D`，12 个路径，与任务书一致）：
+  - M `src/cli.ts`
+  - A `src/commands/role-view.ts`
+  - M `src/commands/dispatch.ts`
+  - M `src/commands/run.ts`
+  - A `tests/role-view-wiring.test.ts`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C1-entry-scope.md`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C2-role-view-cli.md`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C3-dispatch-binding.md`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C4-run-use.md`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C5-tests.md`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C6-scope-delivery.md`
+  - A `docs/engineering/tasks/交付-PF-ROLEVIEW-WIRING-01.md`
+- `git diff --check S D` exit 0。`git diff --raw S D` 显示全部为普通文件（100644，`src/cli.ts` 保持原 100755），未见符号链接/二进制；`git diff --name-only S D -- package.json package-lock.json` 为空。`git diff --name-only S D -- src/core src/tools` 为空（已验收 role-view core/tool 未被改）。
+- 已亲读：原任务包 `PF-ROLEVIEW-WIRING-01.task.json` C1–C6、正式任务书、D 回执与 6 份 builder 证据、D 的 `src/commands/role-view.ts`、`src/commands/dispatch.ts`（role-view 分支 327–549）、`src/commands/run.ts`（606–820、1174–1188、1306–1320、1789–1810）、`tests/role-view-wiring.test.ts` 全部 11 个 test 名称与关键断言。
+- 只读边界：审计前 main 与 D worktree 均 clean；审计只读 D，不 checkout/reset/stash、不建 worktree；只向本 AUD allowed paths 写入 evidence/回执，并只在 `/private/tmp/pf-rv-aud-it` 建立临时夹具/日志（已在交付前清理计划中）。未 commit/push/gate/merge。
+- 不重审范围：PF-TOKEN-02 core、E3/E4/R2、C5/C6/C3、真实模型/网络/宿主。

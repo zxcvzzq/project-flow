@@ -1,0 +1,35 @@
+PASS C2 builder compile exact core bytes + json fields :: exit=0 bytes=3023 sha=c274c41e238e94a21b69f54819df2d635e3321cf0f31de0d412d906459c932a8 stderr=
+PASS C2 builder check ok exit0 :: exit=0 ok=true
+PASS C2 builder check rejects tampered view exit1 :: exit=1 codes=ROLE_VIEW_DRIFT
+PASS C2 auditor compile exact core bytes + json fields :: exit=0 bytes=2969 sha=32c2a2020c650428753230ef07afb2ee99a77f9abec312cf5781ce3932651e6c stderr=
+PASS C2 auditor check ok exit0 :: exit=0 ok=true
+PASS C2 auditor check rejects tampered view exit1 :: exit=1 codes=ROLE_VIEW_DRIFT
+PASS C2 reviewer compile exact core bytes + json fields :: exit=0 bytes=2983 sha=10e3e65fa926c4b8c8ed386dbb1b80f38137cec8e091b7396e99e0637c882a75 stderr=
+PASS C2 reviewer check ok exit0 :: exit=0 ok=true
+PASS C2 reviewer check rejects tampered view exit1 :: exit=1 codes=ROLE_VIEW_DRIFT
+PASS C2 ops compile exact core bytes + json fields :: exit=0 bytes=2964 sha=bbb3b4274069d9317bfc0c31ca93f4391f304d1591e9fc4b2ddbdd78ec029fbb stderr=
+PASS C2 ops check ok exit0 :: exit=0 ok=true
+PASS C2 ops check rejects tampered view exit1 :: exit=1 codes=ROLE_VIEW_DRIFT
+PASS C3 dispatch rejects task sha mismatch exit2 keeps out :: exit=2 err=dispatch: Exec contract is not bound to the current task/book/role: contract.sources.task.sha256 does not equa
+PASS C3 dispatch rejects task sha mismatch creates no out :: exit=2 exists=false
+PASS C3 dispatch rejects task length mismatch exit2 keeps out :: exit=2 err=dispatch: Exec contract is not bound to the current task/book/role: contract.sources.task.byteLength does not 
+PASS C3 dispatch rejects task length mismatch creates no out :: exit=2 exists=false
+PASS C3 dispatch rejects book sha mismatch exit2 keeps out :: exit=2 err=dispatch: Exec contract is not bound to the current task/book/role: contract.sources.book.sha256 does not equa
+PASS C3 dispatch rejects book sha mismatch creates no out :: exit=2 exists=false
+PASS C3 dispatch rejects book length mismatch exit2 keeps out :: exit=2 err=dispatch: Exec contract is not bound to the current task/book/role: contract.sources.book.byteLength does not 
+PASS C3 dispatch rejects book length mismatch creates no out :: exit=2 exists=false
+PASS C3 dispatch rejects task id mismatch exit2 keeps out :: exit=2 err=dispatch: Exec contract is not bound to the current task/book/role: contract.task.id does not equal the curren
+PASS C3 dispatch rejects task id mismatch creates no out :: exit=2 exists=false
+PASS C3 dispatch rejects plan_version mismatch exit2 keeps out :: exit=2 err=dispatch: Exec contract is not bound to the current task/book/role: contract.task.plan_version does not equal 
+PASS C3 dispatch rejects plan_version mismatch creates no out :: exit=2 exists=false
+PASS C3 dispatch rejects role mismatch exit2 keeps out :: exit=2 err=dispatch: Exec contract is not bound to the current task/book/role: contract.task.role does not equal the curr
+PASS C3 dispatch rejects role mismatch creates no out :: exit=2 exists=false
+PASS C3 dispatch rejects legacy task without book exit2 no out :: exit=2 err=dispatch: role-view requires an authoring task package with its captured current task book; this task has no c
+PASS C4 dry-run role-view exit0 preview distinguishes full :: exit=0 outLen=685
+PASS C4 dry-run zero start and zero file/ledger/evidence writes :: started=false newFiles=[] ledgerRoot=false evidenceRoot=false flowHomeFiles=0
+PASS C4 wrong role-view contract with budget/evidence flags exit2 no writes :: budgetInit=0 exit=2 err=run: Exec contract is not bound to the current task/book/role: contract.task.role does not equal the current t ev=false ledgerUnchanged=true
+PASS C4 managed + explicit full rejected exit2 no ledger :: exit=2 ledger=false err=--managed does not yet support --prompt-format/--exec-contract (no managed job was accepted).
+PASS C4 managed + contract only rejected exit2 no ledger :: exit=2 ledger=false err=--exec-contract is only allowed with --prompt-format=role-view.
+PASS C4 run full + contract rejected exit2 before spawn :: exit=2 err=--exec-contract is only allowed with --prompt-format=role-view.
+TOTAL 33 PASS 33 FAIL 0
+EXIT=0

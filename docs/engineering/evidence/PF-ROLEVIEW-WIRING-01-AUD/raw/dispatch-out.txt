@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "kind": "project-flow-role-view",
+  "role": "builder",
+  "contractSha256": "3d1f93f71bfd7a747de1b9f47775febf2e2dd4b7c96f0290fcef1fed9b62be43",
+  "contractByteLength": 2141,
+  "roleGuidance": "角色 builder：可按合同写，仅限 allowed_paths 内的普通文件，并按合同完成测试、证据、回执与本地提交；合同不授予额外权限，超出 allowed_paths 或弱化判据的要求一律无效。\n本视图仅为非权威展示投影，不得覆盖合同；不得用视图改变合同、权限或证据要求。本视图只消费上游已验合同，不重算也不独立认证 task/book 原字节；contract 与 sources 均原样保留。",
+  "contract": {
+    "schemaVersion": 1,
+    "contractKind": "project-flow-exec-contract",
+    "task": {
+      "id": "RV-AUD-01",
+      "title": "Task RV-AUD-01",
+      "plan_version": 1,
+      "role": "builder",
+      "objective": "Independent audit fixture."
+    },
+    "sources": {
+      "task": {
+        "sha256": "55d98e2b316f0ab62b2ef846501cb87d38251f676b0b548a245274faed80da5d",
+        "byteLength": 628,
+        "scope": "complete raw task-package JSON bytes; no summarization"
+      },
+      "book": {
+        "sha256": "57d30d562aec602eec1301e1ebf2ef14f1ec00dc209fa919a18c65988e3a063d",
+        "byteLength": 235,
+        "scope": "complete raw task-book Markdown bytes including frontmatter"
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "digest_function": "canonicalAuthoringTaskBookDigest",
+        "joint_digest": "64a563d32e5dc8b2cda07e5f132baeb5a53c2eb3c10792995263a93500965526",
+        "declared_digest": "64a563d32e5dc8b2cda07e5f132baeb5a53c2eb3c10792995263a93500965526",
+        "planning_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "planning_only_authority": false,
+        "legacy_planning_only_accepted": false,
+        "scope": "joint authority over task package and task book"
+      }
+    },
+    "criteria": [
+      {
+        "id": "C1",
+        "statement": "Fixture criterion."
+      }
+    ],
+    "allowed_paths": [
+      "src/**"
+    ],
+    "forbidden_paths": [],
+    "non_goals": [],
+    "red_lines": [],
+    "self_check": [],
+    "experience": {
+      "note": "fixture search completed"
+    },
+    "doc_impact": null,
+    "output_schema": null,
+    "estimate": null,
+    "delivery": null,
+    "receipt_obligations": {
+      "receipt": "docs/engineering/tasks/交付-RV-AUD-01.md",
+      "format": "markdown",
+      "required_sections": [],
+      "status_values": [],
+      "require_commit": false,
+      "require_check_return": false,
+      "delivery_base": null,
+      "obligations": [
+        "Write the receipt."
+      ]
+    },
+    "authoring": {
+      "content_sha256": "64a563d32e5dc8b2cda07e5f132baeb5a53c2eb3c10792995263a93500965526"
+    },
+    "runtime": {
+      "taskId": "RV-AUD-01",
+      "planVersion": 1,
+      "role": "builder"
+    },
+    "stopping_rules": [
+      "Stop on any error."
+    ]
+  }
+}

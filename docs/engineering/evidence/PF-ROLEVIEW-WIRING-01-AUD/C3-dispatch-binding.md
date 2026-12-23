@@ -1,0 +1,12 @@
+# C3 · dispatch 的 role-view 选择、绑定与 full 兼容
+
+- 源码（D）：`src/commands/dispatch.ts:327–549`——先校验 `promptFormat` 只可为 full/role-view（缺省 full），full 下出现 execContractPath 立即 `DispatchInputError`，role-view 缺/空合同立即拒绝；经 `captureE1Admission` 捕获当前 task/book 原始字节（`:348–364`），role-view 分支 `compileRoleView(contractRaw, task.role)`（`:481`），用**捕获的** `captured.taskBytes`/`captured.bookBytes` 现算 sha256 与 byteLength，与 contract.sources.task/book 比较，并比较 `contract.task.id/plan_version/role` 与捕获身份（`:507–531`），任一不符抛错；通过后 `prompt = compiled.view`（`:539`），不加任何前后缀。full 分支仍走原 `renderPrompt()`（`:547–548`），结果对象仅在 role-view 时附加 `promptFormat/roleView`（`:566–567`）。`src/cli.ts:871–917` 只新增该两选项并原样传入。
+- 独立正例（`raw/independent2.out.txt`，夹具合同由 `compileRoleView` 对照）：
+  - `dispatch --task=<task> --prompt-format=role-view --exec-contract=<contract>`（cwd=夹具）→ exit0，stdout 2999 bytes == core view，sha256 `17b845b9ed04bca868d4e3127a4c48dc36ea342bf80f0062a6cccf371e0f8f91`。
+  - 同加 `--out=<tmp>/dispatch-out.txt` → exit0，文件与 stdout 与 core view 三者字节相同。
+- 独立负例（`raw/independent2.out.txt`、`raw/independent3.out.txt`，每个均 exit2、无 stack、stdout 空、既有 `--out` sentinel 保持不变/或缺省 out 未创建）：空 `--prompt-format=` → exit2 `--prompt-format must be full or role-view`；未知 `--prompt-format=zzz` → exit2；`--prompt-format=role-view` 缺合同 → exit2；`--prompt-format=full --exec-contract=<不存在路径>` → exit2（说明 full 不读合同）；合同 task.sha256 / task.byteLength / book.sha256 / book.byteLength / task.id / plan_version / role 七类改动各逐一 → exit2，错误均指明对应绑定字段（如 `contract.sources.task.sha256 does not equal the current task snapshot bytes`、`contract.sources.book.byteLength ...`、`contract.task.role ...`）。
+- 独立另证“绑定用当前捕获字节，不是 caller 自报”：independent2 把任务文件原字节追加一个空格后，使用原（看似自洽的）合同再次 dispatch → exit2（task sha 不再等于捕获字节）；无 book 的旧任务（任务包无 authoring）即使带合同也 exit2 `role-view requires an authoring task package with its captured current task book`（independent3），不创建 out。
+- full 兼容（独立 D vs S，S 由 `17cee0b` 只读导出到 `/private/tmp/pf-rv-aud-it/S`，其中不存在 `src/commands/role-view.ts`）：
+  - `node src/cli.ts dispatch --task=tests/fixtures/brief/valid.json`（各自 cwd=D / S）→ 两者 exit0；stdout 逐字节相同，sha256 均为 `a5bca7704ad35483731430af02e0072e892bb73d8fbf0b46afa488111c0628e3`（10122 bytes，与 builder 记录的改动前基线一致）；stderr 均相同（为空）。raw：`raw/base-dispatch-D.txt` / `raw/base-dispatch-S.txt` / `.err`。
+  - 另在自建 authoring 夹具上 `dispatch --task=<tv> --book=<book>` 默认 full 在 D 与 S 输出/错误/退出码逐字节相同（independent2：sha `fb54a5f5…`，len 9287，stderrEqual=true）。
+- 范围：D 对 dispatch 的变化仅上述选项/role-view 分支/条件结果字段；未改 `src/core/**`、`src/tools/**`、其他命令，未改依赖（见 C1/C6）。

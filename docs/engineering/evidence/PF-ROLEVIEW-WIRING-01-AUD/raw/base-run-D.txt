@@ -1,0 +1,2 @@
+Dispatch P0C-02 (role=builder, profile=probe, dry-run)
+  1. fake / m [agent=fake, model=m, reasoning=executor/provider default] → /usr/local/bin/node -e 'process.exit(0)'

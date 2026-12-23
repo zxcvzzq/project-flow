@@ -1,0 +1,77 @@
+=== builder first full check (raw /private/tmp/pf-rv-check.txt, mtime 17:26) ===
+2503:ℹ tests 2470
+2505:ℹ pass 2468
+2506:ℹ fail 2
+2510:ℹ duration_ms 400613.302834
+716:✖ C5 source check: pure core has no IO/clock/process, four command modules do not call canonical digest or exec-contract (0.823041ms)
+1139:✖ executor timeout and nonzero exit are arm-level failures: every arm is attempted and the matrix does not stop (22969.531084ms)
+2512:✖ failing tests:
+2515:✖ C5 source check: pure core has no IO/clock/process, four command modules do not call canonical digest or exec-contract (0.823041ms)
+2533:✖ executor timeout and nonzero exit are arm-level failures: every arm is attempted and the matrix does not stop (22969.531084ms)
+✖ C5 source check: pure core has no IO/clock/process, four command modules do not call canonical digest or exec-contract (0.823041ms)
+  AssertionError [ERR_ASSERTION]: src/commands/dispatch.ts
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-roleview-wiring-01/tests/e1-four-entry.test.ts:365:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "/**\n * `dispatch` command layer: compose the task package, task brief and executor\n * playbook into one prompt that can be handed directly to an external e
+    expected: /exec-contract/u,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at tests/eval-matrix.test.ts:698:1
+✖ executor timeout and nonzero exit are arm-level failures: every arm is attempted and the matrix does not stop (22969.531084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  7 !== 8
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-roleview-wiring-01/tests/eval-matrix.test.ts:704:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 8,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+=== builder second full check (raw /private/tmp/pf-rv-check2.txt, mtime 17:34) ===
+2503:ℹ tests 2470
+2505:ℹ pass 2470
+2506:ℹ fail 0
+2510:ℹ duration_ms 377855.2265
+
+=== builder targeted eval-matrix rerun (raw /private/tmp/pf-rv-matrix1.txt, mtime 17:28) ===
+✔ executor timeout and nonzero exit are arm-level failures: every arm is attempted and the matrix does not stop (33682.877917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38651.005167
+
+=== builder red/green logs (raw /private/tmp/pf-rv-red.txt 17:15, green.txt 17:17, green1.txt 17:17) ===
+--- /private/tmp/pf-rv-red.txt
+ℹ tests 11
+ℹ pass 3
+ℹ fail 8
+ℹ duration_ms 6217.255958
+--- /private/tmp/pf-rv-green.txt
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+ℹ duration_ms 9417.1635
+--- /private/tmp/pf-rv-green1.txt
+ℹ tests 11
+ℹ pass 10
+ℹ fail 1
+ℹ duration_ms 9253.946792

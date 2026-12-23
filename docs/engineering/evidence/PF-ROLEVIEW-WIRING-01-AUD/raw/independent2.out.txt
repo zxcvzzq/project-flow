@@ -1,0 +1,44 @@
+PASS C2 compile exit0 + bytes equal core view :: exit=0 bytes=2999 expected=2999 viewSha=17b845b9ed04bca868d4e3127a4c48dc36ea342bf80f0062a6cccf371e0f8f91 json.ok=true fields=schemaVersion,ok,command,role,contractSha256,contractByteLength,viewSha256,findings
+PASS C2 check valid exit0 :: exit=0 out={"schemaVersion":1,"ok":true,"command":"check","role":"builder","contractSha256":"3d1f93f71bfd7a747de1b9f47775febf2e2dd4b7c96f0290fcef1fed9b62be43","viewSha256"
+PASS C2 check tampered exit1 ROLE_VIEW_DRIFT :: exit=1 findings=ROLE_VIEW_DRIFT
+PASS C2 compile missing flag exit2 no stack :: exit=2 stderr=role-view: MISSING_ARGUMENT: missing --contract=<file> argument
+Fix: Pass --contract=<file>; run flow role-view --help.
+PASS C2 compile unknown flag exit2 no stack :: exit=2 stderr=role-view: INVALID_ARGUMENT: Unknown option '--bogus'
+Fix: Run flow role-view --help for valid flags.
+PASS C2 compile read failure exit2 no stack :: exit=2 stderr=role-view: FILE_IO_ERROR: cannot read contract file (ENOENT): /private/tmp/pf-rv-aud-it/absent.json
+Path: /private/tmp/p
+PASS C2 compile bad role semantic exit1 no stack :: exit=1 stderr=
+PASS C2 overwrite refused exit2 no change :: exit=2 unchanged=true
+PASS C2 failure leaves no partial out :: exit=2 exists=false
+PASS C3 dispatch full D==S bytes/stderr/exit :: D.exit=0 S.exit=0 D.sha=fb54a5f5955167cde50361374621857ba63b72ceaeba600deb9796cf54199d20 S.sha=fb54a5f5955167cde50361374621857ba63b72ceaeba600deb9796cf54199d20 len=9287 stderrEqual=true
+PASS C3 full + contract rejected exit2 :: exit=2 stderr=--exec-contract is only allowed with --prompt-format=role-view.
+
+Usage: flow dispatch --task=<task.j
+PASS C3 dispatch role-view stdout == core view :: exit=0 sha=17b845b9ed04bca868d4e3127a4c48dc36ea342bf80f0062a6cccf371e0f8f91 expected=17b845b9ed04bca868d4e3127a4c48dc36ea342bf80f0062a6cccf371e0f8f91
+PASS C3 dispatch role-view --out == stdout == view :: exit=0 fileSha=17b845b9ed04bca868d4e3127a4c48dc36ea342bf80f0062a6cccf371e0f8f91
+PASS C3 empty mode exit2 keeps out :: exit=2 stderr=--prompt-format must be full or role-view (empty or other values are rejected).
+
+Usage: flow dispatch --task=<
+PASS C3 unknown mode exit2 keeps out :: exit=2 stderr=--prompt-format must be full or role-view (empty or other values are rejected).
+
+Usage: flow dispatch --task=<
+PASS C3 role-view missing contract exit2 keeps out :: exit=2 stderr=--prompt-format=role-view requires --exec-contract=<file>.
+
+Usage: flow dispatch --task=<task.json> [--role-ca
+PASS C3 contract role mismatch exit2 keeps out :: exit=2 stderr=dispatch: Exec contract is not bound to the current task/book/role: contract.task.role does not equal the curr
+PASS C3 tampered task bytes exit2 keeps out :: exit=2 stderr=dispatch: Exec contract is not bound to the current task/book/role: contract.sources.task.sha256 does not equal the current task s
+PASS C4 run role-view fake stdin == exact view :: exit=0 captured=2999 expected=2999 sha=17b845b9ed04bca868d4e3127a4c48dc36ea342bf80f0062a6cccf371e0f8f91 stderr=
+PASS C4 dry-run role-view exit0 preview zero-start :: exit=0 hasRoleView=true hasViewMarker=true
+PASS C4 run full dry-run D==S bytes/stderr/exit :: D.exit=0 S.exit=0 D.sha=616f7affd67f5968c804c934e29a8342ed7d0b329a911ca6a3e305e3a1d03470 S.sha=616f7affd67f5968c804c934e29a8342ed7d0b329a911ca6a3e305e3a1d03470
+PASS C4 run bad mode exit2 zero side effects :: exit=2 capture=false ledgerRoot=false stderr=--prompt-format must be full or role-view (empty or other values are rejected).
+
+Usage: flow run --task=<task.
+PASS C4 run missing contract exit2 zero side effects :: exit=2 capture=false ledgerRoot=false stderr=--prompt-format=role-view requires --exec-contract=<file>.
+
+Usage: flow run --task=<task.json> [--profile=<mod
+PASS C4 run mismatch contract exit2 zero side effects :: exit=2 capture=false ledgerRoot=false stderr=run: Exec contract is not bound to the current task/book/role: contract.task.role does not equal the current t
+PASS C4 managed+prompt-format rejected exit2 no ledger :: exit=2 ledger=false stderr=--managed does not yet support --prompt-format/--exec-contract (no managed job was accepted).
+
+Usage: flow run --task=<task.json> [--profile
+PASS C2 help discovers role-view & prompt-format :: exit=0 roleview=true
+TOTAL 26/26
