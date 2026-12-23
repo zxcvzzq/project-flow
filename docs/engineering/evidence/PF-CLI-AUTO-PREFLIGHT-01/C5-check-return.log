@@ -1,0 +1,7 @@
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}
+CHECK_RETURN_EXIT=0
+
+# 以上为最终提交上 check-return 的输出（--base=41516468a44798ece62f02f488a00a416d39df2d）。
+# 收尾历史：曾把回执自身列入 ## 变更文件，check-return 给出 1 条 CR-12 warning
+# （src/commands/check-return.ts 的 readActualChangedPaths 明确排除回执自身与 .git）；
+# 移除该声明行后复跑 exit 0，errors 0 / warnings 0（本文件正文只记录最终与历史说明）。

@@ -1,0 +1,17 @@
+## help
+exit=0
+Usage: flow task preflight --task=<task.json> [--book=<book.md>] [--dir=<dir>] [--role=<role>] [--frozen-inputs=<file.json>] [--json]
+
+Read-only author preflight for a task package before dispatch (boundary: "author-preflight-only").
+stderr_bytes=0
+## missing --task (--json)
+exit=2
+{"schemaVersion":1,"ok":false,"command":"task-preflight","error":{"code":"INVALID_ARGUMENTS","message":"Missing --task (task package JSON path)."}}
+stderr_bytes=0
+## invalid --role (--json)
+{"schemaVersion":1,"ok":false,"command":"task-preflight","error":{"code":"INVALID_ROLE","message":"Invalid --role `wizard`; expected one of: auditor, builder, reviewer, ops."}}
+exit=2
+## valid real task package (--json)
+exit=0
+{"ok":true,"command":"task-preflight","boundary":"author-preflight-only","taskId":"PF-CLI-AUTO-PREFLIGHT-01","role":"builder","planVersion":1,"authoring":"passed","frozenInputs":"skipped","findings":0,"warnings":0}
+stderr_bytes=0
