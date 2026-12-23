@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "kind": "pf-token-02-eval-01-r2-activation",
+  "taskId": "PF-TOKEN-02-EVAL-01-R2",
+  "createdAt": "2026-12-23T06:14:59.821Z",
+  "createdAtLocal": "2026-12-23T14:14:59+08:00",
+  "actor": "ops-r2-run",
+  "approvalRef": "LEAD-P3-BUDGET-R2-2026-12-23",
+  "setupOid": "1aeedd0349a19402cb3e3c2d45ce3dc045fd9ff6",
+  "lock": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/PF-TOKEN-02-EVAL-01-R2.lock.json",
+    "bytes": 62077,
+    "sha256": "cd5a2771bc10e366dd493a30429480504a08ec446859131b8229766a1f0840b1"
+  },
+  "preregistration": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/预登记-PF-TOKEN-02-EVAL-01-R2.md",
+    "bytes": 16737,
+    "sha256": "82db9f6f6d49dcf676210d88a812e6ac3975064dbfa1c09f53074899c72fba82"
+  },
+  "config": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/frozen/config.json",
+    "bytes": 13435,
+    "sha256": "248c0b6d5eb25b93174092783535e5779313303d85aa7d5700cfde676ca5951f"
+  },
+  "preparedManifest": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/frozen/prepared-manifest.json",
+    "bytes": 19584,
+    "sha256": "e5687d89e210ab04f244663ad8ea083dde7af9dae68a0d0ac79d50095c5194ec"
+  },
+  "grader": {
+    "path": "/Applications/My_everything/dsh/project-flow/docs/engineering/plans/PF-TOKEN-02-EVAL-01/graders/grade-eval-tasks.mjs",
+    "bytes": 7210,
+    "sha256": "754d0e0a9e97de09ba694a6ee3981807cd33a9f9158642fca718335c59aaed1f",
+    "frozenCopy": "754d0e0a9e97de09ba694a6ee3981807cd33a9f9158642fca718335c59aaed1f"
+  },
+  "ledger": {
+    "path": "/private/tmp/pf-token-02-eval-01-r2/ledger.jsonl",
+    "admittedBeforeFirstRequest": 0,
+    "settledBeforeFirstRequest": 0,
+    "existsAtActivation": false,
+    "note": "R2 independent ledger absent at activation: no request admitted, no charge settled. Created only by eval-matrix run auto-init with approvalRef LEAD-P3-BUDGET-R2-2026-12-23 on first reserve; not pre-created, not copied from R1."
+  },
+  "preflight": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/preflight.json",
+    "bytes": 50326,
+    "sha256": "d6ed4443b7acba63b462dd8cf70658d37a471ca513c3f512d776898f5babe9bb",
+    "checkCount": 83,
+    "allOk": true,
+    "capturedAt": "2026-12-23T06:14:49.627Z"
+  },
+  "relay": {
+    "url": "http://127.0.0.1:58322/healthz",
+    "httpStatus": 200,
+    "body": {
+      "ok": true,
+      "service": "pf-eval-upstream-relay",
+      "listen": "127.0.0.1:58322",
+      "upstream": "https://api.deepseek.com/anthropic/v1/messages"
+    },
+    "checkedAt": "2026-12-23T06:14:59.821Z",
+    "pid": 58691
+  },
+  "harness": {
+    "accepted": "PF-TOKEN-02-EVAL-HARNESS-01",
+    "command": "node src/tools/eval-matrix.ts run --config=/Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/frozen/config.json --json",
+    "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup",
+    "runOrder": [
+      "T1-F",
+      "T1-V",
+      "T2-F",
+      "T2-V",
+      "T3-V",
+      "T3-F",
+      "T4-V",
+      "T4-F"
+    ]
+  },
+  "statements": {
+    "preconditions": "All 32 frozenFiles, 8 prompts/runtimes/4 contracts/4 views, config, prepared manifest, models-eval, preregistration, r2 docs, R1 read-only refs, harness sources verified against lock SHA-256 cd5a2771bc10e366dd493a30429480504a08ec446859131b8229766a1f0840b1; 8 clones clean at b2a25d567ec485b719eb5f4426d7b8f4795c12d2, independent .git common dirs, node_modules real directories; R2 ledger absent; R2 relay /healthz HTTP 200 ok=true.",
+    "budget": "R2 new pool only: approvalRef LEAD-P3-BUDGET-R2-2026-12-23; totalCap 720,000,000u; perRequestCap 125,000,000u; armSettledCapU 70,000,000u; armRequestCap 64; maxTotalRequests 512; effective spend ceiling 595,000,000u due to fixed 125,000,000u reservation requiring remaining>=125,000,000u; incomplete/missing usage/non-2xx/timeout settles at 125,000,000u; no retry, no replenishment, no cap change. R1 pool untouched.",
+    "scope": "Activation record is the only ops-written pre-invocation artifact; no real upstream request existed before this record. Lead explicitly granted execution start in the dispatch message at PF_SETUP_OID 1aeedd0349a19402cb3e3c2d45ce3dc045fd9ff6."
+  }
+}
