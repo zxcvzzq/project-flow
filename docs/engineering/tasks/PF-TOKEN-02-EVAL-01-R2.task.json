@@ -22,8 +22,8 @@
   "repo": {
     "path": "/Applications/My_everything/dsh/project-flow",
     "branch": "main",
-    "head": "8fdfbba921622952f8c1a3c7964fc72c0bff4d66",
-    "tree": "99d5775d155af320db151d8d6c02c24ff65fbda1"
+    "head": "8ebeb139155cf61fb75d917f119dbd68721d570b",
+    "tree": "49649063b786b95a05104c9c5b30f14795d30f53"
   },
   "planning_source": {
     "proposal": "docs/engineering/plans/next-phase-20261222/PROPOSAL.md",
@@ -31,12 +31,12 @@
     "preregistration": "docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/预登记-PF-TOKEN-02-EVAL-01-R2.md",
     "note": "Astra 2026-12-23 起草 R2。lead 审签并复制到 tracked docs 后才可派工；新 R2 approvalRef=LEAD-P3-BUDGET-R2-2026-12-23，旧 R1 池不使用。"
   },
-  "objective": "在负责人重新明确的 B4 先行授权与 720,000,000u 新池（approvalRef=LEAD-P3-BUDGET-R2-2026-12-23）内，重新运行 R1 的 4 题×2 臂（FULL_DISPATCH / ROLE_VIEW）共 8 臂：按 R1 实际 ledger 与 request body 数据重算 caps 为 per-request 125m、单臂已结算84m、单臂64请求、总帽720m（不再设 harness 无法强制的单题 cap）。重新定义的问题不是宣告某臂更优，而是：在这种重算预算下，哪些臂能在未触 cap 的情况下到 harness 正常结束；对所有臂仍分别报告 grader 正确性、回执、token/cache、请求数、本地估计与停止原因。R2 用新 EVAL_ROOT 的新 8 clones/prompts/runtime/lock/ledger/evidence，8 臂全部各一次新 invocation；R1 只读且分轮，无 cherry-pick。明确不承诺8臂一定完成；即使完成也只是描述性受限对照，B4 收口留独立审阅/lead，不外推、不称官方账单/统计显著。",
+  "objective": "在负责人明确 B4 先行授权与 720,000,000u 新池（approvalRef=LEAD-P3-BUDGET-R2-2026-12-23）内，按独立复核和 lead 拍板运行 R1 同一 4 题×2 臂（FULL_DISPATCH / ROLE_VIEW）共 8 臂。R2 caps：per-request 125,000,000u、单臂已结算 cap 70,000,000u、单臂 64 请求、总帽 720,000,000u；不设 harness 无法强制的单题 cap。预算语义以真实 budget-gate 为准：每次 reserve 须 remaining≥125,000,000u，累计 spent>595,000,000u 后不能再发起新请求（实际可用支出上界约595m）；8×70m=560m 只留35m 给尾请求超冲，单次 incomplete/缺 usage/非2xx/超时固定按125m结算，故不承诺8臂完成、不补跑、不自动R3、不把720m说成可线性用满。评估问题为描述性：哪些臂能在未触 cap 下到 harness 正常结束及其 grader、回执、token/cache、请求、本地估计和停止原因；不宣称臂优劣/显著、不外推、不称官方账单、不自行称B4收口。R2 用新 EVAL_ROOT 的 8 clones/prompts/runtime/lock/ledger/evidence；R1 只读分轮，无 cherry-pick。",
   "dependencies": [
     "R1 PF-TOKEN-02-EVAL-01 已于 2026-12-23 按 lead 受限范围验收：D2 8/8 budget_truncated，仅受限 pilot，B4 未闭合；R2 是重新批准的新轮，不接替、不抹去 R1，也不是只补跑失败臂。",
     "已验收 harness PF-TOKEN-02-EVAL-HARNESS-01；不改 harness、四题 task/book、grader、模型/工具/权限/超时/计价公式。PF-BUDGET-GATE-01、PF-RUN-EVIDENCE-01、PF-RUN-CONTINUE-01 等只读复用。",
-    "负责人在 lead 的 B4→C6→C3→C5 顺序消息中重新批准先做 B4；720,000,000u 的既有批准 LEAD-P3-BUDGET-R2-2026-12-23 现允许用于本 R2（不是 C3/C5/C6）。当前 main=8fdfbba 的 LEAD-RECORD 仍写“待用/未启用”，lead 须在任何 setup/真实调用前追加新的可引用决定/注记，否则本 R2 不签。旧池剩 142,467,864u 不用于 R2，不写旧 ledger。",
-    "作者观察 H=main 8fdfbba921622952f8c1a3c7964fc72c0bff4d66 / tree 99d5775d155af320db151d8d6c02c24ff65fbda1；正式施工用 lead setup 冻结的 PF_SETUP_OID。EVAL_SOURCE_BASE 仍为 b2a25d567ec485b719eb5f4426d7b8f4795c12d2（与 R1 同，不拿 H 做 clone baseline）。"
+    "负责人已在 tracked 记录中批准 B4→C6→C3→C5 顺序与先启用 720,000,000u 只做本 R2（approvalRef=LEAD-P3-BUDGET-R2-2026-12-23）；不是 C3/C5/C6 的调用授权。lead 须按独立复核修正 LEAD-DECISION-2026-12-23-B4-R2-GO.md 中的 setup 责任归属（lead/setup 做 setup+lock，ops 只写 activation）并重签本修订；修订前旧签收无效。旧池剩142,467,864u不用于R2，不写旧ledger。",
+    "作者修订时观察 main=8ebeb139155cf61fb75d917f119dbd68721d570b / tree 49649063b786b95a05104c9c5b30f14795d30f53；正式施工用 lead setup 冻结的 PF_SETUP_OID。EVAL_SOURCE_BASE 仍为 b2a25d567ec485b719eb5f4426d7b8f4795c12d2（与 R1 同，不拿 main 做 clone baseline）。"
   ],
   "required_reading": [
     {
@@ -50,6 +50,10 @@
     {
       "path": "docs/engineering/plans/next-phase-20261222/LEAD-DECISION-P3-BUDGET-R2-2026-12-23.md",
       "section": "R2 新预算/approvalRef=LEAD-P3-BUDGET-R2-2026-12-23；720,000,000u 上限只用于 B4 重跑"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261222/LEAD-DECISION-2026-12-23-B4-R2-GO.md",
+      "section": "B4先行的 tracked 授权；setup 责任为 lead/setup，ops只写activation（以复核后重签为准）"
     },
     {
       "path": "docs/engineering/plans/next-phase-20261222/e3e4-readiness-2026-12-23.md",
@@ -84,6 +88,10 @@
       "section": "本 R2 预登记（lead 签后读只读冻结原字节；尚未签时本波草稿）"
     },
     {
+      "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/R2-EXECUTION-PLAN.md",
+      "section": "R2 setup/lock/executor/relay/ledger 可执行冻结计划（修订版）"
+    },
+    {
       "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/MANIFEST.json",
       "section": "四道沿用题的清单，task/book/grader 哈希"
     },
@@ -101,7 +109,7 @@
     },
     {
       "path": "docs/engineering/plans/PF-TOKEN-02-EVAL-01/frozen/models-eval.json",
-      "section": "同一无 fallback 的模型候选配置（只读；R2 新 frozen 用同字节）"
+      "section": "模型候选集与无 fallback 语义参照；R2 frozen/models-eval.json 是路径重定向副本，非 R1 同字节。"
     },
     {
       "path": "docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json",
@@ -425,12 +433,12 @@
   "criteria": [
     {
       "id": "C1",
-      "statement": "预登记与 R2 setup 先于任何真实调用并可验证地冻结。固定作者观察 H=main 8fdfbba921622952f8c1a3c7964fc72c0bff4d66 / tree 99d5775d155af320db151d8d6c02c24ff65fbda1，正式施工用 lead setup 冻结的 PF_SETUP_OID。首次真实上游请求前必须已有：(a) lead 先落盘本轮新授权（B4 先行、720m 启用）并签收本 R2 预登记原字节；在 ops 不可写的 docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/PF-TOKEN-02-EVAL-01-R2.lock.json 与其 frozen/** 中记录新 R2 task/book/grader 哈希、EVAL_ROOT=/private/tmp/pf-token-02-eval-01-r2、EVAL_SOURCE_BASE=b2a25d567ec485b719eb5f4426d7b8f4795c12d2（与 R1 同）、8 个新独立 clean clone 的绝对路径/realpath/HEAD、8 个新 prompt/runtime 的绝对路径/字节/SHA-256、绝对 workdir、新 dispatchId、baseline、budget.approvalRef=LEAD-P3-BUDGET-R2-2026-12-23、新 caps（C4 全部）、模型/工具/权限/超时；不得把 R1 prompts/runtime/clones/lock 当 R2。(b) ops 只在 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/activation.json 写 activation，引用 R2 lock 实际 SHA-256，记录首个请求前新 ledger 不存在/admitted=0。(c) 首调用后不得改预登记、题面、baseline、prompt/runtime、判据、grader、caps 或臂定义，只可 appended deviations；若改变本质则作废/停报。(d) 答案/grader/expected diff 只在模型不可读 host 控制目录，不进 clone/prompt/env。R1 的全部 prereg/lock/frozen/evidence/ledger 和 /private/tmp/pf-token-02-eval-01 必须保持原字节只读，R2 不复制或重放 R1 的可变账本/证据。证据 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C1-preregistration.md。",
+      "statement": "预登记与 R2 setup 先于任何真实调用并可验证地冻结。固定作者观察 H=main 8ebeb139155cf61fb75d917f119dbd68721d570b / tree 49649063b786b95a05104c9c5b30f14795d30f53，正式施工用 lead setup 冻结的 PF_SETUP_OID。首次真实上游请求前必须已有：(a) lead 已落盘 B4 先行/720m 授权并按独立复核修正 setup 责任后重签本修订原字节（setup/lock 由 lead/setup 做，ops 只写 activation；旧签收不适用）；在 ops 不可写的 docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/PF-TOKEN-02-EVAL-01-R2.lock.json 与其 frozen/** 中记录新 R2 task/book/grader 哈希、EVAL_ROOT=/private/tmp/pf-token-02-eval-01-r2、EVAL_SOURCE_BASE=b2a25d567ec485b719eb5f4426d7b8f4795c12d2（与 R1 同）、8 个新独立 clean clone 的绝对路径/realpath/HEAD、8 个新 prompt/runtime 的绝对路径/字节/SHA-256、绝对 workdir、新 dispatchId、baseline、budget.approvalRef=LEAD-P3-BUDGET-R2-2026-12-23、新 caps（C4 全部）、模型/工具/权限/超时；不得把 R1 prompts/runtime/clones/lock 当 R2。R2 executor/relay 以 R2 副本和新路径冻结（pinned DSH 复制到 R2 EVAL_ROOT，run-dsh 只改文件头/DSH_PACKAGE_DIR，不依赖 R1 root；R2-only relay port，启动后 GET /healthz 必须 200 且 ok=true），config.proxy 四 caps 必须与 C4 一致。(b) ops 只在 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/activation.json 写 activation，引用 R2 lock 实际 SHA-256，记录首个请求前新 ledgerPath 不存在（尚无 admitted；admitted=0）；不得预建/写0字节 ledger，首调由 eval-matrix run 自动 init。(c) 首调用后不得改预登记、题面、baseline、prompt/runtime、判据、grader、caps 或臂定义，只可 appended deviations；若改变本质则作废/停报。(d) 答案/grader/expected diff 只在模型不可读 host 控制目录，不进 clone/prompt/env。R1 的全部预登记/lock/frozen/evidence/ledger 和 /private/tmp/pf-token-02-eval-01 必须保持原字节只读，R2 不复制或重放 R1 的可变账本/证据；每个 clone 的 node_modules 由 R2 私有目录复制为真实 gitignored 目录（非 symlink、非 R1）。证据 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C1-preregistration.md。",
       "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C1-preregistration.md"
     },
     {
       "id": "C2",
-      "statement": "同一 4 题、同一两臂、全 8 臂新轮各一次且公平；重核后不缩题。与 R1 相同的四题 task/book/manifest 原字节不得改动（docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/** 与 MANIFEST.json；T1 CSV 单行解析器、T2 JSONL 汇总 core+CLI、T3 统一 diff 统计、T4 flow task ids），同一隐藏 grader SHA-256 754d0e0a9e97de09ba694a6ee3981807cd33a9f9158642fca718335c59aaed1f、同一 R1 source baseline b2a25d567ec485b719eb5f4426d7b8f4795c12d2。题量仍为 4×2=8 臂：缩题/按 R1 结果挑任务会破坏多题覆盖或落入 cherry-pick，故不做。R2 在 /private/tmp/pf-token-02-eval-01-r2/clones/ 预先新建 8 个独立 clean、非 linked-worktree clone（T1-F,T1-V,T2-F,T2-V,T3-V,T3-F,T4-V,T4-F），各臂独立 HOME/DSH_HOME/session/输出；不自动 clone、不共享 common-dir。沿用固定顺序 T1-F→T1-V→T2-F→T2-V→T3-V→T3-F→T4-V→T4-F；8 臂全部在 R2 重新各跑一次（不补跑 R1 失败臂，不用 R1 通过臂当 R2 数据）。两臂同模型 deepseek-v4-flash（models-eval.json 同字节、无 fallback）、同工具/权限/超时/预算口径与 task/book，仅提示格式不同：FULL_DISPATCH 为 node src/cli.ts dispatch --task=<task> 的完整原始 stdout；ROLE_VIEW 为同一 task/book 与新 clone 的新 frozen runtime 经 exec-contract compile 再 role-view compile --role=builder 的原始 UTF-8 view（含 roleGuidance）；不手改。R2 全新生成 8 份 prompt/runtime 并记 bytes/SHA（因新 EVAL_ROOT/paths/approvalRef/dispatchId 必须重新生成，不能沿用 R1 prompt hash）。证据 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C2-task-set-and-arms.md。",
+      "statement": "同一 4 题、同一两臂、全 8 臂新轮各一次且公平；重核后不缩题。与 R1 相同的四题 task/book/manifest 原字节不得改动（docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/** 与 MANIFEST.json；T1 CSV 单行解析器、T2 JSONL 汇总 core+CLI、T3 统一 diff 统计、T4 flow task ids），同一隐藏 grader SHA-256 754d0e0a9e97de09ba694a6ee3981807cd33a9f9158642fca718335c59aaed1f、同一 R1 source baseline b2a25d567ec485b719eb5f4426d7b8f4795c12d2。题量仍为 4×2=8 臂：缩题/按 R1 结果挑任务会破坏多题覆盖或落入 cherry-pick，故不做。R2 在 /private/tmp/pf-token-02-eval-01-r2/clones/ 预先新建 8 个独立 clean、非 linked-worktree clone（T1-F,T1-V,T2-F,T2-V,T3-V,T3-F,T4-V,T4-F），各臂独立 HOME/DSH_HOME/session/输出；不自动 clone、不共享 common-dir。沿用固定顺序 T1-F→T1-V→T2-F→T2-V→T3-V→T3-F→T4-V→T4-F；8 臂全部在 R2 重新各跑一次（不补跑 R1 失败臂，不用 R1 通过臂当 R2 数据）。两臂同模型候选 deepseek-v4-flash（无 fallback；R2 的 frozen/models-eval.json 是独立副本，只把 executor 路径/任务说明重定向到 R2，非 R1 同字节；候选/参数同语义）、同工具/权限/超时/预算口径与 task/book，仅提示格式不同：FULL_DISPATCH 为 node src/cli.ts dispatch --task=<task> 的完整原始 stdout；ROLE_VIEW 为同一 task/book 与新 clone 的新 frozen runtime 经 exec-contract compile 再 role-view compile --role=builder 的原始 UTF-8 view（含 roleGuidance）；不手改。R2 全新生成 8 份 prompt/runtime 并记 bytes/SHA（因新 EVAL_ROOT/paths/approvalRef/dispatchId 必须重新生成，不能沿用 R1 prompt hash）。证据 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C2-task-set-and-arms.md。",
       "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C2-task-set-and-arms.md"
     },
     {
@@ -440,7 +448,7 @@
     },
     {
       "id": "C4",
-      "statement": "R2 新预算池、按 R1 实测重算的新 caps 与停止。只用 approvalRef=LEAD-P3-BUDGET-R2-2026-12-23；新 independent ledger=/private/tmp/pf-token-02-eval-01-r2/ledger.jsonl，totalCap=720,000,000u（¥7.20）。不得用旧池余 142,467,864u，不向 R1 ledger 写/重放/复制旧账，不改旧 cap。沿用公式：reservationU=bodyBytes*300+maxTokens*1200（max_tokens=4096，常数4,915,200u）；usage charge=input*300+cache_read*6+cache_creation*300+output*1200；缺 usage/非2xx/超时/不完整按最坏 reservation settle。R1 数据（results/ledger副本与 /private/tmp/pf-token-02-eval-01/records/**）：214次=206转发+8本地拒绝，已结算217,976,136u；8/8 budget_truncated、globalStop=null；4臂达32请求（T2-F/T2-V/T3-V/T3-F）；T1-F/T4-V/T4-F 下一请求 body 271,619/281,741/323,657B（reservation 86,400,900/89,437,500/102,012,300u）超80m；T1-V next body251,046→80,229,000u>80m；单臂已结算最高31,677,900u（40m cap未先触发）。重算后的 R2 caps：totalCap=720,000,000u；per-request=125,000,000u（body上限400,282B，较R1最大323,657B多76,625B=23.7%，较其reservation 102,012,300多22,987,700=22.5%）；armSettledCapU=84,000,000u（已结算，不含当前未结预占）；armRequestCap=64；全局最多8×64=512 上游请求。R1全局均值1,058,136.58u/请求→64次/臂≈67,720,741u，距84m留16,279,259u（19.4%）；但R1最高单臂均值1,419,205u/请求×64≈90.8m>84m，故不保证8臂完成。总帽可算：8×84m=672m留48m；前7臂若各84m=588m，余132m≥per-request125m，仍够最后1臂一次预占（R1 ledger每条reserve确为perRequestCap；当前预占不计入armSettled）。不设 harness 不支持的“单题两臂 cap”作自动停止。每次转发前必须 R2 ledger reserve 成功；settle immediately；active未清不下一请求；失败/超时/缺usage按最坏；不重试、不充值、不改cap。触发：单臂已结算≥84m、请求≥64或本次reservation>125m→只该臂budget_truncated、不转发该越限请求、不继续同臂，继续下一已排 arm；全局总帽不足、认证/供应商额度错误、run-evidence证据不变量失败→全局停。若 R2 仍触帽，如实 censored，不自动补轮/不偷加钱。证据 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C4-budget.md。",
+      "statement": "R2 新预算池、按 R1 实测重算的新 caps 与真实 budget-gate 停止。只用 approvalRef=LEAD-P3-BUDGET-R2-2026-12-23；新 independent ledger=/private/tmp/pf-token-02-eval-01-r2/ledger.jsonl，totalCap=720,000,000u（¥7.20）。不得用旧池余142,467,864u，不向R1 ledger写/重放/复制旧账，不改旧cap。首调前 ledgerPath必须不存在，由 eval-matrix run 自动 init；不得setup建0字节/手动budget-gate init（否则LEDGER_EXISTS/LEDGER_EMPTY）。公式：reservationU=bodyBytes*300+maxTokens*1200（max_tokens=4096，常数4,915,200u）；完整usage charge=input*300+cache_read*6+cache_creation*300+output*1200。**incomplete/缺usage/非2xx/超时按 budget-gate 固定 perRequestCap=125,000,000u 最坏结算，不是reservationU**。R1数据（results/ledger副本与 /private/tmp/pf-token-02-eval-01/records/**）：214次=206转发+8本地拒绝，已结算217,976,136u；8/8 budget_truncated、globalStop=null；4臂达32请求(T2-F/T2-V/T3-V/T3-F)，第33次body约183,016–200,480B/59.8–65.1m，撞armRequestCap=32；T1-F/T4-V/T4-F下一body 271,619/281,741/323,657B，按公式推算reservation 86,400,900/89,437,500/102,012,300u（原record因超maxStoredBytes=266,667B截断，maxTokens=null、reservationU=null，三数不是原始实测）；T1-V next body251,046→原始reservation80,229,000u>旧80m。102,012,300u对应T4-F第20次尝试，不是第32请求。R1最高单臂已结算31,677,900u。R2 caps必须在config.proxy与lock一致：totalCap=720,000,000u；perRequestCap=125,000,000u（body容量400,282B；较R1最大323,657B多76,625B=23.7%，较推算最大reservation102,012,300多22,987,700=22.5%）；armSettledCapU=70,000,000u（按已结算，不含当前未结预占）；armRequestCap=64；全局最多8×64=512上游请求。R1全局均值1,058,136.58u/请求×64≈67,720,741u，距70m仅2,279,259u（3.3%）；R1最高单臂均值1,419,205u/请求×64≈90.8m>70m，故不保证完成。**真实budget-gate：remaining=totalCap-spent-activeReserved，每次reserve固定预占125,000,000u且要求remaining≥125,000,000u；eval-matrix每臂启动前亦同检。累计spent>720,000,000−125,000,000=595,000,000u后下一次reserve必INSUFFICIENT_REMAINING→global_cap_exhausted，实际可用支出上界约595,000,000u（最后已发出的预占可结算，但不能发新请求）。8×70m=560m相对595m只留35m给尾请求超冲；单臂最后一条在途/一次incomplete可结算125m，35m可能不够，后续arm可not_run_global_stop。不得把720m当线性可用，不得写8×70<720所以必完成。**不设harness不支持的单题cap。每次转发前必须R2 ledger reserve成功、settle immediately、active未清不下一请求；缺usage/非2xx/超时按上述固定125m。触发：单臂已结算≥70,000,000u、请求≥64或本次reservation>125,000,000u→只该臂budget_truncated、不转发越限请求、不再继续同臂，只有仍有下一臂且全局remaining足够才继续；全局remaining不足/INSUFFICIENT_REMAINING、认证/供应商额度错误、run-evidence证据不变量失败→全局停。若exit0/localRejected0但因刚达64次/70m被harness标budget_truncated，报告须区分自然结束撞边界与被拒截断。不重试、不补跑、不充值、不改cap；如实censored不自动补轮/不自动开R3。证据 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C4-budget.md。",
       "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C4-budget.md"
     },
     {
@@ -450,7 +458,7 @@
     },
     {
       "id": "C6",
-      "statement": "范围、交付门与 R2 自检。本 R2 只允许写 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/** 与 docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-R2.md；不改源码、测试、配置、已验收 harness、四题 task/book、grader、R1 任务/证据/评审/账本、PRereg/lock/frozen 或任何其它任务/系统。相对 lead 冻结的 PF_SETUP_OID，git -c core.quotePath=false diff --name-status --no-renames 只出现上述 allowed 普通文件，git diff --check 为0、无重命名/二进制/符号链接/依赖变更。完成全部8次安排调用（或按停止规则记录未完成）并产出 R2 的原始 manifest、report、metrics.json/等价表后：node src/cli.ts task validate --task=docs/engineering/tasks/PF-TOKEN-02-EVAL-01-R2.task.json --json exit0；npm run typecheck、npm run docs:check、npm run check 全 exit0 并记实际数字（check须独占）；本 R2 回执经 check-return 与 receipt-helper check exit0；补实际 R2 budget committed 与未验证项；本地提交、不 push、不 gate、不 merge。任何前置不满足、触帽、预算/安全/证据失败停报 lead，不扩写集、不补跑、不改 cap；不得把本 R2 说成 B4 已收口、C3/C5/C6、真宿主/模型或其它预算验收。证据 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C6-delivery.md。",
+      "statement": "范围、交付门与 R2 自检。本 R2 只允许写 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/** 与 docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-R2.md；不改源码、测试、配置、已验收 harness、四题 task/book、grader、R1 任务/证据/评审/账本、R2 预登记/lock/frozen 或任何其它任务/系统。相对 lead 冻结的 PF_SETUP_OID，git -c core.quotePath=false diff --name-status --no-renames 只出现上述 allowed 普通文件，git diff --check 为0、无重命名/二进制/符号链接/依赖变更。完成全部8次安排调用（或按停止规则记录未完成）并产出 R2 的原始 manifest、report、metrics.json/等价表后：node src/cli.ts task validate --task=docs/engineering/tasks/PF-TOKEN-02-EVAL-01-R2.task.json --json exit0；npm run typecheck、npm run docs:check、npm run check 全 exit0 并记实际数字（check须独占）；本 R2 回执经 check-return 与 receipt-helper check exit0；补实际 R2 budget committed 与未验证项；本地提交、不 push、不 gate、不 merge。任何前置不满足、触帽、预算/安全/证据失败停报 lead，不扩写集、不补跑、不改 cap；不得把本 R2 说成 B4 已收口、C3/C5/C6、真宿主/模型或其它预算验收。证据 docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C6-delivery.md。",
       "evidence": "docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2/C6-delivery.md"
     }
   ],
@@ -461,10 +469,10 @@
     "不把 R2 自判 B4 完整收口、C3/C5/C6、E3/E4 或完整 E1；不声称统计显著、普遍省钱/加速、官方账单或 served-model。",
     "不自动续写/第二 invocation、不换模型、不自动重试；缺读数 unknown 不填 0/不编造；不隐去失败或超帽。",
     "不修改 R1 原件/旧临时证据/其它任务/评审/账本/配置/docs；不 push/gate/merge；后续独立审与 lead 采纳不由 ops 代做。",
-    "不承诺8臂一定完成：R1均值外推可能够，但最高单臂均值×64仍会>84m，触帽如实记录；不因\"想凑完整\"追加、补跑或改cap。"
+    "不承诺8臂一定完成：R1全局均值外推约67.72m<70m但余量仅2.28m(3.3%)、且R1最高单臂均值×64≈90.8m>70m；真实budget-gate可用支出上界约595m，8×70m=560m只留35m给尾请求超冲，单次incomplete固定扣125m可提前触及全局停，后续arm可能not_run_global_stop；触帽如实记录，不因\"想凑完整\"追加、补跑或改cap。"
   ],
   "red_lines": [
-    "预算只能是 R2 新批准池：approvalRef=LEAD-P3-BUDGET-R2-2026-12-23、totalCap=720,000,000u、per-request=125,000,000u、单臂已结算84,000,000u且≤64请求、全局≤512请求（4题×2臂×64）；不设 harness 无法强制的单题cap，不自动 init/充值/改 cap，不写 R1 ledger。",
+    "预算只能是 R2 新批准池：approvalRef=LEAD-P3-BUDGET-R2-2026-12-23、totalCap=720,000,000u、perRequestCap=125,000,000u、单臂已结算70,000,000u且≤64请求、全局≤512请求（4题×2臂×64）；不设 harness 无法强制的单题cap；真实budget-gate每次reserve须remaining≥125,000,000u，累计spent>595,000,000u后不能发新请求；incomplete/缺usage/非2xx/超时按125,000,000u固定最坏结算；不预建/手动init ledger（首调前ledgerPath不存在，由eval-matrix run自动init），不充值/不改cap，不写R1 ledger。",
     "仅在 R2 预登记、lead 签收、R2 setup lock/frozen、8 新 clone/prompt/runtime/lock、新 ledger 的首调前条件都满足后才可真实调用；缺一项不得以试一次为由调用。",
     "必须 R2 8 臂全部新跑一次；禁止 cherry-pick、只补 R1 失败臂、复用 R1 样本或并入 R1/R2 统计；每臂一次 invocation，不自动重试/不换模型。",
     "只写 allowed_paths；不改 prereg/task/book、已验收 harness、四题/grader、R1 任何文件、源码/测试/配置、其它任务/证据/评审/账本；不 push、不 gate、不 merge。",
@@ -480,7 +488,7 @@
     "npm run typecheck && npm run docs:check && npm run check",
     "git -c core.quotePath=false diff --name-status --no-renames \"${PF_SETUP_OID:?}\"",
     "git diff --check \"${PF_SETUP_OID:?}\" && git status --short",
-    "对每个已 seal 的 pack：node src/tools/run-evidence.ts verify --pack=<label方向> --json（exit 0 且 verified）"
+    "对每个已 seal 的 pack：node src/tools/run-evidence.ts verify --pack=/private/tmp/pf-token-02-eval-01-r2/run-evidence/<armLabel> --json（exit 0 且 verified）"
   ],
   "experience": {
     "note": "2026-12-23 在本仓 cwd 再次只读三源检索（role=ops；tag=预算/账本/预算重算/证据/回执/门禁/测试/重试/封存/对照/预登记，逐 tag --limit=5 --json，exit0）。operator.state=ok（12条），project 返回 L-001/L-002，kit.state=unavailable（目录不存在，未检索，不写成“无匹配”）。命中：预算/账本→OP-010/OP-011/OP-012；证据→OP-006/OP-012；回执→OP-006/L-002；门禁→OP-008；测试→OP-003/OP-008/OP-009/OP-012/L-001；封存→OP-009/OP-012；重试/对照/预登记无命中。注入 OP-008、OP-009、OP-010；其余 rejected；added=[]，未改账本/kit/GEN。",
@@ -535,6 +543,14 @@
       {
         "id": "L-002",
         "reason": "unknown/拒绝集中分类已在已验收 run-continue/tool 中；本评估只按预登记记录 unknown，不新写分类器。"
+      },
+      {
+        "id": "OP-011",
+        "reason": "managed job/可恢复生命周期的预算元数据接线属产品实现侧；R2 只读复用已验收 eval-matrix/budget-gate，不改 lifecycle/reducer。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "reserve 后 begin 最坏结算的 runner 实现/黑盒测试方法属产品侧；R2 不新增 runner/故障注入，不改已验收 harness。"
       }
     ],
     "added": []
@@ -579,6 +595,6 @@
   "authoring": {
     "seat": "Astra",
     "output_ref": "astra-01/PF-TOKEN-02-EVAL-01-R2/v1",
-    "content_sha256": "83b3da60bec7cee6ae47c303c4995047b277838de4e466d4304fb0b42753055c"
+    "content_sha256": "dbce09b44f44ed8e6d694c73b1c310c2fb71e2c2cf40cbb7e5f059cdc50a33e6"
   }
 }
