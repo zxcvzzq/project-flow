@@ -1,0 +1,14 @@
+=== docs-check on D ===
+start_utc=2026-12-23T06:42:11Z
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+node=v24.14.1
+npm=11.11.0
+--- pre-run active full checks in repo (node/npm executable only) ---
+--- command: npm run docs:check ---
+
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+EXIT_CODE=0
+end_utc=2026-12-23T06:42:11Z

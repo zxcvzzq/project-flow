@@ -1,0 +1,436 @@
+=== main state ===
+/Applications/My_everything/dsh/project-flow
+de24c1dd432b23fc435a4571e75836176c444cf9
+89854437114e0e07e8a56f2f8a374b2db60b2935
+main
+=== setup commit ===
+de24c1dd432b23fc435a4571e75836176c444cf9
+1aeedd0349a19402cb3e3c2d45ce3dc045fd9ff6
+89854437114e0e07e8a56f2f8a374b2db60b2935
+chore(pf): freeze PF-CLI-LOOP-01 independent audit task
+=== draft/author baseline ===
+1aeedd0349a19402cb3e3c2d45ce3dc045fd9ff6
+794d05dd63560706367af1722202cfaaafdb886e
+f34d01e66d19ea3d84b694b3b6343845ac90c47c
+chore(pf): freeze B4 R2 setup (lock, prompts, runtimes)
+=== setup parent diff names ===
+A	docs/engineering/tasks/PF-CLI-LOOP-01-AUD.task.json
+A	docs/engineering/tasks/任务书-PF-CLI-LOOP-01-AUD.md
+=== D commit ===
+96125d7d2cd35189a711130bd535787eee13fd5d
+b6da5ccca559b980dc4d7f89508accc60420c029
+0f05c824ad8a821e49b2d3f0894f1534f067ae51
+demo <945713330@qq.com>
+2026-12-23T14:14:39+08:00
+PF-CLI-LOOP-01: bounded offline loop journal CLI, tests and evidence
+=== D parent ===
+b6da5ccca559b980dc4d7f89508accc60420c029
+8fdfbba921622952f8c1a3c7964fc72c0bff4d66
+4858c79360d812e7ffe129f71b6358fba2f3735a
+docs(pf): accept C4/E2 closeout audits with limitations
+=== D parent count ===
+1
+=== branch containment ===
++ pf-cli-loop-01
+=== worktrees ===
+worktree /Applications/My_everything/dsh/project-flow
+HEAD de24c1dd432b23fc435a4571e75836176c444cf9
+branch refs/heads/main
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-author-role-02
+HEAD ec9e6a1dc55809c0dcd767359de2620227a0cd6b
+branch refs/heads/pf-author-role-02
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-budget-gate-01
+HEAD 14ca0accd93a21eca9cefc546242c05f848b6c47
+branch refs/heads/pf-budget-gate-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+HEAD 96125d7d2cd35189a711130bd535787eee13fd5d
+branch refs/heads/pf-cli-loop-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-e1-four-entry-01
+HEAD 5fe580ea3c87d4b4cd52a19873b0c0747d91fa04
+branch refs/heads/pf-e1-four-entry-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-exec-brief-01
+HEAD db8466a02b59d7fe80b857d6cbc60bda63cb289a
+branch refs/heads/pf-exec-brief-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-receipt-helper-01
+HEAD 064bdf6c3df76702789da1cf72e8ef7cc283513f
+branch refs/heads/pf-receipt-helper-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-budget-01
+HEAD d5895a4607facd818103dab4c772ad8ebe0a226b
+branch refs/heads/pf-run-budget-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-budget-02
+HEAD 695edb7ad6a2c87bb5071fa62169a48adf57a406
+branch refs/heads/pf-run-budget-02
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-budget-evidence-01
+HEAD 00c09437dd942e6d73636003fb38a5e8b1d881fa
+branch refs/heads/pf-run-budget-evidence-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-continue-01
+HEAD 1920a1e0e8fd801fe8cf6348e3addae1828014f3
+branch refs/heads/pf-run-continue-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-continue-02
+HEAD 5f107de0fae926fed8c6780ad19a7197fffdfcac
+branch refs/heads/pf-run-continue-02
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-evidence-01
+HEAD dd43935a557af1cf999707c924c5b84a5210b810
+branch refs/heads/pf-run-evidence-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-run-evidence-02
+HEAD 3b92d9ad2d5077a183834806b152b2da7243950b
+branch refs/heads/pf-run-evidence-02
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02
+HEAD cd794ce31f694797e17503005efc161a2f0d41d7
+branch refs/heads/pf-token-02
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01
+HEAD bb16722f49d661e0fd5e95584fe13daad461e815
+branch refs/heads/pf-token-02-eval-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup
+HEAD 1aeedd0349a19402cb3e3c2d45ce3dc045fd9ff6
+branch refs/heads/pf-token-02-eval-01-r2-setup
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-harness-01
+HEAD 4c6d504866764b36537acf0c4f97fc634383cec5
+branch refs/heads/pf-token-02-eval-harness-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-author-aud
+HEAD 1b102455864d7fe44d189de10da7dfc13302ac4b
+branch refs/heads/pf-author-01a-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-check01-aud
+HEAD 619b9de441a26fb054c00351e3eb7edcdf94c014
+branch refs/heads/pf-check01-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-check01-fix
+HEAD 59486ad223e74c6c5939e4b9ebf8fd6e9164a82c
+branch refs/heads/pf-check01-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-01
+HEAD af26f2a388ed347ed93756fda3cb24365740bb8d
+branch refs/heads/eff-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-01-aud
+HEAD a45dc9073a847ef52de260fd971af033b4052879
+branch refs/heads/eff-01-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-01-fix
+HEAD 550995e97188c855ac03854f5c4ae16fce572f00
+branch refs/heads/eff-01-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-01-fix-aud
+HEAD 0e5496cbb085bd1fb64443b618498a59b4bc93c2
+branch refs/heads/eff-01-fix-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-02
+HEAD e083e69d8330ea31a6cb926439e9a8ad8076b483
+branch refs/heads/eff-02
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-02-aud
+HEAD 02e23ae18b5f0e7c37243642e39b31bc32db0130
+branch refs/heads/eff-02-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-03
+HEAD ba6785b92ef9efacc3ba7a4c6e135ee6e7071eec
+branch refs/heads/eff-03
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-03-aud
+HEAD c8417b38177442af192e2fa9c7dd14217c62261c
+branch refs/heads/eff-03-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-04
+HEAD df43a0388eb57ddd67fc1e26e7bde51dcd65e98d
+branch refs/heads/eff-04
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-04-aud
+HEAD d7777d8f5e12eee0d78cc8e422a588a509d2ef11
+branch refs/heads/eff-04-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-04-fix
+HEAD 50673423b95f6789fed2ca674cff6bc29487d48b
+branch refs/heads/eff-04-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-04-fix-aud
+HEAD a39b2ce7987a0f2288f596458efb8e0829b7994d
+branch refs/heads/eff-04-fix-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-04-fix2
+HEAD 1caf88b3fa9bfcb6bc3b714b86f29c0877915ef4
+branch refs/heads/eff-04-fix2
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-04-fix2-aud
+HEAD ad2fdf08c4c0aa0468d26f806100b733f5e78cbc
+branch refs/heads/eff-04-fix2-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-04-fix3
+HEAD 826ff1889de7d31844e15027c15f492cb0bf21ef
+branch refs/heads/eff-04-fix3
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-04-fix3-aud
+HEAD 8dd883680ad4e21564b34e9727c497bc8d1f7cac
+branch refs/heads/eff-04-fix3-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-05
+HEAD fdd8b5eef02a270fb08523765502fc1fbe15f46f
+branch refs/heads/eff-05
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-05-aud
+HEAD e8b3d715be42f8e2ed20fff80af4e49cda78a5e9
+branch refs/heads/eff-05-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-05-fix
+HEAD 8b129c63db82f844ca2a32dadfce6502246aa65a
+branch refs/heads/eff-05-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-05-fix-aud
+HEAD f930c0519da8cc9156362cd1b536e5befcc7b42f
+branch refs/heads/eff-05-fix-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-06
+HEAD 6b2046a7e746da1e9e1f9a8b42b48bd6052cdb55
+branch refs/heads/eff-06
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-06-aud
+HEAD d192cf2c55d0a5a93ae549f7b125560ffa1b2262
+branch refs/heads/eff-06-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-07
+HEAD 63240c5caa23965c1ad77e4e6841b48903f8ed35
+branch refs/heads/eff-07
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-07-aud
+HEAD cf4bc3fde9580402868695bfda17543f1fbb6437
+branch refs/heads/eff-07-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-08
+HEAD a93a0a7b41fdb6620fdb1d5dbebc797de8860689
+branch refs/heads/eff-08
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-08-aud
+HEAD 3072d48630e54eb8e1a7a0cbd1a18dd1a3efd2bf
+branch refs/heads/eff-08-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-08-fix
+HEAD d4934c9156a45c7f3f1802003412bd844a3622f5
+branch refs/heads/eff-08-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-08-fix-aud
+HEAD 22c6e99577df150044d0eddd4ebbf898a089075c
+branch refs/heads/eff-08-fix-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-08-fix2
+HEAD 7fafeeca285ebb5efd15ef817f417917d60853c2
+branch refs/heads/eff-08-fix2
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-eff-08-fix2-aud
+HEAD da2cf2f9eb68228c0e24f9146ffeaaccb5d0bde2
+branch refs/heads/eff-08-fix2-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-link01
+HEAD 3d509c89ce6af9fff81eea317e50de38c83bf919
+branch refs/heads/pf-link01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a1
+HEAD b2d3ea425f4f329af6445ccc797d39b5c1755416
+branch refs/heads/obs-a1
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a2
+HEAD e4c8875c42b90854350cdf25069afc56a1d46c56
+branch refs/heads/obs-a2
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a3
+HEAD 8153702a0cd5552d5bb6573f0891dc745cb3a78f
+branch refs/heads/obs-a3-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a3-aud
+HEAD 17f4e7fd3d5f9bd92fb951ad6f46d1e6619d8ea3
+branch refs/heads/obs-a3-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a3-final-aud
+HEAD 2be124bd36ccf7839fadd19142520631912bff9d
+branch refs/heads/obs-a3-final-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a3-fix-aud
+HEAD 35bd85c99bc28965844ffcce063d0edbaaae5f2b
+branch refs/heads/obs-a3-fix-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a3-followup
+HEAD 3d084efa51183b5f2bdaff9ce607b32775f86975
+branch refs/heads/obs-a3-followup
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a4
+HEAD 819469cbe6b4980179415a700c7c7efe1bf169eb
+branch refs/heads/obs-a4-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a4-aud
+HEAD eed4337136206becc4141f25b211e6bc018b3d31
+branch refs/heads/obs-a4-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a4-fix-aud
+HEAD 346950abfe45ff78ca5236ef9c71b8a63b11f0c4
+branch refs/heads/obs-a4-fix-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a4v
+HEAD 5c19ee6c4d26597adf3632a784e52c6502842b87
+branch refs/heads/obs-a4v
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-a4v-aud
+HEAD b1eacdc096a71748fc8722458bffcfd09984952a
+branch refs/heads/obs-a4v-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-b1
+HEAD 130e9efafabec741eb904b1dc7c72484750a77c7
+branch refs/heads/obs-b1-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-b1-aud
+HEAD 0bab4681d32ef58a2d5f7fd7420fb8f74a276b32
+branch refs/heads/obs-b1-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-b1-fix-aud
+HEAD ba7fafd87c4cb055568d0b85632e8c39a31d5293
+branch refs/heads/obs-b1-fix-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-b1-lead
+HEAD e1f36b7309f81c6dd6def3a7c1c78c98d1012667
+branch refs/heads/obs-b1-lead
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-b1-lead-aud
+HEAD ea0d4ec80e7a796483751f43c1b23cffaec1093a
+branch refs/heads/obs-b1-lead-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-b1-model
+HEAD 723feb23f2a619da31888430c1fb60b84cf8d284
+branch refs/heads/obs-b1-model
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-b1-model-aud
+HEAD c2e74653728c2432975a3840ea54b23a61be7503
+branch refs/heads/obs-b1-model-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-s
+HEAD fc78d1e4851468f101491b3ad0b26a3606f2a2d0
+branch refs/heads/obs-s
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-s-aud
+HEAD 0da471089acc10fa924702e514f543a7aa841042
+branch refs/heads/obs-s-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-s-fix
+HEAD 7a979b85be84bcc08aa30d7df196970dcf47a0a2
+branch refs/heads/obs-s-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-obs-s-fix-aud
+HEAD 9a6a69d7bacc2dc63b5f2f0fbc1d454992e20592
+branch refs/heads/obs-s-fix-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-planning
+HEAD 9e5eec8322fe641325ec095959261d7b66c32bb3
+branch refs/heads/planning/astra
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02b-impl
+HEAD 0773a38f7b2c6c58697fc2bdd50eda2dbc71e94b
+branch refs/heads/routing-02b-impl
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02b0
+HEAD 2360ab3714b6292563019546ccefa0b830093124
+branch refs/heads/routing-02b0
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02b0-aud
+HEAD 3bc878de7ac52592d703497876062b344f03dd07
+branch refs/heads/routing-02b0-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02b0-fix
+HEAD c7e15048cbf01abebb1c64be9ae7d8f419a4817b
+branch refs/heads/routing-02b0-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02b0-fix-aud
+HEAD 20858e598a8093977e71a5194cb3d5b4245762e4
+branch refs/heads/routing-02b0-fix-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02b1
+HEAD eac76a8ba6ee1b8bf41ccd011c79920d5225ad21
+branch refs/heads/routing-02b1
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02b1-aud
+HEAD 4a1f45a1d01e39596711e32e6e60abd1705c8111
+branch refs/heads/routing-02b1-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02b2
+HEAD 012b28f775861efaee46806eea21f1d56ca8e53b
+branch refs/heads/routing-02b2
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02b2-aud
+HEAD c59d5015262e49724ae22a1e816a3f1bbaad56ea
+branch refs/heads/routing-02b2-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02b3-aud
+HEAD bace7c2cc97ca8f80d969500011e8b9019de5a1c
+branch refs/heads/routing-02b3-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02c-impl
+HEAD 332b2d26a79a6ec87f3def91616ef9a307afaf3d
+branch refs/heads/routing-02c-impl
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02c-impl-aud
+HEAD d9e74813934e1c4ada823c6571d880e505f25020
+branch refs/heads/routing-02c-impl-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02c-join
+HEAD 9954445184648eac5447f117b3684da5e537d104
+branch refs/heads/routing-02c-join
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02c-join-aud
+HEAD ea1a566bb35a1bb083ad1e512e611f0cc2776044
+branch refs/heads/routing-02c-join-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02c-join-fix
+HEAD 411b321e8ef98cbb171fce8c476c42fe76d44572
+branch refs/heads/routing-02c-join-fix
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02c-join-fix-aud
+HEAD 0fa313c2d476750dbb653ec58aa77cab7208955d
+branch refs/heads/routing-02c-join-fix-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02c0
+HEAD b796ac4c7c0334f89ea4c06daee66d4605180cc9
+branch refs/heads/routing-02c0
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-routing-02c0-aud
+HEAD 1c16553261ce3cb6512b7da4541ae790f27f570f
+branch refs/heads/routing-02c0-aud
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/project-flow-stage-aud
+HEAD 428c123276f66b9e00bf959dfc7ab2f26c44aaf7
+branch refs/heads/pf-stage-aud
+
+worktree /private/tmp/pf-audit-c4-wt
+HEAD 8fdfbba921622952f8c1a3c7964fc72c0bff4d66
+detached
+
+worktree /private/tmp/pf-audit-e2-wt
+HEAD 8fdfbba921622952f8c1a3c7964fc72c0bff4d66
+detached
+
+worktree /private/tmp/pf-exp01-fix-base
+HEAD 7dedbe4dec1b1bb874024fb36fe870f2598f83c0
+detached
+prunable gitdir file points to non-existent location
+
+=== isolated state ===
+96125d7d2cd35189a711130bd535787eee13fd5d
+0f05c824ad8a821e49b2d3f0894f1534f067ae51
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+=== main rules at setup ===
+AGENTS.md
+docs/engineering/tasks/PF-CLI-LOOP-01-AUD.task.json
+"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-CLI-LOOP-01-AUD.md"

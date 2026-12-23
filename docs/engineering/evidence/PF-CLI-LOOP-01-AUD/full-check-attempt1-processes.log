@@ -1,0 +1,11 @@
+=== mid-run full-check process snapshot (corrected anchored filter) ===
+2026-12-23T06:43:02Z
+20197 20181          00:29 npm run check   
+20257 20219          00:28 npm test  
+20289 20257          00:28 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/archive-restore.test.ts tests/atomic.test.ts tests/attempt-observation.test.ts tests/audit.test.ts tests
+=== post-run full-check process snapshot (anchored filter) ===
+2026-12-23T06:51:54Z
+54011 53937          06:46 npm run check   
+57227 54344          06:44 npm test  
+57858 57227          06:44 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/archive-restore.test.ts tests/atomic.test.ts tests/attempt-observation.test.ts tests/audit.test.ts tests
+POST_RUN_SCAN_DONE

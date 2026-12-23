@@ -1,0 +1,40 @@
+=== targeted CLI loop tests on D ===
+start_utc=2026-12-23T06:40:18Z
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+node=v24.14.1
+npm=11.11.0
+--- pre-run full-test process scan (other repo excluded by command signatures) ---
+65752  8172          00:01 bash -c {\012echo '=== targeted CLI loop tests on D ===';\012echo start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ);\012echo cwd=$PWD; echo node=$(node --version); echo npm=$(npm --version);\012echo '--- pre-run full-test process scan (other repo excluded by command signatures) ---';\012ps -axo pid,ppid,etime,command | awk '/npm run check|[n]ode --test tests\/[a-z0-9-]+\.test\.ts|[n]pm test/ {print}' | head -20;\012echo '--- command: node --test tests/cli-loop.test.ts ---';\012node --test tests/cli-loop.test.ts;\012rc=$?;\012echo EXIT_CODE=$rc; echo end_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ);\012exit $rc;\012} > /private/tmp/pf-cli-loop-aud.QmJD0z/tests-cli-loop.log 2>&1
+65764 65752          00:00 awk /npm run check|[n]ode --test tests\/[a-z0-9-]+\.test\.ts|[n]pm test/ {print}
+--- command: node --test tests/cli-loop.test.ts ---
+✔ init creates an explicit journal and status exposes an honest initial snapshot (604.172625ms)
+✔ full accepted path closes only after five separately-recorded facts (1606.393333ms)
+✔ accepted review never invents requester_receipt, process_exit or closed (1605.468542ms)
+✔ process_exit may be asserted after accepted review and then requester receipt closes (1704.643458ms)
+✔ changes_requested emits one deterministic rework dispatch and makes the loop terminal (2406.827125ms)
+✔ mechanical fail blocks without a review dispatch and rejects later events (3491.3785ms)
+✔ process_exit is an independent recorded fact and never merges with delivery (2259.022625ms)
+✔ process_exit with null exitCode stays present with a null value (1412.888708ms)
+✔ out-of-order events and repeated kinds fail closed without writing (8807.250709ms)
+✔ same eventId and same content is idempotent across independent Node processes (3666.303833ms)
+✔ same eventId with different content conflicts and leaves the journal unchanged (3534.580291ms)
+✔ restart never repeats review or rework dispatch (5743.019625ms)
+✔ status is read-only, creates nothing and never adds dispatches (4689.235709ms)
+✔ bad journals are rejected without repair, truncation or replacement (14866.885792ms)
+✔ init uses exclusive create and never overwrites an existing file (1056.598667ms)
+✔ invalid arguments and bad events exit 2 with structured errors and no write (12383.478083ms)
+✔ help and usage register all three loop subcommands, event kinds and dispatch ids (873.330375ms)
+✔ five evidence kinds stay separate and missing entries stay null with a reason (1532.353ms)
+✔ observedAt and note are preserved as asserted and never synthesized (864.2625ms)
+✔ journal is append-only JSONL with explicit records and stable dispatch ids (926.908208ms)
+✔ reviewer is a caller-supplied label checked only for equality and never authenticated (1093.153042ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75255.520459
+EXIT_CODE=0
+end_utc=2026-12-23T06:41:34Z

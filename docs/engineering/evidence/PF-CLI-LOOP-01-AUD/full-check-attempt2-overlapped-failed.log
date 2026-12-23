@@ -1,0 +1,16 @@
+=== full check attempt 2 (after full B4 R2 parent 17081 exited) ===
+start_utc=2026-12-23T07:06:42Z
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+node=v24.14.1
+npm=11.11.0
+shell_pid=73431
+--- pre-run process scan (anchored args) ---
+PRE_RUN_SCAN_END
+NPM_RUN_CHECK_CHILD_PID=73455
+EXIT_CODE=1
+end_utc=2026-12-23T07:16:01Z
+--- post-run process scan ---
+26315 26123          04:33 npm run check   
+30378 26928          04:30 npm test  
+30818 30378          04:29 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/archive-restore.test.ts tests/atomic.test.ts tests/attempt-observation.test.ts tests
+POST_RUN_SCAN_END

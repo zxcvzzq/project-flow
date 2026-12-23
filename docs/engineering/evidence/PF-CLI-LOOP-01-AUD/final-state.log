@@ -1,0 +1,40 @@
+=== final state after audit writes, before final check-return ===
+2026-12-23T07:29:15Z
+cwd=/Applications/My_everything/dsh/project-flow
+--- main HEAD ---
+de24c1dd432b23fc435a4571e75836176c444cf9
+--- main status (untracked all) ---
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/baseline-and-scope.md
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/baseline-initial.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/c1-cli-and-boundaries.md
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/c2-five-evidence.md
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/c3-state-machine.md
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/c4-persistence-and-tests.md
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/cli-scenarios.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/docs-check.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/final-state.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/full-check-attempt1-overlapped.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/full-check-attempt1-processes.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/full-check-attempt2-output.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/full-check-attempt2-overlapped-failed.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/full-check-attempt2-processes.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/full-check-output.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/full-check-processes.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/full-check.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/original-check-return.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/original-receipt-helper.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/original-scope.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/original-task-validate.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/pre-write-state.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/scope-delivery-and-verdict.md
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/tests-cli-loop.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/typecheck.log
+?? docs/engineering/evidence/PF-CLI-LOOP-01-AUD/verify-cli-loop.mjs
+?? "docs/engineering/tasks/\344\272\244\344\273\230-PF-CLI-LOOP-01-AUD.md"
+--- main tracked/staged changes ---
+TRACKED_AND_STAGED_CHECK_DONE
+--- D worktree ---
+96125d7d2cd35189a711130bd535787eee13fd5d
+D_STATUS_ABOVE
+--- count untracked audit outputs ---
+27

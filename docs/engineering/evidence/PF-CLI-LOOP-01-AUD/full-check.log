@@ -1,0 +1,13 @@
+=== full check attempt 3 (after B4 R2 ops check chain 26315 exited) ===
+start_utc=2026-12-23T07:19:53Z
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+node=v24.14.1
+npm=11.11.0
+shell_pid=50022
+--- pre-run process scan (anchored args) ---
+PRE_RUN_SCAN_END
+NPM_RUN_CHECK_CHILD_PID=50031
+EXIT_CODE=0
+end_utc=2026-12-23T07:26:43Z
+--- post-run process scan ---
+POST_RUN_SCAN_END

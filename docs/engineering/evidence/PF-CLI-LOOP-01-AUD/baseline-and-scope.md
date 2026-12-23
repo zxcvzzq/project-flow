@@ -1,0 +1,11 @@
+# 审计 C1 · 基线、被审对象与只读边界
+
+- 任务：`PF-CLI-LOOP-01-AUD`，role=auditor，reviewer=lead，read-only=true，risk=L3，日期 2026-12-23。
+- 审计起点（lead 在 main 上签收）：`main HEAD=de24c1dd432b23fc435a4571e75836176c444cf9`，tree=`89854437114e0e07e8a56f2f8a374b2db60b2935`，branch=`main`；审阅前 `git status --porcelain=v1 --untracked-files=all` 为空（`baseline-initial.log:1-6`、`pre-write-state.log`）。父 `1aeedd0349a19402cb3e3c2d45ce3dc045fd9ff6` 的 tree=`f34d01e66d19ea3d84b694b3b6343845ac90c47c`；setup 相对父仅新增本 AUD 的 task.json 与任务书两文件（`baseline-initial.log:12-18`）。
+- 已读：`AGENTS.md`、`skills/project-flow-auditor/SKILL.md`、本 AUD 任务包/任务书、原 E3 `PF-CLI-LOOP-01.task.json`/任务书、E3/E4 readiness、旧定义检索、lead 范围记录及先前只读审计格式参照。旧 E3 只有旧夜间计划目标句、无旧正式定义原件（`e3e4-old-definition-search-2026-12-23.md`），本批原 E3 合同是 2026-12-23 重新冻结版本；本席按当前任务包 C1–C6 判据。
+- 被审对象（只读）：D=`96125d7d2cd35189a711130bd535787eee13fd5d`，tree=`0f05c824ad8a821e49b2d3f0894f1534f067ae51`；提交 message=`PF-CLI-LOOP-01: bounded offline loop journal CLI, tests and evidence`；author `demo <945713330@qq.com>`，author date `2026-12-23T14:14:39+08:00`。`git show -s --format=%H/%P` 与 `git rev-list --parents -n 1` 证实唯一父 S=`b6da5ccca559b980dc4d7f89508accc60420c029`（父数=1）；`git diff` 中 `S..D` 只有 1 个 commit（`baseline-initial.log:19-32`，`original-scope.log:113-117`）。
+- 隔离只读工作树：realpath=`/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01`，branch `pf-cli-loop-01`，HEAD=D、tree 同 D，审阅前 tracked/untracked status 为空；`git branch -a --contains D` 显示该分支，branch tip=D。未使用 main 上的旧实现替代 D，未创建/切换/重置任何 worktree。
+- 被审交付 claim（未作为独立采纳）：D 的 `docs/engineering/tasks/交付-PF-CLI-LOOP-01.md` frontmatter `doc_type: delivery_receipt`、`status: DONE`、`owner: builder-cli-loop-01`、`last_verified: 2026-12-23`、`verified_against: b6da5ccca559b980dc4d7f89508accc60420c029`（即 S）；正文自报 C1–C6 PASS、附 24 条变更声明（actual 非回执文件恰 24）、21 tests 与红绿日志。DONE 仅为 builder 交付状态，本审独立判 D 与原 C1–C6。
+- 只读证明：本审阅只向 `docs/engineering/evidence/PF-CLI-LOOP-01-AUD/**` 与本 AUD 回执写入；未改 D/main 的源码、测试、任务/书、旧证据、配置、账本或 E4；未 commit/push/gate；未调用真实模型/宿主/网络；临时夹具仅建于 `/private/tmp/pf-cli-loop-aud.QmJD0z` 并由审计自建。B4 R2 的进程/证据未读未写未干预。
+
+结论：met。
