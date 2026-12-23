@@ -28,6 +28,7 @@ import {
 } from './commands/check-return.ts';
 import { BriefInputError, generateBrief } from './commands/brief.ts';
 import { DispatchInputError, buildDispatchPrompt } from './commands/dispatch.ts';
+import { ROLE_VIEW_USAGE, runRoleView } from './commands/role-view.ts';
 import {
   RunInputError,
   renderRunReport,
@@ -232,9 +233,9 @@ const CHECK_RETURN_USAGE =
 const BRIEF_USAGE =
   'Usage: flow brief --task=<task.json> [--role-card=<role-card.md>] [--book=<task-book.md>] [--out=<file>] [--force]';
 const DISPATCH_USAGE =
-  'Usage: flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--book=<task-book.md>] [--executor=<name>] [--out=<file>] [--force]\n  Assemble the task book, role boundary and role playbook into a prompt that can be pasted directly to codex/mimo/copilot/a human; review roles load the auditor playbook; no dispatch, no receipt write.';
+  'Usage: flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--book=<task-book.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]\n  Assemble the task book, role boundary and role playbook into a prompt that can be pasted directly to codex/mimo/copilot/a human; review roles load the auditor playbook; no dispatch, no receipt write.\n  --prompt-format defaults to full (unchanged bytes). role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView bytes as the complete prompt; --exec-contract is rejected in full mode.';
 const RUN_USAGE =
-  'Usage: flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--role-card=<role-card.md>] [--book=<task-book.md>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n  Select a profile by task-package role (roles mapping or same-name profile; --profile overrides), generate the dispatch prompt and invoke the executor; on quota failure try the next candidate, on login problems stop immediately. --dry-run shows identities and scores for adaptive profiles, plus first-choice shares for weighted profiles.\n  --policy=shadow compares the frozen PF-ROUTING-02C0/v1 scorer on the same input without changing the dispatched chain; --policy=v1 additionally opts the builder/ops adaptive pool into the v1 draw order (auditor/reviewer pools and explicit estimate.primary frozen chains are never rewritten). Default off: unchanged behavior.\n  --budget-ledger=<file> and --budget-approval-ref=<ref> must be given together and non-empty; the ledger must already exist, replay cleanly and match the approval ref. Each non-dry-run attempt reserves before its queue/start rows and executor spawn and settles with the same ledger/request id; missing/unknown usage or an abnormal end charges the per-request worst case. Local-only conservative bookkeeping, not provider billing; --dry-run only reads the ledger. --managed accepts the same explicit pair (both non-empty) and freezes the binding in plan_frozen: every managed attempt reserves before worktree/attempt_started/spawn and settles worst-case (incomplete, per-request cap) when an explicit job recover/cancel/stop --drain observes its end; no trusted usage is inferred from logs. Without the pair managed behavior is unchanged and no ledger is read.\n  --run-evidence-root=<dir> and --run-evidence-label=<id> must be given together with non-empty values (label one safe path segment [A-Za-z0-9][A-Za-z0-9._-]{0,127}); they enable one observational run-evidence pack for the foreground run, requiring the actual --dir to be an independent clean git clone at the resolved delivery.base full commit OID. The pair is mutually exclusive with --dry-run and --managed; on the foreground run it may be combined with the explicit --budget-ledger/--budget-approval-ref pair, and in that combination each attempt reserves first, begins the evidence pack only after a successful reserve, runs the executor, settles the reservation and then seals the pack; a reserve rejection begins no pack and reports only budget.error. An evidence run executes attempt 1 only (no fallback) and its ok requires verified integrity and classification=success (otherwise exit non-zero); budget never turns an evidence unknown into success.\n  --run-continue-state=<file> and --run-continue-observation=<file> must be given together with non-empty values. State is explicit caller JSON, read relative to cwd and validated read-only with the run-continue core before any ledger/queue/start or spawn; it is never bootstrapped from env, timeout, budget or observation. The observation sidecar is not parsed before the run; after the normal attempt/fallback loop it is read once and passed to the pure core decide, whose classification/action/reason/sameSession/sampleId/attemptId/sessionId/continuationCount/used/caps are reported in RunResult.runContinue (advisory only, no nextState). Missing or malformed observation reports classification=unknown/action=stop; an action=continue_same_session never spawns again, never changes argv/stdin/env, never writes state/observation/nextState, and never changes ok/delivered/attempts/ledgers/exit code. The pair is mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed.\n  --managed accepts the ticket through the 02B job journal (persists job_submitted + plan_frozen, optionally launches --cmd as a detached short local executor and returns; no resident supervisor). Foreground behavior without --managed is unchanged; --managed rejects --dry-run/--profile/--policy/--run-evidence-* /--run-continue-* and accepts the explicit --budget-ledger/--budget-approval-ref pair (or neither).';
+  'Usage: flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--role-card=<role-card.md>] [--book=<task-book.md>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n  Select a profile by task-package role (roles mapping or same-name profile; --profile overrides), generate the dispatch prompt and invoke the executor; on quota failure try the next candidate, on login problems stop immediately. --dry-run shows identities and scores for adaptive profiles, plus first-choice shares for weighted profiles.\n  --policy=shadow compares the frozen PF-ROUTING-02C0/v1 scorer on the same input without changing the dispatched chain; --policy=v1 additionally opts the builder/ops adaptive pool into the v1 draw order (auditor/reviewer pools and explicit estimate.primary frozen chains are never rewritten). Default off: unchanged behavior.\n  --budget-ledger=<file> and --budget-approval-ref=<ref> must be given together and non-empty; the ledger must already exist, replay cleanly and match the approval ref. Each non-dry-run attempt reserves before its queue/start rows and executor spawn and settles with the same ledger/request id; missing/unknown usage or an abnormal end charges the per-request worst case. Local-only conservative bookkeeping, not provider billing; --dry-run only reads the ledger. --managed accepts the same explicit pair (both non-empty) and freezes the binding in plan_frozen: every managed attempt reserves before worktree/attempt_started/spawn and settles worst-case (incomplete, per-request cap) when an explicit job recover/cancel/stop --drain observes its end; no trusted usage is inferred from logs. Without the pair managed behavior is unchanged and no ledger is read.\n  --run-evidence-root=<dir> and --run-evidence-label=<id> must be given together with non-empty values (label one safe path segment [A-Za-z0-9][A-Za-z0-9._-]{0,127}); they enable one observational run-evidence pack for the foreground run, requiring the actual --dir to be an independent clean git clone at the resolved delivery.base full commit OID. The pair is mutually exclusive with --dry-run and --managed; on the foreground run it may be combined with the explicit --budget-ledger/--budget-approval-ref pair, and in that combination each attempt reserves first, begins the evidence pack only after a successful reserve, runs the executor, settles the reservation and then seals the pack; a reserve rejection begins no pack and reports only budget.error. An evidence run executes attempt 1 only (no fallback) and its ok requires verified integrity and classification=success (otherwise exit non-zero); budget never turns an evidence unknown into success.\n  --run-continue-state=<file> and --run-continue-observation=<file> must be given together with non-empty values. State is explicit caller JSON, read relative to cwd and validated read-only with the run-continue core before any ledger/queue/start or spawn; it is never bootstrapped from env, timeout, budget or observation. The observation sidecar is not parsed before the run; after the normal attempt/fallback loop it is read once and passed to the pure core decide, whose classification/action/reason/sameSession/sampleId/attemptId/sessionId/continuationCount/used/caps are reported in RunResult.runContinue (advisory only, no nextState). Missing or malformed observation reports classification=unknown/action=stop; an action=continue_same_session never spawns again, never changes argv/stdin/env, never writes state/observation/nextState, and never changes ok/delivered/attempts/ledgers/exit code. The pair is mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed.\n  --managed accepts the ticket through the 02B job journal (persists job_submitted + plan_frozen, optionally launches --cmd as a detached short local executor and returns; no resident supervisor). Foreground behavior without --managed is unchanged; --managed rejects --dry-run/--profile/--policy/--run-evidence-* /--run-continue-* and accepts the explicit --budget-ledger/--budget-approval-ref pair (or neither).';
 const JOB_USAGE =
   'Usage: flow job <status|list|recover|start|progress|notify|cancel|stop|resume> [--run=<runId>] [--ledger-root=<dir>] [--cmd=<shell>] [--receiver-cmd=<shell>] [--seq=<n>] [--kind=<text>] [--now=<iso>] [--drain] [--max-wait=<ms>] [--json]\n  Managed-job console (02B3): status/list derive only from persisted events (no memory); recover is a one-shot driver pass (drains missed exits before deadline work, decides each reached deadline once, revoke → confirmed reap → freeze → replacement, quarantines late old outputs); notify uses the fail-closed DSH transport — without a named receiver it reports blocked and never fakes an ACK; stop closes intake (rollback point, --drain runs or freezes in-flight). Runs accepted with an explicit budget pair keep it in the frozen plan: start/recover/cancel/stop settle the reserved attempt worst-case (incomplete) and fail closed (stable gate code) on reserve rejection, settle error or exceeded; activePolls=0 by construction: nothing polls on a timer.';
 const MODEL_FEEDBACK_USAGE =
@@ -306,8 +307,12 @@ Usage:
   flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]
   flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]
   flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]
-  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--out=<file>] [--force]
-  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]
+  flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]
+  flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]
+  flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.
+  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]
+  flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).
+  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]
   flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).
   flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.
   flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]
@@ -864,6 +869,8 @@ function runDispatch(argv: string[]): number {
       'role-card': { type: 'string' },
       book: { type: 'string' },
       executor: { type: 'string' },
+      'prompt-format': { type: 'string' },
+      'exec-contract': { type: 'string' },
       out: { type: 'string' },
       force: { type: 'boolean' },
     },
@@ -886,6 +893,19 @@ function runDispatch(argv: string[]): number {
   if (values.force === true && outPath === undefined) {
     fail('--force requires --out: without --out nothing is written.', DISPATCH_USAGE);
   }
+  const promptFormatRaw = values['prompt-format'];
+  const promptFormat = promptFormatRaw === undefined ? 'full' : promptFormatRaw;
+  if (promptFormat !== 'full' && promptFormat !== 'role-view') {
+    fail('--prompt-format must be full or role-view (empty or other values are rejected).', DISPATCH_USAGE);
+  }
+  const execContract = values['exec-contract'];
+  if (promptFormat === 'full' && execContract !== undefined) {
+    fail('--exec-contract is only allowed with --prompt-format=role-view.', DISPATCH_USAGE);
+  }
+  if (promptFormat === 'role-view' && (execContract === undefined || execContract === '')) {
+    fail('--prompt-format=role-view requires --exec-contract=<file>.', DISPATCH_USAGE);
+  }
+  if (execContract === '') fail('--exec-contract requires a non-empty file path.', DISPATCH_USAGE);
 
   try {
     const result = buildDispatchPrompt({
@@ -896,10 +916,14 @@ function runDispatch(argv: string[]): number {
       ...(outPath !== undefined ? { outPath } : {}),
       force: values.force === true,
       cwd: process.cwd(),
+      ...(promptFormatRaw !== undefined ? { promptFormat: promptFormatRaw } : {}),
+      ...(execContract !== undefined ? { execContractPath: execContract } : {}),
     });
 
     for (const warning of result.warnings) console.error(warning);
-    if (result.outPath === undefined) {
+    if (result.promptFormat === 'role-view') {
+      process.stdout.write(result.prompt);
+    } else if (result.outPath === undefined) {
       process.stdout.write(result.prompt);
     } else {
       console.log(
@@ -942,6 +966,8 @@ function runRun(argv: string[]): number {
       dir: { type: 'string' },
       'role-card': { type: 'string' },
       book: { type: 'string' },
+      'prompt-format': { type: 'string' },
+      'exec-contract': { type: 'string' },
       'dry-run': { type: 'boolean' },
       policy: { type: 'string' },
       'budget-ledger': { type: 'string' },
@@ -978,6 +1004,20 @@ function runRun(argv: string[]): number {
     if (value === '') fail(`${flag} requires a non-empty path.`, RUN_USAGE);
   }
 
+  const promptFormatRaw = values['prompt-format'];
+  const promptFormat = promptFormatRaw === undefined ? 'full' : promptFormatRaw;
+  if (promptFormat !== 'full' && promptFormat !== 'role-view') {
+    fail('--prompt-format must be full or role-view (empty or other values are rejected).', RUN_USAGE);
+  }
+  const execContract = values['exec-contract'];
+  if (promptFormat === 'full' && execContract !== undefined) {
+    fail('--exec-contract is only allowed with --prompt-format=role-view.', RUN_USAGE);
+  }
+  if (promptFormat === 'role-view' && (execContract === undefined || execContract === '')) {
+    fail('--prompt-format=role-view requires --exec-contract=<file>.', RUN_USAGE);
+  }
+  if (execContract === '') fail('--exec-contract requires a non-empty file path.', RUN_USAGE);
+
   const runContinueState = values['run-continue-state'];
   const runContinueObservation = values['run-continue-observation'];
   if (runContinueState !== undefined || runContinueObservation !== undefined) {
@@ -990,6 +1030,7 @@ function runRun(argv: string[]): number {
   }
 
   if (values.managed === true) {
+    if (values['prompt-format'] !== undefined || values['exec-contract'] !== undefined) fail('--managed does not yet support --prompt-format/--exec-contract (no managed job was accepted).', RUN_USAGE);
     if (values['run-evidence-root'] !== undefined || values['run-evidence-label'] !== undefined) fail('--managed cannot combine with --run-evidence-root/--run-evidence-label (run-evidence is wired to the foreground run only; no managed job was accepted).', RUN_USAGE);
     if (values['dry-run'] === true) fail('--managed cannot combine with --dry-run (acceptance persists immediately).', RUN_USAGE);
     if (values.profile !== undefined) fail('--managed cannot combine with --profile (the frozen candidate chain comes from the task package estimate).', RUN_USAGE);
@@ -1028,6 +1069,8 @@ function runRun(argv: string[]): number {
       dir: values.dir ?? '.',
       ...(values['role-card'] !== undefined ? { roleCardPath: values['role-card'] } : {}),
       ...(values.book !== undefined ? { bookPath: values.book } : {}),
+      ...(promptFormatRaw !== undefined ? { promptFormat: promptFormatRaw } : {}),
+      ...(execContract !== undefined ? { execContractPath: execContract } : {}),
       dryRun: values['dry-run'] === true,
       ...(policy !== undefined ? { policy } : {}),
       ...(values['budget-ledger'] !== undefined ? { budgetLedger: values['budget-ledger'] } : {}),
@@ -3639,6 +3682,10 @@ function runTaskCommand(argv: string[]): number {
 async function main(): Promise<number> {
   const [command, ...rest] = process.argv.slice(2);
   try {
+    if ((command === 'help' || command === '--help' || command === '-h') && rest[0] === 'role-view') {
+      process.stdout.write(`${ROLE_VIEW_USAGE}\n`);
+      return 0;
+    }
     switch (command) {
       case 'scaffold':
         return runScaffold(rest);
@@ -3650,6 +3697,8 @@ async function main(): Promise<number> {
         return runBrief(rest);
       case 'dispatch':
         return runDispatch(rest);
+      case 'role-view':
+        return runRoleView(rest);
       case 'run':
         return runRun(rest);
       case 'job':
@@ -3742,7 +3791,9 @@ async function main(): Promise<number> {
       throw error;
     }
     const usage =
-      command === 'task'
+      command === 'role-view'
+        ? ROLE_VIEW_USAGE
+        : command === 'task'
         ? rest[0] === 'new'
           ? TASK_NEW_USAGE
           : rest[0] === 'validate'

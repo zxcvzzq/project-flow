@@ -1,0 +1,22 @@
+# C6 · 写集、回执与交付
+
+- 基线（setup）：`17cee0b17958ed4e477fb8ae44dafb932cbd3807`；交付分支：`pf-roleview-wiring-01`。
+- 写集（相对 17cee0b，最终 `git -c core.quotePath=false diff --name-status --no-renames` 含未跟踪文件纳入提交后）：
+  - M `src/cli.ts`
+  - A `src/commands/role-view.ts`
+  - M `src/commands/dispatch.ts`
+  - M `src/commands/run.ts`
+  - A `tests/role-view-wiring.test.ts`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C1-entry-scope.md`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C2-role-view-cli.md`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C3-dispatch-binding.md`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C4-run-use.md`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C5-tests.md`
+  - A `docs/engineering/evidence/PF-ROLEVIEW-WIRING-01/C6-scope-delivery.md`
+  - A `docs/engineering/tasks/交付-PF-ROLEVIEW-WIRING-01.md`
+- 未改：`src/core/**`（含 role-view core）、`src/tools/**`、旧任务/旧证据/旧文档/配置/技能/插件/脚本；无新依赖（package.json/lock 未改）、无符号链接、无二进制；未 push、未 gate、未改任务包。
+- 回执：`docs/engineering/tasks/交付-PF-ROLEVIEW-WIRING-01.md`，front matter 六字段齐全，10 节按 output_schema，状态 READY_FOR_REVIEW（待 lead 审）；未验证项如实列出且状态非 DONE/ACCEPTED/MERGED。
+- 任务校验：`node src/cli.ts task validate --task=docs/engineering/tasks/PF-ROLEVIEW-WIRING-01.task.json --json` → exit 0，ok:true，errors:[]，warnings:[]，base=17cee0b…。
+- receipt-helper：`node src/tools/receipt-helper.ts check --task=docs/engineering/tasks/PF-ROLEVIEW-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-ROLEVIEW-WIRING-01.md --json` → exit 0，findings:[]。
+- check-return：`node src/cli.ts check-return --task=docs/engineering/tasks/PF-ROLEVIEW-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-ROLEVIEW-WIRING-01.md --base=17cee0b17958ed4e477fb8ae44dafb932cbd3807 --json` → exit 0；ok:true，summary.errors=0，summary.warnings=1（唯一 CR-12 回执自指 warning，无 error）。
+- 本地交付提交：交付分支 `pf-roleview-wiring-01` 的 HEAD（父提交 17cee0b…），提交包含代码/测试/6 份证据/回执共 12 个文件；不 push、不 gate、不 merge；提交后工作树 clean（node_modules 未跟踪软链未提交）。

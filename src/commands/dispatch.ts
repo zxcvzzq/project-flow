@@ -10,6 +10,7 @@
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BriefInputError, generateBrief } from './brief.ts';
@@ -26,6 +27,7 @@ import {
   E1AdmissionError,
 } from './e1-admission.ts';
 import type { E1AdmissionSnapshot } from './e1-admission.ts';
+import { compileRoleView } from '../core/role-view.ts';
 
 export class DispatchInputError extends Error {
   readonly hint: string;
@@ -58,6 +60,10 @@ export interface DispatchOptions {
   executionDir?: string;
   /** Internal reuse: a snapshot already captured by runTask (same bytes). */
   snapshot?: E1AdmissionSnapshot;
+  /** `--prompt-format=full|role-view`; absent means full (the unchanged default). */
+  promptFormat?: string;
+  /** Exec contract file path; only allowed and required with role-view. */
+  execContractPath?: string;
 }
 
 export interface DispatchResult {
@@ -75,6 +81,15 @@ export interface DispatchResult {
   outPath?: string;
   /** run consumes the same approved package snapshot used to render a sealed prompt. */
   verifiedTask?: TaskPackageCommon;
+  /** Present only in the opt-in role-view mode. */
+  promptFormat?: 'role-view';
+  /** Role-view hashes and lengths; present only when promptFormat is role-view. */
+  roleView?: {
+    contractSha256: string;
+    contractByteLength: number;
+    viewSha256: string;
+    viewByteLength: number;
+  };
 }
 
 /** Role playbooks ship with the repository (package.json files includes skills). */
@@ -311,6 +326,25 @@ function renderPrompt(
  */
 export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
   const executor = executorLabel(options.executor);
+  const promptFormat = options.promptFormat ?? 'full';
+  if (promptFormat !== 'full' && promptFormat !== 'role-view') {
+    throw new DispatchInputError(
+      '--prompt-format must be full or role-view.',
+      'Pass --prompt-format=full or --prompt-format=role-view; no prompt was written.',
+    );
+  }
+  if (promptFormat === 'full' && options.execContractPath !== undefined) {
+    throw new DispatchInputError(
+      'The exec contract option is only allowed with --prompt-format=role-view.',
+      'Remove the exec contract option or select --prompt-format=role-view with a matching contract; no prompt was written.',
+    );
+  }
+  if (promptFormat === 'role-view' && (options.execContractPath === undefined || options.execContractPath === '')) {
+    throw new DispatchInputError(
+      '--prompt-format=role-view requires the exec contract option with a file.',
+      'Pass a contract compiled from the current task package and task book; no prompt was written.',
+    );
+  }
   let captured: E1AdmissionSnapshot;
   if (options.snapshot !== undefined) {
     captured = options.snapshot;
@@ -420,7 +454,99 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
 
   const preparedBrief = brief;
   const skill = readRoleSkill(task.role);
-  const prompt = renderPrompt(task, preparedBrief.markdown, skill, executor, options.taskPath);
+  let prompt: string;
+  let roleView: DispatchResult['roleView'];
+  let resultPromptFormat: DispatchResult['promptFormat'];
+  if (promptFormat === 'role-view') {
+    const contractPath = options.execContractPath as string;
+    const contractAbsolute = isAbsolute(contractPath) ? contractPath : resolve(options.cwd, contractPath);
+    let contractRaw: string;
+    try {
+      contractRaw = readFileSync(contractAbsolute, 'utf8');
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      throw new DispatchInputError(
+        `Cannot read the exec contract file${code === undefined ? '' : ` (${code})`}.`,
+        'Make sure the exec contract file exists and is readable, then retry; no prompt was written.',
+        contractPath,
+      );
+    }
+    if (captured.bookBytes === null || captured.bookRaw === null || captured.bookAvailability !== 'read') {
+      throw new DispatchInputError(
+        'role-view requires an authoring task package with its captured current task book; this task has no captured book.',
+        'Use a task package that declares authoring with a matching task book; legacy tasks cannot enter role-view. No prompt was written.',
+        options.taskPath,
+      );
+    }
+    const compiled = compileRoleView(contractRaw, task.role);
+    if (!compiled.ok || compiled.view === null) {
+      const summary = compiled.findings.map((finding) => `${finding.code} ${finding.path}: ${finding.message}`).join('; ');
+      throw new DispatchInputError(
+        `Exec contract rejected by role-view (${compiled.findings.map((finding) => finding.code).join(', ')})${summary === '' ? '' : `: ${summary}`}`,
+        'Compile or fix the exec contract for this task role, then retry; no prompt was written.',
+        contractPath,
+      );
+    }
+    let bindingContract: unknown;
+    try {
+      bindingContract = JSON.parse(contractRaw);
+    } catch {
+      throw new DispatchInputError(
+        'Exec contract is not valid JSON.',
+        'Compile or fix the exec contract, then retry; no prompt was written.',
+        contractPath,
+      );
+    }
+    const isRecord = (value: unknown): value is Record<string, unknown> =>
+      typeof value === 'object' && value !== null && !Array.isArray(value);
+    const record = isRecord(bindingContract) ? bindingContract : {};
+    const contractTask = isRecord(record.task) ? record.task : {};
+    const sources = isRecord(record.sources) ? record.sources : {};
+    const sourceTask = isRecord(sources.task) ? sources.task : {};
+    const sourceBook = isRecord(sources.book) ? sources.book : {};
+    const taskByteSha = createHash('sha256').update(captured.taskBytes).digest('hex');
+    const bookByteSha = createHash('sha256').update(captured.bookBytes).digest('hex');
+    const currentPlanVersion = captured.identity.planVersion;
+    const mismatches: string[] = [];
+    if (contractTask.id !== captured.identity.id) {
+      mismatches.push('contract.task.id does not equal the current task id');
+    }
+    if (currentPlanVersion === undefined || contractTask.plan_version !== currentPlanVersion) {
+      mismatches.push('contract.task.plan_version does not equal the current task plan_version');
+    }
+    if (contractTask.role !== task.role) {
+      mismatches.push('contract.task.role does not equal the current task role');
+    }
+    if (sourceTask.sha256 !== taskByteSha) {
+      mismatches.push('contract.sources.task.sha256 does not equal the current task snapshot bytes');
+    }
+    if (sourceTask.byteLength !== captured.taskBytes.length) {
+      mismatches.push('contract.sources.task.byteLength does not equal the current task snapshot bytes');
+    }
+    if (sourceBook.sha256 !== bookByteSha) {
+      mismatches.push('contract.sources.book.sha256 does not equal the captured current task book bytes');
+    }
+    if (sourceBook.byteLength !== captured.bookBytes.length) {
+      mismatches.push('contract.sources.book.byteLength does not equal the captured current task book bytes');
+    }
+    if (mismatches.length > 0) {
+      throw new DispatchInputError(
+        `Exec contract is not bound to the current task/book/role: ${mismatches.join('; ')}`,
+        'Compile a fresh exec contract from the current task package and task book, then retry; no prompt was written.',
+        contractPath,
+      );
+    }
+    prompt = compiled.view;
+    roleView = {
+      contractSha256: compiled.contractSha256 as string,
+      contractByteLength: compiled.contractByteLength as number,
+      viewSha256: compiled.viewSha256 as string,
+      viewByteLength: Buffer.byteLength(compiled.view, 'utf8'),
+    };
+    resultPromptFormat = 'role-view';
+  } else {
+    prompt = renderPrompt(task, preparedBrief.markdown, skill, executor, options.taskPath);
+  }
 
   const warnings = [...preparedBrief.warnings];
   if (task.access?.readOnly !== true && (task.access?.allowedPaths?.length ?? 0) === 0) {
@@ -437,6 +563,8 @@ export function buildDispatchPrompt(options: DispatchOptions): DispatchResult {
     executor,
     ...(reviewer !== undefined ? { reviewer } : {}),
     verifiedTask,
+    ...(resultPromptFormat !== undefined ? { promptFormat: resultPromptFormat } : {}),
+    ...(roleView !== undefined ? { roleView } : {}),
   };
   if (options.outPath !== undefined) {
     result.outPath = writeOutput(options.cwd, options.outPath, prompt, options.force);

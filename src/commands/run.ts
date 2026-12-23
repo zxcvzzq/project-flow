@@ -154,6 +154,10 @@ export interface RunOptions {
   roleCardPath?: string;
   /** `--book=<file>` optional explicit task book; default is beside the task, 任务书-<task.id>.md. */
   bookPath?: string;
+  /** `--prompt-format=full|role-view`; absent means full (the unchanged default). */
+  promptFormat?: string;
+  /** Exec contract file path; only allowed and required with role-view. */
+  execContractPath?: string;
   /** `--dry-run`: print the commands and candidate order only; start no process and write no ledger. */
   dryRun: boolean;
   /** Explicit budget ledger (`--budget-ledger`); paired with budgetApprovalRef, never defaulted. */
@@ -264,6 +268,16 @@ export interface RunResult {
   runEvidence?: RunEvidenceRunSummary;
   /** Present only in explicit run-continue mode (PF-RUN-CONTINUE-02); advisory decision, never executed. */
   runContinue?: RunContinueSummary;
+  /** Present only in the opt-in role-view prompt mode. */
+  promptFormat?: 'role-view';
+  /** Role-view hashes/lengths (and a dry-run preview); present only with promptFormat role-view. */
+  roleView?: {
+    contractSha256: string;
+    contractByteLength: number;
+    viewSha256: string;
+    viewByteLength: number;
+    preview?: string;
+  };
 }
 
 /**
@@ -587,6 +601,30 @@ function applyV1Chain(candidates: string[], order: readonly string[]): string[] 
  * failures are recorded in attempts, not thrown.
  */
 export function runTask(options: RunOptions): RunResult {
+  // Role-view option validation happens first: a bad mode, a missing/extra
+  // contract pair stops with exit 2 before any ledger, evidence, git probe or executor.
+  const promptFormat = options.promptFormat ?? 'full';
+  if (promptFormat !== 'full' && promptFormat !== 'role-view') {
+    throw new RunInputError(
+      '--prompt-format must be full or role-view.',
+      'Pass --prompt-format=full or --prompt-format=role-view; no executor was started and no ledger row was written.',
+      options.taskPath,
+    );
+  }
+  if (promptFormat === 'full' && options.execContractPath !== undefined) {
+    throw new RunInputError(
+      'The exec contract option is only allowed with --prompt-format=role-view.',
+      'Remove the exec contract option or select --prompt-format=role-view with a matching contract; no executor was started and no ledger row was written.',
+      options.taskPath,
+    );
+  }
+  if (promptFormat === 'role-view' && (options.execContractPath === undefined || options.execContractPath === '')) {
+    throw new RunInputError(
+      '--prompt-format=role-view requires the exec contract option with a file.',
+      'Pass a contract compiled from the current task package and task book; no executor was started and no ledger row was written.',
+      options.taskPath,
+    );
+  }
   // PF-RUN-CONTINUE-02 C1/C2: validate the explicit run-continue pair and the
   // explicit state file read-only before any budget read, admission claim,
   // ledger row, evidence directory, queue/start or process. No defaults and no
@@ -726,6 +764,8 @@ export function runTask(options: RunOptions): RunResult {
   }
 
   let prompt: string;
+  let roleView: RunResult['roleView'];
+  let promptFormatUsed: RunResult['promptFormat'];
   let taskId: string;
   let role: string;
   let reviewer: string | undefined;
@@ -740,12 +780,21 @@ export function runTask(options: RunOptions): RunResult {
       taskPath: options.taskPath,
       ...(options.roleCardPath !== undefined ? { roleCardPath: options.roleCardPath } : {}),
       ...(options.bookPath !== undefined ? { bookPath: options.bookPath } : {}),
+      ...(promptFormat !== 'full' ? { promptFormat } : {}),
+      ...(options.execContractPath !== undefined ? { execContractPath: options.execContractPath } : {}),
       force: false,
       cwd: options.cwd,
       executionDir: dir,
       snapshot: admission,
     });
     prompt = dispatch.prompt;
+    if (dispatch.promptFormat === 'role-view' && dispatch.roleView !== undefined) {
+      promptFormatUsed = 'role-view';
+      roleView = {
+        ...dispatch.roleView,
+        ...(options.dryRun ? { preview: prompt.replace(/\s+/gu, ' ').slice(0, 180) } : {}),
+      };
+    }
     taskId = dispatch.taskId;
     role = dispatch.role;
     reviewer = dispatch.reviewer;
@@ -1737,6 +1786,8 @@ export function runTask(options: RunOptions): RunResult {
     ...(budgetSummary !== undefined ? { budget: budgetSummary } : {}),
     ...(evidenceSummary !== undefined ? { runEvidence: evidenceSummary } : {}),
     ...(runContinueSummary !== undefined ? { runContinue: runContinueSummary } : {}),
+    ...(promptFormatUsed !== undefined ? { promptFormat: promptFormatUsed } : {}),
+    ...(roleView !== undefined ? { roleView } : {}),
   };
 }
 
@@ -1750,6 +1801,14 @@ export function renderRunReport(result: RunResult, dir: string, dryRun: boolean)
   lines.push(
     `Dispatch ${result.taskId} (role=${result.role}, profile=${result.profile}${dryRun ? ', dry-run' : ''})`,
   );
+  if (result.promptFormat === 'role-view' && result.roleView !== undefined) {
+    lines.push(
+      `Prompt format: role-view (contract=${result.roleView.contractSha256}, view=${result.roleView.viewSha256}, bytes=${result.roleView.viewByteLength})`,
+    );
+    if (dryRun && result.roleView.preview !== undefined) {
+      lines.push(`Role view preview (dry-run, first 180 chars): ${result.roleView.preview}`);
+    }
+  }
   if (result.selection !== undefined) {
     if (!dryRun) lines.push(`Run ID: ${result.runId}`);
     lines.push(`Candidate weights (${result.selection.strategy}, primary: ${result.selection.primary})`);
