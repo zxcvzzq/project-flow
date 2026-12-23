@@ -1,0 +1,4 @@
+# C6 diff check (staged, relative to S)
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+# command: git -c core.quotePath=false diff --cached --check b6da5ccca559b980dc4d7f89508accc60420c029
+EXIT_CODE:0

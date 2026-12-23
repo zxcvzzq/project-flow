@@ -1,0 +1,7 @@
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+# command: npm run typecheck
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+EXIT_CODE:0

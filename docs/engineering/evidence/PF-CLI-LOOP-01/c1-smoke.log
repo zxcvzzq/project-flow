@@ -1,0 +1,25 @@
+# C1 CLI entry, help and invalid-input smoke
+# repo cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+# command: node src/cli.ts help | grep -E ...
+49:  loop       Explicit offline event journal: flow loop init --journal=<file> --loop-id=<id> --task-id=<id> --builder=<id> --reviewer=<id> [--json];
+50:             flow loop record --journal=<file> --event=<file> [--json]; flow loop status --journal=<file> [--json].
+HELP_EXIT:0
+# static boundary: imports and process/network calls in the new modules
+src/commands/cli-loop.ts:5:import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+src/commands/cli-loop.ts:6:import {
+src/commands/cli-loop.ts:16:import type { LoopLabels } from '../core/cli-loop.ts';
+STATIC_GREP_EXIT:0
+# temp cwd: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/tmp.iXdmI8W3Tx
+# 1) init missing reviewer (--json)
+{"schemaVersion":1,"ok":false,"error":{"code":"invalid_arguments","message":"--reviewer requires a non-empty value"}}
+EXIT:2
+# 2) init unknown flag (--json)
+{"schemaVersion":1,"ok":false,"error":{"code":"invalid_arguments","message":"unknown flag: --bogus"}}
+EXIT:2
+# 3) init same builder/reviewer label
+{"schemaVersion":1,"ok":false,"error":{"code":"invalid_arguments","message":"builder and reviewer must be different non-empty labels"}}
+EXIT:2
+# 4) status missing journal does not create it
+{"schemaVersion":1,"ok":false,"error":{"code":"journal_missing","message":"journal not found: missing.jsonl"}}
+EXIT:2
+# files after invalid invocations (must be empty):

@@ -1,0 +1,605 @@
+# Red-before-green: tests written before implementation
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01
+# command: node --test tests/cli-loop.test.ts
+✖ init creates an explicit journal and status exposes an honest initial snapshot (225.748334ms)
+✖ full accepted path closes only after five separately-recorded facts (223.379625ms)
+✖ accepted review never invents requester_receipt, process_exit or closed (201.289917ms)
+✖ process_exit may be asserted after accepted review and then requester receipt closes (202.3805ms)
+✖ changes_requested emits one deterministic rework dispatch and makes the loop terminal (196.220375ms)
+✖ mechanical fail blocks without a review dispatch and rejects later events (201.059958ms)
+✖ process_exit is an independent recorded fact and never merges with delivery (196.613375ms)
+✖ process_exit with null exitCode stays present with a null value (198.854292ms)
+✖ out-of-order events and repeated kinds fail closed without writing (202.625041ms)
+✖ same eventId and same content is idempotent across independent Node processes (200.850375ms)
+✖ same eventId with different content conflicts and leaves the journal unchanged (218.117792ms)
+✖ restart never repeats review or rework dispatch (201.112125ms)
+✖ status is read-only, creates nothing and never adds dispatches (198.238667ms)
+✖ bad journals are rejected without repair, truncation or replacement (199.890917ms)
+✖ init uses exclusive create and never overwrites an existing file (202.597792ms)
+✖ invalid arguments and bad events exit 2 with structured errors and no write (205.809666ms)
+✖ help and usage register all three loop subcommands, event kinds and dispatch ids (200.570375ms)
+✖ five evidence kinds stay separate and missing entries stay null with a reason (197.783ms)
+✖ observedAt and note are preserved as asserted and never synthesized (200.088833ms)
+✖ journal is append-only JSONL with explicit records and stable dispatch ids (199.055459ms)
+✖ reviewer is a caller-supplied label checked only for equality and never authenticated (201.832083ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 0
+ℹ fail 21
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4375.510291
+
+✖ failing tests:
+
+test at tests/cli-loop.test.ts:102:1
+✖ init creates an explicit journal and status exposes an honest initial snapshot (225.748334ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"c0278af7","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:104:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:124:1
+✖ full accepted path closes only after five separately-recorded facts (223.379625ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"7ad8ed19","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:126:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:161:1
+✖ accepted review never invents requester_receipt, process_exit or closed (201.289917ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"16ba9129","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:163:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:184:1
+✖ process_exit may be asserted after accepted review and then requester receipt closes (202.3805ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"69e29dd8","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:186:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:203:1
+✖ changes_requested emits one deterministic rework dispatch and makes the loop terminal (196.220375ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"5740c6fe","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:205:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:224:1
+✖ mechanical fail blocks without a review dispatch and rejects later events (201.059958ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"95691207","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:226:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:241:1
+✖ process_exit is an independent recorded fact and never merges with delivery (196.613375ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"50fd6c27","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:243:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:264:1
+✖ process_exit with null exitCode stays present with a null value (198.854292ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"4b483a7f","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:266:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:276:1
+✖ out-of-order events and repeated kinds fail closed without writing (202.625041ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"958057aa","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:278:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:300:1
+✖ same eventId and same content is idempotent across independent Node processes (200.850375ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"6abf74b6","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:302:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:322:1
+✖ same eventId with different content conflicts and leaves the journal unchanged (218.117792ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"ec339793","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:324:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:338:1
+✖ restart never repeats review or rework dispatch (201.112125ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"ba5d11b4","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:340:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:364:1
+✖ status is read-only, creates nothing and never adds dispatches (198.238667ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"20711e89","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:366:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:380:1
+✖ bad journals are rejected without repair, truncation or replacement (199.890917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'usage'
+  - 'invalid_journal'
+
+      at assertExit2 (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:78:34)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:400:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'invalid_journal',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:406:1
+✖ init uses exclusive create and never overwrites an existing file (202.597792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'usage'
+  - 'journal_exists'
+
+      at assertExit2 (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:78:34)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:411:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'journal_exists',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:424:1
+✖ invalid arguments and bad events exit 2 with structured errors and no write (205.809666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'usage'
+  - 'invalid_arguments'
+
+      at assertExit2 (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:78:34)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:436:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'usage',
+    expected: 'invalid_arguments',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:486:1
+✖ help and usage register all three loop subcommands, event kinds and dispatch ids (200.570375ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /loop\s+Explicit offline event journal/. Input:
+
+  'project-flow 0.1.0 — command line for applying starter-kit rules to a project\n' +
+    '\n' +
+    'Usage:\n' +
+    '  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]\n' +
+    '  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]\n' +
+    '  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]\n' +
+    '  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]\n' +
+    '  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--out=<file>] [--force]\n' +
+    '  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n' +
+    '  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).\n' +
+    '  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.\n' +
+    '  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n' +
+    '  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]\n' +
+    '  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]\n' +
+    '  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]\n' +
+    '  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]\n' +
+    '  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]\n' +
+    '  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]\n' +
+    '  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]\n' +
+    '  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]\n' +
+    '  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]\n' +
+    '  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n' +
+    '  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]\n' +
+    '  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n' +
+    '  flow guard install [--force] [--dir=<project-dir>] [--json]\n' +
+    '  flow guard status [--dir=<project-dir>] [--json]\n' +
+    '  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]\n' +
+    '  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n' +
+    '  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]\n' +
+    '  flow evidence list [--dir=<project-dir>] [--json]\n' +
+    '  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]\n' +
+    '  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n' +
+    '  flow log prune [--keep=500] [--dir=<project-dir>] [--json]\n' +
+    '  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n' +
+    '  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]\n' +
+    '  flow doc init [--dir=<project-dir>] [--json]\n' +
+    '  flow doc check [--dir=<project-dir>] [--json]\n' +
+    '  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]\n' +
+    '  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n' +
+    '  flow help | version [--json]\n' +
+    '\n' +
+    'Notes:\n' +
+    '  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.\n' +
+    '            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.\n' +
+    '            No personal path is built in; projects that already have .flow.json are unaffected.\n' +
+    '  index     Scan first-level Markdown files and produce a "file + title" index table.\n' +
+    '            --write writes to --out; --check exits 1 when the index is stale (for gates).\n' +
+    '  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.\n' +
+    '  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.\n' +
+    '            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.\n' +
+    '            --repo is the resolution root for file:line (default: current directory).\n' +
+    '            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,\n' +
+    '            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.\n' +
+    '            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.\n' +
+    '            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.\n' +
+    '            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).\n' +
+    '            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).\n' +
+    '            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件\n' +
+    '            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;\n' +
+    '            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).\n' +
+    '  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.\n' +
+    '            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;\n' +
+    '            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).\n' +
+    '            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".\n' +
+    '            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical output twice.\n' +
+    '  task package  The top-level flat model is the only canonical form: id, criteria, role, objective, allowed_paths,\n' +
+    '            forbidden_paths, reviewer, read_only, review_level, doc_impact and so on all live at the same level.\n' +
+    '            doc_impact is optional, shape {update?: string[], note?: string}: update is a non-empty array,\n' +
+    '            and each entry must be a repository-relative path (absolute paths and .. segments are rejected); note is a non-empty string; at least one is required;\n' +
+    '            a present but empty/wrong-typed field → task-package parse exits 2; old task packages without the field behave as before.\n' +
+    '            brief and check-return share the same parser; legacy access.{read_only,allowed_paths,\n' +
+    '            forbidden_paths} and review.{reviewer,level} remain readable, but stderr prints migration warnings.\n' +
+    '            When both top-level and legacy nested fields exist, top-level wins and a conflict warning is printed; new task packages should use top-level fields directly.\n' +
+    '  dispatch  Assemble the task book, role boundary and role playbook into one prompt\n' +
+    '            that can be pasted directly to codex / mimo / copilot / a human executor; read-only: no dispatch, no process, no receipt.\n' +
+    '            The prompt contains: the read-only boundary for review roles, the role playbook (auditor playbook for review roles), the task book generated by flow brief,\n' +
+    "            the receipt's six fields and criteria ID list, the allowed/forbidden boundary, and the check-return self-check command.\n" +
+    '            Receipt paths are always docs/engineering/tasks/交付-<task-id>.md for every role;\n' +
+    '            the role only affects prompt boundaries and permissions, not the receipt location.\n' +
+    '            --out writes a file (existing file needs --force). --executor is only a header label; it does not check capability.\n' +
+    '  run       Select a profile by task-package role, generate the dispatch prompt, invoke the executor and fall back on failure.\n' +
+    '            --task task package; --profile may be omitted, defaulting to models.json roles[role],\n' +
+    '            or to a profile with the same name as the role; --models defaults to ./models.json;\n' +
+    '            --dir is the executor working directory (default: current directory).\n' +
+    '            Each attempt writes quota.jsonl (failure reason) and agent-runs.jsonl (who did what on which task),\n' +
+    '            both under <--dir>/docs/engineering/evidence/.\n' +
+    '            Start one child process per candidate (prompt via stdin or an explicit {prompt} argument);\n' +
+    '            output matches a quota pattern → try the next candidate; matches a login/key pattern → stop immediately and ask to fix login first;\n' +
+    '            other failures → stop. Try at most retr'... 19333 more characters
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:490:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `project-flow 0.1.0 — command line for applying starter-kit rules to a project\n\nUsage:\n  flow scaffold <target-dir> [--name=<project-name>] [--kit=<kit-path>] [--force]\n  flow index <dir> [--out=<output-file>] [--write] [--check] [--exclude=<name-or-comma-list>]\n  flow check-return --task=<task.json> --receipt=<delivery-record.md> [--repo=<dir>] [--base=<ref>] [--json]\n  flow brief --task=<task.json> [--role-card=<role-card.md>] [--out=<file>] [--force]\n  flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--out=<file>] [--force]\n  flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]\n  flow run evidence flags: --run-evidence-root=<dir> and --run-evidence-label=<id> must be paired and non-empty; mutually exclusive with --dry-run and --managed; allowed together with the explicit budget pair on foreground runs (attempt 1 only; reserve -> begin -> executor -> settle -> seal; budget and runEvidence summaries are both reported and ok still requires verified evidence).\n  flow run run-continue flags: --run-continue-state=<file> and --run-continue-observation=<file> must be paired and non-empty; the state JSON is read and validated read-only before any attempt, the observation sidecar is read once after the attempt/fallback loop, and an advisory decision summary is reported only (never re-spawns, never writes nextState/state/observation, never changes ok or exit code); mutually exclusive with --dry-run, --budget-ledger/--budget-approval-ref, --run-evidence-root/--run-evidence-label and --managed; missing or malformed observation reports unknown/stop.\n  flow runs [--dir=<project-dir>] [--task=<task-id>] [--role=<role>] [--limit=20] [--json]\n  flow model-feedback --run=<runId> (--outcome=... --reason=... | --file=<attribution.json> [--preview]) [--dir=<project-dir>] [--json]\n  flow model explain --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<project-dir>] [--json]\n  flow doctor [--dir=<project-dir>] [--check-index=<dir>:<file>] [--fix] [--json]\n  flow score --evidence=<evidence.json> [--standard=<standard.md>] [--checklist=<checklist.md>] [--json]\n  flow lesson add --from=<delivery-record.md> [--to=operator|project] [--allow-unsafe] [--ledger=<ledger.md>] [--dir=<project-dir>]\n  flow lesson list [--source=operator|project|all] [--ledger=<ledger.md>] [--dir=<project-dir>] [--json]\n  flow lesson promote --id=<OP-001|L-001> [--ledger=<ledger.md>] [--dir=<project-dir>] [--out=<proposal.md>] [--force]\n  flow lesson suggest [--role=<role>] [--path=<path>] [--tag=<text>] [--limit=3] [--include-kit] [--dir=<project-dir>] [--json]\n  flow handoff [--dir=<project-dir>] [--out=<file>] [--force] [--gate-report=<file>] [--json]\n  flow review --tasks=<ID[,ID]> [--dir=<project-dir>] [--out=<file>] [--force] [--json]\n  flow project-status --root=<dir> [--root=<dir>]... [--limit=20] [--cursor=<opaque>] [--json]\n  flow scorecard [--root=<authorized-id>]... [--role=<role>] [--from=<ISO>] [--to=<ISO>] [--as-of=<ISO>] [--cursor=<opaque>] [--json]\n  flow guard install [--force] [--dir=<project-dir>] [--json]\n  flow guard status [--dir=<project-dir>] [--json]\n  flow push (<--review=<review-pack.md> | --now --reason="reason">) [--dry-run] [--dir=<project-dir>] [--json] [-- <git push args...>]\n  flow gate [--config=<gate.json>] [--dir=<project-dir>] [--report=<file>] [--dry-run] [--json]\n  flow evidence add --from=<file> --topic=<topic> [--date=YYYY-MM-DD] [--command="command"] [--dir=<project-dir>] [--force] [--json]\n  flow evidence list [--dir=<project-dir>] [--json]\n  flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]\n  flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n  flow log prune [--keep=500] [--dir=<project-dir>] [--json]\n  flow auto <status|next|run> [--task=<task.json>] [--dir=<project-dir>] [--base=<ref>] [--yes] [--max-steps=10] [--json]\n  flow audit <init|brief|check|score|mark|status> [--dir=<project-dir>] [--dimension=A—P] [--missing] [--out=<file>] [--strict] [--force] [--json]\n  flow doc init [--dir=<project-dir>] [--json]\n  flow doc check [--dir=<project-dir>] [--json]\n  flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]\n  flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n  flow help | version [--json]\n\nNotes:\n  scaffold  Create the directory tree, write .flow.json (kit path and version) and generate README; do not copy rule text.\n            Set the kit with --kit=<path> or the FLOW_KIT env var; without either, exit 2 and create nothing.\n            No personal path is built in; projects that already have .flow.json are unaffected.\n  index     Scan first-level Markdown files and produce a "file + title" index table.\n            --write writes to --out; --check exits 1 when the index is stale (for gates).\n  ready      Explain read-only task readiness from an explicit local JSON snapshot; never dispatches.\n  check-return  Validate a delivery record against the task contract (form only); 11 rules (10 CR + DOC-01), exit 0/1/2.\n            With --json, on success stdout is exactly one report object with schemaVersion=1; a completed check with findings is still a report.\n            --repo is the resolution root for file:line (default: current directory).\n            With --base=<ref>, compare actual changes using git diff <ref>...HEAD + git status --porcelain,\n            require actual changes ⊆ receipt ## 变更文件 declarations (CR-12); extra declarations only warn.\n            Without --base, only declarations are checked and stderr notes the limited scope; invalid --base or a non-git repo exits 2.\n            CR-03 (evidence grading) and CR-10 (separate advice from conclusions) are not in v0.1; humans sample them.\n            CR-11 is included: the receipt must have ## 本次发现 (write "无" when there is nothing).\n            CR-12 is included: with --base, verify actual changes; unreported actual changes exit 1 (CR-12 only).\n            DOC-01: every task-package doc_impact.update path must appear in the receipt ## 变更文件\n            (exact comparison after POSIX normalization); each missing path is an error and exits 1; note-only produces no finding;\n            a task package without doc_impact only warns on stderr (does not change findings/summary/exit code).\n  brief     Generate a reproducible Markdown task book from the task package JSON, injecting the role card and top-3 experience.\n            The task book always includes ## Document impact: doc_impact.update entries are listed and note is shown as a note;\n            without doc_impact the body says "not declared" and stderr warns (exit code unchanged).\n            --role-card defaults to the starter-kit 08-角色卡/ lookup by role; when unreadable, only warn "no role card".\n            --out writes a file (existing file needs --force), otherwise stdout; the same input produces byte-identical output twice.\n  task package  The top-level flat model is the only canonical form: id, criteria, role, objective, allowed_paths,\n            forbidden_paths, reviewer, read_only, review_level, doc_impact and so on all live at the same level.\n            doc_impact is optional, shape {update?: string[], note?: string}: update is a non-empty array,\n            and each entry must be a repository-relative path (absolute paths and .. segments are rejected); note is a non-empty string; at least one is required;\n            a present but empty/wrong-typed field → task-package parse exits 2; old task packages without the field behave as before.\n            brief and check-return share the same parser; legacy access.{read_only,allowed_paths,\n            forbidden_paths} and review.{reviewer,level} remain readable, but stderr prints migration warnings.\n            When both top-level and legacy nested fields exist, top-level wins and a conflict warning is printed; new task packages should use top-level fields directly.\n  dispatch  Assemble the task book, role boundary and role playbook into one prompt\n            that can be pasted directly to codex / mimo / copilot / a human executor; read-only: no dispatch, no process, no receipt.\n            The prompt contains: the read-only boundary for review roles, the role playbook (auditor playbook for review roles), the task book generated by flow brief,\n            the receipt's six fields and criteria ID list, the allowed/forbidden boundary, and the check-return self-check command.\n            Receipt paths are always docs/engineering/tasks/交付-<task-id>.md for every role;\n            the role only affects prompt boundaries and permissions, not the receipt location.\n            --out writes a file (existing file needs --force). --executor is only a header label; it does not check capability.\n  run       Select a profile by task-package role, generate the dispatch prompt, invoke the executor and fall back on failure.\n            --task task package; --profile may be omitted, defaulting to models.json roles[role],\n            or to a profile with the same name as the role; --models defaults to ./models.json;\n            --dir is the executor working directory (default: current directory).\n            Each attempt writes quota.jsonl (failure reason) and agent-runs.jsonl (who did what on which task),\n            both under <--dir>/docs/engineering/evidence/.\n            Start one child process per candidate (prompt via stdin or an explicit {prompt} argument);\n            output matches a quota pattern → try the next candidate; matches a login/key pattern → stop immediately and ask to fix login first;\n            other failures → stop. Try at most retr`... 19333 more characters,
+    expected: /loop\s+Explicit offline event journal/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:510:1
+✖ five evidence kinds stay separate and missing entries stay null with a reason (197.783ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"8f9107b7","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:512:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:545:1
+✖ observedAt and note are preserved as asserted and never synthesized (200.088833ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"b41991a3","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:547:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:558:1
+✖ journal is append-only JSONL with explicit records and stable dispatch ids (199.055459ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"26af603b","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:560:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-loop.test.ts:584:1
+✖ reviewer is a caller-supplied label checked only for equality and never authenticated (201.832083ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"ok":false,"runId":"c9c20691","error":{"code":"usage","message":"Unknown command: loop","hint":"Retry with corrected arguments; run flow help for full usage."}}
+
+
+  2 !== 0
+
+      at initLoop (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:33:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-loop-01/tests/cli-loop.test.ts:586:3)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT_CODE:1

@@ -1,0 +1,285 @@
+# C2 explicit events and five separate evidence slots
+# temp cwd: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/tmp.kmHLaeWTyZ
+## initial: all five evidence kinds present:false, value:null, missingReason:not_recorded
+{
+  "state": "awaiting_delivery",
+  "reason": {
+    "code": "awaiting_delivery",
+    "missingFields": [
+      "process_exit",
+      "delivery_received",
+      "mechanical_check",
+      "review_opinion",
+      "requester_receipt"
+    ]
+  },
+  "evidence": {
+    "process_exit": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    },
+    "delivery_received": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    },
+    "mechanical_check": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    },
+    "review_opinion": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    },
+    "requester_receipt": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    }
+  }
+}
+## after delivery_received only
+{
+  "state": "awaiting_mechanical",
+  "reason": {
+    "code": "awaiting_mechanical",
+    "missingFields": [
+      "process_exit",
+      "mechanical_check",
+      "review_opinion",
+      "requester_receipt"
+    ]
+  },
+  "evidence": {
+    "process_exit": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    },
+    "delivery_received": {
+      "present": true,
+      "eventId": "d1",
+      "sourceRef": "inbox:demo",
+      "observedAt": null,
+      "value": "receipt:demo",
+      "missingReason": null,
+      "receiptRef": "receipt:demo"
+    },
+    "mechanical_check": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    },
+    "review_opinion": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    },
+    "requester_receipt": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    }
+  }
+}
+## after process_exit with exitCode=null: present:true, value:null (never inferred)
+{
+  "state": "awaiting_mechanical",
+  "reason": {
+    "code": "awaiting_mechanical",
+    "missingFields": [
+      "mechanical_check",
+      "review_opinion",
+      "requester_receipt"
+    ]
+  },
+  "evidence": {
+    "process_exit": {
+      "present": true,
+      "eventId": "x1",
+      "sourceRef": "process:demo",
+      "observedAt": null,
+      "value": null,
+      "missingReason": null,
+      "exitCode": null
+    },
+    "delivery_received": {
+      "present": true,
+      "eventId": "d1",
+      "sourceRef": "inbox:demo",
+      "observedAt": null,
+      "value": "receipt:demo",
+      "missingReason": null,
+      "receiptRef": "receipt:demo"
+    },
+    "mechanical_check": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    },
+    "review_opinion": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    },
+    "requester_receipt": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    }
+  }
+}
+## after accepted review: requester_receipt still absent
+{
+  "state": "awaiting_requester_receipt",
+  "reason": {
+    "code": "awaiting_requester_receipt",
+    "missingFields": [
+      "requester_receipt"
+    ]
+  },
+  "evidence": {
+    "process_exit": {
+      "present": true,
+      "eventId": "x1",
+      "sourceRef": "process:demo",
+      "observedAt": null,
+      "value": null,
+      "missingReason": null,
+      "exitCode": null
+    },
+    "delivery_received": {
+      "present": true,
+      "eventId": "d1",
+      "sourceRef": "inbox:demo",
+      "observedAt": null,
+      "value": "receipt:demo",
+      "missingReason": null,
+      "receiptRef": "receipt:demo"
+    },
+    "mechanical_check": {
+      "present": true,
+      "eventId": "m1",
+      "sourceRef": "ci:demo",
+      "observedAt": null,
+      "value": "pass",
+      "missingReason": null,
+      "outcome": "pass",
+      "reason": "offline demo"
+    },
+    "review_opinion": {
+      "present": true,
+      "eventId": "r1",
+      "sourceRef": "review:demo",
+      "observedAt": null,
+      "value": "accepted",
+      "missingReason": null,
+      "reviewer": "reviewer-b",
+      "opinion": "accepted"
+    },
+    "requester_receipt": {
+      "present": false,
+      "eventId": null,
+      "sourceRef": null,
+      "observedAt": null,
+      "value": null,
+      "missingReason": "not_recorded"
+    }
+  }
+}
+## after requester_receipt: all five present with distinct eventIds
+{
+  "state": "closed",
+  "reason": {
+    "code": "closed",
+    "missingFields": []
+  },
+  "evidence": {
+    "process_exit": {
+      "present": true,
+      "eventId": "x1",
+      "sourceRef": "process:demo",
+      "observedAt": null,
+      "value": null,
+      "missingReason": null,
+      "exitCode": null
+    },
+    "delivery_received": {
+      "present": true,
+      "eventId": "d1",
+      "sourceRef": "inbox:demo",
+      "observedAt": null,
+      "value": "receipt:demo",
+      "missingReason": null,
+      "receiptRef": "receipt:demo"
+    },
+    "mechanical_check": {
+      "present": true,
+      "eventId": "m1",
+      "sourceRef": "ci:demo",
+      "observedAt": null,
+      "value": "pass",
+      "missingReason": null,
+      "outcome": "pass",
+      "reason": "offline demo"
+    },
+    "review_opinion": {
+      "present": true,
+      "eventId": "r1",
+      "sourceRef": "review:demo",
+      "observedAt": null,
+      "value": "accepted",
+      "missingReason": null,
+      "reviewer": "reviewer-b",
+      "opinion": "accepted"
+    },
+    "requester_receipt": {
+      "present": true,
+      "eventId": "q1",
+      "sourceRef": "requester:demo",
+      "observedAt": null,
+      "value": "requester:ack:demo",
+      "missingReason": null,
+      "confirmationRef": "requester:ack:demo"
+    }
+  }
+}

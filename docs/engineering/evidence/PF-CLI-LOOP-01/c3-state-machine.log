@@ -1,0 +1,32 @@
+# C3 bounded state machine, dispatches and terminal rejection
+# temp cwd: /var/folders/p8/dbnt7h452y1cptrwhmmyxl700000gn/T/tmp.k8tc2NVHU3
+## A: delivery -> mechanical pass -> review changes_requested (terminal)
+# status after init
+{"ok":true,"state":"awaiting_delivery","reason":{"code":"awaiting_delivery","missingFields":["process_exit","delivery_received","mechanical_check","review_opinion","requester_receipt"]},"dispatches":[]}
+# record delivery
+{"ok":true,"state":"awaiting_mechanical","reason":{"code":"awaiting_mechanical","missingFields":["process_exit","mechanical_check","review_opinion","requester_receipt"]},"dispatches":[],"addedDispatch":null,"action":"recorded","eventId":"d"}
+# record mechanical pass (review dispatch emitted here)
+{"ok":true,"state":"awaiting_review","reason":{"code":"awaiting_review","missingFields":["process_exit","review_opinion","requester_receipt"]},"dispatches":[{"dispatchId":"loop-a:review:1","kind":"review","triggerEventId":"m"}],"addedDispatch":{"dispatchId":"loop-a:review:1","kind":"review","triggerEventId":"m"},"action":"recorded","eventId":"m"}
+# record review changes_requested (rework dispatch emitted here)
+{"ok":true,"state":"returned_for_revision","reason":{"code":"changes_requested","missingFields":["process_exit","requester_receipt"]},"dispatches":[{"dispatchId":"loop-a:review:1","kind":"review","triggerEventId":"m"},{"dispatchId":"loop-a:rework:1","kind":"rework","triggerEventId":"v"}],"addedDispatch":{"dispatchId":"loop-a:rework:1","kind":"rework","triggerEventId":"v"},"action":"recorded","eventId":"v"}
+# new non-duplicate event after terminal (exit2, journal unchanged)
+{"schemaVersion":1,"ok":false,"error":{"code":"terminal_state","message":"state returned_for_revision is terminal; no further events are accepted"}}
+EXIT:2
+journal_sha256_before=38c66b2e5bfc8a64af6a0e8b65d190ef63b430da6a336c5c84dae454b0b5313c
+journal_sha256_after=38c66b2e5bfc8a64af6a0e8b65d190ef63b430da6a336c5c84dae454b0b5313c
+## B: accepted review without process_exit cannot close; process_exit then requester closes
+# accepted review: awaiting_requester_receipt with missing_process_exit
+{"ok":true,"state":"awaiting_requester_receipt","reason":{"code":"missing_process_exit","missingFields":["process_exit","requester_receipt"]},"dispatches":[{"dispatchId":"loop-b:review:1","kind":"review","triggerEventId":"m"}],"addedDispatch":null,"action":"recorded","eventId":"v2"}
+# requester receipt without process_exit is rejected
+{"schemaVersion":1,"ok":false,"error":{"code":"missing_process_exit","message":"requester_receipt cannot close the loop before process_exit is recorded"}}
+EXIT:2
+# process_exit recorded as its own fact
+{"ok":true,"state":"awaiting_requester_receipt","reason":{"code":"awaiting_requester_receipt","missingFields":["requester_receipt"]},"dispatches":[{"dispatchId":"loop-b:review:1","kind":"review","triggerEventId":"m"}],"addedDispatch":null,"action":"recorded","eventId":"x2"}
+# requester receipt now closes
+{"ok":true,"state":"closed","reason":{"code":"closed","missingFields":[]},"dispatches":[{"dispatchId":"loop-b:review:1","kind":"review","triggerEventId":"m"}],"addedDispatch":null,"action":"recorded","eventId":"q"}
+## C: mechanical fail blocks without a review dispatch
+# mechanical fail
+{"ok":true,"state":"blocked","reason":{"code":"mechanical_check_failed","missingFields":["process_exit","review_opinion","requester_receipt"]},"dispatches":[],"addedDispatch":null,"action":"recorded","eventId":"mf"}
+# later review rejected
+{"schemaVersion":1,"ok":false,"error":{"code":"terminal_state","message":"state blocked is terminal; no further events are accepted"}}
+EXIT:2
