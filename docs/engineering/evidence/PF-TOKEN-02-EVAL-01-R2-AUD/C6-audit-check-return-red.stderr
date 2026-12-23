@@ -1,0 +1,2 @@
+Warning: receipt missing the "## 自决记录" section; have the subagent record its mid-task judgement calls in that section, and write "无" (or "无新增") when there is no content. Hint only: not a finding, findings/summary and exit code unchanged.
+Warning: receipt missing the "## 需要人工复核" section; record the points that need a human decision in that section, and write "无" (or "无新增") when there is no content. Hint only: not a finding, findings/summary and exit code unchanged.

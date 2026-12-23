@@ -1,0 +1,6 @@
+Observed in C6-full-check.post.ps.txt (full check 2026-12-23T07:35:03Z..07:41:52Z):
+45059 43761          04:01 npm run test   
+45718 45059          04:01 sh -c vitest run && node --test tests/unit/error-envelope.test.ts
+--- process identity now
+--- cwd
+--- at 2026-12-23T07:43Z (before process exited), lsof -a -p 45059 -d cwd returned cwd DIR /Applications/My_everything/dsh/KIE/.worktrees/a8-quote-isolation-01; classification: unrelated KIE repo npm run test, not a project-flow check.

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TOKEN-02-EVAL-01-T3",
+  "ok": true,
+  "checks": [
+    {
+      "name": "export parseDiffStats",
+      "ok": true
+    },
+    {
+      "name": "empty and arbitrary text",
+      "ok": true
+    },
+    {
+      "name": "multi-file counts and header exclusions",
+      "ok": true
+    },
+    {
+      "name": "CRLF works",
+      "ok": true
+    }
+  ]
+}

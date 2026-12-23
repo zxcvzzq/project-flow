@@ -1,0 +1,11 @@
+sampledAt=2026-12-23T07:51:04Z
+--- main HEAD
+49b101d9159f9b33ca492337cb0db90924070f00
+--- main status
+?? docs/engineering/evidence/PF-TOKEN-02-EVAL-01-R2-AUD/
+?? "docs/engineering/tasks/\344\272\244\344\273\230-PF-TOKEN-02-EVAL-01-R2-AUD.md"
+--- D HEAD
+b08bd629d3d9b3a9939b290d650830c03add0678
+--- D status
+--- D tracked clean exit (git diff --quiet)
+0
