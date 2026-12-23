@@ -1,0 +1,177 @@
+✔ C1: --help, -h and flow help progress print the frozen usage and exit 0 (1217.44825ms)
+✔ C2 pure: extractTaskRefsFromPlanText skips fenced blocks, dedupes and keeps first order (0.795333ms)
+✔ C2 pure: planDirDate accepts only one valid calendar date (0.213375ms)
+✔ C2: explicit --tasks keeps input order, dedupes and reports tasks-arg as the plan source (246.591209ms)
+✔ C2: explicit --plan file ignores fenced references and prose-only historical IDs (245.417125ms)
+✔ C2: explicit --plan directory prefers README.md and zero references yields plan unknown (506.821459ms)
+✔ C2: zero-argument discovery selects the unique newest dated plan (238.421708ms)
+✖ C2: zero-argument discovery refuses a newest-date tie and lists candidates (241.960542ms)
+✔ C2: zero-argument discovery refuses any undated candidate among several (246.208916ms)
+✔ C2: zero-argument discovery with no candidates is plan unknown, never 0/0 (237.522292ms)
+✔ C2: a single undated plan candidate is still accepted by zero-argument discovery (240.155625ms)
+✔ C4: real CLI subprocess lifecycle goes 0/6 -> parallel middle -> wave 2 -> audit -> 6/6 (1447.283167ms)
+✔ C2: a paired auditor reverse-aligns to completed when all targets have direct lead adoption (240.819667ms)
+✖ C2: CHANGES_REQUESTED from a covering audit conclusion propagates to its targets (244.47675ms)
+✔ C2: BLOCKED from a covering audit conclusion propagates to its targets (244.987833ms)
+✖ C2: open agent-runs attempts mark in_progress, ended attempts do not, bad lines are tolerated (237.66575ms)
+✔ C2: a dependency cycle yields unknown for every cycle member, never pending/completed (250.27525ms)
+✔ C2: missing or invalid task packages are unknown; a valid sibling stays ready (242.989667ms)
+✔ C2: a damaged receipt or an accepted review without a receipt is unknown (251.56475ms)
+✔ C2: same-day conflicting lead reviews for one task yield unknown (241.213667ms)
+✔ C3: recent reviews sort by provable date then POSIX path, undated last, independent of mtime (485.628208ms)
+✔ C3: --review-limit defaults to 5 and slices the ordered recent list (477.450417ms)
+✔ C3: --review-scope=plan restricts both recent reviews and passRate to plan task IDs (480.214166ms)
+✔ C3: --review-scope=plan with an unknown plan reports passRate unknown/plan_unknown (251.283458ms)
+✖ C3: a missing review frontmatter makes the passRate partial instead of guessed (242.370583ms)
+✖ C3: zero decided reviews stays unknown with null rate, never 0/NaN (245.393833ms)
+✔ C3: a missing review directory reports review_dir_missing without failing (237.97225ms)
+✔ C3: unadopted AUDITED receipts are listed but never enter the passRate denominator (489.2015ms)
+✔ C3: symlinked review files and plan candidates are skipped and reported as SYMLINK_SKIPPED (244.96175ms)
+✔ C4: same tree yields byte-identical stdout and asOf is the read-only git HEAD (1037.973042ms)
+✔ C4: normal, plan-unknown and exit-2 paths leave the full directory (including .git) byte-identical (1020.707209ms)
+✔ C4: real repository smoke on next-phase-20261223 is 6/6 completed and source has no hardcoded task IDs (305.641917ms)
+✔ C1/L-001: programmatic buildProgressReport equals the CLI JSON for the same tree (250.11825ms)
+✔ C1: text mode prints a human summary while --json stdout parses as one envelope (494.562875ms)
+✖ C1 negative: all usage faults exit 2 with a clean one-line JSON error envelope (689.636708ms)
+✔ C1 negative: missing/unreadable/non-directory --dir, bad --plan and missing explicit task package exit 2 (1660.994833ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 30
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15630.414333
+
+✖ failing tests:
+
+test at tests/progress.test.ts:353:1
+✖ C2: zero-argument discovery refuses a newest-date tie and lists candidates (241.960542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unknown'
+  - 'partial'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/tests/progress.test.ts:370:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown',
+    expected: 'partial',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/progress.test.ts:541:1
+✖ C2: CHANGES_REQUESTED from a covering audit conclusion propagates to its targets (244.47675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   'CHG-AUD',
+      'CHG-BUILDER',
+  -   'CHG-AUD'
+    ]
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/tests/progress.test.ts:557:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'CHG-AUD', 'CHG-BUILDER' ],
+    expected: [ 'CHG-BUILDER', 'CHG-AUD' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/progress.test.ts:578:1
+✖ C2: open agent-runs attempts mark in_progress, ended attempts do not, bad lines are tolerated (237.66575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'in_progress'
+  - 'ready'
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/tests/progress.test.ts:614:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'in_progress',
+    expected: 'ready',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/progress.test.ts:782:1
+✖ C3: a missing review frontmatter makes the passRate partial instead of guessed (242.370583ms)
+  TypeError: Cannot read properties of undefined (reading 'verdict')
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/tests/progress.test.ts:798:23)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests/progress.test.ts:802:1
+✖ C3: zero decided reviews stays unknown with null rate, never 0/NaN (245.393833ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(!result.stdout.includes('null,'))
+
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/tests/progress.test.ts:818:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/progress.test.ts:1004:1
+✖ C1 negative: all usage faults exit 2 with a clean one-line JSON error envelope (689.636708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'MISSING_FLAG_VALUE'
+  - 'UNKNOWN_FLAG'
+
+      at expectJsonError (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/tests/progress.test.ts:189:34)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/tests/progress.test.ts:1029:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'MISSING_FLAG_VALUE',
+    expected: 'UNKNOWN_FLAG',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+real 15.69
+user 24.65
+sys 2.18

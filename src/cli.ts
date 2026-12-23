@@ -161,6 +161,7 @@ import { TASK_PREFLIGHT_USAGE, runTaskPreflight } from './commands/task-prefligh
 import { EVIDENCE_MANIFEST_USAGE, runEvidenceManifest } from './commands/evidence-manifest.ts';
 import { CONTRACT_USAGE, runContract } from './commands/exec-contract.ts';
 import { RECEIPT_USAGE, runReceipt } from './commands/receipt.ts';
+import { PROGRESS_USAGE, runProgress } from './commands/progress.ts';
 
 /** Frozen version for successful JSON: only add fields, never remove or change existing ones (array wrapping is a new shape). */
 const JSON_SCHEMA_VERSION = 1;
@@ -360,6 +361,7 @@ Usage:
   flow receipt skeleton --task=<task.json> --out=<file> [--force] [--json]
   flow receipt check --task=<task.json> --receipt=<file> [--stdout=<file>] [--json]
   flow delivery check --task=<task.json> --receipt=<delivery.md> --base=<ref> [--dir=<dir>] [--stdout=<file>] [--json]
+  flow progress [--dir=<dir>] [--plan=<file-or-dir> | --tasks=<ID[,ID]>] [--review-scope=all|plan] [--review-limit=<n>] [--json]
   flow planner intake --snapshot=<file> [--json]
   flow help | version [--json]
 
@@ -585,6 +587,10 @@ Notes:
   delivery  Read-only mechanical delivery preflight in one call: taskValidate, receiptPreflight, checkReturn and git --no-optional-locks diff --check <base>.
             Exit 0 all executed checks pass / 1 a mechanical check failed / 2 usage, input or environment error. Mechanical preflight only: it does not
             replace independent audit, gate or ACCEPTED.
+  progress  Read-only offline progress projection from existing plan/task/receipt/review artifacts and the optional agent-runs ledger:
+            plan discovery, per-task status, parallel waves/current/next/upcoming, recent reviews, unadopted audit receipts and pass rate.
+            It never writes a progress file and never hardcodes task IDs; unknown stays explicit. Exit 0 projection / 2 usage or input error.
+            --json writes one single-line envelope to stdout and keeps stderr empty.
   doc       Minimal document system: init idempotently lays out the docs skeleton and managed manifest (existing files are skipped, not overwritten; existing documents are not scanned);
             check validates the 9 front-matter fields, enums/dates, active current-state/contract
             verified_against, deprecated replaced_by and local Markdown links (external/anchor/code-block examples ignored).
@@ -3736,6 +3742,10 @@ async function main(): Promise<number> {
       process.stdout.write(`${RECEIPT_USAGE}\n`);
       return 0;
     }
+    if ((command === 'help' || command === '--help' || command === '-h') && rest[0] === 'progress') {
+      process.stdout.write(`${PROGRESS_USAGE}\n`);
+      return 0;
+    }
     switch (command) {
       case 'scaffold':
         return runScaffold(rest);
@@ -3751,6 +3761,8 @@ async function main(): Promise<number> {
         return runRoleView(rest);
       case 'delivery':
         return runDelivery(rest);
+      case 'progress':
+        return runProgress(rest);
       case 'contract':
         return runContract(rest);
       case 'receipt':
@@ -3849,6 +3861,7 @@ async function main(): Promise<number> {
       throw error;
     }
     if (command === 'delivery') fail(error.message, DELIVERY_USAGE);
+    if (command === 'progress') fail(error.message, PROGRESS_USAGE);
     if (command === 'contract') fail(error.message, CONTRACT_USAGE);
     if (command === 'receipt') fail(error.message, RECEIPT_USAGE);
     if (command === 'task' && rest[0] === 'preflight') fail(error.message, TASK_PREFLIGHT_USAGE);
