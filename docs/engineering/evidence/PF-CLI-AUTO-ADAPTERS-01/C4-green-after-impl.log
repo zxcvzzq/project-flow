@@ -1,0 +1,37 @@
+✔ C1: exports CONTRACT_USAGE and runContract and all help forms print the usage with exit 0 (1129.31375ms)
+✔ C1: compile writes tool-identical bytes, a single-line JSON report and empty stderr (1115.715959ms)
+✔ C1: compile supports human output and is byte-stable across cwd and environment (723.583375ms)
+✔ C1: an existing --out without --force exits 2 with OUTPUT_EXISTS and leaves the file untouched (366.306917ms)
+✔ C1: --force atomically replaces an existing contract and leaves no temp file (557.516542ms)
+✔ C1: semantic compile failure exits 1, reports findings, writes nothing and never clobbers with --force (712.327875ms)
+✔ C1: check passes on a compiled contract, reports expectedContractSha256 and is read-only (720.715292ms)
+✔ C1: check flags a tampered contract as CONTRACT_DRIFT exit 1 with the same codes as the tool (1115.888125ms)
+✔ C1: check detects runtime drift by recompiling from source, identically to the tool (981.2345ms)
+✔ C1: check rejects a planning-only authoring digest with the same codes as the tool (804.109166ms)
+✔ C1: check reports missing, extra and edited supplements as CONTRACT_DRIFT like the tool (2183.54225ms)
+✔ C1: unreadable, malformed and non-UTF-8 inputs exit 2 with a JSON error envelope and empty stderr (1251.248541ms)
+✔ C1: usage errors exit 2 with a single-line JSON envelope (stderr empty) or a human hint (854.075ms)
+✔ C3: contract bytes produced by runContract compile are accepted directly by compileRoleView (316.153792ms)
+✔ C2: exports RECEIPT_USAGE and runReceipt; help forms exit 0 and usage states the exit-2 overwrite alignment (1076.756333ms)
+✔ C2: skeleton bytes equal the standalone tool and core output; JSON is one line with counts (232.533083ms)
+✔ C2: skeleton supports human output and is deterministic across output paths (218.789583ms)
+✔ C2: existing --out without --force exits 2 OUTPUT_EXISTS, leaves the file untouched, and aligns with product CLI (344.548167ms)
+✔ C2: skeleton --force atomically replaces an existing file, reports replaced=true and leaves no temp file (120.78175ms)
+✔ C2: skeleton with a bad task package, non-UTF-8 task or missing task exits 2 with an error envelope (443.00375ms)
+✔ C2: usage errors exit 2 with a single-line JSON envelope (stderr empty) or a human hint (979.313792ms)
+✔ C2: check passes a compliant receipt, preserves scopeNote and matches the tool findings (317.405167ms)
+✔ C2: check reports placeholder findings for the unfilled skeleton exactly like the tool (307.242666ms)
+✔ C2: check parity on a missing section, wrong section order and an empty section (639.642291ms)
+✔ C2: check parity on bad front matter fields (missing field, empty owner, wrong doc_type) (634.168208ms)
+✔ C2: check --stdout parity: exact bytes pass, a trailing-newline difference yields STDOUT_MISMATCH with offset and line (319.21475ms)
+✔ C2: check is read-only in passing and finding cases (directory snapshot unchanged) (207.140041ms)
+✔ C2: check input errors (bad task, non-UTF-8 receipt, missing receipt/stdout) exit 2 with empty stderr (639.289875ms)
+✔ C2: check parity when a criterion is missing from ## 逐条判据结论 (209.78525ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13018.044375

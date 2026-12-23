@@ -1,0 +1,31 @@
+2026-12-23T17:07:56Z
+--- all node processes ---
+ 2637     1    01-03:44:53 /Applications/DSH NEXT.app/Contents/Resources/app.asar.unpacked/node_modules/@dataiku/uv-darwin-arm64/bin/uv run --directory /Users/zhuzhaoqi/.agents-anywhere/dsh-bridge-next/connector-source/750a77c74c101aba anywhere-cli rpc --config /Users/zhuzhaoqi/.agents-anywhere/dsh-bridge-next/connector/connector.json
+ 8204 32709          12:17 /Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT --max-old-space-size=512 --experimental-vm-modules /Applications/DSH NEXT.app/Contents/Resources/app.asar/node_modules/@deepseek-ai/dsh-ptc-runtime-node/lib/process.js 134217728
+ 8298     1       16:46:15 /Applications/DSH NEXT.app/Contents/Resources/app.asar.unpacked/node_modules/@dataiku/uv-darwin-arm64/bin/uv run --directory /Users/zhuzhaoqi/.agents-anywhere/dsh-bridge-next/connector-source/750a77c74c101aba anywhere-cli rpc --config /Users/zhuzhaoqi/.agents-anywhere/dsh-bridge-next/connector/connector.json
+32709 32671       04:52:07 /Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT --expose-internals --max-http-header-size=65536 /Applications/DSH NEXT.app/Contents/Resources/app.asar/lib/host.js /Applications/DSH NEXT.app/Contents/Resources/app.asar /Users/zhuzhaoqi/.dsh/profiles/desktop /Applications/DSH NEXT.app/Contents/Resources/runtime/arm64/primary-runtime --frame-receiver-path /Applications/DSH NEXT.app/Contents/Resources/app.asar.unpacked/lib/native/darwin-arm64/frame-forwarding.node
+32726 32709       04:52:03 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+32728 32709       04:52:03 /usr/local/bin/node /Users/zhuzhaoqi/.dsh/tools/rea/node_modules/rea-agents/scripts/rea.mjs mcp
+32731 32709       04:52:03 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+32736 32709       04:52:02 /Applications/DSH NEXT.app/Contents/Resources/app.asar.unpacked/node_modules/meshcall-router-darwin-arm64/bin/meshcall-router --shutdown-on-stdin-close --max-frame-size 67108864 --host 127.0.0.1 --port 0 --auth-file /Users/zhuzhaoqi/.agents-anywhere/dsh-agent-bridge/router-auth/02aba3bd-05cb-441d-a6da-2da842bb3572.json
+32737 32709       04:52:02 /Applications/DSH NEXT.app/Contents/Resources/app.asar.unpacked/node_modules/@dataiku/uv-darwin-arm64/bin/uv run --directory /Users/zhuzhaoqi/.agents-anywhere/dsh-bridge-next/connector-source/750a77c74c101aba anywhere-cli rpc --config /Users/zhuzhaoqi/.agents-anywhere/dsh-bridge-next/connector/connector.json
+32739 32709       04:52:02 /Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT /Applications/DSH NEXT.app/Contents/Resources/app.asar/node_modules/@agents-anywhere/dsh-agent-bridge/lib/connector.js serve --rpc --shutdown-on-stdin-close --data-dir /Users/zhuzhaoqi/.agents-anywhere/connector-v3
+32741 32739       04:52:02 /Applications/DSH NEXT.app/Contents/Resources/app.asar.unpacked/node_modules/meshcall-router-darwin-arm64/bin/meshcall-router --shutdown-on-stdin-close --max-frame-size 67108864 --host 127.0.0.1 --port 0 --auth-file /Users/zhuzhaoqi/.agents-anywhere/connector-v3/local-router-auth.json --http-cors-origin app://aa
+32766 32740       04:52:00 /Applications/DSH NEXT.app/Contents/Resources/app.asar.unpacked/node_modules/meshcall-router-darwin-arm64/bin/meshcall-router --shutdown-on-stdin-close --max-frame-size 67108864 --unix-socket /Users/zhuzhaoqi/.agents-anywhere/router/f4bcb134822f2929.sock --auth-file /Users/zhuzhaoqi/.agents-anywhere/router/f4bcb134822f2929.auth.json
+33448 32709       04:51:16 /Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT --max-old-space-size=512 --experimental-vm-modules /Applications/DSH NEXT.app/Contents/Resources/app.asar/node_modules/@deepseek-ai/dsh-ptc-runtime-node/lib/process.js 134217728
+33836     1    10-23:42:04 node /tmp/kie05b/web-5182.mjs
+58805 57756    01-18:35:41 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+61505     1       17:00:32 node /usr/local/bin/pnpm exec vite --port 5183
+61506 61505       17:00:32 node ./node_modules/.bin/../vite/bin/vite.js --port 5183
+61533 61506       17:00:32 /Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+@esbuild+darwin-arm64@0.24.2/node_modules/@esbuild/darwin-arm64/bin/esbuild --service=0.24.2 --ping
+66170 32709       02:37:53 /Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT --max-old-space-size=512 --experimental-vm-modules /Applications/DSH NEXT.app/Contents/Resources/app.asar/node_modules/@deepseek-ai/dsh-ptc-runtime-node/lib/process.js 134217728
+66236 32709       02:37:46 bash -c cd /Applications/My_everything/dsh/KIE && pnpm dev:api
+66237 66236       02:37:46 node /usr/local/bin/pnpm dev:api
+66253 66237       02:37:45 node /Applications/My_everything/dsh/KIE/node_modules/.bin/../tsx/dist/cli.mjs watch apps/api/src/main.ts
+66260 66253       02:37:45 /usr/local/bin/node --require /Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/preflight.cjs --import file:///Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/loader.mjs apps/api/src/main.ts
+76692 32709       01:59:02 bash -c cd /Applications/My_everything/dsh/KIE && env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy -u NODE_USE_ENV_PROXY KIE_QUOTE_TIMEOUT_MS=5000 pnpm dev:worker
+76693 76692       01:59:02 node /usr/local/bin/pnpm dev:worker
+76709 76693       01:59:02 node /Applications/My_everything/dsh/KIE/node_modules/.bin/../tsx/dist/cli.mjs watch services/worker/src/main.ts
+76715 76709       01:59:02 /usr/local/bin/node --require /Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/preflight.cjs --import file:///Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/loader.mjs services/worker/src/main.ts
+80897     1    03-13:52:06 /usr/local/bin/node -e setInterval(() => {}, 1000)
+86264 57756       01:38:10 /Applications/Antigravity.app/Contents/Frameworks/Antigravity Helper.app/Contents/MacOS/Antigravity Helper --import=file:///Users/zhuzhaoqi/.gemini/antigravity/lib/node_modules/sidecar_sdk/register_loader.js main.mjs

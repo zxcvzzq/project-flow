@@ -1,0 +1,111 @@
+✔ C2 help: flow help lists all five automation entry points and keeps legacy usage lines (211.687ms)
+✔ C2 help: flow help delivery prints the delivery usage (210.034916ms)
+✔ C2 help: flow help contract prints the contract usage (206.244833ms)
+✔ C2 help: flow help receipt prints the receipt usage (208.16125ms)
+✔ C2 help: flow task preflight --help and its aliases exit 0 without writing (616.285125ms)
+✔ C2 help: flow evidence manifest --help and its aliases exit 0 without writing (1027.183958ms)
+✔ C2 chain A: flow contract compile then check both exit 0 (692.574917ms)
+✔ C2 chain A: flow role-view compile accepts the flow contract compiled output (618.523208ms)
+✔ C2 chain A: flow dispatch --prompt-format=role-view prompt bytes equal the role view file (823.4605ms)
+✔ C2 chain B: flow task preflight passes a frozen read-only script check without executing it (329.503833ms)
+✔ C2 chain B: flow receipt skeleton writes the deterministic 待填 skeleton (314.375375ms)
+✔ C2 chain B: filled and committed receipt passes flow receipt check (572.828917ms)
+✔ C2 chain B: flow delivery check --base=<S> exits 0 on the committed receipt and reports all four steps (707.062042ms)
+✔ C2 manifest: create is byte-identical across two runs and verify exits 0 (631.376541ms)
+✔ C2 manifest: a tampered file makes verify exit 1 with SHA256_MISMATCH (416.818459ms)
+✔ C2 manifest: a deleted file makes verify exit 1 with MISSING_FILE (412.087292ms)
+✔ C2 manifest: an extra file makes verify exit 1 with EXTRA_FILE (450.927292ms)
+✔ C2 negative: flow delivery check exits 2 on usage input and exit 1 on a mechanical failure (1115.711166ms)
+✔ C2 negative: flow task preflight exits 2 on input error and exit 1 on a frozen sha mismatch (737.818916ms)
+✔ C2 negative: flow evidence manifest exits 2 on a missing subcommand (419.590959ms)
+✔ C2 negative: flow contract exits 2 on usage input and exit 1 on a tampered contract (1088.3735ms)
+✔ C2 negative: flow receipt exits 2 on overwrite refusal and exit 1 on placeholders (1052.616958ms)
+✖ C2/L-001: flow delivery check equals standalone task validate, receipt helper, check-return and git (1001.457958ms)
+✔ C2/L-001: flow contract compile bytes and check findings equal node src/tools/exec-contract.ts (1002.665958ms)
+✖ C2/L-001: flow receipt skeleton bytes and check findings equal node src/tools/receipt-helper.ts (705.734833ms)
+✔ C3/OP-002: flow version --json keeps the existing schemaVersion 1 object (204.433959ms)
+✔ C3/OP-002: flow brief output and warnings on the existing fixture match the pre-wiring baseline (208.40525ms)
+✔ C3/OP-002: flow dispatch default full prompt and warnings match the pre-wiring baseline (421.701333ms)
+✔ C3/OP-002: flow task new then task validate keep their JSON contract (567.563375ms)
+✔ C3/OP-002: flow evidence add/list/verify keep the existing JSON envelopes (647.479125ms)
+✔ C3/OP-002: flow check-return keeps its exit 0 JSON report for the committed receipt (658.870541ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 29
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18486.285459
+
+✖ failing tests:
+
+test at tests/cli-automation-wiring.test.ts:805:1
+✖ C2/L-001: flow delivery check equals standalone task validate, receipt helper, check-return and git (1001.457958ms)
+  AssertionError [ERR_ASSERTION]: stdout must be exactly one JSON line: {
+    "schemaVersion": 1,
+    "tool": "receipt-helper",
+    "command": "check",
+    "kind": "preflight",
+    "ok": true,
+    "findings": [],
+    "stdoutCompared": false,
+    "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, ca
+
+  12 !== 2
+
+      at parseSingleLine (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:80:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:821:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 12,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/cli-automation-wiring.test.ts:862:1
+✖ C2/L-001: flow receipt skeleton bytes and check findings equal node src/tools/receipt-helper.ts (705.734833ms)
+  AssertionError [ERR_ASSERTION]: stdout must be exactly one JSON line: {
+    "schemaVersion": 1,
+    "tool": "receipt-helper",
+    "command": "check",
+    "kind": "preflight",
+    "ok": false,
+    "findings": [
+      {
+        "code": "PLACEHOLDER_REMAINS",
+        "line": 2,
+        "message": "unfilled placeholder 待填 remains on line 2"
+      },
+      {
+        "code": "PLACEHOLDER_REMAINS",
+
+
+  177 !== 2
+
+      at parseSingleLine (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:80:10)
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/tests/cli-automation-wiring.test.ts:877:14)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 177,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+real 18.52
+user 26.23
+sys 3.62
+EXIT:1

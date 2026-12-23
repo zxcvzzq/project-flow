@@ -1,0 +1,7 @@
+COMMAND: npm run typecheck
+CWD: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-delivery-01
+EXIT: 0
+--- output ---
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit

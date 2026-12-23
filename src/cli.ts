@@ -156,6 +156,11 @@ import {
   readRunRecords,
   resolveProjectDir as resolveLogProjectDir,
 } from './commands/run-log.ts';
+import { DELIVERY_USAGE, runDelivery } from './commands/delivery-check.ts';
+import { TASK_PREFLIGHT_USAGE, runTaskPreflight } from './commands/task-preflight.ts';
+import { EVIDENCE_MANIFEST_USAGE, runEvidenceManifest } from './commands/evidence-manifest.ts';
+import { CONTRACT_USAGE, runContract } from './commands/exec-contract.ts';
+import { RECEIPT_USAGE, runReceipt } from './commands/receipt.ts';
 
 /** Frozen version for successful JSON: only add fields, never remove or change existing ones (array wrapping is a new shape). */
 const JSON_SCHEMA_VERSION = 1;
@@ -283,7 +288,7 @@ const EVIDENCE_LIST_USAGE =
   'Usage: flow evidence list [--dir=<project-dir>] [--limit=100] [--all] [--json]';
 const EVIDENCE_VERIFY_USAGE =
   'Usage: flow evidence verify [--dir=<project-dir>] [--fix] [--break-lock] [--json]';
-const EVIDENCE_USAGE = `${EVIDENCE_ADD_USAGE}\n${EVIDENCE_LIST_USAGE}\n${EVIDENCE_VERIFY_USAGE}`;
+const EVIDENCE_USAGE = `${EVIDENCE_ADD_USAGE}\n${EVIDENCE_LIST_USAGE}\n${EVIDENCE_VERIFY_USAGE}\n${EVIDENCE_MANIFEST_USAGE}`;
 const LOG_USAGE =
   'Usage: flow log [--dir=<project-dir>] [--limit=20] [--all] [--since=YYYY-MM-DD] [--actor=<person>] [--command=<command>] [--stats] [--json]\n       flow log prune [--keep=500] [--dir=<project-dir>] [--json]';
 const AUDIT_USAGE =
@@ -299,7 +304,7 @@ const TASK_NEW_USAGE =
   'Usage: flow task new --id=<task-id> --role=<builder|auditor|reviewer|ops> --commit=<ref> [--allowed=<path>]... [--title=<text>] [--objective=<text>] [--reviewer=<name>] [--dir=<project-dir>] [--out=<file|->] [--json]\n  Generate one minimal role-bound task package from the shared parser/brief contract: resolves --commit to an existing git commit OID, binds this role\'s receipt (docs/engineering/tasks/交付-<id>.md) and evidence (docs/engineering/evidence/<id>/**), and never overwrites an existing file (the original is preserved).';
 const TASK_VALIDATE_USAGE =
   'Usage: flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]\n  Read-only field-level validation: reuses the shared task-package parser and brief parser/renderer, resolves repo.head/delivery.base to existing commits, rejects placeholders (TBD/TODO), unsupported/middle-wildcard paths, malformed doc_impact, and cross-role write paths; each finding names the field and a concrete repair example. Exit 0 valid / 1 findings / 2 usage or read error; never writes or expands the write set.';
-const TASK_USAGE = `${TASK_NEW_USAGE}\n${TASK_VALIDATE_USAGE}`;
+const TASK_USAGE = `${TASK_NEW_USAGE}\n${TASK_VALIDATE_USAGE}\n${TASK_PREFLIGHT_USAGE}`;
 
 const USAGE = `project-flow ${VERSION} — command line for applying starter-kit rules to a project
 
@@ -347,6 +352,14 @@ Usage:
   flow doc check [--dir=<project-dir>] [--json]
   flow task new --id=<task-id> --role=<role> --commit=<ref> [--allowed=<path>]... [--dir=<project-dir>] [--out=<file|->] [--json]
   flow task validate --task=<task.json> [--dir=<project-dir>] [--role=<role>] [--json]
+  flow task preflight --task=<task.json> [--book=<book.md>] [--dir=<dir>] [--role=<role>] [--frozen-inputs=<file.json>] [--json]
+  flow evidence manifest create --root=<dir> --out=<manifest.json> [--exclude=<pattern>]... [--force] [--json]
+  flow evidence manifest verify --root=<dir> --manifest=<manifest.json> [--json]
+  flow contract compile --task=<task.json> --book=<book.md> --runtime=<runtime.json> [--supplement=<file>] --out=<file> [--force] [--json]
+  flow contract check --task=<task.json> --book=<book.md> --runtime=<runtime.json> --contract=<file> [--supplement=<file>] [--json]
+  flow receipt skeleton --task=<task.json> --out=<file> [--force] [--json]
+  flow receipt check --task=<task.json> --receipt=<file> [--stdout=<file>] [--json]
+  flow delivery check --task=<task.json> --receipt=<delivery.md> --base=<ref> [--dir=<dir>] [--stdout=<file>] [--json]
   flow planner intake --snapshot=<file> [--json]
   flow help | version [--json]
 
@@ -559,6 +572,19 @@ Notes:
             wildcards, malformed doc_impact, missing/fake commit, cross-role write paths, allowed/forbidden overlap) and exits
             nonzero; it never rewrites the package or expands the declared write set. Exit 0/1/2 (new: 0/2; validate: 0 valid,
             1 findings, 2 read/usage error).
+  task preflight  Read-only author preflight before dispatch: task validate, authoring canonical digest and book binding, placeholder and stale-id
+            scanning, and optional frozen read-only input sha256 checks. It needs no runtime.json, never writes, never executes a task-book command,
+            never proves author provenance and never replaces lead sign-off, independent audit or acceptance. Exit 0 no error findings / 1 findings / 2 input error.
+  evidence manifest  Deterministic evidence directory manifest (create/verify): recursive regular-file scan without following symlinks, sorted POSIX paths,
+            bytes + raw sha256 per entry, entriesSha256, explicit excludes plus manifest self-exclusion only (hidden files are never skipped implicitly).
+            create writes atomically and refuses an existing --out without --force; verify is read-only and reports all missing/extra/size/sha mismatch/symlink findings.
+  contract  Offline product entry over the accepted exec-contract core: compile writes byte-identical tool output atomically (refuses existing --out without --force);
+            check recompiles from task/book/runtime sources and reports drift. No model, network or default budget is used; exit 0 pass / 1 findings / 2 usage or IO error.
+  receipt   Mechanical receipt helper CLI: skeleton writes a deterministic task-shaped receipt whose builder-supplied values are 待填 (existing --out without
+            --force exits 2 and leaves the file untouched); check reports byte/line mechanical findings only (not acceptance). Exit 0 no findings / 1 findings / 2 usage, IO or input error.
+  delivery  Read-only mechanical delivery preflight in one call: taskValidate, receiptPreflight, checkReturn and git --no-optional-locks diff --check <base>.
+            Exit 0 all executed checks pass / 1 a mechanical check failed / 2 usage, input or environment error. Mechanical preflight only: it does not
+            replace independent audit, gate or ACCEPTED.
   doc       Minimal document system: init idempotently lays out the docs skeleton and managed manifest (existing files are skipped, not overwritten; existing documents are not scanned);
             check validates the 9 front-matter fields, enums/dates, active current-state/contract
             verified_against, deprecated replaced_by and local Markdown links (external/anchor/code-block examples ignored).
@@ -3138,6 +3164,8 @@ function runEvidence(argv: string[]): number {
       return runEvidenceList(rest);
     case 'verify':
       return runEvidenceVerify(rest);
+    case 'manifest':
+      return runEvidenceManifest(rest);
     case undefined:
       fail('Missing evidence subcommand (add / list / verify).', EVIDENCE_USAGE);
       break;
@@ -3673,6 +3701,8 @@ function runTaskCommand(argv: string[]): number {
       return runTaskNew(rest);
     case 'validate':
       return runTaskValidate(rest);
+    case 'preflight':
+      return runTaskPreflight(rest);
     case undefined:
       fail('Missing task subcommand (new / validate).', TASK_USAGE);
       break;
@@ -3694,6 +3724,18 @@ async function main(): Promise<number> {
       process.stdout.write(`${DUAL_SEAT_USAGE}\n`);
       return 0;
     }
+    if ((command === 'help' || command === '--help' || command === '-h') && rest[0] === 'delivery') {
+      process.stdout.write(`${DELIVERY_USAGE}\n`);
+      return 0;
+    }
+    if ((command === 'help' || command === '--help' || command === '-h') && rest[0] === 'contract') {
+      process.stdout.write(`${CONTRACT_USAGE}\n`);
+      return 0;
+    }
+    if ((command === 'help' || command === '--help' || command === '-h') && rest[0] === 'receipt') {
+      process.stdout.write(`${RECEIPT_USAGE}\n`);
+      return 0;
+    }
     switch (command) {
       case 'scaffold':
         return runScaffold(rest);
@@ -3707,6 +3749,12 @@ async function main(): Promise<number> {
         return runDispatch(rest);
       case 'role-view':
         return runRoleView(rest);
+      case 'delivery':
+        return runDelivery(rest);
+      case 'contract':
+        return runContract(rest);
+      case 'receipt':
+        return runReceipt(rest);
       case 'dual-seat':
         return runDualSeat(rest);
       case 'run':
@@ -3800,6 +3848,11 @@ async function main(): Promise<number> {
       }
       throw error;
     }
+    if (command === 'delivery') fail(error.message, DELIVERY_USAGE);
+    if (command === 'contract') fail(error.message, CONTRACT_USAGE);
+    if (command === 'receipt') fail(error.message, RECEIPT_USAGE);
+    if (command === 'task' && rest[0] === 'preflight') fail(error.message, TASK_PREFLIGHT_USAGE);
+    if (command === 'evidence' && rest[0] === 'manifest') fail(error.message, EVIDENCE_MANIFEST_USAGE);
     const usage =
       command === 'role-view'
         ? ROLE_VIEW_USAGE

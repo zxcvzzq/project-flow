@@ -1,0 +1,230 @@
+2026-12-23T17:15:14Z
+$ git -c core.quotePath=false diff --cached --name-status --no-renames 376e85834cf0da4eb1a829e046251ff7a00a5b35
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C1-cli-registration.md
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C2-e2e-cli-chains.md
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C3-compat-and-static.md
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C4-tests-and-full-check.md
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C3-docs-check.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C3-typecheck.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-full-check-post-ps.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-full-check-pre-ps.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-full-check.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-targeted-batch.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt3.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-mechanical-self-checks.log
+A	docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log
+A	docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md
+M	src/cli.ts
+A	tests/cli-automation-wiring.test.ts
+$ git diff --cached --check 376e85834cf0da4eb1a829e046251ff7a00a5b35
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:62: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:149: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:168: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:255: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:274: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:361: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:380: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:386: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:387: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:389: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:408: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:413: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:414: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:416: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:435: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:436: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:438: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:458: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:459: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:461: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:481: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:482: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:484: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:504: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:505: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:507: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:526: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:527: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:529: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:548: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:550: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:570: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:572: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:592: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:593: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:595: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:614: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:616: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:635: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:637: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:656: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:658: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:678: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:681: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:702: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:705: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:726: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:729: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:750: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:753: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:774: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:777: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:797: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:799: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:819: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:820: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:822: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:841: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:842: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:844: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:863: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log:865: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:47: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:50: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:69: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:70: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:72: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:91: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:92: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:94: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:126: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:127: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:129: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:149: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:150: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log:152: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log:54: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log:56: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log:89: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log:90: trailing whitespace.
++
+docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log:92: trailing whitespace.
++
+DIFF_CHECK_EXIT:2
+$ git diff --cached --stat 376e85834cf0da4eb1a829e046251ff7a00a5b35
+ .../PF-CLI-AUTO-WIRING-01/C1-cli-registration.md   |   37 +
+ .../PF-CLI-AUTO-WIRING-01/C2-e2e-cli-chains.md     |   45 +
+ .../PF-CLI-AUTO-WIRING-01/C3-compat-and-static.md  |   21 +
+ .../C4-tests-and-full-check.md                     |   38 +
+ .../PF-CLI-AUTO-WIRING-01/C5-scope-and-delivery.md |   20 +
+ .../PF-CLI-AUTO-WIRING-01/logs/C3-docs-check.log   |    9 +
+ .../PF-CLI-AUTO-WIRING-01/logs/C3-typecheck.log    |    8 +
+ .../logs/C4-full-check-post-ps.log                 |    2 +
+ .../logs/C4-full-check-pre-ps.log                  |   31 +
+ .../PF-CLI-AUTO-WIRING-01/logs/C4-full-check.log   | 2703 ++++++++++++++++++++
+ .../logs/C4-red-before-wiring.log                  |  884 +++++++
+ .../logs/C4-targeted-batch.log                     |  289 +++
+ .../logs/C4-wiring-attempt1-failed.log             |  170 ++
+ .../logs/C4-wiring-attempt2-failed.log             |  111 +
+ .../logs/C4-wiring-attempt3.log                    |   43 +
+ .../logs/C5-mechanical-self-checks.log             |    0
+ .../PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log  |    0
+ ...4\272\244\344\273\230-PF-CLI-AUTO-WIRING-01.md" |   93 +
+ src/cli.ts                                         |   57 +-
+ tests/cli-automation-wiring.test.ts                |  980 +++++++
+ 20 files changed, 5539 insertions(+), 2 deletions(-)
+$ git diff --cached --summary 376e85834cf0da4eb1a829e046251ff7a00a5b35
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C1-cli-registration.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C2-e2e-cli-chains.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C3-compat-and-static.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C4-tests-and-full-check.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/C5-scope-and-delivery.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C3-docs-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C3-typecheck.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-full-check-post-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-full-check-pre-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-full-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-red-before-wiring.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-targeted-batch.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt1-failed.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt2-failed.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C4-wiring-attempt3.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-mechanical-self-checks.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-AUTO-WIRING-01/logs/C5-scope-gates.log
+ create mode 100644 "docs/engineering/tasks/\344\272\244\344\273\230-PF-CLI-AUTO-WIRING-01.md"
+ create mode 100644 tests/cli-automation-wiring.test.ts
+$ git diff --cached --numstat (binary markers only)
+$ git diff --cached --name-only 376e85834cf0da4eb1a829e046251ff7a00a5b35 -- package.json package-lock.json

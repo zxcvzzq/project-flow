@@ -1,0 +1,26 @@
+# OP-008 ps sample
+sampledAt: 2026-12-23T16:29:32.356Z
+cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-adapters-01
+node: v24.14.1
+sampleScope: /node\b.*(?:--test\b|tests\/\*\.test\.ts)/ | /\bnpm\s+(?:run\s+)?(?:check|test)\b/ | /\bnpm\s+run\s+typecheck\b|\btsc\s+--noEmit\b/ | /node\b.*src\/cli\.ts\b/
+ownPidChain: 6723,53942,32709,32671,1
+fullCheckCandidates: 0
+otherNodeProcesses: 18
+NODE 32726 ppid=32709 etime=04:13:39 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+NODE 32728 ppid=32709 etime=04:13:39 /usr/local/bin/node /Users/zhuzhaoqi/.dsh/tools/rea/node_modules/rea-agents/scripts/rea.mjs mcp
+NODE 32731 ppid=32709 etime=04:13:39 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+NODE 33448 ppid=32709 etime=04:12:52 /Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT --max-old-space-size=512 --experimental-vm-modules /Applications/DSH NEXT.app/Contents/Resources/app.asar/node_modules/@deepseek-ai/dsh-ptc-runtime-node/lib/process.js 134217728
+NODE 33836 ppid=1 etime=10-23:03:40 node /tmp/kie05b/web-5182.mjs
+NODE 53826 ppid=32709 etime=06:01 /Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT --max-old-space-size=512 --experimental-vm-modules /Applications/DSH NEXT.app/Contents/Resources/app.asar/node_modules/@deepseek-ai/dsh-ptc-runtime-node/lib/process.js 134217728
+NODE 58805 ppid=57756 etime=01-17:57:17 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+NODE 61505 ppid=1 etime=16:22:08 node /usr/local/bin/pnpm exec vite --port 5183
+NODE 61506 ppid=61505 etime=16:22:08 node ./node_modules/.bin/../vite/bin/vite.js --port 5183
+NODE 66170 ppid=32709 etime=01:59:29 /Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT --max-old-space-size=512 --experimental-vm-modules /Applications/DSH NEXT.app/Contents/Resources/app.asar/node_modules/@deepseek-ai/dsh-ptc-runtime-node/lib/process.js 134217728
+NODE 66237 ppid=66236 etime=01:59:22 node /usr/local/bin/pnpm dev:api
+NODE 66253 ppid=66237 etime=01:59:21 node /Applications/My_everything/dsh/KIE/node_modules/.bin/../tsx/dist/cli.mjs watch apps/api/src/main.ts
+NODE 66260 ppid=66253 etime=01:59:21 /usr/local/bin/node --require /Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/preflight.cjs --import file:///Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/loader.mjs apps/api/src/main.ts
+NODE 76693 ppid=76692 etime=01:20:38 node /usr/local/bin/pnpm dev:worker
+NODE 76709 ppid=76693 etime=01:20:38 node /Applications/My_everything/dsh/KIE/node_modules/.bin/../tsx/dist/cli.mjs watch services/worker/src/main.ts
+NODE 76715 ppid=76709 etime=01:20:38 /usr/local/bin/node --require /Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/preflight.cjs --import file:///Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/loader.mjs services/worker/src/main.ts
+NODE 80897 ppid=1 etime=03-13:13:42 /usr/local/bin/node -e setInterval(() => {}, 1000)
+NODE 95788 ppid=32709 etime=30:59 /Applications/DSH NEXT.app/Contents/MacOS/DSH NEXT --max-old-space-size=512 --experimental-vm-modules /Applications/DSH NEXT.app/Contents/Resources/app.asar/node_modules/@deepseek-ai/dsh-ptc-runtime-node/lib/process.js 134217728

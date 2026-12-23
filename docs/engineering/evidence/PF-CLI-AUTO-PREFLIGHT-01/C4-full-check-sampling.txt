@@ -1,0 +1,24 @@
+# OP-008 独占全量 npm run check：运行前后进程采样
+
+## pre-run sample（sampledAt=2026-12-24T00:40:46+0800）
+
+命令：`ps -axo pid,ppid,etime,command | grep -E '[n]ode --test|[n]pm (run )?(check|test)|[n]pm test'`
+
+唯一命中是采样命令自身的 `bash -c`（PID 66104），因为其 echo 文案里含有字面匹配文本；
+剔除该自身进程后比对 node/npm 测试进程为 **0 条**（确认安静，随后才启动全量 job）。原始自命中行：
+
+```
+66104 32709          00:00 bash -c mkdir -p docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01 && { echo "sampledAt=$(date '+%Y-%m-%dT%H:%M:%S%z')"; echo 'cwd=$(pwd)'; echo 'HEAD=$(git rev-parse HEAD)'; echo '--- ps -axo pid,ppid,etime,command | grep -E [node --test|npm run check|npm test] ---'; ps -axo pid,ppid,etime,command | grep -E '[n]ode --test|[n]pm (run )?(check|test)|[n]pm test' || true; echo '--- END (empty above means no other test process at sample time) ---'; } > docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-full-check-sampling.txt; cat docs/engineering/evidence/PF-CLI-AUTO-PREFLIGHT-01/C4-full-check-sampling.txt
+```
+
+## post-run sample（sampledAt=2026-12-24T00:46:34+0800）
+
+同一括号安全模式采样结果：**0 条**（无 `node --test` / `npm run check` / `npm test` 进程残留）。
+
+## job 记录与汇总
+
+- job id: `bash-79f744a68c544e3d`（run_in_background，单一独占进程；未另起并发测试）。
+- startedAt=1798044046858（2026-12-24T00:40:46.858+0800），finishedAt=1798044389688（00:46:29.688+0800），wallMs=342830。
+- job detail: `exit code: 0`；日志末行 `FULL_CHECK_EXIT=0`。
+- 汇总：tests 2538 / pass 2538 / fail 0 / cancelled 0 / skipped 0 / todo 0 / duration_ms 341651.476333。
+- 日志：`C4-full-check.log`（2579 行，311370 字节，sha256 fdbfaa9cdec4e7f2ddde1a45c8ef5625de10b086007abf93d34b559405a071f2）。

@@ -1,0 +1,31 @@
+2026-12-23T17:16:09Z
+$ node src/cli.ts delivery check --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --base=376e85834cf0da4eb1a829e046251ff7a00a5b35 --dir=. --json
+{"schemaVersion":1,"ok":true,"command":"delivery-check","boundary":"mechanical-preflight-only","dir":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01","taskPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json","receiptPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md","base":"376e85834cf0da4eb1a829e046251ff7a00a5b35","resolvedBase":"376e85834cf0da4eb1a829e046251ff7a00a5b35","head":"376e85834cf0da4eb1a829e046251ff7a00a5b35","worktreeDirty":true,"skippedSteps":[],"warnings":[],"steps":{"taskValidate":{"ok":true,"taskPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json","errors":[],"warnings":[],"id":"PF-CLI-AUTO-WIRING-01","role":"builder","head":"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a","base":"376e85834cf0da4eb1a829e046251ff7a00a5b35","status":"passed"},"receiptPreflight":{"schemaVersion":1,"tool":"receipt-helper","command":"check","kind":"preflight","ok":true,"findings":[],"stdoutCompared":false,"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.","taskId":"PF-CLI-AUTO-WIRING-01","status":"passed"},"checkReturn":{"ok":true,"summary":{"errors":0,"warnings":0},"findings":[],"warnings":[],"status":"passed"},"gitDiffCheck":{"status":"passed","exitCode":0,"hits":[],"scopeNote":"Scope: only tracked changes relative to the resolved base are checked; untracked files are not scanned for whitespace."}}}
+EXIT:0
+$ node src/cli.ts task validate --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --dir=. --role=builder --json
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json","id":"PF-CLI-AUTO-WIRING-01","role":"builder","head":"0f67955c48917bf89e4b323fcb3cb0d5cb1a165a","base":"376e85834cf0da4eb1a829e046251ff7a00a5b35","errors":[],"warnings":[]}
+EXIT:0
+$ node src/cli.ts task preflight --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --dir=. --json
+{"schemaVersion":1,"ok":true,"command":"task-preflight","boundary":"author-preflight-only","taskPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json","bookPath":"/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-wiring-01/docs/engineering/tasks/任务书-PF-CLI-AUTO-WIRING-01.md","taskId":"PF-CLI-AUTO-WIRING-01","role":"builder","planVersion":1,"authoring":{"status":"passed","seat":"agy neon xhigh","outputRef":"agy-neon-xhigh/PF-CLI-AUTO-WIRING-01/v1","waiver":true,"declaredContentSha256":"2607e0b87e89220515ef069b64ea3ade124e937828941250ea415bf1f3e584a2","bookContentSha256":"2607e0b87e89220515ef069b64ea3ade124e937828941250ea415bf1f3e584a2","recomputedContentSha256":"2607e0b87e89220515ef069b64ea3ade124e937828941250ea415bf1f3e584a2"},"frozenInputs":{"status":"skipped","reason":"not_declared","checked":0,"items":[]},"findings":[],"warnings":[]}
+EXIT:0
+$ node src/cli.ts receipt check --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --json
+{"schemaVersion":1,"ok":true,"command":"receipt","subcommand":"check","kind":"preflight","taskId":"PF-CLI-AUTO-WIRING-01","stdoutCompared":false,"findings":[],"scopeNote":"Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance."}
+EXIT:0
+$ node src/tools/receipt-helper.ts check --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --json
+{
+  "schemaVersion": 1,
+  "tool": "receipt-helper",
+  "command": "check",
+  "kind": "preflight",
+  "ok": true,
+  "findings": [],
+  "stdoutCompared": false,
+  "scopeNote": "Mechanical preflight only: checks receipt structure and field format, does not verify evidence truth or semantic sufficiency, cannot detect semantic substitution that the receipt alone cannot prove (for example a long script summary presented as full text), and does not replace check-return or acceptance.",
+  "taskId": "PF-CLI-AUTO-WIRING-01"
+}
+EXIT:0
+$ node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-AUTO-WIRING-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-AUTO-WIRING-01.md --base=376e85834cf0da4eb1a829e046251ff7a00a5b35 --repo=. --json
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}
+EXIT:0
+$ git diff --cached --check 376e85834cf0da4eb1a829e046251ff7a00a5b35
+EXIT:0
