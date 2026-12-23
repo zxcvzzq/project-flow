@@ -1921,3 +1921,129 @@ test('PF-AUTHOR-01A C2: a legacy package without authoring keeps the old run beh
   assert.equal(result.ok, true, result.attempts[0]?.signal);
   assert.doesNotMatch(JSON.stringify(result), /authoring/i);
 });
+
+// --- REWORK-01 C4: no-estimate read-only eligibility through shared runTask callers ---
+
+function noEstimateTask(dir: string, id: string, role: string): string {
+  return writeTask(dir, {
+    id,
+    title: `No-estimate ${role} read-only gate`,
+    role,
+    objective: 'Verify the role/profile default candidates are read-only.',
+    criteria: [{ id: 'A1', statement: 'Every resolved candidate is read-only for review roles.' }],
+    reviewer: 'lead',
+    delivery: { requireCommit: false, checkReturn: false },
+    experience: { note: 'project and generic experience search completed.' },
+    doc_impact: { note: 'No document update.' },
+  });
+}
+
+test('no-estimate writable auditor and reviewer exit 2 from flow run before executor, attempt or ledger', () => {
+  for (const role of ['auditor', 'reviewer']) {
+    const dir = tempDir();
+    try {
+      const marker = join(dir, 'executor-started');
+      const taskPath = noEstimateTask(dir, `T-NOEST-${role}`, role);
+      const models = writeModels(dir, {
+        beads: [{ script: `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'started');` }],
+      });
+      const rejected = cli(['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json'], dir);
+      assert.equal(rejected.status, 2, `${role}: ${rejected.stdout}\n${rejected.stderr}`);
+      assert.doesNotMatch(rejected.stderr, /^\s+at\s+/m, 'exit-2 errors carry no stack trace');
+      assert.match(`${rejected.stdout}${rejected.stderr}`, /not read-only for role/);
+      assert.match(`${rejected.stdout}${rejected.stderr}`, new RegExp(role));
+      assert.match(`${rejected.stdout}${rejected.stderr}`, /bead0/);
+      assert.equal(existsSync(marker), false, 'no candidate may start');
+      const ledger = runnerLedgerPaths(dir);
+      assert.equal(existsSync(ledger.agentRuns), false, 'no attempt ledger row may be written');
+      assert.equal(existsSync(ledger.quota), false, 'no quota ledger row may be written');
+      assert.equal(ledgerLines(dir).length, 0);
+      assert.equal(agentRunLines(dir).length, 0);
+    } finally {
+      rmSync(runnerLedgerPaths(dir).root, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('no-estimate mixed candidate pools reject before the first candidate starts', () => {
+  for (const role of ['auditor', 'reviewer']) {
+    const dir = tempDir();
+    try {
+      const readOnlyMarker = join(dir, 'readonly-started');
+      const writableMarker = join(dir, 'writable-started');
+      const taskPath = noEstimateTask(dir, `T-NOEST-MIX-${role}`, role);
+      const models = writeModels(dir, {
+        beads: [
+          { script: `require('node:fs').writeFileSync(${JSON.stringify(readOnlyMarker)}, 'started');`, readOnly: true },
+          { script: `require('node:fs').writeFileSync(${JSON.stringify(writableMarker)}, 'started');` },
+        ],
+      });
+      const rejected = cli(['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json'], dir);
+      assert.equal(rejected.status, 2, `${role}: ${rejected.stdout}\n${rejected.stderr}`);
+      assert.match(`${rejected.stdout}${rejected.stderr}`, /not read-only for role/);
+      assert.match(`${rejected.stdout}${rejected.stderr}`, /bead1/);
+      assert.equal(existsSync(readOnlyMarker), false, 'the first read-only candidate must not start either');
+      assert.equal(existsSync(writableMarker), false, 'the writable candidate must not start');
+      const ledger = runnerLedgerPaths(dir);
+      assert.equal(existsSync(ledger.agentRuns), false);
+      assert.equal(existsSync(ledger.quota), false);
+    } finally {
+      rmSync(runnerLedgerPaths(dir).root, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('no-estimate all-read-only auditor and reviewer resolve in flow run dry-run and model explain', () => {
+  for (const role of ['auditor', 'reviewer']) {
+    const dir = tempDir();
+    try {
+      const taskPath = noEstimateTask(dir, `T-NOEST-RO-${role}`, role);
+      const models = writeModels(dir, { beads: [{ stdout: 'done\n' }], readOnly: true });
+      const dry = cli(['run', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--dry-run', '--json'], dir);
+      assert.equal(dry.status, 0, `${role}: ${dry.stdout}\n${dry.stderr}`);
+      const payload = JSON.parse(dry.stdout) as RunResult;
+      assert.equal(payload.ok, true);
+      assert.equal(payload.role, role);
+      assert.equal(payload.attempts.length, 1);
+      assert.equal(payload.attempts[0]?.model, 'bead0');
+      const explained = cli(['model', 'explain', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json'], dir);
+      assert.equal(explained.status, 0, `${role}: ${explained.stdout}\n${explained.stderr}`);
+      const view = JSON.parse(explained.stdout) as Record<string, any>;
+      assert.equal(view.ok, true);
+      assert.equal(view.role, role);
+      assert.deepEqual(view.old.order, ['bead0']);
+      assert.equal(ledgerLines(dir).length, 0);
+      assert.equal(agentRunLines(dir).length, 0);
+    } finally {
+      rmSync(runnerLedgerPaths(dir).root, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('model explain rejects no-estimate writable auditor and reviewer with exit 2 and starts nothing', () => {
+  for (const role of ['auditor', 'reviewer']) {
+    const dir = tempDir();
+    try {
+      const marker = join(dir, 'executor-started');
+      const taskPath = noEstimateTask(dir, `T-NOEST-EXPLAIN-${role}`, role);
+      const models = writeModels(dir, {
+        beads: [{ script: `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'started');` }],
+      });
+      const rejected = cli(['model', 'explain', `--task=${taskPath}`, '--profile=probe', `--models=${models}`, `--dir=${dir}`, '--json'], dir);
+      assert.equal(rejected.status, 2, `${role}: ${rejected.stdout}\n${rejected.stderr}`);
+      assert.doesNotMatch(rejected.stderr, /^\s+at\s+/m);
+      assert.match(`${rejected.stdout}${rejected.stderr}`, /not read-only for role/);
+      assert.match(`${rejected.stdout}${rejected.stderr}`, new RegExp(role));
+      assert.equal(existsSync(marker), false);
+      const ledger = runnerLedgerPaths(dir);
+      assert.equal(existsSync(ledger.agentRuns), false);
+      assert.equal(existsSync(ledger.quota), false);
+    } finally {
+      rmSync(runnerLedgerPaths(dir).root, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});

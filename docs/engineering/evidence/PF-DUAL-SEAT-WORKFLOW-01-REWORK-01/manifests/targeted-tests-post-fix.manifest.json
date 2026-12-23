@@ -1,0 +1,34 @@
+{
+  "id": "targeted-tests-post-fix",
+  "argv": [
+    "node",
+    "--test",
+    "tests/dual-seat.test.ts",
+    "tests/run.test.ts",
+    "tests/dispatch.test.ts",
+    "tests/role-view-wiring.test.ts"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+  "started_at": "2026-12-23T11:54:08.578Z",
+  "duration_ms": 30888.263,
+  "exit_code": 0,
+  "signal": null,
+  "tests": 120,
+  "pass": 120,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/targeted-tests-post-fix.stdout.log",
+    "sha256": "ffc29cee4f2ed949d8ab235c071028d5c430043aa3125259c54277c4cda48803",
+    "bytes": 12278
+  },
+  "stderr_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/targeted-tests-post-fix.stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "note": "C5 required independent targeted suite on D2 tree",
+  "log_normalization": "Trailing whitespace and extra trailing blank lines stripped from captured stdout/stderr logs after the run so git diff --check passes; argv, cwd, exit_code, counts and duration are unchanged."
+}

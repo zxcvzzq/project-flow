@@ -1,0 +1,15 @@
+✔ no-estimate auditor and reviewer configured with a writable executor are rejected before the reviewer starts (1516.73125ms)
+✔ no-estimate auditor and reviewer with all read-only candidates still complete (1704.65325ms)
+✔ no-estimate mixed read-only and writable candidate pools reject before any candidate starts (1323.953083ms)
+✔ no-estimate writable auditor and reviewer exit 2 from flow run before executor, attempt or ledger (526.9365ms)
+✔ no-estimate mixed candidate pools reject before the first candidate starts (470.034542ms)
+✔ no-estimate all-read-only auditor and reviewer resolve in flow run dry-run and model explain (929.325375ms)
+✔ model explain rejects no-estimate writable auditor and reviewer with exit 2 and starts nothing (489.253666ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4647.470917

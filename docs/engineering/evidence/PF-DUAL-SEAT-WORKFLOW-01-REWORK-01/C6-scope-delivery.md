@@ -1,0 +1,84 @@
+# C6 最小写集、回执与交付前置（S2 基线）
+
+- 唯一比对 base：新 setup 父提交 S2=`10991526f9bf0a04fc0051edaabe3e00877e31fb`（父为原冻结 `78170af155bedc475b1affae1f5b72a9bedfc6c9`；S2 仅带入 main 已批准 f233a63 的四个任务/任务书文件改动）。
+- 交付：本分支上单一本地提交 D2（`git rev-parse HEAD`；直接父为 S2、D0 后代、不 push/不 gate/不 merge），worktree tracked clean；回执状态 `READY_FOR_REVIEW`，不称 ACCEPTED/已独立审计，独立复审由 lead 派 `PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD`。
+- 变更来源：生产代码仅 `src/commands/run.ts` 新增共享最终候选守卫（+18 行）；测试在 `tests/dual-seat.test.ts`、`tests/run.test.ts` 追加 REWORK-01 块，且按 f233a63 允许范围只在 `tests/model-routing.test.ts`、`tests/routing-shadow.test.ts` 的旧 project fixture 给 `executors.fake` 各增加 `readOnly: true` 与说明注释（未删/弱化断言，逐处说明见 C4）；其余为本任务证据与交付回执。
+- 未改 `src/commands/dual-seat.ts`、`src/commands/dispatch.ts`、`src/commands/check-return.ts`、`src/cli.ts`、`src/core/**`、`src/tools/**`、`plugin/**`、`skills/**`、旧任务/评审/账本/计划/配置或旧 D0 证据。任务书/任务书修订属于 S2 setup，不属于相对 S2 的 D2 改动。
+- 无新依赖、无符号链接、无二进制；`git diff --check S2` exit 0。相对 S2 的 `git -c core.quotePath=false diff --name-status --no-renames` 仅下列路径（均在修订后 allowed_paths 内）：
+
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C1-baseline-scope.md`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C2-f1-fix.md`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C3-callers-boundaries.md`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C4-tests.md`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C5-verification-and-f2-logs.md`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C6-scope-delivery.md`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C6-scope-delivery.md`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/c3-d0-repro.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/c3-d0-repro.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/c3-d2-repro.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/c3-d2-repro.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/callers-grep.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/callers-grep.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/check-return-pre-rebase-failed.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/check-return-pre-rebase-failed.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/check-return.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/check-return.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/docs-check-final.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/docs-check-final.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/docs-check-post-fix.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/docs-check-post-fix.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/full-check-exclusive-final.process-sampling.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/full-check-exclusive-final.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/full-check-exclusive-final.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/full-check-exclusive.process-sampling.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/full-check-exclusive.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/full-check-exclusive.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/post-fix-green-targeted.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/post-fix-green-targeted.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/pre-fix-red.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/pre-fix-red.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/receipt-helper-check-final.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/receipt-helper-check-final.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/receipt-helper-check.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/receipt-helper-check.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/targeted-tests-final.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/targeted-tests-final.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/targeted-tests-post-fix.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/targeted-tests-post-fix.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/task-validate-final.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/task-validate-final.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/task-validate-post-fix.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/task-validate-post-fix.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/typecheck-final.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/typecheck-final.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/typecheck-post-fix.stderr.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/typecheck-post-fix.stdout.log`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/c3-d0-repro.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/c3-d2-repro.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/callers-grep.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/check-return-pre-rebase-failed.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/check-return.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/docs-check-final.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/docs-check-post-fix.manifest.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/full-check-exclusive-final.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/full-check-exclusive.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/post-fix-green-targeted.manifest.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/pre-fix-red.manifest.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/receipt-helper-check-final.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/receipt-helper-check.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/targeted-tests-final.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/targeted-tests-post-fix.manifest.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/task-validate-final.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/task-validate-post-fix.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/typecheck-final.json`
+  - `docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/manifests/typecheck-post-fix.manifest.json`
+  - `src/commands/run.ts`
+  - `tests/dual-seat.test.ts`
+  - `tests/run.test.ts`
+  - `tests/model-routing.test.ts`
+  - `tests/routing-shadow.test.ts`
+  - `docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.md`
+
+- 验证入口：最终树定向 148/148 exit0、独占 `npm run check` exit0 2503/2503 pass/0 fail/duration325876ms（保留前次真红 exit1 3 fail）、typecheck/docs:check/task validate/receipt-helper 均 exit0；`receipt-helper check` 与 `check-return --base=S2` 的真实结果见 C5 补记、`manifests/receipt-helper-check-final.json`、`manifests/check-return.json` 及原始日志。最终 D2 上再次复跑 check-return 确认 clean（结果记入交付回报，不循环改写提交内日志）。
+- 最终 `receipt-helper check` exit0（ok:true/findings:[]）；最终 `check-return --base=S2` exit0（ok:true, errors:0, warnings:1；唯一 CR-12 warning 是回执自列路径被 check-return 排除在 actual diff 之外，见 C5 补记）；
+- 修订前真实失败记录保留：`logs/full-check-exclusive.*`（exit1，2503/2500/3 fail）、`logs/pre-fix-red.*`（exit1，7/2/5）、`logs/check-return-pre-rebase-failed.*`（exit1，旧 base+回执 CR-05 笔误）；最终成功日志使用独立语义 id：`full-check-exclusive-final`、`post-fix-green-targeted`、`targeted-tests-final`、`check-return`。

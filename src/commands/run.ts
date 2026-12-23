@@ -143,6 +143,18 @@ function assertReadOnlyEligible(config: ModelsConfig, alias: string, role: strin
   }
 }
 
+/**
+ * Final resolved-pool gate for review roles: covers role/profile defaults (no estimate),
+ * mixed pools and fallbacks after adaptive/v1 selection, before any ledger or process
+ * side effect. This is a command/executor capability check, not an OS sandbox.
+ */
+function assertResolvedCandidatesReadOnlyEligible(config: ModelsConfig, candidates: readonly string[], role: string): void {
+  if (role !== 'auditor' && role !== 'reviewer') return;
+  for (const alias of candidates) {
+    assertReadOnlyEligible(config, alias, role, 'Resolved candidate');
+  }
+}
+
 export interface RunOptions {
   taskPath: string;
   /** Model profile name; when omitted, resolve it from the task package role (roles mapping or same-name profile). */
@@ -991,6 +1003,12 @@ export function runTask(options: RunOptions): RunResult {
       candidates = applyV1Chain(candidates, shadow.order);
     }
   }
+
+  // REWORK-01 F1: estimate.primary/fallback are frozen only when declared. Without an
+  // estimate these review-role candidates came from models.json role/profile defaults (or
+  // the profile pool), so every final candidate must still resolve to a read-only executor.
+  // Runs before runnerLedgerPaths(), attempt rows, receipts or spawn.
+  assertResolvedCandidatesReadOnlyEligible(config, candidates, role);
 
   // PF-EFF-04: resolve the ledger location once, before any attempt runs. A git
   // project with an unusable FLOW_HOME stops here (exit 2) instead of starting an

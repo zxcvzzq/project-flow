@@ -1031,3 +1031,81 @@ test('status reads persisted success and failure states without writing and reje
   assert.equal(readFileSync(corruptPath, 'utf8'), '{"schemaVersion":1,');
   assert.deepEqual(readdirSync(corruptDir), ['state.json']);
 });
+
+// --- REWORK-01 C4: no-estimate read-only eligibility on every candidate ---
+
+test('no-estimate auditor and reviewer configured with a writable executor are rejected before the reviewer starts', () => {
+  for (const reviewerRole of ['auditor', 'reviewer'] as const) {
+    const fx = buildFixture({ reviewerRole, reviewerReadOnly: false, reviewerEstimatePrimary: null });
+    const result = dualRun(fx);
+    assert.equal(result.status, 1, `${reviewerRole}: ${result.stdout}\n${result.stderr}`);
+    const payload = JSON.parse(result.stdout) as Record<string, any>;
+    assert.equal(payload.ok, false);
+    assert.equal(payload.error.code, 'reviewer_readonly_gate');
+    const state = readJsonFile(join(fx.stateDir, 'state.json'));
+    assert.equal(state.status, 'failed');
+    assert.equal(state.phase, 'reviewer');
+    assert.equal(state.code, 'reviewer_readonly_gate');
+    assert.match(state.message, /not read-only for role/);
+    assert.match(state.message, /reviewer-model/);
+    assert.notEqual(state.status, 'completed');
+    const events = readEvents(fx);
+    assert.equal(events.length, 1, 'only the builder may run');
+    assert.equal(events[0]?.seat, 'builder');
+    assert.equal(existsSync(join(fx.stateDir, 'reviewer-result.json')), false);
+    assert.equal(state.reviewer.runId, null);
+    assert.equal(existsSync(join(fx.reviewerDir, fx.reviewerChangedPath)), false);
+  }
+});
+
+test('no-estimate auditor and reviewer with all read-only candidates still complete', () => {
+  for (const reviewerRole of ['auditor', 'reviewer'] as const) {
+    const fx = buildFixture({ reviewerRole, reviewerEstimatePrimary: null });
+    const result = dualRun(fx);
+    assert.equal(result.status, 0, `${reviewerRole}: ${result.stdout}\n${result.stderr}`);
+    const payload = JSON.parse(result.stdout) as Record<string, any>;
+    assert.equal(payload.ok, true);
+    assert.equal(payload.status, 'completed');
+    const state = readJsonFile(join(fx.stateDir, 'state.json'));
+    assert.equal(state.status, 'completed');
+    const events = readEvents(fx);
+    assert.equal(events.length, 2);
+    assert.equal(events[0]?.seat, 'builder');
+    assert.equal(events[1]?.seat, 'reviewer');
+    assert.equal(existsSync(join(fx.stateDir, 'reviewer-result.json')), true);
+  }
+});
+
+test('no-estimate mixed read-only and writable candidate pools reject before any candidate starts', () => {
+  const orders = [
+    ['reviewer-model', 'writable-reviewer'],
+    ['writable-reviewer', 'reviewer-model'],
+  ];
+  for (const prefer of orders) {
+    const fx = buildFixture({ reviewerRole: 'auditor', reviewerEstimatePrimary: null });
+    const marker = join(fx.root, 'writable-reviewer-started');
+    fx.modelsConfig.executors['writable-reviewer-exec'] = {
+      command: [process.execPath, '-e', `require('node:fs').writeFileSync(${JSON.stringify(marker)},'started')`, '--', '{receipt}'],
+    };
+    fx.modelsConfig.models['writable-reviewer'] = { executor: 'writable-reviewer-exec', model: 'fake-writable-reviewer' };
+    fx.modelsConfig.profiles.auditor.prefer = [...prefer];
+    writeJsonFile(fx.modelsPath, fx.modelsConfig);
+    const result = dualRun(fx);
+    assert.equal(result.status, 1, `${prefer.join('>')}: ${result.stdout}\n${result.stderr}`);
+    const payload = JSON.parse(result.stdout) as Record<string, any>;
+    assert.equal(payload.ok, false);
+    assert.equal(payload.error.code, 'reviewer_readonly_gate');
+    const state = readJsonFile(join(fx.stateDir, 'state.json'));
+    assert.equal(state.status, 'failed');
+    assert.equal(state.phase, 'reviewer');
+    assert.equal(state.code, 'reviewer_readonly_gate');
+    assert.match(state.message, /not read-only for role/);
+    assert.match(state.message, /writable-reviewer/);
+    const events = readEvents(fx);
+    assert.equal(events.length, 1, 'neither the read-only nor the writable reviewer candidate may start');
+    assert.equal(events[0]?.seat, 'builder');
+    assert.equal(existsSync(marker), false);
+    assert.equal(existsSync(join(fx.stateDir, 'reviewer-result.json')), false);
+    assert.equal(existsSync(join(fx.reviewerDir, fx.reviewerChangedPath)), false);
+  }
+});

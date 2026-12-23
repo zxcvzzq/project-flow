@@ -1,0 +1,33 @@
+{
+  "id": "pre-fix-red",
+  "argv": [
+    "node",
+    "--test",
+    "--test-name-pattern=no-estimate",
+    "tests/dual-seat.test.ts",
+    "tests/run.test.ts"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+  "started_at": "2026-12-23T11:53:19.595Z",
+  "duration_ms": 3565.785,
+  "exit_code": 1,
+  "signal": null,
+  "tests": 7,
+  "pass": 2,
+  "fail": 5,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/pre-fix-red.stdout.log",
+    "sha256": "317f5211625ca8b8b24dd6b42f8f982f1b1317102d68483addbf262db8809ab3",
+    "bytes": 37056
+  },
+  "stderr_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/pre-fix-red.stderr.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "note": "S_rework 78170af + appended tests; run.ts unfixed (F1 present). Expected red.",
+  "log_normalization": "Trailing whitespace and extra trailing blank lines stripped from captured stdout/stderr logs after the run so git diff --check passes; argv, cwd, exit_code, counts and duration are unchanged."
+}

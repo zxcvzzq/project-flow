@@ -1,0 +1,36 @@
+{
+  "id": "check-return-pre-rebase-failed",
+  "argv": [
+    "node",
+    "src/cli.ts",
+    "check-return",
+    "--task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.task.json",
+    "--receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.md",
+    "--base=78170af155bedc475b1affae1f5b72a9bedfc6c9",
+    "--json"
+  ],
+  "cwd": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01",
+  "note": "Pre-rebase failed check-return attempt (exit1 CR-05 receipt typo; old base 78170af, before S2 and scope revision) preserved as a real failed attempt; superseded by final check-return.",
+  "started_at": "2026-12-23T12:06:25.594Z",
+  "duration_ms": 376,
+  "exit_code": 1,
+  "signal": null,
+  "error": null,
+  "tests": 0,
+  "pass": 0,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "stdout_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/check-return-pre-rebase-failed.stdout.log",
+    "bytes": 734,
+    "sha256": "e199432aa7a5e2b788cdc77940e7e3478f49ceac7c7ce714b69b4359d6dc0db0"
+  },
+  "stderr_log": {
+    "path": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01-rework-01/docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/logs/check-return-pre-rebase-failed.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "log_normalization": "Trailing whitespace and extra trailing blank lines stripped from captured stdout/stderr logs after the run so git diff --check passes; argv, cwd, exit_code, counts and duration are unchanged."
+}
