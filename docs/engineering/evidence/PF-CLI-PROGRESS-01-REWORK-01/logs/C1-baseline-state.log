@@ -1,0 +1,12 @@
+cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01-rework-01
+date_utc: 2026-12-23T19:05:55Z
+HEAD: 8b4426569b1336e881be293895ef83eef510ff87
+TREE: efb068c27bbaaf0de66491796b434ddebf9873a0
+BRANCH: pf-cli-progress-01-rework-01
+S_REWORK: 8b4426569b1336e881be293895ef83eef510ff87
+old_D: 9594fc4d309aee813862b298e656c163a2f81bc0
+old_D_is_ancestor_of_S_REWORK: yes
+status_porcelain_lines: 1
+node: v24.14.1
+npm: 11.11.0
+eval_matrix_sha256: a984ec09a3a692ea7f7aac64f74e1fa90f14ee628edd581cfd8a8a0565857c32

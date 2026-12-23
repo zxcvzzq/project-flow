@@ -67,26 +67,41 @@ function sseBody(mode: UpstreamMode): string {
 }
 
 const FAKE_EXECUTOR_SOURCE = [
-  "import { writeFileSync } from 'node:fs';",
+  "import { renameSync, writeFileSync } from 'node:fs';",
   "import { createHash, randomUUID } from 'node:crypto';",
   "import { join } from 'node:path';",
+  "const markerDir = process.env.FAKE_MARKER_DIR;",
+  "const id = randomUUID();",
+  "const markerPath = join(markerDir, 'marker-' + id + '.json');",
+  "const writeMarkerAtomic = (value) => {",
+  "  const tmpPath = markerPath + '.tmp';",
+  "  writeFileSync(tmpPath, JSON.stringify(value, null, 2));",
+  "  renameSync(tmpPath, markerPath);",
+  "};",
+  "const startedAt = Date.now();",
+  "if (process.env.FAKE_EAGER_MARKER === '1') {",
+  "  writeMarkerAtomic({",
+  "    id, pid: process.pid, startedAt, endedAt: null,",
+  "    stdinBytes: 0, stdinSha256: createHash('sha256').update(Buffer.alloc(0)).digest('hex'), stdinDump: null,",
+  "    cwd: process.cwd(), HOME: process.env.HOME, DSH_HOME: process.env.DSH_HOME, TMPDIR: process.env.TMPDIR,",
+  "    envHasLeak: Object.prototype.hasOwnProperty.call(process.env, 'SHOULD_NOT_LEAK'),",
+  "    proxyUrl: process.env.FAKE_PROXY_URL ?? null, statuses: []",
+  "  });",
+  "}",
   "const chunks = [];",
   "process.stdin.on('data', (chunk) => chunks.push(chunk));",
   "process.stdin.on('end', async () => {",
   "  const stdin = Buffer.concat(chunks);",
-  "  const markerDir = process.env.FAKE_MARKER_DIR;",
-  "  const id = randomUUID();",
   "  const dumpName = 'stdin-' + id + '.bin';",
   "  writeFileSync(join(markerDir, dumpName), stdin);",
   "  const marker = {",
-  "    id, pid: process.pid, startedAt: Date.now(), endedAt: null,",
+  "    id, pid: process.pid, startedAt, endedAt: null,",
   "    stdinBytes: stdin.length, stdinSha256: createHash('sha256').update(stdin).digest('hex'), stdinDump: dumpName,",
   "    cwd: process.cwd(), HOME: process.env.HOME, DSH_HOME: process.env.DSH_HOME, TMPDIR: process.env.TMPDIR,",
   "    envHasLeak: Object.prototype.hasOwnProperty.call(process.env, 'SHOULD_NOT_LEAK'),",
   "    proxyUrl: process.env.FAKE_PROXY_URL ?? null, statuses: []",
   "  };",
-  "  const markerPath = join(markerDir, 'marker-' + id + '.json');",
-  "  const writeMarker = () => writeFileSync(markerPath, JSON.stringify(marker, null, 2));",
+  "  const writeMarker = () => writeMarkerAtomic(marker);",
   "  writeMarker();",
   "  const sleepMs = Number(process.env.FAKE_SLEEP_MS ?? '0');",
   "  if (sleepMs > 0) await new Promise((done) => setTimeout(done, sleepMs));",
@@ -699,7 +714,10 @@ test('executor timeout and nonzero exit are arm-level failures: every arm is att
   const shared = await getShared();
   shared.upstreamMode = 'ok';
   try {
-    const timeoutRun = await prepareAndRun(shared, { executorEnv: { FAKE_SLEEP_MS: '5000', FAKE_REQUESTS: '0' }, timeoutMs: 120 });
+    // Deterministic timeout fixture: FAKE_EXECUTOR_SOURCE writes an atomic eager marker at process
+    // start (before stdin end), sleeps far longer than the timeout, and 5000ms leaves ample room
+    // for Node v24 cold start under a loaded full-suite run.
+    const timeoutRun = await prepareAndRun(shared, { executorEnv: { FAKE_SLEEP_MS: '60000', FAKE_REQUESTS: '0', FAKE_EAGER_MARKER: '1' }, timeoutMs: 5000 });
     assert.equal(timeoutRun.result.globalStop, null);
     assert.equal(readMarkers(timeoutRun.markerDir).length, 8);
     for (const arm of timeoutRun.result.arms) {
