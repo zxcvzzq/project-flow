@@ -1,0 +1,274 @@
+{
+  "id": "PF-CLI-PROGRESS-01",
+  "title": "只读离线进度概览汇总 CLI（flow progress：从真实工程产物推导完成度、并行当前/下一项、最近审核单与通过率）",
+  "plan_version": 1,
+  "preparation_status": "prepared",
+  "depends_on_steps": [],
+  "role": "builder",
+  "owner": "builder-cli-progress-01",
+  "reviewer": "lead",
+  "risk": "L2",
+  "review_level": "L2",
+  "read_only": false,
+  "repo": {
+    "path": "/Applications/My_everything/dsh/project-flow",
+    "branch": "main",
+    "head": "bb8bc672c55b7d4cdb71a1672ea2e8a726f55362",
+    "tree": "a62e55542133746906b7133d977942528793db8f"
+  },
+  "objective": "按 docs/engineering/plans/next-phase-20261224/PLAN.md 冻结口径实现只读离线命令 `flow progress`：新增纯投影核心 src/core/progress.ts、只读命令模块 src/commands/progress.ts、在 src/cli.ts 中完成最小命令与帮助注册，并新增离线测试 tests/progress.test.ts。命令严格从仓库既有真实工程产物（docs/engineering/plans/** 索引或显式 --plan/--tasks、docs/engineering/tasks/*.task.json、交付-*.md、docs/engineering/review/审查-*.md、可选 agent-runs.jsonl 与只读 git HEAD）推算面板所需的客观进度数据（已完成/计划总数、并行波次与当前/下一项/后续待办任务、最近审核单、未采纳审计回执与审核通过率），以机器可读 --json 及简洁文本输出供 lead 手动驱动 dsh-genui 面板刷新。绝不新增人工维护的假进度文件，绝不硬编码任何任务 ID，不可可靠判断的项一律诚实返回 unknown 并说明原因；不碰 DSH UI/插件/MCP/定时器，不改既有核心与旧测试，不新增依赖，不调用真实模型/网络/宿主。",
+  "dependencies": [
+    "待 lead 审签并提交包含 docs/engineering/plans/next-phase-20261224/{PLAN,README}.md、本任务包/书与成对审计任务包/书 PF-CLI-PROGRESS-01-AUD 的冻结 setup 提交 S 后派工。",
+    "开工前必须核对 lead 派工提供的冻结基线 PF_SETUP_OID 与独立工作树绝对路径 PF_WORKTREE，确认 git status clean；缺绑定或工作树非 clean 立即停报 BLOCKED。",
+    "唯一口径权威：docs/engineering/plans/next-phase-20261224/PLAN.md §1–§2；若发现需修改除 src/cli.ts 以外的任何既有源码/测试/契约文件，立即停报 lead，严禁自行扩权。"
+  ],
+  "required_reading": [
+    {
+      "path": "AGENTS.md",
+      "section": "角色边界、写集、经验闭环、批次基线与硬规则"
+    },
+    {
+      "path": "skills/project-flow-builder/SKILL.md",
+      "section": "builder 施工、证据留存、十节回执与机械自检流程"
+    },
+    {
+      "path": "docs/engineering/plans/next-phase-20261224/PLAN.md",
+      "section": "§1 职责边界、§2 冻结 CLI 接口与全部数据推导口径"
+    },
+    {
+      "path": "src/cli.ts",
+      "section": "顶层 main() 路由、help <cmd> 快捷路由、USAGE 列表与 Notes、parseArgs 错参回退（唯一允许改动的既有源码文件）"
+    },
+    {
+      "path": "src/core/frontmatter.ts",
+      "section": "parseFrontMatter / FrontMatterError（只读复用，不修改）"
+    },
+    {
+      "path": "src/core/receipt.ts",
+      "section": "parseReceipt / findReceiptSection（只读复用，不修改）"
+    },
+    {
+      "path": "src/core/project-status.ts",
+      "section": "parseProvableVersionDate / pickLatestByVersionDate 日期裁决与 Fact 口径参照（只读不改）"
+    },
+    {
+      "path": "src/core/agent-runs.ts",
+      "section": "parseAgentRunLedgerText（可选只读复用检测 open attempts，不修改）"
+    },
+    {
+      "path": "src/commands/delivery-check.ts",
+      "section": "近期只读命令的 --json 通道纯净、严格参数解析与 GIT_OPTIONAL_LOCKS=0 实践参照（只读不改）"
+    },
+    {
+      "path": "tests/cli-automation-wiring.test.ts",
+      "section": "既有 CLI help 与子进程契约守卫断言（只读不改）"
+    }
+  ],
+  "allowed_paths": [
+    "src/core/progress.ts",
+    "src/commands/progress.ts",
+    "src/cli.ts",
+    "tests/progress.test.ts",
+    "docs/engineering/evidence/PF-CLI-PROGRESS-01/**",
+    "docs/engineering/tasks/交付-PF-CLI-PROGRESS-01.md"
+  ],
+  "forbidden_paths": [
+    ".git/**",
+    ".worktrees/**",
+    "src/core/project-status.ts",
+    "src/core/scorecard.ts",
+    "src/core/scorecard-lead.ts",
+    "src/core/scorecard-model.ts",
+    "src/core/receipt.ts",
+    "src/core/receipt-helper.ts",
+    "src/core/frontmatter.ts",
+    "src/core/task-package.ts",
+    "src/core/review.ts",
+    "src/core/agent-runs.ts",
+    "src/core/delivery-check.ts",
+    "src/core/task-preflight.ts",
+    "src/core/evidence-manifest.ts",
+    "src/core/exec-contract.ts",
+    "src/core/authoring.ts",
+    "src/core/authoring-source-evidence.ts",
+    "src/commands/project-status.ts",
+    "src/commands/scorecard.ts",
+    "src/commands/review.ts",
+    "src/commands/brief.ts",
+    "src/commands/dispatch.ts",
+    "src/commands/run.ts",
+    "src/commands/managed-job.ts",
+    "src/commands/task.ts",
+    "src/commands/check-return.ts",
+    "src/commands/delivery-check.ts",
+    "src/commands/task-preflight.ts",
+    "src/commands/evidence-manifest.ts",
+    "src/commands/exec-contract.ts",
+    "src/commands/receipt.ts",
+    "src/tools/**",
+    "tests/cli.test.ts",
+    "tests/json-contract.test.ts",
+    "tests/cli-automation-wiring.test.ts",
+    "tests/project-status.test.ts",
+    "tests/e1-four-entry.test.ts",
+    "tests/fixed-layout.test.ts",
+    "tests/fixed-layout-custody.test.ts",
+    "tests/run-evidence-runner.test.ts",
+    "tests/run-budget-evidence-runner.test.ts",
+    "plugin/**",
+    "skills/**",
+    "scripts/**",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".flow.json",
+    "gate.json",
+    "models.json",
+    "models.example.json",
+    "README.md",
+    "docs/DESIGN.md",
+    "docs/kit/**",
+    "docs/engineering/plans/**",
+    "docs/engineering/review/**",
+    "docs/engineering/ledger/**",
+    "docs/engineering/experience/**",
+    "docs/engineering/audit/**",
+    "docs/engineering/tasks/PF-CLI-PROGRESS-01.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-PROGRESS-01.md",
+    "docs/engineering/tasks/PF-CLI-PROGRESS-01-AUD.task.json",
+    "docs/engineering/tasks/任务书-PF-CLI-PROGRESS-01-AUD.md",
+    "docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-AUD.md",
+    "docs/engineering/evidence/PF-CLI-PROGRESS-01-AUD/**"
+  ],
+  "criteria": [
+    {
+      "id": "C1",
+      "statement": "纯核心、只读命令模块与 src/cli.ts 最小接线、帮助与错误契约。新增纯投影核心 src/core/progress.ts（无 fs/child_process/网络/壁钟副作用）与只读命令层 src/commands/progress.ts，导出 `export const PROGRESS_USAGE: string`、`export function runProgress(argv: string[]): number` 及程序化入口 `buildProgressReport(options)`；在 src/cli.ts 仅做最小接入（import、`help progress`、`case 'progress'`、`USAGE` 与 Notes、`parseArgs` 回退），不得改写任何既有命令的 USAGE 文案、逻辑或退出码，也不得触碰 `src/commands/{brief,dispatch,run,managed-job}.ts`。支持 `flow progress [--dir=<dir>] [--plan=<file-or-dir> | --tasks=<ID[,ID]>] [--review-scope=all|plan] [--review-limit=<n>] [--json]` 与 `--help`/`-h`/`help progress`（exit 0）。所有用法错误（未知 flag、重复 flag、空值、位置参数、`--plan` 与 `--tasks` 同时传入、非法 `--review-limit` / `--review-scope`、非法任务 ID）与输入错（缺失/不可读/非目录 `--dir`、缺失/不可读/非 UTF-8 显式 `--plan`、显式 `--tasks` 缺 `.task.json`）均 exit 2 且无 stack trace；`--json` 下 stdout 为单行 JSON 信封（含 `schemaVersion: 1`、`ok`、`command: \"progress\"`、`boundary: \"read-only-progress-projection\"`）且 stderr 严格为空（OP-002）。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01/C1-cli-and-contract.md"
+    },
+    {
+      "id": "C2",
+      "statement": "无人工假进度、无硬编码 ID 的计划发现、单任务状态机与并行波次/当前/下一项投影。严格按 PLAN.md §2.2–§2.3 实现：① 计划集合支持 `--tasks=<ID[,ID]>`、显式 `--plan=<file-or-dir>`（仅跳过围栏代码块提取显式 `docs/engineering/tasks/<ID>.task.json` 引用，不误抓正文背景提及的历史 ID；0 引用返回 `plan.state=\"unknown\"`）以及零参自动发现 `docs/engineering/plans/<dir>/{README,PLAN}.md`（按目录名唯一可证明日期选最新；0 候选、无日期多候选或最新日期并列均返回 `plan.state=\"unknown\"` 并列 `candidates`，绝不静默乱猜）。② 按 8 态（`completed` / `changes_requested` / `blocked` / `in_review` / `in_progress` / `ready` / `pending` / `unknown`）由真实 `.task.json`、`交付-*.md`、`审查-*.md` 与可选 `agent-runs.jsonl` 推导每个任务状态：支持直接 lead 审查采纳、整批/成对审计 via `depends_on_steps` 向下覆盖传播、成对审计在全部目标已 lead 采纳时的反向对齐、以及 builder 交付后即满足下游接线/审计交接就绪（并标 `upstreamAwaitingAdoption`）；缺失/损坏任务包或回执、同日审查冲突、依赖成环或计划外未决依赖一律诚实标 `unknown`。③ 基于 `depends_on_steps` 算拓扑 `wave` 与 `waves[]`，输出数组型 `current[]`、`next[]`（原生支持并行多任务与 `nextParallel`）与 `upcoming[]`，以及 `summary`（`plannedCount`/`completedCount` 在 `plan.state!==\"known\"` 时为 `null`、各态计数与 `completionRate` Fact）。源码中严禁硬编码任何具体批次任务 ID。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01/C2-plan-and-task-projection.md"
+    },
+    {
+      "id": "C3",
+      "statement": "最近审核单、未采纳审计回执、审核通过率 Fact 与只读确定性。严格按 PLAN.md §2.4–§2.5 实现：① 扫描 `docs/engineering/review/审查-*.md` 普通文件（`lstatSync`，跳过符号链接记 `SYMLINK_SKIPPED`，排除非 `审查-*.md` 杂项文件；缺 review 目录不报错记 `review_dir_missing`）；仅从可解析 frontmatter `status` 严格映射 `ACCEPTED` / `ACCEPTED_WITH_LIMITATION` / `CHANGES_REQUESTED` / `BLOCKED`（`SUPERSEDED`/`DRAFT`/`READY_FOR_REVIEW`/`TRIAL_NON_INDEPENDENT_REVIEW` 归 `excluded`；缺或坏 frontmatter 归 `unknown`，绝不从散文猜测）。② `reviews.recent[]` 仅按可证明 `YYYY-MM-DD` 日期降序、同日按 POSIX 相对路径升序（严禁用 `mtime`），受 `--review-limit`（默认 5）与 `--review-scope=all|plan` 控制；另输出 `reviews.unadoptedAuditReceipts[]` 且不混入通过率分母。③ `reviews.passRate` 完整报告 `value`、`percent`、`state`（`denominator===0` → `unknown`/`null`；`unknownCount>0` → `partial`；否则 `known`）、`numerator`、`denominator`、`strictAcceptedCount`、`acceptedWithLimitationCount`、`changesRequestedCount`、`blockedCount`、`excludedCount`、`unknownCount`、`totalReviewFiles`、`reason`。④ 不输出壁钟时间，`asOf` 仅只读 `git --no-optional-locks rev-parse HEAD`（`GIT_OPTIONAL_LOCKS=0`，非 git 目录为 `\"unknown\"`）；同目录树重复运行 stdout 逐字节相等；正常/`unknown`/exit 2 三路径前后全目录 SHA-256 快照证明零写入副作用。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01/C3-reviews-passrate-readonly.md"
+    },
+    {
+      "id": "C4",
+      "statement": "离线测试、先红后绿原件落仓、定向回归与 OP-008 独占全量门禁。新增 tests/progress.test.ts（仅 Node 内置 `node:test`/`node:assert` 与临时目录/临时 git 仓，无网络/真实模型/新依赖），至少 22 个独立 test 覆盖：帮助与 `help progress`；真实 CLI 子进程全生命周期推演（6 任务多波次 0/6 → 并行中段 → Wave 2 就绪 → 审计就绪 → 审计已交待 lead 采纳 → 6/6 完成；2 任务成对批次含 `审查-<builder>` 反向对齐；`CHANGES_REQUESTED`/`BLOCKED` 传播）；`--tasks`、`--plan`（目录/文件/围栏忽略/0 引用 `unknown`）与零参自动发现（最新唯一胜出、同日并列 `unknown`、无日期多候选 `unknown`、0 候选 `unknown`）；`agent-runs.jsonl` 打开尝试与坏行容错；环依赖/坏任务包/坏回执/同日冲突审查 → `unknown`；审核单排序与 `mtime` 无关、`--review-scope=plan|all`、`--review-limit`、缺 frontmatter → `partial`/`unknown`、0 决定 → `unknown`（非 0/NaN）、未采纳审计回执不重复计入通过率；符号链接跳过；对仓库真实 `docs/engineering/plans/next-phase-20261223` 的只读冒烟（确认 6/6 完成且源码无硬编码 ID）；重复运行逐字节一致与三路径前后目录 SHA-256 零写入快照；全部 exit 2 错参/输入矩阵（无 stack 且 `--json` stderr 空）。先写测试并运行记录真实首红（exit 1）→ 实现后同命令转绿（exit 0），并将首红/后绿/定向回归/typecheck/docs:check/全量门禁原始日志全部持久保存到 `docs/engineering/evidence/PF-CLI-PROGRESS-01/`（不留在临时目录）。通过定向回归 `node --test tests/progress.test.ts tests/cli.test.ts tests/json-contract.test.ts tests/cli-automation-wiring.test.ts tests/run-evidence-runner.test.ts tests/run-budget-evidence-runner.test.ts tests/e1-four-entry.test.ts tests/project-status.test.ts`、`npm run typecheck`、`npm run docs:check` 与 OP-008 独占 `npm run check`（exit 0 + 进程采样）。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01/C4-tests-and-full-check.md"
+    },
+    {
+      "id": "C5",
+      "statement": "窄写集、机械自检、十节回执与本地交付提交。相对 `${PF_SETUP_OID:?}` 的 `git diff --name-status --no-renames` 严格仅含 allowed_paths 六类路径，无新增依赖/符号链接/二进制，未改任何既有核心/旧测试/计划/审查/plugin/skills，`git diff --check ${PF_SETUP_OID:?}` exit 0。实跑 `node src/cli.ts task validate`、`node src/cli.ts task preflight`、`node src/cli.ts receipt check` 与 `node src/cli.ts delivery check --task=docs/engineering/tasks/PF-CLI-PROGRESS-01.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-PROGRESS-01.md --base=${PF_SETUP_OID:?} --json` 全部 exit 0；十节回执完整写齐未验证、自决、经验闭环与本次发现，状态仅标 `READY_FOR_REVIEW`，在独立交付分支本地 commit，绝不触碰 main/gate/push。",
+      "evidence": "docs/engineering/evidence/PF-CLI-PROGRESS-01/C5-scope-and-delivery.md"
+    }
+  ],
+  "non_goals": [
+    "不新增任何人工维护的 progress.json / status.yaml 假进度文件，不把具体任务 ID 硬编码进产品源码。",
+    "不修改 DSH UI、dsh-genui、plugin/mcp-server.mjs、skills/**，不新增 MCP 工具、后台定时器或守护进程。",
+    "不修改除 src/cli.ts 以外的任何既有 src/core/*、src/commands/*、src/tools/* 或既有测试文件。",
+    "不调用真实模型、网络或宿主服务，不新增 npm 依赖，不执行自动审批/派工/gate/commit/push。"
+  ],
+  "estimate": {
+    "minutes": 90,
+    "extensionMinutes": 45,
+    "basis": "参考近期同类只读 CLI 命令（delivery-check / task-preflight / evidence-manifest）规模：新增 1 个纯投影核心、1 个只读命令模块、src/cli.ts 最小接线与 >=22 离线测试，全离线无真实模型。",
+    "confidence": "high"
+  },
+  "delivery": {
+    "requireCommit": true,
+    "checkReturn": true,
+    "base": "HEAD"
+  },
+  "output_schema": {
+    "sections": [
+      "一句话结果",
+      "变更文件",
+      "逐条判据结论",
+      "验证证据",
+      "未验证",
+      "自决记录",
+      "需要人工复核",
+      "需要决定",
+      "经验系统交付检查",
+      "本次发现"
+    ],
+    "receipt": "docs/engineering/tasks/交付-PF-CLI-PROGRESS-01.md",
+    "format": "delivery_receipt",
+    "status_values": [
+      "READY_FOR_REVIEW",
+      "DONE_WITH_UNVERIFIED",
+      "BLOCKED"
+    ],
+    "max_words": 3000
+  },
+  "experience": {
+    "note": "2026-12-24 在仓库根只读执行三源 `lesson suggest --include-kit`（builder + src/commands + 兼容；builder + src/core + 测试；auditor + 证据；均 exit 0）：operator.state=ok（entries=12），project 命中 L-001，kit.state=unavailable（/Applications/My_everything/dsh/多Agent动态并行工程启动包/06-通用经验 不存在，未检索，不称无匹配）。选入 L-001、OP-002、OP-008；拒绝 OP-003、OP-009、OP-012。",
+    "candidates": [
+      {
+        "id": "L-001",
+        "rule": "跨入口复用判定时，先加“同一份无记录输入分别跑两个入口”的一致性测试，再考虑抽共享纯函数；只复制条件分支必须可见、可测、可回收。",
+        "why": "`flow progress` 的核心投影须全部收敛在纯模块 src/core/progress.ts，并与仓库真实 `frontmatter` / `receipt` / `agent-runs` 解析口径一致，确保程序化入口与 CLI 入口无判定漂移。",
+        "hit": "project; tag 测试",
+        "evidence": "project ledger L-001；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      },
+      {
+        "id": "OP-002",
+        "rule": "新增非阻断 warning 前先枚举 stderr 消费者（透传层、“无警告”夹具、空 stderr 断言），给夹具补“显式无”内容再落实现；不要把“不改退出码”当成“无兼容成本”。",
+        "why": "`flow progress --json` 供 lead 直接解析并渲染 GenUI 面板，正常观测、存在 `unknown` 项以及 exit 2 错误时 stderr 必须严格为空，非阻断诊断一律结构化进 JSON `diagnostics[]`。",
+        "hit": "operator; tag 兼容",
+        "evidence": "operator ledger OP-002；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/commands --tag=兼容 --limit=6 --json`"
+      },
+      {
+        "id": "OP-008",
+        "rule": "全量测试门禁必须在独占且无重复进程的负载环境下运行；每次只保留一个全量 check 进程，其余会话先等待或分时复跑，失败时先核对并发进程再归因代码",
+        "why": "提交前跑 `npm run check` 必须先采样确认无并发测试进程，避免共享主机抖动污染结果。",
+        "hit": "operator; tag 测试",
+        "evidence": "operator ledger OP-008；2026-12-24 `lesson suggest --include-kit --role=builder --path=src/core --tag=测试 --limit=6 --json`"
+      }
+    ],
+    "rejected": [
+      {
+        "id": "OP-003",
+        "reason": "linked worktree git hooks 安装路径经验；本任务严格只读，不操作 git hooks。"
+      },
+      {
+        "id": "OP-009",
+        "reason": "封存临时锁文件与清单写入顺序经验；本任务严格只读，不写任何锁或清单文件。"
+      },
+      {
+        "id": "OP-012",
+        "reason": "预算 reserve/begin/settle 生命周期经验；本任务不涉及运行预算闸。"
+      }
+    ]
+  },
+  "doc_impact": {
+    "note": "本任务仅新增只读进度投影核心/命令/离线测试及 src/cli.ts 内置帮助与路由注册；计划与设计口径已在 setup 阶段的 docs/engineering/plans/next-phase-20261224/PLAN.md 冻结，本任务不改 README、docs/DESIGN.md、AGENTS.md、skills 或 plugin。"
+  },
+  "decision": {
+    "needs": "lead",
+    "blocking": true,
+    "question": "是否审签 PF-CLI-PROGRESS-01 与成对审计任务 PF-CLI-PROGRESS-01-AUD，冻结 setup 提交 S 并按 PLAN.md 口径派工？",
+    "options": [
+      "A（签收并冻结 setup S 后派发 PF-CLI-PROGRESS-01；交付后再绑定 D/S 派发 PF-CLI-PROGRESS-01-AUD）",
+      "B（调整 PLAN.md 中的计划自动发现、审核单分母或字段口径后再签收）"
+    ],
+    "recommendation": "A：零新增假进度文件、零硬编码 ID、与现有任务/回执/审查单无缝衔接，并诚实输出 unknown，可直接支撑 lead 刷新 GenUI 进度面板。",
+    "consequence": "签收仅授权离线实现与交付 READY_FOR_REVIEW，不等于已验收或放行合入 main；须经独立审计 PF-CLI-PROGRESS-01-AUD 验收后由 lead 裁决。"
+  },
+  "authoring": {
+    "seat": "agy neon xhigh",
+    "output_ref": "agy-neon-xhigh/PF-CLI-PROGRESS-01/v1",
+    "content_sha256": "4ff06065a57785b698bf8c426166dd27f582007e2374668975d31ec2ef33a0d8",
+    "waiver": {
+      "approval_ref": "owner-session-2026-12-23-planner-agy-neon-xhigh (负责人2026-12-23会话指示改用 agy neon xhigh 做 planner)",
+      "reason": "负责人 2026-12-23 在会话中明确指示：『之后planner 没有astra了，用agy的neon xhigh做planner吧』。本任务包与任务书由 agy neon xhigh 实际起草，不冒充 Astra，亦不替代 lead 审签、独立审计或 gate。",
+      "substitute": "agy neon xhigh"
+    }
+  }
+}
