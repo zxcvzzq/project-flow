@@ -1,0 +1,26 @@
+CWD: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01-rework-01
+CMD: node --test tests/eval-matrix.test.ts
+START: 2026-12-23T20:07:59Z
+✔ prepare creates 8 fixed clean clones, runtimes and the 8 actual prompts with hash/byte records (28182.835334ms)
+✔ prepare rejects frozen input hash drift before creating any clone (2.933292ms)
+✔ prepare rejects an existing clone whose HEAD or cleanliness drifted (169.026833ms)
+✔ run preflight drift in any prompt/runtime/frozen file/clone rejects before any begin, ledger or spawn (11782.130583ms)
+✔ happy path: 8 arms get raw prompt stdin, fresh isolated HOME/DSH_HOME, begin -> executor -> seal -> verify and honest metrics (8543.849041ms)
+✔ metrics unknown: missing upstream usage settles worst-case, never zero and never success (8495.090083ms)
+✔ single-arm budget_truncated stops only that arm: every arm is still attempted and the matrix continues (8808.536167ms)
+✔ global total cap refusal before the next arm stops the whole matrix and marks remaining arms not_run (5330.324958ms)
+✔ provider auth failure stops the whole matrix; vendor quota failure stops it the same way (10374.215458ms)
+✔ executor timeout and nonzero exit are arm-level failures: every arm is attempted and the matrix does not stop (56540.28725ms)
+✔ seal failure or verify integrity failure stops the entire matrix and records the failed arm (10042.308584ms)
+✔ run refuses existing results or ledger before any begin/spawn, and the CLI prepare/run entry points work (18254.0565ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173428.183833
+EXIT: 0
+ELAPSED_S: 173
+END: 2026-12-23T20:10:52Z

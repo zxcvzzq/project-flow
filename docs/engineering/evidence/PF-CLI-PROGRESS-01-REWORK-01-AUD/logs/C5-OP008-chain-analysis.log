@@ -1,0 +1,7 @@
+mid_samples 17
+matching_lines 197
+unique_pids 64
+root_env [(39146, 39125)]
+top_level_entries_with_ppid_outside_match_set
+  (39146, 39125, '/usr/bin/time -p npm run check')
+outside_chain_count 0

@@ -1,0 +1,67 @@
+== cwd
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01-rework-01
+== numstat S..D tests/eval-matrix.test.ts
+25	7	tests/eval-matrix.test.ts
+== assert count S
+203
+== assert count D
+203
+== added/removed assertion lines in S..D diff (expect only marker of command lines; none)
+== FAKE_EAGER_MARKER occurrences in D
+82:  "if (process.env.FAKE_EAGER_MARKER === '1') {",
+720:    const timeoutRun = await prepareAndRun(shared, { executorEnv: { FAKE_SLEEP_MS: '60000', FAKE_REQUESTS: '0', FAKE_EAGER_MARKER: '1' }, timeoutMs: 5000 });
+== timeout test D lines 716-742
+  try {
+    // Deterministic timeout fixture: FAKE_EXECUTOR_SOURCE writes an atomic eager marker at process
+    // start (before stdin end), sleeps far longer than the timeout, and 5000ms leaves ample room
+    // for Node v24 cold start under a loaded full-suite run.
+    const timeoutRun = await prepareAndRun(shared, { executorEnv: { FAKE_SLEEP_MS: '60000', FAKE_REQUESTS: '0', FAKE_EAGER_MARKER: '1' }, timeoutMs: 5000 });
+    assert.equal(timeoutRun.result.globalStop, null);
+    assert.equal(readMarkers(timeoutRun.markerDir).length, 8);
+    for (const arm of timeoutRun.result.arms) {
+      assert.equal(arm.status, 'executor_timeout');
+      assert.equal(arm.executor?.timedOut, true);
+      assert.ok(arm.errors.some((error) => error.code === 'EXECUTOR_TIMEOUT'));
+      assert.equal(arm.budget?.armSettledU, 0);
+    }
+    const exitRun = await prepareAndRun(shared, { executorEnv: { FAKE_EXIT: '3', FAKE_REQUESTS: '1' } });
+    assert.equal(exitRun.result.globalStop, null);
+    assert.equal(readMarkers(exitRun.markerDir).length, 8);
+    for (const arm of exitRun.result.arms) {
+      assert.equal(arm.status, 'executor_failed');
+      assert.equal(arm.executor?.exitCode, 3);
+      assert.ok(arm.errors.some((error) => error.code === 'EXECUTOR_EXIT_NONZERO'));
+      assert.equal(arm.runEvidence?.verificationStatus, 'verified');
+      assert.equal(arm.runEvidence?.classification, 'failure');
+      assert.equal(arm.runEvidence?.verifyExitCode, 0);
+    }
+    assert.equal(exitRun.result.ledger.summary?.spent, 8 * OK_CHARGE);
+  } finally {
+    shared.upstreamMode = 'ok';
+== src+progress.test diff old D..D count
+       0
+== src+progress.test diff S..D count
+       0
+== other test files changed S..D count
+       0
+== readMarkers glob / marker contract lines
+function readMarkers(markerDir: string): any[] {
+  if (!existsSync(markerDir)) return [];
+  return readdirSync(markerDir)
+    .filter((name) => name.startsWith('marker-') && name.endsWith('.json'))
+    .map((name) => JSON.parse(readFileSync(join(markerDir, name), 'utf8')));
+}
+== other marker/stdin assertion lines (unchanged file)
+85:  "    stdinBytes: 0, stdinSha256: createHash('sha256').update(Buffer.alloc(0)).digest('hex'), stdinDump: null,",
+87:  "    envHasLeak: Object.prototype.hasOwnProperty.call(process.env, 'SHOULD_NOT_LEAK'),",
+88:  "    proxyUrl: process.env.FAKE_PROXY_URL ?? null, statuses: []",
+99:  "    stdinBytes: stdin.length, stdinSha256: createHash('sha256').update(stdin).digest('hex'), stdinDump: dumpName,",
+101:  "    envHasLeak: Object.prototype.hasOwnProperty.call(process.env, 'SHOULD_NOT_LEAK'),",
+102:  "    proxyUrl: process.env.FAKE_PROXY_URL ?? null, statuses: []",
+112:  "      marker.statuses.push(response.status);",
+115:  "      marker.statuses.push('fetch_error:' + String(error));",
+120:  "  const summary = { stdinBytes: stdin.length, stdinSha256: marker.stdinSha256, cwd: marker.cwd, home: marker.HOME, dshHome: marker.DSH_HOME, statuses: marker.statuses };",
+561:      assert.equal(marker.stdinSha256, entry.promptSha256);
+562:      assert.equal(marker.stdinBytes, entry.promptBytes);
+563:      assert.ok(readFileSync(join(markerDir, marker.stdinDump)).equals(readFileSync(entry.promptPath)));
+564:      assert.equal(marker.envHasLeak, false);

@@ -1,0 +1,27 @@
+== audit setup base in main
+cwd=/Applications/My_everything/dsh/project-flow
+head=af133819f91e3507374043e1e46fc83fd40426df
+status_porcelain_lines=1
+status_porcelain:
+?? docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01-AUD/logs/C1-binding-and-ancestry.log
+== worktree
+cwd=/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01-rework-01
+worktree_head=ae3486eda3f6f6e827505018ecbe0166467414a0
+worktree_head_tree=b00449906bfe12b598261ffcd06a24c4c4a2df4c
+bound_D_tree=b00449906bfe12b598261ffcd06a24c4c4a2df4c
+branch=pf-cli-progress-01-rework-01
+status_porcelain_lines=0
+status_porcelain:
+D_parent=8b4426569b1336e881be293895ef83eef510ff87
+oldD_ancestor_of_S=0
+S_ancestor_of_D=0
+D_ancestor_of_main=1
+main_head=af133819f91e3507374043e1e46fc83fd40426df
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01-rework-01
+HEAD ae3486eda3f6f6e827505018ecbe0166467414a0
+branch refs/heads/pf-cli-progress-01-rework-01
+
+worktree /Applications/My_everything/dsh/project-flow/.worktrees/pf-dual-seat-workflow-01
+HEAD 7ecb548ac10778d6201ccdfc41cf11b5e23d5afc
+D_commit=ae3486eda3f6f6e827505018ecbe0166467414a0 8b4426569b1336e881be293895ef83eef510ff87 fix(test): stabilize eval-matrix timeout fixture with eager marker (PF-CLI-PROGRESS-01-REWORK-01)
+S_commit=8b4426569b1336e881be293895ef83eef510ff87 9594fc4d309aee813862b298e656c163a2f81bc0 chore(pf): freeze flow-progress rework setup on rework branch

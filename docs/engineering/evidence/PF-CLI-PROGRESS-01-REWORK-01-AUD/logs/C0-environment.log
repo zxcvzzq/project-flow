@@ -1,0 +1,20 @@
+== date
+2026-12-23T19:50:54Z
+Thu Dec 24 03:50:54 CST 2026
+== node/npm
+v24.14.1
+11.11.0
+== HEAD
+ae3486eda3f6f6e827505018ecbe0166467414a0
+== tree
+b00449906bfe12b598261ffcd06a24c4c4a2df4c
+== branch
+pf-cli-progress-01-rework-01
+== status porcelain (lines)
+       0
+== sha256 test file
+6121c4e3b3fb1fd7555f18b399e13f13cad8f58b01214c6f1f2550df91ee5acf  tests/eval-matrix.test.ts
+== sha256 progress test
+7e6786636534b23364df7268313c8b58cca8be7a209811f85469077838918b07  tests/progress.test.ts
+== sha256 src files count
+     137

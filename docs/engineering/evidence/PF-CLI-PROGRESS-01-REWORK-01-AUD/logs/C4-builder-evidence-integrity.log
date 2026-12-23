@@ -1,0 +1,112 @@
+== main HEAD
+af133819f91e3507374043e1e46fc83fd40426df
+== main status before (audit writes only; expected untracked evidence dir)
+?? docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01-AUD/
+== old audit evidence existence in main
+-rw-r--r--@ 1 zhuzhaoqi  staff  327571 Dec 24 02:54 docs/engineering/evidence/PF-CLI-PROGRESS-01-AUD/logs/C5-full-check.log
+-rw-------@ 1 zhuzhaoqi  staff   15552 Dec 24 02:58 docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-AUD.md
+== old failure evidence tail
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  7 !== 8
+  
+      at TestContext.<anonymous> (file:///Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01/tests/eval-matrix.test.ts:704:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 8,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+real 503.25
+user 1620.38
+sys 526.51
+FULL_CHECK_EXIT=1
+== old evidence unchanged vs audit setup A
+       0
+== old full-check sha256 current vs git blob
+a3d0e88db3f47d6351c95fd44e13417ba82e5aede45124cbac0bf64007eab2dd  docs/engineering/evidence/PF-CLI-PROGRESS-01-AUD/logs/C5-full-check.log
+a3d0e88db3f47d6351c95fd44e13417ba82e5aede45124cbac0bf64007eab2dd  -
+== D tree evidence inventory
+committed_evidence_file_count=57
+committed_evidence_nonedoc_count=5
+committed_log_count=52
+== referenced /tmp strings in builder docs/logs
+== builder C4 full-check summary
+ℹ tests 2695
+ℹ pass 2695
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 513300.450833
+real 514.58
+FULL_CHECK_EXIT=0
+== builder C4 full-check failing marker count
+0
+== builder C3 targeted summary
+run=01 exit=0 seconds=84
+run=02 exit=0 seconds=86
+run=03 exit=0 seconds=83
+run=04 exit=0 seconds=85
+run=05 exit=0 seconds=87
+run=06 exit=0 seconds=85
+run=07 exit=0 seconds=84
+run=08 exit=0 seconds=83
+run=09 exit=0 seconds=83
+run=10 exit=0 seconds=82
+ALL_TEN_DONE
+== builder C3 eval-matrix summary
+run=01 exit=0 seconds=173
+run=02 exit=0 seconds=173
+run=03 exit=0 seconds=172
+ALL_THREE_DONE
+== builder pre-ps staging split
+   1 ??
+  28 A 
+   1 M 
+?? docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-pre-ps.log
+== D test-file sha256
+6121c4e3b3fb1fd7555f18b399e13f13cad8f58b01214c6f1f2550df91ee5acf  tests/eval-matrix.test.ts
+== C4 pre-ps head
+date_utc: 2026-12-23T19:35:32Z
+HEAD: 8b4426569b1336e881be293895ef83eef510ff87
+test_sha256: 6121c4e3b3fb1fd7555f18b399e13f13cad8f58b01214c6f1f2550df91ee5acf
+status_porcelain_lines: 30
+staged_summary:
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C1-baseline-and-root-cause.md
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C2-minimal-fixture-fix.md
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C3-stability-and-regression.md
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C1-baseline-state.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C1-prefix-timeout-fixture-run1.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-fixture-fix-stats.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-fixture-fix.diff
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-postfix-timeout-fixture-run1.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-docs-check.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-01.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-02.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-03.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-summary.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-pre-repeat-ps.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-regression-summary.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-regression.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-01.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-02.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-03.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-04.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-05.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-06.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-07.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-08.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-09.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-10.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-summary.log
+A  docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-typecheck.log
+M  tests/eval-matrix.test.ts
+?? docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-pre-ps.log
+ps_matches:
+== C4 OP008 summary
+{"mid_samples":17,"matching_lines":191,"unique_pids":63,"outside_chain":[]}
+{"preMatches":0,"postMatches":0}

@@ -1,0 +1,11 @@
+CWD: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01-rework-01
+CMD: npm run docs:check
+START: 2026-12-23T20:14:06Z
+
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+EXIT: 0
+ELAPSED_S: 0
+END: 2026-12-23T20:14:06Z

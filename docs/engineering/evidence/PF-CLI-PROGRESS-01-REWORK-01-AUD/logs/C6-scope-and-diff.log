@@ -1,0 +1,147 @@
+== cwd
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01-rework-01
+== HEAD / tree
+ae3486eda3f6f6e827505018ecbe0166467414a0
+b00449906bfe12b598261ffcd06a24c4c4a2df4c
+== git status --porcelain (should be empty)
+== git -c core.quotePath=false diff --name-status --no-renames S D
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C1-baseline-and-root-cause.md
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C2-minimal-fixture-fix.md
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C3-stability-and-regression.md
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C4-exclusive-full-check.md
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C5-scope-and-delivery.md
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C1-baseline-state.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C1-prefix-timeout-fixture-run1.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-fixture-fix-stats.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-fixture-fix.diff
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-postfix-timeout-fixture-run1.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-docs-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-01.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-02.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-03.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-summary.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-pre-repeat-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-regression-summary.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-regression.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-01.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-02.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-03.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-04.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-05.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-06.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-07.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-08.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-09.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-10.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-summary.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-typecheck.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-01-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-02-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-03-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-04-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-05-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-06-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-07-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-08-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-09-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-10-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-11-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-12-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-13-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-14-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-15-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-16-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-17-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-post-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-pre-ps.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-summary.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-full-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-check-return.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-delivery-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-receipt-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-scope-check.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-task-preflight.log
+A	docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-task-validate.log
+A	docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-REWORK-01.md
+M	tests/eval-matrix.test.ts
+== allowed-path classification
+changed_total 59
+outside_allowed []
+evidence_paths 57
+receipt_in_scope True
+tests_changed ['tests/eval-matrix.test.ts']
+== git diff --check S D
+git_diff_check_exit=0
+== git diff --summary S D (mode/rename/symlink)
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C1-baseline-and-root-cause.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C2-minimal-fixture-fix.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C3-stability-and-regression.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C4-exclusive-full-check.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/C5-scope-and-delivery.md
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C1-baseline-state.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C1-prefix-timeout-fixture-run1.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-fixture-fix-stats.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-fixture-fix.diff
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C2-postfix-timeout-fixture-run1.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-docs-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-01.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-02.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-run-03.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-eval-matrix-full-summary.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-pre-repeat-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-regression-summary.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-regression.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-01.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-02.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-03.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-04.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-05.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-06.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-07.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-08.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-09.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-run-10.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-targeted-timeout-summary.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C3-typecheck.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-01-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-02-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-03-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-04-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-05-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-06-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-07-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-08-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-09-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-10-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-11-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-12-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-13-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-14-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-15-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-16-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-mid-17-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-post-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-pre-ps.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-OP008-summary.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C4-full-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-check-return.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-delivery-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-receipt-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-scope-check.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-task-preflight.log
+ create mode 100644 docs/engineering/evidence/PF-CLI-PROGRESS-01-REWORK-01/logs/C5-task-validate.log
+ create mode 100644 "docs/engineering/tasks/\344\272\244\344\273\230-PF-CLI-PROGRESS-01-REWORK-01.md"
+summary_exit=0
+== binary numstat entries (- -)
+       0
+== symlink entries among changed paths in D tree
+symlink_scan_done
+== src + tests/progress.test.ts diff count
+       0
+== dependency manifest diff
+== tests other than eval-matrix
+       0
+== diffstat tail
+ ...44\344\273\230-PF-CLI-PROGRESS-01-REWORK-01.md" |  138 +
+ tests/eval-matrix.test.ts                          |   32 +-
+ 59 files changed, 4009 insertions(+), 7 deletions(-)

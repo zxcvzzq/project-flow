@@ -1,0 +1,5 @@
+=== check-return
+CWD: /Applications/My_everything/dsh/project-flow
+COMMAND: node src/cli.ts check-return --task=docs/engineering/tasks/PF-CLI-PROGRESS-01-REWORK-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-REWORK-01-AUD.md --base=af133819f91e3507374043e1e46fc83fd40426df --json
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-REWORK-01-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-CLI-PROGRESS-01-REWORK-01-AUD.md","line":95}]}
+EXIT=0

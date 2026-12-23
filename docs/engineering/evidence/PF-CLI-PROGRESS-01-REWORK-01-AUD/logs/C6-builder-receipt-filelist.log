@@ -1,0 +1,6 @@
+declared_count 58
+actual_excluding_receipt_count 58
+declared_missing_from_actual []
+actual_missing_from_declared []
+declared_duplicates 0
+all_declared_within_builder_allowed True

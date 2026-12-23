@@ -1,0 +1,24 @@
+CWD: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-progress-01-rework-01
+HEAD: ae3486eda3f6f6e827505018ecbe0166467414a0
+TREE: b00449906bfe12b598261ffcd06a24c4c4a2df4c
+COMMAND: /usr/bin/time -p npm run check
+EXIT: 0
+MID_SAMPLES: 17
+PRE_MATCHES: 0
+POST_MATCHES: 0
+PRE_HEAD: ae3486eda3f6f6e827505018ecbe0166467414a0
+WORKTREE_STATUS_LINES_AFTER: 0
+=== test summary ===
+ℹ tests 2695
+ℹ suites 0
+ℹ pass 2695
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 527428.765166
+real 528.60
+user 1617.16
+sys 527.81
+FULL_CHECK_EXIT=0
+OP008_SCRIPT_DONE
