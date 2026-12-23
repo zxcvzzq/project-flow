@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "taskId": "PF-TOKEN-02-EVAL-01-T4",
+  "ok": true,
+  "checks": [
+    {
+      "name": "export listTaskIds",
+      "ok": true
+    },
+    {
+      "name": "sorted ids, ignores non-task files",
+      "ok": true
+    },
+    {
+      "name": "duplicate ids retained",
+      "ok": true
+    },
+    {
+      "name": "CLI JSON success",
+      "ok": true
+    },
+    {
+      "name": "CLI unknown option exit 2",
+      "ok": true
+    },
+    {
+      "name": "malformed task throws",
+      "ok": true
+    },
+    {
+      "name": "CLI malformed task exit 2 no stack",
+      "ok": true
+    }
+  ]
+}

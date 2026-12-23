@@ -1,0 +1,1 @@
+Warning: EXP-01: ## 本次发现 does not close the experience loop; write one complete "无新增…" declaration or a same-line disposition with an action (采纳/未采纳) and a full source ID (OP-/L-/KIT-/GEN-/LESSON-GEN-…), e.g. "- 采纳 L-001：用同一夹具核对两个入口。". Hint only: findings/summary and the exit code are unchanged; a reviewer still needs to trace each injected candidate to its disposition.
