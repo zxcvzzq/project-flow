@@ -1,0 +1,4 @@
+# command: node src/cli.ts check-return --task=docs/engineering/tasks/PF-PLANNER-INTAKE-01-AUD.task.json --receipt=docs/engineering/tasks/交付-PF-PLANNER-INTAKE-01-AUD.md --base=43d6f2e2d28bad53ed7cf937ea854d3f1650385d --json
+# cwd: /Applications/My_everything/dsh/project-flow
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":1},"findings":[{"rule":"CR-12","severity":"warning","message":"declared in ## 变更文件 but not actually changed: `docs/engineering/tasks/交付-PF-PLANNER-INTAKE-01-AUD.md`","hint":"Remove that path from ## 变更文件, or confirm whether --base points at the intended starting point","path":"docs/engineering/tasks/交付-PF-PLANNER-INTAKE-01-AUD.md","line":33}]}
+# exit: 0

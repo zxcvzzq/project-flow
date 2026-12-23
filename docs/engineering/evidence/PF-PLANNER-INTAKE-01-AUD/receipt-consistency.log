@@ -1,0 +1,18 @@
+--- front matter ---
+title: 交付记录 · PF-PLANNER-INTAKE-01 E4 最小离线 planner intake 只读投影
+doc_type: delivery_receipt
+status: READY_FOR_REVIEW
+owner: builder-planner-intake-01
+last_verified: 2026-12-23
+verified_against: 9e676323973c41ea10025dcb8c2ed3b05cb88b03
+listed=25 actual=26 missing=["docs/engineering/tasks/交付-PF-PLANNER-INTAKE-01.md"] extra=[]
+headings=["一句话结果","变更文件","逐条判据结论","验证证据","未验证","自决记录","需要人工复核","需要决定","经验系统交付检查","本次发现"]
+missing_headings=[]
+## 未验证 @line 70: 
+## 自决记录 @line 74: 
+## 需要人工复核 @line 85: 
+## 需要决定 @line 89: 
+## 经验系统交付检查 @line 93: 
+## 本次发现 @line 99: 
+receipt sha256=1da5084080045572984657b7221d5dbfe017ff926c7514e7a8ba54ad79a1eef3
+# note: D receipt does not list itself; check-return excludes the receipt path from actual changes. Declared 25 == actual 25 excluding receipt; original-check-return exit0 with warnings 0.

@@ -1,0 +1,53 @@
+# PF-PLANNER-INTAKE-01-AUD final state (after all evidence and receipt written, before own check-return)
+# sampled_at: 2026-12-23T16:14:32+0800
+--- main HEAD/tree ---
+43d6f2e2d28bad53ed7cf937ea854d3f1650385d
+cba7faefdc38c4a3a3b7691b7eb70dcdb2aced67
+--- main status -uall (all untracked AUD paths) ---
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/C1-scope-and-baseline.md
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/C2-cli-and-contract.md
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/C3-projection-rules.md
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/C4-readonly-and-errors.md
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/C5-tests-and-full-check.md
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/C6-delivery-and-verdict.md
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/aud-receipt-helper.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/aud-task-validate.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/baseline-initial.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/cli-diff.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/docs-check.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/final-state.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/full-check-processes-mid.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/full-check-processes-post.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/full-check-processes-pre.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/full-check-processes-series.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/full-check.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/independent-cli-scenarios.json
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/independent-cli-scenarios.stderr.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/logs/01-targeted.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/logs/02-typecheck.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/logs/03-docs-check.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/logs/04-task-validate.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/logs/05-receipt-helper.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/logs/06-check-return.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/logs/07-static-boundary.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/logs/C1-baseline.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/ordering-probe.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/original-check-return.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/original-scope.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/permission-model-probe.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/receipt-consistency.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/receipt-helper.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/source-scan.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/targeted-tests.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/task-validate.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/typecheck.log
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/verify-planner-intake.mjs
+?? docs/engineering/tasks/交付-PF-PLANNER-INTAKE-01-AUD.md
+--- main status count ---
+39
+--- allowed membership of current changes ---
+changed_count=39 outside_allowed=[]
+--- main tracked diff against setup (expect empty; changes are untracked) ---
+--- D worktree final (must remain D + clean) ---
+87c66f971f34d49e9d0c07626e63648beab9f90a
+103c541f3f59fa81c5607d5a0b0407db48dc9f0e

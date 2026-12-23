@@ -1,0 +1,57 @@
+# static inspection of D planner-intake sources
+--- core imports ---
+(no imports)
+--- command imports ---
+5:import { readFileSync, statSync } from 'node:fs';
+6:import { parseArgs } from 'node:util';
+7:import {
+13:import type { PlannerIntakeReport } from '../core/planner-intake.ts';
+--- risky API tokens in new src ---
+(no risky tokens found)
+--- fs/process API usages in command ---
+5:import { readFileSync, statSync } from 'node:fs';
+19:  'writes no files, creates no lock or temp file, and never calls a model, network or host process.',
+47:  process.stdout.write(JSON.stringify(value) + '\n');
+81:    const stats = statSync(path);
+88:    contents = readFileSync(path, 'utf8');
+110:    process.stderr.write('planner intake: ' + message + '\nCode: ' + code + '\n');
+111:    if (usageOnError) process.stderr.write(PLANNER_INTAKE_USAGE + '\n');
+119:    process.stderr.write(PLANNER_INTAKE_USAGE + '\n');
+124:    process.stdout.write(PLANNER_INTAKE_USAGE + '\n');
+136:    process.stdout.write(PLANNER_INTAKE_USAGE + '\n');
+161:    else process.stdout.write(renderHuman(report));
+--- any node builtins in core ---
+(none)
+--- D package.json equal S? ---
+DIFF_EXIT=0
+--- D diff file modes/new deps/symlinks ---
+   1 :000000 100644 A "docs/engineering/tasks/\344\272\244\344\273\230-PF-PLANNER-INTAKE-01.md"
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/C1.md
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/C2.md
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/C3.md
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/C4.md
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/C5.md
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/C6.md
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/c1-smoke.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/c2-boundary.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/c4-byte-proof.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/c5-full-check.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-check-return.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-cli-diff.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-diff-check.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-git-scope.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-receipt-helper-check.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/docs-check.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/existing-cli-tests.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/red-before-green.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/targeted-tests.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/task-validate.log
+   1 :000000 100644 A docs/engineering/evidence/PF-PLANNER-INTAKE-01/typecheck.log
+   1 :000000 100644 A src/commands/planner-intake.ts
+   1 :000000 100644 A src/core/planner-intake.ts
+   1 :000000 100644 A tests/planner-intake.test.ts
+   1 :100755 100755 M src/cli.ts
+--- binary detection ---
+(no binary rows)
+--- changed paths count ---
+      26

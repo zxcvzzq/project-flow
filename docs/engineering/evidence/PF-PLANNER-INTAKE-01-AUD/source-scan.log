@@ -1,0 +1,60 @@
+# static scan of the two new D source files (full contents read separately by auditor)
+--- imports in src/core/planner-intake.ts (grep -nE) ---
+NO_IMPORT_LINES
+--- imports in src/commands/planner-intake.ts (grep -nE) ---
+5:import { readFileSync, statSync } from 'node:fs';
+6:import { parseArgs } from 'node:util';
+7:import {
+13:import type { PlannerIntakeReport } from '../core/planner-intake.ts';
+--- write/spawn/net/model/config primitives in new modules ---
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/src/commands/planner-intake.ts:5:import { readFileSync, statSync } from 'node:fs';
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/src/commands/planner-intake.ts:81:    const stats = statSync(path);
+/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/src/commands/planner-intake.ts:88:    contents = readFileSync(path, 'utf8');
+--- process.* usage in new command ---
+19:  'writes no files, creates no lock or temp file, and never calls a model, network or host process.',
+47:  process.stdout.write(JSON.stringify(value) + '\n');
+110:    process.stderr.write('planner intake: ' + message + '\nCode: ' + code + '\n');
+111:    if (usageOnError) process.stderr.write(PLANNER_INTAKE_USAGE + '\n');
+119:    process.stderr.write(PLANNER_INTAKE_USAGE + '\n');
+124:    process.stdout.write(PLANNER_INTAKE_USAGE + '\n');
+136:    process.stdout.write(PLANNER_INTAKE_USAGE + '\n');
+161:    else process.stdout.write(renderHuman(report));
+--- line counts ---
+     286 /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/src/core/planner-intake.ts
+     167 /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/src/commands/planner-intake.ts
+     496 /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/tests/planner-intake.test.ts
+     949 total
+--- test declarations (independent count) ---
+77:test('ready projection: consistent snapshot is READY with advisory-only honesty flags', () => {
+98:test('empty requirements is a blocked semantic state with requirements-empty', () => {
+107:test('empty approval.reference is blocked and does not leak into batch decisions', () => {
+119:test('approval digest mismatch blocks only the approval decision (approval-plan-mismatch)', () => {
+130:test('empty batch blocks with batch-empty', () => {
+139:test('batch with unknown requirement is blocked with a located reason', () => {
+150:test('batch plan digest mismatch blocks only that batch (batch-plan-mismatch)', () => {
+161:test('duplicate batch id blocks with duplicate-batch-id in reasons and batchChecks', () => {
+173:test('forks may be empty and a fork keeping the main plan digest is accepted', () => {
+189:test('fork whose parent digest differs from the main plan blocks (fork-parent-mismatch)', () => {
+201:test('duplicate fork id blocks with duplicate-fork-id in reasons and forkChecks', () => {
+215:test('invalid fork sha256 is a schema input error (exit 2), not blocked', (t) => {
+225:test('duplicate requirement id blocks with duplicate-requirement-id', () => {
+234:test('semantic empties in requirement fields block with located reasons', () => {
+250:test('plan.id empty blocks with plan-id-empty', () => {
+258:test('decisions are independent: changing one digest only flips its own check', () => {
+294:test('repeated CLI invocations return identical bytes for --json and human output', (t) => {
+311:test('snapshot file bytes and directory entries are unchanged (no writes, locks or temp files)', (t) => {
+334:test('missing snapshot file exits 2 with a JSON error envelope and no stack', (t) => {
+339:test('bad JSON exits 2 with invalid_snapshot and no stack', (t) => {
+347:test('wrong top level, schemaVersion and field types are schema errors (exit 2)', (t) => {
+365:test('missing fields are schema errors (exit 2), while only a present empty reference is blocked', (t) => {
+385:test('CLI argument errors exit 2 without a stack trace', (t) => {
+399:test('help and usage document the schemaVersion=1 contract and honesty fields', (t) => {
+427:test('human output shows state and reasons and never hides a blocked projection', (t) => {
+462:test('directory snapshot path and unreadable input exit 2 with snapshot_unreadable', (t) => {
+467:test('every blocked reason is locatable and check items stay in input order', () => {
+486:test('output flags cannot be flipped by caller-supplied extra fields', () => {
+test_declaration_count=28
+--- src paths changed D vs S ---
+src/cli.ts
+src/commands/planner-intake.ts
+src/core/planner-intake.ts

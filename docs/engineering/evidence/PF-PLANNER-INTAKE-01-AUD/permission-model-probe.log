@@ -1,0 +1,7 @@
+# Node permission-model probe: restrict fs-read to D worktree + explicit snapshot, and allow no fs-write.
+# tmp: /private/tmp/pf-planner-intake-perm-OEjE5S
+exit=0
+--- stdout ---
+{"schemaVersion":1,"state":"ready","reasons":[],"authority":"advisory-reference-only","ownerConfirmationVerified":false,"budgetAuthorized":false,"mainPlanPreserved":true,"approvalReference":"caller-ref:perm","approvalReferenceSource":"caller-snapshot","plan":{"id":"plan-aud","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"requirements":[{"id":"R1","text":"requirement","sourceRef":"request:aud"}],"batchChecks":[{"id":"B1","requirementId":"R1","planSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","ok":true,"reasons":[]}],"forkChecks":[]}
+--- stderr ---
+--- snapshot sha256 after: dededff474b9f744d776e74520834d8b106041579d2be85f29b02801c8e9ab46

@@ -1,0 +1,474 @@
+{
+  "schemaVersion": 1,
+  "auditor": "auditor-planner-intake-01",
+  "cli": "/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/src/cli.ts",
+  "cwdForCli": "/private/tmp/pf-planner-intake-aud-vf5Kss",
+  "node": "v24.14.1",
+  "assertions": 279,
+  "failures": [],
+  "scenarios": [
+    {
+      "id": "ready-empty-forks",
+      "exit": 0,
+      "state": "ready",
+      "reasonCodes": [],
+      "flags": {
+        "authority": "advisory-reference-only",
+        "ownerConfirmationVerified": false,
+        "budgetAuthorized": false,
+        "mainPlanPreserved": true
+      },
+      "batchChecks": [
+        {
+          "id": "B1",
+          "ok": true
+        }
+      ],
+      "forkChecks": []
+    },
+    {
+      "id": "ready-with-valid-fork",
+      "exit": 0,
+      "state": "ready",
+      "reasonCodes": [],
+      "forkChecks": [
+        {
+          "id": "F1",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "empty-requirements",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "requirements-empty",
+        "batch-unknown-requirement"
+      ],
+      "batchChecks": [
+        {
+          "id": "B1",
+          "ok": false,
+          "reasons": [
+            "batch-unknown-requirement"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval-reference-blank",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "approval-reference-missing"
+      ],
+      "subjects": [
+        "approval"
+      ],
+      "batchChecks": [
+        true
+      ]
+    },
+    {
+      "id": "approval-plan-mismatch",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "approval-plan-mismatch"
+      ],
+      "subjects": [
+        "approval"
+      ],
+      "batchChecks": [
+        true
+      ]
+    },
+    {
+      "id": "batch-empty",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "batch-empty"
+      ],
+      "batchChecks": []
+    },
+    {
+      "id": "batch-unknown-requirement",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "batch-unknown-requirement"
+      ],
+      "subjects": [
+        "batch:B1"
+      ],
+      "batchChecks": [
+        {
+          "id": "B1",
+          "ok": false,
+          "reasons": [
+            "batch-unknown-requirement"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "batch-plan-mismatch",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "batch-plan-mismatch"
+      ],
+      "batchChecks": [
+        {
+          "id": "B1",
+          "ok": false,
+          "reasons": [
+            "batch-plan-mismatch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fork-parent-mismatch",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "fork-parent-mismatch"
+      ],
+      "batchChecks": [
+        true
+      ],
+      "forkChecks": [
+        {
+          "id": "F1",
+          "ok": false,
+          "reasons": [
+            "fork-parent-mismatch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duplicate-requirement-id",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "duplicate-requirement-id"
+      ],
+      "subjects": [
+        "requirement:R1"
+      ]
+    },
+    {
+      "id": "duplicate-batch-id",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "duplicate-batch-id",
+        "duplicate-batch-id"
+      ],
+      "batchChecks": [
+        {
+          "id": "B1",
+          "ok": false,
+          "reasons": [
+            "duplicate-batch-id"
+          ]
+        },
+        {
+          "id": "B1",
+          "ok": false,
+          "reasons": [
+            "duplicate-batch-id"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duplicate-fork-id",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "duplicate-fork-id",
+        "duplicate-fork-id"
+      ],
+      "forkChecks": [
+        {
+          "id": "F1",
+          "ok": false,
+          "reasons": [
+            "duplicate-fork-id"
+          ]
+        },
+        {
+          "id": "F1",
+          "ok": false,
+          "reasons": [
+            "duplicate-fork-id"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blank-requirement-fields",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "requirement-id-empty",
+        "requirement-text-empty",
+        "requirement-source-ref-empty",
+        "batch-unknown-requirement"
+      ],
+      "subjects": [
+        "requirement:#1",
+        "requirement:#1",
+        "requirement:#1",
+        "batch:B1"
+      ]
+    },
+    {
+      "id": "plan-id-empty",
+      "exit": 0,
+      "state": "blocked",
+      "reasonCodes": [
+        "plan-id-empty"
+      ]
+    },
+    {
+      "id": "approval-reference-field-missing",
+      "exit": 2,
+      "error": {
+        "code": "invalid_snapshot",
+        "message": "snapshot.approval.reference must be a string"
+      }
+    },
+    {
+      "id": "invalid-fork-sha-not-hex",
+      "exit": 2,
+      "error": {
+        "code": "invalid_snapshot",
+        "message": "snapshot.forks[0].sha256 must be 64 lowercase hexadecimal characters"
+      }
+    },
+    {
+      "id": "uppercase-hex-rejected",
+      "exit": 2,
+      "error": {
+        "code": "invalid_snapshot",
+        "message": "snapshot.approval.approvedPlanSha256 must be 64 lowercase hexadecimal characters"
+      }
+    },
+    {
+      "id": "wrong-schema-version",
+      "exit": 2,
+      "error": {
+        "code": "invalid_snapshot",
+        "message": "snapshot.schemaVersion must be 1"
+      }
+    },
+    {
+      "id": "wrong-field-type",
+      "exit": 2,
+      "error": {
+        "code": "invalid_snapshot",
+        "message": "snapshot.requirements must be an array"
+      }
+    },
+    {
+      "id": "missing-forks-field-and-null-batch",
+      "exit": [
+        2,
+        2
+      ],
+      "errors": [
+        {
+          "code": "invalid_snapshot",
+          "message": "snapshot.forks must be an array"
+        },
+        {
+          "code": "invalid_snapshot",
+          "message": "snapshot.batch must be an array"
+        }
+      ]
+    },
+    {
+      "id": "top-level-array",
+      "exit": 2,
+      "error": {
+        "code": "invalid_snapshot",
+        "message": "snapshot must be an object"
+      }
+    },
+    {
+      "id": "bad-json",
+      "exit": 2,
+      "error": {
+        "code": "invalid_snapshot",
+        "message": "snapshot is not valid JSON"
+      }
+    },
+    {
+      "id": "missing-snapshot-file",
+      "exit": 2,
+      "error": {
+        "code": "snapshot_unreadable",
+        "message": "cannot read snapshot file: /private/tmp/pf-planner-intake-aud-vf5Kss/does-not-exist.json"
+      }
+    },
+    {
+      "id": "directory-snapshot-path",
+      "exit": 2,
+      "error": {
+        "code": "snapshot_unreadable",
+        "message": "snapshot path is not a regular file"
+      }
+    },
+    {
+      "id": "argument-errors",
+      "exit": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "errors": [
+        {
+          "code": "invalid_arguments",
+          "message": "Unknown option '--bogus'"
+        },
+        {
+          "code": "invalid_arguments",
+          "message": "provide --snapshot=<file>"
+        },
+        {
+          "code": "invalid_arguments",
+          "message": "duplicate flag: --snapshot"
+        },
+        {
+          "code": "invalid_arguments",
+          "message": "Unexpected argument 'positional'. This command does not take positional arguments"
+        }
+      ]
+    },
+    {
+      "id": "help-and-usage",
+      "exit": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "helpBytes": 1922,
+      "helpSha256": "c7bbb860078701c9bd9c6ee369fdffd708517cf3909b0a7b0b3f6036dad66684"
+    },
+    {
+      "id": "single-digest-isolation",
+      "exit": 0,
+      "approvalReasons": [
+        "approval-plan-mismatch"
+      ],
+      "approvalBatchOk": [
+        true,
+        true
+      ],
+      "batchReasons": [
+        "batch-plan-mismatch"
+      ],
+      "batchOk": [
+        true,
+        false
+      ],
+      "forkReasons": [
+        "fork-parent-mismatch"
+      ],
+      "forkBatchOk": [
+        true,
+        true
+      ],
+      "forkShaChangedState": "ready"
+    },
+    {
+      "id": "caller-cannot-flip-honesty-flags",
+      "exit": 0,
+      "state": "ready",
+      "flags": {
+        "authority": "advisory-reference-only",
+        "ownerConfirmationVerified": false,
+        "budgetAuthorized": false,
+        "mainPlanPreserved": true
+      },
+      "ownerConfirmedOwn": false
+    },
+    {
+      "id": "determinism-and-json-human",
+      "exit": [
+        0,
+        0,
+        0
+      ],
+      "readyJsonSha256": "d8d8cdcf0e8bb5322c7963d501567e21cc0741409f27a368a1c812392d51afed",
+      "blockedJsonSha256": "8267adf1f599bc501c18afac71cbf5e5cb124d89a68ad1a1d48efc21dcf00b0d",
+      "blockedHumanSha256": "1c8e0f83345645c2b21670320422f8b2004bdce409e131efa18f4d1b24a4740c",
+      "blockedReasonCodes": [
+        "approval-plan-mismatch",
+        "batch-empty",
+        "fork-parent-mismatch"
+      ],
+      "jsonByteEqual": true
+    },
+    {
+      "id": "readonly-byte-proof",
+      "entriesBefore": [
+        "blocked.json",
+        "ready.json"
+      ],
+      "entriesAfter": [
+        "blocked.json",
+        "ready.json"
+      ],
+      "readyShaBefore": "4a136bebc16a97d0ac59a431955059c2de79addd4b6212b3876746a687343ad4",
+      "readyShaAfter": "4a136bebc16a97d0ac59a431955059c2de79addd4b6212b3876746a687343ad4",
+      "blockedShaBefore": "ec1ad155bee31440661a2f29d762a381e2fa750fe4e74946932eabd6fe5b68da",
+      "blockedShaAfter": "ec1ad155bee31440661a2f29d762a381e2fa750fe4e74946932eabd6fe5b68da",
+      "readyMtimeBefore": "2026-12-23T08:06:09.404Z",
+      "readyMtimeAfter": "2026-12-23T08:06:09.404Z",
+      "blockedMtimeBefore": "2026-12-23T08:06:09.404Z",
+      "blockedMtimeAfter": "2026-12-23T08:06:09.404Z",
+      "calls": [
+        {
+          "exit": 0,
+          "stdoutBytes": 611,
+          "stderrBytes": 0
+        },
+        {
+          "exit": 0,
+          "stdoutBytes": 548,
+          "stderrBytes": 0
+        },
+        {
+          "exit": 0,
+          "stdoutBytes": 697,
+          "stderrBytes": 0
+        },
+        {
+          "exit": 0,
+          "stdoutBytes": 689,
+          "stderrBytes": 0
+        },
+        {
+          "exit": 2,
+          "stdoutBytes": 173,
+          "stderrBytes": 0
+        }
+      ]
+    }
+  ],
+  "post": {
+    "dHead": "87c66f971f34d49e9d0c07626e63648beab9f90a",
+    "dStatus": "",
+    "D_HEAD_UNCHANGED": true
+  },
+  "tempRemoved": true
+}

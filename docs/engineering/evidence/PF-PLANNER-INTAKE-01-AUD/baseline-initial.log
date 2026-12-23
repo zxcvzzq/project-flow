@@ -1,0 +1,27 @@
+# PF-PLANNER-INTAKE-01-AUD baseline initial state (read-only sampling
+# sampled_at: 2026-12-23T16:04:35+0800
+# cwd: /Applications/My_everything/dsh/project-flow
+--- main HEAD/tree/log ---
+43d6f2e2d28bad53ed7cf937ea854d3f1650385d
+cba7faefdc38c4a3a3b7691b7eb70dcdb2aced67
+43d6f2e2d28bad53ed7cf937ea854d3f1650385d 7e1b7fdf1541f7924f6694a4afa923a18a83d1e7 chore(pf): freeze PF-PLANNER-INTAKE-01 independent audit task
+--- main status (before AUD writes, excluding AUD evidence dir) ---
+--- main setup commit vs parent ---
+A	docs/engineering/tasks/PF-PLANNER-INTAKE-01-AUD.task.json
+A	docs/engineering/tasks/任务书-PF-PLANNER-INTAKE-01-AUD.md
+--- D worktree ---
+87c66f971f34d49e9d0c07626e63648beab9f90a
+pf-planner-intake-01
+87c66f971f34d49e9d0c07626e63648beab9f90a 9e676323973c41ea10025dcb8c2ed3b05cb88b03 feat(PF-PLANNER-INTAKE-01): add read-only planner intake projection
+103c541f3f59fa81c5607d5a0b0407db48dc9f0e
+--- D worktree status (porcelain) ---
+--- D commit parent count ---
+field_count=2
+--- AUD task/book identity ---
+43d6f2e2d28bad53ed7cf937ea854d3f1650385d chore(pf): freeze PF-PLANNER-INTAKE-01 independent audit task
+80e40c97ed93ce5a27c3643588f9e985083bbbba33ea898a11a797e31703b009  docs/engineering/tasks/PF-PLANNER-INTAKE-01-AUD.task.json
+6f6bb370e65d8ba9a657473de1f5b8f480e41a8a144a003314c746da208ff279  docs/engineering/tasks/任务书-PF-PLANNER-INTAKE-01-AUD.md
+--- process sample (node/npm/vitest/test processes) ---
+13842     1       07:35:17 /usr/local/bin/node --require /Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/preflight.cjs --import file:///Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/loader.mjs services/worker/src/main.ts
+13843     1       07:35:17 /usr/local/bin/node --require /Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/preflight.cjs --import file:///Applications/My_everything/dsh/KIE/node_modules/.pnpm/registry.npmmirror.com+tsx@4.19.2/node_modules/tsx/dist/loader.mjs apps/api/src/main.ts
+42218     1       01:43:22 node --import tsx apps/api/src/main.ts

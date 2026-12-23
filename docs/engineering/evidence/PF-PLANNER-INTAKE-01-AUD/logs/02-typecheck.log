@@ -1,0 +1,12 @@
+# PF-PLANNER-INTAKE-01-AUD independent run
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# argv: npm run typecheck
+# started_at: 2026-12-23T16:02:13+0800
+# exit: 0
+# wall_ms: 914
+--- stdout ---
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+--- stderr ---

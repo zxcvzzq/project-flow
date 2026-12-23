@@ -1,0 +1,80 @@
+# PF-PLANNER-INTAKE-01 AUD: original E4 delivery scope and byte facts
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# command: git -c core.quotePath=false diff --name-status --no-renames 9e676323973c41ea10025dcb8c2ed3b05cb88b03 87c66f971f34d49e9d0c07626e63648beab9f90a
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C1.md
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C2.md
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C3.md
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C4.md
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C5.md
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C6.md
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c1-smoke.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c2-boundary.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c4-byte-proof.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c5-full-check.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-check-return.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-cli-diff.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-diff-check.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-git-scope.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-receipt-helper-check.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/docs-check.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/existing-cli-tests.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/red-before-green.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/targeted-tests.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/task-validate.log
+A	docs/engineering/evidence/PF-PLANNER-INTAKE-01/typecheck.log
+A	docs/engineering/tasks/交付-PF-PLANNER-INTAKE-01.md
+M	src/cli.ts
+A	src/commands/planner-intake.ts
+A	src/core/planner-intake.ts
+A	tests/planner-intake.test.ts
+# name-status exit: 0
+# --- file count ---
+26
+# --- numstat (binary rows show - otherwise) ---
+16	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C1.md
+21	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C2.md
+17	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C3.md
+17	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C4.md
+25	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C5.md
+11	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/C6.md
+92	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c1-smoke.log
+14	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c2-boundary.log
+17	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c4-byte-proof.log
+2509	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c5-full-check.log
+4	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-check-return.log
+23	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-cli-diff.log
+4	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-diff-check.log
+30	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-git-scope.log
+15	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/c6-receipt-helper-check.log
+9	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/docs-check.log
+27	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/existing-cli-tests.log
+77	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/red-before-green.log
+40	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/targeted-tests.log
+5	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/task-validate.log
+7	0	docs/engineering/evidence/PF-PLANNER-INTAKE-01/typecheck.log
+101	0	"docs/engineering/tasks/\344\272\244\344\273\230-PF-PLANNER-INTAKE-01.md"
+11	0	src/cli.ts
+167	0	src/commands/planner-intake.ts
+286	0	src/core/planner-intake.ts
+496	0	tests/planner-intake.test.ts
+# --- diff --check ---
+DIFF_CHECK_EXIT=0
+# --- commit identity, parent count (awk NF=2 means single parent) ---
+87c66f971f34d49e9d0c07626e63648beab9f90a 9e676323973c41ea10025dcb8c2ed3b05cb88b03 feat(PF-PLANNER-INTAKE-01): add read-only planner intake projection
+103c541f3f59fa81c5607d5a0b0407db48dc9f0e
+rev-list-fields=2
+# --- changed paths modes (no symlink 120000 / submodule 160000; robust -z recount: 26 treeEntries) ---
+  25 100644
+   1 100755
+# --- allowed-path membership check ---
+count=26 outside_allowed=[]
+evidence_files=21
+# --- implementation blob ids at D ---
+src/core/planner-intake.ts 06867af701bb59559d138d7a14d37c45963c5e52
+src/commands/planner-intake.ts 5ea9551001006ece1afaf5dfe085ddaf9d68f5a1
+src/cli.ts 9f89e87cd20f439317a82a46d92fc7f1a858fdfb
+tests/planner-intake.test.ts fc076f7b4e639c17794ddf6e8778dd2cb0194653
+docs/engineering/tasks/交付-PF-PLANNER-INTAKE-01.md 15018e9c29e7ed71bc5a16587d98ca431399660e
+# --- verify package.json / package-lock unchanged in diff (expect empty) ---
+# --- D worktree HEAD / status ---
+87c66f971f34d49e9d0c07626e63648beab9f90a

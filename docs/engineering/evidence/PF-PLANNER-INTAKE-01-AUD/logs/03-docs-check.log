@@ -1,0 +1,13 @@
+# PF-PLANNER-INTAKE-01-AUD independent run
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# argv: npm run docs:check
+# started_at: 2026-12-23T16:02:13+0800
+# exit: 0
+# wall_ms: 246
+--- stdout ---
+
+> project-flow@0.1.0 docs:check
+> node scripts/check-docs.mjs
+
+文档校验通过（启动包 v4.6，工具 0.1.0）。
+--- stderr ---

@@ -1,0 +1,123 @@
+# 10s process samples during our full check job (pid 87943, started 16:06:28-ish)
+--- 2026-12-23T16:10:13+0800 ---
+ 3641 88038          00:38 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+49580 88038          00:13 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57643 88038          01:48 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+63711 88038          00:07 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          00:06 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66418 88038          00:06 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          01:33 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          03:41 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          03:41 npm run check   
+88038 88008          03:40 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+--- 2026-12-23T16:10:23+0800 ---
+ 3641 88038          00:49 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+49580 88038          00:24 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57643 88038          01:59 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          00:17 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66418 88038          00:17 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          01:44 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          03:52 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          03:52 npm run check   
+88038 88008          03:51 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+96199 88038          00:05 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+--- 2026-12-23T16:10:34+0800 ---
+14976 88038          00:09 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+33080 88038          00:03 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+34759 88038          00:02 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57643 88038          02:09 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          00:27 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66418 88038          00:27 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          01:54 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          04:02 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          04:02 npm run check   
+88038 88008          04:01 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+--- 2026-12-23T16:10:44+0800 ---
+42234 88038          00:10 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+42794 88038          00:09 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+51536 88038          00:06 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57379 88038          00:03 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57643 88038          02:19 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          00:37 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          02:04 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          04:12 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          04:12 npm run check   
+88038 88008          04:11 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+--- 2026-12-23T16:10:54+0800 ---
+42794 88038          00:19 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57379 88038          00:13 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57643 88038          02:29 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          00:47 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          02:14 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+80503 88038          00:05 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          04:22 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          04:22 npm run check   
+88038 88008          04:21 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+91152 88038          00:01 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+--- 2026-12-23T16:11:04+0800 ---
+42794 88038          00:29 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57379 88038          00:23 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57643 88038          02:39 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          00:57 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          02:24 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+80503 88038          00:15 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          04:32 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          04:32 npm run check   
+88038 88008          04:31 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+91152 88038          00:11 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+--- 2026-12-23T16:11:14+0800 ---
+46115 88038          00:05 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+52354 88038          00:03 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57643 88038          02:49 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          01:07 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          02:34 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+80503 88038          00:25 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          04:42 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          04:42 npm run check   
+88038 88008          04:41 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+91152 88038          00:21 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+--- 2026-12-23T16:11:24+0800 ---
+46115 88038          00:15 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+52354 88038          00:13 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57643 88038          02:59 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          01:17 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+77237 88038          00:06 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          02:44 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          04:52 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          04:52 npm run check   
+88038 88008          04:51 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+91152 88038          00:31 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+--- 2026-12-23T16:11:34+0800 ---
+19193 88038          00:00 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+46115 88038          00:25 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+52354 88038          00:23 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57643 88038          03:09 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          01:27 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          02:54 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          05:02 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          05:02 npm run check   
+88038 88008          05:01 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+91152 88038          00:41 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+--- 2026-12-23T16:11:44+0800 ---
+25210 88038          00:08 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+32685 88038          00:06 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+57643 88038          03:19 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          01:37 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          03:04 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          05:12 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          05:12 npm run check   
+88038 88008          05:11 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+--- 2026-12-23T16:11:54+0800 ---
+57643 88038          03:29 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+66291 88038          01:47 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+79092 88038          03:14 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          05:22 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          05:22 npm run check   
+88038 88008          05:21 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+--- 2026-12-23T16:12:04+0800 ---
+57643 88038          03:39 /usr/local/bin/node --test-concurrency=0 --heap-prof-interval=524288 --max-http-header-size=16384 --stack-trace-limit=10 --report-sig
+87943  8172          05:32 bash -c set -u\012D=/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01\012LOG=/Applications/My_everything/d
+87949 87943          05:32 npm run check   
+88038 88008          05:31 node --test tests/adjudicate.test.ts tests/agent-runs.test.ts tests/approval-draft.test.ts tests/archive-inventory.test.ts tests/arch
+# sampler end: 2026-12-23T16:12:14+0800 (full-check job pid gone)
+# summary: 12 samples 16:10:13-16:12:04; unique npm run check pid/ppid=87949/87943; unique node --test pid/ppid=88038/88008; no other runner line seen

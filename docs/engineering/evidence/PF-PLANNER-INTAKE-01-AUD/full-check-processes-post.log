@@ -1,0 +1,11 @@
+# OP-008 post-scan after PF-PLANNER-INTAKE-01-AUD independent full check finished (exit 0)
+# sampled_at: 2026-12-23T16:12:22+0800
+--- matches: node --test / npm run check / npm test / vitest / tsx test runners ---
+NO_MATCH
+--- project-flow-related node processes (context) ---
+ 8194  8172       07:50:47 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+ 8201  8172       07:50:47 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+58691     1       02:02:50 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/frozen/executor/upstream-relay.mjs --port=58322
+58805 57756    01-09:40:07 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+--- direct pgrep ---
+NO_MATCH

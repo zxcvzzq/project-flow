@@ -1,0 +1,7 @@
+# independent ordering probe: batchChecks/forkChecks follow input order
+# command: node "/Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01/src/cli.ts" planner intake --snapshot=<tmp>/order.json --json
+# exit=0
+state=blocked
+batchChecks=[{"id":"B2","ok":true,"reasons":[]},{"id":"B1","ok":false,"reasons":["batch-plan-mismatch"]}]
+forkChecks=[{"id":"F2","ok":true,"reasons":[]},{"id":"F1","ok":false,"reasons":["fork-parent-mismatch"]}]
+topReasons=[{"code":"batch-plan-mismatch","subject":"batch:B1"},{"code":"fork-parent-mismatch","subject":"fork:F1"}]

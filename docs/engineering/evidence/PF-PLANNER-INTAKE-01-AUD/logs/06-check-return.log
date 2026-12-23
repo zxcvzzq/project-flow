@@ -1,0 +1,9 @@
+# PF-PLANNER-INTAKE-01-AUD independent run
+# cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+# argv: node src/cli.ts check-return --task=docs/engineering/tasks/PF-PLANNER-INTAKE-01.task.json --receipt=docs/engineering/tasks/交付-PF-PLANNER-INTAKE-01.md --base=9e676323973c41ea10025dcb8c2ed3b05cb88b03 --json
+# started_at: 2026-12-23T16:02:14+0800
+# exit: 0
+# wall_ms: 387
+--- stdout ---
+{"schemaVersion":1,"ok":true,"summary":{"errors":0,"warnings":0},"findings":[]}
+--- stderr ---

@@ -1,0 +1,4 @@
+# command: node src/cli.ts task validate --task=docs/engineering/tasks/PF-PLANNER-INTAKE-01-AUD.task.json --json
+# cwd: /Applications/My_everything/dsh/project-flow
+{"schemaVersion":1,"ok":true,"taskPath":"docs/engineering/tasks/PF-PLANNER-INTAKE-01-AUD.task.json","id":"PF-PLANNER-INTAKE-01-AUD","role":"auditor","head":"7e1b7fdf1541f7924f6694a4afa923a18a83d1e7","base":"43d6f2e2d28bad53ed7cf937ea854d3f1650385d","errors":[],"warnings":[]}
+# exit: 0

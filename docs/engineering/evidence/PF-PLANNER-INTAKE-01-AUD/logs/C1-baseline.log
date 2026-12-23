@@ -1,0 +1,31 @@
+# PF-PLANNER-INTAKE-01-AUD baseline capture
+# sampled_at: 2026-12-23T16:01:55+0800
+# main: /Applications/My_everything/dsh/project-flow
+--- main HEAD/tree ---
+43d6f2e2d28bad53ed7cf937ea854d3f1650385d
+cba7faefdc38c4a3a3b7691b7eb70dcdb2aced67
+--- main log -2 ---
+43d6f2e2d28bad53ed7cf937ea854d3f1650385d 7e1b7fdf1541f7924f6694a4afa923a18a83d1e7 chore(pf): freeze PF-PLANNER-INTAKE-01 independent audit task
+7e1b7fdf1541f7924f6694a4afa923a18a83d1e7 49b101d9159f9b33ca492337cb0db90924070f00 docs(pf): record R2 audit and lead CHANGES_REQUESTED
+--- main status --porcelain ---
+?? docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/
+--- setup commit files (43d6f2e vs 7e1b7fd) ---
+A	docs/engineering/tasks/PF-PLANNER-INTAKE-01-AUD.task.json
+A	"docs/engineering/tasks/\344\273\273\345\212\241\344\271\246-PF-PLANNER-INTAKE-01-AUD.md"
+--- D commit ---
+87c66f971f34d49e9d0c07626e63648beab9f90a 9e676323973c41ea10025dcb8c2ed3b05cb88b03 feat(PF-PLANNER-INTAKE-01): add read-only planner intake projection
+103c541f3f59fa81c5607d5a0b0407db48dc9f0e
+--- D worktree HEAD/status/branch ---
+87c66f971f34d49e9d0c07626e63648beab9f90a
+103c541f3f59fa81c5607d5a0b0407db48dc9f0e
+!! .scratch/
+!! node_modules
+pf-planner-intake-01
+--- D HEAD == 87c66f.. and parent chain ---
+87c66f971f34d49e9d0c07626e63648beab9f90a 9e676323973c41ea10025dcb8c2ed3b05cb88b03
+--- main worktree list filtered ---
+/Applications/My_everything/dsh/project-flow                                                   43d6f2e [main]
+--- AUD allowed paths / role ---
+docs/engineering/tasks/交付-PF-PLANNER-INTAKE-01-AUD.md
+docs/engineering/evidence/PF-PLANNER-INTAKE-01-AUD/**
+read_only=true role=auditor reviewer=lead

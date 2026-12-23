@@ -1,0 +1,12 @@
+# OP-008 pre-scan before PF-PLANNER-INTAKE-01-AUD independent full check
+# sampled_at: 2026-12-23T16:06:28+0800
+# host: Bookie.local  node: v24.14.1  cwd: /Applications/My_everything/dsh/project-flow/.worktrees/pf-planner-intake-01
+--- matches: node --test / npm run check / npm test / vitest / tsx test runners ---
+NO_MATCH
+--- all project-flow-related node processes (context) ---
+ 8194  8172       07:44:54 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+ 8201  8172       07:44:54 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+58691     1       01:56:57 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/frozen/executor/upstream-relay.mjs --port=58322
+58805 57756    01-09:34:14 /usr/local/bin/node /Applications/My_everything/dsh/project-flow/plugin/mcp-server.mjs
+--- node --test / npm run check direct pgrep ---
+NO_MATCH
