@@ -1,0 +1,40 @@
+COMMAND: node --test tests/delivery-check.test.ts
+CWD: /Applications/My_everything/dsh/project-flow/.worktrees/pf-cli-auto-delivery-01
+EXIT: 0
+--- output ---
+✔ C1: frozen exports exist, usage names the boundary, and the core is side-effect free (0.861541ms)
+✔ C1: help and -h variants, including after check and the help word, exit 0 with DELIVERY_USAGE (563.034416ms)
+✔ C1: usage errors are exit 2 JSON envelopes with empty stderr and no stack or fake report (1279.741333ms)
+✔ C1: human usage errors are exit 2 without stack traces and do not emit JSON (247.78625ms)
+✔ C1: JSON subprocess success is one valid line, empty stderr, and all four steps reported (372.285417ms)
+✔ C1: human success output names the boundary and each step without stderr noise (366.84425ms)
+✔ C2/L-001: golden fixture matches standalone validateTaskFile, receipt helper, checkReturn and git (337.053958ms)
+✔ C2: role-boundary write-set violation matches task validate and does not skip later steps (459.898209ms)
+✔ C2: a missing required H2 matches the receipt helper and check-return (362.503625ms)
+✔ C2: out-of-order required H2 matches the receipt helper and exits 1 (321.977084ms)
+✔ C2: an empty required section matches the receipt helper and exits 1 (355.754625ms)
+✔ C2: an unfilled placeholder is reported by the real receipt preflight (327.145375ms)
+✔ C2: a missing or otherwise wrong frontmatter field matches the standalone tools (351.974958ms)
+✔ C2: a one-byte stdout capture difference is reported with byte location and parity (333.985125ms)
+✔ C2: CR-12 undeclared tracked change matches checkReturn and later steps still run (342.687166ms)
+✔ C2: DOC-01 missing declared document matches checkReturn (340.969833ms)
+✔ C2: CR-02 missing criterion in the receipt matches checkReturn (338.845292ms)
+✔ C2: tracked trailing whitespace is a failed gitDiffCheck step, never a delivery exit 2 (457.04ms)
+✔ C2: a tracked conflict marker is a failed gitDiffCheck step and exits 1 (334.576208ms)
+✔ C2: multiple independent defects are all reported in one pass without short-circuiting (432.27975ms)
+✔ C3: input/file/environment preflight failures all exit 2 without a report (1747.126541ms)
+✔ C3: an unavailable git executable is a clean exit 2, not a crash (233.533292ms)
+✔ C3: legacy packages skip receiptPreflight explicitly and otherwise pass with warnings (587.194ms)
+✔ C3: present-but-malformed output_schema fails receiptPreflight with exit 1 (241.120708ms)
+✔ C3: broken frontmatter folds checkReturn CheckReturnInputError into a failed step (194.209458ms)
+✔ C3/OP-002: task and checkReturn warnings reach JSON, step fields and human output (595.787209ms)
+✔ C3/OP-008-adjacent: positive, exit 1 and exit 2 runs leave file bytes, git status and locks unchanged (781.77325ms)
+✔ C2/C3: identical --stdout capture passes and reports stdoutCompared true (441.125292ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12906.157917
