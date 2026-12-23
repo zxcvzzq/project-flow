@@ -1,0 +1,33 @@
+✔ flow help and dual-seat help expose the new commands and the isolation limits (782.618083ms)
+✔ run rejects malformed plan JSON, unknown fields, bad sha and bad types with exit 2 and no state (2852.509667ms)
+✔ unknown flags, missing option values and unknown subcommands exit 2 without a stack (885.321792ms)
+✔ preflight rejects a builder task whose role is not builder, with no state or process (327.63825ms)
+✔ preflight rejects a reviewer task whose role is neither auditor nor reviewer (331.673292ms)
+✔ preflight rejects identical builder and reviewer task ids (321.366833ms)
+✔ preflight rejects a dirty builder workdir before any state or process (330.110041ms)
+✔ preflight rejects a builder HEAD that differs from the planned baseSha (317.406792ms)
+✔ preflight rejects an existing reviewer workdir and overlapping workdirs (646.15725ms)
+✔ preflight rejects an existing state dir and a state dir inside a workdir (629.804292ms)
+✔ successful offline run completes with two distinct seats, ordered states and handoff evidence (799.359208ms)
+✔ missing usage stays unknown/null instead of zero and each seat records its own runId and hashes (740.787625ms)
+✔ --models is forwarded to runTask and omitted --models uses the flow-run default resolution (1501.890042ms)
+✔ --dry-run validates and previews without state, ledger, executor or writes (341.539125ms)
+✔ same state-dir cannot be rerun and the existing state stays byte-identical (949.848416ms)
+✔ builder failure without a delivered receipt records failed state and never starts the reviewer (401.393792ms)
+✔ builder that passes runTask but leaves uncommitted work fails clean check and does not start the reviewer (457.480292ms)
+✔ builder that commits then leaves a dirty worktree fails the clean check before reviewer starts (558.03975ms)
+✔ reviewer configured with a writable executor is rejected by the existing read-only gate and never runs (611.628208ms)
+✔ reviewer modifying a source file inside its clone fails with a stable boundary code (778.570625ms)
+✔ reviewer adding a file outside its allowed evidence/receipt fails with the same stable boundary code (757.843833ms)
+✔ reviewer tampering with the builder workdir fails with builder_workdir_mutated (744.31925ms)
+✔ reviewer receipt without or with an illegal Review conclusion fails with review_conclusion_invalid (1494.872ms)
+✔ CHANGES_REQUESTED and BLOCKED are legal completed conclusions, not execution failures or acceptance (1525.562333ms)
+✔ status reads persisted success and failure states without writing and rejects missing or corrupt state with exit 2 (1911.856667ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21094.082

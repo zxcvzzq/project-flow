@@ -2,6 +2,7 @@
 import { ReadyInputError, readReady } from './commands/ready.ts';
 import { runLoop } from './commands/cli-loop.ts';
 import { runPlanner } from './commands/planner-intake.ts';
+import { DUAL_SEAT_USAGE, runDualSeat } from './commands/dual-seat.ts';
 import { recordAdjudication, readAdjudication } from './commands/adjudicate.ts';
 import { AdjudicationError } from './core/adjudication.ts';
 import { parseArgs } from 'node:util';
@@ -310,6 +311,9 @@ Usage:
   flow role-view compile --contract=<file> --role=<builder|auditor|reviewer|ops> --out=<file> [--force] [--json]
   flow role-view check --contract=<file> --role=<builder|auditor|reviewer|ops> --view=<file> [--json]
   flow role-view: offline product entry over the accepted role-view core; it does not run models, access the network or call host services.
+  flow dual-seat run --plan=<file> --state-dir=<dir> [--models=<file>] [--dry-run] [--json]
+  flow dual-seat status --state-dir=<dir> [--json]
+  flow dual-seat: offline builder-to-read-only-reviewer workflow over the existing runTask path; isolation is a path/process/role capability layer, not an OS sandbox (it cannot prevent chmod or host-level access); no real model, network, signature identity, concurrency or automatic retry.
   flow dispatch --task=<task.json> [--role-card=<role-card.md>] [--executor=<name>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--out=<file>] [--force]
   flow dispatch/run --prompt-format defaults to full (unchanged bytes); role-view requires --exec-contract=<file> bound to the current task/book/role and uses the exact compileRoleView view bytes as the complete prompt; --exec-contract in full mode is an input error (exit 2).
   flow run --task=<task.json> [--profile=<model-group>] [--models=<file>] [--dir=<dir>] [--prompt-format=full|role-view] [--exec-contract=<file>] [--dry-run] [--policy=off|shadow|v1] [--budget-ledger=<file> --budget-approval-ref=<ref>] [--run-evidence-root=<dir> --run-evidence-label=<id>] [--run-continue-state=<file> --run-continue-observation=<file>] [--json]
@@ -3686,6 +3690,10 @@ async function main(): Promise<number> {
       process.stdout.write(`${ROLE_VIEW_USAGE}\n`);
       return 0;
     }
+    if ((command === 'help' || command === '--help' || command === '-h') && rest[0] === 'dual-seat') {
+      process.stdout.write(`${DUAL_SEAT_USAGE}\n`);
+      return 0;
+    }
     switch (command) {
       case 'scaffold':
         return runScaffold(rest);
@@ -3699,6 +3707,8 @@ async function main(): Promise<number> {
         return runDispatch(rest);
       case 'role-view':
         return runRoleView(rest);
+      case 'dual-seat':
+        return runDualSeat(rest);
       case 'run':
         return runRun(rest);
       case 'job':
@@ -3859,6 +3869,8 @@ async function main(): Promise<number> {
                                 ? MODEL_USAGE
                               : command === 'doc'
                                 ? DOC_USAGE
+                                : command === 'dual-seat'
+                                  ? DUAL_SEAT_USAGE
                                 : USAGE;
     fail(error.message, usage);
   }

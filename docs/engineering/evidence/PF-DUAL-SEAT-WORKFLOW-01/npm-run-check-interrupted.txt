@@ -1,0 +1,1509 @@
+$ npm run check
+started: 2026-12-23T19:12:46+0800
+
+> project-flow@0.1.0 check
+> npm run typecheck && npm test
+
+
+> project-flow@0.1.0 typecheck
+> tsc --noEmit
+
+
+> project-flow@0.1.0 test
+> node --test tests/*.test.ts
+
+✔ D2 CLI pins fixed, accepted and deferred findings with exact coverage and history, never authorization (8848.800041ms)
+✔ D2 CLI rejects unsupported, stale and conflicting dispositions without rewriting ledger bytes (5123.904125ms)
+✔ D2 CLI binds the pinned Markdown declaration to the selected candidate before bookkeeping (7054.04675ms)
+✔ D2 margin: aligned flat matching original is verified, without authorizing anything (1359.536625ms)
+✔ D2 margin: aligned flat old candidate refuses append even with a current index (1449.047375ms)
+✔ D2 margin: nested, multiline, duplicate and short controls stay unverified (6000.098667ms)
+✔ runs: a missing ledger exits 0, explains on stderr and returns an empty --json result (836.220542ms)
+✔ runs: newest first by time, equal timestamps reversed file order; human fields complete (687.7785ms)
+✔ runs: --task/--role filter exactly, can combine, and a miss exits 0 (1849.58275ms)
+✔ runs: --limit truncates records but total keeps the filtered count; default is 20 (1166.842583ms)
+✔ runs: bad lines count as invalid with a warning; valid records are projected onto AgentRunEntry (759.571ms)
+✔ runs: invalid --limit and empty filter values exit 2 with usage and no stack trace (1728.382209ms)
+✔ runs: a missing directory and unknown flags exit 2; --dir defaults to the current directory (1012.512333ms)
+✔ PF-EFF-04: non-git projects resolve to the legacy in-worktree paths (39.85925ms)
+✔ PF-EFF-04: readAgentRunRecords merges legacy in-repo rows with external rows (241.718208ms)
+✔ PF-EFF-04: invalid FLOW_HOME on a git project throws instead of silently dropping rows (173.504625ms)
+✔ PF-EFF-04: an unreadable external ledger throws and never hides the failure (244.906625ms)
+✔ PF-EFF-04: runs CLI on a git project lists legacy and external rows together (474.640833ms)
+✔ PF-EFF-04-FIX C1: git exiting 128 with a non-not-a-repository message fails closed, no in-worktree ledger (492.094125ms)
+✔ PF-EFF-04-FIX C1: an unexpected git exit code surfaces the code and stderr (402.005708ms)
+✔ PF-EFF-04-FIX C1: git missing from PATH fails closed (spawn ENOENT is not "non-git") (201.2265ms)
+✔ PF-EFF-04-FIX C1: a non-executable git binary (EACCES) fails closed (155.032041ms)
+✔ PF-EFF-04-FIX C1: a git probe that exceeds its timeout fails closed (~5s by design) (10250.149125ms)
+✔ PF-EFF-04-FIX C1: a corrupt repository (bogus .git gitdir, empty .git dir) fails closed instead of claiming non-git (48.999667ms)
+✔ PF-EFF-04-FIX C2: a genuine non-git scratch directory still resolves to the legacy in-worktree paths (19.903166ms)
+✔ PF-EFF-04-FIX C2: a normal git worktree still resolves to the external per-project ledger (131.777708ms)
+✔ PF-EFF-04-FIX2 C1: an emptied ancestor .git (real corruption) fails closed from a subdirectory, both readers (274.236292ms)
+✔ PF-EFF-04-FIX2 C1: an unreadable ancestor .git (chmod 000) fails closed from a subdirectory (295.278666ms)
+✔ PF-EFF-04-FIX2 C1: a fake git shim reproducing the canonical message fails closed while an ancestor .git is visible (515.497167ms)
+✔ PF-EFF-04-FIX2 C1: a nested subdirectory of a genuine non-git scratch tree keeps the legacy in-worktree paths (40.549583ms)
+✔ PF-EFF-04-FIX2 C1: a subdirectory of a healthy repository still resolves to the external ledger (236.498541ms)
+✔ PF-EFF-04-FIX3 C1: a symlink alias into a corrupt clone root fails closed on both readers (259.266375ms)
+✔ PF-EFF-04-FIX3 C1: a corrupt .git visible only on the logical side of an alias still fails closed (232.104042ms)
+✔ PF-EFF-04-FIX3 C2: a healthy repository subdirectory reached through a symlink keeps the external partition (235.639792ms)
+✔ PF-EFF-04-FIX3 C2: a genuine non-git directory reached through a symlink keeps the legacy in-worktree paths (19.940209ms)
+✔ PF-RUN-FACTS-01 C1: temp clone with two worktrees, two runs (one two-candidate); key-by-key readback and legacy v1 compatibility (1570.612458ms)
+✔ PF-RUN-FACTS-01 C2: an interrupted process leaves only the started row; read models report partial, never completed (1899.726291ms)
+✔ PF-RUN-FACTS-01 C2: an unwritable agent-run ledger produces explicit write diagnostics and no fabricated row (526.743708ms)
+✔ PF-RUN-FACTS-01 repair: CLI collapses exact attempts within one ledger without rewriting it (328.971292ms)
+✔ PF-RUN-FACTS-01 repair-0805: public JSON exposes conflicting physical source lines in either input order (2992.19425ms)
+✔ PF-TOKEN-01: synthetic local Codex observation is carried by run and runs without changing the public envelope (1622.441125ms)
+✔ C1: local new writes reproducible exact-HEAD draft, visibly unsigned in both output forms (834.094333ms)
+✔ C1: status is read-only, current then stale on new HEAD, reports new exact review target (1515.318541ms)
+✔ C2: rejects missing environment, invalid budget, duplicate scope, and unrecognized signing option without output (1736.456209ms)
+✔ C2: exclusive output leaves existing bytes unchanged and cross-batch status is stale (1198.374625ms)
+✔ C2: altered review fields cannot retain an earlier review digest (0.411833ms)
+✔ C1 positive: multi-worktree CLI reports unique commits, merged branches, untracked originals, in-use resources and OIDs (4340.974833ms)
+✔ C2 negative: unconfirmed owner, missing external evidence, dirty tree and path escape are manual-review and never deletion advice (3601.705542ms)
+✔ C2 path escape inputs: ledger/artifact outside explicit roots are rejected without reading and stay manual-review (2919.544375ms)
+✔ read-only output guards: write-like CLI flags exit 2 without touching files or git state (2108.96125ms)
+✔ D3 repair: unknown session evidence leaves attributable resources for review (4072.236625ms)
+✔ D3 repair: digest, resource, repository and OID bind evidence; locked checkout protects its branch (19996.214333ms)
+✔ D3 repair: detached-only ancestor coverage retains all source worktrees without duplicating a shared ancestor (2854.828375ms)
+✔ D3 followup: malformed and unresolved session targets hold eligibility; valid conflicting associations protect both trees (6161.558084ms)
+✔ D3 followup: reject malformed or contradictory flat and nested reference fields, retaining coherent dual representations (9308.498417ms)
+✔ D3 0842: active unresolved target holds possible resources without changing the inventory inputs (15318.060791ms)
+✔ D3 0850: exclusively external paths do not taint local history, but any ambiguous association still holds it (11449.632875ms)
+✔ archive restore: verify the real bundle, immutable object addresses, old receipt, and untracked evidence in a separate disposable root (1501.97475ms)
+✔ archive restore: exact synthetic fixture review yields one inert target and no authority or filesystem changes (1462.900334ms)
+✔ archive restore: stale versions, missing evidence, work in use, dirty state and drafts all hold without side effects (1586.603209ms)
+✔ archive cleanup: authorization requires an exact current review and rechecks session locks before granting authority (8598.617625ms)
+✔ archive cleanup: removes exactly one authorized fixture ref, writes bound audit and consumes the token once (3928.72075ms)
+✔ archive cleanup: forged, copied and caller-edited authorizations are denied without consuming the real token (4366.092709ms)
+✔ archive cleanup: an unknown fixture cannot use a valid token and foreign fixture attempts do not spend it (5886.024667ms)
+✔ archive cleanup: every post-authorization state drift consumes the token without deleting anything (14550.385292ms)
+✔ archive cleanup: a review that expires after authorization denies execution, consumes the token and preserves the fixture (2396.623875ms)
+✔ archive cleanup: physical Git metadata substitution is denied before and after authorization without touching refs (35122.221375ms)
+✔ archive cleanup: an unavailable fixture root cannot persist an intent and deletes nothing (3424.799666ms)
+✔ archive cleanup: a prepared intent survives final-audit failure and recovery reports observed target state without replaying (10241.675375ms)
+✔ archive cleanup: a failed post-deletion check requires reconciliation in the result, persisted audit and read-only recovery (5277.89725ms)
+✔ archive restore: canonical and symlink-aliased temporary parents both produce verified physical fixtures (3083.652542ms)
+✔ atomic write: new file gets the full content, only the target file remains (1.790541ms)
+✔ atomic write: refuses to overwrite an existing file (EEXIST), original intact, no temp leftovers (0.775458ms)
+✔ atomic write: force overwrites the old file completely with no temp leftovers (0.819708ms)
+✔ atomic write: rename failure cleans up temp files and leaves the target alone (0.968583ms)
+✔ observations replay across reopen: queue/start/useful progress/checkpoint and idle boundaries (599.744917ms)
+✔ only observed outcomes finish attempts; auth, quota, timeout and crash remain distinct (117.180542ms)
+✔ policy evidence pauses recovery before process, assignment or notification operations (39.686917ms)
+✔ C1 repair: durable policy observation is visible in public status without mutation (346.404292ms)
+✔ C1 repair: uncommitted WAL start cannot leave a phantom idle marker after rollback (74.817917ms)
+✔ C1 follow-up: recovery report preserves an already committed cancellation after a policy stop (39.899708ms)
+✔ AUD-01 init: creates a 187-item/16-dimension plan and an evidence skeleton (372.57425ms)
+✔ AUD-02 brief: the G-dimension brief includes its items and the 187 denominator (698.978167ms)
+✔ AUD-03 check: the evidence skeleton passes format validation; --strict exits 1 for missing items (1098.721ms)
+✔ AUD-04 check: rejects unknown IDs, invalid scores and scores without evidence (707.545542ms)
+✔ AUD-05 score: reuses score; the evidence skeleton yields 0 points and 0 coverage (747.273625ms)
+✔ P2 audit mark: writes N/A and scores; invalid ids, scores and dual modes are rejected (2334.003209ms)
+✔ P2 audit brief --missing: lists only missing/unverified items; N/A and scored items do not appear (1290.41225ms)
+✔ P2 audit status: no report → exit 1; a report resolves HEAD/review date; non-git drift=null (1039.961667ms)
+✔ cross-language canonical fixture reference, nested order, integer-string keys, Chinese bytes and only authoring digest filtered (0.997417ms)
+✔ ordinary sourced/signed decisions are synthetic eligible only, never release (1.513375ms)
+✔ package JSON invalid, unsafe version, mismatching use of authoring output version or changed canonical field rejects (0.424083ms)
+✔ real input byte change even equivalent JSON is not silently approved (1.20275ms)
+✔ original lookup requires exact object, byte hash, declaration digest and global one record (0.524792ms)
+✔ synthetic issued evidence requires exact independently designated signer and approved raw/draft object (0.728625ms)
+✔ old package requires exact external approved list entry, not inferred from age or an in-band legacy flag (0.149417ms)
+✔ waiver must independently bind exact substitute, reason, approved object and authority (0.687667ms)
+✔ malformed declared authoring is not a legacy opt-out despite a matching approved fixture entry (0.101834ms)
+✔ historical committed pair contracts recompute both exact declarations, without consulting signer or trace (6.775083ms)
+✔ ordinary matching task book passes, changing body or losing its binding stays refused (0.379625ms)
+✔ only the two named JSON self references and one leading-book digest line are excluded (0.283125ms)
+✔ task book unknown framing, ambiguous digest, CRLF and mixed-line endings refuse instead of normalizing (0.240916ms)
+✔ planning-only digest cannot impersonate an authoritative bound pair (0.132167ms)
+✔ unsupported authoritative JSON lexical representations are rejected without rewriting (0.215042ms)
+✔ C3 shape: authoring must be a non-array object (1.04975ms)
+✔ C3 shape: seat and output_ref must be non-empty strings (0.273583ms)
+✔ C3 shape: content_sha256 must be exactly 64 lowercase hexadecimal characters (0.254791ms)
+✔ C3 shape: waiver must be a non-array object with three non-empty strings (0.297792ms)
+✔ C3 seat: a non-Astra seat without waiver is rejected (0.127334ms)
+✔ C3 seat: waiver.substitute must literally equal the seat (0.11175ms)
+✔ C3 output_ref: exactly three segments, safe session segment, no absolute path or NUL (0.261125ms)
+✔ C3 output_ref: the second segment is the package id and the third is v<plan_version> (0.182666ms)
+✔ C3 output_ref: plan_version must be a positive integer, including when it is missing (0.155042ms)
+✔ C3 clean controls: Astra without waiver, non-Astra with a matching waiver and an unused Astra waiver pass (0.678625ms)
+✔ C2 requireDeclaration=true rejects a missing declaration; 01A callers pass false (0.100375ms)
+✔ C3 priority: a bad authoring declaration wins over bad experience and bad path declarations (0.071959ms)
+✔ C1 legacy packages: no authoring means no new field, no new warning and the same parse twice (0.111208ms)
+✔ C1/C3 validateAuthoring: raw shape and semantics through the one shared function (0.085083ms)
+✔ AUTO-01 status: finds the task, brief is todo, next is brief (325.776417ms)
+✔ AUTO-02 next: after the task book is generated, next becomes waiting for the receipt (858.817875ms)
+✔ AUTO-03 next: stops when the receipt is missing and never invents a delivery record (806.15825ms)
+✔ AUTO-04 invalid task package: JSON error envelope, empty stderr, exit 2 (353.36275ms)
+✔ AUTO-05 run: generates task books in a row and stops at the missing receipt (429.982041ms)
+✔ B0 parse: a valid task package yields required and optional fields (2.968458ms)
+✔ B0 render: front matter and the 11 fixed sections appear in order (1.461917ms)
+✔ B0 render: identical input renders identically, with no timestamp (2.745208ms)
+✔ B0 experience: a fourth candidate is an input error, not a truncation (PF-EXP-01 C1) (0.635959ms)
+✔ B0 experience: an omitted field keeps the legacy "No hits" bytes; an explicit object does not (0.663458ms)
+✔ B0 experience: list rejected and added entries when present (0.297958ms)
+✔ B0 experience: note becomes the search record, rendered before candidates (1.455375ms)
+✔ B0 experience: only the literal marker "三源均无命中" renders "检索无命中"; every other empty-candidate state renders "未注入候选" (0.846875ms)
+✔ B0 experience: a blank note renders "未记录经验检索" and the full three-source command for the actual role (0.432958ms)
+✔ B0 experience: explicit experience renders deterministically (0.238875ms)
+✔ B0 experience: a wrongly typed note names the field (0.235417ms)
+✔ B0 role card: quoted verbatim, heading carries the path (0.4925ms)
+✔ B0 role card: no section when not provided (0.351125ms)
+✔ B0 criteria table: escape pipes and expand each work item (0.26425ms)
+✔ B0 fallbacks: missing fields render TODO/TBD and verified_against only reads repo.head (0.203708ms)
+✔ B0 parse: bad JSON, missing required fields and empty criteria all name the field (0.802625ms)
+✔ B0 parse: invalid role and wrongly typed optional fields name the field (0.395167ms)
+✔ B0 document impact: list each update, show the note, render deterministically (0.476333ms)
+✔ B0 document impact: note-only shows just the note; undeclared renders "not declared" (0.266625ms)
+✔ B0 document impact: the shared parser names bad doc_impact fields (source of brief exit 2) (0.290917ms)
+✔ B1 valid task package: exit 0, stdout is the full task book, warnings go to stderr only (324.934458ms)
+✔ B2 same input, same output: two runs produce identical stdout/stderr (659.363583ms)
+✔ B3 experience: a fourth candidate exits 2 naming the field, with no truncation and no stack trace (PF-EXP-01 C1) (307.984125ms)
+✔ B4 no experience: an explicit empty object records "未记录经验检索" and the role-based command (319.253292ms)
+✔ B4a omitted experience: the task book keeps the legacy "## Experience\n\nNo hits" bytes (PF-EXP-01 C1) (616.431292ms)
+✔ B4b experience.note: the literal zero-hit marker renders "检索无命中" after the note, not "No hits" (668.164875ms)
+✔ B4b2 experience.note: an ambiguous empty-candidate note renders "未注入候选", never "检索无命中" (F-01) (308.131542ms)
+✔ B4c experience.note with candidates: the search record comes first, then the candidates (291.571042ms)
+✔ B4d omitted / empty arrays / blank note: exit 0, two warnings, task book still rendered (824.158167ms)
+✔ B4e any non-empty candidates/note/rejected/added suppresses the warning (1141.261708ms)
+✔ B4f same task package: brief and check-return warn identically about a missing experience record (632.937333ms)
+✔ PF-EXP-01 C2: brief and dispatch embed a byte-identical Experience section; repeat runs agree (1085.000542ms)
+✔ PF-EXP-01-FIX C1: empty-candidate cases 03/07/08 render the same Experience bytes in brief and dispatch, repeatably (3128.607ms)
+✔ PF-EXP-01 C1: malformed experience exits 2 in brief and dispatch; a failed dispatch writes no --out (4316.060583ms)
+✔ B5 explicit role card: the whole body appears and the heading carries the path (263.542834ms)
+✔ B6 explicit role card missing: exit 2, names the path and the fix, no stack trace (268.854833ms)
+✔ B7 default role card: auto-reference the kit role-card directory when present (299.387458ms)
+✔ B7b default role card missing: exit 0, only a "no role card" warning, no role card section (258.463458ms)
+✔ B7c no .flow.json / broken config: still exit 0, only a "no role card" warning (608.18825ms)
+✔ B8 --out writes a new file: exit 0, file content equals stdout, stdout prints a summary (584.342042ms)
+✔ B9 --out exists without --force: exit 2, file unchanged; --force overwrites (830.937042ms)
+✔ B10 invalid task packages: bad JSON, missing criteria, missing id all exit 2 with no stack trace (951.978916ms)
+✔ B10b --task missing or not a file: exit 2 with the path and the fix (592.114791ms)
+✔ B11 usage errors: unknown flag, positional argument, missing --task, empty value, missing parent (2418.614417ms)
+✔ B11b --role-card points at a directory: exit 2, no stack trace (273.158583ms)
+✔ B12 help text lists brief, --role-card and --out (246.094042ms)
+✔ B13 output has no current time: two --out --force runs agree (613.20425ms)
+✔ B5 doc_impact: Document impact lists each update and the note, with no doc warning on stderr (291.625958ms)
+✔ B5 undeclared doc_impact: task book says "not declared", one non-blocking warning on stderr, exit 0 (640.618ms)
+✔ B5 bad doc_impact: empty object, absolute path or .. segment exits 2, names the field, no stack trace (1588.2275ms)
+✔ PF-AUTHOR-01A C2: brief accepts a valid authoring declaration and never renders it (269.831542ms)
+✔ PF-AUTHOR-01A C2/C3: a bad authoring declaration exits 2 before rendering and leaves --out untouched (1272.4085ms)
+✔ PF-AUTHOR-01A C2: a legacy package without authoring keeps exit 0 and adds no warning (333.620334ms)
+✔ init rejects a missing approval reference without creating a ledger (132.858292ms)
+✔ init rejects missing unit, missing caps and missing ledger path (501.688542ms)
+✔ init rejects zero, negative, fractional, exponent, padded and unsafe caps (2446.344792ms)
+✔ init rejects empty or whitespace approval-ref and unit (504.32425ms)
+✔ init writes one explicit local-only header event and reports the approved state (121.640917ms)
+✔ init refuses to re-initialize an existing ledger without changing its bytes (222.364541ms)
+✔ status is read-only and matches pure replay of the ledger (366.818916ms)
+✔ reserve reserves exactly the per-request cap and blocks a second active request (479.294458ms)
+✔ reserve accepts the exact total boundary and reports zero remaining (468.359084ms)
+✔ reserve rejects when remaining is one below the per-request cap (613.901542ms)
+✔ reserve rejects duplicate request ids while active and after settlement (613.663125ms)
+✔ settle with complete and zero usage releases the whole reservation (372.746791ms)
+✔ settle with complete partial usage accumulates spend and releases the difference (674.082166ms)
+✔ settle with complete usage equal to the cap is not exceeded (354.858708ms)
+✔ settle without usage charges the full worst-case reservation and records the reason (386.9265ms)
+✔ settle without completion charges the full reservation even when valid usage is supplied (357.1545ms)
+✔ settle with explicit incomplete charges the full reservation (324.33425ms)
+✔ settle with neither completion nor usage charges the full reservation (304.114291ms)
+✔ settle with usage above the cap records actual spend, marks exceeded and blocks later reserves (425.091667ms)
+✔ settle rejects invalid usage values without changing the ledger (1219.065083ms)
+✔ settle rejects when there is no active request or the request is not active (545.959125ms)
+✔ repeating the same settle is idempotent and never charges twice (680.172791ms)
+✔ a conflicting repeat of settle is rejected without changing state (910.472208ms)
+✔ settle rejects conflicting flags and missing ledgers without creating state (812.583375ms)
+✔ restart replay reconstructs the same state without re-reserving or double charging (844.574542ms)
+✔ zero-byte ledger fails closed without repair or new events (333.342667ms)
+✔ truncated ledger fails closed without truncation, repair or append (572.428708ms)
+✔ malformed JSON line fails closed with its line number (368.571167ms)
+✔ missing header fails closed (251.509833ms)
+✔ unknown event type, unknown version and unexpected fields fail closed (506.710375ms)
+✔ conflicting duplicate events fail closed and are never skipped (1887.125417ms)
+✔ fsync failure is reported and leaves the ledger unchanged (init, reserve, settle) (1146.670625ms)
+✔ two concurrent reserve processes allow exactly one active request (409.363ms)
+✔ budget gate sources expose no forwarding entrypoint, env fallback or default cap (0.641958ms)
+✔ fake executor hook is never invoked for rejected reservations (1301.609834ms)
+✔ unknown commands, reset/recharge, missing flags and stray arguments exit 2 without stack traces (1348.850792ms)
+✔ human-readable success and error modes stay stackless and non-zero on rejection (373.572042ms)
+✔ cold imports have no live state and digest vector is independently fixed (10.042167ms)
+✔ native request body admits only exact literal prefix, top-level model and stream true (1.303833ms)
+✔ same-attempt facts admit a valid candidate and construct the exact record (0.932833ms)
+✔ empty, non-string, late and mismatched identities are rejected by the same matcher (1.729125ms)
+✔ SID injects only an observer copy and the shared matcher rejects it (0.201833ms)
+✔ attempt, window, pid, URL and method mismatches reject cross-attempt facts (0.73075ms)
+✔ missing, duplicate and mismatched finish plus unconsumed or abnormal iterator are rejected (1.006ms)
+✔ SSE classifier distinguishes refusal, malformed, early EOF and legal max_tokens (0.570042ms)
+✔ rejected candidate reaches no sink and the original sink failure leaves residue without success (7.931375ms)
+✔ unwired harness leaves a qualified candidate unpersisted; the wired seam admits it once (12.21875ms)
+✔ transparent iterator keeps values, order, errors, return and cleanup under observer failures (12.841334ms)
+✔ WATCH controlled observer_error waits for actual native done and gate rejects with zero sink writes (5.367416ms)
+✔ WATCH observer_error followed by native next rejection seals the real throw without losing earlier facts (3.619416ms)
+✔ WATCH observer_error followed by native throw-forward and return seals their actual terminals (7.204333ms)
+✔ native async rejection before finish or done still seals throw with no fabricated completion facts (4.689417ms)
+✔ activated loader admits a normal SINK candidate until its parked sink fails before writing; SID copy still rejects (14.481208ms)
+✔ observer_error with no later terminal remains pending and seals the honest exit state at process exit (160.461541ms)
+✔ WATCH observer_error then native return rejection and aborted async failure seal real throws (10.219333ms)
+(node:66622) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ loader anchor transform is deterministic and pipe writer reports closed-pipe failure without throwing (371.359416ms)
+✔ clean USTAR evidence archive fixes physical headers and rejects unsafe members or wrappers (6.673625ms)
+✔ activated loader counts real hook hits independently and rejects fetch and translate boundaries (12.355125ms)
+✔ W5 offline-only final sink readback is byte-exact and rejects drift, wrong bytes and bad types (4.413708ms)
+✔ W5 offline-only shared sink verifier chain covers all ten cases and rejects one broken link (4.021875ms)
+✔ W5 offline-only raw archive member allowlist rejects an extra or missing regular member (5.790209ms)
+✔ W9 F01/F04 exact gzip/tar parser accepts self-built clean archives including partial-block padding and rejects extra bytes (6.037125ms)
+✔ W9 F05 tar header validation compares raw fixed-field bytes and rejects non-ASCII with recomputed checksum (5.80275ms)
+✔ W9 F03 post-listen hook failure awaits real server close before rejecting; cleanup errors are not swallowed (4.909917ms)
+✔ W7 F01 shared metadata plan covers every direct entry, is metadata-only, and rejects omissions/unlisted entries/missing roots (10.786667ms)
+✔ W19 F02 raw observation trajectory, watcher disposition and finish sampling are not forgeable even with chained raw hashes and summaries (1000.945584ms)
+✔ W19 F03 independent verifier rejects forged environment values/keysets, sink provenance, cleanup window identity, elapsed and observed counts (1280.219791ms)
+✔ W19 F05 loader rejects malformed, loose-mode, symlinked and shape-invalid configs before activation with zero original fetch (9.023375ms)
+✔ W7 F02 revocation uses the exact window-7 path, ignores a generic filename, and stops on presence (7.232917ms)
+✔ W7 F03 listener close reports only confirmed completion and propagates failure without fake closed state (4.579291ms)
+✔ W7 F03 OS readback interpretation detects listener ownership, child residue, and port occupancy (4.219667ms)
+✔ W7 F03 real child watchdog kills registered groups at a synchronous-parent deadline and leaves a final log (1014.601375ms)
+✔ W7 F03 signal-aware parent marks admission closed before watchdog abort and exits through cleanup (305.4745ms)
+✔ W7 F01 archived shared metadata validator accepts closed direct coverage and rejects omission or drift (4.459833ms)
+✔ W7 F03 normal watchdog exits after finishNormal; written final/log pass grading and tampering fails (301.004208ms)
+✔ W8 post-finalize success consumes the updated shared state and returns its actual cleanup object (3.949125ms)
+✔ W8 BLOCKED projection after a finalized-then-failed path reads updated window state, not stale null/false (3.647542ms)
+✔ W9 OFFLINE-ONLY synthetic fixture passes actual sealEvidence and independent verifier (225.847584ms)
+✔ W9 archived header identity, case timing, ranges and exact archive allowlist reject forged inputs (585.955667ms)
+✔ W9 P2-1 sealed documentation attributes offline logs to plan.offlineLogs, never plan.inputs (187.129333ms)
+✔ W9 P2-2 archived raw headers accept mixed-case names normalized to derived pairs and reject duplicates or wrong values (220.759083ms)
+✔ W9 P2-3 runLive cleanup captures active ownership before stub.close and escalates emergency signals on injected failures (4.325167ms)
+✔ W10 shared stable identity excludes mtimeMs/bytes but rejects every structural mutation (335.392209ms)
+✔ W10 snapshotWorld retains full shared observations and strictly compares every non-shared field (520.6105ms)
+✔ W10 synthetic sealed evidence accepts shared mtimeMs/bytes-only observation drift (205.863167ms)
+✔ W10 verifier rejects archived shared structural drift, missing fields, and malformed stat shapes (574.499041ms)
+✔ W10-R1 branch family accepts only layout/pf-c2-native-01-rework followed by ASCII digits (4.132083ms)
+✔ W13 F01 activated loader preserves first finish sample and rejects late identity drift or restoration before done (10.770833ms)
+✔ W13 F02 default verifier needs no private original inputs; explicit CLI cross-check reads and hashes every original (954.490417ms)
+✔ W13 F03 archived raw, loader, request and terminal contradictions are rejected by the actual verifier (1577.318209ms)
+✔ W13 F04 sandbox argv, overlay port, timing, budget and SSE callback contradictions are rejected (920.941208ms)
+✔ W13 F06 verified pre-cleanup checkpoint archives original work, preserves work on failure and refuses overwrite (137.604041ms)
+✔ W13-R1 activated loader terminal reasons match archived derivation for done, throw and return (29.298375ms)
+✔ W13-R1 clean USTAR prefix extension round-trips long DSH-shaped paths and keeps old short headers stable (79.985875ms)
+✔ W13-R1 stub response log finalization binds raw SSE bytes and settlement; archived contradictions fail closed (1309.68925ms)
+✔ W13-R1 F raw final sessionId and summary identity claims must exactly equal the derived opening session (663.775542ms)
+✔ W19 F01 restricted checkpoint is opt-in only and closed to work/evidence-src members (327.554ms)
+✔ W13-R1 finalizer helpers preserve work on checkpoint failure and checkpoint bytes on seal failure, then seal normally (291.460875ms)
+✔ W16 offline producer to judge seam: finalized stub response log is the summary source for OFF, positives and negatives (178.340125ms)
+✔ W17 archived gate lifetimes are unique per case and all six archived count claims are recomputed (3972.606834ms)
+✔ W18 archived finish sampling: normal streams sampled; throw streams never sampled finish (2966.283417ms)
+✔ W18 SINK failure error projection: exact fields accepted independent of JSON key order; malformed values rejected (469.834791ms)
+✔ W19 F08 archived SINK error validator accepts all six plain-data key orders, never runs getters/Proxy traps and rejects inherited values (4.256375ms)
+✔ W19 F09 actual wrapped async iterator isolates rejecting hooks and an async rejecting error reporter without unhandledRejection (1.520542ms)
+✔ W19 F06 cumulative stream budgets latch exactly at the hard boundary and reject the whole overflowing chunk (4.259625ms)
+✔ W19 F06 signal eligibility requires active window-bound group, re-probed leader identity and never signals recycled or removed PGIDs (4.116209ms)
+✔ W19 F04 pure/native/SSE precondition failures reach neither admission gate nor any sink write (161.9485ms)
+✔ W20 F01 work sentinels, session stores and native binary caches enter neither delivery raw.tar.gz nor restricted checkpoint; ordinary --verify passes without restricted dir and discloses boundary (497.438584ms)
+✔ W20 F02 throw-path and normal-path raw contradictions are rejected even when all derived hashes, summaries and ranges are synchronized (2245.826333ms)
+✔ W20 F03 independent verifier rejects every W18 Audit F03 counterexample individually with all copies synchronized (2015.292958ms)
+✔ W20 F04 pre-gate order and full window-level sequential runner guarantee zero gate calls, zero writes and zero subsequent cases on any early failure (193.351792ms)
+✔ W20 F05 managed loader blocks bad config before CLI, blocks uninstrumented/mismatched fetch and never falls back to originalFetch on throwing guard inputs (573.218333ms)
+✔ W20 F06 real watchdog kills live SIGTERM-ignoring child group even when watchdog log write fails (350.360833ms)
+✔ W20 F06 cumulative capture budget stops real managed streams immediately across multiple small cases, exact boundary and single-chunk overflow without starting next case (216.436625ms)
+✔ W20 F06 managed launch gate enforces ACK timeout/rejection/unregister and real/injectable watchdog handles log-throw, late-registration race and reused PGID (902.125042ms)
+✔ W20 F08 SINK error helper accepts all six plain-data key orders and rejects class instances, Error instances, custom prototypes, Proxy and getters with zero side effects (4.429542ms)
+✔ W20 F09 actual wrapNativeIterator isolates immediately rejected and delayed rejected Promises across async and sync iterators with zero unhandledRejection (63.271958ms)
+✔ W20 F10/F11 new-round READOUT and isolation templates fix header scope, session literal locations, offline command/exit readback, post_cleanup ps wording and NOT_RUN tags (172.035959ms)
+✔ W20-R1 P1 checkpoint creator and deletion wrapper enforce frozen plan and closed allowlist before writing verified or deleting work (413.006042ms)
+✔ W20-R1 P2 watchdog isolates per-group probe throws and continues TERM/KILL, parent termination and final record without mis-signaling removed or unregistered groups (55.048167ms)
+✔ W20-R2 P2-1 pre-cleanup checkpoint allowlist rejects post-cleanup root members while preserving final raw archive allowlist (776.687917ms)
+✔ W20-R2 P2-2 wrapper independently binds archive plan, plan-sha256 and pre-only allowlist to caller frozen plan and sha before deleting work (451.496791ms)
+✔ W21-R3 official sibling dsh-llm-deepseek-api-key loads in same install layout and delegates through instrumented core runtime while blocking uninstrumented sibling fetch (220.98275ms)
+✔ W21-R3 forged sibling/core URLs, query/fragment/encoding/case/prefix/suffix variants and wrong core paths are rejected with PF_C2_RUNTIME_URL_MISMATCH and zero original fetch (1166.894333ms)
+✔ C2-A: doc example A is one whole-panel spec matching the real synthetic projection (6.918958ms)
+✔ C2-B: doc example B matches the second synthetic projection (two tasks + truncation diagnostic) (1.306208ms)
+✔ C3-determinism: identical input is deep-equal; A′ only moves asOf/observedAt and keeps the snapshotId; B changes it (3.726167ms)
+✔ C3-counterexamples: six single-condition mutations each hit the expected field (1.27475ms)
+✔ C3-mixing: A snapshotId or A planned count placed into B is caught at that field (2.789375ms)
+✔ C1-docs: SKILL.md and card-format.md cross-link the examples/refresh/detail steps and state the host-mediated model-turn semantics (0.66025ms)
+✔ C1-docs: §5.4 keeps project_id and batch conditional on the card row and never fabricates a missing batch (0.191125ms)
+✔ C1: real-stdio list→detail for two same-path projects; list has no body; CLI and adapter agree; read-only (8704.800042ms)
+✔ C2: A→B; old A triple returns snapshotStale history from git, explicit B list returns current B (8375.292292ms)
+✔ C3: layered refusals (current/history evidence+sensitive, unknown, mismatch, bad params, no root) and inert content (17224.600291ms)
+✔ C1 shared parser accepts valid check_contract and exposes checkContract on TaskPackageCommon (1.619417ms)
+✔ C1 cross-entry consistency: bad check_contract (evidenceMode: auto) exits 2 with zero side effects across all entries (1578.205916ms)
+✔ C1 formal brief preserves contract order, expected, counterexample, evidenceMode and seats deterministically (588.357417ms)
+✔ B01: criterion C2 with no check referencing it exits 2 and names C2 (0.264125ms)
+✔ B02: duplicate checkId and duplicate formal criterion id each exit 2 naming the duplicate key (0.235ms)
+✔ B03: dangling criterionId C9 and unknown probeId in sealed fixture each exit 2 naming the dangling ID (0.487ms)
+✔ B16: criticality typo, evidenceMode auto, and manual check missing rejectIf each exit 2 naming the field (0.282209ms)
+✔ B04: body covers all criteria C1..C2 but ## 检查结果 misses DOC-CHECK -> exit 1 / CR-14 naming DOC-CHECK (1312.880958ms)
+✔ B05: duplicate result, unknown checkId, and wrong criterionId each fail with exit 1 / CR-14 (3965.671625ms)
+✔ B06: outer suite exit 0 with missing critical observation, and skipped critical check each exit 1 / CR-15 (unverified) (2828.5475ms)
+✔ B07: critical check with CONTROL only, or wrong counterexample caseId each exit 1 / CR-15 (2587.648459ms)
+✔ B08: evidence path lacking per-check observation fails CR-15; wrong declared blob fails FACT-05 and stays unverified (2395.081708ms)
+✔ B14: replaying another objectVersion, old planVersion, or old sealSha256 each fail CR-14 (3180.151416ms)
+✔ B15: deleting check_contract + ## 检查结果 in worktree exits 2 (setup mismatch); deleting ## 交付事实 in worktree receipt fires FACT-02 (1859.154584ms)
+✔ G01: legacy packages (no contract, and dispatch_contract-only) keep exact legacy JSON shape without checkCoverage (636.013833ms)
+✔ G02: one criterion with two automated checks sharing one evidence file, inner counterexample exit 1 and CONTROL exit 0 -> exit 0 (1201.811459ms)
+✔ C5 RECEIPT-CHAIN: pending stage receipt exits 1, complete independent sources with a receipt-only commit exit 0, and a non-receipt commit after D is blocked (3230.72225ms)
+✖ tests/check-provenance.test.ts (86962.393917ms)
+✔ passing receipt: 10 rules produce zero findings (CR-12 is skipped without actualChangedPaths) (2.899833ms)
+✔ front matter: CRLF parses, field values and body start line are correct (0.192958ms)
+✔ front matter: missing or unterminated front matter throws FrontMatterError (command layer maps it to exit 2) (0.22275ms)
+✔ matcher boundaries: exact, dir + double-star, dir + single-star and suffix star only; middle wildcards are unsupported (0.227958ms)
+✔ CR-04: an unsupported declaration in allowed_paths or forbidden_paths errors and names it (0.38125ms)
+✔ CR-04: a middle-wildcard path in the receipt 变更文件 is rejected, never treated as exact or suffix (0.255958ms)
+✔ CR-12: a supported glob declaration is credited against the actual change (no false warning) (0.21275ms)
+✔ CR-12: an unsupported receipt declaration errors and names it instead of matching nothing (0.193ms)
+✔ task package validation: bad JSON, missing id, empty criteria, criterion without id and wrong types all throw (0.175375ms)
+✔ CR-01: a missing required front matter field is an error (0.175084ms)
+✔ CR-02: criterion IDs match on word boundaries, so K1 cannot be satisfied by K10 (0.185917ms)
+✔ CR-04: out-of-scope and forbidden paths error, ./ prefix normalizes, missing or empty section errors (0.356833ms)
+✔ CR-05: file:line must exist and the line number must be within the file (0.272584ms)
+✔ CR-05: failed output inside code fences is not a reference and bad line numbers are not misreported (0.144292ms)
+✔ CR-06: needs a red-before-green record, or exit 1 then exit 0; only half also errors (0.179625ms)
+✔ CR-06: green before red is not red-before-green (same for exit codes) (0.13675ms)
+✔ CR-06: red before green passes (0.08375ms)
+✔ CR-07: missing unverified section errors; real content with status=DONE errors; empty or a bare Chinese no-op is not content (0.374ms)
+✔ CR-07: status takes its first token, so DONE（…）still counts as DONE (0.199583ms)
+✔ CR-08: reviewer equal to implementer errors; a task package without reviewer errors too (0.176875ms)
+✔ CR-09: a missing or empty experience-handoff section errors; a suffixed Chinese no-op counts as non-empty (0.74125ms)
+✔ CR-11: missing or empty section errors; bare/suffixed Chinese no-ops and real findings pass (2.173708ms)
+✔ EXPERIENCE command layer: a missing search record only adds warnings; findings/summary are unchanged (88.046083ms)
+✔ EXPERIENCE command layer: any of the four equivalent fields suppresses the warning; empty arrays or a blank note still warn (702.210125ms)
+✔ PF-EXP-01 C1: a non-object experience exits 2 in the command layer, not a warning (3.5765ms)
+✔ DOC-01: a doc declared for update but absent from the changed-files section errors and names the path (0.289417ms)
+✔ DOC-01: reports each missing path; passes once posix normalization finds them all (0.14ms)
+✔ DOC-01: note-only and legacy task packages without doc_impact produce no finding (0.094417ms)
+✔ DOC-01: a glob declaration cannot stand in for a concrete doc (exact match) (0.076792ms)
+✔ DOC-01: a path declared twice is reported once (0.078416ms)
+✔ facts C1: no facts section at all is a legacy receipt, nothing is asserted (0.059833ms)
+✔ facts C1: a well-formed block extracts commit, count, command/exit-code and blob facts (0.744625ms)
+✔ facts C1: the English section alias is recognized by the parser (0.173917ms)
+✔ facts C1: the same command with different exit codes is a chronology, not a contradiction (0.114125ms)
+✔ facts C1: a missing required field is an explicit issue and the value stays undefined, never guessed (0.112542ms)
+✔ facts C1: a non-hex commit value is a type issue; the value is dropped, not kept (0.109292ms)
+✔ facts C1: wrong field types (string count, array commands, non-object command) report per field (0.149084ms)
+✔ facts C1: out-of-range exit codes and impossible test counts are explicit issues (0.131417ms)
+✔ facts C1: invalid JSON and a non-object root are explicit parse issues (0.389ms)
+✔ facts C1: a facts section without a fenced JSON block, or with two, is reported as a block issue (0.105667ms)
+✔ facts C1: unsafe evidence paths and contradictory duplicate blobs are explicit; clean entries survive (0.185208ms)
+✔ facts C1: identical duplicate evidence entries collapse to the first occurrence, order and unique entries untouched (0.086834ms)
+✔ facts C1: dedup is deterministic for mixed blob/no-blob repeats and a lone entry is byte-identical (0.12825ms)
+✔ facts C1: unknown top-level fields are reported, not silently trusted or ignored (0.061875ms)
+✔ Q1 actual changes match the declaration: exit 0, no CR-12; the committed diff passes too (1042.917417ms)
+✔ Q2 one extra undeclared file actually changed: exit 1, CR-12 only, names the path (991.583167ms)
+✔ Q3 declared but not actually changed: exit 0 plus a warning only, not blocking (915.398708ms)
+✔ Q5 invalid --base / non-git repo / empty --base: exit 2, no stack trace (1011.616958ms)
+✔ Q4 without --base: original exit 0 behaviour, stderr carries the limited-scope warning; same outside git (814.782542ms)
+✔ a receipt inside the repo is excluded, never counted as an undeclared change (633.803042ms)
+✔ F1 sealed receipt: exit 0, no FACT findings (counts match the committed blob and the base diff) (1421.293541ms)
+✔ F2 legacy receipt without a facts block: FACT layer stays silent, exit 0 unchanged (544.872709ms)
+✔ F3 count mismatch: declared changedCount against the real diff fails FACT-04, exit 1 (902.665625ms)
+✔ F4 uncommitted receipt: the working-tree facts are not sealed, FACT-02 fails with the HEAD sha (685.467958ms)
+✔ F5 stale working tree: committed blob differs, FACT-02 names both hashes and verification uses the committed blob (815.587708ms)
+✔ F6 stale verified_against: front matter naming another commit fails FACT-03, exit 1 (865.308208ms)
+✔ F7 post-seal code commit: FACT-03 reports the sealed head as stale and names the path (833.390084ms)
+✔ F8 facts base differing from the compared --base: FACT-03 names both commits (836.566708ms)
+✔ F9 evidence facts: missing path and wrong blob fail FACT-05; (b) documents the FACT-02 short-circuit (F15 asserts the uncommitted-branch message) (2292.17375ms)
+✔ F10 criteria evidence path not declared in the facts block: FACT-05 fires (task-to-receipt tie) (790.726208ms)
+✔ F11 malformed facts JSON via the CLI: FACT-01 findings, exit 1, no stack trace, --json contract holds (1302.732958ms)
+✔ F12 sealed facts without --base: sealing and evidence checks still run, count check warns only (727.886791ms)
+✔ F13 uncommitted receipt detected even without --base (sealing does not depend on the diff) (515.97025ms)
+✔ F14 varF regression: removing ## 交付事实 in the working tree fails FACT-02 with both blobs; the committed copy stays authoritative in both directions (2440.804667ms)
+✔ F15 FACT-05 branch: committed receipt declaring a working-tree-only evidence path asserts the uncommitted message, no FACT-02 short-circuit (702.292083ms)
+✔ F16 duplicated identical evidence entries collapse before FACT-05: one drift error, no FACT-01 noise (885.356875ms)
+✔ B1 good fixture: exit 0, errors=0, no [error] line (314.157292ms)
+✔ a present empty delivery contract requires a decision template; an absent legacy contract does not (865.14975ms)
+✔ B2-B11 bad-01: exit 1 and only CR-01 fires (364.941208ms)
+✔ B2-B11 bad-02: exit 1 and only CR-02 fires (369.690541ms)
+✔ B2-B11 bad-03: exit 1 and only CR-04 fires (313.174083ms)
+✔ B2-B11 bad-04: exit 1 and only CR-05 fires (283.384417ms)
+✔ B2-B11 bad-05: exit 1 and only CR-06 fires (324.678542ms)
+✔ B2-B11 bad-06: exit 1 and only CR-07 fires (364.447083ms)
+✔ B2-B11 bad-07: exit 1 and only CR-08 fires (293.902542ms)
+✔ B2-B11 bad-08: exit 1 and only CR-09 fires (334.61875ms)
+✔ B2-B11 bad-09: exit 1 and only CR-11 fires (329.111208ms)
+✔ B2-B11 bad-10: exit 1 and only CR-11 fires (433.245792ms)
+✔ B10 --json good fixture: stdout is one parseable JSON object with every field (315.045125ms)
+✔ B10 --json bad fixture: ok=false, findings carry rule/severity/message/hint (299.969917ms)
+✔ B11 missing --task: exit 2, stderr names --task, no stack trace (235.080083ms)
+✔ B11 missing --receipt: exit 2, stderr names --receipt (238.857709ms)
+✔ B11 damaged task package JSON: exit 2, stderr carries path, reason and fix, no stack trace (256.8275ms)
+✔ B11 receipt missing: exit 2, stderr carries the path and a fix, no stack trace (286.431541ms)
+✔ B11 receipt without front matter: exit 2 (parse failure), not exit 1 (244.091417ms)
+✔ B11 unknown flag / empty value: exit 2, no stack trace (553.30375ms)
+✔ B11 --repo missing: exit 2, stderr carries the path and a fix (225.082375ms)
+✔ B11 invalid task package field: exit 2, stderr names the field (269.789ms)
+✔ B12 CR-05 file:line resolves against --repo: in-range passes, past-the-end fires CR-05 (594.0705ms)
+✔ F2 symlink escape: an in-repo link pointing outside fires CR-05 and the outside file is not read (245.868667ms)
+✔ F2 symlink allowed: an in-repo link to an in-repo file passes (337.742667ms)
+✔ help text lists check-return with DOC-01 and CR-11/CR-12, leaving CR-03/CR-10 to human sampling (333.448416ms)
+✔ E3 task package without an experience record: stderr gains a warning; exit code and findings/summary are unchanged (676.732959ms)
+✔ E3 any record (candidates/rejected/added/note) suppresses the warning; empty arrays or a blank note count as missing (2721.397792ms)
+✔ E4 findings section is a numbered list: stderr gains a six-field warning; exit code and findings/summary are unchanged (639.093625ms)
+✔ E5 findings section: missing fields or empty values warn; a complete six-field block or a suffixed Chinese no-op does not (2079.492458ms)
+✔ PF-EXP-01 C3: a complete no-new declaration or a same-line disposition closes 本次发现 (no EXP-01 warning) (3116.839875ms)
+✔ PF-EXP-01 C3: missing closure gives a named EXP-01 warning but keeps exit 0 and unchanged findings (2462.13425ms)
+✔ PF-EXP-01 C3: --json keeps stdout pure while the EXP-01 warning stays on stderr (347.398208ms)
+✔ PF-EXP-01 C3: an ID mentioned in another section cannot close 本次发现 (285.743167ms)
+✔ PF-EXP-01-FIX C2: EXP-01/CR-11 read only the exact "## 本次发现" title (F-03) (2046.112584ms)
+✔ PF-EXP-01 C3: disposition-only sections get no false six-field warning; a started but incomplete record still does (773.454625ms)
+✔ PF-EXP-01 C3: CR-09 / CR-11 and input errors keep their exit codes (594.034125ms)
+✔ PF-EXP-01 C1: a malformed experience exits 2 in check-return, naming the field and printing no stack (1630.871583ms)
+✔ E6 receipt missing or emptying both sections: stderr warnings; exit code and findings/summary are unchanged (1358.527125ms)
+✔ E7 Chinese no-op forms (bare/suffixed) or free text passes in both sections; no table required (673.2215ms)
+✔ E8 section warnings stay on stderr: --json findings/summary and top-level fields are unchanged (641.363333ms)
+✔ DOC-01: a declared update missing from the receipt exits 1, names the path, and leaves other CRs alone (298.841834ms)
+✔ DOC-01: all updates present after posix normalization exits 0; note-only exits 0 with no finding (645.043417ms)
+✔ DOC-01: a task package without doc_impact warns on stderr only; findings/summary/exit code are unchanged (610.422833ms)
+✔ DOC-01: a declared update suppresses the "not declared" warning; the JSON report keeps its shape (699.255291ms)
+✔ DOC-01: bad doc_impact also exits 2 in check-return, names the field, and shows no stack trace (1777.945ms)
+✔ PF-EFF-06 C1: check-return exits 2 naming the middle wildcard before any git command (270.720209ms)
+✔ PF-EFF-06 C3: a working-tree edit deleting ## 交付事实 fails FACT-02 naming BOTH blobs (receipt.ts sealing helpers) (981.229875ms)
+✔ PF-EFF-06 C3: a stale committed receipt fails FACT-02 with the EXACT expected/actual hashes (no model rerun) (1197.141875ms)
+✔ CL1 parses the standard checklist: 16 dimensions in order, per-dimension ID lists/counts and the total (1.670166ms)
+✔ CL2 recognizes only the 16 A—P sections: bold lines in other sections or the appendix are ignored, CRLF compatible (0.159584ms)
+✔ CL3 bad checklist: missing dimension → ChecklistParseError naming the dimension and 16 dimensions (0.687084ms)
+✔ CL3 bad checklist: duplicate ID / prefix that does not match its section / empty dimension / unparsable item line (0.732333ms)
+✔ CL3 bad checklist: no A—P sections at all → ChecklistParseError (0.095334ms)
+✔ CL4 pure function: parsing the same input twice gives deeply equal results (0.252875ms)
+✔ CL4 per-dimension counts are independent: the sparse fixture has exactly one extra item per dimension (1.488542ms)
+✔ init creates an explicit journal and status exposes an honest initial snapshot (607.29475ms)
+✔ full accepted path closes only after five separately-recorded facts (1861.710334ms)
+✔ accepted review never invents requester_receipt, process_exit or closed (1853.482792ms)
+✔ process_exit may be asserted after accepted review and then requester receipt closes (1817.310167ms)
+✔ changes_requested emits one deterministic rework dispatch and makes the loop terminal (2149.45275ms)
+✔ mechanical fail blocks without a review dispatch and rejects later events (1619.251125ms)
+✔ process_exit is an independent recorded fact and never merges with delivery (863.188167ms)
+✔ process_exit with null exitCode stays present with a null value (602.656875ms)
+✔ out-of-order events and repeated kinds fail closed without writing (3425.863083ms)
+✔ same eventId and same content is idempotent across independent Node processes (1536.679875ms)
+✔ same eventId with different content conflicts and leaves the journal unchanged (1914.347042ms)
+✔ restart never repeats review or rework dispatch (2614.854667ms)
+✔ status is read-only, creates nothing and never adds dispatches (1864.912583ms)
+✔ bad journals are rejected without repair, truncation or replacement (6780.999458ms)
+✔ init uses exclusive create and never overwrites an existing file (879.204ms)
+✔ invalid arguments and bad events exit 2 with structured errors and no write (10448.324ms)
+✔ help and usage register all three loop subcommands, event kinds and dispatch ids (1184.166125ms)
+✔ five evidence kinds stay separate and missing entries stay null with a reason (2321.274583ms)
+✔ observedAt and note are preserved as asserted and never synthesized (1243.277542ms)
+✔ journal is append-only JSONL with explicit records and stable dispatch ids (1477.492875ms)
+✔ reviewer is a caller-supplied label checked only for equality and never authenticated (1462.834958ms)
+✔ C1 index --check without --out: exits 2, stderr names --out, prints no index table (282.793ms)
+✔ C2 scaffold --kit (space form) points to a missing path: exits 2, target dir not created (346.213625ms)
+✔ C3 index unknown flag: exits 2, stderr contains --nope (289.705541ms)
+✔ C4 index --write and --check are mutually exclusive: exits 2 (243.571708ms)
+✔ C5 version: exits 0 and prints the version (322.534916ms)
+✔ C5b version --json: schemaVersion 1 + name/version (276.682792ms)
+✔ C6 scaffold --kit=<valid kit>: exits 0, directory created (348.464125ms)
+✔ C13 scaffold prints appended managed block, silent when idempotent, no false appended line on fresh create (973.53525ms)
+✔ C7 index --out --write then --check: both exit 0 (616.915708ms)
+✔ C8 scaffold without --kit or FLOW_KIT: exits 2, asks for the kit, creates no target dir (346.743625ms)
+✔ C8 scaffold with empty FLOW_KIT: treated as unspecified, exits 2 and creates no dir (281.226417ms)
+✔ C9 FLOW_KIT / --kit: both work, explicit --kit wins over FLOW_KIT (644.810417ms)
+✔ C10 help documents scaffold --kit / FLOW_KIT and no built-in personal path (292.409833ms)
+✔ C11 help lists the review change-batch review pack and does not claim stage/phase exists (329.197167ms)
+✔ C12 help lists guard/push and says the default guard is not a hard guarantee (336.647459ms)
+✔ C1 factory is the only runtime export and returns the synchronous rc.5-assignable sink (26.25075ms)
+✔ C1 cold first import has no filesystem side effects (5.157584ms)
+✔ C1/C6 no default path or environment unlock; only the constructed directory is written (15.3995ms)
+✔ C2 invalid record shapes fail closed without getters, toJSON, Proxy traps, or writes (237.892667ms)
+✔ C2 invalid field literals and non-string values fail closed without writes (421.701917ms)
+✔ C2 accepts frozen plain records in any key order with lowercase hex digests (26.017ms)
+✔ C3 factory rejects missing, relative, aliased, symlinked, or non-0700 directories without side effects (7.324875ms)
+✔ C3 lazy exclusive creation writes only the fixed 0600 log and rejects unexpected appearance (13.311833ms)
+✔ C3 existing target attributes and identity are enforced at factory creation (10.89525ms)
+✔ C3 target replacement, disappearance, symlink, hard link, and mode or length drift are rejected without side effects (68.465666ms)
+✔ C3 empty files are accepted and only the last complete line is validated (11.364458ms)
+✔ C3 bad tail bytes of every kind stop appends and remain untouched (19.459125ms)
+✔ C4 writes one compact line with fixed key order and a single LF, synchronously visible (7.509542ms)
+✔ C4 keeps duplicate observations and appends after reopening without truncation (27.071083ms)
+✔ C4 a record is one Buffer writeSync, then one fsyncSync, then one closeSync before return (9.850458ms)
+✔ C5 write, fsync, and close failures poison the instance without retry or rollback (26.358ms)
+✔ C5 short writes, zero writes, and creation-phase partial writes leave exact residuals and no retry (23.015625ms)
+✔ C5 post-open identity, tail, and read failures close once without writing; open and creation failures leave declared residue (41.649ms)
+✔ C5 errors are constant, leak no paths or causes, and storage failure poisons only the affected instance (20.908208ms)
+✔ C6 implementation and test depend only on Node built-ins and the module under test (1.05475ms)
+✔ valid config: returns project, kit and optional fields, ignores unknown fields (1.419ms)
+✔ valid config: missing optional fields are not defaulted (0.774375ms)
+✔ missing .flow.json: throws ConfigError with an absolute path (0.703542ms)
+✔ corrupt JSON: throws ConfigError naming JSON and the path (0.766209ms)
+✔ top level is not an object (array / null / string): throws ConfigError (4.499416ms)
+✔ missing project: throws ConfigError naming project (0.371791ms)
+✔ missing kit / kit is not an object: throws ConfigError naming kit (6.382666ms)
+✔ missing kit.path / kit.version: throws ConfigError naming the field (0.763417ms)
+✔ required field has the wrong type or is empty: throws ConfigError (5.0175ms)
+✔ optional field present with the wrong type: throws ConfigError (never silent) (0.958125ms)
+✔ a subdirectory works as dir: resolves dir/.flow.json (0.428208ms)
+✖ tests/contract-seal.test.ts (55959.021208ms)
+✔ C1 modules use Node 24 built-ins only with zero coupling to forbidden subsystems (3.078666ms)
+✔ C1 default, --dry-run, --status, and bad args never read key, touch network, or write disk (399.680667ms)
+✔ C2 OS fixed root ignores cwd/HOME/env and ledger rejects tampering, gaps, duplicates, and policy overrides (131.021708ms)
+✔ C3 exact equality C=499387200 + reserve=612800 <= 500000000 must authorize with 0 remaining (0.300875ms)
+✔ C3 pure BigInt arithmetic rejects non-lexical inputs, handles multiple held items and >MAX_SAFE_INTEGER (0.188708ms)
+✔ C4 blocks any revoked bound, price change, expiry, hidden retry, unknown fee, or old-fixture proof before transport (90.779791ms)
+✔ C5 rejects untrusted permissions, symlinks, hardlinks, stale locks, and identity drift (14.323959ms)
+✔ C5 same-process concurrency and real multi-process OS barrier race authorize at most 1 send (429.186916ms)
+✔ C5 fault injection across short-write, fsync, rename, readback, half-write, and truncated tail preserves safety (123.112833ms)
+✔ C6 persists HELD before transport and blocks all requestId/attemptId/fresh replays across states (POST <= 1) (164.521125ms)
+✔ C7 captures exact request bytes/URL and freezes HELD on 3xx, upgrade, 4xx/429, 5xx, truncation, empty, slow/timeout, cancel, oversized, late events (731.232584ms)
+✔ C8 validates explicit zero, reasoning subset bounds, rejects mutated/duplicate/nested/Wc/model/tier-ambiguous to UNKNOWN_HELD (59.804583ms)
+✔ C9 settles A<reserve, A==reserve, records OVER_RESERVED (<=limit and >limit), and prevents double-deduct/refund (330.039583ms)
+✔ C10 verifies request/response SHA-256 linkage, --status corrupt safety, and zero sentinel leakage (136.062167ms)
+✔ C8 R1-01 strict terminal response schema rejects missing, null, typed, out-of-range, wrong-choice, forged-fee fields to UNKNOWN_HELD (223.600625ms)
+✔ C1 C2 C4 C9 R1-02 shipped CLI settles via operator-preset tier-evidence.json, fails closed pre-send on missing/bad evidence, and freezes snapshot (264.135417ms)
+✔ C7 P2-02 executeTransportWithGuards wraps fulfillment/getter throws without unhandledRejection, timeout wait, or exception leak (100.317083ms)
+✔ C10 P2-03 transport reasonCode is strictly closed-set mapped to TRANSPORT_FAILED with zero sentinel leakage (119.132625ms)
+✔ R2 P1-04 fixed request literal is pinned byte-for-byte (independent of exports) (0.509333ms)
+✔ R2 P1-01 tier declaration must cover observed attempt before reservation (115.821833ms)
+✔ R2 P1-02 terminal confirmation is independent and reconciled on read (243.446625ms)
+✔ R2 P1-03 input/output bounds are checked independently of total amount (206.954208ms)
+✔ R2 P1-05 boundary/tier revalidated immediately before transport; hold frozen (39.806959ms)
+✔ R2 P1-06 synthetic assembly can never select the production transport (53.158125ms)
+✔ R2 P1-07 contradictory response encoding is frozen at the transport boundary (110.058792ms)
+✔ C7 R3 low-level HTTPS callback boundary accepts transparent representations, refuses unsupported before parsing (971.551458ms)
+✔ R2 P1-08 response creation timestamp must be attributable to the observed attempt (145.922125ms)
+✔ R2 P2-01 status reports explicit contention instead of unstable canSend:true (3.556625ms)
+✔ R2 P2-02 truncated prefix carries bounded provenance, never a complete digest (58.355667ms)
+✔ R2 P2-03 raw policy bytes are bound to genesis (3.020583ms)
+✔ R2 P2-05 trusted file read is bounded to limit+1 before allocation (1.124375ms)
+✔ delivery commit requires a new descendant and accepts only the exact committed receipt bytes (559.587208ms)
+✔ delivery commit rejects an unrelated HEAD as invalid_commit (278.184125ms)
+✔ delivery commit rejects changed paths outside allowed_paths (263.834667ms)
+✔ delivery commit accepts non-ASCII receipt paths without git octal quoting (261.532208ms)
+✔ delivery commit rejects changed paths that are explicitly forbidden (292.388792ms)
+✔ R5A regression: tool*.ts is rejected before commit matching and names the declaration (137.077833ms)
+✔ R3 regression: sql/*_validation_trials.sql is rejected, not silently exact-matched (206.171416ms)
+✔ delivery commit accepts the supported forms exact, dir/** and suffix * (1774.414792ms)
+✔ C3 cross-entry consistency: one declaration yields the same verdict in rules and delivery (2344.673208ms)
+✔ prompt contains the playbook, brief, receipt path and criterion IDs (3.630625ms)
+✔ prompt omits the SKILL.md front matter (2.904167ms)
+✔ --executor only changes the header label (1.1845ms)
+✔ missing allowed_paths warns without blocking (0.777708ms)
+✔ missing task package throws DispatchInputError (0.42875ms)
+✔ --out writes and is guarded by force (6.677416ms)
+✔ receiptPathFor matches the check-return convention (0.104875ms)
+✔ auditor task gets the read-only role boundary; the receipt still goes under tasks (2.377708ms)
+✔ CLI: success writes stdout and exits 0 (272.063083ms)
+✔ CLI: missing --task exits 2 with usage (323.146708ms)
+✔ CLI: missing task package prints the message, path and fix once each (265.277167ms)
+✔ CLI: --force without --out exits 2 and writes no file (293.723875ms)
+✔ dispatch rejects a malformed dispatch_contract before writing a prompt (316.657583ms)
+✔ PF-EXP-01 C2: dispatch embeds the same Experience section as brief, byte for byte, and repeats identically (1253.141417ms)
+✔ PF-EXP-01 C1: a malformed experience is a DispatchInputError and never writes --out (3.021166ms)
+✔ PF-AUTHOR-01A C2: dispatch accepts a valid authoring declaration and never renders it (3.308709ms)
+✔ PF-AUTHOR-01A C2/C3: a bad authoring declaration is a DispatchInputError and writes no --out (2.347916ms)
+✔ PF-AUTHOR-01A C2: a failed dispatch leaves an existing --out byte-identical even with --force (0.678625ms)
+✔ PF-AUTHOR-01A C2: CLI exit 2 names the task and field with no stack trace (305.592917ms)
+✔ PF-AUTHOR-01A C2: a legacy package without authoring keeps the old prompt behavior (3.298625ms)
+✔ Core D1: a valid config parses managed_docs and allow_empty (2.4645ms)
+✔ Core D1: rejects invalid JSON, a non-object top level and wrong field types (0.19825ms)
+✔ Core D1: an empty list is rejected unless allow is explicit (0.125917ms)
+✔ Core D3: missing, unclosed and malformed front matter all fail (0.2215ms)
+✔ Core D3: valid front matter drops the delimiters and supports quotes (0.083917ms)
+✔ Core D3: each of the 9 required fields fails when missing or empty (0.258416ms)
+✔ Core D3: enum and date validation (0.092833ms)
+✔ Core D3: active current-state/contract must not use a placeholder verified_against (0.12325ms)
+✔ Core D3: deprecated documents must set replaced_by (0.08925ms)
+✔ Core D4: only local links are collected; external ones and code blocks/inline code are ignored (0.437666ms)
+✔ D1: a missing config exits 2 and points at flow doc init (human + JSON) (609.450834ms)
+✔ D1: invalid JSON, wrong types and non-string arrays exit 2 (1568.025084ms)
+✔ D1: an empty list without explicit allow exits 2; with allow the check reports checked=0 (633.736375ms)
+✔ D1: escaping, missing and non-.md entries are check errors (exit 1), not input errors (358.780584ms)
+✔ D1: --dir pointing at a missing directory exits 2 (330.626333ms)
+✔ D2: init creates two READMEs, the design directory and the config; managed lists only the two READMEs (711.887208ms)
+✔ D2: init is idempotent: existing files are skipped, not overwritten, and an existing DESIGN is not managed automatically (731.969542ms)
+✔ D2: init --json returns created/skipped and prints no human text (621.643292ms)
+✔ D2: init --dir with a missing directory exits 2 (384.652458ms)
+✔ D3: missing fields, empty fields, invalid enums and bad dates are each reported with the file name (345.929917ms)
+✔ D3: active current-state with a placeholder verified_against fails while needs-verification passes (349.178375ms)
+✔ D3: deprecated without replaced_by or with a missing local target fails; an http target passes (374.294ms)
+✔ D3: v1 checks no sections, generated three-section blocks or legacy LESSON files (301.101916ms)
+✔ D3: no front matter and unclosed front matter are reported separately (395.132917ms)
+✔ D4: each broken link is named; relative paths resolve from the containing directory (325.497625ms)
+✔ D4: external links, anchors and links inside inline or fenced code are ignored (382.926833ms)
+✔ D4: empty targets, image paths and title/query suffixes are all handled as links (359.401083ms)
+✔ D4: percent-encoded local paths resolve to the decoded path (364.039792ms)
+✔ D5: --json success contract: exactly schemaVersion/ok/docsDir/checked/errors (390.587375ms)
+✔ D5: --json with errors is still a report object (ok=false, exit 1) and stderr stays empty (370.941292ms)
+✔ D5: the same input produces byte-identical output twice (683.7815ms)
+✔ D5: human output lists each error plus a checked/errors summary, with no stack trace (344.535083ms)
+✔ D5: usage errors (unknown subcommand or flag) exit 2 (1626.041ms)
+✔ D6: doc check --dir=. validates every document in this repository manifest (344.758917ms)
+✔ D6: the manifest includes the canonical documents and every entry has valid metadata (2.48925ms)
+✔ D7: gate --dry-run --json lists the check and doc-check steps (343.542417ms)
+✔ D7: gate.json is still a valid two-step config; stop-on-failure semantics are unchanged (config shape) (0.160709ms)
+✔ help text covers doc init and doc check usage (384.911334ms)
+✔ P1 doctor D7: gate report matches the current HEAD/worktree -> ok (590.021875ms)
+✔ P1 doctor D7: changed worktree warns stale without failing (614.731292ms)
+✔ C1 valid project: exit 0, D1-D5 all ok, no fail (348.160041ms)
+✔ C1 --dir omitted uses the current directory as the project root (286.475708ms)
+✔ C2 missing .flow.json: exit 1, D1 fail, output carries the absolute config path (348.156ms)
+✔ C3 corrupt JSON: exit 2, stderr has path and hint, no stack, empty stdout (288.704625ms)
+✔ C3 missing required field / wrong type: exit 2, stderr names field, path and hint, no stack (706.559084ms)
+✔ C4 kit directory missing: exit 1, D2 fail, path is reported (285.290458ms)
+✔ C4 kit lacks the version file: exit 1, D2 fail (361.949208ms)
+✔ C5 version mismatch: exit 0, D3 warn only, .flow.json unchanged (336.08325ms)
+✔ C6 missing tasks directory: exit 1, D4 fail names the directory (367.263834ms)
+✔ C7 --fix creates only the three directories, writes no files, skips review, and is repeatable (684.920292ms)
+✔ C8 --check-index differs from the stale index: exit 1, D6 fail; exit 0 once updated (716.269625ms)
+✔ C8 --check-index index directory missing: exit 1, D6 fail (not exit 2) (386.224417ms)
+✔ C9 --json valid project: parseable, shape matches the summary counts (348.80075ms)
+✔ C9 --json failing project: exit 1, ok=false, fail counts correct, no human-readable lines (382.9575ms)
+✔ C10 unknown flag / extra positional argument: exit 2, prints usage, no stack (806.691916ms)
+✔ C10 --check-index invalid combination: exit 2, no stack (1795.866583ms)
+✔ C10 --dir missing / not a directory / empty: exit 2, no stack (1132.870291ms)
+✔ help text lists doctor, --check-index and --fix (430.105042ms)
+✔ C11 D8 operator ledger missing: warn only, no fail, no directory created; JSON exposes home/ledger/entries (702.610875ms)
+✔ C11 D8 operator ledger exists: ok with entry count; a corrupt ledger only warns (979.672708ms)
+✔ C11 invalid FLOW_HOME: doctor exits 2, names the variable and hints; JSON is an error envelope (1384.116416ms)
+✔ C11 --fix does not create the operator home/experience; only project engineering directories (388.583334ms)
+✖ tests/dual-seat.test.ts (36747.958ms)
+✔ C5 pure decision: legacy allow and authoring allow require both canonical digests (2.650917ms)
+✔ C2/C5 pure decision: missing, unreadable, CRLF, wrong declaration, wrong task digest and bad shape have distinct stable codes (0.9115ms)
+✔ C5 pure decision: no cache — allow then one changed byte immediately refuses, then restoring allows again in any order (1.039833ms)
+✔ C5 source check: pure core has no IO/clock/process, four command modules do not call canonical digest or exec-contract (0.937834ms)
+✔ C2 brief: valid authoring task/book succeeds by default and explicit --book; legacy plus --book stays unchanged (928.616833ms)
+✔ C3 brief rejection: missing book or CRLF writes nothing and preserves --out sentinel (955.5505ms)
+✔ C2/C4 dispatch: valid authoring task/book renders prompt; legacy unchanged; explicit --book works (679.267792ms)
+✔ C3 dispatch rejection: canonical mismatch and book mismatch leave existing --out untouched and stdout empty (379.976417ms)
+✔ C2 canonical correct but old dispatch seal wrong: dispatch still verifies seal and rejects (579.238125ms)
+✔ C2 old dispatch seal correct but canonical wrong: admission refuses canonical before seal (428.200125ms)
+✔ C2 sealed dispatch with canonical correct and intact seal succeeds (old seal remains an independent check) (723.729167ms)
+✔ C2 foreground run: canonical correct + bad seal rejects seal; canonical wrong + good seal rejects canonical (936.919958ms)
+✔ C2 managed run: canonical correct + bad seal rejects; canonical wrong + good seal rejects before ledger or stateDir (920.73475ms)
+✔ C1/C2 all four real entries give the identical stable reason code for one failing snapshot (1362.796416ms)
+✔ C3 foreground run rejection: canonical mismatch and missing book create no runId, ledger row, worktree, attempt or marker (1585.551291ms)
+✔ C3 managed rejection: canonical mismatch and missing book write no ledger/stateDir/runId/PID and never call --cmd (858.118708ms)
+✔ C4 brief and dispatch positive: --out writes the task book and dispatch prompt (738.12575ms)
+✔ C4 foreground run positive with valid authoring/book: dry-run completes the original run path (589.917917ms)
+✔ C4 managed run positive with valid authoring/book: accepts into temp ledger with no --cmd and no process (550.280917ms)
+✔ C4 alias MCP flow_brief: same brief CLI argv (--task/optional --role-card) works positively and refuses book missing (971.521125ms)
+✔ C4 alias auto next: real brief branch refuses an authoring task without book and writes nothing; generateBrief with auto options shape allows valid fixture (337.543708ms)
+✔ C4 alias model explain: dryRun through runTask allows valid authoring and refuses canonical mismatch with shared code (899.351042ms)
+✔ C2 one snapshot: after capture, overwriting task and book on disk does not change brief/dispatch/run results (469.604959ms)
+✔ C5 one snapshot: capture reads default book beside the task and explicit book path overrides it (2.187ms)
+✔ C2 same task/book snapshot: task raw bytes and book raw bytes are reused, not path strings (0.95ms)
+✔ C2/C4 explicit --book=<file> works at all four real entry points without a default-name book (1383.238708ms)
+✔ frozen vectors: independent lengths, hashes, planning and joint digests (2.567333ms)
+✔ positive A: exact frozen fixture returns only the material verdict (2.260042ms)
+✔ positive B: exact frozen fixture returns only the material verdict (0.459875ms)
+✔ positive: nonzero-offset views copy only effective ranges and preserve backings (0.720792ms)
+✔ positive: minimum 1 and maximum 262144 byte note boundaries are accepted (3.046041ms)
+✔ positive: note is opaque bytes and is not UTF-8 decoded (13.126125ms)
+✔ RAW A only-note change: equal length/hash differs while planning digest is unchanged (0.14975ms)
+✔ RAW A only-book body change: front declaration/planning digest unchanged (0.111625ms)
+✔ RAW A equivalent JSON reorder: semantic and canonical digests same, raw rejected (0.412791ms)
+✔ RAW A one byte changed in task (0.221875ms)
+✔ RAW A trailing LF removed from task (0.142125ms)
+✔ RAW A trailing LF added to task (0.13475ms)
+✔ RAW A expected byte length off by one for task (4.813334ms)
+✔ RAW A one byte changed in book (2.360542ms)
+✔ RAW A trailing LF removed from book (0.13825ms)
+✔ RAW A trailing LF added to book (0.103208ms)
+✔ RAW A expected byte length off by one for book (0.093083ms)
+✔ RAW A one byte changed in note (0.108042ms)
+✔ RAW A trailing LF removed from note (0.114917ms)
+✔ RAW A trailing LF added to note (0.090958ms)
+✔ RAW A expected byte length off by one for note (0.087875ms)
+✔ RAW A swap task and book roles (0.11275ms)
+✔ RAW A missing note field (0.083458ms)
+✔ RAW A extra submitted field (0.099875ms)
+✔ SNAPSHOT A plain ArrayBuffer for task (0.130167ms)
+✔ SNAPSHOT A Uint8ClampedArray for task (0.101666ms)
+✔ SNAPSHOT A DataView for task (0.099375ms)
+✔ SNAPSHOT A plain array for task (0.089416ms)
+✔ SNAPSHOT A plain ArrayBuffer for book (0.091916ms)
+✔ SNAPSHOT A Uint8ClampedArray for book (0.086292ms)
+✔ SNAPSHOT A DataView for book (0.094125ms)
+✔ SNAPSHOT A plain array for book (0.088625ms)
+✔ SNAPSHOT A plain ArrayBuffer for note (0.081291ms)
+✔ SNAPSHOT A Uint8ClampedArray for note (0.086083ms)
+✔ SNAPSHOT A DataView for note (0.084875ms)
+✔ SNAPSHOT A plain array for note (0.090292ms)
+✔ RAW B one byte changed in task (0.100958ms)
+✔ RAW B trailing LF removed from task (0.091459ms)
+✔ RAW B trailing LF added to task (0.102792ms)
+✔ RAW B expected byte length off by one for task (0.08575ms)
+✔ RAW B one byte changed in book (0.092583ms)
+✔ RAW B trailing LF removed from book (0.095625ms)
+✔ RAW B trailing LF added to book (0.101875ms)
+✔ RAW B expected byte length off by one for book (0.089208ms)
+✔ RAW B one byte changed in note (0.090875ms)
+✔ RAW B trailing LF removed from note (0.088625ms)
+✔ RAW B trailing LF added to note (0.087208ms)
+✔ RAW B expected byte length off by one for note (0.088125ms)
+✔ RAW B swap task and book roles (0.083667ms)
+✔ RAW B missing note field (0.072166ms)
+✔ RAW B extra submitted field (0.084333ms)
+✔ SNAPSHOT B plain ArrayBuffer for task (0.078875ms)
+✔ SNAPSHOT B Uint8ClampedArray for task (0.080584ms)
+✔ SNAPSHOT B DataView for task (0.077667ms)
+✔ SNAPSHOT B plain array for task (0.0785ms)
+✔ SNAPSHOT B plain ArrayBuffer for book (0.078875ms)
+✔ SNAPSHOT B Uint8ClampedArray for book (0.097542ms)
+✔ SNAPSHOT B DataView for book (0.080334ms)
+✔ SNAPSHOT B plain array for book (0.078667ms)
+✔ SNAPSHOT B plain ArrayBuffer for note (0.076667ms)
+✔ SNAPSHOT B Uint8ClampedArray for note (0.081084ms)
+✔ SNAPSHOT B DataView for note (0.079334ms)
+✔ SNAPSHOT B plain array for note (0.078291ms)
+✔ RAW A only note body changed keeps planning digest but rejects (0.127083ms)
+✔ RAW A only book body changed keeps planning digest but rejects (0.108292ms)
+✔ RAW A semantically equivalent JSON key reorder rejects without normalization (0.128667ms)
+✔ RAW cross-group A task with B book and B note (0.098458ms)
+✔ RAW cross-group B task with A book and A note (1.426875ms)
+✔ SNAPSHOT submitted record is an array (0.166834ms)
+✔ SNAPSHOT submitted is null (0.075917ms)
+✔ SNAPSHOT submitted fields are inherited not own (0.075458ms)
+✔ SNAPSHOT all submitted views share a SharedArrayBuffer (0.118708ms)
+✔ SNAPSHOT detached ArrayBuffer view for note (0.164041ms)
+✔ valid null-prototype expected record is accepted without mutation (0.215875ms)
+✔ EXPECTED missing key profile (0.102ms)
+✔ EXPECTED missing key taskId (0.072292ms)
+✔ EXPECTED missing key planVersion (0.070875ms)
+✔ EXPECTED missing key outputRef (0.07275ms)
+✔ EXPECTED missing key head (0.068125ms)
+✔ EXPECTED missing key tree (0.066667ms)
+✔ EXPECTED missing key planningSha256 (0.067709ms)
+✔ EXPECTED missing key task (0.068833ms)
+✔ EXPECTED missing key book (0.070292ms)
+✔ EXPECTED missing key note (0.069041ms)
+✔ EXPECTED extra own key carries a sentinel (0.080917ms)
+✔ EXPECTED null root (0.065291ms)
+✔ EXPECTED undefined root (0.063125ms)
+✔ EXPECTED array root containing a valid record (0.086667ms)
+✔ EXPECTED string root (0.068834ms)
+✔ EXPECTED all fields inherited instead of own (0.070416ms)
+✔ EXPECTED bad profile value #0 (0.075417ms)
+✔ EXPECTED bad profile value #1 (0.066208ms)
+✔ EXPECTED bad profile value #2 (0.066917ms)
+✔ EXPECTED bad profile value #3 (0.065417ms)
+✔ EXPECTED bad profile value #4 (0.074625ms)
+✔ EXPECTED bad profile value #5 (0.07525ms)
+✔ EXPECTED bad profile value #6 (0.067292ms)
+✔ EXPECTED bad taskId value #0 (0.083917ms)
+✔ EXPECTED bad taskId value #1 (0.077042ms)
+✔ EXPECTED bad taskId value #2 (0.073541ms)
+✔ EXPECTED bad taskId value #3 (0.063709ms)
+✔ EXPECTED bad taskId value #4 (0.06225ms)
+✔ EXPECTED bad taskId value #5 (0.0645ms)
+✔ EXPECTED bad taskId value #6 (0.063417ms)
+✔ EXPECTED bad taskId value #7 (0.06425ms)
+✔ EXPECTED bad planVersion value #0 (0.073916ms)
+✔ EXPECTED bad planVersion value #1 (0.062166ms)
+✔ EXPECTED bad planVersion value #2 (0.065625ms)
+✔ EXPECTED bad planVersion value #3 (0.066292ms)
+✔ EXPECTED bad planVersion value #4 (0.070875ms)
+✔ EXPECTED bad planVersion value #5 (0.065459ms)
+✔ EXPECTED bad planVersion value #6 (0.066292ms)
+✔ EXPECTED bad outputRef value #0 (0.082875ms)
+✔ EXPECTED bad outputRef value #1 (0.073167ms)
+✔ EXPECTED bad outputRef value #2 (0.07325ms)
+✔ EXPECTED bad outputRef value #3 (0.066875ms)
+✔ EXPECTED bad outputRef value #4 (0.071959ms)
+✔ EXPECTED bad outputRef value #5 (0.067125ms)
+✔ EXPECTED bad outputRef value #6 (0.083667ms)
+✔ EXPECTED bad outputRef value #7 (0.068791ms)
+✔ EXPECTED bad outputRef value #8 (0.072917ms)
+✔ EXPECTED bad outputRef value #9 (0.070416ms)
+✔ EXPECTED bad outputRef value #10 (0.079208ms)
+✔ EXPECTED bad outputRef value #11 (0.076083ms)
+✔ EXPECTED bad outputRef value #12 (0.067459ms)
+✔ EXPECTED bad head value #0 (0.093041ms)
+✔ EXPECTED bad head value #1 (0.070458ms)
+✔ EXPECTED bad head value #2 (0.07125ms)
+✔ EXPECTED bad head value #3 (0.075375ms)
+✔ EXPECTED bad head value #4 (0.067792ms)
+✔ EXPECTED bad head value #5 (0.102083ms)
+✔ EXPECTED bad tree value #0 (0.077875ms)
+✔ EXPECTED bad tree value #1 (0.083583ms)
+✔ EXPECTED bad tree value #2 (0.082125ms)
+✔ EXPECTED bad tree value #3 (0.071792ms)
+✔ EXPECTED bad tree value #4 (0.088167ms)
+✔ EXPECTED bad tree value #5 (0.077208ms)
+✔ EXPECTED bad planningSha256 value #0 (0.08ms)
+✔ EXPECTED bad planningSha256 value #1 (0.065083ms)
+✔ EXPECTED bad planningSha256 value #2 (0.069458ms)
+✔ EXPECTED bad planningSha256 value #3 (0.064667ms)
+✔ EXPECTED bad planningSha256 value #4 (0.064917ms)
+✔ EXPECTED bad planningSha256 value #5 (0.062792ms)
+✔ EXPECTED bad planningSha256 value #6 (0.070708ms)
+✔ EXPECTED task bad bytes #0 (0.747291ms)
+✔ EXPECTED task bad bytes #1 (0.112375ms)
+✔ EXPECTED task bad bytes #2 (0.086459ms)
+✔ EXPECTED task bad bytes #3 (0.082875ms)
+✔ EXPECTED task bad bytes #4 (0.0715ms)
+✔ EXPECTED task bad bytes #5 (0.072292ms)
+✔ EXPECTED task bad bytes #6 (0.072ms)
+✔ EXPECTED task bad bytes #7 (0.067666ms)
+✔ EXPECTED task bad sha256 #0 (0.091542ms)
+✔ EXPECTED task bad sha256 #1 (0.068083ms)
+✔ EXPECTED task bad sha256 #2 (0.067417ms)
+✔ EXPECTED task bad sha256 #3 (0.087625ms)
+✔ EXPECTED task bad sha256 #4 (0.078667ms)
+✔ EXPECTED task bad sha256 #5 (0.07225ms)
+✔ EXPECTED task bad sha256 #6 (0.071541ms)
+✔ EXPECTED task fingerprint missing bytes (0.086792ms)
+✔ EXPECTED task fingerprint missing sha256 (0.079333ms)
+✔ EXPECTED task fingerprint extra sentinel field (0.089666ms)
+✔ EXPECTED task fingerprint null (0.08375ms)
+✔ EXPECTED task fingerprint array (0.07725ms)
+✔ EXPECTED book bad bytes #0 (0.074792ms)
+✔ EXPECTED book bad bytes #1 (0.077542ms)
+✔ EXPECTED book bad bytes #2 (0.067625ms)
+✔ EXPECTED book bad bytes #3 (0.07575ms)
+✔ EXPECTED book bad bytes #4 (0.064292ms)
+✔ EXPECTED book bad bytes #5 (0.07925ms)
+✔ EXPECTED book bad bytes #6 (0.085917ms)
+✔ EXPECTED book bad bytes #7 (0.078125ms)
+✔ EXPECTED book bad sha256 #0 (0.064ms)
+✔ EXPECTED book bad sha256 #1 (0.064125ms)
+✔ EXPECTED book bad sha256 #2 (0.064917ms)
+✔ EXPECTED book bad sha256 #3 (0.063667ms)
+✔ EXPECTED book bad sha256 #4 (0.06725ms)
+✔ EXPECTED book bad sha256 #5 (0.077667ms)
+✔ EXPECTED book bad sha256 #6 (0.070333ms)
+✔ EXPECTED book fingerprint missing bytes (0.071875ms)
+✔ EXPECTED book fingerprint missing sha256 (0.070583ms)
+✔ EXPECTED book fingerprint extra sentinel field (0.080625ms)
+✔ EXPECTED book fingerprint null (0.068875ms)
+✔ EXPECTED book fingerprint array (0.0665ms)
+✔ EXPECTED note bad bytes #0 (0.068916ms)
+✔ EXPECTED note bad bytes #1 (0.067208ms)
+✔ EXPECTED note bad bytes #2 (0.068875ms)
+✔ EXPECTED note bad bytes #3 (0.067667ms)
+✔ EXPECTED note bad bytes #4 (0.067584ms)
+✔ EXPECTED note bad bytes #5 (0.068917ms)
+✔ EXPECTED note bad bytes #6 (0.066417ms)
+✔ EXPECTED note bad bytes #7 (0.0675ms)
+✔ EXPECTED note bad sha256 #0 (0.069709ms)
+✔ EXPECTED note bad sha256 #1 (0.068ms)
+✔ EXPECTED note bad sha256 #2 (0.068ms)
+✔ EXPECTED note bad sha256 #3 (0.067125ms)
+✔ EXPECTED note bad sha256 #4 (0.066125ms)
+✔ EXPECTED note bad sha256 #5 (0.070291ms)
+✔ EXPECTED note bad sha256 #6 (0.067166ms)
+✔ EXPECTED note fingerprint missing bytes (0.06925ms)
+✔ EXPECTED note fingerprint missing sha256 (0.068291ms)
+✔ EXPECTED note fingerprint extra sentinel field (0.068083ms)
+✔ EXPECTED note fingerprint null (0.065083ms)
+✔ EXPECTED note fingerprint array (0.06575ms)
+✔ accessors are rejected without invoking getters; expected failure never touches submitted (0.184958ms)
+✔ throwing proxies become typed rejects and no exception escapes (0.116333ms)
+✔ clean Proxy expected is read only through descriptors and never via get traps (0.232834ms)
+✔ PRIORITY EXPECTED before invalid submitted (0.053ms)
+✔ PRIORITY SNAPSHOT before TASK_RAW (0.082459ms)
+✔ PRIORITY SNAPSHOT extra key before TASK_RAW (0.092209ms)
+✔ PRIORITY TASK_RAW before BOOK_RAW (0.087167ms)
+✔ PRIORITY BOOK_RAW before NOTE_RAW (0.548125ms)
+✔ PRIORITY TASK_RAW before invalid UTF-8 FORMAT (0.101459ms)
+✔ PRIORITY NOTE_RAW before invalid UTF-8 FORMAT (0.098ms)
+✔ PRIORITY FORMAT before IDENTITY (0.213667ms)
+✔ PRIORITY IDENTITY before PLANNING (0.209125ms)
+✔ INNER FORMAT invalid UTF-8 task bytes (0.140083ms)
+✔ INNER FORMAT invalid UTF-8 book bytes (0.105542ms)
+✔ INNER FORMAT task UTF-8 BOM prefix (0.084583ms)
+✔ INNER FORMAT book UTF-8 BOM prefix (0.089542ms)
+✔ INNER FORMAT invalid JSON task truncated (0.137709ms)
+✔ INNER FORMAT task JSON root is array (0.103042ms)
+✔ INNER FORMAT task authoring absent (0.113541ms)
+✔ INNER FORMAT task authoring null (0.121792ms)
+✔ INNER FORMAT task authoring array (0.106792ms)
+✔ INNER FORMAT task duplicate decoded plain JSON key (0.149791ms)
+✔ INNER FORMAT task duplicate decoded escaped JSON key (0.174125ms)
+✔ INNER FORMAT book CRLF line endings (0.186042ms)
+✔ INNER FORMAT book contains NUL (0.171ms)
+✔ INNER FORMAT book authoring opening removed (0.1885ms)
+✔ INNER FORMAT book inline authoring rather than narrow block (0.188875ms)
+✔ INNER FORMAT book authoring key quoted (0.17875ms)
+✔ INNER FORMAT book extra indented child under authoring (0.2255ms)
+✔ INNER FORMAT book duplicate authoring block (0.201292ms)
+✔ INNER FORMAT book duplicate seat line (0.220708ms)
+✔ INNER FORMAT book seat missing colon space (0.259916ms)
+✔ INNER FORMAT book seat trailing whitespace (0.193917ms)
+✔ INNER FORMAT book seat quoted key (0.163834ms)
+✔ INNER FORMAT book seat empty value (0.177167ms)
+✔ INNER FORMAT book output_ref empty value (0.18225ms)
+✔ INNER FORMAT book authoring fields wrong order (10.525375ms)
+✔ INNER FORMAT book authoring seat wrong indentation (0.473541ms)
+✔ INNER FORMAT book content_sha256 uppercase (0.204083ms)
+✔ INNER FORMAT book duplicate content_sha256 line (0.176917ms)
+✔ INNER FORMAT book missing content_sha256 line (2.330667ms)
+✔ INNER IDENTITY old version both task and book plan_version 0 (0.271292ms)
+✔ INNER IDENTITY task plan_version 2 only (0.694625ms)
+✔ INNER IDENTITY book plan_version 2 only (0.206417ms)
+✔ INNER IDENTITY wrong task id (0.16975ms)
+✔ INNER IDENTITY task outputRef different safe session (0.209375ms)
+✔ INNER IDENTITY book outputRef different safe session (0.196708ms)
+✔ INNER IDENTITY book output_ref wrong shape (0.169334ms)
+✔ INNER IDENTITY task and book substituted seat Writer without waiver (0.165416ms)
+✔ INNER IDENTITY writer seat with matching waiver passed inside task (0.188291ms)
+✔ INNER IDENTITY Astra seat with unused waiver (0.218958ms)
+✔ INNER IDENTITY authoring extra sentinel field (0.222709ms)
+✔ INNER IDENTITY authoring object empty (0.217458ms)
+✔ INNER IDENTITY authoring seat missing (0.181417ms)
+✔ INNER IDENTITY task has projection_profile (0.174583ms)
+✔ INNER IDENTITY task projection_profile is present but null (0.172791ms)
+✔ INNER IDENTITY task has dispatch_contract seal (0.202042ms)
+✔ INNER IDENTITY task dispatch_contract is present but null (0.169084ms)
+✔ INNER IDENTITY task repo missing (0.159291ms)
+✔ INNER IDENTITY task repo head wrong only (0.160125ms)
+✔ INNER IDENTITY book verified_against head wrong only (0.174542ms)
+✔ INNER IDENTITY task and book both name a new coherent head but not expected (0.181625ms)
+✔ INNER IDENTITY task repo tree wrong (0.162375ms)
+✔ INNER IDENTITY book plan_version missing (0.166167ms)
+✔ INNER IDENTITY book plan_version duplicate (0.170708ms)
+✔ INNER IDENTITY book plan_version has leading zero (0.191042ms)
+✔ INNER IDENTITY book verified_against missing (0.169917ms)
+✔ INNER IDENTITY book verified_against duplicate (0.168125ms)
+✔ INNER IDENTITY book verified_against different lowercase hex (0.166917ms)
+✔ INNER IDENTITY book verified_against uppercase hex (0.163208ms)
+✔ INNER PLANNING task declaration only wrong (0.52425ms)
+✔ INNER PLANNING book declaration only wrong (0.200291ms)
+✔ INNER PLANNING task and book declarations same wrong digest expected old (0.208375ms)
+✔ INNER PLANNING task book expected all point to wrong digest while computed is original (0.248416ms)
+✔ INNER PLANNING correct task and book but external expected planning digest wrong (0.211208ms)
+✔ INNER PLANNING only task notes changed planning and declarations stale (0.222ms)
+✔ INNER PLANNING task notes and book body both edited declarations stale (0.217709ms)
+✔ INNER PLANNING task and book coherently rewritten with new internal digest but expected old (0.199709ms)
+✔ inner fixture anchors have the malformed properties under test (0.241958ms)
+✔ existing checkSyntheticAuthoringSource with valid synthetic-only catalogue refuses both planning fixtures as digest-mismatch (0.527834ms)
+✔ positive: 1 and 128 length safe taskId and session boundaries with recomputed coherent planning (14.667625ms)
+✔ C1 snapshot Row3 recovers hidden LIMIT and VERSION facts behind version or parse exits (3.36925ms)
+✔ C1 request Row3 recovers hidden LIMIT and VERSION facts behind version check or lexical exits (3.360917ms)
+✔ C1 ENCODING never hides independently provable LIMIT facts; encoding alone stays ENCODING (1.855208ms)
+✔ C1 independent evidence: numeric lexical, version canonicality, fake tokens and incomplete syntax (9.973166ms)
+✔ C2 snapshot full version x every F/E/L/E+L variant matrix (110.732625ms)
+✔ C2 request full version x every F/E/L/E+L variant matrix (17.012958ms)
+✔ C2 cross-side 4x4 table, same-code pairs, non-string request, unknown-version plus limit over encoding (4.499875ms)
+✔ C2 byte, depth, count, seq, planVersion and time boundary controls (20.238542ms)
+✔ C2 malformed combinations: bad first or later, reverse, same item, early lexical, missing keys (0.452625ms)
+✔ C3 remaining rows and every other reason stay unchanged (3.23775ms)
+✔ C3 Row5 event-major: earlier INTERVAL beats later AUTHORITY; same-event AUTHORITY > CHAIN > INTERVAL (0.3195ms)
+✔ C3 real evaluateE1OwnerSeal consumes corrected LIMIT and VERSION reasons with full result shape (0.953667ms)
+✔ C3 bad request crossed with unreadable snapshot, bad time and bad anchor keeps higher rows (0.146167ms)
+✔ C4 hostile inputs: proxies, hooks, buffers, views, mutation and leakage stay inert (2.782167ms)
+✔ C4 static purity, module surface and old gates byte-preserved (3.198041ms)
+✔ C1 runtime exports only evaluateE1OwnerRecord and v1 types compile cleanly (0.863709ms)
+✔ C1 all four operations brief/dispatch/run/managed match only exact operation (2.007584ms)
+✔ C1 snapshot byte bounds: 0 (LIMIT), 1 (FORMAT), 262144 valid & invalid, 262145 (LIMIT) (21.869125ms)
+✔ C1 events count bounds: 0 (LIMIT), 1 (MATCH), 128 (MATCH), 129 (LIMIT) (25.521125ms)
+✔ C1 requestJson and anchorJson byte bounds and adjacent out-of-bounds (0.518833ms)
+✔ C1 container depth <= 4 allowed, depth 5 rejected as LIMIT (0.307958ms)
+✔ C1 safe integer bounds, atMs bounds, and lexical number rejections (2.547833ms)
+✔ C1 encoding, strict key set/order, duplicate/escaped keys, version, and fake flags (2.0695ms)
+✔ C1 identifier regex bounds, sha256 format, and event kind field shapes (2.169375ms)
+✔ C2 valid chains: issue, issue->change, issue->change->change (0.455334ms)
+✔ C2 single-field authority mutations return AUTHORITY (0.29075ms)
+✔ C2 chain violations: non-issue first, non-null first prev, re-issue, replay, broken link, fork, drift, expired change, revoke mutations, post-revoke append (2.030792ms)
+✔ C2 interval violations return INTERVAL while valid boundaries return MATCH (0.272458ms)
+✔ C3 reference schedule: point boundaries, change replacement, revoke termination, cross-window (1.998542ms)
+✔ C3 stale anchor, prefix truncation, equal-length substitution, future event, missing evidence, and window errors (1.153792ms)
+✔ C4 failure precedence table from top to bottom and intra-row order (3.081375ms)
+✔ C4 adversarial snapshot views, proxies, hooks, circular/sentinel inputs, offset slices, and zero mutation (5.155625ms)
+✔ C4 static purity: zero I/O, zero external state, zero legacy E1 imports, zero entry-point wiring (16.298ms)
+✔ C5 independent digest recomputation, chained lifecycle replay, revoke, and full rollback boundary (0.628458ms)
+✔ C1 export signature, arity, spoofed args, and extra-key/missing-arg handling (20.241166ms)
+✔ C1 prototype, proxy, accessor, duplicate ref, sentinel, immutability, and zero hook invocations (3.434875ms)
+✔ C1 byte, view-shape, offset-slice, buffer-alias, encoding, integer, regex, and depth bounds (100.772875ms)
+✔ C1 proxy prototype getPrototypeOf traps on submitted views and snapshot (2.426083ms)
+✔ C1 proxy prototype getPrototypeOf traps on backing ArrayBuffers (2.161417ms)
+✔ C1 static purity, decoded ESM import disclosure, and zero entry-point wiring (53.799958ms)
+✔ C2 independent vectors A, B, A2, raw/format/identity/planning rejections, and formatting variants (6.797375ms)
+✔ C2 cross-layer binding failures when both old cores independently succeed (1.562041ms)
+✔ C3 unshort-circuited owner evaluation, all 4 operations, scope, anchor, chain, window boundaries & rollback limit (23.273333ms)
+✔ C4 exhaustive owner reasons, multi-error precedence, P2-01 preservation, and stage order (34.964583ms)
+✔ C4 2x3x2 Cartesian truth table deep-checked against independent oracle and direct core calls (3.541542ms)
+✔ C4 non-invasive V8 precise coverage proves pass and reject calls enter both real legacy cores (34.35575ms)
+✔ C5 independent digest recomputation and chained issue -> change -> revoke -> prefix -> rollback replay (18.177583ms)
+✔ observer calibration: a decision followed by four triggerable actions is counted and ordered (0.97525ms)
+✔ positive: frozen calibration vector and two independent seeded Astra identities allow (9.489459ms)
+✔ capture once: every boundary field is read once, repeats are equal and a shared buffer is re-captured (4.463458ms)
+✔ mode boundary: explicit fixture mode and synthetic-only directory gate the payload with zero reads (0.3635ms)
+✔ snapshot boundary: shape, bounds, shared buffers, strict UTF-8 and read failures reject before the cores (2.870917ms)
+✔ legacy and waiver: genuinely eligible source positives are still rejected as out of joint scope (12.619375ms)
+✔ source-side identity and approval records: missing, duplicated or tampered records reject at source while projection stays consistent (7.613042ms)
+✔ independent expected approval ref: missing, empty, whitespace, non-string and mismatched refs reject at issuance (12.677667ms)
+✔ identity mutation: changed output_ref/version/book identity or consistent re-versioning (7.433583ms)
+✔ digest and raw bytes: declaration contradictions, planning self-digest, body or trailing-LF changes, stale catalogues and pins (7.640041ms)
+✔ projection unilateral: profile, fragment bytes, and each missing or altered pin reject at the projection stage (39.406333ms)
+✔ first-failure precedence: the earliest failing stage wins when later stages would also fail (8.346541ms)
+✔ alignment: projection digests must match the selected issuance record (defensive second read) (1.503042ms)
+✔ static purity: one synchronous runtime export, direct reuse of both existing cores, no entry-point wiring (25.855958ms)
+✔ frozen vectors: independent transcript matches A/T/R/J/M; V1 and V2 consistent; swapped J is PIN (3.8405ms)
+✔ rebuilt positive with different id, version, body, extension fields and book trailing-LF variants (1.277333ms)
+✔ FORMAT: profile, strict UTF-8, BOM, shared buffer, byte limits (15.063833ms)
+✔ FORMAT: narrow JSON lexeme, depth boundary, duplicates, index keys, surrogates, numbers (8.142208ms)
+✔ FORMAT: book front matter exactness and digest pointer presence/shape (1.638542ms)
+✔ IDENTITY: bindings, authoring, dispatch contract, book cross-binding (2.206875ms)
+✔ AUTHOR: unilateral/paired declarations, canonical coverage, planning digest substitution (1.157625ms)
+✔ ASSET: recomputed A with stale asset rejects ASSET; refreshed fragment rejects POINTER; new pins consistent (0.673917ms)
+✔ ASSET: fragment must be byte-exact canonical E (role/path/version/id/sha/count/extra/whitespace/duplicates) (10.532458ms)
+✔ POINTER: pointer-only change rejects while A/T are independent of R; raw fragment change stops at ASSET (7.69225ms)
+✔ PIN: independent pins, missing/invalid pins, key reorder, full-chain rebuild (4.493583ms)
+✔ result shapes and input discipline: exact keys, frozen/proxy inputs, no caching, pins read only at PIN (0.888583ms)
+✔ static purity: allowed imports only, no forbidden APIs or clock/env, and no entry references (12.971334ms)
+✔ Q6 full flow: scaffold -> brief -> check-return -> gate -> evidence -> handoff, all seven steps exit 0 (3612.009ms)
+✔ C1: two tasks in independent temp roots, dynamic ports, DB doubles and injected clocks do not cross-talk (33.871834ms)
+✔ C2: reused declared port is rejected before startup and writes nothing (1.203291ms)
+✔ C2: a port bound by another owner is rejected without terminating it (3.536917ms)
+✔ C2: a port leased by an active task cannot be reused by a second task (7.169709ms)
+✔ C2: the same database key is rejected before startup (1.800375ms)
+✔ C2: a shared or outside-workspace writable dependency directory is rejected before startup (3.113458ms)
+✔ C2: a missing required variable is rejected and only source/presence is reported (0.856666ms)
+✔ C2: target root drift, head drift and unverifiable head are rejected before startup (1.776834ms)
+✔ invalid isolation declarations fail closed with a hint (0.474125ms)
+✔ doctor CLI runs environment preflight read-only and never prints a runtime secret (479.292125ms)
+✔ doctor CLI rejects each unsafe declaration in D9 with exit 1 and no socket/path side effects (2172.382584ms)
+✔ doctor CLI reports malformed isolation JSON as D9 fail without a stack trace (367.945208ms)
+▶ separately registered directory claims reject active ancestry overlaps without taking leases
+  ✔ equal (10.816ms)
+  ✔ parent first (12.261083ms)
+  ✔ child first (11.935583ms)
+  ✔ siblings (14.017834ms)
+  ✔ shared spelling prefix only (11.74075ms)
+✔ separately registered directory claims reject active ancestry overlaps without taking leases (61.555917ms)
+✔ calendar dates are checked without UTC normalization, including doctor D9 (1026.70225ms)
+✔ config requires every explicit cap, rate, model, approvalRef and path (no defaults) (15.571667ms)
+✔ config accepts only explicit loopback http upstream/listen values (1.123959ms)
+✔ config rejects conflicting approvalRef, arm matrix drift and executable-input drift (3.072417ms)
+✔ reservation and charge estimates use only the explicit frozen rates and never default missing usage to zero (0.241792ms)
+✔ SSE usage parser merges message_start/message_delta and requires message_stop plus all four readings (0.450542ms)
+✔ SSE parser treats missing reading, missing stop, error events and malformed JSON as incomplete/unknown (0.2925ms)
+✔ JSON usage parser accepts a complete explicit usage object and rejects non-2xx/incomplete bodies (0.190542ms)
+✔ arm accounting and next sequence derive strictly from the shared ledger events plus write-once records (1.109209ms)
+✔ raw meter records are write-once, never overwritten, and aggregation keeps unknown distinct from zero (4.478333ms)
+✔ write-exclusive-or-verify creates, verifies and rejects byte drift; regular-file reader rejects symlinks (1.050125ms)
+✔ both tools expose help/usage and return JSON errors without stack traces at exit 2 (781.674917ms)
+✖ tests/eval-matrix.test.ts (16430.409625ms)
+✔ complete SSE usage is metered per request: reserve-before-forward, conservative charge and immediate settle (77.466916ms)
+✔ charge uses whatever explicit frozen rates the config carries (no hardcoded D2 constants) (25.874125ms)
+✔ missing usage settles the worst-case reservation (never zero) and keeps metrics unknown (31.428208ms)
+✔ non-2xx, truncated SSE and upstream timeout settle worst-case, return an honest error status and never retry (201.251917ms)
+✔ global total cap refusal never forwards, returns a budget error and marks a global stop (34.287125ms)
+✔ per-request computed reservation above the explicit cap rejects the arm without reserve or forward (8.859ms)
+✔ arm settled cap stops only that arm: later requests are denied locally and another arm can continue on the same ledger (59.911917ms)
+✔ arm request cap stops after N settled requests and rejects the next without forwarding (93.077ms)
+✔ an unsettled active reservation blocks serving; a replayed request id is never double-charged (77.473666ms)
+✔ provider auth and quota statuses settle worst-case and mark a global stop; ordinary errors do not (125.32825ms)
+✔ invalid requests are rejected locally without reserve or forward and still leave a raw record (21.329417ms)
+✔ an unreachable upstream settles worst-case once and returns 502 without retrying (31.203791ms)
+✔ standalone serve CLI creates a fresh ledger, prints a loopback listening line and shuts down cleanly on SIGTERM (219.266584ms)
+✔ serve CLI refuses an existing ledger with exit 2 JSON and no stack (147.642083ms)
+✔ P0 evidence verify: consistent evidence exits 0 with empty issues (640.332167ms)
+✔ P0 evidence verify: a missing file fails; --fix drops the entry and never deletes files (1087.274584ms)
+✔ P0 evidence verify: an orphan file fails; --fix re-registers it as (recovered) and the next verify passes (1160.44925ms)
+✔ P0 evidence verify: a same-length content change reports a sha256 mismatch; --fix does not whitewash it (943.886084ms)
+✔ P0 evidence add --force: no .bak remains after success and the content is the new version (985.58575ms)
+✔ P0 evidence lock: a stale lock blocks --no-wait with exit 2; --break-lock proceeds (965.198709ms)
+✔ P0 evidence concurrency: two concurrent adds lose no entries (433.706083ms)
+✔ J8 add: copies the source, computes sha256/size and appends to the index (--json returns the entry) (664.97575ms)
+✔ Topic normalization: whitespace and slashes become -; date defaults to the local today (682.309ms)
+✔ J9 same name: default exits 1 with the index unchanged; --force overwrites and updates the index without duplicates (844.437083ms)
+✔ J10 invalid date/empty topic/missing source/no extension → exit 2 without writing (2711.430625ms)
+✔ J10 corrupt index: add exits 2 without copying; list exits 2 (1436.080667ms)
+✔ list: no index prints the empty message / []; with an index, entries sort by name ascending and the format is correct (1749.83025ms)
+✔ --command optional: recorded when provided, omitted otherwise (478.007709ms)
+✔ Usage errors: missing args / empty values / unknown flags / unknown subcommands → exit 2 without a stack (4085.063625ms)
+✔ P1 atomic write: no .tmp-* remains in the evidence directory after a successful add (248.521167ms)
+✔ P3 index write failure (new target): removes the file copied by this run, index unchanged, no temp leftovers (545.737084ms)
+✔ P3 index write failure (--force overwrite): restores the old file and leaves the index unchanged (516.367125ms)
+✔ Help text includes the evidence add/list usage (257.140333ms)
+✖ tests/exec-contract.test.ts (12483.595041ms)
+✔ experience reuse template defines separate link slots, a provenance chain and a manual-only promotion decision (0.926666ms)
+✔ one source and two independent task receipts open separate taskbook, receipt and actual fixture artifact links (3.687417ms)
+✔ only verified matching provenance and genuine target adoption can form an unsigned manual proposal (3.974375ms)
+✔ a manually rejected or undelivered candidate cannot populate a receipt or a global library; proposal is pseudonymous (6.934667ms)
+✔ hasExperienceRecord: missing, non-object, empty arrays and blank note all count as no record (1.446ms)
+✔ hasExperienceRecord: any non-empty candidates/rejected/added or non-blank note counts as a record (0.335334ms)
+✔ hasExperienceRecord: brief parse output and check-return raw JSON share one criterion (0.36375ms)
+✔ isNoDiscoveryContent: Chinese no-op placeholders (bare/suffixed forms, with punctuation and list markers) count as "no new discovery" (0.470625ms)
+✔ isNoDiscoveryContent: English none/no new/no additions are not the documented no-op tokens (0.324125ms)
+✔ isNoDiscoveryContent: six fields, numbered lists, multiple lines and empty content do not count as "no new discovery" (0.986583ms)
+✔ missingDiscoveryFields: all six fields present (English colon/reordered/duplicate field takes the first non-empty) returns an empty array (0.584459ms)
+✔ missingDiscoveryFields: missing fields or empty values are returned in fixed order (0.156084ms)
+✔ missingDiscoveryFields: numbered lists, no list marker and non-six-field lines are not "- field" format (0.107833ms)
+✔ hasExperienceClosure: a same-line disposition accepts an ID followed by Han text (F-02) (0.349209ms)
+✔ hasExperienceClosure: leading dirty words, bare prefixes and action/ID split across lines stay open (0.106042ms)
+✖ tests/fixed-layout-custody.test.ts (8370.932625ms)
+✖ tests/fixed-layout-init.test.ts (404.831041ms)
+✖ tests/fixed-layout.test.ts
+✖ tests/gate-environment.test.ts
+✖ tests/gate-formal.test.ts
+✖ tests/gate.test.ts
+✖ tests/glob.test.ts
+✖ tests/guard.test.ts
+✖ tests/handoff.test.ts
+✖ tests/home.test.ts
+✖ tests/index.test.ts
+✖ tests/job-journal.test.ts
+✖ tests/job-supervisor.test.ts
+✖ tests/json-contract.test.ts
+✖ tests/kit.test.ts
+✖ tests/lesson-core.test.ts
+✖ tests/lesson-suggest-core.test.ts
+✖ tests/lesson-suggest.test.ts
+✖ tests/lesson.test.ts
+✖ tests/lock.test.ts
+✖ tests/managed-job-budget.test.ts
+✖ tests/managed-job-cli.test.ts
+✖ tests/mcp-server.test.ts
+✖ tests/model-routing.test.ts
+✖ tests/models.test.ts
+✖ tests/observatory-detail.test.ts
+✖ tests/perf.test.ts
+✖ tests/planner-intake.test.ts
+✖ tests/project-flow-author-skill.test.ts
+✖ tests/project-status-core.test.ts
+✖ tests/project-status.test.ts
+✖ tests/push.test.ts
+✖ tests/ready.test.ts
+✖ tests/receipt-helper.test.ts
+✖ tests/receipt.test.ts
+✖ tests/review.test.ts
+✖ tests/role-revision-evidence.test.ts
+✖ tests/role-session-ledger.test.ts
+✖ tests/role-session-resume-port.test.ts
+✖ tests/role-session.test.ts
+✖ tests/role-view-wiring.test.ts
+✖ tests/role-view.test.ts
+✖ tests/route-health.test.ts
+✖ tests/routing-attribution-fix.test.ts
+✖ tests/routing-policy-v1.test.ts
+✖ tests/routing-shadow.test.ts
+✖ tests/run-budget-evidence-runner.test.ts
+✖ tests/run-budget.test.ts
+✖ tests/run-continue-runner.test.ts
+✖ tests/run-continue.test.ts
+✖ tests/run-evidence-runner.test.ts
+✖ tests/run-evidence.test.ts
+✖ tests/run-log.test.ts
+✖ tests/run-resume.test.ts
+✖ tests/run-usage.test.ts
+✖ tests/run.test.ts
+✖ tests/sanitize.test.ts
+✖ tests/scaffold.test.ts
+✖ tests/score-core.test.ts
+✖ tests/score.test.ts
+✖ tests/scorecard-entries.test.ts
+✖ tests/scorecard-lead.test.ts
+✖ tests/scorecard-model.test.ts
+✖ tests/scorecard.test.ts
+✖ tests/sections.test.ts
+✖ tests/security.test.ts
+✖ tests/slice-template.test.ts
+✖ tests/standard.test.ts
+✖ tests/task-package-core.test.ts
+✖ tests/task-package.test.ts
+✖ tests/task-tools.test.ts
+ℹ tests 1178
+ℹ suites 0
+ℹ pass 1102
+ℹ fail 0
+ℹ cancelled 76
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119034.7455
+
+✖ failing tests:
+
+test at tests/check-provenance.test.ts:1:1
+✖ tests/check-provenance.test.ts (86962.393917ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/contract-seal.test.ts:1:1
+✖ tests/contract-seal.test.ts (55959.021208ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/dual-seat.test.ts:1:1
+✖ tests/dual-seat.test.ts (36747.958ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/eval-matrix.test.ts:1:1
+✖ tests/eval-matrix.test.ts (16430.409625ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/exec-contract.test.ts:1:1
+✖ tests/exec-contract.test.ts (12483.595041ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fixed-layout-custody.test.ts:1:1
+✖ tests/fixed-layout-custody.test.ts (8370.932625ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fixed-layout-init.test.ts:1:1
+✖ tests/fixed-layout-init.test.ts (404.831041ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/fixed-layout.test.ts:1:1
+✖ tests/fixed-layout.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gate-environment.test.ts:1:1
+✖ tests/gate-environment.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gate-formal.test.ts:1:1
+✖ tests/gate-formal.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/gate.test.ts:1:1
+✖ tests/gate.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/glob.test.ts:1:1
+✖ tests/glob.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/guard.test.ts:1:1
+✖ tests/guard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/handoff.test.ts:1:1
+✖ tests/handoff.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/home.test.ts:1:1
+✖ tests/home.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/index.test.ts:1:1
+✖ tests/index.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/job-journal.test.ts:1:1
+✖ tests/job-journal.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/job-supervisor.test.ts:1:1
+✖ tests/job-supervisor.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/json-contract.test.ts:1:1
+✖ tests/json-contract.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/kit.test.ts:1:1
+✖ tests/kit.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson-core.test.ts:1:1
+✖ tests/lesson-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson-suggest-core.test.ts:1:1
+✖ tests/lesson-suggest-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson-suggest.test.ts:1:1
+✖ tests/lesson-suggest.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lesson.test.ts:1:1
+✖ tests/lesson.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lock.test.ts:1:1
+✖ tests/lock.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/managed-job-budget.test.ts:1:1
+✖ tests/managed-job-budget.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/managed-job-cli.test.ts:1:1
+✖ tests/managed-job-cli.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/mcp-server.test.ts:1:1
+✖ tests/mcp-server.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/model-routing.test.ts:1:1
+✖ tests/model-routing.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/models.test.ts:1:1
+✖ tests/models.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/observatory-detail.test.ts:1:1
+✖ tests/observatory-detail.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/perf.test.ts:1:1
+✖ tests/perf.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/planner-intake.test.ts:1:1
+✖ tests/planner-intake.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/project-flow-author-skill.test.ts:1:1
+✖ tests/project-flow-author-skill.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/project-status-core.test.ts:1:1
+✖ tests/project-status-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/project-status.test.ts:1:1
+✖ tests/project-status.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/push.test.ts:1:1
+✖ tests/push.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/ready.test.ts:1:1
+✖ tests/ready.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/receipt-helper.test.ts:1:1
+✖ tests/receipt-helper.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/receipt.test.ts:1:1
+✖ tests/receipt.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/review.test.ts:1:1
+✖ tests/review.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-revision-evidence.test.ts:1:1
+✖ tests/role-revision-evidence.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-session-ledger.test.ts:1:1
+✖ tests/role-session-ledger.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-session-resume-port.test.ts:1:1
+✖ tests/role-session-resume-port.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-session.test.ts:1:1
+✖ tests/role-session.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-view-wiring.test.ts:1:1
+✖ tests/role-view-wiring.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/role-view.test.ts:1:1
+✖ tests/role-view.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/route-health.test.ts:1:1
+✖ tests/route-health.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/routing-attribution-fix.test.ts:1:1
+✖ tests/routing-attribution-fix.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/routing-policy-v1.test.ts:1:1
+✖ tests/routing-policy-v1.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/routing-shadow.test.ts:1:1
+✖ tests/routing-shadow.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-budget-evidence-runner.test.ts:1:1
+✖ tests/run-budget-evidence-runner.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-budget.test.ts:1:1
+✖ tests/run-budget.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-continue-runner.test.ts:1:1
+✖ tests/run-continue-runner.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-continue.test.ts:1:1
+✖ tests/run-continue.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-evidence-runner.test.ts:1:1
+✖ tests/run-evidence-runner.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-evidence.test.ts:1:1
+✖ tests/run-evidence.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-log.test.ts:1:1
+✖ tests/run-log.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-resume.test.ts:1:1
+✖ tests/run-resume.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run-usage.test.ts:1:1
+✖ tests/run-usage.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/run.test.ts:1:1
+✖ tests/run.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/sanitize.test.ts:1:1
+✖ tests/sanitize.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scaffold.test.ts:1:1
+✖ tests/scaffold.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/score-core.test.ts:1:1
+✖ tests/score-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/score.test.ts:1:1
+✖ tests/score.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard-entries.test.ts:1:1
+✖ tests/scorecard-entries.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard-lead.test.ts:1:1
+✖ tests/scorecard-lead.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard-model.test.ts:1:1
+✖ tests/scorecard-model.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/scorecard.test.ts:1:1
+✖ tests/scorecard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/sections.test.ts:1:1
+✖ tests/sections.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/security.test.ts:1:1
+✖ tests/security.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/slice-template.test.ts:1:1
+✖ tests/slice-template.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/standard.test.ts:1:1
+✖ tests/standard.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-package-core.test.ts:1:1
+✖ tests/task-package-core.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-package.test.ts:1:1
+✖ tests/task-package.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/task-tools.test.ts:1:1
+✖ tests/task-tools.test.ts
+  'Promise resolution is still pending but the event loop has already resolved'
