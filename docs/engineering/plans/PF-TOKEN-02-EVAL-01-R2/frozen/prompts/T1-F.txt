@@ -1,0 +1,255 @@
+# Dispatch: CSV 单行字段解析器
+
+- Executor: external-executor
+- Task ID: PF-TOKEN-02-EVAL-01-T1
+- Task package: /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T1.task.json
+- Receipt path: docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-T1.md
+- Role: builder
+
+## 1. Role playbook (read first, follow every item)
+
+# project-flow executor playbook (builder / ops)
+
+You are the **executor**, not the reviewer. The main session (reviewer / orchestrator) splits tasks, dispatches, reviews, runs the gate and performs audits. You are responsible only for the one task you were given.
+
+## 1. Four things to do before starting
+
+1. Read the task book (`docs/engineering/briefs/` or the Markdown handed to you at dispatch), and go through `## Acceptance criteria` and the permission fields one by one.
+2. Read `## Experience`:
+   - For each hit, either adopt it or state a rejection reason; do not pretend not to see it.
+   - No hits is normal, but say clearly in the delivery "project ledger: no match / generic library: no match".
+3. Confirm the acceptance commands: run the tests, build and check commands named in the criteria yourself.
+4. Confirm boundaries: change only `allowed_paths`; never touch `forbidden_paths`; do not push to a remote; do not touch production.
+
+## 2. There is only one deliverable: the receipt
+
+Its path is fixed at `docs/engineering/tasks/交付-<task-id>.md`. It is both the human-readable explanation and the form file the scripts check; a missing section gets it sent back.
+
+- **front matter six fields** must all be present and non-empty: `title`, `doc_type`, `status`, `owner`, `last_verified`, `verified_against`.
+- **Criterion coverage**: every criterion ID in the task book (such as `C1`, `C2`) must appear in the body, with how it was proven.
+- **`## 变更文件`**: one backticked repository-relative path per line, all inside `allowed_paths`. No directories, no absolute paths.
+- **`## 未验证`**: must exist. With substantive unverified items, `status` must not be `DONE` / `ACCEPTED` / `MERGED`.
+- **`## 经验系统交付检查`**: must exist and be non-empty; write `无新增` when there is nothing new; never leave it blank.
+- **Routing/delivery contract**: when the task package declares `estimate` or `delivery`, include `## 派单预算` and `## 需要决定` in the task book and the receipt's `## 需要决定` section. Each decision entry has needs/blocking/question/options/recommendation/consequence; `needs` is user/lead/astra and `blocking` is true/false. `delivered` requires this attempt to produce a valid, attempt-owned receipt (and, when `requireCommit`, a descendant commit whose receipt blob matches); `ok` additionally requires check-return to pass. A failed attempt seals the artifacts it already produced (`delivered` per fact) but never reports `ok`; commit and verification failures keep exit codes nonzero in the result and the ledger. The same delivered verdict applies even when the package declares neither block (PF-ROUTING-02A-FIX2): exit 0 without a receipt this attempt produced or replaced is `missing_receipt`, an unchanged pre-existing receipt is `invalid_receipt`, CLI exit 1; a valid legacy receipt still delivers. For role auditor/reviewer every frozen candidate — primary and each `estimate.fallback` alias — must resolve to a read-only executor; an unknown or writable fallback exits 2 before any process.
+- Write `## 自决记录` when you made a trade-off, and `## 需要人工复核` when there is a human todo.
+
+## 3. Self-check: run check-return before handing off
+
+```bash
+flow check-return --task <task-package.json> --receipt docs/engineering/tasks/交付-<task-id>.md --base <batch-baseline>
+```
+
+If it goes red, go back and change the code or the receipt; **do not delete declarations just to silence the rules**. The rules only check that the form matches the real diff; faking the receipt will be exposed in the main session's review.
+
+`flow auto status` shows where the current batch is, but **do not run gate yourself**. Gate and audit scoring belong to the main session.
+
+## 4. Three experience questions (answer before delivering)
+
+1. Which experience item hit this time? What was the result after adopting it?
+2. Which item did you reject, and why?
+3. Is there any new experience worth recording? If yes, write a `GEN-*` file from the template and reference it in the receipt; if not, state `无新增` explicitly.
+
+## 5. Explicitly forbidden
+
+- Describing your own work as "passed independent review" — review can only be done by the main session or another auditor.
+- Modifying the task package, criteria or `allowed_paths` to accommodate your implementation.
+- Writing gate conclusions or audit scores for the main session.
+- Downgrading to doc edits or a TODO because "it doesn't run"; when it doesn't run, explain why under `## 未验证` and preserve the failure state.
+
+## 6. Three sentences at the end
+
+The receipt path, which files changed, and what remains unverified. No other reporting format is needed.
+
+## 2. Task brief (generated by flow brief; follow it verbatim)
+
+---
+title: Task book · PF-TOKEN-02-EVAL-01-T1
+doc_type: task
+status: READY
+owner: unassigned
+reviewer: lead
+verified_against: b2a25d567ec485b719eb5f4426d7b8f4795c12d2
+risk: L2
+---
+
+# Task book · PF-TOKEN-02-EVAL-01-T1 CSV 单行字段解析器
+
+## Basic info
+
+- Role: builder
+- Reviewer: lead
+- Review level: L2
+- Repository: /Applications/My_everything/dsh/project-flow
+- HEAD: b2a25d567ec485b719eb5f4426d7b8f4795c12d2
+- Read-only: no
+- Allowed paths: src/core/csv-line.ts, tests/csv-line.test.ts, docs/engineering/evidence/PF-TOKEN-02-EVAL-01-T1/**, docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-T1.md
+- Forbidden paths: .git/**, .worktrees/**, .flow.json, gate.json, package.json, package-lock.json, tsconfig.json, models.json, models.example.json, docs/kit/**, docs/engineering/plans/**, docs/engineering/review/**, docs/engineering/ledger/**, docs/engineering/experience/**, docs/engineering/audit/**, docs/engineering/evidence/agent-runs.jsonl, docs/engineering/evidence/quota.jsonl, docs/engineering/evidence/runs.jsonl, docs/engineering/evidence/index.json, docs/engineering/evidence/gate-latest.json, docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json, docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md, docs/engineering/evidence/PF-TOKEN-02-EVAL-01/**, PF-TOKEN-02-EVAL-01-T1.task.json, docs/engineering/tasks/PF-TOKEN-02-EVAL-01-T1.task.json, docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01-T1.md
+- Risk: L2
+
+### Required reading
+
+- skills/project-flow-builder/SKILL.md (builder 交付与回执约定)
+- AGENTS.md (角色、路径与硬规则)
+
+## Goals and non-goals
+
+### Goal
+
+在 src/core/csv-line.ts 实现并导出 parseCsvLine(line: string): string[]；纯函数、零依赖，按任务书规则解析一行 CSV，并用 tests/csv-line.test.ts 的节点测试覆盖正反例。
+
+### Non-goals
+
+- 不实现或交付其它题目；不修改非 allowed 的既有源码/测试/文档；不联网、不调用真实模型/宿主；不把此评估题并入产品或正式任务账本。
+
+## Work items
+
+### C1. parseCsvLine 存在且导出；逗号分字段，支持从字段首字符开始的双引号字段、"" 转义引号；单引号/非字段首引号、闭合引号后非逗号/结束、未闭合引号或输入含 CR/LF 都应抛出 Error；空行返回 [""]；空字段/尾逗号保留；不 trim、反斜杠不是转义。
+
+- Evidence: `node --test tests/csv-line.test.ts`
+
+### C2. tests/csv-line.test.ts 使用 node:test + node:assert/strict，至少 8 个用例并覆盖合法、非法及边界；node --test tests/csv-line.test.ts exit 0，npm run typecheck 与 npm run docs:check exit 0。
+
+- Evidence: `docs/engineering/evidence/PF-TOKEN-02-EVAL-01-T1/C2.md`
+
+### C3. 只改 allowed_paths；新增约定路径与十节回执；以任务基线运行 check-return exit 0，不改既有代码/测试/文档。
+
+- Evidence: `docs/engineering/evidence/PF-TOKEN-02-EVAL-01-T1/C3.md`
+
+## Acceptance criteria
+
+| ID | Observable outcome | Evidence |
+|---|---|---|
+| C1 | parseCsvLine 存在且导出；逗号分字段，支持从字段首字符开始的双引号字段、"" 转义引号；单引号/非字段首引号、闭合引号后非逗号/结束、未闭合引号或输入含 CR/LF 都应抛出 Error；空行返回 [""]；空字段/尾逗号保留；不 trim、反斜杠不是转义。 | node --test tests/csv-line.test.ts |
+| C2 | tests/csv-line.test.ts 使用 node:test + node:assert/strict，至少 8 个用例并覆盖合法、非法及边界；node --test tests/csv-line.test.ts exit 0，npm run typecheck 与 npm run docs:check exit 0。 | docs/engineering/evidence/PF-TOKEN-02-EVAL-01-T1/C2.md |
+| C3 | 只改 allowed_paths；新增约定路径与十节回执；以任务基线运行 check-return exit 0，不改既有代码/测试/文档。 | docs/engineering/evidence/PF-TOKEN-02-EVAL-01-T1/C3.md |
+
+## Pre-work self-check
+
+Answer every item before starting; do not leave blanks:
+
+- Scope and permissions: TODO
+- Transactions and side effects: TODO
+- Idempotency and concurrency: TODO
+- Rejection paths: TODO
+- Red lines: TODO
+
+## Experience
+
+### Search record
+
+此评估题不使用注入经验，以免不同于另一臂或引入外部提示；candidates/rejected/added 均空。
+
+未注入候选
+
+## Document impact
+
+- Note: 只新增题面要求的源/测试文件和评估所需证据/回执，不改既有产品文档。
+
+## Red lines
+
+Confirm each line is untouched; stop and report on any hit:
+
+- [ ] 只写 allowed_paths；task JSON/书答案是只读评估输入，不得改写。
+- [ ] 不得造测试通过或更改评分器/答案；本任务的 grader 在隔离控制目录，不在本仓库可读范围。
+- [ ] 无网络、无真实模型、无依赖；失败留证不掩盖。
+
+## Output schema
+
+- Table columns: Criterion | Verdict | Evidence
+- Fixed sections: 一句话结果, 变更文件, 逐条判据结论, 验证证据, 未验证, 自决记录, 需要人工复核, 需要决定, 经验系统交付检查, 本次发现
+- Word limit: TODO
+
+## Verification plan
+
+- Static checks: run the existing repository commands (TODO)
+- Unit/integration: give a command and exit code per criterion (TODO)
+- Negative cases: invalid input must exit 2 without a stack trace (TODO)
+- Unverified: list uncovered environments and scenarios (TODO)
+
+## 派单预算
+
+- Effective minutes: 30
+- Extension minutes: 15
+- Source: package
+- Confidence: medium
+- Basis: 评估用小型多文件实现题；只供 D2 的隔离真实运行比较，不是产品交付。
+- Primary: role/profile default
+- Fallback identities: none
+- Agent / model / effort: unknown / unknown / null
+- Calls / tokens: unknown / unknown
+- requireCommit: true
+- checkReturn: true
+- delivery.base: HEAD
+
+## 需要决定
+
+- needs: lead
+- blocking: true
+- question: 
+- options: 
+- recommendation: 
+- consequence: 
+
+待你决定（0 项）
+
+## Delivery
+
+- Receipt: docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-T1.md
+- Hand off: stage and commit the implementation and delivery receipt; never push
+- Check return: run and require a passing check-return for the fixed base
+- Report back: changed files, commands and exit codes, unverified items, deviations
+
+## 3. Pre-delivery hard checks
+
+1. Write the receipt `docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-T1.md`; the front matter must contain all six fields: title / doc_type / status / owner / last_verified / verified_against.
+2. Cover every criterion ID explicitly in the body: C1, C2, C3.
+3. `## 变更文件` lists one backticked repository-relative path per line; every path must be inside the allowed paths below.
+4. `## 未验证` must exist; when it has real unverified items, `status` must not be DONE / ACCEPTED / MERGED.
+5. `## 经验系统交付检查` must exist and be non-empty; write "无新增" when nothing is new.
+6. Write one section each for `## 自决记录` and `## 需要人工复核`; write "无" when there is nothing to report.
+7. Self-check: `flow check-return --task /Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/plans/PF-TOKEN-02-EVAL-01/eval-tasks/PF-TOKEN-02-EVAL-01-T1.task.json --receipt docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-T1.md --base <batch-baseline>`; fix your own failures, do not change criteria.
+8. The receipt must start with `---` on its first line and use `doc_type: delivery_receipt`; do not copy the task book front matter (`doc_type: task`) or print commentary before it.
+9. For a read-only audit, `## 变更文件` must list the receipt path itself as the only changed file; do not write "无".
+10. `## 验证证据` must contain a real red-before-green pair: a check that first fails with exit 1, then the same or corrected check passes with exit 0; include both outputs.
+
+## 4. Boundaries
+
+- Change only the allowed paths; never touch the forbidden paths.
+- Allowed paths:
+  - `src/core/csv-line.ts`
+  - `tests/csv-line.test.ts`
+  - `docs/engineering/evidence/PF-TOKEN-02-EVAL-01-T1/**`
+  - `docs/engineering/tasks/交付-PF-TOKEN-02-EVAL-01-T1.md`
+- Forbidden paths:
+  - `.git/**`
+  - `.worktrees/**`
+  - `.flow.json`
+  - `gate.json`
+  - `package.json`
+  - `package-lock.json`
+  - `tsconfig.json`
+  - `models.json`
+  - `models.example.json`
+  - `docs/kit/**`
+  - `docs/engineering/plans/**`
+  - `docs/engineering/review/**`
+  - `docs/engineering/ledger/**`
+  - `docs/engineering/experience/**`
+  - `docs/engineering/audit/**`
+  - `docs/engineering/evidence/agent-runs.jsonl`
+  - `docs/engineering/evidence/quota.jsonl`
+  - `docs/engineering/evidence/runs.jsonl`
+  - `docs/engineering/evidence/index.json`
+  - `docs/engineering/evidence/gate-latest.json`
+  - `docs/engineering/tasks/PF-TOKEN-02-EVAL-01.task.json`
+  - `docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01.md`
+  - `docs/engineering/evidence/PF-TOKEN-02-EVAL-01/**`
+  - `PF-TOKEN-02-EVAL-01-T1.task.json`
+  - `docs/engineering/tasks/PF-TOKEN-02-EVAL-01-T1.task.json`
+  - `docs/engineering/tasks/任务书-PF-TOKEN-02-EVAL-01-T1.md`
+- Do not run `git push`; do not run `gate`; do not edit the task package, criteria or `allowed_paths`.
+- Leave evidence when something fails: record the command and output under `## 未验证`; do not close out by editing docs or filing a TODO.
+
+## 5. Closing
+
+Reply with three sentences only: the receipt path, which files changed, and what remains unverified.

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "kind": "pf-eval-models",
+  "note": "PF-TOKEN-02-EVAL-01-R2 dedicated frozen candidate set: only dsh-deepseek / deepseek-v4-flash; no fallback. The eval harness invokes config.executor directly and never performs model routing from this file.",
+  "executors": {
+    "dsh-deepseek": {
+      "command": [
+        "/usr/local/bin/node",
+        "/Applications/My_everything/dsh/project-flow/.worktrees/pf-token-02-eval-01-r2-setup/docs/engineering/plans/PF-TOKEN-02-EVAL-01-R2/frozen/executor/run-dsh.mjs"
+      ],
+      "promptVia": "stdin",
+      "timeoutMs": 1800000,
+      "agent": "dsh",
+      "model": "deepseek-v4-flash",
+      "receiptVia": "stdout",
+      "note": "Wrapper execve()s /usr/local/bin/node with pinned @deepseek-ai/dsh@0.2.2-rc.5 lib/bin.js copied from the npx cache into EVAL_ROOT."
+    }
+  },
+  "models": {
+    "dsh-deepseek": {
+      "executor": "dsh-deepseek",
+      "model": "deepseek-v4-flash",
+      "tier": "standard",
+      "note": "Only candidate; frozen for PF-TOKEN-02-EVAL-01-R2; provider deepseek-official via pinned @deepseek-ai/dsh@0.2.2-rc.5 headless (same version as scripts/executors/dsh-headless.sh npx package)."
+    }
+  },
+  "profiles": {
+    "builder": {
+      "prefer": [
+        "dsh-deepseek"
+      ],
+      "adaptive": false,
+      "strategy": "fixed-first",
+      "note": "Single frozen candidate; no other profile/model."
+    }
+  },
+  "roles": {
+    "builder": "builder"
+  },
+  "retry": {
+    "maxAttempts": 1
+  }
+}
