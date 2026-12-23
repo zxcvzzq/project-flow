@@ -76,6 +76,8 @@
     "src/commands/run.ts",
     "tests/dual-seat.test.ts",
     "tests/run.test.ts",
+    "tests/model-routing.test.ts",
+    "tests/routing-shadow.test.ts",
     "docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/**",
     "docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.md"
   ],
@@ -118,15 +120,15 @@
     },
     {
       "id": "C4",
-      "statement": "负例与回归测试。在 allowed 的 tests/dual-seat.test.ts 和 tests/run.test.ts（可新增测试块，不改旧断言强度）补可独立复跑的测试，至少覆盖：① 无 estimate 的 auditor 与 reviewer 各自 + writable executor：拒绝、无 reviewer 启动、非 completed（state/code 按 C3）；② 无 estimate + 全 readOnly 候选：成功控制组；③ model profile/候选池中混合 readWrite 与 writable fallback：任一 writable 都拒绝且首个也不启动；④ 直接 flow run no-estimate writable auditor/reviewer：输入拒绝且无 attempt/ledger；⑤ flow model explain dry-run 同类拒绝；⑥ 原 estimate.primary/fallback writable 负例与 readOnly 正向不退化。使用临时 git clone/fake executor/models，不调真实模型/网络；不能靠 mock 掉 assertReadOnlyEligible。测试先红→后绿，红态须确因缺修复而断言失败，实际退出/计数写入 C5 日志。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C4-tests.md。"
+      "statement": "负例与回归测试。在 allowed 的 tests/dual-seat.test.ts 和 tests/run.test.ts（可新增测试块，不改旧断言强度）补可独立复跑的测试，至少覆盖：① 无 estimate 的 auditor 与 reviewer 各自 + writable executor：拒绝、无 reviewer 启动、非 completed（state/code 按 C3）；② 无 estimate + 全 readOnly 候选：成功控制组；③ model profile/候选池中混合 readWrite 与 writable fallback：任一 writable 都拒绝且首个也不启动；④ 直接 flow run no-estimate writable auditor/reviewer：输入拒绝且无 attempt/ledger；⑤ flow model explain dry-run 同类拒绝；⑥ 原 estimate.primary/fallback writable 负例与 readOnly 正向不退化。另允许并预期对旧回归 tests/model-routing.test.ts（当前失败在 211、427 行）与 tests/routing-shadow.test.ts（当前失败在 567 行）做最小更新：这些旧 fixture 仍把 writable executor 配给 auditor/reviewer 并期望 dry-run 成功，与新只读契约冲突。只可把相关 fixture/断言改为按新契约拒绝 writable auditor/reviewer；若保留原策略断言而只把 fixture 的 executor 改为 readOnly:true，必须逐处说明该断言不再覆盖只读门。不得放宽只读门、删除/削弱旧断言或改回旧语义。全量 npm run check 必须最终真实 exit 0。使用临时 git clone/fake executor/models，不调真实模型/网络；不能靠 mock 掉 assertReadOnlyEligible。测试先红→后绿，红态须确因缺修复而断言失败，实际退出/计数写入 C5 日志。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C4-tests.md。"
     },
     {
       "id": "C5",
-      "statement": "F2 日志与自检。所有新证据日志按语义命名（如 pre-fix-red、post-fix-green、interrupted-1），不把中间红态命名 green；每条命令有独立 manifest/记录：真实 argv、cwd、exit_code、tests/pass/fail/cancelled/skipped/todo、duration、原始输出日志路径与 sha256。先跑新增测试在未修代码上得红（支持在 S_rework 临时树上），再修后绿；保留任何失败/中断试次不删。独立实跑 node --test tests/dual-seat.test.ts tests/run.test.ts tests/dispatch.test.ts tests/role-view-wiring.test.ts、npm run typecheck、npm run docs:check；独占 npm run check（按 OP-008 记录独占/进程采证；中断绝不算 pass）；并实跑 task validate、receipt-helper check、check-return --base=<lead 绑定的 S_rework> 记录真实 exit/errors/warnings。不得改旧证据/补造历史。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C5-verification-and-f2-logs.md。"
+      "statement": "F2 日志与自检。所有新证据日志按语义命名（如 pre-fix-red、post-fix-green、interrupted-1），不把中间红态命名 green；每条命令有独立 manifest/记录：真实 argv、cwd、exit_code、tests/pass/fail/cancelled/skipped/todo、duration、原始输出日志路径与 sha256。先跑新增测试在未修代码上得红（支持在 S_rework 临时树上），再修后绿；保留任何失败/中断试次不删。独立实跑 node --test tests/dual-seat.test.ts tests/run.test.ts tests/dispatch.test.ts tests/role-view-wiring.test.ts tests/model-routing.test.ts tests/routing-shadow.test.ts、npm run typecheck、npm run docs:check；独占 npm run check（按 OP-008 记录独占/进程采证；中断绝不算 pass）；该门必须最终真实 exit 0，若有失败不得以 READY_FOR_REVIEW 交付（修复后须留下真实重跑与计数）；tests/model-routing.test.ts 两处和 tests/routing-shadow.test.ts 一处的旧 fixture 允许按 C4 最小修改后重跑，但不得删测试或降低断言；并实跑 task validate、receipt-helper check、check-return --base=<lead 绑定的 S_rework> 记录真实 exit/errors/warnings。不得改旧证据/补造历史。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C5-verification-and-f2-logs.md。"
     },
     {
       "id": "C6",
-      "statement": "最小写集、回执与交付前置。相对 S_rework 的 git -c core.quotePath=false diff --name-status --no-renames 仅可出现 src/commands/run.ts、tests/dual-seat.test.ts、tests/run.test.ts、docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/**、docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.md；不新增/不删其它生产文件，不改 src/commands/dual-seat.ts/core/cli/dispatch/check-return/role-view/loop/planner、旧任务/评审/账本/配置，不改旧证据；git diff --check 0、无新依赖/符号链接/二进制。写十节回执、逐条回应 F1/F2、列未验证（真实模型/网络/宿主/OS 沙箱/签名/并发仍无）、自决/需人复核/经验；完成只 READY_FOR_REVIEW，不称 ACCEPTED/不自行推真实模型验证；交独立复审 PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C6-scope-delivery.md。"
+      "statement": "最小写集、回执与交付前置。相对 S_rework 的 git -c core.quotePath=false diff --name-status --no-renames 仅可出现 src/commands/run.ts、tests/dual-seat.test.ts、tests/run.test.ts、tests/model-routing.test.ts、tests/routing-shadow.test.ts、docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/**、docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.md；不新增/不删其它生产文件，不改 src/commands/dual-seat.ts/core/cli/dispatch/check-return/role-view/loop/planner、旧任务/评审/账本/配置，不改旧证据；git diff --check 0、无新依赖/符号链接/二进制。tests/model-routing.test.ts 与 tests/routing-shadow.test.ts 只允许按 C4 的边界最小更新旧 fixture/断言，不得放宽只读门或改回旧语义。写十节回执、逐条回应 F1/F2、列未验证（真实模型/网络/宿主/OS 沙箱/签名/并发仍无）、自决/需人复核/经验；完成只 READY_FOR_REVIEW，不称 ACCEPTED/不自行推真实模型验证；交独立复审 PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/C6-scope-delivery.md。"
     }
   ],
   "non_goals": [
@@ -135,7 +137,7 @@
     "不改原 D0、旧审计、旧证据、plan/评审/账本或其它 worktree；不 push/gate/merge。"
   ],
   "red_lines": [
-    "只修改 allowed_paths；相对 S_rework 的 diff 仅这五类路径，禁止夹带任务书/旧证据等。",
+    "只修改 allowed_paths；相对 S_rework 的 diff 仅限 allowed_paths 中的路径（含两个旧回归测试的最小更新），禁止夹带任务书/旧证据等。",
     "F1 允许的最小语义：reviewer 绝不启动；不得把 writable reviewer 的 completed 当成功，不得仅靠 dual-seat 特判绕过 runTask 公共路径。",
     "必须亲自先红→后绿，保留真实 exit；full check 不独占则不算通过，失败/中断不当绿。",
     "不调用真实模型/网络/宿主，不打印/不读凭据；临时 fixture 只在 /private/tmp 自建目录。",
@@ -144,7 +146,7 @@
   "self_check": [
     "node src/cli.ts task validate --task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.task.json --json",
     "node src/cli.ts check-return --task=docs/engineering/tasks/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.task.json --receipt=docs/engineering/tasks/交付-PF-DUAL-SEAT-WORKFLOW-01-REWORK-01.md --base=<S_REWORK_BOUND_BY_LEAD> --json",
-    "node --test tests/dual-seat.test.ts tests/run.test.ts tests/dispatch.test.ts tests/role-view-wiring.test.ts",
+    "node --test tests/dual-seat.test.ts tests/run.test.ts tests/dispatch.test.ts tests/role-view-wiring.test.ts tests/model-routing.test.ts tests/routing-shadow.test.ts",
     "npm run typecheck && npm run docs:check && npm run check"
   ],
   "experience": {
@@ -215,6 +217,6 @@
   "authoring": {
     "seat": "Astra",
     "output_ref": "astra-01/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01/v1",
-    "content_sha256": "af03c669fbef2325143a3c98bb5b5a6986ead5a65d16d3c8e9d7748393762407"
+    "content_sha256": "6048e9e9d0e1ccf64d86b1983e3ecf6033b2a29c349410a6098a94bf287a9298"
   }
 }

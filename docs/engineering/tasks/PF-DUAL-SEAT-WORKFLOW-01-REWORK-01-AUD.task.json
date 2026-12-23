@@ -124,15 +124,15 @@
     },
     {
       "id": "C4",
-      "statement": "测试补丁与回归独立性。读 D2 的 tests/dual-seat.test.ts、tests/run.test.ts diff，核新测试覆盖 REWORK C4 的①–⑥且断言真实计数/无启动/状态与错误，而不是只断言字符串：无 estimate auditor/reviewer writable；readOnly 正向；混合候选与 writable fallback；直接 flow run；flow model explain；已有 estimate 负例。独立复跑定向 commands（至少 dual-seat/run/dispatch/role-view-wiring），确认 tests/pass/fail/counts/cwd/duration/exit。复验 builder 的“红→绿”：从 D0+新测试（只读临时副本）或可重验等价办法证明修复前负例真红、修复后绿；不得把旧 builder 自报或重建当历史时序证明；记录可重跑命令与真实结果。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD/C4-tests-redgreen.md。"
+      "statement": "测试补丁与回归独立性。读 D2 的 tests/dual-seat.test.ts、tests/run.test.ts、tests/model-routing.test.ts、tests/routing-shadow.test.ts diff，核新测试覆盖 REWORK C4 的①–⑥且断言真实计数/无启动/状态与错误，而不是只断言字符串：无 estimate auditor/reviewer writable；readOnly 正向；混合候选与 writable fallback；直接 flow run；flow model explain；已有 estimate 负例。独立复跑定向 commands（至少 dual-seat/run/dispatch/role-view-wiring），确认 tests/pass/fail/counts/cwd/duration/exit。复验 builder 的“红→绿”：从 D0+新测试（只读临时副本）或可重验等价办法证明修复前负例真红、修复后绿；不得把旧 builder 自报或重建当历史时序证明；记录可重跑命令与真实结果。另须核 D2 对旧回归 tests/model-routing.test.ts、tests/routing-shadow.test.ts 的最小更新（原失败在 211/427/567 行附近）：只允许按新只读契约调整 writable auditor/reviewer 的 dry-run fixture/断言，或明确说明仅把 fixture 的 executor 改为 readOnly:true 以保留原策略断言；不得放宽只读门、删弱旧断言或改回旧语义，并判断这些改动确因本次门禁变更而预期触发。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD/C4-tests-redgreen.md。"
     },
     {
       "id": "C5",
-      "statement": "全量回归、独占性与 F2 日志质量。独立执行 node --test tests/dual-seat.test.ts tests/run.test.ts tests/dispatch.test.ts tests/role-view-wiring.test.ts、npm run typecheck、npm run docs:check；npm run check 前按 OP-008 实际查看/记录没有其它 full check 或相关重负载并发；独占运行并记真实 exit/tests/pass/fail/cancelled/skipped/todo/duration/cwd、进程前后证据；失败/中断如实保留，不拿重跑成功抹去失败。读 D2 新 evidence 的 manifest/日志：检查 F2 的日志现在有明确命令/cwd/exit_code/计数/时长/原件 sha，名称语义真实（无中间红叫green），历史失败/中断保留；对照原 audit F2 并独立复验至少一组命令原始输出与退出码，不用 builder 的“全绿”替代。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD/C5-regression-fullcheck-f2.md。"
+      "statement": "全量回归、独占性与 F2 日志质量。独立执行 node --test tests/dual-seat.test.ts tests/run.test.ts tests/dispatch.test.ts tests/role-view-wiring.test.ts tests/model-routing.test.ts tests/routing-shadow.test.ts、npm run typecheck、npm run docs:check；npm run check 前按 OP-008 实际查看/记录没有其它 full check 或相关重负载并发；独占运行并记真实 exit/tests/pass/fail/cancelled/skipped/todo/duration/cwd、进程前后证据；失败/中断如实保留，不拿重跑成功抹去失败。npm run check 必须最终真实 exit 0；若仍因旧 fixture 或其它测试失败，不得给接受。三处旧测试按新只读契约最小更新属预期，须核原断言强度与只读门未被放宽。读 D2 新 evidence 的 manifest/日志：检查 F2 的日志现在有明确命令/cwd/exit_code/计数/时长/原件 sha，名称语义真实（无中间红叫green），历史失败/中断保留；对照原 audit F2 并独立复验至少一组命令原始输出与退出码，不用 builder 的“全绿”替代。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD/C5-regression-fullcheck-f2.md。"
     },
     {
       "id": "C6",
-      "statement": "写集、回执、接受标准与三选一。在 D2 worktree 实跑 git -c core.quotePath=false diff --name-status --no-renames S2 D2（及对 D0 的增量核对），结果只能为 REWORK allowed：src/commands/run.ts、tests/dual-seat.test.ts、tests/run.test.ts、REWORK evidence/**、REWORK receipt；diff --check 0，无新依赖/符号链接/二进制/旧任务/旧审计/配置改动；D2 本地提交，不是 main 已合并。实跑 task validate、receipt-helper check、check-return --base=S2（或 lead 冻结的 setup base）与独立 check，逐条记真实 cwd/argv/exit/errors/warnings（CR-12 自指 warning 如实）。读 D2 回执十节、F1/F2 逐条回应、未验证、自决、经验；不能把 READY_FOR_REVIEW/DONE 当 ACCEPTED。只给 lead 三选一：ACCEPTED_WITH_LIMITATION 仅当 C1–C5 全 met、F1 在无 estimate 的 auditor/reviewer 与直接/dual seat 入口都关闭、无回归、F2 已解决、D2 diff 最小且只有原离线MVP边界未验证；仍有 F1 反例/该复现的缺口/测试遗漏=CHANGES_REQUESTED；D2 未绑定/不可读/工作树不可信=BLOCKED。任何 ACCEPTED_WITH_LIMITATION 必须写明只限离线功能返修，不是真实模型/网络/宿主验收、不是原 D0 已接受、不是 C3/C5/C6/B4。写独立性记录/前后 git status/只读证明。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD/C6-scope-receipt-verdict.md。"
+      "statement": "写集、回执、接受标准与三选一。在 D2 worktree 实跑 git -c core.quotePath=false diff --name-status --no-renames S2 D2（及对 D0 的增量核对），结果只能为 REWORK allowed：src/commands/run.ts、tests/dual-seat.test.ts、tests/run.test.ts、tests/model-routing.test.ts、tests/routing-shadow.test.ts、REWORK evidence/**、REWORK receipt；diff --check 0，无新依赖/符号链接/二进制/旧任务/旧审计/配置改动；D2 本地提交，不是 main 已合并。实跑 task validate、receipt-helper check、check-return --base=S2（或 lead 冻结的 setup base）与独立 check，逐条记真实 cwd/argv/exit/errors/warnings（CR-12 自指 warning 如实）。读 D2 回执十节、F1/F2 逐条回应、未验证、自决、经验；不能把 READY_FOR_REVIEW/DONE 当 ACCEPTED。只给 lead 三选一：ACCEPTED_WITH_LIMITATION 仅当 C1–C5 全 met、F1 在无 estimate 的 auditor/reviewer 与直接/dual seat 入口都关闭、无回归、F2 已解决、D2 diff 最小且只有原离线MVP边界未验证；仍有 F1 反例/该复现的缺口/测试遗漏=CHANGES_REQUESTED；D2 未绑定/不可读/工作树不可信=BLOCKED。任何 ACCEPTED_WITH_LIMITATION 必须写明只限离线功能返修，不是真实模型/网络/宿主验收、不是原 D0 已接受、不是 C3/C5/C6/B4。写独立性记录/前后 git status/只读证明。证据 docs/engineering/evidence/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD/C6-scope-receipt-verdict.md。"
     }
   ],
   "non_goals": [
@@ -212,6 +212,6 @@
   "authoring": {
     "seat": "Astra",
     "output_ref": "astra-01/PF-DUAL-SEAT-WORKFLOW-01-REWORK-01-AUD/v1",
-    "content_sha256": "129ca8182f65d87c0b312ef68da3c11a7a4caf479c0a2bbcff2f2564803aa9ad"
+    "content_sha256": "be91476f71891d45735f7f131016367ca610ca9a447979ad42d74eb6aee258a2"
   }
 }
