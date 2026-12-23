@@ -1,5 +1,7 @@
 # E3 / E4 前件门槛核查（2026-12-23 当前事实更新）
 
+> **2026-12-23 最终状态（lead）：** 本文件是早期快照。C4/E2 已按旧任务定义做独立收口验收（ACCEPTED_WITH_LIMITATION），E3/E4 按重新定义的最小离线片完成独立验收并合并，四项均已采纳；B4 R2 审计为 CHANGES_REQUESTED、B4 未收口；C6/C3/C5 未做、待负责人决定。见 [`LEAD-STATUS-2026-12-23-after-E4.md`](LEAD-STATUS-2026-12-23-after-E4.md)；以下“未就绪/缺定义”的历史描述不再代表当前状态。
+
 > **2026-12-23 后续更正（lead）：** 本文“C4、E2 仍无权威定义 / C4、E2、E3、E4：仍缺定义”的表述已被旧档检索更正：C4 = 旧 `PF-READY-01`、E2 = 旧 `PF-ROUTE-HEALTH-01`，两项目标/C1–C3 的仓库外旧任务包 JSON 副本已找回；E3 = 旧 `PF-CLI-LOOP-01`、E4 = 旧 `PF-PLANNER-INTAKE-01`，只有旧夜间计划目标句与索引，无正式任务定义原件。C4/E2 的现有 replacement 回执为 `DONE_WITH_UNVERIFIED`，仍不是本轮正式验收。旧 E3 前件表里的「E1」指旧 `PF-AUTHOR-01B`，不是本轮四入口 E1 受限验收。详见 [`e3e4-old-definition-search-2026-12-23.md`](e3e4-old-definition-search-2026-12-23.md) 与 [`LEAD-RECORD-2026-12-23-owner-choices-and-plan-correction.md`](LEAD-RECORD-2026-12-23-owner-choices-and-plan-correction.md)。其余截至原核对时点的事实（E1 受限验收、B4 未闭合、C3/C5/C6 未做）保留；按负责人 Q1=A，真实模型评估非功能硬门。
 
 核对时点：2026-12-23（Asia/Shanghai）。当前 main = `2e041b769481fe55485aedfcd2055ca6885cd409`（tree `7675d8f340c0519df8385c12fcdc2e1a7220216a`，worktree clean）。`docs/engineering/evidence/gate-latest.json` 的 head 同此 main，`ok:true`、worktreeDirty=false；其中 check exit 0，2410/2410 pass，doc check exit 0。
