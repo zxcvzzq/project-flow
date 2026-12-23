@@ -1,0 +1,21 @@
+{
+  "schema": "pf-c5-refresh-probe.v1",
+  "startedAt": "2026-12-21T17:02:44.144Z",
+  "clicked": true,
+  "outcome": "not_started",
+  "before": {
+    "snapshotPresent": true,
+    "oldHeadPresent": true,
+    "newSnapshotPresent": false,
+    "newHeadPresent": false,
+    "completedCount": 3
+  },
+  "clickStartedAt": "2026-12-21T17:02:53.252Z",
+  "clickReturnedAt": "2026-12-21T17:02:53.302Z",
+  "immediate": {
+    "newSnapshotPresent": false,
+    "completedCount": 3
+  },
+  "endedAt": "2026-12-21T17:03:47.124Z",
+  "error": "page.waitForTimeout: Target page, context or browser has been closed"
+}

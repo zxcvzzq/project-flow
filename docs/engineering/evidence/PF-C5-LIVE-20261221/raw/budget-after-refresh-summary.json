@@ -1,0 +1,28 @@
+{
+  "schema": "pf-c5-local-budget-summary.v1",
+  "generatedAt": "2026-12-21T17:02:57.659Z",
+  "budgetU": "200000000",
+  "committedU": "54540800",
+  "outstandingReservedU": "0",
+  "remainingU": "145459200",
+  "locallyComputedChargeEstimateU": "54540800",
+  "pricing": {
+    "basis": "published max-price snapshot, deliberately multiplied by safety factor",
+    "inputMissUPerToken": "200",
+    "outputUPerToken": "800",
+    "safetyMultiplier": "2",
+    "highPeakSnapshotFenPerMillion": {
+      "cacheHit": 4,
+      "inputMiss": 200,
+      "output": 800
+    }
+  },
+  "admitted": 5,
+  "rejected": 1,
+  "finalized": 5,
+  "heldWorstCase": 0,
+  "outstandingEntries": [],
+  "overrun": false,
+  "billingAuthoritative": false,
+  "note": "Local conservative authorization ledger only; not a provider bill, not proof of actual charge or served model."
+}

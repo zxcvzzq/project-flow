@@ -1,0 +1,8 @@
+{
+  "schema": "pf-c5-refresh-probe.v1",
+  "startedAt": "2026-12-21T17:01:54.311Z",
+  "clicked": false,
+  "outcome": "not_started",
+  "endedAt": "2026-12-21T17:02:02.423Z",
+  "error": "expected exactly one visible refresh button, got 2"
+}

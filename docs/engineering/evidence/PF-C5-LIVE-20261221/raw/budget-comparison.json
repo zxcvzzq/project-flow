@@ -1,0 +1,104 @@
+{
+  "schema": "pf-c5-live-budget-comparison.v1",
+  "note": "Local conservative hard-stop credit estimate, not a provider bill, amount actually paid, served-model attestation or tail-charge proof.",
+  "budgetU": "200000000",
+  "unitYuan": "1e-8",
+  "budgetYuan": "2",
+  "beforeCommittedU": "30860800",
+  "beforeCommittedYuan": "0.308608",
+  "afterCommittedU": "54540800",
+  "afterCommittedYuan": "0.545408",
+  "refreshDeltaU": "23680000",
+  "refreshDeltaYuan": "0.2368",
+  "remainingU": "145459200",
+  "remainingYuan": "1.454592",
+  "admittedBefore": 3,
+  "admittedAfter": 5,
+  "finalizedBefore": 3,
+  "finalizedAfter": 5,
+  "outstandingReservedU": "0",
+  "heldWorstCase": 0,
+  "overrun": false,
+  "modelRequests": [
+    {
+      "seq": 1,
+      "at": "2026-12-21T16:55:53.407Z",
+      "model": "deepseek-v4-flash",
+      "maxTokens": 4096,
+      "bodyBytes": 106924,
+      "reservationU": "49323200"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-21T16:55:54.820Z",
+      "model": "deepseek-v4-flash",
+      "maxTokens": 4096,
+      "bodyBytes": 114350,
+      "reservationU": "52293600"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-21T16:55:57.454Z",
+      "model": "deepseek-v4-flash",
+      "maxTokens": 4096,
+      "bodyBytes": 117536,
+      "reservationU": "53568000"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-21T17:02:53.540Z",
+      "model": "deepseek-v4-flash",
+      "maxTokens": 4096,
+      "bodyBytes": 121183,
+      "reservationU": "55026800"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-21T17:02:54.915Z",
+      "model": "deepseek-v4-flash",
+      "maxTokens": 4096,
+      "bodyBytes": 132624,
+      "reservationU": "59603200"
+    }
+  ],
+  "settledCharges": [
+    {
+      "seq": 2,
+      "status": 200,
+      "localizedUpperEstimateU": "8772000",
+      "stopSeen": true
+    },
+    {
+      "seq": 4,
+      "status": 200,
+      "localizedUpperEstimateU": "10875200",
+      "stopSeen": true
+    },
+    {
+      "seq": 6,
+      "status": 200,
+      "localizedUpperEstimateU": "11213600",
+      "stopSeen": true
+    },
+    {
+      "seq": 9,
+      "status": 200,
+      "localizedUpperEstimateU": "10371200",
+      "stopSeen": true
+    },
+    {
+      "seq": 11,
+      "status": 200,
+      "localizedUpperEstimateU": "13308800",
+      "stopSeen": true
+    }
+  ],
+  "localRejectedEvents": [
+    {
+      "seq": 7,
+      "status": 405,
+      "reason": "method_not_allowed"
+    }
+  ],
+  "billingAuthoritative": false
+}

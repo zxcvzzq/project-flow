@@ -1,0 +1,214 @@
+{
+  "schema": "pf-c5-refresh-session-analysis.v1",
+  "generatedAt": "2026-12-21T17:05:24.664Z",
+  "beforeSha256": "510b154b6f1326fdc5ded8f99b991a528d7643e190e93fc2cc68221e132467e9",
+  "afterSha256": "af47f7f22108322a552ea865cd7ee14d0c6a883b21770fe8c12bb456cc13a2ba",
+  "checks": {
+    "beforeCount": 29,
+    "afterCount": 42,
+    "prefixEqual": true,
+    "deltaCount": 13,
+    "actionMessagesMentioningMarker": 2,
+    "hostActionMessageCount": 1,
+    "newToolCallsCount": 1,
+    "newFlowProjectStatusCalls": 1,
+    "newOtherToolCalls": 0,
+    "newFlowArgsAllExplicitOriginalRoot": true,
+    "newFlowArgsContainCursor": false,
+    "newTurnsStarted": 1,
+    "newTurnsCompleted": 1
+  },
+  "beforeToolCalls": [
+    {
+      "seq": 16,
+      "turn": 1,
+      "step": 1,
+      "name": "mcp__project-flow__flow_project_status",
+      "args": "{\"root\": [\"/private/tmp/pf-c5-live.fuYXhG/synthetic-root\"]}"
+    },
+    {
+      "seq": 21,
+      "turn": 1,
+      "step": 2,
+      "name": "render_ui",
+      "args": "{\"spec\": {\"title\": \"PF C5 首次状态面板\", \"panel\": true, \"items\": [{\"type\": \"text\", \"content\": \"PF C5 合成夹具，原生面板数据来自真实 flow_project_status 返回。\\nschema: project-status.v1\\nasOf: 2026-12-21T16:55:54.719Z\\nsnapshotId: 063986361bdc7fb1\\nprojectId: prj-e670adc236\\nname: synth-c5-live\\n首個 worktree 的 HEAD 前八位：b1200dce（wt-acba42e9）\"}, {\"type\": \"text\", \"content\": \"扫描：授权根数量 1（/private/tmp/pf-c5-live.fuYXhG/synthetic-root）；scan.truncated: false；nextCursor: null（本次响应原值）。\"}, {\"type\": \"table\", \"columns\": [\"阶段\", \"计划\", \"交付\", \"接受\"], \"rows\": [[\"C5-LIVE\", \"1（plannedCount，known）\", \"0（deliveredCount，known；枚举完整）\", \"0（acceptedCount，partial；reason: no verdict token found for: T-C5-LIVE-A; counted 0 there without claiming unadjudicated）\"], [\"unassigned\", \"0（plannedCount，known；枚举完整）\", \"0（deliveredCount，known；枚举完整）\", \"0（acceptedCount，known；枚举完整）\"]]}, {\"type\": \"text\", \"content\": \"批次：C5-LIVE（T-C5-LIVE-A），批次枚举 known；roleCounts 为 unknown，计数 1。\\n运行：unknown；reason: dispatch ledger missing in 1 of 1 worktree(s); missing ledger means unknown, never zero runs。\\n预算：T-C5-LIVE-A（C5-LIVE），实际分钟 unknown；reason: no run recorded for this task yet。\\n阻塞：partial；reason: blockers for 1 task(s) not fully enumerable (T-C5-LIVE-A); empty does not mean none。\\n最新回执：known，空数组 []（枚举完整）。\\n最新裁决：partial；reason: no verdict token found in any enumerated receipt; unenumerated receipts may carry more。\\n文档：1 份任务包（doc-26d201bc11；docs/engineering/tasks/T-C5-LIVE-A.task.json）；lastVerified、verifiedAgainst、freshness 均为 unknown；reason: no verified_against declared; the applicability scope is unknown。\\n证据：4 条，类型为 task-package、flow-config、git-head、task-package。\"}, {\"type\": \"callout\", \"tone\": \"warning\", \"content\": \"诊断：ledger-missing × 1。reason: no dispatch ledger found in any worktree; run absence is unknown, not zero。\\n仅限本次响应返回的诊断命中，不代表所有扫描类别已完整枚举；nextCursor=null 也不能推断全库枚举完整。\"}, {\"type\": \"text\", \"content\": \"刷新面板: 整面替换（不追加）\"}, {\"type\": \"button\", \"label\": \"刷新 PF 状态\", \"action\": \"refresh-pf-status\"}, {\"type\": \"callout\", \"tone\": \"warning\", \"content\": \"点击会向模型发送刷新请求，可能产生推理费用，刷新结果以返回的快照为准。点击由宿主把 [genui-action] 作为用户消息交给模型，可能触发模型推理、数据外发和费用；会话忙碌或结束时动作可能丢失，点击不等于读取成功或通知。\"}]}}"
+    }
+  ],
+  "actionMessages": [
+    {
+      "seq": 32,
+      "time": 1797872573496,
+      "textSha256": "6cd75696fe3a9d2e644e9b29215d7cbdd8188551c50cc009767a4aa6fdcb6e43",
+      "textPrefix": "[genui-action] refresh-pf-status。用户刚刚在面板中触发了动作 \"refresh-pf-status\"，请根据组件数据执行相应操作，只输出一个 panel:true 的 dsh-ui 围栏来更新面板，回复文本至多一行 10 字以内的确认（如\"已刷新\"），不要解释、不要普通围栏。 组件数据: {\"type\":\"button\",\"label\":\"刷新 PF 状态\"}"
+    }
+  ],
+  "flowArgs": [
+    {
+      "root": [
+        "/private/tmp/pf-c5-live.fuYXhG/synthetic-root"
+      ]
+    }
+  ],
+  "turnsStarted": [
+    {
+      "seq": 29,
+      "turn": 2
+    }
+  ],
+  "turnEnds": [
+    {
+      "seq": 40,
+      "turn": 2,
+      "reason": {
+        "kind": "completed"
+      }
+    }
+  ],
+  "answerRecords": [
+    {
+      "seq": 33,
+      "turn": 2,
+      "step": 1,
+      "items": [
+        {
+          "type": "tool-call",
+          "name": "mcp__project-flow__flow_project_status"
+        }
+      ]
+    },
+    {
+      "seq": 38,
+      "turn": 2,
+      "step": 2,
+      "items": [
+        {
+          "type": "text",
+          "name": null,
+          "text": "已刷新（整面替换）\n\n```dsh-ui\n{\"title\":\"PF C5 首次状态面板\",\"panel\":true,\"items\":[{\"type\":\"text\",\"content\":\"PF C5 合成夹具，原生面板数据来自真实 flow_project_status 刷新返回。\\nschema: project-status.v1\\nasOf: 2026-12-21T17:02:54.781Z\\nsnapshotId: d356cf6b010f0494\\nprojectId: prj-e670adc236\\nname: synth-c5-live\\n首个 worktree 的 HEAD 前八",
+          "textLen": 3542
+        }
+      ]
+    }
+  ],
+  "toolResultTexts": [
+    {
+      "seq": 35,
+      "turn": 2,
+      "step": 1,
+      "bytes": 10026,
+      "start": "{\"schemaVersion\":1,\"ok\":true,\"schema\":\"project-status.v1\",\"asOf\":\"2026-12-21T17:02:54.781Z\",\"snapshotId\":\"d356cf6b010f0494\",\"projects\":[{\"projectId\":\"prj-e670adc236\",\"name\":\"synth-c5-live\",\"path\":\"/private/tmp/pf-c5-live"
+    }
+  ],
+  "deltaSummary": [
+    {
+      "seq": 28,
+      "type": "agent/inbox/spliced",
+      "time": 1797872573311,
+      "keys": [
+        "target",
+        "start",
+        "inserted"
+      ]
+    },
+    {
+      "seq": 29,
+      "type": "turn/start",
+      "time": 1797872573315,
+      "dataSummary": "{\"turn\":2}"
+    },
+    {
+      "seq": 30,
+      "type": "agent/inbox/spliced",
+      "time": 1797872573316,
+      "keys": [
+        "target",
+        "start",
+        "removedCount",
+        "inserted"
+      ]
+    },
+    {
+      "seq": 31,
+      "type": "step/start",
+      "time": 1797872573495,
+      "dataSummary": "{\"turn\":2,\"step\":1}"
+    },
+    {
+      "seq": 32,
+      "type": "user/message",
+      "time": 1797872573496,
+      "text": "[genui-action] refresh-pf-status。用户刚刚在面板中触发了动作 \"refresh-pf-status\"，请根据组件数据执行相应操作，只输出一个 panel:true 的 dsh-ui 围栏来更新面板，回复文本至多一行 10 字以内的确认（如\"已刷新\"），不要解释、不要普通围栏。 组件数据: {\"type\":\"button\",\"label\":\"刷新 PF 状态\"}"
+    },
+    {
+      "seq": 33,
+      "type": "assistant/message",
+      "time": 1797872574364,
+      "turn": 2,
+      "step": 1,
+      "items": [
+        {
+          "type": "tool-call",
+          "name": "mcp__project-flow__flow_project_status",
+          "args": "{\"root\": [\"/private/tmp/pf-c5-live.fuYXhG/synthetic-root\"]}"
+        }
+      ]
+    },
+    {
+      "seq": 34,
+      "type": "tool/call",
+      "time": 1797872574366,
+      "name": "mcp__project-flow__flow_project_status",
+      "arguments": "{\"root\": [\"/private/tmp/pf-c5-live.fuYXhG/synthetic-root\"]}",
+      "turn": 2,
+      "step": 1
+    },
+    {
+      "seq": 35,
+      "type": "tool/result",
+      "time": 1797872574865,
+      "turn": 2,
+      "step": 1,
+      "textStart": "{\"schemaVersion\":1,\"ok\":true,\"schema\":\"project-status.v1\",\"asOf\":\"2026-12-21T17:02:54.781Z\",\"snapshotId\":\"d356cf6b010f0494\",\"projects\":[{\"projectId\":\"prj-e670adc236\",\"name\":\"synth-c5-live\",\"path\":\"/private/tmp/pf-c5-live.fuYXhG/synthetic-root/synth-c5-live\",\"worktrees\":[{\"worktreeId\":\"wt-acba42e9\",\"path\":\"/private/tmp/pf-c5-live.fuYXhG/synthetic-root/synth-c5-live\",\"relPath\":\"synth-c5-live\",\"head\":{\"value\":\"a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1\",\"state\":\"known\",\"reason\":null,\"evidenceIds\":[\"e",
+      "textBytes": 10026,
+      "textSha256": "6f6f717659c4d3866a20c98a5428c75f6c087b409ff93c523bbdee11acb598b1"
+    },
+    {
+      "seq": 36,
+      "type": "step/end",
+      "time": 1797872574866,
+      "dataSummary": "{\"turn\":2,\"step\":1}"
+    },
+    {
+      "seq": 37,
+      "type": "step/start",
+      "time": 1797872574904,
+      "dataSummary": "{\"turn\":2,\"step\":2}"
+    },
+    {
+      "seq": 38,
+      "type": "assistant/message",
+      "time": 1797872577656,
+      "turn": 2,
+      "step": 2,
+      "items": [
+        {
+          "type": "text",
+          "text": "已刷新（整面替换）\n\n```dsh-ui\n{\"title\":\"PF C5 首次状态面板\",\"panel\":true,\"items\":[{\"type\":\"text\",\"content\":\"PF C5 合成夹具，原生面板数据来自真实 flow_project_status 刷新返回。\\nschema: project-status.v1\\nasOf: 2026-12-21T17:02:54.781Z\\nsnapshotId: d356cf6b010f0494\\nprojectId: prj-e670adc236\\nname: synth-c5-live\\n首个 worktree 的 HEAD 前八位：a68d20a0（wt-acba42e9）\"},{\"type\":\"text\",\"content\":\"扫描：授权根数量 1（/private/tmp/pf-c5-live.fuYXhG/synthetic-root）；scan.truncated: false；nextCursor: null（本次响应原值）。\"},{\"type\":\"table\",\"columns\":[\"阶段\",\"计划\",\"交付\",\"接受\"],\"rows\":[[\"C5-LIVE\",\"1（plannedCount，known）\",\"0（deliveredCount，known；枚举完整）\",\"0（acceptedCount，partial；reason: no verdict token found for: T-C5-LIVE-A; counted 0 there without claiming unadjudicat",
+          "len": 2669
+        }
+      ]
+    },
+    {
+      "seq": 39,
+      "type": "step/end",
+      "time": 1797872577659,
+      "dataSummary": "{\"turn\":2,\"step\":2}"
+    },
+    {
+      "seq": 40,
+      "type": "turn/end",
+      "time": 1797872577661,
+      "dataSummary": "{\"turn\":2,\"reason\":{\"kind\":\"completed\"}}"
+    }
+  ]
+}

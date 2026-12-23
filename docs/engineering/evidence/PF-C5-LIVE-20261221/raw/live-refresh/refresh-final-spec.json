@@ -1,0 +1,66 @@
+{
+  "title": "PF C5 首次状态面板",
+  "panel": true,
+  "items": [
+    {
+      "type": "text",
+      "content": "PF C5 合成夹具，原生面板数据来自真实 flow_project_status 刷新返回。\nschema: project-status.v1\nasOf: 2026-12-21T17:02:54.781Z\nsnapshotId: d356cf6b010f0494\nprojectId: prj-e670adc236\nname: synth-c5-live\n首个 worktree 的 HEAD 前八位：a68d20a0（wt-acba42e9）"
+    },
+    {
+      "type": "text",
+      "content": "扫描：授权根数量 1（/private/tmp/pf-c5-live.fuYXhG/synthetic-root）；scan.truncated: false；nextCursor: null（本次响应原值）。"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "阶段",
+        "计划",
+        "交付",
+        "接受"
+      ],
+      "rows": [
+        [
+          "C5-LIVE",
+          "1（plannedCount，known）",
+          "0（deliveredCount，known；枚举完整）",
+          "0（acceptedCount，partial；reason: no verdict token found for: T-C5-LIVE-A; counted 0 there without claiming unadjudicated）"
+        ],
+        [
+          "C5-LIVE-B",
+          "1（plannedCount，known）",
+          "0（deliveredCount，known；枚举完整）",
+          "0（acceptedCount，partial；reason: no verdict token found for: T-C5-LIVE-B; counted 0 there without claiming unadjudicated）"
+        ],
+        [
+          "unassigned",
+          "0（plannedCount，known；枚举完整）",
+          "0（deliveredCount，known；枚举完整）",
+          "0（acceptedCount，known；枚举完整）"
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "content": "批次：C5-LIVE（任务 T-C5-LIVE-A）与 C5-LIVE-B（任务 T-C5-LIVE-B）；batchId 与 taskIds 均为 known。每个批次的 roleCounts 为 unknown，值 1（unknown）。\n运行：unknown；reason: dispatch ledger missing in 1 of 1 worktree(s); missing ledger means unknown, never zero runs。\n预算：T-C5-LIVE-A / C5-LIVE 与 T-C5-LIVE-B / C5-LIVE-B；软上限均为 30 分钟、硬上限均为 45 分钟（plan 为 known）。实际分钟均为 unknown；reason: no run recorded for this task yet。\n阻塞：partial；返回值为空数组 []；reason: blockers for 2 task(s) not fully enumerable (T-C5-LIVE-A, T-C5-LIVE-B); empty does not mean none。\n最新回执（latestReceipts）：0（known；枚举完整）。\n最新裁决（latestDecisions）：0（partial）；reason: no verdict token found in any enumerated receipt; unenumerated receipts may carry more。\n文档：2 份任务包。A：doc-26d201bc11（T-C5-LIVE-A / C5-LIVE；docCommit b1200dce8b2ee06e085ccccff5967faff5635a84；targetHead a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1）；B：doc-b6160207d6（T-C5-LIVE-B / C5-LIVE-B；docCommit 与 targetHead 均为 a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1）。两份文档的 lastVerified、verifiedAgainst、freshness 均为 unknown；reason: no verified_against declared; the applicability scope is unknown。\n证据：6 条（task-package × 2、flow-config × 1、git-head × 1、task-package × 2）。"
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "content": "诊断：ledger-missing × 1。reason: no dispatch ledger found in any worktree; run absence is unknown, not zero。\n仅限本次响应返回的诊断命中，不代表所有扫描类别已完整枚举；nextCursor=null 也不能推断全库枚举完整。"
+    },
+    {
+      "type": "text",
+      "content": "刷新面板: 整面替换（不追加）"
+    },
+    {
+      "type": "button",
+      "label": "刷新 PF 状态",
+      "action": "refresh-pf-status"
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "content": "点击会向模型发送刷新请求，可能产生推理费用，刷新结果以返回的快照为准。点击由宿主把 [genui-action] 作为用户消息交给模型，可能触发模型推理、数据外发和费用；会话忙碌或结束时动作可能丢失，点击不等于读取成功或通知。"
+    }
+  ]
+}

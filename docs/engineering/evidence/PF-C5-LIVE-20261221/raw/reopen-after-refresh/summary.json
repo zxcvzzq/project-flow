@@ -1,0 +1,17 @@
+{
+  "schema": "pf-c5-reopen-after-refresh.v1",
+  "observedAt": "2026-12-21T17:04:59.868Z",
+  "blocked": [],
+  "headings": {
+    "snapshot": "d356cf6b010f0494",
+    "newAsOf": "2026-12-21T17:02:54.781Z",
+    "oldSnapshot": "063986361bdc7fb1",
+    "newHeadPrefix": "a68d20a0",
+    "newStage": "C5-LIVE-B",
+    "oldSnapshotAbsent": true,
+    "refreshActionMessagePresent": true,
+    "completedCount": 5
+  },
+  "chars": 2907,
+  "expandedChars": 5162
+}

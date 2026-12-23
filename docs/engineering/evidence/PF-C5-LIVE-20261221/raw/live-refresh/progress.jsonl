@@ -1,0 +1,5 @@
+{"t":"2026-12-21T17:02:53.252Z","stage":"preconditions_verified","collapsedChars":2657,"expandedChars":4460,"refreshCount":1,"buttonBox":{"x":461,"y":781.765625,"width":111.59375,"height":36.890625},"before":{"snapshotPresent":true,"oldHeadPresent":true,"newSnapshotPresent":false,"newHeadPresent":false,"completedCount":3},"blocked":0}
+{"t":"2026-12-21T17:02:53.302Z","stage":"click_dispatched_exactly_once","clickStartedAt":"2026-12-21T17:02:53.252Z","clickReturnedAt":"2026-12-21T17:02:53.302Z"}
+{"t":"2026-12-21T17:02:54.453Z","stage":"state_change","elapsedMs":514,"pollNo":1,"newSnap":false,"newHead":false,"newStage":false,"oldSnap":true,"oldHead":true,"completedCount":3,"refreshed":false,"done":false,"textChars":4810}
+{"t":"2026-12-21T17:02:57.997Z","stage":"state_change","elapsedMs":4058,"pollNo":8,"newSnap":true,"newHead":true,"newStage":true,"oldSnap":false,"oldHead":true,"completedCount":5,"refreshed":false,"done":true,"textChars":5161}
+{"t":"2026-12-21T17:03:47.182Z","stage":"ERROR","clicked":true,"error":"page.waitForTimeout: Target page, context or browser has been closed"}

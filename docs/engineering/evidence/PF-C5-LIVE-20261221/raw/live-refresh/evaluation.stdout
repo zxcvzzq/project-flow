@@ -1,0 +1,86 @@
+{
+  "technicalChecksPass": true,
+  "toolResult": {
+    "seq": 35,
+    "ok": true,
+    "schema": "project-status.v1",
+    "asOf": "2026-12-21T17:02:54.781Z",
+    "snapshotId": "d356cf6b010f0494",
+    "equalsCliBaselineExceptObservationTimes": true,
+    "differencePathsFromCliBaseline": [
+      "/asOf",
+      "/projects/0/worktrees/0/observedAt"
+    ],
+    "observationTimes": {
+      "cliAsOf": "2026-12-21T16:59:29.794Z",
+      "toolAsOf": "2026-12-21T17:02:54.781Z",
+      "worktreeObservedAt": "2026-12-21T17:02:54.781Z"
+    }
+  },
+  "genui": {
+    "title": "PF C5 首次状态面板",
+    "panel": true,
+    "hasAppend": false,
+    "buttons": [
+      {
+        "label": "刷新 PF 状态",
+        "action": "refresh-pf-status"
+      }
+    ],
+    "answer": "已刷新（整面替换）",
+    "tableRows": [
+      [
+        "C5-LIVE",
+        "1（plannedCount，known）",
+        "0（deliveredCount，known；枚举完整）",
+        "0（acceptedCount，partial；reason: no verdict token found for: T-C5-LIVE-A; counted 0 there without claiming unadjudicated）"
+      ],
+      [
+        "C5-LIVE-B",
+        "1（plannedCount，known）",
+        "0（deliveredCount，known；枚举完整）",
+        "0（acceptedCount，partial；reason: no verdict token found for: T-C5-LIVE-B; counted 0 there without claiming unadjudicated）"
+      ],
+      [
+        "unassigned",
+        "0（plannedCount，known；枚举完整）",
+        "0（deliveredCount，known；枚举完整）",
+        "0（acceptedCount，known；枚举完整）"
+      ]
+    ]
+  },
+  "ui": {
+    "live": {
+      "chars": 5161,
+      "containsNewSnapshotId": true,
+      "containsNewAsOf": true,
+      "containsNewHeadPrefix": true,
+      "containsNewStage": true,
+      "containsStageBPartialReason": true,
+      "oldSnapshotIdAbsent": true,
+      "oldAsOfAbsent": true,
+      "containsHostAction": true,
+      "containsUpdatedConfirmation": true,
+      "containsSecondCompleted": true,
+      "oldHeadTokenContexts": [
+        "。A：doc-26d201bc11（T-C5-LIVE-A / C5-LIVE；docCommit b1200dce8b2ee06e085ccccff5967faff5635a84；targetHead a68d20a0a576f5c67f638bcd5a4e6fbbf"
+      ]
+    },
+    "reopened": {
+      "chars": 5162,
+      "containsNewSnapshotId": true,
+      "containsNewAsOf": true,
+      "containsNewHeadPrefix": true,
+      "containsNewStage": true,
+      "containsStageBPartialReason": true,
+      "oldSnapshotIdAbsent": true,
+      "oldAsOfAbsent": true,
+      "containsHostAction": true,
+      "containsUpdatedConfirmation": true,
+      "containsSecondCompleted": true,
+      "oldHeadTokenContexts": [
+        "。A：doc-26d201bc11（T-C5-LIVE-A / C5-LIVE；docCommit b1200dce8b2ee06e085ccccff5967faff5635a84；targetHead a68d20a0a576f5c67f638bcd5a4e6fbbf"
+      ]
+    }
+  }
+}

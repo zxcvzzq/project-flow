@@ -1,0 +1,119 @@
+{
+  "ok": true,
+  "schema": "project-status.v1",
+  "asOf": "2026-12-21T16:59:29.794Z",
+  "snapshotId": "d356cf6b010f0494",
+  "nextCursor": null,
+  "scan": {
+    "roots": [
+      "/private/tmp/pf-c5-live.fuYXhG/synthetic-root"
+    ],
+    "truncated": false,
+    "caps": {
+      "maxDepth": 4,
+      "maxProjects": 25,
+      "maxEntries": 2000,
+      "maxDocsPerKind": 200,
+      "maxFileBytes": 1048576,
+      "defaultProjectLimit": 20
+    }
+  },
+  "diagnostics": [
+    {
+      "projectId": "prj-e670adc236",
+      "code": "ledger-missing",
+      "count": 1,
+      "reason": "no dispatch ledger found in any worktree; run absence is unknown, not zero",
+      "path": null
+    }
+  ],
+  "project": {
+    "projectId": "prj-e670adc236",
+    "name": "synth-c5-live",
+    "head": {
+      "value": "a68d20a0a576f5c67f638bcd5a4e6fbbf5a889b1",
+      "state": "known",
+      "reason": null,
+      "evidenceIds": [
+        "ev-prj-e670adc236-git-head-wt-acba42e9"
+      ]
+    },
+    "stages": [
+      {
+        "id": "C5-LIVE",
+        "planned": {
+          "value": 1,
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-e670adc236-task-T-C5-LIVE-A"
+          ]
+        },
+        "delivered": {
+          "value": 0,
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-e670adc236-task-T-C5-LIVE-A"
+          ]
+        },
+        "accepted": {
+          "value": 0,
+          "state": "partial",
+          "reason": "no verdict token found for: T-C5-LIVE-A; counted 0 there without claiming unadjudicated",
+          "evidenceIds": [
+            "ev-prj-e670adc236-task-T-C5-LIVE-A"
+          ]
+        }
+      },
+      {
+        "id": "C5-LIVE-B",
+        "planned": {
+          "value": 1,
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-e670adc236-task-T-C5-LIVE-B"
+          ]
+        },
+        "delivered": {
+          "value": 0,
+          "state": "known",
+          "reason": null,
+          "evidenceIds": [
+            "ev-prj-e670adc236-task-T-C5-LIVE-B"
+          ]
+        },
+        "accepted": {
+          "value": 0,
+          "state": "partial",
+          "reason": "no verdict token found for: T-C5-LIVE-B; counted 0 there without claiming unadjudicated",
+          "evidenceIds": [
+            "ev-prj-e670adc236-task-T-C5-LIVE-B"
+          ]
+        }
+      },
+      {
+        "id": "unassigned",
+        "planned": {
+          "value": 0,
+          "state": "known",
+          "reason": null,
+          "evidenceIds": []
+        },
+        "delivered": {
+          "value": 0,
+          "state": "known",
+          "reason": null,
+          "evidenceIds": []
+        },
+        "accepted": {
+          "value": 0,
+          "state": "known",
+          "reason": null,
+          "evidenceIds": []
+        }
+      }
+    ]
+  }
+}
